@@ -19,6 +19,7 @@
 | [303](#adr-303-academy-heroes-three-dwarves-five-djinn-a-naga-and-a-golem-owner-adr-298-2026-11-22) | Academy heroes: three dwarves, five djinn, a naga and a golem (owner, ADR-298, 2026-11-22) | implemented |
 | [305](#adr-305-dungeon-heroes-four-minotaurs-three-troglodytes-a-medusa-and-two-humans-owner-adr-298-adr-303-2026-11-23) | Dungeon heroes: four minotaurs, three troglodytes, a medusa and two humans (owner, ADR-298, ADR-303, 2026-11-23) | implemented |
 | [307](#adr-307-necropolis-heroes-three-humans-four-liches-six-vampires-a-ghost-a-wraith-and-five-other-dead-owner-adr-298-adr-303-2026-11-23) | Necropolis heroes: three humans, four liches, six vampires, a ghost, a wraith and five other dead (owner, ADR-298, ADR-303, 2026-11-23) | implemented |
+| [407](#adr-407-the-hero-and-exchange-screens-the-owners-answers-to-hxs-1--hxs-12-dismissing-a-hero-artifact-rarity-tints-owner-2026-11-28) | The hero and exchange screens: the owner's answers to HXS-1 … HXS-12, dismissing a hero, artifact rarity tints (owner, 2026-11-28) | accepted |
 
 
 ### ADR-048: Heroes, skills and levels
@@ -377,3 +378,22 @@ once the roster is play-tested. **Nothing implemented.**
 - **Data**: names, ids, specialties, skills, stats and preferred creatures are unchanged, so random maps do not change.
 - **Prompts**: the Necropolis line names the kinds (liches as bare skulls shown from the chest up); fifteen cells are rewritten
   (Hespera, Kael, Aldous, Lethe and Thessaly already fit); regenerate the five Necropolis sheets.
+
+### ADR-407: The hero and exchange screens: the owner's answers to HXS-1 … HXS-12, dismissing a hero, artifact rarity tints (owner, 2026-11-28)
+**Status**: accepted (2026-11-28); to be built by [hero-screen-plan.md](../../docs/papers/hero-screen-plan.md#plan).
+
+- **Owner**: the recommendations of [hero-screen-plan.md](../../docs/papers/hero-screen-plan.md#decisions) for every question except
+  HXS-10, and an addition:
+  - one page in three columns, with tabs only in the skills panel (HXS-1); double click is the information window everywhere (HXS-2);
+  - "give the whole army" leaves one creature of the weakest stack (HXS-3); "give all artifacts" wears what fits and carries the rest
+    (HXS-4); the exchange can be reverted (HXS-5) and held in a town between the garrison hero and the visitor (HXS-6);
+  - one neutral paper-doll silhouette (HXS-7); the HotA-style mouse modifiers, each also a button (HXS-8); the backpack's sort is a
+    view (HXS-9); stacks upgrade from the hero screen in an own town (HXS-11); no 3D hero for now (HXS-12).
+- **Dismissing a hero** (HXS-10, owner; HoMM3 has it): from the hero screen, after a question. The army, war machines, spell book and
+  every artifact are lost with the hero. The hero returns to its faction's tavern pool **reset to the roster's base** (level 1, base
+  stats, starting skills and spells), not as a retired hero (ADR-081), and is hired again as a new hire with a starter stack.
+  - *(choices)*: refused for the last hero of a player without a town, in a tournament (ADR-366), for a hero named by the map's
+    victory or defeat conditions or carried on by a campaign, and for a hero carrying the Grail. The computer players do not dismiss.
+- **Artifact rarity tints** (HXS-13, owner; as in Diablo II): every artifact tile and name in its rarity's colour: minor **blue**,
+  major **yellow**, relic (the tier, an assembled relic, the Grail) **orange**, a set's piece **green** whatever its tier. A corner mark
+  per rarity, so colour is not the only cue. Presentation only, no rule.

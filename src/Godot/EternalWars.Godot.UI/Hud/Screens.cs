@@ -44,17 +44,64 @@ public static class Screens
 
     /// <summary>
     /// A window's close button (ADR-225): the icon-only "×" (<see cref="UiIcon.Close"/>) at the end of its title row, which a spacer pushes to
-    /// the window's top-right corner. Escape still closes the window where it did.
+    /// the window's top-right corner, as tall as the row's other buttons (<see cref="CloseButton"/>). Escape still closes the window where it did.
     /// </summary>
     public static Button AddCloseButton(this HBoxContainer header, Action close)
     {
         header.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         header.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
-        var button = new Button { Text = "Close" }.WithIcon(UiIcon.Close);
-        button.Pressed += close;
+        var button = CloseButton(close);
         header.AddChild(button);
         return button;
     }
+
+    /// <summary>
+    /// The icon-only "×" (<see cref="UiIcon.Close"/>) for the end of a row: square and as tall as the other buttons of the row it is put in,
+    /// so its top and bottom line up with theirs (a text button's height in a row without one: a window's title), its "×" in the same
+    /// proportion as the other icons. It follows the row as its buttons change.
+    /// </summary>
+    public static Button CloseButton(Action close, string label = "Close")
+    {
+        var button = new Button { Text = label }.WithIcon(UiIcon.Close);
+        button.Pressed += close;
+        button.TreeEntered += () =>
+        {
+            if (button.GetParent() is Container row && !button.HasMeta(FittedMeta))
+            {
+                button.SetMeta(FittedMeta, true);
+                row.SortChildren += () => FitToRow(button, row);
+            }
+        };
+        return button;
+    }
+
+    private const string FittedMeta = "close_fitted";
+
+    /// <summary>
+    /// Sizes the "×" to the tallest other (unflat, shown) button of its row as the row lays it out (one that fills the row's height is as
+    /// tall as the row's other controls make it), or to a text button's height when there is none.
+    /// </summary>
+    private static void FitToRow(Button button, Container row)
+    {
+        var controls = row.GetChildren().OfType<Control>().Where(c => c != button && c.Visible).ToList();
+        var rowHeight = controls.Select(c => c.GetCombinedMinimumSize().Y).DefaultIfEmpty(0).Max();
+        var others = controls.OfType<Button>()
+            .Where(b => !b.Flat)
+            .Select(b => (b.SizeFlagsVertical & ~Control.SizeFlags.Expand) == Control.SizeFlags.Fill ? rowHeight : b.GetCombinedMinimumSize().Y)
+            .ToList();
+        var side = Mathf.Ceil(others.Count > 0 ? others.Max() : TextButtonHeight(button));
+        if (Mathf.IsEqualApprox(button.CustomMinimumSize.Y, side))
+        {
+            return;
+        }
+
+        button.CustomMinimumSize = new Vector2(side, side);
+        button.Icon = UiIcons.Get(UiIcon.Close, Math.Max(UiIcons.ButtonSize, (int)side - (2 * UiIcons.IconPadding))) ?? button.Icon;
+    }
+
+    /// <summary>How tall a button with one line of text is in the theme: its font's line and its frame's margins.</summary>
+    private static float TextButtonHeight(Button button) =>
+        button.GetThemeFont("font").GetHeight(button.GetThemeFontSize("font_size")) + button.GetThemeStylebox("normal").GetMinimumSize().Y;
 
     /// <summary>
     /// An opaque panel held in the middle of the screen. It grows to both sides as its content grows; with only the Center

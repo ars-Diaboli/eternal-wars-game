@@ -88,7 +88,7 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Icon buttons** (ADR-204): a button with an icon shows the icon alone on a square button, 48 px in bars and panels (End turn; the
   action buttons and the battle's action grid 36 px on square buttons), 32 px in rows, window headers and the replay viewer's bar (Play/Pause as one button showing what
   pressing it does, Next turn, Next day, Skip to the result, Play from here; ADR-309) (a window's or screen's
-  close "×" always in its top-right corner, ADR-225); hovering it puts its label and hotkey on the
+  close "×" always in its top-right corner, square and as tall as the other buttons of its row, a text button's height beside a title alone, ADR-225); hovering it puts its label and hotkey on the
   status bar, with no pop-up tooltip. A button whose icon is missing keeps its text. The buttons along a window's bottom (OK, Accept,
   Start, Back, Close, Save, Load) keep their text after a small icon, as wide as the text, at the right of their row.
 - **Turn banner and timer** (ADR-091, ADR-309): "<Player>'s turn" with the player's crest (its first town's faction) on the player's

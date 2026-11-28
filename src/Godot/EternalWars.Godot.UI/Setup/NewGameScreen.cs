@@ -222,9 +222,10 @@ public partial class NewGameScreen : PanelContainer
     private HBoxContainer HeadingRow(Label heading)
     {
         var row = new HBoxContainer();
-        var close = new Button { Text = "Close (Esc)" }.WithIcon(UiIcon.Close);
-        close.Pressed += () => BackRequested?.Invoke();
-        row.AddChild(new Control { CustomMinimumSize = close.CustomMinimumSize, MouseFilter = MouseFilterEnum.Ignore }); // keeps the heading centred
+        var close = Hud.Screens.CloseButton(() => BackRequested?.Invoke(), "Close (Esc)");
+        var balance = new Control { CustomMinimumSize = close.CustomMinimumSize, MouseFilter = MouseFilterEnum.Ignore }; // keeps the heading centred
+        close.MinimumSizeChanged += () => balance.CustomMinimumSize = new Vector2(close.CustomMinimumSize.X, 0);
+        row.AddChild(balance);
         heading.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         row.AddChild(heading);
         row.AddChild(close);

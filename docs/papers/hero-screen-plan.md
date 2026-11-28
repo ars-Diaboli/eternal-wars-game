@@ -1,0 +1,523 @@
+# Hero and exchange screens: study and plan
+
+The plan to rebuild the **hero screen** and the **exchange screen** (two own heroes meeting, ADR-153). The aim is the look and finish
+of a current commercial strategy game, in the frames the rest of the game already has (ADR-310, ADR-311), with better organisation and
+the quick army and artifact handling HoMM3 players know from HotA. It keeps this game's own rules.
+
+The file has these parts:
+- the **study**: what the game has today, what the references do, and the gaps;
+- the **target**, then each **screen** with its layout;
+- the **army and artifact shortcuts** that the town, hero and exchange screens share;
+- the **technical design**, the **art**, the **plan** in steps, and the **decisions** (HXS-1 … HXS-12, answered by the owner, ADR-407).
+
+Nothing here is built yet. The owner took the recommendation on every question but one: a hero **can be dismissed** from the hero
+screen (HXS-10). They also asked for **artifact rarity tints**, as in Diablo II. The screens below follow the answers. When every step
+is built, this file stays in `papers/` as the report. The rules move into
+[presentation.md](../design/presentation.md), [heroes.md](../design/heroes.md) and
+[adventure-map.md](../design/adventure-map.md#meeting-heroes).
+
+## Study
+
+### What the game has today
+
+**Hero screen.** `HeroPanel` (ADR-223) is a full-screen 2D panel that **scrolls**. It is one column of rows over an opaque background,
+between the top bar and the status bar. It is built from `HeroSection`s, and each section rebuilds alone on its own events.
+
+| Part today | What it does | What holds it back |
+|---|---|---|
+| Header (`HeroHeaderSection`) | "Previous hero", the crest, "Orrin, level 3 Knight (Haven)", "Next hero", × | No portrait, though portraits exist (`textures/ui/heroes/`). No hero list to jump to. Text buttons |
+| Stats (`HeroStatsSection`) | Six badges (the four stats, mana, experience), then one text line with morale, luck, movement, scouting and level-ups waiting, then a line for "Artifacts: …", the specialty and the biography | Where a number comes from is only "12 (10 + 2)". Morale, luck and movement are plain text. There is no experience bar |
+| Skills (`HeroSkillsSection`) | Each group with its points ("Might 3/6"), then each skill with its icon, its level and its full description | A tall list of paragraphs. The descriptions take most of the screen. Nothing is shown at a glance |
+| Army (`HeroArmySection`) | An `ArmyBar` with drag, split, one creature and spread (ADR-294) | The shortcuts are only in the slot's tooltip. There is no dismiss, though `DismissStackCommand` takes a hero |
+| War machines, spell book, adventure spells | Rows of icons and buttons | Three loose rows. The spell book is a list of buttons |
+| Paper doll (`HeroArtifactsSection`) | A 4-column grid of text buttons ("Head: Helm of …"); Assemble / Take apart buttons | No figure and no icons. The slots carry no shape, and the doll reads like a table |
+| Backpack | One text button per artifact ("Ring of … (Ring)") | 50 places as a flow of text. No sorting or filtering. No marks for what fits where, no comparison with what is worn |
+| Status line | "Refused: …" under everything | Easy to miss after scrolling |
+
+**Exchange screen.** `ExchangePanel` (ADR-153, ADR-162) shows two columns, one per hero. Each column holds the name, one line of the
+four stats, the `ArmyBar`, a war-machine button each ("Ballista →"), a 3-column text paper doll, Assemble buttons and the backpack.
+It scrolls.
+
+| What holds it back |
+|---|
+| No portraits, specialties, skills or movement left: the things that decide who should carry what are missing |
+| Nothing moves everything at once. Handing a whole army over takes one drag per stack, and handing over gear takes one per artifact |
+| The two columns are lists, not mirrored panels. The doll and the backpack of the far hero are a long scroll away |
+| The hint line changes with what is picked, but there is no mark on the places where a drag may land |
+
+**The army row** (`ArmyBar`, ADR-294) is shared by the town, hero and exchange screens:
+- drag a stack to move, merge or swap it;
+- **Shift** + drag opens the split dialog, **Ctrl** + drag moves one creature;
+- **Alt** + click spreads the stack evenly over the empty slots;
+- a double or right click opens the stack's information;
+- click a stack, then a slot, does any of these by keyboard or controller.
+
+The town screen's bottom bar adds Split, Upgrade all, Swap and Dismiss. The core plans the spread (`StackSpread`) as
+`MoveStackCommand`s. A hero never gives away its last stack, and never dismisses it.
+
+### HoMM3 and HotA
+
+- **Hero screen**:
+  - one fixed page, with no scrolling;
+  - the large portrait, name and class at the top left, then the four primary stats as big icons with the numbers under them, then
+    the specialty, experience and spell points;
+  - morale and luck as icons;
+  - eight secondary-skill slots in a 2 × 4 grid, each an icon with its level written under it;
+  - the paper doll on the right: a figure with the slots placed on the body, and the backpack as a row of five with arrows;
+  - the army as seven slots along the bottom;
+  - small buttons for the quest log, splitting, the formation (loose or grouped) and dismissing the hero.
+- **Exchange screen**: the two heroes mirrored left and right. Each side has its portrait, stats, skill icons, war machines and seven
+  slots, and the two paper dolls face each other in the middle. Stacks and artifacts move by drag or click.
+- **HotA**:
+  - in the army rows: split off one creature, split a stack evenly over the free slots, and gather every stack of one creature
+    into one;
+  - in the exchange window: buttons that move or swap the two armies and the two heroes' artifacts in one click;
+  - hotkeys in most windows;
+  - a larger, scrollable backpack.
+- **What it gets right**:
+  - the page never moves, so the eye learns where everything is;
+  - icons with small numbers carry the state, and descriptions wait for a right click;
+  - handing a whole army over (chaining heroes) is a few clicks in HotA.
+
+### HoMM5 and current games (quality bar, not features)
+
+- **HoMM5**: the hero screen's portrait is large and painted, and the skills are an icon grid with their perks. The inventory is a
+  grid, sorted and filtered by slot in the expansion. The exchange screen mirrors two hero panels with army rows.
+- **Recent 4X and tactics games with heroes** set the bar for finish:
+  - stats with a breakdown on hover (base, level, skills, items, effects);
+  - item tooltips that **compare** with what is worn ("+2 Attack, −1 Defence against your current helm");
+  - the slots that fit a dragged item light up, and the others dim;
+  - inventory sorting and filters;
+  - a **revert** for the changes made since the screen opened;
+  - one-click "give all" and "swap" buttons between characters;
+  - every action confirmed by a sound and a short flash on the slots that changed.
+- **Every screen works** with mouse, keyboard and controller (ADR-034, the Steam Deck), and at 1280 × 720 with the UI scale (ADR-313).
+
+### Gap analysis
+
+| Feature | HoMM3 / HotA | Current games | Ours today | Target |
+|---|---|---|---|---|
+| One page, no scrolling | Yes | Yes | Scrolls | Fits 1920 × 1080 between the top and status bars; at 1280 × 720 only the skills panel scrolls |
+| Large portrait | Yes | Yes | None | The portrait card at the top left |
+| Stats with a breakdown | No | Yes | "12 (10 + 2)" | Each stat's sources in its tooltip |
+| Skills at a glance | Icon grid | Icon grid | Paragraphs | An icon grid by group; the description in the tooltip or the info window |
+| Paper doll as a figure | Yes | Yes | Text grid | A silhouette with the slots on it |
+| Artifact icons | Yes | Yes | None (text) | Icons, with a placeholder until they are drawn |
+| Rarity at a glance | No | Yes (Diablo II's colours) | No | A tint per rarity on every artifact tile and name (HXS-13) |
+| Backpack sort / filter | HotA (scroll only) | Yes | No | Sort and slot filter; a click on a doll slot filters the backpack to what fits |
+| Item compare | No | Yes | No | The change in stats in the tooltip |
+| Drop places marked | Partly | Yes | No | The places that take the dragged thing light up |
+| Split off one / evenly / gather | HotA | Yes | One (Ctrl + drag), evenly (Alt + click) | All of them, with buttons too (see the shortcuts) |
+| Move or swap the whole army | HotA | Yes | No | Buttons and keys on the exchange screen |
+| Give all artifacts / swap gear | HotA | Yes | No | Buttons and keys on the exchange screen |
+| Revert the exchange | No | Yes | No | Yes (HXS-5) |
+| Dismiss a stack from the hero screen | Yes | Yes | No (the command exists) | Yes, with a question first |
+| Dismiss the hero | Yes | — | No | Yes, with a question first (HXS-10) |
+| Exchange of two heroes in a town | Yes | — | No (Swap only) | Yes (HXS-6) |
+
+## Target
+
+- **One look**: every panel, slot, button and tooltip is framed by the bevel shader (ADR-310, ADR-311). Windows use `WindowFrame`
+  with the faction's accent on the rim (ADR-294). The army is the shared `ArmyBar`, and the hero's portrait is the hero card's.
+- **One page**: nothing scrolls at 1920 × 1080. At 1280 × 720 and the largest UI scale, only the skills panel and the backpack grid
+  scroll, never the page.
+- **Numbers where the choice is made**: stats, movement, mana and experience show as numbers and bars. Where each comes from is one
+  hover away, and the full text is one right click away (the information windows, ADR-154).
+- **Two clicks or fewer** for every common move. Each shortcut also has a button (or an entry in the slot's menu) for the keyboard
+  and the controller.
+- **Rules in the core**: every shortcut is one command whose effect the core plans and checks, so a refusal changes nothing. LAN
+  games, replays and the computer players see it like any other command (ADR-036).
+- **Feedback**:
+  - a short flash on each slot that changed;
+  - a sound per kind of move (creatures, metal for artifacts, wood for machines);
+  - a refusal on the status bar, and in the screen's own line until the next move.
+
+## Screens
+
+### Hero screen
+
+```text
++-------------------------------------------------------------------------------------------------+
+| top bar (resources)                                                                             |
++-------------------------------------------------------------------------------------------------+
+| [<] [crest] Orrin, Knight of Haven - level 12     [hero strip: o o O o o]    [>] [dismiss] [x]  |
++------------------------------+-----------------------------------+------------------------------+
+| +--------+  Attack  12       |        PAPER DOLL                 |  SKILLS            [Spells]  |
+| |        |  Defense  9       |          [head]                   |  Might 4/6                   |
+| |portrait|  Power    3       |   [neck]         [cloak]          |   [ic][ic][ic]               |
+| |        |  Knowl.   4       |  [weapon] (figure) [shield]       |  Magic 2/6                   |
+| +--------+                   |   [ring]  [body]   [ring]         |   [ic][ic]                   |
+| xp  ======-----  41 200      |          [boots]                  |  Pathfinding 1/6             |
+| mana ====------  14/40       |   [misc] [misc] [misc]            |   [ic]                       |
+| move =========-  1 240/1 500 |   relic: Armour of ... 3/5  [Join]|  Specialty                   |
+| morale +2  luck +1  scout 6  |                                   |   [ic] Archers +5% per level |
+| level-ups waiting: 1 [Open]  |                                   |                              |
++------------------------------+-----------------------------------+------------------------------+
+| ARMY [hero] [ ][ ][ ][ ][ ][ ][ ]  | machines [ ][ ][ ][ ]  | BACKPACK 17/50  [sort v][filter] |
+| Split Spread Singles Gather Dismiss|                        | [ ][ ][ ][ ][ ][ ][ ][ ][ ][ ]   |
+|                                    |                        | [ ][ ][ ][ ][ ][ ][ ][ ][ ][ ]   |
++-------------------------------------------------------------------------------------------------+
+| status bar: what the pointer is over, the hotkey, a refusal                                     |
++-------------------------------------------------------------------------------------------------+
+```
+
+- **Title row**:
+  - ◄ ► step through the player's heroes ([ and ], as on the town screen);
+  - the crest, then the name, class, faction and level; a click on the name opens the hero's information window;
+  - the **hero strip**: a small portrait of each of the player's heroes, the shown one raised; a click switches to that hero;
+  - **Dismiss hero** (HXS-10), set apart from the arrows. It asks first and says what is lost: "Dismiss Orrin? The army, war
+    machines and 9 artifacts are lost; Orrin returns to the tavern at level 1." When dismissing is refused, the button is greyed and its
+    tooltip gives the reason (see the rules under the technical design). It has no key, on purpose;
+  - ×.
+- **Portrait card** (left):
+  - the portrait large, framed in the player's colour;
+  - the four primary stats as icon and number, each tooltip listing its sources: base, levels, artifacts, skills, specialty,
+    statuses and map bonuses (Core: `HeroStatSources`);
+  - three thin bars with their numbers: experience to the next level (gold), mana (blue), movement left today (green), as on the
+    hero card (ADR-309);
+  - morale, luck and scouting as icons with signed values, each with its sources in the tooltip;
+  - when level-ups wait, a line with "Open", which asks the level-up question.
+- **Paper doll** (centre):
+  - a dark **silhouette** of a figure, with the twelve slots placed on it: head, neck, cloak, body, weapon, shield, two rings,
+    boots, three misc;
+  - an empty slot shows its kind as a faint glyph. A slot a relic blocks shows the relic's icon dimmed, and its tooltip says
+    "held by …";
+  - under the figure, each relic or set the hero has pieces of: its progress ("3/5"), the bonus it gives, and Join / Take apart.
+- **Skills** (right):
+  - per group, its points ("Might 4/6") and its skills as icons, each with its level as pips;
+  - an artifact's added level shows as a pip of another colour;
+  - the full description is in the tooltip and the information window;
+  - the specialty under them;
+  - a **Spells** tab holds the spell book, as spell icons by school with their ranks, and the adventure spells as buttons that cast
+    or aim, greyed with the reason;
+  - a third tab, **Biography**, shows the map author's text (ADR-257) when there is one.
+- **Bottom row**:
+  - the **army** (`ArmyBar`) with its **action strip**: Split, Spread, Singles, Gather and Dismiss act on the picked stack (see the
+    shortcuts);
+  - the **war machines**, as four icon slots, empty ones dim;
+  - the **backpack** as an icon grid of 10 × 2 per page, with its count ("17/50"), paging by the wheel or the arrows, a
+    **sort** (slot, tier, value, newest) and a **filter** by slot kind. The view is sorted, not the backpack itself (HXS-9).
+- **Rarity tints** (HXS-13): every artifact tile, on the doll, in the backpack and on the exchange screen, has a face washed in its
+  rarity's colour and a rim of the same colour. The artifact's name in its tooltip and information window is written in that colour:
+  - **minor**: blue;
+  - **major**: yellow;
+  - **relic** (the tier, an assembled relic and the Grail): orange;
+  - **a set's piece**: green, whatever its tier, so a set reads as one family.
+
+  A spell scroll takes its tier's colour. The colours are theme tokens, light enough to read on the near-black faces. Each rarity also
+  has a small corner mark, so that the colour is never the only cue (high contrast, colour blindness). Sorting by tier groups the
+  backpack by colour.
+- **Artifact handling** (all ADR-162's moves stay):
+  - while an artifact is dragged or picked, the doll slots and the backpack that take it light up, and the rest dim;
+  - a click on an empty doll slot filters the backpack to the artifacts that fit it;
+  - a **double click** puts a carried artifact on, or takes a worn one off;
+  - a carried artifact's tooltip compares it with what it would replace: "+2 Attack, −1 Knowledge; takes off Helm of …";
+  - a relic's piece names the relic and how many pieces are worn.
+- **Status**: refusals go to the status bar (ADR-204). A short line under the action strip repeats the last one until the next move.
+
+### Exchange screen
+
+```text
++-------------------------------------------------------------------------------------------------+
+| Exchange                                                                          [Revert] [x]  |
++----------------------------------------------+---+----------------------------------------------+
+| [portrait] Orrin, Knight 12                  |   |                  Mara, Cleric 7 [portrait]   |
+|  A 12  D 9  P 3  K 4   move 1 240  mana 14   |   |   A 4  D 5  P 6  K 7   move 300  mana 31     |
+|  skills [ic][ic][ic][ic]  spec [ic]          |   |   skills [ic][ic]  spec [ic]                 |
+| ARMY [ ][ ][ ][ ][ ][ ][ ]                   |>> |                  [ ][ ][ ][ ][ ][ ][ ] ARMY  |
+|                                              |<> |                                              |
+|                                              |<< |                                              |
+| machines [ ][ ][ ][ ]                        |>  |                  [ ][ ][ ][ ] machines       |
+|                                              |<  |                                              |
+|   doll (figure, 12 slots)                    |>> |           doll (figure, 12 slots)            |
+|                                              |<> |                                              |
+|                                              |<< |                                              |
+| backpack 17/50 [sort][filter] [grid 10 x 2]  |   |  [grid 10 x 2] [sort][filter] backpack 3/50  |
++----------------------------------------------+---+----------------------------------------------+
+| status bar                                                                                      |
++-------------------------------------------------------------------------------------------------+
+```
+
+- **Two mirrored hero panels**, the mover on the left. Each panel shows:
+  - the portrait;
+  - the four stats, movement left and mana;
+  - the skills as small icons;
+  - the specialty icon (its text in the tooltip), so a creature or artifact specialty shows who should get what;
+  - the army row, the war machines, the doll and the backpack, laid out as on the hero screen.
+- **The middle spine**: one column of icon buttons for each band:
+  - **Army**: give the whole army → (also ←), swap the armies ⇄;
+  - **Machines**: give every machine the other hero lacks → (also ←);
+  - **Artifacts**: give all → (also ←), swap the worn sets ⇄;
+  - each button's name, key and, when greyed, the reason go to the status bar.
+- **Give everything** (army, machines and artifacts) has its own key (Ctrl + → / Ctrl + ←), for the classic hand-over from a
+  scout to the main hero.
+- **On each stack, on hover**: an arrow badge pointing to the other hero sends the whole stack across, and Shift + click on the badge
+  asks how many. Each artifact gets the same badge.
+- **Revert** (HXS-5) puts both heroes back as they were when the screen opened. It is greyed until something has changed.
+- **Close** or Escape ends the exchange (`CompleteExchangeCommand`), as now.
+
+### Army shortcuts (town, hero and exchange screens)
+
+The army row keeps every gesture it has, and gains these. Each one is also a button on the action strip (or a spine button), so the
+keyboard and the controller reach it: pick the stack, then press the button.
+
+| Action | Mouse | On the action strip | Where | Today |
+|---|---|---|---|---|
+| Move, merge or swap | Drag; or click, then click a slot | — | All | Yes |
+| Split, choosing how many | Shift + drag; Shift + click on the target slot | Split | All | Yes |
+| Move one creature | Ctrl + drag | — | All | Yes |
+| **Split off one** into the first free slot | Ctrl + click | Split › One | All | New |
+| **Spread evenly** over the free slots | Alt + click | Spread | All | Yes |
+| **Singles**: fill every free slot with one creature | Ctrl + Alt + click | Singles | All | New |
+| **Gather** every stack of this creature into this one | Shift + Alt + click | Gather | All | New |
+| **Send the stack** to the other army | The hover arrow badge; Shift + badge: how many | Send → | Exchange, town | New |
+| **Send every stack of this creature** to the other army | Alt + drag onto the other row | Send all of this kind → | Exchange, town | New |
+| **Dismiss** the stack (asks first) | Drag onto the dismiss button | Dismiss (Delete key) | All | Town only |
+| **Give the whole army** / **swap the armies** | The spine's buttons | — | Exchange (the town's Swap moves heroes) | New |
+| Information | Right click; double click | — | All | Yes |
+
+- **The split dialog** gains quick buttons: **1**, **Half**, **All but one** and **Even** (the spread). A number can be typed. Both
+  sides' counts stay under the slider ("18 · 6"), as now.
+- **Rules**:
+  - a hero keeps one stack, as `MoveStackCommand` already insists. "Give the whole army" leaves one creature of the hero's weakest
+    stack behind (the lowest tier, then the fewest; HXS-3);
+  - when the other army has too few free slots, as much moves as fits after merging like creatures. The status bar says what stayed
+    ("Two stacks stayed: no free slot").
+- **Singles and spread** use only the army's free slots: nothing merges into another stack, and the source stack keeps what is left.
+- **Gather** takes every stack of that creature in **this** army into the clicked slot.
+
+### Artifact shortcuts (hero and exchange screens)
+
+| Action | Mouse | Key / button | Where |
+|---|---|---|---|
+| Put on or take off | Double click; drag to the doll or the backpack | Enter on the focused artifact | Hero, exchange |
+| Give to the other hero, worn where its slot is free | Drag to the other doll; the hover badge | — | Exchange |
+| Give to the other hero's backpack | Drag to the other backpack; Shift + badge | — | Exchange |
+| **Give all artifacts** (worn ones worn where the slot is free, the rest carried) | The spine's button | Shift + → / Shift + ← | Exchange |
+| **Swap the worn sets** | The spine's button | Ctrl + Space | Exchange |
+| **Take off everything** into the backpack | — | A button under the doll | Hero |
+| Filter the backpack to a slot | Click an empty doll slot | — | Hero, exchange |
+
+Spell scrolls are artifacts and travel with them. Relics move whole, and a relic that cannot be worn by the receiver goes into its
+backpack.
+
+### Hotkeys
+
+The same keys work on both screens where they mean the same thing. They are input actions, like the town screen's (`TownScreenKeys`),
+so they can be rebound later.
+
+| Key | Hero screen | Exchange screen |
+|---|---|---|
+| Escape | Drops what is picked, else closes | Drops what is picked, else ends the exchange |
+| H | Closes (it opened the screen) | — |
+| [ / ] | Previous / next hero | — |
+| Space | — | Swap the armies |
+| Ctrl + Space | — | Swap the worn sets |
+| → / ← with Alt | — | Give the whole army right / left |
+| → / ← with Shift | — | Give all artifacts right / left |
+| → / ← with Ctrl | — | Give everything right / left |
+| Ctrl + Z | — | Revert (HXS-5) |
+| Delete | Dismiss the picked stack (asks) | Dismiss the picked stack (asks) |
+| Ctrl + Tab | Skills ⇄ Spells ⇄ Biography | — |
+| The arrows, Enter | Move the focus and act (the focus order runs the panels left to right) | The same |
+
+Controller: the d-pad moves the focus and A acts. X opens the picked stack's or artifact's action menu (the strip's buttons as a
+list), Y is the information window and B is Escape. The shoulder buttons are previous and next hero, or give right and left on the
+exchange screen.
+
+### Input, layout and text
+
+- **Sizes**: the screens are laid out for 1920 × 1080 within the top and status bars. At 1280 × 720, the portrait card and the skills
+  panel shrink first, and the backpack shows 8 × 2.
+- **Mirroring**: the adventure map's mirror (ADR-313) mirrors the hero screen's columns too, and the exchange screen keeps the mover
+  on the left.
+- **High contrast** keeps the flat boxes (ADR-311). Drop places are marked by a rim and a glyph, not only by brightness.
+- **Text**: names and numbers on the panels, sentences only in tooltips and information windows. Every button has an icon, its name
+  and its key on the status bar (ADR-204).
+
+## Technical design
+
+### Core (engine-free, tested)
+
+- **Army shortcuts as commands**: `ArrangeArmyCommand(Player, Army, Slot, Arrangement, Other?)`, where `Arrangement` is one of
+  `SplitOne`, `Spread`, `Singles`, `Gather`, `SendStack`, `SendKind`, `GiveAll` or `Swap`. `Army` names a hero's army or a town's
+  garrison or visitor army: one small `ArmyRef`, which also lets the town's `MoveTownStackCommand` and the heroes' `MoveStackCommand`
+  share one checker later.
+  - The service plans the whole result first, from a pure planner (`ArmyArrangements`) that extends `StackSpread`.
+  - It then checks the result: the creatures are the same in total, each hero keeps a stack, and stacks move between heroes only
+    while their exchange is open.
+  - It applies the result at once and publishes `ArmyChanged` for each army. A refusal changes nothing.
+  - `StackSpread` becomes the `Spread` case, and the Alt + click path sends one command instead of several.
+- **Artifact shortcuts**: `TransferArtifactsCommand(Player, From, To, Kind)`, where `Kind` is `All`, `Backpack` or `SwapWorn`.
+  - It runs only while the exchange is open.
+  - The service plans it with ADR-153's rules: worn where the receiver's slot is free and a relic's blocked slots allow, the rest
+    carried, the backpack's 50 places checked first.
+  - It publishes `ArtifactGiven` per artifact, as one give does now.
+  - `UnequipAllCommand(Player, Hero)` covers the hero screen's "take off everything".
+- **War machines**: `GiveWarMachinesCommand(Player, From, To)` gives every machine the receiver lacks.
+- **Revert** (HXS-5): `HeroExchangeDecision` keeps the two heroes' armies, machines and artifacts as they were when it opened.
+  `RevertExchangeCommand` puts them back in one step. Nothing else can change during the exchange (it is the pending decision), so the
+  copy is always valid. The decision is saved with the game, so its record grows: a **format bump** with a migration (ADR-174), unless
+  the snapshot is taken from the replay's last state instead (to be decided in step 1).
+- **Read-outs**:
+  - `HeroStatSources`: each primary stat, morale, luck, movement and scouting as lines (source, amount). It reuses `MoraleAndLuck`'s
+    parts and the artifacts' `ArtifactBonuses`.
+  - `ArtifactWearPreview`: what putting an artifact on would change (stat changes, the artifact it takes off, a set or relic bonus
+    gained or lost).
+  - `ArtifactOrder`: the backpack's view order by slot, tier, value or newest; it never changes the backpack.
+- **Exchange in a town** (HXS-6): the town screen asks for a `HeroExchangeDecision` for its garrison hero and visitor, through a new
+  command, so the same screen and shortcuts work there.
+- **Dismissing a hero** (HXS-10): `DismissHeroCommand(Player, Hero)`, a new rule for [heroes.md](../design/heroes.md).
+  - **What is lost**: the hero leaves the map with its army, war machines, spell book and every artifact, worn or carried. Nothing
+    drops on the map, and an assembled relic is gone for the rest of the game. A town where the hero stood as garrison or visitor
+    keeps the place free, and the hero stops governing (ADR-063).
+  - **The tavern**: the hero is not kept as it was, as a hero that retreats is (ADR-081), and it is not offered first. It goes back
+    into its faction's tavern pool as the roster defines it: level 1, base stats, starting skills and spells, its specialty. When hired
+    again it is a new hire, with the starter stack (ADR-081). This needs no new state, because the pools already skip only the heroes
+    on the map and the retired ones (`TavernRules.Taken`). A hero the map made with no roster entry is simply gone.
+  - **Refused**, greyed with the reason, when:
+    - it is the player's last hero and the player has no town, so dismissing would lose the game;
+    - the game is a tournament, where a hero is replaced only once fallen (ADR-366);
+    - the map's victory or defeat conditions name the hero, or a campaign carries the hero on (ADR-257);
+    - the hero carries the Grail, so that the map's Grail cannot be lost *(choice)*;
+    - a decision is pending, as for every command.
+  - It publishes `HeroDismissed`, which the views and the kingdom overview follow as they follow a hero's defeat. The computer players
+    do not dismiss heroes for now. LAN games and replays see the command like any other.
+- **Artifact rarity** (HXS-13): `ArtifactRarity` is one of `Minor`, `Major`, `Relic` or `SetPiece`, read from the catalogue: a set
+  piece first, then an assembled relic or the Grail as `Relic`, then the tier. It is presentation only, with no rule behind it.
+  `ArtifactOrder`'s tier sort uses it.
+- **Tests**: every arrangement on full, empty and one-stack armies; the keep-one-stack rule; too few free slots; refusals changing
+  nothing; artifact transfers with relics, full slots and a full backpack; revert after mixed moves; the read-outs against known
+  heroes; a LAN exchange running the new commands (`LanTests`). For dismissing: what is lost, a garrison hero, a governor, the hero
+  offered again at level 1 with a starter stack, and each refusal. Each artifact rarity from the built-in catalogue.
+
+### Godot
+
+- **New screens, sections kept** (ADR-223):
+  - `HeroScreenPanel` replaces `HeroPanel`, and `ExchangeScreenPanel` replaces `ExchangePanel`;
+  - while steps 3 and 4 are built, they sit behind `--hero-screen=new`, as the town screen's shell did (ADR-294);
+  - the sections are reused where they fit: stats, skills, army, artifacts, magic.
+- **Shared widgets** (`Widgets/`):
+  - `ArtifactTile`: the artifact's icon or placeholder in a slot frame, with its rarity's tint, rim and corner mark, a drop-place
+    highlight, the hover badge and the compare tooltip. The four rarity colours are `UiTheme` tokens, with high-contrast versions;
+  - `PaperDoll`: the silhouette and the twelve placed tiles;
+  - `BackpackGrid`: a paged grid with sort and filter;
+  - `HeroPortraitCard`: the portrait, the stats, the bars and the icons, sized for either screen;
+  - `ArmyActionStrip`: the buttons that act on the group's picked stack.
+- **`ArmyBar`**: the new modifiers, the hover badge (when the group has an `Other` army) and the dismiss drop. `ArmyBarGroup` gains
+  `Arrange` (the command for an arrangement) and `Dismiss`. The town screen gets all of it for free.
+- **Keys**: `HeroScreenKeys` and `ExchangeScreenKeys` as input actions, with each button's hint on the status bar.
+- **Feedback**: `SlotFlash` (a short glow on the slots an `ArmyChanged` or `ArtifactGiven` touched) and the move sounds, through the
+  existing UI sound hooks.
+
+### Checks
+
+- **Smokes**:
+  - `game-hero-screen` opens it, drags an artifact, puts one on by double click, sorts the backpack and uses the action strip;
+  - `game-exchange` (on `smoke/exchange.ewmap.json`) runs give army, swap, give all artifacts and revert;
+  - `game-hero-armies` and `game-town-armies` stay.
+- Each screen is shot at 1920 × 1080, 1280 × 720 and the largest UI scale, mirrored and in high contrast.
+- A LAN exchange runs on two processes (see the LAN check notes).
+
+## Art
+
+- **Artifact icons**: there are none today (`textures/ui/artifacts/` is empty), and they matter most for this plan.
+  - Until they exist, a tile shows its slot's glyph with a rim in the artifact's tier colour and the name's initials.
+  - A prompt file `artifact-icon-prompts.md` follows the creature portraits' sheet method: one sheet per slot kind, cut by a script.
+  - This can start in parallel with step 1.
+- **Doll silhouette**: one dark, neutral figure behind the slots (HXS-7), with a faint rim light, in the aluminium look (ADR-312).
+- **Slot glyphs**: twelve empty-slot glyphs (head, neck, …) and four war-machine glyphs.
+- **Rarity marks**: four small corner marks, one per rarity (HXS-13). The icons are drawn on a neutral ground, so the tile's tint shows
+  around them and one icon works in any rarity.
+- **Buttons**: the spine's and the strip's icons on the UI icon sheet (ADR-312): give right and left, swap, give all, split one,
+  spread, singles, gather, dismiss, dismiss hero, revert, sort and filter.
+- **Sounds**: creatures moving, artifacts (metal), machines (wood), refusal.
+
+## Plan
+
+| Step | What | Needs |
+|---|---|---|
+| 0 | **Decide**: the owner answers HXS-1 … HXS-12 (done, ADR-407) and may draw mockups from the prompts below | — |
+| 1 | **Core**: the arrangements, artifact transfers, machines, revert, dismissing a hero, read-outs, rarity, tests | 0 |
+| 2 | **Shared widgets**: `ArmyBar`'s shortcuts and badge, the action strip, the split dialog's quick buttons, `ArtifactTile` with the rarity tints, `PaperDoll`, `BackpackGrid`, `HeroPortraitCard`; the town screen uses the new army row | 1 |
+| 3 | **Hero screen** behind `--hero-screen=new`: the layout, tabs, the compare, the filter by slot, dismissing the hero, keys, smoke | 2 |
+| 4 | **Exchange screen**: the mirrored panels, the spine, the revert, keys, smoke; then the exchange in a town (HXS-6) | 2 |
+| 5 | **Check**: every size, mirroring, high contrast, the controller, a LAN exchange; the flag goes; presentation.md, heroes.md and adventure-map.md updated | 3, 4 |
+| 6 | **Art**: artifact icons, glyphs, button icons, silhouette and sounds swapped in | prompts from 0 |
+
+### Step 1: Core
+
+1. `ArmyRef` and `ArmyArrangements` (pure), with tests per arrangement.
+2. `ArrangeArmyCommand` and its service; `StackSpread` folded in; the computer players and LAN untouched.
+3. `TransferArtifactsCommand`, `UnequipAllCommand` and `GiveWarMachinesCommand`, with relic, full-slot and full-backpack tests.
+4. The revert snapshot and `RevertExchangeCommand` (HXS-5), with the format bump if the snapshot is saved.
+5. `HeroStatSources`, `ArtifactWearPreview`, `ArtifactOrder` and `ArtifactRarity`, with tests.
+6. The exchange in a town (HXS-6): the command that opens it, with tests.
+7. `DismissHeroCommand` and `HeroDismissed` (HXS-10), with tests; the rule goes into heroes.md.
+
+### Step 2: Shared widgets
+
+1. `ArmyBar`: the new modifiers, the hover badge, dismiss by drop; `ArmyBarGroup.Arrange` and `Dismiss`; tooltips listing the
+   gestures.
+2. `ArmyActionStrip`, and the split dialog's quick buttons (1, Half, All but one, Even) and typed number.
+3. `ArtifactTile` with the rarity tints and marks, `PaperDoll`, `BackpackGrid` and `HeroPortraitCard`, with placeholders in place
+   of the missing art. Today's text artifact buttons on the hero and exchange panels take the rarity colour at once.
+4. The town screen's bottom bar takes the strip; `game-town-armies` is extended.
+
+### Step 3: Hero screen
+
+1. The three columns and the bottom row, the hero strip and the tabs.
+2. Drop places marked, double click, the filter by slot, the compare tooltip.
+3. The stat sources in the tooltips, level-ups waiting, the specialty.
+4. Dismiss hero: the button, its question and its greyed reasons.
+5. Keys, focus order, status line; `game-hero-screen`, which also dismisses a hero and sees it offered in the tavern.
+
+### Step 4: Exchange screen
+
+1. The mirrored panels with the specialty and skill icons, movement and mana.
+2. The spine with its buttons, keys and greyed reasons; the hover badges.
+3. Revert; `game-exchange`.
+4. The town's "Exchange" button between the garrison hero and the visitor (HXS-6).
+
+## Decisions
+
+The owner answered on 2026-11-28 (ADR-407): the recommendation everywhere except HXS-10, and one addition, HXS-13.
+
+| Question | Decision |
+|---|---|
+| **HXS-1**: the hero screen's layout | One page in three columns. Only the skills panel has tabs (skills, spells, biography); the page never moves, as in HoMM3 |
+| **HXS-2**: double click on a stack | Opens the information window everywhere, as now. Sending a stack across is the hover badge |
+| **HXS-3**: what "give the whole army" leaves | One creature of the weakest stack (the lowest tier, then the fewest), the least the keep-one-stack rule allows |
+| **HXS-4**: "give all artifacts" | Worn where the receiver's slot is free, the rest carried. Shift + badge sends one artifact to the backpack only |
+| **HXS-5**: revert on the exchange screen | Yes: back to how both heroes were when it opened. Saved snapshot or replay lookup, decided in step 1 |
+| **HXS-6**: an exchange in a town | Yes: an "Exchange" button on the town screen's bottom bar, for the garrison hero and the visitor |
+| **HXS-7**: the paper doll | One neutral silhouette for every hero, which can grow into one per class later |
+| **HXS-8**: the mouse modifiers | As proposed: Alt + click spreads; Ctrl + click splits off one; Ctrl + Alt + click makes singles; Shift + Alt + click gathers; Alt + drag sends every stack of a kind. Each is also a button |
+| **HXS-9**: the backpack's order | The sort is a view, remembered per screen. The backpack's own order never changes |
+| **HXS-10**: dismissing a hero | **Yes**, from the hero screen, after a question. The army, war machines and artifacts are lost. The hero returns to the tavern reset to the roster's base: level 1, base stats, starting skills and spells. The rules are under the technical design |
+| **HXS-11**: upgrading stacks on the hero screen | Yes, with the army row's arrow badge, when the hero stands in an own town that can upgrade them |
+| **HXS-12**: the hero in 3D | Not now; the portrait card leaves room for it once hero models exist |
+| **HXS-13** (the owner's addition): artifact rarity | Every artifact tile is tinted by its rarity, as in Diablo II: minor blue, major yellow, relic orange, a set's piece green |
+
+## Mockup prompts
+
+For step 0 (optional now that the questions are answered), one prompt per screen. Each keeps the game's look: near-black faces,
+thin lit grey rims and aluminium icons (ADR-310 … ADR-312).
+
+**Hero screen.** "A 1920 × 1080 hero screen for a dark-fantasy turn-based strategy game, in a UI of near-black bevelled panels with
+thin, unevenly lit grey metal rims and light-grey aluminium icons; only faction crests carry colour. Layout: a title row with arrows,
+a crest, 'Orrin, Knight of Haven — level 12', a strip of five small hero portraits and a small dismiss-hero button; left a large painted portrait card with Attack,
+Defense, Spell Power and Knowledge as icons and numbers, thin bars for experience (gold), mana (blue) and movement (green), and morale
+and luck icons; centre a dark silhouette of a standing figure with twelve square artifact slots placed on the body (head, neck, cloak,
+body, weapon, shield, two rings, boots, three misc), some holding ornate artifact icons on tiles washed in a rarity colour (blue,
+yellow, orange or green, as in classic action RPGs); right a skills panel grouped by school with
+icons and level pips, and tabs 'Skills / Spells / Biography'; bottom an army row of seven creature portraits with counts and a small
+strip of buttons (split, spread, singles, gather, dismiss), four war-machine slots, and a 10 × 2 backpack grid with sort and filter
+controls. Clean, readable, AAA strategy-game polish, no text other than the labels named."
+
+**Exchange screen.** "A 1920 × 1080 hero exchange screen for the same game and UI style. Two mirrored hero panels, left and right, each
+with a portrait, four stats, movement and mana, skill icons, a specialty icon, an army row of seven creature portraits with counts,
+four war-machine slots, a paper-doll silhouette with twelve artifact slots, and a 10 × 2 backpack grid. Between them a narrow vertical
+spine of icon buttons in three bands (army: give right, swap, give left; machines: give right, give left; artifacts: give right, swap,
+give left). One creature slot is hovered and shows a small arrow badge pointing to the other hero; the right doll's matching slots
+glow as an artifact is dragged. A 'Revert' button and a close button top right."

@@ -13,6 +13,11 @@ Detail: [roadmap.md](roadmap.md).
   elementals and the worldwatcher (all new), the wisp, the storm, ice, earth, fire, magic and energy elementals and the backdrop
   redone; the psychic and magic elementals as hooded and helmed cloaked figures. C6 was generated before ADR-403 and still shows
   floating fragments. Reviews ADR-403 to ADR-406.
+- The hero and exchange screens planned ([hero-screen-plan.md](../docs/papers/hero-screen-plan.md), 2026-11-28): one-page
+  layouts in the bevel frames, HotA-style army and artifact shortcuts shared with the town screen (split off one, singles, gather, give
+  or swap the whole army and the gear), atomic core commands and a six-step plan. The owner answered HXS-1 … HXS-12 (ADR-407): the
+  recommendations, plus dismissing a hero (lost army and gear, back to the tavern at level 1) and Diablo II-style artifact rarity
+  tints (HXS-13). Step 1 (core) is next.
 - Swamp Bestiary portraits generated from the paired sheets and cut (W1–W10 and the backdrop, 2026-11-28), the faction's first,
   with the neutral shaman and witch doctor from W10; the reviewed W1, W2, W4 to W10 (ADR-394 to ADR-402): athletic lizardmen, a
   turtle-like kappa shaman, a yellow-brown serpent fly, a teal greater basilisk, plated and teal-to-maroon gorgons, great-horned-owl
