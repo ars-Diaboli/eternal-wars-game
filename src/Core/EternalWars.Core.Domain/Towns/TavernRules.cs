@@ -114,6 +114,16 @@ public static class TavernRules
     }
 
     /// <summary>
+    /// Whether a tavern may offer the roster hero once it is off the map (a dismissed one, HXS-10): a standard roster hero the map does not ban;
+    /// a campaign's own hero never is.
+    /// </summary>
+    public static bool OffersAgain(GameState state, string hero)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return state.HeroRoster.Standard.Any(h => h.Id == hero) && !state.Rules.Bans.BansHero(hero);
+    }
+
+    /// <summary>
     /// The heroes the town's tavern offers the player now, in slot order (none without a tavern). The player's own heroes that retreated or
     /// surrendered come first, oldest first, in every tavern of the player (ADR-081); the other slots follow the faction's pool.
     /// </summary>

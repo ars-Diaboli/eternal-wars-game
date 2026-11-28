@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
@@ -240,7 +241,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
 
     internal void MoveStack(PlayerId player, MapObjectId townId, TownArmy from, int fromSlot, TownArmy to, int toSlot, int? count)
     {
-        var town = OwnTown(player, townId);
+        var town = OwnTown(player, townId, exchangeAllowed: true);
         var (source, sourceHero) = ArmyOf(town, from, null);
         var (target, targetHero) = ArmyOf(town, to, null);
         ArmyService.Transfer(source, fromSlot, target, toSlot, count, keepOneStack: from == TownArmy.VisitingHero && to != from);
@@ -529,7 +530,8 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         }
     }
 
-    private Town OwnTown(PlayerId player, MapObjectId townId)
+    /// <summary>An own town, with no question waiting; <paramref name="exchangeAllowed"/>: but the town's own exchange (HXS-6).</summary>
+    private Town OwnTown(PlayerId player, MapObjectId townId, bool exchangeAllowed = false)
     {
         if (state.FindObject(townId) is not Town town)
         {
@@ -541,7 +543,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
             throw new CommandRefusedException($"{town.Name} does not belong to {player}.");
         }
 
-        if (state.PendingDecision is not null)
+        if (state.PendingDecision is not null && !(exchangeAllowed && state.PendingDecision is HeroExchangeDecision exchange && exchange.Town == town.Id))
         {
             throw new CommandRefusedException("Resolve the pending decision first.");
         }

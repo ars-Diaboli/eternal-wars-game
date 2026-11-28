@@ -58,6 +58,7 @@ public partial class HeroListPanel : BoxContainer
         this.SubscribeWhileInTree<HoleDug>(session.Events, _ => Refresh()); // digging takes the day's movement
         this.SubscribeWhileInTree<SphinxAnswered>(session.Events, _ => Refresh()); // a wrong answer too
         this.SubscribeWhileInTree<HeroDefeated>(session.Events, _ => Refresh());
+        this.SubscribeWhileInTree<HeroDismissed>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<ArmyChanged>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<HeroHired>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<HeroManaSpent>(session.Events, _ => Refresh());

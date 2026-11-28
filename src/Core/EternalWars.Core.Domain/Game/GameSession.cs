@@ -106,7 +106,7 @@ public sealed class GameSession
         Turns = new TurnService(State, Bus, DecidingBattles, Days,
             [MapEvents, Progression, Movement, new ManaRestoration(State, Bus), Towns, Caravans, Economy, Guards, ObjectLifecycle]);
 
-        AdventureCommandHandlers.Register(_handlers, Movement, Turns, Guards, Progression, Armies, AdventureMagic, Grail);
+        AdventureCommandHandlers.Register(_handlers, Movement, Turns, Guards, Progression, Armies, AdventureMagic, Grail, new HeroDismissalService(State, Bus));
         ObjectCommandHandlers.Register(_handlers, ObjectDecisions, ObjectShops, MapEvents);
         TownCommandHandlers.Register(_handlers, Towns, Caravans, Economy);
         ArtifactCommandHandlers.Register(_handlers, Artifacts, Armies);

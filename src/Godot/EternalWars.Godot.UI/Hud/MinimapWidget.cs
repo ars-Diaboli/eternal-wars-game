@@ -100,6 +100,7 @@ public partial class MinimapWidget : Control
             .On<HeroMoved>(context.Events)
             .On<HeroTeleported>(context.Events)
             .On<HeroDefeated>(context.Events)
+            .On<HeroDismissed>(context.Events)
             .On<MapObjectPlaced>(context.Events)
             .On<MapObjectRemoved>(context.Events)
             .On<HeroPlaced>(context.Events)

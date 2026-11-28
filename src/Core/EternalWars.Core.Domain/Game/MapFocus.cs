@@ -58,12 +58,12 @@ public sealed class MapFocus(GameSession session, GameDirector director, bool wa
     public bool StillTheTurnOf(PlayerId player) => session.State.CurrentPlayer.Id == player;
 
     /// <summary>
-    /// A hero was defeated: true when it was the selected one, with <paramref name="next"/> the current player's first hero (or none) to select
-    /// instead.
+    /// A hero left the map (<see cref="HeroDefeated"/>, <see cref="HeroDismissed"/>): true when it was the selected one, with
+    /// <paramref name="next"/> the current player's first hero (or none) to select instead.
     /// </summary>
-    public bool Reselects(HeroDefeated defeated, HeroId? selected, out HeroId? next)
+    public bool Reselects(HeroId gone, HeroId? selected, out HeroId? next)
     {
-        next = defeated.Hero == selected ? FirstHeroOf(session.State.CurrentPlayer.Id) : null;
-        return defeated.Hero == selected;
+        next = gone == selected ? FirstHeroOf(session.State.CurrentPlayer.Id) : null;
+        return gone == selected;
     }
 }

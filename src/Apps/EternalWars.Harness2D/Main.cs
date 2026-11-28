@@ -56,6 +56,7 @@ public partial class Main : Node2D
         this.SubscribeWhileInTree<HeroTeleported>(_session.Events, _ => QueueRedraw());
         this.SubscribeWhileInTree<KnownObjectsChanged>(_session.Events, _ => QueueRedraw());
         this.SubscribeWhileInTree<HeroDefeated>(_session.Events, _ => QueueRedraw());
+        this.SubscribeWhileInTree<HeroDismissed>(_session.Events, _ => QueueRedraw());
         this.SubscribeWhileInTree<DecisionResolved>(_session.Events, _ => QueueRedraw());
         this.SubscribeWhileInTree<TownOwnerChanged>(_session.Events, _ => QueueRedraw());
         this.SubscribeWhileInTree<MapObjectVisited>(_session.Events, e =>

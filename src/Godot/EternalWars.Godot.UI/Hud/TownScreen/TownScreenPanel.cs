@@ -277,7 +277,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
     public void Run(GameCommand command) => RunAll([command]);
 
-    public void RunAll(IReadOnlyList<GameCommand> commands)
+    public bool RunAll(IReadOnlyList<GameCommand> commands)
     {
         _status.Text = "";
         foreach (var command in commands)
@@ -286,10 +286,14 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             if (!result.IsAccepted)
             {
                 _status.Text = $"Refused: {result.Error}";
-                return;
+                return false;
             }
         }
+
+        return true;
     }
+
+    public void ShowStatus(string text) => _status.Text = text;
 
     /// <summary>Opens <paramref name="window"/> over the main area, closing the one open; the same window again closes it.</summary>
     public void ShowWindow(TownWindow window)

@@ -185,8 +185,8 @@ public partial class TownPanel : PanelContainer, ITownScreen, ITownSectionHost
 
     public void Run(GameCommand command) => RunAll([command]);
 
-    /// <summary>Runs the commands in order, stopping at the first refused one, whose reason the status line shows.</summary>
-    public void RunAll(IReadOnlyList<GameCommand> commands)
+    /// <summary>Runs the commands in order, stopping at the first refused one, whose reason the status line shows; whether all were taken.</summary>
+    public bool RunAll(IReadOnlyList<GameCommand> commands)
     {
         _status.Text = "";
         foreach (var command in commands)
@@ -195,10 +195,14 @@ public partial class TownPanel : PanelContainer, ITownScreen, ITownSectionHost
             if (!result.IsAccepted)
             {
                 _status.Text = $"Refused: {result.Error}";
-                return;
+                return false;
             }
         }
+
+        return true;
     }
+
+    public void ShowStatus(string text) => _status.Text = text;
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {

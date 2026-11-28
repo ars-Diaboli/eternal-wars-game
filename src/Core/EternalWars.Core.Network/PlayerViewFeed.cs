@@ -36,7 +36,8 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
 {
     /// <summary>The <see cref="Audience.Special"/> events, each decided in <see cref="ShowsSpecial"/>.</summary>
     internal static readonly IReadOnlySet<Type> SpecialEvents =
-        new HashSet<Type> { typeof(CommandExecuted), typeof(DecisionRequested), typeof(DecisionResolved), typeof(HeroMoved), typeof(HeroTeleported) };
+        new HashSet<Type> { typeof(CommandExecuted), typeof(DecisionRequested), typeof(DecisionResolved), typeof(HeroMoved), typeof(HeroTeleported),
+            typeof(HeroDismissed) };
 
     private static readonly Dictionary<Type, EventShape> ShapesByType = [];
 
@@ -143,6 +144,8 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
                 return SeesHeroAt(moved.Hero, moved.From, moved.To);
             case HeroTeleported teleported:
                 return SeesHeroAt(teleported.Hero, teleported.From, teleported.To);
+            case HeroDismissed dismissed: // gone by now, from the map or from a garrison the view never held as a hero
+                return dismissed.Owner == viewer || SeesHero(dismissed.Hero) || (dismissed.Town is { } town && SeesObject(town));
             default:
                 return false;
         }

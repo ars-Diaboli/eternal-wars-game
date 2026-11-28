@@ -56,6 +56,9 @@ internal interface ITownSectionHost
     /// <summary>Runs a command; a refusal shows in the screen's status line.</summary>
     void Run(GameCommand command);
 
-    /// <summary>Runs the commands in order, stopping at the first refused one.</summary>
-    void RunAll(IReadOnlyList<GameCommand> commands);
+    /// <summary>Runs the commands in order, stopping at the first refused one; whether all were taken.</summary>
+    bool RunAll(IReadOnlyList<GameCommand> commands);
+
+    /// <summary>Writes a line on the screen's status line (a refusal found before sending, what an arrangement left behind).</summary>
+    void ShowStatus(string text);
 }

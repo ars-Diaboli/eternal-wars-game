@@ -14,7 +14,7 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 
 /// <summary>
 /// The garrison and the visiting hero as two <see cref="ArmyBar"/>s (ADR-294): drag to move, merge or swap stacks (Shift: split, Ctrl: one),
-/// Alt + click to spread, the arrow badge to upgrade; the heroes' portraits dragged onto the other row swap them, move the visitor into the
+/// the quick arrangements by click, the hover badge and Alt + drag to send stacks to the other row (ADR-407), the arrow badge to upgrade; the heroes' portraits dragged onto the other row swap them, move the visitor into the
 /// garrison or lead the garrison hero out (ADR-112). The garrison hero's button below does the same in one click. The bars' group is the
 /// screen's (<see cref="TownPanel.Armies"/>), so the caravan sends the stack picked there.
 /// </summary>
@@ -48,9 +48,10 @@ internal sealed class TownArmiesSection : TownSection
         Info = (at, detailed) => panel.Shown is { } town && Army(panel.Session.State, town, (TownArmy)at.Army)?[at.Slot] is { } stack
             ? InfoSheets.Creature(panel.Session.State, stack.Creature, detailed, InfoSheets.Known(stack))
             : null,
-        Spread = at => panel.Shown is { } town && Army(panel.Session.State, town, (TownArmy)at.Army) is { } army
-            ? StackSpread.ForTown(panel.Session.State.CurrentPlayer.Id, town.Id, (TownArmy)at.Army, army, at.Slot)
-            : [],
+        State = () => panel.Session.State,
+        ArmyOf = key => panel.Shown is { } town ? ArmyRef.OfTown(town.Id, (TownArmy)key) : null,
+        Other = key => panel.Shown is { } town ? Across(panel.Session.State, town, (TownArmy)key) : null,
+        Status = panel.ShowStatus,
         Upgrade = at => Upgrade(panel, at),
         MoveHero = (from, to) => panel.Shown is { } town ? HeroMove(panel.Session.State, town, (TownArmy)from, (TownArmy)to) : null,
     };
@@ -73,6 +74,17 @@ internal sealed class TownArmiesSection : TownSection
             .On<StackUpgraded>(events)
             .On<CreaturesTransformed>(events)
             .On<ResourcesChanged>(events); // the upgrade badges' prices
+
+    /// <summary>The row across from <paramref name="which"/>, which its stacks are sent to: none while no own hero visits.</summary>
+    private static OtherArmy? Across(GameState state, Town town, TownArmy which)
+    {
+        if (TownRules.VisitingHero(state, town) is not { } visitor)
+        {
+            return null;
+        }
+
+        return which == TownArmy.Garrison ? new OtherArmy(TownArmy.VisitingHero, "↓", visitor.Name) : new OtherArmy(TownArmy.Garrison, "↑", "the garrison");
+    }
 
     /// <summary>The army of <paramref name="which"/> in the town, or null (no visiting hero).</summary>
     private static Army? Army(GameState state, Town town, TownArmy which) =>

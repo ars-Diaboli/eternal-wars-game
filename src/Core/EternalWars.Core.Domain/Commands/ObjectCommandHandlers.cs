@@ -17,6 +17,8 @@ internal static class ObjectCommandHandlers
         handlers.Add<ChooseTrainingCommand>(c => decisions.ResolveTraining(c.Option));
         handlers.Add<ChooseTownGateCommand>(c => decisions.ResolveTownGate(c.Town));
         handlers.Add<CompleteExchangeCommand>(_ => decisions.CompleteExchange());
+        handlers.Add<RevertExchangeCommand>(c => decisions.RevertExchange(c.Player));
+        handlers.Add<OpenTownExchangeCommand>(c => decisions.OpenTownExchange(c.Player, c.Town));
 
         handlers.Add<HireAtMapTavernCommand>(c => shops.HireAtMapTavern(c.Player, c.Tavern, c.Hero));
         handlers.Add<MoveGarrisonStackCommand>(c => shops.MoveGarrisonStack(c.Player, c.Garrison, c.Slot, c.ToGarrison));

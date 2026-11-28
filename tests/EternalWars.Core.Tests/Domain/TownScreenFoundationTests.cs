@@ -150,52 +150,6 @@ public class TownScreenFoundationTests
     }
 
     [Fact]
-    public void Spreading_SharesTheStackWithEveryEmptySlot_TheStackKeepingTheRest()
-    {
-        var army = Army.Of(new CreatureStack(BuiltInCreatures.Footman, 23), new CreatureStack(BuiltInCreatures.Archer, 2));
-
-        var moves = StackSpread.Plan(army, 0);
-
-        // 23 over six parts (the stack and five empty slots): 3 each, the stack keeps 8.
-        Assert.Equal([new SpreadMove(2, 3), new SpreadMove(3, 3), new SpreadMove(4, 3), new SpreadMove(5, 3), new SpreadMove(6, 3)], moves);
-        Assert.Equal([new SpreadMove(2, 1)], StackSpread.Plan(army, 1)); // two creatures: one moves
-        Assert.Empty(StackSpread.Plan(army, 4)); // an empty slot
-        Assert.Empty(StackSpread.Plan(Army.Of(new CreatureStack(BuiltInCreatures.Footman, 1)), 0)); // one creature
-        Assert.Empty(StackSpread.Plan(new Army(Enumerable.Repeat(new CreatureStack(BuiltInCreatures.Footman, 5), Army.SlotCount)), 0));
-    }
-
-    [Fact]
-    public void Spreading_RunsAsStackCommands_ForAHeroAndForTheGarrison()
-    {
-        var state = Create(Rows);
-        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
-        town.Garrison.Set(3, new CreatureStack(BuiltInCreatures.Pikeman, 13));
-        var hero = state.GetHero(A);
-        hero.Army.Set(0, new CreatureStack(BuiltInCreatures.Footman, 7));
-        for (var slot = 1; slot < 5; slot++)
-        {
-            hero.Army.Set(slot, new CreatureStack(BuiltInCreatures.Archer, 1));
-        }
-
-        var session = Start(state);
-
-        foreach (var command in StackSpread.ForHero(Blue, hero.Id, hero.Army, 0))
-        {
-            session.Execute(command).ThrowIfRejected();
-        }
-
-        foreach (var command in StackSpread.ForTown(Blue, town.Id, TownArmy.Garrison, town.Garrison, 3))
-        {
-            session.Execute(command).ThrowIfRejected();
-        }
-
-        Assert.Equal([3, 2, 2], new[] { 0, 5, 6 }.Select(s => hero.Army[s]!.Count));
-        Assert.Equal(13, town.Garrison.Stacks.Sum(s => s.Stack.Count));
-        Assert.Equal(Army.SlotCount, town.Garrison.StackCount);
-        Assert.Equal(7, town.Garrison[3]!.Count); // 13 over seven parts: one each, the stack keeps seven
-    }
-
-    [Fact]
     public void DwellingStatus_TellsAClosedLineFromOneThatWaits()
     {
         var state = Create(Rows);

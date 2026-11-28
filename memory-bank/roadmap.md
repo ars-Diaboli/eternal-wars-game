@@ -314,10 +314,13 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 
 ### Hero and exchange screens (ADR-407; [plan](../docs/papers/hero-screen-plan.md#plan), HXS-1 … HXS-13 answered)
 - [x] Step 0: the owner's answers to HXS-1 … HXS-12 and the rarity tints (ADR-407); the mockups are optional
-- [ ] Step 1: Core: the army arrangements, artifact and machine transfers, the exchange's revert, dismissing a hero, the stat sources,
-  artifact compare and rarity
-- [ ] Step 2: the shared widgets: the army row's shortcuts and action strip, the artifact tile with rarity tints, paper doll, backpack
-  grid and portrait card
+- [x] Step 1: Core: the army arrangements, artifact and machine transfers, the exchange's revert, dismissing a hero, the stat sources,
+  artifact compare and rarity (`ArrangeArmyCommand` with `ArmyArrangements`, `TransferArtifactsCommand`, `UnequipAllCommand`,
+  `GiveWarMachinesCommand`, `RevertExchangeCommand`, `OpenTownExchangeCommand`, `HeroStatSources`, `ArtifactWearPreview`, `ArtifactOrder`,
+  `ArtifactRarity`, `DismissHeroCommand` with `HeroDismissal`)
+- [ ] Step 2: the shared widgets: the army row's shortcuts and action strip (done: `ArmyBarGroup.Arrange` / `Dismiss` with
+  `ArmyArrangementPreview`, `ArmyActionStrip`, the split dialog's quick buttons), the artifact tile with rarity tints, paper doll,
+  backpack grid and portrait card
 - [ ] Step 3: the hero screen on one page, with Dismiss hero
 - [ ] Step 4: the exchange screen with its spine; the exchange in a town
 - [ ] Step 5: checked at every size, mirrored, high contrast, controller and LAN; the docs

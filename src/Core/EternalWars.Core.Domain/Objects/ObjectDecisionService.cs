@@ -53,6 +53,75 @@ public sealed class ObjectDecisionService(
         Steps.Resolve(decision);
     }
 
+    /// <summary>
+    /// Opens the exchange of a town's visiting hero and its garrison hero (HXS-6, ADR-407): the same exchange as a meeting on the map, with the
+    /// garrison as the garrison hero's army.
+    /// </summary>
+    internal void OpenTownExchange(PlayerId player, MapObjectId townId)
+    {
+        if (State.FindObject(townId) is not Town town)
+        {
+            throw new CommandRefusedException($"{townId} is not a town.");
+        }
+
+        if (town.Owner != player)
+        {
+            throw new CommandRefusedException($"{town.Name} does not belong to {player}.");
+        }
+
+        if (State.PendingDecision is not null)
+        {
+            throw new CommandRefusedException("Resolve the pending decision first.");
+        }
+
+        if (TownRules.CheckExchange(State, town) is { } refusal)
+        {
+            throw new CommandRefusedException(refusal);
+        }
+
+        Steps.Ask(HeroExchangeDecision.Open(TownRules.VisitingHero(State, town)!, town.GarrisonHero!, town));
+    }
+
+    /// <summary>
+    /// Puts both heroes of the open exchange back as they stood when it opened (HXS-5): armies, war machines and artifacts at once, then an
+    /// <see cref="ArmyChanged"/> (a garrison's <see cref="GarrisonChanged"/>) for each army that changed and <see cref="ExchangeReverted"/>.
+    /// Nothing else can change while the exchange is open, so the record is always one the heroes can take back.
+    /// </summary>
+    internal void RevertExchange(PlayerId player)
+    {
+        var decision = Steps.TakeDecision<HeroExchangeDecision>("No hero exchange is open.");
+        if (State.GetHero(decision.Hero).Owner != player)
+        {
+            throw new CommandRefusedException($"The exchange is not {player}'s.");
+        }
+
+        if (decision.Opened.Count == 0 || !decision.HasChanged(State))
+        {
+            throw new CommandRefusedException("Nothing has changed since the exchange opened.");
+        }
+
+        var moved = decision.Opened.Where(side => !side.ArmyIn(State).Slots.SequenceEqual(side.Army)).ToList();
+        foreach (var side in decision.Opened)
+        {
+            side.Restore(State);
+            State.RefreshArtifacts(State.GetHero(side.Hero));
+        }
+
+        foreach (var side in moved)
+        {
+            if (side.Garrison is { } town)
+            {
+                Events.Publish(new GarrisonChanged(town, [.. side.Army]));
+            }
+            else
+            {
+                Events.Publish(new ArmyChanged(side.Hero, [.. side.Army]));
+            }
+        }
+
+        Events.Publish(new ExchangeReverted(decision.Hero, decision.Other));
+    }
+
     /// <summary>The visitor of a town gate goes to the town picked, at no movement cost, or stays (ADR-068).</summary>
     internal void ResolveTownGate(MapObjectId? townId)
     {

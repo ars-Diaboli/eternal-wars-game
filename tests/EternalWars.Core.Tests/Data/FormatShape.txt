@@ -783,9 +783,21 @@ object ArithmeticExpr
   op: ArithmeticOp
   right: EventExpr
 enum ArithmeticOp: Add, Subtract, Multiply, Divide
+enum ArmyArrangement: SplitOne, Spread, Singles, Gather, SendStack, SendKind, GiveAll, Swap
+object ArmyRef
+  hero: HeroId?
+  town: MapObjectId?
+  which: TownArmy
 object ArmySlotDocument
   count: Int32
   creature: String
+  slot: Int32
+object ArrangeArmyCommand
+  army: ArmyRef
+  arrangement: ArmyArrangement
+  count: Int32?
+  other: ArmyRef
+  player: PlayerId
   slot: Int32
 object ArtifactAction
   artifact: String
@@ -805,6 +817,7 @@ object ArtifactPickupDocument
   name: String
   x: Int32 (required)
   y: Int32 (required)
+enum ArtifactTransfer: All, Backpack, SwapWorn
 object AssembleRelicCommand
   hero: HeroId
   player: PlayerId
@@ -1058,6 +1071,9 @@ enum Direction: North, NorthEast, East, SouthEast, South, SouthWest, West, North
 object DismissGovernorCommand
   player: PlayerId
   town: MapObjectId
+object DismissHeroCommand
+  hero: HeroId
+  player: PlayerId
 object DismissStackCommand
   hero: HeroId?
   player: PlayerId
@@ -1165,6 +1181,7 @@ object FetchResourcesCommand
 enum FogMode: PermanentReveal, ShroudWithRefog
 object GameCommand
   type=appointGovernor -> AppointGovernorCommand
+  type=arrangeArmy -> ArrangeArmyCommand
   type=assembleRelic -> AssembleRelicCommand
   type=autoCombat -> SetAutoCombatCommand
   type=battleAttack -> BattleAttackCommand
@@ -1199,6 +1216,7 @@ object GameCommand
   type=deposit -> AnswerDepositCommand
   type=dig -> DigCommand
   type=dismissGovernor -> DismissGovernorCommand
+  type=dismissHero -> DismissHeroCommand
   type=dismissStack -> DismissStackCommand
   type=endTurn -> EndTurnCommand
   type=enterGarrison -> EnterGarrisonCommand
@@ -1210,6 +1228,7 @@ object GameCommand
   type=garrisonStack -> MoveGarrisonStackCommand
   type=giveArtifact -> GiveArtifactCommand
   type=giveWarMachine -> GiveWarMachineCommand
+  type=giveWarMachines -> GiveWarMachinesCommand
   type=guard -> RespondToGuardCommand
   type=handToComputer -> HandToComputerCommand
   type=handToPerson -> HandToPersonCommand
@@ -1222,6 +1241,7 @@ object GameCommand
   type=move -> MoveHeroCommand
   type=moveStack -> MoveStackCommand
   type=moveTownStack -> MoveTownStackCommand
+  type=openTownExchange -> OpenTownExchangeCommand
   type=orderCaravan -> OrderCaravanCommand
   type=pandorasBox -> AnswerPandorasBoxCommand
   type=recruit -> RecruitCommand
@@ -1229,6 +1249,7 @@ object GameCommand
   type=recruitMany -> RecruitManyCommand
   type=recruitRefugees -> RecruitAtRefugeeCampCommand
   type=renameTown -> RenameTownCommand
+  type=revertExchange -> RevertExchangeCommand
   type=sacrificeArtifact -> SacrificeArtifactCommand
   type=sacrificeCreatures -> SacrificeCreaturesCommand
   type=sendResources -> SendResourcesCommand
@@ -1240,8 +1261,10 @@ object GameCommand
   type=townGate -> ChooseTownGateCommand
   type=tradeResource -> TradeResourceCommand
   type=training -> ChooseTrainingCommand
+  type=transferArtifacts -> TransferArtifactsCommand
   type=transformCreatures -> TransformCreaturesCommand
   type=turnByTurn -> PlayTurnByTurnCommand
+  type=unequipAll -> UnequipAllCommand
   type=unequipArtifact -> UnequipArtifactCommand
   type=upgradeAll -> UpgradeAllCommand
   type=upgradeStack -> UpgradeStackCommand
@@ -1327,6 +1350,10 @@ object GiveWarMachineCommand
   fromHero: HeroId
   player: PlayerId
   slot: WarMachineSlot
+  toHero: HeroId
+object GiveWarMachinesCommand
+  fromHero: HeroId
+  player: PlayerId
   toHero: HeroId
 enum GuardDisposition: Compliant, Friendly, Aggressive, Hostile, Savage
 object GuardDocument
@@ -1604,6 +1631,9 @@ object ObservatoryDocument
   name: String
   x: Int32 (required)
   y: Int32 (required)
+object OpenTownExchangeCommand
+  player: PlayerId
+  town: MapObjectId
 object OrderCaravanCommand
   count: Int32
   dwelling: MapObjectId
@@ -1763,6 +1793,8 @@ object RevealAction
   radius: Int32
   x: Int32
   y: Int32
+object RevertExchangeCommand
+  player: PlayerId
 object RunEventAction
   event: String
 object SacrificeArtifactCommand
@@ -1937,6 +1969,11 @@ object TrainingSiteDocument
   name: String
   x: Int32 (required)
   y: Int32 (required)
+object TransferArtifactsCommand
+  fromHero: HeroId
+  kind: ArtifactTransfer
+  player: PlayerId
+  toHero: HeroId
 object TransformCreaturesCommand
   orders: IReadOnlyList<TransformOrder>
   player: PlayerId
@@ -1955,6 +1992,9 @@ object TreasureChestDocument
   x: Int32 (required)
   y: Int32 (required)
 enum TreasureChestReward: Gold, Experience
+object UnequipAllCommand
+  hero: HeroId
+  player: PlayerId
 object UnequipArtifactCommand
   artifact: String
   hero: HeroId

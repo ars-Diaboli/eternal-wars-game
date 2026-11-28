@@ -85,7 +85,11 @@ internal sealed class DecisionResponder(AiContext ai, TargetValuer values)
                     command = new ResolveTreasureChestCommand(player, levels ? TreasureChestReward.Experience : TreasureChestReward.Gold);
                     break;
                 case HeroExchangeDecision exchange:
-                    Exchange(player, exchange.Hero, exchange.Other);
+                    if (exchange.Town is null) // a town's exchange (HXS-6) trades the garrison, which the computer leaves as it is
+                    {
+                        Exchange(player, exchange.Hero, exchange.Other);
+                    }
+
                     command = new CompleteExchangeCommand(player);
                     break;
                 case GuardEncounterDecision guard:

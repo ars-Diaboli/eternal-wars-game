@@ -125,7 +125,7 @@ public sealed class MapObjectInteractionService
     internal void Meet(Hero hero, Hero other)
     {
         Events.Publish(new HeroesMet(hero.Id, other.Id));
-        _context.Steps.Ask(new HeroExchangeDecision(hero.Id, other.Id));
+        _context.Steps.Ask(HeroExchangeDecision.Open(hero, other));
     }
 
     /// <summary>A hero attacks an enemy hero: <see cref="BattleTriggered"/>, then the battle itself.</summary>

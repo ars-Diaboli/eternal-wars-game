@@ -17,7 +17,8 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// Exchange screen for a <see cref="HeroExchangeDecision"/> (ADR-153): the two heroes side by side, each with its seven army slots, war machines,
 /// paper doll and backpack. The armies are <see cref="Widgets.ArmyBar"/>s (ADR-294): drag a stack onto a slot of either hero (Shift: split, Ctrl:
-/// one), or click it, then the slot (<see cref="MoveStackCommand"/>).
+/// one), or click it, then the slot (<see cref="MoveStackCommand"/>); the quick arrangements, the hover badge and Alt + drag send stacks across
+/// (ADR-407), and the <see cref="Widgets.ArmyActionStrip"/> under the columns acts on the picked stack.
 /// Click an artifact, then where it goes: a slot of the other hero's paper doll puts it on, its backpack carries it (<see cref="GiveArtifactCommand"/>);
 /// the own paper doll or backpack puts it on or takes it off. An artifact can also be dragged there and let go (ADR-162). A war machine button gives it to the other hero (<see cref="GiveWarMachineCommand"/>).
 /// Refusals show below; Close (or Escape) resolves the decision. It covers its parent. A right click on a hero's name, a stack or an artifact
@@ -39,20 +40,15 @@ public partial class ExchangePanel : PanelContainer
         _bars = new Widgets.ArmyBarGroup
         {
             Move = (from, to, count) => new MoveStackCommand(_session.State.CurrentPlayer.Id, (HeroId)from.Army, from.Slot, (HeroId)to.Army, to.Slot, count),
-            Run = commands =>
-            {
-                foreach (var command in commands)
-                {
-                    if (!Run(command))
-                    {
-                        return;
-                    }
-                }
-            },
+            Run = commands => commands.All(Run),
             Info = (at, detailed) => _session.State.GetHero((HeroId)at.Army).Army[at.Slot] is { } stack
                 ? InfoSheets.Creature(_session.State, stack.Creature, detailed, InfoSheets.Known(stack))
                 : null,
-            Spread = at => StackSpread.ForHero(_session.State.CurrentPlayer.Id, (HeroId)at.Army, _session.State.GetHero((HeroId)at.Army).Army, at.Slot),
+            State = () => _session.State,
+            ArmyOf = key => ArmyOf((HeroId)key),
+            Other = key => Across((HeroId)key),
+            Dismisses = false, // the exchange's question refuses it, and a revert would bring the stack back
+            Status = text => _status.Text = text,
         };
         _bars.PickChanged += () =>
         {
@@ -80,6 +76,7 @@ public partial class ExchangePanel : PanelContainer
         header.AddCloseButton(Close);
         box.AddChild(_hint);
         box.AddChild(_columns);
+        box.AddChild(new Widgets.ArmyActionStrip(_bars));
         box.AddChild(_status);
         Visible = false;
 
@@ -125,6 +122,31 @@ public partial class ExchangePanel : PanelContainer
 
     private void Close() => Run(new CompleteExchangeCommand(_session.State.CurrentPlayer.Id));
 
+    /// <summary>The army a column's hero trades: its own, or in a town's exchange (HXS-6) the town's garrison or visiting hero's.</summary>
+    private ArmyRef? ArmyOf(HeroId hero)
+    {
+        if (_session.State.PendingDecision is not HeroExchangeDecision exchange)
+        {
+            return null;
+        }
+
+        return exchange.Town is { } town
+            ? ArmyRef.OfTown(town, _session.State.GarrisonOf(hero) is not null ? TownArmy.Garrison : TownArmy.VisitingHero)
+            : ArmyRef.OfHero(hero);
+    }
+
+    /// <summary>The other hero of the exchange, with the arrow from this hero's column to it (the mover is on the left).</summary>
+    private Widgets.OtherArmy? Across(HeroId hero)
+    {
+        if (_session.State.PendingDecision is not HeroExchangeDecision exchange)
+        {
+            return null;
+        }
+
+        var other = hero == exchange.Hero ? exchange.Other : exchange.Hero;
+        return new Widgets.OtherArmy(other, hero == exchange.Hero ? "→" : "←", _session.State.GetHero(other).Name);
+    }
+
     private void Refresh()
     {
         // Another person's command of a simultaneous day: its battle and question are theirs, this screen keeps the one it shows (ADR-366).
@@ -157,7 +179,7 @@ public partial class ExchangePanel : PanelContainer
             ? $"{_session.State.Artifacts.Get(a.Id).Name}: click a paper-doll slot to put it on, or a backpack to carry it (Esc cancels)."
             : _bars.Picked is not null
                 ? "Click the slot the stack goes to (Esc cancels)."
-                : "Drag a stack or an artifact where it goes (Shift: split, Ctrl: one), or click it, then where it goes.";
+                : "Drag a stack or an artifact where it goes (Shift: split, Ctrl: one), or click it, then where it goes; a stack's arrow sends it across.";
 
     private VBoxContainer Column(Hero hero, HeroId other)
     {

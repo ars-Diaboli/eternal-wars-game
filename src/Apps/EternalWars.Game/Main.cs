@@ -539,13 +539,8 @@ public partial class Main : Node3D
             }
         });
         _context.HeroStepShown += FollowStep;
-        _game.SubscribeWhileInTree<HeroDefeated>(_session.Events, e =>
-        {
-            if (_focus.Reselects(e, _mapInput.SelectedHero, out var next))
-            {
-                _mapInput.Select(next, focus: false);
-            }
-        });
+        _game.SubscribeWhileInTree<HeroDefeated>(_session.Events, e => Reselect(e.Hero));
+        _game.SubscribeWhileInTree<HeroDismissed>(_session.Events, e => Reselect(e.Hero));
         _game.SubscribeWhileInTree<HeroTeleported>(_session.Events, e =>
         {
             if (MapFocus.AfterTeleport(e, _mapInput.SelectedHero, _context.Level) is { } to)
@@ -599,6 +594,15 @@ public partial class Main : Node3D
             // The replay viewer plays every hero and battle at its own speed (ADR-164).
             _context.Speeds = Playing ? _speeds : new SpeedSettings(_replaySpeed, _replaySpeed, ShowComputerHeroes: true, _replaySpeed);
             _battle.Speed = _context.Speeds.Battle;
+        }
+    }
+
+    /// <summary>A hero left the map: when it was the selected one, the current player's first hero is selected instead.</summary>
+    private void Reselect(HeroId gone)
+    {
+        if (_focus.Reselects(gone, _mapInput.SelectedHero, out var next))
+        {
+            _mapInput.Select(next, focus: false);
         }
     }
 

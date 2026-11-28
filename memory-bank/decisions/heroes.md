@@ -380,7 +380,8 @@ once the roster is play-tested. **Nothing implemented.**
   (Hespera, Kael, Aldous, Lethe and Thessaly already fit); regenerate the five Necropolis sheets.
 
 ### ADR-407: The hero and exchange screens: the owner's answers to HXS-1 … HXS-12, dismissing a hero, artifact rarity tints (owner, 2026-11-28)
-**Status**: accepted (2026-11-28); to be built by [hero-screen-plan.md](../../docs/papers/hero-screen-plan.md#plan).
+**Status**: accepted (2026-11-28); being built by [hero-screen-plan.md](../../docs/papers/hero-screen-plan.md#plan): step 1, the core,
+built (2026-11-28).
 
 - **Owner**: the recommendations of [hero-screen-plan.md](../../docs/papers/hero-screen-plan.md#decisions) for every question except
   HXS-10, and an addition:
@@ -393,7 +394,10 @@ once the roster is play-tested. **Nothing implemented.**
   every artifact are lost with the hero. The hero returns to its faction's tavern pool **reset to the roster's base** (level 1, base
   stats, starting skills and spells), not as a retired hero (ADR-081), and is hired again as a new hire with a starter stack.
   - *(choices)*: refused for the last hero of a player without a town, in a tournament (ADR-366), for a hero named by the map's
-    victory or defeat conditions or carried on by a campaign, and for a hero carrying the Grail. The computer players do not dismiss.
+    victory or defeat conditions or events (or carrying an artifact a condition names) or carried onto the map by a campaign, and for a
+    hero carrying the Grail. A garrison hero leaves the garrison's troops in its town. The computer players do not dismiss.
+- **The revert's snapshot** (HXS-5, *choice*): the exchange's decision keeps both heroes as they stood when it opened. Saves need no
+  format change, as the replayed record rebuilds it; two exchange decisions are equal, and digested, by their heroes and town only.
 - **Artifact rarity tints** (HXS-13, owner; as in Diablo II): every artifact tile and name in its rarity's colour: minor **blue**,
   major **yellow**, relic (the tier, an assembled relic, the Grail) **orange**, a set's piece **green** whatever its tier. A corner mark
   per rarity, so colour is not the only cue. Presentation only, no rule.

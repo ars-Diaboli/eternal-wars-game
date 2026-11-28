@@ -144,8 +144,10 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
   parts on the scene's `Opened` (`GameScreens.ShowTown`). The numbers they show come from core read models: `TownOverview` (income, each
   line's growth by part, built today, the governor's discounts, each plot's state) and `TownPlans` (what Recruit all and Upgrade all
   would do), which `RecruitManyCommand` and `UpgradeAllCommand` carry out. Widgets shared by several screens are in `Widgets/` (ADR-294,
-  ADR-296): the army row (`ArmyBar`, its moves given by the screen through an `ArmyBarGroup`), `CostLabel`, `SliderDialog` (with an
-  optional choice beside the count), `ConfirmDialog`, `CreatureCard`, `BuildingTile`, `WindowFrame` and `FocusOrder`. The editor's inspector has one `InspectorSection<T>` per map object
+  ADR-296): the army row (`ArmyBar`, its moves given by the screen through an `ArmyBarGroup`, whose `Arrange` and `Dismiss` build the
+  commands with the core's refusal and note from `ArmyArrangementPreview` and `StackDismissal`, ADR-407), `ArmyActionStrip` (the buttons
+  for the group's picked stack), `CostLabel`, `SliderDialog` (with an optional choice beside the count, a typed number and quick
+  buttons), `ConfirmDialog`, `CreatureCard`, `BuildingTile`, `WindowFrame` and `FocusOrder`. The editor's inspector has one `InspectorSection<T>` per map object
   type in the `InspectorSections` registry (`Editor/Inspector`). The map editor's actions are commands in a `CommandRegistry` (`Editor/Shell`), from which its menus and toolbar are built and which
   runs the shortcuts. Its tools are classes (`IEditorTool`, `Editor/Tools`): the app routes
   the pointer to the one in use, and the tool edits through the session. The editor's

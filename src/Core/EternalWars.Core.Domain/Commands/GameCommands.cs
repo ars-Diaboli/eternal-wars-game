@@ -125,6 +125,12 @@ public sealed record BuyWarMachineAtFactoryCommand(PlayerId Player, MapObjectId 
 /// <summary>Closes the exchange screen.</summary>
 public sealed record CompleteExchangeCommand(PlayerId Player) : GameCommand(Player);
 
+/// <summary>Puts both heroes of the open exchange back as they stood when it opened (HXS-5, ADR-407); refused when nothing has changed.</summary>
+public sealed record RevertExchangeCommand(PlayerId Player) : GameCommand(Player);
+
+/// <summary>Opens the exchange of an own town's visiting hero and its garrison hero (HXS-6, ADR-407), the garrison being the garrison hero's army.</summary>
+public sealed record OpenTownExchangeCommand(PlayerId Player, MapObjectId Town) : GameCommand(Player);
+
 /// <summary>Answers a <c>LevelUpDecision</c>: raise one of the offered skills.</summary>
 public sealed record ChooseSkillCommand(PlayerId Player, string Skill) : GameCommand(Player);
 
@@ -138,6 +144,16 @@ public sealed record MoveStackCommand(PlayerId Player, HeroId FromHero, int From
 {
     HeroId IHeroCommand.Hero => FromHero;
 }
+
+/// <summary>
+/// One of the army row's quick arrangements (ADR-407) on the stack in <paramref name="Slot"/> of <paramref name="Army"/>: split off one, spread,
+/// singles and gather within the army; send the stack (<paramref name="Count"/> null = all of it) or every stack of its creature, give the whole army
+/// or swap the armies with <paramref name="Other"/>, which is ignored by the arrangements within one army (as <paramref name="Slot"/> is by giving and
+/// swapping). The two armies are two heroes whose exchange is open, or a town's garrison and visiting hero. The rules plan the whole result first
+/// (<see cref="Armies.ArmyArrangements"/>), so a refusal changes nothing; the outcome lists the stacks that stayed for want of room.
+/// </summary>
+public sealed record ArrangeArmyCommand(
+    PlayerId Player, Armies.ArmyRef Army, int Slot, Armies.ArmyArrangement Arrangement, Armies.ArmyRef? Other = null, int? Count = null) : GameCommand(Player);
 
 /// <summary>Answer to a <see cref="GuardEncounterDecision"/>: accept the join/flee offer, or decline and fight.</summary>
 public sealed record RespondToGuardCommand(PlayerId Player, bool Accept) : GameCommand(Player);
@@ -239,6 +255,12 @@ public sealed record UpgradeAllCommand(PlayerId Player, MapObjectId Town) : Game
 /// </summary>
 public sealed record DismissStackCommand(PlayerId Player, int Slot, HeroId? Hero = null, MapObjectId? Town = null) : GameCommand(Player);
 
+/// <summary>
+/// Dismisses an own hero for good (HXS-10, ADR-407), on the map or in a garrison: it leaves with its army, war machines and artifacts, and a
+/// roster hero may be offered in the taverns again as a new hire. The refusals are <c>Heroes.HeroDismissal.Check</c>'s.
+/// </summary>
+public sealed record DismissHeroCommand(PlayerId Player, HeroId Hero) : GameCommand(Player);
+
 /// <summary>Renames an own town (ADR-296): the name is trimmed, one line of 1 to <c>Towns.TownRules.MaxNameLength</c> characters.</summary>
 public sealed record RenameTownCommand(PlayerId Player, MapObjectId Town, string Name) : GameCommand(Player);
 
@@ -264,6 +286,18 @@ public sealed record GiveArtifactCommand(PlayerId Player, HeroId FromHero, Commo
 
 /// <summary>Hands a war machine to another own hero that has none in that slot, while their exchange is open (ADR-070, CMB-3).</summary>
 public sealed record GiveWarMachineCommand(PlayerId Player, HeroId FromHero, Battles.WarMachineSlot Slot, HeroId ToHero) : GameCommand(Player);
+
+/// <summary>Hands every war machine the receiver lacks to it, while the exchange of the two heroes is open (ADR-407).</summary>
+public sealed record GiveWarMachinesCommand(PlayerId Player, HeroId FromHero, HeroId ToHero) : GameCommand(Player);
+
+/// <summary>
+/// Moves artifacts between two own heroes whose exchange is open, all at once (ADR-407): everything (worn ones worn by the receiver where it has room,
+/// the rest carried), the backpack only, or the two worn sets swapped. Nothing changes when the receiver's backpack cannot take its part.
+/// </summary>
+public sealed record TransferArtifactsCommand(PlayerId Player, HeroId FromHero, HeroId ToHero, Artifacts.ArtifactTransfer Kind) : GameCommand(Player);
+
+/// <summary>Takes off everything the hero wears into its backpack (ADR-407), when the backpack has room for all of it.</summary>
+public sealed record UnequipAllCommand(PlayerId Player, HeroId Hero) : GameCommand(Player);
 
 /// <summary>Hires a hero the town's tavern offers (roster id) for the owner; it appears on the town's entrance (ADR-060).</summary>
 public sealed record HireHeroCommand(PlayerId Player, MapObjectId Town, string Hero) : GameCommand(Player);

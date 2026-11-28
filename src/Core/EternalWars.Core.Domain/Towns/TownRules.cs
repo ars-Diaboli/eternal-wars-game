@@ -352,6 +352,20 @@ public static class TownRules
         return town.Garrison.IsEmpty ? $"{inside.Name} has no troops to lead out." : null;
     }
 
+    /// <summary>
+    /// Why the visiting hero and the garrison hero cannot open their exchange (HXS-6, ADR-407), or null: both must be there. The garrison is the
+    /// garrison hero's army in it.
+    /// </summary>
+    public static string? CheckExchange(GameState state, Town town)
+    {
+        if (town.GarrisonHero is null)
+        {
+            return $"{town.Name} has no garrison hero.";
+        }
+
+        return VisitingHero(state, town) is null ? $"No own hero is visiting {town.Name}." : null;
+    }
+
     /// <summary>The longest name a player may give its town (ADR-296).</summary>
     public const int MaxNameLength = 32;
 

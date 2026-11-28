@@ -9,6 +9,19 @@ using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Artifacts;
 
+/// <summary>What <see cref="Commands.TransferArtifactsCommand"/> moves between the two heroes of an exchange (ADR-407).</summary>
+public enum ArtifactTransfer
+{
+    /// <summary>Everything: the worn ones worn by the receiver where it has room, the rest carried (HXS-4).</summary>
+    All,
+
+    /// <summary>The backpack, into the receiver's backpack.</summary>
+    Backpack,
+
+    /// <summary>The two worn sets change places; the backpacks stay.</summary>
+    SwapWorn,
+}
+
 /// <summary>
 /// Artifacts in play (ADR-061): wearing, taking off and giving between heroes (owner's turn, free of movement points),
 /// pickups from the map, loot from a defeated hero, and rolling the pickups the map left open.
@@ -387,19 +400,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
     /// </summary>
     internal void Give(PlayerId player, HeroId fromId, Common.ArtifactId artifact, HeroId toId, bool worn = false, bool wear = false)
     {
-        var from = Own(player, fromId, exchangeAllowed: true);
-        var to = Own(player, toId, exchangeAllowed: true);
-        if (from == to)
-        {
-            throw new CommandRefusedException("A hero cannot give an artifact to itself.");
-        }
-
-        if (state.PendingDecision is not HeroExchangeDecision exchange
-            || !((exchange.Hero == from.Id && exchange.Other == to.Id) || (exchange.Hero == to.Id && exchange.Other == from.Id)))
-        {
-            throw new CommandRefusedException("Artifacts change hands only while the exchange of the two heroes is open.");
-        }
-
+        var (from, to) = ExchangePair(player, fromId, toId);
         var carried = !worn && from.Artifacts.Backpack.Contains(artifact);
         if (!carried && !from.Artifacts.IsWorn(artifact))
         {
@@ -435,9 +436,213 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         events.Publish(new ArtifactGiven(from.Id, to.Id, artifact));
     }
 
+    /// <summary>
+    /// Moves artifacts between the two heroes of an open exchange at once (ADR-407): <see cref="ArtifactTransfer.All"/> gives everything, the worn
+    /// ones (most valuable first, an assembled relic whole) worn by the receiver where its slots are free and the rest carried;
+    /// <see cref="ArtifactTransfer.Backpack"/> gives the backpack; <see cref="ArtifactTransfer.SwapWorn"/> swaps the worn sets. The receiver's
+    /// backpack is checked first, so nothing changes when it cannot take its part. One <see cref="ArtifactGiven"/> per artifact.
+    /// </summary>
+    internal void Transfer(PlayerId player, HeroId fromId, HeroId toId, ArtifactTransfer kind)
+    {
+        var (from, to) = ExchangePair(player, fromId, toId);
+        var ready = Assemblable(state.Artifacts, to).Select(r => r.Id).ToHashSet();
+        var readyFrom = Assemblable(state.Artifacts, from).Select(r => r.Id).ToHashSet();
+        switch (kind)
+        {
+            case ArtifactTransfer.All:
+                GiveAll(from, to);
+                break;
+            case ArtifactTransfer.Backpack:
+                GiveBackpack(from, to);
+                break;
+            case ArtifactTransfer.SwapWorn:
+                SwapWorn(from, to);
+                break;
+            default:
+                throw new CommandRefusedException($"Unknown transfer {kind}.");
+        }
+
+        PublishReady(to, ready);
+        if (kind == ArtifactTransfer.SwapWorn)
+        {
+            PublishReady(from, readyFrom);
+        }
+    }
+
+    private void GiveAll(Hero from, Hero to)
+    {
+        var free = ArtifactSlots.All.ToDictionary(s => s, to.Artifacts.Free);
+        var wear = new List<ArtifactDefinition>();
+        var carry = new List<Common.ArtifactId>(from.Artifacts.Backpack);
+        foreach (var id in ArtifactValue.BestFirst(state.Artifacts, from.Artifacts.AllWorn.Select(w => w.Id)))
+        {
+            var definition = state.Artifacts.Get(id);
+            var needs = state.Artifacts.BlockedSlots(definition).Append(definition.Slot).GroupBy(s => s).ToList();
+            if (needs.All(g => free[g.Key] >= g.Count()))
+            {
+                needs.ForEach(g => free[g.Key] -= g.Count());
+                wear.Add(definition);
+            }
+            else
+            {
+                carry.Add(id);
+            }
+        }
+
+        if (wear.Count + carry.Count == 0)
+        {
+            throw new CommandRefusedException($"{from.Name} has no artifacts to give.");
+        }
+
+        CheckRoom(to, carry.Count);
+        foreach (var definition in wear)
+        {
+            from.Artifacts.RemoveWorn(definition.Id);
+        }
+
+        foreach (var id in carry)
+        {
+            if (!from.Artifacts.RemoveFromBackpack(id))
+            {
+                from.Artifacts.RemoveWorn(id);
+            }
+        }
+
+        foreach (var definition in wear)
+        {
+            WearPlanned(to, definition);
+        }
+
+        foreach (var id in carry)
+        {
+            to.Artifacts.AddToBackpack(id);
+        }
+
+        state.RefreshArtifacts(from);
+        state.RefreshArtifacts(to);
+        wear.ForEach(d => events.Publish(new ArtifactEquipped(to.Id, d.Id, d.Slot)));
+        foreach (var id in wear.Select(w => w.Id).Concat(carry))
+        {
+            events.Publish(new ArtifactGiven(from.Id, to.Id, id));
+        }
+    }
+
+    private void GiveBackpack(Hero from, Hero to)
+    {
+        var carry = from.Artifacts.Backpack.ToList();
+        if (carry.Count == 0)
+        {
+            throw new CommandRefusedException($"{from.Name} carries nothing.");
+        }
+
+        CheckRoom(to, carry.Count);
+        foreach (var id in carry)
+        {
+            from.Artifacts.RemoveFromBackpack(id);
+            to.Artifacts.AddToBackpack(id);
+        }
+
+        foreach (var id in carry)
+        {
+            events.Publish(new ArtifactGiven(from.Id, to.Id, id));
+        }
+    }
+
+    /// <summary>Every hero wears the same paper doll, so a set one hero wears fits the other whole.</summary>
+    private void SwapWorn(Hero a, Hero b)
+    {
+        var wornA = a.Artifacts.AllWorn.Select(w => state.Artifacts.Get(w.Id)).ToList();
+        var wornB = b.Artifacts.AllWorn.Select(w => state.Artifacts.Get(w.Id)).ToList();
+        if (wornA.Count + wornB.Count == 0)
+        {
+            throw new CommandRefusedException($"Neither {a.Name} nor {b.Name} wears an artifact.");
+        }
+
+        wornA.ForEach(d => a.Artifacts.RemoveWorn(d.Id));
+        wornB.ForEach(d => b.Artifacts.RemoveWorn(d.Id));
+        wornA.ForEach(d => WearPlanned(b, d));
+        wornB.ForEach(d => WearPlanned(a, d));
+        state.RefreshArtifacts(a);
+        state.RefreshArtifacts(b);
+        wornA.ForEach(d => events.Publish(new ArtifactEquipped(b.Id, d.Id, d.Slot)));
+        wornB.ForEach(d => events.Publish(new ArtifactEquipped(a.Id, d.Id, d.Slot)));
+        wornA.ForEach(d => events.Publish(new ArtifactGiven(a.Id, b.Id, d.Id)));
+        wornB.ForEach(d => events.Publish(new ArtifactGiven(b.Id, a.Id, d.Id)));
+    }
+
+    /// <summary>Wears an artifact whose room the plan checked; one that does not fit then is a planning fault, not a refusal.</summary>
+    private void WearPlanned(Hero hero, ArtifactDefinition definition)
+    {
+        if (!hero.Artifacts.Wear(definition, state.Artifacts.BlockedSlots(definition)))
+        {
+            throw new InvalidOperationException($"{definition.Name} was planned to fit {hero.Name} and does not.");
+        }
+    }
+
+    /// <summary>Takes off everything the hero wears into its backpack (ADR-407), an assembled relic whole, when the backpack has room for all of it.</summary>
+    internal void UnequipAll(PlayerId player, HeroId heroId)
+    {
+        var hero = Own(player, heroId, exchangeAllowed: true);
+        var worn = hero.Artifacts.AllWorn.Select(w => w.Id).ToList();
+        if (worn.Count == 0)
+        {
+            throw new CommandRefusedException($"{hero.Name} wears nothing.");
+        }
+
+        CheckRoom(hero, worn.Count);
+        foreach (var id in worn)
+        {
+            hero.Artifacts.RemoveWorn(id);
+            hero.Artifacts.AddToBackpack(id);
+        }
+
+        state.RefreshArtifacts(hero);
+        foreach (var id in worn)
+        {
+            events.Publish(new ArtifactUnequipped(hero.Id, id));
+        }
+    }
+
+    private static void CheckRoom(Hero hero, int count)
+    {
+        var room = ArtifactSlots.BackpackSize - hero.Artifacts.Backpack.Count;
+        if (count > room)
+        {
+            throw new CommandRefusedException($"{hero.Name}'s backpack has room for {room} more artifact(s), not {count}.");
+        }
+    }
+
+    /// <summary>A <see cref="RelicReady"/> for each relic the hero can now assemble that it could not before.</summary>
+    private void PublishReady(Hero hero, IReadOnlySet<Common.ArtifactId> before)
+    {
+        foreach (var relic in Assemblable(state.Artifacts, hero).Where(r => !before.Contains(r.Id)))
+        {
+            events.Publish(new RelicReady(hero.Id, relic.Id));
+        }
+    }
+
+    private (Hero From, Hero To) ExchangePair(PlayerId player, HeroId fromId, HeroId toId)
+    {
+        var from = Own(player, fromId, exchangeAllowed: true);
+        var to = Own(player, toId, exchangeAllowed: true);
+        if (from == to)
+        {
+            throw new CommandRefusedException("A hero cannot give an artifact to itself.");
+        }
+
+        if (state.PendingDecision is not HeroExchangeDecision exchange
+            || !((exchange.Hero == from.Id && exchange.Other == to.Id) || (exchange.Hero == to.Id && exchange.Other == from.Id)))
+        {
+            throw new CommandRefusedException("Artifacts change hands only while the exchange of the two heroes is open.");
+        }
+
+        return (from, to);
+    }
+
     private Hero Own(PlayerId player, HeroId id, bool exchangeAllowed)
     {
-        var hero = state.Heroes.FirstOrDefault(h => h.Id == id) ?? throw new CommandRefusedException($"Unknown hero {id}.");
+        // A garrison hero too (ADR-112): it trades in its town's exchange (HXS-6) and dresses as any hero.
+        var hero = state.GetHero(id);
         if (hero.Owner != player)
         {
             throw new CommandRefusedException($"{hero.Name} does not belong to {player}.");

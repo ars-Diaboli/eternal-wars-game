@@ -28,6 +28,12 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
             throw new CommandRefusedException("Both heroes must belong to the player.");
         }
 
+        // A garrison hero's own army stays empty: its troops are the town's garrison, moved as the town's (ADR-112, HXS-6).
+        if (!state.Heroes.Contains(from) || !state.Heroes.Contains(to))
+        {
+            throw new CommandRefusedException("A garrison hero's troops are its town's garrison.");
+        }
+
         if (from != to && !(state.PendingDecision is HeroExchangeDecision exchange && IsBetween(exchange, from.Id, to.Id)))
         {
             throw new CommandRefusedException("Stacks move between heroes only while their exchange is open.");
@@ -45,7 +51,6 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
         {
             events.Publish(new ArmyChanged(to.Id, to.Army.Slots.ToList()));
         }
-
     }
 
     /// <summary>
@@ -79,6 +84,119 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
         from.RemoveWarMachine(slot);
         to.AddWarMachine(slot);
         events.Publish(new WarMachineGiven(from.Id, to.Id, slot));
+    }
+
+    /// <summary>
+    /// One of the army row's quick arrangements (ADR-407, <see cref="ArmyArrangements"/>): planned whole, checked (the same creatures in all, a hero
+    /// keeping a stack), then applied at once; a refusal changes nothing. Returns the stacks that stayed for want of room in the other army.
+    /// </summary>
+    internal IReadOnlyList<CreatureStack> Arrange(PlayerId player, ArmyRef armyRef, int slot, ArmyArrangement arrangement, ArmyRef? otherRef, int? count)
+    {
+        var (plan, army, other) = ArmyArrangementPreview.Plan(state, player, armyRef, slot, arrangement, otherRef, count);
+        Refuse(plan.Refusal);
+        if (!SameCreatures(army!.Army, other?.Army, plan))
+        {
+            throw new InvalidOperationException($"{arrangement} would change the creatures in the armies.");
+        }
+
+        // Both armies are written before either is announced, so a listener never sees the creatures in neither army.
+        var changed = Write(army, plan.Army);
+        var otherChanged = other is not null && Write(other, plan.Other!);
+        if (changed)
+        {
+            Announce(army);
+        }
+
+        if (otherChanged)
+        {
+            Announce(other!);
+        }
+
+        return plan.Stayed;
+    }
+
+    /// <summary>Hands every war machine the receiver lacks to the other hero of an open exchange (ADR-407), one <see cref="WarMachineGiven"/> each.</summary>
+    internal void GiveWarMachines(PlayerId player, HeroId fromHeroId, HeroId toHeroId)
+    {
+        var (from, to) = ExchangePair(player, fromHeroId, toHeroId);
+        var machines = from.WarMachines.Where(m => !to.WarMachines.Contains(m)).Order().ToList();
+        if (machines.Count == 0)
+        {
+            throw new CommandRefusedException(from.WarMachines.Count == 0 ? $"{from.Name} has no war machine." : $"{to.Name} already has every machine {from.Name} has.");
+        }
+
+        foreach (var machine in machines)
+        {
+            from.RemoveWarMachine(machine);
+            to.AddWarMachine(machine);
+        }
+
+        foreach (var machine in machines)
+        {
+            events.Publish(new WarMachineGiven(from.Id, to.Id, machine));
+        }
+    }
+
+    /// <summary>Whether the plan keeps every creature: seven slots an army, and the same count of each kind over the armies before and after.</summary>
+    private static bool SameCreatures(Army army, Army? other, ArrangedArmies plan)
+    {
+        static Dictionary<CreatureId, int> Count(IEnumerable<CreatureStack?> stacks) =>
+            stacks.OfType<CreatureStack>().GroupBy(s => s.Creature).ToDictionary(g => g.Key, g => g.Sum(s => s.Count));
+
+        if (plan.Army.Count != Army.SlotCount || (other is not null && plan.Other?.Count != Army.SlotCount))
+        {
+            return false;
+        }
+
+        var before = Count(army.Slots.Concat(other?.Slots ?? []));
+        var after = Count(plan.Army.Concat(plan.Other ?? []));
+        return before.Count == after.Count && before.All(b => after.GetValueOrDefault(b.Key) == b.Value);
+    }
+
+    /// <summary>Sets the army's slots to the plan's; false when they were so already.</summary>
+    private static bool Write(ArrangedArmy army, IReadOnlyList<CreatureStack?> slots)
+    {
+        if (army.Army.Slots.SequenceEqual(slots))
+        {
+            return false;
+        }
+
+        for (var s = 0; s < Army.SlotCount; s++)
+        {
+            army.Army.Set(s, slots[s]);
+        }
+
+        return true;
+    }
+
+    private void Announce(ArrangedArmy army)
+    {
+        if (army.Hero is { } hero)
+        {
+            Publish(hero);
+        }
+        else
+        {
+            events.Publish(new GarrisonChanged(army.Town!.Id, army.Army.Slots.ToList()));
+        }
+    }
+
+    private (Hero From, Hero To) ExchangePair(PlayerId player, HeroId fromHeroId, HeroId toHeroId)
+    {
+        // A garrison hero trades its machines in its town's exchange (HXS-6).
+        var from = state.GetHero(fromHeroId);
+        var to = state.GetHero(toHeroId);
+        if (from.Owner != player || to.Owner != player)
+        {
+            throw new CommandRefusedException("Both heroes must belong to the player.");
+        }
+
+        if (from == to || state.PendingDecision is not HeroExchangeDecision exchange || !IsBetween(exchange, from.Id, to.Id))
+        {
+            throw new CommandRefusedException("War machines change hands only while the exchange of the two heroes is open.");
+        }
+
+        return (from, to);
     }
 
     /// <summary>Dismisses a stack of an own hero or an own town's garrison for good (ADR-296, <see cref="StackDismissal"/>).</summary>

@@ -10,7 +10,7 @@ The file has these parts:
 - the **army and artifact shortcuts** that the town, hero and exchange screens share;
 - the **technical design**, the **art**, the **plan** in steps, and the **decisions** (HXS-1 … HXS-12, answered by the owner, ADR-407).
 
-Nothing here is built yet. The owner took the recommendation on every question but one: a hero **can be dismissed** from the hero
+Step 1, the core, is built, and step 2 has begun: the army row's gestures, the action strip and the split dialog's quick buttons. The screens are not built. The owner took the recommendation on every question but one: a hero **can be dismissed** from the hero
 screen (HXS-10). They also asked for **artifact rarity tints**, as in Diablo II. The screens below follow the answers. When every step
 is built, this file stays in `papers/` as the report. The rules move into
 [presentation.md](../design/presentation.md), [heroes.md](../design/heroes.md) and
@@ -52,8 +52,8 @@ It scrolls.
 - a double or right click opens the stack's information;
 - click a stack, then a slot, does any of these by keyboard or controller.
 
-The town screen's bottom bar adds Split, Upgrade all, Swap and Dismiss. The core plans the spread (`StackSpread`) as
-`MoveStackCommand`s. A hero never gives away its last stack, and never dismisses it.
+The town screen's bottom bar adds Split, Upgrade all, Swap and Dismiss. The core plans the spread
+(`ArmyArrangements`) and runs it as one `ArrangeArmyCommand`. A hero never gives away its last stack, and never dismisses it.
 
 ### HoMM3 and HotA
 
@@ -165,7 +165,7 @@ The town screen's bottom bar adds Split, Upgrade all, Swap and Dismiss. The core
   - ◄ ► step through the player's heroes ([ and ], as on the town screen);
   - the crest, then the name, class, faction and level; a click on the name opens the hero's information window;
   - the **hero strip**: a small portrait of each of the player's heroes, the shown one raised; a click switches to that hero;
-  - **Dismiss hero** (HXS-10), set apart from the arrows. It asks first and says what is lost: "Dismiss Orrin? The army, war
+  - **Dismiss hero** (HXS-10), set apart from the arrows. It asks first and says what is lost: "Dismiss Orrin? The army, the war
     machines and 9 artifacts are lost; Orrin returns to the tavern at level 1." When dismissing is refused, the button is greyed and its
     tooltip gives the reason (see the rules under the technical design). It has no key, on purpose;
   - ×.
@@ -280,11 +280,18 @@ keyboard and the controller reach it: pick the stack, then press the button.
   sides' counts stay under the slider ("18 · 6"), as now.
 - **Rules**:
   - a hero keeps one stack, as `MoveStackCommand` already insists. "Give the whole army" leaves one creature of the hero's weakest
-    stack behind (the lowest tier, then the fewest; HXS-3);
-  - when the other army has too few free slots, as much moves as fits after merging like creatures. The status bar says what stayed
+    stack behind (the lowest tier, then the fewest, then the last slot; HXS-3). Sending a hero's last stack, or every stack of its only
+    kind, leaves one creature of it; sending a chosen number that would take the whole last stack is refused;
+  - a garrison may give everything, even with a garrison hero in the town (as a stack moved by hand may), and the two armies of a
+    swap may be a garrison left empty, never a hero's;
+  - when the other army has too few free slots, as much moves as fits: every stack merges onto the other army's stack of its
+    creature, and the creatures without one take the free slots in slot order. The status bar says what stayed
     ("Two stacks stayed: no free slot").
 - **Singles and spread** use only the army's free slots: nothing merges into another stack, and the source stack keeps what is left.
 - **Gather** takes every stack of that creature in **this** army into the clicked slot.
+- **Within one army** an arrangement works whenever the stacks may move: a hero's at any time on its turn (also during its exchange), a
+  town's while no question waits. **Between two armies** they are two heroes whose exchange is open, or one town's garrison and visiting
+  hero; nothing else.
 
 ### Artifact shortcuts (hero and exchange screens)
 
@@ -351,41 +358,63 @@ exchange screen.
 - **Artifact shortcuts**: `TransferArtifactsCommand(Player, From, To, Kind)`, where `Kind` is `All`, `Backpack` or `SwapWorn`.
   - It runs only while the exchange is open.
   - The service plans it with ADR-153's rules: worn where the receiver's slot is free and a relic's blocked slots allow, the rest
-    carried, the backpack's 50 places checked first.
+    carried, the backpack's 50 places checked first. The worn ones are placed most valuable first, an assembled relic whole; carried
+    ones stay carried. When the receiver's backpack cannot take its part, the whole transfer is refused.
   - It publishes `ArtifactGiven` per artifact, as one give does now.
   - `UnequipAllCommand(Player, Hero)` covers the hero screen's "take off everything".
 - **War machines**: `GiveWarMachinesCommand(Player, From, To)` gives every machine the receiver lacks.
-- **Revert** (HXS-5): `HeroExchangeDecision` keeps the two heroes' armies, machines and artifacts as they were when it opened.
-  `RevertExchangeCommand` puts them back in one step. Nothing else can change during the exchange (it is the pending decision), so the
-  copy is always valid. The decision is saved with the game, so its record grows: a **format bump** with a migration (ADR-174), unless
-  the snapshot is taken from the replay's last state instead (to be decided in step 1).
+- **Revert** (HXS-5): `HeroExchangeDecision` keeps the two heroes' armies (a garrison hero's is its town's garrison), war machines and
+  artifacts, worn and carried, as they were when it opened (`ExchangeSide`). `RevertExchangeCommand` puts both back in one step, publishes
+  `ArmyChanged` (or `GarrisonChanged`) for each army that moved, then `ExchangeReverted`, and leaves the exchange open. It is refused
+  while nothing has changed (`HasChanged`, which also greys the button). Nothing else can change during the exchange (it is the pending
+  decision), so the copy is always valid.
+  - **No format bump**: a save is the game's command record, replayed on load (ADR-058), so the meeting rebuilds the copy. A LAN client
+    gets it with the decision (ADR-193).
+  - Two decisions are equal, and read in the state digest, by the heroes and the town alone, so older records keep their digest.
 - **Read-outs**:
-  - `HeroStatSources`: each primary stat, morale, luck, movement and scouting as lines (source, amount). It reuses `MoraleAndLuck`'s
-    parts and the artifacts' `ArtifactBonuses`.
-  - `ArtifactWearPreview`: what putting an artifact on would change (stat changes, the artifact it takes off, a set or relic bonus
-    gained or lost).
-  - `ArtifactOrder`: the backpack's view order by slot, tier, value or newest; it never changes the backpack.
-- **Exchange in a town** (HXS-6): the town screen asks for a `HeroExchangeDecision` for its garrison hero and visitor, through a new
-  command, so the same screen and shortcuts work there.
-- **Dismissing a hero** (HXS-10): `DismissHeroCommand(Player, Hero)`, a new rule for [heroes.md](../design/heroes.md).
+  - `HeroStatSources`: each primary stat, morale, luck, movement and scouting as lines (source, amount) that add up to the hero card's
+    number:
+    - a primary stat: the roster's base, then levels and visits (one "Hero" line for a hero without a roster entry);
+    - each worn artifact (an assembled relic with its pieces' effects), each complete set;
+    - Leadership for morale, the statuses by what gave them, the Scouting skill;
+    - movement: the slowest creature's base, each percent source as the points it adds (the rounding with the last), then the flat ones.
+
+    The army's own morale (mixed factions) is the battle's, not the hero's.
+  - `ArtifactWearPreview`: what putting an artifact on would change: the numbers, the artifact it takes off when its slot is full (as
+    putting it on does), the sets it completes or breaks, the relics it readies or unreadies, or why it cannot be worn. It has the
+    tooltip's line too.
+  - `ArtifactOrder`: the backpack's view order (its places) by slot, tier, value or newest, optionally filtered to one doll slot. It
+    never changes the backpack, and artifacts equal under the sort keep the backpack's order.
+- **Exchange in a town** (HXS-6): `OpenTownExchangeCommand(Player, Town)` opens a `HeroExchangeDecision` for the town's visitor and its
+  garrison hero, with the town named on it, so the same screen and shortcuts work there.
+  - The garrison is the garrison hero's army (ADR-112): the stacks move with the town's commands (`MoveTownStackCommand`, or
+    `ArrangeArmyCommand` on the town's armies), which this exchange lets through; any other question still stops them.
+  - Artifacts and machines move with the exchange's commands, which take a garrison hero; the artifact commands take one at any time.
+  - Refused without both heroes there, or while a question waits.
+- **Dismissing a hero** (HXS-10): `DismissHeroCommand(Player, Hero)`, the rule in [heroes.md](../design/heroes.md#dismissing-a-hero);
+  `HeroDismissal.Check` gives the greyed reason and `HeroDismissal.Question` the question.
   - **What is lost**: the hero leaves the map with its army, war machines, spell book and every artifact, worn or carried. Nothing
-    drops on the map, and an assembled relic is gone for the rest of the game. A town where the hero stood as garrison or visitor
-    keeps the place free, and the hero stops governing (ADR-063).
+    drops on the map, and an assembled relic is gone for the rest of the game. A garrison hero leaves the garrison's troops in its
+    town *(choice)*: the town keeps its defence, and the place in the garrison or at the entrance is free. The hero stops governing
+    (ADR-063), and its id is never given to a later hire.
   - **The tavern**: the hero is not kept as it was, as a hero that retreats is (ADR-081), and it is not offered first. It goes back
     into its faction's tavern pool as the roster defines it: level 1, base stats, starting skills and spells, its specialty. When hired
     again it is a new hire, with the starter stack (ADR-081). This needs no new state, because the pools already skip only the heroes
-    on the map and the retired ones (`TavernRules.Taken`). A hero the map made with no roster entry is simply gone.
+    on the map and the retired ones (`TavernRules.Taken`). Only a standard roster hero the map does not ban comes back
+    (`TavernRules.OffersAgain`); a campaign's own hero, a banned one or one the map made is gone, and the question says so.
   - **Refused**, greyed with the reason, when:
-    - it is the player's last hero and the player has no town, so dismissing would lose the game;
+    - it is the player's last hero and the player has no town, so dismissing would lose the game (where elimination is on);
     - the game is a tournament, where a hero is replaced only once fallen (ADR-366);
-    - the map's victory or defeat conditions name the hero, or a campaign carries the hero on (ADR-257);
+    - the map's victory or defeat conditions or its events name the hero, or a condition names an artifact it carries *(choice)*;
+    - a campaign carried the hero onto this map (ADR-241), the one thing the game knows of what the campaign carries;
     - the hero carries the Grail, so that the map's Grail cannot be lost *(choice)*;
-    - a decision is pending, as for every command.
-  - It publishes `HeroDismissed`, which the views and the kingdom overview follow as they follow a hero's defeat. The computer players
-    do not dismiss heroes for now. LAN games and replays see the command like any other.
+    - a decision is pending, as for every command, or a question or battle of the hero waits in another open turn.
+  - It publishes `HeroDismissed`, which the views follow as they follow a hero's defeat (the map, the minimap, the hero list and panel,
+    the spell book, the selection). On LAN its owner and whoever saw the hero or its town are told; the client's view drops the hero
+    as for a defeat. The computer players do not dismiss heroes for now. LAN games and replays see the command like any other.
 - **Artifact rarity** (HXS-13): `ArtifactRarity` is one of `Minor`, `Major`, `Relic` or `SetPiece`, read from the catalogue: a set
   piece first, then an assembled relic or the Grail as `Relic`, then the tier. It is presentation only, with no rule behind it.
-  `ArtifactOrder`'s tier sort uses it.
+  `ArtifactOrder`'s tier sort uses it: relics, set pieces, major, minor, then the most valuable first.
 - **Tests**: every arrangement on full, empty and one-stack armies; the keep-one-stack rule; too few free slots; refusals changing
   nothing; artifact transfers with relics, full slots and a full backpack; revert after mixed moves; the read-outs against known
   heroes; a LAN exchange running the new commands (`LanTests`). For dismissing: what is lost, a garrison hero, a governor, the hero
@@ -447,19 +476,26 @@ exchange screen.
 
 ### Step 1: Core
 
-1. `ArmyRef` and `ArmyArrangements` (pure), with tests per arrangement.
-2. `ArrangeArmyCommand` and its service; `StackSpread` folded in; the computer players and LAN untouched.
-3. `TransferArtifactsCommand`, `UnequipAllCommand` and `GiveWarMachinesCommand`, with relic, full-slot and full-backpack tests.
-4. The revert snapshot and `RevertExchangeCommand` (HXS-5), with the format bump if the snapshot is saved.
-5. `HeroStatSources`, `ArtifactWearPreview`, `ArtifactOrder` and `ArtifactRarity`, with tests.
-6. The exchange in a town (HXS-6): the command that opens it, with tests.
-7. `DismissHeroCommand` and `HeroDismissed` (HXS-10), with tests; the rule goes into heroes.md.
+1. `ArmyRef` and `ArmyArrangements` (pure), with tests per arrangement. *Done.*
+2. `ArrangeArmyCommand` and its service; `StackSpread` folded in; the computer players and LAN untouched. *Done*: the three army rows'
+   Alt + click sends one `ArrangeArmyCommand`; an Alt + click that cannot spread is refused on the status bar.
+3. `TransferArtifactsCommand`, `UnequipAllCommand` and `GiveWarMachinesCommand`, with relic, full-slot and full-backpack tests. *Done.*
+4. The revert snapshot and `RevertExchangeCommand` (HXS-5), with the format bump if the snapshot is saved. *Done*, with no format bump
+   (the record rebuilds the copy).
+5. `HeroStatSources`, `ArtifactWearPreview`, `ArtifactOrder` and `ArtifactRarity`, with tests. *Done.*
+6. The exchange in a town (HXS-6): the command that opens it, with tests. *Done.*
+7. `DismissHeroCommand` and `HeroDismissed` (HXS-10), with tests; the rule goes into heroes.md. *Done.*
 
 ### Step 2: Shared widgets
 
-1. `ArmyBar`: the new modifiers, the hover badge, dismiss by drop; `ArmyBarGroup.Arrange` and `Dismiss`; tooltips listing the
-   gestures.
-2. `ArmyActionStrip`, and the split dialog's quick buttons (1, Half, All but one, Even) and typed number.
+1. `ArmyBar`: the new modifiers, the hover badge, dismiss by drop; `ArmyBarGroup.Arrange` and `Dismiss`; the stacks that stayed are
+   read from `ArmyArrangements.Plan` before the command is sent (a LAN client gets no outcome back); tooltips listing the
+   gestures. *Done*: `ArmyArrangementPreview` gives the plan with the service's own checks, so a gesture the core would refuse is
+   refused on the status line without being sent. With a stack picked, Ctrl + click on another slot moves one creature, as Ctrl + drag
+   does. The dismiss drop is the strip's Dismiss button.
+2. `ArmyActionStrip`, and the split dialog's quick buttons (1, Half, All but one, Even) and typed number. *Done*: the strip sits under
+   the old hero panel's army and the exchange panel's columns until steps 3 and 4 replace them. The exchange has no Dismiss: its open
+   question refuses it, and a revert would bring the stack back. Every count dialog takes a typed number.
 3. `ArtifactTile` with the rarity tints and marks, `PaperDoll`, `BackpackGrid` and `HeroPortraitCard`, with placeholders in place
    of the missing art. Today's text artifact buttons on the hero and exchange panels take the rarity colour at once.
 4. The town screen's bottom bar takes the strip; `game-town-armies` is extended.
@@ -489,7 +525,7 @@ The owner answered on 2026-11-28 (ADR-407): the recommendation everywhere except
 | **HXS-2**: double click on a stack | Opens the information window everywhere, as now. Sending a stack across is the hover badge |
 | **HXS-3**: what "give the whole army" leaves | One creature of the weakest stack (the lowest tier, then the fewest), the least the keep-one-stack rule allows |
 | **HXS-4**: "give all artifacts" | Worn where the receiver's slot is free, the rest carried. Shift + badge sends one artifact to the backpack only |
-| **HXS-5**: revert on the exchange screen | Yes: back to how both heroes were when it opened. Saved snapshot or replay lookup, decided in step 1 |
+| **HXS-5**: revert on the exchange screen | Yes: back to how both heroes were when it opened. The exchange keeps the copy, which the replayed record rebuilds |
 | **HXS-6**: an exchange in a town | Yes: an "Exchange" button on the town screen's bottom bar, for the garrison hero and the visitor |
 | **HXS-7**: the paper doll | One neutral silhouette for every hero, which can grow into one per class later |
 | **HXS-8**: the mouse modifiers | As proposed: Alt + click spreads; Ctrl + click splits off one; Ctrl + Alt + click makes singles; Shift + Alt + click gathers; Alt + drag sends every stack of a kind. Each is also a button |

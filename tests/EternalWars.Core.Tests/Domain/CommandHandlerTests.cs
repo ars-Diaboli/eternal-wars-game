@@ -15,7 +15,7 @@ public class CommandHandlerTests
     private static readonly Type[] HeroCheckedByTheirService =
     [
         typeof(EquipArtifactCommand), typeof(UnequipArtifactCommand), typeof(AssembleRelicCommand), typeof(TakeRelicApartCommand),
-        typeof(AppointGovernorCommand),
+        typeof(AppointGovernorCommand), typeof(UnequipAllCommand), typeof(DismissHeroCommand),
     ];
 
     [Fact]

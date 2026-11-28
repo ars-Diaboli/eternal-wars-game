@@ -179,13 +179,21 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Godot's font in its compact variant.
 - **Army rows** (ADR-294): an army is a row of seven slots led by its hero's frame (empty without a hero), each stack shown by its
   portrait and count. Drag a stack onto a slot to move it, merge it with the same creature or swap it with another; **Shift** + drag asks
-  how many to split off, **Ctrl** + drag moves one creature, **Alt** + click spreads the stack evenly over the empty slots (the stack keeps
-  what does not divide), a double or right click opens its information. A click picks a stack and a click on another slot moves it there
-  (Shift: split), for the keyboard and the controller. In a town, a stack the town can upgrade carries an arrow badge with the price in
+  how many to split off, **Ctrl** + drag moves one creature, a double or right click opens its information. The quick arrangements
+  (ADR-407): **Ctrl** + click splits off one creature into the first free slot, **Alt** + click spreads the stack evenly over the free
+  slots (the stack keeps what does not divide), **Ctrl** + **Alt** + click puts one creature in every free slot, **Shift** + **Alt** +
+  click gathers every stack of the creature into this one. Where the row has another army across (the exchange's other hero, a town's
+  garrison and visitor), a hovered stack shows an arrow badge that sends it there (Shift + click: how many), and **Alt** + drag onto the
+  other row sends every stack of the creature. A slot's tooltip lists the gestures it takes. A click picks a stack and a click on another
+  slot moves it there (Shift: split, Ctrl: one creature). The **action strip** under a row acts on the picked stack, for the keyboard and
+  the controller: Split, One, Spread, Singles, Gather, Send and Send all, and Dismiss (Delete, or a stack dragged onto it; asks first,
+  not in an exchange). Each button greys with the reason in its tooltip. Refusals and what an arrangement left behind ("Two stacks
+  stayed: no free slot") go to the screen's status line. In a town, a stack the town can upgrade carries an arrow badge with the price in
   its tooltip, and a hero's frame dragged onto the other row swaps the heroes, moves the visitor in or leads the garrison hero out. The
-  town, hero and exchange screens use the rows.
-- **Counts and costs** (ADR-294): a count is chosen in a dialog with a slider, − and +, Max (what the treasury pays for), the cost of
-  one, the total and the treasury after paying, short amounts in red (recruiting, splitting a stack). A cost shows what the player lacks
+  town, hero and exchange screens use the rows; the hero and exchange screens have the strip.
+- **Counts and costs** (ADR-294): a count is chosen in a dialog with a slider, − and +, Max (what the treasury pays for), a typed number,
+  the cost of one, the total and the treasury after paying, short amounts in red (recruiting, splitting a stack). The split dialog also
+  has quick buttons: 1, Half, All but one and Even (the spread instead of the move), with both sides' counts shown ("18 · 6"). A cost shows what the player lacks
   in red, and its tooltip names the shortfall.
 - **Spacing** (ADR-118, ADR-163): one set of margins and gaps for every panel:
   4 px between slots and the cells of a grid (army slots, paper doll, backpack), 6 between rows, 8 between controls side by side, 16

@@ -1,0 +1,167 @@
+using EternalWars.Core.Domain.Armies;
+using Godot;
+
+namespace EternalWars.Godot.UI.Widgets;
+
+/// <summary>
+/// The buttons that act on the stack picked in an <see cref="ArmyBarGroup"/> (ADR-407), so the keyboard and the controller reach every army
+/// gesture: Split (the split dialog into a free slot), One, Spread, Singles and Gather where the group arranges, Send and Send all toward the
+/// group's other army, and Dismiss (Delete, or a stack dragged onto it; asks first). Each greys with the reason the core gives, in its tooltip.
+/// It reads the pick anew whenever the pick changes or a bar of the group shows its army again.
+/// </summary>
+public partial class ArmyActionStrip : HFlowContainer
+{
+    private readonly ArmyBarGroup _group;
+    private readonly Button _split = new() { Text = "Split" };
+    private readonly Button _one = new() { Text = "One" };
+    private readonly Button _spread = new() { Text = "Spread" };
+    private readonly Button _singles = new() { Text = "Singles" };
+    private readonly Button _gather = new() { Text = "Gather" };
+    private readonly Button _send = new() { Text = "Send" };
+    private readonly Button _sendKind = new() { Text = "Send all" };
+    private readonly Button _dismiss = new() { Text = "Dismiss" };
+
+    public ArmyActionStrip(ArmyBarGroup group)
+    {
+        _group = group;
+        _split.Pressed += Split;
+        _one.Pressed += () => Arrange(ArmyArrangement.SplitOne);
+        _spread.Pressed += () => Arrange(ArmyArrangement.Spread);
+        _singles.Pressed += () => Arrange(ArmyArrangement.Singles);
+        _gather.Pressed += () => Arrange(ArmyArrangement.Gather);
+        _send.Pressed += () => Arrange(ArmyArrangement.SendStack);
+        _sendKind.Pressed += () => Arrange(ArmyArrangement.SendKind);
+        _dismiss.Pressed += () =>
+        {
+            if (_group.Picked is { } picked)
+            {
+                AskDismiss(picked);
+            }
+        };
+        _dismiss.SetDragForwarding(
+            Callable.From<Vector2, Variant>(_ => default),
+            Callable.From<Vector2, Variant, bool>((_, data) => data.Obj is StackDragPayload held && held.Group == _group && _group.Dismiss(held.From!) is not null),
+            Callable.From<Vector2, Variant>((_, data) =>
+            {
+                if (data.Obj is StackDragPayload { From: { } from } held && held.Group == _group)
+                {
+                    AskDismiss(from);
+                }
+            }));
+        foreach (var button in Buttons)
+        {
+            AddChild(button);
+        }
+    }
+
+    /// <summary>The strip's buttons, for a window's focus order.</summary>
+    public IReadOnlyList<Button> Buttons => [_split, _one, _spread, _singles, _gather, _send, _sendKind, _dismiss];
+
+    public override void _EnterTree()
+    {
+        _group.PickChanged += Refresh; // while in the tree only: the group outlives the strip
+        _group.Shown += Refresh;
+        Refresh();
+    }
+
+    public override void _ExitTree()
+    {
+        _group.PickChanged -= Refresh;
+        _group.Shown -= Refresh;
+    }
+
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Delete } && IsVisibleInTree() && !ConfirmDialog.AnyOpen
+            && _group.Picked is { } picked && _group.Dismiss(picked) is not null)
+        {
+            AskDismiss(picked);
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    /// <summary>Greys each button with the picked stack's reason, and shows only what the group offers.</summary>
+    public void Refresh()
+    {
+        var picked = _group.Picked;
+        var stack = picked is null ? null : _group.ArmyAt(picked.Army)?[picked.Slot];
+        var other = picked is null ? null : _group.Other?.Invoke(picked.Army);
+        var arrow = other?.Arrow ?? "→";
+        var to = other?.Name ?? "the other army";
+        _send.Text = $"Send {arrow}";
+        _sendKind.Text = $"Send all {arrow}";
+        foreach (var button in new[] { _one, _spread, _singles, _gather })
+        {
+            button.Visible = _group.Arranges;
+        }
+
+        _send.Visible = _sendKind.Visible = _group.Arranges && _group.Other is not null;
+        _dismiss.Visible = _group.Dismisses && _group.Arranges;
+
+        Show(_split, "Split: how many go to a free slot of the row (Shift+drag)", picked, stack, at => _group.Arrange(at, ArmyArrangement.SplitOne)?.Refusal);
+        Show(_one, "One: split off one creature into the first free slot (Ctrl+click)", picked, stack, at => Reason(at, ArmyArrangement.SplitOne));
+        Show(_spread, "Spread: share the stack evenly with the free slots (Alt+click)", picked, stack, at => Reason(at, ArmyArrangement.Spread));
+        Show(_singles, "Singles: one creature into every free slot (Ctrl+Alt+click)", picked, stack, at => Reason(at, ArmyArrangement.Singles));
+        Show(_gather, "Gather: every stack of this creature into this one (Shift+Alt+click)", picked, stack, at => Reason(at, ArmyArrangement.Gather));
+        Show(_send, $"Send: the stack to {to} (the arrow badge on the stack; Shift: how many)", picked, stack, at => Reason(at, ArmyArrangement.SendStack));
+        Show(_sendKind, $"Send all: every stack of this creature to {to} (Alt+drag onto its row)", picked, stack, at => Reason(at, ArmyArrangement.SendKind));
+        Show(_dismiss, "Dismiss: the stack leaves for good, after a question (Delete; or drag a stack here)", picked, stack,
+            at => _group.Dismiss(at) is { } offer ? offer.Refusal : "Stacks are not dismissed here.");
+    }
+
+    private string? Reason(ArmySlot at, ArmyArrangement arrangement) =>
+        _group.Arrange(at, arrangement) is { } offer ? offer.Refusal : "Not here.";
+
+    private static void Show(Button button, string what, ArmySlot? picked, CreatureStack? stack, Func<ArmySlot, string?> refusal)
+    {
+        var reason = picked is null || stack is null ? "Pick a stack first." : refusal(picked);
+        button.Disabled = reason is not null;
+        button.TooltipText = reason is null ? what : $"{what}\n{reason}";
+    }
+
+    private void Arrange(ArmyArrangement arrangement)
+    {
+        if (_group.Picked is { } picked)
+        {
+            _group.Send(_group.Arrange(picked, arrangement));
+        }
+    }
+
+    /// <summary>Split: the split dialog for the picked stack, into the first free slot of its row.</summary>
+    private void Split()
+    {
+        if (_group.Picked is not { } picked || _group.ArmyAt(picked.Army) is not { } army || army[picked.Slot] is not { } stack
+            || _group.State?.Invoke() is not { } state)
+        {
+            return;
+        }
+
+        var free = Enumerable.Range(0, Army.SlotCount).FirstOrDefault(s => army[s] is null, -1);
+        if (free < 0 || stack.Count < 2)
+        {
+            _group.Status?.Invoke($"Refused: {_group.Arrange(picked, ArmyArrangement.SplitOne)?.Refusal ?? "The army has no free slot."}");
+            return;
+        }
+
+        _group.OpenSplit(this, picked, new ArmySlot(picked.Army, free), stack.Count, state.Creatures.Get(stack.Creature).Name);
+    }
+
+    /// <summary>Dismiss: the reason it cannot, or the question, then <see cref="Core.Domain.Commands.DismissStackCommand"/> (ADR-296).</summary>
+    private void AskDismiss(ArmySlot at)
+    {
+        if (_group.Dismiss(at) is not { } offer || _group.ArmyAt(at.Army)?[at.Slot] is not { } stack || _group.State?.Invoke() is not { } state)
+        {
+            return;
+        }
+
+        if (offer.Refusal is { } refusal)
+        {
+            _group.Status?.Invoke($"Refused: {refusal}");
+            return;
+        }
+
+        var name = state.Creatures.Get(stack.Creature).Name;
+        ConfirmDialog.Open(this, "Dismiss", ConfirmDialog.Lines($"Dismiss {stack.Count} {name} for good? Nothing is paid back."), "Dismiss",
+            () => _group.Send(offer));
+    }
+}

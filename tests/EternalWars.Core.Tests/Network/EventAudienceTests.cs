@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Core.Generation;
 using EternalWars.Core.Network;
@@ -81,6 +82,25 @@ public class EventAudienceTests
         var round = new BattleRoundStarted(2);
         Assert.False(blue.Shows(round, NoBattle));
         Assert.True(blue.Shows(round, [TestWorld.Blue]));
+    }
+
+    [Fact]
+    public void ADismissedHero_IsToldOfToItsOwner_AndToThoseWhoSawItsTown()
+    {
+        var state = TestWorld.Create("............", "............", "............", "............", "............", "............", "............", "............", "A.........B.");
+        var town = TestWorld.AddTown(state, TownIds.Haven, 0, 0, TestWorld.Blue);
+        var blue = new PlayerViewFeed(state, TestWorld.Blue);
+        var red = new PlayerViewFeed(state, TestWorld.Red);
+        state.RemoveHero(state.GetHero(TestWorld.A)); // gone, and never sent to Red
+
+        var fromTheMap = new HeroDismissed(TestWorld.A, TestWorld.Blue, null);
+        Assert.True(blue.Shows(fromTheMap, NoBattle));
+        Assert.False(red.Shows(fromTheMap, NoBattle));
+
+        var fromTheGarrison = new HeroDismissed(TestWorld.A, TestWorld.Blue, town.Id);
+        Assert.False(red.Shows(fromTheGarrison, NoBattle));
+        state.Fog.RevealAll(TestWorld.Red);
+        Assert.True(red.Shows(fromTheGarrison, NoBattle));
     }
 
     private sealed record UndeclaredEvent : IEvent;

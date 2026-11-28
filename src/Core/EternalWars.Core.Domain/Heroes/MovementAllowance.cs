@@ -34,12 +34,16 @@ public static class MovementAllowance
     /// Uses the slowest <see cref="CreatureDefinition.MapSpeed"/> in the hero's army (null without one), raised by Troop
     /// management, then Logistics and other percentage bonuses, then flat bonuses (ADR-048).
     /// </summary>
-    public static int Daily(Hero hero, CreatureCatalog creatures)
+    public static int Daily(Hero hero, CreatureCatalog creatures) => Daily(hero, creatures, hero.Bonus);
+
+    /// <summary>The allowance as it would be with <paramref name="bonus"/> worn (<see cref="Artifacts.ArtifactWearPreview"/>).</summary>
+    internal static int Daily(Hero hero, CreatureCatalog creatures, Artifacts.ArtifactBonuses bonus)
     {
         var speed = SlowestMapSpeed(hero, creatures);
-        var percent = hero.MovementBonusPercent + hero.Bonus.MovementPercent + SkillEffects.WithSpecialty(hero, BuiltInSkills.Logistics, SkillEffects.MovementPercent(hero.SkillLevelOf(BuiltInSkills.Logistics)))
+        var percent = hero.MovementBonusPercent + bonus.MovementPercent
+                      + SkillEffects.WithSpecialty(hero, BuiltInSkills.Logistics, SkillEffects.MovementPercent(hero.SkillLevelWith(BuiltInSkills.Logistics, bonus)))
                       + SkillEffects.FlatSpecialty(hero, BuiltInSkills.Logistics); // flat Logistics specialists, skill or not (ADR-107)
-        return Daily(speed, percent, hero.MovementBonusFlat + hero.Bonus.MovementFlat + hero.StatusTotal(HeroStatusKind.Movement));
+        return Daily(speed, percent, hero.MovementBonusFlat + bonus.MovementFlat + hero.StatusTotal(HeroStatusKind.Movement));
     }
 
     /// <summary>The allowance in this game: on an arena map's preparation day nearly unlimited (<see cref="ArenaRules.PreparationMovement"/>, ADR-097).</summary>

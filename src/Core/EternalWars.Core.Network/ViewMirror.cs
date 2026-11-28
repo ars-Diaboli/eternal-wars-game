@@ -25,7 +25,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
 {
     /// <summary>Events that tell of a hero leaving the map: the views take it away, whether or not it is still in the view.</summary>
     private static readonly HashSet<Type> Departures =
-        [typeof(HeroRemoved), typeof(HeroDefeated), typeof(HeroSurrendered), typeof(HeroEnteredGarrison), typeof(MapObjectRemoved)];
+        [typeof(HeroRemoved), typeof(HeroDefeated), typeof(HeroDismissed), typeof(HeroSurrendered), typeof(HeroEnteredGarrison), typeof(MapObjectRemoved)];
 
     private readonly StateCodec _codec = new(state);
 

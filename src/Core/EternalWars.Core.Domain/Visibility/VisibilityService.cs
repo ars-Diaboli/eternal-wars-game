@@ -14,7 +14,7 @@ namespace EternalWars.Core.Domain.Visibility;
 /// </summary>
 public sealed class VisibilityService(GameState state, IEventPublisher events)
     : IFogRevealer, IEventHandler<GameStarted>, IEventHandler<HeroMoved>, IEventHandler<HeroTeleported>,
-      IEventHandler<MineOwnerChanged>, IEventHandler<TownOwnerChanged>, IEventHandler<DwellingOwnerChanged>, IEventHandler<ProviderOwnerChanged>, IEventHandler<MapObjectRemoved>, IEventHandler<HeroDefeated>,
+      IEventHandler<MineOwnerChanged>, IEventHandler<TownOwnerChanged>, IEventHandler<DwellingOwnerChanged>, IEventHandler<ProviderOwnerChanged>, IEventHandler<MapObjectRemoved>, IEventHandler<HeroDefeated>, IEventHandler<HeroDismissed>,
       IEventHandler<HeroHired>, IEventHandler<HeroLeftGarrison>, IEventHandler<MapObjectChanged>, IEventHandler<HeroFreed>, IEventHandler<MapEventHeroGiven>,
       IEventHandler<HeroLeveledUp>, IEventHandler<MapObjectPlaced>, IEventHandler<TownBuilt>, IEventHandler<GarrisonOwnerChanged>
 {
@@ -33,6 +33,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         bus.Subscribe<ProviderOwnerChanged>(this);
         bus.Subscribe<MapObjectRemoved>(this);
         bus.Subscribe<HeroDefeated>(this);
+        bus.Subscribe<HeroDismissed>(this);
         bus.Subscribe<HeroHired>(this);
         bus.Subscribe<HeroLeftGarrison>(this);
         bus.Subscribe<MapObjectChanged>(this);
@@ -150,7 +151,12 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
     public void Handle(HeroLeftGarrison @event) => OnHeroRelocated(state.GetHero(@event.Hero), @event.Position);
 
     // The defeated hero no longer observes anything; others may notice it is gone.
-    public void Handle(HeroDefeated @event)
+    public void Handle(HeroDefeated @event) => HeroGone();
+
+    // So does a dismissed one (HXS-10).
+    public void Handle(HeroDismissed @event) => HeroGone();
+
+    private void HeroGone()
     {
         foreach (var player in state.Players)
         {

@@ -120,10 +120,38 @@ public sealed record TownGateDecision(HeroId Hero, MapObjectId Gate, IReadOnlyLi
 }
 
 /// <summary>
-/// Two own heroes met: the exchange screen is open. Stacks move with <c>MoveStackCommand</c> while it is
-/// open (artifacts in Phase 3); closing the screen resolves the decision.
+/// Two own heroes trade: the exchange screen is open (ADR-153, ADR-407). They met on the map, or <paramref name="Hero"/> visits <see cref="Town"/>
+/// whose garrison <paramref name="Other"/> leads (HXS-6). Stacks, war machines and artifacts change hands while it is open; closing the screen
+/// (<c>CompleteExchangeCommand</c>) resolves it, and <c>RevertExchangeCommand</c> puts both heroes back as they were when it opened.
 /// </summary>
-public sealed record HeroExchangeDecision(HeroId Hero, HeroId Other) : PendingDecision(Hero);
+/// <remarks>
+/// Two decisions are equal when the same heroes trade in the same place; <see cref="Opened"/> is how they stood then, which the state of the game
+/// alone decides. Its text (the state digest's) names only the heroes and the town.
+/// </remarks>
+public sealed record HeroExchangeDecision(HeroId Hero, HeroId Other) : PendingDecision(Hero)
+{
+    /// <summary>The town whose visiting hero (<see cref="PendingDecision.Hero"/>) and garrison hero (<see cref="Other"/>) trade; null for a meeting on the map.</summary>
+    public MapObjectId? Town { get; init; }
+
+    /// <summary>Both heroes as they stood when the exchange opened (HXS-5), the mover first; empty for a decision made without them (tests).</summary>
+    public IReadOnlyList<ExchangeSide> Opened { get; init; } = [];
+
+    /// <summary>The exchange of two heroes as they stand now; <paramref name="town"/> is the town whose garrison <paramref name="other"/> leads.</summary>
+    internal static HeroExchangeDecision Open(Heroes.Hero hero, Heroes.Hero other, Towns.Town? town = null) =>
+        new(hero.Id, other.Id) { Town = town?.Id, Opened = [ExchangeSide.Of(hero, null), ExchangeSide.Of(other, town)] };
+
+    /// <summary>Whether either hero no longer stands as it did when the exchange opened (what a revert would undo).</summary>
+    public bool HasChanged(Game.GameState state) => Opened.Any(side => !side.Matches(state));
+
+    public bool Equals(HeroExchangeDecision? other) => other is not null && Hero == other.Hero && Other == other.Other && Town == other.Town;
+
+    public override int GetHashCode() => HashCode.Combine(Hero, Other, Town);
+
+    public override string ToString() =>
+        Town is { } town
+            ? $"HeroExchangeDecision {{ Hero = {Hero}, Other = {Other}, Town = {town} }}"
+            : $"HeroExchangeDecision {{ Hero = {Hero}, Other = {Other} }}";
+}
 
 public enum GuardOffer
 {

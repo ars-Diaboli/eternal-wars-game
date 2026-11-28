@@ -10,6 +10,7 @@ namespace EternalWars.Godot.UI.Widgets;
 /// the <see cref="Confirm"/> button. With <see cref="CostOfOne"/> and <see cref="Treasury"/> it shows the cost of one, the total and the
 /// treasury after paying (red where short), and Max stops at what the treasury pays for. <see cref="Describe"/> words the count ("12 of 30").
 /// With <see cref="Choices"/> it also asks one of them (the recruit dialog's Garrison or Visiting hero, ADR-296), starting at <see cref="Choice"/>.
+/// <see cref="Quick"/> adds a row of buttons that set the count, or do something else instead (the split's Even, ADR-407).
 /// </summary>
 public sealed record SliderRequest(
     string Title, int Min, int Max, int Value, string Confirm, ResourceSet? CostOfOne = null, ResourceSet? Treasury = null, Func<int, string>? Describe = null)
@@ -23,6 +24,9 @@ public sealed record SliderRequest(
     /// <summary>What the choice row is called ("Into").</summary>
     public string ChoiceCaption { get; init; } = "";
 
+    /// <summary>The quick buttons under the slider (the split's 1, Half, All but one and Even), or null for none.</summary>
+    public IReadOnlyList<SliderQuick>? Quick { get; init; }
+
     /// <summary>The most the treasury pays for, within <see cref="Max"/>.</summary>
     public int Affordable => CostOfOne is { } one && Treasury is { } have ? Math.Clamp(EternalWars.Core.Domain.Towns.TownRules.MaxAffordable(have, one, Max), Min, Max) : Max;
 }
@@ -30,8 +34,16 @@ public sealed record SliderRequest(
 /// <summary>One option of a <see cref="SliderRequest"/>'s choice.</summary>
 public sealed record SliderChoice(string Label, bool Enabled = true, string Tooltip = "");
 
+/// <summary>A quick button of a <see cref="SliderRequest"/>: it sets the count to <see cref="Value"/>, or closes the dialog and does <see cref="Act"/> instead.</summary>
+public sealed record SliderQuick(string Label, string Tooltip, int? Value = null, Action? Act = null)
+{
+    /// <summary>Whether it may be pressed (greyed with its tooltip's reason otherwise).</summary>
+    public bool Enabled { get; init; } = true;
+}
+
 /// <summary>
-/// A count chosen with a slider (ADR-294): − / + by one, Max, the slider itself, and the cost lines when the count has a price; Enter or the
+/// A count chosen with a slider (ADR-294): − / + by one, Max, the slider itself, a typed number, any quick buttons, and the cost lines when the
+/// count has a price; Enter (also in the typed number) or the
 /// confirm button takes it, Escape or Cancel drops it. It opens in the middle of the screen over a dimmed backdrop that takes every click,
 /// above the screens and below the information window. The town's split, recruit and trade dialogs are built on it.
 /// </summary>
@@ -42,6 +54,7 @@ public partial class SliderDialog : CanvasLayer
     private int _choice;
     private readonly HSlider _slider = new() { CustomMinimumSize = new Vector2(320, 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Step = 1 };
     private readonly Label _count = new() { CustomMinimumSize = new Vector2(120, 0), HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly SpinBox _typed = new() { Step = 1, Rounded = true, SelectAllOnFocus = true, TooltipText = "Type a number" };
     private readonly CostLabel _total = new();
     private readonly HBoxContainer _after = new();
     private Button? _confirm;
@@ -94,14 +107,55 @@ public partial class SliderDialog : CanvasLayer
         minus.Pressed += () => _slider.Value -= 1;
         plus.Pressed += () => _slider.Value += 1;
         max.Pressed += () => _slider.Value = _request.Affordable;
+        _typed.MinValue = _request.Min;
+        _typed.MaxValue = _request.Max;
+        _typed.SetValueNoSignal(_slider.Value);
+        _typed.ValueChanged += value => _slider.Value = value;
+        _typed.GetLineEdit().TextSubmitted += _ =>
+        {
+            _typed.Apply();
+            Confirm();
+        };
         var row = new HBoxContainer();
         row.AddChild(minus);
         row.AddChild(_slider);
         row.AddChild(plus);
         row.AddChild(max);
+        row.AddChild(_typed);
         row.AddChild(_count);
         frame.Content.AddChild(row);
-        var focus = new List<Control?> { minus, _slider, plus, max };
+        var focus = new List<Control?> { minus, _slider, plus, max, _typed.GetLineEdit() };
+        if (_request.Quick is { Count: > 0 } quick)
+        {
+            var buttons = new HBoxContainer();
+            foreach (var item in quick)
+            {
+                var value = item.Value;
+                var button = new Button
+                {
+                    Text = item.Label,
+                    TooltipText = item.Tooltip,
+                    Disabled = !item.Enabled || (value is { } v && (v < _request.Min || v > _request.Max)),
+                };
+                button.Pressed += () =>
+                {
+                    if (item.Act is { } act)
+                    {
+                        Cancel();
+                        act();
+                    }
+                    else if (value is { } count)
+                    {
+                        _slider.Value = count;
+                    }
+                };
+                buttons.AddChild(button);
+                focus.Add(button);
+            }
+
+            frame.Content.AddChild(buttons);
+        }
+
         if (_request.Choices is { Count: > 0 } choices)
         {
             var group = new ButtonGroup();
@@ -193,6 +247,7 @@ public partial class SliderDialog : CanvasLayer
     private void ShowCount(Button confirm)
     {
         var value = Value;
+        _typed.SetValueNoSignal(value);
         _count.Text = _request.Describe?.Invoke(value) ?? $"{value} of {_request.Max}";
         if (_request.CostOfOne is not { } one)
         {

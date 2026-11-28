@@ -12,7 +12,8 @@ namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
 /// Hero screen for a hero of the player whose turn it is: stats (with what artifacts add), mana, experience, specialty,
-/// skills with their descriptions, the army (an <see cref="Widgets.ArmyBar"/>, ADR-294: drag, split, spread), the paper doll
+/// skills with their descriptions, the army (an <see cref="Widgets.ArmyBar"/>, ADR-294: drag, split, the quick arrangements, with the
+/// action strip, ADR-407), the paper doll
 /// and the backpack (click a worn artifact to take it off, a carried one to put it on, or drag it there: ADR-162), and war machines. Every change is
 /// a command; refusals show below. A right click on a skill, a spell, a stack or an artifact opens its information window (ADR-154). Opened with <see cref="Open"/>; Previous / Next go through the player's heroes. With
 /// <see cref="FullScreen"/> it fills its parent and scrolls; Escape or "Close" shut it.
@@ -112,7 +113,7 @@ public partial class HeroPanel : PanelContainer
         box.AddHeading("Skills");
         box.AddChild(_skills.Rows);
         box.AddHeading("Army");
-        box.AddChild(_army.Bar);
+        box.AddChild(_army.Rows);
         box.AddChild(_machines.Row);
         box.AddChild(_spells.Row);
         box.AddHeading("Adventure spells (mana and 500 movement points)");
@@ -127,7 +128,8 @@ public partial class HeroPanel : PanelContainer
         // Whether the hero is still the current player's.
         new RefreshScheduler(this, Refresh)
             .On<TurnStarted>(session.Events)
-            .On<HeroDefeated>(session.Events);
+            .On<HeroDefeated>(session.Events)
+            .On<HeroDismissed>(session.Events);
         this.SubscribeWhileInTree<RelicReady>(session.Events, e => _status.Text = $"All pieces of {_session.State.Artifacts.Get(e.Relic).Name} are worn: press Assemble to join them.");
         foreach (var section in _sections)
         {
@@ -176,8 +178,8 @@ public partial class HeroPanel : PanelContainer
 
     internal void Run(GameCommand command) => RunAll([command]);
 
-    /// <summary>Runs the commands in order, stopping at the first refused one, whose reason the status line shows.</summary>
-    internal void RunAll(IReadOnlyList<GameCommand> commands)
+    /// <summary>Runs the commands in order, stopping at the first refused one, whose reason the status line shows; whether all were taken.</summary>
+    internal bool RunAll(IReadOnlyList<GameCommand> commands)
     {
         _status.Text = "";
         foreach (var command in commands)
@@ -186,10 +188,15 @@ public partial class HeroPanel : PanelContainer
             if (!result.IsAccepted)
             {
                 _status.Text = $"Refused: {result.Error}";
-                return;
+                return false;
             }
         }
+
+        return true;
     }
+
+    /// <summary>Writes a line on the status line (a refusal found before sending, what an arrangement left behind).</summary>
+    internal void ShowStatus(string text) => _status.Text = text;
 
     private Hero? Of(HeroId id)
     {

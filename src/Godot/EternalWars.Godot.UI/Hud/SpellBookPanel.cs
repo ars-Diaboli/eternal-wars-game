@@ -58,13 +58,17 @@ public partial class SpellBookPanel : PanelContainer
         refresh.On<ArtifactEquipped>(session.Events);
         refresh.On<ArtifactUnequipped>(session.Events);
         this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Close());
-        this.SubscribeWhileInTree<HeroDefeated>(session.Events, e =>
+        this.SubscribeWhileInTree<HeroDefeated>(session.Events, e => CloseFor(e.Hero));
+        this.SubscribeWhileInTree<HeroDismissed>(session.Events, e => CloseFor(e.Hero));
+    }
+
+    /// <summary>Closes the book when its hero left the map.</summary>
+    private void CloseFor(HeroId gone)
+    {
+        if (gone == _hero)
         {
-            if (e.Hero == _hero)
-            {
-                Close();
-            }
-        });
+            Close();
+        }
     }
 
     /// <summary>Opens the book of <paramref name="hero"/>, a hero of the player whose turn it is that has one.</summary>

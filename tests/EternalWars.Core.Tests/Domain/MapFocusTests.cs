@@ -88,13 +88,13 @@ public class MapFocusTests
     }
 
     [Fact]
-    public void TheSelectedHeroDefeated_SelectsTheCurrentPlayersFirstHero()
+    public void TheSelectedHeroLeavingTheMap_SelectsTheCurrentPlayersFirstHero()
     {
         var (focus, _) = Focus(redIsComputer: false);
 
-        Assert.True(focus.Reselects(new HeroDefeated(B, Red, Retreated: false), selected: B, out var next));
+        Assert.True(focus.Reselects(B, selected: B, out var next));
         Assert.Equal(A, next); // Blue's turn
-        Assert.False(focus.Reselects(new HeroDefeated(B, Red, Retreated: false), selected: A, out _));
+        Assert.False(focus.Reselects(B, selected: A, out _));
     }
 
     private static (MapFocus Focus, GameSession Session) Focus(bool redIsComputer, bool watching = false)

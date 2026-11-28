@@ -44,9 +44,24 @@ public sealed record WarMachineLost(HeroId Hero, Battles.WarMachineSlot Slot) : 
 [SeenBy(Audience.Witnesses)]
 public sealed record WarMachineGiven(HeroId From, HeroId To, Battles.WarMachineSlot Slot) : IEvent;
 
+/// <summary>
+/// The two heroes of an open exchange are back as they stood when it opened (HXS-5, ADR-407): their armies (each changed one also announced by
+/// <see cref="ArmyChanged"/> or <see cref="GarrisonChanged"/>), war machines and artifacts.
+/// </summary>
+[SeenBy(Audience.Witnesses)]
+public sealed record ExchangeReverted(HeroId Hero, HeroId Other) : IEvent;
+
 /// <summary>A hero was hired in a town's tavern and stands at its entrance (ADR-060).</summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record HeroHired(MapObjectId Town, HeroId Hero, string Definition) : IEvent;
+
+/// <summary>
+/// The owner dismissed the hero (HXS-10, ADR-407): it left the game with its army, war machines and artifacts, from the map or from the
+/// garrison of <paramref name="Town"/> (whose troops stay). The views follow it as they follow a hero's defeat. Its owner, and whoever saw the
+/// hero or the town, are told.
+/// </summary>
+[SeenBy(Audience.Special)]
+public sealed record HeroDismissed(HeroId Hero, PlayerId Owner, MapObjectId? Town) : IEvent;
 
 /// <summary>A hero moved from a town's entrance into its garrison and left the map (ADR-112); its army joined the garrison.</summary>
 [SeenBy(Audience.Witnesses)]

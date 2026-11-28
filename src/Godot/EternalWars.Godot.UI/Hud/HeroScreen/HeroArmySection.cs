@@ -10,7 +10,10 @@ using Godot;
 
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
-/// <summary>The hero's army as an <see cref="ArmyBar"/> (ADR-294): drag to move, merge or swap (Shift: split, Ctrl: one), Alt + click to spread.</summary>
+/// <summary>
+/// The hero's army as an <see cref="ArmyBar"/> (ADR-294): drag to move, merge or swap (Shift: split, Ctrl: one), the quick arrangements by click
+/// (ADR-407), and an <see cref="ArmyActionStrip"/> under it that acts on the picked stack, dismissing it too.
+/// </summary>
 internal sealed class HeroArmySection : HeroSection
 {
     public HeroArmySection(HeroPanel panel)
@@ -25,9 +28,14 @@ internal sealed class HeroArmySection : HeroSection
             Info = (at, detailed) => Panel.Shown?.Army[at.Slot] is { } stack
                 ? InfoSheets.Creature(Panel.Session.State, stack.Creature, detailed, InfoSheets.Known(stack))
                 : null,
-            Spread = at => Panel.Shown is { } hero ? StackSpread.ForHero(Panel.Session.State.CurrentPlayer.Id, hero.Id, hero.Army, at.Slot) : [],
+            State = () => Panel.Session.State,
+            ArmyOf = _ => Panel.Shown is { } hero ? ArmyRef.OfHero(hero.Id) : null,
+            Status = panel.ShowStatus,
         };
         Bar = new ArmyBar(Bars, "hero");
+        Strip = new ArmyActionStrip(Bars);
+        Rows.AddChild(Bar);
+        Rows.AddChild(Strip);
     }
 
     /// <summary>The bar's group: the stack picked by a click.</summary>
@@ -35,7 +43,13 @@ internal sealed class HeroArmySection : HeroSection
 
     public ArmyBar Bar { get; }
 
-    protected override Node Anchor => Bar;
+    /// <summary>The buttons acting on the picked stack.</summary>
+    public ArmyActionStrip Strip { get; }
+
+    /// <summary>The bar with the strip under it.</summary>
+    public VBoxContainer Rows { get; } = new();
+
+    protected override Node Anchor => Rows;
 
     public override void Show(Hero hero) => Bar.Show(State, hero.Army, hero.Name);
 

@@ -331,6 +331,7 @@ public partial class AdventureHud : CanvasLayer
                      a => this.SubscribeWhileInTree<HoleDug>(_session.Events, _ => a()),
                      a => this.SubscribeWhileInTree<SphinxAnswered>(_session.Events, _ => a()),
                      a => this.SubscribeWhileInTree<HeroDefeated>(_session.Events, _ => a()),
+                     a => this.SubscribeWhileInTree<HeroDismissed>(_session.Events, _ => a()),
                      a => this.SubscribeWhileInTree<ArmyChanged>(_session.Events, _ => a()),
                      a => this.SubscribeWhileInTree<HeroManaSpent>(_session.Events, _ => a()),
                      a => this.SubscribeWhileInTree<HeroManaRestored>(_session.Events, _ => a()),
@@ -719,6 +720,7 @@ public partial class AdventureHud : CanvasLayer
         this.SubscribeWhileInTree<TurnStarted>(_session.Events, _ => RefreshActions());
         this.SubscribeWhileInTree<SpellBookBought>(_session.Events, _ => RefreshActions());
         this.SubscribeWhileInTree<HeroDefeated>(_session.Events, _ => RefreshActions());
+        this.SubscribeWhileInTree<HeroDismissed>(_session.Events, _ => RefreshActions());
     }
 
     /// <summary>An action's name and key from the hotkey table (ADR-309): "Dig [G]".</summary>

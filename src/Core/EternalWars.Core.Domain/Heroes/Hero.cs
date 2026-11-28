@@ -166,9 +166,16 @@ public sealed class Hero(
     public int TotalKnowledge => Knowledge + Bonus.Knowledge;
 
     /// <summary>Morale: the hero's own, artifacts, Leadership (ADR-067) and temporary statuses (ADR-068).</summary>
-    public int TotalMorale => Morale + Bonus.Morale + SkillEffects.LeadershipMorale(SkillLevelOf(BuiltInSkills.Leadership)) + StatusTotal(HeroStatusKind.Morale);
+    public int TotalMorale => MoraleWith(Bonus);
 
-    public int TotalLuck => Luck + Bonus.Luck + StatusTotal(HeroStatusKind.Luck);
+    public int TotalLuck => LuckWith(Bonus);
+
+    /// <summary><see cref="TotalMorale"/> as it would be with <paramref name="bonus"/> worn (<see cref="Artifacts.ArtifactWearPreview"/>).</summary>
+    internal int MoraleWith(ArtifactBonuses bonus) =>
+        Morale + bonus.Morale + SkillEffects.LeadershipMorale(SkillLevelWith(BuiltInSkills.Leadership, bonus)) + StatusTotal(HeroStatusKind.Morale);
+
+    /// <summary><see cref="TotalLuck"/> as it would be with <paramref name="bonus"/> worn.</summary>
+    internal int LuckWith(ArtifactBonuses bonus) => Luck + bonus.Luck + StatusTotal(HeroStatusKind.Luck);
 
     private readonly List<HeroStatus> _statuses = [];
 
@@ -205,11 +212,14 @@ public sealed class Hero(
     /// The skill level the rules use: learned levels plus what artifacts add to it (and to every started skill), up to the
     /// skill's maximum. A skill an artifact adds to counts even if the hero has not learned it.
     /// </summary>
-    public SkillLevel SkillLevelOf(string skill)
+    public SkillLevel SkillLevelOf(string skill) => SkillLevelWith(skill, Bonus);
+
+    /// <summary><see cref="SkillLevelOf"/> as it would be with <paramref name="worn"/> worn.</summary>
+    internal SkillLevel SkillLevelWith(string skill, ArtifactBonuses worn)
     {
         var learned = Skills.Level(skill);
-        var bonus = Bonus.SkillBonus(skill) + (learned > SkillLevel.None ? Bonus.AllSkills : 0)
-            + (Bonus.BestMagicSkill != 0 && BestMagicSkill() == BuiltInSkills.Resolve(skill) ? Bonus.BestMagicSkill : 0);
+        var bonus = worn.SkillBonus(skill) + (learned > SkillLevel.None ? worn.AllSkills : 0)
+            + (worn.BestMagicSkill != 0 && BestMagicSkillWith(worn) == BuiltInSkills.Resolve(skill) ? worn.BestMagicSkill : 0);
         return bonus == 0 ? learned : (SkillLevel)Math.Min((int)BuiltInSkills.Get(skill).MaxLevel, (int)learned + bonus);
     }
 
@@ -218,10 +228,12 @@ public sealed class Hero(
     /// the most learned levels; on a tie, the first school in the ring order (<see cref="Towns.TavernRules.Ring"/>) from the hero's own town,
     /// or from the ring's first town for a hero of a town without a school. Null while the hero has no school started.
     /// </summary>
-    public string? BestMagicSkill()
+    public string? BestMagicSkill() => BestMagicSkillWith(Bonus);
+
+    private string? BestMagicSkillWith(ArtifactBonuses worn)
     {
         var ring = Towns.TavernRules.Ring;
-        var start = Math.Max(0, ring.ToList().IndexOf(Bonus.HomeTown ?? string.Empty));
+        var start = Math.Max(0, ring.ToList().IndexOf(worn.HomeTown ?? string.Empty));
         string? best = null;
         var most = 0;
         for (var i = 0; i < ring.Count; i++)
@@ -300,9 +312,13 @@ public sealed class Hero(
     /// </summary>
     public int ScoutingRadius
     {
-        get => _baseScoutingRadius + SkillEffects.WithSpecialty(this, BuiltInSkills.Scouting, SkillEffects.ScoutingRadius(SkillLevelOf(BuiltInSkills.Scouting))) + Bonus.Sight;
+        get => ScoutingRadiusWith(Bonus);
         internal set => _baseScoutingRadius = value;
     }
+
+    /// <summary><see cref="ScoutingRadius"/> as it would be with <paramref name="bonus"/> worn.</summary>
+    internal int ScoutingRadiusWith(ArtifactBonuses bonus) =>
+        _baseScoutingRadius + SkillEffects.WithSpecialty(this, BuiltInSkills.Scouting, SkillEffects.ScoutingRadius(SkillLevelWith(BuiltInSkills.Scouting, bonus))) + bonus.Sight;
 
     /// <summary>Accumulated experience; each <see cref="ExperienceTable"/> level brings a skill choice.</summary>
     public int Experience { get; internal set; }

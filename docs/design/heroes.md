@@ -40,3 +40,21 @@ HoMM4-like (ADR-048, reworked ADR-069, built ADR-078).
   biography and portrait.
 - **Hero screen** (H or the hero list): everything above plus mana and spell book. Artifacts are clicked or dragged (ADR-162): a worn one
   into the backpack takes it off, a carried one onto any doll slot puts it on.
+
+## Dismissing a hero
+ADR-407 (HXS-10). The owner dismisses an own hero, on the map or in a garrison, after a question that names what is lost. *(The hero
+screen's button is planned.)*
+- **What is lost**: the hero leaves the game with its army, war machines, spell book and every artifact, worn or carried. Nothing drops on
+  the map; an assembled relic is gone for the rest of the game. A garrison hero leaves the garrison's troops in its town *(choice)*. The
+  hero stops governing ([governors](towns-and-economy.md#governors)), and its place at a town's entrance or in its garrison is free.
+- **The tavern**: the hero is not kept as it was, as a hero that retreats or surrenders is (ADR-081). A standard roster hero the map
+  does not ban goes back into the taverns' pools as the roster defines it, and when hired again it is a new hire: level 1, base stats,
+  starting skills and spells, a starter stack. Any other (a campaign's own hero, a banned one, one the map made) is gone.
+- **Refused** when:
+  - it is the player's last hero and the player has no town, in a game where that loses it;
+  - the game is a tournament, where a hero is replaced only once fallen (ADR-366);
+  - the map's victory or defeat conditions or its events name the hero, or a condition names an artifact it carries *(choice)*;
+  - a campaign carried the hero onto this map (ADR-241);
+  - the hero carries the Grail *(choice)*;
+  - a question or a battle of the hero waits.
+- The computer players do not dismiss heroes.
