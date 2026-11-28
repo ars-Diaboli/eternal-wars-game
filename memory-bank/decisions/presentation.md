@@ -140,6 +140,8 @@
 | [404](#adr-404-a-legless-earth-spirit-rising-from-a-soil-mound-both-earth-creatures-sturdy-and-less-humanoid-owner-adr-357-2026-11-28) | A legless earth spirit rising from a soil mound, both earth creatures sturdy and less humanoid (owner, ADR-357, 2026-11-28) | accepted |
 | [405](#adr-405-a-denser-filled-in-air-spirit-and-a-narrow-legless-funnel-tailed-storm-elemental-owner-adr-359-2026-11-28) | A denser, filled-in air spirit and a narrow, legless, funnel-tailed storm elemental (owner, ADR-359, 2026-11-28) | accepted |
 | [406](#adr-406-psychic-and-magic-elementals-as-hooded-and-helmed-cloaked-figures-after-the-owners-references-owner-adr-358-2026-11-28) | Psychic and magic elementals as hooded and helmed cloaked figures after the owner's references (owner, ADR-358, 2026-11-28) | accepted |
+| [408](#adr-408-a-darker-higher-contrast-black-dragon-owner-2026-11-28) | A darker, higher-contrast black dragon (owner, 2026-11-28) | accepted |
+| [409](#adr-409-a-wingless-four-legged-dragonyte-and-a-dark-purple-faerie-dragon-owner-2026-11-28) | A wingless, four-legged dragonyte and a dark purple faerie dragon (owner, 2026-11-28) | accepted |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2206,3 +2208,23 @@ rainbow energy; the Conflux "no cloth" rule yields here to the cloaks and robes 
   helm with a latticed grille, a long bright crimson cloak lined deep red over a dark slate-blue robe, a rainbow crystal at the
   chest. No crackling energy, swirling tails or auras.
 - **Regenerate**: Conflux sheet C5.
+
+### ADR-408: A darker, higher-contrast black dragon (owner, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Replaces the black dragon's dull obsidian scales.
+
+- **Owner**, on Dragon Utopia sheet U5: the dragons darker, yet with higher contrast.
+- **Subjects**: the black dragon (both takes) deep near-black, the darkest figure on the sheet, glossy like wet obsidian: crisp
+  bright cold-grey highlights on every scale, spine, horn and claw edge against inky shadows, a thin cool rim light along the back,
+  wings and tail, near-black wing membranes with lit edges, no flat grey areas; the faint violet-black void in its jaws stays.
+- **Regenerate**: Dragon Utopia sheet U5.
+
+### ADR-409: A wingless, four-legged dragonyte and a dark purple faerie dragon (owner, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Replaces the dragon-headed humanoid dragonyte with its axe and
+the gold and teal faerie dragon.
+
+- **Owner**, on Dragon Utopia sheet U2: the faerie dragon dark purple; the dragonyte not humanoid, a dragon without wings.
+- **Subjects**: the dragonyte a heavy, low wingless drake on four thick clawed legs, a long neck and heavy tail, a broad horned head,
+  granite-grey scales and a ridge of blade-like dorsal plates (for its Cleave), no wings, weapon, clothing or armour, never upright;
+  the faerie dragon small with butterfly wings, deep dark purple scales and dark violet wings with plum-black veins and faint lilac
+  eye-spots, violet-white sparks on its whiskers, no gold or teal.
+- **Regenerate**: Dragon Utopia sheet U2.

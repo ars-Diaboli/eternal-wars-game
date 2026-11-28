@@ -49,9 +49,13 @@ worn smooth, dark granite grey and old green bronze tones besides each dragon's 
 each alone in its own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the
 feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the
 cell's width, both at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no
-frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a dragon-headed humanoid
-warrior with granite-grey scales, a broad cleaving axe of old bronze; 2 a small dragon with soft gold and teal butterfly wings, tiny
-lightning sparks on its whiskers, the whole body shown
+frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a dragonyte, a true dragon
+with no wings, not a humanoid: a heavy, low, powerful wingless drake on four thick clawed legs, a long muscular neck and a long heavy
+tail, a broad horned dragon head with strong jaws full of fangs, granite-grey scales, a ridge of sharp blade-like dorsal plates along
+its back and tail, the whole body shown; no wings at all, no stubs of wings, no arms holding anything, never standing upright on two
+legs, no weapon, no axe, no clothing, no cloak, no belt and no armour; 2 a small faerie dragon with butterfly wings, its scales and
+wings deep dark purple, the wings dark violet with deeper plum-black veins and a few faint pale lilac eye-spots, tiny violet-white
+lightning sparks on its whiskers, the whole body shown; no gold and no teal on it
 ```
 
 | # | File |
@@ -128,7 +132,11 @@ each alone in its own equal upright cell 2 wide by 3 tall, the whole creature fi
 feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the
 cell's width, both at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no
 frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 the whole body of a black
-dragon with dull obsidian scales and spines, a violet-black void in its open jaws; 2 a second take of the creature to its left
+dragon, darker and with much higher contrast: deep near-black scales, the darkest figure on the sheet, lit hard from the top left so
+the edge of every scale, spine, horn and claw catches a crisp bright cold-grey highlight against inky black shadows between them,
+glossy like wet obsidian rather than dull, a thin cool rim light along its back, wings and tail, the wing membranes nearly black with
+bright lit edges; no grey, flat, faded or washed-out areas; a violet-black void glowing faintly in its open jaws; 2 a second take of
+the creature to its left
 ```
 
 | # | File |

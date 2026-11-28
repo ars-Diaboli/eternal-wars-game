@@ -9,6 +9,9 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Dragon Utopia portraits from the paired sheets U2–U5 and the backdrop cut (2026-11-28): the wingless dragonyte and the dark
+  purple faerie dragon (ADR-409), the red, green, azure and gold dragons and the darker, high-contrast black dragon (ADR-408, U5's
+  right take) redone; U1 (haspids) is not regenerated yet.
 - Conflux portraits from the paired sheets C1–C7 and the backdrop cut (2026-11-28): the four spirits, the psychic and void
   elementals and the worldwatcher (all new), the wisp, the storm, ice, earth, fire, magic and energy elementals and the backdrop
   redone; the psychic and magic elementals as hooded and helmed cloaked figures. C6 was generated before ADR-403 and still shows

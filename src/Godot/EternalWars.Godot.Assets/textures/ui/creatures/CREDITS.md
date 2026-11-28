@@ -12,8 +12,8 @@ windows still use the lettered placeholders.
 | creature_backdrop_academy.png | the backdrop behind the Academy portraits and Academy heroes |
 | icon_creature_conflux.<creature id>.png | the fourteen Conflux creatures (sheets C1–C7, 2026-11-28) |
 | creature_backdrop_conflux.png | the backdrop behind the Conflux portraits and Conflux heroes (redone 2026-11-28) |
-| icon_creature_dragon-utopia.<creature id>.png | the nine Dragon Utopia creatures (sheets U1–U2; the black dragon is U2's third cell, the take with the violet void in its jaws) |
-| creature_backdrop_dragon-utopia.png | the backdrop behind the Dragon Utopia portraits and Dragon Utopia heroes |
+| icon_creature_dragon-utopia.<creature id>.png | the nine Dragon Utopia creatures: the dragonyte, the faerie dragon and the red, green, azure, gold and black dragons from the paired sheets U2–U5 (2026-11-28; the black dragon U5's right take); the haspids still the earlier sheets' takes |
+| creature_backdrop_dragon-utopia.png | the backdrop behind the Dragon Utopia portraits and Dragon Utopia heroes (redone 2026-11-28) |
 | icon_creature_dungeon.<creature id>.png | the eighteen Dungeon creatures (sheets D1–D9) |
 | creature_backdrop_dungeon.png | the backdrop behind the Dungeon portraits and Dungeon heroes |
 | icon_creature_haven.<creature id>.png | the eighteen Haven creatures (sheets H1–H9) |
