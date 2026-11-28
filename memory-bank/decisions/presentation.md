@@ -96,7 +96,7 @@
 | [355](#adr-355-swamp-sheet-w2-to-the-owners-review-a-four-winged-serpent-fly-with-a-true-snakes-tail-owner-adr-289-2026-11-27) | Swamp sheet W2 to the owner's review: a four-winged serpent fly with a true snake's tail (owner, ADR-289, 2026-11-27) | accepted |
 | [356](#adr-356-swamp-sheet-w3-to-the-owners-review-six-legged-basilisks-a-cobra-hooded-greater-basilisk-owner-adr-289-2026-11-27) | Swamp sheet W3 to the owner's review: six-legged basilisks, a cobra-hooded greater basilisk (owner, ADR-289, 2026-11-27) | accepted |
 | [357](#adr-357-conflux-earth-spirit-and-earth-elemental-to-the-owners-review-soil-and-clay-not-stone-no-moss-or-roots-owner-adr-320-2026-11-27) | Conflux earth spirit and earth elemental to the owner's review: soil and clay, not stone, no moss or roots (owner, ADR-320, 2026-11-27) | accepted |
-| [358](#adr-358-conflux-psychic-and-magic-elementals-to-the-owners-review-muscular-legless-figures-of-violet-and-rainbow-energy-owner-adr-320-2026-11-27) | Conflux psychic and magic elementals to the owner's review: muscular legless figures of violet and rainbow energy (owner, ADR-320, 2026-11-27) | accepted |
+| [358](#adr-358-conflux-psychic-and-magic-elementals-to-the-owners-review-muscular-legless-figures-of-violet-and-rainbow-energy-owner-adr-320-2026-11-27) | Conflux psychic and magic elementals to the owner's review: muscular legless figures of violet and rainbow energy (owner, ADR-320, 2026-11-27) | accepted; superseded by ADR-406 |
 | [359](#adr-359-conflux-sheet-c1-to-the-owners-review-air-water-storm-and-ice-told-apart-by-shape-size-colour-and-material-owner-adr-320-2026-11-27) | Conflux sheet C1 to the owner's review: air, water, storm and ice told apart by shape, size, colour and material (owner, ADR-320, 2026-11-27) | accepted |
 | [360](#adr-360-creature-portrait-sheets-of-two-base-and-upgrade-side-by-side-each-creature-fitted-whole-in-a-23-cell-owner-adr-341-2026-11-27) | Creature portrait sheets of two, base and upgrade side by side, each creature fitted whole in a 2:3 cell (owner, ADR-341, 2026-11-27) | accepted |
 | [365](#adr-365-the-kappa-drawn-as-a-toad-owner-adr-352-2026-11-27) | The Kappa drawn as a toad (owner, ADR-352, 2026-11-27) | accepted |
@@ -123,6 +123,23 @@
 | [387](#adr-387-the-succubi-after-the-owners-reference-art-flame-red-hair-black-chitin-armour-bat-wings-and-a-whip-tail-owner-adr-344-2026-11-27) | The succubi after the owner's reference art: flame-red hair, black chitin armour, bat wings and a whip tail (owner, ADR-344, 2026-11-27) | accepted |
 | [388](#adr-388-the-juggernaut-and-ravager-as-hunched-horned-brutes-with-lava-cracked-black-rock-after-the-owners-reference-owner-adr-345-2026-11-27) | The juggernaut and ravager as hunched horned brutes with lava-cracked black rock after the owner's reference (owner, ADR-345, 2026-11-27) | accepted |
 | [389](#adr-389-the-pit-fiend-and-pit-lord-crouched-with-skeletal-wings-and-a-chained-sword-after-the-owners-reference-owner-adr-345-2026-11-27) | The pit fiend and pit lord crouched with skeletal wings and a chained sword after the owner's reference (owner, ADR-345, 2026-11-27) | accepted |
+| [390](#adr-390-the-harpy-and-fury-with-real-semi-folded-bird-wings-not-a-feathered-cloak-owner-2026-11-27) | The harpy and fury with real semi-folded bird wings, not a feathered cloak (owner, 2026-11-27) | accepted |
+| [391](#adr-391-the-cyclopes-grey-skinned-like-the-ogres-owner-adr-349-2026-11-28) | The cyclopes grey-skinned like the ogres (owner, ADR-349, 2026-11-28) | accepted |
+| [392](#adr-392-leaner-ogres-with-shorter-tusks-the-ogre-shaman-without-fire-owner-2026-11-28) | Leaner ogres with shorter tusks, the ogre shaman without fire (owner, 2026-11-28) | accepted |
+| [393](#adr-393-hunched-ape-like-behemoths-with-scythe-claws-and-no-shackles-after-the-owners-reference-owner-2026-11-28) | Hunched ape-like behemoths with scythe claws and no shackles after the owner's reference (owner, 2026-11-28) | accepted |
+| [394](#adr-394-the-kappa-shaman-as-a-turtle-like-toad-without-a-necklace-owner-adr-365-2026-11-28) | The kappa shaman as a turtle-like toad without a necklace (owner, ADR-365, 2026-11-28) | accepted |
+| [395](#adr-395-athletic-lizardmen-no-longer-skinny-owner-adr-352-2026-11-28) | Athletic lizardmen, no longer skinny (owner, ADR-352, 2026-11-28) | accepted |
+| [396](#adr-396-a-yellow-brown-serpent-fly-with-exactly-four-wings-owner-adr-355-2026-11-28) | A yellow-brown serpent fly with exactly four wings (owner, ADR-355, 2026-11-28) | accepted |
+| [397](#adr-397-a-teal-greater-basilisk-owner-adr-356-2026-11-28) | A teal greater basilisk (owner, ADR-356, 2026-11-28) | accepted |
+| [398](#adr-398-gorgons-with-swapped-hides-smooth-plates-on-the-gorgon-and-a-teal-to-maroon-chitin-hide-on-the-mighty-gorgon-owner-adr-353-2026-11-28) | Gorgons with swapped hides, smooth plates on the gorgon and a teal-to-maroon chitin hide on the mighty gorgon (owner, ADR-353, 2026-11-28) | accepted |
+| [399](#adr-399-great-horned-owl-owlbears-without-moss-after-the-owners-references-owner-2026-11-28) | Great-horned-owl owlbears without moss after the owner's references (owner, 2026-11-28) | accepted |
+| [400](#adr-400-lithe-wyverns-on-their-hind-legs-and-wing-wrists-after-the-owners-reference-owner-adr-353-2026-11-28) | Lithe wyverns on their hind legs and wing wrists after the owner's reference (owner, ADR-353, 2026-11-28) | accepted |
+| [401](#adr-401-the-hydra-with-teal-accents-the-chaos-hydra-keeping-maroon-owner-adr-354-2026-11-28) | The hydra with teal accents, the chaos hydra keeping maroon (owner, ADR-354, 2026-11-28) | accepted |
+| [402](#adr-402-a-hooded-faceless-swamp-shaman-with-a-shell-headed-staff-no-cyan-smoke-owner-2026-11-28) | A hooded faceless swamp shaman with a shell-headed staff, no cyan smoke (owner, 2026-11-28) | accepted |
+| [403](#adr-403-conflux-creatures-without-floating-stone-and-bronze-fragments-owner-adr-320-2026-11-28) | Conflux creatures without floating stone and bronze fragments (owner, ADR-320, 2026-11-28) | accepted |
+| [404](#adr-404-a-legless-earth-spirit-rising-from-a-soil-mound-both-earth-creatures-sturdy-and-less-humanoid-owner-adr-357-2026-11-28) | A legless earth spirit rising from a soil mound, both earth creatures sturdy and less humanoid (owner, ADR-357, 2026-11-28) | accepted |
+| [405](#adr-405-a-denser-filled-in-air-spirit-and-a-narrow-legless-funnel-tailed-storm-elemental-owner-adr-359-2026-11-28) | A denser, filled-in air spirit and a narrow, legless, funnel-tailed storm elemental (owner, ADR-359, 2026-11-28) | accepted |
+| [406](#adr-406-psychic-and-magic-elementals-as-hooded-and-helmed-cloaked-figures-after-the-owners-references-owner-adr-358-2026-11-28) | Psychic and magic elementals as hooded and helmed cloaked figures after the owner's references (owner, ADR-358, 2026-11-28) | accepted |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -1592,7 +1609,7 @@ bronze glaive, a two-headed pit lord) and ADR-289's slag-plated juggernaut.
 - **Regenerate**: Stronghold sheet T1.
 
 ### ADR-348: Stronghold sheet T3 to the owner's review: a long scimitar for the wolf raider (owner, ADR-289, 2026-11-27)
-**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-289's wolf raider spear and the ogre's one tusk.
+**Status**: accepted; partly superseded by ADR-392 (the tusks' size). Asset prompts only; no rule or format change. Supersedes ADR-289's wolf raider spear and the ogre's one tusk.
 
 - **Owner**, on Stronghold sheet T3: the wolf raider's spear replaced with a long scimitar-like weapon; the ogre with two big tusks.
 - **Subjects**: the wolf raider raises a long curved scrap-iron scimitar, longer and broader than the wolf rider's blade, no spear; the
@@ -1600,7 +1617,7 @@ bronze glaive, a two-headed pit lord) and ADR-289's slag-plated juggernaut.
 - **Regenerate**: Stronghold sheet T3.
 
 ### ADR-349: Stronghold sheet T4 to the owner's review: bald one-eyed olive-green cyclopes (owner, ADR-289, 2026-11-27)
-**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-289's grey hide-clad cyclopes (drawn as hairy
+**Status**: accepted; partly superseded by ADR-391 (the skin colour). Asset prompts only; no rule or format change. Supersedes ADR-289's grey hide-clad cyclopes (drawn as hairy
 two-eyed apes).
 
 - **Owner**, on Stronghold sheet T4: the cyclops and cyclops king much closer to the classic ones.
@@ -1628,7 +1645,7 @@ two-eyed apes).
 - **Regenerate**: Academy sheet A1.
 
 ### ADR-352: Swamp sheet W1 to the owner's review: lean lizardmen, a spear alone and then a spear and shell shield (owner, ADR-289, 2026-11-27)
-**Status**: accepted; partly superseded by ADR-365 (the kappa). Asset prompts only; no rule or format change. Supersedes ADR-289's lizardman shell shield and the lizard
+**Status**: accepted; partly superseded by ADR-365 (the kappa) and ADR-395 (the lizardmen's build). Asset prompts only; no rule or format change. Supersedes ADR-289's lizardman shell shield and the lizard
 warrior's toothed sword, and the river creatures' water-filled head hollow.
 
 - **Owner**, on swamp sheet W1: the lizardmen skinnier; the base with a spear and no shield, the upgrade with a spear and a shield;
@@ -1639,7 +1656,7 @@ warrior's toothed sword, and the river creatures' water-filled head hollow.
 - **Regenerate**: swamp sheet W1.
 
 ### ADR-353: Swamp sheet W4 to the owner's review: chitin-scaled gorgons without steam, a snake-like wyvern (owner, ADR-289, 2026-11-27)
-**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-289's gorgons (metal plates, steam and green
+**Status**: accepted; partly superseded by ADR-398 (the gorgons' hides) and ADR-400 (the wyverns' shape). Asset prompts only; no rule or format change. Supersedes ADR-289's gorgons (metal plates, steam and green
 vapour) and the plain wyvern.
 
 - **Owner**, on swamp sheet W4: no steam on the gorgon, its skin chitin scales; the base wyvern more snake-like.
@@ -1650,7 +1667,8 @@ vapour) and the plain wyvern.
 - **Regenerate**: swamp sheet W4.
 
 ### ADR-354: Swamp sheet W5 to the owner's review: a three-headed hydra and a five-headed chaos hydra with maroon accents (owner, ADR-289, 2026-11-27)
-**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-289's five- and seven-headed hydras.
+**Status**: accepted; partly superseded by ADR-401 (the hydra's accents). Asset prompts only; no rule or format change.
+Supersedes ADR-289's five- and seven-headed hydras.
 
 - **Owner**, on swamp sheet W5: the hydra with 3 heads, the upgrade with 5; maroon accents added.
 - **Subjects**: the hydra exactly three heads, dark green scales with a maroon-red belly, maroon frills, crests and spine tips; the
@@ -1691,7 +1709,8 @@ roots), earth elemental (fitted boulders with lichen) and fire elemental (fire a
 - **Regenerate**: Conflux sheet C2.
 
 ### ADR-358: Conflux psychic and magic elementals to the owner's review: muscular legless figures of violet and rainbow energy (owner, ADR-320, 2026-11-27)
-**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-320's slender featureless psychic and magic
+**Status**: accepted; superseded by ADR-406 (the cloaked figures). Asset prompts only; no rule or format change. Supersedes
+ADR-320's slender featureless psychic and magic
 elementals; the Conflux "no face" rule yields here to a bald head with blank glowing eyes.
 
 - **Owner**, on Conflux sheet C3: the psychic and magic elementals very close to the classic ones.
@@ -1702,7 +1721,8 @@ elementals; the Conflux "no face" rule yields here to a bald head with blank glo
 - **Regenerate**: Conflux sheet C3 (and C4's spare).
 
 ### ADR-359: Conflux sheet C1 to the owner's review: air, water, storm and ice told apart by shape, size, colour and material (owner, ADR-320, 2026-11-27)
-**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-320's sheet C1 subjects (four blue-white swirling
+**Status**: accepted; partly superseded by ADR-405 (the air spirit's see-through body). Asset prompts only; no rule or format
+change. Supersedes ADR-320's sheet C1 subjects (four blue-white swirling
 figures).
 
 - **Owner**, on Conflux sheet C1: the four creatures look too similar to each other.
@@ -1733,7 +1753,8 @@ over upgrades, a town's ninth line with second takes) and the sheet numbering AD
 - **Regenerate**: every creature sheet.
 
 ### ADR-365: The Kappa drawn as a toad (owner, ADR-352, 2026-11-27)
-**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-352's turtle-like kappa.
+**Status**: accepted; partly superseded by ADR-394 (the kappa shaman's look). Asset prompts only; no rule or format change.
+Supersedes ADR-352's turtle-like kappa.
 
 - **Owner**, on the Bestiary's kappa: the base kappa looks more like a toad.
 - **Subjects**: a squat toad-like river creature on thick webbed hind legs, a broad flat toad head, a wide lipless mouth, bulging
@@ -2004,3 +2025,184 @@ upright brute with a cleaver-blade and the bat-winged lord).
   held point down with a ring in the guard and chains around the blade; the pit lord (one head) the same, bigger, molten red-orange,
   with real flames from the head, the wing spars and the back, the sword glowing red through its cracks.
 - **Regenerate**: Inferno sheet I7.
+
+### ADR-390: The harpy and fury with real semi-folded bird wings, not a feathered cloak (owner, 2026-11-27)
+**Status**: accepted. Asset prompts only; no rule or format change.
+
+- **Owner**, on Stronghold sheet T2: the base harpy's wings are completely off; on the regenerated sheet, the wings spread too
+  wide: semi-folded like the fury's on the earlier sheet.
+- **Subjects**: both wings real eagle-like bird wings, semi-folded close at the sides: the bent wrist raised beside the head, the
+  folded wing sweeping down the side with the flight feathers hanging to about the knees and flaring slightly at the tips, never
+  spread wide or raised above the head, never hanging like a feathered cloak; dusty grey for the harpy, black for the fury; still
+  no arms or hands.
+- **Regenerate**: Stronghold sheet T2.
+
+### ADR-391: The cyclopes grey-skinned like the ogres (owner, ADR-349, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-349's olive-green skin.
+
+- **Owner**, on Stronghold sheet T8: the cyclopes' skin a colour like the ogres'.
+- **Subjects**: the cyclops weathered dull stone-grey with a faint cool tint, not green or olive; the cyclops king darker
+  slate-grey, never green. Everything else is unchanged.
+- **Regenerate**: Stronghold sheet T8.
+
+### ADR-392: Leaner ogres with shorter tusks, the ogre shaman without fire (owner, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-348's big tusks.
+
+- **Owner**, on Stronghold sheet T5: no fire on the upgraded ogre; both ogres slightly less fat, their tusks a third smaller.
+- **Subjects**: both ogres broad and powerful, thick muscle under a moderate round belly, not obese; two short, thick, slightly
+  curved tusks reaching only a little past the upper lip, well below the cheekbones; the ogre shaman keeps its horned headdress,
+  red-ochre runes and bone staff, the other hand empty, with no fire, flame, glow or magic effect anywhere.
+- **Regenerate**: Stronghold sheet T5.
+
+### ADR-393: Hunched ape-like behemoths with scythe claws and no shackles after the owner's reference (owner, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change.
+
+- **Owner**, on Stronghold sheet T9: no shackles; the body shape closer to a reference photo of two classic-style behemoth
+  figurines; on the regenerated sheet, no belly and the clawed hands a bit forward.
+- **Subjects** (from the owner's reference, no game named in the prompt): both shown whole, hunched ape-like on short bowed legs,
+  the huge long arms reaching forward with the clawed hands held out in front, a big round back, a lean torso with no belly and a
+  large low head; thick mostly bare hide with shaggy fur only on the head, shoulders, back ridge and a chin beard; a broad flat
+  brutish face with small red eyes and a huge roaring mouth crowded with long fangs; three or four scythe-like bone-pale claws on
+  each hand, as long as the forearms. The behemoth tan-brown; the ancient behemoth pale grey with grey-white fur, a bone spike
+  ridge, longer fangs and claws, and no chains, shackles or metal.
+- **Regenerate**: Stronghold sheet T9.
+
+### ADR-394: The kappa shaman as a turtle-like toad without a necklace (owner, ADR-365, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-365's kappa shaman that keeps the base's face and
+build.
+
+- **Owner**, on Swamp Bestiary sheet W2: no necklace; the upgraded creature closer to a turtle.
+- **Subjects**: the kappa stays the toad of ADR-365. The kappa shaman is larger and older and leans to the turtle: a big high-domed
+  shell of ridged scutes over its whole back and sides, a turtle head on a short thick neck with a hooked horny beak, leathery scaly
+  turtle skin on the neck and legs, short thick claws on the webbed feet, the same gold eyes, faint teal markings and the water jet
+  from its beak; no necklace, beads, hanging shells or other jewellery.
+- **Regenerate**: Swamp Bestiary sheet W2.
+
+### ADR-395: Athletic lizardmen, no longer skinny (owner, ADR-352, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-352's skinny, wiry lizardmen.
+
+- **Owner**, on Swamp Bestiary sheet W1: the lizardmen look too skinny.
+- **Subjects**: the lizardman and the lizard warrior with a strong athletic build: a solid deep chest, broad shoulders, hard lean
+  muscle on the arms and legs and a thick tail; no visible ribs or stick limbs, yet not hulking. The warrior a little broader and
+  heavier; the weapons, the fish-scale armour and the shell shield stay as in ADR-352.
+- **Regenerate**: Swamp Bestiary sheet W1.
+
+### ADR-396: A yellow-brown serpent fly with exactly four wings (owner, ADR-355, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Narrows ADR-355's serpent fly.
+
+- **Owner**, on Swamp Bestiary sheet W4, the upgrade only: 4 wings in total; the colour offset toward yellow and brown.
+- **Subjects**: the serpent fly with exactly four dragonfly wings, one pair a side (the near pair one above the other, the far pair
+  behind the body), never three on a side or more than four; straw-yellow, ochre and dun-brown with a little olive green, an
+  ochre-brown snake tail with a pale yellow belly and faintly amber wings. The mantis unchanged.
+- **Regenerate**: Swamp Bestiary sheet W4.
+
+### ADR-397: A teal greater basilisk (owner, ADR-356, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Narrows ADR-356's greater basilisk.
+
+- **Owner**, on Swamp Bestiary sheet W5: the upgrade's colour offset toward teal.
+- **Subjects**: the greater basilisk in deep teal and blue-green scales, near-black teal on the back, a pale sea-green belly and hood
+  lining; its six legs, cobra hood, stone patches and yellow-green eyes stay. The basilisk unchanged.
+- **Regenerate**: Swamp Bestiary sheet W5.
+
+### ADR-398: Gorgons with swapped hides, smooth plates on the gorgon and a teal-to-maroon chitin hide on the mighty gorgon (owner, ADR-353, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-353's gorgon hides (chitin on the gorgon,
+larger, spikier green-sheened scales on the mighty gorgon).
+
+- **Owner**, on Swamp Bestiary sheet W7: the upgraded gorgon's skin scales closer to the owner's reference; on the regenerated
+  sheet, the base and upgraded skin types swapped, the upgrade a darker gradient from teal to maroon.
+- **Subjects** (the plates from the owner's reference, no game named in the prompt): the gorgon's hide large, smooth, rounded plates
+  fitted tightly like cobblestones or crocodile scutes, lying flat with glossy highlights and dark seams, bigger on the shoulders,
+  back and flanks, banded on the legs, glossy dark olive-brown with a dull green sheen, no pointed or spiky scales. The mighty gorgon
+  takes the overlapping pointed chitin scales, layered like a pine cone's, darker, shading from deep teal on the head, neck and
+  shoulders to deep maroon on the hindquarters.
+- **Regenerate**: Swamp Bestiary sheet W7.
+
+### ADR-399: Great-horned-owl owlbears without moss after the owner's references (owner, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Replaces the owlbears' earlier prompt (grey-brown shoulder
+feathers, the elder's moss).
+
+- **Owner**, on Swamp Bestiary sheet W6: the owlbears closer to the owner's two references; no moss.
+- **Subjects** (from the owner's references, no game named in the prompt): hunched, forward-leaning owlbears in a low prowling
+  stance, one clawed forepaw raised; a great horned owl's head with a facial disc, tall ear tufts, fierce eyes and a hooked beak open
+  in a screech; a shaggy bear body blending into feathers on the head and shoulders. The owlbear warm brown with a raised mantle of
+  rust-orange barred feathers and orange eyes; the elder owlbear larger, near-black brown mottled tawny, a tawny-rimmed facial disc,
+  yellow eyes, a white throat ruff, pale barred feathered forelegs and much longer talon claws. No moss, plants or lichen on either.
+- **Regenerate**: Swamp Bestiary sheet W6.
+
+### ADR-400: Lithe wyverns on their hind legs and wing wrists after the owner's reference (owner, ADR-353, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Narrows ADR-353's snake-like wyvern.
+
+- **Owner**, on Swamp Bestiary sheet W8: the wyvern's body shape closer to the owner's reference; on the regenerated sheet, the
+  wings flipped to point the standard way.
+- **Subjects** (from the owner's reference, no game named in the prompt): a lean, lithe wyvern with a very long thin S-curved neck, a
+  narrow snake head held low with a fringe of thin spines down the neck, huge raised bat wings far larger than the body, set the
+  natural way round (leading edge and wrist toward the head, the fingers and trailing edge sweeping back over the hips and tail),
+  crouched on two clawed hind legs and leaning on its folded wing wrists, and a very long thin whip tail curling in loops. The wyvern
+  monarch the same build; the colours, horn crown and venom stinger stay.
+- **Regenerate**: Swamp Bestiary sheet W8.
+
+### ADR-401: The hydra with teal accents, the chaos hydra keeping maroon (owner, ADR-354, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-354's maroon accents on the base hydra.
+
+- **Owner**, on Swamp Bestiary sheet W9: the base hydra without the red and maroon accents, teal instead.
+- **Subjects**: the hydra dark green with a pale teal belly, teal head frills and crests and teal spine tips, no red or maroon; the
+  chaos hydra keeps its maroon accents, now set against the base's teal.
+- **Regenerate**: Swamp Bestiary sheet W9.
+
+### ADR-402: A hooded faceless swamp shaman with a shell-headed staff, no cyan smoke (owner, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Replaces the shamans' earlier prompt (the swamp shaman's
+lizard face and crocodile-skull staff, the cyan light and mist).
+
+- **Owner**, on Swamp Bestiary sheet W10: no cyan smoke; the base creature's face hidden and its staff head changed.
+- **Subjects**: the swamp shaman's face hidden in a deep reed-and-moss hood, only shadow inside; its driftwood staff headed by a fork
+  of twisted roots clasping a large pale spiral shell, no skull; the raised hand empty. The witch doctor keeps its mask, collar and
+  bone bowl, carries the same shell-headed staff, and has no smoke or mist from the bowl or anywhere, no glow but its eyes.
+- **Regenerate**: Swamp Bestiary sheet W10.
+
+### ADR-403: Conflux creatures without floating stone and bronze fragments (owner, ADR-320, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Supersedes the floating fragments in the Conflux creature
+prompts' faction line.
+
+- **Owner**, on a Conflux elemental sheet: no flying junk around any of the elementals.
+- **Subjects**: the Conflux faction line on every creature sheet (C1–C7) drops the weathered stone and old green bronze fragments
+  floating around each creature and asks for nothing in the air beside it: no stone, bronze pieces, ruins, rocks or debris. The
+  wisp keeps its own bronze rune fragments and the worldwatcher its rune bands, which are part of those creatures.
+- **Regenerate**: Conflux sheets C1–C7.
+
+### ADR-404: A legless earth spirit rising from a soil mound, both earth creatures sturdy and less humanoid (owner, ADR-357, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Narrows ADR-357's earth spirit and earth elemental.
+
+- **Owner**, on Conflux sheet C3: the base creature without legs; both a bit skinnier; on the regenerated sheets, both bodies less
+  humanoid, then both slightly thicker, the hands not hanging so low, the upgrade slightly darker.
+- **Subjects**: neither shaped like a person: lumpy, uneven, crumbling masses of soil and clay with no human anatomy (no muscles,
+  ribs, necks or smooth skin), a shapeless lump for a head sunk into the shoulders with no face, thick crude arms bent at the elbow
+  and held forward and a little raised, ending in shapeless clods at about waist height, no fingers. Both of a sturdy medium build,
+  neither lean nor massive (the leaner build first asked for came out too thin). The earth spirit has no legs or feet, its body
+  tapering below the waist into a mound of loose soil as if rising from the earth; the earth elemental a little thicker and a shade
+  darker, on two short shapeless pillars of earth with no knees, feet or toes. Soil and clay, not stone, as in ADR-357.
+- **Regenerate**: Conflux sheet C3.
+
+### ADR-405: A denser, filled-in air spirit and a narrow, legless, funnel-tailed storm elemental (owner, ADR-359, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-359's mostly see-through air spirit.
+
+- **Owner**, on Conflux sheet C1: the air elemental less hollow; on the regenerated sheets, no legs on the upgraded creature, then the
+  storm elemental too wide, its lower part to narrow down like the air elemental's, and slightly less rain.
+- **Subjects**: the air spirit stays small, slender, white and silver with a white crystal, but its funnel, upper body, arms and head
+  are dense, tightly wound bands of wind and mist with no holes or gaps, see-through only at the thinnest outer wisps; the dust and
+  dry leaves caught in it go, as ADR-403 cleared the floating fragments. The storm elemental is tall rather than wide, its shoulders
+  only moderately broad, no anvil spread: a small cloud head low on the shoulders, long cloud arms close to its sides with clawed
+  hands, and no legs or feet, the body narrowing below the chest into a long twisting funnel of dark cloud like the air spirit's; a
+  light rain of a few thin streaks, not a curtain.
+- **Regenerate**: Conflux sheet C1.
+
+### ADR-406: Psychic and magic elementals as hooded and helmed cloaked figures after the owner's references (owner, ADR-358, 2026-11-28)
+**Status**: accepted. Asset prompts only; no rule or format change. Supersedes ADR-358's muscular legless figures of violet and
+rainbow energy; the Conflux "no cloth" rule yields here to the cloaks and robes that are part of these two.
+
+- **Owner**, on Conflux sheet C5: both closer to the owner's reference screenshots of the classic equivalents.
+- **Subjects** (from the owner's references, no game named in the prompt): tall, still, upright cloaked figures with no arms showing
+  and robes reaching the ground. The psychic elemental a deep crimson hood and short red mantle over a long charcoal-black robe, a
+  faceless head veiled in fine glowing red mesh, a faint violet crystal at the chest; the magic elemental a domed polished silver
+  helm with a latticed grille, a long bright crimson cloak lined deep red over a dark slate-blue robe, a rainbow crystal at the
+  chest. No crackling energy, swirling tails or auras.
+- **Regenerate**: Conflux sheet C5.

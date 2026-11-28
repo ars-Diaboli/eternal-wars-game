@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-11-26.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-11-28.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,10 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Conflux portraits from the paired sheets C1–C7 and the backdrop cut (2026-11-28): the four spirits, the psychic and void
+  elementals and the worldwatcher (all new), the wisp, the storm, ice, earth, fire, magic and energy elementals and the backdrop
+  redone; the psychic and magic elementals as hooded and helmed cloaked figures. C6 was generated before ADR-403 and still shows
+  floating fragments. Reviews ADR-403 to ADR-406.
 - Swamp Bestiary portraits generated from the paired sheets and cut (W1–W10 and the backdrop, 2026-11-28), the faction's first,
   with the neutral shaman and witch doctor from W10; the reviewed W1, W2, W4 to W10 (ADR-394 to ADR-402): athletic lizardmen, a
   turtle-like kappa shaman, a yellow-brown serpent fly, a teal greater basilisk, plated and teal-to-maroon gorgons, great-horned-owl

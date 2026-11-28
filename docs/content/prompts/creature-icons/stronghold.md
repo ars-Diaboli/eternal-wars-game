@@ -51,11 +51,17 @@ own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its ce
 empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
 at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
 labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a harpy with a wild-haired human head and
-torso, dusty grey wings and taloned bird legs; she has no arms and no hands: the wings grow straight out of her body where the arms
-would be, the wing roots covered in feathers up to the neck, so no human shoulders, upper arms, elbows or hands show anywhere, even
-half hidden behind the wings; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face
-and build but larger, heavier armed, more ornate and richer in colour: black wings, still no arms, hands or bare shoulders, the wings
-growing from where the arms would be, a red-ochre painted face, iron caps on the talons
+torso, a pair of real dusty grey bird wings, big and clearly shaped like an eagle's or a vulture's: both wings semi-folded and held
+close at her sides: the bent wrist of each wing raised to about the height of her head just beside it, the folded wing sweeping down
+from there along her side, the long flight feathers hanging down to about her knees and flaring slightly outward at the tips,
+framing her body like a half-closed pair of eagle's wings at rest, not spread wide open and not raised high above her head, never
+hanging down like a feathered cloak, cape or shawl around her body, her torso and legs left in view between them; taloned bird legs;
+she has no arms and no hands: the wings grow straight out of her body where the arms would be, the wing roots covered in feathers up
+to the neck, so no human shoulders, upper arms, elbows or hands show anywhere, even half hidden behind the wings; 2 the same creature
+as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate
+and richer in colour: black wings, semi-folded at her sides in the same way, the wrists beside the head and the flight feathers
+hanging to the knees, still no arms, hands or bare shoulders, the wings growing from where the arms would be, a red-ochre painted
+face, iron caps on the talons
 ```
 
 | # | File |
@@ -133,11 +139,14 @@ rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separa
 own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
 empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
 at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a huge pot-bellied ogre with grey skin and two
-big tusks, one on each side of the jaw, thick and curved, jutting up from the lower jaw past the upper lip, both clearly visible, a
-tree-trunk club on the shoulder; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same
-face and build but larger, heavier armed, more ornate and richer in colour: the same two big tusks, a shaman's headdress of horns,
-red-ochre runes on its skin, a bone staff, a small flame in its palm
+labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a huge heavy ogre with grey skin, broad and
+powerful, thick muscle under a moderate round belly, heavy but not obese and not hugely fat, the belly smaller than the chest is
+broad; two short tusks, one on each side of the jaw, thick and slightly curved, jutting up from the lower jaw only a little past the
+upper lip, ending well below the cheekbones, both clearly visible but modest, not long boar tusks; a tree-trunk club on the shoulder;
+2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier
+armed, more ornate and richer in colour: the same build, a moderate belly and not obese, the same two short modest tusks, a shaman's
+headdress of horns, red-ochre runes on its skin, a bone staff gripped in one hand, the other hand empty; no fire, no flame, no glow
+and no magic effect anywhere
 ```
 
 | # | File |
@@ -216,14 +225,14 @@ rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separa
 own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
 empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
 at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a cyclops, a towering muscular giant with
-olive-green skin: a completely bald, smooth head with one single huge round eye in the middle of the face and no other eyes, no
-eyebrows, a heavy brow, a wide mouth with a jutting lower jaw and two short tusks, no beard and no hair anywhere, not an ape, a broad
-bare chest and long powerful arms, a loincloth of hide on a rope belt, bare feet, a rough boulder raised in one hand ready to throw; 2
-the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier
-armed, more ornate and richer in colour: a cyclops king, the same bald one-eyed olive-green giant, still no hair or beard, darker
-olive skin, a crude crown of rusted iron spikes on the bald head, iron bracers, red-ochre war paint across the chest, a much larger
-boulder raised overhead in both hands
+labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a cyclops, a towering muscular giant with grey
+skin like an ogre's, a weathered dull stone-grey with a faint cool tint, not green and not olive: a completely bald, smooth head with
+one single huge round eye in the middle of the face and no other eyes, no eyebrows, a heavy brow, a wide mouth with a jutting lower
+jaw and two short tusks, no beard and no hair anywhere, not an ape, a broad bare chest and long powerful arms, a loincloth of hide on
+a rope belt, bare feet, a rough boulder raised in one hand ready to throw; 2 the same creature as the one to its left, clearly
+upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: a cyclops
+king, the same bald one-eyed grey giant, still no hair or beard, darker slate-grey skin, never green, a crude crown of rusted iron
+spikes on the bald head, iron bracers, red-ochre war paint across the chest, a much larger boulder raised overhead in both hands
 ```
 
 | # | File |
@@ -247,10 +256,19 @@ rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separa
 own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
 empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
 at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 the head and forequarters of a massive shaggy
-beast with huge claws and a flat face of fangs, dusty brown fur; 2 the same creature as the one to its left, clearly upgraded and told
-apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: grey-white fur, a ridge of
-bone spikes along the back, broken chain shackles on its forelegs
+labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a behemoth, a massive hunched ape-like beast
+shown whole, standing on two short thick bowed legs and leaning forward with its huge long arms reaching out in front of it, the
+clawed hands held forward ahead of its body toward the viewer, raised a little off the ground and ready to strike, not hanging at its
+sides: a big round hunched back and heavy shoulders, a lean hard torso with a flat muscled stomach and no belly at all, not fat, not
+pot-bellied, a large head thrust forward and low; thick dusty tan-brown hide, mostly bare on the arms, chest, stomach and legs, with
+shaggy dusty brown fur only on the top of the head, the shoulders and the ridge of the back, and a shaggy beard of fur on the chin and
+jaw; a broad flat brutish face with a heavy brow, small fierce red eyes, a flat nose and a huge wide mouth open in a roar, crowded
+with long sharp curved fangs; enormous hands, each with three or four very long curved claws like scythe blades, as long as its
+forearms, pale bone in colour and darkening toward the tips; short clawed feet; no armour, no chains and no shackles; 2 the same
+creature as the one to its left, clearly upgraded and told apart at a glance: an ancient behemoth, the same hunched ape-like beast in
+the same pose, hands forward and no belly, but bigger and older: pale grey hide and shaggy grey-white fur on the head, shoulders, back
+and beard, a ridge of bone spikes along the back, longer fangs and even longer claws; no chains, no shackles, no cuffs and no metal
+anywhere
 ```
 
 | # | File |

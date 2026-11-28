@@ -26,11 +26,12 @@ and markings only; feral and ancient. 2 separate icons side by side in one row, 
 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide
 creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with
 the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
-background, PNG with alpha. The icons, left to right: 1 a green-scaled lizardman, lean and wiry, a skinny narrow-chested body with
-thin limbs and a long thin tail, not bulky or muscular, a long spear held in both hands, no shield; 2 the same creature as the one to
-its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in
-colour: still lean and wiry, not bulky, armour of large fish scales, the same long spear with a barbed head of bone in one hand and a
-shield made of a giant shell in the other, no sword
+background, PNG with alpha. The icons, left to right: 1 a green-scaled lizardman, of a strong athletic build, a solid deep chest,
+broad shoulders and well-muscled arms and legs with hard lean muscle under the scales, a thick long tail, neither skinny nor bony, no
+visible ribs and no thin stick limbs, but not a hulking bodybuilder either, a long spear held in both hands, no shield; 2 the same
+creature as the one to its left, clearly upgraded and told apart at a glance: the same face but larger, heavier armed, more ornate and
+richer in colour: the same strong athletic build, a little broader and heavier, never skinny, armour of large fish scales, the same
+long spear with a barbed head of bone in one hand and a shield made of a giant shell in the other, no sword
 ```
 
 | # | File |
@@ -58,9 +59,13 @@ the same light; nothing crosses into the other cell. No grid lines, no borders, 
 background, PNG with alpha. The icons, left to right: 1 a small squat toad-like river creature crouched on thick webbed hind legs: a
 broad flat toad head with a wide lipless mouth and bulging gold eyes set high on it, warty olive-brown skin with dark blotches and a
 pale throat, a small rough turtle shell on its back, no beak, no hollow, no dish and no pool of water on its head, the whole body
-shown; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger,
-heavier armed, more ornate and richer in colour: still no water pool on the head, a necklace of shells, glowing teal markings, a jet
-of water spat from its wide mouth
+shown; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: larger, older and much more
+turtle-like, a toad-turtle leaning to the turtle: a big high-domed turtle shell of thick ridged scutes covering its whole back and
+sides down to the legs, moss and algae on it; a turtle-like head on a short thick wrinkled neck, a hard horny hooked turtle beak
+instead of the toad lips, the same bulging gold eyes; thick leathery scaly turtle skin on the neck and legs instead of the smooth
+warty toad skin, olive and dark pine green; sturdy scaly legs with short thick claws on the webbed feet; faint glowing teal markings
+on the skin; a jet of water spat from its open beak; still no water pool on the head; no necklace, no beads, no shells hanging on it,
+no jewellery and no clothing
 ```
 
 | # | File |
@@ -115,9 +120,12 @@ the same light; nothing crosses into the other cell. No grid lines, no borders, 
 background, PNG with alpha. The icons, left to right: 1 a giant green mantis with raised scythe forelegs, the whole body shown; 2 the
 same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed,
 more ornate and richer in colour: a serpent fly: the mantis head and raised scythe forelegs on a short insect thorax, exactly four
-translucent dragonfly wings, two on each side, all four clearly visible and spread; below the thorax the body becomes a real snake's
-tail: long, smooth, round and sinuous, coiling in an S-curve, covered in fine overlapping snake scales with a paler belly, no
-segments, no plates and no insect legs on it, ending in a thin sharp stinger
+translucent dragonfly wings and no more: one pair on each side, the two near-side wings one above the other and the two far-side wings
+showing behind the body, all four clearly visible and spread, never three on one side, never five or six wings; below the thorax the
+body becomes a real snake's tail: long, smooth, round and sinuous, coiling in an S-curve, covered in fine overlapping snake scales
+with a paler belly, no segments, no plates and no insect legs on it, ending in a thin sharp stinger; its colouring shifted from the
+base mantis's green toward yellow and brown: straw-yellow, ochre and dun-brown with only a little olive green, the snake tail
+ochre-brown with a pale yellow belly, the wings with a faint amber tint
 ```
 
 | # | File |
@@ -147,7 +155,9 @@ glowing faint green; exactly six legs in total, three on each side, all six clea
 eight; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger,
 heavier armed, more ornate and richer in colour: still exactly six legs in total, three on each side, all visible, never eight; a
 cobra-like head: a wide flared hood of scaled skin spread behind the head like a cobra's, a flat broad snake head with slit eyes and
-long fangs, no bone crest; patches of scales turned to grey stone, piercing yellow-green eyes
+long fangs, no bone crest; its colouring shifted from the base's grey-green toward teal: deep teal and blue-green scales darkening to
+near-black teal on the back, a pale sea-green belly and hood lining, patches of scales turned to grey stone, piercing yellow-green
+eyes
 ```
 
 | # | File |
@@ -172,9 +182,18 @@ and markings only; feral and ancient. 2 separate icons side by side in one row, 
 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide
 creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with
 the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
-background, PNG with alpha. The icons, left to right: 1 a bear-bodied beast with an owl's face and beak, grey and brown feathers on
-its shoulders; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but
-larger, heavier armed, more ornate and richer in colour: a white feathered ruff, huge claws, moss growing on its back
+background, PNG with alpha. The icons, left to right: 1 an owlbear, a huge hunched bear-bodied beast with the head of a great horned
+owl, leaning forward in a low prowling stance, one clawed forepaw raised and reaching toward the viewer: a big round owl head with a
+wide pale facial disc rimmed in dark feathers, two tall pointed ear tufts, large fierce orange eyes under angry dark feather brows, a
+short hooked beak open in a screech; a thick heavy bear body and powerful bear legs covered in shaggy warm brown fur that blends into
+feathers on the head, neck and shoulders, a mantle of layered rust-orange and brown barred owl feathers over the shoulders and back,
+ruffled and raised like hackles, more barred feathers on the chest; big bear paws ending in long curved dark talon-like claws; no
+moss, no plants and no lichen anywhere; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the
+same kind of owl-headed bear but larger, older and more fearsome, in the same low prowling pose: darker plumage of near-black brown
+with tawny and rust-orange mottling, a bright tawny-orange rim around a darker facial disc, long dark ear tufts edged in tawny,
+piercing yellow eyes, a ruff of white feathers under the beak and on the throat; thick forelegs feathered pale cream and white with
+dark bars like an owl's legs, ending in huge hooked talon claws much longer than the base's; no moss, no plants, no lichen and nothing
+growing on it
 ```
 
 | # | File |
@@ -199,11 +218,17 @@ and markings only; feral and ancient. 2 separate icons side by side in one row, 
 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide
 creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with
 the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
-background, PNG with alpha. The icons, left to right: 1 a heavy bull whose hide is a living armour of overlapping dark grey-brown
-chitin scales, hard and glossy like an insect's carapace, grown from the skin, not metal and not strapped on, no steam, no breath and
-no vapour from its nostrils or mouth; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the
-same face and build but larger, heavier armed, more ornate and richer in colour: the same chitin-scale hide, larger and spikier scales
-with a dark green sheen, no steam, no vapour and no breath
+background, PNG with alpha. The icons, left to right: 1 a heavy bull whose hide is armour of large smooth rounded plates, broad and
+thick, fitted tightly together like cobblestones or a crocodile's back scutes and lying flat against the body, each plate a rounded
+polygon with a soft glossy highlight and dark seams between, big plates over the shoulders, back and flanks, smaller ones on the neck
+and legs, bands of plates around the legs, grown from the skin, not metal and not strapped on; glossy dark olive-brown with a dull
+green sheen; no leaf-shaped, pointed, jagged or spiky scales; no steam, no breath and no vapour from its nostrils or mouth; 2 the same
+creature as the one to its left, clearly upgraded and told apart at a glance: the same bull's face, horns and build but larger, with a
+different hide: a living armour of overlapping pointed chitin scales, hard and glossy like an insect's carapace, layered like a pine
+cone's and grown from the skin, larger and sharper scales on the neck, shoulders and back, not metal and not strapped on; darker than
+the base, its colour a gradient along the body from deep dark teal on the head, neck and shoulders to deep dark maroon on the
+hindquarters, rump and back legs, the two blending across the flanks, near-black in the shadows between the scales; no steam, no
+vapour and no breath
 ```
 
 | # | File |
@@ -228,11 +253,17 @@ and markings only; feral and ancient. 2 separate icons side by side in one row, 
 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide
 creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with
 the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
-background, PNG with alpha. The icons, left to right: 1 a two-legged winged wyvern, snake-like: a long sinuous serpent's neck and
-body, a narrow flat snake head with slit eyes and fangs, smooth moss-green serpent scales, a long whipping snake tail ending in a
-barb, small clawed legs and leathery wings; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance:
-the same face and build but larger, heavier armed, more ornate and richer in colour: a crest of horns like a crown, darker teal
-scales, a stinger dripping venom
+background, PNG with alpha. The icons, left to right: 1 a wyvern, lean, lithe and snake-like, with a long slender body and no bulk: a
+very long thin serpent's neck rising and curving forward in an S, the narrow flat snake head held low at its end and turned toward the
+viewer, slit eyes and fangs, a fringe of thin spines along the back of the head and down the neck; huge leathery bat wings, far larger
+than the body, raised high above it with the membranes spread, set the natural way round: each wing rises from the shoulders with its
+bony leading edge and wrist joint at the front, toward the head, and the long finger bones fan out backward and upward, so the wing
+tips and the scalloped trailing edge of the membrane sweep back over the hips and tail, never forward over the head and never
+reversed; it stands crouched on two strong clawed hind legs and leans forward on the folded wrists of its wings, the wing claws
+planted on the ground like front feet, no other arms or legs; a long, very thin whip-like snake tail sweeping behind and curling in
+loops, ending in a barb; smooth moss-green serpent scales; 2 the same creature as the one to its left, clearly upgraded and told apart
+at a glance: the same lean snake-like build, raised wings and crouched stance on the hind legs and wing wrists, but larger, heavier
+armed, more ornate and richer in colour: a crest of horns like a crown, darker teal scales, a stinger dripping venom
 ```
 
 | # | File |
@@ -258,10 +289,11 @@ tall, the whole creature fitted inside its cell from the top of the head to the 
 creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with
 the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
 background, PNG with alpha. The icons, left to right: 1 a serpent hydra with exactly three heads on long necks, no more and no fewer,
-dark green scales with maroon accents: deep maroon-red belly scales, maroon frills and crests on the heads, maroon tips on the spines;
-2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier
-armed, more ornate and richer in colour: exactly five heads, no more and no fewer, black and green scales with stronger maroon
-accents, maroon-red belly, crests and spines, venom dripping, broken shell plates on its back
+dark green scales with teal accents: a pale teal belly, teal frills and crests on the heads, teal tips on the spines, no red and no
+maroon anywhere on it; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and
+build but larger, heavier armed, more ornate and richer in colour: exactly five heads, no more and no fewer, black and green scales
+with deep maroon accents instead of the base's teal, maroon-red belly, crests and spines, venom dripping, broken shell plates on its
+back
 ```
 
 | # | File |
@@ -287,14 +319,16 @@ tall, the whole creature fitted inside its cell from the top of the head to the 
 creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with
 the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
 background, PNG with alpha. The icons, left to right: 1 a swamp shaman, a lean stooped lizardfolk elder with mottled olive-brown
-scales, a long narrow snout, yellow slit eyes and a frill of torn skin at the neck, a ragged cloak of dark moss and reed with a mantle
-of grey heron feathers, strings of small bones and teeth across the chest, a gnarled driftwood staff topped with a crocodile skull and
-hung with charms of shell and bone, one clawed hand raised with a faint cyan light curling between the fingers; 2 the same creature as
-the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, more ornate and richer in
-colour: now a witch doctor, a tall carved wooden mask over the face painted bone-white and deep maroon, ringed with long dark feathers
-and a crest of crocodile teeth, faint cyan eyes behind it, a heavy collar of small skulls, fetish dolls and dried gourds, the same
-driftwood staff now taller and hung with a shrunken head and rattles, a bone bowl in the other hand with a thin trail of cyan mist
-rising from it
+scales, its face completely hidden: a deep hood of woven reed and dark moss pulled far forward over the head, only black shadow inside
+it, no snout, no eyes, no mouth and no skin of the face showing; a ragged cloak of dark moss and reed with a mantle of grey heron
+feathers, strings of small bones and teeth across the chest, a gnarled driftwood staff whose head is a fork of twisted roots clasping
+one large pale spiral shell, hung with charms of bone and small shells, no skull on the staff; the other clawed hand raised and empty,
+no light, no glow, no smoke and no mist in it; 2 the same creature as the one to its left, clearly upgraded and told apart at a
+glance: the same build but larger, more ornate and richer in colour: now a witch doctor, a tall carved wooden mask over the face
+painted bone-white and deep maroon, ringed with long dark feathers and a crest of crocodile teeth, faint cyan eyes behind it, a heavy
+collar of small skulls, fetish dolls and dried gourds, the same driftwood staff with the same root-and-shell head, now taller and hung
+with a shrunken head and rattles, a bone bowl in the other hand; no smoke, no mist and no vapour rising from the bowl or anywhere
+else, no glow but the faint eyes behind the mask
 ```
 
 | # | File |
