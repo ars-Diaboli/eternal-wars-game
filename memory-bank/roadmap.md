@@ -318,10 +318,13 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
   artifact compare and rarity (`ArrangeArmyCommand` with `ArmyArrangements`, `TransferArtifactsCommand`, `UnequipAllCommand`,
   `GiveWarMachinesCommand`, `RevertExchangeCommand`, `OpenTownExchangeCommand`, `HeroStatSources`, `ArtifactWearPreview`, `ArtifactOrder`,
   `ArtifactRarity`, `DismissHeroCommand` with `HeroDismissal`)
-- [ ] Step 2: the shared widgets: the army row's shortcuts and action strip (done: `ArmyBarGroup.Arrange` / `Dismiss` with
-  `ArmyArrangementPreview`, `ArmyActionStrip`, the split dialog's quick buttons), the artifact tile with rarity tints, paper doll,
-  backpack grid and portrait card
-- [ ] Step 3: the hero screen on one page, with Dismiss hero
+- [x] Step 2: the shared widgets: the army row's shortcuts and action strip (`ArmyBarGroup.Arrange` / `Dismiss` with
+  `ArmyArrangementPreview`, `ArmyActionStrip`, also on the town screen's bottom bar, the split dialog's quick buttons), the artifact tile
+  with rarity tints (`ArtifactTile`, `RarityMark`), paper doll, backpack grid and portrait card (`PaperDoll`, `BackpackGrid`,
+  `HeroPortraitCard`)
+- [ ] Step 3: the hero screen on one page, with Dismiss hero (behind `--hero-screen=new`; done: the columns, bottom row, hero strip and tabs,
+  the drop marks, double click, slot filter and compare tooltip, the stat sources, level-ups and specialty; left: Dismiss hero, keys,
+  focus order and status line)
 - [ ] Step 4: the exchange screen with its spine; the exchange in a town
 - [ ] Step 5: checked at every size, mirrored, high contrast, controller and LAN; the docs
 - [ ] Step 6: artifact icons, glyphs, button icons, the silhouette and sounds

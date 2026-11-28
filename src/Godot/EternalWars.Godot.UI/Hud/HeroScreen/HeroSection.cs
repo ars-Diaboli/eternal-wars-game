@@ -7,10 +7,10 @@ using EternalWars.Godot.Shared.Events;
 
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
-/// <summary>A part of the hero screen (<see cref="HeroPanel"/>, ADR-223): rebuilt alone on its own events, and with the whole screen.</summary>
-internal abstract class HeroSection(HeroPanel panel) : ScreenSection<Hero>(() => panel.Shown)
+/// <summary>A part of the hero screen (<see cref="HeroPanel"/>, <see cref="HeroScreenPanel"/>; ADR-223): rebuilt alone on its own events, and with the whole screen.</summary>
+internal abstract class HeroSection(IHeroSectionHost panel) : ScreenSection<Hero>(() => panel.Shown)
 {
-    protected HeroPanel Panel => panel;
+    protected IHeroSectionHost Panel => panel;
 
     protected GameState State => panel.Session.State;
 

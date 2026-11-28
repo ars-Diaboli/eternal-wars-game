@@ -44,7 +44,8 @@ public enum TownWindow
 /// land the town can still build on opens the Hall with that building selected (ADR-304), whose "Show in town" shows a ghost of it on its plot. The
 /// building under the pointer, or reached by ← and → (the controller's ring of plots), has its name and state on the status bar. A building put
 /// up here closes the window for its construction scene (none at instant speed). The bottom bar: the town's crest
-/// with its governor, the garrison and visiting hero as <see cref="ArmyBar"/>s, Split, Upgrade all, Swap and Dismiss, the income, the week's
+/// with its governor, the garrison and visiting hero as <see cref="ArmyBar"/>s with the <see cref="ArmyActionStrip"/> under them (Split, One, Spread, Singles,
+/// Gather, Send, Send all and Dismiss for the picked stack, ADR-407), Upgrade all and Swap, the income, the week's
 /// growth (its parts on hover) and the date. One window at a time over the dimmed main area (the windows are this class's other parts); Escape
 /// closes the window, a second Escape leaves. The keys are <see cref="TownScreenKeys"/>'.
 /// </summary>
@@ -56,6 +57,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private const float TurnDegreesPerSecond = 60f;
 
     private readonly TownArmiesSection _armies;
+    private readonly ArmyActionStrip _actions;
     private readonly TextureRect _crest = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(Heraldry.TitleSize, Heraldry.TitleSize) };
     private readonly Button _title = new() { ThemeTypeVariation = UiTheme.TitleLabel, Flat = true, TooltipText = "Rename the town" };
     private readonly Label _facts = new() { ThemeTypeVariation = UiTheme.QuietLabel, VerticalAlignment = VerticalAlignment.Center };
@@ -77,10 +79,8 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private readonly Label _growth = new() { MouseFilter = MouseFilterEnum.Pass };
     private readonly Label _date = new() { ThemeTypeVariation = UiTheme.QuietLabel };
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(300, 0) };
-    private readonly Button _split = new() { Text = "Split" };
     private readonly Button _upgradeAll = new() { Text = "Upgrade all" };
     private readonly Button _swap = new() { Text = "Swap" };
-    private readonly Button _dismiss = new() { Text = "Dismiss" };
     private readonly ColorRect _dim = new() { Color = new Color(0, 0, 0, 0.5f), MouseFilter = MouseFilterEnum.Stop, Visible = false };
     private readonly CenterContainer _windowHost = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Dictionary<TownWindow, Button> _quick = [];
@@ -99,7 +99,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _armies = new TownArmiesSection(this);
         _caravan = new CaravanSection(this);
         _transformer = new TransformerSection(this);
-        Armies.PickChanged += ShowArmyButtons;
+        _actions = new ArmyActionStrip(Armies) { KeysAllowed = () => OpenWindow is null && IsCovered?.Invoke() != true };
     }
 
     public event Action? Closed;
@@ -624,10 +624,12 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         portrait.AddChild(_governor);
         row.AddChild(portrait);
         row.AddChild(new VSeparator());
-        row.AddChild(_armies.Rows);
-        var buttons = new GridContainer { Columns = 2 };
-        _split.TooltipText = "Pick a stack, then split it into an empty slot of its row";
-        _split.Pressed += Split;
+        // The army rows with the strip of what the picked stack can do under them (ADR-407), then the town's own Upgrade all and Swap.
+        var armies = new VBoxContainer();
+        armies.AddChild(_armies.Rows);
+        armies.AddChild(_actions);
+        row.AddChild(armies);
+        var buttons = new VBoxContainer();
         _upgradeAll.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.UpgradeAll));
         _upgradeAll.Pressed += () =>
         {
@@ -644,12 +646,8 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
                 Run(new SwapTownHeroesCommand(Player, town.Id));
             }
         };
-        _dismiss.TooltipText = "Pick a stack, then dismiss it for good";
-        _dismiss.Pressed += Dismiss;
-        buttons.AddChild(_split);
         buttons.AddChild(_upgradeAll);
         buttons.AddChild(_swap);
-        buttons.AddChild(_dismiss);
         row.AddChild(buttons);
         row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         var info = new VBoxContainer();
@@ -695,7 +693,6 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _upgradeAll.TooltipText = upgrades.IsEmpty
             ? "Nothing here can be upgraded that you can pay for."
             : $"Upgrade {upgrades.Orders.Count} stack(s) for {ResourceIcons.Describe(upgrades.Cost)}";
-        ShowArmyButtons();
         _armies.Show(town);
         if (_window is not null)
         {
@@ -920,78 +917,6 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         UndeadTransformer.Building => TownWindow.Transformer,
         _ => null,
     };
-
-    /// <summary>The picked stack's Split and Dismiss.</summary>
-    private void ShowArmyButtons()
-    {
-        var picked = PickedStack();
-        _split.Disabled = picked is not { Count: > 1 };
-        _dismiss.Disabled = picked is null;
-    }
-
-    /// <summary>The picked stack of the garrison or the visiting hero, with where it is.</summary>
-    private (TownArmy Army, int Slot, Core.Domain.Armies.CreatureStack Stack, int Count)? PickedStack()
-    {
-        if (Current is not { } town || Armies.Picked is not { Army: TownArmy army, Slot: var slot })
-        {
-            return null;
-        }
-
-        var troops = army == TownArmy.Garrison ? town.Garrison : TownRules.VisitingHero(State, town)?.Army;
-        return troops?[slot] is { } stack ? (army, slot, stack, stack.Count) : null;
-    }
-
-    /// <summary>Split: how many of the picked stack go to the first empty slot of its row.</summary>
-    private void Split()
-    {
-        if (Current is not { } town || PickedStack() is not { } picked)
-        {
-            _status.Text = "Pick a stack to split first.";
-            return;
-        }
-
-        var troops = picked.Army == TownArmy.Garrison ? town.Garrison : TownRules.VisitingHero(State, town)!.Army;
-        var empty = Enumerable.Range(0, Core.Domain.Armies.Army.SlotCount).FirstOrDefault(s => troops[s] is null, -1);
-        if (empty < 0)
-        {
-            _status.Text = "The row has no empty slot to split into.";
-            return;
-        }
-
-        var name = State.Creatures.Get(picked.Stack.Creature).Name;
-        SliderDialog.Open(this, new SliderRequest($"Split {name}", 1, picked.Count - 1, picked.Count / 2, "Split", Describe: n => $"{n} of {picked.Count}"), count =>
-        {
-            Armies.Picked = null;
-            Run(new MoveTownStackCommand(Player, town.Id, picked.Army, picked.Slot, picked.Army, empty, count));
-        });
-    }
-
-    /// <summary>Dismiss: the picked stack leaves for good, after a question (ADR-296).</summary>
-    private void Dismiss()
-    {
-        if (Current is not { } town || PickedStack() is not { } picked)
-        {
-            _status.Text = "Pick a stack to dismiss first.";
-            return;
-        }
-
-        var name = State.Creatures.Get(picked.Stack.Creature).Name;
-        var hero = picked.Army == TownArmy.VisitingHero ? TownRules.VisitingHero(State, town) : null;
-        var refusal = hero is null
-            ? Core.Domain.Armies.StackDismissal.Check(State, Player, town, picked.Slot)
-            : Core.Domain.Armies.StackDismissal.Check(State, Player, hero, picked.Slot);
-        if (refusal is not null)
-        {
-            _status.Text = $"Refused: {refusal}";
-            return;
-        }
-
-        ConfirmDialog.Open(this, "Dismiss", ConfirmDialog.Lines($"Dismiss {picked.Count} {name} for good? Nothing is paid back."), "Dismiss", () =>
-        {
-            Armies.Picked = null;
-            Run(hero is null ? new DismissStackCommand(Player, picked.Slot, Town: town.Id) : new DismissStackCommand(Player, picked.Slot, Hero: hero.Id));
-        });
-    }
 
     /// <summary>Upgrade all (U): what it upgrades and the total, then <see cref="UpgradeAllCommand"/> (ADR-296).</summary>
     private void UpgradeAll(Town town)

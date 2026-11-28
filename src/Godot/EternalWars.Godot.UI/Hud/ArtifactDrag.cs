@@ -59,6 +59,40 @@ public static class ArtifactDrag
         return control;
     }
 
+    /// <summary>
+    /// Drag and drop on a place whose content changes from one show to the next (a tile of the paper doll or the backpack, bound once): at the
+    /// start of a drag <paramref name="held"/> says what the place holds now (null: nothing to drag); <paramref name="takes"/> says whether a
+    /// dragged artifact may be let go here, and <paramref name="dropped"/> runs the move.
+    /// </summary>
+    public static T WithArtifactDrag<T>(this T control, Func<(ArtifactInHand Item, string Name)?> held, Func<ArtifactInHand, bool> takes,
+        Action<ArtifactInHand> dropped) where T : Control
+    {
+        control.SetDragForwarding(
+            Callable.From<Vector2, Variant>(_ =>
+            {
+                if (held() is not { } now)
+                {
+                    return default;
+                }
+
+                control.SetDragPreview(Preview(now.Name));
+                return Variant.From(new ArtifactDragPayload { Item = now.Item });
+            }),
+            Callable.From<Vector2, Variant, bool>((_, data) => data.Obj is ArtifactDragPayload { Item: { } item } && takes(item)),
+            Callable.From<Vector2, Variant>((_, data) =>
+            {
+                if (data.Obj is ArtifactDragPayload { Item: { } item })
+                {
+                    dropped(item);
+                }
+            }));
+        return control;
+    }
+
+    /// <summary>The artifact of the drag going on, if it is one.</summary>
+    public static ArtifactInHand? Dragged(Viewport viewport) =>
+        viewport.GuiIsDragging() && viewport.GuiGetDragData().Obj is ArtifactDragPayload { Item: { } item } ? item : null;
+
     private static Control Preview(string name)
     {
         var panel = new PanelContainer { Modulate = new Color(1, 1, 1, 0.9f), Position = new Vector2(12, 12) }; // beside the pointer, not under it

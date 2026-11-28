@@ -37,6 +37,7 @@ if (-not $NoBuild) {
 }
 
 $exchangeMap = Join-Path $PSScriptRoot 'smoke/exchange.ewmap.json'
+$heroScreenMap = Join-Path $PSScriptRoot 'smoke/hero-screen.ewmap.json'
 $battleMap = Join-Path $PSScriptRoot 'smoke/battle.ewmap.json'
 $townsMap = Join-Path $PSScriptRoot 'smoke/towns.ewmap.json'
 $townLayoutsMap = Join-Path $PSScriptRoot 'smoke/town-layouts.ewmap.json'
@@ -90,7 +91,7 @@ $scenarios = @(
     # Iron Band from his backpack onto his doll, her axe onto empty ground of his backpack; on his hero screen the axe onto the doll, the band
     # into the backpack.
     @{ Name = 'game-artifact-drag'; App = 'EternalWars.Game'; Frames = 62; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:drag:@Weapon: Rusted Blade>@Head: —#2;24:drag:@Iron Band (Ring)>@Ring: —;30:drag:@Centaur''s Axe (Weapon)>420,592;36:click:@Close;40:key:H;46:drag:@Centaur''s Axe (Weapon)>@Shield: —;52:drag:@Ring: Iron Band>300,779' },
+       Input = '3:key:Enter;10:key:Right;16:drag:@Weapon: Rusted Blade>@Head: —#2;24:drag:@Iron Band (Ring)>@Ring: —;30:drag:@Centaur''s Axe (Weapon)>420,617;36:click:@Close;40:key:H;46:drag:@Centaur''s Axe (Weapon)>@Shield: —;52:drag:@Ring: Iron Band>300,779' },
     # Information windows (ADR-154): right-click Orrin on the map, a click closes it; on the hero screen right-click his footmen, then his blade
     # (the second right click opens the next window), Escape closes it, then the Iron Band in his backpack; Escape closes it and the screen.
     # Touch (ADR-190): a finger held still on the hero opens its information window, which stays open when lifted; a tap closes it.
@@ -155,9 +156,11 @@ $scenarios = @(
        Input = '3:key:Enter;12:key:T;20:key:B;32:key:Escape;38:key:R;48:key:Escape;52:key:Escape;54:key:H' },
     # The army bars (ADR-294) on the new screen's bottom bar: Orrin walks into Castlebridge; his pikemen dragged into the garrison; Shift + drag
     # of the archers asks how many (the split dialog), Split takes half; Alt + click spreads the pikemen over the empty garrison slots; Orrin's
-    # portrait dragged onto the garrison's empty frame moves him in; Swap is greyed with one hero; his frame dragged back leads him out.
-    @{ Name = 'game-town-armies'; App = 'EternalWars.Game'; Frames = 96; Map = $townsMap
-       Input = '3:key:Enter;12:key:Up;26:drag:@20 | Pikeman>@—#1;34:hold:Shift,8;35:drag:@10 | Archer>@—#2;46:press:Split;54:hold:Alt,4;55:click:@20 | Pikeman;66:drag:@Hero Orrin>@No hero;78:drag:@Hero Orrin>@No hero' },
+    # portrait dragged onto the garrison's empty frame moves him in; Swap is greyed with one hero; his frame dragged back leads him out. Then
+    # the strip under the rows (ADR-407) on the picked stack: Send ↑ puts his archers into the garrison, Gather joins his pikemen, Singles
+    # puts one into every free slot, Send all ↑ moves every pikeman but one to the garrison; Delete on the garrison's archers asks, Dismiss.
+    @{ Name = 'game-town-armies'; App = 'EternalWars.Game'; Frames = 160; Map = $townsMap
+       Input = '3:key:Enter;12:key:Up;26:drag:@20 | Pikeman>@—#1;34:hold:Shift,8;35:drag:@10 | Archer>@—#2;46:press:Split;54:hold:Alt,4;55:click:@20 | Pikeman;66:drag:@Hero Orrin>@No hero;78:drag:@Hero Orrin>@No hero;88:click:@10 | Archer;92:press:Send ↑;100:click:@5 | Pikeman;104:press:Gather;112:click:@20 | Pikeman;116:press:Singles;124:click:@14 | Pikeman;128:press:Send all ↑;136:click:@10 | Archer;140:key:Delete;146:press:Dismiss' },
     # Arrival (TOWN-23, ADR-306): Haven's layout loads in the background at the turn's start (Castlebridge is the town T opens); Orrin walks
     # into Castlebridge and the map's last frame fades through black into the hero shot; Escape leaves; T opens it again, faded the same way.
     @{ Name = 'game-town-arrival'; App = 'EternalWars.Game'; Frames = 64; Map = $townsMap
@@ -217,6 +220,13 @@ $scenarios = @(
     # S the blacksmith's cards, F the defences, C the caravan; Escape twice leaves.
     @{ Name = 'game-town-windows'; App = 'EternalWars.Game'; Frames = 100; Map = $caravanMap
        Input = '3:key:Enter;12:key:T;20:key:G;30:key:V;40:key:M;50:press:Trade;58:key:S;68:key:F;78:key:C;88:key:Escape;94:key:Escape' },
+    # The new hero screen (ADR-407, behind --hero-screen=new) on Orrin: pick the Cape of Conjuring (the cloak slot is ringed) and click the slot,
+    # Join the Ring of the Magi, double click the Boots of Speed on (his Pilgrim's Boots come off), drag the plate onto the body, filter the
+    # backpack by the empty shield slot and back, sort it by tier, pick the Iron Band and drop it with Escape, hover the first carried artifact
+    # (its compare tooltip), the helm's information window, the Spells and Biography tabs, Valeska from the hero strip (the second button so
+    # named: the map's hero list is under the screen), Escape.
+    @{ Name = 'game-hero-screen'; App = 'EternalWars.Game'; Frames = 114; Map = $heroScreenMap; Args = @('--hero-screen=new')
+       Input = '3:key:Enter;10:key:H;16:click:@Cape of Conjuring;20:click:@Cloak: —;26:click:@Join;32:dclick:@Boots of Speed;40:drag:@Plate of the Faithful>@Body: —;48:click:@Shield: —;52:click:@Shield: —;56:click:@Sort: Slot;58:choose:Sort: Tier;64:click:@Iron Band;68:key:Escape;70:move:1016,756;82:rclick:@Helm of Chaos;86:key:Escape;90:click:@Spells;94:click:@Biography;100:click:@Valeska#2;106:key:Escape' },
     # The hero screen's army bar (ADR-294): Tab selects Orrin, H opens his screen; the pikemen dragged to an empty slot; Ctrl + drag moves one
     # archer; Alt + click spreads the archers; a right click on a stack opens its information.
     @{ Name = 'game-hero-armies'; App = 'EternalWars.Game'; Frames = 70; Map = $townsMap

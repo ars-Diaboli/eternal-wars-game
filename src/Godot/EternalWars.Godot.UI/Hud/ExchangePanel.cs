@@ -10,6 +10,7 @@ using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.UI.Widgets;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -39,9 +40,9 @@ public partial class ExchangePanel : PanelContainer
         _session = session;
         _bars = new Widgets.ArmyBarGroup
         {
-            Move = (from, to, count) => new MoveStackCommand(_session.State.CurrentPlayer.Id, (HeroId)from.Army, from.Slot, (HeroId)to.Army, to.Slot, count),
+            Move = (from, to, count) => MoveCommand((HeroId)from.Army, from.Slot, (HeroId)to.Army, to.Slot, count),
             Run = commands => commands.All(Run),
-            Info = (at, detailed) => _session.State.GetHero((HeroId)at.Army).Army[at.Slot] is { } stack
+            Info = (at, detailed) => _bars.ArmyAt(at.Army)?[at.Slot] is { } stack
                 ? InfoSheets.Creature(_session.State, stack.Creature, detailed, InfoSheets.Known(stack))
                 : null,
             State = () => _session.State,
@@ -91,6 +92,7 @@ public partial class ExchangePanel : PanelContainer
             }
         });
         this.SubscribeWhileInTree<ArmyChanged>(session.Events, _ => Refresh());
+        this.SubscribeWhileInTree<GarrisonChanged>(session.Events, _ => Refresh()); // a garrison hero's army in a town's exchange (HXS-6)
         this.SubscribeWhileInTree<WarMachineGiven>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<ArtifactGiven>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<ArtifactEquipped>(session.Events, _ => Refresh());
@@ -133,6 +135,18 @@ public partial class ExchangePanel : PanelContainer
         return exchange.Town is { } town
             ? ArmyRef.OfTown(town, _session.State.GarrisonOf(hero) is not null ? TownArmy.Garrison : TownArmy.VisitingHero)
             : ArmyRef.OfHero(hero);
+    }
+
+    /// <summary>
+    /// A stack moved between the columns or within one: between two heroes on the map <see cref="MoveStackCommand"/>; in a town's exchange
+    /// (HXS-6) <see cref="MoveTownStackCommand"/> between the garrison (the garrison hero's army, ADR-112) and the visiting hero.
+    /// </summary>
+    private GameCommand? MoveCommand(HeroId from, int fromSlot, HeroId to, int toSlot, int? count)
+    {
+        var player = _session.State.CurrentPlayer.Id;
+        return ArmyOf(from) is { Town: { } town } source && ArmyOf(to) is { } target
+            ? new MoveTownStackCommand(player, town, source.Which, fromSlot, target.Which, toSlot, count)
+            : new MoveStackCommand(player, from, fromSlot, to, toSlot, count);
     }
 
     /// <summary>The other hero of the exchange, with the arrow from this hero's column to it (the mover is on the left).</summary>
@@ -195,7 +209,7 @@ public partial class ExchangePanel : PanelContainer
         column.AddHeading("Army");
         var army = new Widgets.ArmyBar(_bars, hero.Id);
         column.AddChild(army);
-        army.Show(state, hero.Army, hero.Name);
+        army.Show(state, _bars.ArmyAt(hero.Id) ?? hero.Army, hero.Name); // a garrison hero's is its town's garrison
 
         var machines = new HFlowContainer();
         column.AddChild(machines);
@@ -229,6 +243,11 @@ public partial class ExchangePanel : PanelContainer
                     ButtonPressed = artifact is not null && _artifact == new ArtifactInHand(hero.Id, artifact.Id, true),
                     Disabled = artifact is null && _artifact is null,
                 };
+                if (artifact is not null)
+                {
+                    button.Tint(artifact); // its rarity's colour (HXS-13)
+                }
+
                 var id = artifact?.Id;
                 button.Pressed += () => ClickDoll(hero.Id, id);
                 button.WithArtifactDrag(id is { } held ? new ArtifactInHand(hero.Id, held, true) : null, artifact?.Name, new ArtifactPlace(hero.Id, Doll: true), Drop);
@@ -246,7 +265,7 @@ public partial class ExchangePanel : PanelContainer
         foreach (var relic in ArtifactService.Assemblable(state.Artifacts, hero))
         {
             var id = relic.Id;
-            var join = new Button { Text = $"Assemble {relic.Name}", TooltipText = ArtifactText(relic) };
+            var join = new Button { Text = $"Assemble {relic.Name}", TooltipText = ArtifactText(relic) }.Tint(relic);
             join.Pressed += () => Run(new AssembleRelicCommand(state.CurrentPlayer.Id, hero.Id, id));
             relics.AddChild(join);
         }
@@ -269,7 +288,7 @@ public partial class ExchangePanel : PanelContainer
                 TooltipText = ArtifactText(artifact),
                 ToggleMode = true,
                 ButtonPressed = _artifact == new ArtifactInHand(hero.Id, id, false),
-            };
+            }.Tint(artifact);
             var artifactId = id;
             button.Pressed += () => ClickBackpack(hero.Id, artifactId);
             button.WithInfo(detailed => InfoSheets.Artifact(_session.State, artifactId, detailed))
@@ -326,7 +345,7 @@ public partial class ExchangePanel : PanelContainer
     }
 
     private string ArtifactText(ArtifactDefinition artifact) =>
-        $"{artifact.Name} ({(artifact.IsAssembled ? "assembled relic" : artifact.Tier.ToString())}, {artifact.Slot})\n{ArtifactBonuses.Of(_session.State.Artifacts.EffectsOf(artifact)).Describe(_session.State.Spells)}"
+        $"{artifact.Name} ({Widgets.ArtifactLook.Name(ArtifactRarities.Of(artifact))}, {artifact.Slot})\n{ArtifactBonuses.Of(_session.State.Artifacts.EffectsOf(artifact)).Describe(_session.State.Spells)}"
         + (_session.State.Artifacts.RelicOf(artifact.Id) is { } relic ? $"\nA piece of {_session.State.Artifacts.Get(relic).Name}" : "")
         + (artifact.Notes.Length > 0 ? $"\n{artifact.Notes}" : "");
 

@@ -190,11 +190,19 @@ creatures and buildings, heraldic player colours, iconic map objects).
   not in an exchange). Each button greys with the reason in its tooltip. Refusals and what an arrangement left behind ("Two stacks
   stayed: no free slot") go to the screen's status line. In a town, a stack the town can upgrade carries an arrow badge with the price in
   its tooltip, and a hero's frame dragged onto the other row swaps the heroes, moves the visitor in or leads the garrison hero out. The
-  town, hero and exchange screens use the rows; the hero and exchange screens have the strip.
+  town, hero and exchange screens use the rows and the strip.
 - **Counts and costs** (ADR-294): a count is chosen in a dialog with a slider, − and +, Max (what the treasury pays for), a typed number,
   the cost of one, the total and the treasury after paying, short amounts in red (recruiting, splitting a stack). The split dialog also
-  has quick buttons: 1, Half, All but one and Even (the spread instead of the move), with both sides' counts shown ("18 · 6"). A cost shows what the player lacks
-  in red, and its tooltip names the shortfall.
+  has quick buttons: 1, Half, All but one and Even (the spread instead of the move), with both sides' counts shown ("18 · 6"). A cost
+  shows what the player lacks in red, and its tooltip names the shortfall.
+- **Artifacts** (ADR-407, HXS-13): every artifact takes its rarity's colour, as in Diablo II: minor blue, major yellow, relic orange (the
+  tier, an assembled relic, the Grail), a set's piece green whatever its tier. An artifact tile has a face washed in that colour, a rim of
+  it and the rarity's corner mark (a dot, a diamond, a star, three leaves), so the colour is never the only cue; its tooltip names the
+  artifact in the colour. Until the icons are drawn a tile shows the name's initials, and an empty place its slot's name; a place an
+  assembled relic blocks shows the relic dimmed. While an artifact is moved, the places that take it are ringed and marked and the rest
+  dim. The paper doll is a dark, neutral figure with the twelve places on it; the backpack a paged grid with its count, a sort (slot,
+  tier, value, newest) and a filter by slot kind that change only the view. The hero and exchange screens' text buttons are written in
+  the rarity's colour until the tiles replace them.
 - **Spacing** (ADR-118, ADR-163): one set of margins and gaps for every panel:
   4 px between slots and the cells of a grid (army slots, paper doll, backpack), 6 between rows, 8 between controls side by side, 16
   above a section's heading (Army, Worn artifacts, Buildings, ...), 8 inside a panel, 16 inside a screen or window over the map, 8 from
@@ -289,8 +297,9 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
   adventure map and its side panels are put away while the scene shows. Along the main area's bottom runs a strip of the town's buildings
   (a click opens a building's window, or the information of one without a window), and a notices card stands in its corner (built today,
   caravans coming, the governor's discount). The bottom bar has the town's
-  crest with its governor, the garrison and visiting hero as [army rows](#camera-and-ui) with the swap or garrison button between them,
-  Split, Upgrade all, Swap and Dismiss (Split and Dismiss act on the picked stack, Upgrade all and Dismiss ask first), the daily income,
+  crest with its governor, the garrison and visiting hero as [army rows](#camera-and-ui) with the swap or garrison button between them
+  and the action strip under them (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack), Upgrade all
+  and Swap (Upgrade all and Dismiss ask first), the daily income,
   next Monday's growth (each line's parts in its tooltip: base, fort, artifacts, growth building, Grail; next week's event is drawn on
   Monday) and the date.
 - **Windows**: one at a time over the dimmed main area, as large as it; Escape closes it, a second Escape leaves the town. B, R,

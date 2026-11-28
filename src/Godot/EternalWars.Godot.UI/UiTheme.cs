@@ -108,6 +108,21 @@ public static partial class UiTheme
     /// <summary>A warning in a list of problems (the validator, the template editor).</summary>
     public static Color IssueWarning => HighContrast ? new(1f, 0.92f, 0.55f) : new(1f, 0.85f, 0.4f);
 
+    // Artifact rarity (HXS-13, ADR-407), as in Diablo II: a tile's wash, rim and mark, and the artifact's name; light enough to read on the
+    // near-black faces, lighter still in high contrast.
+
+    /// <summary>A minor artifact: blue.</summary>
+    public static Color RarityMinor => HighContrast ? new(0.62f, 0.76f, 1f) : new(0.42f, 0.6f, 1f);
+
+    /// <summary>A major artifact: yellow.</summary>
+    public static Color RarityMajor => HighContrast ? new(1f, 0.95f, 0.52f) : new(0.98f, 0.86f, 0.32f);
+
+    /// <summary>A relic (the tier, an assembled relic, the Grail): orange.</summary>
+    public static Color RarityRelic => HighContrast ? new(1f, 0.74f, 0.4f) : new(1f, 0.58f, 0.18f);
+
+    /// <summary>A set's piece, whatever its tier: green.</summary>
+    public static Color RaritySetPiece => HighContrast ? new(0.62f, 1f, 0.62f) : new(0.38f, 0.86f, 0.4f);
+
     // Sizes of the town and hero screens and the editor's inspector (the least width of a label, a field or a slot).
 
     /// <summary>A wrapping text line on the town and hero screens (status, stats, skill descriptions).</summary>

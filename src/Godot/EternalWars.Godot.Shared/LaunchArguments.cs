@@ -94,6 +94,9 @@ public static class LaunchArguments
     /// <summary>The fill of <c>--ui-sample=&lt;fill&gt;</c>; null without one.</summary>
     public static string? UiSampleFill => Value("--ui-sample=");
 
+    /// <summary><c>--hero-screen=new</c>: the new hero screen (ADR-407) in place of the old one while it is built.</summary>
+    public static string? HeroScreen => Value("--hero-screen=");
+
     /// <summary>Scripted input for smoke tests (<see cref="Controls.AutoInput"/>).</summary>
     public static string? AutoInput => Value("--autoinput=");
 

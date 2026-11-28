@@ -392,6 +392,125 @@ public class ArmyArrangementTests
         Assert.Equal("Resolve the pending decision first.", ArmyArrangementPreview.Of(state, Blue, garrison, 0, ArmyArrangement.Spread).Refusal);
     }
 
+    /// <summary>
+    /// Every arrangement on every army, slot, receiver and count, in each situation (no question, two heroes' exchange, a town's exchange, another
+    /// question, a town with its garrison and visitor): the preview refuses exactly what the command refuses, with its words, and a refusal
+    /// changes nothing; otherwise the preview shows the armies the command leaves. A hero with one stack meets the keep-one-stack rule.
+    /// </summary>
+    [Theory]
+    [InlineData("map")]
+    [InlineData("town")]
+    [InlineData("exchange")]
+    [InlineData("town exchange")]
+    [InlineData("question")]
+    public void ThePreview_AgreesWithTheCommand_InEverySituation(string situation)
+    {
+        var (session, refs) = Situation(situation);
+        var (cases, accepted) = (0, 0);
+        foreach (var army in refs)
+        {
+            foreach (var arrangement in Enum.GetValues<ArmyArrangement>())
+            {
+                foreach (var slot in new[] { 0, 2, 7 })
+                {
+                    foreach (var other in refs.Prepend(null))
+                    {
+                        foreach (var count in new int?[] { null, 2 })
+                        {
+                            var state = session.State;
+                            var preview = ArmyArrangementPreview.Of(state, Blue, army, slot, arrangement, other, count);
+                            var before = refs.Select(r => ArmyOf(state, r)?.Slots.ToList()).ToList();
+                            var result = session.Execute(new ArrangeArmyCommand(Blue, army, slot, arrangement, other, count));
+                            var what = $"{situation}: {arrangement} of {army} slot {slot} to {other?.ToString() ?? "none"} count {count}";
+                            Assert.True(preview.Refusal == result.Error, $"{what}: the preview says '{preview.Refusal}', the command '{result.Error}'");
+                            if (result.IsAccepted)
+                            {
+                                Assert.Equal(preview.Army, ArmyOf(state, army)!.Slots);
+                                if (other is not null && preview.Other is not null)
+                                {
+                                    Assert.Equal(preview.Other, ArmyOf(state, other)!.Slots);
+                                }
+
+                                Assert.Equal(preview.Stayed, Assert.IsAssignableFrom<IReadOnlyList<CreatureStack>>(result.Outcome));
+                                (session, refs) = Situation(situation); // a fresh game for the next case
+                                accepted++;
+                            }
+                            else
+                            {
+                                Assert.Equal(before, refs.Select(r => ArmyOf(state, r)?.Slots.ToList()).ToList());
+                            }
+
+                            cases++;
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(cases > 500);
+        Assert.True(situation == "question" ? accepted == 0 : accepted > 20, $"{situation}: {accepted} accepted of {cases}");
+    }
+
+    /// <summary>A started game in <paramref name="situation"/>, and the armies named in it (the last a garrison hero's own, which the core does not know).</summary>
+    private static (GameSession Session, ArmyRef[] Refs) Situation(string situation)
+    {
+        if (situation is "map" or "exchange")
+        {
+            var state = Create("AC.B");
+            Set(state.GetHero(A).Army, S(Footman, 3), S(Imp, 4), S(Devil, 1), S(Imp, 1));
+            Set(state.GetHero(C).Army, null, null, S(Imp, 3)); // one stack: it keeps a creature
+            var session = Start(state);
+            if (situation == "exchange")
+            {
+                session.Step(A, Direction.East);
+                Assert.IsType<HeroExchangeDecision>(state.PendingDecision);
+            }
+
+            return (session, [ArmyRef.OfHero(A), ArmyRef.OfHero(C), ArmyRef.OfHero(B)]);
+        }
+
+        var town = Create(TownRows);
+        var haven = AddTown(town, TownIds.Haven, 0, 0, Blue);
+        var visitor = town.GetHero(C);
+        visitor.Position = haven.VisitPosition;
+        Set(visitor.Army, S(Archer, 6), S(Imp, 2));
+        Set(haven.Garrison, S(Footman, 8), null, S(Archer, 1));
+        var inside = town.GetHero(A);
+        if (situation == "town")
+        {
+            Set(visitor.Army, null, S(Imp, 5)); // one stack: it keeps a creature
+        }
+
+        if (situation == "town exchange")
+        {
+            inside.Army.Set(0, null);
+            town.RemoveHero(inside);
+            haven.GarrisonHero = inside;
+        }
+        else
+        {
+            inside.Position = new MapPosition(10, 9);
+        }
+
+        var game = Start(town);
+        if (situation == "town exchange")
+        {
+            game.Execute(new OpenTownExchangeCommand(Blue, haven.Id)).ThrowIfRejected();
+        }
+        else if (situation == "question")
+        {
+            town.PendingDecision = new TreasureChestDecision(C, new MapObjectId(999), 1000, 500);
+        }
+
+        return (game, [ArmyRef.OfTown(haven.Id, TownArmy.Garrison), ArmyRef.OfTown(haven.Id, TownArmy.VisitingHero), ArmyRef.OfHero(C), ArmyRef.OfHero(A)]);
+    }
+
+    /// <summary>The army <paramref name="army"/> names now.</summary>
+    private static Army? ArmyOf(GameState state, ArmyRef army) =>
+        army.Hero is { } hero ? state.FindHero(hero)?.Army
+        : state.FindObject(army.Town!.Value) is Town town ? army.Which == TownArmy.Garrison ? town.Garrison : TownRules.VisitingHero(state, town)?.Army
+        : null;
+
     [Fact]
     public void TheStayedNote_CountsTheStacksInWords()
     {

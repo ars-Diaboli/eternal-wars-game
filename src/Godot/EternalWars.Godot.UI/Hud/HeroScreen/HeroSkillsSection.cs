@@ -9,7 +9,7 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>The skills by group: each with its level (and what artifacts add), its description and its icon.</summary>
-internal sealed class HeroSkillsSection(HeroPanel panel) : HeroSection(panel)
+internal sealed class HeroSkillsSection(IHeroSectionHost panel) : HeroSection(panel)
 {
     public VBoxContainer Rows { get; } = new();
 

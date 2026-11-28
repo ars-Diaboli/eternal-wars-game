@@ -136,7 +136,9 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
   asked; with `.OnlyWhileShown()` a hidden view (a tab not shown, the editor's events panel) waits and refreshes once when it shows. A large screen is made of sections (`ScreenSection<TSubject>`, ADR-223: the town screen's in `Hud/TownScreen`, the hero
   screen's in `Hud/HeroScreen`), each with its own scheduler and events, rebuilding only itself; the screen rebuilds them all when it
   opens and on the few events that change what it shows at all; the town screen's sections take an `ITownSectionHost`, so the game's
-  `TownScreenPanel` and the 2D harness's `TownPanel` hold the same ones. `TownScreenPanel` is one partial class over several files (ADR-296):
+  `TownScreenPanel` and the 2D harness's `TownPanel` hold the same ones; the hero screen's take an `IHeroSectionHost`, so the old `HeroPanel`
+  and the new `HeroScreenPanel` (ADR-407, `--hero-screen=new` until it replaces the old one; the HUD holds either as an `IHeroScreen`) share
+  them. `TownScreenPanel` is one partial class over several files (ADR-296):
   the frame (bars, building strip, window host, keys) and one file per group of windows (`.Hall`, `.Recruitment`, `.Shops`, `.Defences`);
   the open window is rebuilt whole on the screen's events. Its main area shows the town's `TownScene3D` (Godot.Shared/Towns, ADR-297)
   where the town type has a layout, the key painting elsewhere and in the harness: the screen hands the scene the pointer (`Hover`,
@@ -147,7 +149,10 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
   ADR-296): the army row (`ArmyBar`, its moves given by the screen through an `ArmyBarGroup`, whose `Arrange` and `Dismiss` build the
   commands with the core's refusal and note from `ArmyArrangementPreview` and `StackDismissal`, ADR-407), `ArmyActionStrip` (the buttons
   for the group's picked stack), `CostLabel`, `SliderDialog` (with an optional choice beside the count, a typed number and quick
-  buttons), `ConfirmDialog`, `CreatureCard`, `BuildingTile`, `WindowFrame` and `FocusOrder`. The editor's inspector has one `InspectorSection<T>` per map object
+  buttons), `ConfirmDialog`, `CreatureCard`, `BuildingTile`, `WindowFrame` and `FocusOrder`; for the hero and exchange screens
+  (ADR-407) `ArtifactTile` (an artifact with its rarity's tint, rim and `RarityMark`, the colours `ArtifactLook`'s from `UiTheme`'s
+  tokens), `PaperDoll`, `BackpackGrid` (the view through `ArtifactOrder`) and `HeroPortraitCard` (the numbers' sources from
+  `HeroStatSources`), whose tiles stay from one `Show` to the next so a screen binds their clicks once and reads a tile's place with `PlaceOf`. The editor's inspector has one `InspectorSection<T>` per map object
   type in the `InspectorSections` registry (`Editor/Inspector`). The map editor's actions are commands in a `CommandRegistry` (`Editor/Shell`), from which its menus and toolbar are built and which
   runs the shortcuts. Its tools are classes (`IEditorTool`, `Editor/Tools`): the app routes
   the pointer to the one in use, and the tool edits through the session. The editor's

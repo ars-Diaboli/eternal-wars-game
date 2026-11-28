@@ -79,7 +79,8 @@ public partial class AdventureHud : CanvasLayer
     /// <summary>The town screen (ADR-246, ADR-296); today's <see cref="TownPanel"/> stays in the 2D harness as a tool (TOWN-16).</summary>
     public TownScreen.TownScreenPanel TownScreen { get; private set; } = null!;
 
-    public HeroPanel HeroScreen { get; private set; } = null!;
+    /// <summary>The hero screen: the new one with <c>--hero-screen=new</c> while it is built (ADR-407), else the old one.</summary>
+    public HeroScreen.IHeroScreen HeroScreen { get; private set; } = null!;
 
     public KingdomOverviewPanel KingdomScreen { get; private set; } = null!;
 
@@ -865,10 +866,11 @@ public partial class AdventureHud : CanvasLayer
         TownScreen.HeroRequested += hero => HeroScreen.Open(hero);
         TownScreen.SwitchRequested += ShowTown;
         TownScreen.Bind(_session);
-        HeroScreen = new HeroPanel { FullScreen = true };
-        townLayer.AddChild(HeroScreen);
+        Control heroScreen = Shared.LaunchArguments.HeroScreen == "new" ? new HeroScreenPanel() : new HeroPanel { FullScreen = true };
+        HeroScreen = (HeroScreen.IHeroScreen)heroScreen;
+        townLayer.AddChild(heroScreen);
         HeroScreen.Bind(_session);
-        _fullScreens.AddRange([TownScreen, HeroScreen]);
+        _fullScreens.AddRange([TownScreen, heroScreen]);
         // Two own heroes met: the exchange screen covers the map like the hero screen (ADR-153).
         if (playing)
         {

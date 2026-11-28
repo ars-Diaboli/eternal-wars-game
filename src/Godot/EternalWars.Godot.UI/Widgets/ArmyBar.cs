@@ -159,7 +159,10 @@ public sealed class ArmyBarGroup
             : null;
     }
 
-    /// <summary>Sends an offer: its refusal goes to the status line instead, and its note follows once the command is taken.</summary>
+    /// <summary>
+    /// Sends an offer: its refusal goes to the status line instead (the pick stays), else the pick is dropped and the note follows once the
+    /// command is taken.
+    /// </summary>
     public void Send(ArmyOffer? offer)
     {
         if (offer is null)
@@ -167,13 +170,13 @@ public sealed class ArmyBarGroup
             return;
         }
 
-        Picked = null;
         if (offer.Refusal is { } refusal)
         {
-            Status?.Invoke($"Refused: {refusal}");
+            Status?.Invoke($"Refused: {refusal}"); // the stack stays picked, to try something else with it
             return;
         }
 
+        Picked = null;
         if (Run([offer.Command]) && offer.Note is { } note)
         {
             Status?.Invoke(note);
@@ -216,8 +219,22 @@ public sealed class ArmyBarGroup
     /// <summary>How many of the stack at <paramref name="at"/> go across (Shift + the hover badge), then <see cref="ArmyArrangement.SendStack"/>.</summary>
     internal void OpenSend(Node anchor, ArmySlot at, int count, string name, string to)
     {
+        // A hero's last stack keeps one creature: the slider stops short of the whole stack when the core would refuse it; when even one
+        // fewer is refused (the receiver full, a question waiting), the reason goes to the status line and no dialog opens.
+        var most = count;
+        if (Arrange(at, ArmyArrangement.SendStack, count)?.Refusal is { } whole)
+        {
+            if (count < 2 || Arrange(at, ArmyArrangement.SendStack, count - 1)?.Refusal is not null)
+            {
+                Status?.Invoke($"Refused: {whole}");
+                return;
+            }
+
+            most = count - 1;
+        }
+
         var half = Math.Max(1, count / 2);
-        SliderDialog.Open(anchor, new SliderRequest($"Send {name} to {to}", 1, count, count, "Send", Describe: n => $"{count - n} · {n}")
+        SliderDialog.Open(anchor, new SliderRequest($"Send {name} to {to}", 1, most, most, "Send", Describe: n => $"{count - n} · {n}")
         {
             Quick =
             [
@@ -321,7 +338,7 @@ public partial class ArmyBar : HBoxContainer
         _hero.ClearChildren();
         if (hero is null)
         {
-            _hero.AddChild(Overlay(new Label
+            _hero.AddChild(SlotOverlay.Place(new Label
             {
                 Text = "no hero",
                 ThemeTypeVariation = UiTheme.QuietLabel,
@@ -332,7 +349,7 @@ public partial class ArmyBar : HBoxContainer
         else
         {
             // The name until heroes have portraits: a label over the frame, so the scripts name the frame by its label ("Hero Orrin").
-            _hero.AddChild(Overlay(new Label
+            _hero.AddChild(SlotOverlay.Place(new Label
             {
                 Text = hero,
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -378,7 +395,7 @@ public partial class ArmyBar : HBoxContainer
         }
         else
         {
-            button.AddChild(Overlay(new Label
+            button.AddChild(SlotOverlay.Place(new Label
             {
                 Text = name,
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -393,12 +410,12 @@ public partial class ArmyBar : HBoxContainer
             count.AddThemeFontOverride("font", bold);
         }
 
-        Outline(count);
-        button.AddChild(Overlay(count, LayoutPreset.BottomRight));
+        SlotOverlay.Outline(count);
+        button.AddChild(SlotOverlay.Place(count, LayoutPreset.BottomRight));
 
         if (_group.Upgrade?.Invoke(at) is { } upgrade)
         {
-            var badge = Badge("▲", upgrade.Tooltip, UiTheme.TextComplete);
+            var badge = SlotOverlay.Badge("▲", upgrade.Tooltip, UiTheme.TextComplete);
             badge.GuiInput += e =>
             {
                 if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
@@ -408,13 +425,13 @@ public partial class ArmyBar : HBoxContainer
                     _group.Run([upgrade.Command]);
                 }
             };
-            button.AddChild(Overlay(badge, LayoutPreset.TopRight));
+            button.AddChild(SlotOverlay.Place(badge, LayoutPreset.TopRight));
         }
 
         if (other is not null && _group.Arranges)
         {
             // Sends the whole stack across; Shift asks how many (ADR-407). Shown while the slot is hovered.
-            var send = Badge(other.Arrow, $"Send {stack.Count} {name} to {other.Name}\nShift+click: how many", UiTheme.TextComplete);
+            var send = SlotOverlay.Badge(other.Arrow, $"Send {stack.Count} {name} to {other.Name}\nShift+click: how many", UiTheme.TextComplete);
             send.GuiInput += e =>
             {
                 if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
@@ -432,10 +449,12 @@ public partial class ArmyBar : HBoxContainer
                 }
             };
             send.MouseExited += () => ShowSendBadge(at.Slot, false);
-            var holder = Overlay(send, LayoutPreset.TopLeft);
-            holder.Visible = button.IsVisibleInTree() && button.GetGlobalRect().HasPoint(button.GetGlobalMousePosition()); // re-shown under the mouse
+            var holder = SlotOverlay.Place(send, LayoutPreset.TopLeft);
+            holder.Visible = SlotOverlay.Hovered(button); // re-shown under the mouse
             _sendBadges[at.Slot] = holder;
             button.AddChild(holder);
+            var index = at.Slot;
+            Callable.From(() => ShowSendBadge(index, false)).CallDeferred(); // again once a bar shown before it joined the tree is in it
         }
     }
 
@@ -457,20 +476,6 @@ public partial class ArmyBar : HBoxContainer
         return string.Join('\n', lines);
     }
 
-    private static Label Badge(string text, string tooltip, Color color)
-    {
-        var badge = new Label { Text = text, TooltipText = tooltip, MouseFilter = MouseFilterEnum.Stop };
-        badge.AddThemeColorOverride("font_color", color);
-        Outline(badge);
-        return badge;
-    }
-
-    private static void Outline(Label label)
-    {
-        label.AddThemeColorOverride("font_outline_color", Colors.Black);
-        label.AddThemeConstantOverride("outline_size", 4);
-    }
-
     /// <summary>The send badge of a slot follows the mouse: shown on entering, hidden once the mouse is off the slot (its badge is inside it).</summary>
     private void ShowSendBadge(int slot, bool entering)
     {
@@ -479,39 +484,7 @@ public partial class ArmyBar : HBoxContainer
             return;
         }
 
-        var button = _slots[slot];
-        badge.Visible = entering || (button.IsInsideTree() && button.GetGlobalRect().HasPoint(button.GetGlobalMousePosition()));
-    }
-
-    /// <summary>A control laid over the slot at <paramref name="corner"/>, a little inside its frame.</summary>
-    private static Control Overlay(Control control, LayoutPreset corner)
-    {
-        if (control.MouseFilter != MouseFilterEnum.Stop)
-        {
-            control.MouseFilter = MouseFilterEnum.Ignore;
-        }
-
-        var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        foreach (var side in new[] { "left", "right", "top", "bottom" })
-        {
-            margin.AddThemeConstantOverride($"margin_{side}", 4);
-        }
-
-        margin.AddChild(control);
-        margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        control.SizeFlagsHorizontal = corner switch
-        {
-            LayoutPreset.BottomRight or LayoutPreset.TopRight => SizeFlags.ShrinkEnd,
-            LayoutPreset.TopLeft => SizeFlags.ShrinkBegin,
-            _ => SizeFlags.Fill,
-        };
-        control.SizeFlagsVertical = corner switch
-        {
-            LayoutPreset.BottomRight => SizeFlags.ShrinkEnd,
-            LayoutPreset.TopRight or LayoutPreset.TopLeft => SizeFlags.ShrinkBegin,
-            _ => SizeFlags.Fill,
-        };
-        return margin;
+        badge.Visible = entering || SlotOverlay.Hovered(_slots[slot]);
     }
 
     private void ShowPicked()

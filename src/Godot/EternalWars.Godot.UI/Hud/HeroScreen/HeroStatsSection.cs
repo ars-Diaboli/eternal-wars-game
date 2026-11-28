@@ -12,7 +12,7 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// The four primary stats (with what artifacts add), mana and experience, each after its icon; morale, luck, movement, scouting and waiting
 /// level-ups; what the artifacts give; the specialty; the biography the map's author wrote (ADR-257).
 /// </summary>
-internal sealed class HeroStatsSection(HeroPanel panel) : HeroSection(panel)
+internal sealed class HeroStatsSection(IHeroSectionHost panel) : HeroSection(panel)
 {
     public HFlowContainer Badges { get; } = new();
 

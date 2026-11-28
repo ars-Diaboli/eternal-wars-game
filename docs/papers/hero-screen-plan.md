@@ -10,7 +10,7 @@ The file has these parts:
 - the **army and artifact shortcuts** that the town, hero and exchange screens share;
 - the **technical design**, the **art**, the **plan** in steps, and the **decisions** (HXS-1 … HXS-12, answered by the owner, ADR-407).
 
-Step 1, the core, is built, and step 2 has begun: the army row's gestures, the action strip and the split dialog's quick buttons. The screens are not built. The owner took the recommendation on every question but one: a hero **can be dismissed** from the hero
+Steps 1 and 2 are built: the core, and the shared widgets (the army row's gestures, the action strip, the split dialog's quick buttons, the artifact tile, paper doll, backpack grid and portrait card). The hero screen is being built behind `--hero-screen=new` (step 3, items 1 to 3); the exchange screen is not built. The owner took the recommendation on every question but one: a hero **can be dismissed** from the hero
 screen (HXS-10). They also asked for **artifact rarity tints**, as in Diablo II. The screens below follow the answers. When every step
 is built, this file stays in `papers/` as the report. The rules move into
 [presentation.md](../design/presentation.md), [heroes.md](../design/heroes.md) and
@@ -266,7 +266,7 @@ keyboard and the controller reach it: pick the stack, then press the button.
 | Move, merge or swap | Drag; or click, then click a slot | — | All | Yes |
 | Split, choosing how many | Shift + drag; Shift + click on the target slot | Split | All | Yes |
 | Move one creature | Ctrl + drag | — | All | Yes |
-| **Split off one** into the first free slot | Ctrl + click | Split › One | All | New |
+| **Split off one** into the first free slot | Ctrl + click | One | All | New |
 | **Spread evenly** over the free slots | Alt + click | Spread | All | Yes |
 | **Singles**: fill every free slot with one creature | Ctrl + Alt + click | Singles | All | New |
 | **Gather** every stack of this creature into this one | Shift + Alt + click | Gather | All | New |
@@ -493,18 +493,30 @@ exchange screen.
    gestures. *Done*: `ArmyArrangementPreview` gives the plan with the service's own checks, so a gesture the core would refuse is
    refused on the status line without being sent. With a stack picked, Ctrl + click on another slot moves one creature, as Ctrl + drag
    does. The dismiss drop is the strip's Dismiss button.
-2. `ArmyActionStrip`, and the split dialog's quick buttons (1, Half, All but one, Even) and typed number. *Done*: the strip sits under
-   the old hero panel's army and the exchange panel's columns until steps 3 and 4 replace them. The exchange has no Dismiss: its open
+2. `ArmyActionStrip`, and the split dialog's quick buttons (1, Half, All but one, Even) and typed number. *Done*: the strip sits beside
+   the old hero panel's army and under the exchange panel's columns until steps 3 and 4 replace them. The exchange has no Dismiss: its open
    question refuses it, and a revert would bring the stack back. Every count dialog takes a typed number.
 3. `ArtifactTile` with the rarity tints and marks, `PaperDoll`, `BackpackGrid` and `HeroPortraitCard`, with placeholders in place
-   of the missing art. Today's text artifact buttons on the hero and exchange panels take the rarity colour at once.
-4. The town screen's bottom bar takes the strip; `game-town-armies` is extended.
+   of the missing art. Today's text artifact buttons on the hero and exchange panels take the rarity colour at once. *Done*: the marks
+   are drawn in code (a dot, a diamond, a star, three leaves), a tile without an icon shows the name's initials, the doll's figure is
+   drawn in code until `doll.png` exists, and the icons are read from `textures/ui/artifacts/` once drawn. The widgets are placed by
+   steps 3 and 4.
+4. The town screen's bottom bar takes the strip; `game-town-armies` is extended. *Done*: the strip replaces the bar's own Split and
+   Dismiss under the two rows; the smoke sends, gathers, makes singles, sends a kind and dismisses with Delete.
 
 ### Step 3: Hero screen
 
-1. The three columns and the bottom row, the hero strip and the tabs.
-2. Drop places marked, double click, the filter by slot, the compare tooltip.
-3. The stat sources in the tooltips, level-ups waiting, the specialty.
+1. The three columns and the bottom row, the hero strip and the tabs. *Done*: `HeroScreenPanel` with the sections on an `IHeroSectionHost`
+   (the old panel shares them). A hero has three war machines (ADR-056), so the bottom row shows three slots, not four. The Biography tab
+   hides when the map gives no biography.
+2. Drop places marked, double click, the filter by slot, the compare tooltip. *Done*: a click picks an artifact (a white ring) and a click
+   on a ringed place moves it; dragging marks the same places. Only the place the core fills is ringed: the slot's first free place, else
+   its first, which `EquipArtifactCommand` replaces. A double click moves only the artifact its first click picked, never one that click
+   moved there. Escape drops what is picked. Take off all sits under the relics and sets, whose bonus is in the line's tooltip. While a
+   question waits (a level-up), nothing can be picked and the status line says why.
+3. The stat sources in the tooltips, level-ups waiting, the specialty. *Done*: the level-up question always waits over the map (the core
+   asks it whenever none other waits), so Open closes the screen. Scouting is a number in text until it has an icon. The specialty, with its skill's, spell's or resource's icon, ends the
+   Skills tab. `game-hero-screen` covers items 1 to 3 so far (`--hero-screen=new`, `smoke/hero-screen.ewmap.json`).
 4. Dismiss hero: the button, its question and its greyed reasons.
 5. Keys, focus order, status line; `game-hero-screen`, which also dismisses a hero and sees it offered in the tavern.
 

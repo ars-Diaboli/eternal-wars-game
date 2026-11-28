@@ -6,13 +6,14 @@ namespace EternalWars.Godot.Shared.Controls;
 /// <summary>
 /// Replays scripted input for smoke tests and screenshots (together with Godot's <c>--write-movie</c>):
 /// <c>-- --autoinput=30:click:800,450;45:key:Enter;60:rclick:400,300</c>. Each entry is
-/// <c>frame:kind:argument</c>; kinds are <c>click</c>/<c>rclick</c> (screen x,y), <c>move</c> (the pointer to screen x,y, no button: hover), <c>key</c> (a Godot
+/// <c>frame:kind:argument</c>; kinds are <c>click</c>/<c>rclick</c> (screen x,y), <c>dclick</c> (a double click at x,y: two presses, the second
+/// a double click, over four frames), <c>move</c> (the pointer to screen x,y, no button: hover), <c>key</c> (a Godot
 /// <see cref="Key"/> name, with its modifiers before it: <c>key:Ctrl+Shift+P</c>), <c>text</c> (letters typed into the focused text field, one a frame), <c>touch</c> (<c>x,y,frames</c>: one finger down there, lifted that many frames later; a long press
 /// opens the information window through <see cref="TouchInput"/>), <c>hold</c> (<c>Key,frames</c>: held down that long), <c>wheel</c> (<c>up|down,count</c> at the screen's centre, or <c>up|down,count,x,y</c> at that point) and
 /// <c>drag</c>/<c>rdrag</c>/<c>mdrag</c> (<c>x1,y1,x2,y2</c>: left, right or middle button pressed, moved, released over three frames), <c>press</c> (a visible,
 /// enabled button by its text or, without one, its tooltip; the topmost: exact, else the first that contains it, ignoring case; scrolled into view, then clicked at its centre the next
 /// frame; an error when there is none) and <c>dump</c> (prints the visible buttons' texts (a text-less button by its tooltip), centres and sizes, and the tabs, for writing scripts). A click,
-/// right click or drag may name buttons instead of points, so a layout change does not move its target: <c>click:@Close</c>,
+/// right click, double click or drag may name buttons instead of points, so a layout change does not move its target: <c>click:@Close</c>,
 /// <c>rclick:@Head: —#2</c> (the second button labelled so, enabled or not, in tree order), <c>drag:@Rusted Blade&gt;@Head: —#2</c> or
 /// <c>drag:@Axe&gt;1048,456</c> (a button onto a point); a label is the one <c>dump</c> prints, line breaks as " | ", or a tab's title
 /// (<c>click:@Settings</c>). <c>choose:Slow</c> picks an item of the open drop-down list by its text. Points are the UI's, whatever its
@@ -40,7 +41,7 @@ public partial class AutoInput : Node
             var frame = int.Parse(parts[0], CultureInfo.InvariantCulture);
             switch (parts[1])
             {
-                case "click" or "rclick" or "drag" or "rdrag" when parts[2].Contains('@', StringComparison.Ordinal):
+                case "click" or "rclick" or "dclick" or "drag" or "rdrag" when parts[2].Contains('@', StringComparison.Ordinal):
                     _lookups.Add((frame, parts[1], parts[2])); // aimed at a button: found when the frame comes
                     break;
                 case "click" or "rclick":
@@ -49,6 +50,10 @@ public partial class AutoInput : Node
                     var button = parts[1] == "click" ? MouseButton.Left : MouseButton.Right;
                     _script.Add((frame, new InputEventMouseButton { ButtonIndex = button, Pressed = true, Position = at, GlobalPosition = at }));
                     _script.Add((frame + 1, new InputEventMouseButton { ButtonIndex = button, Pressed = false, Position = at, GlobalPosition = at }));
+                    break;
+                case "dclick":
+                    var dxy = parts[2].Split(',');
+                    DoubleClick(frame, new Vector2(float.Parse(dxy[0], CultureInfo.InvariantCulture), float.Parse(dxy[1], CultureInfo.InvariantCulture)));
                     break;
                 case "move":
                     // move:x,y moves the pointer there with no button down (hover).
@@ -134,7 +139,7 @@ public partial class AutoInput : Node
     public override void _Process(double delta)
     {
         _frame++;
-        foreach (var (_, kind, argument) in _lookups.Where(l => l.Frame == _frame && l.Kind is "click" or "rclick" or "drag" or "rdrag").ToList())
+        foreach (var (_, kind, argument) in _lookups.Where(l => l.Frame == _frame && l.Kind is "click" or "rclick" or "dclick" or "drag" or "rdrag").ToList())
         {
             Aim(kind, argument);
         }
@@ -230,6 +235,12 @@ public partial class AutoInput : Node
             return;
         }
 
+        if (kind == "dclick")
+        {
+            DoubleClick(_frame, points[0]!.Value);
+            return;
+        }
+
         var button = kind is "click" or "drag" ? MouseButton.Left : MouseButton.Right;
         var from = points[0]!.Value;
         _script.Add((_frame, new InputEventMouseButton { ButtonIndex = button, Pressed = true, Position = from, GlobalPosition = from }));
@@ -251,6 +262,15 @@ public partial class AutoInput : Node
             ButtonMask = button == MouseButton.Left ? MouseButtonMask.Left : MouseButtonMask.Right,
         }));
         _script.Add((_frame + 2, new InputEventMouseButton { ButtonIndex = button, Pressed = false, Position = to, GlobalPosition = to }));
+    }
+
+    /// <summary>A left double click at <paramref name="at"/>: pressed and released, then pressed as a double click and released, a frame apart.</summary>
+    private void DoubleClick(int frame, Vector2 at)
+    {
+        _script.Add((frame, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = at, GlobalPosition = at }));
+        _script.Add((frame + 1, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = at, GlobalPosition = at }));
+        _script.Add((frame + 2, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, DoubleClick = true, Position = at, GlobalPosition = at }));
+        _script.Add((frame + 3, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = at, GlobalPosition = at }));
     }
 
     /// <summary>

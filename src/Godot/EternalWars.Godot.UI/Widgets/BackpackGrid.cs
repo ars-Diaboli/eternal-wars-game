@@ -1,0 +1,214 @@
+using EternalWars.Core.Domain.Artifacts;
+using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
+using Godot;
+
+namespace EternalWars.Godot.UI.Widgets;
+
+/// <summary>A backpack cell: the artifact's place in the hero's backpack, or none for an empty cell.</summary>
+public sealed record BackpackPlace(int? Index, Core.Domain.Common.ArtifactId? Artifact);
+
+/// <summary>
+/// The backpack as a paged grid of <see cref="ArtifactTile"/>s (ADR-407, HXS-9): its count ("17/50"), a sort (slot, tier, value, newest) and a
+/// filter by slot kind, and pages turned by the arrows or the wheel. The sort and the filter change only the view (<see cref="ArtifactOrder"/>),
+/// never the backpack; the screen keeps them (<see cref="ViewChanged"/>). The cells stay from one <see cref="Show"/> to the next, so a screen
+/// binds their clicks once (<see cref="Tiles"/>) and reads at the time of the click what a cell holds (<see cref="PlaceOf"/>), which changes
+/// with every page, sort and filter; the empty cells take what is dropped into the backpack.
+/// </summary>
+public partial class BackpackGrid : VBoxContainer
+{
+    private static readonly BackpackSort[] Sorts = Enum.GetValues<BackpackSort>();
+    private static readonly ArtifactSlot[] Kinds = [.. ArtifactSlots.All];
+
+    private readonly Label _count = new();
+    private readonly OptionButton _sort = new() { TooltipText = "Sort the view: the backpack keeps its own order" };
+    private readonly OptionButton _filter = new() { TooltipText = "Show only one slot's artifacts" };
+    private readonly Button _previous = new() { Text = "◄", TooltipText = "Previous page (wheel up)" };
+    private readonly Button _next = new() { Text = "►", TooltipText = "Next page (wheel down)" };
+    private readonly Label _page = new();
+    private readonly GridContainer _grid = new();
+    private readonly ArtifactTile[] _tiles;
+    private readonly BackpackPlace[] _places;
+    private GameState? _state;
+    private Hero? _hero;
+    private Func<ArtifactDefinition, string>? _details;
+    private Func<BackpackPlace, DropMark>? _mark;
+    private int _pageIndex;
+
+    /// <param name="columns">Cells in a row (10 on the hero screen, 8 at small sizes).</param>
+    /// <param name="rows">Rows on a page.</param>
+    /// <param name="tile">A cell's side in pixels.</param>
+    public BackpackGrid(int columns = 10, int rows = 2, int tile = ArtifactTile.DefaultSize)
+    {
+        var header = new HBoxContainer();
+        header.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        header.AddChild(_count);
+        header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        foreach (var sort in Sorts)
+        {
+            _sort.AddItem($"Sort: {sort}");
+        }
+
+        _filter.AddItem("All slots");
+        foreach (var kind in Kinds)
+        {
+            _filter.AddItem(kind.ToString());
+        }
+
+        _sort.ItemSelected += index =>
+        {
+            Sort = Sorts[index];
+            ViewChanged?.Invoke();
+        };
+        _filter.ItemSelected += index =>
+        {
+            Filter = index == 0 ? null : Kinds[index - 1];
+            ViewChanged?.Invoke();
+        };
+        _previous.Pressed += () => Turn(-1);
+        _next.Pressed += () => Turn(1);
+        header.AddChild(_sort);
+        header.AddChild(_filter);
+        header.AddChild(_previous);
+        header.AddChild(_page);
+        header.AddChild(_next);
+        AddChild(header);
+
+        _grid.Columns = columns;
+        _grid.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+        _grid.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
+        _grid.GuiInput += Wheel;
+        _tiles = new ArtifactTile[columns * rows];
+        _places = new BackpackPlace[_tiles.Length];
+        for (var i = 0; i < _tiles.Length; i++)
+        {
+            _tiles[i] = new ArtifactTile(tile);
+            _tiles[i].GuiInput += Wheel;
+            _places[i] = new BackpackPlace(null, null);
+            _grid.AddChild(_tiles[i]);
+        }
+
+        AddChild(_grid);
+    }
+
+    /// <summary>The player changed the sort or the filter (the screen remembers them, HXS-9).</summary>
+    public event Action? ViewChanged;
+
+    /// <summary>The view's order.</summary>
+    public BackpackSort Sort
+    {
+        get => Sorts[Math.Max(0, _sort.Selected)];
+        set
+        {
+            _sort.Select(Array.IndexOf(Sorts, value));
+            _pageIndex = 0;
+            Refresh();
+        }
+    }
+
+    /// <summary>The slot kind shown, or null for all (also the filter by a click on an empty doll slot).</summary>
+    public ArtifactSlot? Filter
+    {
+        get => _filter.Selected <= 0 ? null : Kinds[_filter.Selected - 1];
+        set
+        {
+            _filter.Select(value is { } kind ? Array.IndexOf(Kinds, kind) + 1 : 0);
+            _pageIndex = 0;
+            Refresh();
+        }
+    }
+
+    /// <summary>The page shown, from 0.</summary>
+    public int Page => _pageIndex;
+
+    /// <summary>What <paramref name="tile"/> holds now: its place in the backpack, or none for an empty cell.</summary>
+    public BackpackPlace PlaceOf(ArtifactTile tile) => _places[Array.IndexOf(_tiles, tile)];
+
+    /// <summary>The shown page's cells and their tiles, in reading order: a snapshot, until the next page, sort or filter.</summary>
+    public IReadOnlyList<(BackpackPlace Place, ArtifactTile Tile)> Places => [.. _places.Zip(_tiles)];
+
+    /// <summary>The cells' tiles, for a window's focus order.</summary>
+    public IReadOnlyList<ArtifactTile> Tiles => _tiles;
+
+    /// <summary>The sort, filter and page buttons, for a window's focus order.</summary>
+    public IReadOnlyList<Control> Controls => [_sort, _filter, _previous, _next];
+
+    /// <summary>
+    /// Shows <paramref name="hero"/>'s backpack in the view's order; <paramref name="details"/> gives an artifact's tooltip lines after its name
+    /// (what it gives, the compare with what it would replace).
+    /// </summary>
+    public void Show(GameState state, Hero hero, Func<ArtifactDefinition, string>? details = null)
+    {
+        _state = state ?? throw new ArgumentNullException(nameof(state));
+        _hero = hero ?? throw new ArgumentNullException(nameof(hero));
+        _details = details;
+        Refresh();
+    }
+
+    /// <summary>Marks each cell while an artifact is moved (null: none marked), again after each page, sort and filter until the next mark.</summary>
+    public void Mark(Func<BackpackPlace, DropMark>? mark)
+    {
+        _mark = mark;
+        for (var i = 0; i < _tiles.Length; i++)
+        {
+            _tiles[i].Mark(mark?.Invoke(_places[i]) ?? DropMark.None);
+        }
+    }
+
+    private int PageCount(int shown) => Math.Max(1, (shown + _tiles.Length - 1) / _tiles.Length);
+
+    private void Turn(int by)
+    {
+        _pageIndex += by;
+        Refresh();
+    }
+
+    private void Wheel(InputEvent @event)
+    {
+        if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel)
+        {
+            var by = wheel.ButtonIndex == MouseButton.WheelUp ? -1 : 1;
+            if (!(by < 0 ? _previous : _next).Disabled)
+            {
+                Turn(by);
+            }
+
+            _grid.AcceptEvent();
+        }
+    }
+
+    private void Refresh()
+    {
+        if (_state is null || _hero is null)
+        {
+            return;
+        }
+
+        var backpack = _hero.Artifacts.Backpack;
+        var order = ArtifactOrder.Of(_state.Artifacts, backpack, Sort, Filter);
+        var pages = PageCount(order.Count);
+        _pageIndex = Math.Clamp(_pageIndex, 0, pages - 1);
+        _count.Text = $"Backpack {backpack.Count}/{ArtifactSlots.BackpackSize}" + (Filter is { } kind ? $" · {order.Count} {kind}" : "");
+        _page.Text = $"{_pageIndex + 1}/{pages}";
+        _previous.Disabled = _pageIndex == 0;
+        _next.Disabled = _pageIndex >= pages - 1;
+        for (var i = 0; i < _tiles.Length; i++)
+        {
+            var at = _pageIndex * _tiles.Length + i;
+            if (at < order.Count)
+            {
+                var index = order[at];
+                var artifact = _state.Artifacts.Get(backpack[index]);
+                _places[i] = new BackpackPlace(index, artifact.Id);
+                _tiles[i].Show(artifact, null, _details?.Invoke(artifact) ?? "");
+            }
+            else
+            {
+                _places[i] = new BackpackPlace(null, null);
+                _tiles[i].Show(null, null);
+            }
+        }
+
+        Mark(_mark);
+    }
+}

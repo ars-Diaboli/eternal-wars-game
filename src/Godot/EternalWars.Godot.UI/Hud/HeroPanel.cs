@@ -20,7 +20,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// The screen is made of <see cref="HeroSection"/>s (ADR-223), each rebuilt alone on its own events; the screen rebuilds them all when it opens
 /// and when the turn passes or a hero is defeated (the hero may no longer be the player's).
 /// </summary>
-public partial class HeroPanel : PanelContainer
+public partial class HeroPanel : PanelContainer, IHeroScreen, IHeroSectionHost
 {
     private readonly HeroHeaderSection _header;
     private readonly HeroStatsSection _stats;
@@ -68,11 +68,10 @@ public partial class HeroPanel : PanelContainer
     /// <summary>The hero the screen shows, if it is open.</summary>
     public HeroId? CurrentHero => Visible ? _hero : null;
 
-    internal GameSession Session => _session;
+    GameSession IHeroSectionHost.Session => _session;
 
     /// <summary>The hero the sections show: the open hero while the screen is in sight and the hero is the current player's.</summary>
-    internal Hero? Shown => Visible && _hero is { } id ? Of(id) : null;
-
+    Hero? IHeroSectionHost.Shown => Visible && _hero is { } id ? Of(id) : null;
 
     public void Bind(GameSession session)
     {
@@ -113,7 +112,12 @@ public partial class HeroPanel : PanelContainer
         box.AddHeading("Skills");
         box.AddChild(_skills.Rows);
         box.AddHeading("Army");
-        box.AddChild(_army.Rows);
+        var army = new HBoxContainer();
+        army.AddChild(_army.Bar);
+        _army.Strip.SizeFlagsHorizontal = SizeFlags.ExpandFill; // beside the row, so the page below keeps its place
+        _army.Strip.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        army.AddChild(_army.Strip);
+        box.AddChild(army);
         box.AddChild(_machines.Row);
         box.AddChild(_spells.Row);
         box.AddHeading("Adventure spells (mana and 500 movement points)");
@@ -166,20 +170,20 @@ public partial class HeroPanel : PanelContainer
         }
     }
 
-    internal void ArmAdventureSpell(HeroId hero, string spell)
+    void IHeroSectionHost.ArmAdventureSpell(HeroId hero, string spell)
     {
         AdventureSpellArmed?.Invoke(hero, spell);
         Close();
     }
 
-    internal void ReopenLedger(HeroId hero) => LedgerReopened?.Invoke(hero);
+    void IHeroSectionHost.ReopenLedger(HeroId hero) => LedgerReopened?.Invoke(hero);
 
-    internal void ReopenEavesdrop(HeroId hero, MapObjectId town) => EavesdropReopened?.Invoke(hero, town);
+    void IHeroSectionHost.ReopenEavesdrop(HeroId hero, MapObjectId town) => EavesdropReopened?.Invoke(hero, town);
 
-    internal void Run(GameCommand command) => RunAll([command]);
+    void IHeroSectionHost.Run(GameCommand command) => ((IHeroSectionHost)this).RunAll([command]);
 
     /// <summary>Runs the commands in order, stopping at the first refused one, whose reason the status line shows; whether all were taken.</summary>
-    internal bool RunAll(IReadOnlyList<GameCommand> commands)
+    bool IHeroSectionHost.RunAll(IReadOnlyList<GameCommand> commands)
     {
         _status.Text = "";
         foreach (var command in commands)
@@ -196,7 +200,7 @@ public partial class HeroPanel : PanelContainer
     }
 
     /// <summary>Writes a line on the status line (a refusal found before sending, what an arrangement left behind).</summary>
-    internal void ShowStatus(string text) => _status.Text = text;
+    void IHeroSectionHost.ShowStatus(string text) => _status.Text = text;
 
     private Hero? Of(HeroId id)
     {

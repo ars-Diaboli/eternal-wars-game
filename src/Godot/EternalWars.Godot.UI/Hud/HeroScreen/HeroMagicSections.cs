@@ -12,7 +12,7 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>The hero's war machines, each its icon with the machine's name as the tooltip (the name when it has no icon).</summary>
-internal sealed class WarMachinesSection(HeroPanel panel) : HeroSection(panel)
+internal sealed class WarMachinesSection(IHeroSectionHost panel) : HeroSection(panel)
 {
     public HFlowContainer Row { get; } = new();
 
@@ -42,7 +42,7 @@ internal sealed class WarMachinesSection(HeroPanel panel) : HeroSection(panel)
 }
 
 /// <summary>The spell book: one button per known spell (a right click opens its window), and how many the worn artifacts lend.</summary>
-internal sealed class SpellBookSection(HeroPanel panel) : HeroSection(panel)
+internal sealed class SpellBookSection(IHeroSectionHost panel) : HeroSection(panel)
 {
     public HFlowContainer Row { get; } = new();
 
@@ -74,7 +74,7 @@ internal sealed class SpellBookSection(HeroPanel panel) : HeroSection(panel)
             .On<PandorasBoxOpened>(events);
 
     /// <summary>The learned spells by name, and how many more the worn artifacts teach (the Unwritten Codex, ADR-111; scrolls, ADR-136).</summary>
-    private static string SpellsText(Hero hero, SpellCatalog spells)
+    internal static string SpellsText(Hero hero, SpellCatalog spells)
     {
         if (!hero.HasSpellBook)
         {
@@ -87,8 +87,51 @@ internal sealed class SpellBookSection(HeroPanel panel) : HeroSection(panel)
     }
 }
 
+/// <summary>
+/// The new hero screen's spell book (ADR-407): the known spells by school, each its icon and its name at its rank (a right click opens its window),
+/// and how many the worn artifacts lend.
+/// </summary>
+internal sealed class SpellSchoolsSection(IHeroSectionHost panel) : HeroSection(panel)
+{
+    public VBoxContainer Rows { get; } = new();
+
+    protected override Node Anchor => Rows;
+
+    public override void Show(Hero hero)
+    {
+        Rows.ClearChildren();
+        var text = SpellBookSection.SpellsText(hero, State.Spells);
+        Rows.AddChild(hero.HasSpellBook ? UiIcons.IconLabel(UiIcon.Spells, text) : new Label { Text = text });
+        if (!hero.HasSpellBook)
+        {
+            return;
+        }
+
+        foreach (var school in MagicRules.Known(hero, State.Spells).GroupBy(k => k.Spell.School).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            Rows.AddChild(new Label { Text = BuiltInSkills.Schools.GetValueOrDefault(school.Key, school.Key), ThemeTypeVariation = UiTheme.QuietLabel });
+            var row = new HFlowContainer();
+            foreach (var (spell, rank) in school.OrderBy(k => k.Spell.Level).ThenBy(k => k.Spell.Name, StringComparer.Ordinal))
+            {
+                var id = spell.Id;
+                row.AddChild(new Button { Text = MagicRules.NameAtRank(spell, rank), Flat = true, TooltipText = spell.Notes }
+                    .WithSpellIcon(id)
+                    .WithInfo(detailed => InfoSheets.Spell(Panel.Session.State, id, rank, detailed, hero)));
+            }
+
+            Rows.AddChild(row);
+        }
+    }
+
+    /// <summary>The spells learned, the book, the artifacts that lend spells, and the skills that raise their ranks.</summary>
+    protected override void Subscribe(RefreshScheduler refresh, IEventSubscriber events) =>
+        OnSpells(OnArtifacts(refresh, events), events)
+            .On<HeroLeveledUp>(events)
+            .On<PandorasBoxOpened>(events);
+}
+
 /// <summary>One button per adventure spell the hero knows (ADR-120), disabled with the reason while it cannot be cast.</summary>
-internal sealed class AdventureSpellsSection(HeroPanel panel) : HeroSection(panel)
+internal sealed class AdventureSpellsSection(IHeroSectionHost panel) : HeroSection(panel)
 {
     public HFlowContainer Row { get; } = new();
 

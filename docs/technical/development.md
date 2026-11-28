@@ -82,7 +82,7 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/`. **A pass 
   `project.godot`, removed after them; the window must fit on the desktop to be recorded whole. The `hud-*` scenarios shoot the adventure
   HUD at each target size, UI scale and mirror; the `battle-hud-*` ones the battle HUD at each size and UI scale, the timeline at the
   bottom and on top.
-- Script entries are `frame:kind:argument`: `click` / `rclick` (`x,y`), `key` (Godot key name, modifiers before it: `Ctrl+Shift+P`), `hold` (`Key,frames`),
+- Script entries are `frame:kind:argument`: `click` / `rclick` / `dclick` (`x,y`; `dclick` a double click over four frames), `key` (Godot key name, modifiers before it: `Ctrl+Shift+P`), `hold` (`Key,frames`),
   `wheel` (`up|down,count`), `drag` / `rdrag` (`x1,y1,x2,y2`, over three frames). Replayed by `AutoInput`.
 - Game scenarios start with `--new-game` and `key:Enter` (Start has focus), so they do not depend on the screen layout;
   all start from default settings.

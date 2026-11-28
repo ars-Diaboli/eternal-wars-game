@@ -1,0 +1,393 @@
+using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Info;
+using EternalWars.Godot.Shared.Controls;
+using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared.Map;
+using EternalWars.Godot.UI.Hud.HeroScreen;
+using EternalWars.Godot.UI.Widgets;
+using Godot;
+
+namespace EternalWars.Godot.UI.Hud;
+
+/// <summary>
+/// The new hero screen (ADR-407), on one page that does not scroll, behind <c>--hero-screen=new</c> until it replaces <see cref="HeroPanel"/>:
+/// <list type="bullet">
+/// <item>the title row: previous and next hero, the crest and the name (a click opens the hero's information window), the strip of the
+/// player's heroes (the shown one raised; a click switches), close;</item>
+/// <item>three columns: the portrait card (<see cref="HeroPortraitCard"/>: stats, bars, morale, luck, scouting, waiting level-ups); the paper
+/// doll with the relics and sets under it; the tabs Skills (with the specialty), Spells (the book by school and the adventure spells) and
+/// Biography (when the map's author wrote one, ADR-257);</item>
+/// <item>the bottom row: the army with its action strip and the status line, the war machines, the backpack.</item>
+/// </list>
+/// The parts are <see cref="HeroSection"/>s (ADR-223), each rebuilt alone on its own events; the screen rebuilds them all when it opens and when
+/// the turn passes or a hero leaves. Escape drops what is picked (an artifact, a stack), else closes the screen.
+/// </summary>
+public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSectionHost
+{
+    private const int StripPortrait = 36;
+    private const int ShownPortrait = 48;
+
+    private readonly HeroHeaderSection _header;
+    private readonly HeroCardSection _card;
+    private readonly HeroGearSection _gear;
+    private readonly HeroSkillIconsSection _skills;
+    private readonly SpellSchoolsSection _spells;
+    private readonly AdventureSpellsSection _adventure;
+    private readonly HeroArmySection _army;
+    private readonly WarMachineSlotsSection _machines;
+    private readonly HeroSection[] _sections;
+    private readonly HBoxContainer _heroStrip = new();
+    private readonly TabContainer _tabs = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
+    private readonly Label _biography = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0) };
+    private GameSession _session = null!;
+    private HeroId? _hero;
+
+    public HeroScreenPanel()
+    {
+        _header = new HeroHeaderSection(this);
+        _card = new HeroCardSection(this);
+        _gear = new HeroGearSection(this);
+        _skills = new HeroSkillIconsSection(this);
+        _spells = new SpellSchoolsSection(this);
+        _adventure = new AdventureSpellsSection(this);
+        _army = new HeroArmySection(this);
+        _machines = new WarMachineSlotsSection(this);
+        _sections = [_header, _card, _gear, _skills, _spells, _adventure, _army, _machines];
+    }
+
+    public event Action? Closed;
+
+    public event Action<HeroId, string>? AdventureSpellArmed;
+
+    public event Action<HeroId>? LedgerReopened;
+
+    public event Action<HeroId, MapObjectId>? EavesdropReopened;
+
+    public HeroId? CurrentHero => Visible ? _hero : null;
+
+    GameSession IHeroSectionHost.Session => _session;
+
+    Hero? IHeroSectionHost.Shown => Shown;
+
+    private Hero? Shown => Visible && _hero is { } id ? Of(id) : null;
+
+    public void Bind(GameSession session)
+    {
+        _session = session;
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        OffsetBottom = -StatusBar.Height; // the status bar stays in sight below (ADR-204)
+        OffsetTop = ResourceTopBar.Height; // and the top bar above (ADR-309)
+        this.UseOpaqueBackground(UiSpacing.Padding);
+        var page = new VBoxContainer();
+        page.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        AddChild(page);
+        page.AddChild(TitleRow());
+        page.AddChild(Columns());
+        page.AddChild(BottomRow());
+        Visible = false;
+
+        // Whether the hero is still the current player's, and the strip of heroes.
+        new RefreshScheduler(this, Refresh)
+            .On<TurnStarted>(session.Events)
+            .On<HeroDefeated>(session.Events)
+            .On<HeroDismissed>(session.Events);
+        this.SubscribeWhileInTree<RelicReady>(session.Events, e =>
+            _status.Text = $"All pieces of {_session.State.Artifacts.Get(e.Relic).Name} are worn: press Join to assemble it.");
+        foreach (var section in _sections)
+        {
+            section.Watch(session.Events);
+        }
+
+        _card.Card.LevelUpRequested += _ => Close(); // the level-up question waits over the map
+    }
+
+    public void Open(HeroId hero)
+    {
+        _hero = hero;
+        _army.Bars.Picked = null;
+        _gear.Reset();
+        _status.Text = "";
+        Refresh();
+    }
+
+    public void Close()
+    {
+        var wasOpen = _hero is not null;
+        _hero = null;
+        Visible = false;
+        if (wasOpen)
+        {
+            Closed?.Invoke();
+        }
+    }
+
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (!Visible || @event is not InputEventKey { Pressed: true, Keycode: Key.Escape })
+        {
+            return;
+        }
+
+        // Escape drops what is picked, else closes.
+        if (_gear.Unpick())
+        {
+            _status.Text = "";
+        }
+        else if (_army.Bars.Picked is not null)
+        {
+            _army.Bars.Picked = null;
+        }
+        else
+        {
+            Close();
+        }
+
+        GetViewport().SetInputAsHandled();
+    }
+
+    public override void _Notification(int what)
+    {
+        // While an artifact is dragged the places that take it are marked (the drag data is set before the notification).
+        if (what == NotificationDragBegin && Visible)
+        {
+            _gear.DragChanged(ArtifactDrag.Dragged(GetViewport()));
+        }
+        else if (what == NotificationDragEnd)
+        {
+            _gear.DragChanged(null);
+        }
+    }
+
+    void IHeroSectionHost.ArmAdventureSpell(HeroId hero, string spell)
+    {
+        AdventureSpellArmed?.Invoke(hero, spell);
+        Close();
+    }
+
+    void IHeroSectionHost.ReopenLedger(HeroId hero) => LedgerReopened?.Invoke(hero);
+
+    void IHeroSectionHost.ReopenEavesdrop(HeroId hero, MapObjectId town) => EavesdropReopened?.Invoke(hero, town);
+
+    void IHeroSectionHost.Run(GameCommand command) => ((IHeroSectionHost)this).RunAll([command]);
+
+    bool IHeroSectionHost.RunAll(IReadOnlyList<GameCommand> commands)
+    {
+        _status.Text = "";
+        foreach (var command in commands)
+        {
+            var result = _session.Execute(command);
+            if (!result.IsAccepted)
+            {
+                _status.Text = $"Refused: {result.Error}";
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    void IHeroSectionHost.ShowStatus(string text) => _status.Text = text;
+
+    /// <summary>A column's frame: a panel drawn by the shader (ADR-310), the flat box in high contrast.</summary>
+    private static PanelContainer Frame(Control content)
+    {
+        var frame = new PanelContainer();
+        frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Panel, UiSpacing.Padding, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, UiSpacing.Padding)));
+        frame.AddChild(content);
+        return frame;
+    }
+
+    private static Label Heading(string text) => new() { Text = text, ThemeTypeVariation = UiTheme.QuietLabel };
+
+    /// <summary>◄ crest name [heroes] ► … ×</summary>
+    private HBoxContainer TitleRow()
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        var previous = new Button { Text = "Previous hero" }.WithIcon(UiIcon.ArrowLeft);
+        previous.Pressed += () => Step(-1);
+        row.AddChild(previous);
+        row.AddChild(_header.Crest);
+        var title = _header.Title;
+        title.MouseFilter = MouseFilterEnum.Stop;
+        title.TooltipText = "The hero's information (or a right click)";
+        title.AddThemeFontSizeOverride("font_size", 22);
+        title.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && InfoWindow.Current is { } window && Shown is { } hero)
+            {
+                window.Open(InfoSheets.Hero(_session.State, hero, _session.State.CurrentPlayer.Id, window.Detailed));
+                title.AcceptEvent();
+            }
+        };
+        title.WithInfo(detailed => Shown is { } hero ? InfoSheets.Hero(_session.State, hero, _session.State.CurrentPlayer.Id, detailed) : null);
+        row.AddChild(title);
+        row.AddChild(new Control { CustomMinimumSize = new Vector2(UiSpacing.Section, 0), MouseFilter = MouseFilterEnum.Ignore });
+        _heroStrip.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        _heroStrip.Alignment = BoxContainer.AlignmentMode.Center;
+        _heroStrip.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.AddChild(_heroStrip);
+        var next = new Button { Text = "Next hero" }.WithIcon(UiIcon.ArrowRight);
+        next.Pressed += () => Step(1);
+        row.AddChild(next);
+        row.AddChild(Screens.CloseButton(Close));
+        return row;
+    }
+
+    /// <summary>The portrait card, the doll, the tabs.</summary>
+    private HBoxContainer Columns()
+    {
+        var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
+
+        var card = Frame(_card.Card);
+        card.CustomMinimumSize = new Vector2(380, 0);
+        columns.AddChild(card);
+
+        var doll = new VBoxContainer();
+        doll.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        _gear.Doll.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        doll.AddChild(_gear.Doll);
+        _gear.Relics.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        _gear.Relics.SizeFlagsHorizontal = SizeFlags.ShrinkCenter; // under the figure, as wide as a long relic's line
+        _gear.Relics.CustomMinimumSize = new Vector2(340, 0);
+        doll.AddChild(_gear.Relics);
+        _gear.TakeOffAll.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        doll.AddChild(_gear.TakeOffAll);
+        var centre = Frame(doll);
+        centre.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        columns.AddChild(centre);
+
+        _tabs.AddChild(Scrolled("Skills", _skills.Rows));
+        var spells = new VBoxContainer();
+        spells.AddThemeConstantOverride("separation", UiSpacing.Row);
+        spells.AddChild(_spells.Rows);
+        spells.AddChild(Heading("Adventure spells (mana and 500 movement points)"));
+        spells.AddChild(_adventure.Row);
+        _tabs.AddChild(Scrolled("Spells", spells));
+        _tabs.AddChild(Scrolled("Biography", _biography));
+        var right = Frame(_tabs);
+        right.CustomMinimumSize = new Vector2(480, 0);
+        columns.AddChild(right);
+        return columns;
+    }
+
+    private static ScrollContainer Scrolled(string name, Control content)
+    {
+        var scroll = new ScrollContainer { Name = name, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        scroll.AddChild(content);
+        return scroll;
+    }
+
+    /// <summary>The army with its strip and the status line, the war machines, the backpack.</summary>
+    private HBoxContainer BottomRow()
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
+
+        var army = new VBoxContainer();
+        army.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        army.AddChild(Heading("Army"));
+        army.AddChild(_army.Bar);
+        army.AddChild(_army.Strip);
+        _status.ThemeTypeVariation = UiTheme.QuietLabel;
+        army.AddChild(_status);
+        var armyFrame = Frame(army);
+        armyFrame.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.AddChild(armyFrame);
+
+        var machines = new VBoxContainer();
+        machines.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        machines.AddChild(Heading("War machines"));
+        machines.AddChild(_machines.Row);
+        row.AddChild(Frame(machines));
+
+        row.AddChild(Frame(_gear.Backpack));
+        return row;
+    }
+
+    private Hero? Of(HeroId id)
+    {
+        var state = _session.State;
+        return state.HeroesOf(state.CurrentPlayer.Id).FirstOrDefault(h => h.Id == id);
+    }
+
+    private void Step(int direction)
+    {
+        var state = _session.State;
+        var heroes = state.HeroesOf(state.CurrentPlayer.Id).Select(h => h.Id).ToList();
+        if (_hero is { } current && heroes.IndexOf(current) is var index and >= 0 && heroes.Count > 1)
+        {
+            Open(heroes[(index + direction + heroes.Count) % heroes.Count]);
+        }
+    }
+
+    /// <summary>A small portrait of each of the player's heroes, the shown one larger and lit in the player's colour; a click switches to it.</summary>
+    private void ShowHeroStrip(Hero shown)
+    {
+        _heroStrip.ClearChildren();
+        var state = _session.State;
+        var colour = Palette.ForPlayer(state, shown.Owner);
+        foreach (var hero in state.HeroesOf(state.CurrentPlayer.Id))
+        {
+            var size = hero.Id == shown.Id ? ShownPortrait : StripPortrait;
+            var button = new Button
+            {
+                Text = hero.Name,
+                ToggleMode = true,
+                ButtonPressed = hero.Id == shown.Id,
+                FocusMode = FocusModeEnum.None,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            }.WithIcon(HeroIcons.PortraitOrPlaceholder(hero.PortraitHero, hero.Name, size), size);
+            UiFrames.Bevel(button, BevelKind.Slot).SelectedTint = colour; // the shown hero's rim and glow in the player's colour (ADR-310)
+            var id = hero.Id;
+            button.Pressed += () =>
+            {
+                if (id == _hero)
+                {
+                    ShowHeroStrip(shown); // it stays raised
+                    return;
+                }
+
+                Open(id);
+            };
+            _heroStrip.AddChild(button);
+        }
+    }
+
+    private void Refresh()
+    {
+        if (_hero is not { } id)
+        {
+            return;
+        }
+
+        if (Of(id) is not { } hero)
+        {
+            Close();
+            return;
+        }
+
+        Visible = true;
+        ShowHeroStrip(hero);
+        _biography.Text = hero.Biography ?? "";
+        var biography = _tabs.GetTabIdxFromControl(_biography.GetParent<Control>());
+        var onBiography = _tabs.CurrentTab == biography;
+        _tabs.SetTabHidden(biography, hero.Biography is null);
+        if (hero.Biography is null && onBiography)
+        {
+            _tabs.CurrentTab = 0; // back to the skills, not the tab Godot picks
+        }
+
+        foreach (var section in _sections)
+        {
+            section.Show(hero);
+        }
+    }
+}

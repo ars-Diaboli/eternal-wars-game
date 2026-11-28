@@ -111,10 +111,28 @@ public partial class SliderDialog : CanvasLayer
         _typed.MaxValue = _request.Max;
         _typed.SetValueNoSignal(_slider.Value);
         _typed.ValueChanged += value => _slider.Value = value;
-        _typed.GetLineEdit().TextSubmitted += _ =>
+        var typed = _typed.GetLineEdit();
+        typed.TextSubmitted += _ =>
         {
             _typed.Apply();
             Confirm();
+        };
+        typed.GuiInput += e =>
+        {
+            // The field would take Escape (it stops editing) and Enter while not editing (it starts): here they cancel and confirm, as anywhere.
+            if (e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape or Key.Enter or Key.KpEnter } key)
+            {
+                typed.AcceptEvent();
+                if (key.Keycode == Key.Escape)
+                {
+                    Cancel();
+                }
+                else
+                {
+                    _typed.Apply();
+                    Confirm();
+                }
+            }
         };
         var row = new HBoxContainer();
         row.AddChild(minus);

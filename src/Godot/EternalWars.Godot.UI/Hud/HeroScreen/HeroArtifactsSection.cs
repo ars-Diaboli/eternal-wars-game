@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.UI.Widgets;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
@@ -13,7 +14,7 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// The paper doll and the backpack: click a worn artifact to take it off, a carried one to put it on, or drag it there (ADR-162); assemble
 /// relics whose pieces are worn, or take one apart (ADR-121).
 /// </summary>
-internal sealed class HeroArtifactsSection(HeroPanel panel) : HeroSection(panel)
+internal sealed class HeroArtifactsSection(IHeroSectionHost panel) : HeroSection(panel)
 {
     public GridContainer Doll { get; } = new() { Columns = 4 };
 
@@ -47,6 +48,11 @@ internal sealed class HeroArtifactsSection(HeroPanel panel) : HeroSection(panel)
                     CustomMinimumSize = new Vector2(UiTheme.DollSlotWidth, 0),
                     ClipText = true,
                 };
+                if (artifact is not null)
+                {
+                    button.Tint(artifact); // its rarity's colour (HXS-13)
+                }
+
                 var id = artifact?.Id;
                 button.WithArtifactDrag(id is { } held ? new ArtifactInHand(hero.Id, held, Worn: true) : null, artifact?.Name, onDoll, Drop);
                 if (id is { } wearing)
@@ -64,7 +70,7 @@ internal sealed class HeroArtifactsSection(HeroPanel panel) : HeroSection(panel)
         foreach (var relic in ArtifactService.Assemblable(state.Artifacts, hero))
         {
             var id = relic.Id;
-            var join = new Button { Text = $"Assemble {relic.Name}", TooltipText = ArtifactText(relic) };
+            var join = new Button { Text = $"Assemble {relic.Name}", TooltipText = ArtifactText(relic) }.Tint(relic);
             join.Pressed += () => Run(new AssembleRelicCommand(player, hero.Id, id));
             Doll.AddChild(join);
         }
@@ -72,7 +78,7 @@ internal sealed class HeroArtifactsSection(HeroPanel panel) : HeroSection(panel)
         foreach (var id in hero.Artifacts.AllWorn.Select(w => w.Id).Concat(hero.Artifacts.Backpack).Distinct().Where(a => state.Artifacts.Get(a).IsAssembled))
         {
             var relicId = id;
-            var apart = new Button { Text = $"Take apart {state.Artifacts.Get(id).Name}" };
+            var apart = new Button { Text = $"Take apart {state.Artifacts.Get(id).Name}" }.Tint(state.Artifacts.Get(id));
             apart.Pressed += () => Run(new TakeRelicApartCommand(player, hero.Id, relicId));
             Doll.AddChild(apart);
         }
@@ -86,7 +92,7 @@ internal sealed class HeroArtifactsSection(HeroPanel panel) : HeroSection(panel)
         foreach (var id in hero.Artifacts.Backpack)
         {
             var artifact = state.Artifacts.Get(id);
-            var button = new Button { Text = $"{artifact.Name} ({artifact.Slot})", TooltipText = ArtifactText(artifact) };
+            var button = new Button { Text = $"{artifact.Name} ({artifact.Slot})", TooltipText = ArtifactText(artifact) }.Tint(artifact);
             var artifactId = artifact.Id;
             button.Pressed += () => Run(new EquipArtifactCommand(State.CurrentPlayer.Id, hero.Id, artifactId));
             button.WithInfo(detailed => InfoSheets.Artifact(State, artifactId, detailed))
@@ -100,7 +106,7 @@ internal sealed class HeroArtifactsSection(HeroPanel panel) : HeroSection(panel)
     private string ArtifactText(ArtifactDefinition artifact)
     {
         var artifacts = State.Artifacts;
-        return $"{artifact.Name} ({(artifact.IsAssembled ? "assembled relic" : artifact.Tier.ToString())}, {artifact.Slot})\n{ArtifactBonuses.Of(artifacts.EffectsOf(artifact)).Describe(State.Spells)}"
+        return $"{artifact.Name} ({ArtifactLook.Name(ArtifactRarities.Of(artifact))}, {artifact.Slot})\n{ArtifactBonuses.Of(artifacts.EffectsOf(artifact)).Describe(State.Spells)}"
                + (artifact.IsAssembled ? $"\nPieces: {string.Join(", ", artifact.Pieces.Select(p => artifacts.Get(p).Name))}" : "")
                + (artifacts.RelicOf(artifact.Id) is { } relic ? $"\nA piece of {artifacts.Get(relic).Name}" : "")
                + (artifact.Set is { } set ? $"\nSet: {artifacts.GetSet(set).Name}" : "")

@@ -54,6 +54,12 @@ public partial class ArmyActionStrip : HFlowContainer
         }
     }
 
+    /// <summary>
+    /// Whether Delete may act now, besides the strip showing and no question open: the screen's own gate (the town screen's: no window open and
+    /// nothing over it), so a stack picked there is not dismissed from a screen that covers it. Null: always.
+    /// </summary>
+    public Func<bool>? KeysAllowed { get; set; }
+
     /// <summary>The strip's buttons, for a window's focus order.</summary>
     public IReadOnlyList<Button> Buttons => [_split, _one, _spread, _singles, _gather, _send, _sendKind, _dismiss];
 
@@ -73,6 +79,7 @@ public partial class ArmyActionStrip : HFlowContainer
     public override void _UnhandledKeyInput(InputEvent @event)
     {
         if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Delete } && IsVisibleInTree() && !ConfirmDialog.AnyOpen
+            && KeysAllowed?.Invoke() != false
             && _group.Picked is { } picked && _group.Dismiss(picked) is not null)
         {
             AskDismiss(picked);
@@ -86,10 +93,10 @@ public partial class ArmyActionStrip : HFlowContainer
         var picked = _group.Picked;
         var stack = picked is null ? null : _group.ArmyAt(picked.Army)?[picked.Slot];
         var other = picked is null ? null : _group.Other?.Invoke(picked.Army);
-        var arrow = other?.Arrow ?? "→";
+        var arrow = other is null ? "" : $" {other.Arrow}"; // the arrow is the picked stack's row's
         var to = other?.Name ?? "the other army";
-        _send.Text = $"Send {arrow}";
-        _sendKind.Text = $"Send all {arrow}";
+        _send.Text = $"Send{arrow}";
+        _sendKind.Text = $"Send all{arrow}";
         foreach (var button in new[] { _one, _spread, _singles, _gather })
         {
             button.Visible = _group.Arranges;
@@ -103,8 +110,10 @@ public partial class ArmyActionStrip : HFlowContainer
         Show(_spread, "Spread: share the stack evenly with the free slots (Alt+click)", picked, stack, at => Reason(at, ArmyArrangement.Spread));
         Show(_singles, "Singles: one creature into every free slot (Ctrl+Alt+click)", picked, stack, at => Reason(at, ArmyArrangement.Singles));
         Show(_gather, "Gather: every stack of this creature into this one (Shift+Alt+click)", picked, stack, at => Reason(at, ArmyArrangement.Gather));
-        Show(_send, $"Send: the stack to {to} (the arrow badge on the stack; Shift: how many)", picked, stack, at => Reason(at, ArmyArrangement.SendStack));
-        Show(_sendKind, $"Send all: every stack of this creature to {to} (Alt+drag onto its row)", picked, stack, at => Reason(at, ArmyArrangement.SendKind));
+        Show(_send, $"Send: the stack to {to} (the arrow badge on the stack; Shift: how many)", picked, stack,
+            at => other is null ? "No army across to send to." : Reason(at, ArmyArrangement.SendStack));
+        Show(_sendKind, $"Send all: every stack of this creature to {to} (Alt+drag onto its row)", picked, stack,
+            at => other is null ? "No army across to send to." : Reason(at, ArmyArrangement.SendKind));
         Show(_dismiss, "Dismiss: the stack leaves for good, after a question (Delete; or drag a stack here)", picked, stack,
             at => _group.Dismiss(at) is { } offer ? offer.Refusal : "Stacks are not dismissed here.");
     }

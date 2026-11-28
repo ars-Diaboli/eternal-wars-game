@@ -12,11 +12,11 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
 /// The hero's army as an <see cref="ArmyBar"/> (ADR-294): drag to move, merge or swap (Shift: split, Ctrl: one), the quick arrangements by click
-/// (ADR-407), and an <see cref="ArmyActionStrip"/> under it that acts on the picked stack, dismissing it too.
+/// (ADR-407), and an <see cref="ArmyActionStrip"/> that acts on the picked stack, dismissing it too. The screen places the two.
 /// </summary>
 internal sealed class HeroArmySection : HeroSection
 {
-    public HeroArmySection(HeroPanel panel)
+    public HeroArmySection(IHeroSectionHost panel)
         : base(panel)
     {
         Bars = new ArmyBarGroup
@@ -34,8 +34,6 @@ internal sealed class HeroArmySection : HeroSection
         };
         Bar = new ArmyBar(Bars, "hero");
         Strip = new ArmyActionStrip(Bars);
-        Rows.AddChild(Bar);
-        Rows.AddChild(Strip);
     }
 
     /// <summary>The bar's group: the stack picked by a click.</summary>
@@ -46,10 +44,7 @@ internal sealed class HeroArmySection : HeroSection
     /// <summary>The buttons acting on the picked stack.</summary>
     public ArmyActionStrip Strip { get; }
 
-    /// <summary>The bar with the strip under it.</summary>
-    public VBoxContainer Rows { get; } = new();
-
-    protected override Node Anchor => Rows;
+    protected override Node Anchor => Bar;
 
     public override void Show(Hero hero) => Bar.Show(State, hero.Army, hero.Name);
 

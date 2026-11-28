@@ -7,7 +7,7 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>The header: the hero's crest, name, level, class and faction.</summary>
-internal sealed class HeroHeaderSection(HeroPanel panel) : HeroSection(panel)
+internal sealed class HeroHeaderSection(IHeroSectionHost panel) : HeroSection(panel)
 {
     public Label Title { get; } = new() { VerticalAlignment = VerticalAlignment.Center };
 
