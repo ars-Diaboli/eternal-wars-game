@@ -23,8 +23,8 @@ public partial class BackpackGrid : VBoxContainer
     private readonly Label _count = new();
     private readonly OptionButton _sort = new() { TooltipText = "Sort the view: the backpack keeps its own order" };
     private readonly OptionButton _filter = new() { TooltipText = "Show only one slot's artifacts" };
-    private readonly Button _previous = new() { Text = "◄", TooltipText = "Previous page (wheel up)" };
-    private readonly Button _next = new() { Text = "►", TooltipText = "Next page (wheel down)" };
+    private readonly Button _previous = new Button { Text = "Previous page", TooltipText = "Previous page (wheel up)" }.WithIcon(UiIcon.ArrowLeft, UiIcons.ButtonSize);
+    private readonly Button _next = new Button { Text = "Next page", TooltipText = "Next page (wheel down)" }.WithIcon(UiIcon.ArrowRight, UiIcons.ButtonSize);
     private readonly Label _page = new();
     private readonly GridContainer _grid = new();
     private readonly ArtifactTile[] _tiles;
@@ -68,6 +68,11 @@ public partial class BackpackGrid : VBoxContainer
         _previous.Pressed += () => Turn(-1);
         _next.Pressed += () => Turn(1);
         header.AddChild(_sort);
+        if (UiIcons.Get(UiIcon.Filter) is { } funnel)
+        {
+            header.AddChild(new TextureRect { Texture = funnel, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Ignore });
+        }
+
         header.AddChild(_filter);
         header.AddChild(_previous);
         header.AddChild(_page);
@@ -93,6 +98,9 @@ public partial class BackpackGrid : VBoxContainer
 
     /// <summary>The player changed the sort or the filter (the screen remembers them, HXS-9).</summary>
     public event Action? ViewChanged;
+
+    /// <summary>The cells show anew (a show, a page, a sort or a filter): what a screen lays over them (the exchange's hover badges) goes again.</summary>
+    public event Action? TilesShown;
 
     /// <summary>The view's order.</summary>
     public BackpackSort Sort
@@ -210,5 +218,6 @@ public partial class BackpackGrid : VBoxContainer
         }
 
         Mark(_mark);
+        TilesShown?.Invoke();
     }
 }

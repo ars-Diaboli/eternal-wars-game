@@ -49,6 +49,27 @@ public static class FocusOrder
         }
     }
 
+    /// <summary>Whether <paramref name="event"/> moves the focus: Tab or Shift + Tab (exactly), an arrow or the d-pad.</summary>
+    public static bool IsFocusKey(InputEvent @event) =>
+        @event.IsActionPressed("ui_focus_next", exactMatch: true) || @event.IsActionPressed("ui_focus_prev", exactMatch: true)
+        || @event.IsActionPressed("ui_left") || @event.IsActionPressed("ui_right") || @event.IsActionPressed("ui_up") || @event.IsActionPressed("ui_down");
+
+    /// <summary>
+    /// A focus key (<see cref="IsFocusKey"/>) while the focus is outside <paramref name="root"/> (the map's button that opened a screen, or none):
+    /// <paramref name="chain"/>'s first control takes it, its last for a key going back. Whether it did; the caller then marks the key handled.
+    /// </summary>
+    public static bool Enter(Control root, IReadOnlyList<Control> chain, InputEvent @event)
+    {
+        if (chain.Count == 0 || (root.GetViewport().GuiGetFocusOwner() is { } owner && root.IsAncestorOf(owner)))
+        {
+            return false;
+        }
+
+        var backward = @event.IsActionPressed("ui_focus_prev", exactMatch: true) || @event.IsActionPressed("ui_up") || @event.IsActionPressed("ui_left");
+        (backward ? chain[^1] : chain[0]).GrabFocus();
+        return true;
+    }
+
     /// <summary>The focusable controls under <paramref name="root"/> in tree order: what <see cref="Chain(IEnumerable{Control?})"/> takes for a window.</summary>
     public static IEnumerable<Control> Focusable(Node root)
     {

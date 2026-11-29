@@ -78,11 +78,20 @@ public partial class ArmyActionStrip : HFlowContainer
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {
-        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Delete } && IsVisibleInTree() && !ConfirmDialog.AnyOpen
-            && KeysAllowed?.Invoke() != false
-            && _group.Picked is { } picked && _group.Dismiss(picked) is not null)
+        if (@event is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Delete } || !IsVisibleInTree() || ConfirmDialog.AnyOpen
+            || KeysAllowed?.Invoke() == false || _group.Picked is not { } picked)
+        {
+            return;
+        }
+
+        if (_group.Dismiss(picked) is not null)
         {
             AskDismiss(picked);
+            GetViewport().SetInputAsHandled();
+        }
+        else if (!_group.Dismisses && _group.NoDismissal is { } why)
+        {
+            _group.Status?.Invoke(why);
             GetViewport().SetInputAsHandled();
         }
     }

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using EternalWars.Core.Domain.AI;
 using EternalWars.Core.Domain.Armies;
+using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
@@ -284,6 +285,51 @@ public class LanGameTests
 
         Assert.Single(refusals);
         Assert.Empty(session.CommandLog);
+    }
+
+    [Fact]
+    public void AnExchange_RunsTheNewCommandsFromTheClient_AndItsRevert_TheViewFollowingEachStep()
+    {
+        // ADR-407: the army arrangement, the artifact and machine transfers and the revert sent by a client in an open exchange.
+        var state = Create("AC...B");
+        var a = state.GetHero(A);
+        a.Army.Set(0, new CreatureStack(BuiltInCreatures.Footman, 10));
+        a.Army.Set(1, new CreatureStack(BuiltInCreatures.Archer, 3));
+        a.Artifacts.ReplaceWith(["centaurs-ax"], ["iron-band"], state.Artifacts);
+        state.RefreshArtifacts(a);
+        state.GetHero(C).SetWarMachines([EternalWars.Core.Domain.Battles.WarMachineSlot.Tent]);
+        a.SetWarMachines([]);
+        var (session, host) = HostGame(state, remote: [Blue]);
+        var client = Join(host);
+        var view = client.Session!;
+        string Picture(GameState s, HeroId id) => $"{string.Join(",", s.GetHero(id).Army.Slots)}|{string.Join(",", s.GetHero(id).WarMachines.Order())}|{s.GetHero(id).Artifacts}";
+        void Send(GameCommand command)
+        {
+            Assert.True(view.Execute(command).IsSent);
+            Pump(host, client);
+            Assert.Equal((Picture(session.State, A), Picture(session.State, C)), (Picture(view.State, A), Picture(view.State, C)));
+        }
+
+        Send(new StepHeroCommand(Blue, A, Direction.East));
+        Assert.IsType<HeroExchangeDecision>(session.State.PendingDecision);
+        Assert.IsType<HeroExchangeDecision>(view.State.PendingDecision);
+        var opened = (Picture(session.State, A), Picture(session.State, C));
+
+        Send(new ArrangeArmyCommand(Blue, ArmyRef.OfHero(A), 0, ArmyArrangement.GiveAll, ArmyRef.OfHero(C)));
+        Send(new TransferArtifactsCommand(Blue, A, C, ArtifactTransfer.All));
+        Send(new GiveWarMachinesCommand(Blue, C, A));
+        Assert.Contains("centaurs-ax", session.State.GetHero(C).Artifacts.ToString());
+        Assert.NotEqual(opened, (Picture(session.State, A), Picture(session.State, C)));
+
+        var reverted = Record<ExchangeReverted>(view);
+        Send(new RevertExchangeCommand(Blue));
+        Assert.Equal(opened, (Picture(session.State, A), Picture(session.State, C)));
+        Assert.Equal([new ExchangeReverted(A, C)], reverted);
+        Assert.IsType<HeroExchangeDecision>(view.State.PendingDecision); // still open on both sides
+
+        Send(new CompleteExchangeCommand(Blue));
+        Assert.Null(session.State.PendingDecision);
+        Assert.Null(view.State.PendingDecision);
     }
 
     [Fact]

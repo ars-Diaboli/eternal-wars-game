@@ -51,6 +51,9 @@ public sealed class ArmyBarGroup
     /// <summary>Whether stacks can be dismissed here (not in an exchange, whose open question refuses it).</summary>
     public bool Dismisses { get; init; } = true;
 
+    /// <summary>Why stacks are not dismissed here, written on the status line when Delete is pressed on a picked stack; null says nothing.</summary>
+    public string? NoDismissal { get; init; }
+
     /// <summary>Writes a line on the screen's status line: a refusal the bars found before sending, or what an arrangement left behind.</summary>
     public Action<string>? Status { get; init; }
 

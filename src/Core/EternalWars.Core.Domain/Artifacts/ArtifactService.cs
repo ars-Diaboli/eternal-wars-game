@@ -445,6 +445,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
     internal void Transfer(PlayerId player, HeroId fromId, HeroId toId, ArtifactTransfer kind)
     {
         var (from, to) = ExchangePair(player, fromId, toId);
+        Refuse(ExchangeTransferPreview.Refusal(state.Artifacts, from, to, kind));
         var ready = Assemblable(state.Artifacts, to).Select(r => r.Id).ToHashSet();
         var readyFrom = Assemblable(state.Artifacts, from).Select(r => r.Id).ToHashSet();
         switch (kind)
@@ -455,11 +456,9 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             case ArtifactTransfer.Backpack:
                 GiveBackpack(from, to);
                 break;
-            case ArtifactTransfer.SwapWorn:
+            default:
                 SwapWorn(from, to);
                 break;
-            default:
-                throw new CommandRefusedException($"Unknown transfer {kind}.");
         }
 
         PublishReady(to, ready);
@@ -469,32 +468,10 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         }
     }
 
+    /// <summary>Gives everything as <see cref="ExchangeTransferPreview.PlanGiveAll"/> plans it (its refusals checked before).</summary>
     private void GiveAll(Hero from, Hero to)
     {
-        var free = ArtifactSlots.All.ToDictionary(s => s, to.Artifacts.Free);
-        var wear = new List<ArtifactDefinition>();
-        var carry = new List<Common.ArtifactId>(from.Artifacts.Backpack);
-        foreach (var id in ArtifactValue.BestFirst(state.Artifacts, from.Artifacts.AllWorn.Select(w => w.Id)))
-        {
-            var definition = state.Artifacts.Get(id);
-            var needs = state.Artifacts.BlockedSlots(definition).Append(definition.Slot).GroupBy(s => s).ToList();
-            if (needs.All(g => free[g.Key] >= g.Count()))
-            {
-                needs.ForEach(g => free[g.Key] -= g.Count());
-                wear.Add(definition);
-            }
-            else
-            {
-                carry.Add(id);
-            }
-        }
-
-        if (wear.Count + carry.Count == 0)
-        {
-            throw new CommandRefusedException($"{from.Name} has no artifacts to give.");
-        }
-
-        CheckRoom(to, carry.Count);
+        var (wear, carry) = ExchangeTransferPreview.PlanGiveAll(state.Artifacts, from, to);
         foreach (var definition in wear)
         {
             from.Artifacts.RemoveWorn(definition.Id);
@@ -530,12 +507,6 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
     private void GiveBackpack(Hero from, Hero to)
     {
         var carry = from.Artifacts.Backpack.ToList();
-        if (carry.Count == 0)
-        {
-            throw new CommandRefusedException($"{from.Name} carries nothing.");
-        }
-
-        CheckRoom(to, carry.Count);
         foreach (var id in carry)
         {
             from.Artifacts.RemoveFromBackpack(id);
@@ -553,10 +524,6 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
     {
         var wornA = a.Artifacts.AllWorn.Select(w => state.Artifacts.Get(w.Id)).ToList();
         var wornB = b.Artifacts.AllWorn.Select(w => state.Artifacts.Get(w.Id)).ToList();
-        if (wornA.Count + wornB.Count == 0)
-        {
-            throw new CommandRefusedException($"Neither {a.Name} nor {b.Name} wears an artifact.");
-        }
 
         wornA.ForEach(d => a.Artifacts.RemoveWorn(d.Id));
         wornB.ForEach(d => b.Artifacts.RemoveWorn(d.Id));
@@ -603,12 +570,13 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         }
     }
 
-    private static void CheckRoom(Hero hero, int count)
+    private static void CheckRoom(Hero hero, int count) => Refuse(ExchangeTransferPreview.RoomRefusal(hero, count));
+
+    private static void Refuse(string? refusal)
     {
-        var room = ArtifactSlots.BackpackSize - hero.Artifacts.Backpack.Count;
-        if (count > room)
+        if (refusal is not null)
         {
-            throw new CommandRefusedException($"{hero.Name}'s backpack has room for {room} more artifact(s), not {count}.");
+            throw new CommandRefusedException(refusal);
         }
     }
 
@@ -623,20 +591,8 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
 
     private (Hero From, Hero To) ExchangePair(PlayerId player, HeroId fromId, HeroId toId)
     {
-        var from = Own(player, fromId, exchangeAllowed: true);
-        var to = Own(player, toId, exchangeAllowed: true);
-        if (from == to)
-        {
-            throw new CommandRefusedException("A hero cannot give an artifact to itself.");
-        }
-
-        if (state.PendingDecision is not HeroExchangeDecision exchange
-            || !((exchange.Hero == from.Id && exchange.Other == to.Id) || (exchange.Hero == to.Id && exchange.Other == from.Id)))
-        {
-            throw new CommandRefusedException("Artifacts change hands only while the exchange of the two heroes is open.");
-        }
-
-        return (from, to);
+        Refuse(ExchangeTransferPreview.ArtifactPair(state, player, fromId, toId));
+        return (state.GetHero(fromId), state.GetHero(toId));
     }
 
     private Hero Own(PlayerId player, HeroId id, bool exchangeAllowed)

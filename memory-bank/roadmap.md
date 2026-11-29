@@ -322,12 +322,14 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
   `ArmyArrangementPreview`, `ArmyActionStrip`, also on the town screen's bottom bar, the split dialog's quick buttons), the artifact tile
   with rarity tints (`ArtifactTile`, `RarityMark`), paper doll, backpack grid and portrait card (`PaperDoll`, `BackpackGrid`,
   `HeroPortraitCard`)
-- [ ] Step 3: the hero screen on one page, with Dismiss hero (behind `--hero-screen=new`; done: the columns, bottom row, hero strip and tabs,
-  the drop marks, double click, slot filter and compare tooltip, the stat sources, level-ups and specialty; left: Dismiss hero, keys,
-  focus order and status line)
-- [ ] Step 4: the exchange screen with its spine; the exchange in a town
+- [x] Step 3: the hero screen on one page, with Dismiss hero (`HeroScreenPanel` behind `--hero-screen=new`: the columns, bottom row, hero
+  strip and tabs, the drop marks, double click, slot filter and compare tooltip, the stat sources, level-ups and specialty, Dismiss hero,
+  `HeroScreenKeys`, the focus order and the status bar's keys; `game-hero-screen`)
+- [x] Step 4: the exchange screen with its spine; the exchange in a town (`ExchangeScreenPanel` behind `--hero-screen=new`: the mirrored
+  panels, the spine greyed by `ArmyArrangementPreview` and `ExchangeTransferPreview`, `ExchangeScreenKeys`, the hover badges, Revert; the
+  town screen's Exchange; `game-exchange`, `game-town-exchange`)
 - [ ] Step 5: checked at every size, mirrored, high contrast, controller and LAN; the docs
-- [ ] Step 6: artifact icons, glyphs, button icons, the silhouette and sounds
+- [ ] Step 6: the button icons still missing (swap, the strip's, dismiss hero, sort, take off all, join, take apart, open), the sounds and the slot flash (the artifact icons, slot glyphs and silhouette are in)
 
 ### Editor overhaul (ADR-247, ADR-250; [plan](../docs/papers/editor-plan.md#implementation-plan), EDIT-1 … EDIT-12 answered)
 - [x] Step 0a: answers to EDIT-1 … EDIT-12 (ADR-250: the proposals)

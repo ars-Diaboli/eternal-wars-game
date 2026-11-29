@@ -40,6 +40,7 @@ $exchangeMap = Join-Path $PSScriptRoot 'smoke/exchange.ewmap.json'
 $heroScreenMap = Join-Path $PSScriptRoot 'smoke/hero-screen.ewmap.json'
 $battleMap = Join-Path $PSScriptRoot 'smoke/battle.ewmap.json'
 $townsMap = Join-Path $PSScriptRoot 'smoke/towns.ewmap.json'
+$townExchangeMap = Join-Path $PSScriptRoot 'smoke/town-exchange.ewmap.json'
 $townLayoutsMap = Join-Path $PSScriptRoot 'smoke/town-layouts.ewmap.json'
 $townStatesMap = Join-Path $PSScriptRoot 'smoke/town-states.ewmap.json'
 $siegeMap = Join-Path $PSScriptRoot 'smoke/siege.ewmap.json'
@@ -220,13 +221,29 @@ $scenarios = @(
     # S the blacksmith's cards, F the defences, C the caravan; Escape twice leaves.
     @{ Name = 'game-town-windows'; App = 'EternalWars.Game'; Frames = 100; Map = $caravanMap
        Input = '3:key:Enter;12:key:T;20:key:G;30:key:V;40:key:M;50:press:Trade;58:key:S;68:key:F;78:key:C;88:key:Escape;94:key:Escape' },
-    # The new hero screen (ADR-407, behind --hero-screen=new) on Orrin: pick the Cape of Conjuring (the cloak slot is ringed) and click the slot,
-    # Join the Ring of the Magi, double click the Boots of Speed on (his Pilgrim's Boots come off), drag the plate onto the body, filter the
+    # The new hero screen (ADR-407, behind --hero-screen=new) on Elodie Marsh: pick the Cape of Conjuring (the cloak slot is ringed) and click the slot,
+    # Join the Ring of the Magi, double click the Boots of Speed on (her Pilgrim's Boots come off), drag the plate onto the body, filter the
     # backpack by the empty shield slot and back, sort it by tier, pick the Iron Band and drop it with Escape, hover the first carried artifact
     # (its compare tooltip), the helm's information window, the Spells and Biography tabs, Valeska from the hero strip (the second button so
-    # named: the map's hero list is under the screen), Escape.
-    @{ Name = 'game-hero-screen'; App = 'EternalWars.Game'; Frames = 114; Map = $heroScreenMap; Args = @('--hero-screen=new')
-       Input = '3:key:Enter;10:key:H;16:click:@Cape of Conjuring;20:click:@Cloak: —;26:click:@Join;32:dclick:@Boots of Speed;40:drag:@Plate of the Faithful>@Body: —;48:click:@Shield: —;52:click:@Shield: —;56:click:@Sort: Slot;58:choose:Sort: Tier;64:click:@Iron Band;68:key:Escape;70:move:1016,756;82:rclick:@Helm of Chaos;86:key:Escape;90:click:@Spells;94:click:@Biography;100:click:@Valeska#2;106:key:Escape' },
+    # named: the map's hero list is under the screen), [ back to Elodie, Ctrl + Tab to the next tab, H closes and H opens again, Tab brings the
+    # focus in, the Hearth Charm clicked (focused), Escape drops it and Enter puts it on; her footmen picked and the action strip's One splits one off; Dismiss hero, its question (Cancel focused: → to
+    # Dismiss, then Enter), then T opens Brightwall and V its tavern, which offers Elodie Marsh again (ADR-407). The seed is fixed: with it
+    # Elodie is the first Haven hero of week 1's tavern pool, so the tavern's native slot is hers once she is off the map.
+    @{ Name = 'game-hero-screen'; App = 'EternalWars.Game'; Frames = 180; Map = $heroScreenMap; Args = @('--hero-screen=new'); Seed = 405099357
+       Input = '3:key:Enter;10:key:H;16:click:@Cape of Conjuring;20:click:@Cloak: —;26:click:@Join;32:dclick:@Boots of Speed;40:drag:@Plate of the Faithful>@Body: —;48:click:@Shield: —;52:click:@Shield: —;56:click:@Sort: Slot;58:choose:Sort: Tier;64:click:@Iron Band;68:key:Escape;70:move:1016,756;82:rclick:@Helm of Chaos;86:key:Escape;90:click:@Spells;94:click:@Biography;100:click:@Valeska#2;104:key:Bracketleft;108:key:Ctrl+Tab;112:key:H;116:key:H;120:key:Tab;124:click:@Hearth Charm;128:key:Escape;130:key:Enter;132:click:@10 | Footman;134:press:One;136:click:@Dismiss hero;142:key:Right;146:key:Enter;154:key:T;162:key:V' },
+    # The new exchange screen (ADR-407, --hero-screen=new): Orrin steps onto Valeska. The footmen's hover badge; Alt + → gives his whole army
+    # (one footman stays), Space swaps the armies, Alt + ← is refused (her one footman stays); the spine's "give every artifact right", Ctrl +
+    # Space swaps the worn sets, the hover badge on his axe; her Iron Band dragged onto his ring, Shift + ← gives hers back, Ctrl + → gives
+    # everything right (the machines, which both have, stay out); Ctrl + Z reverts all of it (HXS-5), so Revert is greyed and its click does
+    # nothing; Escape ends the exchange.
+    @{ Name = 'game-exchange'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap; Args = @('--hero-screen=new')
+       Input = '3:key:Enter;10:key:Right;16:move:136,336;20:key:Alt+Right;24:key:Space;28:key:Alt+Left;32:click:@Give every artifact right;36:key:Ctrl+Space;40:move:555,512;44:drag:@Iron Band>@Ring: —;48:key:Shift+Left;52:key:Ctrl+Right;56:key:Ctrl+Z;60:click:@Revert;64:key:Escape' },
+    # The exchange in a town (HXS-6): Orrin walks into Castlebridge and into the garrison; Escape, Valeska is picked in the hero list and walks
+    # in; the bottom bar's Exchange (X) opens the exchange screen, Valeska on the left and Orrin, whose army is the garrison, on the right.
+    # Alt + → gives her army to the garrison (one creature stays), Shift + → her axe; Ctrl + Z reverts both; Ctrl + ← gives her the whole
+    # garrison and Orrin's blade and band; Escape ends the exchange and the town screen shows again, Escape leaves it.
+    @{ Name = 'game-town-exchange'; App = 'EternalWars.Game'; Frames = 104; Map = $townExchangeMap; Args = @('--hero-screen=new')
+       Input = '3:key:Enter;12:key:Up;26:press:Orrin into the garrison;32:key:Escape;36:press:Valeska;40:key:Left;46:key:Up;62:key:X;68:key:Alt+Right;72:key:Shift+Right;76:key:Ctrl+Z;82:key:Ctrl+Left;90:key:Escape;98:key:Escape' },
     # The hero screen's army bar (ADR-294): Tab selects Orrin, H opens his screen; the pikemen dragged to an empty slot; Ctrl + drag moves one
     # archer; Alt + click spreads the archers; a right click on a stack opens its information.
     @{ Name = 'game-hero-armies'; App = 'EternalWars.Game'; Frames = 70; Map = $townsMap

@@ -45,7 +45,8 @@ public enum TownWindow
 /// building under the pointer, or reached by ← and → (the controller's ring of plots), has its name and state on the status bar. A building put
 /// up here closes the window for its construction scene (none at instant speed). The bottom bar: the town's crest
 /// with its governor, the garrison and visiting hero as <see cref="ArmyBar"/>s with the <see cref="ArmyActionStrip"/> under them (Split, One, Spread, Singles,
-/// Gather, Send, Send all and Dismiss for the picked stack, ADR-407), Upgrade all and Swap, the income, the week's
+/// Gather, Send, Send all and Dismiss for the picked stack, ADR-407), Upgrade all, Swap and Exchange (the garrison hero and the visitor trade on the
+/// exchange screen, HXS-6), the income, the week's
 /// growth (its parts on hover) and the date. One window at a time over the dimmed main area (the windows are this class's other parts); Escape
 /// closes the window, a second Escape leaves. The keys are <see cref="TownScreenKeys"/>'.
 /// </summary>
@@ -81,6 +82,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(300, 0) };
     private readonly Button _upgradeAll = new() { Text = "Upgrade all" };
     private readonly Button _swap = new() { Text = "Swap" };
+    private readonly Button _exchange = new() { Text = "Exchange" };
     private readonly ColorRect _dim = new() { Color = new Color(0, 0, 0, 0.5f), MouseFilter = MouseFilterEnum.Stop, Visible = false };
     private readonly CenterContainer _windowHost = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Dictionary<TownWindow, Button> _quick = [];
@@ -215,6 +217,8 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             .On<HeroEnteredGarrison>(session.Events)
             .On<HeroLeftGarrison>(session.Events)
             .On<HeroHired>(session.Events)
+            .On<HeroDismissed>(session.Events)
+            .On<HeroTeleported>(session.Events)
             .On<WarMachineBought>(session.Events)
             .On<SpellBookBought>(session.Events)
             .On<CaravanDispatched>(session.Events)
@@ -248,7 +252,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
         _town = town;
         Armies.Picked = null;
-        _status.Text = "";
+        ShowStatus("");
         CloseWindow();
         Refresh();
     }
@@ -279,13 +283,13 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
     public bool RunAll(IReadOnlyList<GameCommand> commands)
     {
-        _status.Text = "";
+        ShowStatus("");
         foreach (var command in commands)
         {
             var result = _session.Execute(command);
             if (!result.IsAccepted)
             {
-                _status.Text = $"Refused: {result.Error}";
+                ShowStatus($"Refused: {result.Error}");
                 return false;
             }
         }
@@ -293,7 +297,17 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         return true;
     }
 
-    public void ShowStatus(string text) => _status.Text = text;
+    /// <summary>Repeats a refusal or note on the status bar (ADR-204), where the screen's own line may be out of the eye's way; the HUD sets it.</summary>
+    public Action<string>? Announce { get; set; }
+
+    public void ShowStatus(string text)
+    {
+        _status.Text = text;
+        if (Visible)
+        {
+            Announce?.Invoke(text); // a cleared line clears the bar too, so no picking hint or refusal outlives its moment; a hidden screen keeps off it
+        }
+    }
 
     /// <summary>Opens <paramref name="window"/> over the main area, closing the one open; the same window again closes it.</summary>
     public void ShowWindow(TownWindow window)
@@ -361,7 +375,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         if (scene.HasGhost)
         {
             scene.HideGhost();
-            _status.Text = "";
+            ShowStatus("");
         }
     }
 
@@ -480,6 +494,10 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         else if (TownScreenKeys.Pressed(@event, TownKey.SwapHeroes))
         {
             Run(new SwapTownHeroesCommand(Player, town.Id));
+        }
+        else if (TownScreenKeys.Pressed(@event, TownKey.Exchange))
+        {
+            Exchange(town);
         }
         else if (TownScreenKeys.Pressed(@event, TownKey.Hero))
         {
@@ -613,6 +631,22 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         return area;
     }
 
+    /// <summary>
+    /// X or Exchange: the garrison hero and the visitor meet on the exchange screen (HXS-6), which the decision opens over this screen; refused with
+    /// the reason on the status line.
+    /// </summary>
+    private void Exchange(Town town)
+    {
+        if (TownRules.CheckExchange(State, town) is { } refusal)
+        {
+            ShowStatus(refusal);
+            return;
+        }
+
+        Armies.Picked = null; // the exchange may empty the picked slot
+        Run(new OpenTownExchangeCommand(Player, town.Id));
+    }
+
     private Control BottomBar()
     {
         var bar = new PanelContainer { ThemeTypeVariation = UiTheme.BarPanel };
@@ -624,7 +658,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         portrait.AddChild(_governor);
         row.AddChild(portrait);
         row.AddChild(new VSeparator());
-        // The army rows with the strip of what the picked stack can do under them (ADR-407), then the town's own Upgrade all and Swap.
+        // The army rows with the strip of what the picked stack can do under them (ADR-407), then the town's own Upgrade all, Swap and Exchange.
         var armies = new VBoxContainer();
         armies.AddChild(_armies.Rows);
         armies.AddChild(_actions);
@@ -646,8 +680,17 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
                 Run(new SwapTownHeroesCommand(Player, town.Id));
             }
         };
+        _exchange.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.Exchange));
+        _exchange.Pressed += () =>
+        {
+            if (Current is { } town)
+            {
+                Exchange(town);
+            }
+        };
         buttons.AddChild(_upgradeAll);
         buttons.AddChild(_swap);
+        buttons.AddChild(_exchange);
         row.AddChild(buttons);
         row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         var info = new VBoxContainer();
@@ -688,6 +731,9 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         var swap = TownRules.CheckSwapHeroes(state, town);
         _swap.Disabled = swap is not null;
         _swap.TooltipText = swap ?? "The garrison hero and the visiting hero change places, each with its own troops.";
+        var exchange = TownRules.CheckExchange(state, town);
+        _exchange.Disabled = exchange is not null;
+        _exchange.TooltipText = exchange ?? "The garrison hero and the visiting hero trade troops, war machines and artifacts on the exchange screen.";
         var upgrades = TownPlans.Upgrade(state, town);
         _upgradeAll.Disabled = upgrades.IsEmpty;
         _upgradeAll.TooltipText = upgrades.IsEmpty
@@ -924,7 +970,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         var plan = TownPlans.Upgrade(State, town);
         if (plan.IsEmpty)
         {
-            _status.Text = "Nothing here can be upgraded that you can pay for.";
+            ShowStatus("Nothing here can be upgraded that you can pay for.");
             return;
         }
 

@@ -91,11 +91,17 @@ internal sealed class TownArmiesSection : TownSection
         which == TownArmy.Garrison ? town.Garrison : TownRules.VisitingHero(state, town)?.Army;
 
     /// <summary>The badge of a stack the town can upgrade: <see cref="UpgradeStackCommand"/> with the price and any shortfall in the tooltip.</summary>
-    private static (GameCommand Command, string Tooltip)? Upgrade(ITownSectionHost panel, ArmySlot at)
+    private static (GameCommand Command, string Tooltip)? Upgrade(ITownSectionHost panel, ArmySlot at) =>
+        panel.Shown is { } town ? UpgradeBadge(panel.Session.State, town, (TownArmy)at.Army, at.Slot) : null;
+
+    /// <summary>
+    /// The upgrade badge of the stack in <paramref name="slot"/> of the town's <paramref name="which"/> army: <see cref="UpgradeStackCommand"/>
+    /// with the price and any shortfall in the tooltip; null when the town cannot upgrade it. The hero screen shows it too, for a hero standing in
+    /// an own town (HXS-11).
+    /// </summary>
+    internal static (GameCommand Command, string Tooltip)? UpgradeBadge(GameState state, Town town, TownArmy which, int slot)
     {
-        var state = panel.Session.State;
-        if (panel.Shown is not { } town || Army(state, town, (TownArmy)at.Army)?[at.Slot] is not { } stack
-            || TownRules.CheckUpgradeLine(state, town, stack.Creature, out var line) is not null)
+        if (Army(state, town, which)?[slot] is not { } stack || TownRules.CheckUpgradeLine(state, town, stack.Creature, out var line) is not null)
         {
             return null;
         }
@@ -104,7 +110,7 @@ internal sealed class TownArmiesSection : TownSection
         var upgraded = state.Creatures.Get(line!.UpgradesTo!.Value).Name;
         var lacking = CostLabel.Shortfall(cost, state.CurrentPlayer.Resources);
         var tooltip = $"Upgrade to {upgraded}: {ResourceIcons.Describe(cost)}" + (lacking.IsEmpty ? "" : $"\nLacking: {ResourceIcons.Describe(lacking)}");
-        return (new UpgradeStackCommand(state.CurrentPlayer.Id, town.Id, (TownArmy)at.Army, at.Slot), tooltip);
+        return (new UpgradeStackCommand(state.CurrentPlayer.Id, town.Id, which, slot), tooltip);
     }
 
     /// <summary>

@@ -537,6 +537,13 @@ public class ArmyArrangementTests
         session.Execute(new ArrangeArmyCommand(Blue, ArmyRef.OfHero(A), 0, ArmyArrangement.Spread)).ThrowIfRejected();
         Assert.Contains("pending decision", session.Execute(new ArrangeArmyCommand(Blue, garrison, 0, ArmyArrangement.Spread)).Error);
         Assert.Equal(S(Footman, 4), town.Garrison[0]);
+
+        // A hero outside the open exchange waits with the rest of the map: no arrangement, no stack moved.
+        state.PendingDecision = new HeroExchangeDecision(C, new HeroId(99));
+        var before = state.GetHero(A).Army.Slots.ToList();
+        Assert.Contains("pending decision", session.Execute(new ArrangeArmyCommand(Blue, ArmyRef.OfHero(A), 0, ArmyArrangement.SplitOne)).Error);
+        Assert.Contains("pending decision", session.Execute(new MoveStackCommand(Blue, A, 0, A, 6, 1)).Error);
+        Assert.Equal(before, state.GetHero(A).Army.Slots);
     }
 
     [Fact]

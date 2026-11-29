@@ -23,9 +23,10 @@ internal sealed class HeroHeaderSection(IHeroSectionHost panel) : HeroSection(pa
     public override void Show(Hero hero)
     {
         var faction = hero.Definition is { } d ? State.HeroRoster.Get(d).Town : null;
-        Title.Text = $"{hero.Name}, level {hero.Level} {hero.Class}" + (faction is null ? "" : $" ({faction})");
+        var factionName = faction is null ? null : EternalWars.Core.Domain.Objects.BuiltInMapObjects.TownName(faction);
+        Title.Text = $"{hero.Name}, level {hero.Level} {hero.Class}" + (factionName is null ? "" : $" ({factionName})");
         Crest.Texture = Heraldry.Crest(faction, Heraldry.TitleSize);
-        Crest.TooltipText = faction ?? "";
+        Crest.TooltipText = factionName ?? "";
         Crest.Visible = Crest.Texture is not null;
     }
 

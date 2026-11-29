@@ -43,8 +43,10 @@ public static class ArmyArrangementPreview
                 return PlannedArrangement.Refused(pairRefusal);
             }
         }
-        else if (army!.Town is null && state.PendingDecision is not null and not HeroExchangeDecision)
+        else if (army!.Town is null && state.PendingDecision is not null
+                 && !(state.PendingDecision is HeroExchangeDecision exchange && army.Hero is { } own && (exchange.Hero == own.Id || exchange.Other == own.Id)))
         {
+            // Only the exchange's own two heroes arrange their stacks while it waits; any other hero waits with the rest of the map.
             return PlannedArrangement.Refused("Resolve the pending decision first.");
         }
 

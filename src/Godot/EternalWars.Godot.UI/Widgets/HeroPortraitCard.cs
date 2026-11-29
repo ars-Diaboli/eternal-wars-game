@@ -13,7 +13,8 @@ namespace EternalWars.Godot.UI.Widgets;
 /// it has none); the four primary stats as icon and number; three thin bars with their numbers, experience gold, mana blue and movement left
 /// today green, as on the map's hero card (ADR-309); morale, luck and scouting with signed values; and, while level-ups wait, a line with Open.
 /// Each number's tooltip lists where it comes from (<see cref="HeroStatSources"/>). The hero screen's card is large; the exchange screen's
-/// (<c>compact</c>) is a smaller portrait with the name, the stats in one row and the bars beside it.
+/// (<c>compact</c>) is a smaller portrait with the name, the stats in one row and the bars beside it; it has no Open, as the exchange is the
+/// question that waits, and <see cref="Mirror"/> puts its portrait on the right for the exchange's right-hand hero.
 /// </summary>
 public partial class HeroPortraitCard : BoxContainer
 {
@@ -63,6 +64,7 @@ public partial class HeroPortraitCard : BoxContainer
             }
         };
         _levelUps.AddChild(_levelUpText);
+        _open.Visible = !compact;
         _levelUps.AddChild(_open);
 
         if (compact)
@@ -93,6 +95,13 @@ public partial class HeroPortraitCard : BoxContainer
             AddChild(_spirits);
             AddChild(_levelUps);
         }
+    }
+
+    /// <summary>The compact card's portrait on the right and its name right-aligned, facing the card on the left (the exchange's other hero).</summary>
+    public void Mirror()
+    {
+        MoveChild(_frame, -1);
+        _name?.HorizontalAlignment = HorizontalAlignment.Right;
     }
 
     /// <summary>Open was pressed on the level-ups line: the screen asks the hero's level-up question.</summary>
@@ -135,16 +144,21 @@ public partial class HeroPortraitCard : BoxContainer
         Clear(_spirits);
         _spirits.AddChild(Stat(state, hero, HeroStat.Morale, HeroStatIcon.Morale, "Morale", HeroCard.Signed(hero.TotalMorale)));
         _spirits.AddChild(Stat(state, hero, HeroStat.Luck, HeroStatIcon.Luck, "Luck", HeroCard.Signed(hero.TotalLuck)));
-        _spirits.AddChild(new Label
-        {
-            Text = $"Scouting {hero.ScoutingRadius}",
-            MouseFilter = MouseFilterEnum.Pass,
-            TooltipText = Sources(state, hero, HeroStat.Scouting, "Scouting"),
-        });
+        // Scouting with the Scouting skill's icon (it has no stat icon of its own); the word where the icon is missing.
+        var radius = new Label { Text = hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture), VerticalAlignment = VerticalAlignment.Center };
+        var scouting = HeroIcons.Skill(ScoutingIcon, HeroIcons.StatSize) is null
+            ? new Label { Text = $"Scouting {hero.ScoutingRadius}" }
+            : HeroIcons.WithSkillIcon(ScoutingIcon, radius, HeroIcons.StatSize);
+        scouting.MouseFilter = MouseFilterEnum.Pass;
+        scouting.TooltipText = Sources(state, hero, HeroStat.Scouting, "Scouting");
+        _spirits.AddChild(scouting);
 
         _levelUps.Visible = hero.PendingLevelUps > 0;
         _levelUpText.Text = hero.PendingLevelUps == 1 ? "A level-up waits" : $"{hero.PendingLevelUps} level-ups wait";
     }
+
+    /// <summary>The Scouting skill, whose icon stands for the scouting radius.</summary>
+    private const string ScoutingIcon = "pathfinding.scouting";
 
     /// <summary>A stat's icon and number, its tooltip the stat's sources.</summary>
     private static Control Stat(GameState state, Hero hero, HeroStat stat, HeroStatIcon icon, string name, string value)

@@ -242,6 +242,21 @@ public class TavernTests
     }
 
     [Fact]
+    public void AHeroInAGarrison_IsNotOfferedAgain()
+    {
+        var state = World(TownIds.Haven);
+        var session = Start(state);
+        var town = TownOf(state);
+        var offer = Offers(state)[0];
+        session.Execute(new HireHeroCommand(Blue, town.Id, offer.Id)).ThrowIfRejected();
+        session.Execute(new EnterGarrisonCommand(Blue, town.Id)).ThrowIfRejected();
+
+        Assert.Equal(offer.Id, town.GarrisonHero?.Definition);
+        Assert.Contains(offer.Id, TavernRules.Taken(state, Blue));
+        Assert.DoesNotContain(Offers(state), o => o.Id == offer.Id);
+    }
+
+    [Fact]
     public void AHiredHero_GetsAnIdNoOneUsedBefore()
     {
         var state = World(TownIds.Haven);

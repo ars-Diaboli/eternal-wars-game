@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Battles;
+using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Towns;
@@ -12,13 +13,18 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
 /// The new hero screen's war machines (ADR-407): one slot per machine a hero can own (ADR-056: its town's offensive machine, the healing tent and
-/// the ammo cart), each the machine's icon (its initials until drawn), dim while the hero has none.
+/// the ammo cart), each the machine's icon (its initials until drawn), dim while the hero has none. On the exchange screen (<see cref="Across"/>)
+/// an owned machine the other hero lacks has a hover badge that gives it across (<see cref="GiveWarMachineCommand"/>), and the slots stand in a
+/// column (<c>vertical</c>).
 /// </summary>
-internal sealed class WarMachineSlotsSection(IHeroSectionHost panel) : HeroSection(panel)
+internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertical = false) : HeroSection(panel)
 {
     private const int SlotSize = ArtifactTile.DefaultSize;
 
-    public HBoxContainer Row { get; } = new();
+    public BoxContainer Row { get; } = new() { Vertical = vertical };
+
+    /// <summary>The exchange's other hero and the arrow pointing to it; null (the hero screen): no badges.</summary>
+    public Func<(Hero Other, string Arrow)?>? Across { get; set; }
 
     protected override Node Anchor => Row;
 
@@ -27,6 +33,7 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel) : HeroSecti
         Row.ClearChildren();
         Row.AddThemeConstantOverride("separation", UiSpacing.Cell);
         var state = State;
+        var across = Across?.Invoke();
         foreach (var slot in Enum.GetValues<WarMachineSlot>())
         {
             var name = TownRules.WarMachineName(state, hero, slot);
@@ -54,6 +61,11 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel) : HeroSecti
                     VerticalAlignment = VerticalAlignment.Center,
                     MouseFilter = Control.MouseFilterEnum.Pass,
                 });
+            if (owned && across is { } other && !other.Other.WarMachines.Contains(slot))
+            {
+                Badge(frame, hero, slot, other.Other, other.Arrow);
+            }
+
             Row.AddChild(frame);
         }
     }
@@ -63,4 +75,25 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel) : HeroSecti
         refresh.On<WarMachineBought>(events)
             .On<WarMachineGiven>(events)
             .On<WarMachineLost>(events);
+
+    /// <summary>The hover badge giving the machine of <paramref name="slot"/> to <paramref name="other"/>, in sight while the pointer is over the slot.</summary>
+    private void Badge(PanelContainer frame, Hero hero, WarMachineSlot slot, Hero other, string arrow)
+    {
+        var (from, to) = (hero.Id, other.Id);
+        var badge = SlotOverlay.Badge(arrow, $"Give it to {other.Name}", UiTheme.TextComplete);
+        badge.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+            {
+                badge.AcceptEvent();
+                Run(new GiveWarMachineCommand(State.CurrentPlayer.Id, from, slot, to));
+            }
+        };
+        var corner = SlotOverlay.Place(badge, Control.LayoutPreset.TopLeft, 3);
+        corner.Visible = false;
+        frame.AddChild(corner);
+        frame.MouseEntered += () => corner.Visible = true;
+        frame.MouseExited += () => corner.Visible = SlotOverlay.Hovered(frame);
+        badge.MouseExited += () => corner.Visible = SlotOverlay.Hovered(frame);
+    }
 }

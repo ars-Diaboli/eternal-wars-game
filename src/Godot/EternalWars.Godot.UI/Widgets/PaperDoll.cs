@@ -10,7 +10,7 @@ public sealed record DollPlace(ArtifactSlot Slot, int Index);
 /// <summary>
 /// The paper doll (ADR-407, HXS-7): a dark, neutral silhouette with the twelve <see cref="ArtifactTile"/>s placed on it: the head above, the neck
 /// and cloak at the shoulders, the weapon and shield at the hands, the body on the chest, the rings at the hips, the boots at the feet and the
-/// three misc places in a row below. The silhouette is drawn in code until its art exists (<c>doll.png</c>). The tiles stay from one
+/// three misc places in a row below. The silhouette is the painted figure <c>doll.png</c>, drawn in code where the file is missing. The tiles stay from one
 /// <see cref="Show"/> to the next, each on its own place, so a screen binds their clicks once (<see cref="Places"/>, <see cref="PlaceOf"/>);
 /// what they do is the screen's.
 /// </summary>

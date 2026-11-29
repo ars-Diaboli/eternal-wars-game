@@ -17,14 +17,17 @@ namespace EternalWars.Godot.UI.Hud;
 /// The new hero screen (ADR-407), on one page that does not scroll, behind <c>--hero-screen=new</c> until it replaces <see cref="HeroPanel"/>:
 /// <list type="bullet">
 /// <item>the title row: previous and next hero, the crest and the name (a click opens the hero's information window), the strip of the
-/// player's heroes (the shown one raised; a click switches), close;</item>
+/// player's heroes (the shown one raised; a click switches), Dismiss hero (<see cref="HeroDismissSection"/>), close;</item>
 /// <item>three columns: the portrait card (<see cref="HeroPortraitCard"/>: stats, bars, morale, luck, scouting, waiting level-ups); the paper
 /// doll with the relics and sets under it; the tabs Skills (with the specialty), Spells (the book by school and the adventure spells) and
 /// Biography (when the map's author wrote one, ADR-257);</item>
 /// <item>the bottom row: the army with its action strip and the status line, the war machines, the backpack.</item>
 /// </list>
 /// The parts are <see cref="HeroSection"/>s (ADR-223), each rebuilt alone on its own events; the screen rebuilds them all when it opens and when
-/// the turn passes or a hero leaves. Escape drops what is picked (an artifact, a stack), else closes the screen.
+/// the turn passes or a hero leaves. The keys are <see cref="HeroScreenKeys"/>': Escape drops what is picked (an artifact, a stack), else closes
+/// the screen; H closes it; [ and ] step through the heroes; Ctrl + Tab walks the tabs. Tab walks the focus through the panels left to right
+/// and top to bottom (<see cref="FocusOrder"/>), the arrows to the nearest control that way, and Enter acts on the focused control (an
+/// artifact: put on or take off). The keys stay off while a question is open, a text field has the focus or a window covers the screen.
 /// </summary>
 public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSectionHost
 {
@@ -39,7 +42,9 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
     private readonly AdventureSpellsSection _adventure;
     private readonly HeroArmySection _army;
     private readonly WarMachineSlotsSection _machines;
+    private readonly HeroDismissSection _dismiss;
     private readonly HeroSection[] _sections;
+    private readonly VBoxContainer _page = new();
     private readonly HBoxContainer _heroStrip = new();
     private readonly TabContainer _tabs = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private readonly Label _biography = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -57,7 +62,8 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         _adventure = new AdventureSpellsSection(this);
         _army = new HeroArmySection(this);
         _machines = new WarMachineSlotsSection(this);
-        _sections = [_header, _card, _gear, _skills, _spells, _adventure, _army, _machines];
+        _dismiss = new HeroDismissSection(this);
+        _sections = [_header, _card, _gear, _skills, _spells, _adventure, _army, _machines, _dismiss];
     }
 
     public event Action? Closed;
@@ -69,6 +75,12 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
     public event Action<HeroId, MapObjectId>? EavesdropReopened;
 
     public HeroId? CurrentHero => Visible ? _hero : null;
+
+    /// <summary>Whether a window covers the screen (the ledger reopened over it, the game menu): its keys and focus are left alone.</summary>
+    public Func<bool>? IsCovered { get; set; }
+
+    /// <summary>Repeats a refusal or note on the status bar (ADR-204), where the screen's own line may be out of the eye's way; the HUD sets it.</summary>
+    public Action<string>? Announce { get; set; }
 
     GameSession IHeroSectionHost.Session => _session;
 
@@ -83,12 +95,11 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         OffsetBottom = -StatusBar.Height; // the status bar stays in sight below (ADR-204)
         OffsetTop = ResourceTopBar.Height; // and the top bar above (ADR-309)
         this.UseOpaqueBackground(UiSpacing.Padding);
-        var page = new VBoxContainer();
-        page.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        AddChild(page);
-        page.AddChild(TitleRow());
-        page.AddChild(Columns());
-        page.AddChild(BottomRow());
+        _page.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        AddChild(_page);
+        _page.AddChild(TitleRow());
+        _page.AddChild(Columns());
+        _page.AddChild(BottomRow());
         Visible = false;
 
         // Whether the hero is still the current player's, and the strip of heroes.
@@ -97,12 +108,13 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
             .On<HeroDefeated>(session.Events)
             .On<HeroDismissed>(session.Events);
         this.SubscribeWhileInTree<RelicReady>(session.Events, e =>
-            _status.Text = $"All pieces of {_session.State.Artifacts.Get(e.Relic).Name} are worn: press Join to assemble it.");
+            ((IHeroSectionHost)this).ShowStatus($"All pieces of {_session.State.Artifacts.Get(e.Relic).Name} are worn: press Join to assemble it."));
         foreach (var section in _sections)
         {
             section.Watch(session.Events);
         }
 
+        _army.Strip.KeysAllowed = KeysOn; // Delete too stays off under the game menu or the ledger
         _card.Card.LevelUpRequested += _ => Close(); // the level-up question waits over the map
     }
 
@@ -111,7 +123,12 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         _hero = hero;
         _army.Bars.Picked = null;
         _gear.Reset();
-        _status.Text = "";
+        ((IHeroSectionHost)this).ShowStatus("");
+        if (IsInsideTree() && GetViewport().GuiGetFocusOwner() is { } owner && !IsAncestorOf(owner))
+        {
+            owner.ReleaseFocus(); // Enter or Space must not press the map's button that opened the screen, now behind it
+        }
+
         Refresh();
     }
 
@@ -126,28 +143,64 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         }
     }
 
+    /// <summary>
+    /// The focus keys (Tab, Shift + Tab, the arrows, the d-pad), ahead of the GUI: the order is chained afresh, as a section rebuilds its controls
+    /// alone, and a focus outside the screen (the map's button that opened it, or none) comes to the screen's first control.
+    /// </summary>
+    public override void _Input(InputEvent @event)
+    {
+        if (KeysOn() && FocusOrder.IsFocusKey(@event) && FocusOrder.Enter(this, ChainFocus(), @event))
+        {
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    /// <summary>The controller's buttons (ADR-304) go where the keys go.</summary>
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event is InputEventJoypadButton)
+        {
+            _UnhandledKeyInput(@event);
+        }
+    }
+
     public override void _UnhandledKeyInput(InputEvent @event)
     {
-        if (!Visible || @event is not InputEventKey { Pressed: true, Keycode: Key.Escape })
+        if (!KeysOn())
         {
             return;
         }
 
-        // Escape drops what is picked, else closes.
-        if (_gear.Unpick())
+        var handled = true;
+        if (HeroScreenKeys.Pressed(@event, HeroKey.Back))
         {
-            _status.Text = "";
+            Back();
         }
-        else if (_army.Bars.Picked is not null)
-        {
-            _army.Bars.Picked = null;
-        }
-        else
+        else if (HeroScreenKeys.Pressed(@event, HeroKey.Close))
         {
             Close();
         }
+        else if (HeroScreenKeys.Pressed(@event, HeroKey.PreviousHero))
+        {
+            Step(-1);
+        }
+        else if (HeroScreenKeys.Pressed(@event, HeroKey.NextHero))
+        {
+            Step(1);
+        }
+        else if (HeroScreenKeys.Pressed(@event, HeroKey.NextTab))
+        {
+            NextTab();
+        }
+        else
+        {
+            handled = false;
+        }
 
-        GetViewport().SetInputAsHandled();
+        if (handled)
+        {
+            GetViewport().SetInputAsHandled();
+        }
     }
 
     public override void _Notification(int what)
@@ -160,6 +213,53 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         else if (what == NotificationDragEnd)
         {
             _gear.DragChanged(null);
+        }
+    }
+
+    /// <summary>The screen's keys act: it shows, uncovered, with no question open and no text field (the LAN chat line) holding the focus.</summary>
+    private bool KeysOn() =>
+        Visible && !ConfirmDialog.AnyOpen && IsCovered?.Invoke() != true && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit);
+
+    /// <summary>
+    /// The focus order: the controls that take the focus in tree order, the title row, the three columns, then the bottom row. The hero strip
+    /// stays out ([ and ] step through the heroes): its buttons are made anew whenever a hero opens.
+    /// </summary>
+    private List<Control> ChainFocus()
+    {
+        var chain = FocusOrder.Focusable(_page).Where(c => c is not BaseButton { Disabled: true } && c.GetParent() != _heroStrip).ToList();
+        FocusOrder.Chain(chain);
+        return chain;
+    }
+
+    /// <summary>Escape: drops what is picked (an artifact, then a stack), else closes.</summary>
+    private void Back()
+    {
+        if (_gear.Unpick())
+        {
+            ((IHeroSectionHost)this).ShowStatus("");
+        }
+        else if (_army.Bars.Picked is not null)
+        {
+            _army.Bars.Picked = null;
+        }
+        else
+        {
+            Close();
+        }
+    }
+
+    /// <summary>Ctrl + Tab: the next tab that shows (Skills, Spells, Biography when the hero has one), round.</summary>
+    private void NextTab()
+    {
+        var count = _tabs.GetTabCount();
+        for (var step = 1; step < count; step++)
+        {
+            var index = (_tabs.CurrentTab + step) % count;
+            if (!_tabs.IsTabHidden(index))
+            {
+                _tabs.CurrentTab = index;
+                return;
+            }
         }
     }
 
@@ -177,13 +277,13 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
 
     bool IHeroSectionHost.RunAll(IReadOnlyList<GameCommand> commands)
     {
-        _status.Text = "";
+        ((IHeroSectionHost)this).ShowStatus("");
         foreach (var command in commands)
         {
             var result = _session.Execute(command);
             if (!result.IsAccepted)
             {
-                _status.Text = $"Refused: {result.Error}";
+                ((IHeroSectionHost)this).ShowStatus($"Refused: {result.Error}");
                 return false;
             }
         }
@@ -191,7 +291,14 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         return true;
     }
 
-    void IHeroSectionHost.ShowStatus(string text) => _status.Text = text;
+    void IHeroSectionHost.ShowStatus(string text)
+    {
+        _status.Text = text;
+        if (Visible)
+        {
+            Announce?.Invoke(text); // a cleared line clears the bar too, so no picking hint or refusal outlives its moment; a hidden screen keeps off it
+        }
+    }
 
     /// <summary>A column's frame: a panel drawn by the shader (ADR-310), the flat box in high contrast.</summary>
     private static PanelContainer Frame(Control content)
@@ -210,6 +317,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", UiSpacing.Gap);
         var previous = new Button { Text = "Previous hero" }.WithIcon(UiIcon.ArrowLeft);
+        previous.SetMeta(UiIcons.StatusLabelMeta, HeroScreenKeys.Hint(HeroKey.PreviousHero));
         previous.Pressed += () => Step(-1);
         row.AddChild(previous);
         row.AddChild(_header.Crest);
@@ -233,9 +341,15 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         _heroStrip.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         row.AddChild(_heroStrip);
         var next = new Button { Text = "Next hero" }.WithIcon(UiIcon.ArrowRight);
+        next.SetMeta(UiIcons.StatusLabelMeta, HeroScreenKeys.Hint(HeroKey.NextHero));
         next.Pressed += () => Step(1);
         row.AddChild(next);
-        row.AddChild(Screens.CloseButton(Close));
+        row.AddChild(new Control { CustomMinimumSize = new Vector2(UiSpacing.Section, 0), MouseFilter = MouseFilterEnum.Ignore }); // set apart
+        _dismiss.Button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        row.AddChild(_dismiss.Button);
+        var close = Screens.CloseButton(Close);
+        close.SetMeta(UiIcons.StatusLabelMeta, $"Close ({HeroScreenKeys.All[HeroKey.Close].Key}, Escape)");
+        row.AddChild(close);
         return row;
     }
 
@@ -271,6 +385,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         spells.AddChild(_adventure.Row);
         _tabs.AddChild(Scrolled("Spells", spells));
         _tabs.AddChild(Scrolled("Biography", _biography));
+        _tabs.GetTabBar().TooltipText = $"Skills, spells and biography ({HeroScreenKeys.Hint(HeroKey.NextTab)})";
         var right = Frame(_tabs);
         right.CustomMinimumSize = new Vector2(480, 0);
         columns.AddChild(right);
@@ -389,5 +504,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         {
             section.Show(hero);
         }
+
+        ChainFocus();
     }
 }

@@ -299,12 +299,12 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
   caravans coming, the governor's discount). The bottom bar has the town's
   crest with its governor, the garrison and visiting hero as [army rows](#camera-and-ui) with the swap or garrison button between them
   and the action strip under them (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack), Upgrade all
-  and Swap (Upgrade all and Dismiss ask first), the daily income,
+  Swap and Exchange (the garrison hero and the visitor trade on the exchange screen, HXS-6; Upgrade all and Dismiss ask first), the daily income,
   next Monday's growth (each line's parts in its tooltip: base, fort, artifacts, growth building, Grail; next week's event is drawn on
   Monday) and the date.
 - **Windows**: one at a time over the dimmed main area, as large as it; Escape closes it, a second Escape leaves the town. B, R,
   G, V, M, S, F and C open the Hall, Recruitment, the Mage guild, the Tavern, the Marketplace, the Blacksmith, the Fort and the Caravan; U
-  is Upgrade all, H the visiting hero's screen, Space swaps the heroes.
+  is Upgrade all, H the visiting hero's screen, Space swaps the heroes, X opens their exchange.
   - **Hall**: the buildings in columns by kind (Core, Military, Magic, Dwellings, Unique; the `kind` column of `buildings.csv`) as tiles
     with their state by frame and symbol, the requirements drawn as lines between them; hovering a tile lights its chain of requirements
     and dims the rest. The dwellings stand as the 7-of-9 block, a column per tier. A click selects a tile for the card below: the next

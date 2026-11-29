@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Events;
@@ -15,42 +16,54 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// bonus in the tooltip, Join and Take apart), Take off all, and the <see cref="BackpackGrid"/>. ADR-162's moves stay: drag an artifact onto the
 /// doll or into the backpack. A click picks an artifact, and a click on a place that takes it moves it there; while one is picked or dragged, the
 /// place it goes to is ringed (the first free place of its slot, else the first, which the core replaces) and the rest dim. A double click
-/// puts a carried artifact on or takes a worn one off. A click on an empty doll place filters the backpack to its slot. While a question waits
+/// (or Enter on a focused one) puts a carried artifact on or takes a worn one off. A click on an empty doll place filters the backpack to its slot. While a question waits
 /// (a level-up) nothing is picked: the core would refuse every move. A carried artifact's tooltip says what putting it on would change (<see cref="ArtifactWearPreview"/>),
 /// a relic's piece how many of its pieces are worn.
+/// <para>
+/// On the exchange screen each hero has one, paired (<see cref="Partner"/>): one artifact is picked at a time over both, and the other hero's
+/// doll and backpack take it too (<see cref="GiveArtifactCommand"/>: onto its doll where the core puts it, a full slot's artifact going to its
+/// backpack, or into its backpack). Each artifact's hover badge (<see cref="Arrow"/>) gives it across, worn where the other hero's slot is free,
+/// else carried; with Shift, carried (HXS-4).
+/// </para>
 /// </summary>
 internal sealed class HeroGearSection : HeroSection
 {
+    private const string WaitingText = "A question waits: answer it first (a level-up: Open on the card).";
+
     private Pick? _pick;
 
     /// <summary>The artifact the last click picked or dropped, if that click sent no command: the one a double click may then move.</summary>
     private ArtifactInHand? _clicked;
 
-    public HeroGearSection(IHeroSectionHost panel)
+    /// <param name="tile">The side of the doll's and the backpack's tiles: the exchange screen's are smaller.</param>
+    public HeroGearSection(IHeroSectionHost panel, int tile = ArtifactTile.DefaultSize)
         : base(panel)
     {
-        foreach (var (_, tile) in Doll.Places)
+        Doll = new PaperDoll(tile);
+        Backpack = new BackpackGrid(tile: tile);
+        foreach (var (_, dollTile) in Doll.Places)
         {
-            var on = tile;
+            var on = dollTile;
             on.Pressed += () => ClickDoll(on);
-            on.GuiInput += e => DoubleClick(e, on, worn: true);
+            on.GuiInput += e => TileInput(e, on, worn: true);
             on.WithArtifactDrag(() => Held(on, worn: true), item => DollTakes(item, Doll.PlaceOf(on)), item => Drop(item, toDoll: true))
                 .WithInfo(detailed => on.Artifact is { } artifact ? InfoSheets.Artifact(State, artifact.Id, detailed) : null);
         }
 
-        foreach (var tile in Backpack.Tiles)
+        foreach (var cellTile in Backpack.Tiles)
         {
-            var cell = tile;
+            var cell = cellTile;
             cell.Pressed += () => ClickBackpack(cell);
-            cell.GuiInput += e => DoubleClick(e, cell, worn: false);
+            cell.GuiInput += e => TileInput(e, cell, worn: false);
             cell.WithArtifactDrag(() => Held(cell, worn: false), BackpackTakes, item => Drop(item, toDoll: false))
                 .WithInfo(detailed => cell.Artifact is { } artifact ? InfoSheets.Artifact(State, artifact.Id, detailed) : null);
         }
 
         // Let go anywhere on the figure or the grid: the figure puts a carried artifact on, the grid takes a worn one off.
-        Doll.WithArtifactDrag(() => null, item => Shown is { } hero && TargetOf(hero, item) is not null, item => Drop(item, toDoll: true));
+        Doll.WithArtifactDrag(() => null, item => Shown is { } hero && DollTarget(hero, item) is not null, item => Drop(item, toDoll: true));
         Backpack.WithArtifactDrag(() => null, BackpackTakes, item => Drop(item, toDoll: false));
-        Backpack.ViewChanged += () => ShowMarks(_pick?.Item);
+        Backpack.ViewChanged += () => ShowMarks(PickedItem);
+        Backpack.TilesShown += ShowBackpackBadges;
         TakeOffAll.Pressed += () =>
         {
             if (Shown is { } hero)
@@ -61,9 +74,9 @@ internal sealed class HeroGearSection : HeroSection
         };
     }
 
-    public PaperDoll Doll { get; } = new();
+    public PaperDoll Doll { get; }
 
-    public BackpackGrid Backpack { get; } = new();
+    public BackpackGrid Backpack { get; }
 
     /// <summary>Under the figure: each relic and set the hero has pieces of.</summary>
     public VBoxContainer Relics { get; } = new();
@@ -71,14 +84,27 @@ internal sealed class HeroGearSection : HeroSection
     /// <summary>Takes off everything worn into the backpack (<see cref="UnequipAllCommand"/>).</summary>
     public Button TakeOffAll { get; } = new() { Text = "Take off all" };
 
+    /// <summary>The exchange's other hero's gear (ADR-407): picks and drags cross to it, and the hover badges give to it. Null on the hero screen.</summary>
+    public HeroGearSection? Partner { get; set; }
+
+    /// <summary>The hover badge's arrow, pointing to the <see cref="Partner"/>'s hero.</summary>
+    public string Arrow { get; set; } = "→";
+
     /// <summary>Whether an artifact is picked.</summary>
     public bool HasPick => _pick is not null;
 
     protected override Node Anchor => Doll;
 
+    /// <summary>The artifact picked on this side or the partner's.</summary>
+    private ArtifactInHand? PickedItem => _pick?.Item ?? Partner?._pick?.Item;
+
+    /// <summary>The exchange's other hero, while both are shown.</summary>
+    private Hero? Other => Partner?.Shown;
+
     public override void Show(Hero hero)
     {
         Doll.Show(State, hero, artifact => Details(hero, artifact, carried: false));
+        ShowDollBadges(hero);
         Backpack.Show(State, hero, artifact => Details(hero, artifact, carried: true));
         // The pick goes when its artifact is no longer where it was picked.
         var backpack = hero.Artifacts.Backpack;
@@ -87,16 +113,17 @@ internal sealed class HeroGearSection : HeroSection
                 : pick.Index is not { } index || index >= backpack.Count || backpack[index] != pick.Item.Id)))
         {
             _pick = null;
+            Partner?.ShowMarks(null); // it marked the places of its hero that took the pick
         }
 
-        ShowMarks(_pick?.Item);
+        ShowMarks(PickedItem);
         ShowRelics(hero);
         var worn = hero.Artifacts.AllWorn.Count();
         TakeOffAll.Disabled = worn == 0;
         TakeOffAll.TooltipText = worn == 0 ? $"{hero.Name} wears nothing." : $"Take off all {worn} worn artifacts into the backpack";
     }
 
-    /// <summary>Drops what is picked; whether something was.</summary>
+    /// <summary>Drops what is picked on this side; whether something was.</summary>
     public bool Unpick()
     {
         if (_pick is null)
@@ -106,6 +133,7 @@ internal sealed class HeroGearSection : HeroSection
 
         _pick = null;
         ShowMarks(null);
+        Partner?.ShowMarks(null);
         return true;
     }
 
@@ -118,23 +146,28 @@ internal sealed class HeroGearSection : HeroSection
     }
 
     /// <summary>A drag began (the artifact dragged) or ended (null): the places that take it are marked, then the pick's again.</summary>
-    public void DragChanged(ArtifactInHand? dragged) => ShowMarks(dragged ?? _pick?.Item);
+    public void DragChanged(ArtifactInHand? dragged) => ShowMarks(dragged ?? PickedItem);
 
     protected override void Subscribe(RefreshScheduler refresh, IEventSubscriber events) => OnArtifacts(refresh, events);
 
-    /// <summary>A question waits (a level-up): the core refuses every move until it is answered.</summary>
-    private bool Waiting => State.PendingDecision is not null;
+    /// <summary>A question waits (a level-up): the core refuses every move until it is answered. The exchange's own question lets them through.</summary>
+    private bool Waiting => State.PendingDecision is not null and not HeroExchangeDecision;
+
+    /// <summary>Whether <paramref name="item"/> is the exchange's other hero's.</summary>
+    private bool FromOther(ArtifactInHand item) => Other is { } other && item.Hero == other.Id;
 
     private (ArtifactInHand Item, string Name)? Held(ArtifactTile tile, bool worn) =>
         tile.Artifact is { } artifact && Shown is { } hero ? (new ArtifactInHand(hero.Id, artifact.Id, worn), artifact.Name) : null;
 
     /// <summary>
-    /// The doll place a carried artifact of <paramref name="hero"/> goes to when put on: its slot's first free place, else the first (the
-    /// core takes off the slot's first worn artifact); none when it cannot be worn or a question waits.
+    /// The doll place an artifact goes to on <paramref name="hero"/>: its own carried one put on, or the other hero's given to be worn. It is the
+    /// slot's first free place, else the first (the core takes off the slot's first worn artifact); none when it cannot be worn or a question waits.
     /// </summary>
-    private DollPlace? TargetOf(Hero hero, ArtifactInHand item)
+    private DollPlace? DollTarget(Hero hero, ArtifactInHand item)
     {
-        if (item.Worn || item.Hero != hero.Id || Waiting || !ArtifactWearPreview.Of(State, hero, item.Id).CanWear)
+        var mine = item.Hero == hero.Id;
+        if (Waiting || (mine ? item.Worn || !ArtifactWearPreview.Of(State, hero, item.Id).CanWear
+                : !FromOther(item) || !ArtifactWearPreview.Of(State, hero, item.Id, fromOtherHero: true).CanWear))
         {
             return null;
         }
@@ -152,32 +185,64 @@ internal sealed class HeroGearSection : HeroSection
         return places.Count > 0 ? places[0].Place : null;
     }
 
-    /// <summary>A carried artifact onto the place it goes to.</summary>
-    private bool DollTakes(ArtifactInHand item, DollPlace place) => Shown is { } hero && TargetOf(hero, item) == place;
+    /// <summary>An artifact onto the place it goes to.</summary>
+    private bool DollTakes(ArtifactInHand item, DollPlace place) => Shown is { } hero && DollTarget(hero, item) == place;
 
-    /// <summary>A worn artifact of the shown hero into the backpack, when it has room.</summary>
+    /// <summary>A worn artifact of the shown hero, or any of the exchange's other hero, into the backpack when it has room.</summary>
     private bool BackpackTakes(ArtifactInHand item) =>
-        item.Worn && Shown is { } hero && item.Hero == hero.Id && !hero.Artifacts.BackpackFull && !Waiting;
+        Shown is { } hero && !hero.Artifacts.BackpackFull && !Waiting && (item.Hero == hero.Id ? item.Worn : FromOther(item));
 
     private void Drop(ArtifactInHand item, bool toDoll)
     {
-        if (Shown is not { } hero || item.Hero != hero.Id || item.Worn != !toDoll)
+        if (Shown is not { } hero)
+        {
+            return;
+        }
+
+        var player = State.CurrentPlayer.Id;
+        if (item.Hero != hero.Id)
+        {
+            if (FromOther(item))
+            {
+                Unpick();
+                Partner?.Unpick();
+                _clicked = null;
+                Run(new GiveArtifactCommand(player, item.Hero, item.Id, hero.Id, item.Worn, Wear: toDoll));
+            }
+
+            return;
+        }
+
+        if (item.Worn == toDoll)
         {
             return;
         }
 
         Unpick();
         _clicked = null;
-        var player = State.CurrentPlayer.Id;
         Run(toDoll ? new EquipArtifactCommand(player, hero.Id, item.Id) : new UnequipArtifactCommand(player, hero.Id, item.Id));
     }
 
     /// <summary>
-    /// A double click puts a carried artifact on, or takes a worn one off: the artifact the first click picked or dropped, still on this tile.
-    /// When the first click moved something, the second is a plain click.
+    /// Enter (A on the controller) on a focused artifact puts it on, or takes it off, at once (ADR-407's keys); a click still picks. A double
+    /// click does the same: to the artifact the first click picked or dropped, still on this tile. When the first click moved something, the
+    /// second is a plain click.
     /// </summary>
-    private void DoubleClick(InputEvent @event, ArtifactTile tile, bool worn)
+    private void TileInput(InputEvent @event, ArtifactTile tile, bool worn)
     {
+        if (@event is not InputEventMouseButton && @event.IsActionPressed("ui_accept") && Held(tile, worn) is { } focused)
+        {
+            tile.AcceptEvent(); // the button does not pick it too
+            if (Waiting)
+            {
+                Panel.ShowStatus(WaitingText);
+                return;
+            }
+
+            Drop(focused.Item, toDoll: !worn);
+            return;
+        }
+
         if (@event is InputEventMouseButton { Pressed: true, DoubleClick: true, ButtonIndex: MouseButton.Left } && Held(tile, worn) is { } held
             && held.Item == _clicked)
         {
@@ -187,8 +252,8 @@ internal sealed class HeroGearSection : HeroSection
     }
 
     /// <summary>
-    /// A click on a doll place: a picked carried artifact goes on where the place takes it; else the place's artifact is picked (again: dropped);
-    /// an empty place filters the backpack to its slot (again: all).
+    /// A click on a doll place: a picked artifact goes on where the place takes it (the own carried one, or the other hero's); else the place's
+    /// artifact is picked (again: dropped); an empty place filters the backpack to its slot (again: all).
     /// </summary>
     private void ClickDoll(ArtifactTile tile)
     {
@@ -198,9 +263,9 @@ internal sealed class HeroGearSection : HeroSection
         }
 
         var place = Doll.PlaceOf(tile);
-        if (_pick is { Item.Worn: false } carried && DollTakes(carried.Item, place))
+        if (PickedItem is { } picked && DollTakes(picked, place))
         {
-            Drop(carried.Item, toDoll: true);
+            Drop(picked, toDoll: true);
             return;
         }
 
@@ -211,12 +276,16 @@ internal sealed class HeroGearSection : HeroSection
         }
 
         Unpick();
+        Partner?.Unpick();
         _clicked = null;
         Backpack.Filter = Backpack.Filter == place.Slot ? null : place.Slot;
         Panel.ShowStatus(Backpack.Filter is { } slot ? $"The backpack shows the {slot} artifacts: click the slot again for all." : "The backpack shows every artifact.");
     }
 
-    /// <summary>A click on a backpack cell: a picked worn artifact is taken off; else the cell's artifact is picked (again: dropped).</summary>
+    /// <summary>
+    /// A click on a backpack cell: a picked worn artifact is taken off, the other hero's picked one carried; else the cell's artifact is picked
+    /// (again: dropped).
+    /// </summary>
     private void ClickBackpack(ArtifactTile tile)
     {
         if (Shown is not { } hero)
@@ -224,9 +293,9 @@ internal sealed class HeroGearSection : HeroSection
             return;
         }
 
-        if (_pick is { Item.Worn: true } worn)
+        if (PickedItem is { } picked && (picked.Hero != hero.Id || picked.Worn))
         {
-            Drop(worn.Item, toDoll: false);
+            Drop(picked, toDoll: false);
             return;
         }
 
@@ -244,10 +313,11 @@ internal sealed class HeroGearSection : HeroSection
     private void Toggle(Pick pick, ArtifactDefinition artifact)
     {
         _clicked = pick.Item;
+        Partner?.Unpick(); // one pick over both heroes
         if (Waiting)
         {
             Unpick();
-            Panel.ShowStatus("A question waits: answer it first (a level-up: Open on the card).");
+            Panel.ShowStatus(WaitingText);
             return;
         }
 
@@ -259,15 +329,20 @@ internal sealed class HeroGearSection : HeroSection
 
         _pick = pick;
         ShowMarks(pick.Item);
+        Partner?.ShowMarks(pick.Item);
+        var across = Other is { } other ? $", or a place of {other.Name}'s to give it" : "";
         Panel.ShowStatus(pick.Item.Worn
-            ? $"{artifact.Name} picked: click the backpack to take it off, or double click it."
-            : $"{artifact.Name} picked: click a ringed slot to put it on, or double click it.");
+            ? $"{artifact.Name} picked: click the backpack to take it off, or double click it{across}."
+            : $"{artifact.Name} picked: click a ringed slot to put it on, or double click it{across}.");
     }
 
-    /// <summary>The places that take <paramref name="item"/> ringed, the rest dimmed, the picked artifact's own place ringed white; null: none.</summary>
+    /// <summary>
+    /// The places that take <paramref name="item"/> ringed, the rest dimmed, the picked artifact's own place ringed white; null: none. The other
+    /// hero's artifact rings the place it would be worn in and the backpack.
+    /// </summary>
     private void ShowMarks(ArtifactInHand? item)
     {
-        if (item is null || Shown is not { } hero || item.Hero != hero.Id)
+        if (item is null || Shown is not { } hero || (item.Hero != hero.Id && !FromOther(item)))
         {
             Doll.Mark(null);
             Backpack.Mark(null);
@@ -275,7 +350,14 @@ internal sealed class HeroGearSection : HeroSection
         }
 
         var pick = _pick?.Item == item ? _pick : null;
-        if (item.Worn)
+        if (item.Hero != hero.Id)
+        {
+            var place = DollTarget(hero, item);
+            var carries = BackpackTakes(item);
+            Doll.Mark(p => p == place ? DropMark.Takes : DropMark.Dimmed);
+            Backpack.Mark(_ => carries ? DropMark.Takes : DropMark.Dimmed);
+        }
+        else if (item.Worn)
         {
             var takes = BackpackTakes(item);
             Doll.Mark(place => pick?.Place == place ? DropMark.Picked : DropMark.Dimmed);
@@ -283,10 +365,55 @@ internal sealed class HeroGearSection : HeroSection
         }
         else
         {
-            var target = TargetOf(hero, item);
+            var target = DollTarget(hero, item);
             Doll.Mark(place => place == target ? DropMark.Takes : DropMark.Dimmed);
             Backpack.Mark(place => pick is not null && place.Index == pick.Index ? DropMark.Picked : DropMark.Dimmed);
         }
+    }
+
+    /// <summary>The worn artifacts' hover badges, on the exchange screen.</summary>
+    private void ShowDollBadges(Hero hero)
+    {
+        foreach (var (_, tile) in Doll.Places)
+        {
+            Badge(hero, tile, worn: true);
+        }
+    }
+
+    /// <summary>The shown backpack page's hover badges, on the exchange screen (again after each page, sort and filter).</summary>
+    private void ShowBackpackBadges()
+    {
+        if (Shown is not { } hero)
+        {
+            return;
+        }
+
+        foreach (var tile in Backpack.Tiles)
+        {
+            Badge(hero, tile, worn: false);
+        }
+    }
+
+    /// <summary>
+    /// The badge giving <paramref name="tile"/>'s artifact to the other hero (HXS-4): worn where its slot is free, else carried; with Shift,
+    /// carried.
+    /// </summary>
+    private void Badge(Hero hero, ArtifactTile tile, bool worn)
+    {
+        if (Other is not { } other || tile.Artifact is not { } artifact)
+        {
+            return;
+        }
+
+        var (from, to, id) = (hero.Id, other.Id, artifact.Id);
+        tile.SetBadge(Arrow, $"Give it to {other.Name}: worn where the slot is free, else carried (Shift: into the backpack)", shift =>
+        {
+            Unpick();
+            Partner?.Unpick();
+            _clicked = null;
+            var preview = ArtifactWearPreview.Of(State, State.GetHero(to), id, fromOtherHero: true);
+            Run(new GiveArtifactCommand(State.CurrentPlayer.Id, from, id, to, worn, Wear: !shift && preview.CanWear && preview.TakesOff is null));
+        });
     }
 
     /// <summary>

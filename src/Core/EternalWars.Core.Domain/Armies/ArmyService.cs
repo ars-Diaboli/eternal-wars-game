@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
@@ -39,8 +40,10 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
             throw new CommandRefusedException("Stacks move between heroes only while their exchange is open.");
         }
 
-        if (from == to && state.PendingDecision is not null and not HeroExchangeDecision)
+        if (from == to && state.PendingDecision is not null
+            && !(state.PendingDecision is HeroExchangeDecision open && (open.Hero == from.Id || open.Other == from.Id)))
         {
+            // A hero outside the open exchange waits like the rest of the map.
             throw new CommandRefusedException("Resolve the pending decision first.");
         }
 
@@ -119,11 +122,8 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
     internal void GiveWarMachines(PlayerId player, HeroId fromHeroId, HeroId toHeroId)
     {
         var (from, to) = ExchangePair(player, fromHeroId, toHeroId);
+        Refuse(ExchangeTransferPreview.MachinesRefusal(from, to));
         var machines = from.WarMachines.Where(m => !to.WarMachines.Contains(m)).Order().ToList();
-        if (machines.Count == 0)
-        {
-            throw new CommandRefusedException(from.WarMachines.Count == 0 ? $"{from.Name} has no war machine." : $"{to.Name} already has every machine {from.Name} has.");
-        }
 
         foreach (var machine in machines)
         {
@@ -184,19 +184,8 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
     private (Hero From, Hero To) ExchangePair(PlayerId player, HeroId fromHeroId, HeroId toHeroId)
     {
         // A garrison hero trades its machines in its town's exchange (HXS-6).
-        var from = state.GetHero(fromHeroId);
-        var to = state.GetHero(toHeroId);
-        if (from.Owner != player || to.Owner != player)
-        {
-            throw new CommandRefusedException("Both heroes must belong to the player.");
-        }
-
-        if (from == to || state.PendingDecision is not HeroExchangeDecision exchange || !IsBetween(exchange, from.Id, to.Id))
-        {
-            throw new CommandRefusedException("War machines change hands only while the exchange of the two heroes is open.");
-        }
-
-        return (from, to);
+        Refuse(ExchangeTransferPreview.MachinePair(state, player, fromHeroId, toHeroId));
+        return (state.GetHero(fromHeroId), state.GetHero(toHeroId));
     }
 
     /// <summary>Dismisses a stack of an own hero or an own town's garrison for good (ADR-296, <see cref="StackDismissal"/>).</summary>

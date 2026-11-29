@@ -49,6 +49,7 @@ public partial class ExchangePanel : PanelContainer
             ArmyOf = key => ArmyOf((HeroId)key),
             Other = key => Across((HeroId)key),
             Dismisses = false, // the exchange's question refuses it, and a revert would bring the stack back
+            NoDismissal = "No stack is dismissed during an exchange: end it first.",
             Status = text => _status.Text = text,
         };
         _bars.PickChanged += () =>

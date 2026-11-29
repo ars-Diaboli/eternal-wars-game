@@ -18,6 +18,8 @@ using EternalWars.Godot.Shared.Towns;
 using EternalWars.Godot.UI;
 using EternalWars.Godot.UI.Battle;
 using EternalWars.Godot.UI.Hud;
+using EternalWars.Godot.UI.Hud.ExchangeScreen;
+using EternalWars.Godot.UI.Hud.HeroScreen;
 using EternalWars.Godot.UI.Hud.TownScreen;
 using EternalWars.Godot.UI.Setup;
 using Godot;
@@ -102,6 +104,8 @@ public partial class Main : Node3D
         UiFonts.Pairing = LaunchArguments.Fonts == "b" ? FontPairing.MarcellusFira : FontPairing.CinzelAlegreya; // the owner's pick (ADR-294)
         UiTheme.Apply(); // the shared margins and gaps (ADR-163), the look (ADR-191) and the fonts (ADR-294)
         TownScreenKeys.AddToInputMap(); // the town screen's keys (ADR-294)
+        HeroScreenKeys.AddToInputMap(); // the hero screen's (ADR-407)
+        ExchangeScreenKeys.AddToInputMap(); // the exchange screen's (ADR-407)
         AddChild(new TouchInput()); // a touch screen as the mouse: a long press opens the information window (ADR-190)
         _budget.Visible = _budget.LogNumbers = LaunchArguments.Budget; // the rendering budget, F3 (ADR-308)
         _budget.Showing = BattleShown; // the budget log names the battle scene
@@ -767,6 +771,7 @@ public partial class Main : Node3D
         _hud.StackInfoRequested += _mapInput.ShowStackInfo;
         _hud.SpellAimed += _mapInput.Aim;
         _hud.MenuRequested += _menu.Toggle;
+        _hud.MenuOpen = () => _menu.Visible;
         _screens.ShowHud(_hud);
     }
 }

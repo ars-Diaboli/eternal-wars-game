@@ -65,8 +65,8 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel) : HeroSectio
             .On<HeroLeveledUp>(events)
             .On<PandorasBoxOpened>(events);
 
-    /// <summary>A skill's icon (its initials until drawn) in a slot frame, its pips under it.</summary>
-    private static Control Tile(Hero hero, SkillDefinition skill)
+    /// <summary>A skill's icon (its initials until drawn) in a slot frame of <paramref name="iconSize"/>, its pips under it.</summary>
+    internal static Control Tile(Hero hero, SkillDefinition skill, int iconSize = IconSize)
     {
         var id = skill.Id;
         var level = hero.SkillLevelOf(id);
@@ -77,9 +77,9 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel) : HeroSectio
         tile.TooltipText = $"{skill.Name}: {level} of {skill.MaxLevel}" + (added > 0 ? $" (learned {learned}, +{added} from artifacts)" : "") + $"\n{skill.Description}";
         tile.SetMeta(AutoInput.LabelMeta, skill.Name);
 
-        var frame = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Pass, CustomMinimumSize = new Vector2(IconSize + 8, IconSize + 8) };
+        var frame = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Pass, CustomMinimumSize = new Vector2(iconSize + 8, iconSize + 8) };
         frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));
-        frame.AddChild(HeroIcons.Skill(id, IconSize) is { } texture
+        frame.AddChild(HeroIcons.Skill(id, iconSize) is { } texture
             ? new TextureRect { Texture = texture, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = Control.MouseFilterEnum.Pass }
             : new Label
             {
@@ -102,15 +102,7 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel) : HeroSectio
             return row;
         }
 
-        var icon = specialty.Kind switch
-        {
-            SpecialtyKind.Skill => HeroIcons.Skill(specialty.Target, HeroIcons.SkillSize),
-            SpecialtyKind.Spell => SpellIcons.Get(specialty.Target, HeroIcons.SkillSize),
-            _ => Enum.TryParse<Core.Domain.Economy.ResourceType>(specialty.Target, ignoreCase: true, out var resource)
-                ? ResourceIcons.Get(resource, HeroIcons.SkillSize)
-                : null,
-        };
-        if (icon is not null)
+        if (SpecialtyIcon(specialty, HeroIcons.SkillSize) is { } icon)
         {
             row.AddChild(new TextureRect
             {
@@ -133,6 +125,16 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel) : HeroSectio
         row.TooltipText = $"Specialty: {text}";
         return row;
     }
+
+    /// <summary>The specialty's icon: its skill's, spell's or resource's; null for a creature's or one without art.</summary>
+    internal static Texture2D? SpecialtyIcon(HeroSpecialty specialty, int size) => specialty.Kind switch
+    {
+        SpecialtyKind.Skill => HeroIcons.Skill(specialty.Target, size),
+        SpecialtyKind.Spell => SpellIcons.Get(specialty.Target, size),
+        _ => Enum.TryParse<Core.Domain.Economy.ResourceType>(specialty.Target, ignoreCase: true, out var resource)
+            ? ResourceIcons.Get(resource, size)
+            : null,
+    };
 }
 
 /// <summary>A skill's level as pips: the learned levels bright, the levels artifacts add warm, the rest up to the skill's highest as rings.</summary>

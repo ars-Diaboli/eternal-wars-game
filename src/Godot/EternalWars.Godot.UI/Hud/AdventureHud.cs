@@ -44,6 +44,7 @@ public partial class AdventureHud : CanvasLayer
     private ObjectServicePanel _serviceScreen = null!;
     private ThievesGuildPanel _guildScreen = null!;
     private AdventureIntelPanel _intelScreen = null!;
+    private Control? _exchangeScreen; // the exchange screen, while playing (not in the replay viewer)
 
     public AdventureHud()
     {
@@ -645,6 +646,9 @@ public partial class AdventureHud : CanvasLayer
     /// <summary>The Menu action button (F10): the app opens or closes its game menu.</summary>
     public event Action? MenuRequested;
 
+    /// <summary>Whether the app's game menu (F10) is open over the screens: the hero and exchange screens' keys stay off under it.</summary>
+    public Func<bool>? MenuOpen { get; set; }
+
     /// <summary>The hero the app selected (on the map or in the list): the list shows it, the hero, spell book and dig buttons act on it.</summary>
     public void ShowSelected(HeroId? hero)
     {
@@ -866,6 +870,7 @@ public partial class AdventureHud : CanvasLayer
         TownScreen.HeroRequested += hero => HeroScreen.Open(hero);
         TownScreen.SwitchRequested += ShowTown;
         TownScreen.Bind(_session);
+        TownScreen.Announce = text => Status.Text = text;
         Control heroScreen = Shared.LaunchArguments.HeroScreen == "new" ? new HeroScreenPanel() : new HeroPanel { FullScreen = true };
         HeroScreen = (HeroScreen.IHeroScreen)heroScreen;
         townLayer.AddChild(heroScreen);
@@ -874,9 +879,21 @@ public partial class AdventureHud : CanvasLayer
         // Two own heroes met: the exchange screen covers the map like the hero screen (ADR-153).
         if (playing)
         {
-            var exchange = new ExchangePanel(); // it opens itself when two own heroes meet; not in the replay viewer
+            // It opens itself when two own heroes meet; not in the replay viewer. The new one with --hero-screen=new while it is built (ADR-407).
+            Control exchange = Shared.LaunchArguments.HeroScreen == "new" ? new ExchangeScreenPanel() : new ExchangePanel();
             townLayer.AddChild(exchange);
-            exchange.Bind(_session);
+            _exchangeScreen = exchange;
+            if (exchange is ExchangeScreenPanel screen)
+            {
+                screen.Bind(_session);
+                screen.IsCovered = () => MenuOpen?.Invoke() == true;
+                screen.Announce = text => Status.Text = text;
+            }
+            else
+            {
+                ((ExchangePanel)exchange).Bind(_session);
+            }
+
             _fullScreens.Add(exchange);
         }
 
@@ -911,7 +928,12 @@ public partial class AdventureHud : CanvasLayer
         townLayer.AddChild(_guildScreen);
         _guildScreen.Bind(_session);
         TownScreen.ThievesGuildRequested += () => _guildScreen.Open(_session.State.CurrentPlayer.Id);
-        TownScreen.IsCovered = () => HeroScreen.Visible || _marketScreen.Visible || _guildScreen.Visible;
+        TownScreen.IsCovered = () => HeroScreen.Visible || _marketScreen.Visible || _guildScreen.Visible || _exchangeScreen?.Visible == true;
+        if (heroScreen is HeroScreenPanel panel)
+        {
+            panel.IsCovered = () => _intelScreen.Visible || MenuOpen?.Invoke() == true; // the ledger reopened over it, the game menu
+            panel.Announce = text => Status.Text = text;
+        }
         townLayer.MoveChild(_guildScreen, -1); // the guild opens over the town screen's windows
         KingdomScreen = new KingdomOverviewPanel();
         townLayer.AddChild(KingdomScreen);

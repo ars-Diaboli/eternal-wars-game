@@ -196,7 +196,8 @@ a second Escape leaves the town.
 - **Bottom bar**: the HoMM layout, kept because it works.
   - The town's portrait (the town picture from [town-picture-prompts.md](../content/prompts/town-picture-prompts.md)).
   - Two army rows of seven slots, each led by a hero portrait (empty frame when there is no hero).
-  - Next to the rows: Split, Upgrade all, Swap and Dismiss.
+  - Next to the rows: Split, Upgrade all, Swap, Exchange (the garrison hero and the visitor trade on the exchange screen, HXS-6) and
+    Dismiss.
   - On the right: the daily income, the week's growth (hover for each line's breakdown: base, fort, growth building, week event,
     artifacts), and the date.
 - **Army rows**:
@@ -394,6 +395,7 @@ The existing `TavernPanel`, restyled to the new frames:
   | [ ] | Previous / next town |
   | H | Hero screen |
   | Space | Swap the heroes |
+  | X | Exchange (the garrison hero and the visitor) |
   | Escape | Back |
 
 - **Controller**: the d-pad walks the plots in the scene (left / right along a ring of plots), A opens, B goes back, and the shoulder

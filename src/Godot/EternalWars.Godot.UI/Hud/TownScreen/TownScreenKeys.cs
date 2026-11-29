@@ -18,6 +18,7 @@ public enum TownKey
     NextTown,
     Hero,
     SwapHeroes,
+    Exchange,
     Back,
     TurnLeft,
     TurnRight,
@@ -29,7 +30,7 @@ public enum TownKey
 }
 
 /// <summary>
-/// The town screen's keys (ADR-294): B, R, G, V, M, S, F, C, U, [ and ], H, Space and Escape, and the camera's Q and E (held, turning it as on the
+/// The town screen's keys (ADR-294): B, R, G, V, M, S, F, C, U, [ and ], H, Space, X (the heroes' exchange, HXS-6) and Escape, and the camera's Q and E (held, turning it as on the
 /// adventure map) and + and − (zoom, as the wheel; ADR-302), and the ring of plots (ADR-304): ← and → walk the buildings of the scene, Enter opens
 /// the one reached. The controller has the ring on the d-pad with A to open, B for Escape and the shoulder buttons for [ and ]. They are input
 /// actions the game app adds to its input map (<see cref="AddToInputMap"/>), so they can be rebound later. Each key's button shows its label with the key on the status bar
@@ -53,6 +54,7 @@ public static class TownScreenKeys
         [TownKey.NextTown] = ("town_next", Key.Bracketright, "Next town"),
         [TownKey.Hero] = ("town_hero", Key.H, "Hero screen"),
         [TownKey.SwapHeroes] = ("town_swap_heroes", Key.Space, "Swap the heroes"),
+        [TownKey.Exchange] = ("town_exchange", Key.X, "Exchange"),
         [TownKey.Back] = ("town_back", Key.Escape, "Back"),
         [TownKey.TurnLeft] = ("town_turn_left", Key.Q, "Turn left"),
         [TownKey.TurnRight] = ("town_turn_right", Key.E, "Turn right"),

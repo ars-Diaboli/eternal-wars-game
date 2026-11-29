@@ -273,4 +273,60 @@ public class ArtifactTransferTests
         session.Step(A, Direction.East);
         Assert.Contains("has no war machine", session.Execute(new GiveWarMachinesCommand(Blue, C, A)).Error);
     }
+
+    // The spine's greyed reasons ------------------------------------------------------------------------------
+
+    /// <summary>The preview says what the command would: the same refusal, or null when it is taken.</summary>
+    private static void AssertPreviewMatches(GameSession session, HeroId from, HeroId to, ArtifactTransfer? kind)
+    {
+        var preview = kind is { } transfer
+            ? ExchangeTransferPreview.Artifacts(session.State, Blue, from, to, transfer)
+            : ExchangeTransferPreview.Machines(session.State, Blue, from, to);
+        var error = kind is { } sent
+            ? session.Execute(new TransferArtifactsCommand(Blue, from, to, sent)).Error
+            : session.Execute(new GiveWarMachinesCommand(Blue, from, to)).Error;
+        Assert.Equal(error, preview);
+    }
+
+    [Fact]
+    public void Preview_GivesTheCommandsRefusal_OrNullWhenItIsTaken()
+    {
+        var state = Create("AC.B");
+        Outfit(state, A, worn: ["scholars-cap"], backpack: ["pilgrims-boots"]);
+        Outfit(state, C, backpack: FullBackpack);
+        state.GetHero(A).SetWarMachines([WarMachineSlot.Tent]);
+        state.GetHero(C).SetWarMachines([]);
+        var session = Start(state);
+
+        AssertPreviewMatches(session, A, C, ArtifactTransfer.All); // no exchange yet
+        AssertPreviewMatches(session, A, C, null);
+        session.Step(A, Direction.East);
+        AssertPreviewMatches(session, A, A, ArtifactTransfer.All); // itself
+        AssertPreviewMatches(session, A, B, ArtifactTransfer.All); // Red's hero
+        AssertPreviewMatches(session, A, B, null);
+        AssertPreviewMatches(session, A, C, ArtifactTransfer.All); // the boots find no room
+        AssertPreviewMatches(session, A, C, ArtifactTransfer.Backpack);
+        AssertPreviewMatches(session, C, A, null); // C has no machine
+
+        Assert.Null(ExchangeTransferPreview.Artifacts(session.State, Blue, C, A, ArtifactTransfer.SwapWorn));
+        AssertPreviewMatches(session, C, A, ArtifactTransfer.SwapWorn); // taken: the cap goes to C
+        Assert.Null(ExchangeTransferPreview.Machines(session.State, Blue, A, C));
+        AssertPreviewMatches(session, A, C, null); // taken: the tent goes to C
+        AssertPreviewMatches(session, A, C, null); // now C has it
+    }
+
+    [Fact]
+    public void Preview_OfSwapWorn_WithNothingWorn_AndOfAnEmptyGiver()
+    {
+        var (session, _, _) = Meeting(state =>
+        {
+            Outfit(state, A, backpack: ["iron-band"]);
+            Outfit(state, C);
+        });
+
+        AssertPreviewMatches(session, A, C, ArtifactTransfer.SwapWorn);
+        AssertPreviewMatches(session, C, A, ArtifactTransfer.All);
+        AssertPreviewMatches(session, C, A, ArtifactTransfer.Backpack);
+        Assert.Null(ExchangeTransferPreview.Artifacts(session.State, Blue, A, C, ArtifactTransfer.All));
+    }
 }

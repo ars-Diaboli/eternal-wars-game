@@ -6,8 +6,9 @@ namespace EternalWars.Godot.UI.Widgets;
 
 /// <summary>
 /// A question before something is paid or lost (ADR-296): a titled window over a dimmed backdrop with what will happen (Recruit all's and Upgrade
-/// all's summaries, a stack to dismiss), Cancel and the confirm button. Enter or the button confirms, Escape or Cancel drops it; it takes every
-/// key while open, like <see cref="SliderDialog"/>.
+/// all's summaries, a stack to dismiss), Cancel and the confirm button. Enter presses the focused button (the confirm button, unless the
+/// question asks for Cancel first: a loss that cannot be undone), Escape, B on the controller or Cancel drops it; it takes every key while
+/// open, like <see cref="SliderDialog"/>.
 /// </summary>
 public partial class ConfirmDialog : CanvasLayer
 {
@@ -15,12 +16,13 @@ public partial class ConfirmDialog : CanvasLayer
     private readonly Control _body;
     private readonly string _confirmText;
     private readonly Action _confirmed;
+    private readonly bool _cancelFirst;
     private bool _done;
 
-    private ConfirmDialog(string title, Control body, string confirm, Action confirmed)
+    private ConfirmDialog(string title, Control body, string confirm, Action confirmed, bool cancelFirst)
     {
         Layer = 40;
-        (_title, _body, _confirmText, _confirmed) = (title, body, confirm, confirmed);
+        (_title, _body, _confirmText, _confirmed, _cancelFirst) = (title, body, confirm, confirmed, cancelFirst);
     }
 
     /// <summary>The dialog in the tree, if one is open.</summary>
@@ -29,11 +31,14 @@ public partial class ConfirmDialog : CanvasLayer
     /// <summary>Whether a modal dialog (this or a <see cref="SliderDialog"/>) is open: the screens behind keep their keys off.</summary>
     public static bool AnyOpen => Current is not null || SliderDialog.Current is not null;
 
-    /// <summary>Opens the question over <paramref name="anchor"/>'s screen; <paramref name="confirmed"/> runs on the confirm button.</summary>
-    public static ConfirmDialog Open(Node anchor, string title, Control body, string confirm, Action confirmed)
+    /// <summary>
+    /// Opens the question over <paramref name="anchor"/>'s screen; <paramref name="confirmed"/> runs on the confirm button. With
+    /// <paramref name="cancelFirst"/> Cancel has the focus, so Enter alone does not confirm.
+    /// </summary>
+    public static ConfirmDialog Open(Node anchor, string title, Control body, string confirm, Action confirmed, bool cancelFirst = false)
     {
         Current?.Cancel();
-        var dialog = new ConfirmDialog(title, body, confirm, confirmed);
+        var dialog = new ConfirmDialog(title, body, confirm, confirmed, cancelFirst);
         anchor.GetTree().Root.AddChild(dialog);
         return dialog;
     }
@@ -69,7 +74,7 @@ public partial class ConfirmDialog : CanvasLayer
         frame.Content.AddChild(UiSpacing.Space(UiSpacing.Row));
         frame.Content.AddChild(Screens.ButtonRow(cancel, confirm));
         FocusOrder.Chain(cancel, confirm);
-        confirm.CallDeferred(Control.MethodName.GrabFocus);
+        (_cancelFirst ? cancel : confirm).CallDeferred(Control.MethodName.GrabFocus);
     }
 
     public override void _ExitTree()
@@ -77,6 +82,16 @@ public partial class ConfirmDialog : CanvasLayer
         if (Current == this)
         {
             Current = null;
+        }
+    }
+
+    /// <summary>B on the controller drops the question, as Escape does (A presses the focused button).</summary>
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B })
+        {
+            Cancel();
+            GetViewport().SetInputAsHandled();
         }
     }
 

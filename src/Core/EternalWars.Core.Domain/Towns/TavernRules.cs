@@ -160,7 +160,7 @@ public static class TavernRules
     }
 
     /// <summary>
-    /// The roster heroes no tavern offers <paramref name="player"/>: every hero on the map or waiting in a player's taverns. In a tournament
+    /// The roster heroes no tavern offers <paramref name="player"/>: every hero on the map, in a garrison or retired. In a tournament
     /// (ADR-366) each player has a pool of its own, so only the player's own heroes (on the map, in a garrison or waiting) are taken.
     /// </summary>
     public static IReadOnlySet<string> Taken(GameState state, PlayerId? player)
@@ -168,7 +168,7 @@ public static class TavernRules
         ArgumentNullException.ThrowIfNull(state);
         var heroes = state.Rules.Tournament && player is { } own
             ? state.Heroes.Concat(state.GarrisonHeroes).Concat(state.RetiredHeroes).Where(h => h.Owner == own)
-            : state.Heroes.Concat(state.RetiredHeroes);
+            : state.Heroes.Concat(state.GarrisonHeroes).Concat(state.RetiredHeroes);
         return heroes.Select(h => h.Definition).OfType<string>().ToHashSet(StringComparer.Ordinal);
     }
 

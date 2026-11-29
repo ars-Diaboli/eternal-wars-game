@@ -10,7 +10,7 @@ The file has these parts:
 - the **army and artifact shortcuts** that the town, hero and exchange screens share;
 - the **technical design**, the **art**, the **plan** in steps, and the **decisions** (HXS-1 … HXS-12, answered by the owner, ADR-407).
 
-Steps 1 and 2 are built: the core, and the shared widgets (the army row's gestures, the action strip, the split dialog's quick buttons, the artifact tile, paper doll, backpack grid and portrait card). The hero screen is being built behind `--hero-screen=new` (step 3, items 1 to 3); the exchange screen is not built. The owner took the recommendation on every question but one: a hero **can be dismissed** from the hero
+Steps 1 and 2 are built: the core, and the shared widgets (the army row's gestures, the action strip, the split dialog's quick buttons, the artifact tile, paper doll, backpack grid and portrait card). The hero screen and the exchange screen are built behind `--hero-screen=new` (steps 3 and 4); the town screen's Exchange button needs no flag, as the old exchange panel takes a town exchange too. The owner took the recommendation on every question but one: a hero **can be dismissed** from the hero
 screen (HXS-10). They also asked for **artifact rarity tints**, as in Diablo II. The screens below follow the answers. When every step
 is built, this file stays in `papers/` as the report. The rules move into
 [presentation.md](../design/presentation.md), [heroes.md](../design/heroes.md) and
@@ -182,7 +182,7 @@ The town screen's bottom bar adds Split, Upgrade all, Swap and Dismiss. The core
     boots, three misc;
   - an empty slot shows its kind as a faint glyph. A slot a relic blocks shows the relic's icon dimmed, and its tooltip says
     "held by …";
-  - under the figure, each relic or set the hero has pieces of: its progress ("3/5"), the bonus it gives, and Join / Take apart.
+  - under the figure, each relic or set the hero has pieces of: its progress ("3/5"), the bonus it gives in its tooltip, and Join / Take apart.
 - **Skills** (right):
   - per group, its points ("Might 4/6") and its skills as icons, each with its level as pips;
   - an artifact's added level shows as a pip of another colour;
@@ -272,7 +272,7 @@ keyboard and the controller reach it: pick the stack, then press the button.
 | **Gather** every stack of this creature into this one | Shift + Alt + click | Gather | All | New |
 | **Send the stack** to the other army | The hover arrow badge; Shift + badge: how many | Send → | Exchange, town | New |
 | **Send every stack of this creature** to the other army | Alt + drag onto the other row | Send all of this kind → | Exchange, town | New |
-| **Dismiss** the stack (asks first) | Drag onto the dismiss button | Dismiss (Delete key) | All | Town only |
+| **Dismiss** the stack (asks first) | Drag onto the dismiss button | Dismiss (Delete key) | Town, hero (the exchange's open question refuses it) | Town only |
 | **Give the whole army** / **swap the armies** | The spine's buttons | — | Exchange (the town's Swap moves heroes) | New |
 | Information | Right click; double click | — | All | Yes |
 
@@ -324,7 +324,7 @@ so they can be rebound later.
 | → / ← with Shift | — | Give all artifacts right / left |
 | → / ← with Ctrl | — | Give everything right / left |
 | Ctrl + Z | — | Revert (HXS-5) |
-| Delete | Dismiss the picked stack (asks) | Dismiss the picked stack (asks) |
+| Delete | Dismiss the picked stack (asks) | — (the status line says the open exchange refuses it) |
 | Ctrl + Tab | Skills ⇄ Spells ⇄ Biography | — |
 | The arrows, Enter | Move the focus and act (the focus order runs the panels left to right) | The same |
 
@@ -450,17 +450,18 @@ exchange screen.
 
 ## Art
 
-- **Artifact icons**: there are none today (`textures/ui/artifacts/` is empty), and they matter most for this plan.
-  - Until they exist, a tile shows its slot's glyph with a rim in the artifact's tier colour and the name's initials.
-  - A prompt file `artifact-icon-prompts.md` follows the creature portraits' sheet method: one sheet per slot kind, cut by a script.
-  - This can start in parallel with step 1.
-- **Doll silhouette**: one dark, neutral figure behind the slots (HXS-7), with a faint rim light, in the aluminium look (ADR-312).
-- **Slot glyphs**: twelve empty-slot glyphs (head, neck, …) and four war-machine glyphs.
+- **Artifact icons**: drawn from `artifact-icon-prompts.md` (one sheet per slot kind, cut by a script) into `textures/ui/artifacts/`, and shown
+  on every tile. An artifact without an icon shows the name's initials on its rarity's tint.
+- **Doll silhouette**: one dark, neutral figure behind the slots (HXS-7), with a faint rim light, in the aluminium look (ADR-312): `doll.png`,
+  drawn in code where the file is missing.
+- **Slot glyphs**: the empty-slot glyphs (head, neck, …) are drawn (`slot_*.png`); an empty war-machine slot shows its machine dimmed.
 - **Rarity marks**: four small corner marks, one per rarity (HXS-13). The icons are drawn on a neutral ground, so the tile's tint shows
   around them and one icon works in any rarity.
-- **Buttons**: the spine's and the strip's icons on the UI icon sheet (ADR-312): give right and left, swap, give all, split one,
-  spread, singles, gather, dismiss, dismiss hero, revert, sort and filter.
+- **Buttons**: the spine's and the strip's icons on the UI icon sheet (ADR-312). Give right and left (the arrows), revert (undo), filter and
+  the backpack's pages use icons the sheet has. Still to draw: swap, give all, split, split one, spread, singles, gather, send, send all,
+  dismiss, dismiss hero, sort, take off all, join, take apart and the level-ups' open.
 - **Sounds**: creatures moving, artifacts (metal), machines (wood), refusal.
+- **Slot flash**: `SlotFlash`, the short glow on the slots a move changed (see Feedback), comes with the sounds.
 
 ## Plan
 
@@ -472,7 +473,7 @@ exchange screen.
 | 3 | **Hero screen** behind `--hero-screen=new`: the layout, tabs, the compare, the filter by slot, dismissing the hero, keys, smoke | 2 |
 | 4 | **Exchange screen**: the mirrored panels, the spine, the revert, keys, smoke; then the exchange in a town (HXS-6) | 2 |
 | 5 | **Check**: every size, mirroring, high contrast, the controller, a LAN exchange; the flag goes; presentation.md, heroes.md and adventure-map.md updated | 3, 4 |
-| 6 | **Art**: artifact icons, glyphs, button icons, silhouette and sounds swapped in | prompts from 0 |
+| 6 | **Art**: the button icons still missing, the sounds and the slot flash (the artifact icons, slot glyphs and silhouette are in) | prompts from 0 |
 
 ### Step 1: Core
 
@@ -498,8 +499,8 @@ exchange screen.
    question refuses it, and a revert would bring the stack back. Every count dialog takes a typed number.
 3. `ArtifactTile` with the rarity tints and marks, `PaperDoll`, `BackpackGrid` and `HeroPortraitCard`, with placeholders in place
    of the missing art. Today's text artifact buttons on the hero and exchange panels take the rarity colour at once. *Done*: the marks
-   are drawn in code (a dot, a diamond, a star, three leaves), a tile without an icon shows the name's initials, the doll's figure is
-   drawn in code until `doll.png` exists, and the icons are read from `textures/ui/artifacts/` once drawn. The widgets are placed by
+   are drawn in code (a dot, a diamond, a star, three leaves), a tile without an icon shows the name's initials, and the icons, the slot
+   glyphs and the doll (`doll.png`, drawn in code where missing) are read from `textures/ui/artifacts/`. The widgets are placed by
    steps 3 and 4.
 4. The town screen's bottom bar takes the strip; `game-town-armies` is extended. *Done*: the strip replaces the bar's own Split and
    Dismiss under the two rows; the smoke sends, gathers, makes singles, sends a kind and dismisses with Delete.
@@ -515,17 +516,56 @@ exchange screen.
    moved there. Escape drops what is picked. Take off all sits under the relics and sets, whose bonus is in the line's tooltip. While a
    question waits (a level-up), nothing can be picked and the status line says why.
 3. The stat sources in the tooltips, level-ups waiting, the specialty. *Done*: the level-up question always waits over the map (the core
-   asks it whenever none other waits), so Open closes the screen. Scouting is a number in text until it has an icon. The specialty, with its skill's, spell's or resource's icon, ends the
-   Skills tab. `game-hero-screen` covers items 1 to 3 so far (`--hero-screen=new`, `smoke/hero-screen.ewmap.json`).
-4. Dismiss hero: the button, its question and its greyed reasons.
-5. Keys, focus order, status line; `game-hero-screen`, which also dismisses a hero and sees it offered in the tavern.
+   asks it whenever none other waits), so Open closes the screen. Scouting shows with the Scouting skill's icon. The title names the
+   faction ("Haven"). The specialty, with its skill's, spell's or resource's icon, ends the Skills tab.
+4. Dismiss hero: the button, its question and its greyed reasons. *Done*: `HeroDismissSection`, set apart before ×. It asks with
+   `HeroDismissal.Question` and sends `DismissHeroCommand`; greyed, its tooltip gives `HeroDismissal.Check`'s reason, read again when a
+   question comes or goes, a hero is hired, a town changes hands or an artifact moves. The question has Cancel focused, so Enter alone
+   loses nothing (B cancels it on the controller). The hero gone, the screen closes.
+   A hero standing on an own town's entrance has the town screen's upgrade badge on each stack the town can upgrade (HXS-11).
+5. Keys, focus order, status line; `game-hero-screen`, which also dismisses a hero and sees it offered in the tavern. *Done*: the keys are
+   input actions (`HeroScreenKeys`, added by the game app): Escape, H, [ and ], Ctrl + Tab, and B and the shoulder buttons on the
+   controller. Delete stays the action strip's. Tab walks the focus through the page in tree order (`FocusOrder`, chained again on each
+   focus key, as sections rebuild alone; the hero strip stays out), the arrows to the nearest control that way; a focus outside the screen
+   comes to its first control (its last going back), and opening the screen drops a focus left on the map. The keys stay off while a text
+   field has the focus or a window covers the screen (Delete too). Enter on a focused artifact puts it on or takes it off. A refusal or
+   note shows on the screen's own line and on the status bar (ADR-204), as on the town and exchange screens; clearing the line clears both. The arrows, the close button
+   and the tabs name their keys on the status bar. The controller's X (the action menu) and Y (the information window) are left for
+   step 5. `game-hero-screen`
+   (`--hero-screen=new`, `smoke/hero-screen.ewmap.json`, with the town Brightwall) runs items 1 to 5 and the action strip's One: the hero is the roster's Elodie Marsh,
+   whom the tavern offers again once she is dismissed (the scenario's fixed seed puts her first in the week's Haven pool).
 
 ### Step 4: Exchange screen
 
-1. The mirrored panels with the specialty and skill icons, movement and mana.
-2. The spine with its buttons, keys and greyed reasons; the hover badges.
-3. Revert; `game-exchange`.
-4. The town's "Exchange" button between the garrison hero and the visitor (HXS-6).
+1. The mirrored panels with the specialty and skill icons, movement and mana. *Done*: `ExchangeScreenPanel` (`--hero-screen=new`) with an
+   `ExchangeHeroPanel` per hero, built from the hero screen's sections over that hero: the compact portrait card (it has no Open, as the
+   exchange is the question that waits), the specialty's icon then the skills as small icons, the army row, the war machines in a column, the
+   relics with Take off all, the doll and the backpack on smaller tiles (48). The right-hand panel is mirrored, so the dolls face each other
+   by the spine. The army's action strip and the status line sit in the title row, so the page fits 1600 × 900 without scrolling.
+2. The spine with its buttons, keys and greyed reasons; the hover badges. *Done*: the spine has four bands, Everything, Army, Machines and
+   Artifacts. Each button sends one command: `ArrangeArmyCommand` GiveAll or Swap, `GiveWarMachinesCommand`, or `TransferArtifactsCommand`
+   All or SwapWorn. Everything sends each part the rules would take. A button the rules would refuse is greyed with their reason:
+   `ArmyArrangementPreview`, or `ExchangeTransferPreview` in the core, whose checks the two services now refuse with. Its name, key and
+   reason show on the status bar. The keys are input actions (`ExchangeScreenKeys`, added by the game app): Escape, Space, Ctrl + Space,
+   and → / ← with Alt, Shift or Ctrl; on the controller, B and the shoulder buttons (give everything). The screen takes the spine's keys
+   before the GUI, so Space is the swap and Enter presses the focused button; they stay off while a question is open, a text field has
+   the focus or the game menu covers the screen (the hero screen's too). Machines have no key, as the plan's table has none. The
+   hover badges: on each artifact (worn where the other hero's slot is free, else carried; Shift: carried) and on each machine the other hero
+   lacks; the stacks' badges are the army row's. One artifact is picked at a time over both heroes, and the other hero's doll and backpack
+   take it by click or drag. Give everything sends each part the rules take and says what stayed: the stacks without room and each part
+   left out with its reason. The give buttons show the sheet's arrows; the swaps keep the ⇄ glyph until the sheet has a swap icon. Delete
+   on a picked stack says the open exchange refuses dismissing. `game-exchange` (on `smoke/exchange.ewmap.json`) hovers a stack's and an
+   artifact's badge, then runs Alt + →, Space, a refused Alt + ←, the spine's give-every-artifact button, Ctrl + Space, a drag across,
+   Shift + ←, Ctrl + → and Escape; the badges' clicks, Shift + badge and Alt + drag are left to step 5's checks.
+3. Revert; `game-exchange`. *Done*: Revert in the title row, before the close button, and Ctrl + Z send `RevertExchangeCommand`; the button
+   is greyed with the service's reason while nothing has changed (`HasChanged`), and the revert shows both panels anew. `game-exchange`
+   reverts its moves with Ctrl + Z, then clicks the greyed button.
+4. The town's "Exchange" button between the garrison hero and the visitor (HXS-6). *Done*: Exchange on the town screen's bottom bar, under
+   Swap, and X send `OpenTownExchangeCommand`; the button is greyed with `TownRules.CheckExchange`'s reason. The exchange screen opens over
+   the town screen with the visitor on the left and the garrison hero, whose army is the garrison, on the right, and the town screen shows
+   again once it ends. `game-town-exchange` (on `smoke/town-exchange.ewmap.json`) puts Orrin into Castlebridge's garrison, walks Valeska in
+   and opens the exchange with X: her army and axe go across, Ctrl + Z reverts both, Ctrl + ← gives her the garrison and Orrin's artifacts,
+   and Escape goes back to the town.
 
 ## Decisions
 
