@@ -440,6 +440,11 @@ public partial class NewGameScreen : PanelContainer
         var difficultyRow = grid.AddRow("Difficulty", _difficulty, LabelWidth);
         difficultyRow.AddThemeConstantOverride("separation", UiSpacing.Section);
 
+        // The difficulty's pieces are a hero portrait tall (DifficultyIcons.Size): the controls sharing their grid row keep their own height.
+        _fog.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _maxHeroes.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _monsters.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+
         // A random map's monster strength (RMG-17, ADR-420), as in HoMM3: it scales every guard the generator places.
         foreach (var strength in Core.Generation.MapMonsters.Choices)
         {

@@ -459,7 +459,7 @@ exchange screen.
   around them and one icon works in any rarity.
 - **Buttons**: the spine's and the strip's icons on the UI icon sheet (ADR-312). Give right and left (the arrows), revert (undo), filter and
   the backpack's pages use icons the sheet had; swap, split, split one, spread, singles, gather, send, send all, dismiss, dismiss hero,
-  sort, take off all, join, take apart and the level-ups' open come from sheets 35–37 of
+  sort, take off all, join, take apart and the level-ups' open come from the army and artifact buttons of
   [icon-prompts.md](../content/prompts/icon-prompts.md), each small before its button's text (the spine's swap alone, as its arrows are).
   Give all is drawn too and waits: the spine's give buttons keep the arrows, which show the way.
 - **Sounds**: creatures moving, artifacts (metal), machines (wood), refusal.

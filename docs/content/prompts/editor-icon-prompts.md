@@ -17,7 +17,7 @@ Do not paraphrase the prompts: the wording keeps these sheets consistent with th
 ## Shared wording
 
 The prompts repeat, word for word, the style paragraphs of [icon-prompts.md](icon-prompts.md): "Game UI icon sheet of dark-fantasy
-emblems…" (tier B, as sheets 15–18) and "Game UI button symbol sheet, flat front view…" (tier C, as sheets 19–22), and its grid sentences
+emblems…" (tier B, as the action buttons) and "Game UI button symbol sheet, flat front view…" (tier C, as the buttons), and its grid sentences
 ("4 separate icons arranged in a grid…", "6 separate icons arranged in a grid…"). A change to one of them is made in both files.
 
 ## Output for every icon

@@ -244,7 +244,7 @@ public partial class DifficultyRow : HBoxContainer
             {
                 button.Icon = texture;
                 button.IconAlignment = HorizontalAlignment.Center;
-                var side = UiIcons.WindowSize + (2 * UiIcons.IconPadding);
+                var side = DifficultyIcons.Size + (2 * UiIcons.IconPadding);
                 button.CustomMinimumSize = new Vector2(side, side);
             }
             else

@@ -47,7 +47,7 @@ public enum UiIcon
     Unlock,
     Menu,
 
-    // The adventure HUD's marks (icon-prompts.md sheets 30–32): the town list, the levels, the replay bar, the route's end.
+    // The adventure HUD's marks (icon-prompts.md, "Marks" and "Buttons"): the town list, the levels, the replay bar, the route's end.
     TownCanBuild,
     TownFullyBuilt,
     LevelSurface,
@@ -164,7 +164,7 @@ public enum UiIcon
     SampleMaps,
     Find,
 
-    // The hero and exchange screens' buttons (icon-prompts.md sheets 35–37): the action strip, the spine's swap, the hero's and its gear's.
+    // The hero and exchange screens' buttons (icon-prompts.md, "Army and artifact buttons"): the action strip, the spine's swap, the hero's and its gear's.
     Split,
     SplitOne,
     Spread,

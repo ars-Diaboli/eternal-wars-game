@@ -9,6 +9,14 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Icon prompts as 2 × 2 sheets (ADR-423, 2026-11-29): icon-prompts.md, cursor-prompts.md and spell-icon-prompts.md rewritten, every
+  sheet four cells; an icon drawn both ways and every cursor on a paired sheet (each column one icon, coloured above, aluminium below);
+  each group (action buttons, stats, marks, skills, …) one style paragraph and one detail rule repeated in its prompts, its subjects
+  rewritten to it; sheets named by group (`ACT-1`, `CUR-8`). Generated and cut: in both looks the cursors, the action buttons, the
+  stats, the marks, the war machines, the difficulty pieces (shown at the hero list's portrait size, 48 px, on the new-game screen and
+  the victory screen) and the charges of CHG-1 … CHG-4 (the other six charges in aluminium only; the white masks cleaned of haze); in
+  colour the skills of SKL-1, SKL-2 and SKL-4, the magic schools and the crests; in aluminium the buttons and the army and artifact
+  buttons. Still to generate: SKL-3, SKL-5, SKL-6, the resources and the spells.
 - Two icon looks (ADR-421, 2026-11-29): every icon coloured, aluminium or both, as the owner chose per icon in a table of all 467;
   the Icons and Cursors settings (aluminium by default; the cursors change at once), `IconLibrary` finding a file by name in the chosen
   look or the other while a take is missing; the files moved to `textures/ui/icons/<common|game|editor>/<colour|alu|both/…>/<area>/`

@@ -21,7 +21,7 @@ public enum HeroStatIcon
     Luck,
 }
 
-/// <summary>The battle stack panel's numbers and its native-terrain mark (ADR-314; icon-prompts.md sheet 34), beside the hero stats' icons.</summary>
+/// <summary>The battle stack panel's numbers and its native-terrain mark (ADR-314; icon-prompts.md, "Stats"), beside the hero stats' icons.</summary>
 public enum StackStatIcon
 {
     Damage,

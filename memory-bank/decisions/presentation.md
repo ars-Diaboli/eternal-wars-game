@@ -144,6 +144,7 @@
 | [409](#adr-409-a-wingless-four-legged-dragonyte-and-a-dark-purple-faerie-dragon-owner-2026-11-28) | A wingless, four-legged dragonyte and a dark purple faerie dragon (owner, 2026-11-28) | accepted |
 | [415](#adr-415-a-terrain-picture-repeats-every-8-tiles-on-the-adventure-map-owner-adr-212-adr-244-2026-11-29) | A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29) | implemented |
 | [421](#adr-421-two-icon-looks-coloured-and-aluminium-chosen-per-icon-with-an-icons-and-a-cursors-setting-the-icon-files-by-scope-look-and-area-owner-adr-312-2026-11-29) | Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29) | accepted |
+| [423](#adr-423-icon-sheets-of-four-an-icon-drawn-both-ways-on-one-paired-sheet-one-detail-rule-per-icon-group-owner-adr-421-2026-11-29) | Icon sheets of four; an icon drawn both ways on one paired sheet; one detail rule per icon group (owner, ADR-421, 2026-11-29) | accepted |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2245,8 +2246,9 @@ the gold and teal faerie dragon.
   borders' blend and the battlefield's ground (one repeat over 4 units).
 
 ### ADR-421: Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29)
-**Status**: accepted (2026-11-29); supersedes in part ADR-312 (every icon in aluminium). Built: the settings, the loaders and the files'
-folders; the coloured and aluminium takes still to draw come from icon-prompts.md, which the owner regenerates whole.
+**Status**: accepted (2026-11-29); supersedes in part ADR-312 (every icon in aluminium); superseded in part by ADR-423 (paired sheets).
+Built: the settings, the loaders and the files' folders; the coloured and aluminium takes still to draw come from icon-prompts.md, which
+the owner regenerates whole.
 
 - **Owner**: both kinds of icons are wanted, with a setting to switch; resources, every skill (the magic schools too), the war machines,
   every spell and artifact stay coloured; small icons and the confirmation, button and close icons are always aluminium; action buttons
@@ -2272,3 +2274,23 @@ folders; the coloured and aluminium takes still to draw come from icon-prompts.m
   look, or in the other while that take is missing; changing a look raises `StyleChanged` and the loaders drop their cached pictures.
   `UiIcons`, `HeroIcons`, `ResourceIcons`, `SpellIcons`, `DifficultyIcons`, `Heraldry`, `ArtifactTile`, `PaperDoll`, the town's banners
   and `GameCursors` load through it.
+
+### ADR-423: Icon sheets of four; an icon drawn both ways on one paired sheet; one detail rule per icon group (owner, ADR-421, 2026-11-29)
+**Status**: accepted (2026-11-29); supersedes in part ADR-421 (a coloured twin sheet for each sheet drawn both ways). Built: icon-prompts.md,
+cursor-prompts.md and spell-icon-prompts.md rewritten to it; most groups generated and cut (the roadmap lists the rest).
+
+- **Owner**: every sheet holds four icons (2 × 2), the coloured and aluminium takes may share a sheet, and the icons of one group (all the
+  action buttons) get one level of detail and one style. The icons drawn so far showed why: within the action buttons a painted hero
+  bust beside three plain bars; among the skills a landscape and a face beside single objects; twin sheets drawn apart gave one icon a
+  different shape in each look.
+- **Sheets**: 2 × 2 at 1024 × 1024, one 512 px cell an icon. A **coloured** or an **aluminium** sheet has four icons in one look; a
+  **paired** sheet has two icons, each column one icon, the top row its coloured take, the bottom row its aluminium take (the charges:
+  the white mask above). Every icon drawn both ways and every cursor is on a paired sheet, so its two takes keep one silhouette (and, for
+  a cursor, one hotspot). Spells are square paintings, two sheets a school.
+- **Groups and detail rules**: icons the game shows together form a group (action buttons, stats, marks, war machines, difficulty,
+  charges, resources, skills, magic schools, crests, buttons, army and artifact buttons; the cursors; the spells). A group has one style
+  paragraph and one detail rule (how much of the cell the subject fills, how many small details it carries, what it may not have: ground,
+  a second object, a face), both repeated word for word in each of its prompts; its subjects are rewritten to the rule (the hero a helm,
+  Pathfinding a signpost, Warcry the war horn, surrender a sword with a cloth).
+- **Ids**: sheets are named by group (`ACT-1`, `STA-3`, `CUR-8`, `SPL-12`), not numbered across the file; code and docs cite a group by
+  its section name.

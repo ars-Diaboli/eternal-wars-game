@@ -6,7 +6,7 @@ namespace EternalWars.Core.Domain.Game;
 /// <summary>The difficulty levels in words (ADR-225): what the status bar says over a level's button and beside its icon.</summary>
 public static class DifficultyText
 {
-    /// <summary>The chess piece each level shows (ADR-225; icon-prompts.md sheet 29), from the humblest up.</summary>
+    /// <summary>The chess piece each level shows (ADR-225; icon-prompts.md, "Difficulty"), from the humblest up.</summary>
     public static string Piece(Difficulty level) => level switch
     {
         Difficulty.Easy => "pawn",

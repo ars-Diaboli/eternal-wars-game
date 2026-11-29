@@ -6,17 +6,23 @@ using EternalWars.Godot.Shared.Art;
 namespace EternalWars.Godot.UI;
 
 /// <summary>
-/// The difficulty levels' chess pieces (ADR-225; icon-prompts.md sheet 29: <c>difficulty_easy.png</c> … <c>difficulty_master.png</c> in the UI
+/// The difficulty levels' chess pieces (ADR-225; icon-prompts.md, "Difficulty": <c>difficulty_easy.png</c> … <c>difficulty_master.png</c> in the UI
 /// icons): on the new-game screen's difficulty row, the victory screen and the leaderboard. A missing picture leaves the level's name.
 /// </summary>
 public static class DifficultyIcons
 {
+    /// <summary>
+    /// A piece's side on the new-game screen's difficulty row and the victory screen: a hero portrait's in the adventure map's hero list, so
+    /// the pieces read as large as the heroes.
+    /// </summary>
+    public const int Size = Hud.HeroListPanel.PortraitSize;
+
     private static readonly Dictionary<(Difficulty, int), Texture2D?> Cache = [];
 
     static DifficultyIcons() => IconLibrary.StyleChanged += Cache.Clear;
 
     /// <summary>The level's piece at <paramref name="size"/> pixels, or null when its file is missing.</summary>
-    public static Texture2D? Get(Difficulty level, int size = UiIcons.WindowSize)
+    public static Texture2D? Get(Difficulty level, int size = Size)
     {
         if (!Cache.TryGetValue((level, size), out var texture))
         {

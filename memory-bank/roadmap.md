@@ -224,8 +224,13 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Two icon looks, coloured and aluminium, chosen per icon (ADR-421): the Icons and Cursors settings, `IconLibrary` and `IconPlaces`,
       the icon files by scope, look and area, icon-prompts.md with a coloured or aluminium twin of every sheet drawn both ways; attack an
       axe, damage the crossed swords
-- [ ] The icons themselves, every sheet of [icon-prompts.md](../docs/content/prompts/icon-prompts.md) in its looks, twins included
-      (ADR-421; the owner regenerates the whole file), and a coloured cursor set
+- [x] Icon, cursor and spell prompts as 2 × 2 sheets, an icon drawn both ways on one paired sheet (coloured above, aluminium below),
+      one detail rule per group (ADR-423)
+- [ ] The icons themselves, every sheet of [icon-prompts.md](../docs/content/prompts/icon-prompts.md),
+      [cursor-prompts.md](../docs/content/prompts/cursor-prompts.md) and [spell-icon-prompts.md](../docs/content/prompts/spell-icon-prompts.md)
+      (ADR-421, ADR-423); in: the cursors, action buttons, stats, marks, war machines, difficulty pieces and
+      charges (both looks), the magic schools, crests and skills of SKL-1, SKL-2, SKL-4, the buttons and the army and artifact
+      buttons; still to draw: SKL-3, SKL-5, SKL-6, the resources, the spells, the white masks of six charges
 - [x] Faction crests beside the faction's name across the UI (ADR-211)
 - [ ] The charges in the player's colour on town banners and map flags (ADR-211)
 - [x] Icon-only buttons (48 px in bars and panels, 32 px in windows), their label and hotkey on the status bar (ADR-204)
@@ -333,7 +338,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
   panels, the spine greyed by `ArmyArrangementPreview` and `ExchangeTransferPreview`, `ExchangeScreenKeys`, the hover badges, Revert; the
   town screen's Exchange; `game-exchange`, `game-town-exchange`)
 - [ ] Step 5: checked at every size, mirrored, high contrast, controller and LAN; the docs
-- [ ] Step 6: the sounds and the slot flash (the button icons of [icon-prompts.md](../docs/content/prompts/icon-prompts.md) sheets 35–37, the artifact icons, slot glyphs and silhouette are in)
+- [ ] Step 6: the sounds and the slot flash (the button icons of [icon-prompts.md](../docs/content/prompts/icon-prompts.md) army and artifact buttons, the artifact icons, slot glyphs and silhouette are in)
 
 ### Random map density ([plan](../docs/papers/map-density-plan.md#plan), ADR-417)
 - [x] Step 0: the owner's answers to RMG-14 … RMG-22: every recommendation (ADR-417, 2026-11-29)

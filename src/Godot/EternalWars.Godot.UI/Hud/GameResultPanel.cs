@@ -209,7 +209,7 @@ public partial class GameResultPanel : CenterContainer
             line.AddThemeConstantOverride("separation", UiSpacing.Gap);
             if (DifficultyIcons.Get(score.Difficulty) is not null)
             {
-                line.AddChild(DifficultyIcons.Badge(score.Difficulty, UiIcons.WindowSize)); // the difficulty's chess piece (ADR-225)
+                line.AddChild(DifficultyIcons.Badge(score.Difficulty, DifficultyIcons.Size)); // the difficulty's chess piece (ADR-225)
             }
             line.AddChild(new Label { Text = Describe(state, score), VerticalAlignment = VerticalAlignment.Center });
             _scores.AddChild(line);
