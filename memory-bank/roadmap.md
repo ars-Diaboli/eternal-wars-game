@@ -258,10 +258,10 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] The art from the new prompt files that is in, with its views: the 36 spell icons, the creature portraits, the hero portraits but
       Swamp Bestiary's, the town icons walled and as villages, the town skies (ADR-245)
 - [x] Road, river and environment prompts as one ready block a strip, a model or a material (ADR-426)
-- [x] The roads and rivers as textured strips along their links, the owner's seven strips in (ADR-428)
-- [ ] The rest of that art: Swamp Bestiary's 20 hero portraits, the road and river joints and the bridges, the scenery, obstacles,
-      debris and materials (ADR-245, ADR-426, ADR-428); then the views that use them, and views for the art already drawn: the creature
-      backdrops and the screen backgrounds (hero, kingdom, tavern, marketplace, loading, victory, defeat, battle result)
+- [x] The roads and rivers as textured strips along their links, the owner's seven strips and seven joints in (ADR-428)
+- [ ] The rest of that art: Swamp Bestiary's 20 hero portraits, the bridges, the scenery, obstacles, debris and materials (ADR-245,
+      ADR-426, ADR-428); then the views that use them, and views for the art already drawn: the creature backdrops and the screen
+      backgrounds (hero, kingdom, tavern, marketplace, loading, victory, defeat, battle result)
 - [x] Melee direction in battle: the side to strike from by the pointer's place in the cell (8 sides), the stand cells highlighted (ADR-204)
 
 ### Town screen overhaul (ADR-246; [plan](../docs/papers/town-screen-plan.md), questions TOWN-14 … TOWN-23 answered)

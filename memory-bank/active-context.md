@@ -11,8 +11,8 @@ Detail: [roadmap.md](roadmap.md).
 ## Last work
 - Roads and rivers as textured strips (ADR-428, 2026-11-29): `PathLinks` (Core) gives a tile's links (orthogonal, diagonal only
   without an orthogonal between), `PathStrips` lays the kind's strip from the centre toward each link on the ground, the picture
-  unbroken along straight stretches, per 32-tile square; the owner's seven strips in `textures/paths/`; seven joint prompts (a round
-  patch over bends, forks and ends), used once drawn. The resources from RES-1 and RES-2 cut in too.
+  unbroken along straight stretches, per 32-tile square; the owner's seven strips and seven joints (a round patch over bends,
+  forks and ends) in `textures/paths/`. The resources from RES-1 and RES-2 cut in too.
 - Road, river and environment prompts as one ready block a file (ADR-426, 2026-11-29): every strip, bridge, scenery model (a row
   and ground family), obstacle, debris piece and material is the old lead and item joined, with one negative a kind. The art roadmap
   checked: the spell, creature, hero (but Swamp Bestiary's 20) and town pictures and the town skies are in and shown; still to come

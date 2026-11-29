@@ -9,6 +9,4 @@ to 512 px wide, keeping its proportions. Laid along the adventure map's roads an
 |---|---|
 | road_dirt.png / road_gravel.png / road_cobblestone.png | the three roads (0.65 of a tile wide) |
 | river_clear.png / river_icy.png / river_muddy.png / river_lava.png | the four rivers (a tile wide; the lava glows from its own picture) |
-
-The joints (`<strip>_joint.png`, a round patch over bends, forks and ends) are not drawn yet; the game uses each as soon as its file is
-here.
+| `<strip>_joint.png` (seven) | a round patch over the centre of every bend, fork, end and lone tile, as wide as its strip; each cut to a square around its patch and scaled to 512 × 512 |

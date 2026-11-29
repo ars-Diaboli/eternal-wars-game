@@ -2312,8 +2312,8 @@ road-river-prompts.md and environment-prompts.md rewritten to it.
   has it. The terrain and town-model files keep their lead and item (ADR-249).
 
 ### ADR-428: Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29)
-**Status**: implemented (2026-11-29). The owner's seven strips (three roads, four rivers) in `textures/paths/`; the joints and bridges
-are prompts only.
+**Status**: implemented (2026-11-29). The owner's seven strips and seven joints (three roads, four rivers) in `textures/paths/`; the
+bridges are prompts only.
 
 - **Owner**: apply the generated road and river textures; add prompts for whatever turns and twists need.
 - **Links** (`PathLinks`, Core): a tile with a road links to every orthogonal neighbour with one, and to a diagonal neighbour only when

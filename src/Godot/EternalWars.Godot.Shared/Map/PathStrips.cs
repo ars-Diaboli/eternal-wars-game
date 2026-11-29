@@ -9,7 +9,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// neighbour it links to (<see cref="PathLinks"/>), so a road reads as one band along its tiles, straight, diagonal, bending or forking.
 /// The strip's picture runs along a line fixed in the world for each of the four directions (north–south, east–west and the two diagonals),
 /// so a straight stretch shows it unbroken from tile to tile. At a bend, a fork, an end or a lone tile the pieces reach on past the centre
-/// to close the corner, and the kind's joint (a round patch, <c>road_&lt;kind&gt;_joint.png</c>), when there is one, covers the middle.
+/// to close the corner, and the kind's joint (a round patch, <c>&lt;strip&gt;_joint.png</c>), when there is one, covers the middle.
 /// The pieces lie on the ground's surface. The meshes are built per <see cref="AdventureMapView.ChunkTiles"/> square, and a change rebuilds
 /// only the squares it reaches. Without a kind's texture the strip is its flat <see cref="Palette"/> colour.
 /// </summary>
