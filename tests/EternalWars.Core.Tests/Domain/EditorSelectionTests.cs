@@ -376,6 +376,63 @@ public class EditorSelectionTests
     }
 
     [Fact]
+    public void MovingASelectAllOfMany_GoesInTheObjectsOrder_InTheCheckTheEventsAndTheUndo()
+    {
+        var editor = Editor();
+        var chests = new List<MapObjectId>();
+        for (var y = 2; y <= 14; y += 3)
+        {
+            for (var x = 2; x <= 35; x += 3)
+            {
+                chests.Add(Place(editor, BuiltInMapObjects.TreasureChest, x, y));
+                Assert.Equal(EditResult.Ok, editor.Monsters.Place(new MapPosition(x, y + 1), BuiltInCreatures.Wolf, 10, GuardDisposition.Aggressive, false, out _)); // between them in the order, not selected
+            }
+        }
+
+        var order = editor.Scenario.Objects.Select(o => o.Id).ToList();
+        editor.Selecting.Set(editor.Selecting.Everything(0, SelectionFilter.Objects));
+        Assert.Equal(chests.OrderBy(o => o.Value), editor.Selection.Objects.OrderBy(o => o.Value));
+
+        // Each chest lands where the next one stands: what moves along is not in the way; the cells come in the objects' order.
+        var check = editor.Selecting.CheckMove(3, 0);
+        Assert.Equal(EditResult.Ok, check.Result);
+        Assert.Equal(chests.Select(id => new MoveCell(editor.Scenario.GetObject(id).Position.Offset(3, 0), true)), check.Cells);
+        Assert.Equal(EditResult.Overlaps, editor.Selecting.CheckMove(0, 1).Result); // onto the wolves
+
+        var moved = new List<MapObjectId>();
+        editor.Events.Subscribe<MapObjectMoved>(e => moved.Add(e.Object));
+        Assert.Equal(EditResult.Ok, editor.Selecting.Move(3, 0));
+        Assert.Equal(chests, moved);
+        Assert.Equal(order, editor.Scenario.Objects.Select(o => o.Id));
+        Assert.Equal($"Move {chests.Count} things", editor.History.UndoDescription);
+        Assert.Equal(chests.OrderBy(o => o.Value), editor.Selection.Objects.OrderBy(o => o.Value));
+
+        moved.Clear();
+        Assert.True(editor.Undo());
+        Assert.Equal(chests, moved);
+        Assert.Equal(order, editor.Scenario.Objects.Select(o => o.Id));
+        Assert.Equal(new MapPosition(2, 2), editor.Scenario.GetObject(chests[0]).Position);
+        Assert.Same(editor.Scenario.GetObject(chests[^1]), editor.Scenario.ObjectCellAt(new MapPosition(35, 14))?.Object);
+    }
+
+    [Fact]
+    public void Set_KeepsOnlyTheObjectsHeroesAndEventsOnTheMap_AndNoObjectOfALockedKind()
+    {
+        var editor = Editor();
+        var chest = Place(editor, BuiltInMapObjects.TreasureChest, 5, 5);
+        Assert.Equal(EditResult.Ok, editor.Monsters.Place(new MapPosition(8, 5), BuiltInCreatures.Wolf, 10, GuardDisposition.Aggressive, false, out var monster));
+        Assert.Equal(EditResult.Ok, editor.MapEvents.Add(new MapEventDefinition("trap", MapEventKind.Hero, [])));
+        var hero = editor.Scenario.Heroes[0];
+        Assert.True(editor.Layers.Lock(MapLayer.Monsters, true));
+
+        editor.Selecting.Set(new SelectionItems([], [new MapObjectId(999), monster, chest], [new HeroId(999), hero.Id], ["Trap", "trap", "snare"]));
+
+        Assert.Equal([chest], editor.Selection.Objects);
+        Assert.Equal([hero.Id], editor.Selection.Heroes);
+        Assert.Equal(["trap"], editor.Selection.Events); // names match exactly
+    }
+
+    [Fact]
     public void ATownAndTheHeroOnItsEntrance_MoveTogether_ButTheTownAloneNotOntoAHero()
     {
         var editor = Editor();
