@@ -9,11 +9,16 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// The scenery's own models (ADR-429): <c>models/scenery/scenery_&lt;kind&gt;_&lt;size&gt;_&lt;family&gt;.glb</c>, the family the ground's
 /// under the piece (<see cref="SceneryFamilies"/>), or the nearest family drawn. A row with no model in any family keeps its stand-in boxes.
-/// Each model is loaded once, as its meshes; the map draws them as instances (<see cref="MapObjectsView"/>).
+/// Each model is loaded once, as its meshes; the map draws them as instances (<see cref="MapObjectsView"/>). The other objects' models
+/// (ADR-437) are <c>models/objects/object_&lt;id&gt;.glb</c>, the definition's id with its dots as underscores (<c>object_pile_gold.glb</c>),
+/// one for every ground; an object without one keeps its boxes.
 /// </summary>
 internal sealed class SceneryModels
 {
     public const string Folder = "res://shared/models/scenery/";
+
+    /// <summary>The folder of the other objects' models (ADR-437).</summary>
+    public const string ObjectFolder = "res://shared/models/objects/";
 
     private readonly Dictionary<string, SceneryModel?> _loaded = [];
     private readonly Dictionary<(string Row, string Family), SceneryModel?> _found = [];
@@ -23,24 +28,30 @@ internal sealed class SceneryModels
     {
         if (!_found.TryGetValue((definition.Id, family), out var model))
         {
-            model = SceneryFamilies.Order(family).Select(f => Load(SceneryFamilies.ModelName(definition, f))).FirstOrDefault(m => m is not null);
+            model = SceneryFamilies.Order(family).Select(f => Load($"{Folder}{SceneryFamilies.ModelName(definition, f)}.glb")).FirstOrDefault(m => m is not null);
             _found[(definition.Id, family)] = model;
         }
 
         return model;
     }
 
-    private SceneryModel? Load(string name)
+    /// <summary>The model of a map object other than scenery (ADR-437), or null when its file is not there.</summary>
+    public SceneryModel? FindObject(MapObjectDefinition definition) => Load($"{ObjectFolder}{ObjectModelName(definition)}.glb");
+
+    /// <summary>The file name of <paramref name="definition"/>'s model without the extension: <c>object_pile_gold</c> for <c>pile.gold</c>.</summary>
+    public static string ObjectModelName(MapObjectDefinition definition) => "object_" + definition.Id.Replace('.', '_');
+
+    private SceneryModel? Load(string path)
     {
-        if (_loaded.TryGetValue(name, out var model))
+        if (_loaded.TryGetValue(path, out var model))
         {
             return model;
         }
 
-        var path = $"{Folder}{name}.glb";
-        if (ResourceLoader.Exists(path))
+        // a file that fails to load (not imported in this app yet) keeps the boxes, as a missing one does
+        if (ResourceLoader.Exists(path) && ResourceLoader.Load<PackedScene>(path) is { } loaded)
         {
-            using var scene = GD.Load<PackedScene>(path); // disposed now: the meshes are kept, not the scene (ADR-308)
+            using var scene = loaded; // disposed now: the meshes are kept, not the scene (ADR-308)
             var root = scene.Instantiate<Node3D>();
             var parts = new List<(Mesh Mesh, Transform3D Place)>();
             foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), recursive: true, owned: false).Prepend(root).OfType<MeshInstance3D>())
@@ -61,7 +72,7 @@ internal sealed class SceneryModels
             model = parts.Count > 0 ? new SceneryModel(parts) : null;
         }
 
-        _loaded[name] = model;
+        _loaded[path] = model;
         return model;
     }
 }
@@ -96,10 +107,11 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
 
         var lying = known.Footprint;
         var ground = float.MaxValue;
+        var blocks = lying.OccupiedCells.Any(c => c.Cell == FootprintCell.Blocked); // a pile is all entrance (ADR-437): its own tile then
         foreach (var (dx, dy, cell) in lying.OccupiedCells)
         {
             var at = known.Position.Offset(dx, dy);
-            if (cell == FootprintCell.Blocked && map.Contains(at))
+            if ((cell == FootprintCell.Blocked || !blocks) && map.Contains(at))
             {
                 ground = Math.Min(ground, MapSpace.ToGround(map, at).Y);
             }

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-437**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-438**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -463,3 +463,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [434](random-maps-and-editor.md#adr-434-ground-clutter-at-40--of-its-first-density-owner-adr-425-2026-11-29) | random-maps-and-editor | Ground clutter at 40 % of its first density (owner, ADR-425, 2026-11-29) | implemented |
 | [435](presentation.md#adr-435-stats-shown-as-their-icons-the-towns-quick-buttons-greyed-until-their-building-stands-owner-adr-154-adr-294-adr-314-2026-11-29) | presentation | Stats shown as their icons; the town's quick buttons greyed until their building stands (owner, ADR-154, ADR-294, ADR-314, 2026-11-29) | implemented |
 | [436](architecture.md#adr-436-code-health-phase-1-cheap-wins-that-change-no-result-adr-226-adr-431-2026-11-30) | architecture | Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30) | implemented |
+| [437](presentation.md#adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30) | presentation | Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30) | implemented |

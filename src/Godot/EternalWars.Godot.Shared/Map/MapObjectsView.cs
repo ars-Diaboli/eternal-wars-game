@@ -19,8 +19,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// The boxes, plates and flags of the level's objects are instances of one <see cref="MultiMesh"/> per size and square of
 /// <see cref="RegionTiles"/> tiles, coloured per instance (ADR-425): a dense map's tens of thousands of scenery boxes are a few draw calls,
 /// and the squares out of the camera's view (or a shadow's) are left out whole. Only the quest objects' shapes and the captions are nodes of
-/// their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429) is drawn as that
-/// model, its meshes instances alike, per mesh and square. A caption shows within
+/// their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429), and any other
+/// object with a model of its own (a resource pile, ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. A caption shows within
 /// <see cref="CaptionRange"/> of the camera, and on the object under the pointer (<see cref="MapViewContext.Pointed"/>) from any distance.
 /// </remarks>
 public partial class MapObjectsView : Node3D
@@ -214,7 +214,7 @@ public partial class MapObjectsView : Node3D
         var origin = MapSpace.ToGround(map, known.Position);
         var model = known.Definition.Kind == MapObjectKind.Scenery
             ? _scenery.Find(known.Definition, SceneryFamilies.Of(map, known.Position, known.Footprint))
-            : null;
+            : _scenery.FindObject(known.Definition); // a pile's model and the like (ADR-437)
         if (model is not null)
         {
             var place = model.Place(map, known);

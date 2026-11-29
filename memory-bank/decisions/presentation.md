@@ -151,6 +151,7 @@
 | [430](#adr-430-each-ground-tile-is-drawn-as-3--3-squares-owner-adr-209-2026-11-29) | Each ground tile is drawn as 3 × 3 squares (owner, ADR-209, 2026-11-29) | implemented |
 | [433](#adr-433-heroes-shown-by-their-portraits-a-table-of-the-towns-heroes-on-the-new-game-screen-the-army-rows-frames-the-town-bar-two-rows-tall-owner-adr-225-adr-294-adr-407-2026-11-29) | Heroes shown by their portraits: a table of the town's heroes on the new-game screen, the army rows' frames, the town bar two rows tall (owner, ADR-225, ADR-294, ADR-407, 2026-11-29) | implemented |
 | [435](#adr-435-stats-shown-as-their-icons-the-towns-quick-buttons-greyed-until-their-building-stands-owner-adr-154-adr-294-adr-314-2026-11-29) | Stats shown as their icons; the town's quick buttons greyed until their building stands (owner, ADR-154, ADR-294, ADR-314, 2026-11-29) | implemented |
+| [437](#adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30) | Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2400,3 +2401,24 @@ other rows keep their boxes. With the dead trees (4,500–19,000 triangles a pie
   while the town has not built that building, the reason as the tooltip ("… has no tavern yet: build it in the Hall", or that the town
   cannot build one); their key shows the reason on the status line. The Hall and Recruitment always open; a building is still built from
   the Hall.
+
+### ADR-437: Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30)
+**Status**: implemented (2026-11-30). View only: no rule, save, map format or LAN change.
+
+- **Owner**: the 16 pickup models from [map-object-prompts.md](../../docs/content/prompts/map-object-prompts.md) used on the map: the six
+  resource piles, the treasure chest, the Mage's chest, Pandora's box, the three artifact tiers, the campfire, the supply crates, the
+  traveler's wagon and the corpse.
+- **Lookup** (`SceneryModels.FindObject`): an object other than scenery is drawn as `models/objects/object_<id>.glb` when the file is
+  there, the definition's id with its dots as underscores (`pile.gold` → `object_pile_gold.glb`), the same model on every ground (no
+  ground families); without one it keeps its boxes. Drawn like the scenery's models (ADR-429): instanced per mesh and 32-tile square,
+  centred on its footprint, made no larger than it, turned as the object lies and, for a one-tile object, a quarter turn more by its tile.
+  A footprint without a blocked cell (a pile is all entrance) stands on its own tiles' lowest ground.
+- **Robust**: a file that is there but fails to load (not imported in this app yet) keeps the boxes, as a missing one does.
+- **Pictures**: taken out of the files into `models/objects/textures/` as `object_<material>.png` (256 px), one file for a picture several
+  models share (wood, iron, forged iron, antique gold, rope and others): 47 pictures for the 16 models.
+- **Cost**: 850–30,400 triangles a model (Pandora's box 30,400, the corpse 29,800, the major artifact 20,100, the relic 17,200, the wagon
+  16,100, gold 13,400: most over the prompts' 3000), about 120 materials in all; 1,778 of these objects on the dense 192 map. Its editor
+  with and without the models, run in turn: painting alike (60–61 against 59–63 fps), idle lower (106–114 against 131–152 fps), opening
+  longer (3.4–4.4 against 2.9–3.1 s, over the 3 s budget). Fewer triangles and shared materials (one atlas a group) would win it back.
+- **Known**: the mercury flasks' glass uses `KHR_materials_transmission`, which Godot's importer leaves out: the flasks draw opaque white.
+  The editor's object browser still shows the boxes' thumbnails.
