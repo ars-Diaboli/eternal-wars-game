@@ -394,6 +394,12 @@ public static class TreasurePlacer
         /// <summary>How many more tiles the seals may take now (set before each pile).</summary>
         public int SealsLeft { get; set; }
 
+        /// <summary>
+        /// The zone's <see cref="ObstacleFiller.Fillable"/> tiles as of the last pile, in the layout's order. The treasure stage only takes ground
+        /// (objects, paths and mouths; no terrain, road, river, passage or clearing changes), so a later pile filters this list instead of the zone.
+        /// </summary>
+        public IReadOnlyList<MapPosition>? Fillable { get; set; }
+
         public bool MarketplacePlaced { get; set; }
 
         public bool HutPlaced { get; set; }
@@ -446,7 +452,8 @@ public static class TreasurePlacer
         var share = GuardShareMin + random.Next(GuardShareMax - GuardShareMin + 1);
         var starts = (Start(context), Start(context));
         // The seals take at most the zone's obstacle share of the ground still fillable with them (ADR-418), so the filler's target holds.
-        context.SealsLeft = ObstacleFiller.Target(map, ObstacleFiller.Fillable(map, context.Zone).Concat(context.Sealed), context.Spec.Obstacles) - context.Sealed.Count;
+        context.Fillable = context.Fillable is { } fillable ? [.. fillable.Where(p => ObstacleFiller.IsFillable(map, p))] : ObstacleFiller.Fillable(map, context.Zone);
+        context.SealsLeft = ObstacleFiller.Target(map, context.Fillable.Concat(context.Sealed), context.Spec.Obstacles) - context.Sealed.Count;
         var creatures = map.Content.Creatures;
         // A pile that finds no pocket for all its objects tries as one object worth the whole value.
         var single = parts.Count == 1 ? parts : [parts[0] with { Worth = value, Guarded = parts[0].Guarded == 0 ? 0 : value }];

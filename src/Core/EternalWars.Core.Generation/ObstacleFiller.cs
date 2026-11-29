@@ -53,8 +53,11 @@ public static class ObstacleFiller
     public static IReadOnlyList<MapPosition> Fillable(GeneratedMap map, int zone)
     {
         ArgumentNullException.ThrowIfNull(map);
-        return [.. map.Layout.Tiles(zone).Select(t => new MapPosition(t.X, t.Y, t.Level)).Where(p => map.IsOpen(p) && !Kept(map, p))];
+        return [.. map.Layout.Tiles(zone).Select(t => new MapPosition(t.X, t.Y, t.Level)).Where(p => IsFillable(map, p))];
     }
+
+    /// <summary>Whether scenery may fill the tile now (<see cref="Fillable"/>): open ground that is not <see cref="Kept"/>.</summary>
+    internal static bool IsFillable(GeneratedMap map, MapPosition position) => map.IsOpen(position) && !Kept(map, position);
 
     /// <summary>How many tiles the zone's density fills of <paramref name="fillable"/>: each tile its share by its terrain.</summary>
     public static int Target(GeneratedMap map, IEnumerable<MapPosition> fillable, ObstacleDensity density)

@@ -192,4 +192,64 @@ public class ZoneLayoutTests
         Assert.All(lines, l => Assert.Equal(48, l.Length));
         Assert.Equal(5, string.Concat(lines).Distinct().Count());
     }
+
+    [Theory]
+    [InlineData("duel", 72)]
+    [InlineData("ffa-4", 96)]
+    [InlineData("mirror-duel", 72)]
+    public void AZonesTiles_AreListedOnce_InTheOrderTheStagesDrawFrom_AndCannotBeChanged(string key, int size)
+    {
+        var template = BuiltInTemplates.Find(key)!;
+        var layout = ZoneLayouter.Layout(template, size, 4);
+        Assert.Equal(template.Symmetry != TemplateSymmetry.None, Enumerable.Range(0, template.Zones.Count).Any(z => layout.MirrorSteps(z) > 0));
+        for (var zone = 0; zone < template.Zones.Count; zone++)
+        {
+            var tiles = layout.Tiles(zone);
+
+            Assert.Same(tiles, layout.Tiles(zone));
+            Assert.Equal(Scanned(layout, template, zone), tiles);
+            Assert.Equal(layout.Area(zone), tiles.Count);
+            Assert.Throws<NotSupportedException>(() => ((ICollection<(int X, int Y, int Level)>)tiles).Clear());
+        }
+    }
+
+    /// <summary>
+    /// A zone's tiles found by scanning the grid: in reading order, or for the image of an earlier zone (ADR-117) the images of that zone's tiles
+    /// in its reading order, then the zone's own tiles left over.
+    /// </summary>
+    private static List<(int X, int Y, int Level)> Scanned(ZoneLayout layout, MapTemplate template, int zone)
+    {
+        List<(int X, int Y, int Level)> ReadingOrder(int z) =>
+        [
+            .. from level in Enumerable.Range(0, layout.Levels)
+               from y in Enumerable.Range(0, layout.Size)
+               from x in Enumerable.Range(0, layout.Size)
+               where layout.ZoneAt(x, y, level) == z
+               select (x, y, level),
+        ];
+
+        var steps = layout.MirrorSteps(zone);
+        if (steps == 0)
+        {
+            return ReadingOrder(zone);
+        }
+
+        var images = new List<(int X, int Y, int Level)>();
+        var seen = new HashSet<(int X, int Y, int Level)>();
+        foreach (var (x, y, level) in ReadingOrder(template.RollZone(zone)))
+        {
+            var (ix, iy) = (x, y);
+            for (var step = 0; step < steps; step++)
+            {
+                (ix, iy) = ZoneLayout.Image(layout.Symmetry, ix, iy, layout.Size);
+            }
+
+            if (layout.ZoneAt(ix, iy, level) == zone && seen.Add((ix, iy, level)))
+            {
+                images.Add((ix, iy, level));
+            }
+        }
+
+        return [.. images, .. ReadingOrder(zone).Where(t => !seen.Contains(t))];
+    }
 }

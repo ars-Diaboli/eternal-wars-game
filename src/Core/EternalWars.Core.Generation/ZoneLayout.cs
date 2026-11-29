@@ -11,6 +11,12 @@ public sealed class ZoneLayout
     private readonly TemplateSymmetry _symmetry;
     private readonly int[]? _image;
 
+    /// <summary>Each zone's tiles in <see cref="Tiles"/>'s order, listed once: the layout never changes after it is made.</summary>
+    private readonly IReadOnlyList<(int X, int Y, int Level)>[] _tiles;
+
+    /// <summary>How many tiles each zone has (its <see cref="Area"/>).</summary>
+    private readonly int[] _areas;
+
     internal ZoneLayout(int size, IReadOnlyList<string> zoneIds, int[][] cells, IReadOnlyList<(string From, string To)> unmet,
         TemplateSymmetry symmetry = TemplateSymmetry.None, int[]? image = null)
     {
@@ -20,6 +26,7 @@ public sealed class ZoneLayout
         UnmetConnections = unmet;
         _symmetry = image is null ? TemplateSymmetry.None : symmetry;
         _image = image;
+        (_tiles, _areas) = ListTiles();
     }
 
     /// <summary>The symmetry the layout was made with (a random axis resolved; <see cref="TemplateSymmetry.None"/> for a template without one).</summary>
@@ -52,44 +59,70 @@ public sealed class ZoneLayout
     public string IdAt(int x, int y, int level) => ZoneIds[ZoneAt(x, y, level)];
 
     /// <summary>Number of tiles of a zone.</summary>
-    public int Area(int zone) => _cells.Sum(level => level.Count(c => c == zone));
+    public int Area(int zone) => (uint)zone < (uint)_areas.Length ? _areas[zone] : 0;
 
     /// <summary>
     /// The zone's tiles, in reading order; on a mirrored layout (ADR-117) a zone that is the image of an earlier one lists the images of that
     /// zone's tiles in its order (then any tiles of its own the clean-up left without a counterpart), so the stages, drawing the same rolls for
-    /// both, pick mirrored places.
+    /// both, pick mirrored places. Listed once when the layout is made; the list is read-only.
     /// </summary>
-    public IEnumerable<(int X, int Y, int Level)> Tiles(int zone)
+    public IReadOnlyList<(int X, int Y, int Level)> Tiles(int zone) => (uint)zone < (uint)_tiles.Length ? _tiles[zone] : [];
+
+    /// <summary>Every zone's tiles in <see cref="Tiles"/>'s order and its area, from one pass over the grid.</summary>
+    private (IReadOnlyList<(int X, int Y, int Level)>[] Tiles, int[] Areas) ListTiles()
     {
-        if (_image is not null && Source(zone) is { } source && source.Zone != zone)
+        var reading = new List<(int X, int Y, int Level)>[ZoneIds.Count];
+        for (var zone = 0; zone < reading.Length; zone++)
         {
-            var seen = new HashSet<(int, int, int)>();
-            foreach (var (x, y, level) in ReadingOrder(source.Zone))
-            {
-                var (ix, iy) = (x, y);
-                for (var step = 0; step < source.Steps; step++)
-                {
-                    (ix, iy) = Image(_symmetry, ix, iy, Size);
-                }
-
-                if (_cells[level][(iy * Size) + ix] == zone && seen.Add((ix, iy, level)))
-                {
-                    yield return (ix, iy, level);
-                }
-            }
-
-            foreach (var tile in ReadingOrder(zone).Where(t => !seen.Contains(t)))
-            {
-                yield return tile;
-            }
-
-            yield break;
+            reading[zone] = [];
         }
 
-        foreach (var tile in ReadingOrder(zone))
+        for (var level = 0; level < Levels; level++)
         {
-            yield return tile;
+            var cells = _cells[level];
+            for (var i = 0; i < cells.Length; i++)
+            {
+                if ((uint)cells[i] < (uint)reading.Length)
+                {
+                    reading[cells[i]].Add((i % Size, i / Size, level));
+                }
+            }
         }
+
+        var tiles = new IReadOnlyList<(int X, int Y, int Level)>[reading.Length];
+        for (var zone = 0; zone < reading.Length; zone++)
+        {
+            var list = _image is not null && Source(zone) is { } source && source.Zone != zone ? Mirrored(zone, source, reading) : reading[zone];
+            tiles[zone] = list.AsReadOnly();
+        }
+
+        return (tiles, [.. reading.Select(r => r.Count)]);
+    }
+
+    /// <summary>
+    /// The tiles of a zone that is the image of an earlier one: the images of <paramref name="source"/>'s tiles that are the zone's, in the source's
+    /// reading order, then the zone's own tiles left over, in its reading order.
+    /// </summary>
+    private List<(int X, int Y, int Level)> Mirrored(int zone, (int Zone, int Steps) source, List<(int X, int Y, int Level)>[] reading)
+    {
+        var result = new List<(int X, int Y, int Level)>(reading[zone].Count);
+        var seen = new HashSet<(int, int, int)>();
+        foreach (var (x, y, level) in reading[source.Zone])
+        {
+            var (ix, iy) = (x, y);
+            for (var step = 0; step < source.Steps; step++)
+            {
+                (ix, iy) = Image(_symmetry, ix, iy, Size);
+            }
+
+            if (_cells[level][(iy * Size) + ix] == zone && seen.Add((ix, iy, level)))
+            {
+                result.Add((ix, iy, level));
+            }
+        }
+
+        result.AddRange(reading[zone].Where(t => !seen.Contains(t)));
+        return result;
     }
 
     /// <summary>
@@ -158,20 +191,6 @@ public sealed class ZoneLayout
         }
 
         return (first, steps);
-    }
-
-    private IEnumerable<(int X, int Y, int Level)> ReadingOrder(int zone)
-    {
-        for (var level = 0; level < Levels; level++)
-        {
-            for (var i = 0; i < _cells[level].Length; i++)
-            {
-                if (_cells[level][i] == zone)
-                {
-                    yield return (i % Size, i / Size, level);
-                }
-            }
-        }
     }
 
     /// <summary>Whether two zones have tiles side by side (on one level).</summary>
