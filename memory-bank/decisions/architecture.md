@@ -45,6 +45,7 @@
 | [432](#adr-432-code-health-the-lan-host-checks-what-a-client-sends-the-reviews-reported-faults-confirmed-and-fixed-work-counters-for-the-baseline-adr-226-adr-431-2026-11-29) | Code health: the LAN host checks what a client sends, the review's reported faults confirmed and fixed, work counters for the baseline (ADR-226, ADR-431, 2026-11-29) | implemented |
 | [436](#adr-436-code-health-phase-1-cheap-wins-that-change-no-result-adr-226-adr-431-2026-11-30) | Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30) | implemented |
 | [438](#adr-438-code-health-phase-1-ui-and-editor-views-refresh-once-a-frame-and-not-while-hidden-the-editors-selection-by-id-adr-223-adr-436-2026-11-30) | Code health Phase 1, UI and editor: views refresh once a frame and not while hidden, the editor's selection by id (ADR-223, ADR-436, 2026-11-30) | implemented |
+| [439](#adr-439-code-health-phase-1-godot-overlays-on-kept-multimeshes-replaced-meshes-freed-the-pick-range-kept-hidden-levels-wait-map-view-events-while-in-the-tree-adr-308-adr-438-2026-11-30) | Code health Phase 1, Godot: overlays on kept MultiMeshes, replaced meshes freed, the pick range kept, hidden levels wait, map view events while in the tree (ADR-308, ADR-438, 2026-11-30) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -768,3 +769,25 @@ schema hash (ADR-218) changes with the creature definition's new field: host and
 - **Editor selection and moves:** `EditorContext.Object<T>` looks the object up by id; a move's check holds the moved objects and heroes
   in sets, its shift finds their indexes in one pass, and the selection's event names are a set. Order, events, undo and refusals as
   before. On a 252² map with 6,889 chests selected: Select All 1.1–1.6 s → 0.1 s, a drop about 1 s → 0.3 s.
+
+### ADR-439: Code health Phase 1, Godot: overlays on kept MultiMeshes, replaced meshes freed, the pick range kept, hidden levels wait, map view events while in the tree (ADR-308, ADR-438, 2026-11-30)
+**Status**: implemented (2026-11-30), the Godot items of Phase 1 in the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md);
+with ADR-436 and ADR-438 Phase 1 is done. No rule, save, map or protocol change; what is drawn is the same.
+
+- **Selection overlays** (P23): each kind of mark (brush, move, selection, handles, links, paste ghost) is one `MultiMeshInstance3D` made
+  once, with one mesh and material a colour; a mouse motion rewrites its transforms into a reused buffer instead of freeing and making
+  nodes, meshes and materials.
+- **Chunk meshes** (P24): a ground chunk's, the apron's or a road or river chunk's replaced `ArrayMesh` is freed at once, as the town
+  scene's are (ADR-308), not left to the collector on every height or road stroke.
+- **Pick range** (P25): `MapSpace` keeps each level's height range; a height edit (`GroundHeightsChanged`) or a view rebuilt (resize,
+  crop, shift) forgets it, a size change reads it again.
+- **Hidden levels** (P26): the fog of a hidden level keeps its fades but uploads its mask when shown; clutter builds a hidden level's
+  marked squares when it is shown (`IsVisibleInTree`); both on reused buffers.
+- **Map view events:** `WhileInTree(add, remove)` subscribes to `MapViewContext`'s C# events while the node is in the tree, again after
+  it re-enters, as `SubscribeWhileInTree` does for game events; it replaces the hand-written blocks. `HeroView` takes `HeroMoved` once.
+- **The review's notes on ADR-438:** the hero list lists again after the app selects a hero (the viewer taken over when a replay is
+  played on changes whose heroes are listed with no game event); the question card answers only the question it shows, so a second
+  press in the frame its question went answers nothing.
+- **Checked** with the smoke scenarios against the commit before (frames compared): `game-town-open`, battles, the hero list and HUD,
+  question cards, replay play-on, hot-seat, the editor's tools, heights, selection, move and paste, resize, layers, minimap and settings.
+  The frames differ only by the run-to-run shimmer of the frames' rims and the pickups' new models (ADR-437).

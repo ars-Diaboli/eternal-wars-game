@@ -525,7 +525,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       capabilities, cover and placements, a stack's controlling side, zone tiles; every digest, battle and generated map as before
 - [x] Phase 1, UI and editor (ADR-438): the hero list, HUD, question card and editor panels refresh once a frame and not while hidden,
       the editor's selection and moves by id and in sets
-- [ ] Phase 1, the Godot items and the smoke check
+- [x] Phase 1, Godot (ADR-439): selection overlays on kept MultiMeshes, replaced chunk meshes freed, the pick range kept, hidden
+      levels wait, map view events while in the tree; checked with the smoke scenarios
 - [ ] Phases 2–4 of the plan (algorithms, rule and event changes, the large classes) and the complexity guardrail
 
 ## Risks

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-439**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-440**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -465,3 +465,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [436](architecture.md#adr-436-code-health-phase-1-cheap-wins-that-change-no-result-adr-226-adr-431-2026-11-30) | architecture | Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30) | implemented |
 | [437](presentation.md#adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30) | presentation | Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30) | implemented |
 | [438](architecture.md#adr-438-code-health-phase-1-ui-and-editor-views-refresh-once-a-frame-and-not-while-hidden-the-editors-selection-by-id-adr-223-adr-436-2026-11-30) | architecture | Code health Phase 1, UI and editor: views refresh once a frame and not while hidden, the editor's selection by id (ADR-223, ADR-436, 2026-11-30) | implemented |
+| [439](architecture.md#adr-439-code-health-phase-1-godot-overlays-on-kept-multimeshes-replaced-meshes-freed-the-pick-range-kept-hidden-levels-wait-map-view-events-while-in-the-tree-adr-308-adr-438-2026-11-30) | architecture | Code health Phase 1, Godot: overlays on kept MultiMeshes, replaced meshes freed, the pick range kept, hidden levels wait, map view events while in the tree (ADR-308, ADR-438, 2026-11-30) | implemented |

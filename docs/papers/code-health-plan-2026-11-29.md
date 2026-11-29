@@ -356,12 +356,17 @@ Every item keeps the digests, the sim self-test and the generated-map hashes; ch
   - Done (ADR-438). The hero list and the HUD share one event set on a scheduler; the list keeps its entries by hero. Seven editor tabs
     wait while hidden (History and the inspector too); `PlayersPanel` keeps its rows, `ConditionsPanel` rebuilds only on a change. The
     question card refreshes once a frame. Fairness, Problems, Overlays and the minimap already coalesced and stay as they are.
-- [ ] **Godot:** P23 selection overlays, P24 dispose chunk meshes, P25 pick range, P26 hidden levels, `HeroView`'s double
+- [x] **Godot:** P23 selection overlays, P24 dispose chunk meshes, P25 pick range, P26 hidden levels, `HeroView`'s double
       subscription, a `WhileInTree(add, remove)` helper for the 24 C# event blocks.
+  - Done (ADR-439). The overlays upload through `RenderingServer.MultimeshSetBuffer`; a hidden level's first clutter build stays at Bind
+    (the editor's piece count and build time). `OverlaysPanel` keeps its own subscription (it moves to a new context), as do the apps'
+    two that live as long as the app.
 - [x] **Editor:** `FindObject` in `EditorContext`, `HashSet`s in `MapMover` and `Select All`.
   - Done (ADR-438). Also the selection's event names in a set and a move's object indexes in one pass. On a 252² map with 6,889 chests
     selected: Select All 1.1–1.6 s → 0.1 s, a drop about 1 s → 0.3 s. `GameState.RemoveObject`'s scan per moved object stays (once a drop).
-- [ ] Checked with the smoke scenarios that cover the touched views (`game-town-open`, editor tools and heights, battle, hero list).
+- [x] Checked with the smoke scenarios that cover the touched views (`game-town-open`, editor tools and heights, battle, hero list).
+  - Done: 13 scenarios' frames against the commit before differ only by the frames' rim shimmer and the pickups' new models; 17 more
+    (question cards, replay play-on, selection, move and paste, resize, layers, minimap, settings, texts) run clean.
 
 ### Phase 2: algorithms (1–2 weeks)
 - [ ] **Object memory:** P3 per-object refresh and the gone set, plus a per-player cell index that P29 (cursor, info sheet) and the

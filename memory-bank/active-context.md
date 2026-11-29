@@ -9,9 +9,12 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Code health plan, Phase 1 done with its Godot items (ADR-439, 2026-11-30): selection overlays on kept MultiMeshes, replaced chunk
+  meshes freed, the pick range kept per level, hidden levels' fog and clutter wait until shown, `WhileInTree` for the map view's
+  events; the hero list after a replay's play-on and the question card's second press fixed. Smoke frames as before. Next: Phase 2.
 - Code health plan, Phase 1's UI and editor items (ADR-438, 2026-11-30): the hero list and HUD on one shared event set and a scheduler
   (the list keeps its entries by hero), seven editor tabs wait while hidden, `PlayersPanel` rows kept, the question card once a frame;
-  the editor's Select All and moves by id and in sets (Select All on 6,889 chests 1.3 s → 0.1 s). Next: the Godot items, the smoke check.
+  the editor's Select All and moves by id and in sets (Select All on 6,889 chests 1.3 s → 0.1 s).
 - Pickups drawn as their models (ADR-437, 2026-11-30): the owner's 16 models (six piles, three chests and boxes, three artifact tiers,
   four loot sites) in `models/objects/`; any object other than scenery with an `object_<id>.glb` there is drawn as it (one model for
   every ground), the others keep their boxes. Most are over the prompts' triangle budget: the dense map's editor idles lower and opens
