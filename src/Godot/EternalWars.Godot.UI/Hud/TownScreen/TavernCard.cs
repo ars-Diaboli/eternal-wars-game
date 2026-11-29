@@ -16,7 +16,7 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 internal static class TavernCard
 {
     /// <summary>
-    /// A hero the tavern offers as a card: crest and name, class and faction, specialty, skills,
+    /// A hero the tavern offers as a card: its portrait and name, the faction's crest before its class and faction (ADR-433), specialty, skills,
     /// primary stats, the preferred creature, the troops it brings or, for a returning hero, its level and army (the "returns" badge), and Hire.
     /// <paramref name="status"/> gets what the hire did.
     /// </summary>
@@ -36,19 +36,26 @@ internal static class TavernCard
         }
 
         var returning = TavernRules.Returning(state, player, offer.Id);
-        box.AddChild(Heraldry.Titled(offer.Town, offer.Name, Heraldry.TitleSize, new Color(1f, 0.9f, 0.6f)));
+        box.AddChild(Header(offer, returning?.PortraitHero ?? offer.Id, $"{offer.Class}, {offer.Town}{(offer.Town == town.TownType ? " (native)" : "")}"));
         if (returning is not null)
         {
             Line("◆ Returns with what it kept", new Color(0.7f, 0.9f, 1f));
         }
 
-        Line($"{offer.Class}, {offer.Town}{(offer.Town == town.TownType ? " (native)" : "")}");
         Line($"Specialty: {offer.Specialty.Describe(state.Spells)}");
         var skills = returning?.Skills.ToString() ?? string.Join(", ", offer.StartingSkills.Select(s => $"{s.Value} {(BuiltInSkills.Contains(s.Key) ? BuiltInSkills.Get(s.Key).Name : s.Key)}"));
         Line($"Skills: {skills}");
-        Line(returning is { } back
-            ? $"Attack {back.Attack}, Defense {back.Defense}, Power {back.SpellPower}, Knowledge {back.Knowledge}"
-            : $"Attack {offer.Attack}, Defense {offer.Defense}, Power {offer.SpellPower}, Knowledge {offer.Knowledge}");
+        var stats = returning is { } back
+            ? $"Attack {back.Attack}   Defense {back.Defense}   Spell Power {back.SpellPower}   Knowledge {back.Knowledge}"
+            : $"Attack {offer.Attack}   Defense {offer.Defense}   Spell Power {offer.SpellPower}   Knowledge {offer.Knowledge}";
+        if (HeroIcons.StatLine(stats, StatIconSize) is { } icons)
+        {
+            box.AddChild(icons); // ADR-435
+        }
+        else
+        {
+            Line(stats);
+        }
         var preferred = state.Creatures.TryGet(offer.PreferredCreature, out var creature) ? creature.Name : offer.PreferredCreature;
         var prefers = Line($"Prefers {preferred} (+{SkillEffects.PreferredAttack} Attack, +{SkillEffects.PreferredDefense} Defense, +{SkillEffects.PreferredSpeed} speed)");
         if (creature is not null)
@@ -83,4 +90,34 @@ internal static class TavernCard
 
         return card;
     }
+
+    /// <summary>The card's head: the hero's portrait (the lettered stand-in while it has none), its name, and its faction's crest before its class.</summary>
+    private static Control Header(HeroDefinition offer, string portrait, string classLine)
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        row.AddChild(new TextureRect
+        {
+            Texture = HeroIcons.PortraitOrPlaceholder(portrait, offer.Name, PortraitSize),
+            CustomMinimumSize = new Vector2(PortraitSize, PortraitSize),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        });
+        var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
+        var name = new Label { Text = offer.Name, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        name.AddThemeColorOverride("font_color", new Color(1f, 0.9f, 0.6f));
+        text.AddChild(name);
+        var kind = Heraldry.Titled(offer.Town, classLine);
+        text.AddChild(kind);
+        row.AddChild(text);
+        return row;
+    }
+
+    /// <summary>The portrait's size at a card's head.</summary>
+    private const int PortraitSize = 72;
+
+    /// <summary>A stat's icon in the card's line of numbers.</summary>
+    private const int StatIconSize = 22;
 }

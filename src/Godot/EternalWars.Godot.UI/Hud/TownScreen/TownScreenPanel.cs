@@ -44,9 +44,9 @@ public enum TownWindow
 /// land the town can still build on opens the Hall with that building selected (ADR-304), whose "Show in town" shows a ghost of it on its plot. The
 /// building under the pointer, or reached by ← and → (the controller's ring of plots), has its name and state on the status bar. A building put
 /// up here closes the window for its construction scene (none at instant speed). The bottom bar: the town's crest
-/// with its governor, the garrison and visiting hero as <see cref="ArmyBar"/>s with the <see cref="ArmyActionStrip"/> under them (Split, One, Spread, Singles,
-/// Gather, Send, Send all and Dismiss for the picked stack, ADR-407), Upgrade all, Swap and Exchange (the garrison hero and the visitor trade on the
-/// exchange screen, HXS-6), the income, the week's
+/// with its governor, the garrison over the visiting hero as <see cref="ArmyBar"/>s led by the heroes' portraits, the <see cref="ArmyActionStrip"/>
+/// beside them in two columns (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack, ADR-407), Upgrade all, Swap,
+/// Exchange (the garrison hero and the visitor trade on the exchange screen, HXS-6) and the garrison hero's button, the income, the week's
 /// growth (its parts on hover) and the date. One window at a time over the dimmed main area (the windows are this class's other parts); Escape
 /// closes the window, a second Escape leaves. The keys are <see cref="TownScreenKeys"/>'.
 /// </summary>
@@ -476,7 +476,15 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         {
             if (TownScreenKeys.Pressed(@event, KeyOf(window)))
             {
-                ShowWindow(window);
+                if (Unbuilt(town, window) is { } refusal)
+                {
+                    ShowStatus(refusal); // greyed on the strip too (ADR-435)
+                }
+                else
+                {
+                    ShowWindow(window);
+                }
+
                 GetViewport().SetInputAsHandled();
                 return;
             }
@@ -524,6 +532,46 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     /// <summary>The windows with a quick button and a hotkey.</summary>
     private static readonly TownWindow[] QuickWindows =
         [TownWindow.Hall, TownWindow.Recruitment, TownWindow.Guild, TownWindow.Tavern, TownWindow.Marketplace, TownWindow.Blacksmith, TownWindow.Fort, TownWindow.Caravan];
+
+    /// <summary>
+    /// Why a quick window's button is greyed (ADR-435): its building is not built yet (the mage guild or the war lodge, the tavern, the
+    /// marketplace, the blacksmith, the fort, the caravan); null while it opens. The Hall and Recruitment always open.
+    /// </summary>
+    private string? Unbuilt(Town town, TownWindow window)
+    {
+        BuildingId[] needs = window switch
+        {
+            TownWindow.Guild => [BuiltInBuildings.MageGuild, BuiltInBuildings.WarLodge],
+            TownWindow.Tavern => [BuiltInBuildings.Tavern],
+            TownWindow.Marketplace => [BuiltInBuildings.Marketplace],
+            TownWindow.Blacksmith => [BuiltInBuildings.Blacksmith],
+            TownWindow.Fort => [BuiltInBuildings.Fort],
+            TownWindow.Caravan => [BuiltInBuildings.Caravan],
+            _ => [],
+        };
+        if (needs.Length == 0 || needs.Any(b => town.Level(b) > 0))
+        {
+            return null;
+        }
+
+        var catalog = TownRules.Buildings(State, town);
+        var known = needs.Where(b => catalog.Contains(b)).ToList();
+        return known.Count == 0
+            ? $"{town.Name} cannot build a {TownScreenKeys.All[KeyOf(window)].Label.ToLowerInvariant()}."
+            : $"{town.Name} has no {catalog.Get(known[0], 1).Name.ToLowerInvariant()} yet: build it in the Hall.";
+    }
+
+    /// <summary>Greys the quick buttons whose building <paramref name="town"/> has not built (ADR-435), the reason as their tooltip.</summary>
+    private void ShowQuick(Town town)
+    {
+        foreach (var (window, button) in _quick)
+        {
+            var refusal = Unbuilt(town, window);
+            button.Disabled = refusal is not null;
+            var hint = TownScreenKeys.Hint(KeyOf(window));
+            button.TooltipText = refusal is null ? hint : $"{hint}\n{refusal}";
+        }
+    }
 
     private static TownKey KeyOf(TownWindow window) => window switch
     {
@@ -647,6 +695,9 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         Run(new OpenTownExchangeCommand(Player, town.Id));
     }
 
+    /// <summary>The width of a button of the army strip beside the rows ("Send all ↓" with its icon).</summary>
+    private const float ActionWidth = 108;
+
     private Control BottomBar()
     {
         var bar = new PanelContainer { ThemeTypeVariation = UiTheme.BarPanel };
@@ -658,11 +709,12 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         portrait.AddChild(_governor);
         row.AddChild(portrait);
         row.AddChild(new VSeparator());
-        // The army rows with the strip of what the picked stack can do under them (ADR-407), then the town's own Upgrade all, Swap and Exchange.
-        var armies = new VBoxContainer();
-        armies.AddChild(_armies.Rows);
-        armies.AddChild(_actions);
-        row.AddChild(armies);
+        // The army rows, the strip of what the picked stack can do beside them in two columns (ADR-407), then the town's own Upgrade all, Swap,
+        // Exchange and the garrison hero's button: the bar no taller than the two rows.
+        row.AddChild(_armies.Rows);
+        _actions.InColumns(2, ActionWidth);
+        _actions.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        row.AddChild(_actions);
         var buttons = new VBoxContainer();
         _upgradeAll.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.UpgradeAll));
         _upgradeAll.Pressed += () =>
@@ -691,6 +743,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         buttons.AddChild(_upgradeAll);
         buttons.AddChild(_swap);
         buttons.AddChild(_exchange);
+        buttons.AddChild(_armies.HeroButton);
         row.AddChild(buttons);
         row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         var info = new VBoxContainer();
@@ -723,6 +776,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         ShowScene(town);
         ShowNotices(town, overview);
         ShowStrip(town);
+        ShowQuick(town);
         _income.ClearChildren();
         _income.AddChild(new Label { Text = "Income", ThemeTypeVariation = UiTheme.QuietLabel });
         _income.AddChild(ResourceIcons.CostRow(overview.Income, " a day"));

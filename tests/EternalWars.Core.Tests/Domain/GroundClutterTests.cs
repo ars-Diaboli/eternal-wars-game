@@ -33,14 +33,15 @@ public class GroundClutterTests
         var map = new AdventureMap(32, 32, levels: 2);
         var surface = map.Positions(0).Select(p => GroundClutter.On(map, p)).ToList();
         var below = map.Positions(1).Select(p => GroundClutter.On(map, p)).ToList();
-        Assert.True(surface.Distinct(new PiecesComparer()).Count() > surface.Count / 2);
+        var held = surface.Where(p => p.Count > 0).ToList(); // many tiles hold none, and those are alike
+        Assert.True(held.Distinct(new PiecesComparer()).Count() > held.Count / 2);
         Assert.NotEqual(surface.SelectMany(p => p), below.SelectMany(p => p));
     }
 
     [Theory]
-    [InlineData(TerrainType.Grass, 1.4)]
-    [InlineData(TerrainType.Sand, 0.6)]
-    [InlineData(TerrainType.Ice, 0.3)]
+    [InlineData(TerrainType.Grass, 0.56)]
+    [InlineData(TerrainType.Sand, 0.24)]
+    [InlineData(TerrainType.Ice, 0.12)]
     public void ATerrain_HoldsItsShareOfPieces_OfItsOwnKinds(TerrainType terrain, double perTile)
     {
         var map = new AdventureMap(96, 96, fill: terrain);
@@ -56,10 +57,10 @@ public class GroundClutterTests
     {
         var swamp = new AdventureMap(48, 48, fill: TerrainType.Swamp);
         var cursed = new AdventureMap(48, 48, fill: TerrainType.CursedLands);
-        var reeds = swamp.Positions(0).SelectMany(p => GroundClutter.On(swamp, p)).Count(p => p.Kind == ClutterKind.Reed);
-        var bones = cursed.Positions(0).SelectMany(p => GroundClutter.On(cursed, p)).Count(p => p.Kind == ClutterKind.Bone);
-        Assert.True(reeds > swamp.Positions(0).Count() / 2);
-        Assert.True(bones > cursed.Positions(0).Count() / 3);
+        var inSwamp = swamp.Positions(0).SelectMany(p => GroundClutter.On(swamp, p)).ToList();
+        var inCursed = cursed.Positions(0).SelectMany(p => GroundClutter.On(cursed, p)).ToList();
+        Assert.True(inSwamp.Count(p => p.Kind == ClutterKind.Reed) > inSwamp.Count / 2);
+        Assert.True(inCursed.Count(p => p.Kind == ClutterKind.Bone) > inCursed.Count / 3);
     }
 
     [Theory]

@@ -70,7 +70,7 @@ public sealed record RandomMapChoice(
 /// Tournaments tab (ADR-366) lists the tournament maps and templates, each with its mode line, the length as a stepper (a day a step up to 14
 /// days, then a week a step up to 12 weeks) and the two players, Human or Computer (Here, LAN player or Computer in the lobby). For a
 /// template (ADR-086): the size, the hero limit (the template's by default, ADR-068) and the players, "+" adding one and each row's "−" removing it
-/// within the template's range, each human or computer, town (a crest), hero, the start town's tier-1 dwelling (a human player with a picked
+/// within the template's range, each human or computer, town (a crest), hero (a portrait, ADR-433), the start town's tier-1 dwelling (a human player with a picked
 /// town, when the start zone gives none; RMG-7) and team (unless the template locks them); the map is generated on "Start" and, if it still has
 /// problems, shown so the player can start it anyway or change something. The "×" in the top-right corner (or Escape) closes the screen. Raises <see cref="Started"/> with the ready state; the app then builds the session and the world. As a LAN host's lobby
 /// (<see cref="Lan"/>, ADR-194) each colour a person may play is played here, by a LAN player or by the computer, and the chat sits beside it.
@@ -952,7 +952,7 @@ public partial class NewGameScreen : PanelContainer
                 row.ShowDwellings(_tier1Of);
                 Changed();
             };
-            row.Hero.ItemSelected += _ => Changed();
+            row.Hero.Changed += () => Changed();
             row.Dwelling.ItemSelected += _ => Changed();
             row.Team.ValueChanged += _ => Changed();
             _randomPlayers.Add(row);
@@ -1100,7 +1100,6 @@ public partial class NewGameScreen : PanelContainer
         private readonly int _slot;
         private readonly bool _teamsLocked;
         private readonly bool _picksDwelling;
-        private IReadOnlyList<HeroDefinition> _heroes = [];
         private IReadOnlyList<CreatureDefinition> _dwellings = [];
 
         public RandomPlayerRow(int slot, RandomMapSlot setup, bool teamsLocked, bool lan)
@@ -1116,8 +1115,6 @@ public partial class NewGameScreen : PanelContainer
                 Control.TooltipText = "This start is for computer players only.";
             }
 
-            Hero.AddItem(Random);
-            Hero.Disabled = true;
             Dwelling.AddItem(Random);
             Dwelling.Disabled = true;
             Dwelling.TooltipText = DwellingTip();
@@ -1132,7 +1129,7 @@ public partial class NewGameScreen : PanelContainer
 
         public CrestPicker Town { get; } = new();
 
-        public OptionButton Hero { get; } = new() { CustomMinimumSize = new Vector2(150, 0) };
+        public HeroPicker Hero { get; } = new();
 
         public OptionButton Dwelling { get; } = new() { CustomMinimumSize = new Vector2(120, 0) };
 
@@ -1144,7 +1141,7 @@ public partial class NewGameScreen : PanelContainer
             _slot,
             IsHuman,
             SelectedTown,
-            Hero.Selected <= 0 || Hero.Selected > _heroes.Count ? null : _heroes[Hero.Selected - 1].Id,
+            Hero.HeroId,
             _teamsLocked ? null : (int)Team.Value,
             Dwelling.Selected <= 0 || Dwelling.Selected > _dwellings.Count ? (Core.Domain.Common.CreatureId?)null : _dwellings[Dwelling.Selected - 1].Id);
 
@@ -1152,7 +1149,7 @@ public partial class NewGameScreen : PanelContainer
 
         /// <summary>The town, hero and team chosen, in words (a LAN lobby's colour).</summary>
         public string Details =>
-            $"{(SelectedTown is { } town ? CrestPicker.NameOf(town) : Random)} town, {(Hero.Selected <= 0 ? "random hero" : Hero.GetItemText(Hero.Selected))}"
+            $"{(SelectedTown is { } town ? CrestPicker.NameOf(town) : Random)} town, {Hero.Description}"
             + (_teamsLocked ? "" : $", team {(int)Team.Value}");
 
         /// <summary>The row's choices, with the player's <paramref name="colour"/>.</summary>
@@ -1173,10 +1170,7 @@ public partial class NewGameScreen : PanelContainer
             Town.Town = choice.Town;
             ShowHeroes(heroesOf);
             ShowDwellings(tier1Of);
-            if (choice.Hero is { } hero && _heroes.ToList().FindIndex(h => h.Id == hero) is var heroAt and >= 0)
-            {
-                Hero.Select(heroAt + 1);
-            }
+            Hero.HeroId = choice.Hero;
 
             if (choice.Dwelling is { } dwelling && _dwellings.ToList().FindIndex(d => d.Id == dwelling) is var dwellingAt and >= 0)
             {
@@ -1214,19 +1208,8 @@ public partial class NewGameScreen : PanelContainer
             : SelectedTown is null ? "Pick a town to choose its tier-1 dwelling."
             : "The tier-1 dwelling the start town begins with.";
 
-        /// <summary>The hero choice follows the town: "Random" and the town's heroes; a random town leaves only a random hero.</summary>
-        public void ShowHeroes(Func<string, IReadOnlyList<HeroDefinition>> heroesOf)
-        {
-            Hero.Clear();
-            Hero.AddItem(Random);
-            _heroes = SelectedTown is { } town ? heroesOf(town) : [];
-            foreach (var hero in _heroes)
-            {
-                Hero.AddItem($"{hero.Name} ({hero.Class.ToString().ToLowerInvariant()})");
-            }
-
-            Hero.Disabled = _heroes.Count == 0;
-            Hero.Select(0);
-        }
+        /// <summary>The hero choice follows the town: its heroes' portraits, or Random (<see cref="HeroPicker"/>); a random town leaves only a random hero.</summary>
+        public void ShowHeroes(Func<string, IReadOnlyList<HeroDefinition>> heroesOf) =>
+            Hero.Heroes = SelectedTown is { } town ? heroesOf(town) : [];
     }
 }

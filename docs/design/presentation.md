@@ -20,9 +20,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   by cells that each shift it and blend into each other the same way; cliffs are textured from the sides. Visual height must not contradict core tile data (cliffs = rock tiles).
 - **Tile grid** (ADR-183): an overlay of thin lines on the tile edges, a setting on this computer: "Show the tile grid on the map" in the
   F10 menu's "Settings" tab, off by default; the map editor has its own "Grid" box, on by default.
-- **Ground clutter** (RMG-20, ADR-425, HoMM5's look) *(placeholder shapes)*: grass tufts, pebbles, flowers, reeds and bones scattered over
+- **Ground clutter** (RMG-20, ADR-425, ADR-434, HoMM5's look) *(placeholder shapes)*: grass tufts, pebbles, flowers, reeds and bones scattered over
   the open ground, by the tile's terrain (flowers on grass, reeds in swamps, bones on cursed lands and wasteland, pebbles on rock and
-  snow; none on water or rock), up to three a tile, the same pieces on a tile every time (drawn from its position), each turned, sized and
+  snow; none on water or rock), sparse (about one piece in two tiles on grass, fewer on dry and cold ground), up to three a tile, the same pieces on a tile every time (drawn from its position), each turned, sized and
   shaded on its own. Tiles with a road, a river or an object stay bare. A look only: nothing in the map file or the game, it never blocks,
   hand-made maps get it too, and it shows only near the camera. A graphics setting on this computer: "Ground clutter" in the F10 menu's
   "Settings" tab, on by default; the map editor has its own "Ground clutter" toggle in the View menu, on by default.
@@ -194,7 +194,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   capital face, the rest in a humanist sans, body text at least 16 px at 1080p; two pairings are proposed for the owner's pick (Cinzel with
   Alegreya Sans, the default, and Marcellus SC with Fira Sans), the licences beside them in `fonts/`. The map editor keeps the colours and
   Godot's font in its compact variant.
-- **Army rows** (ADR-294): an army is a row of seven slots led by its hero's frame (empty without a hero), each stack shown by its
+- **Army rows** (ADR-294, ADR-433): an army is a row of seven slots led by its hero's frame (the hero's portrait; a dimmed hero icon
+  without a hero), each stack shown by its
   portrait and count. Drag a stack onto a slot to move it, merge it with the same creature or swap it with another; **Shift** + drag asks
   how many to split off, **Ctrl** + drag moves one creature, a double or right click opens its information. The quick arrangements
   (ADR-407): **Ctrl** + click splits off one creature into the first free slot, **Alt** + click spreads the stack evenly over the free
@@ -296,7 +297,8 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
 ## Town screen
 ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan and its 3D scene: [town-screen-plan.md](../papers/town-screen-plan.md).
 - **Main screen**: the top bar has the town's crest and name (a click renames it), ◄ ► through the player's towns ([ and ] too), the faction,
-  town hall and governor, the quick buttons of the windows and the close "×". The main area is the town's 3D scene where its town type
+  town hall and governor, the quick buttons of the windows (greyed while their building is not built: the Hall and Recruitment always
+  open, ADR-435) and the close "×". The main area is the town's 3D scene where its town type
   has a layout (every playable town type has one), else the faction's key painting. In the scene each built building stands on its plot (a greybox block with
   a roof and its name on a sign until it has a model), in scaffolding on the day it goes up, and unbuilt plots are bare land; once the
   town has the Capitol its two closed dwelling plots hold citizens' homes. Streets and houses fill the town in three steps by the town
@@ -314,9 +316,10 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
   adventure map and its side panels are put away while the scene shows. Along the main area's bottom runs a strip of the town's buildings
   (a click opens a building's window, or the information of one without a window), and a notices card stands in its corner (built today,
   caravans coming, the governor's discount). The bottom bar has the town's
-  crest with its governor, the garrison and visiting hero as [army rows](#camera-and-ui) with the swap or garrison button between them
-  and the action strip under them (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack), Upgrade all
-  Swap and Exchange (the garrison hero and the visitor trade on the exchange screen, HXS-6; Upgrade all and Dismiss ask first), the daily income,
+  crest with its governor, the garrison over the visiting hero as [army rows](#camera-and-ui), the action strip beside them in two
+  columns (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack), then Upgrade all, Swap, Exchange (the
+  garrison hero and the visitor trade on the exchange screen, HXS-6; Upgrade all and Dismiss ask first) and the garrison hero's button
+  (into the garrison, lead out or swap) in one column, so the bar is as tall as the two rows (ADR-433); the daily income,
   next Monday's growth (each line's parts in its tooltip: base, fort, artifacts, growth building, Grail; next week's event is drawn on
   Monday) and the date.
 - **Windows**: one at a time over the dimmed main area, as large as it; Escape closes it, a second Escape leaves the town. B, R,
@@ -334,7 +337,8 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
   - **Mage guild**: a shelf per level, dark with what it needs until built; the spell buildings' spells framed in their school's colour;
     the visiting hero's known spells marked, those learned on this visit marked apart, those it cannot learn greyed with the reason; the
     spell book is bought here. The war lodge shows the warcries by level.
-  - **Tavern**: the hero cards (the returning heroes marked), the week's rumour and the Thieves' Guild; the tavern's strip button names the
+  - **Tavern**: the hero cards (each headed by the hero's portrait and name, the faction's crest before its class; the returning heroes
+    marked, ADR-433), the week's rumour and the Thieves' Guild; the tavern's strip button names the
     next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
     Max and Trade; the Resource Silo's income; sending to an ally when the player has one. **Blacksmith**: a card per machine with its
     stats, price and Buy, greyed with the reason without a visiting hero. **Fort**: the walls, keep, towers, gate and moat of its level,
@@ -351,6 +355,8 @@ visited and what it offers, the stack, the hero) and each skill, town or stack t
 ADR-125; objects under the fog as last seen). Held and let go it closes; a quick click leaves it open until the next click or key. On a
 touch screen (ADR-190) a finger held still for half a second opens it and it stays open when lifted; a tap is a click, a moved finger a drag. The
 "Detailed tooltips" setting (off by default, the F10 menu's "Settings" tab, kept with the speed settings) adds the formulas and the raw numbers.
+A line of numbers shows each stat (Attack, Defense, Spell Power, Knowledge, Damage, Health, Speed, Initiative, Shots, Morale, Luck) as its
+icon before the value, as the creature and tavern cards do (ADR-435).
 
 ## Speed settings
 ADR-088, ADR-090, ADR-095. Player settings (`settings.json` in the user data folder, not in saves; they change nothing in the game) for own

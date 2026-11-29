@@ -149,6 +149,8 @@
 | [428](#adr-428-roads-and-rivers-as-textured-strips-along-their-links-with-an-optional-round-joint-over-bends-forks-and-ends-owner-adr-245-adr-426-2026-11-29) | Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29) | implemented |
 | [429](#adr-429-scenery-drawn-as-its-models-one-per-row-and-ground-family-the-nearest-family-standing-in-owner-adr-416-adr-425-adr-426-2026-11-29) | Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29) | implemented |
 | [430](#adr-430-each-ground-tile-is-drawn-as-3--3-squares-owner-adr-209-2026-11-29) | Each ground tile is drawn as 3 × 3 squares (owner, ADR-209, 2026-11-29) | implemented |
+| [433](#adr-433-heroes-shown-by-their-portraits-a-table-of-the-towns-heroes-on-the-new-game-screen-the-army-rows-frames-the-town-bar-two-rows-tall-owner-adr-225-adr-294-adr-407-2026-11-29) | Heroes shown by their portraits: a table of the town's heroes on the new-game screen, the army rows' frames, the town bar two rows tall (owner, ADR-225, ADR-294, ADR-407, 2026-11-29) | implemented |
+| [435](#adr-435-stats-shown-as-their-icons-the-towns-quick-buttons-greyed-until-their-building-stands-owner-adr-154-adr-294-adr-314-2026-11-29) | Stats shown as their icons; the town's quick buttons greyed until their building stands (owner, ADR-154, ADR-294, ADR-314, 2026-11-29) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2366,3 +2368,35 @@ other rows keep their boxes. With the dead trees (4,500–19,000 triangles a pie
   the same picture at the same size.
 - **Cost** (the editor, the dense 192 × 192 map, 2 × 2 → 3 × 3): opening 2.4–2.8 → 2.7–3.1 s (budget 3 s; about +250 ms of ground),
   painting 73–81 → 67–72 fps, idle 134–143 → 126–134 fps.
+
+### ADR-433: Heroes shown by their portraits: a table of the town's heroes on the new-game screen, the army rows' frames, the town bar two rows tall (owner, ADR-225, ADR-294, ADR-407, 2026-11-29)
+**Status**: implemented (2026-11-29). View only: no rule, save, map format or LAN change.
+
+- **Owner**: the new-game screen's hero list as a table of portraits, four a row, split by class; on the town screen the Garrison and
+  Visiting labels go, the frames show the hero's portrait (a stand-in icon without a hero), and buttons move to the right so the bar is
+  lower.
+- **Hero picker** (`HeroPicker`, a random map's player row): the chosen hero's portrait and name, or "Random"; a click opens the town's heroes
+  as portraits with their names, the mages then the warriors under their headings, four a row (a faction's eight and eight make 4 × 4), and
+  Random under them. Greyed until a town is picked, as before.
+- **Army rows** (`ArmyBar`, the town, hero and exchange screens): the hero's frame shows its portrait (the lettered stand-in while it has
+  none) in place of its name; an empty frame a dimmed hero icon. The rows have no caption.
+- **Town bar**: the garrison over the visiting hero, the action strip beside them in two columns of four (`ArmyActionStrip.InColumns`), then
+  Upgrade all, Swap, Exchange and the garrison hero's button (into the garrison, lead out or swap) in one column: the bar is as tall as the
+  two rows.
+- **Tavern cards** (`TavernCard`, owner's later ask): each card opens with the hero's portrait (a returning hero's own, the lettered stand-in
+  while it has none), its name beside it and, under the name, the faction's crest before its class and faction, in place of the crest and
+  name.
+
+### ADR-435: Stats shown as their icons; the town's quick buttons greyed until their building stands (owner, ADR-154, ADR-294, ADR-314, 2026-11-29)
+**Status**: implemented (2026-11-29). View only: no rule, save, map format or LAN change; the information sheets keep their words.
+
+- **Owner**: icons in place of the words Attack, Damage and the others; the town's quick buttons off while their building is not built.
+- **Stat icons**: the battle stack panel's icons (ADR-314) and the hero stats' stand for Attack, Defense, Spell Power, Knowledge, Mana,
+  Morale, Luck, Damage, Health, Speed, Initiative and Shots (`HeroIcons.Stat(name)`). An information window's line of numbers (its parts
+  three spaces apart, "Attack 3   Defense 2   Damage 1–2") shows each stat as its icon before the value and the other parts in words
+  (`HeroIcons.StatLine`); so do the creature card (recruitment) and the tavern card's hero stats. A stat whose icon file is missing keeps
+  its name.
+- **Town quick buttons**: the Mage guild (or the war lodge), the Tavern, the Marketplace, the Blacksmith, the Fort and the Caravan are greyed
+  while the town has not built that building, the reason as the tooltip ("… has no tavern yet: build it in the Hall", or that the town
+  cannot build one); their key shows the reason on the status line. The Hall and Recruitment always open; a building is still built from
+  the Hall.

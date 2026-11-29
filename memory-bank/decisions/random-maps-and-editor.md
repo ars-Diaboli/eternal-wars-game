@@ -63,6 +63,7 @@
 | [424](#adr-424-four-new-templates-three-crowns-six-banners-frostheart-and-deep-roots-adr-417-adr-422-2026-11-29) | Four new templates: Three Crowns, Six Banners, Frostheart and Deep Roots (ADR-417, ADR-422, 2026-11-29) | implemented |
 | [425](#adr-425-the-dense-maps-view-scenery-culled-by-square-ground-clutter-with-its-setting-the-editors-timing-on-a-dense-192-map-rmg-20-adr-417-2026-11-29) | The dense map's view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map (RMG-20, ADR-417, 2026-11-29) | implemented |
 | [427](#adr-427-mirrored-zones-keep-their-landmarks-the-step-8-reviews-fixes-adr-425-2026-11-29) | Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29) | implemented |
+| [434](#adr-434-ground-clutter-at-40--of-its-first-density-owner-adr-425-2026-11-29) | Ground clutter at 40 % of its first density (owner, ADR-425, 2026-11-29) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1456,7 +1457,7 @@ no generator version change (normal gives the maps of version 19).
   (a zone called `map`), the pinned maps at version 20 with the four new templates.
 
 ### ADR-425: The dense map's view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map (RMG-20, ADR-417, 2026-11-29)
-**Status**: implemented (2026-11-29; step 8 of the [map density plan](../../docs/papers/map-density-plan.md)). Views and tools only: no
+**Status**: implemented (2026-11-29; step 8 of the [map density plan](../../docs/papers/map-density-plan.md); the clutter at 40 % of this density since ADR-434). Views and tools only: no
 rule, map file or save changes.
 
 - **Scenery by square.** `MapObjectsView` keeps one `MultiMesh` per box size **and square of 32 × 32 tiles**, each with fixed bounds
@@ -1528,3 +1529,11 @@ version **21**.
 - Tests: `ObstacleFillerTests.MirroredZones_KeepTheirLargePieces_AndAboutTheirNumberOfPieces`,
   `TreasurePileTests.MirroredZones_DrawAlike_AfterTheFirstZoneRunsOutOfRoom` (the mirrored-pile check accepts a want of room only in an
   image), the pinned maps at version 21.
+
+### ADR-434: Ground clutter at 40 % of its first density (owner, ADR-425, 2026-11-29)
+**Status**: implemented (2026-11-29). View only: no rule, save, map format, generator or LAN change. Changes ADR-425's clutter density.
+
+- **Owner**: 60 % less of the clutter on walkable ground.
+- **Density** (`GroundClutter.Look`): every terrain's average pieces a tile is 40 % of ADR-425's (grass and forest floor 1.4 → 0.56, sand
+  0.6 → 0.24, ice 0.3 → 0.12, the others alike); the kinds' weights, the three a tile at most and where a tile's pieces stand are as they
+  were, so a tile keeps a part of the pieces it had.
