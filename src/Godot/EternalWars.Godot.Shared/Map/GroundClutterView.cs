@@ -18,7 +18,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// The pieces are instances of one <see cref="MultiMesh"/> per kind and square of <see cref="ChunkTiles"/> tiles, so a 192 map's tens of
 /// thousands of pieces are a few draw calls near the camera: a square past <see cref="RangeEnd"/> is not drawn, and none casts a shadow.
 /// A change of terrain, roads, rivers, heights or objects marks the squares it reaches, which are built again once in the next frame. While
-/// <see cref="MapViewContext.GroundClutter"/> is off or the editor hides the terrain, nothing is built.
+/// <see cref="MapViewContext.GroundClutter"/> is off or the editor hides the terrain, nothing is built; while the level is not shown, the marked
+/// squares wait until it is.
 /// </remarks>
 public partial class GroundClutterView : Node3D
 {
@@ -36,6 +37,10 @@ public partial class GroundClutterView : Node3D
     private readonly Dictionary<MapPosition, int> _occupied = [];
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
     private readonly HashSet<(int X, int Y)> _dirty = [];
+
+    /// <summary>A square's instances by kind while it is built (<see cref="Stride"/> floats each), and how many; reused square after square.</summary>
+    private readonly float[][] _buffers = [.. Kinds.Select(_ => new float[64 * Stride])];
+    private readonly int[] _counts = new int[Kinds.Length];
     private MultiMeshInstance3D?[,,] _chunks = new MultiMeshInstance3D?[0, 0, 0];
     private MapViewContext _context = null!;
     private AdventureMap _map = null!;
@@ -97,11 +102,22 @@ public partial class GroundClutterView : Node3D
     }
 
     /// <summary>The marked squares are built again, once a frame however many changes marked them.</summary>
-    public override void _Process(double delta)
+    public override void _Process(double delta) => BuildMarked();
+
+    /// <summary>Shown again (its level, or the clutter itself): the squares marked meanwhile are built before the frame is drawn.</summary>
+    public override void _Notification(int what)
     {
-        if (_dirty.Count == 0 || !_built || !Visible)
+        if (what == NotificationVisibilityChanged)
         {
-            return; // while hidden the marks wait: shown again, the squares are built then
+            BuildMarked();
+        }
+    }
+
+    private void BuildMarked()
+    {
+        if (_dirty.Count == 0 || !_built || !IsVisibleInTree())
+        {
+            return; // while hidden (the clutter, or its level not shown) the marks wait: shown again, the squares are built then
         }
 
         foreach (var (cx, cy) in _dirty)
@@ -231,7 +247,7 @@ public partial class GroundClutterView : Node3D
     private void BuildChunk(int cx, int cy)
     {
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
-        var buffers = Kinds.Select(_ => new List<float>()).ToArray();
+        Array.Clear(_counts);
         for (var y = cy * ChunkTiles; y < Math.Min(_map.Height, (cy + 1) * ChunkTiles); y++)
         {
             for (var x = cx * ChunkTiles; x < Math.Min(_map.Width, (cx + 1) * ChunkTiles); x++)
@@ -251,16 +267,25 @@ public partial class GroundClutterView : Node3D
                     var basis = Basis.FromEuler(new Vector3(0, piece.Turn * Mathf.Tau, 0)).Scaled(Vector3.One * piece.Scale);
                     var origin = new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + (lift * piece.Scale), wz);
                     var colour = Palette.ForClutter(piece.Kind, terrain, piece.Shade);
-                    buffers[(int)piece.Kind].AddRange([
-                        basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X, basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y,
-                        basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z, colour.R, colour.G, colour.B, colour.A]);
+                    var k = (int)piece.Kind;
+                    var at = _counts[k]++ * Stride;
+                    if (_buffers[k].Length < at + Stride)
+                    {
+                        Array.Resize(ref _buffers[k], Math.Max(_buffers[k].Length * 2, 64 * Stride));
+                    }
+
+                    var buffer = _buffers[k].AsSpan(at, Stride);
+                    (buffer[0], buffer[1], buffer[2], buffer[3]) = (basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X);
+                    (buffer[4], buffer[5], buffer[6], buffer[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y);
+                    (buffer[8], buffer[9], buffer[10], buffer[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z);
+                    (buffer[12], buffer[13], buffer[14], buffer[15]) = (colour.R, colour.G, colour.B, colour.A);
                 }
             }
         }
 
         for (var k = 0; k < Kinds.Length; k++)
         {
-            var count = buffers[k].Count / Stride;
+            var count = _counts[k];
             var node = _chunks[cx, cy, k];
             if (count == 0)
             {
@@ -289,8 +314,9 @@ public partial class GroundClutterView : Node3D
                 _chunks[cx, cy, k] = node;
             }
 
-            node.Multimesh.InstanceCount = count;
-            node.Multimesh.Buffer = buffers[k].ToArray();
+            var multimesh = node.Multimesh;
+            multimesh.InstanceCount = count;
+            RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), _buffers[k].AsSpan(0, count * Stride)); // no array of its own per square
         }
 
         BuildMs += System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;

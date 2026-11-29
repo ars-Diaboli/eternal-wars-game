@@ -15,7 +15,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// <remarks>
 /// The mask fades instead of switching: a tile the viewer's hero reveals starts opening when the hero's step starts to play (the core reveals it at
 /// once, the views show the walk later), so the fog rolls back as the hero walks. A large reveal (a captured town, a Crypt, a spell) opens as a
-/// wave from its middle. A new viewer or level snaps the mask without fading. Rules keep their cell-by-cell visibility; this is drawing only.
+/// wave from its middle. A new viewer or level snaps the mask without fading. The fades of a level not shown go on, but its mask is uploaded
+/// only when it shows again. Rules keep their cell-by-cell visibility; this is drawing only.
 /// </remarks>
 public partial class FogView : Node3D
 {
@@ -47,6 +48,10 @@ public partial class FogView : Node3D
     private float[] _unseenTarget = [];
     private double[] _startAt = [];
     private readonly HashSet<int> _fading = [];
+    private readonly List<int> _done = [];
+
+    /// <summary>Whether the mask changed while the level was hidden and is not uploaded yet.</summary>
+    private bool _stale;
 
     public void Bind(MapViewContext context, int level)
     {
@@ -130,11 +135,17 @@ public partial class FogView : Node3D
     {
         if (_fading.Count == 0)
         {
+            if (_stale && IsVisibleInTree())
+            {
+                Upload();
+            }
+
             return;
         }
 
         var now = _context.Now;
-        var done = new List<int>();
+        var done = _done;
+        done.Clear();
         foreach (var index in _fading)
         {
             if (now < _startAt[index])
@@ -152,7 +163,23 @@ public partial class FogView : Node3D
         }
 
         _fading.ExceptWith(done);
-        Upload();
+        if (IsVisibleInTree())
+        {
+            Upload();
+        }
+        else
+        {
+            _stale = true; // another level's fog: the fades go on, the mask is uploaded once it is shown
+        }
+    }
+
+    /// <summary>Shown again (its level): a mask that changed while hidden is uploaded before the frame is drawn.</summary>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationVisibilityChanged && _stale && IsVisibleInTree())
+        {
+            Upload();
+        }
     }
 
     private void SetOptionalTexture(string uniform, string? file = null)
@@ -248,6 +275,7 @@ public partial class FogView : Node3D
 
     private void Upload()
     {
+        _stale = false;
         _image.SetData(_width, _height, false, Image.Format.Rg8, _bytes);
         _texture.Update(_image);
     }
