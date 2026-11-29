@@ -125,7 +125,7 @@ creatures and buildings, heraldic player colours, iconic map objects).
   factions, the leaderboard and the map editor's faction choices.
 - **Cursors** (ADR-204, [cursor-prompts.md](../content/prompts/cursor-prompts.md)): the pointer shows what a click would do. An arrow on menus,
   screens and panels, an hourglass while the computer plays or a game loads; on the adventure map a horse (move, with the days from the 2nd
-  on; visit; attack; exchange with a hero; enter a town), a helmet or a keep to select, a shovel to dig, a spell cursor for an adventure
+  on as a number on a small dark plate at its bottom right, as on every route cursor; visit; attack; exchange with a hero; enter a town), a helmet or a keep to select, a shovel to dig, a spell cursor for an adventure
   spell's target; in battle a sword (melee), a bow or a broken arrow (a shot dealing half or less), a wand or a ring (one-target or area
   spell), a boulder (the controlled siege engine), a boot, wing or portal (walk, fly, teleport), and a blocked sign. Over an enemy the
   pointer's place round the target's centre (eight 45° sectors) picks the side to strike from, one of eight; the sword points that way and the cells the

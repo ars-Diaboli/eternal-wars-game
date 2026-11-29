@@ -9,6 +9,8 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The days a move takes drawn on the route cursors (ADR-204, 2026-11-29): from the 2nd day on a badge of light digits on a dark plate at
+  the cursor's bottom right (`DaysBadge` in Core.Domain, painted by `GameCursors`; up to 99).
 - Terrain pictures repeat every 8 tiles on the adventure map, was 16 (ADR-415, 2026-11-29): smaller, more detailed ground.
 - Artifact icons drawn (2026-11-29): all 117 `icon_artifact_<id>.png` cut from sheets 1 to 24 of artifact-icon-prompts.md into
   `textures/ui/artifacts/`, so the tiles show them instead of initials; with the nine slot glyphs and the paper doll's figure (`doll.png`).

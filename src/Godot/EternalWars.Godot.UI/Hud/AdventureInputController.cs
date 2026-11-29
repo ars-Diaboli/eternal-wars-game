@@ -162,8 +162,11 @@ public sealed class AdventureInputController(
         hud.ShowHover(cell is { } pointed ? MapDescriptions.At(session.State, viewer, pointed) : null, pointer);
     }
 
-    /// <summary>The cursor over <paramref name="cell"/>: busy on a turn not played here, else what the chosen hero would do there.</summary>
-    private GameCursor CursorAt(MapPosition? cell)
+    /// <summary>
+    /// The cursor over <paramref name="cell"/>: busy on a turn not played here, else what the chosen hero would do there, with the days its route
+    /// takes (ADR-204).
+    /// </summary>
+    private CursorChoice CursorAt(MapPosition? cell)
     {
         var player = session.State.CurrentPlayer.Id;
         if (!context.PlaysHere(player))
@@ -178,7 +181,7 @@ public sealed class AdventureInputController(
 
         var hero = SelectedHero is { } chosen && session.State.HeroesOf(player).Any(h => h.Id == chosen) ? chosen : (HeroId?)null;
         var path = hero is { } id && _aimedSpell is null && session.State.Map.Contains(pointed) ? session.Movement.FindPath(id, pointed) : null;
-        return AdventureCursors.For(session.State, player, hero, pointed, path, _aimedSpell is not null).Cursor;
+        return AdventureCursors.For(session.State, player, hero, pointed, path, _aimedSpell is not null);
     }
 
     /// <summary>The cursor is chosen again at the next pointer move (a selection, a spell or a move changed what a click does).</summary>

@@ -427,8 +427,9 @@ by size); the cursors' choice (`AdventureCursors`, `BattleCursors`, `GameCursor`
 forbidden, busy) until the images exist; the hotspots are a table in `GameCursors.Definition`, not a `cursors.csv`; the icon-only buttons
 (`UiIcons.WithIcon`, label in `status_label` metadata, `SetLabel` for buttons renamed later; the map editor shows the label as the tooltip);
 the status bar on the town, hero and exchange screens (the map's bar on its own layer above them), in battle (no resources; the menu button
-on its right end) and before a game (`SetupScreenHost.Bar`). Not built: the difficulty icons (no art yet); the days a move takes on the move
-cursor (drawn once the images exist); a button with a description or a refusal in its tooltip still shows it as a pop-up as well. From the
+on its right end) and before a game (`SetupScreenHost.Bar`); the days a move takes from the 2nd on, a badge of light digits on a dark plate
+at the route cursor's bottom right (Core.Domain `DaysBadge`, drawn by `GameCursors`, the image widened to the right so the hotspot stays).
+Not built: the difficulty icons (no art yet); a button with a description or a refusal in its tooltip still shows it as a pop-up as well. From the
 owner's notes in `ideas.md` and their answers; *(proposal)* marks the agent's
 fill-ins, for the owner to change. No rule, save or map format change.
 

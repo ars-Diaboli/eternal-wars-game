@@ -239,7 +239,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Cursors: the cursor for what is under the pointer (core resolvers, adventure map and battle), system cursors standing in (ADR-204)
 - [x] The cursor images for menus and the adventure map (sets 1–3 of [cursor-prompts.md](../docs/content/prompts/cursor-prompts.md), ADR-204)
 - [x] The battle cursor images (sets 4–7; set 5 mirrors set 4) (ADR-204)
-- [ ] The days a move takes drawn on the move cursor (ADR-204)
+- [x] The days a move takes drawn on the move cursor (ADR-204)
 - [x] The cursor images of sets 1–3 again, in grey iron instead of brown and bronze, and drawn realistically (ADR-245, ADR-248)
 - [ ] The icons and crests already generated (tiers A and B, the heraldry crests) again, painted realistically instead of as
       cartoons (ADR-248)
