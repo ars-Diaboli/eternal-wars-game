@@ -122,6 +122,37 @@ public class ConnectionGuardTests
         Assert.Equal(posts.Select(p => p.Colour).Distinct().Count(), map.Objects.OfType<KeymasterTent>().Count());
     }
 
+    /// <summary>The tent of a colour stands in the first zone of the first connection of that colour in template order (ADR-424).</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheKeymastersTent_StandsInTheFirstZoneOfTheColoursFirstConnection(bool fromC)
+    {
+        TemplateConnection Border(string from, string to) => new() { From = from, To = to, Guard = ConnectionGuard.BorderGuard, Colour = ObjectColour.Blue, GuardValue = 600 };
+        TemplateConnection[] borders = fromC ? [Border("c", "a"), Border("b", "c")] : [Border("b", "c"), Border("c", "a")];
+        var template = Ring([.. borders, new TemplateConnection { From = "a", To = "b" }]);
+
+        var map = Generate(template, strategy: LayoutStrategy.Voronoi);
+
+        Assert.Equal(2, map.Objects.OfType<BorderPost>().Count());
+        var tent = Assert.Single(map.Objects.OfType<KeymasterTent>());
+        Assert.Equal(fromC ? 2 : 1, ZoneOf(map, tent.VisitPosition));
+    }
+
+    [Fact]
+    public void TheKeymastersTent_GoesToTheColoursNextConnection_WhenTheFirstIsLeftOut()
+    {
+        TemplateConnection Border(string from, string to, int chance) =>
+            new() { From = from, To = to, Guard = ConnectionGuard.BorderGuard, Colour = ObjectColour.Blue, GuardValue = 600, Chance = chance };
+        var template = Ring([Border("c", "a", chance: 1), Border("b", "c", chance: 100), new TemplateConnection { From = "a", To = "b" }]);
+
+        var map = Generate(template, strategy: LayoutStrategy.Voronoi);
+
+        Assert.Single(map.Objects.OfType<BorderPost>()); // c–a was left out at its 1 % chance
+        var tent = Assert.Single(map.Objects.OfType<KeymasterTent>());
+        Assert.Equal(1, ZoneOf(map, tent.VisitPosition)); // b, the first zone of b–c
+    }
+
     [Fact]
     public void APortal_LinksTwoZonesAnywhere_EvenAcrossLevels_WithoutTheirTouching()
     {

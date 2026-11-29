@@ -12,8 +12,9 @@ namespace EternalWars.Core.Domain.Settings;
 /// opaque the adventure HUD's panels are (ADR-310; 100 % by default), their rims staying whole. <see cref="BattleGrid"/> draws the cell grid
 /// over the battlefield and <see cref="BattleReach"/> lights the cells the active stack can reach (ADR-314; both on by default): the combat
 /// settings, beside the battle's animation speed (<see cref="SpeedSettings.Battle"/>). <see cref="Icons"/> and <see cref="Cursors"/> are the
-/// look of the icons drawn both ways and of the cursors (ADR-421; aluminium by default). Kept per computer in the settings file, like
-/// <see cref="SpeedSettings"/>; it changes no rule.
+/// look of the icons drawn both ways and of the cursors (ADR-421; aluminium by default). <see cref="GroundClutter"/> scatters grass tufts,
+/// pebbles, flowers, reeds and bones over the map's open ground (ADR-425; on by default), a graphics setting. Kept per computer in the
+/// settings file, like <see cref="SpeedSettings"/>; it changes no rule.
 /// </summary>
 public sealed record InterfaceSettings(
     bool DetailedTooltips = false,
@@ -28,7 +29,8 @@ public sealed record InterfaceSettings(
     bool BattleGrid = true,
     bool BattleReach = true,
     IconStyle Icons = IconStyle.Aluminium,
-    IconStyle Cursors = IconStyle.Aluminium)
+    IconStyle Cursors = IconStyle.Aluminium,
+    bool GroundClutter = true)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;

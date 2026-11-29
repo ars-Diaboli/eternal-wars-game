@@ -7,23 +7,31 @@ using EternalWars.Core.Generation;
 namespace EternalWars.Tools.Sim.Commands;
 
 /// <summary>
-/// <c>sim maps [--template T] [--maps N] [--days D] [--seed S]</c>, the CI check of the shipped templates (or one): N maps each, cycling through
+/// <c>sim maps [--template T] [--maps N] [--days D] [--seed S] [--density M]</c>, the CI check of the shipped templates (or one): N maps each, cycling through
 /// the template's sizes and player counts (from the most players down, so empty slots come up too). Each map must generate without problems and
 /// the same way twice, let every start town reach every other one (a tournament's none), pass the map validator, and survive D days of AI-vs-AI play with no refused command and a replay of
-/// the record through JSON to the same state.
+/// the record through JSON to the same state. A shipped template must also keep its zones on the density target (<see cref="DensityTarget"/>,
+/// ADR-422) over M maps (default <see cref="TemplateBatch.DefaultCount"/>; 0 skips the check) at its middle size, made as Generate many makes them.
 /// </summary>
 internal sealed class MapsCommand : SimCommand
 {
     public override string Name => "maps";
 
     public override IReadOnlyList<OptionSpec> Options =>
-        [OptionSpec.Text("--template"), OptionSpec.Number("--maps", min: 1), OptionSpec.Number("--days", min: 0), OptionSpec.Seed("--seed")];
+        [OptionSpec.Text("--template"), OptionSpec.Number("--maps", min: 1), OptionSpec.Number("--days", min: 0), OptionSpec.Seed("--seed"),
+            OptionSpec.Number("--density", min: 0)];
 
     public override bool TakesWeights => true;
 
     public override int Run(CommandLine line, SimContext sim)
     {
         var (only, count, days, first) = (line.Text("--template"), line.Number("--maps", 3), line.Number("--days", 14), line.Seed("--seed", 1));
+        var densityMaps = line.Number("--density", TemplateBatch.DefaultCount);
+        if (densityMaps > TemplateBatch.MaxCount)
+        {
+            throw new UsageException($"maps: --density is at most {TemplateBatch.MaxCount}.");
+        }
+
         var templates = only is null ? BuiltInTemplates.All : [SimContext.LoadTemplate(only)];
         var failed = 0;
         foreach (var template in templates)
@@ -55,10 +63,31 @@ internal sealed class MapsCommand : SimCommand
                     Console.WriteLine($"{label}: FAILED: {e.Message}");
                 }
             }
+
+            if (densityMaps > 0 && BuiltInTemplates.All.Any(t => ReferenceEquals(t, template)))
+            {
+                failed += CheckDensity(sim, template, densityMaps, first);
+            }
         }
 
         Console.WriteLine($"{templates.Count * count} maps of {templates.Count} templates: {failed} failed");
         return failed == 0 ? 0 : 1;
+    }
+
+    /// <summary>The template's zones over <paramref name="maps"/> maps against the density target; 1 when one is off it.</summary>
+    private static int CheckDensity(SimContext sim, MapTemplate template, int maps, ulong first)
+    {
+        var size = template.Sizes[template.Sizes.Count / 2];
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var measured = new IReadOnlyList<ZoneDensity>[maps];
+        Parallel.For(0, maps, new ParallelOptions { MaxDegreeOfParallelism = TemplateBatch.DefaultParallel }, i =>
+        {
+            measured[i] = MapDensity.Measure(TemplateBatch.Generate(template, size, unchecked(first + (ulong)i), sim.Content).Generation.Map);
+        });
+        var misses = DensityTarget.Check(template, MapDensity.Spread(measured));
+        Console.WriteLine($"{template.Name} {size}×{size} density over {maps} maps: {(misses.Count == 0 ? "on target" : "OFF TARGET")}, {clock.ElapsedMilliseconds} ms");
+        misses.ToList().ForEach(m => Console.WriteLine($"  {m}"));
+        return misses.Count == 0 ? 0 : 1;
     }
 
     private static List<string> CheckMap(SimContext sim, MapTemplate template, int size, int players, ulong seed, int days, out string summary)

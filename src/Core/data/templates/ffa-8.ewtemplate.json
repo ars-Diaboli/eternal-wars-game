@@ -1,5 +1,5 @@
 {
-  "formatVersion": 8,
+  "formatVersion": 11,
   "name": "Eight kingdoms",
   "description": "Eight players, four on the surface and four underground, each with a safe reserve; the reserves of a level are ringed together and lead to its hub, and a guarded gate joins the two hubs. Mirrored by a quarter turn on each level.",
   "minPlayers": 2,
@@ -31,9 +31,14 @@
       "extraPiles": 3,
       "treasure": [
         {
-          "maxValue": 1500,
-          "count": 4,
-          "minValue": 500
+          "minValue": 400,
+          "maxValue": 900,
+          "density": 5
+        },
+        {
+          "minValue": 900,
+          "maxValue": 1800,
+          "density": 1
         }
       ],
       "monsters": "None"
@@ -57,9 +62,14 @@
       "extraPiles": 3,
       "treasure": [
         {
-          "maxValue": 1500,
-          "count": 4,
-          "minValue": 500
+          "minValue": 400,
+          "maxValue": 900,
+          "density": 5
+        },
+        {
+          "minValue": 900,
+          "maxValue": 1800,
+          "density": 1
         }
       ],
       "monsters": "None"
@@ -83,9 +93,14 @@
       "extraPiles": 3,
       "treasure": [
         {
-          "maxValue": 1500,
-          "count": 4,
-          "minValue": 500
+          "minValue": 400,
+          "maxValue": 900,
+          "density": 5
+        },
+        {
+          "minValue": 900,
+          "maxValue": 1800,
+          "density": 1
         }
       ],
       "monsters": "None"
@@ -109,9 +124,14 @@
       "extraPiles": 3,
       "treasure": [
         {
-          "maxValue": 1500,
-          "count": 4,
-          "minValue": 500
+          "minValue": 400,
+          "maxValue": 900,
+          "density": 5
+        },
+        {
+          "minValue": 900,
+          "maxValue": 1800,
+          "density": 1
         }
       ],
       "monsters": "None"
@@ -134,9 +154,19 @@
       "extraPiles": 2,
       "treasure": [
         {
+          "minValue": 1000,
+          "maxValue": 2000,
+          "density": 5
+        },
+        {
+          "minValue": 2000,
           "maxValue": 4000,
-          "count": 4,
-          "minValue": 1500
+          "density": 2
+        },
+        {
+          "minValue": 4000,
+          "maxValue": 7000,
+          "density": 1
         }
       ],
       "monsters": "Weak"
@@ -159,9 +189,19 @@
       "extraPiles": 2,
       "treasure": [
         {
+          "minValue": 1000,
+          "maxValue": 2000,
+          "density": 5
+        },
+        {
+          "minValue": 2000,
           "maxValue": 4000,
-          "count": 4,
-          "minValue": 1500
+          "density": 2
+        },
+        {
+          "minValue": 4000,
+          "maxValue": 7000,
+          "density": 1
         }
       ],
       "monsters": "Weak"
@@ -184,9 +224,19 @@
       "extraPiles": 2,
       "treasure": [
         {
+          "minValue": 1000,
+          "maxValue": 2000,
+          "density": 5
+        },
+        {
+          "minValue": 2000,
           "maxValue": 4000,
-          "count": 4,
-          "minValue": 1500
+          "density": 2
+        },
+        {
+          "minValue": 4000,
+          "maxValue": 7000,
+          "density": 1
         }
       ],
       "monsters": "Weak"
@@ -209,9 +259,19 @@
       "extraPiles": 2,
       "treasure": [
         {
+          "minValue": 1000,
+          "maxValue": 2000,
+          "density": 5
+        },
+        {
+          "minValue": 2000,
           "maxValue": 4000,
-          "count": 4,
-          "minValue": 1500
+          "density": 2
+        },
+        {
+          "minValue": 4000,
+          "maxValue": 7000,
+          "density": 1
         }
       ],
       "monsters": "Weak"
@@ -231,9 +291,19 @@
       "extraPiles": 2,
       "treasure": [
         {
+          "minValue": 1500,
+          "maxValue": 4000,
+          "density": 5
+        },
+        {
+          "minValue": 4000,
           "maxValue": 8000,
-          "count": 3,
-          "minValue": 4000
+          "density": 2
+        },
+        {
+          "minValue": 8000,
+          "maxValue": 14000,
+          "density": 1
         }
       ],
       "monsters": "Strong"
@@ -257,9 +327,14 @@
       "extraPiles": 3,
       "treasure": [
         {
-          "maxValue": 1500,
-          "count": 4,
-          "minValue": 500
+          "minValue": 400,
+          "maxValue": 900,
+          "density": 5
+        },
+        {
+          "minValue": 900,
+          "maxValue": 1800,
+          "density": 1
         }
       ],
       "monsters": "None"
@@ -283,9 +358,14 @@
       "extraPiles": 3,
       "treasure": [
         {
-          "maxValue": 1500,
-          "count": 4,
-          "minValue": 500
+          "minValue": 400,
+          "maxValue": 900,
+          "density": 5
+        },
+        {
+          "minValue": 900,
+          "maxValue": 1800,
+          "density": 1
         }
       ],
       "monsters": "None"
@@ -309,9 +389,14 @@
       "extraPiles": 3,
       "treasure": [
         {
-          "maxValue": 1500,
-          "count": 4,
-          "minValue": 500
+          "minValue": 400,
+          "maxValue": 900,
+          "density": 5
+        },
+        {
+          "minValue": 900,
+          "maxValue": 1800,
+          "density": 1
         }
       ],
       "monsters": "None"
@@ -335,9 +420,14 @@
       "extraPiles": 3,
       "treasure": [
         {
-          "maxValue": 1500,
-          "count": 4,
-          "minValue": 500
+          "minValue": 400,
+          "maxValue": 900,
+          "density": 5
+        },
+        {
+          "minValue": 900,
+          "maxValue": 1800,
+          "density": 1
         }
       ],
       "monsters": "None"
@@ -360,9 +450,19 @@
       "extraPiles": 2,
       "treasure": [
         {
+          "minValue": 1000,
+          "maxValue": 2000,
+          "density": 5
+        },
+        {
+          "minValue": 2000,
           "maxValue": 4000,
-          "count": 4,
-          "minValue": 1500
+          "density": 2
+        },
+        {
+          "minValue": 4000,
+          "maxValue": 7000,
+          "density": 1
         }
       ],
       "monsters": "Weak"
@@ -385,9 +485,19 @@
       "extraPiles": 2,
       "treasure": [
         {
+          "minValue": 1000,
+          "maxValue": 2000,
+          "density": 5
+        },
+        {
+          "minValue": 2000,
           "maxValue": 4000,
-          "count": 4,
-          "minValue": 1500
+          "density": 2
+        },
+        {
+          "minValue": 4000,
+          "maxValue": 7000,
+          "density": 1
         }
       ],
       "monsters": "Weak"
@@ -410,9 +520,19 @@
       "extraPiles": 2,
       "treasure": [
         {
+          "minValue": 1000,
+          "maxValue": 2000,
+          "density": 5
+        },
+        {
+          "minValue": 2000,
           "maxValue": 4000,
-          "count": 4,
-          "minValue": 1500
+          "density": 2
+        },
+        {
+          "minValue": 4000,
+          "maxValue": 7000,
+          "density": 1
         }
       ],
       "monsters": "Weak"
@@ -435,9 +555,19 @@
       "extraPiles": 2,
       "treasure": [
         {
+          "minValue": 1000,
+          "maxValue": 2000,
+          "density": 5
+        },
+        {
+          "minValue": 2000,
           "maxValue": 4000,
-          "count": 4,
-          "minValue": 1500
+          "density": 2
+        },
+        {
+          "minValue": 4000,
+          "maxValue": 7000,
+          "density": 1
         }
       ],
       "monsters": "Weak"
@@ -457,9 +587,19 @@
       "extraPiles": 2,
       "treasure": [
         {
+          "minValue": 1500,
+          "maxValue": 4000,
+          "density": 5
+        },
+        {
+          "minValue": 4000,
           "maxValue": 8000,
-          "count": 3,
-          "minValue": 4000
+          "density": 2
+        },
+        {
+          "minValue": 8000,
+          "maxValue": 14000,
+          "density": 1
         }
       ],
       "monsters": "Strong"

@@ -359,7 +359,8 @@ open are recorded here.
   after `TownOwnerChanged`); the map validator reports a second Capitol of one player. The AI builds the Capitol last.
 
 ### ADR-112: Growth buildings, the war lodge, banks per faction, garrison heroes, template connection options (ADR-064, ADR-068, ADR-070, ADR-071, ADR-106, 2026-11-02)
-**Status**: accepted (2026-11-02), built. Closes the roadmap items on growth buildings, the Stronghold and Swamp Bestiary third building, per-town
+**Status**: accepted (2026-11-02), built; the Keymaster's Tent's place refined by ADR-424 (one a colour, in the first zone of that colour's
+first connection in template order). Closes the roadmap items on growth buildings, the Stronghold and Swamp Bestiary third building, per-town
 building names and costs, the bank re-draft (MAP-22), garrison heroes (with the hero limit and towns keeping war machines) and the template
 follow-ups (RMG-11, RMG-13, MAP-20). Points marked *(assumed)* are the agent's choices; all numbers are placeholders.
 

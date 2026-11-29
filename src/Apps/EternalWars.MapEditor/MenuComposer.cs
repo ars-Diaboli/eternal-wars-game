@@ -43,7 +43,7 @@ internal sealed class MenuComposer(EditorParts parts, FileComposer files)
                 ],
             },
             new("Edit", ["edit.undo", "edit.redo", null, "edit.cut", "edit.copy", "edit.paste", "edit.duplicate", "edit.delete", "edit.save-stamp", null, "edit.rotate", "edit.mirror", null, "edit.select-all", "edit.deselect", "edit.find", null, "edit.preferences"]),
-            new("View", ["view.palette", null, "view.map-tab", "templates.editor", null, "view.level", "view.ghost-level", "view.grid", null, "view.top-down",
+            new("View", ["view.palette", null, "view.map-tab", "templates.editor", null, "view.level", "view.ghost-level", "view.grid", "view.clutter", null, "view.top-down",
                 "view.focus", "view.whole-map", "view.go-to", ">Bookmarks", ">Store bookmark", null, ">Overlay", null, "view.left", "view.bottom", "view.right", "view.panels", null, "view.inspector", "view.layers", "view.overlays", "view.fairness", "view.problems", "view.history", "view.output"])
             {
                 Lists =

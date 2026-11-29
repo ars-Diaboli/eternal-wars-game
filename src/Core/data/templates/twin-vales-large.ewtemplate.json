@@ -1,5 +1,5 @@
 {
-  "formatVersion": 10,
+  "formatVersion": 11,
   "name": "Twin Vales Large",
   "description": "A tournament for two: each player builds up in a valley of its own, cut off from the other's and the same as it. A start between a meadow and a fen, and strongly held heights beyond both, enough for one to three months.",
   "tournament": true,
@@ -17,7 +17,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 4,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 5 }, { "minValue": 1500, "maxValue": 3000, "count": 2 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "Weak"
     },
     {
@@ -25,7 +25,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 4,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 5 }, { "minValue": 1500, "maxValue": 3000, "count": 2 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "Weak"
     },
     {
@@ -33,7 +33,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Lumber": 1, "Ore": 1, "Crystal": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 5 }, { "minValue": 4000, "maxValue": 8000, "count": 1 } ],
+      "treasure": [ { "minValue": 800, "maxValue": 2000, "density": 4 }, { "minValue": 2000, "maxValue": 5000, "density": 3 }, { "minValue": 5000, "maxValue": 9000, "density": 1 } ],
       "monsters": "Average"
     },
     {
@@ -41,7 +41,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Lumber": 1, "Ore": 1, "Crystal": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 5 }, { "minValue": 4000, "maxValue": 8000, "count": 1 } ],
+      "treasure": [ { "minValue": 800, "maxValue": 2000, "density": 4 }, { "minValue": 2000, "maxValue": 5000, "density": 3 }, { "minValue": 5000, "maxValue": 9000, "density": 1 } ],
       "monsters": "Average"
     },
     {
@@ -49,7 +49,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Mercury": 1, "Sulfur": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 5 }, { "minValue": 4000, "maxValue": 8000, "count": 1 } ],
+      "treasure": [ { "minValue": 800, "maxValue": 2000, "density": 4 }, { "minValue": 2000, "maxValue": 5000, "density": 3 }, { "minValue": 5000, "maxValue": 9000, "density": 1 } ],
       "monsters": "Average"
     },
     {
@@ -57,7 +57,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Mercury": 1, "Sulfur": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 5 }, { "minValue": 4000, "maxValue": 8000, "count": 1 } ],
+      "treasure": [ { "minValue": 800, "maxValue": 2000, "density": 4 }, { "minValue": 2000, "maxValue": 5000, "density": 3 }, { "minValue": 5000, "maxValue": 9000, "density": 1 } ],
       "monsters": "Average"
     },
     {
@@ -65,7 +65,7 @@
       "neutralTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 4000, "maxValue": 8000, "count": 4 }, { "minValue": 8000, "maxValue": 12000, "count": 1 } ],
+      "treasure": [ { "minValue": 1500, "maxValue": 4000, "density": 5 }, { "minValue": 4000, "maxValue": 8000, "density": 2 }, { "minValue": 8000, "maxValue": 14000, "density": 1 } ],
       "monsters": "Strong"
     },
     {
@@ -73,7 +73,7 @@
       "neutralTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 4000, "maxValue": 8000, "count": 4 }, { "minValue": 8000, "maxValue": 12000, "count": 1 } ],
+      "treasure": [ { "minValue": 1500, "maxValue": 4000, "density": 5 }, { "minValue": 4000, "maxValue": 8000, "density": 2 }, { "minValue": 8000, "maxValue": 14000, "density": 1 } ],
       "monsters": "Strong"
     }
   ],

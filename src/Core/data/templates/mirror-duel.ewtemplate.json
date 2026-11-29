@@ -1,5 +1,5 @@
 {
-  "formatVersion": 8,
+  "formatVersion": 11,
   "name": "Mirror duel",
   "description": "Two players on a map that is the same on both sides of an axis drawn from the seed: a start, a guarded treasure zone each, and a strong middle between them.",
   "minPlayers": 2,
@@ -15,7 +15,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 4 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "None"
     },
     {
@@ -23,7 +23,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 4 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "None"
     },
     {
@@ -31,7 +31,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Crystal": 1, "Mercury": 1, "Sulfur": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 5 } ],
+      "treasure": [ { "minValue": 1000, "maxValue": 2000, "density": 5 }, { "minValue": 2000, "maxValue": 4000, "density": 2 }, { "minValue": 4000, "maxValue": 7000, "density": 1 } ],
       "monsters": "Weak"
     },
     {
@@ -39,7 +39,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Crystal": 1, "Mercury": 1, "Sulfur": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 5 } ],
+      "treasure": [ { "minValue": 1000, "maxValue": 2000, "density": 5 }, { "minValue": 2000, "maxValue": 4000, "density": 2 }, { "minValue": 4000, "maxValue": 7000, "density": 1 } ],
       "monsters": "Weak"
     },
     {
@@ -47,7 +47,7 @@
       "neutralTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 2 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 4000, "maxValue": 8000, "count": 2 } ],
+      "treasure": [ { "minValue": 1500, "maxValue": 4000, "density": 5 }, { "minValue": 4000, "maxValue": 8000, "density": 2 }, { "minValue": 8000, "maxValue": 14000, "density": 1 } ],
       "monsters": "Strong"
     }
   ],

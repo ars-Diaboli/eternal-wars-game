@@ -33,6 +33,7 @@ public partial class GameMenuPanel : CenterContainer
     private readonly CheckBox _detailed = new() { Text = "Detailed tooltips (formulas and numbers in the right-click windows)" };
     private readonly OptionButton _fog = Choices("Dark (starry void)", "Clouds");
     private readonly CheckBox _grid = new() { Text = "Show the tile grid on the map" };
+    private readonly CheckBox _clutter = new() { Text = "Ground clutter (grass, pebbles, flowers on the map)" };
     private readonly OptionButton _window = WithTooltip(Choices("Windowed", "Fullscreen"), "Alt+Enter switches it too");
 
     // ADR-421: the looks of the icons drawn both ways (actions, stats, marks, …) and of the cursors, in the order of IconStyle.
@@ -158,6 +159,8 @@ public partial class GameMenuPanel : CenterContainer
         _fog.ItemSelected += index => ChangeInterface(_interface with { Fog = (FogLook)index });
         settings.AddChild(_grid);
         _grid.Toggled += on => ChangeInterface(_interface with { ShowGrid = on });
+        settings.AddChild(_clutter); // a graphics setting (ADR-425)
+        _clutter.Toggled += on => ChangeInterface(_interface with { GroundClutter = on });
         settings.AddRow("Window mode", _window, 180);
         _window.ItemSelected += index => ChangeInterface(_interface with { Window = (WindowMode)index });
         settings.AddRow("Icons", _icons, 180);
@@ -274,6 +277,7 @@ public partial class GameMenuPanel : CenterContainer
         _detailed.SetPressedNoSignal(settings.DetailedTooltips);
         _fog.Selected = (int)settings.Fog;
         _grid.SetPressedNoSignal(settings.ShowGrid);
+        _clutter.SetPressedNoSignal(settings.GroundClutter);
         _window.Selected = (int)settings.Window;
         _icons.Selected = (int)settings.Icons;
         _cursors.Selected = (int)settings.Cursors;

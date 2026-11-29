@@ -19,7 +19,8 @@ namespace EternalWars.Core.Generation;
 /// <item><b>Portal</b> (ADR-112): like a gate, but a pair of portals anywhere in the two zones, on any levels.</item>
 /// </list>
 /// A normal connection's guard (ADR-112, <see cref="MapTemplate.GuardOf"/>) is a neutral stack, a neutral garrison in the way (where the wall closes
-/// beside it; else a stack), or a border guard or gate with the Keymaster's Tent of its colour in the first zone. Connections with a chance below
+/// beside it; else a stack), or a border guard or gate with the Keymaster's Tent of its colour in the first zone of the first connection of that
+/// colour in template order (ADR-424), so a template says where the key is. Connections with a chance below
 /// 100 % are rolled first (<see cref="Present"/>).
 /// What cannot be done (a connection whose zones never touched, a gate with no room) is listed in <see cref="GeneratedMap.Problems"/>.
 /// Draws from the <c>connections</c> stream, one per connection, and the <c>presence</c> stream.
@@ -52,10 +53,12 @@ public static class ConnectionPlacer
         int Border(int c) => map.Walls.TryGetValue(index[template.Connections[c].From] < index[template.Connections[c].To]
             ? (index[template.Connections[c].From], index[template.Connections[c].To]) : (index[template.Connections[c].To], index[template.Connections[c].From]), out var w) ? w.Count : 0;
         var present = Present(template, seed);
-        // One Keymaster's Tent per colour, and in a tournament per colour in each player's part, which the other never reaches (ADR-366).
+        // One Keymaster's Tent per colour, and in a tournament per colour in each player's part, which the other never reaches (ADR-366): after
+        // the passages, in the first zone of the first connection of that colour in template order (ADR-424).
         var starts = template.Tournament ? template.Zones.Where(z => z.Type is ZoneType.PlayerStart or ZoneType.AiStart).Select(z => template.Reach(z.Id)).ToList() : [];
         int PartOf(string zone) => starts.FindIndex(p => p.Contains(zone));
-        var keymasters = new HashSet<(int Part, ObjectColour Colour)>();
+        var keymasters = new SortedDictionary<int, (TemplateConnection Connection, ObjectColour Colour, int A, int B, GameRandom Random)>();
+        var tented = new HashSet<(int Part, ObjectColour Colour)>();
         foreach (var c in Enumerable.Range(0, template.Connections.Count).Where(c => present[c]).OrderBy(Border).ThenBy(c => c).ToList())
         {
             var connection = template.Connections[c];
@@ -76,11 +79,16 @@ public static class ConnectionPlacer
                 var first = template.Connections[template.RollConnection(c)];
                 var steps = map.Layout.MirrorSteps(index[first.From], index[first.To], a, b);
                 Cut(map, connection, guard, colour, c, a, b, random, creatures, steps);
-                if (border && map.Passages.Any(p => p.Connection == c) && keymasters.Add((PartOf(connection.From), colour)))
+                if (border && map.Passages.Any(p => p.Connection == c))
                 {
-                    PlaceKeymaster(map, template, connection, colour, a, b, random, creatures);
+                    keymasters[c] = (connection, colour, a, b, random);
                 }
             }
+        }
+
+        foreach (var (connection, colour, a, b, random) in keymasters.Values.Where(k => tented.Add((PartOf(k.Connection.From), k.Colour))))
+        {
+            PlaceKeymaster(map, template, connection, colour, a, b, random, creatures);
         }
     }
 

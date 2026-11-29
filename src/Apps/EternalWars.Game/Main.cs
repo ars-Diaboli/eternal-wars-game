@@ -460,7 +460,7 @@ public partial class Main : Node3D
         var state = session.State;
         _context = new MapViewContext(state, _session.Events, playing ? director.Viewer() : _replay!.Viewer(state))
         {
-            FogLook = _interface.Fog, ShowGrid = _interface.ShowGrid, PlaysElsewhere = director.PlaysElsewhere,
+            FogLook = _interface.Fog, ShowGrid = _interface.ShowGrid, GroundClutter = _interface.GroundClutter, PlaysElsewhere = director.PlaysElsewhere,
         };
 
         _world = new AdventureWorldView { Name = "World" };

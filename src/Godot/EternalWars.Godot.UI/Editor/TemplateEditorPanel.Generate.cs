@@ -367,7 +367,7 @@ public partial class TemplateEditorPanel
         }
 
         var summary = TemplateBatch.Summarize(_batchMaps);
-        ShowDensity(template, summary.Density);
+        var misses = ShowDensity(template, summary.Density);
         var state = _batch is not null ? $"{summary.Maps} of {count} maps checked"
             : _batchStopped is { } stopped ? $"{stopped} after {summary.Maps} of {count} maps"
             : $"{count} maps";
@@ -377,14 +377,19 @@ public partial class TemplateEditorPanel
         {
             lines.Add($"Attempts {Range(summary.Attempts, "")}. How far apart the starts are (smallest, mean, largest over the maps): " +
                 string.Join(", ", summary.Imbalance.Select(m => $"{MeasureName(m.Key)} {Range(m.Value, "%")}")) + ".");
+            lines.Add(misses.Count == 0 ? "Every zone is on the density target." : $"Off the density target: {string.Join("; ", misses)}.");
         }
 
         _batchInfo.Text = string.Join("\n", lines);
     }
 
-    /// <summary>Each zone's density, and the whole map's last, as means over the batch's maps; hidden before the first map.</summary>
-    private void ShowDensity(MapTemplate template, IReadOnlyList<ZoneDensitySpread> zones)
+    /// <summary>
+    /// Each zone's density, and the whole map's last, as means over the batch's maps; hidden before the first map. A mean off the zone's
+    /// density target (ADR-422) is drawn in the warning colour, and each measured cell's tooltip names its target. Returns the misses.
+    /// </summary>
+    private IReadOnlyList<DensityMiss> ShowDensity(MapTemplate template, IReadOnlyList<ZoneDensitySpread> zones)
     {
+        var misses = DensityTarget.Check(template, zones);
         _density.Clear();
         _density.Visible = zones.Count > 0;
         var root = _density.CreateItem();
@@ -412,11 +417,29 @@ public partial class TemplateEditorPanel
                 {
                     row.SetTextAlignment(column, HorizontalAlignment.Right);
                     var maps = column == DensityColumns.Length - 1 ? zone.WalkMaps : zone.Maps;
-                    row.SetTooltipText(column, $"{DensityNames[column]} over {maps} maps (smallest / mean / largest): {spread.Min:0.##} / {spread.Mean:0.##} / {spread.Max:0.##}");
+                    var target = whole || TargetMeasure(column) is not { } measure || template.Zone(zone.Zone) is not { } templateZone
+                        ? null : DensityTarget.For(templateZone, measure);
+                    row.SetTooltipText(column, $"{DensityNames[column]} over {maps} maps (smallest / mean / largest): {spread.Min:0.##} / {spread.Mean:0.##} / {spread.Max:0.##}" +
+                        (target is { } range ? $"\nTarget: {range}" : ""));
+                    if (!whole && misses.Any(m => m.Zone == zone.Zone && m.Measure == TargetMeasure(column)))
+                    {
+                        row.SetCustomColor(column, UiTheme.IssueWarning);
+                    }
                 }
             }
         }
+
+        return misses;
     }
+
+    /// <summary>The target measure a density column shows, if it has one.</summary>
+    private static DensityMeasure? TargetMeasure(int column) => DensityColumns[column] switch
+    {
+        "Scenery" => DensityMeasure.Scenery,
+        "Walk" => DensityMeasure.Walk,
+        "Per 100" => column == Array.IndexOf(DensityColumns, "Objects") + 1 ? DensityMeasure.Objects : DensityMeasure.Guards,
+        _ => null,
+    };
 
     private static string Range(Spread spread, string unit) =>
         $"{spread.Min:0}{unit} / {spread.Mean:0.#}{unit} / {spread.Max:0}{unit}";

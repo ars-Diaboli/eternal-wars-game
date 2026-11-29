@@ -20,18 +20,32 @@ Detail: [roadmap.md](roadmap.md).
   the town's Swap, Dismiss hero, the backpack's Sort, Take off all, Join, Take apart and the level-up's Open; give all waits.
 - Random map density step 5 (ADR-420, 2026-11-29; save format 8): the map's monster strength (weak, normal, strong) on the new-game screen,
   the editor's Generate panel and `sim generate --monsters` multiplies every generated guard's power (50 / 100 / 150 %) on top of the
-  zones' strength; saved in `GenerationInfo.Monsters`. Next: step 6, the shipped templates to densities and the balance.
+  zones' strength; saved in `GenerationInfo.Monsters`.
 - Random map density step 4 (ADR-419, 2026-11-29; generator version 19): map dwellings (a week's growth × fight value × 1.5, two of a tier
   a zone, tier 1–2 guarded by their own creature), spell boxes (a box's hero event teaching spells of one level), Seer's Huts (a minor
   artifact placed guarded in another zone, gold or experience worth the value) and a sign a zone; the huts' quests and the boxes' events
   are the scenario's map events. Step 3's invariant review fixed with it: pockets cut no ground off, the zone's paths are one network,
   seals keep within the obstacle share, mirrored zones count by the first zone's area and share the map-wide limits.
+- Random map density step 8 (ADR-425, 2026-11-29), the plan's last: the scenery boxes batched per size and 32 × 32-tile square with
+  fixed bounds (culled whole), objects looked up by id on a reshape; ground clutter (`GroundClutter` in Core.Domain, `GroundClutterView`)
+  with the "Ground clutter" setting (F10 menu; the editor's View menu); `sim generate --obstacles`, `perf-editor.ps1 -Dense` (192 × 192
+  `ffa-8`, 19674 scenery pieces: painting 48–65 → 73–81 fps, idle p95 17–21 → 6–13 ms); the large scenery's art prompts in
+  environment-prompts.md for the owner's review. Waiting on the owner: the prompts' heights, then generated pictures and models.
+- Random map density step 7 (ADR-424, 2026-11-29): Three Crowns, Six Banners, Frostheart and Deep Roots shipped (twelve templates), on
+  the density target and fair after retries in 239 of 240 seeds (Three Crowns 128 seed 5 is not); start zones sparse, Three Crowns' starts
+  with all six mines, Deep Roots mirrored by a quarter turn, the Keymaster's Tent of a colour in its first connection's zone by template
+  order, `MapGenerator.Attempts` 16.
+- Random map density step 6 (ADR-422, 2026-11-29; generator version 20): every shipped template's treasure by density by the zone's role
+  (start, treasure by monster strength; junctions none), guard thresholds weak 1200 / average 800 / strong 500, `DensityArea` kept at 500;
+  `DensityTarget` holds each zone to the plan's target (`sim maps` fails a shipped template off it, `sim density` lists misses, the Seeds
+  tab marks them); every shipped zone is on it over 20 maps. AI games before and after are in the ADR (richer maps, more fights, AI turns
+  up to twice as long, no runaway). Fixed with it: a Seer's Hut in a self-image zone, mirrored spurs, a guard winning with only summoned
+  creatures left.
 - Random map density step 3 (ADR-418, 2026-11-29; template format v11, generator version 18): a treasure band has a count or a density
   (piles per 500 tiles of the zone; the template editor's Count / Density switch); each item is a pile of one to five objects sharing its
   value (`TreasurePiles`: resources, chests, a hoard, a scroll, or one site, box or marketplace) around a mouth beside a free path; a pile
-  worth more than its zone's threshold (weak 3000, average 1500, strong 800) has its guard on the mouth and scenery sealing the rest, so
-  it is reached only past the guard. Mouths keep 5 down to 2 tiles apart as the bands get denser, are never filled and leave the
-  fillable ground. The shipped templates still use counts until step 6.
+  worth more than its zone's threshold has its guard on the mouth and scenery sealing the rest, so it is reached only past the guard.
+  Mouths keep 5 down to 2 tiles apart as the bands get denser, are never filled and leave the fillable ground.
 - Random map density step 2 (ADR-416, 2026-11-29; generator version 17): scenery comes last and fills a share of each zone's ground off
   free paths (`ZonePaths`: passages and waypoints joined by a spanning tree with some loops, every entrance a spur), towns'
   clearings, passages and rivers (`ObstacleFiller`): the obstacle density is that share, 30 / 52.5 / 72.5 %, large pieces first; mirrored

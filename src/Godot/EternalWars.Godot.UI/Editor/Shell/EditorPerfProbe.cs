@@ -13,6 +13,7 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 /// <param name="UseTerrainBrush">Picks the Terrain tool.</param>
 /// <param name="Problems">The Problems panel of the map being edited.</param>
 /// <param name="Snapshot">The validation's two parts: the copy on the main thread, returning the check that runs on a task.</param>
+/// <param name="Contents">What the map holds, for the report: its objects, the scenery among them and the ground clutter drawn (ADR-425).</param>
 public sealed record EditorPerfHost(
     Action<string> Open,
     Func<double> ReadMs,
@@ -20,7 +21,8 @@ public sealed record EditorPerfHost(
     Func<Rect2> MapView,
     Action UseTerrainBrush,
     Func<ProblemsPanel> Problems,
-    Func<Func<IReadOnlyList<MapIssue>>> Snapshot);
+    Func<Func<IReadOnlyList<MapIssue>>> Snapshot,
+    Func<string> Contents);
 
 /// <summary>
 /// Times the editor on a large map (ADR-278, <c>tools/perf-editor.ps1</c>): opens it, lets it settle, times idle frames, paints the terrain with
@@ -263,7 +265,7 @@ public partial class EditorPerfProbe : Node
         var validateMs = watch.Elapsed.TotalMilliseconds;
         var map = _host.Map();
         var timings = new EditorTimings(
-            $"{Path.GetFileName(_map)}, {map.Width} × {map.Height}, {map.Levels} level(s)", _openMs, _readMs,
+            $"{Path.GetFileName(_map)}, {map.Width} × {map.Height}, {map.Levels} level(s), {_host.Contents()}", _openMs, _readMs,
             FrameStats.Of(_idle), FrameStats.Of(_painting), FrameStats.Of(_validating), snapshotMs, validateMs, _checked);
         var text = timings.Text();
         File.WriteAllText(_report, text + "\n");

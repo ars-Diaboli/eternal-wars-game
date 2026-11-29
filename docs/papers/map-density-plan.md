@@ -111,7 +111,7 @@ HoMM5's maps look full for a different reason, which matters for a 3D game:
 | G7 | Dwellings, Seer's Huts, spell boxes | Never placed | Placed | Object families (4) |
 | G8 | Zone sizes | 1400–2400 tiles | 400–1000 | More zones in new templates (7) |
 | G9 | Ground decoration | None | HoMM5: dense, passable | View-only clutter (8) |
-| G10 | Measuring density | Measured (`sim density`, the Seeds tab), not checked in CI | n/a | Density measures (1), the target in `sim maps` (6) |
+| G10 | Measuring density | Measured (`sim density`, the Seeds tab) and checked in CI (`sim maps`) | n/a | Density measures (1), the target in `sim maps` (6) |
 | G11 | Per-zone object rules | None | HotA | Zone object overrides (later, RMG-19) |
 
 Not gaps for 1.0: water zones and boats (ADR-051; lakes as scenery give the look), free-roaming monsters (RMG-3: in HoMM3 too every
@@ -397,13 +397,46 @@ maps unchanged. Tests: `MapMonsterStrengthTests`.
 Every shipped template's bands to densities; Generate many and the density target; AI games before and after (turn time, length, seat
 balance); tune pile values, guard thresholds and the `DensityArea` constant from them.
 
+*Done* (ADR-422): every shipped template's bands by density, by the zone's role (start 400–900 d5, 900–1800 d1; treasure by its monsters,
+weak 1000–2000 d5, 2000–4000 d2, 4000–7000 d1, average 800–2000 d4, 2000–5000 d3, 5000–9000 d1, strong 1500–4000 d5, 4000–8000 d2,
+8000–14000 d1; junctions none; obstacles kept sparse); guard thresholds weak 1200, average 800, strong 500, so most treasure piles are
+guarded; `DensityArea` kept at 500 and the guard's share of the value kept. `DensityTarget` holds each zone to the target table (junctions
+to their scenery only); `sim maps` fails a shipped template off it over 20 maps, `sim density` lists the misses, the Seeds tab marks them.
+`sim density all` (20 maps, generator version 20): start zones 2.3–2.6 objects per 100 tiles, treasure zones 3.4–4.1 objects and
+1.1–1.5 guards, walks at most 5.1 tiles, scenery 29.6–30.9 %. AI games before and after (`sim game`, four seeds a template, 100 days;
+the table is in ADR-422): game lengths and seats within the seeds' noise, more fights (up to half again), larger armies on the two-player
+and team maps, AI turns up to twice as long (under 0.1 s). The games and the steps 4–5 review found and fixed: a Seer's Hut in a zone that
+is its own image (its target a zone whose mirror cycle fits), spurs searched in the first zone's frame, a guard that won with only
+summoned creatures left (it leaves the map, beaten by the player whose hero fought it). Tests: `DensityTargetTests`, the huts' case in `TreasurePileTests`, `GuardTests`.
+
 ### Step 7: The four new templates
 `three-crowns`, `six-banners`, `frostheart`, `deep-roots` in `src/Core/data/templates`, tuned with Generate many; `sim maps` in CI picks
 them up; the design doc's list of shipped templates.
 
+*Done* (ADR-424): the four templates as laid out above, the new-game screen and the editor listing them. Tuned against the target and
+`sim fairness` (20 seeds at every size): treasure zones keep normal obstacles, start zones are sparse (normal obstacles made the walks
+to alike starts' mines too unequal); bands by role as step 6's, denser for normal obstacles, with a band of cheap unguarded piles in each
+treasure zone (the walk within 4 tiles); the prize zones top at 10000–15000. Three Crowns' starts have all six mines (the larders' stood
+too unevenly far in a triangle); Deep Roots is mirrored by a quarter turn (unmirrored, 3 seeds in 10 had a fair map at 192); Six
+Banners' borders hold two rare mines in turn; Frostheart's border guards are blue, and a colour's Keymaster's Tent stands in its
+first connection's zone by template order, so far–heart, listed first, puts it in the far zone. `MapGenerator.Attempts` is 16.
+Fair after the retries in 239 of 240 seeds (Three Crowns 128 seed 5 is not), at the first try in 5–85 %; every zone on the target. The
+review of steps 6–7 found and fixed: a mirrored zone's image places each pile as the first zone of its cycle did (whole, as one object,
+or stopping where it stopped), so mirrored piles are alike or the image's want of room is a problem the retries see; a zone called
+`map` is held to the target once. Tests: the rich-band cases of `TreasurePileTests` (mirror-duel 72, ffa-8 128, deep-roots), `DensityTargetTests`.
+
 ### Step 8: The view
 Scenery instancing for thousands of pieces, ground clutter with its setting, the editor's perf check on a dense 192 map; art prompts for
 the large scenery for the owner's review.
+
+*Done* (ADR-425): the map objects' boxes are one `MultiMesh` per size and square of 32 × 32 tiles with fixed bounds, so the renderer
+leaves out the squares out of view and out of each shadow; scenery makes no nodes, and a reshape of the ground looks objects up instead of
+searching every known one. Ground clutter: `GroundClutter` (Core.Domain) gives each open tile up to three pieces by its terrain from its
+position alone, `GroundClutterView` draws them per kind and 16 × 16-tile square near the camera; "Ground clutter" in the F10 menu's
+Settings (on by default) and the editor's View menu. `sim generate --obstacles` and `perf-editor.ps1 -Dense` time the editor on a
+192 × 192 `ffa-8` map with dense obstacles (19674 scenery pieces, 21832 clutter pieces): open 1.7–2.2 s, idle p95 6–13 ms, painting
+73–81 fps, the validation's frames within 50 ms but once (52 ms); the default 256 map meets every budget. The nine large kinds' prompts,
+with proposed heights, are in environment-prompts.md for the owner's review. Tests: `GroundClutterTests`.
 
 ## Questions
 The owner took every recommendation (ADR-417, 2026-11-29).

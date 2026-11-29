@@ -85,6 +85,9 @@ editor inspector or generator):
 - **Dispositions** (HoMM3 names, deterministic): Compliant, Friendly, Aggressive, Hostile, Savage decide whether the stack offers to
   **join** (free, needs room) or **flees** from a much stronger army (≥ 3×), else fights. The player accepts or fights. Unset counts are
   rolled by tier at game start.
+- A stack (or a mine's or dwelling's guard) that wins keeps the creatures of its own that lived; one that wins with none of its own left
+  (only summoned ones, such as a Breeder's imps, stood) leaves the map, and a mine or dwelling is then unguarded (ADR-422). A stack that
+  leaves so counts as beaten by the player whose hero fought it, for the map events and quests that wait on it.
 
 ## Meeting heroes
 Moving onto another hero's tile is an interaction, so routes may **end** there (never pass through):

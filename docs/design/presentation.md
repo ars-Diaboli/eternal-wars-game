@@ -20,6 +20,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
   by cells that each shift it and blend into each other the same way; cliffs are textured from the sides. Visual height must not contradict core tile data (cliffs = rock tiles).
 - **Tile grid** (ADR-183): an overlay of thin lines on the tile edges, a setting on this computer: "Show the tile grid on the map" in the
   F10 menu's "Settings" tab, off by default; the map editor has its own "Grid" box, on by default.
+- **Ground clutter** (RMG-20, ADR-425, HoMM5's look) *(placeholder shapes)*: grass tufts, pebbles, flowers, reeds and bones scattered over
+  the open ground, by the tile's terrain (flowers on grass, reeds in swamps, bones on cursed lands and wasteland, pebbles on rock and
+  snow; none on water or rock), up to three a tile, the same pieces on a tile every time (drawn from its position), each turned, sized and
+  shaded on its own. Tiles with a road, a river or an object stay bare. A look only: nothing in the map file or the game, it never blocks,
+  hand-made maps get it too, and it shows only near the camera. A graphics setting on this computer: "Ground clutter" in the F10 menu's
+  "Settings" tab, on by default; the map editor has its own "Ground clutter" toggle in the View menu, on by default.
 - **Relief** (ADR-075, ADR-181, ADR-182, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the
   battlefield stays flat. Walkable ground lies between **0 and 4 cell widths** high, water below 0, impassable rock above 4 (4.5–6, the
   cliffs). The height is the map's own data, one value **per tile corner** in steps of 1/8 cell width, so tiles always meet and slopes are
@@ -44,7 +50,7 @@ creatures and buildings, heraldic player colours, iconic map objects).
   the top corner, which takes the clicks on it, and the town list in its own panel below; the hero list at the other edge; the bottom row above the
   status bar; the resources on the top bar and the calendar (date, week's event; a tournament's countdown, "Battle in 5 days", ADR-366) on
   the status bar's right end (ADR-225, ADR-309);
-  full-screen town and hero screens. The F10 menu has three tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the window mode) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
+  full-screen town and hero screens. The F10 menu has three tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the ground clutter, the window mode) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
   opacity).
 - **Bottom row** (ADR-309): above the status bar, framed panels of one height: from the edge away from the minimap the selected hero's
   card and its army strip, from the minimap's edge End turn and the action buttons (mirrored with the layout). With no own hero selected

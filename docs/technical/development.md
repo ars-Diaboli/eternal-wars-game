@@ -96,14 +96,16 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/`. **A pass 
   the scripts expect.
 
 ## Editor timing
-`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-TimeoutSeconds N]` times the map editor on a
-large map (ADR-278): it generates a 256 × 256 two-level map from `ffa-8` into `.perf/` (once), then runs the editor in a real window with
+`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N]`
+times the map editor on a large map (ADR-278): it generates a 256 × 256 two-level map from `ffa-8` into `.perf/` (once; `-Dense` a
+192 × 192 one with every zone's obstacles dense, about 20000 scenery pieces, ADR-425; `sim generate --obstacles`), then runs the editor in a real window with
 vsync off and `--map=<file> --perf=<report>`. `EditorPerfProbe` opens the map as File → Open does, times idle frames, paints a Terrain
 stroke of real mouse events that crosses new ground every frame, waits for the Problems panel's check, and writes `EditorTimings` to
 `.perf/run<N>/report.txt`. The budgets: open within 3 s (from the command to the first frame that shows the map), paint at a mean of
 60 fps, and no frame over 50 ms while the map is validated (nor the validation's copy on the main thread). A missed budget or an error
-in the log fails the script, as does a map that did not open or a run past the timeout (300 s). The numbers are this computer's: compare
-runs on one machine.
+in the log fails the script, as does a map that did not open or a run past the timeout (300 s). The report's first line names what the
+map holds: its objects, the scenery among them and the ground clutter pieces with the time building them took. The numbers are this
+computer's: compare runs on one machine.
 
 ## Town scene budget
 F3 in the game shows the rendering budget overlay (ADR-308) on every screen: the frame's triangles, draw calls (the shadow passes'

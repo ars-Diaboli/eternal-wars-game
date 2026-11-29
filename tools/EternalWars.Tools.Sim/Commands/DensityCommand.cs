@@ -9,7 +9,8 @@ namespace EternalWars.Tools.Sim.Commands;
 /// <c>sim density &lt;template|all&gt; [--size N] [--seeds N] [--seed S] [--markdown]</c>: how full a template's maps are (<see cref="MapDensity"/>),
 /// per zone and for the whole map, averaged over N maps (default 20) from seed S up, generated as the template editor's batch generates them
 /// (ADR-274) at the template's middle size or <c>--size</c>. <c>all</c> runs every shipped template. <c>--markdown</c> prints the tables as
-/// Markdown rows, for the density plan's baseline.
+/// Markdown rows, for the density plan's baseline. Each zone's means off the density target (<see cref="DensityTarget"/>, ADR-422) are listed
+/// under its table; the command fails when a shipped template has one.
 /// </summary>
 internal sealed class DensityCommand : SimCommand
 {
@@ -44,6 +45,7 @@ internal sealed class DensityCommand : SimCommand
             }
         }
 
+        var missed = 0;
         foreach (var template in templates)
         {
             var size = Size(line, template);
@@ -53,10 +55,14 @@ internal sealed class DensityCommand : SimCommand
             {
                 maps[i] = MapDensity.Measure(TemplateBatch.Generate(template, size, unchecked(first + (ulong)i), sim.Content).Generation.Map);
             });
-            Print(template, size, first, seeds, MapDensity.SpreadAndTotal(maps), markdown, clock.ElapsedMilliseconds / seeds);
+            var zones = MapDensity.SpreadAndTotal(maps);
+            Print(template, size, first, seeds, zones, markdown, clock.ElapsedMilliseconds / seeds);
+            var misses = DensityTarget.Check(template, zones);
+            misses.ToList().ForEach(m => Console.WriteLine($"  off the target: {m}"));
+            missed += BuiltInTemplates.All.Any(t => ReferenceEquals(t, template)) ? misses.Count : 0;
         }
 
-        return 0;
+        return missed == 0 ? 0 : 1;
     }
 
     private static int Size(CommandLine line, MapTemplate template) => line.Number("--size", template.Sizes[template.Sizes.Count / 2]);

@@ -122,8 +122,16 @@ public partial class Main : Node3D
         probe.Bind(
             new EditorPerfHost(
                 path => _parts.Files.Open(path), () => _mapFiles.LastLoadMs, () => _parts.Editor.Scenario.Map, () => _parts.Workspace.MapView.GetGlobalRect(),
-                () => _parts.Commands.Run("tool.terrain"), () => _problems, ValidationOfSnapshot),
+                () => _parts.Commands.Run("tool.terrain"), () => _problems, ValidationOfSnapshot, PerfContents),
             Path.GetFullPath(map), Path.GetFullPath(report));
+    }
+
+    /// <summary>What the timed map holds: its objects, the scenery among them and the pieces of ground clutter drawn (ADR-425).</summary>
+    private string PerfContents()
+    {
+        var objects = _parts.Editor.Scenario.Objects;
+        return $"{objects.Count} objects ({objects.Count(o => o.Definition.Kind == MapObjectKind.Scenery)} scenery), " +
+            $"{_parts.World?.ClutterPieces ?? 0} clutter pieces built in {_parts.World?.ClutterBuildMs ?? 0:0} ms";
     }
 
     /// <summary>The map the editor starts with: blank, of the size the preferences say.</summary>
@@ -320,7 +328,7 @@ public partial class Main : Node3D
     private void NewViewContext()
     {
         var editor = _parts.Editor;
-        _parts.Context = new MapViewContext(editor.Scenario, editor.Events) { ShowGrid = _parts.ShowGrid, Hidden = editor.Layers.Hidden, GhostOtherLevel = _parts.GhostLevel };
+        _parts.Context = new MapViewContext(editor.Scenario, editor.Events) { ShowGrid = _parts.ShowGrid, GroundClutter = _parts.GroundClutter, Hidden = editor.Layers.Hidden, GhostOtherLevel = _parts.GhostLevel };
         _parts.Context.GhostOtherLevelChanged += _view.GhostChanged;
     }
 

@@ -37,26 +37,30 @@ public class TreasurePileTests
         bool Closed(MapPosition p) => !map.Map.Contains(p) || !map.Terrains.IsPassable(map.Map.GetTerrain(p)) || map.Map.GetTerrain(p) == TerrainPainter.WallTerrain || blocked.Contains(p);
 
         var guarded = map.Piles.Where(p => p.Guard is not null).ToList();
-        Assert.NotEmpty(guarded);
+        // Past the zone's obstacle share a guarded pile is left unsealed (ADR-418): its guard on the mouth still guards every entrance.
+        var sealed_ = guarded.Where(p => p.Seal.Count > 0).ToList();
+        Assert.True(sealed_.Count * 2 >= guarded.Count, $"{key} seed {seed}: {sealed_.Count} of {guarded.Count} guarded piles sealed");
         foreach (var pile in guarded)
         {
             var cells = Objects(map, pile).SelectMany(o => o.OccupiedCells()).Select(c => c.Position).ToHashSet();
             var guard = map.Objects.Single(o => o.Id == pile.Guard);
             Assert.Equal(pile.Mouth, guard.Position);
             Assert.Equal(GuardMode.Area, ((MonsterGuard)guard).Mode);
-            Assert.NotEmpty(pile.Seal);
             Assert.All(Objects(map, pile), o =>
             {
                 Assert.Equal(1, Chebyshev(o.VisitPosition, pile.Mouth));
-                Assert.All(Around(o.VisitPosition), t => Assert.True(t == pile.Mouth || cells.Contains(t) || Closed(t), $"{key} seed {seed}: {t} beside the {o.Definition.Name} at {o.VisitPosition} is open"));
+                if (pile.Seal.Count > 0)
+                {
+                    Assert.All(Around(o.VisitPosition), t => Assert.True(t == pile.Mouth || cells.Contains(t) || Closed(t), $"{key} seed {seed}: {t} beside the {o.Definition.Name} at {o.VisitPosition} is open"));
+                }
             });
         }
 
-        // Walking from the starts with every guarded mouth shut reaches no guarded pile, though every pile is reached past its guard.
+        // Walking from the starts with every guarded mouth shut reaches no sealed pile, though every pile is reached past its guard.
         var shut = guarded.Select(p => p.Mouth).ToHashSet();
         var past = Walk(map, new HashSet<MapPosition>());
         var without = Walk(map, shut);
-        Assert.All(guarded, pile => Assert.All(Objects(map, pile), o => Assert.DoesNotContain(o.VisitPosition, without)));
+        Assert.All(sealed_, pile => Assert.All(Objects(map, pile), o => Assert.DoesNotContain(o.VisitPosition, without)));
         Assert.All(map.Piles, pile => Assert.All(Objects(map, pile), o => Assert.Contains(o.VisitPosition, past)));
     }
 
@@ -95,9 +99,31 @@ public class TreasurePileTests
     [InlineData("mirror-duel", 96, 1UL)]
     [InlineData("twin-vales-small", 72, 3UL)]
     [InlineData("ffa-4", 96, 2UL)]
-    public void MirroredZones_GetTheSamePiles(string key, int size, ulong seed)
+    public void MirroredZones_GetTheSamePiles(string key, int size, ulong seed) => AssertMirroredPilesAlike(BuiltInTemplates.Find(key)!, size, seed);
+
+    /// <summary>
+    /// Rich bands bring Seer's Huts, also in a zone that is its own image (a hub): its quest artifact goes to a zone whose mirror cycle fits, so
+    /// the images still get the same piles (ADR-419). Where a pile does not fit whole, or a band runs out of room, the images do as the first
+    /// zone of their cycle did, even on ground that is not an exact image (ADR-424).
+    /// </summary>
+    [Theory]
+    [InlineData("ffa-4", 96, 1UL)]
+    [InlineData("mirror-duel", 96, 1UL)]
+    [InlineData("mirror-duel", 72, 1UL)] // the images have less room: they stop where the first zone stopped
+    [InlineData("ffa-8", 128, 3UL)] // a pile placed as one object in the first zone is one object in its images too
+    [InlineData("deep-roots", 128, 1UL)] // a quarter turn, the core its own image
+    public void MirroredZones_GetTheSamePiles_WithSeersHutsInZonesOfTheirOwnImage(string key, int size, ulong seed)
     {
-        var template = BuiltInTemplates.Find(key)!;
+        var shipped = BuiltInTemplates.Find(key)!;
+        var template = shipped with { Zones = [.. shipped.Zones.Select(z => z with { Treasure = [.. z.Treasure, new TreasureBand(3000, 9000, Density: 4)] })] };
+
+        var map = AssertMirroredPilesAlike(template, size, seed);
+
+        Assert.Contains(map.Objects, o => o is QuestSite);
+    }
+
+    private static GeneratedMap AssertMirroredPilesAlike(MapTemplate template, int size, ulong seed)
+    {
         var map = MapGenerator.Generate(template, size, seed);
         string Piles(int zone) => string.Join(";", map.Piles.Where(p => p.Zone == zone).OrderBy(p => p.Value)
             .Select(p => $"{p.Value}:{p.Guard is not null}:{string.Join(",", Objects(map, p).Select(o => o.Definition.Id).Order(StringComparer.Ordinal))}"));
@@ -108,12 +134,18 @@ public class TreasurePileTests
         {
             if (mirror[zone] != zone && template.Zones[zone].Treasure.Count > 0)
             {
-                Assert.Equal(Piles(zone), Piles(mirror[zone]));
+                // Alike, or an image that has no room for a pile its first zone placed says so (the attempt is not clean, so another is made).
+                Assert.True(
+                    Piles(zone) == Piles(mirror[zone])
+                    || map.Problems.Any(p => p.StartsWith($"Zone '{template.Zones[zone].Id}': no room", StringComparison.Ordinal)
+                        || p.StartsWith($"Zone '{template.Zones[mirror[zone]].Id}': no room", StringComparison.Ordinal)),
+                    $"{template.Zones[zone].Id} and {template.Zones[mirror[zone]].Id} differ silently");
                 compared++;
             }
         }
 
         Assert.True(compared > 0);
+        return map;
     }
 
     [Fact]
@@ -134,10 +166,10 @@ public class TreasurePileTests
         Assert.DoesNotContain(map.Problems, p => p.Contains("treasure", StringComparison.Ordinal));
     }
 
-    /// <summary>Bands far denser than the shipped ones (about HoMM3's d9 / d6 / d1), added to every zone.</summary>
+    /// <summary>Bands about twice as dense as the shipped ones (HoMM3's richest), in every zone instead of its own.</summary>
     private static MapTemplate Stressed(MapTemplate template, ObstacleDensity density) => WithDensity(template, density) with
     {
-        Zones = [.. WithDensity(template, density).Zones.Select(z => z with { Treasure = [.. z.Treasure, new TreasureBand(500, 3000, Density: 10), new TreasureBand(3000, 9000, Density: 5)], Monsters = MonsterStrength.Strong })],
+        Zones = [.. WithDensity(template, density).Zones.Select(z => z with { Treasure = [new TreasureBand(500, 3000, Density: 10), new TreasureBand(3000, 9000, Density: 5)], Monsters = MonsterStrength.Strong })],
     };
 
     /// <summary>The cases where piles under dense bands once cut ground off: a start town from the others, obelisks from everyone.</summary>

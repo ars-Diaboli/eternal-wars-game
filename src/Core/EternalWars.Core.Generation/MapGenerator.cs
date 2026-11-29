@@ -21,10 +21,10 @@ public static class MapGenerator
     /// Bumped whenever a change makes a template, size, players and seed give another map; saved with generated games and shown with the seed, so a
     /// shared seed from another version can be warned about.
     /// </summary>
-    public const int Version = 19;
+    public const int Version = 20;
 
     /// <summary>How many seeds <see cref="GenerateBest"/> tries: the seed, then sub-seeds of it.</summary>
-    public const int Attempts = 10;
+    public const int Attempts = 16;
 
     /// <summary>
     /// The map of the template at the size from the seed. <paramref name="monsters"/> is the map's monster strength (RMG-17, ADR-420), which
@@ -75,26 +75,60 @@ public static class MapGenerator
 
     /// <summary>
     /// The first map without problems among <see cref="Attempts"/> tries (the seed, then its sub-seeds); if every one has problems, the one with
-    /// the fewest (the earliest of those). Deterministic: the same inputs pick the same attempt.
+    /// the fewest (the earliest of those). Deterministic: the same inputs pick the same attempt. The seed is tried alone (most maps pass at
+    /// once); the later attempts are generated side by side, two, then up to four at a time (ADR-424), and looked at in their order, so the
+    /// attempt picked does not depend on how many run at once.
     /// </summary>
     public static GenerationResult GenerateBest(
         MapTemplate template, int size, ulong seed, LayoutStrategy strategy = LayoutStrategy.Voronoi, ContentCatalogs? content = null,
         IReadOnlyDictionary<int, string>? startTowns = null, MapMonsterStrength monsters = MapMonsterStrength.Normal)
     {
-        GenerationResult? best = null;
-        for (var attempt = 0; attempt < Attempts; attempt++)
+        GenerationResult Attempt(int attempt)
         {
             var attemptSeed = AttemptSeed(seed, attempt);
-            var result = new GenerationResult(Generate(template, size, attemptSeed, strategy, content, startTowns, monsters), attempt, attemptSeed);
-            if (result.Problems.Count == 0)
+            return new GenerationResult(Generate(template, size, attemptSeed, strategy, content, startTowns, monsters), attempt, attemptSeed);
+        }
+
+        // One, then two, then up to four side by side: large maps slow each other down, so a map found at the second try costs little more,
+        // and one found late much less.
+        var widest = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+        GenerationResult? best = null;
+        var wave = 1;
+        for (var next = 0; next < Attempts; wave = Math.Min(widest, wave * 2))
+        {
+            var count = Math.Min(wave, Attempts - next);
+            var results = new GenerationResult[count];
+            var first = next;
+            if (count == 1)
             {
-                return result;
+                results[0] = Attempt(first);
+            }
+            else
+            {
+                try
+                {
+                    Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = count }, i => results[i] = Attempt(first + i));
+                }
+                catch (AggregateException e) when (e.InnerExceptions.Count > 0)
+                {
+                    System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerExceptions[0]).Throw();
+                    throw;
+                }
+            }
+            foreach (var result in results)
+            {
+                if (result.Problems.Count == 0)
+                {
+                    return result;
+                }
+
+                if (best is null || result.Problems.Count < best.Problems.Count)
+                {
+                    best = result;
+                }
             }
 
-            if (best is null || result.Problems.Count < best.Problems.Count)
-            {
-                best = result;
-            }
+            next += count;
         }
 
         return best!;

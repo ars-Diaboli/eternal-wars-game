@@ -53,6 +53,9 @@ internal sealed class EditorParts
     /// <summary>The tile grid shown: the editor's own toggle, kept from map to map.</summary>
     public bool ShowGrid { get; set; } = true;
 
+    /// <summary>The ground clutter drawn (ADR-425): the editor's own toggle, kept from map to map.</summary>
+    public bool GroundClutter { get; set; } = true;
+
     /// <summary>The other level faintly through the shown one (ADR-287), kept from map to map.</summary>
     public bool GhostLevel { get; set; }
 

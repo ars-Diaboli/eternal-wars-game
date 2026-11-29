@@ -342,9 +342,10 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Step 3: treasure density, piles and guards (template format v11, `TreasurePiles`, pockets; ADR-418, 2026-11-29)
 - [x] Step 4: new object families (map dwellings, spell boxes, signs; Seer's Huts; ADR-419, 2026-11-29)
 - [x] Step 5: the map's monster strength on the new-game screen, the editor's Generate panel and `sim generate --monsters` (ADR-420, 2026-11-29)
-- [ ] Step 6: the eight shipped templates retuned; AI games before and after
-- [ ] Step 7: four new templates (Three Crowns, Six Banners, Frostheart, Deep Roots), twelve in all
-- [ ] Step 8: the view: scenery instancing, ground clutter, the large scenery's art
+- [x] Step 6: the eight shipped templates retuned to densities, the guard thresholds, the density target in `sim maps` and the Seeds tab; AI games before and after (ADR-422, 2026-11-29)
+- [x] Step 7: four new templates (Three Crowns, Six Banners, Frostheart, Deep Roots), twelve in all (ADR-424, 2026-11-29)
+- [x] Step 8: the view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map, the large
+  scenery's art prompts for the owner's review (ADR-425, 2026-11-29)
 
 ### Editor overhaul (ADR-247, ADR-250; [plan](../docs/papers/editor-plan.md#implementation-plan), EDIT-1 … EDIT-12 answered)
 - [x] Step 0a: answers to EDIT-1 … EDIT-12 (ADR-250: the proposals)

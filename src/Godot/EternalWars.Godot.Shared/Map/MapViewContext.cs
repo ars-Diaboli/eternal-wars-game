@@ -15,6 +15,7 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
 {
     private FogLook _fogLook = FogLook.Dark;
     private bool _showGrid;
+    private bool _groundClutter = true;
     private bool _ghostOtherLevel;
     private MapLayer _hidden;
 
@@ -88,6 +89,23 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     }
 
     /// <summary>
+    /// Whether the ground clutter is drawn (RMG-20, ADR-425; <see cref="GroundClutterView"/>); the game sets it from the settings file, the
+    /// editor from its toggle. On by default.
+    /// </summary>
+    public bool GroundClutter
+    {
+        get => _groundClutter;
+        set
+        {
+            if (value != _groundClutter)
+            {
+                _groundClutter = value;
+                GroundClutterChanged?.Invoke();
+            }
+        }
+    }
+
+    /// <summary>
     /// Whether the ground of the shown level mixes in the other level's terrain colours faintly (the map editor's toggle, ADR-287); the
     /// minimap of the editor does the same. Nothing on a map of one level.
     /// </summary>
@@ -135,6 +153,9 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
 
     /// <summary>The grid was switched on or off.</summary>
     public event Action? ShowGridChanged;
+
+    /// <summary>The ground clutter was switched on or off.</summary>
+    public event Action? GroundClutterChanged;
 
     /// <summary><see cref="GhostOtherLevel"/> was switched on or off.</summary>
     public event Action? GhostOtherLevelChanged;

@@ -1,5 +1,5 @@
 {
-  "formatVersion": 8,
+  "formatVersion": 11,
   "name": "Free for all",
   "description": "Four players, each with a safe treasure zone; the reserves are ringed together and all lead to a rich hub. Mirrored by a quarter turn: every start is the same.",
   "minPlayers": 2,
@@ -13,7 +13,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 4 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "None"
     },
     {
@@ -21,7 +21,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 4 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "None"
     },
     {
@@ -29,7 +29,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 4 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "None"
     },
     {
@@ -37,7 +37,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 4 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "None"
     },
     {
@@ -45,7 +45,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Crystal": 1, "Gold": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 5 } ],
+      "treasure": [ { "minValue": 1000, "maxValue": 2000, "density": 5 }, { "minValue": 2000, "maxValue": 4000, "density": 2 }, { "minValue": 4000, "maxValue": 7000, "density": 1 } ],
       "monsters": "Weak"
     },
     {
@@ -53,7 +53,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Crystal": 1, "Gold": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 5 } ],
+      "treasure": [ { "minValue": 1000, "maxValue": 2000, "density": 5 }, { "minValue": 2000, "maxValue": 4000, "density": 2 }, { "minValue": 4000, "maxValue": 7000, "density": 1 } ],
       "monsters": "Weak"
     },
     {
@@ -61,7 +61,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Crystal": 1, "Gold": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 5 } ],
+      "treasure": [ { "minValue": 1000, "maxValue": 2000, "density": 5 }, { "minValue": 2000, "maxValue": 4000, "density": 2 }, { "minValue": 4000, "maxValue": 7000, "density": 1 } ],
       "monsters": "Weak"
     },
     {
@@ -69,7 +69,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Crystal": 1, "Gold": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 5 } ],
+      "treasure": [ { "minValue": 1000, "maxValue": 2000, "density": 5 }, { "minValue": 2000, "maxValue": 4000, "density": 2 }, { "minValue": 4000, "maxValue": 7000, "density": 1 } ],
       "monsters": "Weak"
     },
     {

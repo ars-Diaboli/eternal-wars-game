@@ -32,6 +32,17 @@ internal sealed class BattleGuardService(
             case GuardUnchanged(var guard):
                 events.Publish(new MapObjectChanged(guard.Id));
                 break;
+            case MonsterSurvives(var monster) when Survivors(battle, side) < 1:
+                // Won with none of its own creatures left (only summoned or briefly revived ones stood): nothing is left to guard (ADR-422). The
+                // player whose hero fought it has beaten it for the events that wait on that (EVT-3 e), however the hero left the battle.
+                if (battle.Participant(side == BattleSide.Attacker ? BattleSide.Defender : BattleSide.Attacker).Hero is { } fought
+                    && state.MapEvents.WatchedMonsters.Contains(monster.Id))
+                {
+                    state.MapEvents.RecordMonsterDefeat(monster.Id, state.GetHero(fought).Owner);
+                }
+
+                _steps.RemoveObject(monster);
+                break;
             case MonsterSurvives(var monster):
                 monster.Count = Survivors(battle, side);
                 events.Publish(new MapObjectChanged(monster.Id));
@@ -91,15 +102,16 @@ internal sealed class BattleGuardService(
     /// <summary>The guard's creatures that lived through the battle (its summoned ones do not count).</summary>
     private static int Survivors(BattleState battle, BattleSide side) => battle.OwnedArmyOf(side).Where(u => !u.IsSummoned).Sum(u => u.KeptCount);
 
+    /// <summary>A site's guard keeps what lived; with none of its own creatures left, the site is unguarded.</summary>
     private static void KeepGuardStack(MapObject site, int survivors)
     {
         switch (site)
         {
             case Mine { Guard: { } stack } mine:
-                mine.Guard = stack with { Count = survivors };
+                mine.Guard = survivors < 1 ? null : stack with { Count = survivors };
                 break;
             case CreatureDwelling { Guard: { } stack } dwelling:
-                dwelling.Guard = stack with { Count = survivors };
+                dwelling.Guard = survivors < 1 ? null : stack with { Count = survivors };
                 break;
         }
     }

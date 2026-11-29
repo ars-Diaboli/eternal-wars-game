@@ -105,12 +105,15 @@ public static class TreasurePlacer
     /// <summary>The value an artifact of a tier is worth: the map analysis's (ADR-263).</summary>
     public static int ArtifactValue(ArtifactTier tier) => Domain.Analysis.MapAnalysis.ArtifactValue(tier);
 
-    /// <summary>A pile worth more than this gets a guard (ADR-418; placeholders): weak 3000, average 1500, strong 800; never without monsters.</summary>
+    /// <summary>
+    /// A pile worth more than this gets a guard (ADR-418), weak 1200, average 800, strong 500 (ADR-422: low enough that most of a treasure
+    /// zone's piles are guarded, as in HoMM3, for its value bands); never without monsters.
+    /// </summary>
     public static int GuardThreshold(MonsterStrength strength) => strength switch
     {
-        MonsterStrength.Weak => 3000,
-        MonsterStrength.Average => 1500,
-        MonsterStrength.Strong => 800,
+        MonsterStrength.Weak => 1200,
+        MonsterStrength.Average => 800,
+        MonsterStrength.Strong => 500,
         _ => int.MaxValue,
     };
 
@@ -168,12 +171,17 @@ public static class TreasurePlacer
         // limited site takes room for the whole cycle, and relics go only to zones that are their own image.
         var cycles = Enumerable.Range(0, template.Zones.Count).GroupBy(template.RollZone).ToDictionary(g => g.Key, g => g.Count());
         var before = new Dictionary<string, int>(StringComparer.Ordinal);
+        // How the first zone of a mirror cycle placed each pile, which its images do alike (ADR-117): their ground is not an exact image, so
+        // a pocket that takes a whole pile in one may not in another, and each deciding on its own made their piles differ.
+        var shapes = new Dictionary<(int Band, int Index), PileShape>();
         foreach (var zone in Enumerable.Range(0, template.Zones.Count).OrderBy(template.RollZone).ThenBy(z => z))
         {
             var spec = template.Zones[zone];
-            if (zone == template.RollZone(zone))
+            var first = zone == template.RollZone(zone);
+            if (first)
             {
                 before = new Dictionary<string, int>(mapSites, StringComparer.Ordinal);
+                shapes.Clear();
             }
 
             var random = streams.For("treasure", template.RollZone(zone));
@@ -205,7 +213,20 @@ public static class TreasurePlacer
             {
                 for (var i = 0; i < counts[b]; i++)
                 {
-                    if (!Pile(map, context, values[b][i], random))
+                    // An image places the pile as its first zone did, and stops where the first zone stopped.
+                    var shape = first ? PileShape.Any : shapes.GetValueOrDefault((b, i), PileShape.None);
+                    if (shape == PileShape.None)
+                    {
+                        break;
+                    }
+
+                    var placed = Pile(map, context, values[b][i], random, shape);
+                    if (first)
+                    {
+                        shapes[(b, i)] = placed;
+                    }
+
+                    if (placed == PileShape.None)
                     {
                         map.Problem($"Zone '{spec.Id}': no room for treasure {i + 1} of {counts[b]} ({band.MinValue}-{band.MaxValue}).");
                         break;
@@ -234,7 +255,8 @@ public static class TreasurePlacer
     {
         var worth = ArtifactValue(quest.Artifact.Tier);
         var part = ArtifactPart(map, quest.Artifact) with { Worth = worth, Guarded = worth };
-        var placed = Place(map, contexts[quest.Target], [part], worth, random) is not null || Place(map, contexts[quest.Zone], [part], worth, random) is not null;
+        var placed = Place(map, contexts[quest.Target], [part], worth, random, PileShape.Any) is not null
+            || Place(map, contexts[quest.Zone], [part], worth, random, PileShape.Any) is not null;
         var gold = Math.Max(500, (int)Math.Round(quest.Value / 100.0) * 100);
         var experience = Math.Max(500, quest.Value * 4 / 5 / 100 * 100);
         EventAction reward = quest.Gold ? new ResourceAction(ResourceType.Gold, new NumberExpr(gold)) : new ExperienceAction(new NumberExpr(experience));
@@ -248,8 +270,10 @@ public static class TreasurePlacer
 
     /// <summary>
     /// The zone a Seer's Hut in <paramref name="zone"/> sends its heroes to (ADR-419): drawn for the first zone of its mirror cycle among the other
-    /// zones (start zones only when there are no others) and turned with the symmetry for its images, so mirrored huts ask alike. Null for a
-    /// one-zone template. Stream: <c>seer-targets</c>.
+    /// zones (start zones only when there are no others) and turned with the symmetry for its images, so mirrored huts ask alike. Only zones
+    /// whose mirror cycle fits the hut's (its length divides the hut zone's) can be drawn, so every zone of the target's cycle gets as many
+    /// artifacts as its images: a hut in a zone that is its own image sends to such a zone only, else to its own zone. Null for a one-zone
+    /// template. Stream: <c>seer-targets</c>.
     /// </summary>
     private static int? QuestTarget(MapTemplate template, int zone, SeedStreams streams)
     {
@@ -260,10 +284,23 @@ public static class TreasurePlacer
             return null;
         }
 
-        var open = others.Where(z => template.Zones[z].Type is not (ZoneType.PlayerStart or ZoneType.AiStart)).ToList();
-        var pool = open.Count > 0 ? open : others;
-        var target = pool[streams.For("seer-targets", roll).Next(pool.Count)];
         var mirror = template.MirrorOf();
+        int Cycle(int z)
+        {
+            var length = 1;
+            for (var at = mirror[z]; at != z && length < template.Zones.Count; at = mirror[at])
+            {
+                length++;
+            }
+
+            return length;
+        }
+
+        var hutCycle = Cycle(roll);
+        var fitting = others.Where(z => hutCycle % Cycle(z) == 0).ToList();
+        var open = fitting.Where(z => template.Zones[z].Type is not (ZoneType.PlayerStart or ZoneType.AiStart)).ToList();
+        var pool = open.Count > 0 ? open : fitting;
+        var target = pool.Count == 0 ? roll : pool[streams.For("seer-targets", roll).Next(pool.Count)];
         for (int at = roll, steps = 0; at != zone && steps < template.Zones.Count; at = mirror[at], steps++)
         {
             target = mirror[target];
@@ -363,6 +400,15 @@ public static class TreasurePlacer
         public Dictionary<int, int> DwellingTiers { get; } = [];
     }
 
+    /// <summary>How a pile was placed, or may be: all its objects, as its first object worth the whole value, either (first whole), or not at all.</summary>
+    private enum PileShape
+    {
+        None,
+        Whole,
+        Single,
+        Any,
+    }
+
     /// <summary>A Seer's Hut's quest before its artifact is placed: the hut's zone, the zone the artifact goes to, the artifact, the hut's value and its reward's kind.</summary>
     private sealed record SeerQuest(int Zone, int Target, ArtifactDefinition Artifact, int Value, bool Gold);
 
@@ -373,15 +419,27 @@ public static class TreasurePlacer
     private sealed record Part(MapObjectDefinition Definition, Func<MapObjectId, MapPosition, int, MapObject> Make, int Worth, int Guarded,
         TreasureSite? Site = null, ArtifactDefinition? Artifact = null, bool Marketplace = false, CreatureDefinition? Dwelling = null, SeerQuest? Quest = null);
 
-    /// <summary>A pile of <paramref name="value"/>: its objects drawn (<see cref="Parts"/>), then placed in a pocket; false when no place takes it.</summary>
-    private static bool Pile(GeneratedMap map, ZoneContext context, int value, GameRandom random) =>
-        Place(map, context, Parts(map, context, value, random), value, random) is not null;
+    /// <summary>
+    /// A pile of <paramref name="value"/>: its objects drawn (<see cref="Parts"/>), then placed in a pocket as <paramref name="shape"/> allows; how it
+    /// was placed (<see cref="PileShape.Whole"/> or <see cref="PileShape.Single"/>), or <see cref="PileShape.None"/> when no place takes it.
+    /// </summary>
+    private static PileShape Pile(GeneratedMap map, ZoneContext context, int value, GameRandom random, PileShape shape)
+    {
+        var parts = Parts(map, context, value, random);
+        if (Place(map, context, parts, value, random, shape) is not { } pile)
+        {
+            return PileShape.None;
+        }
+
+        return shape != PileShape.Single && pile.Objects.Count == parts.Count ? PileShape.Whole : PileShape.Single;
+    }
 
     /// <summary>
     /// Places a pile's objects in a pocket of the zone, with its guard; a pile that finds no pocket for all its objects tries as its first object
-    /// worth the whole value. Null when no place takes it.
+    /// worth the whole value. <paramref name="shape"/> <see cref="PileShape.Whole"/> or <see cref="PileShape.Single"/> tries only that (a mirrored
+    /// zone's image does what its first zone did). Null when no place takes it.
     /// </summary>
-    private static GeneratedPile? Place(GeneratedMap map, ZoneContext context, List<Part> parts, int value, GameRandom random)
+    private static GeneratedPile? Place(GeneratedMap map, ZoneContext context, List<Part> parts, int value, GameRandom random, PileShape shape)
     {
         var share = GuardShareMin + random.Next(GuardShareMax - GuardShareMin + 1);
         var starts = (Start(context), Start(context));
@@ -389,17 +447,20 @@ public static class TreasurePlacer
         context.SealsLeft = ObstacleFiller.Target(map, ObstacleFiller.Fillable(map, context.Zone).Concat(context.Sealed), context.Spec.Obstacles) - context.Sealed.Count;
         var creatures = map.Content.Creatures;
         // A pile that finds no pocket for all its objects tries as one object worth the whole value.
-        foreach (var tried in parts.Count == 1 ? [parts] : new[] { parts, [parts[0] with { Worth = value, Guarded = parts[0].Guarded == 0 ? 0 : value }] })
+        var single = parts.Count == 1 ? parts : [parts[0] with { Worth = value, Guarded = parts[0].Guarded == 0 ? 0 : value }];
+        var tries = shape switch
+        {
+            PileShape.Whole => [parts],
+            PileShape.Single => [single],
+            _ => parts.Count == 1 ? [parts] : new[] { parts, single },
+        };
+
+        foreach (var tried in tries)
         {
             // The zone's strength decides whether the pile is guarded; the map's monster strength scales the guard (ADR-420).
             var guard = map.GuardPower(GuardValue(tried.Sum(p => p.Guarded), context.Spec.Monsters, context.IsStart, share));
             if (Pocket(map, context, tried, guard > 0, starts) is not { } pocket)
             {
-                if (tried.Count == 1)
-                {
-                    return null;
-                }
-
                 continue;
             }
 
@@ -654,7 +715,7 @@ public static class TreasurePlacer
         if (context.HasPaths && !besidePath)
         {
             shut.Add(mouth);
-            if (ZonePaths.WayToPath(map, context.Zone, mouth, shut, context.Monsters) is not { } spur)
+            if (ZonePaths.WayToPath(map, context.Frame, context.Zone, mouth, shut, context.Monsters) is not { } spur)
             {
                 return null;
             }

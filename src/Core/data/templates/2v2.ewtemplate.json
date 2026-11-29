@@ -1,5 +1,5 @@
 {
-  "formatVersion": 4,
+  "formatVersion": 11,
   "name": "Two against two",
   "description": "Two teams of two. Allies share a camp behind their starts and a guarded path between them; the camps meet at a strong front and two contested flanks.",
   "minPlayers": 4,
@@ -15,7 +15,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 4 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "None"
     },
     {
@@ -23,7 +23,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 4 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "None"
     },
     {
@@ -31,7 +31,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 4 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "None"
     },
     {
@@ -39,7 +39,7 @@
       "playerTowns": { "min": 1, "max": 1 },
       "mines": { "Gold": 1, "Lumber": 1, "Ore": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 500, "maxValue": 1500, "count": 4 } ],
+      "treasure": [ { "minValue": 400, "maxValue": 900, "density": 5 }, { "minValue": 900, "maxValue": 1800, "density": 1 } ],
       "monsters": "None"
     },
     {
@@ -47,7 +47,7 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Crystal": 1, "Mercury": 1, "Gold": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 6 } ],
+      "treasure": [ { "minValue": 1000, "maxValue": 2000, "density": 5 }, { "minValue": 2000, "maxValue": 4000, "density": 2 }, { "minValue": 4000, "maxValue": 7000, "density": 1 } ],
       "monsters": "Weak"
     },
     {
@@ -55,21 +55,21 @@
       "neutralTowns": { "min": 0, "max": 1 },
       "mines": { "Crystal": 1, "Mercury": 1, "Gold": 1 },
       "extraPiles": 3,
-      "treasure": [ { "minValue": 1500, "maxValue": 4000, "count": 6 } ],
+      "treasure": [ { "minValue": 1000, "maxValue": 2000, "density": 5 }, { "minValue": 2000, "maxValue": 4000, "density": 2 }, { "minValue": 4000, "maxValue": 7000, "density": 1 } ],
       "monsters": "Weak"
     },
     {
       "id": "flank-1", "type": "Treasure", "size": 2,
       "mines": { "Sulfur": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 3000, "maxValue": 6000, "count": 4 } ],
+      "treasure": [ { "minValue": 800, "maxValue": 2000, "density": 4 }, { "minValue": 2000, "maxValue": 5000, "density": 3 }, { "minValue": 5000, "maxValue": 9000, "density": 1 } ],
       "monsters": "Average"
     },
     {
       "id": "flank-2", "type": "Treasure", "size": 2,
       "mines": { "Sulfur": 1 },
       "extraPiles": 2,
-      "treasure": [ { "minValue": 3000, "maxValue": 6000, "count": 4 } ],
+      "treasure": [ { "minValue": 800, "maxValue": 2000, "density": 4 }, { "minValue": 2000, "maxValue": 5000, "density": 3 }, { "minValue": 5000, "maxValue": 9000, "density": 1 } ],
       "monsters": "Average"
     },
     {

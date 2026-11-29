@@ -1,0 +1,35 @@
+{
+  "formatVersion": 11,
+  "name": "Three Crowns",
+  "description": "Three players in a triangle. Each start has a private larder behind it, each pair of starts shares a march, and the strong crown in the middle is reached from every march.",
+  "minPlayers": 2,
+  "maxPlayers": 3,
+  "sizes": [96, 128, 160],
+  "underground": false,
+  "zones": [
+    {"id": "start-1", "type": "PlayerStart", "owner": 0, "size": 3, "playerTowns": {"min": 1, "max": 1}, "mines": {"Gold": 1, "Lumber": 1, "Ore": 1, "Crystal": 1, "Mercury": 1, "Sulfur": 1}, "extraPiles": 3, "treasure": [{"minValue": 400, "maxValue": 900, "density": 5}, {"minValue": 900, "maxValue": 1800, "density": 2}], "monsters": "Weak", "obstacles": "Sparse"},
+    {"id": "start-2", "type": "PlayerStart", "owner": 1, "size": 3, "playerTowns": {"min": 1, "max": 1}, "mines": {"Gold": 1, "Lumber": 1, "Ore": 1, "Crystal": 1, "Mercury": 1, "Sulfur": 1}, "extraPiles": 3, "treasure": [{"minValue": 400, "maxValue": 900, "density": 5}, {"minValue": 900, "maxValue": 1800, "density": 2}], "monsters": "Weak", "obstacles": "Sparse"},
+    {"id": "start-3", "type": "PlayerStart", "owner": 2, "size": 3, "playerTowns": {"min": 1, "max": 1}, "mines": {"Gold": 1, "Lumber": 1, "Ore": 1, "Crystal": 1, "Mercury": 1, "Sulfur": 1}, "extraPiles": 3, "treasure": [{"minValue": 400, "maxValue": 900, "density": 5}, {"minValue": 900, "maxValue": 1800, "density": 2}], "monsters": "Weak", "obstacles": "Sparse"},
+    {"id": "larder-1", "type": "Treasure", "size": 2, "mines": {"Lumber": 1, "Ore": 1, "Crystal": 1, "Mercury": 1, "Sulfur": 1}, "extraPiles": 2, "treasure": [{"minValue": 300, "maxValue": 1000, "density": 3}, {"minValue": 1000, "maxValue": 2000, "density": 6}, {"minValue": 2000, "maxValue": 4000, "density": 2}], "monsters": "Weak", "obstacles": "Normal"},
+    {"id": "larder-2", "type": "Treasure", "size": 2, "mines": {"Lumber": 1, "Ore": 1, "Crystal": 1, "Mercury": 1, "Sulfur": 1}, "extraPiles": 2, "treasure": [{"minValue": 300, "maxValue": 1000, "density": 3}, {"minValue": 1000, "maxValue": 2000, "density": 6}, {"minValue": 2000, "maxValue": 4000, "density": 2}], "monsters": "Weak", "obstacles": "Normal"},
+    {"id": "larder-3", "type": "Treasure", "size": 2, "mines": {"Lumber": 1, "Ore": 1, "Crystal": 1, "Mercury": 1, "Sulfur": 1}, "extraPiles": 2, "treasure": [{"minValue": 300, "maxValue": 1000, "density": 3}, {"minValue": 1000, "maxValue": 2000, "density": 6}, {"minValue": 2000, "maxValue": 4000, "density": 2}], "monsters": "Weak", "obstacles": "Normal"},
+    {"id": "march-12", "type": "Treasure", "size": 3, "neutralTowns": {"min": 0, "max": 1}, "mines": {"Gold": 1}, "extraPiles": 2, "treasure": [{"minValue": 300, "maxValue": 800, "density": 4}, {"minValue": 800, "maxValue": 2000, "density": 5}, {"minValue": 2000, "maxValue": 5000, "density": 3}, {"minValue": 5000, "maxValue": 9000, "density": 1}], "monsters": "Average", "obstacles": "Normal"},
+    {"id": "march-23", "type": "Treasure", "size": 3, "neutralTowns": {"min": 0, "max": 1}, "mines": {"Gold": 1}, "extraPiles": 2, "treasure": [{"minValue": 300, "maxValue": 800, "density": 4}, {"minValue": 800, "maxValue": 2000, "density": 5}, {"minValue": 2000, "maxValue": 5000, "density": 3}, {"minValue": 5000, "maxValue": 9000, "density": 1}], "monsters": "Average", "obstacles": "Normal"},
+    {"id": "march-31", "type": "Treasure", "size": 3, "neutralTowns": {"min": 0, "max": 1}, "mines": {"Gold": 1}, "extraPiles": 2, "treasure": [{"minValue": 300, "maxValue": 800, "density": 4}, {"minValue": 800, "maxValue": 2000, "density": 5}, {"minValue": 2000, "maxValue": 5000, "density": 3}, {"minValue": 5000, "maxValue": 9000, "density": 1}], "monsters": "Average", "obstacles": "Normal"},
+    {"id": "crown", "type": "Treasure", "size": 3, "neutralTowns": {"min": 1, "max": 1}, "mines": {"Gold": 2}, "extraPiles": 2, "treasure": [{"minValue": 250, "maxValue": 500, "density": 4}, {"minValue": 1500, "maxValue": 4000, "density": 6}, {"minValue": 4000, "maxValue": 8000, "density": 2}, {"minValue": 10000, "maxValue": 15000, "density": 1}], "monsters": "Strong", "obstacles": "Normal"}
+  ],
+  "connections": [
+    {"from": "start-1", "to": "larder-1", "kind": "Normal", "guardValue": 1500},
+    {"from": "start-2", "to": "larder-2", "kind": "Normal", "guardValue": 1500},
+    {"from": "start-3", "to": "larder-3", "kind": "Normal", "guardValue": 1500},
+    {"from": "start-1", "to": "march-12", "kind": "Normal", "guardValue": 4000},
+    {"from": "start-2", "to": "march-12", "kind": "Normal", "guardValue": 4000},
+    {"from": "start-2", "to": "march-23", "kind": "Normal", "guardValue": 4000},
+    {"from": "start-3", "to": "march-23", "kind": "Normal", "guardValue": 4000},
+    {"from": "start-3", "to": "march-31", "kind": "Normal", "guardValue": 4000},
+    {"from": "start-1", "to": "march-31", "kind": "Normal", "guardValue": 4000},
+    {"from": "march-12", "to": "crown", "kind": "Normal", "guardValue": 9000, "passages": 2},
+    {"from": "march-23", "to": "crown", "kind": "Normal", "guardValue": 9000, "passages": 2},
+    {"from": "march-31", "to": "crown", "kind": "Normal", "guardValue": 9000, "passages": 2}
+  ]
+}

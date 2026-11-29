@@ -1,0 +1,32 @@
+{
+  "formatVersion": 11,
+  "name": "Frostheart",
+  "description": "Two rich starts with a short front between them, a snow heart in the middle that every zone touches, a wing for each start and a far zone they share. Blue border guards hold the starts' ways into the heart; the blue Keymaster's Tent is in the far zone.",
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "sizes": [96, 128, 160],
+  "underground": false,
+  "zones": [
+    {"id": "start-1", "type": "PlayerStart", "owner": 0, "size": 3, "playerTowns": {"min": 1, "max": 1}, "mines": {"Gold": 1, "Lumber": 2, "Ore": 2}, "extraPiles": 3, "treasure": [{"minValue": 400, "maxValue": 900, "density": 6}, {"minValue": 900, "maxValue": 1800, "density": 2}], "monsters": "Weak", "obstacles": "Sparse"},
+    {"id": "start-2", "type": "PlayerStart", "owner": 1, "size": 3, "playerTowns": {"min": 1, "max": 1}, "mines": {"Gold": 1, "Lumber": 2, "Ore": 2}, "extraPiles": 3, "treasure": [{"minValue": 400, "maxValue": 900, "density": 6}, {"minValue": 900, "maxValue": 1800, "density": 2}], "monsters": "Weak", "obstacles": "Sparse"},
+    {"id": "front", "type": "Treasure", "size": 2, "mines": {"Crystal": 1, "Mercury": 1, "Sulfur": 1}, "extraPiles": 2, "treasure": [{"minValue": 300, "maxValue": 800, "density": 4}, {"minValue": 800, "maxValue": 2000, "density": 5}, {"minValue": 2000, "maxValue": 5000, "density": 3}, {"minValue": 5000, "maxValue": 9000, "density": 1}], "monsters": "Average", "obstacles": "Normal", "terrains": ["Rough"]},
+    {"id": "heart", "type": "Treasure", "size": 3, "neutralTowns": {"min": 1, "max": 1}, "mines": {"Gold": 2}, "extraPiles": 2, "treasure": [{"minValue": 250, "maxValue": 500, "density": 4}, {"minValue": 1500, "maxValue": 4000, "density": 6}, {"minValue": 4000, "maxValue": 8000, "density": 2}, {"minValue": 10000, "maxValue": 15000, "density": 1}], "monsters": "Strong", "obstacles": "Normal", "terrains": ["Snow"]},
+    {"id": "wing-1", "type": "Treasure", "size": 3, "neutralTowns": {"min": 0, "max": 1}, "mines": {"Crystal": 1, "Mercury": 1, "Sulfur": 1}, "extraPiles": 2, "treasure": [{"minValue": 300, "maxValue": 800, "density": 4}, {"minValue": 800, "maxValue": 2000, "density": 5}, {"minValue": 2000, "maxValue": 5000, "density": 3}, {"minValue": 5000, "maxValue": 9000, "density": 1}], "monsters": "Average", "obstacles": "Normal", "terrains": ["Dirt", "Rough"]},
+    {"id": "wing-2", "type": "Treasure", "size": 3, "neutralTowns": {"min": 0, "max": 1}, "mines": {"Crystal": 1, "Mercury": 1, "Sulfur": 1}, "extraPiles": 2, "treasure": [{"minValue": 300, "maxValue": 800, "density": 4}, {"minValue": 800, "maxValue": 2000, "density": 5}, {"minValue": 2000, "maxValue": 5000, "density": 3}, {"minValue": 5000, "maxValue": 9000, "density": 1}], "monsters": "Average", "obstacles": "Normal", "terrains": ["Dirt", "Rough"]},
+    {"id": "far", "type": "Treasure", "size": 4, "neutralTowns": {"min": 1, "max": 1}, "mines": {"Gold": 1}, "extraPiles": 2, "treasure": [{"minValue": 250, "maxValue": 500, "density": 4}, {"minValue": 1500, "maxValue": 4000, "density": 6}, {"minValue": 4000, "maxValue": 8000, "density": 2}, {"minValue": 8000, "maxValue": 14000, "density": 1}], "monsters": "Strong", "obstacles": "Normal", "terrains": ["Dirt", "Wasteland"]}
+  ],
+  "connections": [
+    {"from": "far", "to": "heart", "kind": "Normal", "guardValue": 9000, "guard": "BorderGuard", "colour": "Blue"},
+    {"from": "start-1", "to": "front", "kind": "Normal", "guardValue": 3000},
+    {"from": "start-2", "to": "front", "kind": "Normal", "guardValue": 3000},
+    {"from": "start-1", "to": "wing-1", "kind": "Normal", "guardValue": 2500},
+    {"from": "start-2", "to": "wing-2", "kind": "Normal", "guardValue": 2500},
+    {"from": "wing-1", "to": "far", "kind": "Normal", "guardValue": 6000},
+    {"from": "wing-2", "to": "far", "kind": "Normal", "guardValue": 6000},
+    {"from": "start-1", "to": "heart", "kind": "Normal", "guardValue": 9000, "guard": "BorderGuard", "colour": "Blue"},
+    {"from": "start-2", "to": "heart", "kind": "Normal", "guardValue": 9000, "guard": "BorderGuard", "colour": "Blue"},
+    {"from": "front", "to": "heart", "kind": "Normal", "guardValue": 9000},
+    {"from": "wing-1", "to": "heart", "kind": "Normal", "guardValue": 9000},
+    {"from": "wing-2", "to": "heart", "kind": "Normal", "guardValue": 9000}
+  ]
+}

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-422**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-426**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -18,7 +18,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 17 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas. | 9 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 24 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 53 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 56 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 16 |
 | [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry. | 137 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 21 |
@@ -448,3 +448,6 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [419](random-maps-and-editor.md#adr-419-new-object-families-map-dwellings-spell-boxes-seers-huts-and-signs-rmg-19-adr-417-adr-418-2026-11-29) | random-maps-and-editor | New object families: map dwellings, spell boxes, Seer's Huts and signs (RMG-19, ADR-417, ADR-418, 2026-11-29) | implemented |
 | [420](random-maps-and-editor.md#adr-420-the-maps-monster-strength-multiplies-every-generated-guard-rmg-17-adr-417-2026-11-29) | random-maps-and-editor | The map's monster strength multiplies every generated guard (RMG-17, ADR-417, 2026-11-29) | implemented |
 | [421](presentation.md#adr-421-two-icon-looks-coloured-and-aluminium-chosen-per-icon-with-an-icons-and-a-cursors-setting-the-icon-files-by-scope-look-and-area-owner-adr-312-2026-11-29) | presentation | Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29) | accepted |
+| [422](random-maps-and-editor.md#adr-422-the-shipped-templates-by-density-the-guard-thresholds-and-the-density-target-adr-417-adr-418-2026-11-29) | random-maps-and-editor | The shipped templates by density, the guard thresholds and the density target (ADR-417, ADR-418, 2026-11-29) | implemented |
+| [424](random-maps-and-editor.md#adr-424-four-new-templates-three-crowns-six-banners-frostheart-and-deep-roots-adr-417-adr-422-2026-11-29) | random-maps-and-editor | Four new templates: Three Crowns, Six Banners, Frostheart and Deep Roots (ADR-417, ADR-422, 2026-11-29) | implemented |
+| [425](random-maps-and-editor.md#adr-425-the-dense-maps-view-scenery-culled-by-square-ground-clutter-with-its-setting-the-editors-timing-on-a-dense-192-map-rmg-20-adr-417-2026-11-29) | random-maps-and-editor | The dense map's view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map (RMG-20, ADR-417, 2026-11-29) | implemented |

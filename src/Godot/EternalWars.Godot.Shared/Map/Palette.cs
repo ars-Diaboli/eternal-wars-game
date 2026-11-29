@@ -74,6 +74,34 @@ public static class Palette
         _ => Colors.Transparent,
     };
 
+    /// <summary>
+    /// A piece of ground clutter (ADR-425): its kind's colour as suits the ground (grass green on green ground, straw on dry or cold ground,
+    /// ash on cursed lands), lighter or darker by its <paramref name="shade"/> (0–1) so no two look quite alike.
+    /// </summary>
+    public static Color ForClutter(ClutterKind kind, TerrainType terrain, float shade)
+    {
+        var dry = terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Snow or TerrainType.Rough or TerrainType.Wasteland;
+        var colour = kind switch
+        {
+            ClutterKind.Tuft when terrain == TerrainType.CursedLands => new Color(0.36f, 0.33f, 0.30f),
+            ClutterKind.Tuft when dry => new Color(0.66f, 0.58f, 0.36f),
+            ClutterKind.Tuft => new Color(0.52f, 0.66f, 0.24f),
+            ClutterKind.Pebbles when terrain is TerrainType.Lava => new Color(0.14f, 0.12f, 0.12f),
+            ClutterKind.Pebbles when terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland => new Color(0.62f, 0.52f, 0.40f),
+            ClutterKind.Pebbles => new Color(0.48f, 0.47f, 0.45f),
+            ClutterKind.Flower => (int)(shade * 3) switch
+            {
+                0 => new Color(0.92f, 0.90f, 0.82f),
+                1 => new Color(0.92f, 0.78f, 0.22f),
+                _ => new Color(0.58f, 0.40f, 0.76f),
+            },
+            ClutterKind.Reed => new Color(0.42f, 0.46f, 0.22f),
+            _ => new Color(0.86f, 0.83f, 0.74f),
+        };
+
+        return kind == ClutterKind.Flower ? colour : shade < 0.5f ? colour.Darkened((0.5f - shade) * 0.3f) : colour.Lightened((shade - 0.5f) * 0.3f);
+    }
+
     public static Color ForObject(MapObjectKind kind) => kind switch
     {
         MapObjectKind.ResourcePile => new Color(0.95f, 0.80f, 0.25f),

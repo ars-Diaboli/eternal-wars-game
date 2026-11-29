@@ -4,9 +4,32 @@
 > Everything here is built unless tagged *(planned)*; numbers are placeholders. Open items ❓:
 > [open-questions.md](../../memory-bank/open-questions.md).
 
-Core `MapGenerator` (`EternalWars.Core.Generation`, version 8). Shipped templates in `src/Core/data/templates` (`duel`, `ffa-4`, `2v2`,
-`mirror-duel`, `ffa-8`, and the tournaments `twin-vales-small`, `twin-vales`, `twin-vales-large`); CI checks each with `sim maps` (no
-problems, deterministic, starts reachable (a tournament's apart), no map validator error, AI play and replay work).
+Core `MapGenerator` (`EternalWars.Core.Generation`). Twelve shipped templates in `src/Core/data/templates`: `duel`, `ffa-4`, `2v2`,
+`mirror-duel`, `ffa-8`, the tournaments `twin-vales-small`, `twin-vales`, `twin-vales-large`, and `three-crowns`, `six-banners`,
+`frostheart`, `deep-roots` (below); CI checks each with `sim maps` (no problems, deterministic, starts reachable (a tournament's apart),
+no map validator error, AI play and replay work, and every zone on the [density target](#density-target) over 20 maps). Their treasure
+is by density (ADR-422, ADR-424), by the zone's role and obstacles:
+
+| Zone | The first eight (sparse obstacles) | The last four (starts sparse, the rest normal) |
+|---|---|---|
+| Start | 400–900 d5, 900–1800 d1 | 400–900 d5, 900–1800 d2 (Frostheart's rich starts d6, d2) |
+| Treasure, weak monsters | 1000–2000 d5, 2000–4000 d2, 4000–7000 d1 | 300–1000 d3, 1000–2000 d6, 2000–4000 d2 |
+| Treasure, average | 800–2000 d4, 2000–5000 d3, 5000–9000 d1 | 300–800 d4, 800–2000 d5, 2000–5000 d3, 5000–9000 d1 (caves 1000–2500, 2500–6000, 6000–10000) |
+| Treasure, strong | 1500–4000 d5, 4000–8000 d2, 8000–14000 d1 | 250–500 d4, 1500–4000 d6, 4000–8000 d2, 8000–14000 d1 (the prize zones 10000–15000) |
+| Junction | none (a crossing: its towns, mines and guards) | – |
+
+The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
+- **Three Crowns** (2–3 players; 96, 128, 160): three starts in a triangle, each with a private larder (lumber, ore and the rare mines)
+  behind it, a march (a gold mine, maybe a town) between each pair of starts and a strong crown in the middle (a town, two gold mines),
+  reached by two passages from every march. Each start has all six mines at home.
+- **Six Banners** (2–6 players, teams of 2–6; 128, 160, 192): six starts in a ring, a border zone between each pair of neighbours with
+  two rare mines in turn (crystal and mercury, mercury and sulfur, sulfur and crystal), so every start has each rare resource next door,
+  and a hub with two towns in the middle.
+- **Frostheart** (2 players; 96, 128, 160): two rich starts (two lumber and two ore mines) with a rough front between them, a snow heart
+  (a town, two gold mines) that every zone touches, a dirt-and-rough wing for each start and a far zone of dirt and wasteland they share.
+  Blue border guards hold the starts' ways into the heart; the blue Keymaster's Tent is in the far zone.
+- **Deep Roots** (2–4 players, teams of 2–4; 128, 160, 192; underground; mirrored by a quarter turn on each level): a field beside each
+  start on the surface, a gate in each field down to a cave, the caves in a ring round a deep core with two towns and the best treasure.
 
 ## Goals
 - **Game and editor both generate**: the new-game screen (template, size, players, seed, options; ADR-086) and the editor's
@@ -47,7 +70,8 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
   - **guard** (ADR-112, RMG-11, MAP-20; `connectionGuard` for the template, `guard` per connection, normal connections only): `Monsters`
     (default), `Garrison` (a neutral garrison holding troops of the guard value; monsters where no tile can hold one), `BorderGuard` or
     `BorderGate` of a `colour` (red, green, blue, black; drawn when omitted), with that colour's [Keymaster's Tent](adventure-map.md#utilities-and-travel)
-    in the `from` zone, guarded by the guard value (one tent per colour);
+    in the `from` zone of the first connection of that colour in template order (one tent per colour; ADR-424), guarded by that
+    connection's guard value;
   - **chance** (RMG-13): 1–100 %, default 100, rolled from the seed; a dropped connection the zones need to stay connected is made anyway (in
     template order); the layout places zones as if it were there.
 - **Roads** (whole template): on / off, road type (default dirt), which mines get one (default lumber and ore), gates (default on).
@@ -128,7 +152,8 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
     game start (ADR-068); a tier 1 or 2 dwelling worth more than the zone's threshold gets its own creature as the guard on its mouth.
   - Then from 3000 one in 12 a **Seer's Hut** (ADR-419, EVT-5), at most one a zone, unguarded, worth the value. It asks for a minor artifact
     (no scroll), which the generator then places as a pile of its own, worth 4000 and guarded by it, in another zone (not a start zone while
-    there are others; mirrored huts' zones are each other's images), else in the hut's zone; the reward is the value as gold or four fifths
+    there are others; mirrored huts' zones are each other's images; only a zone whose mirror cycle fits the hut's, its length dividing the
+    hut zone's, so a zone that is its own image sends to such zones only), else in the hut's zone; the reward is the value as gold or four fifths
     of it as experience. If no zone has room for the artifact, the hut asks for a hero level (the value / 1000, 5–15) instead.
   - Otherwise one roll of four (`TreasurePiles`): from 4000 two give a **hoard** (the best artifact the value reaches: Minor 4000, Major
     8000, Relic 15000, a Relic once per map and only in a zone that is its own mirror image; the rest in up to three resource piles), from
@@ -138,7 +163,7 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
     (resources at 1 gold, 100 lumber / ore, 200 rare; chests the share as gold, 500 less as experience).
   - **Pockets**: a pile's objects stand around its **mouth**, an open tile beside a free path (else one a spur joins to the paths), with
     no other entrance or passage beside it. Mouths keep 5 tiles apart in a zone whose bands add up to a density below 8, one less for
-    every 4 more, down to 2 from 16. A pile worth more than its zone's threshold (weak 3000, average 1500, strong 800) gets a guard on the
+    every 4 more, down to 2 from 16. A pile worth more than its zone's threshold (weak 1200, average 800, strong 500) gets a guard on the
     mouth in Area mode of 40–60 % of the value × the zone's strength (weak 0.75, average 1, strong 1.5), half in start zones (RMG-2); in
     a zone with paths scenery then seals every other tile around the pile's entrances, so the pile is reached only past its guard. The seals
     take at most the zone's obstacle share of the ground still fillable when the pile comes; past that a guarded pile is left unsealed, its
@@ -174,7 +199,7 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
   the nearest rival). Teams are compared (a team sums its members), only among alike zones. A number more than **±15 %** off its group's
   average *and* beyond a slack (4 tiles, 1500 gold, 300 power) is a problem. No separate richness setting (RMG-12): bands and mine minimums
   decide.
-- **Problems** go to `GeneratedMap.Problems`, never thrown. `MapGenerator.GenerateBest` retries with up to 9 sub-seeds and keeps the first
+- **Problems** go to `GeneratedMap.Problems`, never thrown. `MapGenerator.GenerateBest` retries with up to 15 sub-seeds (ADR-424) and keeps the first
   clean map, else the one with the fewest problems, which the new-game screen shows.
 - **Generator version** (`MapGenerator.Version`) is saved with the game record (`GenerationInfo`) and shown with the seed; another version
   warns that the seed may give another map.
@@ -263,6 +288,21 @@ obelisks, the obelisks and the guards, with objects and guards per 100 tiles; an
 An object counts in the zone of its visit tile. A table between the numbers and the gallery shows each zone, with its obstacle setting,
 and the whole map, as means over the maps (the smallest and largest in each cell's tooltip). Each card adds the map's scenery share and
 its objects and guards per 100 tiles. `sim density` prints the same per template.
+
+<a id="density-target"></a>**Density target** (ADR-422, `DensityTarget`): each zone's means over the maps are held to it, by its type, obstacles and monsters:
+
+| Measure | Sparse | Normal | Dense | Zones |
+|---|---|---|---|---|
+| Fillable ground under scenery | 25–35 % | 45–60 % | 65–80 % | every zone with obstacles |
+| Objects per 100 tiles | 2–4 | 3–5 | 3–5 | start |
+| | 3–5 | 4–7 | 4–7 | treasure |
+| Guards per 100 tiles | 1–2 | 1–2.5 | 1–2.5 | treasure with monsters |
+| Mean walk to the nearest object | ≤ 6 | ≤ 4 | ≤ 4 | start and treasure |
+
+A junction is held to its scenery only. The Seeds tab draws a mean off its target in the warning colour (each measured cell's tooltip
+names the target) and lists the misses over the gallery; `sim density` lists them under each table and fails on a shipped template's;
+`sim maps` checks each shipped template over 20 maps at its middle size (`--density N`; 0 skips) and fails one off the target. A user
+template may leave it.
 
 **Files** (ADR-269), as for maps: Open and Save as with the file dialog (the user's templates folder first), Save, recent templates
 (Templates menu), an asterisk over unsaved work ("Template*" on the tab), the question before unsaved work is left, an autosave every

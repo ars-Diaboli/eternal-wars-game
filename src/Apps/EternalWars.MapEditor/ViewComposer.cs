@@ -36,6 +36,7 @@ internal sealed class ViewComposer(EditorParts parts)
         parts.Command("view.ghost-level", "Ghost the other level", () => Context.GhostOtherLevel = !Context.GhostOtherLevel, isOn: () => Context.GhostLevel is not null,
             whyNot: () => Editor.Scenario.Map.Levels > 1 ? null : "The map has one level", onMap: true, icon: UiIcon.SwitchLevel);
         parts.Command("view.grid", "Grid", () => ShowGrid(!parts.ShowGrid), isOn: () => parts.ShowGrid, onMap: true, icon: UiIcon.Grid);
+        parts.Command("view.clutter", "Ground clutter", ShowClutter, isOn: () => parts.GroundClutter, onMap: true, icon: UiIcon.ToolTerrain);
         parts.Command("view.top-down", "Top-down view", () => Camera.TopDown = !Camera.TopDown, isOn: () => Camera.TopDown, onMap: true, icon: UiIcon.TopDown);
         parts.Command("view.focus", "Focus the selection", FocusSelection, shortcut: new(Key.F),
             whyNot: () => Editor.Selection.Cells(Editor.Scenario).Count > 0 ? null : "Nothing is selected", onMap: true, icon: UiIcon.Focus);
@@ -82,6 +83,13 @@ internal sealed class ViewComposer(EditorParts parts)
     {
         Context.ShowGrid = parts.ShowGrid = on;
         parts.Layers.ShowGrid(on);
+        parts.Commands.NotifyStateChanged();
+    }
+
+    /// <summary>The ground clutter (ADR-425) on or off, kept from map to map.</summary>
+    private void ShowClutter()
+    {
+        Context.GroundClutter = parts.GroundClutter = !parts.GroundClutter;
         parts.Commands.NotifyStateChanged();
     }
 

@@ -138,7 +138,7 @@ public class RoadAndTreasureTests
         var (map, treasure) = WithTreasure(template);
 
         Assert.Empty(map.Problems);
-        Assert.Equal(template.Zones.Sum(z => z.Treasure.Sum(b => b.Count!.Value)), map.Piles.Count);
+        Assert.Equal(template.Zones.Select((z, i) => z.Treasure.Sum(b => b.Piles(map.Layout.Tiles(template.RollZone(i)).Count()))).Sum(), map.Piles.Count);
         Assert.Equal(treasure.Select(t => t.Id.Value).Order(), map.Piles.SelectMany(p => p.Objects).Select(id => id.Value).Order());
         var centre = template.Zones.Select((z, i) => (z, i)).Single(p => p.z.Id == "centre").i;
         var piles = map.Piles.Where(p => p.Zone == centre).OrderBy(p => p.Value).ToList();
@@ -226,7 +226,7 @@ public class RoadAndTreasureTests
     {
         var template = Duel() with
         {
-            Zones = [.. Duel().Zones.Select(z => z with { Treasure = [new TreasureBand(3000, 3000, 3), new TreasureBand(500, 900, 3)], Monsters = z.Type == ZoneType.PlayerStart ? MonsterStrength.Average : z.Monsters })],
+            Zones = [.. Duel().Zones.Select(z => z with { Treasure = [new TreasureBand(3000, 3000, 3), new TreasureBand(500, 800, 3)], Monsters = z.Type == ZoneType.PlayerStart ? MonsterStrength.Average : z.Monsters })],
         };
 
         var (map, _) = WithTreasure(template);
@@ -235,6 +235,11 @@ public class RoadAndTreasureTests
 
         Assert.All(map.Piles, pile =>
         {
+            if (pile.Objects.Select(Get).Any(o => o is CreatureDwelling or QuestSite))
+            {
+                return; // a map dwelling fights for itself or has its own creature on the mouth, a Seer's Hut is unguarded (ObjectFamilyTests)
+            }
+
             var strength = template.Zones[pile.Zone].Monsters;
             var selfGuarded = pile.Objects.Select(Get).All(o => TreasureSites.Of(o.Definition.Id) is { OwnGuard: true });
             if (pile.Value <= TreasurePlacer.GuardThreshold(strength) || selfGuarded)

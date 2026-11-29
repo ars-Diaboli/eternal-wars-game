@@ -87,6 +87,7 @@ public partial class Main
         {
             _context.FogLook = settings.Fog;
             _context.ShowGrid = settings.ShowGrid;
+            _context.GroundClutter = settings.GroundClutter;
         }
 
         if (IsInstanceValid(_battle))

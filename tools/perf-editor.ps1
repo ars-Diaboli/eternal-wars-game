@@ -1,9 +1,11 @@
 #!/usr/bin/env pwsh
 # The map editor's timing (ADR-278): a 256 x 256 two-level map generated from the shipped eight-player template, then opened in the editor,
 # painted with the Terrain tool and validated, against the budgets of the editor plan (open under 3 s, paint at 60 fps, no frame over 50 ms
-# while the map is validated). Fails when a budget is missed.
+# while the map is validated). Fails when a budget is missed. -Dense times a 192 x 192 map of the same template with every zone's obstacles
+# dense instead (thousands of scenery pieces and the ground clutter, ADR-425); -Template and -Obstacles pick another.
 #
 #   ./tools/perf-editor.ps1 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
+#   ./tools/perf-editor.ps1 -Godot "..." -Dense
 #
 # Runs in real time in a window (not under Movie Maker) with vsync off, so it needs a GPU and a display, and the frame times are this
 # computer's. The map and the report go to .perf/; -Runs repeats the timing and keeps every report.
@@ -19,11 +21,21 @@ param(
     [int]$Runs = 1,
     [int]$Size = 256,
     [ulong]$Seed = 1,
+    # The shipped template the map is generated from, and an obstacle density for all its zones instead of their own.
+    [string]$Template = 'ffa-8',
+    [ValidateSet('', 'none', 'sparse', 'normal', 'dense')]
+    [string]$Obstacles = '',
+    # A dense 192 x 192 map: -Size 192 -Obstacles dense.
+    [switch]$Dense,
     # How long one run may take before the editor is stopped and the run fails.
     [int]$TimeoutSeconds = 300
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Dense) {
+    if (-not $PSBoundParameters.ContainsKey('Size')) { $Size = 192 }
+    if (-not $Obstacles) { $Obstacles = 'dense' }
+}
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Godot -or -not (Test-Path $Godot)) {
     throw 'Pass -Godot <path to the Godot .NET console executable> or set $env:GODOT.'
@@ -38,10 +50,14 @@ if (-not $NoBuild) {
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 if (-not $Map) {
-    $Map = Join-Path $Out "generated-$Size-seed$Seed.ewmap.json"
+    $name = if ($Obstacles) { "$Template-$Size-$Obstacles-seed$Seed" } else { "generated-$Size-seed$Seed" }
+    if ($Template -ne 'ffa-8' -and -not $Obstacles) { $name = "$Template-$Size-seed$Seed" }
+    $Map = Join-Path $Out "$name.ewmap.json"
     if (-not (Test-Path $Map)) {
         # ffa-8 is the shipped template with an underground: two levels.
-        dotnet run --project (Join-Path $PSScriptRoot 'EternalWars.Tools.Sim') --no-build -- generate ffa-8 --size $Size --seed $Seed --out $Map
+        $generate = @('generate', $Template, '--size', $Size, '--seed', $Seed, '--out', $Map)
+        if ($Obstacles) { $generate += @('--obstacles', $Obstacles) }
+        dotnet run --project (Join-Path $PSScriptRoot 'EternalWars.Tools.Sim') --no-build -- @generate
         if ($LASTEXITCODE -ne 0) { throw 'Generating the map failed.' }
     }
 }

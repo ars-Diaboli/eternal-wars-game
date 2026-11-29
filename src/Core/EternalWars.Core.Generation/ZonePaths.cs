@@ -446,17 +446,18 @@ public static class ZonePaths
 
     /// <summary>
     /// The shortest way from <paramref name="from"/> over the zone's free ground (through guards, never over <paramref name="avoid"/>) to a path
-    /// tile: the free tiles between, to be made paths; null when no path can be reached. For a pile's mouth off the paths (ADR-418).
+    /// tile: the free tiles between, to be made paths; null when no path can be reached. For a pile's mouth off the paths (ADR-418). The
+    /// neighbours are tried in the first zone's frame, so a mirrored zone's way is the image.
     /// </summary>
-    internal static List<MapPosition>? WayToPath(GeneratedMap map, int zone, MapPosition from, IReadOnlySet<MapPosition> avoid, IReadOnlySet<MapPosition> monsters)
+    internal static List<MapPosition>? WayToPath(
+        GeneratedMap map, Frame frame, int zone, MapPosition from, IReadOnlySet<MapPosition> avoid, IReadOnlySet<MapPosition> monsters)
     {
         var came = new Dictionary<MapPosition, MapPosition> { [from] = from };
         var queue = new Queue<MapPosition>([from]);
         while (queue.TryDequeue(out var at))
         {
-            foreach (var direction in DirectionExtensions.All)
+            foreach (var next in Around(at).Where(map.Map.Contains).OrderBy(frame.Key))
             {
-                var next = at.Step(direction);
                 if (came.ContainsKey(next) || avoid.Contains(next) || !map.Map.Contains(next) || map.Layout.ZoneAt(next.X, next.Y, next.Level) != zone)
                 {
                     continue;

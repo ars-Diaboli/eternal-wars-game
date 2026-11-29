@@ -196,6 +196,36 @@ The castle walls are built from **one modular piece a family** (`scenery_wall_<f
 
 **Avoid** on every piece: a scene (several kinds at once), anything taller than its size, a piece wider than its footprint.
 
+### Large scenery (for the owner's review)
+
+The large kinds the random map generator places first (ADR-416), drawn today as placeholder blocks over their footprint. Same **Use** as
+above; one model per row and family. They are the map's landmarks: a strong silhouette from above matters more than detail, and the
+outline follows the footprint's ragged shape, never a box. The heights are proposals *(proposal)* for the owner to confirm on the
+generated pictures before the models are made; the triangle budget is the 9-tile one, up to 12000 for 16 tiles or more *(proposal)*.
+
+| Scenery id | Footprint | Families | Text |
+|---|---|---|---|
+| `scenery.mountain.small` | `.BB./BBBB/BBB.` | green, cold, dry, fire, deep, rock | `A rugged mountain of fractured rock rising from a broad scree-covered base to one jagged peak, steep cliffs on one side, ledges and gullies on the others. Huge, fills a 4 by 3 tile area with ragged corners, about 4 units long, 3 wide and up to 2 units tall.` |
+| `scenery.mountain.medium` | `..BB./BBBBB/BBBB.` | green, cold, dry, fire, deep, rock | `A rugged mountain of fractured rock with two peaks of different heights joined by a saddle, scree fans and gullies down its sides. Huge, fills a 5 by 3 tile area with ragged corners, about 5 units long, 3 wide and up to 2.5 units tall.` |
+| `scenery.mountain.large` | `..BB../.BBBB./BBBBBB/BBBB..` | green, cold, dry, fire, deep, rock | `A short mountain range: a ridge of three jagged peaks of different heights in a slight curve, deep gullies between them, scree and fallen blocks at its foot. Huge, fills a 6 by 4 tile area with ragged corners, about 6 units long, 4 wide and up to 3 units tall.` |
+| `scenery.forest.medium` | `BBB./BBBB/.BBB` | green, cold, wet | `A dense forest seen from above: many old trees of different heights packed close, their crowns merging into one rolling canopy, a few darker conifers among them, trunks and roots only at the ragged edge. Huge, fills a 4 by 3 tile area with ragged corners, about 4 units long, 3 wide and up to 1.6 units tall.` |
+| `scenery.forest.large` | `.BBB./BBBBB/BBBBB/.BB..` | green, cold, wet | `A deep old forest seen from above: a broad rolling canopy of many trees of different heights, a few taller giants breaking through it, a fallen trunk at one edge, the outline ragged and uneven. Huge, fills a 5 by 4 tile area with ragged corners, about 5 units long, 4 wide and up to 1.8 units tall.` |
+| `scenery.lake.medium` | `.BB./BBBB/.BB.` | green, wet, cold | `A natural lake sunk into the ground, a still dark water surface in an irregular rounded outline, a shore of wet stones, reeds and mud, a few boulders in the shallows; on cold ground frozen over with cracked ice. Huge, fills a 4 by 3 tile area with ragged corners, about 4 units long and 3 wide, flat, the shore at most 0.2 units high.` |
+| `scenery.lake.large` | `.BBB./BBBBB/BBBBB/.BBB.` | green, wet, cold | `A large natural lake sunk into the ground, a still dark water surface in an irregular outline with one small rocky islet, a shore of wet stones, reeds and mud; on cold ground frozen over with cracked ice. Huge, fills a 5 by 4 tile area with ragged corners, about 5 units long and 4 wide, flat, the shore at most 0.2 units high.` |
+| `scenery.crater.medium` | `BB./BBB/.BB` | dry, fire, dead | `An old impact crater: a shallow bowl sunk into the ground with a raised broken rim of earth and shattered stone, rubble and blackened debris inside. Huge, fills a 3 by 3 tile area with ragged corners, about 3 units wide, the rim at most 0.4 units high.` |
+| `scenery.crater.large` | `.BB./BBBB/BBBB/.BB.` | dry, fire, dead | `A great impact crater: a wide bowl sunk into the ground with a raised broken rim, a shattered rock at its centre, rubble and blackened debris on its slopes. Huge, fills a 4 by 4 tile area with ragged corners, about 4 units wide, the rim at most 0.5 units high.` |
+| `scenery.volcano.medium` | `.BB./BBBB/BBBB/.BB.` | fire | `A volcano: a steep cone of black basalt and cinders with a broken crater at the top glowing with lava, lava channels running down one side, smoke-stained rock. Huge, fills a 4 by 4 tile area with ragged corners, about 4 units wide and up to 3 units tall.` |
+| `scenery.volcano.large` | `.BBB./BBBBB/BBBBB/BBBBB/.BBB.` | fire | `A great volcano: a broad cone of black basalt with a wide glowing crater at the top, a smaller vent on its flank, rivers of lava running down between ridges of cooled rock. Huge, fills a 5 by 5 tile area with ragged corners, about 5 units wide and up to 3.5 units tall.` |
+| `scenery.ice-ridge.medium` | `BBB./.BBB` | cold | `A ridge of pressed glacier ice: tilted blue-white slabs and shards pushed up in a long uneven line, snow drifted against them, sharp edges catching the light. Huge, fills a 4 by 2 tile strip that steps once, about 4 units long, 2 wide and up to 1.2 units tall.` |
+| `scenery.ice-ridge.large` | `BBB../.BBBB/...BB` | cold | `A long ridge of pressed glacier ice: tilted blue-white slabs and shards in a winding line, one tall spire, snow drifted against them, cracks of deep blue. Huge, fills a 5 by 3 tile strip that winds, about 5 units long, 3 wide and up to 1.5 units tall.` |
+| `scenery.dune.medium` | `BBB../.BBBB` | dry | `A ridge of wind-blown sand dunes: two crests in a long uneven line, one side a smooth slope, the other a steep slip face, ripples on the surface. Huge, fills a 5 by 2 tile strip that steps once, about 5 units long, 2 wide and up to 0.8 units tall.` |
+| `scenery.dune.large` | `BBB.../.BBBB./...BBB` | dry | `A long ridge of wind-blown sand dunes: three crests in a winding line, smooth windward slopes and steep slip faces, ripples and a half-buried weathered stone. Huge, fills a 6 by 3 tile strip that winds, about 6 units long, 3 wide and up to 1 unit tall.` |
+| `scenery.pillars.medium` | `B.B/BBB/B.B` | deep, rock | `A cluster of cave pillars: thick columns of flowstone where stalactites met stalagmites, of different girths, joined at their feet by rough rock, a few broken stumps between them. Huge, fills a 3 by 3 tile area with gaps, about 3 units wide and up to 2 units tall.` |
+| `scenery.pillars.large` | `B.BB/BBBB/BB.B` | deep, rock | `A grove of cave pillars: many columns of flowstone of different girths and heights, some broken off, joined at their feet by rough rock and fallen stalactites. Huge, fills a 4 by 3 tile area with gaps, about 4 units long, 3 wide and up to 2 units tall.` |
+| `scenery.mire.medium` | `.BBB/BBBB/BB..` | wet | `A mire: a patch of black bog water and soft mud in an irregular outline, tussocks of coarse grass, rotting stumps and a dead tree leaning over it, scum on the water. Huge, fills a 4 by 3 tile area with ragged corners, about 4 units long, 3 wide, low, the stumps at most 0.6 units tall.` |
+| `scenery.mire.large` | `.BBB./BBBBB/BB.BB` | wet | `A wide mire: pools of black bog water and soft mud joined by channels, tussocks of coarse grass, rotting stumps, a half-sunk dead tree and bubbles on the water. Huge, fills a 5 by 3 tile area with ragged corners, about 5 units long, 3 wide, low, the stumps at most 0.6 units tall.` |
+
+
 ## Battle obstacles
 
 The battlefield places **small** (2 × 2 cells, 1 × 1 unit, 1/8 cover) and **big** (3 × 3 cells, 1.5 × 1.5 units, 1/4 cover) obstacles
@@ -212,13 +242,19 @@ family.
 
 ## Scatter debris
 
-Small non-blocking props the game may scatter on free tiles and the battlefield's edge for life *(proposal: not placed yet)*. **Use**:
-`ENV-STYLE` + `SCATTER-<id>` · negative `ENV-NEG` · each about 0.3–0.6 units, 200–800 triangles.
+Small non-blocking props scattered over open ground for life. The map's ground clutter (ADR-425) places `tufts`, `pebbles`, `flowers`,
+`reeds` and `bones` by terrain, tens of thousands on a large map, as placeholder shapes today; the others may go on free tiles and the
+battlefield's edge *(proposal: not placed yet)*. **Use**: `ENV-STYLE` + `SCATTER-<id>` · negative `ENV-NEG` · each about 0.3–0.6
+units, 200–800 triangles; the ground clutter pieces about 0.1–0.5 units, **50–300 triangles** and a light neutral albedo, since the
+game tints each piece to its ground.
 
 | Id | Block text |
 |---|---|
 | `pebbles` | `A small loose cluster of pebbles and two flat stones.` |
 | `tufts` | `A few clumps of tall wild grass and seed heads.` |
+| `flowers` | `A single small wildflower plant, a few leaves and three open blossoms on short stems.` |
+| `reeds` | `A small clump of tall thin reeds and two cattails, leaning slightly.` |
+| `bones` | `A single long bleached bone and a few small bone splinters lying flat.` |
 | `log` | `A short moss-covered fallen log, split at one end.` |
 | `stump` | `A low cut tree stump with axe marks and a few mushrooms.` |
 | `cart` | `A broken wooden cart lying on its side, one wheel off.` |

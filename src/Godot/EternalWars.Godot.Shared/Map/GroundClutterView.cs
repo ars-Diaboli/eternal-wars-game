@@ -1,0 +1,319 @@
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Visibility;
+using EternalWars.Godot.Shared.Events;
+using Godot;
+
+namespace EternalWars.Godot.Shared.Map;
+
+/// <summary>
+/// The ground clutter of one level (RMG-20, ADR-425): the pieces <see cref="GroundClutter"/> puts on each open tile, standing on the ground
+/// where the terrain view draws it. A look only: it never blocks, and the fog's pass hides it on hidden tiles like the ground. Tiles an
+/// object the viewer knows stands on (all objects without a viewer) stay bare.
+/// </summary>
+/// <remarks>
+/// The pieces are instances of one <see cref="MultiMesh"/> per kind and square of <see cref="ChunkTiles"/> tiles, so a 192 map's tens of
+/// thousands of pieces are a few draw calls near the camera: a square past <see cref="RangeEnd"/> is not drawn, and none casts a shadow.
+/// A change of terrain, roads, rivers, heights or objects marks the squares it reaches, which are built again once in the next frame. While
+/// <see cref="MapViewContext.GroundClutter"/> is off or the editor hides the terrain, nothing is built.
+/// </remarks>
+public partial class GroundClutterView : Node3D
+{
+    /// <summary>The side of a square of clutter, in tiles.</summary>
+    public const int ChunkTiles = 16;
+
+    /// <summary>How far from the camera a square's clutter is drawn (world units; the camera is 6 to 40 from what it looks at).</summary>
+    public const float RangeEnd = 34f;
+
+    private const int Stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
+
+    private static readonly ClutterKind[] Kinds = Enum.GetValues<ClutterKind>();
+    private static readonly Dictionary<ClutterKind, (Mesh Mesh, float Lift)> Meshes = BuildMeshes();
+
+    private readonly Dictionary<MapPosition, int> _occupied = [];
+    private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
+    private readonly HashSet<(int X, int Y)> _dirty = [];
+    private MultiMeshInstance3D?[,,] _chunks = new MultiMeshInstance3D?[0, 0, 0];
+    private MapViewContext _context = null!;
+    private AdventureMap _map = null!;
+    private int _level;
+    private bool _built;
+
+    /// <summary>How many pieces are drawn on the level (for the editor's timing).</summary>
+    public int PieceCount { get; private set; }
+
+    /// <summary>How long building the level's squares has taken in all, in milliseconds (for the editor's timing).</summary>
+    public double BuildMs { get; private set; }
+
+    public void Bind(MapViewContext context, int level)
+    {
+        _context = context;
+        _map = context.State.Map;
+        _level = level;
+        _chunks = new MultiMeshInstance3D?[(_map.Width + ChunkTiles - 1) / ChunkTiles, (_map.Height + ChunkTiles - 1) / ChunkTiles, Kinds.Length];
+        Occupy();
+        ShowClutter();
+
+        context.GroundClutterChanged += ShowClutter;
+        context.HiddenChanged += ShowClutter;
+        context.ViewerChanged += Reoccupy;
+        TreeExiting += () =>
+        {
+            context.GroundClutterChanged -= ShowClutter;
+            context.HiddenChanged -= ShowClutter;
+            context.ViewerChanged -= Reoccupy;
+        };
+
+        var events = context.Events;
+        this.SubscribeWhileInTree<KnownObjectsChanged>(events, e =>
+        {
+            if (e.Player == _context.Viewer)
+            {
+                e.Objects.ToList().ForEach(Reoccupy);
+            }
+        });
+        this.SubscribeWhileInTree<MapObjectPlaced>(events, e => ReoccupyLive(e.Object));
+        this.SubscribeWhileInTree<MapObjectRemoved>(events, e => ReoccupyLive(e.Object));
+        this.SubscribeWhileInTree<MapObjectMoved>(events, e => ReoccupyLive(e.Object));
+        this.SubscribeWhileInTree<MapObjectChanged>(events, e => ReoccupyLive(e.Object));
+        this.SubscribeWhileInTree<TerrainPainted>(events, e => Mark(e.Positions));
+        this.SubscribeWhileInTree<RoadsPainted>(events, e => Mark(e.Positions));
+        this.SubscribeWhileInTree<RiversPainted>(events, e => Mark(e.Positions));
+        this.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>
+        {
+            if (e.Level == _level && !e.Area.IsEmpty)
+            {
+                var reach = ReliefSurface.Reach(e.Area); // corner (x, y) touches the tiles x - 1 … x, y - 1 … y
+                MarkTiles(reach.Left - 1, reach.Top - 1, reach.Right, reach.Bottom);
+            }
+        });
+    }
+
+    /// <summary>The marked squares are built again, once a frame however many changes marked them.</summary>
+    public override void _Process(double delta)
+    {
+        if (_dirty.Count == 0 || !_built)
+        {
+            return;
+        }
+
+        foreach (var (cx, cy) in _dirty)
+        {
+            BuildChunk(cx, cy);
+        }
+
+        _dirty.Clear();
+        CountPieces();
+    }
+
+    /// <summary>Drawn while the setting is on and the terrain shown; built the first time it is.</summary>
+    private void ShowClutter()
+    {
+        var shown = _context.GroundClutter && _context.Shows(MapLayer.Terrain);
+        Visible = shown;
+        if (shown && !_built)
+        {
+            _built = true;
+            _dirty.Clear();
+            for (var cy = 0; cy < _chunks.GetLength(1); cy++)
+            {
+                for (var cx = 0; cx < _chunks.GetLength(0); cx++)
+                {
+                    BuildChunk(cx, cy);
+                }
+            }
+
+            CountPieces();
+        }
+    }
+
+    /// <summary>Which tiles of this level objects stand on: those the viewer knows (all without one).</summary>
+    private void Occupy()
+    {
+        _occupied.Clear();
+        _tilesOf.Clear();
+        foreach (var known in Known())
+        {
+            Take(known);
+        }
+    }
+
+    private IEnumerable<KnownObject> Known() =>
+        (_context.Viewer is { } viewer ? _context.State.Memory.Of(viewer) : _context.State.Objects.Select(KnownObject.Of))
+        .Where(k => k.Position.Level == _level);
+
+    private void Take(KnownObject known)
+    {
+        var tiles = known.Footprint.OccupiedCells.Select(c => known.Position.Offset(c.Dx, c.Dy)).ToList();
+        _tilesOf[known.Id] = tiles;
+        foreach (var tile in tiles)
+        {
+            _occupied[tile] = _occupied.GetValueOrDefault(tile) + 1;
+        }
+
+        Mark(tiles);
+    }
+
+    private void Reoccupy()
+    {
+        Mark(_occupied.Keys.ToList());
+        Occupy();
+    }
+
+    private void ReoccupyLive(MapObjectId id)
+    {
+        if (_context.Viewer is null)
+        {
+            Reoccupy(id);
+        }
+    }
+
+    /// <summary>The object's tiles are freed and, if it is still known on this level, taken again where it stands now.</summary>
+    private void Reoccupy(MapObjectId id)
+    {
+        if (_tilesOf.Remove(id, out var old))
+        {
+            foreach (var tile in old)
+            {
+                if (_occupied.GetValueOrDefault(tile) <= 1)
+                {
+                    _occupied.Remove(tile);
+                }
+                else
+                {
+                    _occupied[tile]--;
+                }
+            }
+
+            Mark(old);
+        }
+
+        var known = _context.Viewer is { } viewer
+            ? _context.State.Memory.Get(viewer, id)
+            : _context.State.FindObject(id) is { } live ? KnownObject.Of(live) : null;
+        if (known is not null && known.Position.Level == _level)
+        {
+            Take(known);
+        }
+    }
+
+    private void Mark(IEnumerable<MapPosition> tiles)
+    {
+        foreach (var tile in tiles)
+        {
+            if (tile.Level == _level && _map.Contains(tile))
+            {
+                _dirty.Add((tile.X / ChunkTiles, tile.Y / ChunkTiles));
+            }
+        }
+    }
+
+    private void MarkTiles(int left, int top, int right, int bottom)
+    {
+        var (width, height) = (_chunks.GetLength(0), _chunks.GetLength(1));
+        for (var cy = Math.Max(0, top / ChunkTiles); cy <= Math.Min(height - 1, Math.Max(0, bottom) / ChunkTiles); cy++)
+        {
+            for (var cx = Math.Max(0, left / ChunkTiles); cx <= Math.Min(width - 1, Math.Max(0, right) / ChunkTiles); cx++)
+            {
+                _dirty.Add((cx, cy));
+            }
+        }
+    }
+
+    /// <summary>The square's pieces, by kind, each standing on the ground where it is, turned about the up axis and sized.</summary>
+    private void BuildChunk(int cx, int cy)
+    {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var buffers = Kinds.Select(_ => new List<float>()).ToArray();
+        for (var y = cy * ChunkTiles; y < Math.Min(_map.Height, (cy + 1) * ChunkTiles); y++)
+        {
+            for (var x = cx * ChunkTiles; x < Math.Min(_map.Width, (cx + 1) * ChunkTiles); x++)
+            {
+                var tile = new MapPosition(x, y, _level);
+                var pieces = GroundClutter.On(_map, tile, _occupied.ContainsKey(tile));
+                if (pieces.Count == 0)
+                {
+                    continue;
+                }
+
+                var terrain = _map.GetTerrain(tile);
+                foreach (var piece in pieces)
+                {
+                    var (wx, wz) = ((x + piece.X) * MapSpace.TileSize, (y + piece.Y) * MapSpace.TileSize);
+                    var (_, lift) = Meshes[piece.Kind];
+                    var basis = Basis.FromEuler(new Vector3(0, piece.Turn * Mathf.Tau, 0)).Scaled(Vector3.One * piece.Scale);
+                    var origin = new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + (lift * piece.Scale), wz);
+                    var colour = Palette.ForClutter(piece.Kind, terrain, piece.Shade);
+                    buffers[(int)piece.Kind].AddRange([
+                        basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X, basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y,
+                        basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z, colour.R, colour.G, colour.B, colour.A]);
+                }
+            }
+        }
+
+        for (var k = 0; k < Kinds.Length; k++)
+        {
+            var count = buffers[k].Count / Stride;
+            var node = _chunks[cx, cy, k];
+            if (count == 0)
+            {
+                if (node is not null)
+                {
+                    node.Multimesh.InstanceCount = 0;
+                }
+
+                continue;
+            }
+
+            if (node is null)
+            {
+                node = new MultiMeshInstance3D
+                {
+                    Name = $"Clutter{cx}_{cy}_{Kinds[k]}",
+                    Multimesh = new MultiMesh
+                    {
+                        TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = Meshes[Kinds[k]].Mesh,
+                    },
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                    VisibilityRangeEnd = RangeEnd,
+                    VisibilityRangeEndMargin = 2f,
+                };
+                AddChild(node);
+                _chunks[cx, cy, k] = node;
+            }
+
+            node.Multimesh.InstanceCount = count;
+            node.Multimesh.Buffer = buffers[k].ToArray();
+        }
+
+        BuildMs += System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+    }
+
+    private void CountPieces()
+    {
+        var count = 0;
+        foreach (var node in _chunks)
+        {
+            count += node?.Multimesh.InstanceCount ?? 0;
+        }
+
+        PieceCount = count;
+    }
+
+    /// <summary>The stand-in pieces, low and small (a tile is 1 unit): their mesh and how far its middle stands above the ground.</summary>
+    private static Dictionary<ClutterKind, (Mesh Mesh, float Lift)> BuildMeshes()
+    {
+        var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
+        return new Dictionary<ClutterKind, (Mesh, float)>
+        {
+            [ClutterKind.Tuft] = (new CylinderMesh { TopRadius = 0, BottomRadius = 0.11f, Height = 0.3f, RadialSegments = 4, Rings = 0, Material = material }, 0.15f),
+            [ClutterKind.Pebbles] = (new SphereMesh { Radius = 0.1f, Height = 0.08f, RadialSegments = 6, Rings = 2, Material = material }, 0.02f),
+            [ClutterKind.Flower] = (new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.01f, Height = 0.18f, RadialSegments = 5, Rings = 0, Material = material }, 0.09f),
+            [ClutterKind.Reed] = (new CylinderMesh { TopRadius = 0.01f, BottomRadius = 0.025f, Height = 0.5f, RadialSegments = 4, Rings = 0, Material = material }, 0.25f),
+            [ClutterKind.Bone] = (new BoxMesh { Size = new Vector3(0.28f, 0.045f, 0.055f), Material = material }, 0.015f),
+        };
+    }
+}

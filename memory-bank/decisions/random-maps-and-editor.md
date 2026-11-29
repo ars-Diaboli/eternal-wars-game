@@ -59,6 +59,9 @@
 | [418](#adr-418-treasure-by-density-in-piles-in-pockets-behind-one-guard-adr-064-adr-417-2026-11-29) | Treasure by density, in piles, in pockets behind one guard (ADR-064, ADR-417, 2026-11-29) | implemented |
 | [419](#adr-419-new-object-families-map-dwellings-spell-boxes-seers-huts-and-signs-rmg-19-adr-417-adr-418-2026-11-29) | New object families: map dwellings, spell boxes, Seer's Huts and signs (RMG-19, ADR-417, ADR-418, 2026-11-29) | implemented |
 | [420](#adr-420-the-maps-monster-strength-multiplies-every-generated-guard-rmg-17-adr-417-2026-11-29) | The map's monster strength multiplies every generated guard (RMG-17, ADR-417, 2026-11-29) | implemented |
+| [422](#adr-422-the-shipped-templates-by-density-the-guard-thresholds-and-the-density-target-adr-417-adr-418-2026-11-29) | The shipped templates by density, the guard thresholds and the density target (ADR-417, ADR-418, 2026-11-29) | implemented |
+| [424](#adr-424-four-new-templates-three-crowns-six-banners-frostheart-and-deep-roots-adr-417-adr-422-2026-11-29) | Four new templates: Three Crowns, Six Banners, Frostheart and Deep Roots (ADR-417, ADR-422, 2026-11-29) | implemented |
+| [425](#adr-425-the-dense-maps-view-scenery-culled-by-square-ground-clutter-with-its-setting-the-editors-timing-on-a-dense-192-map-rmg-20-adr-417-2026-11-29) | The dense map's view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map (RMG-20, ADR-417, 2026-11-29) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -77,7 +80,7 @@ project `EternalWars.Core.Generation`, is deterministic from its inputs, and out
 `MapDocument`, so generated and hand-made maps share one pipeline.
 
 ### ADR-064: Random map generation: project layout and seed streams (2026-10-17)
-**Status**: accepted; stages 1–6 and the scenario assembly implemented (layout, terrain, connections, towns/mines, roads, treasure; `MapGenerator`);
+**Status**: accepted; stages 1–6 and the scenario assembly implemented (layout, terrain, connections, towns/mines, roads, treasure; `MapGenerator`); the retries raised to 15 sub-seeds by ADR-424;
 validation of the whole map, mirroring and the new-game screen pending
 - `src/Core/EternalWars.Core.Generation` exists (engine-free, warning-free like every core project). It references `Core.Domain`
   only; `Core.Data` references it (template file format). It is a dependency of the tests, and later of the `sim` tool and the apps.
@@ -1272,7 +1275,7 @@ inspector (ADR-252).
 
 ### ADR-417: Random map density: the owner's answers to RMG-14 … RMG-22 (owner, 2026-11-29)
 **Status**: accepted (2026-11-29); being built by [map-density-plan.md](../../docs/papers/map-density-plan.md#plan): steps 1 and 2 built
-(ADR-416), step 3 (ADR-418), step 4 (ADR-419), step 5 (ADR-420), steps 6–8 to come.
+(ADR-416), step 3 (ADR-418), step 4 (ADR-419), step 5 (ADR-420), step 6 (ADR-422), step 7 (ADR-424), step 8 (ADR-425): built.
 
 - **Owner**: the recommendations of [map-density-plan.md](../../docs/papers/map-density-plan.md#questions) for every question:
   - **RMG-14** how much treasure: HoMM3's number of piles, a band's `density` per 500 tiles, the values tuned by AI games in step 6;
@@ -1289,7 +1292,8 @@ inspector (ADR-252).
 
 ### ADR-418: Treasure by density, in piles, in pockets behind one guard (ADR-064, ADR-417, 2026-11-29)
 **Status**: implemented (2026-11-29; step 3 of the [map density plan](../../docs/papers/map-density-plan.md)). Template format **v11**,
-random map generator version **18** (every generated map changes). Numbers are placeholders for step 6's tuning. Changes RMG-2's guard
+random map generator version **18** (every generated map changes). Numbers are placeholders for step 6's tuning; its guard thresholds are
+superseded by ADR-422. Changes RMG-2's guard
 threshold (one value, 1000) to one by the zone's strength.
 
 - **Density beside count** (RMG-21): a treasure band has either `count` or `density`, piles per `TreasurePlacer.DensityArea` (500) tiles of
@@ -1328,7 +1332,7 @@ threshold (one value, 1000) to one by the zone's strength.
 
 ### ADR-419: New object families: map dwellings, spell boxes, Seer's Huts and signs (RMG-19, ADR-417, ADR-418, 2026-11-29)
 **Status**: implemented (2026-11-29; step 4 of the [map density plan](../../docs/papers/map-density-plan.md)). Random map generator version
-**19**; no template or map format change. Numbers are placeholders for step 6's tuning. Zone object overrides (RMG-19) stay for later.
+**19**; no template or map format change. Numbers are placeholders for step 6's tuning; the Seer's Hut's target zone is refined by ADR-422. Zone object overrides (RMG-19) stay for later.
 
 - **Map dwellings**: after the site, box and marketplace draws, one pile in `TreasurePlacer.DwellingOdds` (6) is a map dwelling of a base
   creature (the playable towns' and the neutrals') whose `DwellingValue`, a week's growth × fight value × 1.5, lies between half the drawn
@@ -1367,3 +1371,125 @@ no generator version change (normal gives the maps of version 19).
   format 7 or older reads as normal).
 - Tests: `MapMonsterStrengthTests` (the percentages; four duel maps' guards about half and one and a half as strong; the piles and passages
   unchanged; saved and read back, an older save as normal; the editor's description).
+
+### ADR-422: The shipped templates by density, the guard thresholds and the density target (ADR-417, ADR-418, 2026-11-29)
+**Status**: implemented (2026-11-29; step 6 of the [map density plan](../../docs/papers/map-density-plan.md)). Random map generator version
+**20**; the shipped templates move to template format v11. Supersedes ADR-418's guard thresholds and refines ADR-419's Seer's Hut target.
+
+- **Every shipped template's treasure by density**, by the zone's role (*choice*; [random-maps.md](../../docs/design/random-maps.md)):
+  start zones 400–900 d5 and 900–1800 d1; treasure zones with weak monsters 1000–2000 d5, 2000–4000 d2, 4000–7000 d1; average
+  800–2000 d4, 2000–5000 d3, 5000–9000 d1; strong 1500–4000 d5, 4000–8000 d2, 8000–14000 d1; junctions keep none (a crossing: towns,
+  mines and guards). Obstacles stay sparse everywhere: thicker obstacles are the owner's call per template (the target holds for each).
+- **Guard thresholds** weak 1200, average 800, strong 500 (were 3000 / 1500 / 800): with the treasure zones' bands most piles are
+  guarded, which the guards-per-100-tiles target needs. The guard's share of the value (40–60 % × the zone's strength) and the pile
+  table stay; **`DensityArea` stays 500**, HoMM3's, so a template's densities read as HoMM3's (the bands above set the richness).
+- **The density target in code** (`DensityTarget`): the plan's target table per zone type, obstacles and monsters; junctions are held
+  to their scenery only, start zones not to guards. `sim maps` checks each shipped template over 20 maps at its middle size
+  (`--density N`) and fails one off it; `sim density` lists the misses and fails on a shipped template's; the template editor's Seeds
+  tab draws a mean off its target in the warning colour and lists the misses. Over 20 maps every shipped zone is on it.
+- **AI games before and after** (`sim game`, 4 seeds a template at its smallest size, 100 days; the before is generator version 19 with
+  the counted bands):
+
+  | Template | Days (mean) | Wins by seat | Battles a game | Army power a player at the end |
+  |---|---|---|---|---|
+  | Duel 72 | 64 → 54 | 2 / 2 → 1 / 2, one unfinished | 26 → 25 | 69k → 121k |
+  | Mirror duel 72 | 49 → 49 | 1 / 3 → 2 / 1, one unfinished | 18 → 24 | 43k → 66k |
+  | Two against two 96 | 90 → 94 | 1 / 1, two unfinished → 0 / 1, three | 47 → 64 | 152k → 259k |
+  | Free for all 96 | 94 → 101 | one win → all unfinished | 62 → 97 | 219k → 224k |
+  | Eight kingdoms 128 | all unfinished | — | 98 → 130 | 285k → 295k |
+  | Twin Vales Small / Twin Vales / Large (tournaments, 15 days) | — | 1 / 3 → 3 / 1; 1 / 3 → 1 / 3; 2 / 2 → 2 / 2 | — | champions' median army 10.5k → 12.6k; 28.9k → 21.9k; 13.9k → 12.7k |
+
+  The AI's turn, timed alone (two games each): duel 41 → 92 ms, two against two 39 → 48 ms, eight kingdoms 39 → 60 ms.
+
+  Richer maps: a start zone holds two to five times the treasure value it did (unguarded), a treasure zone three to four and a half
+  times (most of it The games show no runaway: lengths and wins move within the seeds' noise (four seeds), the AI fights more and its armies are larger on
+  the two-player and team maps, and its turn takes up to twice as long (more piles and fights; under 0.1 s). Values per pile can come down if longer games show
+  the economy too rich (RMG-14).
+- **Fixes the games and the steps 4–5 review found**: a Seer's Hut sends only to a zone whose mirror cycle fits its own (its length
+  divides the hut zone's), so a hut in a zone that is its own image no longer gives one zone of a mirrored set an extra artifact pile;
+  a pile's spur to the paths searches its neighbours in the first zone's frame, so mirrored zones' spurs are images; `sim generate
+  --monsters` refuses a number. A guard (a stack, or a mine's or dwelling's) that wins with none of its own creatures left (a Breeder's
+  imps stood) leaves the map or leaves its site unguarded, where it stayed as a stack of none that crashed the next encounter; a stack that
+  leaves so counts as beaten by the player whose hero fought it, for the map events and quests that wait on it.
+- Tests: `DensityTargetTests` (the target, the check, every shipped template by density, the duel on target),
+  `TreasurePileTests.MirroredZones_GetTheSamePiles_WithSeersHutsInZonesOfTheirOwnImage`,
+  `GuardTests.AGuardThatWinsWithOnlySummonedCreaturesLeft_LeavesTheMap` (with the defeat recorded); the pinned maps at version 20.
+
+### ADR-424: Four new templates: Three Crowns, Six Banners, Frostheart and Deep Roots (ADR-417, ADR-422, 2026-11-29)
+**Status**: implemented (2026-11-29; step 7 of the [map density plan](../../docs/papers/map-density-plan.md)). Random map generator version
+**20** (with ADR-422's maps); twelve shipped templates.
+
+- **Three Crowns**, **Six Banners**, **Frostheart** and **Deep Roots** in `src/Core/data/templates`, as the plan lays them out (zones,
+  sizes, players, teams, towns, mines, monsters, connections; [random-maps.md](../../docs/design/random-maps.md)). The new-game screen and
+  the editor list them with the others; `sim maps` checks them.
+- *Choices* where the plan's placeholders did not hold up in Generate many and `sim fairness`:
+  - **Treasure** by the zone's role as ADR-422, raised for normal obstacles' target (starts 400–900 d5, 900–1800 d2, Frostheart's rich
+    starts d6 and d2), each treasure zone with a band of cheap unguarded piles below its guard threshold (300–800 d4; strong zones
+    250–500 d4) so the walk to an object stays within 4 tiles without more guards; the prize zones (crown, hub, heart, core) top at
+    10000–15000 d1 instead of the plan's 10000–20000.
+  - **Start zones sparse**, the rest normal: in alike start zones that no symmetry makes images, normal obstacles made the walks to
+    the mines too unequal for the fairness check.
+  - **Three Crowns' starts have all six mines** (the larders keep theirs as extras): in a triangle the larders' rare mines stood too
+    unevenly far from the towns (no seed in eight passed at the first attempt).
+  - **Deep Roots is mirrored by a quarter turn** on each level (the plan said none mirrored): unmirrored, the share of the core's and
+    caves' treasure each start is nearest to swung with where the gates fell, and at 192 only 3 seeds in 10 had a fair map after ten
+    attempts (40 s a seed). Mirrored, 20 in 20 at every size.
+  - **Six Banners' borders** hold two rare mines each, in turn (crystal and mercury, mercury and sulfur, sulfur and crystal), so every start
+    has each rare resource next door, which the plan's "one each, turn about" asks.
+  - **Frostheart's border guards are blue** (the Keymaster colours are red, green, blue and black). The tent of a colour now stands in the
+    first zone of the first connection of that colour **in template order** (it was the shortest border first), so a template says
+    where the key is: Frostheart lists far–heart first, a blue border guard too, so the tent is in the far zone.
+- **`MapGenerator.Attempts` 16** (was 10): the unmirrored three- and six-player starts need more tries now and then (Three Crowns 96 seed
+  10 and Six Banners 160 seed 8 found theirs at the 12th and 13th); a map that passed within ten tries is the same.
+- Checked (20 seeds at every size, `sim fairness`): a fair map at the first try in 5–85 % of the seeds, and after the retries in 239
+  of 240 (Three Crowns 128 seed 5 keeps its fewest-problems map); every zone on the density target over 20 maps; `sim maps` passes.
+- **Mirrored zones place each pile as their first zone did** (the review of steps 6–7): the first zone of a mirror cycle records whether
+  each pile went in whole, as its first object worth the whole value, or not at all (its band stopping there), and its images do the
+  same, trying nothing else. Their ground is not an exact image, so each deciding on its own had made them differ silently under rich
+  bands (a pile whole in one zone and one object in its image). An image without room for a pile its first zone placed reports the want
+  of room, a problem the retries see. The shipped templates' maps are unchanged (the pinned maps stand). `DensityTarget.Check` holds the
+  first row of a name only, so a zone called `map` is not checked again as the whole map's row.
+- Tests: `TemplateTests` (the twelve keys, every shipped template valid with no warnings), `ConnectionGuardTests` (the tent by template
+  order), `TreasurePileTests` (mirrored piles under rich bands: mirror-duel 72, ffa-8 128 seed 3, deep-roots 128), `DensityTargetTests`
+  (a zone called `map`), the pinned maps at version 20 with the four new templates.
+
+### ADR-425: The dense map's view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map (RMG-20, ADR-417, 2026-11-29)
+**Status**: implemented (2026-11-29; step 8 of the [map density plan](../../docs/papers/map-density-plan.md)). Views and tools only: no
+rule, map file or save changes.
+
+- **Scenery by square.** `MapObjectsView` keeps one `MultiMesh` per box size **and square of 32 × 32 tiles**, each with fixed bounds
+  (the square, a tile past it, the level's height range), so the renderer leaves out a whole square out of the camera's or a shadow's
+  view; before, one batch per size spanned the level and every box was drawn in every pass. An object makes a node only for parts of
+  its own (a quest object's shape, a caption), so scenery makes none. A reshape of the ground finds the objects to place again from the
+  tiles drawn, and an object is looked up by id, not searched for among all those known (a paint stroke on a dense map had rebuilt
+  every known object's record per tile changed). The plan's "one `MultiMesh` per scenery definition" waits for the models: the
+  placeholder boxes share one per size, which is fewer.
+- **Ground clutter** (RMG-20): `GroundClutter` (Core.Domain, engine-free, so it is tested) gives each tile its pieces from its position
+  alone: grass tufts, pebbles, flowers, reeds and bones by terrain, 0.3–1.4 a tile on average (at most 3), each placed within the tile,
+  turned, sized 0.7–1.3 and shaded; none on water, rock, roads, rivers or tiles an object stands on. Repainting a tile changes the kinds,
+  not where the pieces stand. `GroundClutterView` draws them per level as one `MultiMesh` per kind and square of 16 × 16 tiles,
+  without shadows, only within 34 units of the camera; a change of terrain, roads, rivers, heights or objects rebuilds the squares it
+  reaches once in the next frame. The objects that leave tiles bare are those the views draw (the viewer's memory in the game), so the
+  clutter tells no more than the objects do; the fog's pass hides it on hidden tiles. Placeholder shapes (a cone, a flat stone, a cup,
+  a stalk, a bar) until the art.
+- **The setting**: `InterfaceSettings.GroundClutter` (on by default; settings files without it read as on), "Ground clutter" in the F10
+  menu's Settings tab; the map editor's View → "Ground clutter" toggle, on by default, kept from map to map. Off, nothing is built.
+- **The editor's timing on a dense map**: `sim generate --obstacles none|sparse|normal|dense` gives every zone that density;
+  `tools/perf-editor.ps1 -Dense` times a 192 × 192 `ffa-8` map with dense obstacles (22324 objects, 19674 of them scenery, 21832
+  clutter pieces). The report's first line names the objects, the scenery and the clutter with its build time. This machine, three runs
+  each:
+
+  | | Before | After |
+  |---|---|---|
+  | Open | 2.2–2.9 s | 1.7–2.2 s |
+  | Idle frame, p95 | 17–21 ms | 6–13 ms |
+  | Painting | 48–65 fps | 73–81 fps |
+  | Validation's worst frame | 20–27 ms | 20–52 ms (one 52 ms frame, its main-thread copy 40 ms against 15–20 ms otherwise) |
+
+  The clutter takes 165–280 ms to build in all (the first build and every rebuild while painting). The default timing (256 × 256,
+  13956 scenery pieces, 75920 clutter pieces) meets every budget: open 2.1–2.4 s, painting 72–81 fps.
+- **Art prompts for the owner's review**: the nine large scenery kinds (18 rows of `scenery.csv`) in
+  [environment-prompts.md](../../docs/content/prompts/environment-prompts.md#large-scenery-for-the-owners-review), each with its footprint, its
+  families and a proposed height; the ground clutter's `flowers`, `reeds` and `bones` beside `tufts` and `pebbles` under Scatter debris.
+- Tests: `GroundClutterTests` (the same pieces every time, within the tile, each terrain's share and kinds, none on water, rock, roads,
+  rivers or objects, a repaint keeps the places).

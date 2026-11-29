@@ -1,4 +1,6 @@
 using EternalWars.Core.Domain.Armies;
+using EternalWars.Core.Domain.Battles;
+using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Decisions;
@@ -6,6 +8,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Turns;
 using EternalWars.Core.Events;
@@ -261,6 +264,35 @@ public class GuardTests
 
         Assert.DoesNotContain(weak.Heroes, h => h.Id == A);
         Assert.Equal(10, hunter.Count);
+    }
+
+    /// <summary>
+    /// A guard that wins with none of its own creatures left (a breeder's imps stood, its breeders fell) has nothing left to guard: it leaves
+    /// the map instead of standing as a stack of none, which no later hero could meet.
+    /// </summary>
+    [Fact]
+    public void AGuardThatWinsWithOnlySummonedCreaturesLeft_LeavesTheMap()
+    {
+        var state = Create(".A.....", ".......", "......B");
+        state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Wolf, 10));
+        var monster = Monster(state, 2, 1, BuiltInCreatures.Troll, 10, GuardDisposition.Savage);
+        monster.NeverFlees = true;
+        state.SetMapEvents(new MapEventSet
+        {
+            Events = [new MapEventDefinition("bounty", MapEventKind.Player, [new IfAction(new MonsterDefeatedCondition(monster.Id.Value), [])])],
+        });
+        var session = Start(state);
+        session.Step(A, Direction.SouthEast);
+        var battle = state.Battle!;
+        var own = battle.Units.Where(u => u.Side == BattleSide.Defender).ToList();
+        own.ForEach(u => u.Count = 0);
+        battle.MutableUnits.Add(new BattleUnit(battle.NextUnitId(), BattleSide.Defender, state.Creatures.Get(BuiltInCreatures.Imp), 3, -1, own[0].Position) { IsSummoned = true });
+
+        session.Execute(new BattleRetreatCommand(state.GetHero(A).Owner)).ThrowIfRejected();
+
+        Assert.Null(state.Battle);
+        Assert.DoesNotContain(state.Objects, o => o.Id == monster.Id);
+        Assert.Equal(Blue, state.MapEvents.MonstersDefeated[monster.Id]); // an event waiting on it is not left waiting for ever
     }
 
     [Fact]
