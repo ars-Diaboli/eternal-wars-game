@@ -315,45 +315,24 @@ public partial class AdventureHud : CanvasLayer
         }
 
         RefreshHero();
-        foreach (var refresh in new Action<Action>[]
-                 {
-                     a => this.SubscribeWhileInTree<TurnStarted>(_session.Events, _ => { EndTurnQuestion.Visible = false; a(); }),
-                     a => this.SubscribeWhileInTree<HeroMoved>(_session.Events, _ => { EndTurnQuestion.Visible = false; a(); }),
-                     a => this.SubscribeWhileInTree<DecisionRequested>(_session.Events, _ => { if (_session.InShownTurn) { EndTurnQuestion.Visible = false; a(); } }), // not another person's (ADR-366)
-                     a => this.SubscribeWhileInTree<HeroHired>(_session.Events, _ => { EndTurnQuestion.Visible = false; a(); }),
-                     a => this.SubscribeWhileInTree<ArtifactGained>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<ArtifactLost>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroStatusGained>(_session.Events, _ => a()), // a temple's morale, a fountain's luck
-                     a => this.SubscribeWhileInTree<HeroStatusesExpired>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<WitchHutSkillLearned>(_session.Events, _ => a()), // Leadership, Luck
-                     a => this.SubscribeWhileInTree<MapEventSkillGained>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<LessonTaken>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroMovementRestored>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroMovementGained>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HoleDug>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<SphinxAnswered>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroDefeated>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroDismissed>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<ArmyChanged>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroManaSpent>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroManaRestored>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<AdventureSpellCast>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroLeveledUp>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroExperienceGained>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroPrimaryStatRaised>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<HeroArtifactsChanged>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<ArtifactEquipped>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<ArtifactUnequipped>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<RelicAssembled>(_session.Events, _ => a()),
-                     a => this.SubscribeWhileInTree<RelicTakenApart>(_session.Events, _ => a()),
-                 })
+        var refresh = new RefreshScheduler(this, () =>
         {
-            refresh(() =>
+            RefreshHero();
+            RefreshActions();
+        }).OnHeroDisplay(_session.Events);
+
+        // End turn's question goes at once when the turn or the heroes change under it.
+        this.SubscribeWhileInTree<TurnStarted>(_session.Events, _ => EndTurnQuestion.Visible = false);
+        this.SubscribeWhileInTree<HeroMoved>(_session.Events, _ => EndTurnQuestion.Visible = false);
+        this.SubscribeWhileInTree<HeroHired>(_session.Events, _ => EndTurnQuestion.Visible = false);
+        this.SubscribeWhileInTree<DecisionRequested>(_session.Events, _ =>
+        {
+            if (_session.InShownTurn) // not another person's (ADR-366)
             {
-                RefreshHero();
-                RefreshActions();
-            });
-        }
+                EndTurnQuestion.Visible = false;
+                refresh.Request();
+            }
+        });
 
         _world.PathPreview.Shown += OnRouteChanged;
         _world.PathPreview.Cleared += RefreshActions;
