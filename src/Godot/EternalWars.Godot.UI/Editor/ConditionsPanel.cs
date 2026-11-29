@@ -58,6 +58,9 @@ public partial class ConditionsPanel : VBoxContainer
     private PicturePicker _artifact = null!;
     private MapEditorSession _editor = null!;
 
+    /// <summary>The conditions the rows show and what each says, and whether the scenario can be won; null before the first refresh.</summary>
+    private (List<(ScenarioCondition Condition, string Text)> Victory, List<(ScenarioCondition Condition, string Text)> Defeat, bool CanBeWon)? _shownRows;
+
     private GameState Scenario => _editor.Scenario;
 
     public void Bind(MapEditorSession editor)
@@ -103,9 +106,10 @@ public partial class ConditionsPanel : VBoxContainer
 
         Refresh();
         ShowFields();
-        this.SubscribeWhileInTree<ScenarioRulesChanged>(editor.Events, _ => Refresh());
-        this.SubscribeWhileInTree<PlayerSlotsChanged>(editor.Events, _ => Refresh());
-        this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => Refresh());
+        new RefreshScheduler(this, Refresh).OnlyWhileShown()
+            .On<ScenarioRulesChanged>(editor.Events)
+            .On<PlayerSlotsChanged>(editor.Events)
+            .On<UndoHistoryChanged>(editor.Events);
     }
 
     private ConditionKind SelectedKind => (ConditionKind)_kind.GetItemId(_kind.Selected);
@@ -140,13 +144,22 @@ public partial class ConditionsPanel : VBoxContainer
         _elimination.SetPressedNoSignal(rules.Elimination);
         _grace.SetValueNoSignal(rules.GraceDays);
         _grace.Editable = rules.Elimination && !deciding;
-        _list.ClearChildren();
 
-        AddRows("Victory", rules.Victory, (r, c) => r with { Victory = r.Victory.Where(x => x != c).ToList() });
-        AddRows("Defeat", rules.Defeat, (r, c) => r with { Defeat = r.Defeat.Where(x => x != c).ToList() });
-        if (!rules.CanBeWon)
+        // The conditions' rows are made again only when a condition or what it says changed: an edit of anything else keeps them.
+        List<(ScenarioCondition Condition, string Text)> Rows(IEnumerable<ScenarioCondition> conditions) =>
+            [.. conditions.Select(c => (c, ScenarioRules.Describe(Scenario, c)))];
+        var victory = Rows(rules.Victory);
+        var defeat = Rows(rules.Defeat);
+        if (_shownRows is not { } shown || !shown.Victory.SequenceEqual(victory) || !shown.Defeat.SequenceEqual(defeat) || shown.CanBeWon != rules.CanBeWon)
         {
-            _list.AddChild(new Label { Text = "Nobody can win this scenario." });
+            _shownRows = (victory, defeat, rules.CanBeWon);
+            _list.ClearChildren(detach: true);
+            AddRows("Victory", victory, (r, c) => r with { Victory = r.Victory.Where(x => x != c).ToList() });
+            AddRows("Defeat", defeat, (r, c) => r with { Defeat = r.Defeat.Where(x => x != c).ToList() });
+            if (!rules.CanBeWon)
+            {
+                _list.AddChild(new Label { Text = "Nobody can win this scenario." });
+            }
         }
 
         Fill(_player, [(AnyPlayer, "Any player"), .. Scenario.Players.Select(p => (p.Id.Value, p.Name))]);
@@ -161,13 +174,14 @@ public partial class ConditionsPanel : VBoxContainer
             .Select(p => (p.Id.Value, $"{(p.Hero is { } h && Scenario.HeroRoster.Contains(h) ? Scenario.HeroRoster.Get(h).Name : "Drawn prisoner")} ({p.Position.X}, {p.Position.Y})")));
     }
 
-    private void AddRows(string heading, IReadOnlyList<ScenarioCondition> conditions, Func<ScenarioRules, ScenarioCondition, ScenarioRules> remove)
+    private void AddRows(
+        string heading, IReadOnlyList<(ScenarioCondition Condition, string Text)> conditions, Func<ScenarioRules, ScenarioCondition, ScenarioRules> remove)
     {
         _list.AddChild(new Label { Text = conditions.Count == 0 ? $"{heading}: none" : $"{heading}:" });
-        foreach (var condition in conditions)
+        foreach (var (condition, text) in conditions)
         {
             var row = new HBoxContainer();
-            row.AddChild(new Label { Text = ScenarioRules.Describe(Scenario, condition), SizeFlagsHorizontal = SizeFlags.ExpandFill });
+            row.AddChild(new Label { Text = text, SizeFlagsHorizontal = SizeFlags.ExpandFill });
             var delete = new Button { Text = "Remove" }.WithIcon(UiIcon.Minus);
             var captured = condition;
             delete.Pressed += () => Change(r => remove(r, captured));
@@ -176,12 +190,18 @@ public partial class ConditionsPanel : VBoxContainer
         }
     }
 
-    /// <summary>Keeps the selection by id when the list is rebuilt.</summary>
+    /// <summary>Keeps the selection by id when the list is rebuilt; the same items leave the button as it is.</summary>
     private static void Fill(OptionButton button, IEnumerable<(int Id, string Name)> items)
     {
+        var list = items.ToList();
+        if (list.Count == button.ItemCount && list.Select((item, i) => item.Id == button.GetItemId(i) && item.Name == button.GetItemText(i)).All(same => same))
+        {
+            return;
+        }
+
         var selected = button.Selected >= 0 ? button.GetItemId(button.Selected) : int.MinValue;
         button.Clear();
-        foreach (var (id, name) in items)
+        foreach (var (id, name) in list)
         {
             button.AddItem(name, id);
         }

@@ -3,7 +3,6 @@ using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
-using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -28,6 +27,11 @@ public partial class PlayersPanel : VBoxContainer
     {
         _editor = editor;
         AddChild(_rows);
+        _rows.AddChild(new Label { Text = "Name" });
+        _rows.AddChild(new Label { Text = "Human" });
+        _rows.AddChild(new Label { Text = "Team" });
+        _rows.AddChild(new Label { Text = "Max heroes (0 = map's)" });
+        _rows.AddChild(new Label { Text = "Factions" });
         var buttons = new HBoxContainer();
         AddChild(buttons);
         var add = new Button { Text = "Add player" }.WithIcon(UiIcon.Plus);
@@ -53,8 +57,7 @@ public partial class PlayersPanel : VBoxContainer
         AddChild(counts);
 
         Refresh();
-        this.SubscribeWhileInTree<PlayerSlotsChanged>(editor.Events, _ => Refresh());
-        this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => Refresh());
+        new RefreshScheduler(this, Refresh).OnlyWhileShown().On<PlayerSlotsChanged>(editor.Events).On<UndoHistoryChanged>(editor.Events);
     }
 
     private void Refresh()
@@ -65,26 +68,31 @@ public partial class PlayersPanel : VBoxContainer
         _maxTeams.SetValueNoSignal(scenario.MaxTeams ?? 0);
 
         // Each edit here is an undo step, which refreshes the panel: the same players keep their controls, given the values in place, so the
-        // spin box being clicked keeps its focus and its held arrow; only another set of players builds the rows again.
-        if (_built.Count > 0 && _built.Select(r => r.Id).SequenceEqual(scenario.Players.Select(p => p.Id)))
+        // spin box being clicked keeps its focus and its held arrow. Rows from the first player that differs on go, and the players from there
+        // get new rows (adding or removing the last slot touches only that row).
+        var players = scenario.Players;
+        var kept = 0;
+        while (kept < _built.Count && kept < players.Count && _built[kept].Id == players[kept].Id)
         {
-            foreach (var row in _built)
-            {
-                Show(row, scenario.GetPlayer(row.Id));
-            }
-
-            return;
+            kept++;
         }
 
-        _rows.ClearChildren();
-        _built.Clear();
+        foreach (var gone in _built.Skip(kept))
+        {
+            foreach (var control in new Control[] { gone.Name, gone.Human, gone.Team, gone.Heroes, gone.Factions })
+            {
+                _rows.RemoveChild(control);
+                control.QueueFree();
+            }
+        }
 
-        _rows.AddChild(new Label { Text = "Name" });
-        _rows.AddChild(new Label { Text = "Human" });
-        _rows.AddChild(new Label { Text = "Team" });
-        _rows.AddChild(new Label { Text = "Max heroes (0 = map's)" });
-        _rows.AddChild(new Label { Text = "Factions" });
-        foreach (var player in _editor.Scenario.Players)
+        _built.RemoveRange(kept, _built.Count - kept);
+        foreach (var row in _built)
+        {
+            Show(row, scenario.GetPlayer(row.Id));
+        }
+
+        foreach (var player in players.Skip(kept))
         {
             var id = player.Id;
             var name = new LineEdit { Text = player.Name, CustomMinimumSize = new Vector2(150, 0) };
