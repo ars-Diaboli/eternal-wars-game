@@ -353,13 +353,13 @@ Every item keeps the digests, the sim self-test and the generated-map hashes; ch
   - Done (ADR-436). Fillable ground is also updated pile by pile. Every generated map byte-identical; a 256² ffa-8 25–40 % faster
     (about 11 → 8 s), still above the 5 s target (P13, P14 in Phase 2).
 - [x] **UI:** P18 hero list and HUD on a scheduler, P20 editor panels `OnlyWhileShown` and `PlayersPanel` in place, P21.
-  - Done (ADR-437). The hero list and the HUD share one event set on a scheduler; the list keeps its entries by hero. Seven editor tabs
+  - Done (ADR-438). The hero list and the HUD share one event set on a scheduler; the list keeps its entries by hero. Seven editor tabs
     wait while hidden (History and the inspector too); `PlayersPanel` keeps its rows, `ConditionsPanel` rebuilds only on a change. The
     question card refreshes once a frame. Fairness, Problems, Overlays and the minimap already coalesced and stay as they are.
 - [ ] **Godot:** P23 selection overlays, P24 dispose chunk meshes, P25 pick range, P26 hidden levels, `HeroView`'s double
       subscription, a `WhileInTree(add, remove)` helper for the 24 C# event blocks.
 - [x] **Editor:** `FindObject` in `EditorContext`, `HashSet`s in `MapMover` and `Select All`.
-  - Done (ADR-437). Also the selection's event names in a set and a move's object indexes in one pass. On a 252² map with 6,889 chests
+  - Done (ADR-438). Also the selection's event names in a set and a move's object indexes in one pass. On a 252² map with 6,889 chests
     selected: Select All 1.1–1.6 s → 0.1 s, a drop about 1 s → 0.3 s. `GameState.RemoveObject`'s scan per moved object stays (once a drop).
 - [ ] Checked with the smoke scenarios that cover the touched views (`game-town-open`, editor tools and heights, battle, hero list).
 

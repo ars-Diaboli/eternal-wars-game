@@ -9,7 +9,7 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
-- Code health plan, Phase 1's UI and editor items (ADR-437, 2026-11-30): the hero list and HUD on one shared event set and a scheduler
+- Code health plan, Phase 1's UI and editor items (ADR-438, 2026-11-30): the hero list and HUD on one shared event set and a scheduler
   (the list keeps its entries by hero), seven editor tabs wait while hidden, `PlayersPanel` rows kept, the question card once a frame;
   the editor's Select All and moves by id and in sets (Select All on 6,889 chests 1.3 s → 0.1 s). Next: the Godot items, the smoke check.
 - Code health plan, Phase 1's core (ADR-436, 2026-11-30; [plan](../docs/papers/code-health-plan-2026-11-29.md)): the AI's target list

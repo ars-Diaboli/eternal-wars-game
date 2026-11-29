@@ -523,7 +523,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [ ] The game's frame time with hot-seat switching on a dense map: a real-time game run like `perf-editor`
 - [x] Phase 1, the core (ADR-436): the AI's target list and exploring, hero and object lookups, caravan reach, town lines, creature
       capabilities, cover and placements, a stack's controlling side, zone tiles; every digest, battle and generated map as before
-- [x] Phase 1, UI and editor (ADR-437): the hero list, HUD, question card and editor panels refresh once a frame and not while hidden,
+- [x] Phase 1, UI and editor (ADR-438): the hero list, HUD, question card and editor panels refresh once a frame and not while hidden,
       the editor's selection and moves by id and in sets
 - [ ] Phase 1, the Godot items and the smoke check
 - [ ] Phases 2–4 of the plan (algorithms, rule and event changes, the large classes) and the complexity guardrail
