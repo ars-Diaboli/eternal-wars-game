@@ -331,6 +331,17 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [ ] Step 5: checked at every size, mirrored, high contrast, controller and LAN; the docs
 - [ ] Step 6: the button icons still missing (swap, the strip's, dismiss hero, sort, take off all, join, take apart, open), the sounds and the slot flash (the artifact icons, slot glyphs and silhouette are in)
 
+### Random map density ([plan](../docs/papers/map-density-plan.md#plan), RMG-14 … RMG-22 open)
+- [ ] Step 0: the owner's answers to RMG-14 … RMG-22
+- [ ] Step 1: density measures (`MapDensity`, `sim density`, the Seeds tab) and today's baseline
+- [ ] Step 2: free paths, obstacle fill and large scenery (`ZonePaths`, `ObstacleFiller`)
+- [ ] Step 3: treasure density, piles and guards (template format v11)
+- [ ] Step 4: new object families (map dwellings, spell boxes, signs; Seer's Huts)
+- [ ] Step 5: the map's monster strength on the new-game screen
+- [ ] Step 6: the eight shipped templates retuned; AI games before and after
+- [ ] Step 7: four new templates (Three Crowns, Six Banners, Frostheart, Deep Roots), twelve in all
+- [ ] Step 8: the view: scenery instancing, ground clutter, the large scenery's art
+
 ### Editor overhaul (ADR-247, ADR-250; [plan](../docs/papers/editor-plan.md#implementation-plan), EDIT-1 … EDIT-12 answered)
 - [x] Step 0a: answers to EDIT-1 … EDIT-12 (ADR-250: the proposals)
 - [ ] Step 0: the owner's look at the workspace (the greybox was overtaken by the built editor, ADR-280)

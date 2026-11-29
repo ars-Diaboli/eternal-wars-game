@@ -41,6 +41,13 @@ the Behemoth line; whether a non-dragon line stays Large (Behemoths, Hydras or n
 <a id="cont-5"></a>
 **CONT-5 Primal Fury names.** One name for both towns, or a Swamp name? "Warcry" for Stronghold and "Spiritual Totems" for Swamp Bestiary, or one?
 
+## Random maps
+
+<a id="rmg-14"></a>
+**RMG-14 … RMG-22 Map density.** How much treasure, what obstacle density means, piles behind one guard, the map's monster strength,
+free-roaming monsters, new object families, ground clutter, `count` beside `density`, and the four new templates: the questions and
+their proposals are in [map-density-plan.md](../docs/papers/map-density-plan.md#questions).
+
 ## Numbers to tune (not questions)
 Placeholders that wait for play-testing (kept as they are, ADR-118): caravan cost (ADR-054); the difficulty's starting resources (ADR-063, ADR-225);
 Stewardship and governor percentages (ADR-063); siege Ballistics (ADR-063); zone guard and garrison powers, `GuardPicker` ranges (ADR-064);

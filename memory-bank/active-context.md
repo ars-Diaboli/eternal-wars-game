@@ -9,6 +9,11 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Random map density planned ([map-density-plan.md](../docs/papers/map-density-plan.md), 2026-11-29): generated zones are about 85 % open
+  ground with 0.7–1.0 objects per 100 tiles (a quarter to a third of them obelisks), against roughly 5–8 and 40–60 % obstacles on a HoMM3 map.
+  The plan: free paths with the rest filled by obstacles (large scenery first), treasure bands by density with piles behind one guard
+  (template format v11), map dwellings and spell boxes, the map's monster strength, ground clutter in the view, and four new
+  non-mirrored templates. Waiting for the owner's answers to RMG-14 … RMG-22.
 - The days a move takes drawn on the route cursors (ADR-204, 2026-11-29): from the 2nd day on a badge of light digits on a dark plate at
   the cursor's bottom right (`DaysBadge` in Core.Domain, painted by `GameCursors`; up to 99).
 - Terrain pictures repeat every 8 tiles on the adventure map, was 16 (ADR-415, 2026-11-29): smaller, more detailed ground.
