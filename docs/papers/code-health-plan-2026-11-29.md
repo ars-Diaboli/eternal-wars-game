@@ -339,11 +339,19 @@ models, ADR-429).
 
 ### Phase 1: cheap wins, no digest change (about 1 week)
 Every item keeps the digests, the sim self-test and the generated-map hashes; check them after each.
-- [ ] **AI:** P1 without the registry (walk `ObjectsOf<T>` for the kinds with value, guard list once, top-K), P2, P6, P7, and the 68
+- [x] **AI:** P1 without the registry (walk `ObjectsOf<T>` for the kinds with value, guard list once, top-K), P2, P6, P7, and the 68
       literals into `AiWeights` at their current values (no behaviour change).
-- [ ] **Turn:** P4 caravan reach, P5 town lines.
-- [ ] **Battle:** P8 creature flags, P10 cover and placements, P11 the controlling side.
-- [ ] **Generation:** P12 zone tiles once. The hashes must stay; if they change, the cause is a draw order and the change is wrong.
+  - Done (ADR-435). The value judgments became 37 weights; the loot rules' chances and averages and the formulas' shapes stay inline.
+    `Explore` still asks the threat map once where it first did, as the enemies' reach is worked out at the first question of a turn.
+- [x] **Turn:** P4 caravan reach, P5 town lines.
+  - Done (ADR-435). A caravan already on its way keeps its unbounded route search (a bound would be a rule change). Caravan searches on
+    the baseline game 726 → 576; the turn time does not show it (about three searches a turn).
+- [x] **Battle:** P8 creature flags, P10 cover and placements, P11 the controlling side.
+  - Done (ADR-435). Capabilities as bits (at most five a creature, so no value array or sets); no unit index (tests and rules change the
+    unit list directly). Spell-heavy battles 10–15 % faster. Caching `ApproachSteps` stays in Phase 2.
+- [x] **Generation:** P12 zone tiles once. The hashes must stay; if they change, the cause is a draw order and the change is wrong.
+  - Done (ADR-435). Fillable ground is also updated pile by pile. Every generated map byte-identical; a 256² ffa-8 25–40 % faster
+    (about 11 → 8 s), still above the 5 s target (P13, P14 in Phase 2).
 - [ ] **UI:** P18 hero list and HUD on a scheduler, P20 editor panels `OnlyWhileShown` and `PlayersPanel` in place, P21.
 - [ ] **Godot:** P23 selection overlays, P24 dispose chunk meshes, P25 pick range, P26 hidden levels, `HeroView`'s double
       subscription, a `WhileInTree(add, remove)` helper for the 24 C# event blocks.

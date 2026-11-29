@@ -43,6 +43,7 @@
 | [243](#adr-243-code-health-creature-spell-artifact-and-building-ids-are-types-of-their-own-adr-226-adr-239-2026-11-19) | Code health: creature, spell, artifact and building ids are types of their own (ADR-226, ADR-239, 2026-11-19) | implemented |
 | [431](#adr-431-code-health-a-defeated-players-garrison-heroes-leave-undoing-a-hero-type-keeps-its-spells-the-ais-return-blow-estimate-is-the-engines-user-files-are-written-whole-adr-226-2026-11-29) | Code health: a defeated player's garrison heroes leave, undoing a hero type keeps its spells, the AI's return-blow estimate is the engine's, user files are written whole (ADR-226, 2026-11-29) | implemented |
 | [432](#adr-432-code-health-the-lan-host-checks-what-a-client-sends-the-reviews-reported-faults-confirmed-and-fixed-work-counters-for-the-baseline-adr-226-adr-431-2026-11-29) | Code health: the LAN host checks what a client sends, the review's reported faults confirmed and fixed, work counters for the baseline (ADR-226, ADR-431, 2026-11-29) | implemented |
+| [435](#adr-435-code-health-phase-1-cheap-wins-that-change-no-result-adr-226-adr-431-2026-11-30) | Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -718,3 +719,32 @@ items, the counters of the baseline). No save, map or protocol change; the AI pl
 - **Also** (the review of ADR-431): `AtomicFile` opens the part file before its `try`, so a part file another writer holds is not deleted,
   and a failed clean-up no longer hides the write's own failure; the in-place write scan also finds the async, append, `File.Create`,
   `StreamWriter` and `FileMode.Create` forms.
+
+### ADR-435: Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 1 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (the core
+items: AI, turn, battle, generation; the UI, Godot and editor items are still open). No save, map or protocol change, but the LAN state
+schema hash (ADR-218) changes with the creature definition's new field: host and client must be the same build, as always.
+
+- **The rule:** each change keeps every digest, every battle and every generated map. Checked against the commit before on a fixed set:
+  30 AI games (duel, ffa-4, 2v2 seeds 1–6 at 60 days, fog games, three-crowns, six-banners, ffa-8 and deep-roots at 144²), 24 generated
+  maps over all templates (144², dense, twin-vales-large), 10 seeded `sim battle` runs with and without spells, `sim selftest` and
+  `sim maps`. A cache that could be filled at a different moment is filled at the same one (the threat map's reach).
+- **AI** (P1, P2, P6, P7): `TargetValuer` walks only the object kinds its target switch values, lowest id first, the list kept until an
+  object is added or removed; a tile's guards are worked out once for its check and its value; the gate's town, the hill fort's gain and
+  the factory's wants once a list; the targets tried are the best `CandidatesChecked + FightsChecked` picked by a heap, in the old order
+  (value for distance, level, row, column, then the list's order). `Explore` tests for unknown ground before the danger, on reused
+  buffers, asking the threat map once where it first did. `GameState.MapHero` (a map hero by id) and `ObjectsById<T>` (cached, lowest id
+  first) replace scans and sorts at about 60 sites; `GetPlayer` is a loop. The value judgments left in `TargetValuer` are `AiWeights` at
+  their values (37 more weights: visits, loot artifacts, monsters, dwellings, keys, carrying, the loss taken against towns and heroes); the
+  loot rules' chances and averages stay beside them.
+- **Turn** (P4, P5): a caravan search stays within its reach (`MaxReach`, a square of 75 tiles) on reused buffers, one search a town for
+  its dwellings and providers, one for a route; a caravan on its way still finds its route without the bound (a bound there would turn
+  it back, a rule change). A town type's lines are worked out once a creature catalog (kept beside it, so the catalog's fields and the
+  LAN schema stay).
+- **Battle** (P8, P10, P11): a creature's capabilities as bits besides the list; cover traced once a shot without allocating; a free
+  placement checked without building the whole clearance; the side controlling a stack kept beside its spells' sum.
+- **Generation** (P12): a zone layout lists each zone's tiles once (a mirrored zone's in its old order); the fillable ground of a zone is
+  updated pile by pile instead of worked out again.
+- **Measured** (Release, alternating with the commit before): AI turns about 10 % faster (ffa-8 144² 36 → 33 ms, deep-roots 43 → 40 ms;
+  the counters unchanged but caravan searches, 726 → 576 on the baseline game); a 256² ffa-8 generated 25–40 % faster (about 11 → 8 s);
+  spell-heavy battles 10–15 % faster.

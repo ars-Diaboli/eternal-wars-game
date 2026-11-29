@@ -9,6 +9,11 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Code health plan, Phase 1's core (ADR-435, 2026-11-30; [plan](../docs/papers/code-health-plan-2026-11-29.md)): the AI's target list
+  walks only the kinds it values (cached), guards once a tile, the best targets by a heap, `MapHero` / `ObjectsById`, 37 more
+  `AiWeights`; caravan searches bounded and once a town; town lines cached; creature capabilities as bits; cover and placements without
+  allocating; zone tiles once. Every digest, battle and generated map as before (a fixed set against the commit before); AI turns about
+  10 % faster, 256² generation 25–40 %, spell battles 10–15 %. Next: Phase 1's UI, Godot and editor items.
 - Code health plan, Phase 0 done (ADR-431, ADR-432, 2026-11-29; [plan](../docs/papers/code-health-plan-2026-11-29.md)): ADR-431's
   garrison heroes on defeat, hero type undo, the battle AI's return-blow estimate and `AtomicFile`; then the LAN host reads only messages
   that hold what their type says (nullable annotations, required fields), cleans a joining name and closes only the failing link; the

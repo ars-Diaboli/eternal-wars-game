@@ -356,7 +356,7 @@ public sealed class GameState
     /// <summary>The player; an unknown id refuses the command that names it (<see cref="CommandRefusedException"/>).</summary>
     public Player GetPlayer(PlayerId id) => FindPlayer(id) ?? throw new CommandRefusedException($"Unknown player {id}.");
 
-    /// <summary>The player with the id, or null; a loop over the few players (it runs inside the AI's loops, ADR-226).</summary>
+    /// <summary>The player with the id, or null; a loop over the few players (it runs inside the AI's loops, ADR-435).</summary>
     private Player? FindPlayer(PlayerId id)
     {
         foreach (var player in _players)
