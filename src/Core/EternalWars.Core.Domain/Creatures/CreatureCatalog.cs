@@ -81,8 +81,10 @@ public sealed class CreatureCatalog
     /// list given is read-only and shared.
     /// </summary>
     public IReadOnlyList<CreatureDefinition> BaseCreaturesOf(string town) =>
-        BaseCreaturesByTown.GetOrCreateValue(this).GetOrAdd(town, static (t, catalog) =>
-            catalog.All.Where(d => d.Town == t && !catalog.IsUpgrade(d.Id)).OrderBy(d => d.Tier).ThenBy(d => d.Id).ToList().AsReadOnly(), this);
+        town is null ? Lines(null) : BaseCreaturesByTown.GetOrCreateValue(this).GetOrAdd(town, static (t, catalog) => catalog.Lines(t), this);
+
+    private IReadOnlyList<CreatureDefinition> Lines(string? town) =>
+        All.Where(d => d.Town == town && !IsUpgrade(d.Id)).OrderBy(d => d.Tier).ThenBy(d => d.Id).ToList().AsReadOnly();
 
     /// <summary>Returns a new catalog where <paramref name="definitions"/> add to or replace existing ids.</summary>
     public CreatureCatalog With(IEnumerable<CreatureDefinition> definitions)

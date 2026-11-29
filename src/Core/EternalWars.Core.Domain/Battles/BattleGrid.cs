@@ -370,7 +370,7 @@ public static class BattleGrid
 
         foreach (var obstacle in battle.Obstacles)
         {
-            if (obstacle.Rect.Intersects(footprint))
+            if (Hits(obstacle.Rect, footprint))
             {
                 return false;
             }
@@ -380,7 +380,7 @@ public static class BattleGrid
         {
             foreach (var structure in siege.Structures)
             {
-                if (BlocksAsWall(structure, unit) && structure.Rect.Intersects(footprint))
+                if (BlocksAsWall(structure, unit) && Hits(structure.Rect, footprint))
                 {
                     return false;
                 }
@@ -389,7 +389,7 @@ public static class BattleGrid
 
         foreach (var other in battle.Units)
         {
-            if (other.IsAlive && other != unit && other.Rect.Intersects(footprint))
+            if (other.IsAlive && other != unit && Hits(other.Rect, footprint))
             {
                 return false;
             }
@@ -398,13 +398,16 @@ public static class BattleGrid
         var own = battle.Units.Contains(unit) ? unit.Rect : default;
         foreach (var zone in battle.Zones)
         {
-            if (zone.Rect.Intersects(footprint) && BattleZones.Blocks(zone, unit) && !Covers(own, Overlap(zone.Rect, footprint)))
+            if (Hits(zone.Rect, footprint) && BattleZones.Blocks(zone, unit) && !Covers(own, Overlap(zone.Rect, footprint)))
             {
                 return false;
             }
         }
 
         return true;
+
+        // A blocker with no cell (as Clearance marks nothing for it) never blocks.
+        static bool Hits(CellRect blocker, CellRect footprint) => blocker.Width > 0 && blocker.Height > 0 && blocker.Intersects(footprint);
 
         static CellRect Overlap(CellRect a, CellRect b)
         {

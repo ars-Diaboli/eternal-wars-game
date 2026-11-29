@@ -736,7 +736,8 @@ schema hash (ADR-218) changes with the creature definition's new field: host and
   buffers, asking the threat map once where it first did. `GameState.MapHero` (a map hero by id) and `ObjectsById<T>` (cached, lowest id
   first) replace scans and sorts at about 60 sites; `GetPlayer` is a loop. The value judgments left in `TargetValuer` are `AiWeights` at
   their values (37 more weights: visits, loot artifacts, monsters, dwellings, keys, carrying, the loss taken against towns and heroes); the
-  loot rules' chances and averages stay beside them.
+  loot rules' chances and averages stay beside them. A map dwelling's purchase spends what `KeptGoldPart` spares, as a town's does
+  (the same third at the default; with another value the AI buys differently there, so a run with that weight set changes).
 - **Turn** (P4, P5): a caravan search stays within its reach (`MaxReach`, a square of 75 tiles) on reused buffers, one search a town for
   its dwellings and providers, one for a route; a caravan on its way still finds its route without the bound (a bound there would turn
   it back, a rule change). A town type's lines are worked out once a creature catalog (kept beside it, so the catalog's fields and the
