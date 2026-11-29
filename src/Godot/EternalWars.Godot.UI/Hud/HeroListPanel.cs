@@ -28,6 +28,7 @@ public partial class HeroListPanel : BoxContainer
     private HeroId? _hovered;
     private readonly Dictionary<HeroId, ListEntry> _entries = [];
     private bool _refreshing;
+    private RefreshScheduler? _refresh;
 
     public HeroListPanel()
     {
@@ -51,14 +52,18 @@ public partial class HeroListPanel : BoxContainer
         _session = session;
         _listed = listed ?? (() => session.State.CurrentPlayer.Id);
         Refresh();
-        new RefreshScheduler(this, Refresh).OnHeroDisplay(session.Events);
+        _refresh = new RefreshScheduler(this, Refresh).OnHeroDisplay(session.Events);
     }
 
-    /// <summary>Highlights the hero the app selected (by click on the map or here).</summary>
+    /// <summary>
+    /// Highlights the hero the app selected (by click on the map or here), and lists the heroes again at the end of the frame: whose heroes are
+    /// listed can change with no game event (the viewer taken over when a replay is played on).
+    /// </summary>
     public void ShowSelected(HeroId? hero)
     {
         _selected = hero;
         ShowPressed();
+        _refresh?.Request();
     }
 
     /// <summary>

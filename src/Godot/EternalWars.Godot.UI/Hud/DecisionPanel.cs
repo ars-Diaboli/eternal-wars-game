@@ -384,7 +384,7 @@ public partial class DecisionPanel : PanelContainer
             _buttons.AddChild(tick);
         }
 
-        keep.Pressed += () => _session.Execute(new ChooseEventArmyCommand(player, [.. ticks.Select((t, i) => (t, i)).Where(x => x.t.ButtonPressed).Select(x => x.i)]));
+        keep.Pressed += () => Answer(new ChooseEventArmyCommand(player, [.. ticks.Select((t, i) => (t, i)).Where(x => x.t.ButtonPressed).Select(x => x.i)]));
         _buttons.AddChild(keep);
         _closer = keep;
         Check();
@@ -430,8 +430,20 @@ public partial class DecisionPanel : PanelContainer
             button.WithIcon(UiIcon.Confirm, keepText: true);
         }
 
-        button.Pressed += () => _session.Execute(command);
+        button.Pressed += () => Answer(command);
         _buttons.AddChild(button);
         return button;
+    }
+
+    /// <summary>
+    /// Answers the question shown: the buttons are rebuilt at the end of the frame, so a second press in the frame its question went (a
+    /// double click, a key repeat) must not answer the next one.
+    /// </summary>
+    private void Answer(GameCommand command)
+    {
+        if (ReferenceEquals(_session.State.PendingDecision, _shownDecision))
+        {
+            _session.Execute(command);
+        }
     }
 }
