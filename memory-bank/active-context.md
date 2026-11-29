@@ -12,6 +12,10 @@ Detail: [roadmap.md](roadmap.md).
 - Code health plan, Phase 1's UI and editor items (ADR-438, 2026-11-30): the hero list and HUD on one shared event set and a scheduler
   (the list keeps its entries by hero), seven editor tabs wait while hidden, `PlayersPanel` rows kept, the question card once a frame;
   the editor's Select All and moves by id and in sets (Select All on 6,889 chests 1.3 s → 0.1 s). Next: the Godot items, the smoke check.
+- Pickups drawn as their models (ADR-437, 2026-11-30): the owner's 16 models (six piles, three chests and boxes, three artifact tiers,
+  four loot sites) in `models/objects/`; any object other than scenery with an `object_<id>.glb` there is drawn as it (one model for
+  every ground), the others keep their boxes. Most are over the prompts' triangle budget: the dense map's editor idles lower and opens
+  in 3.4–4.4 s (budget 3 s); the mercury glass draws opaque (no transmission in Godot's importer).
 - Code health plan, Phase 1's core (ADR-436, 2026-11-30; [plan](../docs/papers/code-health-plan-2026-11-29.md)): the AI's target list
   walks only the kinds it values (cached), guards once a tile, the best targets by a heap, `MapHero` / `ObjectsById`, 37 more
   `AiWeights`; caravan searches bounded and once a town; town lines cached; creature capabilities as bits; cover and placements without
