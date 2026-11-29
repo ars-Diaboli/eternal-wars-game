@@ -65,6 +65,7 @@ public partial class AdventureMapView : Node3D
         var events = context.Events;
         _map = map;
         _level = level;
+        MapSpace.ForgetGroundRange(map, level); // views made again for a resized or shifted map: its ground is another
         _terrainBytes = TerrainSplat.TerrainMap(map, level);
         _terrainImage = Image.CreateFromData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
         _terrainTexture = ImageTexture.CreateFromImage(_terrainImage);
@@ -135,9 +136,14 @@ public partial class AdventureMapView : Node3D
         });
         this.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>
         {
-            if (e.Level == _level && !e.Area.IsEmpty)
+            if (e.Level == _level)
             {
-                Reshape(e.Area);
+                MapSpace.ForgetGroundRange(map, _level); // picking reads the level's height range again
+
+                if (!e.Area.IsEmpty)
+                {
+                    Reshape(e.Area);
+                }
             }
         });
         this.SubscribeWhileInTree<RoadsPainted>(events, e => _roads!.Refresh(e.Positions));
