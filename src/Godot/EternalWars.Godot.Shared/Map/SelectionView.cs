@@ -70,8 +70,7 @@ public partial class SelectionView : Node3D
         AddChild(_ghost);
         AddChild(_brush);
         AddChild(_links);
-        context.LevelChanged += RebuildAll;
-        TreeExiting += () => context.LevelChanged -= RebuildAll;
+        this.WhileInTree(() => context.LevelChanged += RebuildAll, () => context.LevelChanged -= RebuildAll);
         new RefreshScheduler(this, RebuildAll)
             .On<SelectionChanged>(context.Events)
             .On<MapObjectMoved>(context.Events)

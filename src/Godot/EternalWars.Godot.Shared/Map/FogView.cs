@@ -88,13 +88,17 @@ public partial class FogView : Node3D
         ApplyLook();
         Snap();
 
-        context.ViewerChanged += Snap;
-        context.FogLookChanged += ApplyLook;
-        TreeExiting += () =>
-        {
-            context.ViewerChanged -= Snap;
-            context.FogLookChanged -= ApplyLook;
-        };
+        this.WhileInTree(
+            () =>
+            {
+                context.ViewerChanged += Snap;
+                context.FogLookChanged += ApplyLook;
+            },
+            () =>
+            {
+                context.ViewerChanged -= Snap;
+                context.FogLookChanged -= ApplyLook;
+            });
         this.SubscribeWhileInTree<TilesRevealed>(context.Events, e =>
         {
             if (e.Player == _context.Viewer)

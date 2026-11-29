@@ -52,15 +52,19 @@ public partial class MapObjectsView : Node3D
         _hiddenObjects = context.Hidden & MapLayers.ObjectLayers;
         RebuildAll();
 
-        context.ViewerChanged += RebuildAll;
-        context.HiddenChanged += ShowLayers;
-        context.PointedChanged += ShowPointedCaption;
-        TreeExiting += () =>
-        {
-            context.ViewerChanged -= RebuildAll;
-            context.HiddenChanged -= ShowLayers;
-            context.PointedChanged -= ShowPointedCaption;
-        };
+        this.WhileInTree(
+            () =>
+            {
+                context.ViewerChanged += RebuildAll;
+                context.HiddenChanged += ShowLayers;
+                context.PointedChanged += ShowPointedCaption;
+            },
+            () =>
+            {
+                context.ViewerChanged -= RebuildAll;
+                context.HiddenChanged -= ShowLayers;
+                context.PointedChanged -= ShowPointedCaption;
+            });
         var events = context.Events;
         this.SubscribeWhileInTree<KnownObjectsChanged>(events, e =>
         {

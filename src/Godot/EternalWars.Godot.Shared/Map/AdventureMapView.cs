@@ -86,12 +86,10 @@ public partial class AdventureMapView : Node3D
         RebuildApron();
         void ShowApron() => _apron.Visible = context.Viewer is not null; // no fog (the editor, the whole map in a replay): the map's own edge
         ShowApron();
-        context.ViewerChanged += ShowApron;
-        TreeExiting += () => context.ViewerChanged -= ShowApron;
+        this.WhileInTree(() => context.ViewerChanged += ShowApron, () => context.ViewerChanged -= ShowApron);
         ShowGrid();
         void ShowGrid() => _material.SetShaderParameter("grid", context.ShowGrid ? 1f : 0f);
-        context.ShowGridChanged += ShowGrid;
-        TreeExiting += () => context.ShowGridChanged -= ShowGrid;
+        this.WhileInTree(() => context.ShowGridChanged += ShowGrid, () => context.ShowGridChanged -= ShowGrid);
 
         var roads = new Node3D { Name = "Roads" };
         var rivers = new Node3D { Name = "Rivers" };
@@ -113,8 +111,7 @@ public partial class AdventureMapView : Node3D
         }
 
         ShowLayers();
-        context.HiddenChanged += ShowLayers;
-        TreeExiting += () => context.HiddenChanged -= ShowLayers;
+        this.WhileInTree(() => context.HiddenChanged += ShowLayers, () => context.HiddenChanged -= ShowLayers);
 
         // Painting changes texels of the terrain map (the painted tiles' bytes; the texture is uploaded whole, Godot has no partial update);
         // only a change of heights needs new meshes.

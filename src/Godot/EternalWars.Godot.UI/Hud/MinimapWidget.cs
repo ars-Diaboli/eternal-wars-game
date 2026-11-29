@@ -87,13 +87,17 @@ public partial class MinimapWidget : Control
 
         var rebuild = new RefreshScheduler(this, Rebuild);
         _rebuild = rebuild;
-        context.ViewerChanged += rebuild.Request;
-        context.LevelChanged += rebuild.Request;
-        TreeExiting += () =>
-        {
-            context.ViewerChanged -= rebuild.Request;
-            context.LevelChanged -= rebuild.Request;
-        };
+        this.WhileInTree(
+            () =>
+            {
+                context.ViewerChanged += rebuild.Request;
+                context.LevelChanged += rebuild.Request;
+            },
+            () =>
+            {
+                context.ViewerChanged -= rebuild.Request;
+                context.LevelChanged -= rebuild.Request;
+            });
         rebuild.On<TilesRevealed>(context.Events)
             .On<KnownObjectsChanged>(context.Events)
             .On<SightChanged>(context.Events)

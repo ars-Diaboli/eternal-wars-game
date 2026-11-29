@@ -24,4 +24,34 @@ public static class NodeEventExtensions
             subscription = null;
         };
     }
+
+    /// <summary>
+    /// The same for a plain C# event (a <c>MapViewContext</c>'s): <paramref name="add"/> subscribes and <paramref name="remove"/> lets go, now if
+    /// the node is in the tree, else when it enters; let go when it leaves, subscribed again if it comes back.
+    /// </summary>
+    public static void WhileInTree(this Node node, Action add, Action remove)
+    {
+        var subscribed = node.IsInsideTree();
+        if (subscribed)
+        {
+            add();
+        }
+
+        node.TreeEntered += () =>
+        {
+            if (!subscribed)
+            {
+                subscribed = true;
+                add();
+            }
+        };
+        node.TreeExiting += () =>
+        {
+            if (subscribed)
+            {
+                subscribed = false;
+                remove();
+            }
+        };
+    }
 }

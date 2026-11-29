@@ -23,13 +23,17 @@ public partial class StartZonesView : Node3D
     public void Bind(MapViewContext context)
     {
         _context = context;
-        context.LevelChanged += Rebuild;
-        context.HiddenChanged += ShowLayer;
-        TreeExiting += () =>
-        {
-            context.LevelChanged -= Rebuild;
-            context.HiddenChanged -= ShowLayer;
-        };
+        this.WhileInTree(
+            () =>
+            {
+                context.LevelChanged += Rebuild;
+                context.HiddenChanged += ShowLayer;
+            },
+            () =>
+            {
+                context.LevelChanged -= Rebuild;
+                context.HiddenChanged -= ShowLayer;
+            });
         ShowLayer();
         this.SubscribeWhileInTree<StartZonesPainted>(context.Events, _ => Rebuild());
         this.SubscribeWhileInTree<GroundHeightsChanged>(context.Events, e =>

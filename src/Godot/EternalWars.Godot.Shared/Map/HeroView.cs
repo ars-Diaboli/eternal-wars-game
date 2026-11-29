@@ -128,18 +128,19 @@ public partial class HeroView : Node3D
         });
         this.SubscribeWhileInTree<HeroStatusGained>(events, e => UpdateVisibility());
         this.SubscribeWhileInTree<HeroStatusesExpired>(events, e => UpdateVisibility());
-        if (context is not null)
-        {
-            context.ViewerChanged += UpdateVisibility;
-            context.LevelChanged += UpdateVisibility;
-            context.HiddenChanged += UpdateVisibility;
-            TreeExiting += () =>
+        this.WhileInTree(
+            () =>
+            {
+                context.ViewerChanged += UpdateVisibility;
+                context.LevelChanged += UpdateVisibility;
+                context.HiddenChanged += UpdateVisibility;
+            },
+            () =>
             {
                 context.ViewerChanged -= UpdateVisibility;
                 context.LevelChanged -= UpdateVisibility;
                 context.HiddenChanged -= UpdateVisibility;
-            };
-        }
+            });
 
         UpdateVisibility();
     }

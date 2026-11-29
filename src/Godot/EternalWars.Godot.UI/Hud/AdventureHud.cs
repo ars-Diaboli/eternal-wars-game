@@ -518,8 +518,8 @@ public partial class AdventureHud : CanvasLayer
             }
 
             ShowLevel();
-            _context.LevelChanged += ShowLevel;
-            level.TreeExiting += () => _context.LevelChanged -= ShowLevel;
+            var context = _context;
+            level.WhileInTree(() => context.LevelChanged += ShowLevel, () => context.LevelChanged -= ShowLevel);
             level.Pressed += () => _context.SetLevel((_context.Level + 1) % map.Levels);
             caption.AddChild(level);
         }

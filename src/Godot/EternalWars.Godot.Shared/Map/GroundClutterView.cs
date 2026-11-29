@@ -57,15 +57,19 @@ public partial class GroundClutterView : Node3D
         Occupy();
         ShowClutter();
 
-        context.GroundClutterChanged += ShowClutter;
-        context.HiddenChanged += ShowClutter;
-        context.ViewerChanged += Reoccupy;
-        TreeExiting += () =>
-        {
-            context.GroundClutterChanged -= ShowClutter;
-            context.HiddenChanged -= ShowClutter;
-            context.ViewerChanged -= Reoccupy;
-        };
+        this.WhileInTree(
+            () =>
+            {
+                context.GroundClutterChanged += ShowClutter;
+                context.HiddenChanged += ShowClutter;
+                context.ViewerChanged += Reoccupy;
+            },
+            () =>
+            {
+                context.GroundClutterChanged -= ShowClutter;
+                context.HiddenChanged -= ShowClutter;
+                context.ViewerChanged -= Reoccupy;
+            });
 
         var events = context.Events;
         this.SubscribeWhileInTree<KnownObjectsChanged>(events, e =>
