@@ -35,7 +35,7 @@ public partial class TextsPanel : VBoxContainer
         _status.Visible = false;
         AddChild(_rows);
         Rebuild();
-        this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => Refresh());
+        new RefreshScheduler(this, Refresh).OnlyWhileShown().On<UndoHistoryChanged>(editor.Events);
     }
 
     /// <summary>What a refused text has to be.</summary>
@@ -136,9 +136,11 @@ public partial class TextsPanel : VBoxContainer
         }
 
         var result = _editor.Texts.Set(row.Id, typed, row.Shown);
-        if (result == EditResult.Ok)
+        if (result == EditResult.Ok && _editor.Texts.List().FirstOrDefault(t => t.Id == row.Id) is { } kept)
         {
-            row.Write(row.Shown); // the text as the map keeps it (trimmed, a town's own name): the field then follows undo and redo
+            // The text as the map keeps it (trimmed, a town's own name), shown now: the field then follows undo and redo.
+            row.Shown = kept.Text;
+            row.Write(kept.Text);
         }
 
         _status.Text = result == EditResult.Ok ? "" : $"{now.Where}: {Refusal(now)}";

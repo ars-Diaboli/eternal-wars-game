@@ -56,8 +56,7 @@ public partial class BansPanel : VBoxContainer
         AddChild(scroll);
         AddChild(_summary);
         Rebuild();
-        this.SubscribeWhileInTree<ScenarioRulesChanged>(editor.Events, _ => Sync());
-        this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => Sync());
+        new RefreshScheduler(this, Sync).OnlyWhileShown().On<ScenarioRulesChanged>(editor.Events).On<UndoHistoryChanged>(editor.Events);
     }
 
     /// <summary>Every id of the selected kind with its label.</summary>

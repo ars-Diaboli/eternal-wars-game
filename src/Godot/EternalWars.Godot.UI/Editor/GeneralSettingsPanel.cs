@@ -74,8 +74,7 @@ public partial class GeneralSettingsPanel : VBoxContainer
         AddChild(_status);
 
         Refresh();
-        this.SubscribeWhileInTree<ScenarioRulesChanged>(editor.Events, _ => Refresh());
-        this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => Refresh());
+        new RefreshScheduler(this, Refresh).OnlyWhileShown().On<ScenarioRulesChanged>(editor.Events).On<UndoHistoryChanged>(editor.Events);
     }
 
     private void Refresh()

@@ -41,8 +41,7 @@ public partial class WeekEventsPanel : VBoxContainer
 
         AddChild(_status);
         Refresh();
-        this.SubscribeWhileInTree<ScenarioRulesChanged>(editor.Events, _ => Refresh());
-        this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => Refresh());
+        new RefreshScheduler(this, Refresh).OnlyWhileShown().On<ScenarioRulesChanged>(editor.Events).On<UndoHistoryChanged>(editor.Events);
     }
 
     /// <summary>A faction's tick box; ticking or unticking stores the whole list, in the order of <see cref="WeekEventSettings.Factions"/>.</summary>

@@ -40,8 +40,7 @@ public partial class RumoursPanel : VBoxContainer
         AddChild(apply);
         AddChild(_status);
         Refresh();
-        this.SubscribeWhileInTree<ScenarioRulesChanged>(editor.Events, _ => Refresh());
-        this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => Refresh());
+        new RefreshScheduler(this, Refresh).OnlyWhileShown().On<ScenarioRulesChanged>(editor.Events).On<UndoHistoryChanged>(editor.Events);
     }
 
     /// <summary>The rumours the text holds: its lines, trimmed, without the blank ones.</summary>

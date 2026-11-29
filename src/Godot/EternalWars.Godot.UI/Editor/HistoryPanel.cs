@@ -32,7 +32,7 @@ public partial class HistoryPanel : ItemList
             }
         };
         // At the end of the frame: a jump is made from this list's own signal, and the list is not rebuilt inside it.
-        new RefreshScheduler(this, Refresh).On<UndoHistoryChanged>(session.Events);
+        new RefreshScheduler(this, Refresh).OnlyWhileShown().On<UndoHistoryChanged>(session.Events);
         Refresh();
     }
 

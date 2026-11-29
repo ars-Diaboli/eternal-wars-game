@@ -1,5 +1,4 @@
 using EternalWars.Core.Domain.Common;
-using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Godot.Shared.Events;
@@ -27,6 +26,7 @@ public partial class HeroListPanel : BoxContainer
     private Func<PlayerId> _listed = null!;
     private HeroId? _selected;
     private HeroId? _hovered;
+    private readonly Dictionary<HeroId, ListEntry> _entries = [];
     private bool _refreshing;
 
     public HeroListPanel()
@@ -51,71 +51,63 @@ public partial class HeroListPanel : BoxContainer
         _session = session;
         _listed = listed ?? (() => session.State.CurrentPlayer.Id);
         Refresh();
-        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroMoved>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroMovementRestored>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroMovementGained>(session.Events, _ => Refresh()); // Stables, Rally Flag
-        this.SubscribeWhileInTree<HoleDug>(session.Events, _ => Refresh()); // digging takes the day's movement
-        this.SubscribeWhileInTree<SphinxAnswered>(session.Events, _ => Refresh()); // a wrong answer too
-        this.SubscribeWhileInTree<HeroDefeated>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroDismissed>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArmyChanged>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroHired>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroManaSpent>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroManaRestored>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<AdventureSpellCast>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroLeveledUp>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroFreed>(session.Events, _ => Refresh()); // a freed prisoner joins the list
-        this.SubscribeWhileInTree<HeroPrimaryStatRaised>(session.Events, _ => Refresh()); // Knowledge raises the mana's maximum
-        this.SubscribeWhileInTree<HeroArtifactsChanged>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArtifactEquipped>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArtifactUnequipped>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArtifactGained>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArtifactLost>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<RelicAssembled>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<RelicTakenApart>(session.Events, _ => Refresh());
+        new RefreshScheduler(this, Refresh).OnHeroDisplay(session.Events);
     }
 
     /// <summary>Highlights the hero the app selected (by click on the map or here).</summary>
     public void ShowSelected(HeroId? hero)
     {
         _selected = hero;
-        Refresh();
+        ShowPressed();
     }
 
+    /// <summary>
+    /// The listed heroes in their order: an entry already shown is kept and given the hero's numbers; only a hero added or gone makes or
+    /// frees one.
+    /// </summary>
     private void Refresh()
     {
+        var state = _session.State;
+        var heroes = state.HeroesOf(_listed()).ToList();
+        var listed = heroes.Select(h => h.Id).ToHashSet();
+
         // Taking out the hovered entry sends it mouse_exited at once: that is not the pointer leaving, so the card stays.
         _refreshing = true;
-        foreach (var entry in GetChildren().OfType<Button>())
+        foreach (var (goneId, gone) in _entries.Where(e => !listed.Contains(e.Key)).ToList())
         {
-            RemoveChild(entry);
-            entry.QueueFree();
+            _entries.Remove(goneId);
+            RemoveChild(gone.Button);
+            gone.Button.QueueFree();
         }
 
         _refreshing = false;
-        var state = _session.State;
-        var heroes = state.HeroesOf(_listed()).ToList();
-        Button? hoveredEntry = null;
-        foreach (var hero in heroes)
+        var first = _card.GetIndex() + 1; // the card is a child too, before the entries
+        for (var i = 0; i < heroes.Count; i++)
         {
-            var entry = Entry(hero);
-            AddChild(entry);
-            if (hero.Id == _hovered)
+            var hero = heroes[i];
+            if (!_entries.TryGetValue(hero.Id, out var entry))
             {
-                hoveredEntry = entry;
+                entry = Entry(hero);
+                _entries[hero.Id] = entry;
+                AddChild(entry.Button);
+            }
+
+            Show(entry, hero);
+            if (entry.Button.GetIndex() != first + i)
+            {
+                MoveChild(entry.Button, first + i);
             }
         }
 
-        if (hoveredEntry is null)
+        if (_hovered is not { } id || !_entries.TryGetValue(id, out var hovered))
         {
             _hovered = null;
             _card.Leave();
             return;
         }
 
-        // The card again beside the new entry, with the hero's new numbers, once the column has placed it.
-        var id = _hovered!.Value;
+        // The card again beside the entry, with the hero's new numbers, once the column has placed it.
+        var hoveredEntry = hovered.Button;
         Callable.From(() =>
         {
             if (_hovered == id && IsInstanceValid(hoveredEntry) && hoveredEntry.IsInsideTree()
@@ -126,26 +118,31 @@ public partial class HeroListPanel : BoxContainer
         }).CallDeferred();
     }
 
-    /// <summary>One hero's entry: a toggle button with the portrait and the two bars, its label the hero's name for the status bar.</summary>
-    private Button Entry(Hero hero)
+    /// <summary>Each entry pressed while its hero is the selected one.</summary>
+    private void ShowPressed()
     {
-        var card = HeroCard.Of(hero);
-        var colour = Palette.ForPlayer(_session.State, hero.Owner);
+        foreach (var (id, entry) in _entries)
+        {
+            entry.Button.SetPressedNoSignal(id == _selected);
+        }
+    }
+
+    /// <summary>One hero's entry: a toggle button with the portrait and the two bars, its label the hero's name for the status bar.</summary>
+    private ListEntry Entry(Hero hero)
+    {
         var button = new Button
         {
             Text = hero.Name,
             ToggleMode = true,
-            ButtonPressed = hero.Id == _selected,
             FocusMode = FocusModeEnum.None,
-        }.WithIcon(HeroIcons.PortraitOrPlaceholder(card.Portrait, hero.Name, PortraitSize), PortraitSize);
-        button.IconAlignment = HorizontalAlignment.Left;
-        button.CustomMinimumSize = new Vector2(PortraitSize + (2 * UiIcons.IconPadding) + (2 * BarWidth) + (3 * UiSpacing.Cell), PortraitSize + (2 * UiIcons.IconPadding));
-        UiFrames.Bevel(button, BevelKind.Slot).SelectedTint = colour; // the selected hero's rim and glow in the player's colour (ADR-310)
-
+        };
         var bars = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         bars.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        bars.AddChild(new GaugeBar { Colour = GaugeBar.Movement, Gauge = card.Movement, CustomMinimumSize = new Vector2(BarWidth, 0) });
-        bars.AddChild(new GaugeBar { Colour = GaugeBar.Mana, Gauge = card.Mana, CustomMinimumSize = new Vector2(BarWidth, 0) });
+        var movement = new GaugeBar { Colour = GaugeBar.Movement, CustomMinimumSize = new Vector2(BarWidth, 0) };
+        bars.AddChild(movement);
+        var mana = new GaugeBar { Colour = GaugeBar.Mana, CustomMinimumSize = new Vector2(BarWidth, 0) };
+        bars.AddChild(mana);
+        var entry = new ListEntry(button, UiFrames.Bevel(button, BevelKind.Slot), movement, mana);
         button.AddChild(bars);
         bars.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide);
         bars.OffsetLeft = -((2 * BarWidth) + (2 * UiSpacing.Cell));
@@ -154,7 +151,11 @@ public partial class HeroListPanel : BoxContainer
         bars.OffsetBottom = -UiIcons.IconPadding;
 
         var id = hero.Id;
-        button.Pressed += () => HeroSelected?.Invoke(id);
+        button.Pressed += () =>
+        {
+            HeroSelected?.Invoke(id);
+            ShowPressed(); // a click toggles the button: it shows the selected hero again
+        };
         button.MouseEntered += () =>
         {
             _hovered = id;
@@ -168,6 +169,40 @@ public partial class HeroListPanel : BoxContainer
                 _card.Leave();
             }
         };
-        return button;
+        return entry;
+    }
+
+    /// <summary>An entry given its hero's portrait, name, colour, bars and whether it is the selected one.</summary>
+    private void Show(ListEntry entry, Hero hero)
+    {
+        var card = HeroCard.Of(hero);
+        var button = entry.Button;
+        if (entry.Shown != (card.Portrait, hero.Name))
+        {
+            entry.Shown = (card.Portrait, hero.Name);
+            (button.Text, button.TooltipText) = (hero.Name, ""); // the icon takes the name as its label
+            button.WithIcon(HeroIcons.PortraitOrPlaceholder(card.Portrait, hero.Name, PortraitSize), PortraitSize);
+            button.IconAlignment = HorizontalAlignment.Left;
+            button.CustomMinimumSize = new Vector2(PortraitSize + (2 * UiIcons.IconPadding) + (2 * BarWidth) + (3 * UiSpacing.Cell), PortraitSize + (2 * UiIcons.IconPadding));
+        }
+
+        button.SetPressedNoSignal(hero.Id == _selected);
+        entry.Frame.SelectedTint = Palette.ForPlayer(_session.State, hero.Owner); // the selected hero's rim and glow in the player's colour (ADR-310)
+        entry.Movement.Gauge = card.Movement;
+        entry.Mana.Gauge = card.Mana;
+    }
+
+    /// <summary>A hero's entry and the parts a refresh changes; <see cref="Shown"/> is the portrait and name it shows.</summary>
+    private sealed class ListEntry(Button button, BevelFrame frame, GaugeBar movement, GaugeBar mana)
+    {
+        public Button Button { get; } = button;
+
+        public BevelFrame Frame { get; } = frame;
+
+        public GaugeBar Movement { get; } = movement;
+
+        public GaugeBar Mana { get; } = mana;
+
+        public (string? Portrait, string Name)? Shown { get; set; }
     }
 }
