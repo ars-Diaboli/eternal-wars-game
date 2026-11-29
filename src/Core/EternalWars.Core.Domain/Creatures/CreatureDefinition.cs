@@ -234,7 +234,24 @@ public sealed record CreatureDefinition(Common.CreatureId Id, string Name, int T
 
     public IReadOnlyList<string> Tags { get; init; } = [];
 
-    public IReadOnlyList<CreatureCapability> Capabilities { get; init; } = [];
+    public IReadOnlyList<CreatureCapability> Capabilities
+    {
+        get => _capabilities;
+        init
+        {
+            _capabilities = value;
+            _capabilityKinds = KindsOf(value);
+        }
+    }
+
+    private readonly IReadOnlyList<CreatureCapability> _capabilities = [];
+
+    /// <summary>
+    /// One bit per <see cref="CapabilityKind"/> in <see cref="Capabilities"/>, set with them, so <see cref="Has"/> asks no list (it sits under every
+    /// reach key, damage estimate and spell aim). A <c>with</c> copy that gives new capabilities sets new bits; a value worked out from the
+    /// capabilities alone, it never makes two records with the same capabilities differ.
+    /// </summary>
+    private readonly ulong _capabilityKinds;
 
     public bool IsRanged => Shots > 0;
 
@@ -245,15 +262,79 @@ public sealed record CreatureDefinition(Common.CreatureId Id, string Name, int T
     /// <summary>Flyers and teleporters reach any free spot within their speed, whatever stands between (ADR-070).</summary>
     public bool MovesFreely => IsFlying || IsTeleporting;
 
-    public bool Has(CapabilityKind kind) => Capabilities.Any(a => a.Kind == kind);
+    public bool Has(CapabilityKind kind) => IsKnownKind(kind) ? (_capabilityKinds & (1UL << (int)kind)) != 0 : First(kind) is not null;
 
-    public int CapabilityValue(CapabilityKind kind) => Capabilities.FirstOrDefault(a => a.Kind == kind)?.Value ?? 0;
+    public int CapabilityValue(CapabilityKind kind) => Has(kind) ? First(kind)!.Value : 0;
 
     /// <summary>Hook for magic: whether a spell with these tags leaves the creature unaffected.</summary>
     public bool IsImmuneTo(IEnumerable<string> spellTags)
     {
-        var immunities = Capabilities.Where(c => c.Kind == CapabilityKind.SpellImmunity).Select(c => c.Parameter!).ToHashSet(StringComparer.Ordinal);
-        return immunities.Contains(SpellTags.All) || spellTags.Any(immunities.Contains);
+        if (!Has(CapabilityKind.SpellImmunity))
+        {
+            return false;
+        }
+
+        if (IsImmuneToTag(SpellTags.All))
+        {
+            return true;
+        }
+
+        foreach (var tag in spellTags)
+        {
+            if (IsImmuneToTag(tag))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether a <see cref="CapabilityKind.SpellImmunity"/> names the tag (ordinal).</summary>
+    private bool IsImmuneToTag(string tag)
+    {
+        var capabilities = _capabilities;
+        for (var i = 0; i < capabilities.Count; i++)
+        {
+            if (capabilities[i].Kind == CapabilityKind.SpellImmunity && string.Equals(capabilities[i].Parameter, tag, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The first capability of the kind, or null.</summary>
+    private CreatureCapability? First(CapabilityKind kind)
+    {
+        var capabilities = _capabilities;
+        for (var i = 0; i < capabilities.Count; i++)
+        {
+            if (capabilities[i].Kind == kind)
+            {
+                return capabilities[i];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Whether the kind has a bit in <see cref="_capabilityKinds"/> (an undefined number read from a file does not).</summary>
+    private static bool IsKnownKind(CapabilityKind kind) => (uint)kind < 64;
+
+    private static ulong KindsOf(IReadOnlyList<CreatureCapability>? capabilities)
+    {
+        var kinds = 0UL;
+        for (var i = 0; i < (capabilities?.Count ?? 0); i++)
+        {
+            if (IsKnownKind(capabilities![i].Kind))
+            {
+                kinds |= 1UL << (int)capabilities[i].Kind;
+            }
+        }
+
+        return kinds;
     }
 
     /// <summary>
@@ -266,7 +347,19 @@ public sealed record CreatureDefinition(Common.CreatureId Id, string Name, int T
     public IReadOnlyDictionary<string, int> SpellCasts =>
         Capabilities.Where(c => c.Kind == CapabilityKind.Caster).ToDictionary(c => c.Parameter!, c => c.Value, StringComparer.Ordinal);
 
-    public bool HasTag(string tag) => Tags.Contains(tag, StringComparer.Ordinal);
+    public bool HasTag(string tag)
+    {
+        var tags = Tags;
+        for (var i = 0; i < tags.Count; i++)
+        {
+            if (string.Equals(tags[i], tag, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private readonly int _fightValue;
 
