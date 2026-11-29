@@ -48,6 +48,7 @@ The game design document, split by mechanic. Start at the overview.
 | [town-model-prompts.md](content/prompts/town-model-prompts.md) | 3D-model prompts for the ten town types on the adventure map: format, style block, lore per town |
 | [road-river-prompts.md](content/prompts/road-river-prompts.md) | Texture prompts for roads and rivers, and 3D prompts for the bridges |
 | [environment-prompts.md](content/prompts/environment-prompts.md) | 3D and material prompts for map scenery, battle obstacles, scatter debris and their shared materials |
+| [map-object-prompts.md](content/prompts/map-object-prompts.md) | 3D prompts for the map's pickups: resource piles, chests, Pandora's box, artifacts by tier, campfire, crates, wagon, corpse |
 
 ## Technical: how the code works (`technical/`)
 

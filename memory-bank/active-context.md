@@ -9,6 +9,9 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Map object prompts (2026-11-30): [map-object-prompts.md](../docs/content/prompts/map-object-prompts.md), one ready 3D block for
+  each one-tile pickup (six resource piles, treasure chest, Mage's chest, Pandora's box, three artifact tiers, campfire, supply crates,
+  traveler's wagon, corpse), `object_<id>.glb`; the map still draws them as boxes until it loads the models.
 - Stats as icons, town quick buttons greyed (ADR-435, 2026-11-29): the information window's lines of numbers, the creature card and the
   tavern card show each stat as its icon; the town's Mage guild, Tavern, Marketplace, Blacksmith, Fort and Caravan buttons are off while
   the building is not built.
