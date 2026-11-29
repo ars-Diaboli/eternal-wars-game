@@ -36,7 +36,7 @@ public partial class AdventureMapView : Node3D
     private const int RoadPriority = -2;
     private const string TextureFolder = "res://shared/textures/terrain/";
 
-    /// <summary>How many tiles one texture repeat covers (16 squares of the mesh; the shader hides the repeat, ADR-212, ADR-415).</summary>
+    /// <summary>How many tiles one texture repeat covers, whatever the mesh's squares (the shader reads world space; it hides the repeat, ADR-212, ADR-415).</summary>
     private const float TilesPerTextureRepeat = 8f;
 
     /// <summary>How far the ground goes on past the map's edge, in tiles: past the fog's farthest shoreline.</summary>
@@ -46,7 +46,7 @@ public partial class AdventureMapView : Node3D
     public const int ChunkTiles = 32;
 
     /// <summary>How many squares of the ground mesh a tile's side is split into.</summary>
-    public const int Subdivisions = 2;
+    public const int Subdivisions = 3;
 
     private readonly MeshInstance3D _apron = new() { Name = "Apron" };
     private MeshInstance3D[,] _chunks = new MeshInstance3D[0, 0];

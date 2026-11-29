@@ -148,6 +148,7 @@
 | [426](#adr-426-road-river-and-environment-prompts-as-one-ready-block-a-strip-a-model-or-a-material-owner-adr-249-2026-11-29) | Road, river and environment prompts as one ready block a strip, a model or a material (owner, ADR-249, 2026-11-29) | accepted |
 | [428](#adr-428-roads-and-rivers-as-textured-strips-along-their-links-with-an-optional-round-joint-over-bends-forks-and-ends-owner-adr-245-adr-426-2026-11-29) | Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29) | implemented |
 | [429](#adr-429-scenery-drawn-as-its-models-one-per-row-and-ground-family-the-nearest-family-standing-in-owner-adr-416-adr-425-adr-426-2026-11-29) | Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29) | implemented |
+| [430](#adr-430-each-ground-tile-is-drawn-as-3--3-squares-owner-adr-209-2026-11-29) | Each ground tile is drawn as 3 × 3 squares (owner, ADR-209, 2026-11-29) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -509,7 +510,7 @@ fill-ins, for the owner to change. No rule, save or map format change.
   view stay about the same (about 135); the gain is in nodes, memory and the far captions not drawn.
 
 ### ADR-209: The ground is shown as a smooth surface, each tile drawn as 2 × 2 squares (ADR-182, ADR-207, 2026-11-18)
-**Status**: implemented (the owner: "more detailed terrain, geometry ×4", smoothed hills, the apron alike). Rendering only: no rule, save or
+**Status**: implemented (the owner: "more detailed terrain, geometry ×4", smoothed hills, the apron alike); its mesh is 3 × 3 squares a tile since ADR-430. Rendering only: no rule, save or
 map format changes. Changes ADR-183's and ADR-207's mesh (a vertex per corner and per tile centre, at the relief's bilinear heights).
 
 - **Why**: four flat triangles a tile made hills faceted, with a crease along every tile edge.
@@ -2351,3 +2352,15 @@ green, cold, dry, fire, deep, rock; huge: green, dry, fire, deep, rock); the oth
   opening 2.4–2.8 s.
 - **Files**: a model keeps its geometry and materials; its pictures are split out beside it (`models/scenery/textures/`, at most 1024 px
   as the prompts ask, one file for a picture two models share), imported compressed with mipmaps, the normal maps as normal maps.
+
+### ADR-430: Each ground tile is drawn as 3 × 3 squares (owner, ADR-209, 2026-11-29)
+**Status**: implemented (2026-11-29). Rendering only: no rule, save, map format or LAN change. Changes ADR-209's mesh.
+
+- **Owner**: smoother terrain; the textures' size stays as it is.
+- **The mesh** (`AdventureMapView.Subdivisions` 3): every tile is 3 × 3 squares of four triangles to the square's centre, 36 triangles a
+  tile (16 before), on the same smooth surface (`ReliefSurface`); the chunks and the apron alike. The tile's centre is still a vertex (the
+  middle square's centre), so what `MapSpace.ToGround` stands on the ground meets the mesh exactly there.
+- **Textures**: unchanged. The splat shader reads world space (one repeat every 8 tiles, ADR-415), not the mesh, so a denser mesh shows
+  the same picture at the same size.
+- **Cost** (the editor, the dense 192 × 192 map, 2 × 2 → 3 × 3): opening 2.4–2.8 → 2.7–3.1 s (budget 3 s; about +250 ms of ground),
+  painting 73–81 → 67–72 fps, idle 134–143 → 126–134 fps.

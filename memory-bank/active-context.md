@@ -9,6 +9,8 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The ground mesh at 3 × 3 squares a tile (ADR-430, 2026-11-29): smoother hills, textures the same size (world space); the dense map's
+  editor opening about +250 ms, near its 3 s budget.
 - Scenery as its models (ADR-429, 2026-11-29): `SceneryFamilies` (Core) gives a piece its ground family, `SceneryModels` finds
   `models/scenery/scenery_<kind>_<size>_<family>.glb` or the nearest family drawn, and the map instances its meshes per 32-tile square
   in place of the boxes; the owner's 24 rocks in (pictures split out at 1024 px). Rows without a model keep their boxes.

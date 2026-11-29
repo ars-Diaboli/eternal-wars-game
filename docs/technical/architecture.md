@@ -411,7 +411,7 @@ into Core.Domain; `data/templates` into Core.Data. Apps use the embedded copy (`
 - App `.csproj` files state `<TargetFramework>net10.0</TargetFramework>` explicitly (Godot cannot see
   `Directory.Build.props` and would insert `net8.0`).
 - View composition (`Godot.Shared/Map`): `MapViewContext` (viewing player, shown level; raises a C# event) →
-  `AdventureWorldView` composes per level `AdventureMapView` (the ground: meshes of 32 × 32 tiles, ADR-207, each tile 2 × 2 squares on the smooth surface, ADR-209, splat-shaded by `TerrainSplat` /
+  `AdventureWorldView` composes per level `AdventureMapView` (the ground: meshes of 32 × 32 tiles, ADR-207, each tile 3 × 3 squares on the smooth surface, ADR-209, ADR-430, splat-shaded by `TerrainSplat` /
   `shaders/terrain_splat.gdshader`, the tile grid as its overlay, `MapViewContext.ShowGrid`; ADR-183, height blend ADR-200, adventure-only pictures and normal / roughness / occlusion maps ADR-240), `MapObjectsView` (viewer's `ObjectMemory`, or live objects
   without a viewer; object cells as one `MultiMesh` per box size and square of 32 × 32 tiles with fixed bounds, so squares out of view are culled, ADR-425; captions nearby or under the pointer, `MapViewContext.Pointed`, ADR-208), `GroundClutterView` (the pieces `GroundClutter` in Core.Domain puts on each open tile, one `MultiMesh` per kind and square of 16 × 16 tiles drawn near the camera, `MapViewContext.GroundClutter`, ADR-425), `FogView`, `HeroView`s, `PathPreview`. Game and editor both use it. Panels live in `Godot.UI`
   (`Hud`, `Setup`, `Editor`, `Battle`, `Debugging`). The game's adventure HUD and its screens are one `AdventureHud`; the map's and the
