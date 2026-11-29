@@ -149,7 +149,7 @@ internal sealed class PathStrips
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, joint ? look!.Joint! : look?.Strip ?? Flat(kind));
         }
 
-        _chunks[cx, cy].Mesh = mesh;
+        AdventureMapView.Replace(_chunks[cx, cy], mesh);
     }
 
     private static Surface Get(SortedDictionary<(int, bool), Surface> surfaces, (int, bool) key)

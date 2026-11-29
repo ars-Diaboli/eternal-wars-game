@@ -30,13 +30,17 @@ public partial class EventCellsView : Node3D
     public void Bind(MapViewContext context)
     {
         _context = context;
-        context.LevelChanged += Rebuild;
-        context.HiddenChanged += ShowLayer;
-        TreeExiting += () =>
-        {
-            context.LevelChanged -= Rebuild;
-            context.HiddenChanged -= ShowLayer;
-        };
+        this.WhileInTree(
+            () =>
+            {
+                context.LevelChanged += Rebuild;
+                context.HiddenChanged += ShowLayer;
+            },
+            () =>
+            {
+                context.LevelChanged -= Rebuild;
+                context.HiddenChanged -= ShowLayer;
+            });
         ShowLayer();
         this.SubscribeWhileInTree<MapEventsChanged>(context.Events, _ => Rebuild());
         this.SubscribeWhileInTree<GroundHeightsChanged>(context.Events, _ => Rebuild());

@@ -65,6 +65,7 @@ public partial class AdventureMapView : Node3D
         var events = context.Events;
         _map = map;
         _level = level;
+        MapSpace.ForgetGroundRange(map, level); // views made again for a resized or shifted map: its ground is another
         _terrainBytes = TerrainSplat.TerrainMap(map, level);
         _terrainImage = Image.CreateFromData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
         _terrainTexture = ImageTexture.CreateFromImage(_terrainImage);
@@ -86,12 +87,10 @@ public partial class AdventureMapView : Node3D
         RebuildApron();
         void ShowApron() => _apron.Visible = context.Viewer is not null; // no fog (the editor, the whole map in a replay): the map's own edge
         ShowApron();
-        context.ViewerChanged += ShowApron;
-        TreeExiting += () => context.ViewerChanged -= ShowApron;
+        this.WhileInTree(() => context.ViewerChanged += ShowApron, () => context.ViewerChanged -= ShowApron);
         ShowGrid();
         void ShowGrid() => _material.SetShaderParameter("grid", context.ShowGrid ? 1f : 0f);
-        context.ShowGridChanged += ShowGrid;
-        TreeExiting += () => context.ShowGridChanged -= ShowGrid;
+        this.WhileInTree(() => context.ShowGridChanged += ShowGrid, () => context.ShowGridChanged -= ShowGrid);
 
         var roads = new Node3D { Name = "Roads" };
         var rivers = new Node3D { Name = "Rivers" };
@@ -113,8 +112,7 @@ public partial class AdventureMapView : Node3D
         }
 
         ShowLayers();
-        context.HiddenChanged += ShowLayers;
-        TreeExiting += () => context.HiddenChanged -= ShowLayers;
+        this.WhileInTree(() => context.HiddenChanged += ShowLayers, () => context.HiddenChanged -= ShowLayers);
 
         // Painting changes texels of the terrain map (the painted tiles' bytes; the texture is uploaded whole, Godot has no partial update);
         // only a change of heights needs new meshes.
@@ -138,9 +136,14 @@ public partial class AdventureMapView : Node3D
         });
         this.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>
         {
-            if (e.Level == _level && !e.Area.IsEmpty)
+            if (e.Level == _level)
             {
-                Reshape(e.Area);
+                MapSpace.ForgetGroundRange(map, _level); // picking reads the level's height range again
+
+                if (!e.Area.IsEmpty)
+                {
+                    Reshape(e.Area);
+                }
             }
         });
         this.SubscribeWhileInTree<RoadsPainted>(events, e => _roads!.Refresh(e.Positions));
@@ -275,8 +278,19 @@ public partial class AdventureMapView : Node3D
         });
         for (var i = 0; i < chunks.Count; i++)
         {
-            _chunks[chunks[i].X, chunks[i].Y].Mesh = ToMesh(surfaces[i]);
+            Replace(_chunks[chunks[i].X, chunks[i].Y], ToMesh(surfaces[i]));
         }
+    }
+
+    /// <summary>
+    /// Puts <paramref name="mesh"/> on <paramref name="node"/> and disposes the mesh it had (only that node held it): left to the garbage
+    /// collector, every height or road stroke's old meshes would wait in video memory for a collection (as ADR-308 found for the town scene).
+    /// </summary>
+    internal static void Replace(MeshInstance3D node, Mesh mesh)
+    {
+        var old = node.Mesh;
+        node.Mesh = mesh;
+        old?.Dispose();
     }
 
     /// <summary>
@@ -286,9 +300,9 @@ public partial class AdventureMapView : Node3D
     private void RebuildApron()
     {
         var (width, height) = (_map!.Width, _map.Height);
-        _apron.Mesh = ToMesh(Surface([
+        Replace(_apron, ToMesh(Surface([
             (-ApronTiles, -ApronTiles, width + (2 * ApronTiles), ApronTiles), (-ApronTiles, height, width + (2 * ApronTiles), ApronTiles),
-            (-ApronTiles, 0, ApronTiles, height), (width, 0, ApronTiles, height)]));
+            (-ApronTiles, 0, ApronTiles, height), (width, 0, ApronTiles, height)])));
     }
 
     /// <summary>

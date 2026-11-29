@@ -14,7 +14,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// the tool also shows the marquee (<see cref="ShowMarquee"/>) or the ghost of a move or a paste (<see cref="ShowMove"/>): the cells the
 /// things would take, red where they do not fit. A brush tool shows the tiles under its brush (<see cref="ShowBrush"/>), and the Link tool
 /// the gates' links (<see cref="ShowLinks"/>). Redrawn when the selection, the things' places or links, the events, the ground or the
-/// level change, once a frame however many events asked for it (a move of many things, a stroke's dabs).
+/// level change, once a frame however many events asked for it (a move of many things, a stroke's dabs). Each kind of mark is one batch of
+/// boxes made once; a redraw only rewrites its instances, so a brush or a ghost can follow the pointer on every motion.
 /// </summary>
 public partial class SelectionView : Node3D
 {
@@ -54,6 +55,22 @@ public partial class SelectionView : Node3D
     private readonly Node3D _ghost = new() { Name = "Ghost" };
     private readonly Node3D _brush = new() { Name = "Brush" };
     private readonly Node3D _links = new() { Name = "Links" };
+
+    /// <summary>One box mesh (and so one material) per colour, shared by the batches of that colour.</summary>
+    private readonly Dictionary<Color, BoxMesh> _meshes = [];
+
+    // The batches, made once: a redraw rewrites their instances (a brush follows the pointer on every motion).
+    private Boxes _tileFill = null!;
+    private Boxes _tileEdge = null!;
+    private Boxes _thingEdge = null!;
+    private Boxes _handles = null!;
+    private Boxes _eventEdge = null!;
+    private Boxes _marqueeEdge = null!;
+    private Boxes _ghostFits = null!;
+    private Boxes _ghostBlocked = null!;
+    private Boxes _brushEdge = null!;
+    private Boxes _linkTwoWay = null!;
+    private Boxes _linkOneWay = null!;
     private bool _showLinks;
     private IReadOnlyCollection<MapPosition>? _brushTiles;
     private MapViewContext _context = null!;
@@ -70,8 +87,18 @@ public partial class SelectionView : Node3D
         AddChild(_ghost);
         AddChild(_brush);
         AddChild(_links);
-        context.LevelChanged += RebuildAll;
-        TreeExiting += () => context.LevelChanged -= RebuildAll;
+        _tileFill = new Boxes(_selection, MeshOf(TileFill));
+        _tileEdge = new Boxes(_selection, MeshOf(TileEdge));
+        _thingEdge = new Boxes(_selection, MeshOf(ThingEdge));
+        _handles = new Boxes(_selection, MeshOf(ThingEdge));
+        _eventEdge = new Boxes(_selection, MeshOf(EventEdge));
+        _marqueeEdge = new Boxes(_marquee, MeshOf(MarqueeEdge));
+        _ghostFits = new Boxes(_ghost, MeshOf(GhostFits));
+        _ghostBlocked = new Boxes(_ghost, MeshOf(GhostBlocked));
+        _brushEdge = new Boxes(_brush, MeshOf(BrushEdge));
+        _linkTwoWay = new Boxes(_links, MeshOf(LinkTwoWay));
+        _linkOneWay = new Boxes(_links, MeshOf(LinkOneWay));
+        this.WhileInTree(() => context.LevelChanged += RebuildAll, () => context.LevelChanged -= RebuildAll);
         new RefreshScheduler(this, RebuildAll)
             .On<SelectionChanged>(context.Events)
             .On<MapObjectMoved>(context.Events)
@@ -133,24 +160,17 @@ public partial class SelectionView : Node3D
         RebuildLinks();
     }
 
-    private void RebuildBrush()
-    {
-        Clear(_brush);
-        if (_brushTiles is { } tiles)
-        {
-            Outline(_brush, [.. tiles.Where(t => t.Level == _context.Level && Map.Contains(t))], BrushEdge);
-        }
-    }
+    private void RebuildBrush() =>
+        Outline(_brushEdge, _brushTiles is { } tiles ? [.. tiles.Where(t => t.Level == _context.Level && Map.Contains(t))] : []);
 
     private void RebuildSelection()
     {
-        Clear(_selection);
         var level = _context.Level;
         var state = _context.State;
 
         var tiles = _selected.Tiles.Where(t => t.Level == level).ToHashSet();
-        Plates(_selection, tiles, TileFill, 1f);
-        Outline(_selection, tiles, TileEdge);
+        Plates(_tileFill, tiles, 1f);
+        Outline(_tileEdge, tiles);
 
         var things = new List<Transform3D>();
         var handles = new List<Transform3D>();
@@ -164,44 +184,37 @@ public partial class SelectionView : Node3D
             Thing([hero.Position], things, handles);
         }
 
-        Batch(_selection, things, ThingEdge);
-        Batch(_selection, handles, ThingEdge);
-        Outline(_selection, [.. state.MapEvents.Set.Cells.Where(c => c.Level == level && _selected.ContainsEvent(c.Event)).Select(c => c.Position)], EventEdge);
+        _thingEdge.Show(things);
+        _handles.Show(handles);
+        Outline(_eventEdge, [.. state.MapEvents.Set.Cells.Where(c => c.Level == level && _selected.ContainsEvent(c.Event)).Select(c => c.Position)]);
     }
 
-    private void RebuildMarquee()
-    {
-        Clear(_marquee);
-        if (_marqueeArea is { } area && area.Level == _context.Level)
-        {
-            Outline(_marquee, [.. area.Tiles().Where(Map.Contains)], MarqueeEdge);
-        }
-    }
+    private void RebuildMarquee() =>
+        Outline(_marqueeEdge, _marqueeArea is { } area && area.Level == _context.Level ? [.. area.Tiles().Where(Map.Contains)] : []);
 
     private void RebuildGhost()
     {
-        Clear(_ghost);
-        if (_move is not { } move)
-        {
-            return;
-        }
-
-        var cells = move.Cells.Where(c => c.Position.Level == _context.Level && Map.Contains(c.Position)).ToList();
-        Plates(_ghost, [.. cells.Where(c => c.Fits).Select(c => c.Position)], GhostFits, 0.9f);
-        Plates(_ghost, [.. cells.Where(c => !c.Fits).Select(c => c.Position)], GhostBlocked, 0.9f);
+        var cells = _move is { } move ? move.Cells.Where(c => c.Position.Level == _context.Level && Map.Contains(c.Position)).ToList() : [];
+        Plates(_ghostFits, [.. cells.Where(c => c.Fits).Select(c => c.Position)], 0.9f);
+        Plates(_ghostBlocked, [.. cells.Where(c => !c.Fits).Select(c => c.Position)], 0.9f);
     }
 
     private void RebuildLinks()
     {
-        Clear(_links);
-        if (!_showLinks)
+        var bars = new Dictionary<Color, List<Transform3D>> { [LinkTwoWay] = [], [LinkOneWay] = [] };
+        if (_showLinks)
         {
-            return;
+            AddLinks(bars);
         }
 
+        _linkTwoWay.Show(bars[LinkTwoWay]);
+        _linkOneWay.Show(bars[LinkOneWay]);
+    }
+
+    private void AddLinks(Dictionary<Color, List<Transform3D>> bars)
+    {
         var level = _context.Level;
         var state = _context.State;
-        var bars = new Dictionary<Color, List<Transform3D>> { [LinkTwoWay] = [], [LinkOneWay] = [] };
         foreach (var source in state.Objects)
         {
             var (target, colour) = source switch
@@ -224,11 +237,6 @@ public partial class SelectionView : Node3D
             {
                 Post(Centre(from == level ? source : end), bars[colour]);
             }
-        }
-
-        foreach (var (colour, transforms) in bars)
-        {
-            Batch(_links, transforms, colour);
         }
     }
 
@@ -316,7 +324,7 @@ public partial class SelectionView : Node3D
         }
     }
 
-    private void Outline(Node3D parent, HashSet<MapPosition> cells, Color colour) => Batch(parent, [.. Edges(cells)], colour);
+    private void Outline(Boxes boxes, HashSet<MapPosition> cells) => boxes.Show(Edges(cells));
 
     /// <summary>A bar along every side of a cell that is not shared with another of the <paramref name="cells"/>, lying on the ground there.</summary>
     private IEnumerable<Transform3D> Edges(HashSet<MapPosition> cells)
@@ -339,48 +347,87 @@ public partial class SelectionView : Node3D
     }
 
     /// <summary>A flat plate on every cell, <paramref name="size"/> of a tile wide.</summary>
-    private void Plates(Node3D parent, HashSet<MapPosition> cells, Color colour, float size)
+    private void Plates(Boxes boxes, HashSet<MapPosition> cells, float size)
     {
         var plate = new Vector3(size * MapSpace.TileSize, 0.02f, size * MapSpace.TileSize);
-        Batch(
-            parent,
-            [.. cells.Select(c => new Transform3D(MapSpace.OnSlope(Map, c).ScaledLocal(plate), MapSpace.ToGround(Map, c) + (MapSpace.GroundNormal(Map, c) * Lift)))],
-            colour);
+        boxes.Show(cells.Select(c => new Transform3D(MapSpace.OnSlope(Map, c).ScaledLocal(plate), MapSpace.ToGround(Map, c) + (MapSpace.GroundNormal(Map, c) * Lift))));
     }
 
-    /// <summary>Draws a unit box at every transform, all in one draw call.</summary>
-    private static void Batch(Node3D parent, List<Transform3D> transforms, Color colour)
+    /// <summary>The unit box of a colour: see-through and unshaded, one material for every batch of that colour.</summary>
+    private BoxMesh MeshOf(Color colour)
     {
-        if (transforms.Count == 0)
+        if (!_meshes.TryGetValue(colour, out var mesh))
         {
-            return;
-        }
-
-        var mesh = new BoxMesh
-        {
-            Size = Vector3.One,
-            Material = new StandardMaterial3D
+            _meshes[colour] = mesh = new BoxMesh
             {
-                AlbedoColor = colour,
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            },
-        };
-        var boxes = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh, InstanceCount = transforms.Count };
-        for (var i = 0; i < transforms.Count; i++)
-        {
-            boxes.SetInstanceTransform(i, transforms[i]);
+                Size = Vector3.One,
+                Material = new StandardMaterial3D
+                {
+                    AlbedoColor = colour,
+                    Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                },
+            };
         }
 
-        parent.AddChild(new MultiMeshInstance3D { Multimesh = boxes, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        return mesh;
     }
 
-    private static void Clear(Node3D parent)
+    /// <summary>
+    /// A unit box at every transform, all in one draw call: one <see cref="MultiMesh"/> made once, whose instances are written into a reused
+    /// buffer and uploaded whole; hidden while there are none.
+    /// </summary>
+    private sealed class Boxes
     {
-        foreach (var child in parent.GetChildren())
+        private const int Stride = 12; // a Transform3D's 12 floats, row by row with the origin last in each
+
+        private readonly MultiMeshInstance3D _node;
+        private float[] _buffer = new float[Stride * 16];
+        private int _count;
+
+        public Boxes(Node3D parent, BoxMesh mesh)
         {
-            parent.RemoveChild(child);
-            child.QueueFree();
+            _node = new MultiMeshInstance3D
+            {
+                Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh },
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Visible = false,
+            };
+            parent.AddChild(_node);
+        }
+
+        public void Show(IEnumerable<Transform3D> transforms)
+        {
+            var count = 0;
+            foreach (var transform in transforms)
+            {
+                if (_buffer.Length < (count + 1) * Stride)
+                {
+                    Array.Resize(ref _buffer, _buffer.Length * 2);
+                }
+
+                var (basis, origin) = (transform.Basis, transform.Origin);
+                var at = count * Stride;
+                (_buffer[at], _buffer[at + 1], _buffer[at + 2], _buffer[at + 3]) = (basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X);
+                (_buffer[at + 4], _buffer[at + 5], _buffer[at + 6], _buffer[at + 7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y);
+                (_buffer[at + 8], _buffer[at + 9], _buffer[at + 10], _buffer[at + 11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z);
+                count++;
+            }
+
+            _node.Visible = count > 0;
+            if (count == 0)
+            {
+                return;
+            }
+
+            var multimesh = _node.Multimesh;
+            if (count != _count)
+            {
+                multimesh.InstanceCount = count; // exactly the boxes drawn, so the batch's bounds are theirs
+                _count = count;
+            }
+
+            RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), _buffer.AsSpan(0, count * Stride));
         }
     }
 }

@@ -51,8 +51,7 @@ public partial class MinimapPanel : VBoxContainer
                 _minimap.GhostOtherLevel = context.GhostOtherLevel;
             }
 
-            context.GhostOtherLevelChanged += Follow;
-            TreeExiting += () => context.GhostOtherLevelChanged -= Follow;
+            this.WhileInTree(() => context.GhostOtherLevelChanged += Follow, () => context.GhostOtherLevelChanged -= Follow);
         }
 
         // Every edit: what the game's own events do not tell (a move, an owner, a road) shows too.

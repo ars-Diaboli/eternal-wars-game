@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
 using Godot;
@@ -17,6 +18,9 @@ public static class MapSpace
 
     /// <summary>How far a picking ray moves across the map per test, in tiles, before it is refined.</summary>
     private const float PickStep = 0.2f;
+
+    /// <summary>Each map's ground range per level (<see cref="GroundRange"/>), with the size it was read at; forgotten with the map.</summary>
+    private static readonly ConditionalWeakTable<AdventureMap, LevelRanges> KeptRanges = new();
 
     /// <summary>The level's base (the flat ground's height): relief is measured from it.</summary>
     public static Vector3 ToWorld(MapPosition position) =>
@@ -44,7 +48,10 @@ public static class MapSpace
     /// <summary>Turns a flat thing (a plate, a marker) to lie on the ground's slope at a tile's centre.</summary>
     public static Basis OnSlope(AdventureMap map, MapPosition position) => new(new Quaternion(Vector3.Up, GroundNormal(map, position)));
 
-    /// <summary>The highest and lowest ground of a level, in world height (the shown surface never leaves its corners' range).</summary>
+    /// <summary>
+    /// The highest and lowest ground of a level, in world height (the shown surface never leaves its corners' range), read from the map now;
+    /// what <see cref="PickTile"/> keeps is brought up to date with it.
+    /// </summary>
     public static (float Low, float High) GroundRange(AdventureMap map, int level)
     {
         int low = int.MaxValue, high = int.MinValue;
@@ -55,8 +62,28 @@ public static class MapSpace
         }
 
         var floor = -level * LevelSpacing;
-        return (floor + (low * TileSize / ReliefLimits.StepsPerCell), floor + (high * TileSize / ReliefLimits.StepsPerCell));
+        var range = (floor + (low * TileSize / ReliefLimits.StepsPerCell), floor + (high * TileSize / ReliefLimits.StepsPerCell));
+        KeptRanges.GetOrCreateValue(map).Levels[level] = (map.Width, map.Height, range);
+        return range;
     }
+
+    /// <summary>
+    /// Drops the range <see cref="PickTile"/> keeps for the level: its ground changed (<c>GroundHeightsChanged</c>) or the map's views are made
+    /// again for it (a resize or a shift of its content). The ground view of the level calls it.
+    /// </summary>
+    public static void ForgetGroundRange(AdventureMap map, int level)
+    {
+        if (KeptRanges.TryGetValue(map, out var kept) && level >= 0 && level < kept.Levels.Length)
+        {
+            kept.Levels[level] = null;
+        }
+    }
+
+    /// <summary>The range kept for the level while the map keeps its size, else read again (picking asks on every mouse motion).</summary>
+    private static (float Low, float High) KeptGroundRange(AdventureMap map, int level) =>
+        KeptRanges.TryGetValue(map, out var kept) && kept.Levels[level] is (var width, var height, var range) && width == map.Width && height == map.Height
+            ? range
+            : GroundRange(map, level);
 
     public static MapPosition ToMap(Vector3 world, int level = 0) =>
         new(Mathf.RoundToInt(world.X / TileSize), Mathf.RoundToInt(world.Z / TileSize), level);
@@ -74,7 +101,7 @@ public static class MapSpace
             return null;
         }
 
-        var (low, high) = GroundRange(map, level);
+        var (low, high) = KeptGroundRange(map, level);
         var start = Math.Max(0f, (high - origin.Y) / direction.Y);
         var end = (low - origin.Y) / direction.Y;
         if (end < 0)
@@ -127,5 +154,10 @@ public static class MapSpace
         }
 
         return ToMap(origin + (direction * before), level);
+    }
+
+    private sealed class LevelRanges
+    {
+        public (int Width, int Height, (float Low, float High) Range)?[] Levels { get; } = new (int, int, (float, float))?[2];
     }
 }

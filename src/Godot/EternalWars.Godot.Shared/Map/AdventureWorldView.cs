@@ -66,13 +66,17 @@ public partial class AdventureWorldView : Node3D
         this.SubscribeWhileInTree<HeroDismissed>(context.Events, e => RemoveHero(e.Hero));
         this.SubscribeWhileInTree<HeroEnteredGarrison>(context.Events, e => RemoveHero(e.Hero));
         this.SubscribeWhileInTree<HeroLeftGarrison>(context.Events, e => AddHero(e.Hero));
-        context.LevelChanged += ShowLevel;
-        context.GhostOtherLevelChanged += ShowLevel;
-        TreeExiting += () =>
-        {
-            context.LevelChanged -= ShowLevel;
-            context.GhostOtherLevelChanged -= ShowLevel;
-        };
+        this.WhileInTree(
+            () =>
+            {
+                context.LevelChanged += ShowLevel;
+                context.GhostOtherLevelChanged += ShowLevel;
+            },
+            () =>
+            {
+                context.LevelChanged -= ShowLevel;
+                context.GhostOtherLevelChanged -= ShowLevel;
+            });
         ShowLevel();
     }
 

@@ -19,13 +19,17 @@ public partial class GrailView : Node3D
     public void Bind(MapViewContext context)
     {
         _context = context;
-        context.ViewerChanged += Rebuild;
-        context.LevelChanged += Rebuild;
-        TreeExiting += () =>
-        {
-            context.ViewerChanged -= Rebuild;
-            context.LevelChanged -= Rebuild;
-        };
+        this.WhileInTree(
+            () =>
+            {
+                context.ViewerChanged += Rebuild;
+                context.LevelChanged += Rebuild;
+            },
+            () =>
+            {
+                context.ViewerChanged -= Rebuild;
+                context.LevelChanged -= Rebuild;
+            });
         this.SubscribeWhileInTree<HoleDug>(context.Events, _ => Rebuild());
         this.SubscribeWhileInTree<GrailMoved>(context.Events, _ => Rebuild());
         this.SubscribeWhileInTree<TurnStarted>(context.Events, _ => Rebuild());
