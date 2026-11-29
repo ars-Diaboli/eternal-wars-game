@@ -259,8 +259,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       Swamp Bestiary's, the town icons walled and as villages, the town skies (ADR-245)
 - [x] Road, river and environment prompts as one ready block a strip, a model or a material (ADR-426)
 - [x] The roads and rivers as textured strips along their links, the owner's seven strips and seven joints in (ADR-428)
-- [x] Scenery drawn as its models by ground family, the nearest family standing in; the owner's 24 rocks in (ADR-429)
-- [ ] The rest of that art: Swamp Bestiary's 20 hero portraits, the bridges, the scenery but the rocks, obstacles, debris and materials
+- [x] Scenery drawn as its models by ground family, the nearest family standing in; the owner's 24 rocks and 8 dead trees in (ADR-429)
+- [ ] The rest of that art: Swamp Bestiary's 20 hero portraits, the bridges, the scenery but the rocks and dead trees, obstacles, debris and materials
       (ADR-245, ADR-426, ADR-428, ADR-429); then the views that use them, and views for the art already drawn: the creature
       backdrops and the screen backgrounds (hero, kingdom, tavern, marketplace, loading, victory, defeat, battle result)
 - [x] Melee direction in battle: the side to strike from by the pointer's place in the cell (8 sides), the stand cells highlighted (ADR-204)

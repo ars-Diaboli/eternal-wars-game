@@ -17,7 +17,8 @@ Detail: [roadmap.md](roadmap.md).
   editor opening about +250 ms, near its 3 s budget.
 - Scenery as its models (ADR-429, 2026-11-29): `SceneryFamilies` (Core) gives a piece its ground family, `SceneryModels` finds
   `models/scenery/scenery_<kind>_<size>_<family>.glb` or the nearest family drawn, and the map instances its meshes per 32-tile square
-  in place of the boxes; the owner's 24 rocks in (pictures split out at 1024 px). Rows without a model keep their boxes.
+  in place of the boxes; the owner's 24 rocks and 8 dead trees in (pictures split out at 1024 px). Rows without a model keep their
+  boxes. The dead trees are 2–6 times the prompts' triangle budget: the dense map's editor is at its painting and opening budgets.
 - Roads and rivers as textured strips (ADR-428, 2026-11-29): `PathLinks` (Core) gives a tile's links (orthogonal, diagonal only
   without an orthogonal between), `PathStrips` lays the kind's strip from the centre toward each link on the ground, the picture
   unbroken along straight stretches, per 32-tile square; the owner's seven strips and seven joints (a round patch over bends,

@@ -5,8 +5,8 @@ one per scenery row and ground family: `scenery_<kind>_<size>_<family>.glb`. The
 nearest family's elsewhere (`EternalWars.Godot.Shared.Map.SceneryModels`, ADR-429); a row without one keeps its stand-in boxes.
 
 Each model keeps its geometry and material; its pictures were taken out of the file into `textures/` (scaled to at most 1024 px, one file
-for a picture two models share: the huge rocks of the deep, dry, fire and rock families use the large ones'), imported compressed with
-mipmaps, the normal maps as normal maps.
+for a picture two models share: the huge rocks of the deep, dry, fire and rock families use the large ones', the dead trees one atlas a
+family with one normal map), imported compressed with mipmaps, the normal maps as normal maps.
 
 | Files | Row | Families |
 |---|---|---|
@@ -14,3 +14,5 @@ mipmaps, the normal maps as normal maps.
 | scenery_rock_medium_*.glb | `scenery.rock.medium` (Rocks, 2 × 1) | green, cold, dry, fire, deep, rock |
 | scenery_rock_large_*.glb | `scenery.rock.large` (Boulders, 2 × 2) | green, cold, dry, fire, deep, rock |
 | scenery_rock_huge_*.glb | `scenery.rock.huge` (Crag, 3 × 3 less two corners) | green, dry, fire, deep, rock |
+| scenery_dead-tree_pair_*.glb | `scenery.dead-tree.pair` (Dead trees, 1 × 2) | cold, dry, wet, dead |
+| scenery_dead-tree_stand_*.glb | `scenery.dead-tree.stand` (Dead stand, 2 × 2) | cold, dry, wet, dead |

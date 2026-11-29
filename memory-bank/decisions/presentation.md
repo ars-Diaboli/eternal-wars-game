@@ -2334,7 +2334,9 @@ bridges are prompts only.
 
 ### ADR-429: Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29)
 **Status**: implemented (2026-11-29). The owner's 24 rock models in `models/scenery/` (small: every family but fire; medium and large:
-green, cold, dry, fire, deep, rock; huge: green, dry, fire, deep, rock); the other rows keep their boxes.
+green, cold, dry, fire, deep, rock; huge: green, dry, fire, deep, rock) and 8 dead trees (pair and stand: cold, dry, wet, dead); the
+other rows keep their boxes. With the dead trees (4,500–19,000 triangles a piece, over the prompts' budget) and the ground at 3 × 3
+(ADR-430) the dense map's editor runs near its budgets: idle 115–117 fps, painting 58–64 fps, opening 2.6–3.3 s.
 
 - **Owner**: apply the generated scenery models.
 - **Families** (`SceneryFamilies`, Core): the environment prompts' eight (green, cold, dry, wet, dead, fire, deep, rock), each ground in
