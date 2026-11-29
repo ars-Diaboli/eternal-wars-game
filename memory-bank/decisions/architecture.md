@@ -43,7 +43,7 @@
 | [243](#adr-243-code-health-creature-spell-artifact-and-building-ids-are-types-of-their-own-adr-226-adr-239-2026-11-19) | Code health: creature, spell, artifact and building ids are types of their own (ADR-226, ADR-239, 2026-11-19) | implemented |
 | [431](#adr-431-code-health-a-defeated-players-garrison-heroes-leave-undoing-a-hero-type-keeps-its-spells-the-ais-return-blow-estimate-is-the-engines-user-files-are-written-whole-adr-226-2026-11-29) | Code health: a defeated player's garrison heroes leave, undoing a hero type keeps its spells, the AI's return-blow estimate is the engine's, user files are written whole (ADR-226, 2026-11-29) | implemented |
 | [432](#adr-432-code-health-the-lan-host-checks-what-a-client-sends-the-reviews-reported-faults-confirmed-and-fixed-work-counters-for-the-baseline-adr-226-adr-431-2026-11-29) | Code health: the LAN host checks what a client sends, the review's reported faults confirmed and fixed, work counters for the baseline (ADR-226, ADR-431, 2026-11-29) | implemented |
-| [435](#adr-435-code-health-phase-1-cheap-wins-that-change-no-result-adr-226-adr-431-2026-11-30) | Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30) | implemented |
+| [436](#adr-436-code-health-phase-1-cheap-wins-that-change-no-result-adr-226-adr-431-2026-11-30) | Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -720,7 +720,7 @@ items, the counters of the baseline). No save, map or protocol change; the AI pl
   and a failed clean-up no longer hides the write's own failure; the in-place write scan also finds the async, append, `File.Create`,
   `StreamWriter` and `FileMode.Create` forms.
 
-### ADR-435: Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30)
+### ADR-436: Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 1 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (the core
 items: AI, turn, battle, generation; the UI, Godot and editor items are still open). No save, map or protocol change, but the LAN state
 schema hash (ADR-218) changes with the creature definition's new field: host and client must be the same build, as always.

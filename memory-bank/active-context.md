@@ -9,7 +9,7 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
-- Code health plan, Phase 1's core (ADR-435, 2026-11-30; [plan](../docs/papers/code-health-plan-2026-11-29.md)): the AI's target list
+- Code health plan, Phase 1's core (ADR-436, 2026-11-30; [plan](../docs/papers/code-health-plan-2026-11-29.md)): the AI's target list
   walks only the kinds it values (cached), guards once a tile, the best targets by a heap, `MapHero` / `ObjectsById`, 37 more
   `AiWeights`; caravan searches bounded and once a town; town lines cached; creature capabilities as bits; cover and placements without
   allocating; zone tiles once. Every digest, battle and generated map as before (a fixed set against the commit before); AI turns about
