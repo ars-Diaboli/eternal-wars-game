@@ -36,6 +36,7 @@ The game design document, split by mechanic. Start at the overview.
 | [icon-prompts.md](content/prompts/icon-prompts.md) | Image-model prompts for the UI icons and the faction heraldry, as 2×2 and 2×3 sheets with shared style blocks; the icons in aluminium, the crests in colour |
 | [cursor-prompts.md](content/prompts/cursor-prompts.md) | Image-model prompts for the mouse cursors (menus, adventure map, battle) in aluminium, and their hotspots |
 | [spell-icon-prompts.md](content/prompts/spell-icon-prompts.md) | Image-model prompts for the icons of the 36 most common spells, one sheet a school |
+| [artifact-icon-prompts.md](content/prompts/artifact-icon-prompts.md) | Image-model prompts for the icons of all 115 artifacts (combinations with their parts, set pieces together), the slot glyphs and the paper doll |
 | [creature-icon-prompts.md](content/prompts/creature-icon-prompts.md) | Image-model prompts for the portraits of all creatures, one file a faction in `creature-icons/`, and their backdrops |
 | [editor-icon-prompts.md](content/prompts/editor-icon-prompts.md) | Image-model prompts for the map and template editor icons: tools, commands, panel tabs, tool options, template zones and connections |
 | [hero-town-icon-prompts.md](content/prompts/hero-town-icon-prompts.md) | Image-model prompts for the hero portraits |

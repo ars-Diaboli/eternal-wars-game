@@ -9,6 +9,30 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Terrain pictures repeat every 8 tiles on the adventure map, was 16 (ADR-415, 2026-11-29): smaller, more detailed ground.
+- Artifact icons drawn (2026-11-29): all 117 `icon_artifact_<id>.png` cut from sheets 1 to 24 of artifact-icon-prompts.md into
+  `textures/ui/artifacts/`, so the tiles show them instead of initials; with the nine slot glyphs and the paper doll's figure (`doll.png`).
+- The Angelic Alliance has five pieces (ADR-414, 2026-11-29): Seraph's Helm and Breastplate of the Vow added (Head, Body), the relic
+  now blocks four slots; its prompt sheet is 2 × 3.
+- Artifact icon prompts written (2026-11-29): [artifact-icon-prompts.md](../docs/content/prompts/artifact-icon-prompts.md), 24 sheets
+  for the 117 artifacts (each combination's parts with its relic on one sheet, the set pieces together, the rest by slot), two sheets
+  of slot glyphs and the paper doll's figure; not generated yet.
+- Necropolis and Inferno heroes drawn (2026-11-29): the five sheets of each generated from the current prompts and cut into
+  `textures/ui/heroes/`.
+- Dungeon heroes reworked and drawn (ADR-413, 2026-11-29): the troglodytes as eyeless half-human cave-folk instead of lizards, the
+  minotaurs all bulls (Zesrin), four women (Nethra and Ghaunis now men), Mages 1–4 redone whole; the five sheets generated and cut
+  into `textures/ui/heroes/`. Ilphar (sheet Mages 5–8) still came out as a spiny lizard and needs that sheet again.
+- Stronghold heroes recast and drawn (ADR-412, 2026-11-28): six orcs, six humans, two goblins, two centaurs (Urzog a steppe rider),
+  two ogres, a harpy and a cyclops, five of them women; the five sheets generated and cut into `textures/ui/heroes/`.
+- Conflux heroes recast and drawn (ADR-411, 2026-11-28): seven elementals drawn like their creature portraits (Orrath earth, Ignar
+  fire, Maerin void, Ilumiel energy, Kalderon magic, Vaeyra storm, Hrimnar ice) and the female djinn Zephra; both sheets generated and
+  cut into `textures/ui/heroes/`.
+- Dragon Utopia heroes recast and drawn (ADR-410, 2026-11-28): five menacing dragons (Vharos, Seravyn, Nymeriss, Ruvak, Morvayne), two
+  hornless humans with scaled cheeks (the wizard Solvaric, the scout Kaira Ashwing) and a hornless dwarf (Garundar); both sheets
+  generated and cut into `textures/ui/heroes/`.
+- Puzzle map pictures regenerated (2026-11-28): all eight faction pictures and the frame replaced from the reworked
+  [puzzle-map-prompts.md](../docs/content/prompts/puzzle-map-prompts.md), now one whole prompt per picture and a frame prompt of its
+  own (`NEG-PUZZLE-FRAME`); Haven now shows the sun banner its prompt asks for.
 - Dragon Utopia portraits from the paired sheets U2–U5 and the backdrop cut (2026-11-28): the wingless dragonyte and the dark
   purple faerie dragon (ADR-409), the red, green, azure and gold dragons and the darker, high-contrast black dragon (ADR-408, U5's
   right take) redone; U1 (haspids) is not regenerated yet.

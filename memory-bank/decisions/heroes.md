@@ -17,9 +17,13 @@
 | [107](#adr-107-rarer-specialties-the-hero-8-proposals-for-now-2026-10-30) | Rarer specialties: the HERO-8 proposals, for now (2026-10-30) | accepted |
 | [298](#adr-298-campaign-heroes-more-varied-portraits-about-a-third-women-owner-2026-11-22) | Campaign heroes, more varied portraits, about a third women (owner, 2026-11-22) | implemented |
 | [303](#adr-303-academy-heroes-three-dwarves-five-djinn-a-naga-and-a-golem-owner-adr-298-2026-11-22) | Academy heroes: three dwarves, five djinn, a naga and a golem (owner, ADR-298, 2026-11-22) | implemented |
-| [305](#adr-305-dungeon-heroes-four-minotaurs-three-troglodytes-a-medusa-and-two-humans-owner-adr-298-adr-303-2026-11-23) | Dungeon heroes: four minotaurs, three troglodytes, a medusa and two humans (owner, ADR-298, ADR-303, 2026-11-23) | implemented |
+| [305](#adr-305-dungeon-heroes-four-minotaurs-three-troglodytes-a-medusa-and-two-humans-owner-adr-298-adr-303-2026-11-23) | Dungeon heroes: four minotaurs, three troglodytes, a medusa and two humans (owner, ADR-298, ADR-303, 2026-11-23) | implemented; partly superseded by ADR-413 |
 | [307](#adr-307-necropolis-heroes-three-humans-four-liches-six-vampires-a-ghost-a-wraith-and-five-other-dead-owner-adr-298-adr-303-2026-11-23) | Necropolis heroes: three humans, four liches, six vampires, a ghost, a wraith and five other dead (owner, ADR-298, ADR-303, 2026-11-23) | implemented |
 | [407](#adr-407-the-hero-and-exchange-screens-the-owners-answers-to-hxs-1--hxs-12-dismissing-a-hero-artifact-rarity-tints-owner-2026-11-28) | The hero and exchange screens: the owner's answers to HXS-1 … HXS-12, dismissing a hero, artifact rarity tints (owner, 2026-11-28) | accepted |
+| [410](#adr-410-dragon-utopia-heroes-five-dragons-two-humans-and-a-dwarf-owner-adr-298-2026-11-28) | Dragon Utopia heroes: five dragons, two humans and a dwarf (owner, ADR-298, 2026-11-28) | accepted |
+| [411](#adr-411-conflux-heroes-seven-elementals-one-of-each-kind-and-a-djinn-owner-adr-298-2026-11-28) | Conflux heroes: seven elementals, one of each kind, and a djinn (owner, ADR-298, 2026-11-28) | accepted |
+| [412](#adr-412-stronghold-heroes-six-orcs-six-humans-two-goblins-two-centaurs-two-ogres-a-harpy-and-a-cyclops-owner-adr-298-adr-303-2026-11-28) | Stronghold heroes: six orcs, six humans, two goblins, two centaurs, two ogres, a harpy and a cyclops (owner, ADR-298, ADR-303, 2026-11-28) | accepted |
+| [413](#adr-413-dungeon-heroes-troglodytes-as-eyeless-cave-folk-male-minotaurs-four-women-owner-adr-305-2026-11-28) | Dungeon heroes: troglodytes as eyeless cave-folk, male minotaurs, four women (owner, ADR-305, 2026-11-28) | accepted |
 
 
 ### ADR-048: Heroes, skills and levels
@@ -355,7 +359,7 @@ once the roster is play-tested. **Nothing implemented.**
   are rewritten; regenerate the five Academy sheets. [hero-roster.md](../../docs/content/hero-roster.md) lists who is what.
 
 ### ADR-305: Dungeon heroes: four minotaurs, three troglodytes, a medusa and two humans (owner, ADR-298, ADR-303, 2026-11-23)
-**Status**: implemented.
+**Status**: implemented; partly superseded by ADR-413 (the troglodytes' look, Nethra a man, four women).
 
 - **Owner**: like the Academy (ADR-303) and the classic game, the Dungeon is not all dark elves: two humans, four minotaurs, three
   troglodytes, one medusa, the rest dark elves.
@@ -401,3 +405,63 @@ built (2026-11-28).
 - **Artifact rarity tints** (HXS-13, owner; as in Diablo II): every artifact tile and name in its rarity's colour: minor **blue**,
   major **yellow**, relic (the tier, an assembled relic, the Grail) **orange**, a set's piece **green** whatever its tier. A corner mark
   per rarity, so colour is not the only cue. Presentation only, no rule.
+
+### ADR-410: Dragon Utopia heroes: five dragons, two humans and a dwarf (owner, ADR-298, 2026-11-28)
+**Status**: accepted.
+
+- **Owner**: Dragon Utopia's campaign heroes are not all dragon-blooded humans: five dragons, two humans and one dwarf. The humans and
+  the dwarf have no horns; the humans keep the patches of scales on their cheeks the first portraits gave them. The dragons look
+  menacing.
+- **Who**: dragons Vharos (an old azure dragon), Seravyn (green), Nymeriss (dark purple, violet frills behind the jaw), Ruvak (red)
+  and Morvayne (black, as dark and high-contrast as the black dragon's portrait, ADR-408); the humans Solvaric (a wizard, gold cheek
+  scales) and Kaira Ashwing (a scout, copper cheek scales like freckles); the dwarf Garundar, scaleless, in a grey dragon-scale
+  collar.
+- **Data**: names, ids, classes, specialties, skills, stats and preferred creatures are unchanged.
+- **Prompts**: a dragon is a real dragon's head and the top of its neck, never a human face, as large in its cell as a hero's face,
+  menacing without baring its teeth (the jaws closed, a cold stare under lowered brow ridges, the head low and thrust forward),
+  without smoke, steam or vapour; the first sheet holds four dragons, the second Morvayne, the humans and the dwarf; regenerate both
+  Dragon Utopia sheets. [hero-roster.md](../../docs/content/hero-roster.md) lists who is what.
+
+### ADR-411: Conflux heroes: seven elementals, one of each kind, and a djinn (owner, ADR-298, 2026-11-28)
+**Status**: accepted.
+
+- **Owner**: the Conflux heroes are elementals, one for each elemental (storm, ice, fire, earth, magic, void, energy), and one female
+  djinn.
+- **Who**: Orrath the earth elemental, Zephra the djinn, Ignar the fire elemental, Maerin the void elemental, Ilumiel the energy
+  elemental, Kalderon the magic elemental, Vaeyra the storm elemental, Hrimnar the ice elemental.
+- **Data**: names, ids, classes, specialties, skills, stats and preferred creatures are unchanged (Maerin keeps the water spirit).
+- **Prompts**: an elemental is the same being as its Conflux creature portrait (ADR-403 to ADR-406), its head and shoulders, never a
+  human face, at most two glowing hollows for eyes (the magic elemental its closed silver helm), with a collar of metal and crystal as
+  the hero's mark and nothing floating around it; the djinn is half human like the Academy's djinn; regenerate both Conflux sheets.
+  [hero-roster.md](../../docs/content/hero-roster.md) lists who is what.
+
+### ADR-412: Stronghold heroes: six orcs, six humans, two goblins, two centaurs, two ogres, a harpy and a cyclops (owner, ADR-298, ADR-303, 2026-11-28)
+**Status**: accepted.
+
+- **Owner**: like the Academy (ADR-303) and the Dungeon (ADR-305), the Stronghold is not all orcs: 2 goblins, 6 orcs, 2 centaurs, 1
+  harpy, 2 ogres, 1 cyclops and 6 humans, and only five women.
+- **Who**: orcs Thrak, Kragash, Zhakar, Mograth, Ashka and Gorthak Ironjaw; goblins Grukk and Snikket; centaurs Urzog and Yazna; the
+  harpy Mazga; ogres Kurgh and Uthgar; the cyclops Durgash (grey, one eye, ADR-391); humans Borka, Shara, Ugra, Vrolk, Nazgra and
+  Sakra. The women are Mazga, Shara, Yazna, Ashka and Sakra; Ugra, an old woman before, is now an old man.
+- **Data**: names, ids, classes, specialties, skills, stats and preferred creatures are unchanged, so random maps do not change.
+- **Prompts**: the Stronghold line names the peoples (centaurs from the chest up, the harpy a woman's face with feathered hair and
+  wing tops); twelve cells are rewritten, Urzog a steppe rider (broad flat face, high cheekbones, narrow eyes, a drooping moustache,
+  braids, a pointed fur-trimmed helmet with a horse-tail plume), Kurgh without his floating flame and Ashka no longer howling with her
+  head thrown back; regenerate the five Stronghold sheets. [hero-roster.md](../../docs/content/hero-roster.md) lists who is what.
+
+### ADR-413: Dungeon heroes: troglodytes as eyeless cave-folk, male minotaurs, four women (owner, ADR-305, 2026-11-28)
+**Status**: accepted.
+
+- **Owner**: rework the troglodytes, who came out as eyeless lizards; no female minotaurs; fewer women.
+- **Troglodytes**: Vaelrith, Nethra and Ilphar are pale hairless cave-folk, half human and not lizards: a human-shaped face with a
+  heavy brow, smooth skin over empty eye sockets, slit nostrils, a wide mouth of small pointed teeth, large bat-like ears, mottled
+  grey-blue skin, no scales and no snout. The troglodyte creature keeps its own look.
+- **Minotaurs**: always bulls, never cows; Zesrin, who came out cow-like, is a young bull with a heavy masculine head.
+- **Women**: four of the twenty: Ilvara, Vhaeris, Phyrra and Seyrissa. Nethra (the troglodyte seer) and Ghaunis (now an old dark elf
+  with a thin beard, without the shadow smoke) are men.
+- **Second take** (sheet Mages 1–4 redone whole): Nethra without the veil, bald, his eyelessness plain at once and his face less
+  human; Sabal and Ghaunis plainly elven (long angular faces, slate-blue or ash-grey skin, white hair), not humans with pointed ears;
+  Zesrin a fierce young bull (a broad brow and forelock, a deep blunt muzzle, a humped neck, wide horns, no earring).
+- **Data**: names, ids, classes, specialties, skills, stats and preferred creatures are unchanged.
+- **Prompts**: the Dungeon line and five cells rewritten; regenerate the sheets Warriors 1–4, Mages 1–4 and Mages 5–8.
+  [hero-roster.md](../../docs/content/hero-roster.md) lists who is what.

@@ -7,7 +7,8 @@ Three rules carry every prompt (ADR-244):
    Two terrains that differ only in a few details are a failed result, however good each looks alone.
 2. **Rich, saturated, fairly bright colour in the texture.** The game's light, fog and grading make the dim mood and can always take
    colour away; a faded texture cannot be made to read again.
-3. **The real scale of the map**: one texture covers about **30 × 30 m** of ground on the adventure map (a tile is about 2 m).
+3. **The real scale of the map**: one texture is painted as about **30 × 30 m** of ground; the adventure map lays it over 8 × 8
+   tiles (ADR-415), so it reads finer there than life size.
    Plants read as dense masses and clumps, never as single big leaves or blades.
 
 ## Use a prompt
@@ -94,7 +95,7 @@ none or almost none. Grey stones scattered on every ground are what made the fir
   pattern (one big skull, one odd stone, one dark puddle are the usual giveaways).
 - **Straight top-down, orthographic**: no perspective, no horizon, no cast shadows, no baked highlight or specular glint, no vignette.
   Soft ambient occlusion in crevices only. **Evenly lit, no large-scale gradient**: the game adds its own broad light and dark patches.
-- **Sizes**: adventure map **2048 px** (the game uses a 1024 px layer, so one tile gets about 64 px: a feature that should read must span
+- **Sizes**: adventure map **2048 px** (the game uses a 1024 px layer, so one tile gets about 128 px: a feature that should read must span
   several pixels); battlefield **2048 px**, or 4096 px for the closest terrains (grass, dirt, sand) *(proposal)*.
 - **Real-world scale**: adventure map about **30 × 30 m**, battlefield about **12 × 12 m**. A result in which one plant is as large as a
   tenth of the picture is at the wrong scale.

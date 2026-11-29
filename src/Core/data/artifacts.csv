@@ -78,6 +78,8 @@ everpouring-vial-of-mercury,Everpouring Vial of Mercury,Misc,Major,,income mercu
 sword-of-judgement,Sword of Judgement,Weapon,Major,,attack 4; morale 1,Haven forged it to judge the dead; it has never found one innocent. A piece of the Angelic Alliance
 lions-shield-of-courage,Lion's Shield of Courage,Shield,Major,,defense 4; morale 1,"the lion on it was painted over a dragon, and over something older under that. A piece of the Angelic Alliance"
 celestial-necklace-of-bliss,Celestial Necklace of Bliss,Neck,Major,,spell-power 2; knowledge 2,"strung with the last light of the sun, which is why the sun is dimmer. A piece of the Angelic Alliance"
+seraphs-helm,Seraph's Helm,Head,Major,,knowledge 2; luck 1,"the wings were a seraph's, given at the oath; they still stir when bells ring. A piece of the Angelic Alliance"
+breastplate-of-the-vow,Breastplate of the Vow,Body,Major,,defense 2; spell-power 2,"each angel of the oath struck one rivet into it; no two counts agree. A piece of the Angelic Alliance"
 orb-of-the-firmament,Orb of the Firmament,Misc,Major,,element-power air 25,"the Firstborn made one for each of the four things the world is made of, and do not say what the fifth would be"
 orb-of-silt,Orb of Silt,Misc,Major,,element-power earth 25,"the Firstborn made one for each of the four things the world is made of, and do not say what the fifth would be"
 orb-of-tempestuous-fire,Orb of Tempestuous Fire,Misc,Major,,element-power fire 25,"the Firstborn made one for each of the four things the world is made of, and do not say what the fifth would be"
@@ -106,7 +108,7 @@ shackles-of-war,Shackles of War,Misc,Relic,,no-retreat,"the chieftain who wore a
 elixir-of-life,Elixir of Life,Misc,Relic,,creature-health 10,"the Sylvan brewed it once, for a war they then did not have to fight. Assembled",vial-of-lifeblood; ring-of-vitality; ring-of-life
 ring-of-the-magi,Ring of the Magi,Ring,Relic,,spell-power 3,"the Academy's first chancellor wore it, and every chancellor since has claimed to. Assembled",ring-of-conjuring; collar-of-conjuring; cape-of-conjuring
 cornucopia,Cornucopia,Misc,Relic,,income crystal 2; income sulfur 2; income mercury 2,"a horn of the Firstborn's last harvest; it gives until the giver is forgotten. Assembled",everpouring-vial-of-mercury; everflowing-crystal-cloak; eversmoking-ring-of-sulfur
-angelic-alliance,Angelic Alliance,Weapon,Relic,,attack 2; defense 2; spell-power 2; knowledge 2; no-faction-penalty,"Haven's last oath, sworn by angels who have not been seen since. Assembled",sword-of-judgement; lions-shield-of-courage; celestial-necklace-of-bliss
+angelic-alliance,Angelic Alliance,Weapon,Relic,,attack 2; defense 2; spell-power 2; knowledge 2; no-faction-penalty,"Haven's last oath, sworn by angels who have not been seen since. Assembled",sword-of-judgement; lions-shield-of-courage; celestial-necklace-of-bliss; seraphs-helm; breastplate-of-the-vow
 undead-king-regalia,Regalia of the Undead King,Body,Relic,,necromancy 10,"the king was buried in three graves so he would not rise; he rose three times. Assembled",rib-cage; blackshard-of-the-dead-knight; skull-helmet
 bow-of-the-sharpshooter,Bow of the Sharpshooter,Weapon,Relic,,ranged-damage 15; battle-speed 1,"whoever holds it does not miss; the Sylvan say that is the curse. Assembled",bow-of-elven-cherrywood; bowstring-of-the-unicorns-mane; necklace-of-swiftness
 spell-scroll-1,Spell Scroll I,Misc,Minor,,scroll 1,"a level 1 spell, written when found. Academy copyists sell them by the dozen, and the good ones still smell of the lamp"

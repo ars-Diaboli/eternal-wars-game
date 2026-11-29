@@ -28,8 +28,8 @@ public partial class AdventureMapView : Node3D
     private const float RiverLift = 0.02f;
     private const string TextureFolder = "res://shared/textures/terrain/";
 
-    /// <summary>How many tiles one texture repeat covers (32 squares of the mesh; the shader hides the repeat, ADR-212).</summary>
-    private const float TilesPerTextureRepeat = 16f;
+    /// <summary>How many tiles one texture repeat covers (16 squares of the mesh; the shader hides the repeat, ADR-212, ADR-415).</summary>
+    private const float TilesPerTextureRepeat = 8f;
 
     /// <summary>How far the ground goes on past the map's edge, in tiles: past the fog's farthest shoreline.</summary>
     public const int ApronTiles = 4;

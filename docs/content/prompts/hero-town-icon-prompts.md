@@ -1059,23 +1059,25 @@ brows, mouth, age and skin tone, never one face with another hairstyle; every he
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
 heroes: the peoples of the deep, each as their cell says: dark elves (long pointed ears, skin from ash-grey to slate-blue and
-charcoal, hair from white to silver), minotaurs (huge bull-headed men with real bull's heads, muzzles, horns and short hide, nothing
-human in the face, shown from the chest up), troglodytes (hunched cave lizard-folk with flat wide snouts, smooth eyeless faces, pale
-grey scales and no hair), a medusa (a serpent-woman with living snakes for hair) and humans of the surface; each dressed in their own
-way; a faint violet glow on some. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square
-cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another cell. No grid
-lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to
-right, then bottom row: 1 Vaelrith, in three-quarter view facing left: a troglodyte warrior in his prime, a lean hunched lizard-man
-with a flat wide snout full of small sharp teeth, a smooth eyeless face, pale grey scales darker along the brow, a ridge of short
-spines over the skull, a harness of black leather and bone at the neck under a cloak of pale cave-lizard hide; 2 Zhaun, in
-three-quarter view facing right: a young male dark elf with a small sharp face, a pointed chin and darting violet eyes, slate-blue
-skin, short spiky white hair, a black scout's hood, a thin silver band across the brow; 3 Ilvara, in three-quarter view facing left,
-the chin lifted only a little, eyes just above level, the whole face clearly seen: a medusa, a serpent-woman with a broad strong face,
-high hard cheekbones, a wide thin-lipped mouth and cold yellow eyes with slit pupils, grey-olive skin turning to fine dark scales on
-the throat and shoulders, a crown of living hissing snakes instead of hair, a black leather collar with a silver snake clasp; 4
-Kharis, facing the viewer, the head tilted slightly: a massive minotaur warrior in his prime with a broad dark-brown bull's head, a
-heavy wet muzzle with a bronze ring through the nose, small dull red eyes, long curved horns capped with iron, a thick neck, a
-battered black steel gorget
+charcoal, hair from white to silver), minotaurs (huge bull-headed men, always bulls and never cows, with real bull's heads, muzzles,
+horns and short hide, nothing human in the face, shown from the chest up), troglodytes (pale hairless cave-folk, half human and not
+lizards: a human-shaped skull and face with a heavy brow, smooth skin grown over empty eye sockets so they have no eyes at all, a flat
+face with two slit nostrils and no nose ridge, a wide thin-lipped mouth of small pointed teeth, large ragged bat-like ears, mottled
+pale grey-blue skin, no scales and no snout), a medusa (a serpent-woman with living snakes for hair) and humans of the surface; each
+dressed in their own way; a faint violet glow on some. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its
+own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into
+another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons,
+top row left to right, then bottom row: 1 Vaelrith, in three-quarter view facing left: a troglodyte warrior in his prime, lean and
+hunched, a gaunt face with a heavy brow over smooth skin where the eyes should be, slit nostrils, a wide mouth of small pointed teeth
+set in a grim line, large ragged bat-like ears, mottled pale grey-blue skin with old scars, a harness of black leather and bone at the
+neck under a cloak of pale cave-lizard hide; 2 Zhaun, in three-quarter view facing right: a young male dark elf with a small sharp
+face, a pointed chin and darting violet eyes, slate-blue skin, short spiky white hair, a black scout's hood, a thin silver band across
+the brow; 3 Ilvara, in three-quarter view facing left, the chin lifted only a little, eyes just above level, the whole face clearly
+seen: a medusa, a serpent-woman with a broad strong face, high hard cheekbones, a wide thin-lipped mouth and cold yellow eyes with
+slit pupils, grey-olive skin turning to fine dark scales on the throat and shoulders, a crown of living hissing snakes instead of
+hair, a black leather collar with a silver snake clasp; 4 Kharis, facing the viewer, the head tilted slightly: a massive minotaur
+warrior in his prime with a broad dark-brown bull's head, a heavy wet muzzle with a bronze ring through the nose, small dull red eyes,
+long curved horns capped with iron, a thick neck, a battered black steel gorget
 ```
 
 | # | File |
@@ -1101,20 +1103,23 @@ brows, mouth, age and skin tone, never one face with another hairstyle; every he
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
 heroes: the peoples of the deep, each as their cell says: dark elves (long pointed ears, skin from ash-grey to slate-blue and
-charcoal, hair from white to silver), minotaurs (huge bull-headed men with real bull's heads, muzzles, horns and short hide, nothing
-human in the face, shown from the chest up), troglodytes (hunched cave lizard-folk with flat wide snouts, smooth eyeless faces, pale
-grey scales and no hair), a medusa (a serpent-woman with living snakes for hair) and humans of the surface; each dressed in their own
-way; a faint violet glow on some. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square
-cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another cell. No grid
-lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to
-right, then bottom row: 1 Shyrran, in three-quarter view facing right: a male dark elf rider with a lean wolfish face, a hooked nose,
-a long scar down one cheek and silver eyes, blue-grey skin, white hair in a long braid, armour of black lizard scales at the neck; 2
-Vorn, in three-quarter view facing right, the chin lifted only a little, eyes just above level, the whole face clearly seen: a heavy
-old minotaur with a grizzled grey-black bull's head, a scarred sagging muzzle, a cold heavy-lidded stare and small gold eyes, thick
-horns hung with gold rings, heavy gold rings in both ears and a broad gold collar; 3 Lyrthas, looking straight at the viewer: a male
-dark elf with an angular cruel face, thin lips, a long sharp nose and pale violet eyes, dark slate skin, silver hair shaved on one
-side, a helm plume shaped like a scorpion's tail; 4 Xundar, turned slightly to the left: an old male dark elf with a gaunt lined face,
-a bent nose, one milky eye and one violet eye, grey skin, a long thin white beard, an amulet of one great violet eye at the throat
+charcoal, hair from white to silver), minotaurs (huge bull-headed men, always bulls and never cows, with real bull's heads, muzzles,
+horns and short hide, nothing human in the face, shown from the chest up), troglodytes (pale hairless cave-folk, half human and not
+lizards: a human-shaped skull and face with a heavy brow, smooth skin grown over empty eye sockets so they have no eyes at all, a flat
+face with two slit nostrils and no nose ridge, a wide thin-lipped mouth of small pointed teeth, large ragged bat-like ears, mottled
+pale grey-blue skin, no scales and no snout), a medusa (a serpent-woman with living snakes for hair) and humans of the surface; each
+dressed in their own way; a faint violet glow on some. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its
+own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into
+another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons,
+top row left to right, then bottom row: 1 Shyrran, in three-quarter view facing right: a male dark elf rider with a lean wolfish face,
+a hooked nose, a long scar down one cheek and silver eyes, blue-grey skin, white hair in a long braid, armour of black lizard scales
+at the neck; 2 Vorn, in three-quarter view facing right, the chin lifted only a little, eyes just above level, the whole face clearly
+seen: a heavy old minotaur with a grizzled grey-black bull's head, a scarred sagging muzzle, a cold heavy-lidded stare and small gold
+eyes, thick horns hung with gold rings, heavy gold rings in both ears and a broad gold collar; 3 Lyrthas, looking straight at the
+viewer: a male dark elf with an angular cruel face, thin lips, a long sharp nose and pale violet eyes, dark slate skin, silver hair
+shaved on one side, a helm plume shaped like a scorpion's tail; 4 Xundar, turned slightly to the left: an old male dark elf with a
+gaunt lined face, a bent nose, one milky eye and one violet eye, grey skin, a long thin white beard, an amulet of one great violet eye
+at the throat
 ```
 
 | # | File |
@@ -1140,21 +1145,29 @@ brows, mouth, age and skin tone, never one face with another hairstyle; every he
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
 heroes: the peoples of the deep, each as their cell says: dark elves (long pointed ears, skin from ash-grey to slate-blue and
-charcoal, hair from white to silver), minotaurs (huge bull-headed men with real bull's heads, muzzles, horns and short hide, nothing
-human in the face, shown from the chest up), troglodytes (hunched cave lizard-folk with flat wide snouts, smooth eyeless faces, pale
-grey scales and no hair), a medusa (a serpent-woman with living snakes for hair) and humans of the surface; each dressed in their own
-way; a faint violet glow on some. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square
-cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another cell. No grid
-lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to
-right, then bottom row: 1 Nethra, in three-quarter view facing left, the chin lifted only a little, eyes just above level, the whole
-face clearly seen: a female troglodyte seer, slight and hunched, with a narrow lizard snout, a smooth eyeless face half under a sheer
-black veil, pale ash-grey scales with a faint pearly sheen, thin violet runes painted down the snout, strings of silver wire and bone
-beads at the throat; 2 Sabal, facing the viewer, the head tilted slightly: a male dark elf with a broad smooth face, a wide flat nose
-and narrow amber eyes, deep charcoal skin, a shaved head, violet tattoos glowing along the jaw; 3 Ghaunis, turned slightly to the
-left: a female dark elf in her later years with a gaunt narrow face, hollow cheeks and pale lilac eyes, ash-grey skin, long ragged
-white hair, half the face wrapped in drifting shadow smoke; 4 Zesrin, in three-quarter view facing right, eyes on the viewer: a young
-minotaur shaman with a narrow reddish-brown bull's head, short new horns painted with violet sigils, large dark violet eyes, a silver
-ring through one ear, a deep red silk collar
+charcoal, hair from white to silver), minotaurs (huge bull-headed men, always bulls and never cows, with real bull's heads, muzzles,
+horns and short hide, nothing human in the face, shown from the chest up), troglodytes (pale hairless cave-folk, half human and not
+lizards: a human-shaped skull and face with a heavy brow, smooth skin grown over empty eye sockets so they have no eyes at all, a flat
+face with two slit nostrils and no nose ridge, a wide thin-lipped mouth of small pointed teeth, large ragged bat-like ears, mottled
+pale grey-blue skin, no scales and no snout), a medusa (a serpent-woman with living snakes for hair) and humans of the surface; each
+dressed in their own way; a faint violet glow on some. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its
+own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into
+another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons,
+top row left to right, then bottom row: 1 Nethra, in three-quarter view facing left, the chin lifted only a little, eyes just above
+level, the whole face clearly seen: a male troglodyte seer, small and stooped, a bald domed skull, a broad flat face less human than a
+man's, smooth pale skin stretched over sunken empty eye sockets so plainly that the eyelessness reads at once, no veil and nothing
+over the face, slit nostrils and no nose ridge, a wide lipless mouth with the tips of small pointed teeth showing, huge thin bat-like
+ears, mottled grey-blue skin with fine dark veins showing through, thin violet runes painted across the brow, strings of bone beads at
+the throat, a collar of grey cave-lizard hide; 2 Sabal, facing the viewer, the head tilted slightly: a male dark elf, plainly elven
+and not a human with pointed ears: a long angular face, high sharp cheekbones, a narrow straight nose, thin lips and narrow amber
+eyes, deep slate-blue skin, long white hair drawn back into a high tail, long pointed ears, violet tattoos glowing along the jaw, a
+high collar of deep purple brocade; 3 Ghaunis, turned slightly to the left: an old male dark elf, plainly elven: a long gaunt angular
+face, sharp high cheekbones, a thin hooked nose and pale lilac eyes under heavy lids, ash-grey skin finely lined with age, long
+straight white hair, a thin forked white beard, long pointed ears, a high collar of black spider silk with a silver spider clasp; 4
+Zesrin, in three-quarter view facing right, eyes on the viewer: a young minotaur shaman, a fierce young bull, nothing like a cow: a
+massive heavy bull's head with a broad flat brow and a curly dark forelock, a deep blunt muzzle with wide flared nostrils, a heavy
+jaw, a thick muscular neck rising into a hump, thick horns spreading wide to the sides painted with violet sigils, small dark eyes
+glaring under a heavy brow, short dark red-brown hide, no earrings, a deep red silk collar
 ```
 
 | # | File |
@@ -1180,21 +1193,23 @@ brows, mouth, age and skin tone, never one face with another hairstyle; every he
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
 heroes: the peoples of the deep, each as their cell says: dark elves (long pointed ears, skin from ash-grey to slate-blue and
-charcoal, hair from white to silver), minotaurs (huge bull-headed men with real bull's heads, muzzles, horns and short hide, nothing
-human in the face, shown from the chest up), troglodytes (hunched cave lizard-folk with flat wide snouts, smooth eyeless faces, pale
-grey scales and no hair), a medusa (a serpent-woman with living snakes for hair) and humans of the surface; each dressed in their own
-way; a faint violet glow on some. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square
-cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another cell. No grid
-lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to
-right, then bottom row: 1 Dryel, looking straight at the viewer: a human man of the surface in his forties with a long grief-worn
-face, drooping dark eyes shedding violet tears and a thin black beard, pale sickly skin, lank black hair, a black mourning collar; 2
-Vhaeris, in three-quarter view facing left: a female dark-elf high priestess with a long narrow face, a sharp chin and cold white
-eyes, slate-black skin, long white hair under a tall silver headdress like spider legs; 3 Phyrra, in three-quarter view facing right,
-eyes on the viewer: a young female dark elf with a wild angular face, a wide grin and crackling bright violet eyes, light ash skin,
-long white hair lifting in the air, black lightning crackling about her head; 4 Ilphar, in three-quarter view facing right, the chin
-lifted only a little, eyes just above level, the whole face clearly seen: an old troglodyte with a broad blunt snout, deep wrinkles
-across the smooth eyeless face, mottled grey scales, a crest of worn broken spines, a bald scarred skull, an amulet of many small
-glass eyes
+charcoal, hair from white to silver), minotaurs (huge bull-headed men, always bulls and never cows, with real bull's heads, muzzles,
+horns and short hide, nothing human in the face, shown from the chest up), troglodytes (pale hairless cave-folk, half human and not
+lizards: a human-shaped skull and face with a heavy brow, smooth skin grown over empty eye sockets so they have no eyes at all, a flat
+face with two slit nostrils and no nose ridge, a wide thin-lipped mouth of small pointed teeth, large ragged bat-like ears, mottled
+pale grey-blue skin, no scales and no snout), a medusa (a serpent-woman with living snakes for hair) and humans of the surface; each
+dressed in their own way; a faint violet glow on some. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its
+own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into
+another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons,
+top row left to right, then bottom row: 1 Dryel, looking straight at the viewer: a human man of the surface in his forties with a long
+grief-worn face, drooping dark eyes shedding violet tears and a thin black beard, pale sickly skin, lank black hair, a black mourning
+collar; 2 Vhaeris, in three-quarter view facing left: a female dark-elf high priestess with a long narrow face, a sharp chin and cold
+white eyes, slate-black skin, long white hair under a tall silver headdress like spider legs; 3 Phyrra, in three-quarter view facing
+right, eyes on the viewer: a young female dark elf with a wild angular face, a wide grin and crackling bright violet eyes, light ash
+skin, long white hair lifting in the air, black lightning crackling about her head; 4 Ilphar, in three-quarter view facing right, the
+chin lifted only a little, eyes just above level, the whole face clearly seen: an old troglodyte with a broad blunt face, deep
+wrinkles across the smooth eyeless face, a heavy sagging brow, slit nostrils, mottled grey skin with liver spots, large torn bat-like
+ears, a bald scarred skull, an amulet of many small glass eyes
 ```
 
 | # | File |
@@ -1220,21 +1235,23 @@ brows, mouth, age and skin tone, never one face with another hairstyle; every he
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
 heroes: the peoples of the deep, each as their cell says: dark elves (long pointed ears, skin from ash-grey to slate-blue and
-charcoal, hair from white to silver), minotaurs (huge bull-headed men with real bull's heads, muzzles, horns and short hide, nothing
-human in the face, shown from the chest up), troglodytes (hunched cave lizard-folk with flat wide snouts, smooth eyeless faces, pale
-grey scales and no hair), a medusa (a serpent-woman with living snakes for hair) and humans of the surface; each dressed in their own
-way; a faint violet glow on some. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square
-cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another cell. No grid
-lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to
-right, then bottom row: 1 Malaroth, in three-quarter view facing left: a towering old minotaur lord with a massive coal-black bull's
-head, a scar across the muzzle, deep-set red eyes, a grey-flecked mane down the neck, one horn broken short and capped with silver, a
-collar of black horn plates; 2 Seyrissa, in three-quarter view facing right, eyes on the viewer: a female dark elf with a small round
-face, a snub nose, full lips and a row of tiny silver studs above each brow, deep violet-grey skin, white hair in two thick braids, a
-high collar of black spider silk; 3 Kaelvorn, in three-quarter view facing left, the chin lifted only a little, eyes just above level,
-the whole face clearly seen: a human mercenary of the surface in his forties with a rugged square face, a broken nose, grey stubble
-and one milky scarred eye, tanned weathered skin, short dark hair, a weathered brown leather coat; 4 Ozrael, facing the viewer, the
-head tilted slightly: a very old male dark elf with a long skeletal face, a beak nose and white sightless eyes, papery grey skin, long
-thin white hair, a hood of dark green velvet
+charcoal, hair from white to silver), minotaurs (huge bull-headed men, always bulls and never cows, with real bull's heads, muzzles,
+horns and short hide, nothing human in the face, shown from the chest up), troglodytes (pale hairless cave-folk, half human and not
+lizards: a human-shaped skull and face with a heavy brow, smooth skin grown over empty eye sockets so they have no eyes at all, a flat
+face with two slit nostrils and no nose ridge, a wide thin-lipped mouth of small pointed teeth, large ragged bat-like ears, mottled
+pale grey-blue skin, no scales and no snout), a medusa (a serpent-woman with living snakes for hair) and humans of the surface; each
+dressed in their own way; a faint violet glow on some. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its
+own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into
+another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons,
+top row left to right, then bottom row: 1 Malaroth, in three-quarter view facing left: a towering old minotaur lord with a massive
+coal-black bull's head, a scar across the muzzle, deep-set red eyes, a grey-flecked mane down the neck, one horn broken short and
+capped with silver, a collar of black horn plates; 2 Seyrissa, in three-quarter view facing right, eyes on the viewer: a female dark
+elf with a small round face, a snub nose, full lips and a row of tiny silver studs above each brow, deep violet-grey skin, white hair
+in two thick braids, a high collar of black spider silk; 3 Kaelvorn, in three-quarter view facing left, the chin lifted only a little,
+eyes just above level, the whole face clearly seen: a human mercenary of the surface in his forties with a rugged square face, a
+broken nose, grey stubble and one milky scarred eye, tanned weathered skin, short dark hair, a weathered brown leather coat; 4 Ozrael,
+facing the viewer, the head tilted slightly: a very old male dark elf with a long skeletal face, a beak nose and white sightless eyes,
+papery grey skin, long thin white hair, a hood of dark green velvet
 ```
 
 | # | File |
@@ -1261,18 +1278,24 @@ the figure set apart by value contrast, no drawn outline. Every face a different
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
-Stronghold heroes: orc, goblin and ogre clan leaders, tusks, skin from grey-green and olive to brown and ash, hide, bone, scrap iron,
-feathers and war paint, each in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own
-equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another
-cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row
-left to right, then bottom row: 1 Grukk, in three-quarter view facing right: a scarred goblin chieftain with a pinched triangular
-face, huge bat ears, a long warty nose and beady yellow eyes, mottled yellow-green skin, a dented iron helmet too big for the head; 2
-Mazga, in three-quarter view facing right, the chin lifted only a little, eyes just above level, the whole face clearly seen: a female
-orc with a broad flat face, short tusks, a pierced nose and keen amber eyes, olive skin, long black hair under a headdress of harpy
-feathers, a flask of quicksilver on a cord at the neck; 3 Thrak, looking straight at the viewer: an orc with a long jaw, one broken
-tusk, a hooked nose and small black eyes, grey-green skin, a red-ochre hand print across the face, a shaved head with a black scalp
-lock; 4 Urzog, turned slightly to the left: an orc with a square heavy face, long tusks, a flat nose and calm brown eyes, dark brown
-skin, a horse-tail plume on an iron cap, a leather collar
+Stronghold heroes: the clans of the wastes, each as their cell says: orcs (tusks, skin from grey-green and olive to brown and ash),
+goblins (small, big-eared, yellow-green), ogres (huge brutish faces, short tusks), a grey cyclops (a single large eye in the middle of
+the forehead), centaurs (a human face and chest, shown from the chest up, the horse body out of the picture), a harpy (a woman's face,
+feathers in place of hair at the temples and neck, the tops of feathered wings at the shoulders) and human barbarians (weathered,
+sun-dark, scarred, no tusks); hide, bone, scrap iron, feathers and war paint, each in their own way. 4 separate icons arranged in a
+grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and
+with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1 Grukk, in three-quarter view facing
+right: a scarred goblin chieftain with a pinched triangular face, huge bat ears, a long warty nose and beady yellow eyes, mottled
+yellow-green skin, a dented iron helmet too big for the head; 2 Mazga, in three-quarter view facing right, the chin lifted only a
+little, eyes just above level, the whole face clearly seen: a female harpy, a woman's lean fierce face with a sharp nose and keen
+amber eyes, olive skin, long black hair turning into dark brown feathers at the temples and down the neck, the tops of brown feathered
+wings rising at the shoulders, a flask of quicksilver on a cord at the neck; 3 Thrak, looking straight at the viewer: an orc with a
+long jaw, one broken tusk, a hooked nose and small black eyes, grey-green skin, a red-ochre hand print across the face, a shaved head
+with a black scalp lock; 4 Urzog, turned slightly to the left: a male centaur, shown from the chest up, a rider of the open steppe: a
+broad flat face with high wide cheekbones, narrow dark eyes with heavy lids, a low flat nose bridge, a thin drooping black moustache
+and a small tuft on the chin, no tusks, warm tan wind-burnt skin, black hair in two long braids behind the ears, a pointed iron helmet
+with a fur-trimmed brim and a long horse-tail plume from its spike, a high collar of quilted leather
 ```
 
 | # | File |
@@ -1297,17 +1320,22 @@ the figure set apart by value contrast, no drawn outline. Every face a different
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
-Stronghold heroes: orc, goblin and ogre clan leaders, tusks, skin from grey-green and olive to brown and ash, hide, bone, scrap iron,
-feathers and war paint, each in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own
-equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another
-cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row
-left to right, then bottom row: 1 Borka, in three-quarter view facing left, the chin lifted only a little, eyes just above level, the
-whole face clearly seen: a huge half-ogre with a wide slab face, a flat nose, a jutting underbite and tiny eyes, pale grey-pink skin,
-a bald warty dome of a head; 2 Kragash, facing the viewer, the head tilted slightly: an orc with a long narrow face, gold teeth among
-the tusks, a scarred lip and narrow green eyes, ash-grey skin, a wolf-pelt hood with the wolf's head on top; 3 Shara, turned slightly
-to the left: a female orc with a lean angular face, small tusks, a hawk nose and eagle-sharp gold eyes, deep green skin, long black
-hair braided with giant roc feathers; 4 Durgash, in three-quarter view facing right: an orc with a massive scarred face, a leather eye
-patch, thick tusks and a broken nose, dark olive skin, a grey braided beard, a necklace of a giant's teeth
+Stronghold heroes: the clans of the wastes, each as their cell says: orcs (tusks, skin from grey-green and olive to brown and ash),
+goblins (small, big-eared, yellow-green), ogres (huge brutish faces, short tusks), a grey cyclops (a single large eye in the middle of
+the forehead), centaurs (a human face and chest, shown from the chest up, the horse body out of the picture), a harpy (a woman's face,
+feathers in place of hair at the temples and neck, the tops of feathered wings at the shoulders) and human barbarians (weathered,
+sun-dark, scarred, no tusks); hide, bone, scrap iron, feathers and war paint, each in their own way. 4 separate icons arranged in a
+grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and
+with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1 Borka, in three-quarter view facing left,
+the chin lifted only a little, eyes just above level, the whole face clearly seen: a huge human barbarian with a wide slab face, a
+flat broken nose, a jutting jaw and small eyes, pale weathered skin, a bald scarred head, a thick red beard, a collar of bear fur; 2
+Kragash, facing the viewer, the head tilted slightly: an orc with a long narrow face, gold teeth among the tusks, a scarred lip and
+narrow green eyes, ash-grey skin, a wolf-pelt hood with the wolf's head on top; 3 Shara, turned slightly to the left: a female human
+barbarian with a lean angular face, a hawk nose and eagle-sharp gold eyes, sun-dark bronze skin, long black hair braided with giant
+roc feathers; 4 Durgash, in three-quarter view facing right: a grey cyclops with a massive scarred face, a single large eye in the
+middle of the forehead under one heavy brow, a broken nose and a wide mouth of thick square teeth, rough grey skin, a bald head, a
+necklace of a giant's teeth
 ```
 
 | # | File |
@@ -1332,18 +1360,22 @@ the figure set apart by value contrast, no drawn outline. Every face a different
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
-Stronghold heroes: orc, goblin and ogre clan leaders, tusks, skin from grey-green and olive to brown and ash, hide, bone, scrap iron,
-feathers and war paint, each in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own
-equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another
-cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row
-left to right, then bottom row: 1 Ugra, looking straight at the viewer: an old female goblin shaman with a wizened tiny face, enormous
-drooping ears, a beak-like nose and milky eyes, wrinkled grey-yellow skin, long thin white hair, bone charms in the ears; 2 Zhakar, in
-three-quarter view facing left: a male orc shaman with a wide snarling face, a mouth open in a war cry, short tusks and wild red eyes,
-olive-brown skin, black war-paint stripes, a feathered cloak collar; 3 Mograth, in three-quarter view facing right: an orc shaman with
-a long sorrowful face, drooping tusks and deep-set black eyes, grey skin, a red-ochre painted face, a hood of smoked hide, a thread of
-smoke curling past; 4 Yazna, in three-quarter view facing right, the chin lifted only a little, eyes just above level, the whole face
-clearly seen: a female orc with a broad round face, small tusks, freckles and warm brown eyes, sandy brown skin, beaded braids, a
-horse-skull mask pushed up on the head
+Stronghold heroes: the clans of the wastes, each as their cell says: orcs (tusks, skin from grey-green and olive to brown and ash),
+goblins (small, big-eared, yellow-green), ogres (huge brutish faces, short tusks), a grey cyclops (a single large eye in the middle of
+the forehead), centaurs (a human face and chest, shown from the chest up, the horse body out of the picture), a harpy (a woman's face,
+feathers in place of hair at the temples and neck, the tops of feathered wings at the shoulders) and human barbarians (weathered,
+sun-dark, scarred, no tusks); hide, bone, scrap iron, feathers and war paint, each in their own way. 4 separate icons arranged in a
+grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and
+with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1 Ugra, looking straight at the viewer: an
+old male human shaman with a wizened narrow face, a beak-like nose and milky eyes, deeply wrinkled tanned skin, long thin white hair
+and a thin white beard, bone charms in the ears; 2 Zhakar, in three-quarter view facing left: a male orc shaman with a wide snarling
+face, a mouth open in a war cry, short tusks and wild red eyes, olive-brown skin, black war-paint stripes, a feathered cloak collar; 3
+Mograth, in three-quarter view facing right: an orc shaman with a long sorrowful face, drooping tusks and deep-set black eyes, grey
+skin, a red-ochre painted face, a hood of smoked hide, a thread of smoke curling past; 4 Yazna, in three-quarter view facing right,
+the chin lifted only a little, eyes just above level, the whole face clearly seen: a female centaur, shown from the chest up: a broad
+round human face with freckles and warm brown eyes, no tusks, sandy brown skin, long beaded braids, a horse-skull mask pushed up on
+the head
 ```
 
 | # | File |
@@ -1368,18 +1400,21 @@ the figure set apart by value contrast, no drawn outline. Every face a different
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
-Stronghold heroes: orc, goblin and ogre clan leaders, tusks, skin from grey-green and olive to brown and ash, hide, bone, scrap iron,
-feathers and war paint, each in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own
-equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another
-cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row
-left to right, then bottom row: 1 Kurgh, in three-quarter view facing left: a horned ogre shaman with a huge brutish face, a broad
-nose ring, small horns and little yellow eyes, blue-grey skin, a small flame floating beside the cheek; 2 Ashka, in three-quarter view
-facing right, eyes on the viewer: a female orc with a narrow wolfish face, a long nose, tusks and pale grey eyes, ash-grey skin, long
-grey hair, head tilted back howling, a wolf-tooth necklace and a black fur collar; 3 Vrolk, in three-quarter view facing left, the
-chin lifted only a little, eyes just above level, the whole face clearly seen: an orc with a gaunt hollow face, short tusks and stormy
-blue eyes, dark grey skin with white lightning marks painted on it, storm-grey feathers in the hair; 4 Nazgra, facing the viewer, the
-head tilted slightly: an old orc with a heavy creased face, a white beard, worn-down tusks and a third eye painted on the forehead,
-dark olive skin, a hood of bear fur
+Stronghold heroes: the clans of the wastes, each as their cell says: orcs (tusks, skin from grey-green and olive to brown and ash),
+goblins (small, big-eared, yellow-green), ogres (huge brutish faces, short tusks), a grey cyclops (a single large eye in the middle of
+the forehead), centaurs (a human face and chest, shown from the chest up, the horse body out of the picture), a harpy (a woman's face,
+feathers in place of hair at the temples and neck, the tops of feathered wings at the shoulders) and human barbarians (weathered,
+sun-dark, scarred, no tusks); hide, bone, scrap iron, feathers and war paint, each in their own way. 4 separate icons arranged in a
+grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and
+with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1 Kurgh, in three-quarter view facing left:
+an ogre shaman with a huge brutish face, a broad nose ring, short tusks and little yellow eyes, blue-grey skin, a bald head painted
+with ash runes; 2 Ashka, in three-quarter view facing right, eyes on the viewer: a female orc with a narrow wolfish face, a long nose,
+small tusks and pale grey eyes, ash-grey skin, long grey hair, a wolf-tooth necklace and a black fur collar; 3 Vrolk, in three-quarter
+view facing left, the chin lifted only a little, eyes just above level, the whole face clearly seen: a human storm shaman with a gaunt
+hollow face, a long thin nose and stormy blue eyes, pale weathered skin with white lightning marks painted on it, long dark hair with
+storm-grey feathers; 4 Nazgra, facing the viewer, the head tilted slightly: an old human seer with a heavy creased face, a long white
+beard and a third eye painted on the forehead, dark weathered skin, a hood of bear fur
 ```
 
 | # | File |
@@ -1404,18 +1439,21 @@ the figure set apart by value contrast, no drawn outline. Every face a different
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
-Stronghold heroes: orc, goblin and ogre clan leaders, tusks, skin from grey-green and olive to brown and ash, hide, bone, scrap iron,
-feathers and war paint, each in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own
-equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another
-cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row
-left to right, then bottom row: 1 Gorthak Ironjaw, in three-quarter view facing right, eyes on the viewer: an old orc warlord with a
-massive square face, an iron plate in place of the lower jaw, a long white braided moustache and deep-set fierce eyes, dark green
-skin, a crown of iron spikes and wolf fur; 2 Sakra, in three-quarter view facing right, the chin lifted only a little, eyes just above
-level, the whole face clearly seen: a young female orc with a long oval face, small tusks, a ring through the lip and bright blue
-eyes, grey-green skin painted with white spirals, long blue-dyed hair in a braided crest; 3 Snikket, looking straight at the viewer: a
-goblin with a narrow rat-like face, a long sharp nose, a sly grin with missing teeth and one torn ear, sickly green skin, a black
-leather hood; 4 Uthgar, turned slightly to the left: an ogre with a big lumpy face, a heavy brow, a single curled horn and clever
-small green eyes, reddish-brown skin, a battered wizard's blue hat
+Stronghold heroes: the clans of the wastes, each as their cell says: orcs (tusks, skin from grey-green and olive to brown and ash),
+goblins (small, big-eared, yellow-green), ogres (huge brutish faces, short tusks), a grey cyclops (a single large eye in the middle of
+the forehead), centaurs (a human face and chest, shown from the chest up, the horse body out of the picture), a harpy (a woman's face,
+feathers in place of hair at the temples and neck, the tops of feathered wings at the shoulders) and human barbarians (weathered,
+sun-dark, scarred, no tusks); hide, bone, scrap iron, feathers and war paint, each in their own way. 4 separate icons arranged in a
+grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and
+with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1 Gorthak Ironjaw, in three-quarter view
+facing right, eyes on the viewer: an old orc warlord with a massive square face, an iron plate in place of the lower jaw, a long white
+braided moustache and deep-set fierce eyes, dark green skin, a crown of iron spikes and wolf fur; 2 Sakra, in three-quarter view
+facing right, the chin lifted only a little, eyes just above level, the whole face clearly seen: a young female human with a long oval
+face, a ring through the lip and bright blue eyes, fair skin painted with white spirals, long blue-dyed hair in a braided crest; 3
+Snikket, looking straight at the viewer: a goblin with a narrow rat-like face, a long sharp nose, a sly grin with missing teeth and
+one torn ear, sickly green skin, a black leather hood; 4 Uthgar, turned slightly to the left: an ogre with a big lumpy face, a heavy
+brow, a single curled horn and clever small green eyes, reddish-brown skin, a battered wizard's blue hat
 ```
 
 | # | File |
@@ -1607,6 +1645,8 @@ fierce yellow eyes, slate-grey feathers, a collar of blue-dyed reeds
 
 ## Conflux
 
+Seven heroes are elementals, one of each kind, and one is a djinn ([hero-roster.md](../hero-roster.md)).
+
 ### Conflux · Campaign 1–4
 
 **Prompt** · 1024 × 1024 · negative `NEG-HERO`
@@ -1622,20 +1662,28 @@ the figure set apart by value contrast, no drawn outline. Every face a different
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Conflux
-heroes: the Firstborn wardens of the elements, ageless humanlike beings each made of or touched by one element in skin, eyes and hair,
-stone, wind, flame, water, light, magma, storm or ice; collars of metal and crystal. 4 separate icons arranged in a grid of 2 columns
-and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same
-light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
-background, PNG with alpha. The icons, top row left to right, then bottom row: 1 Orrath, looking straight at the viewer: a massive man
-of living stone with a craggy square face like weathered granite, a heavy brow and eyes of glowing amber crystal, grey stone skin
-veined with quartz, a beard of crystal shards, a collar of rough bronze; 2 Zephra, in three-quarter view facing left: a slender woman
-with a narrow elfin face, a sharp nose and pale swirling white eyes, translucent pale-blue skin, long silver-white hair streaming
-upward as if in a gale, a high grey silk collar dissolving into mist; 3 Ignar, in three-quarter view facing right, eyes on the viewer:
-a broad man with a heavy square face, a flat nose and eyes of white fire, skin of cracked black basalt with molten orange light in the
-cracks, hair and beard of rising flames, a collar of blackened bronze; 4 Maerin, in three-quarter view facing right, the chin lifted
-only a little, eyes just above level, the whole face clearly seen: a strong-featured woman with a wide face, full lips and deep
-sea-green eyes without pupils, glossy blue-green skin like wet glass, long dark hair flowing like moving water, a collar of
-mother-of-pearl and coral
+heroes: the Firstborn wardens, seven elementals and a djinn. An elemental is painted as its own kind of elemental, the same being as
+the Conflux creature of that name, shown as its head and shoulders, never a human face and never a human touched by an element: a head
+and shoulders made entirely of its element, a smooth or rough head with at most two glowing hollows for eyes, a crystal glowing at its
+chest in its element's colour, the head as large in its cell as a hero's face; each wears one hero's mark, a collar of metal and
+crystal; nothing floats around it: no stone fragments, no shards and no debris in the air, no smoke. The djinn alone is half human: an
+air spirit, ageless and always young, smooth faintly glowing blue-toned skin, glowing eyes without whites, small pointed ears. 4
+separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty
+margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no
+text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1 Orrath,
+looking straight at the viewer: an earth elemental of packed dark brown earth and wet clay, not stone, a shapeless rounded lump of a
+head merging straight into lumpy hunched shoulders, no neck and no human anatomy, two faint amber glowing hollows for eyes, its
+outline rough and crumbling, a little loose soil trickling from it, no rocks and no moss, an amber crystal glowing in the chest, a
+crude collar of rough bronze sunk into the clay; 2 Zephra, in three-quarter view facing left: a female djinn, a young ageless air
+spirit with a narrow elfin face, high sharp cheekbones, a small straight nose and full lips, smooth faintly glowing pale-blue skin,
+glowing pale-blue eyes without whites, small pointed ears, long silver-white hair streaming upward as if in a gale, a high collar of
+grey silk and silver; 3 Ignar, in three-quarter view facing right, the head turned to the viewer: a fire elemental, a head and broad
+shoulders made entirely of bright living flame, yellow, orange and gold fire with a white-hot heart, no dark tones and no charred
+core, a head of licking flames with no face, only two white-hot hollows for eyes, a gold crystal blazing at the chest, a collar of
+blackened bronze; 4 Maerin, in three-quarter view facing right, the chin lifted only a little, the whole head clearly seen: a void
+elemental, a head and shoulders of deep black-violet nothingness edged with faint starlight, light bending into it, its outline
+flickering, a smooth featureless head with two faint violet glowing hollows, tiny stars deep inside its body, a violet crystal at the
+chest, a collar of dark tarnished silver
 ```
 
 | # | File |
@@ -1660,19 +1708,27 @@ the figure set apart by value contrast, no drawn outline. Every face a different
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Conflux
-heroes: the Firstborn wardens of the elements, ageless humanlike beings each made of or touched by one element in skin, eyes and hair,
-stone, wind, flame, water, light, magma, storm or ice; collars of metal and crystal. 4 separate icons arranged in a grid of 2 columns
-and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same
-light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
-background, PNG with alpha. The icons, top row left to right, then bottom row: 1 Ilumiel, in three-quarter view facing left: an
-ageless man with a smooth oval face, a delicate nose and eyes of pure white light, luminous pale golden skin, short white hair glowing
-at the tips, a high collar of pale gold; 2 Kalderon, in three-quarter view facing right, eyes on the viewer: a stocky old man with a
-broad wrinkled face, a big bulbous nose and eyes like glowing coals, dark brown skin crusted with cooled lava, a long beard of grey
-ash, a heavy collar of slag iron; 3 Vaeyra, in three-quarter view facing left, the chin lifted only a little, eyes just above level,
-the whole face clearly seen: a fierce woman in her forties with a long angular face, a hawk nose and eyes crackling with blue
-lightning, storm-grey skin with branching white lightning scars, long wild dark-grey hair lifting in the wind, a collar of tarnished
-silver; 4 Hrimnar, facing the viewer, the head tilted slightly: a tall gaunt man with a long hollow face, a thin straight nose and
-pale crystalline eyes, frost-white skin rimed with ice, long straight white hair and a beard of icicles, a collar of clear blue ice
+heroes: the Firstborn wardens, seven elementals and a djinn. An elemental is painted as its own kind of elemental, the same being as
+the Conflux creature of that name, shown as its head and shoulders, never a human face and never a human touched by an element: a head
+and shoulders made entirely of its element, a smooth or rough head with at most two glowing hollows for eyes, a crystal glowing at its
+chest in its element's colour, the head as large in its cell as a hero's face; each wears one hero's mark, a collar of metal and
+crystal; nothing floats around it: no stone fragments, no shards and no debris in the air, no smoke. The djinn alone is half human: an
+air spirit, ageless and always young, smooth faintly glowing blue-toned skin, glowing eyes without whites, small pointed ears. 4
+separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty
+margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no
+text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1 Ilumiel, in
+three-quarter view facing left: an energy elemental, a head and shoulders blazing with bright blue-white crackling electric energy,
+small arcs of lightning leaping off the shoulders, a dazzling white core, a smooth featureless head with two white-hot hollows, a high
+collar of pale gold; 2 Kalderon, in three-quarter view facing right, the head turned to the viewer: a magic elemental, a tall still
+cloaked figure, its head a smooth domed helm of polished silver metal like a closed helmet with a fine latticed grille over the face,
+no features behind it, a bright crimson-red cloak over the shoulders lined in deep red over a dark slate-blue robe, a crystal at the
+chest shimmering with every colour of the rainbow, no rainbow bands on its body; 3 Vaeyra, in three-quarter view facing left, the chin
+lifted only a little, the whole head clearly seen: a storm elemental, a head and shoulders of dense dark charcoal and slate-purple
+storm cloud, opaque and dark, not white and not pale blue, bright yellow-white lightning forking through the shoulders and chest, a
+churning cloudy head with two yellow-white glowing hollows, a yellow crystal at the chest, a collar of tarnished silver; 4 Hrimnar,
+facing the viewer, the head tilted slightly: an ice elemental, a blocky head and shoulders of thick opaque white and pale cyan glacier
+ice, flat faceted planes and hard straight edges, not flowing, a few sharp crystals on the shoulders, frost on its surface, two pale
+cyan glowing hollows for eyes, a pale cyan crystal at the chest, a collar of frosted steel
 ```
 
 | # | File |
@@ -1684,7 +1740,10 @@ pale crystalline eyes, frost-white skin rimed with ice, long straight white hair
 
 ## Dragon Utopia
 
-### Dragon Utopia · Campaign 1–4
+Five heroes are dragons, two are humans and one is a dwarf ([hero-roster.md](../hero-roster.md)); the dragons fill the first sheet,
+the last dragon, the humans and the dwarf the second.
+
+### Dragon Utopia · Dragons
 
 **Prompt** · 1024 × 1024 · negative `NEG-HERO`
 
@@ -1699,30 +1758,34 @@ the figure set apart by value contrast, no drawn outline. Every face a different
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dragon
-Utopia heroes: dragon-blooded wardens and dragon priests, humans with dragon traits of their own kind, small horns of different
-shapes, patches of scales, slit-pupil eyes; scale and gold ornaments. 4 separate icons arranged in a grid of 2 columns and 2 rows,
-each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing
-crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with
-alpha. The icons, top row left to right, then bottom row: 1 Vharos, in three-quarter view facing right: a towering man in his fifties
-with a long hard face, a broad nose and slit-pupil gold eyes, bronze skin with patches of red scales on the cheeks and brow, two short
-swept-back horns, black hair in a warrior's knot, a gorget of overlapping red scales; 2 Seravyn, in three-quarter view facing right,
-the chin lifted only a little, eyes just above level, the whole face clearly seen: a lean woman with a narrow sharp face, a long thin
-nose and green slit-pupil eyes, olive skin with a line of tiny green scales down the jaw, long black hair, small curved horns, a hood
-of green-and-gold scale leather; 3 Garundar, looking straight at the viewer: a stout old man with a broad heavy face, a flattened
-nose, a thick white beard and pale blue slit-pupil eyes, weathered pale skin with grey scales on the forehead, two stubby broken
-horns, a heavy collar of grey dragon scale; 4 Kaira Ashwing, turned slightly to the left: a young woman with a round open face, a snub
-nose, freckles of copper scales on the cheeks and bright amber slit-pupil eyes, warm brown skin, shoulder-length curly copper hair,
-tiny horn nubs, a weathered tan leather collar
+Utopia heroes: the last dragons and their wardens. A dragon is painted as a real dragon's head and the top of its neck, never a human
+face and never a human with dragon traits: a long scaled snout, slit-pupil eyes, the horns, spines and frills of its kind, the head as
+large in its cell as a hero's face, the horns and the snout inside the cell, the scales lit like worn metal; every dragon menacing and
+predatory: the jaws closed, the teeth hidden or only the tips of the fangs showing at the lip, a cold unblinking stare from narrowed
+eyes under heavy lowered brow ridges, the head held low and thrust forward like a predator about to strike, jagged horns and spines,
+old battle scars, never calm, gentle or friendly; no smoke, steam or vapour anywhere. The humans and the dwarf have no horns at all:
+the two humans have patches of fine scales on the cheeks and slit-pupil eyes, the dwarf is an ordinary dwarf; scale and gold
+ornaments. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10
+% empty margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no
+frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1
+Vharos, in three-quarter view facing right: an old massive deep-blue dragon with a broad scarred head and a heavy jaw, frost-white
+horns swept back, pale icy-blue slit-pupil eyes, a long healed scar across the snout, frost on the scales of the chin; 2 Seravyn, in
+three-quarter view facing left: a lean green dragon with a narrow sharp head and a long thin snout, bright green slit-pupil eyes, a
+frill of thin spines along the jaw and the neck; 3 Nymeriss, in three-quarter view facing right, the chin lifted only a little, eyes
+just above level, the whole head clearly seen: a slender dark purple dragon with a narrow head and a short snout, iridescent dark
+purple scales, translucent violet frills behind the jaw, small swept-back horns and bright violet slit-pupil eyes; 4 Ruvak, looking
+straight at the viewer: a red dragon with a heavy blunt head, heavy swept horns, burning orange slit-pupil eyes and a faint ember glow
+along the seam of the closed jaws
 ```
 
 | # | File |
 |---|---|
 | C1 | `icon_hero_dragon-utopia.vharos` |
 | C2 | `icon_hero_dragon-utopia.seravyn` |
-| C3 | `icon_hero_dragon-utopia.garundar` |
-| C4 | `icon_hero_dragon-utopia.kaira` |
+| C6 | `icon_hero_dragon-utopia.nymeriss` |
+| C7 | `icon_hero_dragon-utopia.ruvak` |
 
-### Dragon Utopia · Campaign 5–8
+### Dragon Utopia · Dragon, humans and dwarf
 
 **Prompt** · 1024 × 1024 · negative `NEG-HERO`
 
@@ -1737,27 +1800,34 @@ the figure set apart by value contrast, no drawn outline. Every face a different
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
 books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dragon
-Utopia heroes: dragon-blooded wardens and dragon priests, humans with dragon traits of their own kind, small horns of different
-shapes, patches of scales, slit-pupil eyes; scale and gold ornaments. 4 separate icons arranged in a grid of 2 columns and 2 rows,
-each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing
-crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with
-alpha. The icons, top row left to right, then bottom row: 1 Solvaric, in three-quarter view facing left, the chin lifted only a
-little, eyes just above level, the whole face clearly seen: an old man with a long serene face, a high forehead, a hooked nose and
-gold slit-pupil eyes, deep brown skin with fine gold scales at the temples, a long white beard, curling golden horns, a high gold
-collar; 2 Nymeriss, facing the viewer, the head tilted slightly: a small delicate woman with a heart-shaped face, a tiny nose and huge
-iridescent violet slit-pupil eyes, pale skin shimmering with tiny rainbow scales, translucent frills behind the ears, long lilac hair;
-3 Ruvak, turned slightly to the left: a middle-aged man with a sharp hatchet face, a narrow nose and burning orange slit-pupil eyes,
-ruddy skin with crimson scales across the nose, black horns curving forward, a shaved head, a collar of blackened red scales; 4
-Morvayne, in three-quarter view facing right: a gaunt man with a long narrow face, high cheekbones, a thin mouth and black slit-pupil
-eyes, ash-grey skin with black scales across the throat, long straight black hair, long thin black horns, a collar of black scales
+Utopia heroes: the last dragons and their wardens. A dragon is painted as a real dragon's head and the top of its neck, never a human
+face and never a human with dragon traits: a long scaled snout, slit-pupil eyes, the horns, spines and frills of its kind, the head as
+large in its cell as a hero's face, the horns and the snout inside the cell, the scales lit like worn metal; every dragon menacing and
+predatory: the jaws closed, the teeth hidden or only the tips of the fangs showing at the lip, a cold unblinking stare from narrowed
+eyes under heavy lowered brow ridges, the head held low and thrust forward like a predator about to strike, jagged horns and spines,
+old battle scars, never calm, gentle or friendly; no smoke, steam or vapour anywhere. The humans and the dwarf have no horns at all:
+the two humans have patches of fine scales on the cheeks and slit-pupil eyes, the dwarf is an ordinary dwarf; scale and gold
+ornaments. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10
+% empty margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no
+frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1
+Morvayne, in three-quarter view facing right: a gaunt black dragon with a long narrow head and long thin horns, deep near-black glossy
+scales like wet obsidian, the edge of every scale and horn catching a crisp cold-grey highlight against inky shadows, pale silver
+slit-pupil eyes, a thin cool rim light along the neck, the darkest figure on the sheet; 2 Solvaric, in three-quarter view facing left,
+the chin lifted only a little, eyes just above level, the whole face clearly seen: an old wizard with a long serene face, a high
+forehead, a hooked nose and gold slit-pupil eyes, deep brown skin with patches of fine gold scales on the cheeks, a long white beard
+and long white hair, no horns, a high collar of gold embroidery; 3 Kaira Ashwing, turned slightly to the left: a young woman scout
+with a round open face, a snub nose and bright amber slit-pupil eyes, warm brown skin with patches of copper scales on the cheeks like
+freckles, shoulder-length curly copper hair, no horns, a weathered tan leather collar; 4 Garundar, looking straight at the viewer: a
+stout old dwarf with a broad heavy face, a big flattened nose, a heavy brow over small deep-set pale blue eyes, weathered ruddy skin
+without scales, a thick white beard in braids and long white hair, no horns, a heavy collar of grey dragon-scale plates over mail
 ```
 
 | # | File |
 |---|---|
-| C5 | `icon_hero_dragon-utopia.solvaric` |
-| C6 | `icon_hero_dragon-utopia.nymeriss` |
-| C7 | `icon_hero_dragon-utopia.ruvak` |
 | C8 | `icon_hero_dragon-utopia.morvayne` |
+| C5 | `icon_hero_dragon-utopia.solvaric` |
+| C4 | `icon_hero_dragon-utopia.kaira` |
+| C3 | `icon_hero_dragon-utopia.garundar` |
 
 ## After generating
 

@@ -261,8 +261,9 @@ Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's 
 
 School **Shadow** · native terrain subterranean · rival Sylvan (arch-rival, ADR-072) · offensive machine **Glaivethrower**
 
-Not all of the Dungeon's heroes are dark elves (ADR-305): Kharis, Vorn, Zesrin and Malaroth are minotaurs; Vaelrith,
-Nethra and Ilphar are troglodytes; Ilvara is a medusa; Dryel and Kaelvorn are humans of the surface.
+Not all of the Dungeon's heroes are dark elves (ADR-305, ADR-413): Kharis, Vorn, Zesrin and Malaroth are minotaurs (all male);
+Vaelrith, Nethra and Ilphar are troglodytes (eyeless cave-folk, not lizards); Ilvara is a medusa; Dryel and Kaelvorn are humans of the
+surface. Four are women: Ilvara, Vhaeris, Phyrra and Seyrissa.
 
 | Hero | Class | Preferred creature | Specialty | Starting skills | A / D / SP / K |
 |---|---|---|---|---|---|
@@ -296,6 +297,10 @@ Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's 
 
 Faction group **Primal Fury** (no magic school, ADR-063, ADR-069) · native terrain rough, wasteland · rivals – · offensive machine **Catapult**
 
+The Stronghold's heroes are of the clans' many peoples (ADR-412): Thrak, Kragash, Zhakar, Mograth, Ashka and Gorthak Ironjaw are orcs;
+Grukk and Snikket are goblins; Urzog and Yazna are centaurs; Mazga is a harpy; Kurgh and Uthgar are ogres; Durgash is a cyclops;
+Borka, Shara, Ugra, Vrolk, Nazgra and Sakra are humans. Five are women: Mazga, Shara, Yazna, Ashka and Sakra.
+
 | Hero | Class | Preferred creature | Specialty | Starting skills | A / D / SP / K |
 |---|---|---|---|---|---|
 | Grukk | Warrior | Goblin / Hobgoblin (T1) | Melee | Melee Basic, Tactics Basic | 2 / 1 / 1 / 1 |
@@ -320,7 +325,7 @@ Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's 
 | Hero | Class | Copies | Who |
 |---|---|---|---|
 | Gorthak Ironjaw | Warrior | Shara | The Great Khan who united the clans |
-| Sakra | Mage | Vrolk | A storm-singer who calls the thunderbirds |
+| Sakra | Mage | Vrolk | A human storm-singer who calls the thunderbirds |
 | Snikket | Warrior | Thrak | A goblin cutthroat who rose to lead the raiders |
 | Uthgar | Mage | Kurgh | An ogre magus who learned his spells from captured wizards |
 
@@ -360,30 +365,32 @@ Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's 
 
 The Firstborn's elemental wardens (non-playable town, [lore.md](lore.md)): only campaign heroes. Each copies a standard hero's specialty,
 starting skills and stats, magic school included; its preferred creature is its own element's line (the storm and frost wardens' are the air and
-water spirits, whose upgrades are the Storm and Ice Elementals).
+water spirits, whose upgrades are the Storm and Ice Elementals). Seven are elementals, one of each kind (earth, fire, void, energy,
+magic, storm and ice), and Zephra is a djinn.
 
 | Hero | Class | Preferred creature | Copies | Who |
 |---|---|---|---|---|
-| Orrath | Warrior | Earth Spirit (T2) | Stellan Frost (Academy) | The warden of the mountain roots |
-| Zephra | Warrior | Air Spirit (T2) | Corwin Ashby (Haven) | The wind warden who rides the high storms |
-| Ignar | Warrior | Fire Spirit (T2) | Azgaroth (Inferno) | The flame warden of the burning gate |
-| Maerin | Warrior | Water Spirit (T2) | Varis (Sylvan) | The tide warden of the drowned shore |
-| Ilumiel | Mage | Wisp (T1) | Ansel Wren (Haven) | The light warden, a voice of the Wheel itself |
-| Kalderon | Mage | Psychic Elemental (T4) | Belzra (Inferno) | The forge warden, smith of the elemental lords |
-| Vaeyra | Mage | Air Spirit (T2) | Theodric Wynn (Academy) | The storm warden of the high peaks |
-| Hrimnar | Mage | Water Spirit (T2) | Cassius Thorne (Academy) | The frost warden of the world's northern edge |
+| Orrath | Warrior | Earth Spirit (T2) | Stellan Frost (Academy) | An earth elemental, the warden of the mountain roots |
+| Zephra | Warrior | Air Spirit (T2) | Corwin Ashby (Haven) | A djinn, the wind warden who rides the high storms |
+| Ignar | Warrior | Fire Spirit (T2) | Azgaroth (Inferno) | A fire elemental, the flame warden of the burning gate |
+| Maerin | Warrior | Water Spirit (T2) | Varis (Sylvan) | A void elemental, the warden of the dark beneath the drowned shore |
+| Ilumiel | Mage | Wisp (T1) | Ansel Wren (Haven) | An energy elemental, the light warden, a voice of the Wheel itself |
+| Kalderon | Mage | Psychic Elemental (T4) | Belzra (Inferno) | A magic elemental, the forge warden, smith of the elemental lords |
+| Vaeyra | Mage | Air Spirit (T2) | Theodric Wynn (Academy) | A storm elemental, the storm warden of the high peaks |
+| Hrimnar | Mage | Water Spirit (T2) | Cassius Thorne (Academy) | An ice elemental, the frost warden of the world's northern edge |
 
 ## Dragon Utopia
 
-The dragon-blooded wardens (non-playable town): only campaign heroes, copied like Conflux's.
+The last dragons and their wardens (non-playable town): only campaign heroes, copied like Conflux's. Five are dragons, two are
+humans with patches of scales on the cheeks (no horns) and one is a dwarf (no horns).
 
 | Hero | Class | Preferred creature | Copies | Who |
 |---|---|---|---|---|
-| Vharos | Warrior | Dragonyte (T4) | Aldric Vane (Haven) | The Wyrmguard captain who rides at the black dragon's side |
-| Seravyn | Warrior | Haspid / Royal Haspid (T4) | Ilvara (Dungeon) | A haspid rider of the cliff eyries |
-| Garundar | Warrior | Haspid / Royal Haspid (T4) | Faelar (Sylvan) | The old shield of the Utopia's gate |
-| Kaira Ashwing | Warrior | Dragonyte (T4) | Dorian Quill (Academy) | The scout who maps the dragons' lost lands |
-| Solvaric | Mage | Dragonyte (T4) | Matthias Crane (Haven) | The gold dragon's high priest |
-| Nymeriss | Mage | Haspid / Royal Haspid (T4) | Elowen (Sylvan) | A faerie-dragon singer |
-| Ruvak | Mage | Haspid / Royal Haspid (T4) | Orzhul (Inferno) | A red dragon's fire-speaker |
-| Morvayne | Mage | Dragonyte (T4) | Dryel (Dungeon) | The black dragon's whisperer |
+| Vharos | Warrior | Dragonyte (T4) | Aldric Vane (Haven) | An old azure dragon, captain of the Wyrmguard |
+| Seravyn | Warrior | Haspid / Royal Haspid (T4) | Ilvara (Dungeon) | A green dragon of the cliff eyries |
+| Garundar | Warrior | Haspid / Royal Haspid (T4) | Faelar (Sylvan) | A dwarf, the old shield of the Utopia's gate |
+| Kaira Ashwing | Warrior | Dragonyte (T4) | Dorian Quill (Academy) | A human scout who maps the dragons' lost lands |
+| Solvaric | Mage | Dragonyte (T4) | Matthias Crane (Haven) | A wizard, the gold dragon's high priest |
+| Nymeriss | Mage | Haspid / Royal Haspid (T4) | Elowen (Sylvan) | A dark purple dragon, the faerie dragons' singer |
+| Ruvak | Mage | Haspid / Royal Haspid (T4) | Orzhul (Inferno) | A red dragon, the fire-speaker |
+| Morvayne | Mage | Dragonyte (T4) | Dryel (Dungeon) | A black dragon, the keeper of old secrets |

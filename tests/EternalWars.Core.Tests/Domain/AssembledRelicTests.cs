@@ -24,7 +24,7 @@ public class AssembledRelicTests
     private const string Well = "wizards-well";
     private static readonly string[] WellPieces = ["talisman-of-mana", "mystic-orb-of-mana", "charm-of-mana"];
     private const string Alliance = "angelic-alliance";
-    private static readonly ArtifactId[] AlliancePieces = ["sword-of-judgement", "lions-shield-of-courage", "celestial-necklace-of-bliss"];
+    private static readonly ArtifactId[] AlliancePieces = ["sword-of-judgement", "lions-shield-of-courage", "celestial-necklace-of-bliss", "seraphs-helm", "breastplate-of-the-vow"];
 
     private static Hero Outfit(GameState state, HeroId id, ArtifactId[]? worn = null, ArtifactId[]? backpack = null)
     {
@@ -50,6 +50,7 @@ public class AssembledRelicTests
         Assert.Equal([ArtifactSlot.Neck, ArtifactSlot.Cloak], catalog.BlockedSlots(catalog.Get(Magi)));
         Assert.Contains(ArtifactEffect.Parse("full-mana"), catalog.Get(Well).Effects);
         Assert.Contains(ArtifactEffect.Parse("no-faction-penalty"), catalog.Get(Alliance).Effects);
+        Assert.Equal([ArtifactSlot.Shield, ArtifactSlot.Neck, ArtifactSlot.Head, ArtifactSlot.Body], catalog.BlockedSlots(catalog.Get(Alliance)));
         Assert.Equal("no-faction-penalty", ArtifactEffect.Parse("no-faction-penalty").ToString());
     }
 
@@ -203,9 +204,9 @@ public class AssembledRelicTests
     public void TheAi_JoinsARelic_AndWantsThePiecesItLacks()
     {
         var state = Create("A.......", ".......B");
-        Add<ArtifactPickup>(state, BuiltInMapObjects.ArtifactId(ArtifactTier.Major), 3, 0).Artifact = AlliancePieces[2];
+        Add<ArtifactPickup>(state, BuiltInMapObjects.ArtifactId(ArtifactTier.Major), 3, 0).Artifact = AlliancePieces[^1];
         Add<ArtifactPickup>(state, BuiltInMapObjects.ArtifactId(ArtifactTier.Major), 3, 1).Artifact = "helm-of-chaos";
-        var hero = Outfit(state, A, [], AlliancePieces[..2]);
+        var hero = Outfit(state, A, [], AlliancePieces[..^1]);
         Steady(state);
         var document = MapConverter.ToDocument(state);
         var session = Start(state);

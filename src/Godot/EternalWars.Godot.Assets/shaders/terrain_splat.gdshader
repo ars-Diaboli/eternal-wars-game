@@ -10,7 +10,7 @@
 //    (stone tops high, the sand between them low); a terrain stands at its height plus its influence, and only the terrains within
 //    `blend_depth` of the highest show, weighted by how far they rise above that line. So stones poke out of the sand and the sand fills
 //    the gaps between them before it covers their tops, instead of the two cross-fading.
-// One terrain's picture repeats every 16 tiles; to hide the repeat the ground is cut into cells `variation_cell` tiles wide (along the same
+// One terrain's picture repeats every 8 tiles; to hide the repeat the ground is cut into cells `variation_cell` tiles wide (along the same
 // wandering lines), each showing the picture shifted by its own random amount, and neighbouring cells meet with the same height blend over
 // the same band, so no straight seam and no regular pattern shows.
 // Steep ground (cliffs) is textured from the side as well (triplanar).
@@ -44,7 +44,7 @@ uniform float occlusion_power : hint_range(0.5, 4.0) = 2.0;
 // How much the occlusion darkens direct (sun) light, 0 to 1; Godot's default 0 leaves only ambient light occluded.
 uniform float occlusion_light_affect : hint_range(0.0, 1.0) = 1.0;
 // Texture repeats per world unit.
-uniform float uv_scale = 0.0625;
+uniform float uv_scale = 0.125;
 
 // How far a border's blend reaches to each side of it, in tiles (at most 0.5).
 uniform float blend_width : hint_range(0.02, 0.5) = 0.33;

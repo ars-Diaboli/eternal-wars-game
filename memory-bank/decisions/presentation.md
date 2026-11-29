@@ -26,9 +26,9 @@
 | [209](#adr-209-the-ground-is-shown-as-a-smooth-surface-each-tile-drawn-as-2--2-squares-adr-182-adr-207-2026-11-18) | The ground is shown as a smooth surface, each tile drawn as 2 × 2 squares (ADR-182, ADR-207, 2026-11-18) | implemented |
 | [210](#adr-210-the-adventure-maps-action-buttons-are-a-3--3-grid-in-a-corner-of-their-own-with-a-spell-book-adr-156-adr-191-adr-204-owner-notes-2026-11-18) | The adventure map's action buttons are a 3 × 3 grid in a corner of their own, with a spell book (ADR-156, ADR-191, ADR-204, owner notes, 2026-11-18) | implemented; partly superseded |
 | [211](#adr-211-faction-crests-stand-beside-a-faction-wherever-the-ui-names-one-owners-heraldry-sheets-2026-11-18) | Faction crests stand beside a faction wherever the UI names one (owner's heraldry sheets, 2026-11-18) | — |
-| [212](#adr-212-terrain-borders-blend-over-two-thirds-of-a-tile-a-picture-repeats-every-16-tiles-with-the-repeat-hidden-owner-2026-11-18) | Terrain borders blend over two thirds of a tile; a picture repeats every 16 tiles with the repeat hidden (owner, 2026-11-18) | — |
+| [212](#adr-212-terrain-borders-blend-over-two-thirds-of-a-tile-a-picture-repeats-every-16-tiles-with-the-repeat-hidden-owner-2026-11-18) | Terrain borders blend over two thirds of a tile; a picture repeats every 16 tiles with the repeat hidden (owner, 2026-11-18) | partly superseded by ADR-415 |
 | [240](#adr-240-the-splat-reads-adventure-only-pictures-and-normal-roughness-and-occlusion-maps-owner-adr-183-2026-11-19) | The splat reads adventure-only pictures and normal, roughness and occlusion maps (owner, ADR-183, 2026-11-19) | implemented |
-| [244](#adr-244-ground-textures-each-terrain-its-own-saturated-colour-and-structure-at-a-30-m-scale-the-mood-comes-from-light-and-grading-owner-adr-183-2026-11-20) | Ground textures: each terrain its own saturated colour and structure, at a 30 m scale; the mood comes from light and grading (owner, ADR-183, 2026-11-20) | accepted |
+| [244](#adr-244-ground-textures-each-terrain-its-own-saturated-colour-and-structure-at-a-30-m-scale-the-mood-comes-from-light-and-grading-owner-adr-183-2026-11-20) | Ground textures: each terrain its own saturated colour and structure, at a 30 m scale; the mood comes from light and grading (owner, ADR-183, 2026-11-20) | accepted; partly superseded by ADR-415 |
 | [245](#adr-245-asset-prompts-for-spells-creatures-heroes-and-towns-ui-pieces-roads-and-rivers-the-puzzle-map-and-the-environment-cursors-in-grey-iron-one-layout-for-every-prompt-file-owner-adr-116-adr-204-adr-244-2026-11-20) | Asset prompts for spells, creatures, heroes and towns, UI pieces, roads and rivers, the puzzle map and the environment; cursors in grey iron; one layout for every prompt file (owner, ADR-116, ADR-204, ADR-244, 2026-11-20) | accepted |
 | [246](#adr-246-town-screen-overhaul-a-3d-town-scene-with-full-town-windows-planned-in-six-steps-owner-adr-050-adr-114-adr-223-2026-11-20) | Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20) | accepted |
 | [248](#adr-248-icons-and-portraits-painted-realistically-not-as-cartoons-new-style-blocks-and-an-anti-cartoon-negative-owner-adr-116-adr-245-2026-11-20) | Icons and portraits painted realistically, not as cartoons: new style blocks and an anti-cartoon negative (owner, ADR-116, ADR-245, 2026-11-20) | accepted |
@@ -142,6 +142,7 @@
 | [406](#adr-406-psychic-and-magic-elementals-as-hooded-and-helmed-cloaked-figures-after-the-owners-references-owner-adr-358-2026-11-28) | Psychic and magic elementals as hooded and helmed cloaked figures after the owner's references (owner, ADR-358, 2026-11-28) | accepted |
 | [408](#adr-408-a-darker-higher-contrast-black-dragon-owner-2026-11-28) | A darker, higher-contrast black dragon (owner, 2026-11-28) | accepted |
 | [409](#adr-409-a-wingless-four-legged-dragonyte-and-a-dark-purple-faerie-dragon-owner-2026-11-28) | A wingless, four-legged dragonyte and a dark purple faerie dragon (owner, 2026-11-28) | accepted |
+| [415](#adr-415-a-terrain-picture-repeats-every-8-tiles-on-the-adventure-map-owner-adr-212-adr-244-2026-11-29) | A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -556,7 +557,8 @@ map format changes. Changes ADR-183's and ADR-207's mesh (a vertex per corner an
   it rises from 0 to 1 over a band a third of a tile to each side of a tile edge (`blend_width`): a border blends over about two thirds of
   a tile and the rest of a tile is its terrain alone. The edge noise still bends the borders; a lone tile of another terrain is a square
   with rounded, wandering edges. The height blend (ADR-200) is unchanged.
-- **Scale**: one repeat of a terrain's picture covers 16 × 16 tiles (32 × 32 squares of the ground mesh), was 3 × 3.
+- **Scale** *(superseded by ADR-415: 8 × 8 tiles)*: one repeat of a terrain's picture covers 16 × 16 tiles (32 × 32 squares of the
+  ground mesh), was 3 × 3.
 - **Repeat hidden**: the ground is cut into cells 7 tiles wide (`variation_cell`, along the same wandering lines, off the tile edges);
   each cell shows each terrain's picture shifted by a random amount of its own, and neighbouring cells meet with the same height blend over
   the same band. A pixel inside a cell reads each terrain once, near a cell border twice, at a corner four times.
@@ -577,7 +579,7 @@ map format changes. Changes ADR-183's and ADR-207's mesh (a vertex per corner an
 - A metallic map is not read: ground is not metal, and the shader's default is 0.
 
 ### ADR-244: Ground textures: each terrain its own saturated colour and structure, at a 30 m scale; the mood comes from light and grading (owner, ADR-183, 2026-11-20)
-**Status**: accepted. Art direction for the terrain textures; no code, rule or format change. The prompts are in
+**Status**: accepted; the adventure map's scale superseded by ADR-415. Art direction for the terrain textures; no code, rule or format change. The prompts are in
 [terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md).
 
 - **Why** (owner): the first generated set (made from the "desaturated, grim, 6 m patch" prompts) came out faded, grey-brown and nearly
@@ -2228,3 +2230,14 @@ the gold and teal faerie dragon.
   the faerie dragon small with butterfly wings, deep dark purple scales and dark violet wings with plum-black veins and faint lilac
   eye-spots, violet-white sparks on its whiskers, no gold or teal.
 - **Regenerate**: Dragon Utopia sheet U2.
+
+### ADR-415: A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29)
+**Status**: implemented (2026-11-29). View only: no rule, save, map format or LAN change.
+
+- **Owner**: one terrain picture over 16 × 16 tiles looked too coarse; it should look smaller and more detailed.
+- **Scale**: on the adventure map one repeat of a terrain's picture covers 8 × 8 tiles (16 × 16 squares of the ground mesh), was 16 ×
+  16 (`TilesPerTextureRepeat`, the splat's `uv_scale` 0.125). Each tile shows about 128 px of the 1024 px layer.
+- **The pictures**: stay as they are: painted as about 30 × 30 m of ground (ADR-244), they now show over about 16 m, so plants and
+  stones look half as large next to heroes and objects. The prompts keep the 30 m scale.
+- **Unchanged**: the repeat stays hidden by the variation cells 7 tiles wide (ADR-212), now a little smaller than one repeat; the
+  borders' blend and the battlefield's ground (one repeat over 4 units).

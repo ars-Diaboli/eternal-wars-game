@@ -7,12 +7,13 @@
 | ADR | Title | Status |
 |---|---|---|
 | [061](#adr-061-artifacts) | Artifacts | accepted |
-| [108](#adr-108-assembled-relics-the-rules-and-six-more-relics-cont-7-2026-10-30) | Assembled relics: the rules, and six more relics (CONT-7, 2026-10-30) | accepted |
+| [108](#adr-108-assembled-relics-the-rules-and-six-more-relics-cont-7-2026-10-30) | Assembled relics: the rules, and six more relics (CONT-7, 2026-10-30) | accepted; partly superseded by ADR-414 |
 | [111](#adr-111-artifacts-the-re-draft-the-table-and-the-new-effect-kinds-adr-061-adr-099-adr-100-adr-106-adr-108-2026-10-30) | Artifacts, the re-draft: the table and the new effect kinds (ADR-061, ADR-099, ADR-100, ADR-106, ADR-108, 2026-10-30) | accepted |
 | [121](#adr-121-assembled-relics-the-full-mana-and-no-faction-penalty-effects-war-machine-tuning-adr-056-adr-061-adr-068-adr-100-adr-108-2026-11-03) | Assembled relics, the full-mana and no-faction-penalty effects, war machine tuning (ADR-056, ADR-061, ADR-068, ADR-100, ADR-108, 2026-11-03) | implemented |
 | [147](#adr-147-the-crown-of-the-waning-eyes-best-magic-skill-adr-099-adr-111-2026-11-06) | The Crown of the Waning Eye's best magic skill (ADR-099, ADR-111, 2026-11-06) | implemented |
 | [153](#adr-153-the-artifact-exchange-screen-adr-061-adr-070-2026-11-09) | The artifact exchange screen (ADR-061, ADR-070, 2026-11-09) | implemented |
 | [162](#adr-162-drag-and-drop-of-artifacts-on-the-hero-and-exchange-screens-adr-050-adr-153-2026-11-09) | Drag and drop of artifacts on the hero and exchange screens (ADR-050, ADR-153, 2026-11-09) | implemented |
+| [414](#adr-414-the-angelic-alliance-of-five-pieces-a-helm-and-a-breastplate-owner-adr-108-adr-121-2026-11-29) | The Angelic Alliance of five pieces: a helm and a breastplate (owner, ADR-108, ADR-121, 2026-11-29) | implemented |
 
 
 ### ADR-061: Artifacts
@@ -57,7 +58,7 @@ the list was extended with HoMM3-style placeholder items; hero screen with paper
 - **Not yet**: artifacts in treasure chests (ADR-039 stays without the artifact outcome), the editor inspector rows, a merchant, artifacts that give spells or war machines, the effects marked "Not yet".
 
 ### ADR-108: Assembled relics: the rules, and six more relics (CONT-7, 2026-10-30)
-**Status**: accepted (2026-10-30), the owner's answer to CONT-7 (ADR-100): the proposals, except (f). **Nothing implemented**; the new
+**Status**: accepted (2026-10-30), partly superseded by ADR-414 (the Angelic Alliance's five pieces); the owner's answer to CONT-7 (ADR-100): the proposals, except (f). **Nothing implemented**; the new
 relics are a content draft in [artifacts.md](../../docs/content/artifacts.md#assembled-relics).
 
 - **As proposed**: the game asks to join when the hero puts on the last piece, and the hero screen has an "Assemble" button too (a); the
@@ -188,3 +189,20 @@ relics are a content draft in [artifacts.md](../../docs/content/artifacts.md#ass
   Smoke scenario `game-artifact-drag` (exchange: onto the other's empty slot, own backpack onto own doll, onto the other's backpack's free
   space; hero screen: onto the doll, into the backpack).
 - **Not done**: dragging army stacks (still click, then slot); dropping on a slot of the wrong kind is not refused; touch drag.
+
+### ADR-414: The Angelic Alliance of five pieces: a helm and a breastplate (owner, ADR-108, ADR-121, 2026-11-29)
+**Status**: implemented (2026-11-29).
+
+- **Owner**: the Angelic Alliance has five pieces, not three.
+- **New pieces**: Seraph's Helm (`seraphs-helm`, Head, Major: +2 Knowledge, +1 luck) and Breastplate of the Vow
+  (`breastplate-of-the-vow`, Body, Major: +2 Defense, +2 Spell Power), both new and original. Head and Body because the alliance then
+  arms the whole knight, helm, breastplate, sword, shield and the necklace *(agent's choice; the numbers wait for play-testing like
+  ADR-108's)*.
+- **The relic**: still worn in the Weapon slot (the Sword of Judgement stays first), now blocking Shield, Neck, Head and Body; its
+  added effect is unchanged (+2 to every primary stat, no morale loss for mixed factions). Worn whole it gives +6 Attack, +8 Defense,
+  +6 Spell Power, +6 Knowledge, +2 morale and +1 luck.
+- **Counts**: 117 artifacts; the other eight relics keep three pieces. No code change: relics take any number of pieces (ADR-121). The
+  AI join test now carries four pieces and picks up the fifth.
+- **Prompts**: the alliance's sheet in [artifact-icon-prompts.md](../../docs/content/prompts/artifact-icon-prompts.md) is 2 × 3: the
+  five pieces and the joined relic, in the look of the first generated sheet (bright steel and white gold, white wings, deep blue
+  enamel, a gold lion).
