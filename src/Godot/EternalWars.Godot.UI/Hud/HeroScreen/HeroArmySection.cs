@@ -53,7 +53,7 @@ internal sealed class HeroArmySection : HeroSection
 
     protected override Node Anchor => Bar;
 
-    public override void Show(Hero hero) => Bar.Show(State, hero.Army, hero.Name);
+    public override void Show(Hero hero) => Bar.Show(State, hero.Army, hero);
 
     /// <summary>The stacks, and the upgrade badges' prices and buildings.</summary>
     protected override void Subscribe(RefreshScheduler refresh, IEventSubscriber events) =>

@@ -68,6 +68,74 @@ public static class HeroIcons
     /// <summary>The icon of the stack panel's <paramref name="stat"/>, or null if its file is missing (the panel shows the number's short name).</summary>
     public static Texture2D? Stat(StackStatIcon stat, int size = StatSize) => Load(IconLibrary.Path(FileName(stat)), size);
 
+    /// <summary>
+    /// The icon of the hero or creature number the UI names <paramref name="name"/> ("Attack", "Spell Power", "Damage", "Initiative"), or null
+    /// for a name without one or a missing file.
+    /// </summary>
+    public static Texture2D? Stat(string name, int size = StatSize) => name switch
+    {
+        "Attack" => Stat(HeroStatIcon.Attack, size),
+        "Defense" => Stat(HeroStatIcon.Defense, size),
+        "Spell Power" or "Power" => Stat(HeroStatIcon.SpellPower, size),
+        "Knowledge" => Stat(HeroStatIcon.Knowledge, size),
+        "Mana" => Stat(HeroStatIcon.Mana, size),
+        "Morale" => Stat(HeroStatIcon.Morale, size),
+        "Luck" => Stat(HeroStatIcon.Luck, size),
+        "Damage" => Stat(StackStatIcon.Damage, size),
+        "Health" => Stat(StackStatIcon.Health, size),
+        "Speed" => Stat(StackStatIcon.Speed, size),
+        "Initiative" => Stat(StackStatIcon.Initiative, size),
+        "Shots" => Stat(StackStatIcon.Shots, size),
+        _ => null,
+    };
+
+    /// <summary>A part of a stat line: a name <see cref="Stat(string, int)"/> knows, a space and a number ("Damage 2–3", "Morale +1").</summary>
+    private static readonly System.Text.RegularExpressions.Regex StatPart =
+        new(@"^(Spell Power|Attack|Defense|Knowledge|Mana|Morale|Luck|Damage|Health|Speed|Initiative|Shots) ([-+−0-9∞].*)$");
+
+    /// <summary>
+    /// A line of numbers in words, its parts three spaces apart ("Attack 3   Defense 2   Damage 1–2", as the information sheets write them),
+    /// with each stat's name shown as its icon before the value (ADR-435; the name as the tooltip) and the other parts in words; null when
+    /// no part has an icon, and the caller keeps the line as it is.
+    /// </summary>
+    public static Control? StatLine(string line, int size = StatSize)
+    {
+        var parts = line.Split("   ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(p => (Text: p, Match: StatPart.Match(p)))
+            .Select(p => (p.Text, Name: p.Match.Success ? p.Match.Groups[1].Value : null, Value: p.Match.Success ? p.Match.Groups[2].Value : null,
+                Icon: p.Match.Success ? Stat(p.Match.Groups[1].Value, size) : null))
+            .ToList();
+        if (parts.All(p => p.Icon is null))
+        {
+            return null;
+        }
+
+        var flow = new HFlowContainer();
+        flow.AddThemeConstantOverride("h_separation", UiSpacing.Gap * 2);
+        foreach (var part in parts)
+        {
+            if (part.Icon is null)
+            {
+                flow.AddChild(new Label { Text = part.Text, VerticalAlignment = VerticalAlignment.Center });
+                continue;
+            }
+
+            var badge = new HBoxContainer { TooltipText = part.Name, MouseFilter = Control.MouseFilterEnum.Pass };
+            badge.AddThemeConstantOverride("separation", UiSpacing.Cell);
+            badge.AddChild(new TextureRect
+            {
+                Texture = part.Icon,
+                StretchMode = TextureRect.StretchModeEnum.KeepCentered,
+                CustomMinimumSize = new Vector2(size, size),
+                MouseFilter = Control.MouseFilterEnum.Pass,
+            });
+            badge.AddChild(new Label { Text = part.Value, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Pass });
+            flow.AddChild(badge);
+        }
+
+        return flow;
+    }
+
     /// <summary>The icon of the war machine <paramref name="kind"/>, or null if it has none yet (the cannon, the glaivethrower).</summary>
     public static Texture2D? Machine(WarMachineKind kind, int size = SkillSize) => Load(IconLibrary.Path(MachineFile(kind)), size);
 

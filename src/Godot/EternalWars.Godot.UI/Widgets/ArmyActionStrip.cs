@@ -60,6 +60,22 @@ public partial class ArmyActionStrip : HFlowContainer
     /// </summary>
     public Func<bool>? KeysAllowed { get; set; }
 
+    /// <summary>
+    /// Lays the buttons out <paramref name="columns"/> to a row, each <paramref name="width"/> wide, so the strip stands beside the rows as a
+    /// block instead of under them (the town screen's).
+    /// </summary>
+    public void InColumns(int columns, float width)
+    {
+        foreach (var button in Buttons)
+        {
+            button.CustomMinimumSize = new Vector2(width, button.CustomMinimumSize.Y);
+            button.Alignment = HorizontalAlignment.Left;
+        }
+
+        // Room for the gaps even before the theme's are known (outside the tree): a column more would still not fit.
+        CustomMinimumSize = new Vector2((columns * width) + ((columns - 1) * Math.Max(GetThemeConstant("h_separation"), 12)), 0);
+    }
+
     /// <summary>The strip's buttons, for a window's focus order.</summary>
     public IReadOnlyList<Button> Buttons => [_split, _one, _spread, _singles, _gather, _send, _sendKind, _dismiss];
 

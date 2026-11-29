@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Godot.Shared.Controls;
@@ -220,6 +221,122 @@ public partial class CrestPicker : Button
         if (town != _town)
         {
             Town = town;
+            Changed?.Invoke();
+        }
+    }
+}
+
+/// <summary>
+/// A player's hero on a random map's row (ADR-433): the chosen hero's portrait and name ("Random" when none), which opens the town's heroes'
+/// portraits by class, the mages then the warriors, four a row, with a "Random" button under them. With no town picked there is nothing to
+/// choose: the hero is drawn. Hovering a portrait puts the hero's name on the status bar.
+/// </summary>
+public partial class HeroPicker : Button
+{
+    /// <summary>The portrait's size on the row.</summary>
+    private const int RowPortrait = 28;
+
+    /// <summary>A portrait's size in the panel.</summary>
+    private const int PanelPortrait = 64;
+
+    private IReadOnlyList<HeroDefinition> _heroes = [];
+    private HeroDefinition? _hero;
+
+    public HeroPicker()
+    {
+        FocusMode = FocusModeEnum.None;
+        CustomMinimumSize = new Vector2(150, RowPortrait + (2 * UiIcons.IconPadding));
+        Alignment = HorizontalAlignment.Left;
+        Pressed += () => PickerOverlay.Open(this, Choices());
+        Heroes = [];
+    }
+
+    /// <summary>Another hero was picked.</summary>
+    public event Action? Changed;
+
+    /// <summary>The heroes offered (the town's), in their order; setting them shows Random. None leaves only a random hero.</summary>
+    public IReadOnlyList<HeroDefinition> Heroes
+    {
+        get => _heroes;
+        set
+        {
+            _heroes = value;
+            Disabled = value.Count == 0;
+            Show(null);
+        }
+    }
+
+    /// <summary>The chosen hero's id; null is Random. An id not offered shows Random.</summary>
+    public string? HeroId
+    {
+        get => _hero?.Id;
+        set => Show(_heroes.FirstOrDefault(h => h.Id == value));
+    }
+
+    /// <summary>The chosen hero in words: "Nymara (mage)", or "random hero".</summary>
+    public string Description => _hero is { } hero ? $"{hero.Name} ({ClassName(hero)})" : "random hero";
+
+    private static string ClassName(HeroDefinition hero) => hero.Class.ToString().ToLowerInvariant();
+
+    private void Show(HeroDefinition? hero)
+    {
+        _hero = hero;
+        Icon = hero is null ? null : HeroIcons.PortraitOrPlaceholder(hero.Id, hero.Name, RowPortrait);
+        Text = hero?.Name ?? "Random";
+        TooltipText = Disabled ? "Pick a town to choose its hero; otherwise one is drawn when the game starts."
+            : hero is null ? "Hero: one of the town's, drawn when the game starts. Click to choose."
+            : $"Hero: {Description}. Click to choose another.";
+    }
+
+    private Control Choices()
+    {
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        foreach (var (heroClass, title) in new[] { (HeroClass.Mage, "Mages"), (HeroClass.Warrior, "Warriors") })
+        {
+            var heroes = _heroes.Where(h => h.Class == heroClass).ToList();
+            if (heroes.Count == 0)
+            {
+                continue;
+            }
+
+            box.AddChild(new Label { Text = title });
+            var grid = new GridContainer { Columns = 4 };
+            grid.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
+            grid.AddThemeConstantOverride("v_separation", UiSpacing.Gap);
+            foreach (var hero in heroes)
+            {
+                var portrait = new Button
+                {
+                    FocusMode = FocusModeEnum.None,
+                    ToggleMode = true,
+                    ButtonPressed = hero == _hero,
+                    Text = hero.Name,
+                    Icon = HeroIcons.PortraitOrPlaceholder(hero.Id, hero.Name, PanelPortrait),
+                    IconAlignment = HorizontalAlignment.Center,
+                    VerticalIconAlignment = VerticalAlignment.Top,
+                    CustomMinimumSize = new Vector2(PanelPortrait + (6 * UiIcons.IconPadding), 0),
+                    TooltipText = $"{hero.Name}, {ClassName(hero)}",
+                };
+                portrait.Pressed += () => Pick(portrait, hero);
+                grid.AddChild(portrait);
+            }
+
+            box.AddChild(grid);
+        }
+
+        var random = new Button { Text = "Random", FocusMode = FocusModeEnum.None, TooltipText = "One of the town's heroes, drawn when the game starts." };
+        random.Pressed += () => Pick(random, null);
+        box.AddChild(random);
+        return box;
+    }
+
+    private void Pick(Node choice, HeroDefinition? hero)
+    {
+        PickerOverlay.Close(choice);
+        if (hero != _hero)
+        {
+            Show(hero);
             Changed?.Invoke();
         }
     }

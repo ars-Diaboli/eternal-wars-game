@@ -17,6 +17,9 @@ public partial class InfoWindow : CanvasLayer
 
     private const float Width = 440;
 
+    /// <summary>A stat's icon in a line of numbers.</summary>
+    private const int StatIconSize = 22;
+
     private readonly PanelContainer _panel = new();
     private readonly Label _title = new();
     private readonly Label _kind = new() { Modulate = new Color(0.75f, 0.75f, 0.8f) };
@@ -69,7 +72,10 @@ public partial class InfoWindow : CanvasLayer
 
         foreach (var line in sheet.Lines)
         {
-            _lines.AddChild(new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Width, 0) });
+            // a line of numbers shows each stat as its icon (ADR-435)
+            _lines.AddChild(HeroIcons.StatLine(line, StatIconSize) is { } stats
+                ? stats
+                : new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Width, 0) });
         }
 
         _panel.Visible = true;

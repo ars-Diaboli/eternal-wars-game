@@ -15,26 +15,29 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// <summary>
 /// The garrison and the visiting hero as two <see cref="ArmyBar"/>s (ADR-294): drag to move, merge or swap stacks (Shift: split, Ctrl: one),
 /// the quick arrangements by click, the hover badge and Alt + drag to send stacks to the other row (ADR-407), the arrow badge to upgrade; the heroes' portraits dragged onto the other row swap them, move the visitor into the
-/// garrison or lead the garrison hero out (ADR-112). The garrison hero's button below does the same in one click. The bars' group is the
+/// garrison or lead the garrison hero out (ADR-112). The garrison hero's button (<see cref="HeroButton"/>) does the same in one click. The bars' group is the
 /// screen's (<see cref="TownPanel.Armies"/>), so the caravan sends the stack picked there.
 /// </summary>
 internal sealed class TownArmiesSection : TownSection
 {
     private readonly ArmyBar _garrison;
     private readonly ArmyBar _visiting;
-    private readonly HBoxContainer _heroRow = new();
+    private readonly VBoxContainer _heroRow = new();
 
     public TownArmiesSection(ITownSectionHost panel)
         : base(panel)
     {
-        _garrison = new ArmyBar(panel.Armies, TownArmy.Garrison, "Garrison");
-        _visiting = new ArmyBar(panel.Armies, TownArmy.VisitingHero, "Visiting");
+        _garrison = new ArmyBar(panel.Armies, TownArmy.Garrison);
+        _visiting = new ArmyBar(panel.Armies, TownArmy.VisitingHero);
         Rows.AddChild(_garrison);
-        Rows.AddChild(_heroRow);
         Rows.AddChild(_visiting);
     }
 
+    /// <summary>The garrison over the visiting hero, each led by its hero's portrait.</summary>
     public VBoxContainer Rows { get; } = new();
+
+    /// <summary>The garrison hero's button (into the garrison, lead out or swap), which the screen puts beside its own buttons.</summary>
+    public Control HeroButton => _heroRow;
 
     protected override Node Anchor => Rows;
 
@@ -60,8 +63,8 @@ internal sealed class TownArmiesSection : TownSection
     {
         var state = State;
         var visitor = TownRules.VisitingHero(state, town);
-        _garrison.Show(state, town.Garrison, town.GarrisonHero?.Name);
-        _visiting.Show(state, visitor?.Army, visitor?.Name);
+        _garrison.Show(state, town.Garrison, town.GarrisonHero);
+        _visiting.Show(state, visitor?.Army, visitor);
         ShowGarrisonHero(state, town);
     }
 

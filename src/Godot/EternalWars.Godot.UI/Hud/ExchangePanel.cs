@@ -210,7 +210,7 @@ public partial class ExchangePanel : PanelContainer
         column.AddHeading("Army");
         var army = new Widgets.ArmyBar(_bars, hero.Id);
         column.AddChild(army);
-        army.Show(state, _bars.ArmyAt(hero.Id) ?? hero.Army, hero.Name); // a garrison hero's is its town's garrison
+        army.Show(state, _bars.ArmyAt(hero.Id) ?? hero.Army, hero); // a garrison hero's is its town's garrison
 
         var machines = new HFlowContainer();
         column.AddChild(machines);

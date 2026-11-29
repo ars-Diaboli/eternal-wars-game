@@ -81,15 +81,15 @@ public partial class CreatureCard : PanelContainer
         _body.AddChild(top);
 
         var stats = new GridContainer { Columns = 4 };
-        AddStat(stats, HeroStatIcon.Attack, "Attack", N(creature.Attack));
-        AddStat(stats, HeroStatIcon.Defense, "Defense", N(creature.Defense));
-        AddStat(stats, null, "Damage", $"{N(creature.MinDamage)}–{N(creature.MaxDamage)}");
-        AddStat(stats, null, "Health", N(creature.Health));
-        AddStat(stats, null, "Speed", N(creature.Speed));
-        AddStat(stats, null, "Initiative", N(creature.Initiative));
+        AddStat(stats, "Attack", N(creature.Attack));
+        AddStat(stats, "Defense", N(creature.Defense));
+        AddStat(stats, "Damage", $"{N(creature.MinDamage)}–{N(creature.MaxDamage)}");
+        AddStat(stats, "Health", N(creature.Health));
+        AddStat(stats, "Speed", N(creature.Speed));
+        AddStat(stats, "Initiative", N(creature.Initiative));
         if (creature.IsRanged)
         {
-            AddStat(stats, null, "Shots", N(creature.Shots));
+            AddStat(stats, "Shots", N(creature.Shots));
         }
 
         _body.AddChild(stats);
@@ -124,9 +124,10 @@ public partial class CreatureCard : PanelContainer
         }
     }
 
-    private static void AddStat(GridContainer grid, HeroStatIcon? icon, string name, string value)
+    /// <summary>The number after its icon (ADR-435), its name as the tooltip; the name in words while the icon's file is missing.</summary>
+    private static void AddStat(GridContainer grid, string name, string value)
     {
-        if (icon is { } stat && HeroIcons.Stat(stat, 20) is { } texture)
+        if (HeroIcons.Stat(name, 20) is { } texture)
         {
             grid.AddChild(new TextureRect { Texture = texture, TooltipText = name, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Pass });
         }

@@ -9,6 +9,14 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Stats as icons, town quick buttons greyed (ADR-435, 2026-11-29): the information window's lines of numbers, the creature card and the
+  tavern card show each stat as its icon; the town's Mage guild, Tavern, Marketplace, Blacksmith, Fort and Caravan buttons are off while
+  the building is not built.
+- Ground clutter at 40 % of its density (ADR-434, 2026-11-29): every terrain's average pieces a tile scaled down (grass 1.4 → 0.56).
+- Heroes by portrait (ADR-433, 2026-11-29): the new-game screen's hero picker a table of the town's heroes by class, four a row; the army
+  rows' frames show the hero's portrait (a dimmed icon without one), no row captions; the town bar as tall as its two rows (the action
+  strip beside them in two columns, the garrison hero's button with Upgrade all, Swap and Exchange); the tavern's cards headed by the
+  hero's portrait.
 - Code health plan, Phase 0 done (ADR-431, ADR-432, 2026-11-29; [plan](../docs/papers/code-health-plan-2026-11-29.md)): ADR-431's
   garrison heroes on defeat, hero type undo, the battle AI's return-blow estimate and `AtomicFile`; then the LAN host reads only messages
   that hold what their type says (nullable annotations, required fields), cleans a joining name and closes only the failing link; the

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
@@ -278,17 +279,11 @@ public partial class ArmyBar : HBoxContainer
 
     /// <param name="group">The screen's bars, with what their moves do.</param>
     /// <param name="army">The army this bar shows, as the screen names it in an <see cref="ArmySlot"/>.</param>
-    /// <param name="caption">The bar's name before it ("Garrison"), or null for none.</param>
-    public ArmyBar(ArmyBarGroup group, object army, string? caption = null)
+    public ArmyBar(ArmyBarGroup group, object army)
     {
         _group = group;
         _army = army;
         this.WithCellGap();
-        if (caption is not null)
-        {
-            AddChild(new Label { Text = caption, CustomMinimumSize = new Vector2(UiTheme.ArmyNameWidth, 0), VerticalAlignment = VerticalAlignment.Center });
-        }
-
         // The hero's frame: a portrait's, raised where the slots beside it are sunk in (ADR-310).
         foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })
         {
@@ -331,38 +326,30 @@ public partial class ArmyBar : HBoxContainer
     public override void _ExitTree() => _group.PickChanged -= ShowPicked;
 
     /// <summary>
-    /// Shows <paramref name="army"/> (null: an empty, inactive row: no visiting hero) led by <paramref name="hero"/> (null: an empty frame).
+    /// Shows <paramref name="army"/> (null: an empty, inactive row: no visiting hero) led by <paramref name="hero"/>, its portrait in the frame
+    /// (null: the frame shows a dimmed hero icon).
     /// </summary>
-    public void Show(GameState state, Army? army, string? hero)
+    public void Show(GameState state, Army? army, Hero? hero)
     {
         _state = state;
         _shown = army;
-        _heroName = hero;
+        _heroName = hero?.Name;
         _hero.ClearChildren();
-        if (hero is null)
+        var picture = hero is null
+            ? UiIcons.Get(UiIcon.Hero, PortraitSize) ?? HeroIcons.PortraitOrPlaceholder(null, "?", PortraitSize)
+            : HeroIcons.PortraitOrPlaceholder(hero.PortraitHero, hero.Name, PortraitSize);
+        _hero.AddChild(SlotOverlay.Place(new TextureRect
         {
-            _hero.AddChild(SlotOverlay.Place(new Label
-            {
-                Text = "no hero",
-                ThemeTypeVariation = UiTheme.QuietLabel,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            }, LayoutPreset.FullRect));
-        }
-        else
-        {
-            // The name until heroes have portraits: a label over the frame, so the scripts name the frame by its label ("Hero Orrin").
-            _hero.AddChild(SlotOverlay.Place(new Label
-            {
-                Text = hero,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            }, LayoutPreset.FullRect));
-        }
+            Texture = picture,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Modulate = hero is null ? new Color(1, 1, 1, 0.3f) : Colors.White,
+        }, LayoutPreset.FullRect, inset: hero is null ? 14 : 3));
 
-        _hero.TooltipText = hero is null ? "No hero" : $"{hero}: drag onto the other row to swap the heroes";
-        _hero.SetMeta(AutoInput.LabelMeta, hero is null ? "No hero" : $"Hero {hero}");
+        // The scripts name the frame by its label ("Hero Orrin").
+        _hero.TooltipText = hero is null ? "No hero" : $"{hero.Name}: drag onto the other row to swap the heroes";
+        _hero.SetMeta(AutoInput.LabelMeta, hero is null ? "No hero" : $"Hero {hero.Name}");
         for (var slot = 0; slot < Army.SlotCount; slot++)
         {
             ShowSlot(_slots[slot], new ArmySlot(_army, slot), army?[slot]);

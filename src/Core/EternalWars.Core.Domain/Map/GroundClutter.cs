@@ -92,26 +92,26 @@ public static class GroundClutter
 
     /// <summary>
     /// How many pieces a tile of <paramref name="terrain"/> holds on average (0 to <see cref="MaxPerTile"/>) and the kinds, by weight; null for
-    /// terrain without clutter (water, rock).
+    /// terrain without clutter (water, rock). The averages are 40 % of the first ones (owner, ADR-434): the open ground reads calmer.
     /// </summary>
     public static (float PerTile, (ClutterKind Kind, int Weight)[] Kinds)? Look(TerrainType terrain) => terrain switch
     {
-        TerrainType.Grass => (1.4f, [(ClutterKind.Tuft, 60), (ClutterKind.Flower, 25), (ClutterKind.Pebbles, 15)]),
-        TerrainType.ForestFloor => (1.4f, [(ClutterKind.Tuft, 55), (ClutterKind.Flower, 20), (ClutterKind.Pebbles, 25)]),
-        TerrainType.Highlands => (1.2f, [(ClutterKind.Tuft, 55), (ClutterKind.Pebbles, 35), (ClutterKind.Flower, 10)]),
-        TerrainType.Swamp => (1.3f, [(ClutterKind.Reed, 60), (ClutterKind.Tuft, 30), (ClutterKind.Pebbles, 10)]),
-        TerrainType.Dirt => (1.0f, [(ClutterKind.Pebbles, 50), (ClutterKind.Tuft, 40), (ClutterKind.Bone, 10)]),
-        TerrainType.Rough => (0.9f, [(ClutterKind.Pebbles, 70), (ClutterKind.Tuft, 20), (ClutterKind.Bone, 10)]),
-        TerrainType.Wasteland => (0.8f, [(ClutterKind.Pebbles, 55), (ClutterKind.Bone, 30), (ClutterKind.Tuft, 15)]),
-        TerrainType.CursedLands => (0.9f, [(ClutterKind.Bone, 50), (ClutterKind.Pebbles, 40), (ClutterKind.Tuft, 10)]),
-        TerrainType.Sand => (0.6f, [(ClutterKind.Pebbles, 50), (ClutterKind.Bone, 25), (ClutterKind.Tuft, 25)]),
-        TerrainType.Beach => (0.6f, [(ClutterKind.Pebbles, 60), (ClutterKind.Reed, 20), (ClutterKind.Tuft, 20)]),
-        TerrainType.Snow => (0.5f, [(ClutterKind.Pebbles, 80), (ClutterKind.Tuft, 20)]),
-        TerrainType.Ice => (0.3f, [(ClutterKind.Pebbles, 100)]),
-        TerrainType.Lava => (0.6f, [(ClutterKind.Pebbles, 75), (ClutterKind.Bone, 25)]),
-        TerrainType.Subterranean => (0.7f, [(ClutterKind.Pebbles, 85), (ClutterKind.Bone, 15)]),
-        TerrainType.RockyGround => (0.8f, [(ClutterKind.Pebbles, 85), (ClutterKind.Tuft, 15)]),
-        TerrainType.ShallowWater => (0.5f, [(ClutterKind.Reed, 100)]),
+        TerrainType.Grass => (0.56f, [(ClutterKind.Tuft, 60), (ClutterKind.Flower, 25), (ClutterKind.Pebbles, 15)]),
+        TerrainType.ForestFloor => (0.56f, [(ClutterKind.Tuft, 55), (ClutterKind.Flower, 20), (ClutterKind.Pebbles, 25)]),
+        TerrainType.Highlands => (0.48f, [(ClutterKind.Tuft, 55), (ClutterKind.Pebbles, 35), (ClutterKind.Flower, 10)]),
+        TerrainType.Swamp => (0.52f, [(ClutterKind.Reed, 60), (ClutterKind.Tuft, 30), (ClutterKind.Pebbles, 10)]),
+        TerrainType.Dirt => (0.4f, [(ClutterKind.Pebbles, 50), (ClutterKind.Tuft, 40), (ClutterKind.Bone, 10)]),
+        TerrainType.Rough => (0.36f, [(ClutterKind.Pebbles, 70), (ClutterKind.Tuft, 20), (ClutterKind.Bone, 10)]),
+        TerrainType.Wasteland => (0.32f, [(ClutterKind.Pebbles, 55), (ClutterKind.Bone, 30), (ClutterKind.Tuft, 15)]),
+        TerrainType.CursedLands => (0.36f, [(ClutterKind.Bone, 50), (ClutterKind.Pebbles, 40), (ClutterKind.Tuft, 10)]),
+        TerrainType.Sand => (0.24f, [(ClutterKind.Pebbles, 50), (ClutterKind.Bone, 25), (ClutterKind.Tuft, 25)]),
+        TerrainType.Beach => (0.24f, [(ClutterKind.Pebbles, 60), (ClutterKind.Reed, 20), (ClutterKind.Tuft, 20)]),
+        TerrainType.Snow => (0.2f, [(ClutterKind.Pebbles, 80), (ClutterKind.Tuft, 20)]),
+        TerrainType.Ice => (0.12f, [(ClutterKind.Pebbles, 100)]),
+        TerrainType.Lava => (0.24f, [(ClutterKind.Pebbles, 75), (ClutterKind.Bone, 25)]),
+        TerrainType.Subterranean => (0.28f, [(ClutterKind.Pebbles, 85), (ClutterKind.Bone, 15)]),
+        TerrainType.RockyGround => (0.32f, [(ClutterKind.Pebbles, 85), (ClutterKind.Tuft, 15)]),
+        TerrainType.ShallowWater => (0.2f, [(ClutterKind.Reed, 100)]),
         _ => null,
     };
 

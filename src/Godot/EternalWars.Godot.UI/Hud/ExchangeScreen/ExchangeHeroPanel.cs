@@ -86,7 +86,7 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         ShowArmy(hero);
     }
 
-    public void ShowArmy(Hero hero) => Army.Show(_screen.Session.State, _bars.ArmyAt(Key) ?? hero.Army, hero.Name);
+    public void ShowArmy(Hero hero) => Army.Show(_screen.Session.State, _bars.ArmyAt(Key) ?? hero.Army, hero);
 
     void IHeroSectionHost.Run(GameCommand command) => _screen.RunAll([command]);
 
