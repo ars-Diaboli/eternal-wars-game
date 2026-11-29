@@ -585,4 +585,116 @@ public class CaravanTests
         Assert.Contains("cargo", GameStateDigest.Describe(session.State), StringComparison.Ordinal);
         Assert.Equal(GameStateDigest.Describe(session.State), GameStateDigest.Describe(replayed.State));
     }
+
+    [Fact]
+    public void TheBoundedSearches_AnswerLikeAFloodOverTheWholeMap_JustInsideAndJustOutsideTheReach()
+    {
+        // Scattered rocks, a wall with one gap far to the east, an enemy hero and a monster: the town in the middle, owned dwellings and
+        // providers in rows to both sides, out past the reach. Every answer is checked against the plain Dijkstra over the whole map.
+        char? Ground(int x, int y) =>
+            x == 4 && y == 22 ? 'A' : x == 60 && y == 9 ? 'B'
+            : (x == 120 && y != 21) || (x * 7 + y * 11) % 13 == 0 ? '#' : null;
+        var state = Create(Enumerable.Range(0, 24).Select(y => string.Concat(Enumerable.Range(0, 170).Select(x => Ground(x, y) ?? '.'))).ToArray());
+        var town = AddTown(state, TownIds.Haven, 80, 0, Blue);
+        town.SetLevel(BuiltInBuildings.Caravan, 1);
+        Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 100, 12);
+        var dwellings = new List<CreatureDwelling>();
+        var edge = Enumerable.Range(0, 8).SelectMany(i => new[] { (1 + (i * 4), 6), (136 + (i * 4), 6), (3 + (i * 4), 10), (139 + (i * 4), 10) });
+        foreach (var (x, y) in Enumerable.Range(0, 42).SelectMany(i => new[] { (i * 4, 2), (i * 4, 14) }).Where(p => p.Item2 != 2 || p.Item1 is < 74 or > 90).Concat(edge))
+        {
+            var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, x, y);
+            dwelling.Creature = Footman;
+            dwelling.Owner = Blue;
+            dwellings.Add(dwelling);
+        }
+
+        var providers = Enumerable.Range(0, 28).Select(i => Add<ResourceProvider>(state, BuiltInMapObjects.WaterWheel, i * 6, 18)).ToList();
+        providers.ForEach(p => p.Owner = Blue);
+        Start(state);
+        var entrance = town.VisitPosition;
+        var tiles = Enumerable.Range(0, state.Map.Height).SelectMany(y => Enumerable.Range(0, state.Map.Width).Select(x => new MapPosition(x, y))).ToList();
+        var rawTiles = tiles.Select(p => MovementRules.CheckTile(state, p) == MoveResult.Moved).ToArray();
+        var openTiles = tiles.Select(p => rawTiles[(p.Y * 170) + p.X] && !state.IsGuarded(p) && state.ObjectCellAt(p)?.Object is not MonsterGuard
+                                          && (state.HeroAt(p) is not { } hero || !state.AreEnemies(Blue, hero.Owner))).ToArray();
+        bool Raw(MapPosition p) => rawTiles[(p.Y * 170) + p.X];
+        bool Open(MapPosition p) => openTiles[(p.Y * 170) + p.X];
+        int? Within(int? cost) => cost <= CaravanRules.MaxReach ? cost : null;
+
+        var raw = dwellings.Concat<MapObject>(providers).ToDictionary(s => s, s => FullSearch(state, s.VisitPosition, entrance, Raw));
+        Assert.Equal(dwellings.Where(d => raw[d] <= CaravanRules.MaxReach), CaravanRules.Dwellings(state, town));
+        Assert.Equal(providers.Where(p => raw[p] <= CaravanRules.MaxReach), CaravanRules.Providers(state, town));
+        Assert.Contains(raw.Values, cost => cost is > CaravanRules.MaxReach - 100 and <= CaravanRules.MaxReach); // just inside
+        Assert.Contains(raw.Values, cost => cost is > CaravanRules.MaxReach and <= CaravanRules.MaxReach + 100); // just outside
+        foreach (var dwelling in dwellings)
+        {
+            var open = FullSearch(state, dwelling.VisitPosition, entrance, Open);
+            var route = CaravanRules.RouteBetween(state, dwelling, town, out var refusal);
+            Assert.Equal(Within(open), route?.Cost);
+            Assert.Equal(route is null ? null : Math.Max(1, (open!.Value + 2499) / 2500), route?.Days);
+            Assert.Equal(raw[dwelling] > CaravanRules.MaxReach, refusal?.Contains("beyond the reach") ?? false);
+        }
+
+        foreach (var from in tiles.Where(p => p.Y is 1 or 9 or 21 && (p.X % 4 == 0 || Math.Abs(p.X - entrance.X) is >= 70 and <= 78)))
+        {
+            var open = FullSearch(state, from, entrance, Open);
+            Assert.Equal(Within(FullSearch(state, from, entrance, Raw)), CaravanRules.Distance(state, null, from, entrance));
+            Assert.Equal(Within(open), CaravanRules.Distance(state, Blue, from, entrance));
+            Assert.Equal(open, CaravanRules.FindRoute(state, Blue, from, entrance)?.Cost);
+            if (!Open(from)) // a target that would not pass may still be entered
+            {
+                Assert.Equal(Within(FullSearch(state, entrance, from, Open)), CaravanRules.Distance(state, Blue, entrance, from));
+            }
+        }
+
+        // Along open grass the reach ends exactly 75 tiles out, at the edge of the square the search keeps to.
+        var lane = Create(new string('.', 160), new string('.', 160));
+        Assert.Equal(CaravanRules.MaxReach, CaravanRules.Distance(lane, null, new MapPosition(80, 0), new MapPosition(155, 0)));
+        Assert.Equal(CaravanRules.MaxReach, CaravanRules.Distance(lane, Blue, new MapPosition(80, 1), new MapPosition(5, 1)));
+        Assert.Null(CaravanRules.Distance(lane, null, new MapPosition(80, 0), new MapPosition(156, 1)));
+        Assert.Equal(7500 + 141, CaravanRules.FindRoute(lane, Blue, new MapPosition(80, 0), new MapPosition(156, 1))?.Cost);
+    }
+
+    /// <summary>The caravan's search as it was before it was bounded: Dijkstra over every tile of the map, plain step costs, no limit.</summary>
+    private static int? FullSearch(GameState state, MapPosition from, MapPosition to, Func<MapPosition, bool> canPass)
+    {
+        var map = state.Map;
+        int Node(MapPosition p) => (((p.Level * map.Height) + p.Y) * map.Width) + p.X;
+        var cost = new int[map.Levels * map.Width * map.Height];
+        Array.Fill(cost, int.MaxValue);
+        var closed = new bool[cost.Length];
+        var open = new PriorityQueue<MapPosition, int>();
+        cost[Node(from)] = 0;
+        open.Enqueue(from, 0);
+        while (open.TryDequeue(out var position, out _))
+        {
+            if (closed[Node(position)])
+            {
+                continue;
+            }
+
+            closed[Node(position)] = true;
+            if (position == to)
+            {
+                return cost[Node(position)];
+            }
+
+            foreach (var direction in DirectionExtensions.All)
+            {
+                var next = position.Step(direction);
+                if (!map.Contains(next) || (next != to && !canPass(next)))
+                {
+                    continue;
+                }
+
+                var candidate = cost[Node(position)] + (direction.IsDiagonal() ? 141 : 100);
+                if (candidate < cost[Node(next)])
+                {
+                    cost[Node(next)] = candidate;
+                    open.Enqueue(next, candidate);
+                }
+            }
+        }
+
+        return null;
+    }
 }

@@ -3,7 +3,8 @@ namespace EternalWars.Core.Domain.Game;
 /// <summary>
 /// Work the turn does besides path searches and battle estimates, counted for <c>sim game --profile</c>: the adventure AI's target lists (each a
 /// walk over every object, and the targets it gave), the full refreshes of a player's object memory (each a walk over every object) and the
-/// caravans' route searches (each a flood over a map-sized array). Per thread, so a game on one thread counts only its own.
+/// caravans' route searches (each a flood of the tiles within the caravan's reach, or of a whole level for one on its way). Per thread, so a
+/// game on one thread counts only its own.
 /// </summary>
 /// <param name="TargetLists">Times the AI listed a hero's targets.</param>
 /// <param name="Targets">The targets those lists gave.</param>
