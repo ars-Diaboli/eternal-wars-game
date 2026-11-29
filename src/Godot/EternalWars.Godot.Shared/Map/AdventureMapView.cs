@@ -272,8 +272,19 @@ public partial class AdventureMapView : Node3D
         });
         for (var i = 0; i < chunks.Count; i++)
         {
-            _chunks[chunks[i].X, chunks[i].Y].Mesh = ToMesh(surfaces[i]);
+            Replace(_chunks[chunks[i].X, chunks[i].Y], ToMesh(surfaces[i]));
         }
+    }
+
+    /// <summary>
+    /// Puts <paramref name="mesh"/> on <paramref name="node"/> and disposes the mesh it had (only that node held it): left to the garbage
+    /// collector, every height or road stroke's old meshes would wait in video memory for a collection (as ADR-308 found for the town scene).
+    /// </summary>
+    internal static void Replace(MeshInstance3D node, Mesh mesh)
+    {
+        var old = node.Mesh;
+        node.Mesh = mesh;
+        old?.Dispose();
     }
 
     /// <summary>
@@ -283,9 +294,9 @@ public partial class AdventureMapView : Node3D
     private void RebuildApron()
     {
         var (width, height) = (_map!.Width, _map.Height);
-        _apron.Mesh = ToMesh(Surface([
+        Replace(_apron, ToMesh(Surface([
             (-ApronTiles, -ApronTiles, width + (2 * ApronTiles), ApronTiles), (-ApronTiles, height, width + (2 * ApronTiles), ApronTiles),
-            (-ApronTiles, 0, ApronTiles, height), (width, 0, ApronTiles, height)]));
+            (-ApronTiles, 0, ApronTiles, height), (width, 0, ApronTiles, height)])));
     }
 
     /// <summary>
