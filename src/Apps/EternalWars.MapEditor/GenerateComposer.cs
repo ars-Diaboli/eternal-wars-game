@@ -37,7 +37,7 @@ internal sealed class GenerateComposer(EditorParts parts)
         try
         {
             map = EditorMapGenerator.Generate(
-                template, request.Size, request.Seed, request.Players, request.Towns, GameContent.All, request.MaxHeroes, request.Humans);
+                template, request.Size, request.Seed, request.Players, request.Towns, GameContent.All, request.MaxHeroes, request.Humans, request.Monsters);
         }
         catch (ArgumentException e)
         {

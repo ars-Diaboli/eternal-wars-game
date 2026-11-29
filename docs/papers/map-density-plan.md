@@ -356,12 +356,42 @@ map in time), the large rows in `SceneryTests`.
 Template format v11 (`density`), `TreasurePiles`, pockets, pile spacing, guard thresholds; the template editor's Count / Density switch
 and validator rule; format samples for v10 and v11; `MapDensity` takes the pile mouths out of the fillable ground. Generator version 18.
 
+*Done* (ADR-418): `TreasureBand` has `Count` or `Density` (`Piles(zoneTiles)`, `TreasurePlacer.DensityArea` 500); the validator wants
+exactly one. `TreasurePiles` is the pile table above, with a scroll at 1500 a level (two thirds of the value, up to level 3) and shares
+of at least 250 (a chest 500) that add up to the drawn value exactly. Piles go into pockets as designed: the entrances around a mouth
+beside a path (else a spur joins the mouth to the paths); a guarded pile's guard on the mouth and, where the zone has paths, the other
+open tiles around its entrances sealed with scenery at once (`SceneryPlacer.Cover`), not by the filler later, which counts the seals
+toward its share. Spacing 5 below a total density of 8, one less for every 4 more, down to 2; guard thresholds weak 3000, average 1500,
+strong 800. Mirrored zones draw contents and places from the first zone's streams and choose around a mouth in its frame, so their
+piles are alike. The template editor's band row: values, Count / Density, piles. Samples `TemplateSamples/v10` (with its upgraded form)
+and `v11`. `sim density all`: scenery 29.8–31.0 %, `sim maps` passes. Tests: `TreasurePileTests` (a guarded pile sealed so only its
+mouth leads in, checked tile by tile and by walking from the starts with the mouths shut, on dense maps of six shipped templates; every
+mouth touches a path, keeps its spacing and is never filled; mirrored zones get the same piles; a dense-band zone places all its
+piles), `TemplateFormatTests`, the piles in `RoadAndTreasureTests` (counts, density by area, values shared exactly, guards on the mouth).
+
 ### Step 4: New object families
 Map dwellings, spell boxes, signs and Seer's Huts (RMG-19); zone object overrides later. Generator version 19.
+
+*Done* (ADR-419): after the site, box and marketplace draws, one pile in 6 is a map dwelling worth a week's growth × fight value × 1.5
+(between half the drawn value and the value, two of a tier a zone; tiers 3–5 keep their own guard, tiers 1–2 get their own creature on
+the mouth); a box is gold, experience, creatures or spells (one level, one to five spells at 1000 × the level, taught by the box's hero
+event, so no format change); from 3000 one pile in 12 is a Seer's Hut (one a zone) asking for a minor artifact that is then placed as a
+guarded pile of its own in another zone (mirrored huts' zones are images), the reward gold or experience worth the value; one sign a zone
+beside a path. The quests and box events are the scenario's map events. Step 3's invariant review, fixed here: a pocket may not split the
+open ground near it, the zone's paths are one network, the seals take at most the obstacle share of the ground still fillable (past it a
+guarded pile goes unsealed), mirrored zones count by the first zone's area and order their mouths per tile of its frame, map-limited
+sites take room for the whole mirror cycle and relics go only to zones that are their own image; obelisks and signs must be reached.
+Tests: `ObjectFamilyTests`; `TreasurePileTests` adds bands of HoMM3's density on the cases the review found.
 
 ### Step 5: Map monster strength (RMG-17)
 A new-game option (weak, normal, strong, plus the template's), the editor's Generate panel and `sim generate --monsters`; multiplies the
 zones' guard strength; saved in `GenerationInfo`.
+
+*Done* (ADR-420): `MapMonsterStrength` weak / normal / strong multiplies every guard the generator places (piles, mines, connections,
+garrisons) by 50 / 100 / 150 % on top of the zone's own strength; whether a pile is guarded stays the zone's threshold. The new-game
+screen offers it beside the difficulty for random maps, the Generate panel under the hero limit, `sim generate --monsters`; saved as
+`GenerationInfo.Monsters` (save format 8; older saves read as normal) and named in an editor map's description. Normal gives version 19's
+maps unchanged. Tests: `MapMonsterStrengthTests`.
 
 ### Step 6: Retune the eight shipped templates and balance
 Every shipped template's bands to densities; Generate many and the density target; AI games before and after (turn time, length, seat

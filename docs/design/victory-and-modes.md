@@ -175,7 +175,7 @@ player's **colour** (taking another's swaps them) and its town from a 2 × 4 pan
 right (or Esc).
 
 Chosen on the new-game screen and recorded in saves and replays (ADR-058): map or template (with size and players: human or computer, town,
-hero, team; ADR-086), fog mode ([adventure-map.md](adventure-map.md#fog-of-war)), difficulty ([starting resources](towns-and-economy.md#starting-resources)), the players' colours,
+hero, team; ADR-086; a template's monster strength, [random-maps.md](random-maps.md#pipeline), ADR-420), fog mode ([adventure-map.md](adventure-map.md#fog-of-war)), difficulty ([starting resources](towns-and-economy.md#starting-resources)), the players' colours,
 seed, turn timer. For a map, a player whose faction the map leaves open (a random town, or a hero placeholder without a town) picks a town
 or "Random" ([random placeholders](adventure-map.md#map-bans-and-random-placeholders), ADR-133).
 - **Teams** (ADR-070): **2 to 8 teams** (8 = free for all; free for all when nothing is defined). The map or template sets defaults and may

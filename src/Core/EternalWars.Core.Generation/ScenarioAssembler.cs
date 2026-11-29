@@ -105,7 +105,7 @@ public static class ScenarioAssembler
         {
             var zone = template.Zones[empty.Zone];
             var random = streams.For("garrisons", empty.Slot!.Value);
-            var value = ZoneGuards.TownGarrisonValue(zone.Monsters);
+            var value = map.GuardPower(ZoneGuards.TownGarrisonValue(zone.Monsters));
             var (first, firstCount) = GuardPicker.Pick(creatures, value / 2, random);
             var (second, secondCount) = GuardPicker.Pick(creatures, value / 2, random);
             map.Replace(empty.Town, empty.Town.TownType, null, garrison: Army.Of(new CreatureStack(first.Id, firstCount), new CreatureStack(second.Id, secondCount)));
@@ -114,6 +114,11 @@ public static class ScenarioAssembler
         map.Map.Name = $"{template.Name} {map.Layout.Size}×{map.Layout.Size} #{seed}";
         var state = new GameState(map.Map, made, heroes, map.Objects, options, content: content);
         state.SetTeamsLocked(template.TeamsLocked);
+        if (map.Events.Count > 0)
+        {
+            state.SetMapEvents(new Domain.MapEvents.MapEventSet { Events = [.. map.Events] }); // the huts' quests and the spell boxes' events (ADR-419)
+        }
+
         state.SetTeamCounts(template.MinTeams, template.MaxTeams);
         state.SetRules(ScenarioRules.Default with
         {

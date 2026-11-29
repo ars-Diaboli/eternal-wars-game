@@ -10,13 +10,14 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
 
 ## Goals
 - **Game and editor both generate**: the new-game screen (template, size, players, seed, options; ADR-086) and the editor's
-  [Generate](#editor) tab, into an **editable** map (ADR-087).
+  [Generate](#editor) tab, into an **editable** map (ADR-087). Both offer the map's **monster strength** (RMG-17, ADR-420): weak, normal or
+  strong, as in HoMM3; `sim generate --monsters` too.
 - **Templates** (`*.ewtemplate.json`) come from the [template editor](#template-editor), saved to `user://templates` by default; the editor lists
   shipped and valid user templates, the new-game screen only shipped ones so far.
-- **Deterministic** from (template, size, players, seed, generator version), so a seed shares a map; each stage has its own seed stream
+- **Deterministic** from (template, size, players, seed, monster strength, generator version), so a seed shares a map; each stage has its own seed stream
   (`SeedStreams`). Output is a scenario `GameState` (ADR-064), saved as an ordinary map by `MapConverter.ToDocument`.
 
-## The template (`MapTemplate`, format v10)
+## The template (`MapTemplate`, format v11)
 - Name, description, supported sizes, player range, max humans, underground or not, **heroes per player 1–8** (default 8; written into the
   scenario's rules; `MapGenerator.Build` / `EditorMapGenerator.Generate`, the editor's Generate panel and the new-game screen may override it;
   one limit for every player).
@@ -28,7 +29,9 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
   - **towns**: player and neutral (min / max), allowed neutral town types (empty = any playable; filtering by town group is post-1.0, ADR-072,
     RMG-11); a start town takes its player's pick; start zones may list pre-built buildings and dwellings by tier;
   - **mines**: minimum per resource, guarding (`Auto`, `Always`, `Never`), extra resource piles;
-  - **treasure**: value bands with a count each (e.g. 500–3000 ×9, 3000–6000 ×6, 10000–15000 ×1);
+  - **treasure**: up to three value bands, each with either a **count** of piles or (format v11, ADR-418, RMG-21) a **density**: piles
+    per 500 tiles of the zone, HoMM3's meaning, so bigger zones get more (e.g. 500–3000 d9, 3000–6000 d6, 10000–15000 d1 gives a
+    1000-tile zone 18 + 12 + 2 piles). A band has exactly one of them; older files have counts and load unchanged;
   - **obelisks** (format v9, ADR-140): 0–25, or unset; the unset zones share what is left of the map's 25, split evenly (the first zones
     one more), so by default a map gets 25. None on maps under 24×24 (no Grail fits);
   - **monster strength**: none, weak, average, strong; **obstacles**: none, sparse, normal, dense: the share of the zone's fillable ground
@@ -79,7 +82,7 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
 | 5 | `RoadPlacer` | Roads: towns of a zone, passages, gates, the nearest lumber mill and ore mine in zones with a town |
 | 5b | `RiverPlacer` | About half the zones get a river from the foot of one wall to the farthest foot of another, look by terrain (MAP-26) |
 | 5c | `ZonePaths` | The free paths of each zone (below) |
-| 6 | `TreasurePlacer` | Treasure by value band; valuable items guarded in Area mode; then the obelisks, unguarded (ADR-140); then every entrance gets its spur to a path (`ZonePaths.Join`) |
+| 6 | `TreasurePlacer` | Treasure by value band in piles, each in a pocket beside a path; valuable piles guarded on their mouth in Area mode and sealed; then the obelisks, unguarded (ADR-140), and a sign a zone (`SignPlacer`); then every entrance gets its spur to a path (`ZonePaths.Join`) |
 | 6b | `ObstacleFiller` | Fills the zone's density's share of what the paths, objects and clearings leave with [scenery](adventure-map.md#scenery-and-rivers) (below) |
 | 7 | `ScenarioAssembler` | Players, owners, picked towns and heroes; empty slots stay neutral |
 | 8 | `MapFairness` | Reachability and fairness (below) |
@@ -94,29 +97,63 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
     cost, plus one in six of the other pairs of nodes whose areas touch, so there are loops; each edge is the cheapest way over open
     ground, through guards, never through an entrance. Entrances are no nodes, since a visit ends a move and ways must not meet there:
     each gets a spur to the nearest path (through its guard, if that is the way), the objects already placed at once, the treasure and
-    obelisks after they are placed. Paths are one tile wide; roads are paths two tiles wide. Later objects keep off them.
+    obelisks after they are placed. Paths are one tile wide; roads are paths two tiles wide. A piece of the paths the tree does not reach
+    (a road's stretch through a corner of the zone) is joined to the rest by the shortest way, so the paths are one network. Later objects
+    keep off them.
   - **Clearings**: the free tiles within 2 of a town's cells stay open.
-  - **Fill** (`ObstacleFiller`): the fillable ground is the zone's open ground that no object, road, path, clearing, passage or river takes.
-    Its share by the obstacle density (above) is filled, never past it: pieces of 6 cells or more until half of it, then any piece, each on a drawn tile
+  - **Fill** (`ObstacleFiller`): the fillable ground is the zone's open ground that no object, road, path, clearing, passage, river or
+    pile's mouth takes; the seals of the treasure's pockets count toward the share. Its share by the obstacle density (above) is filled,
+    never past it: pieces of 6 cells or more until half of it, then any piece, each on a drawn tile
     as `SceneryPlacer` picks (a kind by weight among those that fit there and suit the ground, trees and rocks most, the terrain's own
     kind far more; then that kind's largest fitting piece, ADR-157), a single rock where nothing else fits.
   - **Mirrored zones** (ADR-117): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned to
     lie as the image; image cells that are not fillable there are covered with what fits and the image is topped up to its own share. The
     paths choose by the first zone's frame too. A mirrored zone's objects are not always exact images (footprints are not mirrored), so its
     share filled is the same, its pieces mostly.
-- **Treasure** (RMG-1): each band gives its count of items worth a value drawn in the band.
-  - One item in 3 (`TreasurePlacer.SiteOdds`) is a [map object](adventure-map.md#shared-object-rules) worth between half the value and the
+- **Treasure** (RMG-1, ADR-418): each band gives its count of piles, or its density × the zone's tiles / 500 (rounded), each worth a value
+  drawn in the band. A pile is one to five objects that share its value exactly:
+  - One pile in 3 (`TreasurePlacer.SiteOdds`) is one [map object](adventure-map.md#shared-object-rules) worth between half the value and the
     value, drawn by weight from `TreasureSites`: loot (Lean To 600 … Warrior's Tomb 4000), providers 1000–4000, buffs 500 (Stables 1000),
     power-ups 1500–3000 (Library 10000), Observatory 750, Factory 1500, Town Gate 3000 (once per map), Prison 5000, Hill Fort 7000, banks
     2500–4000 (Mansion 10000), abandoned mines 2500–3500 (gold 6000), Shrines 500 / 1500 / 2500. Most kinds once per zone, loot twice. Banks and abandoned mines fight for themselves; their guards (and a
-    prison's hero) are rolled at game start. Deposits are placed like abandoned mines with an ordinary guard. Not placed: signs, map
-    dwellings, Windows and Eyes of the Magi.
-  - Otherwise below 4000: a resource pile (2 in 3) or a chest; from 4000 an artifact (1 in 2; Minor 4000, Major 8000, Relic 15000, a Relic
-    once per map), else a chest or pile. Contents are fixed (resources at 1 gold, 100 lumber / ore, 200 rare; chests the value as gold, 500
-    less as experience).
-  - **Map marketplace** (ADR-067, TOWN-2): from the **4000** band, worth 4000; unowned, no flag.
-  - Items worth more than 1000 get a guard of 40–60 % of the value × the zone's strength (weak 0.75, average 1, strong 1.5), half in start
-    zones (RMG-2).
+    prison's hero) are rolled at game start. Deposits are placed like abandoned mines with an ordinary guard. Not placed: Windows and Eyes
+    of the Magi. A site once per map stands only in a zone that is its own mirror image; one twice per map in a pair of mirrored zones, one
+    each (the limit takes room for every zone of the mirror cycle).
+  - From 5000, one in 5 of the rest is a **Pandora's Box** worth the value (ADR-100): gold, experience, creatures or (ADR-419) **spells**,
+    one kind of four: spells of one level drawn among those where one to five spells at 1000 × the level make the value, as many different
+    spells of it as the value buys, taught by the box's hero event (a hero without a spell book learns none). From 4000, one in 4 a **map
+    marketplace** (ADR-067, TOWN-2; at most one a zone, guarded as 4000; unowned, no flag).
+  - Then one in 6 a **map dwelling** (ADR-419) of a creature whose week's growth × fight value × 1.5 lies between half the value and the
+    value (base creatures of the playable towns and neutrals; at most two of a tier a zone), worth that. Tiers 3–5 fight for themselves at
+    game start (ADR-068); a tier 1 or 2 dwelling worth more than the zone's threshold gets its own creature as the guard on its mouth.
+  - Then from 3000 one in 12 a **Seer's Hut** (ADR-419, EVT-5), at most one a zone, unguarded, worth the value. It asks for a minor artifact
+    (no scroll), which the generator then places as a pile of its own, worth 4000 and guarded by it, in another zone (not a start zone while
+    there are others; mirrored huts' zones are each other's images), else in the hut's zone; the reward is the value as gold or four fifths
+    of it as experience. If no zone has room for the artifact, the hut asks for a hero level (the value / 1000, 5–15) instead.
+  - Otherwise one roll of four (`TreasurePiles`): from 4000 two give a **hoard** (the best artifact the value reaches: Minor 4000, Major
+    8000, Relic 15000, a Relic once per map and only in a zone that is its own mirror image; the rest in up to three resource piles), from
+    2000 one a **spell scroll** (level by two thirds
+    of the value at 1500 a level, up to 3; the rest in up to two resource piles), from 1500 one **two or three chests**; the others **two
+    to five resource piles**. A share is never below 250 (a chest 500); a smaller rest goes with the artifact or scroll. Contents are fixed
+    (resources at 1 gold, 100 lumber / ore, 200 rare; chests the share as gold, 500 less as experience).
+  - **Pockets**: a pile's objects stand around its **mouth**, an open tile beside a free path (else one a spur joins to the paths), with
+    no other entrance or passage beside it. Mouths keep 5 tiles apart in a zone whose bands add up to a density below 8, one less for
+    every 4 more, down to 2 from 16. A pile worth more than its zone's threshold (weak 3000, average 1500, strong 800) gets a guard on the
+    mouth in Area mode of 40–60 % of the value × the zone's strength (weak 0.75, average 1, strong 1.5), half in start zones (RMG-2); in
+    a zone with paths scenery then seals every other tile around the pile's entrances, so the pile is reached only past its guard. The seals
+    take at most the zone's obstacle share of the ground still fillable when the pile comes; past that a guarded pile is left unsealed, its
+    guard still guarding every entrance (all beside the mouth). A pocket whose objects and seals would split the open ground near it (within
+    4 tiles) is not taken. An unguarded pile's mouth stays open; the filler never fills a mouth.
+  - Mirrored zones (ADR-117) count their piles and spacing by the first zone's area, draw what their piles hold from the first zone's
+    streams and order their mouths by a number drawn per tile of the first zone's frame, so their piles are alike even where the zones
+    differ by a tile.
+- **Signs** (ADR-419, `SignPlacer`): after the obelisks, one sign post a zone with paths, its entrance beside a path and none of its cells
+  beside a pile's mouth or another entrance, with a line from a short table. Flavour only.
+- **Map events**: the Seer's Huts' quests and the spell boxes' hero events go into the scenario's map events.
+- **Map monster strength** (RMG-17, ADR-420, `MapMonsters`): weak, normal or strong multiplies the power of every guard the generator places
+  (piles, mines, connections, neutral town garrisons) by 50 %, 100 % or 150 %, on top of each zone's strength; which piles are guarded stays
+  the zone's. Saved with a generated game (`GenerationInfo.Monsters`, save format 8; older saves read as normal) and named in an editor
+  map's description when not normal. Guards that are rolled at game start (banks, dwellings, abandoned mines) are not changed.
 - **Guards** (`GuardPicker`): power = `count × Fight Value`, mapped to overlapping tier ranges (counts 6–60, 2–40, 1–25, 1–15, 1–10 for
   tiers 1–5); creatures from the playable towns and neutrals, never upgraded. **Zone strength** (`ZoneGuards`): mine guards weak 800 /
   average 2000 / strong 4500 (gold ×1.5, rare ×1.25); neutral town garrisons 1500 / 4000 / 9000 in two stacks.
@@ -130,8 +167,8 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
   - Each player's start zone (the template zone of its start town) is written into the map as its start zone (MP-4, ADR-197), for the
     simultaneous first week; an untaken slot's zone is nobody's. In a tournament it is the player's whole part.
   - Standard rules (a tournament template's: `rules.tournament` and one hero a player, whatever the caller asks); difficulty and fog from the new-game screen; named "template size×size #seed".
-- **Fairness** (RMG-8, ADR-117, `MapFairness.Check`): every start town reaches every other, and every town, mine and treasure item is
-  reachable from some start (at step costs, through gates, portals, guards, pickups, garrisons). In a tournament neither start town reaches
+- **Fairness** (RMG-8, ADR-117, `MapFairness.Check`): every start town reaches every other, and every town, mine, treasure item, obelisk
+  and sign is reachable from some start (at step costs, through gates, portals, guards, pickups, garrisons). In a tournament neither start town reaches
   the other or anything in the other's part, and a start has no rival to measure guard power to (0). Each start gets **mine distance** (nearest
   mine per resource, summed), **treasure value** (each item split between starts by 1 / distance²) and **guard power** (least on the way to
   the nearest rival). Teams are compared (a team sums its members), only among alike zones. A number more than **±15 %** off its group's
@@ -151,7 +188,8 @@ it. The ground under each multi-tile object's footprint is then levelled to its 
 
 ## Editor
 **Generate** (the Generate panel, `EditorMapGenerator.Generate`, ADR-087) opens a new map (and undo history) like "New": a template (refused with errors), a size,
-a seed, how many start slots get a player (default all; the rest neutral) and optionally a town per slot (else drawn; start zones are
+a seed, how many start slots get a player (default all; the rest neutral), the hero limit, the monster strength (weak, normal, strong)
+and optionally a town per slot (else drawn; start zones are
 painted native to it and keep that terrain if the town is changed later, RMG-7). Players are named by colour (Blue, Red, Yellow, Green,
 Orange, Purple, Teal, Pink); start slots are human up to max humans, AI-only slots computer; template teams may be overridden (ADR-070).
 The rest is the game's scenario assembly, so the map is playable as generated; its description records template, size, seed, attempt and
@@ -186,7 +224,7 @@ player slot (refused when too few are free), a mirror kept only inside the copy.
 **The inspector** (ADR-273) edits every field of the file. The template: name, description, players, humans, teams, tournament (ADR-366:
 ticked, the hero limit is 1 and its row goes), hero limit, underground, symmetry, connection guard, sizes, roads (on, type, the mines and gates they reach) and week events (on, the weeks before
 the first, the weekly and monthly factions, the playable towns when left alone). A zone: type, slot, team, towns, size, level, monsters,
-mine guards, obstacles, mirror, mines, resource piles, obelisks, three treasure bands, and pickers for its terrains (the passable ones)
+mine guards, obstacles, mirror, mines, resource piles, obelisks, three treasure bands (values, Count or Density, piles), and pickers for its terrains (the passable ones)
 and neutral town types (the playable towns), where none ticked means any; a start zone also its start buildings besides the default
 start (each at a level) and its start dwellings by tier. A connection: kind, guard value, passages, chance, guard and Keymaster colour.
 

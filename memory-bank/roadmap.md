@@ -335,9 +335,9 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Step 0: the owner's answers to RMG-14 … RMG-22: every recommendation (ADR-417, 2026-11-29)
 - [x] Step 1: density measures (`MapDensity`, `sim density`, the Seeds tab) and today's baseline (2026-11-29)
 - [x] Step 2: free paths, obstacle fill and large scenery (`ZonePaths`, `ObstacleFiller`, ADR-416; 2026-11-29)
-- [ ] Step 3: treasure density, piles and guards (template format v11)
-- [ ] Step 4: new object families (map dwellings, spell boxes, signs; Seer's Huts)
-- [ ] Step 5: the map's monster strength on the new-game screen
+- [x] Step 3: treasure density, piles and guards (template format v11, `TreasurePiles`, pockets; ADR-418, 2026-11-29)
+- [x] Step 4: new object families (map dwellings, spell boxes, signs; Seer's Huts; ADR-419, 2026-11-29)
+- [x] Step 5: the map's monster strength on the new-game screen, the editor's Generate panel and `sim generate --monsters` (ADR-420, 2026-11-29)
 - [ ] Step 6: the eight shipped templates retuned; AI games before and after
 - [ ] Step 7: four new templates (Three Crowns, Six Banners, Frostheart, Deep Roots), twelve in all
 - [ ] Step 8: the view: scenery instancing, ground clutter, the large scenery's art

@@ -100,7 +100,7 @@ public class TournamentTemplateTests
     [Fact]
     public void TheFlag_RoundTrips_AndAnOlderFileIsNoTournament()
     {
-        Assert.Equal(10, MapTemplate.CurrentFormatVersion);
+        Assert.True(MapTemplate.CurrentFormatVersion >= 10);
         var json = TemplateSerializer.Serialize(Apart());
         Assert.Contains("\"tournament\": true", json, StringComparison.Ordinal);
         Assert.True(TemplateSerializer.Deserialize(json).Tournament);

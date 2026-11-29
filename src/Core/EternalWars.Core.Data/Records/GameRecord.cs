@@ -19,11 +19,12 @@ namespace EternalWars.Core.Data.Records;
 /// start, the game options (incl. the seed) and every accepted command. <see cref="FinalDigest"/> lets a replay prove it
 /// reached the same state. Version 2 adds <see cref="Save"/>, version 3 <see cref="Generated"/>, version 4 <see cref="DigestVersion"/>, version 5
 /// names the options' <c>difficulty</c> HoMM3's way (was <c>complexity</c>, one step lower; ADR-225), version 6 adds <see cref="Campaign"/> and the
-/// options' carried heroes (ADR-241), version 7 the options' play-test rules and the cheat commands (ADR-267); older files still load.
+/// options' carried heroes (ADR-241), version 7 the options' play-test rules and the cheat commands (ADR-267), version 8 the generated map's
+/// monster strength (<see cref="GenerationInfo.Monsters"/>, ADR-420); older files still load.
 /// </summary>
 public sealed record GameRecordDocument
 {
-    public const int CurrentFormatVersion = 7;
+    public const int CurrentFormatVersion = 8;
 
     /// <summary>The first version whose options name the difficulty <c>difficulty</c>, Easy … Master (ADR-225).</summary>
     internal const int DifficultyVersion = 5;
@@ -76,13 +77,15 @@ public sealed record GameRecordDocument
 public sealed record CampaignRecord(string Source, Domain.Campaigns.CampaignProgress Progress);
 
 /// <summary>
-/// The inputs of a generated map (the map itself is in <see cref="GameRecordDocument.Map"/>): template, size, seed, the attempt the generator kept
-/// and the generator version (<see cref="MapGenerator.Version"/>), shown with the seed so a seed shared with another version can be warned about.
+/// The inputs of a generated map (the map itself is in <see cref="GameRecordDocument.Map"/>): template, size, seed, the attempt the generator kept,
+/// the generator version (<see cref="MapGenerator.Version"/>), shown with the seed so a seed shared with another version can be warned about, and
+/// the map's monster strength (RMG-17, ADR-420; normal in files before format 8).
 /// </summary>
-public sealed record GenerationInfo(string Template, int Size, ulong Seed, int Attempt, int GeneratorVersion)
+public sealed record GenerationInfo(string Template, int Size, ulong Seed, int Attempt, int GeneratorVersion, MapMonsterStrength Monsters = MapMonsterStrength.Normal)
 {
     /// <summary>This version of the game's generator.</summary>
-    public static GenerationInfo Of(string template, int size, ulong seed, int attempt) => new(template, size, seed, attempt, MapGenerator.Version);
+    public static GenerationInfo Of(string template, int size, ulong seed, int attempt, MapMonsterStrength monsters = MapMonsterStrength.Normal) =>
+        new(template, size, seed, attempt, MapGenerator.Version, monsters);
 
     /// <summary>A warning when the seed would give another map with this game's generator; null when it gives the same one.</summary>
     public string? VersionWarning => GeneratorVersion == MapGenerator.Version

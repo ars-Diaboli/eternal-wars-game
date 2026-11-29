@@ -21,20 +21,25 @@ public static class MapGenerator
     /// Bumped whenever a change makes a template, size, players and seed give another map; saved with generated games and shown with the seed, so a
     /// shared seed from another version can be warned about.
     /// </summary>
-    public const int Version = 17;
+    public const int Version = 19;
 
     /// <summary>How many seeds <see cref="GenerateBest"/> tries: the seed, then sub-seeds of it.</summary>
     public const int Attempts = 10;
 
+    /// <summary>
+    /// The map of the template at the size from the seed. <paramref name="monsters"/> is the map's monster strength (RMG-17, ADR-420), which
+    /// multiplies every guard's power; normal leaves the template's guards as they are.
+    /// </summary>
     public static GeneratedMap Generate(
         MapTemplate template, int size, ulong seed, LayoutStrategy strategy = LayoutStrategy.Voronoi, ContentCatalogs? content = null,
-        IReadOnlyDictionary<int, string>? startTowns = null)
+        IReadOnlyDictionary<int, string>? startTowns = null, MapMonsterStrength monsters = MapMonsterStrength.Normal)
     {
         ArgumentNullException.ThrowIfNull(template);
         content ??= ContentCatalogs.Default;
         var layout = ZoneLayouter.Layout(template, size, seed, strategy, content);
         var terrain = TerrainPainter.Paint(template, layout, seed, startTowns, content);
         var map = GeneratedMap.From(terrain, content);
+        map.Monsters = monsters;
         var present = ConnectionPlacer.Present(template, seed);
         foreach (var (from, to) in layout.UnmetConnections.Where(u => template.Connections.Where((c, i) => present[i]).Any(c => (c.From, c.To) == u || (c.To, c.From) == u)))
         {
@@ -48,6 +53,7 @@ public static class MapGenerator
         ZonePaths.Lay(template, map, seed);
         TreasurePlacer.Place(template, map, seed);
         TreasurePlacer.PlaceObelisks(template, map, seed);
+        SignPlacer.Place(template, map, seed);
         ZonePaths.Join(template, map);
         ObstacleFiller.Fill(template, map, seed);
 
@@ -73,13 +79,13 @@ public static class MapGenerator
     /// </summary>
     public static GenerationResult GenerateBest(
         MapTemplate template, int size, ulong seed, LayoutStrategy strategy = LayoutStrategy.Voronoi, ContentCatalogs? content = null,
-        IReadOnlyDictionary<int, string>? startTowns = null)
+        IReadOnlyDictionary<int, string>? startTowns = null, MapMonsterStrength monsters = MapMonsterStrength.Normal)
     {
         GenerationResult? best = null;
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
             var attemptSeed = AttemptSeed(seed, attempt);
-            var result = new GenerationResult(Generate(template, size, attemptSeed, strategy, content, startTowns), attempt, attemptSeed);
+            var result = new GenerationResult(Generate(template, size, attemptSeed, strategy, content, startTowns, monsters), attempt, attemptSeed);
             if (result.Problems.Count == 0)
             {
                 return result;
@@ -96,14 +102,16 @@ public static class MapGenerator
 
     /// <summary>
     /// Resolves "Random" towns, generates the best map for the players' towns and assembles the scenario. The problems of the map used (if every
-    /// attempt had some) are in the result for the new-game screen to show. <paramref name="maxHeroes"/> overrides the template's hero limit.
+    /// attempt had some) are in the result for the new-game screen to show. <paramref name="maxHeroes"/> overrides the template's hero limit;
+    /// <paramref name="monsters"/> is the map's monster strength (ADR-420).
     /// </summary>
     public static (GameState State, GenerationResult Generation) Build(
-        MapTemplate template, int size, ulong seed, IReadOnlyList<PlayerSetup> players, GameOptions? options = null, ContentCatalogs? content = null, int? maxHeroes = null)
+        MapTemplate template, int size, ulong seed, IReadOnlyList<PlayerSetup> players, GameOptions? options = null, ContentCatalogs? content = null, int? maxHeroes = null,
+        MapMonsterStrength monsters = MapMonsterStrength.Normal)
     {
         ScenarioAssembler.CheckTeams(template, players);
         var resolved = ScenarioAssembler.ResolveTowns(players, seed);
-        var generation = GenerateBest(template, size, seed, content: content, startTowns: ScenarioAssembler.StartTowns(resolved));
+        var generation = GenerateBest(template, size, seed, content: content, startTowns: ScenarioAssembler.StartTowns(resolved), monsters: monsters);
         return (ScenarioAssembler.Build(template, generation.Map, resolved, seed, options, maxHeroes), generation);
     }
 }

@@ -1,0 +1,141 @@
+{
+  "formatVersion": 10,
+  "name": "Format sample",
+  "description": "Two starts and a middle zone.",
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "sizes": [
+    72,
+    96
+  ],
+  "underground": false,
+  "teamsLocked": false,
+  "maxHeroes": 8,
+  "weekEvents": {
+    "enabled": true,
+    "skipWeeks": 1
+  },
+  "connectionGuard": "Monsters",
+  "symmetry": "None",
+  "tournament": false,
+  "zones": [
+    {
+      "id": "start-1",
+      "type": "PlayerStart",
+      "owner": 0,
+      "size": 2,
+      "level": 0,
+      "playerTowns": {
+        "min": 1,
+        "max": 1
+      },
+      "neutralTowns": {
+        "min": 0,
+        "max": 0
+      },
+      "mines": {},
+      "extraPiles": 0,
+      "treasure": [
+        {
+          "minValue": 500,
+          "maxValue": 1500,
+          "count": 4
+        }
+      ],
+      "monsters": "Weak",
+      "mineGuards": "Auto",
+      "obstacles": "Sparse"
+    },
+    {
+      "id": "start-2",
+      "type": "PlayerStart",
+      "owner": 1,
+      "size": 2,
+      "level": 0,
+      "playerTowns": {
+        "min": 1,
+        "max": 1
+      },
+      "neutralTowns": {
+        "min": 0,
+        "max": 0
+      },
+      "mines": {},
+      "extraPiles": 0,
+      "treasure": [
+        {
+          "minValue": 500,
+          "maxValue": 1500,
+          "count": 4
+        }
+      ],
+      "monsters": "Weak",
+      "mineGuards": "Auto",
+      "obstacles": "Sparse"
+    },
+    {
+      "id": "middle",
+      "type": "Treasure",
+      "size": 3,
+      "level": 0,
+      "playerTowns": {
+        "min": 0,
+        "max": 0
+      },
+      "neutralTowns": {
+        "min": 0,
+        "max": 0
+      },
+      "mines": {},
+      "extraPiles": 0,
+      "treasure": [
+        {
+          "minValue": 500,
+          "maxValue": 3000,
+          "count": 12
+        },
+        {
+          "minValue": 3000,
+          "maxValue": 6000,
+          "count": 5
+        },
+        {
+          "minValue": 10000,
+          "maxValue": 15000,
+          "count": 1
+        }
+      ],
+      "monsters": "Average",
+      "mineGuards": "Auto",
+      "obstacles": "Normal"
+    }
+  ],
+  "connections": [
+    {
+      "from": "start-1",
+      "to": "middle",
+      "kind": "Normal",
+      "guardValue": 2000,
+      "passages": 1,
+      "chance": 100
+    },
+    {
+      "from": "start-2",
+      "to": "middle",
+      "kind": "Normal",
+      "guardValue": 2000,
+      "passages": 1,
+      "chance": 100
+    }
+  ],
+  "roads": {
+    "enabled": true,
+    "type": "Dirt",
+    "mines": [
+      "Lumber",
+      "Ore"
+    ],
+    "gates": true
+  },
+  "levels": 1
+}

@@ -12,6 +12,20 @@ Detail: [roadmap.md](roadmap.md).
 - The hero and exchange screens' button icons (hero screen plan step 6, 2026-11-29): sheets 35–37 of icon-prompts.md written, generated
   by the owner and cut into `textures/ui/icons/` (`UiIcon.Split` … `LevelUpOpen`): the action strip's eight buttons, the spine's swaps,
   the town's Swap, Dismiss hero, the backpack's Sort, Take off all, Join, Take apart and the level-up's Open; give all waits.
+- Random map density step 5 (ADR-420, 2026-11-29; save format 8): the map's monster strength (weak, normal, strong) on the new-game screen,
+  the editor's Generate panel and `sim generate --monsters` multiplies every generated guard's power (50 / 100 / 150 %) on top of the
+  zones' strength; saved in `GenerationInfo.Monsters`. Next: step 6, the shipped templates to densities and the balance.
+- Random map density step 4 (ADR-419, 2026-11-29; generator version 19): map dwellings (a week's growth × fight value × 1.5, two of a tier
+  a zone, tier 1–2 guarded by their own creature), spell boxes (a box's hero event teaching spells of one level), Seer's Huts (a minor
+  artifact placed guarded in another zone, gold or experience worth the value) and a sign a zone; the huts' quests and the boxes' events
+  are the scenario's map events. Step 3's invariant review fixed with it: pockets cut no ground off, the zone's paths are one network,
+  seals keep within the obstacle share, mirrored zones count by the first zone's area and share the map-wide limits.
+- Random map density step 3 (ADR-418, 2026-11-29; template format v11, generator version 18): a treasure band has a count or a density
+  (piles per 500 tiles of the zone; the template editor's Count / Density switch); each item is a pile of one to five objects sharing its
+  value (`TreasurePiles`: resources, chests, a hoard, a scroll, or one site, box or marketplace) around a mouth beside a free path; a pile
+  worth more than its zone's threshold (weak 3000, average 1500, strong 800) has its guard on the mouth and scenery sealing the rest, so
+  it is reached only past the guard. Mouths keep 5 down to 2 tiles apart as the bands get denser, are never filled and leave the
+  fillable ground. The shipped templates still use counts until step 6.
 - Random map density step 2 (ADR-416, 2026-11-29; generator version 17): scenery comes last and fills a share of each zone's ground off
   free paths (`ZonePaths`: passages and waypoints joined by a spanning tree with some loops, every entrance a spur), towns'
   clearings, passages and rivers (`ObstacleFiller`): the obstacle density is that share, 30 / 52.5 / 72.5 %, large pieces first; mirrored

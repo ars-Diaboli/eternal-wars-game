@@ -76,7 +76,9 @@ public static class MapFairness
         }
 
         var places = map.Objects.Where(o => o is Town or Mine || map.TreasureValues.ContainsKey(o.Id)).ToList();
-        foreach (var place in starts.Count == 0 ? [] : places.Where(p => distances.All(d => walk.At(d, p.VisitPosition) == Unreached)))
+        // Obelisks and signs must be reached too, though nobody's part counts them (ADR-418, ADR-419).
+        var reachable = places.Concat(map.Objects.Where(o => o.Kind is MapObjectKind.Obelisk or MapObjectKind.Sign)).ToList();
+        foreach (var place in starts.Count == 0 ? [] : reachable.Where(p => distances.All(d => walk.At(d, p.VisitPosition) == Unreached)))
         {
             problems.Add($"The {place.Definition.Name} at {place.VisitPosition} cannot be walked to from any start town.");
         }
@@ -161,7 +163,7 @@ public static class MapFairness
     /// <summary>What makes two start zones alike: the template gives them the same.</summary>
     private static string Signature(TemplateZone zone) =>
         $"{zone.Size}|{zone.Level}|{zone.PlayerTowns}|{zone.NeutralTowns}|{string.Join(",", zone.Mines.Where(m => m.Value > 0).OrderBy(m => m.Key).Select(m => $"{m.Key}{m.Value}"))}"
-        + $"|{zone.ExtraPiles}|{string.Join(",", zone.Treasure.Select(t => $"{t.MinValue}-{t.MaxValue}x{t.Count}"))}|{zone.Monsters}|{zone.Obelisks}";
+        + $"|{zone.ExtraPiles}|{string.Join(",", zone.Treasure.Select(t => $"{t.MinValue}-{t.MaxValue}x{t.Count}d{t.Density}"))}|{zone.Monsters}|{zone.Obelisks}";
 
     private static void Compare<T>(List<T> members, Func<T, string> name, Func<T, int> measure, int slack, string what, string unit, List<string> problems)
     {

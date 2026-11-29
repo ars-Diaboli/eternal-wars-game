@@ -1,6 +1,7 @@
 using EternalWars.Godot.Shared.Controls;
 using System.Globalization;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Generation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor;
@@ -10,14 +11,15 @@ public sealed record GeneratorTemplate(string Name, string Description, IReadOnl
 
 /// <summary>
 /// What the designer asked for: the template (index into the panel's list), size, seed, the number of players (the first slots), a town per slot
-/// that has one picked (the others are drawn from the seed), the hero limit (null = the template's) and the players' kinds from the new-map wizard
-/// (<see cref="Humans"/>, by slot: false for a computer player; null = the template's, ADR-259).
+/// that has one picked (the others are drawn from the seed), the hero limit (null = the template's), the players' kinds from the new-map wizard
+/// (<see cref="Humans"/>, by slot: false for a computer player; null = the template's, ADR-259) and the map's monster strength (RMG-17, ADR-420).
 /// </summary>
 public sealed record GenerateRequest(
-    int Template, int Size, ulong Seed, int Players, IReadOnlyDictionary<int, string> Towns, int? MaxHeroes, IReadOnlyList<bool>? Humans = null);
+    int Template, int Size, ulong Seed, int Players, IReadOnlyDictionary<int, string> Towns, int? MaxHeroes, IReadOnlyList<bool>? Humans = null,
+    MapMonsterStrength Monsters = MapMonsterStrength.Normal);
 
 /// <summary>
-/// "Generate from template" (ADR-087, ADR-064): template, size, seed, players, a town per player and the hero limit. "Generate" hands the request to
+/// "Generate from template" (ADR-087, ADR-064): template, size, seed, players, a town per player, the hero limit and the monster strength. "Generate" hands the request to
 /// the app, which generates a new editable map like "New" (a new undo history) or returns why it cannot (shown here). The app passes the last
 /// request back when it rebuilds the panel, so the settings stay.
 /// </summary>
@@ -31,6 +33,7 @@ public partial class GeneratePanel : VBoxContainer
     private readonly LineEdit _seed = new() { CustomMinimumSize = new Vector2(220, 0) };
     private readonly SpinBox _players = new() { MinValue = 1, MaxValue = 8, Step = 1 };
     private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = 8, Step = 1, Prefix = "at most", Suffix = "heroes per player", CustomMinimumSize = new Vector2(260, 0) };
+    private readonly OptionButton _monsters = new() { TooltipText = "The map's monster strength (as in HoMM3): weak halves every guard, strong makes it half as strong again." };
     private readonly GridContainer _towns = new() { Columns = 2 };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(440, 0) };
     private readonly List<OptionButton> _townChoices = [];
@@ -69,6 +72,13 @@ public partial class GeneratePanel : VBoxContainer
         _players.ValueChanged += _ => ShowTowns(null);
         Row("Players", _players);
         Row("Hero limit", _maxHeroes);
+        foreach (var strength in MapMonsters.Choices)
+        {
+            _monsters.AddItem(strength.ToString(), (int)strength);
+        }
+
+        _monsters.Select(_monsters.GetItemIndex((int)(last?.Monsters ?? MapMonsterStrength.Normal)));
+        Row("Monsters", _monsters);
         AddChild(new Label { Text = "Towns (a start zone is painted in its town's terrain):" });
         AddChild(_towns);
         var button = new Button { Text = "Generate" }.WithIcon(UiIcon.Generate, keepText: true);
@@ -197,6 +207,7 @@ public partial class GeneratePanel : VBoxContainer
             .Where(c => c.Selected > 0)
             .ToDictionary(c => c.slot, c => BuiltInMapObjects.PlayableTowns[c.Selected - 1]);
         var maxHeroes = (int)_maxHeroes.Value == template.MaxHeroes ? (int?)null : (int)_maxHeroes.Value;
-        _message.Text = _generate(new GenerateRequest(_template.Selected, _size.GetSelectedId(), seed, (int)_players.Value, towns, maxHeroes, _humans)) ?? "";
+        _message.Text = _generate(new GenerateRequest(
+            _template.Selected, _size.GetSelectedId(), seed, (int)_players.Value, towns, maxHeroes, _humans, (MapMonsterStrength)_monsters.GetSelectedId())) ?? "";
     }
 }

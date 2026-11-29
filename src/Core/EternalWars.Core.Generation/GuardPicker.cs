@@ -60,7 +60,7 @@ public static class GuardPicker
     private const double MaxError = 0.2;
 
     /// <summary>The base forms (not upgrades) of the playable towns' creatures and the neutrals, in id order.</summary>
-    private static IEnumerable<CreatureDefinition> BaseCreatures(CreatureCatalog creatures)
+    internal static IEnumerable<CreatureDefinition> BaseCreatures(CreatureCatalog creatures)
     {
         var upgrades = creatures.All.Where(c => c.UpgradesTo is not null).Select(c => c.UpgradesTo!.Value).ToHashSet();
         return creatures.All.Where(c => !upgrades.Contains(c.Id) && (c.Town is null || Domain.Objects.BuiltInMapObjects.PlayableTowns.Contains(c.Town)))

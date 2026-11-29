@@ -56,6 +56,9 @@
 | [290](#adr-290-the-plans-second-check-link-arrows-escape-the-problems-culprit-and-background-fairness-edit-1-2026-11-22) | The plan's second check: link arrows, Escape, the problem's culprit and background fairness (EDIT-1, 2026-11-22) | implemented |
 | [416](#adr-416-free-paths-obstacle-fill-and-large-scenery-on-random-maps-adr-157-2026-11-29) | Free paths, obstacle fill and large scenery on random maps (ADR-157, 2026-11-29) | implemented |
 | [417](#adr-417-random-map-density-the-owners-answers-to-rmg-14--rmg-22-owner-2026-11-29) | Random map density: the owner's answers to RMG-14 … RMG-22 (owner, 2026-11-29) | accepted |
+| [418](#adr-418-treasure-by-density-in-piles-in-pockets-behind-one-guard-adr-064-adr-417-2026-11-29) | Treasure by density, in piles, in pockets behind one guard (ADR-064, ADR-417, 2026-11-29) | implemented |
+| [419](#adr-419-new-object-families-map-dwellings-spell-boxes-seers-huts-and-signs-rmg-19-adr-417-adr-418-2026-11-29) | New object families: map dwellings, spell boxes, Seer's Huts and signs (RMG-19, ADR-417, ADR-418, 2026-11-29) | implemented |
+| [420](#adr-420-the-maps-monster-strength-multiplies-every-generated-guard-rmg-17-adr-417-2026-11-29) | The map's monster strength multiplies every generated guard (RMG-17, ADR-417, 2026-11-29) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1269,7 +1272,7 @@ inspector (ADR-252).
 
 ### ADR-417: Random map density: the owner's answers to RMG-14 … RMG-22 (owner, 2026-11-29)
 **Status**: accepted (2026-11-29); being built by [map-density-plan.md](../../docs/papers/map-density-plan.md#plan): steps 1 and 2 built
-(ADR-416), steps 3–8 to come.
+(ADR-416), step 3 (ADR-418), step 4 (ADR-419), step 5 (ADR-420), steps 6–8 to come.
 
 - **Owner**: the recommendations of [map-density-plan.md](../../docs/papers/map-density-plan.md#questions) for every question:
   - **RMG-14** how much treasure: HoMM3's number of piles, a band's `density` per 500 tiles, the values tuned by AI games in step 6;
@@ -1283,3 +1286,84 @@ inspector (ADR-252).
   - **RMG-21** `count` stays beside `density`, exactly one per band, so user templates still load;
   - **RMG-22** the four new templates: Three Crowns, Six Banners, Frostheart and Deep Roots.
 - The plan's steps follow from these: step 5 (the monster strength) and the Seer's Huts of step 4 are no longer optional.
+
+### ADR-418: Treasure by density, in piles, in pockets behind one guard (ADR-064, ADR-417, 2026-11-29)
+**Status**: implemented (2026-11-29; step 3 of the [map density plan](../../docs/papers/map-density-plan.md)). Template format **v11**,
+random map generator version **18** (every generated map changes). Numbers are placeholders for step 6's tuning. Changes RMG-2's guard
+threshold (one value, 1000) to one by the zone's strength.
+
+- **Density beside count** (RMG-21): a treasure band has either `count` or `density`, piles per `TreasurePlacer.DensityArea` (500) tiles of
+  the zone, rounded (HoMM3's meaning). The validator wants exactly one, at least 1. Older files have counts and load unchanged, so there is
+  no migration step; samples of v10 and v11 are pinned (`TemplateFormatTests`). The template editor's band row has a Count / Density switch.
+- **Piles** (RMG-16, `TreasurePiles`): a band item is a pile of one to five objects that share its drawn value exactly (`Split`, each
+  share within a quarter of an even one). In order: one in 3 a site (ADR-068, a pile of one, worth its own value); from 5000 one in 5 a
+  Pandora's Box; from 4000 one in 4 a map marketplace (one a zone); else one roll of four: from 4000 two give a hoard (the best artifact
+  the value reaches and the rest in up to three resource piles), from 2000 one a spell scroll (level by two thirds of the value at 1500 a
+  level, up to 3; the rest in up to two resource piles), from 1500 one two or three chests; the rest two to five resource piles. No share
+  below 250 (a chest 500). A pile that finds no pocket for all its objects is tried as its first object worth the whole value.
+- **Pockets** *(choice)*: the objects' entrances stand around the pile's **mouth**, an open tile beside a free path (else one a spur joins
+  to the paths), with no other entrance or passage beside it. A guarded pile's guard stands on the mouth in Area mode, and in a zone with
+  paths scenery (`SceneryPlacer.Cover`) seals every other open tile around the entrances, so the pile is reached only past its guard; a
+  spot where a kept tile (path, road, passage, river, clearing, mouth) or an open tile of another zone touches an entrance is not taken.
+  An unguarded pile's mouth is kept open. The filler never fills a mouth (`ObstacleFiller.Kept`), counts the seals toward its share, and
+  `MapDensity` leaves the mouths out of the fillable ground.
+- **No ground cut off**: a pocket whose objects and seals split the open ground within 4 tiles of it is not taken, and the zone's paths are
+  one network (`ZonePaths` joins a road's stretch the tree does not reach), so a pocket beside a path never closes off a town or an
+  obelisk; `MapFairness` checks that obelisks and signs are reached too. **Seal budget**: before each pile the seals may take the zone's
+  obstacle share of the ground still fillable; past it a guarded pile goes unsealed, its Area guard still guarding every entrance. Found by
+  the step's invariant review with bands of HoMM3's density (d10 + d5 in every zone), which also showed seals at up to 64 % before.
+- **Spacing**: mouths keep `PileSpacing` apart: 5 tiles below a total band density of 8, one less for every 4 more, 2 from 16 (a band by
+  count counts as the density its piles make).
+- **Guards**: a pile worth more than `GuardThreshold`, weak 3000, average 1500, strong 800 (was 1000 for all), gets one guard of 40–60 %
+  of its guarded value × the zone's strength, half in start zones (as before). Sites that fight for themselves get none.
+- **Mirrored zones** (ADR-117): the counts and spacing go by the first zone's area; the values and contents come from the first zone's
+  streams; the mouths are ordered by a number drawn per tile of the first zone's frame (`pile-places`), where each pile's search starts is
+  such a number; the seals' scenery comes from a stream of each zone (`pockets`); the tiles around a mouth are tried in the first zone's
+  frame. The map-wide limits are the same for a whole mirror cycle: its zones are placed one after another, a site limited per map takes
+  room for every zone of the cycle, and relics go only to zones that are their own image. So mirrored zones' piles are alike even where
+  the zones differ by a tile (`TreasurePileTests`).
+- **Measured** (`sim density all`, 20 seeds, the shipped templates still by count): scenery stays 29.8–31.0 % of the fillable ground,
+  `sim maps` passes on all 24 maps; objects per 100 tiles rise with the piles' extra objects, guards fall a little with the higher
+  thresholds.
+
+### ADR-419: New object families: map dwellings, spell boxes, Seer's Huts and signs (RMG-19, ADR-417, ADR-418, 2026-11-29)
+**Status**: implemented (2026-11-29; step 4 of the [map density plan](../../docs/papers/map-density-plan.md)). Random map generator version
+**19**; no template or map format change. Numbers are placeholders for step 6's tuning. Zone object overrides (RMG-19) stay for later.
+
+- **Map dwellings**: after the site, box and marketplace draws, one pile in `TreasurePlacer.DwellingOdds` (6) is a map dwelling of a base
+  creature (the playable towns' and the neutrals') whose `DwellingValue`, a week's growth × fight value × 1.5, lies between half the drawn
+  value and the value; at most two of a tier a zone; worth its own value, a pile of one. Tiers 3–5 keep their own guard rolled at game
+  start (ADR-068); a tier 1 or 2 dwelling worth more than the zone's threshold has its own creature as the guard on the mouth (the plan's
+  "a dwelling's guard is its own creature").
+- **Spell boxes** *(choice)*: a Pandora's Box's contents are one kind of four, the fourth spells: a level drawn among those where one to five
+  spells at `BoxSpellValue` (1000 × the level) make the value, and as many different spells of it as the value buys. The spells are a hero
+  event of `SpellAction`s that the box runs for its opener (ADR-100's box event), so `BoxContents` and the map format stay as they are; a
+  hero without a spell book learns none, as with every taught spell.
+- **Seer's Huts**: then from `SeerHutThreshold` (3000) one in `SeerHutOdds` (12), at most one a zone, unguarded, worth the value. It asks
+  (`QuestForms.Artifacts`) for a minor artifact, no scroll, which after every zone's piles is placed as a pile of its own worth 4000 and
+  guarded by it in the hut's target zone (`QuestTarget`: another zone, not a start zone while there are others, drawn for the first zone of
+  the mirror cycle and turned for its images), else in the hut's zone; the reward is the value as gold or four fifths of it as experience.
+  If no zone takes the artifact the hut asks for a hero level (the value / 1000, 5–15). Streams `seer-targets` and `quests`.
+- **Signs**: `SignPlacer`, after the obelisks: one sign post a zone with paths, its entrance beside a path and none of its cells beside a
+  pile's mouth or another entrance, with a line from a short placeholder table; no value.
+- **Map events**: `GeneratedMap.Events` holds the huts' quests (`seer-<id>`) and the spell boxes' events (`box-<id>`); `ScenarioAssembler`
+  gives them to the scenario, so the game and the editor's generated maps have them.
+- Tests: `ObjectFamilyTests` (dwellings' value, tiers and guard creature; spell boxes' level and count; huts' quest, artifact pile, guard,
+  reward and one a zone; signs beside a path, one a zone; a generated editor map with its events and no validator errors).
+
+### ADR-420: The map's monster strength multiplies every generated guard (RMG-17, ADR-417, 2026-11-29)
+**Status**: implemented (2026-11-29; step 5 of the [map density plan](../../docs/papers/map-density-plan.md)). Save and replay format **8**;
+no generator version change (normal gives the maps of version 19).
+
+- `MapMonsterStrength` (weak, normal, strong) is chosen on the new-game screen (beside the difficulty, random maps only), on the editor's
+  Generate panel and by `sim generate --monsters`; normal is the default. *(choice)* It **multiplies** each guard's power the generator
+  places (`MapMonsters.Percent`: 50 %, 100 %, 150 %; placeholders for step 6) on top of the zone's own strength (the plan's "multiplies the
+  zones' guard strength"; the "plus the template's" of the step's line read as this), rather than moving each zone a step as HoMM3 does:
+  one number, and zones of no strength stay unguarded. It scales piles' guards, mine guards, connection guards and garrisons and neutral
+  town garrisons (`GeneratedMap.GuardPower`); whether a pile is guarded stays the zone's threshold (ADR-418). Guards rolled at game start
+  (banks, dwellings, abandoned mines) are not changed.
+- `MapGenerator.Generate` / `GenerateBest` / `Build` and `EditorMapGenerator.Generate` take it; `GeneratedMap.Monsters` keeps it; an editor
+  map's description names a strength other than normal. `GenerationInfo.Monsters` saves it with a generated game (format 8; a file of
+  format 7 or older reads as normal).
+- Tests: `MapMonsterStrengthTests` (the percentages; four duel maps' guards about half and one and a half as strong; the piles and passages
+  unchanged; saved and read back, an older save as normal; the editor's description).

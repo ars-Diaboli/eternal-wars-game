@@ -32,10 +32,12 @@ public sealed record RandomMapSlot(string Name, bool HumanAllowed, bool HumanByD
 public sealed record RandomMapPlayer(int Slot, bool IsHuman, string? Town, string? Hero, int? Team, Core.Domain.Common.CreatureId? Tier1Dwelling = null);
 
 /// <summary>
-/// What the screen asks the generator for: the map size, the players (the first slots, in order), the game options (their seed is the map's) and
-/// the hero limit (null = the template's, ADR-068).
+/// What the screen asks the generator for: the map size, the players (the first slots, in order), the game options (their seed is the map's),
+/// the hero limit (null = the template's, ADR-068) and the map's monster strength (RMG-17, ADR-420).
 /// </summary>
-public sealed record RandomMapRequest(int Size, IReadOnlyList<RandomMapPlayer> Players, GameOptions Options, int? MaxHeroes = null);
+public sealed record RandomMapRequest(
+    int Size, IReadOnlyList<RandomMapPlayer> Players, GameOptions Options, int? MaxHeroes = null,
+    Core.Generation.MapMonsterStrength Monsters = Core.Generation.MapMonsterStrength.Normal);
 
 /// <summary>A generated game and the generator's problems when every attempt had some (the player may still play it).</summary>
 public sealed record RandomMapResult(GameState State, IReadOnlyList<string> Problems);
@@ -97,6 +99,8 @@ public partial class NewGameScreen : PanelContainer
     private readonly OptionButton _size = new();
     private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = ScenarioRules.HeroLimit, Step = 1 };
     private readonly HBoxContainer _heroLimit = new();
+    private readonly OptionButton _monsters = new();
+    private readonly HBoxContainer _monsterRow = new();
     private readonly OptionButton _fog = new();
     private readonly DifficultyRow _difficulty = new();
     private readonly CheckBox _timerOn = new() { Text = "Turn timer", FocusMode = FocusModeEnum.None };
@@ -433,7 +437,21 @@ public partial class NewGameScreen : PanelContainer
         _randomRows.Add(_heroLimit);
 
         _difficulty.Changed += Changed;
-        grid.AddRow("Difficulty", _difficulty, LabelWidth);
+        var difficultyRow = grid.AddRow("Difficulty", _difficulty, LabelWidth);
+        difficultyRow.AddThemeConstantOverride("separation", UiSpacing.Section);
+
+        // A random map's monster strength (RMG-17, ADR-420), as in HoMM3: it scales every guard the generator places.
+        foreach (var strength in Core.Generation.MapMonsters.Choices)
+        {
+            _monsters.AddItem(strength.ToString(), (int)strength);
+        }
+
+        _monsters.Select(_monsters.GetItemIndex((int)Core.Generation.MapMonsterStrength.Normal));
+        _monsters.TooltipText = "The map's monster strength: weak halves every guard, strong makes it half as strong again.";
+        _monsters.ItemSelected += _ => Changed();
+        _monsterRow.AddRow("Monsters", _monsters);
+        difficultyRow.AddChild(_monsterRow);
+        _randomRows.Add(_monsterRow);
 
         // The turn timer (ADR-091): ticked, a human player's turn lasts the minutes beside it.
         _timerOn.TooltipText = "A human player's turn lasts the minutes set beside it; then it ends.";
@@ -1033,7 +1051,8 @@ public partial class NewGameScreen : PanelContainer
         {
             var maxHeroes = (int)_maxHeroes.Value;
             var request = new RandomMapRequest(
-                _size.GetSelectedId(), _randomPlayers.Select(p => p.Player).ToList(), options, maxHeroes == template.MaxHeroes ? null : maxHeroes);
+                _size.GetSelectedId(), _randomPlayers.Select(p => p.Player).ToList(), options, maxHeroes == template.MaxHeroes ? null : maxHeroes,
+                (Core.Generation.MapMonsterStrength)_monsters.GetSelectedId());
             var result = template.Create(request);
             if (TournamentRules.WhyNot(result.State) is { } notATournament)
             {

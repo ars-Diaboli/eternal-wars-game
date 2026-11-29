@@ -752,7 +752,7 @@ object WitchHutDocument
   x: Int32 (required)
   y: Int32 (required)
 
-# Saves and replays (*.ewsave.json, *.ewreplay.json), format v7
+# Saves and replays (*.ewsave.json, *.ewreplay.json), format v8
 object AllCondition
   conditions: IReadOnlyList<EventCondition>
 object AllyCondition
@@ -1329,6 +1329,7 @@ object GateExitDocument
 object GenerationInfo
   attempt: Int32
   generatorVersion: Int32
+  monsters: MapMonsterStrength
   seed: UInt64
   size: Int32
   template: String
@@ -1485,6 +1486,7 @@ object MapEventSet
   keptVariables: IReadOnlyList<String>
   takenVariables: IReadOnlyList<String>
   variables: IReadOnlyDictionary<String, Int32>
+enum MapMonsterStrength: Normal, Weak, Strong
 object MapObjectDocument
   kind=altar -> SacrificialAltarDocument
   kind=artifact -> ArtifactPickupDocument

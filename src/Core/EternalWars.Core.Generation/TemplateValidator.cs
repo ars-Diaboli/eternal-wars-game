@@ -209,9 +209,15 @@ public static class TemplateValidator
 
         foreach (var band in zone.Treasure)
         {
-            if (band.MinValue < 1 || band.MaxValue < band.MinValue || band.Count < 1)
+            if (band.MinValue < 1 || band.MaxValue < band.MinValue)
             {
-                error($"{name} has a treasure band {band.MinValue}–{band.MaxValue} ×{band.Count}: values start at 1, the maximum is not below the minimum, and there is at least one.");
+                error($"{name} has a treasure band {band.MinValue}–{band.MaxValue}: values start at 1 and the maximum is not below the minimum.");
+            }
+
+            // RMG-21 (ADR-418): a count or a density, exactly one, at least 1.
+            if ((band.Count, band.Density) is not ((>= 1, null) or (null, >= 1)))
+            {
+                error($"{name} has a treasure band {band.MinValue}–{band.MaxValue} with {(band.Count is null && band.Density is null ? "neither a count nor a density" : band.Count is not null && band.Density is not null ? "both a count and a density" : "a count or density below 1")}: it needs exactly one of them, at least 1.");
             }
         }
 
@@ -597,7 +603,9 @@ public static class TemplateValidator
     private static bool SameMines(TemplateZone a, TemplateZone b) =>
         a.Mines.Where(m => m.Value > 0).OrderBy(m => m.Key).SequenceEqual(b.Mines.Where(m => m.Value > 0).OrderBy(m => m.Key));
 
-    private static long TreasureValue(TemplateZone zone) => zone.Treasure.Sum(t => (long)(t.MinValue + t.MaxValue) * t.Count);
+    /// <summary>The zone's treasure for comparing alike zones: the counted bands' and the bands by density's, apart.</summary>
+    private static (long Counted, long ByDensity) TreasureValue(TemplateZone zone) =>
+        (zone.Treasure.Sum(t => (long)(t.MinValue + t.MaxValue) * (t.Count ?? 0)), zone.Treasure.Sum(t => (long)(t.MinValue + t.MaxValue) * (t.Density ?? 0)));
 
     /// <summary>Connection counts from a start zone to each other start zone.</summary>
     private static List<int> Distances(MapTemplate template, string from, List<TemplateZone> starts)

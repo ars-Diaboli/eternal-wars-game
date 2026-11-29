@@ -101,8 +101,8 @@ internal static class NewGameChoices
                 .Select(p => new PlayerSetup(p.Slot, slots[p.Slot].Name, p.IsHuman, p.Town ?? PlayerSetup.RandomTown, p.Hero, p.Team, p.Tier1Dwelling))
                 .ToList();
             var (state, generation) = MapGenerator.Build(
-                template, request.Size, request.Options.Seed, players, request.Options, GameContent.All, request.MaxHeroes);
-            generated(state, GenerationInfo.Of(template.Name, request.Size, request.Options.Seed, generation.Attempt));
+                template, request.Size, request.Options.Seed, players, request.Options, GameContent.All, request.MaxHeroes, request.Monsters);
+            generated(state, GenerationInfo.Of(template.Name, request.Size, request.Options.Seed, generation.Attempt, request.Monsters));
             return new RandomMapResult(state, generation.Problems);
         },
         template.MinTeams,

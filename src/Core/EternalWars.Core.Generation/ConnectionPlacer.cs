@@ -231,7 +231,7 @@ public static class ConnectionPlacer
             switch (guard)
             {
                 case ConnectionGuard.Garrison when garrison is { } placed:
-                    PlaceGarrison(map, placed.Definition, placed.At, connection.GuardValue, random, creatures);
+                    PlaceGarrison(map, placed.Definition, placed.At, map.GuardPower(connection.GuardValue), random, creatures);
                     break;
                 case ConnectionGuard.BorderGuard or ConnectionGuard.BorderGate:
                     var post = map.Definition(BuiltInMapObjects.ColouredId(guard == ConnectionGuard.BorderGate ? BuiltInMapObjects.BorderGate : BuiltInMapObjects.BorderGuard, colour));
@@ -240,7 +240,7 @@ public static class ConnectionPlacer
                 default:
                     if (connection.GuardValue > 0)
                     {
-                        Guard(map, candidate, connection.GuardValue, random, creatures);
+                        Guard(map, candidate, map.GuardPower(connection.GuardValue), random, creatures);
                     }
 
                     break;
@@ -345,7 +345,7 @@ public static class ConnectionPlacer
             var front = Four.Select(d => tent.VisitPosition.Offset(d.Dx, d.Dy)).Where(map.IsFree).ToList();
             if (front.Count > 0)
             {
-                Guard(map, front[random.Next(front.Count)], connection.GuardValue, random, creatures);
+                Guard(map, front[random.Next(front.Count)], map.GuardPower(connection.GuardValue), random, creatures);
             }
         }
     }
@@ -466,7 +466,7 @@ public static class ConnectionPlacer
                 var front = Four.Select(d => gate.VisitPosition.Offset(d.Dx, d.Dy)).Where(map.IsFree).ToList();
                 if (front.Count > 0)
                 {
-                    Guard(map, front[random.Next(front.Count)], connection.GuardValue, random, creatures);
+                    Guard(map, front[random.Next(front.Count)], map.GuardPower(connection.GuardValue), random, creatures);
                 }
                 else
                 {

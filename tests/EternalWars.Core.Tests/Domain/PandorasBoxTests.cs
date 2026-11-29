@@ -217,7 +217,7 @@ public class PandorasBoxTests
     }
 
     [Fact]
-    public void TheGenerator_PlacesBoxesOfGoldExperienceOrCreatures_WorthTheirBand()
+    public void TheGenerator_PlacesBoxesOfGoldExperienceCreaturesOrSpells_WorthTheirBand()
     {
         var boxes = Enumerable.Range(1, 6)
             .SelectMany(seed => MapGenerator.Generate(BuiltInTemplates.All[0], 72, (ulong)seed).Objects.OfType<PandorasBox>())
@@ -226,6 +226,12 @@ public class PandorasBoxTests
         Assert.NotEmpty(boxes);
         Assert.All(boxes, b =>
         {
+            if (b.Event is not null)
+            {
+                Assert.True(b.Contents.IsEmpty); // a spell box teaches by its hero event (ADR-419)
+                return;
+            }
+
             Assert.False(b.Contents.IsEmpty);
             Assert.Null(b.Contents.Problem());
             Assert.Empty(b.Guard); // the generator guards it with a monster next to it

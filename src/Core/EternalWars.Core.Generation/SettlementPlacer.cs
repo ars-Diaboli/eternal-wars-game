@@ -102,7 +102,7 @@ public static class SettlementPlacer
                 return;
             }
 
-            var value = ZoneGuards.TownGarrisonValue(spec.Monsters);
+            var value = map.GuardPower(ZoneGuards.TownGarrisonValue(spec.Monsters));
             var (first, firstCount) = GuardPicker.Pick(creatures, value / 2, random);
             var (second, secondCount) = GuardPicker.Pick(creatures, value / 2, random);
             var town = map.Add(new Town(map.NextId(), definition, spot, garrison: Army.Of(new CreatureStack(first.Id, firstCount), new CreatureStack(second.Id, secondCount))));
@@ -162,7 +162,7 @@ public static class SettlementPlacer
                 if (guarded)
                 {
                     var strength = spec.Monsters == MonsterStrength.None ? MonsterStrength.Weak : spec.Monsters;
-                    var (creature, count) = GuardPicker.Pick(creatures, ZoneGuards.MineGuardValue(strength, resource), random);
+                    var (creature, count) = GuardPicker.Pick(creatures, map.GuardPower(ZoneGuards.MineGuardValue(strength, resource)), random);
                     guard = new GuardStack(creature.Id, count);
                 }
 

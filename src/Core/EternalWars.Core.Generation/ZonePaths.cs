@@ -17,6 +17,8 @@ namespace EternalWars.Core.Generation;
 /// zone's open ground (8 ways, through guards, never through an entrance; a road is cheaper, so paths join the roads). The nodes are path
 /// tiles too, so a zone with one node has a network of one tile.</item>
 /// <item><b>Width</b>: one tile; the roads are paths too, two tiles wide (each road tile and the tile east of it, else south).</item>
+/// <item><b>One network</b>: a piece of the paths the tree does not reach (a road's stretch through a corner of the zone) is joined to the
+/// rest by the cheapest way over open ground, so no entrance's spur ends on a piece the filler could cut off.</item>
 /// <item><b>Mirrored zones</b> (ADR-117): every choice (the waypoints' order, the nodes' order, ties between ways) goes by a tile's place in
 /// the frame of the first zone of its mirror cycle (<see cref="ZoneLayout.Unmirror"/>), and mirrored zones draw the same numbers, so their
 /// paths are images of each other wherever their objects are.</item>
@@ -200,12 +202,106 @@ public static class ZonePaths
             }
         }
 
+        JoinPieces(map, frame, tiles, monsters);
         foreach (var entrance in entrances.Where(e => !Around(e).Any(map.Paths.Contains)))
         {
             Spur(map, grid, monsters, entrance);
         }
 
         grid.Clear(tiles);
+    }
+
+    /// <summary>
+    /// Joins every piece of the zone's paths to another until they are one (or a piece has no way out): the piece whose first tile comes first
+    /// in the first zone's frame, by the fewest steps over the zone's free ground (through guards) to a path tile of another piece.
+    /// </summary>
+    private static void JoinPieces(GeneratedMap map, Frame frame, List<MapPosition> tiles, HashSet<MapPosition> monsters)
+    {
+        var zone = new HashSet<MapPosition>(tiles);
+        var stuck = new HashSet<MapPosition>();
+        while (true)
+        {
+            var pieces = Pieces(tiles.Where(map.Paths.Contains).ToHashSet());
+            if (pieces.Count <= 1)
+            {
+                return;
+            }
+
+            var piece = pieces.Where(p => !p.Overlaps(stuck)).OrderBy(p => p.Min(frame.Key)).FirstOrDefault();
+            if (piece is null)
+            {
+                return;
+            }
+
+            var came = piece.ToDictionary(t => t, t => t);
+            var queue = new Queue<MapPosition>(piece.OrderBy(frame.Key));
+            List<MapPosition>? way = null;
+            while (way is null && queue.TryDequeue(out var at))
+            {
+                foreach (var next in Around(at).Where(zone.Contains).OrderBy(frame.Key))
+                {
+                    if (came.ContainsKey(next))
+                    {
+                        continue;
+                    }
+
+                    if (map.Paths.Contains(next))
+                    {
+                        way = [];
+                        for (var tile = at; !piece.Contains(tile); tile = came[tile])
+                        {
+                            way.Add(tile);
+                        }
+
+                        break;
+                    }
+
+                    if (map.IsFree(next) || monsters.Contains(next))
+                    {
+                        came[next] = at;
+                        queue.Enqueue(next);
+                    }
+                }
+            }
+
+            // A piece with no way out, or one only through guards (which no path takes), stays as it is.
+            if (way?.Where(map.IsFree).ToList() is not { Count: > 0 } free)
+            {
+                stuck.UnionWith(piece);
+                continue;
+            }
+
+            free.ForEach(map.AddPath);
+        }
+    }
+
+    /// <summary>The tiles split into pieces whose tiles touch (8 ways).</summary>
+    private static List<HashSet<MapPosition>> Pieces(HashSet<MapPosition> tiles)
+    {
+        var pieces = new List<HashSet<MapPosition>>();
+        var seen = new HashSet<MapPosition>();
+        foreach (var start in tiles)
+        {
+            if (!seen.Add(start))
+            {
+                continue;
+            }
+
+            var piece = new HashSet<MapPosition> { start };
+            var queue = new Queue<MapPosition>([start]);
+            while (queue.TryDequeue(out var at))
+            {
+                foreach (var next in Around(at).Where(t => tiles.Contains(t) && seen.Add(t)))
+                {
+                    piece.Add(next);
+                    queue.Enqueue(next);
+                }
+            }
+
+            pieces.Add(piece);
+        }
+
+        return pieces;
     }
 
     /// <summary>A candidate edge: nodes <see cref="A"/> and <see cref="B"/>, whose areas touch at tiles <see cref="U"/> and <see cref="V"/>.</summary>
@@ -348,7 +444,50 @@ public static class ZonePaths
         }
     }
 
-    private static HashSet<MapPosition> MonsterCells(GeneratedMap map) =>
+    /// <summary>
+    /// The shortest way from <paramref name="from"/> over the zone's free ground (through guards, never over <paramref name="avoid"/>) to a path
+    /// tile: the free tiles between, to be made paths; null when no path can be reached. For a pile's mouth off the paths (ADR-418).
+    /// </summary>
+    internal static List<MapPosition>? WayToPath(GeneratedMap map, int zone, MapPosition from, IReadOnlySet<MapPosition> avoid, IReadOnlySet<MapPosition> monsters)
+    {
+        var came = new Dictionary<MapPosition, MapPosition> { [from] = from };
+        var queue = new Queue<MapPosition>([from]);
+        while (queue.TryDequeue(out var at))
+        {
+            foreach (var direction in DirectionExtensions.All)
+            {
+                var next = at.Step(direction);
+                if (came.ContainsKey(next) || avoid.Contains(next) || !map.Map.Contains(next) || map.Layout.ZoneAt(next.X, next.Y, next.Level) != zone)
+                {
+                    continue;
+                }
+
+                if (map.Paths.Contains(next))
+                {
+                    var way = new List<MapPosition>();
+                    for (var tile = at; tile != from; tile = came[tile])
+                    {
+                        if (map.IsFree(tile))
+                        {
+                            way.Add(tile);
+                        }
+                    }
+
+                    return way;
+                }
+
+                if (map.IsFree(next) || monsters.Contains(next))
+                {
+                    came[next] = at;
+                    queue.Enqueue(next);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    internal static HashSet<MapPosition> MonsterCells(GeneratedMap map) =>
         map.Objects.Where(o => o.Kind == MapObjectKind.Monster).SelectMany(o => o.OccupiedCells()).Select(c => c.Position).ToHashSet();
 
     private static IEnumerable<MapPosition> Around(MapPosition p) => DirectionExtensions.All.Select(p.Step);
@@ -356,7 +495,7 @@ public static class ZonePaths
     private static int Chebyshev(MapPosition a, MapPosition b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
 
     /// <summary>A number drawn for a tile from the salt (SplitMix64), the same for the same salt and tile.</summary>
-    private static ulong Mix(ulong salt, int key)
+    internal static ulong Mix(ulong salt, int key)
     {
         var z = salt + ((ulong)(uint)key * 0x9E3779B97F4A7C15UL);
         z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
@@ -365,7 +504,7 @@ public static class ZonePaths
     }
 
     /// <summary>A zone's tiles seen from the first zone of its mirror cycle (ADR-117): the same key for a tile and its images.</summary>
-    private sealed class Frame(ZoneLayout layout, int zone)
+    internal sealed class Frame(ZoneLayout layout, int zone)
     {
         private readonly int _steps = layout.MirrorSteps(zone);
 

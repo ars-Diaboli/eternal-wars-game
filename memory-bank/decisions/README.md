@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-418**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-421**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -18,7 +18,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 17 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas. | 9 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 24 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 50 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 53 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 16 |
 | [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry. | 137 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 21 |
@@ -444,3 +444,6 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [415](presentation.md#adr-415-a-terrain-picture-repeats-every-8-tiles-on-the-adventure-map-owner-adr-212-adr-244-2026-11-29) | presentation | A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29) | implemented |
 | [416](random-maps-and-editor.md#adr-416-free-paths-obstacle-fill-and-large-scenery-on-random-maps-adr-157-2026-11-29) | random-maps-and-editor | Free paths, obstacle fill and large scenery on random maps (ADR-157, 2026-11-29) | implemented |
 | [417](random-maps-and-editor.md#adr-417-random-map-density-the-owners-answers-to-rmg-14--rmg-22-owner-2026-11-29) | random-maps-and-editor | Random map density: the owner's answers to RMG-14 … RMG-22 (owner, 2026-11-29) | accepted |
+| [418](random-maps-and-editor.md#adr-418-treasure-by-density-in-piles-in-pockets-behind-one-guard-adr-064-adr-417-2026-11-29) | random-maps-and-editor | Treasure by density, in piles, in pockets behind one guard (ADR-064, ADR-417, 2026-11-29) | implemented |
+| [419](random-maps-and-editor.md#adr-419-new-object-families-map-dwellings-spell-boxes-seers-huts-and-signs-rmg-19-adr-417-adr-418-2026-11-29) | random-maps-and-editor | New object families: map dwellings, spell boxes, Seer's Huts and signs (RMG-19, ADR-417, ADR-418, 2026-11-29) | implemented |
+| [420](random-maps-and-editor.md#adr-420-the-maps-monster-strength-multiplies-every-generated-guard-rmg-17-adr-417-2026-11-29) | random-maps-and-editor | The map's monster strength multiplies every generated guard (RMG-17, ADR-417, 2026-11-29) | implemented |

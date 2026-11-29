@@ -36,11 +36,12 @@ public static class ObstacleFiller
         _ => 725,
     };
 
-    /// <summary>Whether the generator keeps the open tile open: a free path, a town's clearing, a passage or a river.</summary>
+    /// <summary>Whether the generator keeps the open tile open: a free path, a town's clearing, a passage, a river or a pile's mouth.</summary>
     public static bool Kept(GeneratedMap map, MapPosition position)
     {
         ArgumentNullException.ThrowIfNull(map);
-        return map.Paths.Contains(position) || map.Clearings.Contains(position) || map.PassageTiles.Contains(position) || map.Rivers.Contains(position);
+        return map.Paths.Contains(position) || map.Clearings.Contains(position) || map.PassageTiles.Contains(position) || map.Rivers.Contains(position)
+            || map.Mouths.Contains(position);
     }
 
     /// <summary>
@@ -81,14 +82,17 @@ public static class ObstacleFiller
         for (var zone = 0; zone < template.Zones.Count; zone++)
         {
             var random = streams.For("fill", zone);
-            var target = Target(map, Fillable(map, zone), template.Zones[zone].Obstacles);
+            // The scenery already there (the seals of the treasure's pockets, ADR-418) counts toward the share.
+            var existing = map.Objects.OfType<Scenery>().SelectMany(s => s.OccupiedCells()).Select(c => c.Position)
+                .Where(p => map.Layout.ZoneAt(p.X, p.Y, p.Level) == zone).Distinct().ToList();
+            var target = Target(map, Fillable(map, zone).Concat(existing), template.Zones[zone].Obstacles);
             if (map.Layout.Symmetry != TemplateSymmetry.None && map.Layout.MirrorSteps(zone) > 0 && sources.TryGetValue(template.RollZone(zone), out var source))
             {
-                Scatter(map, zone, target, Copy(map, zone, source, scenery, random), scenery, random);
+                Scatter(map, zone, target, existing.Count + Copy(map, zone, source, scenery, random), scenery, random);
                 continue;
             }
 
-            sources[zone] = Scatter(map, zone, target, 0, scenery, random);
+            sources[zone] = Scatter(map, zone, target, existing.Count, scenery, random);
         }
     }
 

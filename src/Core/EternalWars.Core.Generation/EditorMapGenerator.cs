@@ -78,7 +78,8 @@ public static class EditorMapGenerator
         IReadOnlyDictionary<int, string>? towns = null,
         ContentCatalogs? content = null,
         int? maxHeroes = null,
-        IReadOnlyList<bool>? humans = null)
+        IReadOnlyList<bool>? humans = null,
+        MapMonsterStrength monsters = MapMonsterStrength.Normal)
     {
         ArgumentNullException.ThrowIfNull(template);
         content ??= ContentCatalogs.Default;
@@ -92,7 +93,7 @@ public static class EditorMapGenerator
             throw new ArgumentOutOfRangeException(nameof(size), size, $"{template.Name} supports the sizes {string.Join(", ", template.Sizes)}.");
         }
 
-        var (scenario, generation) = MapGenerator.Build(template, size, seed, Players(template, players, towns, humans), new GameOptions(Seed: seed), content, maxHeroes);
+        var (scenario, generation) = MapGenerator.Build(template, size, seed, Players(template, players, towns, humans), new GameOptions(Seed: seed), content, maxHeroes, monsters);
         scenario.Map.Description = Describe(template, size, seed, generation);
         return new EditorMap(scenario, generation, MapValidator.Validate(scenario));
     }
@@ -101,6 +102,7 @@ public static class EditorMapGenerator
     public static string Describe(MapTemplate template, int size, ulong seed, GenerationResult generation) =>
         $"Generated from the template \"{template.Name}\" at {size}×{size}, seed {seed}" +
         (generation.Attempt == 0 ? "" : $" (attempt {generation.Attempt})") +
+        (generation.Map.Monsters == MapMonsterStrength.Normal ? "" : $", {generation.Map.Monsters.ToString().ToLowerInvariant()} monsters") +
         $", generator version {MapGenerator.Version}." +
         (template.Description.Length == 0 ? "" : $" {template.Description}");
 }

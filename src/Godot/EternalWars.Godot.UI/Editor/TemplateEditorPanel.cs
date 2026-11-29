@@ -829,15 +829,23 @@ public partial class TemplateEditorPanel : PanelContainer
         Spin("Obelisks (-1 = share of 25)", z.Obelisks ?? -1, -1, GrailRules.MaxObelisks, v => Zone(id, x => x with { Obelisks = v < 0 ? null : v }),
             tooltip: "How many obelisks the zone gets (ADR-140). -1: the zones left unset share the map's 25.");
 
-        Heading("Treasure bands (count 0 = none)");
+        Heading("Treasure bands (piles; 0 = none)");
         for (var band = 0; band < 3; band++)
         {
             var at = band;
-            var current = at < z.Treasure.Count ? z.Treasure[at] : new TreasureBand(500, 1500, 0);
-            var row = _inspector.AddRow($"Band {at + 1}: value, count", labelWidth: 150);
-            var low = new SpinBox { MinValue = 100, MaxValue = 50000, Step = 100, Value = current.MinValue };
-            var high = new SpinBox { MinValue = 100, MaxValue = 50000, Step = 100, Value = current.MaxValue };
-            var count = new SpinBox { MinValue = 0, MaxValue = 20, Value = at < z.Treasure.Count ? current.Count : 0 };
+            var current = at < z.Treasure.Count ? z.Treasure[at] : null;
+            var row = _inspector.AddRow($"Band {at + 1}: value, piles", labelWidth: 150);
+            var low = new SpinBox { MinValue = 100, MaxValue = 50000, Step = 100, Value = current?.MinValue ?? 500 };
+            var high = new SpinBox { MinValue = 100, MaxValue = 50000, Step = 100, Value = current?.MaxValue ?? 1500 };
+            // RMG-21 (ADR-418): a fixed count of piles, or a density: piles per 500 tiles of the zone, so bigger zones get more.
+            var kind = new OptionButton
+            {
+                TooltipText = $"Count: this many piles. Density: piles per {TreasurePlacer.DensityArea} tiles of the zone (HoMM3's), so a bigger zone gets more.",
+            };
+            kind.AddItem("Count");
+            kind.AddItem("Density");
+            kind.Select(current?.Density is not null ? 1 : 0);
+            var amount = new SpinBox { MinValue = 0, MaxValue = 40, Value = current?.Count ?? current?.Density ?? 0 };
             void Apply()
             {
                 if (_rebuilding)
@@ -848,17 +856,20 @@ public partial class TemplateEditorPanel : PanelContainer
                 Zone(id, x =>
                 {
                     var bands = Enumerable.Range(0, 3).Select(i => i < x.Treasure.Count ? x.Treasure[i] : null).ToList();
-                    bands[at] = count.Value < 1 ? null : new TreasureBand((int)low.Value, (int)Math.Max(low.Value, high.Value), (int)count.Value);
+                    var (lowValue, highValue, piles) = ((int)low.Value, (int)Math.Max(low.Value, high.Value), (int)amount.Value);
+                    bands[at] = piles < 1 ? null : kind.Selected == 1 ? new TreasureBand(lowValue, highValue, Density: piles) : new TreasureBand(lowValue, highValue, piles);
                     var treasure = bands.OfType<TreasureBand>().ToList();
-                    return treasure.SequenceEqual(x.Treasure) ? x : x with { Treasure = treasure }; // a band left at count 0 changes nothing
+                    return treasure.SequenceEqual(x.Treasure) ? x : x with { Treasure = treasure }; // a band left at 0 changes nothing
                 });
             }
             low.ValueChanged += _ => Apply();
             high.ValueChanged += _ => Apply();
-            count.ValueChanged += _ => Apply();
+            kind.ItemSelected += _ => Apply();
+            amount.ValueChanged += _ => Apply();
             row.AddChild(low);
             row.AddChild(high);
-            row.AddChild(count);
+            row.AddChild(kind);
+            row.AddChild(amount);
         }
 
         Heading("Terrains and towns (none ticked: any)");

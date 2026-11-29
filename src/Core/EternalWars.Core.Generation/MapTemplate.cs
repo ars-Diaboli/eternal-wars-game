@@ -31,6 +31,39 @@ public enum MonsterStrength
     Strong,
 }
 
+/// <summary>
+/// The map's monster strength (RMG-17, ADR-420), chosen at game start and on the editor's Generate panel as in HoMM3: it multiplies the power of
+/// every guard the generator places (<see cref="MapMonsters.Percent"/>) on top of each zone's own <see cref="MonsterStrength"/>.
+/// </summary>
+public enum MapMonsterStrength
+{
+    /// <summary>The template's guards as they are.</summary>
+    Normal,
+
+    Weak,
+
+    Strong,
+}
+
+/// <summary>What the map's monster strength does to a guard's power (ADR-420; placeholders for step 6's tuning).</summary>
+public static class MapMonsters
+{
+    /// <summary>The choices in the order the screens offer them.</summary>
+    public static IReadOnlyList<MapMonsterStrength> Choices { get; } = [MapMonsterStrength.Weak, MapMonsterStrength.Normal, MapMonsterStrength.Strong];
+
+    /// <summary>The share of a guard's power the strength gives: weak 50 %, normal 100 %, strong 150 %.</summary>
+    public static int Percent(MapMonsterStrength strength) => strength switch
+    {
+        MapMonsterStrength.Weak => 50,
+        MapMonsterStrength.Strong => 150,
+        _ => 100,
+    };
+
+    /// <summary>A guard's power under the strength: <paramref name="power"/> × <see cref="Percent"/>, at least 1 for a guard that has any.</summary>
+    public static int Apply(int power, MapMonsterStrength strength) =>
+        power <= 0 ? power : Math.Max(1, (int)Math.Round(power * Percent(strength) / 100.0, MidpointRounding.AwayFromZero));
+}
+
 /// <summary>How two zones are joined.</summary>
 public enum ConnectionKind
 {
@@ -125,8 +158,17 @@ public sealed record CountRange(int Min = 0, int Max = 0)
     public static CountRange Exactly(int count) => new(count, count);
 }
 
-/// <summary>Treasure of a zone: <see cref="Count"/> piles or chests worth between <see cref="MinValue"/> and <see cref="MaxValue"/> gold each.</summary>
-public sealed record TreasureBand(int MinValue, int MaxValue, int Count);
+/// <summary>
+/// Treasure of a zone: piles (<see cref="TreasurePiles"/>) worth between <see cref="MinValue"/> and <see cref="MaxValue"/> gold each, either
+/// <see cref="Count"/> of them or, from format v11 (ADR-418, RMG-21), <see cref="Density"/> per <see cref="TreasurePlacer.DensityArea"/> tiles of
+/// the zone (HoMM3's meaning, so bigger zones get more). A band has exactly one of the two (<see cref="TemplateValidator"/>).
+/// </summary>
+public sealed record TreasureBand(int MinValue, int MaxValue, int? Count = null, int? Density = null)
+{
+    /// <summary>How many piles the band gives a zone of <paramref name="zoneTiles"/> tiles: its count, else its density per area, rounded.</summary>
+    public int Piles(int zoneTiles) =>
+        Count ?? (Density is { } density ? (int)Math.Round((double)Math.Max(0, zoneTiles) * density / TreasurePlacer.DensityArea, MidpointRounding.AwayFromZero) : 0);
+}
 
 /// <summary>
 /// One area of the map. Its weight (<see cref="Size"/>) is relative to the other zones: the layout gives every zone a share of
@@ -284,7 +326,7 @@ public sealed record TemplateConnection
 public sealed record MapTemplate
 {
     /// <summary>Version of the <c>*.ewtemplate.json</c> format this model reads and writes; older files keep loading (bump on a format change).</summary>
-    public const int CurrentFormatVersion = 10;
+    public const int CurrentFormatVersion = 11;
 
     public int FormatVersion { get; init; } = CurrentFormatVersion;
 

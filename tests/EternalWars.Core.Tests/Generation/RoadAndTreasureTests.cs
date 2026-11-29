@@ -9,7 +9,7 @@ using EternalWars.Core.Generation;
 
 namespace EternalWars.Core.Tests.Generation;
 
-/// <summary>Stages 5 and 6 of the generator: roads (RMG-4) and treasure by value band (RMG-1, RMG-2).</summary>
+/// <summary>Stages 5 and 6 of the generator: roads (RMG-4) and treasure by value band in piles (RMG-1, RMG-2, ADR-418).</summary>
 public class RoadAndTreasureTests
 {
     private static MapTemplate Duel() => BuiltInTemplates.Find("duel")!;
@@ -25,6 +25,8 @@ public class RoadAndTreasureTests
     }
 
     private static int ZoneOf(GeneratedMap map, MapPosition p) => map.Layout.ZoneAt(p.X, p.Y, p.Level);
+
+    private static int Chebyshev(MapPosition a, MapPosition b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
 
     /// <summary>Road tiles reachable from a road tile by 8-way steps over road tiles.</summary>
     private static HashSet<MapPosition> RoadNetwork(GeneratedMap map, MapPosition start)
@@ -126,7 +128,7 @@ public class RoadAndTreasureTests
     }
 
     [Fact]
-    public void EveryBand_GetsItsCountOfItems_WorthTheBandsValue_WithFixedContents()
+    public void EveryBand_GetsItsCountOfPiles_WhoseObjectsShareTheDrawnValue_WithFixedContents()
     {
         var template = Duel() with
         {
@@ -136,15 +138,70 @@ public class RoadAndTreasureTests
         var (map, treasure) = WithTreasure(template);
 
         Assert.Empty(map.Problems);
-        Assert.Equal(template.Zones.Sum(z => z.Treasure.Sum(b => b.Count)), treasure.Count);
+        Assert.Equal(template.Zones.Sum(z => z.Treasure.Sum(b => b.Count!.Value)), map.Piles.Count);
+        Assert.Equal(treasure.Select(t => t.Id.Value).Order(), map.Piles.SelectMany(p => p.Objects).Select(id => id.Value).Order());
         var centre = template.Zones.Select((z, i) => (z, i)).Single(p => p.z.Id == "centre").i;
-        var items = treasure.Where(t => ZoneOf(map, t.VisitPosition) == centre).Select(Value).OrderBy(v => v).ToList();
-        Assert.Equal(11, items.Count);
-        Assert.All(items.Take(9), v => Assert.InRange(v, 450, 3100)); // rounding of pile amounts and chest gold
-        Assert.All(items.Skip(9), v => Assert.InRange(v, TreasurePlacer.ArtifactValue(ArtifactTier.Minor), 15100));
+        var piles = map.Piles.Where(p => p.Zone == centre).OrderBy(p => p.Value).ToList();
+        Assert.Equal(11, piles.Count);
+        Assert.All(piles.Take(9), p => Assert.InRange(p.Value, 500, 3000));
+        Assert.All(piles.Skip(9), p => Assert.InRange(p.Value, 10000, 15000));
+        foreach (var pile in map.Piles)
+        {
+            Assert.InRange(pile.Objects.Count, 1, 5);
+            var objects = pile.Objects.Select(id => map.Objects.Single(o => o.Id == id)).ToList();
+            if (objects is not [var site] || (TreasureSites.Of(site.Definition.Id) is null && site is not CreatureDwelling))
+            {
+                Assert.Equal(pile.Value, objects.Sum(o => map.TreasureValues[o.Id])); // the objects share the drawn value exactly (a site or dwelling is worth its own)
+            }
+
+            Assert.All(objects, o => Assert.Equal(1, Chebyshev(o.VisitPosition, pile.Mouth))); // around the mouth
+        }
+
         Assert.All(treasure.OfType<TreasureChest>(), c => Assert.NotNull(c.FixedValues));
         Assert.All(treasure.OfType<ArtifactPickup>(), a => Assert.NotNull(a.Artifact));
         Assert.DoesNotContain(treasure, t => map.Roads.Contains(t.VisitPosition));
+    }
+
+    [Fact]
+    public void ABandByDensity_GivesPilesByTheZonesArea()
+    {
+        var centre = Duel().Zones.Select((z, i) => (z, i)).Single(p => p.z.Id == "centre").i;
+        var template = Duel() with { Zones = [.. Duel().Zones.Select(z => z.Id == "centre" ? z with { Treasure = [new TreasureBand(500, 1500, Density: 6)] } : z)] };
+
+        var (map, _) = WithTreasure(template);
+
+        var tiles = map.Layout.Tiles(centre).Count();
+        Assert.Equal((int)Math.Round(tiles * 6.0 / TreasurePlacer.DensityArea, MidpointRounding.AwayFromZero), map.Piles.Count(p => p.Zone == centre));
+        Assert.Equal(12, new TreasureBand(1, 2, Density: 6).Piles(1000));
+        Assert.Equal(3, new TreasureBand(1, 2, Density: 1).Piles(1250)); // 2.5 rounds up
+        Assert.Equal(4, new TreasureBand(1, 2, 4).Piles(100_000)); // a count stays a count
+        Assert.Equal(5, TreasurePlacer.PileSpacing(0));
+        Assert.Equal(4, TreasurePlacer.PileSpacing(8));
+        Assert.Equal(2, TreasurePlacer.PileSpacing(30));
+    }
+
+    [Fact]
+    public void ThePileTable_SharesTheValueExactly()
+    {
+        var random = new GameRandom(9);
+        for (var i = 0; i < 400; i++)
+        {
+            var value = 100 + random.Next(30000);
+            var parts = 1 + random.Next(5);
+            var shares = TreasurePiles.Split(value, parts, random);
+
+            Assert.Equal(parts, shares.Count);
+            Assert.Equal(value, shares.Sum());
+            Assert.All(shares, s => Assert.True(s >= 1));
+            Assert.InRange(TreasurePiles.ResourceCount(value, random), 1, 5);
+            Assert.InRange(TreasurePiles.ChestCount(value, random), 1, 3);
+            Assert.True(TreasurePiles.ResourceCount(value, random) == 1 || value / TreasurePiles.ResourceCount(value, random) >= TreasurePiles.MinShare - 1);
+        }
+
+        Assert.Equal(PileKind.Resources, TreasurePiles.Kind(1000, new GameRandom(1)));
+        Assert.Equal(0, TreasurePiles.RestCount(TreasurePiles.MinShare - 1, 3, random));
+        Assert.Equal(1, TreasurePiles.ScrollLevel(2000));
+        Assert.Equal(3, TreasurePiles.ScrollLevel(30000));
     }
 
     [Fact]
@@ -156,41 +213,55 @@ public class RoadAndTreasureTests
         var (_, valuable) = WithTreasure(rich);
         var (_, cheap) = WithTreasure(poor);
 
-        var relics = valuable.OfType<ArtifactPickup>().Where(a => a.Tier == ArtifactTier.Relic).Select(a => a.Artifact).ToList();
+        var relics = valuable.OfType<ArtifactPickup>().Where(a => a.Tier == ArtifactTier.Relic).Select(a => ArtifactCatalog.BaseOf(a.Artifact!.Value)).ToList();
         Assert.NotEmpty(valuable.OfType<ArtifactPickup>());
         Assert.Equal(relics.Count, relics.Distinct().Count());
-        Assert.Empty(cheap.OfType<ArtifactPickup>());
-        Assert.True(cheap.OfType<ResourcePile>().Count() > cheap.OfType<TreasureChest>().Count()); // piles 2 : chests 1
+        // Below a hoard's value only spell scrolls of the first level (a pile from 2000).
+        Assert.All(cheap.OfType<ArtifactPickup>(), a => Assert.Equal(1, ArtifactCatalog.Default.Get(a.Artifact!.Value).ScrollLevel));
+        Assert.True(cheap.OfType<ResourcePile>().Count() > cheap.OfType<TreasureChest>().Count());
     }
 
     [Fact]
-    public void ValuableTreasure_IsGuardedInAreaMode_ByTheZonesStrength_LighterInStartZones()
+    public void ValuablePiles_AreGuardedOnTheirMouthInAreaMode_ByTheZonesStrength_LighterInStartZones()
     {
         var template = Duel() with
         {
             Zones = [.. Duel().Zones.Select(z => z with { Treasure = [new TreasureBand(3000, 3000, 3), new TreasureBand(500, 900, 3)], Monsters = z.Type == ZoneType.PlayerStart ? MonsterStrength.Average : z.Monsters })],
         };
 
-        var (map, treasure) = WithTreasure(template);
-        var guards = map.Objects.OfType<MonsterGuard>().Where(g => g.Mode == GuardMode.Area).ToList();
+        var (map, _) = WithTreasure(template);
         var creatures = CreatureCatalog.Default;
+        MapObject Get(MapObjectId id) => map.Objects.Single(o => o.Id == id);
 
-        Assert.All(treasure.Where(t => NeedsGuard(t) && Value(t) > TreasurePlacer.GuardThreshold && template.Zones[ZoneOf(map, t.VisitPosition)].Monsters != MonsterStrength.None), t =>
-            Assert.Contains(guards, g => Math.Max(Math.Abs(g.Position.X - t.VisitPosition.X), Math.Abs(g.Position.Y - t.VisitPosition.Y)) == 1));
-        Assert.All(treasure.Where(t => Value(t) <= 900), t =>
-            Assert.DoesNotContain(guards, g => Math.Max(Math.Abs(g.Position.X - t.VisitPosition.X), Math.Abs(g.Position.Y - t.VisitPosition.Y)) == 1));
+        Assert.All(map.Piles, pile =>
+        {
+            var strength = template.Zones[pile.Zone].Monsters;
+            var selfGuarded = pile.Objects.Select(Get).All(o => TreasureSites.Of(o.Definition.Id) is { OwnGuard: true });
+            if (pile.Value <= TreasurePlacer.GuardThreshold(strength) || selfGuarded)
+            {
+                Assert.Null(pile.Guard);
+                return;
+            }
+
+            if (pile.Objects.Select(Get).All(o => TreasureSites.Of(o.Definition.Id) is null) && pile.Value > TreasurePlacer.GuardThreshold(strength))
+            {
+                var guard = Assert.IsType<MonsterGuard>(Get(pile.Guard!.Value));
+                Assert.Equal(GuardMode.Area, guard.Mode);
+                Assert.Equal(pile.Mouth, guard.Position);
+            }
+        });
         Assert.All(map.Objects.OfType<MonsterGuard>().Where(g => g.Mode == GuardMode.Classic), g => Assert.Contains(map.Passages, p => p.Anchor == g.Position));
 
-        // Sites are guarded by their own value (half to all of the draw), so only the guards of the other items are worth exactly 3000.
-        var ordinary = treasure.Where(t => TreasureSites.Of(t.Definition.Id) is null).ToList();
-        var start = guards.Where(g => template.Zones[ZoneOf(map, g.Position)].Type == ZoneType.PlayerStart)
-            .Where(g => ordinary.Any(t => Math.Max(Math.Abs(g.Position.X - t.VisitPosition.X), Math.Abs(g.Position.Y - t.VisitPosition.Y)) == 1)
-                        && !treasure.Except(ordinary).Any(t => Math.Max(Math.Abs(g.Position.X - t.VisitPosition.X), Math.Abs(g.Position.Y - t.VisitPosition.Y)) == 1))
-            .Select(g => g.Count!.Value * creatures.Get(g.Creature).FightValue).ToList();
+        // Piles of no site are guarded by their whole value: 3000 × 40–60 %, halved in start zones.
+        var start = map.Piles.Where(p => template.Zones[p.Zone].Type == ZoneType.PlayerStart && p.Guard is not null && p.Objects.Select(Get).All(o => TreasureSites.Of(o.Definition.Id) is null))
+            .Select(p => (MonsterGuard)Get(p.Guard!.Value)).Select(g => g.Count!.Value * creatures.Get(g.Creature).FightValue).ToList();
         Assert.NotEmpty(start);
         Assert.All(start, power => Assert.InRange(power, 3000 * 0.4 * 0.5 * 0.7, 3000 * 0.6 * 0.5 * 1.3));
         Assert.Equal(0, TreasurePlacer.GuardValue(5000, MonsterStrength.None, startZone: false, 50));
+        Assert.Equal(0, TreasurePlacer.GuardValue(TreasurePlacer.GuardThreshold(MonsterStrength.Weak), MonsterStrength.Weak, false, 50));
         Assert.True(TreasurePlacer.GuardValue(5000, MonsterStrength.Strong, false, 50) > TreasurePlacer.GuardValue(5000, MonsterStrength.Weak, false, 50));
+        Assert.True(TreasurePlacer.GuardThreshold(MonsterStrength.Strong) < TreasurePlacer.GuardThreshold(MonsterStrength.Average));
+        Assert.True(TreasurePlacer.GuardThreshold(MonsterStrength.Average) < TreasurePlacer.GuardThreshold(MonsterStrength.Weak));
     }
 
     [Fact]
@@ -279,7 +350,8 @@ public class RoadAndTreasureTests
             selfGuarded += own.Count;
             Assert.All(own.Where(o => !treasure.Any(t => t != o && NeedsGuard(t) && Math.Max(Math.Abs(t.VisitPosition.X - o.VisitPosition.X), Math.Abs(t.VisitPosition.Y - o.VisitPosition.Y)) <= 2)),
                 o => Assert.False(Guarded(o)));
-            Assert.All(treasure.Where(t => NeedsGuard(t) && TreasureSites.Of(t.Definition.Id) is not null), t => Assert.True(Guarded(t)));
+            Assert.All(treasure.Where(t => NeedsGuard(t) && TreasureSites.Of(t.Definition.Id) is { } site && site.Value > TreasurePlacer.GuardThreshold(MonsterStrength.Average)),
+                t => Assert.True(Guarded(t)));
         }
 
         Assert.True(selfGuarded > 0, "No bank or abandoned mine in 6 maps.");

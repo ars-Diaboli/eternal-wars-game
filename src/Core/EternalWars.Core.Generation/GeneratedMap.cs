@@ -14,6 +14,18 @@ namespace EternalWars.Core.Generation;
 /// <param name="Anchor">The tile the passage was made around: where its guard stands.</param>
 public sealed record GeneratedPassage(int Connection, int ZoneA, int ZoneB, IReadOnlyList<MapPosition> Tiles, MapPosition Anchor);
 
+/// <summary>
+/// A pile of treasure the treasure stage placed (ADR-418): its objects around the <paramref name="Mouth"/>, the one open tile they are reached
+/// from, which a path touches; a guarded pile's guard stands on the mouth and scenery seals every other way to its entrances.
+/// </summary>
+/// <param name="Zone">The zone (index in template order).</param>
+/// <param name="Value">The value drawn for the pile, which its objects share.</param>
+/// <param name="Mouth">The tile the pile is reached from: the guard's tile, or kept open for an unguarded pile.</param>
+/// <param name="Objects">The pile's objects.</param>
+/// <param name="Guard">The guard on the mouth; null for an unguarded pile.</param>
+/// <param name="Seal">The tiles scenery took to close the pocket (empty for an unguarded pile or a zone without paths).</param>
+public sealed record GeneratedPile(int Zone, int Value, MapPosition Mouth, IReadOnlyList<MapObjectId> Objects, MapObjectId? Guard, IReadOnlyList<MapPosition> Seal);
+
 /// <summary>A town the generator placed; <paramref name="Slot"/> is the player slot it starts with (null: neutral).</summary>
 public sealed record GeneratedTown(int? Slot, int Zone, Town Town);
 
@@ -34,7 +46,10 @@ public sealed class GeneratedMap
     private readonly HashSet<MapPosition> _reserved = [];
     private readonly HashSet<MapPosition> _paths = [];
     private readonly HashSet<MapPosition> _clearings = [];
+    private readonly HashSet<MapPosition> _mouths = [];
+    private readonly List<GeneratedPile> _piles = [];
     private readonly Dictionary<MapObjectId, int> _treasureValues = [];
+    private readonly List<Domain.MapEvents.MapEventDefinition> _events = [];
     private int _nextId = 1;
 
     private GeneratedMap(GeneratedTerrain terrain, ContentCatalogs content)
@@ -51,6 +66,12 @@ public sealed class GeneratedMap
 
     /// <summary>The content tables the stages place objects, guards and treasure from and judge terrain by.</summary>
     public ContentCatalogs Content { get; }
+
+    /// <summary>The map's monster strength (RMG-17, ADR-420): every guard the stages place has <see cref="GuardPower"/>.</summary>
+    public MapMonsterStrength Monsters { get; internal set; }
+
+    /// <summary>A guard's power under the map's monster strength (<see cref="MapMonsters.Apply"/>).</summary>
+    internal int GuardPower(int power) => MapMonsters.Apply(power, Monsters);
 
     public AdventureMap Map { get; }
 
@@ -92,16 +113,19 @@ public sealed class GeneratedMap
     /// <summary>Whether an object already stands on the tile (whatever its terrain).</summary>
     internal bool IsOccupied(MapPosition position) => _occupied.ContainsKey(position);
 
+    /// <summary>The cell of the object standing on the tile; null when none does.</summary>
+    internal FootprintCell? CellAt(MapPosition position) => _occupied.TryGetValue(position, out var cell) ? cell : null;
+
     /// <summary>
-    /// Whether the object's blocked and visit cells all fall on free tiles off the passages (stage 3), the roads (stage 5) and the free paths
-    /// (stage 5c), so nothing placed later blocks a way between zones or stands on a road or path.
+    /// Whether the object's blocked and visit cells all fall on free tiles off the passages (stage 3), the roads (stage 5), the free paths
+    /// (stage 5c) and the piles' mouths (stage 6), so nothing placed later blocks a way between zones or stands on a road or path.
     /// </summary>
     public bool Fits(MapObjectDefinition definition, MapPosition topLeft) =>
         definition.Footprint.OccupiedCells.All(c => IsOpen(topLeft.Offset(c.Dx, c.Dy)));
 
-    /// <summary>Whether the tile is free (<see cref="IsFree"/>) and no passage, road or free path takes it.</summary>
+    /// <summary>Whether the tile is free (<see cref="IsFree"/>) and no passage, road, free path or pile's mouth takes it.</summary>
     internal bool IsOpen(MapPosition position) =>
-        IsFree(position) && !_roads.Contains(position) && !_reserved.Contains(position) && !_paths.Contains(position);
+        IsFree(position) && !_roads.Contains(position) && !_reserved.Contains(position) && !_paths.Contains(position) && !_mouths.Contains(position);
 
     /// <summary>The tiles the passages of the connections opened (stage 3).</summary>
     public IReadOnlyCollection<MapPosition> PassageTiles => _reserved;
@@ -115,6 +139,18 @@ public sealed class GeneratedMap
     public IReadOnlyCollection<MapPosition> Clearings => _clearings;
 
     internal void AddClearing(MapPosition position) => _clearings.Add(position);
+
+    /// <summary>The treasure piles (stage 6, ADR-418), in the order they were placed.</summary>
+    public IReadOnlyList<GeneratedPile> Piles => _piles;
+
+    /// <summary>The piles' mouths: the tile each pile is reached from, never filled.</summary>
+    public IReadOnlyCollection<MapPosition> Mouths => _mouths;
+
+    internal void AddPile(GeneratedPile pile)
+    {
+        _piles.Add(pile);
+        _mouths.Add(pile.Mouth);
+    }
 
     /// <summary>The tiles the road stage painted.</summary>
     public IReadOnlyCollection<MapPosition> Roads => _roads;
@@ -148,6 +184,13 @@ public sealed class GeneratedMap
     }
 
     internal void AddTown(GeneratedTown town) => _towns.Add(town);
+
+    /// <summary>
+    /// The map events the objects name (ADR-419): a Seer's Hut's quest, a spell box's hero event. The scenario gets them as its map events.
+    /// </summary>
+    public IReadOnlyList<Domain.MapEvents.MapEventDefinition> Events => _events;
+
+    internal void AddEvent(Domain.MapEvents.MapEventDefinition definition) => _events.Add(definition);
 
     /// <summary>The treasure items the treasure stage placed and what each is worth (its drawn value; a site its own value), for the fairness check.</summary>
     public IReadOnlyDictionary<MapObjectId, int> TreasureValues => _treasureValues;
