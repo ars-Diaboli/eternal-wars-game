@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-11-28.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-11-29.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,10 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Code health plan, Phase 0 (ADR-431, 2026-11-29; [plan](../docs/papers/code-health-plan-2026-11-29.md)): a defeated player's garrison
+  heroes leave; undoing a hero type keeps its spells; the battle AI's return-blow estimate on `Retaliation.*` with the engine's half blow
+  for a blinded or terrified stack, and no waiting for a free hit on a blinded one (the sim A/B caught it); `AtomicFile` for every user
+  file the core writes. B4 (LAN host input), the reported items and a dense-map baseline are next in Phase 0.
 - The ground mesh at 3 × 3 squares a tile (ADR-430, 2026-11-29): smoother hills, textures the same size (world space); the dense map's
   editor opening about +250 ms, near its 3 s budget.
 - Scenery as its models (ADR-429, 2026-11-29): `SceneryFamilies` (Core) gives a piece its ground family, `SceneryModels` finds

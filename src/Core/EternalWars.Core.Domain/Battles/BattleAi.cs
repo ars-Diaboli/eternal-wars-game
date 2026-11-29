@@ -340,24 +340,20 @@ internal static class BattleAi
     public const int BlockPercent = 25;
 
     /// <summary>
-    /// The creature value the unit is expected to lose to the target's retaliation (ADR-188 d): none when it cannot hit back (it has hit back this
-    /// round, cannot, or is destroyed), else the blow of the creatures left after <paramref name="expected"/> damage (all of them before a first strike).
+    /// The creature value the unit is expected to lose to the target's retaliation (ADR-188 d): none when it does not hit back by the engine's rule
+    /// (<see cref="Retaliation"/>) or is destroyed, else the blow of the creatures left after <paramref name="expected"/> damage (all of them before a
+    /// first strike), halved for a blinded or terrified stack as the engine halves it (ADR-123).
     /// </summary>
     internal static long RetaliationLoss(BattleState battle, BattleUnit unit, BattleUnit target, bool isRanged, int expected)
     {
         var penalty = 0;
-        var hitsBack = !target.IsMachine && !unit.Creature.Has(CapabilityKind.NoEnemyRetaliation)
-            && !target.Has(Magic.SpellStatus.NoRetaliation | Magic.SpellStatus.Stasis | Magic.SpellStatus.Blind | Magic.SpellStatus.NoAttack)
-            && (isRanged
-                ? target.Creature.Has(CapabilityKind.RangedRetaliation) && (!target.HasRetaliated || target.Creature.Has(CapabilityKind.UnlimitedRetaliation))
-                  && BattleGrid.CanShoot(battle, target, unit, out penalty)
-                : !target.HasRetaliated || target.Creature.Has(CapabilityKind.UnlimitedRetaliation) || target.Has(Magic.SpellStatus.Vigil));
+        var hitsBack = isRanged ? Retaliation.ShootsBack(battle, target, unit, out penalty) : Retaliation.StrikesBack(target, unit);
         if (!hitsBack)
         {
             return 0;
         }
 
-        var first = !isRanged && target.Creature.Has(CapabilityKind.FirstStrike) && !unit.Creature.Has(CapabilityKind.FirstStrike);
+        var first = !isRanged && Retaliation.AnswersFirst(target, unit);
         var left = first ? target.TotalHealth : target.TotalHealth - expected;
         if (left <= 0)
         {
@@ -366,16 +362,22 @@ internal static class BattleAi
 
         var survivors = (left + target.Creature.Health - 1) / target.Creature.Health;
         var damage = (long)DamageCalculator.Expected(battle, target, unit, isRanged, penalty) * survivors / Math.Max(1, target.Count);
+        if (target.Has(Magic.SpellStatus.Blind | Magic.SpellStatus.NoAttack))
+        {
+            damage = Math.Max(1, damage / 2);
+        }
+
         return Worth(unit, (int)Math.Min(int.MaxValue, damage));
     }
 
     /// <summary>
     /// Whether the unit waits for an own stack still to act this round that hits <paramref name="target"/> without being hit back (ADR-188 d):
-    /// the target would hit back, the unit has not waited this round, and such a stack can shoot it or reach it now.
+    /// the target would hit back, the unit has not waited this round, and such a stack can shoot it or reach it now. Never for a blinded target:
+    /// any hit wakes it (ADR-123), so the free hit first would turn the half return blow this unit meets now into a whole one.
     /// </summary>
     private static bool WaitsForAFreeHit(BattleState battle, BattleUnit unit, BattleUnit target)
     {
-        if (battle.WaitedThisRound.Contains(unit.Id) || RetaliationLoss(battle, unit, target, isRanged: false, 0) == 0)
+        if (battle.WaitedThisRound.Contains(unit.Id) || target.Has(Magic.SpellStatus.Blind) || RetaliationLoss(battle, unit, target, isRanged: false, 0) == 0)
         {
             return false;
         }

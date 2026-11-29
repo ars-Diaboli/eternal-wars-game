@@ -57,7 +57,9 @@ public abstract class AutosaveFolder(string folder, string extension, int keep)
     {
         if (_owns)
         {
-            File.WriteAllLines(MarkerPath, [_processId.ToString(CultureInfo.InvariantCulture), now.Ticks.ToString(CultureInfo.InvariantCulture)]);
+            // Whole or not at all: the marker is what a crash leaves behind, so a crash while writing it must not leave half of it.
+            var nl = Environment.NewLine;
+            AtomicFile.WriteAllText(MarkerPath, $"{_processId.ToString(CultureInfo.InvariantCulture)}{nl}{now.Ticks.ToString(CultureInfo.InvariantCulture)}{nl}");
         }
     }
 

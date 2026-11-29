@@ -17,7 +17,7 @@ ADR-057, ADR-073, ADR-075, ADR-094.
   ally does not win for them (ADR-083).
 - **Players without a town**: a campaign-like map may start a player with heroes only: set the grace period to 0 and add "lose a hero"; the
   validator warns about a townless start while the grace period is on (not on an arena map, which eliminates nobody).
-- A defeated player's heroes leave, its towns, mines, providers and map dwellings turn neutral and its caravans vanish; the game then refuses
+- A defeated player's heroes leave (those in town garrisons too), its towns, mines, providers and map dwellings turn neutral and its caravans vanish; the game then refuses
   its commands and the app shows the result.
 - **Campaign maps** (ADR-241): a campaign map ends by its own conditions or by a map event that ends the game (ADR-242); the person's team
   winning goes on to the next map, any other end offers to try the map again from its start.

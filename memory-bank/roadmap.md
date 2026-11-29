@@ -513,6 +513,13 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Small (ADR-232): the views hold the game's `GameDirector`; the map chat's place as `UiTheme` tokens; a prison tracked by the
       "release hero" handler (`Track`); `IScenarioConditionHandler`'s comment
 
+## Code health, third review ([plan](../docs/papers/code-health-plan-2026-11-29.md))
+- [x] Phase 0 bugs B1, B2, B3, B5 (ADR-431): a defeated player's garrison heroes leave; undoing a hero type keeps its spells; the battle
+      AI's return-blow estimate is the engine's and never waits for a free hit on a blinded stack; user files written whole (`AtomicFile`)
+- [ ] B4: the LAN game host cleans a joining name, validates messages, one exception boundary per peer
+- [ ] Confirm the plan's *reported* items with a test each; a speed baseline on a dense map
+- [ ] Phases 1–4 of the plan (cheap wins, algorithms, rule and event changes, the large classes) and the complexity guardrail
+
 ## Risks
 | Risk | Mitigation |
 |---|---|

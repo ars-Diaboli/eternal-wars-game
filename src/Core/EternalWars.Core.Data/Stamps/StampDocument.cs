@@ -208,7 +208,7 @@ public static class StampSerializer
         return stamp;
     }
 
-    public static void Save(StampDocument document, string path) => File.WriteAllText(path, Serialize(document));
+    public static void Save(StampDocument document, string path) => AtomicFile.WriteAllText(path, Serialize(document));
 
     public static StampDocument Load(string path) => Deserialize(File.ReadAllText(path));
 

@@ -124,6 +124,8 @@ CI (`.github/workflows/ci.yml`) runs build + test + `sim selftest`, and a parall
   commands only, `GameState.Random`). Events: [event-system.md](event-system.md).
 - Namespaces follow folders (`EternalWars.Core.Domain.Heroes`).
 - Core builds with warnings as errors; keep Godot projects warning-free too.
+- The core writes a file whole or not at all: through `AtomicFile` (a part file beside the target, moved over it), never
+  `File.WriteAll*` in place (`AtomicFileTests` checks).
 - Tests: `MethodUnderTest_Scenario[_Expected]`. Adventure-map tests use `TestWorld` ASCII maps (legend in its doc
   comment; `TestWorld.Road(...)`; `TestWorld.Start(state)` pre-reveals the map unless the test is about fog; heroes
   carry `DefaultArmy()`, 1500 MP) and issue commands with `SessionCommands` helpers (`session.Step`, `MoveTo`,

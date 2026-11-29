@@ -30,7 +30,7 @@ public static class TemplateSerializer
             : template;
     }
 
-    public static void Save(MapTemplate template, string path) => File.WriteAllText(path, Serialize(template));
+    public static void Save(MapTemplate template, string path) => AtomicFile.WriteAllText(path, Serialize(template));
 
     public static MapTemplate Load(string path) => Deserialize(File.ReadAllText(path));
 }

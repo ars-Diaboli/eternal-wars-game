@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-431**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-432**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -457,3 +457,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [428](presentation.md#adr-428-roads-and-rivers-as-textured-strips-along-their-links-with-an-optional-round-joint-over-bends-forks-and-ends-owner-adr-245-adr-426-2026-11-29) | presentation | Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29) | implemented |
 | [429](presentation.md#adr-429-scenery-drawn-as-its-models-one-per-row-and-ground-family-the-nearest-family-standing-in-owner-adr-416-adr-425-adr-426-2026-11-29) | presentation | Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29) | implemented |
 | [430](presentation.md#adr-430-each-ground-tile-is-drawn-as-3--3-squares-owner-adr-209-2026-11-29) | presentation | Each ground tile is drawn as 3 × 3 squares (owner, ADR-209, 2026-11-29) | implemented |
+| [431](architecture.md#adr-431-code-health-a-defeated-players-garrison-heroes-leave-undoing-a-hero-type-keeps-its-spells-the-ais-return-blow-estimate-is-the-engines-user-files-are-written-whole-adr-226-2026-11-29) | architecture | Code health: a defeated player's garrison heroes leave, undoing a hero type keeps its spells, the AI's return-blow estimate is the engine's, user files are written whole (ADR-226, 2026-11-29) | implemented |

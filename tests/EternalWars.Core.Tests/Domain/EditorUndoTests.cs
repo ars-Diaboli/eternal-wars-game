@@ -301,6 +301,7 @@ public class EditorUndoTests
         ["HeroEditor.SetArtifacts"] = f => Ok(f.Editor.Heroes.SetArtifacts(f.Hero, ["rusted-blade"], ["iron-band", "iron-band"])),
         ["HeroEditor.SetMoraleAndLuck"] = f => Ok(f.Editor.Heroes.SetMoraleAndLuck(f.Hero, 2, -1)),
         ["HeroEditor.SetType"] = f => Ok(f.Editor.Heroes.SetType(f.Hero, "inferno.azgaroth")),
+        ["HeroEditor.SetType (mage: spell book and specialty spell)"] = f => Ok(f.Editor.Heroes.SetType(f.Hero, "haven.ansel")),
         ["HeroEditor.SetPlaceholder"] = f => Ok(f.Editor.Heroes.SetPlaceholder(f.Hero, true)),
         ["HeroEditor.SetArmySlot"] = f => Ok(f.Editor.Heroes.SetArmySlot(f.Hero, 0, new CreatureStack(BuiltInCreatures.Griffin, 4))),
         ["ObjectEditor.SetName"] = f => Ok(f.Editor.Objects.SetName(f.Chest, "Hoard")),

@@ -85,7 +85,7 @@ public static class CampaignSerializer
         return problems;
     }
 
-    public static void Save(Campaign campaign, string path) => File.WriteAllText(path, Serialize(campaign));
+    public static void Save(Campaign campaign, string path) => AtomicFile.WriteAllText(path, Serialize(campaign));
 
     public static Campaign Load(string path) => Deserialize(File.ReadAllText(path));
 

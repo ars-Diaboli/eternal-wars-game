@@ -22,7 +22,7 @@ public static class SettingsFile
     public static void Save(string path, SpeedSettings speed, InterfaceSettings? ui = null, LayoutSettings? layout = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        File.WriteAllText(path, Write(speed, ui, layout));
+        AtomicFile.WriteAllText(path, Write(speed, ui, layout));
     }
 
     public static string Write(SpeedSettings speed, InterfaceSettings? ui = null, LayoutSettings? layout = null) =>

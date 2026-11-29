@@ -15,7 +15,7 @@ public static class MapSerializer
             : JsonSerializer.Deserialize<MapDocument>(json, JsonDefaults.Options))
         ?? throw new FormatException("Map file is empty.");
 
-    public static void Save(MapDocument document, string path) => File.WriteAllText(path, Serialize(document));
+    public static void Save(MapDocument document, string path) => AtomicFile.WriteAllText(path, Serialize(document));
 
     public static MapDocument Load(string path) => Deserialize(File.ReadAllText(path));
 }

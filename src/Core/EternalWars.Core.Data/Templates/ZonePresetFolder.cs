@@ -60,7 +60,7 @@ public static class ZonePresetFolder
         ArgumentNullException.ThrowIfNull(preset);
         Directory.CreateDirectory(directory);
         var path = PathOf(directory, preset.Name);
-        File.WriteAllText(path, Serialize(preset));
+        AtomicFile.WriteAllText(path, Serialize(preset));
         return path;
     }
 

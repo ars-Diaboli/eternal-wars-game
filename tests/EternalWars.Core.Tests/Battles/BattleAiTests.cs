@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Domain.Battles.BattleSide;
 
@@ -98,6 +99,36 @@ public class BattleAiTests
         Assert.Equal(0, BattleAi.RetaliationLoss(battle.State, hitter, target, isRanged: false, expected: 0));
     }
 
+    /// <summary>
+    /// The estimate is the engine's return blow (ADR-123, ADR-314): a blinded or terrified stack still strikes back, at half; one under
+    /// No Retaliation does not.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("curse blind rounds 2")]
+    [InlineData("curse no-attack rounds 2")]
+    [InlineData("curse no-retaliation rounds 2")]
+    public void RetaliationLoss_IsWhatTheEngineStrikesBack(string? curse)
+    {
+        var battle = TestBattle.Create();
+        var hitter = battle.Add(Attacker, TestBattle.Fixed("own", 10, health: 1000), 1, 0, 0);
+        var target = battle.Add(Defender, TestBattle.Fixed("enemy", 10, health: 1000), 1, 2, 0);
+        battle.StartWith(hitter);
+        if (curse is not null)
+        {
+            target.MutableSpells.Add(new ActiveSpell("test.curse", Attacker, SpellEffect.Parse(curse).Modifiers, 2));
+        }
+
+        var expected = DamageCalculator.Expected(battle.State, hitter, target, isRanged: false);
+        var estimate = BattleAi.RetaliationLoss(battle.State, hitter, target, isRanged: false, expected);
+
+        Assert.Null(battle.Engine.Attack(target.Id, hitter.Position));
+
+        var struckBack = battle.Events.OfType<BattleUnitAttacked>().Where(e => e.Attacker == target.Id && e.Kind == BattleAttackKind.Retaliation).Sum(e => e.Damage);
+        Assert.Equal(BattleAi.Worth(hitter, struckBack), estimate);
+        Assert.Equal(curse is null ? 10 : curse.Contains("no-retaliation", StringComparison.Ordinal) ? 0 : 5, struckBack);
+    }
+
     [Theory]
     [InlineData(BattleAiLevel.FocusFire, false)]
     [InlineData(BattleAiLevel.AvoidRetaliation, true)]
@@ -110,6 +141,29 @@ public class BattleAiTests
         battle.StartWith(hitter);
 
         BattleAi.Act(battle.State, battle.Engine, level);
+
+        Assert.Equal(waits, battle.Events.OfType<BattleUnitWaited>().Any(e => e.Unit == hitter.Id));
+        Assert.Equal(!waits, battle.Events.OfType<BattleUnitAttacked>().Any(e => e.Attacker == hitter.Id && e.Target == target.Id));
+    }
+
+    /// <summary>
+    /// A blinded stack strikes back at half, and any hit wakes it (ADR-123): the shooter's free hit first would leave the hitter a whole return
+    /// blow, so it strikes now. A terrified stack stays terrified when hit, so waiting still pays.
+    /// </summary>
+    [Theory]
+    [InlineData("curse blind rounds 2", false)]
+    [InlineData("curse no-attack rounds 2", true)]
+    public void AvoidRetaliation_StrikesABlindedStackAtOnce_RatherThanWaitForAShotThatWakesIt(string curse, bool waits)
+    {
+        var battle = TestBattle.Create();
+        var hitter = battle.Add(Attacker, Hitter, 5, 10, 10);
+        battle.Add(Attacker, TestBattle.Fixed("archer", 1, shots: 10), 5, 0, 20);
+        var target = battle.Add(Defender, TestBattle.Fixed("twin", 1), 50, 12, 10);
+        battle.StartWith(hitter);
+        target.MutableSpells.Add(new ActiveSpell("test.curse", Attacker, SpellEffect.Parse(curse).Modifiers, 2));
+        Assert.True(BattleAi.RetaliationLoss(battle.State, hitter, target, isRanged: false, 0) > 0);
+
+        BattleAi.Act(battle.State, battle.Engine, BattleAiLevel.AvoidRetaliation);
 
         Assert.Equal(waits, battle.Events.OfType<BattleUnitWaited>().Any(e => e.Unit == hitter.Id));
         Assert.Equal(!waits, battle.Events.OfType<BattleUnitAttacked>().Any(e => e.Attacker == hitter.Id && e.Target == target.Id));

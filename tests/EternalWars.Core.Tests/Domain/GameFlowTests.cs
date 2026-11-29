@@ -428,6 +428,29 @@ public class GameFlowTests
     }
 
     [Fact]
+    public void ADefeatedPlayersGarrisonHero_LeavesWithItsOtherHeroes()
+    {
+        var state = TownMap(Blue, out var town);
+        var inside = new Hero(new HeroId(9), "Inside", Blue, town.VisitPosition, Weak());
+        town.GarrisonHero = inside;
+        state.SetRules(new ScenarioRules([], [ScenarioCondition.TimeLimit(2, Blue)]));
+        var session = Start(state);
+        var defeated = new List<HeroDefeated>();
+        session.Events.Subscribe<HeroDefeated>(defeated.Add);
+
+        for (var i = 0; i < 4; i++)
+        {
+            session.EndTurn();
+        }
+
+        Assert.True(state.GetPlayer(Blue).IsDefeated);
+        Assert.Null(town.Owner);
+        Assert.Null(town.GarrisonHero);
+        Assert.Empty(state.AllHeroesOf(Blue));
+        Assert.Contains(defeated, e => e.Hero == inside.Id && e.Owner == Blue && !e.Retreated);
+    }
+
+    [Fact]
     public void ADefeatedPlayersMines_BecomeNeutral()
     {
         var state = TownMap(Red, out var town);

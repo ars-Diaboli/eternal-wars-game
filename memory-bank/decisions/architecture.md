@@ -41,6 +41,7 @@
 | [238](#adr-238-map-event-answers-take-their-decision-through-the-decision-steps-a-pandoras-box-queues-its-hero-event-itself-adr-215-adr-226-2026-11-19) | Map-event answers take their decision through the decision steps; a Pandora's Box queues its hero event itself (ADR-215, ADR-226, 2026-11-19) | implemented |
 | [239](#adr-239-code-health-every-smoke-scenario-has-a-seed-of-its-own-the-refusal-check-is-a-runtime-switch-map-objects-hand-out-read-only-collections-adr-165-adr-226-adr-235-2026-11-19) | Code health: every smoke scenario has a seed of its own, the refusal check is a runtime switch, map objects hand out read-only collections (ADR-165, ADR-226, ADR-235, 2026-11-19) | implemented |
 | [243](#adr-243-code-health-creature-spell-artifact-and-building-ids-are-types-of-their-own-adr-226-adr-239-2026-11-19) | Code health: creature, spell, artifact and building ids are types of their own (ADR-226, ADR-239, 2026-11-19) | implemented |
+| [431](#adr-431-code-health-a-defeated-players-garrison-heroes-leave-undoing-a-hero-type-keeps-its-spells-the-ais-return-blow-estimate-is-the-engines-user-files-are-written-whole-adr-226-2026-11-29) | Code health: a defeated player's garrison heroes leave, undoing a hero type keeps its spells, the AI's return-blow estimate is the engine's, user files are written whole (ADR-226, 2026-11-29) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -655,3 +656,22 @@ the JSON shape did not move). The LAN schema hash changes (the field types it ha
   such code selects `(TId?)` first. Three places were found and fixed this way (the relic-scroll check, a relic's missing piece, a town's
   first dwelling in the editor's checks).
 - Skills, roster heroes, town types and map object definitions keep string ids for now.
+
+### ADR-431: Code health: a defeated player's garrison heroes leave, undoing a hero type keeps its spells, the AI's return-blow estimate is the engine's, user files are written whole (ADR-226, 2026-11-29)
+**Status**: implemented (2026-11-29), Phase 0 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (B1, B2, B3, B5).
+No save, map or protocol change.
+
+- **Defeat** (B1): a defeated player's heroes in town garrisons leave with its heroes on the map (`GameFlowService.Defeat` walks
+  `AllHeroesOf`): the town's garrison hero is cleared and `HeroDefeated` published, before the town turns neutral. A player beaten by a
+  condition, a deadline or a script while holding a garrisoned town left its hero inside the neutral town.
+- **Editor undo** (B2): "make hero a roster type" also sets the spell book and the spells (a mage's specialty spell, ADR-071); the undo
+  snapshot keeps them, and both ways publish `HeroSpellsChanged`.
+- **Battle AI** (B3): `BattleAi.RetaliationLoss` asks `Retaliation.StrikesBack` / `ShootsBack` / `AnswersFirst` (ADR-314) and halves the
+  blow of a blinded or terrified stack as the engine does (ADR-123); it counted those as never striking back. A unit no longer waits for
+  an own stack's free hit on a **blinded** target (`WaitsForAFreeHit`): any hit wakes it, so the free hit first turns the half return blow
+  into a whole one. Without that, Shadow Mistresses with Dark Raiders against Pikemen and Monks fell from 74.8 % to 32 % won (400
+  `sim battle` runs). With it: the 18 A/B games (duel, ffa-4, 2v2; seeds 1–6; 60 days) end as before in 17, the 18th won by the same
+  team on the same day; `sim battle` win rates unchanged on four matchups, and within 2 battles of 400 with `--spells`.
+- **User files** (B5): `AtomicFile` (Core.Data) writes beside the target, flushes and moves over it, deleting the part file on failure.
+  Maps, templates, stamps, campaigns, zone presets, settings, the ranking, the editors' session marker and game records write through it;
+  a test fails on any `File.WriteAll*` in the core.

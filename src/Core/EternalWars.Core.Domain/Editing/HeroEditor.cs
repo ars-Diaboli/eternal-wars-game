@@ -279,21 +279,26 @@ public sealed class HeroEditor
             }
 
             StatsChanged(hero);
+            _context.Publish(new HeroSpellsChanged(hero.Id));
         }
 
+        // A roster type also sets the spell book and spells (a mage's specialty spell), so the snapshot keeps them too.
         void Restore((string? Definition, string Name, HeroClass Class, Common.CreatureId? Preferred, HeroSpecialty? Specialty, int Attack, int Defense,
-            int SpellPower, int Knowledge, Dictionary<string, SkillLevel> Skills) snapshot)
+            int SpellPower, int Knowledge, Dictionary<string, SkillLevel> Skills, bool SpellBook, Dictionary<Common.SpellId, int> Spells) snapshot)
         {
             (hero.Definition, hero.Name, hero.Class, hero.PreferredCreature, hero.Specialty, hero.Attack, hero.Defense, hero.SpellPower, hero.Knowledge) =
                 (snapshot.Definition, snapshot.Name, snapshot.Class, snapshot.Preferred, snapshot.Specialty, snapshot.Attack, snapshot.Defense,
                  snapshot.SpellPower, snapshot.Knowledge);
             hero.Skills.ReplaceWith(snapshot.Skills);
+            hero.SetSpells(snapshot.SpellBook, snapshot.Spells);
             StatsChanged(hero);
+            _context.Publish(new HeroSpellsChanged(hero.Id));
         }
 
-        static (string?, string, HeroClass, Common.CreatureId?, HeroSpecialty?, int, int, int, int, Dictionary<string, SkillLevel>) Snapshot(Hero h) =>
+        static (string?, string, HeroClass, Common.CreatureId?, HeroSpecialty?, int, int, int, int, Dictionary<string, SkillLevel>, bool,
+            Dictionary<Common.SpellId, int>) Snapshot(Hero h) =>
             (h.Definition, h.Name, h.Class, h.PreferredCreature, h.Specialty, h.Attack, h.Defense, h.SpellPower, h.Knowledge,
-             h.Skills.Levels.ToDictionary(s => s.Key, s => s.Value));
+             h.Skills.Levels.ToDictionary(s => s.Key, s => s.Value), h.HasSpellBook, h.Spells.ToDictionary(s => s.Key, s => s.Value));
     }
 
     /// <summary>

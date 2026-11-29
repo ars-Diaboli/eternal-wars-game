@@ -274,13 +274,21 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
         }
     }
 
-    /// <summary>A defeated player leaves: its heroes are removed, its towns and mines turn neutral.</summary>
+    /// <summary>A defeated player leaves: its heroes, on the map and in garrisons, are removed, its towns and mines turn neutral.</summary>
     private void Defeat(Player player, string reason)
     {
         player.IsDefeated = true;
-        foreach (var hero in state.HeroesOf(player.Id).ToList())
+        foreach (var hero in state.AllHeroesOf(player.Id).ToList())
         {
-            state.RemoveHero(hero);
+            if (state.GarrisonOf(hero.Id) is { } garrisoned)
+            {
+                garrisoned.GarrisonHero = null;
+            }
+            else
+            {
+                state.RemoveHero(hero);
+            }
+
             if (state.PendingDecision is { } decision && decision.Hero == hero.Id)
             {
                 _steps.Resolve(decision);

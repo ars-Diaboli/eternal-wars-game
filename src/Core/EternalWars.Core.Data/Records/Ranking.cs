@@ -90,9 +90,7 @@ public static class RankingFile
     public static void Save(string path, Ranking ranking)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, Write(ranking));
-        File.Move(temp, path, overwrite: true);
+        AtomicFile.WriteAllText(path, Write(ranking));
     }
 
     public static string Write(Ranking ranking) => JsonSerializer.Serialize(ranking, JsonDefaults.Options);

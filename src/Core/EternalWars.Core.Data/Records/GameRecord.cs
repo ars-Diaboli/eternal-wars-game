@@ -344,21 +344,7 @@ public static class GameRecordSerializer
     public static void Save(GameRecordDocument record, string path)
     {
         // Written beside the target and moved over it, so a save that fails part way leaves the file at the path as it was.
-        var temp = path + ".part";
-        try
-        {
-            using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                Write(record, stream);
-            }
-
-            File.Move(temp, path, overwrite: true);
-        }
-        catch
-        {
-            File.Delete(temp);
-            throw;
-        }
+        AtomicFile.Write(path, stream => Write(record, stream));
     }
 
     /// <summary>Writes the record to <paramref name="stream"/> as UTF-8 JSON as it serializes: the bytes of <see cref="Serialize"/>'s text, without a byte order mark.</summary>
