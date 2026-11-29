@@ -31,6 +31,8 @@ internal sealed class MapMover(EditorContext context)
     {
         var result = EditResult.Ok;
         var cells = new List<MoveCell>();
+        var moving = objects.ToHashSet(); // what moves along is not in the way: asked for every cell, on every pointer move of a drag
+        var movingHeroes = heroes.ToHashSet();
         void Cell(MapPosition position, EditResult check)
         {
             cells.Add(new MoveCell(position, check == EditResult.Ok));
@@ -47,8 +49,8 @@ internal sealed class MapMover(EditorContext context)
                 var to = from.Offset(dx, dy);
                 Cell(to,
                     !Scenario.Map.Contains(to) ? EditResult.OutOfBounds
-                    : Scenario.ObjectCellAt(to) is { } other && !objects.Contains(other.Object) ? EditResult.Overlaps
-                    : Scenario.HeroAt(to) is { } hero && !heroes.Contains(hero) ? EditResult.Overlaps
+                    : Scenario.ObjectCellAt(to) is { } other && !moving.Contains(other.Object) ? EditResult.Overlaps
+                    : Scenario.HeroAt(to) is { } hero && !movingHeroes.Contains(hero) ? EditResult.Overlaps
                     : kind == FootprintCell.Visit && !Scenario.Terrains.IsPassable(Scenario.Map.GetTerrain(to)) ? EditResult.ImpassableTerrain
                     : EditResult.Ok);
             }
@@ -59,8 +61,8 @@ internal sealed class MapMover(EditorContext context)
             var to = hero.Position.Offset(dx, dy);
             Cell(to,
                 !Scenario.Map.Contains(to) ? EditResult.OutOfBounds
-                : Scenario.HeroAt(to) is { } other && !heroes.Contains(other) ? EditResult.Overlaps
-                : Scenario.ObjectCellAt(to) is { } cell && !objects.Contains(cell.Object) && !MapValidator.IsOwnTownEntrance(cell, hero.Owner) ? EditResult.Overlaps
+                : Scenario.HeroAt(to) is { } other && !movingHeroes.Contains(other) ? EditResult.Overlaps
+                : Scenario.ObjectCellAt(to) is { } cell && !moving.Contains(cell.Object) && !MapValidator.IsOwnTownEntrance(cell, hero.Owner) ? EditResult.Overlaps
                 : !Scenario.Terrains.IsPassable(Scenario.Map.GetTerrain(to)) ? EditResult.ImpassableTerrain
                 : EditResult.Ok);
         }
@@ -108,8 +110,9 @@ internal sealed class MapMover(EditorContext context)
         var moved = new List<IEvent>();
 
         // All off the map's index first (the last in the order first, so the places of the others hold), then back in at the new cells.
+        var indexes = Indexes(objects);
         var places = objects
-            .Select(o => (Object: o, Index: IndexOf(o)))
+            .Select(o => (Object: o, Index: indexes.TryGetValue(o, out var index) ? index : throw new InvalidOperationException($"{o} is not on the map.")))
             .OrderByDescending(p => p.Index)
             .ToList();
         places.ForEach(p => Scenario.RemoveObject(p.Object));
@@ -131,17 +134,21 @@ internal sealed class MapMover(EditorContext context)
         return moved;
     }
 
-    private int IndexOf(MapObject mapObject)
+    /// <summary>Where each of <paramref name="objects"/> that is on the map stands in the scenario's order, found in one pass.</summary>
+    private Dictionary<MapObject, int> Indexes(IReadOnlyCollection<MapObject> objects)
     {
-        for (var i = 0; i < Scenario.Objects.Count; i++)
+        var wanted = objects.ToHashSet();
+        var indexes = new Dictionary<MapObject, int>(wanted.Count);
+        var all = Scenario.Objects;
+        for (var i = 0; i < all.Count && indexes.Count < wanted.Count; i++)
         {
-            if (Scenario.Objects[i] == mapObject)
+            if (wanted.Contains(all[i]))
             {
-                return i;
+                indexes.TryAdd(all[i], i);
             }
         }
 
-        throw new InvalidOperationException($"{mapObject} is not on the map.");
+        return indexes;
     }
 
     private void Publish(List<IEvent> moved)

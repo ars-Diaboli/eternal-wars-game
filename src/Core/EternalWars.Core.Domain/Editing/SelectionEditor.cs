@@ -218,7 +218,13 @@ public sealed class SelectionEditor
             [.. items.Tiles.Where(Scenario.Map.Contains)],
             [.. items.Objects.Where(o => _context.Object<MapObject>(o) is { } mapObject && IsEditable(mapObject))],
             editable.HasFlag(MapLayer.Heroes) ? [.. items.Heroes.Where(h => _context.Hero(h) is not null)] : [],
-            editable.HasFlag(MapLayer.Events) ? [.. items.Events.Where(name => Scenario.MapEvents.Set.Events.Any(e => e.Name == name))] : []);
+            editable.HasFlag(MapLayer.Events) && items.Events.Count > 0 ? ExistingEvents(items.Events) : []);
+    }
+
+    private List<string> ExistingEvents(IReadOnlyCollection<string> names)
+    {
+        var existing = Scenario.MapEvents.Set.Events.Select(e => e.Name).ToHashSet(StringComparer.Ordinal);
+        return [.. names.Where(existing.Contains)];
     }
 
     private bool IsEditable(MapObject mapObject) => _context.Editable.HasFlag(MapLayers.Of(mapObject));

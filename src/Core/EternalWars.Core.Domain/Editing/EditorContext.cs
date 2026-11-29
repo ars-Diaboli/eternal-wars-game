@@ -215,7 +215,7 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
 
     /// <summary>The scenario's object with the id when it is a <typeparamref name="TObject"/>, else null.</summary>
     public TObject? Object<TObject>(MapObjectId id)
-        where TObject : MapObject => Scenario.Objects.FirstOrDefault(o => o.Id == id) as TObject;
+        where TObject : MapObject => Scenario.FindObject(id) as TObject;
 
     public Hero? Hero(HeroId id) => Scenario.MapHero(id);
 
