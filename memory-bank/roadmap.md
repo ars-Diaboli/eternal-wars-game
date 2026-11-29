@@ -229,10 +229,12 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [ ] The icons themselves, every sheet of [icon-prompts.md](../docs/content/prompts/icon-prompts.md),
       [cursor-prompts.md](../docs/content/prompts/cursor-prompts.md) and [spell-icon-prompts.md](../docs/content/prompts/spell-icon-prompts.md)
       (ADR-421, ADR-423); in: the cursors, action buttons, stats, marks, war machines, difficulty pieces and
-      charges (both looks), the magic schools, crests and skills of SKL-1, SKL-2, SKL-4, the buttons and the army and artifact
-      buttons; still to draw: SKL-3, SKL-5, SKL-6, the resources, the spells, the white masks of six charges
+      charges (both looks), the magic schools, crests and skills of SKL-1, SKL-2, SKL-4, the buttons, the army and artifact
+      buttons and the resources; still to draw: SKL-3, SKL-5, SKL-6, the spells, the white masks of six charges (older takes stand in for
+      each of them)
 - [x] Faction crests beside the faction's name across the UI (ADR-211)
-- [ ] The charges in the player's colour on town banners and map flags (ADR-211)
+- [x] The faction's charge on the town screen's banners in the player's colour, the garrison hero's banner too (ADR-211, ADR-301)
+- [ ] The charges on the adventure map's flags (towns, mines, dwellings, providers), plain boxes in the owner's colour today (ADR-211)
 - [x] Icon-only buttons (48 px in bars and panels, 32 px in windows), their label and hotkey on the status bar (ADR-204)
 - [x] A status bar on the battle, town and hero screens and the screens before a game (ADR-204)
 - [x] Map lists on the new-game screen sorted by name or size and filtered by size, kept in the settings (ADR-204)
@@ -253,8 +255,13 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] The icons and crests already generated (tiers A and B, the heraldry crests) again, painted realistically instead of as
       cartoons (ADR-248; done 2026-11-21, the icons since redrawn by ADR-312 and ADR-421)
 - [x] The puzzle map's pictures (the eight playable factions) and its frame, shown on the closed pieces (ADR-140, ADR-245)
-- [ ] The art from the new prompt files: spell, creature and hero portraits, town icons, UI backgrounds (the frames are in), roads and rivers,
-      scenery and obstacles (ADR-245); then the views that use them
+- [x] The art from the new prompt files that is in, with its views: the 36 spell icons, the creature portraits, the hero portraits but
+      Swamp Bestiary's, the town icons walled and as villages, the town skies (ADR-245)
+- [x] Road, river and environment prompts as one ready block a strip, a model or a material (ADR-426)
+- [x] The roads and rivers as textured strips along their links, the owner's seven strips in (ADR-428)
+- [ ] The rest of that art: Swamp Bestiary's 20 hero portraits, the road and river joints and the bridges, the scenery, obstacles,
+      debris and materials (ADR-245, ADR-426, ADR-428); then the views that use them, and views for the art already drawn: the creature
+      backdrops and the screen backgrounds (hero, kingdom, tavern, marketplace, loading, victory, defeat, battle result)
 - [x] Melee direction in battle: the side to strike from by the pointer's place in the cell (8 sides), the stand cells highlighted (ADR-204)
 
 ### Town screen overhaul (ADR-246; [plan](../docs/papers/town-screen-plan.md), questions TOWN-14 … TOWN-23 answered)

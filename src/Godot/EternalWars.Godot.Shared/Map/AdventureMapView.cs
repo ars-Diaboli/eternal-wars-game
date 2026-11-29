@@ -16,16 +16,24 @@ namespace EternalWars.Godot.Shared.Map;
 /// puts things, so neighbouring tiles always meet. The mesh is splat-shaded (ADR-183,
 /// <see cref="TerrainSplat"/>): the terrains' textures from <c>res://shared/textures/terrain/</c> run into each other where biomes meet;
 /// terrains without a texture use their flat <see cref="Palette"/> colour. Painting changes only the painted tiles' texels of the terrain map. The tile grid is an overlay of the same shader, shown when
-/// <see cref="MapViewContext.ShowGrid"/> is on. Roads and rivers are thin plates lying on each tile's slope. While there is fog (a viewer),
+/// <see cref="MapViewContext.ShowGrid"/> is on. Roads and rivers are textured strips along their tiles (<see cref="PathStrips"/>, ADR-428). While there is fog (a viewer),
 /// the ground goes on <see cref="ApronTiles"/> tiles past the map's edge, its edge tiles' terrain and heights continued, for the fog to
 /// swallow along a wandering shoreline (<c>fog_of_war.gdshader</c>): the land never ends in a straight cut.
 /// </summary>
 public partial class AdventureMapView : Node3D
 {
-    private const float RoadWidth = 0.45f;
-    private const float RiverWidth = 0.8f;
+    /// <summary>The strips' whole widths in tiles, their soft edges included: a road's trodden part is about 0.55 of a tile, a river's water and banks about 0.9.</summary>
+    private const float RoadWidth = 0.65f;
+    private const float RiverWidth = 1f;
     private const float RoadLift = 0.035f;
     private const float RiverLift = 0.02f;
+
+    /// <summary>
+    /// The strips' order among transparent things: rivers under roads (a road over a river reads as a bridge), each kind's joints over its
+    /// strips, all before the fog and the overlays (priority 0).
+    /// </summary>
+    private const int RiverPriority = -4;
+    private const int RoadPriority = -2;
     private const string TextureFolder = "res://shared/textures/terrain/";
 
     /// <summary>How many tiles one texture repeat covers (16 squares of the mesh; the shader hides the repeat, ADR-212, ADR-415).</summary>
@@ -48,8 +56,8 @@ public partial class AdventureMapView : Node3D
     private Image _terrainImage = null!;
     private ImageTexture _terrainTexture = null!;
     private ShaderMaterial _material = null!;
-    private MultiMesh? _roads;
-    private MultiMesh? _rivers;
+    private PathStrips? _roads;
+    private PathStrips? _rivers;
 
     public void Bind(MapViewContext context, int level = 0)
     {
@@ -85,12 +93,12 @@ public partial class AdventureMapView : Node3D
         context.ShowGridChanged += ShowGrid;
         TreeExiting += () => context.ShowGridChanged -= ShowGrid;
 
-        _roads = Layer(new StandardMaterial3D { VertexColorUseAsAlbedo = true }, new Vector3(RoadWidth, 0.02f, RoadWidth), "Roads");
-        _roads.InstanceCount = map.Width * map.Height;
-        _rivers = Layer(new StandardMaterial3D { VertexColorUseAsAlbedo = true }, new Vector3(RiverWidth, 0.015f, RiverWidth), "Rivers");
-        _rivers.InstanceCount = map.Width * map.Height;
-        FillPlates(_roads, RoadLift, p => map.GetRoad(p) is var road && road != RoadType.None ? Palette.ForRoad(road) : null);
-        FillPlates(_rivers, RiverLift, p => map.GetRiver(p) is var river && river != RiverType.None ? Palette.ForRiver(river) : null);
+        var roads = new Node3D { Name = "Roads" };
+        var rivers = new Node3D { Name = "Rivers" };
+        AddChild(roads);
+        AddChild(rivers);
+        _roads = new PathStrips(roads, map, level, rivers: false, RoadWidth, RoadLift, RoadPriority);
+        _rivers = new PathStrips(rivers, map, level, rivers: true, RiverWidth, RiverLift, RiverPriority);
 
         // The editor's layers (ADR-262): the ground, the roads and the rivers each hide.
         void ShowLayers()
@@ -135,8 +143,8 @@ public partial class AdventureMapView : Node3D
                 Reshape(e.Area);
             }
         });
-        this.SubscribeWhileInTree<RoadsPainted>(events, e => RefreshRoads(e.Positions));
-        this.SubscribeWhileInTree<RiversPainted>(events, e => RefreshRivers(e.Positions));
+        this.SubscribeWhileInTree<RoadsPainted>(events, e => _roads!.Refresh(e.Positions));
+        this.SubscribeWhileInTree<RiversPainted>(events, e => _rivers!.Refresh(e.Positions));
     }
 
     /// <summary>The map-sized texture of this level's terrains (one texel a tile), kept up to date as tiles are painted.</summary>
@@ -208,18 +216,6 @@ public partial class AdventureMapView : Node3D
     public static string FileName(TerrainType terrain) =>
         string.Concat(terrain.ToString().Select((c, i) => i > 0 && char.IsUpper(c) ? $"_{char.ToLowerInvariant(c)}" : $"{char.ToLowerInvariant(c)}"));
 
-    private MultiMesh Layer(Material material, Vector3 size, string name)
-    {
-        var multiMesh = new MultiMesh
-        {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            UseColors = true,
-            Mesh = new BoxMesh { Size = size, Material = material },
-        };
-        AddChild(new MultiMeshInstance3D { Multimesh = multiMesh, Name = name });
-        return multiMesh;
-    }
-
     /// <summary>
     /// The ground under changed corners: the shown surface over a tile reads the corners one past its own (<see cref="ReliefSurface.Reach"/>)
     /// and a vertex's normal the surface just beside it, so the tiles with a corner within one of that reach are rebuilt, chunk by chunk, and
@@ -250,7 +246,7 @@ public partial class AdventureMapView : Node3D
             RebuildApron();
         }
 
-        // Roads and rivers lie on the slope of their tile, which its own corners set.
+        // Roads and rivers lie on the ground of their tile, which its own corners set.
         var tiles = new List<MapPosition>();
         for (var y = Math.Max(changed.Top - 1, 0); y <= Math.Min(changed.Bottom, map.Height - 1); y++)
         {
@@ -260,8 +256,8 @@ public partial class AdventureMapView : Node3D
             }
         }
 
-        RefreshRoads(tiles);
-        RefreshRivers(tiles);
+        _roads!.Refresh(tiles);
+        _rivers!.Refresh(tiles);
     }
 
     /// <summary>
@@ -384,67 +380,4 @@ public partial class AdventureMapView : Node3D
 
     /// <summary>The vertices, normals and triangles of a piece of the ground, before it is a mesh: the first counts of pooled arrays.</summary>
     private sealed record GroundSurface(Vector3[] Vertices, Vector3[] Normals, int VertexCount, int[] Indices, int IndexCount);
-
-    /// <summary>
-    /// Every plate of a layer (roads or rivers) at once, through the multimesh's buffer in one call rather than a call a tile (ADR-278): the
-    /// tiles <paramref name="colour"/> gives a colour lie on their slope, the others are scaled to nothing.
-    /// </summary>
-    private void FillPlates(MultiMesh plates, float lift, Func<MapPosition, Color?> colour)
-    {
-        const int stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
-        var map = _map!;
-        var buffer = new float[map.Width * map.Height * stride];
-        for (var y = 0; y < map.Height; y++)
-        {
-            for (var x = 0; x < map.Width; x++)
-            {
-                var position = new MapPosition(x, y, _level);
-                if (colour(position) is not { } shown)
-                {
-                    continue; // all zero: no size, at the origin
-                }
-
-                var t = OnTile(position, lift, shown: true);
-                var (b, o) = (t.Basis, t.Origin);
-                ((ReadOnlySpan<float>)[
-                    b.Row0.X, b.Row0.Y, b.Row0.Z, o.X, b.Row1.X, b.Row1.Y, b.Row1.Z, o.Y, b.Row2.X, b.Row2.Y, b.Row2.Z, o.Z,
-                    shown.R, shown.G, shown.B, shown.A]).CopyTo(buffer.AsSpan(((y * map.Width) + x) * stride, stride));
-            }
-        }
-
-        plates.Buffer = buffer;
-    }
-
-    /// <summary>A plate lying on the tile's slope, just above the ground at its centre.</summary>
-    private Transform3D OnTile(MapPosition position, float lift, bool shown)
-    {
-        var basis = MapSpace.OnSlope(_map!, position);
-        return new Transform3D(basis.Scaled(shown ? Vector3.One : Vector3.Zero), MapSpace.ToGround(_map!, position) + (basis.Y * lift));
-    }
-
-    // Rivers lie under the roads, wider, so a road over a river reads as a bridge.
-    private void RefreshRivers(IEnumerable<MapPosition> positions)
-    {
-        var map = _map!;
-        foreach (var position in positions.Where(p => p.Level == _level))
-        {
-            var river = map.GetRiver(position);
-            var index = (position.Y * map.Width) + position.X;
-            _rivers!.SetInstanceTransform(index, OnTile(position, RiverLift, river != RiverType.None));
-            _rivers.SetInstanceColor(index, Palette.ForRiver(river));
-        }
-    }
-
-    private void RefreshRoads(IEnumerable<MapPosition> positions)
-    {
-        var map = _map!;
-        foreach (var position in positions.Where(p => p.Level == _level))
-        {
-            // Hidden road instances are scaled to nothing; MultiMesh instances cannot be removed individually.
-            var road = map.GetRoad(position);
-            var index = (position.Y * map.Width) + position.X;
-            _roads!.SetInstanceTransform(index, OnTile(position, RoadLift, road != RoadType.None));
-            _roads.SetInstanceColor(index, Palette.ForRoad(road));
-        }
-    }
 }

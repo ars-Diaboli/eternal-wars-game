@@ -9,6 +9,15 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Roads and rivers as textured strips (ADR-428, 2026-11-29): `PathLinks` (Core) gives a tile's links (orthogonal, diagonal only
+  without an orthogonal between), `PathStrips` lays the kind's strip from the centre toward each link on the ground, the picture
+  unbroken along straight stretches, per 32-tile square; the owner's seven strips in `textures/paths/`; seven joint prompts (a round
+  patch over bends, forks and ends), used once drawn. The resources from RES-1 and RES-2 cut in too.
+- Road, river and environment prompts as one ready block a file (ADR-426, 2026-11-29): every strip, bridge, scenery model (a row
+  and ground family), obstacle, debris piece and material is the old lead and item joined, with one negative a kind. The art roadmap
+  checked: the spell, creature, hero (but Swamp Bestiary's 20) and town pictures and the town skies are in and shown; still to come
+  are those 20 portraits, roads, rivers and scenery, views for the creature backdrops and the screen backgrounds, and the charges on
+  the map's flags (the town screen's banners carry them).
 - Icon prompts as 2 × 2 sheets (ADR-423, 2026-11-29): icon-prompts.md, cursor-prompts.md and spell-icon-prompts.md rewritten, every
   sheet four cells; an icon drawn both ways and every cursor on a paired sheet (each column one icon, coloured above, aluminium below);
   each group (action buttons, stats, marks, skills, …) one style paragraph and one detail rule repeated in its prompts, its subjects
@@ -16,7 +25,7 @@ Detail: [roadmap.md](roadmap.md).
   stats, the marks, the war machines, the difficulty pieces (shown at the hero list's portrait size, 48 px, on the new-game screen and
   the victory screen) and the charges of CHG-1 … CHG-4 (the other six charges in aluminium only; the white masks cleaned of haze); in
   colour the skills of SKL-1, SKL-2 and SKL-4, the magic schools and the crests; in aluminium the buttons and the army and artifact
-  buttons. Still to generate: SKL-3, SKL-5, SKL-6, the resources and the spells.
+  buttons. In colour too the resources of RES-1 and RES-2. Still to generate: SKL-3, SKL-5, SKL-6 and the spells.
 - Two icon looks (ADR-421, 2026-11-29): every icon coloured, aluminium or both, as the owner chose per icon in a table of all 467;
   the Icons and Cursors settings (aluminium by default; the cursors change at once), `IconLibrary` finding a file by name in the chosen
   look or the other while a take is missing; the files moved to `textures/ui/icons/<common|game|editor>/<colour|alu|both/…>/<area>/`

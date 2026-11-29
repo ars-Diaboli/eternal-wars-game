@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-428**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-429**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -452,4 +452,6 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [423](presentation.md#adr-423-icon-sheets-of-four-an-icon-drawn-both-ways-on-one-paired-sheet-one-detail-rule-per-icon-group-owner-adr-421-2026-11-29) | presentation | Icon sheets of four; an icon drawn both ways on one paired sheet; one detail rule per icon group (owner, ADR-421, 2026-11-29) | accepted |
 | [424](random-maps-and-editor.md#adr-424-four-new-templates-three-crowns-six-banners-frostheart-and-deep-roots-adr-417-adr-422-2026-11-29) | random-maps-and-editor | Four new templates: Three Crowns, Six Banners, Frostheart and Deep Roots (ADR-417, ADR-422, 2026-11-29) | implemented |
 | [425](random-maps-and-editor.md#adr-425-the-dense-maps-view-scenery-culled-by-square-ground-clutter-with-its-setting-the-editors-timing-on-a-dense-192-map-rmg-20-adr-417-2026-11-29) | random-maps-and-editor | The dense map's view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map (RMG-20, ADR-417, 2026-11-29) | implemented |
+| [426](presentation.md#adr-426-road-river-and-environment-prompts-as-one-ready-block-a-strip-a-model-or-a-material-owner-adr-249-2026-11-29) | presentation | Road, river and environment prompts as one ready block a strip, a model or a material (owner, ADR-249, 2026-11-29) | accepted |
 | [427](random-maps-and-editor.md#adr-427-mirrored-zones-keep-their-landmarks-the-step-8-reviews-fixes-adr-425-2026-11-29) | random-maps-and-editor | Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29) | implemented |
+| [428](presentation.md#adr-428-roads-and-rivers-as-textured-strips-along-their-links-with-an-optional-round-joint-over-bends-forks-and-ends-owner-adr-245-adr-426-2026-11-29) | presentation | Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29) | implemented |

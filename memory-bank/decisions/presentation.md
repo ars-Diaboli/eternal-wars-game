@@ -145,6 +145,8 @@
 | [415](#adr-415-a-terrain-picture-repeats-every-8-tiles-on-the-adventure-map-owner-adr-212-adr-244-2026-11-29) | A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29) | implemented |
 | [421](#adr-421-two-icon-looks-coloured-and-aluminium-chosen-per-icon-with-an-icons-and-a-cursors-setting-the-icon-files-by-scope-look-and-area-owner-adr-312-2026-11-29) | Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29) | accepted |
 | [423](#adr-423-icon-sheets-of-four-an-icon-drawn-both-ways-on-one-paired-sheet-one-detail-rule-per-icon-group-owner-adr-421-2026-11-29) | Icon sheets of four; an icon drawn both ways on one paired sheet; one detail rule per icon group (owner, ADR-421, 2026-11-29) | accepted |
+| [426](#adr-426-road-river-and-environment-prompts-as-one-ready-block-a-strip-a-model-or-a-material-owner-adr-249-2026-11-29) | Road, river and environment prompts as one ready block a strip, a model or a material (owner, ADR-249, 2026-11-29) | accepted |
+| [428](#adr-428-roads-and-rivers-as-textured-strips-along-their-links-with-an-optional-round-joint-over-bends-forks-and-ends-owner-adr-245-adr-426-2026-11-29) | Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -660,7 +662,7 @@ once step 3 of the plan lands. Plan, study and questions: [town-screen-plan.md](
 - **Regenerate**: the icons and crests already in `textures/ui/` (tiers A and B, the crests) and cursor sets 1–3.
 
 ### ADR-249: Prompts ready to paste: one block a sheet, at most a lead and an item elsewhere, negatives joined in advance (owner, ADR-245, ADR-248, 2026-11-20)
-**Status**: accepted. Asset prompts only; no code, rule or format change. Supersedes ADR-245's "one layout" point.
+**Status**: accepted. Asset prompts only; no code, rule or format change. Supersedes ADR-245's "one layout" point; superseded in part by ADR-426 (the road, river and environment files).
 
 - **Owner**: a prompt should not need three or more text blocks put together by hand.
 - **Sheets** (icons, cursors, spells, creatures, heroes, town icons, UI state sheets): every sheet has **one complete prompt block**:
@@ -2294,3 +2296,36 @@ cursor-prompts.md and spell-icon-prompts.md rewritten to it; most groups generat
   Pathfinding a signpost, Warcry the war horn, surrender a sword with a cloth).
 - **Ids**: sheets are named by group (`ACT-1`, `STA-3`, `CUR-8`, `SPL-12`), not numbered across the file; code and docs cite a group by
   its section name.
+
+### ADR-426: Road, river and environment prompts as one ready block a strip, a model or a material (owner, ADR-249, 2026-11-29)
+**Status**: accepted (2026-11-29); supersedes in part ADR-249 (a lead and an item for scenery per ground family). Built:
+road-river-prompts.md and environment-prompts.md rewritten to it.
+
+- **Owner**: the road, river and scenery prompts took too many steps to put together; they should read like the other prompt files.
+- **One block a file**: every road and river strip, bridge, scenery model (one per scenery row and ground family), battle obstacle (one
+  per kind and family), debris piece and material has one complete prompt block under its file name: the old lead and item joined word
+  for word. One negative for each kind of prompt (`PATH-NEG`, `BRIDGE-NEG`, `ENV-NEG`, `MAT-NEG`).
+- **Families** stay: a table gives each family's grounds and the look words its blocks carry; each scenery heading gives the footprint.
+- **Ground clutter** (`tufts`, `pebbles`, `flowers`, `reeds`, `bones`): the blocks also ask for light neutral colours, since the game
+  tints each piece to its ground (ADR-425).
+- **Cost**: the environment file holds 220 prompt blocks; a change to the style sentences or a family's look is made in every block that
+  has it. The terrain and town-model files keep their lead and item (ADR-249).
+
+### ADR-428: Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29)
+**Status**: implemented (2026-11-29). The owner's seven strips (three roads, four rivers) in `textures/paths/`; the joints and bridges
+are prompts only.
+
+- **Owner**: apply the generated road and river textures; add prompts for whatever turns and twists need.
+- **Links** (`PathLinks`, Core): a tile with a road links to every orthogonal neighbour with one, and to a diagonal neighbour only when
+  neither tile between them has one: a staircase of diagonal steps is drawn diagonal, a corner of three tiles as an L, never a triangle.
+  Any two kinds link. Rivers alike. Drawing only.
+- **Strips** (`PathStrips`, replacing the flat plates): from each tile's centre a piece of the kind's strip runs to the edge or corner
+  toward each link, lying on the ground's surface. The picture runs along a line fixed in the world for each of the four directions, so a
+  straight stretch shows it unbroken; at a bend, a fork, an end or a lone tile the pieces reach half a strip past the centre to close the
+  corner. A road is 0.65 of a tile wide, a river a whole tile; the picture repeats along the path at its own proportions (each strip cut
+  to its visible width and scaled to 512 px wide). Alpha-blended, rivers under roads (a road over a river reads as a bridge), both before
+  the fog and the overlays; the lava glows from its own picture. Meshes per 32-tile square; a painted or reshaped tile rebuilds only the
+  squares it and its neighbours are in. A kind without its file keeps its flat colour.
+- **Joints** (prompts, `<strip>_joint.png`): a round patch with no direction, drawn as wide as the strip over the centre of every tile
+  that is not a straight stretch, used as soon as its file exists; until then the pieces overlap and an end is cut square. No turn or
+  fork textures are needed beyond that.

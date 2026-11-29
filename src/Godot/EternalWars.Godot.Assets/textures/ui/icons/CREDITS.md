@@ -17,7 +17,8 @@ The sections below are the credits of the folders the icons came from, as they w
 
 Now in common/colour/resources/.
 
-Painted resource icons, 128 × 128 with transparency, supplied for this project by the owner, cut from an icon sheet (2026-11-16, replaced by a new sheet 2026-11-21; prompts
+Painted resource icons, 128 × 128 with transparency, supplied for this project by the owner, cut from an icon sheet (2026-11-16, replaced by a new sheet 2026-11-21, and again from RES-1 and RES-2 of ADR-423 on 2026-11-29, mercury the second
+take and sulfur the first; prompts
 in `docs/content/prompts/icon-prompts.md`). Loaded through
 `EternalWars.Godot.UI.ResourceIcons`, which scales them to the size wanted; a missing file shows the resource's name instead.
 
