@@ -32,6 +32,13 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
     private PathFinder.ReverseCostMap? _costsTo;
     private PathFinder.CostMap? _homeCosts;
     private (HeroId Hero, long Stamp, MapPosition Home) _homeCostsFor;
+    private IReadOnlyList<MapObject>? _valuedFrom;
+    private List<MapObject> _valued = [];
+    private (MapPosition Position, bool Pickup, long Stamp)? _guardsFor;
+    private CreatureStack[] _guards = [];
+    private readonly HashSet<MapPosition> _exploreSeen = [];
+    private readonly Queue<MapPosition> _exploreQueue = new();
+    private readonly List<MapPosition> _exploreFrontier = [];
 
     private PathFinder Paths => _paths ??= new PathFinder(_state);
 
@@ -64,8 +71,23 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
             ? _state.Artifacts.Get(relic).Pieces.Count(p => p != artifact.Id && hero.Artifacts.Has(p))
             : 0)));
 
-    private long GuardPower(MapPosition position, bool pickup = false) =>
-        _ai.GuardsToBeat(position, pickup).Sum(m => _ai.Power(_ai.SeenMonster(m)));
+    private long GuardPower(MapPosition position, bool pickup = false) => Guards(position, pickup).Sum(_ai.Power);
+
+    /// <summary>
+    /// The guards a hero entering <paramref name="position"/> must beat, as the hero's player sees them (<see cref="AiContext.GuardsToBeat"/>);
+    /// worked out once for the tile and game moment, as a target's check and its value both ask.
+    /// </summary>
+    private CreatureStack[] Guards(MapPosition position, bool pickup)
+    {
+        var key = (position, pickup, _session.ChangeStamp);
+        if (_guardsFor != key)
+        {
+            _guards = [.. _ai.GuardsToBeat(position, pickup).Select(_ai.SeenMonster)];
+            _guardsFor = key;
+        }
+
+        return _guards;
+    }
 
     /// <summary>
     /// What a visit to a resource provider is worth: what waits at an own one; for another's, a week's output on average (what flagging a
@@ -290,15 +312,13 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         var candidates = Targets(hero)
             .Where(t => !(_ai.Preparing && t.Later) && !failed.Contains(t.Position) && !_ai.Claimed.Contains(t.Position) && t.Position != hero.Position)
             .Where(t => Leashed(t.Position))
-            .Where(t => _threats.Holds(_threats.DefenceAt(hero, t.Position), _threats.Danger(hero.Owner, t.Position, except: t.Position)))
-            .OrderByDescending(t => t.Value / (1 + (_weights.DistancePenalty * Distance(hero.Position, t.Position))))
-            .ThenBy(t => t.Position.Level).ThenBy(t => t.Position.Y).ThenBy(t => t.Position.X);
+            .Where(t => _threats.Holds(_threats.DefenceAt(hero, t.Position), _threats.Danger(hero.Owner, t.Position, except: t.Position)));
 
         MapPosition? best = null;
         var bestScore = 0.0;
         var checkedCount = 0;
         var fights = 0;
-        foreach (var candidate in candidates)
+        foreach (var candidate in Ranked(hero, candidates))
         {
             if (checkedCount >= _weights.CandidatesChecked || fights >= _weights.FightsChecked)
             {
@@ -335,6 +355,60 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         }
 
         return best;
+    }
+
+    /// <summary>
+    /// The targets in the order <see cref="ChooseTarget"/> tries them: the most value for the distance first, then by level, row and column, then
+    /// as listed. Only as many as it can try (each one tried counts towards <see cref="AiWeights.CandidatesChecked"/> or
+    /// <see cref="AiWeights.FightsChecked"/>), picked from the rest without sorting them all.
+    /// </summary>
+    private List<Target> Ranked(Hero hero, IEnumerable<Target> targets)
+    {
+        var limit = (int)Math.Min(int.MaxValue, (long)Math.Max(0, _weights.CandidatesChecked) + Math.Max(0, _weights.FightsChecked));
+        var all = new List<RankedTarget>();
+        foreach (var target in targets)
+        {
+            all.Add(new(target, target.Value / (1 + (_weights.DistancePenalty * Distance(hero.Position, target.Position))), all.Count));
+        }
+
+        if (all.Count > limit)
+        {
+            // The best ones kept in a heap whose top is the worst of them.
+            var kept = new PriorityQueue<RankedTarget, RankedTarget>(limit + 1, RankedTarget.Worst);
+            foreach (var item in all)
+            {
+                if (kept.Count < limit)
+                {
+                    kept.Enqueue(item, item);
+                }
+                else if (limit > 0 && RankedTarget.Best.Compare(item, kept.Peek()) < 0)
+                {
+                    kept.EnqueueDequeue(item, item);
+                }
+            }
+
+            all = [.. kept.UnorderedItems.Select(e => e.Element)];
+        }
+
+        all.Sort(RankedTarget.Best);
+        return [.. all.Select(e => e.Target)];
+    }
+
+    /// <summary>A target with its score for the distance and its place in the list, the last tie-break.</summary>
+    private readonly record struct RankedTarget(Target Target, double Score, int Index)
+    {
+        /// <summary>The order targets are tried in: the highest score, then level, row and column, then the list's order.</summary>
+        public static readonly Comparer<RankedTarget> Best = Comparer<RankedTarget>.Create(static (a, b) =>
+        {
+            var c = b.Score.CompareTo(a.Score);
+            c = c != 0 ? c : a.Target.Position.Level.CompareTo(b.Target.Position.Level);
+            c = c != 0 ? c : a.Target.Position.Y.CompareTo(b.Target.Position.Y);
+            c = c != 0 ? c : a.Target.Position.X.CompareTo(b.Target.Position.X);
+            return c != 0 ? c : a.Index.CompareTo(b.Index);
+        });
+
+        /// <summary>The reverse, for a heap whose top is the worst.</summary>
+        public static readonly Comparer<RankedTarget> Worst = Comparer<RankedTarget>.Create(static (a, b) => Best.Compare(b, a));
     }
 
     /// <summary>
@@ -443,9 +517,31 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
     /// <summary>The neutral guards of a tile as one army, or null.</summary>
     private Army? GuardArmy(MapPosition position, bool pickup = false)
     {
-        var stacks = _ai.GuardsToBeat(position, pickup).Take(Army.SlotCount).Select(_ai.SeenMonster).ToArray();
+        var stacks = Guards(position, pickup).Take(Army.SlotCount).ToArray();
         return stacks.Length == 0 ? null : Army.Of(stacks);
     }
+
+    /// <summary>
+    /// The objects of the kinds <see cref="ListTargets"/> values, lowest id first (scenery and the other kinds it passes over are left out):
+    /// worked out again only when an object is added or removed.
+    /// </summary>
+    private List<MapObject> Valued()
+    {
+        var objects = (IReadOnlyList<MapObject>)_state.ObjectsOf<MapObject>();
+        if (!ReferenceEquals(objects, _valuedFrom))
+        {
+            _valued = [.. _state.Objects.Where(IsValued).OrderBy(o => o.Id.Value)];
+            _valuedFrom = objects;
+        }
+
+        return _valued;
+    }
+
+    /// <summary>Whether <see cref="ListTargets"/> has a case for the object's kind: the kinds of its switch, kept the same.</summary>
+    private static bool IsValued(MapObject mapObject) => mapObject is ResourcePile or ArtifactPickup or ResourceProvider or CreatureBank
+        or PandorasBox or QuestSite or Prison or Observatory or TrainingSite or BuffSite or LootSite or TreasureChest or Deposit or Shrine
+        or KeymasterTent or MapGarrison or Mine or MonsterGuard or CreatureDwelling or Town or TownGate or HillFort or WarMachineFactory
+        or SkillSchool or Obelisk;
 
     /// <summary>Everything the hero knows about that is worth going to, with a value in gold, counted (<see cref="WorkCounters"/>). Fights are checked later.</summary>
     private IEnumerable<Target> Targets(Hero hero)
@@ -466,7 +562,12 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         // Loose pre-filter on the power sum; the real check is the simulated fight.
         bool Plausible(long enemy) => enemy == 0 || (!hero.Army.IsEmpty && power * 100 >= enemy * _weights.PlausiblePercent);
 
-        foreach (var mapObject in _state.Objects.OrderBy(o => o.Id.Value))
+        // What depends on the hero alone, worked out at the first object that asks.
+        (bool Known, (Town Town, double Need)? Town) gateTown = default;
+        long? hillFortGain = null;
+        int? factoryWants = null;
+
+        foreach (var mapObject in Valued())
         {
             var visit = mapObject.VisitPosition;
             if (!_state.Fog.IsExplored(owner, visit))
@@ -510,7 +611,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                 case Prison { Hero: not null } when !_state.HeroLimitReached(owner) && Plausible(GuardPower(visit)) && visit != hero.Position:
                     yield return new(visit, 2500, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true); // a hero without an army
                     break;
-                case Observatory observatory when !observatory.Visits.Heroes.Any(h => _state.Heroes.Any(x => x.Id == h && x.Owner == owner))
+                case Observatory observatory when !observatory.Visits.Heroes.Any(h => _state.MapHero(h)?.Owner == owner)
                                                   && Plausible(GuardPower(visit)) && visit != hero.Position:
                     yield return new(visit, 600, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true);
                     break;
@@ -624,14 +725,15 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                 case Town own when own.Owner == owner && own.VisitPosition != hero.Position && TownNeed(hero, own) is > 0 and var need:
                     yield return new(visit, need);
                     break;
-                case TownGate when visit != hero.Position && GateTown(hero) is { Need: var gateNeed } && Plausible(GuardPower(visit)):
+                case TownGate when visit != hero.Position && (gateTown.Known ? gateTown.Town : (gateTown = (true, GateTown(hero))).Town) is { Need: var gateNeed }
+                                   && Plausible(GuardPower(visit)):
                     // The gate is worth (a little less than) the town it leads to; going there through the gate costs no movement (ADR-068).
                     yield return new(visit, 0.9 * gateNeed, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true);
                     break;
-                case HillFort when visit != hero.Position && HillFortGain(hero) is > 0 and var gain && Plausible(GuardPower(visit)):
+                case HillFort when visit != hero.Position && (hillFortGain ??= HillFortGain(hero)) is > 0 and var gain && Plausible(GuardPower(visit)):
                     yield return new(visit, gain, GuardArmy(visit), MaxLoss: _weights.MonsterLoss);
                     break;
-                case WarMachineFactory when visit != hero.Position && FactoryWants(hero).Count is > 0 and var machines && Plausible(GuardPower(visit)):
+                case WarMachineFactory when visit != hero.Position && (factoryWants ??= FactoryWants(hero).Count) is > 0 and var machines && Plausible(GuardPower(visit)):
                     yield return new(visit, 300 * machines, GuardArmy(visit), MaxLoss: _weights.MonsterLoss);
                     break;
                 case SkillSchool school when visit != hero.Position && SchoolValue(hero, school) is > 0 and var schoolWorth && Plausible(GuardPower(visit)):
@@ -650,7 +752,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         }
 
         // A secondary hero carrying a worthwhile army brings it to the main hero (the meeting opens the exchange).
-        if (hero.Id != _ai.Main && _ai.Main is { } mainId && _state.Heroes.FirstOrDefault(h => h.Id == mainId) is { } main
+        if (hero.Id != _ai.Main && _ai.Main is { } mainId && _state.MapHero(mainId) is { } main
             && main.Position.Level == hero.Position.Level && (power >= _weights.CarryThreshold || power * 4 >= _ai.ArmyPower(main.Army)) && !main.Army.IsEmpty)
         {
             yield return new(main.Position, 0.5 * power);
@@ -685,10 +787,16 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         var map = _state.Map;
         var owner = hero.Owner;
         var power = _ai.ArmyPower(hero.Army);
-        var seen = new HashSet<MapPosition> { hero.Position };
-        var queue = new Queue<MapPosition>();
+        var (seen, queue, frontier) = (_exploreSeen, _exploreQueue, _exploreFrontier);
+        seen.Clear();
+        queue.Clear();
+        frontier.Clear();
+        seen.Add(hero.Position);
         queue.Enqueue(hero.Position);
-        var frontier = new List<MapPosition>();
+
+        // The threat map works the enemies' reach out at its first question in a game moment and keeps it; it is asked here first where it
+        // always was, so the reach is the same whichever tiles are asked after.
+        var asked = false;
         while (queue.Count > 0 && frontier.Count < _weights.FrontierChecked)
         {
             var position = queue.Dequeue();
@@ -705,9 +813,13 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                     // A gate or portal: an unexplored exit is a place to explore (walking in takes the hero there), an explored one goes on.
                     if (_state.TeleportDestination(entrance) is not { } exit || !_state.Fog.IsExplored(owner, exit))
                     {
-                        if (!failed.Contains(next) && !_ai.Claimed.Contains(next) && _threats.Holds(power, _threats.Danger(owner, next)))
+                        if (!failed.Contains(next) && !_ai.Claimed.Contains(next))
                         {
-                            frontier.Add(next);
+                            asked = true;
+                            if (_threats.Holds(power, _threats.Danger(owner, next)))
+                            {
+                                frontier.Add(next);
+                            }
                         }
                     }
                     else if (seen.Add(exit))
@@ -724,8 +836,19 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                 }
 
                 queue.Enqueue(next);
-                if (!failed.Contains(next) && !_ai.Claimed.Contains(next) && _threats.Holds(power, _threats.Danger(owner, next))
-                    && DirectionExtensions.All.Any(d => _ai.Unknown(owner, next.Step(d))))
+                if (failed.Contains(next) || _ai.Claimed.Contains(next))
+                {
+                    continue;
+                }
+
+                if (!asked)
+                {
+                    _threats.Danger(owner, next);
+                    asked = true;
+                }
+
+                // Next to unknown ground first, the cheap test; the danger only for such a tile.
+                if (NextToUnknown(next) && _threats.Holds(power, _threats.Danger(owner, next)))
                 {
                     frontier.Add(next);
                 }
@@ -756,6 +879,19 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                 { Object: QuestSite { Kind: MapObjectKind.QuestGate }, Cell: FootprintCell.Visit } => QuestRules.Barring(_state, hero, position) is null,
                 _ => false,
             };
+
+        bool NextToUnknown(MapPosition position)
+        {
+            foreach (var direction in DirectionExtensions.All)
+            {
+                if (_ai.Unknown(owner, position.Step(direction)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         MapObject? Teleport(MapPosition position) =>
             _state.Fog.IsExplored(owner, position) && !_state.IsGuarded(position) && _state.HeroAt(position) is null

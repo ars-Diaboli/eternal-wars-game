@@ -68,7 +68,7 @@ internal abstract class ScenarioConditionHandler : IScenarioConditionHandler
         id is { } prison && state.FindObject(prison) is Prison { Hero: { } hero } && state.HeroRoster.Contains(hero) ? state.HeroRoster.Get(hero).Name : "the prisoner";
 
     protected static string HeroOnMapName(GameState state, HeroId? id) =>
-        id is { } hero && state.Heroes.FirstOrDefault(h => h.Id == hero) is { } found ? found.Name : "a hero";
+        id is { } hero && state.MapHero(hero) is { } found ? found.Name : "a hero";
 
     /// <summary>The validator's error for a condition that points at nothing of its kind.</summary>
     protected static MapIssue Missing(ScenarioCondition condition, string what) => new(IssueSeverity.Error, $"Condition '{condition.Kind}' {what}.");

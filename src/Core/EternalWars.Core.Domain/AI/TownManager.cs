@@ -28,7 +28,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
     public void ManageTowns(PlayerId player)
     {
         AppointGovernors(player);
-        foreach (var town in _state.ObjectsOf<Town>().Where(t => t.Owner == player).OrderBy(t => t.Id.Value).ToList())
+        foreach (var town in _state.ObjectsById<Town>().Where(t => t.Owner == player).ToList())
         {
             if (!_ai.Active(player) || _state.PendingDecision is not null)
             {
@@ -487,7 +487,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
     /// </summary>
     private void SendSpareTroops(PlayerId player)
     {
-        var towns = _state.ObjectsOf<Town>().Where(t => t.Owner == player).OrderBy(t => t.Id.Value).ToList();
+        var towns = _state.ObjectsById<Town>().Where(t => t.Owner == player).ToList();
         foreach (var empty in towns.Where(t => t.Garrison.IsEmpty && TownRules.VisitingHero(_state, t) is null
                                                && !_state.Caravans.Any(c => c.Destination == t.Id)))
         {
@@ -511,7 +511,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
     /// </summary>
     public void LeaveGarrisons(PlayerId player)
     {
-        foreach (var town in _state.ObjectsOf<Town>().Where(t => t.Owner == player && t.GarrisonHero is not null).OrderBy(t => t.Id.Value).ToList())
+        foreach (var town in _state.ObjectsById<Town>().Where(t => t.Owner == player && t.GarrisonHero is not null).ToList())
         {
             if (!_ai.Active(player) || _state.PendingDecision is not null || _threats.Danger(player, town.VisitPosition) > 0
                 || TownRules.CheckLeaveGarrison(_state, town) is not null || !_ai.Execute(new LeaveGarrisonCommand(player, town.Id)).IsAccepted)

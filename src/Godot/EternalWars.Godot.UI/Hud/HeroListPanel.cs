@@ -119,7 +119,7 @@ public partial class HeroListPanel : BoxContainer
         Callable.From(() =>
         {
             if (_hovered == id && IsInstanceValid(hoveredEntry) && hoveredEntry.IsInsideTree()
-                && _session.State.Heroes.FirstOrDefault(h => h.Id == id) is { } hero)
+                && _session.State.MapHero(id) is { } hero)
             {
                 _card.Show(HeroCard.Of(hero), hoveredEntry.GetGlobalRect(), CardToLeft);
             }

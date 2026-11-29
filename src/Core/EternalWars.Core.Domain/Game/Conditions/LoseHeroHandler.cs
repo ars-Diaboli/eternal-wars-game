@@ -20,7 +20,7 @@ internal sealed class LoseHeroHandler : ScenarioConditionHandler
 
     public override MapIssue? Problem(GameState scenario, ScenarioCondition condition, string name)
     {
-        if ((condition.Hero is { } heroId ? scenario.Heroes.FirstOrDefault(h => h.Id == heroId) : null) is null)
+        if ((condition.Hero is { } heroId ? scenario.MapHero(heroId) : null) is null)
         {
             return Missing(condition, "points at a hero that does not exist");
         }

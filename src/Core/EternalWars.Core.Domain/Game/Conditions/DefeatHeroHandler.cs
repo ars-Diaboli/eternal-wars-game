@@ -21,7 +21,7 @@ internal sealed class DefeatHeroHandler : ScenarioConditionHandler
 
     public override MapIssue? Problem(GameState scenario, ScenarioCondition condition, string name)
     {
-        if ((condition.Hero is { } heroId ? scenario.Heroes.FirstOrDefault(h => h.Id == heroId) : null) is not { } hero)
+        if ((condition.Hero is { } heroId ? scenario.MapHero(heroId) : null) is not { } hero)
         {
             return Missing(condition, "points at a hero that does not exist");
         }

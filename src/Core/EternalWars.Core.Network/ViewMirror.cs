@@ -106,7 +106,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
     /// <summary>A hero already in the view takes the new values in place, so the views that hold it follow; a new one is added.</summary>
     private void PutHero(HeroId id, Hero? hero, List<Hero> arrived, List<HeroId> departed)
     {
-        var old = state.Heroes.FirstOrDefault(h => h.Id == id);
+        var old = state.MapHero(id);
         if (hero is null)
         {
             if (old is not null)
@@ -188,5 +188,5 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
     }
 
     private bool HoldsHero(HeroId id) =>
-        state.Heroes.Any(h => h.Id == id) || state.GarrisonHeroes.Any(h => h.Id == id) || state.RetiredHeroes.Any(h => h.Id == id);
+        (state.MapHero(id) is not null) || state.GarrisonHeroes.Any(h => h.Id == id) || state.RetiredHeroes.Any(h => h.Id == id);
 }

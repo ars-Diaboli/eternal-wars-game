@@ -32,7 +32,7 @@ public static class ArenaRules
     public static DecidingBattle Plan(GameState state)
     {
         var players = state.Players.Where(p => p.TookPart && !p.IsDefeated).ToList();
-        var places = state.ObjectsOf<CombatPlace>().OrderBy(c => c.Id.Value).ToList();
+        var places = state.ObjectsById<CombatPlace>().ToList();
         Player? defender = null;
         CombatPlace? place = null;
         foreach (var player in players)

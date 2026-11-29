@@ -42,7 +42,7 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
     /// </summary>
     internal void StockProviders()
     {
-        foreach (var provider in state.ObjectsOf<ResourceProvider>().Where(p => p.Owner is not null).OrderBy(p => p.Id.Value))
+        foreach (var provider in state.ObjectsById<ResourceProvider>().Where(p => p.Owner is not null))
         {
             provider.Stored += ResourceProviderRules.Roll(provider.Definition, state.Date, state.Random);
             events.Publish(new ProviderStockChanged(provider.Id, provider.Stored));

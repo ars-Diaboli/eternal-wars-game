@@ -395,7 +395,7 @@ public sealed class MapEventService(
 
     // Expressions and conditions ------------------------------------------------------------------------------------
 
-    internal Hero? HeroOf(MapEventRun run) => run.Hero is { } id ? state.Heroes.FirstOrDefault(h => h.Id == id) : null;
+    internal Hero? HeroOf(MapEventRun run) => run.Hero is { } id ? state.MapHero(id) : null;
 
     internal int Evaluate(MapEventRun run, EventExpr expr) => MapEventEvaluator.Evaluate(state, Scope(run), expr);
 

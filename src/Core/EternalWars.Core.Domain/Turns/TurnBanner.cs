@@ -44,7 +44,7 @@ public sealed record TurnBanner(string Text, PlayerId? Player, string? Crest, bo
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(player);
         return player.StartTown
-            ?? state.ObjectsOf<Town>().Where(t => t.Owner == player.Id).OrderBy(t => t.Id.Value).Select(t => t.TownType).FirstOrDefault();
+            ?? state.ObjectsById<Town>().Where(t => t.Owner == player.Id).Select(t => t.TownType).FirstOrDefault();
     }
 }
 

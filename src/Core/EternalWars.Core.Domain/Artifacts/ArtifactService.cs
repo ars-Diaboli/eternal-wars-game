@@ -68,7 +68,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             Taken(ZoneOf(placed.VisitPosition)).Add(placed.Artifact!.Value);
         }
 
-        foreach (var pickup in state.ObjectsOf<ArtifactPickup>().Where(p => p.Artifact is null).OrderBy(p => p.Id.Value).ToList())
+        foreach (var pickup in state.ObjectsById<ArtifactPickup>().Where(p => p.Artifact is null).ToList())
         {
             var tier = OfTier(pickup.Tier);
             var zoneTaken = Taken(ZoneOf(pickup.VisitPosition));
@@ -84,7 +84,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             zoneTaken.Add(rolled);
         }
 
-        foreach (var pickup in state.ObjectsOf<ArtifactPickup>().Where(p => p.Artifact is not null).OrderBy(p => p.Id.Value))
+        foreach (var pickup in state.ObjectsById<ArtifactPickup>().Where(p => p.Artifact is not null))
         {
             pickup.Artifact = Inscribe(pickup.Artifact!.Value);
         }

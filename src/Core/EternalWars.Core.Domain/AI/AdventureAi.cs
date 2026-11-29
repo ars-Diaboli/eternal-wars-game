@@ -217,7 +217,7 @@ public sealed partial class AdventureAi
                 return false;
             }
 
-            if (!_ai.Active(player) || _state.Heroes.FirstOrDefault(h => h.Id == id) is not { } hero)
+            if (!_ai.Active(player) || _state.MapHero(id) is not { } hero)
             {
                 return true;
             }

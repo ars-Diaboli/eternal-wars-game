@@ -36,7 +36,7 @@ public partial class ThievesGuildPanel : PanelContainer
         this.SubscribeWhileInTree<ThievesDenVisited>(session.Events, e =>
         {
             var state = _session.State;
-            if (state.Heroes.FirstOrDefault(h => h.Id == e.Hero) is { } hero && hero.Owner == state.CurrentPlayer.Id && state.CurrentPlayer.IsHuman)
+            if (state.MapHero(e.Hero) is { } hero && hero.Owner == state.CurrentPlayer.Id && state.CurrentPlayer.IsHuman)
             {
                 Show(hero.Owner, null);
             }

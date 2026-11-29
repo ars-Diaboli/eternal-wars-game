@@ -19,7 +19,7 @@ internal sealed class ArenaCheck : IMapCheck
 
     public IEnumerable<MapIssue> Check(GameState scenario)
     {
-        var places = scenario.ObjectsOf<CombatPlace>().OrderBy(p => p.Id.Value).ToList();
+        var places = scenario.ObjectsById<CombatPlace>().ToList();
         if (!scenario.Rules.Arena)
         {
             foreach (var place in places)

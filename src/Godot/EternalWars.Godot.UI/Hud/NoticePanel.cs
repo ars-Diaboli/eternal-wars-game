@@ -192,7 +192,7 @@ public partial class NoticePanel : PanelContainer
     private void Show(Core.Domain.Common.HeroId hero, string text)
     {
         var state = _session.State;
-        if (state.Heroes.FirstOrDefault(h => h.Id == hero) is { } found && found.Owner == state.CurrentPlayer.Id && state.CurrentPlayer.IsHuman)
+        if (state.MapHero(hero) is { } found && found.Owner == state.CurrentPlayer.Id && state.CurrentPlayer.IsHuman)
         {
             Show(text);
         }

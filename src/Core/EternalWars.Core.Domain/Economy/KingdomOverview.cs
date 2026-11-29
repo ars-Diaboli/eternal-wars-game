@@ -51,18 +51,18 @@ public static class KingdomOverviews
     {
         ArgumentNullException.ThrowIfNull(state);
         var rows = new List<IncomeRow>();
-        foreach (var town in state.ObjectsOf<Town>().Where(t => t.Owner == player).OrderBy(t => t.Id.Value))
+        foreach (var town in state.ObjectsById<Town>().Where(t => t.Owner == player))
         {
             rows.Add(new IncomeRow(IncomeSourceKind.Town, town.Name, TownDetail(state, town), TownRules.DailyIncome(state, town), Object: town.Id));
         }
 
-        foreach (var mine in state.ObjectsOf<Mine>().Where(m => m.Owner == player).OrderBy(m => m.Id.Value))
+        foreach (var mine in state.ObjectsById<Mine>().Where(m => m.Owner == player))
         {
             rows.Add(new IncomeRow(IncomeSourceKind.Mine, mine.Definition.Name, $"at {mine.Position.X}, {mine.Position.Y}",
                 ResourceSet.Of(mine.Resource, mine.DailyYield), Object: mine.Id));
         }
 
-        foreach (var provider in state.ObjectsOf<ResourceProvider>().Where(p => p.Owner == player).OrderBy(p => p.Id.Value))
+        foreach (var provider in state.ObjectsById<ResourceProvider>().Where(p => p.Owner == player))
         {
             rows.Add(new IncomeRow(IncomeSourceKind.Provider, provider.Definition.Name, $"{ResourceProviderRules.DescribeWeek(provider.Definition, state.Date)} a week",
                 ResourceSet.Empty, provider.Stored, provider.Id));

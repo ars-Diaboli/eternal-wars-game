@@ -66,7 +66,7 @@ public static class ArmyArrangementPreview
 
         if (reference.Hero is { } heroId)
         {
-            if (state.Heroes.FirstOrDefault(h => h.Id == heroId) is not { } hero)
+            if (state.MapHero(heroId) is not { } hero)
             {
                 return $"Unknown hero {heroId}.";
             }

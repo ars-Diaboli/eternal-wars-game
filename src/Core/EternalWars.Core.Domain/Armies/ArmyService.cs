@@ -198,7 +198,7 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
 
         if (heroId is { } id)
         {
-            var hero = state.Heroes.FirstOrDefault(h => h.Id == id) ?? throw new CommandRefusedException($"{id} is not a hero on the map.");
+            var hero = state.MapHero(id) ?? throw new CommandRefusedException($"{id} is not a hero on the map.");
             Refuse(StackDismissal.Check(state, player, hero, slot));
             var stack = hero.Army[slot]!;
             hero.Army.Set(slot, null);

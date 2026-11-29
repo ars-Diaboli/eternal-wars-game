@@ -61,7 +61,7 @@ public sealed record StartZoneFix(string Text, PlayerId Player) : MapFix(Text)
 public sealed record HeroArmyFix(string Text, HeroId Hero, CreatureStack Stack) : MapFix(Text)
 {
     internal override EditResult Apply(MapEditorSession session) =>
-        session.Scenario.Heroes.FirstOrDefault(h => h.Id == Hero) is { Army.IsEmpty: true } ? session.Heroes.SetArmySlot(Hero, 0, Stack) : EditResult.InvalidTarget;
+        session.Scenario.MapHero(Hero) is { Army.IsEmpty: true } ? session.Heroes.SetArmySlot(Hero, 0, Stack) : EditResult.InvalidTarget;
 }
 
 /// <summary>

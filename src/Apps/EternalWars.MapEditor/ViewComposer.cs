@@ -165,7 +165,7 @@ internal sealed class ViewComposer(EditorParts parts)
             Editor.Selecting.Set(new SelectionItems([], [id], [], []));
             parts.ToolContext.Inspect(mapObject);
         }
-        else if (link.Hero is { } hero && Editor.Scenario.Heroes.Any(h => h.Id == hero))
+        else if (link.Hero is { } hero && (Editor.Scenario.MapHero(hero) is not null))
         {
             Editor.Selecting.Set(new SelectionItems([], [], [hero], []));
             parts.ToolContext.Inspect(hero);

@@ -44,7 +44,7 @@ public static class MapEventRules
         }
 
         var quests = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var site in state.ObjectsOf<QuestSite>().Where(s => s.Quest is not null).OrderBy(s => s.Id.Value))
+        foreach (var site in state.ObjectsById<QuestSite>().Where(s => s.Quest is not null))
         {
             var at = $"The {site.Definition.Name.ToLowerInvariant()} {site.Id.Value}";
             if (set.Find(site.Quest!) is not { Kind: MapEventKind.Quest } quest)
@@ -64,7 +64,7 @@ public static class MapEventRules
             }
         }
 
-        foreach (var box in state.ObjectsOf<PandorasBox>().Where(b => b.Event is not null).OrderBy(b => b.Id.Value))
+        foreach (var box in state.ObjectsById<PandorasBox>().Where(b => b.Event is not null))
         {
             if (set.Find(box.Event!) is not { Kind: MapEventKind.Hero })
             {

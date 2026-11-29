@@ -129,7 +129,7 @@ internal sealed class DecisionResponder(AiContext ai, TargetValuer values)
             return 0;
         }
 
-        var scope = new EventScope(question.Player, question.Hero is { } id ? _state.Heroes.FirstOrDefault(h => h.Id == id) : null, question.Town);
+        var scope = new EventScope(question.Player, question.Hero is { } id ? _state.MapHero(id) : null, question.Town);
         var best = 0;
         var bestWorth = double.MinValue;
         for (var i = 0; i < question.Answers.Count; i++)

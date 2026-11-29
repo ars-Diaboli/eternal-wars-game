@@ -285,7 +285,7 @@ public sealed class AdventureInputController(
     /// <summary>A stack of the army strip right-clicked: its creature's information window at the pointer.</summary>
     public void ShowStackInfo(HeroId hero, int slot, Vector2 at)
     {
-        if (session.State.Heroes.FirstOrDefault(h => h.Id == hero)?.Army.Slots[slot] is { } stack)
+        if (session.State.MapHero(hero)?.Army.Slots[slot] is { } stack)
         {
             info.Open(InfoSheets.Creature(session.State, stack.Creature, info.Detailed, InfoSheets.Known(stack)), at);
         }

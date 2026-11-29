@@ -104,9 +104,24 @@ internal sealed class ThreatMap(AiContext ai)
     }
 
     /// <summary>The strongest enemy army that can reach the place within a day, leaving out the hero at <paramref name="except"/> (the one being attacked); 0 when none can.</summary>
-    public long Danger(PlayerId owner, MapPosition position, MapPosition? except = null) =>
-        ai.Preparing ? 0 : Threats(owner).Where(t => t.Enemy.Position != except && t.Reach.Contains(position))
-            .Select(t => t.Power).DefaultIfEmpty(0).Max();
+    public long Danger(PlayerId owner, MapPosition position, MapPosition? except = null)
+    {
+        if (ai.Preparing)
+        {
+            return 0;
+        }
+
+        long? strongest = null;
+        foreach (var (enemy, power, reach) in Threats(owner))
+        {
+            if (enemy.Position != except && reach.Contains(position) && (strongest is not { } s || power > s))
+            {
+                strongest = power;
+            }
+        }
+
+        return strongest ?? 0;
+    }
 
     /// <summary>What defends a place for the player: the hero's army, plus the garrison when it is the entrance of an own town.</summary>
     public long DefenceAt(Hero hero, MapPosition position) =>
@@ -120,7 +135,7 @@ internal sealed class ThreatMap(AiContext ai)
     /// never retreats, so the player's last hero does not go in), and only when the hero and the garrison together at least match the danger.
     /// </summary>
     public bool ShouldHoldGarrison(Hero hero, Town town) =>
-        hero.Id != ai.Main && ai.Main is { } main && _state.Heroes.Any(h => h.Id == main) && Defending(hero)
+        hero.Id != ai.Main && ai.Main is { } main && (_state.MapHero(main) is not null) && Defending(hero)
         && DefenceAt(hero, hero.Position) >= Danger(hero.Owner, hero.Position) && TownRules.CheckEnterGarrison(_state, town) is null;
 
     /// <summary>A hero in an own town that an enemy can reach stays there when the garrison alone could not hold it but the two together can.</summary>

@@ -77,7 +77,7 @@ public partial class InspectorPanel : VBoxContainer
         _form.Begin();
 
         var scenario = _editor.Scenario;
-        if (_hero is { } heroId && scenario.Heroes.FirstOrDefault(h => h.Id == heroId) is { } hero)
+        if (_hero is { } heroId && scenario.MapHero(heroId) is { } hero)
         {
             HeroInspector.Show(_form, hero);
             _form.Links(MapLinks.Of(scenario, hero));

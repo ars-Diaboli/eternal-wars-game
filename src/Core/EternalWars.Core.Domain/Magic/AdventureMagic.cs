@@ -211,7 +211,7 @@ internal sealed class AdventureMagicService(GameState state, IEventPublisher eve
 
     internal void Cast(PlayerId player, HeroId heroId, Common.SpellId spell, MapPosition? target)
     {
-        var hero = state.Heroes.FirstOrDefault(h => h.Id == heroId && h.Owner == player) ?? throw new CommandRefusedException($"{heroId} is not an own hero on the map.");
+        var hero = (state.MapHero(heroId) is { } own && own.Owner == player ? own : null) ?? throw new CommandRefusedException($"{heroId} is not an own hero on the map.");
         if (AdventureMagic.Refusal(state, hero, spell, target) is { } refusal)
         {
             throw new CommandRefusedException(refusal);

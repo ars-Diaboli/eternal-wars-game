@@ -209,7 +209,7 @@ public partial class ConditionsPanel : VBoxContainer
             ConditionKind.GatherResources => ScenarioCondition.GatherResources(resource, (int)_amount.Value, player),
             ConditionKind.SurviveUntilDay => ScenarioCondition.SurviveUntilDay((int)_day.Value, player),
             ConditionKind.LoseTown when town is { } t && (player ?? (Scenario.FindObject(t) as Town)?.Owner) is { } loser => ScenarioCondition.LoseTown(t, loser),
-            ConditionKind.LoseHero when hero is { } h && (player ?? Scenario.Heroes.FirstOrDefault(x => x.Id == h)?.Owner) is { } loser => ScenarioCondition.LoseHero(h, loser),
+            ConditionKind.LoseHero when hero is { } h && (player ?? Scenario.MapHero(h)?.Owner) is { } loser => ScenarioCondition.LoseHero(h, loser),
             ConditionKind.TimeLimit => ScenarioCondition.TimeLimit((int)_day.Value, player),
             ConditionKind.CaptureObject when target is { } o => ScenarioCondition.CaptureObject(o, player),
             ConditionKind.ObtainArtifact when artifact is not null => ScenarioCondition.ObtainArtifact(artifact, player),

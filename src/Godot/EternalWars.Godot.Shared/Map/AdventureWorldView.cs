@@ -98,7 +98,7 @@ public partial class AdventureWorldView : Node3D
 
     private void AddHero(HeroId id)
     {
-        if (_heroes.ContainsKey(id) || _context.State.Heroes.FirstOrDefault(h => h.Id == id) is not { } hero)
+        if (_heroes.ContainsKey(id) || _context.State.MapHero(id) is not { } hero)
         {
             return;
         }

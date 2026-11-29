@@ -35,7 +35,7 @@ internal sealed class SimultaneousDayWatch(GameState state, IEventPublisher even
     internal void Visited(HeroId hero, MapObjectId mapObject)
     {
         if (!state.IsSimultaneous || state.SimultaneousConflict is not null
-            || state.Heroes.FirstOrDefault(h => h.Id == hero) is not { } visitor || !People.Contains(visitor.Owner))
+            || state.MapHero(hero) is not { } visitor || !People.Contains(visitor.Owner))
         {
             return;
         }

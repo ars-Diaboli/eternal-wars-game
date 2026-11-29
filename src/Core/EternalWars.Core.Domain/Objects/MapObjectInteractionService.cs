@@ -237,7 +237,7 @@ public sealed class MapObjectInteractionService
     /// <summary>The town gate's picker: the owner's towns, an occupied entrance listed but unavailable (ADR-068, MAP-12).</summary>
     private void OfferTowns(Hero hero, TownGate gate)
     {
-        var towns = State.ObjectsOf<Town>().Where(t => t.Owner == hero.Owner).OrderBy(t => t.Id.Value)
+        var towns = State.ObjectsById<Town>().Where(t => t.Owner == hero.Owner)
             .Select(t => new TownGateOption(t.Id, t.Name, State.HeroAt(t.VisitPosition) is null))
             .ToList();
         if (towns.Count == 0)
@@ -280,7 +280,7 @@ public sealed class MapObjectInteractionService
     private void LookThrough(Hero hero, MagiWindow window)
     {
         // Every visit looks through every Eye of the window's colour (ADR-073).
-        foreach (var eye in State.ObjectsOf<MagiEye>().Where(e => e.Colour == window.Colour).OrderBy(e => e.Id.Value))
+        foreach (var eye in State.ObjectsById<MagiEye>().Where(e => e.Colour == window.Colour))
         {
             _context.RevealSurroundings(hero, window.Id, eye.Position, MagiWindow.Radius);
         }

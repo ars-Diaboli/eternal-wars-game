@@ -22,7 +22,7 @@ public sealed class ObjectLifecycleService(ObjectInteractionContext context, Art
         var taken = state.Heroes.Select(h => h.Definition).OfType<string>()
             .Concat(state.ObjectsOf<Prison>().Select(p => p.Hero).OfType<string>())
             .ToHashSet(StringComparer.Ordinal);
-        foreach (var prison in state.ObjectsOf<Prison>().OrderBy(p => p.Id.Value).ToList())
+        foreach (var prison in state.ObjectsById<Prison>().ToList())
         {
             if (prison.Hero is null)
             {
@@ -49,12 +49,12 @@ public sealed class ObjectLifecycleService(ObjectInteractionContext context, Art
     internal void PrepareObjects()
     {
         var state = context.State;
-        foreach (var hut in state.ObjectsOf<WitchHut>().Where(h => h.Skills.Count == 0).OrderBy(h => h.Id.Value).ToList())
+        foreach (var hut in state.ObjectsById<WitchHut>().Where(h => h.Skills.Count == 0).ToList())
         {
             hut.Skills = WitchHutRules.Roll(state.Random, state.Rules.Bans);
         }
 
-        foreach (var shrine in state.ObjectsOf<Shrine>().Where(s => s.Spell is null).OrderBy(s => s.Id.Value).ToList())
+        foreach (var shrine in state.ObjectsById<Shrine>().Where(s => s.Spell is null).ToList())
         {
             shrine.Spell = ShrineRules.Roll(state.Random, state.Spells, shrine.SpellLevel, state.Rules.Bans);
         }
@@ -67,7 +67,7 @@ public sealed class ObjectLifecycleService(ObjectInteractionContext context, Art
     {
         var state = context.State;
         var candidates = RefugeeCampRules.Candidates(state.Creatures);
-        foreach (var camp in state.ObjectsOf<RefugeeCamp>().OrderBy(c => c.Id.Value).ToList())
+        foreach (var camp in state.ObjectsById<RefugeeCamp>().ToList())
         {
             if (candidates.Count == 0)
             {
@@ -85,7 +85,7 @@ public sealed class ObjectLifecycleService(ObjectInteractionContext context, Art
             return;
         }
 
-        foreach (var merchant in state.ObjectsOf<ArtifactMerchant>().OrderBy(m => m.Id.Value).ToList())
+        foreach (var merchant in state.ObjectsById<ArtifactMerchant>().ToList())
         {
             var stock = new List<Common.ArtifactId?>(ArtifactMerchant.StockSize);
             for (var i = 0; i < ArtifactMerchant.StockSize; i++)

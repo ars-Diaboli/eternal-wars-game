@@ -212,7 +212,7 @@ public static partial class InfoSheets
             return;
         }
 
-        var own = mapObject.Visits.Heroes.Select(h => state.Heroes.FirstOrDefault(x => x.Id == h)).OfType<Heroes.Hero>().Where(h => h.Owner == viewer).Select(h => h.Name).ToList();
+        var own = mapObject.Visits.Heroes.Select(h => state.MapHero(h)).OfType<Heroes.Hero>().Where(h => h.Owner == viewer).Select(h => h.Name).ToList();
         if (scope == VisitScope.FirstVisitor)
         {
             lines.Add(own.Count > 0 ? "Already taken by your hero." : "Its reward goes to the first visitor.");

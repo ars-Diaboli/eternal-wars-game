@@ -121,7 +121,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
     // Scouting widens the hero's sight at once (ADR-069).
     public void Handle(HeroLeveledUp @event)
     {
-        if (@event.Skill is { } skill && BuiltInSkills.Resolve(skill) == BuiltInSkills.Scouting && state.Heroes.FirstOrDefault(h => h.Id == @event.Hero) is { } hero)
+        if (@event.Skill is { } skill && BuiltInSkills.Resolve(skill) == BuiltInSkills.Scouting && state.MapHero(@event.Hero) is { } hero)
         {
             OnHeroRelocated(hero, hero.Position);
         }

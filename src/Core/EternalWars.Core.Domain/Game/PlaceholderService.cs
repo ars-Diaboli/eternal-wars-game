@@ -17,7 +17,7 @@ public sealed class PlaceholderService(GameState state, IEventPublisher events)
     {
         var drawn = new Dictionary<PlayerId, string>();
         var towns = BuiltInMapObjects.PlayableTowns;
-        foreach (var town in state.ObjectsOf<Town>().Where(t => t.IsRandom).OrderBy(t => t.Id.Value).ToList())
+        foreach (var town in state.ObjectsById<Town>().Where(t => t.IsRandom).ToList())
         {
             var faction = town.Owner is { } owner ? FactionOf(owner, drawn, fromTowns: false) : towns[state.Random.Next(towns.Count)];
             town.IsRandom = false;
@@ -30,7 +30,7 @@ public sealed class PlaceholderService(GameState state, IEventPublisher events)
             }
         }
 
-        foreach (var monster in state.ObjectsOf<MonsterGuard>().Where(m => m.RandomTier is not null).OrderBy(m => m.Id.Value).ToList())
+        foreach (var monster in state.ObjectsById<MonsterGuard>().Where(m => m.RandomTier is not null).ToList())
         {
             var candidates = PlaceholderRules.MonsterCandidates(state.Creatures, monster.RandomTier!.Value);
             monster.RandomTier = null;
@@ -80,7 +80,7 @@ public sealed class PlaceholderService(GameState state, IEventPublisher events)
     /// </summary>
     private string FactionOf(PlayerId player, Dictionary<PlayerId, string> drawn, bool fromTowns)
     {
-        if (fromTowns && state.ObjectsOf<Town>().Where(t => t.Owner == player).OrderBy(t => t.Id.Value).FirstOrDefault() is { } town)
+        if (fromTowns && state.ObjectsById<Town>().Where(t => t.Owner == player).FirstOrDefault() is { } town)
         {
             return town.TownType;
         }

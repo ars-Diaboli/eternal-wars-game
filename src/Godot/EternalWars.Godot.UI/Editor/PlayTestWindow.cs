@@ -61,7 +61,7 @@ public partial class PlayTestWindow : Control
         rows.AddChild(new Label { Text = "Start", ThemeTypeVariation = "HeaderSmall" });
         var starts = new ButtonGroup();
         AddStart(rows, starts, "Where the map puts the heroes", null, null, "PlayTestStartMap");
-        if (editor.Selection.Heroes.Select(id => state.Heroes.FirstOrDefault(h => h.Id == id)).FirstOrDefault(h => h is not null) is { } hero)
+        if (editor.Selection.Heroes.Select(id => state.MapHero(id)).FirstOrDefault(h => h is not null) is { } hero)
         {
             AddStart(rows, starts, $"At the selected hero, {hero.Name} {hero.Position}", hero.Position, hero.Owner, "PlayTestStartHero");
         }

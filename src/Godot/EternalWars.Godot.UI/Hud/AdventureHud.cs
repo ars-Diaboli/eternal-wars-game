@@ -797,7 +797,7 @@ public partial class AdventureHud : CanvasLayer
         {
             if (_session.State.GetPlayer(e.Owner).IsHuman)
             {
-                var name = _session.State.Heroes.FirstOrDefault(h => h.Id == e.Hero)?.Name ?? "A hero";
+                var name = _session.State.MapHero(e.Hero)?.Name ?? "A hero";
                 Status.Text = $"{_session.State.GetPlayer(e.Owner).Name}: {name} {(e.Retreated ? "retreated" : "was defeated")}.";
             }
         });

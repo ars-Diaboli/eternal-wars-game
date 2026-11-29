@@ -217,7 +217,7 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
     public TObject? Object<TObject>(MapObjectId id)
         where TObject : MapObject => Scenario.Objects.FirstOrDefault(o => o.Id == id) as TObject;
 
-    public Hero? Hero(HeroId id) => Scenario.Heroes.FirstOrDefault(h => h.Id == id);
+    public Hero? Hero(HeroId id) => Scenario.MapHero(id);
 
     /// <summary>Adds the object at the end of the scenario's objects, or back at <paramref name="index"/> when undoing its removal.</summary>
     public void AddObject(MapObject mapObject, int? index = null)

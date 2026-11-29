@@ -34,7 +34,7 @@ public sealed partial class AdventureAi
 
         _ai.Main = champion.Id;
         _towns.Gathering = true;
-        var towns = _state.ObjectsOf<Town>().Where(t => t.Owner == player).OrderBy(t => t.Id.Value).ToList();
+        var towns = _state.ObjectsById<Town>().Where(t => t.Owner == player).ToList();
         if (_state.Rules.Tournament && !towns.Any(t => t.VisitPosition == champion.Position || WalksToday(champion, t.VisitPosition)))
         {
             PortalForBattle(player, champion);

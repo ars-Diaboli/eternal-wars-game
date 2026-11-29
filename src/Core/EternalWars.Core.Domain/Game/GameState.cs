@@ -38,7 +38,7 @@ public sealed class GameState
     private long _heroAtMoves = -1; // HeroMoves.Count when _heroAt was built; -1 = rebuild
     private int[] _guards; // per tile: monster cells on its eight neighbours
     private readonly Dictionary<Type, object> _objectsOfType = []; // T -> read-only list of T, in Objects order
-    private List<Towns.Town>? _townsById;
+    private readonly Dictionary<Type, object> _objectsOfTypeById = []; // T -> read-only list of T, lowest id first
     private List<IFlaggable>? _flaggables;
 
     public GameState(
@@ -354,7 +354,21 @@ public sealed class GameState
     public Player CurrentPlayer => _players[CurrentPlayerIndex];
 
     /// <summary>The player; an unknown id refuses the command that names it (<see cref="CommandRefusedException"/>).</summary>
-    public Player GetPlayer(PlayerId id) => _players.FirstOrDefault(p => p.Id == id) ?? throw new CommandRefusedException($"Unknown player {id}.");
+    public Player GetPlayer(PlayerId id) => FindPlayer(id) ?? throw new CommandRefusedException($"Unknown player {id}.");
+
+    /// <summary>The player with the id, or null; a loop over the few players (it runs inside the AI's loops, ADR-226).</summary>
+    private Player? FindPlayer(PlayerId id)
+    {
+        foreach (var player in _players)
+        {
+            if (player.Id == id)
+            {
+                return player;
+            }
+        }
+
+        return null;
+    }
 
     public bool HasPlayer(PlayerId id) => _players.Any(p => p.Id == id);
 
@@ -363,6 +377,9 @@ public sealed class GameState
 
     /// <summary>A hero on the map or in a town's garrison; null when there is none (a hero defeated and gone).</summary>
     public Hero? FindHero(HeroId id) => _heroById.GetValueOrDefault(id) ?? GarrisonHero(id);
+
+    /// <summary>The hero on the map with the id (not one in a town's garrison, ADR-112), or null.</summary>
+    public Hero? MapHero(HeroId id) => _heroById.GetValueOrDefault(id);
 
     private Hero? GarrisonHero(HeroId id)
     {
@@ -384,7 +401,7 @@ public sealed class GameState
     public IEnumerable<Hero> GarrisonHeroes => TownsById.Select(t => t.GarrisonHero).OfType<Hero>();
 
     /// <summary>The towns, lowest id first (cached until a town is added or removed).</summary>
-    private List<Towns.Town> TownsById => _townsById ??= [.. ObjectsOf<Towns.Town>().OrderBy(t => t.Id.Value)];
+    private IReadOnlyList<Towns.Town> TownsById => ObjectsById<Towns.Town>();
 
     /// <summary>The objects that can fly a flag (towns, mines, dwellings, providers, garrisons), in map order (cached until one is added or removed).</summary>
     internal IReadOnlyList<IFlaggable> Flaggables => _flaggables ??= [.. _objects.OfType<IFlaggable>()];
@@ -680,9 +697,9 @@ public sealed class GameState
             _objectsOfType.Remove(type);
         }
 
-        if (mapObject is Towns.Town)
+        foreach (var type in _objectsOfTypeById.Keys.Where(t => t.IsInstanceOfType(mapObject)).ToList())
         {
-            _townsById = null;
+            _objectsOfTypeById.Remove(type);
         }
 
         if (mapObject is IFlaggable)
@@ -733,6 +750,22 @@ public sealed class GameState
         {
             list = _objects.OfType<T>().ToList().AsReadOnly();
             _objectsOfType[typeof(T)] = list;
+        }
+
+        return (IReadOnlyList<T>)list;
+    }
+
+    /// <summary>
+    /// The objects of type <typeparamref name="T"/> (subtypes included), lowest id first: the order the daily and weekly rules walk them in;
+    /// cached until one is added or removed. A loop that adds or removes objects walks a copy.
+    /// </summary>
+    public IReadOnlyList<T> ObjectsById<T>()
+        where T : MapObject
+    {
+        if (!_objectsOfTypeById.TryGetValue(typeof(T), out var list))
+        {
+            list = _objects.OfType<T>().OrderBy(o => o.Id.Value).ToList().AsReadOnly();
+            _objectsOfTypeById[typeof(T)] = list;
         }
 
         return (IReadOnlyList<T>)list;

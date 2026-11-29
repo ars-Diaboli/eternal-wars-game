@@ -356,7 +356,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
     internal void AppointGovernor(PlayerId player, MapObjectId townId, HeroId heroId)
     {
         var town = OwnTown(player, townId);
-        var hero = state.Heroes.FirstOrDefault(h => h.Id == heroId && h.Owner == player) ?? throw new CommandRefusedException($"{heroId} is not an own hero.");
+        var hero = (state.MapHero(heroId) is { } own && own.Owner == player ? own : null) ?? throw new CommandRefusedException($"{heroId} is not an own hero.");
         Refuse(StewardshipRules.CheckAppoint(state, town, hero));
         visits.SetGovernor(town, hero);
     }
@@ -379,7 +379,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
     /// </summary>
     internal void AppointVisitors(PlayerId player)
     {
-        foreach (var town in state.ObjectsOf<Town>().Where(t => t.Owner == player).OrderBy(t => t.Id.Value))
+        foreach (var town in state.ObjectsById<Town>().Where(t => t.Owner == player).ToList())
         {
             foreach (var hero in new[] { TownRules.VisitingHero(state, town), town.GarrisonHero }.OfType<Hero>())
             {
@@ -420,13 +420,13 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
             return;
         }
 
-        foreach (var dwelling in state.ObjectsOf<CreatureDwelling>().OrderBy(d => d.Id.Value))
+        foreach (var dwelling in state.ObjectsById<CreatureDwelling>())
         {
             dwelling.Available = (dwelling.Available ?? 0) + week.Growth(state.Creatures, dwelling.Creature, state.Creatures.Get(dwelling.Creature).WeeklyGrowth);
             events.Publish(new DwellingCreaturesGrew(dwelling.Id, dwelling.Available.Value));
         }
 
-        foreach (var town in state.ObjectsOf<Town>().OrderBy(t => t.Id.Value))
+        foreach (var town in state.ObjectsById<Town>())
         {
             var lines = TownRules.Lines(state, town).Where(l => town.DwellingLevel(l.Id) > 0).ToList();
             if (lines.Count == 0)
@@ -466,7 +466,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
     /// <summary>Game start: a map dwelling whose waiting creatures the map did not set opens with one week of them.</summary>
     internal void FillNewDwellings()
     {
-        foreach (var dwelling in state.ObjectsOf<CreatureDwelling>().Where(d => d.Available is null).OrderBy(d => d.Id.Value))
+        foreach (var dwelling in state.ObjectsById<CreatureDwelling>().Where(d => d.Available is null))
         {
             dwelling.Available = state.Creatures.Get(dwelling.Creature).WeeklyGrowth;
         }
@@ -481,7 +481,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
     internal void DrawGuilds()
     {
         var perLevel = Magic.MagicRules.GuildSpellsPerLevel;
-        var towns = state.ObjectsOf<Town>().OrderBy(t => t.Id.Value).ToList();
+        var towns = state.ObjectsById<Town>().ToList();
         foreach (var town in towns)
         {
             var guild = new Dictionary<int, IReadOnlyList<Common.SpellId>>();

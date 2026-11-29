@@ -208,7 +208,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
             type == typeof(TId) || type == typeof(TId?) || typeof(IEnumerable<TId>).IsAssignableFrom(type);
     }
 
-    private Hero? FindHero(HeroId id) => state.Heroes.FirstOrDefault(h => h.Id == id) ?? state.GarrisonHeroes.FirstOrDefault(h => h.Id == id);
+    private Hero? FindHero(HeroId id) => state.FindHero(id);
 
     /// <summary>
     /// The heroes of the battle the player fights: its view holds them while it lasts, seen or not, so its screen can show the battle. A
