@@ -48,6 +48,26 @@ public class CreatureTests
     }
 
     [Fact]
+    public void ATownsLines_AreWorkedOutOnce_ReadOnly_AndALayeredCatalogHasItsOwn()
+    {
+        var catalog = CreatureCatalog.Default;
+        var upgrades = catalog.All.Where(d => d.UpgradesTo is not null).Select(d => d.UpgradesTo!.Value).ToHashSet();
+        foreach (var town in catalog.All.Select(d => d.Town).OfType<string>().Distinct().Append("no-such-town"))
+        {
+            var lines = catalog.BaseCreaturesOf(town);
+
+            Assert.Equal(catalog.All.Where(d => d.Town == town && !upgrades.Contains(d.Id)).OrderBy(d => d.Tier).ThenBy(d => d.Id), lines);
+            Assert.Same(lines, catalog.BaseCreaturesOf(town));
+            Assert.Throws<NotSupportedException>(() => ((IList<CreatureDefinition>)lines).Clear());
+        }
+
+        var haven = catalog.BaseCreaturesOf(TownIds.Haven);
+        var renamed = catalog.With([haven[0] with { Name = "Renamed" }]);
+        Assert.Equal("Renamed", renamed.BaseCreaturesOf(TownIds.Haven)[0].Name);
+        Assert.NotEqual("Renamed", catalog.BaseCreaturesOf(TownIds.Haven)[0].Name);
+    }
+
+    [Fact]
     public void Catalog_TakesAnUpgradeOneTierUp_OnlyInANonPlayableTown()
     {
         CreatureDefinition Line(string town) =>
