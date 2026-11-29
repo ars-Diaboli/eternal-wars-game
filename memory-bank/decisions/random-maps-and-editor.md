@@ -12,7 +12,7 @@
 | [086](#adr-086-random-maps-on-the-new-game-screen-2026-10-28) | Random maps on the new-game screen (2026-10-28) | implemented |
 | [087](#adr-087-generate-from-template-in-the-map-editor-2026-10-28) | "Generate from template" in the map editor (2026-10-28) | implemented |
 | [117](#adr-117-phase-4-close-out-whole-map-fairness-teams-28-mirrored-templates-the-eight-player-template-the-template-editor-adr-064-adr-070-adr-071-adr-073-2026-11-03) | Phase 4 close-out: whole-map fairness, teams 2–8, mirrored templates, the eight-player template, the template editor (ADR-064, ADR-070, ADR-071, ADR-073, 2026-11-03) | implemented; "no undo" superseded by ADR-250 |
-| [157](#adr-157-more-scenery-on-random-maps-denser-by-terrain-adr-077-2026-11-09) | More scenery on random maps, denser by terrain (ADR-077, 2026-11-09) | implemented |
+| [157](#adr-157-more-scenery-on-random-maps-denser-by-terrain-adr-077-2026-11-09) | More scenery on random maps, denser by terrain (ADR-077, 2026-11-09) | implemented; partly superseded by ADR-416 |
 | [181](#adr-181-adventure-map-relief-a-height-per-map-set-by-the-generator-and-the-editor-adr-011-adr-075-2026-11-12) | Adventure map relief: a height per map, set by the generator and the editor (ADR-011, ADR-075, 2026-11-12) | accepted |
 | [182](#adr-182-map-37-answered-how-the-relief-is-stored-generated-and-edited-adr-075-adr-174-adr-181-2026-11-13) | MAP-37 answered: how the relief is stored, generated and edited (ADR-075, ADR-174, ADR-181, 2026-11-13) | implemented |
 | [247](#adr-247-map-and-template-editor-overhaul-a-creator-app-workspace-planned-in-seven-steps-owner-adr-015-adr-023-adr-117-2026-11-20) | Map and template editor overhaul: a creator-app workspace, planned in seven steps (owner, ADR-015, ADR-023, ADR-117, 2026-11-20) | implemented |
@@ -54,6 +54,8 @@
 | [287](#adr-287-the-other-level-ghosted-in-the-map-view-the-height-brushs-falloff-edit-1-2026-11-22) | The other level ghosted in the map view; the height brush's falloff (EDIT-1, 2026-11-22) | implemented |
 | [288](#adr-288-the-editor-apps-composers-edit-1-2026-11-22) | The editor app's composers (EDIT-1, 2026-11-22) | implemented |
 | [290](#adr-290-the-plans-second-check-link-arrows-escape-the-problems-culprit-and-background-fairness-edit-1-2026-11-22) | The plan's second check: link arrows, Escape, the problem's culprit and background fairness (EDIT-1, 2026-11-22) | implemented |
+| [416](#adr-416-free-paths-obstacle-fill-and-large-scenery-on-random-maps-adr-157-2026-11-29) | Free paths, obstacle fill and large scenery on random maps (ADR-157, 2026-11-29) | implemented |
+| [417](#adr-417-random-map-density-the-owners-answers-to-rmg-14--rmg-22-owner-2026-11-29) | Random map density: the owner's answers to RMG-14 … RMG-22 (owner, 2026-11-29) | accepted |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -319,7 +321,8 @@ seed and options, then generates" (ADR-064, RMG-5, RMG-7). Choices made here are
 - **Not done**: the new-game screen's user templates; the AI on generated maps (the next step).
 
 ### ADR-157: More scenery on random maps, denser by terrain (ADR-077, 2026-11-09)
-**Status**: implemented (2026-11-09). Random map generator version **9** (every generated map changes). Numbers are placeholders.
+**Status**: implemented (2026-11-09); partly superseded by ADR-416 (the clumps: scenery now fills a share of the ground off free paths;
+the kind weights stay). Random map generator version **9** (every generated map changes). Numbers are placeholders.
 
 - **How many clumps** *(choice)*: the obstacle densities give 4 / 10 / 20 clumps per 1000 tiles (were 3 / 8 / 16), and each tile counts by
   its own terrain (`SceneryDensity.Clumps`): forest floor 250 %, highlands 175 %, rough, swamp and rocky ground 150 %, grass, snow and
@@ -1229,3 +1232,54 @@ Left as built, by earlier decisions: the map picture exports the level shown (AD
 for them, not a setting of the Players tab; the overlays work on the main thread (they read the live view and are quick); the
 template's history is its own list in the Template tab (ADR-268); scenery is turned by commands on the selection, not in the
 inspector (ADR-252).
+
+### ADR-416: Free paths, obstacle fill and large scenery on random maps (ADR-157, 2026-11-29)
+**Status**: implemented (2026-11-29; step 2 of the [map density plan](../../docs/papers/map-density-plan.md)). Random map generator version
+**17** (every generated map changes). Numbers are placeholders. What the obstacle density means is RMG-15, answered by ADR-417.
+
+- **Scenery fills what is left, last** *(choice)*: `TerrainPainter` paints terrain and walls only; `ObstacleFiller`, after the treasure
+  and the obelisks, fills a share of each zone's fillable ground (open ground no object, road, free path, town's clearing, passage or
+  river takes). The obstacle density is that share: sparse 30 %, normal 52.5 %, dense 72.5 %, the middles of the plan's targets, each
+  tile by its terrain's `SceneryDensity.Fill` (forest floor 110 % down to sand, beach and ice 90 %; narrow, so every terrain stays in its
+  target). Before: 4 / 10 / 20 rock clumps per 1000 tiles turned into scenery (ADR-157), 2–3 % of the ground on sparse.
+- **Free paths keep everything reachable** *(choice)*: `ZonePaths`, after the roads, joins every passage of a zone (and the middle of a
+  zone without a town) and waypoints 6 / 8 / 10 tiles apart by a minimum spanning tree over walking costs, plus one in six of the other
+  pairs of nodes whose areas touch. One search from all the nodes gives the areas; the tree over their borders is one of all the walking
+  costs (Mehlhorn), so a 160 map's paths take one search a zone, not one a node. **Entrances are leaves, never nodes**: a visit ends a
+  move, so an entrance where ways met would cut off what lies beyond it once the ground around is filled (the review found it on 8 of 46
+  dense maps with entrances as nodes). Each entrance gets a spur to the nearest path, through its guard if that is the way: the objects
+  already placed when the paths are laid, the treasure and obelisks after. Roads are paths two tiles wide (not the road's end on an
+  entrance). The filler never fills a path, so nothing is cut off by construction; `MapFairness` still checks it, and a test walks
+  every shipped template's dense maps from the starts as it does.
+- **Towns' clearings**: the free tiles within 2 of a town's cells stay open.
+- **Largest first**: pieces of 6 cells or more until half the share, then any piece; `SceneryPlacer.Pick` keeps ADR-157's kind weights,
+  a single rock where nothing else fits. No piece goes past the zone's target, so every terrain stays inside its density's band.
+- **Mirrored zones** (ADR-117): the first zone of a mirror cycle is filled and its images get its pieces through the symmetry, turned to
+  lie as the image (scenery orientations, ADR-252); image cells that are not fillable there are covered with what fits, then the image is
+  topped up to its own share. The paths choose by the first zone's frame (`ZoneLayout.Unmirror`). A mirrored zone's objects are not
+  always exact images (footprints are not mirrored), so the share filled is equal and most pieces are copies, not all.
+- **Large scenery**: nine kinds in `scenery.csv` (mountain, forest, lake, crater, volcano, ice ridge, dune ridge, cave pillars, mire), two
+  sizes each (mountains three, as the plan's table has) and shaped with free cells; volcano, mire and dune ridge got a second size the
+  plan's table did not have (5×5, 5×3, 6×3), so every kind comes in at least two. Until the art (plan step 8), the placeholder model gives each large kind a colour and a height. The editor's
+  Scatter tool offers them too.
+- **Measured** (`sim density all`, 20 seeds): every zone of the eight shipped templates, all sparse, has 29.6–31.0 % of its fillable
+  ground under scenery, against 2–3 % before; the paths, clearings and passages leave 60–73 % of a zone fillable (was 77–92 % with only
+  the roads kept); the mean walk to an object stays 6–13.5 tiles. `MapDensity` on a generated map keeps the same tiles out of the
+  fillable ground as the filler.
+
+### ADR-417: Random map density: the owner's answers to RMG-14 … RMG-22 (owner, 2026-11-29)
+**Status**: accepted (2026-11-29); being built by [map-density-plan.md](../../docs/papers/map-density-plan.md#plan): steps 1 and 2 built
+(ADR-416), steps 3–8 to come.
+
+- **Owner**: the recommendations of [map-density-plan.md](../../docs/papers/map-density-plan.md#questions) for every question:
+  - **RMG-14** how much treasure: HoMM3's number of piles, a band's `density` per 500 tiles, the values tuned by AI games in step 6;
+  - **RMG-15** what the obstacle density means: the share of the ground the paths and objects leave that is filled, sparse 25–35 %,
+    normal 45–60 %, dense 65–80 % (built by ADR-416);
+  - **RMG-16** piles: one to five objects behind one guard, in a pocket off the path;
+  - **RMG-17** the map's monster strength: chosen on the new-game screen and the Generate panel, as in HoMM3;
+  - **RMG-18** free-roaming monsters: none (RMG-3 stays): every monster guards something;
+  - **RMG-19** new object families: map dwellings, spell boxes, signs and Seer's Huts; zone object overrides later;
+  - **RMG-20** ground clutter: yes, in the view only, with a setting to turn it off;
+  - **RMG-21** `count` stays beside `density`, exactly one per band, so user templates still load;
+  - **RMG-22** the four new templates: Three Crowns, Six Banners, Frostheart and Deep Roots.
+- The plan's steps follow from these: step 5 (the monster strength) and the Seer's Huts of step 4 are no longer optional.

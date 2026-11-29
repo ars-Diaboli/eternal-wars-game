@@ -82,7 +82,7 @@ internal sealed class HeroGearSection : HeroSection
     public VBoxContainer Relics { get; } = new();
 
     /// <summary>Takes off everything worn into the backpack (<see cref="UnequipAllCommand"/>).</summary>
-    public Button TakeOffAll { get; } = new() { Text = "Take off all" };
+    public Button TakeOffAll { get; } = new Button { Text = "Take off all" }.WithIcon(UiIcon.TakeOffAll, keepText: true);
 
     /// <summary>The exchange's other hero's gear (ADR-407): picks and drags cross to it, and the hover badges give to it. Null on the hero screen.</summary>
     public HeroGearSection? Partner { get; set; }
@@ -464,7 +464,7 @@ internal sealed class HeroGearSection : HeroSection
             var bonus = ArtifactBonuses.Of(artifacts.EffectsOf(relic)).Describe(state.Spells);
             if (has.Contains(id))
             {
-                var apart = new Button { Text = "Take apart", TooltipText = $"Take {relic.Name} apart into its pieces" };
+                var apart = new Button { Text = "Take apart", TooltipText = $"Take {relic.Name} apart into its pieces" }.WithIcon(UiIcon.TakeApart, keepText: true);
                 apart.Pressed += () =>
                 {
                     Unpick(); // the backpack's places move
@@ -475,7 +475,7 @@ internal sealed class HeroGearSection : HeroSection
             else if (relic.Pieces.Any(has.Contains))
             {
                 var pieces = relic.Pieces.Select(p => $"{artifacts.Get(p).Name}: {(hero.Artifacts.IsWorn(p) ? "worn" : has.Contains(p) ? "carried" : "missing")}");
-                var join = ready.Contains(id) ? new Button { Text = "Join", TooltipText = $"Assemble {relic.Name} from its worn pieces" } : null;
+                var join = ready.Contains(id) ? new Button { Text = "Join", TooltipText = $"Assemble {relic.Name} from its worn pieces" }.WithIcon(UiIcon.Join, keepText: true) : null;
                 if (join is not null)
                 {
                     join.Pressed += () =>

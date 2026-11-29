@@ -32,6 +32,8 @@ public sealed class GeneratedMap
     private readonly HashSet<MapPosition> _roads = [];
     private readonly HashSet<MapPosition> _rivers = [];
     private readonly HashSet<MapPosition> _reserved = [];
+    private readonly HashSet<MapPosition> _paths = [];
+    private readonly HashSet<MapPosition> _clearings = [];
     private readonly Dictionary<MapObjectId, int> _treasureValues = [];
     private int _nextId = 1;
 
@@ -91,11 +93,28 @@ public sealed class GeneratedMap
     internal bool IsOccupied(MapPosition position) => _occupied.ContainsKey(position);
 
     /// <summary>
-    /// Whether the object's blocked and visit cells all fall on free tiles off the passages (stage 3) and the roads (stage 5), so nothing placed
-    /// later blocks a way between zones or stands on a road.
+    /// Whether the object's blocked and visit cells all fall on free tiles off the passages (stage 3), the roads (stage 5) and the free paths
+    /// (stage 5c), so nothing placed later blocks a way between zones or stands on a road or path.
     /// </summary>
     public bool Fits(MapObjectDefinition definition, MapPosition topLeft) =>
-        definition.Footprint.OccupiedCells.All(c => IsFree(topLeft.Offset(c.Dx, c.Dy)) && !_roads.Contains(topLeft.Offset(c.Dx, c.Dy)) && !_reserved.Contains(topLeft.Offset(c.Dx, c.Dy)));
+        definition.Footprint.OccupiedCells.All(c => IsOpen(topLeft.Offset(c.Dx, c.Dy)));
+
+    /// <summary>Whether the tile is free (<see cref="IsFree"/>) and no passage, road or free path takes it.</summary>
+    internal bool IsOpen(MapPosition position) =>
+        IsFree(position) && !_roads.Contains(position) && !_reserved.Contains(position) && !_paths.Contains(position);
+
+    /// <summary>The tiles the passages of the connections opened (stage 3).</summary>
+    public IReadOnlyCollection<MapPosition> PassageTiles => _reserved;
+
+    /// <summary>The free paths of the zones (stage 5c, <see cref="ZonePaths"/>): later objects keep off them and scenery never fills them.</summary>
+    public IReadOnlyCollection<MapPosition> Paths => _paths;
+
+    internal void AddPath(MapPosition position) => _paths.Add(position);
+
+    /// <summary>The open ground kept around the towns (stage 4): scenery never fills it.</summary>
+    public IReadOnlyCollection<MapPosition> Clearings => _clearings;
+
+    internal void AddClearing(MapPosition position) => _clearings.Add(position);
 
     /// <summary>The tiles the road stage painted.</summary>
     public IReadOnlyCollection<MapPosition> Roads => _roads;

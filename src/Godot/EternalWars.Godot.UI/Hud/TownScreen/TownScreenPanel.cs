@@ -81,7 +81,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private readonly Label _date = new() { ThemeTypeVariation = UiTheme.QuietLabel };
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(300, 0) };
     private readonly Button _upgradeAll = new() { Text = "Upgrade all" };
-    private readonly Button _swap = new() { Text = "Swap" };
+    private readonly Button _swap = new Button { Text = "Swap" }.WithIcon(UiIcon.Swap, keepText: true);
     private readonly Button _exchange = new() { Text = "Exchange" };
     private readonly ColorRect _dim = new() { Color = new Color(0, 0, 0, 0.5f), MouseFilter = MouseFilterEnum.Stop, Visible = false };
     private readonly CenterContainer _windowHost = new() { MouseFilter = MouseFilterEnum.Ignore };

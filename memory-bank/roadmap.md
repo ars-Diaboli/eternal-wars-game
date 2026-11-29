@@ -329,12 +329,12 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
   panels, the spine greyed by `ArmyArrangementPreview` and `ExchangeTransferPreview`, `ExchangeScreenKeys`, the hover badges, Revert; the
   town screen's Exchange; `game-exchange`, `game-town-exchange`)
 - [ ] Step 5: checked at every size, mirrored, high contrast, controller and LAN; the docs
-- [ ] Step 6: the button icons still missing (swap, the strip's, dismiss hero, sort, take off all, join, take apart, open), the sounds and the slot flash (the artifact icons, slot glyphs and silhouette are in)
+- [ ] Step 6: the sounds and the slot flash (the button icons of [icon-prompts.md](../docs/content/prompts/icon-prompts.md) sheets 35–37, the artifact icons, slot glyphs and silhouette are in)
 
-### Random map density ([plan](../docs/papers/map-density-plan.md#plan), RMG-14 … RMG-22 open)
-- [ ] Step 0: the owner's answers to RMG-14 … RMG-22
-- [ ] Step 1: density measures (`MapDensity`, `sim density`, the Seeds tab) and today's baseline
-- [ ] Step 2: free paths, obstacle fill and large scenery (`ZonePaths`, `ObstacleFiller`)
+### Random map density ([plan](../docs/papers/map-density-plan.md#plan), ADR-417)
+- [x] Step 0: the owner's answers to RMG-14 … RMG-22: every recommendation (ADR-417, 2026-11-29)
+- [x] Step 1: density measures (`MapDensity`, `sim density`, the Seeds tab) and today's baseline (2026-11-29)
+- [x] Step 2: free paths, obstacle fill and large scenery (`ZonePaths`, `ObstacleFiller`, ADR-416; 2026-11-29)
 - [ ] Step 3: treasure density, piles and guards (template format v11)
 - [ ] Step 4: new object families (map dwellings, spell boxes, signs; Seer's Huts)
 - [ ] Step 5: the map's monster strength on the new-game screen

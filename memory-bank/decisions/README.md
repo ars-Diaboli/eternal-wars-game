@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-416**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-418**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -18,7 +18,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 17 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas. | 9 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 24 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 48 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 50 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 16 |
 | [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry. | 137 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 21 |
@@ -183,7 +183,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [154](presentation.md#adr-154-right-click-information-windows-and-detailed-tooltips-adr-118-ui-3-cd-adr-125-2026-11-09) | presentation | Right-click information windows and "Detailed tooltips" (ADR-118 UI-3 c–d, ADR-125, 2026-11-09) | implemented |
 | [155](combat.md#adr-155-drag-and-drop-in-the-deployment-step-adr-072-adr-076-2026-11-09) | combat | Drag and drop in the deployment step (ADR-072, ADR-076, 2026-11-09) | implemented |
 | [156](presentation.md#adr-156-the-configurable-layout-and-the-layout-tab-adr-118-ui-3-2026-11-09) | presentation | The configurable layout and the "Layout" tab (ADR-118 UI-3, 2026-11-09) | implemented; partly superseded |
-| [157](random-maps-and-editor.md#adr-157-more-scenery-on-random-maps-denser-by-terrain-adr-077-2026-11-09) | random-maps-and-editor | More scenery on random maps, denser by terrain (ADR-077, 2026-11-09) | implemented |
+| [157](random-maps-and-editor.md#adr-157-more-scenery-on-random-maps-denser-by-terrain-adr-077-2026-11-09) | random-maps-and-editor | More scenery on random maps, denser by terrain (ADR-077, 2026-11-09) | implemented; partly superseded by ADR-416 |
 | [158](game-modes.md#adr-158-the-arenas-core-rules-adr-097-adr-100-arn-1-arn-2-2026-11-09) | game-modes | The arena's core rules (ADR-097, ADR-100, ARN-1, ARN-2, 2026-11-09) | implemented |
 | [159](game-modes.md#adr-159-the-arena-in-the-game-app-adr-097-adr-100-adr-158-arn-1-2026-11-09) | game-modes | The arena in the game app (ADR-097, ADR-100, ADR-158, ARN-1, 2026-11-09) | implemented |
 | [160](ai.md#adr-160-the-adventure-ai-on-an-arena-maps-preparation-day-adr-097-adr-158-2026-11-09) | ai | The adventure AI on an arena map's preparation day (ADR-097, ADR-158, 2026-11-09) | implemented |
@@ -442,3 +442,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [413](heroes.md#adr-413-dungeon-heroes-troglodytes-as-eyeless-cave-folk-male-minotaurs-four-women-owner-adr-305-2026-11-28) | heroes | Dungeon heroes: troglodytes as eyeless cave-folk, male minotaurs, four women (owner, ADR-305, 2026-11-28) | accepted |
 | [414](artifacts.md#adr-414-the-angelic-alliance-of-five-pieces-a-helm-and-a-breastplate-owner-adr-108-adr-121-2026-11-29) | artifacts | The Angelic Alliance of five pieces: a helm and a breastplate (owner, ADR-108, ADR-121, 2026-11-29) | implemented |
 | [415](presentation.md#adr-415-a-terrain-picture-repeats-every-8-tiles-on-the-adventure-map-owner-adr-212-adr-244-2026-11-29) | presentation | A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29) | implemented |
+| [416](random-maps-and-editor.md#adr-416-free-paths-obstacle-fill-and-large-scenery-on-random-maps-adr-157-2026-11-29) | random-maps-and-editor | Free paths, obstacle fill and large scenery on random maps (ADR-157, 2026-11-29) | implemented |
+| [417](random-maps-and-editor.md#adr-417-random-map-density-the-owners-answers-to-rmg-14--rmg-22-owner-2026-11-29) | random-maps-and-editor | Random map density: the owner's answers to RMG-14 … RMG-22 (owner, 2026-11-29) | accepted |

@@ -11,7 +11,7 @@ public sealed record GenerationResult(GeneratedMap Map, int Attempt, ulong Attem
 
 /// <summary>
 /// The generator's entry point (ADR-064): runs the stages in order on one seed. <see cref="Generate"/> makes the map (layout, terrain, connections,
-/// towns and mines, roads, treasure, the ground's height); <see cref="GenerateBest"/> retries on problems (RMG-5); <see cref="Build"/> also assembles the scenario for the
+/// towns and mines, roads, free paths, treasure, the scenery that fills the rest, the ground's height); <see cref="GenerateBest"/> retries on problems (RMG-5); <see cref="Build"/> also assembles the scenario for the
 /// players set up at game start, whose towns are an input so their start zones are painted native (RMG-7). Every stage takes its tables (objects,
 /// terrain, creatures, artifacts, heroes, buildings) from the <see cref="ContentCatalogs"/> it is given, the built-in tables when left out.
 /// </summary>
@@ -21,7 +21,7 @@ public static class MapGenerator
     /// Bumped whenever a change makes a template, size, players and seed give another map; saved with generated games and shown with the seed, so a
     /// shared seed from another version can be warned about.
     /// </summary>
-    public const int Version = 16;
+    public const int Version = 17;
 
     /// <summary>How many seeds <see cref="GenerateBest"/> tries: the seed, then sub-seeds of it.</summary>
     public const int Attempts = 10;
@@ -35,7 +35,6 @@ public static class MapGenerator
         var layout = ZoneLayouter.Layout(template, size, seed, strategy, content);
         var terrain = TerrainPainter.Paint(template, layout, seed, startTowns, content);
         var map = GeneratedMap.From(terrain, content);
-        SceneryPlacer.Place(map, terrain.Obstacles, seed);
         var present = ConnectionPlacer.Present(template, seed);
         foreach (var (from, to) in layout.UnmetConnections.Where(u => template.Connections.Where((c, i) => present[i]).Any(c => (c.From, c.To) == u || (c.To, c.From) == u)))
         {
@@ -46,10 +45,13 @@ public static class MapGenerator
         SettlementPlacer.Place(template, map, seed, startTowns);
         RoadPlacer.Place(template, map);
         RiverPlacer.Place(template, map, seed);
+        ZonePaths.Lay(template, map, seed);
         TreasurePlacer.Place(template, map, seed);
         TreasurePlacer.PlaceObelisks(template, map, seed);
+        ZonePaths.Join(template, map);
+        ObstacleFiller.Fill(template, map, seed);
 
-        // The ground's height last, from the final terrain (the passages and scenery change it), then levelled under the objects (ADR-182).
+        // The ground's height last, from the final terrain (the passages change it), then levelled under the objects (ADR-182).
         ReliefPainter.Paint(map.Map, seed, p => layout.ZoneAt(p.X, p.Y, p.Level));
         ReliefShaper.Level(map.Map, map.Objects);
         map.Fairness = MapFairness.Check(template, map);

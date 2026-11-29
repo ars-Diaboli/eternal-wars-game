@@ -162,6 +162,24 @@ public enum UiIcon
     TemplateTab,
     SampleMaps,
     Find,
+
+    // The hero and exchange screens' buttons (icon-prompts.md sheets 35–37): the action strip, the spine's swap, the hero's and its gear's.
+    Split,
+    SplitOne,
+    Spread,
+    Singles,
+    Gather,
+    Send,
+    SendAll,
+    GiveAll,
+    Swap,
+    Dismiss,
+    DismissHero,
+    Sort,
+    TakeOffAll,
+    Join,
+    TakeApart,
+    LevelUpOpen,
 }
 
 /// <summary>

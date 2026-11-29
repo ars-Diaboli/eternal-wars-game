@@ -293,14 +293,17 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
 
 ### Random map generation (ADR-064)
 - `MapGenerator.Generate` runs static stages in order on a `GeneratedMap`: `ZoneLayouter` → `TerrainPainter` →
-  `SceneryPlacer` → `ConnectionPlacer` (+ `GuardPicker`) → `SettlementPlacer` → `RoadPlacer` → `RiverPlacer` →
-  `TreasurePlacer`. Each stage draws from its own `SeedStreams` stream: same inputs → same map on every platform.
+  `ConnectionPlacer` (+ `GuardPicker`) → `SettlementPlacer` → `RoadPlacer` → `RiverPlacer` → `ZonePaths.Lay` →
+  `TreasurePlacer` → `ZonePaths.Join` → `ObstacleFiller` (with `SceneryPlacer` as its piece picker). Each stage draws from its own
+  `SeedStreams` stream: same inputs → same map on every platform. `GeneratedMap` keeps what the stages reserve: passages, roads, free
+  paths and towns' clearings.
 - The stages take every table (objects, terrain, creatures, artifacts) from the `ContentCatalogs` the generator was given,
   which `GeneratedMap.Content` carries; none uses a built-in table directly. The scenario's game gets the same record.
 - `ScenarioAssembler.Build` / `MapGenerator.Build` produce the scenario `GameState` (`PlayerSetup`); Core.Generation
   cannot see `MapDocument`. The editor uses `EditorMapGenerator.Generate`; `MapConverter.ToDocument` saves a map.
 - Templates: model `MapTemplate` (Core.Generation), file `*.ewtemplate.json` via `TemplateSerializer` /
-  `BuiltInTemplates` (Core.Data), `TemplateValidator` (errors, fairness), `MapFairness`. `TemplateEditorSession`
+  `BuiltInTemplates` (Core.Data), `TemplateValidator` (errors, fairness), `MapFairness`, `MapDensity` (how full each zone is, for
+  Generate many and `sim density`). `TemplateEditorSession`
   edits a template, one undo step a change (an `UndoHistory` of whole templates, `IUndoSession` like the map's session), and publishes
   `TemplateChanged`, `UndoHistoryChanged` and `UnsavedWorkChanged`. The graph's geometry (snap, align, spread) is `TemplateGraph` and
   its clipboard `TemplateFragment`, the mirror tools' rules `TemplateMirrors` and the zone presets `ZonePresets`

@@ -1,7 +1,7 @@
 # Icon prompts (for an image-generating model)
 
 Prompts for the **UI icons** (ADR-116, ADR-204, ADR-312): resources, primary stats, skills, magic schools, war machines, adventure-map
-and battle actions, plain icon buttons, the faction heraldry and the five difficulty levels. Every icon but the heraldry is **aluminium**:
+and battle actions, plain icon buttons (the hero and exchange screens' too), the faction heraldry and the five difficulty levels. Every icon but the heraldry is **aluminium**:
 pale satin metal with a fine grainy texture and worn edges, light grey to near-white, in a thick dark outline, made to sit on the game's
 near-black panels with their grey rims (ADR-311).
 They are generated as **sheets of 4 (2 × 2) or 6 (2 × 3)**, the shapes the image model handles best, or 8 (2 × 4) for the action grid,
@@ -94,7 +94,7 @@ pixel art, blurry, cropped subject, subjects touching or overlapping, two subjec
 |---|---|---|---|
 | **A · Objects** | small objects cast in aluminium, three-quarter view | the resource bar, trade and cost lists, the army row's machines, the difficulty row; 24–64 px | 1, 7, 29 |
 | **B · Glyphs** | bold symbols in aluminium relief, flat front view | the hero card's and hero screen's stats, the battle stack panel's numbers, skill and spell rows, the action grid, the battle bar, the adventure HUD's marks; 24–48 px | 2–6, 8–15, 17, 18, 30, 32–34 |
-| **C · Plain** | the simplest aluminium symbols, which the theme tints | buttons, the replay bar; 20–32 px | 19–22, 31 |
+| **C · Plain** | the simplest aluminium symbols, which the theme tints | buttons, the replay bar, the hero and exchange screens' buttons; 20–32 px | 19–22, 31, 35–37 |
 | **Heraldry** | faction crests in colour, and their one-colour charges | town and player panels, flags and banners; 24–128 px | 23–28 |
 
 ## Adventure map HUD
@@ -925,6 +925,110 @@ cell 3
 | 3 | `icon_button_settings` |
 | 4 | `icon_button_lock` |
 | 5 | `icon_button_unlock` |
+
+## Hero and exchange screens
+
+The buttons of the hero screen, the exchange screen and the action strip of the [hero screen plan](../../papers/hero-screen-plan.md)
+(step 6): tier C's plain symbols, so they match sheets 19–22 and the theme tints them. Generated and cut into `textures/ui/icons/` under
+the game's names (`split_one.png` for `icon_army_split-one`; see its CREDITS.md). The plan's other buttons use icons
+that exist: give right and left the arrows (sheet 20), revert the undo (sheet 21), filter and the backpack's pages the editor's.
+
+### 35 · Army: arranging stacks (2 × 3) — the action strip of the town, hero and exchange screens
+
+**Prompt** · 1536 × 1024 · negative `NEG-ALU`
+
+```text
+Game UI button symbol sheet of aluminium glyphs in a realistic painterly dark-fantasy style: each symbol one bold, simple shape seen
+flat from the front, solid cast aluminium, light satin metal with a fine grainy bead-blasted texture and a soft bevel, light silvery
+grey faces, near-white on its upper left edges and soft cool grey on its lower right, soft low-contrast reflections, no other colour, no
+glow, a thick near-black outline and a thin white edge just inside it, no engraving, no ornament, the same stroke weight on every
+symbol, readable at 20 px. Not a photograph, not a plastic CGI render, no pixel art. 6 separate icons arranged in a grid of 3 columns
+and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same
+light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background,
+PNG with alpha. The icons, top row left to right, then bottom row: (every counter below is a flat round disc seen slightly from the
+front, so a pile of them reads as a stack of coins without any marking) 1 a pile of four counters cut in two: the lower two stay, the
+upper two lifted off and set down to the right, a clear gap between the two piles; 2 a pile of three counters on the left and one single
+counter standing apart on the right; 3 three short piles of two counters each, side by side, all the same height; 4 four single counters
+in a row, evenly spaced; 5 one tall pile of four counters in the middle and a short thick arrowhead on each side of it, both pointing in
+at the pile; 6 a second take of cell 5
+```
+
+| # | File |
+|---|---|
+| 1 | `icon_army_split` |
+| 2 | `icon_army_split-one` |
+| 3 | `icon_army_spread` |
+| 4 | `icon_army_singles` |
+| 5 | `icon_army_gather` |
+
+The strip's buttons that rearrange one army (hero-screen-plan.md, Army shortcuts): Split, One, Spread, Singles and Gather. The counters
+stand for a creature stack on sheets 35 and 36, so the buttons read as one family.
+
+### 36 · Army: between armies, and dismissing (2 × 3) — the action strip, the exchange screen's spine, the hero screen's title row
+
+**Prompt** · 1536 × 1024 · negative `NEG-ALU`
+
+```text
+Game UI button symbol sheet of aluminium glyphs in a realistic painterly dark-fantasy style: each symbol one bold, simple shape seen
+flat from the front, solid cast aluminium, light satin metal with a fine grainy bead-blasted texture and a soft bevel, light silvery
+grey faces, near-white on its upper left edges and soft cool grey on its lower right, soft low-contrast reflections, no other colour, no
+glow, a thick near-black outline and a thin white edge just inside it, no engraving, no ornament, the same stroke weight on every
+symbol, readable at 20 px. Not a photograph, not a plastic CGI render, no pixel art. 6 separate icons arranged in a grid of 3 columns
+and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same
+light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background,
+PNG with alpha. The icons, top row left to right, then bottom row: (every counter below is a flat round disc seen slightly from the
+front, so a pile of them reads as a stack of coins without any marking) 1 one counter on the left and a thick arrow to its right
+pointing right, a short shaft and a wide triangular head; 2 a pile of three counters on the left and two thick chevrons to its right,
+one close behind the other, pointing right; 3 three short piles of two counters side by side, and under them one long thick arrow
+pointing right across their whole width; 4 two thick arrows, one above the other: the upper pointing right, the lower pointing left; 5 a
+pile of three counters crossed by one thick straight stroke from top left to bottom right; 6 a plain closed great helm seen from the
+front, one narrow eye slit, crossed by the same thick stroke from top left to bottom right
+```
+
+| # | File |
+|---|---|
+| 1 | `icon_army_send` |
+| 2 | `icon_army_send-all` |
+| 3 | `icon_army_give-all` |
+| 4 | `icon_army_swap` |
+| 5 | `icon_army_dismiss` |
+| 6 | `icon_hero_dismiss` |
+
+Send (the stack) and Send all of this kind go to the other army; Give the whole army and Swap the armies are the exchange screen's
+spine; Dismiss removes the picked stack (the strip's, the Delete key), Dismiss hero the shown hero (the title row, ADR-407). Both
+dismissals share sheet 19's cancel stroke, so the player sees that something is let go.
+
+### 37 · Hero: artifacts and level-ups (2 × 3) — the hero and exchange screens
+
+**Prompt** · 1536 × 1024 · negative `NEG-ALU`
+
+```text
+Game UI button symbol sheet of aluminium glyphs in a realistic painterly dark-fantasy style: each symbol one bold, simple shape seen
+flat from the front, solid cast aluminium, light satin metal with a fine grainy bead-blasted texture and a soft bevel, light silvery
+grey faces, near-white on its upper left edges and soft cool grey on its lower right, soft low-contrast reflections, no other colour, no
+glow, a thick near-black outline and a thin white edge just inside it, no engraving, no ornament, the same stroke weight on every
+symbol, readable at 20 px. Not a photograph, not a plastic CGI render, no pixel art. 6 separate icons arranged in a grid of 3 columns
+and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same
+light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background,
+PNG with alpha. The icons, top row left to right, then bottom row: 1 three thick horizontal bars stacked with even gaps, the top one
+longest and each one below it shorter, all aligned on the left, a short thick arrow pointing down at their right; 2 a plain breastplate
+seen from the front and a thick arrow at its lower right pointing down and out to the right, away from it; 3 a round medallion made of
+two halves meeting at a straight vertical seam, a short thick arrowhead on each outer side pointing in at the seam; 4 the same two
+halves pulled apart, a clear gap between them, a short thick arrowhead on each outer side pointing outward; 5 a five-pointed star with a
+thick chevron above it pointing up; 6 a second take of cell 3
+```
+
+| # | File |
+|---|---|
+| 1 | `icon_backpack_sort` |
+| 2 | `icon_artifact_take-off-all` |
+| 3 | `icon_artifact_join` |
+| 4 | `icon_artifact_take-apart` |
+| 5 | `icon_level-up_open` |
+
+Sort orders the backpack; Take off all moves every worn artifact to the backpack; Join assembles a relic from its pieces and Take apart
+splits it again (ADR-414); Open shows a waiting level-up's choice. Sort's bars of falling length stay apart from the menu's three equal
+bars (sheet 33).
 
 ## New game
 

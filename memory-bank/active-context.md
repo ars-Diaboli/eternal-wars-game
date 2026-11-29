@@ -9,11 +9,25 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
-- Random map density planned ([map-density-plan.md](../docs/papers/map-density-plan.md), 2026-11-29): generated zones are about 85 % open
-  ground with 0.7–1.0 objects per 100 tiles (a quarter to a third of them obelisks), against roughly 5–8 and 40–60 % obstacles on a HoMM3 map.
+- The hero and exchange screens' button icons (hero screen plan step 6, 2026-11-29): sheets 35–37 of icon-prompts.md written, generated
+  by the owner and cut into `textures/ui/icons/` (`UiIcon.Split` … `LevelUpOpen`): the action strip's eight buttons, the spine's swaps,
+  the town's Swap, Dismiss hero, the backpack's Sort, Take off all, Join, Take apart and the level-up's Open; give all waits.
+- Random map density step 2 (ADR-416, 2026-11-29; generator version 17): scenery comes last and fills a share of each zone's ground off
+  free paths (`ZonePaths`: passages and waypoints joined by a spanning tree with some loops, every entrance a spur), towns'
+  clearings, passages and rivers (`ObstacleFiller`): the obstacle density is that share, 30 / 52.5 / 72.5 %, large pieces first; mirrored
+  zones copy the first zone's pieces, turned. Nine large scenery kinds (mountains, forests, lakes, craters, volcanoes, ice ridges, dunes,
+  cave pillars, mires) as coloured blocks. Shipped templates (all sparse) now have about 30 % of their fillable ground under scenery,
+  was 2–3 %.
+- Random map density step 1 (2026-11-29): `MapDensity` (Core.Generation) measures each zone of a map: fillable ground (open, not taken
+  by another object, a guard or a road; the roads stand in for step 2's paths), its share under scenery, scenery pieces, objects, obelisks
+  and guards per 100 tiles, and the mean walk to an object. `TemplateBatch` measures every map; the Seeds tab has a table per zone and a
+  line per card; `sim density <template|all> [--markdown]`. The baseline over the eight shipped templates is in the plan's Study.
+- Random map density planned ([map-density-plan.md](../docs/papers/map-density-plan.md), 2026-11-29): generated zones are about 85 %
+  fillable ground with 2–3 % of it under scenery and 0.2–1.0 objects per 100 tiles besides 25 obelisks a map, against roughly 5–8 and
+  40–60 % obstacles on a HoMM3 map.
   The plan: free paths with the rest filled by obstacles (large scenery first), treasure bands by density with piles behind one guard
   (template format v11), map dwellings and spell boxes, the map's monster strength, ground clutter in the view, and four new
-  non-mirrored templates. Waiting for the owner's answers to RMG-14 … RMG-22.
+  non-mirrored templates. The owner took every recommendation of RMG-14 … RMG-22 (ADR-417).
 - The days a move takes drawn on the route cursors (ADR-204, 2026-11-29): from the 2nd day on a badge of light digits on a dark plate at
   the cursor's bottom right (`DaysBadge` in Core.Domain, painted by `GameCursors`; up to 99).
 - Terrain pictures repeat every 8 tiles on the adventure map, was 16 (ADR-415, 2026-11-29): smaller, more detailed ground.

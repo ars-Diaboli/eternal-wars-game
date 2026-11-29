@@ -20,6 +20,7 @@ namespace EternalWars.Core.Generation;
 /// (<see cref="ZoneGuards.MineGuardValue"/>) unless <see cref="TemplateZone.MineGuards"/> says otherwise or it is a start zone.</item>
 /// <item><b>Piles</b>: <see cref="TemplateZone.ExtraPiles"/> resource piles (mostly gold, then lumber and ore, rarely the rare resources), unguarded; their amounts are rolled when the game starts.</item>
 /// </list>
+/// Every town gets a <b>clearing</b> (ADR-416): the zone's tiles within <see cref="ClearingWidth"/> of its cells, which scenery never fills.
 /// Everything stands on free ground with a free tile all around it, so it cannot block a way; a zone's objects must all be reachable from each other
 /// (a problem is listed otherwise). What cannot be placed is listed in <see cref="GeneratedMap.Problems"/>. Streams: <c>towns</c>, <c>mines</c>, <c>piles</c> per zone.
 /// </summary>
@@ -27,6 +28,9 @@ public static class SettlementPlacer
 {
     /// <summary>A mine in a start zone stands within this many tiles of the zone's town, at most (less in a small zone).</summary>
     public const int StartMineRadius = 14;
+
+    /// <summary>How many tiles of open ground a town keeps around its cells (its clearing; placeholder).</summary>
+    public const int ClearingWidth = 2;
 
     private static readonly (int Dx, int Dy)[] Four = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
@@ -80,6 +84,7 @@ public static class SettlementPlacer
 
             var town = map.Add(new Town(map.NextId(), definition, spot));
             map.AddTown(new GeneratedTown(spec.Owner, zone, town));
+            Clearing(map, town, zone);
             visits.Add(town.VisitPosition);
         }
     }
@@ -102,7 +107,27 @@ public static class SettlementPlacer
             var (second, secondCount) = GuardPicker.Pick(creatures, value / 2, random);
             var town = map.Add(new Town(map.NextId(), definition, spot, garrison: Army.Of(new CreatureStack(first.Id, firstCount), new CreatureStack(second.Id, secondCount))));
             map.AddTown(new GeneratedTown(null, zone, town));
+            Clearing(map, town, zone);
             visits.Add(town.VisitPosition);
+        }
+    }
+
+    /// <summary>The town's clearing: the zone's free tiles within <see cref="ClearingWidth"/> of its cells.</summary>
+    private static void Clearing(GeneratedMap map, Town town, int zone)
+    {
+        foreach (var (cell, _) in town.OccupiedCells())
+        {
+            for (var dy = -ClearingWidth; dy <= ClearingWidth; dy++)
+            {
+                for (var dx = -ClearingWidth; dx <= ClearingWidth; dx++)
+                {
+                    var tile = cell.Offset(dx, dy);
+                    if (map.IsFree(tile) && map.Layout.ZoneAt(tile.X, tile.Y, tile.Level) == zone)
+                    {
+                        map.AddClearing(tile);
+                    }
+                }
+            }
         }
     }
 

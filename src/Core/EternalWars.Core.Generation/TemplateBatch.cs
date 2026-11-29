@@ -6,14 +6,16 @@ namespace EternalWars.Core.Generation;
 /// <summary>
 /// One map of a <see cref="TemplateBatch"/> and its checks, as <c>sim maps</c> makes them (ADR-274): the generator's problems (when every
 /// attempt had some), whether the seed gives the same map twice, the rival start towns a player cannot walk to, and the map validator's
-/// errors; with the fairness measures of every start (<see cref="StartMeasure"/>) and the map, to preview or open.
+/// errors; with the fairness measures of every start (<see cref="StartMeasure"/>), the density of every zone (<see cref="MapDensity"/>) and the
+/// map, to preview or open.
 /// </summary>
 public sealed record BatchMap(
     ulong Seed,
     EditorMap Map,
     bool SameTwice,
     IReadOnlyList<string> Unreachable,
-    IReadOnlyList<string> MapErrors)
+    IReadOnlyList<string> MapErrors,
+    IReadOnlyList<ZoneDensity> Density)
 {
     public int Attempt => Map.Generation.Attempt;
 
@@ -67,8 +69,12 @@ public readonly record struct Spread(double Min, double Mean, double Max)
     }
 }
 
-/// <summary>A batch's numbers: how many maps passed, and the spread over the maps of the attempts and of each measure's imbalance.</summary>
-public sealed record BatchSummary(int Maps, int Passed, Spread Attempts, IReadOnlyDictionary<FairnessMeasure, Spread> Imbalance);
+/// <summary>
+/// A batch's numbers: how many maps passed, and the spread over the maps of the attempts, of each measure's imbalance and of each zone's
+/// density (the whole map last, as <see cref="MapDensity.MapName"/>).
+/// </summary>
+public sealed record BatchSummary(
+    int Maps, int Passed, Spread Attempts, IReadOnlyDictionary<FairnessMeasure, Spread> Imbalance, IReadOnlyList<ZoneDensitySpread> Density);
 
 /// <summary>
 /// "Generate many" in the template editor (ADR-274): the template generated at one size for N seeds (<see cref="DefaultCount"/>, from a first
@@ -108,7 +114,8 @@ public static class TemplateBatch
             .Select(u => $"{u.Player.Name} cannot reach the town of {state.GetPlayer(u.Town.Owner!.Value).Name} at {u.Town.VisitPosition}")
             .ToList();
         var errors = map.Issues.Where(i => i.Severity == IssueSeverity.Error).Select(i => i.Message).ToList();
-        return new BatchMap(seed, map, GameStateDigest.Compute(state) == GameStateDigest.Compute(again.Scenario), unreachable, errors);
+        return new BatchMap(
+            seed, map, GameStateDigest.Compute(state) == GameStateDigest.Compute(again.Scenario), unreachable, errors, MapDensity.Measure(map.Generation.Map));
     }
 
     /// <summary>The seeds of a batch: <paramref name="count"/> from <paramref name="first"/> up (wrapping past the largest).</summary>
@@ -181,6 +188,7 @@ public static class TemplateBatch
             maps.Count,
             maps.Count(m => m.Passed),
             Spread.Of(maps.Select(m => (double)m.Attempt)),
-            Enum.GetValues<FairnessMeasure>().ToDictionary(m => m, m => Spread.Of(maps.Select(b => b.Imbalance(m)))));
+            Enum.GetValues<FairnessMeasure>().ToDictionary(m => m, m => Spread.Of(maps.Select(b => b.Imbalance(m)))),
+            MapDensity.SpreadAndTotal([.. maps.Select(m => m.Density)]));
     }
 }

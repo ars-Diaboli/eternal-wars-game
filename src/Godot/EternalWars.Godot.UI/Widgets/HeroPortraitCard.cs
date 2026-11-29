@@ -36,7 +36,7 @@ public partial class HeroPortraitCard : BoxContainer
     private readonly HFlowContainer _spirits = new();
     private readonly HBoxContainer _levelUps = new();
     private readonly Label _levelUpText = new();
-    private readonly Button _open = new() { Text = "Open", TooltipText = "Choose the skills of the levels gained" };
+    private readonly Button _open = new Button { Text = "Open", TooltipText = "Choose the skills of the levels gained" }.WithIcon(UiIcon.LevelUpOpen, keepText: true);
     private HeroId? _hero;
 
     /// <param name="compact">The exchange screen's smaller card; else the hero screen's.</param>

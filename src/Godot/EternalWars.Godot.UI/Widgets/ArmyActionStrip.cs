@@ -12,14 +12,14 @@ namespace EternalWars.Godot.UI.Widgets;
 public partial class ArmyActionStrip : HFlowContainer
 {
     private readonly ArmyBarGroup _group;
-    private readonly Button _split = new() { Text = "Split" };
-    private readonly Button _one = new() { Text = "One" };
-    private readonly Button _spread = new() { Text = "Spread" };
-    private readonly Button _singles = new() { Text = "Singles" };
-    private readonly Button _gather = new() { Text = "Gather" };
-    private readonly Button _send = new() { Text = "Send" };
-    private readonly Button _sendKind = new() { Text = "Send all" };
-    private readonly Button _dismiss = new() { Text = "Dismiss" };
+    private readonly Button _split = new Button { Text = "Split" }.WithIcon(UiIcon.Split, keepText: true);
+    private readonly Button _one = new Button { Text = "One" }.WithIcon(UiIcon.SplitOne, keepText: true);
+    private readonly Button _spread = new Button { Text = "Spread" }.WithIcon(UiIcon.Spread, keepText: true);
+    private readonly Button _singles = new Button { Text = "Singles" }.WithIcon(UiIcon.Singles, keepText: true);
+    private readonly Button _gather = new Button { Text = "Gather" }.WithIcon(UiIcon.Gather, keepText: true);
+    private readonly Button _send = new Button { Text = "Send" }.WithIcon(UiIcon.Send, keepText: true);
+    private readonly Button _sendKind = new Button { Text = "Send all" }.WithIcon(UiIcon.SendAll, keepText: true);
+    private readonly Button _dismiss = new Button { Text = "Dismiss" }.WithIcon(UiIcon.Dismiss, keepText: true);
 
     public ArmyActionStrip(ArmyBarGroup group)
     {

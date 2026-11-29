@@ -39,7 +39,7 @@ public readonly record struct ModelPart(ModelShape Shape, Vector3 Size, Vector3 
 
 /// <summary>
 /// The stand-in model of a map object until its art exists: a low block on every blocked tile, a lighter plate or block on the
-/// entrance, and for the quest objects (EVT-5) a shape that tells them apart: a Seer's Hut gets a pointed roof with a lamp, a Quest
+/// entrance; the large scenery (ADR-416) gets its kind's colour and height (<see cref="LargeLook"/>); and for the quest objects (EVT-5) a shape that tells them apart: a Seer's Hut gets a pointed roof with a lamp, a Quest
 /// Guard is a standing figure with a spear, a Quest Gate two posts and a lintel. The map draws it (<see cref="MapObjectsView"/>) and the
 /// editor's thumbnails are rendered from it (ADR-254), so the two show the same thing.
 /// </summary>
@@ -49,11 +49,16 @@ public static class PlaceholderModel
     public static IReadOnlyList<ModelPart> Of(MapObjectDefinition definition, Footprint footprint)
     {
         var color = definition.Colour is { } colour ? Palette.ForColour(colour) : Palette.ForObject(definition.Kind);
+        var large = LargeLook(definition);
         var parts = new List<ModelPart>();
         foreach (var (dx, dy, cell) in footprint.OccupiedCells)
         {
             var at = new Vector3(dx, 0, dy) * MapSpace.TileSize;
-            if (cell == FootprintCell.Blocked)
+            if (cell == FootprintCell.Blocked && large is var (tint, high))
+            {
+                parts.Add(new ModelPart(ModelShape.Box, new Vector3(0.95f, high, 0.95f), at + (Vector3.Up * high / 2), tint, (dx, dy)));
+            }
+            else if (cell == FootprintCell.Blocked)
             {
                 parts.Add(new ModelPart(ModelShape.Box, new Vector3(0.9f, 0.5f, 0.9f), at + (Vector3.Up * 0.25f), color, (dx, dy)));
             }
@@ -92,6 +97,22 @@ public static class PlaceholderModel
 
         return parts;
     }
+
+    /// <summary>The large scenery kinds' stand-in look (ADR-416): their colour and the height of the block on each cell; null for anything else.</summary>
+    public static (Color Color, float Height)? LargeLook(MapObjectDefinition definition) =>
+        definition.Kind != MapObjectKind.Scenery ? null : SceneryTable.KindOf(definition) switch
+        {
+            "mountain" => (new Color(0.50f, 0.44f, 0.38f), 1.4f),
+            "forest" => (new Color(0.16f, 0.36f, 0.16f), 1.0f),
+            "lake" => (new Color(0.22f, 0.42f, 0.70f), 0.08f),
+            "crater" => (new Color(0.30f, 0.26f, 0.22f), 0.15f),
+            "volcano" => (new Color(0.45f, 0.18f, 0.12f), 1.6f),
+            "ice-ridge" => (new Color(0.80f, 0.88f, 0.95f), 0.9f),
+            "dune" => (new Color(0.86f, 0.76f, 0.50f), 0.5f),
+            "pillars" => (new Color(0.45f, 0.42f, 0.48f), 1.5f),
+            "mire" => (new Color(0.30f, 0.34f, 0.18f), 0.12f),
+            _ => null,
+        };
 
     /// <summary>
     /// A name for the model that is the same on every run and changes when any piece does: two definitions drawn alike share it, and a

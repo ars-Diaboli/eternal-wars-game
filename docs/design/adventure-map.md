@@ -283,8 +283,13 @@ Rules: [shared object rules](#shared-object-rules).
 ## Scenery and rivers
 - **Scenery** (MAP-25, `scenery.csv`): static objects with no entrance (rocks, trees, dead trees, ponds, bushes, mushrooms, flowers,
   fissures, mounds, ruins, bones, castle walls; each in two or more sizes). **Every cell blocks.** Castle walls are 1×N straight pieces
-  (horizontal, vertical, both diagonals). Each row lists the terrains it suits; the generator fills obstacle clumps with fitting scenery,
-  mostly trees and rocks: trees in forests, rocks on broken ground, dead trees on blighted land; walls and ruins seldom (ADR-157).
+  (horizontal, vertical, both diagonals). The **large kinds** (ADR-416), each in two or three sizes up to 6×4 and shaped with free cells, not
+  boxes: mountains (rough, highlands, rocky ground, lava, snow, subterranean), forests (grass, forest floor, highlands, snow, swamp), lakes
+  (grass, forest floor, swamp, snow), craters (wasteland, lava, cursed lands, sand), volcanoes (lava), ice ridges (snow, ice), dune
+  ridges (sand, beach), cave pillars (subterranean, rocky ground), mires (swamp); until their art exists they stand as blocks of their
+  kind's colour and height. Each row lists the terrains it suits; the generator fills the ground off its free paths with fitting scenery,
+  the large pieces first ([random maps](random-maps.md#free-paths-and-obstacle-fill)), mostly trees and rocks: trees in forests, rocks
+  on broken ground, dead trees on blighted land; walls and ruins seldom (ADR-157).
 - **Rivers** (MAP-26): a tile overlay, four looks (clear, icy, muddy, lava). **Leaving a river tile costs 25 % more** (Pathfinding does
   not cut it); a road-to-road step is a bridge and ignores it. Caravans ignore rivers.
 

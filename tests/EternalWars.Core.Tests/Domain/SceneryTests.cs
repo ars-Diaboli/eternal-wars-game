@@ -20,7 +20,11 @@ public class SceneryTests
     public void TheTable_HasItsColumns_EveryKindInSeveralSizes_AndNoEntrances()
     {
         Assert.Equal(SceneryTable.Columns, CsvTable.Parse(SceneryTable.EmbeddedTable(), "Scenery", []).Header);
-        string[] kinds = ["rock", "tree", "dead-tree", "pond", "bush", "mushrooms", "flowers", "fissure", "mound", "ruins", "bones", "wall"];
+        string[] kinds =
+        [
+            "rock", "tree", "dead-tree", "pond", "bush", "mushrooms", "flowers", "fissure", "mound", "ruins", "bones", "wall",
+            "mountain", "forest", "lake", "crater", "volcano", "ice-ridge", "dune", "pillars", "mire", // the large kinds (ADR-416)
+        ];
         Assert.Equal(kinds.Order(StringComparer.Ordinal), All.Select(KindOf).Distinct().Order(StringComparer.Ordinal));
         Assert.All(kinds, kind => Assert.True(All.Where(d => KindOf(d) == kind).Select(d => d.Footprint.OccupiedCells.Count).Distinct().Count() >= 2, kind));
         Assert.All(All, d =>
@@ -30,6 +34,20 @@ public class SceneryTests
             Assert.NotEmpty(d.Terrains);
             Assert.All(d.Terrains, t => Assert.True(TerrainCatalog.Default.IsPassable(t), $"{d.Id} on {t}"));
         });
+    }
+
+    [Fact]
+    public void TheLargeKinds_AreShapesNotBoxes_LargeEnoughForTheFillersFirstPass()
+    {
+        string[] large = ["mountain", "forest", "lake", "crater", "volcano", "ice-ridge", "dune", "pillars", "mire"];
+
+        Assert.All(All.Where(d => large.Contains(KindOf(d))), d =>
+        {
+            Assert.True(d.Footprint.OccupiedCells.Count < d.Footprint.Width * d.Footprint.Height, $"{d.Id} is a box");
+            Assert.True(d.Footprint.OccupiedCells.Count >= ObstacleFiller.LargePiece, d.Id);
+        });
+        Assert.Contains(All, d => KindOf(d) == "mountain" && d.Footprint is { Width: 6, Height: 4 });
+        Assert.Equal([TerrainType.Lava], All.Where(d => KindOf(d) == "volcano").SelectMany(d => d.Terrains).Distinct());
     }
 
     [Fact]
@@ -71,7 +89,7 @@ public class SceneryTests
     }
 
     [Fact]
-    public void TheGenerator_TurnsRockClumpsIntoScenery_ForTheGround_TheSameForTheSameSeed()
+    public void TheGenerator_FillsTheGroundWithScenery_ForItsTerrain_TheSameForTheSameSeed()
     {
         var template = BuiltInTemplates.All[0];
         var map = MapGenerator.Generate(template, 72, 3);
@@ -85,17 +103,18 @@ public class SceneryTests
     }
 
     [Theory]
-    [InlineData(TerrainType.ForestFloor, "tree")]
-    [InlineData(TerrainType.Highlands, "rock")]
-    [InlineData(TerrainType.Wasteland, "dead-tree")]
-    public void TheGenerator_FillsAZone_MostlyWithItsTerrainsOwnScenery(TerrainType terrain, string kind)
+    [InlineData(TerrainType.ForestFloor, "tree", "forest")]
+    [InlineData(TerrainType.Highlands, "rock", "mountain")]
+    [InlineData(TerrainType.Wasteland, "dead-tree", "crater")]
+    public void TheGenerator_FillsAZone_MostlyWithItsTerrainsOwnScenery(TerrainType terrain, string kind, string large)
     {
         var template = BuiltInTemplates.Find("duel")!;
         template = template with { Zones = [.. template.Zones.Select(z => z with { Terrains = [terrain] })] };
         var tiles = MapGenerator.Generate(template, 96, 2).Objects.OfType<Scenery>()
             .GroupBy(s => SceneryPlacer.KindOf(s.Definition)).ToDictionary(g => g.Key, g => g.Sum(s => s.Definition.Footprint.OccupiedCells.Count));
 
-        Assert.Equal(kind, tiles.MaxBy(t => t.Value).Key);
+        Assert.Contains(tiles.MaxBy(t => t.Value).Key, new[] { kind, large }); // its own small or large kind (ADR-416)
+        Assert.True(tiles[kind] > tiles.Where(t => t.Key != large).Where(t => t.Key != kind).Max(t => t.Value));
         Assert.True(SceneryPlacer.Weight(kind, terrain) > SceneryPlacer.Weight("wall", terrain));
     }
 }

@@ -437,12 +437,12 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         spine.AddChild(new Label { Text = name, ThemeTypeVariation = UiTheme.QuietLabel, HorizontalAlignment = HorizontalAlignment.Center });
         foreach (var (move, right) in moves)
         {
-            // The arrow icon (a swap's glyph, as the icon sheet has no swap yet) is drawn over the button, whose name is its label (the status
-            // bar's, and the smoke scripts' to press it by).
+            // The arrow or swap icon is drawn over the button, whose name is its label (the status bar's, and the smoke scripts' to press it by).
+            // The give buttons keep the arrows, which show the way the things go.
             var button = new Button { CustomMinimumSize = new Vector2(52, 36), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
             var swap = move is SpineMove.SwapArmies or SpineMove.SwapWorn;
             Control shown;
-            if (!swap && UiIcons.Get(right ? UiIcon.ArrowRight : UiIcon.ArrowLeft, 24) is { } arrow)
+            if (UiIcons.Get(swap ? UiIcon.Swap : right ? UiIcon.ArrowRight : UiIcon.ArrowLeft, 24) is { } arrow)
             {
                 shown = new TextureRect { Texture = arrow, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Ignore };
             }

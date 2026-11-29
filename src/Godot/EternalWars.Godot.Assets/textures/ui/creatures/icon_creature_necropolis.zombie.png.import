@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt4wj0ah7nl5v"
-path="res://.godot/imported/icon_creature_necropolis.zombie.png-69e7c8a88bcf5d9646433b55beb75a38.ctex"
+path="res://.godot/imported/icon_creature_necropolis.zombie.png-ffc9cb73178616e92b43b80746b12e11.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://shared/textures/ui/creatures/icon_creature_necropolis.zombie.png"
-dest_files=["res://.godot/imported/icon_creature_necropolis.zombie.png-69e7c8a88bcf5d9646433b55beb75a38.ctex"]
+dest_files=["res://.godot/imported/icon_creature_necropolis.zombie.png-ffc9cb73178616e92b43b80746b12e11.ctex"]
 
 [params]
 

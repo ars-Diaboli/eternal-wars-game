@@ -31,9 +31,10 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
   - **treasure**: value bands with a count each (e.g. 500–3000 ×9, 3000–6000 ×6, 10000–15000 ×1);
   - **obelisks** (format v9, ADR-140): 0–25, or unset; the unset zones share what is left of the map's 25, split evenly (the first zones
     one more), so by default a map gets 25. None on maps under 24×24 (no Grail fits);
-  - **monster strength**: none, weak, average, strong; **obstacles**: none, sparse, normal, dense (4, 10, 20 clumps per 1000 tiles, each
-    tile weighed by its terrain: forest floor 250 %, highlands 175 %, rough, swamp and rocky ground 150 %, grass, snow and subterranean
-    125 %, dirt, wasteland and cursed lands 100 %, lava 75 %, sand, beach and ice 50 %); allowed terrains (empty = the level's default pool);
+  - **monster strength**: none, weak, average, strong; **obstacles**: none, sparse, normal, dense: the share of the zone's fillable ground
+    the [obstacle fill](#free-paths-and-obstacle-fill) covers with scenery, 0, 30, 52.5 and 72.5 % (ADR-416), each tile weighed by its
+    terrain: forest floor 110 %, highlands 108 %, rough, swamp and rocky ground 105 %, grass, snow and subterranean 103 %, dirt,
+    wasteland and cursed lands 100 %, lava 95 %, sand, beach and ice 90 %; allowed terrains (empty = the level's default pool);
   - `mirror` (below); `graphX` / `graphY` (template editor drawing only).
 - **Connections**:
   - kind: **normal** (one-tile passage guarded by `GuardValue` army power), **wide** (five tiles, unguarded), **gate** (linked two-way gates
@@ -72,19 +73,37 @@ problems, deterministic, starts reachable (a tournament's apart), no map validat
 | Stage | Class | Does |
 |---|---|---|
 | 1 | `ZoneLayouter` | Places zones from the connection graph (Voronoi with area balancing, or rectangles) |
-| 2 | `TerrainPainter` | Terrain per zone, walls between zones, obstacle clumps (more and larger on wooded and broken ground, `SceneryDensity`) |
-| 2b | `SceneryPlacer` | Gives each clump back the ground around it and fills its tiles with fitting [scenery](adventure-map.md#scenery-and-rivers): a kind by weight (trees and rocks most), its largest piece that fits (MAP-25, ADR-157) |
+| 2 | `TerrainPainter` | Terrain per zone, walls between zones |
 | 3 | `ConnectionPlacer` | Passages, their guards (`GuardPicker`), gates and portals |
-| 4 | `SettlementPlacer` | Player towns, neutral towns with garrisons, mines with guards, resource piles |
+| 4 | `SettlementPlacer` | Player towns, neutral towns with garrisons, mines with guards, resource piles; each town's clearing |
 | 5 | `RoadPlacer` | Roads: towns of a zone, passages, gates, the nearest lumber mill and ore mine in zones with a town |
 | 5b | `RiverPlacer` | About half the zones get a river from the foot of one wall to the farthest foot of another, look by terrain (MAP-26) |
-| 6 | `TreasurePlacer` | Treasure by value band; valuable items guarded in Area mode; then the obelisks, unguarded (ADR-140) |
+| 5c | `ZonePaths` | The free paths of each zone (below) |
+| 6 | `TreasurePlacer` | Treasure by value band; valuable items guarded in Area mode; then the obelisks, unguarded (ADR-140); then every entrance gets its spur to a path (`ZonePaths.Join`) |
+| 6b | `ObstacleFiller` | Fills the zone's density's share of what the paths, objects and clearings leave with [scenery](adventure-map.md#scenery-and-rivers) (below) |
 | 7 | `ScenarioAssembler` | Players, owners, picked towns and heroes; empty slots stay neutral |
 | 8 | `MapFairness` | Reachability and fairness (below) |
 
 - **No free-roaming monsters** (RMG-3): monsters guard passages and gates (Classic), mines (their own guard) and treasure (Area, ADR-065).
 - **Roads** (RMG-4): each zone's hub is its first town or its middle; the cheapest way over walkable ground, merging with roads already laid.
-  Later objects keep off roads and passages.
+  Later objects keep off roads, passages and free paths.
+- <a id="free-paths-and-obstacle-fill"></a>**Free paths and obstacle fill** (ADR-416): scenery comes last and fills the ground off a network of free paths, so a dense zone is
+  corridors between obstacles and every object stays reachable.
+  - **Paths** (`ZonePaths`, a zone with obstacles): the nodes are the zone's tile of every passage, the middle of a zone without a town,
+    and waypoints 6, 8 or 10 tiles apart and from every entrance (sparse, normal, dense). A minimum spanning tree joins them by walking
+    cost, plus one in six of the other pairs of nodes whose areas touch, so there are loops; each edge is the cheapest way over open
+    ground, through guards, never through an entrance. Entrances are no nodes, since a visit ends a move and ways must not meet there:
+    each gets a spur to the nearest path (through its guard, if that is the way), the objects already placed at once, the treasure and
+    obelisks after they are placed. Paths are one tile wide; roads are paths two tiles wide. Later objects keep off them.
+  - **Clearings**: the free tiles within 2 of a town's cells stay open.
+  - **Fill** (`ObstacleFiller`): the fillable ground is the zone's open ground that no object, road, path, clearing, passage or river takes.
+    Its share by the obstacle density (above) is filled, never past it: pieces of 6 cells or more until half of it, then any piece, each on a drawn tile
+    as `SceneryPlacer` picks (a kind by weight among those that fit there and suit the ground, trees and rocks most, the terrain's own
+    kind far more; then that kind's largest fitting piece, ADR-157), a single rock where nothing else fits.
+  - **Mirrored zones** (ADR-117): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned to
+    lie as the image; image cells that are not fillable there are covered with what fits and the image is topped up to its own share. The
+    paths choose by the first zone's frame too. A mirrored zone's objects are not always exact images (footprints are not mirrored), so its
+    share filled is the same, its pieces mostly.
 - **Treasure** (RMG-1): each band gives its count of items worth a value drawn in the band.
   - One item in 3 (`TreasurePlacer.SiteOdds`) is a [map object](adventure-map.md#shared-object-rules) worth between half the value and the
     value, drawn by weight from `TreasureSites`: loot (Lean To 600 … Warrior's Tomb 4000), providers 1000–4000, buffs 500 (Stables 1000),
@@ -199,6 +218,13 @@ far apart the starts are (the largest less the smallest, in percent of their mea
 order as they come in, with its verdict, attempt and the three imbalances (the failures in its tooltip); a click puts the map in the
 preview and its seed in the top row. Over the gallery: how many passed, and the smallest, mean and largest of the attempts and of each
 imbalance over the maps.
+
+Each map's **density** is measured too (`MapDensity`), per zone: its tiles; the fillable ground (open ground no other object, guard or
+road takes, and on a generated map no free path, town's clearing, passage or river, as the obstacle fill counts it) in percent of them; the share of that ground under scenery; the scenery pieces; the objects other than scenery, guards and
+obelisks, the obelisks and the guards, with objects and guards per 100 tiles; and the mean walk from an open tile to the nearest object.
+An object counts in the zone of its visit tile. A table between the numbers and the gallery shows each zone, with its obstacle setting,
+and the whole map, as means over the maps (the smallest and largest in each cell's tooltip). Each card adds the map's scenery share and
+its objects and guards per 100 tiles. `sim density` prints the same per template.
 
 **Files** (ADR-269), as for maps: Open and Save as with the file dialog (the user's templates folder first), Save, recent templates
 (Templates menu), an asterisk over unsaved work ("Template*" on the tab), the question before unsaved work is left, an autosave every

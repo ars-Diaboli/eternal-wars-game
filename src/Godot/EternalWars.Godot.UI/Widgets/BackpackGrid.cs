@@ -44,9 +44,17 @@ public partial class BackpackGrid : VBoxContainer
         header.AddThemeConstantOverride("separation", UiSpacing.Gap);
         header.AddChild(_count);
         header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        var sortIcon = UiIcons.Get(UiIcon.Sort); // a drop-down shows its chosen item's icon, so every item has it
         foreach (var sort in Sorts)
         {
-            _sort.AddItem($"Sort: {sort}");
+            if (sortIcon is null)
+            {
+                _sort.AddItem($"Sort: {sort}");
+            }
+            else
+            {
+                _sort.AddIconItem(sortIcon, $"Sort: {sort}");
+            }
         }
 
         _filter.AddItem("All slots");

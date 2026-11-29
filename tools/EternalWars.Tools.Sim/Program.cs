@@ -23,6 +23,7 @@ namespace EternalWars.Tools.Sim;
 /// sim export towns|demo|ember --out map.ewmap.json  (a built-in map saved as a file, for the editor)
 /// sim generate duel|file.ewtemplate.json --out map.ewmap.json [--size N] [--seed 1] [--players N]  (a generated map saved as a file, human players)
 /// sim fairness [--template name] [--seeds 20] [--seed 1] [--size N] [--verbose]  (per start: mines, treasure, guards; fairness problems)
+/// sim density duel|all|file.ewtemplate.json [--size N] [--seeds 20] [--seed 1] [--markdown]  (per zone: fillable and scenery share, objects, guards, walk to an object)
 /// sim selftest                      (CI: determinism and replay round trip)
 /// </code>
 /// Any command takes <c>--creatures path/to/creatures.csv</c> to use an edited creature table without rebuilding; game, maps and selftest take
@@ -116,7 +117,7 @@ public static class Program
 
     private static int Usage()
     {
-        Console.Error.WriteLine("usage: sim battle <army> <army> [--runs N] [--seed S] | record <file> [--days D] [--seed S] | replay <file> | game [--map towns|demo|file | --template T [--size N] [--players N]] [--days D] [--seed S] [--runs N] [--record F] [--difficulty C] [--fog refog] [--profile] [--weight Name=value]... | maps [--template T] [--maps N] [--days D] [--seed S] | towns [--runs N] [--upgraded] | ai [--runs N] [--upgraded] [--level L] | creatures [--write F] | lines [--runs N] [--upgraded] | layout <template> [--size N] [--seed S] [--rects] [--terrain] [--seeds N] | generate <template> --out <file> [--size N] [--seed S] [--players N] | selftest");
+        Console.Error.WriteLine("usage: sim battle <army> <army> [--runs N] [--seed S] | record <file> [--days D] [--seed S] | replay <file> | game [--map towns|demo|file | --template T [--size N] [--players N]] [--days D] [--seed S] [--runs N] [--record F] [--difficulty C] [--fog refog] [--profile] [--weight Name=value]... | maps [--template T] [--maps N] [--days D] [--seed S] | towns [--runs N] [--upgraded] | ai [--runs N] [--upgraded] [--level L] | creatures [--write F] | lines [--runs N] [--upgraded] | layout <template> [--size N] [--seed S] [--rects] [--terrain] [--seeds N] | generate <template> --out <file> [--size N] [--seed S] [--players N] | fairness [--template T] [--seeds N] [--seed S] [--size N] [--verbose] | density <template|all> [--size N] [--seeds N] [--seed S] [--markdown] | selftest");
         Console.Error.WriteLine("       [--creatures table.csv] with any command uses that creature table");
         Console.Error.WriteLine($"       [--weight Name=value]... plays the adventure AI with those weights ({string.Join(", ", AiWeights.Names)})");
         Console.Error.WriteLine("       army = creature:count[,creature:count...], e.g. haven.pikeman:20,haven.archer:10");

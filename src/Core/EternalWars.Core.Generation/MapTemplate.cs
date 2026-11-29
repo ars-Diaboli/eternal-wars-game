@@ -193,7 +193,7 @@ public sealed record TemplateZone
     /// <summary>Guards on the zone's mines (see <see cref="MineGuarding"/>).</summary>
     public MineGuarding MineGuards { get; init; } = MineGuarding.Auto;
 
-    /// <summary>Rock clumps inside the zone (see <see cref="TerrainPainter"/>).</summary>
+    /// <summary>How much of the zone's ground off its free paths scenery fills (see <see cref="ObstacleFiller.SharePerMille"/>, ADR-416).</summary>
     public ObstacleDensity Obstacles { get; init; } = ObstacleDensity.Sparse;
 
     /// <summary>Terrains the zone may be painted with; null or empty = any passable terrain.</summary>

@@ -5,7 +5,7 @@ using EternalWars.Core.Generation;
 
 namespace EternalWars.Core.Tests.Generation;
 
-/// <summary>Stage 2 of the generator: terrain per zone, walls between zones, obstacles (Phase 4).</summary>
+/// <summary>Stage 2 of the generator: terrain per zone, walls between zones (the obstacles come from <see cref="ObstacleFiller"/>).</summary>
 public class TerrainPainterTests
 {
     private static MapTemplate Duel() => BuiltInTemplates.Find("duel")!;
@@ -137,36 +137,11 @@ public class TerrainPainterTests
     }
 
     [Fact]
-    public void ObstaclesAreRock_FarFromWalls_AndTheirDensityFollowsTheTemplate()
+    public void TheTerrain_HasNoObstacles_WhateverTheDensity_TheFillerComesLast()
     {
-        int Count(ObstacleDensity density) => Paint(WithDensity(Duel(), density), 96, 2).Obstacles.Count;
+        string Dump(GeneratedTerrain g) => string.Concat(Enumerable.Range(0, 96 * 96).Select(i => (char)('a' + (int)g.Map.GetTerrain(new MapPosition(i % 96, i / 96)))));
 
-        Assert.Equal(0, Count(ObstacleDensity.None));
-        Assert.InRange(Count(ObstacleDensity.Sparse), 1, Count(ObstacleDensity.Normal));
-        Assert.True(Count(ObstacleDensity.Normal) < Count(ObstacleDensity.Dense));
-
-        var dense = Paint(WithDensity(Duel(), ObstacleDensity.Dense), 96, 2);
-        var walls = dense.Walls.Values.SelectMany(w => w).ToList();
-        Assert.All(dense.Obstacles, o =>
-        {
-            Assert.Equal(TerrainPainter.WallTerrain, dense.Map.GetTerrain(o));
-            Assert.All(walls, w => Assert.True(Math.Max(Math.Abs(w.X - o.X), Math.Abs(w.Y - o.Y)) >= 3));
-        });
-    }
-
-    [Fact]
-    public void Obstacles_AreDenserOnWoodedAndBrokenGround_ThanOnSand()
-    {
-        MapTemplate Only(TerrainType terrain) => WithDensity(Duel(), ObstacleDensity.Normal) with
-        {
-            Zones = [.. Duel().Zones.Select(z => z with { Obstacles = ObstacleDensity.Normal, Terrains = [terrain] })],
-        };
-        int Count(TerrainType terrain) => Paint(Only(terrain), 96, 2).Obstacles.Count;
-
-        Assert.True(Count(TerrainType.ForestFloor) > Count(TerrainType.Highlands));
-        Assert.True(Count(TerrainType.Highlands) > Count(TerrainType.Dirt));
-        Assert.True(Count(TerrainType.Dirt) > Count(TerrainType.Sand));
-        Assert.True(SceneryDensity.For(TerrainType.ForestFloor).ExtraSize > SceneryDensity.For(TerrainType.Sand).ExtraSize);
+        Assert.Equal(Dump(Paint(WithDensity(Duel(), ObstacleDensity.None), 96, 2)), Dump(Paint(WithDensity(Duel(), ObstacleDensity.Dense), 96, 2)));
     }
 
     [Fact]

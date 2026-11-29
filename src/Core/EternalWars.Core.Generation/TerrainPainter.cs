@@ -5,17 +5,16 @@ using EternalWars.Core.Domain.Map;
 namespace EternalWars.Core.Generation;
 
 /// <summary>
-/// What stage 2 of the generator makes (ADR-064): the terrain of every tile with the walls between zones and the obstacles inside
-/// them. Later stages keep working on <see cref="Map"/> and use <see cref="Walls"/> to cut the passages of the connections.
+/// What stage 2 of the generator makes (ADR-064): the terrain of every tile with the walls between zones. Later stages keep working on
+/// <see cref="Map"/> and use <see cref="Walls"/> to cut the passages of the connections.
 /// </summary>
 public sealed class GeneratedTerrain
 {
-    internal GeneratedTerrain(AdventureMap map, ZoneLayout layout, IReadOnlyDictionary<(int A, int B), IReadOnlyList<MapPosition>> walls, IReadOnlyList<MapPosition> obstacles)
+    internal GeneratedTerrain(AdventureMap map, ZoneLayout layout, IReadOnlyDictionary<(int A, int B), IReadOnlyList<MapPosition>> walls)
     {
         Map = map;
         Layout = layout;
         Walls = walls;
-        Obstacles = obstacles;
     }
 
     public AdventureMap Map { get; }
@@ -27,22 +26,18 @@ public sealed class GeneratedTerrain
     /// three lists. Only pairs that touch appear.
     /// </summary>
     public IReadOnlyDictionary<(int A, int B), IReadOnlyList<MapPosition>> Walls { get; }
-
-    /// <summary>The scattered rock inside zones (not the walls).</summary>
-    public IReadOnlyList<MapPosition> Obstacles { get; }
 }
 
 /// <summary>
-/// Stage 2 of the generator (ADR-064): paints each zone with its terrain, raises a wall of impassable rock along every border between
-/// zones, and scatters rock clumps inside the zones. Deterministic from (layout, seed): the terrain of zone <c>i</c> draws from the
-/// <c>terrain</c> stream (index <c>i</c>), its obstacles from <c>obstacles</c>.
+/// Stage 2 of the generator (ADR-064): paints each zone with its terrain and raises a wall of impassable rock along every border between
+/// zones. Deterministic from (layout, seed): the terrain of zone <c>i</c> draws from the <c>terrain</c> stream (index <c>i</c>). The
+/// obstacles inside the zones come last, from <see cref="ObstacleFiller"/> (ADR-416).
 /// <list type="bullet">
 /// <item>A zone has one main terrain (from its allowed list, or the default pool of its level) and, when it may use another, a few
 /// patches of it.</item>
 /// <item>A tile with a tile of another zone among its eight neighbours is wall: borders are two tiles thick and nothing slips through
 /// diagonally. The connections stage opens the passages in them.</item>
-/// <item>Obstacles are small clumps at least three tiles from the walls and one from each other, more of them and larger on wooded or
-/// broken ground (<see cref="SceneryDensity"/>); a clump that would cut off part of its zone is dropped. Walkable pockets the walls cut off are filled in.</item>
+/// <item>Walkable pockets the walls cut off are filled in.</item>
 /// </list>
 /// </summary>
 public static class TerrainPainter
@@ -57,25 +52,6 @@ public static class TerrainPainter
     /// <summary>The patch terrains of a zone that may use any terrain: the plain neighbours of its main one.</summary>
     private static IReadOnlyList<TerrainType> PatchPool(int level, TerrainType main) =>
         (level == 0 ? new[] { TerrainType.Dirt, TerrainType.Rough, TerrainType.Grass } : [TerrainType.RockyGround, TerrainType.Subterranean]).Where(t => t != main).ToList();
-
-    /// <summary>
-    /// Per mille of a zone's tiles that start an obstacle clump, by density, on terrain of 100 % <see cref="SceneryDensity.Clumps"/>; each tile
-    /// counts by its own terrain's share.
-    /// </summary>
-    public static int ClumpsPerMille(ObstacleDensity density) => density switch
-    {
-        ObstacleDensity.None => 0,
-        ObstacleDensity.Sparse => 4,
-        ObstacleDensity.Normal => 10,
-        _ => 20,
-    };
-
-    /// <summary>How many clumps a zone's tiles start: every tile weighs its terrain's <see cref="SceneryDensity.Clumps"/> share.</summary>
-    public static int ClumpCount(AdventureMap map, IEnumerable<MapPosition> tiles, ObstacleDensity density)
-    {
-        var perMille = ClumpsPerMille(density);
-        return perMille == 0 ? 0 : (int)(tiles.Sum(t => (long)SceneryDensity.For(map.GetTerrain(t)).Clumps) * perMille / 100 / 1000);
-    }
 
     private static readonly (int Dx, int Dy)[] Four = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
@@ -105,7 +81,6 @@ public static class TerrainPainter
         var streams = new SeedStreams(seed);
         var map = new AdventureMap(size, size, layout.Levels) { Name = template.Name, Description = template.Description };
         var walls = new Dictionary<(int, int), List<MapPosition>>();
-        var obstacles = new List<MapPosition>();
 
         for (var level = 0; level < layout.Levels; level++)
         {
@@ -120,14 +95,13 @@ public static class TerrainPainter
             }
 
             RaiseWalls(map, layout, level, rock, walls);
-            foreach (var (zone, zoneTiles) in tiles.Where(t => t.Value.Count > 0))
+            foreach (var zoneTiles in tiles.Values.Where(t => t.Count > 0))
             {
                 FillPockets(map, layout, zoneTiles, level, rock);
-                PlaceObstacles(map, layout, template.Zones[zone], zoneTiles, level, rock, streams.For("obstacles", template.RollZone(zone)), obstacles);
             }
         }
 
-        return new GeneratedTerrain(map, layout, walls.ToDictionary(w => w.Key, w => (IReadOnlyList<MapPosition>)w.Value), obstacles);
+        return new GeneratedTerrain(map, layout, walls.ToDictionary(w => w.Key, w => (IReadOnlyList<MapPosition>)w.Value));
     }
 
     private static string? StartTown(TemplateZone zone, IReadOnlyDictionary<int, string>? startTowns) =>
@@ -281,88 +255,5 @@ public static class TerrainPainter
         }
 
         return pieces;
-    }
-
-    private static void PlaceObstacles(AdventureMap map, ZoneLayout layout, TemplateZone zone, List<int> tiles, int level, bool[] rock, GameRandom random, List<MapPosition> placed)
-    {
-        var size = layout.Size;
-        var clumps = ClumpCount(map, tiles.Select(t => new MapPosition(t % size, t / size, level)), zone.Obstacles);
-        if (clumps == 0)
-        {
-            return;
-        }
-
-        // Candidates keep three tiles from the walls (two rounds of growing the rock by one tile, eight ways).
-        var near = (bool[])rock.Clone();
-        for (var round = 0; round < 2; round++)
-        {
-            var grown = (bool[])near.Clone();
-            foreach (var tile in tiles)
-            {
-                if (!near[tile] && Around(tile, size).Any(n => near[n]))
-                {
-                    grown[tile] = true;
-                }
-            }
-
-            near = grown;
-        }
-
-        var candidates = tiles.Where(t => !near[t]).ToList();
-        var blocked = new HashSet<int>();
-        for (var i = 0; i < clumps && candidates.Count > 0; i++)
-        {
-            var start = candidates[random.Next(candidates.Count)];
-            if (blocked.Contains(start))
-            {
-                continue;
-            }
-
-            var clump = new List<int> { start };
-            var target = 1 + random.Next(6) + SceneryDensity.For(map.GetTerrain(new MapPosition(start % size, start / size, level))).ExtraSize;
-            for (var attempts = 0; clump.Count < target && attempts < 30; attempts++)
-            {
-                var from = clump[random.Next(clump.Count)];
-                var next = Four.Select(d => (X: (from % size) + d.Dx, Y: (from / size) + d.Dy)).Where(p => p.X >= 0 && p.Y >= 0 && p.X < size && p.Y < size)
-                    .Select(p => (p.Y * size) + p.X).Where(t => !near[t] && !clump.Contains(t) && !blocked.Contains(t) && layout.ZoneAt(t % size, t / size, level) == layout.ZoneAt(start % size, start / size, level)).ToList();
-                if (next.Count > 0)
-                {
-                    clump.Add(next[random.Next(next.Count)]);
-                }
-            }
-
-            clump.ForEach(t => rock[t] = true);
-            if (WalkablePieces(size, tiles, rock).Count > 1)
-            {
-                clump.ForEach(t => rock[t] = false); // it would cut off a part of the zone
-                continue;
-            }
-
-            foreach (var tile in clump)
-            {
-                map.SetTerrain(new MapPosition(tile % size, tile / size, level), WallTerrain);
-                placed.Add(new MapPosition(tile % size, tile / size, level));
-                blocked.Add(tile);
-                foreach (var around in Around(tile, size))
-                {
-                    blocked.Add(around);
-                }
-            }
-        }
-    }
-
-    private static IEnumerable<int> Around(int tile, int size)
-    {
-        var (x, y) = (tile % size, tile / size);
-        for (var dy = -1; dy <= 1; dy++)
-        {
-            for (var dx = -1; dx <= 1; dx++)
-            {
-                if ((dx != 0 || dy != 0) && x + dx >= 0 && y + dy >= 0 && x + dx < size && y + dy < size)
-                {
-                    yield return ((y + dy) * size) + x + dx;
-                }
-            }
-        }
     }
 }

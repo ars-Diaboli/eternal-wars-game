@@ -20,7 +20,7 @@ internal sealed class HeroDismissSection : HeroSection
     public HeroDismissSection(IHeroSectionHost panel)
         : base(panel) => Button.Pressed += Ask;
 
-    public Button Button { get; } = new() { Text = "Dismiss hero" };
+    public Button Button { get; } = new Button { Text = "Dismiss hero" }.WithIcon(UiIcon.DismissHero, keepText: true);
 
     protected override Node Anchor => Button;
 

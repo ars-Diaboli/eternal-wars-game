@@ -1,7 +1,7 @@
 # UI icons
 
-Button icons, 128 × 128 with transparency, generated for this project by the owner (2026-11-05, 2026-11-11, 2026-11-17; the action and battle icons of sets 15–18 and the buttons of sets 19–22 replaced 2026-11-21; sets 30–32 2026-11-24; every one of sets 15–22 and 29–32 redrawn in pale satin aluminium, ADR-312, 2026-11-25; sets 17, 18, 30, 32 and the new 33 regenerated 2026-11-26), cut from the
-sheets of [icon-prompts.md](../../../../../../docs/content/prompts/icon-prompts.md) (sets 15–22, 29–33). Loaded through
+Button icons, 128 × 128 with transparency, generated for this project by the owner (2026-11-05, 2026-11-11, 2026-11-17; the action and battle icons of sets 15–18 and the buttons of sets 19–22 replaced 2026-11-21; sets 30–32 2026-11-24; every one of sets 15–22 and 29–32 redrawn in pale satin aluminium, ADR-312, 2026-11-25; sets 17, 18, 30, 32 and the new 33 regenerated 2026-11-26; sets 35–37 2026-11-29), cut from the
+sheets of [icon-prompts.md](../../../../../../docs/content/prompts/icon-prompts.md) (sets 15–22, 29–33, 35–37). Loaded through
 `EternalWars.Godot.UI.UiIcons`, which scales them to button size; a missing file leaves the button text-only.
 
 | File | Used for |
@@ -82,5 +82,9 @@ unused).
 | level_surface.png (hill under a sun), level_underground.png (cave with a crystal) | the Switch level (L) button, showing the level it goes to; sheet 30 |
 | pause.png, next_turn.png, next_day.png, skip_to_result.png (triangle to a flag), take_over.png (gauntlet gripping a pole) | the replay bar: Play/Pause (play.png while paused), Next turn, Next day, Skip to the result, Play from here; sheet 31, the spare gauntlet unused |
 | route_attack.png (crossed swords), route_visit.png (open hand), route_pick_up.png (hand reaching for a coin), route_enter_town.png (town gate), route_meet_hero.png (handshake) | the mark over a route's end: what the hero does there; sheet 32, the spare pick-up unused |
+| split.png, split_one.png, spread.png, singles.png, gather.png (piles of counters) | the action strip's Split, One, Spread, Singles and Gather (town, hero and exchange screens); sheet 35, the spare gather unused |
+| send.png, send_all.png, swap.png, dismiss.png, dismiss_hero.png (a struck-through helm) | the strip's Send, Send all and Dismiss; the exchange spine's swaps and the town screen's Swap; Dismiss hero; sheet 36 |
+| give_all.png (three piles over an arrow) | not used yet: the spine's give buttons keep the arrows, which show the way; sheet 36 |
+| sort.png, take_off_all.png, join.png, take_apart.png, level_up_open.png (a star under a chevron) | the backpack's Sort, Take off all, a relic's Join and Take apart, the portrait card's Open (a waiting level-up); sheet 37, the spare join unused |
 
 The resource icons are in `../resources/` (see its CREDITS.md).

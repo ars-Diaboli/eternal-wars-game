@@ -5,35 +5,24 @@ using EternalWars.Core.Domain.Objects;
 namespace EternalWars.Core.Generation;
 
 /// <summary>
-/// Stage 2b of the generator (ADR-079, MAP-25): the rock clumps of stage 2 become scenery. Each clump tile gets back the ground around it, then
-/// the clump is filled with scenery made for that ground (<c>scenery.csv</c>): a kind drawn by weight (trees and rocks most, ADR-157), then its
-/// largest piece that fits, so exactly the clump's tiles stay blocked and no part of a zone is cut off. The scenery is that of the map's object table
-/// (<see cref="GeneratedMap.Content"/>). Deterministic from the seed (the <c>scenery</c> stream).
+/// The generator's scenery picker (ADR-079, MAP-25, ADR-157): what <see cref="ObstacleFiller"/> fills the ground with, from the map's object
+/// table (<see cref="GeneratedMap.Content"/>, <c>scenery.csv</c>). A kind is drawn by weight among those with a piece that fits (trees and rocks
+/// most, the terrain's own kind far more), then that kind's largest fitting piece.
 /// </summary>
 public static class SceneryPlacer
 {
     /// <summary>What fills a tile no other scenery fits.</summary>
     public const string Fallback = "scenery.rock.small";
 
-    public static void Place(GeneratedMap map, IReadOnlyList<MapPosition> obstacles, ulong seed)
+    /// <summary>
+    /// Covers exactly <paramref name="tiles"/> with scenery made for their ground: tile by tile in reading order, a piece drawn by
+    /// <see cref="Pick"/> among those whose every cell is one of the tiles left and suits that cell's terrain, else <see cref="Fallback"/>.
+    /// The caller checked that the tiles are free.
+    /// </summary>
+    internal static void Cover(GeneratedMap map, IReadOnlyCollection<MapPosition> tiles, IReadOnlyList<MapObjectDefinition> scenery, GameRandom random)
     {
-        ArgumentNullException.ThrowIfNull(map);
-        ArgumentNullException.ThrowIfNull(obstacles);
-        var catalog = map.Content.Objects;
-        var scenery = catalog.OfKind(MapObjectKind.Scenery).OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
-        if (scenery.Count == 0)
-        {
-            return;
-        }
-
-        var random = new SeedStreams(seed).For("scenery");
-        var left = obstacles.ToHashSet();
-        foreach (var tile in obstacles)
-        {
-            map.Map.SetTerrain(tile, Ground(map, tile, left));
-        }
-
-        foreach (var tile in obstacles.OrderBy(t => t.Level).ThenBy(t => t.Y).ThenBy(t => t.X))
+        var left = tiles.ToHashSet();
+        foreach (var tile in tiles.OrderBy(t => t.Level).ThenBy(t => t.Y).ThenBy(t => t.X))
         {
             if (!left.Contains(tile))
             {
@@ -41,8 +30,8 @@ public static class SceneryPlacer
             }
 
             var terrain = map.Map.GetTerrain(tile);
-            var fitting = scenery.Where(d => d.Terrains.Contains(terrain) && Cells(d, Anchor(d, tile)).All(left.Contains)).ToList();
-            var definition = fitting.Count == 0 ? catalog.Get(Fallback) : Pick(fitting, terrain, random);
+            var fitting = scenery.Where(d => d.Terrains.Contains(terrain) && Cells(d, Anchor(d, tile)).All(c => left.Contains(c) && d.Terrains.Contains(map.Map.GetTerrain(c)))).ToList();
+            var definition = fitting.Count == 0 ? map.Definition(Fallback) : Pick(fitting, terrain, random);
             var topLeft = Anchor(definition, tile);
             map.Add(MapObject.Create(map.NextId(), definition, topLeft));
             left.ExceptWith(Cells(definition, topLeft));
@@ -65,6 +54,11 @@ public static class SceneryPlacer
         "mushrooms" => terrain is TerrainType.Subterranean or TerrainType.Swamp ? 6 : 2,
         "bush" or "mound" => 3,
         "wall" or "ruins" => 1,
+        // The large kinds (ADR-416): the filler draws them first, among the pieces of six cells or more.
+        "mountain" => terrain is TerrainType.Rough or TerrainType.Highlands or TerrainType.RockyGround or TerrainType.Lava or TerrainType.Subterranean ? 10 : 6,
+        "forest" => terrain is TerrainType.ForestFloor ? 16 : 8,
+        "volcano" or "dune" or "ice-ridge" or "pillars" or "mire" => 6,
+        "lake" or "crater" => 4,
         _ => 2,
     };
 
@@ -88,28 +82,4 @@ public static class SceneryPlacer
 
     internal static IEnumerable<MapPosition> Cells(MapObjectDefinition definition, MapPosition topLeft) =>
         definition.Footprint.OccupiedCells.Select(c => topLeft.Offset(c.Dx, c.Dy));
-
-    /// <summary>The most common ground among the tile's neighbours in its zone (rock and other clump tiles aside; ties by terrain order).</summary>
-    private static TerrainType Ground(GeneratedMap map, MapPosition tile, HashSet<MapPosition> clumps)
-    {
-        var zone = map.Layout.ZoneAt(tile.X, tile.Y, tile.Level);
-        var around = new List<TerrainType>();
-        for (var radius = 1; around.Count == 0 && radius <= 3; radius++)
-        {
-            for (var dy = -radius; dy <= radius; dy++)
-            {
-                for (var dx = -radius; dx <= radius; dx++)
-                {
-                    var next = tile.Offset(dx, dy);
-                    if (map.Map.Contains(next) && !clumps.Contains(next) && map.Layout.ZoneAt(next.X, next.Y, next.Level) == zone
-                        && map.Map.GetTerrain(next) is var terrain && terrain != TerrainPainter.WallTerrain && map.Terrains.IsPassable(terrain))
-                    {
-                        around.Add(terrain);
-                    }
-                }
-            }
-        }
-
-        return around.Count == 0 ? TerrainType.Dirt : around.GroupBy(t => t).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First().Key;
-    }
 }

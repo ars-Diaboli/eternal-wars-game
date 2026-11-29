@@ -458,8 +458,10 @@ exchange screen.
 - **Rarity marks**: four small corner marks, one per rarity (HXS-13). The icons are drawn on a neutral ground, so the tile's tint shows
   around them and one icon works in any rarity.
 - **Buttons**: the spine's and the strip's icons on the UI icon sheet (ADR-312). Give right and left (the arrows), revert (undo), filter and
-  the backpack's pages use icons the sheet has. Still to draw: swap, give all, split, split one, spread, singles, gather, send, send all,
-  dismiss, dismiss hero, sort, take off all, join, take apart and the level-ups' open.
+  the backpack's pages use icons the sheet had; swap, split, split one, spread, singles, gather, send, send all, dismiss, dismiss hero,
+  sort, take off all, join, take apart and the level-ups' open come from sheets 35–37 of
+  [icon-prompts.md](../content/prompts/icon-prompts.md), each small before its button's text (the spine's swap alone, as its arrows are).
+  Give all is drawn too and waits: the spine's give buttons keep the arrows, which show the way.
 - **Sounds**: creatures moving, artifacts (metal), machines (wood), refusal.
 - **Slot flash**: `SlotFlash`, the short glow on the slots a move changed (see Feedback), comes with the sounds.
 
@@ -473,7 +475,7 @@ exchange screen.
 | 3 | **Hero screen** behind `--hero-screen=new`: the layout, tabs, the compare, the filter by slot, dismissing the hero, keys, smoke | 2 |
 | 4 | **Exchange screen**: the mirrored panels, the spine, the revert, keys, smoke; then the exchange in a town (HXS-6) | 2 |
 | 5 | **Check**: every size, mirroring, high contrast, the controller, a LAN exchange; the flag goes; presentation.md, heroes.md and adventure-map.md updated | 3, 4 |
-| 6 | **Art**: the button icons still missing, the sounds and the slot flash (the artifact icons, slot glyphs and silhouette are in) | prompts from 0 |
+| 6 | **Art**: the sounds and the slot flash (the button icons, artifact icons, slot glyphs and silhouette are in) | prompts from 0 |
 
 ### Step 1: Core
 

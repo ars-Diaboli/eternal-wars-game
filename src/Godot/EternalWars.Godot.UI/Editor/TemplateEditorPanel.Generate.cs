@@ -11,7 +11,7 @@ namespace EternalWars.Godot.UI.Editor;
 /// <summary>
 /// The template editor's Generate and Generate many (ADR-274): the map generated off the main thread and shown in the Preview tab beside the
 /// graph, "Open in map editor" to edit it; and a batch of seeds checked off the main thread, as a gallery of thumbnails with each seed's
-/// numbers and their spread in the Seeds tab.
+/// numbers and their spread in the Seeds tab, and a table of how full each zone is (<see cref="MapDensity"/>) over the maps.
 /// </summary>
 public partial class TemplateEditorPanel
 {
@@ -33,6 +33,21 @@ public partial class TemplateEditorPanel
     };
 
     private readonly Label _batchInfo = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+
+    /// <summary>The density columns: the zone, its obstacle setting, then the measures' means over the batch (smallest and largest in the tooltip).</summary>
+    private static readonly string[] DensityColumns =
+        ["Zone", "Obstacles", "Tiles", "Fillable", "Scenery", "Pieces", "Objects", "Per 100", "Obelisks", "Guards", "Per 100", "Walk"];
+
+    /// <summary>What each density column's tooltip calls its number.</summary>
+    private static readonly string[] DensityNames =
+        ["", "", "Tiles", "Fillable ground (%)", "Scenery (% of the fillable)", "Scenery pieces", "Objects", "Objects per 100 tiles", "Obelisks",
+         "Guards", "Guards per 100 tiles", "Mean walk"];
+
+    private readonly Tree _density = new()
+    {
+        Name = "Density", HideRoot = true, ColumnTitlesVisible = true, Columns = DensityColumns.Length, Visible = false,
+        CustomMinimumSize = new Vector2(0, 150), SizeFlagsHorizontal = SizeFlags.ExpandFill,
+    };
     private readonly HFlowContainer _gallery = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly List<BatchMap> _batchMaps = [];
 
@@ -100,6 +115,20 @@ public partial class TemplateEditorPanel
         _cancelBatch.Disabled = true;
         seeds.AddChild(_batchInfo);
         _batchInfo.Text = "Generate many checks the template for many seeds, as sim maps does: problems, the same map twice, starts reachable, and how fair the starts are.";
+        seeds.AddChild(_density);
+        for (var column = 0; column < DensityColumns.Length; column++)
+        {
+            _density.SetColumnTitle(column, DensityColumns[column]);
+            _density.SetColumnExpand(column, column == 0);
+            _density.SetColumnCustomMinimumWidth(column, column == 0 ? 120 : 64);
+        }
+
+        _density.SetColumnTitleTooltipText(3, "The ground scenery may stand on (not under another object, a guard or a road), in percent of the zone's tiles");
+        _density.SetColumnTitleTooltipText(4, "The fillable ground under scenery, in percent of it");
+        _density.SetColumnTitleTooltipText(6, "Objects other than scenery, guards and obelisks");
+        _density.SetColumnTitleTooltipText(7, "Objects per 100 tiles of the zone");
+        _density.SetColumnTitleTooltipText(10, "Guards per 100 tiles of the zone");
+        _density.SetColumnTitleTooltipText(11, "The mean walk in tiles from an open tile to the nearest object");
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill }.KeepBarRoom();
         seeds.AddChild(scroll);
         scroll.AddChild(_gallery);
@@ -338,6 +367,7 @@ public partial class TemplateEditorPanel
         }
 
         var summary = TemplateBatch.Summarize(_batchMaps);
+        ShowDensity(template, summary.Density);
         var state = _batch is not null ? $"{summary.Maps} of {count} maps checked"
             : _batchStopped is { } stopped ? $"{stopped} after {summary.Maps} of {count} maps"
             : $"{count} maps";
@@ -350,6 +380,42 @@ public partial class TemplateEditorPanel
         }
 
         _batchInfo.Text = string.Join("\n", lines);
+    }
+
+    /// <summary>Each zone's density, and the whole map's last, as means over the batch's maps; hidden before the first map.</summary>
+    private void ShowDensity(MapTemplate template, IReadOnlyList<ZoneDensitySpread> zones)
+    {
+        _density.Clear();
+        _density.Visible = zones.Count > 0;
+        var root = _density.CreateItem();
+        for (var index = 0; index < zones.Count; index++)
+        {
+            var zone = zones[index];
+            var row = _density.CreateItem(root);
+            var whole = index == zones.Count - 1; // the whole map last
+            var obstacles = whole ? "" : template.Zone(zone.Zone)?.Obstacles.ToString().ToLowerInvariant() ?? "";
+            string[] cells =
+            [
+                zone.Zone, obstacles, $"{zone.Tiles.Mean:0}", $"{zone.FillableShare.Mean:0}%", $"{zone.SceneryShare.Mean:0.0}%", $"{zone.SceneryPieces.Mean:0}",
+                $"{zone.Objects.Mean:0.#}", $"{zone.ObjectsPer100.Mean:0.00}", $"{zone.Obelisks.Mean:0.#}", $"{zone.Guards.Mean:0.#}", $"{zone.GuardsPer100.Mean:0.00}",
+                zone.WalkMaps == 0 ? "-" : $"{zone.MeanWalk.Mean:0.0}",
+            ];
+            Spread?[] spreads =
+            [
+                null, null, zone.Tiles, zone.FillableShare, zone.SceneryShare, zone.SceneryPieces, zone.Objects, zone.ObjectsPer100, zone.Obelisks, zone.Guards,
+                zone.GuardsPer100, zone.WalkMaps == 0 ? null : zone.MeanWalk,
+            ];
+            for (var column = 0; column < cells.Length; column++)
+            {
+                row.SetText(column, cells[column]);
+                if (spreads[column] is { } spread)
+                {
+                    row.SetTextAlignment(column, HorizontalAlignment.Right);
+                    var maps = column == DensityColumns.Length - 1 ? zone.WalkMaps : zone.Maps;
+                    row.SetTooltipText(column, $"{DensityNames[column]} over {maps} maps (smallest / mean / largest): {spread.Min:0.##} / {spread.Mean:0.##} / {spread.Max:0.##}");
+                }
+            }
+        }
     }
 
     private static string Range(Spread spread, string unit) =>
@@ -367,7 +433,7 @@ public partial class TemplateEditorPanel
     {
         var card = new Button
         {
-            CustomMinimumSize = new Vector2(168, 250),
+            CustomMinimumSize = new Vector2(168, 266),
             ClipContents = true,
             TooltipText = map.Passed ? $"Seed {map.Seed}: every check passed" : $"Seed {map.Seed}:\n{string.Join("\n", map.Failures)}",
         };
@@ -378,10 +444,13 @@ public partial class TemplateEditorPanel
         rows.AddChild(picture);
         picture.Show(thumbnail);
         var verdict = map.Passed ? "ok" : map.Failures.Count == 1 ? "1 failure" : $"{map.Failures.Count} failures";
+        var density = MapDensity.Total(map.Density);
+        card.TooltipText += $"\nScenery {density.SceneryShare:0.0}% of the fillable ground, {density.ObjectsPer100:0.00} objects and {density.GuardsPer100:0.00} guards per 100 tiles";
         var text = new Label
         {
             Text = $"Seed {map.Seed}\n{verdict}{Attempt(map.Map)}\n" +
-                string.Join("  ", Enum.GetValues<FairnessMeasure>().Select(m => $"{MeasureName(m)[0..1].ToUpperInvariant()} {map.Imbalance(m):0}%")),
+                string.Join("  ", Enum.GetValues<FairnessMeasure>().Select(m => $"{MeasureName(m)[0..1].ToUpperInvariant()} {map.Imbalance(m):0}%")) +
+                $"\nS {density.SceneryShare:0.0}%  O {density.ObjectsPer100:0.00}  G {density.GuardsPer100:0.00}",
             MouseFilter = MouseFilterEnum.Ignore,
             HorizontalAlignment = HorizontalAlignment.Center,
             ClipText = true,
