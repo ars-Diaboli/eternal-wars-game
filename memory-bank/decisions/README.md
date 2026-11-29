@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-429**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-430**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -455,3 +455,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [426](presentation.md#adr-426-road-river-and-environment-prompts-as-one-ready-block-a-strip-a-model-or-a-material-owner-adr-249-2026-11-29) | presentation | Road, river and environment prompts as one ready block a strip, a model or a material (owner, ADR-249, 2026-11-29) | accepted |
 | [427](random-maps-and-editor.md#adr-427-mirrored-zones-keep-their-landmarks-the-step-8-reviews-fixes-adr-425-2026-11-29) | random-maps-and-editor | Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29) | implemented |
 | [428](presentation.md#adr-428-roads-and-rivers-as-textured-strips-along-their-links-with-an-optional-round-joint-over-bends-forks-and-ends-owner-adr-245-adr-426-2026-11-29) | presentation | Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29) | implemented |
+| [429](presentation.md#adr-429-scenery-drawn-as-its-models-one-per-row-and-ground-family-the-nearest-family-standing-in-owner-adr-416-adr-425-adr-426-2026-11-29) | presentation | Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29) | implemented |

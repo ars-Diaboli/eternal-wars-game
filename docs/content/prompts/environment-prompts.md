@@ -2445,5 +2445,6 @@ height maps. Snow cover: clean packed snow with blue shade, to lie on top surfac
 1. Look at each piece from above at the map's angle at 30 px a tile: one clear shape, readable against its family's grounds.
 2. Check the footprint, the height and the triangle budget; check that a model of one family sits naturally on all its grounds.
 3. Put the scenery of one kind side by side across families: the same shape, each in its family's look.
-4. Put the files in `src/Godot/EternalWars.Godot.Assets/models/scenery/`, `models/obstacles/` and `textures/materials/` *(proposal)* and
-   add a line to each folder's `CREDITS.md` with the tool and its licence terms.
+4. Put the files in `src/Godot/EternalWars.Godot.Assets/models/scenery/` (the map draws a row's model as soon as its file is there, the
+   nearest family's on grounds not drawn; pictures inside the file go beside it in `textures/`, at most 1024 px), `models/obstacles/` and
+   `textures/materials/` *(proposal)*, and add a line to each folder's `CREDITS.md` with the tool and its licence terms.

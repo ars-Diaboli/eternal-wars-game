@@ -1,0 +1,130 @@
+using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Visibility;
+using Godot;
+using Orientation = EternalWars.Core.Domain.Objects.Orientation;
+
+namespace EternalWars.Godot.Shared.Map;
+
+/// <summary>
+/// The scenery's own models (ADR-429): <c>models/scenery/scenery_&lt;kind&gt;_&lt;size&gt;_&lt;family&gt;.glb</c>, the family the ground's
+/// under the piece (<see cref="SceneryFamilies"/>), or the nearest family drawn. A row with no model in any family keeps its stand-in boxes.
+/// Each model is loaded once, as its meshes; the map draws them as instances (<see cref="MapObjectsView"/>).
+/// </summary>
+internal sealed class SceneryModels
+{
+    public const string Folder = "res://shared/models/scenery/";
+
+    private readonly Dictionary<string, SceneryModel?> _loaded = [];
+    private readonly Dictionary<(string Row, string Family), SceneryModel?> _found = [];
+
+    /// <summary>The model of <paramref name="definition"/>'s row for a piece on <paramref name="family"/>'s ground, or null when none is drawn.</summary>
+    public SceneryModel? Find(MapObjectDefinition definition, string family)
+    {
+        if (!_found.TryGetValue((definition.Id, family), out var model))
+        {
+            model = SceneryFamilies.Order(family).Select(f => Load(SceneryFamilies.ModelName(definition, f))).FirstOrDefault(m => m is not null);
+            _found[(definition.Id, family)] = model;
+        }
+
+        return model;
+    }
+
+    private SceneryModel? Load(string name)
+    {
+        if (_loaded.TryGetValue(name, out var model))
+        {
+            return model;
+        }
+
+        var path = $"{Folder}{name}.glb";
+        if (ResourceLoader.Exists(path))
+        {
+            using var scene = GD.Load<PackedScene>(path); // disposed now: the meshes are kept, not the scene (ADR-308)
+            var root = scene.Instantiate<Node3D>();
+            var parts = new List<(Mesh Mesh, Transform3D Place)>();
+            foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), recursive: true, owned: false).Prepend(root).OfType<MeshInstance3D>())
+            {
+                if (instance.Mesh is { } mesh)
+                {
+                    var place = Transform3D.Identity;
+                    for (Node? node = instance; node is Node3D spatial && node != root; node = node.GetParent())
+                    {
+                        place = spatial.Transform * place;
+                    }
+
+                    parts.Add((mesh, place));
+                }
+            }
+
+            root.Free();
+            model = parts.Count > 0 ? new SceneryModel(parts) : null;
+        }
+
+        _loaded[name] = model;
+        return model;
+    }
+}
+
+/// <summary>A scenery model's meshes, each with its place in the model.</summary>
+internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)> parts)
+{
+    public IReadOnlyList<(Mesh Mesh, Transform3D Place)> Parts { get; } = parts;
+
+    /// <summary>The box around the whole model, in its own space.</summary>
+    public Aabb Bounds { get; } = parts.Select(p => p.Place * p.Mesh.GetAabb()).Aggregate((a, b) => a.Merge(b));
+
+    /// <summary>
+    /// Where the model of <paramref name="known"/> stands: centred on its footprint's box, on the lowest ground of its blocked cells, made no
+    /// larger than the footprint as drawn, turned and mirrored as the piece lies. A footprint that looks the same turned a quarter (or a half)
+    /// is turned further by its tile, so the same rock does not stand alike everywhere.
+    /// </summary>
+    public Transform3D Place(AdventureMap map, KnownObject known)
+    {
+        var drawn = known.Definition.Footprint;
+        var size = Bounds.Size;
+        var scale = Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(size.X, 0.01f), drawn.Height * MapSpace.TileSize / Math.Max(size.Z, 0.01f)));
+        var centre = Bounds.GetCenter();
+        var fit = new Transform3D(Basis.Identity.Scaled(Vector3.One * scale), new Vector3(-centre.X, -Bounds.Position.Y, -centre.Z) * scale);
+
+        var orientation = known.Orientation;
+        var turns = orientation.Turns + Spare(drawn, known);
+        var mirror = orientation.Mirrored && !Same(drawn, drawn.Oriented(new Orientation(0, mirrored: true)))
+            ? Basis.Identity.Scaled(new Vector3(-1, 1, 1))
+            : Basis.Identity;
+        var basis = new Basis(Vector3.Up, -Mathf.Pi / 2 * turns) * mirror; // a quarter turn clockwise seen from above (y grows south)
+
+        var lying = known.Footprint;
+        var ground = float.MaxValue;
+        foreach (var (dx, dy, cell) in lying.OccupiedCells)
+        {
+            var at = known.Position.Offset(dx, dy);
+            if (cell == FootprintCell.Blocked && map.Contains(at))
+            {
+                ground = Math.Min(ground, MapSpace.ToGround(map, at).Y);
+            }
+        }
+
+        var corner = MapSpace.ToWorld(known.Position);
+        var origin = new Vector3(
+            corner.X + ((lying.Width - 1) * MapSpace.TileSize / 2),
+            ground == float.MaxValue ? corner.Y : ground,
+            corner.Z + ((lying.Height - 1) * MapSpace.TileSize / 2));
+        return new Transform3D(basis, origin) * fit;
+    }
+
+    /// <summary>The quarter turns a piece may take beyond its own, by its tile: any for a shape a quarter turn keeps, 0 or 2 for one a half turn keeps.</summary>
+    private static int Spare(Footprint drawn, KnownObject known)
+    {
+        var hash = (uint)((known.Position.X * 73856093) ^ (known.Position.Y * 19349663) ^ (known.Position.Level * 83492791));
+        hash ^= hash >> 13;
+        if (Same(drawn, drawn.Oriented(new Orientation(1))))
+        {
+            return (int)(hash % 4);
+        }
+
+        return Same(drawn, drawn.Oriented(new Orientation(2))) ? (int)(hash % 2) * 2 : 0;
+    }
+
+    private static bool Same(Footprint a, Footprint b) => a.Rows.SequenceEqual(b.Rows);
+}

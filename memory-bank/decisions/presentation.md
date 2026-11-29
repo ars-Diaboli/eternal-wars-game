@@ -147,6 +147,7 @@
 | [423](#adr-423-icon-sheets-of-four-an-icon-drawn-both-ways-on-one-paired-sheet-one-detail-rule-per-icon-group-owner-adr-421-2026-11-29) | Icon sheets of four; an icon drawn both ways on one paired sheet; one detail rule per icon group (owner, ADR-421, 2026-11-29) | accepted |
 | [426](#adr-426-road-river-and-environment-prompts-as-one-ready-block-a-strip-a-model-or-a-material-owner-adr-249-2026-11-29) | Road, river and environment prompts as one ready block a strip, a model or a material (owner, ADR-249, 2026-11-29) | accepted |
 | [428](#adr-428-roads-and-rivers-as-textured-strips-along-their-links-with-an-optional-round-joint-over-bends-forks-and-ends-owner-adr-245-adr-426-2026-11-29) | Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29) | implemented |
+| [429](#adr-429-scenery-drawn-as-its-models-one-per-row-and-ground-family-the-nearest-family-standing-in-owner-adr-416-adr-425-adr-426-2026-11-29) | Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2329,3 +2330,24 @@ bridges are prompts only.
 - **Joints** (prompts, `<strip>_joint.png`): a round patch with no direction, drawn as wide as the strip over the centre of every tile
   that is not a straight stretch, used as soon as its file exists; until then the pieces overlap and an end is cut square. No turn or
   fork textures are needed beyond that.
+
+### ADR-429: Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29)
+**Status**: implemented (2026-11-29). The owner's 24 rock models in `models/scenery/` (small: every family but fire; medium and large:
+green, cold, dry, fire, deep, rock; huge: green, dry, fire, deep, rock); the other rows keep their boxes.
+
+- **Owner**: apply the generated scenery models.
+- **Families** (`SceneryFamilies`, Core): the environment prompts' eight (green, cold, dry, wet, dead, fire, deep, rock), each ground in
+  one (water with the wet, the impassable rock with the rock). A piece takes the family most of its blocked cells' ground is in, read
+  again when the editor paints under it. Drawing only.
+- **Models** (`SceneryModels`): `models/scenery/scenery_<kind>_<size>_<family>.glb` (`scenery.rock.small` on snow →
+  `scenery_rock_small_cold.glb`). A family not drawn for the row shows the nearest drawn one (each family's three nearest looks, then the
+  rest in the prompts' order: a small rock on lava is the dry one until a fire one exists); a row with none keeps its stand-in boxes, as
+  does the editor's object browser (its pictures stay the stand-ins').
+- **Placing**: centred on the footprint's box, on the lowest ground of its blocked cells, never larger than the footprint as drawn, turned
+  and mirrored as the piece lies (a mirror is skipped for a shape that is its own mirror image). A shape a quarter turn (or a half) keeps
+  is turned further by its tile, so the same rock does not stand alike everywhere.
+- **Drawing**: each mesh of a model is instanced per 32-tile square, as the boxes are (ADR-425), with Godot's own levels of detail. The
+  dense 192 × 192 map (19,674 scenery pieces) still meets every editor budget: idle 128–145 fps (160 with boxes), painting 77–84 fps,
+  opening 2.4–2.8 s.
+- **Files**: a model keeps its geometry and materials; its pictures are split out beside it (`models/scenery/textures/`, at most 1024 px
+  as the prompts ask, one file for a picture two models share), imported compressed with mipmaps, the normal maps as normal maps.

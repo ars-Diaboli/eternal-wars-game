@@ -19,7 +19,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// The boxes, plates and flags of the level's objects are instances of one <see cref="MultiMesh"/> per size and square of
 /// <see cref="RegionTiles"/> tiles, coloured per instance (ADR-425): a dense map's tens of thousands of scenery boxes are a few draw calls,
 /// and the squares out of the camera's view (or a shadow's) are left out whole. Only the quest objects' shapes and the captions are nodes of
-/// their own, and an object without them has none. A caption shows within
+/// their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429) is drawn as that
+/// model, its meshes instances alike, per mesh and square. A caption shows within
 /// <see cref="CaptionRange"/> of the camera, and on the object under the pointer (<see cref="MapViewContext.Pointed"/>) from any distance.
 /// </remarks>
 public partial class MapObjectsView : Node3D
@@ -35,8 +36,9 @@ public partial class MapObjectsView : Node3D
     private readonly Dictionary<MapObjectId, Label3D> _captions = [];
     private readonly Dictionary<MapPosition, MapObjectId> _objectAt = [];
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
-    private readonly Dictionary<(Vector3 Size, int X, int Y), CellBatch> _batches = [];
+    private readonly Dictionary<(object Look, int X, int Y), CellBatch> _batches = [];
     private readonly MeshCache _meshes = new();
+    private readonly SceneryModels _scenery = new();
     private readonly StandardMaterial3D _cellMaterial = new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true };
     private MapViewContext _context = null!;
     private int _level;
@@ -76,6 +78,14 @@ public partial class MapObjectsView : Node3D
         this.SubscribeWhileInTree<MineOwnerChanged>(events, e => RebuildLive(e.Mine));
         this.SubscribeWhileInTree<DwellingOwnerChanged>(events, e => RebuildLive(e.Dwelling));
         this.SubscribeWhileInTree<ProviderOwnerChanged>(events, e => RebuildLive(e.Provider));
+        // The editor painted the ground: what stands there may now be drawn in another family's model (ADR-429).
+        this.SubscribeWhileInTree<TerrainPainted>(events, e => e.Positions
+            .Where(p => p.Level == _level)
+            .Select(p => _objectAt.TryGetValue(p, out var id) ? id : (MapObjectId?)null)
+            .OfType<MapObjectId>()
+            .Distinct()
+            .ToList()
+            .ForEach(Rebuild));
         // The editor reshaped the ground: what stands there is placed again on it (found from the tiles drawn, not every object known).
         this.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>
         {
@@ -187,7 +197,7 @@ public partial class MapObjectsView : Node3D
         var map = _context.State.Map;
         var cells = new List<(CellBatch Batch, int Slot)>();
         var tiles = new List<MapPosition>();
-        void Cell(Vector3 size, Vector3 position, Color tint) => cells.Add(Batch(size, position).Add(position, tint));
+        void Cell(Vector3 size, Vector3 position, Color tint) => cells.Add(Box(size, position).Add(new Transform3D(Basis.Identity, position), tint));
         foreach (var (dx, dy, cell) in known.Footprint.OccupiedCells)
         {
             var tile = known.Position.Offset(dx, dy);
@@ -200,7 +210,19 @@ public partial class MapObjectsView : Node3D
         Node3D? node = null;
         Node3D Root() => node ??= new Node3D { Name = $"Object_{known.Id.Value}" }; // made only for an object with parts of its own
         var origin = MapSpace.ToGround(map, known.Position);
-        foreach (var part in PlaceholderModel.Of(known.Definition, known.Footprint))
+        var model = known.Definition.Kind == MapObjectKind.Scenery
+            ? _scenery.Find(known.Definition, SceneryFamilies.Of(map, known.Position, known.Footprint))
+            : null;
+        if (model is not null)
+        {
+            var place = model.Place(map, known);
+            foreach (var (mesh, part) in model.Parts)
+            {
+                cells.Add(Batch(mesh, () => mesh, place.Origin).Add(place * part, Colors.White));
+            }
+        }
+
+        foreach (var part in model is null ? PlaceholderModel.Of(known.Definition, known.Footprint) : [])
         {
             if (part.Cell is var (dx, dy))
             {
@@ -268,10 +290,13 @@ public partial class MapObjectsView : Node3D
     }
 
     /// <summary>The batch of boxes of <paramref name="size"/> in the square of tiles <paramref name="at"/> lies in.</summary>
-    private CellBatch Batch(Vector3 size, Vector3 at)
+    private CellBatch Box(Vector3 size, Vector3 at) => Batch(size, () => new BoxMesh { Size = size, Material = _cellMaterial }, at);
+
+    /// <summary>The batch of <paramref name="look"/> (a box's size or a model's mesh) in the square of tiles <paramref name="at"/> lies in.</summary>
+    private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at)
     {
         var side = RegionTiles * MapSpace.TileSize;
-        var key = (size, (int)Mathf.Floor((at.X + (MapSpace.TileSize / 2)) / side), (int)Mathf.Floor((at.Z + (MapSpace.TileSize / 2)) / side));
+        var key = (look, (int)Mathf.Floor((at.X + (MapSpace.TileSize / 2)) / side), (int)Mathf.Floor((at.Z + (MapSpace.TileSize / 2)) / side));
         if (!_batches.TryGetValue(key, out var batch))
         {
             // The square's bounds (a tile past its edges for the boxes' overhang, the level's whole height range and more), so the renderer
@@ -279,7 +304,7 @@ public partial class MapObjectsView : Node3D
             var floor = -_level * MapSpace.LevelSpacing;
             var corner = new Vector3((key.Item2 * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Item3 * side) - (MapSpace.TileSize * 1.5f));
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
-            batch = new CellBatch(new BoxMesh { Size = size, Material = _cellMaterial }, bounds);
+            batch = new CellBatch(mesh(), bounds);
             AddChild(batch.Node);
             _batches[key] = batch;
         }
@@ -322,7 +347,7 @@ public partial class MapObjectsView : Node3D
 }
 
 /// <summary>
-/// Boxes of one size as instances of one <see cref="MultiMesh"/>, each with its place and colour, within fixed bounds the renderer culls by.
+/// Boxes of one size (or one scenery model's mesh) as instances of one <see cref="MultiMesh"/>, each with its place and colour, within fixed bounds the renderer culls by.
 /// A freed instance is hidden (scaled to nothing) and given to the next box; when they are all taken the instances are doubled and written
 /// again (a new count clears them).
 /// </summary>
@@ -342,9 +367,8 @@ internal sealed class CellBatch
 
     public MultiMeshInstance3D Node { get; }
 
-    public (CellBatch Batch, int Slot) Add(Vector3 position, Color color)
+    public (CellBatch Batch, int Slot) Add(Transform3D place, Color color)
     {
-        var place = new Transform3D(Basis.Identity, position);
         if (!_free.TryPop(out var slot))
         {
             slot = _slots.Count;
