@@ -9,11 +9,14 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Code health plan, Phase 1's UI and editor items (ADR-437, 2026-11-30): the hero list and HUD on one shared event set and a scheduler
+  (the list keeps its entries by hero), seven editor tabs wait while hidden, `PlayersPanel` rows kept, the question card once a frame;
+  the editor's Select All and moves by id and in sets (Select All on 6,889 chests 1.3 s → 0.1 s). Next: the Godot items, the smoke check.
 - Code health plan, Phase 1's core (ADR-436, 2026-11-30; [plan](../docs/papers/code-health-plan-2026-11-29.md)): the AI's target list
   walks only the kinds it values (cached), guards once a tile, the best targets by a heap, `MapHero` / `ObjectsById`, 37 more
   `AiWeights`; caravan searches bounded and once a town; town lines cached; creature capabilities as bits; cover and placements without
   allocating; zone tiles once. Every digest, battle and generated map as before (a fixed set against the commit before); AI turns about
-  10 % faster, 256² generation 25–40 %, spell battles 10–15 %. Next: Phase 1's UI, Godot and editor items.
+  10 % faster, 256² generation 25–40 %, spell battles 10–15 %.
 - Map object prompts (2026-11-30): [map-object-prompts.md](../docs/content/prompts/map-object-prompts.md), one ready 3D block for
   each one-tile pickup (six resource piles, treasure chest, Mage's chest, Pandora's box, three artifact tiers, campfire, supply crates,
   traveler's wagon, corpse), `object_<id>.glb`; the map still draws them as boxes until it loads the models.

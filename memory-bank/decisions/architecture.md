@@ -44,6 +44,7 @@
 | [431](#adr-431-code-health-a-defeated-players-garrison-heroes-leave-undoing-a-hero-type-keeps-its-spells-the-ais-return-blow-estimate-is-the-engines-user-files-are-written-whole-adr-226-2026-11-29) | Code health: a defeated player's garrison heroes leave, undoing a hero type keeps its spells, the AI's return-blow estimate is the engine's, user files are written whole (ADR-226, 2026-11-29) | implemented |
 | [432](#adr-432-code-health-the-lan-host-checks-what-a-client-sends-the-reviews-reported-faults-confirmed-and-fixed-work-counters-for-the-baseline-adr-226-adr-431-2026-11-29) | Code health: the LAN host checks what a client sends, the review's reported faults confirmed and fixed, work counters for the baseline (ADR-226, ADR-431, 2026-11-29) | implemented |
 | [436](#adr-436-code-health-phase-1-cheap-wins-that-change-no-result-adr-226-adr-431-2026-11-30) | Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30) | implemented |
+| [437](#adr-437-code-health-phase-1-ui-and-editor-views-refresh-once-a-frame-and-not-while-hidden-the-editors-selection-by-id-adr-223-adr-436-2026-11-30) | Code health Phase 1, UI and editor: views refresh once a frame and not while hidden, the editor's selection by id (ADR-223, ADR-436, 2026-11-30) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -749,3 +750,21 @@ schema hash (ADR-218) changes with the creature definition's new field: host and
 - **Measured** (Release, alternating with the commit before): AI turns about 10 % faster (ffa-8 144² 36 → 33 ms, deep-roots 43 → 40 ms;
   the counters unchanged but caravan searches, 726 → 576 on the baseline game); a 256² ffa-8 generated 25–40 % faster (about 11 → 8 s);
   spell-heavy battles 10–15 % faster.
+
+### ADR-437: Code health Phase 1, UI and editor: views refresh once a frame and not while hidden, the editor's selection by id (ADR-223, ADR-436, 2026-11-30)
+**Status**: implemented (2026-11-30), the UI and editor items of Phase 1 in the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md)
+(the Godot items still open). No rule, save, map or protocol change.
+
+- **Hero list and HUD** (P18): one shared set of the events that change what a hero shows (`HeroDisplayEvents`), on a
+  `RefreshScheduler` for both, so a hero's ten-step move refreshes them once a frame instead of ten times. The hero list keeps its
+  entries by hero: a refresh updates gauges, tint and pressed state in place and redoes the portrait and label only when they change;
+  only a hero added or gone makes or frees an entry. Closing End turn's question stays immediate.
+- **Editor panels** (P20): General, Players, Victory and loss, Bans, Week events, Rumours and Texts refresh through a scheduler with
+  `OnlyWhileShown` (History and the inspector too): once a burst of edits, and when shown again. `PlayersPanel` keeps the rows of the
+  players still there; `ConditionsPanel` rebuilds its rows only when the conditions change. A panel that read its own rows right after
+  an edit (Texts) reads the scenario instead. Fairness, Problems (the status bar's count), Overlays (drawn on the map while hidden) and
+  the minimap already coalesced and stay as they are.
+- **The question card** (P21) refreshes once a frame, so a quick combat no longer rebuilds it every round.
+- **Editor selection and moves:** `EditorContext.Object<T>` looks the object up by id; a move's check holds the moved objects and heroes
+  in sets, its shift finds their indexes in one pass, and the selection's event names are a set. Order, events, undo and refusals as
+  before. On a 252² map with 6,889 chests selected: Select All 1.1–1.6 s → 0.1 s, a drop about 1 s → 0.3 s.
