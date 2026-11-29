@@ -7,6 +7,7 @@ using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Events;
 using EternalWars.Core.Network;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -394,6 +395,96 @@ public class NetLimitsTests
         Assert.Equal("Bob", lobby.PlayerAt(Red));
     }
 
+    [Fact]
+    public void AJoinWithoutAName_SeatsAPlayer_WhoseColourIsTakenAfterwards()
+    {
+        var (_, host, _) = HostGame();
+        var (hostEnd, _) = LoopbackConnection.Pair();
+        var nameless = new InjectingConnection(hostEnd);
+        host.Accept(nameless);
+        nameless.Inject(new JoinRequest(NetSerializer.ProtocolVersion, null!, null, NetSerializer.Schema));
+        host.Poll();
+
+        Assert.Equal("Player", host.PlayerAt(Red));
+        var (_, carol) = Connect(host);
+        carol.Join("Carol");
+        Pump(host, carol);
+        Assert.Contains("Every colour of this game is taken", carol.Failure);
+    }
+
+    [Theory]
+    [InlineData("""{"type":"join","protocol":7,"name":null}""")]
+    [InlineData("""{"type":"command","sequence":1,"command":null}""")]
+    [InlineData("""{"type":"command","sequence":1}""")]
+    [InlineData("""{"type":"say","text":null}""")]
+    [InlineData("""{"type":"takeSeat"}""")]
+    public void AMessageWithoutWhatItMustHold_CannotBeRead(string json)
+    {
+        Assert.ThrowsAny<System.Text.Json.JsonException>(() => NetSerializer.Deserialize(System.Text.Encoding.UTF8.GetBytes(json), fromClient: true));
+    }
+
+    [Fact]
+    public void AClient_ReadsWhatItsHostSends_AsLenientlyAsAMapFile()
+    {
+        var (hostEnd, clientEnd) = LoopbackConnection.Pair();
+
+        hostEnd.Send(new ChatLine(null!, "hello")); // a name a leniently read map file left out, say
+
+        Assert.True(clientEnd.TryReceive(out var message));
+        Assert.Equal("hello", Assert.IsType<ChatLine>(message).Text);
+        Assert.ThrowsAny<System.Text.Json.JsonException>(() => clientEnd.Send(new ChatLine(null!, "hello")));
+    }
+
+    [Fact]
+    public void AMessageTheHostFailsOn_ClosesThatLinkOnly_AndThePollGoesOn()
+    {
+        var (_, host, _) = HostGame();
+        var (hostEnd, clientEnd) = LoopbackConnection.Pair();
+        var bad = new InjectingConnection(hostEnd);
+        host.Accept(bad);
+        var bob = new GameClient(clientEnd);
+        bob.Join("Bob");
+        Pump(host, bob);
+        Assert.Equal("Bob", host.PlayerAt(Red));
+        var left = new List<string>();
+        host.Left += (_, name, why) => left.Add($"{name}: {why}");
+
+        var (_, carol) = Connect(host);
+        carol.Join("Carol");
+        bad.Inject(new SendCommand(1, null!)); // past any check of the message: what the host does with it fails
+
+        host.Poll();
+
+        Assert.True(hostEnd.IsClosed);
+        Assert.Contains("Bob: The host could not handle SendCommand", Assert.Single(left));
+        Assert.Equal("Carol", host.PlayerAt(Red)); // the next link's join, in the same poll, takes the colour Bob left
+    }
+
+    [Fact]
+    public void AFailureInsideTheRules_IsNotBlamedOnTheClient_ButGoesOnUp()
+    {
+        var (session, host, _) = HostGame();
+        var (hostEnd, clientEnd) = LoopbackConnection.Pair();
+        var bad = new InjectingConnection(hostEnd);
+        host.Accept(bad);
+        var bob = new GameClient(clientEnd);
+        bob.Join("Bob");
+        Pump(host, bob);
+        Assert.Equal("Bob", host.PlayerAt(Red));
+        while (!session.State.IsTurnOf(Red))
+        {
+            host.ExecuteAsHost(new EndTurnCommand(session.State.CurrentPlayer.Id)).ThrowIfRejected();
+        }
+
+        session.Events.Subscribe<EternalWars.Core.Domain.Events.TurnEnded>(_ => throw new InvalidOperationException("a rule's bug"));
+
+        bad.Inject(new SendCommand(1, new EndTurnCommand(Red)));
+
+        var e = Assert.Throws<InvalidOperationException>(host.Poll);
+        Assert.Equal("a rule's bug", e.Message);
+        Assert.False(hostEnd.IsClosed);
+    }
+
     private static (GameSession Session, GameHost Host, ManualTime Time) HostGame()
     {
         var state = Create("..A.B..");
@@ -478,5 +569,27 @@ public class NetLimitsTests
         public override DateTimeOffset GetUtcNow() => _now;
 
         public void Advance(TimeSpan by) => _now += by;
+    }
+
+    /// <summary>A host's end of a link whose next messages the test hands in as they are, read by no serializer.</summary>
+    private sealed class InjectingConnection(LoopbackConnection inner) : INetConnection
+    {
+        private readonly Queue<NetMessage> _injected = new();
+
+        public string Remote => inner.Remote;
+
+        public bool IsClosed => inner.IsClosed;
+
+        public string? CloseReason => inner.CloseReason;
+
+        public void Inject(NetMessage message) => _injected.Enqueue(message);
+
+        public void Send(NetMessage message) => inner.Send(message);
+
+        public bool TryReceive(out NetMessage message) => _injected.TryDequeue(out message!) || inner.TryReceive(out message);
+
+        public void Close(string reason) => inner.Close(reason);
+
+        public void Dispose() => inner.Dispose();
     }
 }

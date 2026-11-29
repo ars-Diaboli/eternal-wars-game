@@ -40,6 +40,24 @@ public class ArchitectureTests
         Assert.Empty(references.Except(allowed!));
     }
 
+    /// <summary>
+    /// The map view draws each flag from the object's owner; in the editor (no viewer) it redraws an object on the live events, so it listens to
+    /// every event that changes the owner of a map object (one per kind).
+    /// </summary>
+    [Fact]
+    public void TheMapView_RedrawsAFlag_OnEveryOwnerEventOfAMapObject()
+    {
+        var view = File.ReadAllText(Path.Combine(Root(), "src", "Godot", "EternalWars.Godot.Shared", "Map", "MapObjectsView.cs"));
+        var ownerEvents = typeof(EternalWars.Core.Domain.Events.MineOwnerChanged).Assembly.GetTypes()
+            .Where(t => typeof(EternalWars.Core.Events.IEvent).IsAssignableFrom(t) && t.Name.EndsWith("OwnerChanged", StringComparison.Ordinal)
+                        && t.GetConstructors().Single().GetParameters() is [{ ParameterType: var first }, ..] && first == typeof(EternalWars.Core.Domain.Common.MapObjectId))
+            .Select(t => t.Name)
+            .ToList();
+
+        Assert.Contains("GarrisonOwnerChanged", ownerEvents);
+        Assert.Empty(ownerEvents.Where(name => !view.Contains($"SubscribeWhileInTree<{name}>", StringComparison.Ordinal)));
+    }
+
     private static string Root()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

@@ -208,6 +208,9 @@ public class EditorBrowserTests
         Assert.Equal(default, placed);
         Assert.Equal(EditResult.UnknownCreature, editor.Placing.Place(dwelling with { Creature = new CreatureId("no.such") }, new(20, 20, 0), out _));
         Assert.Equal(EditResult.InvalidValue, editor.Placing.Place(Browser.Entries.First(e => e.Artifact is not null) with { Artifact = new ArtifactId("no.such") }, new(20, 20, 0), out _));
+        var chest = MapObjectCatalog.Default.Get(BuiltInMapObjects.TreasureChest);
+        Assert.Equal(EditResult.InvalidTarget, editor.Placing.Place(dwelling with { Definition = chest }, new(20, 20, 0), out _)); // not a dwelling
+        Assert.Equal(EditResult.InvalidTarget, editor.Placing.Place(Browser.Entries.First(e => e.Artifact is not null) with { Definition = chest }, new(20, 20, 0), out _));
         Assert.Equal(steps, editor.History.Count);
         Assert.Single(editor.Scenario.Objects);
     }

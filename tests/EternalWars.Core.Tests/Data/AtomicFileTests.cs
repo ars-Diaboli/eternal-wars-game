@@ -48,7 +48,9 @@ public sealed class AtomicFileTests : IDisposable
         Assert.Equal([path], Directory.GetFiles(_folder));
     }
 
-    private static readonly System.Text.RegularExpressions.Regex InPlaceWrite = new(@"(?<!\w)File\.WriteAll(Text|Bytes|Lines)\(");
+    /// <summary>Every way of opening a file to write it in place: the <c>File</c> helpers (async ones too), a stream writer on a path, a stream that creates or truncates.</summary>
+    private static readonly System.Text.RegularExpressions.Regex InPlaceWrite = new(
+        @"(?<!\w)File\.((WriteAll|AppendAll)\w*|Create|CreateText|OpenWrite)\(|new StreamWriter\(|FileMode\.(Create|CreateNew|Truncate|Append|OpenOrCreate)\b");
 
     /// <summary>The core writes a user's file only through <see cref="AtomicFile"/> (or a temp file moved into place, as saves do).</summary>
     [Fact]

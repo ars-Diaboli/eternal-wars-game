@@ -15,9 +15,9 @@ internal sealed class ArtifactHandler : HeroActionHandler<ArtifactAction>
         {
             artifacts.Grant(hero, action.Artifact, ArtifactSource.MapEvent);
         }
-        else if (artifacts.Remove(hero, action.Artifact, wornFirst: true))
+        else
         {
-            context.Events.Publish(new ArtifactLost(hero.Id, action.Artifact));
+            artifacts.Remove(hero, action.Artifact, wornFirst: true); // publishes the loss
         }
     }
 

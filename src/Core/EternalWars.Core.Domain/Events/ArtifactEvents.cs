@@ -39,7 +39,10 @@ public sealed record ArtifactGiven(HeroId From, HeroId To, Common.ArtifactId Art
 [SeenBy(Audience.Witnesses)]
 public sealed record ArtifactGained(HeroId Hero, Common.ArtifactId Artifact, ArtifactSource Source) : IEvent;
 
-/// <summary>Loot that did not fit in the winner's backpack is gone.</summary>
+/// <summary>
+/// An artifact left a hero and is gone: loot that did not fit in the winner's backpack, or one sacrificed at an altar, taken by a map event or
+/// built into the Grail's building.
+/// </summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record ArtifactLost(HeroId Hero, Common.ArtifactId Artifact) : IEvent;
 
@@ -47,7 +50,10 @@ public sealed record ArtifactLost(HeroId Hero, Common.ArtifactId Artifact) : IEv
 [SeenBy(Audience.Witnesses)]
 public sealed record ArtifactBackpackFull(HeroId Hero, Common.ArtifactId Artifact) : IEvent;
 
-/// <summary>What a hero wears and carries changed: the editor, or an artifact sacrificed at an altar (ADR-079).</summary>
+/// <summary>
+/// What a hero wears and carries changed: the editor, or an artifact taken from the hero (sacrificed at an altar, ADR-079; taken by a map event;
+/// built into the Grail's building).
+/// </summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record HeroArtifactsChanged(HeroId Hero) : IEvent;
 

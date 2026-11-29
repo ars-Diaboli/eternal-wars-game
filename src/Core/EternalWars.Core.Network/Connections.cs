@@ -56,6 +56,7 @@ public sealed class TcpConnection : INetConnection
     private readonly int _maxWaiting;
     private readonly TimeSpan _sendTimeout;
     private readonly long _maxBytesWaitingToSend;
+    private readonly bool _fromClient;
     private long _bytesWaitingToSend;
     private string? _closeReason;
 
@@ -64,10 +65,12 @@ public sealed class TcpConnection : INetConnection
     /// <param name="maxWaiting">The messages that may wait for <see cref="TryReceive"/>; one more closes the link.</param>
     /// <param name="sendTimeout">How long nothing may go out of what waits to be sent (<see cref="NetLimits.SendTimeout"/> unless set).</param>
     /// <param name="maxBytesWaitingToSend">The bytes that may wait to be sent; one more closes the link.</param>
+    /// <param name="fromClient">The host's end of a client's link: what it reads is checked strictly (<see cref="NetSerializer.Deserialize"/>).</param>
     public TcpConnection(
         TcpClient client, int maxMessageBytes = MaxMessageBytes, int maxWaiting = int.MaxValue, TimeSpan? sendTimeout = null,
-        long maxBytesWaitingToSend = NetLimits.MaxBytesWaitingToSend)
+        long maxBytesWaitingToSend = NetLimits.MaxBytesWaitingToSend, bool fromClient = false)
     {
+        _fromClient = fromClient;
         _maxMessageBytes = Math.Clamp(maxMessageBytes, 1, MaxMessageBytes);
         _maxWaiting = maxWaiting;
         _sendTimeout = sendTimeout ?? NetLimits.SendTimeout;
@@ -210,7 +213,7 @@ public sealed class TcpConnection : INetConnection
 
                 var body = new byte[length];
                 _stream.ReadExactly(body);
-                _received.Enqueue(NetSerializer.Deserialize(body));
+                _received.Enqueue(NetSerializer.Deserialize(body, _fromClient));
                 if (_received.Count > _maxWaiting)
                 {
                     throw new InvalidDataException($"More than {_maxWaiting} messages waiting.");
@@ -264,7 +267,7 @@ public sealed class TcpGameListener : IDisposable
             while (true)
             {
                 var client = await _listener.AcceptTcpClientAsync();
-                _accepted.Enqueue(new TcpConnection(client, NetLimits.MaxClientMessageBytes, NetLimits.MaxClientMessagesWaiting));
+                _accepted.Enqueue(new TcpConnection(client, NetLimits.MaxClientMessageBytes, NetLimits.MaxClientMessagesWaiting, fromClient: true));
             }
         }
         catch (Exception e) when (e is SocketException or ObjectDisposedException or InvalidOperationException)
@@ -282,8 +285,13 @@ public sealed class LoopbackConnection : INetConnection
     private readonly ConcurrentQueue<NetMessage> _received = new();
     private LoopbackConnection _other = null!;
     private volatile string? _closeReason;
+    private readonly bool _fromClient;
 
-    private LoopbackConnection(string remote) => Remote = remote;
+    private LoopbackConnection(string remote, bool fromClient)
+    {
+        Remote = remote;
+        _fromClient = fromClient;
+    }
 
     public string Remote { get; }
 
@@ -294,8 +302,8 @@ public sealed class LoopbackConnection : INetConnection
     /// <summary>A host's end and a client's end.</summary>
     public static (LoopbackConnection Host, LoopbackConnection Client) Pair()
     {
-        var host = new LoopbackConnection("client");
-        var client = new LoopbackConnection("host");
+        var host = new LoopbackConnection("client", fromClient: true);
+        var client = new LoopbackConnection("host", fromClient: false);
         host._other = client;
         client._other = host;
         return (host, client);
@@ -305,7 +313,7 @@ public sealed class LoopbackConnection : INetConnection
     {
         if (!IsClosed)
         {
-            _other._received.Enqueue(NetSerializer.Deserialize(NetSerializer.Serialize(message)));
+            _other._received.Enqueue(NetSerializer.Deserialize(NetSerializer.Serialize(message), _other._fromClient));
         }
     }
 

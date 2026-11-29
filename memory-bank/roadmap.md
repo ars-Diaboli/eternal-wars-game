@@ -516,8 +516,11 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 ## Code health, third review ([plan](../docs/papers/code-health-plan-2026-11-29.md))
 - [x] Phase 0 bugs B1, B2, B3, B5 (ADR-431): a defeated player's garrison heroes leave; undoing a hero type keeps its spells; the battle
       AI's return-blow estimate is the engine's and never waits for a free hit on a blinded stack; user files written whole (`AtomicFile`)
-- [ ] B4: the LAN game host cleans a joining name, validates messages, one exception boundary per peer
-- [ ] Confirm the plan's *reported* items with a test each; a speed baseline on a dense map
+- [x] B4 and the reported items (ADR-432): the LAN host reads only messages that hold what their type says, cleans a joining name and
+      closes only the link a failure comes from; undo, the object checks, placing an entry, the altar's events, the editor's flags and
+      Players tab, the threat map's reach (border posts, Quest Gates, a guard beaten)
+- [x] A speed baseline on a dense map (the plan's Baseline): AI turns on 144² two-level maps, generation at 256², the editor at 256²
+- [ ] The game's frame time with hot-seat switching on a dense map: a real-time game run like `perf-editor`
 - [ ] Phases 1–4 of the plan (cheap wins, algorithms, rule and event changes, the large classes) and the complexity guardrail
 
 ## Risks

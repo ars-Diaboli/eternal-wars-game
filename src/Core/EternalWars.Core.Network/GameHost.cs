@@ -47,6 +47,9 @@ public sealed class GameHost : ICommandRoute, IDisposable
     /// <summary>Set while a client's command runs: the route lets that one through.</summary>
     private bool _runningRemote;
 
+    /// <summary>A client's command is in <see cref="GameSession.Execute"/>: what fails there is a bug of the rules and goes on up, never closes the link.</summary>
+    private bool _executingClientCommand;
+
     /// <summary>The turn clock last sent to the clients.</summary>
     private TurnClock? _clockSent;
 
@@ -225,7 +228,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
         {
             for (var taken = 0; taken < NetLimits.MaxMessagesPerPoll && !peer.Connection.IsClosed && peer.Connection.TryReceive(out var message); taken++)
             {
-                Handle(peer, message);
+                HandleOrClose(peer, message);
             }
 
             if (peer.Seat is null && !peer.Connection.IsClosed)
@@ -344,6 +347,24 @@ public sealed class GameHost : ICommandRoute, IDisposable
         _seats.CloseAll("The host has left the game.");
     }
 
+    /// <summary>
+    /// Handles one message of a client; a failure closes that client's link only (its colour waits for a player again), and the poll goes on with
+    /// the other links and the views. The messages are checked as they are read (<see cref="NetSerializer"/>); this is the boundary for the rest.
+    /// A failure inside the session's <see cref="GameSession.Execute"/> is not caught: the game may be half changed and its record no longer
+    /// replays it, so it goes on up like any other bug of the rules (the filter runs before <see cref="Run"/>'s finally clears the flag).
+    /// </summary>
+    private void HandleOrClose(HostPeer peer, NetMessage message)
+    {
+        try
+        {
+            Handle(peer, message);
+        }
+        catch (Exception e) when (e is not OutOfMemoryException && !_executingClientCommand)
+        {
+            peer.Connection.Close($"The host could not handle {message.GetType().Name}: {e.Message}");
+        }
+    }
+
     private void Handle(HostPeer peer, NetMessage message)
     {
         switch (message)
@@ -388,7 +409,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
             return;
         }
 
-        Seat(peer, taken, request.Name);
+        Seat(peer, taken, ChatText.Clean(request.Name) ?? "Player"); // as in the lobby: a seated player always has a name
     }
 
     /// <summary>Gives the client its colour, the game's ground and its first view.</summary>
@@ -468,6 +489,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
 
         CommandResult result;
         _runningRemote = true;
+        _executingClientCommand = true;
         try
         {
             result = _session.Execute(send.Command);
@@ -475,6 +497,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
         finally
         {
             _runningRemote = false;
+            _executingClientCommand = false;
         }
 
         if (!result.IsAccepted)

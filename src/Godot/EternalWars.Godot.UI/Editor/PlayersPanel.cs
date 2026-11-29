@@ -21,6 +21,7 @@ public partial class PlayersPanel : VBoxContainer
     private readonly CheckBox _teamsLocked = new() { Text = "Teams locked (setup cannot change them)" };
     private readonly SpinBox _minTeams = new() { MinValue = 0, MaxValue = 8, Step = 1, TooltipText = "The fewest teams a game of this map may have; 0 or 1 = no limit." };
     private readonly SpinBox _maxTeams = new() { MinValue = 0, MaxValue = 8, Step = 1, TooltipText = "The most teams a game of this map may have; 0 or 1 = no limit." };
+    private readonly List<PlayerRow> _built = [];
     private MapEditorSession _editor = null!;
 
     public void Bind(MapEditorSession editor)
@@ -62,7 +63,21 @@ public partial class PlayersPanel : VBoxContainer
         _teamsLocked.SetPressedNoSignal(scenario.TeamsLocked);
         _minTeams.SetValueNoSignal(scenario.MinTeams ?? 0);
         _maxTeams.SetValueNoSignal(scenario.MaxTeams ?? 0);
+
+        // Each edit here is an undo step, which refreshes the panel: the same players keep their controls, given the values in place, so the
+        // spin box being clicked keeps its focus and its held arrow; only another set of players builds the rows again.
+        if (_built.Count > 0 && _built.Select(r => r.Id).SequenceEqual(scenario.Players.Select(p => p.Id)))
+        {
+            foreach (var row in _built)
+            {
+                Show(row, scenario.GetPlayer(row.Id));
+            }
+
+            return;
+        }
+
         _rows.ClearChildren();
+        _built.Clear();
 
         _rows.AddChild(new Label { Text = "Name" });
         _rows.AddChild(new Label { Text = "Human" });
@@ -74,7 +89,12 @@ public partial class PlayersPanel : VBoxContainer
             var id = player.Id;
             var name = new LineEdit { Text = player.Name, CustomMinimumSize = new Vector2(150, 0) };
             name.AddThemeColorOverride("font_color", Palette.ForSlot(id).Lightened(0.3f));
-            name.TextSubmitted += text => _editor.Players.Update(id, text.Trim(), _editor.Scenario.GetPlayer(id).IsHuman);
+            PlayerRow? row = null;
+            name.TextSubmitted += text =>
+            {
+                Report(_editor.Players.Update(id, text.Trim(), _editor.Scenario.GetPlayer(id).IsHuman));
+                ShowName(row!, _editor.Scenario.GetPlayer(id).Name); // trimmed, or back to the name a refusal kept
+            };
             _rows.AddChild(name);
 
             var human = new CheckBox { ButtonPressed = player.IsHuman };
@@ -93,8 +113,28 @@ public partial class PlayersPanel : VBoxContainer
                 heroes.SetValueNoSignal(_editor.Scenario.GetPlayer(id).MaxHeroes ?? 0);
             };
             _rows.AddChild(heroes);
-            _rows.AddChild(Factions(player));
+            var factions = Factions(player);
+            _rows.AddChild(factions);
+            row = new PlayerRow(id, name, human, team, heroes, factions) { ShownName = player.Name };
+            _built.Add(row);
         }
+    }
+
+    /// <summary>
+    /// A player's controls, given its values without their signals. A name being typed (focused and changed since it was shown) is left as it
+    /// is; a focused name not changed follows an undo.
+    /// </summary>
+    private static void Show(PlayerRow row, Core.Domain.Players.Player player)
+    {
+        if (!row.Name.HasFocus() || row.Name.Text == row.ShownName)
+        {
+            ShowName(row, player.Name);
+        }
+
+        row.Human.SetPressedNoSignal(player.IsHuman);
+        row.Team.SetValueNoSignal(player.Team.Value);
+        row.Heroes.SetValueNoSignal(player.MaxHeroes ?? 0);
+        ShowFactions(row.Factions, player);
     }
 
     /// <summary>
@@ -103,11 +143,9 @@ public partial class PlayersPanel : VBoxContainer
     /// </summary>
     private MenuButton Factions(Core.Domain.Players.Player player)
     {
-        var allowed = PlayerFactions.Allowed(player);
         var towns = BuiltInMapObjects.PlayableTowns;
         var button = new MenuButton
         {
-            Text = player.Factions is null ? "Any faction" : string.Join(", ", allowed.Select(BuiltInMapObjects.TownName)),
             Flat = false,
             TooltipText = "The factions this player may take on the new-game screen.",
             CustomMinimumSize = new Vector2(150, 0),
@@ -118,13 +156,13 @@ public partial class PlayersPanel : VBoxContainer
         for (var i = 0; i < towns.Count; i++)
         {
             menu.AddCheckItem(BuiltInMapObjects.TownName(towns[i]), i);
-            menu.SetItemChecked(menu.GetItemIndex(i), allowed.Contains(towns[i]));
             if (Heraldry.Crest(towns[i], UiIcons.ButtonSize) is { } crest)
             {
                 menu.SetItemIcon(menu.GetItemIndex(i), crest);
             }
         }
 
+        ShowFactions(button, player);
         var id = player.Id;
         menu.IdPressed += pressed =>
         {
@@ -142,6 +180,19 @@ public partial class PlayersPanel : VBoxContainer
         return button;
     }
 
+    /// <summary>The factions button's text and ticks for the player's factions now.</summary>
+    private static void ShowFactions(MenuButton button, Core.Domain.Players.Player player)
+    {
+        var allowed = PlayerFactions.Allowed(player);
+        var towns = BuiltInMapObjects.PlayableTowns;
+        button.Text = player.Factions is null ? "Any faction" : string.Join(", ", allowed.Select(BuiltInMapObjects.TownName));
+        var menu = button.GetPopup();
+        for (var i = 0; i < towns.Count; i++)
+        {
+            menu.SetItemChecked(menu.GetItemIndex(i), allowed.Contains(towns[i]));
+        }
+    }
+
     private void ApplyTeamCounts()
     {
         int? Count(SpinBox box) => box.Value < 2 ? null : (int)box.Value;
@@ -152,4 +203,17 @@ public partial class PlayersPanel : VBoxContainer
     }
 
     private void Report(EditResult result) => _status.Text = result == EditResult.Ok ? "" : result.ToString();
+
+    /// <summary>The controls of one player's row.</summary>
+    private static void ShowName(PlayerRow row, string name)
+    {
+        row.Name.Text = name;
+        row.ShownName = name;
+    }
+
+    private sealed record PlayerRow(PlayerId Id, LineEdit Name, CheckBox Human, SpinBox Team, SpinBox Heroes, MenuButton Factions)
+    {
+        /// <summary>The name last put in <see cref="Name"/>, to tell a name being typed from one only focused.</summary>
+        public string ShownName { get; set; } = "";
+    }
 }

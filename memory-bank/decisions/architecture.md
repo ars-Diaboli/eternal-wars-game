@@ -42,6 +42,7 @@
 | [239](#adr-239-code-health-every-smoke-scenario-has-a-seed-of-its-own-the-refusal-check-is-a-runtime-switch-map-objects-hand-out-read-only-collections-adr-165-adr-226-adr-235-2026-11-19) | Code health: every smoke scenario has a seed of its own, the refusal check is a runtime switch, map objects hand out read-only collections (ADR-165, ADR-226, ADR-235, 2026-11-19) | implemented |
 | [243](#adr-243-code-health-creature-spell-artifact-and-building-ids-are-types-of-their-own-adr-226-adr-239-2026-11-19) | Code health: creature, spell, artifact and building ids are types of their own (ADR-226, ADR-239, 2026-11-19) | implemented |
 | [431](#adr-431-code-health-a-defeated-players-garrison-heroes-leave-undoing-a-hero-type-keeps-its-spells-the-ais-return-blow-estimate-is-the-engines-user-files-are-written-whole-adr-226-2026-11-29) | Code health: a defeated player's garrison heroes leave, undoing a hero type keeps its spells, the AI's return-blow estimate is the engine's, user files are written whole (ADR-226, 2026-11-29) | implemented |
+| [432](#adr-432-code-health-the-lan-host-checks-what-a-client-sends-the-reviews-reported-faults-confirmed-and-fixed-work-counters-for-the-baseline-adr-226-adr-431-2026-11-29) | Code health: the LAN host checks what a client sends, the review's reported faults confirmed and fixed, work counters for the baseline (ADR-226, ADR-431, 2026-11-29) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -675,3 +676,45 @@ No save, map or protocol change.
 - **User files** (B5): `AtomicFile` (Core.Data) writes beside the target, flushes and moves over it, deleting the part file on failure.
   Maps, templates, stamps, campaigns, zone presets, settings, the ranking, the editors' session marker and game records write through it;
   a test fails on any `File.WriteAll*` in the core.
+
+### ADR-432: Code health: the LAN host checks what a client sends, the review's reported faults confirmed and fixed, work counters for the baseline (ADR-226, ADR-431, 2026-11-29)
+**Status**: implemented (2026-11-29), Phase 0 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (B4, the reported
+items, the counters of the baseline). No save, map or protocol change; the AI plays differently (ThreatMap).
+
+- **LAN host input** (B4): a message the host reads from a client holds what its type says: `NetSerializer` reads it with
+  `RespectNullableAnnotations` and `RespectRequiredConstructorParameters`, a field that may be null being optional (a null is written as no
+  field), so a join without a name or a command without one cannot be read and the link closes (ADR-203). A client reads what its host sends
+  as save and map files are read (the host's map may come from a file read leniently, a player without a name), so it can still join; the
+  host's end of a link knows it reads a client (`TcpGameListener`, `LoopbackConnection.Pair`'s host end). The game host cleans a joining
+  player's name as the lobby does (`ChatText.Clean`, else "Player"): a seated client always has a name, and a nameless one no longer leaves
+  its colour looking free. `GameHost.Poll` handles each message inside one boundary: a failure closes that client's link with the reason
+  (its colour waits for a player, the chat says why) and the poll goes on with the other links and the views. A failure inside
+  `GameSession.Execute` is not caught: the game may be half changed and its record would no longer replay it, so it goes on up like any
+  other bug of the rules (`GameSession` catches only a rule's refusal).
+- **The reported items**, each with a test:
+  - `UndoHistory.Undo` moves the position once the step is undone, as `Redo` does: a step that throws stays applied in the history.
+  - `ObjectCheck` reports every problem of a mine, a garrison and a prison, not the first one only.
+  - `EntryEditor` refuses an entry whose definition is not of its placement's kind (a dwelling entry that is not a dwelling, an artifact
+    entry that is not a pickup); a set-up refused after the object is placed (a bug, given the check before) throws instead of passing for a
+    placed entry; the step is recorded as far as it went and undoes like any other.
+  - `ArtifactService.Remove` publishes `ArtifactLost` and `HeroArtifactsChanged` for every caller (the altar, a map event, the Grail
+    building), so every view of the hero refreshes; an altar's sacrifice published only the second, which the hero screen does not hear.
+  - The map view redraws a flag on every owner event of a map object, the garrison's and the town's too (a source test lists them).
+  - The editor's Players tab gives the same players' controls their values in place on each undo step instead of building the rows again:
+    the spin box being clicked keeps its focus and its held arrow.
+  - The AI's `ThreatMap` stops an enemy's day of reach at a border post it has no key for and a Quest Gate whose quest it does not meet
+    (as the path finder does), and works the reach out again once an object leaves the map (a guard beaten opens the way). It reads the
+    enemy's real keys and quest (not what the AI has seen), as the path finder would for that enemy: accepted, the gates being few and
+    their keys a small leak. The object count is the cache's key, so an object built and one taken in the same turn leave the reach as it
+    was until the next turn: a stale estimate, never a rule or digest difference. The 18 A/B
+    games (duel, ffa-4, 2v2; seeds 1–6; 60 days) end with the same winner on the same day, 8 with the same digest; the armies at the end
+    are 11 % stronger in all (the AI shied away from danger that could not reach it).
+  - Confirmed and left: the event bus drops the queued events after a handler throws (by design, "fail fast" in the event system: a throwing handler is a bug and
+    fails loudly). A remembered object's caption reads the live object (it vanishes once the object is gone, out of sight); the fix needs
+    the memory to keep what the caption shows, left to Phase 3. Not confirmed: the Victory and loss tab keeps its spin box and check boxes
+    on an undo step (it rebuilds only the condition rows).
+- **Counters** for `sim game --profile`: `WorkCounters` (Core.Domain, per thread) counts the AI's target lists and their targets, the full
+  refreshes of a player's object memory and the caravans' route searches.
+- **Also** (the review of ADR-431): `AtomicFile` opens the part file before its `try`, so a part file another writer holds is not deleted,
+  and a failed clean-up no longer hides the write's own failure; the in-place write scan also finds the async, append, `File.Create`,
+  `StreamWriter` and `FileMode.Create` forms.

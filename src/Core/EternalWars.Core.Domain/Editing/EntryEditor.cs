@@ -83,6 +83,8 @@ public sealed class EntryEditor
         { Definition: null } or { Placement: BrowserPlacement.Hero } => EditResult.InvalidTarget,
         { Definition: { } definition } when !_context.Catalog.TryGet(definition.Id, out _) => EditResult.InvalidTarget,
         { Placement: BrowserPlacement.Object } => EditResult.Ok,
+        { Placement: BrowserPlacement.Dwelling, Definition: { } dwelling } when MapObject.Create(default, dwelling, default) is not CreatureDwelling => EditResult.InvalidTarget,
+        { Placement: BrowserPlacement.Artifact, Definition: { } pickup } when MapObject.Create(default, pickup, default) is not ArtifactPickup => EditResult.InvalidTarget,
         { Placement: BrowserPlacement.Monster, Creature: { } creature } => Scenario.Creatures.Contains(creature) ? EditResult.Ok : EditResult.UnknownCreature,
         { Placement: BrowserPlacement.Dwelling, Creature: { } creature } =>
             !Scenario.Creatures.Contains(creature) ? EditResult.UnknownCreature
@@ -281,7 +283,11 @@ public sealed class EntryEditor
         _ => EditResult.InvalidTarget,
     };
 
-    /// <summary>An object placed and then set up by <paramref name="setUp"/>, as one step named after the entry.</summary>
+    /// <summary>
+    /// An object placed and then set up by <paramref name="setUp"/>, as one step named after the entry. The set-up was checked before the object
+    /// was placed (<see cref="Known(BrowserEntry, PlayerId?)"/>: the kind, the creature, the artifact, the owner), so a refusal is a bug and throws
+    /// rather than pass for a placed entry; the step is still recorded as far as it went (placed, not set up) and undoes like any other.
+    /// </summary>
     private EditResult Made(BrowserEntry entry, MapObjectDefinition definition, MapPosition tile, out MapObjectId id, Func<MapObjectId, EditResult> setUp)
     {
         var (result, made) = (EditResult.Ok, default(MapObjectId));
@@ -290,7 +296,10 @@ public sealed class EntryEditor
             result = _objects.Place(definition.Id, tile, out made);
             if (result == EditResult.Ok)
             {
-                setUp(made); // checked before the object was placed (Known: the creature, the artifact, the owner)
+                if (setUp(made) is var setUpResult and not EditResult.Ok)
+                {
+                    throw new InvalidOperationException($"{entry.Name} was placed but its set-up was refused ({setUpResult}).");
+                }
             }
         });
         id = made;

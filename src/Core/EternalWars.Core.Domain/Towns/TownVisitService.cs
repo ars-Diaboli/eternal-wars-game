@@ -154,9 +154,7 @@ public sealed class TownVisitService(GameState state, IEventPublisher events, Pr
             return;
         }
 
-        artifacts.Remove(hero, grail.Id);
-        events.Publish(new ArtifactLost(hero.Id, grail.Id));
-        events.Publish(new HeroArtifactsChanged(hero.Id));
+        artifacts.Remove(hero, grail.Id); // publishes the loss
         town.SetLevel(BuiltInBuildings.Grail, 1);
         events.Publish(new TownBuilt(town.Id, BuiltInBuildings.Grail, 1));
         events.Publish(new GrailBuildingRaised(hero.Id, town.Id, TownRules.Buildings(state, town).Get(BuiltInBuildings.Grail, 1).Name));

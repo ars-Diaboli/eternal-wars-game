@@ -172,19 +172,45 @@ public static class NetSerializer
         (typeof(ClockUpdate), "clock"),
     ];
 
-    private static readonly JsonSerializerOptions Options = CreateOptions();
+    private static readonly JsonSerializerOptions Options = CreateOptions(strict: false);
+    private static readonly JsonSerializerOptions StrictOptions = CreateOptions(strict: true);
 
     public static byte[] Serialize(NetMessage message) => JsonSerializer.SerializeToUtf8Bytes(message, Options);
 
-    /// <summary>Reads one message; throws <see cref="JsonException"/> for anything else.</summary>
-    public static NetMessage Deserialize(ReadOnlySpan<byte> json) =>
-        JsonSerializer.Deserialize<NetMessage>(json, Options) ?? throw new JsonException("An empty message.");
+    /// <summary>
+    /// Reads one message; throws <see cref="JsonException"/> for anything else. What the host reads from a client (<paramref name="fromClient"/>)
+    /// must also hold what its type says (B4): no null where none is allowed, no field left out that has no default and may not be null (a null
+    /// is written as no field), so the link closes before the host acts on it. What a client reads from its host is read as save and map files
+    /// are: the host's map may come from a file read leniently (a player without a name), and the client must still join it.
+    /// </summary>
+    public static NetMessage Deserialize(ReadOnlySpan<byte> json, bool fromClient) =>
+        JsonSerializer.Deserialize<NetMessage>(json, fromClient ? StrictOptions : Options) ?? throw new JsonException("An empty message.");
 
-    private static JsonSerializerOptions CreateOptions()
+    private static JsonSerializerOptions CreateOptions(bool strict)
     {
-        var options = GameRecordSerializer.CreateOptions(AddMessageTypes);
+        var options = GameRecordSerializer.CreateOptions(Modify);
         options.WriteIndented = false;
+        options.RespectNullableAnnotations = strict;
+        options.RespectRequiredConstructorParameters = strict;
         return options;
+    }
+
+    private static void Modify(JsonTypeInfo info)
+    {
+        AddMessageTypes(info);
+        OptionalWhenNullable(info);
+    }
+
+    /// <summary>A field that may be null is not written when it is, so it may be left out, default or not.</summary>
+    private static void OptionalWhenNullable(JsonTypeInfo info)
+    {
+        foreach (var property in info.Properties)
+        {
+            if (property.IsRequired && property.IsSetNullable)
+            {
+                property.IsRequired = false;
+            }
+        }
     }
 
     private static void AddMessageTypes(JsonTypeInfo info)

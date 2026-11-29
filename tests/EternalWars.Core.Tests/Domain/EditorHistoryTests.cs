@@ -286,12 +286,52 @@ public class EditorHistoryTests
         return editor;
     }
 
+    [Fact]
+    public void AStepThatFailsToUndoOrRedo_StaysWhereItWas_InTheHistory()
+    {
+        var history = new UndoHistory();
+        var failing = new FailingStep();
+        history.Record(new NamedStep("First"));
+        history.Record(failing);
+
+        failing.Fails = true;
+        Assert.Throws<InvalidOperationException>(() => history.Undo());
+        Assert.Equal(2, history.Position); // still applied: the history and the map agree on the step that did not undo
+        Assert.Equal("Failing", history.UndoDescription);
+
+        failing.Fails = false;
+        history.Undo();
+        failing.Fails = true;
+        Assert.Throws<InvalidOperationException>(() => history.Redo());
+        Assert.Equal(1, history.Position);
+        Assert.Equal("Failing", history.RedoDescription);
+    }
+
     /// <summary>The paints as "Paint Water"; any other step as its first word.</summary>
     private static string Short(string description) =>
         description.StartsWith("Paint ", StringComparison.Ordinal) ? description : description.Split(' ')[0];
 
     private static string Snapshot(MapEditorSession editor) =>
         MapSerializer.Serialize(MapConverter.ToDocument(editor.Scenario)) + "\n---\n" + GameStateDigest.Describe(editor.Scenario);
+
+    private sealed class FailingStep : IEditorCommand
+    {
+        public bool Fails { get; set; }
+
+        public string Description => "Failing";
+
+        public void Execute() => Fail();
+
+        public void Undo() => Fail();
+
+        private void Fail()
+        {
+            if (Fails)
+            {
+                throw new InvalidOperationException("The step fails.");
+            }
+        }
+    }
 
     private sealed class NamedStep(string description) : IEditorCommand
     {

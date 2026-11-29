@@ -172,6 +172,24 @@ public class MapFixTests
     }
 
     [Fact]
+    public void AnObjectWithTwoProblems_ShowsBoth()
+    {
+        var state = TestWorld.Create(Rows);
+        var missing = new PlayerId(5);
+        var mine = TestWorld.Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 2, 1);
+        mine.Owner = missing;
+        mine.Guard = new GuardStack("nobody.knows", 5);
+        var garrison = TestWorld.Add<MapGarrison>(state, BuiltInMapObjects.Garrison, 8, 1);
+        garrison.Owner = missing;
+        garrison.Troops.Set(0, new Core.Domain.Armies.CreatureStack("nobody.knows", 3));
+
+        var issues = MapValidator.Validate(state);
+
+        Assert.Equal(2, issues.Count(i => i.Position == mine.Position));
+        Assert.Equal(2, issues.Count(i => i.Position == garrison.Position));
+    }
+
+    [Fact]
     public void APlayerWithoutAStart_IsGivenTheOneNeutralTownInItsStartZone()
     {
         var state = TestWorld.Create(Rows);

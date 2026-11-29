@@ -25,9 +25,12 @@ public static class AtomicFile
     {
         ArgumentNullException.ThrowIfNull(write);
         var part = path + PartSuffix;
+
+        // Opened outside the try: when it cannot be (no folder, another writer holds the part file) nothing of this write is there to remove.
+        var stream = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None);
         try
         {
-            using (var stream = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (stream)
             {
                 write(stream);
                 stream.Flush(flushToDisk: true);
@@ -37,8 +40,20 @@ public static class AtomicFile
         }
         catch
         {
-            File.Delete(part);
+            TryDelete(part); // the write's own failure is what the caller hears
             throw;
+        }
+    }
+
+    private static void TryDelete(string part)
+    {
+        try
+        {
+            File.Delete(part);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Left behind: no reader of the user's files picks up a part file.
         }
     }
 }

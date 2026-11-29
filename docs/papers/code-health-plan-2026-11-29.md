@@ -296,14 +296,46 @@ algorithms, then the structure. Each step ships alone behind the tests. Effort i
     stack, and the shot woke it (Shadow Mistresses with Dark Raiders against Pikemen and Monks: 74.8 % won, then 32 %). A blinded target
     is now never waited on. After both: 17 of the 18 games end as before (the 18th won by the same team on the same day), `sim battle` win
     rates as before on four matchups (400 runs each), within 2 battles of 400 with `--spells`.
-- [ ] B4 host input: the name cleaned, messages validated, one exception boundary per peer; `NetLimitsTests`-style tests for a null
+- [x] B4 host input: the name cleaned, messages validated, one exception boundary per peer; `NetLimitsTests`-style tests for a null
       name and a null command.
-- [ ] Confirm the *reported* list above with a test each; fix the ones that fail.
-- [ ] **Baseline on a dense map.** The last baselines (refactoring plan, Phase 0) predate map density. Record `sim game --profile`
+  - Done (ADR-432). The messages are checked as they are read (nullable annotations and required fields respected), so neither reaches
+    the host; the boundary closes the one link a failure comes from.
+- [x] Confirm the *reported* list above with a test each; fix the ones that fail.
+  - Done (ADR-432). Confirmed and fixed: `UndoHistory.Undo`, `ObjectCheck`, `EntryEditor.Made` (reachable only through an entry whose
+    definition is not of its placement's kind), the altar's events (`ArtifactService.Remove` now publishes the loss for every caller), the
+    garrison's and the town's flag in the editor, the Players tab, `ThreatMap` (border posts, Quest Gates and a stale reach: the AI plays
+    differently; the 18 A/B games end with the same winners on the same days). Confirmed and left: the event bus (fail fast, by design) and
+    `MapObjectsView.Caption` (needs the memory to keep what the caption shows: Phase 3). Not confirmed: `ConditionsPanel` keeps its controls.
+- [x] **Baseline on a dense map.** Recorded below ([Baseline](#baseline-2026-11-29)), but for the game's frame time with hot-seat switching:
+      that needs a real-time game run like `perf-editor` (Movie Maker paces its frames), which does not exist yet. Original item: The last baselines (refactoring plan, Phase 0) predate map density. Record `sim game --profile`
       on a generated 144² two-level map at `MapGenerator.Version` 21 (several templates, 28 days), `sim generate` times for 256²×2
       (target < 5 s), editor dab and validation times on a generated 256² map, and the game's F3 `BudgetOverlay` frame time on a dense
       map with hot-seat switching. Add counters where the plan needs them: `TargetValuer` candidates, memory refreshes, caravan
       searches.
+
+#### Baseline (2026-11-29)
+Release build, this laptop (NVIDIA RTX 500 Ada), `MapGenerator.Version` 21, after ADR-432. Times vary by about 10 % between runs; the counts
+are the same on every run of a seed.
+
+`sim game --template T --size 144 --days 28 --seed 1 --profile` (the adventure AI plays every slot; generation not included):
+
+| Map | Turns | ms a turn (median) | Path searches / cost maps | Tiles each | Paths | Battle estimates (asked / played) | Estimates | Target lists (targets each) | Memory refreshes | Caravan searches |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ffa-8 144² ×2 | 224 | 46.8 (25.8) | 770 / 770 | 632 | 21 % | 2,684 / 245 | 36 % | 770 (37) | 1,265 | 726 |
+| deep-roots 144² ×2 | 112 | 56.3 (42.5) | 382 / 382 | 622 | 28 % | 2,044 / 87 | 31 % | 382 (34) | 332 | 198 |
+| ffa-8 144² ×2, dense obstacles | 224 | 48.7 (31.1) | 747 / 747 | 316 | 8 % | 3,850 / 370 | 35 % | 747 (38) | 1,713 | 554 |
+
+About 40 % of a turn is neither path searches nor battle estimates: the target lists, the threat map and the town manager, which the new
+counters (`WorkCounters`) now count but do not time. The same ffa-8 game at the commit before ADR-432 ends with the same digest at 50.7 ms a
+turn, so the threat map's new checks cost nothing that shows.
+
+`sim generate T --size 256 --seed S` (two levels): ffa-8 12.9, 15.0 and 26.4 s (seed 1 needed a second attempt), deep-roots 22.7, 23.2 and
+25.1 s: about 13 s an attempt for ffa-8, 23 s for deep-roots, against the 5 s target. A dense 144² ffa-8 takes 11.0 s.
+
+`perf-editor.ps1` on the 256² ffa-8 map of seed 1 (16,508 objects, 11,773 of them scenery, 75,700 clutter pieces; two runs): opening 2.90 s
+(budget 3 s), painting 66–73 fps (mean 13.6–15.1 ms, p95 27.6–34.2 ms, worst 52–79 ms), validation 24–34 ms on the main thread and
+127–133 ms on a task, every budget met. The dense 192² map misses the opening budget (3.3 s, measured the same day with the dead-tree
+models, ADR-429).
 
 ### Phase 1: cheap wins, no digest change (about 1 week)
 Every item keeps the digests, the sim self-test and the generated-map hashes; check them after each.

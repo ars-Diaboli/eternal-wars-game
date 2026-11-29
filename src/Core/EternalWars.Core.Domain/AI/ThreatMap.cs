@@ -18,7 +18,10 @@ internal sealed class ThreatMap(AiContext ai)
     private int _threatsAt = -1;
     private readonly Dictionary<(HeroId, MapPosition), IReadOnlySet<MapPosition>> _reach = [];
 
-    /// <summary>Forgets the enemies' reach at the start of a turn (it holds while the enemy does not move).</summary>
+    /// <summary>How many objects the map held when <see cref="_reach"/> was worked out: a guard beaten or a thing taken can open the way.</summary>
+    private int _reachObjects = -1;
+
+    /// <summary>Forgets the enemies' reach at the start of a turn (it holds while the enemy does not move and no object leaves the map).</summary>
     public void BeginTurn() => _reach.Clear();
 
     /// <summary>
@@ -46,11 +49,18 @@ internal sealed class ThreatMap(AiContext ai)
 
     /// <summary>
     /// The tiles an enemy hero can step onto with a day's full movement (ADR-184): a flood with its own step costs (roads, terrain, its native
-    /// ground), through open ground; a hero, an object's entrance or a guarded tile can be reached but not passed. Kept for the turn (the enemy does
-    /// not move during it).
+    /// ground), through open ground; a hero, an object's entrance or a guarded tile can be reached but not passed, a border post the enemy has
+    /// no key for and a Quest Gate whose quest it does not meet not even reached (as its own path finder). Kept for the turn (the enemy does not
+    /// move during it) while no object leaves the map.
     /// </summary>
     public IReadOnlySet<MapPosition> ReachOf(Hero enemy)
     {
+        if (_reachObjects != _state.Objects.Count)
+        {
+            _reach.Clear();
+            _reachObjects = _state.Objects.Count;
+        }
+
         if (_reach.TryGetValue((enemy.Id, enemy.Position), out var known))
         {
             return known;
@@ -70,7 +80,8 @@ internal sealed class ThreatMap(AiContext ai)
             foreach (var direction in DirectionExtensions.All)
             {
                 var next = position.Step(direction);
-                if (MovementRules.CheckTile(_state, next) != MoveResult.Moved)
+                if (MovementRules.CheckTile(_state, next) != MoveResult.Moved
+                    || BorderRules.Barring(_state, enemy.Owner, next) is not null || QuestRules.Barring(_state, enemy, next) is not null)
                 {
                     continue;
                 }

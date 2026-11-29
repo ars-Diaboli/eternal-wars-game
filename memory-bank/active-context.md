@@ -9,10 +9,13 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
-- Code health plan, Phase 0 (ADR-431, 2026-11-29; [plan](../docs/papers/code-health-plan-2026-11-29.md)): a defeated player's garrison
-  heroes leave; undoing a hero type keeps its spells; the battle AI's return-blow estimate on `Retaliation.*` with the engine's half blow
-  for a blinded or terrified stack, and no waiting for a free hit on a blinded one (the sim A/B caught it); `AtomicFile` for every user
-  file the core writes. B4 (LAN host input), the reported items and a dense-map baseline are next in Phase 0.
+- Code health plan, Phase 0 done (ADR-431, ADR-432, 2026-11-29; [plan](../docs/papers/code-health-plan-2026-11-29.md)): ADR-431's
+  garrison heroes on defeat, hero type undo, the battle AI's return-blow estimate and `AtomicFile`; then the LAN host reads only messages
+  that hold what their type says (nullable annotations, required fields), cleans a joining name and closes only the failing link; the
+  review's reported faults confirmed with a test each and fixed (undo order, every object problem shown, entry kinds, the altar's events,
+  the editor's flags and Players tab, the threat map's reach: the AI plays differently, the 18 A/B games end alike); `WorkCounters` and
+  the plan's Baseline (AI turns at 144², generation 13–25 s at 256² against 5 s, the editor at 256² within budget). Open in Phase 0: the
+  game's frame time with hot-seat switching needs a real-time game run. Phase 1 (cheap wins, no digest change) is next.
 - The ground mesh at 3 × 3 squares a tile (ADR-430, 2026-11-29): smoother hills, textures the same size (world space); the dense map's
   editor opening about +250 ms, near its 3 s budget.
 - Scenery as its models (ADR-429, 2026-11-29): `SceneryFamilies` (Core) gives a piece its ground family, `SceneryModels` finds

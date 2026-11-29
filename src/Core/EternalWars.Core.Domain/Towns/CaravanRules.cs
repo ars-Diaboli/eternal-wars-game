@@ -214,6 +214,7 @@ public static class CaravanRules
     private static int? Search(
         GameState state, MapPosition from, MapPosition to, Func<MapPosition, bool> canPass, Func<MapPosition, MapPosition, Direction, int> stepCost, int limit)
     {
+        WorkCounters.CaravanSearch();
         var map = state.Map;
         int Node(MapPosition p) => (((p.Level * map.Height) + p.Y) * map.Width) + p.X;
         var cost = new int[map.Levels * map.Width * map.Height];

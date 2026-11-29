@@ -102,8 +102,8 @@ public sealed class UndoHistory(int capacity = 200)
             return false;
         }
 
+        _steps[Position - 1].Undo(); // the position moves once the step is undone, as for a redo: a step that throws stays applied
         Position--;
-        _steps[Position].Undo();
         return true;
     }
 

@@ -10,7 +10,8 @@ namespace EternalWars.Tools.Sim;
 
 /// <summary>
 /// <c>sim game --profile</c>: how long each AI turn took, the path searches and cost maps it ran (<see cref="PathFinder.Counters"/>), the battle estimates it
-/// asked for (<see cref="BattleEstimateCounters"/>) and the battles in it,
+/// asked for (<see cref="BattleEstimateCounters"/>), the other work counted (<see cref="WorkCounters"/>: target lists, memory refreshes, caravan
+/// searches) and the battles in it,
 /// for a baseline before and after performance work. Times are wall-clock on this machine; the counts are the same on every run of a seed.
 /// </summary>
 internal sealed class TurnProfile
@@ -27,6 +28,7 @@ internal sealed class TurnProfile
         public TimeSpan Time { get; set; }
         public PathSearchCounters Paths { get; set; }
         public BattleEstimateCounters Estimates { get; set; }
+        public WorkCounters Work { get; set; }
         public int Battles { get; set; }
         public TimeSpan BattleTime { get; set; }
     }
@@ -46,7 +48,7 @@ internal sealed class TurnProfile
 
     public Turn Begin(GameState state)
     {
-        _current = new Turn(state.Date.AbsoluteDay, state.CurrentPlayer.Id) { Paths = PathFinder.Counters, Estimates = BattleEstimateCounters.Current, Started = System.Diagnostics.Stopwatch.GetTimestamp() };
+        _current = new Turn(state.Date.AbsoluteDay, state.CurrentPlayer.Id) { Paths = PathFinder.Counters, Estimates = BattleEstimateCounters.Current, Work = WorkCounters.Current, Started = System.Diagnostics.Stopwatch.GetTimestamp() };
         return _current;
     }
 
@@ -55,6 +57,7 @@ internal sealed class TurnProfile
         turn.Time = System.Diagnostics.Stopwatch.GetElapsedTime(turn.Started);
         turn.Paths = PathFinder.Counters - turn.Paths;
         turn.Estimates = BattleEstimateCounters.Current - turn.Estimates;
+        turn.Work = WorkCounters.Current - turn.Work;
         _turns.Add(turn);
         _current = null;
     }
@@ -79,6 +82,9 @@ internal sealed class TurnProfile
             $"{total.Paths.Time.TotalMilliseconds:0} ms ({100 * total.Paths.Time / total.Time:0} % of the turns)",
             $"  battle estimates {total.Estimates.Asked} asked, {total.Estimates.Played} played in " +
             $"{total.Estimates.Time.TotalMilliseconds:0} ms ({100 * total.Estimates.Time / total.Time:0} % of the turns)",
+            $"  target lists {total.Work.TargetLists} ({(double)total.Work.TargetLists / _turns.Count:0} a turn), {total.Work.Targets} targets " +
+            $"({(total.Work.TargetLists == 0 ? 0 : (double)total.Work.Targets / total.Work.TargetLists):0} a list); memory refreshes {total.Work.MemoryRefreshes} " +
+            $"({(double)total.Work.MemoryRefreshes / _turns.Count:0.0} a turn); caravan searches {total.Work.CaravanSearches} ({(double)total.Work.CaravanSearches / _turns.Count:0.0} a turn)",
         };
         foreach (var group in _turns.GroupBy(t => t.Player).OrderBy(g => g.Key.Value))
         {
@@ -102,6 +108,7 @@ internal sealed class TurnProfile
             sum.Time += t.Time;
             sum.Paths += t.Paths;
             sum.Estimates += t.Estimates;
+            sum.Work += t.Work;
             sum.Battles += t.Battles;
             sum.BattleTime += t.BattleTime;
             return sum;

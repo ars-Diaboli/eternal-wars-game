@@ -6,7 +6,7 @@ using EternalWars.Core.Domain.Towns;
 namespace EternalWars.Core.Domain.Editing.Checks;
 
 /// <summary>
-/// The map objects: a passable entrance, then each kind's own problem (owners, gate links, known creatures, artifacts and heroes, prisons, garrisons,
+/// The map objects: a passable entrance, then each kind's problems, every one of them (owners, gate links, known creatures, artifacts and heroes, prisons, garrisons,
 /// towns, Pandora's Boxes, quest objects without a quest). Where the answer is clear an issue carries its fix (ADR-265): a gate is linked with
 /// the only gate it can pair with, and what belongs to a missing player becomes neutral.
 /// </summary>
@@ -26,8 +26,17 @@ internal sealed class ObjectCheck : IMapCheck
             var name = mapObject.Definition.Name;
             switch (mapObject)
             {
-                case Mine { Owner: { } owner } mine when !scenario.HasPlayer(owner):
-                    yield return new(IssueSeverity.Error, $"{name} belongs to a missing player.", mine.Position) { Fix = Neutral(mine, owner) };
+                case Mine mine:
+                    if (mine.Owner is { } owner && !scenario.HasPlayer(owner))
+                    {
+                        yield return new(IssueSeverity.Error, $"{name} belongs to a missing player.", mine.Position) { Fix = Neutral(mine, owner) };
+                    }
+
+                    if (mine.Guard is { } guard && !scenario.Creatures.Contains(guard.Creature))
+                    {
+                        yield return new(IssueSeverity.Error, $"{name} guard uses unknown creature '{guard.Creature}'.", mine.Position);
+                    }
+
                     break;
                 case TwoWayGate { LinkedGate: null } gate:
                     yield return new(IssueSeverity.Warning, $"{name} is not linked.", gate.Position) { Fix = PairFor(scenario, gate) };
@@ -67,26 +76,37 @@ internal sealed class ObjectCheck : IMapCheck
                 case MonsterGuard monster when !scenario.Creatures.Contains(monster.Creature):
                     yield return new(IssueSeverity.Error, $"Monster uses unknown creature '{monster.Creature}'.", monster.Position);
                     break;
-                case Prison { Hero: { } prisoner } prison when !scenario.HeroRoster.Contains(prisoner):
-                    yield return new(IssueSeverity.Error, $"{name} holds the unknown hero '{prisoner}'.", prison.Position);
+                case Prison prison:
+                    if (prison.Hero is { } prisoner && !scenario.HeroRoster.Contains(prisoner))
+                    {
+                        yield return new(IssueSeverity.Error, $"{name} holds the unknown hero '{prisoner}'.", prison.Position);
+                    }
+                    else if (scenario.Heroes.Any(h => h.Definition is { } d && d == prison.Hero))
+                    {
+                        yield return new(IssueSeverity.Warning, $"{name} holds a hero who is already on the map.", prison.Position);
+                    }
+
+                    if (!scenario.Terrains.IsPassable(scenario.Map.GetTerrain(prison.Position)))
+                    {
+                        yield return new(IssueSeverity.Error, $"{name}: the freed hero would stand on impassable terrain.", prison.Position);
+                    }
+
                     break;
-                case Prison prison when !scenario.Terrains.IsPassable(scenario.Map.GetTerrain(prison.Position)):
-                    yield return new(IssueSeverity.Error, $"{name}: the freed hero would stand on impassable terrain.", prison.Position);
-                    break;
-                case Prison prison when scenario.Heroes.Any(h => h.Definition is { } d && d == prison.Hero):
-                    yield return new(IssueSeverity.Warning, $"{name} holds a hero who is already on the map.", prison.Position);
-                    break;
-                case Mine { Guard: { } guard } mine when !scenario.Creatures.Contains(guard.Creature):
-                    yield return new(IssueSeverity.Error, $"{name} guard uses unknown creature '{guard.Creature}'.", mine.Position);
-                    break;
-                case MapGarrison { Owner: { } garrisonOwner } garrison when !scenario.HasPlayer(garrisonOwner):
-                    yield return new(IssueSeverity.Error, $"{name} belongs to a missing player.", garrison.Position) { Fix = Neutral(garrison, garrisonOwner) };
-                    break;
-                case MapGarrison garrison when garrison.Troops.Stacks.Any(s => !scenario.Creatures.Contains(s.Stack.Creature)):
-                    yield return new(IssueSeverity.Error, $"{name} holds an unknown creature.", garrison.Position);
-                    break;
-                case MapGarrison { Owner: null, Troops.IsEmpty: true } garrison:
-                    yield return new(IssueSeverity.Warning, $"{name} is neutral and empty: the first hero to arrive takes it.", garrison.Position);
+                case MapGarrison garrison:
+                    if (garrison.Owner is { } garrisonOwner && !scenario.HasPlayer(garrisonOwner))
+                    {
+                        yield return new(IssueSeverity.Error, $"{name} belongs to a missing player.", garrison.Position) { Fix = Neutral(garrison, garrisonOwner) };
+                    }
+
+                    if (garrison.Troops.Stacks.Any(s => !scenario.Creatures.Contains(s.Stack.Creature)))
+                    {
+                        yield return new(IssueSeverity.Error, $"{name} holds an unknown creature.", garrison.Position);
+                    }
+                    else if (garrison is { Owner: null, Troops.IsEmpty: true })
+                    {
+                        yield return new(IssueSeverity.Warning, $"{name} is neutral and empty: the first hero to arrive takes it.", garrison.Position);
+                    }
+
                     break;
                 case Town town:
                     foreach (var problem in TownProblems(scenario, town))

@@ -78,6 +78,8 @@ public partial class MapObjectsView : Node3D
         this.SubscribeWhileInTree<MineOwnerChanged>(events, e => RebuildLive(e.Mine));
         this.SubscribeWhileInTree<DwellingOwnerChanged>(events, e => RebuildLive(e.Dwelling));
         this.SubscribeWhileInTree<ProviderOwnerChanged>(events, e => RebuildLive(e.Provider));
+        this.SubscribeWhileInTree<GarrisonOwnerChanged>(events, e => RebuildLive(e.Garrison));
+        this.SubscribeWhileInTree<TownOwnerChanged>(events, e => RebuildLive(e.Town));
         // The editor painted the ground: what stands there may now be drawn in another family's model (ADR-429).
         this.SubscribeWhileInTree<TerrainPainted>(events, e => e.Positions
             .Where(p => p.Level == _level)

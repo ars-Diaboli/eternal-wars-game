@@ -170,6 +170,48 @@ public class AdventureAiPartsTests
         Assert.DoesNotContain(threats.Threats(Red), t => t.Enemy.Id == B);
     }
 
+    [Theory]
+    [InlineData("border")]
+    [InlineData("quest")]
+    public void TheThreatMap_DoesNotReachPastAGateTheEnemyCannotPass(string gate)
+    {
+        var state = Create("A" + new string('.', 18) + "B");
+        state.GetHero(B).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
+        if (gate == "border")
+        {
+            Add<BorderPost>(state, BuiltInMapObjects.ColouredId(BuiltInMapObjects.BorderGate, ObjectColour.Green), 12, 0); // B holds no key
+        }
+        else
+        {
+            Add<QuestSite>(state, BuiltInMapObjects.QuestGate, 12, 0); // no quest: it bars every hero
+        }
+
+        var ai = Context(Start(state));
+        var threats = new ThreatMap(ai);
+        var power = ai.ArmyPower(ai.Seen(state.GetHero(B)));
+
+        Assert.Equal(power, threats.Danger(Blue, new MapPosition(14, 0)));
+        Assert.Equal(0, threats.Danger(Blue, new MapPosition(11, 0)));
+    }
+
+    [Fact]
+    public void TheThreatMap_ReachesFurther_OnceAGuardInTheWayIsGone()
+    {
+        var state = Create("A" + new string('.', 18) + "B");
+        state.GetHero(B).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
+        var monster = Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 12, 0);
+        var session = Start(state);
+        var ai = Context(session);
+        var threats = new ThreatMap(ai);
+        threats.BeginTurn();
+        Assert.Equal(0, threats.Danger(Blue, new MapPosition(9, 0))); // the walk stops at the guarded tiles
+
+        state.RemoveObject(monster); // as a battle won against it does, in the player's turn
+        Assert.True(session.Execute(new MoveHeroCommand(Blue, A, new MapPosition(1, 0))).IsAccepted);
+
+        Assert.Equal(ai.ArmyPower(ai.Seen(state.GetHero(B))), threats.Danger(Blue, new MapPosition(9, 0)));
+    }
+
     [Fact]
     public void APlaceHolds_WithTheSafeShareOfTheDanger()
     {

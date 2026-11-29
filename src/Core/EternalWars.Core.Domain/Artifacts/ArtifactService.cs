@@ -181,7 +181,8 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
 
     /// <summary>
     /// Takes an artifact away from the hero (given up or taken by the map): from the backpack, else off the body, or the other way round with
-    /// <paramref name="wornFirst"/>. False when the hero has none. The caller publishes what it means.
+    /// <paramref name="wornFirst"/>. False when the hero has none. Publishes <see cref="ArtifactLost"/> and <see cref="HeroArtifactsChanged"/>, what every
+    /// view of the hero refreshes on, whoever takes it (an altar, the map, the Grail building); the caller publishes what the loss means.
     /// </summary>
     internal bool Remove(Hero hero, Common.ArtifactId artifact, bool wornFirst = false)
     {
@@ -191,6 +192,8 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         if (removed)
         {
             state.RefreshArtifacts(hero);
+            events.Publish(new ArtifactLost(hero.Id, artifact));
+            events.Publish(new HeroArtifactsChanged(hero.Id));
         }
 
         return removed;

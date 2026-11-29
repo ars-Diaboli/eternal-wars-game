@@ -2,7 +2,9 @@ using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Events;
 using static EternalWars.Core.Tests.Domain.ObjectVisitWorld;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -71,9 +73,14 @@ public class RefugeeCampAndAltarTests
             state.GetHero(A).Artifacts.AddToBackpack(minor);
         });
         session.Step(A, Direction.North);
+        var told = new List<string>(); // what the hero screen and the hero list refresh on, as for every artifact a hero loses
+        using var lost = session.Events.Subscribe<ArtifactLost>(e => told.Add($"lost {e.Artifact}"));
+        using var changed = session.Events.Subscribe<HeroArtifactsChanged>(_ => told.Add("changed"));
 
         Assert.Contains("cannot sacrifice creatures", session.Execute(new SacrificeCreaturesCommand(Blue, altar.Id, 0, 1)).Error);
         session.Execute(new SacrificeArtifactCommand(Blue, altar.Id, minor)).ThrowIfRejected();
+
+        Assert.Equal([$"lost {minor}", "changed"], told);
 
         Assert.Equal(2000, HeroA(session).Experience);
         Assert.DoesNotContain(minor, HeroA(session).Artifacts.Backpack);

@@ -64,6 +64,7 @@ public sealed class ObjectMemory
     /// <summary>Updates everything <paramref name="player"/> can currently see; returns the ids that changed.</summary>
     internal IReadOnlyList<MapObjectId> Refresh(GameState state, PlayerId player)
     {
+        WorkCounters.MemoryRefresh();
         var known = KnownOf(player);
         List<MapObjectId>? changed = null;
         foreach (var mapObject in state.Objects)

@@ -276,7 +276,6 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
 
         artifacts.Remove(hero, artifact);
         var experience = SacrificeRules.Experience(State.Artifacts.Get(artifact));
-        context.Events.Publish(new HeroArtifactsChanged(hero.Id));
         context.Events.Publish(new SacrificeMade(altar.Id, hero.Id, experience, Artifact: artifact));
         progression.GrantExperience(hero, experience);
     }

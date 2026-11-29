@@ -447,8 +447,18 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         return stacks.Length == 0 ? null : Army.Of(stacks);
     }
 
-    /// <summary>Everything the hero knows about that is worth going to, with a value in gold. Fights are checked later.</summary>
+    /// <summary>Everything the hero knows about that is worth going to, with a value in gold, counted (<see cref="WorkCounters"/>). Fights are checked later.</summary>
     private IEnumerable<Target> Targets(Hero hero)
+    {
+        WorkCounters.TargetList();
+        foreach (var target in ListTargets(hero))
+        {
+            WorkCounters.Target();
+            yield return target;
+        }
+    }
+
+    private IEnumerable<Target> ListTargets(Hero hero)
     {
         var owner = hero.Owner;
         var power = _ai.ArmyPower(hero.Army);
