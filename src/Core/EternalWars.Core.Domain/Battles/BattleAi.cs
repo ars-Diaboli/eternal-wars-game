@@ -795,12 +795,30 @@ internal static class BattleAi
     /// <summary>The unit's own best shot or blow this turn, as the value of the hit points it would take off; 0 when it cannot hit anything.</summary>
     private static long OwnBest(BattleState battle, BattleUnit unit, List<BattleUnit> enemies)
     {
-        var shots = BattleGrid.CanShootNow(battle, unit)
-            ? enemies.Where(e => BattleGrid.CanShoot(battle, unit, e, out _)).Select(e => Score(battle, unit, e, isRanged: true, BattleGrid.RangedPenaltyEighths(battle, unit, e)))
-            : [];
+        var canShoot = BattleGrid.CanShootNow(battle, unit);
         var reach = BattleGrid.Reachable(battle, unit);
-        var blows = enemies.Where(e => BattleGrid.AttackPositions(reach, unit, e).Count > 0).Select(e => Score(battle, unit, e, isRanged: false));
-        return shots.Concat(blows).DefaultIfEmpty(0).Max();
+        long? best = null;
+        if (canShoot)
+        {
+            foreach (var enemy in enemies)
+            {
+                // The penalty CanShoot worked out is the shot's (RangedPenaltyEighths), so its cover is not traced again.
+                if (BattleGrid.CanShoot(battle, unit, enemy, out var penalty))
+                {
+                    best = Math.Max(best ?? long.MinValue, Score(battle, unit, enemy, isRanged: true, penalty));
+                }
+            }
+        }
+
+        foreach (var enemy in enemies)
+        {
+            if (BattleGrid.AttackPositions(reach, unit, enemy).Count > 0)
+            {
+                best = Math.Max(best ?? long.MinValue, Score(battle, unit, enemy, isRanged: false));
+            }
+        }
+
+        return best ?? 0;
     }
 
     /// <summary>

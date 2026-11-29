@@ -85,6 +85,7 @@ internal sealed class MoveHandler : SpellEffectHandler
         }
 
         var seen = new HashSet<CellPosition>();
+        var free = BattleGrid.FreePlacements(battle, unit); // the field is read once for every placement weighed (nothing changes meanwhile)
         foreach (var enemy in enemies)
         {
             for (var y = enemy.Position.Y - unit.Height; y <= enemy.Rect.Bottom; y++)
@@ -92,7 +93,7 @@ internal sealed class MoveHandler : SpellEffectHandler
                 for (var x = enemy.Position.X - unit.Width; x <= enemy.Rect.Right; x++)
                 {
                     var at = new CellPosition(x, y);
-                    if (unit.RectAt(at).IsAdjacentTo(enemy.Rect) && seen.Add(at) && CanLand(battle, side, effect, unit, at))
+                    if (unit.RectAt(at).IsAdjacentTo(enemy.Rect) && seen.Add(at) && CanLand(battle, side, effect, unit, at, free))
                     {
                         yield return (unit.Id, at);
                     }
@@ -101,11 +102,14 @@ internal sealed class MoveHandler : SpellEffectHandler
         }
     }
 
-    /// <summary>Whether the move may take the stack to the placement (<see cref="AffectedRefusal"/>).</summary>
-    private static bool CanLand(BattleState battle, BattleSide side, SpellEffect effect, BattleUnit unit, CellPosition at) =>
+    /// <summary>
+    /// Whether the move may take the stack to the placement (<see cref="AffectedRefusal"/>); <paramref name="free"/> answers whether the stack fits
+    /// there when many placements are weighed (<see cref="BattleGrid.FreePlacements"/>), else <see cref="BattleGrid.IsFree"/> does.
+    /// </summary>
+    private static bool CanLand(BattleState battle, BattleSide side, SpellEffect effect, BattleUnit unit, CellPosition at, Func<CellPosition, bool>? free = null) =>
         at != unit.Position
         && (effect.MoveRange == 0
             || BattleGrid.Length(at.X - unit.Position.X, at.Y - unit.Position.Y) <= (effect.MoveRange * BattleGrid.Unit) + BattleGrid.ReachSlack)
-        && BattleGrid.IsFree(battle, unit, at)
+        && (free?.Invoke(at) ?? BattleGrid.IsFree(battle, unit, at))
         && !(effect.Shadow && battle.LivingUnits.Any(u => u.Side != side && u.Rect.IsAdjacentTo(unit.RectAt(at))));
 }
