@@ -301,7 +301,7 @@ public sealed partial class AdventureAi
     /// </summary>
     public IReadOnlyList<string> Explain(HeroId id, int count = 12) => _values.Explain(id, count);
 
-    /// <summary>A hero standing on a map dwelling buys what it can afford (keeping a third of the gold) into its army (ADR-054).</summary>
+    /// <summary>A hero standing on a map dwelling buys what it can afford (keeping <see cref="AiWeights.KeptGoldPart"/> of the gold back) into its army (ADR-054).</summary>
     private void RecruitHere(PlayerId player, Hero hero)
     {
         if (_state.ObjectCellAt(hero.Position) is not { Object: CreatureDwelling { Available: > 0 } dwelling, Cell: FootprintCell.Visit }
@@ -311,7 +311,7 @@ public sealed partial class AdventureAi
         }
 
         var each = StewardshipRules.DiscountCreatures(creature.Cost, hero.SkillLevelOf(BuiltInSkills.Stewardship));
-        var spare = _ai.Preparing ? _state.GetPlayer(player).Resources : _state.GetPlayer(player).Resources - new ResourceSet(Gold: _state.GetPlayer(player).Resources.Gold / 3);
+        var spare = _ai.Preparing ? _state.GetPlayer(player).Resources : _ai.Spare(player);
         var count = TownRules.MaxAffordable(spare, each, dwelling.Available!.Value);
         if (count > 0)
         {

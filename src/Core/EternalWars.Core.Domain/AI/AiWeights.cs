@@ -142,6 +142,119 @@ public sealed record AiWeights
     /// <summary>Digging up the Grail, and bringing it into a town without a Grail building, in gold (a building worth +5000 gold a day).</summary>
     public double GrailValue { get; init; } = 12000;
 
+    // Visits, in gold ----------------------------------------------------------------------------------
+
+    /// <summary>A Learning Stone's experience.</summary>
+    public double LearningStoneValue { get; init; } = 1200;
+
+    /// <summary>An Arena's or a Colosseum of the Magi's stat points.</summary>
+    public double ArenaValue { get; init; } = 1500;
+
+    /// <summary>A Library of Enlightenment's stat points, for a hero of its level.</summary>
+    public double LibraryValue { get; init; } = 3000;
+
+    /// <summary>A Gazebo's experience, when the gold it costs leaves <see cref="TrainingCushion"/>.</summary>
+    public double GazeboValue { get; init; } = 1000;
+
+    /// <summary>A Dream Teacher's lesson.</summary>
+    public double DreamTeacherValue { get; init; } = 600;
+
+    /// <summary>One primary stat point: a training site's (Training Grounds, Marletto Tower, Star Axis, Garden of Revelation) or a Pandora's Box's.</summary>
+    public double StatPointValue { get; init; } = 750;
+
+    /// <summary>A Tree of Knowledge's level, when the gold it costs leaves <see cref="TrainingCushion"/>.</summary>
+    public double TreeValue { get; init; } = 1500;
+
+    /// <summary>One morale or luck point a Pandora's Box gives.</summary>
+    public double MoraleLuckPointValue { get; init; } = 150;
+
+    /// <summary>One secondary skill level a Pandora's Box gives.</summary>
+    public double SkillLevelValue { get; init; } = 1000;
+
+    /// <summary>Stables' movement and morale.</summary>
+    public double StablesValue { get; init; } = 400;
+
+    /// <summary>A Fountain of Youth's, a Mineral Spring's or a Rally Flag's buff.</summary>
+    public double StrongBuffValue { get; init; } = 300;
+
+    /// <summary>A Faerie Ring's, a Temple's, a Clover Field's or a Rainbow's buff.</summary>
+    public double BuffSiteValue { get; init; } = 150;
+
+    /// <summary>A Minor artifact a loot site may give.</summary>
+    public double MinorArtifactValue { get; init; } = 1000;
+
+    /// <summary>A Major artifact a loot site may give.</summary>
+    public double MajorArtifactValue { get; init; } = 2500;
+
+    /// <summary>A Warrior's Tomb's artifact, before <see cref="TombMoraleCost"/>.</summary>
+    public double TombArtifactValue { get; init; } = 1200;
+
+    /// <summary>What robbing a Warrior's Tomb costs in morale.</summary>
+    public double TombMoraleCost { get; init; } = 400;
+
+    /// <summary>A prison's hero (it comes without an army).</summary>
+    public double PrisonValue { get; init; } = 2500;
+
+    /// <summary>An observatory none of the player's heroes has visited.</summary>
+    public double ObservatoryValue { get; init; } = 600;
+
+    /// <summary>A shrine's spell the hero can learn, per spell level.</summary>
+    public double ShrineLevelValue { get; init; } = 400;
+
+    /// <summary>A keymaster's key while no border post of its colour is known.</summary>
+    public double KeyValue { get; init; } = 600;
+
+    /// <summary>A keymaster's key once a border post of its colour is known to bar the way.</summary>
+    public double BarredKeyValue { get; init; } = 2500;
+
+    /// <summary>A map garrison not of the player's team, before the share of its troops and the way it opens.</summary>
+    public double GarrisonValue { get; init; } = 1000;
+
+    /// <summary>A monster stack, before the share of its power and the way it opens (or before <see cref="JoinShare"/> when it would join).</summary>
+    public double MonsterValue { get; init; } = 150;
+
+    /// <summary>The share of the power of a monster stack that would join the hero counting as its value.</summary>
+    public double JoinShare { get; init; } = 0.85;
+
+    /// <summary>A creature dwelling's guard beaten, before the share of its power.</summary>
+    public double DwellingGuardValue { get; init; } = 1200;
+
+    /// <summary>Flagging a creature dwelling not of the player's team (caravans hire there), while weeks are to come.</summary>
+    public double DwellingValue { get; init; } = 1200;
+
+    /// <summary>The share of the fight value of the creatures the hero can buy at a dwelling that counts as its value.</summary>
+    public double DwellingBuyShare { get; init; } = 0.4;
+
+    /// <summary>The share of an enemy or neutral town's garrison power that counts as the town's value beside it.</summary>
+    public double TownGarrisonShare { get; init; } = 0.3;
+
+    /// <summary>The share of the town a town gate leads to that the gate is worth.</summary>
+    public double GateShare { get; init; } = 0.9;
+
+    /// <summary>A war machine the hero would buy at a factory.</summary>
+    public double WarMachineValue { get; init; } = 300;
+
+    /// <summary>The share of its army power a secondary hero's trip to the main hero is worth.</summary>
+    public double CarryShare { get; init; } = 0.5;
+
+    /// <summary>A secondary hero also carries its army to the main hero when it holds at least one part in this many of the main army's power.</summary>
+    public int CarryMainParts { get; init; } = 4;
+
+    /// <summary>An enemy hero is a target only when the hero's army power is at least this % of the enemy's.</summary>
+    public int EnemyHeroPercent { get; init; } = 70;
+
+    /// <summary>The tiles a target on the other level counts as farther, when the candidates are ranked.</summary>
+    public int LevelDistance { get; init; } = 40;
+
+    /// <summary>What each piece of an assembled relic the hero already has adds to finding another piece of it, a share of its score (ADR-121).</summary>
+    public double RelicPieceShare { get; init; } = 0.5;
+
+    /// <summary>The share of a deposit's price taken off the worth of the mine it becomes.</summary>
+    public double DepositPriceShare { get; init; } = 0.5;
+
+    /// <summary>The share of its army power a hero accepts to lose taking a town or beating an enemy hero.</summary>
+    public double FightLoss { get; init; } = 0.5;
+
     // Spending -----------------------------------------------------------------------------------------
 
     /// <summary>Gold kept after buying a war machine or a spell book: creatures and buildings come first.</summary>

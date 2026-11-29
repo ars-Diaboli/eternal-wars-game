@@ -60,6 +60,43 @@ public class AdventureAiPartsTests
         Assert.Equal(1200, weights.LessonValue);
         Assert.Equal(1000, weights.ObeliskValue);
         Assert.Equal(12000, weights.GrailValue);
+        Assert.Equal(1200, weights.LearningStoneValue);
+        Assert.Equal(1500, weights.ArenaValue);
+        Assert.Equal(3000, weights.LibraryValue);
+        Assert.Equal(1000, weights.GazeboValue);
+        Assert.Equal(600, weights.DreamTeacherValue);
+        Assert.Equal(750, weights.StatPointValue);
+        Assert.Equal(1500, weights.TreeValue);
+        Assert.Equal(150, weights.MoraleLuckPointValue);
+        Assert.Equal(1000, weights.SkillLevelValue);
+        Assert.Equal(400, weights.StablesValue);
+        Assert.Equal(300, weights.StrongBuffValue);
+        Assert.Equal(150, weights.BuffSiteValue);
+        Assert.Equal(1000, weights.MinorArtifactValue);
+        Assert.Equal(2500, weights.MajorArtifactValue);
+        Assert.Equal(1200, weights.TombArtifactValue);
+        Assert.Equal(400, weights.TombMoraleCost);
+        Assert.Equal(2500, weights.PrisonValue);
+        Assert.Equal(600, weights.ObservatoryValue);
+        Assert.Equal(400, weights.ShrineLevelValue);
+        Assert.Equal(600, weights.KeyValue);
+        Assert.Equal(2500, weights.BarredKeyValue);
+        Assert.Equal(1000, weights.GarrisonValue);
+        Assert.Equal(150, weights.MonsterValue);
+        Assert.Equal(0.85, weights.JoinShare);
+        Assert.Equal(1200, weights.DwellingGuardValue);
+        Assert.Equal(1200, weights.DwellingValue);
+        Assert.Equal(0.4, weights.DwellingBuyShare);
+        Assert.Equal(0.3, weights.TownGarrisonShare);
+        Assert.Equal(0.9, weights.GateShare);
+        Assert.Equal(300, weights.WarMachineValue);
+        Assert.Equal(0.5, weights.CarryShare);
+        Assert.Equal(4, weights.CarryMainParts);
+        Assert.Equal(70, weights.EnemyHeroPercent);
+        Assert.Equal(40, weights.LevelDistance);
+        Assert.Equal(0.5, weights.RelicPieceShare);
+        Assert.Equal(0.5, weights.DepositPriceShare);
+        Assert.Equal(0.5, weights.FightLoss);
         Assert.Equal(1500, weights.WarMachineCushion);
         Assert.Equal(3000, weights.TrainingCushion);
         Assert.Equal(3, weights.KeptGoldPart);
@@ -76,7 +113,7 @@ public class AdventureAiPartsTests
         Assert.Equal(3, weights.DoorChecksPerHero);
         Assert.Equal(0.3, weights.ViewTerrainShare);
         Assert.Equal(100, weights.NativeWalkSaving);
-        Assert.Equal(51, AiWeights.Names.Count);
+        Assert.Equal(88, AiWeights.Names.Count);
     }
 
     [Fact]

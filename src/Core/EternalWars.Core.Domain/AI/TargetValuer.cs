@@ -63,11 +63,11 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
     public PathFinder.ReverseCostMap CostsTo(Hero hero, MapPosition target) => _costsTo = Paths.CostsTo(hero.Id, target, reuse: _costsTo);
 
     /// <summary>
-    /// What finding it is worth to the hero (ADR-121): a piece of an assembled relic counts half again for each other piece the hero already has
-    /// (worn or carried), so the AI goes for the last pieces.
+    /// What finding it is worth to the hero (ADR-121): a piece of an assembled relic counts <see cref="AiWeights.RelicPieceShare"/> again for each
+    /// other piece the hero already has (worn or carried), so the AI goes for the last pieces.
     /// </summary>
     public double FindScore(Hero hero, ArtifactDefinition artifact) =>
-        AdventureAi.Score(artifact) * (1 + (0.5 * (_state.Artifacts.RelicOf(artifact.Id) is { } relic
+        AdventureAi.Score(artifact) * (1 + (_weights.RelicPieceShare * (_state.Artifacts.RelicOf(artifact.Id) is { } relic
             ? _state.Artifacts.Get(relic).Pieces.Count(p => p != artifact.Id && hero.Artifacts.Has(p))
             : 0)));
 
@@ -122,13 +122,13 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         var gold = _state.GetPlayer(hero.Owner).Resources.Gold;
         return rule switch
         {
-            TrainingRule.LearningStone => 1200,
-            TrainingRule.Arena or TrainingRule.ColosseumOfTheMagi => 1500,
-            TrainingRule.LibraryOfEnlightenment => hero.Level >= TrainingRules.LibraryLevel ? 3000 : 0,
-            TrainingRule.Gazebo => gold >= TrainingRules.GazeboGold + _weights.TrainingCushion ? 1000 : 0,
-            TrainingRule.DreamTeacher => 600,
-            TrainingRule.TrainingGrounds or TrainingRule.MarlettoTower or TrainingRule.StarAxis or TrainingRule.GardenOfRevelation => 750,
-            _ => gold >= TrainingRules.TreeGold + _weights.TrainingCushion ? 1500 : 0,
+            TrainingRule.LearningStone => _weights.LearningStoneValue,
+            TrainingRule.Arena or TrainingRule.ColosseumOfTheMagi => _weights.ArenaValue,
+            TrainingRule.LibraryOfEnlightenment => hero.Level >= TrainingRules.LibraryLevel ? _weights.LibraryValue : 0,
+            TrainingRule.Gazebo => gold >= TrainingRules.GazeboGold + _weights.TrainingCushion ? _weights.GazeboValue : 0,
+            TrainingRule.DreamTeacher => _weights.DreamTeacherValue,
+            TrainingRule.TrainingGrounds or TrainingRule.MarlettoTower or TrainingRule.StarAxis or TrainingRule.GardenOfRevelation => _weights.StatPointValue,
+            _ => gold >= TrainingRules.TreeGold + _weights.TrainingCushion ? _weights.TreeValue : 0,
         };
     }
 
@@ -258,8 +258,9 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
 
     /// <summary>
     /// What a Pandora's Box is worth to the hero, by the AI's values (ADR-100): resources at their gold value, experience 1:1, a primary stat as a
-    /// training site's (750), morale and luck a buff's (150 a point), a skill 1000 a level gained, artifacts as pickups (only while the backpack has
-    /// room) and creatures at <see cref="AiWeights.BoxCreatureShare"/> of their value where they fit. Mana counts for nothing until there are spells.
+    /// training site's (<see cref="AiWeights.StatPointValue"/>), morale and luck <see cref="AiWeights.MoraleLuckPointValue"/> a point, a skill
+    /// <see cref="AiWeights.SkillLevelValue"/> a level gained, artifacts as pickups (only while the backpack has room) and creatures at
+    /// <see cref="AiWeights.BoxCreatureShare"/> of their value where they fit. Mana counts for nothing until there are spells.
     /// </summary>
     public double BoxValue(Hero hero, BoxContents contents)
     {
@@ -267,31 +268,35 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         var skills = contents.Skills.Where(s => hero.Skills.CanRaise(s.Key)).Sum(s => Math.Max(0, s.Value - hero.Skills.Level(s.Key)));
         var artifacts = hero.Artifacts.BackpackFull ? 0 : contents.Artifacts.Sum(a => _state.Artifacts.TryGet(a, out var found) ? ArtifactWorth(hero, found) : 0);
         var creatures = contents.Creatures.Where(s => hero.Army.CanAccept(s.Creature)).Sum(s => _weights.BoxCreatureShare * s.Count * _state.Creatures.Get(s.Creature).FightValue);
-        return AiContext.Value(contents.Resources) + contents.Experience + (750 * stats) + (150 * (contents.Morale + contents.Luck)) + (1000 * skills) + artifacts + creatures;
+        return AiContext.Value(contents.Resources) + contents.Experience + (_weights.StatPointValue * stats) + (_weights.MoraleLuckPointValue * (contents.Morale + contents.Luck))
+            + (_weights.SkillLevelValue * skills) + artifacts + creatures;
     }
 
     /// <summary>A buff is worth a short detour at most; the Magic Well nothing until there are spells.</summary>
-    private static double BuffValue(BuffRule rule) => rule switch
+    private double BuffValue(BuffRule rule) => rule switch
     {
-        BuffRule.Stables => 400,
-        BuffRule.FountainOfYouth or BuffRule.MineralSpring or BuffRule.RallyFlag => 300,
-        BuffRule.FaerieRing or BuffRule.Temple or BuffRule.CloverField or BuffRule.Rainbow => 150,
+        BuffRule.Stables => _weights.StablesValue,
+        BuffRule.FountainOfYouth or BuffRule.MineralSpring or BuffRule.RallyFlag => _weights.StrongBuffValue,
+        BuffRule.FaerieRing or BuffRule.Temple or BuffRule.CloverField or BuffRule.Rainbow => _weights.BuffSiteValue,
         _ => 0,
     };
 
-    /// <summary>A loot site's average worth by the AI's values (a Minor artifact counted as 1000, the tomb's morale as a cost).</summary>
-    private static double LootValue(LootRule rule)
+    /// <summary>
+    /// A loot site's average worth by the AI's values (<see cref="AiWeights.MinorArtifactValue"/>, <see cref="AiWeights.MajorArtifactValue"/>, the
+    /// tomb's morale as a cost); the chances and average amounts are the loot rules' (<see cref="LootSite"/>).
+    /// </summary>
+    private double LootValue(LootRule rule)
     {
         var resource = ResourceProviderRules.NonGold.Average(r => AiContext.GoldValue(r, 1));
         return rule switch
         {
             LootRule.Campfire => 500 + (5 * resource),
             LootRule.SupplyCrates => 10 * resource,
-            LootRule.TravelersWagon => (0.3 * 1000) + (0.6 * 3.5 * resource),
-            LootRule.Corpse => 0.2 * 1000,
+            LootRule.TravelersWagon => (0.3 * _weights.MinorArtifactValue) + (0.6 * 3.5 * resource),
+            LootRule.Corpse => 0.2 * _weights.MinorArtifactValue,
             LootRule.LeanTo => 3.5 * resource,
-            LootRule.MagesChest => (0.9 * 1000) + (0.05 * 2500) + (0.3 * 750),
-            _ => 1200 - 400,
+            LootRule.MagesChest => (0.9 * _weights.MinorArtifactValue) + (0.05 * _weights.MajorArtifactValue) + (0.3 * 750),
+            _ => _weights.TombArtifactValue - _weights.TombMoraleCost,
         };
     }
 
@@ -506,8 +511,8 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         return lines;
     }
 
-    private static int Distance(MapPosition a, MapPosition b) =>
-        a.Level != b.Level ? 40 + Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y)) : Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
+    private int Distance(MapPosition a, MapPosition b) =>
+        a.Level != b.Level ? _weights.LevelDistance + Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y)) : Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
 
     /// <summary>A place worth going to. <see cref="Opponent"/> is who has to be beaten there, if anyone; <see cref="Siege"/> the walls it holds (ADR-106).</summary>
     private readonly record struct Target(
@@ -609,11 +614,11 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                     yield return new(visit, questWorth, GuardArmy(visit), MaxLoss: _weights.MonsterLoss);
                     break;
                 case Prison { Hero: not null } when !_state.HeroLimitReached(owner) && Plausible(GuardPower(visit)) && visit != hero.Position:
-                    yield return new(visit, 2500, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true); // a hero without an army
+                    yield return new(visit, _weights.PrisonValue, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true); // a hero without an army
                     break;
                 case Observatory observatory when !observatory.Visits.Heroes.Any(h => _state.MapHero(h)?.Owner == owner)
                                                   && Plausible(GuardPower(visit)) && visit != hero.Position:
-                    yield return new(visit, 600, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true);
+                    yield return new(visit, _weights.ObservatoryValue, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true);
                     break;
                 case TrainingSite training when training.CanCollect(hero.Id, _state.Date) && TrainingValue(hero, training.Rule) is > 0 and var trainingWorth
                                                  && Plausible(GuardPower(visit)) && visit != hero.Position:
@@ -631,21 +636,21 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                     break;
                 case Deposit deposit when _ai.Spare(owner).CanAfford(deposit.Price) && Plausible(GuardPower(visit)) && visit != hero.Position:
                     var mineYield = _state.ObjectCatalog.Get(deposit.Definition.Becomes!);
-                    yield return new(visit, (IncomeDays * mineYield.DailyYield * AiContext.GoldValue(mineYield.Resource!.Value, 1)) - (0.5 * AiContext.Value(deposit.Price)), GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true);
+                    yield return new(visit, (IncomeDays * mineYield.DailyYield * AiContext.GoldValue(mineYield.Resource!.Value, 1)) - (_weights.DepositPriceShare * AiContext.Value(deposit.Price)), GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true);
                     break;
                 case Shrine { Spell: { } taught } shrine when !hero.Spells.ContainsKey(taught) && _state.Spells.TryGet(taught, out var shrineSpell)
                                                           && Magic.MagicRules.CanLearn(hero, shrineSpell) && Plausible(GuardPower(visit)) && visit != hero.Position:
                     // A spell it can learn (ADR-120): worth more the higher its level.
-                    yield return new(visit, 400 * shrine.SpellLevel, GuardArmy(visit), MaxLoss: _weights.MonsterLoss);
+                    yield return new(visit, _weights.ShrineLevelValue * shrine.SpellLevel, GuardArmy(visit), MaxLoss: _weights.MonsterLoss);
                     break;
                 case KeymasterTent tent when !_state.GetPlayer(owner).Keys.Contains(tent.Colour) && Plausible(GuardPower(visit)) && visit != hero.Position:
                     // The key opens the border posts of its colour (ADR-071): worth most once one is known to bar the way.
                     var barred = _state.ObjectsOf<BorderPost>().Any(b => b.Colour == tent.Colour && _state.Fog.IsExplored(owner, b.VisitPosition));
-                    yield return new(visit, barred ? 2500 : 600, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: !barred);
+                    yield return new(visit, barred ? _weights.BarredKeyValue : _weights.KeyValue, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: !barred);
                     break;
                 case MapGarrison mapGarrison when !_ai.OwnTeam(owner, mapGarrison.Owner) && visit != hero.Position
                                                   && _ai.Seen(mapGarrison.Troops.Stacks.Select(s => s.Stack), visit, mapGarrison.Owner) is var troops && Plausible(_ai.ArmyPower(troops)):
-                    yield return new(visit, 1000 + (_weights.GuardArmyShare * _ai.ArmyPower(troops)) + OpensTheWay(owner, visit), troops.IsEmpty ? null : troops, MaxLoss: _weights.MonsterLoss, Later: true);
+                    yield return new(visit, _weights.GarrisonValue + (_weights.GuardArmyShare * _ai.ArmyPower(troops)) + OpensTheWay(owner, visit), troops.IsEmpty ? null : troops, MaxLoss: _weights.MonsterLoss, Later: true);
                     break;
                 case Mine mine when !_ai.OwnTeam(owner, mine.Owner):
                     var mineGuard = mine.Guard is { } g ? _ai.Seen([new CreatureStack(g.Creature, Math.Max(1, g.Count ?? 1))], visit, null)[0] : null;
@@ -661,11 +666,11 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                     var joins = GuardService.JoinRatio(monster.Disposition) is { } ratio && power >= ratio * monsterPower && hero.Army.CanAccept(monster.Creature);
                     if (joins)
                     {
-                        yield return new(visit, 150 + (monsterPower * 0.85));
+                        yield return new(visit, _weights.MonsterValue + (monsterPower * _weights.JoinShare));
                     }
                     else if (Plausible(monsterPower))
                     {
-                        yield return new(visit, 150 + (monsterPower * _weights.GuardArmyShare) + OpensTheWay(owner, visit), Army.Of(stack), MaxLoss: _weights.MonsterLoss);
+                        yield return new(visit, _weights.MonsterValue + (monsterPower * _weights.GuardArmyShare) + OpensTheWay(owner, visit), Army.Of(stack), MaxLoss: _weights.MonsterLoss);
                     }
 
                     break;
@@ -674,7 +679,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                     var guardStack = _ai.Seen([new CreatureStack(dwellingGuard.Creature, Math.Max(1, dwellingGuard.Count ?? 1))], visit, null)[0]!;
                     if (Plausible(_ai.Power(guardStack) + GuardPower(visit)))
                     {
-                        yield return new(visit, 1200 + (_weights.GuardArmyShare * _ai.Power(guardStack)), Army.Of(guardStack), MaxLoss: _weights.MonsterLoss);
+                        yield return new(visit, _weights.DwellingGuardValue + (_weights.GuardArmyShare * _ai.Power(guardStack)), Army.Of(guardStack), MaxLoss: _weights.MonsterLoss);
                     }
 
                     break;
@@ -683,7 +688,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                     var dwelt = _state.Creatures.Get(dwelling.Creature);
                     var buyable = hero.Army.CanAccept(dwelt.Id)
                         ? TownRules.MaxAffordable(_state.GetPlayer(owner).Resources, dwelt.Cost, dwelling.Available ?? 0) : 0;
-                    var worth = (_ai.OwnTeam(owner, dwelling.Owner) || _ai.Preparing || _ai.WeeksToCome == 0 ? 0 : 1200) + (0.4 * buyable * dwelt.FightValue);
+                    var worth = (_ai.OwnTeam(owner, dwelling.Owner) || _ai.Preparing || _ai.WeeksToCome == 0 ? 0 : _weights.DwellingValue) + (_weights.DwellingBuyShare * buyable * dwelt.FightValue);
                     if (worth > 0)
                     {
                         yield return new(visit, worth, GuardArmy(visit), MaxLoss: _weights.MonsterLoss);
@@ -703,7 +708,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                         if (_state.AreEnemies(owner, gatekeeper.Owner) && _state.CanSee(owner, gatekeeper) && Plausible(_ai.ArmyPower(keeper)))
                         {
                             yield return new(visit, townWorth + _weights.EnemyHeroValue + (_weights.HeroArmyShare * _ai.ArmyPower(keeper)), keeper, gatekeeper.Attack, gatekeeper.Defense,
-                                Siege: gatekeeper.Owner == town.Owner ? siege : null);
+                                _weights.FightLoss, Siege: gatekeeper.Owner == town.Owner ? siege : null);
                         }
 
                         break;
@@ -713,7 +718,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                     var garrison = _ai.ArmyPower(defenders);
                     if (Plausible(garrison))
                     {
-                        yield return new(visit, townWorth + (0.3 * garrison), defenders.IsEmpty ? null : defenders, Siege: siege);
+                        yield return new(visit, townWorth + (_weights.TownGarrisonShare * garrison), defenders.IsEmpty ? null : defenders, MaxLoss: _weights.FightLoss, Siege: siege);
                     }
 
                     break;
@@ -728,13 +733,13 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                 case TownGate when visit != hero.Position && (gateTown.Known ? gateTown.Town : (gateTown = (true, GateTown(hero))).Town) is { Need: var gateNeed }
                                    && Plausible(GuardPower(visit)):
                     // The gate is worth (a little less than) the town it leads to; going there through the gate costs no movement (ADR-068).
-                    yield return new(visit, 0.9 * gateNeed, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true);
+                    yield return new(visit, _weights.GateShare * gateNeed, GuardArmy(visit), MaxLoss: _weights.MonsterLoss, Later: true);
                     break;
                 case HillFort when visit != hero.Position && (hillFortGain ??= HillFortGain(hero)) is > 0 and var gain && Plausible(GuardPower(visit)):
                     yield return new(visit, gain, GuardArmy(visit), MaxLoss: _weights.MonsterLoss);
                     break;
                 case WarMachineFactory when visit != hero.Position && (factoryWants ??= FactoryWants(hero).Count) is > 0 and var machines && Plausible(GuardPower(visit)):
-                    yield return new(visit, 300 * machines, GuardArmy(visit), MaxLoss: _weights.MonsterLoss);
+                    yield return new(visit, _weights.WarMachineValue * machines, GuardArmy(visit), MaxLoss: _weights.MonsterLoss);
                     break;
                 case SkillSchool school when visit != hero.Position && SchoolValue(hero, school) is > 0 and var schoolWorth && Plausible(GuardPower(visit)):
                     yield return new(visit, schoolWorth, GuardArmy(visit), MaxLoss: _weights.MonsterLoss);
@@ -753,9 +758,9 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
 
         // A secondary hero carrying a worthwhile army brings it to the main hero (the meeting opens the exchange).
         if (hero.Id != _ai.Main && _ai.Main is { } mainId && _state.MapHero(mainId) is { } main
-            && main.Position.Level == hero.Position.Level && (power >= _weights.CarryThreshold || power * 4 >= _ai.ArmyPower(main.Army)) && !main.Army.IsEmpty)
+            && main.Position.Level == hero.Position.Level && (power >= _weights.CarryThreshold || power * _weights.CarryMainParts >= _ai.ArmyPower(main.Army)) && !main.Army.IsEmpty)
         {
-            yield return new(main.Position, 0.5 * power);
+            yield return new(main.Position, _weights.CarryShare * power);
         }
 
         // Not on an arena map's preparation day: beating the enemy's heroes before the battle leaves nobody to fight it, a loss for both (ADR-160).
@@ -768,11 +773,11 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
 
             var seen = _ai.Seen(enemy);
             var theirs = _ai.ArmyPower(seen);
-            if (!hero.Army.IsEmpty && power * 10 >= theirs * 7)
+            if (!hero.Army.IsEmpty && power * 100 >= theirs * _weights.EnemyHeroPercent)
             {
                 // One standing in its own town defends it behind the walls (ADR-106).
                 var home = _state.ObjectCellAt(enemy.Position) is { Object: Town town, Cell: FootprintCell.Visit } && town.Owner == enemy.Owner ? SiegeRules.SpecOf(town) : null;
-                yield return new(enemy.Position, _weights.EnemyHeroValue + (_weights.HeroArmyShare * theirs), seen, enemy.Attack, enemy.Defense, Siege: home);
+                yield return new(enemy.Position, _weights.EnemyHeroValue + (_weights.HeroArmyShare * theirs), seen, enemy.Attack, enemy.Defense, _weights.FightLoss, Siege: home);
             }
         }
     }
