@@ -72,16 +72,27 @@ public partial class DecisionPanel : PanelContainer
         box.AddChild(_buttons);
         Visible = false;
 
-        this.SubscribeWhileInTree<DecisionRequested>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<BattleStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<BattleRoundStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<DecisionResolved>(session.Events, _ => Refresh());
+        // Once for a burst (a round's start, a question and its battle), at the end of the frame. An event of another person's command of a
+        // simultaneous day asks for none: its battle and question are theirs (ADR-366).
+        var refresh = new RefreshScheduler(this, Refresh);
+        void InShownTurn()
+        {
+            if (_session.InShownTurn)
+            {
+                refresh.Request();
+            }
+        }
+
+        this.SubscribeWhileInTree<DecisionRequested>(session.Events, _ => InShownTurn());
+        this.SubscribeWhileInTree<BattleStarted>(session.Events, _ => InShownTurn());
+        this.SubscribeWhileInTree<BattleRoundStarted>(session.Events, _ => InShownTurn());
+        this.SubscribeWhileInTree<DecisionResolved>(session.Events, _ => InShownTurn());
         // A question resolved in another person's command of a simultaneous day (a defeat) is seen once the game is back in the shown turn (ADR-366).
         this.SubscribeWhileInTree<CommandExecuted>(session.Events, _ =>
         {
             if (!ReferenceEquals(_session.State.PendingDecision, _shownDecision))
             {
-                Refresh();
+                InShownTurn();
             }
         });
         Refresh(); // a loaded game may already be waiting for an answer
