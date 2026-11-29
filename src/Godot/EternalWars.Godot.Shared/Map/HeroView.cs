@@ -82,7 +82,7 @@ public partial class HeroView : Node3D
             }
             else
             {
-                UpdateVisibility();
+                UpdateVisibility(); // Veil III hides a hero from other players whose heroes are not close (GameState.CanSee)
             }
         });
         this.SubscribeWhileInTree<HeroTeleported>(events, e =>
@@ -118,14 +118,7 @@ public partial class HeroView : Node3D
                 }
             }
         });
-        // Veil III hides a hero from other players whose heroes are not close (GameState.CanSee): re-check when anyone moves or a veil changes.
-        this.SubscribeWhileInTree<HeroMoved>(events, e =>
-        {
-            if (e.Hero != hero.Id)
-            {
-                UpdateVisibility();
-            }
-        });
+        // A veil gained or lost: the same re-check.
         this.SubscribeWhileInTree<HeroStatusGained>(events, e => UpdateVisibility());
         this.SubscribeWhileInTree<HeroStatusesExpired>(events, e => UpdateVisibility());
         this.WhileInTree(
