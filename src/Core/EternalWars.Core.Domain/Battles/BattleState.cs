@@ -34,11 +34,10 @@ public sealed class BattleUnit
 
     /// <summary>
     /// The side the stack fights for now: its <see cref="Owner"/>'s, or while a <c>controlled</c> spell is on it (Hypnotize, Puppet Master, ADR-150)
-    /// that spell's caster's, whose hero then commands it and gives it its skills.
+    /// that spell's caster's, whose hero then commands it and gives it its skills. Kept beside the spells until they change
+    /// (<see cref="ActiveSpellList.Controller"/>): it is read in every side check.
     /// </summary>
-    public BattleSide Side => MutableSpells.Count > 0 && MutableSpells.LastOrDefault(s => s.Modifiers.Has(Magic.SpellStatus.Controlled)) is { } control
-        ? control.Caster
-        : Owner;
+    public BattleSide Side => MutableSpells.Count > 0 && MutableSpells.Controller is { } controller ? controller : Owner;
 
     public CreatureDefinition Creature { get; }
 
@@ -566,9 +565,21 @@ public sealed class BattleState
         return MoraleAndLuck.Initiative(initiative, unit.RoundMorale);
     }
 
-    public BattleUnit GetUnit(int id) => _units.First(u => u.Id == id);
+    public BattleUnit GetUnit(int id) => FindUnit(id) ?? throw new InvalidOperationException($"The battle has no unit #{id}.");
 
-    public BattleUnit? FindUnit(int id) => _units.FirstOrDefault(u => u.Id == id);
+    /// <summary>The unit with the id, or null; a plain walk over the units, as it runs for every id in the queue.</summary>
+    public BattleUnit? FindUnit(int id)
+    {
+        foreach (var unit in _units)
+        {
+            if (unit.Id == id)
+            {
+                return unit;
+            }
+        }
+
+        return null;
+    }
 
     public IEnumerable<BattleUnit> LivingUnits => _units.Where(u => u.IsAlive);
 

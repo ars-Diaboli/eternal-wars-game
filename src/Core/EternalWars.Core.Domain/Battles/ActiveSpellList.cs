@@ -4,15 +4,47 @@ using EternalWars.Core.Domain.Magic;
 namespace EternalWars.Core.Domain.Battles;
 
 /// <summary>
-/// A stack's buffs and curses (<see cref="BattleUnit.Spells"/>) with their sum (<see cref="Modifiers"/>) kept until the list changes: the sum is read
-/// under every damage roll and AI estimate, so it is not folded again each time.
+/// A stack's buffs and curses (<see cref="BattleUnit.Spells"/>) with their sum (<see cref="Modifiers"/>) and the side controlling the stack
+/// (<see cref="Controller"/>) kept until the list changes: both are read under every damage roll, AI estimate and side check, so they are not
+/// worked out again each time.
 /// </summary>
 internal sealed class ActiveSpellList : Collection<ActiveSpell>
 {
     private SpellModifiers? _modifiers;
 
+    private BattleSide? _controller;
+
+    private bool _controllerKnown;
+
     /// <summary>What the spells change, all added up.</summary>
     public SpellModifiers Modifiers => _modifiers ??= Count == 0 ? SpellModifiers.None : this.Aggregate(SpellModifiers.None, (total, s) => total + s.Modifiers);
+
+    /// <summary>
+    /// The caster of the newest spell that controls the stack (<see cref="SpellStatus.Controlled"/>, ADR-150), or null when none does
+    /// (<see cref="BattleUnit.Side"/>).
+    /// </summary>
+    public BattleSide? Controller
+    {
+        get
+        {
+            if (!_controllerKnown)
+            {
+                _controller = null;
+                for (var i = Count - 1; i >= 0; i--)
+                {
+                    if (this[i].Modifiers.Has(SpellStatus.Controlled))
+                    {
+                        _controller = this[i].Caster;
+                        break;
+                    }
+                }
+
+                _controllerKnown = true;
+            }
+
+            return _controller;
+        }
+    }
 
     public void AddRange(IEnumerable<ActiveSpell> spells)
     {
@@ -40,24 +72,31 @@ internal sealed class ActiveSpellList : Collection<ActiveSpell>
     protected override void InsertItem(int index, ActiveSpell item)
     {
         base.InsertItem(index, item);
-        _modifiers = null;
+        Changed();
     }
 
     protected override void SetItem(int index, ActiveSpell item)
     {
         base.SetItem(index, item);
-        _modifiers = null;
+        Changed();
     }
 
     protected override void RemoveItem(int index)
     {
         base.RemoveItem(index);
-        _modifiers = null;
+        Changed();
     }
 
     protected override void ClearItems()
     {
         base.ClearItems();
+        Changed();
+    }
+
+    /// <summary>Forgets what was worked out from the spells.</summary>
+    private void Changed()
+    {
         _modifiers = null;
+        _controllerKnown = false;
     }
 }
