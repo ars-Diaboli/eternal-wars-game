@@ -40,6 +40,11 @@ public static class BattleZones
     /// </summary>
     public static bool BlocksShot(BattleState battle, BattleUnit shooter, BattleUnit target)
     {
+        if (!battle.Zones.Any(z => z.Rules.BlocksShots))
+        {
+            return false; // asked under every shot the AI weighs, and most fields have no such zone
+        }
+
         var walls = battle.Zones.Where(z => z.Rules.BlocksShots).ToList();
         return walls.Count > 0 && BattleGrid.LineOfFireCells(shooter.Rect, target.Rect)
             .Any(c => !shooter.Rect.Contains(c) && !target.Rect.Contains(c) && walls.Any(z => z.Rect.Contains(c)));

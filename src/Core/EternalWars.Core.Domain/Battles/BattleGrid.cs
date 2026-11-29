@@ -356,8 +356,70 @@ public static class BattleGrid
             .Select(r => r.Key)
             .ToList();
 
-    /// <summary>Whether the unit's footprint fits at <paramref name="topLeft"/>: inside the field, no obstacle, no other living unit.</summary>
-    public static bool IsFree(BattleState battle, BattleUnit unit, CellPosition topLeft) => new Clearance(battle, unit).IsFree(topLeft, unit.Size);
+    /// <summary>
+    /// Whether the unit's footprint fits at <paramref name="topLeft"/>: inside the field, no obstacle, no other living unit. The footprint is held
+    /// against each thing that blocks (as <see cref="Clearance"/> marks them), so one placement costs no table over the field.
+    /// </summary>
+    public static bool IsFree(BattleState battle, BattleUnit unit, CellPosition topLeft)
+    {
+        var footprint = new CellRect(topLeft, unit.Size);
+        if (footprint.X < 0 || footprint.Y < 0 || footprint.Right > battle.Width || footprint.Bottom > BattleState.Height)
+        {
+            return false;
+        }
+
+        foreach (var obstacle in battle.Obstacles)
+        {
+            if (obstacle.Rect.Intersects(footprint))
+            {
+                return false;
+            }
+        }
+
+        if (battle.Siege is { } siege)
+        {
+            foreach (var structure in siege.Structures)
+            {
+                if (BlocksAsWall(structure, unit) && structure.Rect.Intersects(footprint))
+                {
+                    return false;
+                }
+            }
+        }
+
+        foreach (var other in battle.Units)
+        {
+            if (other.IsAlive && other != unit && other.Rect.Intersects(footprint))
+            {
+                return false;
+            }
+        }
+
+        var own = battle.Units.Contains(unit) ? unit.Rect : default;
+        foreach (var zone in battle.Zones)
+        {
+            if (zone.Rect.Intersects(footprint) && BattleZones.Blocks(zone, unit) && !Covers(own, Overlap(zone.Rect, footprint)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+
+        static CellRect Overlap(CellRect a, CellRect b)
+        {
+            var (x, y) = (Math.Max(a.X, b.X), Math.Max(a.Y, b.Y));
+            return new CellRect(x, y, Math.Min(a.Right, b.Right) - x, Math.Min(a.Bottom, b.Bottom) - y);
+        }
+
+        // Whether every cell of the (non-empty) part lies in the outer rectangle.
+        static bool Covers(CellRect outer, CellRect part) =>
+            part.X >= outer.X && part.Y >= outer.Y && part.Right <= outer.Right && part.Bottom <= outer.Bottom;
+    }
+
+    /// <summary>A siege structure that blocks the mover: standing on the field, and a wall section, or the gate for an attacker.</summary>
+    private static bool BlocksAsWall(SiegeStructure structure, BattleUnit mover) =>
+        structure.IsStanding && structure.OnField && (structure.Kind == SiegeStructureKind.Wall || mover.Side == BattleSide.Attacker);
 
     /// <summary>
     /// <see cref="IsFree"/> for many placements of one unit: the field is read once, when this is called, so the battle must not change while
@@ -382,7 +444,21 @@ public static class BattleGrid
 
     /// <summary>Whether a shooter may fire at all: ammunition left and no enemy adjacent.</summary>
     public static bool CanShootNow(BattleState battle, BattleUnit unit) =>
-        unit.Creature.IsRanged && unit.ShotsLeft > 0 && !unit.Has(Magic.SpellStatus.NoShoot | Magic.SpellStatus.NoAttack) && !AdjacentEnemies(battle, unit).Any();
+        unit.Creature.IsRanged && unit.ShotsLeft > 0 && !unit.Has(Magic.SpellStatus.NoShoot | Magic.SpellStatus.NoAttack) && !HasAdjacentEnemy(battle, unit);
+
+    /// <summary>Whether <see cref="AdjacentEnemies"/> finds any, asked without building the sequence (it sits under every shot the AI weighs).</summary>
+    private static bool HasAdjacentEnemy(BattleState battle, BattleUnit unit)
+    {
+        foreach (var other in battle.Units)
+        {
+            if (other.IsAlive && IsFoe(unit, other) && other.Rect.IsAdjacentTo(unit.Rect))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// Whether spells let the attacker hit the target (ADR-123): not one in Stasis, not an enemy that is Unseen, not one under Sanctuary in melee.
@@ -453,32 +529,127 @@ public static class BattleGrid
     /// (ADR-035). The line runs from the centre of the shooter's footprint to the centre of the target's. In a siege an attacker's shot across a
     /// standing wall section or the gate takes the wall's 1/2 once (ADR-106; the defenders shoot out freely, assumed).
     /// </summary>
+    /// <remarks>
+    /// The line's cells are gathered once into a buffer kept per thread, and only what overlaps their bounds is held against them: a stack counts
+    /// when it is the one <see cref="BattleState.UnitAt"/> finds on one of the cells, an obstacle when it covers one.
+    /// </remarks>
     public static int CoverEighths(BattleState battle, BattleUnit shooter, BattleUnit target)
     {
-        var units = new HashSet<BattleUnit>();
-        var obstacles = new HashSet<BattleObstacle>();
-        var wall = false;
-        var walls = shooter.Side == BattleSide.Attacker && battle.Siege is { } siege
-            ? siege.Structures.Where(s => s.IsStanding && s.OnField).ToList()
-            : [];
-        foreach (var cell in LineOfFireCells(shooter.Rect, target.Rect))
-        {
-            wall |= walls.Any(s => s.Rect.Contains(cell));
-            if (battle.UnitAt(cell) is { } unit && unit != shooter && unit != target)
-            {
-                units.Add(unit);
-            }
+        var line = t_line ??= [];
+        var candidates = t_candidates ??= [];
+        line.Clear();
+        candidates.Clear();
+        var bounds = LineOfFire(shooter.Rect, target.Rect, line);
+        var cover = 0;
 
-            foreach (var obstacle in battle.Obstacles.Where(o => o.Rect.Contains(cell)))
+        // Stacks: the first living stack on each cell (UnitAt), but the shooter and the target, each once. A stack off the line's bounds is on
+        // none of its cells, so leaving it out changes no cell's first stack.
+        foreach (var unit in battle.Units)
+        {
+            if (unit.IsAlive && unit.Rect.Intersects(bounds))
             {
-                obstacles.Add(obstacle);
+                candidates.Add(unit);
             }
         }
 
-        // The keep's stack is behind the keep's walls (ADR-120): the same 1/2 as a wall, once.
-        wall |= target.InKeep;
-        return units.Sum(u => u.Creature.Size.CoverEighths()) + obstacles.Sum(o => o.Class.CoverEighths()) + (wall ? ObstacleClass.Wall.CoverEighths() : 0);
+        var counted = 0UL; // candidates counted, by index; past 64 of them the list is asked instead
+        List<BattleUnit>? more = null;
+        foreach (var cell in line)
+        {
+            for (var i = 0; i < candidates.Count; i++)
+            {
+                var unit = candidates[i];
+                if (!unit.Rect.Contains(cell))
+                {
+                    continue;
+                }
+
+                if (unit != shooter && unit != target)
+                {
+                    if (i < 64 ? (counted & (1UL << i)) == 0 : !(more ??= []).Contains(unit))
+                    {
+                        if (i < 64)
+                        {
+                            counted |= 1UL << i;
+                        }
+                        else
+                        {
+                            more!.Add(unit);
+                        }
+
+                        cover += unit.Creature.Size.CoverEighths();
+                    }
+                }
+
+                break;
+            }
+        }
+
+        // Obstacles: each that covers a cell of the line, once (equal ones count once).
+        var obstacles = battle.Obstacles;
+        for (var i = 0; i < obstacles.Count; i++)
+        {
+            if (IsOnLine(obstacles[i].Rect) && !CountedBefore(i))
+            {
+                cover += obstacles[i].Class.CoverEighths();
+            }
+        }
+
+        // In a siege an attacker's shot across a standing wall section or the gate takes the wall's 1/2 once; the keep's stack is behind the keep's
+        // walls (ADR-120): the same 1/2 as a wall, once.
+        var wall = target.InKeep;
+        if (!wall && shooter.Side == BattleSide.Attacker && battle.Siege is { } siege)
+        {
+            foreach (var structure in siege.Structures)
+            {
+                if (structure.IsStanding && structure.OnField && IsOnLine(structure.Rect))
+                {
+                    wall = true;
+                    break;
+                }
+            }
+        }
+
+        return cover + (wall ? ObstacleClass.Wall.CoverEighths() : 0);
+
+        bool IsOnLine(CellRect rect)
+        {
+            if (!rect.Intersects(bounds))
+            {
+                return false;
+            }
+
+            foreach (var cell in line)
+            {
+                if (rect.Contains(cell))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        bool CountedBefore(int index)
+        {
+            for (var j = 0; j < index; j++)
+            {
+                if (obstacles[j] == obstacles[index] && IsOnLine(obstacles[j].Rect))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
+
+    /// <summary>The line of fire's cells and the stacks that may stand on them, reused by <see cref="CoverEighths"/> on each thread.</summary>
+    [ThreadStatic]
+    private static List<CellPosition>? t_line;
+
+    [ThreadStatic]
+    private static List<BattleUnit>? t_candidates;
 
     /// <summary>
     /// Supercover of the segment between the two footprint centres: every cell the segment passes through or
@@ -495,31 +666,72 @@ public static class BattleGrid
         {
             for (var cx = (minX / 2) - 1; cx <= (maxX / 2) + 1; cx++)
             {
-                // Closed square [2cx, 2cx+2] × [2cy, 2cy+2] in doubled coordinates.
-                if (2 * cx > maxX || (2 * cx) + 2 < minX || 2 * cy > maxY || (2 * cy) + 2 < minY)
-                {
-                    continue;
-                }
-
-                var positive = 0;
-                var negative = 0;
-                foreach (var (px, py) in new[] { (2 * cx, 2 * cy), ((2 * cx) + 2, 2 * cy), (2 * cx, (2 * cy) + 2), ((2 * cx) + 2, (2 * cy) + 2) })
-                {
-                    var side = ((long)(bx - ax) * (py - ay)) - ((long)(by - ay) * (px - ax));
-                    if (side > 0)
-                    {
-                        positive++;
-                    }
-                    else if (side < 0)
-                    {
-                        negative++;
-                    }
-                }
-
-                if (positive < 4 && negative < 4)
+                if (IsOnSegment(ax, ay, bx, by, cx, cy))
                 {
                     yield return new CellPosition(cx, cy);
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// <see cref="LineOfFireCells"/> added to <paramref name="cells"/>, in the same order, with nothing allocated; returns the rectangle the cells
+    /// lie in (empty when there are none).
+    /// </summary>
+    private static CellRect LineOfFire(CellRect from, CellRect to, List<CellPosition> cells)
+    {
+        var (ax, ay) = from.Center2;
+        var (bx, by) = to.Center2;
+        var (minX, maxX) = (Math.Min(ax, bx), Math.Max(ax, bx));
+        var (minY, maxY) = (Math.Min(ay, by), Math.Max(ay, by));
+        var (left, top, right, bottom) = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
+        for (var cy = (minY / 2) - 1; cy <= (maxY / 2) + 1; cy++)
+        {
+            for (var cx = (minX / 2) - 1; cx <= (maxX / 2) + 1; cx++)
+            {
+                if (IsOnSegment(ax, ay, bx, by, cx, cy))
+                {
+                    cells.Add(new CellPosition(cx, cy));
+                    (left, top, right, bottom) = (Math.Min(left, cx), Math.Min(top, cy), Math.Max(right, cx), Math.Max(bottom, cy));
+                }
+            }
+        }
+
+        return cells.Count == 0 ? default : new CellRect(left, top, right - left + 1, bottom - top + 1);
+    }
+
+    /// <summary>
+    /// Whether the segment from (<paramref name="ax"/>, <paramref name="ay"/>) to (<paramref name="bx"/>, <paramref name="by"/>) in doubled
+    /// coordinates passes through or touches the cell (<paramref name="cx"/>, <paramref name="cy"/>): the closed square [2cx, 2cx+2] × [2cy, 2cy+2]
+    /// overlaps the segment's bounds and its corners do not all lie strictly on one side of the line.
+    /// </summary>
+    private static bool IsOnSegment(int ax, int ay, int bx, int by, int cx, int cy)
+    {
+        var (minX, maxX) = (Math.Min(ax, bx), Math.Max(ax, bx));
+        var (minY, maxY) = (Math.Min(ay, by), Math.Max(ay, by));
+        if (2 * cx > maxX || (2 * cx) + 2 < minX || 2 * cy > maxY || (2 * cy) + 2 < minY)
+        {
+            return false;
+        }
+
+        var positive = 0;
+        var negative = 0;
+        Corner(2 * cx, 2 * cy);
+        Corner((2 * cx) + 2, 2 * cy);
+        Corner(2 * cx, (2 * cy) + 2);
+        Corner((2 * cx) + 2, (2 * cy) + 2);
+        return positive < 4 && negative < 4;
+
+        void Corner(int px, int py)
+        {
+            var side = ((long)(bx - ax) * (py - ay)) - ((long)(by - ay) * (px - ax));
+            if (side > 0)
+            {
+                positive++;
+            }
+            else if (side < 0)
+            {
+                negative++;
             }
         }
     }
@@ -583,14 +795,19 @@ public static class BattleGrid
         var rects = targets.Select(t => t.Rect).ToList();
         var steps = new Dictionary<CellPosition, int>();
         var frontier = new Queue<CellPosition>();
+
+        // A free placement lies inside the field, so the steps found so far are kept in an array over its cells as well (-1: none yet).
+        var width = battle.Width;
+        var known = new int[width * BattleState.Height];
+        Array.Fill(known, -1);
         for (var y = 0; y <= BattleState.Height - size; y++)
         {
-            for (var x = 0; x <= battle.Width - size; x++)
+            for (var x = 0; x <= width - size; x++)
             {
                 var p = new CellPosition(x, y);
-                if (clearance.IsFree(p, size) && rects.Any(r => unit.RectAt(p).IsAdjacentTo(r)))
+                if (clearance.IsFree(p, size) && IsNextToAny(unit.RectAt(p), rects))
                 {
-                    steps[p] = 0;
+                    steps[p] = known[(y * width) + x] = 0;
                     frontier.Enqueue(p);
                 }
             }
@@ -601,18 +818,31 @@ public static class BattleGrid
             foreach (var (dx, dy) in Steps)
             {
                 var next = current.Offset(dx, dy);
-                if (steps.ContainsKey(next) || !clearance.IsFree(next, size)
+                if (!clearance.IsFree(next, size) || known[(next.Y * width) + next.X] >= 0
                     || (dx != 0 && dy != 0 && !clearance.IsFree(current.Offset(dx, 0), size) && !clearance.IsFree(current.Offset(0, dy), size)))
                 {
                     continue;
                 }
 
-                steps[next] = steps[current] + 1;
+                steps[next] = known[(next.Y * width) + next.X] = known[(current.Y * width) + current.X] + 1;
                 frontier.Enqueue(next);
             }
         }
 
         return steps;
+
+        static bool IsNextToAny(CellRect footprint, List<CellRect> rects)
+        {
+            foreach (var rect in rects)
+            {
+                if (footprint.IsAdjacentTo(rect))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 
     private sealed class ReachCache
@@ -638,26 +868,41 @@ public static class BattleGrid
         public Clearance(BattleState battle, BattleUnit mover, bool ignoreUnits = false)
         {
             (_width, _stride) = (battle.Width, battle.Width + 1);
-            var blocked = new bool[battle.Width, BattleState.Height];
-            var walls = battle.Siege?.Structures
-                .Where(s => s.IsStanding && s.OnField && (s.Kind == SiegeStructureKind.Wall || mover.Side == BattleSide.Attacker))
-                .Select(s => s.Rect) ?? [];
-            // Blocking zones (ADR-149) keep walkers out, but a stack already standing in one may step out over its own cells.
-            var own = battle.Units.Contains(mover) ? mover.Rect : default;
-            foreach (var rect in battle.Obstacles.Select(o => o.Rect).Concat(walls)
-                         .Concat(ignoreUnits ? [] : battle.LivingUnits.Where(u => u != mover).Select(u => u.Rect)))
+            var blocked = new bool[battle.Width * BattleState.Height]; // (x, y) at y * width + x
+            foreach (var obstacle in battle.Obstacles)
             {
-                foreach (var cell in rect.Cells().Where(c => c.X >= 0 && c.Y >= 0 && c.X < battle.Width && c.Y < BattleState.Height))
+                Block(obstacle.Rect);
+            }
+
+            if (battle.Siege is { } siege)
+            {
+                foreach (var structure in siege.Structures)
                 {
-                    blocked[cell.X, cell.Y] = true;
+                    if (BlocksAsWall(structure, mover))
+                    {
+                        Block(structure.Rect);
+                    }
                 }
             }
 
-            foreach (var zone in battle.Zones.Where(z => BattleZones.Blocks(z, mover)))
+            if (!ignoreUnits)
             {
-                foreach (var cell in zone.Rect.Cells().Where(c => !own.Contains(c)))
+                foreach (var other in battle.Units)
                 {
-                    blocked[cell.X, cell.Y] = true;
+                    if (other.IsAlive && other != mover)
+                    {
+                        Block(other.Rect);
+                    }
+                }
+            }
+
+            // Blocking zones (ADR-149) keep walkers out, but a stack already standing in one may step out over its own cells.
+            var own = battle.Units.Contains(mover) ? mover.Rect : default;
+            foreach (var zone in battle.Zones)
+            {
+                if (BattleZones.Blocks(zone, mover))
+                {
+                    Block(zone.Rect, own);
                 }
             }
 
@@ -666,7 +911,22 @@ public static class BattleGrid
             {
                 for (var y = 0; y < BattleState.Height; y++)
                 {
-                    p[((y + 1) * _stride) + x + 1] = (blocked[x, y] ? 1 : 0) + p[((y + 1) * _stride) + x] + p[(y * _stride) + x + 1] - p[(y * _stride) + x];
+                    p[((y + 1) * _stride) + x + 1] = (blocked[(y * _width) + x] ? 1 : 0) + p[((y + 1) * _stride) + x] + p[(y * _stride) + x + 1] - p[(y * _stride) + x];
+                }
+            }
+
+            // Marks the rectangle's cells inside the field, but those of the rectangle to spare.
+            void Block(CellRect rect, CellRect spare = default)
+            {
+                for (var y = Math.Max(0, rect.Y); y < Math.Min(BattleState.Height, rect.Bottom); y++)
+                {
+                    for (var x = Math.Max(0, rect.X); x < Math.Min(_width, rect.Right); x++)
+                    {
+                        if (!spare.Contains(new CellPosition(x, y)))
+                        {
+                            blocked[(y * _width) + x] = true;
+                        }
+                    }
                 }
             }
         }
