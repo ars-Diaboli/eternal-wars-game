@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
+using EternalWars.Godot.Shared.Art;
 
 namespace EternalWars.Godot.UI.Widgets;
 
@@ -22,7 +23,6 @@ public enum DropMark
 /// </summary>
 public static class ArtifactLook
 {
-    private const string Folder = "res://shared/textures/ui/artifacts/";
     private static readonly Dictionary<(string, int), Texture2D?> Cache = [];
 
     /// <summary>The colour of <paramref name="rarity"/>.</summary>
@@ -43,10 +43,10 @@ public static class ArtifactLook
     /// <summary>The artifact's drawn icon (<c>icon_artifact_&lt;id&gt;.png</c>) at <paramref name="size"/> pixels, or null while it has none.</summary>
     /// <remarks>A written scroll shows its blank scroll's icon.</remarks>
     public static Texture2D? Icon(ArtifactDefinition artifact, int size) =>
-        Load($"{Folder}icon_artifact_{ArtifactCatalog.BaseOf(artifact.Id).Value}.png", size);
+        Load(IconLibrary.Path($"icon_artifact_{ArtifactCatalog.BaseOf(artifact.Id).Value}"), size);
 
     /// <summary>The empty slot's glyph (<c>slot_head.png</c>, …), or null while it has none.</summary>
-    public static Texture2D? SlotGlyph(ArtifactSlot slot, int size) => Load($"{Folder}slot_{slot.ToString().ToLowerInvariant()}.png", size);
+    public static Texture2D? SlotGlyph(ArtifactSlot slot, int size) => Load(IconLibrary.Path($"slot_{slot.ToString().ToLowerInvariant()}"), size);
 
     /// <summary>The placeholder's letters: the first letters of the name's first two words that count ("Helm of the Alabaster Unicorn": HA).</summary>
     public static string Initials(string name)
@@ -71,8 +71,13 @@ public static class ArtifactLook
         return button;
     }
 
-    private static Texture2D? Load(string path, int size)
+    private static Texture2D? Load(string? path, int size)
     {
+        if (path is null)
+        {
+            return null;
+        }
+
         if (!Cache.TryGetValue((path, size), out var texture))
         {
             texture = UiIcons.LoadScaled(path, size);

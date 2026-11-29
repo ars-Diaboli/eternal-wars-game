@@ -11,7 +11,8 @@ namespace EternalWars.Core.Domain.Settings;
 /// the game's UI (ADR-309; 100 % by default; <see cref="ScaleFor"/> lowers it on a small window). <see cref="PanelOpacityPercent"/> is how
 /// opaque the adventure HUD's panels are (ADR-310; 100 % by default), their rims staying whole. <see cref="BattleGrid"/> draws the cell grid
 /// over the battlefield and <see cref="BattleReach"/> lights the cells the active stack can reach (ADR-314; both on by default): the combat
-/// settings, beside the battle's animation speed (<see cref="SpeedSettings.Battle"/>). Kept per computer in the settings file, like
+/// settings, beside the battle's animation speed (<see cref="SpeedSettings.Battle"/>). <see cref="Icons"/> and <see cref="Cursors"/> are the
+/// look of the icons drawn both ways and of the cursors (ADR-421; aluminium by default). Kept per computer in the settings file, like
 /// <see cref="SpeedSettings"/>; it changes no rule.
 /// </summary>
 public sealed record InterfaceSettings(
@@ -25,7 +26,9 @@ public sealed record InterfaceSettings(
     int UiScalePercent = 100,
     int PanelOpacityPercent = 100,
     bool BattleGrid = true,
-    bool BattleReach = true)
+    bool BattleReach = true,
+    IconStyle Icons = IconStyle.Aluminium,
+    IconStyle Cursors = IconStyle.Aluminium)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;
@@ -76,6 +79,19 @@ public sealed record InterfaceSettings(
     /// <summary>These settings with the map lists sorted and filtered as <paramref name="view"/>.</summary>
     public InterfaceSettings WithMapList(MapListView view) =>
         this with { MapSort = view.Sort, MapSortReversed = view.Reversed, MapSizeFilter = view.Size };
+}
+
+/// <summary>
+/// How the icons drawn both ways, or the cursors, look (ADR-421). Icons that are always coloured (resources, skills, spells, artifacts, …) or
+/// always aluminium (buttons, marks, …) do not change.
+/// </summary>
+public enum IconStyle
+{
+    /// <summary>Pale satin aluminium (ADR-312).</summary>
+    Aluminium,
+
+    /// <summary>Painted in colour.</summary>
+    Coloured,
 }
 
 /// <summary>How the game's window shows (ADR-186).</summary>

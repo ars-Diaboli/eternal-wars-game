@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-421**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-422**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -447,3 +447,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [418](random-maps-and-editor.md#adr-418-treasure-by-density-in-piles-in-pockets-behind-one-guard-adr-064-adr-417-2026-11-29) | random-maps-and-editor | Treasure by density, in piles, in pockets behind one guard (ADR-064, ADR-417, 2026-11-29) | implemented |
 | [419](random-maps-and-editor.md#adr-419-new-object-families-map-dwellings-spell-boxes-seers-huts-and-signs-rmg-19-adr-417-adr-418-2026-11-29) | random-maps-and-editor | New object families: map dwellings, spell boxes, Seer's Huts and signs (RMG-19, ADR-417, ADR-418, 2026-11-29) | implemented |
 | [420](random-maps-and-editor.md#adr-420-the-maps-monster-strength-multiplies-every-generated-guard-rmg-17-adr-417-2026-11-29) | random-maps-and-editor | The map's monster strength multiplies every generated guard (RMG-17, ADR-417, 2026-11-29) | implemented |
+| [421](presentation.md#adr-421-two-icon-looks-coloured-and-aluminium-chosen-per-icon-with-an-icons-and-a-cursors-setting-the-icon-files-by-scope-look-and-area-owner-adr-312-2026-11-29) | presentation | Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29) | accepted |

@@ -7,6 +7,9 @@ set 5 turned half round. Loaded by `EternalWars.Godot.UI.GameCursors` with the h
 pointing part is on that hotspot (the arrow's, bow's and wand's tip in the top left corner, the hooves, boot and shovel at 7/8 down, the
 swords' points one eighth in from the edges they point at, the others centred). A missing file leaves the system cursor in its place.
 
+The files are in `alu/`; a coloured set goes in `colour/` under the same names and shows when the Cursors setting is Coloured, the
+aluminium one standing in for any cursor it lacks (ADR-421).
+
 | File | Shown |
 |---|---|
 | cursor_ui_pointer.png (aluminium arrow) | over menus, screens, panels and controls; on the map with nothing to do |

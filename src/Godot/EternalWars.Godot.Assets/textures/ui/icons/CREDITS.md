@@ -1,5 +1,130 @@
 # UI icons
 
+Every UI icon of both apps, in one tree (ADR-421): `<scope>/<look>/<area>/<name>.png`.
+
+- **Scope**: `common` (used by the game and the map editor), `game`, `editor` (the map editor only).
+- **Look**: `colour` (always painted in colour), `alu` (always aluminium), or `both/colour` and `both/alu`: an icon drawn both ways, shown in
+  the look the player picks under Settings > Icons (aluminium by default). Where one of the two takes is still missing, the other is shown.
+  The editor's icons have no look level.
+- **Area**: what the icons are for (`resources`, `hero`, `battle`, `buttons`, …).
+
+File names are unique across the tree; `EternalWars.Godot.Shared.Art.IconPlaces` maps each name to its folder and
+`EternalWars.Godot.Shared.Art.IconLibrary` resolves the look. Cursors are not here: `../cursors/<look>/` with their own setting.
+
+The sections below are the credits of the folders the icons came from, as they were written.
+
+## Resource icons
+
+Now in common/colour/resources/.
+
+Painted resource icons, 128 × 128 with transparency, supplied for this project by the owner, cut from an icon sheet (2026-11-16, replaced by a new sheet 2026-11-21; prompts
+in `docs/content/prompts/icon-prompts.md`). Loaded through
+`EternalWars.Godot.UI.ResourceIcons`, which scales them to the size wanted; a missing file shows the resource's name instead.
+
+| File | Used for |
+|---|---|
+| gold.png | Gold: the kingdom overview, the marketplace (and its buttons), every cost and price on a button or in a line (town, tavern, map dwellings and services, adventure choices, surrender) |
+| lumber.png / ore.png / crystal.png / mercury.png / sulfur.png | the other resources, in the same places and the resource bar |
+
+The treasury (the Kingdom (K) button, the player's gold on hand in the resource bar and the tavern window's header) uses the
+Treasury skill's chest, `game/colour/skills/estates.treasury.png`.
+
+## Skill icons
+
+Now in game/colour/skills/, game/colour/schools/ (magic.*).
+
+Painted skill icons, 128 × 128 with transparency, generated for this project by the owner (2026-11-16, sets 3–6 replaced 2026-11-21; the magic schools 2026-11-21, sets 9–14) as icon sheets and cut into one
+file per skill (prompts in `docs/content/prompts/icon-prompts.md`). Each file is named by its skill id (`offense.melee.png`). Loaded through
+`EternalWars.Godot.UI.HeroIcons`; a skill without a file shows its text alone.
+
+| Files | Used for |
+|---|---|
+| offense.\*, defense.\*, estates.\*, pathfinding.\*, tactics.\*, machines.\*, rage.\* | the hero screen's skill rows, the level-up and witch hut choices |
+| magic.&lt;town&gt;.spells / .attunement / .mastery | the magic schools' skills, in the same places |
+| magic.&lt;town&gt;.png | the school's emblem (the skill group's id), before the school's row in the spell book |
+| estates.treasury.png | also the treasury: the Kingdom (K) button and the player's gold on hand |
+
+## War machine icons
+
+Now in game/both/colour/machines/.
+
+Painted war machine icons with transparency (160 × 160), generated for this project by the owner (2026-11-16, replaced 2026-11-24 in a three-quarter view, set 7) as an icon
+sheet and cut into one file per machine (prompts in `docs/content/prompts/icon-prompts.md`). Loaded through `EternalWars.Godot.UI.HeroIcons`; a
+machine without a file shows its name alone.
+
+| File | Used for |
+|---|---|
+| ballista.png / catapult.png / healing_tent.png / ammo_cart.png | the hero screen's war machines; the blacksmith, the war machine factory and the hero exchange buttons |
+
+Not drawn yet: `cannon.png`, `glaivethrower.png` (the offensive machines of the towns that field them).
+
+## Spell icons
+
+Now in common/colour/spells/.
+
+Painted spell icons, 128 × 128, square tiles with their painted backdrop (the sheets' glow is part of each picture), generated for this
+project by the owner (2026-11-21) from the sheets of [spell-icon-prompts.md](../../../../../../docs/content/prompts/spell-icon-prompts.md),
+six spells a school, and cut one cell per file. Loaded through `EternalWars.Godot.UI.SpellIcons`; a spell without a file shows its name
+alone.
+
+| File | Used for |
+|---|---|
+| &lt;spell id&gt;.png (`light.bless.png` … `shadow.dimension-door.png`) | the spell buttons of the spell book, the hero screen and the battle, and the map editor's spell pickers |
+
+## Artifact icons
+
+Now in game/colour/artifacts/, game/alu/gear/ (slot glyphs, doll).
+
+Painted artifact icons with transparency (512 × 512, the item centred and filling about nine tenths of the square), generated for this
+project by the owner (2026-11-29) as sheets of six or four and cut into one file per artifact (prompts in
+`docs/content/prompts/artifact-icon-prompts.md`). The faint haze the background removal left on the Angelic Alliance's sheet was
+cleared when cut. Where a sheet had a spare cell (a second take of its hardest item), the first take was kept.
+
+| File | Used for |
+|---|---|
+| icon_artifact_<artifact id>.png | the 117 artifacts of `artifacts.csv` (sheets 1 to 24); a written spell scroll shows its blank scroll's icon |
+| slot_<slot>.png | the empty places' glyphs on the paper doll, one for each of the nine slots (sheets 25 and 26) |
+| doll.png | the paper doll's figure behind the places, cropped to the figure (sheet 27) |
+
+## Hero stat icons
+
+Now in game/both/alu/hero/ (hero stats and condition), game/both/alu/stack/ (the stack panel).
+
+Painted stat icons, 128 × 128 with transparency, generated for this project by the owner (2026-11-16, replaced by a new sheet 2026-11-21; sheets 2 and 8 regenerated in pale satin aluminium 2026-11-26; sheet 34, the battle stack panel's, 2026-11-26) as an icon sheet and cut into one
+file per stat (prompts in `docs/content/prompts/icon-prompts.md`). Loaded through `EternalWars.Godot.UI.HeroIcons`; a missing file shows the
+stat's name instead.
+
+| File | Used for |
+|---|---|
+| attack.png / defense.png / spell_power.png / knowledge.png | the hero screen's stats; attack to knowledge also the training choices; attack and defense also the battle stack panel's |
+| mana.png / experience.png | the hero screen's mana and experience; mana also the battle side plate's |
+| morale.png (banner) / luck.png (clover) | the hero card's morale and luck badges (sheet 8), the battle stack panel's |
+| movement.png (winged boot) / sleep.png (closed eye, crescent moon) | sheet 8 |
+| damage.png (spiked mace) / health.png (heart with a cross) / speed.png (horseshoe, speed lines) / initiative.png (pocket watch, lightning) / shots.png (quiver) | the battle stack panel's numbers (sheet 34) |
+| native_terrain.png (pine on a hill) | the battle stack panel's native-terrain mark (sheet 34) |
+
+## Heraldry
+
+Now in common/colour/crests/ (crests), game/both/colour/charges/ (charges).
+
+Faction crests and charges, 128 × 128 with transparency, generated for this project by the owner (2026-11-18, all replaced by new sheets 2026-11-21) from the "Heraldry" sheets
+of [icon-prompts.md](../../../../../../docs/content/prompts/icon-prompts.md) (sets 23–28) and cut one figure per file. Loaded through
+`EternalWars.Godot.UI.Heraldry`, which scales them to the size needed; a missing file leaves the faction's name alone.
+
+| File | What |
+|---|---|
+| crest_&lt;town&gt;.png | the town type's crest (haven, sylvan, academy, necropolis, inferno, dungeon, stronghold, swamp-bestiary, conflux, dragon-utopia) |
+| crest_group_&lt;group&gt;.png | the group's crest (dawn-covenant, ashen-court, unbound, firstborn) |
+| charge_&lt;id&gt;.png | the same figure without the shield, flat white on transparency, for one-colour use (banners, map markers) |
+
+Used: the crests before a town's name (town list, town screen, kingdom overview), on the hero screen's title for a roster hero, on the
+tavern's hero cards, in the new-game screen's faction column, the leaderboard's faction column and the map editor's faction choices. The
+group crests and the charges are not used yet.
+
+## UI icons
+
+Now in common/…, game/…, editor/… by the table in `EternalWars.Godot.Shared.Art.IconPlaces`.
+
 Button icons, 128 × 128 with transparency, generated for this project by the owner (2026-11-05, 2026-11-11, 2026-11-17; the action and battle icons of sets 15–18 and the buttons of sets 19–22 replaced 2026-11-21; sets 30–32 2026-11-24; every one of sets 15–22 and 29–32 redrawn in pale satin aluminium, ADR-312, 2026-11-25; sets 17, 18, 30, 32 and the new 33 regenerated 2026-11-26; sets 35–37 2026-11-29), cut from the
 sheets of [icon-prompts.md](../../../../../../docs/content/prompts/icon-prompts.md) (sets 15–22, 29–33, 35–37). Loaded through
 `EternalWars.Godot.UI.UiIcons`, which scales them to button size; a missing file leaves the button text-only.

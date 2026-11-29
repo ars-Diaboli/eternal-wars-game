@@ -7,7 +7,7 @@ using Godot;
 namespace EternalWars.Godot.UI;
 
 /// <summary>
-/// The resource icons in <c>res://shared/textures/ui/resources/</c>: one per <see cref="ResourceType"/>. The art is scaled once per size and
+/// The resource icons among the UI icons (<see cref="Shared.Art.IconLibrary"/>, ADR-421): one per <see cref="ResourceType"/>. The art is scaled once per size and
 /// cached, like <see cref="UiIcons"/>; a missing file gives null, and callers fall back to the resource's name.
 /// </summary>
 public static class ResourceIcons
@@ -15,7 +15,6 @@ public static class ResourceIcons
     /// <summary>The icon size next to an amount in a line of text.</summary>
     public const int TextSize = 24;
 
-    private const string Folder = "res://shared/textures/ui/resources/";
     private static readonly Dictionary<(string, int), Texture2D?> Cache = [];
 
     /// <summary>
@@ -238,7 +237,7 @@ public static class ResourceIcons
             return cached;
         }
 
-        var texture = UiIcons.LoadScaled($"{Folder}{file}.png", size);
+        var texture = UiIcons.LoadNamed(file, size);
         Cache[(file, size)] = texture;
         return texture;
     }

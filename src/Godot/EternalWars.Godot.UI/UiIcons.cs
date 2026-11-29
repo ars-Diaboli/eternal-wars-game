@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using Godot;
+using EternalWars.Godot.Shared.Art;
 
 namespace EternalWars.Godot.UI;
 
-/// <summary>The stone UI icons in <c>res://shared/textures/ui/icons/</c>.</summary>
+/// <summary>The UI icons of <c>res://shared/textures/ui/icons/</c>, each found by its file name (<see cref="IconLibrary"/>, ADR-421).</summary>
 public enum UiIcon
 {
     Close,
@@ -192,8 +193,9 @@ public static class UiIcons
     /// <summary>The icon size next to a button's text.</summary>
     public const int ButtonSize = 18;
 
-    private const string Folder = "res://shared/textures/ui/icons/";
     private static readonly Dictionary<(UiIcon, int), Texture2D?> Cache = [];
+
+    static UiIcons() => IconLibrary.StyleChanged += Cache.Clear;
 
     /// <summary>The icon at <paramref name="size"/> pixels, or null if its file is missing.</summary>
     public static Texture2D? Get(UiIcon icon, int size = ButtonSize)
@@ -203,10 +205,13 @@ public static class UiIcons
             return cached;
         }
 
-        var texture = LoadScaled($"{Folder}{FileName(icon)}.png", size);
+        var texture = LoadNamed(FileName(icon), size);
         Cache[(icon, size)] = texture;
         return texture;
     }
+
+    /// <summary>The icon named <paramref name="name"/> (<see cref="IconLibrary"/>) scaled to <paramref name="size"/> pixels square, or null if it is missing.</summary>
+    internal static Texture2D? LoadNamed(string name, int size) => IconLibrary.Path(name) is { } path ? LoadScaled(path, size) : null;
 
     /// <summary>The image at <paramref name="path"/> scaled to <paramref name="size"/> pixels square, or null if the file is missing.</summary>
     internal static Texture2D? LoadScaled(string path, int size)

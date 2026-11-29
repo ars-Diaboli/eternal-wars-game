@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EternalWars.Core.Domain.Game;
 using Godot;
+using EternalWars.Godot.Shared.Art;
 
 namespace EternalWars.Godot.UI;
 
@@ -10,15 +11,16 @@ namespace EternalWars.Godot.UI;
 /// </summary>
 public static class DifficultyIcons
 {
-    private const string Folder = "res://shared/textures/ui/icons/";
     private static readonly Dictionary<(Difficulty, int), Texture2D?> Cache = [];
+
+    static DifficultyIcons() => IconLibrary.StyleChanged += Cache.Clear;
 
     /// <summary>The level's piece at <paramref name="size"/> pixels, or null when its file is missing.</summary>
     public static Texture2D? Get(Difficulty level, int size = UiIcons.WindowSize)
     {
         if (!Cache.TryGetValue((level, size), out var texture))
         {
-            texture = UiIcons.LoadScaled($"{Folder}difficulty_{level.ToString().ToLowerInvariant()}.png", size);
+            texture = UiIcons.LoadNamed($"difficulty_{level.ToString().ToLowerInvariant()}", size);
             Cache[(level, size)] = texture;
         }
 

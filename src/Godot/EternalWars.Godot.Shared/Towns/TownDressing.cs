@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Battle;
 using Godot;
+using EternalWars.Godot.Shared.Art;
 
 namespace EternalWars.Godot.Shared.Towns;
 
@@ -24,8 +25,6 @@ namespace EternalWars.Godot.Shared.Towns;
 /// </summary>
 internal sealed class TownDressing
 {
-    private const string HeraldryFolder = "res://shared/textures/ui/heraldry/";
-
     private readonly Node3D _layout;
     private readonly string _townType;
     private readonly SiegeLook _look;
@@ -59,7 +58,7 @@ internal sealed class TownDressing
 
     /// <summary>The faction figure of <paramref name="townType"/>, or null.</summary>
     public static Texture2D? Charge(string? townType) =>
-        townType is not null && ResourceLoader.Exists($"{HeraldryFolder}charge_{townType}.png") ? GD.Load<Texture2D>($"{HeraldryFolder}charge_{townType}.png") : null;
+        townType is not null && IconLibrary.Path($"charge_{townType}") is { } path && ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
 
     /// <summary>
     /// Shows the town's <paramref name="scenery"/> with banners of <paramref name="colour"/>; <paramref name="keep"/> is the town hall's plot, whose

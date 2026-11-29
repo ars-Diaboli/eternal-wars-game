@@ -49,8 +49,8 @@ cartoon, anime, glossy plastic, bright colours, glow, rim light
 - **Sheet**: 2 × 3 at 1536 × 1024 or 2 × 2 at 1024 × 1024, every cell 512 × 512, listed in reading order (top row left to right, then
   the bottom row), transparent background. Keep the sheets as the masters.
 - **File**: `icon_artifact_<artifact id>.png` with the id from `artifacts.csv` (`icon_artifact_iron-band.png`), 32-bit RGBA, 512 ×
-  512, the item centred and filling about nine tenths of the square, in `src/Godot/EternalWars.Godot.Assets/textures/ui/artifacts/`
-  (`ArtifactLook.Icon`). A scroll with a spell written in it shows its blank scroll's icon.
+  512, the item centred and filling about nine tenths of the square, in `src/Godot/EternalWars.Godot.Assets/textures/ui/icons/game/colour/artifacts/`
+  (`ArtifactLook.Icon`, ADR-421). A scroll with a spell written in it shows its blank scroll's icon.
 - **Size**: the game shows them on tiles of 56 px and smaller, and draws the rarity's tint, rim and corner mark itself (ADR-407);
   every item must read at 32 px by its silhouette.
 - **Telling apart**: items of one slot differ by shape, not only by colour: two rings, two shields or two pouches must be told apart
@@ -969,5 +969,6 @@ its proportions make it, and lays the tiles over it, so the figure must stay dar
    together.
 3. Check for a cartoon look (thick outlines, flat colour fills, bubbly shapes, plastic shine), for glows and auras around an item, and
    for letters on scrolls and books, and regenerate such a sheet.
-4. Put the files in `src/Godot/EternalWars.Godot.Assets/textures/ui/artifacts/` and add a line to its `CREDITS.md` with the tool and
+4. Put the files in `src/Godot/EternalWars.Godot.Assets/textures/ui/icons/game/colour/artifacts/` (the slot glyphs and the doll in
+   `icons/game/alu/gear/`) and add a line to `icons/CREDITS.md` with the tool and
    its licence terms.

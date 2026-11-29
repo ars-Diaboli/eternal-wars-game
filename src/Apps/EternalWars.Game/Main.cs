@@ -101,6 +101,7 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
+        ApplyIconStyles(SettingsFile.LoadInterface(SettingsPath)); // before any screen loads an icon (ADR-421)
         UiFonts.Pairing = LaunchArguments.Fonts == "b" ? FontPairing.MarcellusFira : FontPairing.CinzelAlegreya; // the owner's pick (ADR-294)
         UiTheme.Apply(); // the shared margins and gaps (ADR-163), the look (ADR-191) and the fonts (ADR-294)
         TownScreenKeys.AddToInputMap(); // the town screen's keys (ADR-294)

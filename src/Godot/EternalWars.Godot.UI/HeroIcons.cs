@@ -3,10 +3,11 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using Godot;
+using EternalWars.Godot.Shared.Art;
 
 namespace EternalWars.Godot.UI;
 
-/// <summary>A hero value with its own icon in <c>res://shared/textures/ui/stats/</c>.</summary>
+/// <summary>A hero value with its own icon (<see cref="Shared.Art.IconLibrary"/>).</summary>
 public enum HeroStatIcon
 {
     Attack,
@@ -32,8 +33,8 @@ public enum StackStatIcon
 }
 
 /// <summary>
-/// The hero's painted icons: one per skill in <c>res://shared/textures/ui/skills/</c> (named by the skill id, <c>offense.melee.png</c>), one
-/// per stat in <c>res://shared/textures/ui/stats/</c>, one per war machine in <c>res://shared/textures/ui/machines/</c> and the heroes' portraits in
+/// The hero's painted icons, found by name among the UI icons (<see cref="Shared.Art.IconLibrary"/>, ADR-421): one per skill (named by the skill
+/// id, <c>offense.melee.png</c>), one per stat, one per war machine; and the heroes' portraits in
 /// <c>res://shared/textures/ui/heroes/</c>. Scaled once per size and cached, like <see cref="UiIcons"/>; a missing file gives
 /// null, and callers show the text alone (skills without art yet).
 /// </summary>
@@ -45,9 +46,6 @@ public static class HeroIcons
     /// <summary>The icon size before a stat's value.</summary>
     public const int StatSize = 28;
 
-    private const string SkillFolder = "res://shared/textures/ui/skills/";
-    private const string StatFolder = "res://shared/textures/ui/stats/";
-    private const string MachineFolder = "res://shared/textures/ui/machines/";
     private const string PortraitFolder = "res://shared/textures/ui/heroes/";
     private static readonly Dictionary<(string, int), Texture2D?> Cache = [];
 
@@ -62,16 +60,16 @@ public static class HeroIcons
         Portrait(heroId, size) ?? Editor.Shell.PlaceholderIcons.Of(name, size);
 
     /// <summary>The icon of the skill <paramref name="skillId"/>, or null if it has none yet.</summary>
-    public static Texture2D? Skill(string skillId, int size = SkillSize) => Load($"{SkillFolder}{skillId}.png", size);
+    public static Texture2D? Skill(string skillId, int size = SkillSize) => Load(IconLibrary.Path(skillId), size);
 
     /// <summary>The icon of <paramref name="stat"/>, or null if its file is missing.</summary>
-    public static Texture2D? Stat(HeroStatIcon stat, int size = StatSize) => Load($"{StatFolder}{FileName(stat)}.png", size);
+    public static Texture2D? Stat(HeroStatIcon stat, int size = StatSize) => Load(IconLibrary.Path(FileName(stat)), size);
 
     /// <summary>The icon of the stack panel's <paramref name="stat"/>, or null if its file is missing (the panel shows the number's short name).</summary>
-    public static Texture2D? Stat(StackStatIcon stat, int size = StatSize) => Load($"{StatFolder}{FileName(stat)}.png", size);
+    public static Texture2D? Stat(StackStatIcon stat, int size = StatSize) => Load(IconLibrary.Path(FileName(stat)), size);
 
     /// <summary>The icon of the war machine <paramref name="kind"/>, or null if it has none yet (the cannon, the glaivethrower).</summary>
-    public static Texture2D? Machine(WarMachineKind kind, int size = SkillSize) => Load($"{MachineFolder}{MachineFile(kind)}.png", size);
+    public static Texture2D? Machine(WarMachineKind kind, int size = SkillSize) => Load(IconLibrary.Path(MachineFile(kind)), size);
 
     /// <summary>The icon of the machine <paramref name="hero"/> has, or would buy, in <paramref name="slot"/> (its town's offensive machine).</summary>
     public static Texture2D? Machine(GameState state, Hero hero, WarMachineSlot slot, int size = SkillSize) =>
@@ -164,8 +162,13 @@ public static class HeroIcons
         return button;
     }
 
-    private static Texture2D? Load(string path, int size)
+    private static Texture2D? Load(string? path, int size)
     {
+        if (path is null)
+        {
+            return null;
+        }
+
         if (Cache.TryGetValue((path, size), out var cached))
         {
             return cached;

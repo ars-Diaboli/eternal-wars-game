@@ -34,6 +34,11 @@ public partial class GameMenuPanel : CenterContainer
     private readonly OptionButton _fog = Choices("Dark (starry void)", "Clouds");
     private readonly CheckBox _grid = new() { Text = "Show the tile grid on the map" };
     private readonly OptionButton _window = WithTooltip(Choices("Windowed", "Fullscreen"), "Alt+Enter switches it too");
+
+    // ADR-421: the looks of the icons drawn both ways (actions, stats, marks, …) and of the cursors, in the order of IconStyle.
+    private readonly OptionButton _icons = WithTooltip(Choices("Aluminium", "Coloured"),
+        "The action buttons, hero stats and marks; resources, skills, spells and artifacts are always coloured, plain buttons always aluminium. Screens already open change when they are opened again");
+    private readonly OptionButton _cursors = WithTooltip(Choices("Aluminium", "Coloured"), "The mouse cursors on the map and in battle");
     private InterfaceSettings _interface = InterfaceSettings.Default;
     private readonly TabContainer _tabs = new() { CustomMinimumSize = new Vector2(580, 340), UseHiddenTabsForMinSize = true }; // the same size on every tab
     private readonly OptionButton _initiativeBar = Choices("Top", "Bottom");
@@ -155,6 +160,10 @@ public partial class GameMenuPanel : CenterContainer
         _grid.Toggled += on => ChangeInterface(_interface with { ShowGrid = on });
         settings.AddRow("Window mode", _window, 180);
         _window.ItemSelected += index => ChangeInterface(_interface with { Window = (WindowMode)index });
+        settings.AddRow("Icons", _icons, 180);
+        _icons.ItemSelected += index => ChangeInterface(_interface with { Icons = (IconStyle)index });
+        settings.AddRow("Cursors", _cursors, 180);
+        _cursors.ItemSelected += index => ChangeInterface(_interface with { Cursors = (IconStyle)index });
 
         // Layout (ADR-118, UI-3; ADR-156; ADR-309): where the screens put their parts, kept on this computer; applied at once.
         layout.AddChild(new Label { Text = "Where the screens put their parts (kept on this computer)" });
@@ -266,6 +275,8 @@ public partial class GameMenuPanel : CenterContainer
         _fog.Selected = (int)settings.Fog;
         _grid.SetPressedNoSignal(settings.ShowGrid);
         _window.Selected = (int)settings.Window;
+        _icons.Selected = (int)settings.Icons;
+        _cursors.Selected = (int)settings.Cursors;
         _uiScale.Selected = Math.Max(0, InterfaceSettings.UiScales.ToList().IndexOf(settings.Normalized().UiScalePercent));
         _panelOpacity.Selected = Math.Max(0, InterfaceSettings.PanelOpacities.ToList().IndexOf(settings.Normalized().PanelOpacityPercent));
     }

@@ -291,6 +291,26 @@ public class SettingsFileTests
     }
 
     [Fact]
+    public void TheIconAndCursorStyles_AreKeptApart_AndAluminiumWhenTheFileHasNone()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);
+        try
+        {
+            SettingsFile.Save(path, SpeedSettings.Default, new InterfaceSettings(Icons: IconStyle.Coloured));
+
+            var read = SettingsFile.LoadInterface(path);
+            Assert.Equal((IconStyle.Coloured, IconStyle.Aluminium), (read.Icons, read.Cursors));
+            Assert.Equal(IconStyle.Coloured, SettingsFile.ReadInterface("{\"interface\": {\"cursors\": \"Coloured\"}}").Cursors);
+            var older = SettingsFile.ReadInterface("{\"interface\": {\"showGrid\": true}}"); // a file written before the styles (ADR-421)
+            Assert.Equal((IconStyle.Aluminium, IconStyle.Aluminium), (older.Icons, older.Cursors));
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+    }
+
+    [Fact]
     public void TheCombatSettings_GridAndReach_AreKeptBesideTheOthers_AndOnWhenTheFileHasNone()
     {
         var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);

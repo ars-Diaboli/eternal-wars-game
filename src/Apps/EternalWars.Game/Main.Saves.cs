@@ -7,6 +7,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Scenarios;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared;
+using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.UI;
 using EternalWars.Godot.UI.Hud;
 using EternalWars.Godot.UI.Setup;
@@ -59,11 +60,26 @@ public partial class Main
         }
     }
 
+    /// <summary>The settings file: the launch argument's, else the user folder's.</summary>
+    private static string SettingsPath =>
+        LaunchArguments.SettingsPath ?? Path.Combine(ProjectSettings.GlobalizePath("user://"), SettingsFile.FileName);
+
+    /// <summary>
+    /// The looks of the icons drawn both ways and of the cursors (ADR-421). The cursors change at once; screens built before keep the icons they
+    /// have until they are built again.
+    /// </summary>
+    private static void ApplyIconStyles(InterfaceSettings settings)
+    {
+        IconLibrary.Icons = settings.Icons;
+        IconLibrary.Cursors = settings.Cursors;
+    }
+
     /// <summary>The interface settings changed, in the menu, the battle's combat settings or by Alt+Enter: applied at once and kept.</summary>
     private void ChangeInterface(InterfaceSettings settings)
     {
         _interface = settings;
         _info.Detailed = settings.DetailedTooltips;
+        ApplyIconStyles(settings);
         WindowModes.Apply(settings.Window);
         ApplyUiScale();
         EternalWars.Godot.UI.Widgets.BevelFrame.Opacity = settings.Normalized().PanelOpacityPercent / 100f; // the HUD's panels (ADR-310)
@@ -139,7 +155,7 @@ public partial class Main
         };
 
         // The speed settings (ADR-090, UI-1) live in the settings file, not in the game.
-        _settingsPath = LaunchArguments.SettingsPath ?? Path.Combine(ProjectSettings.GlobalizePath("user://"), SettingsFile.FileName);
+        _settingsPath = SettingsPath;
         _speeds = SettingsFile.Load(_settingsPath);
         _menu.ShowSpeeds(_speeds);
         _menu.SpeedsChanged += ChangeSpeeds;

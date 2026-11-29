@@ -272,4 +272,5 @@ a soft white glow; 4 a second take of the wing
 2. Check the hotspot: the pointing part lands on the cell given in the table.
 3. Cut each cursor to 64 × 64 with its pointing part on the hotspot (the arrow's tip one pixel in from the top left, the hooves, boot
    and shovel at 7/8 down, the swords' points as in their table, the others centred), put the files in
-   `src/Godot/EternalWars.Godot.Assets/textures/ui/cursors/` and update its `CREDITS.md`.
+   `src/Godot/EternalWars.Godot.Assets/textures/ui/cursors/alu/` (a coloured set in `cursors/colour/`, shown by the Cursors setting,
+   ADR-421) and update its `CREDITS.md`.

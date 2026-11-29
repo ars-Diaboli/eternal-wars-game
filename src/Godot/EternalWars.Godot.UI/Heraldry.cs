@@ -4,7 +4,7 @@ using Godot;
 namespace EternalWars.Godot.UI;
 
 /// <summary>
-/// The faction heraldry in <c>res://shared/textures/ui/heraldry/</c> (docs/content/prompts/icon-prompts.md, "Heraldry"): per town type
+/// The faction heraldry among the UI icons (<see cref="Shared.Art.IconLibrary"/>, ADR-421; docs/content/prompts/icon-prompts.md, "Heraldry"): per town type
 /// (<c>haven</c>, <c>swamp-bestiary</c>) and per group (<c>group_dawn-covenant</c>) a painted crest, <c>crest_&lt;id&gt;.png</c>, and its
 /// figure alone, <c>charge_&lt;id&gt;.png</c>. Scaled once per size and cached, like <see cref="UiIcons"/>; a missing file gives null, and
 /// callers keep the faction's name alone.
@@ -17,8 +17,9 @@ public static class Heraldry
     /// <summary>A crest's size beside a screen's or a card's title.</summary>
     public const int TitleSize = 48;
 
-    private const string Folder = "res://shared/textures/ui/heraldry/";
     private static readonly Dictionary<(string, int), Texture2D?> Cache = [];
+
+    static Heraldry() => Shared.Art.IconLibrary.StyleChanged += Cache.Clear; // the charges are drawn both ways (ADR-421)
 
     /// <summary>The crest of the town type or group <paramref name="id"/> at <paramref name="size"/> pixels, or null.</summary>
     public static Texture2D? Crest(string? id, int size = RowSize) => Load("crest_", id, size);
@@ -105,7 +106,7 @@ public static class Heraldry
             return cached;
         }
 
-        var texture = UiIcons.LoadScaled($"{Folder}{file}.png", size);
+        var texture = UiIcons.LoadNamed(file, size);
         Cache[(file, size)] = texture;
         return texture;
     }

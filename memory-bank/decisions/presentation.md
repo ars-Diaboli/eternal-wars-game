@@ -143,6 +143,7 @@
 | [408](#adr-408-a-darker-higher-contrast-black-dragon-owner-2026-11-28) | A darker, higher-contrast black dragon (owner, 2026-11-28) | accepted |
 | [409](#adr-409-a-wingless-four-legged-dragonyte-and-a-dark-purple-faerie-dragon-owner-2026-11-28) | A wingless, four-legged dragonyte and a dark purple faerie dragon (owner, 2026-11-28) | accepted |
 | [415](#adr-415-a-terrain-picture-repeats-every-8-tiles-on-the-adventure-map-owner-adr-212-adr-244-2026-11-29) | A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29) | implemented |
+| [421](#adr-421-two-icon-looks-coloured-and-aluminium-chosen-per-icon-with-an-icons-and-a-cursors-setting-the-icon-files-by-scope-look-and-area-owner-adr-312-2026-11-29) | Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29) | accepted |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -1162,7 +1163,7 @@ and divider) and ADR-310 (the shader for the HUD only).
 
 ### ADR-312: The UI icons and the cursors in aluminium; ui-element-prompts.md down to the backgrounds (ADR-116, ADR-204, ADR-311, owner, 2026-11-24)
 
-**Status**: accepted (2026-11-24); supersedes in part ADR-116 and ADR-204 (the icons painted in colour, the cursors in grey iron).
+**Status**: accepted (2026-11-24); supersedes in part ADR-116 and ADR-204 (the icons painted in colour, the cursors in grey iron); superseded in part by ADR-421 (two looks, chosen per icon).
 
 - **Decision**: every UI icon but the heraldry, and every cursor, is **aluminium**: pale satin metal with a fine grainy bead-blasted
   texture, faint brushed lines and worn edges, light silvery grey faces and near-white bevels, soft low-contrast reflections, never dark
@@ -2242,3 +2243,32 @@ the gold and teal faerie dragon.
   stones look half as large next to heroes and objects. The prompts keep the 30 m scale.
 - **Unchanged**: the repeat stays hidden by the variation cells 7 tiles wide (ADR-212), now a little smaller than one repeat; the
   borders' blend and the battlefield's ground (one repeat over 4 units).
+
+### ADR-421: Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29)
+**Status**: accepted (2026-11-29); supersedes in part ADR-312 (every icon in aluminium). Built: the settings, the loaders and the files'
+folders; the coloured and aluminium takes still to draw come from icon-prompts.md, which the owner regenerates whole.
+
+- **Owner**: both kinds of icons are wanted, with a setting to switch; resources, every skill (the magic schools too), the war machines,
+  every spell and artifact stay coloured; small icons and the confirmation, button and close icons are always aluminium; action buttons
+  and the main hero stats are either, by the setting. The owner chose each icon's look in a table of every icon (the map editor's out of
+  scope): the war machines, the hero's condition, the battle stack panel's numbers, the difficulty pieces, the map's marks, the faction
+  charges and the cursors were set to both as well, the paper doll's figure to aluminium.
+- **Looks**: an icon is **coloured** (painted realistically in colour), **aluminium** (ADR-312) or **both**. Always coloured: resources,
+  skills, magic schools, spells, artifacts, faction crests. Always aluminium: buttons, the replay bar, the army and artifact buttons, the
+  artifact slots' glyphs, the paper doll's figure, the small view icons, the map editor's icons. Both: the map's and the battle's action
+  buttons, the hero's stats and condition, the stack panel's numbers, difficulty, the map's marks, war machines, the faction charges, and
+  the cursors.
+- **Settings**: **Icons** and **Cursors**, each Aluminium (the default, today's look) or Coloured, on the game's "Settings" tab, kept in
+  `settings.json` with the interface settings (`InterfaceSettings.Icons`, `.Cursors`, `IconStyle`). The cursors change at once; screens
+  already built keep their icons until built again. The map editor shows the default looks.
+- **Same shape**: an icon drawn both ways has the same subject, pose and outline in both takes; only the finish differs. icon-prompts.md
+  gives each such sheet a coloured twin with the same cells. **Attack** becomes a double-headed axe; the crossed swords that were attack's
+  are **damage** (min–max).
+- **Files** (`textures/ui/icons/`): `<scope>/<look>/<area>/<name>.png`, scope `common` (both apps use it), `game` or `editor` (no look
+  level); look `colour`, `alu`, or `both/colour` and `both/alu`; area by meaning (`resources`, `hero`, `battle`, `buttons`, …). Names are
+  unique across the tree. Cursors: `textures/ui/cursors/<colour|alu>/`. The resources, skills, machines, spells, artifacts, stats and
+  heraldry folders are gone; their credits are in `icons/CREDITS.md`.
+- **Code**: `EternalWars.Godot.Shared.Art.IconLibrary` finds a file by name (`IconPlaces` maps each name to its folder) in the chosen
+  look, or in the other while that take is missing; changing a look raises `StyleChanged` and the loaders drop their cached pictures.
+  `UiIcons`, `HeroIcons`, `ResourceIcons`, `SpellIcons`, `DifficultyIcons`, `Heraldry`, `ArtifactTile`, `PaperDoll`, the town's banners
+  and `GameCursors` load through it.

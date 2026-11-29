@@ -1,11 +1,13 @@
 using EternalWars.Core.Domain.Cursors;
+using EternalWars.Godot.Shared.Art;
 using Godot;
 
 namespace EternalWars.Godot.UI;
 
 /// <summary>
 /// Shows the mouse cursor the core chose (<see cref="GameCursor"/>, ADR-204) over the adventure map and the battlefield. Each cursor's image is
-/// <c>res://shared/textures/ui/cursors/cursor_&lt;group&gt;_&lt;id&gt;.png</c> (docs/content/prompts/cursor-prompts.md), scaled to <see cref="Size"/>
+/// <c>res://shared/textures/ui/cursors/&lt;look&gt;/cursor_&lt;group&gt;_&lt;id&gt;.png</c> in the cursors' look (<see cref="IconLibrary.Cursors"/>, ADR-421;
+/// docs/content/prompts/cursor-prompts.md), scaled to <see cref="Size"/>
 /// pixels with its hotspot from the prompts' table; while an image is missing the nearest system cursor stands in (an arrow, a hand, a cross,
 /// the forbidden sign, the busy one). Controls keep their own cursor (the arrow, with <c>cursor_ui_pointer</c> once it exists), so the HUD
 /// never shows a sword. The map's cursor goes into one spare system shape (<see cref="Slot"/>), made the viewport's default. A route of two days
@@ -18,8 +20,6 @@ public static class GameCursors
 
     /// <summary>The pointer's, the hourglass's and the blocked sign's size on screen, in pixels: half the art's 64.</summary>
     public const int PlainSize = 32;
-
-    private const string Folder = "res://shared/textures/ui/cursors/";
 
     /// <summary>The system shape whose image the map's cursor takes: one the game uses nowhere else.</summary>
     private const Input.CursorShape Slot = Input.CursorShape.Help;
@@ -35,6 +35,8 @@ public static class GameCursors
     private static readonly Dictionary<(GameCursor Cursor, int Days), (Texture2D Image, Vector2 Hotspot)?> Badged = [];
     private static CursorChoice? _shown;
     private static bool _arrowSet;
+
+    static GameCursors() => IconLibrary.StyleChanged += Restyle;
 
     /// <summary>Shows <paramref name="cursor"/> where no control is under the pointer (the map, the battlefield).</summary>
     public static void Show(GameCursor cursor) => Show(new CursorChoice(cursor));
@@ -101,6 +103,17 @@ public static class GameCursors
         Badged.Clear();
         _shown = null;
         _arrowSet = false;
+    }
+
+    /// <summary>Drops the images and shows the cursor again, in the look just chosen.</summary>
+    private static void Restyle()
+    {
+        var shown = _shown;
+        Release();
+        if (shown is { } choice)
+        {
+            Show(choice);
+        }
     }
 
     /// <summary>The cursor's image file name (without the folder and extension) and its hotspot in eighths of the image.</summary>
@@ -196,7 +209,7 @@ public static class GameCursors
 
         var (file, x, y) = Definition(cursor);
         var size = cursor is GameCursor.Pointer or GameCursor.Busy or GameCursor.Blocked ? PlainSize : Size;
-        var image = UiIcons.LoadScaled($"{Folder}{file}.png", size);
+        var image = UiIcons.LoadScaled(IconLibrary.CursorPath(file), size);
         (Texture2D, Vector2)? found = image is null ? null : (image, new Vector2(Math.Min(x * size / 8, size - 1), Math.Min(y * size / 8, size - 1)));
         Cache[cursor] = found;
         return found;

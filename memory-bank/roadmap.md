@@ -221,7 +221,11 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] A status bar along the bottom of the adventure map (16:9 wide at most): tooltips and labels on the left, resources on the right (ADR-186)
 - [x] Decision prompts, notices and alerts in the centre of the screen (ADR-186)
 - [x] A bigger new-game screen with tabs: Scenarios, Random maps, Arenas, Campaign; map list, details and players, options (ADR-201)
-- [ ] The icons themselves (from [icon-prompts.md](../docs/content/prompts/icon-prompts.md)), the difficulty icons (sheet 29) included
+- [x] Two icon looks, coloured and aluminium, chosen per icon (ADR-421): the Icons and Cursors settings, `IconLibrary` and `IconPlaces`,
+      the icon files by scope, look and area, icon-prompts.md with a coloured or aluminium twin of every sheet drawn both ways; attack an
+      axe, damage the crossed swords
+- [ ] The icons themselves, every sheet of [icon-prompts.md](../docs/content/prompts/icon-prompts.md) in its looks, twins included
+      (ADR-421; the owner regenerates the whole file), and a coloured cursor set
 - [x] Faction crests beside the faction's name across the UI (ADR-211)
 - [ ] The charges in the player's colour on town banners and map flags (ADR-211)
 - [x] Icon-only buttons (48 px in bars and panels, 32 px in windows), their label and hotkey on the status bar (ADR-204)
@@ -241,8 +245,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] The battle cursor images (sets 4–7; set 5 mirrors set 4) (ADR-204)
 - [x] The days a move takes drawn on the move cursor (ADR-204)
 - [x] The cursor images of sets 1–3 again, in grey iron instead of brown and bronze, and drawn realistically (ADR-245, ADR-248)
-- [ ] The icons and crests already generated (tiers A and B, the heraldry crests) again, painted realistically instead of as
-      cartoons (ADR-248)
+- [x] The icons and crests already generated (tiers A and B, the heraldry crests) again, painted realistically instead of as
+      cartoons (ADR-248; done 2026-11-21, the icons since redrawn by ADR-312 and ADR-421)
 - [x] The puzzle map's pictures (the eight playable factions) and its frame, shown on the closed pieces (ADR-140, ADR-245)
 - [ ] The art from the new prompt files: spell, creature and hero portraits, town icons, UI backgrounds (the frames are in), roads and rivers,
       scenery and obstacles (ADR-245); then the views that use them

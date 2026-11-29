@@ -147,6 +147,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   beside the minimap's panel towards the middle; over a battle, see the [battle screen](#battle-screen).
 - **Window mode** (ADR-186): Windowed or Fullscreen (borderless, the screen's own size), in the "Settings" tab; Alt+Enter switches it, in
   the game and in the map editor. Kept in `settings.json`, applied at once and at start.
+- **Icons and Cursors** (ADR-421): Aluminium (the default) or Coloured, in the "Settings" tab, each on its own; kept in `settings.json`.
+  The cursors change at once; screens already built keep their icons until they are built again, so the whole HUD shows the new look
+  after a restart.
 - **Layout** (ADR-118, ADR-156, ADR-309): the "Layout" tab sets the battle's timeline (in the bottom row, the default, or at the top) and the adventure map's HUD:
   the default arrangement or its mirror, left and right swapped. The change shows at once and is kept in `settings.json` with the speeds,
   not in saves. An older saved layout loads as the default or its mirror, whichever side its HUD stood on.
@@ -172,8 +175,16 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Theme** (ADR-191, ADR-294, ADR-311): the frames above, and the controls the shader does not frame drawn flat to match: a
   near-black face and a thin grey rim with 6 px corners on tabs, drop-down menus, scroll bars, sliders, progress bars, check boxes and
   radio buttons; dividers a quiet grey line; a window's title over a divider. Every control the screens use has the look, so no default
-  Godot control shows. High contrast keeps flat boxes in light frames. Icons and cursors are aluminium (ADR-312): pale satin metal with a
-  fine grainy texture and worn edges, light grey to near-white in a thick dark outline, no other colour; only the faction crests keep their colours. Two faces: headings and titles in a carved
+  Godot control shows. High contrast keeps flat boxes in light frames. Icons come in two looks (ADR-421): **aluminium** (ADR-312: pale
+  satin metal with a fine grainy texture and worn edges, light grey to near-white in a thick dark outline, no other colour) and
+  **coloured** (painted realistically in colour). Resources, skills and magic schools, spells, artifacts and the faction crests are always
+  coloured; buttons, the replay bar, the army and artifact buttons, the artifact slots' glyphs, the paper doll's figure and the small view
+  icons always aluminium; the action buttons of the map and the battle, the hero's stats and condition, the battle stack panel's numbers,
+  the difficulty pieces, the map's marks, the war machines and the faction charges are drawn both ways and shown in the look of the
+  **Icons** setting; the cursors in that of the **Cursors** setting (both aluminium by default, on the "Settings" tab, kept in
+  `settings.json`). Both takes of an icon have the same subject and shape; while one is missing, the other shows. Attack is a
+  double-headed axe, damage (min–max) crossed swords. The files are in `textures/ui/icons/<common|game|editor>/<colour|alu|both/<look>>/<area>/`
+  and `textures/ui/cursors/<look>/`; the map editor shows the default looks. Two faces: headings and titles in a carved
   capital face, the rest in a humanist sans, body text at least 16 px at 1080p; two pairings are proposed for the owner's pick (Cinzel with
   Alegreya Sans, the default, and Marcellus SC with Fira Sans), the licences beside them in `fonts/`. The map editor keeps the colours and
   Godot's font in its compact variant.

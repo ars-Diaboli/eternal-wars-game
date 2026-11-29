@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Heroes;
 using Godot;
+using EternalWars.Godot.Shared.Art;
 
 namespace EternalWars.Godot.UI.Widgets;
 
@@ -33,7 +34,6 @@ public partial class PaperDoll : Control
         (ArtifactSlot.Misc, 2, 2.5f, 5.3f),
     ];
 
-    private const string Silhouette = "res://shared/textures/ui/artifacts/doll.png";
 
     private readonly int _tile;
     private readonly float _unit;
@@ -48,7 +48,7 @@ public partial class PaperDoll : Control
         _unit = tile * 1.15f;
         MouseFilter = MouseFilterEnum.Pass;
         CustomMinimumSize = new Vector2(3 * _unit + tile, 5.3f * _unit + tile);
-        _silhouette = ResourceLoader.Exists(Silhouette) ? GD.Load<Texture2D>(Silhouette) : null;
+        _silhouette = IconLibrary.Path("doll") is { } silhouette && ResourceLoader.Exists(silhouette) ? GD.Load<Texture2D>(silhouette) : null;
         foreach (var (slot, index, x, y) in Layout)
         {
             var tileControl = new ArtifactTile(tile) { Position = new Vector2(x * _unit, y * _unit), Size = new Vector2(tile, tile) };

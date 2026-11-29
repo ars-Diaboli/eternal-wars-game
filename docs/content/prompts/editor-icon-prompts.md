@@ -25,7 +25,8 @@ emblems…" (tier B, as sheets 15–18) and "Game UI button symbol sheet, flat f
 - **Sheet**, **cutting**, **spare cell** and **light**: as in [icon-prompts.md](icon-prompts.md#output-for-every-icon).
 - **File**: one PNG a cell, 32-bit RGBA, transparent background, scaled to 128 × 128 like the other files of
   `src/Godot/EternalWars.Godot.Assets/textures/ui/icons/`, named as in the tables (`tool_terrain.png`). The names are the ones
-  `UiIcons` loads (snake_case, no prefix for plain commands), so a file goes in the folder as it is cut.
+  `UiIcons` loads (snake_case, no prefix for plain commands); a file goes in `icons/editor/<area>/` (`tools`, `template`, `panels`,
+  `view`, `map`, `commands`), or `icons/common/alu/<area>/` when the game uses it too, with its line in `IconPlaces` (ADR-421).
 - **Size**: the editor shows these at 16 px (tabs), 18 px (menus and buttons) and 26 px (toolbar and tool palette): one clear shape,
   no line thinner than 6 % of the cell, no text, letters or numbers.
 
@@ -522,6 +523,6 @@ three circles joined by two straight lines into a V, like a small graph of nodes
 3. Put the tier C icons next to `undo`, `save` and `settings` already in the folder: the same grey, bevel and outline weight.
 4. Look for a cartoon look on the tier B sheets (thick outlines, flat fills, bubbly shapes, plastic shine) and regenerate such a sheet
    rather than fixing it by hand.
-5. Put the files in `src/Godot/EternalWars.Godot.Assets/textures/ui/icons/` and add their lines to its `CREDITS.md` with the tool and
+5. Put the files in their folders under `src/Godot/EternalWars.Godot.Assets/textures/ui/icons/` and add their lines to its `CREDITS.md` with the tool and
    its licence terms. A file shows in the editor once `UiIcon` has a value of the same name in Pascal case (`tool_terrain`: `ToolTerrain`;
    `UiIcons` loads the snake-case file of it) and the command, tab, tool (its `Icon`) or option is given it.

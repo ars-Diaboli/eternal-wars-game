@@ -9,6 +9,12 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Two icon looks (ADR-421, 2026-11-29): every icon coloured, aluminium or both, as the owner chose per icon in a table of all 467;
+  the Icons and Cursors settings (aluminium by default; the cursors change at once), `IconLibrary` finding a file by name in the chosen
+  look or the other while a take is missing; the files moved to `textures/ui/icons/<common|game|editor>/<colour|alu|both/…>/<area>/`
+  and `cursors/alu/`, their credits in `icons/CREDITS.md`; icon-prompts.md with a coloured twin of each sheet drawn both ways (and
+  aluminium charges), the colour-only sheets back to their last coloured wording, every table naming the file's path. Attack is to be
+  a double-headed axe, damage the crossed swords. Checked in the game (the hero screen in both looks); the owner regenerates the icons.
 - The hero and exchange screens' button icons (hero screen plan step 6, 2026-11-29): sheets 35–37 of icon-prompts.md written, generated
   by the owner and cut into `textures/ui/icons/` (`UiIcon.Split` … `LevelUpOpen`): the action strip's eight buttons, the spine's swaps,
   the town's Swap, Dismiss hero, the backpack's Sort, Take off all, Join, Take apart and the level-up's Open; give all waits.
