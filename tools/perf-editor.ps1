@@ -50,15 +50,20 @@ if (-not $NoBuild) {
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 if (-not $Map) {
+    # Named by the generator version too, so a map of an older generator is not timed again unawares.
+    $version = (Select-String -Path (Join-Path $root 'src/Core/EternalWars.Core.Generation/MapGenerator.cs') -Pattern 'public const int Version = (\d+);').Matches[0].Groups[1].Value
     $name = if ($Obstacles) { "$Template-$Size-$Obstacles-seed$Seed" } else { "generated-$Size-seed$Seed" }
     if ($Template -ne 'ffa-8' -and -not $Obstacles) { $name = "$Template-$Size-seed$Seed" }
+    $name += "-v$version"
     $Map = Join-Path $Out "$name.ewmap.json"
     if (-not (Test-Path $Map)) {
         # ffa-8 is the shipped template with an underground: two levels.
         $generate = @('generate', $Template, '--size', $Size, '--seed', $Seed, '--out', $Map)
         if ($Obstacles) { $generate += @('--obstacles', $Obstacles) }
         dotnet run --project (Join-Path $PSScriptRoot 'EternalWars.Tools.Sim') --no-build -- @generate
-        if ($LASTEXITCODE -ne 0) { throw 'Generating the map failed.' }
+        # 1: the map is saved but has problems (its attempts all had some); it is timed all the same.
+        if ($LASTEXITCODE -eq 1) { Write-Warning 'The generated map has problems (see above); timing it anyway.' }
+        elseif ($LASTEXITCODE -ne 0) { Remove-Item $Map -ErrorAction SilentlyContinue; throw 'Generating the map failed.' }
     }
 }
 

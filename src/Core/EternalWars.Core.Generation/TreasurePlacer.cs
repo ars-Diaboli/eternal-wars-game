@@ -213,10 +213,12 @@ public static class TreasurePlacer
             {
                 for (var i = 0; i < counts[b]; i++)
                 {
-                    // An image places the pile as its first zone did, and stops where the first zone stopped.
+                    // An image places the pile as its first zone did, and stops where the first zone stopped, after the draws the first zone made
+                    // for the pile it found no room for, so the images' later bands draw alike.
                     var shape = first ? PileShape.Any : shapes.GetValueOrDefault((b, i), PileShape.None);
                     if (shape == PileShape.None)
                     {
+                        Pile(map, context, values[b][i], random, PileShape.None);
                         break;
                     }
 
@@ -437,7 +439,7 @@ public static class TreasurePlacer
     /// <summary>
     /// Places a pile's objects in a pocket of the zone, with its guard; a pile that finds no pocket for all its objects tries as its first object
     /// worth the whole value. <paramref name="shape"/> <see cref="PileShape.Whole"/> or <see cref="PileShape.Single"/> tries only that (a mirrored
-    /// zone's image does what its first zone did). Null when no place takes it.
+    /// zone's image does what its first zone did); <see cref="PileShape.None"/> makes the draws and places nothing. Null when no place takes it.
     /// </summary>
     private static GeneratedPile? Place(GeneratedMap map, ZoneContext context, List<Part> parts, int value, GameRandom random, PileShape shape)
     {
@@ -450,6 +452,7 @@ public static class TreasurePlacer
         var single = parts.Count == 1 ? parts : [parts[0] with { Worth = value, Guarded = parts[0].Guarded == 0 ? 0 : value }];
         var tries = shape switch
         {
+            PileShape.None => [],
             PileShape.Whole => [parts],
             PileShape.Single => [single],
             _ => parts.Count == 1 ? [parts] : new[] { parts, single },

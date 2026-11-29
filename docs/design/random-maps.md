@@ -15,13 +15,13 @@ is by density (ADR-422, ADR-424), by the zone's role and obstacles:
 | Start | 400–900 d5, 900–1800 d1 | 400–900 d5, 900–1800 d2 (Frostheart's rich starts d6, d2) |
 | Treasure, weak monsters | 1000–2000 d5, 2000–4000 d2, 4000–7000 d1 | 300–1000 d3, 1000–2000 d6, 2000–4000 d2 |
 | Treasure, average | 800–2000 d4, 2000–5000 d3, 5000–9000 d1 | 300–800 d4, 800–2000 d5, 2000–5000 d3, 5000–9000 d1 (caves 1000–2500, 2500–6000, 6000–10000) |
-| Treasure, strong | 1500–4000 d5, 4000–8000 d2, 8000–14000 d1 | 250–500 d4, 1500–4000 d6, 4000–8000 d2, 8000–14000 d1 (the prize zones 10000–15000) |
+| Treasure, strong | 1500–4000 d5, 4000–8000 d2, 8000–14000 d1 | 250–500 d4 (Frostheart's far zone and Deep Roots' core d5), 1500–4000 d6, 4000–8000 d2, 8000–14000 d1 (the prize zones 10000–15000) |
 | Junction | none (a crossing: its towns, mines and guards) | – |
 
 The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
 - **Three Crowns** (2–3 players; 96, 128, 160): three starts in a triangle, each with a private larder (lumber, ore and the rare mines)
   behind it, a march (a gold mine, maybe a town) between each pair of starts and a strong crown in the middle (a town, two gold mines),
-  reached by two passages from every march. Each start has all six mines at home.
+  reached by a passage from every march. Each start has all six mines at home.
 - **Six Banners** (2–6 players, teams of 2–6; 128, 160, 192): six starts in a ring, a border zone between each pair of neighbours with
   two rare mines in turn (crystal and mercury, mercury and sulfur, sulfur and crystal), so every start has each rare resource next door,
   and a hub with two towns in the middle.
@@ -130,10 +130,13 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
     never past it: pieces of 6 cells or more until half of it, then any piece, each on a drawn tile
     as `SceneryPlacer` picks (a kind by weight among those that fit there and suit the ground, trees and rocks most, the terrain's own
     kind far more; then that kind's largest fitting piece, ADR-157), a single rock where nothing else fits.
-  - **Mirrored zones** (ADR-117): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned to
-    lie as the image; image cells that are not fillable there are covered with what fits and the image is topped up to its own share. The
-    paths choose by the first zone's frame too. A mirrored zone's objects are not always exact images (footprints are not mirrored), so its
-    share filled is the same, its pieces mostly.
+  - **Mirrored zones** (ADR-117, ADR-425): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned
+    to lie as the image, or a piece of the same shape made for the image's ground where the terrain differs (a start zone's terrain is its
+    town's). An image's paths, objects and rivers are alike but not exact images (footprints are not mirrored), so a piece whose image is
+    not all fillable lies as near it as it fits (any way round, up to 4 tiles off, on at least a third of its image; a large piece may be
+    another large kind made for the ground), else its fillable image cells are covered with what fits; large pieces that lie nowhere are
+    laid elsewhere in the image as large pieces, and the image is topped up to its own share. The paths choose by the first zone's frame
+    too. So an image's share filled is the same and its landmarks and number of pieces close to its first zone's.
 - **Treasure** (RMG-1, ADR-418): each band gives its count of piles, or its density × the zone's tiles / 500 (rounded), each worth a value
   drawn in the band. A pile is one to five objects that share its value exactly:
   - One pile in 3 (`TreasurePlacer.SiteOdds`) is one [map object](adventure-map.md#shared-object-rules) worth between half the value and the

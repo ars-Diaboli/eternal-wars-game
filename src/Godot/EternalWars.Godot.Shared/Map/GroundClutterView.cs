@@ -95,9 +95,9 @@ public partial class GroundClutterView : Node3D
     /// <summary>The marked squares are built again, once a frame however many changes marked them.</summary>
     public override void _Process(double delta)
     {
-        if (_dirty.Count == 0 || !_built)
+        if (_dirty.Count == 0 || !_built || !Visible)
         {
-            return;
+            return; // while hidden the marks wait: shown again, the squares are built then
         }
 
         foreach (var (cx, cy) in _dirty)

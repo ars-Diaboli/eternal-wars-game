@@ -21,7 +21,7 @@ public static class MapGenerator
     /// Bumped whenever a change makes a template, size, players and seed give another map; saved with generated games and shown with the seed, so a
     /// shared seed from another version can be warned about.
     /// </summary>
-    public const int Version = 20;
+    public const int Version = 21;
 
     /// <summary>How many seeds <see cref="GenerateBest"/> tries: the seed, then sub-seeds of it.</summary>
     public const int Attempts = 16;
@@ -97,7 +97,8 @@ public static class MapGenerator
         for (var next = 0; next < Attempts; wave = Math.Min(widest, wave * 2))
         {
             var count = Math.Min(wave, Attempts - next);
-            var results = new GenerationResult[count];
+            var results = new GenerationResult?[count];
+            var failures = new System.Runtime.ExceptionServices.ExceptionDispatchInfo?[count];
             var first = next;
             if (count == 1)
             {
@@ -105,18 +106,24 @@ public static class MapGenerator
             }
             else
             {
-                try
+                // Each attempt keeps what it threw: they are looked at in their order, as one after another would meet them.
+                Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = count }, i =>
                 {
-                    Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = count }, i => results[i] = Attempt(first + i));
-                }
-                catch (AggregateException e) when (e.InnerExceptions.Count > 0)
-                {
-                    System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerExceptions[0]).Throw();
-                    throw;
-                }
+                    try
+                    {
+                        results[i] = Attempt(first + i);
+                    }
+                    catch (Exception e)
+                    {
+                        failures[i] = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e);
+                    }
+                });
             }
-            foreach (var result in results)
+
+            for (var i = 0; i < count; i++)
             {
+                failures[i]?.Throw();
+                var result = results[i]!;
                 if (result.Problems.Count == 0)
                 {
                     return result;

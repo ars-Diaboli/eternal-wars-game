@@ -14,8 +14,11 @@ namespace EternalWars.Core.Generation;
 /// fillable tile is drawn and <see cref="SceneryPlacer.Pick"/> chooses among the pieces whose every cell fits there and suits its terrain;
 /// the last pass falls back to <see cref="SceneryPlacer.Fallback"/>. Streams: <c>fill</c> per zone.</item>
 /// <item><b>Mirrored zones</b> (ADR-117): the first zone of a mirror cycle is filled, its images get its pieces through the symmetry, the
-/// same scenery turned to lie as the image of the original; where an image cell is not fillable there (an object or path stands on it), the
-/// rest of that piece's cells are covered with what fits, and what the image still lacks of its own share is filled as above.</item>
+/// same scenery turned to lie as the image of the original. The image's paths, objects, rivers and terrain are alike but not exact images,
+/// so where a piece's image is not all fillable there, the same piece lies as near it as it fits (any way round, moved up to
+/// <see cref="RefitReach"/> tiles, on at least half its image) and only the image cells it leaves are covered with what fits; a zone's
+/// landmarks so stand in each of its images (ADR-425). Large pieces that lie nowhere in the image are laid as large pieces by the image's
+/// own fill, which then fills what the image still lacks of its share as above.</item>
 /// </list>
 /// </summary>
 public static class ObstacleFiller
@@ -88,16 +91,21 @@ public static class ObstacleFiller
             var target = Target(map, Fillable(map, zone).Concat(existing), template.Zones[zone].Obstacles);
             if (map.Layout.Symmetry != TemplateSymmetry.None && map.Layout.MirrorSteps(zone) > 0 && sources.TryGetValue(template.RollZone(zone), out var source))
             {
-                Scatter(map, zone, target, existing.Count + Copy(map, zone, source, scenery, random), scenery, random);
+                var (copied, lostLarge) = Copy(map, zone, source, scenery, random);
+                var filled = existing.Count + copied;
+                Scatter(map, zone, target, filled, scenery, random, largeGoal: filled + lostLarge);
                 continue;
             }
 
-            sources[zone] = Scatter(map, zone, target, existing.Count, scenery, random);
+            sources[zone] = Scatter(map, zone, target, existing.Count, scenery, random, largeGoal: target / 2);
         }
     }
 
-    /// <summary>Fills the zone's fillable ground with pieces drawn on random tiles until <paramref name="target"/> tiles are filled.</summary>
-    private static List<Scenery> Scatter(GeneratedMap map, int zone, int target, int filled, List<MapObjectDefinition> scenery, GameRandom random)
+    /// <summary>
+    /// Fills the zone's fillable ground with pieces drawn on random tiles until <paramref name="target"/> tiles are filled: large pieces until
+    /// <paramref name="largeGoal"/> tiles are (half the share; in a mirror image, as many more as the copy lost of its large pieces), then any.
+    /// </summary>
+    private static List<Scenery> Scatter(GeneratedMap map, int zone, int target, int filled, List<MapObjectDefinition> scenery, GameRandom random, int largeGoal)
     {
         var pieces = new List<Scenery>();
         if (filled >= target)
@@ -109,7 +117,7 @@ public static class ObstacleFiller
         var free = tiles.ToHashSet();
         foreach (var large in new[] { true, false })
         {
-            var goal = large ? target / 2 : target;
+            var goal = large ? Math.Min(target, largeGoal) : target;
             var order = tiles.ToList();
             for (var i = order.Count - 1; i > 0; i--)
             {
@@ -150,13 +158,20 @@ public static class ObstacleFiller
         return pieces;
     }
 
+    /// <summary>How far a piece whose image does not fit may move to lie on fillable ground, in tiles (ADR-425).</summary>
+    public const int RefitReach = 4;
+
     /// <summary>
-    /// The image zone gets the source zone's pieces through the symmetry; what cannot lie there exactly is covered with what fits. Returns the
-    /// tiles filled.
+    /// The image zone gets the source zone's pieces through the symmetry; a piece that cannot lie there exactly lies as near as it fits
+    /// (<see cref="Refit"/>, the image cells it leaves open), and a piece that lies nowhere near has its image covered with what fits. Returns
+    /// the tiles filled, and the tiles of large pieces
+    /// that lie nowhere in the image (for <see cref="Scatter"/> to lay large pieces of its own on).
     /// </summary>
-    private static int Copy(GeneratedMap map, int zone, List<Scenery> source, List<MapObjectDefinition> scenery, GameRandom random)
+    private static (int Filled, int LostLarge) Copy(GeneratedMap map, int zone, List<Scenery> source, List<MapObjectDefinition> scenery, GameRandom random)
     {
         var filled = 0;
+        var lostLarge = 0;
+        var shapes = new Shapes();
         var layout = map.Layout;
         var steps = layout.MirrorSteps(zone);
         var free = Fillable(map, zone).ToHashSet();
@@ -164,21 +179,31 @@ public static class ObstacleFiller
         foreach (var piece in source)
         {
             var cells = piece.OccupiedCells().Select(c => Image(layout, c.Position, steps)).ToList();
-            if (cells.All(free.Contains) && cells.All(c => piece.Definition.Terrains.Contains(map.Map.GetTerrain(c))) && Lying(piece.Definition, cells) is var (orientation, topLeft))
+            if (cells.All(free.Contains) && Standing(map, piece.Definition, cells, scenery) is var (definition, orientation, topLeft))
             {
-                map.Add(new Scenery(map.NextId(), piece.Definition, topLeft, orientation));
+                map.Add(new Scenery(map.NextId(), definition, topLeft, orientation));
                 filled += cells.Count;
+            }
+            else if (Refit(map, [piece.Definition, .. cells.Count >= LargePiece ? scenery.Where(d => d != piece.Definition && d.Footprint.OccupiedCells.Count >= LargePiece) : []],
+                cells, free, shapes) is var (refitted, turned, near, placed))
+            {
+                // The image cells it leaves stay open ground: the zone's own fill tops up its share.
+                map.Add(new Scenery(map.NextId(), refitted, near, turned));
+                filled += placed.Count;
+                free.ExceptWith(placed);
+                continue;
             }
             else
             {
                 rest.AddRange(cells.Where(free.Contains));
+                lostLarge += cells.Count >= LargePiece ? cells.Count : 0;
             }
 
             free.ExceptWith(cells);
         }
 
         SceneryPlacer.Cover(map, rest, scenery, random);
-        return filled + rest.Distinct().Count();
+        return (filled + rest.Distinct().Count(), lostLarge);
     }
 
     private static MapPosition Image(ZoneLayout layout, MapPosition tile, int steps)
@@ -190,6 +215,104 @@ public static class ObstacleFiller
         }
 
         return new MapPosition(x, y, tile.Level);
+    }
+
+    /// <summary>
+    /// What lies exactly on <paramref name="cells"/> in an image: the piece itself, else the first piece of <paramref name="scenery"/> of the same
+    /// shape made for the image's ground (a start zone's terrain is its town's); null when neither does.
+    /// </summary>
+    private static (MapObjectDefinition Definition, Orientation Orientation, MapPosition TopLeft)? Standing(
+        GeneratedMap map, MapObjectDefinition piece, IReadOnlyList<MapPosition> cells, IEnumerable<MapObjectDefinition> scenery)
+    {
+        foreach (var definition in scenery.Where(d => d != piece).Prepend(piece))
+        {
+            if (definition.Footprint.OccupiedCells.Count == cells.Count && cells.All(c => definition.Terrains.Contains(map.Map.GetTerrain(c)))
+                && Lying(definition, cells) is var (orientation, topLeft))
+            {
+                return (definition, orientation, topLeft);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// One of <paramref name="definitions"/> (the piece itself first, then for a large piece the other large ones) lying near
+    /// <paramref name="image"/> on <paramref name="free"/> ground of its terrains, any way round and moved up to <see cref="RefitReach"/> tiles,
+    /// on as many of the image's cells as can be and at least a third (the first such way in a fixed order); null when none does.
+    /// <paramref name="shapes"/> keeps each piece's cells for each way round, worked out once a fill.
+    /// </summary>
+    private static (MapObjectDefinition Definition, Orientation Orientation, MapPosition TopLeft, List<MapPosition> Cells)? Refit(
+        GeneratedMap map, IReadOnlyList<MapObjectDefinition> definitions, IReadOnlyList<MapPosition> image, HashSet<MapPosition> free, Shapes shapes)
+    {
+        var wanted = image.ToHashSet();
+        var (left, top, level) = (image.Min(c => c.X), image.Min(c => c.Y), image[0].Level);
+        (MapObjectDefinition, Orientation, MapPosition)? best = null;
+        var most = ((image.Count + 2) / 3) - 1;
+        var (first, last) = (map.Map.GetTerrain(image[0]), map.Map.GetTerrain(image[^1]));
+        foreach (var definition in definitions.Where(d => d.Terrains.Contains(first) || d.Terrains.Contains(last)))
+        {
+            foreach (var (orientation, cells) in shapes.Of(definition))
+            {
+                if (cells.Length <= most)
+                {
+                    continue;
+                }
+
+                for (var oy = -RefitReach; oy <= RefitReach; oy++)
+                {
+                    for (var ox = -RefitReach; ox <= RefitReach; ox++)
+                    {
+                        var (x, y) = (left + ox, top + oy);
+                        var on = 0;
+                        foreach (var (dx, dy) in cells)
+                        {
+                            on += wanted.Contains(new MapPosition(x + dx, y + dy, level)) ? 1 : 0;
+                        }
+
+                        if (on > most && cells.All(c => new MapPosition(x + c.Dx, y + c.Dy, level) is var at && free.Contains(at)
+                            && definition.Terrains.Contains(map.Map.GetTerrain(at))))
+                        {
+                            (best, most) = ((definition, orientation, new MapPosition(x, y, level)), on);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (best is not var (found, turned, corner))
+        {
+            return null;
+        }
+
+        // The cells are kept from the corner of the piece's cells; the piece's top-left tile is where its footprint starts.
+        var footprint = found.Footprint.Oriented(turned);
+        var (mx, my) = (footprint.OccupiedCells.Min(c => c.Dx), footprint.OccupiedCells.Min(c => c.Dy));
+        var placed = footprint.OccupiedCells.Select(c => new MapPosition(corner.X + c.Dx - mx, corner.Y + c.Dy - my, level)).ToList();
+        return (found, turned, new MapPosition(corner.X - mx, corner.Y - my, level), placed);
+    }
+
+    /// <summary>Each scenery piece's cells for each of the eight ways it can lie, from the corner of its cells; worked out when first asked.</summary>
+    private sealed class Shapes
+    {
+        private readonly Dictionary<MapObjectDefinition, (Orientation Orientation, (int Dx, int Dy)[] Cells)[]> _known = [];
+
+        public (Orientation Orientation, (int Dx, int Dy)[] Cells)[] Of(MapObjectDefinition definition)
+        {
+            if (!_known.TryGetValue(definition, out var shapes))
+            {
+                shapes = [.. new[] { false, true }.SelectMany(mirrored => Enumerable.Range(0, 4).Select(turns =>
+                {
+                    var orientation = new Orientation(turns, mirrored);
+                    var footprint = definition.Footprint.Oriented(orientation);
+                    var (mx, my) = (footprint.OccupiedCells.Min(c => c.Dx), footprint.OccupiedCells.Min(c => c.Dy));
+                    return (orientation, footprint.OccupiedCells.Select(c => (c.Dx - mx, c.Dy - my)).ToArray());
+                }))];
+                _known[definition] = shapes;
+            }
+
+            return shapes;
+        }
     }
 
     /// <summary>How the definition's piece lies so its cells are exactly <paramref name="cells"/>, and its top-left tile; null when no way does.</summary>

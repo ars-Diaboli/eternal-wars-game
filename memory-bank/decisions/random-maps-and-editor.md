@@ -62,6 +62,7 @@
 | [422](#adr-422-the-shipped-templates-by-density-the-guard-thresholds-and-the-density-target-adr-417-adr-418-2026-11-29) | The shipped templates by density, the guard thresholds and the density target (ADR-417, ADR-418, 2026-11-29) | implemented |
 | [424](#adr-424-four-new-templates-three-crowns-six-banners-frostheart-and-deep-roots-adr-417-adr-422-2026-11-29) | Four new templates: Three Crowns, Six Banners, Frostheart and Deep Roots (ADR-417, ADR-422, 2026-11-29) | implemented |
 | [425](#adr-425-the-dense-maps-view-scenery-culled-by-square-ground-clutter-with-its-setting-the-editors-timing-on-a-dense-192-map-rmg-20-adr-417-2026-11-29) | The dense map's view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map (RMG-20, ADR-417, 2026-11-29) | implemented |
+| [427](#adr-427-mirrored-zones-keep-their-landmarks-the-step-8-reviews-fixes-adr-425-2026-11-29) | Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1241,7 +1242,8 @@ inspector (ADR-252).
 
 ### ADR-416: Free paths, obstacle fill and large scenery on random maps (ADR-157, 2026-11-29)
 **Status**: implemented (2026-11-29; step 2 of the [map density plan](../../docs/papers/map-density-plan.md)). Random map generator version
-**17** (every generated map changes). Numbers are placeholders. What the obstacle density means is RMG-15, answered by ADR-417.
+**17** (every generated map changes). Numbers are placeholders. What the obstacle density means is RMG-15, answered by ADR-417. The
+mirrored zones' copy is refined by ADR-427 (pieces that do not lie exactly lie near, or as a piece made for the image's ground).
 
 - **Scenery fills what is left, last** *(choice)*: `TerrainPainter` paints terrain and walls only; `ObstacleFiller`, after the treasure
   and the obelisks, fills a share of each zone's fillable ground (open ground no object, road, free path, town's clearing, passage or
@@ -1493,3 +1495,36 @@ rule, map file or save changes.
   families and a proposed height; the ground clutter's `flowers`, `reeds` and `bones` beside `tufts` and `pebbles` under Scatter debris.
 - Tests: `GroundClutterTests` (the same pieces every time, within the tile, each terrain's share and kinds, none on water, rock, roads,
   rivers or objects, a repaint keeps the places).
+
+### ADR-427: Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29)
+**Status**: implemented (2026-11-29; after step 8 of the [map density plan](../../docs/papers/map-density-plan.md)). Random map generator
+version **21**.
+
+- **Mirrored zones keep their landmarks.** An image's paths, objects and rivers are alike but not exact images of its first zone's, and a
+  start zone's terrain is its town's, so a third of the first zone's pieces did not lie exactly in an image (Deep Roots 160: 60–75 % landed)
+  and were broken into small pieces: images had 1.5–2 times the pieces and lost a third of the large ones. Now `ObstacleFiller`'s copy
+  puts a piece of the same shape made for the image's ground where the terrain differs; a piece whose image is not all fillable lies as
+  near as it fits (any way round, up to `RefitReach` 4 tiles off, on at least a third of its image; a large piece may be another large
+  kind made for the ground), leaving the image cells it misses open; a large piece that lies nowhere is laid elsewhere by the image's own
+  fill, large pieces first. Deep Roots 160 (4 maps, towns drawn per slot): the start images 250–350 pieces against 249 in start-1
+  (were 421–481), fields and caves within 2 % of theirs (were up to 20 % over). A start of a ground without large kinds (dirt) still
+  has small pieces where its first zone's landmarks are. Generation time unchanged (the committed generator side by side).
+- **The step 8 review's fixes:**
+  - A mirror image stops where its first zone ran out of room only after the draws that pile made, so the images' later bands draw
+    alike (they had differed silently on maps with problems).
+  - `GenerateBest` keeps what each attempt of a wave threw and looks at them in order, so an exception is the one a serial loop would
+    meet, after any clean attempt before it.
+  - `GroundClutterView` builds nothing while hidden (the setting off, or the editor's terrain hidden), the marks waiting for it shown.
+  - `GroundClutter.Spread` 0.3 (was 0.42): the largest piece at its largest stays on its tile.
+  - `perf-editor.ps1` names its generated map with the generator version, and times a map saved with problems with a warning.
+  - Seen and kept: the clutter leaves tiles bare under objects of the editor's hidden layers (the editor only).
+- **The walk bound:** Frostheart's far zone and Deep Roots' core stood at the target's 4-tile walk (3.9–4.01); their band of cheap
+  unguarded piles is d5 (was d4).
+- **Three Crowns: one passage from each march to the crown** (the plan said two): at 128 the crown often had no room for the second
+  (a problem that failed the attempt), and fewer openings make the starts' nearest treasure less uneven. Fair after the retries at every
+  size in 20 seeds of 20 (128 seed 5 had not been), at the first try 10, 7 and 8 of 20 (were 6, 4 and 10).
+- `sim fairness`, 20 seeds at every size of the twelve templates: fair after the retries in every seed (600 of 600); Deep Roots at the
+  first try 13, 17 and 17 of 20, in 2.3–4.4 s a seed.
+- Tests: `ObstacleFillerTests.MirroredZones_KeepTheirLargePieces_AndAboutTheirNumberOfPieces`,
+  `TreasurePileTests.MirroredZones_DrawAlike_AfterTheFirstZoneRunsOutOfRoom` (the mirrored-pile check accepts a want of room only in an
+  image), the pinned maps at version 21.

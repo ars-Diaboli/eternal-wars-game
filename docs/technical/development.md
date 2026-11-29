@@ -98,7 +98,8 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/`. **A pass 
 ## Editor timing
 `./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N]`
 times the map editor on a large map (ADR-278): it generates a 256 × 256 two-level map from `ffa-8` into `.perf/` (once; `-Dense` a
-192 × 192 one with every zone's obstacles dense, about 20000 scenery pieces, ADR-425; `sim generate --obstacles`), then runs the editor in a real window with
+192 × 192 one with every zone's obstacles dense, about 20000 scenery pieces, ADR-425; `sim generate --obstacles`; named by the generator
+version, so a new generator makes a new map; one saved with problems is timed with a warning), then runs the editor in a real window with
 vsync off and `--map=<file> --perf=<report>`. `EditorPerfProbe` opens the map as File → Open does, times idle frames, paints a Terrain
 stroke of real mouse events that crosses new ground every frame, waits for the Problems panel's check, and writes `EditorTimings` to
 `.perf/run<N>/report.txt`. The budgets: open within 3 s (from the command to the first frame that shows the map), paint at a mean of

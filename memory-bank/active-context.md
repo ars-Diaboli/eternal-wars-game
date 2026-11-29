@@ -34,13 +34,18 @@ Detail: [roadmap.md](roadmap.md).
   artifact placed guarded in another zone, gold or experience worth the value) and a sign a zone; the huts' quests and the boxes' events
   are the scenario's map events. Step 3's invariant review fixed with it: pockets cut no ground off, the zone's paths are one network,
   seals keep within the obstacle share, mirrored zones count by the first zone's area and share the map-wide limits.
+- Random map density, after step 8 (ADR-427, 2026-11-29; generator version 21): mirrored zones keep their first zone's landmarks (a piece
+  that does not lie exactly lies near, or as a piece made for the image's ground; lost large pieces laid elsewhere), the step 8 review's
+  fixes (images draw alike after a stop, a wave's exceptions in order, no clutter built while hidden, clutter within its tile, the perf
+  map named by version), Frostheart's far zone and Deep Roots' core a denser cheap band for the walk bound, Three Crowns one
+  passage from each march to the crown; every template fair after the retries in 600 seeds of 600. Left: the large scenery's art (owner).
 - Random map density step 8 (ADR-425, 2026-11-29), the plan's last: the scenery boxes batched per size and 32 × 32-tile square with
   fixed bounds (culled whole), objects looked up by id on a reshape; ground clutter (`GroundClutter` in Core.Domain, `GroundClutterView`)
   with the "Ground clutter" setting (F10 menu; the editor's View menu); `sim generate --obstacles`, `perf-editor.ps1 -Dense` (192 × 192
   `ffa-8`, 19674 scenery pieces: painting 48–65 → 73–81 fps, idle p95 17–21 → 6–13 ms); the large scenery's art prompts in
   environment-prompts.md for the owner's review. Waiting on the owner: the prompts' heights, then generated pictures and models.
 - Random map density step 7 (ADR-424, 2026-11-29): Three Crowns, Six Banners, Frostheart and Deep Roots shipped (twelve templates), on
-  the density target and fair after retries in 239 of 240 seeds (Three Crowns 128 seed 5 is not); start zones sparse, Three Crowns' starts
+  the density target and fair after retries in every seed (since ADR-427); start zones sparse, Three Crowns' starts
   with all six mines, Deep Roots mirrored by a quarter turn, the Keymaster's Tent of a colour in its first connection's zone by template
   order, `MapGenerator.Attempts` 16.
 - Random map density step 6 (ADR-422, 2026-11-29; generator version 20): every shipped template's treasure by density by the zone's role

@@ -438,6 +438,11 @@ Settings (on by default) and the editor's View menu. `sim generate --obstacles` 
 73–81 fps, the validation's frames within 50 ms but once (52 ms); the default 256 map meets every budget. The nine large kinds' prompts,
 with proposed heights, are in environment-prompts.md for the owner's review. Tests: `GroundClutterTests`.
 
+*After* (ADR-427, generator version 21): mirrored zones keep their first zone's landmarks (a piece that does not lie exactly in an image
+lies near it, or as a piece made for the image's ground, and lost large pieces are laid elsewhere as large ones); the step 8 review's
+fixes; Frostheart's far zone and Deep Roots' core keep a margin under the walk bound; Three Crowns has one passage from each march to
+the crown (two left no room at 128). Every template is fair after the retries in 600 seeds of 600. Left to the owner: the large scenery's art.
+
 ## Questions
 The owner took every recommendation (ADR-417, 2026-11-29).
 

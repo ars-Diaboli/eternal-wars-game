@@ -28,8 +28,8 @@
     {"from": "start-3", "to": "march-23", "kind": "Normal", "guardValue": 4000},
     {"from": "start-3", "to": "march-31", "kind": "Normal", "guardValue": 4000},
     {"from": "start-1", "to": "march-31", "kind": "Normal", "guardValue": 4000},
-    {"from": "march-12", "to": "crown", "kind": "Normal", "guardValue": 9000, "passages": 2},
-    {"from": "march-23", "to": "crown", "kind": "Normal", "guardValue": 9000, "passages": 2},
-    {"from": "march-31", "to": "crown", "kind": "Normal", "guardValue": 9000, "passages": 2}
+    {"from": "march-12", "to": "crown", "kind": "Normal", "guardValue": 9000},
+    {"from": "march-23", "to": "crown", "kind": "Normal", "guardValue": 9000},
+    {"from": "march-31", "to": "crown", "kind": "Normal", "guardValue": 9000}
   ]
 }

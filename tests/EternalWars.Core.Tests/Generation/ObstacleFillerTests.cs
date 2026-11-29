@@ -238,6 +238,46 @@ public class ObstacleFillerTests
         }
     }
 
+    /// <summary>
+    /// An image's paths, objects and (in start zones) terrain are not exact images, yet it keeps its first zone's look (ADR-425): a piece that
+    /// does not fit lies as near as it can, as a piece made for the image's ground where the terrain differs, so the large pieces and the
+    /// number of pieces stay close to the first zone's. The maps have towns drawn per slot, as Generate many does, so the starts' terrains differ.
+    /// </summary>
+    [Theory]
+    [InlineData("deep-roots", 128, 1UL)]
+    [InlineData("deep-roots", 160, 2UL)]
+    [InlineData("ffa-4", 96, 3UL)]
+    [InlineData("mirror-duel", 96, 1UL)]
+    public void MirroredZones_KeepTheirLargePieces_AndAboutTheirNumberOfPieces(string key, int size, ulong seed)
+    {
+        var template = Shipped(key);
+        var map = TemplateBatch.Generate(template, size, seed).Generation.Map;
+        var layout = map.Layout;
+        var pieces = map.Objects.OfType<Scenery>().Select(s => (Zone: ZoneOf(map, s.Position), Cells: s.OccupiedCells().Count())).ToList();
+        int Large(int zone) => pieces.Count(p => p.Zone == zone && p.Cells >= ObstacleFiller.LargePiece);
+        int All(int zone) => pieces.Count(p => p.Zone == zone);
+        // Some grounds have no large kind (dirt, for one): a start of such a town's terrain has small pieces where its first zone's landmarks are.
+        var large = map.Content.Objects.OfKind(MapObjectKind.Scenery).Where(d => d.Footprint.OccupiedCells.Count >= ObstacleFiller.LargePiece).ToList();
+        bool HasLargeKinds(int zone) => map.Layout.Tiles(zone).GroupBy(t => map.Map.GetTerrain(new MapPosition(t.X, t.Y, t.Level)))
+            .MaxBy(g => g.Count()) is { } main && large.Any(d => d.Terrains.Contains(main.Key));
+
+        var compared = 0;
+        for (var zone = 0; zone < template.Zones.Count; zone++)
+        {
+            var source = template.RollZone(zone);
+            if (source == zone || layout.MirrorSteps(zone) == 0 || Large(source) < 5 || !HasLargeKinds(zone))
+            {
+                continue;
+            }
+
+            Assert.True(Large(zone) * 4 >= Large(source) * 3, $"{template.Zones[zone].Id}: {Large(zone)} large pieces, its first zone {Large(source)}");
+            Assert.True(All(zone) * 2 <= All(source) * 3, $"{template.Zones[zone].Id}: {All(zone)} pieces, its first zone {All(source)}");
+            compared++;
+        }
+
+        Assert.True(compared > 0);
+    }
+
     [Fact]
     public void ThePieces_AreCopiedTurned_SoTheyLieAsTheImage()
     {

@@ -351,6 +351,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Step 7: four new templates (Three Crowns, Six Banners, Frostheart, Deep Roots), twelve in all (ADR-424, 2026-11-29)
 - [x] Step 8: the view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map, the large
   scenery's art prompts for the owner's review (ADR-425, 2026-11-29)
+- [x] After step 8: mirrored zones keep their landmarks, the step 8 review's fixes, the walk bound's margin (ADR-427, 2026-11-29)
+- [ ] The large scenery's art: the owner confirms the prompts' heights, then pictures and models (ADR-425)
 
 ### Editor overhaul (ADR-247, ADR-250; [plan](../docs/papers/editor-plan.md#implementation-plan), EDIT-1 … EDIT-12 answered)
 - [x] Step 0a: answers to EDIT-1 … EDIT-12 (ADR-250: the proposals)

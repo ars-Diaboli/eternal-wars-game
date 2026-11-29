@@ -122,6 +122,27 @@ public class TreasurePileTests
         Assert.Contains(map.Objects, o => o is QuestSite);
     }
 
+    /// <summary>
+    /// The first zone of a mirror cycle runs out of room for a band (piles too many for the zone): its images stop at the same pile after the
+    /// same draws, so the next band's piles are alike too (ADR-424).
+    /// </summary>
+    [Theory]
+    [InlineData(1UL)]
+    [InlineData(2UL)]
+    public void MirroredZones_DrawAlike_AfterTheFirstZoneRunsOutOfRoom(ulong seed)
+    {
+        var shipped = BuiltInTemplates.Find("mirror-duel")!;
+        var template = shipped with
+        {
+            Zones = [.. shipped.Zones.Select(z => z.Type == ZoneType.Treasure
+                ? z with { Treasure = [new TreasureBand(6000, 7000, Density: 40), new TreasureBand(100, 300, Density: 6)] } : z)],
+        };
+
+        var map = AssertMirroredPilesAlike(template, 72, seed);
+
+        Assert.Contains(map.Problems, p => p.Contains("no room", StringComparison.Ordinal));
+    }
+
     private static GeneratedMap AssertMirroredPilesAlike(MapTemplate template, int size, ulong seed)
     {
         var map = MapGenerator.Generate(template, size, seed);
@@ -134,11 +155,11 @@ public class TreasurePileTests
         {
             if (mirror[zone] != zone && template.Zones[zone].Treasure.Count > 0)
             {
-                // Alike, or an image that has no room for a pile its first zone placed says so (the attempt is not clean, so another is made).
-                Assert.True(
-                    Piles(zone) == Piles(mirror[zone])
-                    || map.Problems.Any(p => p.StartsWith($"Zone '{template.Zones[zone].Id}': no room", StringComparison.Ordinal)
-                        || p.StartsWith($"Zone '{template.Zones[mirror[zone]].Id}': no room", StringComparison.Ordinal)),
+                // Alike, or an image (not its cycle's first zone, where the images stop alike) that has no room for a pile its first zone
+                // placed says so (the attempt is not clean, so another is made).
+                bool ImageOutOfRoom(int z) => template.RollZone(z) != z
+                    && map.Problems.Any(p => p.StartsWith($"Zone '{template.Zones[z].Id}': no room", StringComparison.Ordinal));
+                Assert.True(Piles(zone) == Piles(mirror[zone]) || ImageOutOfRoom(zone) || ImageOutOfRoom(mirror[zone]),
                     $"{template.Zones[zone].Id} and {template.Zones[mirror[zone]].Id} differ silently");
                 compared++;
             }

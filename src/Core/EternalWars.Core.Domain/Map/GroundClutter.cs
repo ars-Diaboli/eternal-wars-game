@@ -39,8 +39,8 @@ public static class GroundClutter
     /// <summary>The most pieces one tile holds.</summary>
     public const int MaxPerTile = 3;
 
-    /// <summary>How far from the tile's centre a piece stands, in tiles, either way.</summary>
-    public const float Spread = 0.42f;
+    /// <summary>How far from the tile's centre a piece stands, in tiles, either way: the largest piece, at its largest, stays on its tile.</summary>
+    public const float Spread = 0.3f;
 
     /// <summary>
     /// The pieces on <paramref name="position"/>: none on a tile an object stands on (<paramref name="occupied"/>), with a road or a river, of
