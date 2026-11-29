@@ -170,8 +170,7 @@ public static class TownRules
             .OrderBy(t => t.Id.Value).FirstOrDefault();
 
     /// <summary>The town type's creature lines (base creatures, tier order): its nine dwellings.</summary>
-    public static IReadOnlyList<CreatureDefinition> Lines(GameState state, Town town) =>
-        state.Creatures.BaseCreaturesOf(town.TownType).ToList();
+    public static IReadOnlyList<CreatureDefinition> Lines(GameState state, Town town) => state.Creatures.BaseCreaturesOf(town.TownType);
 
     /// <summary>The line a creature is recruited from: its own line or, for an upgraded creature, its base line.</summary>
     public static CreatureDefinition? LineOf(GameState state, Town town, Common.CreatureId creature) =>

@@ -56,9 +56,8 @@ public static class CaravanRules
     /// <summary>The cheapest open route between two tiles, or null when there is none; a route takes at least a day.</summary>
     public static CaravanRoute? FindRoute(GameState state, PlayerId owner, MapPosition from, MapPosition to) =>
         from == to ? new CaravanRoute(0, 1)
-        : Search(state, from, to, p => CanPass(state, owner, p), (_, _, d) => PlainStep(d), int.MaxValue) is { } cost
-            ? new CaravanRoute(cost, Math.Max(1, (cost + DailyMovement - 1) / DailyMovement))
-            : null;
+        : Search(state, from, to, p => CanPass(state, owner, p), int.MaxValue) is { } cost ? new CaravanRoute(cost, Days(cost))
+        : null;
 
     /// <summary>How many caravans may come to the town at once: <see cref="MaxCaravans"/>, <see cref="GovernedMaxCaravans"/> with a governor.</summary>
     public static int Limit(GameState state, Town town) => StewardshipRules.GovernorOf(state, town) is null ? MaxCaravans : GovernedMaxCaravans;
@@ -71,8 +70,7 @@ public static class CaravanRules
 
     /// <summary>The owner's flagged resource providers the town's caravan lists: within its raw reach, by id (ADR-079, TOWN-9).</summary>
     public static IReadOnlyList<ResourceProvider> Providers(GameState state, Town town) =>
-        town.Owner is not { } owner ? []
-        : state.ObjectsOf<ResourceProvider>().Where(p => p.Owner == owner && InReach(state, p, town)).OrderBy(p => p.Id.Value).ToList();
+        town.Owner is not { } owner ? [] : InRawReach(state, town, state.ObjectsOf<ResourceProvider>().Where(p => p.Owner == owner));
 
     /// <summary>Whether the town may send a caravan for what waits at the provider; null when it may.</summary>
     public static string? CheckFetch(GameState state, Town town, ResourceProvider provider)
@@ -107,16 +105,14 @@ public static class CaravanRules
     /// heroes, monsters and guards are ignored (the raw distance).
     /// </summary>
     public static int? Distance(GameState state, PlayerId? owner, MapPosition from, MapPosition to) =>
-        Search(state, from, to, p => owner is { } player ? CanPass(state, player, p) : MovementRules.CheckTile(state, p) == MoveResult.Moved,
-            (_, _, direction) => PlainStep(direction), MaxReach);
+        Search(state, from, to, owner is { } player ? p => CanPass(state, player, p) : p => CanPassRaw(state, p), MaxReach);
 
     /// <summary>Whether a source is within the caravan's raw reach of a town: the town lists it at all (ADR-073).</summary>
     public static bool InReach(GameState state, MapObject source, Town town) => Distance(state, null, source.VisitPosition, town.VisitPosition) is not null;
 
     /// <summary>The owner's map dwellings the town's caravan lists: within its raw reach, by id.</summary>
     public static IReadOnlyList<CreatureDwelling> Dwellings(GameState state, Town town) =>
-        town.Owner is not { } owner ? []
-        : state.ObjectsOf<CreatureDwelling>().Where(d => d.Owner == owner && InReach(state, d, town)).OrderBy(d => d.Id.Value).ToList();
+        town.Owner is not { } owner ? [] : InRawReach(state, town, state.ObjectsOf<CreatureDwelling>().Where(d => d.Owner == owner));
 
     /// <summary>
     /// The town's caravan queue (ADR-073): the caravans coming to it, those on their way first (fewest days left, then the order
@@ -126,16 +122,23 @@ public static class CaravanRules
         state.Caravans.Where(c => c.Destination == town.Id && c.Owner == town.Owner)
             .OrderBy(c => c.DaysLeft == 0).ThenBy(c => c.DaysLeft).ThenBy(c => c.Id).ToList();
 
-    /// <summary>Open route from a source's entrance to a town's entrance, within <see cref="MaxReach"/>; null refusal text otherwise via <paramref name="refusal"/>.</summary>
+    /// <summary>
+    /// Open route from a source's entrance to a town's entrance, within <see cref="MaxReach"/>; null refusal text otherwise via
+    /// <paramref name="refusal"/>. An open route within the reach is the cheapest open route of all and puts the source within the raw reach
+    /// (every tile it passes is free of blocking terrain and objects), so one search answers both unless there is none.
+    /// </summary>
     public static CaravanRoute? RouteBetween(GameState state, MapObject source, Town destination, out string? refusal)
     {
-        var owner = destination.Owner!.Value;
+        if (Distance(state, destination.Owner!.Value, source.VisitPosition, destination.VisitPosition) is { } cost)
+        {
+            refusal = null;
+            return new CaravanRoute(cost, Days(cost));
+        }
+
         refusal = !InReach(state, source, destination)
             ? $"{source.Definition.Name} is beyond the reach of {destination.Name}'s caravan ({MaxReach} movement points)."
-            : Distance(state, owner, source.VisitPosition, destination.VisitPosition) is null
-                ? $"No open route from {source.Definition.Name} to {destination.Name} within the caravan's reach."
-                : null;
-        return refusal is null ? FindRoute(state, owner, source.VisitPosition, destination.VisitPosition) : null;
+            : $"No open route from {source.Definition.Name} to {destination.Name} within the caravan's reach.";
+        return null;
     }
 
     /// <summary>Whether the town may hire <paramref name="count"/> creatures from the dwelling; null when it may.</summary>
@@ -210,47 +213,62 @@ public static class CaravanRules
         return refusal ?? CheckLimit(state, to);
     }
 
-    /// <summary>Dijkstra over the map's tiles; the target may be entered even when it would not pass. Null beyond <paramref name="limit"/>.</summary>
-    private static int? Search(
-        GameState state, MapPosition from, MapPosition to, Func<MapPosition, bool> canPass, Func<MapPosition, MapPosition, Direction, int> stepCost, int limit)
+    /// <summary>
+    /// The sources the town's caravan lists (ADR-073), by id: one flood of the raw reach from the town's entrance answers for all of them.
+    /// Steps cost the same both ways and a search checks neither the tile it starts from nor the one it looks for, so a source is within the
+    /// reach exactly when it stands on the town's entrance or next to a tile the flood reached (the entrance too) with a step to spare.
+    /// </summary>
+    private static List<T> InRawReach<T>(GameState state, Town town, IEnumerable<T> candidates) where T : MapObject
+    {
+        var sources = candidates.OrderBy(s => s.Id.Value).ToList();
+        if (sources.Count == 0)
+        {
+            return sources;
+        }
+
+        var start = town.VisitPosition;
+        Search(state, start, null, p => CanPassRaw(state, p), MaxReach);
+        var area = SearchArea.Current;
+        return sources.Where(s => s.VisitPosition == start || Steps.Any(step =>
+            area.CostAt(s.VisitPosition.Offset(step.Dx, step.Dy)) is var cost && cost != int.MaxValue && cost + step.Cost <= MaxReach)).ToList();
+    }
+
+    /// <summary>
+    /// Dijkstra over the tiles of <paramref name="from"/>'s level; the target may be entered even when it would not pass. Null beyond
+    /// <paramref name="limit"/>, which keeps the search within a square around <paramref name="from"/> (no step costs less than the plain
+    /// one). Without a target it floods everything within the limit and leaves the costs in <see cref="SearchArea.Current"/>.
+    /// </summary>
+    private static int? Search(GameState state, MapPosition from, MapPosition? to, Func<MapPosition, bool> canPass, int limit)
     {
         WorkCounters.CaravanSearch();
         var map = state.Map;
-        int Node(MapPosition p) => (((p.Level * map.Height) + p.Y) * map.Width) + p.X;
-        var cost = new int[map.Levels * map.Width * map.Height];
-        Array.Fill(cost, int.MaxValue);
-        var closed = new bool[cost.Length];
-        var open = new PriorityQueue<MapPosition, int>();
-        cost[Node(from)] = 0;
-        open.Enqueue(from, 0);
-
-        while (open.TryDequeue(out var position, out _))
+        if (!map.Contains(from))
         {
-            var current = Node(position);
-            if (closed[current])
-            {
-                continue;
-            }
+            return null;
+        }
 
-            closed[current] = true;
+        var area = SearchArea.Current;
+        area.Start(map, from, limit / TerrainCatalog.NativeCost);
+        if (to is { } target && !area.Contains(target))
+        {
+            return null;
+        }
+
+        area.Lower(from, 0);
+        while (area.Next(out var position, out var cost))
+        {
             if (position == to)
             {
-                return cost[current];
+                return cost;
             }
 
-            foreach (var direction in DirectionExtensions.All)
+            foreach (var (dx, dy, stepCost) in Steps)
             {
-                var next = position.Step(direction);
-                if (!map.Contains(next) || (next != to && !canPass(next)))
+                var next = position.Offset(dx, dy);
+                var candidate = cost + stepCost;
+                if (candidate <= limit && area.Contains(next) && candidate < area.CostAt(next) && (next == to || canPass(next)))
                 {
-                    continue;
-                }
-
-                var candidate = cost[current] + stepCost(position, next, direction);
-                if (candidate <= limit && candidate < cost[Node(next)])
-                {
-                    cost[Node(next)] = candidate;
-                    open.Enqueue(next, candidate);
+                    area.Lower(next, candidate);
                 }
             }
         }
@@ -258,12 +276,104 @@ public static class CaravanRules
         return null;
     }
 
+    /// <summary>The eight steps (<see cref="DirectionExtensions.All"/>) with their plain cost.</summary>
+    private static readonly (int Dx, int Dy, int Cost)[] Steps =
+        DirectionExtensions.All.Select(d => (d.ToOffset().Dx, d.ToOffset().Dy, PlainStep(d))).ToArray();
+
+    /// <summary>
+    /// A caravan search's working memory, one per thread and reused (a search allocates nothing once it has grown): the cost and the closed
+    /// mark of each tile of the square it searches, valid for the search whose generation they carry, so nothing is cleared in between.
+    /// </summary>
+    private sealed class SearchArea
+    {
+        [ThreadStatic]
+        private static SearchArea? _current;
+
+        private readonly PriorityQueue<int, int> _open = new();
+        private int[] _cost = [];
+        private int[] _reached = [];
+        private int[] _closed = [];
+        private int _generation;
+        private int _left, _top, _width, _height, _level;
+
+        public static SearchArea Current => _current ??= new SearchArea();
+
+        /// <summary>Starts a search of the tiles within <paramref name="radius"/> steps of <paramref name="from"/> on its level.</summary>
+        public void Start(AdventureMap map, MapPosition from, int radius)
+        {
+            _left = Math.Max(0, from.X - Math.Min(radius, map.Width));
+            _top = Math.Max(0, from.Y - Math.Min(radius, map.Height));
+            _width = Math.Min(map.Width - 1, from.X + Math.Min(radius, map.Width)) - _left + 1;
+            _height = Math.Min(map.Height - 1, from.Y + Math.Min(radius, map.Height)) - _top + 1;
+            _level = from.Level;
+            if (_cost.Length < _width * _height)
+            {
+                _cost = new int[_width * _height];
+                _reached = new int[_cost.Length];
+                _closed = new int[_cost.Length];
+                _generation = 0;
+            }
+            else if (_generation == int.MaxValue)
+            {
+                Array.Clear(_reached);
+                Array.Clear(_closed);
+                _generation = 0;
+            }
+
+            _generation++;
+            _open.Clear();
+        }
+
+        public bool Contains(MapPosition p) =>
+            p.Level == _level && p.X >= _left && p.X < _left + _width && p.Y >= _top && p.Y < _top + _height;
+
+        /// <summary>The tile's cost so far in this search; <see cref="int.MaxValue"/> when it has not been reached or lies outside.</summary>
+        public int CostAt(MapPosition p) => Contains(p) && _reached[Node(p)] == _generation ? _cost[Node(p)] : int.MaxValue;
+
+        /// <summary>Gives a tile within the square a lower cost and queues it.</summary>
+        public void Lower(MapPosition p, int cost)
+        {
+            var node = Node(p);
+            _cost[node] = cost;
+            _reached[node] = _generation;
+            _open.Enqueue(node, cost);
+        }
+
+        /// <summary>Closes the cheapest open tile and gives it with its cost; false when none is left.</summary>
+        public bool Next(out MapPosition position, out int cost)
+        {
+            while (_open.TryDequeue(out var node, out _))
+            {
+                if (_closed[node] == _generation)
+                {
+                    continue;
+                }
+
+                _closed[node] = _generation;
+                position = new MapPosition(_left + (node % _width), _top + (node / _width), _level);
+                cost = _cost[node];
+                return true;
+            }
+
+            position = default;
+            cost = 0;
+            return false;
+        }
+
+        private int Node(MapPosition p) => ((p.Y - _top) * _width) + p.X - _left;
+    }
+
+    private static int Days(int cost) => Math.Max(1, (cost + DailyMovement - 1) / DailyMovement);
+
     private static int PlainStep(Direction direction) =>
         direction.IsDiagonal() ? (int)Math.Round(TerrainCatalog.NativeCost * HeroMovementService.DiagonalMultiplier) : TerrainCatalog.NativeCost;
 
+    /// <summary>Whether a tile is free of blocking terrain and objects: the raw reach's way.</summary>
+    private static bool CanPassRaw(GameState state, MapPosition position) => MovementRules.CheckTile(state, position) == MoveResult.Moved;
+
     private static bool CanPass(GameState state, PlayerId owner, MapPosition position)
     {
-        if (MovementRules.CheckTile(state, position) != MoveResult.Moved || state.IsGuarded(position))
+        if (!CanPassRaw(state, position) || state.IsGuarded(position))
         {
             return false;
         }
