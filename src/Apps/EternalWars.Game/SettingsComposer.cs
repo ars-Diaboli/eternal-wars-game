@@ -1,0 +1,160 @@
+using EternalWars.Core.Data.Settings;
+using EternalWars.Core.Domain.Settings;
+using EternalWars.Godot.Shared;
+using EternalWars.Godot.Shared.Art;
+using EternalWars.Godot.UI;
+using Godot;
+
+namespace EternalWars.Game;
+
+/// <summary>
+/// The game's settings (ADR-452): the speeds (ADR-090), the interface (tooltips, the window mode, the UI scale, the fog and the grids) and the
+/// layout (ADR-156), loaded from the settings file, changed in the F10 menu, in the battle's combat settings (ADR-314) or by Alt+Enter, applied at
+/// once and kept.
+/// </summary>
+internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
+{
+    /// <summary>The settings file: the launch argument's, else the user folder's.</summary>
+    public static string SettingsPath =>
+        LaunchArguments.SettingsPath ?? Path.Combine(ProjectSettings.GlobalizePath("user://"), SettingsFile.FileName);
+
+    /// <summary>
+    /// The looks of the icons drawn both ways and of the cursors (ADR-421). The cursors change at once; screens built before keep the icons they
+    /// have until they are built again.
+    /// </summary>
+    public static void ApplyIconStyles(InterfaceSettings settings)
+    {
+        IconLibrary.Icons = settings.Icons;
+        IconLibrary.Cursors = settings.Cursors;
+    }
+
+    /// <summary>Loads the settings into the menu and applies them; the information window goes on the app's node here.</summary>
+    public void Load()
+    {
+        var menu = parts.Menu;
+
+        // The speed settings (ADR-090, UI-1) live in the settings file, not in the game.
+        parts.SettingsPath = SettingsPath;
+        parts.Speeds = SettingsFile.Load(parts.SettingsPath);
+        menu.ShowSpeeds(parts.Speeds);
+        menu.SpeedsChanged += ChangeSpeeds;
+
+        // "Detailed tooltips" (ADR-154): the information windows' formulas and numbers, kept with the speeds.
+        parts.Interface = SettingsFile.LoadInterface(parts.SettingsPath);
+        WindowModes.Apply(parts.Interface.Window); // the window mode (ADR-186), at start and whenever it changes
+        ApplyUiScale();
+        EternalWars.Godot.UI.Widgets.BevelFrame.Opacity = parts.Interface.PanelOpacityPercent / 100f; // the HUD's panels (ADR-310)
+        // A smaller window may need a smaller scale. Setting the factor fires the signal once more; the size is the same, so is the factor.
+        parts.Root.GetWindow().SizeChanged += ApplyUiScale;
+        parts.Root.AddChild(parts.Info);
+        parts.Info.Detailed = parts.Interface.DetailedTooltips;
+        menu.ShowInterface(parts.Interface);
+        menu.InterfaceChanged += ChangeInterface;
+
+        // The layout (ADR-156): applied at once to the map's HUD and the battle's, kept with the other settings.
+        parts.Layout = SettingsFile.LoadLayout(parts.SettingsPath);
+        menu.ShowLayout(parts.Layout);
+        menu.LayoutChanged += layout =>
+        {
+            parts.Layout = layout;
+            if (GodotObject.IsInstanceValid(parts.Hud))
+            {
+                parts.Hud.ApplyLayout(layout);
+            }
+
+            if (GodotObject.IsInstanceValid(parts.BattleHud))
+            {
+                parts.BattleHud.Layout = layout;
+            }
+
+            hud.PlaceCheats();
+            KeepSettings();
+        };
+    }
+
+    public void KeepSettings()
+    {
+        try
+        {
+            SettingsFile.Save(parts.SettingsPath, parts.Speeds, parts.Interface, parts.Layout);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            parts.Menu.SetMessage($"Could not keep the settings: {e.Message}");
+        }
+    }
+
+    /// <summary>The speed settings changed, in the menu or the battle's combat settings: applied at once and kept.</summary>
+    public void ChangeSpeeds(SpeedSettings speeds)
+    {
+        parts.Speeds = speeds;
+        ApplySpeeds();
+        parts.Menu.ShowSpeeds(speeds);
+        ShowCombatSettings();
+        KeepSettings();
+    }
+
+    /// <summary>The views' speeds: the settings' while playing; the replay viewer plays every hero and battle at its own speed (ADR-164).</summary>
+    public void ApplySpeeds()
+    {
+        if (parts.Context is not null)
+        {
+            var replaySpeed = parts.ReplaySpeed;
+            parts.Context.Speeds = parts.Playing ? parts.Speeds : new SpeedSettings(replaySpeed, replaySpeed, ShowComputerHeroes: true, replaySpeed);
+            parts.Battle.Speed = parts.Context.Speeds.Battle;
+        }
+    }
+
+    /// <summary>The battle's combat settings window (ADR-314) shows the battle's speed, grid and reach as they are now.</summary>
+    public void ShowCombatSettings()
+    {
+        if (GodotObject.IsInstanceValid(parts.BattleHud))
+        {
+            parts.BattleHud.CombatSettings.ShowSettings(parts.Speeds.Battle, parts.Interface.BattleGrid, parts.Interface.BattleReach);
+        }
+    }
+
+    /// <summary>The interface settings changed, in the menu, the battle's combat settings or by Alt+Enter: applied at once and kept.</summary>
+    public void ChangeInterface(InterfaceSettings settings)
+    {
+        parts.Interface = settings;
+        parts.Info.Detailed = settings.DetailedTooltips;
+        ApplyIconStyles(settings);
+        WindowModes.Apply(settings.Window);
+        ApplyUiScale();
+        EternalWars.Godot.UI.Widgets.BevelFrame.Opacity = settings.Normalized().PanelOpacityPercent / 100f; // the HUD's panels (ADR-310)
+        if (parts.Context is { } context)
+        {
+            context.FogLook = settings.Fog;
+            context.ShowGrid = settings.ShowGrid;
+            context.GroundClutter = settings.GroundClutter;
+        }
+
+        if (GodotObject.IsInstanceValid(parts.Battle))
+        {
+            parts.Battle.ShowGrid = settings.BattleGrid;
+            parts.Battle.ShowReach = settings.BattleReach;
+        }
+
+        parts.Menu.ShowInterface(settings);
+        ShowCombatSettings();
+        KeepSettings();
+    }
+
+    /// <summary>Alt+Enter: the other window mode, shown in the menu too.</summary>
+    public void ToggleWindowMode()
+    {
+        ChangeInterface(parts.Interface.WithWindowToggled());
+        parts.Menu.ShowInterface(parts.Interface);
+    }
+
+    /// <summary>
+    /// The UI scale (ADR-309), like the map editor's: the screens' 2D parts drawn larger, the 3D views at the window's own pixels; lowered on a
+    /// small window so the HUD still fits (<see cref="InterfaceSettings.ScaleFor"/>).
+    /// </summary>
+    private void ApplyUiScale()
+    {
+        var window = parts.Root.GetWindow();
+        window.ContentScaleFactor = parts.Interface.ScaleFor(window.Size.X, window.Size.Y);
+    }
+}
