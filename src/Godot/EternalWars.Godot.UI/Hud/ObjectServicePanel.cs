@@ -1,10 +1,11 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
-using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
@@ -16,7 +17,8 @@ namespace EternalWars.Godot.UI.Hud;
 /// What an own hero can buy at a map building it stands at (ADR-068): a Hill Fort's upgrades of tier 1–3 stacks for 150 % of the upgrade price,
 /// a War Machine Factory's machines at the blacksmith's prices, an artifact merchant's stock, a refugee camp's creatures, or what it may
 /// sacrifice at an altar (ADR-079), a map tavern's heroes and the troops of an own garrison (ADR-082), a University's or War Academy's lessons
-/// (ADR-139). Closes with Escape or "Close", and when the hero leaves.
+/// (ADR-139). Closes with Escape or "Close", and when the hero leaves. Its words are <see cref="ObjectShopText"/>'s and a row is off when
+/// <see cref="ObjectShopRules"/> says why its command would refuse (ADR-453).
 /// </summary>
 public partial class ObjectServicePanel : PanelContainer
 {
@@ -101,118 +103,123 @@ public partial class ObjectServicePanel : PanelContainer
         }
 
         Visible = true;
-        _title.Text = $"{mapObject.Definition.Name}: {hero.Name}";
+        _title.Text = ObjectShopText.Title(mapObject, hero);
         _rows.ClearChildren();
 
         var player = state.CurrentPlayer;
         switch (mapObject)
         {
+            case HillFort fort:
+                ShowHillFort(fort, hero, player);
+                break;
+            case WarMachineFactory factory:
+                ShowFactory(factory, hero, player);
+                break;
             case ArtifactMerchant merchant:
                 ShowMerchant(merchant, hero, player);
-                return;
+                break;
             case RefugeeCamp camp:
                 ShowCamp(camp, hero, player);
-                return;
+                break;
             case SacrificialAltar altar:
                 ShowAltar(altar, hero);
-                return;
+                break;
             case MapTavern tavern:
-                ShowTavern(tavern, player);
-                return;
+                ShowTavern(tavern, hero, player);
+                break;
             case MapGarrison garrison:
                 ShowGarrison(garrison, hero, player);
-                return;
+                break;
             case SkillSchool school:
                 ShowSchool(school, hero, player);
-                return;
-        }
-
-        if (mapObject is HillFort)
-        {
-            _rows.AddChild(new Label { Text = "Upgrades stacks of tiers 1–3 for 150 % of the upgrade price." });
-            foreach (var (slot, stack) in hero.Army.Stacks)
-            {
-                var creature = state.Creatures.Get(stack.Creature);
-                if (HillFortRules.UpgradeOf(state.Creatures, stack.Creature) is not { } upgraded)
-                {
-                    _rows.AddChild(new Label { Text = $"{stack.Count} × {creature.Name}: cannot be upgraded here" });
-                    continue;
-                }
-
-                var cost = HillFortRules.Cost(state.Creatures, stack);
-                var button = new Button
-                {
-                    Text = $"{stack.Count} × {creature.Name} → {upgraded.Name}",
-                    Disabled = !player.Resources.CanAfford(cost),
-                }.WithCost(cost);
-                var at = slot;
-                button.Pressed += () => Run(new UpgradeAtHillFortCommand(player.Id, id, at));
-                _rows.AddChild(button);
-            }
-        }
-        else
-        {
-            _rows.AddChild(new Label { Text = "War machines at the blacksmith's prices." });
-            foreach (var slot in Enum.GetValues<WarMachineSlot>())
-            {
-                var name = TownRules.WarMachineName(state, hero, slot);
-                var cost = WarMachines.Cost(slot);
-                var owned = hero.WarMachines.Contains(slot);
-                var button = new Button
-                {
-                    Text = owned ? $"{name} (owned)" : $"Buy {name}",
-                    Disabled = owned || !player.Resources.CanAfford(cost),
-                }.WithMachineIcon(state, hero, slot);
-                if (!owned)
-                {
-                    button.WithCost(cost);
-                }
-
-                var which = slot;
-                button.Pressed += () => Run(new BuyWarMachineAtFactoryCommand(player.Id, id, which));
-                _rows.AddChild(button);
-            }
+                break;
         }
     }
 
-    private void ShowMerchant(ArtifactMerchant merchant, Core.Domain.Heroes.Hero hero, Core.Domain.Players.Player player)
+    private void ShowHillFort(HillFort fort, Hero hero, Player player)
     {
         var state = _session.State;
-        _rows.AddChild(new Label { Text = "Artifacts for twice their worth; new stock on the first day of every month." });
+        _rows.AddChild(new Label { Text = ObjectShopText.HillFort });
+        foreach (var (slot, stack) in hero.Army.Stacks)
+        {
+            var creature = state.Creatures.Get(stack.Creature);
+            if (HillFortRules.UpgradeOf(state.Creatures, stack.Creature) is not { } upgraded)
+            {
+                _rows.AddChild(new Label { Text = ObjectShopText.NoUpgrade(stack, creature) });
+                continue;
+            }
+
+            var button = new Button
+            {
+                Text = ObjectShopText.Upgrade(stack, creature, upgraded),
+                Disabled = ObjectShopRules.CheckUpgrade(state, hero, slot) is not null,
+            }.WithCost(HillFortRules.Cost(state.Creatures, stack));
+            var at = slot;
+            button.Pressed += () => Run(new UpgradeAtHillFortCommand(player.Id, fort.Id, at));
+            _rows.AddChild(button);
+        }
+    }
+
+    private void ShowFactory(WarMachineFactory factory, Hero hero, Player player)
+    {
+        var state = _session.State;
+        _rows.AddChild(new Label { Text = ObjectShopText.Factory });
+        foreach (var slot in Enum.GetValues<WarMachineSlot>())
+        {
+            var owned = hero.WarMachines.Contains(slot);
+            var button = new Button
+            {
+                Text = ObjectShopText.Machine(TownRules.WarMachineName(state, hero, slot), owned),
+                Disabled = ObjectShopRules.CheckBuyMachine(state, hero, slot) is not null,
+            }.WithMachineIcon(state, hero, slot);
+            if (!owned)
+            {
+                button.WithCost(WarMachines.Cost(slot));
+            }
+
+            var which = slot;
+            button.Pressed += () => Run(new BuyWarMachineAtFactoryCommand(player.Id, factory.Id, which));
+            _rows.AddChild(button);
+        }
+    }
+
+    private void ShowMerchant(ArtifactMerchant merchant, Hero hero, Player player)
+    {
+        var state = _session.State;
+        _rows.AddChild(new Label { Text = ObjectShopText.Merchant });
         for (var slot = 0; slot < merchant.Stock.Count; slot++)
         {
             if (merchant.Stock[slot] is not { } id)
             {
-                _rows.AddChild(new Label { Text = "(sold)" });
+                _rows.AddChild(new Label { Text = ObjectShopText.Sold });
                 continue;
             }
 
             var artifact = state.Artifacts.Get(id);
-            var price = ArtifactMerchantRules.Price(artifact);
             var button = new Button
             {
-                Text = $"{artifact.Name} ({artifact.Tier})",
-                Disabled = !player.Resources.CanAfford(price) || hero.Artifacts.BackpackFull,
-            }.WithCost(price);
+                Text = ObjectShopText.Artifact(artifact),
+                Disabled = ObjectShopRules.CheckBuyArtifact(state, hero, merchant, slot) is not null,
+            }.WithCost(ArtifactMerchantRules.Price(artifact));
             var at = slot;
             button.Pressed += () => Run(new BuyArtifactCommand(player.Id, merchant.Id, at));
             _rows.AddChild(button);
         }
     }
 
-    private void ShowCamp(RefugeeCamp camp, Core.Domain.Heroes.Hero hero, Core.Domain.Players.Player player)
+    private void ShowCamp(RefugeeCamp camp, Hero hero, Player player)
     {
         var state = _session.State;
         if (camp.Creature is not { } id || camp.Available == 0)
         {
-            _rows.AddChild(new Label { Text = "No refugees this week." });
+            _rows.AddChild(new Label { Text = ObjectShopText.NoRefugees });
             return;
         }
 
         var creature = state.Creatures.Get(id);
         var count = TownRules.MaxAffordable(player.Resources, creature.Cost, camp.Available);
-        _rows.AddChild(ResourceIcons.CostLine($"{camp.Available} {creature.Name} wait here,", creature.Cost, " each"));
-        var button = new Button { Text = $"Hire {count}", Disabled = count == 0 || !hero.Army.CanAccept(id) };
+        _rows.AddChild(ResourceIcons.CostLine(ObjectShopText.Refugees(camp, creature), creature.Cost, ObjectShopText.Each));
+        var button = new Button { Text = ObjectShopText.Hire(count), Disabled = ObjectShopRules.CheckRecruitRefugees(state, hero, camp, count) is not null };
         if (count > 0)
         {
             button.WithCost(creature.Cost * count);
@@ -222,14 +229,14 @@ public partial class ObjectServicePanel : PanelContainer
         _rows.AddChild(button);
     }
 
-    private void ShowAltar(SacrificialAltar altar, Core.Domain.Heroes.Hero hero)
+    private void ShowAltar(SacrificialAltar altar, Hero hero)
     {
         var state = _session.State;
         var player = hero.Owner;
-        var kind = SacrificeRules.For(Core.Domain.Heroes.ProgressionService.TownOf(state, hero));
+        var kind = SacrificeRules.For(ProgressionService.TownOf(state, hero));
         if (kind == SacrificeKind.None)
         {
-            _rows.AddChild(new Label { Text = $"{hero.Name} has nothing the altar accepts." });
+            _rows.AddChild(new Label { Text = ObjectShopText.NothingToSacrifice(hero) });
             return;
         }
 
@@ -237,8 +244,7 @@ public partial class ObjectServicePanel : PanelContainer
         {
             foreach (var (slot, stack) in hero.Army.Stacks)
             {
-                var creature = state.Creatures.Get(stack.Creature);
-                var button = new Button { Text = $"Sacrifice {stack.Count} × {creature.Name}: {SacrificeRules.Experience(creature, stack.Count)} experience" };
+                var button = new Button { Text = ObjectShopText.Sacrifice(stack, state.Creatures.Get(stack.Creature)) };
                 var at = slot;
                 var count = stack.Count;
                 button.Pressed += () => Run(new SacrificeCreaturesCommand(player, altar.Id, at, count));
@@ -250,30 +256,29 @@ public partial class ObjectServicePanel : PanelContainer
         {
             foreach (var id in hero.Artifacts.Backpack.Concat(hero.Artifacts.AllWorn.Select(w => w.Id)).ToList())
             {
-                var artifact = state.Artifacts.Get(id);
-                var button = new Button { Text = $"Sacrifice {artifact.Name}: {SacrificeRules.Experience(artifact)} experience" };
+                var button = new Button { Text = ObjectShopText.Sacrifice(state.Artifacts.Get(id)) };
                 button.Pressed += () => Run(new SacrificeArtifactCommand(player, altar.Id, id));
                 _rows.AddChild(button);
             }
         }
     }
 
-    private void ShowTavern(MapTavern tavern, Core.Domain.Players.Player player)
+    private void ShowTavern(MapTavern tavern, Hero hero, Player player)
     {
         var state = _session.State;
-        _rows.AddChild(new Label { Text = "Heroes of any faction, the same for every player; a new pool every week." });
+        _rows.AddChild(new Label { Text = ObjectShopText.Tavern });
         if (TavernRules.Rumour(state, player.Id) is { } rumour)
         {
-            _rows.AddChild(new Label { Text = $"Rumour has it: {rumour}", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(UiTheme.ScreenTextWidth, 0) });
+            _rows.AddChild(new Label { Text = ObjectShopText.Rumour(rumour), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(UiTheme.ScreenTextWidth, 0) });
         }
-        var refusal = state.HeroLimitReached(player.Id) ? TavernRules.LimitRefusal(state, player.Id)
-            : MapTavernRules.Arrival(state, tavern) is null ? "There is no free cell next to the tavern." : null;
+
         foreach (var offer in MapTavernRules.Offers(state, tavern))
         {
+            var refusal = ObjectShopRules.CheckHire(state, hero, tavern, offer.Id);
             var button = new Button
             {
-                Text = $"Hire {offer.Name} ({offer.Town}, {offer.Class})",
-                Disabled = refusal is not null || !player.Resources.CanAfford(TavernRules.HeroCost),
+                Text = ObjectShopText.Offer(offer),
+                Disabled = refusal is not null,
                 TooltipText = refusal ?? "",
             }.WithCost(TavernRules.HeroCost);
             var id = offer.Id;
@@ -282,66 +287,57 @@ public partial class ObjectServicePanel : PanelContainer
         }
     }
 
-    private void ShowGarrison(MapGarrison garrison, Core.Domain.Heroes.Hero hero, Core.Domain.Players.Player player)
+    private void ShowGarrison(MapGarrison garrison, Hero hero, Player player)
     {
         var state = _session.State;
-        if (garrison.Owner != player.Id)
+        if (ObjectShopRules.CheckGarrisonOwner(garrison, player.Id) is { } notTheOwner)
         {
-            _rows.AddChild(new Label { Text = "Only the garrison's owner moves troops in or out." });
+            _rows.AddChild(new Label { Text = notTheOwner });
             return;
         }
 
-        _rows.AddChild(new Label { Text = $"{hero.Name}'s army (a hero keeps one stack):" });
-        foreach (var (slot, stack) in hero.Army.Stacks)
-        {
-            var button = new Button { Text = $"Leave {stack.Count} × {state.Creatures.Get(stack.Creature).Name}", Disabled = hero.Army.Stacks.Count() == 1 };
-            var at = slot;
-            button.Pressed += () => Run(new MoveGarrisonStackCommand(player.Id, garrison.Id, at, ToGarrison: true));
-            _rows.AddChild(button);
-        }
+        _rows.AddChild(new Label { Text = ObjectShopText.GarrisonArmy(hero) });
+        AddStacks(hero.Army, toGarrison: true);
+        _rows.AddChild(new Label { Text = ObjectShopText.GarrisonTroops });
+        AddStacks(garrison.Troops, toGarrison: false);
 
-        _rows.AddChild(new Label { Text = "In the garrison:" });
-        foreach (var (slot, stack) in garrison.Troops.Stacks)
+        void AddStacks(Core.Domain.Armies.Army from, bool toGarrison)
         {
-            var button = new Button { Text = $"Take {stack.Count} × {state.Creatures.Get(stack.Creature).Name}", Disabled = !hero.Army.CanAccept(stack.Creature) };
-            var at = slot;
-            button.Pressed += () => Run(new MoveGarrisonStackCommand(player.Id, garrison.Id, at, ToGarrison: false));
-            _rows.AddChild(button);
+            foreach (var (slot, stack) in from.Stacks)
+            {
+                var button = new Button
+                {
+                    Text = ObjectShopText.MoveStack(stack, state.Creatures.Get(stack.Creature), toGarrison),
+                    Disabled = ObjectShopRules.CheckMoveGarrisonStack(hero, garrison, slot, toGarrison) is not null,
+                };
+                var at = slot;
+                button.Pressed += () => Run(new MoveGarrisonStackCommand(player.Id, garrison.Id, at, toGarrison));
+                _rows.AddChild(button);
+            }
         }
     }
 
     /// <summary>A University's or War Academy's lessons for the hero (ADR-139); learned ones and new groups past the limit are shown disabled.</summary>
-    private void ShowSchool(SkillSchool school, Core.Domain.Heroes.Hero hero, Core.Domain.Players.Player player)
+    private void ShowSchool(SkillSchool school, Hero hero, Player player)
     {
+        var state = _session.State;
         var lessons = SkillSchoolRules.LessonsOf(school, hero.Id);
         _rows.AddChild(lessons.Count == 0
-            ? new Label { Text = $"Nothing to teach {hero.Name}." }
-            : ResourceIcons.CostLine($"{(school.TeachesMagic ? "The magic schools" : "The general skill groups")}:", SkillSchoolRules.Price, " a lesson"));
+            ? new Label { Text = ObjectShopText.NothingToTeach(hero) }
+            : ResourceIcons.CostLine(ObjectShopText.Lessons(school), SkillSchoolRules.Price, ObjectShopText.ALesson));
         foreach (var lesson in lessons)
         {
-            var skill = Core.Domain.Heroes.BuiltInSkills.Get(lesson.Skill);
-            var lessonState = SkillSchoolRules.StateOf(hero, lesson);
-            var what = lesson.NewGroup ? $"New group {Core.Domain.Heroes.BuiltInSkills.GroupOf(skill.Id).Name}: {skill.Name} (Basic)" : $"{skill.Name} to {lesson.Level}";
             var button = new Button
             {
-                Text = lessonState switch
-                {
-                    LessonState.Learned => $"{what} (learned)",
-                    LessonState.NoRoom => $"{what} (no room for another group)",
-                    _ => what,
-                },
-                Disabled = lessonState != LessonState.Open || !player.Resources.CanAfford(SkillSchoolRules.Price),
-                TooltipText = skill.Description,
+                Text = ObjectShopText.Lesson(hero, lesson),
+                Disabled = ObjectShopRules.CheckLesson(state, hero, school, lesson.Skill) is not null,
+                TooltipText = BuiltInSkills.Get(lesson.Skill).Description,
             };
-            var id = skill.Id;
+            var id = lesson.Skill;
             button.Pressed += () => Run(new TakeLessonCommand(player.Id, school.Id, id));
             _rows.AddChild(button);
         }
     }
 
-    private void Run(GameCommand command)
-    {
-        var result = _session.Execute(command);
-        _status.Text = result.IsAccepted ? "" : $"Refused: {result.Error}";
-    }
+    private void Run(GameCommand command) => _status.Text = ObjectShopText.Status(_session.Execute(command));
 }
