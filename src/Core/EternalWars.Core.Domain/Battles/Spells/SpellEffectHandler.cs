@@ -13,11 +13,21 @@ internal abstract class SpellEffectHandler : ISpellEffectHandler
 
     public virtual bool CreatureCastsWhenIdle => false;
 
+    public virtual bool IsHostile(SpellEffect effect) => false;
+
+    public virtual bool EitherSide(SpellEffect effect) => false;
+
+    public virtual SpellSecondAim SecondAim(SpellEffect effect) => SpellSecondAim.None;
+
     public virtual string? CastRefusal(CastContext cast) => null;
 
     public virtual string? AimRefusal(CastContext cast, BattleUnit unit) => null;
 
     public virtual string? AffectedRefusal(CastContext cast, BattleUnit unit) => null;
+
+    public virtual string? SecondRefusal(CastContext cast, BattleUnit unit) => null;
+
+    public virtual (int Id, long Worth)? ChooseSecond(BattleState battle, BattleSide side, KnownSpell known, int? target) => null;
 
     public virtual bool SpreadsTo(BattleUnit unit) => true;
 

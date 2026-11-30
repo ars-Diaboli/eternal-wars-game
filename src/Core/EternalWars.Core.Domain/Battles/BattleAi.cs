@@ -601,18 +601,16 @@ internal static class BattleAi
             var handler = SpellEffectHandlers.For(effect.Kind);
             foreach (var (target, cell) in handler.Aims(battle, side, effect))
             {
-                var drinker = effect.DrainPercent > 0 ? Drinker(battle, side, known, target)
-                    : effect.Modifiers.MartyrPercent > 0 ? Martyr(battle, side, target)
-                    : null;
-                if (BattleMagic.CastRefusal(battle, side, known.Spell.Id, target, cell, drinker?.Id) is not null)
+                var second = handler.ChooseSecond(battle, side, known, target);
+                if (BattleMagic.CastRefusal(battle, side, known.Spell.Id, target, cell, second?.Id) is not null)
                 {
                     continue;
                 }
 
-                var value = handler.Value(new CastContext(battle, side, known, target, cell, drinker?.Id)) + (drinker?.Worth ?? 0);
+                var value = handler.Value(new CastContext(battle, side, known, target, cell, second?.Id)) + (second?.Worth ?? 0);
                 if (value > 0)
                 {
-                    options.Add(new CastOption(value, known.Spell.Id, target, cell, drinker?.Id));
+                    options.Add(new CastOption(value, known.Spell.Id, target, cell, second?.Id));
                 }
             }
         }
@@ -800,35 +798,6 @@ internal static class BattleAi
         return best is { } to && turn.Engine.Move(to) is null;
     }
 
-    /// <summary>The own stack a drain (ADR-151) does most for, with what that is worth (the creature value of the health it gives back); null when none gains.</summary>
-    private static (int Id, long Worth)? Drinker(BattleState battle, BattleSide side, KnownSpell known, int? target)
-    {
-        if (target is null)
-        {
-            return null;
-        }
-
-        var effect = known.Effect!;
-        var dealt = BattleMagic.DamagePlan(battle, side, known, target, null).Where(h => h.Unit.Side != side).Sum(h => (long)Math.Min(h.Damage, h.Unit.TotalHealth));
-        var health = BattleMagic.Drained(effect, dealt);
-        return battle.LivingArmyOf(side).Where(u => !u.Has(Magic.SpellStatus.Stasis))
-            .Select(u => (u.Id, Worth: BattleMagic.DrainHeals(effect, u, health) * u.Creature.FightValue / u.Creature.Health))
-            .Where(d => d.Worth > 0)
-            .OrderByDescending(d => d.Worth).ThenBy(d => d.Id)
-            .Select(d => ((int Id, long Worth)?)d)
-            .FirstOrDefault();
-    }
-
-    /// <summary>
-    /// The own stack that takes the blows for the aimed one under Martyrdom (ADR-152, proposal): the other own creature stack with the most health,
-    /// not a copy; it adds nothing to the spell's worth.
-    /// </summary>
-    private static (int Id, long Worth)? Martyr(BattleState battle, BattleSide side, int? target) =>
-        battle.LivingArmyOf(side).Where(u => u.Id != target && !u.IsCopy && !u.Has(Magic.SpellStatus.Stasis))
-            .OrderByDescending(u => u.TotalHealth).ThenBy(u => u.Id)
-            .Select(u => ((int Id, long Worth)?)(u.Id, 0L))
-            .FirstOrDefault();
-
     /// <summary>What a buff or curse is worth a round, in percent of the stack's creature value (ADR-123, proposal).</summary>
     public const int EnchantPercentPerRound = 4;
 
@@ -917,8 +886,8 @@ internal static class BattleAi
     /// </summary>
     internal static IEnumerable<(int? Target, CellPosition? Cell)> Aims(BattleState battle, BattleSide side, Magic.SpellEffect effect) => effect.Reach switch
     {
-        Magic.SpellReach.Stack => battle.Units
-            .Where(u => effect.EitherSide || (u.Side != side) == effect.IsHostile)
+        Magic.SpellReach.Stack when SpellEffectHandlers.For(effect.Kind) is var handler => battle.Units
+            .Where(u => handler.EitherSide(effect) || (u.Side != side) == handler.IsHostile(effect))
             .Where(u => u.IsAlive || BattleMagic.IsFallen(battle, side, effect, u))
             .OrderBy(u => u.Id).Select(u => ((int?)u.Id, (CellPosition?)null)),
         Magic.SpellReach.Area => battle.LivingUnitsOf(side.Opponent()).OrderBy(u => u.Id)

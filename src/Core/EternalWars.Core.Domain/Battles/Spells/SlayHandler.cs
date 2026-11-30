@@ -7,6 +7,8 @@ internal sealed class SlayHandler : StackByStackHandler
 {
     public override SpellEffectKind Kind => SpellEffectKind.Slay;
 
+    public override bool IsHostile(SpellEffect effect) => true;
+
     protected override void ApplyTo(CastContext cast, BattleSpellResolver resolver, BattleUnit unit) =>
         resolver.Wounds.KillCreatures(unit, cast.Known.Spell.Id, Math.Min(unit.Count, BattleMagic.Slain(cast.Effect, unit))); // the wounded top creature goes first
 

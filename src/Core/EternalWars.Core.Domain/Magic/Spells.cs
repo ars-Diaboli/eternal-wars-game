@@ -82,6 +82,17 @@ public enum SpellTurnAgain
     Attack,
 }
 
+/// <summary>
+/// What a spell is aimed at with a second click after its stack (ADR-151, ADR-152): nothing, the cell a move goes to, or an own stack (a drain's
+/// drinker, a martyr).
+/// </summary>
+public enum SpellSecondAim
+{
+    None,
+    Cell,
+    Stack,
+}
+
 /// <summary>Whose spells a dispel takes off and from whom (ADR-123): <c>own</c> stacks lose the enemy's, <c>enemy</c> stacks lose their own side's, <c>any</c> stack loses every spell.</summary>
 public enum DispelScope
 {
@@ -343,24 +354,27 @@ public sealed record SpellEffect(
     public int RefundPercent { get; init; }
 
     /// <summary>
-    /// Whether the spell is aimed with a second click after its stack: the cell a move goes to, the own stack a drain heals (ADR-151), the own stack
-    /// that takes the blows (Martyrdom, ADR-152).
+    /// What the spell is aimed at with a second click after its stack: the cell a move goes to, the own stack a drain heals (ADR-151), the own stack
+    /// that takes the blows (Martyrdom, ADR-152); its kind's handler says (<see cref="Battles.Spells.ISpellEffectHandler.SecondAim"/>).
     /// </summary>
-    public bool TwoClicks => Kind == SpellEffectKind.Move || DrainPercent > 0 || Modifiers.MartyrPercent > 0;
+    public SpellSecondAim SecondAim => Battles.Spells.SpellEffectHandlers.For(Kind).SecondAim(this);
+
+    /// <summary>Whether the spell is aimed with a second click after its stack (<see cref="SecondAim"/>).</summary>
+    public bool TwoClicks => SecondAim != SpellSecondAim.None;
 
     /// <summary>The second aim is an own stack (a drain's drinker, a martyr), not a cell.</summary>
-    public bool SecondIsStack => DrainPercent > 0 || Modifiers.MartyrPercent > 0;
+    public bool SecondIsStack => SecondAim == SpellSecondAim.Stack;
 
     /// <summary>
     /// Damage, curses, kills, the enemy's dispel and field zones work on the enemy (damage to the whole field or an area hits own stacks too; a zone
     /// may also hurt own stacks); healing, revives, buffs and the own dispel on own stacks; <see cref="EitherSide"/> spells on any stack. Creature
-    /// spell resistance and the army's immunities count against hostile spells.
+    /// spell resistance and the army's immunities count against hostile spells. Its kind's handler says
+    /// (<see cref="Battles.Spells.ISpellEffectHandler.IsHostile"/>).
     /// </summary>
-    public bool IsHostile => Kind is SpellEffectKind.Damage or SpellEffectKind.Curse or SpellEffectKind.Slay or SpellEffectKind.Zone
-                             || (Kind == SpellEffectKind.Dispel && Dispels == DispelScope.Enemy);
+    public bool IsHostile => Battles.Spells.SpellEffectHandlers.For(Kind).IsHostile(this);
 
-    /// <summary>A spell aimed at a stack of either side (Dispel).</summary>
-    public bool EitherSide => Kind == SpellEffectKind.Dispel && Dispels == DispelScope.Any;
+    /// <summary>A spell aimed at a stack of either side (Dispel); its kind's handler says (<see cref="Battles.Spells.ISpellEffectHandler.EitherSide"/>).</summary>
+    public bool EitherSide => Battles.Spells.SpellEffectHandlers.For(Kind).EitherSide(this);
 
     /// <summary>The creatures a summon calls, by id (empty for other spells).</summary>
     public IReadOnlyList<string> Summons => Creatures ?? [];
