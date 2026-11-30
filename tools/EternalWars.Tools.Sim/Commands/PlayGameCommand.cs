@@ -1,4 +1,5 @@
 using EternalWars.Core.Data.Records;
+using EternalWars.Core.Domain.AI;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
@@ -8,7 +9,7 @@ namespace EternalWars.Tools.Sim.Commands;
 
 /// <summary>
 /// <c>sim game [--map M | --template T [--size N] [--players N]] [--days D] [--length L] [--seed S] [--runs N] [--record F] [--difficulty C]
-/// [--fog reveal|refog] [--profile]</c>: the adventure AI plays every slot of a map to the end or the day limit; prints how each game went. A
+/// [--fog reveal|refog] [--profile] [--targets F]</c>: the adventure AI plays every slot of a map to the end or the day limit; prints how each game went. A
 /// tournament (ADR-366) lasts <c>--length</c> days (its default when left out); each run prints the champions as they came to its battle, and
 /// the runs together the spread of their armies: the check that the computer arrives with an army worth the battle.
 /// </summary>
@@ -21,15 +22,15 @@ internal sealed class PlayGameCommand : SimCommand
         OptionSpec.Text("--map"), OptionSpec.Text("--template"), OptionSpec.Number("--size", min: 1), OptionSpec.Number("--players", min: 1),
         OptionSpec.Number("--days", min: 0), OptionSpec.Seed("--seed"), OptionSpec.Number("--runs", min: 1), OptionSpec.Text("--record"),
         OptionSpec.Choice("--difficulty", [.. Enum.GetNames<Difficulty>().Select(n => n.ToLowerInvariant())]), OptionSpec.Choice("--fog", "reveal", "refog"),
-        OptionSpec.Flag("--profile"), OptionSpec.Number("--length", min: 1),
+        OptionSpec.Flag("--profile"), OptionSpec.Number("--length", min: 1), OptionSpec.Text("--targets"),
     ];
 
     public override bool TakesWeights => true;
 
     public override int Run(CommandLine line, SimContext sim) =>
-        Game(sim, GameMaker(sim, line), line.Number("--days", Math.Max(40, line.Number("--length", 0) + 1)), line.Seed("--seed", 1), line.Number("--runs", 1), line.Text("--record"), line.Has("--profile"));
+        Game(sim, GameMaker(sim, line), line.Number("--days", Math.Max(40, line.Number("--length", 0) + 1)), line.Seed("--seed", 1), line.Number("--runs", 1), line.Text("--record"), line.Has("--profile"), line.Text("--targets"));
 
-    private static int Game(SimContext sim, Func<ulong, SimGame> make, int days, ulong seed, int runs, string? recordPath, bool profile)
+    private static int Game(SimContext sim, Func<ulong, SimGame> make, int days, ulong seed, int runs, string? recordPath, bool profile, string? targetsPath)
     {
         var wins = new Dictionary<string, int>();
         var champions = new List<long>();
@@ -54,7 +55,20 @@ internal sealed class PlayGameCommand : SimCommand
 
             var fights = new FightLog();
             var turns = profile ? new TurnProfile() : null;
-            var (session, ai) = SimGames.PlayAiGame(sim, game, days, fights, turns);
+
+            // --targets F: every target list the AI makes, as it makes it (AiTargetTrace), the first run only.
+            using var targets = targetsPath is not null && run == 0 ? new StreamWriter(targetsPath) : null;
+            AiTargetTrace.Sink = targets is null ? null : targets.WriteLine;
+            GameSession session;
+            AdventureAi ai;
+            try
+            {
+                (session, ai) = SimGames.PlayAiGame(sim, game, days, fights, turns);
+            }
+            finally
+            {
+                AiTargetTrace.Sink = null; // not left pointing at a writer that is closed
+            }
             var state = session.State;
             var winner = state.Outcome is { HasWinner: true } outcome ? string.Join("+", outcome.Winners.Select(w => state.GetPlayer(w).Name)) : (state.IsOver ? "nobody" : "unfinished");
             wins[winner] = wins.GetValueOrDefault(winner) + 1;

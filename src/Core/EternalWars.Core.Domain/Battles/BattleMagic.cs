@@ -137,9 +137,9 @@ public static class BattleMagic
                     return $"{known.Spell.Name} needs a living stack to aim at.";
                 }
 
-                if (!effect.EitherSide && (unit.Side != side) != effect.IsHostile)
+                if (!handler.EitherSide(effect) && (unit.Side != side) != handler.IsHostile(effect))
                 {
-                    return effect.IsHostile ? $"{known.Spell.Name} is cast on enemy stacks." : $"{known.Spell.Name} is cast on own stacks.";
+                    return handler.IsHostile(effect) ? $"{known.Spell.Name} is cast on enemy stacks." : $"{known.Spell.Name} is cast on own stacks.";
                 }
 
                 if (unit.Side != side && unit.Has(SpellStatus.Unseen))
@@ -147,24 +147,8 @@ public static class BattleMagic
                     return $"{unit.Creature.Name} cannot be seen.";
                 }
 
-                if (effect.Split && unit.TotalHealth > HealthLimit(battle, side, known, creaturePower))
-                {
-                    if (SplitCount(battle, side, known, unit, creaturePower) < 1)
-                    {
-                        return $"{unit.Creature.Name} is too strong for {known.Spell.Name} (not one creature within {HealthLimit(battle, side, known, creaturePower)} health).";
-                    }
-
-                    if (PlacementNear(battle, unit, unit.Creature) is null)
-                    {
-                        return $"There is no room to split {unit.Creature.Name}.";
-                    }
-                }
-                else if (effect.HealthLimit > 0 && unit.TotalHealth > HealthLimit(battle, side, known, creaturePower))
-                {
-                    return $"{unit.Creature.Name} is too strong for {known.Spell.Name} ({HealthLimit(battle, side, known, creaturePower)} health at most).";
-                }
-
-                // The kind's own checks on the stack (a revive's or dispel's; no spell with a health limit is one of those).
+                // The kind's own checks on the stack (a revive's, a dispel's, a curse's health limit), then on a stack it works on, then on the
+                // second stack (a drain's drinker, a martyr).
                 if (handler.AimRefusal(cast, unit) is { } aimRefusal)
                 {
                     return aimRefusal;
@@ -175,17 +159,7 @@ public static class BattleMagic
                     return $"{known.Spell.Name} has no effect on {unit.Creature.Name}.";
                 }
 
-                if (handler.AffectedRefusal(cast, unit) is { } affectedRefusal)
-                {
-                    return affectedRefusal;
-                }
-
-                if (effect.Modifiers.MartyrPercent > 0)
-                {
-                    return MartyrRefusal(battle, side, known, unit, second);
-                }
-
-                return effect.DrainPercent > 0 && second is { } healed ? DrainRefusal(battle, side, known, healed) : null;
+                return handler.AffectedRefusal(cast, unit) ?? handler.SecondRefusal(cast, unit);
             case SpellReach.Area:
                 return cell is { } at && at.X >= 0 && at.Y >= 0 && at.X < battle.Width && at.Y < BattleState.Height
                     ? null
@@ -478,22 +452,6 @@ public static class BattleMagic
     /// <summary>The most total health a stack may have for the spell to take control of it (Hypnotize, ADR-150): its base scaled like an amount.</summary>
     public static int HealthLimit(BattleState battle, BattleSide side, KnownSpell known, int? creaturePower = null) =>
         Scaled(battle, side, known, known.Effect!.HealthLimit, creaturePower);
-
-    /// <summary>Why a drain (ADR-151) cannot heal the stack, or null: it must be a living own creature stack not in Stasis.</summary>
-    public static string? DrainRefusal(BattleState battle, BattleSide side, KnownSpell known, int healed) =>
-        battle.FindUnit(healed) is { IsAlive: true, IsMachine: false } unit && unit.Side == side && !unit.Has(SpellStatus.Stasis)
-            ? null
-            : $"{known.Spell.Name} heals a living own stack.";
-
-    /// <summary>
-    /// Why the stack cannot take the blows for the aimed one (Martyrdom, ADR-152), or null: it is another living own creature stack, not a copy,
-    /// not in Stasis.
-    /// </summary>
-    public static string? MartyrRefusal(BattleState battle, BattleSide side, KnownSpell known, BattleUnit guarded, int? martyr) =>
-        martyr is not { } id ? $"{known.Spell.Name} needs the own stack that takes the blows."
-        : battle.FindUnit(id) is { IsAlive: true, IsMachine: false, IsCopy: false } unit && unit != guarded && unit.Side == side && !unit.Has(SpellStatus.Stasis)
-            ? null
-            : $"{known.Spell.Name}'s martyr is another living own stack.";
 
     /// <summary>
     /// The free placement nearest a stack for a creature's footprint (a copy, a split part; ADR-152): by the gap to the stack, then top to bottom,

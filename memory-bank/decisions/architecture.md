@@ -16,7 +16,7 @@
 | [036](#adr-036-commands-only-seeded-rng-replays) | Commands only, seeded RNG, replays | accepted |
 | [041](#adr-041-map-format-v4) | Map format v4 | accepted |
 | [165](#adr-165-refusals-content-tables-and-running-events-after-the-code-review-adr-036-adr-042-adr-115-2026-11-10) | Refusals, content tables and running events after the code review (ADR-036, ADR-042, ADR-115, 2026-11-10) | implemented |
-| [166](#adr-166-map-object-kinds-in-registries-not-type-switches-adr-013-adr-065-2026-11-10) | Map object kinds in registries, not type switches (ADR-013, ADR-065, 2026-11-10) | implemented |
+| [166](#adr-166-map-object-kinds-in-registries-not-type-switches-adr-013-adr-065-2026-11-10) | Map object kinds in registries, not type switches (ADR-013, ADR-065, 2026-11-10) | implemented; the AI part superseded by ADR-449 |
 | [167](#adr-167-the-large-classes-split-along-their-seams-adr-036-adr-166-2026-11-10) | The large classes split along their seams (ADR-036, ADR-166, 2026-11-10) | implemented |
 | [168](#adr-168-a-handler-per-spell-effect-kind-adr-099-adr-123-adr-167-2026-11-10) | A handler per spell effect kind (ADR-099, ADR-123, ADR-167, 2026-11-10) | implemented |
 | [169](#adr-169-commands-by-handler-and-marker-turn-phases-as-one-ordered-list-adr-036-adr-167-2026-11-10) | Commands by handler and marker, turn phases as one ordered list (ADR-036, ADR-167, 2026-11-10) | implemented |
@@ -146,7 +146,7 @@ keep their values as fixed values, and their heroes start without an army.
   `Grant` and `Interactions.TryCollect` / `StartWeek` directly (about 55 calls in 20 files) instead of going through `Execute`.
 
 ### ADR-166: Map object kinds in registries, not type switches (ADR-013, ADR-065, 2026-11-10)
-**Status**: implemented (2026-11-10); tested. From the code quality review (R5).
+**Status**: implemented (2026-11-10); tested. From the code quality review (R5). The AI's switch is superseded by ADR-449.
 
 - **Problem**: a new map object kind touched 9–12 places, several of which fell through silently: the digest's `_ =>` left a new kind's
   state out, `Visit` did nothing for an unknown type, and the map format needed a `[JsonDerivedType]` plus a `case` in both directions.

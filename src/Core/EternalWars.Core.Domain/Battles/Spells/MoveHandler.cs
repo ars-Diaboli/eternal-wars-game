@@ -11,6 +11,9 @@ internal sealed class MoveHandler : SpellEffectHandler
 {
     public override SpellEffectKind Kind => SpellEffectKind.Move;
 
+    /// <summary>A move is aimed at the stack, then at the cell it goes to.</summary>
+    public override SpellSecondAim SecondAim(SpellEffect effect) => SpellSecondAim.Cell;
+
     /// <summary>
     /// Why the move cannot take the stack to the cell, or null: a rooted stack and the keep's stack stay put; the footprint must fit there (inside the
     /// field, clear of obstacles and other stacks) somewhere else than it stands, within the spell's range (a straight line from where it stands,

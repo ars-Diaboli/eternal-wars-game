@@ -537,7 +537,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       the LAN feed by dirty pieces, the town screen by parts, minimap cells, nothing blocking the frame; every output as before
 - [x] Phase 3 (ADR-442 to ADR-448): owner changes as one step and event, one passability rule (the AI plays differently), one
       artifacts event and a lazy bonus, the bus dispatching on past a failure, the LAN's directions, caps and shape errors, six helpers
-- [ ] Phase 4 of the plan (the large classes) and the complexity guardrail
+- [ ] Phase 4 of the plan (the large classes) and the complexity guardrail; done: S1 the AI's target valuers (ADR-449), S5 the battle
+      AI (ADR-450)
 - [ ] Smoke scripts that no longer find their buttons: game-info-windows (since before Phase 2), game-hero-screen, game-dwelling-caravan
 - [ ] A LAN game in Godot after Phase 3 (the hero's bonus worked out on the client, messages by direction, discovery; ADR-445, ADR-447)
 

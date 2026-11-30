@@ -186,7 +186,7 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
 | Marketplace (ADR-067) | `MarketplaceRules` rates; `TradeResourceCommand` → `EconomyService.Trade`. The AI trades for a building (`TownManager.Market.cs`, ADR-189). |
 | Tavern (ADR-060) | `TavernRules` (offer = stateless weekly shuffle; hire allowed?), `TownService.HireHero`. Tavern is a building level in `buildings.csv`. |
 | Hero limit (ADR-068) | `ScenarioRules.MaxHeroes`, `Player.MaxHeroes`; `GameState.HeroLimitReached` is the one check. `GameSession.Start` removes surplus heroes. |
-| Adventure AI (ADR-059, ADR-119, ADR-220) | `AdventureAi` (`AI/`) plays only through `Execute`, a coordinator of parts sharing an `AiContext`: `ThreatMap` (enemy heroes' danger), `TargetValuer` (a hero's targets), `TownManager` (building, recruiting, garrisons, trades) and `DecisionResponder` (pending decisions); every number they are tuned with is an `AiWeights` (`Default` is the shipped AI; the sim's `--weight Name=value` overrides one, never below 0; ADR-232); `BattleEstimator` plays the real engine on battles of its own, outside the game, through `BattleFlow.PlayComputer`, and keeps its estimates from turn to turn (bounded); `Explain` for debugging; an arena's preparation day in `AdventureAi.Arena.cs` and `TownManager.Arena.cs` (ADR-160), which a tournament's last days share (ADR-366: `AiContext.DaysLeft`, `Careful`, `Arming`, `TargetValuer.Homecoming` keeping its hero within a walk of home); the adventure spells it casts in `AdventureAi.Spells.cs` (ADR-184). The game app's `GameDirector` calls `PlayTurn()` once a frame for computer players (ADR-222). |
+| Adventure AI (ADR-059, ADR-119, ADR-220) | `AdventureAi` (`AI/`) plays only through `Execute`, a coordinator of parts sharing an `AiContext`: `ThreatMap` (enemy heroes' danger), `TargetValuer` (a hero's targets: each map object kind valued by its own `IAiTargetValuer`, listed once in `AiTargetValuers` with a valuer or as passed over, over the helpers a list shares in `TargetScan`: the plausibility filter, the tile's guards, a target behind them, what depends on the hero alone; the list is a loop over them, then the Grail, the main hero to carry an army to and enemy heroes), `TownManager` (building, recruiting, garrisons, trades) and `DecisionResponder` (pending decisions); every number they are tuned with is an `AiWeights` (`Default` is the shipped AI; the sim's `--weight Name=value` overrides one, never below 0; ADR-232); `BattleEstimator` plays the real engine on battles of its own, outside the game, through `BattleFlow.PlayComputer`, and keeps its estimates from turn to turn (bounded); `Explain` for debugging; an arena's preparation day in `AdventureAi.Arena.cs` and `TownManager.Arena.cs` (ADR-160), which a tournament's last days share (ADR-366: `AiContext.DaysLeft`, `Careful`, `Arming`, `TargetValuer.Homecoming` keeping its hero within a walk of home); the adventure spells it casts in `AdventureAi.Spells.cs` (ADR-184). The game app's `GameDirector` calls `PlayTurn()` once a frame for computer players (ADR-222). |
 | Magic (ADR-110, ADR-120, ADR-122) | `Magic/`: `Spells` (from `spells.csv`), `MagicRules`, `AdventureMagic` / `AdventureMagicService`; battle casting in `Battles/BattleMagic`, effect kinds in `Battles/Spells/` (see Battles). |
 | Campaigns (ADR-241) | Core.Domain `Campaigns`: `Campaign` / `CampaignMap` (the maps in order and what each carries in), `CampaignProgress` (the next map, difficulty, variables, heroes, days), `CampaignRules` (a map's options, `Finish`: what a won map carries on), `CarriedHeroService` (puts `GameOptions.CarriedHeroes` on the map at game start, before the placeholders). Core.Data: `CampaignSerializer` (`*.ewcampaign.json`), the record's `CampaignRecord` (save v6). The shipped campaign is built in code (`Scenarios/BorderWatchCampaign`). The game app's `Main.Campaign` runs the screens between maps. |
 | Content ids (ADR-243) | `CreatureId`, `SpellId`, `ArtifactId`, `BuildingId` (`Common/ContentIds.cs`): one type per kind, a string converts to one without a cast, one converts back only through `.Value`. Files and LAN messages write them as plain strings (`ContentIdJsonConverterFactory`, `StateCodec`). `FirstOrDefault()` over ids gives an empty id, never null. |
@@ -202,7 +202,10 @@ battle, makes it look at every piece. `StateCodec` writes those pieces field by 
   forked RNG. `BattleGrid`: pure geometry (reach, adjacency, line of fire, cover); a unit's reach is kept beside its battle and handed out again until something the search reads changes. `BattleEngine`: rules for the active
   unit's actions and blows; it builds one `BattleWounds` (damage, deaths, healing, Martyrdom shares, blind wake-ups; shared per action),
   `BattleSpellResolver` (casting; each effect kind's handler does the rest) and `BattleRounds` (turn order, round start, end of battle) per instance. `BattleAi`: computer
-  sides. `BattleService`: the session's facade for map ↔ battle, composed of `BattleStarter` (sides, battlefield, siege, width choice),
+  sides. `BattleAi.TakeTurn` plays one computer turn for the game (`BattleFlow.PlayComputer`) and the cast look-ahead's copies alike (a
+  frenzied or confused stack, a lost battle's retreat, else `Act`); `Act` is an ordered list of turn steps (siege engine, warcry, cast,
+  creature cast, shoot, melee, gather, break the gate, wait for the enemy, block a way in, advance; the first that acts ends the turn, else
+  the unit defends), each checking its own `BattleAiLevel`; every "walk closer" picks its placement with `ClosestPlacement`. `BattleService`: the session's facade for map ↔ battle, composed of `BattleStarter` (sides, battlefield, siege, width choice),
   `BattleCommandHandler` (players' battle commands, auto combat preview), `BattleFlow` (deployment, AI play until a person acts) and
   `BattleAftermath` (mana, survivors, `NecromancyRules.Raise` after survivors and before experience, defeated heroes). A guarded map object
   implements `IBattleGuard`: it only describes what the battle's end does to it (a `GuardOutcome`: keeps its survivors, or is removed, flagged,
@@ -210,14 +213,23 @@ battle, makes it look at every piece. `StateCodec` writes those pieces field by 
   `Siege`, `WarMachines`,
   `PrimalFury` (rage, warcries via `BattleWarcryCommand`), `SurrenderRules`, `AutoCombat` beside them.
 - Battle spells: each `SpellEffectKind` has one `ISpellEffectHandler` (`Battles/Spells/`, registered in `SpellEffectHandlers`,
-  looked up with `For(kind)`) holding that kind's rule and its AI value side by side: its own aim checks (`CastRefusal`, `AimRefusal`,
-  `AffectedRefusal`), how a cast works (`Apply`), what the AI thinks it is worth (`Value(CastContext)`) and where the AI aims a
-  hero's cast (`Aims`). `CastContext` bundles the battle, side, spell at its rank, target, cell, second aim and a creature caster's
+  looked up with `For(kind)`) holding that kind's rule and its AI value side by side: its facts (`IsHostile`, `EitherSide`, `SecondAim`:
+  a move's cell, a drain's or Martyrdom's own stack; `SpellEffect`'s properties of those names ask the handler), its own aim checks
+  (`CastRefusal`, `AimRefusal` with a curse's health limit and split, `AffectedRefusal`, `SecondRefusal` for the second stack), how a
+  cast works (`Apply`), what the AI thinks it is worth (`Value(CastContext)`), where the AI aims a hero's cast (`Aims`) and the second
+  stack it picks (`ChooseSecond`: a drain's drinker, a martyr). `CastContext` bundles the battle, side, spell at its rank, target, cell, second aim and a creature caster's
   Spell Power. The checks and numbers every kind shares stay in `BattleMagic` (aim legality, reach and area, `Affects`, the damage
   plan used by the damage handler and the AI, amounts and durations); `BattleSpellResolver` pays and reports the cast and keeps the
-  shared frames (`OnReach`: resisting stacks, Earthquake, wake-ups; Raise Dead's `Rise`); `BattleAi` only dispatches. A new effect
-  kind is its head in `Magic/Parsing/SpellEffectHeads` (and any new words in `SpellEffectWords`) plus one handler class registered in
-  `SpellEffectHandlers` (`SpellEffectHandlersTests` checks every kind has exactly one). The same pattern (ADR-219) holds map event actions
+  shared frames (`OnReach`: resisting stacks, Earthquake, wake-ups; Raise Dead's `Rise`); `BattleAi` only dispatches. A `SpellEffect`
+  holds what every kind shares (amount, reach and area, filter, changes, rounds, walls, targets) and its kind's typed options
+  (`SpellEffect.Options`: `DamageOptions`, `HealOptions`, `BuffOptions` and `CurseOptions` on `EnchantOptions`, `SummonOptions`,
+  `ReviveOptions`, `DispelOptions`, `ZoneEffect`, `MoveOptions`, `CopyOptions`, `RaiseOptions`, `SacrificeOptions`; none for a slay),
+  which its properties read by name. Reading a `battle` column: the kind's head, then each word's parser into the `SpellEffectReader`,
+  whose `Build` checks the shared words and refuses another kind's (`KindWords`), and the kind's options record reads and checks its own
+  (`Read`, named by the head). A new effect kind is its head in `Magic/Parsing/SpellEffectHeads` (and any new words in
+  `SpellEffectWords`, its options record in `Magic/SpellOptions`) plus one handler class registered in `SpellEffectHandlers`
+  (`SpellEffectHandlersTests` checks every kind has exactly one); every shipped effect and the refusals of bad columns are pinned
+  (`SpellEffectsPinnedTests`). The same pattern (ADR-219) holds map event actions
   (`MapEvents/Actions/MapEventActionHandlers`: running, a message's reward, what the action holds, its editor line and its worth to the AI,
   ADR-237), adventure spells (`Magic/AdventureSpells/AdventureSpellHandlers`), scenario conditions
   (`Game/Conditions/ScenarioConditionHandlers`) and the editor's checks (`Editing/Checks/MapChecks`, run in order); a test per registry
@@ -274,7 +286,7 @@ battle, makes it look at every piece. `StateCodec` writes those pieces field by 
   `IsDefendedAgainst`, `DigestState`), so pathfinding, movement and the digest have no per-kind code.
 - **New kind** (ADR-166) = enum value + subclass (the compiler asks for its `DigestState`) + entry in `MapObjectKinds` + rule in
   `MapObjectInteractionService.VisitRules` + document type and codec in `MapConverter.ObjectCodecs`; `MapObjectKindsTests` fails
-  until all of them exist. Optional, with safe defaults: AI targets (`AdventureAi`), validator checks, info sheet, editor inspector
+  until all of them exist. Listed, or a test fails: AI targets (an `IAiTargetValuer` in `AiTargetValuers`, or the kind listed as passed over; `AiTargetValuersTests`). Optional, with safe defaults: validator checks, info sheet, editor inspector
   fields (an `InspectorSection<T>` in `InspectorSections`). Kind-specific rules sit in `*Rules` classes (`LootRules`, `BuffRules`, `CreatureBankRules`, ...).
 - **Rewards (ADR-068)**: definition `VisitScope` + instance `VisitLog` (`MapObject.Visits`, game state only), checked and
   recorded by `ObjectInteractionContext.TryCollect`. Temporary `HeroStatus`es live on the hero, granted/expired via

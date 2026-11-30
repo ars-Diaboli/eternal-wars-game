@@ -16,6 +16,8 @@
 | [206](#adr-206-the-ais-battle-estimates-play-battles-of-their-own-and-are-kept-from-turn-to-turn-adr-059-adr-106-2026-11-17) | The AI's battle estimates play battles of their own and are kept from turn to turn (ADR-059, ADR-106, 2026-11-17) | implemented |
 | [220](#adr-220-the-adventure-ai-is-a-coordinator-of-parts-with-tunable-weights-adr-059-adr-119-2026-11-19) | The adventure AI is a coordinator of parts, with tunable weights (ADR-059, ADR-119, 2026-11-19) | implemented |
 | [443](#adr-443-code-health-phase-3-one-passability-rule-for-routes-cost-maps-the-threat-map-and-the-explorer-adr-432-adr-436-2026-11-30) | Code health Phase 3: one passability rule for routes, cost maps, the threat map and the explorer (ADR-432, ADR-436, 2026-11-30) | implemented |
+| [449](#adr-449-code-health-phase-4-the-adventure-ai-values-targets-by-kind-one-valuer-each-in-a-table-adr-166-adr-436-adr-443-2026-11-30) | Code health Phase 4: the adventure AI values targets by kind, one valuer each in a table (ADR-166, ADR-436, ADR-443, 2026-11-30) | implemented |
+| [450](#adr-450-code-health-phase-4-the-battle-ais-turn-as-steps-one-turn-for-play-and-look-ahead-spell-facts-on-their-handlers-typed-options-per-spell-kind-adr-219-adr-440-2026-11-30) | Code health Phase 4: the battle AI's turn as steps, one turn for play and look-ahead, spell facts on their handlers, typed options per spell kind (ADR-219, ADR-440, 2026-11-30) | implemented |
 
 
 ### ADR-059: The adventure AI
@@ -332,3 +334,47 @@ route as before); the AI plays differently.
   it stale until the next turn. The editor's and generator's tile checks (`MapConnectivity`, `MapFairness`) and placements ask other
   questions and keep their own.
 - **Checked**: `RouteRulesTests` (the cases the copies disagreed on, and each caller), `DayReach` against `FindPath` in `PathCostMapTests`.
+
+### ADR-449: Code health Phase 4: the adventure AI values targets by kind, one valuer each in a table (ADR-166, ADR-436, ADR-443, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S1). Reopens ADR-166's choice for the AI's switch
+only (the validator, information windows and inspector stay as ADR-166 closed them). No behaviour change.
+
+- **Valuers**: `IAiTargetValuer` (`AiTargetValuer<T>` casts) gives one kind's target for a hero, or none. `AiTargetValuers` lists every
+  `MapObjectKind` once, with its valuer or as passed over (null); a kind left out is passed over (ADR-166's safe default), and a test fails
+  when a kind is missing from the table. 25 valuers cover 27 kinds in four files (pickups, flagged objects, sites, fights); Seer's Hut and
+  Quest Guard share one. Quest Gate is passed over (its worth was always 0). The table is AI-side: `MapObjectKinds.Entry` would make the
+  objects depend on the AI.
+- **Shared**: `TargetScan` holds one list's hero, owner and power and the shared checks (plausible, distance, the tile's guards, an
+  object's own guard or troops, income days) and works the gate's town, the hill fort's gain and the factory's wants out once a list, at
+  the first valuer that asks. The Grail, carrying to the main hero and enemy heroes are `TargetValuer` methods (they are not kinds).
+  `ListTargets` is a loop: valued objects, then those three. Complexity 143 → 8; the largest valuer 13.
+- **Trace**: `sim game --targets <file>` writes every target list (day, player, hero, tile, movement, power) and each target in order
+  with its value at full precision (`AI/AiTargetTrace`, a per-thread sink; off by default, no digest change).
+- **Checked**: the golden set identical; 30 games' target traces (8,911 lists, 462,960 targets, every valued kind but the War Machine
+  Factory, Skill School and Quest Guard, which their own tests cover) byte-identical with main's; `AiTargetValuersTests`; AI time per
+  turn as before.
+
+### ADR-450: Code health Phase 4: the battle AI's turn as steps, one turn for play and look-ahead, spell facts on their handlers, typed options per spell kind (ADR-219, ADR-440, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S5). No behaviour change; the LAN schema hash changes (new
+Domain types and `SpellEffect.Options`). No save, map or record change.
+
+- **Turn steps**: `BattleAi.Act` runs an ordered list of steps over a `Turn` (siege engine, warcry, cast, creature cast, shoot, melee,
+  gather, break gate, wait for the enemy, block a way in, advance); the first that acts ends the turn, else the unit defends; each step
+  checks its own level. The biggest threat is worked out when a step first asks. `ClosestPlacement` (nearest by the caller's distance,
+  then the shortest walk, row, column; only below a bound) replaces 8 chains. `Act` 37 → 4.
+- **One turn**: `BattleAi.TakeTurn` (frenzy, confusion, a computer hero's retreat, then `Act`) serves `BattleFlow.PlayComputer` and the
+  look-ahead (`Outlook`: no retreat, no cast for the passive side, no nested look-ahead), which keeps its own generator and shared searches.
+- **Spell facts on handlers** (ADR-219: the AI only dispatches): `ISpellEffectHandler.IsHostile`, `EitherSide`, `SecondAim` (none, a
+  cell, a stack), `ChooseSecond` and `SecondRefusal` (drain and Martyrdom), the curse's health limit and split in
+  `CurseHandler.AimRefusal`; `SpellEffect`'s facts ask the handler; handlers are found by an array by kind.
+- **Typed options**: `SpellEffect` keeps the words every kind shares and `Options`, a `SpellOptions` record per kind (`DamageOptions`,
+  `HealOptions`, `BuffOptions`, `CurseOptions`, `SummonOptions`, `ReviveOptions`, `DispelOptions`, `ZoneEffect`, `MoveOptions`,
+  `CopyOptions`, `RaiseOptions`, `SacrificeOptions`; Slay has none), each reading and checking its own words. `SpellEffectReader.Build`
+  refuses a word of another kind, then calls the kind's reader: complexity 117 → 26. The flat properties stay as getters over the options
+  with their old defaults (handlers and the battle HUD read them). A column breaking several rules may name another of them first.
+- **Checked**: the golden set identical after the shared turn and after the options; 400-run spell matchups, sieges, four full battle
+  event traces and `sim ai` at levels 1–6 byte-identical with main; every shipped spell at ranks 1–3 pinned (`SpellEffects.txt`) with 120
+  bad columns' refusals; `ClosestPlacementTests` against the old chains; the handler facts against the old switches; spell battle times
+  as before.
+- **Left**: a spell effect's facts ask its kind's handler, which throws for a kind number no spell has (the old switch said no); only a
+  malformed LAN piece could carry one. The handlers still read the flat properties; they move onto their records when one is touched.

@@ -14,11 +14,15 @@ Detail: [roadmap.md](roadmap.md).
   [ground-clutter.md](../docs/content/prompts/environment/ground-clutter.md) has its own style, size sentences and `CLUTTER-NEG`, the
   five shared pieces (`clutter_<id>.glb`) and 54 terrain pieces (`clutter_<terrain>_<piece>.glb`). The view still draws the
   placeholder shapes; using the terrain pieces is a roadmap item.
+- Code health plan, Phase 4's first two (2026-11-30): the adventure AI values targets with one valuer per kind in a table (ADR-449,
+  `ListTargets` 143 → 8, traces of 30 games identical, `sim game --targets`); the battle AI's turn as steps, one `TakeTurn` for play and
+  look-ahead, spell facts on their handlers and typed options per spell kind (ADR-450, `Act` 37 → 4, `SpellEffectReader.Build` 117 → 26).
+  Every digest and battle as before. Next: S3 `GameState`, S8 the game app, S7 the UI.
 - Code health plan, Phase 3 done (ADR-442 to ADR-448, 2026-11-30): owner changes through `Ownership.SetOwner` and one `ObjectOwnerChanged`;
   one passability rule (`RouteRules`) for routes, cost maps, the threat map and the explorer (13 of 24 A/B digests changed, 2 endings);
   one `HeroArtifactsChanged` per changed hero and `Hero.Bonus` worked out when read; the event bus dispatches on past a failing handler;
   LAN messages by direction, waiting links capped, shape errors, discovery kept to private networks; spend, guard, army event, fit
-  check, flood and Pandora's box each written once. Next: Phase 4.
+  check, flood and Pandora's box each written once.
 - Code health plan, Phase 2 done (ADR-440, 2026-11-30): object memory re-reads only what changed (full refreshes 481 → 1 in a fogged
   game), battle searches kept by their key and shared with the look-ahead (spell battles 27–39 % faster), the generator's flags grid
   and incremental treasure stage (256² stages about 4 s), the LAN feed by dirty pieces (2–3×), the town screen and minimap by parts,

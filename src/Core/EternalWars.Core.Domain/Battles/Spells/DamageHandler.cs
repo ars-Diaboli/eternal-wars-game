@@ -14,6 +14,41 @@ internal sealed class DamageHandler : SpellEffectHandler
 
     public override bool HitsMachines => true;
 
+    public override bool IsHostile(SpellEffect effect) => true;
+
+    /// <summary>A drain (ADR-151) is aimed a second time, at the own stack it heals.</summary>
+    public override SpellSecondAim SecondAim(SpellEffect effect) => effect.DrainPercent > 0 ? SpellSecondAim.Stack : SpellSecondAim.None;
+
+    /// <summary>A drain's drinker, when one is named, is a living own creature stack not in Stasis (ADR-151).</summary>
+    public override string? SecondRefusal(CastContext cast, BattleUnit unit) =>
+        cast.Effect.DrainPercent > 0 && cast.Second is { } healed
+            ? cast.Battle.FindUnit(healed) is { IsAlive: true, IsMachine: false } drinker && drinker.Side == cast.Side && !drinker.Has(SpellStatus.Stasis)
+                ? null
+                : $"{cast.Known.Spell.Name} heals a living own stack."
+            : null;
+
+    /// <summary>
+    /// The own stack the AI has a drain (ADR-151) heal: the one it does most for, with what that is worth (the creature value of the health it
+    /// gives back); null when none gains.
+    /// </summary>
+    public override (int Id, long Worth)? ChooseSecond(BattleState battle, BattleSide side, KnownSpell known, int? target)
+    {
+        var effect = known.Effect!;
+        if (effect.DrainPercent <= 0 || target is null)
+        {
+            return null;
+        }
+
+        var dealt = BattleMagic.DamagePlan(battle, side, known, target, null).Where(h => h.Unit.Side != side).Sum(h => (long)Math.Min(h.Damage, h.Unit.TotalHealth));
+        var health = BattleMagic.Drained(effect, dealt);
+        return battle.LivingArmyOf(side).Where(u => !u.Has(SpellStatus.Stasis))
+            .Select(u => (u.Id, Worth: BattleMagic.DrainHeals(effect, u, health) * u.Creature.FightValue / u.Creature.Health))
+            .Where(d => d.Worth > 0)
+            .OrderByDescending(d => d.Worth).ThenBy(d => d.Id)
+            .Select(d => ((int Id, long Worth)?)d)
+            .FirstOrDefault();
+    }
+
     public override void Apply(CastContext cast, BattleSpellResolver resolver) =>
         resolver.OnReach(cast, _ =>
         {
