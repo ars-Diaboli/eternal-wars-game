@@ -115,4 +115,19 @@ public class OwnershipTests
         editor.Undo();
         Assert.True(provider.WasClaimed);
     }
+
+    [Fact]
+    public void ADwellingEditedWithANewOwner_IsWholeWhenItsChangeIsHeard_ThenTellsTheOwner()
+    {
+        var editor = TestEditor.Blank(30, 10);
+        Assert.Equal(EditResult.Ok, editor.Objects.Place(BuiltInMapObjects.Dwelling, new MapPosition(5, 4), out var id));
+        var dwelling = (CreatureDwelling)editor.Scenario.GetObject(id);
+        var heard = new List<string>();
+        editor.Events.Subscribe<MapObjectChanged>(_ => heard.Add($"changed, owner {dwelling.Owner}, {dwelling.Available}"));
+        editor.Events.Subscribe<ObjectOwnerChanged>(e => heard.Add($"owner {e.Previous} -> {e.Current}"));
+
+        Assert.Equal(EditResult.Ok, editor.Objects.SetDwelling(id, BuiltInCreatures.Pikeman, Blue, 7));
+
+        Assert.Equal([$"changed, owner {Blue}, 7", $"owner  -> {Blue}"], heard);
+    }
 }

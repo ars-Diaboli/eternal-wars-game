@@ -247,9 +247,9 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
         {
             _mirror!.Apply(update);
         }
-        catch (Exception e) when (e is InvalidDataException or InvalidOperationException or ArgumentException or KeyNotFoundException)
+        catch (Exception e) when (CannotFollow(e))
         {
-            Fail($"This computer could not follow the host's update {update.Sequence}: {e.Message}");
+            Fail($"This computer could not follow the host's update {update.Sequence}: {(e is AggregateException all ? all.InnerExceptions[0] : e).Message}");
             return;
         }
 
@@ -258,6 +258,14 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
             Joined?.Invoke();
         }
     }
+
+    /// <summary>
+    /// Whether <paramref name="e"/> from following an update means this computer cannot follow the host: data of another shape, or a view that
+    /// could not take it; several failures of the event bus count when each one does.
+    /// </summary>
+    private static bool CannotFollow(Exception e) =>
+        e is InvalidDataException or InvalidOperationException or ArgumentException or KeyNotFoundException
+        || e is AggregateException all && all.InnerExceptions.All(CannotFollow);
 
     /// <summary>A game with nothing in it, whose catalogs read the options (which name no content).</summary>
     private static GameState EmptyCatalogs(ContentCatalogs? content) =>

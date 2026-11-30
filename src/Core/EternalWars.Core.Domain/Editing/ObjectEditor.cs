@@ -300,9 +300,13 @@ public sealed class ObjectEditor
 
         _context.Edit<(Common.CreatureId Creature, PlayerId? Owner, int? Available)>("Edit dwelling", () => (dwelling.Creature, dwelling.Owner, dwelling.Available), value =>
         {
-            (dwelling.Creature, dwelling.Available) = (value.Creature, value.Available);
+            var before = dwelling.Owner;
+            (dwelling.Creature, dwelling.Owner, dwelling.Available) = value;
             _context.Publish(new MapObjectChanged(dwelling.Id));
-            GiveTo(dwelling, value.Owner);
+            if (before != value.Owner)
+            {
+                Ownership.Announce(dwelling, before, _context.Bus); // after the change as a whole, as SetOwner would
+            }
         }, (creature, owner, available));
         return EditResult.Ok;
     }

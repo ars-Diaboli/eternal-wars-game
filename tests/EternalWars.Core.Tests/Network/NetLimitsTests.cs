@@ -580,6 +580,22 @@ public class NetLimitsTests
     }
 
     [Fact]
+    public void TwoViewsFailingOnAnUpdate_DropTheClientsLink_WithoutThrowingOutOfItsPoll()
+    {
+        var (link, bob) = JoinedThroughInjection();
+        bob.Session!.Events.Subscribe<IEvent>(_ => throw new InvalidOperationException("one view"));
+        bob.Session.Events.Subscribe<IEvent>(_ => throw new InvalidOperationException("another view"));
+        var day = new StateCodec(bob.Session.State).Write<IEvent>(new EternalWars.Core.Domain.Events.DayStarted(new GameDate(2)))!;
+
+        link.Inject(new ViewUpdate(link.LastUpdate + 1, [], [], null, [day]));
+        bob.Poll();
+
+        Assert.Contains("could not follow the host's update", bob.Failure);
+        Assert.Contains("one view", bob.Failure);
+        Assert.True(link.IsClosed);
+    }
+
+    [Fact]
     public void AnUpdateWithoutItsLists_OrWithAnEventThatDoesNotRead_DropsTheClientsLink_BeforeAnyEventIsPublished()
     {
         var (link, bob) = JoinedThroughInjection();

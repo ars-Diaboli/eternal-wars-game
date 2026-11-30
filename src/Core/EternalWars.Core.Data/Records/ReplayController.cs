@@ -135,13 +135,14 @@ public sealed class ReplayController(ReplayPlayer player, AnimationSpeed speed =
             Player.Step();
             return new ReplayFrame(ReplayAdvance.Stepped);
         }
-        catch (InvalidOperationException e)
+        catch (Exception e) when (e is InvalidOperationException
+            || e is AggregateException all && all.InnerExceptions.All(i => i is InvalidOperationException)) // views failing alike (EventBus)
         {
             // Only a command from outside the record could make the watched game differ: it is rebuilt from the record where it was, paused.
             _playing = false;
             Player.Reload();
             (_turnWait, _resultWait) = (0, 0);
-            return new ReplayFrame(ReplayAdvance.Diverged, e.Message);
+            return new ReplayFrame(ReplayAdvance.Diverged, ((e as AggregateException)?.InnerExceptions[0] ?? e).Message);
         }
     }
 

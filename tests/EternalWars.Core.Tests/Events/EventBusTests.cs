@@ -150,6 +150,27 @@ public class EventBusTests
     }
 
     [Fact]
+    public void ABusWhoseHandlerPublishesOnAnotherBus_CountsThatBussFailuresOneByOne()
+    {
+        // The session's views hear the rules' events on a bus of their own, through a handler of the rules' bus.
+        var views = new EventBus();
+        views.Subscribe<Ping>(_ => throw new InvalidOperationException("first view"));
+        views.Subscribe<Ping>(_ => throw new InvalidOperationException("second view"));
+        var rules = new EventBus();
+        rules.Subscribe<Ping>(views.Publish);
+
+        var both = Assert.Throws<AggregateException>(() => rules.Publish(new Ping(1)));
+        Assert.Equal(["first view", "second view"], both.InnerExceptions.Select(e => e.Message));
+        Assert.All(both.InnerExceptions, e => Assert.IsType<InvalidOperationException>(e));
+
+        var one = new EventBus();
+        one.Subscribe<Ping>(_ => throw new KeyNotFoundException("only view"));
+        var outer = new EventBus();
+        outer.Subscribe<Ping>(one.Publish);
+        Assert.Equal("only view", Assert.Throws<KeyNotFoundException>(() => outer.Publish(new Ping(1))).Message);
+    }
+
+    [Fact]
     public void TheBus_DeliversAgain_AfterAHandlerThrew()
     {
         var bus = new EventBus();

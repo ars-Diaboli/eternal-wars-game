@@ -100,6 +100,15 @@ public sealed class EventBus : IEventBus
             {
                 subscription.Invoke(@event);
             }
+            catch (AggregateException nested)
+            {
+                // Another bus's failures (the session's views hear the rules' events on a bus of their own): each one counts as one here, so a
+                // single failure still comes out as itself.
+                foreach (var inner in nested.Flatten().InnerExceptions)
+                {
+                    (failures ??= []).Add(ExceptionDispatchInfo.Capture(inner));
+                }
+            }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
                 (failures ??= []).Add(ExceptionDispatchInfo.Capture(e));
