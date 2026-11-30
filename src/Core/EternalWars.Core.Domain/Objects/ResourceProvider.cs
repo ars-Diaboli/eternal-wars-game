@@ -43,6 +43,8 @@ public sealed class ResourceProvider(MapObjectId id, MapObjectDefinition definit
 
     public PlayerId? Owner { get; internal set; } = owner;
 
+    PlayerId? IFlaggable.Owner { get => Owner; set => Owner = value; }
+
     /// <summary>What waits to be collected.</summary>
     public ResourceSet Stored { get; internal set; }
 

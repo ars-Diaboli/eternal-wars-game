@@ -49,7 +49,13 @@ public partial class DwellingPanel : PanelContainer
 
         this.SubscribeWhileInTree<DwellingRecruited>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<DwellingCreaturesGrew>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<DwellingOwnerChanged>(session.Events, _ => Refresh());
+        this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
+        {
+            if (e.Kind == MapObjectKind.Dwelling)
+            {
+                Refresh();
+            }
+        });
         this.SubscribeWhileInTree<ResourcesChanged>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<HeroMoved>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<ArmyChanged>(session.Events, _ => Refresh());

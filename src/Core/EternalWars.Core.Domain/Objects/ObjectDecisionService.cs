@@ -221,7 +221,7 @@ public sealed class ObjectDecisionService(
         State.AddObject(mine);
         Events.Publish(new DepositBought(mine.Id, hero.Id, hero.Owner, decision.Price));
         Events.Publish(new MapObjectChanged(mine.Id));
-        Events.Publish(new MineOwnerChanged(mine.Id, null, hero.Owner));
+        Ownership.Announce(mine, previous: null, Events);
     }
 
     /// <summary>The visitor's player buys the cartographer's map of its level, or leaves (ADR-079, MAP-31).</summary>

@@ -7,6 +7,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Magic;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -248,7 +249,7 @@ public partial class TownScreenPanel
         refresh.OnTreasury(events, this)
             .On<TownBuilt>(events)
             .On<TownBuildingDowngraded>(events)
-            .On<TownOwnerChanged>(events);
+            .On<ObjectOwnerChanged>(events, e => e.Kind == MapObjectKind.Town);
 
     private void FillMarketplace(Town town, VBoxContainer body)
     {

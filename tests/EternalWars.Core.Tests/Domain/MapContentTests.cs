@@ -110,7 +110,7 @@ public class MapContentTests
     {
         var editor = Editor();
         Assert.Equal(EditResult.Ok, editor.Objects.Place(BuiltInMapObjects.TownId(TownIds.Haven), new MapPosition(10, 10), out var town));
-        Assert.Equal(EditResult.Ok, editor.Towns.SetOwner(town, Blue));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(town, Blue));
         Assert.DoesNotContain(MapValidator.Validate(editor.Scenario), i => i.Message.Contains("may take only", StringComparison.Ordinal));
 
         Assert.Equal(EditResult.Ok, editor.Players.SetFactions(Blue, [TownIds.Inferno]));

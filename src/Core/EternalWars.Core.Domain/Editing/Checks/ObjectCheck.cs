@@ -8,7 +8,8 @@ namespace EternalWars.Core.Domain.Editing.Checks;
 /// <summary>
 /// The map objects: a passable entrance, then each kind's problems, every one of them (owners, gate links, known creatures, artifacts and heroes, prisons, garrisons,
 /// towns, Pandora's Boxes, quest objects without a quest). Where the answer is clear an issue carries its fix (ADR-265): a gate is linked with
-/// the only gate it can pair with, and what belongs to a missing player becomes neutral.
+/// the only gate it can pair with, and what belongs to a missing player becomes neutral. Every kind that has an owner (a town, a mine, a map
+/// dwelling, a resource provider, a map garrison) is checked alike: an owner that is not a player of the map is an error; neutral is fine.
 /// </summary>
 internal sealed class ObjectCheck : IMapCheck
 {
@@ -24,14 +25,17 @@ internal sealed class ObjectCheck : IMapCheck
             }
 
             var name = mapObject.Definition.Name;
+            if (mapObject is IFlaggable { Owner: { } owner } && !scenario.HasPlayer(owner))
+            {
+                yield return new(IssueSeverity.Error, $"{(mapObject as Town)?.Name ?? name} belongs to a missing player.", mapObject.Position)
+                {
+                    Fix = Neutral(mapObject, owner),
+                };
+            }
+
             switch (mapObject)
             {
                 case Mine mine:
-                    if (mine.Owner is { } owner && !scenario.HasPlayer(owner))
-                    {
-                        yield return new(IssueSeverity.Error, $"{name} belongs to a missing player.", mine.Position) { Fix = Neutral(mine, owner) };
-                    }
-
                     if (mine.Guard is { } guard && !scenario.Creatures.Contains(guard.Creature))
                     {
                         yield return new(IssueSeverity.Error, $"{name} guard uses unknown creature '{guard.Creature}'.", mine.Position);
@@ -93,11 +97,6 @@ internal sealed class ObjectCheck : IMapCheck
 
                     break;
                 case MapGarrison garrison:
-                    if (garrison.Owner is { } garrisonOwner && !scenario.HasPlayer(garrisonOwner))
-                    {
-                        yield return new(IssueSeverity.Error, $"{name} belongs to a missing player.", garrison.Position) { Fix = Neutral(garrison, garrisonOwner) };
-                    }
-
                     if (garrison.Troops.Stacks.Any(s => !scenario.Creatures.Contains(s.Stack.Creature)))
                     {
                         yield return new(IssueSeverity.Error, $"{name} holds an unknown creature.", garrison.Position);
@@ -111,10 +110,7 @@ internal sealed class ObjectCheck : IMapCheck
                 case Town town:
                     foreach (var problem in TownProblems(scenario, town))
                     {
-                        yield return new(IssueSeverity.Error, $"{town.Name} {problem}", town.Position)
-                        {
-                            Fix = problem == MissingOwner && town.Owner is { } missing ? Neutral(town, missing) : null,
-                        };
+                        yield return new(IssueSeverity.Error, $"{town.Name} {problem}", town.Position);
                     }
 
                     break;
@@ -131,8 +127,6 @@ internal sealed class ObjectCheck : IMapCheck
             }
         }
     }
-
-    private const string MissingOwner = "belongs to a missing player.";
 
     /// <summary>The fix of a thing whose owner is not a player of the map: it becomes neutral.</summary>
     private static OwnerFix Neutral(MapObject mapObject, PlayerId missing) =>
@@ -201,14 +195,9 @@ internal sealed class ObjectCheck : IMapCheck
         }
     }
 
-    /// <summary>A town's problems: its owner, buildings and their requirements, one Capitol, its dwellings, garrison and guild spells.</summary>
+    /// <summary>A town's problems (its owner is checked with every owned object's): buildings and their requirements, one Capitol, its dwellings, garrison and guild spells.</summary>
     private static IEnumerable<string> TownProblems(GameState scenario, Town town)
     {
-        if (town.Owner is { } owner && !scenario.HasPlayer(owner))
-        {
-            yield return MissingOwner;
-        }
-
         foreach (var (building, level) in town.Buildings.Where(b => b.Value > TownRules.Buildings(scenario, town).MaxLevel(b.Key)))
         {
             yield return $"has {building} level {level}, which does not exist.";

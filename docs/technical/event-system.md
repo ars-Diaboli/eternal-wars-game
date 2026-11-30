@@ -72,8 +72,8 @@ publish/subscribe layer.
 | Map object visit | `MapObjectVisited` first, then the outcome events (or `DecisionRequested`) |
 | Choice needed | `DecisionRequested` … `DecisionResolved`, then the answer's effects; a decision they open (a level-up, a battle) is requested after it. A refused answer publishes nothing. A battle's `DecisionResolved(BattleDecision)` comes after `BattleEnded` and its map consequences |
 | Battle end | `BattleEnded` → survivors' `ArmyChanged` → `UndeadRaised` → experience / level-up → `DecisionResolved` |
-| Player eliminated | its `HeroDefeated`, `TownOwnerChanged`, `MineOwnerChanged` … → `PlayerDefeated` |
-| Object replaced in place (same id) | `MapObjectChanged`, then owner events (e.g. `DepositBought` → `MapObjectChanged` → `MineOwnerChanged`) |
+| Player eliminated | its `HeroDefeated`, then an `ObjectOwnerChanged` for each thing it owned (its towns, mines, dwellings, providers, garrisons, kind by kind) → `PlayerDefeated` |
+| Object replaced in place (same id) | `MapObjectChanged`, then its owner event (e.g. `DepositBought` → `MapObjectChanged` → `ObjectOwnerChanged`) |
 | Object gone | `MapObjectRemoved` before the event that explains it (`HeroFreed`, `BorderGuardPassed`, ...) |
 | Garrison / army | `GarrisonChanged` and `ArmyChanged` always carry all seven slots |
 | Fog | `KnownObjectsChanged`: views re-read `GameState.Memory`; a null entry means "no longer there" |

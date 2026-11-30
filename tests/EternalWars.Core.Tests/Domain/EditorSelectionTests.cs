@@ -196,7 +196,7 @@ public class EditorSelectionTests
     {
         var editor = Editor();
         var townId = Place(editor, BuiltInMapObjects.TownId(TownIds.Haven), 3, 3);
-        Assert.Equal(EditResult.Ok, editor.Towns.SetOwner(townId, Red));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(townId, Red));
         var gateA = Place(editor, BuiltInMapObjects.TwoWayMonolith, 20, 3);
         var gateB = Place(editor, BuiltInMapObjects.TwoWayMonolith, 24, 3);
         Assert.Equal(EditResult.Ok, editor.Objects.LinkGates(gateA, gateB));
@@ -272,8 +272,8 @@ public class EditorSelectionTests
         var mine = (Town)editor.Scenario.GetObject(Place(editor, BuiltInMapObjects.TownId(TownIds.Haven), 3, 10));
         var theirs = (Town)editor.Scenario.GetObject(Place(editor, BuiltInMapObjects.TownId(TownIds.Haven), 20, 10));
         var hero = editor.Scenario.Heroes.First(h => h.Owner == Blue);
-        Assert.Equal(EditResult.Ok, editor.Towns.SetOwner(mine.Id, Blue));
-        Assert.Equal(EditResult.Ok, editor.Towns.SetOwner(theirs.Id, Red));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(mine.Id, Blue));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(theirs.Id, Red));
         var from = hero.Position;
         var moves = new List<HeroRepositioned>();
         editor.Events.Subscribe<HeroRepositioned>(moves.Add);
@@ -439,7 +439,7 @@ public class EditorSelectionTests
         var town = (Town)editor.Scenario.GetObject(Place(editor, BuiltInMapObjects.TownId(TownIds.Haven), 10, 10));
         var hero = editor.Scenario.Heroes.First(h => h.Owner == Blue);
         var other = editor.Scenario.Heroes.First(h => h.Owner == Red);
-        Assert.Equal(EditResult.Ok, editor.Towns.SetOwner(town.Id, Blue));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(town.Id, Blue));
         Assert.Equal(EditResult.Ok, editor.Heroes.Move(hero.Id, town.VisitPosition));
         Assert.Equal(EditResult.Ok, editor.Heroes.Move(other.Id, town.VisitPosition.Offset(5, 0)));
 

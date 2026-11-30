@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
@@ -48,7 +49,13 @@ public partial class TownListPanel : BoxContainer
         _listed = listed ?? (() => session.State.CurrentPlayer.Id);
         Refresh();
         this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<TownOwnerChanged>(session.Events, _ => Refresh());
+        this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
+        {
+            if (e.Kind == MapObjectKind.Town)
+            {
+                Refresh();
+            }
+        });
         this.SubscribeWhileInTree<GovernorChanged>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<TownBuilt>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<TownBuildingDowngraded>(session.Events, _ => Refresh());

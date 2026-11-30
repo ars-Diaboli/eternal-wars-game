@@ -65,16 +65,11 @@ public sealed record HeroArmyFix(string Text, HeroId Hero, CreatureStack Stack) 
 }
 
 /// <summary>
-/// Gives a town, mine or garrison the owner <see cref="Owner"/> (null: neutral), when it still has the owner <see cref="Was"/> the check saw.
+/// Gives a town, mine, map dwelling, resource provider or map garrison the owner <see cref="Owner"/> (null: neutral), when it still has the owner
+/// <see cref="Was"/> the check saw.
 /// </summary>
 public sealed record OwnerFix(string Text, MapObjectId Object, PlayerId? Was, PlayerId? Owner) : MapFix(Text)
 {
-    internal override EditResult Apply(MapEditorSession session) => session.Scenario.FindObject(Object) switch
-    {
-        IFlaggable flagged when flagged.Owner != Was => EditResult.InvalidTarget,
-        Town town => session.Towns.SetOwner(town.Id, Owner),
-        Mine mine => session.Objects.SetMineOwner(mine.Id, Owner),
-        MapGarrison garrison => session.Objects.SetGarrisonOwner(garrison.Id, Owner),
-        _ => EditResult.InvalidTarget,
-    };
+    internal override EditResult Apply(MapEditorSession session) =>
+        session.Scenario.FindObject(Object) is IFlaggable flagged && flagged.Owner == Was ? session.Objects.SetOwner(Object, Owner) : EditResult.InvalidTarget;
 }

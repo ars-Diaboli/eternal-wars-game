@@ -121,11 +121,9 @@ internal sealed class BattleGuardService(
         mine.Guard = null;
         mine = ClearAbandoned(mine);
         events.Publish(new MineGuardDefeated(mine.Id));
-        if (winner is not null && mine.Owner != winner.Owner)
+        if (winner is not null)
         {
-            var previous = mine.Owner;
-            mine.Owner = winner.Owner;
-            events.Publish(new MineOwnerChanged(mine.Id, previous, winner.Owner));
+            Ownership.SetOwner(mine, winner.Owner, events);
         }
     }
 
@@ -151,11 +149,9 @@ internal sealed class BattleGuardService(
     {
         dwelling.Guard = null;
         events.Publish(new MapObjectChanged(dwelling.Id));
-        if (winner is not null && dwelling.Owner != winner.Owner)
+        if (winner is not null)
         {
-            var before = dwelling.Owner;
-            dwelling.Owner = winner.Owner;
-            events.Publish(new DwellingOwnerChanged(dwelling.Id, before, winner.Owner));
+            Ownership.SetOwner(dwelling, winner.Owner, events);
         }
     }
 
@@ -192,9 +188,7 @@ internal sealed class BattleGuardService(
         events.Publish(new GarrisonChanged(garrison.Id, garrison.Troops.Slots.ToList()));
         if (winner is not null)
         {
-            var previous = garrison.Owner;
-            garrison.Owner = winner.Owner;
-            events.Publish(new GarrisonOwnerChanged(garrison.Id, previous, winner.Owner));
+            Ownership.SetOwner(garrison, winner.Owner, events);
         }
     }
 }

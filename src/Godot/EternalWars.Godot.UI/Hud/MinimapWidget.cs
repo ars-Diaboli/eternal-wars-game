@@ -205,11 +205,7 @@ public partial class MinimapWidget : Control
         Follow<MapObjectRemoved>();
         Follow<MapObjectMoved>();
         Follow<MapObjectChanged>();
-        Follow<MineOwnerChanged>();
-        Follow<DwellingOwnerChanged>();
-        Follow<ProviderOwnerChanged>();
-        Follow<GarrisonOwnerChanged>();
-        Follow<TownOwnerChanged>();
+        Follow<ObjectOwnerChanged>();
     }
 
     private void Note(IEvent e)

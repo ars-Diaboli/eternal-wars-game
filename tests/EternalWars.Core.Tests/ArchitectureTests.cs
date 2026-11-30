@@ -42,20 +42,20 @@ public class ArchitectureTests
 
     /// <summary>
     /// The map view draws each flag from the object's owner; in the editor (no viewer) it redraws an object on the live events, so it listens to
-    /// every event that changes the owner of a map object (one per kind).
+    /// the event that changes the owner of a map object: one for every kind (a town, a mine, a dwelling, a provider, a garrison), none per kind.
     /// </summary>
     [Fact]
     public void TheMapView_RedrawsAFlag_OnEveryOwnerEventOfAMapObject()
     {
         var view = File.ReadAllText(Path.Combine(Root(), "src", "Godot", "EternalWars.Godot.Shared", "Map", "MapObjectsView.cs"));
-        var ownerEvents = typeof(EternalWars.Core.Domain.Events.MineOwnerChanged).Assembly.GetTypes()
+        var ownerEvents = typeof(EternalWars.Core.Domain.Events.ObjectOwnerChanged).Assembly.GetTypes()
             .Where(t => typeof(EternalWars.Core.Events.IEvent).IsAssignableFrom(t) && t.Name.EndsWith("OwnerChanged", StringComparison.Ordinal)
                         && t.GetConstructors().Single().GetParameters() is [{ ParameterType: var first }, ..] && first == typeof(EternalWars.Core.Domain.Common.MapObjectId))
             .Select(t => t.Name)
             .ToList();
 
-        Assert.Contains("GarrisonOwnerChanged", ownerEvents);
-        Assert.Empty(ownerEvents.Where(name => !view.Contains($"SubscribeWhileInTree<{name}>", StringComparison.Ordinal)));
+        Assert.Equal(["ObjectOwnerChanged"], ownerEvents);
+        Assert.Contains("SubscribeWhileInTree<ObjectOwnerChanged>", view, StringComparison.Ordinal);
     }
 
     private static string Root()

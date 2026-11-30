@@ -75,13 +75,13 @@ public class CaravanTests
         dwelling.Creature = Footman;
         var session = Start(state);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 10_000);
-        var changes = new List<DwellingOwnerChanged>();
-        session.Events.Subscribe<DwellingOwnerChanged>(changes.Add);
+        var changes = new List<ObjectOwnerChanged>();
+        session.Events.Subscribe<ObjectOwnerChanged>(changes.Add);
 
         Assert.False(session.Execute(new RecruitAtDwellingCommand(Blue, dwelling.Id, 1)).IsAccepted); // nobody there yet
         session.MoveTo(A, dwelling.VisitPosition);
         Assert.Equal(Blue, dwelling.Owner);
-        Assert.Equal(new DwellingOwnerChanged(dwelling.Id, null, Blue), Assert.Single(changes));
+        Assert.Equal(new ObjectOwnerChanged(dwelling.Id, MapObjectKind.Dwelling, null, Blue), Assert.Single(changes));
 
         var footman = state.Creatures.Get(Footman);
         var waiting = dwelling.Available!.Value;

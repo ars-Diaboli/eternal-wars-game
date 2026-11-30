@@ -195,12 +195,12 @@ public class TownTests
         var state = Create(Rows);
         var town = AddTown(state, TownIds.Haven, 0, 0, Red);
         var session = Start(state);
-        var changes = Record<TownOwnerChanged>(session);
+        var changes = Record<ObjectOwnerChanged>(session);
 
         session.Step(A, Direction.North);
 
         Assert.Equal(Blue, town.Owner);
-        Assert.Equal([new TownOwnerChanged(town.Id, Red, Blue)], changes);
+        Assert.Equal([new ObjectOwnerChanged(town.Id, MapObjectKind.Town, Red, Blue)], changes);
         Assert.Equal(new ResourceSet(Gold: 500), session.Economy.DailyIncome(Blue));
         Assert.Contains(state.Memory.Of(Red), k => k.Id == town.Id); // Red still remembers its town (now Blue's)
     }
@@ -303,7 +303,7 @@ public class TownTests
         var placed = new List<MapObjectPlaced>();
         editor.Events.Subscribe<MapObjectPlaced>(placed.Add);
         editor.Objects.Place(BuiltInMapObjects.TownId(TownIds.Haven), new MapPosition(0, 0), out var id);
-        editor.Towns.SetOwner(id, Blue);
+        editor.Objects.SetOwner(id, Blue);
         editor.Towns.SetName(id, "Brightwater");
         editor.Towns.SetDwelling(id, BuiltInCreatures.Pikeman, 2);
         editor.Towns.SetGarrisonSlot(id, 0, new CreatureStack(BuiltInCreatures.Pikeman, 5));
@@ -411,7 +411,7 @@ public class TownTests
         Assert.Equal(EditResult.Ok, editor.Objects.Place(BuiltInMapObjects.TownId(TownIds.Haven), new MapPosition(0, 0), out var id));
         var town = (Town)scenario.GetObject(id);
 
-        Assert.Equal(EditResult.Ok, editor.Towns.SetOwner(id, Red));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(id, Red));
         Assert.Equal(EditResult.Ok, editor.Towns.SetBuilding(id, BuiltInBuildings.MageGuild, 2));
         Assert.Equal(EditResult.InvalidValue, editor.Towns.SetBuilding(id, BuiltInBuildings.Tavern, 3));
         Assert.Equal(EditResult.InvalidTarget, editor.Towns.SetBuilding(id, "dwelling-1", 1));

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Events;
@@ -182,7 +183,7 @@ public partial class TownScene3D : Node3D
             .On<TownBuilt>(session.Events)
             .On<DwellingBuilt>(session.Events)
             .On<TownBuildingDowngraded>(session.Events)
-            .On<TownOwnerChanged>(session.Events)
+            .On<ObjectOwnerChanged>(session.Events, e => e.Kind == MapObjectKind.Town)
             .On<HeroEnteredGarrison>(session.Events)
             .On<HeroLeftGarrison>(session.Events)
             .On<TurnStarted>(session.Events);

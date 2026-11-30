@@ -682,7 +682,13 @@ public partial class AdventureHud : CanvasLayer
         _marketButton = buttons[AdventureAction.Marketplace];
         RefreshActions();
         this.SubscribeWhileInTree<TownBuilt>(_session.Events, _ => RefreshActions());
-        this.SubscribeWhileInTree<TownOwnerChanged>(_session.Events, _ => RefreshActions());
+        this.SubscribeWhileInTree<ObjectOwnerChanged>(_session.Events, e =>
+        {
+            if (e.Kind == MapObjectKind.Town)
+            {
+                RefreshActions();
+            }
+        });
         this.SubscribeWhileInTree<TurnStarted>(_session.Events, _ => RefreshActions());
         this.SubscribeWhileInTree<SpellBookBought>(_session.Events, _ => RefreshActions());
         this.SubscribeWhileInTree<HeroDefeated>(_session.Events, _ => RefreshActions());
@@ -746,9 +752,9 @@ public partial class AdventureHud : CanvasLayer
             Status.Text = $"{_session.State.GetPlayer(e.Player).Name} owns a town again.");
 
         // A human's lost town or hero is a status line, not a card (ADR-317).
-        this.SubscribeWhileInTree<TownOwnerChanged>(_session.Events, e =>
+        this.SubscribeWhileInTree<ObjectOwnerChanged>(_session.Events, e =>
         {
-            if (e.Previous is { } previous && _session.State.GetPlayer(previous).IsHuman && _session.State.FindObject(e.Town) is Town town)
+            if (e.Previous is { } previous && _session.State.GetPlayer(previous).IsHuman && _session.State.FindObject(e.Object) is Town town)
             {
                 Status.Text = $"{_session.State.GetPlayer(previous).Name} lost {town.Name}"
                               + (e.Current is { } taker ? $" to {_session.State.GetPlayer(taker).Name}." : ".");
