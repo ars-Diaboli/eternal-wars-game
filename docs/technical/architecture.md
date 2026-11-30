@@ -220,9 +220,16 @@ battle, makes it look at every piece. `StateCodec` writes those pieces field by 
   stack it picks (`ChooseSecond`: a drain's drinker, a martyr). `CastContext` bundles the battle, side, spell at its rank, target, cell, second aim and a creature caster's
   Spell Power. The checks and numbers every kind shares stay in `BattleMagic` (aim legality, reach and area, `Affects`, the damage
   plan used by the damage handler and the AI, amounts and durations); `BattleSpellResolver` pays and reports the cast and keeps the
-  shared frames (`OnReach`: resisting stacks, Earthquake, wake-ups; Raise Dead's `Rise`); `BattleAi` only dispatches. A new effect
-  kind is its head in `Magic/Parsing/SpellEffectHeads` (and any new words in `SpellEffectWords`) plus one handler class registered in
-  `SpellEffectHandlers` (`SpellEffectHandlersTests` checks every kind has exactly one). The same pattern (ADR-219) holds map event actions
+  shared frames (`OnReach`: resisting stacks, Earthquake, wake-ups; Raise Dead's `Rise`); `BattleAi` only dispatches. A `SpellEffect`
+  holds what every kind shares (amount, reach and area, filter, changes, rounds, walls, targets) and its kind's typed options
+  (`SpellEffect.Options`: `DamageOptions`, `HealOptions`, `BuffOptions` and `CurseOptions` on `EnchantOptions`, `SummonOptions`,
+  `ReviveOptions`, `DispelOptions`, `ZoneEffect`, `MoveOptions`, `CopyOptions`, `RaiseOptions`, `SacrificeOptions`; none for a slay),
+  which its properties read by name. Reading a `battle` column: the kind's head, then each word's parser into the `SpellEffectReader`,
+  whose `Build` checks the shared words and refuses another kind's (`KindWords`), and the kind's options record reads and checks its own
+  (`Read`, named by the head). A new effect kind is its head in `Magic/Parsing/SpellEffectHeads` (and any new words in
+  `SpellEffectWords`, its options record in `Magic/SpellOptions`) plus one handler class registered in `SpellEffectHandlers`
+  (`SpellEffectHandlersTests` checks every kind has exactly one); every shipped effect and the refusals of bad columns are pinned
+  (`SpellEffectsPinnedTests`). The same pattern (ADR-219) holds map event actions
   (`MapEvents/Actions/MapEventActionHandlers`: running, a message's reward, what the action holds, its editor line and its worth to the AI,
   ADR-237), adventure spells (`Magic/AdventureSpells/AdventureSpellHandlers`), scenario conditions
   (`Game/Conditions/ScenarioConditionHandlers`) and the editor's checks (`Editing/Checks/MapChecks`, run in order); a test per registry

@@ -5,7 +5,7 @@ namespace EternalWars.Core.Domain.Magic.Parsing;
 /// <summary>
 /// One reading of a <c>battle</c> column (<see cref="SpellEffect.Parse"/>): the words, where the reading is, and everything read so far. The kind's
 /// head (<see cref="SpellEffectHeads"/>) reads first, then each further word's parser (<see cref="SpellEffectWords"/>); <see cref="Build"/> checks
-/// the words go together and makes the effect.
+/// the words go together, the kind's own through its options' reader (<see cref="SpellOptions"/>), and makes the effect.
 /// </summary>
 internal sealed class SpellEffectReader(string text, string[] tokens, SpellEffectKind kind)
 {
@@ -119,178 +119,121 @@ internal sealed class SpellEffectReader(string text, string[] tokens, SpellEffec
     public static int Number(string text) =>
         int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n) ? n : throw new FormatException($"'{text}' is not a whole number");
 
-    /// <summary>Checks the words read go together and makes the effect.</summary>
+    /// <summary>Whether the column has the word.</summary>
+    public bool Said(string word) => tokens.Contains(word);
+
+    /// <summary>How many of the column's words are one of <paramref name="words"/>.</summary>
+    public int CountOf(params string[] words) => tokens.Count(words.Contains);
+
+    /// <summary>The refusal of the whole column for breaking <paramref name="rule"/>.</summary>
+    public FormatException Refused(string rule) => new($"'{Text}': {rule}");
+
+    /// <summary>The rule of <c>turns N</c>, broken by another kind's column or by a buff's or curse's.</summary>
+    public const string TurnsRule = "'turns N' (at least 1) is for a buff or curse, instead of its rounds";
+
+    /// <summary>The rule of <c>health N</c>.</summary>
+    public const string HealthRule = "'health N' (at least 1) is for a 'controlled' spell";
+
+    /// <summary>The rule of the <c>controlled</c> and <c>frenzied</c> statuses.</summary>
+    public const string ControlRule = "'controlled' and 'frenzied' are for a curse on one stack";
+
+    /// <summary>The rule of <c>drain% N</c> and <c>drain-revive</c>.</summary>
+    public const string DrainRule = "'drain% N' (at least 1) and 'drain-revive' are for a damage spell aimed at a stack";
+
+    /// <summary>The rule of <c>martyr% N</c> and <c>martyr-defense N</c>.</summary>
+    public const string MartyrRule = "'martyr% N' (1 to 100) and 'martyr-defense N' are for a buff on one stack";
+
+    /// <summary>The rule of <c>split</c>.</summary>
+    public const string SplitRule = "'split' is for a 'controlled' spell with a health limit";
+
+    /// <summary>The rule of a revive's or slay's amount.</summary>
+    public const string AmountRule = "a revive or slay needs an amount of at least 1";
+
+    /// <summary>The ranges of the percents and amounts each kind checks for its own words.</summary>
+    public const string RangesRule = "revive%, refund% and own% run from 0 to 100; heal and sap-power are not negative, hit is at least 1";
+
+    /// <summary>
+    /// The words only some kinds take, in the order they are checked: a column of another kind that has them breaks the rule beside them. The
+    /// kind's own options then check their values (<see cref="SpellOptions"/>).
+    /// </summary>
+    private static readonly (Func<SpellEffectReader, bool> Has, SpellEffectKind[] Kinds, string Rule)[] KindWords =
+    [
+        (r => r.Splash > 0 || r.Chain > 0 || r.Pierce || r.Stun > 0 || r.Execute > 0 || r.Debt > 0, [SpellEffectKind.Damage],
+            "splash, chain, pierce, stun%, execute and debt% are for damage spells"),
+        (r => r.Lasting || r.Fallen, [SpellEffectKind.Revive], "'lasting' and 'fallen' are for revives"),
+        (r => r.ZoneWords || r.LineLength > 0 || r.Wide > 0, [SpellEffectKind.Zone], "'line', 'wide' and the zone words are for zones"),
+        (r => r.Turns is not null, [SpellEffectKind.Buff, SpellEffectKind.Curse], TurnsRule),
+        (r => r.Modifiers.Has(SpellStatus.Controlled | SpellStatus.Frenzied), [SpellEffectKind.Curse], ControlRule),
+        (r => r.HealthLimit != 0, [SpellEffectKind.Curse], HealthRule),
+        (r => r.Shadow || r.Again != SpellTurnAgain.None, [SpellEffectKind.Move], "'shadow', 'again' and 'again-attack' are for moves"),
+        (r => r.Said("drain%") || r.DrainRevives, [SpellEffectKind.Damage], DrainRule),
+        (r => r.Survives != 0, [SpellEffectKind.Copy], "'survives' is for copies"),
+        (r => r.Modifiers.MartyrPercent != 0 || r.MartyrDefense != 0, [SpellEffectKind.Buff], MartyrRule),
+        (r => r.Split, [SpellEffectKind.Curse], SplitRule),
+    ];
+
+    /// <summary>
+    /// Checks the words read go together and makes the effect: the area, targets and sides every kind shares, then that no word another kind
+    /// takes is here (<see cref="KindWords"/>), then the kind's own words (its options' reader, <see cref="SpellEffectHead.Options"/>), then
+    /// the amount and the area's extras.
+    /// </summary>
     public SpellEffect Build()
     {
-        if (Kind is SpellEffectKind.Buff or SpellEffectKind.Curse && (!HasRounds || Modifiers.IsEmpty))
-        {
-            throw new FormatException($"'{Text}': a buff or curse needs what it changes and its rounds");
-        }
-
-        if (Kind == SpellEffectKind.Damage && !Modifiers.IsEmpty && !HasRounds)
-        {
-            throw new FormatException($"'{Text}': the effect of a damage spell needs its rounds");
-        }
-
         if (Reach == SpellReach.Area && Area < 1 && LineLength < 1)
         {
-            throw new FormatException($"'{Text}': an area needs a size");
+            throw Refused("an area needs a size");
         }
 
         if (Targets < 1 || (Targets > 1 && Reach != SpellReach.Stack))
         {
-            throw new FormatException($"'{Text}': 'targets' needs a number of at least 1 and a stack spell");
+            throw Refused("'targets' needs a number of at least 1 and a stack spell");
         }
 
         if (SpareOwn && Reach is not (SpellReach.Area or SpellReach.All) && Chain == 0)
         {
-            throw new FormatException($"'{Text}': 'spare-own' is for area, field and chain spells");
-        }
-
-        if ((Splash > 0 || Chain > 0 || Pierce || Stun > 0 || Execute > 0 || Debt > 0) && Kind != SpellEffectKind.Damage)
-        {
-            throw new FormatException($"'{Text}': splash, chain, pierce, stun%, execute and debt% are for damage spells");
-        }
-
-        if ((Lasting || Fallen) && Kind != SpellEffectKind.Revive)
-        {
-            throw new FormatException($"'{Text}': 'lasting' and 'fallen' are for revives");
+            throw Refused("'spare-own' is for area, field and chain spells");
         }
 
         if (Ring && (Reach != SpellReach.Area || Column))
         {
-            throw new FormatException($"'{Text}': 'ring' needs a square area");
+            throw Refused("'ring' needs a square area");
         }
 
-        if (Kind is SpellEffectKind.Revive or SpellEffectKind.Slay && Amount < 1)
+        foreach (var (has, kinds, rule) in KindWords)
         {
-            throw new FormatException($"'{Text}': a revive or slay needs an amount of at least 1");
+            if (has(this) && !kinds.Contains(Kind))
+            {
+                throw Refused(rule);
+            }
         }
 
-        if ((ZoneWords || LineLength > 0 || Wide > 0) && Kind != SpellEffectKind.Zone)
+        var options = SpellEffectHeads.For(Kind).Options!(this);
+        if (Amount < 0)
         {
-            throw new FormatException($"'{Text}': 'line', 'wide' and the zone words are for zones");
-        }
-
-        if (Turns is { } t && (t < 1 || Rounds is not null || Kind is not (SpellEffectKind.Buff or SpellEffectKind.Curse)
-                               || tokens.Count(w => w is "turns" or "rounds") > 1))
-        {
-            throw new FormatException($"'{Text}': 'turns N' (at least 1) is for a buff or curse, instead of its rounds");
-        }
-
-        if (HealthLimit != 0 && (HealthLimit < 1 || !Modifiers.Has(SpellStatus.Controlled)))
-        {
-            throw new FormatException($"'{Text}': 'health N' (at least 1) is for a 'controlled' spell");
-        }
-
-        if (Modifiers.Has(SpellStatus.Controlled | SpellStatus.Frenzied) && (Kind != SpellEffectKind.Curse || Reach != SpellReach.Stack || Targets > 1))
-        {
-            throw new FormatException($"'{Text}': 'controlled' and 'frenzied' are for a curse on one stack");
-        }
-
-        if ((Shadow || Again != SpellTurnAgain.None) && Kind != SpellEffectKind.Move)
-        {
-            throw new FormatException($"'{Text}': 'shadow', 'again' and 'again-attack' are for moves");
-        }
-
-        if (Kind == SpellEffectKind.Move && (Reach != SpellReach.Stack || !Modifiers.IsEmpty || HasRounds || Targets > 1 || Filter != SpellFilter.None || Walls > 0))
-        {
-            throw new FormatException($"'{Text}': a move is 'move N|field [shadow] [again|again-attack]'");
-        }
-
-        if ((tokens.Contains("drain%") || DrainRevives) && (Drain < 1 || Kind != SpellEffectKind.Damage || Reach != SpellReach.Stack))
-        {
-            throw new FormatException($"'{Text}': 'drain% N' (at least 1) and 'drain-revive' are for a damage spell aimed at a stack");
-        }
-
-        if (Kind == SpellEffectKind.Copy && (Rounds is not > 0 || Turns is not null || Reach != SpellReach.Stack || Targets > 1 || !Modifiers.IsEmpty
-                                             || Filter != SpellFilter.None || Walls > 0 || Survives < 0))
-        {
-            throw new FormatException($"'{Text}': a copy is 'copy rounds N [survives N]', with at least 1 round");
-        }
-
-        if (Survives != 0 && Kind != SpellEffectKind.Copy)
-        {
-            throw new FormatException($"'{Text}': 'survives' is for copies");
-        }
-
-        if ((Modifiers.MartyrPercent != 0 || MartyrDefense != 0)
-            && (Kind != SpellEffectKind.Buff || Reach != SpellReach.Stack || Targets > 1 || Modifiers.MartyrPercent is < 1 or > 100 || MartyrDefense < 0))
-        {
-            throw new FormatException($"'{Text}': 'martyr% N' (1 to 100) and 'martyr-defense N' are for a buff on one stack");
-        }
-
-        if (Split && (!Modifiers.Has(SpellStatus.Controlled) || HealthLimit == 0))
-        {
-            throw new FormatException($"'{Text}': 'split' is for a 'controlled' spell with a health limit");
-        }
-
-        if (RevivePercent is < 0 or > 100 || Refund is < 0 or > 100 || OwnPercent is < 0 or > 100 || Amount < 0 || SapPower < 0 || (Hit && Amount < 1))
-        {
-            throw new FormatException($"'{Text}': revive%, refund% and own% run from 0 to 100; heal and sap-power are not negative, hit is at least 1");
+            throw Refused(RangesRule);
         }
 
         if (Rubble && (Reach != SpellReach.Area || Column || Ring || LineLength > 0))
         {
-            throw new FormatException($"'{Text}': 'rubble' needs a square area");
+            throw Refused("'rubble' needs a square area");
         }
 
         if (SparesDemons && Reach is not (SpellReach.Area or SpellReach.All))
         {
-            throw new FormatException($"'{Text}': 'spare-own-demons' is for area and field spells");
+            throw Refused("'spare-own-demons' is for area and field spells");
         }
 
-        var (area, height) = (Area, 0);
-        if (Kind == SpellEffectKind.Zone)
+        // A zone's line (the only kind with one) is an area as high as the line, as wide as 'wide'.
+        var (area, height) = LineLength > 0 ? (Math.Max(1, Wide), LineLength) : (Area, 0);
+        return new SpellEffect(Kind, Amount, Reach, area, Filter, Modifiers, Rounds)
         {
-            if (Rounds is not > 0 || (LineLength > 0) == (Area > 0) || Ring || Column || (Wide > 0 && LineLength == 0))
-            {
-                throw new FormatException($"'{Text}': a zone is 'zone area N|line N [wide W] … rounds N', with at least 1 round");
-            }
-
-            if (Modifiers != new SpellModifiers(Defense: Modifiers.Defense))
-            {
-                throw new FormatException($"'{Text}': a zone changes only the Defense of own stacks in it");
-            }
-
-            if (LineLength > 0)
-            {
-                (area, height) = (Math.Max(1, Wide), LineLength);
-            }
-        }
-
-        return new SpellEffect(Kind, Amount, Reach, area, Filter, Modifiers, Rounds, Walls, null, false, Targets, SpareOwn)
-        {
-            SplashPercent = Splash,
-            Chain = Chain,
-            Pierce = Pierce,
-            StunPercent = Stun,
-            ExecutePercent = Execute,
-            DebtPercent = Debt,
+            Walls = Walls,
+            Targets = Targets,
+            SpareOwn = SpareOwn,
             Ring = Ring,
             Column = Column,
-            Lasting = Lasting,
-            Fallen = Fallen,
-            Dispels = Dispels,
             AreaHeight = height,
-            Zone = Kind == SpellEffectKind.Zone ? Zone : null,
-            Turns = Turns,
-            HealthLimit = HealthLimit,
-            MoveRange = MoveRange,
-            Shadow = Shadow,
-            Again = Again,
-            DrainPercent = Drain,
-            DrainRevives = DrainRevives,
-            CopyHits = 1 + Survives,
-            MartyrDefense = MartyrDefense,
-            Split = Split,
-            Cures = Cures,
-            RevivePercent = RevivePercent,
-            Rubble = Rubble,
-            SparesOwnDemons = SparesDemons,
-            OwnPercent = OwnPercent,
-            SapPower = SapPower,
-            RefundPercent = Refund,
+            Options = options,
         };
     }
 }

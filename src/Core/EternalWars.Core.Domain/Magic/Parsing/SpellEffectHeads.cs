@@ -1,10 +1,12 @@
 namespace EternalWars.Core.Domain.Magic.Parsing;
 
 /// <summary>
-/// How a <c>battle</c> column of one <see cref="SpellEffectKind"/> starts, right after the kind's word: <paramref name="Read"/> reads the words the
-/// kind takes first and returns the whole effect when the kind takes nothing else (summon, raise, sacrifice), or null when the further words follow.
+/// How a <c>battle</c> column of one <see cref="SpellEffectKind"/> starts, right after the kind's word, and how its own words end: <paramref name="Read"/>
+/// reads the words the kind takes first and returns the whole effect when the kind takes nothing else (summon, raise, sacrifice), or null when the
+/// further words follow; then <paramref name="Options"/> checks the kind's own words and makes its typed options (<see cref="SpellOptions"/>; null
+/// for a kind with none, and not needed when the head reads the whole effect).
 /// </summary>
-internal sealed record SpellEffectHead(SpellEffectKind Kind, Func<SpellEffectReader, SpellEffect?> Read);
+internal sealed record SpellEffectHead(SpellEffectKind Kind, Func<SpellEffectReader, SpellEffect?> Read, Func<SpellEffectReader, SpellOptions?>? Options = null);
 
 /// <summary>
 /// The registry of the kinds' heads: the one <see cref="SpellEffectHead"/> of each <see cref="SpellEffectKind"/>, which <see cref="SpellEffect.Parse"/>
@@ -15,17 +17,17 @@ internal static class SpellEffectHeads
     /// <summary>Every head, in <see cref="SpellEffectKind"/> order.</summary>
     public static IReadOnlyList<SpellEffectHead> All { get; } =
     [
-        new(SpellEffectKind.Damage, ReadAmount),
-        new(SpellEffectKind.Heal, ReadAmount),
-        new(SpellEffectKind.Buff, _ => null),
-        new(SpellEffectKind.Curse, _ => null),
+        new(SpellEffectKind.Damage, ReadAmount, DamageOptions.Read),
+        new(SpellEffectKind.Heal, ReadAmount, HealOptions.Read),
+        new(SpellEffectKind.Buff, _ => null, BuffOptions.Read),
+        new(SpellEffectKind.Curse, _ => null, CurseOptions.Read),
         new(SpellEffectKind.Summon, Summon),
-        new(SpellEffectKind.Revive, ReadAmount),
-        new(SpellEffectKind.Dispel, Dispel),
-        new(SpellEffectKind.Slay, ReadAmount),
-        new(SpellEffectKind.Zone, _ => null),
-        new(SpellEffectKind.Move, Move),
-        new(SpellEffectKind.Copy, _ => null),
+        new(SpellEffectKind.Revive, ReadAmount, ReviveOptions.Read),
+        new(SpellEffectKind.Dispel, Dispel, DispelOptions.Read),
+        new(SpellEffectKind.Slay, ReadAmount, Slay),
+        new(SpellEffectKind.Zone, _ => null, ZoneEffect.Read),
+        new(SpellEffectKind.Move, Move, MoveOptions.Read),
+        new(SpellEffectKind.Copy, _ => null, CopyOptions.Read),
         new(SpellEffectKind.Raise, Raise),
         new(SpellEffectKind.Sacrifice, Sacrifice),
     ];
@@ -42,6 +44,10 @@ internal static class SpellEffectHeads
         reader.Amount = SpellEffectReader.Number(reader.Next());
         return null;
     }
+
+    /// <summary>A slay's amount, a percent of the creatures, is at least 1 (ADR-123); it has no options.</summary>
+    private static SpellOptions? Slay(SpellEffectReader reader) =>
+        reader.Amount < 1 ? throw reader.Refused(SpellEffectReader.AmountRule) : null;
 
     /// <summary><c>summon &lt;creature&gt;[|&lt;creature&gt; …] &lt;health&gt; [rooted] [stays] [kinds N]</c>, the whole effect (ADR-106, ADR-120, ADR-177).</summary>
     private static SpellEffect Summon(SpellEffectReader reader)
@@ -73,10 +79,9 @@ internal static class SpellEffectHeads
             throw new FormatException($"'{reader.Text}': {form}");
         }
 
-        return new SpellEffect(reader.Kind, amount, SpellReach.Side, 0, SpellFilter.None, SpellModifiers.None, null, 0, creatures, rooted)
+        return new SpellEffect(reader.Kind, amount, SpellReach.Side, 0, SpellFilter.None, SpellModifiers.None, null)
         {
-            Stays = stays,
-            Kinds = kinds,
+            Options = new SummonOptions(creatures, rooted, stays, kinds),
         };
     }
 
@@ -121,7 +126,7 @@ internal static class SpellEffectHeads
             throw new FormatException($"'{reader.Text}': Raise Dead is 'raise N [once|each-round]', N at least 1");
         }
 
-        return new SpellEffect(reader.Kind, amount, SpellReach.Side, 0, SpellFilter.None, SpellModifiers.None, null) { Rises = rises };
+        return new SpellEffect(reader.Kind, amount, SpellReach.Side, 0, SpellFilter.None, SpellModifiers.None, null) { Options = new RaiseOptions(rises) };
     }
 
     /// <summary><c>sacrifice N per M</c>, the whole effect: N % of the creatures, 1 mana per M health (ADR-152).</summary>
@@ -134,6 +139,6 @@ internal static class SpellEffectHeads
             throw new FormatException($"'{reader.Text}': a sacrifice is 'sacrifice N per M', N from 1 to 100, M at least 1");
         }
 
-        return new SpellEffect(reader.Kind, amount, SpellReach.Stack, 0, SpellFilter.None, SpellModifiers.None, null) { HealthPerMana = per };
+        return new SpellEffect(reader.Kind, amount, SpellReach.Stack, 0, SpellFilter.None, SpellModifiers.None, null) { Options = new SacrificeOptions(per) };
     }
 }
