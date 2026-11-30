@@ -13,6 +13,9 @@ internal sealed class ZoneHandler : SpellEffectHandler
 {
     public override SpellEffectKind Kind => SpellEffectKind.Zone;
 
+    /// <summary>A zone is aimed against the enemy (its damage may still hurt own stacks).</summary>
+    public override bool IsHostile(SpellEffect effect) => true;
+
     public override void Apply(CastContext cast, BattleSpellResolver resolver)
     {
         var (battle, side, known) = (cast.Battle, cast.Side, cast.Known);

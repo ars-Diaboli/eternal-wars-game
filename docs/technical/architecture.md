@@ -202,7 +202,10 @@ battle, makes it look at every piece. `StateCodec` writes those pieces field by 
   forked RNG. `BattleGrid`: pure geometry (reach, adjacency, line of fire, cover); a unit's reach is kept beside its battle and handed out again until something the search reads changes. `BattleEngine`: rules for the active
   unit's actions and blows; it builds one `BattleWounds` (damage, deaths, healing, Martyrdom shares, blind wake-ups; shared per action),
   `BattleSpellResolver` (casting; each effect kind's handler does the rest) and `BattleRounds` (turn order, round start, end of battle) per instance. `BattleAi`: computer
-  sides. `BattleService`: the session's facade for map ↔ battle, composed of `BattleStarter` (sides, battlefield, siege, width choice),
+  sides. `BattleAi.TakeTurn` plays one computer turn for the game (`BattleFlow.PlayComputer`) and the cast look-ahead's copies alike (a
+  frenzied or confused stack, a lost battle's retreat, else `Act`); `Act` is an ordered list of turn steps (siege engine, warcry, cast,
+  creature cast, shoot, melee, gather, break the gate, wait for the enemy, block a way in, advance; the first that acts ends the turn, else
+  the unit defends), each checking its own `BattleAiLevel`; every "walk closer" picks its placement with `ClosestPlacement`. `BattleService`: the session's facade for map ↔ battle, composed of `BattleStarter` (sides, battlefield, siege, width choice),
   `BattleCommandHandler` (players' battle commands, auto combat preview), `BattleFlow` (deployment, AI play until a person acts) and
   `BattleAftermath` (mana, survivors, `NecromancyRules.Raise` after survivors and before experience, defeated heroes). A guarded map object
   implements `IBattleGuard`: it only describes what the battle's end does to it (a `GuardOutcome`: keeps its survivors, or is removed, flagged,
@@ -210,14 +213,23 @@ battle, makes it look at every piece. `StateCodec` writes those pieces field by 
   `Siege`, `WarMachines`,
   `PrimalFury` (rage, warcries via `BattleWarcryCommand`), `SurrenderRules`, `AutoCombat` beside them.
 - Battle spells: each `SpellEffectKind` has one `ISpellEffectHandler` (`Battles/Spells/`, registered in `SpellEffectHandlers`,
-  looked up with `For(kind)`) holding that kind's rule and its AI value side by side: its own aim checks (`CastRefusal`, `AimRefusal`,
-  `AffectedRefusal`), how a cast works (`Apply`), what the AI thinks it is worth (`Value(CastContext)`) and where the AI aims a
-  hero's cast (`Aims`). `CastContext` bundles the battle, side, spell at its rank, target, cell, second aim and a creature caster's
+  looked up with `For(kind)`) holding that kind's rule and its AI value side by side: its facts (`IsHostile`, `EitherSide`, `SecondAim`:
+  a move's cell, a drain's or Martyrdom's own stack; `SpellEffect`'s properties of those names ask the handler), its own aim checks
+  (`CastRefusal`, `AimRefusal` with a curse's health limit and split, `AffectedRefusal`, `SecondRefusal` for the second stack), how a
+  cast works (`Apply`), what the AI thinks it is worth (`Value(CastContext)`), where the AI aims a hero's cast (`Aims`) and the second
+  stack it picks (`ChooseSecond`: a drain's drinker, a martyr). `CastContext` bundles the battle, side, spell at its rank, target, cell, second aim and a creature caster's
   Spell Power. The checks and numbers every kind shares stay in `BattleMagic` (aim legality, reach and area, `Affects`, the damage
   plan used by the damage handler and the AI, amounts and durations); `BattleSpellResolver` pays and reports the cast and keeps the
-  shared frames (`OnReach`: resisting stacks, Earthquake, wake-ups; Raise Dead's `Rise`); `BattleAi` only dispatches. A new effect
-  kind is its head in `Magic/Parsing/SpellEffectHeads` (and any new words in `SpellEffectWords`) plus one handler class registered in
-  `SpellEffectHandlers` (`SpellEffectHandlersTests` checks every kind has exactly one). The same pattern (ADR-219) holds map event actions
+  shared frames (`OnReach`: resisting stacks, Earthquake, wake-ups; Raise Dead's `Rise`); `BattleAi` only dispatches. A `SpellEffect`
+  holds what every kind shares (amount, reach and area, filter, changes, rounds, walls, targets) and its kind's typed options
+  (`SpellEffect.Options`: `DamageOptions`, `HealOptions`, `BuffOptions` and `CurseOptions` on `EnchantOptions`, `SummonOptions`,
+  `ReviveOptions`, `DispelOptions`, `ZoneEffect`, `MoveOptions`, `CopyOptions`, `RaiseOptions`, `SacrificeOptions`; none for a slay),
+  which its properties read by name. Reading a `battle` column: the kind's head, then each word's parser into the `SpellEffectReader`,
+  whose `Build` checks the shared words and refuses another kind's (`KindWords`), and the kind's options record reads and checks its own
+  (`Read`, named by the head). A new effect kind is its head in `Magic/Parsing/SpellEffectHeads` (and any new words in
+  `SpellEffectWords`, its options record in `Magic/SpellOptions`) plus one handler class registered in `SpellEffectHandlers`
+  (`SpellEffectHandlersTests` checks every kind has exactly one); every shipped effect and the refusals of bad columns are pinned
+  (`SpellEffectsPinnedTests`). The same pattern (ADR-219) holds map event actions
   (`MapEvents/Actions/MapEventActionHandlers`: running, a message's reward, what the action holds, its editor line and its worth to the AI,
   ADR-237), adventure spells (`Magic/AdventureSpells/AdventureSpellHandlers`), scenario conditions
   (`Game/Conditions/ScenarioConditionHandlers`) and the editor's checks (`Editing/Checks/MapChecks`, run in order); a test per registry

@@ -28,9 +28,23 @@ internal static class SpellEffectHandlers
         new SacrificeHandler(),
     ];
 
-    private static readonly Dictionary<SpellEffectKind, ISpellEffectHandler> ByKind = All.ToDictionary(h => h.Kind);
+    /// <summary>The handlers by the kind's number (the effect's facts, such as <see cref="SpellEffect.IsHostile"/>, are asked often).</summary>
+    private static readonly ISpellEffectHandler?[] ByKind = ByNumber();
 
     /// <summary>The handler of the kind.</summary>
     public static ISpellEffectHandler For(SpellEffectKind kind) =>
-        ByKind.TryGetValue(kind, out var handler) ? handler : throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unregistered spell effect kind.");
+        (uint)kind < (uint)ByKind.Length && ByKind[(int)kind] is { } handler
+            ? handler
+            : throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unregistered spell effect kind.");
+
+    private static ISpellEffectHandler?[] ByNumber()
+    {
+        var byKind = new ISpellEffectHandler?[All.Max(h => (int)h.Kind) + 1];
+        foreach (var handler in All)
+        {
+            byKind[(int)handler.Kind] = handler;
+        }
+
+        return byKind;
+    }
 }

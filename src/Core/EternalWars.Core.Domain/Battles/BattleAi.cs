@@ -58,126 +58,234 @@ internal static class BattleAi
     /// <summary>A shooter that can shoot now, or a caster with casts left, counts this much more as a threat, in percent (ADR-187, proposal).</summary>
     public const int ActiveThreatPercent = 125;
 
+    /// <summary>The active unit's turn by the AI's steps (<see cref="TurnSteps"/>), its hero casting and looking ahead as in the game.</summary>
     public static void Act(BattleState battle, BattleEngine engine, BattleAiLevel level = BattleAiLevel.Latest) =>
         Act(battle, engine, level, mayCast: true, mayLookAhead: true);
 
     /// <summary>
-    /// The active unit's turn. Its hero casts first only with <paramref name="mayCast"/>, and weighs its spells a round ahead only with
-    /// <paramref name="mayLookAhead"/> (not inside a look-ahead's own copy).
+    /// The active unit's turn as the computer plays it, for the game (<see cref="BattleFlow.PlayComputer"/>) and the look-ahead's copies
+    /// (<see cref="Outlook"/>) alike: a frenzied stack goes for the nearest stack (ADR-150) and a confused one acts at random (ADR-123), whoever
+    /// commands it; else, with <paramref name="mayRetreat"/>, a computer player's hero retreats from a lost battle (ADR-070); else
+    /// <see cref="Act(BattleState, BattleEngine, BattleAiLevel, bool, bool)"/>. True when the side retreated.
+    /// </summary>
+    internal static bool TakeTurn(
+        BattleState battle, BattleEngine engine, BattleAiLevel level, bool mayRetreat = false, bool mayCast = true, bool mayLookAhead = true)
+    {
+        var unit = battle.ActiveUnit ?? throw new InvalidOperationException("No unit is active.");
+        if (unit.Has(Magic.SpellStatus.Frenzied))
+        {
+            ActFrenzied(battle, engine);
+            return false;
+        }
+
+        if (unit.Has(Magic.SpellStatus.Confused))
+        {
+            ActConfused(battle, engine);
+            return false;
+        }
+
+        if (mayRetreat && battle.Participant(unit.Side).IsComputer && SurrenderRules.ShouldRetreat(battle, unit.Side))
+        {
+            engine.Retreat(unit.Side);
+            return true;
+        }
+
+        Act(battle, engine, level, mayCast, mayLookAhead);
+        return false;
+    }
+
+    /// <summary>
+    /// The steps of a unit's turn, in order (ADR-188): the first that acts ends the turn; a unit none of them takes defends. Each step checks its
+    /// own level (<see cref="BattleAiLevel"/>) and what the turn allows.
+    /// </summary>
+    private static readonly Func<Turn, bool>[] TurnSteps =
+    [
+        TrySiegeEngine, TryWarcry, TryCast, TryCreatureCast, TryShoot, TryMelee, TryGather, TryBreakGate, TryWaitForTheEnemy, TryBlockWayIn, TryAdvance,
+    ];
+
+    /// <summary>
+    /// The active unit's turn: the first of <see cref="TurnSteps"/> that acts, else it defends. Its hero casts first only with
+    /// <paramref name="mayCast"/>, and weighs its spells a round ahead only with <paramref name="mayLookAhead"/> (not inside a look-ahead's own copy).
     /// </summary>
     private static void Act(BattleState battle, BattleEngine engine, BattleAiLevel level, bool mayCast, bool mayLookAhead)
     {
         var unit = battle.ActiveUnit ?? throw new InvalidOperationException("No unit is active.");
-        var enemies = battle.LivingUnitsOf(unit.Side.Opponent()).ToList();
-
-        // The siege engine breaks the fortifications first (ADR-106); with nothing left standing it shoots troops if Ballistics lets it.
-        if (SiegeRules.IsSiegeEngine(battle, unit))
+        var turn = new Turn(battle, engine, unit, level, mayCast, mayLookAhead);
+        foreach (var step in TurnSteps)
         {
-            var aimed = level >= BattleAiLevel.Sieges && !SiegeRules.FiresByItself(battle, unit) ? AimedStructure(battle.Siege!) : battle.Siege!.AutoTarget();
-            if (aimed is { } structure && engine.ShootStructure(structure.Id) is null)
+            if (step(turn))
             {
-                return;
-            }
-
-            if (SiegeRules.FiresByItself(battle, unit))
-            {
-                engine.Defend();
                 return;
             }
         }
 
-        // A Stronghold hero's warcries are free: use the strongest one it still has (once a round, ADR-067).
+        engine.Defend();
+    }
+
+    /// <summary>
+    /// One unit's turn as its steps see it: the battle, the engine, the unit, its level, what it may do, and the enemy stacks living as the turn
+    /// starts. The biggest enemy threat is worked out when a step first asks (it reads nothing a step before it changes without acting).
+    /// </summary>
+    private sealed class Turn(BattleState battle, BattleEngine engine, BattleUnit unit, BattleAiLevel level, bool mayCast, bool mayLookAhead)
+    {
+        private long? _biggestThreat;
+
+        public BattleState Battle { get; } = battle;
+
+        public BattleEngine Engine { get; } = engine;
+
+        public BattleUnit Unit { get; } = unit;
+
+        public BattleAiLevel Level { get; } = level;
+
+        public bool MayCast { get; } = mayCast;
+
+        public bool MayLookAhead { get; } = mayLookAhead;
+
+        public List<BattleUnit> Enemies { get; } = [.. battle.LivingUnitsOf(unit.Side.Opponent())];
+
+        /// <summary>The biggest <see cref="Threat"/> among the enemies from <see cref="BattleAiLevel.FocusFire"/> on; 0 before it.</summary>
+        public long BiggestThreat => _biggestThreat ??= Level >= BattleAiLevel.FocusFire ? Enemies.Select(e => Threat(Battle, e)).DefaultIfEmpty(0).Max() : 0;
+    }
+
+    /// <summary>
+    /// The siege engine breaks the fortifications first (ADR-106; where the hero aims it from <see cref="BattleAiLevel.Sieges"/> on,
+    /// <see cref="AimedStructure"/>); with nothing left standing it shoots troops if Ballistics lets it, else it defends.
+    /// </summary>
+    private static bool TrySiegeEngine(Turn turn)
+    {
+        var (battle, unit) = (turn.Battle, turn.Unit);
+        if (!SiegeRules.IsSiegeEngine(battle, unit))
+        {
+            return false;
+        }
+
+        var aimed = turn.Level >= BattleAiLevel.Sieges && !SiegeRules.FiresByItself(battle, unit) ? AimedStructure(battle.Siege!) : battle.Siege!.AutoTarget();
+        if (aimed is { } structure && turn.Engine.ShootStructure(structure.Id) is null)
+        {
+            return true;
+        }
+
+        if (SiegeRules.FiresByItself(battle, unit))
+        {
+            turn.Engine.Defend();
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>A Stronghold hero's warcries are free: it uses the strongest one it still has (once a round, ADR-067), and the unit still acts.</summary>
+    private static bool TryWarcry(Turn turn)
+    {
         foreach (var warcry in new[] { Warcry.Terror, Warcry.Intimidate, Warcry.Rally })
         {
-            if (engine.UseWarcry(unit.Side, warcry) is null)
+            if (turn.Engine.UseWarcry(turn.Unit.Side, warcry) is null)
             {
                 break;
             }
         }
 
-        // A hero with a spell book casts the damage spell worth most, once a round (ADR-110); the unit still acts, unless the spell ended it.
-        if (mayCast)
+        return false;
+    }
+
+    /// <summary>
+    /// When the turn lets it, a hero with a spell book casts the spell worth most, once a round (ADR-110, <see cref="Cast"/>); the unit still acts,
+    /// unless the spell ended its turn.
+    /// </summary>
+    private static bool TryCast(Turn turn)
+    {
+        if (!turn.MayCast)
         {
-            Cast(battle, engine, unit, level, mayLookAhead);
-            if (battle.ActiveUnit != unit)
-            {
-                return;
-            }
+            return false;
         }
 
-        // A creature caster casts when its spell is worth more than its own blow or shot this turn (ADR-120).
-        if (CreatureCast(battle, engine, unit, enemies))
+        Cast(turn.Battle, turn.Engine, turn.Unit, turn.Level, turn.MayLookAhead);
+        return turn.Battle.ActiveUnit != turn.Unit;
+    }
+
+    /// <summary>A shooter that can shoot fires at the target worth most (<see cref="TargetScore"/>; of equals, the lowest id).</summary>
+    private static bool TryShoot(Turn turn)
+    {
+        var (battle, unit) = (turn.Battle, turn.Unit);
+        if (!BattleGrid.CanShootNow(battle, unit))
         {
-            return;
-        }
-        var biggestThreat = level >= BattleAiLevel.FocusFire ? enemies.Select(e => Threat(battle, e)).DefaultIfEmpty(0).Max() : 0;
-        if (BattleGrid.CanShootNow(battle, unit))
-        {
-            var shot = enemies
-                .Select(e => (Target: e, CanShoot: BattleGrid.CanShoot(battle, unit, e, out var penalty), Penalty: penalty))
-                .Where(s => s.CanShoot)
-                .OrderByDescending(s => TargetScore(battle, unit, s.Target, isRanged: true, s.Penalty, level, biggestThreat))
-                .ThenBy(s => s.Target.Id)
-                .FirstOrDefault();
-            if (shot.Target is not null && engine.Shoot(shot.Target.Id) is null)
-            {
-                return;
-            }
+            return false;
         }
 
+        var shot = turn.Enemies
+            .Select(e => (Target: e, CanShoot: BattleGrid.CanShoot(battle, unit, e, out var penalty), Penalty: penalty))
+            .Where(s => s.CanShoot)
+            .OrderByDescending(s => TargetScore(battle, unit, s.Target, isRanged: true, s.Penalty, turn.Level, turn.BiggestThreat))
+            .ThenBy(s => s.Target.Id)
+            .FirstOrDefault();
+        return shot.Target is not null && turn.Engine.Shoot(shot.Target.Id) is null;
+    }
+
+    /// <summary>
+    /// The unit strikes the reachable target worth most (<see cref="TargetScore"/>; of equals, the lowest id) from <see cref="BestStand"/>. From
+    /// <see cref="BattleAiLevel.AvoidRetaliation"/> on (ADR-188 d) an own stack still to act that hits the target without being hit back goes first.
+    /// </summary>
+    private static bool TryMelee(Turn turn)
+    {
+        var (battle, unit, level) = (turn.Battle, turn.Unit, turn.Level);
         var reach = BattleGrid.Reachable(battle, unit);
-        var melee = enemies
+        var melee = turn.Enemies
             .Select(e => (Target: e, Positions: BattleGrid.AttackPositions(reach, unit, e)))
             .Where(m => m.Positions.Count > 0)
-            .OrderByDescending(m => TargetScore(battle, unit, m.Target, isRanged: false, 0, level, biggestThreat))
+            .OrderByDescending(m => TargetScore(battle, unit, m.Target, isRanged: false, 0, level, turn.BiggestThreat))
             .ThenBy(m => m.Target.Id)
             .FirstOrDefault();
-        if (melee.Target is not null)
+        if (melee.Target is null)
         {
-            // ADR-188 (d): an own stack still to act that hits the target without being hit back goes first.
-            if (level >= BattleAiLevel.AvoidRetaliation && WaitsForAFreeHit(battle, unit, melee.Target) && engine.Wait() is null)
+            return false;
+        }
+
+        if (level >= BattleAiLevel.AvoidRetaliation && WaitsForAFreeHit(battle, unit, melee.Target) && turn.Engine.Wait() is null)
+        {
+            return true;
+        }
+
+        return turn.Engine.Attack(melee.Target.Id, BestStand(battle, unit, melee.Positions, level)) is null;
+    }
+
+    /// <summary>ADR-188 (c), from <see cref="BattleAiLevel.HoldBack"/> on: with nothing to hit yet, the unit lets the enemy come first, once a round.</summary>
+    private static bool TryWaitForTheEnemy(Turn turn) =>
+        turn.Level >= BattleAiLevel.HoldBack && WaitsForTheEnemy(turn.Battle, turn.Unit) && turn.Engine.Wait() is null;
+
+    /// <summary>
+    /// The unit walks towards the enemy (<see cref="Advance"/>). In a siege the defenders hold the walls: they fight what reaches them but do not
+    /// go out (ADR-106); from <see cref="BattleAiLevel.HoldBack"/> on (ADR-188 c) a side that shoots better keeps its melee stacks with its shooters.
+    /// </summary>
+    private static bool TryAdvance(Turn turn)
+    {
+        var (battle, unit, enemies) = (turn.Battle, turn.Unit, turn.Enemies);
+        var holds = (battle.Siege is not null && unit.Side == BattleSide.Defender) || (turn.Level >= BattleAiLevel.HoldBack && HoldsGround(battle, unit, enemies));
+        return enemies.Count > 0 && !holds && Advance(battle, unit, enemies, turn.Level) is { } destination && turn.Engine.Move(destination) is null;
+    }
+
+    /// <summary>
+    /// The placement in <paramref name="reach"/> nearest by <paramref name="distance"/> (null leaves a placement out), then by the shortest walk,
+    /// then top to bottom, left to right; null when none is nearer than <paramref name="below"/>. The AI's every "walk closer": advancing (by gap or
+    /// by the steps round a cliff or wall), gathering, blocking a way in, making for the gate and a frenzied stack's walk.
+    /// </summary>
+    internal static CellPosition? ClosestPlacement(IReadOnlyDictionary<CellPosition, int> reach, Func<CellPosition, int?> distance, int below = int.MaxValue)
+    {
+        (CellPosition Position, int Length, int Distance)? best = null;
+        foreach (var (position, length) in reach)
+        {
+            if (distance(position) is not { } d)
             {
-                return;
+                continue;
             }
 
-            if (engine.Attack(melee.Target.Id, BestStand(battle, unit, melee.Positions, level)) is null)
+            if (best is not { } b || (d, length, position.Y, position.X).CompareTo((b.Distance, b.Length, b.Position.Y, b.Position.X)) < 0)
             {
-                return;
+                best = (position, length, d);
             }
         }
 
-        // ADR-188 (f): a besieger does not go to the way in ahead of its side's other walking stacks.
-        if (level >= BattleAiLevel.Sieges && Gathers(battle, engine, unit))
-        {
-            return;
-        }
-
-        if (BreakGate(battle, engine, unit, enemies))
-        {
-            return;
-        }
-
-        // ADR-188 (c): nothing to hit yet: let the enemy come first, once a round.
-        if (level >= BattleAiLevel.HoldBack && WaitsForTheEnemy(battle, unit) && engine.Wait() is null)
-        {
-            return;
-        }
-
-        // In a siege the defenders hold the walls: they fight what reaches them but do not go out (ADR-106). ADR-188 (c): a side that shoots
-        // better keeps its melee stacks with its shooters.
-        // ADR-188 (f): a defender's walking stack blocks an open way in instead.
-        if (level >= BattleAiLevel.Sieges && BlocksWayIn(battle, engine, unit))
-        {
-            return;
-        }
-
-        var holds = (battle.Siege is not null && unit.Side == BattleSide.Defender) || (level >= BattleAiLevel.HoldBack && HoldsGround(battle, unit, enemies));
-        if (enemies.Count > 0 && !holds && Advance(battle, unit, enemies, level) is { } destination && engine.Move(destination) is null)
-        {
-            return;
-        }
-
-        engine.Defend();
+        return best is { } found && found.Distance < below ? found.Position : null;
     }
 
     /// <summary>
@@ -241,13 +349,7 @@ internal static class BattleAi
                 return;
             }
 
-            var gap = unit.Rect.GapTo(nearest.Rect);
-            var closer = BattleGrid.Reachable(battle, unit)
-                .Select(r => (Position: r.Key, Length: r.Value, Gap: unit.RectAt(r.Key).GapTo(nearest.Rect)))
-                .Where(r => r.Gap < gap)
-                .OrderBy(r => r.Gap).ThenBy(r => r.Length).ThenBy(r => r.Position.Y).ThenBy(r => r.Position.X)
-                .Select(r => (CellPosition?)r.Position)
-                .FirstOrDefault();
+            var closer = ClosestPlacement(BattleGrid.Reachable(battle, unit), p => unit.RectAt(p).GapTo(nearest.Rect), below: unit.Rect.GapTo(nearest.Rect));
             if (closer is { } to && engine.Move(to) is null)
             {
                 return;
@@ -261,14 +363,15 @@ internal static class BattleAi
     /// A walking attacker in a siege with no way in to a stack it could fight (ADR-120): it hits the standing gate when it can reach it, else it
     /// walks to the gate's bridge (the moat leaves the gate's rows open).
     /// </summary>
-    private static bool BreakGate(BattleState battle, BattleEngine engine, BattleUnit unit, List<BattleUnit> enemies)
+    private static bool TryBreakGate(Turn turn)
     {
+        var (battle, unit) = (turn.Battle, turn.Unit);
         if (battle.Siege is not { } siege || unit.Creature.MovesFreely || SiegeRules.StructureAttackRefusal(battle, unit, siege.Gate.Id) is not null)
         {
             return false;
         }
 
-        var reachable = enemies.Where(e => !e.InKeep && !e.IsMachine).ToList();
+        var reachable = turn.Enemies.Where(e => !e.InKeep && !e.IsMachine).ToList();
         if (reachable.Count == 0 || BattleGrid.ApproachSteps(battle, unit, reachable).ContainsKey(unit.Position))
         {
             return false; // there is a way in already: walk it
@@ -277,16 +380,15 @@ internal static class BattleAi
         var gate = siege.Gate;
         if (BattleGrid.StructureAttackPositions(battle, unit, gate) is { Count: > 0 } spots)
         {
-            return engine.AttackStructure(gate.Id, spots[0]) is null;
+            return turn.Engine.AttackStructure(gate.Id, spots[0]) is null;
         }
 
         var fearsMoat = SiegeRules.FearsMoat(battle, unit.Side);
-        var closer = BattleGrid.Reachable(battle, unit)
-            .Where(r => !fearsMoat || !siege.InMoat(unit.RectAt(r.Key)))
-            .Select(r => (Position: r.Key, Length: r.Value, Gap: unit.RectAt(r.Key).GapTo(gate.Rect)))
-            .OrderBy(r => r.Gap).ThenBy(r => r.Length).ThenBy(r => r.Position.Y).ThenBy(r => r.Position.X)
-            .First();
-        return closer.Gap < unit.Rect.GapTo(gate.Rect) && engine.Move(closer.Position) is null;
+        var closer = ClosestPlacement(
+            BattleGrid.Reachable(battle, unit),
+            p => !fearsMoat || !siege.InMoat(unit.RectAt(p)) ? unit.RectAt(p).GapTo(gate.Rect) : null,
+            below: unit.Rect.GapTo(gate.Rect));
+        return closer is { } to && turn.Engine.Move(to) is null;
     }
 
     /// <summary>The creature value of the hit points the unit's blow or shot is expected to take off the target.</summary>
@@ -499,18 +601,16 @@ internal static class BattleAi
             var handler = SpellEffectHandlers.For(effect.Kind);
             foreach (var (target, cell) in handler.Aims(battle, side, effect))
             {
-                var drinker = effect.DrainPercent > 0 ? Drinker(battle, side, known, target)
-                    : effect.Modifiers.MartyrPercent > 0 ? Martyr(battle, side, target)
-                    : null;
-                if (BattleMagic.CastRefusal(battle, side, known.Spell.Id, target, cell, drinker?.Id) is not null)
+                var second = handler.ChooseSecond(battle, side, known, target);
+                if (BattleMagic.CastRefusal(battle, side, known.Spell.Id, target, cell, second?.Id) is not null)
                 {
                     continue;
                 }
 
-                var value = handler.Value(new CastContext(battle, side, known, target, cell, drinker?.Id)) + (drinker?.Worth ?? 0);
+                var value = handler.Value(new CastContext(battle, side, known, target, cell, second?.Id)) + (second?.Worth ?? 0);
                 if (value > 0)
                 {
-                    options.Add(new CastOption(value, known.Spell.Id, target, cell, drinker?.Id));
+                    options.Add(new CastOption(value, known.Spell.Id, target, cell, second?.Id));
                 }
             }
         }
@@ -538,9 +638,9 @@ internal static class BattleAi
 
     /// <summary>
     /// What the side has at the end of the next round if the hero casts <paramref name="option"/> now, or nothing (null): a copy of the battle with
-    /// a generator of its own, the cast made, then every turn played by this AI for both sides, the side's hero casting nothing more (so each
-    /// option is one cast against none) and the enemy's casting as usual, without looking ahead; <see cref="Standing"/> of the copy then. The
-    /// copies share the battle's kept searches (<see cref="BattleGrid.ShareSearches"/>), so the ways the others walked are not searched again.
+    /// a generator of its own, the cast made, then every turn played by this AI for both sides (<see cref="TakeTurn"/>, as the game plays a turn,
+    /// but nobody retreats), the side's hero casting nothing more (so each option is one cast against none) and the enemy's casting as usual,
+    /// without looking ahead; <see cref="Standing"/> of the copy then. The copies share the battle's kept searches (<see cref="BattleGrid.ShareSearches"/>), so the ways the others walked are not searched again.
     /// </summary>
     private static long Outlook(BattleState battle, BattleUnit unit, CastOption? option, BattleAiLevel level)
     {
@@ -555,19 +655,7 @@ internal static class BattleAi
         var until = battle.Round + 1;
         for (var turn = 0; turn < LookAheadTurns && copy.Phase == BattlePhase.Fighting && copy.Round <= until && copy.ActiveUnit is { } active; turn++)
         {
-            var engine = new BattleEngine(copy, unheard);
-            if (active.Has(Magic.SpellStatus.Frenzied))
-            {
-                ActFrenzied(copy, engine);
-            }
-            else if (active.Has(Magic.SpellStatus.Confused))
-            {
-                ActConfused(copy, engine);
-            }
-            else
-            {
-                Act(copy, engine, level, mayCast: active.Side != unit.Side, mayLookAhead: false);
-            }
+            TakeTurn(copy, new BattleEngine(copy, unheard), level, mayRetreat: false, mayCast: active.Side != unit.Side, mayLookAhead: false);
         }
 
         return Standing(copy, unit.Side);
@@ -631,11 +719,13 @@ internal static class BattleAi
     /// <summary>
     /// A besieger's walking stack with nothing to hit, still outside the walls, gathers with its side (ADR-188 f): while less than half of the
     /// side's other walking stacks outside the walls (by Fight Value × count) can get within <see cref="GatherGap"/> of the way in on their next
-    /// move, it walks only that near (or defends), instead of reaching the way in, or the gate to break it, alone. True when it acted.
+    /// move, it walks only that near (or defends), instead of reaching the way in, or the gate to break it, alone. From <see cref="BattleAiLevel.Sieges"/>
+    /// on; true when it acted.
     /// </summary>
-    private static bool Gathers(BattleState battle, BattleEngine engine, BattleUnit unit)
+    private static bool TryGather(Turn turn)
     {
-        if (battle.Siege is not { } siege || unit.Side != BattleSide.Attacker || !Walks(unit) || unit.Rect.Right > SiegeRules.WallX)
+        var (battle, engine, unit) = (turn.Battle, turn.Engine, turn.Unit);
+        if (turn.Level < BattleAiLevel.Sieges || battle.Siege is not { } siege || unit.Side != BattleSide.Attacker || !Walks(unit) || unit.Rect.Right > SiegeRules.WallX)
         {
             return false;
         }
@@ -648,14 +738,11 @@ internal static class BattleAi
         }
 
         var fearsMoat = SiegeRules.FearsMoat(battle, unit.Side);
-        var now = unit.Rect.GapTo(wayIn);
-        var spot = reach
-            .Where(r => unit.RectAt(r.Key).GapTo(wayIn) > GatherGap && (!fearsMoat || !siege.InMoat(unit.RectAt(r.Key))))
-            .Select(r => (Position: r.Key, Length: r.Value, Gap: unit.RectAt(r.Key).GapTo(wayIn)))
-            .OrderBy(r => r.Gap).ThenBy(r => r.Length).ThenBy(r => r.Position.Y).ThenBy(r => r.Position.X)
-            .Select(r => ((CellPosition Position, int Gap)?)(r.Position, r.Gap))
-            .FirstOrDefault();
-        if (spot is { } to && to.Gap < now && engine.Move(to.Position) is null)
+        var spot = ClosestPlacement(
+            reach,
+            p => unit.RectAt(p).GapTo(wayIn) is var gap && gap > GatherGap && (!fearsMoat || !siege.InMoat(unit.RectAt(p))) ? gap : null,
+            below: unit.Rect.GapTo(wayIn));
+        if (spot is { } to && engine.Move(to) is null)
         {
             return true;
         }
@@ -688,11 +775,13 @@ internal static class BattleAi
     /// <summary>
     /// A defender's walking stack with nothing to hit blocks an open way in (ADR-188 f): it walks to the reachable placement inside the walls
     /// (it may stand in the gap itself) nearest the breach or broken gate closest to the attackers' walking stacks, so they come in through it
-    /// under the defenders' fire. True when it moved; it stays where it is once it is as near as it gets, and with no way in open.
+    /// under the defenders' fire. From <see cref="BattleAiLevel.Sieges"/> on; true when it moved; it stays where it is once it is as near as it
+    /// gets, and with no way in open.
     /// </summary>
-    private static bool BlocksWayIn(BattleState battle, BattleEngine engine, BattleUnit unit)
+    private static bool TryBlockWayIn(Turn turn)
     {
-        if (battle.Siege is not { } siege || unit.Side != BattleSide.Defender || !Walks(unit))
+        var (battle, unit) = (turn.Battle, turn.Unit);
+        if (turn.Level < BattleAiLevel.Sieges || battle.Siege is not { } siege || unit.Side != BattleSide.Defender || !Walks(unit))
         {
             return false;
         }
@@ -705,44 +794,9 @@ internal static class BattleAi
         }
 
         var gap = open.OrderBy(s => attackers.Min(a => a.Rect.GapTo(s.Rect))).ThenBy(s => s.Id).First().Rect;
-        var now = unit.Rect.GapTo(gap);
-        var best = BattleGrid.Reachable(battle, unit)
-            .Where(r => r.Key.X >= SiegeRules.WallX)
-            .Select(r => (Position: r.Key, Length: r.Value, Gap: unit.RectAt(r.Key).GapTo(gap)))
-            .OrderBy(r => r.Gap).ThenBy(r => r.Length).ThenBy(r => r.Position.Y).ThenBy(r => r.Position.X)
-            .Select(r => ((CellPosition Position, int Gap)?)(r.Position, r.Gap))
-            .FirstOrDefault();
-        return best is { } to && to.Gap < now && engine.Move(to.Position) is null;
+        var best = ClosestPlacement(BattleGrid.Reachable(battle, unit), p => p.X >= SiegeRules.WallX ? unit.RectAt(p).GapTo(gap) : null, below: unit.Rect.GapTo(gap));
+        return best is { } to && turn.Engine.Move(to) is null;
     }
-
-    /// <summary>The own stack a drain (ADR-151) does most for, with what that is worth (the creature value of the health it gives back); null when none gains.</summary>
-    private static (int Id, long Worth)? Drinker(BattleState battle, BattleSide side, KnownSpell known, int? target)
-    {
-        if (target is null)
-        {
-            return null;
-        }
-
-        var effect = known.Effect!;
-        var dealt = BattleMagic.DamagePlan(battle, side, known, target, null).Where(h => h.Unit.Side != side).Sum(h => (long)Math.Min(h.Damage, h.Unit.TotalHealth));
-        var health = BattleMagic.Drained(effect, dealt);
-        return battle.LivingArmyOf(side).Where(u => !u.Has(Magic.SpellStatus.Stasis))
-            .Select(u => (u.Id, Worth: BattleMagic.DrainHeals(effect, u, health) * u.Creature.FightValue / u.Creature.Health))
-            .Where(d => d.Worth > 0)
-            .OrderByDescending(d => d.Worth).ThenBy(d => d.Id)
-            .Select(d => ((int Id, long Worth)?)d)
-            .FirstOrDefault();
-    }
-
-    /// <summary>
-    /// The own stack that takes the blows for the aimed one under Martyrdom (ADR-152, proposal): the other own creature stack with the most health,
-    /// not a copy; it adds nothing to the spell's worth.
-    /// </summary>
-    private static (int Id, long Worth)? Martyr(BattleState battle, BattleSide side, int? target) =>
-        battle.LivingArmyOf(side).Where(u => u.Id != target && !u.IsCopy && !u.Has(Magic.SpellStatus.Stasis))
-            .OrderByDescending(u => u.TotalHealth).ThenBy(u => u.Id)
-            .Select(u => ((int Id, long Worth)?)(u.Id, 0L))
-            .FirstOrDefault();
 
     /// <summary>What a buff or curse is worth a round, in percent of the stack's creature value (ADR-123, proposal).</summary>
     public const int EnchantPercentPerRound = 4;
@@ -766,8 +820,9 @@ internal static class BattleAi
     /// A creature caster's turn (ADR-120): it casts the aim worth most when that beats its own best blow or shot now; a buff goes on the most
     /// valuable own stack it works on when the caster has nothing to hit this turn.
     /// </summary>
-    private static bool CreatureCast(BattleState battle, BattleEngine engine, BattleUnit unit, List<BattleUnit> enemies)
+    private static bool TryCreatureCast(Turn turn)
     {
+        var (battle, engine, unit) = (turn.Battle, turn.Engine, turn.Unit);
         if (BattleMagic.CreatureSpell(battle, unit) is not { Effect: { } effect } known)
         {
             return false;
@@ -775,7 +830,7 @@ internal static class BattleAi
 
         var handler = SpellEffectHandlers.For(effect.Kind);
         var power = BattleMagic.CreatureSpellPower(unit);
-        var own = OwnBest(battle, unit, enemies);
+        var own = OwnBest(battle, unit, turn.Enemies);
         (long Value, int? Target, CellPosition? Cell, bool Found) best = (0, null, null, false);
         foreach (var (target, cell) in Aims(battle, unit.Side, effect))
         {
@@ -831,8 +886,8 @@ internal static class BattleAi
     /// </summary>
     internal static IEnumerable<(int? Target, CellPosition? Cell)> Aims(BattleState battle, BattleSide side, Magic.SpellEffect effect) => effect.Reach switch
     {
-        Magic.SpellReach.Stack => battle.Units
-            .Where(u => effect.EitherSide || (u.Side != side) == effect.IsHostile)
+        Magic.SpellReach.Stack when SpellEffectHandlers.For(effect.Kind) is var handler => battle.Units
+            .Where(u => handler.EitherSide(effect) || (u.Side != side) == handler.IsHostile(effect))
             .Where(u => u.IsAlive || BattleMagic.IsFallen(battle, side, effect, u))
             .OrderBy(u => u.Id).Select(u => ((int?)u.Id, (CellPosition?)null)),
         Magic.SpellReach.Area => battle.LivingUnitsOf(side.Opponent()).OrderBy(u => u.Id)
@@ -855,12 +910,7 @@ internal static class BattleAi
         if (!unit.MovesFreely && battle.Obstacles.Any(o => o.Class == ObstacleClass.Cliff)
             && BattleGrid.ApproachSteps(battle, unit, enemies) is var steps && steps.TryGetValue(unit.Position, out var now))
         {
-            var way = BattleGrid.Reachable(battle, unit)
-                .Where(r => steps.ContainsKey(r.Key))
-                .Select(r => (Position: r.Key, Length: r.Value, Steps: steps[r.Key]))
-                .OrderBy(r => r.Steps).ThenBy(r => r.Length).ThenBy(r => r.Position.Y).ThenBy(r => r.Position.X)
-                .First();
-            return way.Steps < now ? way.Position : null;
+            return ClosestPlacement(BattleGrid.Reachable(battle, unit), p => steps.TryGetValue(p, out var s) ? s : null, below: now);
         }
 
         var shooters = level >= BattleAiLevel.ProtectShooters && unit.Creature.Shots == 0
@@ -869,11 +919,7 @@ internal static class BattleAi
         var nearest = shooters.Count > 0
             ? shooters.OrderByDescending(e => Threat(battle, e)).ThenBy(e => e.Id).First()
             : enemies.OrderBy(e => unit.Rect.GapTo(e.Rect)).ThenBy(e => e.Id).First();
-        var best = BattleGrid.Reachable(battle, unit)
-            .Select(r => (Position: r.Key, Steps: r.Value, Gap: unit.RectAt(r.Key).GapTo(nearest.Rect)))
-            .OrderBy(r => r.Gap).ThenBy(r => r.Steps).ThenBy(r => r.Position.Y).ThenBy(r => r.Position.X)
-            .First();
-        return best.Gap < unit.Rect.GapTo(nearest.Rect) ? best.Position : null;
+        return ClosestPlacement(BattleGrid.Reachable(battle, unit), p => unit.RectAt(p).GapTo(nearest.Rect), below: unit.Rect.GapTo(nearest.Rect));
     }
 
     /// <summary>
@@ -896,20 +942,12 @@ internal static class BattleAi
             // No way in yet: close up to the moat, not into it.
             var nearest = enemies.OrderBy(e => unit.Rect.GapTo(e.Rect)).ThenBy(e => e.Id).First();
             var fearsMoat = SiegeRules.FearsMoat(battle, unit.Side);
-            var closer = BattleGrid.Reachable(battle, unit)
-                .Where(r => !fearsMoat || !battle.Siege!.InMoat(unit.RectAt(r.Key)))
-                .Select(r => (Position: r.Key, Length: r.Value, Gap: unit.RectAt(r.Key).GapTo(nearest.Rect)))
-                .OrderBy(r => r.Gap).ThenBy(r => r.Length).ThenBy(r => r.Position.Y).ThenBy(r => r.Position.X)
-                .Select(r => ((CellPosition Position, int Gap)?)(r.Position, r.Gap))
-                .FirstOrDefault();
-            return closer is { } c && c.Gap < unit.Rect.GapTo(nearest.Rect) ? c.Position : null;
+            return ClosestPlacement(
+                BattleGrid.Reachable(battle, unit),
+                p => !fearsMoat || !battle.Siege!.InMoat(unit.RectAt(p)) ? unit.RectAt(p).GapTo(nearest.Rect) : null,
+                below: unit.Rect.GapTo(nearest.Rect));
         }
 
-        var best = BattleGrid.Reachable(battle, unit)
-            .Where(r => steps.ContainsKey(r.Key))
-            .Select(r => (Position: r.Key, Length: r.Value, Steps: steps[r.Key]))
-            .OrderBy(r => r.Steps).ThenBy(r => r.Length).ThenBy(r => r.Position.Y).ThenBy(r => r.Position.X)
-            .First();
-        return best.Steps < now ? best.Position : null;
+        return ClosestPlacement(BattleGrid.Reachable(battle, unit), p => steps.TryGetValue(p, out var s) ? s : null, below: now);
     }
 }

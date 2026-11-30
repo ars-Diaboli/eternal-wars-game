@@ -82,6 +82,17 @@ public enum SpellTurnAgain
     Attack,
 }
 
+/// <summary>
+/// What a spell is aimed at with a second click after its stack (ADR-151, ADR-152): nothing, the cell a move goes to, or an own stack (a drain's
+/// drinker, a martyr).
+/// </summary>
+public enum SpellSecondAim
+{
+    None,
+    Cell,
+    Stack,
+}
+
 /// <summary>Whose spells a dispel takes off and from whom (ADR-123): <c>own</c> stacks lose the enemy's, <c>enemy</c> stacks lose their own side's, <c>any</c> stack loses every spell.</summary>
 public enum DispelScope
 {
@@ -190,7 +201,19 @@ public sealed record SpellModifiers(
 /// </summary>
 public sealed record ZoneEffect(
     int Enter = 0, int Start = 0, int Leave = 0, int Beside = 0, int Heal = 0, bool BlocksMovement = false, bool BlocksShots = false,
-    bool OwnUndeadPass = false, bool DimsShots = false);
+    bool OwnUndeadPass = false, bool DimsShots = false) : SpellOptions
+{
+    /// <summary>A zone is a square area or a line (with <c>wide</c> only for a line), for at least 1 round, changing only own stacks' Defense.</summary>
+    internal static ZoneEffect Read(SpellEffectReader r)
+    {
+        if (r.Rounds is not > 0 || (r.LineLength > 0) == (r.Area > 0) || r.Ring || r.Column || (r.Wide > 0 && r.LineLength == 0))
+        {
+            throw r.Refused("a zone is 'zone area N|line N [wide W] … rounds N', with at least 1 round");
+        }
+
+        return r.Modifiers != new SpellModifiers(Defense: r.Modifiers.Defense) ? throw r.Refused("a zone changes only the Defense of own stacks in it") : r.Zone;
+    }
+}
 
 /// <summary>
 /// A spell's battle effect at rank I, read from the <c>battle</c> column of <c>spells.csv</c>: <c>damage 35 area 3</c>, <c>heal 40</c>,
@@ -228,26 +251,16 @@ public sealed record ZoneEffect(
 /// its kinds at once, each worth the amount).
 /// </summary>
 public sealed record SpellEffect(
-    SpellEffectKind Kind, int Amount, SpellReach Reach, int AreaSize, SpellFilter Filter, SpellModifiers Modifiers, int? Rounds, int Walls = 0,
-    IReadOnlyList<string>? Creatures = null, bool Rooted = false, int Targets = 1, bool SpareOwn = false)
+    SpellEffectKind Kind, int Amount, SpellReach Reach, int AreaSize, SpellFilter Filter, SpellModifiers Modifiers, int? Rounds)
 {
-    /// <summary>Percent of a damage spell's damage the stacks next to each target take (Smite II).</summary>
-    public int SplashPercent { get; init; }
+    /// <summary>Standing wall sections a siege spell also damages by 1 (Earthquake, ADR-120).</summary>
+    public int Walls { get; init; }
 
-    /// <summary>How many times the damage jumps on to the nearest stack not yet hit, at half the damage before (Chain Lightning).</summary>
-    public int Chain { get; init; }
+    /// <summary>How many stacks a stack spell reaches: the aimed one and the nearest others of its side it works on (ranks II / III, ADR-122).</summary>
+    public int Targets { get; init; } = 1;
 
-    /// <summary>Creature spell resistance and the enemy hero's Spell resistance do not count (Smite III).</summary>
-    public bool Pierce { get; init; }
-
-    /// <summary>The chance in percent that a stack the spell hits loses its next action (Holy Word III, Frost Bolt III).</summary>
-    public int StunPercent { get; init; }
-
-    /// <summary>A stack below this percent of its starting health is destroyed instead of taking the damage (Harvest).</summary>
-    public int ExecutePercent { get; init; }
-
-    /// <summary>The stack also takes this percent of the damage it has dealt in the battle (Call the Debt).</summary>
-    public int DebtPercent { get; init; }
+    /// <summary>An area or field spell (or a chain) leaves the caster's own stacks alone (ADR-122).</summary>
+    public bool SpareOwn { get; init; }
 
     /// <summary>An area without its centre cell: a stack on the centre is not hit (Frost Ring).</summary>
     public bool Ring { get; init; }
@@ -255,112 +268,147 @@ public sealed record SpellEffect(
     /// <summary>The area is <see cref="SpellEffect.AreaSize"/> whole columns of the field (Hellfire).</summary>
     public bool Column { get; init; }
 
-    /// <summary>A revive's creatures stay after the battle (else they are lost again when it ends).</summary>
-    public bool Lasting { get; init; }
-
-    /// <summary>A revive may bring back an own stack destroyed in this battle.</summary>
-    public bool Fallen { get; init; }
-
-    /// <summary>Whose spells a dispel takes off.</summary>
-    public DispelScope Dispels { get; init; }
-
     /// <summary>
     /// The area's height in cells when it is not a square (a zone's <c>line N [wide W]</c>, ADR-149: <see cref="AreaSize"/> is then its width);
     /// 0 for a square.
     /// </summary>
     public int AreaHeight { get; init; }
 
-    /// <summary>What a field zone does (ADR-149); null for every other kind.</summary>
-    public ZoneEffect? Zone { get; init; }
+    /// <summary>
+    /// What the kind holds besides the words every kind shares, typed by kind (<see cref="DamageOptions"/>, <see cref="ZoneEffect"/>, …; null for
+    /// a slay). The properties below read it by name, each with its default for the other kinds.
+    /// </summary>
+    public SpellOptions? Options { get; init; }
 
-    /// <summary>A buff or curse that lasts the stack's next this many turns instead of rounds (ADR-150; Frenzy, Hypnotize); null for rounds.</summary>
-    public int? Turns { get; init; }
+    private DamageOptions? Damage => Options as DamageOptions;
 
-    /// <summary>The most total health a stack may have for a <c>controlled</c> spell to take it (Hypnotize, ADR-150), at Spell Power 0; 0 for none.</summary>
-    public int HealthLimit { get; init; }
+    /// <summary>Percent of a damage spell's damage the stacks next to each target take (Smite II).</summary>
+    public int SplashPercent => Damage?.SplashPercent ?? 0;
 
-    /// <summary>How far a <see cref="SpellEffectKind.Move"/> takes the stack, in cells (straight line, like a flyer's reach); 0 for anywhere on the field.</summary>
-    public int MoveRange { get; init; }
+    /// <summary>How many times the damage jumps on to the nearest stack not yet hit, at half the damage before (Chain Lightning).</summary>
+    public int Chain => Damage?.Chain ?? 0;
 
-    /// <summary>A move only to a cell in shadow: the stack may not land next to an enemy stack (Shadow Step, ADR-151).</summary>
-    public bool Shadow { get; init; }
+    /// <summary>Creature spell resistance and the enemy hero's Spell resistance do not count (Smite III).</summary>
+    public bool Pierce => Damage?.Pierce ?? false;
 
-    /// <summary>What a moved stack that had already taken its turn this round may still do (ADR-151).</summary>
-    public SpellTurnAgain Again { get; init; }
+    /// <summary>The chance in percent that a stack the spell hits loses its next action (Holy Word III, Frost Bolt III).</summary>
+    public int StunPercent => Damage?.StunPercent ?? 0;
+
+    /// <summary>A stack below this percent of its starting health is destroyed instead of taking the damage (Harvest).</summary>
+    public int ExecutePercent => Damage?.ExecutePercent ?? 0;
+
+    /// <summary>The stack also takes this percent of the damage it has dealt in the battle (Call the Debt).</summary>
+    public int DebtPercent => Damage?.DebtPercent ?? 0;
 
     /// <summary>Percent of the damage a damage spell deals that heals an own stack the caster picks (Drain Life, ADR-151); 0 for none.</summary>
-    public int DrainPercent { get; init; }
+    public int DrainPercent => Damage?.DrainPercent ?? 0;
 
     /// <summary>The drained health also revives the picked stack's dead, for good (Drain Life III).</summary>
-    public bool DrainRevives { get; init; }
+    public bool DrainRevives => Damage?.DrainRevives ?? false;
 
-    /// <summary>Hits a copy takes before it vanishes (Mirror Image, ADR-152): 1, or 2 when it survives one hit.</summary>
-    public int CopyHits { get; init; } = 1;
+    /// <summary>The free cells of the area become rubble, a small obstacle, once the damage is dealt (Meteor Shower III, ADR-177).</summary>
+    public bool Rubble => Damage?.Rubble ?? false;
 
-    /// <summary>Defense the martyr gets while it guards the stack (Martyrdom III, ADR-152).</summary>
-    public int MartyrDefense { get; init; }
+    /// <summary>A field or area spell leaves the caster's own demons alone (Ashfall III, ADR-177).</summary>
+    public bool SparesOwnDemons => Damage?.SparesOwnDemons ?? false;
 
-    /// <summary>
-    /// A <c>controlled</c> spell's stack above the health limit is split (Puppet Master III, ADR-152): the creatures within the limit are taken, the
-    /// rest stays on its side.
-    /// </summary>
-    public bool Split { get; init; }
-
-    /// <summary>How often Raise Dead raises a destroyed stack during the battle (ADR-152).</summary>
-    public SpellRises Rises { get; init; }
-
-    /// <summary>A sacrifice gives the hero 1 mana for this much health lost (Blood Price, ADR-152).</summary>
-    public int HealthPerMana { get; init; }
+    /// <summary>The percent of the damage the caster's own stacks take (Hellfire III, ADR-177); 100 for all of it.</summary>
+    public int OwnPercent => Damage?.OwnPercent ?? 100;
 
     /// <summary>Healing also takes the enemy's spells off the stack (Heal II, ADR-177).</summary>
-    public bool Cures { get; init; }
+    public bool Cures => (Options as HealOptions)?.Cures ?? false;
 
     /// <summary>
     /// Healing beyond the top creature's wounds revives the stack's dead, for good, up to this percent of the creatures it lost (Heal III, ADR-177);
     /// 0 for none.
     /// </summary>
-    public int RevivePercent { get; init; }
+    public int RevivePercent => (Options as HealOptions)?.RevivePercent ?? 0;
 
-    /// <summary>The free cells of the area become rubble, a small obstacle, once the damage is dealt (Meteor Shower III, ADR-177).</summary>
-    public bool Rubble { get; init; }
+    /// <summary>A buff or curse that lasts the stack's next this many turns instead of rounds (ADR-150; Frenzy, Hypnotize); null for rounds.</summary>
+    public int? Turns => (Options as EnchantOptions)?.Turns;
 
-    /// <summary>A field or area spell leaves the caster's own demons alone (Ashfall III, ADR-177).</summary>
-    public bool SparesOwnDemons { get; init; }
+    /// <summary>Defense the martyr gets while it guards the stack (Martyrdom III, ADR-152).</summary>
+    public int MartyrDefense => (Options as BuffOptions)?.MartyrDefense ?? 0;
 
-    /// <summary>The percent of the damage the caster's own stacks take (Hellfire III, ADR-177); 100 for all of it.</summary>
-    public int OwnPercent { get; init; } = 100;
-
-    /// <summary>The summoned creatures join the hero's army after a won battle, as far as its slots allow (Summon Demons III, ADR-177).</summary>
-    public bool Stays { get; init; }
-
-    /// <summary>How many of the summon's kinds one cast calls, each worth the amount (Bind Elemental III, ADR-177).</summary>
-    public int Kinds { get; init; } = 1;
-
-    /// <summary>Spell Power the enemy hero loses for the rest of the battle, once a cast (Unravel III, ADR-177).</summary>
-    public int SapPower { get; init; }
-
-    /// <summary>Percent of the hero's mana cost given back when every spell a dispel took off was the enemy's (Dispel III, ADR-177).</summary>
-    public int RefundPercent { get; init; }
+    /// <summary>The most total health a stack may have for a <c>controlled</c> spell to take it (Hypnotize, ADR-150), at Spell Power 0; 0 for none.</summary>
+    public int HealthLimit => (Options as CurseOptions)?.HealthLimit ?? 0;
 
     /// <summary>
-    /// Whether the spell is aimed with a second click after its stack: the cell a move goes to, the own stack a drain heals (ADR-151), the own stack
-    /// that takes the blows (Martyrdom, ADR-152).
+    /// A <c>controlled</c> spell's stack above the health limit is split (Puppet Master III, ADR-152): the creatures within the limit are taken, the
+    /// rest stays on its side.
     /// </summary>
-    public bool TwoClicks => Kind == SpellEffectKind.Move || DrainPercent > 0 || Modifiers.MartyrPercent > 0;
+    public bool Split => (Options as CurseOptions)?.Split ?? false;
+
+    /// <summary>The creatures a summon calls, by id; null for the other kinds (<see cref="Summons"/> is empty for them).</summary>
+    public IReadOnlyList<string>? Creatures => (Options as SummonOptions)?.Creatures;
+
+    /// <summary>The summoned creatures never move.</summary>
+    public bool Rooted => (Options as SummonOptions)?.Rooted ?? false;
+
+    /// <summary>The summoned creatures join the hero's army after a won battle, as far as its slots allow (Summon Demons III, ADR-177).</summary>
+    public bool Stays => (Options as SummonOptions)?.Stays ?? false;
+
+    /// <summary>How many of the summon's kinds one cast calls, each worth the amount (Bind Elemental III, ADR-177).</summary>
+    public int Kinds => (Options as SummonOptions)?.Kinds ?? 1;
+
+    /// <summary>A revive's creatures stay after the battle (else they are lost again when it ends).</summary>
+    public bool Lasting => (Options as ReviveOptions)?.Lasting ?? false;
+
+    /// <summary>A revive may bring back an own stack destroyed in this battle.</summary>
+    public bool Fallen => (Options as ReviveOptions)?.Fallen ?? false;
+
+    /// <summary>Whose spells a dispel takes off.</summary>
+    public DispelScope Dispels => (Options as DispelOptions)?.Dispels ?? DispelScope.Any;
+
+    /// <summary>Spell Power the enemy hero loses for the rest of the battle, once a cast (Unravel III, ADR-177).</summary>
+    public int SapPower => (Options as DispelOptions)?.SapPower ?? 0;
+
+    /// <summary>Percent of the hero's mana cost given back when every spell a dispel took off was the enemy's (Dispel III, ADR-177).</summary>
+    public int RefundPercent => (Options as DispelOptions)?.RefundPercent ?? 0;
+
+    /// <summary>What a field zone does (ADR-149); null for every other kind.</summary>
+    public ZoneEffect? Zone => Options as ZoneEffect;
+
+    /// <summary>How far a <see cref="SpellEffectKind.Move"/> takes the stack, in cells (straight line, like a flyer's reach); 0 for anywhere on the field.</summary>
+    public int MoveRange => (Options as MoveOptions)?.Range ?? 0;
+
+    /// <summary>A move only to a cell in shadow: the stack may not land next to an enemy stack (Shadow Step, ADR-151).</summary>
+    public bool Shadow => (Options as MoveOptions)?.Shadow ?? false;
+
+    /// <summary>What a moved stack that had already taken its turn this round may still do (ADR-151).</summary>
+    public SpellTurnAgain Again => (Options as MoveOptions)?.Again ?? SpellTurnAgain.None;
+
+    /// <summary>Hits a copy takes before it vanishes (Mirror Image, ADR-152): 1, or 2 when it survives one hit.</summary>
+    public int CopyHits => (Options as CopyOptions)?.Hits ?? 1;
+
+    /// <summary>How often Raise Dead raises a destroyed stack during the battle (ADR-152).</summary>
+    public SpellRises Rises => (Options as RaiseOptions)?.Rises ?? SpellRises.None;
+
+    /// <summary>A sacrifice gives the hero 1 mana for this much health lost (Blood Price, ADR-152).</summary>
+    public int HealthPerMana => (Options as SacrificeOptions)?.HealthPerMana ?? 0;
+
+    /// <summary>
+    /// What the spell is aimed at with a second click after its stack: the cell a move goes to, the own stack a drain heals (ADR-151), the own stack
+    /// that takes the blows (Martyrdom, ADR-152); its kind's handler says (<see cref="Battles.Spells.ISpellEffectHandler.SecondAim"/>).
+    /// </summary>
+    public SpellSecondAim SecondAim => Battles.Spells.SpellEffectHandlers.For(Kind).SecondAim(this);
+
+    /// <summary>Whether the spell is aimed with a second click after its stack (<see cref="SecondAim"/>).</summary>
+    public bool TwoClicks => SecondAim != SpellSecondAim.None;
 
     /// <summary>The second aim is an own stack (a drain's drinker, a martyr), not a cell.</summary>
-    public bool SecondIsStack => DrainPercent > 0 || Modifiers.MartyrPercent > 0;
+    public bool SecondIsStack => SecondAim == SpellSecondAim.Stack;
 
     /// <summary>
     /// Damage, curses, kills, the enemy's dispel and field zones work on the enemy (damage to the whole field or an area hits own stacks too; a zone
     /// may also hurt own stacks); healing, revives, buffs and the own dispel on own stacks; <see cref="EitherSide"/> spells on any stack. Creature
-    /// spell resistance and the army's immunities count against hostile spells.
+    /// spell resistance and the army's immunities count against hostile spells. Its kind's handler says
+    /// (<see cref="Battles.Spells.ISpellEffectHandler.IsHostile"/>).
     /// </summary>
-    public bool IsHostile => Kind is SpellEffectKind.Damage or SpellEffectKind.Curse or SpellEffectKind.Slay or SpellEffectKind.Zone
-                             || (Kind == SpellEffectKind.Dispel && Dispels == DispelScope.Enemy);
+    public bool IsHostile => Battles.Spells.SpellEffectHandlers.For(Kind).IsHostile(this);
 
-    /// <summary>A spell aimed at a stack of either side (Dispel).</summary>
-    public bool EitherSide => Kind == SpellEffectKind.Dispel && Dispels == DispelScope.Any;
+    /// <summary>A spell aimed at a stack of either side (Dispel); its kind's handler says (<see cref="Battles.Spells.ISpellEffectHandler.EitherSide"/>).</summary>
+    public bool EitherSide => Battles.Spells.SpellEffectHandlers.For(Kind).EitherSide(this);
 
     /// <summary>The creatures a summon calls, by id (empty for other spells).</summary>
     public IReadOnlyList<string> Summons => Creatures ?? [];

@@ -16,6 +16,12 @@ internal sealed class DispelHandler : StackByStackHandler
 
     public override bool PassesStasis => true;
 
+    /// <summary>The enemy's dispel (Unravel) is aimed at enemy stacks, the own one (Purge) at own stacks.</summary>
+    public override bool IsHostile(SpellEffect effect) => effect.Dispels == DispelScope.Enemy;
+
+    /// <summary>A dispel of every spell (Dispel) is aimed at a stack of either side.</summary>
+    public override bool EitherSide(SpellEffect effect) => effect.Dispels == DispelScope.Any;
+
     public override string? AimRefusal(CastContext cast, BattleUnit unit) =>
         BattleMagic.Dispelled(cast.Side, cast.Effect, unit).Count == 0 && Heals(cast, unit) == 0
             ? $"{unit.Creature.Name} has no spells {cast.Known.Spell.Name} takes off."
