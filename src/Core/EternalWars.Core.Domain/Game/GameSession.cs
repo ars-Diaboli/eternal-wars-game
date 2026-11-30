@@ -75,6 +75,8 @@ public sealed class GameSession
         Battles = new BattleService(State, Bus, Armies, Progression, Artifacts, Economy, townVisits, boxes);
         Guards = new GuardService(State, Bus, Battles);
         Towns = new TownService(State, Bus, Economy, townVisits, recruits);
+        TownArmies = new TownArmyService(State, Bus, Economy);
+        TownCalendar = new TownCalendar(State, Bus, townVisits);
         Caravans = new CaravanService(State, Bus, Economy);
         Grail = new GrailService(objects, Artifacts);
         Interactions = new MapObjectInteractionService(objects, Battles, Guards, Progression, Artifacts, Grail, townVisits, recruits);
@@ -104,11 +106,11 @@ public sealed class GameSession
         }
 
         Turns = new TurnService(State, Bus, DecidingBattles, Days,
-            [MapEvents, Progression, Movement, new ManaRestoration(State, Bus), Towns, Caravans, Economy, Guards, ObjectLifecycle]);
+            [MapEvents, Progression, Movement, new ManaRestoration(State, Bus), TownCalendar, Caravans, Economy, Guards, ObjectLifecycle]);
 
         AdventureCommandHandlers.Register(_handlers, Movement, Turns, Guards, Progression, Armies, AdventureMagic, Grail, new HeroDismissalService(State, Bus));
         ObjectCommandHandlers.Register(_handlers, ObjectDecisions, ObjectShops, MapEvents);
-        TownCommandHandlers.Register(_handlers, Towns, Caravans, Economy);
+        TownCommandHandlers.Register(_handlers, Towns, TownArmies, Caravans, Economy);
         ArtifactCommandHandlers.Register(_handlers, Artifacts, Armies);
         BattleCommandHandlers.Register(_handlers, Battles);
         _handlers.Add<HandToComputerCommand>(c =>
@@ -248,6 +250,10 @@ public sealed class GameSession
 
     internal TownService Towns { get; }
 
+    internal TownArmyService TownArmies { get; }
+
+    internal TownCalendar TownCalendar { get; }
+
     internal CaravanService Caravans { get; }
 
     private Magic.AdventureMagicService AdventureMagic { get; }
@@ -288,7 +294,7 @@ public sealed class GameSession
         Artifacts.RollUnsetPickups();
         ObjectLifecycle.PreparePrisons();
         ObjectLifecycle.PrepareObjects();
-        Towns.DrawGuilds();
+        TownCalendar.DrawGuilds();
         Turns.StartGame();
         _playTest.RevealOnStart();
         Settle();

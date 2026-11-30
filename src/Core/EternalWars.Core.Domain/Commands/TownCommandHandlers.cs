@@ -6,14 +6,14 @@ namespace EternalWars.Core.Domain.Commands;
 /// <summary>The towns' commands: building, recruiting, the garrison, governors, caravans and the marketplace.</summary>
 internal static class TownCommandHandlers
 {
-    internal static void Register(CommandHandlers handlers, TownService towns, CaravanService caravans, EconomyService economy)
+    internal static void Register(CommandHandlers handlers, TownService towns, TownArmyService armies, CaravanService caravans, EconomyService economy)
     {
         handlers.Add<BuildCommand>(c => towns.Build(c.Player, c.Town, c.Building));
         handlers.Add<BuildDwellingCommand>(c => towns.BuildDwelling(c.Player, c.Town, c.Line));
-        handlers.Add<RecruitCommand>(c => towns.Recruit(c.Player, c.Town, c.Creature, c.Count, c.Hero));
-        handlers.Add<UpgradeStackCommand>(c => towns.UpgradeStack(c.Player, c.Town, c.Army, c.Slot));
-        handlers.Add<TransformCreaturesCommand>(c => towns.Transform(c.Player, c.Town, c.Orders));
-        handlers.Add<MoveTownStackCommand>(c => towns.MoveStack(c.Player, c.Town, c.From, c.FromSlot, c.To, c.ToSlot, c.Count));
+        handlers.Add<RecruitCommand>(c => armies.Recruit(c.Player, c.Town, c.Creature, c.Count, c.Hero));
+        handlers.Add<UpgradeStackCommand>(c => armies.UpgradeStack(c.Player, c.Town, c.Army, c.Slot));
+        handlers.Add<TransformCreaturesCommand>(c => armies.Transform(c.Player, c.Town, c.Orders));
+        handlers.Add<MoveTownStackCommand>(c => armies.MoveStack(c.Player, c.Town, c.From, c.FromSlot, c.To, c.ToSlot, c.Count));
         handlers.Add<HireHeroCommand>(c => towns.HireHero(c.Player, c.Town, c.Hero));
         handlers.Add<AppointGovernorCommand>(c => towns.AppointGovernor(c.Player, c.Town, c.Hero));
         handlers.Add<DismissGovernorCommand>(c => towns.DismissGovernor(c.Player, c.Town));
@@ -22,8 +22,8 @@ internal static class TownCommandHandlers
         handlers.Add<EnterGarrisonCommand>(c => towns.EnterGarrison(c.Player, c.Town));
         handlers.Add<LeaveGarrisonCommand>(c => towns.LeaveGarrison(c.Player, c.Town));
         handlers.Add<SwapTownHeroesCommand>(c => towns.SwapHeroes(c.Player, c.Town));
-        handlers.Add<RecruitManyCommand>(c => towns.RecruitMany(c.Player, c.Town, c.Orders));
-        handlers.Add<UpgradeAllCommand>(c => towns.UpgradeAll(c.Player, c.Town));
+        handlers.Add<RecruitManyCommand>(c => armies.RecruitMany(c.Player, c.Town, c.Orders));
+        handlers.Add<UpgradeAllCommand>(c => armies.UpgradeAll(c.Player, c.Town));
         handlers.Add<RenameTownCommand>(c => towns.Rename(c.Player, c.Town, c.Name));
 
         handlers.Add<OrderCaravanCommand>(c => caravans.Order(c.Player, c.Town, c.Dwelling, c.Count));
