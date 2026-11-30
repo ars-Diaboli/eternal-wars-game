@@ -1,3 +1,4 @@
+using System.Globalization;
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Battles;
@@ -552,11 +553,24 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
     private IEnumerable<Target> Targets(Hero hero)
     {
         WorkCounters.TargetList();
+        var trace = AiTargetTrace.Sink;
+        trace?.Invoke(string.Create(CultureInfo.InvariantCulture,
+            $"day {_state.Date.AbsoluteDay} {_state.CurrentPlayer.Id} hero {hero.Id} at {hero.Position} movement {hero.MovementPoints}/{hero.MaxMovementPoints} power {_ai.ArmyPower(hero.Army)}"));
         foreach (var target in ListTargets(hero))
         {
             WorkCounters.Target();
+            trace?.Invoke(Traced(target));
             yield return target;
         }
+    }
+
+    /// <summary>A target as a line of <see cref="AiTargetTrace"/>: the values exact (round-trip), so two traces compare equal only when the lists are.</summary>
+    private string Traced(Target t)
+    {
+        var what = _state.ObjectCellAt(t.Position)?.Object is { } o ? $"{o.Kind} #{o.Id.Value}" : _state.HeroAt(t.Position) is { } h ? $"hero {h.Id}" : "tile";
+        var opponent = t.Opponent is { } army ? string.Join(",", army.Stacks.Select(s => $"{s.Stack.Count}x{s.Stack.Creature}")) : "-";
+        return string.Create(CultureInfo.InvariantCulture,
+            $"  {t.Position} {what} value {t.Value:R} vs {opponent} a{t.OpponentAttack} d{t.OpponentDefense} loss {t.MaxLoss:R} siege {t.Siege?.ToString() ?? "-"}{(t.Later ? " later" : string.Empty)}");
     }
 
     private IEnumerable<Target> ListTargets(Hero hero)
