@@ -22,6 +22,7 @@ public sealed class MapObjectInteractionService
     private readonly GrailService _grail;
     private readonly TownVisitService _towns;
     private readonly MapObjectRewardVisits _rewards;
+    private readonly MapEvents.MapEventService _mapEvents;
     private Dictionary<Type, Action<Hero, MapObject>>? _visitRules;
 
     internal MapObjectInteractionService(
@@ -32,7 +33,8 @@ public sealed class MapObjectInteractionService
         ArtifactService artifacts,
         GrailService grail,
         TownVisitService towns,
-        HeroRecruitment recruits)
+        HeroRecruitment recruits,
+        MapEvents.MapEventService mapEvents)
     {
         _context = context;
         _battles = battles;
@@ -40,6 +42,7 @@ public sealed class MapObjectInteractionService
         _recruits = recruits;
         _grail = grail;
         _towns = towns;
+        _mapEvents = mapEvents;
         _rewards = new MapObjectRewardVisits(context, battles, progression, artifacts);
     }
 
@@ -100,9 +103,7 @@ public sealed class MapObjectInteractionService
         [typeof(MapTavern)] = Nothing,
         [typeof(MapGarrison)] = On<MapGarrison>(VisitGarrison),
         [typeof(PandorasBox)] = On<PandorasBox>(_rewards.OpenBox),
-
-        // The move runs the quest (MapEventService.VisitQuest), not the visit.
-        [typeof(QuestSite)] = Nothing,
+        [typeof(QuestSite)] = On<QuestSite>(_mapEvents.VisitQuest),
     };
 
     private static readonly Action<Hero, MapObject> Nothing = (_, _) => { };

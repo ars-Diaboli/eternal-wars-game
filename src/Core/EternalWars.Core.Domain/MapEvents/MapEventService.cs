@@ -140,13 +140,13 @@ public sealed class MapEventService(
     void Turns.ITurnPhaseParticipant.OpenTurn(PlayerId player) => StartTurn(player);
 
     /// <summary>
-    /// A hero visits a quest object (EVT-5): a Seer's Hut it entered, a Quest Guard it bumped into, a Quest Gate it may not pass, or a gate it
+    /// A hero visits a quest object (EVT-5), the visit rule of <see cref="QuestSite"/> (<see cref="MapObjectInteractionService.Visit"/>, which has
+    /// published <see cref="MapObjectVisited"/>): a Seer's Hut it entered, a Quest Guard it bumped into, a Quest Gate it may not pass, or a gate it
     /// walks through. Not meeting the stage shows its proposal (later visits: its progress) and writes the player's quest log; meeting it asks
     /// whether to complete it (a computer player takes the first answer). A gate's passage only marks the quest done in the log.
     /// </summary>
     internal void VisitQuest(Hero hero, QuestSite site)
     {
-        Events.Publish(new MapObjectVisited(hero.Id, site.Id));
         if (QuestRules.Current(State, site) is not var (quest, stage))
         {
             Events.Publish(new MapObjectFoundEmpty(hero.Id, site.Id));

@@ -79,11 +79,11 @@ public sealed class GameSession
         TownCalendar = new TownCalendar(State, Bus, townVisits);
         Caravans = new CaravanService(State, Bus, Economy);
         Grail = new GrailService(objects, Artifacts);
-        Interactions = new MapObjectInteractionService(objects, Battles, Guards, Progression, Artifacts, Grail, townVisits, recruits);
+        MapEvents = new MapEventService(objects, Progression, Artifacts, Battles, townVisits, recruits);
+        Interactions = new MapObjectInteractionService(objects, Battles, Guards, Progression, Artifacts, Grail, townVisits, recruits, MapEvents);
         ObjectDecisions = new ObjectDecisionService(objects, Battles, Progression, Artifacts, townVisits, boxes);
         ObjectShops = new ObjectShopService(objects, Progression, Artifacts, recruits);
         ObjectLifecycle = new ObjectLifecycleService(objects, Artifacts);
-        MapEvents = new MapEventService(objects, Progression, Artifacts, Battles, townVisits, recruits);
         if (!followsHost)
         {
             MapEvents.SubscribeTo(Bus);
