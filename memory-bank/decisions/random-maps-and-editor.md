@@ -1492,7 +1492,7 @@ rule, map file or save changes.
   The clutter takes 165–280 ms to build in all (the first build and every rebuild while painting). The default timing (256 × 256,
   13956 scenery pieces, 75920 clutter pieces) meets every budget: open 2.1–2.4 s, painting 72–81 fps.
 - **Art prompts for the owner's review**: the nine large scenery kinds (18 rows of `scenery.csv`) in
-  [environment-prompts.md](../../docs/content/prompts/environment-prompts.md#large-scenery-for-the-owners-review), each with its footprint, its
+  [large-scenery.md](../../docs/content/prompts/environment/large-scenery.md), each with its footprint, its
   families and a proposed height; the ground clutter's `flowers`, `reeds` and `bones` beside `tufts` and `pebbles` under Scatter debris.
 - Tests: `GroundClutterTests` (the same pieces every time, within the tile, each terrain's share and kinds, none on water, rock, roads,
   rivers or objects, a repaint keeps the places).

@@ -260,6 +260,10 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Road, river and environment prompts as one ready block a strip, a model or a material (ADR-426)
 - [x] The roads and rivers as textured strips along their links, the owner's seven strips and seven joints in (ADR-428)
 - [x] Scenery drawn as its models by ground family, the nearest family standing in; the owner's 24 rocks and 8 dead trees in (ADR-429)
+- [x] Environment prompts one file a category in `environment/`; walkable ground clutter prompts, the five shared pieces and three or
+      four of each terrain's own (ADR-441)
+- [ ] The ground clutter's models in the view: the five shared pieces in place of the placeholder shapes, each terrain's own pieces
+      among its kinds in `GroundClutter.Look` (ADR-441's proposal, once the models are generated)
 - [ ] The rest of that art: Swamp Bestiary's 20 hero portraits, the bridges, the scenery but the rocks and dead trees, obstacles, debris and materials
       (ADR-245, ADR-426, ADR-428, ADR-429); then the views that use them, and views for the art already drawn: the creature
       backdrops and the screen backgrounds (hero, kingdom, tavern, marketplace, loading, victory, defeat, battle result)

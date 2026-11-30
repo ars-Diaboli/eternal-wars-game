@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-11-29.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-11-30.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,11 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Environment prompts split, ground clutter prompts (ADR-441, 2026-11-30): [environment-prompts.md](../docs/content/prompts/environment-prompts.md)
+  keeps the shared rules and indexes one file a category in `environment/` (blocks moved word for word);
+  [ground-clutter.md](../docs/content/prompts/environment/ground-clutter.md) has its own style, size sentences and `CLUTTER-NEG`, the
+  five shared pieces (`clutter_<id>.glb`) and 54 terrain pieces (`clutter_<terrain>_<piece>.glb`). The view still draws the
+  placeholder shapes; using the terrain pieces is a roadmap item.
 - Code health plan, Phase 2 done (ADR-440, 2026-11-30): object memory re-reads only what changed (full refreshes 481 → 1 in a fogged
   game), battle searches kept by their key and shared with the look-ahead (spell battles 27–39 % faster), the generator's flags grid
   and incremental treasure stage (256² stages about 4 s), the LAN feed by dirty pieces (2–3×), the town screen and minimap by parts,

@@ -152,6 +152,7 @@
 | [433](#adr-433-heroes-shown-by-their-portraits-a-table-of-the-towns-heroes-on-the-new-game-screen-the-army-rows-frames-the-town-bar-two-rows-tall-owner-adr-225-adr-294-adr-407-2026-11-29) | Heroes shown by their portraits: a table of the town's heroes on the new-game screen, the army rows' frames, the town bar two rows tall (owner, ADR-225, ADR-294, ADR-407, 2026-11-29) | implemented |
 | [435](#adr-435-stats-shown-as-their-icons-the-towns-quick-buttons-greyed-until-their-building-stands-owner-adr-154-adr-294-adr-314-2026-11-29) | Stats shown as their icons; the town's quick buttons greyed until their building stands (owner, ADR-154, ADR-294, ADR-314, 2026-11-29) | implemented |
 | [437](#adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30) | Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30) | implemented |
+| [441](#adr-441-environment-prompts-one-file-a-category-walkable-ground-clutter-prompts-per-terrain-owner-adr-425-adr-426-2026-11-30) | Environment prompts one file a category; walkable ground clutter prompts per terrain (owner, ADR-425, ADR-426, 2026-11-30) | accepted |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2422,3 +2423,22 @@ other rows keep their boxes. With the dead trees (4,500–19,000 triangles a pie
   longer (3.4–4.4 against 2.9–3.1 s, over the 3 s budget). Fewer triangles and shared materials (one atlas a group) would win it back.
 - **Known**: the mercury flasks' glass uses `KHR_materials_transmission`, which Godot's importer leaves out: the flasks draw opaque white.
   The editor's object browser still shows the boxes' thumbnails.
+
+
+### ADR-441: Environment prompts one file a category; walkable ground clutter prompts per terrain (owner, ADR-425, ADR-426, 2026-11-30)
+**Status**: accepted (2026-11-30); changes ADR-426 for the ground clutter. Built: the prompt files. The terrain pieces are prompts only:
+the view still places ADR-425's five kinds as placeholder shapes.
+
+- **Owner**: prompts for walkable terrain clutter; the scenery prompts split by category, the one file having grown too large (2450
+  lines, 220 blocks).
+- **Split**: `environment-prompts.md` keeps what every block shares (files, use, negatives, families, output, after generating); the
+  blocks moved word for word into `environment/` (rocks, plants, water and ground, ruins and bones, large scenery, battle obstacles,
+  ground clutter, scatter props, materials), as the creature portraits are split by faction.
+- **Ground clutter apart from scenery**: its own style sentences (part of the ground, never an obstacle or an item to pick up), four size
+  sentences (within 0.3 × 0.3 units, so `GroundClutter`'s spread and largest size keep a piece on its tile; 0.08 / 0.2 / 0.3 / 0.5 tall)
+  and `CLUTTER-NEG` (no gold, gems, crystals or glow: resources and treasure are objects). 50–300 triangles, no shadows, no front.
+- **Pieces**: the five shared kinds keep their subjects and the tint (now `clutter_<id>.glb`, were `scatter_<id>.glb`); each of the 16
+  walkable terrains with clutter gets three or four pieces of its own in its natural colour, made for its texture's look
+  (`clutter_<terrain>_<piece>.glb`, 54 in all), stones only where the texture has them.
+- **Proposed, not built**: a terrain's pieces join its kinds in `GroundClutter.Look`, taking most of the shared pieces' share there (the
+  pebbles above all on the stone-free grounds); models in `models/clutter/`.
