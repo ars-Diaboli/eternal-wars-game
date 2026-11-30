@@ -86,6 +86,74 @@ public class GameStateIndexTests
     }
 
     [Fact]
+    public void AMovedObject_IsFoundAtItsNewCells_AndNotAtItsOldOnes()
+    {
+        var state = Create("..........", "..........", "..........");
+        var chest = Add<TreasureChest>(state, BuiltInMapObjects.TreasureChest, 1, 1);
+        var monster = Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 8, 1);
+        var order = state.Objects.ToList();
+
+        state.MoveObject(chest, new MapPosition(4, 2));
+        Assert.Equal(new MapPosition(4, 2), chest.Position);
+        Assert.Null(state.ObjectCellAt(new MapPosition(1, 1)));
+        Assert.Same(chest, state.ObjectCellAt(new MapPosition(4, 2))?.Object);
+        Assert.Equal(order, state.Objects); // it keeps its place in the order
+        AssertObjectsMatchScan(state);
+
+        // A moved guard guards the tiles around its new cell, and no longer those around its old one.
+        state.MoveObject(monster, new MapPosition(1, 0));
+        Assert.Null(state.ObjectCellAt(new MapPosition(8, 1)));
+        Assert.Same(monster, state.ObjectCellAt(new MapPosition(1, 0))?.Object);
+        Assert.False(state.IsGuarded(new MapPosition(7, 1)));
+        Assert.Empty(state.GuardsOf(new MapPosition(9, 2)));
+        Assert.True(state.IsGuarded(new MapPosition(0, 1)));
+        Assert.Equal([monster], state.GuardsOf(new MapPosition(2, 1)));
+        AssertGuardsMatchScan(state);
+    }
+
+    [Fact]
+    public void ObjectsMovedTogether_MayTakeEachOthersCells_AndARefusedMoveChangesNothing()
+    {
+        var state = Create("..........", "..........", "..........");
+        var first = Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 2, 1);
+        var second = Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 3, 1);
+        var chest = Add<TreasureChest>(state, BuiltInMapObjects.TreasureChest, 6, 1);
+
+        // Both one tile east: the first takes the second's old cell.
+        state.MoveObjects([new ObjectMove(first, new MapPosition(3, 1)), new ObjectMove(second, new MapPosition(4, 1))]);
+        Assert.Same(first, state.ObjectCellAt(new MapPosition(3, 1))?.Object);
+        Assert.Same(second, state.ObjectCellAt(new MapPosition(4, 1))?.Object);
+        Assert.Null(state.ObjectCellAt(new MapPosition(2, 1)));
+        AssertGuardsMatchScan(state);
+
+        // Onto an object that stays, off the map, or two onto one cell: refused, everything where it was.
+        Assert.Throws<ArgumentException>(() => state.MoveObject(first, chest.Position));
+        Assert.Throws<ArgumentException>(() => state.MoveObject(first, new MapPosition(10, 1)));
+        Assert.Throws<ArgumentException>(
+            () => state.MoveObjects([new ObjectMove(first, new MapPosition(0, 0)), new ObjectMove(second, new MapPosition(0, 0))]));
+        Assert.Equal((new MapPosition(3, 1), new MapPosition(4, 1)), (first.Position, second.Position));
+        Assert.Same(first, state.ObjectCellAt(new MapPosition(3, 1))?.Object);
+        Assert.Null(state.ObjectCellAt(new MapPosition(0, 0)));
+        AssertGuardsMatchScan(state);
+    }
+
+    [Fact]
+    public void ATurnedSceneryPiece_TakesItsTurnedCells()
+    {
+        var state = Create(new string('.', 10), new string('.', 10), new string('.', 10), new string('.', 10), new string('.', 10));
+        var wall = new Scenery(new MapObjectId(50), MapObjectCatalog.Default.Get("scenery.wall.h3"), new MapPosition(2, 2));
+        state.AddObject(wall);
+        var lying = wall.OccupiedCells().Select(c => c.Position).ToHashSet();
+
+        state.MoveObjects([new ObjectMove(wall, new MapPosition(3, 1), new Orientation(1))]);
+        var turned = wall.OccupiedCells().Select(c => c.Position).ToHashSet();
+        Assert.Equal(new Orientation(1), wall.Orientation);
+        Assert.NotEqual(lying, turned);
+        Assert.All(turned, p => Assert.Same(wall, state.ObjectCellAt(p)?.Object));
+        Assert.All(lying.Except(turned), p => Assert.Null(state.ObjectCellAt(p)));
+    }
+
+    [Fact]
     public void GarrisonHeroes_AreFoundByTownId_UntilTheirTownGoes()
     {
         var state = Create(new string('.', 20), new string('.', 20), new string('.', 20), new string('.', 20), new string('.', 20),

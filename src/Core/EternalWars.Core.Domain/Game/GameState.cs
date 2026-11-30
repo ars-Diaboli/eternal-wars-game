@@ -24,22 +24,14 @@ public sealed class GameState
 
     private readonly List<Player> _players;
     private readonly List<Hero> _heroes = [];
-    private readonly Dictionary<HeroId, Hero> _heroById = [];
     private readonly List<Hero> _retiredHeroes = [];
     private int _highestHeroId;
     private readonly List<MapObject> _objects = [];
-    private readonly Dictionary<MapObjectId, MapObject> _objectById = [];
     private readonly List<Towns.Caravan> _caravans = [];
     private int _highestCaravanId;
-    private readonly Dictionary<MapPosition, (MapObject Object, FootprintCell Cell)> _objectCells = [];
 
-    // Indexes (lookups the pathfinder makes for every tile it expands). Rebuilt or kept up to date by the mutators below; never part of the state.
-    private readonly Dictionary<MapPosition, Hero> _heroAt = [];
-    private long _heroAtMoves = -1; // HeroMoves.Count when _heroAt was built; -1 = rebuild
-    private int[] _guards; // per tile: monster cells on its eight neighbours
-    private readonly Dictionary<Type, object> _objectsOfType = []; // T -> read-only list of T, in Objects order
-    private readonly Dictionary<Type, object> _objectsOfTypeById = []; // T -> read-only list of T, lowest id first
-    private List<IFlaggable>? _flaggables;
+    // The lookups the pathfinder makes for every tile it expands (ADR-451), kept up to date by the mutators below; never part of the state.
+    private readonly MapIndex _index;
 
     public GameState(
         AdventureMap map,
@@ -69,7 +61,7 @@ public sealed class GameState
         Random = new GameRandom(Options.Seed);
         Fog = new FogOfWar(map, Options.FogMode) { Reach = (player, position) => !Rules.Tournament || TournamentRules.Reaches(this, player, position) };
         MapEvents = new MapEventState(TurnSlots.Shared.Events, () => Slot.Events);
-        _guards = new int[map.Levels * map.Width * map.Height];
+        _index = new MapIndex(map, _objects, _heroes, HeroMoves);
         _players = players.ToList();
         if (_players.Count is 0 or > MaxPlayers)
         {
@@ -262,7 +254,7 @@ public sealed class GameState
     /// <summary>The question waiting for <paramref name="player"/>'s answer: a battle's while it fights it, else one asked of it; null for none.</summary>
     public PendingDecision? DecisionFor(PlayerId player) => TurnSlots.DecisionFor(player);
 
-    private PlayerId? HeroOwner(HeroId hero) => (_heroById.GetValueOrDefault(hero) ?? GarrisonHero(hero))?.Owner;
+    private PlayerId? HeroOwner(HeroId hero) => FindHero(hero)?.Owner;
 
     /// <summary>
     /// The people whose turns are open at once on a simultaneous day (MP-2, ADR-197), in player order; empty on a day played turn by turn and
@@ -316,10 +308,10 @@ public sealed class GameState
     public Hero GetHero(HeroId id) => FindHero(id) ?? throw new CommandRefusedException($"Unknown hero {id}.");
 
     /// <summary>A hero on the map or in a town's garrison; null when there is none (a hero defeated and gone).</summary>
-    public Hero? FindHero(HeroId id) => _heroById.GetValueOrDefault(id) ?? GarrisonHero(id);
+    public Hero? FindHero(HeroId id) => _index.HeroById(id) ?? GarrisonHero(id);
 
     /// <summary>The hero on the map with the id (not one in a town's garrison, ADR-112), or null.</summary>
-    public Hero? MapHero(HeroId id) => _heroById.GetValueOrDefault(id);
+    public Hero? MapHero(HeroId id) => _index.HeroById(id);
 
     private Hero? GarrisonHero(HeroId id)
     {
@@ -344,7 +336,7 @@ public sealed class GameState
     private IReadOnlyList<Towns.Town> TownsById => ObjectsById<Towns.Town>();
 
     /// <summary>The objects that can fly a flag (towns, mines, dwellings, providers, garrisons), in map order (cached until one is added or removed).</summary>
-    internal IReadOnlyList<IFlaggable> Flaggables => _flaggables ??= [.. _objects.OfType<IFlaggable>()];
+    internal IReadOnlyList<IFlaggable> Flaggables => _index.Flaggables;
 
     /// <summary>Every hero of the player: on the map, then in garrisons (income, mana, movement and statuses count them all, ADR-112).</summary>
     public IEnumerable<Hero> AllHeroesOf(PlayerId owner) => HeroesOf(owner).Concat(GarrisonHeroes.Where(h => h.Owner == owner));
@@ -398,23 +390,7 @@ public sealed class GameState
     public long HeroMoveCount => HeroMoves.Count;
 
     /// <summary>The hero on the tile (the first in <see cref="Heroes"/> should two share it), or null.</summary>
-    public Hero? HeroAt(MapPosition position)
-    {
-        if (_heroAtMoves != HeroMoves.Count)
-        {
-            // One of this game's heroes moved, or one joined or left: index the heroes again (the first hero on a tile wins).
-            var moves = HeroMoves.Count;
-            _heroAt.Clear();
-            foreach (var hero in _heroes)
-            {
-                _heroAt.TryAdd(hero.Position, hero);
-            }
-
-            _heroAtMoves = moves;
-        }
-
-        return _heroAt.GetValueOrDefault(position);
-    }
+    public Hero? HeroAt(MapPosition position) => _index.HeroAt(position);
 
     /// <summary>Whether <paramref name="viewer"/> currently sees <paramref name="hero"/> (own heroes always; Veil III hides a hero from afar).</summary>
     public bool CanSee(PlayerId viewer, Hero hero) =>
@@ -601,63 +577,15 @@ public sealed class GameState
     /// Monsters guarding <paramref name="position"/>: those on one of its eight neighbours (the monster's own tile
     /// is its entrance, not a guarded tile). Lowest id first.
     /// </summary>
-    public IEnumerable<MonsterGuard> GuardsOf(MapPosition position) =>
-        !IsGuarded(position)
-            ? []
-            : DirectionExtensions.All
-                .Select(d => ObjectCellAt(position.Step(d)))
-                .Select(c => c?.Object)
-                .OfType<MonsterGuard>()
-                .OrderBy(m => m.Id.Value);
+    public IEnumerable<MonsterGuard> GuardsOf(MapPosition position) => _index.GuardsOf(position);
 
     /// <summary>Whether a monster guards <paramref name="position"/> (<see cref="GuardsOf"/> is not empty); a lookup, it allocates nothing.</summary>
-    public bool IsGuarded(MapPosition position) => Map.Contains(position) && _guards[TileIndex(position)] > 0;
-
-    private int TileIndex(MapPosition position) => (((position.Level * Map.Height) + position.Y) * Map.Width) + position.X;
-
-    /// <summary>Counts a monster's cells on (+1) or off (-1) the tiles around them.</summary>
-    private void CountGuards(MapObject mapObject, int delta)
-    {
-        if (mapObject is not MonsterGuard)
-        {
-            return;
-        }
-
-        foreach (var (cell, _) in mapObject.OccupiedCells())
-        {
-            foreach (var direction in DirectionExtensions.All)
-            {
-                if (cell.Step(direction) is var tile && Map.Contains(tile))
-                {
-                    _guards[TileIndex(tile)] += delta;
-                }
-            }
-        }
-    }
-
-    /// <summary>Forgets the cached object lists the object belongs to (it was added or removed).</summary>
-    private void ForgetObjectLists(MapObject mapObject)
-    {
-        foreach (var type in _objectsOfType.Keys.Where(t => t.IsInstanceOfType(mapObject)).ToList())
-        {
-            _objectsOfType.Remove(type);
-        }
-
-        foreach (var type in _objectsOfTypeById.Keys.Where(t => t.IsInstanceOfType(mapObject)).ToList())
-        {
-            _objectsOfTypeById.Remove(type);
-        }
-
-        if (mapObject is IFlaggable)
-        {
-            _flaggables = null;
-        }
-    }
+    public bool IsGuarded(MapPosition position) => _index.IsGuarded(position);
 
     /// <summary>The map object; an unknown id refuses the command that names it (<see cref="CommandRefusedException"/>).</summary>
     public MapObject GetObject(MapObjectId id) => FindObject(id) ?? throw new CommandRefusedException($"Unknown map object {id}.");
 
-    public MapObject? FindObject(MapObjectId id) => _objectById.GetValueOrDefault(id);
+    public MapObject? FindObject(MapObjectId id) => _index.ObjectById(id);
 
     /// <summary>Where a gate delivers heroes, or null if it is unlinked or its link dangles.</summary>
     public MapPosition? TeleportDestination(MapObject gate) =>
@@ -690,36 +618,17 @@ public sealed class GameState
 
     /// <summary>The objects of type <typeparamref name="T"/> (subtypes included), in <see cref="Objects"/> order; cached until one is added or removed.</summary>
     public IEnumerable<T> ObjectsOf<T>()
-        where T : MapObject
-    {
-        if (!_objectsOfType.TryGetValue(typeof(T), out var list))
-        {
-            list = _objects.OfType<T>().ToList().AsReadOnly();
-            _objectsOfType[typeof(T)] = list;
-        }
-
-        return (IReadOnlyList<T>)list;
-    }
+        where T : MapObject => _index.OfType<T>();
 
     /// <summary>
     /// The objects of type <typeparamref name="T"/> (subtypes included), lowest id first: the order the daily and weekly rules walk them in;
     /// cached until one is added or removed. A loop that adds or removes objects walks a copy.
     /// </summary>
     public IReadOnlyList<T> ObjectsById<T>()
-        where T : MapObject
-    {
-        if (!_objectsOfTypeById.TryGetValue(typeof(T), out var list))
-        {
-            list = _objects.OfType<T>().OrderBy(o => o.Id.Value).ToList().AsReadOnly();
-            _objectsOfTypeById[typeof(T)] = list;
-        }
-
-        return (IReadOnlyList<T>)list;
-    }
+        where T : MapObject => _index.OfTypeById<T>();
 
     /// <summary>The object occupying <paramref name="position"/> (blocked or visit cell), if any.</summary>
-    public (MapObject Object, FootprintCell Cell)? ObjectCellAt(MapPosition position) =>
-        _objectCells.TryGetValue(position, out var cell) ? cell : null;
+    public (MapObject Object, FootprintCell Cell)? ObjectCellAt(MapPosition position) => _index.CellAt(position);
 
     /// <summary>An id never used before in this game, also not by a hero that has since left it (hired heroes).</summary>
     internal HeroId NextUnusedHeroId() => new(Math.Max(_highestHeroId, _heroes.Count == 0 ? 0 : _heroes.Max(h => h.Id.Value)) + 1);
@@ -748,14 +657,13 @@ public sealed class GameState
     /// </summary>
     internal void AddHero(Hero hero, int? index = null)
     {
-        if (!_heroById.TryAdd(hero.Id, hero))
+        if (!_index.TryAddHero(hero))
         {
             throw new ArgumentException($"Duplicate hero id {hero.Id}.", nameof(hero));
         }
 
         _heroes.Insert(index ?? _heroes.Count, hero);
         hero.MoveCounter = HeroMoves;
-        _heroAtMoves = -1;
         hero.JoinedGame = this;
         _highestHeroId = Math.Max(_highestHeroId, hero.Id.Value);
     }
@@ -779,32 +687,30 @@ public sealed class GameState
 
         Map.TakeFrom(contents);
         Fog.Forget();
-        _guards = new int[Map.Levels * Map.Width * Map.Height];
-        _objectCells.Clear();
-        foreach (var mapObject in _objects)
-        {
-            mapObject.Position = mapObject.Position.Offset(dx, dy);
-            foreach (var (position, cell) in mapObject.OccupiedCells())
-            {
-                _objectCells[position] = (mapObject, cell);
-            }
-
-            CountGuards(mapObject, +1);
-        }
-
+        _index.Reframe(dx, dy);
         foreach (var hero in _heroes.Concat(GarrisonHeroes))
         {
             hero.Position = hero.Position.Offset(dx, dy);
         }
 
-        _heroAtMoves = -1;
+        _index.ForgetHeroPlaces();
 
         bool InFrame(MapPosition position) =>
             position.X + dx >= 0 && position.X + dx < contents.Width && position.Y + dy >= 0 && position.Y + dy < contents.Height;
     }
 
+    /// <summary>
+    /// The one way an object on the map changes its place (ADR-451; the editor's move and turn): the objects move together, each to its place, a
+    /// scenery piece lying as given, their cells and the tiles they guard with them. Refused, with nothing changed, when a cell would be off the
+    /// map or on an object that stays; what moves along is not in the way. The objects keep their places in <see cref="Objects"/>.
+    /// </summary>
+    internal void MoveObjects(IReadOnlyCollection<ObjectMove> moves) => _index.Move(moves);
+
+    /// <summary>Moves one object to <paramref name="to"/> (<see cref="MoveObjects"/>).</summary>
+    internal void MoveObject(MapObject mapObject, MapPosition to) => MoveObjects([new ObjectMove(mapObject, to)]);
+
     /// <summary>Rebuilds the tile → hero lookup on its next use: a hero's place was written past <see cref="Hero.Position"/>'s setter.</summary>
-    internal void ForgetHeroPlaces() => _heroAtMoves = -1;
+    internal void ForgetHeroPlaces() => _index.ForgetHeroPlaces();
 
     /// <summary>Removes the hero; returns where it was in <see cref="Heroes"/>, or -1 when it was not there.</summary>
     internal int RemoveHero(Hero hero)
@@ -813,8 +719,7 @@ public sealed class GameState
         if (index >= 0)
         {
             _heroes.RemoveAt(index);
-            _heroById.Remove(hero.Id);
-            _heroAtMoves = -1;
+            _index.RemoveHero(hero);
         }
 
         return index;
@@ -829,33 +734,14 @@ public sealed class GameState
     /// <summary>Adds the object at the end of <see cref="Objects"/>, or at <paramref name="index"/> (an undone removal puts it back where it was).</summary>
     internal void AddObject(MapObject mapObject, int? index = null)
     {
-        if (_objectById.ContainsKey(mapObject.Id))
+        if (_index.HasObject(mapObject.Id))
         {
             throw new ArgumentException($"Duplicate object id {mapObject.Id}.", nameof(mapObject));
         }
 
-        foreach (var (position, _) in mapObject.OccupiedCells())
-        {
-            if (!Map.Contains(position))
-            {
-                throw new ArgumentException($"{mapObject} does not fit on the map.", nameof(mapObject));
-            }
-
-            if (_objectCells.ContainsKey(position))
-            {
-                throw new ArgumentException($"{mapObject} overlaps another object at {position}.", nameof(mapObject));
-            }
-        }
-
+        _index.CheckFits(mapObject);
         _objects.Insert(index ?? _objects.Count, mapObject);
-        _objectById.Add(mapObject.Id, mapObject);
-        foreach (var (position, cell) in mapObject.OccupiedCells())
-        {
-            _objectCells[position] = (mapObject, cell);
-        }
-
-        CountGuards(mapObject, +1);
-        ForgetObjectLists(mapObject);
+        _index.AddObject(mapObject);
         Memory.ObjectAdded(mapObject.Id);
     }
 
@@ -869,15 +755,7 @@ public sealed class GameState
         }
 
         _objects.RemoveAt(index);
-        _objectById.Remove(mapObject.Id);
-
-        foreach (var (position, _) in mapObject.OccupiedCells())
-        {
-            _objectCells.Remove(position);
-        }
-
-        CountGuards(mapObject, -1);
-        ForgetObjectLists(mapObject);
+        _index.RemoveObject(mapObject);
         Memory.ObjectRemoved(mapObject.Id);
         return index;
     }

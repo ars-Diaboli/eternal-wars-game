@@ -71,11 +71,17 @@ public abstract class MapObject
     /// <summary>The object as the editor and the map events name it: its name, else "the (definition) at x, y".</summary>
     public string Label => Name ?? $"the {Definition.Name} at {VisitPosition.X}, {VisitPosition.Y}";
 
-    /// <summary>Set only while the object is off the game's cell index (the editor's move takes it out, moves it and puts it back).</summary>
-    public MapPosition Position { get; internal set; }
+    /// <summary>The object's top-left tile; it changes only through the game's map index, which moves the object's cells with it (ADR-451).</summary>
+    public MapPosition Position { get; private set; }
 
     /// <summary>The object's shape as it lies on the map: the definition's, turned for scenery that has an <see cref="Orientation"/> (ADR-252).</summary>
     public virtual Footprint Footprint => Definition.Footprint;
+
+    /// <summary>
+    /// The object's new place (and a scenery piece's way of lying, null keeps it), given by <paramref name="index"/> alone while the object is
+    /// off its cells (<see cref="MapIndex.Move"/>, ADR-451): only the game's index has one to give.
+    /// </summary>
+    internal virtual void Relocate(MapPosition position, Orientation? orientation, MapIndex index) => Position = position;
 
     public MapPosition VisitPosition => Position.Offset(Footprint.VisitOffset.Dx, Footprint.VisitOffset.Dy);
 

@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
@@ -99,20 +100,15 @@ internal sealed class MapMover(EditorContext context)
     {
         var moved = new List<IEvent>();
 
-        // All off the map's index first (the last in the order first, so the places of the others hold), then back in at the new cells.
+        // Together, through the map's index (ADR-451); told of in the scenario's order.
         var indexes = Indexes(objects);
-        var places = objects
+        var ordered = objects
             .Select(o => (Object: o, Index: indexes.TryGetValue(o, out var index) ? index : throw new InvalidOperationException($"{o} is not on the map.")))
-            .OrderByDescending(p => p.Index)
+            .OrderBy(p => p.Index)
+            .Select(p => (p.Object, From: p.Object.Position))
             .ToList();
-        places.ForEach(p => Scenario.RemoveObject(p.Object));
-        foreach (var (mapObject, index) in Enumerable.Reverse(places))
-        {
-            var from = mapObject.Position;
-            mapObject.Position = from.Offset(dx, dy);
-            Scenario.AddObject(mapObject, index);
-            moved.Add(new MapObjectMoved(mapObject.Id, from, mapObject.Position));
-        }
+        Scenario.MoveObjects([.. ordered.Select(p => new ObjectMove(p.Object, p.From.Offset(dx, dy)))]);
+        moved.AddRange(ordered.Select(p => new MapObjectMoved(p.Object.Id, p.From, p.Object.Position)));
 
         foreach (var hero in heroes)
         {
