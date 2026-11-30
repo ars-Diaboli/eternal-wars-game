@@ -1,6 +1,5 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Commands;
-using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Towns;
@@ -71,12 +70,8 @@ internal sealed class TownArmiesSection : TownSection
     /// <summary>The armies' stacks, and the heroes coming and going.</summary>
     protected override void Subscribe(RefreshScheduler refresh, IEventSubscriber events) =>
         OnHeroPresence(refresh, events)
-            .On<GarrisonChanged>(events)
-            .On<ArmyChanged>(events)
-            .On<CreaturesRecruited>(events)
-            .On<StackUpgraded>(events)
-            .On<CreaturesTransformed>(events)
-            .On<ResourcesChanged>(events); // the upgrade badges' prices
+            .OnArmies(events, Panel)
+            .OnTreasury(events, Panel); // the upgrade badges' prices
 
     /// <summary>The row across from <paramref name="which"/>, which its stacks are sent to: none while no own hero visits.</summary>
     private static OtherArmy? Across(GameState state, Town town, TownArmy which)

@@ -2,7 +2,9 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -23,20 +25,28 @@ public partial class TownScreenPanel
     /// <summary>The selected tile of the Hall: a building's id, or a dwelling's plot id (<see cref="TownOverview.DwellingPlot"/>).</summary>
     private string? _hallSelected;
 
+    /// <summary>The open Hall's tiles, so a selection changes in place; null while the Hall is not open.</summary>
+    private HallView? _hall;
+
+    /// <summary>
+    /// The Hall's events beside the whole screen's (the buildings, the governor's discount, the day's building): the owner's resources, what
+    /// each tile and the card show as lacking.
+    /// </summary>
+    private void HallEvents(RefreshScheduler refresh, IEventSubscriber events) => refresh.OnTreasury(events, this);
+
     private void FillHall(Town town, VBoxContainer body, VBoxContainer footer)
     {
         var state = State;
         var catalog = TownRules.Buildings(state, town);
         var nodes = BuildingTree.For(state, town).ToDictionary(n => n.Building.Value);
-        var tiles = new Dictionary<string, BuildingTile>(StringComparer.Ordinal);
+        var hall = new HallView(footer, nodes);
+        var tiles = hall.Tiles;
         var requires = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         var links = new HallLinks();
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
-        var choice = _hallSelected is { } chosen && TownRules.Lines(state, town).FirstOrDefault(l => TownOverview.DwellingPlot(l.Id) == chosen) is { } line
-            ? BuildingTree.DwellingChoices(state, town).FirstOrDefault(c => c.Line == line)
-            : null;
-        var closing = choice?.ClosedLines.Select(l => TownOverview.DwellingPlot(l.Id)).ToHashSet(StringComparer.Ordinal) ?? [];
+        var choice = HallChoice(town, _hallSelected);
+        hall.Closing = Closing(choice);
 
         BuildingTile Tile(BuildingNode node)
         {
@@ -52,13 +62,18 @@ public partial class TownScreenPanel
         BuildingTile Track(BuildingTile tile, string key)
         {
             tiles[key] = tile;
-            tile.Pressed += () =>
+            hall.Tooltips[key] = tile.TooltipText;
+            tile.Pressed += () => SelectHall(key);
+            tile.MouseEntered += () =>
             {
-                _hallSelected = key;
-                FillWindow(town);
+                hall.Hovered = key;
+                hall.Light(key);
             };
-            tile.MouseEntered += () => Light(key);
-            tile.MouseExited += () => Light(null);
+            tile.MouseExited += () =>
+            {
+                hall.Hovered = null;
+                hall.Light(null);
+            };
             if (key == _hallSelected)
             {
                 tile.ToggleMode = true;
@@ -82,7 +97,7 @@ public partial class TownScreenPanel
                 }
 
                 column.AddChild(growth);
-                column.AddChild(DwellingBlock(town, Track, closing));
+                column.AddChild(DwellingBlock(town, Track));
             }
             else
             {
@@ -108,7 +123,7 @@ public partial class TownScreenPanel
 
         links.Links = [.. requires.SelectMany(r => r.Value.Select(from => (tiles[from], tiles[r.Key])))];
 
-        void Light(string? key)
+        hall.Light = key =>
         {
             var chain = new HashSet<string>(StringComparer.Ordinal);
             void Walk(string k)
@@ -126,27 +141,109 @@ public partial class TownScreenPanel
 
             foreach (var (k, tile) in tiles)
             {
-                tile.Modulate = key is null || chain.Contains(k) ? closing.Contains(k) ? ClosingTint : Colors.White : new Color(1, 1, 1, 0.4f);
+                tile.Modulate = key is null || chain.Contains(k) ? hall.Closing.Contains(k) ? ClosingTint : Colors.White : new Color(1, 1, 1, 0.4f);
             }
 
             links.Lit = key is null ? null : chain;
             links.QueueRedraw();
-        }
+        };
 
-        foreach (var key in closing.Where(tiles.ContainsKey))
+        foreach (var key in hall.Closing.Where(tiles.ContainsKey))
         {
-            CrossOut(tiles[key]);
+            MarkClosing(hall, key);
         }
 
         // The card stays in sight below the tiles, which scroll.
         footer.AddChild(new HSeparator());
-        footer.AddChild(DetailCard(town, nodes, choice));
+        hall.Card = DetailCard(town, nodes, choice);
+        footer.AddChild(hall.Card);
+        _hall = hall;
+    }
+
+    /// <summary>
+    /// Selects a tile of the open Hall in place: the tile pressed, the lines a dwelling would close crossed through, the lit chain under the
+    /// pointer, and the detail card; the tiles and their scroll stay.
+    /// </summary>
+    private void SelectHall(string? key)
+    {
+        if (_hall is not { } hall || _window is null || Current is not { } town)
+        {
+            return;
+        }
+
+        var previous = _hallSelected;
+        _hallSelected = key;
+        if (previous is { } was && was != key && hall.Tiles.TryGetValue(was, out var unselected))
+        {
+            unselected.ButtonPressed = false;
+            unselected.ToggleMode = false;
+        }
+
+        if (key is { } now && hall.Tiles.TryGetValue(now, out var selected))
+        {
+            selected.ToggleMode = true;
+            selected.ButtonPressed = true; // again when the pressed tile was clicked (its toggle let go)
+        }
+
+        var choice = HallChoice(town, key);
+        var closing = Closing(choice);
+        foreach (var open in hall.Closing.Where(k => !closing.Contains(k) && hall.Tiles.ContainsKey(k)))
+        {
+            Reopen(hall, open);
+        }
+
+        foreach (var shut in closing.Where(k => !hall.Closing.Contains(k) && hall.Tiles.ContainsKey(k)))
+        {
+            MarkClosing(hall, shut);
+        }
+
+        hall.Closing = closing;
+        hall.Light(hall.Hovered);
+        var index = hall.Card?.GetIndex() ?? hall.Footer.GetChildCount();
+        if (hall.Card is not null)
+        {
+            Discard(hall.Card);
+        }
+
+        hall.Card = DetailCard(town, hall.Nodes, choice);
+        hall.Footer.AddChild(hall.Card);
+        hall.Footer.MoveChild(hall.Card, index);
+        FocusOrder.Chain(FocusOrder.Focusable(_window));
+    }
+
+    /// <summary>The 7-of-9 choice the selected tile makes, when it is a dwelling: the lines building it would close.</summary>
+    private DwellingChoice? HallChoice(Town town, string? key) =>
+        key is { } chosen && TownRules.Lines(State, town).FirstOrDefault(l => TownOverview.DwellingPlot(l.Id) == chosen) is { } line
+            ? BuildingTree.DwellingChoices(State, town).FirstOrDefault(c => c.Line == line)
+            : null;
+
+    private static HashSet<string> Closing(DwellingChoice? choice) =>
+        choice?.ClosedLines.Select(l => TownOverview.DwellingPlot(l.Id)).ToHashSet(StringComparer.Ordinal) ?? new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>A line the selected dwelling would close: its tile crossed through, the warning in its tooltip.</summary>
+    private static void MarkClosing(HallView hall, string key)
+    {
+        var tile = hall.Tiles[key];
+        tile.TooltipText = hall.Tooltips[key] + "\nBuilding the selected dwelling closes this line for good.";
+        hall.Crosses[key] = CrossOut(tile);
+    }
+
+    /// <summary>A line no longer closed by the selection: its tile as it was.</summary>
+    private static void Reopen(HallView hall, string key)
+    {
+        var tile = hall.Tiles[key];
+        tile.TooltipText = hall.Tooltips[key];
+        tile.Modulate = Colors.White;
+        if (hall.Crosses.Remove(key, out var cross))
+        {
+            cross.QueueFree();
+        }
     }
 
     private static readonly Color ClosingTint = new(1f, 0.55f, 0.5f, 0.85f);
 
     /// <summary>The 7-of-9 block: a column per tier with its two dwellings one above the other (the tier-5 line alone).</summary>
-    private Control DwellingBlock(Town town, Func<BuildingTile, string, BuildingTile> track, HashSet<string> closing)
+    private Control DwellingBlock(Town town, Func<BuildingTile, string, BuildingTile> track)
     {
         var state = State;
         var tiers = TownRules.Lines(state, town).GroupBy(l => l.Tier).OrderBy(g => g.Key).Select(g => g.ToList()).ToList();
@@ -172,11 +269,6 @@ public partial class TownScreenPanel
                 var level = town.DwellingLevel(line.Id);
                 var key = TownOverview.DwellingPlot(line.Id);
                 var tooltip = TileTooltip(status, TownRules.CheckDwelling(state, town, line.Id));
-                if (closing.Contains(key))
-                {
-                    tooltip += "\nBuilding the selected dwelling closes this line for good.";
-                }
-
                 var tile = new BuildingTile(line.Name, next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
                     next is null ? null : TownRules.BuildCost(state, town, next), Treasury, tooltip) { CustomMinimumSize = HallTileSize };
                 var dwelling = line;
@@ -188,8 +280,8 @@ public partial class TownScreenPanel
         return block;
     }
 
-    /// <summary>A crossed-through tile: a line the selected dwelling would close.</summary>
-    private static void CrossOut(BuildingTile tile)
+    /// <summary>A crossed-through tile: a line the selected dwelling would close. The cross, which goes when the selection changes.</summary>
+    private static Label CrossOut(BuildingTile tile)
     {
         tile.Modulate = ClosingTint;
         var cross = new Label
@@ -203,6 +295,7 @@ public partial class TownScreenPanel
         cross.AddThemeColorOverride("font_color", new Color(0.9f, 0.2f, 0.2f, 0.8f));
         tile.AddChild(cross);
         cross.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        return cross;
     }
 
     /// <summary>The detail card of the selected tile: the next level, its cost, requirements, what it gives, the refusal and Build.</summary>
@@ -258,11 +351,7 @@ public partial class TownScreenPanel
                         : TownRules.Buildings(state, town).Get(requirement.Building, requirement.Level).Name;
                     var link = new Button { Text = $"{(met ? "✓" : "✗")} {name}", Flat = true, Disabled = target is null };
                     link.AddThemeColorOverride("font_color", met ? UiTheme.TextComplete : UiTheme.TextRefusal);
-                    link.Pressed += () =>
-                    {
-                        _hallSelected = target;
-                        FillWindow(town);
-                    };
+                    link.Pressed += () => SelectHall(target);
                     needs.AddChild(link);
                 }
 
@@ -354,6 +443,33 @@ public partial class TownScreenPanel
         BuildingKind.Dwelling => $"Dwellings ({TownRules.MaxDwellings} of 9)",
         _ => "Unique",
     };
+}
+
+/// <summary>The open Hall's tiles by key, so its selection changes in place: the tooltips before a closing note, the crosses, the card.</summary>
+internal sealed class HallView(VBoxContainer footer, IReadOnlyDictionary<string, BuildingNode> nodes)
+{
+    /// <summary>The box under the tiles' scroll that holds the card.</summary>
+    public VBoxContainer Footer => footer;
+
+    public IReadOnlyDictionary<string, BuildingNode> Nodes => nodes;
+
+    public Dictionary<string, BuildingTile> Tiles { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The tiles' own tooltips, without the note of a line the selection would close.</summary>
+    public Dictionary<string, string> Tooltips { get; } = new(StringComparer.Ordinal);
+
+    public Dictionary<string, Label> Crosses { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The lines the selected dwelling would close.</summary>
+    public HashSet<string> Closing { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>The tile under the pointer, whose chain of requirements is lit.</summary>
+    public string? Hovered { get; set; }
+
+    /// <summary>Lights a tile's chain of requirements and dims the rest (null: none lit).</summary>
+    public Action<string?> Light { get; set; } = _ => { };
+
+    public Control? Card { get; set; }
 }
 
 /// <summary>The Hall's requirement links (ADR-296): a line from each required tile to the tile needing it, drawn behind the tiles; a lit chain in bright bronze.</summary>

@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Towns;
@@ -94,6 +95,18 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private WindowFrame? _window;
     private CreatureId? _dwelling;
     private TownScene3D? _scene;
+    private TownSection _header = null!;
+    private TownSection _noticesPart = null!;
+    private TownSection _stripPart = null!;
+    private TownSection _townButtons = null!;
+
+    /// <summary>The open window as a part (ADR-223): its own events while it is open; null while none is.</summary>
+    private TownSection? _windowPart;
+
+    /// <summary>The open window's scroll, kept while the window is open so a rebuild keeps its place, and the box it scrolls.</summary>
+    private ScrollContainer? _windowScroll;
+
+    private VBoxContainer? _windowBody;
 
     public TownScreenPanel()
     {
@@ -196,41 +209,34 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             }
         };
 
+        // What the screen shows at all (the town and its owner, a decision over it, the turn) and what nearly every part reads (the town's
+        // buildings, the governor's discount): the whole screen. Each part below rebuilds alone on its own events (ADR-223).
+        var events = session.Events;
         new RefreshScheduler(this, Refresh)
-            .On<TownOwnerChanged>(session.Events)
-            .On<DecisionRequested>(session.Events)
-            .On<DecisionResolved>(session.Events)
-            .On<TurnStarted>(session.Events)
-            .On<TownBuilt>(session.Events)
-            .On<DwellingBuilt>(session.Events)
-            .On<TownBuildingDowngraded>(session.Events)
-            .On<TownRenamed>(session.Events)
-            .On<GovernorChanged>(session.Events)
-            .On<ResourcesChanged>(session.Events)
-            .On<CreaturesRecruited>(session.Events)
-            .On<CreaturesRecruitedMany>(session.Events)
-            .On<StackUpgraded>(session.Events)
-            .On<StackDismissed>(session.Events)
-            .On<CreaturesTransformed>(session.Events)
-            .On<TownCreaturesGrew>(session.Events)
-            .On<HeroMoved>(session.Events)
-            .On<HeroEnteredGarrison>(session.Events)
-            .On<HeroLeftGarrison>(session.Events)
-            .On<HeroHired>(session.Events)
-            .On<HeroDismissed>(session.Events)
-            .On<HeroTeleported>(session.Events)
-            .On<WarMachineBought>(session.Events)
-            .On<SpellBookBought>(session.Events)
-            .On<CaravanDispatched>(session.Events)
-            .On<CaravanArrived>(session.Events)
-            .On<CaravanReturned>(session.Events)
-            .On<CaravanLost>(session.Events)
-            .On<ProviderStockChanged>(session.Events)
-            .On<DwellingCreaturesGrew>(session.Events)
-            .On<SpellsLearned>(session.Events)
-            .On<WarcriesLearned>(session.Events)
-            .On<GarrisonChanged>(session.Events)
-            .On<ArmyChanged>(session.Events);
+            .On<TownOwnerChanged>(events, e => e.Town == _town)
+            .On<DecisionRequested>(events)
+            .On<DecisionResolved>(events)
+            .On<TurnStarted>(events)
+            .On<TownBuilt>(events, e => e.Town == _town)
+            .On<DwellingBuilt>(events, e => e.Town == _town)
+            .On<TownBuildingDowngraded>(events, e => e.Town == _town)
+            .On<GovernorChanged>(events, e => e.Town == _town);
+        _header = new TownScreenPart(this, _title, ShowHeader, (refresh, all) => refresh.On<TownRenamed>(all, e => this.IsShown(e.Town)));
+        _noticesPart = new TownScreenPart(this, _notices, town => ShowNotices(town, TownOverview.Of(State, town)), (refresh, all) => refresh
+            .On<CaravanDispatched>(all, e => this.IsShown(e.Destination))
+            .On<CaravanArrived>(all, e => this.IsShown(e.Destination))
+            .On<CaravanLost>(all, e => this.IsShown(e.Destination))
+            .On<CaravanReturned>(all)); // it names only where it went back to
+        _stripPart = new TownScreenPart(this, _strip, ShowStrip, (refresh, all) => refresh.On<HeroHired>(all).On<HeroDismissed>(all)); // the tavern's next hire
+        _townButtons = new TownScreenPart(this, _upgradeAll, ShowTownButtons, (refresh, all) => refresh
+            .OnHeroPresence(all, this)
+            .OnArmies(all, this)
+            .OnTreasury(all, this));
+        foreach (var part in new TownSection[] { _header, _noticesPart, _stripPart, _townButtons })
+        {
+            part.Watch(events);
+        }
+
         _armies.Watch(session.Events);
         this.SubscribeWhileInTree<SpellsLearned>(session.Events, e =>
         {
@@ -328,10 +334,25 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _scene?.Hover(null); // the window covers the building that was under the pointer
         // As large as the main area allows, the painting showing around it.
         var room = _windowHost.Size - new Vector2(UiSpacing.ScreenEdge * 8, UiSpacing.ScreenEdge * 4);
-        _window = new WindowFrame(Title(town, window), UiFrames.Accent(town.TownType)) { CustomMinimumSize = room.Max(new Vector2(1040, 560)) };
+        var frame = new WindowFrame(Title(town, window), UiFrames.Accent(town.TownType)) { CustomMinimumSize = room.Max(new Vector2(1040, 560)) };
+        _window = frame;
         _window.CloseRequested += CloseWindow;
+        _windowScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _windowBody = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _windowScroll.AddChild(_windowBody);
+        _window.Content.AddChild(_windowScroll);
         _windowHost.AddChild(_window);
         _dim.Visible = true;
+
+        // The window rebuilds alone on its own kind's events while it is open (its scroll's subscriptions end with it).
+        _windowPart = new TownScreenPart(this, _windowScroll, shown =>
+        {
+            if (_window == frame)
+            {
+                FillWindow(shown);
+            }
+        }, (refresh, events) => WindowEvents(window, refresh, events));
+        _windowPart.Watch(_session.Events);
         FillWindow(town);
         if (_scene is { IsOpen: true } scene && PlotOf(window) is { } plot)
         {
@@ -366,6 +387,10 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         }
 
         _window = null;
+        _windowPart = null;
+        _windowScroll = null;
+        _windowBody = null;
+        _hall = null;
         _dim.Visible = false;
     }
 
@@ -767,12 +792,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         var state = State;
         Visible = true;
         var overview = TownOverview.Of(state, town);
-        _crest.Texture = Heraldry.Crest(town.TownType, Heraldry.TitleSize);
-        _portrait.Texture = Heraldry.Crest(town.TownType, 96);
-        _title.Text = town.Name;
-        _facts.Text = $"{Faction(town.TownType)} · {BuildingName(town, BuiltInBuildings.TownHall)}"
-                      + (overview.Governor is { } governor ? $" · governed by {governor.Name}" : "");
-        _governor.Text = overview.Governor is { } who ? $"Governor: {who.Name}" : "No governor";
+        ShowHeader(town, overview);
         ShowScene(town);
         ShowNotices(town, overview);
         ShowStrip(town);
@@ -782,6 +802,28 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _income.AddChild(ResourceIcons.CostRow(overview.Income, " a day"));
         ShowGrowth(overview);
         _date.Text = CalendarLabel.Describe(state);
+        ShowTownButtons(town);
+        _armies.Show(town);
+        _windowPart?.Show(town);
+    }
+
+    /// <summary>The top bar's crest, name and facts, and the governor's button under the portrait (the quick buttons follow the buildings).</summary>
+    private void ShowHeader(Town town) => ShowHeader(town, TownOverview.Of(State, town));
+
+    private void ShowHeader(Town town, TownOverview overview)
+    {
+        _crest.Texture = Heraldry.Crest(town.TownType, Heraldry.TitleSize);
+        _portrait.Texture = Heraldry.Crest(town.TownType, 96);
+        _title.Text = town.Name;
+        _facts.Text = $"{Faction(town.TownType)} · {BuildingName(town, BuiltInBuildings.TownHall)}"
+                      + (overview.Governor is { } governor ? $" · governed by {governor.Name}" : "");
+        _governor.Text = overview.Governor is { } who ? $"Governor: {who.Name}" : "No governor";
+    }
+
+    /// <summary>The bottom bar's Swap, Exchange and Upgrade all: what the town's heroes and armies allow, and what the owner can pay.</summary>
+    private void ShowTownButtons(Town town)
+    {
+        var state = State;
         var swap = TownRules.CheckSwapHeroes(state, town);
         _swap.Disabled = swap is not null;
         _swap.TooltipText = swap ?? "The garrison hero and the visiting hero change places, each with its own troops.";
@@ -793,11 +835,6 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _upgradeAll.TooltipText = upgrades.IsEmpty
             ? "Nothing here can be upgraded that you can pay for."
             : $"Upgrade {upgrades.Orders.Count} stack(s) for {ResourceIcons.Describe(upgrades.Cost)}";
-        _armies.Show(town);
-        if (_window is not null)
-        {
-            FillWindow(town);
-        }
     }
 
     /// <summary>The 3D scene where the town type has a layout (the backdrop and the painting hidden so it shows through), else the painting.</summary>
@@ -1080,21 +1117,30 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         }
     }
 
-    /// <summary>Fills the open window for <paramref name="town"/>: rebuilt whole when anything it shows changes.</summary>
+    /// <summary>
+    /// Fills the open window for <paramref name="town"/>: rebuilt whole when anything it shows changes (its kind's events, <see cref="WindowEvents"/>),
+    /// in its kept scroll, which stays where it was.
+    /// </summary>
     private void FillWindow(Town town)
     {
-        if (_window is null || OpenWindow is not { } window)
+        if (_window is null || OpenWindow is not { } window || _windowScroll is null || _windowBody is not { } body)
         {
             return;
         }
 
         Release(_window.Content);
-        _window.Content.ClearChildren();
+        foreach (var below in _window.Content.GetChildren().Where(c => c != _windowScroll))
+        {
+            Discard(below); // the Hall's card under its tiles
+        }
+
+        foreach (var child in body.GetChildren())
+        {
+            Discard(child);
+        }
+
+        _hall = null;
         _window.Title = Title(town, window);
-        var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        _window.Content.AddChild(scroll);
-        var body = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        scroll.AddChild(body);
         switch (window)
         {
             case TownWindow.Hall:
@@ -1133,6 +1179,58 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         }
 
         FocusOrder.Chain(FocusOrder.Focusable(_window));
+    }
+
+    /// <summary>
+    /// The events that change what <paramref name="window"/> shows, beside the whole screen's (the town's buildings, its governor, the turn), each
+    /// only for this town, its heroes or its owner.
+    /// </summary>
+    private void WindowEvents(TownWindow window, RefreshScheduler refresh, IEventSubscriber events)
+    {
+        switch (window)
+        {
+            case TownWindow.Hall:
+                HallEvents(refresh, events);
+                break;
+            case TownWindow.Recruitment or TownWindow.Dwelling:
+                RecruitmentEvents(refresh, events);
+                break;
+            case TownWindow.Guild:
+                GuildEvents(refresh, events);
+                break;
+            case TownWindow.Tavern:
+                TavernEvents(refresh, events);
+                break;
+            case TownWindow.Marketplace:
+                MarketplaceEvents(refresh, events);
+                break;
+            case TownWindow.Blacksmith:
+                BlacksmithEvents(refresh, events);
+                break;
+            case TownWindow.Fort:
+                FortEvents(refresh, events);
+                break;
+            case TownWindow.Caravan:
+                CaravanEvents(refresh, events);
+                break;
+            case TownWindow.Governor:
+                GovernorEvents(refresh, events);
+                break;
+            case TownWindow.Transformer:
+                TransformerEvents(refresh, events);
+                break;
+        }
+    }
+
+    /// <summary>Frees a window's node, hidden at once so its box lays out only what replaces it this frame.</summary>
+    private static void Discard(Node node)
+    {
+        if (node is CanvasItem item)
+        {
+            item.Visible = false;
+        }
+
+        node.QueueFree();
     }
 
     /// <summary>Parks the kept sections' nodes out of a window's content before it is freed, so they live on for the next window.</summary>

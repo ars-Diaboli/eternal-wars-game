@@ -34,6 +34,20 @@ public sealed class RefreshScheduler(Node node, Action refresh)
         return this;
     }
 
+    /// <summary>Requests a refresh on each <typeparamref name="TEvent"/> that <paramref name="concerns"/> the view, while the node is in the tree.</summary>
+    public RefreshScheduler On<TEvent>(IEventSubscriber events, Func<TEvent, bool> concerns)
+        where TEvent : IEvent
+    {
+        node.SubscribeWhileInTree<TEvent>(events, e =>
+        {
+            if (!_pending && concerns(e))
+            {
+                Request();
+            }
+        });
+        return this;
+    }
+
     /// <summary>
     /// A refresh asked for while the view is hidden (a tab not shown) waits, and runs once when it shows again: a hidden view is not rebuilt for
     /// every change it would show (ADR-232).
