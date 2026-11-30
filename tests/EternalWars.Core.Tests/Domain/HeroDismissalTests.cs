@@ -44,7 +44,6 @@ public class HeroDismissalTests
         a.Army.Set(0, new CreatureStack(Footman, 20));
         a.SetWarMachines([WarMachineSlot.Offensive, WarMachineSlot.Tent]);
         a.Artifacts.ReplaceWith(["centaurs-ax", "ring-of-conjuring"], ["iron-band"], state.Artifacts);
-        state.RefreshArtifacts(a);
         var session = Start(state);
         var objects = state.Objects.Count;
         var events = new List<IEvent>();
@@ -72,7 +71,6 @@ public class HeroDismissalTests
         hired.Attack += 4;
         hired.Army.Set(3, new CreatureStack(Footman, 50));
         hired.Artifacts.ReplaceWith(["centaurs-ax"], [], state.Artifacts);
-        state.RefreshArtifacts(hired);
         session.Execute(new MoveHeroCommand(Blue, hired.Id, new MapPosition(town.VisitPosition.X + 1, town.VisitPosition.Y + 1))).ThrowIfRejected();
 
         session.Execute(new DismissHeroCommand(Blue, hired.Id)).ThrowIfRejected();

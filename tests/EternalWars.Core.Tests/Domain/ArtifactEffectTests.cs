@@ -20,7 +20,6 @@ public class ArtifactEffectTests
     {
         var hero = state.GetHero(id);
         hero.Artifacts.ReplaceWith(worn, [], state.Artifacts);
-        state.RefreshArtifacts(hero);
         return hero;
     }
 

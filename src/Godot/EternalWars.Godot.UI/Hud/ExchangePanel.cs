@@ -95,11 +95,7 @@ public partial class ExchangePanel : PanelContainer
         this.SubscribeWhileInTree<ArmyChanged>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<GarrisonChanged>(session.Events, _ => Refresh()); // a garrison hero's army in a town's exchange (HXS-6)
         this.SubscribeWhileInTree<WarMachineGiven>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArtifactGiven>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArtifactEquipped>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArtifactUnequipped>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<RelicAssembled>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<RelicTakenApart>(session.Events, _ => Refresh());
+        this.SubscribeWhileInTree<HeroArtifactsChanged>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<RelicReady>(session.Events, e => _status.Text = $"All pieces of {_session.State.Artifacts.Get(e.Relic).Name} are worn: press Assemble to join them.");
         Refresh();
     }

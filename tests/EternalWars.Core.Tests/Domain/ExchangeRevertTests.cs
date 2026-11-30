@@ -33,7 +33,6 @@ public class ExchangeRevertTests
         a.Army.Set(0, S(Footman, 10));
         a.Army.Set(1, S(Archer, 3));
         a.Artifacts.ReplaceWith(["ring-of-conjuring", "collar-of-conjuring", "cape-of-conjuring", "centaurs-ax"], ["iron-band"], state.Artifacts);
-        state.RefreshArtifacts(a);
         var c = state.GetHero(C);
         c.Army.Set(0, S(Archer, 6));
         c.SetWarMachines([WarMachineSlot.Offensive, WarMachineSlot.Tent]);
@@ -183,7 +182,6 @@ public class ExchangeRevertTests
         town.GarrisonHero = inside;
         town.Garrison.Set(0, S(Footman, 8));
         inside.Artifacts.ReplaceWith(["centaurs-ax"], [], state.Artifacts);
-        state.RefreshArtifacts(inside);
         inside.SetWarMachines([WarMachineSlot.Tent]);
         var visitor = state.GetHero(C);
         visitor.Position = town.VisitPosition;

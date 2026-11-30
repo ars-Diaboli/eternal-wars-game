@@ -18,7 +18,7 @@ public class HeroCardTests
         var hero = state.GetHero(A);
         hero.Morale = 2;
         hero.Luck = -1;
-        hero.Bonus = ArtifactBonuses.None with { Attack = 3 };
+        hero.Artifacts.ReplaceWith(["blackshard-of-the-dead-knight"], [], state.Artifacts); // attack 3
         hero.MovementPoints = hero.MaxMovementPoints / 2;
         hero.Army.Set(3, new CreatureStack(BuiltInCreatures.Archer, 4));
 

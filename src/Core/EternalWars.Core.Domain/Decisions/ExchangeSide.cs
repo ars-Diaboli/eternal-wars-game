@@ -35,7 +35,14 @@ public sealed record ExchangeSide(
     /// <summary>The army the hero commands in the exchange: its own, or its town's garrison.</summary>
     internal Army ArmyIn(GameState state) => Town(state)?.Garrison ?? state.GetHero(Hero).Army;
 
-    /// <summary>Puts the hero back as it was; the caller refreshes its artifact bonuses and announces the change.</summary>
+    /// <summary>Whether the hero wears and carries what it did, in order.</summary>
+    internal bool ArtifactsMatch(GameState state)
+    {
+        var hero = state.GetHero(Hero);
+        return hero.Artifacts.AllWorn.Select(w => w.Id).SequenceEqual(Worn) && hero.Artifacts.Backpack.SequenceEqual(Backpack);
+    }
+
+    /// <summary>Puts the hero back as it was; the caller announces the change.</summary>
     internal void Restore(GameState state)
     {
         var hero = state.GetHero(Hero);

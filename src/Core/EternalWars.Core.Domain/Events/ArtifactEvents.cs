@@ -51,8 +51,10 @@ public sealed record ArtifactLost(HeroId Hero, Common.ArtifactId Artifact) : IEv
 public sealed record ArtifactBackpackFull(HeroId Hero, Common.ArtifactId Artifact) : IEvent;
 
 /// <summary>
-/// What a hero wears and carries changed: the editor, or an artifact taken from the hero (sacrificed at an altar, ADR-079; taken by a map event;
-/// built into the Grail's building).
+/// What a hero wears and carries changed, however it changed: the one event every view of a hero's artifacts refreshes on. It comes once for each
+/// hero changed, after the events that say how (<see cref="ArtifactGained"/>, <see cref="ArtifactEquipped"/>, <see cref="ArtifactUnequipped"/>,
+/// <see cref="ArtifactGiven"/>, <see cref="ArtifactLost"/>, <see cref="RelicAssembled"/>, <see cref="RelicTakenApart"/>, an exchange's revert, a
+/// carried hero's artifacts, the editor). Nothing changed, nothing published: a full backpack's <see cref="ArtifactBackpackFull"/> comes alone.
 /// </summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record HeroArtifactsChanged(HeroId Hero) : IEvent;

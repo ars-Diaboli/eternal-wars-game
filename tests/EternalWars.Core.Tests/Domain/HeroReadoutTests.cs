@@ -19,7 +19,6 @@ public class HeroReadoutTests
         var state = Create("A...", "...B");
         var hero = state.GetHero(A);
         hero.Artifacts.ReplaceWith(worn ?? [], backpack ?? [], state.Artifacts);
-        state.RefreshArtifacts(hero);
         return (state, hero);
     }
 

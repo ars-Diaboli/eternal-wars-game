@@ -23,7 +23,6 @@ public class KingdomOverviewTests
         var hero = state.GetHero(A);
         hero.Skills.Set(BuiltInSkills.Treasury, SkillLevel.Basic);
         hero.Artifacts.ReplaceWith(["hearth-charm"], [], state.Artifacts);
-        state.RefreshArtifacts(hero);
         var session = Start(state);
 
         var overview = KingdomOverviews.For(state, Blue);

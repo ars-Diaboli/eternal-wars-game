@@ -58,7 +58,10 @@ public sealed class CarriedHeroService(GameState state, IEventPublisher events)
         state.CarriedWaiting = waiting;
     }
 
-    /// <summary>Makes <paramref name="hero"/> the carried hero: its roster hero, then what it gained; its army and artifacts when carried.</summary>
+    /// <summary>
+    /// Makes <paramref name="hero"/> the carried hero: its roster hero, then what it gained; its army and artifacts when carried (then a
+    /// <see cref="HeroArtifactsChanged"/>).
+    /// </summary>
     private void Apply(Hero hero, CarriedHero carried)
     {
         if (hero.Definition != carried.Hero || hero.IsPlaceholder)
@@ -78,7 +81,8 @@ public sealed class CarriedHeroService(GameState state, IEventPublisher events)
         hero.Skills.ReplaceWith(carried.Skills);
         hero.SetSpells(carried.SpellBook, carried.Spells);
         hero.SetWarMachines(carried.WarMachines);
-        if (carried.Artifacts is not null || carried.Backpack is not null)
+        var dressed = carried.Artifacts is not null || carried.Backpack is not null;
+        if (dressed)
         {
             hero.Artifacts.ReplaceWith(carried.Artifacts ?? [], carried.Backpack ?? [], state.Artifacts);
         }
@@ -101,6 +105,9 @@ public sealed class CarriedHeroService(GameState state, IEventPublisher events)
             hero.Army.TryAdd(starter);
         }
 
-        state.RefreshArtifacts(hero);
+        if (dressed)
+        {
+            events.Publish(new HeroArtifactsChanged(hero.Id));
+        }
     }
 }

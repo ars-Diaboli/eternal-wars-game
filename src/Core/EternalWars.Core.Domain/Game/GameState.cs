@@ -802,7 +802,10 @@ public sealed class GameState
 
     internal void RemovePlayer(Player player) => _players.Remove(player);
 
-    /// <summary>Adds the hero at the end of <see cref="Heroes"/>, or at <paramref name="index"/> (an undone removal puts it back where it was).</summary>
+    /// <summary>
+    /// Adds the hero at the end of <see cref="Heroes"/>, or at <paramref name="index"/> (an undone removal puts it back where it was); from now on
+    /// its <see cref="Hero.Bonus"/> reads this game's artifact catalog and roster.
+    /// </summary>
     internal void AddHero(Hero hero, int? index = null)
     {
         if (!_heroById.TryAdd(hero.Id, hero))
@@ -813,7 +816,7 @@ public sealed class GameState
         _heroes.Insert(index ?? _heroes.Count, hero);
         hero.MoveCounter = HeroMoves;
         _heroAtMoves = -1;
-        RefreshArtifacts(hero);
+        hero.JoinedGame = this;
         _highestHeroId = Math.Max(_highestHeroId, hero.Id.Value);
     }
 
@@ -862,10 +865,6 @@ public sealed class GameState
 
     /// <summary>Rebuilds the tile → hero lookup on its next use: a hero's place was written past <see cref="Hero.Position"/>'s setter.</summary>
     internal void ForgetHeroPlaces() => _heroAtMoves = -1;
-
-    /// <summary>Recomputes what a hero's artifacts add (after anything changed what it wears).</summary>
-    internal void RefreshArtifacts(Hero hero) =>
-        hero.Bonus = ArtifactBonuses.Compute(Artifacts, hero.Artifacts) with { HomeTown = ProgressionService.TownOf(this, hero) };
 
     /// <summary>Removes the hero; returns where it was in <see cref="Heroes"/>, or -1 when it was not there.</summary>
     internal int RemoveHero(Hero hero)

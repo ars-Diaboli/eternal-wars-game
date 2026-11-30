@@ -54,7 +54,12 @@ public sealed class PandorasBoxService(ObjectInteractionContext context, Progres
             }
         }
 
-        var found = contents.Artifacts.Where(a => artifacts.Grant(hero, a, ArtifactSource.Found)).ToList();
+        var found = contents.Artifacts.Where(a => artifacts.Grant(hero, a, ArtifactSource.Found, announce: false)).ToList();
+        if (found.Count > 0)
+        {
+            artifacts.Announce(hero);
+        }
+
         var joined = contents.Creatures.Where(s => hero.Army.TryAdd(s)).ToList();
         if (joined.Count > 0)
         {

@@ -156,12 +156,8 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
             .On<ArmyChanged>(session.Events)
             .On<GarrisonChanged>(session.Events) // a garrison hero's army in a town's exchange (HXS-6)
             .On<WarMachineGiven>(session.Events)
-            .On<ArtifactGiven>(session.Events)
-            .On<ArtifactEquipped>(session.Events)
-            .On<ArtifactUnequipped>(session.Events)
-            .On<RelicAssembled>(session.Events)
-            .On<RelicTakenApart>(session.Events);
-        // A revert announces only the armies: both panels are shown anew (their artifacts, machines and cards).
+            .On<HeroArtifactsChanged>(session.Events);
+        // A revert announces the armies and the artifacts, not the machines: both panels are shown anew (their machines and cards too).
         new RefreshScheduler(this, Refresh).On<ExchangeReverted>(session.Events);
         this.SubscribeWhileInTree<RelicReady>(session.Events, e =>
             ShowStatus($"All pieces of {_session.State.Artifacts.Get(e.Relic).Name} are worn: press Join to assemble it."));
