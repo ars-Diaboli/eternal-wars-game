@@ -164,7 +164,7 @@ public static class TreasurePlacer
         var streams = new SeedStreams(seed);
         var relics = new HashSet<Domain.Common.ArtifactId>(map.Objects.OfType<ArtifactPickup>().Select(p => p.Artifact).OfType<Domain.Common.ArtifactId>().Select(ArtifactCatalog.BaseOf));
         var mapSites = new Dictionary<string, int>(StringComparer.Ordinal);
-        var scenery = map.Content.Objects.OfKind(MapObjectKind.Scenery).OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
+        var scenery = new SceneryPieces([.. map.Content.Objects.OfKind(MapObjectKind.Scenery).OrderBy(d => d.Id, StringComparer.Ordinal)]);
         var contexts = new ZoneContext[template.Zones.Count];
         var quests = new List<(MapObjectId Hut, SeerQuest Quest)>();
         // A mirror cycle's zones one after another, its first zone first, so the map-wide limits are the same for all of them (ADR-117): a
@@ -202,7 +202,7 @@ public static class TreasurePlacer
 
             // The seals draw their scenery from a stream of their own, so the treasure's draws stay alike in mirrored zones (ADR-117).
             var context = new ZoneContext(zone, spec, spec.Type is ZoneType.PlayerStart or ZoneType.AiStart, [.. keyed.Select(k => k.Tile)], PileSpacing(TotalDensity(spec, area)),
-                tiles.Any(map.Paths.Contains), new Sites(new Dictionary<string, int>(StringComparer.Ordinal), before, cycles[template.RollZone(zone)]), relics, scenery,
+                tiles.Any(map.IsPath), new Sites(new Dictionary<string, int>(StringComparer.Ordinal), before, cycles[template.RollZone(zone)]), relics, scenery,
                 frame, places, streams.For("pockets", zone), QuestTarget(template, zone, streams), quests)
             {
                 Keys = [.. keyed.Select(k => k.Key)],
@@ -377,10 +377,33 @@ public static class TreasurePlacer
 
     /// <summary>What the treasure stage knows of a zone while it places the zone's piles.</summary>
     private sealed record ZoneContext(int Zone, TemplateZone Spec, bool IsStart, List<MapPosition> Order, int Spacing, bool HasPaths, Sites Sites,
-        HashSet<Domain.Common.ArtifactId> Relics, List<MapObjectDefinition> Scenery, ZonePaths.Frame Frame, GameRandom PlaceRandom, GameRandom SealRandom,
+        HashSet<Domain.Common.ArtifactId> Relics, SceneryPieces Scenery, ZonePaths.Frame Frame, GameRandom PlaceRandom, GameRandom SealRandom,
         int? HutTarget, List<(MapObjectId Hut, SeerQuest Quest)> Quests)
     {
-        public List<MapPosition> Mouths { get; } = [];
+        // The tiles nearer than Spacing to a mouth placed (Chebyshev, on its level), one entry per tile of the map; made with the first mouth.
+        private bool[]? _nearMouth;
+        private int _width;
+        private int _height;
+
+        /// <summary>Records a pile's mouth: no other mouth goes nearer than <see cref="Spacing"/> to it.</summary>
+        public void AddMouth(MapPosition mouth, AdventureMap map)
+        {
+            (_width, _height) = (map.Width, map.Height);
+            _nearMouth ??= new bool[map.Width * map.Height * map.Levels];
+            var reach = Spacing - 1;
+            for (var y = Math.Max(0, mouth.Y - reach); y <= Math.Min(_height - 1, mouth.Y + reach); y++)
+            {
+                for (var x = Math.Max(0, mouth.X - reach); x <= Math.Min(_width - 1, mouth.X + reach); x++)
+                {
+                    _nearMouth[(((mouth.Level * _height) + y) * _width) + x] = true;
+                }
+            }
+        }
+
+        /// <summary>Whether a mouth placed is nearer than <see cref="Spacing"/> to the tile (Chebyshev, on its level).</summary>
+        public bool NearMouth(MapPosition tile) =>
+            _nearMouth is { } near && (uint)tile.X < (uint)_width && (uint)tile.Y < (uint)_height
+            && (((tile.Level * _height) + tile.Y) * _width) + tile.X is var at && (uint)at < (uint)near.Length && near[at];
 
         /// <summary>Each tile of <see cref="Order"/>'s number, rising: where a pile's search starts is drawn as one.</summary>
         public required List<int> Keys { get; init; }
@@ -391,14 +414,14 @@ public static class TreasurePlacer
         /// <summary>The tiles the zone's seals took so far.</summary>
         public List<MapPosition> Sealed { get; } = [];
 
+        /// <summary>The <see cref="Sealed"/> tiles' weight for <see cref="ObstacleFiller.Target"/>.</summary>
+        public long SealedWeight { get; set; }
+
         /// <summary>How many more tiles the seals may take now (set before each pile).</summary>
         public int SealsLeft { get; set; }
 
-        /// <summary>
-        /// The zone's <see cref="ObstacleFiller.Fillable"/> tiles as of the last pile, in the layout's order. The treasure stage only takes ground
-        /// (objects, paths and mouths; no terrain, road, river, passage or clearing changes), so a later pile filters this list instead of the zone.
-        /// </summary>
-        public IReadOnlyList<MapPosition>? Fillable { get; set; }
+        /// <summary>The zone's <see cref="ObstacleFiller.Fillable"/> ground as of the last pile; made at the first.</summary>
+        public FillableGround? Fillable { get; set; }
 
         public bool MarketplacePlaced { get; set; }
 
@@ -406,6 +429,45 @@ public static class TreasurePlacer
 
         /// <summary>How many map dwellings of each tier the zone holds.</summary>
         public Dictionary<int, int> DwellingTiers { get; } = [];
+    }
+
+    /// <summary>
+    /// A zone's <see cref="ObstacleFiller.Fillable"/> ground and its weight for <see cref="ObstacleFiller.Target"/>. The treasure stage only takes
+    /// ground (objects, paths and mouths; no terrain, road, river, passage or clearing changes), so ground never becomes fillable: a refresh
+    /// looks again only at the tiles the map changed since the last.
+    /// </summary>
+    private sealed class FillableGround
+    {
+        private readonly bool[] _fillable;
+        private int _seen;
+
+        public FillableGround(GeneratedMap map, int zone)
+        {
+            _fillable = new bool[map.TileCount];
+            foreach (var tile in ObstacleFiller.Fillable(map, zone))
+            {
+                _fillable[map.TileIndex(tile)] = true;
+                Weight += SceneryDensity.FillOf(map.Map.GetTerrain(tile));
+            }
+
+            _seen = map.Changes;
+        }
+
+        /// <summary>The tiles' <see cref="SceneryDensity.Fill"/>, summed.</summary>
+        public long Weight { get; private set; }
+
+        public void Refresh(GeneratedMap map)
+        {
+            for (; _seen < map.Changes; _seen++)
+            {
+                var index = map.ChangedTile(_seen);
+                if (_fillable[index] && map.TileAt(index) is var tile && !map.IsFillable(tile))
+                {
+                    _fillable[index] = false;
+                    Weight -= SceneryDensity.FillOf(map.Map.GetTerrain(tile));
+                }
+            }
+        }
     }
 
     /// <summary>How a pile was placed, or may be: all its objects, as its first object worth the whole value, either (first whole), or not at all.</summary>
@@ -452,8 +514,9 @@ public static class TreasurePlacer
         var share = GuardShareMin + random.Next(GuardShareMax - GuardShareMin + 1);
         var starts = (Start(context), Start(context));
         // The seals take at most the zone's obstacle share of the ground still fillable with them (ADR-418), so the filler's target holds.
-        context.Fillable = context.Fillable is { } fillable ? [.. fillable.Where(p => ObstacleFiller.IsFillable(map, p))] : ObstacleFiller.Fillable(map, context.Zone);
-        context.SealsLeft = ObstacleFiller.Target(map, context.Fillable.Concat(context.Sealed), context.Spec.Obstacles) - context.Sealed.Count;
+        context.Fillable ??= new FillableGround(map, context.Zone);
+        context.Fillable.Refresh(map);
+        context.SealsLeft = ObstacleFiller.TargetOf(context.Fillable.Weight + context.SealedWeight, context.Spec.Obstacles) - context.Sealed.Count;
         var creatures = map.Content.Creatures;
         // A pile that finds no pocket for all its objects tries as one object worth the whole value.
         var single = parts.Count == 1 ? parts : [parts[0] with { Worth = value, Guarded = parts[0].Guarded == 0 ? 0 : value }];
@@ -515,11 +578,12 @@ public static class TreasurePlacer
             }
 
             context.Sealed.AddRange(pocket.Seal);
+            context.SealedWeight += pocket.Seal.Sum(t => (long)SceneryDensity.FillOf(map.Map.GetTerrain(t)));
             SceneryPlacer.Cover(map, pocket.Seal, context.Scenery, context.SealRandom);
             pocket.Way.ForEach(map.AddPath);
             var pile = new GeneratedPile(context.Zone, value, pocket.Mouth, ids, guardId, pocket.Seal);
             map.AddPile(pile);
-            context.Mouths.Add(pocket.Mouth);
+            context.AddMouth(pocket.Mouth, map.Map);
             return pile;
         }
 
@@ -664,14 +728,20 @@ public static class TreasurePlacer
 
     private static PocketPlace? TryPocket(GeneratedMap map, ZoneContext context, List<Part> parts, bool guarded, bool besidePath, MapPosition mouth)
     {
-        if (!map.IsOpen(mouth) || ObstacleFiller.Kept(map, mouth) || context.Mouths.Any(m => m.Level == mouth.Level && Chebyshev(m, mouth) < context.Spacing))
+        if (!map.IsOpen(mouth) || map.IsKept(mouth) || context.NearMouth(mouth))
         {
             return null;
         }
 
-        var around = Around(mouth).OrderBy(context.Frame.Key).ToList(); // in the first zone's frame, so a mirrored zone's pocket is the image
+        // In the first zone's frame, so a mirrored zone's pocket is the image.
+        var around = new List<MapPosition>(8);
+        foreach (var (dx, dy) in context.Frame.Around)
+        {
+            around.Add(mouth.Offset(dx, dy));
+        }
+
         // No other entrance, guard or passage beside the mouth: its guard would stand over them.
-        if (around.Any(p => map.CellAt(p) == FootprintCell.Visit || map.PassageTiles.Contains(p)) || besidePath != around.Any(map.Paths.Contains))
+        if (around.Any(p => map.CellAt(p) == FootprintCell.Visit || map.IsPassage(p)) || besidePath != around.Any(map.IsPath))
         {
             return null;
         }
@@ -752,42 +822,81 @@ public static class TreasurePlacer
             return true;
         }
 
+        // The ground within the margin, once: 0 closed, 1 open before the pocket only (its own tiles), 2 open before and after.
         var (minX, maxX) = (shut.Min(t => t.X) - WholeMargin, shut.Max(t => t.X) + WholeMargin);
         var (minY, maxY) = (shut.Min(t => t.Y) - WholeMargin, shut.Max(t => t.Y) + WholeMargin);
-        bool Inside(MapPosition t) => t.X >= minX && t.X <= maxX && t.Y >= minY && t.Y <= maxY && InZone(map, zone, t) && map.IsFree(t);
-        var before = Pieces(ring, t => Inside(t));
-        var after = Pieces(ring, t => !shut.Contains(t) && Inside(t));
-        return ring.All(a => ring.All(b => before[a] != before[b] || after[a] == after[b]));
-    }
-
-    /// <summary>Which piece of the ground (8 ways, over <paramref name="open"/> tiles) each tile of <paramref name="ring"/> is in.</summary>
-    private static Dictionary<MapPosition, int> Pieces(List<MapPosition> ring, Func<MapPosition, bool> open)
-    {
-        var piece = new Dictionary<MapPosition, int>();
-        var seen = new Dictionary<MapPosition, int>();
-        foreach (var start in ring)
+        var (minLevel, maxLevel) = (shut.Min(t => t.Level), shut.Max(t => t.Level));
+        var (width, height) = (maxX - minX + 1, maxY - minY + 1);
+        var ground = new byte[width * height * (maxLevel - minLevel + 1)];
+        for (var level = minLevel; level <= maxLevel; level++)
         {
-            if (seen.TryGetValue(start, out var known))
+            for (var y = minY; y <= maxY; y++)
             {
-                piece[start] = known;
-                continue;
-            }
-
-            var id = piece.Count == 0 ? 0 : piece.Values.Max() + 1;
-            seen[start] = id;
-            piece[start] = id;
-            var queue = new Queue<MapPosition>([start]);
-            while (queue.TryDequeue(out var at))
-            {
-                foreach (var next in Around(at).Where(t => !seen.ContainsKey(t) && open(t)))
+                for (var x = minX; x <= maxX; x++)
                 {
-                    seen[next] = id;
-                    queue.Enqueue(next);
+                    var tile = new MapPosition(x, y, level);
+                    if (InZone(map, zone, tile) && map.IsFree(tile))
+                    {
+                        ground[Box(tile)] = shut.Contains(tile) ? (byte)1 : (byte)2;
+                    }
                 }
             }
         }
 
-        return piece;
+        int Box(MapPosition t) => t.X < minX || t.X > maxX || t.Y < minY || t.Y > maxY || t.Level < minLevel || t.Level > maxLevel
+            ? -1
+            : (((((t.Level - minLevel) * height) + t.Y - minY) * width) + t.X) - minX;
+
+        // Any two tiles of the ring the ground joined before are still joined after.
+        var before = Pieces(ring, ground, 1, Box);
+        var after = Pieces(ring, ground, 2, Box);
+        var joined = new Dictionary<int, int>();
+        for (var i = 0; i < ring.Count; i++)
+        {
+            if (!joined.TryAdd(before[i], after[i]) && joined[before[i]] != after[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Which piece of the ground (8 ways, over the tiles whose <paramref name="ground"/> is at least <paramref name="open"/>) each tile of
+    /// <paramref name="ring"/> is in, as a number per tile.
+    /// </summary>
+    private static int[] Pieces(List<MapPosition> ring, byte[] ground, byte open, Func<MapPosition, int> box)
+    {
+        var piece = new int[ground.Length];
+        var result = new int[ring.Count];
+        var stack = new Stack<MapPosition>();
+        var pieces = 0;
+        for (var i = 0; i < ring.Count; i++)
+        {
+            var start = box(ring[i]);
+            if (piece[start] == 0)
+            {
+                piece[start] = ++pieces;
+                stack.Push(ring[i]);
+                while (stack.TryPop(out var at))
+                {
+                    foreach (var direction in DirectionExtensions.All)
+                    {
+                        var next = at.Step(direction);
+                        if (box(next) is var n and >= 0 && piece[n] == 0 && ground[n] >= open)
+                        {
+                            piece[n] = pieces;
+                            stack.Push(next);
+                        }
+                    }
+                }
+            }
+
+            result[i] = piece[start];
+        }
+
+        return result;
     }
 
     /// <summary>Whether no hero can step onto the tile: off the map, impassable ground, or an object's blocked cell.</summary>
@@ -800,8 +909,6 @@ public static class TreasurePlacer
     private static bool InZone(GeneratedMap map, int zone, MapPosition tile) => map.Map.Contains(tile) && map.Layout.ZoneAt(tile.X, tile.Y, tile.Level) == zone;
 
     private static IEnumerable<MapPosition> Around(MapPosition p) => DirectionExtensions.All.Select(p.Step);
-
-    private static int Chebyshev(MapPosition a, MapPosition b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
 
     /// <summary>
     /// A generated box's contents (ADR-100) of a kind: gold (0: the value, in steps of 500), experience (1: four fifths of it) or one stack of

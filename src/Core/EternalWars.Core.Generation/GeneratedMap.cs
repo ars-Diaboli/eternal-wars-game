@@ -36,7 +36,22 @@ public sealed record GeneratedTown(int? Slot, int Zone, Town Town);
 public sealed class GeneratedMap
 {
     private readonly List<MapObject> _objects = [];
-    private readonly Dictionary<MapPosition, FootprintCell> _occupied = [];
+
+    // Every tile's flags (TileFlags, one array for all levels): what the stages ask of a tile in their innermost loops, in one lookup. The
+    // sets below keep what each holds, in the order it was added, for the public views; the stages never look a tile up in them.
+    private readonly TileFlags[] _flags;
+    private readonly int _width;
+    private readonly int _height;
+    private readonly int _levels;
+
+    // Every tile whose flags changed, in order (repeats too): a stage that keeps something of the tiles looks again only at these.
+    private readonly List<int> _changes = [];
+
+    // The cells of objects off the map, which have no flags (the stages keep objects on the map; kept so a lookup there answers as ever).
+    private readonly Dictionary<MapPosition, FootprintCell> _offMap = [];
+
+    // Whether each terrain is passable in the content's terrain table, worked out when first asked (0: not yet, 1: no, 2: yes).
+    private readonly byte[] _passable = new byte[Enum.GetValues<TerrainType>().Length];
     private readonly List<GeneratedPassage> _passages = [];
     private readonly List<string> _problems = [];
     private readonly List<GeneratedTown> _towns = [];
@@ -58,6 +73,82 @@ public sealed class GeneratedMap
         Map = terrain.Map;
         Layout = terrain.Layout;
         _walls = terrain.Walls.ToDictionary(w => w.Key, w => w.Value.ToList());
+        (_width, _height, _levels) = (Map.Width, Map.Height, Map.Levels);
+        _flags = new TileFlags[_width * _height * _levels];
+    }
+
+    /// <summary>
+    /// What the stages keep of a tile, in one place: an object's cell on it (and whether that cell is the object's entrance or overhang), and
+    /// the road, river, passage, free path, town clearing or pile's mouth on it.
+    /// </summary>
+    [Flags]
+    private enum TileFlags : ushort
+    {
+        None = 0,
+        Occupied = 1 << 0,
+        Visit = 1 << 1,
+        FreeCell = 1 << 2,
+        Road = 1 << 3,
+        River = 1 << 4,
+        Passage = 1 << 5,
+        Path = 1 << 6,
+        Clearing = 1 << 7,
+        Mouth = 1 << 8,
+    }
+
+    /// <summary>What keeps a free tile from later objects (<see cref="IsOpen"/>): a road, passage, free path or pile's mouth.</summary>
+    private const TileFlags Taken = TileFlags.Road | TileFlags.Passage | TileFlags.Path | TileFlags.Mouth;
+
+    /// <summary>What keeps a tile open (<see cref="IsKept"/>): a free path, a town's clearing, a passage, a river or a pile's mouth.</summary>
+    private const TileFlags KeptFlags = TileFlags.Path | TileFlags.Clearing | TileFlags.Passage | TileFlags.River | TileFlags.Mouth;
+
+    /// <summary>The tile's index in the flags; -1 off the map.</summary>
+    private int IndexOf(MapPosition p) =>
+        (uint)p.X < (uint)_width && (uint)p.Y < (uint)_height && (uint)p.Level < (uint)_levels ? (((p.Level * _height) + p.Y) * _width) + p.X : -1;
+
+    private TileFlags FlagsAt(MapPosition position) => IndexOf(position) is var i and >= 0 ? _flags[i] : TileFlags.None;
+
+    private void Set(MapPosition position, TileFlags flag)
+    {
+        if (IndexOf(position) is var i and >= 0)
+        {
+            _flags[i] |= flag;
+            _changes.Add(i);
+        }
+    }
+
+    /// <summary>
+    /// How many tile changes there were so far (an object's cell, a road, river, passage, path, clearing or mouth put on a tile, a wall tile
+    /// opened), counting repeats.
+    /// </summary>
+    internal int Changes => _changes.Count;
+
+    /// <summary>The tile of change <paramref name="change"/> (0 the first), as its <see cref="TileIndex"/>.</summary>
+    internal int ChangedTile(int change) => _changes[change];
+
+    /// <summary>How many tiles the map has, all levels; <see cref="TileIndex"/> numbers them from 0.</summary>
+    internal int TileCount => _flags.Length;
+
+    /// <summary>The tile's number (level, row, column); -1 off the map.</summary>
+    internal int TileIndex(MapPosition position) => IndexOf(position);
+
+    /// <summary>The tile numbered <paramref name="index"/> (<see cref="TileIndex"/>).</summary>
+    internal MapPosition TileAt(int index) => new(index % _width, index / _width % _height, index / (_width * _height));
+
+    private bool Passable(TerrainType terrain)
+    {
+        var at = (int)terrain;
+        if ((uint)at >= (uint)_passable.Length)
+        {
+            return Terrains.IsPassable(terrain);
+        }
+
+        if (_passable[at] == 0)
+        {
+            _passable[at] = Terrains.IsPassable(terrain) ? (byte)2 : (byte)1;
+        }
+
+        return _passable[at] == 2;
     }
 
     /// <summary>The map of the painted <paramref name="terrain"/>, whose stages take their tables from <paramref name="content"/> (the built-in tables when left out).</summary>
@@ -98,12 +189,17 @@ public sealed class GeneratedMap
     {
         _passages.Add(passage);
         _reserved.UnionWith(passage.Tiles);
+        foreach (var tile in passage.Tiles)
+        {
+            Set(tile, TileFlags.Passage);
+        }
     }
 
     /// <summary>Whether the tile is on the map, not rock or water, and nothing stands on it.</summary>
-    public bool IsFree(MapPosition position) =>
-        Map.Contains(position) && Map.GetTerrain(position) != TerrainPainter.WallTerrain && !_occupied.ContainsKey(position)
-        && Terrains.IsPassable(Map.GetTerrain(position));
+    public bool IsFree(MapPosition position) => IndexOf(position) is var i and >= 0 && FreeGround(position, _flags[i]);
+
+    private bool FreeGround(MapPosition position, TileFlags flags) =>
+        (flags & TileFlags.Occupied) == 0 && Map.GetTerrain(position) is var terrain && terrain != TerrainPainter.WallTerrain && Passable(terrain);
 
     internal TerrainCatalog Terrains => Content.Terrains;
 
@@ -111,10 +207,23 @@ public sealed class GeneratedMap
     internal MapObjectDefinition Definition(string id) => Content.Objects.Get(id);
 
     /// <summary>Whether an object already stands on the tile (whatever its terrain).</summary>
-    internal bool IsOccupied(MapPosition position) => _occupied.ContainsKey(position);
+    internal bool IsOccupied(MapPosition position) =>
+        IndexOf(position) is var i and >= 0 ? (_flags[i] & TileFlags.Occupied) != 0 : _offMap.ContainsKey(position);
 
     /// <summary>The cell of the object standing on the tile; null when none does.</summary>
-    internal FootprintCell? CellAt(MapPosition position) => _occupied.TryGetValue(position, out var cell) ? cell : null;
+    internal FootprintCell? CellAt(MapPosition position)
+    {
+        if (IndexOf(position) is not (var i and >= 0))
+        {
+            return _offMap.TryGetValue(position, out var cell) ? cell : null;
+        }
+
+        var flags = _flags[i];
+        return (flags & TileFlags.Occupied) == 0 ? null
+            : (flags & TileFlags.Visit) != 0 ? FootprintCell.Visit
+            : (flags & TileFlags.FreeCell) != 0 ? FootprintCell.Free
+            : FootprintCell.Blocked;
+    }
 
     /// <summary>
     /// Whether the object's blocked and visit cells all fall on free tiles off the passages (stage 3), the roads (stage 5), the free paths
@@ -124,8 +233,29 @@ public sealed class GeneratedMap
         definition.Footprint.OccupiedCells.All(c => IsOpen(topLeft.Offset(c.Dx, c.Dy)));
 
     /// <summary>Whether the tile is free (<see cref="IsFree"/>) and no passage, road, free path or pile's mouth takes it.</summary>
-    internal bool IsOpen(MapPosition position) =>
-        IsFree(position) && !_roads.Contains(position) && !_reserved.Contains(position) && !_paths.Contains(position) && !_mouths.Contains(position);
+    internal bool IsOpen(MapPosition position) => IndexOf(position) is var i and >= 0 && (_flags[i] & Taken) == 0 && FreeGround(position, _flags[i]);
+
+    /// <summary>
+    /// Whether the generator keeps the tile open (<see cref="ObstacleFiller.Kept"/>): a free path, a town's clearing, a passage, a river or a
+    /// pile's mouth.
+    /// </summary>
+    internal bool IsKept(MapPosition position) => (FlagsAt(position) & KeptFlags) != 0;
+
+    /// <summary>Whether scenery may fill the tile now (<see cref="ObstacleFiller.IsFillable"/>): open (<see cref="IsOpen"/>) and not kept (<see cref="IsKept"/>).</summary>
+    internal bool IsFillable(MapPosition position) =>
+        IndexOf(position) is var i and >= 0 && (_flags[i] & (Taken | KeptFlags)) == 0 && FreeGround(position, _flags[i]);
+
+    /// <summary>Whether a free path (stage 5c) takes the tile.</summary>
+    internal bool IsPath(MapPosition position) => (FlagsAt(position) & TileFlags.Path) != 0;
+
+    /// <summary>Whether the road stage painted the tile.</summary>
+    internal bool IsRoad(MapPosition position) => (FlagsAt(position) & TileFlags.Road) != 0;
+
+    /// <summary>Whether a passage of a connection (stage 3) opened the tile.</summary>
+    internal bool IsPassage(MapPosition position) => (FlagsAt(position) & TileFlags.Passage) != 0;
+
+    /// <summary>Whether the tile is a pile's mouth (stage 6).</summary>
+    internal bool IsMouth(MapPosition position) => (FlagsAt(position) & TileFlags.Mouth) != 0;
 
     /// <summary>The tiles the passages of the connections opened (stage 3).</summary>
     public IReadOnlyCollection<MapPosition> PassageTiles => _reserved;
@@ -133,12 +263,20 @@ public sealed class GeneratedMap
     /// <summary>The free paths of the zones (stage 5c, <see cref="ZonePaths"/>): later objects keep off them and scenery never fills them.</summary>
     public IReadOnlyCollection<MapPosition> Paths => _paths;
 
-    internal void AddPath(MapPosition position) => _paths.Add(position);
+    internal void AddPath(MapPosition position)
+    {
+        _paths.Add(position);
+        Set(position, TileFlags.Path);
+    }
 
     /// <summary>The open ground kept around the towns (stage 4): scenery never fills it.</summary>
     public IReadOnlyCollection<MapPosition> Clearings => _clearings;
 
-    internal void AddClearing(MapPosition position) => _clearings.Add(position);
+    internal void AddClearing(MapPosition position)
+    {
+        _clearings.Add(position);
+        Set(position, TileFlags.Clearing);
+    }
 
     /// <summary>The treasure piles (stage 6, ADR-418), in the order they were placed.</summary>
     public IReadOnlyList<GeneratedPile> Piles => _piles;
@@ -150,6 +288,7 @@ public sealed class GeneratedMap
     {
         _piles.Add(pile);
         _mouths.Add(pile.Mouth);
+        Set(pile.Mouth, TileFlags.Mouth);
     }
 
     /// <summary>The tiles the road stage painted.</summary>
@@ -159,6 +298,7 @@ public sealed class GeneratedMap
     {
         Map.SetRoad(position, type);
         _roads.Add(position);
+        Set(position, TileFlags.Road);
     }
 
     /// <summary>The tiles the river stage painted (ADR-079).</summary>
@@ -168,6 +308,7 @@ public sealed class GeneratedMap
     {
         Map.SetRiver(position, type);
         _rivers.Add(position);
+        Set(position, TileFlags.River);
     }
 
     /// <summary>Adds an object that fits (the caller checked), taking its cells.</summary>
@@ -177,7 +318,16 @@ public sealed class GeneratedMap
         _objects.Add(mapObject);
         foreach (var (position, cell) in mapObject.OccupiedCells())
         {
-            _occupied[position] = cell;
+            if (IndexOf(position) is not (var i and >= 0))
+            {
+                _offMap[position] = cell;
+                continue;
+            }
+
+            // An object's cell replaces what an earlier one left on the tile.
+            _flags[i] = (_flags[i] & ~(TileFlags.Visit | TileFlags.FreeCell)) | TileFlags.Occupied
+                | (cell == FootprintCell.Visit ? TileFlags.Visit : cell == FootprintCell.Free ? TileFlags.FreeCell : TileFlags.None);
+            _changes.Add(i);
         }
 
         return mapObject;
@@ -230,6 +380,11 @@ public sealed class GeneratedMap
     internal void Open(MapPosition position, TerrainType terrain)
     {
         Map.SetTerrain(position, terrain);
+        if (IndexOf(position) is var i and >= 0)
+        {
+            _changes.Add(i);
+        }
+
         foreach (var list in _walls.Values)
         {
             list.Remove(position);

@@ -38,7 +38,7 @@ public static class SignPlacer
         for (var zone = 0; zone < template.Zones.Count; zone++)
         {
             var tiles = map.Layout.Tiles(zone).Select(t => new MapPosition(t.X, t.Y, t.Level)).ToList();
-            if (!tiles.Any(map.Paths.Contains))
+            if (!tiles.Any(map.IsPath))
             {
                 continue;
             }
@@ -50,12 +50,12 @@ public static class SignPlacer
                 (tiles[i], tiles[j]) = (tiles[j], tiles[i]);
             }
 
-            foreach (var entrance in tiles.Where(t => Around(t).Any(map.Paths.Contains)))
+            foreach (var entrance in tiles.Where(t => Around(t).Any(map.IsPath)))
             {
                 var topLeft = entrance.Offset(-vx, -vy);
                 var cells = definition.Footprint.OccupiedCells.Select(c => topLeft.Offset(c.Dx, c.Dy)).ToList();
                 if (cells.All(c => map.Map.Contains(c) && map.Layout.ZoneAt(c.X, c.Y, c.Level) == zone && map.IsOpen(c) && !ObstacleFiller.Kept(map, c)
-                                   && !Around(c).Any(n => map.Mouths.Contains(n) || map.CellAt(n) == FootprintCell.Visit)))
+                                   && !Around(c).Any(n => map.IsMouth(n) || map.CellAt(n) == FootprintCell.Visit)))
                 {
                     map.Add(new SignPost(map.NextId(), definition, topLeft, Lines[random.Next(Lines.Count)]));
                     break;

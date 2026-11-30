@@ -16,12 +16,13 @@ public static class SceneryPlacer
 
     /// <summary>
     /// Covers exactly <paramref name="tiles"/> with scenery made for their ground: tile by tile in reading order, a piece drawn by
-    /// <see cref="Pick"/> among those whose every cell is one of the tiles left and suits that cell's terrain, else <see cref="Fallback"/>.
-    /// The caller checked that the tiles are free.
+    /// <see cref="Pick(List{MapObjectDefinition}, TerrainType, GameRandom)"/> among those whose every cell is one of the tiles left and suits
+    /// that cell's terrain, else <see cref="Fallback"/>. The caller checked that the tiles are free.
     /// </summary>
-    internal static void Cover(GeneratedMap map, IReadOnlyCollection<MapPosition> tiles, IReadOnlyList<MapObjectDefinition> scenery, GameRandom random)
+    internal static void Cover(GeneratedMap map, IReadOnlyCollection<MapPosition> tiles, SceneryPieces scenery, GameRandom random)
     {
         var left = tiles.ToHashSet();
+        var fitting = new List<SceneryPieces.Piece>();
         foreach (var tile in tiles.OrderBy(t => t.Level).ThenBy(t => t.Y).ThenBy(t => t.X))
         {
             if (!left.Contains(tile))
@@ -30,11 +31,19 @@ public static class SceneryPlacer
             }
 
             var terrain = map.Map.GetTerrain(tile);
-            var fitting = scenery.Where(d => d.Terrains.Contains(terrain) && Cells(d, Anchor(d, tile)).All(c => left.Contains(c) && d.Terrains.Contains(map.Map.GetTerrain(c)))).ToList();
-            var definition = fitting.Count == 0 ? map.Definition(Fallback) : Pick(fitting, terrain, random);
-            var topLeft = Anchor(definition, tile);
-            map.Add(MapObject.Create(map.NextId(), definition, topLeft));
-            left.ExceptWith(Cells(definition, topLeft));
+            fitting.Clear();
+            foreach (var piece in scenery.On(terrain))
+            {
+                if (piece.Fits(tile, left.Contains, map.Map.GetTerrain))
+                {
+                    fitting.Add(piece);
+                }
+            }
+
+            var chosen = fitting.Count == 0 ? scenery.Of(map.Definition(Fallback)) : Pick(fitting, terrain, random);
+            var topLeft = chosen.TopLeft(tile);
+            map.Add(MapObject.Create(map.NextId(), chosen.Definition, topLeft));
+            left.ExceptWith(Cells(chosen.Definition, topLeft));
         }
     }
 
@@ -63,13 +72,30 @@ public static class SceneryPlacer
     };
 
     /// <summary>A kind drawn by <see cref="Weight"/> among those with a piece that fits, then that kind's largest fitting piece.</summary>
-    internal static MapObjectDefinition Pick(List<MapObjectDefinition> fitting, TerrainType terrain, GameRandom random)
+    internal static MapObjectDefinition Pick(List<MapObjectDefinition> fitting, TerrainType terrain, GameRandom random) =>
+        Pick(fitting, KindOf, d => d.Footprint.OccupiedCells.Count, terrain, random);
+
+    /// <inheritdoc cref="Pick(List{MapObjectDefinition}, TerrainType, GameRandom)"/>
+    internal static SceneryPieces.Piece Pick(List<SceneryPieces.Piece> fitting, TerrainType terrain, GameRandom random) =>
+        Pick(fitting, p => p.Kind, p => p.Count, terrain, random);
+
+    private static T Pick<T>(List<T> fitting, Func<T, string> kindOf, Func<T, int> size, TerrainType terrain, GameRandom random)
     {
-        var kinds = fitting.GroupBy(KindOf).OrderBy(g => g.Key, StringComparer.Ordinal).ToList();
-        var roll = random.Next(kinds.Sum(g => Weight(g.Key, terrain)));
-        var kind = kinds.First(g => (roll -= Weight(g.Key, terrain)) < 0).ToList();
-        var largest = kind.Max(d => d.Footprint.OccupiedCells.Count);
-        var choices = kind.Where(d => d.Footprint.OccupiedCells.Count == largest).ToList();
+        // The kinds in name order, each drawn by its weight; then the kind's largest pieces, in the order they fit.
+        var kinds = new List<string>();
+        foreach (var candidate in fitting)
+        {
+            if (!kinds.Contains(kindOf(candidate)))
+            {
+                kinds.Add(kindOf(candidate));
+            }
+        }
+
+        kinds.Sort(StringComparer.Ordinal);
+        var roll = random.Next(kinds.Sum(k => Weight(k, terrain)));
+        var kind = kinds.First(k => (roll -= Weight(k, terrain)) < 0);
+        var largest = fitting.Where(c => kindOf(c) == kind).Max(size);
+        var choices = fitting.Where(c => kindOf(c) == kind && size(c) == largest).ToList();
         return choices[random.Next(choices.Count)];
     }
 
@@ -82,4 +108,95 @@ public static class SceneryPlacer
 
     internal static IEnumerable<MapPosition> Cells(MapObjectDefinition definition, MapPosition topLeft) =>
         definition.Footprint.OccupiedCells.Select(c => topLeft.Offset(c.Dx, c.Dy));
+}
+
+/// <summary>
+/// A scenery table worked out once a stage: each piece's cells from the tile it is anchored on (<see cref="SceneryPlacer.Anchor"/>), the
+/// terrains it is made for, and per terrain the pieces made for it in the table's order (all, and the large ones), so a tile's candidates are
+/// not filtered from the whole table.
+/// </summary>
+internal sealed class SceneryPieces
+{
+    private readonly List<Piece> _pieces;
+    private readonly Dictionary<MapObjectDefinition, Piece> _of = [];
+    private readonly Dictionary<(TerrainType Terrain, bool Large), Piece[]> _on = [];
+
+    public SceneryPieces(IReadOnlyList<MapObjectDefinition> scenery)
+    {
+        Definitions = scenery;
+        _pieces = [.. scenery.Select(d => new Piece(d))];
+    }
+
+    /// <summary>The table, in its order.</summary>
+    public IReadOnlyList<MapObjectDefinition> Definitions { get; }
+
+    /// <summary>The pieces made for the terrain (<paramref name="large"/>: only those of <see cref="ObstacleFiller.LargePiece"/> cells or more), in the table's order.</summary>
+    public Piece[] On(TerrainType terrain, bool large = false)
+    {
+        if (!_on.TryGetValue((terrain, large), out var pieces))
+        {
+            pieces = [.. _pieces.Where(p => p.Definition.Terrains.Contains(terrain) && (!large || p.Count >= ObstacleFiller.LargePiece))];
+            _on[(terrain, large)] = pieces;
+        }
+
+        return pieces;
+    }
+
+    /// <summary>The piece of a definition, of the table or not.</summary>
+    public Piece Of(MapObjectDefinition definition)
+    {
+        if (!_of.TryGetValue(definition, out var piece))
+        {
+            piece = _pieces.FirstOrDefault(p => p.Definition == definition) ?? new Piece(definition);
+            _of[definition] = piece;
+        }
+
+        return piece;
+    }
+
+    /// <summary>A scenery piece: its definition, kind and size, and its cells from the tile it is anchored on.</summary>
+    internal sealed class Piece
+    {
+        private readonly (int Dx, int Dy)[] _cells;
+        private readonly (int Dx, int Dy) _corner;
+        private readonly TerrainType[] _suits;
+
+        public Piece(MapObjectDefinition definition)
+        {
+            Definition = definition;
+            Kind = SceneryPlacer.KindOf(definition);
+            Count = definition.Footprint.OccupiedCells.Count;
+            var corner = SceneryPlacer.Anchor(definition, new MapPosition(0, 0));
+            _corner = (corner.X, corner.Y);
+            _cells = [.. definition.Footprint.OccupiedCells.Select(c => (c.Dx + corner.X, c.Dy + corner.Y))];
+            _suits = [.. definition.Terrains];
+        }
+
+        public MapObjectDefinition Definition { get; }
+
+        public string Kind { get; }
+
+        /// <summary>How many cells the piece takes.</summary>
+        public int Count { get; }
+
+        /// <summary>The piece's top-left tile when it is anchored on <paramref name="tile"/>.</summary>
+        public MapPosition TopLeft(MapPosition tile) => tile.Offset(_corner.Dx, _corner.Dy);
+
+        /// <summary>
+        /// Whether every cell of the piece anchored on <paramref name="tile"/> is <paramref name="open"/> and of a terrain it is made for.
+        /// </summary>
+        public bool Fits(MapPosition tile, Func<MapPosition, bool> open, Func<MapPosition, TerrainType> terrain)
+        {
+            foreach (var (dx, dy) in _cells)
+            {
+                var cell = tile.Offset(dx, dy);
+                if (!open(cell) || Array.IndexOf(_suits, terrain(cell)) < 0)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
 }

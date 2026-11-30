@@ -72,14 +72,14 @@ public static class ZonePaths
             }
 
             var tiles = grid.Load(map, zone);
-            if (!tiles.Any(map.Paths.Contains))
+            if (!tiles.Any(map.IsPath))
             {
                 grid.Clear(tiles);
                 continue;
             }
 
             var monsters = MonsterCells(map);
-            foreach (var entrance in Entrances(map, zone).Where(e => !Around(e).Any(map.Paths.Contains)).ToList())
+            foreach (var entrance in Entrances(map, zone).Where(e => !Around(e).Any(map.IsPath)).ToList())
             {
                 Spur(map, grid, monsters, entrance);
             }
@@ -193,17 +193,17 @@ public static class ZonePaths
             }
         }
 
-        foreach (var road in tiles.Where(map.Roads.Contains).Where(map.IsFree)) // not a road's end on an entrance
+        foreach (var road in tiles.Where(map.IsRoad).Where(map.IsFree)) // not a road's end on an entrance
         {
             map.AddPath(road);
-            foreach (var beside in new[] { frame.Beside(road, 1, 0), frame.Beside(road, 0, 1) }.Where(t => grid.Local(t) >= 0 && map.IsFree(t) && !map.Roads.Contains(t)).Take(1))
+            foreach (var beside in new[] { frame.Beside(road, 1, 0), frame.Beside(road, 0, 1) }.Where(t => grid.Local(t) >= 0 && map.IsFree(t) && !map.IsRoad(t)).Take(1))
             {
                 map.AddPath(beside);
             }
         }
 
         JoinPieces(map, frame, tiles, monsters);
-        foreach (var entrance in entrances.Where(e => !Around(e).Any(map.Paths.Contains)))
+        foreach (var entrance in entrances.Where(e => !Around(e).Any(map.IsPath)))
         {
             Spur(map, grid, monsters, entrance);
         }
@@ -221,7 +221,7 @@ public static class ZonePaths
         var stuck = new HashSet<MapPosition>();
         while (true)
         {
-            var pieces = Pieces(tiles.Where(map.Paths.Contains).ToHashSet());
+            var pieces = Pieces(tiles.Where(map.IsPath).ToHashSet());
             if (pieces.Count <= 1)
             {
                 return;
@@ -238,14 +238,14 @@ public static class ZonePaths
             List<MapPosition>? way = null;
             while (way is null && queue.TryDequeue(out var at))
             {
-                foreach (var next in Around(at).Where(zone.Contains).OrderBy(frame.Key))
+                foreach (var next in frame.Around.Select(o => at.Offset(o.Dx, o.Dy)).Where(zone.Contains))
                 {
                     if (came.ContainsKey(next))
                     {
                         continue;
                     }
 
-                    if (map.Paths.Contains(next))
+                    if (map.IsPath(next))
                     {
                         way = [];
                         for (var tile = at; !piece.Contains(tile); tile = came[tile])
@@ -407,7 +407,7 @@ public static class ZonePaths
 
     /// <summary>What a step onto <paramref name="to"/> costs: less on a road, more on a diagonal.</summary>
     private static int Step(GeneratedMap map, MapPosition from, MapPosition to) =>
-        map.Roads.Contains(to) ? OnRoad : to.X != from.X && to.Y != from.Y ? Diagonal : Straight;
+        map.IsRoad(to) ? OnRoad : to.X != from.X && to.Y != from.Y ? Diagonal : Straight;
 
     /// <summary>The shortest way from the entrance over the zone's free ground (through guards) to a path tile, made a path.</summary>
     private static void Spur(GeneratedMap map, Grid grid, HashSet<MapPosition> monsters, MapPosition entrance)
@@ -426,7 +426,7 @@ public static class ZonePaths
                 }
 
                 from[next] = at;
-                if (map.Paths.Contains(next))
+                if (map.IsPath(next))
                 {
                     for (var tile = at; tile != entrance; tile = from[tile])
                     {
@@ -456,14 +456,14 @@ public static class ZonePaths
         var queue = new Queue<MapPosition>([from]);
         while (queue.TryDequeue(out var at))
         {
-            foreach (var next in Around(at).Where(map.Map.Contains).OrderBy(frame.Key))
+            foreach (var next in frame.Around.Select(o => at.Offset(o.Dx, o.Dy)).Where(map.Map.Contains))
             {
                 if (came.ContainsKey(next) || avoid.Contains(next) || !map.Map.Contains(next) || map.Layout.ZoneAt(next.X, next.Y, next.Level) != zone)
                 {
                     continue;
                 }
 
-                if (map.Paths.Contains(next))
+                if (map.IsPath(next))
                 {
                     var way = new List<MapPosition>();
                     for (var tile = at; tile != from; tile = came[tile])
@@ -508,6 +508,14 @@ public static class ZonePaths
     internal sealed class Frame(ZoneLayout layout, int zone)
     {
         private readonly int _steps = layout.MirrorSteps(zone);
+        private (int Dx, int Dy)[]? _around;
+
+        /// <summary>
+        /// The eight steps to a tile's neighbours, in the order of the neighbours' <see cref="Key"/>s: the same order for every tile, as the
+        /// symmetry turns the frame as a whole, so a tile's neighbours sorted by their keys are these steps from it.
+        /// </summary>
+        public IReadOnlyList<(int Dx, int Dy)> Around =>
+            _around ??= [.. DirectionExtensions.All.Select(d => d.ToOffset()).OrderBy(o => Key(new MapPosition(o.Dx, o.Dy)) - Key(new MapPosition(0, 0)))];
 
         /// <summary>The tile's place in the first zone's frame, as one number (level, row, column).</summary>
         public int Key(MapPosition p)
