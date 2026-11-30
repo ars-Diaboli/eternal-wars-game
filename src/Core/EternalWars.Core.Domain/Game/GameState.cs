@@ -451,6 +451,12 @@ public sealed class GameState
     /// <summary>How many times this game's heroes have moved (any <see cref="Hero.Position"/> set since they were added).</summary>
     internal HeroMoveCounter HeroMoves { get; } = new();
 
+    /// <summary>
+    /// <see cref="HeroMoves"/>' count. Every hero of the game holds the counter, so it is part of what a LAN view writes of each hero (and of a
+    /// town with a garrison hero): a LAN host's view feed looks at them all again once it has moved on.
+    /// </summary>
+    public long HeroMoveCount => HeroMoves.Count;
+
     /// <summary>The hero on the tile (the first in <see cref="Heroes"/> should two share it), or null.</summary>
     public Hero? HeroAt(MapPosition position)
     {
