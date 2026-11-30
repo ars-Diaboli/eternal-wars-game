@@ -46,6 +46,7 @@
 | [436](#adr-436-code-health-phase-1-cheap-wins-that-change-no-result-adr-226-adr-431-2026-11-30) | Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30) | implemented |
 | [438](#adr-438-code-health-phase-1-ui-and-editor-views-refresh-once-a-frame-and-not-while-hidden-the-editors-selection-by-id-adr-223-adr-436-2026-11-30) | Code health Phase 1, UI and editor: views refresh once a frame and not while hidden, the editor's selection by id (ADR-223, ADR-436, 2026-11-30) | implemented |
 | [439](#adr-439-code-health-phase-1-godot-overlays-on-kept-multimeshes-replaced-meshes-freed-the-pick-range-kept-hidden-levels-wait-map-view-events-while-in-the-tree-adr-308-adr-438-2026-11-30) | Code health Phase 1, Godot: overlays on kept MultiMeshes, replaced meshes freed, the pick range kept, hidden levels wait, map view events while in the tree (ADR-308, ADR-438, 2026-11-30) | implemented |
+| [440](#adr-440-code-health-phase-2-algorithms-memory-by-object-searches-kept-by-what-they-read-the-generators-flags-grid-the-lan-feed-by-dirty-pieces-views-by-parts-nothing-blocking-the-frame-adr-031-adr-223-adr-436-2026-11-30) | Code health Phase 2, algorithms: memory by object, searches kept by what they read, the generator's flags grid, the LAN feed by dirty pieces, views by parts, nothing blocking the frame (ADR-031, ADR-223, ADR-436, 2026-11-30) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -791,3 +792,39 @@ with ADR-436 and ADR-438 Phase 1 is done. No rule, save, map or protocol change;
 - **Checked** with the smoke scenarios against the commit before (frames compared): `game-town-open`, battles, the hero list and HUD,
   question cards, replay play-on, hot-seat, the editor's tools, heights, selection, move and paste, resize, layers, minimap and settings.
   The frames differ only by the run-to-run shimmer of the frames' rims and the pickups' new models (ADR-437).
+
+### ADR-440: Code health Phase 2, algorithms: memory by object, searches kept by what they read, the generator's flags grid, the LAN feed by dirty pieces, views by parts, nothing blocking the frame (ADR-031, ADR-223, ADR-436, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 2 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md). No rule,
+save, map, record or protocol change: every digest, battle result, generated map and byte sent to a LAN client is as before.
+
+- **Object memory** (P3, P29): an object's event (removed, placed, changed, a garrison's flag) re-reads that object for each player; an
+  owner's or a hero's change re-reads only the tiles that came into sight and the flagged object. The full look stays at the game's
+  start and for an area shown for good. Remembered objects gone from the map are kept in a set fed by `GameState.RemoveObject`, so a
+  step no longer walks every remembered object. Each player's memory indexes the cells its objects cover (`ObjectMemory.At`: a body
+  before an entrance, of several the lowest id), which the cursor and the information window read; the map view's captions keep
+  their own index (the editor has no viewer). Full refreshes in a 45-day fogged ffa-4 game: 481 → 1.
+- **Battle searches** (P9, P10's rest): the reach cache keeps each search under its whole key (`ReachKey`), so a unit or a look-ahead
+  copy that would read the same things gets the kept result; copies share the battle's cache. `ApproachSteps` is kept the same way
+  (`ApproachKey`: field, footprint, side, structures, obstacles, blocking zones, targets). Spell battles 27–39 % faster (searches in
+  the spell bench 25,957 → 7,039). Remembering "nothing to cast" per side and round was not done: it cost about 10 ms in 200 battles.
+- **Generator** (P13, P14): one flags word per tile and level (occupied, entrance, free, road, river, passage, path, clearing, mouth);
+  the public sets stay, in their order. The treasure stage updates each zone's fillable ground from a change log instead of rescanning
+  per pile; mouths' spacing on a marked grid; neighbours in the frame's fixed order; scenery bucketed by terrain once. The
+  distance-to-path field was not needed (the per-mouth search runs at most 17 times a map). Maps byte-identical (version 21); a 256²
+  ffa-8's stages about 6–8 s → 3.6–4.2 s.
+- **Network** (P15–P17): the view feed looks again only at the pieces an event or command names, the tiles whose sight changed,
+  changed memory and new pieces; any other event, a turn, day, week or battle makes the next update look at everything. Heroes carry
+  the shared move count (`GameState.HeroMoveCount`), so a move looks at every shown hero again. The codec caches scalar kinds and
+  shapes and compiles setters and adders; a record loads from one read of its bytes. Feed polls in an AI game 2–3.3× faster.
+- **Godot** (P19, P22, P27, P28): the town screen's parts and windows refresh each on their own narrow events (ADR-223), the open window
+  keeps its scroll and the Hall's selection changes in place; map objects fill one buffer per batch and keep what a new hot-seat viewer
+  knows alike, clutter re-marks only the tiles that differ; the minimap updates the cells an event reaches (`MinimapLayer`) and reads
+  the camera when it moves (`IMapCamera`); joining a LAN game, the map list's sizes (read from the file's head), the players preview
+  (kept per file) and the autosave's write (on a task, in order, waited for before loading or quitting) no longer block a frame.
+- **Checked**: the golden set (digests, sim self-test, battles, generated maps) identical; equivalence tests for memory after every turn
+  of AI games, kept searches against fresh ones, the minimap against a full build and the feed against a full pass; smoke frames
+  against the commit before differ only by rim shimmer, hover text and the town screen's kept scroll.
+- **The review's notes:** after a viewer change the map view points a tile two remembered objects share at the later one again (the
+  caption shown from afar); the town screen's growth is a part of its own, refreshed when the owner's heroes come, go or change their
+  artifacts (the Legion pieces); the strategy camera tells the minimap when it becomes the view again or gives it up (a town or battle
+  scene), so the frame comes back without a pan.

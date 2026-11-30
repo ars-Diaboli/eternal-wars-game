@@ -527,7 +527,9 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       the editor's selection and moves by id and in sets
 - [x] Phase 1, Godot (ADR-439): selection overlays on kept MultiMeshes, replaced chunk meshes freed, the pick range kept, hidden
       levels wait, map view events while in the tree; checked with the smoke scenarios
-- [ ] Phases 2–4 of the plan (algorithms, rule and event changes, the large classes) and the complexity guardrail
+- [x] Phase 2 (ADR-440): memory by object with a cell index, battle searches kept by what they read, the generator's flags grid,
+      the LAN feed by dirty pieces, the town screen by parts, minimap cells, nothing blocking the frame; every output as before
+- [ ] Phases 3–4 of the plan (rule and event changes, the large classes) and the complexity guardrail
 
 ## Risks
 | Risk | Mitigation |

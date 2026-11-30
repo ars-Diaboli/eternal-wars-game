@@ -9,9 +9,13 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Code health plan, Phase 2 done (ADR-440, 2026-11-30): object memory re-reads only what changed (full refreshes 481 → 1 in a fogged
+  game), battle searches kept by their key and shared with the look-ahead (spell battles 27–39 % faster), the generator's flags grid
+  and incremental treasure stage (256² stages about 4 s), the LAN feed by dirty pieces (2–3×), the town screen and minimap by parts,
+  connect, map list, previews and autosave off the frame. Every digest, map and client byte as before. Next: Phase 3.
 - Code health plan, Phase 1 done with its Godot items (ADR-439, 2026-11-30): selection overlays on kept MultiMeshes, replaced chunk
   meshes freed, the pick range kept per level, hidden levels' fog and clutter wait until shown, `WhileInTree` for the map view's
-  events; the hero list after a replay's play-on and the question card's second press fixed. Smoke frames as before. Next: Phase 2.
+  events; the hero list after a replay's play-on and the question card's second press fixed. Smoke frames as before.
 - Code health plan, Phase 1's UI and editor items (ADR-438, 2026-11-30): the hero list and HUD on one shared event set and a scheduler
   (the list keeps its entries by hero), seven editor tabs wait while hidden, `PlayersPanel` rows kept, the question card once a frame;
   the editor's Select All and moves by id and in sets (Select All on 6,889 chests 1.3 s → 0.1 s).

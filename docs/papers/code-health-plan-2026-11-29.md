@@ -369,14 +369,27 @@ Every item keeps the digests, the sim self-test and the generated-map hashes; ch
     (question cards, replay play-on, selection, move and paste, resize, layers, minimap, settings, texts) run clean.
 
 ### Phase 2: algorithms (1–2 weeks)
-- [ ] **Object memory:** P3 per-object refresh and the gone set, plus a per-player cell index that P29 (cursor, info sheet) and the
+- [x] **Object memory:** P3 per-object refresh and the gone set, plus a per-player cell index that P29 (cursor, info sheet) and the
       captions share. Memory is not in the digest; the existing "full refresh finds nothing the step missed" tests guard it.
-- [ ] **Battle AI look-ahead:** P9, with `ApproachSteps` cached like reach. Sim A/B if any choice moves.
-- [ ] **Generator:** P13 flags grid, P14 distance field and scenery buckets. If the maps change, bump `MapGenerator.Version` and
+  - Done (ADR-440). Full refreshes only at the start and for an area shown for good (481 → 1 in a fogged 45-day ffa-4). The captions
+    keep the map view's own index (the editor has no viewer). A new test checks memory after every turn of three AI games.
+- [x] **Battle AI look-ahead:** P9, with `ApproachSteps` cached like reach. Sim A/B if any choice moves.
+  - Done (ADR-440). No choice moved. Searches are kept by their whole key and shared with the look-ahead's copies; that was the cost
+    (5.3 of 9.5 s), not the hero with nothing to cast (about 10 ms), so that memo was left out. Spell battles 27–39 % faster.
+- [x] **Generator:** P13 flags grid, P14 distance field and scenery buckets. If the maps change, bump `MapGenerator.Version` and
       re-pin the hashes (ADR-174), and run the 600-seed fairness check.
-- [ ] **Network:** P15 dirty sets, P16 codec caches (`LanGameTests` and the codec round trips cover it), P17 one-pass record load.
-- [ ] **Godot:** P22 buffer fill on viewer change, P19 town screen windows as sections, P28 minimap cells, P27 nothing blocking on
+  - Done (ADR-440). Maps byte-identical, so no version bump or fairness run. The distance field was not needed (the per-mouth search
+    runs at most 17 times a map); the treasure stage's per-pile rescans were the cost and are now incremental. A 256² ffa-8's stages
+    about 3.6–4.2 s; what is left: settlements, fairness, `ZonePaths.Lay`, roads, mirrored zones' copy (0.2–0.6 s each), and the JIT.
+- [x] **Network:** P15 dirty sets, P16 codec caches (`LanGameTests` and the codec round trips cover it), P17 one-pass record load.
+  - Done (ADR-440). A test compares every update with a feed that looks at everything; heroes share the move count, so a move still
+    re-sends every shown hero (a protocol change would be needed to avoid it). Feed polls 2–3.3×, codec about 2×, a 6 MB record
+    164 → 108 ms.
+- [x] **Godot:** P22 buffer fill on viewer change, P19 town screen windows as sections, P28 minimap cells, P27 nothing blocking on
       the main thread (connect, map list, previews, autosave).
+  - Done (ADR-440). A move elsewhere no longer rebuilds the town screen; a minimap step 4.4 → 0.04 ms; a viewer change 1–20 → 1 ms;
+    connecting 2 s → 5 ms on the frame, a map's size 135–257 → 10–62 ms, the autosave 121–232 → 39–71 ms (its serialising stays on
+    the frame). The fog still redoes every tile on a viewer change (it can differ anywhere).
 
 ### Phase 3: correctness and structure that change rules or events (1–2 weeks; an ADR each)
 - [ ] S2 owner changes: one step and one event. Fixes the garrison flag view and the editor's owner copies and check.
