@@ -11,8 +11,9 @@ namespace EternalWars.Core.Generation;
 /// which are never filled, so every object stays reachable.
 /// <list type="bullet">
 /// <item><b>Order</b>: first pieces of <see cref="LargePiece"/> cells or more, until half the share is filled, then any piece. Each time a
-/// fillable tile is drawn and <see cref="SceneryPlacer.Pick"/> chooses among the pieces whose every cell fits there and suits its terrain;
-/// the last pass falls back to <see cref="SceneryPlacer.Fallback"/>. Streams: <c>fill</c> per zone.</item>
+/// fillable tile is drawn and <see cref="SceneryPlacer.Pick(List{MapObjectDefinition}, TerrainType, GameRandom)"/> chooses among the pieces
+/// whose every cell fits there and suits its terrain; the last pass falls back to <see cref="SceneryPlacer.Fallback"/>. Streams: <c>fill</c>
+/// per zone.</item>
 /// <item><b>Mirrored zones</b> (ADR-117): the first zone of a mirror cycle is filled, its images get its pieces through the symmetry, the
 /// same scenery turned to lie as the image of the original. The image's paths, objects, rivers and terrain are alike but not exact images,
 /// so where a piece's image is not all fillable there, the same piece lies as near it as it fits (any way round, moved up to
@@ -43,8 +44,7 @@ public static class ObstacleFiller
     public static bool Kept(GeneratedMap map, MapPosition position)
     {
         ArgumentNullException.ThrowIfNull(map);
-        return map.Paths.Contains(position) || map.Clearings.Contains(position) || map.PassageTiles.Contains(position) || map.Rivers.Contains(position)
-            || map.Mouths.Contains(position);
+        return map.IsKept(position);
     }
 
     /// <summary>
@@ -57,16 +57,24 @@ public static class ObstacleFiller
     }
 
     /// <summary>Whether scenery may fill the tile now (<see cref="Fillable"/>): open ground that is not <see cref="Kept"/>.</summary>
-    internal static bool IsFillable(GeneratedMap map, MapPosition position) => map.IsOpen(position) && !Kept(map, position);
+    internal static bool IsFillable(GeneratedMap map, MapPosition position) => map.IsFillable(position);
 
     /// <summary>How many tiles the zone's density fills of <paramref name="fillable"/>: each tile its share by its terrain.</summary>
     public static int Target(GeneratedMap map, IEnumerable<MapPosition> fillable, ObstacleDensity density)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(fillable);
-        var perMille = SharePerMille(density);
-        return perMille == 0 ? 0 : (int)(fillable.Sum(t => (long)SceneryDensity.For(map.Map.GetTerrain(t)).Fill) * perMille / 100 / 1000);
+        var weight = 0L;
+        foreach (var tile in fillable)
+        {
+            weight += SceneryDensity.FillOf(map.Map.GetTerrain(tile));
+        }
+
+        return TargetOf(weight, density);
     }
+
+    /// <summary><see cref="Target(GeneratedMap, IEnumerable{MapPosition}, ObstacleDensity)"/> of ground whose tiles' <see cref="SceneryDensity.Fill"/> sum to <paramref name="weight"/>.</summary>
+    internal static int TargetOf(long weight, ObstacleDensity density) => (int)(weight * SharePerMille(density) / 100 / 1000);
 
     public static void Fill(MapTemplate template, GeneratedMap map, ulong seed)
     {
@@ -77,11 +85,13 @@ public static class ObstacleFiller
             throw new ArgumentException("The map was not made from this template.", nameof(map));
         }
 
-        var scenery = map.Content.Objects.OfKind(MapObjectKind.Scenery).OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
-        if (scenery.Count == 0)
+        var table = map.Content.Objects.OfKind(MapObjectKind.Scenery).OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
+        if (table.Count == 0)
         {
             return;
         }
+
+        var scenery = new SceneryPieces(table);
 
         var streams = new SeedStreams(seed);
         var sources = new Dictionary<int, List<Scenery>>();
@@ -108,7 +118,7 @@ public static class ObstacleFiller
     /// Fills the zone's fillable ground with pieces drawn on random tiles until <paramref name="target"/> tiles are filled: large pieces until
     /// <paramref name="largeGoal"/> tiles are (half the share; in a mirror image, as many more as the copy lost of its large pieces), then any.
     /// </summary>
-    private static List<Scenery> Scatter(GeneratedMap map, int zone, int target, int filled, List<MapObjectDefinition> scenery, GameRandom random, int largeGoal)
+    private static List<Scenery> Scatter(GeneratedMap map, int zone, int target, int filled, SceneryPieces scenery, GameRandom random, int largeGoal)
     {
         var pieces = new List<Scenery>();
         if (filled >= target)
@@ -118,6 +128,7 @@ public static class ObstacleFiller
 
         var tiles = Fillable(map, zone);
         var free = tiles.ToHashSet();
+        var fitting = new List<SceneryPieces.Piece>();
         foreach (var large in new[] { true, false })
         {
             var goal = large ? Math.Min(target, largeGoal) : target;
@@ -141,16 +152,22 @@ public static class ObstacleFiller
                 }
 
                 var terrain = map.Map.GetTerrain(tile);
-                var fitting = scenery.Where(d => (!large || d.Footprint.OccupiedCells.Count >= LargePiece) && d.Footprint.OccupiedCells.Count <= target - filled
-                    && d.Terrains.Contains(terrain)
-                    && SceneryPlacer.Cells(d, SceneryPlacer.Anchor(d, tile)).All(c => free.Contains(c) && d.Terrains.Contains(map.Map.GetTerrain(c)))).ToList();
+                fitting.Clear();
+                foreach (var candidate in scenery.On(terrain, large))
+                {
+                    if (candidate.Count <= target - filled && candidate.Fits(tile, free.Contains, map.Map.GetTerrain))
+                    {
+                        fitting.Add(candidate);
+                    }
+                }
+
                 if (fitting.Count == 0 && large)
                 {
                     continue;
                 }
 
-                var definition = fitting.Count == 0 ? map.Definition(SceneryPlacer.Fallback) : SceneryPlacer.Pick(fitting, terrain, random);
-                var piece = map.Add((Scenery)MapObject.Create(map.NextId(), definition, SceneryPlacer.Anchor(definition, tile)));
+                var chosen = fitting.Count == 0 ? scenery.Of(map.Definition(SceneryPlacer.Fallback)) : SceneryPlacer.Pick(fitting, terrain, random);
+                var piece = map.Add((Scenery)MapObject.Create(map.NextId(), chosen.Definition, chosen.TopLeft(tile)));
                 var cells = piece.OccupiedCells().Select(c => c.Position).ToList();
                 free.ExceptWith(cells);
                 filled += cells.Count;
@@ -170,8 +187,9 @@ public static class ObstacleFiller
     /// the tiles filled, and the tiles of large pieces
     /// that lie nowhere in the image (for <see cref="Scatter"/> to lay large pieces of its own on).
     /// </summary>
-    private static (int Filled, int LostLarge) Copy(GeneratedMap map, int zone, List<Scenery> source, List<MapObjectDefinition> scenery, GameRandom random)
+    private static (int Filled, int LostLarge) Copy(GeneratedMap map, int zone, List<Scenery> source, SceneryPieces pieces, GameRandom random)
     {
+        var scenery = pieces.Definitions;
         var filled = 0;
         var lostLarge = 0;
         var shapes = new Shapes();
@@ -205,7 +223,7 @@ public static class ObstacleFiller
             free.ExceptWith(cells);
         }
 
-        SceneryPlacer.Cover(map, rest, scenery, random);
+        SceneryPlacer.Cover(map, rest, pieces, random);
         return (filled + rest.Distinct().Count(), lostLarge);
     }
 

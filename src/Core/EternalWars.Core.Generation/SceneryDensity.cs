@@ -10,14 +10,17 @@ namespace EternalWars.Core.Generation;
 /// </summary>
 public sealed record SceneryDensity(int Fill)
 {
-    public static SceneryDensity For(TerrainType terrain) => terrain switch
+    public static SceneryDensity For(TerrainType terrain) => new(FillOf(terrain));
+
+    /// <summary>The terrain's <see cref="Fill"/>, without making a density (the filler sums it over every fillable tile).</summary>
+    internal static int FillOf(TerrainType terrain) => terrain switch
     {
-        TerrainType.ForestFloor => new(110),
-        TerrainType.Highlands => new(108),
-        TerrainType.Rough or TerrainType.Swamp or TerrainType.RockyGround => new(105),
-        TerrainType.Grass or TerrainType.Snow or TerrainType.Subterranean => new(103),
-        TerrainType.Dirt or TerrainType.Wasteland or TerrainType.CursedLands => new(100),
-        TerrainType.Lava => new(95),
-        _ => new(90), // sand, beach, ice and anything else
+        TerrainType.ForestFloor => 110,
+        TerrainType.Highlands => 108,
+        TerrainType.Rough or TerrainType.Swamp or TerrainType.RockyGround => 105,
+        TerrainType.Grass or TerrainType.Snow or TerrainType.Subterranean => 103,
+        TerrainType.Dirt or TerrainType.Wasteland or TerrainType.CursedLands => 100,
+        TerrainType.Lava => 95,
+        _ => 90, // sand, beach, ice and anything else
     };
 }
