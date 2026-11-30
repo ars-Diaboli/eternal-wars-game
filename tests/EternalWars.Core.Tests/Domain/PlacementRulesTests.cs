@@ -195,7 +195,7 @@ public class PlacementRulesTests
         Assert.Equal(EditResult.Ok, editor.Objects.Place(BuiltInMapObjects.TreasureChest, new MapPosition(4, 4), out var chest));
         Assert.Equal(EditResult.Ok, editor.Objects.Place(BuiltInMapObjects.TownId(TownIds.Haven), new MapPosition(8, 0), out var town));
         var owner = editor.Scenario.Players[0].Id;
-        Assert.Equal(EditResult.Ok, editor.Towns.SetOwner(town, owner));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(town, owner));
         Assert.Equal(EditResult.Ok, editor.Heroes.Place(owner, new MapPosition(5, 4), "Ann", out var hero));
         return (editor, editor.Scenario.GetObject(chest), editor.Scenario.GetHero(hero));
     }
