@@ -51,6 +51,19 @@ public partial class StrategyCamera : Camera3D, IMapCamera
 
     public override void _Ready() => UpdateTransform();
 
+    // Camera3D's NOTIFICATION_BECAME_CURRENT and NOTIFICATION_LOST_CURRENT (the viewport sends them; C# has no names for them).
+    private const int BecameCurrent = 50;
+    private const int LostCurrent = 51;
+
+    // Becoming the view again (a town or battle scene closed) or giving it up changes what a minimap frame shows, as a move does.
+    public override void _Notification(int what)
+    {
+        if (what is BecameCurrent or LostCurrent)
+        {
+            Moved?.Invoke();
+        }
+    }
+
     /// <summary>
     /// The camera keys held now are ignored until they are let go: a key that also opens or closes a screen (Q, the quest log) does not turn the
     /// camera as well.

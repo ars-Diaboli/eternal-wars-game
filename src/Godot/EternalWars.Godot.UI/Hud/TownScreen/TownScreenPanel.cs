@@ -98,6 +98,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private TownSection _header = null!;
     private TownSection _noticesPart = null!;
     private TownSection _stripPart = null!;
+    private TownSection _growthPart = null!;
     private TownSection _townButtons = null!;
 
     /// <summary>The open window as a part (ADR-223): its own events while it is open; null while none is.</summary>
@@ -232,7 +233,12 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             .OnHeroPresence(all, this)
             .OnArmies(all, this)
             .OnTreasury(all, this));
-        foreach (var part in new TownSection[] { _header, _noticesPart, _stripPart, _townButtons })
+        // Growth counts the owner's heroes' artifacts (the Legion pieces, ADR-111): any hero coming, going or changing what it carries.
+        _growthPart = new TownScreenPart(this, _growth, town => ShowGrowth(TownOverview.Of(State, town)), (refresh, all) => refresh
+            .On<HeroHired>(all).On<HeroDismissed>(all).On<HeroDefeated>(all).On<HeroFreed>(all).On<MapEventHeroGiven>(all).On<HeroRemoved>(all)
+            .On<ArtifactEquipped>(all).On<ArtifactUnequipped>(all).On<ArtifactGiven>(all).On<ArtifactGained>(all).On<ArtifactLost>(all)
+            .On<HeroArtifactsChanged>(all).On<RelicAssembled>(all).On<RelicTakenApart>(all));
+        foreach (var part in new TownSection[] { _header, _noticesPart, _stripPart, _townButtons, _growthPart })
         {
             part.Watch(events);
         }

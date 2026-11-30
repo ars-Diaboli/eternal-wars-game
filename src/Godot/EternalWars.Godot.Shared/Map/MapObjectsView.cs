@@ -132,9 +132,11 @@ public partial class MapObjectsView : Node3D
     {
         var (redrawn, kept) = (0, 0);
         var known = new HashSet<MapObjectId>();
+        var order = new List<MapObjectId>();
         foreach (var one in Known())
         {
             known.Add(one.Id);
+            order.Add(one.Id);
             if (_drawn.TryGetValue(one.Id, out var drawn) && drawn.Equals(one))
             {
                 SetCaption(one);
@@ -151,6 +153,15 @@ public partial class MapObjectsView : Node3D
         foreach (var id in _drawn.Keys.Where(id => !known.Contains(id)).ToList())
         {
             Remove(id);
+        }
+
+        // A tile two remembered objects share points at the later one, as when every object was drawn again in this order.
+        foreach (var id in order)
+        {
+            foreach (var tile in _tilesOf.GetValueOrDefault(id) ?? [])
+            {
+                _objectAt[tile] = id;
+            }
         }
 
         LastRebuild = (redrawn, kept);
