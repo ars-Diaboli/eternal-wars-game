@@ -339,33 +339,35 @@ public sealed class GameSession
             return CommandResult.Rejected("This computer follows the host's game: its commands go to the host.");
         }
 
-        // On a simultaneous day a command runs as its player's turn (ADR-197); between commands the current player is the host's open turn.
-        Days.TakeTurnOf(command);
-
         object? outcome;
-        var before = CheckRefusals ? GameStateDigest.Describe(State) : null;
-        try
+
+        // On a simultaneous day a command runs in its player's turn (ADR-197, ADR-451); between commands the game is in the turn it shows.
+        using (Days.TurnOf(command))
         {
-            // Handlers validate before they mutate, so a refusal leaves the state untouched. Only a rule's refusal is caught: any other
-            // exception is a bug and goes on up.
-            outcome = _handlers.Handle(command);
-        }
-        catch (CommandRefusedException e)
-        {
-            if (before is not null && GameStateDigest.Describe(State) != before)
+            var before = CheckRefusals ? GameStateDigest.Describe(State) : null;
+            try
             {
-                throw new InvalidOperationException($"{command} was refused ({e.Message}) after it had changed the game.", e);
+                // Handlers validate before they mutate, so a refusal leaves the state untouched. Only a rule's refusal is caught: any other
+                // exception is a bug and goes on up.
+                outcome = _handlers.Handle(command);
+            }
+            catch (CommandRefusedException e)
+            {
+                if (before is not null && GameStateDigest.Describe(State) != before)
+                {
+                    throw new InvalidOperationException($"{command} was refused ({e.Message}) after it had changed the game.", e);
+                }
+
+                return CommandResult.Rejected(e.Message);
             }
 
-            Days.Refused();
-            return CommandResult.Rejected(e.Message);
+            _log.Add(command);
+
+            // A map event waiting for an answer, a battle or a level-up goes on once nothing is pending.
+            MapEvents.Pump();
+            Settle();
         }
 
-        _log.Add(command);
-
-        // A map event waiting for an answer, a battle or a level-up goes on once nothing is pending.
-        MapEvents.Pump();
-        Settle();
         Days.Executed(_log.Count);
         Bus.Publish(new CommandExecuted(command));
         return CommandResult.Accepted(outcome);

@@ -304,9 +304,10 @@ public sealed class ReplayPlayer
     public static PlayerId? PersonToShow(GameState state)
     {
         var count = state.Players.Count;
+        var current = state.Players.TakeWhile(p => p.Id != state.CurrentPlayer.Id).Count(); // on a simultaneous day the turn the game shows
         for (var i = 0; i < count; i++)
         {
-            var player = state.Players[(state.CurrentPlayerIndex + i) % count];
+            var player = state.Players[(current + i) % count];
             if (player.IsHuman && !player.IsDefeated)
             {
                 return player.Id;

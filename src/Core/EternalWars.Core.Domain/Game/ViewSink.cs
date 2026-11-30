@@ -180,7 +180,7 @@ public sealed record GameView(
     public static GameView Of(GameState state, PlayerId viewer)
     {
         ArgumentNullException.ThrowIfNull(state);
-        var current = state.OpenTurns.Contains(viewer) ? state.IndexOf(viewer) : state.CurrentPlayerIndex;
+        var current = state.OpenTurns.Contains(viewer) ? state.IndexOf(viewer) : state.CurrentPlayerPlace;
         return new(state.Date, state.WeekEvent, current, state.IsStarted, state.Outcome, state.DecidingBattle, state.DecisionFor(viewer), state.BattleOf(viewer));
     }
 

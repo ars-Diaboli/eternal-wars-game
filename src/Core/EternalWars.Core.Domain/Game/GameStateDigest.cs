@@ -38,8 +38,9 @@ public static class GameStateDigest
         }
 
         var text = new StringBuilder();
-        // From version 3 a simultaneous day's current player is its host's turn, whichever open turn a view watches (GameSession.Watch, ADR-366).
-        var current = version >= 3 && state.IsSimultaneous ? state.IndexOf(state.TurnSlots.HostTurn(state.Options.HostPlayer)) : state.CurrentPlayerIndex;
+        // From version 3 a simultaneous day's current player is its host's turn, whichever open turn a view watches (GameSession.Watch, ADR-366);
+        // before it, the turn the game was in (ADR-451).
+        var current = version >= 3 && state.IsSimultaneous ? state.IndexOf(state.TurnSlots.HostTurn(state.Options.HostPlayer)) : state.CurrentPlayerPlace;
         Line($"date {state.Date} player {current} rng {state.RandomState} started {state.IsStarted}");
 
         // The simultaneous days (ADR-197) only when they are on, so older replays keep their digests.

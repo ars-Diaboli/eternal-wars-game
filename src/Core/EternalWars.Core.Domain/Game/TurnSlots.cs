@@ -6,8 +6,8 @@ namespace EternalWars.Core.Domain.Game;
 /// <summary>
 /// The game's turns as the simultaneous days see them (MP-2, ADR-197, ADR-366): the slots that hold what each turn has open (<see cref="TurnSlot"/>:
 /// the one every turn of a day played turn by turn shares, and each person's own on a simultaneous day), the open turns, who ended or began today's
-/// turn, and whether a conflict stopped or ended the days. A part of <see cref="GameState"/> (ADR-451); only
-/// <see cref="Turns.SimultaneousDayCoordinator"/> and its watch change it, the rules read it.
+/// turn, whether a conflict stopped or ended the days, and the open turn a command runs in (<see cref="Acting"/>). A part of
+/// <see cref="GameState"/> (ADR-451); only <see cref="Turns.SimultaneousDayCoordinator"/> and its watch change it, the rules read it.
 /// </summary>
 internal sealed class TurnSlots
 {
@@ -34,6 +34,37 @@ internal sealed class TurnSlots
 
     /// <summary>Why today's simultaneous play must stop, or null (<see cref="GameState.SimultaneousConflict"/>).</summary>
     public string? Conflict { get; set; }
+
+    /// <summary>
+    /// The open turn a command or a turn's start runs in on a simultaneous day (<see cref="Act"/>): its battle, question and map events are the
+    /// game's while it runs. Null between commands; it outlasts its turn's closing only until the turns go on in order (<see cref="StopActing"/>).
+    /// </summary>
+    public PlayerId? Acting { get; private set; }
+
+    /// <summary>The open turn a view watches between commands (<see cref="GameSession.Watch"/>); null is the LAN host's. It changes no rule.</summary>
+    public PlayerId? Watched { get; set; }
+
+    /// <summary>The open turn the game shows between commands of a simultaneous day: the watched one while it is open, else the host's turn.</summary>
+    public PlayerId Shown(PlayerId? host) => Watched is { } watched && _open.Contains(watched) ? watched : HostTurn(host);
+
+    /// <summary>Until the returned scope is disposed, the game is in <paramref name="player"/>'s open turn; null leaves it where it is.</summary>
+    public ActingTurn Act(PlayerId? player)
+    {
+        if (player is not { } turn)
+        {
+            return default;
+        }
+
+        var before = Acting;
+        Acting = turn;
+        return new ActingTurn(this, before);
+    }
+
+    /// <summary>The acting turn is over before its scope (the turn closed, or the turns go on in order): the game is in the turn it shows.</summary>
+    public void StopActing() => Acting = null;
+
+    /// <summary>An acting scope ends: the game is again in the turn it was in before (<paramref name="before"/>).</summary>
+    internal void Restore(PlayerId? before) => Acting = before;
 
     /// <summary>Every slot with something open: the shared one first, then the people's by player number.</summary>
     public IEnumerable<(PlayerId? Player, TurnSlot Slot)> Busy =>

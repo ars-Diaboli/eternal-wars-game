@@ -139,8 +139,8 @@ public sealed class GameState
 
     /// <summary>
     /// The battle being fought in the turn the game is in, if any (a <see cref="Decisions.BattleDecision"/> is pending meanwhile). On a simultaneous
-    /// day each person's open turn has its own (ADR-366): a command runs in its player's, and between commands this is the one
-    /// <see cref="GameSession.InShownTurn"/> tells of; <see cref="OpenBattles"/> are all of them.
+    /// day each person's open turn has its own (ADR-366): a command runs in its player's (<see cref="ActingTurn"/>, ADR-451), and between commands
+    /// this is the one <see cref="GameSession.InShownTurn"/> tells of; <see cref="OpenBattles"/> are all of them.
     /// </summary>
     public BattleState? Battle
     {
@@ -196,6 +196,10 @@ public sealed class GameState
     /// </summary>
     public Turns.WeekEvent NextWeekEvent { get; internal set; } = Turns.WeekEvent.None;
 
+    /// <summary>
+    /// The turn order's place (ADR-451): whose turn it is on a day played turn by turn. On a simultaneous day it stays at the day's first player while
+    /// the people play at once (<see cref="OpenTurns"/>); <see cref="CurrentPlayer"/> is then the turn the game is in.
+    /// </summary>
     public int CurrentPlayerIndex { get; internal set; }
 
     public bool IsStarted { get; internal set; }
@@ -238,16 +242,22 @@ public sealed class GameState
     internal TurnSlots TurnSlots { get; } = new();
 
     /// <summary>
-    /// The slot of the turn the game is in: the current player's own while it has one (a simultaneous day's open turn, or one kept from it until
-    /// its battle and question are done), else the one every turn of a day played turn by turn shares.
+    /// The open turn the game is in on a simultaneous day (ADR-451): the acting turn while a command or a turn's start runs in one
+    /// (<see cref="ActingTurn"/>), else the turn it shows between commands; null while the turns go in order (<see cref="CurrentPlayerIndex"/>).
     /// </summary>
-    internal TurnSlot Slot => TurnSlots.Of(CurrentPlayerIndex >= 0 && CurrentPlayerIndex < _players.Count ? _players[CurrentPlayerIndex].Id : null);
+    private PlayerId? OpenTurnIn => TurnSlots.Acting ?? (TurnSlots.IsSimultaneous ? TurnSlots.Shown(Options.HostPlayer) : null);
+
+    /// <summary>The player whose turn the game is in (<see cref="CurrentPlayer"/>); null while the turn order's place is none (a view not yet shown).</summary>
+    private PlayerId? TurnIn => OpenTurnIn ?? (CurrentPlayerIndex >= 0 && CurrentPlayerIndex < _players.Count ? _players[CurrentPlayerIndex].Id : null);
+
+    /// <summary>
+    /// The slot of the turn the game is in: that player's own while it has one (a simultaneous day's open turn, or one kept from it until its
+    /// battle and question are done), else the one every turn of a day played turn by turn shares.
+    /// </summary>
+    internal TurnSlot Slot => TurnSlots.Of(TurnIn);
 
     /// <summary>Whose own slot <see cref="Battle"/> and <see cref="PendingDecision"/> are now (a simultaneous day's person); null for the shared one.</summary>
-    public PlayerId? SlotPlayer =>
-        CurrentPlayerIndex >= 0 && CurrentPlayerIndex < _players.Count && TurnSlots.HasOwn(_players[CurrentPlayerIndex].Id)
-            ? _players[CurrentPlayerIndex].Id
-            : null;
+    public PlayerId? SlotPlayer => TurnIn is { } player && TurnSlots.HasOwn(player) ? player : null;
 
     /// <summary>Every battle being fought: one on a day played turn by turn, one per person at most on a simultaneous day (ADR-366).</summary>
     public IReadOnlyList<BattleState> OpenBattles => [.. TurnSlots.Busy.Select(s => s.Slot.Battle).OfType<BattleState>()];
@@ -287,7 +297,15 @@ public sealed class GameState
     /// <summary>The player's place in the turn order.</summary>
     internal int IndexOf(PlayerId player) => _players.FindIndex(p => p.Id == player);
 
-    public Player CurrentPlayer => _players[CurrentPlayerIndex];
+    /// <summary>
+    /// The player whose turn the game is in: the turn order's (<see cref="CurrentPlayerIndex"/>); on a simultaneous day the open turn a command or
+    /// a turn's start runs in (<see cref="ActingTurn"/>), else between commands the one the game shows (<see cref="GameSession.Watched"/>, else the
+    /// LAN host's turn).
+    /// </summary>
+    public Player CurrentPlayer => OpenTurnIn is { } open ? FindPlayer(open)! : _players[CurrentPlayerIndex];
+
+    /// <summary><see cref="CurrentPlayer"/>'s place in the turn order: <see cref="CurrentPlayerIndex"/> but on a simultaneous day.</summary>
+    internal int CurrentPlayerPlace => OpenTurnIn is { } open ? IndexOf(open) : CurrentPlayerIndex;
 
     /// <summary>The player; an unknown id refuses the command that names it (<see cref="CommandRefusedException"/>).</summary>
     public Player GetPlayer(PlayerId id) => FindPlayer(id) ?? throw new CommandRefusedException($"Unknown player {id}.");

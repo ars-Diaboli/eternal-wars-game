@@ -76,6 +76,47 @@ public class SimultaneousBattleTests
     }
 
     [Fact]
+    public void ACommand_RunsInItsPlayersActingTurn_AndTheTurnOrderStaysAtTheDaysFirstPlayer()
+    {
+        var state = Fights(Simultaneous);
+        var session = SimultaneousDayTests.Started(state);
+        session.Execute(new StepHeroCommand(Blue, A, Direction.East)).ThrowIfRejected();
+        var blues = Assert.IsType<BattleState>(state.BattleOf(Blue));
+
+        // Red's command runs in Red's turn (ADR-451): the battle it begins is the game's while it runs, and the turn order is not touched.
+        var during = new List<(PlayerId Current, BattleState? Battle, int Index)>();
+        session.Events.Subscribe<BattleStarted>(_ => during.Add((state.CurrentPlayer.Id, state.Battle, state.CurrentPlayerIndex)));
+        session.Execute(new StepHeroCommand(Red, B, Direction.West)).ThrowIfRejected();
+        var reds = Assert.IsType<BattleState>(state.BattleOf(Red));
+        Assert.Equal([(Red, (BattleState?)reds, 0)], during);
+
+        // Between commands the game is in the turn it shows (the first open turn, Blue's); the turn order stays at the day's first player.
+        Assert.Null(state.TurnSlots.Acting);
+        Assert.Equal(0, state.CurrentPlayerIndex);
+        Assert.Same(blues, state.Battle);
+
+        // An acting turn is a scope: Red's turn while it lasts, the shown turn again after it.
+        using (state.TurnSlots.Act(Red))
+        {
+            Assert.Equal(Red, state.CurrentPlayer.Id);
+            Assert.Same(reds, state.Battle);
+            Assert.Same(state.DecisionFor(Red), state.PendingDecision);
+            Assert.Equal(Red, state.SlotPlayer);
+        }
+
+        Assert.Same(blues, state.Battle);
+        Assert.Equal(Blue, state.SlotPlayer);
+
+        // A refused command leaves no acting turn behind; watching Red shows Red's turn and moves no turn order either.
+        Assert.Equal("Resolve the pending decision before ending the turn.", session.Execute(new EndTurnCommand(Red)).Error);
+        Assert.Null(state.TurnSlots.Acting);
+        session.Watch(Red);
+        Assert.Equal(Red, state.CurrentPlayer.Id);
+        Assert.Same(reds, state.Battle);
+        Assert.Equal(0, state.CurrentPlayerIndex);
+    }
+
+    [Fact]
     public void AQuestion_IsAnsweredWhileAnotherPersonFights_EachSeeingOnlyItsOwn()
     {
         var state = Fights(Simultaneous);

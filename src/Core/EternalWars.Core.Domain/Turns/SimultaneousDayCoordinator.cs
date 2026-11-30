@@ -23,7 +23,6 @@ internal sealed class SimultaneousDayCoordinator
     private readonly IEventPublisher _events;
     private readonly SimultaneousDayWatch _watch;
     private bool _opened;
-    private PlayerId? _watched;
 
     internal SimultaneousDayCoordinator(GameState state, IEventPublisher events)
     {
@@ -62,7 +61,7 @@ internal sealed class SimultaneousDayCoordinator
 
     /// <summary>
     /// Opens today's turns at once when today is simultaneous: every person still in the game, in order, each with a slot of its own, each turn
-    /// begun by <paramref name="beginTurn"/> as the current player. False on a day played turn by turn.
+    /// begun by <paramref name="beginTurn"/> in that turn (<see cref="ActingTurn"/>). False on a day played turn by turn.
     /// </summary>
     internal bool TryOpen(Action beginTurn)
     {
@@ -75,11 +74,10 @@ internal sealed class SimultaneousDayCoordinator
         _state.TurnSlots.OpenTurns(people);
         foreach (var person in people)
         {
-            _state.CurrentPlayerIndex = _state.IndexOf(person);
+            using var turn = _state.TurnSlots.Act(person);
             beginTurn();
         }
 
-        PointAtOpenTurn();
         _opened = true;
         _events.Publish(new SimultaneousDayStarted(_state.Date, people));
         return true;
@@ -94,7 +92,7 @@ internal sealed class SimultaneousDayCoordinator
         _state.TurnSlots.Close(player);
         _state.TurnSlots.DoneToday.Add(player);
         _state.TurnSlots.CloseIdle(); // before the next day opens, whose start belongs in the shared slot
-        PointAtOpenTurn();
+        TurnClosed();
     }
 
     /// <summary>
@@ -115,7 +113,7 @@ internal sealed class SimultaneousDayCoordinator
         }
 
         _state.TurnSlots.CloseIdle();
-        PointAtOpenTurn();
+        TurnClosed();
         return !_state.IsSimultaneous;
     }
 
@@ -132,6 +130,8 @@ internal sealed class SimultaneousDayCoordinator
             throw new CommandRefusedException("Today is not played at once.");
         }
 
+        // The day ends in the turn it shows, as between commands (it is no command of a person's turn).
+        using var shown = _state.TurnSlots.Act(_state.TurnSlots.Shown(_state.Options.HostPlayer));
         _state.TurnSlots.Ended = true;
         _state.TurnSlots.Conflict = null;
         _state.TurnSlots.CloseAll();
@@ -194,27 +194,24 @@ internal sealed class SimultaneousDayCoordinator
         (_state.IsSimultaneous ? _state.BattleOf(player) : _state.Battle) is null ? "No battle is being fought." : null;
 
     /// <summary>
-    /// On a simultaneous day a command runs in its own player's turn, with that turn's battle and question: a battle command in the turn whose
-    /// battle its player fights, the computer taking a player over in that player's; the settings any player gives at any time and the day played
-    /// again turn by turn in none.
+    /// The turn a command runs in until the returned scope is disposed (ADR-451): on a simultaneous day its own player's turn, with that turn's
+    /// battle and question: a battle command in the turn whose battle its player fights, the computer taking a player over in that player's; the
+    /// settings any player gives at any time and the day played again turn by turn in none (the turn the game shows). On a day played turn by
+    /// turn the turn order's.
     /// </summary>
-    internal void TakeTurnOf(GameCommand command)
+    internal ActingTurn TurnOf(GameCommand command)
     {
         if (!_state.IsSimultaneous)
         {
-            return;
+            return default;
         }
 
-        var turn = command switch
+        return _state.TurnSlots.Act(command switch
         {
             IBattleCommand => _state.TurnSlots.TurnFighting(command.Player),
             SetAutoCombatCommand or PlayTurnByTurnCommand => null,
             _ => command.Player,
-        };
-        if (turn is { } player)
-        {
-            _state.CurrentPlayerIndex = _state.IndexOf(player);
-        }
+        });
     }
 
     /// <summary>
@@ -223,51 +220,44 @@ internal sealed class SimultaneousDayCoordinator
     /// </summary>
     internal PlayerId? Watched
     {
-        get => _watched;
-        set
-        {
-            _watched = value;
-            PointAtOpenTurn();
-        }
+        get => _state.TurnSlots.Watched;
+        set => _state.TurnSlots.Watched = value;
     }
 
     /// <summary>
     /// Whether the game is in the turn it shows between commands: always on a day played turn by turn; on a simultaneous day, while a command of
     /// that turn runs (another person's battle and question are that person's to see).
     /// </summary>
-    internal bool InShownTurn => !_state.IsSimultaneous || _state.CurrentPlayer.Id == Anchor();
+    internal bool InShownTurn => !_state.IsSimultaneous || _state.CurrentPlayer.Id == _state.TurnSlots.Shown(_state.Options.HostPlayer);
 
     /// <summary>The game started: when its first day opened at once, its commands begin at <paramref name="logged"/>.</summary>
     internal void Started(int logged) => NoteOpenedDay(logged);
 
-    /// <summary>A command was refused: the current player is again the host's open turn.</summary>
-    internal void Refused() => PointAtOpenTurn();
-
     /// <summary>
-    /// A command was done (<paramref name="logged"/> commands in the log): the current player is again the host's open turn, a day it opened
-    /// begins its commands here, the slots of turns no longer open with nothing left in them go, and the watch looks for a conflict.
+    /// A command was done (<paramref name="logged"/> commands in the log) and its turn's scope is over: a day it opened begins its commands here, the
+    /// slots of turns no longer open with nothing left in them go, and the watch looks for a conflict.
     /// </summary>
     internal void Executed(int logged)
     {
-        PointAtOpenTurn();
         NoteOpenedDay(logged);
         _state.TurnSlots.CloseIdle();
         _watch.Check();
     }
 
     /// <summary>
-    /// Between commands of a simultaneous day the current player is the watched open turn, else the host's colour while its turn is open, else the
-    /// first open turn (<see cref="GameOptions.HostPlayer"/>).
+    /// The acting turn closed (ended, or left the open turns): while others are open the game is in the turn it shows; once none is, it stays in
+    /// the closed one until the turns go on in order (<see cref="ResumeOrder"/>).
     /// </summary>
-    private void PointAtOpenTurn()
+    private void TurnClosed()
     {
         if (_state.IsSimultaneous)
         {
-            _state.CurrentPlayerIndex = _state.IndexOf(Anchor());
+            _state.TurnSlots.StopActing();
         }
     }
 
-    private PlayerId Anchor() => _watched is { } watched && _state.OpenTurns.Contains(watched) ? watched : _state.TurnSlots.HostTurn(_state.Options.HostPlayer);
+    /// <summary>No turn is open any more: the day goes on in turn order, in no open turn (<see cref="TurnService"/>).</summary>
+    internal void ResumeOrder() => _state.TurnSlots.StopActing();
 
     /// <summary>A simultaneous day just opened: where its commands begin, and what is no conflict.</summary>
     private void NoteOpenedDay(int logged)
