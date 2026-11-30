@@ -7,7 +7,7 @@ namespace EternalWars.Godot.Shared.Cameras;
 /// vertical axis, zoomable. Zooming in tilts towards 30° for a more cinematic view; zooming out looks
 /// more top-down. WASD pans relative to the current rotation, Q/E rotate, mouse wheel zooms.
 /// </summary>
-public partial class StrategyCamera : Camera3D
+public partial class StrategyCamera : Camera3D, IMapCamera
 {
     /// <summary>The distance the camera starts at: 100 % zoom.</summary>
     private const float DefaultDistance = 16f;
@@ -39,6 +39,9 @@ public partial class StrategyCamera : Camera3D
 
     /// <summary>The wheel changed the zoom.</summary>
     public event Action? Zoomed;
+
+    /// <inheritdoc/>
+    public event Action? Moved;
 
     public void FocusOn(Vector3 point)
     {
@@ -177,5 +180,6 @@ public partial class StrategyCamera : Camera3D
         var tilt = Mathf.DegToRad(Mathf.Lerp(MaxTiltFromVertical, MinTiltFromVertical, zoomT));
         var offset = new Vector3(0, Mathf.Cos(tilt), Mathf.Sin(tilt)).Rotated(Vector3.Up, Mathf.DegToRad(_yawDegrees)) * _distance;
         LookAtFromPosition(_focus + offset, _focus, Vector3.Up);
+        Moved?.Invoke();
     }
 }

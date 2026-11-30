@@ -195,7 +195,10 @@ public partial class FogView : Node3D
 
     private void ApplyLook() => _material.SetShaderParameter("look", _context.FogLook == FogLook.Clouds ? 1 : 0);
 
-    /// <summary>The whole mask as the viewer knows the map now, without fading.</summary>
+    /// <summary>
+    /// The whole mask as the viewer knows the map now, without fading: every tile, as a new viewer's fog may differ anywhere. A level not shown
+    /// uploads it once it shows (its first mask, at <see cref="Bind"/>, goes up at once).
+    /// </summary>
     private void Snap()
     {
         _fading.Clear();
@@ -208,7 +211,14 @@ public partial class FogView : Node3D
             Write(index);
         }
 
-        Upload();
+        if (IsInsideTree() && !IsVisibleInTree())
+        {
+            _stale = true;
+        }
+        else
+        {
+            Upload();
+        }
     }
 
     private void Reveal(IReadOnlyList<MapPosition> positions)

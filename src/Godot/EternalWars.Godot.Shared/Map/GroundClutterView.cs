@@ -17,7 +17,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// <remarks>
 /// The pieces are instances of one <see cref="MultiMesh"/> per kind and square of <see cref="ChunkTiles"/> tiles, so a 192 map's tens of
 /// thousands of pieces are a few draw calls near the camera: a square past <see cref="RangeEnd"/> is not drawn, and none casts a shadow.
-/// A change of terrain, roads, rivers, heights or objects marks the squares it reaches, which are built again once in the next frame. While
+/// A change of terrain, roads, rivers, heights or objects marks the squares it reaches (a new viewer, those where it knows a tile taken or
+/// free otherwise), which are built again once in the next frame. While
 /// <see cref="MapViewContext.GroundClutter"/> is off or the editor hides the terrain, nothing is built; while the level is not shown, the marked
 /// squares wait until it is.
 /// </remarks>
@@ -165,7 +166,7 @@ public partial class GroundClutterView : Node3D
         (_context.Viewer is { } viewer ? _context.State.Memory.Of(viewer) : _context.State.Objects.Select(KnownObject.Of))
         .Where(k => k.Position.Level == _level);
 
-    private void Take(KnownObject known)
+    private void Take(KnownObject known, bool mark = true)
     {
         var tiles = known.Footprint.OccupiedCells.Select(c => known.Position.Offset(c.Dx, c.Dy)).ToList();
         _tilesOf[known.Id] = tiles;
@@ -174,13 +175,25 @@ public partial class GroundClutterView : Node3D
             _occupied[tile] = _occupied.GetValueOrDefault(tile) + 1;
         }
 
-        Mark(tiles);
+        if (mark)
+        {
+            Mark(tiles);
+        }
     }
 
+    /// <summary>A new viewer: only the tiles taken or freed by what it knows otherwise are marked (a tile's clutter depends on nothing else).</summary>
     private void Reoccupy()
     {
-        Mark(_occupied.Keys.ToList());
-        Occupy();
+        var before = new HashSet<MapPosition>(_occupied.Keys);
+        _occupied.Clear();
+        _tilesOf.Clear();
+        foreach (var known in Known())
+        {
+            Take(known, mark: false);
+        }
+
+        Mark(before.Where(tile => !_occupied.ContainsKey(tile)));
+        Mark(_occupied.Keys.Where(tile => !before.Contains(tile)));
     }
 
     private void ReoccupyLive(MapObjectId id)
