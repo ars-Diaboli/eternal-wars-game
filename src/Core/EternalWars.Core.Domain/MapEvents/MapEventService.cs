@@ -25,7 +25,7 @@ namespace EternalWars.Core.Domain.MapEvents;
 public sealed class MapEventService(
     GameState state, IEventPublisher events, Visibility.IFogRevealer fog, EconomyService economy, ProgressionService progression, ArtifactService artifacts, BattleService battles,
     TownVisitService towns, HeroRecruitment recruits)
-    : IEventHandler<BattleStarted>, IEventHandler<BattleEnded>, IEventHandler<TownOwnerChanged>, Turns.ITurnPhaseParticipant
+    : IEventHandler<BattleStarted>, IEventHandler<BattleEnded>, IEventHandler<ObjectOwnerChanged>, Turns.ITurnPhaseParticipant
 {
     /// <summary>The town's buildings an event builds (<see cref="BuildAction"/>).</summary>
     internal TownConstruction Construction { get; } = new(state, events, towns);
@@ -85,7 +85,7 @@ public sealed class MapEventService(
     {
         bus.Subscribe<BattleStarted>(this);
         bus.Subscribe<BattleEnded>(this);
-        bus.Subscribe<TownOwnerChanged>(this);
+        bus.Subscribe<ObjectOwnerChanged>(this);
     }
 
     // Triggers ------------------------------------------------------------------------------------------------------
@@ -449,9 +449,9 @@ public sealed class MapEventService(
     /// A town fell to a player (ADR-242): the captured events that name it run once the command that took it is done (the session pumps after every
     /// command), for the new owner and the hero standing at its gate.
     /// </summary>
-    public void Handle(TownOwnerChanged @event)
+    public void Handle(ObjectOwnerChanged @event)
     {
-        if (!state.IsStarted || @event.Current is not { } owner || state.FindObject(@event.Town) is not Town town)
+        if (!state.IsStarted || @event.Current is not { } owner || state.FindObject(@event.Object) is not Town town)
         {
             return;
         }

@@ -130,10 +130,8 @@ public sealed class TownVisitService(GameState state, IEventPublisher events, Pr
             events.Publish(new GarrisonChanged(town.Id, town.Garrison.Slots.ToList()));
         }
 
-        var previous = town.Owner;
-        town.Owner = owner;
         town.Governor = null;
-        events.Publish(new TownOwnerChanged(town.Id, previous, owner));
+        Ownership.SetOwner(town, owner, events);
 
         if (town.Level(BuiltInBuildings.TownHall) >= BuiltInBuildings.CapitolLevel && TownRules.CapitolOf(state, owner, except: town) is not null)
         {

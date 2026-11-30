@@ -163,12 +163,12 @@ public class MapEditorSessionTests
         var entrance = editor.Scenario.GetObject(townId).VisitPosition;
 
         Assert.Equal(EditResult.Overlaps, editor.Heroes.Place(new PlayerId(0), entrance, "Neutral town", out _));
-        editor.Towns.SetOwner(townId, new PlayerId(0));
+        editor.Objects.SetOwner(townId, new PlayerId(0));
         Assert.Equal(EditResult.Overlaps, editor.Heroes.Place(new PlayerId(1), entrance, "Enemy town", out _));
         Assert.Equal(EditResult.Ok, editor.Heroes.Place(new PlayerId(0), entrance, "Home", out _));
         Assert.DoesNotContain(MapValidator.Validate(editor.Scenario), i => i.Message.Contains("inside an object", StringComparison.Ordinal));
 
-        editor.Towns.SetOwner(townId, new PlayerId(1));
+        editor.Objects.SetOwner(townId, new PlayerId(1));
         Assert.Contains(MapValidator.Validate(editor.Scenario), i => i.Message == "Hero Home stands inside an object.");
     }
 
@@ -181,10 +181,10 @@ public class MapEditorSessionTests
         Assert.Equal(EditResult.Ok, editor.Players.Add("Green", isHuman: false, out var green));
         Assert.Equal(new PlayerId(2), green);
         editor.Objects.Place(BuiltInMapObjects.MineId(ResourceType.Gold), new MapPosition(4, 4), out var mine);
-        editor.Objects.SetMineOwner(mine, green);
+        editor.Objects.SetOwner(mine, green);
         Assert.Equal(EditResult.PlayerInUse, editor.Players.RemoveLast()); // Green owns a mine
 
-        editor.Objects.SetMineOwner(mine, null);
+        editor.Objects.SetOwner(mine, null);
         Assert.Equal(EditResult.Ok, editor.Players.RemoveLast());
         Assert.Equal(2, editor.Scenario.Players.Count);
 

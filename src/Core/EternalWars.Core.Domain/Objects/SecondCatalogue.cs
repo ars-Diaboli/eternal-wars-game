@@ -118,6 +118,8 @@ public sealed class MapGarrison(MapObjectId id, MapObjectDefinition definition, 
 
     public PlayerId? Owner { get; internal set; } = owner;
 
+    PlayerId? IFlaggable.Owner { get => Owner; set => Owner = value; }
+
     public int ScoutingRadius => Mine.MineScoutingRadius;
 
     /// <summary>The creatures inside.</summary>

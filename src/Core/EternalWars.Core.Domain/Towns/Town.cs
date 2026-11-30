@@ -79,6 +79,8 @@ public sealed class Town : MapObject, IFlaggable, Battles.IBattleGuard
 
     public PlayerId? Owner { get; internal set; }
 
+    PlayerId? IFlaggable.Owner { get => Owner; set => Owner = value; }
+
     /// <summary>
     /// A random town (ADR-126): its faction is drawn when the game starts (<see cref="Game.PlaceholderRules"/>), an owned one taking its owner's
     /// chosen faction; until then its definition only shows it.

@@ -176,7 +176,7 @@ public class EditorResizeTests
         var b = Place(editor, BuiltInMapObjects.TwoWayMonolith, 14, 10);
         Assert.Equal(EditResult.Ok, editor.Objects.LinkGates(a, b));
         var town = Place(editor, BuiltInMapObjects.TownId(TownIds.Haven), 20, 8);
-        Assert.Equal(EditResult.Ok, editor.Towns.SetOwner(town, Blue));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(town, Blue));
         Assert.Equal(EditResult.Ok, editor.Towns.SetName(town, "Brightwater"));
 
         Assert.Equal(EditResult.Ok, editor.Resize(34, 24, ResizeAnchor.BottomRight));

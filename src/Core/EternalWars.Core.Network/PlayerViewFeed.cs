@@ -56,7 +56,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     {
         typeof(CommandExecuted), typeof(HeroMoved), typeof(SightChanged), typeof(TilesRevealed), typeof(KnownObjectsChanged), typeof(ResourcesChanged),
         typeof(MapObjectVisited), typeof(MapObjectCollected), typeof(ResourcePileCollected), typeof(ResourcesFound), typeof(MapObjectRemoved),
-        typeof(ObeliskVisited), typeof(MineOwnerChanged), typeof(DwellingOwnerChanged), typeof(ProviderOwnerChanged), typeof(MineGuardDefeated),
+        typeof(ObeliskVisited), typeof(ObjectOwnerChanged), typeof(MineGuardDefeated),
         typeof(GuardJoined), typeof(ArmyChanged), typeof(GarrisonChanged), typeof(CreaturesRecruited), typeof(DwellingRecruited), typeof(StackUpgraded),
         typeof(DwellingCreaturesGrew), typeof(TownCreaturesGrew), typeof(TownBuilt), typeof(DwellingBuilt), typeof(HeroHired),
         typeof(HeroExperienceGained), typeof(HeroMovementRestored), typeof(HeroManaRestored), typeof(HeroManaSpent),

@@ -214,7 +214,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         // buildings, the governor's discount): the whole screen. Each part below rebuilds alone on its own events (ADR-223).
         var events = session.Events;
         new RefreshScheduler(this, Refresh)
-            .On<TownOwnerChanged>(events, e => e.Town == _town)
+            .On<ObjectOwnerChanged>(events, e => e.Object == _town)
             .On<DecisionRequested>(events)
             .On<DecisionResolved>(events)
             .On<TurnStarted>(events)

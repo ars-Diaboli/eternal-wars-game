@@ -122,10 +122,14 @@ public abstract class MapObject
         MapObjectKinds.Get(definition.Kind).Create(id, definition, position);
 }
 
-/// <summary>An object a player can own (mines, towns): it flies the owner's flag and watches its surroundings for them.</summary>
+/// <summary>
+/// An object a player can own (towns, mines, map dwellings, resource providers, map garrisons): it flies the owner's flag and watches its
+/// surroundings for them. Its owner changes only through <see cref="Ownership.SetOwner"/>, which publishes the one event of it.
+/// </summary>
 public interface IFlaggable
 {
-    PlayerId? Owner { get; }
+    /// <summary>The player who owns it; null = neutral.</summary>
+    PlayerId? Owner { get; internal set; }
 
     /// <summary>How far around its entrance (a town: its middle) the object reveals and watches for its owner.</summary>
     int ScoutingRadius { get; }
@@ -197,6 +201,8 @@ public sealed class Mine(MapObjectId id, MapObjectDefinition definition, MapPosi
     public int DailyYield => Definition.DailyYield;
 
     public PlayerId? Owner { get; internal set; } = owner;
+
+    PlayerId? IFlaggable.Owner { get => Owner; set => Owner = value; }
 
     public GuardStack? Guard { get; internal set; } = guard;
 }
@@ -292,6 +298,8 @@ public sealed class CreatureDwelling(
     public Common.CreatureId Creature { get; internal set; } = creature ?? MonsterGuard.DefaultCreature;
 
     public PlayerId? Owner { get; internal set; } = owner;
+
+    PlayerId? IFlaggable.Owner { get => Owner; set => Owner = value; }
 
     public int? Available { get; internal set; } = available;
 

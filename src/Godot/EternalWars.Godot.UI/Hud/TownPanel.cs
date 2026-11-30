@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
@@ -113,7 +114,7 @@ public partial class TownPanel : PanelContainer, ITownScreen, ITownSectionHost
 
         // What the screen shows at all (the owner, a decision over it, the turn), and what every section reads (the buildings, the governor's discount).
         new RefreshScheduler(this, Refresh)
-            .On<TownOwnerChanged>(session.Events)
+            .On<ObjectOwnerChanged>(session.Events, e => e.Kind == MapObjectKind.Town)
             .On<DecisionRequested>(session.Events)
             .On<DecisionResolved>(session.Events) // back after a level-up on the visit (the Elder Grove)
             .On<TurnStarted>(session.Events)

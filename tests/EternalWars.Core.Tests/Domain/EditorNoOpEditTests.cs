@@ -77,7 +77,7 @@ public class EditorNoOpEditTests
         editor.Heroes.SetStats(hero, 3, 2, SkillLevel.Advanced);
         editor.Heroes.SetArtifacts(hero, [], []);
         editor.Heroes.SetSpells(hero, false, []);
-        editor.Objects.SetMineOwner(mine, new PlayerId(1));
+        editor.Objects.SetOwner(mine, new PlayerId(1));
         var undoSteps = UndoSteps(editor);
         var events = Record(editor);
 
@@ -86,7 +86,7 @@ public class EditorNoOpEditTests
         editor.Heroes.SetSpells(hero, false, []);
         editor.Heroes.SetPlaceholder(hero, false);
         editor.Heroes.SetArmySlot(hero, 6, null);
-        editor.Objects.SetMineOwner(mine, new PlayerId(1));
+        editor.Objects.SetOwner(mine, new PlayerId(1));
         editor.Objects.SetMineGuard(mine, null);
 
         Assert.Empty(events);

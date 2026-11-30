@@ -93,8 +93,7 @@ public sealed class MinimapLayer
             case SightChanged or HeroMoved or HeroTeleported or HeroDefeated or HeroDismissed or HeroPlaced or HeroRemoved:
                 HeroesChanged();
                 return true;
-            case MapObjectPlaced or MapObjectRemoved or MapObjectMoved or MapObjectChanged or MineOwnerChanged or DwellingOwnerChanged
-                or ProviderOwnerChanged or GarrisonOwnerChanged or TownOwnerChanged:
+            case MapObjectPlaced or MapObjectRemoved or MapObjectMoved or MapObjectChanged or ObjectOwnerChanged:
                 if (Viewer is null) // with a viewer, its memory's changes come as KnownObjectsChanged
                 {
                     ObjectsChanged([LiveObject(e)]);
@@ -111,8 +110,7 @@ public sealed class MinimapLayer
     [
         typeof(TilesRevealed), typeof(TerrainPainted), typeof(KnownObjectsChanged), typeof(SightChanged), typeof(HeroMoved), typeof(HeroTeleported),
         typeof(HeroDefeated), typeof(HeroDismissed), typeof(HeroPlaced), typeof(HeroRemoved), typeof(MapObjectPlaced), typeof(MapObjectRemoved),
-        typeof(MapObjectMoved), typeof(MapObjectChanged), typeof(MineOwnerChanged), typeof(DwellingOwnerChanged), typeof(ProviderOwnerChanged),
-        typeof(GarrisonOwnerChanged), typeof(TownOwnerChanged),
+        typeof(MapObjectMoved), typeof(MapObjectChanged), typeof(ObjectOwnerChanged),
     ];
 
     private static MapObjectId LiveObject(IEvent e) => e switch
@@ -121,11 +119,7 @@ public sealed class MinimapLayer
         MapObjectRemoved removed => removed.Object,
         MapObjectMoved moved => moved.Object,
         MapObjectChanged changed => changed.Object,
-        MineOwnerChanged mine => mine.Mine,
-        DwellingOwnerChanged dwelling => dwelling.Dwelling,
-        ProviderOwnerChanged provider => provider.Provider,
-        GarrisonOwnerChanged garrison => garrison.Garrison,
-        TownOwnerChanged town => town.Town,
+        ObjectOwnerChanged owner => owner.Object,
         _ => throw new ArgumentException($"Not a live object's event: {e.GetType().Name}.", nameof(e)),
     };
 

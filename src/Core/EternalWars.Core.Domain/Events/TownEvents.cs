@@ -9,10 +9,6 @@ namespace EternalWars.Core.Domain.Events;
 [SeenBy(Audience.Witnesses)]
 public sealed record GovernorChanged(Common.MapObjectId Town, Common.HeroId? Previous, Common.HeroId? Current) : IEvent;
 
-/// <summary>A town changed hands: captured by a hero, or set in the editor.</summary>
-[SeenBy(Audience.Witnesses)]
-public sealed record TownOwnerChanged(MapObjectId Town, PlayerId? Previous, PlayerId? Current) : IEvent;
-
 /// <summary>A town building reached <paramref name="Level"/> (dwellings: <see cref="DwellingBuilt"/>).</summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record TownBuilt(MapObjectId Town, Common.BuildingId Building, int Level) : IEvent;
