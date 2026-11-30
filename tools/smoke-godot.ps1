@@ -110,6 +110,13 @@ $scenarios = @(
     # Step next to a savage monster: the 3D battle scene opens; wait, defend, a click on the field, quick combat, leave.
     @{ Name = 'game-battle-3d'; App = 'EternalWars.Game'; Frames = 80; Map = $battleMap
        Input = '3:key:Enter;10:key:Right;30:key:W;40:key:D;48:click:960,600;58:key:Q;68:key:Enter' },
+    # The battle camera's zoom: the step into the monster opens the battle; the wheel zooms in to its nearest, then out to its farthest.
+    @{ Name = 'game-battle-zoom'; App = 'EternalWars.Game'; Frames = 50; Map = $battleMap
+       Input = '3:key:Enter;10:key:Right;28:wheel:up,6,960,600;36:wheel:down,12,960,600;44:wheel:up,2,960,600' },
+    # The adventure map's camera (ADR-022) on Ember March: E held turns it to its 45° stop, the wheel zooms in, W and A pan by the turned view,
+    # the wheel zooms out to its farthest, S and D pan (Q opens the quest log in the game, so only E turns here).
+    @{ Name = 'game-map-camera'; App = 'EternalWars.Game'; Frames = 125; Map = $emberMap
+       Input = '3:key:Enter;10:hold:E,36;50:wheel:up,4,960,520;56:hold:W,12;70:hold:A,10;84:wheel:down,30,960,520;96:hold:S,10;110:hold:D,8' },
     # Auto combat (ADR-090): the menu sets "Ask before each battle", the step into the monster asks, Auto combat shows the outcome, Accept
     # returns to the map without a second result screen. The question waits until the imps' first moves have played.
     @{ Name = 'game-auto-combat'; App = 'EternalWars.Game'; Frames = 85; Map = $battleMap
