@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Game;
@@ -47,7 +48,7 @@ public static class ArmyArrangementPreview
                  && !(state.PendingDecision is HeroExchangeDecision exchange && army.Hero is { } own && (exchange.Hero == own.Id || exchange.Other == own.Id)))
         {
             // Only the exchange's own two heroes arrange their stacks while it waits; any other hero waits with the rest of the map.
-            return PlannedArrangement.Refused("Resolve the pending decision first.");
+            return PlannedArrangement.Refused(CommandGuard.DecisionPending);
         }
 
         var plan = ArmyArrangements.Plan(army!.Army, slot, arrangement, other?.Army, army.Hero is not null, other?.Hero is not null, count, Tier);
@@ -93,7 +94,7 @@ public static class ArmyArrangementPreview
         // The town's own exchange (HXS-6) lets its garrison and its visitor trade; any other question waits.
         if (state.PendingDecision is not null && !(state.PendingDecision is HeroExchangeDecision exchange && exchange.Town == town.Id))
         {
-            return "Resolve the pending decision first.";
+            return CommandGuard.DecisionPending;
         }
 
         if (reference.Which == TownArmy.Garrison)

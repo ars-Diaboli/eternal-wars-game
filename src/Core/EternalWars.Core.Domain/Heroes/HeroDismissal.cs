@@ -1,4 +1,5 @@
 using System.Globalization;
+using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
@@ -27,7 +28,7 @@ public static class HeroDismissal
         if (state.PendingDecision is not null
             || state.Slots.Any(s => s.Slot.Decision?.Hero == hero.Id || s.Slot.Battle is { } battle && (battle.Attacker.Hero == hero.Id || battle.Defender.Hero == hero.Id)))
         {
-            return "Resolve the pending decision first.";
+            return CommandGuard.DecisionPending;
         }
 
         if (state.Rules.Tournament)

@@ -69,15 +69,9 @@ public sealed class ObjectDecisionService(
             throw new CommandRefusedException($"{town.Name} does not belong to {player}.");
         }
 
-        if (State.PendingDecision is not null)
-        {
-            throw new CommandRefusedException("Resolve the pending decision first.");
-        }
+        CommandGuard.NothingPending(State);
 
-        if (TownRules.CheckExchange(State, town) is { } refusal)
-        {
-            throw new CommandRefusedException(refusal);
-        }
+        CommandGuard.Refuse(TownRules.CheckExchange(State, town));
 
         Steps.Ask(HeroExchangeDecision.Open(TownRules.VisitingHero(State, town)!, town.GarrisonHero!, town));
     }
@@ -176,10 +170,7 @@ public sealed class ObjectDecisionService(
 
         var hero = State.GetHero(decision.Hero);
         var site = (TrainingSite)State.GetObject(decision.Site);
-        if (!context.Economy.TrySpend(hero.Owner, TrainingRules.Price(site.Rule, picked)))
-        {
-            throw new CommandRefusedException("Not enough resources.");
-        }
+        context.Economy.Spend(hero.Owner, TrainingRules.Price(site.Rule, picked));
 
         Steps.Resolve(decision);
         context.TryCollect(hero, site);
@@ -206,9 +197,9 @@ public sealed class ObjectDecisionService(
         var hero = State.GetHero(decision.Hero);
         var deposit = (Deposit)State.GetObject(decision.Deposit);
         var mine = buy ? new Mine(deposit.Id, State.ObjectCatalog.Get(deposit.Definition.Becomes!), deposit.Position, hero.Owner) : null;
-        if (buy && !context.Economy.TrySpend(hero.Owner, decision.Price))
+        if (buy)
         {
-            throw new CommandRefusedException("Not enough resources.");
+            context.Economy.Spend(hero.Owner, decision.Price);
         }
 
         Steps.Resolve(decision);
@@ -231,9 +222,9 @@ public sealed class ObjectDecisionService(
 
         var hero = State.GetHero(decision.Hero);
         var cartographer = (Cartographer)State.GetObject(decision.Cartographer);
-        if (buy && !context.Economy.TrySpend(hero.Owner, new ResourceSet(Gold: decision.Price)))
+        if (buy)
         {
-            throw new CommandRefusedException("Not enough gold.");
+            context.Economy.Spend(hero.Owner, new ResourceSet(Gold: decision.Price), "Not enough gold.");
         }
 
         Steps.Resolve(decision);

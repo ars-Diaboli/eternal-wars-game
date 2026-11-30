@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Events;
+using static EternalWars.Core.Domain.Commands.CommandGuard;
 
 namespace EternalWars.Core.Domain.Armies;
 
@@ -40,11 +41,10 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
             throw new CommandRefusedException("Stacks move between heroes only while their exchange is open.");
         }
 
-        if (from == to && state.PendingDecision is not null
-            && !(state.PendingDecision is HeroExchangeDecision open && (open.Hero == from.Id || open.Other == from.Id)))
+        if (from == to)
         {
             // A hero outside the open exchange waits like the rest of the map.
-            throw new CommandRefusedException("Resolve the pending decision first.");
+            NothingPending(state, pending => pending is HeroExchangeDecision open && (open.Hero == from.Id || open.Other == from.Id));
         }
 
         Transfer(from.Army, fromSlot, to.Army, toSlot, count, keepOneStack: from != to);
@@ -213,14 +213,6 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
         town.Garrison.Set(slot, null);
         events.Publish(new StackDismissed(null, town.Id, slot, dismissed));
         events.Publish(new GarrisonChanged(town.Id, town.Garrison.Slots.ToList()));
-    }
-
-    private static void Refuse(string? refusal)
-    {
-        if (refusal is not null)
-        {
-            throw new CommandRefusedException(refusal);
-        }
     }
 
     private static bool IsBetween(HeroExchangeDecision decision, HeroId a, HeroId b) =>

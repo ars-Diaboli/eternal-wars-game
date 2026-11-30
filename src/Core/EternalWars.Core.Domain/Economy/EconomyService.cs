@@ -66,18 +66,24 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
         events.Publish(new ResourcesChanged(playerId, previous, amount));
     }
 
-    internal bool TrySpend(PlayerId playerId, ResourceSet cost)
+    /// <summary>The usual refusal of <see cref="Spend"/>.</summary>
+    internal const string NotEnough = "Not enough resources.";
+
+    /// <summary>
+    /// Pays <paramref name="cost"/> from the player's resources, or refuses with <paramref name="refusal"/> (and changes nothing) when
+    /// the player cannot afford it. Every command that buys something pays through here.
+    /// </summary>
+    internal void Spend(PlayerId playerId, ResourceSet cost, string refusal = NotEnough)
     {
         var player = state.GetPlayer(playerId);
         if (!player.Resources.CanAfford(cost))
         {
-            return false;
+            throw new CommandRefusedException(refusal);
         }
 
         var previous = player.Resources;
         player.Resources = previous - cost;
         events.Publish(new ResourcesChanged(playerId, previous, player.Resources));
-        return true;
     }
 
     /// <summary>
@@ -195,15 +201,7 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
             throw new CommandRefusedException("Sending resources needs a town with a marketplace.");
         }
 
-        if (!state.GetPlayer(from).Resources.CanAfford(amount))
-        {
-            throw new CommandRefusedException("Not enough resources.");
-        }
-
-        var sender = state.GetPlayer(from);
-        var before = sender.Resources;
-        sender.Resources = before - amount;
-        events.Publish(new ResourcesChanged(from, before, sender.Resources));
+        Spend(from, amount);
         Grant(to, amount);
         events.Publish(new ResourcesSent(from, to, amount));
     }

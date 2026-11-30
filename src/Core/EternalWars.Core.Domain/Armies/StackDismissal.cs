@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
@@ -41,7 +42,7 @@ public static class StackDismissal
     {
         if (state.PendingDecision is not null)
         {
-            return "Resolve the pending decision first.";
+            return CommandGuard.DecisionPending;
         }
 
         return !Army.IsValidSlot(slot) || army[slot] is null ? "The slot is empty." : null;

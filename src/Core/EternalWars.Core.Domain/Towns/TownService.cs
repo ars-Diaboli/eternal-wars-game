@@ -8,6 +8,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
+using static EternalWars.Core.Domain.Commands.CommandGuard;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -43,7 +44,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         Refuse(TownRules.CheckBuild(state, town, building));
 
         var level = TownRules.NextLevel(state, town, building)!;
-        Pay(player, TownRules.BuildCost(state, town, level));
+        economy.Spend(player, TownRules.BuildCost(state, town, level));
         town.LastBuilt = state.Date;
         town.LastBuiltName = level.Name;
         town.LastBuiltPlot = building.Value;
@@ -57,7 +58,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
 
         var definition = state.Creatures.Get(line);
         var level = TownRules.NextDwellingLevel(state, town, definition)!;
-        Pay(player, TownRules.BuildCost(state, town, level));
+        economy.Spend(player, TownRules.BuildCost(state, town, level));
         town.LastBuilt = state.Date;
         town.LastBuiltName = level.Level == 1 ? $"{definition.Name} dwelling" : $"{definition.Name} dwelling upgrade";
         town.LastBuiltPlot = TownOverview.DwellingPlot(line);
@@ -70,7 +71,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         var (army, hero) = ArmyOf(town, heroId is null ? TownArmy.Garrison : TownArmy.VisitingHero, heroId);
         var line = CheckRecruit(town, creature, count, town.Available, army);
 
-        Pay(player, TownRules.RecruitCost(state, town, state.Creatures.Get(creature), count));
+        economy.Spend(player, TownRules.RecruitCost(state, town, state.Creatures.Get(creature), count));
         town.SetAvailable(line.Id, town.AvailableOf(line.Id) - count);
         army.TryAdd(new CreatureStack(creature, count));
         events.Publish(new CreaturesRecruited(town.Id, creature, count, hero?.Id, town.AvailableOf(line.Id)));
@@ -105,7 +106,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
             planned.Add((order, line.Id, hero));
         }
 
-        Pay(player, cost);
+        economy.Spend(player, cost);
         foreach (var (order, line, hero) in planned)
         {
             town.SetAvailable(line, town.AvailableOf(line) - order.Count);
@@ -154,7 +155,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         Refuse(TownRules.CheckUpgradeLine(state, town, stack.Creature, out var found));
         var line = found!;
 
-        Pay(player, TownRules.UpgradeCost(state, town, line, stack.Count));
+        economy.Spend(player, TownRules.UpgradeCost(state, town, line, stack.Count));
         army.Set(slot, new CreatureStack(line.UpgradesTo!.Value, stack.Count));
         events.Publish(new StackUpgraded(town.Id, hero?.Id, slot, line.Id, line.UpgradesTo!.Value, stack.Count));
         PublishArmy(town, hero);
@@ -170,7 +171,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
             throw new CommandRefusedException($"Nothing in {town.Name} can be upgraded that you can pay for.");
         }
 
-        Pay(player, plan.Cost);
+        economy.Spend(player, plan.Cost);
         var hero = TownRules.VisitingHero(state, town);
         foreach (var order in plan.Orders)
         {
@@ -260,7 +261,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         Refuse(TownRules.CheckBuyWarMachine(state, town, slot));
 
         var hero = TownRules.VisitingHero(state, town)!;
-        Pay(player, Battles.WarMachines.Cost(slot));
+        economy.Spend(player, Battles.WarMachines.Cost(slot));
         hero.AddWarMachine(slot);
         events.Publish(new WarMachineBought(town.Id, hero.Id, slot));
     }
@@ -272,7 +273,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         Refuse(Magic.MagicRules.CheckBuySpellBook(state, town));
 
         var hero = TownRules.VisitingHero(state, town)!;
-        Pay(player, Magic.MagicRules.SpellBookCost);
+        economy.Spend(player, Magic.MagicRules.SpellBookCost);
         hero.HasSpellBook = true;
         events.Publish(new SpellBookBought(town.Id, hero.Id));
         visits.Visit(hero, town);
@@ -394,7 +395,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         var town = OwnTown(player, townId);
         Refuse(TavernRules.CheckHire(state, town, heroId));
 
-        Pay(player, TavernRules.HeroCost);
+        economy.Spend(player, TavernRules.HeroCost);
         var definition = state.HeroRoster.Get(heroId);
 
         // A retired hero comes back as it left (ADR-081): level, skills, artifacts, machines, and the army a surrender kept.
@@ -543,10 +544,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
             throw new CommandRefusedException($"{town.Name} does not belong to {player}.");
         }
 
-        if (state.PendingDecision is not null && !(exchangeAllowed && state.PendingDecision is HeroExchangeDecision exchange && exchange.Town == town.Id))
-        {
-            throw new CommandRefusedException("Resolve the pending decision first.");
-        }
+        NothingPending(state, pending => exchangeAllowed && pending is HeroExchangeDecision exchange && exchange.Town == town.Id);
 
         return town;
     }
@@ -567,14 +565,6 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         return (hero.Army, hero);
     }
 
-    private void Pay(PlayerId player, ResourceSet cost)
-    {
-        if (!economy.TrySpend(player, cost))
-        {
-            throw new CommandRefusedException("Not enough resources.");
-        }
-    }
-
     private void PublishArmy(Town town, Hero? hero)
     {
         if (hero is null)
@@ -584,14 +574,6 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         else
         {
             events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
-        }
-    }
-
-    private static void Refuse(string? refusal)
-    {
-        if (refusal is not null)
-        {
-            throw new CommandRefusedException(refusal);
         }
     }
 }
