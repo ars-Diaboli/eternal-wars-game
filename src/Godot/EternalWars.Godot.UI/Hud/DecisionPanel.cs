@@ -332,7 +332,7 @@ public partial class DecisionPanel : PanelContainer
 
     private void ShowBattle(BattleState battle)
     {
-        var commander = BattleView3D.QuickCombatOf(_session, _playsHere);
+        var commander = _session.Battles.Seats(_playsHere).QuickCombatPlayer;
         if (battle.Phase == BattlePhase.ChoosingWidth && battle.WidthChooser is { } side && _session.Battles.Commander(side) is { } chooser && _playsHere(chooser))
         {
             _prompt.Text = "Your Tactics lets you choose the battlefield width:";
