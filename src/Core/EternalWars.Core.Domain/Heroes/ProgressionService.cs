@@ -54,6 +54,33 @@ public sealed class ProgressionService(GameState state, IEventPublisher events) 
         events.Publish(new HeroPrimaryStatRaised(hero.Id, stat, amount, hero.Stat(stat)));
     }
 
+    /// <summary>
+    /// Mana given above the daily regain (a map event, a Pandora's Box): up to <see cref="ManaRules.MostMana"/>; <see cref="HeroManaRestored"/>
+    /// when it rose, nothing otherwise.
+    /// </summary>
+    internal void GainMana(Hero hero, int amount)
+    {
+        if (amount > 0 && Math.Min(ManaRules.MostMana(hero.MaxMana), hero.Mana + amount) is var raised && raised > hero.Mana)
+        {
+            hero.Mana = raised;
+            events.Publish(new HeroManaRestored(hero.Id, hero.Mana, hero.MaxMana));
+        }
+    }
+
+    /// <summary>Morale and luck until the hero's next battle from <paramref name="source"/> (a map event, a Pandora's Box): each that is not 0.</summary>
+    internal void GrantForNextBattle(Hero hero, string source, int morale, int luck)
+    {
+        if (morale != 0)
+        {
+            GrantStatus(hero, new HeroStatus(source, HeroStatusKind.Morale, morale, StatusExpiry.NextBattle));
+        }
+
+        if (luck != 0)
+        {
+            GrantStatus(hero, new HeroStatus(source, HeroStatusKind.Luck, luck, StatusExpiry.NextBattle));
+        }
+    }
+
     /// <summary>Gives a hero a temporary status (ADR-068); one of the same source and kind is replaced.</summary>
     internal void GrantStatus(Hero hero, HeroStatus status)
     {

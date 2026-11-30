@@ -11,10 +11,9 @@ internal sealed class ManaHandler : HeroActionHandler<ManaAction>
     {
         var amount = context.Evaluate(action.Amount);
         var before = hero.Mana;
-        if (amount > 0 && Math.Min(2 * hero.MaxMana, before + amount) is var raised && raised > before)
+        if (amount > 0)
         {
-            hero.Mana = raised;
-            context.Events.Publish(new HeroManaRestored(hero.Id, hero.Mana, hero.MaxMana));
+            context.Service.Progression.GainMana(hero, amount);
         }
         else if (amount < 0 && before > 0)
         {

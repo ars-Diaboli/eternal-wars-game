@@ -8,17 +8,11 @@ internal sealed class MoraleHandler : HeroActionHandler<MoraleAction>
 {
     protected override void ApplyTo(MapEventActionContext context, Hero hero, MoraleAction action)
     {
-        var progression = context.Service.Progression;
-        var source = $"event:{MapEventService.EventOf(context.Run).Name}";
-        if (Math.Clamp(action.Morale, -MapEventService.MaxMoraleOrLuck, MapEventService.MaxMoraleOrLuck) is not 0 and var m)
-        {
-            progression.GrantStatus(hero, new HeroStatus(source, HeroStatusKind.Morale, m, StatusExpiry.NextBattle));
-        }
-
-        if (Math.Clamp(action.Luck, -MapEventService.MaxMoraleOrLuck, MapEventService.MaxMoraleOrLuck) is not 0 and var l)
-        {
-            progression.GrantStatus(hero, new HeroStatus(source, HeroStatusKind.Luck, l, StatusExpiry.NextBattle));
-        }
+        context.Service.Progression.GrantForNextBattle(
+            hero,
+            $"event:{MapEventService.EventOf(context.Run).Name}",
+            Math.Clamp(action.Morale, -MapEventService.MaxMoraleOrLuck, MapEventService.MaxMoraleOrLuck),
+            Math.Clamp(action.Luck, -MapEventService.MaxMoraleOrLuck, MapEventService.MaxMoraleOrLuck));
     }
 
     protected override string Describe(GameState state, MoraleAction action) =>

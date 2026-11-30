@@ -94,7 +94,7 @@ public static class BuffRules
     public static int ManaAfter(BuffRule rule, int mana, int maxMana) => Math.Max(mana, rule switch
     {
         BuffRule.MagicWell => maxMana,
-        BuffRule.ManaVortex => 2 * maxMana,
+        BuffRule.ManaVortex => ManaRules.MostMana(maxMana),
         BuffRule.FountainOfMagic => Math.Min(maxMana, mana + (maxMana / 2)),
         _ => mana,
     });
