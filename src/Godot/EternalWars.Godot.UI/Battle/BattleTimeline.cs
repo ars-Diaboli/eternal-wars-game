@@ -149,7 +149,7 @@ public partial class BattleTimeline : PanelContainer
             ClipContents = true,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
             MouseFilter = MouseFilterEnum.Stop,
-            Modulate = waiting ? new Color(1, 1, 1, 0.55f) : Colors.White,
+            Modulate = waiting ? UiTheme.DimmedInactive : Colors.White,
         };
         entry.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 2, tint: isActive ? side.Lightened(0.35f) : side));
         var label = $"{unit.Creature.Name} ×{unit.Count}{(waiting ? " (waiting)" : string.Empty)}";
@@ -178,7 +178,7 @@ public partial class BattleTimeline : PanelContainer
         };
         if (portrait is not null)
         {
-            count.AddThemeFontSizeOverride("font_size", 18); // the army strip's
+            count.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize); // the army strip's
         }
 
         count.AddThemeConstantOverride("outline_size", 4);

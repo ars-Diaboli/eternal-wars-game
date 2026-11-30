@@ -25,6 +25,9 @@ public partial class EventsPanel : ScrollContainer
     private static readonly Color ErrorColour = new(1f, 0.45f, 0.4f);
     private static readonly Color WarningColour = new(1f, 0.85f, 0.4f);
 
+    /// <summary>A list's header in the event tree (a stage, a branch).</summary>
+    private static readonly Color ListColour = new(0.7f, 0.85f, 1f);
+
     private readonly VBoxContainer _box = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Dictionary<ulong, Node> _nodes = [];
     private MapEditorSession _editor = null!;
@@ -320,7 +323,7 @@ public partial class EventsPanel : ScrollContainer
         for (var i = 0; i < lists.Count; i++)
         {
             var header = Item(tree, root, names[i] + (definition.Kind == MapEventKind.Quest ? $": {MapEventText.Describe(definition.Stages[i].Requirement, _editor.Scenario)}" : ""), new Node([], i, null), ref selected);
-            header.SetCustomColor(0, new Color(0.7f, 0.85f, 1f));
+            header.SetCustomColor(0, ListColour);
             AddActions(tree, header, [], i, lists[i], ref selected);
         }
 
@@ -361,7 +364,7 @@ public partial class EventsPanel : ScrollContainer
             for (var l = 0; l < inner.Count; l++)
             {
                 var header = Item(tree, item, names[l], new Node(path, l, null), ref selected);
-                header.SetCustomColor(0, new Color(0.7f, 0.85f, 1f));
+                header.SetCustomColor(0, ListColour);
                 AddActions(tree, header, path, l, inner[l], ref selected);
             }
         }

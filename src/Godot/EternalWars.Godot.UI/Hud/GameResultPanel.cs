@@ -66,7 +66,7 @@ public partial class GameResultPanel : CenterContainer
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         panel.AddChild(rows);
-        _title.AddThemeFontSizeOverride("font_size", 32);
+        _title.AddThemeFontSizeOverride("font_size", UiFonts.ResultTitleSize);
         rows.AddChild(_title);
         rows.AddChild(_text);
         rows.AddChild(_scores);

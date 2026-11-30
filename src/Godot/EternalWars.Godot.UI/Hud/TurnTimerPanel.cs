@@ -48,7 +48,7 @@ public partial class TurnTimerPanel : VBoxContainer
         Visible = false;
 
         _pill.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Panel, UiSpacing.Cell, UiSpacing.Section)); // the HUD's frame (ADR-310)
-        _clock.AddThemeFontSizeOverride("font_size", 18);
+        _clock.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
         _pill.AddChild(_clock);
         AddChild(_pill);
 

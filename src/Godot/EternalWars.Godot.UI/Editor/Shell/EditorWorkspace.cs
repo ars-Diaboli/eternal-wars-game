@@ -254,14 +254,14 @@ public partial class EditorWorkspace : Control
             CustomMinimumSize = new Vector2(SideBarWidth, 44),
             TooltipText = $"{title}: show it, or hide it when it shows",
         };
-        button.AddThemeFontSizeOverride("font_size", 11);
+        button.AddThemeFontSizeOverride("font_size", UiFonts.TinySize);
         button.AddThemeConstantOverride("h_separation", 1);
         var clear = new StyleBoxFlat { BgColor = Colors.Transparent, ContentMarginTop = 3, ContentMarginBottom = 2, ContentMarginLeft = 1, ContentMarginRight = 1 };
         var hover = (StyleBoxFlat)clear.Duplicate();
-        hover.BgColor = new Color(1, 1, 1, 0.08f);
+        hover.BgColor = UiTheme.HoverWash;
         hover.SetCornerRadiusAll(3);
         var lit = (StyleBoxFlat)clear.Duplicate();
-        lit.BgColor = new Color(1, 1, 1, 0.22f);
+        lit.BgColor = UiTheme.PressedWash;
         lit.SetCornerRadiusAll(3);
         button.AddThemeStyleboxOverride("normal", clear);
         button.AddThemeStyleboxOverride("hover", hover);

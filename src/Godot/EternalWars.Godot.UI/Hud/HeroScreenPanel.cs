@@ -324,7 +324,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         var title = _header.Title;
         title.MouseFilter = MouseFilterEnum.Stop;
         title.TooltipText = "The hero's information (or a right click)";
-        title.AddThemeFontSizeOverride("font_size", 22);
+        title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
         title.GuiInput += e =>
         {
             if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && InfoWindow.Current is { } window && Shown is { } hero)

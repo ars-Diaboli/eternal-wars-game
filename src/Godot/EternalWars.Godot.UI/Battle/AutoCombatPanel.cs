@@ -46,7 +46,7 @@ public partial class AutoCombatPanel : DimmedCenter
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         panel.AddChild(rows);
-        _title.AddThemeFontSizeOverride("font_size", 22);
+        _title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
         rows.AddChild(_title);
         rows.AddChild(_text);
         _losses.AddThemeConstantOverride("separation", UiSpacing.Gap);

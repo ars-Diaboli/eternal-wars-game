@@ -294,7 +294,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
             HorizontalAlignment = HorizontalAlignment.Center,
             ClipText = true,
         };
-        text.AddThemeFontSizeOverride("font_size", 12);
+        text.AddThemeFontSizeOverride("font_size", UiFonts.SmallSize);
         if (!map.Passed)
         {
             text.AddThemeColorOverride("font_color", UiTheme.IssueError);

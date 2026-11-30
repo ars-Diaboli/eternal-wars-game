@@ -42,7 +42,7 @@ public partial class InfoWindow : CanvasLayer
         _panel.MouseFilter = Control.MouseFilterEnum.Ignore;
         var box = new VBoxContainer();
         _panel.AddChild(box);
-        _title.AddThemeFontSizeOverride("font_size", 20);
+        _title.AddThemeFontSizeOverride("font_size", UiFonts.PanelTitleSize);
         box.AddChild(_title);
         box.AddChild(_kind);
         box.AddChild(new HSeparator());

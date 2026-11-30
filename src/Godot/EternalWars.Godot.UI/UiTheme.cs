@@ -175,8 +175,59 @@ public static partial class UiTheme
     /// <summary>The map chat's lines' see-through ground.</summary>
     public static readonly Color MapChatBackground = new(Background, 0.55f);
 
-    /// <summary>The shade over the map behind a question and the LAN pause card (ADR-309).</summary>
+    /// <summary>The shade over the map behind a question and the LAN pause card (ADR-309), and behind a confirmation or a slider dialog.</summary>
     public static readonly Color MapDim = new(0, 0, 0, 0.45f);
+
+    /// <summary>The shade over a screen behind one of its windows: a window over the battle, the town screen's windows, the editor's overlays.</summary>
+    public static readonly Color WindowDim = new(0, 0, 0, 0.5f);
+
+    // Dimmed modulates (ADR-458): a control's Modulate that fades it, from the faintest to the lightest; a test keeps literal ones out of the
+    // panels.
+
+    /// <summary>A placeholder picture in an empty frame: the army bar's hero frame without a hero.</summary>
+    public static readonly Color DimmedPlaceholder = new(1, 1, 1, 0.3f);
+
+    /// <summary>A glyph that stands for something absent: an empty artifact slot's outline, the exchange's arrow for a move it refuses.</summary>
+    public static readonly Color DimmedGlyph = new(1, 1, 1, 0.35f);
+
+    /// <summary>
+    /// Something not had or not open: a war machine the hero lacks, a hall tile off the chosen chain, the disabled End turn icon, an artifact
+    /// tile's picture of what another hero holds.
+    /// </summary>
+    public static readonly Color DimmedMissing = new(1, 1, 1, 0.4f);
+
+    /// <summary>A slot out of play: an empty slot of the army strip, an artifact slot a dragged artifact cannot go to.</summary>
+    public static readonly Color Dimmed = new(1, 1, 1, 0.45f);
+
+    /// <summary>What cannot be had now: a disabled resource button's content, a spell the hero cannot learn, an empty slot on the hero card.</summary>
+    public static readonly Color DimmedDisabled = new(1, 1, 1, 0.5f);
+
+    /// <summary>Something not acting yet: a waiting stack on the battle's timeline, a dwelling's card before it is built.</summary>
+    public static readonly Color DimmedInactive = new(1, 1, 1, 0.55f);
+
+    /// <summary>A faint mark drawn over a control: the replay bar's week ticks.</summary>
+    public static readonly Color DimmedMark = new(1, 1, 1, 0.6f);
+
+    /// <summary>A line of text under a title, a step quieter: the new-game screen's summary.</summary>
+    public static readonly Color DimmedText = new(1, 1, 1, 0.75f);
+
+    /// <summary>A remark beside a figure: the selected hero's spirit limit.</summary>
+    public static readonly Color DimmedNote = new(1, 1, 1, 0.8f);
+
+    /// <summary>A picture that follows the pointer while it drags (a stack).</summary>
+    public static readonly Color DragPreview = new(1, 1, 1, 0.85f);
+
+    /// <summary>A name that follows the pointer while it drags (an artifact's), beside it.</summary>
+    public static readonly Color DragLabel = new(1, 1, 1, 0.9f);
+
+    /// <summary>A flat button's light ground under the pointer (the editor's side bars).</summary>
+    public static readonly Color HoverWash = new(1, 1, 1, 0.08f);
+
+    /// <summary>A flat button's light ground when pressed (the editor's side bars).</summary>
+    public static readonly Color PressedWash = new(1, 1, 1, 0.22f);
+
+    /// <summary>A row the town has not built yet, greyed toward blue: a dark mage guild shelf, a war lodge's level.</summary>
+    public static readonly Color DimmedLocked = new(0.55f, 0.55f, 0.6f);
 
     /// <summary>A flat box of <paramref name="background"/> framed in <paramref name="border"/>, <paramref name="padding"/> inside.</summary>
     public static StyleBoxFlat Box(Color background, Color border, int padding, int borderWidth = 1)

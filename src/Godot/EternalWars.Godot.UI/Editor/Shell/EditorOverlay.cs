@@ -22,7 +22,7 @@ internal static class EditorOverlay
     public static VBoxContainer Build(Control host, bool atTop = false)
     {
         host.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var dim = new ColorRect { Color = new Color(0, 0, 0, 0.5f), MouseFilter = Control.MouseFilterEnum.Stop };
+        var dim = new ColorRect { Color = UiTheme.WindowDim, MouseFilter = Control.MouseFilterEnum.Stop };
         host.AddChild(dim);
         dim.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var room = new ScrollContainer { Name = "Room", MouseFilter = Control.MouseFilterEnum.Pass, FollowFocus = true }.KeepBarRoom(horizontal: true);

@@ -16,18 +16,58 @@ public enum FontPairing
 /// The game's fonts (ADR-294) in <c>res://shared/fonts/</c> (CREDITS.md there): <see cref="UiTheme"/> sets the body face as the default font and
 /// the heading face on the heading and title labels (<see cref="UiTheme.HeadingLabel"/>, <see cref="UiTheme.TitleLabel"/>). Body text is at
 /// least <see cref="BodySize"/> pixels at 1080p. A missing file leaves Godot's own font, so a clone without the fonts still runs. The map editor
-/// keeps Godot's font in its compact variant (ADR-250): a tool's dense panels.
+/// keeps Godot's font in its compact variant (ADR-250): a tool's dense panels. The sizes below are the one scale every font size in the UI
+/// comes from (ADR-458), from the editor's small print to the main menu's title; a test keeps literal sizes out of the panels.
 /// </summary>
 public static class UiFonts
 {
+    /// <summary>The editor's small print: the side bars' captions, the template graph's connection labels and zone lines.</summary>
+    public const int TinySize = 11;
+
+    /// <summary>A small figure or caption: a stack's count on the hero hover card, a seed's line, the template graph's hint, the 2D board's labels.</summary>
+    public const int SmallSize = 12;
+
+    /// <summary>A zone card's title in the template graph.</summary>
+    public const int CaptionSize = 13;
+
     /// <summary>The body text's size: no game text is smaller at 1080p.</summary>
     public const int BodySize = 16;
 
-    /// <summary>A section's heading in a window.</summary>
+    /// <summary>A name on the battle's plates: a side's hero, the stack under the pointer.</summary>
+    public const int PlateNameSize = 17;
+
+    /// <summary>A name or figure that stands out on a card or bar: a hero's or object's name, a stack's count, the round, the turn clock.</summary>
+    public const int EmphasisSize = 18;
+
+    /// <summary>A small window's title (information, combat settings, the battle's spell book) and the turn banner's text.</summary>
+    public const int PanelTitleSize = 20;
+
+    /// <summary>A symbol on a button: the exchange screen's arrows.</summary>
+    public const int ButtonGlyphSize = 20;
+
+    /// <summary>A section's heading in a window, and the title of a smaller window (auto-combat, pause, the hero screen's name).</summary>
     public const int HeadingSize = 22;
+
+    /// <summary>A building tile's state mark.</summary>
+    public const int TileMarkSize = 24;
+
+    /// <summary>The chosen item's name shown large beside a list (a campaign's).</summary>
+    public const int DisplayNameSize = 24;
+
+    /// <summary>The heading of the new-game screen and of the battle's result.</summary>
+    public const int ScreenHeadingSize = 26;
 
     /// <summary>A window's or a screen's title.</summary>
     public const int TitleSize = 28;
+
+    /// <summary>The title of the game's end (victory or defeat).</summary>
+    public const int ResultTitleSize = 32;
+
+    /// <summary>The game's name on the main menu.</summary>
+    public const int MenuTitleSize = 40;
+
+    /// <summary>The cross over a hall tile closed for good.</summary>
+    public const int TileCrossSize = 96;
 
     private const string Folder = "res://shared/fonts/";
 

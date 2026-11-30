@@ -63,7 +63,7 @@ public partial class BuildingTile : Button
         mark.AddThemeColorOverride("font_color", colour.Lightened(0.2f));
         mark.AddThemeColorOverride("font_outline_color", Colors.Black);
         mark.AddThemeConstantOverride("outline_size", 5);
-        mark.AddThemeFontSizeOverride("font_size", 24);
+        mark.AddThemeFontSizeOverride("font_size", UiFonts.TileMarkSize);
         picture.AddChild(mark);
         mark.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         mark.OffsetLeft = -32;

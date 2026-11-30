@@ -29,7 +29,7 @@ public partial class PausePanel : PanelContainer
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
         var title = new Label { Text = "Game paused", HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 22);
+        title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
         rows.AddChild(title);
         rows.AddChild(_text);
         _buttons.AddThemeConstantOverride("separation", UiSpacing.Gap);

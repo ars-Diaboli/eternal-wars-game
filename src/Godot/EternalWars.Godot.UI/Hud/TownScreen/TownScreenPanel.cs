@@ -84,7 +84,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private readonly Button _upgradeAll = new() { Text = "Upgrade all" };
     private readonly Button _swap = new Button { Text = "Swap" }.WithIcon(UiIcon.Swap, keepText: true);
     private readonly Button _exchange = new() { Text = "Exchange" };
-    private readonly ColorRect _dim = new() { Color = new Color(0, 0, 0, 0.5f), MouseFilter = MouseFilterEnum.Stop, Visible = false };
+    private readonly ColorRect _dim = new() { Color = UiTheme.WindowDim, MouseFilter = MouseFilterEnum.Stop, Visible = false };
     private readonly CenterContainer _windowHost = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Dictionary<TownWindow, Button> _quick = [];
     private readonly Control _parked = new() { Visible = false, MouseFilter = MouseFilterEnum.Ignore };

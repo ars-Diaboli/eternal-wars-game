@@ -38,7 +38,7 @@ public partial class BattleSpellBookWindow : PanelContainer
         box.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(box);
         var header = new HBoxContainer();
-        _title.AddThemeFontSizeOverride("font_size", 20);
+        _title.AddThemeFontSizeOverride("font_size", UiFonts.PanelTitleSize);
         header.AddChild(_title);
         header.AddCloseButton(Close);
         box.AddChild(header);

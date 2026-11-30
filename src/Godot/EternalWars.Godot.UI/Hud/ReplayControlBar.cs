@@ -212,7 +212,7 @@ public partial class ReplayControlBar : PanelContainer
 
         var size = _day.Size;
         var grabber = _day.GetThemeIcon("grabber").GetWidth();
-        var colour = new Color(1, 1, 1, 0.6f);
+        var colour = UiTheme.DimmedMark;
         for (var day = 1; day <= last; day += 7)
         {
             var x = (grabber / 2) + ((size.X - grabber) * (day - 1) / (last - 1));

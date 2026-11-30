@@ -89,7 +89,7 @@ public partial class SliderDialog : CanvasLayer
     public override void _Ready()
     {
         Current = this;
-        var backdrop = new ColorRect { Color = new Color(0, 0, 0, 0.45f), MouseFilter = Control.MouseFilterEnum.Stop };
+        var backdrop = new ColorRect { Color = UiTheme.MapDim, MouseFilter = Control.MouseFilterEnum.Stop };
         AddChild(backdrop);
         backdrop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var middle = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };

@@ -173,7 +173,7 @@ public partial class BattleHud : Control
 
         UiFrames.Bevel(_roundPlate, BevelKind.Panel, padding: UiSpacing.Gap);
         _roundPlate.CustomMinimumSize = new Vector2(180, BattleHudLayout.RoundPlateHeight);
-        _round.AddThemeFontSizeOverride("font_size", 18);
+        _round.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
         _roundPlate.AddChild(_round);
         _parts.Set(BattleHudPart.RoundPlate, _roundPlate);
 
@@ -250,7 +250,7 @@ public partial class BattleHud : Control
         var resultBox = new VBoxContainer();
         resultBox.AddThemeConstantOverride("separation", UiSpacing.Gap);
         _result.AddChild(resultBox);
-        _resultTitle.AddThemeFontSizeOverride("font_size", 26);
+        _resultTitle.AddThemeFontSizeOverride("font_size", UiFonts.ScreenHeadingSize);
         resultBox.AddChild(_resultTitle);
         resultBox.AddChild(_resultText);
         _resultLosses.AddThemeConstantOverride("separation", UiSpacing.Gap);

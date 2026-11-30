@@ -44,7 +44,7 @@ public partial class CampaignScreen : PanelContainer
         var details = new VBoxContainer();
         details.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(details);
-        _name.AddThemeFontSizeOverride("font_size", 24);
+        _name.AddThemeFontSizeOverride("font_size", UiFonts.DisplayNameSize);
         details.AddChild(_name);
         details.AddChild(_description);
         details.AddChild(_maps);
@@ -117,7 +117,7 @@ public partial class CampaignStoryScreen : PanelContainer
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
         var heading = new Label { Text = title, HorizontalAlignment = HorizontalAlignment.Center };
-        heading.AddThemeFontSizeOverride("font_size", 28);
+        heading.AddThemeFontSizeOverride("font_size", UiFonts.TitleSize);
         rows.AddChild(heading);
         rows.AddChild(new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart });
         var menu = new Button { Text = "Main menu" };

@@ -75,7 +75,7 @@ public partial class TownScreenPanel
             row.AddChild(new Label { Text = $"Level {level}", CustomMinimumSize = new Vector2(90, 0), VerticalAlignment = VerticalAlignment.Center });
             if (level > guild)
             {
-                shelf.Modulate = new Color(0.55f, 0.55f, 0.6f);
+                shelf.Modulate = UiTheme.DimmedLocked;
                 row.AddChild(Note($"A dark shelf: needs {catalog.Get(BuiltInBuildings.MageGuild, level).Name}."));
             }
             else
@@ -132,7 +132,7 @@ public partial class TownScreenPanel
         }
         else if (hero is not null && !MagicRules.CanLearn(hero, spell))
         {
-            slot.Modulate = new Color(1, 1, 1, 0.5f);
+            slot.Modulate = UiTheme.DimmedDisabled;
             slot.TooltipText = hero.HasSpellBook
                 ? $"{hero.Name} needs more {BuiltInSkills.SchoolGroup(spell.School)} magic for a level {spell.Level} spell."
                 : $"{hero.Name} has no spell book.";
@@ -175,7 +175,7 @@ public partial class TownScreenPanel
             row.AddChild(new Label { Text = warcry.ToString(), CustomMinimumSize = new Vector2(160, 0) });
             if (level > lodge)
             {
-                row.Modulate = new Color(0.55f, 0.55f, 0.6f);
+                row.Modulate = UiTheme.DimmedLocked;
                 row.AddChild(Note(level <= catalog.MaxLevel(BuiltInBuildings.WarLodge) ? $"Needs {catalog.Get(BuiltInBuildings.WarLodge, level).Name}." : "Not taught here."));
             }
             else if (hero is not null && hero.WarcriesLearned >= level)

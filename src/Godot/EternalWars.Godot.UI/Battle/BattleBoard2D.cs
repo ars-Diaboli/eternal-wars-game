@@ -143,7 +143,7 @@ public partial class BattleBoard2D : Control
             }
 
             var label = $"{unit.Creature.Name[..Math.Min(4, unit.Creature.Name.Length)]} {unit.Count}";
-            DrawString(font, rect.Position + new Vector2(3, 14), label, fontSize: 12, modulate: Colors.Black);
+            DrawString(font, rect.Position + new Vector2(3, 14), label, fontSize: UiFonts.SmallSize, modulate: Colors.Black);
 
             // The top creature's health bar along the bottom edge (ADR-145).
             var bar = new Rect2(rect.Position.X + 2, rect.End.Y - 5, rect.Size.X - 4, 3);

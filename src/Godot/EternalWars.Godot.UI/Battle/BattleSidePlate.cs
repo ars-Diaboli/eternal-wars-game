@@ -52,7 +52,7 @@ public partial class BattleSidePlate : PanelContainer
 
         var lines = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         lines.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        _name.AddThemeFontSizeOverride("font_size", 17);
+        _name.AddThemeFontSizeOverride("font_size", UiFonts.PlateNameSize);
         _name.HorizontalAlignment = side == BattleSide.Attacker ? HorizontalAlignment.Left : HorizontalAlignment.Right;
         lines.AddChild(_name);
         _manaRow.AddThemeConstantOverride("separation", UiSpacing.Gap);

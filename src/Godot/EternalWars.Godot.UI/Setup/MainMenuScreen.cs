@@ -44,7 +44,7 @@ public partial class MainMenuScreen : PanelContainer
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
         var title = new Label { Text = "Eternal Wars", HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 40);
+        title.AddThemeFontSizeOverride("font_size", UiFonts.MenuTitleSize);
         rows.AddChild(title);
         rows.AddChild(UiSpacing.Space(UiSpacing.Gap));
 

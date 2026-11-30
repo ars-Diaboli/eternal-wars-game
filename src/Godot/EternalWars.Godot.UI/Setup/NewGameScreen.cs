@@ -36,7 +36,7 @@ public partial class NewGameScreen : PanelContainer
     private readonly TournamentLengthRow _length = new();
     private readonly GameOptionsForm _options = new();
     private readonly Label _title = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly Label _summary = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.75f) };
+    private readonly Label _summary = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = UiTheme.DimmedText };
     private readonly Label _description = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Label _playersHeading = new() { Text = "Players" };
     private readonly HSeparator _playersRule = new();
@@ -96,7 +96,7 @@ public partial class NewGameScreen : PanelContainer
         box.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(Lan is null ? box : WithChat(box));
         var heading = new Label { Text = Lan is null ? "New game" : "LAN game: you host", HorizontalAlignment = HorizontalAlignment.Center };
-        heading.AddThemeFontSizeOverride("font_size", 26);
+        heading.AddThemeFontSizeOverride("font_size", UiFonts.ScreenHeadingSize);
         box.AddChild(HeadingRow(heading));
         if (Lan is not null)
         {
@@ -150,7 +150,7 @@ public partial class NewGameScreen : PanelContainer
 
         var details = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         details.AddThemeConstantOverride("separation", UiSpacing.Row);
-        _title.AddThemeFontSizeOverride("font_size", 22);
+        _title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
         details.AddChild(_title);
         details.AddChild(_summary);
         details.AddChild(_modeLine);

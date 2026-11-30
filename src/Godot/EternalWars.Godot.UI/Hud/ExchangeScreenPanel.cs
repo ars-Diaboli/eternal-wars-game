@@ -449,7 +449,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
                     Text = swap ? "⇄" : right ? "→" : "←", HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore,
                 };
-                text.AddThemeFontSizeOverride("font_size", 20);
+                text.AddThemeFontSizeOverride("font_size", UiFonts.ButtonGlyphSize);
                 shown = text;
             }
 
@@ -494,7 +494,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         {
             var plan = Plan(move, right);
             button.Disabled = plan is not { Refusal: null };
-            glyph.Modulate = button.Disabled ? new Color(1, 1, 1, 0.35f) : Colors.White;
+            glyph.Modulate = button.Disabled ? UiTheme.DimmedGlyph : Colors.White;
             button.TooltipText = plan?.Refusal ?? plan?.What ?? "";
         }
 

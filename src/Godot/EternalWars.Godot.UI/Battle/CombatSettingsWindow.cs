@@ -29,7 +29,7 @@ public partial class CombatSettingsWindow : PanelContainer
         AddChild(box);
         var header = new HBoxContainer();
         var title = new Label { Text = "Combat settings (kept on this computer)" };
-        title.AddThemeFontSizeOverride("font_size", 20);
+        title.AddThemeFontSizeOverride("font_size", UiFonts.PanelTitleSize);
         header.AddChild(title);
         header.AddCloseButton(Close);
         box.AddChild(header);
