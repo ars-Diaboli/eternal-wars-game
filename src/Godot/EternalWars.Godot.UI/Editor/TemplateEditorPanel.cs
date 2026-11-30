@@ -42,7 +42,7 @@ public partial class TemplateEditorPanel : PanelContainer
     {
         _session = session;
         _edits = new TemplateGraphEdits(session, _graph);
-        var presets = new ZonePresetMenus(session, _graph, host.Presets, this, Say, () => _inspector.Show());
+        var presets = new ZonePresetMenus(session, _graph, host.Presets, this, Say, () => _inspector.Rebuild());
         ThemeTypeVariation = UiTheme.PagePanel;
 
         var rows = new VBoxContainer();
@@ -80,14 +80,14 @@ public partial class TemplateEditorPanel : PanelContainer
         _graph.Bind(session);
         _graph.SelectionChanged += _ =>
         {
-            _inspector.Show();
+            _inspector.Rebuild();
             _tools.ShowTools();
         };
         // An undo, a redo or another template: the inspector and the sizes show it once, at the end of the frame (the history may be moving
         // through several steps, and the change can come from a control of the inspector itself).
         _replaced = new RefreshScheduler(this, () =>
         {
-            _inspector.Show();
+            _inspector.Rebuild();
             _top.ShowSizes();
         });
         this.SubscribeWhileInTree<TemplateChanged>(session.Events, e =>
@@ -108,7 +108,7 @@ public partial class TemplateEditorPanel : PanelContainer
         _top.ShowTitle();
         _top.ShowSizes();
         ShowIssues(session.Issues);
-        _inspector.Show();
+        _inspector.Rebuild();
         _tools.ShowTools();
     }
 

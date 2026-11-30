@@ -504,7 +504,7 @@ Detail: [roadmap.md](roadmap.md).
   `--player= --others= --reveal --start= --day= --cheats` (`LaunchArguments.PlayTest`) and prepares the map; `PlayTestRules` in
   `GameOptions.PlayTest` (save format 7) sets the day, the start tile and the reveal at `GameSession.Start`, and idles the others in
   `GameDirector`; cheat commands `CheatResourcesCommand`, `CheatLevelsCommand`, `CheatCreaturesCommand`; never ranked
-  (`ScoreRules.IsRanked`). The game starts a play-test at once (`Main.PlayTest.cs`) with `CheatPanel`; the editor's Test (F5,
+  (`ScoreRules.IsRanked`). The game starts a play-test at once (`PlayTestComposer`) with `CheatPanel`; the editor's Test (F5,
   `PlayTestWindow`) saves to a temporary file and starts the game (`PlayTestLaunch`, `EditorPreferences.GamePath`). Tests
   `PlayTestTests`; smokes `editor-playtest-args`, `game-playtest`. Next: step 3's done-when (the drop-downs below), then step 5.
 - Editor overhaul, step 4 task 7 (ADR-266): the fairness report and the exports. `MapReport` (Core.Domain/Analysis) lays out

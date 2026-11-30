@@ -150,7 +150,7 @@ public static class HillFortRules
         return new ResourceSet(
             Up(difference.Gold), Up(difference.Lumber), Up(difference.Ore), Up(difference.Crystal), Up(difference.Mercury), Up(difference.Sulfur));
 
-        static int Up(int value) => ((value * 3) + 1) / 2;
+        static int Up(int value) => ((value * CostPercent) + 99) / 100;
     }
 }
 

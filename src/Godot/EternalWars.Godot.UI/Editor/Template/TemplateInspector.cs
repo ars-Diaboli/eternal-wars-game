@@ -38,12 +38,12 @@ internal sealed partial class TemplateInspector : VBoxContainer
         (_session, _graph, _edits, _say) = (session, graph, edits, say);
         _form = new TemplateInspectorForm(this);
         _template = new TemplateSettingsInspector(_form, session, refresh, showSizes);
-        _zone = new ZoneInspector(_form, session, graph, edits, presets, say, Show);
-        _connection = new ConnectionInspector(_form, session, edits, say, Show);
+        _zone = new ZoneInspector(_form, session, graph, edits, presets, say, Rebuild);
+        _connection = new ConnectionInspector(_form, session, edits, say, Rebuild);
     }
 
     /// <summary>Builds the inspector anew for the graph's selection; a field losing the focus as the old rows go does not apply its text.</summary>
-    public void Show()
+    public void Rebuild()
     {
         _form.Clear();
         if (_graph.Selection.Zone is { } zone && _session.Template.Zone(zone) is not null)
