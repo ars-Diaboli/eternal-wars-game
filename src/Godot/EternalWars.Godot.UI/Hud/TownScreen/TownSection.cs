@@ -1,6 +1,5 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
-using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
@@ -23,12 +22,8 @@ internal abstract class TownSection(ITownSectionHost panel) : ScreenSection<Town
     protected void Run(GameCommand command) => panel.Run(command);
 
     /// <summary>
-    /// The events that say an own hero came to or left a town's entrance or garrison: the visiting hero the governor, army, transformer,
+    /// The events that say an own hero came to or left this town's entrance or garrison: the visiting hero the governor, army, transformer,
     /// blacksmith and tavern rows read.
     /// </summary>
-    protected static RefreshScheduler OnHeroPresence(RefreshScheduler refresh, IEventSubscriber events) =>
-        refresh.On<HeroMoved>(events)
-            .On<HeroHired>(events)
-            .On<HeroEnteredGarrison>(events)
-            .On<HeroLeftGarrison>(events);
+    protected RefreshScheduler OnHeroPresence(RefreshScheduler refresh, IEventSubscriber events) => refresh.OnHeroPresence(events, panel);
 }

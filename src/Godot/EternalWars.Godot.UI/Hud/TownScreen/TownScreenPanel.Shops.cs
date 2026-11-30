@@ -3,11 +3,14 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -28,6 +31,14 @@ public partial class TownScreenPanel
     private int _amount = 1;
 
     // The mage guild --------------------------------------------------------------------------------------
+
+    /// <summary>The guild's events beside the whole screen's: the visiting hero, the spells and warcries it learned here, its spell book.</summary>
+    private void GuildEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.OnHeroPresence(events, this)
+            .On<SpellsLearned>(events, e => this.IsShown(e.Town))
+            .On<WarcriesLearned>(events, e => this.IsShown(e.Town))
+            .On<SpellBookBought>(events, e => this.IsShown(e.Town))
+            .OnTreasury(events, this);
 
     private void FillGuild(Town town, VBoxContainer body)
     {
@@ -177,6 +188,16 @@ public partial class TownScreenPanel
 
     // The tavern ------------------------------------------------------------------------------------------
 
+    /// <summary>
+    /// The tavern's events beside the whole screen's (the week's pool comes with the turn): a hero hired or dismissed anywhere (the offers), the
+    /// town's entrance taken or freed, and what the owner can pay.
+    /// </summary>
+    private void TavernEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.On<HeroHired>(events)
+            .On<HeroDismissed>(events)
+            .OnHeroPresence(events, this)
+            .OnTreasury(events, this);
+
     private void FillTavern(Town town, VBoxContainer body)
     {
         var state = State;
@@ -218,6 +239,16 @@ public partial class TownScreenPanel
     }
 
     // The marketplace -------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The marketplace's events beside the whole screen's: the owner's resources, and the marketplaces the player owns anywhere, which set the
+    /// rates.
+    /// </summary>
+    private void MarketplaceEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.OnTreasury(events, this)
+            .On<TownBuilt>(events)
+            .On<TownBuildingDowngraded>(events)
+            .On<TownOwnerChanged>(events);
 
     private void FillMarketplace(Town town, VBoxContainer body)
     {
@@ -389,6 +420,12 @@ public partial class TownScreenPanel
     }
 
     // The blacksmith --------------------------------------------------------------------------------------
+
+    /// <summary>The blacksmith's events beside the whole screen's: the visiting hero, the machines bought here, and what the owner can pay.</summary>
+    private void BlacksmithEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.OnHeroPresence(events, this)
+            .On<WarMachineBought>(events, e => this.IsShown(e.Seller))
+            .OnTreasury(events, this);
 
     private void FillBlacksmith(Town town, VBoxContainer body)
     {

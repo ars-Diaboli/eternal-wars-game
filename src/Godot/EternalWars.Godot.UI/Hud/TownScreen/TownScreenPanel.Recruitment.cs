@@ -1,8 +1,11 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -15,6 +18,16 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// </summary>
 public partial class TownScreenPanel
 {
+    /// <summary>
+    /// Recruitment's and a dwelling's events beside the whole screen's (the dwellings built, the governor's discount): who waits, the room in the
+    /// garrison and the visiting hero's army, and what the owner can pay.
+    /// </summary>
+    private void RecruitmentEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.On<TownCreaturesGrew>(events, e => this.IsShown(e.Town))
+            .OnArmies(events, this)
+            .OnHeroPresence(events, this)
+            .OnTreasury(events, this);
+
     private void FillRecruitment(Town town, VBoxContainer body)
     {
         var state = State;

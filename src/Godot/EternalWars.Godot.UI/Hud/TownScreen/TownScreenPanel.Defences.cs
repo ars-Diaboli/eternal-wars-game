@@ -1,9 +1,12 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Godot.Shared.Events;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.TownScreen;
@@ -15,6 +18,39 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// </summary>
 public partial class TownScreenPanel
 {
+    /// <summary>The defences' events beside the whole screen's (the fort and the unique buildings): the garrison and its hero, and the fort's price.</summary>
+    private void FortEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.OnArmies(events, this)
+            .OnHeroPresence(events, this)
+            .OnTreasury(events, this);
+
+    /// <summary>
+    /// The caravan's events beside the whole screen's: the caravans, the map dwellings and providers it reaches, the garrison it sends from,
+    /// and what the owner can pay.
+    /// </summary>
+    private void CaravanEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.On<CaravanDispatched>(events)
+            .On<CaravanArrived>(events)
+            .On<CaravanReturned>(events)
+            .On<CaravanLost>(events)
+            .On<DwellingCreaturesGrew>(events)
+            .On<DwellingOwnerChanged>(events)
+            .On<ProviderOwnerChanged>(events)
+            .On<ProviderStockChanged>(events)
+            .On<GarrisonChanged>(events, e => this.IsShown(e.Town))
+            .OnTreasury(events, this);
+
+    /// <summary>The governor list's events beside the whole screen's: who governs which town, and the owner's heroes hired or dismissed.</summary>
+    private void GovernorEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.On<GovernorChanged>(events)
+            .On<HeroHired>(events)
+            .On<HeroDismissed>(events, e => this.IsOwner(e.Owner));
+
+    /// <summary>The transformer's events beside the whole screen's: the stacks of the garrison and the visiting hero.</summary>
+    private void TransformerEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.OnArmies(events, this)
+            .OnHeroPresence(events, this);
+
     private void FillFort(Town town, VBoxContainer body)
     {
         var state = State;
