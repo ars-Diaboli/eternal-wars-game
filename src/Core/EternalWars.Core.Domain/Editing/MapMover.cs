@@ -47,24 +47,14 @@ internal sealed class MapMover(EditorContext context)
             foreach (var (from, kind) in mapObject.OccupiedCells())
             {
                 var to = from.Offset(dx, dy);
-                Cell(to,
-                    !Scenario.Map.Contains(to) ? EditResult.OutOfBounds
-                    : Scenario.ObjectCellAt(to) is { } other && !moving.Contains(other.Object) ? EditResult.Overlaps
-                    : Scenario.HeroAt(to) is { } hero && !movingHeroes.Contains(hero) ? EditResult.Overlaps
-                    : kind == FootprintCell.Visit && !Scenario.Terrains.IsPassable(Scenario.Map.GetTerrain(to)) ? EditResult.ImpassableTerrain
-                    : EditResult.Ok);
+                Cell(to, PlacementRules.Fits(Scenario, to, kind, moving, movingHeroes));
             }
         }
 
         foreach (var hero in heroes)
         {
             var to = hero.Position.Offset(dx, dy);
-            Cell(to,
-                !Scenario.Map.Contains(to) ? EditResult.OutOfBounds
-                : Scenario.HeroAt(to) is { } other && !movingHeroes.Contains(other) ? EditResult.Overlaps
-                : Scenario.ObjectCellAt(to) is { } cell && !moving.Contains(cell.Object) && !MapValidator.IsOwnTownEntrance(cell, hero.Owner) ? EditResult.Overlaps
-                : !Scenario.Terrains.IsPassable(Scenario.Map.GetTerrain(to)) ? EditResult.ImpassableTerrain
-                : EditResult.Ok);
+            Cell(to, PlacementRules.FitsHero(Scenario, to, hero.Owner, moving, movingHeroes));
         }
 
         return new MoveCheck(result, cells);

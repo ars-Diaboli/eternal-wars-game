@@ -81,17 +81,16 @@ internal sealed class ArenaCheck : IMapCheck
     /// heroes appear), over passable cells that no object blocks, in 8 directions, and through gates. Monsters, garrisons, border and quest barriers
     /// are taken as passable: a hero may beat or open them that day.
     /// </summary>
-    internal static HashSet<MapPosition> DayOneReach(GameState scenario, PlayerId player)
+    internal static MapFlood DayOneReach(GameState scenario, PlayerId player)
     {
-        var reached = new HashSet<MapPosition>();
-        var open = new Queue<MapPosition>();
+        var reached = new MapFlood(scenario.Map);
         foreach (var start in scenario.HeroesOf(player).Select(h => h.Position)
                      .Concat(scenario.ObjectsOf<Town>().Where(t => t.Owner == player).Select(t => t.VisitPosition)))
         {
             Visit(start);
         }
 
-        while (open.TryDequeue(out var position))
+        while (reached.TryNext(out var position))
         {
             if (scenario.ObjectCellAt(position) is { Cell: FootprintCell.Visit, Object: var visited } && scenario.TeleportDestination(visited) is { } exit)
             {
@@ -108,9 +107,9 @@ internal sealed class ArenaCheck : IMapCheck
 
         void Visit(MapPosition position)
         {
-            if (MovementRules.CheckTile(scenario, position) == MoveResult.Moved && reached.Add(position))
+            if (MovementRules.CheckTile(scenario, position) == MoveResult.Moved)
             {
-                open.Enqueue(position);
+                reached.Add(position);
             }
         }
     }

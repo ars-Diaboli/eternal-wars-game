@@ -39,10 +39,7 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     {
         var battle = Deploying(player);
         var unit = battle.FindUnit(unitId) ?? throw new CommandRefusedException($"No unit {unitId}.");
-        if (BattleSetup.DeploymentRefusal(battle, unit, to) is { } refusal)
-        {
-            throw new CommandRefusedException(refusal);
-        }
+        CommandGuard.Refuse(BattleSetup.DeploymentRefusal(battle, unit, to));
 
         var from = unit.Position;
         unit.Position = to;
@@ -111,10 +108,7 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
             throw new CommandRefusedException("Only a hero uses warcries.");
         }
 
-        if (flow.Engine(battle).UseWarcry(unit.Side, warcry) is { } refusal)
-        {
-            throw new CommandRefusedException(refusal);
-        }
+        CommandGuard.Refuse(flow.Engine(battle).UseWarcry(unit.Side, warcry));
     }
 
     /// <summary>
@@ -130,10 +124,7 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
             throw new CommandRefusedException($"{unit.Creature.Name} is not under {player}'s command.");
         }
 
-        if (flow.Engine(battle).Cast(unit.Side, spell, target, cell, second) is { } refusal)
-        {
-            throw new CommandRefusedException(refusal);
-        }
+        CommandGuard.Refuse(flow.Engine(battle).Cast(unit.Side, spell, target, cell, second));
 
         flow.Continue(battle);
     }
@@ -143,10 +134,7 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     {
         var battle = flow.Current(BattlePhase.Fighting);
         var side = SideOf(battle, player) ?? throw new CommandRefusedException($"{player} does not fight in this battle.");
-        if (SurrenderRules.CheckRetreat(battle, side) is { } refusal)
-        {
-            throw new CommandRefusedException(refusal);
-        }
+        CommandGuard.Refuse(SurrenderRules.CheckRetreat(battle, side));
 
         flow.Engine(battle).Retreat(side);
         flow.Continue(battle);
@@ -160,17 +148,11 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     {
         var battle = flow.Current(BattlePhase.Fighting);
         var side = SideOf(battle, player) ?? throw new CommandRefusedException($"{player} does not fight in this battle.");
-        if (SurrenderRules.Check(state, battle, side) is { } refusal)
-        {
-            throw new CommandRefusedException(refusal);
-        }
+        CommandGuard.Refuse(SurrenderRules.Check(state, battle, side));
 
         var price = SurrenderRules.Price(battle, side);
         var winner = battle.Participant(side.Opponent()).Owner!.Value;
-        if (!economy.TrySpend(player, new Economy.ResourceSet(Gold: price)))
-        {
-            throw new CommandRefusedException($"Surrendering costs {price} gold.");
-        }
+        economy.Spend(player, new Economy.ResourceSet(Gold: price), $"Surrendering costs {price} gold.");
 
         economy.Grant(winner, new Economy.ResourceSet(Gold: price));
         events.Publish(new HeroSurrendered(battle.Participant(side).Hero!.Value, player, winner, price));

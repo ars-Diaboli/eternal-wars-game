@@ -7,7 +7,15 @@ namespace EternalWars.Core.Domain.Events;
 
 /// <summary>A hero's army changed (exchange, battle casualties, joining neutrals, editor). Carries all seven slots.</summary>
 [SeenBy(Audience.Witnesses)]
-public sealed record ArmyChanged(HeroId Hero, IReadOnlyList<CreatureStack?> Slots) : IEvent;
+public sealed record ArmyChanged(HeroId Hero, IReadOnlyList<CreatureStack?> Slots) : IEvent
+{
+    /// <summary>The event for <paramref name="hero"/>'s army as it is now: what a service publishes after it changed one.</summary>
+    public static ArmyChanged Of(Hero hero)
+    {
+        ArgumentNullException.ThrowIfNull(hero);
+        return new ArmyChanged(hero.Id, hero.Army.Slots.ToList());
+    }
+}
 
 /// <summary>
 /// A hero lost a battle (or fled from it) and left the map. <paramref name="Retreated"/>: it retreated or surrendered, and a roster hero now

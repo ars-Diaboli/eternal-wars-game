@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
+using static EternalWars.Core.Domain.Commands.CommandGuard;
 
 namespace EternalWars.Core.Domain.Artifacts;
 
@@ -596,14 +597,6 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
 
     private static void CheckRoom(Hero hero, int count) => Refuse(ExchangeTransferPreview.RoomRefusal(hero, count));
 
-    private static void Refuse(string? refusal)
-    {
-        if (refusal is not null)
-        {
-            throw new CommandRefusedException(refusal);
-        }
-    }
-
     /// <summary>A <see cref="RelicReady"/> for each relic the hero can now assemble that it could not before.</summary>
     private void PublishReady(Hero hero, IReadOnlySet<Common.ArtifactId> before)
     {
@@ -628,10 +621,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             throw new CommandRefusedException($"{hero.Name} does not belong to {player}.");
         }
 
-        if (state.PendingDecision is not null && !(exchangeAllowed && state.PendingDecision is HeroExchangeDecision))
-        {
-            throw new CommandRefusedException("Resolve the pending decision first.");
-        }
+        NothingPending(state, pending => exchangeAllowed && pending is HeroExchangeDecision);
 
         return hero;
     }

@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
+using static EternalWars.Core.Domain.Commands.CommandGuard;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -29,10 +30,7 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
         var creature = state.Creatures.Get(dwelling.Creature);
         var route = CaravanRules.RouteBetween(state, dwelling, town, out _)!;
         var price = TownRules.RecruitCost(state, town, creature, count);
-        if (!economy.TrySpend(player, price))
-        {
-            throw new CommandRefusedException("Not enough resources.");
-        }
+        economy.Spend(player, price);
 
         dwelling.Available = (dwelling.Available ?? 0) - count;
         Dispatch(new Caravan(state.NextCaravanId(), player, dwelling.Id, town.Id, creature.Id, count, route.Days, price));
@@ -65,10 +63,7 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
         Refuse(CaravanRules.CheckFetch(state, town, provider));
 
         var route = CaravanRules.RouteBetween(state, provider, town, out _)!;
-        if (!economy.TrySpend(player, CaravanRules.ResourceCaravanCost))
-        {
-            throw new CommandRefusedException("Not enough resources.");
-        }
+        economy.Spend(player, CaravanRules.ResourceCaravanCost);
 
         var cargo = provider.Stored;
         provider.Stored = ResourceSet.Empty;
@@ -178,19 +173,8 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
             throw new CommandRefusedException($"{id} is not an own town.");
         }
 
-        if (state.PendingDecision is not null)
-        {
-            throw new CommandRefusedException("Resolve the pending decision first.");
-        }
+        NothingPending(state);
 
         return town;
-    }
-
-    private static void Refuse(string? refusal)
-    {
-        if (refusal is not null)
-        {
-            throw new CommandRefusedException(refusal);
-        }
     }
 }

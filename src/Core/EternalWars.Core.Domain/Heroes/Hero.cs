@@ -81,7 +81,7 @@ public sealed class Hero(
     /// </summary>
     public int Mana
     {
-        get => Math.Min(2 * MaxMana, _mana ?? MaxMana);
+        get => Math.Min(ManaRules.MostMana(MaxMana), _mana ?? MaxMana);
         internal set => _mana = Math.Max(0, value);
     }
 

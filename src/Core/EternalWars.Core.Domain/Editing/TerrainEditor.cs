@@ -49,15 +49,15 @@ public sealed class TerrainEditor
         }
 
         var old = _map.GetTerrain(start);
-        var area = new HashSet<MapPosition> { start };
-        var open = new Queue<MapPosition>([start]);
-        while (open.TryDequeue(out var tile))
+        var area = new MapFlood(_map);
+        area.Add(start);
+        while (area.TryNext(out var tile))
         {
             foreach (var next in new[] { tile.Offset(1, 0), tile.Offset(-1, 0), tile.Offset(0, 1), tile.Offset(0, -1) })
             {
-                if (_map.Contains(next) && _map.GetTerrain(next) == old && area.Add(next))
+                if (_map.Contains(next) && _map.GetTerrain(next) == old)
                 {
-                    open.Enqueue(next);
+                    area.Add(next);
                 }
             }
         }

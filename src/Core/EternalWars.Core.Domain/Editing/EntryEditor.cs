@@ -57,16 +57,16 @@ public sealed class EntryEditor
         }
 
         var cells = new List<MoveCell>();
+        var fits = EditResult.Ok; // the first cell's refusal: what placing gives (ObjectEditor.CanPlace)
         foreach (var (position, cell) in MapObject.Create(default, definition, tile).OccupiedCells())
         {
-            cells.Add(new MoveCell(
-                position,
-                Scenario.Map.Contains(position) && Scenario.ObjectCellAt(position) is null && Scenario.HeroAt(position) is null
-                && (cell != FootprintCell.Visit || Scenario.Terrains.IsPassable(Scenario.Map.GetTerrain(position)))));
+            var check = PlacementRules.Fits(Scenario, position, cell);
+            cells.Add(new MoveCell(position, check == EditResult.Ok));
+            fits = fits != EditResult.Ok ? fits : check;
         }
 
         var result = Known(entry, owner);
-        result = result != EditResult.Ok ? result : _objects.CanPlace(definition, tile) is var fits and not EditResult.Ok ? fits : _objects.CheckLimit(definition);
+        result = result != EditResult.Ok ? result : fits != EditResult.Ok ? fits : _objects.CheckLimit(definition);
         return new MoveCheck(result, result != EditResult.Ok && cells.All(c => c.Fits) ? [.. cells.Select(c => c with { Fits = false })] : cells);
     }
 

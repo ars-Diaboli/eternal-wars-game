@@ -75,10 +75,7 @@ public sealed class ObjectInteractionContext
         where T : MapObject
     {
         mapObject = State.FindObject(id) as T ?? throw new CommandRefusedException($"{id} is not a {typeof(T).Name}.");
-        if (State.PendingDecision is not null)
-        {
-            throw new CommandRefusedException("Resolve the pending decision first.");
-        }
+        CommandGuard.NothingPending(State);
 
         var hero = State.HeroAt(mapObject.VisitPosition);
         return hero is not null && hero.Owner == player ? hero : throw new CommandRefusedException($"No own hero stands at the {mapObject.Definition.Name}.");

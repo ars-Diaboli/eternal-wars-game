@@ -19,10 +19,7 @@ internal sealed class HeroDismissalService(GameState state, IEventPublisher even
     internal void Dismiss(PlayerId player, HeroId heroId)
     {
         var hero = state.FindHero(heroId) ?? throw new CommandRefusedException($"Unknown hero {heroId}.");
-        if (HeroDismissal.Check(state, player, hero) is { } refusal)
-        {
-            throw new CommandRefusedException(refusal);
-        }
+        CommandGuard.Refuse(HeroDismissal.Check(state, player, hero));
 
         var governed = state.ObjectsOf<Town>().Where(t => t.Governor == hero.Id).ToList();
         var garrison = state.GarrisonOf(hero.Id);

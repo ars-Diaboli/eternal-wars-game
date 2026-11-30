@@ -24,39 +24,14 @@ public sealed class ObjectEditor
 
     private Game.GameState Scenario => _context.Scenario;
 
-    public EditResult CanPlace(MapObjectDefinition definition, MapPosition topLeft)
-    {
-        var probe = MapObject.Create(default, definition, topLeft);
-        foreach (var (position, cell) in probe.OccupiedCells())
-        {
-            if (!Scenario.Map.Contains(position))
-            {
-                return EditResult.OutOfBounds;
-            }
-
-            if (Scenario.ObjectCellAt(position) is not null || Scenario.HeroAt(position) is not null)
-            {
-                return EditResult.Overlaps;
-            }
-
-            if (cell == FootprintCell.Visit && !Scenario.Terrains.IsPassable(Scenario.Map.GetTerrain(position)))
-            {
-                return EditResult.ImpassableTerrain;
-            }
-        }
-
-        return EditResult.Ok;
-    }
+    /// <summary>Whether an object of <paramref name="definition"/> fits with its top-left tile on <paramref name="topLeft"/> (<see cref="PlacementRules.Fits(Game.GameState, MapObjectDefinition, MapPosition)"/>).</summary>
+    public EditResult CanPlace(MapObjectDefinition definition, MapPosition topLeft) => PlacementRules.Fits(Scenario, definition, topLeft);
 
     /// <summary>Whether the map may hold one more object of <paramref name="definition"/>: the Eyes of a colour and the obelisks are counted.</summary>
     public EditResult CheckLimit(MapObjectDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        return definition.Kind == MapObjectKind.MagiEye && Scenario.Objects.OfType<MagiEye>().Count(e => e.Colour == definition.Colour) >= MagiWindow.MaxEyes
-            ? EditResult.TooManyEyes
-            : definition.Kind == MapObjectKind.Obelisk && Scenario.ObjectsOf<Obelisk>().Count() >= GrailRules.MaxObelisks
-                ? EditResult.TooManyObelisks
-                : EditResult.Ok;
+        return PlacementRules.CheckLimits(Scenario, [definition]);
     }
 
     /// <summary>Places an object; a multi-tile one with an entrance (a town, a mine…) gets its ground levelled in the same command (ADR-182 f).</summary>

@@ -131,12 +131,7 @@ public sealed class FragmentEditor
             foreach (var (from, kind) in mapObject.OccupiedCells())
             {
                 var to = origin.Offset(from.X, from.Y);
-                var check =
-                    !Map.Contains(to) ? EditResult.OutOfBounds
-                    : Scenario.ObjectCellAt(to) is not null || Scenario.HeroAt(to) is not null ? EditResult.Overlaps
-                    : kind == FootprintCell.Visit && !Scenario.Terrains.IsPassable(terrain.TryGetValue(to, out var painted) ? painted : Map.GetTerrain(to))
-                        ? EditResult.ImpassableTerrain
-                    : EditResult.Ok;
+                var check = PlacementRules.Fits(Scenario, to, kind, painted: terrain);
                 cells[to] = check == EditResult.Ok;
                 result = result == EditResult.Ok ? check : result;
             }
@@ -145,15 +140,7 @@ public sealed class FragmentEditor
         // The limits placement keeps (ADR-070, ADR-140).
         if (result == EditResult.Ok)
         {
-            var eyes = fragment.Objects.OfType<MagiEye>().GroupBy(e => e.Colour);
-            if (eyes.Any(colour => colour.Count() + Scenario.Objects.OfType<MagiEye>().Count(e => e.Colour == colour.Key) > MagiWindow.MaxEyes))
-            {
-                result = EditResult.TooManyEyes;
-            }
-            else if (fragment.Objects.OfType<Obelisk>().Count() is > 0 and var obelisks && obelisks + Scenario.ObjectsOf<Obelisk>().Count() > GrailRules.MaxObelisks)
-            {
-                result = EditResult.TooManyObelisks;
-            }
+            result = PlacementRules.CheckLimits(Scenario, fragment.Objects.Select(o => o.Definition));
         }
 
         return new MoveCheck(result, [.. cells.Select(c => new MoveCell(c.Key, c.Value))]);
