@@ -94,35 +94,20 @@ internal sealed class BattleFlow(GameState state, IEventPublisher events, Battle
     /// <summary>
     /// Plays the AI's units (and a self-firing siege engine, a frenzied or confused stack) until a person has to act or the battle is over. With
     /// <paramref name="mayRetreat"/> a computer player's hero retreats from a lost battle; quick combat never retreats for a person. The AI's
-    /// estimate fights (<see cref="AI.BattleEstimator"/>) play a battle that belongs to no game through this too.
+    /// estimate fights (<see cref="AI.BattleEstimator"/>) play a battle that belongs to no game through this too. Each turn is
+    /// <see cref="BattleAi.TakeTurn"/>, as in the AI's look-ahead.
     /// </summary>
     public static void PlayComputer(BattleState battle, IEventPublisher bus, (BattleAiLevel Attacker, BattleAiLevel Defender) levels, bool mayRetreat)
     {
         while (battle.Phase == BattlePhase.Fighting && battle.ActiveUnit is { } unit
                && (battle.IsComputerControlled(unit.Side) || SiegeRules.FiresByItself(battle, unit) || unit.Has(Magic.SpellStatus.Confused | Magic.SpellStatus.Frenzied)))
         {
-            var engine = new BattleEngine(battle, bus);
-
-            // A frenzied stack goes for the nearest stack (ADR-150), a confused one acts at random (ADR-123), whoever commands it.
-            if (unit.Has(Magic.SpellStatus.Frenzied))
+            var level = unit.Side == BattleSide.Attacker ? levels.Attacker : levels.Defender;
+            var retreated = BattleAi.TakeTurn(battle, new BattleEngine(battle, bus), level, mayRetreat);
+            if (retreated)
             {
-                BattleAi.ActFrenzied(battle, engine);
-                continue;
-            }
-
-            if (unit.Has(Magic.SpellStatus.Confused))
-            {
-                BattleAi.ActConfused(battle, engine);
-                continue;
-            }
-
-            if (mayRetreat && battle.Participant(unit.Side).IsComputer && SurrenderRules.ShouldRetreat(battle, unit.Side))
-            {
-                engine.Retreat(unit.Side);
                 break;
             }
-
-            BattleAi.Act(battle, engine, unit.Side == BattleSide.Attacker ? levels.Attacker : levels.Defender);
         }
     }
 }

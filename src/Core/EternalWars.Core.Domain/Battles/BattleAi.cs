@@ -58,8 +58,41 @@ internal static class BattleAi
     /// <summary>A shooter that can shoot now, or a caster with casts left, counts this much more as a threat, in percent (ADR-187, proposal).</summary>
     public const int ActiveThreatPercent = 125;
 
+    /// <summary>The active unit's turn by the AI's steps (<see cref="TurnSteps"/>), its hero casting and looking ahead as in the game.</summary>
     public static void Act(BattleState battle, BattleEngine engine, BattleAiLevel level = BattleAiLevel.Latest) =>
         Act(battle, engine, level, mayCast: true, mayLookAhead: true);
+
+    /// <summary>
+    /// The active unit's turn as the computer plays it, for the game (<see cref="BattleFlow.PlayComputer"/>) and the look-ahead's copies
+    /// (<see cref="Outlook"/>) alike: a frenzied stack goes for the nearest stack (ADR-150) and a confused one acts at random (ADR-123), whoever
+    /// commands it; else, with <paramref name="mayRetreat"/>, a computer player's hero retreats from a lost battle (ADR-070); else
+    /// <see cref="Act(BattleState, BattleEngine, BattleAiLevel, bool, bool)"/>. True when the side retreated.
+    /// </summary>
+    internal static bool TakeTurn(
+        BattleState battle, BattleEngine engine, BattleAiLevel level, bool mayRetreat = false, bool mayCast = true, bool mayLookAhead = true)
+    {
+        var unit = battle.ActiveUnit ?? throw new InvalidOperationException("No unit is active.");
+        if (unit.Has(Magic.SpellStatus.Frenzied))
+        {
+            ActFrenzied(battle, engine);
+            return false;
+        }
+
+        if (unit.Has(Magic.SpellStatus.Confused))
+        {
+            ActConfused(battle, engine);
+            return false;
+        }
+
+        if (mayRetreat && battle.Participant(unit.Side).IsComputer && SurrenderRules.ShouldRetreat(battle, unit.Side))
+        {
+            engine.Retreat(unit.Side);
+            return true;
+        }
+
+        Act(battle, engine, level, mayCast, mayLookAhead);
+        return false;
+    }
 
     /// <summary>
     /// The steps of a unit's turn, in order (ADR-188): the first that acts ends the turn; a unit none of them takes defends. Each step checks its
@@ -607,9 +640,9 @@ internal static class BattleAi
 
     /// <summary>
     /// What the side has at the end of the next round if the hero casts <paramref name="option"/> now, or nothing (null): a copy of the battle with
-    /// a generator of its own, the cast made, then every turn played by this AI for both sides, the side's hero casting nothing more (so each
-    /// option is one cast against none) and the enemy's casting as usual, without looking ahead; <see cref="Standing"/> of the copy then. The
-    /// copies share the battle's kept searches (<see cref="BattleGrid.ShareSearches"/>), so the ways the others walked are not searched again.
+    /// a generator of its own, the cast made, then every turn played by this AI for both sides (<see cref="TakeTurn"/>, as the game plays a turn,
+    /// but nobody retreats), the side's hero casting nothing more (so each option is one cast against none) and the enemy's casting as usual,
+    /// without looking ahead; <see cref="Standing"/> of the copy then. The copies share the battle's kept searches (<see cref="BattleGrid.ShareSearches"/>), so the ways the others walked are not searched again.
     /// </summary>
     private static long Outlook(BattleState battle, BattleUnit unit, CastOption? option, BattleAiLevel level)
     {
@@ -624,19 +657,7 @@ internal static class BattleAi
         var until = battle.Round + 1;
         for (var turn = 0; turn < LookAheadTurns && copy.Phase == BattlePhase.Fighting && copy.Round <= until && copy.ActiveUnit is { } active; turn++)
         {
-            var engine = new BattleEngine(copy, unheard);
-            if (active.Has(Magic.SpellStatus.Frenzied))
-            {
-                ActFrenzied(copy, engine);
-            }
-            else if (active.Has(Magic.SpellStatus.Confused))
-            {
-                ActConfused(copy, engine);
-            }
-            else
-            {
-                Act(copy, engine, level, mayCast: active.Side != unit.Side, mayLookAhead: false);
-            }
+            TakeTurn(copy, new BattleEngine(copy, unheard), level, mayRetreat: false, mayCast: active.Side != unit.Side, mayLookAhead: false);
         }
 
         return Standing(copy, unit.Side);
