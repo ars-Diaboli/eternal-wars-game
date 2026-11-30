@@ -815,8 +815,14 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
 
                 if (Teleport(next) is { } entrance)
                 {
-                    // A gate or portal: an unexplored exit is a place to explore (walking in takes the hero there), an explored one goes on.
-                    if (_state.TeleportDestination(entrance) is not { } exit || !_state.Fog.IsExplored(owner, exit))
+                    // A gate or portal: an unexplored exit is a place to explore (walking in takes the hero there), an explored one goes on
+                    // when the route may land and walk on there.
+                    if (_state.TeleportDestination(entrance) is not { } exit)
+                    {
+                        continue;
+                    }
+
+                    if (!_state.Fog.IsExplored(owner, exit))
                     {
                         if (!failed.Contains(next) && !_ai.Claimed.Contains(next))
                         {
@@ -827,7 +833,8 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                             }
                         }
                     }
-                    else if (seen.Add(exit))
+                    else if (RouteRules.TeleportExit(_state, hero, entrance, RouteView.Owner) is not null
+                        && RouteRules.After(_state, hero, exit, teleported: true).Onward == Onward.Walk && seen.Add(exit))
                     {
                         queue.Enqueue(exit);
                     }
@@ -871,19 +878,10 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
 
         return best;
 
-        // Exploring never walks into anything: no heroes, objects or guarded ground; a border post it has the key for, an own or allied
-        // garrison and a Quest Gate whose quest the hero meets are passes (ADR-070, ADR-071, EVT-6).
-        bool Open(MapPosition position) =>
-            _state.Fog.IsExplored(owner, position) && MovementRules.CheckTile(_state, position) == MoveResult.Moved
-            && BorderRules.Barring(_state, owner, position) is null && _state.HeroAt(position) is null && !_state.IsGuarded(position)
-            && _state.ObjectCellAt(position) switch
-            {
-                null => true,
-                { Object: BorderPost, Cell: FootprintCell.Visit } => true,
-                { Object: MapGarrison garrison, Cell: FootprintCell.Visit } => garrison.LetsThrough(_state, owner),
-                { Object: QuestSite { Kind: MapObjectKind.QuestGate }, Cell: FootprintCell.Visit } => QuestRules.Barring(_state, hero, position) is null,
-                _ => false,
-            };
+        // Exploring walks only where a route walks on (RouteRules, as the hero's owner knows the map): never into a hero it knows of, an
+        // object's entrance or guarded ground (those are targets with a fight check); a border post it has the key for, an own or allied
+        // garrison, a Quest Gate whose quest the hero meets and what is harmless to walk over are passes (ADR-070, ADR-071, EVT-6).
+        bool Open(MapPosition position) => RouteRules.WalksOver(_state, hero, position, RouteView.Owner);
 
         bool NextToUnknown(MapPosition position)
         {
@@ -898,8 +896,10 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
             return false;
         }
 
+        // A gate's entrance the hero may step onto, unguarded.
         MapObject? Teleport(MapPosition position) =>
-            _state.Fog.IsExplored(owner, position) && !_state.IsGuarded(position) && _state.HeroAt(position) is null
-            && _state.ObjectCellAt(position) is { Cell: FootprintCell.Visit, Object: { TeleportTarget: not null } gate } ? gate : null;
+            RouteRules.Passable(_state, hero, position, RouteView.Owner) && RouteRules.After(_state, hero, position, teleported: false) is (Onward.Teleport, { } gate)
+                ? gate
+                : null;
     }
 }

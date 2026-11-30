@@ -47,9 +47,10 @@ public sealed partial class PathFinder
     /// <summary>
     /// The tiles <paramref name="hero"/> can reach in a day from where it stands, with <paramref name="budget"/> movement points: those a route
     /// steps onto while it has some movement left (a step needs some, as a day of <see cref="FindPath"/>'s routes; a gate's jump is free), under
-    /// the one rule (<see cref="RouteRules"/>) in <paramref name="view"/>. Besides the tiles the route stands on, the ones it ends on by fighting
-    /// or meeting: a hero it bumps into (not an ally's) and a monster it attacks from a tile it guards; not a barring quest object (the bump does
-    /// not move the hero). The AI's threat map (an enemy hero's next day, ADR-184). <paramref name="reuse"/>: a map no longer needed.
+    /// the one rule (<see cref="RouteRules"/>) in <paramref name="view"/>. Besides the tiles the route stands on, the ones it strikes at: a monster
+    /// it attacks from a tile the monster guards (a route's end), and a hero it bumps into, whoever's (the question is whether it could attack a
+    /// hero standing there, so an ally's hero counts as one of the asker's would); not a barring quest object (the bump does not move the hero
+    /// and no hero can stand there). The AI's threat map (an enemy hero's next day, ADR-184). <paramref name="reuse"/>: a map no longer needed.
     /// </summary>
     internal HashSet<MapPosition> DayReach(Hero hero, int budget, RouteView view, CostMap? reuse = null)
     {
@@ -235,18 +236,25 @@ public sealed partial class PathFinder
             {
             }
 
-            // Every node reached was reached from a settled one, which had movement left for the step.
+            // Every node reached was reached from a settled one, which had movement left for the step. A gate's entrance reached with none
+            // left still moves the hero on: the jump is part of its visit and costs nothing.
             var reach = new HashSet<MapPosition>();
             foreach (var node in _touched)
             {
-                reach.Add(Finder.Decode(node).Position);
+                var (position, teleported) = Finder.Decode(node);
+                reach.Add(position);
+                if (!teleported && !IsClosed(node) && RouteRules.After(State, Hero, position, teleported: false) is (Onward.Teleport, { } gate)
+                    && RouteRules.TeleportExit(State, Hero, gate, View) is { } exit)
+                {
+                    reach.Add(exit);
+                }
             }
 
             foreach (var tile in _endTiles)
             {
                 var position = Finder.Decode(tile * 2).Position;
                 if (_guardEnd[tile] < int.MaxValue
-                    || (_bump[tile] < int.MaxValue && State.HeroAt(position) is not null && RouteRules.TargetKind(State, Hero, position, View) is not null))
+                    || (_bump[tile] < int.MaxValue && State.HeroAt(position) is not null))
                 {
                     reach.Add(position);
                 }

@@ -103,6 +103,41 @@ public class PathCostMapTests
         Assert.True(routes > (revealAll ? 300 : 60), $"only {routes} routes: the map should be open enough to test something");
     }
 
+    [Theory]
+    [InlineData(250)]
+    [InlineData(700)]
+    [InlineData(1500)]
+    public void DayReach_HoldsEveryTileTheSearchReachesOnItsFirstDay_AndOnlyTilesItCanReach(int budget)
+    {
+        var state = Start(Varied()).State;
+        var finder = new PathFinder(state);
+        var tiles = Tiles(state).ToList();
+        var between = 0;
+        foreach (var id in new[] { A, B, C })
+        {
+            var hero = state.GetHero(id);
+            hero.MovementPoints = budget;
+            var reach = finder.DayReach(hero, budget, RouteView.Full);
+
+            Assert.Contains(hero.Position, reach);
+            foreach (var tile in tiles.Where(t => t != hero.Position && QuestRules.Barring(state, hero, t) is null)) // a bump does not move the hero
+            {
+                var path = finder.FindPath(id, tile, respectFog: false);
+                if (path is { } firstDay && firstDay.Steps[^1].Day == 0)
+                {
+                    Assert.Contains(tile, reach);
+                }
+                else if (reach.Contains(tile))
+                {
+                    Assert.NotNull(path); // the cheapest route may take a day longer than a dearer one whose last step is long
+                    between++;
+                }
+            }
+        }
+
+        Assert.True(between < 6, $"{between} tiles reached only by a dearer route");
+    }
+
     [Fact]
     public void CostTo_FromAnotherTile_IsTheSearchsCostFromThere()
     {
