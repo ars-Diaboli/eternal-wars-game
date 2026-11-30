@@ -7,7 +7,7 @@ namespace EternalWars.Godot.Shared.Towns;
 /// The town scene's construction scene playing (ADR-304): the plot built rises out of the ground through its scaffolding in a cloud of dust
 /// (with the Capitol, the citizens' homes rise too) while <see cref="TownScene3D"/> eases its camera to the plot (ADR-456).
 /// </summary>
-internal sealed class TownConstruction
+internal sealed class ConstructionScene
 {
     private static Texture2D? _puff;
 
@@ -16,7 +16,7 @@ internal sealed class TownConstruction
     private readonly double _seconds;
     private double _elapsed;
 
-    private TownConstruction(TownPlot plot, IReadOnlyList<TownPlot> rising, CpuParticles3D dust, double seconds) =>
+    private ConstructionScene(TownPlot plot, IReadOnlyList<TownPlot> rising, CpuParticles3D dust, double seconds) =>
         (Plot, _rising, _dust, _seconds) = (plot, rising, dust, seconds);
 
     /// <summary>The plot built.</summary>
@@ -26,7 +26,7 @@ internal sealed class TownConstruction
     /// Starts the construction scene of <paramref name="plot"/> (shown, with its building), playing <paramref name="seconds"/>: it sinks into the
     /// ground and the dust rises; with the Capitol, the citizens' homes among <paramref name="plots"/> sink as well.
     /// </summary>
-    public static TownConstruction Start(TownPlot plot, IEnumerable<TownPlot> plots, double seconds)
+    public static ConstructionScene Start(TownPlot plot, IEnumerable<TownPlot> plots, double seconds)
     {
         var rising = new List<TownPlot>();
         if (plot.BeginRise())
@@ -39,7 +39,7 @@ internal sealed class TownConstruction
             rising.AddRange(plots.Where(p => p.Info?.State == PlotState.CitizensHomes && p.BeginRise()));
         }
 
-        return new TownConstruction(plot, rising, Dust(plot, seconds), seconds);
+        return new ConstructionScene(plot, rising, Dust(plot, seconds), seconds);
     }
 
     /// <summary>Plays <paramref name="delta"/> seconds on: the camera arrives first, then the building comes up. True once it has played out.</summary>

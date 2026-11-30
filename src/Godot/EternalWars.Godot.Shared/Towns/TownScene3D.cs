@@ -26,7 +26,7 @@ namespace EternalWars.Godot.Shared.Towns;
 /// opened, and <see cref="Unfocus"/> back. Hover and pick (<see cref="TownHover"/>, ADR-304): <see cref="Step"/> walks the pickable plots as a ring
 /// round the plots' middle (the controller's way in) and <see cref="PickHovered"/> picks the one reached; <see cref="ShowGhost"/> ("Show in town" in
 /// the Hall) keeps a ghost of a level not built yet on its plot, the camera eased toward it, until <see cref="HideGhost"/>. The construction scene
-/// (<see cref="TownConstruction"/>, ADR-304): on <see cref="TownBuilt"/> or <see cref="DwellingBuilt"/> for the town shown, the camera eases to the
+/// (<see cref="ConstructionScene"/>, ADR-304): on <see cref="TownBuilt"/> or <see cref="DwellingBuilt"/> for the town shown, the camera eases to the
 /// plot while the new building rises, then eases back: 1.5 s at normal speed, shorter or longer by <see cref="Speed"/> (ADR-090), none at instant
 /// speed; a click cuts it short (<see cref="FinishConstruction"/>). Loading (<see cref="TownLayoutLoader"/>, TOWN-23, ADR-306): <see cref="Prepare"/>
 /// loads a town's layout in the background while the scene is closed, so it opens at once. The sky (<see cref="TownSky"/>).
@@ -52,7 +52,7 @@ public partial class TownScene3D : Node3D
     private GameSession _session = null!;
     private TownLayout? _layout;
     private MapObjectId? _town;
-    private TownConstruction? _construction;
+    private ConstructionScene? _construction;
 
     public TownScene3D() => _hover = new TownHover(_camera, () => _layout?.Plots.Values ?? [], info => BuildingHovered?.Invoke(info));
 
@@ -461,7 +461,7 @@ public partial class TownScene3D : Node3D
         FinishConstruction();
         HideGhost();
         _hover.Set(null);
-        _construction = TownConstruction.Start(plot, _layout.Plots.Values, seconds);
+        _construction = ConstructionScene.Start(plot, _layout.Plots.Values, seconds);
         ConstructionStarted?.Invoke(info);
     }
 
