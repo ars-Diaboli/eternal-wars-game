@@ -59,8 +59,16 @@ internal sealed class PlayGameCommand : SimCommand
             // --targets F: every target list the AI makes, as it makes it (AiTargetTrace), the first run only.
             using var targets = targetsPath is not null && run == 0 ? new StreamWriter(targetsPath) : null;
             AiTargetTrace.Sink = targets is null ? null : targets.WriteLine;
-            var (session, ai) = SimGames.PlayAiGame(sim, game, days, fights, turns);
-            AiTargetTrace.Sink = null;
+            GameSession session;
+            AdventureAi ai;
+            try
+            {
+                (session, ai) = SimGames.PlayAiGame(sim, game, days, fights, turns);
+            }
+            finally
+            {
+                AiTargetTrace.Sink = null; // not left pointing at a writer that is closed
+            }
             var state = session.State;
             var winner = state.Outcome is { HasWinner: true } outcome ? string.Join("+", outcome.Winners.Select(w => state.GetPlayer(w).Name)) : (state.IsOver ? "nobody" : "unfinished");
             wins[winner] = wins.GetValueOrDefault(winner) + 1;

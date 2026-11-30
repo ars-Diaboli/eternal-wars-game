@@ -413,10 +413,13 @@ Every item keeps the digests, the sim self-test and the generated-map hashes; ch
   - Done (ADR-448). `SceneryTurner.Check` and the hand-built `GarrisonChanged` events are left (not on the list).
 
 ### Phase 4: large classes (ongoing, one per PR)
-- [ ] **S1 AI target valuers per kind** (reopens part of ADR-166's closing choice; a new ADR). `TargetValuer.Targets` goes from
+- [x] **S1 AI target valuers per kind** (reopens part of ADR-166's closing choice; a new ADR). `TargetValuer.Targets` goes from
       complexity 150 to a loop. Same digests expected; prove it with the traces.
-- [ ] **S5 battle AI:** `Act` as steps, `ClosestPlacement`, a shared `TakeTurn`, second-aim and hostility facts on the handlers,
+  - Done (ADR-449). `ListTargets` 143 → 8 (CA1502's count). The traces (`sim game --targets`) of 30 games are byte-identical with main's.
+- [x] **S5 battle AI:** `Act` as steps, `ClosestPlacement`, a shared `TakeTurn`, second-aim and hostility facts on the handlers,
       typed options per spell kind (`SpellEffectReader.Build` from 117 to a reader per kind).
+  - Done (ADR-450). `Act` 37 → 4, `Build` 117 → 26. The flat `SpellEffect` properties stay as getters over the options; moving the
+    handlers onto the typed records is left for when a handler is touched.
 - [ ] **S3 `GameState`:** `TurnSlots`, then `MapIndex` with `MoveObject`, then `ScenarioSetup`, then the explicit acting turn. The
       riskiest item; its own sequence of PRs, digest-checked at each.
 - [ ] **S8 the game app:** composers, and `BattleView3D`'s seat policy into Core with tests.
@@ -461,6 +464,10 @@ The two earlier reviews broke god classes up, and new ones grew in ten days of f
   by rim shimmer, hover text and tooltips, animation timing, the seed field and the export path; `game-info-windows`, `game-hero-screen`
   and `game-dwelling-caravan` fail on both sides (their scripts no longer find buttons; `game-info-windows` since before Phase 2). Not run:
   a LAN game in Godot (the core's TCP games cover the codec, directions and discovery).
+- **Phase 4's review (ADR-449, ADR-450).** No high- or medium-severity break: every target valuer matches its old switch arm (the War
+  Machine Factory, Skill School and Quest Guard too, which no traced game reached), the turn steps, `ClosestPlacement`, `TakeTurn` and the
+  handler facts match the old code, and every shipped spell crosses the LAN codec unchanged. Fixed: the sim's target trace is cleared
+  even when a game throws, and the valuers' table cites ADR-449. Left: a spell kind no spell has throws in the facts (ADR-450).
 - **Test time.** The suite takes 3 min 49 s for 3,815 tests. Time the slowest tests once; the generated-map and AI-game tests are the
   likely bulk.
 

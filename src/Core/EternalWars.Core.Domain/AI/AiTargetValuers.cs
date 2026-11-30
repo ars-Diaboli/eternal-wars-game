@@ -39,7 +39,7 @@ internal abstract class AiTargetValuer<T> : IAiTargetValuer
 }
 
 /// <summary>
-/// The adventure AI's target valuers, one per map object kind (ADR-166 left the AI's target switch closed; reopened here): every kind is
+/// The adventure AI's target valuers, one per map object kind (ADR-166 left the AI's target switch closed; ADR-449 reopened it): every kind is
 /// listed once, with its valuer or as passed over (no target: used from a panel, walked through, or nothing the AI goes for yet). A kind left
 /// out is passed over too, the safe default, but <c>AiTargetValuersTests</c> fails until it is listed. The valuers are stateless; what a list
 /// shares lives in its <see cref="TargetScan"/>.

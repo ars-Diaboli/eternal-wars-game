@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-449**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-451**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -192,7 +192,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [163](presentation.md#adr-163-the-spacing-pass-the-main-menus-picture-and-small-usability-fixes-adr-101-adr-118-ui-3-b-2026-11-09) | presentation | The spacing pass, the main menu's picture and small usability fixes (ADR-101, ADR-118, UI-3 b, 2026-11-09) | implemented |
 | [164](game-modes.md#adr-164-the-replay-viewer-adr-101-ui-2-2026-11-10) | game-modes | The replay viewer (ADR-101, UI-2, 2026-11-10) | implemented |
 | [165](architecture.md#adr-165-refusals-content-tables-and-running-events-after-the-code-review-adr-036-adr-042-adr-115-2026-11-10) | architecture | Refusals, content tables and running events after the code review (ADR-036, ADR-042, ADR-115, 2026-11-10) | implemented |
-| [166](architecture.md#adr-166-map-object-kinds-in-registries-not-type-switches-adr-013-adr-065-2026-11-10) | architecture | Map object kinds in registries, not type switches (ADR-013, ADR-065, 2026-11-10) | implemented |
+| [166](architecture.md#adr-166-map-object-kinds-in-registries-not-type-switches-adr-013-adr-065-2026-11-10) | architecture | Map object kinds in registries, not type switches (ADR-013, ADR-065, 2026-11-10) | implemented; the AI part superseded by ADR-449 |
 | [167](architecture.md#adr-167-the-large-classes-split-along-their-seams-adr-036-adr-166-2026-11-10) | architecture | The large classes split along their seams (ADR-036, ADR-166, 2026-11-10) | implemented |
 | [168](architecture.md#adr-168-a-handler-per-spell-effect-kind-adr-099-adr-123-adr-167-2026-11-10) | architecture | A handler per spell effect kind (ADR-099, ADR-123, ADR-167, 2026-11-10) | implemented |
 | [169](architecture.md#adr-169-commands-by-handler-and-marker-turn-phases-as-one-ordered-list-adr-036-adr-167-2026-11-10) | architecture | Commands by handler and marker, turn phases as one ordered list (ADR-036, ADR-167, 2026-11-10) | implemented |
@@ -475,3 +475,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [446](architecture.md#adr-446-code-health-phase-3-the-event-bus-dispatches-on-past-a-failing-handler-the-undo-history-moves-only-on-success-adr-432-2026-11-30) | architecture | Code health Phase 3: the event bus dispatches on past a failing handler; the undo history moves only on success (ADR-432, 2026-11-30) | implemented |
 | [447](multiplayer.md#adr-447-code-health-phase-3-messages-read-by-direction-waiting-links-capped-the-clients-shape-errors-discovery-kept-to-private-networks-adr-203-adr-228-adr-432-2026-11-30) | multiplayer | Code health Phase 3: messages read by direction, waiting links capped, the client's shape errors, discovery kept to private networks (ADR-203, ADR-228, ADR-432, 2026-11-30) | implemented |
 | [448](architecture.md#adr-448-code-health-phase-3-one-spend-one-guard-one-army-event-one-fit-check-one-flood-pandoras-box-on-the-reward-helpers-2026-11-30) | architecture | Code health Phase 3: one spend, one guard, one army event, one fit check, one flood, Pandora's box on the reward helpers (2026-11-30) | implemented |
+| [449](ai.md#adr-449-code-health-phase-4-the-adventure-ai-values-targets-by-kind-one-valuer-each-in-a-table-adr-166-adr-436-adr-443-2026-11-30) | ai | Code health Phase 4: the adventure AI values targets by kind, one valuer each in a table (ADR-166, ADR-436, ADR-443, 2026-11-30) | implemented |
+| [450](ai.md#adr-450-code-health-phase-4-the-battle-ais-turn-as-steps-one-turn-for-play-and-look-ahead-spell-facts-on-their-handlers-typed-options-per-spell-kind-adr-219-adr-440-2026-11-30) | ai | Code health Phase 4: the battle AI's turn as steps, one turn for play and look-ahead, spell facts on their handlers, typed options per spell kind (ADR-219, ADR-440, 2026-11-30) | implemented |
