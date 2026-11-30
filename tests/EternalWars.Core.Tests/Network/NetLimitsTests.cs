@@ -558,7 +558,7 @@ public class NetLimitsTests
         { "object", """{"$t":"EternalWars.Core.Domain.Objects.Mine","$v":5}""" }, // a number where a mine belongs
         { "player", "\"Ann\"" }, // a string where a player belongs
         { "memory", """{"$ref":99}""" }, // a reference to nothing
-        { "hero", """{"level":"high"}""" }, // a string where a number belongs
+        { "hero", """{"<Level>k__BackingField":"high"}""" }, // a string where a number belongs (the hero's level, under its field's name)
     };
 
     [Theory]
