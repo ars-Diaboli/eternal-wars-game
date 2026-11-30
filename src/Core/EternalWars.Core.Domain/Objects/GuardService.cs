@@ -230,7 +230,7 @@ public sealed class GuardService(GameState state, IEventPublisher events, Battle
         if (decision.Offer == GuardOffer.Join)
         {
             hero.Army.TryAdd(new Armies.CreatureStack(decision.Creature, decision.Count));
-            events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+            events.Publish(ArmyChanged.Of(hero));
             events.Publish(new GuardJoined(hero.Id, monster.Id, decision.Creature, decision.Count));
         }
         else

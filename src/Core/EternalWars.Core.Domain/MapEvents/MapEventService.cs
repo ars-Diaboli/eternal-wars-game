@@ -331,7 +331,7 @@ public sealed class MapEventService(
         run.Waiting = MapEventWaiting.None;
         Steps.Resolve(decision);
         Refill(hero.Army, keep.Select(i => decision.Stacks[i]));
-        events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        events.Publish(ArmyChanged.Of(hero));
         Pump();
     }
 

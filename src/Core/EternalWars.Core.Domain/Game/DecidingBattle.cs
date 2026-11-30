@@ -162,7 +162,7 @@ public sealed class DecidingBattleService(GameState state, IEventPublisher event
             state.AddHero(hero);
             events.Publish(new HeroLeftGarrison(town.Id, hero.Id, hero.Position));
             events.Publish(new GarrisonChanged(town.Id, town.Garrison.Slots.ToList()));
-            events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+            events.Publish(ArmyChanged.Of(hero));
             return hero;
         }
 

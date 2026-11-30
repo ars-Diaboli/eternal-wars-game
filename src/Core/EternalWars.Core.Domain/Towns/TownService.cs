@@ -319,7 +319,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         state.AddHero(hero);
         events.Publish(new HeroLeftGarrison(town.Id, hero.Id, hero.Position));
         events.Publish(new GarrisonChanged(town.Id, town.Garrison.Slots.ToList()));
-        events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        events.Publish(ArmyChanged.Of(hero));
     }
 
     /// <summary>
@@ -349,8 +349,8 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         events.Publish(new HeroEnteredGarrison(town.Id, entering.Id));
         events.Publish(new HeroLeftGarrison(town.Id, leaving.Id, leaving.Position));
         events.Publish(new GarrisonChanged(town.Id, town.Garrison.Slots.ToList()));
-        events.Publish(new ArmyChanged(entering.Id, entering.Army.Slots.ToList()));
-        events.Publish(new ArmyChanged(leaving.Id, leaving.Army.Slots.ToList()));
+        events.Publish(ArmyChanged.Of(entering));
+        events.Publish(ArmyChanged.Of(leaving));
     }
 
     /// <summary>The owner appoints one of its heroes governor of the town; the hero leaves any other town it governed.</summary>
@@ -403,7 +403,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
             ? recruits.Return(returning, town.VisitPosition, definition)
             : recruits.Join(player, town.VisitPosition, definition, hired: true, movesToday: true);
         events.Publish(new HeroHired(town.Id, hero.Id, heroId));
-        events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        events.Publish(ArmyChanged.Of(hero));
         visits.Visit(hero, town);
     }
 
@@ -573,7 +573,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         }
         else
         {
-            events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+            events.Publish(ArmyChanged.Of(hero));
         }
     }
 }

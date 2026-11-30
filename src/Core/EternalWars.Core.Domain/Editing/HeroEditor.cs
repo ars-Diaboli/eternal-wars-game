@@ -338,7 +338,7 @@ public sealed class HeroEditor
         _context.Edit($"Edit army of {hero.Name}", () => hero.Army[slot], value =>
         {
             hero.Army.Set(slot, value);
-            _context.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+            _context.Publish(ArmyChanged.Of(hero));
         }, stack);
         return EditResult.Ok;
     }

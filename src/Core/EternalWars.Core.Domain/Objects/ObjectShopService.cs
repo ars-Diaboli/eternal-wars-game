@@ -46,7 +46,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
         dwelling.Available = available - count;
         hero.Army.TryAdd(new CreatureStack(creature.Id, count));
         context.Events.Publish(new DwellingRecruited(dwelling.Id, hero.Id, creature.Id, count, dwelling.Available.Value));
-        context.Events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        context.Events.Publish(ArmyChanged.Of(hero));
     }
 
     /// <summary>The hero on a hill fort's entrance upgrades one of its stacks of tiers 1–3 for 150 % of the price difference (ADR-068, MAP-11).</summary>
@@ -60,7 +60,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
 
         hero.Army.Set(slot, new CreatureStack(upgraded.Id, stack.Count));
         context.Events.Publish(new HillFortUpgraded(fort.Id, hero.Id, slot, stack.Creature, upgraded.Id, stack.Count));
-        context.Events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        context.Events.Publish(ArmyChanged.Of(hero));
     }
 
     /// <summary>The hero on a War Machine Factory's entrance buys a machine it lacks at the blacksmith's price (ADR-068, MAP-13).</summary>
@@ -104,7 +104,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
 
         from.Set(slot, null);
         to.TryAdd(stack);
-        context.Events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        context.Events.Publish(ArmyChanged.Of(hero));
         context.Events.Publish(new GarrisonChanged(garrison.Id, garrison.Troops.Slots.ToList()));
     }
 
@@ -130,7 +130,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
 
         var hero = recruits.Join(player, arrival, definition, hired: true, movesToday: true); // like a hero hired in a town
         context.Events.Publish(new HeroHired(tavern.Id, hero.Id, definition.Id));
-        context.Events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        context.Events.Publish(ArmyChanged.Of(hero));
     }
 
     /// <summary>The hero on a University's or War Academy's entrance takes one of its lessons for <see cref="SkillSchoolRules.Price"/> (ADR-139).</summary>
@@ -192,7 +192,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
         camp.Available -= count;
         hero.Army.TryAdd(new CreatureStack(id, count));
         context.Events.Publish(new DwellingRecruited(camp.Id, hero.Id, id, count, camp.Available));
-        context.Events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        context.Events.Publish(ArmyChanged.Of(hero));
     }
 
     /// <summary>
@@ -220,7 +220,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
 
         hero.Army.Set(slot, count == stack.Count ? null : new CreatureStack(stack.Creature, stack.Count - count));
         var experience = SacrificeRules.Experience(State.Creatures.Get(stack.Creature), count);
-        context.Events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        context.Events.Publish(ArmyChanged.Of(hero));
         context.Events.Publish(new SacrificeMade(altar.Id, hero.Id, experience, stack.Creature, count));
         progression.GrantExperience(hero, experience);
     }

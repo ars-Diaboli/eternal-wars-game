@@ -58,7 +58,7 @@ public sealed class PandorasBoxService(ObjectInteractionContext context, Progres
         var joined = contents.Creatures.Where(s => hero.Army.TryAdd(s)).ToList();
         if (joined.Count > 0)
         {
-            events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+            events.Publish(ArmyChanged.Of(hero));
         }
 
         events.Publish(new PandorasBoxOpened(box.Id, hero.Id, contents with { Skills = skills, Artifacts = found, Creatures = joined }, box.Message));

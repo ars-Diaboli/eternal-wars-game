@@ -49,10 +49,10 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
 
         Transfer(from.Army, fromSlot, to.Army, toSlot, count, keepOneStack: from != to);
 
-        events.Publish(new ArmyChanged(from.Id, from.Army.Slots.ToList()));
+        events.Publish(ArmyChanged.Of(from));
         if (to != from)
         {
-            events.Publish(new ArmyChanged(to.Id, to.Army.Slots.ToList()));
+            events.Publish(ArmyChanged.Of(to));
         }
     }
 
@@ -218,7 +218,7 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
     private static bool IsBetween(HeroExchangeDecision decision, HeroId a, HeroId b) =>
         (decision.Hero == a && decision.Other == b) || (decision.Hero == b && decision.Other == a);
 
-    internal void Publish(Hero hero) => events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+    internal void Publish(Hero hero) => events.Publish(ArmyChanged.Of(hero));
 
     /// <summary>
     /// The stack move of <see cref="MoveStack"/> between any two armies (heroes, town garrisons); validates before it
