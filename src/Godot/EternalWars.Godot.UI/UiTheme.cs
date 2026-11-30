@@ -76,9 +76,6 @@ public static partial class UiTheme
     /// <summary>A button's face.</summary>
     public static Color ButtonFace => HighContrast ? new(0.1f, 0.1f, 0.12f) : new(0.17f, 0.18f, 0.22f);
 
-    /// <summary>The compact variant's font size (Godot's own is 16).</summary>
-    public const int CompactFontSize = 14;
-
     /// <summary>The side panel's frame width, thicker than a panel's.</summary>
     public const int FrameWidth = 3;
 
@@ -291,7 +288,7 @@ public static partial class UiTheme
 
         if (compact)
         {
-            theme.DefaultFontSize = CompactFontSize;
+            theme.DefaultFontSize = UiFonts.CompactBodySize;
         }
         else
         {

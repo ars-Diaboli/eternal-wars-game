@@ -30,6 +30,9 @@ public static class UiFonts
     /// <summary>A zone card's title in the template graph.</summary>
     public const int CaptionSize = 13;
 
+    /// <summary>The compact variant's body text (the map editor, ADR-250; Godot's own is 16).</summary>
+    public const int CompactBodySize = 14;
+
     /// <summary>The body text's size: no game text is smaller at 1080p.</summary>
     public const int BodySize = 16;
 
