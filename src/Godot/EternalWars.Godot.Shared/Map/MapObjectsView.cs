@@ -18,7 +18,10 @@ namespace EternalWars.Godot.Shared.Map;
 /// <remarks>
 /// The boxes, plates and flags of the level's objects are instances of one <see cref="MultiMesh"/> per size and square of
 /// <see cref="RegionTiles"/> tiles, coloured per instance (ADR-425): a dense map's tens of thousands of scenery boxes are a few draw calls,
-/// and the squares out of the camera's view (or a shadow's) are left out whole. Only the quest objects' shapes and the captions are nodes of
+/// and the squares out of the camera's view (or a shadow's) are left out whole. A batch's instances are written into an array of its own and
+/// go up whole, once a frame, when they changed. A new viewer (hot-seat) or other kinds shown draw again only the objects drawn otherwise
+/// now; the rest keep their instances, nodes and captions (a caption's text is set again if it reads otherwise). A caption no object uses
+/// any more is hidden and kept for the next one. Only the quest objects' shapes and the captions are nodes of
 /// their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429), and any other
 /// object with a model of its own (a resource pile, ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. A caption shows within
 /// <see cref="CaptionRange"/> of the camera, and on the object under the pointer (<see cref="MapViewContext.Pointed"/>) from any distance.
@@ -31,9 +34,14 @@ public partial class MapObjectsView : Node3D
     /// <summary>The side of the square of tiles whose boxes of one size share a <see cref="MultiMesh"/>.</summary>
     public const int RegionTiles = 32;
 
+    private readonly Dictionary<MapObjectId, KnownObject> _drawn = [];
     private readonly Dictionary<MapObjectId, Node3D> _nodes = [];
     private readonly Dictionary<MapObjectId, List<(CellBatch Batch, int Slot)>> _cells = [];
-    private readonly Dictionary<MapObjectId, Label3D> _captions = [];
+    private readonly Dictionary<MapObjectId, (Label3D Label, string Text)> _captions = [];
+    private readonly Stack<Label3D> _spareCaptions = new();
+    private readonly HashSet<CellBatch> _changedBatches = [];
+    private readonly Callable _upload;
+    private bool _uploadPending;
     private readonly Dictionary<MapPosition, MapObjectId> _objectAt = [];
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
     private readonly Dictionary<(object Look, int X, int Y), CellBatch> _batches = [];
@@ -44,6 +52,11 @@ public partial class MapObjectsView : Node3D
     private int _level;
     private Label3D? _pointedCaption;
     private MapLayer _hiddenObjects;
+
+    public MapObjectsView() => _upload = Callable.From(Upload);
+
+    /// <summary>How many objects the last <see cref="RebuildAll"/> drew again, and how many it kept as they were (for timing and tests).</summary>
+    public (int Redrawn, int Kept) LastRebuild { get; private set; }
 
     public void Bind(MapViewContext context, int level)
     {
@@ -111,29 +124,36 @@ public partial class MapObjectsView : Node3D
         }
     }
 
+    /// <summary>
+    /// Every object to draw now (a new viewer, other kinds shown): one drawn as it is known now keeps what it has, its caption's text set again
+    /// if it reads otherwise; the others are drawn again, and those no longer known taken away.
+    /// </summary>
     private void RebuildAll()
     {
-        foreach (var node in _nodes.Values)
+        var (redrawn, kept) = (0, 0);
+        var known = new HashSet<MapObjectId>();
+        foreach (var one in Known())
         {
-            node.QueueFree();
+            known.Add(one.Id);
+            if (_drawn.TryGetValue(one.Id, out var drawn) && drawn.Equals(one))
+            {
+                SetCaption(one);
+                kept++;
+            }
+            else
+            {
+                Remove(one.Id);
+                Add(one);
+                redrawn++;
+            }
         }
 
-        _nodes.Clear();
-        _cells.Clear();
-        _captions.Clear();
-        _objectAt.Clear();
-        _tilesOf.Clear();
-        _pointedCaption = null;
-        foreach (var batch in _batches.Values)
+        foreach (var id in _drawn.Keys.Where(id => !known.Contains(id)).ToList())
         {
-            batch.Clear();
+            Remove(id);
         }
 
-        foreach (var known in Known())
-        {
-            Add(known);
-        }
-
+        LastRebuild = (redrawn, kept);
         ShowPointedCaption();
     }
 
@@ -150,6 +170,7 @@ public partial class MapObjectsView : Node3D
 
     private void Remove(MapObjectId id)
     {
+        _drawn.Remove(id);
         if (_nodes.Remove(id, out var old))
         {
             old.QueueFree();
@@ -163,9 +184,9 @@ public partial class MapObjectsView : Node3D
             }
         }
 
-        if (_captions.Remove(id, out var caption) && caption == _pointedCaption)
+        if (_captions.Remove(id, out var caption))
         {
-            _pointedCaption = null;
+            Spare(caption.Label);
         }
 
         foreach (var tile in _tilesOf.Remove(id, out var tiles) ? tiles : [])
@@ -249,12 +270,58 @@ public partial class MapObjectsView : Node3D
 
         _cells[known.Id] = cells;
         _tilesOf[known.Id] = tiles;
-        if (Caption(known) is { } caption)
+        _drawn[known.Id] = known;
+        SetCaption(known);
+        if (node is not null)
         {
-            var label = new Label3D
+            AddChild(node);
+            _nodes[known.Id] = node;
+        }
+    }
+
+    /// <summary>
+    /// The object's caption as <see cref="Caption"/> reads it now, over its entrance: a caption kept from an object that no longer has one if it
+    /// had none, its text set again if it reads otherwise, put away if it has none now.
+    /// </summary>
+    private void SetCaption(KnownObject known)
+    {
+        var text = Caption(known);
+        var had = _captions.TryGetValue(known.Id, out var caption);
+        if (text is null)
+        {
+            if (had)
             {
-                Text = caption,
-                Position = MapSpace.ToGround(map, known.VisitPosition()) + (Vector3.Up * 0.8f),
+                _captions.Remove(known.Id);
+                Spare(caption.Label);
+            }
+
+            return;
+        }
+
+        if (had)
+        {
+            if (caption.Text != text)
+            {
+                caption.Label.Text = text;
+                _captions[known.Id] = (caption.Label, text);
+            }
+
+            return;
+        }
+
+        var position = MapSpace.ToGround(_context.State.Map, known.VisitPosition()) + (Vector3.Up * 0.8f);
+        if (_spareCaptions.TryPop(out var label))
+        {
+            label.Text = text;
+            label.Position = position;
+            label.Visible = true;
+        }
+        else
+        {
+            label = new Label3D
+            {
+                Text = text,
+                Position = position,
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 PixelSize = 0.006f,
                 Modulate = Colors.White,
@@ -263,21 +330,31 @@ public partial class MapObjectsView : Node3D
                 VisibilityRangeEndMargin = 2f,
                 VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self,
             };
-            Root().AddChild(label);
-            _captions[known.Id] = label;
+            AddChild(label);
         }
 
-        if (node is not null)
+        _captions[known.Id] = (label, text);
+    }
+
+    /// <summary>A caption no object uses: hidden, showing only nearby again, kept for the next object that has one.</summary>
+    private void Spare(Label3D label)
+    {
+        if (label == _pointedCaption)
         {
-            AddChild(node);
-            _nodes[known.Id] = node;
+            label.VisibilityRangeEnd = CaptionRange;
+            _pointedCaption = null;
         }
+
+        label.Visible = false;
+        _spareCaptions.Push(label);
     }
 
     /// <summary>The caption of the object under the pointer shows from any distance; the one that was there goes back to showing only nearby.</summary>
     private void ShowPointedCaption()
     {
-        var pointed = _context.Pointed is { } tile && tile.Level == _level && _objectAt.TryGetValue(tile, out var id) ? _captions.GetValueOrDefault(id) : null;
+        var pointed = _context.Pointed is { } tile && tile.Level == _level && _objectAt.TryGetValue(tile, out var id) && _captions.TryGetValue(id, out var caption)
+            ? caption.Label
+            : null;
         if (pointed == _pointedCaption)
         {
             return;
@@ -310,12 +387,39 @@ public partial class MapObjectsView : Node3D
             var floor = -_level * MapSpace.LevelSpacing;
             var corner = new Vector3((key.Item2 * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Item3 * side) - (MapSpace.TileSize * 1.5f));
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
-            batch = new CellBatch(mesh(), bounds);
+            batch = new CellBatch(mesh(), bounds, Changed);
             AddChild(batch.Node);
             _batches[key] = batch;
         }
 
         return batch;
+    }
+
+    /// <summary>A batch's instances changed: it goes up once, at the end of the frame, however many changes it had.</summary>
+    private void Changed(CellBatch batch)
+    {
+        _changedBatches.Add(batch);
+        if (!_uploadPending)
+        {
+            _uploadPending = true;
+            _upload.CallDeferred();
+        }
+    }
+
+    private void Upload()
+    {
+        _uploadPending = false;
+        if (!IsInstanceValid(this))
+        {
+            return;
+        }
+
+        foreach (var batch in _changedBatches)
+        {
+            batch.Upload();
+        }
+
+        _changedBatches.Clear();
     }
 
     /// <summary>Monsters show their creature (and, in the editor, the count), towns, dwellings and buildings their name; pickups stay unlabelled.</summary>
@@ -354,21 +458,26 @@ public partial class MapObjectsView : Node3D
 
 /// <summary>
 /// Boxes of one size (or one scenery model's mesh) as instances of one <see cref="MultiMesh"/>, each with its place and colour, within fixed bounds the renderer culls by.
-/// A freed instance is hidden (scaled to nothing) and given to the next box; when they are all taken the instances are doubled and written
-/// again (a new count clears them).
+/// A freed instance is hidden (scaled to nothing) and given to the next box. The instances are written into an array (a transform's 12 floats
+/// and the colour's 4 each) and go up whole in one call (<see cref="Upload"/>); when they are all taken the instances are doubled.
 /// </summary>
 internal sealed class CellBatch
 {
-    private static readonly Transform3D Hidden = new(Basis.Identity.Scaled(Vector3.Zero), Vector3.Zero);
+    private const int Stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
 
     private readonly MultiMesh _multi;
-    private readonly List<(Transform3D Place, Color Color)> _slots = [];
+    private readonly Action<CellBatch> _changed;
     private readonly Stack<int> _free = new();
+    private float[] _buffer = new float[64 * Stride];
+    private int _count;
+    private bool _dirty;
 
-    public CellBatch(Mesh mesh, Aabb bounds)
+    /// <param name="changed">Told when the instances first change after an upload.</param>
+    public CellBatch(Mesh mesh, Aabb bounds, Action<CellBatch> changed)
     {
         _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, CustomAabb = bounds };
         Node = new MultiMeshInstance3D { Multimesh = _multi, Name = "Cells" };
+        _changed = changed;
     }
 
     public MultiMeshInstance3D Node { get; }
@@ -377,46 +486,63 @@ internal sealed class CellBatch
     {
         if (!_free.TryPop(out var slot))
         {
-            slot = _slots.Count;
-            _slots.Add(default);
-        }
-
-        _slots[slot] = (place, color);
-        if (_slots.Count > _multi.InstanceCount)
-        {
-            _multi.InstanceCount = Math.Max(64, _multi.InstanceCount * 2);
-            for (var i = 0; i < _slots.Count; i++)
+            slot = _count++;
+            if (_buffer.Length < _count * Stride)
             {
-                Write(i);
+                Array.Resize(ref _buffer, _buffer.Length * 2);
             }
         }
-        else
-        {
-            Write(slot);
-        }
 
-        _multi.VisibleInstanceCount = _slots.Count;
+        var at = _buffer.AsSpan(slot * Stride, Stride);
+        var (basis, origin) = (place.Basis, place.Origin);
+        (at[0], at[1], at[2], at[3]) = (basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X);
+        (at[4], at[5], at[6], at[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y);
+        (at[8], at[9], at[10], at[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z);
+        (at[12], at[13], at[14], at[15]) = (color.R, color.G, color.B, color.A);
+        Change();
         return (this, slot);
     }
 
+    /// <summary>The instance is hidden: all zeros, a transform that scales to nothing.</summary>
     public void Remove(int slot)
     {
-        _slots[slot] = (Hidden, default);
-        Write(slot);
+        _buffer.AsSpan(slot * Stride, Stride).Clear();
         _free.Push(slot);
+        Change();
     }
 
-    public void Clear()
+    /// <summary>The instances as written, in one call; the instance count doubles (from 64) when they no longer fit.</summary>
+    public void Upload()
     {
-        _slots.Clear();
-        _free.Clear();
-        _multi.VisibleInstanceCount = 0;
+        _dirty = false;
+        if (_count > _multi.InstanceCount)
+        {
+            var instances = Math.Max(64, _multi.InstanceCount);
+            while (instances < _count)
+            {
+                instances *= 2;
+            }
+
+            _multi.InstanceCount = instances;
+        }
+
+        var size = _multi.InstanceCount * Stride;
+        if (_buffer.Length < size)
+        {
+            Array.Resize(ref _buffer, size);
+        }
+
+        RenderingServer.MultimeshSetBuffer(_multi.GetRid(), _buffer.AsSpan(0, size));
+        _multi.VisibleInstanceCount = _count;
     }
 
-    private void Write(int slot)
+    private void Change()
     {
-        _multi.SetInstanceTransform(slot, _slots[slot].Place);
-        _multi.SetInstanceColor(slot, _slots[slot].Color);
+        if (!_dirty)
+        {
+            _dirty = true;
+            _changed(this);
+        }
     }
 }
 

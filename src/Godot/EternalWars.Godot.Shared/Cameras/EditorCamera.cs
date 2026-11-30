@@ -11,7 +11,7 @@ public sealed record EditorCameraView(Vector3 Focus, float Distance, float YawDe
 /// rotation, Q/E rotate, the wheel zooms by a share of the distance, and dragging with the middle button moves the map with the pointer.
 /// <see cref="Frame"/> fits an area of the map into the view: the whole map (Home) or the selection (F).
 /// </summary>
-public partial class EditorCamera : Camera3D
+public partial class EditorCamera : Camera3D, IMapCamera
 {
     /// <summary>The distance the camera starts at: 100 % zoom.</summary>
     private const float DefaultDistance = 16f;
@@ -68,6 +68,9 @@ public partial class EditorCamera : Camera3D
 
     /// <summary>The zoom changed: the wheel, <see cref="Frame"/> or <see cref="Show"/>.</summary>
     public event Action? Zoomed;
+
+    /// <inheritdoc/>
+    public event Action? Moved;
 
     /// <summary>
     /// Asked every frame: true while the app shows something over the map that takes the input (a dialog, another page), so the camera
@@ -333,6 +336,7 @@ public partial class EditorCamera : Camera3D
             }
 
             LookAtFromPosition(_focus + (Vector3.Up * _distance), _focus, Vector3.Forward.Rotated(Vector3.Up, yaw));
+            Moved?.Invoke();
             return;
         }
 
@@ -346,5 +350,6 @@ public partial class EditorCamera : Camera3D
         var tilt = Mathf.DegToRad(Mathf.Lerp(MaxTiltFromVertical, MinTiltFromVertical, zoomT));
         var offset = new Vector3(0, Mathf.Cos(tilt), Mathf.Sin(tilt)).Rotated(Vector3.Up, yaw) * _distance;
         LookAtFromPosition(_focus + offset, _focus, Vector3.Up);
+        Moved?.Invoke();
     }
 }

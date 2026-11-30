@@ -478,6 +478,7 @@ public partial class AdventureHud : CanvasLayer
         minimap.Bind(_context);
         minimap.TileClicked += tile => _camera.FocusOn(MapSpace.ToWorld(tile));
         minimap.ViewFrame = ViewFrame;
+        minimap.FollowCamera(_camera);
 
         var caption = new HBoxContainer();
         caption.AddThemeConstantOverride("separation", UiSpacing.Cell);
@@ -520,29 +521,10 @@ public partial class AdventureHud : CanvasLayer
         return box;
     }
 
-    /// <summary>The ground under the screen's corners, in tiles: the camera's frame on the minimap; null when a corner looks past the ground.</summary>
-    private IReadOnlyList<Vector2>? ViewFrame()
-    {
-        if (!_camera.IsInsideTree() || !_camera.Current)
-        {
-            return null;
-        }
-
-        var screen = _camera.GetViewport().GetVisibleRect().Size;
-        Vector2[] corners = [Vector2.Zero, new(screen.X, 0), screen, new(0, screen.Y)];
-        var frame = new Vector2[corners.Length];
-        for (var i = 0; i < corners.Length; i++)
-        {
-            if (_camera.GroundAt(corners[i]) is not { } ground)
-            {
-                return null;
-            }
-
-            frame[i] = new Vector2(ground.X, ground.Z) / MapSpace.TileSize;
-        }
-
-        return frame;
-    }
+    /// <summary>The ground under the screen's corners, in tiles: the camera's frame on the minimap; none when a corner looks past the ground.</summary>
+    private bool ViewFrame(Span<Vector2> frame) =>
+        _camera.IsInsideTree() && _camera.Current
+        && MinimapWidget.FrameUnder(_camera, new Rect2(Vector2.Zero, _camera.GetViewport().GetVisibleRect().Size), frame);
 
     /// <summary>How wide the questions and notices in the middle of the screen are.</summary>
     private const float PopUpWidth = 520;

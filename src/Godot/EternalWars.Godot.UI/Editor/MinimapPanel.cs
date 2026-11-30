@@ -30,10 +30,24 @@ public partial class MinimapPanel : VBoxContainer
         _minimap.DragMoves = true;
         _minimap.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _minimap.TileClicked += moveTo;
-        _minimap.ViewFrame = () => Frame(camera, mapView);
+        _minimap.ViewFrame = frame => Frame(camera, mapView, frame);
         AddChild(UiIcons.IconLabel(UiIcon.Minimap, "Minimap"));
         AddChild(_minimap);
         _minimap.Bind(context);
+        _minimap.FollowCamera(camera);
+
+        // The view's frame is the map view's corners: it moves with them too.
+        this.WhileInTree(
+            () =>
+            {
+                mapView.ItemRectChanged += _minimap.RefreshFrame;
+                mapView.VisibilityChanged += _minimap.RefreshFrame;
+            },
+            () =>
+            {
+                mapView.ItemRectChanged -= _minimap.RefreshFrame;
+                mapView.VisibilityChanged -= _minimap.RefreshFrame;
+            });
 
         _minimap.GhostOtherLevel = context.GhostOtherLevel;
         if (map.Levels > 1)
@@ -58,27 +72,7 @@ public partial class MinimapPanel : VBoxContainer
         this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => _minimap.Refresh());
     }
 
-    /// <summary>The ground under the map view's corners, in tiles; null when a corner looks past the ground's plane.</summary>
-    private static Vector2[]? Frame(EditorCamera camera, Control mapView)
-    {
-        if (!camera.IsInsideTree() || !mapView.IsVisibleInTree())
-        {
-            return null;
-        }
-
-        var rect = mapView.GetGlobalRect();
-        var corners = new[] { rect.Position, rect.Position + new Vector2(rect.Size.X, 0), rect.End, rect.Position + new Vector2(0, rect.Size.Y) };
-        var frame = new Vector2[corners.Length];
-        for (var i = 0; i < corners.Length; i++)
-        {
-            if (camera.GroundAt(corners[i]) is not { } ground)
-            {
-                return null;
-            }
-
-            frame[i] = new Vector2(ground.X, ground.Z) / MapSpace.TileSize;
-        }
-
-        return frame;
-    }
+    /// <summary>The ground under the map view's corners, in tiles; none when a corner looks past the ground's plane.</summary>
+    private static bool Frame(EditorCamera camera, Control mapView, Span<Vector2> frame) =>
+        camera.IsInsideTree() && mapView.IsVisibleInTree() && MinimapWidget.FrameUnder(camera, mapView.GetGlobalRect(), frame);
 }
