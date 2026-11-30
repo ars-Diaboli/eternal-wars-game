@@ -34,11 +34,5 @@ internal static class HeroDisplayEvents
             .On<WitchHutSkillLearned>(events) // Leadership, Luck
             .On<MapEventSkillGained>(events)
             .On<LessonTaken>(events)
-            .On<HeroArtifactsChanged>(events)
-            .On<ArtifactEquipped>(events)
-            .On<ArtifactUnequipped>(events)
-            .On<ArtifactGained>(events)
-            .On<ArtifactLost>(events)
-            .On<RelicAssembled>(events)
-            .On<RelicTakenApart>(events);
+            .On<HeroArtifactsChanged>(events); // whatever changed what a hero wears and carries
 }

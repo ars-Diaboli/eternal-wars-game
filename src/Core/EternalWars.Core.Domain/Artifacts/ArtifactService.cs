@@ -24,7 +24,9 @@ public enum ArtifactTransfer
 
 /// <summary>
 /// Artifacts in play (ADR-061): wearing, taking off and giving between heroes (owner's turn, free of movement points),
-/// pickups from the map, loot from a defeated hero, and rolling the pickups the map left open.
+/// pickups from the map, loot from a defeated hero, and rolling the pickups the map left open. Whatever changes what a hero wears or carries
+/// publishes its own events (what happened), then one <see cref="HeroArtifactsChanged"/> for each hero changed: the event every view of a
+/// hero's artifacts refreshes on. The hero's <see cref="Heroes.Hero.Bonus"/> follows by itself.
 /// </summary>
 public sealed class ArtifactService(GameState state, IEventPublisher events)
 {
@@ -120,8 +122,6 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             hero.Artifacts.RemoveFromBackpack(blank);
             hero.Artifacts.AddToBackpack(Inscribe(blank));
         }
-
-        state.RefreshArtifacts(hero);
     }
 
     /// <summary>
@@ -163,10 +163,12 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
     }
 
     /// <summary>
-    /// Puts a found artifact in the hero's backpack, a blank scroll (a map event's, a Pandora's Box's) with its spell written (ADR-136); false when the
-    /// backpack is full (nothing happens).
+    /// Puts a found artifact in the hero's backpack, a blank scroll (a map event's, a Pandora's Box's) with its spell written (ADR-136), and
+    /// publishes <see cref="ArtifactGained"/> and <see cref="HeroArtifactsChanged"/>; false when the backpack is full (nothing happens but an
+    /// <see cref="ArtifactBackpackFull"/>). A caller granting several at once passes <paramref name="announce"/> false and calls
+    /// <see cref="Announce"/> once after them.
     /// </summary>
-    internal bool Grant(Hero hero, Common.ArtifactId artifact, ArtifactSource source)
+    internal bool Grant(Hero hero, Common.ArtifactId artifact, ArtifactSource source, bool announce = true)
     {
         artifact = Inscribe(artifact);
         if (!hero.Artifacts.AddToBackpack(artifact))
@@ -176,8 +178,16 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         }
 
         events.Publish(new ArtifactGained(hero.Id, artifact, source));
+        if (announce)
+        {
+            Announce(hero);
+        }
+
         return true;
     }
+
+    /// <summary>Publishes <see cref="HeroArtifactsChanged"/>: what the hero wears or carries changed (after the events that say how).</summary>
+    internal void Announce(Hero hero) => events.Publish(new HeroArtifactsChanged(hero.Id));
 
     /// <summary>
     /// Takes an artifact away from the hero (given up or taken by the map): from the backpack, else off the body, or the other way round with
@@ -191,9 +201,8 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             : hero.Artifacts.RemoveFromBackpack(artifact) || hero.Artifacts.RemoveWorn(artifact);
         if (removed)
         {
-            state.RefreshArtifacts(hero);
             events.Publish(new ArtifactLost(hero.Id, artifact));
-            events.Publish(new HeroArtifactsChanged(hero.Id));
+            Announce(hero);
         }
 
         return removed;
@@ -202,11 +211,13 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
     /// <summary>
     /// A defeated hero's artifacts, worn and carried, all go into the winner's backpack. When they do not all fit, the most
     /// valuable ones come first (<see cref="ArtifactValue.BestFirst"/>) and the rest are lost. An assembled relic (ADR-121) goes over whole when
-    /// the winner can wear it (its slot and the slots it blocks are free), otherwise as its pieces into the backpack.
+    /// the winner can wear it (its slot and the slots it blocks are free), otherwise as its pieces into the backpack. One
+    /// <see cref="HeroArtifactsChanged"/> for the winner at the end when it took anything.
     /// </summary>
     internal void Loot(Hero from, Hero to)
     {
         var all = ArtifactValue.BestFirst(state.Artifacts, from.Artifacts.AllWorn.Select(w => w.Id).Concat(from.Artifacts.Backpack)).ToList();
+        var took = false;
         foreach (var artifact in all)
         {
             var definition = state.Artifacts.TryGet(artifact, out var known) ? known : null;
@@ -214,7 +225,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             {
                 if (to.Artifacts.Wear(definition, state.Artifacts.BlockedSlots(definition)))
                 {
-                    state.RefreshArtifacts(to);
+                    took = true;
                     events.Publish(new ArtifactGained(to.Id, artifact, ArtifactSource.Loot));
                     events.Publish(new ArtifactEquipped(to.Id, artifact, definition.Slot));
                     continue;
@@ -231,10 +242,16 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             Take(artifact);
         }
 
+        if (took)
+        {
+            Announce(to);
+        }
+
         void Take(Common.ArtifactId artifact)
         {
             if (to.Artifacts.AddToBackpack(artifact))
             {
+                took = true;
                 events.Publish(new ArtifactGained(to.Id, artifact, ArtifactSource.Loot));
             }
             else
@@ -269,8 +286,8 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         }
 
         hero.Artifacts.Wear(definition, state.Artifacts.BlockedSlots(definition));
-        state.RefreshArtifacts(hero);
         events.Publish(new RelicAssembled(hero.Id, relic, definition.Pieces));
+        Announce(hero);
     }
 
     /// <summary>
@@ -294,8 +311,8 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
                 hero.Artifacts.Wear(state.Artifacts.Get(piece));
             }
 
-            state.RefreshArtifacts(hero);
             events.Publish(new RelicTakenApart(hero.Id, relic, definition.Pieces, Worn: true));
+            Announce(hero);
             return;
         }
 
@@ -316,6 +333,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         }
 
         events.Publish(new RelicTakenApart(hero.Id, relic, definition.Pieces, Worn: false));
+        Announce(hero);
     }
 
     internal void Equip(PlayerId player, HeroId heroId, Common.ArtifactId artifact)
@@ -330,6 +348,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         var (blocks, swap) = Fit(hero, definition);
         hero.Artifacts.RemoveFromBackpack(artifact);
         PutOn(hero, definition, blocks, swap);
+        Announce(hero);
     }
 
     /// <summary>
@@ -351,7 +370,10 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         return (blocks, swap);
     }
 
-    /// <summary>Wears an artifact that is in neither the backpack nor a slot (checked by <see cref="Fit"/>); a swapped one goes to the backpack.</summary>
+    /// <summary>
+    /// Wears an artifact that is in neither the backpack nor a slot (checked by <see cref="Fit"/>); a swapped one goes to the backpack. The caller
+    /// announces the change (<see cref="Announce"/>).
+    /// </summary>
     private void PutOn(Hero hero, ArtifactDefinition definition, IReadOnlyList<ArtifactSlot> blocks, bool swap)
     {
         if (swap)
@@ -365,11 +387,9 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         if (!hero.Artifacts.Wear(definition, blocks))
         {
             hero.Artifacts.AddToBackpack(definition.Id);
-            state.RefreshArtifacts(hero);
             throw new CommandRefusedException($"{definition.Name} does not fit.");
         }
 
-        state.RefreshArtifacts(hero);
         events.Publish(new ArtifactEquipped(hero.Id, definition.Id, definition.Slot));
         if (state.Artifacts.RelicOf(definition.Id) is { } relic && Assemblable(state.Artifacts, hero).Any(r => r.Id == relic))
         {
@@ -392,8 +412,8 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
 
         hero.Artifacts.RemoveWorn(artifact);
         hero.Artifacts.AddToBackpack(artifact);
-        state.RefreshArtifacts(hero);
         events.Publish(new ArtifactUnequipped(hero.Id, artifact));
+        Announce(hero);
     }
 
     /// <summary>
@@ -424,7 +444,6 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         else
         {
             from.Artifacts.RemoveWorn(artifact);
-            state.RefreshArtifacts(from);
         }
 
         if (wear)
@@ -437,6 +456,8 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         }
 
         events.Publish(new ArtifactGiven(from.Id, to.Id, artifact));
+        Announce(from);
+        Announce(to);
     }
 
     /// <summary>
@@ -469,6 +490,9 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         {
             PublishReady(from, readyFrom);
         }
+
+        Announce(from);
+        Announce(to);
     }
 
     /// <summary>Gives everything as <see cref="ExchangeTransferPreview.PlanGiveAll"/> plans it (its refusals checked before).</summary>
@@ -498,8 +522,6 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             to.Artifacts.AddToBackpack(id);
         }
 
-        state.RefreshArtifacts(from);
-        state.RefreshArtifacts(to);
         wear.ForEach(d => events.Publish(new ArtifactEquipped(to.Id, d.Id, d.Slot)));
         foreach (var id in wear.Select(w => w.Id).Concat(carry))
         {
@@ -532,8 +554,6 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         wornB.ForEach(d => b.Artifacts.RemoveWorn(d.Id));
         wornA.ForEach(d => WearPlanned(b, d));
         wornB.ForEach(d => WearPlanned(a, d));
-        state.RefreshArtifacts(a);
-        state.RefreshArtifacts(b);
         wornA.ForEach(d => events.Publish(new ArtifactEquipped(b.Id, d.Id, d.Slot)));
         wornB.ForEach(d => events.Publish(new ArtifactEquipped(a.Id, d.Id, d.Slot)));
         wornA.ForEach(d => events.Publish(new ArtifactGiven(a.Id, b.Id, d.Id)));
@@ -566,11 +586,12 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             hero.Artifacts.AddToBackpack(id);
         }
 
-        state.RefreshArtifacts(hero);
         foreach (var id in worn)
         {
             events.Publish(new ArtifactUnequipped(hero.Id, id));
         }
+
+        Announce(hero);
     }
 
     private static void CheckRoom(Hero hero, int count) => Refuse(ExchangeTransferPreview.RoomRefusal(hero, count));

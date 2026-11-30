@@ -128,6 +128,29 @@ public class StateCodecTests
     }
 #pragma warning restore CS9113
 
+    [Fact]
+    public void AHerosKeptBonus_NeverCrossesTheWire_AndAViewsCopyWorksItOutAgain()
+    {
+        var host = TestWorld.Create("A..B");
+        var hero = host.GetHero(TestWorld.A);
+        hero.Artifacts.ReplaceWith(["centaurs-ax"], [], host.Artifacts);
+        var before = new StateCodec(host).Write(hero)!.ToJsonString();
+        _ = hero.Bonus; // worked out and kept: the hero's state is the same
+        Assert.Equal(before, new StateCodec(host).Write(hero)!.ToJsonString());
+        Assert.DoesNotContain("_bonus", before, StringComparison.Ordinal);
+        Assert.DoesNotContain("Version", before, StringComparison.Ordinal);
+
+        var view = TestWorld.Create("A..B");
+        var shown = view.GetHero(TestWorld.A);
+        Assert.Equal(shown.Attack, shown.TotalAttack); // kept before the copy
+        var codec = new StateCodec(view);
+        var sent = codec.Read<Hero>(System.Text.Json.Nodes.JsonNode.Parse(before))!;
+        Assert.Equal(hero.TotalAttack, sent.TotalAttack);
+
+        StateCodec.CopyInto(shown, sent);
+        Assert.Equal(hero.TotalAttack, shown.TotalAttack);
+    }
+
     private readonly struct Spot(int x, int y)
     {
         public readonly int X = x;

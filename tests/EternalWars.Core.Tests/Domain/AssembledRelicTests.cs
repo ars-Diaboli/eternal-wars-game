@@ -30,7 +30,6 @@ public class AssembledRelicTests
     {
         var hero = state.GetHero(id);
         hero.Artifacts.ReplaceWith(worn ?? [], backpack ?? [], state.Artifacts);
-        state.RefreshArtifacts(hero);
         return hero;
     }
 

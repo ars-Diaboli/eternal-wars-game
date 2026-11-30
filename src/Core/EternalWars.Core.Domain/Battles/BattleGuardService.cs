@@ -168,14 +168,21 @@ internal sealed class BattleGuardService(
         bank.RewardArtifact = null;
         bank.MoreArtifacts = [];
         economy.Grant(winner.Owner, reward);
-        var found = tier is { } t && artifacts.Draw(t, winner.Owner) is { } artifact && artifacts.Grant(winner, artifact, ArtifactSource.Found) ? artifact : (Common.ArtifactId?)null;
+        var found = tier is { } t && artifacts.Draw(t, winner.Owner) is { } artifact && artifacts.Grant(winner, artifact, ArtifactSource.Found, announce: false)
+            ? artifact : (Common.ArtifactId?)null;
+        var took = found is not null;
         foreach (var extra in more)
         {
             // Further artifacts (Dragon City) go the same way; a full backpack loses them.
             if (artifacts.Draw(extra, winner.Owner) is { } drawn)
             {
-                artifacts.Grant(winner, drawn, ArtifactSource.Found);
+                took |= artifacts.Grant(winner, drawn, ArtifactSource.Found, announce: false);
             }
+        }
+
+        if (took)
+        {
+            artifacts.Announce(winner);
         }
 
         events.Publish(new CreatureBankPlundered(bank.Id, winner.Id, reward, found));

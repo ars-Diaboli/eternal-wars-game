@@ -222,7 +222,6 @@ public sealed class HeroEditor
             set =>
             {
                 hero.Artifacts.ReplaceWith(set.Worn, set.Backpack, Scenario.Artifacts);
-                Scenario.RefreshArtifacts(hero);
                 _context.Publish(new HeroArtifactsChanged(hero.Id));
             },
             next,

@@ -22,7 +22,8 @@ namespace EternalWars.Core.Network;
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item>Every instance field is written, private ones and those of base types included; delegates are not.</item>
+/// <item>Every instance field is written, private ones and those of base types included; delegates are not, nor a field marked
+/// <see cref="NonSerializedAttribute"/>: a cache its object works out again (<c>Hero</c>'s bonus), which <see cref="CopyInto"/> clears.</item>
 /// <item>Creature and map object definitions are written by id and read from the reading game's catalogs, when those hold the same id.</item>
 /// <item>Lists, sets and dictionaries are written as their items; a field typed as an interface reads back a <see cref="List{T}"/>,
 /// <see cref="HashSet{T}"/> or <see cref="Dictionary{TKey,TValue}"/>.</item>
@@ -86,9 +87,15 @@ internal sealed class StateCodec(GameState catalogs)
             throw new ArgumentException($"A {source.GetType().Name} cannot be copied into a {target.GetType().Name}.", nameof(source));
         }
 
-        foreach (var field in ShapeOf(target.GetType()).Access)
+        var shape = ShapeOf(target.GetType());
+        foreach (var field in shape.Access)
         {
             field.Set(target, field.Get(source));
+        }
+
+        foreach (var cache in shape.Caches)
+        {
+            cache.SetValue(target, cache.FieldType.IsValueType ? Activator.CreateInstance(cache.FieldType) : null);
         }
     }
 
@@ -731,14 +738,19 @@ internal sealed class StateCodec(GameState catalogs)
             Scalar = ScalarKindOf(type);
             Underlying = Nullable.GetUnderlyingType(type);
             var fields = new List<FieldInfo>();
+            var caches = new List<FieldInfo>();
             for (var t = type; t is not null && t != typeof(object) && t != typeof(ValueType); t = t.BaseType)
             {
-                fields.InsertRange(0, t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+                var own = t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
                     .Where(f => !typeof(Delegate).IsAssignableFrom(f.FieldType))
-                    .OrderBy(f => f.MetadataToken));
+                    .OrderBy(f => f.MetadataToken)
+                    .ToList();
+                fields.InsertRange(0, own.Where(f => !IsCache(f)));
+                caches.AddRange(own.Where(IsCache));
             }
 
             Fields = [.. fields];
+            Caches = [.. caches];
 
             // A field is written under its own name, or with its declaring type's when a base type has a field of that name too.
             Keys = [.. Fields.Select(f => Fields.Count(o => o.Name == f.Name) > 1 ? $"{f.DeclaringType!.Name}.{f.Name}" : f.Name)];
@@ -762,6 +774,11 @@ internal sealed class StateCodec(GameState catalogs)
         public Type? Underlying { get; }
 
         public FieldInfo[] Fields { get; }
+
+        /// <summary>The fields marked <see cref="NonSerializedAttribute"/>: never written, cleared by <see cref="CopyInto"/>.</summary>
+        public FieldInfo[] Caches { get; }
+
+        private static bool IsCache(FieldInfo field) => field.IsDefined(typeof(NonSerializedAttribute), inherit: false);
 
         public string[] Keys { get; }
 

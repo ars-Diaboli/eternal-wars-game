@@ -29,7 +29,6 @@ public class ArtifactTests
     {
         var h = state.GetHero(hero);
         h.Artifacts.ReplaceWith(worn ?? [], backpack ?? [], state.Artifacts);
-        state.RefreshArtifacts(h);
     }
 
     // The catalog ------------------------------------------------------------------------------------------
@@ -176,7 +175,6 @@ public class ArtifactTests
         Assert.Equal(MagicRules.MagicSkill(TownIds.Academy), hero.BestMagicSkill()); // no town: the ring from Sylvan reaches Academy first
 
         hero.PreferredCreature = "necropolis.skeleton"; // a Necropolis hero: Necropolis, Inferno, … Academy
-        state.RefreshArtifacts(hero);
         Assert.Equal(MagicRules.MagicSkill(TownIds.Inferno), hero.BestMagicSkill());
         Assert.Equal(SkillLevel.Advanced, hero.SkillLevelOf(MagicRules.MagicSkill(TownIds.Inferno)));
     }

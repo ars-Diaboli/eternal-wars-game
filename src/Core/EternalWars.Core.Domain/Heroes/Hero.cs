@@ -154,8 +154,59 @@ public sealed class Hero(
     /// <summary>What the hero wears and carries (ADR-061).</summary>
     public HeroArtifacts Artifacts { get; } = new();
 
-    /// <summary>What the worn artifacts add, kept up to date by <c>GameState.RefreshArtifacts</c>.</summary>
-    public ArtifactBonuses Bonus { get; internal set; } = ArtifactBonuses.None;
+    /// <summary>
+    /// What the worn artifacts add (and complete sets), with the hero's own town: worked out from <see cref="Artifacts"/>, the hero's identity
+    /// (<see cref="Definition"/>, <see cref="PreferredCreature"/>) and its <see cref="JoinedGame"/>'s artifact catalog and roster the first time it is read
+    /// after any of them changed, else kept. The check is one compare of <see cref="HeroArtifacts.Version"/>; a change of identity or game forgets
+    /// the kept one. A hero of no game reads the shipped catalog and has no own town.
+    /// </summary>
+    public ArtifactBonuses Bonus
+    {
+        get
+        {
+            var kept = _bonus;
+            return kept is not null && kept.Version == Artifacts.Version ? kept.Bonus : WorkOutBonus();
+        }
+    }
+
+    // One object, so a reader never pairs a version with another version's bonus. A hero no game took in and that holds nothing reads None.
+    // Not part of the hero's state: a LAN view works it out itself (null after the state codec made or filled the hero).
+    [NonSerialized]
+    private KeptBonus? _bonus = new(0, ArtifactBonuses.None);
+
+    private Game.GameState? _game;
+
+    /// <summary>
+    /// The game the hero was last taken in (<see cref="Game.GameState.AddHero"/>), whose artifact catalog and roster (the hero's own town)
+    /// <see cref="Bonus"/> reads; nothing else. A LAN view's copy of a hero reads its own game (the state codec fills a game field so).
+    /// </summary>
+    internal Game.GameState? JoinedGame
+    {
+        get => _game;
+        set
+        {
+            _game = value;
+            ForgetBonus();
+        }
+    }
+
+    private ArtifactBonuses WorkOutBonus()
+    {
+        var version = Artifacts.Version;
+        var bonus = _game is { } game
+            ? ArtifactBonuses.Compute(game.Artifacts, Artifacts) with { HomeTown = ProgressionService.TownOf(game, this) }
+            : ArtifactBonuses.Compute(ArtifactCatalog.Default, Artifacts);
+        _bonus = new KeptBonus(version, bonus);
+        return bonus;
+    }
+
+    private void ForgetBonus() => _bonus = KeptBonus.Forgotten;
+
+    private sealed record KeptBonus(int Version, ArtifactBonuses Bonus)
+    {
+        /// <summary>Matches no version (they start at 0 and only go up).</summary>
+        public static KeptBonus Forgotten { get; } = new(-1, ArtifactBonuses.None);
+    }
 
     public int TotalAttack => Attack + Bonus.Attack;
 
@@ -257,7 +308,17 @@ public sealed class Hero(
     }
 
     /// <summary>Roster entry (<see cref="HeroDefinition"/>) the hero was made from; null for a custom map hero.</summary>
-    public string? Definition { get; internal set; }
+    public string? Definition
+    {
+        get => _definition;
+        internal set
+        {
+            _definition = value;
+            ForgetBonus(); // the own town (ArtifactBonuses.HomeTown)
+        }
+    }
+
+    private string? _definition;
 
     /// <summary>
     /// A hero placeholder (ADR-126): it becomes a random roster hero of its owner's faction when the game starts (<see cref="Game.PlaceholderRules"/>),
@@ -283,7 +344,17 @@ public sealed class Hero(
     public HeroClass Class { get; internal set; }
 
     /// <summary>Base id of the creature line (base and upgrade) that gets the preferred-creature bonus in battle.</summary>
-    public Common.CreatureId? PreferredCreature { get; internal set; }
+    public Common.CreatureId? PreferredCreature
+    {
+        get => _preferredCreature;
+        internal set
+        {
+            _preferredCreature = value;
+            ForgetBonus(); // the own town of a hero of no roster entry
+        }
+    }
+
+    private Common.CreatureId? _preferredCreature;
 
     public HeroSpecialty? Specialty { get; internal set; }
 

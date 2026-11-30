@@ -55,8 +55,7 @@ public partial class SpellBookPanel : PanelContainer
         refresh.On<SpellsRaised>(session.Events);
         refresh.On<AdventureSpellCast>(session.Events);
         refresh.On<HeroMoved>(session.Events);
-        refresh.On<ArtifactEquipped>(session.Events);
-        refresh.On<ArtifactUnequipped>(session.Events);
+        refresh.On<HeroArtifactsChanged>(session.Events); // a worn scroll or spell artifact
         this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Close());
         this.SubscribeWhileInTree<HeroDefeated>(session.Events, e => CloseFor(e.Hero));
         this.SubscribeWhileInTree<HeroDismissed>(session.Events, e => CloseFor(e.Hero));

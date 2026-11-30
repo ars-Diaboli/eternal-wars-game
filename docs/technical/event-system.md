@@ -76,6 +76,7 @@ publish/subscribe layer.
 | Object replaced in place (same id) | `MapObjectChanged`, then owner events (e.g. `DepositBought` → `MapObjectChanged` → `MineOwnerChanged`) |
 | Object gone | `MapObjectRemoved` before the event that explains it (`HeroFreed`, `BorderGuardPassed`, ...) |
 | Garrison / army | `GarrisonChanged` and `ArmyChanged` always carry all seven slots |
+| A hero's artifacts | the events that say how (`ArtifactGained`, `ArtifactEquipped`, `ArtifactLost`, `RelicAssembled`, ...), then one `HeroArtifactsChanged` per hero changed, whoever changed them: views of a hero's artifacts refresh on it alone |
 | Fog | `KnownObjectsChanged`: views re-read `GameState.Memory`; a null entry means "no longer there" |
 
 ## Example

@@ -84,7 +84,8 @@ public sealed class ObjectDecisionService(
 
     /// <summary>
     /// Puts both heroes of the open exchange back as they stood when it opened (HXS-5): armies, war machines and artifacts at once, then an
-    /// <see cref="ArmyChanged"/> (a garrison's <see cref="GarrisonChanged"/>) for each army that changed and <see cref="ExchangeReverted"/>.
+    /// <see cref="ArmyChanged"/> (a garrison's <see cref="GarrisonChanged"/>) for each army that changed, a <see cref="HeroArtifactsChanged"/> for
+    /// each hero whose artifacts changed, and <see cref="ExchangeReverted"/>.
     /// Nothing else can change while the exchange is open, so the record is always one the heroes can take back.
     /// </summary>
     internal void RevertExchange(PlayerId player)
@@ -101,10 +102,10 @@ public sealed class ObjectDecisionService(
         }
 
         var moved = decision.Opened.Where(side => !side.ArmyIn(State).Slots.SequenceEqual(side.Army)).ToList();
+        var dressed = decision.Opened.Where(side => !side.ArtifactsMatch(State)).ToList();
         foreach (var side in decision.Opened)
         {
             side.Restore(State);
-            State.RefreshArtifacts(State.GetHero(side.Hero));
         }
 
         foreach (var side in moved)
@@ -117,6 +118,11 @@ public sealed class ObjectDecisionService(
             {
                 Events.Publish(new ArmyChanged(side.Hero, [.. side.Army]));
             }
+        }
+
+        foreach (var side in dressed)
+        {
+            artifacts.Announce(State.GetHero(side.Hero));
         }
 
         Events.Publish(new ExchangeReverted(decision.Hero, decision.Other));
