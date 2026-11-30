@@ -68,7 +68,7 @@ public sealed class GameState
         Spells = spells ?? content?.Spells ?? Artifacts.Spells;
         Random = new GameRandom(Options.Seed);
         Fog = new FogOfWar(map, Options.FogMode) { Reach = (player, position) => !Rules.Tournament || TournamentRules.Reaches(this, player, position) };
-        MapEvents = new MapEventState(_sharedSlot.Events, () => Slot.Events);
+        MapEvents = new MapEventState(TurnSlots.Shared.Events, () => Slot.Events);
         _guards = new int[map.Levels * map.Width * map.Height];
         _players = players.ToList();
         if (_players.Count is 0 or > MaxPlayers)
@@ -236,117 +236,57 @@ public sealed class GameState
     /// <summary>Whose question <see cref="PendingDecision"/> is: its hero's owner, else the player whose turn asked it; null without one.</summary>
     public PlayerId? DecisionPlayer => Slot.DecisionPlayer;
 
-    // The turns' battles and questions (ADR-366) -----------------------------------------------------------
+    // The turns' battles and questions (ADR-366) and the simultaneous days (MP-2, ADR-197) ------------------------
 
-    private readonly TurnSlot _sharedSlot = new();
-    private readonly SortedDictionary<int, TurnSlot> _turnSlots = []; // by player number
+    /// <summary>The turns' slots and the simultaneous days' open turns (ADR-451); <see cref="Turns.SimultaneousDayCoordinator"/> changes them.</summary>
+    internal TurnSlots TurnSlots { get; } = new();
 
     /// <summary>
     /// The slot of the turn the game is in: the current player's own while it has one (a simultaneous day's open turn, or one kept from it until
     /// its battle and question are done), else the one every turn of a day played turn by turn shares.
     /// </summary>
-    internal TurnSlot Slot =>
-        CurrentPlayerIndex >= 0 && CurrentPlayerIndex < _players.Count && _turnSlots.TryGetValue(_players[CurrentPlayerIndex].Id.Value, out var own)
-            ? own
-            : _sharedSlot;
+    internal TurnSlot Slot => TurnSlots.Of(CurrentPlayerIndex >= 0 && CurrentPlayerIndex < _players.Count ? _players[CurrentPlayerIndex].Id : null);
 
     /// <summary>Whose own slot <see cref="Battle"/> and <see cref="PendingDecision"/> are now (a simultaneous day's person); null for the shared one.</summary>
     public PlayerId? SlotPlayer =>
-        CurrentPlayerIndex >= 0 && CurrentPlayerIndex < _players.Count && _turnSlots.ContainsKey(_players[CurrentPlayerIndex].Id.Value)
+        CurrentPlayerIndex >= 0 && CurrentPlayerIndex < _players.Count && TurnSlots.HasOwn(_players[CurrentPlayerIndex].Id)
             ? _players[CurrentPlayerIndex].Id
             : null;
 
-    /// <summary>Every slot with something open: the shared one first, then the people's by player number.</summary>
-    internal IEnumerable<(PlayerId? Player, TurnSlot Slot)> Slots =>
-        new[] { ((PlayerId?)null, _sharedSlot) }.Concat(_turnSlots.Select(s => ((PlayerId?)new PlayerId(s.Key), s.Value))).Where(s => !s.Item2.IsIdle);
-
-    /// <summary>The shared slot: on a simultaneous day nothing may be open in it.</summary>
-    internal TurnSlot SharedSlot => _sharedSlot;
-
-    /// <summary>The slots <paramref name="viewer"/> looks at first: its own, the shared one, then the others'.</summary>
-    private IEnumerable<TurnSlot> SlotsFor(PlayerId viewer) =>
-        (_turnSlots.TryGetValue(viewer.Value, out var own) ? [own] : Array.Empty<TurnSlot>())
-        .Append(_sharedSlot)
-        .Concat(_turnSlots.Where(s => s.Key != viewer.Value).Select(s => s.Value));
-
     /// <summary>Every battle being fought: one on a day played turn by turn, one per person at most on a simultaneous day (ADR-366).</summary>
-    public IReadOnlyList<BattleState> OpenBattles => [.. Slots.Select(s => s.Slot.Battle).OfType<BattleState>()];
+    public IReadOnlyList<BattleState> OpenBattles => [.. TurnSlots.Busy.Select(s => s.Slot.Battle).OfType<BattleState>()];
 
     /// <summary>The battle <paramref name="player"/> commands a side of, if any.</summary>
-    public BattleState? BattleOf(PlayerId player) => SlotsFor(player).FirstOrDefault(s => s.Fights(player))?.Battle;
+    public BattleState? BattleOf(PlayerId player) => TurnSlots.For(player).FirstOrDefault(s => s.Fights(player))?.Battle;
 
     /// <summary>The question waiting for <paramref name="player"/>'s answer: a battle's while it fights it, else one asked of it; null for none.</summary>
-    public PendingDecision? DecisionFor(PlayerId player) => SlotsFor(player).Select(s => s.DecisionFor(player)).FirstOrDefault(d => d is not null);
-
-    /// <summary>The person whose open turn's slot holds the battle <paramref name="player"/> commands a side of; null when none does.</summary>
-    internal PlayerId? TurnFighting(PlayerId player) =>
-        _turnSlots.TryGetValue(player.Value, out var own) && own.Fights(player) ? player
-        : _turnSlots.Where(s => s.Value.Fights(player)).Select(s => (PlayerId?)new PlayerId(s.Key)).FirstOrDefault();
-
-    /// <summary>A simultaneous day opened: each of <paramref name="people"/> gets a slot of its own.</summary>
-    internal void OpenSlots(IEnumerable<PlayerId> people)
-    {
-        foreach (var person in people)
-        {
-            _turnSlots.TryAdd(person.Value, new TurnSlot());
-        }
-    }
-
-    /// <summary>The slots with nothing open of the players without an open turn go; the others stay until their battle and question are done.</summary>
-    internal void CloseIdleSlots()
-    {
-        foreach (var key in _turnSlots.Where(s => s.Value.IsIdle && !_openTurns.Contains(new PlayerId(s.Key))).Select(s => s.Key).ToList())
-        {
-            _turnSlots.Remove(key);
-        }
-    }
-
-    /// <summary><paramref name="player"/>'s slot goes, with whatever is open in it (a player out of the game).</summary>
-    internal void DropSlot(PlayerId player) => _turnSlots.Remove(player.Value);
+    public PendingDecision? DecisionFor(PlayerId player) => TurnSlots.DecisionFor(player);
 
     private PlayerId? HeroOwner(HeroId hero) => (_heroById.GetValueOrDefault(hero) ?? GarrisonHero(hero))?.Owner;
-
-    // The simultaneous days (MP-2, ADR-197) ---------------------------------------------------------------
-
-    private readonly List<PlayerId> _openTurns = [];
 
     /// <summary>
     /// The people whose turns are open at once on a simultaneous day (MP-2, ADR-197), in player order; empty on a day played turn by turn and
     /// once every person has ended the turn (the computer players then play theirs one by one).
     /// </summary>
-    public IReadOnlyList<PlayerId> OpenTurns => _openTurns;
-
-    internal List<PlayerId> OpenTurnList => _openTurns;
+    public IReadOnlyList<PlayerId> OpenTurns => TurnSlots.Open;
 
     /// <summary>Whether several people's turns are open at once (<see cref="OpenTurns"/>).</summary>
-    public bool IsSimultaneous => _openTurns.Count > 0;
-
-    /// <summary>
-    /// The open turn that is the current player between commands of a simultaneous day unless a view watches another
-    /// (<see cref="GameSession.Watch"/>): the LAN host's colour while its turn is open, else the first open turn.
-    /// </summary>
-    internal PlayerId HostTurn => Options.HostPlayer is { } host && _openTurns.Contains(host) ? host : _openTurns[0];
+    public bool IsSimultaneous => TurnSlots.IsSimultaneous;
 
     /// <summary>Whether <paramref name="player"/> may act on the map now: its turn is open (a simultaneous day) or it is the current player.</summary>
-    public bool IsTurnOf(PlayerId player) => IsSimultaneous ? _openTurns.Contains(player) : CurrentPlayer.Id == player;
+    public bool IsTurnOf(PlayerId player) => IsSimultaneous ? OpenTurns.Contains(player) : CurrentPlayer.Id == player;
 
     /// <summary>The players who may act on the map now: those with an open turn, the current player first; else the current player.</summary>
-    public IEnumerable<PlayerId> PlayersToAct => IsSimultaneous ? _openTurns.OrderBy(p => p == CurrentPlayer.Id ? 0 : 1) : [CurrentPlayer.Id];
-
-    /// <summary>The players who ended their turn today on a simultaneous day; they do not play again until the next day.</summary>
-    internal HashSet<PlayerId> DoneToday { get; } = [];
-
-    /// <summary>The players whose turn began today (its income, movement and questions), so a turn begins once a day.</summary>
-    internal HashSet<PlayerId> BegunToday { get; } = [];
+    public IEnumerable<PlayerId> PlayersToAct => IsSimultaneous ? OpenTurns.OrderBy(p => p == CurrentPlayer.Id ? 0 : 1) : [CurrentPlayer.Id];
 
     /// <summary>A conflict had a simultaneous day played again turn by turn: every day after it is too (MP-2).</summary>
-    public bool SimultaneousEnded { get; internal set; }
+    public bool SimultaneousEnded => TurnSlots.Ended;
 
     /// <summary>
     /// Why today's simultaneous play must stop (a conflict, MP-2): the LAN host plays the day again turn by turn; until then every command is
     /// refused. Null otherwise.
     /// </summary>
-    public string? SimultaneousConflict { get; internal set; }
+    public string? SimultaneousConflict => TurnSlots.Conflict;
 
     /// <summary>The player's place in the turn order.</summary>
     internal int IndexOf(PlayerId player) => _players.FindIndex(p => p.Id == player);

@@ -21,7 +21,7 @@ internal sealed class SimultaneousDayWatch(GameState state, IEventPublisher even
     private HashSet<(HeroId Hero, PlayerId Zone)> _inZones = [];
 
     /// <summary>The people who play today at once: those with an open turn and those who have ended theirs.</summary>
-    private IEnumerable<PlayerId> People => state.OpenTurns.Concat(state.DoneToday).Distinct();
+    private IEnumerable<PlayerId> People => state.OpenTurns.Concat(state.TurnSlots.DoneToday).Distinct();
 
     /// <summary>A simultaneous day opened: what each person sees and where the heroes stand now are not conflicts.</summary>
     internal void DayOpened()
@@ -70,7 +70,7 @@ internal sealed class SimultaneousDayWatch(GameState state, IEventPublisher even
         }
 
         var foes = Parts(battle);
-        foreach (var (player, slot) in state.Slots)
+        foreach (var (player, slot) in state.TurnSlots.Busy)
         {
             if (slot.Battle is { } other && !ReferenceEquals(other, battle) && player is { } fighting && Parts(other).Intersect(foes).Any())
             {
@@ -117,7 +117,7 @@ internal sealed class SimultaneousDayWatch(GameState state, IEventPublisher even
 
     private void Conflict(string reason)
     {
-        state.SimultaneousConflict = reason;
+        state.TurnSlots.Conflict = reason;
         events.Publish(new SimultaneousDayConflicted(reason));
     }
 

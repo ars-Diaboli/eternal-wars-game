@@ -57,7 +57,7 @@ public class SimultaneousDayTests
         var session = Started(Duel(Simultaneous));
         var state = session.State;
         var seen = new List<(PlayerId Player, List<PlayerId> Open, bool Done)>();
-        session.Events.Subscribe<TurnEnded>(e => seen.Add((e.Player, state.OpenTurns.ToList(), state.DoneToday.Contains(e.Player))));
+        session.Events.Subscribe<TurnEnded>(e => seen.Add((e.Player, state.OpenTurns.ToList(), state.TurnSlots.DoneToday.Contains(e.Player))));
 
         session.Execute(new EndTurnCommand(Blue)).ThrowIfRejected();
         session.Execute(new EndTurnCommand(Red)).ThrowIfRejected();

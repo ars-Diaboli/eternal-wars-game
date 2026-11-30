@@ -151,7 +151,6 @@ public sealed class TurnService
             _state.CurrentPlayerIndex = 0;
             _state.Date = _state.Date.Next();
             _days.NewDay();
-            _state.BegunToday.Clear();
             _events.Publish(new DayStarted(_state.Date));
             if (DecidingBattles.IsDue(_state))
             {
@@ -197,7 +196,7 @@ public sealed class TurnService
     private void BeginTurn()
     {
         var player = _state.CurrentPlayer.Id;
-        if (!_state.BegunToday.Add(player))
+        if (!_days.BeginToday(player))
         {
             _events.Publish(new TurnStarted(player, _state.Date)); // begun already today (a day played again turn by turn): no second income
             return;

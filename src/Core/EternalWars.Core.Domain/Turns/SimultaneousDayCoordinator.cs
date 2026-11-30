@@ -14,8 +14,7 @@ namespace EternalWars.Core.Domain.Turns;
 /// opening and ending each person's turn, whose turn a command runs in, the conflict watch (<see cref="SimultaneousDayWatch"/>) and where the day's
 /// commands begin (<see cref="DayStart"/>). Each open turn has a slot of its own for its battle, question and map events (<see cref="TurnSlot"/>,
 /// ADR-366), so the people fight and answer at the same time and nobody waits for another. It alone changes the game's record of them
-/// (<see cref="GameState.OpenTurns"/>, the turns ended today, the turns' slots, <see cref="GameState.SimultaneousEnded"/>,
-/// <see cref="GameState.SimultaneousConflict"/>); <see cref="TurnService"/> begins and passes the turns, and <see cref="GameSession"/> tells it when
+/// (<see cref="GameState.TurnSlots"/>: the open turns, the turns ended and begun today, the turns' slots, whether the days ended or stopped, ADR-451); <see cref="TurnService"/> begins and passes the turns, and <see cref="GameSession"/> tells it when
 /// a command is done.
 /// </summary>
 internal sealed class SimultaneousDayCoordinator
@@ -49,10 +48,17 @@ internal sealed class SimultaneousDayCoordinator
     // The calendar (TurnService) ------------------------------------------------------------------------------
 
     /// <summary>A new day: nobody has ended today's turn yet.</summary>
-    internal void NewDay() => _state.DoneToday.Clear();
+    internal void NewDay()
+    {
+        _state.TurnSlots.DoneToday.Clear();
+        _state.TurnSlots.BegunToday.Clear();
+    }
+
+    /// <summary><paramref name="player"/>'s turn begins: false when it began today already (a day played again turn by turn).</summary>
+    internal bool BeginToday(PlayerId player) => _state.TurnSlots.BegunToday.Add(player);
 
     /// <summary>Whether <paramref name="player"/> ended its turn today on a simultaneous day; it does not play again until the next day.</summary>
-    internal bool HasEnded(PlayerId player) => _state.DoneToday.Contains(player);
+    internal bool HasEnded(PlayerId player) => _state.TurnSlots.DoneToday.Contains(player);
 
     /// <summary>
     /// Opens today's turns at once when today is simultaneous: every person still in the game, in order, each with a slot of its own, each turn
@@ -66,8 +72,7 @@ internal sealed class SimultaneousDayCoordinator
         }
 
         var people = _state.Players.Where(p => p.IsHuman && !p.IsDefeated).Select(p => p.Id).ToList();
-        _state.OpenTurnList.AddRange(people);
-        _state.OpenSlots(people);
+        _state.TurnSlots.OpenTurns(people);
         foreach (var person in people)
         {
             _state.CurrentPlayerIndex = _state.IndexOf(person);
@@ -86,9 +91,9 @@ internal sealed class SimultaneousDayCoordinator
     /// </summary>
     internal void EndTurn(PlayerId player)
     {
-        _state.OpenTurnList.Remove(player);
-        _state.DoneToday.Add(player);
-        _state.CloseIdleSlots(); // before the next day opens, whose start belongs in the shared slot
+        _state.TurnSlots.Close(player);
+        _state.TurnSlots.DoneToday.Add(player);
+        _state.TurnSlots.CloseIdle(); // before the next day opens, whose start belongs in the shared slot
         PointAtOpenTurn();
     }
 
@@ -99,17 +104,17 @@ internal sealed class SimultaneousDayCoordinator
     /// </summary>
     internal bool Leave(PlayerId player)
     {
-        if (!_state.OpenTurnList.Remove(player))
+        if (!_state.TurnSlots.Close(player))
         {
             return false;
         }
 
         if (_state.GetPlayer(player).IsDefeated)
         {
-            _state.DropSlot(player);
+            _state.TurnSlots.Drop(player);
         }
 
-        _state.CloseIdleSlots();
+        _state.TurnSlots.CloseIdle();
         PointAtOpenTurn();
         return !_state.IsSimultaneous;
     }
@@ -127,11 +132,11 @@ internal sealed class SimultaneousDayCoordinator
             throw new CommandRefusedException("Today is not played at once.");
         }
 
-        _state.SimultaneousEnded = true;
-        _state.SimultaneousConflict = null;
-        _state.OpenTurnList.Clear();
+        _state.TurnSlots.Ended = true;
+        _state.TurnSlots.Conflict = null;
+        _state.TurnSlots.CloseAll();
         var fought = new List<BattleState>();
-        foreach (var (_, slot) in _state.Slots.ToList())
+        foreach (var (_, slot) in _state.TurnSlots.Busy.ToList())
         {
             if (slot.Battle is not { } battle)
             {
@@ -202,7 +207,7 @@ internal sealed class SimultaneousDayCoordinator
 
         var turn = command switch
         {
-            IBattleCommand => _state.TurnFighting(command.Player),
+            IBattleCommand => _state.TurnSlots.TurnFighting(command.Player),
             SetAutoCombatCommand or PlayTurnByTurnCommand => null,
             _ => command.Player,
         };
@@ -246,7 +251,7 @@ internal sealed class SimultaneousDayCoordinator
     {
         PointAtOpenTurn();
         NoteOpenedDay(logged);
-        _state.CloseIdleSlots();
+        _state.TurnSlots.CloseIdle();
         _watch.Check();
     }
 
@@ -262,7 +267,7 @@ internal sealed class SimultaneousDayCoordinator
         }
     }
 
-    private PlayerId Anchor() => _watched is { } watched && _state.OpenTurns.Contains(watched) ? watched : _state.HostTurn;
+    private PlayerId Anchor() => _watched is { } watched && _state.OpenTurns.Contains(watched) ? watched : _state.TurnSlots.HostTurn(_state.Options.HostPlayer);
 
     /// <summary>A simultaneous day just opened: where its commands begin, and what is no conflict.</summary>
     private void NoteOpenedDay(int logged)
@@ -288,7 +293,7 @@ internal sealed class SimultaneousDayCoordinator
         if (!_state.Options.SimultaneousFirstWeek || _state.SimultaneousEnded
             || (day > GameDate.DaysPerWeek && !_state.Rules.Tournament)
             || (DecidingBattles.Day(_state) is { } battle && day >= battle)
-            || !_state.SharedSlot.IsIdle)
+            || !_state.TurnSlots.Shared.IsIdle)
         {
             return false;
         }
