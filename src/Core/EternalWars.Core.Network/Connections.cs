@@ -89,21 +89,37 @@ public sealed class TcpConnection : INetConnection
 
     public string? CloseReason => Volatile.Read(ref _closeReason);
 
-    /// <summary>Connects to a host; throws <see cref="SocketException"/> or <see cref="TimeoutException"/> when no host answers.</summary>
-    public static TcpConnection Connect(string host, int port, TimeSpan timeout)
+    /// <summary>
+    /// Connects to a host, waiting for it (<see cref="ConnectAsync(string, int, TimeSpan, CancellationToken)"/>); throws <see cref="SocketException"/> or <see cref="TimeoutException"/>
+    /// when no host answers.
+    /// </summary>
+    public static TcpConnection Connect(string host, int port, TimeSpan timeout) => ConnectAsync(host, port, timeout).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Connects to a host without holding up the caller's thread (the game's frames go on, P27). The task fails with <see cref="SocketException"/>,
+    /// <see cref="TimeoutException"/> when no host answers within <paramref name="timeout"/>, <see cref="ArgumentException"/> for a bad address, or
+    /// is cancelled by <paramref name="cancel"/>; the socket of a connection that fails or is cancelled is closed, and nothing is left running.
+    /// </summary>
+    public static Task<TcpConnection> ConnectAsync(string host, int port, TimeSpan timeout, CancellationToken cancel = default) =>
+        ConnectAsync((client, token) => client.ConnectAsync(host, port, token), host, port, timeout, cancel);
+
+    /// <summary><see cref="ConnectAsync(string, int, TimeSpan, CancellationToken)"/> with how the socket connects given (tests stand in a host that never answers).</summary>
+    internal static async Task<TcpConnection> ConnectAsync(
+        Func<TcpClient, CancellationToken, ValueTask> connect, string host, int port, TimeSpan timeout, CancellationToken cancel)
     {
         var client = new TcpClient();
         try
         {
-            if (!client.ConnectAsync(host, port).Wait(timeout))
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+            limit.CancelAfter(timeout);
+            try
+            {
+                await connect(client, limit.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancel.IsCancellationRequested)
             {
                 throw new TimeoutException($"No host answered at {host}:{port} within {timeout.TotalSeconds:0} seconds.");
             }
-        }
-        catch (AggregateException e) when (e.InnerException is SocketException socket)
-        {
-            client.Dispose();
-            throw socket;
         }
         catch
         {

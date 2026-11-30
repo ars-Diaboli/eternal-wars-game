@@ -97,7 +97,11 @@ public partial class Main : Node3D
     /// <summary>"battle" while the battle scene is open, for the budget log's lines (ADR-308); null otherwise.</summary>
     private string? BattleShown() => IsInstanceValid(_battle) && _battle.IsOpen ? "battle" : null;
 
-    public override void _ExitTree() => GameCursors.Release();
+    public override void _ExitTree()
+    {
+        _autosaves.WaitForWrites(); // the last autosave is written before the game quits (P27)
+        GameCursors.Release();
+    }
 
     public override void _Ready()
     {
@@ -165,7 +169,7 @@ public partial class Main : Node3D
         LeaveGame();
         var menu = new MainMenuScreen();
         ShowSetup(menu, back: null);
-        var latest = GameSaves.List(_saveFolder).FirstOrDefault(e => e.Info is not null);
+        var latest = GameSaves.List(SettledSaveFolder()).FirstOrDefault(e => e.Info is not null);
         menu.ShowContinue(SaveSlotText.Continue(latest));
         menu.ContinueRequested += Continue;
         menu.NewGameRequested += ShowNewGame;
@@ -259,6 +263,7 @@ public partial class Main : Node3D
     /// </summary>
     public override void _Process(double delta)
     {
+        ReportAutosaveFailures();
         PollNetwork(delta); // a LAN game's lobby, joins, commands and chat (ADR-192, ADR-194)
         if (!Playing)
         {

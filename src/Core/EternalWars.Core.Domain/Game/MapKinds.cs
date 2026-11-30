@@ -29,22 +29,32 @@ public static class MapKinds
     /// </summary>
     public static MapKind Of(GameState state)
     {
-        if (state.Rules.Arena)
+        ArgumentNullException.ThrowIfNull(state);
+        var humanWithoutTown = state.Players.Any(p => p.IsHuman && !state.ObjectsOf<Town>().Any(t => t.Owner == p.Id));
+        return Of(state.Rules.Arena, state.Rules.Tournament, humanWithoutTown, state.MapEvents.Set);
+    }
+
+    /// <summary>
+    /// <see cref="Of(GameState)"/> from what it reads of the map: its rules' arena and tournament switches, whether a human player starts without
+    /// a town, and its events. A map file's header is read for these without loading the map (<c>MapFileSummary</c>, P27).
+    /// </summary>
+    public static MapKind Of(bool arena, bool tournament, bool humanWithoutTown, MapEventSet events)
+    {
+        ArgumentNullException.ThrowIfNull(events);
+        if (arena)
         {
             return MapKind.Arena;
         }
 
-        if (state.Rules.Tournament)
+        if (tournament)
         {
             return MapKind.Tournament;
         }
 
-        var set = state.MapEvents.Set;
-        var humanWithoutTown = state.Players.Any(p => p.IsHuman && !state.ObjectsOf<Town>().Any(t => t.Owner == p.Id));
         var campaign = humanWithoutTown
-                       || MapEventChecks.FavoursPeople(set) is not null
-                       || set.KeptVariables.Count > 0
-                       || set.TakenVariables.Count > 0;
+                       || MapEventChecks.FavoursPeople(events) is not null
+                       || events.KeptVariables.Count > 0
+                       || events.TakenVariables.Count > 0;
         return campaign ? MapKind.Campaign : MapKind.Scenario;
     }
 }

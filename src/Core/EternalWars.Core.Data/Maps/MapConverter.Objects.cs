@@ -178,6 +178,11 @@ public static partial class MapConverter
 
     private static readonly Dictionary<Type, ObjectCodec> CodecsByDocument = ObjectCodecs.ToDictionary(c => c.DocumentType);
 
+    private static readonly HashSet<string> ObjectKinds = [.. ObjectCodecs.Select(c => c.Name)];
+
+    /// <summary>Whether <paramref name="kind"/> is a map object's <c>kind</c> in the map format (ADR-166).</summary>
+    internal static bool IsObjectKind(string kind) => ObjectKinds.Contains(kind);
+
     /// <summary>A <see cref="DefaultJsonTypeInfoResolver"/> modifier: the object documents, discriminated by <c>kind</c> (<see cref="ObjectCodecs"/>).</summary>
     internal static void AddObjectTypes(JsonTypeInfo info)
     {

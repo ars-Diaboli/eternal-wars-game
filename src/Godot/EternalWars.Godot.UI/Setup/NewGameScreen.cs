@@ -16,8 +16,15 @@ namespace EternalWars.Godot.UI.Setup;
 /// <summary>
 /// A map the player can start: a name, a factory building its initial state for the chosen options, the tab it is listed on (ADR-201;
 /// <see cref="MapKinds.Of"/> for a map file) and its size, for sorting and filtering the list (ADR-204; 0 when unknown: a file that does not load).
+/// <see cref="Preview"/> is what the screen shows of the map when it is chosen (kept between choices, P27); without it, the map is built to
+/// show it.
 /// </summary>
-public sealed record ScenarioChoice(string Name, Func<GameOptions, GameState> Create, MapKind Kind = MapKind.Scenario, int Width = 0, int Height = 0);
+public sealed record ScenarioChoice(
+    string Name, Func<GameOptions, GameState> Create, MapKind Kind = MapKind.Scenario, int Width = 0, int Height = 0, Func<MapPreview>? Preview = null)
+{
+    /// <summary>The map's preview; throws as <see cref="Create"/> does for a map that does not load.</summary>
+    public MapPreview PreviewMap() => Preview is { } preview ? preview() : MapPreview.Of(Create(GameOptions.Default));
+}
 
 /// <summary>
 /// A start slot of a random map template: its player's name, whether a human may (and by default does) take it, its default team and whether its
@@ -681,10 +688,10 @@ public partial class NewGameScreen : PanelContainer
             return;
         }
 
-        GameState preview;
+        MapPreview preview;
         try
         {
-            preview = map.Create(GameOptions.Default);
+            preview = map.PreviewMap();
         }
         catch (Exception e) when (e is FormatException or IOException)
         {
@@ -692,19 +699,19 @@ public partial class NewGameScreen : PanelContainer
             return;
         }
 
-        var levels = preview.Map.Levels > 1 ? $", {preview.Map.Levels} levels" : "";
+        var levels = preview.Levels > 1 ? $", {preview.Levels} levels" : "";
         var people = preview.Players.Count(p => p.IsHuman);
-        _summary.Text = $"{preview.Map.Width}×{preview.Map.Height}{levels} · {preview.Players.Count} players, {people} played by people"
+        _summary.Text = $"{preview.Width}×{preview.Height}{levels} · {preview.Players.Count} players, {people} played by people"
                         + TeamCounts(preview.MinTeams, preview.MaxTeams);
-        _description.Text = preview.Map.Description;
-        _description.Visible = preview.Map.Description.Length > 0;
-        _difficulty.Show(preview.Rules.Difficulty ?? Difficulty.Normal); // the map's own difficulty, preselected
+        _description.Text = preview.Description;
+        _description.Visible = preview.Description.Length > 0;
+        _difficulty.Show(preview.Difficulty ?? Difficulty.Normal); // the map's own difficulty, preselected
 
         // An arena or tournament map (ADR-097, ADR-159, ADR-366): its mode said in one line, and each player played by a person (hot-seat) or
         // the computer.
-        _zoneOwners = [.. preview.Map.StartZoneOwners];
-        ShowMode(preview.Rules.Arena, preview.Rules.Tournament);
-        var everyone = preview.Rules.Arena || preview.Rules.Tournament;
+        _zoneOwners = [.. preview.StartZoneOwners];
+        ShowMode(preview.Arena, preview.Tournament);
+        var everyone = preview.Arena || preview.Tournament;
         _players.AddChild(new Label { Text = "Player" });
         _players.AddChild(new Label { Text = "Controlled by" });
         AddLanHeader();
@@ -740,7 +747,7 @@ public partial class NewGameScreen : PanelContainer
             var team = new SpinBox { MinValue = 0, MaxValue = GameState.MaxPlayers - 1, Value = player.Team.Value, Editable = !preview.TeamsLocked };
             _players.AddChild(team);
             _teams[player.Id] = team;
-            var town = TownChoice(preview, player.Id);
+            var town = TownChoice(player);
             _players.AddChild(town);
             _seatTowns[player.Id] = town;
         }
@@ -760,18 +767,16 @@ public partial class NewGameScreen : PanelContainer
     /// The player's faction (ADR-126): a choice when the map leaves it open (a random town of the player's, or a hero placeholder without a fixed
     /// town) among the factions the map lets the player take (ADR-257), else the type of its first town, or a dash.
     /// </summary>
-    private Control TownChoice(GameState preview, PlayerId player)
+    private Control TownChoice(MapPreviewPlayer player)
     {
-        var towns = preview.ObjectsOf<Town>().Where(t => t.Owner == player).OrderBy(t => t.Id.Value).ToList();
-        var open = towns.Any(t => t.IsRandom) || (towns.Count == 0 && preview.HeroesOf(player).Any(h => h.IsPlaceholder));
-        if (!open)
+        if (!player.TownOpen)
         {
-            return towns.FirstOrDefault()?.TownType is { } type ? Heraldry.Titled(type, type) : new Label { Text = "—" };
+            return player.TownType is { } type ? Heraldry.Titled(type, type) : new Label { Text = "—" };
         }
 
-        var choice = new CrestPicker { Towns = PlayerFactions.Allowed(preview.GetPlayer(player)) };
+        var choice = new CrestPicker { Towns = player.Factions };
         choice.Changed += Changed;
-        _startTowns[player.Value] = choice;
+        _startTowns[player.Id.Value] = choice;
         return choice;
     }
 

@@ -118,17 +118,38 @@ public partial class Main
         _menu.ShowInterface(_interface);
     }
 
-    /// <summary>The start of a turn goes into the two autosave slots, this turn's and the previous turn's, when <see cref="AutosaveSchedule"/> says.</summary>
-    private void Autosave()
+    /// <summary>
+    /// The start of a turn goes into the two autosave slots, this turn's and the previous turn's, when <see cref="AutosaveSchedule"/> says. The
+    /// game is read here, on the game's thread; the file is written on a task (P27), and a write that failed is said once a frame
+    /// (<see cref="ReportAutosaveFailures"/>).
+    /// </summary>
+    private void Autosave() => _autosaves.Write(_saveFolder, GameSaves.AutosaveSnapshot(_initialMap, _session, _generated, _campaign?.Record));
+
+    /// <summary>Writes the autosaves in the order they were taken, off the game's thread (P27).</summary>
+    private readonly AutosaveWriter _autosaves = new();
+
+    /// <summary>Once a frame: an autosave whose file could not be written is said on the status line, as when it was written in the frame.</summary>
+    private void ReportAutosaveFailures()
     {
-        try
+        while (_autosaves.TryTakeFailure(out var failure))
         {
-            GameSaves.Autosave(_saveFolder, _initialMap, _session, _generated, _campaign?.Record);
+            if (failure is not (IOException or UnauthorizedAccessException))
+            {
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure);
+            }
+
+            if (IsInstanceValid(_status))
+            {
+                _status.Text = $"Autosave failed: {failure.Message}";
+            }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            _status.Text = $"Autosave failed: {e.Message}";
-        }
+    }
+
+    /// <summary>The save folder once the autosaves taken so far are written: what is listed, loaded or deleted there is what the player saw last.</summary>
+    private string SettledSaveFolder()
+    {
+        _autosaves.WaitForWrites();
+        return _saveFolder;
     }
 
     // Save and load (ADR-058) ---------------------------------------------------------------------
@@ -139,7 +160,11 @@ public partial class Main
         _screens = new GameScreens(this, () => Playing);
         _screens.Build();
         _menu = _screens.Menu;
-        _menu.Bind(() => SaveItems(GameSaves.List(_saveFolder)), GameSaves.Delete);
+        _menu.Bind(() => SaveItems(GameSaves.List(SettledSaveFolder())), path =>
+        {
+            _autosaves.WaitForWrites();
+            GameSaves.Delete(path);
+        });
         _menu.SaveRequested += name => Save(name);
         _menu.LoadRequested += Load;
         _menu.MainMenuRequested += ShowMainMenu;
@@ -218,7 +243,7 @@ public partial class Main
                 Save(GameSaves.QuickSaveName);
                 return true;
             case Key.F9:
-                if (File.Exists(GameSaves.PathFor(_saveFolder, GameSaves.QuickSaveName)))
+                if (File.Exists(GameSaves.PathFor(SettledSaveFolder(), GameSaves.QuickSaveName)))
                 {
                     Load(GameSaves.PathFor(_saveFolder, GameSaves.QuickSaveName), ask: false);
                 }
@@ -280,6 +305,7 @@ public partial class Main
     /// </summary>
     private void Load(string path, bool ask)
     {
+        _autosaves.WaitForWrites();
         if (GameSaves.TryLoad(path, GameContent.All, out var error) is not { } loaded)
         {
             _menu.SetMessage($"Could not load: {error}");
@@ -295,7 +321,7 @@ public partial class Main
     /// </summary>
     private void Continue()
     {
-        if (GameSaves.LoadNewest(GameSaves.List(_saveFolder), GameContent.All, out var skipped) is not { } loaded)
+        if (GameSaves.LoadNewest(GameSaves.List(SettledSaveFolder()), GameContent.All, out var skipped) is not { } loaded)
         {
             _menu.Open();
             _menu.SetMessage($"Could not load: {SaveSlotText.Skipped(skipped)}");
@@ -334,10 +360,11 @@ public partial class Main
         var screen = new SavedGameScreen { Lan = lan };
         ShowSetup(screen, back);
         screen.BackRequested += back;
-        screen.Bind(SaveItems(GameSaves.List(_saveFolder)), loaded?.Path);
+        screen.Bind(SaveItems(GameSaves.List(SettledSaveFolder())), loaded?.Path);
         var shown = loaded;
         screen.SaveChosen += path =>
         {
+            _autosaves.WaitForWrites();
             shown = GameSaves.TryLoad(path, GameContent.All, out var error);
             if (shown is null)
             {
