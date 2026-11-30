@@ -126,7 +126,19 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
             throw new InvalidOperationException("Finish the current stroke before undo/redo.");
         }
 
-        var changed = change();
+        var position = History.Position;
+        bool changed;
+        try
+        {
+            changed = change();
+        }
+        catch when (History.Position != position)
+        {
+            // A jump that failed part of the way (UndoHistory.MoveTo) stays where it stopped: the history tells the steps that did move.
+            PublishHistory();
+            throw;
+        }
+
         if (changed)
         {
             PublishHistory();

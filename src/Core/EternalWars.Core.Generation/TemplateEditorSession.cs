@@ -788,7 +788,19 @@ public sealed class TemplateEditorSession : IUndoSession
     private bool ChangeHistory(Func<bool> change)
     {
         EndStep(); // a drag whose release never came is a step of its own, before the history moves
-        var changed = change();
+        var position = History.Position;
+        bool changed;
+        try
+        {
+            changed = change();
+        }
+        catch when (History.Position != position)
+        {
+            // A jump that failed part of the way (UndoHistory.MoveTo) stays where it stopped: the history tells the steps that did move.
+            PublishHistory();
+            throw;
+        }
+
         if (changed)
         {
             PublishHistory();
