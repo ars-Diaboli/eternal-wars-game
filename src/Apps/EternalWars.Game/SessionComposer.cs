@@ -1,0 +1,337 @@
+using EternalWars.Core.Data.Maps;
+using EternalWars.Core.Data.Records;
+using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Network;
+using EternalWars.Godot.Shared;
+using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.UI.Hud;
+using Godot;
+
+namespace EternalWars.Game;
+
+/// <summary>
+/// The game being played (ADR-452): starting a game, building its views on a session (the world, the HUD, the battle scene, the town scene and the
+/// panels over them, by their composers) and leaving it; once a frame the <see cref="GameDirector"/> runs it (ADR-222); the turn shown, the
+/// hot-seat hand-over screen (ADR-366), the autosave (ADR-058) and the result screen (ADR-057) with "Play again" (ADR-159).
+/// </summary>
+internal sealed class SessionComposer(
+    GameParts parts,
+    IGameFlow flow,
+    WorldComposer world,
+    HudComposer hud,
+    BattleComposer battle,
+    TownComposer town,
+    SettingsComposer settings,
+    SaveComposer saves,
+    NetworkComposer network,
+    ReplayComposer replays,
+    CampaignComposer campaigns)
+{
+    public void StartGame(GameState state)
+    {
+        // The map as it is now is the start of the game: saves replay from it (ADR-058).
+        var initial = MapConverter.ToDocument(state);
+        var lobby = network.TakeLobby(); // a LAN host's lobby hands its players to the game
+        parts.StopWatching();
+        network.StopNetwork(keep: null, listening: lobby is not null);
+        var session = new GameSession(state);
+        network.HostLobbyGame(session, lobby); // before the map is shown: it is drawn for this computer's colours
+        BeginGame(session, initial, resume: false);
+    }
+
+    /// <summary>
+    /// Builds the world and the HUD for a session. A new game is started here; a loaded one (<paramref name="resume"/>)
+    /// is already running, so the views are built from its state and a battle in progress is shown as it stands.
+    /// </summary>
+    public void BeginGame(GameSession session, MapDocument initialMap, bool resume)
+    {
+        network.StopNetwork(keep: session); // a load or a replay leaves a LAN game
+        parts.Game?.QueueFree();
+        var game = parts.Game = new Node3D { Name = "Game" };
+        parts.Root.AddChild(game);
+
+        parts.Screens.EnterGame();
+        parts.Session = session;
+        parts.InitialMap = initialMap;
+        var playing = parts.Playing;
+
+        // The computer players and the clock are a LAN host's; a client only shows them (ADR-198).
+        // The views and handlers below hold this game's director, not the part: a callback after LeaveGame still finds it.
+        var director = parts.Director = new GameDirector(
+            session, parts.Host is { } host ? LanSeats.Of(host) : parts.Client is { } client ? LanSeats.Of(client) : null, watching: !playing);
+        parts.Focus = new MapFocus(session, director, watching: parts.Watching);
+        var autosave = parts.Autosave = new AutosaveSchedule(session, watching: !playing);
+        parts.Menu.CanSave = playing; // a LAN client saves the host's record of the game (ADR-196)
+        var state = session.State;
+
+        var sun = world.Build(director);
+        hud.BuildHud();
+        network.BuildChat();
+        battle.Build(director);
+        town.Build(sun);
+        if (playing)
+        {
+            BuildResult(director);
+            hud.BuildTimer();
+            BuildHandOver(director);
+            if (state.Options.PlayTest is { Cheats: true })
+            {
+                hud.BuildCheats(); // a play-test's cheats (ADR-267)
+            }
+        }
+        else
+        {
+            parts.TimerPanel = null;
+            parts.HandOver = null;
+            replays.BuildBar(); // the viewer's controls; no ranking, end screen, clock or autosave (ADR-164)
+        }
+
+        settings.ApplySpeeds();
+        FollowAutosave(game, session, autosave);
+        FollowSimultaneousDays(game, session);
+        FollowTurns(game, session, director, playing);
+        world.Follow();
+
+        if (resume)
+        {
+            if (playing && !director.Resumed())
+            {
+                OpenHandOver(director);
+            }
+
+            parts.MapInput.Select(parts.Focus.FirstHeroOf(parts.Context.Viewer ?? state.CurrentPlayer.Id), focus: true);
+            parts.Battle.Restore();
+            if (playing)
+            {
+                ShowResult();
+            }
+        }
+        else
+        {
+            parts.Session.Start();
+            if (autosave.Started())
+            {
+                saves.Autosave();
+            }
+        }
+    }
+
+    /// <summary>Autosave once the command that began a turn is logged and settled (ADR-058).</summary>
+    private void FollowAutosave(Node game, GameSession session, AutosaveSchedule autosave)
+    {
+        game.SubscribeWhileInTree<TurnStarted>(session.Events, _ => autosave.TurnStarted());
+        game.SubscribeWhileInTree<CommandExecuted>(session.Events, _ =>
+        {
+            if (autosave.CommandExecuted())
+            {
+                saves.Autosave();
+            }
+        });
+    }
+
+    /// <summary>The simultaneous first week of a LAN game (ADR-197): the status line says how today is played.</summary>
+    private void FollowSimultaneousDays(Node game, GameSession session)
+    {
+        game.SubscribeWhileInTree<SimultaneousDayStarted>(session.Events, e =>
+            parts.Tell($"Day {e.Date.AbsoluteDay}: every person plays at once, each on their own computer"
+                       + (parts.Session.State.Players.Any(p => !p.IsHuman && !p.IsDefeated) ? "; the computer players after them." : ".")));
+        game.SubscribeWhileInTree<SimultaneousDaysEnded>(session.Events, e => parts.Tell($"{e.Reason} From now on the days are played turn by turn."));
+    }
+
+    /// <summary>
+    /// A turn started: the HUD's screens close and the map turns to it. The map stays with the last human here, who watches the computer heroes it
+    /// can see (ADR-090), or another computer's player; while the computer's moves are shown, the turn waits for them. The viewer keeps its own eyes
+    /// on the map (ADR-164).
+    /// </summary>
+    private void FollowTurns(Node game, GameSession session, GameDirector director, bool playing)
+    {
+        game.SubscribeWhileInTree<TurnStarted>(session.Events, e =>
+        {
+            parts.Hud.CloseScreens(); // the turn may have ended on the timer with a screen open
+            parts.Focus.TurnStarted();
+            if (!playing)
+            {
+                replays.TurnStarted();
+                return;
+            }
+
+            if (director.TurnStarted(e.Player, parts.ShowingComputerMoves))
+            {
+                world.ShowTurn(e.Player);
+            }
+            else
+            {
+                OpenHandOver(director); // a hot-seat tournament's turn waits for its person to take the screen
+            }
+        });
+    }
+
+    /// <summary>Takes the game being played down: its world, HUD and screens. Nothing runs until a new game or a load builds them again.</summary>
+    public void LeaveGame()
+    {
+        network.StopNetwork(keep: null);
+        parts.Menu.Close();
+        parts.Menu.CanSave = false;
+        parts.StopWatching();
+        if (parts.Game is null)
+        {
+            return;
+        }
+
+        parts.Game.QueueFree();
+        parts.Game = null;
+        parts.Screens.LeaveGame();
+        parts.Context = null!;
+        parts.Status = null!;
+        parts.Director = null;
+        parts.Focus = null!;
+        parts.Autosave = null;
+        parts.TimerPanel = null;
+        parts.HandOver = null;
+        parts.AutoCombat = null;
+        parts.Chat = null;
+        parts.Pause = null;
+    }
+
+    /// <summary>
+    /// Once a frame the <see cref="GameDirector"/> runs the game (ADR-222): the turn timer's clock (ADR-091), the turn the map waits to turn to,
+    /// then the computer players' turns, one a frame (ADR-059). The screens open here (the menu, the battle scene, the auto combat question) hold
+    /// the AI and the end of a turn played here; while computer heroes' moves are being shown (ADR-090), the AI, the clock and the next human
+    /// turn wait for them.
+    /// </summary>
+    public void Process(double delta)
+    {
+        if (parts.Director is not { } director)
+        {
+            return;
+        }
+
+        var showing = parts.ShowingComputerMoves;
+        if (director.RunClock(delta, showing, parts.Screens.HoldTheGame) is { } clock && parts.TimerPanel is { } timer)
+        {
+            if (clock.Warning is { } warning)
+            {
+                timer.Warn(warning);
+            }
+
+            timer.ShowTime(clock.SecondsLeft, clock.Stopped, clock.Up, delta);
+        }
+
+        if (showing)
+        {
+            return;
+        }
+
+        if (director.TakeTurnToShow() is { } player)
+        {
+            world.ShowTurn(player);
+        }
+
+        OpenHandOver(director); // a turn that waited for the computer's moves may wait for its person now
+
+        director.PlayComputer(parts.Screens.HoldTheGame);
+    }
+
+    /// <summary>
+    /// The hot-seat hand-over screen of a tournament (ADR-366) over the map, the HUD and the turn timer: the turn waiting behind it is shown once its
+    /// person takes the screen.
+    /// </summary>
+    private void BuildHandOver(GameDirector director)
+    {
+        var layer = new CanvasLayer { Name = "HandOver", Layer = 5 };
+        parts.Game!.AddChild(layer);
+        var handOver = parts.HandOver = new HandOverPanel();
+        layer.AddChild(handOver);
+        handOver.Bind(parts.Session);
+        handOver.Taken += () =>
+        {
+            if (director.TakeHandOver() is { } player)
+            {
+                world.ShowTurn(player);
+            }
+        };
+    }
+
+    /// <summary>Covers the window while a person's turn waits for them to take the screen (<see cref="GameDirector.HandOver"/>).</summary>
+    private void OpenHandOver(GameDirector director)
+    {
+        if (director.HandOver is { } player && parts.HandOver is { IsOpen: false } handOver)
+        {
+            handOver.Open(player);
+        }
+    }
+
+    /// <summary>
+    /// The result screen of a won or lost game (ADR-057). A battle that decided the game is shown to its end first.
+    /// </summary>
+    private void BuildResult(GameDirector director)
+    {
+        var layer = new CanvasLayer { Name = "Result", Layer = 3 };
+        parts.Game!.AddChild(layer);
+        var result = parts.Result = new GameResultPanel();
+        layer.AddChild(result);
+        result.Bind(saves.EnterRanking, saves.SaveReplay);
+        result.MainMenuRequested += flow.ShowMainMenu;
+        result.PlayAgainRequested += PlayAgain;
+        result.CampaignContinueRequested += campaigns.ContinueCampaign;
+        result.CampaignRetryRequested += () => campaigns.ShowCampaignIntro();
+        result.CanPlayAgain = parts.Client is null; // a LAN client's rematch is the host's to start (ADR-199)
+        result.PlaysHere = director.PlaysHere;
+
+        parts.Hud.ReportGameFlow(); // the arena's day 2, defeats, a lost last town
+        parts.Game.SubscribeWhileInTree<GameEnded>(parts.Session.Events, _ =>
+        {
+            if (!parts.Battle.IsOpen)
+            {
+                ShowResult();
+            }
+        });
+        parts.Battle.Closed += () =>
+        {
+            if (parts.Session.State.Outcome is not null)
+            {
+                ShowResult();
+            }
+        };
+    }
+
+    private void ShowResult()
+    {
+        if (parts.Session.State.Outcome is { } outcome)
+        {
+            parts.Result.Campaign = campaigns.CampaignResultOf(parts.Session.State);
+            parts.Result.ShowOutcome(parts.Session.State, outcome);
+        }
+    }
+
+    /// <summary>
+    /// "Play again" on an arena's or a tournament's result screen (ADR-159, ADR-366): the game's start map with the same players, teams, factions and
+    /// options (a tournament's length too), and a new seed, so the luck of the rematch is its own. A LAN host's rematch keeps its players: each
+    /// client gets the new game (ADR-199).
+    /// </summary>
+    private void PlayAgain()
+    {
+        var seed = (ulong)System.Random.Shared.NextInt64(); // a new game's seed, as the new-game screen draws one
+        var initialMap = parts.InitialMap;
+        var state = GameRematch.State(initialMap, parts.Session.State, GameContent.All, seed, keepControllers: parts.Host is not null);
+        if (parts.Host is { } host)
+        {
+            var session = new GameSession(state);
+            session.Start();
+            if (host.PlayAgain(session) is { IsAccepted: false, Error: var error })
+            {
+                parts.Status.Text = error ?? "";
+                return;
+            }
+
+            BeginGame(session, initialMap, resume: true);
+        }
+        else
+        {
+            StartGame(state);
+        }
+
+        parts.Status.Text = $"{parts.InitialMap.Name}: a new game, seed {seed}.";
+    }
+}

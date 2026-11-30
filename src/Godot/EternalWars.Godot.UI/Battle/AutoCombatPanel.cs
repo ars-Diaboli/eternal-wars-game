@@ -88,7 +88,7 @@ public partial class AutoCombatPanel : DimmedCenter
         _seen = battle;
 
         // Only for a player at this computer; a LAN client's view cannot preview a battle (the host keeps the random numbers, ADR-193).
-        if (_session.FollowsHost || _session.Battles.AutoCombatPlayer() is not { } player || !(_view.PlaysHere?.Invoke(player) ?? true))
+        if (_session.FollowsHost || _session.Battles.AutoCombatPlayer() is not { } player || !_view.Seats.Here(player))
         {
             return;
         }

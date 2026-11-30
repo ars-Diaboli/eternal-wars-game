@@ -295,8 +295,7 @@ public partial class Main : Node2D
             ? "No spell armed"
             : $"{spells[next].Spell.Name} ({BattleMagic.Cost(battle, active.Side, spells[next])} of {battle.ManaOf(active.Side)} mana): click a target, C for the next";
     }
-    private PlayerId? ActiveCommander() =>
-        _session.State.Battle is { ActiveUnit: { } active } ? _session.Battles.Commander(active.Side) : null;
+    private PlayerId? ActiveCommander() => _session.Battles.Seats().Commander;
 
     private void Report(CommandResult result) =>
         GetNode<Label>("Ui/Top/Status").Text = result.IsAccepted ? $"{result.Outcome}" : $"Refused: {result.Error}";

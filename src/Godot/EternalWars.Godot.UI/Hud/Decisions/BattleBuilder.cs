@@ -3,7 +3,6 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Game;
-using EternalWars.Godot.Shared.Battle;
 
 namespace EternalWars.Godot.UI.Hud.Decisions;
 
@@ -23,8 +22,8 @@ internal sealed class BattleBuilder(GameSession session, Func<PlayerId, bool> pl
             return;
         }
 
-        var commander = BattleView3D.QuickCombatOf(_session, _playsHere);
-        if (battle.Phase == BattlePhase.ChoosingWidth && battle.WidthChooser is { } side && _session.Battles.Commander(side) is { } chooser && _playsHere(chooser))
+        var seats = _session.Battles.Seats(_playsHere);
+        if (seats.WidthChooser is { } chooser)
         {
             card.Prompt = DecisionText.BattleWidth;
             foreach (var width in battle.WidthOptions)
@@ -32,8 +31,7 @@ internal sealed class BattleBuilder(GameSession session, Func<PlayerId, bool> pl
                 card.Button(width.ToString(), new ChooseBattleWidthCommand(chooser, width));
             }
         }
-        else if (new[] { BattleSide.Attacker, BattleSide.Defender }.Select(_session.Battles.Commander).OfType<PlayerId>().ToList()
-                 is { Count: > 0 } people && !people.Any(_playsHere))
+        else if (seats.People is { Count: > 0 } people && !people.Any(seats.Here))
         {
             // A LAN battle of other computers (ADR-195): its players fight it; this screen only waits. In a tournament it says nothing: the players
             // learn nothing of each other before their battle (ADR-366).
@@ -50,7 +48,7 @@ internal sealed class BattleBuilder(GameSession session, Func<PlayerId, bool> pl
             card.Prompt = DecisionText.BattleRound(battle);
         }
 
-        if (commander is { } player)
+        if (seats.QuickCombatPlayer is { } player)
         {
             card.Button(DecisionText.QuickCombat, new AutoResolveBattleCommand(player));
         }
