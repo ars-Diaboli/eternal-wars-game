@@ -1,0 +1,251 @@
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Generation;
+using Godot;
+using static EternalWars.Godot.UI.Editor.Template.TemplateEditorControls;
+
+namespace EternalWars.Godot.UI.Editor.Template;
+
+/// <summary>A generated map in the preview, and what it was generated from.</summary>
+internal sealed record PreviewedMap(MapTemplate Template, int Size, ulong Seed, EditorMap Map)
+{
+    /// <summary>" (attempt 2)" when the generator needed more than one attempt, else nothing.</summary>
+    public static string Attempt(EditorMap map) => map.Generation.Attempt == 0 ? "" : $" (attempt {map.Generation.Attempt})";
+}
+
+/// <summary>
+/// What the workers (Generate's and the batch's) hand to the main thread, each action checking it is still wanted: drained each frame by
+/// <see cref="TemplateViews"/> while one runs (worker threads calling into Godot at once is not safe).
+/// </summary>
+internal sealed class WorkerInbox(Node owner)
+{
+    private readonly ConcurrentQueue<Action> _arrived = new();
+
+    /// <summary>From any thread: runs <paramref name="action"/> on the main thread at the next frame's drain.</summary>
+    public void Post(Action action) => _arrived.Enqueue(action);
+
+    /// <summary>From the main thread: the drain runs each frame from now on, until nothing more is awaited.</summary>
+    public void Wake() => owner.SetProcess(true);
+
+    /// <summary>Runs what arrived.</summary>
+    public void Drain()
+    {
+        while (_arrived.TryDequeue(out var arrived))
+        {
+            arrived();
+        }
+    }
+}
+
+/// <summary>
+/// The template editor's Graph, Preview and Seeds tabs (ADR-274): Generate makes the map off the main thread and shows it in the Preview tab,
+/// "Open in map editor" edits it; the Seeds tab (<see cref="TemplateSeedsTab"/>) checks a batch of seeds.
+/// </summary>
+internal sealed partial class TemplateViews : TabContainer
+{
+    private const int GraphTab = 0;
+    private const int PreviewTab = 1;
+    private const int SeedsTab = 2;
+
+    private readonly ZonePictureView _preview = new()
+    {
+        Name = "PreviewMap", ShowLabels = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill,
+    };
+
+    private readonly Label _previewInfo = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly OptionButton _previewLevel = new() { Visible = false };
+    private readonly TemplateSeedsTab _seeds = new();
+
+    /// <summary>
+    /// The maps handed to the map editor: the editor's from then on, so opening one again generates a fresh copy. Weak, so a map closed in
+    /// the editor is not kept alive by the panel.
+    /// </summary>
+    private readonly ConditionalWeakTable<EditorMap, object> _handedOver = [];
+
+    private TemplateEditorSession _session = null!;
+    private TemplateEditorHost _host = null!;
+    private Func<(MapTemplate Template, int Size, ulong Seed)?> _request = null!;
+    private Action<string> _say = null!;
+    private WorkerInbox _inbox = null!;
+    private Button _open = null!;
+
+    /// <summary>The map in the preview, and what it was generated from.</summary>
+    private PreviewedMap? _shown;
+
+    /// <summary>The newest Generate: an older one finishing later is dropped.</summary>
+    private int _generation;
+
+    /// <summary>Generates whose result has not come back yet.</summary>
+    private int _pending;
+
+    public TemplateViews()
+    {
+        SizeFlagsVertical = SizeFlags.ExpandFill;
+    }
+
+    /// <summary>
+    /// The tabs, <paramref name="graph"/> (the graph with its tools) the first; <paramref name="request"/> gives the template, size and seed to
+    /// generate (null: not now, said why), <paramref name="say"/> takes what happened and <paramref name="showSeed"/> puts a batch map's seed
+    /// in the top row.
+    /// </summary>
+    public void Bind(
+        Control graph, TemplateEditorSession session, TemplateEditorHost host, Func<(MapTemplate Template, int Size, ulong Seed)?> request,
+        Action<string> say, Action<ulong> showSeed)
+    {
+        (_session, _host, _request, _say) = (session, host, request, say);
+        _inbox = new WorkerInbox(this);
+        graph.Name = "Graph";
+        AddChild(graph);
+
+        var preview = new VBoxContainer { Name = "Preview" };
+        AddChild(preview);
+        var row = new HBoxContainer();
+        preview.AddChild(row);
+        _open = ToolButton(row, "Open in map editor", "Edit this map in the map editor, as a new map", OpenPreview);
+        _open.Disabled = true;
+        _previewLevel.AddItem("Surface");
+        _previewLevel.AddItem("Underground");
+        _previewLevel.ItemSelected += level => _preview.Show(_preview.Picture, (int)level);
+        row.AddChild(_previewLevel);
+        row.AddChild(_previewInfo);
+        _previewInfo.Text = "Generate shows the map here: the zones outlined and named.";
+        preview.AddChild(_preview);
+
+        AddChild(_seeds);
+        _seeds.Bind(session, host, request, say, _inbox, showSeed, (map, picture) =>
+        {
+            ShowPreview(map, picture);
+            CurrentTab = PreviewTab;
+        });
+
+        this.WithTabIcon(GraphTab, UiIcon.Arrange);
+        this.WithTabIcon(PreviewTab, UiIcon.Generate);
+        this.WithTabIcon(SeedsTab, UiIcon.Generate);
+    }
+
+    public override void _Ready() => SetProcess(false);
+
+    /// <summary>Runs what the workers handed over; idle once no Generate and no batch runs.</summary>
+    public override void _Process(double delta)
+    {
+        _inbox.Drain();
+        if (!_seeds.Running && _pending == 0)
+        {
+            SetProcess(false);
+        }
+    }
+
+    /// <summary>The template changed: the preview and the batch say so.</summary>
+    public void ShowStale()
+    {
+        ShowPreviewInfo();
+        _seeds.ShowBatchInfo();
+    }
+
+    /// <summary>Generates the template off the main thread and shows the map in the Preview tab; a newer Generate replaces one still running.</summary>
+    public void Generate()
+    {
+        if (_request() is not var (template, size, seed))
+        {
+            return;
+        }
+
+        var run = ++_generation;
+        var content = _host.Content;
+        _pending++;
+        _inbox.Wake();
+        _say($"Generating {template.Name} {size}×{size}, seed {seed}…");
+        Task.Run(() =>
+        {
+            // Nothing may escape the task: the message would say "Generating" for ever.
+            EditorMap? map = null;
+            ZonePicture? picture = null;
+            string? failure = null;
+            try
+            {
+                map = TemplateBatch.Generate(template, size, seed, content);
+                picture = ZonePicture.Of(map);
+            }
+            catch (Exception e)
+            {
+                failure = e is ArgumentException ? e.Message : $"The generator failed: {e.Message}";
+            }
+
+            _inbox.Post(() =>
+            {
+                _pending--;
+                if (run == _generation)
+                {
+                    Generated(new PreviewedMap(template, size, seed, map!), picture, failure);
+                }
+            });
+        });
+    }
+
+    private void Generated(PreviewedMap shown, ZonePicture? picture, string? failure)
+    {
+        if (failure is not null)
+        {
+            _say(failure);
+            return;
+        }
+
+        ShowPreview(shown, picture!);
+        if (CurrentTab != SeedsTab) // not away from a batch being watched
+        {
+            CurrentTab = PreviewTab;
+        }
+
+        var problems = shown.Map.Problems.Count == 0 ? "" : $" Generator problems: {string.Join(" ", shown.Map.Problems)}";
+        _say($"Generated {shown.Template.Name} {shown.Size}×{shown.Size}, seed {shown.Seed}{PreviewedMap.Attempt(shown.Map)}: in the preview.{problems}");
+    }
+
+    private void ShowPreview(PreviewedMap shown, ZonePicture picture)
+    {
+        _shown = shown;
+        _preview.Show(picture);
+        _previewLevel.Visible = picture.Levels > 1;
+        _previewLevel.Select(0);
+        _open.Disabled = false;
+        ShowPreviewInfo();
+    }
+
+    /// <summary>What the preview shows, and whether the template changed since.</summary>
+    private void ShowPreviewInfo()
+    {
+        if (_shown is not { } shown)
+        {
+            return;
+        }
+
+        var issues = shown.Map.Issues.Count == 0 ? "" : $", {shown.Map.Issues.Count} validator issue(s)";
+        var stale = ReferenceEquals(shown.Template, _session.Template) ? "" : " The template changed since: Generate again.";
+        _previewInfo.Text = $"{shown.Template.Name} {shown.Size}×{shown.Size}, seed {shown.Seed}{PreviewedMap.Attempt(shown.Map)}{issues}.{stale}";
+    }
+
+    /// <summary>The previewed map in the map editor; one handed over already is generated again (the same seed makes the same map).</summary>
+    private void OpenPreview()
+    {
+        if (_shown is not { } shown)
+        {
+            return;
+        }
+
+        var map = shown.Map;
+        if (!_handedOver.TryAdd(map, true))
+        {
+            try
+            {
+                map = TemplateBatch.Generate(shown.Template, shown.Size, shown.Seed, _host.Content);
+            }
+            catch (ArgumentException e)
+            {
+                _say(e.Message);
+                return;
+            }
+        }
+
+        _host.Open(shown.Template, shown.Size, shown.Seed, map);
+    }
+}
