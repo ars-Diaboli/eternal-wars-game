@@ -12,7 +12,7 @@ public class ArenaFormatTests
     public void TheArenaSwitchAndCombatPlaces_RoundTrip()
     {
         var state = BlankScenario.Create(8, 6);
-        state.SetRules(state.Rules with { Arena = true });
+        state.Setup.SetRules(state.Rules with { Arena = true });
         state.AddObject(new CombatPlace(state.NextObjectId(), MapObjectCatalog.Default.Get(BuiltInMapObjects.CombatPlace), new(2, 1)));
         state.AddObject(new CombatPlace(state.NextObjectId(), MapObjectCatalog.Default.Get(BuiltInMapObjects.VerticalCombatPlace), new(5, 2)));
 

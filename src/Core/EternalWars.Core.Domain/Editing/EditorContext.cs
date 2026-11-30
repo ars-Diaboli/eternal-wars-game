@@ -27,14 +27,14 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
 
     public MapSelection Selection { get; } = new();
 
-    /// <summary>The session's selection editor, told when a thing leaves the map.</summary>
-    public SelectionEditor? Selecting { get; set; }
+    /// <summary>The kinds the session's layers hide (ADR-262): changed through <see cref="MapLayers"/>.</summary>
+    public MapLayer Hidden { get; set; }
 
-    /// <summary>The session's layers (ADR-262): what is hidden or locked cannot be selected or erased.</summary>
-    public MapLayers? Layers { get; set; }
+    /// <summary>The kinds the session's layers lock (ADR-262): changed through <see cref="MapLayers"/>.</summary>
+    public MapLayer Locked { get; set; }
 
-    /// <summary>The kinds that can be selected and erased now.</summary>
-    public MapLayer Editable => Layers?.Editable ?? MapLayer.All;
+    /// <summary>The kinds that can be selected and erased now: shown and not locked.</summary>
+    public MapLayer Editable => MapLayer.All & ~(Hidden | Locked);
 
     public void BeginStroke(string description)
     {
@@ -243,19 +243,20 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
     {
         var index = Scenario.RemoveObject(mapObject);
         Bus.Publish(new MapObjectRemoved(mapObject.Id));
-        Selecting?.Forget(mapObject.Id);
         return index;
     }
 
     /// <summary>
-    /// Puts <paramref name="to"/> in <paramref name="from"/>'s place in the object list. They have one id, so a selection of it stays
-    /// (a town retyped is still the town that was selected).
+    /// Puts <paramref name="to"/> in <paramref name="from"/>'s place in the object list, then tells of the one leaving and the other coming. They
+    /// have one id, which is on the map when <see cref="MapObjectRemoved"/> is heard, so a selection of it stays (a town retyped is still the
+    /// town that was selected, ADR-457).
     /// </summary>
     public void ReplaceObject(MapObject from, MapObject to)
     {
         var index = Scenario.RemoveObject(from);
+        Scenario.AddObject(to, index);
         Bus.Publish(new MapObjectRemoved(from.Id));
-        AddObject(to, index);
+        Bus.Publish(new MapObjectPlaced(to.Id, to.Definition.Id, to.Position));
     }
 
     /// <summary>Adds the hero at the end of the scenario's heroes, or back at <paramref name="index"/> when undoing its removal.</summary>
@@ -270,7 +271,6 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
     {
         var index = Scenario.RemoveHero(hero);
         Bus.Publish(new HeroRemoved(hero.Id));
-        Selecting?.Forget(hero.Id);
         return index;
     }
 

@@ -53,9 +53,9 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     internal void UpgradeAtHillFort(PlayerId player, MapObjectId fortId, int slot)
     {
         var hero = context.HeroAt<HillFort>(player, fortId, out var fort);
-        var stack = (Army.IsValidSlot(slot) ? hero.Army[slot] : null) ?? throw new CommandRefusedException("The slot is empty.");
-        var upgraded = HillFortRules.UpgradeOf(State.Creatures, stack.Creature)
-                       ?? throw new CommandRefusedException("Only stacks of tiers 1–3 that have an upgrade are upgraded here.");
+        CommandGuard.Refuse(ObjectShopRules.CheckUpgrade(State, hero, slot));
+        var stack = hero.Army[slot]!;
+        var upgraded = HillFortRules.UpgradeOf(State.Creatures, stack.Creature)!;
         context.Economy.Spend(player, HillFortRules.Cost(State.Creatures, stack));
 
         hero.Army.Set(slot, new CreatureStack(upgraded.Id, stack.Count));
@@ -67,12 +67,8 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     internal void BuyAtFactory(PlayerId player, MapObjectId factoryId, Battles.WarMachineSlot slot)
     {
         var hero = context.HeroAt<WarMachineFactory>(player, factoryId, out var factory);
-        if (hero.WarMachines.Contains(slot))
-        {
-            throw new CommandRefusedException($"{hero.Name} already has that machine.");
-        }
-
-        context.Economy.Spend(player, Battles.WarMachines.Cost(slot), "Not enough gold.");
+        CommandGuard.Refuse(ObjectShopRules.CheckBuyMachine(State, hero, slot));
+        context.Economy.Spend(player, Battles.WarMachines.Cost(slot));
 
         hero.AddWarMachine(slot);
         context.Events.Publish(new WarMachineBought(factory.Id, hero.Id, slot));
@@ -85,23 +81,9 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     internal void MoveGarrisonStack(PlayerId player, MapObjectId garrisonId, int slot, bool toGarrison)
     {
         var hero = context.HeroAt<MapGarrison>(player, garrisonId, out var garrison);
-        if (garrison.Owner != player)
-        {
-            throw new CommandRefusedException("Only the garrison's owner moves troops in or out.");
-        }
-
+        CommandGuard.Refuse(ObjectShopRules.CheckMoveGarrisonStack(hero, garrison, slot, toGarrison));
         var (from, to) = toGarrison ? (hero.Army, garrison.Troops) : (garrison.Troops, hero.Army);
-        var stack = (Army.IsValidSlot(slot) ? from[slot] : null) ?? throw new CommandRefusedException("The slot is empty.");
-        if (toGarrison && hero.Army.Stacks.Count() == 1)
-        {
-            throw new CommandRefusedException($"{hero.Name} must keep at least one stack.");
-        }
-
-        if (!to.CanAccept(stack.Creature))
-        {
-            throw new CommandRefusedException("There is no free slot for that stack.");
-        }
-
+        var stack = from[slot]!;
         from.Set(slot, null);
         to.TryAdd(stack);
         context.Events.Publish(ArmyChanged.Of(hero));
@@ -114,19 +96,11 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     /// </summary>
     internal void HireAtMapTavern(PlayerId player, MapObjectId tavernId, string heroId)
     {
-        context.HeroAt<MapTavern>(player, tavernId, out var tavern);
-        if (MapTavernRules.Offers(State, tavern).FirstOrDefault(h => h.Id == heroId) is not { } definition)
-        {
-            throw new CommandRefusedException($"{heroId} is not offered here this week.");
-        }
-
-        if (State.HeroLimitReached(player))
-        {
-            throw new CommandRefusedException(TavernRules.LimitRefusal(State, player));
-        }
-
-        var arrival = MapTavernRules.Arrival(State, tavern) ?? throw new CommandRefusedException("There is no free cell next to the tavern.");
-        context.Economy.Spend(player, TavernRules.HeroCost, $"A hero costs {TavernRules.HeroCost}.");
+        var visitor = context.HeroAt<MapTavern>(player, tavernId, out var tavern);
+        CommandGuard.Refuse(ObjectShopRules.CheckHire(State, visitor, tavern, heroId));
+        var definition = MapTavernRules.Offers(State, tavern).First(h => h.Id == heroId);
+        var arrival = MapTavernRules.Arrival(State, tavern)!.Value;
+        context.Economy.Spend(player, TavernRules.HeroCost);
 
         var hero = recruits.Join(player, arrival, definition, hired: true, movesToday: true); // like a hero hired in a town
         context.Events.Publish(new HeroHired(tavern.Id, hero.Id, definition.Id));
@@ -137,16 +111,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     internal void TakeLesson(PlayerId player, MapObjectId schoolId, string skill)
     {
         var hero = context.HeroAt<SkillSchool>(player, schoolId, out var school);
-        var lesson = SkillSchoolRules.LessonsOf(school, hero.Id).FirstOrDefault(l => l.Skill == skill)
-                     ?? throw new CommandRefusedException($"The {school.Definition.Name.ToLowerInvariant()} does not offer {hero.Name} that skill.");
-        switch (SkillSchoolRules.StateOf(hero, lesson))
-        {
-            case LessonState.Learned:
-                throw new CommandRefusedException($"{hero.Name} knows {BuiltInSkills.Get(skill).Name} at that level already.");
-            case LessonState.NoRoom:
-                throw new CommandRefusedException($"{hero.Name} learns at most {HeroSkills.MaxGroups} skill groups.");
-        }
-
+        CommandGuard.Refuse(ObjectShopRules.CheckLesson(State, hero, school, skill));
         context.Economy.Spend(player, SkillSchoolRules.Price);
 
         hero.Skills.Raise(skill);
@@ -157,15 +122,10 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     internal void BuyArtifact(PlayerId player, MapObjectId merchantId, int slot)
     {
         var hero = context.HeroAt<ArtifactMerchant>(player, merchantId, out var merchant);
-        var artifact = (slot >= 0 && slot < merchant.Stock.Count ? merchant.Stock[slot] : null)
-                       ?? throw new CommandRefusedException("Nothing is for sale in that slot.");
-        if (hero.Artifacts.BackpackFull)
-        {
-            throw new CommandRefusedException($"{hero.Name}'s backpack is full.");
-        }
-
+        CommandGuard.Refuse(ObjectShopRules.CheckBuyArtifact(State, hero, merchant, slot));
+        var artifact = merchant.Stock[slot]!.Value;
         var price = ArtifactMerchantRules.Price(State.Artifacts.Get(artifact));
-        context.Economy.Spend(player, price, "Not enough gold.");
+        context.Economy.Spend(player, price);
 
         merchant.Sell(slot);
         artifacts.Grant(hero, artifact, ArtifactSource.Bought);
@@ -176,17 +136,9 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     internal void RecruitAtRefugeeCamp(PlayerId player, MapObjectId campId, int count)
     {
         var hero = context.HeroAt<RefugeeCamp>(player, campId, out var camp);
-        if (camp.Creature is not { } id || count < 1 || count > camp.Available)
-        {
-            throw new CommandRefusedException($"Only {camp.Available} creatures wait here.");
-        }
-
+        CommandGuard.Refuse(ObjectShopRules.CheckRecruitRefugees(State, hero, camp, count));
+        var id = camp.Creature!.Value;
         var creature = State.Creatures.Get(id);
-        if (!hero.Army.CanAccept(id))
-        {
-            throw new CommandRefusedException($"{hero.Name} has no free slot for {creature.Name}.");
-        }
-
         context.Economy.Spend(player, creature.Cost * count);
 
         camp.Available -= count;

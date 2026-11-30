@@ -31,7 +31,7 @@ public class MapEventTests
     {
         var state = Create("......", "A.....", "......", ".....B");
         setup?.Invoke(state);
-        state.SetMapEvents(events);
+        state.Setup.SetMapEvents(events);
         return Start(state);
     }
 
@@ -196,7 +196,7 @@ public class MapEventTests
         // A question after a hero was given: where the hero stands.
         var roster = Create("......", "A.....", "......", ".....B");
         var free = roster.HeroRoster.All.First(h => roster.Heroes.All(x => x.Definition != h.Id)).Id;
-        roster.SetMapEvents(Player(new GiveHeroAction(free) { X = 3, Y = 0 }, new QuestionAction("Welcome them?", [new EventAnswer("Yes", []), new EventAnswer("No", [])])));
+        roster.Setup.SetMapEvents(Player(new GiveHeroAction(free) { X = 3, Y = 0 }, new QuestionAction("Welcome them?", [new EventAnswer("Yes", []), new EventAnswer("No", [])])));
         var given = Assert.IsType<MapEventDecision>(Start(roster).State.PendingDecision);
         Assert.Equal(new MapPosition(3, 0), given.Place);
         Assert.Contains(roster.Heroes, h => h.Definition == free && h.Position == new MapPosition(3, 0));
@@ -204,7 +204,7 @@ public class MapEventTests
         // A town event: its town.
         var state = Create(Enumerable.Repeat("....................", 10).Append("A..................B").ToArray());
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
-        state.SetMapEvents(new MapEventSet { Events = [new MapEventDefinition("fair", MapEventKind.Town, [new MessageAction("The fair is on.")]) { Towns = [town.Id.Value] }] });
+        state.Setup.SetMapEvents(new MapEventSet { Events = [new MapEventDefinition("fair", MapEventKind.Town, [new MessageAction("The fair is on.")]) { Towns = [town.Id.Value] }] });
         Assert.Equal(town.VisitPosition, Assert.IsType<MapEventDecision>(Start(state).State.PendingDecision).Place);
 
         // A hero event: none, the hero is in view.
@@ -220,7 +220,7 @@ public class MapEventTests
         var state = Create(Enumerable.Repeat("....................", 10).Append("A..................B").ToArray());
         own = AddTown(state, TownIds.Haven, 0, 0, Blue);
         neutral = AddTown(state, TownIds.Haven, 10, 0);
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events =
             [
@@ -300,7 +300,7 @@ public class MapEventTests
         var state = Create("......", "A.....", "......", ".....B");
         monster = Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 1, 1);
         (monster.Creature, monster.Count, monster.Disposition, monster.NeverFlees) = (BuiltInCreatures.Wolf, 2, GuardDisposition.Savage, true);
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Variables = new Dictionary<string, int> { ["slain"] = 0 },
             Events =
@@ -326,7 +326,7 @@ public class MapEventTests
     public void Events_RoundTripThroughTheMapFormat_AndReplayExactly()
     {
         var state = Create("......", "A.....", "......", ".....B");
-        state.SetMapEvents(HeroEvent(
+        state.Setup.SetMapEvents(HeroEvent(
             new SetVariableAction("roll", VariableOp.Set, new RandomExpr(1, 6)),
             new QuestionAction("Take the chest?", [
                 new EventAnswer("Yes", [new ResourceAction(ResourceType.Gold, new ArithmeticExpr(ArithmeticOp.Multiply, new VariableExpr("roll"), N(100)))]),
@@ -354,10 +354,10 @@ public class MapEventTests
     public void EventsThatDoNotFitTheMap_AreRefused()
     {
         var state = Create("..#...", "A.....");
-        Assert.Throws<ArgumentException>(() => state.SetMapEvents(HeroEvent(new SetVariableAction("unknown", VariableOp.Set, N(1)))));
-        Assert.Throws<ArgumentException>(() => state.SetMapEvents(HeroEvent() with { Cells = [new EventCell(2, 0, 0, "cell")] }));
-        Assert.Throws<ArgumentException>(() => state.SetMapEvents(HeroEvent(new QuestionAction("Only one?", [new EventAnswer("Yes", [])]))));
-        Assert.Throws<ArgumentException>(() => state.SetMapEvents(HeroEvent(new SkillAction("no-such-skill", SkillLevel.Basic))));
+        Assert.Throws<ArgumentException>(() => state.Setup.SetMapEvents(HeroEvent(new SetVariableAction("unknown", VariableOp.Set, N(1)))));
+        Assert.Throws<ArgumentException>(() => state.Setup.SetMapEvents(HeroEvent() with { Cells = [new EventCell(2, 0, 0, "cell")] }));
+        Assert.Throws<ArgumentException>(() => state.Setup.SetMapEvents(HeroEvent(new QuestionAction("Only one?", [new EventAnswer("Yes", [])]))));
+        Assert.Throws<ArgumentException>(() => state.Setup.SetMapEvents(HeroEvent(new SkillAction("no-such-skill", SkillLevel.Basic))));
 
         var map = MapConverter.ToDocument(state) with { Events = HeroEvent(new EnableEventAction("missing", true)) };
         Assert.Throws<FormatException>(() => MapConverter.ToGameState(map));

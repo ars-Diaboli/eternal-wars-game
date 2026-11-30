@@ -4,7 +4,6 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
-using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
@@ -23,15 +22,12 @@ namespace EternalWars.Core.Domain.MapEvents;
 /// is (the session calls it after every command). A disabled event is skipped when its turn comes.
 /// </summary>
 public sealed class MapEventService(
-    GameState state, IEventPublisher events, Visibility.IFogRevealer fog, EconomyService economy, ProgressionService progression, ArtifactService artifacts, BattleService battles,
-    TownVisitService towns, HeroRecruitment recruits)
+    ObjectInteractionContext context, ProgressionService progression, ArtifactService artifacts, BattleService battles, TownVisitService towns,
+    HeroRecruitment recruits)
     : IEventHandler<BattleStarted>, IEventHandler<BattleEnded>, IEventHandler<ObjectOwnerChanged>, Turns.ITurnPhaseParticipant
 {
     /// <summary>The town's buildings an event builds (<see cref="BuildAction"/>).</summary>
-    internal TownConstruction Construction { get; } = new(state, events, towns);
-
-    /// <summary>The messages, questions and army choices an event asks, and the objects it removes.</summary>
-    internal DecisionSteps Steps { get; } = new(state, events);
+    internal TownConstruction Construction { get; } = new(context.State, context.Events, towns);
 
     /// <summary>The most morale or luck an event gives or takes (HoMM3's ±3).</summary>
     public const int MaxMoraleOrLuck = 3;
@@ -46,16 +42,14 @@ public sealed class MapEventService(
     public const int MaxActionsPerRun = 100_000;
 
     /// <summary>The events' state, the running ones too (<see cref="MapEventState.Runs"/>): the service keeps none of its own.</summary>
-    internal MapEventState Data => state.MapEvents;
+    internal MapEventState Data => State.MapEvents;
 
-    /// <summary>The game the events run in; it and the services below are what the action handlers work with (<see cref="MapEventActionContext"/>).</summary>
-    internal GameState State => state;
-
-    internal IEventPublisher Events => events;
-
-    internal Visibility.IFogRevealer Fog => fog;
-
-    internal EconomyService Economy => economy;
+    /// <summary>
+    /// What the map object services share (ADR-457): the game the events run in, the publisher, the economy, the fog and the decision steps (the
+    /// messages, questions and army choices an event asks, and the objects it removes). It and the services below are what the action handlers
+    /// work with (<see cref="MapEventActionContext"/>).
+    /// </summary>
+    internal ObjectInteractionContext Objects => context;
 
     internal ProgressionService Progression => progression;
 
@@ -65,6 +59,12 @@ public sealed class MapEventService(
 
     internal HeroRecruitment Recruits => recruits;
 
+    private GameState State => context.State;
+
+    private IEventPublisher Events => context.Events;
+
+    private DecisionSteps Steps => context.Steps;
+
     /// <summary>Whether an event is running or waiting to run.</summary>
     public bool IsBusy => Data.Current is not null || Data.Runs.Count > 0;
 
@@ -72,7 +72,7 @@ public sealed class MapEventService(
     /// The question waiting for an answer with what each answer does, so a computer player can weigh them (EVT-6 a); null when no question waits.
     /// </summary>
     public MapEventQuestion? PendingQuestion =>
-        Data.Current is { Waiting: MapEventWaiting.Decision, Answers: { } answers } run && state.PendingDecision is MapEventDecision { IsQuestion: true }
+        Data.Current is { Waiting: MapEventWaiting.Decision, Answers: { } answers } run && State.PendingDecision is MapEventDecision { IsQuestion: true }
             ? new MapEventQuestion(answers, run.Player, run.Hero, run.Town)
             : null;
 
@@ -140,21 +140,21 @@ public sealed class MapEventService(
     void Turns.ITurnPhaseParticipant.OpenTurn(PlayerId player) => StartTurn(player);
 
     /// <summary>
-    /// A hero visits a quest object (EVT-5): a Seer's Hut it entered, a Quest Guard it bumped into, a Quest Gate it may not pass, or a gate it
+    /// A hero visits a quest object (EVT-5), the visit rule of <see cref="QuestSite"/> (<see cref="MapObjectInteractionService.Visit"/>, which has
+    /// published <see cref="MapObjectVisited"/>): a Seer's Hut it entered, a Quest Guard it bumped into, a Quest Gate it may not pass, or a gate it
     /// walks through. Not meeting the stage shows its proposal (later visits: its progress) and writes the player's quest log; meeting it asks
     /// whether to complete it (a computer player takes the first answer). A gate's passage only marks the quest done in the log.
     /// </summary>
     internal void VisitQuest(Hero hero, QuestSite site)
     {
-        events.Publish(new MapObjectVisited(hero.Id, site.Id));
-        if (QuestRules.Current(state, site) is not var (quest, stage))
+        if (QuestRules.Current(State, site) is not var (quest, stage))
         {
-            events.Publish(new MapObjectFoundEmpty(hero.Id, site.Id));
+            Events.Publish(new MapObjectFoundEmpty(hero.Id, site.Id));
             return;
         }
 
         var seen = Data.QuestLog(hero.Owner).Any(e => e.Site == site.Id && e.Stage == site.Stage);
-        var met = MapEventEvaluator.Test(state, new EventScope(hero.Owner, hero, null), stage.Requirement);
+        var met = MapEventEvaluator.Test(State, new EventScope(hero.Owner, hero, null), stage.Requirement);
         if (site.Kind == MapObjectKind.QuestGate && met)
         {
             WriteLog(hero.Owner, new QuestLogEntry(site.Id, quest.Name, site.Stage, Done: true));
@@ -175,12 +175,12 @@ public sealed class MapEventService(
     {
         if (Data.SetQuestLog(player, entry))
         {
-            events.Publish(new QuestLogChanged(player));
+            Events.Publish(new QuestLogChanged(player));
         }
     }
 
     private IEnumerable<Town> TownsOf(MapEventDefinition definition) =>
-        definition.Towns.Select(id => state.FindObject(new MapObjectId(id))).OfType<Town>();
+        definition.Towns.Select(id => State.FindObject(new MapObjectId(id))).OfType<Town>();
 
     // Running -------------------------------------------------------------------------------------------------------
 
@@ -192,7 +192,7 @@ public sealed class MapEventService(
     {
         // Level-ups are offered here only after an event ran, so games without events take their turns exactly as before.
         var ran = false;
-        while (state.PendingDecision is null && state.Battle is null && !state.IsOver && state.ScriptedEnd is null)
+        while (State.PendingDecision is null && State.Battle is null && !State.IsOver && State.ScriptedEnd is null)
         {
             ran |= Data.Current is not null || Data.Runs.Count > 0;
             if (Data.Current is null)
@@ -208,7 +208,7 @@ public sealed class MapEventService(
                 }
 
                 Data.Current = next;
-                events.Publish(new MapEventRan(next.Event.Name, next.Event.Kind, next.Player, next.Hero, next.Town));
+                Events.Publish(new MapEventRan(next.Event.Name, next.Event.Kind, next.Player, next.Hero, next.Town));
             }
 
             var run = Data.Current;
@@ -235,7 +235,7 @@ public sealed class MapEventService(
             }
         }
 
-        if (ran && !IsBusy && state.PendingDecision is null && state.Battle is null)
+        if (ran && !IsBusy && State.PendingDecision is null && State.Battle is null)
         {
             progression.OfferNext();
         }
@@ -244,8 +244,8 @@ public sealed class MapEventService(
     /// <summary>Runs the actions until the event ends, waits, or something else becomes pending.</summary>
     private void Continue(MapEventRun run)
     {
-        while (run.Waiting == MapEventWaiting.None && run.Frames.Count > 0 && state.PendingDecision is null && state.Battle is null && !state.IsOver
-               && state.ScriptedEnd is null)
+        while (run.Waiting == MapEventWaiting.None && run.Frames.Count > 0 && State.PendingDecision is null && State.Battle is null && !State.IsOver
+               && State.ScriptedEnd is null)
         {
             var frame = run.Frames.Peek();
             if (frame.Next >= frame.Actions.Count)
@@ -327,11 +327,11 @@ public sealed class MapEventService(
             throw new CommandRefusedException($"Keep one to {Army.SlotCount} different stacks of the {decision.Stacks.Count}.");
         }
 
-        var hero = state.GetHero(decision.Hero);
+        var hero = State.GetHero(decision.Hero);
         run.Waiting = MapEventWaiting.None;
         Steps.Resolve(decision);
         Refill(hero.Army, keep.Select(i => decision.Stacks[i]));
-        events.Publish(ArmyChanged.Of(hero));
+        Events.Publish(ArmyChanged.Of(hero));
         Pump();
     }
 
@@ -345,7 +345,7 @@ public sealed class MapEventService(
     private bool Apply(MapEventRun run, EventAction action)
     {
         var hero = HeroOf(run);
-        var town = run.Town is { } townId ? state.FindObject(townId) as Town : null;
+        var town = run.Town is { } townId ? State.FindObject(townId) as Town : null;
         return MapEventActionHandlers.For(action).Apply(new MapEventActionContext(this, run, hero, town), action);
     }
 
@@ -369,7 +369,7 @@ public sealed class MapEventService(
             }
         }
 
-        return run.Place ?? (run.Town is { } id && state.FindObject(id) is Town town ? town.VisitPosition : null);
+        return run.Place ?? (run.Town is { } id && State.FindObject(id) is Town town ? town.VisitPosition : null);
     }
 
     internal void Ask(MapEventRun run, PendingDecision decision)
@@ -395,11 +395,11 @@ public sealed class MapEventService(
 
     // Expressions and conditions ------------------------------------------------------------------------------------
 
-    internal Hero? HeroOf(MapEventRun run) => run.Hero is { } id ? state.MapHero(id) : null;
+    internal Hero? HeroOf(MapEventRun run) => run.Hero is { } id ? State.MapHero(id) : null;
 
-    internal int Evaluate(MapEventRun run, EventExpr expr) => MapEventEvaluator.Evaluate(state, Scope(run), expr);
+    internal int Evaluate(MapEventRun run, EventExpr expr) => MapEventEvaluator.Evaluate(State, Scope(run), expr);
 
-    internal bool Test(MapEventRun run, EventCondition condition) => MapEventEvaluator.Test(state, Scope(run), condition);
+    internal bool Test(MapEventRun run, EventCondition condition) => MapEventEvaluator.Test(State, Scope(run), condition);
 
     private EventScope Scope(MapEventRun run) => new(run.Player, HeroOf(run), run.Town);
 
@@ -451,12 +451,12 @@ public sealed class MapEventService(
     /// </summary>
     public void Handle(ObjectOwnerChanged @event)
     {
-        if (!state.IsStarted || @event.Current is not { } owner || state.FindObject(@event.Object) is not Town town)
+        if (!State.IsStarted || @event.Current is not { } owner || State.FindObject(@event.Object) is not Town town)
         {
             return;
         }
 
-        var hero = state.Heroes.FirstOrDefault(h => h.Owner == owner && h.Position == town.VisitPosition)?.Id;
+        var hero = State.Heroes.FirstOrDefault(h => h.Owner == owner && h.Position == town.VisitPosition)?.Id;
         foreach (var definition in Data.Set.Events.Where(e => e.Kind == MapEventKind.Captured && e.Towns.Contains(town.Id.Value)))
         {
             Data.Runs.Enqueue(new MapEventRun(definition, owner, hero, town.Id, null, startOfTurn: false));
@@ -464,7 +464,7 @@ public sealed class MapEventService(
     }
 
     private PlayerId? OwnerOf(HeroId? hero) =>
-        hero is { } id && state.Heroes.Concat(state.GarrisonHeroes).FirstOrDefault(h => h.Id == id) is { } found ? found.Owner : null;
+        hero is { } id && State.Heroes.Concat(State.GarrisonHeroes).FirstOrDefault(h => h.Id == id) is { } found ? found.Owner : null;
 
     /// <summary>The last step of a quest stage's completion: the quest object moves on (not map data, so no map can hold it).</summary>
     internal sealed record AdvanceQuestAction(MapObjectId Site, int Stage) : EventAction;

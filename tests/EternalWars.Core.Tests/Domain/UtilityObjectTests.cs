@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
@@ -92,6 +93,24 @@ public class UtilityObjectTests
         Assert.False(session.Execute(new UpgradeAtHillFortCommand(Blue, fort.Id, 0)).IsAccepted); // already upgraded
         session.Step(A, Direction.South);
         Assert.False(session.Execute(new UpgradeAtHillFortCommand(Blue, fort.Id, 0)).IsAccepted); // not standing there
+    }
+
+    [Fact]
+    public void TheHillFortsPrice_IsOneAndAHalfTheDifference_RoundedUpPerResource_ForEveryShippedCreature()
+    {
+        var creatures = CreatureCatalog.Default;
+        foreach (var creature in creatures.All.Where(c => HillFortRules.UpgradeOf(creatures, c.Id) is not null))
+        {
+            foreach (var count in new[] { 1, 2, 3, 7 })
+            {
+                var difference = (HillFortRules.UpgradeOf(creatures, creature.Id)!.Cost - creature.Cost) * count;
+                var cost = HillFortRules.Cost(creatures, new CreatureStack(creature.Id, count));
+                Assert.Equal((int)Math.Ceiling(difference.Gold * 1.5), cost.Gold);
+                Assert.Equal((int)Math.Ceiling(difference.Crystal * 1.5), cost.Crystal);
+                Assert.Equal((int)Math.Ceiling(difference.Mercury * 1.5), cost.Mercury);
+                Assert.Equal((int)Math.Ceiling(difference.Sulfur * 1.5), cost.Sulfur);
+            }
+        }
     }
 
     [Fact]
@@ -204,7 +223,7 @@ public class UtilityObjectTests
     public void APrison_KeepsItsPrisoner_WhileThePlayerHasAllTheHeroesItMay()
     {
         var state = World();
-        state.SetRules(ScenarioRules.Default with { MaxHeroes = 2 }); // Blue has A and C
+        state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = 2 }); // Blue has A and C
         var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 2, 1);
         var session = Start(state);
         var refused = new List<MapObjectRefused>();

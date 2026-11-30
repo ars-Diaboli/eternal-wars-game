@@ -48,7 +48,7 @@ public sealed class MapPropertiesEditor
             : "Edit victory and defeat conditions";
         _context.Edit(what, () => Scenario.Rules, value =>
         {
-            Scenario.SetRules(value);
+            Scenario.Setup.SetRules(value);
             _context.Publish(new ScenarioRulesChanged());
         }, rules);
         return EditResult.Ok;
@@ -86,7 +86,7 @@ public sealed class MapPropertiesEditor
                 var id = player.Id;
                 _context.Edit($"Set hero limit of {player.Name}", () => Scenario.GetPlayer(id).MaxHeroes, value =>
                 {
-                    Scenario.SetHeroLimit(id, value);
+                    Scenario.Setup.SetHeroLimit(id, value);
                     _context.Publish(new PlayerSlotsChanged());
                 }, null);
             }
@@ -123,7 +123,7 @@ public sealed class MapPropertiesEditor
 
         _context.Edit(position is null ? "Remove the Grail" : "Bury the Grail", () => Scenario.Grail.Position, value =>
         {
-            Scenario.SetGrail(value);
+            Scenario.Setup.SetGrail(value);
             _context.Publish(new GrailMoved(value));
         }, position);
         return EditResult.Ok;

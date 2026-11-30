@@ -42,13 +42,13 @@ public sealed class MapLayers
     internal MapLayers(EditorContext context, SelectionEditor selecting) => (_context, _selecting) = (context, selecting);
 
     /// <summary>The kinds that are not drawn.</summary>
-    public MapLayer Hidden { get; private set; }
+    public MapLayer Hidden => _context.Hidden;
 
     /// <summary>The kinds that are drawn but cannot be selected or erased.</summary>
-    public MapLayer Locked { get; private set; }
+    public MapLayer Locked => _context.Locked;
 
     /// <summary>The kinds that can be selected and erased: shown and not locked.</summary>
-    public MapLayer Editable => MapLayer.All & ~(Hidden | Locked);
+    public MapLayer Editable => _context.Editable;
 
     /// <summary>Whether every kind in <paramref name="layer"/> is shown.</summary>
     public bool IsShown(MapLayer layer) => (Hidden & layer) == 0;
@@ -90,7 +90,7 @@ public sealed class MapLayers
             return false;
         }
 
-        (Hidden, Locked) = (hidden, locked);
+        (_context.Hidden, _context.Locked) = (hidden, locked);
         _selecting.KeepEditable(); // what can no longer be selected leaves the selection, before anyone hears of the change
         _context.Publish(new MapLayersChanged(Hidden, Locked));
         return true;

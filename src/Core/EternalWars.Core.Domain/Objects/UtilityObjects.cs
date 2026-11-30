@@ -36,9 +36,16 @@ public sealed class Scenery(MapObjectId id, MapObjectDefinition definition, MapP
 {
     /// <summary>
     /// How the piece lies: its cells are the definition's footprint mirrored and turned, from <see cref="MapObject.Position"/> as their
-    /// box's top-left tile. Set only while the object is off the game's cell index (the editor's turn takes it out and puts it back).
+    /// box's top-left tile. It changes only through the game's map index, with the piece's cells (<see cref="MapObject.Relocate"/>, ADR-451).
     /// </summary>
-    public Orientation Orientation { get; internal set; } = orientation;
+    public Orientation Orientation { get; private set; } = orientation;
+
+    /// <inheritdoc/>
+    internal override void Relocate(MapPosition position, Orientation? orientation, MapIndex index)
+    {
+        base.Relocate(position, orientation, index);
+        Orientation = orientation ?? Orientation;
+    }
 
     /// <inheritdoc/>
     public override Footprint Footprint => Definition.Footprint.Oriented(Orientation);
@@ -126,13 +133,16 @@ public static class HillFortRules
     /// <summary>Tiers a hill fort upgrades; tiers 4 and 5 only in towns.</summary>
     public const int MaxTier = 3;
 
+    /// <summary>What an upgrade costs at a hill fort, in per cent of the price difference (<see cref="Cost"/>).</summary>
+    public const int CostPercent = 150;
+
     /// <summary>The creature a stack becomes at a hill fort, or null when it cannot be upgraded there.</summary>
     public static CreatureDefinition? UpgradeOf(CreatureCatalog creatures, Common.CreatureId creature) =>
         creatures.TryGet(creature, out var line) && line.Tier <= MaxTier && line.UpgradesTo is { } upgrade && creatures.TryGet(upgrade, out var upgraded)
             ? upgraded
             : null;
 
-    /// <summary>150 % of the price difference, rounded up per resource.</summary>
+    /// <summary><see cref="CostPercent"/> (150 %) of the price difference, rounded up per resource.</summary>
     public static ResourceSet Cost(CreatureCatalog creatures, CreatureStack stack)
     {
         var upgraded = UpgradeOf(creatures, stack.Creature) ?? throw new ArgumentException($"{stack.Creature} cannot be upgraded at a hill fort.", nameof(stack));
@@ -140,7 +150,7 @@ public static class HillFortRules
         return new ResourceSet(
             Up(difference.Gold), Up(difference.Lumber), Up(difference.Ore), Up(difference.Crystal), Up(difference.Mercury), Up(difference.Sulfur));
 
-        static int Up(int value) => ((value * 3) + 1) / 2;
+        static int Up(int value) => ((value * CostPercent) + 99) / 100;
     }
 }
 

@@ -179,7 +179,7 @@ public class LivePlayTests
     public void TheComputer_DoesNotTakeOverTheLastPersonOrAComputerPlayer()
     {
         var state = Create("A...B");
-        state.AssignControllers(new Dictionary<PlayerId, bool> { [Red] = false });
+        state.Setup.AssignControllers(new Dictionary<PlayerId, bool> { [Red] = false });
         var session = new GameSession(state);
         session.Start();
 

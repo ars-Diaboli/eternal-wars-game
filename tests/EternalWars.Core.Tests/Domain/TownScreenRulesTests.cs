@@ -454,7 +454,7 @@ public class TownScreenRulesTests
     public void Rumours_TheMapsOwnRumoursComeFirst()
     {
         var (state, _) = Haven();
-        state.SetRules(state.Rules with { Rumours = ["The bridge is out."] });
+        state.Setup.SetRules(state.Rules with { Rumours = ["The bridge is out."] });
         Start(state);
 
         Assert.Equal("The bridge is out.", TavernRules.Rumour(state, Blue));

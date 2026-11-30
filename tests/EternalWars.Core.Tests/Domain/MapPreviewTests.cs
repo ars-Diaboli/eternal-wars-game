@@ -13,7 +13,7 @@ public class MapPreviewTests
     public void APreview_ShowsTheMapAndItsPlayersAsLoaded()
     {
         var state = TownsScenario.Create();
-        state.SetTeamCounts(2, 2);
+        state.Setup.SetTeamCounts(2, 2);
 
         var preview = MapPreview.Of(state);
 

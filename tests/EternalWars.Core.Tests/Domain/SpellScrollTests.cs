@@ -144,7 +144,7 @@ public class SpellScrollTests
         var levelOne = SpellCatalog.Default.All.Where(s => s.Level == 1).Select(s => s.Id).Order().ToList();
         var kept = levelOne[0];
         var state = Create(Map);
-        state.SetRules(state.Rules with { Bans = levelOne.Skip(1).Aggregate(MapBans.None, (b, id) => b.With(MapBanKind.Spell, id.Value, banned: true)) });
+        state.Setup.SetRules(state.Rules with { Bans = levelOne.Skip(1).Aggregate(MapBans.None, (b, id) => b.With(MapBanKind.Spell, id.Value, banned: true)) });
         var session = Start(state);
 
         var drawn = Enumerable.Range(0, 2000).Select(_ => session.Artifacts.Draw(ArtifactTier.Minor)!.Value).ToList();
@@ -178,7 +178,7 @@ public class SpellScrollTests
     public void AGivenBlankScroll_ArrivesWritten()
     {
         var state = Create(Map);
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events = [new MapEventDefinition("gift", MapEventKind.Hero, [new ArtifactAction(Scroll(2))])],
             Cells = [new EventCell(1, 0, 0, "gift")],

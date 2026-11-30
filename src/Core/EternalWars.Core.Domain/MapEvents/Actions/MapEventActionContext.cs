@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 
@@ -19,9 +20,12 @@ internal sealed class MapEventActionContext(MapEventService service, MapEventRun
 
     public Town? Town { get; } = town;
 
-    public GameState State => Service.State;
+    /// <summary>What the map object services share: the state, the publisher, the economy, the fog and the decision steps (ADR-457).</summary>
+    public ObjectInteractionContext Objects => Service.Objects;
 
-    public IEventPublisher Events => Service.Events;
+    public GameState State => Objects.State;
+
+    public IEventPublisher Events => Objects.Events;
 
     /// <summary>The events' state (<see cref="GameState.MapEvents"/>).</summary>
     public MapEventState Data => Service.Data;

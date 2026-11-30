@@ -50,6 +50,7 @@ $turnStartMap = Join-Path $PSScriptRoot 'smoke/turn-start.ewmap.json'
 $placeholdersMap = Join-Path $PSScriptRoot 'smoke/placeholders.ewmap.json'
 $uniqueMap = Join-Path $PSScriptRoot 'smoke/unique-buildings.ewmap.json'
 $sitesMap = Join-Path $PSScriptRoot 'smoke/sites.ewmap.json'
+$servicesMap = Join-Path $PSScriptRoot 'smoke/services.ewmap.json'
 $gatesMap = Join-Path $PSScriptRoot 'smoke/gates.ewmap.json'
 $grailMap = Join-Path $PSScriptRoot 'smoke/grail.ewmap.json'
 $magicMap = Join-Path $PSScriptRoot 'smoke/magic.ewmap.json'
@@ -109,6 +110,13 @@ $scenarios = @(
     # Step next to a savage monster: the 3D battle scene opens; wait, defend, a click on the field, quick combat, leave.
     @{ Name = 'game-battle-3d'; App = 'EternalWars.Game'; Frames = 80; Map = $battleMap
        Input = '3:key:Enter;10:key:Right;30:key:W;40:key:D;48:click:960,600;58:key:Q;68:key:Enter' },
+    # The battle camera's zoom: the step into the monster opens the battle; the wheel zooms in to its nearest, then out to its farthest.
+    @{ Name = 'game-battle-zoom'; App = 'EternalWars.Game'; Frames = 50; Map = $battleMap
+       Input = '3:key:Enter;10:key:Right;28:wheel:up,6,960,600;36:wheel:down,12,960,600;44:wheel:up,2,960,600' },
+    # The adventure map's camera (ADR-022) on Ember March: E held turns it to its 45° stop, the wheel zooms in, W and A pan by the turned view,
+    # the wheel zooms out to its farthest, S and D pan (Q opens the quest log in the game, so only E turns here).
+    @{ Name = 'game-map-camera'; App = 'EternalWars.Game'; Frames = 125; Map = $emberMap
+       Input = '3:key:Enter;10:hold:E,36;50:wheel:up,4,960,520;56:hold:W,12;70:hold:A,10;84:wheel:down,30,960,520;96:hold:S,10;110:hold:D,8' },
     # Auto combat (ADR-090): the menu sets "Ask before each battle", the step into the monster asks, Auto combat shows the outcome, Accept
     # returns to the map without a second result screen. The question waits until the imps' first moves have played.
     @{ Name = 'game-auto-combat'; App = 'EternalWars.Game'; Frames = 85; Map = $battleMap
@@ -415,6 +423,11 @@ $scenarios = @(
        Input = '3:key:Enter;8:press:Ulric;12:key:Up;24:key:Escape;28:press:Wenda;32:key:Up;44:key:Escape;48:press:Lior;52:key:Up;62:press:+2 Attack;68:press:Pella;72:key:Up;82:press:Open;90:key:Escape;94:press:Hagan;98:key:Up;108:rclick:800,430;112:key:Escape;114:rclick:640,477;118:key:Escape;120:press:Leave;124:press:Sefra;128:key:Up;138:press:A cave;144:press:Mortis;148:key:Up;158:key:Escape;160:press:Bram;164:key:Up;176:key:Escape;180:press:End turn;184:key:Enter;188:press:Corin;192:key:Up;204:key:Escape;208:press:Tamsin;212:key:Up;224:press:Buy' },
     # The Grail (ADR-140): Obelisa visits the obelisk (notice), P opens the puzzle map and closes it; Spade digs (an empty hole), Digby digs up the
     # Grail; two turns later Digby carries it into Castlebridge (the Grail building's notice).
+    # Object services and questions the map sites leave out (ADR-068, ADR-070, ADR-242, ADR-453): each hero steps north onto its object: the Hill
+    # Fort's upgrades, the War Machine Factory, the map Tavern, an own Garrison, a Treasure Chest (Gold), a crystal vein's offer (Leave), then a
+    # map event's two-line dialogue (Next, OK) that gives a full army paladins (the stacks to keep, Keep).
+    @{ Name = 'game-object-services'; App = 'EternalWars.Game'; Frames = 172; Map = $servicesMap
+       Input = '3:key:Enter;8:press:Fortis;12:key:Up;24:key:Escape;28:press:Mechan;32:key:Up;44:key:Escape;48:press:Tavo;52:key:Up;64:key:Escape;68:press:Gart;72:key:Up;84:key:Escape;88:press:Chester;92:key:Up;104:press:Gold;108:press:Delve;112:key:Up;124:press:Leave;128:press:Herald;132:key:Up;144:press:Next;150:press:OK;160:press:Keep' },
     @{ Name = 'game-grail'; App = 'EternalWars.Game'; Frames = 100; Map = $grailMap
        Input = '3:key:Enter;8:press:Obelisa;12:key:Up;24:key:P;34:key:P;38:press:Spade;42:key:G;50:press:Digby;54:key:G;62:press:End turn;66:key:Enter;68:press:End turn;72:key:Enter;76:press:Digby;80:key:Up' },
     # Magic (ADR-110, ADR-121, ADR-122, ADR-123): Magus enters the guild town (fixed guild spells), the hero screen with ranks and the Assemble

@@ -29,7 +29,7 @@ public class CampaignVariableTests
     {
         var carried = new Dictionary<string, int> { ["deeds"] = 40, ["plain"] = 99, ["unknown"] = 1 };
         var state = Create(new GameOptions { CampaignVariables = carried }, Rows);
-        state.SetMapEvents(Events());
+        state.Setup.SetMapEvents(Events());
 
         Assert.Equal(40, state.MapEvents.Variable("deeds"));
         Assert.Equal(3, state.MapEvents.Variable("other")); // taken, but nothing carried for it
@@ -41,7 +41,7 @@ public class CampaignVariableTests
     public void WithoutACampaign_EveryVariableStartsWithItsOwnValue()
     {
         var state = Create(Rows);
-        state.SetMapEvents(Events());
+        state.Setup.SetMapEvents(Events());
 
         Assert.Equal(10, state.MapEvents.Variable("deeds"));
     }
@@ -50,7 +50,7 @@ public class CampaignVariableTests
     public void KeptVariables_AreWhatTheCampaignCarriesOn_WithTheirCurrentValues()
     {
         var state = Create(new GameOptions { CampaignVariables = new Dictionary<string, int> { ["deeds"] = 40 } }, Rows);
-        state.SetMapEvents(Events());
+        state.Setup.SetMapEvents(Events());
         Start(state);
 
         Assert.Equal(new Dictionary<string, int> { ["deeds"] = 41 }, state.MapEvents.CampaignVariables);
@@ -60,7 +60,7 @@ public class CampaignVariableTests
     public void TheMarks_AreSavedInTheMap_AndTheCarriedValuesInTheRecord()
     {
         var state = Create(Rows);
-        state.SetMapEvents(Events());
+        state.Setup.SetMapEvents(Events());
         var document = MapSerializer.Deserialize(TestFormat.Save(state));
         Assert.Equal(MapDocument.CurrentFormatVersion, document.FormatVersion);
         Assert.Equal(["deeds"], document.Events!.KeptVariables);
@@ -111,7 +111,7 @@ public class CampaignVariableTests
     public void AnOlderMap_LoadsWithoutCampaignVariables()
     {
         var state = Create(Rows);
-        state.SetMapEvents(new MapEventSet { Variables = new Dictionary<string, int> { ["x"] = 1 } });
+        state.Setup.SetMapEvents(new MapEventSet { Variables = new Dictionary<string, int> { ["x"] = 1 } });
         var json = MapSerializer.Serialize(MapConverter.ToDocument(state) with { FormatVersion = 33 });
 
         var loaded = TestFormat.Load(json);
@@ -124,7 +124,7 @@ public class CampaignVariableTests
     public void ARecordWithoutCarriedValues_StillReplays()
     {
         var state = Create(Rows);
-        state.SetMapEvents(Events());
+        state.Setup.SetMapEvents(Events());
         var document = MapConverter.ToDocument(state);
         var session = new GameSession(MapConverter.ToGameState(document));
         session.Start();

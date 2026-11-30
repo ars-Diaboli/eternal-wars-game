@@ -20,6 +20,7 @@ public sealed class BattleService
     /// <summary>Experience for defeating (not merely routing) an enemy hero.</summary>
     public const int HeroDefeatExperience = BattleAftermath.HeroDefeatExperience;
 
+    private readonly GameState _state;
     private readonly BattleFlow _flow;
     private readonly BattleStarter _starter;
     private readonly BattleCommandHandler _commands;
@@ -28,6 +29,7 @@ public sealed class BattleService
         GameState state, IEventPublisher events, ArmyService armies, ProgressionService progression, ArtifactService artifacts, Economy.EconomyService economy,
         TownVisitService towns, PandorasBoxService boxes)
     {
+        _state = state;
         var aftermath = new BattleAftermath(state, events, armies, progression, artifacts, economy, towns, boxes);
         _flow = new BattleFlow(state, events, aftermath);
         _starter = new BattleStarter(state, events, artifacts, _flow, aftermath);
@@ -36,6 +38,12 @@ public sealed class BattleService
 
     /// <summary>Who may command <paramref name="side"/> of the current battle right now (null: the AI does).</summary>
     public PlayerId? Commander(BattleSide side) => _flow.Commander(side);
+
+    /// <summary>
+    /// The open battle's seats for a screen (ADR-452): <paramref name="playsHere"/> says whether a person plays at it (null on one computer, where
+    /// every person does); <paramref name="watching"/> is the replay viewer's, which commands nothing.
+    /// </summary>
+    public BattleSeats Seats(Func<PlayerId, bool>? playsHere = null, bool watching = false) => new(_state, this, playsHere, watching);
 
     /// <inheritdoc cref="BattleCommandHandler.AutoCombatPlayer"/>
     public PlayerId? AutoCombatPlayer() => _commands.AutoCombatPlayer();

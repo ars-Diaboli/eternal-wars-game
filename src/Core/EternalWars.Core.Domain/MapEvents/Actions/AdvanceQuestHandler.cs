@@ -50,7 +50,7 @@ internal sealed class AdvanceQuestHandler : MapEventActionHandler<MapEventServic
         service.WriteLog(completer, new QuestLogEntry(site.Id, run.Event.Name, advance.Stage, Done: true));
         if (site.Kind == MapObjectKind.QuestGuard)
         {
-            service.Steps.RemoveObject(site);
+            context.Objects.Steps.RemoveObject(site);
         }
     }
 

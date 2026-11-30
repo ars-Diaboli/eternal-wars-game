@@ -33,7 +33,7 @@ public class ArenaAiTests
             "..............#B");
         if (arena)
         {
-            state.SetRules(ScenarioRules.Default with { Arena = true });
+            state.Setup.SetRules(ScenarioRules.Default with { Arena = true });
             Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 12, 8);
         }
 
@@ -120,7 +120,7 @@ public class ArenaAiTests
         state.GetHero(A).Army.Set(0, new EternalWars.Core.Domain.Armies.CreatureStack(EternalWars.Core.Domain.Creatures.BuiltInCreatures.Champion, 20));
         if (arena)
         {
-            state.SetRules(ScenarioRules.Default with { Arena = true });
+            state.Setup.SetRules(ScenarioRules.Default with { Arena = true });
         }
 
         var session = Start(state);

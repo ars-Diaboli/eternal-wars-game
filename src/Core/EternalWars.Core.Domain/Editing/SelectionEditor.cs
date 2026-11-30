@@ -30,8 +30,23 @@ public sealed class SelectionEditor
     {
         (_context, _objects, _heroes, _mover) = (context, objects, heroes, mover);
 
-        // An event that was removed or renamed is no longer selected.
+        // An event that was removed or renamed is no longer selected, nor a thing that left the map (ADR-457); a town retyped keeps its id on the
+        // map and stays selected (EditorContext.ReplaceObject).
         context.Bus.Subscribe<MapEventsChanged>(_ => Changed(Selection.KeepEvents(Scenario.MapEvents.Set.Events.Select(e => e.Name))));
+        context.Bus.Subscribe<MapObjectRemoved>(e =>
+        {
+            if (_context.Object<MapObject>(e.Object) is null)
+            {
+                Changed(Selection.Forget(e.Object));
+            }
+        });
+        context.Bus.Subscribe<HeroRemoved>(e =>
+        {
+            if (_context.Hero(e.Hero) is null)
+            {
+                Changed(Selection.Forget(e.Hero));
+            }
+        });
     }
 
     private Game.GameState Scenario => _context.Scenario;
@@ -199,12 +214,6 @@ public sealed class SelectionEditor
             editable.HasFlag(MapLayer.Heroes) ? [] : [.. Selection.Heroes],
             editable.HasFlag(MapLayer.Events) ? [] : [.. Selection.Events]));
     }
-
-    /// <summary>A thing left the map: it is no longer selected.</summary>
-    internal void Forget(MapObjectId mapObject) => Changed(Selection.Forget(mapObject));
-
-    /// <inheritdoc cref="Forget(MapObjectId)"/>
-    internal void Forget(HeroId hero) => Changed(Selection.Forget(hero));
 
     private List<MapObject> Objects() => [.. Scenario.Objects.Where(o => Selection.Contains(o.Id))];
 

@@ -40,7 +40,7 @@ public class CampaignTests
     }
 
     /// <summary>The map's events replaced by one that ends the game on Blue's first turn, after setting the scouts variable to 1.</summary>
-    private static void EndsAtOnce(GameState state, bool won) => state.SetMapEvents(state.MapEvents.Set with
+    private static void EndsAtOnce(GameState state, bool won) => state.Setup.SetMapEvents(state.MapEvents.Set with
     {
         Cells = [],
         Events = [new MapEventDefinition("end", MapEventKind.Player, [new IfAction(new PlayerIsCondition(0),

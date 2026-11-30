@@ -26,7 +26,7 @@ public static class HeroDismissal
 
         // A question or a battle of the hero in any open turn's slot too (a simultaneous day, ADR-366).
         if (state.PendingDecision is not null
-            || state.Slots.Any(s => s.Slot.Decision?.Hero == hero.Id || s.Slot.Battle is { } battle && (battle.Attacker.Hero == hero.Id || battle.Defender.Hero == hero.Id)))
+            || state.TurnSlots.Busy.Any(s => s.Slot.Decision?.Hero == hero.Id || s.Slot.Battle is { } battle && (battle.Attacker.Hero == hero.Id || battle.Defender.Hero == hero.Id)))
         {
             return CommandGuard.DecisionPending;
         }

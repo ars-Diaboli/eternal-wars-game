@@ -93,7 +93,7 @@ public class RouteRulesTests
         var gate = Add<QuestSite>(state, BuiltInMapObjects.QuestGate, 3, 0);
         gate.Quest = "barrier";
         Add<QuestSite>(state, BuiltInMapObjects.QuestGuard, 3, 1);
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events =
             [
@@ -137,7 +137,7 @@ public class RouteRulesTests
 
         // An ally's hero is neither passed nor a target.
         var allied = Create("A.B");
-        allied.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
+        allied.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
         Start(allied);
         Assert.Null(RouteRules.TargetKind(allied, allied.GetHero(A), P(2, 0), RouteView.Owner));
         Assert.False(RouteRules.Passable(allied, allied.GetHero(A), P(2, 0), RouteView.Owner));

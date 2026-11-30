@@ -82,17 +82,14 @@ public sealed class TurnService
         }
 
         _events.Publish(new TurnEnded(player, _state.Date));
-        if (simultaneous)
+        if (!simultaneous)
         {
-            if (_state.IsSimultaneous)
-            {
-                return;
-            }
-
-            _state.CurrentPlayerIndex = -1;
+            PassTurn();
         }
-
-        PassTurn();
+        else if (!_state.IsSimultaneous)
+        {
+            PassTurn(fromDayStart: true);
+        }
     }
 
     /// <summary>
@@ -102,8 +99,7 @@ public sealed class TurnService
     internal void PlayTurnByTurn(string reason)
     {
         _days.EndDays(reason);
-        _state.CurrentPlayerIndex = -1;
-        PassTurn();
+        PassTurn(fromDayStart: true);
     }
 
     /// <summary>
@@ -112,28 +108,37 @@ public sealed class TurnService
     /// </summary>
     internal void LeaveOpenTurns(PlayerId player)
     {
-        if (!_days.Leave(player))
+        if (_days.Leave(player))
         {
-            return;
+            PassTurn(fromDayStart: true);
         }
-
-        _state.CurrentPlayerIndex = -1;
-        PassTurn();
     }
 
-    /// <summary>The next player in order who has not played today; a new day once everyone has.</summary>
-    private void PassTurn()
+    /// <summary>
+    /// The next player in order who has not played today; a new day once everyone has. <paramref name="fromDayStart"/>: the people's open turns of
+    /// a simultaneous day all closed, so the day goes on in turn order from its first player (ADR-451), who plays unless out or done today.
+    /// </summary>
+    private void PassTurn(bool fromDayStart = false)
     {
+        if (fromDayStart)
+        {
+            _days.ResumeOrder();
+            _state.CurrentPlayerIndex = 0;
+        }
+        else if (AdvancePlayer())
+        {
+            return; // a simultaneous day opened everyone's turns
+        }
+
         // Defeated players have no turn (ADR-057); the bound only matters if everyone is out, which ends the game first.
         var tries = 0;
-        do
+        while (_state.DecidingBattle is null && (_state.CurrentPlayer.IsDefeated || _days.HasEnded(_state.CurrentPlayer.Id)) && ++tries <= 2 * _state.Players.Count)
         {
             if (AdvancePlayer())
             {
                 return; // a simultaneous day opened everyone's turns
             }
         }
-        while (_state.DecidingBattle is null && (_state.CurrentPlayer.IsDefeated || _days.HasEnded(_state.CurrentPlayer.Id)) && ++tries <= 2 * _state.Players.Count);
 
         // The deciding battle's day (an arena's day 2, a tournament's day after the last) ends the game: nobody's turn starts (ADR-097, ADR-366).
         if (_state.DecidingBattle is null)
@@ -151,7 +156,6 @@ public sealed class TurnService
             _state.CurrentPlayerIndex = 0;
             _state.Date = _state.Date.Next();
             _days.NewDay();
-            _state.BegunToday.Clear();
             _events.Publish(new DayStarted(_state.Date));
             if (DecidingBattles.IsDue(_state))
             {
@@ -197,7 +201,7 @@ public sealed class TurnService
     private void BeginTurn()
     {
         var player = _state.CurrentPlayer.Id;
-        if (!_state.BegunToday.Add(player))
+        if (!_days.BeginToday(player))
         {
             _events.Publish(new TurnStarted(player, _state.Date)); // begun already today (a day played again turn by turn): no second income
             return;

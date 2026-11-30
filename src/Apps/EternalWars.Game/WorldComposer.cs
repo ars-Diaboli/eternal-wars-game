@@ -1,0 +1,114 @@
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Decisions;
+using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Game;
+using EternalWars.Godot.Shared.Cameras;
+using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared.Map;
+using Godot;
+
+namespace EternalWars.Game;
+
+/// <summary>
+/// The adventure map's world (ADR-452): the view context with the eyes it is drawn through, the 3D world, the sun and the camera, and where the
+/// camera goes and which hero is selected as the game goes on (<see cref="MapFocus"/>, ADR-090, ADR-231): a turn shown, a map event's place, a
+/// hero walking, teleported or gone.
+/// </summary>
+internal sealed class WorldComposer(GameParts parts)
+{
+    /// <summary>The view context, the world, the sun and the camera of the game being begun; the sun, for the town scene.</summary>
+    public DirectionalLight3D Build(GameDirector director)
+    {
+        var game = parts.Game!;
+        var state = parts.Session.State;
+        var interfaceSettings = parts.Interface;
+        parts.Context = new MapViewContext(state, parts.Session.Events, parts.Playing ? director.Viewer() : parts.Replay!.Viewer(state))
+        {
+            FogLook = interfaceSettings.Fog, ShowGrid = interfaceSettings.ShowGrid, GroundClutter = interfaceSettings.GroundClutter,
+            PlaysElsewhere = director.PlaysElsewhere,
+        };
+
+        parts.World = new AdventureWorldView { Name = "World" };
+        game.AddChild(parts.World);
+        parts.World.Bind(parts.Context);
+
+        var sun = new DirectionalLight3D { Name = "Sun", RotationDegrees = new Vector3(-55, -35, 0), ShadowEnabled = true };
+        game.AddChild(sun);
+        parts.Camera = new StrategyCamera { Name = "Camera" };
+        game.AddChild(parts.Camera);
+
+        // A game begun from inside another ("Play again", a load) would otherwise keep the old game's camera, freed at the end of the frame.
+        parts.Camera.MakeCurrent();
+        return sun;
+    }
+
+    /// <summary>The camera and the selection follow the game: a map event's question, a hero walking where it is seen, a hero gone or teleported.</summary>
+    public void Follow()
+    {
+        var game = parts.Game!;
+        var events = parts.Session.Events;
+        game.SubscribeWhileInTree<DecisionRequested>(events, e =>
+        {
+            if (parts.Session.InShownTurn)
+            {
+                FocusOnEventPlace(e.Decision); // not another person's question of a simultaneous day (ADR-366)
+            }
+        });
+        parts.Context.HeroStepShown += FollowStep;
+        game.SubscribeWhileInTree<HeroDefeated>(events, e => Reselect(e.Hero));
+        game.SubscribeWhileInTree<HeroDismissed>(events, e => Reselect(e.Hero));
+        game.SubscribeWhileInTree<HeroTeleported>(events, e =>
+        {
+            if (MapFocus.AfterTeleport(e, parts.MapInput.SelectedHero, parts.Context.Level) is { } to)
+            {
+                parts.Context.SetLevel(to.Level);
+                parts.Camera.FocusOn(MapSpace.ToWorld(to));
+            }
+        });
+    }
+
+    /// <summary>Hot-seat: the map is drawn through the eyes of whoever plays now, with their first hero selected.</summary>
+    public void ShowTurn(PlayerId player)
+    {
+        if (!parts.Focus.StillTheTurnOf(player))
+        {
+            return; // the turn has passed on meanwhile
+        }
+
+        parts.Context.SetViewer(player);
+        parts.MapInput.Select(parts.Focus.FirstHeroOf(player), focus: true);
+        FocusOnEventPlace(parts.Session.State.PendingDecision);
+    }
+
+    /// <summary>
+    /// A turn-start message or question of a map event moves the camera to what it concerns (EVT-2 f): a town, a revealed area, a hero given.
+    /// Not while the computer's moves are still shown; the turn's showing comes back to it.
+    /// </summary>
+    private void FocusOnEventPlace(PendingDecision? decision)
+    {
+        if (parts.Focus.EventPlace(decision, parts.ShowingComputerMoves) is { } place)
+        {
+            parts.Context.SetLevel(place.Level);
+            parts.Camera.FocusOn(MapSpace.ToWorld(place));
+        }
+    }
+
+    /// <summary>A hero left the map: when it was the selected one, the current player's first hero is selected instead.</summary>
+    private void Reselect(HeroId gone)
+    {
+        if (parts.Focus.Reselects(gone, parts.MapInput.SelectedHero, out var next))
+        {
+            parts.MapInput.Select(next, focus: false);
+        }
+    }
+
+    /// <summary>The camera follows a hero starting to walk where the player can see it, when <see cref="MapFocus"/> says (ADR-090, ADR-164).</summary>
+    private void FollowStep(Core.Domain.Heroes.Hero hero, MapPosition to)
+    {
+        if (parts.Focus.Follows(hero, to, parts.Speeds.ShowComputerHeroes, parts.Context.Level, parts.Context.IsInSight))
+        {
+            parts.Context.SetLevel(to.Level);
+            parts.Camera.FocusOn(MapSpace.ToWorld(to));
+        }
+    }
+}

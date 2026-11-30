@@ -60,7 +60,7 @@ public class MeetingAndTeamTests
     public void Allies_BlockEachOther()
     {
         var state = Create("AB..", "....");
-        state.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(7), [Red] = new(7) });
+        state.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(7), [Red] = new(7) });
         var session = Start(state);
 
         Assert.True(state.AreAllies(Blue, Red));
@@ -76,12 +76,12 @@ public class MeetingAndTeamTests
 
         Assert.True(state.AreEnemies(Blue, Red));
 
-        state.SetTeamsLocked(true);
-        Assert.Throws<InvalidOperationException>(() => state.AssignTeams(new Dictionary<PlayerId, TeamId> { [Red] = new(0) }));
+        state.Setup.SetTeamsLocked(true);
+        Assert.Throws<InvalidOperationException>(() => state.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Red] = new(0) }));
 
-        state.SetTeamsLocked(false);
+        state.Setup.SetTeamsLocked(false);
         Start(state);
-        Assert.Throws<InvalidOperationException>(() => state.AssignTeams(new Dictionary<PlayerId, TeamId> { [Red] = new(0) }));
+        Assert.Throws<InvalidOperationException>(() => state.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Red] = new(0) }));
     }
 
     [Fact]

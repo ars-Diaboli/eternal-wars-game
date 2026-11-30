@@ -295,7 +295,7 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
             }
 
             // A question of the hero in another open turn's slot (a simultaneous day, ADR-366) goes too.
-            foreach (var (_, slot) in state.Slots.ToList())
+            foreach (var (_, slot) in state.TurnSlots.Busy.ToList())
             {
                 if (slot.Decision is { } asked && asked.Hero == hero.Id)
                 {

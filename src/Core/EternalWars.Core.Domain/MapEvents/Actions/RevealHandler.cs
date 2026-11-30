@@ -13,7 +13,7 @@ internal sealed class RevealHandler : MapEventActionHandler<RevealAction>
         if (run.Player is { } viewer)
         {
             run.Place = new MapPosition(action.X, action.Y, action.Level);
-            context.Service.Fog.RevealArea(viewer, run.Place.Value, action.Radius);
+            context.Objects.Fog.RevealArea(viewer, run.Place.Value, action.Radius);
             context.Events.Publish(new AreaRevealed(viewer, run.Place.Value, action.Radius));
         }
 

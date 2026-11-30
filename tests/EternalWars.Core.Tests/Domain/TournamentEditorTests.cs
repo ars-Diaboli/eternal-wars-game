@@ -22,7 +22,7 @@ public class TournamentEditorTests
     {
         var state = Create([.. Enumerable.Repeat("........#........", 9).Append(last)]);
         setup?.Invoke(state);
-        state.SetRules(tournament ? TournamentRules.Switched(ScenarioRules.Default, on: true) : ScenarioRules.Default);
+        state.Setup.SetRules(tournament ? TournamentRules.Switched(ScenarioRules.Default, on: true) : ScenarioRules.Default);
         for (var y = 0; y < state.Map.Height; y++)
         {
             for (var x = 0; x < 8; x++)

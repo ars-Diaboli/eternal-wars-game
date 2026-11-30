@@ -420,13 +420,20 @@ Every item keeps the digests, the sim self-test and the generated-map hashes; ch
       typed options per spell kind (`SpellEffectReader.Build` from 117 to a reader per kind).
   - Done (ADR-450). `Act` 37 → 4, `Build` 117 → 26. The flat `SpellEffect` properties stay as getters over the options; moving the
     handlers onto the typed records is left for when a handler is touched.
-- [ ] **S3 `GameState`:** `TurnSlots`, then `MapIndex` with `MoveObject`, then `ScenarioSetup`, then the explicit acting turn. The
+- [x] **S3 `GameState`:** `TurnSlots`, then `MapIndex` with `MoveObject`, then `ScenarioSetup`, then the explicit acting turn. The
       riskiest item; its own sequence of PRs, digest-checked at each.
-- [ ] **S8 the game app:** composers, and `BattleView3D`'s seat policy into Core with tests.
-- [ ] **S7 UI:** `DecisionPanel` builders with core prompts, `ObjectServicePanel` refusals and texts from core, `NewGameScreen`,
+  - Done (ADR-451), four steps, the golden set identical after each. `GameState` 944 → 603 lines, 151 → 124 members, 20 → 9 fields. The
+    public reads stay as forwards to the parts; the acting turn is a scope.
+- [x] **S8 the game app:** composers, and `BattleView3D`'s seat policy into Core with tests.
+  - Done (ADR-452). `Main` 2,239 → 235 lines over 13 composers and `GameParts`; `BattleSeats` in Core.
+- [x] **S7 UI:** `DecisionPanel` builders with core prompts, `ObjectServicePanel` refusals and texts from core, `NewGameScreen`,
       `TemplateEditorPanel`, `AdventureHud`, `TownScene3D` split; retire the old hero and exchange screens once ADR-407 is done;
       `NewGameScreen.Lan` on signals; one camera base.
-- [ ] **S9** as those areas are touched.
+  - Done (ADR-453 to ADR-456) but retiring the old hero and exchange screens: ADR-407's steps 5 and 6 are still open (a roadmap item).
+    P18 and P21 were already done by ADR-438.
+- [x] **S9** as those areas are touched.
+  - Done (ADR-457): `TownService` in three, map events on the object context, quest sites through the visit rules, the editor's
+    selection hears removals. `ReliefSurface` and its kin stay in Core.Domain.
 
 ### Phase 5: lower priority
 - [ ] Theme tokens for font sizes, minimum sizes and dimmed colours.
@@ -468,6 +475,15 @@ The two earlier reviews broke god classes up, and new ones grew in ten days of f
   Machine Factory, Skill School and Quest Guard too, which no traced game reached), the turn steps, `ClosestPlacement`, `TakeTurn` and the
   handler facts match the old code, and every shipped spell crosses the LAN codec unchanged. Fixed: the sim's target trace is cleared
   even when a game throws, and the valuers' table cites ADR-449. Left: a spell kind no spell has throws in the facts (ADR-450).
+- **Phase 4's review (ADR-451 to ADR-457).** No high- or medium-severity break. On the merged branch: the full suite, the golden set, and
+  a trace of every turn read (current player, slot, battle, question, shown turn, open turns, each player's view, the replay's person,
+  digests 1–3) at every event of three simultaneous-day games (two battles at once with a watched turn, a hand-over mid-battle, a
+  conflict played on turn by turn), byte-identical with main's. The composers subscribe the same handlers in the same order and number.
+  Fixed: the template inspector's `Show` hid Godot's `CanvasItem.Show` (now `Rebuild`); the hill fort's price reads `CostPercent`, which
+  only its text read. Left: an app that subscribed to the lobby's change a frame after binding the screen would miss the first send;
+  the LAN client's mirror copies an object's place past the map index (safe while no rule moves an object in a game); a command run
+  from another command's event handler would act in its own turn. Not run: F5 / F9 and the saved-game screen in Godot (traced in code;
+  no smoke scenario covers them, a roadmap item).
 - **Test time.** The suite takes 3 min 49 s for 3,815 tests. Time the slowest tests once; the generated-map and AI-game tests are the
   likely bulk.
 

@@ -17,8 +17,8 @@ public class MapSerializerTests
         original.ObjectsOf<Mine>().First().Owner = new PlayerId(1);
         original.Map.SetTerrain(new MapPosition(0, 0, 1), TerrainType.ForestFloor);
         original.Map.SetRoad(new MapPosition(1, 0, 1), RoadType.Cobblestone);
-        original.AssignTeams(new Dictionary<PlayerId, TeamId> { [new PlayerId(1)] = new(0) });
-        original.SetTeamsLocked(true);
+        original.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [new PlayerId(1)] = new(0) });
+        original.Setup.SetTeamsLocked(true);
 
         var restored = TestFormat.RoundTrip(original);
 

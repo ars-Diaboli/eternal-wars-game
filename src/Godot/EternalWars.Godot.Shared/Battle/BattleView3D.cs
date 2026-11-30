@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
+using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -120,7 +121,7 @@ public partial class BattleView3D : Node3D
     /// The replay viewer watches (ADR-164): nobody commands or deploys from this view, and every battle plays move by move at <see cref="Speed"/>,
     /// computer and quick ones too (<see cref="FinishAnimations"/> skips to the end).
     /// </summary>
-    public bool Watching { get; set; }
+    public bool Watching { get; init; }
 
     /// <summary>Stops the animations and shows the end of every queued step at once ("skip to the result" in the replay viewer).</summary>
     public void FinishAnimations()
@@ -140,55 +141,25 @@ public partial class BattleView3D : Node3D
     /// A LAN game (ADR-195): whether a person commands their side at this computer. Only battles with a side commanded here open, and only those
     /// sides are commanded from this view. Null on one computer, where every person's side is.
     /// </summary>
-    public Func<PlayerId, bool>? PlaysHere { get; set; }
+    public Func<PlayerId, bool>? PlaysHere { get; init; }
+
+    /// <summary>The open battle's seats at this screen (ADR-452): <see cref="PlaysHere"/> and <see cref="Watching"/>, set when the view is bound.</summary>
+    public BattleSeats Seats { get; private set; } = null!;
 
     /// <summary>Who may act now: the commander of the active unit once the view has caught up, if they play here; else null.</summary>
-    public PlayerId? Commander =>
-        !Watching && IsOpen && !IsBusy && Result is null && _session.State.Battle is { Phase: BattlePhase.Fighting, ActiveUnit: { } active }
-        && _session.Battles.Commander(active.Side) is { } commander && Here(commander)
-            ? commander
-            : null;
+    public PlayerId? Commander => IsOpen && !IsBusy && Result is null ? Seats.Commander : null;
 
     /// <summary>The commander of the active unit when they play on another computer (the view waits for their move); else null.</summary>
-    public PlayerId? WaitingFor =>
-        !Watching && IsOpen && Result is null && _session.State.Battle is { Phase: BattlePhase.Fighting or BattlePhase.Deploying } battle
-        && (battle.Phase == BattlePhase.Deploying ? battle.Deployer : battle.ActiveUnit?.Side) is { } side
-        && _session.Battles.Commander(side) is { } commander && !Here(commander)
-            ? commander
-            : null;
+    public PlayerId? WaitingFor => IsOpen && Result is null ? Seats.WaitingFor : null;
 
     /// <summary>Who places stacks now: the deployer's commander during the deployment step once the view has caught up, if they play here; else null.</summary>
-    public PlayerId? Deployer =>
-        !Watching && IsOpen && !IsBusy && Result is null && _session.State.Battle is { Phase: BattlePhase.Deploying, Deployer: { } side }
-        && _session.Battles.Commander(side) is { } commander && Here(commander)
-            ? commander
-            : null;
+    public PlayerId? Deployer => IsOpen && !IsBusy && Result is null ? Seats.Deployer : null;
 
     /// <summary>
     /// Who may hand the battle to quick combat: a person commanding a side here, when no side is commanded on another computer (a battle between
     /// two computers is fought by hand, ADR-195); else null.
     /// </summary>
-    public PlayerId? QuickCombatPlayer => Watching || Result is not null ? null : QuickCombatOf(_session, PlaysHere);
-
-    /// <summary>
-    /// <see cref="QuickCombatPlayer"/> for any screen of <paramref name="session"/>: the first side's commander, when every person commanding a side
-    /// plays here (<paramref name="playsHere"/>, null on one computer).
-    /// </summary>
-    public static PlayerId? QuickCombatOf(GameSession session, Func<PlayerId, bool>? playsHere)
-    {
-        var commanders = new[] { BattleSide.Attacker, BattleSide.Defender }.Select(session.Battles.Commander).OfType<PlayerId>().ToList();
-        return session.State.Battle is not null && commanders.Count > 0 && commanders.All(p => playsHere?.Invoke(p) ?? true) ? commanders[0] : null;
-    }
-
-    private bool Here(PlayerId player) => PlaysHere?.Invoke(player) ?? true;
-
-    /// <summary>
-    /// Whether this computer shows <paramref name="battle"/>: on one computer, every battle but a tournament's that no person fights (ADR-366);
-    /// in a LAN game, one whose side a person here commands (ADR-195).
-    /// </summary>
-    private bool Shows(BattleState battle) => PlaysHere is null
-        ? TournamentRules.Shown(_session.State, battle)
-        : new[] { battle.Attacker, battle.Defender }.Any(p => !p.IsComputer && p.Owner is { } owner && Here(owner));
+    public PlayerId? QuickCombatPlayer => Result is not null ? null : Seats.QuickCombatPlayer;
 
     /// <summary>The stack picked for placing during the deployment step.</summary>
     public int? Picked { get; private set; }
@@ -249,6 +220,7 @@ public partial class BattleView3D : Node3D
     public void Bind(GameSession session)
     {
         _session = session;
+        Seats = session.Battles.Seats(PlaysHere, Watching);
         Name = "Battle";
         Visible = false;
         AddChild(_field);
@@ -439,7 +411,7 @@ public partial class BattleView3D : Node3D
     {
         var state = _session.State;
         var battle = state.Battle!;
-        if (!Watching && !Shows(battle))
+        if (!Seats.Shows(battle))
         {
             return; // another computer's battle (ADR-195), or the computer's in a tournament (ADR-366): only its result shows on the map
         }
@@ -455,7 +427,7 @@ public partial class BattleView3D : Node3D
         Clear();
         IsOpen = true;
         Result = null;
-        PlayedHere = Watching ? new HashSet<BattleSide>() : BattleSummary.SidesPlayedHere(state, battle, PlaysHere);
+        PlayedHere = Seats.SidesPlayedHere(battle);
         _width = e.Width;
         _instant = !Watching && (battle.AutoResolve || (battle.IsComputerControlled(BattleSide.Attacker) && battle.IsComputerControlled(BattleSide.Defender)));
         var opening = _stage.Line(e);
@@ -584,8 +556,7 @@ public partial class BattleView3D : Node3D
     {
         var focus = BattleSpace.ToWorld(_width / 2f, BattleState.Height / 2f) + new Vector3(0, 0, 0.6f);
         var distance = _width * BattleSpace.CellSize * 1.15f * _zoom;
-        var tilt = Mathf.DegToRad(TiltDegrees);
-        _camera.LookAtFromPosition(focus + (new Vector3(0, Mathf.Cos(tilt), Mathf.Sin(tilt)) * distance), focus, Vector3.Up);
+        CameraOrbit.Look(_camera, focus, TiltDegrees, 0, distance); // square to the field, never turned (ADR-456)
     }
 
     private static void ShowOverlay(MeshInstance3D overlay, CellRect rect, Color color)

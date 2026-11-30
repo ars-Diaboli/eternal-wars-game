@@ -96,7 +96,7 @@ public class PandorasBoxRewardTests
     private static (Hero Hero, List<HeroManaRestored> Restored) RunEvent(EventAction action, Action<Hero>? setup = null)
     {
         var state = Create(".........", ".........", "...A.....", ".........", "........B");
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events = [new MapEventDefinition("cell", MapEventKind.Hero, [action])],
             Cells = [new EventCell(3, 1, 0, "cell")],

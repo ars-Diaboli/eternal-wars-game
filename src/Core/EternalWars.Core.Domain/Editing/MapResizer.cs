@@ -44,7 +44,8 @@ public sealed record ResizeCheck(
 /// cell outside, heroes and event cells outside leave the map, and a Grail too near the new edge is taken away, all in the same undo
 /// step. What stays keeps its ids and links; the places event actions name move along.
 /// </summary>
-internal sealed class MapResizer(EditorContext context, ObjectEditor objects, HeroEditor heroes, MapEventEditor mapEvents, MapPropertiesEditor properties)
+internal sealed class MapResizer(
+    EditorContext context, ObjectEditor objects, HeroEditor heroes, MapEventEditor mapEvents, MapPropertiesEditor properties, SelectionEditor selecting)
 {
     private Game.GameState Scenario => context.Scenario;
 
@@ -188,10 +189,10 @@ internal sealed class MapResizer(EditorContext context, ObjectEditor objects, He
 
     private void Reframe(AdventureMap contents, int dx, int dy, MapEventSet events, MapPosition? grail)
     {
-        context.Selecting?.Clear(); // selected tiles name places of the old frame
+        selecting.Clear(); // selected tiles name places of the old frame
         Scenario.Reframe(contents, dx, dy);
-        Scenario.SetGrail(grail);
-        Scenario.SetMapEvents(events, check: false);
+        Scenario.Setup.SetGrail(grail);
+        Scenario.Setup.SetMapEvents(events, check: false);
         context.Publish(new MapResized(contents.Width, contents.Height, dx, dy));
         if (!events.IsEmpty)
         {
