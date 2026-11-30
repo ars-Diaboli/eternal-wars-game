@@ -442,6 +442,12 @@ internal static class BattleAi
             return;
         }
 
+        var lookAhead = level >= BattleAiLevel.CastAhead && mayLookAhead;
+        if (lookAhead && !IsFirstTurnOfRound(battle, unit))
+        {
+            return; // the round's cast was weighed on the side's first turn (asked first: weighing the casts draws nothing and changes nothing)
+        }
+
         var options = CastOptions(battle, side);
         if (options.Count == 0)
         {
@@ -449,13 +455,8 @@ internal static class BattleAi
         }
 
         var pick = options[0];
-        if (level >= BattleAiLevel.CastAhead && mayLookAhead)
+        if (lookAhead)
         {
-            if (!IsFirstTurnOfRound(battle, unit))
-            {
-                return; // the round's cast was weighed on the side's first turn
-            }
-
             // The best-looking cast wins a tie with the others and with casting nothing: the look-ahead overrules it only when it sees better.
             var best = long.MinValue;
             foreach (var option in options.DistinctBy(o => o.Spell).Take(LookAheadSpells))
@@ -538,11 +539,13 @@ internal static class BattleAi
     /// <summary>
     /// What the side has at the end of the next round if the hero casts <paramref name="option"/> now, or nothing (null): a copy of the battle with
     /// a generator of its own, the cast made, then every turn played by this AI for both sides, the side's hero casting nothing more (so each
-    /// option is one cast against none) and the enemy's casting as usual, without looking ahead; <see cref="Standing"/> of the copy then.
+    /// option is one cast against none) and the enemy's casting as usual, without looking ahead; <see cref="Standing"/> of the copy then. The
+    /// copies share the battle's kept searches (<see cref="BattleGrid.ShareSearches"/>), so the ways the others walked are not searched again.
     /// </summary>
     private static long Outlook(BattleState battle, BattleUnit unit, CastOption? option, BattleAiLevel level)
     {
         var copy = battle.Copy(new GameRandom(battle.Random.State ^ LookAheadSeed));
+        BattleGrid.ShareSearches(battle, copy);
         var unheard = new EventBus();
         if (option is { } cast && new BattleEngine(copy, unheard).Cast(unit.Side, cast.Spell, cast.Target, cast.Cell, cast.Second) is not null)
         {

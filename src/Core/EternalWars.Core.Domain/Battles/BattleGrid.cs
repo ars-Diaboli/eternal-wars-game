@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using EternalWars.Core.Domain.Creatures;
 
 namespace EternalWars.Core.Domain.Battles;
@@ -15,7 +16,8 @@ namespace EternalWars.Core.Domain.Battles;
 /// table). A diagonal step needs at least one of the two orthogonal intermediate placements to be free, so units cannot squeeze through
 /// corners. Flyers and teleporters land on any free placement within the same straight-line distance.
 /// <para>
-/// A unit's reach is searched once and kept beside its battle until something the search reads changes (<see cref="ReachKey"/>); the
+/// A reach (and the AI's approach steps) is searched once and kept beside its battle by everything the search reads (<see cref="ReachKey"/>,
+/// <see cref="ApproachKey"/>), so it is handed out again for any unit, or look-ahead copy of the battle, that would make the same search; the
 /// dictionaries handed out are shared, never changed.
 /// </para>
 /// </remarks>
@@ -129,32 +131,50 @@ public static class BattleGrid
         }
     }
 
-    /// <summary>The battles' searched reaches, beside them (not in them: the battle is saved and sent whole); each goes with its battle.</summary>
-    private static readonly ConditionalWeakTable<BattleState, ReachCache> Reaches = [];
+    /// <summary>
+    /// The battles' searched reaches and approaches, beside them (not in them: the battle is saved and sent whole); each goes with its battle, and
+    /// a look-ahead's copies share their battle's (<see cref="ShareSearches"/>).
+    /// </summary>
+    private static readonly ConditionalWeakTable<BattleState, SearchCache> Searches = [];
 
-    /// <summary>The unit's reach and each placement's parent on its path, from the battle's cache when nothing the search reads has changed.</summary>
+    /// <summary>
+    /// Lets <paramref name="copy"/> (a copy of <paramref name="battle"/>, ADR-188 e) look up and keep searches in <paramref name="battle"/>'s cache:
+    /// the copies of one look-ahead start from the same field and mostly walk the same ways, and the battle then often walks them too. A search
+    /// is handed out by everything it reads (its key), never by the unit or battle that asked, and a copy keeps its battle's siege layout, so a
+    /// shared one is the search the copy would make.
+    /// </summary>
+    internal static void ShareSearches(BattleState battle, BattleState copy) =>
+        Searches.AddOrUpdate(copy, Searches.GetValue(battle, _ => new SearchCache()));
+
+    /// <summary>The unit's reach and each placement's parent on its path, from the battle's cache when a search with the same key was made.</summary>
     private static (Dictionary<CellPosition, int> Reach, Dictionary<CellPosition, CellPosition> Parent) Search(BattleState battle, BattleUnit unit)
     {
-        var cache = Reaches.GetValue(battle, _ => new ReachCache());
+        var cache = Searches.GetValue(battle, _ => new SearchCache());
         var key = cache.Scratch;
         key.Clear();
         ReachKey(battle, unit, key);
-        if (cache.ByUnit.TryGetValue(unit, out var known) && known.Siege == battle.Siege && key.SequenceEqual(known.Key))
+        var reaches = cache.Reaches.GetAlternateLookup<ReadOnlySpan<int>>();
+        if (reaches.TryGetValue(CollectionsMarshal.AsSpan(key), out var known) && known.Moat == battle.Siege?.Moat)
         {
             return (known.Reach, known.Parent);
         }
 
-
         var reach = Search(battle, unit, out var parent);
-        cache.ByUnit[unit] = new ReachEntry([.. key], battle.Siege, reach, parent);
+        if (cache.Reaches.Count >= SearchCache.Limit)
+        {
+            cache.Reaches.Clear();
+        }
+
+        reaches[CollectionsMarshal.AsSpan(key)] = new ReachEntry(battle.Siege?.Moat, reach, parent);
         return (reach, parent);
     }
 
     /// <summary>
     /// Everything <see cref="Search(BattleState, BattleUnit, out Dictionary{CellPosition, CellPosition})"/> reads, as numbers: the field's
     /// width; the unit's place, footprint, side, move limit and whether it flies, is held or stands in the field; whether the moat stops it;
-    /// the standing siege structures (the siege itself is compared by reference: its moat never changes); the obstacles; the other living
-    /// units' footprints; and the zones that block it. Two equal keys give the same search, so a kept one can be handed out again.
+    /// the standing siege structures (the siege's layout is compared by its moat, which never changes and which its copies share); the obstacles;
+    /// the other living units' footprints; and the zones that block it. Two equal keys give the same search, whichever unit asks, so a kept one
+    /// can be handed out again.
     /// </summary>
     private static void ReachKey(BattleState battle, BattleUnit unit, List<int> key)
     {
@@ -793,9 +813,73 @@ public static class BattleGrid
     /// </summary>
     public static IReadOnlyDictionary<CellPosition, int> ApproachSteps(BattleState battle, BattleUnit unit, IEnumerable<BattleUnit> targets)
     {
+        var rects = targets.Select(t => t.Rect).ToList();
+        var cache = Searches.GetValue(battle, _ => new SearchCache());
+        var key = cache.Scratch;
+        key.Clear();
+        ApproachKey(battle, unit, rects, key);
+        var approaches = cache.Approaches.GetAlternateLookup<ReadOnlySpan<int>>();
+        if (approaches.TryGetValue(CollectionsMarshal.AsSpan(key), out var known) && known.Moat == battle.Siege?.Moat)
+        {
+            return known.Steps;
+        }
+
+        var steps = FindApproachSteps(battle, unit, rects);
+        if (cache.Approaches.Count >= SearchCache.Limit)
+        {
+            cache.Approaches.Clear();
+        }
+
+        approaches[CollectionsMarshal.AsSpan(key)] = new ApproachEntry(battle.Siege?.Moat, steps);
+        return steps;
+    }
+
+    /// <summary>
+    /// Everything <see cref="FindApproachSteps"/> reads, as numbers: the field's width; the unit's footprint
+    /// and side; the standing siege structures (the layout compared by the moat, as in <see cref="ReachKey"/>); the obstacles; the zones that block
+    /// it, each with the unit's own footprint when it stands in the field (it may step out over its own cells); and the targets' footprints.
+    /// Other units do not block the way, so where the unit and they stand is not read.
+    /// </summary>
+    private static void ApproachKey(BattleState battle, BattleUnit unit, List<CellRect> targets, List<int> key)
+    {
+        key.AddRange([battle.Width, unit.Size, unit.Width, unit.Height, (int)unit.Side]);
+        if (battle.Siege is { } siege)
+        {
+            foreach (var structure in siege.Structures)
+            {
+                key.Add(structure.IsStanding ? structure.Id : -structure.Id - 1);
+            }
+        }
+
+        key.Add(battle.Obstacles.Count);
+        foreach (var obstacle in battle.Obstacles)
+        {
+            var rect = obstacle.Rect;
+            key.AddRange([rect.X, rect.Y, rect.Width, rect.Height]);
+        }
+
+        key.Add(-1);
+        var own = battle.Units.Contains(unit) ? unit.Rect : default;
+        foreach (var zone in battle.Zones)
+        {
+            if (BattleZones.Blocks(zone, unit))
+            {
+                key.AddRange([zone.Rect.X, zone.Rect.Y, zone.Rect.Width, zone.Rect.Height, own.X, own.Y, own.Width, own.Height]);
+            }
+        }
+
+        foreach (var rect in targets)
+        {
+            key.AddRange([rect.X, rect.Y, rect.Width, rect.Height]);
+        }
+
+        key.Add(targets.Count); // read from the end, the count tells the zones from the targets
+    }
+
+    private static Dictionary<CellPosition, int> FindApproachSteps(BattleState battle, BattleUnit unit, List<CellRect> rects)
+    {
         var clearance = new Clearance(battle, unit, ignoreUnits: true);
         var size = unit.Size;
-        var rects = targets.Select(t => t.Rect).ToList();
         var steps = new Dictionary<CellPosition, int>();
         var frontier = new Queue<CellPosition>();
 
@@ -848,15 +932,52 @@ public static class BattleGrid
         }
     }
 
-    private sealed class ReachCache
+    /// <summary>
+    /// A battle's searches (and its look-ahead copies'), by their keys: reaches (<see cref="ReachKey"/>) and approaches (<see cref="ApproachKey"/>).
+    /// Each table is emptied when it holds <see cref="Limit"/> searches; a search found again is the one the key would give, so what is kept
+    /// changes only how fast an answer comes.
+    /// </summary>
+    private sealed class SearchCache
     {
-        public Dictionary<BattleUnit, ReachEntry> ByUnit { get; } = new(ReferenceEqualityComparer.Instance);
+        /// <summary>How many searches of a kind are kept at most (a round with its look-ahead makes a few hundred).</summary>
+        public const int Limit = 1024;
+
+        public Dictionary<int[], ReachEntry> Reaches { get; } = new(KeyComparer.Instance);
+
+        public Dictionary<int[], ApproachEntry> Approaches { get; } = new(KeyComparer.Instance);
 
         /// <summary>The key being built, so a hit allocates nothing.</summary>
         public List<int> Scratch { get; } = [];
     }
 
-    private sealed record ReachEntry(int[] Key, SiegeState? Siege, Dictionary<CellPosition, int> Reach, Dictionary<CellPosition, CellPosition> Parent);
+    /// <summary>A kept reach, with the moat of the siege it was searched in (null outside a siege).</summary>
+    private sealed record ReachEntry(IReadOnlyList<CellRect>? Moat, Dictionary<CellPosition, int> Reach, Dictionary<CellPosition, CellPosition> Parent);
+
+    /// <summary>Kept approach steps, with the moat of the siege they were found in (null outside a siege).</summary>
+    private sealed record ApproachEntry(IReadOnlyList<CellRect>? Moat, Dictionary<CellPosition, int> Steps);
+
+    /// <summary>Compares keys by their numbers; a key being built is looked up as a span, without copying it.</summary>
+    private sealed class KeyComparer : IEqualityComparer<int[]>, IAlternateEqualityComparer<ReadOnlySpan<int>, int[]>
+    {
+        public static KeyComparer Instance { get; } = new();
+
+        public bool Equals(int[]? x, int[]? y) => x is null || y is null ? x == y : x.AsSpan().SequenceEqual(y);
+
+        public int GetHashCode(int[] key) => Hash(key);
+
+        public bool Equals(ReadOnlySpan<int> alternate, int[] other) => alternate.SequenceEqual(other);
+
+        public int GetHashCode(ReadOnlySpan<int> alternate) => Hash(alternate);
+
+        public int[] Create(ReadOnlySpan<int> alternate) => alternate.ToArray();
+
+        private static int Hash(ReadOnlySpan<int> key)
+        {
+            var hash = default(HashCode);
+            hash.AddBytes(MemoryMarshal.AsBytes(key));
+            return hash.ToHashCode();
+        }
+    }
 
     /// <summary>
     /// Free-cell lookup for placing one unit's footprint: obstacles, a siege's standing walls (the gate only for attackers) and every other living
