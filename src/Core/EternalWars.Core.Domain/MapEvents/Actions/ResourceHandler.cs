@@ -24,7 +24,7 @@ internal sealed class ResourceHandler : MapEventActionHandler<ResourceAction>
 
     private static void Give(MapEventActionContext context, PlayerId player, ResourceType resource, int amount)
     {
-        var economy = context.Service.Economy;
+        var economy = context.Objects.Economy;
         if (amount > 0)
         {
             economy.Grant(player, ResourceSet.Of(resource, amount));

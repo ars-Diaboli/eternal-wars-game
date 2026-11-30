@@ -34,12 +34,10 @@ public sealed class MapEditorSession : IUndoSession
         Texts = new MapTextEditor(this);
         Placing = new EntryEditor(_context, Objects, Contents, Monsters, Heroes);
         Selecting = new SelectionEditor(_context, Objects, Heroes, mover);
-        _context.Selecting = Selecting;
         Layers = new MapLayers(_context, Selecting);
-        _context.Layers = Layers;
         Fragments = new FragmentEditor(_context, Terrain, Objects, Selecting, copier);
         Erasing = new EraseEditor(_context, Terrain, Objects, Heroes, MapEvents, Selecting);
-        _resizer = new MapResizer(_context, Objects, Heroes, MapEvents, Map);
+        _resizer = new MapResizer(_context, Objects, Heroes, MapEvents, Map, Selecting);
     }
 
     public GameState Scenario => _context.Scenario;

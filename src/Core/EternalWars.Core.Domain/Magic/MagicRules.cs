@@ -123,7 +123,7 @@ public static class MagicRules
     /// <summary>
     /// The spells a spell building of <paramref name="school"/> adds in this town (ADR-072, MAG-12): one of the school's spells for each spell
     /// level 1 to 4, in level order; a guild of level L teaches the first L. They are drawn at game start from the game's random source like the
-    /// guild's (<see cref="TownService.DrawGuilds"/>; the map does not fix them). A level without spells of the school is skipped; empty before the game starts.
+    /// guild's (<see cref="TownCalendar.DrawGuilds"/>; the map does not fix them). A level without spells of the school is skipped; empty before the game starts.
     /// </summary>
     public static IReadOnlyList<Common.SpellId> SchoolSpells(GameState state, Town town, string school) =>
         town.SchoolSpells.GetValueOrDefault(school) ?? [];
