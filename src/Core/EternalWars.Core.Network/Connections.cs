@@ -137,10 +137,7 @@ public sealed class TcpConnection : INetConnection
             return;
         }
 
-        var body = NetSerializer.Serialize(message);
-        var frame = new byte[4 + body.Length];
-        BinaryPrimitives.WriteInt32BigEndian(frame, body.Length);
-        body.CopyTo(frame.AsSpan(4));
+        var frame = Frame(message);
         if (Interlocked.Add(ref _bytesWaitingToSend, frame.Length) > _maxBytesWaitingToSend)
         {
             Drop($"More than {_maxBytesWaitingToSend} bytes wait to be sent: the other side stopped reading.");
@@ -158,6 +155,16 @@ public sealed class TcpConnection : INetConnection
     }
 
     public bool TryReceive(out NetMessage message) => _received.TryDequeue(out message!);
+
+    /// <summary>The message as it goes on the wire: its length, then its JSON.</summary>
+    internal static byte[] Frame(NetMessage message)
+    {
+        var body = NetSerializer.Serialize(message);
+        var frame = new byte[4 + body.Length];
+        BinaryPrimitives.WriteInt32BigEndian(frame, body.Length);
+        body.CopyTo(frame.AsSpan(4));
+        return frame;
+    }
 
     public void Close(string reason)
     {
@@ -251,19 +258,26 @@ public sealed class TcpConnection : INetConnection
 
 /// <summary>
 /// Takes clients' connections on a TCP port (<see cref="DefaultPort"/> unless told otherwise) in the background; the host takes them from
-/// <see cref="TryAccept"/>. A client's link reads small messages only (<see cref="NetLimits"/>).
+/// <see cref="TryAccept"/>. A client's link reads small messages only (<see cref="NetLimits"/>). At most <see cref="NetLimits.MaxPendingLinks"/>
+/// links wait for the host to take them; one more is told why and closed at once, before any thread is started for it.
 /// </summary>
 public sealed class TcpGameListener : IDisposable
 {
     public const int DefaultPort = 47_820;
 
+    /// <summary>The refusal a link beyond the cap gets, framed once.</summary>
+    private static readonly byte[] TooMany = TcpConnection.Frame(new JoinRefused(NetLimits.TooManyJoining));
+
     private readonly TcpListener _listener;
     private readonly ConcurrentQueue<INetConnection> _accepted = new();
+    private readonly int _maxPending;
 
     /// <param name="port">The port; 0 takes any free one (<see cref="Port"/> says which).</param>
     /// <param name="loopbackOnly">Only this computer may connect (tests).</param>
-    public TcpGameListener(int port = DefaultPort, bool loopbackOnly = false)
+    /// <param name="maxPending">The links that may wait for <see cref="TryAccept"/> (<see cref="NetLimits.MaxPendingLinks"/> unless set).</param>
+    public TcpGameListener(int port = DefaultPort, bool loopbackOnly = false, int maxPending = NetLimits.MaxPendingLinks)
     {
+        _maxPending = maxPending;
         _listener = new TcpListener(loopbackOnly ? IPAddress.Loopback : IPAddress.Any, port);
         _listener.Start();
         Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
@@ -283,12 +297,36 @@ public sealed class TcpGameListener : IDisposable
             while (true)
             {
                 var client = await _listener.AcceptTcpClientAsync();
+                if (_accepted.Count >= _maxPending)
+                {
+                    TurnAway(client);
+                    continue;
+                }
+
                 _accepted.Enqueue(new TcpConnection(client, NetLimits.MaxClientMessageBytes, NetLimits.MaxClientMessagesWaiting, fromClient: true));
             }
         }
         catch (Exception e) when (e is SocketException or ObjectDisposedException or InvalidOperationException)
         {
             // Stopped.
+        }
+    }
+
+    /// <summary>A link beyond the cap: the refusal goes into the fresh socket's buffer without waiting (dropped if it does not fit), then it closes.</summary>
+    private static void TurnAway(TcpClient client)
+    {
+        try
+        {
+            client.Client.Blocking = false;
+            client.Client.Send(TooMany);
+        }
+        catch (SocketException)
+        {
+            // Gone already, or no room: the closed link says enough.
+        }
+        finally
+        {
+            client.Dispose();
         }
     }
 }

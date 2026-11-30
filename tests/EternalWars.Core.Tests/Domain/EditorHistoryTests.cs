@@ -307,6 +307,68 @@ public class EditorHistoryTests
         Assert.Equal("Failing", history.RedoDescription);
     }
 
+    [Fact]
+    public void AnUndoOrRedoThatThrows_LeavesTheSessionsHistoryAsItWas_AndTellsNoChange()
+    {
+        var editor = Painted();
+        var failing = new FailingStep();
+        editor.History.Record(failing);
+        var changes = new List<UndoHistoryChanged>();
+        editor.Events.Subscribe<UndoHistoryChanged>(changes.Add);
+        var steps = editor.History.Steps;
+
+        failing.Fails = true;
+        Assert.Throws<InvalidOperationException>(() => editor.Undo());
+        Assert.Equal(6, editor.History.Position);
+        Assert.Equal(steps, editor.History.Steps);
+        Assert.Empty(changes);
+
+        failing.Fails = false;
+        editor.Undo();
+        changes.Clear();
+        failing.Fails = true;
+        Assert.Throws<InvalidOperationException>(() => editor.Redo());
+        Assert.Equal(5, editor.History.Position);
+        Assert.Equal(steps, editor.History.Steps);
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public void AJumpThatFailsPartOfTheWay_StopsAtTheFailingStep_AndTellsWhereItStopped()
+    {
+        var editor = TestEditor.Blank();
+        editor.Terrain.Paint(new MapPosition(2, 2), TerrainType.Water);
+        var failing = new FailingStep();
+        editor.History.Record(failing);
+        editor.Terrain.Paint(new MapPosition(3, 2), TerrainType.Sand);
+        var changes = new List<UndoHistoryChanged>();
+        editor.Events.Subscribe<UndoHistoryChanged>(changes.Add);
+
+        failing.Fails = true;
+        Assert.Throws<InvalidOperationException>(() => editor.UndoTo(0));
+
+        Assert.Equal(2, editor.History.Position); // the sand undone, the failing step still applied
+        Assert.Equal(TerrainType.Grass, editor.Scenario.Map.GetTerrain(new MapPosition(3, 2)));
+        Assert.Equal(TerrainType.Water, editor.Scenario.Map.GetTerrain(new MapPosition(2, 2)));
+        var change = Assert.Single(changes);
+        Assert.Equal((2, 3, "Failing"), (change.Position, change.Count, change.UndoDescription));
+    }
+
+    [Fact]
+    public void ACommandThatThrowsWhenRun_IsNotRecorded_AndTellsNoChange()
+    {
+        var scenario = TestEditor.Blank().Scenario;
+        var bus = new EventBus();
+        var context = new EditorContext(scenario, EternalWars.Core.Domain.Objects.MapObjectCatalog.Default, bus);
+        var changes = new List<UndoHistoryChanged>();
+        bus.Subscribe<UndoHistoryChanged>(changes.Add);
+
+        Assert.Throws<InvalidOperationException>(() => context.Run(new FailingStep { Fails = true }));
+
+        Assert.Equal(0, context.History.Count);
+        Assert.Empty(changes);
+    }
+
     /// <summary>The paints as "Paint Water"; any other step as its first word.</summary>
     private static string Short(string description) =>
         description.StartsWith("Paint ", StringComparison.Ordinal) ? description : description.Split(' ')[0];

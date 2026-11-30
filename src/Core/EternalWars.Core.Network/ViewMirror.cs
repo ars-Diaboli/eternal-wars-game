@@ -29,20 +29,73 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
 
     private readonly StateCodec _codec = new(state);
 
+    /// <summary>
+    /// Puts the update in place, then publishes its events. An update of another shape than the host writes (a list or a piece missing, JSON
+    /// that does not read as its piece, a piece the view cannot take) throws <see cref="InvalidDataException"/>, before any of its events is
+    /// published; what the views do with the events is theirs.
+    /// </summary>
     public void Apply(ViewUpdate update)
     {
+        if (update.Changes is null || update.Explored is null || update.Events is null)
+        {
+            throw new InvalidDataException("The host sent an update without its changes, explored tiles or events.");
+        }
+
         var arrived = new List<Hero>();
         var departed = new List<HeroId>();
         var remembered = new List<MapObjectId>();
+        try
+        {
+            Put(update, arrived, departed, remembered);
+        }
+        catch (Exception e) when (e is not InvalidDataException && StateCodec.IsShapeMismatch(e))
+        {
+            throw new InvalidDataException($"The host's update does not fit this computer's view: {e.Message}", e);
+        }
+
+        // Read before any is published: an event that does not read stops the update before the views hear any of it.
+        var events = update.Events.Select(_codec.Read<IEvent>).ToList();
+        foreach (var hero in arrived)
+        {
+            bus.Publish(new HeroPlaced(hero.Id, hero.Owner, hero.Position));
+        }
+
+        if (remembered.Count > 0)
+        {
+            bus.Publish(new KnownObjectsChanged(viewer, remembered));
+        }
+
+        foreach (var e in events)
+        {
+            if (e is not null && Holds(e))
+            {
+                bus.Publish(e);
+            }
+        }
+
+        foreach (var hero in departed)
+        {
+            bus.Publish(new HeroRemoved(hero));
+        }
+    }
+
+    /// <summary>Puts the update's pieces, explored tiles and sight into the view; the heroes that came and went and the memories changed are noted.</summary>
+    private void Put(ViewUpdate update, List<Hero> arrived, List<HeroId> departed, List<MapObjectId> remembered)
+    {
         foreach (var change in update.Changes)
         {
+            if (change?.Kind is null)
+            {
+                throw new InvalidDataException("The host sent a piece of the game without its kind.");
+            }
+
             switch (change.Kind)
             {
                 case "game":
-                    sink.ShowGame(_codec.Read<GameView>(change.Value)!);
+                    sink.ShowGame(Required(_codec.Read<GameView>(change.Value), change));
                     break;
                 case "player":
-                    sink.ShowPlayer(new PlayerId(change.Id), _codec.Read<PlayerView>(change.Value)!);
+                    sink.ShowPlayer(new PlayerId(change.Id), Required(_codec.Read<PlayerView>(change.Value), change));
                     break;
                 case "hero":
                     PutHero(new HeroId(change.Id), change.Value is null ? null : _codec.Read<Hero>(change.Value), arrived, departed);
@@ -57,7 +110,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
                     }
                     else
                     {
-                        sink.Remember(viewer, _codec.Read<KnownObject>(change.Value)!);
+                        sink.Remember(viewer, Required(_codec.Read<KnownObject>(change.Value), change));
                     }
 
                     remembered.Add(new MapObjectId(change.Id));
@@ -78,30 +131,11 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
         {
             sink.SetSight(viewer, sight);
         }
-
-        foreach (var hero in arrived)
-        {
-            bus.Publish(new HeroPlaced(hero.Id, hero.Owner, hero.Position));
-        }
-
-        if (remembered.Count > 0)
-        {
-            bus.Publish(new KnownObjectsChanged(viewer, remembered));
-        }
-
-        foreach (var node in update.Events)
-        {
-            if (_codec.Read<IEvent>(node) is { } e && Holds(e))
-            {
-                bus.Publish(e);
-            }
-        }
-
-        foreach (var hero in departed)
-        {
-            bus.Publish(new HeroRemoved(hero));
-        }
     }
+
+    private static T Required<T>(T? value, ViewChange change)
+        where T : class =>
+        value ?? throw new InvalidDataException($"The host sent no value for the {change.Kind} {change.Id}.");
 
     /// <summary>A hero already in the view takes the new values in place, so the views that hold it follow; a new one is added.</summary>
     private void PutHero(HeroId id, Hero? hero, List<Hero> arrived, List<HeroId> departed)

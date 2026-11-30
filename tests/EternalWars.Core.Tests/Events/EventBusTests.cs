@@ -83,21 +83,94 @@ public class EventBusTests
     }
 
     [Fact]
-    public void HandlerException_PropagatesAndDropsQueuedEvents()
+    public void AThrowingHandler_StopsNeitherTheEventsOtherHandlers_NorTheQueuedEvents_AndItsExceptionReachesThePublisher()
     {
         var bus = new EventBus();
-        var pongs = 0;
+        var log = new List<string>();
         bus.Subscribe<Ping>(_ =>
         {
+            log.Add("first");
             bus.Publish(new Pong(1));
             throw new InvalidOperationException("boom");
         });
-        bus.Subscribe<Pong>(_ => pongs++);
+        bus.Subscribe<Ping>(_ => log.Add("second"));
+        bus.Subscribe<Pong>(e => log.Add($"pong{e.Value}"));
+
+        var e = Assert.Throws<InvalidOperationException>(() => bus.Publish(new Ping(1)));
+
+        Assert.Equal("boom", e.Message);
+        Assert.Contains(nameof(AThrowingHandler_StopsNeitherTheEventsOtherHandlers_NorTheQueuedEvents_AndItsExceptionReachesThePublisher), e.StackTrace);
+        Assert.Equal(["first", "second", "pong1"], log);
+    }
+
+    [Fact]
+    public void AHandlerThrowingOnAQueuedEvent_LetsTheRestOfTheQueueRun_AndThrowsAtTheOutermostPublish()
+    {
+        var bus = new EventBus();
+        var log = new List<string>();
+        var returned = false;
+        bus.Subscribe<Ping>(_ =>
+        {
+            bus.Publish(new Pong(1)); // queued: nothing throws here
+            bus.Publish(new Pong(2));
+            returned = true;
+        });
+        bus.Subscribe<Pong>(e =>
+        {
+            log.Add($"pong{e.Value}");
+            if (e.Value == 1)
+            {
+                throw new InvalidOperationException("boom");
+            }
+        });
 
         Assert.Throws<InvalidOperationException>(() => bus.Publish(new Ping(1)));
-        bus.Publish(new Pong(2));
 
-        Assert.Equal(1, pongs);
+        Assert.True(returned);
+        Assert.Equal(["pong1", "pong2"], log);
+    }
+
+    [Fact]
+    public void SeveralThrowingHandlers_ThrowOneAggregate_InTheOrderTheyThrew()
+    {
+        var bus = new EventBus();
+        bus.Subscribe<Ping>(_ =>
+        {
+            bus.Publish(new Pong(1));
+            throw new InvalidOperationException("ping");
+        });
+        bus.Subscribe<Pong>(_ => throw new ArgumentException("pong"));
+
+        var e = Assert.Throws<AggregateException>(() => bus.Publish(new Ping(1)));
+
+        Assert.Collection(
+            e.InnerExceptions,
+            first => Assert.Equal("ping", Assert.IsType<InvalidOperationException>(first).Message),
+            second => Assert.Equal("pong", Assert.IsType<ArgumentException>(second).Message));
+    }
+
+    [Fact]
+    public void TheBus_DeliversAgain_AfterAHandlerThrew()
+    {
+        var bus = new EventBus();
+        var fails = true;
+        var pongs = new List<int>();
+        bus.Subscribe<Ping>(_ =>
+        {
+            bus.Publish(new Pong(0));
+            if (fails)
+            {
+                throw new InvalidOperationException("boom");
+            }
+        });
+        bus.Subscribe<Pong>(e => pongs.Add(e.Value));
+        Assert.Throws<InvalidOperationException>(() => bus.Publish(new Ping(1)));
+
+        fails = false;
+        bus.Publish(new Pong(2));
+        bus.Publish(new Ping(3));
+
+        Assert.Equal([0, 2, 0], pongs);
     }
 
     [Fact]

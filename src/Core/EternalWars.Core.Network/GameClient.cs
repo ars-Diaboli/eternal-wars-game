@@ -177,20 +177,23 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
                 Start(again);
                 break;
             case JoinRefused refused:
-                Fail(refused.Reason);
+                Fail(refused.Reason ?? "The host turned this computer away.");
                 break;
             case ViewUpdate update when _mirror is not null:
                 Apply(update);
                 break;
             case CommandRefused refused:
-                CommandRefused?.Invoke(refused.Error);
+                CommandRefused?.Invoke(refused.Error ?? "");
+                break;
+            case LobbyUpdate { Lobby: null or { Seats: null } or { Settings: null } or { Waiting: null } }:
+                Fail("The host sent a lobby without its colours or settings.");
                 break;
             case LobbyUpdate lobby when _session is null:
                 (Lobby, LobbySeat) = (lobby.Lobby, lobby.Seat);
                 LobbyChanged?.Invoke();
                 break;
             case ChatLine line:
-                ChatReceived?.Invoke(line.From, line.Text);
+                ChatReceived?.Invoke(line.From ?? "", line.Text ?? ""); // a name a leniently read map left out
                 break;
             case RecordSent sent when _records.Remove(sent.Request, out var answered):
                 answered(sent.Record, sent.Record is null ? sent.Error ?? "The host sent no record." : null);
@@ -226,7 +229,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
             _mirror = new ViewMirror(state, _session.ViewSink!, accepted.Seat, bus);
             (Seat, Ground) = (accepted.Seat, accepted.Ground);
         }
-        catch (Exception e) when (e is InvalidDataException or InvalidOperationException or ArgumentException or KeyNotFoundException)
+        catch (Exception e) when (StateCodec.IsShapeMismatch(e)) // nothing listens yet: whatever fails here is what the host sent
         {
             Fail($"This computer cannot show the host's game (another version or other content tables): {e.Message}");
         }
