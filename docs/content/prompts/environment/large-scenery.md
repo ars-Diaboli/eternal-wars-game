@@ -52,7 +52,7 @@ wide and up to 2 units tall.
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A rugged mountain of fractured rock rising from a broad scree-covered
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A rugged mountain of fractured rock rising from a broad scree-covered
 base to one jagged peak, steep cliffs on one side, ledges and gullies on the others. Huge, fills a 4 by 3 tile area with ragged corners,
 about 4 units long, 3 wide and up to 2 units tall.
 ```
@@ -120,7 +120,7 @@ units tall.
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A rugged mountain of fractured rock with two peaks of different
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A rugged mountain of fractured rock with two peaks of different
 heights joined by a saddle, scree fans and gullies down its sides. Huge, fills a 5 by 3 tile area with ragged corners, about 5 units
 long, 3 wide and up to 2.5 units tall.
 ```
@@ -188,7 +188,7 @@ deep gullies between them, scree and fallen blocks at its foot. Huge, fills a 6 
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A short mountain range: a ridge of three jagged peaks of different
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A short mountain range: a ridge of three jagged peaks of different
 heights in a slight curve, deep gullies between them, scree and fallen blocks at its foot. Huge, fills a 6 by 4 tile area with ragged
 corners, about 6 units long, 4 wide and up to 3 units tall.
 ```
@@ -374,7 +374,7 @@ most 0.4 units high.
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. An old impact crater: a shallow bowl sunk into the ground with a
+ember-orange cracks, cinders, glossy black obsidian, charred wood. An old impact crater: a shallow bowl sunk into the ground with a
 raised broken rim of earth and shattered stone, rubble and blackened debris inside. Huge, fills a 3 by 3 tile area with ragged corners,
 about 3 units wide, the rim at most 0.4 units high.
 ```
@@ -384,8 +384,8 @@ about 3 units wide, the rim at most 0.4 units high.
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. An old impact crater: a shallow bowl sunk into the ground with a raised broken
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. An old impact crater: a shallow bowl sunk into the ground with a raised broken
 rim of earth and shattered stone, rubble and blackened debris inside. Huge, fills a 3 by 3 tile area with ragged corners, about 3 units
 wide, the rim at most 0.4 units high.
 ```
@@ -409,7 +409,7 @@ the rim at most 0.5 units high.
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A great impact crater: a wide bowl sunk into the ground with a raised
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A great impact crater: a wide bowl sunk into the ground with a raised
 broken rim, a shattered rock at its centre, rubble and blackened debris on its slopes. Huge, fills a 4 by 4 tile area with ragged
 corners, about 4 units wide, the rim at most 0.5 units high.
 ```
@@ -419,8 +419,8 @@ corners, about 4 units wide, the rim at most 0.5 units high.
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A great impact crater: a wide bowl sunk into the ground with a raised broken
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A great impact crater: a wide bowl sunk into the ground with a raised broken
 rim, a shattered rock at its centre, rubble and blackened debris on its slopes. Huge, fills a 4 by 4 tile area with ragged corners,
 about 4 units wide, the rim at most 0.5 units high.
 ```
@@ -433,7 +433,7 @@ about 4 units wide, the rim at most 0.5 units high.
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A volcano: a steep cone of black basalt and cinders with a broken
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A volcano: a steep cone of black basalt and cinders with a broken
 crater at the top glowing with lava, lava channels running down one side, smoke-stained rock. Huge, fills a 4 by 4 tile area with ragged
 corners, about 4 units wide and up to 3 units tall.
 ```
@@ -446,7 +446,7 @@ corners, about 4 units wide and up to 3 units tall.
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A great volcano: a broad cone of black basalt with a wide glowing
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A great volcano: a broad cone of black basalt with a wide glowing
 crater at the top, a smaller vent on its flank, rivers of lava running down between ridges of cooled rock. Huge, fills a 5 by 5 tile
 area with ragged corners, about 5 units wide and up to 3.5 units tall.
 ```

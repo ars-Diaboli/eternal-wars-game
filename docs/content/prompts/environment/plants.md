@@ -146,8 +146,8 @@ peeling, a hollow at its base. Small, fits one 1 by 1 tile square, about 1 unit 
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A dead tree with a cracked bare trunk and a few twisted broken branches
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A dead tree with a cracked bare trunk and a few twisted broken branches
 reaching up, bark peeling, a hollow at its base. Small, fits one 1 by 1 tile square, about 1 unit wide and up to 1 unit tall.
 ```
 
@@ -188,8 +188,8 @@ peeling, a hollow at its base. Medium, fills a 2 by 1 tile strip, about 2 units 
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A dead tree with a cracked bare trunk and a few twisted broken branches
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A dead tree with a cracked bare trunk and a few twisted broken branches
 reaching up, bark peeling, a hollow at its base. Medium, fills a 2 by 1 tile strip, about 2 units long, 1 unit wide and up to 1.2 units
 tall.
 ```
@@ -231,8 +231,8 @@ peeling, a hollow at its base. Large, fills a 2 by 2 tile square, about 2 units 
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A dead tree with a cracked bare trunk and a few twisted broken branches
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A dead tree with a cracked bare trunk and a few twisted broken branches
 reaching up, bark peeling, a hollow at its base. Large, fills a 2 by 2 tile square, about 2 units wide and up to 1.6 units tall.
 ```
 

@@ -1,15 +1,18 @@
 # Terrain texture prompts (for an image- or material-generating model)
 
 Prompts for the **ground textures** of the adventure map and the battlefield: original, seamless PBR materials, one per terrain.
-Three rules carry every prompt (ADR-244):
+Four rules carry every prompt (ADR-244, ADR-458):
 
 1. **Each terrain is recognisable at a glance**: its own colour and its own surface structure (see [Tell them apart](#tell-them-apart)).
    Two terrains that differ only in a few details are a failed result, however good each looks alone.
 2. **Rich, saturated, fairly bright colour in the texture.** The game's light, fog and grading make the dim mood and can always take
-   colour away; a faded texture cannot be made to read again.
-3. **The real scale of the map**: one texture is painted as about **30 × 30 m** of ground; the adventure map lays it over 8 × 8
-   tiles (ADR-415), so it reads finer there than life size.
-   Plants read as dense masses and clumps, never as single big leaves or blades.
+   colour away; a faded texture cannot be made to read again. Cursed lands is the one exception: Necropolis' ground is grey by design.
+3. **The real scale of the map**: one texture is painted as about **120 × 120 m** of ground; the adventure map lays it over 8 × 8
+   tiles (ADR-415), so it reads much finer there than life size.
+   Plants, stones and leaves merge into the ground's grain and colour. The surface looks **even** across the whole picture: its
+   variation is small soft patches spread evenly, never waves, streaks or large blotches.
+4. **The surface, not what lies on it**: no scattered flowers, loose leaves, single stones, twigs, shells or bones. Those details are
+   separate ground clutter models ([ground-clutter.md](environment/ground-clutter.md)); in the texture they only add noise.
 
 ## Use a prompt
 
@@ -35,9 +38,11 @@ Avoid list, add those words to the negative prompt for that terrain. Do not para
 Seamless tileable PBR ground material, perfectly top-down orthographic view, evenly lit with flat ambient light, no shadows, no
 perspective. Rich saturated natural colour, vivid and clean, bright and clear like a sunny high-resolution aerial survey photo, strong
 colour identity, crisp detail. Albedo without lighting, with matching normal, roughness, ambient occlusion and height maps. Covers a
-large area of about 30 by 30 metres of ground, seen from high above like a drone photo; the ground's typical plants, stones and cracks
-are small at this scale, many hundreds of them, forming dense natural clusters and drifts; a single grass tuft or pebble is only a few
-pixels; clear medium-scale pattern of patches and clumps that defines the surface, bright raised parts and darker hollows.
+very large area of about 120 by 120 metres of ground, seen from high above like an aerial survey photo; at this scale single plants,
+stones and leaves are too small to see and merge into one continuous surface of fine grain and colour; nothing scattered on top of
+it, no flowers, no loose leaves, no single stones; an even, uniform look across the whole picture, the same density and tone
+everywhere, variation only as small soft patches spread evenly with low contrast between them, no waves, no streaks, no directional
+flow, no large blotches; fine bright raised parts and darker hollows.
 ```
 
 **`BATTLE-LEAD`** (style and scale, first in every battlefield prompt):
@@ -46,18 +51,21 @@ pixels; clear medium-scale pattern of patches and clumps that defines the surfac
 Seamless tileable PBR ground material, perfectly top-down orthographic view, evenly lit with flat ambient light, no shadows, no
 perspective. Rich saturated natural colour, vivid and clean, bright and clear like a sunny high-resolution aerial survey photo, strong
 colour identity, crisp detail. Albedo without lighting, with matching normal, roughness, ambient occlusion and height maps. Covers
-about 12 by 12 metres of ground, seen from a low aerial view; individual tufts, stones, cracks and leaves visible but small, no single
-feature larger than about 1 metre; no straight lines, no grid-like or tile-like pattern; the colour as strong as on the map.
+about 12 by 12 metres of ground, seen from a low aerial view; the surface's own grain visible but small (tufts, cracks, ripples), no
+single feature larger than about 1 metre, nothing scattered on top of it; no straight lines, no grid-like or tile-like pattern; the
+colour as strong as on the map.
 ```
 
-**`TERRAIN-NEG`** (negative prompt, every terrain):
+**`TERRAIN-NEG`** (negative prompt, every terrain; for sand and snow leave out "wave-like bands", their ripples are their signature;
+for cursed lands leave out "dull", "desaturated" and "greyish cast", its grey is its signature; for beach leave out "isolated pebbles"):
 
 ```text
 dull, faded, washed out, desaturated, greyish cast, brownish haze, sepia, low contrast, muddy colours, overcast, perspective, horizon,
 sky, cast shadows, sun glare, specular highlights, vignette, visible seams, tiled pattern, repeated identical objects, single large
 standout object, oversized plants, close-up macro, text, logos, signatures, watermark, people, animals, footprints in a line, man-made
-modern objects, plastic, cartoon outlines, cel shading, pixel art, low resolution, blurry, neon, pure black, pure white, another game's
-art.
+modern objects, plastic, cartoon outlines, cel shading, pixel art, low resolution, blurry, neon, pure black, pure white, scattered
+flowers, loose leaves, isolated pebbles, twigs, debris, clutter, wave-like bands, streaks, swirls, directional flow, large blotches,
+uneven patchy colour, another game's art.
 ```
 
 ## Tell them apart
@@ -68,26 +76,27 @@ made, side by side at thumbnail size (64 px): each must still be named correctly
 | Terrain | Signature colour | Signature structure | Value |
 |---|---|---|---|
 | grass | lush emerald and spring green | dense unbroken carpet of grass clumps, nothing else | medium-bright |
-| highlands | cool blue-green turf, magenta-purple heather | heather cushions in patches, flat grey stone slabs | medium |
-| forest floor | russet, copper and orange leaves, bright moss green | leaf litter with moss mats and curving roots | medium-dark |
-| dirt | rich chocolate and reddish-brown, wet | churned mud with ruts, hoof prints and glossy puddles | medium-dark |
-| rough | warm ochre and tan, orange lichen | angular broken stones packed edge to edge | medium |
+| highlands | cool bottle and pine green, blue cast, moderate saturation | even dense turf with small moss cushions, rare heather and stone specks | medium-dark |
+| forest floor | decayed leaf brown (tawny, umber, muted copper), bright moss green | even leaf litter with moss mats | medium-dark |
+| dirt | deep dark coffee-brown loam, matte | even crumbly fertile soil, fine soft clods, nothing growing | medium-dark |
+| rough | pale cream, buff and warm light-grey limestone | angular broken limestone packed edge to edge, chalky grit joints | medium-bright |
 | wasteland | pale bone-yellow and cream, white salt | flat hardpan in big polygon cracks, nearly bare | bright |
-| cursed lands | violet-black, sickly pale green-white | ashen soil, black dead stalks, mould blooms | dark |
-| sand | golden yellow and orange | smooth wind ripples, nothing else | bright |
-| beach | pale grey-beige and slate | rounded shingle, wet dark sand, wrack lines | medium-bright |
-| swamp | dark olive mud, vivid lime duckweed | duckweed mats on black water, reed clumps | dark |
+| cursed lands | charcoal black and neutral ash grey, nearly colourless | dead powdery ash soil, mats of withered black grass | dark |
+| sand | natural warm golden beige and light tan | even, clearly readable wind ripples, nothing else | bright |
+| beach | pale grey, beige and white with slate-grey pebbles | even bed of small rounded pebbles and gravel, nothing else | medium-bright |
+| swamp | muted olive and dark teal, dark water | even fine mix of duckweed and dark water, small reed tufts | dark |
 | water | deep teal and blue | near-uniform depth, soft murk | dark |
-| shallow water | clear amber and green over golden sand | sand bottom with pebbles and weed under clear water | medium |
+| shallow water | clear amber and green over golden sand | sand and gravel bottom with weed beds under clear water | medium |
 | snow | white with soft blue shade | wind ripples and drifts | brightest |
 | ice | pale cyan-blue | smooth sheets with a white crack web | bright |
-| lava | black crust, vivid orange-red seams | cracked plates with glowing cracks | dark, hot accents |
+| lava | black and charcoal crust, orange-red glow, a faint glassy sheen | even basalt plates in a network of thin glowing cracks | dark, hot accents |
 | subterranean | blue-grey slate, violet minerals | smooth wet flowstone, mineral veins | dark |
 | rock | dark slate grey | fractured blocks and ledges | medium-dark |
 | rocky ground | dark blue-grey speckled granite, rusty ochre stains | wide smooth slabs with grit joints | medium-dark |
 
-Stones belong to rough, rocky ground, rock, beach (shingle) and highlands (slabs) only; grass, forest floor, dirt, sand and swamp show
-none or almost none. Grey stones scattered on every ground are what made the first set look alike.
+Stones belong to rough, rocky ground, rock, beach (shingle) and highlands (slabs) only, and there they are the surface itself, packed
+into one material, never single stones lying on another ground. Grey stones scattered on every ground are what made the first set look
+alike.
 
 ## Output for every terrain
 
@@ -95,14 +104,16 @@ none or almost none. Grey stones scattered on every ground are what made the fir
   pattern (one big skull, one odd stone, one dark puddle are the usual giveaways).
 - **Straight top-down, orthographic**: no perspective, no horizon, no cast shadows, no baked highlight or specular glint, no vignette.
   Soft ambient occlusion in crevices only. **Evenly lit, no large-scale gradient**: the game adds its own broad light and dark patches.
+- **Even**: the same density and tone across the whole picture; no waves, streaks, directional flow or blotches larger than about a
+  tenth of the picture (the splat's variation cells already vary the ground over many tiles, ADR-212).
 - **Sizes**: adventure map **2048 px** (the game uses a 1024 px layer, so one tile gets about 128 px: a feature that should read must span
   several pixels); battlefield **2048 px**, or 4096 px for the closest terrains (grass, dirt, sand) *(proposal)*.
-- **Real-world scale**: adventure map about **30 × 30 m**, battlefield about **12 × 12 m**. A result in which one plant is as large as a
-  tenth of the picture is at the wrong scale.
+- **Real-world scale**: adventure map about **120 × 120 m**, battlefield about **12 × 12 m**. A result in which a single plant, leaf or
+  stone can be picked out on the map texture is at the wrong scale.
 - **Colour**: the dominant tone clearly coloured (saturation roughly 35–70 % for the living and earthy grounds; snow, ice and rock may be
-  paler), not grey-brown.
+  paler; cursed lands nearly colourless), not grey-brown.
 - **Value range**: albedo between about **30 and 225 of 255** (snow and ice up to 240), each terrain at its row's value in the table.
-  Clear contrast at the medium scale (the clumps and patches).
+  Contrast in the fine grain and the small patches; low contrast at the large scale (no big light or dark areas).
 - **Maps**: albedo (sRGB, no lighting), normal (OpenGL, Y+), roughness, ambient occlusion, height (16-bit grey, **bright = raised**;
   neighbouring terrains blend by height, raised parts first, and the albedo's brightness stands in for a missing height map, so keep the
   albedo's light parts on the raised parts). Packed ORM (R occlusion, G roughness, B metallic = 0) is fine.
@@ -116,82 +127,95 @@ none or almost none. Grey stones scattered on every ground are what made the fir
 The common lowland of the living kingdoms; the ground seen most, so it sets the map's tone.
 
 - **Signature**: lush saturated green, dense and unbroken.
-- **Look**: a thick wild meadow seen from high above: grass clumps packed so close no soil shows, in several greens (emerald, spring
-  green, a little yellow-green on the tops), scattered tiny white and yellow flower specks, darker green in the hollows between clumps.
-- **Avoid**: bare earth, stones, straw-yellow dead grass, single large leaves or blades, a mown lawn's stripes.
+- **Look**: a thick wild meadow seen from high above: a dense grass carpet with no soil showing, in several greens (emerald, spring
+  green, a little yellow-green on the tops), fine lighter and darker variation spread evenly, the same everywhere.
+- **Avoid**: bare earth, stones, flowers, straw-yellow dead grass, single large leaves or blades, a mown lawn's stripes, waves or
+  streaks of light (a wind-combed look).
 
 **`TERRAIN-grass`** (subject):
 
 ```text
-Grass: lush saturated emerald and spring green, a dense thick wild meadow, countless grass clumps packed tightly together so no soil
-shows, yellow-green sunlit tops and deep green hollows between the clumps, tiny scattered white and yellow flower specks, healthy and
-vivid.
+Grass: lush saturated emerald and spring green, a dense thick wild meadow, an even unbroken carpet of grass so no soil shows, fine
+evenly spread variation of yellow-green tops and deep green hollows, upright and not wind-combed, healthy and vivid.
 ```
 
 ## Dirt (`dirt`)
 
-Trodden earth: tracks, fallow fields and the ground around camps, softened by rain.
+Bare earth: fallow fields, tracks and the ground around camps.
 
-- **Signature**: rich wet brown mud, churned.
-- **Look**: chocolate to reddish-brown soil, wet and soft, churned by hooves, boots and wheels into irregular ruts and ridges, glossy
-  puddles in the low spots (roughness low there), clods and a little trampled straw. Lighter dry crests, dark wet hollows.
-- **Avoid**: dry cracked earth (wasteland's), stones, grass tufts, a black swamp (swamp's), orange clay, straight tyre tracks.
+- **Signature**: dark fertile soil, crumbly and matte.
+- **Look**: generic rich fertile loam in deep coffee and dark earth brown, only just moist (matte, roughness high), loose and crumbly,
+  an even fine texture of small soft clods and crumbs with slightly lighter dry tops and darker hollows.
+- **Avoid**: mud, puddles, a wet glossy sheen, ruts and hoof prints, dry cracked earth (wasteland's), red, orange or terracotta clay,
+  stones, straw, grass tufts, ploughed furrows in straight lines, a black swamp (swamp's).
 
 **`TERRAIN-dirt`** (subject):
 
 ```text
-Dirt: rich wet chocolate and reddish-brown mud, soft churned earth of a busy track, irregular ruts, ridges and hoof prints going every
-way, glossy brown puddles in the low spots, wet clods and a little trampled straw, lighter drying crests and dark wet hollows, no
-grass and no stones.
+Dirt: rich dark fertile soil, generic loamy earth in deep coffee and dark earth brown, only just moist and matte, loose and crumbly,
+an even fine texture of small soft clods and crumbs, slightly lighter dry tops and darker hollows, no mud, no puddles, no grass and no
+stones.
 ```
 
 ## Rough (`rough`)
 
 Broken stony ground of the badlands; Stronghold's home.
 
-- **Signature**: warm ochre broken stones, packed edge to edge.
-- **Look**: angular stones from fist to boulder size in warm ochre, tan and rust tones, packed close with coarse gravel between, orange
-  and yellow lichen crusts on the larger stones, a few wiry dry shrubs. Clearly walkable, not a cliff.
-- **Avoid**: grey stones (rock's), round river pebbles, a solid rock face, green grass.
+- **Signature**: pale cream and buff limestone, broken and packed edge to edge.
+- **Look**: an even, dense mosaic of angular broken limestone in pale cream, buff and warm light grey, its weathered faces finely
+  pitted and grooved by rain, packed close with chalky cream grit and gravel in the joints, faint patches of pale grey-green and
+  honey-buff lichen. Clearly walkable, not a cliff.
+- **Avoid**: ochre, orange or rust stone; orange lichen; dark grey stones (rock's) or dark speckled granite (rocky ground's); round
+  pebbles (beach's); a flat cracked hardpan (wasteland's); glaring pure-white chalk; single standout boulders; shrubs; a solid rock
+  face; green grass.
 
 **`TERRAIN-rough`** (subject):
 
 ```text
-Rough: warm ochre, tan and rust-coloured broken stony ground, countless angular stones from fist to boulder size packed edge to edge,
-coarse golden gravel between them, bright orange and yellow lichen crusts on the larger stones, a few wiry dry shrubs, harsh and sunny.
+Rough: pale cream, buff and warm light-grey limestone broken stony ground, an even dense mosaic of angular limestone pieces packed
+edge to edge, their weathered faces finely pitted and grooved by rain, chalky cream grit and gravel in the joints, faint patches of
+pale grey-green and honey-buff lichen, dry and sunlit.
 ```
 
 ## Highlands (`highlands`)
 
 Upland moor and hill pasture; Haven's heartland. Must never be mistaken for grass.
 
-- **Signature**: cool blue-green turf with magenta-purple heather.
-- **Look**: short cool blue-green turf, large soft cushions of heather in bloom (magenta, purple, a little rust), pale green moss,
-  flat light-grey stone slabs breaking through here and there.
-- **Avoid**: warm yellow-green (grass's), a uniform carpet, brown dead heather everywhere.
+- **Signature**: cool bottle-green turf with a slight blue cast and small lighter moss cushions.
+- **Look**: an even, dense, short moorland turf in cool bottle green and pine green with a slight blue cast, moderately saturated, a
+  fine matted grain all over; small soft cushions of a lighter cool green (still blue-leaning, never yellow-green) spread evenly; only a
+  rare trace of heather as tiny dusky mauve specks, and rare tiny light-grey stone specks. Darker, cooler and less saturated than
+  grass, nothing larger than a few metres, the same everywhere.
+- **Colour check** (the owner's reference): average about `#285830` (hue about 130°, saturation about 38 %), dark parts about
+  `#1c4623`, light parts about `#396e41`. A result near hue 100° (yellow-green) or above 50 % saturation is too warm.
+- **Avoid**: warm yellow-green, olive or emerald (grass's), visible purple or magenta, heather patches, rock slabs, bare earth, large
+  light or dark areas, brown dead heather.
 
 **`TERRAIN-highlands`** (subject):
 
 ```text
-Highlands: cool blue-green moorland turf with large patches of magenta and purple flowering heather, soft cushions of pale green
-moss, flat light-grey stone slabs breaking through the thin turf here and there, fresh windswept upland colours.
+Highlands: an even, dense, short moorland turf in cool bottle green and pine green with a slight blue cast, moderately saturated, no
+yellow-green, a fine matted grain, small soft cushions of a lighter cool green spread evenly across it, only a rare trace of tiny dusky
+mauve heather specks and tiny light-grey stone specks, all details small, the same everywhere, cool upland colours.
 ```
 
 ## Forest floor (`forest_floor`)
 
 The floor of the old forests; Sylvan's home. Its forest is dying from the root.
 
-- **Signature**: russet and copper leaf litter with bright moss.
-- **Look**: a deep litter of fallen leaves in russet, copper, orange and dark red, needles and twigs, mats of bright green moss in
-  between, small fern fronds, soft curving roots, patches of dark humus; here and there pale grey rot on leaves and roots.
-- **Avoid**: stones, big mushrooms (Dungeon's), a uniform leaf carpet, plain brown.
+- **Signature**: natural decayed-leaf brown litter with bright moss.
+- **Look**: an even deep litter of old fallen leaves, half decomposed, in natural browns (tawny, umber, warm hazel, a little muted
+  copper and ochre), small mats of bright green moss spread evenly between, small patches of dark humus and of pale grey rot. No single
+  leaf, twig or root reads.
+- **Avoid**: red or bright orange autumn leaves, stones, single large leaves, twigs, ferns, big mushrooms (Dungeon's), large blotches
+  of one colour, chocolate mud (dirt's).
 
 **`TERRAIN-forest_floor`** (subject):
 
 ```text
-Forest floor: deep litter of fallen leaves in russet, copper, orange and dark red, with mats of bright green moss between them, pine
-needles and small twigs, small fern fronds, soft curving tree roots, patches of dark humus, a few patches of pale grey rot with fine
-grey fungal threads on leaves and roots.
+Forest floor: an even deep litter of old half-decomposed fallen leaves in natural tawny, umber and warm hazel brown with a little
+muted copper, small mats of bright green moss spread evenly between them, small patches of dark humus, a few small patches of pale
+grey rot, no red leaves.
 ```
 
 ## Wasteland (`wasteland`)
@@ -199,31 +223,36 @@ grey fungal threads on leaves and roots.
 Burned-out land between the kingdoms; Stronghold's second home.
 
 - **Signature**: pale bone-yellow hardpan in big polygon cracks.
-- **Look**: flat, almost bare cracked earth in pale bone, cream and straw-yellow, large polygon cracks with darker edges, crusts of
-  white salt, orange dust drifts, a few black burn scars and dead stubble. The brightest dry ground.
-- **Avoid**: brown soil (dirt's), stones (rough's), sand dunes (sand's), grass.
+- **Look**: flat, almost bare cracked earth in pale bone, cream and straw-yellow, large polygon cracks with darker edges, small
+  crusts of white salt along the cracks, a faint orange dust tint in small patches, a few small black burn scars. The brightest dry
+  ground.
+- **Avoid**: brown soil (dirt's), stones (rough's), sand dunes (sand's), grass, large orange streaks.
 
 **`TERRAIN-wasteland`** (subject):
 
 ```text
 Wasteland: pale bone-yellow and cream cracked hardpan, a flat sun-baked plain split into large polygon cracks with darker edges,
-crusts of bright white salt, drifts of orange dust, a few black burn scars and dead stubble, almost bare, dry and glaring.
+small crusts of bright white salt along the cracks, a faint orange dust tint in small patches, a few small black burn scars, even,
+bare, dry and glaring.
 ```
 
 ## Cursed lands (`cursed_lands`)
 
 Necropolis' ground, where the dead rule.
 
-- **Signature**: violet-black ashen soil with pale mould.
-- **Look**: dark soil with a strong cold violet and indigo cast, drifts of pale grey-lilac ash, withered black stalks, blooms of sickly
-  pale green-white mould and fungus, small splinters of bleached bone.
-- **Avoid**: glowing ground (the town's), bright green slime, cartoon skulls, plain black.
+- **Signature**: charcoal-black dead soil under pale grey ash; nearly colourless, as Necropolis' art is near black to grey
+  ([faction-art.md](../faction-art.md#necropolis)).
+- **Look**: dry dead soil in charcoal and near black under an even powdery cover of ash grey and pale bone-grey ash, small evenly spread
+  mats of withered black-grey grass, faint rust-brown stains. A neutral grey, not blue (rock's, rocky ground's and subterranean's
+  greys are blue and stony). Cyan is Necropolis' magic and stays off the ground.
+- **Avoid**: purple, violet, lilac, green mould or slime (Halloween colours), glow or cyan light (the town's), bones, skulls, stone
+  slabs, a wet sheen, plain flat black.
 
 **`TERRAIN-cursed_lands`** (subject):
 
 ```text
-Cursed lands: dark soil with a strong cold violet and indigo tint, drifts of pale grey-lilac ash, withered black plant stalks, blooms
-of sickly pale green-white mould and fungus, small splinters of bleached bone, eerie and cold.
+Cursed lands: a dead ashen plain, dry charcoal-black soil under an even powdery cover of ash grey and pale bone-grey ash, small evenly
+spread mats of withered black-grey grass, faint rust-brown stains, matte, nearly colourless, cold and lifeless, no purple and no green.
 ```
 
 ## Snow (`snow`)
@@ -231,15 +260,14 @@ of sickly pale green-white mould and fungus, small splinters of bleached bone, e
 Academy's peaks.
 
 - **Signature**: white with soft blue shade, wind ripples.
-- **Look**: clean wind-packed snow in soft curving ripples and drifts, blue in the hollows, a broken crust here and there, a few dark
-  grass tips poking through.
+- **Look**: clean wind-packed snow in soft curving ripples and drifts, blue in the hollows, a broken crust here and there.
 - **Value**: the brightest ground in the game, under about 240 of 255 so it still shows relief.
 
 **`TERRAIN-snow`** (subject):
 
 ```text
 Snow: clean bright wind-packed mountain snow, soft curving wind ripples and drifts, light blue shade in the hollows, a broken crust in
-places, a few dark grass tips poking through, crisp and cold.
+places, crisp and cold.
 ```
 
 ## Ice (`ice`)
@@ -247,32 +275,36 @@ places, a few dark grass tips poking through, crisp and cold.
 Frozen lakes and glacier tongues.
 
 - **Signature**: pale cyan-blue sheets with a white crack web.
-- **Look**: smooth ice in pale cyan and blue, deeper blue where it is thick, trapped bubbles, a natural web of white pressure cracks,
+- **Look**: smooth ice in pale cyan and blue, deeper blue where it is thick, a natural web of white pressure cracks,
   frosted matte patches between polished ones (roughness map: polished low, frosted high), snow dust in the cracks.
 - **Avoid**: white like snow, a glass-clear rink, neon cyan.
 
 **`TERRAIN-ice`** (subject):
 
 ```text
-Ice: smooth frozen lake ice in pale cyan and clear blue, deeper blue where it is thick, trapped air bubbles, a natural web of white
-pressure cracks with snow dust in them, frosted matte patches between polished ones.
+Ice: smooth frozen lake ice in pale cyan and clear blue, deeper blue where it is thick, a natural web of white pressure cracks with
+snow dust in them, frosted matte patches between polished ones.
 ```
 
 ## Lava (`lava`)
 
 Inferno's ground: cooled flows of slag over the ash of burned cities.
 
-- **Signature**: black crust, vivid orange-red glowing seams.
-- **Look**: black and charcoal basalt crust, ropy and cracked in plates, with **vivid orange to yellow-red molten seams** in the cracks
-  (about a fifth of the area), bright yellow sulphur crust around vents, cinders.
-- **Emissive**: the molten seams also as an emissive map (`lava_emissive.png`) *(proposal: the shader does not read it yet)*.
-- **Avoid**: a lake of lava (it must be walkable ground), flames, smoke.
+- **Signature**: black basalt plates in a network of thin glowing cracks, a faint obsidian sheen.
+- **Look**: an even field of black and charcoal basalt crust in cracked plates with a fine rough surface; a clear, evenly spread
+  network of thin orange-red glowing cracks between the plates (about a tenth of the area), visible across the whole picture but never
+  wide rivers of glow; here and there a few small flat streaks of black obsidian glass flush with the crust, only a slight glassy
+  sheen (roughness a little lower there, high on the crust).
+- **Emissive**: the glowing cracks also as an emissive map (`lava_emissive.png`) *(proposal: the shader does not read it yet)*.
+- **Avoid**: sulphur or any yellow crust (the sulfur resource's colour), wide bright molten seams, a lake of lava (it must be walkable
+  ground), raised glossy obsidian lumps or a wet plastic look, ropy swirls and flow waves, flames, smoke.
 
 **`TERRAIN-lava`** (subject):
 
 ```text
-Lava: walkable cooled lava field, black and charcoal basalt crust in ropy wrinkles and cracked plates, vivid glowing orange and
-yellow-red molten seams in the cracks, bright yellow sulphur crust around small vents, scattered black cinders, hot and intense.
+Lava: walkable cooled lava field, an even crust of black and charcoal basalt in cracked plates with a fine rough surface, a clear evenly
+spread network of thin orange-red glowing cracks between the plates, a few small flat streaks of black obsidian glass flush with the
+crust with only a slight glassy sheen, dark, hot and still, no yellow.
 ```
 
 ## Subterranean (`subterranean`)
@@ -281,62 +313,70 @@ The cavern floors of the underground level; Dungeon's home.
 
 - **Signature**: wet blue-grey slate with violet mineral veins.
 - **Look**: smooth wet flowstone and worn rock in blue-grey and slate, a wet sheen in the hollows (roughness: wet low), veins and
-  streaks of violet and teal minerals, pale cave silt, small clusters of pale fungus.
+  streaks of violet and teal minerals, drifts of pale cave silt.
 - **Avoid**: brown or warm tones, big mushrooms, glow, lava.
 
 **`TERRAIN-subterranean`** (subject):
 
 ```text
-Subterranean: a wet cavern floor of smooth blue-grey and slate flowstone, worn flat stalagmite stumps, a wet sheen in the hollows,
-veins and streaks of violet and teal minerals, pale cave silt, small clusters of pale cave fungus, cold and deep.
+Subterranean: a wet cavern floor of smooth blue-grey and slate flowstone, a wet sheen in the hollows, veins and streaks of violet and
+teal minerals, drifts of pale cave silt, cold and deep.
 ```
 
 ## Sand (`sand`)
 
 Dunes and sandy flats.
 
-- **Signature**: golden yellow-orange wind ripples.
-- **Look**: fine sand in golden yellow and warm orange, soft irregular curving ripples with lighter crests and darker troughs, almost
-  nothing else (a few shell bits in the troughs).
-- **Avoid**: pale grey sand (beach's), stones, grass, perfectly parallel ripples.
+- **Signature**: natural golden-beige sand in even, clearly readable wind ripples.
+- **Look**: fine natural desert sand in warm golden beige, light tan and soft honey, paler on the crests; soft wind ripples a few
+  metres apart (roughly 30 to 50 across the picture), clearly readable with darker troughs, irregular and evenly spread, gently
+  curving and changing direction; nothing else.
+- **Avoid**: orange or saturated yellow, large dunes or broad waves across the picture, deep high-contrast ripples, a flat almost
+  featureless surface or a fine crinkled-paper grain, pale grey sand (beach's), pale bone-yellow cracked hardpan (wasteland's), stones,
+  shells, grass, perfectly parallel ripples.
 
 **`TERRAIN-sand`** (subject):
 
 ```text
-Sand: fine golden yellow and warm orange desert sand, soft irregular curving wind ripples with bright crests and deeper orange
-troughs, a few tiny shell fragments in the troughs, clean and sunlit.
+Sand: fine natural desert sand in warm golden beige, light tan and soft honey, covered evenly with soft wind ripples a few metres
+apart, a few dozen across the picture, irregular and gently curving, paler crests and darker troughs, clearly readable but soft
+relief, no large dunes, no orange, clean and sunlit.
 ```
 
 ## Beach (`beach`)
 
 The strip between land and water.
 
-- **Signature**: pale grey-beige rounded shingle, wet slate sand.
-- **Look**: rounded pebbles and shingle in pale grey, beige and white, patches of wet dark slate-grey sand (no shore line in the
-  texture: the blend makes it), dark green-brown seaweed wrack, white shell bits, bleached driftwood twigs.
-- **Avoid**: golden sand (sand's), a tropical white beach, foam lines, a straight tide line.
+- **Signature**: an even bed of small rounded pebbles and gravel in mixed greys.
+- **Look**: a dry, even, uniform bed of small rounded pebbles and fine gravel, mostly pale grey, beige and white with a scattering of
+  darker slate-grey pebbles mixed evenly through it, the same density everywhere (no shore line in the texture: the blend makes it).
+- **Avoid**: seaweed, grass or moss, wet sand patches or bands, waves, curving bands or any wavy look, golden sand (sand's), angular
+  cream stone (rough's), a tropical white beach, foam lines, a tide line, shells, driftwood.
 
 **`TERRAIN-beach`** (subject):
 
 ```text
-Beach: a northern shore of rounded pebbles and shingle in pale grey, beige and white, patches of wet dark slate-grey sand, tangles of
-dark green-brown seaweed wrack, white shell bits, bleached driftwood twigs, fresh and bright.
+Beach: an even, uniform bed of small rounded pebbles and fine gravel on a northern shore, mostly pale grey, beige and white with
+darker slate-grey pebbles mixed evenly through it, dry, the same density everywhere, no seaweed, no wet bands, fresh and bright.
 ```
 
 ## Swamp (`swamp`)
 
 The drowned lowlands; Swamp Bestiary's home.
 
-- **Signature**: vivid lime duckweed on black water, reed clumps.
-- **Look**: black water and dark olive mud, large mats of vivid lime-green duckweed and algae floating on it, clumps of reeds and
-  sedge in olive and yellow-green, rotting logs, a few marsh-gas bubbles. Wet sheen everywhere (roughness low).
-- **Avoid**: brown mud without plants (dirt's), clear blue water, neon slime.
+- **Signature**: muted olive duckweed on dark teal water, evenly mixed.
+- **Look**: an even, uniform marsh: dark teal-black water and dark olive mud under a fine, evenly broken cover of muted olive-green
+  duckweed and algae with a slight teal cast, small reed and sedge tufts in dull olive spread evenly; every patch small, the same mix
+  everywhere. Darker and less saturated than grass. Wet sheen everywhere (roughness low).
+- **Avoid**: bright lime or yellow-green, large duckweed mats or open pools, big grass clumps, swirls and flow lines, brown soil without
+  plants (dirt's), clear blue water, neon slime, logs.
 
 **`TERRAIN-swamp`** (subject):
 
 ```text
-Swamp: a drowned marsh, black water and dark olive mud covered in large mats of vivid lime-green duckweed and algae, clumps of olive
-and yellow-green reeds and sedge, rotting waterlogged logs, small marsh-gas bubbles, wet and glossy.
+Swamp: a drowned marsh, an even fine mix of dark teal-black water and dark olive mud under evenly broken muted olive-green duckweed
+and algae with a slight teal cast, small dull olive reed and sedge tufts spread evenly, every patch small, the same everywhere, dim,
+wet and glossy.
 ```
 
 ## Water (`water`)
@@ -360,15 +400,15 @@ waves, no reflections, no visible bottom.
 Fords and shoals: walkable water.
 
 - **Signature**: clear amber-green water over golden sand.
-- **Look**: a visible bottom of golden sand, rounded pebbles and green water weed under a thin clear layer of amber-green water, soft
-  ripple caustics.
+- **Look**: a visible bottom of golden sand, patches of fine gravel and beds of green water weed under a thin clear layer of amber-green
+  water, soft ripple caustics.
 - **Avoid**: deep blue (water's), murky brown, a tropical turquoise lagoon.
 
 **`TERRAIN-shallow_water`** (subject):
 
 ```text
-Shallow water: a shallow ford seen from above, a visible bottom of golden sand, rounded pebbles and green waving water weed under a
-thin layer of clear amber-green water, soft ripple light patterns, fresh and clear.
+Shallow water: a shallow ford seen from above, a visible bottom of golden sand, patches of fine gravel and beds of green water weed
+under a thin layer of clear amber-green water, soft ripple light patterns, fresh and clear.
 ```
 
 ## Rock (`rock`)
@@ -394,16 +434,15 @@ Walkable bare rock; Dragon Utopia's ground.
 
 - **Signature**: dark speckled granite slabs with rusty stains (Dragon Utopia's crag, ADR-284).
 - **Look**: wide smooth slabs of dark charcoal and blue-grey coarse-grained granite, speckled with pale feldspar, rusty ochre mineral
-  stains and patches of pale lichen, worn and pitted by wind, grit in the joints, sparse dry tufts; a few deep old claw scratches and
-  a scorched patch.
-- **Avoid**: red or pink sandstone; fractured slate with strata and green moss (rock's), broken stones (rough's), loose scree, a cliff.
+  stains and patches of pale lichen, worn and pitted by wind, grit in the joints; even, with no single dark or burnt spot.
+- **Avoid**: red or pink sandstone; fractured slate with strata and green moss (rock's), broken stones (rough's), loose scree, dry
+  tufts, scorch marks or any single dark spot, a cliff.
 
 **`TERRAIN-rocky_ground`** (subject):
 
 ```text
 Rocky ground: ancient bedrock plateau of wide smooth slabs of dark charcoal and blue-grey coarse-grained granite speckled with pale
-feldspar, rusty ochre mineral stains and patches of pale lichen, worn and pitted by wind, fine grit in the joints, sparse dry tufts, a
-few deep old claw scratches across the stone, one small scorched patch.
+feldspar, rusty ochre mineral stains and patches of pale lichen, worn and pitted by wind, fine grit in the joints, even all over.
 ```
 
 ## Battlefield variants
@@ -420,8 +459,9 @@ texture fills the whole field, so:
 
 1. Check the 3 × 3 repeat for seams and repeating features; regenerate rather than paint over seams.
 2. Put all the terrains made so far side by side at 64 px: each must still be named at a glance. Regenerate the one closest to another.
-3. Check the scale (a plant or stone is a speck at 64 px per 2 m), the colour and value range, and that the light parts match the height
-   map's raised parts.
+3. Check the scale (on the map texture, 2048 px over 120 m, no single plant, leaf or stone can be picked out and nothing lies scattered
+   on the surface), that it looks even (no waves, streaks or big blotches), the colour and value range, and that the light parts match
+   the height map's raised parts.
 4. Put the files in `src/Godot/EternalWars.Godot.Assets/textures/terrain/` (adventure-only pictures in `textures/terrain/adventure/`,
    ADR-240), add a line to `CREDITS.md` with the tool and its licence terms, and look at them in the `game-weeks` and `game-battle-3d`
    smoke scenarios. If the map then looks too loud, tone it down in the game's light and grading, not in the texture.

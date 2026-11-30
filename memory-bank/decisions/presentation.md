@@ -28,7 +28,7 @@
 | [211](#adr-211-faction-crests-stand-beside-a-faction-wherever-the-ui-names-one-owners-heraldry-sheets-2026-11-18) | Faction crests stand beside a faction wherever the UI names one (owner's heraldry sheets, 2026-11-18) | — |
 | [212](#adr-212-terrain-borders-blend-over-two-thirds-of-a-tile-a-picture-repeats-every-16-tiles-with-the-repeat-hidden-owner-2026-11-18) | Terrain borders blend over two thirds of a tile; a picture repeats every 16 tiles with the repeat hidden (owner, 2026-11-18) | partly superseded by ADR-415 |
 | [240](#adr-240-the-splat-reads-adventure-only-pictures-and-normal-roughness-and-occlusion-maps-owner-adr-183-2026-11-19) | The splat reads adventure-only pictures and normal, roughness and occlusion maps (owner, ADR-183, 2026-11-19) | implemented |
-| [244](#adr-244-ground-textures-each-terrain-its-own-saturated-colour-and-structure-at-a-30-m-scale-the-mood-comes-from-light-and-grading-owner-adr-183-2026-11-20) | Ground textures: each terrain its own saturated colour and structure, at a 30 m scale; the mood comes from light and grading (owner, ADR-183, 2026-11-20) | accepted; partly superseded by ADR-415 |
+| [244](#adr-244-ground-textures-each-terrain-its-own-saturated-colour-and-structure-at-a-30-m-scale-the-mood-comes-from-light-and-grading-owner-adr-183-2026-11-20) | Ground textures: each terrain its own saturated colour and structure, at a 30 m scale; the mood comes from light and grading (owner, ADR-183, 2026-11-20) | accepted; partly superseded by ADR-415, ADR-458 |
 | [245](#adr-245-asset-prompts-for-spells-creatures-heroes-and-towns-ui-pieces-roads-and-rivers-the-puzzle-map-and-the-environment-cursors-in-grey-iron-one-layout-for-every-prompt-file-owner-adr-116-adr-204-adr-244-2026-11-20) | Asset prompts for spells, creatures, heroes and towns, UI pieces, roads and rivers, the puzzle map and the environment; cursors in grey iron; one layout for every prompt file (owner, ADR-116, ADR-204, ADR-244, 2026-11-20) | accepted |
 | [246](#adr-246-town-screen-overhaul-a-3d-town-scene-with-full-town-windows-planned-in-six-steps-owner-adr-050-adr-114-adr-223-2026-11-20) | Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20) | accepted |
 | [248](#adr-248-icons-and-portraits-painted-realistically-not-as-cartoons-new-style-blocks-and-an-anti-cartoon-negative-owner-adr-116-adr-245-2026-11-20) | Icons and portraits painted realistically, not as cartoons: new style blocks and an anti-cartoon negative (owner, ADR-116, ADR-245, 2026-11-20) | accepted |
@@ -142,7 +142,7 @@
 | [406](#adr-406-psychic-and-magic-elementals-as-hooded-and-helmed-cloaked-figures-after-the-owners-references-owner-adr-358-2026-11-28) | Psychic and magic elementals as hooded and helmed cloaked figures after the owner's references (owner, ADR-358, 2026-11-28) | accepted |
 | [408](#adr-408-a-darker-higher-contrast-black-dragon-owner-2026-11-28) | A darker, higher-contrast black dragon (owner, 2026-11-28) | accepted |
 | [409](#adr-409-a-wingless-four-legged-dragonyte-and-a-dark-purple-faerie-dragon-owner-2026-11-28) | A wingless, four-legged dragonyte and a dark purple faerie dragon (owner, 2026-11-28) | accepted |
-| [415](#adr-415-a-terrain-picture-repeats-every-8-tiles-on-the-adventure-map-owner-adr-212-adr-244-2026-11-29) | A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29) | implemented |
+| [415](#adr-415-a-terrain-picture-repeats-every-8-tiles-on-the-adventure-map-owner-adr-212-adr-244-2026-11-29) | A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29) | implemented; prompt scale superseded by ADR-458 |
 | [421](#adr-421-two-icon-looks-coloured-and-aluminium-chosen-per-icon-with-an-icons-and-a-cursors-setting-the-icon-files-by-scope-look-and-area-owner-adr-312-2026-11-29) | Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29) | accepted |
 | [423](#adr-423-icon-sheets-of-four-an-icon-drawn-both-ways-on-one-paired-sheet-one-detail-rule-per-icon-group-owner-adr-421-2026-11-29) | Icon sheets of four; an icon drawn both ways on one paired sheet; one detail rule per icon group (owner, ADR-421, 2026-11-29) | accepted |
 | [426](#adr-426-road-river-and-environment-prompts-as-one-ready-block-a-strip-a-model-or-a-material-owner-adr-249-2026-11-29) | Road, river and environment prompts as one ready block a strip, a model or a material (owner, ADR-249, 2026-11-29) | accepted |
@@ -153,6 +153,7 @@
 | [435](#adr-435-stats-shown-as-their-icons-the-towns-quick-buttons-greyed-until-their-building-stands-owner-adr-154-adr-294-adr-314-2026-11-29) | Stats shown as their icons; the town's quick buttons greyed until their building stands (owner, ADR-154, ADR-294, ADR-314, 2026-11-29) | implemented |
 | [437](#adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30) | Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30) | implemented |
 | [441](#adr-441-environment-prompts-one-file-a-category-walkable-ground-clutter-prompts-per-terrain-owner-adr-425-adr-426-2026-11-30) | Environment prompts one file a category; walkable ground clutter prompts per terrain (owner, ADR-425, ADR-426, 2026-11-30) | accepted |
+| [458](#adr-458-ground-textures-painted-as-120-m-of-ground-the-surface-only-no-scattered-flowers-leaves-or-stones-owner-adr-244-adr-415-adr-441-2026-11-30) | Ground textures painted as 120 m of ground, the surface only: no scattered flowers, leaves or stones (owner, ADR-244, ADR-415, ADR-441, 2026-11-30) | accepted |
 | [453](#adr-453-code-health-phase-4-the-question-card-by-one-builder-per-decision-with-cores-words-the-object-panels-refusals-and-texts-from-core-adr-170-adr-438-2026-11-30) | Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30) | implemented |
 | [454](#adr-454-code-health-phase-4-the-new-game-screen-in-parts-its-lan-lobby-sends-on-the-controls-signals-adr-192-adr-366-2026-11-30) | Code health Phase 4: the new-game screen in parts; its LAN lobby sends on the controls' signals (ADR-192, ADR-366, 2026-11-30) | implemented |
 | [455](#adr-455-code-health-phase-4-the-template-editor-and-the-adventure-hud-as-compositions-of-parts-adr-247-adr-438-2026-11-30) | Code health Phase 4: the template editor and the adventure HUD as compositions of parts (ADR-247, ADR-438, 2026-11-30) | implemented |
@@ -594,7 +595,7 @@ map format changes. Changes ADR-183's and ADR-207's mesh (a vertex per corner an
 - A metallic map is not read: ground is not metal, and the shader's default is 0.
 
 ### ADR-244: Ground textures: each terrain its own saturated colour and structure, at a 30 m scale; the mood comes from light and grading (owner, ADR-183, 2026-11-20)
-**Status**: accepted; the adventure map's scale superseded by ADR-415. Art direction for the terrain textures; no code, rule or format change. The prompts are in
+**Status**: accepted; the adventure map's scale superseded by ADR-415, the painted scale (30 m) by ADR-458. Art direction for the terrain textures; no code, rule or format change. The prompts are in
 [terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md).
 
 - **Why** (owner): the first generated set (made from the "desaturated, grim, 6 m patch" prompts) came out faded, grey-brown and nearly
@@ -2247,7 +2248,7 @@ the gold and teal faerie dragon.
 - **Regenerate**: Dragon Utopia sheet U2.
 
 ### ADR-415: A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29)
-**Status**: implemented (2026-11-29). View only: no rule, save, map format or LAN change.
+**Status**: implemented (2026-11-29); the prompts' 30 m scale superseded by ADR-458. View only: no rule, save, map format or LAN change.
 
 - **Owner**: one terrain picture over 16 × 16 tiles looked too coarse; it should look smaller and more detailed.
 - **Scale**: on the adventure map one repeat of a terrain's picture covers 8 × 8 tiles (16 × 16 squares of the ground mesh), was 16 ×
@@ -2511,3 +2512,56 @@ the view still places ADR-425's five kinds as placeholder shapes.
   an authored shot and zooms by its lens). The math stays in Godot: Core has no 3D vectors.
 - **Checked**: 24 smoke scenarios before and after, two new (`game-map-camera`, `game-battle-zoom`); differences only from shimmer, dust
   particles, overlay timings and the real pointer (a re-run of `editor-camera` matches exactly).
+
+### ADR-458: Ground textures painted as 120 m of ground, the surface only: no scattered flowers, leaves or stones (owner, ADR-244, ADR-415, ADR-441, 2026-11-30)
+**Status**: accepted (2026-11-30); supersedes ADR-244's 30 m scale and ADR-415's "the prompts keep the 30 m scale". Art direction for the
+terrain textures only; no code, rule or format change. The prompts are in
+[terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md).
+
+- **Owner**: a grass texture generated as 120 × 120 m looked more fitting than the 30 m one, which showed flowers, pebbles and leaves
+  as distinct specks; the textures should lose that clutter.
+- **Scale**: one adventure-map texture is painted as about **120 × 120 m** of ground (`MAP-LEAD`). It still repeats every 8 tiles
+  (ADR-415), so the ground reads as a fine, even grain next to heroes and objects; its structure is in patches and drifts several
+  metres wide. The battlefield keeps about 12 × 12 m.
+- **The surface only**: no scattered flowers, loose leaves, single stones, twigs, shells, bones, logs or bubbles in any terrain's
+  block; `TERRAIN-NEG` names them. Such details are the ground clutter models' job (ADR-441). On the stony grounds (rough, rocky
+  ground, rock, beach, highlands) the stones are the surface itself, packed into one material.
+- **Even** (owner, on the first 120 m takes: wave-like bands on the grass, large orange streaks on the wasteland, big blotches on the
+  forest floor): a texture has the same density and tone everywhere, its variation in small soft patches spread evenly; `MAP-LEAD`
+  says so and `TERRAIN-NEG` names waves, streaks, swirls and large blotches (left out for sand and snow, whose ripples are their
+  signature). Large-scale variation is the splat's job (ADR-212).
+- **Forest floor in decayed-leaf brown** (owner: too red): tawny, umber and warm hazel with a little muted copper, not russet, orange
+  and dark red; the bright moss keeps it apart from dirt's chocolate mud.
+- **Dirt as fertile soil** (owner: the wet take read as red mud): generic dark fertile loam in deep coffee brown, only just moist
+  and matte, crumbly and even; no mud, puddles, ruts or red clay. Forest floor's lighter tawny leaves and bright moss keep the two
+  apart. Its ground clutter follows (clods dry and crumbly, a molehill in place of the puddle). This changes ADR-244's "dirt is wet
+  churned mud".
+- **Cursed lands in Necropolis' grey** (owner: drop the purple, follow the town's art, near black to grey with cyan only as magic):
+  charcoal-black dead soil under pale grey ash with mats of withered black-grey grass, nearly colourless, neutral not blue; no purple,
+  lilac or green mould (the art's "no green-and-purple Halloween colours"), no glow or cyan on the ground. The one exception to the
+  saturated-colour rule; `TERRAIN-NEG`'s "dull, desaturated, greyish cast" is left out for it. Its ground clutter and the `dead`
+  scenery family (18 blocks) follow: charcoal-black stone and wood, pale grey ash, dead grey lichen, bone splinters.
+- **Highlands as deep moorland turf** (owner: far too purple, uneven, details too large; then a reference picture of even dark turf):
+  an even, dense turf in cool bottle and pine green with a slight blue cast (the reference averages `#285830`, hue about 130°,
+  saturation about 38 %; a take at hue 98° read too yellow) with small lighter moss cushions spread evenly; heather and grey
+  stone only as a rare trace of tiny specks, no heather patches or slabs. Darker and cooler than grass, which keeps them apart.
+- **Lava: obsidian, no sulphur, quieter glow** (owner): an even black basalt crust in plates with a clear network of thin glowing
+  cracks (about a tenth of the area, was a fifth; a twentieth came out too faint) and a few small flat obsidian streaks flush with the
+  crust, only a slight sheen (raised glossy patches read as plastic); no yellow sulphur, which also kept it
+  from competing with the sulfur resource's yellow. Its ground clutter (`sulphur` now `obsidian`) and the `fire` scenery family (20
+  blocks) follow.
+- **Sand finer and natural** (owner: too orange, ripples too large): natural golden beige, light tan and soft honey, not orange;
+  soft wind ripples a few metres apart (30 to 50 across the picture; well under a metre came out as a flat crinkled grain), evenly
+  over the whole picture, no dunes or broad waves.
+- **Beach as pebbles and gravel** (owner: grass-like wrack and a wavy look): an even, dry bed of small rounded pebbles and fine gravel
+  in pale grey, beige and white with darker slate pebbles mixed through; no seaweed wrack, wet sand bands or curves. Wrack, driftwood
+  and shells stay as its ground clutter.
+- **Swamp dimmer, olive and teal** (owner: too bright, uneven): an even fine mix of dark teal-black water, olive mud and muted olive
+  duckweed with a slight teal cast, small dull reed tufts; no bright lime, large mats, pools or big grass clumps. The teal follows
+  Swamp Bestiary's pine green with cyan accents.
+- **Rocky ground without its scorch** (owner): the one scorched patch read as a stray dark spot; the slabs are even all over.
+- **Rough as limestone** (owner: the ochre take read as orange-rust): broken limestone in pale cream, buff and warm light grey, finely
+  pitted by rain, chalky grit in the joints, faint grey-green lichen; value medium-bright. Angular packed pieces keep it apart from
+  wasteland's flat cracked hardpan and beach's rounded shingle. Its ground clutter stones and gravel follow; the `dry` scenery family
+  keeps its ochre look.
+- **Regenerate**: the existing terrain set was made at 30 m and is to be regenerated from the new prompts.

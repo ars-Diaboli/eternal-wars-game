@@ -126,7 +126,7 @@ darkness inside. Medium, fills a 2 by 1 tile strip, about 2 units long, 1 unit w
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A deep jagged crack split into the ground, broken raised edges and
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A deep jagged crack split into the ground, broken raised edges and
 loose rubble along it, darkness inside. Medium, fills a 2 by 1 tile strip, about 2 units long, 1 unit wide and up to 1.2 units tall.
 ```
 
@@ -135,8 +135,8 @@ loose rubble along it, darkness inside. Medium, fills a 2 by 1 tile strip, about
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A deep jagged crack split into the ground, broken raised edges and loose rubble
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A deep jagged crack split into the ground, broken raised edges and loose rubble
 along it, darkness inside. Medium, fills a 2 by 1 tile strip, about 2 units long, 1 unit wide and up to 1.2 units tall.
 ```
 
@@ -179,7 +179,7 @@ darkness inside. Very large, fills a 3 by 2 tile area, about 3 units long, 2 wid
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A deep jagged crack split into the ground, broken raised edges and
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A deep jagged crack split into the ground, broken raised edges and
 loose rubble along it, darkness inside. Very large, fills a 3 by 2 tile area, about 3 units long, 2 wide and up to 2 units tall.
 ```
 
@@ -188,8 +188,8 @@ loose rubble along it, darkness inside. Very large, fills a 3 by 2 tile area, ab
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A deep jagged crack split into the ground, broken raised edges and loose rubble
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A deep jagged crack split into the ground, broken raised edges and loose rubble
 along it, darkness inside. Very large, fills a 3 by 2 tile area, about 3 units long, 2 wide and up to 2 units tall.
 ```
 
@@ -232,7 +232,7 @@ darkness inside. Large, fills a 2 by 2 tile square, about 2 units wide and up to
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A deep jagged crack split into the ground, broken raised edges and
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A deep jagged crack split into the ground, broken raised edges and
 loose rubble along it, darkness inside. Large, fills a 2 by 2 tile square, about 2 units wide and up to 1.6 units tall.
 ```
 
@@ -241,8 +241,8 @@ loose rubble along it, darkness inside. Large, fills a 2 by 2 tile square, about
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A deep jagged crack split into the ground, broken raised edges and loose rubble
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A deep jagged crack split into the ground, broken raised edges and loose rubble
 along it, darkness inside. Large, fills a 2 by 2 tile square, about 2 units wide and up to 1.6 units tall.
 ```
 
