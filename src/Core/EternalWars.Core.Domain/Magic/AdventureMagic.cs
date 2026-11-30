@@ -212,10 +212,7 @@ internal sealed class AdventureMagicService(GameState state, IEventPublisher eve
     internal void Cast(PlayerId player, HeroId heroId, Common.SpellId spell, MapPosition? target)
     {
         var hero = (state.MapHero(heroId) is { } own && own.Owner == player ? own : null) ?? throw new CommandRefusedException($"{heroId} is not an own hero on the map.");
-        if (AdventureMagic.Refusal(state, hero, spell, target) is { } refusal)
-        {
-            throw new CommandRefusedException(refusal);
-        }
+        CommandGuard.Refuse(AdventureMagic.Refusal(state, hero, spell, target));
 
         var rank = AdventureMagic.RankOf(state, hero, spell);
         var cost = AdventureMagic.Cost(state, hero, spell);

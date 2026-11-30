@@ -14,19 +14,11 @@ namespace EternalWars.Core.Domain.Pathfinding;
 /// <list type="bullet">
 /// <item>8-way movement; step cost from <see cref="MovementRules.StepCost(GameState, Hero, MapPosition, MapPosition, Direction)"/> (road → road, else terrain
 /// being left; diagonal ×1.41).</item>
-/// <item>Impassable terrain, blocked object cells and heroes the owner can see are obstacles. Unseen heroes
-/// are unknown to the planner; movement runs into them.</item>
-/// <item>A route may <b>end</b> on an own or visible enemy hero (meeting or battle), never pass through one.
+/// <item>Where a route may go is <see cref="RouteRules"/>, the one passability rule (obstacles, heroes, border posts and quest objects, entrances,
+/// gates, guarded tiles); <c>respectFog</c> is its <see cref="RouteView.Owner"/> mode (only explored ground, only heroes the owner can see),
+/// without it <see cref="RouteView.Full"/>.</item>
+/// <item>A route may <b>end</b> on an own or known enemy hero (meeting or battle), or bump into a barring quest object, never pass through one.
 /// Allied heroes simply block.</item>
-/// <item>An object's visit tile ends the route (visiting is mandatory, ADR-013) unless the object is
-/// harmless to walk over (<see cref="MapObject.EndsRoute"/>), or it is a usable gate, in which case the
-/// route continues from the gate's target (two-way partner or one-way exit).</item>
-/// <item>With <c>respectFog</c>, only tiles the hero's owner has explored are used.</item>
-/// <item>Border guards and gates are walls to heroes without their key and open ground to key holders (ADR-071); own and allied garrisons are
-/// passes (ADR-070).</item>
-/// <item>A Quest Guard, and a Quest Gate whose quest the hero does not meet, are walls that a route may end on (the bump shows the quest);
-/// a gate is open ground to a hero that meets its quest (EVT-5).</item>
-/// <item>Tiles guarded by a monster end the route (the encounter happens there), like the monster itself.</item>
 /// </list>
 /// Search state is (tile, arrived-by-teleport): a gate entrance reached on foot must teleport,
 /// but the same tile reached by teleport may be walked away from.
@@ -70,12 +62,12 @@ public sealed partial class PathFinder(GameState state)
         _counters = _counters with { Searches = _counters.Searches + 1 };
         var map = state.Map;
         var origin = from ?? hero.Position;
-        if (target == origin || TargetKindOf(hero, target, respectFog) is not { } kind)
+        if (target == origin || RouteRules.TargetKind(state, hero, target, RouteRules.ViewOf(respectFog)) is not { } kind)
         {
             return null;
         }
 
-        var targetIsEncounter = kind == TargetKind.Encounter;
+        var targetIsEncounter = kind == RouteEnd.Encounter;
 
         // The buffers this thread keeps between searches; a search started inside another (none today) gets its own.
         var search = _spare ?? new SearchBuffers();
@@ -94,6 +86,7 @@ public sealed partial class PathFinder(GameState state)
     private HeroPath? Search(Hero hero, MapPosition origin, MapPosition target, bool targetIsEncounter, bool respectFog, SearchBuffers search, long started)
     {
         var useHeuristic = !state.HasTeleporters;
+        var view = RouteRules.ViewOf(respectFog);
         var terrainCosts = search.TerrainCosts;
         var open = search.Open;
         var start = Node(origin, teleported: false);
@@ -117,11 +110,13 @@ public sealed partial class PathFinder(GameState state)
                 return BuildPath(hero, current, search);
             }
 
-            // Entering a guarded tile starts an encounter, so a route can end there but never pass through (ADR-040).
-            if (current != start && state.IsGuarded(position))
+            // The route's first tile is left freely; elsewhere the one rule says whether it goes on (RouteRules.After).
+            var (onward, gate) = current == start ? (Onward.Walk, null) : RouteRules.After(state, hero, position, teleported);
+            if (onward == Onward.Guarded)
             {
-                // Except towards the guarding monster itself: clicking a monster routes up to it (HoMM3).
-                if (GuardEdge(position, target) is { } toMonster)
+                // Entering a guarded tile starts an encounter, so a route can end there but never pass through (ADR-040), except towards the
+                // guarding monster itself: clicking a monster routes up to it (HoMM3).
+                if (RouteRules.GuardEdge(state, position, target) is { } toMonster)
                 {
                     Relax(current, Node(target, teleported: false), MovementRules.StepCost(state, hero, position, target, toMonster, terrainCosts), target);
                 }
@@ -129,22 +124,19 @@ public sealed partial class PathFinder(GameState state)
                 continue;
             }
 
-            if (current != start && !teleported && VisitAt(hero, position) is { } visit)
+            if (onward == Onward.Teleport)
             {
-                if (visit.Teleports)
+                if (RouteRules.TeleportExit(state, hero, gate!, view) is { } exit)
                 {
-                    if (TeleportExit(hero, visit.Object, respectFog) is { } exit)
-                    {
-                        Relax(current, Node(exit, teleported: true), 0, exit);
-                    }
-
-                    continue;
+                    Relax(current, Node(exit, teleported: true), 0, exit);
                 }
 
-                if (visit.EndsRoute)
-                {
-                    continue;
-                }
+                continue;
+            }
+
+            if (onward == Onward.Visit)
+            {
+                continue;
             }
 
             foreach (var direction in DirectionExtensions.All)
@@ -160,7 +152,7 @@ public sealed partial class PathFinder(GameState state)
         Count(expanded, found: false, started);
         return null;
 
-        bool CanStandOn(MapPosition position) => this.CanStandOn(hero, position, respectFog);
+        bool CanStandOn(MapPosition position) => RouteRules.Passable(state, hero, position, view);
 
         void Relax(int from, int to, int stepCost, MapPosition toPosition)
         {
@@ -174,76 +166,6 @@ public sealed partial class PathFinder(GameState state)
             open.Enqueue(to, candidate + (useHeuristic ? Heuristic(toPosition, target) : 0));
         }
     }
-
-    /// <summary>
-    /// Whether a route may end on <paramref name="target"/>, and how: null when it may not (a tile no hero can stand on, unexplored with
-    /// <paramref name="respectFog"/>, or an allied hero on it); <see cref="TargetKind.Encounter"/> when the last step bumps into what stands
-    /// there (a hero the owner knows of: a meeting or a battle; or a barring quest object, EVT-5).
-    /// </summary>
-    private TargetKind? TargetKindOf(Hero hero, MapPosition target, bool respectFog)
-    {
-        if (MovementRules.CheckTile(state, target) != MoveResult.Moved || (respectFog && !state.Fog.IsExplored(hero.Owner, target)))
-        {
-            return null;
-        }
-
-        var kind = TargetKind.Plain;
-        if (state.HeroAt(target) is { } targetHero && IsKnown(hero, targetHero, respectFog))
-        {
-            if (MovementRules.Classify(state, hero.Owner, targetHero) == HeroEncounter.Ally)
-            {
-                return null;
-            }
-
-            kind = TargetKind.Encounter;
-        }
-
-        return QuestRules.Barring(state, hero, target) is not null ? TargetKind.Encounter : kind;
-    }
-
-    private bool IsKnown(Hero hero, Hero other, bool respectFog) => !respectFog || state.CanSee(hero.Owner, other);
-
-    /// <summary>Whether a route may pass over <paramref name="position"/> (not only end there).</summary>
-    private bool CanStandOn(Hero hero, MapPosition position, bool respectFog) =>
-        MovementRules.CheckTile(state, position) == MoveResult.Moved &&
-        BorderRules.Barring(state, hero.Owner, position) is null &&
-        QuestRules.Barring(state, hero, position) is null &&
-        (!respectFog || state.Fog.IsExplored(hero.Owner, position)) &&
-        (state.HeroAt(position) is not { } other || !IsKnown(hero, other, respectFog));
-
-    /// <summary>
-    /// The step from a guarded <paramref name="position"/> onto <paramref name="monster"/>, when a monster guarding the position is visited
-    /// there: the one step a route may take out of a guarded tile (clicking a monster routes up to it, HoMM3).
-    /// </summary>
-    private Direction? GuardEdge(MapPosition position, MapPosition monster) =>
-        state.GuardsOf(position).Any(m => m.VisitPosition == monster) &&
-        DirectionExtensions.FromOffset(monster.X - position.X, monster.Y - position.Y) is { } toMonster &&
-        monster.Level == position.Level
-            ? toMonster
-            : null;
-
-    /// <summary>The object visited on <paramref name="position"/> and what it does to a route that walks onto it, or null.</summary>
-    private Visit? VisitAt(Hero hero, MapPosition position) =>
-        state.ObjectCellAt(position) is { Cell: FootprintCell.Visit } visit
-            ? new Visit(
-                visit.Object,
-                visit.Object.TeleportTarget is not null,
-                // Own and allied garrisons are passes (ADR-070).
-                visit.Object.EndsRoute && !(visit.Object is MapGarrison garrison && garrison.LetsThrough(state, hero.Owner)))
-            : null;
-
-    /// <summary>Where the gate takes a hero who walks in, when the hero may stand there.</summary>
-    private MapPosition? TeleportExit(Hero hero, MapObject gate, bool respectFog) =>
-        state.TeleportDestination(gate) is { } exit && CanStandOn(hero, exit, respectFog) ? exit : null;
-
-    private enum TargetKind
-    {
-        Plain,
-        Encounter,
-    }
-
-    /// <summary>An object's visit tile on a route: a gate moves the hero on; otherwise, unless it is harmless to walk over, the route ends there.</summary>
-    private readonly record struct Visit(MapObject Object, bool Teleports, bool EndsRoute);
 
     private static void Count(int expanded, bool found, long started) => _counters = _counters with
     {

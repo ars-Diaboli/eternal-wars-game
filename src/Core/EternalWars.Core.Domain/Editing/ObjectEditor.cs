@@ -24,39 +24,14 @@ public sealed class ObjectEditor
 
     private Game.GameState Scenario => _context.Scenario;
 
-    public EditResult CanPlace(MapObjectDefinition definition, MapPosition topLeft)
-    {
-        var probe = MapObject.Create(default, definition, topLeft);
-        foreach (var (position, cell) in probe.OccupiedCells())
-        {
-            if (!Scenario.Map.Contains(position))
-            {
-                return EditResult.OutOfBounds;
-            }
-
-            if (Scenario.ObjectCellAt(position) is not null || Scenario.HeroAt(position) is not null)
-            {
-                return EditResult.Overlaps;
-            }
-
-            if (cell == FootprintCell.Visit && !Scenario.Terrains.IsPassable(Scenario.Map.GetTerrain(position)))
-            {
-                return EditResult.ImpassableTerrain;
-            }
-        }
-
-        return EditResult.Ok;
-    }
+    /// <summary>Whether an object of <paramref name="definition"/> fits with its top-left tile on <paramref name="topLeft"/> (<see cref="PlacementRules.Fits(Game.GameState, MapObjectDefinition, MapPosition)"/>).</summary>
+    public EditResult CanPlace(MapObjectDefinition definition, MapPosition topLeft) => PlacementRules.Fits(Scenario, definition, topLeft);
 
     /// <summary>Whether the map may hold one more object of <paramref name="definition"/>: the Eyes of a colour and the obelisks are counted.</summary>
     public EditResult CheckLimit(MapObjectDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        return definition.Kind == MapObjectKind.MagiEye && Scenario.Objects.OfType<MagiEye>().Count(e => e.Colour == definition.Colour) >= MagiWindow.MaxEyes
-            ? EditResult.TooManyEyes
-            : definition.Kind == MapObjectKind.Obelisk && Scenario.ObjectsOf<Obelisk>().Count() >= GrailRules.MaxObelisks
-                ? EditResult.TooManyObelisks
-                : EditResult.Ok;
+        return PlacementRules.CheckLimits(Scenario, [definition]);
     }
 
     /// <summary>Places an object; a multi-tile one with an entrance (a town, a mine…) gets its ground levelled in the same command (ADR-182 f).</summary>
@@ -246,9 +221,13 @@ public sealed class ObjectEditor
         return EditResult.Ok;
     }
 
-    public EditResult SetMineOwner(MapObjectId id, PlayerId? owner)
+    /// <summary>
+    /// Gives a town, a mine, a map dwelling, a resource provider or a map garrison to a player from the start (null = neutral), as one undo step.
+    /// A provider given to a player counts as claimed (its first flagging brings no week's output, ADR-079); a neutral one does not.
+    /// </summary>
+    public EditResult SetOwner(MapObjectId id, PlayerId? owner)
     {
-        if (_context.Object<Mine>(id) is not { } mine)
+        if (Scenario.FindObject(id) is not IFlaggable flagged)
         {
             return EditResult.InvalidTarget;
         }
@@ -258,12 +237,7 @@ public sealed class ObjectEditor
             return EditResult.UnknownPlayer;
         }
 
-        _context.Edit("Set mine owner", () => mine.Owner, value =>
-        {
-            var before = mine.Owner;
-            mine.Owner = value;
-            _context.Publish(new MineOwnerChanged(mine.Id, before, value));
-        }, owner);
+        _context.Edit($"Set {OwnedName(flagged)} owner", () => flagged.Owner, value => GiveTo(flagged, value), owner);
         return EditResult.Ok;
     }
 
@@ -290,51 +264,6 @@ public sealed class ObjectEditor
             mine.Guard = value;
             _context.Publish(new MapObjectChanged(mine.Id));
         }, guard);
-        return EditResult.Ok;
-    }
-
-    /// <summary>Flags a resource provider for a player from the start (null = neutral; ADR-079).</summary>
-    public EditResult SetProviderOwner(MapObjectId id, PlayerId? owner)
-    {
-        if (_context.Object<ResourceProvider>(id) is not { } provider)
-        {
-            return EditResult.InvalidTarget;
-        }
-
-        if (owner is { } player && !Scenario.HasPlayer(player))
-        {
-            return EditResult.UnknownPlayer;
-        }
-
-        _context.Edit("Set provider owner", () => provider.Owner, value =>
-        {
-            var before = provider.Owner;
-            provider.Owner = value;
-            provider.WasClaimed = value is not null;
-            _context.Publish(new ProviderOwnerChanged(provider.Id, before, value));
-        }, owner);
-        return EditResult.Ok;
-    }
-
-    /// <summary>Flags a map garrison for a player from the start (null = neutral; ADR-070).</summary>
-    public EditResult SetGarrisonOwner(MapObjectId id, PlayerId? owner)
-    {
-        if (_context.Object<MapGarrison>(id) is not { } garrison)
-        {
-            return EditResult.InvalidTarget;
-        }
-
-        if (owner is { } player && !Scenario.HasPlayer(player))
-        {
-            return EditResult.UnknownPlayer;
-        }
-
-        _context.Edit("Set garrison owner", () => garrison.Owner, value =>
-        {
-            var before = garrison.Owner;
-            garrison.Owner = value;
-            _context.Publish(new GarrisonOwnerChanged(garrison.Id, before, value));
-        }, owner);
         return EditResult.Ok;
     }
 
@@ -376,11 +305,33 @@ public sealed class ObjectEditor
             _context.Publish(new MapObjectChanged(dwelling.Id));
             if (before != value.Owner)
             {
-                _context.Publish(new DwellingOwnerChanged(dwelling.Id, before, value.Owner));
+                Ownership.Announce(dwelling, before, _context.Bus); // after the change as a whole, as SetOwner would
             }
         }, (creature, owner, available));
         return EditResult.Ok;
     }
+
+    /// <summary>The owner step of every edit that gives an object to a player (<see cref="Ownership.SetOwner"/>, which tells the views).</summary>
+    private void GiveTo(IFlaggable flagged, PlayerId? owner)
+    {
+        if (flagged is ResourceProvider provider)
+        {
+            provider.WasClaimed = owner is not null;
+        }
+
+        Ownership.SetOwner(flagged, owner, _context.Bus);
+    }
+
+    /// <summary>What an owner step is called in the undo history: "Set mine owner".</summary>
+    private static string OwnedName(IFlaggable flagged) => flagged switch
+    {
+        Towns.Town => "town",
+        Mine => "mine",
+        CreatureDwelling => "dwelling",
+        ResourceProvider => "provider",
+        MapGarrison => "garrison",
+        _ => "object",
+    };
 
     /// <summary>Sets a two-way gate's partner or a one-way entrance's exit.</summary>
     private void SetLink(MapObjectId gateId, MapObjectId? linked)

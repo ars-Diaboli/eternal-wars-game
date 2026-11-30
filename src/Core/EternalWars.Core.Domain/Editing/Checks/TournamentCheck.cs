@@ -70,8 +70,7 @@ internal sealed class TournamentCheck : IMapCheck
     internal static MapPosition? Joined(GameState scenario, PlayerId player, PlayerId other)
     {
         var map = scenario.Map;
-        var reached = new HashSet<MapPosition>();
-        var open = new Queue<MapPosition>();
+        var reached = new MapFlood(map);
         var starts = scenario.Heroes.Where(h => h.Owner == player).Select(h => h.Position)
             .Concat(scenario.ObjectsOf<Town>().Where(t => t.Owner == player).Select(t => t.VisitPosition));
         foreach (var tile in starts.Concat(map.StartZoneTiles(player)))
@@ -79,7 +78,7 @@ internal sealed class TournamentCheck : IMapCheck
             Visit(tile);
         }
 
-        while (open.TryDequeue(out var position))
+        while (reached.TryNext(out var position))
         {
             if (map.GetStartZone(position) == other)
             {
@@ -102,9 +101,9 @@ internal sealed class TournamentCheck : IMapCheck
         void Visit(MapPosition position)
         {
             if (map.Contains(position) && scenario.Terrains.IsPassable(map.GetTerrain(position))
-                && scenario.ObjectCellAt(position) is not { Cell: FootprintCell.Blocked } && reached.Add(position))
+                && scenario.ObjectCellAt(position) is not { Cell: FootprintCell.Blocked })
             {
-                open.Enqueue(position);
+                reached.Add(position);
             }
         }
     }
@@ -135,17 +134,13 @@ internal sealed class TournamentCheck : IMapCheck
         var others = scenario.Heroes.Where(h => h.Owner != player).Select(h => h.Position)
             .Concat(scenario.ObjectsOf<Town>().Where(t => t.Owner is { } owner && owner != player).Select(t => t.VisitPosition))
             .ToHashSet();
-        var reached = new HashSet<MapPosition>();
-        var open = new Queue<MapPosition>();
+        var reached = new MapFlood(map);
         foreach (var start in starts.Where(Walkable))
         {
-            if (reached.Add(start))
-            {
-                open.Enqueue(start);
-            }
+            reached.Add(start);
         }
 
-        while (open.TryDequeue(out var position))
+        while (reached.TryNext(out var position))
         {
             if (others.Contains(position))
             {
@@ -159,10 +154,7 @@ internal sealed class TournamentCheck : IMapCheck
                     return null; // the ground runs into another player's zone: whose it is, is not clear
                 }
 
-                if (reached.Add(next))
-                {
-                    open.Enqueue(next);
-                }
+                reached.Add(next);
             }
         }
 

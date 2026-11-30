@@ -4,9 +4,11 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Scenarios;
+using EternalWars.Core.Events;
 using static EternalWars.Core.Tests.TestWorld;
 
 namespace EternalWars.Core.Tests.Domain;
@@ -34,6 +36,8 @@ public class MapGarrisonTests
     public void ANeutralGarrison_MustBeBeaten_ThenItsOwnerPassesBothWays()
     {
         var (state, session, garrison) = Pass();
+        var flags = new List<ObjectOwnerChanged>();
+        session.Events.Subscribe<ObjectOwnerChanged>(flags.Add);
 
         Assert.Null(session.Movement.FindPath(A, new MapPosition(5, 5))); // the fight ends any route at the entrance
         Assert.NotNull(session.Movement.FindPath(A, new MapPosition(5, 3)));
@@ -43,6 +47,7 @@ public class MapGarrisonTests
         session.AutoResolve();
 
         Assert.Equal(Blue, garrison.Owner);
+        Assert.Equal([new ObjectOwnerChanged(garrison.Id, MapObjectKind.Garrison, null, Blue)], flags);
         Assert.True(garrison.Troops.IsEmpty);
         Assert.True(session.MoveTo(A, new MapPosition(5, 5)).Arrived);
         Assert.True(session.MoveTo(A, new MapPosition(5, 1)).Arrived);
@@ -52,8 +57,11 @@ public class MapGarrisonTests
     public void TheOwner_LeavesAndTakesTroops_AndTheTroopsDefendTheGarrison()
     {
         var (state, session, garrison) = Pass(new Army());
+        var flags = new List<ObjectOwnerChanged>();
+        session.Events.Subscribe<ObjectOwnerChanged>(flags.Add);
         session.MoveTo(A, new MapPosition(5, 3));
         Assert.Equal(Blue, garrison.Owner); // an empty garrison is flagged at once
+        Assert.Equal([new ObjectOwnerChanged(garrison.Id, MapObjectKind.Garrison, null, Blue)], flags);
 
         session.Execute(new MoveGarrisonStackCommand(Blue, garrison.Id, 1, ToGarrison: true)).ThrowIfRejected();
         Assert.Equal(new CreatureStack("dragon-utopia.black-dragon", 10), garrison.Troops[0]);
@@ -102,7 +110,7 @@ public class MapGarrisonTests
         var editor = TestEditor.Blank(12, 8);
         editor.Objects.Place(BuiltInMapObjects.Garrison, new MapPosition(2, 2), out var id);
 
-        Assert.Equal(EditResult.Ok, editor.Objects.SetGarrisonOwner(id, new PlayerId(0)));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(id, new PlayerId(0)));
         Assert.Equal(EditResult.Ok, editor.Towns.SetGarrisonSlot(id, 2, new CreatureStack("neutral.wolf", 4)));
         var garrison = (MapGarrison)editor.Scenario.GetObject(id);
         Assert.Equal((new PlayerId(0), 4), (garrison.Owner!.Value, garrison.Troops[2]!.Count));

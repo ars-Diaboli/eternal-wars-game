@@ -27,6 +27,9 @@ public static class ManaRules
     /// <summary>The cheapest a spell gets, in percent of its base cost.</summary>
     public const int MinimumCostPercent = 25;
 
+    /// <summary>The most mana a hero holds: twice its <paramref name="maxMana"/>, which only gifts above the pool reach (a Mana Vortex, ADR-070).</summary>
+    public static int MostMana(int maxMana) => 2 * maxMana;
+
     /// <summary>The attunement skill of a town's school (<c>magic.haven.attunement</c>).</summary>
     public static string AttunementSkill(string town) => $"{BuiltInSkills.SchoolGroup(town)}.attunement";
 

@@ -14,9 +14,9 @@ namespace EternalWars.Core.Domain.Visibility;
 /// </summary>
 public sealed class VisibilityService(GameState state, IEventPublisher events)
     : IFogRevealer, IEventHandler<GameStarted>, IEventHandler<HeroMoved>, IEventHandler<HeroTeleported>,
-      IEventHandler<MineOwnerChanged>, IEventHandler<TownOwnerChanged>, IEventHandler<DwellingOwnerChanged>, IEventHandler<ProviderOwnerChanged>, IEventHandler<MapObjectRemoved>, IEventHandler<HeroDefeated>, IEventHandler<HeroDismissed>,
+      IEventHandler<ObjectOwnerChanged>, IEventHandler<MapObjectRemoved>, IEventHandler<HeroDefeated>, IEventHandler<HeroDismissed>,
       IEventHandler<HeroHired>, IEventHandler<HeroLeftGarrison>, IEventHandler<MapObjectChanged>, IEventHandler<HeroFreed>, IEventHandler<MapEventHeroGiven>,
-      IEventHandler<HeroLeveledUp>, IEventHandler<MapObjectPlaced>, IEventHandler<TownBuilt>, IEventHandler<GarrisonOwnerChanged>
+      IEventHandler<HeroLeveledUp>, IEventHandler<MapObjectPlaced>, IEventHandler<TownBuilt>
 {
     /// <summary>
     /// Subscribes to every event that changes what a player sees. The session calls it before any other rule subscribes, so the fog is up to date
@@ -27,10 +27,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         bus.Subscribe<GameStarted>(this);
         bus.Subscribe<HeroMoved>(this);
         bus.Subscribe<HeroTeleported>(this);
-        bus.Subscribe<MineOwnerChanged>(this);
-        bus.Subscribe<TownOwnerChanged>(this);
-        bus.Subscribe<DwellingOwnerChanged>(this);
-        bus.Subscribe<ProviderOwnerChanged>(this);
+        bus.Subscribe<ObjectOwnerChanged>(this);
         bus.Subscribe<MapObjectRemoved>(this);
         bus.Subscribe<HeroDefeated>(this);
         bus.Subscribe<HeroDismissed>(this);
@@ -42,7 +39,6 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         bus.Subscribe<MapEventHeroGiven>(this);
         bus.Subscribe<HeroLeveledUp>(this);
         bus.Subscribe<TownBuilt>(this);
-        bus.Subscribe<GarrisonOwnerChanged>(this);
     }
 
     public void Handle(GameStarted @event)
@@ -77,13 +73,19 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
 
     public void Handle(HeroTeleported @event) => OnHeroRelocated(state.GetHero(@event.Hero), @event.To);
 
-    public void Handle(MineOwnerChanged @event) => OnOwnerChanged(@event.Mine, @event.Current);
-
-    public void Handle(TownOwnerChanged @event) => OnOwnerChanged(@event.Town, @event.Current);
-
-    public void Handle(DwellingOwnerChanged @event) => OnOwnerChanged(@event.Dwelling, @event.Current);
-
-    public void Handle(ProviderOwnerChanged @event) => OnOwnerChanged(@event.Provider, @event.Current);
+    // The new owner sees around the object, and the flag change is news for everyone who can see it. A garrison's new flag is only news: its
+    // sight is a garrison's, so it reveals nothing new.
+    public void Handle(ObjectOwnerChanged @event)
+    {
+        if (@event.Kind == MapObjectKind.Garrison)
+        {
+            ObjectChanged(@event.Object);
+        }
+        else
+        {
+            OnOwnerChanged(@event.Object, @event.Current);
+        }
+    }
 
     // Whoever sees the object's place notices it is gone; the others when it comes into sight (ObjectMemory keeps it among the gone).
     public void Handle(MapObjectRemoved @event) => ObjectChanged(@event.Object);
@@ -114,9 +116,6 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
             OnHeroRelocated(hero, hero.Position);
         }
     }
-
-    // A garrison's new flag is news for everyone who can see it. (Its sight is a garrison's, not a mine's: it reveals nothing new.)
-    public void Handle(GarrisonOwnerChanged @event) => ObjectChanged(@event.Garrison);
 
     // The Academy's Observatory widens its town's sight at once (ADR-143).
     public void Handle(TownBuilt @event)

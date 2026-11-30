@@ -121,10 +121,7 @@ public sealed class GrailService(ObjectInteractionContext context, ArtifactServi
     {
         var state = context.State;
         var hero = state.GetHero(heroId);
-        if (CheckDig(state, hero) is { } refusal)
-        {
-            throw new CommandRefusedException(refusal);
-        }
+        CommandGuard.Refuse(CheckDig(state, hero));
 
         hero.MovementPoints = 0;
         var position = hero.Position;

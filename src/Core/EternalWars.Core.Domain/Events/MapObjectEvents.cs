@@ -60,8 +60,14 @@ public sealed record LootFound(HeroId Hero, MapObjectId Object, ResourceSet Reso
 [SeenBy(Audience.Witnesses)]
 public sealed record ResourcePileCollected(HeroId Hero, MapObjectId Object, ResourceType Resource, int Amount) : IEvent;
 
+/// <summary>
+/// A town, mine, map dwelling, resource provider or map garrison changed hands (<see cref="Objects.Ownership.SetOwner"/>): a hero flagged or
+/// captured it, its owner was defeated, or the editor set it; null = neutral. <paramref name="Kind"/> is the object's kind, so a view that
+/// shows one kind (the town list, the dwelling panel) need not look the object up. A bought deposit's mine has it after
+/// <see cref="DepositBought"/> and <see cref="MapObjectChanged"/>.
+/// </summary>
 [SeenBy(Audience.Witnesses)]
-public sealed record MineOwnerChanged(MapObjectId Mine, PlayerId? Previous, PlayerId? Current) : IEvent;
+public sealed record ObjectOwnerChanged(MapObjectId Object, Objects.MapObjectKind Kind, PlayerId? Previous, PlayerId? Current) : IEvent;
 
 /// <summary>A player bought a cartographer's map of a level (ADR-079); <c>SurroundingsRevealed</c> follows.</summary>
 [SeenBy(Audience.Owner)]
@@ -114,17 +120,9 @@ public sealed record ThievesDenVisited(HeroId Hero, MapObjectId Den) : IEvent;
 [SeenBy(Audience.Witnesses)]
 public sealed record AstrologerConsulted(HeroId Hero, MapObjectId Tower, Turns.WeekEvent Next) : IEvent;
 
-/// <summary>A resource provider got a new owner (a hero flagged it, its owner was defeated, or the editor set it); null = neutral (ADR-079).</summary>
-[SeenBy(Audience.Witnesses)]
-public sealed record ProviderOwnerChanged(MapObjectId Provider, PlayerId? Previous, PlayerId? Current) : IEvent;
-
 /// <summary>What waits at a resource provider changed (a new week, a visit, a capture, a resource caravan; ADR-079).</summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record ProviderStockChanged(MapObjectId Provider, ResourceSet Stored) : IEvent;
-
-/// <summary>A map dwelling got a new owner (a hero flagged it, its owner was defeated, or the editor set it); null = neutral.</summary>
-[SeenBy(Audience.Witnesses)]
-public sealed record DwellingOwnerChanged(MapObjectId Dwelling, PlayerId? Previous, PlayerId? Current) : IEvent;
 
 /// <summary>A new week's creatures arrived in a map dwelling; <paramref name="Available"/> is what waits there now.</summary>
 [SeenBy(Audience.Witnesses)]
@@ -153,7 +151,7 @@ public sealed record GuardJoined(HeroId Hero, MapObjectId Guard, CreatureId Crea
 [SeenBy(Audience.Witnesses)]
 public sealed record GuardFled(HeroId Hero, MapObjectId Guard) : IEvent;
 
-/// <summary>A player paid for a deposit, which became the mine <paramref name="Mine"/> (same id, ADR-070); <see cref="MapObjectChanged"/> and <see cref="MineOwnerChanged"/> follow.</summary>
+/// <summary>A player paid for a deposit, which became the mine <paramref name="Mine"/> (same id, ADR-070); <see cref="MapObjectChanged"/> and <see cref="ObjectOwnerChanged"/> follow.</summary>
 [SeenBy(Audience.Owner)]
 public sealed record DepositBought(MapObjectId Mine, HeroId Hero, PlayerId Owner, ResourceSet Price) : IEvent;
 
@@ -164,10 +162,6 @@ public sealed record KeyReceived(MapObjectId Tent, HeroId Hero, PlayerId Owner, 
 /// <summary>A key holder passed a border guard, which left the map (ADR-071); <see cref="MapObjectRemoved"/> follows.</summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record BorderGuardPassed(MapObjectId Guard, HeroId Hero) : IEvent;
-
-/// <summary>A garrison changed hands (ADR-070): beaten troops, or an empty one flagged.</summary>
-[SeenBy(Audience.Witnesses)]
-public sealed record GarrisonOwnerChanged(MapObjectId Garrison, PlayerId? Previous, PlayerId? Current) : IEvent;
 
 /// <summary>A mine's guard was defeated; the mine can be flagged freely from now on.</summary>
 [SeenBy(Audience.Witnesses)]

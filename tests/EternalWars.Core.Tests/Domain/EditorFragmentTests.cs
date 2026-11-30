@@ -285,7 +285,7 @@ public class EditorFragmentTests
         var first = Editor();
         Assert.Equal(EditResult.Ok, first.Players.Add("Green", false, out var green));
         var town = Place(first, BuiltInMapObjects.TownId(TownIds.Haven), 20, 5);
-        Assert.Equal(EditResult.Ok, first.Towns.SetOwner(town, green));
+        Assert.Equal(EditResult.Ok, first.Objects.SetOwner(town, green));
         var box = Place(first, BuiltInMapObjects.PandorasBox, 5, 5);
         var hut = Place(first, BuiltInMapObjects.SeerHut, 8, 5);
         Assert.Equal(EditResult.Ok, first.MapEvents.Add(new MapEventDefinition("trap", MapEventKind.Hero, [])));
@@ -633,7 +633,7 @@ public class EditorFragmentTests
         Assert.Equal(EditResult.Ok, editor.Objects.LinkGates(a, b));
         Assert.Equal(EditResult.Ok, editor.Monsters.Place(new MapPosition(8, 8), BuiltInCreatures.Wolf, 12, GuardDisposition.Hostile, true, out _));
         var town = Place(editor, BuiltInMapObjects.TownId(TownIds.Haven), 20, 5);
-        Assert.Equal(EditResult.Ok, editor.Towns.SetOwner(town, new PlayerId(1)));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(town, new PlayerId(1)));
         Assert.Equal(EditResult.Ok, editor.Towns.SetName(town, "Brightwater"));
         return editor;
     }

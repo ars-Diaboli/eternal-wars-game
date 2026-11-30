@@ -296,7 +296,6 @@ public class LanGameTests
         a.Army.Set(0, new CreatureStack(BuiltInCreatures.Footman, 10));
         a.Army.Set(1, new CreatureStack(BuiltInCreatures.Archer, 3));
         a.Artifacts.ReplaceWith(["centaurs-ax"], ["iron-band"], state.Artifacts);
-        state.RefreshArtifacts(a);
         state.GetHero(C).SetWarMachines([EternalWars.Core.Domain.Battles.WarMachineSlot.Tent]);
         a.SetWarMachines([]);
         var (session, host) = HostGame(state, remote: [Blue]);

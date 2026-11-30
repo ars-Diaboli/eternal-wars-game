@@ -62,7 +62,6 @@ public sealed class PlaceholderService(GameState state, IEventPublisher events)
             var definition = pool[state.Random.Next(pool.Count)];
             hero.Apply(definition);
             (hero.Biography, hero.Portrait) = (null, null); // it is that roster hero now (ADR-257)
-            state.RefreshArtifacts(hero); // the hero's own town changed (the Crown of the Waning Eye's tie)
             if (hero.Army.IsEmpty && TavernRules.StarterStack(state, definition) is { } stack)
             {
                 hero.Army.TryAdd(stack);

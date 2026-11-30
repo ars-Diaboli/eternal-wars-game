@@ -311,35 +311,17 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
         // Heroes waiting in its taverns go back to the roster (ADR-081).
         state.RemoveRetiredHeroesOf(player.Id);
 
-        foreach (var town in state.ObjectsOf<Town>().Where(t => t.Owner == player.Id).ToList())
+        // What it owned turns neutral, kind by kind (towns, mines, dwellings, providers, garrisons); its garrisons keep their troops (ADR-082).
+        var owned = state.ObjectsOf<Town>().Cast<IFlaggable>()
+            .Concat(state.ObjectsOf<Mine>())
+            .Concat(state.ObjectsOf<CreatureDwelling>())
+            .Concat(state.ObjectsOf<ResourceProvider>())
+            .Concat(state.ObjectsOf<MapGarrison>())
+            .Where(o => o.Owner == player.Id)
+            .ToList();
+        foreach (var flagged in owned)
         {
-            town.Owner = null;
-            events.Publish(new TownOwnerChanged(town.Id, player.Id, null));
-        }
-
-        foreach (var mine in state.ObjectsOf<Mine>().Where(m => m.Owner == player.Id).ToList())
-        {
-            mine.Owner = null;
-            events.Publish(new MineOwnerChanged(mine.Id, player.Id, null));
-        }
-
-        foreach (var dwelling in state.ObjectsOf<CreatureDwelling>().Where(d => d.Owner == player.Id).ToList())
-        {
-            dwelling.Owner = null;
-            events.Publish(new DwellingOwnerChanged(dwelling.Id, player.Id, null));
-        }
-
-        foreach (var provider in state.ObjectsOf<ResourceProvider>().Where(p => p.Owner == player.Id).ToList())
-        {
-            provider.Owner = null;
-            events.Publish(new ProviderOwnerChanged(provider.Id, player.Id, null));
-        }
-
-        // A defeated player's garrisons turn neutral and keep their troops (ADR-082).
-        foreach (var garrison in state.ObjectsOf<MapGarrison>().Where(g => g.Owner == player.Id).ToList())
-        {
-            garrison.Owner = null;
-            events.Publish(new GarrisonOwnerChanged(garrison.Id, player.Id, null));
+            Ownership.SetOwner(flagged, null, events);
         }
 
         state.RemoveCaravansOf(player.Id);

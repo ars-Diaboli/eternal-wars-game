@@ -368,6 +368,21 @@ public sealed class HeroSkills
         _levels[skill] = level;
     }
 
+    /// <summary>
+    /// Raises the skill to <paramref name="level"/> when that is higher and the skill may be raised (<see cref="CanRaise"/>): what a map event and
+    /// a Pandora's Box give. False, and nothing changes, otherwise.
+    /// </summary>
+    internal bool TryRaiseTo(string skill, SkillLevel level)
+    {
+        if (Level(skill) >= level || !CanRaise(skill))
+        {
+            return false;
+        }
+
+        Set(skill, level);
+        return true;
+    }
+
     internal void Raise(string skill)
     {
         skill = BuiltInSkills.Resolve(skill);

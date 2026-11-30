@@ -131,12 +131,7 @@ public sealed class FragmentEditor
             foreach (var (from, kind) in mapObject.OccupiedCells())
             {
                 var to = origin.Offset(from.X, from.Y);
-                var check =
-                    !Map.Contains(to) ? EditResult.OutOfBounds
-                    : Scenario.ObjectCellAt(to) is not null || Scenario.HeroAt(to) is not null ? EditResult.Overlaps
-                    : kind == FootprintCell.Visit && !Scenario.Terrains.IsPassable(terrain.TryGetValue(to, out var painted) ? painted : Map.GetTerrain(to))
-                        ? EditResult.ImpassableTerrain
-                    : EditResult.Ok;
+                var check = PlacementRules.Fits(Scenario, to, kind, painted: terrain);
                 cells[to] = check == EditResult.Ok;
                 result = result == EditResult.Ok ? check : result;
             }
@@ -145,15 +140,7 @@ public sealed class FragmentEditor
         // The limits placement keeps (ADR-070, ADR-140).
         if (result == EditResult.Ok)
         {
-            var eyes = fragment.Objects.OfType<MagiEye>().GroupBy(e => e.Colour);
-            if (eyes.Any(colour => colour.Count() + Scenario.Objects.OfType<MagiEye>().Count(e => e.Colour == colour.Key) > MagiWindow.MaxEyes))
-            {
-                result = EditResult.TooManyEyes;
-            }
-            else if (fragment.Objects.OfType<Obelisk>().Count() is > 0 and var obelisks && obelisks + Scenario.ObjectsOf<Obelisk>().Count() > GrailRules.MaxObelisks)
-            {
-                result = EditResult.TooManyObelisks;
-            }
+            result = PlacementRules.CheckLimits(Scenario, fragment.Objects.Select(o => o.Definition));
         }
 
         return new MoveCheck(result, [.. cells.Select(c => new MoveCell(c.Key, c.Value))]);
@@ -324,21 +311,13 @@ public sealed class FragmentEditor
         var events = Scenario.MapEvents.Set;
         switch (copy)
         {
-            case Town town when Gone(town.Owner):
-                town.Owner = null;
-                break;
-            case Mine mine when Gone(mine.Owner):
-                mine.Owner = null;
-                break;
-            case CreatureDwelling dwelling when Gone(dwelling.Owner):
-                dwelling.Owner = null;
-                break;
-            case MapGarrison garrison when Gone(garrison.Owner):
-                garrison.Owner = null;
-                break;
-            case ResourceProvider provider when Gone(provider.Owner):
-                provider.Owner = null;
-                provider.WasClaimed = false;
+            case IFlaggable flagged when Gone(flagged.Owner):
+                flagged.Owner = null; // a copy not on the map yet: nobody to tell
+                if (flagged is ResourceProvider provider)
+                {
+                    provider.WasClaimed = false;
+                }
+
                 break;
             case PandorasBox { Event: { } name } box when events.Find(name) is not { Kind: MapEventKind.Hero }:
                 box.Event = null;

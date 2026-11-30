@@ -38,7 +38,7 @@ public class EditorUndoTests
             RedHero = new HeroId(2);
 
             Town = Put(BuiltInMapObjects.TownId(TownIds.Haven));
-            Ok(e.Towns.SetOwner(Town, Blue));
+            Ok(e.Objects.SetOwner(Town, Blue));
             Ok(e.Towns.SetName(Town, "Brightwater"));
             Ok(e.Towns.SetDwelling(Town, BuiltInCreatures.Pikeman, 1));
             Ok(e.Towns.SetGarrisonSlot(Town, 0, new CreatureStack(BuiltInCreatures.Pikeman, 5)));
@@ -227,10 +227,13 @@ public class EditorUndoTests
         ["ObjectEditor.Remove (town)"] = f => Ok(f.Editor.Objects.Remove(f.Town)),
         ["ObjectEditor.SetGateExit"] = f => Ok(f.Editor.Objects.SetGateExit(f.Entrance, null)),
         ["ObjectEditor.LinkGates"] = f => Ok(f.Editor.Objects.LinkGates(f.GateA, f.GateC)),
-        ["ObjectEditor.SetMineOwner"] = f => Ok(f.Editor.Objects.SetMineOwner(f.Mine, Red)),
+        ["ObjectEditor.SetOwner (mine)"] = f => Ok(f.Editor.Objects.SetOwner(f.Mine, Red)),
         ["ObjectEditor.SetMineGuard"] = f => Ok(f.Editor.Objects.SetMineGuard(f.Mine, new GuardStack(BuiltInCreatures.Wolf, 12))),
-        ["ObjectEditor.SetProviderOwner"] = f => Ok(f.Editor.Objects.SetProviderOwner(f.Provider, Blue)),
-        ["ObjectEditor.SetGarrisonOwner"] = f => Ok(f.Editor.Objects.SetGarrisonOwner(f.Garrison, Red)),
+        ["ObjectEditor.SetOwner (provider)"] = f => Ok(f.Editor.Objects.SetOwner(f.Provider, Blue)),
+        ["ObjectEditor.SetOwner (garrison)"] = f => Ok(f.Editor.Objects.SetOwner(f.Garrison, Red)),
+        ["ObjectEditor.SetOwner (dwelling)"] = f => Ok(f.Editor.Objects.SetOwner(f.Dwelling, Red)),
+        ["ObjectEditor.SetOwner (town)"] = f => Ok(f.Editor.Objects.SetOwner(f.Town, Red)),
+        ["ObjectEditor.SetOwner (town made neutral)"] = f => Ok(f.Editor.Objects.SetOwner(f.Town, null)),
         ["ObjectEditor.SetDwelling"] = f => Ok(f.Editor.Objects.SetDwelling(f.Dwelling, BuiltInCreatures.Pikeman, Blue, 7)),
 
         // Contents
@@ -253,7 +256,6 @@ public class EditorUndoTests
         ["MonsterEditor.SetGuardMode"] = f => Ok(f.Editor.Monsters.SetGuardMode(f.Monster, GuardMode.Area)),
 
         // Towns
-        ["TownEditor.SetOwner"] = f => Ok(f.Editor.Towns.SetOwner(f.Town, Red)),
         ["TownEditor.SetName"] = f => Ok(f.Editor.Towns.SetName(f.Town, "Dawnford")),
         ["TownEditor.SetType"] = f => Ok(f.Editor.Towns.SetType(f.Town, TownIds.Inferno)),
         ["TownEditor.SetRandom"] = f => Ok(f.Editor.Towns.SetRandom(f.Town, true)),

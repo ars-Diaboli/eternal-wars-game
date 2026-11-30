@@ -14,10 +14,15 @@ Detail: [roadmap.md](roadmap.md).
   [ground-clutter.md](../docs/content/prompts/environment/ground-clutter.md) has its own style, size sentences and `CLUTTER-NEG`, the
   five shared pieces (`clutter_<id>.glb`) and 54 terrain pieces (`clutter_<terrain>_<piece>.glb`). The view still draws the
   placeholder shapes; using the terrain pieces is a roadmap item.
+- Code health plan, Phase 3 done (ADR-442 to ADR-448, 2026-11-30): owner changes through `Ownership.SetOwner` and one `ObjectOwnerChanged`;
+  one passability rule (`RouteRules`) for routes, cost maps, the threat map and the explorer (13 of 24 A/B digests changed, 2 endings);
+  one `HeroArtifactsChanged` per changed hero and `Hero.Bonus` worked out when read; the event bus dispatches on past a failing handler;
+  LAN messages by direction, waiting links capped, shape errors, discovery kept to private networks; spend, guard, army event, fit
+  check, flood and Pandora's box each written once. Next: Phase 4.
 - Code health plan, Phase 2 done (ADR-440, 2026-11-30): object memory re-reads only what changed (full refreshes 481 → 1 in a fogged
   game), battle searches kept by their key and shared with the look-ahead (spell battles 27–39 % faster), the generator's flags grid
   and incremental treasure stage (256² stages about 4 s), the LAN feed by dirty pieces (2–3×), the town screen and minimap by parts,
-  connect, map list, previews and autosave off the frame. Every digest, map and client byte as before. Next: Phase 3.
+  connect, map list, previews and autosave off the frame. Every digest, map and client byte as before.
 - Code health plan, Phase 1 done with its Godot items (ADR-439, 2026-11-30): selection overlays on kept MultiMeshes, replaced chunk
   meshes freed, the pick range kept per level, hidden levels' fog and clutter wait until shown, `WhileInTree` for the map view's
   events; the hero list after a replay's play-on and the question card's second press fixed. Smoke frames as before.

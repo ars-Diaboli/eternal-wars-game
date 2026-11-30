@@ -8,8 +8,8 @@ namespace EternalWars.Core.Domain.Artifacts;
 
 /// <summary>
 /// What a hero carries (ADR-061): worn artifacts by slot (<see cref="ArtifactSlots.Capacity"/>) and a backpack of
-/// <see cref="ArtifactSlots.BackpackSize"/>. Only the artifact service and map loading change it (internal mutators); a
-/// change must be followed by <c>GameState.RefreshArtifacts</c> so the hero's <see cref="ArtifactBonuses"/> match.
+/// <see cref="ArtifactSlots.BackpackSize"/>. Only the artifact service and map loading change it (internal mutators); every change raises
+/// <see cref="Version"/>, so the hero's <see cref="Heroes.Hero.Bonus"/> is worked out again the next time it is read.
 /// </summary>
 public sealed class HeroArtifacts
 {
@@ -20,6 +20,13 @@ public sealed class HeroArtifacts
     private readonly List<(Common.ArtifactId Relic, IReadOnlyList<ArtifactSlot> Slots)> _blocks = [];
 
     public IReadOnlyList<Common.ArtifactId> Backpack => _backpack;
+
+    /// <summary>
+    /// Goes up with every change of what is worn or carried: <see cref="Heroes.Hero.Bonus"/> is kept for one version. A count of this object's
+    /// changes, not state: it never crosses the wire.
+    /// </summary>
+    [field: NonSerialized]
+    public int Version { get; private set; }
 
     public bool BackpackFull => _backpack.Count >= ArtifactSlots.BackpackSize;
 
@@ -72,6 +79,7 @@ public sealed class HeroArtifacts
         }
 
         list.Add(artifact.Id);
+        Version++;
         return true;
     }
 
@@ -87,6 +95,7 @@ public sealed class HeroArtifacts
                     _blocks.RemoveAt(block);
                 }
 
+                Version++;
                 return true;
             }
         }
@@ -102,10 +111,20 @@ public sealed class HeroArtifacts
         }
 
         _backpack.Add(id);
+        Version++;
         return true;
     }
 
-    internal bool RemoveFromBackpack(Common.ArtifactId id) => _backpack.Remove(id);
+    internal bool RemoveFromBackpack(Common.ArtifactId id)
+    {
+        if (!_backpack.Remove(id))
+        {
+            return false;
+        }
+
+        Version++;
+        return true;
+    }
 
     /// <summary>
     /// Sets everything at once (map data, the editor): <paramref name="worn"/> go to the slots their definitions name.
@@ -142,6 +161,7 @@ public sealed class HeroArtifacts
         _blocks.AddRange(next._blocks);
         _backpack.Clear();
         _backpack.AddRange(next._backpack);
+        Version++;
     }
 
     /// <summary>The state digest and logs: <c>head:a,ring:b|backpack:c</c>.</summary>
@@ -151,7 +171,7 @@ public sealed class HeroArtifacts
 
 /// <summary>
 /// The sum of a hero's worn artifacts (and complete sets): what the rules read instead of looking at the artifacts
-/// (ADR-061). Kept on the hero by <c>GameState.RefreshArtifacts</c>.
+/// (ADR-061). The hero works it out when it is read after a change (<see cref="Heroes.Hero.Bonus"/>).
 /// </summary>
 public sealed record ArtifactBonuses
 {
@@ -193,8 +213,8 @@ public sealed record ArtifactBonuses
     public int BestMagicSkill { get; init; }
 
     /// <summary>
-    /// The hero's own town, where the ring order of <see cref="BestMagicSkill"/>'s tie starts; set by <c>GameState.RefreshArtifacts</c>, which knows
-    /// the roster (null: the ring starts at its first town).
+    /// The hero's own town, where the ring order of <see cref="BestMagicSkill"/>'s tie starts; found by the hero's game (<see cref="Heroes.Hero.JoinedGame"/>),
+    /// which knows the roster (null: the ring starts at its first town).
     /// </summary>
     public string? HomeTown { get; init; }
 

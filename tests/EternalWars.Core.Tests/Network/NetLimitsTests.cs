@@ -56,7 +56,7 @@ public class NetLimitsTests
         try
         {
             using var raw = new TcpClient("127.0.0.1", ((IPEndPoint)server.LocalEndpoint).Port);
-            using var accepted = new TcpConnection(server.AcceptTcpClient(), NetLimits.MaxClientMessageBytes, maxWaiting: 3);
+            using var accepted = new TcpConnection(server.AcceptTcpClient(), NetLimits.MaxClientMessageBytes, maxWaiting: 3, fromClient: true);
             var say = NetSerializer.Serialize(new ChatSay("hi"));
 
             for (var i = 0; i < 4; i++)
@@ -432,7 +432,7 @@ public class NetLimitsTests
 
         Assert.True(clientEnd.TryReceive(out var message));
         Assert.Equal("hello", Assert.IsType<ChatLine>(message).Text);
-        Assert.ThrowsAny<System.Text.Json.JsonException>(() => clientEnd.Send(new ChatLine(null!, "hello")));
+        Assert.ThrowsAny<System.Text.Json.JsonException>(() => clientEnd.Send(new ChatSay(null!)));
     }
 
     [Fact]
@@ -483,6 +483,239 @@ public class NetLimitsTests
         var e = Assert.Throws<InvalidOperationException>(host.Poll);
         Assert.Equal("a rule's bug", e.Message);
         Assert.False(hostEnd.IsClosed);
+    }
+
+    [Fact]
+    public void OverTcp_AHostsMessageFromAClient_ClosesItsLink_BeforeItsBodyIsRead()
+    {
+        using var listener = new TcpGameListener(port: 0, loopbackOnly: true);
+        using var raw = new TcpClient("127.0.0.1", listener.Port);
+        var accepted = Accept(listener);
+
+        // A host's message whose body is not even JSON: the link closes on its name, never reading the rest.
+        Frame(raw, """{"type":"record","request":1,"record":{"this is":not json at all"""u8);
+
+        Until(() => accepted.IsClosed);
+        Assert.Contains("A host's message (record) came from a client", accepted.CloseReason);
+        Assert.False(accepted.TryReceive(out _));
+    }
+
+    [Fact]
+    public void EachSide_ReadsOnlyTheOtherSidesMessages()
+    {
+        var fromClient = NetSerializer.Serialize(new ChatSay("hi"));
+        var fromHost = NetSerializer.Serialize(new ChatLine("Ann", "hi"));
+
+        Assert.IsType<ChatSay>(NetSerializer.Deserialize(fromClient, fromClient: true));
+        Assert.IsType<ChatLine>(NetSerializer.Deserialize(fromHost, fromClient: false));
+        Assert.Contains("A host's message (chat) came from a client",
+            Assert.ThrowsAny<System.Text.Json.JsonException>(() => NetSerializer.Deserialize(fromHost, fromClient: true)).Message);
+        Assert.Contains("A client's message (say) came from the host",
+            Assert.ThrowsAny<System.Text.Json.JsonException>(() => NetSerializer.Deserialize(fromClient, fromClient: false)).Message);
+
+        // The name need not come first in JSON written by hand: the message is still refused, by the list it is read with.
+        Assert.ThrowsAny<System.Text.Json.JsonException>(
+            () => NetSerializer.Deserialize("""{"request":1,"type":"record"}"""u8, fromClient: true));
+    }
+
+    [Fact]
+    public void OverTcp_LinksBeyondThePendingCap_AreTurnedAwayAtOnce_UntilTheHostTakesTheOthers()
+    {
+        using var listener = new TcpGameListener(port: 0, loopbackOnly: true, maxPending: 2);
+        var clients = Enumerable.Range(0, 3).Select(_ => TcpConnection.Connect("127.0.0.1", listener.Port, TimeSpan.FromSeconds(5))).ToList();
+        try
+        {
+            Until(() => clients.Any(c => c.IsClosed));
+            var refused = Assert.Single(clients, c => c.IsClosed);
+            NetMessage? why = null;
+            Until(() => refused.TryReceive(out why));
+            Assert.Contains("Too many players are joining", Assert.IsType<JoinRefused>(why).Reason);
+
+            var taken = new List<INetConnection>();
+            while (listener.TryAccept(out var link))
+            {
+                taken.Add(link);
+            }
+
+            Assert.Equal(2, taken.Count);
+
+            // Taken, they leave room for the next.
+            using var next = TcpConnection.Connect("127.0.0.1", listener.Port, TimeSpan.FromSeconds(5));
+            var accepted = Accept(listener);
+            Assert.False(accepted.IsClosed);
+            Assert.False(next.IsClosed);
+        }
+        finally
+        {
+            clients.ForEach(c => c.Dispose());
+        }
+    }
+
+    public static TheoryData<string, string?> MalformedChanges => new()
+    {
+        { "hero", "[1, 2]" }, // an array where a hero belongs
+        { "game", null }, // no game
+        { "object", """{"$t":"EternalWars.Core.Domain.Objects.Mine","$v":5}""" }, // a number where a mine belongs
+        { "player", "\"Ann\"" }, // a string where a player belongs
+        { "memory", """{"$ref":99}""" }, // a reference to nothing
+        { "hero", """{"<Level>k__BackingField":"high"}""" }, // a string where a number belongs (the hero's level, under its field's name)
+    };
+
+    [Theory]
+    [MemberData(nameof(MalformedChanges))]
+    public void AMalformedUpdate_DropsTheClientsLink_WithoutThrowingOutOfItsPoll(string kind, string? value)
+    {
+        var (link, bob) = JoinedThroughInjection();
+        var dropped = new List<string>();
+        bob.Disconnected += dropped.Add;
+
+        link.Inject(new ViewUpdate(
+            link.LastUpdate + 1, [new ViewChange(kind, 0, value is null ? null : System.Text.Json.Nodes.JsonNode.Parse(value))], [], null, []));
+        bob.Poll();
+        bob.Poll();
+
+        Assert.Contains("could not follow the host's update", Assert.Single(dropped));
+        Assert.True(link.IsClosed);
+        Assert.False(bob.Route(new EndTurnCommand(Red))!.IsAccepted);
+    }
+
+    [Fact]
+    public void TwoViewsFailingOnAnUpdate_DropTheClientsLink_WithoutThrowingOutOfItsPoll()
+    {
+        var (link, bob) = JoinedThroughInjection();
+        bob.Session!.Events.Subscribe<IEvent>(_ => throw new InvalidOperationException("one view"));
+        bob.Session.Events.Subscribe<IEvent>(_ => throw new InvalidOperationException("another view"));
+        var day = new StateCodec(bob.Session.State).Write<IEvent>(new EternalWars.Core.Domain.Events.DayStarted(new GameDate(2)))!;
+
+        link.Inject(new ViewUpdate(link.LastUpdate + 1, [], [], null, [day]));
+        bob.Poll();
+
+        Assert.Contains("could not follow the host's update", bob.Failure);
+        Assert.Contains("one view", bob.Failure);
+        Assert.True(link.IsClosed);
+    }
+
+    [Fact]
+    public void AnUpdateWithoutItsLists_OrWithAnEventThatDoesNotRead_DropsTheClientsLink_BeforeAnyEventIsPublished()
+    {
+        var (link, bob) = JoinedThroughInjection();
+        var heard = 0;
+        bob.Session!.Events.Subscribe<IEvent>(_ => heard++);
+        var good = new StateCodec(bob.Session.State).Write<IEvent>(new EternalWars.Core.Domain.Events.DayStarted(new GameDate(2)))!;
+
+        link.Inject(new ViewUpdate(link.LastUpdate + 1, [], [], null,
+            [good, System.Text.Json.Nodes.JsonNode.Parse("""{"$t":"EternalWars.Core.Domain.Events.HeroMoved","$v":[1]}""")!]));
+        bob.Poll();
+
+        Assert.Contains("could not follow the host's update", bob.Failure);
+        Assert.Equal(0, heard);
+
+        var (other, carol) = JoinedThroughInjection();
+        other.Inject(new ViewUpdate(other.LastUpdate + 1, null!, [], null, []));
+        carol.Poll();
+        Assert.Contains("without its changes", carol.Failure);
+    }
+
+    [Theory]
+    [InlineData("127.0.0.1", true)]
+    [InlineData("10.1.2.3", true)]
+    [InlineData("172.16.0.9", true)]
+    [InlineData("172.31.255.1", true)]
+    [InlineData("192.168.1.20", true)]
+    [InlineData("169.254.7.7", true)]
+    [InlineData("fe80::1", true)]
+    [InlineData("::ffff:192.168.1.20", true)]
+    [InlineData("8.8.8.8", false)]
+    [InlineData("172.32.0.1", false)]
+    [InlineData("100.64.0.1", false)]
+    [InlineData("2001:db8::1", false)]
+    public void TheAnnouncer_AnswersTheProbe_OnlyFromThisComputerOrALocalNetwork(string from, bool answers)
+    {
+        Assert.Equal(answers, LanAnnouncer.Answers(LanAnnouncer.Probe, IPAddress.Parse(from)));
+    }
+
+    [Theory]
+    [InlineData("EternalWars?!")]
+    [InlineData("EternalWars")]
+    [InlineData("eternalwars?")]
+    [InlineData("")]
+    public void TheAnnouncer_AnswersNothingButTheProbe(string datagram)
+    {
+        Assert.False(LanAnnouncer.Answers(System.Text.Encoding.UTF8.GetBytes(datagram), IPAddress.Loopback));
+    }
+
+    [Fact]
+    public void OverUdp_TheAnnouncer_LeavesAProbeOfAnotherShapeUnanswered()
+    {
+        using var announcer = new LanAnnouncer(new LanGameInfo(NetSerializer.ProtocolVersion, "Ann", "Two Towns", 1, 47_999, false), port: 0);
+        using var udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+        var to = new IPEndPoint(IPAddress.Loopback, announcer.Port);
+
+        udp.Send("EternalWars?!"u8.ToArray(), to); // answered, it would come first: the announcer takes them in order
+        udp.Send(LanAnnouncer.Probe, to);
+
+        IPEndPoint? from = null;
+        Until(() => udp.Available > 0);
+        var answer = udp.Receive(ref from);
+        Assert.Equal("Ann", System.Text.Json.JsonSerializer.Deserialize<LanGameInfo>(answer)!.Host);
+        Thread.Sleep(200);
+        Assert.Equal(0, udp.Available);
+    }
+
+    [Fact]
+    public void TheBrowser_KeepsAnswersFromLocalNetworksOnly_TheirNamesCut()
+    {
+        using var browser = new LanBrowser(port: 0);
+        var info = new LanGameInfo(NetSerializer.ProtocolVersion, new string('A', 5000), new string('G', 5000), 1, 47_820, false);
+        var datagram = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(info);
+
+        browser.Take(datagram, new IPEndPoint(IPAddress.Parse("8.8.8.8"), LanAnnouncer.DefaultPort));
+        Assert.False(browser.Poll());
+
+        browser.Take(datagram, new IPEndPoint(IPAddress.Parse("192.168.1.20"), LanAnnouncer.DefaultPort));
+        Assert.True(browser.Poll());
+        var game = Assert.Single(browser.Games);
+        Assert.Equal(NetLimits.MaxDiscoveryText, game.Info.Host.Length);
+        Assert.Equal(NetLimits.MaxDiscoveryText, game.Info.Game.Length);
+    }
+
+    [Fact]
+    public void TheBrowser_KeepsABoundedNumberOfAnswersWaiting_AndOfGames()
+    {
+        using var browser = new LanBrowser(port: 0);
+        for (var i = 0; i < NetLimits.MaxAnswersWaiting + 10; i++)
+        {
+            browser.Take(Answer(1000 + i), new IPEndPoint(IPAddress.Parse("10.0.0.2"), LanAnnouncer.DefaultPort));
+        }
+
+        Assert.Equal(NetLimits.MaxAnswersWaiting, browser.AnswersWaiting);
+        browser.Poll();
+
+        for (var i = 0; i < 10; i++)
+        {
+            browser.Take(Answer(5000 + i), new IPEndPoint(IPAddress.Parse("10.0.0.3"), LanAnnouncer.DefaultPort));
+        }
+
+        browser.Poll();
+        Assert.Equal(NetLimits.MaxGamesFound, browser.Games.Count);
+        Assert.DoesNotContain(browser.Games, g => g.Address.StartsWith("10.0.0.3", StringComparison.Ordinal));
+
+        static byte[] Answer(int port) =>
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new LanGameInfo(NetSerializer.ProtocolVersion, "Ann", "Two Towns", 1, port, false));
+    }
+
+    /// <summary>A client joined to a host's game whose link the test can hand messages into, as if the host had sent them.</summary>
+    private static (InjectingConnection Link, GameClient Client) JoinedThroughInjection()
+    {
+        var (_, host, _) = HostGame();
+        var (hostEnd, clientEnd) = LoopbackConnection.Pair();
+        host.Accept(hostEnd);
+        var link = new InjectingConnection(clientEnd);
+        var client = new GameClient(link);
+        client.Join("Bob");
+        Pump(host, client);
+        Assert.NotNull(client.Session);
+        return (link, client);
     }
 
     private static (GameSession Session, GameHost Host, ManualTime Time) HostGame()
@@ -571,10 +804,13 @@ public class NetLimitsTests
         public void Advance(TimeSpan by) => _now += by;
     }
 
-    /// <summary>A host's end of a link whose next messages the test hands in as they are, read by no serializer.</summary>
+    /// <summary>An end of a link whose next messages the test hands in as they are, read by no serializer.</summary>
     private sealed class InjectingConnection(LoopbackConnection inner) : INetConnection
     {
         private readonly Queue<NetMessage> _injected = new();
+
+        /// <summary>The number of the last view update the other side sent (a client's end).</summary>
+        public int LastUpdate { get; private set; }
 
         public string Remote => inner.Remote;
 
@@ -586,7 +822,21 @@ public class NetLimitsTests
 
         public void Send(NetMessage message) => inner.Send(message);
 
-        public bool TryReceive(out NetMessage message) => _injected.TryDequeue(out message!) || inner.TryReceive(out message);
+        public bool TryReceive(out NetMessage message)
+        {
+            if (_injected.TryDequeue(out message!))
+            {
+                return true;
+            }
+
+            if (!inner.TryReceive(out message))
+            {
+                return false;
+            }
+
+            LastUpdate = message is ViewUpdate update ? update.Sequence : LastUpdate;
+            return true;
+        }
 
         public void Close(string reason) => inner.Close(reason);
 

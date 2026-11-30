@@ -1,3 +1,5 @@
+using System.Runtime.ExceptionServices;
+
 namespace EternalWars.Core.Events;
 
 /// <summary>
@@ -11,8 +13,10 @@ namespace EternalWars.Core.Events;
 /// reactions to <c>A</c> are seen before anything <c>A</c>'s reactions caused.</item>
 /// <item>Subscribing during dispatch is safe and applies from the next event; a handler unsubscribed during dispatch is not called again,
 /// not even for the current event.</item>
-/// <item>If a handler throws, dispatch stops, still-queued events are discarded and the
-/// exception propagates to the outermost <see cref="Publish{TEvent}"/> caller.</item>
+/// <item>A handler that throws does not stop the dispatch: the state has already changed when an event is published, so the event's other
+/// handlers and every queued event still run, and the views and services that follow the state stay in step with it. Once the queue is
+/// empty the outermost <see cref="Publish{TEvent}"/> throws what failed: one exception as it was thrown (its stack kept), several as one
+/// <see cref="AggregateException"/> in the order they were thrown. The bus is ready for the next event afterwards.</item>
 /// </list>
 /// Each concrete event type's handlers are worked out once and kept until a subscription is added or removed.
 /// The bus is intentionally not thread-safe: the game simulation is turn-based and runs on one thread.
@@ -36,11 +40,12 @@ public sealed class EventBus : IEventBus
         }
 
         _dispatching = true;
+        List<ExceptionDispatchInfo>? failures = null;
         try
         {
             while (_pending.TryDequeue(out var next))
             {
-                Dispatch(next);
+                Dispatch(next, ref failures);
             }
         }
         finally
@@ -48,6 +53,18 @@ public sealed class EventBus : IEventBus
             _pending.Clear();
             _dispatching = false;
         }
+
+        if (failures is null)
+        {
+            return;
+        }
+
+        if (failures.Count == 1)
+        {
+            failures[0].Throw();
+        }
+
+        throw new AggregateException($"{failures.Count} event handlers failed.", failures.Select(f => f.SourceException));
     }
 
     public IDisposable Subscribe<TEvent>(IEventHandler<TEvent> handler)
@@ -61,7 +78,8 @@ public sealed class EventBus : IEventBus
         return subscription;
     }
 
-    private void Dispatch(IEvent @event)
+    /// <summary>Hands <paramref name="event"/> to its handlers; what one throws is kept in <paramref name="failures"/> and the others still run.</summary>
+    private void Dispatch(IEvent @event, ref List<ExceptionDispatchInfo>? failures)
     {
         var eventType = @event.GetType();
         if (!_byEventType.TryGetValue(eventType, out var subscriptions))
@@ -73,9 +91,27 @@ public sealed class EventBus : IEventBus
         // The array is never changed (a new one replaces it), so handlers may subscribe and unsubscribe while it is walked.
         foreach (var subscription in subscriptions)
         {
-            if (subscription.IsActive)
+            if (!subscription.IsActive)
+            {
+                continue;
+            }
+
+            try
             {
                 subscription.Invoke(@event);
+            }
+            catch (AggregateException nested)
+            {
+                // Another bus's failures (the session's views hear the rules' events on a bus of their own): each one counts as one here, so a
+                // single failure still comes out as itself.
+                foreach (var inner in nested.Flatten().InnerExceptions)
+                {
+                    (failures ??= []).Add(ExceptionDispatchInfo.Capture(inner));
+                }
+            }
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                (failures ??= []).Add(ExceptionDispatchInfo.Capture(e));
             }
         }
     }

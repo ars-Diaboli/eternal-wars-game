@@ -17,15 +17,8 @@ internal abstract class HeroSection(IHeroSectionHost panel) : ScreenSection<Hero
     /// <summary>Runs a hero command; a refusal shows in the screen's status line.</summary>
     protected void Run(GameCommand command) => panel.Run(command);
 
-    /// <summary>The events that change what the hero wears and carries.</summary>
-    protected static RefreshScheduler OnArtifacts(RefreshScheduler refresh, IEventSubscriber events) =>
-        refresh.On<ArtifactEquipped>(events)
-            .On<ArtifactUnequipped>(events)
-            .On<ArtifactGiven>(events)
-            .On<ArtifactGained>(events)
-            .On<ArtifactLost>(events)
-            .On<RelicAssembled>(events)
-            .On<RelicTakenApart>(events);
+    /// <summary>The event that comes whenever what a hero wears and carries changed, however it changed.</summary>
+    protected static RefreshScheduler OnArtifacts(RefreshScheduler refresh, IEventSubscriber events) => refresh.On<HeroArtifactsChanged>(events);
 
     /// <summary>The events that change the hero's level, experience, mana, movement and statuses.</summary>
     protected static RefreshScheduler OnHeroState(RefreshScheduler refresh, IEventSubscriber events) =>

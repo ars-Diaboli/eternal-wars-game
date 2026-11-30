@@ -97,7 +97,7 @@ public class EditorMultiEditTests
         var (first, second) = (Place(editor, BuiltInMapObjects.MineId(ResourceType.Gold), 5, 20), Place(editor, BuiltInMapObjects.MineId(ResourceType.Ore), 12, 20));
         var steps = editor.History.Steps.Count;
 
-        var result = editor.EditAll("Owner", [first, second], o => o.Id == first ? editor.Objects.SetMineOwner(o.Id, new PlayerId(1)) : EditResult.InvalidValue);
+        var result = editor.EditAll("Owner", [first, second], o => o.Id == first ? editor.Objects.SetOwner(o.Id, new PlayerId(1)) : EditResult.InvalidValue);
 
         Assert.Equal(EditResult.InvalidValue, result);
         Assert.Null(((Mine)editor.Scenario.FindObject(first)!).Owner);
@@ -112,7 +112,7 @@ public class EditorMultiEditTests
         var steps = editor.History.Steps.Count;
 
         Assert.Throws<InvalidOperationException>(() => editor.EditAll("Owner", [first, second],
-            o => o.Id == first ? editor.Objects.SetMineOwner(o.Id, new PlayerId(1)) : throw new InvalidOperationException()));
+            o => o.Id == first ? editor.Objects.SetOwner(o.Id, new PlayerId(1)) : throw new InvalidOperationException()));
 
         Assert.Null(((Mine)editor.Scenario.FindObject(first)!).Owner);
         Assert.Equal(steps, editor.History.Steps.Count);
@@ -159,7 +159,7 @@ public class EditorMultiEditTests
         var editor = Editor();
         var mine = Place(editor, BuiltInMapObjects.MineId(ResourceType.Gold), 5, 20);
 
-        Assert.Equal(EditResult.InvalidTarget, editor.EditAll("Owner", [mine, new MapObjectId(999)], o => editor.Objects.SetMineOwner(o.Id, new PlayerId(1))));
+        Assert.Equal(EditResult.InvalidTarget, editor.EditAll("Owner", [mine, new MapObjectId(999)], o => editor.Objects.SetOwner(o.Id, new PlayerId(1))));
         Assert.Null(((Mine)editor.Scenario.FindObject(mine)!).Owner);
         Assert.Equal(EditResult.InvalidTarget, editor.EditAll("Owner", [], _ => EditResult.Ok));
     }
@@ -172,7 +172,7 @@ public class EditorMultiEditTests
         var steps = editor.History.Steps.Count;
 
         editor.BeginStroke("Both");
-        Assert.Equal(EditResult.Ok, editor.EditAll("Owner", mines, o => editor.Objects.SetMineOwner(o.Id, new PlayerId(1))));
+        Assert.Equal(EditResult.Ok, editor.EditAll("Owner", mines, o => editor.Objects.SetOwner(o.Id, new PlayerId(1))));
         Assert.Equal(EditResult.Ok, editor.EditAll("Guard", mines, o => editor.Objects.SetMineGuard(o.Id, new GuardStack(BuiltInCreatures.Wolf, 5))));
         editor.EndStroke();
 

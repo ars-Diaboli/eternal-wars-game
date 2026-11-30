@@ -203,13 +203,8 @@ public sealed class GuardService(GameState state, IEventPublisher events, Battle
         battles.BeginGuardBattle(hero, monster, monster.Creature, count);
     }
 
-    /// <summary>A hero visits a mine that still has its guard: always a fight.</summary>
-    internal void Encounter(Hero hero, Mine mine) => Fight(hero, mine, mine.Guard!);
-
-    /// <summary>A hero visits a dwelling that still has its guard (ADR-068): always a fight.</summary>
-    internal void Encounter(Hero hero, CreatureDwelling dwelling) => Fight(hero, dwelling, dwelling.Guard!);
-
-    private void Fight(Hero hero, MapObject guarded, GuardStack guard) =>
+    /// <summary>A hero visits a mine or a map dwelling that still has its guard (ADR-068): always a fight.</summary>
+    internal void Fight(Hero hero, MapObject guarded, GuardStack guard) =>
         battles.BeginGuardBattle(hero, guarded, guard.Creature, guard.Count ?? CountRange(state.Creatures.Get(guard.Creature).Tier).Min);
 
     /// <summary>Accept the offer (join / let them go), or decline it and fight.</summary>
@@ -230,7 +225,7 @@ public sealed class GuardService(GameState state, IEventPublisher events, Battle
         if (decision.Offer == GuardOffer.Join)
         {
             hero.Army.TryAdd(new Armies.CreatureStack(decision.Creature, decision.Count));
-            events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+            events.Publish(ArmyChanged.Of(hero));
             events.Publish(new GuardJoined(hero.Id, monster.Id, decision.Creature, decision.Count));
         }
         else

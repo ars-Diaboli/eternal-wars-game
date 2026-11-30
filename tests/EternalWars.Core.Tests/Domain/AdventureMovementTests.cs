@@ -98,14 +98,14 @@ public class AdventureMovementTests
             "A....B");
         var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 1, 0);
         var session = Start(state);
-        MineOwnerChanged? captured = null;
-        session.Events.Subscribe<MineOwnerChanged>(e => captured = e);
+        ObjectOwnerChanged? captured = null;
+        session.Events.Subscribe<ObjectOwnerChanged>(e => captured = e);
 
         session.MoveTo(A, mine.VisitPosition);
         session.EndTurn();
         session.EndTurn();
 
-        Assert.Equal(new MineOwnerChanged(mine.Id, null, Blue), captured);
+        Assert.Equal(new ObjectOwnerChanged(mine.Id, MapObjectKind.Mine, null, Blue), captured);
         Assert.Equal(1000, session.State.GetPlayer(Blue).Resources.Gold); // no base income, only the mine
     }
 

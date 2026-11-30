@@ -58,7 +58,7 @@ public partial class Main : Node2D
         this.SubscribeWhileInTree<HeroDefeated>(_session.Events, _ => QueueRedraw());
         this.SubscribeWhileInTree<HeroDismissed>(_session.Events, _ => QueueRedraw());
         this.SubscribeWhileInTree<DecisionResolved>(_session.Events, _ => QueueRedraw());
-        this.SubscribeWhileInTree<TownOwnerChanged>(_session.Events, _ => QueueRedraw());
+        this.SubscribeWhileInTree<ObjectOwnerChanged>(_session.Events, _ => QueueRedraw());
         this.SubscribeWhileInTree<MapObjectVisited>(_session.Events, e =>
         {
             // An own hero entering an own town opens the town screen.

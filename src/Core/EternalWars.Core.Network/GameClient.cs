@@ -177,20 +177,23 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
                 Start(again);
                 break;
             case JoinRefused refused:
-                Fail(refused.Reason);
+                Fail(refused.Reason ?? "The host turned this computer away.");
                 break;
             case ViewUpdate update when _mirror is not null:
                 Apply(update);
                 break;
             case CommandRefused refused:
-                CommandRefused?.Invoke(refused.Error);
+                CommandRefused?.Invoke(refused.Error ?? "");
+                break;
+            case LobbyUpdate { Lobby: null or { Seats: null } or { Settings: null } or { Waiting: null } }:
+                Fail("The host sent a lobby without its colours or settings.");
                 break;
             case LobbyUpdate lobby when _session is null:
                 (Lobby, LobbySeat) = (lobby.Lobby, lobby.Seat);
                 LobbyChanged?.Invoke();
                 break;
             case ChatLine line:
-                ChatReceived?.Invoke(line.From, line.Text);
+                ChatReceived?.Invoke(line.From ?? "", line.Text ?? ""); // a name a leniently read map left out
                 break;
             case RecordSent sent when _records.Remove(sent.Request, out var answered):
                 answered(sent.Record, sent.Record is null ? sent.Error ?? "The host sent no record." : null);
@@ -226,7 +229,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
             _mirror = new ViewMirror(state, _session.ViewSink!, accepted.Seat, bus);
             (Seat, Ground) = (accepted.Seat, accepted.Ground);
         }
-        catch (Exception e) when (e is InvalidDataException or InvalidOperationException or ArgumentException or KeyNotFoundException)
+        catch (Exception e) when (StateCodec.IsShapeMismatch(e)) // nothing listens yet: whatever fails here is what the host sent
         {
             Fail($"This computer cannot show the host's game (another version or other content tables): {e.Message}");
         }
@@ -244,9 +247,9 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
         {
             _mirror!.Apply(update);
         }
-        catch (Exception e) when (e is InvalidDataException or InvalidOperationException or ArgumentException or KeyNotFoundException)
+        catch (Exception e) when (CannotFollow(e))
         {
-            Fail($"This computer could not follow the host's update {update.Sequence}: {e.Message}");
+            Fail($"This computer could not follow the host's update {update.Sequence}: {(e is AggregateException all ? all.InnerExceptions[0] : e).Message}");
             return;
         }
 
@@ -255,6 +258,14 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
             Joined?.Invoke();
         }
     }
+
+    /// <summary>
+    /// Whether <paramref name="e"/> from following an update means this computer cannot follow the host: data of another shape, or a view that
+    /// could not take it; several failures of the event bus count when each one does.
+    /// </summary>
+    private static bool CannotFollow(Exception e) =>
+        e is InvalidDataException or InvalidOperationException or ArgumentException or KeyNotFoundException
+        || e is AggregateException all && all.InnerExceptions.All(CannotFollow);
 
     /// <summary>A game with nothing in it, whose catalogs read the options (which name no content).</summary>
     private static GameState EmptyCatalogs(ContentCatalogs? content) =>

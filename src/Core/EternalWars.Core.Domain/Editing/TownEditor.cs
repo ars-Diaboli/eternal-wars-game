@@ -16,27 +16,6 @@ public sealed class TownEditor
 
     private Game.GameState Scenario => _context.Scenario;
 
-    public EditResult SetOwner(MapObjectId id, PlayerId? owner)
-    {
-        if (_context.Object<Town>(id) is not { } town)
-        {
-            return EditResult.InvalidTarget;
-        }
-
-        if (owner is { } player && !Scenario.HasPlayer(player))
-        {
-            return EditResult.UnknownPlayer;
-        }
-
-        _context.Edit("Set town owner", () => town.Owner, value =>
-        {
-            var before = town.Owner;
-            town.Owner = value;
-            _context.Publish(new TownOwnerChanged(town.Id, before, value));
-        }, owner);
-        return EditResult.Ok;
-    }
-
     public EditResult SetName(MapObjectId id, string name)
     {
         if (_context.Object<Town>(id) is not { } town)

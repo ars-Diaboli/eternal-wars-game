@@ -133,8 +133,7 @@ internal sealed class CaravanSection(ITownSectionHost panel) : TownSection(panel
             .On<CaravanReturned>(events)
             .On<CaravanLost>(events)
             .On<DwellingCreaturesGrew>(events)
-            .On<DwellingOwnerChanged>(events)
-            .On<ProviderOwnerChanged>(events)
+            .On<ObjectOwnerChanged>(events, e => e.Kind is MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
             .On<ProviderStockChanged>(events)
             .On<ResourcesChanged>(events)
             .On<GarrisonChanged>(events);

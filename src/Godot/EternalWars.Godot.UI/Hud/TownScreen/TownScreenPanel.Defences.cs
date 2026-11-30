@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -34,8 +35,7 @@ public partial class TownScreenPanel
             .On<CaravanReturned>(events)
             .On<CaravanLost>(events)
             .On<DwellingCreaturesGrew>(events)
-            .On<DwellingOwnerChanged>(events)
-            .On<ProviderOwnerChanged>(events)
+            .On<ObjectOwnerChanged>(events, e => e.Kind is MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
             .On<ProviderStockChanged>(events)
             .On<GarrisonChanged>(events, e => this.IsShown(e.Town))
             .OnTreasury(events, this);

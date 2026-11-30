@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Widgets;
@@ -40,7 +41,7 @@ internal sealed class HeroDismissSection : HeroSection
             .On<DecisionRequested>(events)
             .On<DecisionResolved>(events)
             .On<HeroHired>(events)
-            .On<TownOwnerChanged>(events);
+            .On<ObjectOwnerChanged>(events, e => e.Kind == MapObjectKind.Town);
 
     private void Ask()
     {

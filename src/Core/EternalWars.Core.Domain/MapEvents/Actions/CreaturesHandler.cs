@@ -45,7 +45,7 @@ internal sealed class CreaturesHandler : MapEventActionHandler<CreaturesAction>
         {
             if (Take(hero.Army, creature, -count))
             {
-                events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+                events.Publish(ArmyChanged.Of(hero));
             }
 
             return;
@@ -54,7 +54,7 @@ internal sealed class CreaturesHandler : MapEventActionHandler<CreaturesAction>
         var stack = new CreatureStack(creature, count);
         if (hero.Army.TryAdd(stack))
         {
-            events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+            events.Publish(ArmyChanged.Of(hero));
             return;
         }
 
@@ -66,7 +66,7 @@ internal sealed class CreaturesHandler : MapEventActionHandler<CreaturesAction>
         }
 
         MapEventService.Refill(hero.Army, all.OrderByDescending(s => (long)s.Count * state.Creatures.Get(s.Creature).Health).Take(Army.SlotCount));
-        events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        events.Publish(ArmyChanged.Of(hero));
     }
 
     private static void GiveGarrison(MapEventActionContext context, Town town, Common.CreatureId creature, int count)

@@ -158,16 +158,25 @@ public class MapFixTests
         garrison.Owner = missing;
         garrison.Troops.Set(0, new Core.Domain.Armies.CreatureStack(BuiltInCreatures.Footman, 3));
         var town = TestWorld.AddTown(state, TownIds.Haven, 15, 1, missing);
+        var dwelling = TestWorld.Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 22, 1);
+        dwelling.Owner = missing;
+        var provider = TestWorld.Add<ResourceProvider>(state, BuiltInMapObjects.WaterWheel, 26, 1);
+        provider.Owner = missing;
+        provider.WasClaimed = true;
         var session = Session(state);
 
-        foreach (var (thing, text) in new (MapObject, string)[] { (mine, "missing player"), (garrison, "missing player"), (town, "missing player") })
+        // Every kind that has an owner is checked alike: the error, then the fix that makes it neutral.
+        foreach (var thing in new MapObject[] { mine, garrison, town, dwelling, provider })
         {
-            var fix = Assert.IsType<OwnerFix>(IssueAt(session, thing, text).Fix);
+            var issue = IssueAt(session, thing, "belongs to a missing player.");
+            Assert.Equal(IssueSeverity.Error, issue.Severity);
+            var fix = Assert.IsType<OwnerFix>(issue.Fix);
             Assert.Equal((thing.Id, missing, (PlayerId?)null), (fix.Object, fix.Was, fix.Owner));
             Assert.Equal(EditResult.Ok, session.Fix(fix));
         }
 
-        Assert.Equal((null, null, null), (mine.Owner, garrison.Owner, town.Owner));
+        Assert.Equal((null, null, null, null, null), (mine.Owner, garrison.Owner, town.Owner, dwelling.Owner, provider.Owner));
+        Assert.False(provider.WasClaimed);
         Assert.DoesNotContain(MapValidator.Validate(state), i => i.Message.Contains("missing player", StringComparison.Ordinal));
     }
 

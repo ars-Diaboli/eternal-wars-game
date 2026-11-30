@@ -52,7 +52,13 @@ public partial class MarketplacePanel : PanelContainer
         this.SubscribeWhileInTree<ResourcesChanged>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<HeroMoved>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<TownBuilt>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<TownOwnerChanged>(session.Events, _ => Refresh());
+        this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
+        {
+            if (e.Kind == MapObjectKind.Town)
+            {
+                Refresh();
+            }
+        });
         this.SubscribeWhileInTree<GovernorChanged>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Refresh());
         this.SubscribeWhileInTree<DecisionRequested>(session.Events, _ => Refresh());

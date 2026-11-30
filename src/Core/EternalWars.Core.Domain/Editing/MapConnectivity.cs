@@ -15,19 +15,18 @@ namespace EternalWars.Core.Domain.Editing;
 public static class MapConnectivity
 {
     /// <summary>The cells a hero standing at <paramref name="start"/> can reach.</summary>
-    public static IReadOnlySet<MapPosition> Reachable(GameState state, MapPosition start)
+    public static MapFlood Reachable(GameState state, MapPosition start)
     {
-        var reached = new HashSet<MapPosition> { start };
+        var reached = new MapFlood(state.Map);
+        reached.Add(start);
         var landed = new HashSet<MapPosition> { start }; // stood on after a gate: the hero walks on from there (ADR-117 fix)
-        var open = new Queue<MapPosition>([start]);
-        while (open.TryDequeue(out var position))
+        while (reached.TryNext(out var position))
         {
             if (!landed.Contains(position) && state.ObjectCellAt(position) is { Cell: FootprintCell.Visit, Object: var entered })
             {
                 if (entered.TeleportTarget is not null && state.TeleportDestination(entered) is { } exit && landed.Add(exit))
                 {
-                    reached.Add(exit);
-                    open.Enqueue(exit);
+                    reached.AddAgain(exit);
                     continue;
                 }
 
@@ -40,9 +39,9 @@ public static class MapConnectivity
             foreach (var next in DirectionExtensions.All.Select(position.Step))
             {
                 if (state.Map.Contains(next) && state.Terrains.IsPassable(state.Map.GetTerrain(next))
-                    && state.ObjectCellAt(next) is not { Cell: FootprintCell.Blocked } && reached.Add(next))
+                    && state.ObjectCellAt(next) is not { Cell: FootprintCell.Blocked })
                 {
-                    open.Enqueue(next);
+                    reached.Add(next);
                 }
             }
         }

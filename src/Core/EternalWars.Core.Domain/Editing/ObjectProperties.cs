@@ -33,7 +33,7 @@ public static class ObjectProperties
         new("random tier", m => m.RandomTier, (e, m, v) => e.Monsters.SetRandomTier(m.Id, v));
 
     public static ObjectProperty<Town, PlayerId?> TownOwner { get; } =
-        new("owner", t => t.Owner, (e, t, v) => e.Towns.SetOwner(t.Id, v));
+        new("owner", t => t.Owner, (e, t, v) => e.Objects.SetOwner(t.Id, v));
 
     public static ObjectProperty<Town, string> TownFaction { get; } =
         new("faction", t => t.TownType, (e, t, v) => e.Towns.SetType(t.Id, v));
@@ -42,7 +42,7 @@ public static class ObjectProperties
         new("random faction", t => t.IsRandom, (e, t, v) => e.Towns.SetRandom(t.Id, v));
 
     public static ObjectProperty<Mine, PlayerId?> MineOwner { get; } =
-        new("owner", m => m.Owner, (e, m, v) => e.Objects.SetMineOwner(m.Id, v));
+        new("owner", m => m.Owner, (e, m, v) => e.Objects.SetOwner(m.Id, v));
 
     /// <summary>A mine's guard creature (null is unguarded); each guarded mine keeps its own count, a mine newly guarded rolls it.</summary>
     public static ObjectProperty<Mine, CreatureId?> MineGuardCreature { get; } =
@@ -53,16 +53,16 @@ public static class ObjectProperties
         new("guard count", m => m.Guard?.Count, (e, m, v) => m.Guard is { } guard ? e.Objects.SetMineGuard(m.Id, guard with { Count = v }) : EditResult.Ok);
 
     public static ObjectProperty<ResourceProvider, PlayerId?> ProviderOwner { get; } =
-        new("owner", p => p.Owner, (e, p, v) => e.Objects.SetProviderOwner(p.Id, v));
+        new("owner", p => p.Owner, (e, p, v) => e.Objects.SetOwner(p.Id, v));
 
     public static ObjectProperty<MapGarrison, PlayerId?> GarrisonOwner { get; } =
-        new("owner", g => g.Owner, (e, g, v) => e.Objects.SetGarrisonOwner(g.Id, v));
+        new("owner", g => g.Owner, (e, g, v) => e.Objects.SetOwner(g.Id, v));
 
     public static ObjectProperty<CreatureDwelling, CreatureId> DwellingCreature { get; } =
         new("creature", d => d.Creature, (e, d, v) => e.Objects.SetDwelling(d.Id, v, d.Owner, d.Available));
 
     public static ObjectProperty<CreatureDwelling, PlayerId?> DwellingOwner { get; } =
-        new("owner", d => d.Owner, (e, d, v) => e.Objects.SetDwelling(d.Id, d.Creature, v, d.Available));
+        new("owner", d => d.Owner, (e, d, v) => e.Objects.SetOwner(d.Id, v));
 
     /// <summary>The creatures waiting in a dwelling; null is one week's growth.</summary>
     public static ObjectProperty<CreatureDwelling, int?> DwellingAvailable { get; } =

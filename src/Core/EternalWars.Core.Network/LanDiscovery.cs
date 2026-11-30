@@ -16,7 +16,8 @@ public sealed record LanGameFound(string Address, LanGameInfo Info);
 
 /// <summary>
 /// The host's side of LAN discovery (ADR-194): listens on a UDP port (<see cref="DefaultPort"/>) for the probes of <see cref="LanBrowser"/>s and
-/// answers each with <see cref="Info"/>. It answers on a background thread; <see cref="Info"/> is a whole record, replaced at once.
+/// answers each with <see cref="Info"/>: only the probe itself, from this computer or a private or link-local network (<see cref="Answers"/>). It
+/// answers on a background thread; <see cref="Info"/> is a whole record, replaced at once.
 /// </summary>
 public sealed class LanAnnouncer : IDisposable
 {
@@ -91,6 +92,38 @@ public sealed class LanAnnouncer : IDisposable
 
     public void Dispose() => _udp.Dispose();
 
+    /// <summary>
+    /// Whether a datagram is answered: only the probe itself, byte for byte, from this computer or a private or link-local network address. The
+    /// answer is bigger than the probe, so a host must not answer whatever comes from anywhere (a forged sender would aim it at someone else).
+    /// </summary>
+    internal static bool Answers(ReadOnlySpan<byte> datagram, IPAddress from) => datagram.SequenceEqual(Probe) && IsOnLocalNetwork(from);
+
+    /// <summary>Whether <paramref name="address"/> is this computer's, or one of a private or link-local network (RFC 1918, RFC 3927, RFC 4193).</summary>
+    internal static bool IsOnLocalNetwork(IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        if (IPAddress.IsLoopback(address))
+        {
+            return true;
+        }
+
+        if (address.AddressFamily == AddressFamily.InterNetworkV6)
+        {
+            return address.IsIPv6LinkLocal || address.IsIPv6UniqueLocal;
+        }
+
+        Span<byte> bytes = stackalloc byte[4];
+        return address.TryWriteBytes(bytes, out _)
+               && (bytes[0] == 10
+                   || (bytes[0] == 172 && bytes[1] is >= 16 and <= 31)
+                   || (bytes[0] == 192 && bytes[1] == 168)
+                   || (bytes[0] == 169 && bytes[1] == 254));
+    }
+
     private async Task AnswerAsync()
     {
         while (true)
@@ -98,7 +131,7 @@ public sealed class LanAnnouncer : IDisposable
             try
             {
                 var probe = await _udp.ReceiveAsync();
-                if (probe.Buffer.AsSpan().SequenceEqual(Probe))
+                if (Answers(probe.Buffer, probe.RemoteEndPoint.Address))
                 {
                     await _udp.SendAsync(JsonSerializer.SerializeToUtf8Bytes(_info), probe.RemoteEndPoint);
                 }
@@ -117,7 +150,9 @@ public sealed class LanAnnouncer : IDisposable
 
 /// <summary>
 /// Looks for LAN games (ADR-194): <see cref="Probe"/> asks every host on the network (a broadcast) and on this computer; the answers arrive in the
-/// background and <see cref="Poll"/> takes them in on the caller's thread. A game that has not answered the last two probes is dropped.
+/// background and <see cref="Poll"/> takes them in on the caller's thread. A game that has not answered the last two probes is dropped. Only
+/// answers from this computer and private or link-local networks are kept, at most <see cref="NetLimits.MaxAnswersWaiting"/> waiting and
+/// <see cref="NetLimits.MaxGamesFound"/> games, their names cut to <see cref="NetLimits.MaxDiscoveryText"/>.
 /// </summary>
 public sealed class LanBrowser : IDisposable
 {
@@ -135,6 +170,9 @@ public sealed class LanBrowser : IDisposable
         _udp.Client.Bind(new IPEndPoint(IPAddress.Any, 0));
         _ = Task.Run(ListenAsync);
     }
+
+    /// <summary>The answers waiting for <see cref="Poll"/>.</summary>
+    internal int AnswersWaiting => _answers.Count;
 
     /// <summary>The games found, by address.</summary>
     public IReadOnlyList<LanGameFound> Games => [.. _found.Values.Select(f => f.Game).OrderBy(g => g.Info.Host).ThenBy(g => g.Address)];
@@ -165,6 +203,11 @@ public sealed class LanBrowser : IDisposable
                 continue;
             }
 
+            if (twins.Count == 0 && _found.Count >= NetLimits.MaxGamesFound && !_found.ContainsKey(address))
+            {
+                continue; // a list that long is no LAN's: the games already listed stay
+            }
+
             foreach (var twin in twins)
             {
                 _found.Remove(twin.Key);
@@ -185,6 +228,37 @@ public sealed class LanBrowser : IDisposable
 
     public void Dispose() => _udp.Dispose();
 
+    /// <summary>
+    /// Keeps a datagram that arrived for <see cref="Poll"/> when it is a host's answer from this computer or a private or link-local network
+    /// (<see cref="LanAnnouncer.IsOnLocalNetwork"/>), its names cut to <see cref="NetLimits.MaxDiscoveryText"/>; while
+    /// <see cref="NetLimits.MaxAnswersWaiting"/> wait already, it is dropped (the host answers the next probe again).
+    /// </summary>
+    internal void Take(byte[] datagram, IPEndPoint from)
+    {
+        if (_answers.Count >= NetLimits.MaxAnswersWaiting || !LanAnnouncer.IsOnLocalNetwork(from.Address))
+        {
+            return;
+        }
+
+        LanGameInfo? info;
+        try
+        {
+            info = JsonSerializer.Deserialize<LanGameInfo>(datagram);
+        }
+        catch (Exception e) when (e is JsonException or NotSupportedException)
+        {
+            return; // not a host's answer
+        }
+
+        if (info is not null)
+        {
+            _answers.Enqueue((from, info with { Host = Cut(info.Host), Game = Cut(info.Game) }));
+        }
+
+        static string Cut(string? text) =>
+            text is null ? "" : text.Length > NetLimits.MaxDiscoveryText ? text[..NetLimits.MaxDiscoveryText] : text;
+    }
+
     private void Send(IPAddress to)
     {
         try
@@ -204,14 +278,7 @@ public sealed class LanBrowser : IDisposable
             try
             {
                 var answer = await _udp.ReceiveAsync();
-                if (JsonSerializer.Deserialize<LanGameInfo>(answer.Buffer) is { } info)
-                {
-                    _answers.Enqueue((answer.RemoteEndPoint, info));
-                }
-            }
-            catch (Exception e) when (e is JsonException or NotSupportedException)
-            {
-                // Not a host's answer.
+                Take(answer.Buffer, answer.RemoteEndPoint);
             }
             catch (SocketException e) when (e.SocketErrorCode == SocketError.ConnectionReset)
             {

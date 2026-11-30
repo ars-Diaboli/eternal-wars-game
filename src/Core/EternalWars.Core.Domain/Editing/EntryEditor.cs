@@ -23,10 +23,9 @@ public sealed class EntryEditor
     private readonly ObjectContentsEditor _contents;
     private readonly MonsterEditor _monsters;
     private readonly HeroEditor _heroes;
-    private readonly TownEditor _towns;
 
-    internal EntryEditor(EditorContext context, ObjectEditor objects, ObjectContentsEditor contents, MonsterEditor monsters, HeroEditor heroes, TownEditor towns) =>
-        (_context, _objects, _contents, _monsters, _heroes, _towns) = (context, objects, contents, monsters, heroes, towns);
+    internal EntryEditor(EditorContext context, ObjectEditor objects, ObjectContentsEditor contents, MonsterEditor monsters, HeroEditor heroes) =>
+        (_context, _objects, _contents, _monsters, _heroes) = (context, objects, contents, monsters, heroes);
 
     /// <summary>
     /// Whether what <paramref name="entry"/> places has an owner (a town, a mine, a resource provider, a garrison, a dwelling): the Object tool
@@ -57,16 +56,16 @@ public sealed class EntryEditor
         }
 
         var cells = new List<MoveCell>();
+        var fits = EditResult.Ok; // the first cell's refusal: what placing gives (ObjectEditor.CanPlace)
         foreach (var (position, cell) in MapObject.Create(default, definition, tile).OccupiedCells())
         {
-            cells.Add(new MoveCell(
-                position,
-                Scenario.Map.Contains(position) && Scenario.ObjectCellAt(position) is null && Scenario.HeroAt(position) is null
-                && (cell != FootprintCell.Visit || Scenario.Terrains.IsPassable(Scenario.Map.GetTerrain(position)))));
+            var check = PlacementRules.Fits(Scenario, position, cell);
+            cells.Add(new MoveCell(position, check == EditResult.Ok));
+            fits = fits != EditResult.Ok ? fits : check;
         }
 
         var result = Known(entry, owner);
-        result = result != EditResult.Ok ? result : _objects.CanPlace(definition, tile) is var fits and not EditResult.Ok ? fits : _objects.CheckLimit(definition);
+        result = result != EditResult.Ok ? result : fits != EditResult.Ok ? fits : _objects.CheckLimit(definition);
         return new MoveCheck(result, result != EditResult.Ok && cells.All(c => c.Fits) ? [.. cells.Select(c => c with { Fits = false })] : cells);
     }
 
@@ -126,7 +125,7 @@ public sealed class EntryEditor
                 break;
             case BrowserPlacement.Object when entry.Definition is { } definition:
                 result = owner is { } player && HasOwner(entry)
-                    ? Made(entry, definition, tile, out id, made => SetOwner(made, player))
+                    ? Made(entry, definition, tile, out id, made => _objects.SetOwner(made, player))
                     : _objects.Place(definition.Id, tile, out id);
                 break;
             default:
@@ -271,17 +270,6 @@ public sealed class EntryEditor
 
     /// <summary>Whether <paramref name="entry"/> suits the terrain of <paramref name="at"/>; off the map it does not.</summary>
     private bool SuitsAt(BrowserEntry entry, MapPosition at) => Scenario.Map.Contains(at) && entry.Suits(Scenario.Map.GetTerrain(at));
-
-    /// <summary>Gives a placed thing with an owner to <paramref name="owner"/>.</summary>
-    private EditResult SetOwner(MapObjectId id, PlayerId owner) => Scenario.FindObject(id) switch
-    {
-        Town => _towns.SetOwner(id, owner),
-        Mine => _objects.SetMineOwner(id, owner),
-        ResourceProvider => _objects.SetProviderOwner(id, owner),
-        MapGarrison => _objects.SetGarrisonOwner(id, owner),
-        CreatureDwelling dwelling => _objects.SetDwelling(id, dwelling.Creature, owner, dwelling.Available),
-        _ => EditResult.InvalidTarget,
-    };
 
     /// <summary>
     /// An object placed and then set up by <paramref name="setUp"/>, as one step named after the entry. The set-up was checked before the object

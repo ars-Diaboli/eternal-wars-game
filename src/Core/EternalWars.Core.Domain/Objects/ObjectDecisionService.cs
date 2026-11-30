@@ -69,22 +69,17 @@ public sealed class ObjectDecisionService(
             throw new CommandRefusedException($"{town.Name} does not belong to {player}.");
         }
 
-        if (State.PendingDecision is not null)
-        {
-            throw new CommandRefusedException("Resolve the pending decision first.");
-        }
+        CommandGuard.NothingPending(State);
 
-        if (TownRules.CheckExchange(State, town) is { } refusal)
-        {
-            throw new CommandRefusedException(refusal);
-        }
+        CommandGuard.Refuse(TownRules.CheckExchange(State, town));
 
         Steps.Ask(HeroExchangeDecision.Open(TownRules.VisitingHero(State, town)!, town.GarrisonHero!, town));
     }
 
     /// <summary>
     /// Puts both heroes of the open exchange back as they stood when it opened (HXS-5): armies, war machines and artifacts at once, then an
-    /// <see cref="ArmyChanged"/> (a garrison's <see cref="GarrisonChanged"/>) for each army that changed and <see cref="ExchangeReverted"/>.
+    /// <see cref="ArmyChanged"/> (a garrison's <see cref="GarrisonChanged"/>) for each army that changed, a <see cref="HeroArtifactsChanged"/> for
+    /// each hero whose artifacts changed, and <see cref="ExchangeReverted"/>.
     /// Nothing else can change while the exchange is open, so the record is always one the heroes can take back.
     /// </summary>
     internal void RevertExchange(PlayerId player)
@@ -101,10 +96,10 @@ public sealed class ObjectDecisionService(
         }
 
         var moved = decision.Opened.Where(side => !side.ArmyIn(State).Slots.SequenceEqual(side.Army)).ToList();
+        var dressed = decision.Opened.Where(side => !side.ArtifactsMatch(State)).ToList();
         foreach (var side in decision.Opened)
         {
             side.Restore(State);
-            State.RefreshArtifacts(State.GetHero(side.Hero));
         }
 
         foreach (var side in moved)
@@ -117,6 +112,11 @@ public sealed class ObjectDecisionService(
             {
                 Events.Publish(new ArmyChanged(side.Hero, [.. side.Army]));
             }
+        }
+
+        foreach (var side in dressed)
+        {
+            artifacts.Announce(State.GetHero(side.Hero));
         }
 
         Events.Publish(new ExchangeReverted(decision.Hero, decision.Other));
@@ -176,10 +176,7 @@ public sealed class ObjectDecisionService(
 
         var hero = State.GetHero(decision.Hero);
         var site = (TrainingSite)State.GetObject(decision.Site);
-        if (!context.Economy.TrySpend(hero.Owner, TrainingRules.Price(site.Rule, picked)))
-        {
-            throw new CommandRefusedException("Not enough resources.");
-        }
+        context.Economy.Spend(hero.Owner, TrainingRules.Price(site.Rule, picked));
 
         Steps.Resolve(decision);
         context.TryCollect(hero, site);
@@ -206,9 +203,9 @@ public sealed class ObjectDecisionService(
         var hero = State.GetHero(decision.Hero);
         var deposit = (Deposit)State.GetObject(decision.Deposit);
         var mine = buy ? new Mine(deposit.Id, State.ObjectCatalog.Get(deposit.Definition.Becomes!), deposit.Position, hero.Owner) : null;
-        if (buy && !context.Economy.TrySpend(hero.Owner, decision.Price))
+        if (buy)
         {
-            throw new CommandRefusedException("Not enough resources.");
+            context.Economy.Spend(hero.Owner, decision.Price);
         }
 
         Steps.Resolve(decision);
@@ -221,7 +218,7 @@ public sealed class ObjectDecisionService(
         State.AddObject(mine);
         Events.Publish(new DepositBought(mine.Id, hero.Id, hero.Owner, decision.Price));
         Events.Publish(new MapObjectChanged(mine.Id));
-        Events.Publish(new MineOwnerChanged(mine.Id, null, hero.Owner));
+        Ownership.Announce(mine, previous: null, Events);
     }
 
     /// <summary>The visitor's player buys the cartographer's map of its level, or leaves (ADR-079, MAP-31).</summary>
@@ -231,9 +228,9 @@ public sealed class ObjectDecisionService(
 
         var hero = State.GetHero(decision.Hero);
         var cartographer = (Cartographer)State.GetObject(decision.Cartographer);
-        if (buy && !context.Economy.TrySpend(hero.Owner, new ResourceSet(Gold: decision.Price)))
+        if (buy)
         {
-            throw new CommandRefusedException("Not enough gold.");
+            context.Economy.Spend(hero.Owner, new ResourceSet(Gold: decision.Price), "Not enough gold.");
         }
 
         Steps.Resolve(decision);

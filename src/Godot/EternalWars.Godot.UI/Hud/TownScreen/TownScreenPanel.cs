@@ -214,7 +214,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         // buildings, the governor's discount): the whole screen. Each part below rebuilds alone on its own events (ADR-223).
         var events = session.Events;
         new RefreshScheduler(this, Refresh)
-            .On<TownOwnerChanged>(events, e => e.Town == _town)
+            .On<ObjectOwnerChanged>(events, e => e.Object == _town)
             .On<DecisionRequested>(events)
             .On<DecisionResolved>(events)
             .On<TurnStarted>(events)
@@ -236,8 +236,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         // Growth counts the owner's heroes' artifacts (the Legion pieces, ADR-111): any hero coming, going or changing what it carries.
         _growthPart = new TownScreenPart(this, _growth, town => ShowGrowth(TownOverview.Of(State, town)), (refresh, all) => refresh
             .On<HeroHired>(all).On<HeroDismissed>(all).On<HeroDefeated>(all).On<HeroFreed>(all).On<MapEventHeroGiven>(all).On<HeroRemoved>(all)
-            .On<ArtifactEquipped>(all).On<ArtifactUnequipped>(all).On<ArtifactGiven>(all).On<ArtifactGained>(all).On<ArtifactLost>(all)
-            .On<HeroArtifactsChanged>(all).On<RelicAssembled>(all).On<RelicTakenApart>(all));
+            .On<HeroArtifactsChanged>(all));
         foreach (var part in new TownSection[] { _header, _noticesPart, _stripPart, _townButtons, _growthPart })
         {
             part.Watch(events);

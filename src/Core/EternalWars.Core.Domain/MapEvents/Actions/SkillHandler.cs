@@ -16,9 +16,8 @@ internal sealed class SkillHandler : HeroActionHandler<SkillAction>
 
         var id = BuiltInSkills.Resolve(action.Skill);
         var level = (SkillLevel)Math.Min((int)action.Level, (int)BuiltInSkills.Get(id).MaxLevel);
-        if (hero.Skills.Level(id) < level && hero.Skills.CanRaise(id))
+        if (hero.Skills.TryRaiseTo(id, level))
         {
-            hero.Skills.Set(id, level);
             context.Events.Publish(new MapEventSkillGained(hero.Id, id, level));
         }
     }

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -90,7 +91,7 @@ internal sealed class DwellingsSection(ITownSectionHost panel) : TownSection(pan
             .On<CreaturesRecruitedMany>(events)
             .On<TownCreaturesGrew>(events)
             .On<ResourcesChanged>(events)
-            .On<DwellingOwnerChanged>(events);
+            .On<ObjectOwnerChanged>(events, e => e.Kind == MapObjectKind.Dwelling);
 
     /// <summary>
     /// Asks how many to recruit (<see cref="SliderDialog"/>, ADR-294: the cost of one, the total and the treasury after paying), then recruits them

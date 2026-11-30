@@ -57,7 +57,7 @@ public sealed class MapObjectInteractionService
     private Dictionary<Type, Action<Hero, MapObject>> VisitRules => _visitRules ??= new()
     {
         [typeof(ResourcePile)] = On<ResourcePile>(_rewards.CollectPile),
-        [typeof(Mine)] = On<Mine>(VisitMine),
+        [typeof(Mine)] = On<Mine>((hero, mine) => ClaimOrFight(hero, mine, mine.Guard)),
         [typeof(TreasureChest)] = On<TreasureChest>(_rewards.OpenChest),
         [typeof(TwoWayGate)] = Teleport,
         [typeof(OneWayGateEntrance)] = Teleport,
@@ -65,7 +65,7 @@ public sealed class MapObjectInteractionService
         [typeof(MonsterGuard)] = On<MonsterGuard>((hero, monster) => _guards.Encounter(hero, monster)),
         [typeof(Town)] = On<Town>(VisitTown),
         [typeof(ArtifactPickup)] = On<ArtifactPickup>(_rewards.PickUp),
-        [typeof(CreatureDwelling)] = On<CreatureDwelling>(VisitDwelling),
+        [typeof(CreatureDwelling)] = On<CreatureDwelling>((hero, dwelling) => ClaimOrFight(hero, dwelling, dwelling.Guard)),
         [typeof(Marketplace)] = Nothing,
         [typeof(ResourceProvider)] = On<ResourceProvider>(VisitProvider),
         [typeof(LootSite)] = On<LootSite>(_rewards.Search),
@@ -135,31 +135,17 @@ public sealed class MapObjectInteractionService
         _battles.BeginHeroBattle(attacker, defender, isAmbush);
     }
 
-    private void VisitMine(Hero hero, Mine mine)
+    /// <summary>A mine or a map dwelling: while its guard stands, the visit is a fight (ADR-068); else the visitor's player flags it.</summary>
+    private void ClaimOrFight<TSite>(Hero hero, TSite site, GuardStack? guard)
+        where TSite : MapObject, IFlaggable
     {
-        if (mine.Guard is not null)
+        if (guard is not null)
         {
-            _guards.Encounter(hero, mine);
+            _guards.Fight(hero, site, guard);
         }
-        else if (mine.Owner != hero.Owner)
+        else
         {
-            var previous = mine.Owner;
-            mine.Owner = hero.Owner;
-            Events.Publish(new MineOwnerChanged(mine.Id, previous, hero.Owner));
-        }
-    }
-
-    private void VisitDwelling(Hero hero, CreatureDwelling dwelling)
-    {
-        if (dwelling.Guard is not null)
-        {
-            _guards.Encounter(hero, dwelling);
-        }
-        else if (dwelling.Owner != hero.Owner)
-        {
-            var before = dwelling.Owner;
-            dwelling.Owner = hero.Owner;
-            Events.Publish(new DwellingOwnerChanged(dwelling.Id, before, hero.Owner));
+            Ownership.SetOwner(site, hero.Owner, Events);
         }
     }
 
@@ -188,11 +174,9 @@ public sealed class MapObjectInteractionService
     /// </summary>
     private void Flag(Hero hero, ResourceProvider provider)
     {
-        var previous = provider.Owner;
         var taken = provider.WasClaimed ? provider.Stored : ResourceProviderRules.Roll(provider.Definition, State.Date, State.Random);
-        provider.Owner = hero.Owner;
         provider.WasClaimed = true;
-        Events.Publish(new ProviderOwnerChanged(provider.Id, previous, hero.Owner));
+        Ownership.SetOwner(provider, hero.Owner, Events);
         if (!provider.Stored.IsEmpty)
         {
             provider.Stored = ResourceSet.Empty;
@@ -322,9 +306,7 @@ public sealed class MapObjectInteractionService
         else if (garrison.Owner != hero.Owner)
         {
             // An empty garrison is flagged by the first hero of another side that enters it (ADR-070).
-            var previous = garrison.Owner;
-            garrison.Owner = hero.Owner;
-            Events.Publish(new GarrisonOwnerChanged(garrison.Id, previous, hero.Owner));
+            Ownership.SetOwner(garrison, hero.Owner, Events);
         }
     }
 }

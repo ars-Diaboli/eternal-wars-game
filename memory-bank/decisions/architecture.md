@@ -42,11 +42,14 @@
 | [239](#adr-239-code-health-every-smoke-scenario-has-a-seed-of-its-own-the-refusal-check-is-a-runtime-switch-map-objects-hand-out-read-only-collections-adr-165-adr-226-adr-235-2026-11-19) | Code health: every smoke scenario has a seed of its own, the refusal check is a runtime switch, map objects hand out read-only collections (ADR-165, ADR-226, ADR-235, 2026-11-19) | implemented |
 | [243](#adr-243-code-health-creature-spell-artifact-and-building-ids-are-types-of-their-own-adr-226-adr-239-2026-11-19) | Code health: creature, spell, artifact and building ids are types of their own (ADR-226, ADR-239, 2026-11-19) | implemented |
 | [431](#adr-431-code-health-a-defeated-players-garrison-heroes-leave-undoing-a-hero-type-keeps-its-spells-the-ais-return-blow-estimate-is-the-engines-user-files-are-written-whole-adr-226-2026-11-29) | Code health: a defeated player's garrison heroes leave, undoing a hero type keeps its spells, the AI's return-blow estimate is the engine's, user files are written whole (ADR-226, 2026-11-29) | implemented |
-| [432](#adr-432-code-health-the-lan-host-checks-what-a-client-sends-the-reviews-reported-faults-confirmed-and-fixed-work-counters-for-the-baseline-adr-226-adr-431-2026-11-29) | Code health: the LAN host checks what a client sends, the review's reported faults confirmed and fixed, work counters for the baseline (ADR-226, ADR-431, 2026-11-29) | implemented |
+| [432](#adr-432-code-health-the-lan-host-checks-what-a-client-sends-the-reviews-reported-faults-confirmed-and-fixed-work-counters-for-the-baseline-adr-226-adr-431-2026-11-29) | Code health: the LAN host checks what a client sends, the review's reported faults confirmed and fixed, work counters for the baseline (ADR-226, ADR-431, 2026-11-29) | implemented; partly superseded by ADR-446 |
 | [436](#adr-436-code-health-phase-1-cheap-wins-that-change-no-result-adr-226-adr-431-2026-11-30) | Code health Phase 1: cheap wins that change no result (ADR-226, ADR-431, 2026-11-30) | implemented |
 | [438](#adr-438-code-health-phase-1-ui-and-editor-views-refresh-once-a-frame-and-not-while-hidden-the-editors-selection-by-id-adr-223-adr-436-2026-11-30) | Code health Phase 1, UI and editor: views refresh once a frame and not while hidden, the editor's selection by id (ADR-223, ADR-436, 2026-11-30) | implemented |
 | [439](#adr-439-code-health-phase-1-godot-overlays-on-kept-multimeshes-replaced-meshes-freed-the-pick-range-kept-hidden-levels-wait-map-view-events-while-in-the-tree-adr-308-adr-438-2026-11-30) | Code health Phase 1, Godot: overlays on kept MultiMeshes, replaced meshes freed, the pick range kept, hidden levels wait, map view events while in the tree (ADR-308, ADR-438, 2026-11-30) | implemented |
 | [440](#adr-440-code-health-phase-2-algorithms-memory-by-object-searches-kept-by-what-they-read-the-generators-flags-grid-the-lan-feed-by-dirty-pieces-views-by-parts-nothing-blocking-the-frame-adr-031-adr-223-adr-436-2026-11-30) | Code health Phase 2, algorithms: memory by object, searches kept by what they read, the generator's flags grid, the LAN feed by dirty pieces, views by parts, nothing blocking the frame (ADR-031, ADR-223, ADR-436, 2026-11-30) | implemented |
+| [442](#adr-442-code-health-phase-3-owner-changes-as-one-step-and-one-event-adr-432-2026-11-30) | Code health Phase 3: owner changes as one step and one event (ADR-432, 2026-11-30) | implemented |
+| [446](#adr-446-code-health-phase-3-the-event-bus-dispatches-on-past-a-failing-handler-the-undo-history-moves-only-on-success-adr-432-2026-11-30) | Code health Phase 3: the event bus dispatches on past a failing handler; the undo history moves only on success (ADR-432, 2026-11-30) | implemented |
+| [448](#adr-448-code-health-phase-3-one-spend-one-guard-one-army-event-one-fit-check-one-flood-pandoras-box-on-the-reward-helpers-2026-11-30) | Code health Phase 3: one spend, one guard, one army event, one fit check, one flood, Pandora's box on the reward helpers (2026-11-30) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -683,7 +686,8 @@ No save, map or protocol change.
 
 ### ADR-432: Code health: the LAN host checks what a client sends, the review's reported faults confirmed and fixed, work counters for the baseline (ADR-226, ADR-431, 2026-11-29)
 **Status**: implemented (2026-11-29), Phase 0 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (B4, the reported
-items, the counters of the baseline). No save, map or protocol change; the AI plays differently (ThreatMap).
+items, the counters of the baseline). No save, map or protocol change; the AI plays differently (ThreatMap). The event bus's
+"fail fast" is superseded by ADR-446.
 
 - **LAN host input** (B4): a message the host reads from a client holds what its type says: `NetSerializer` reads it with
   `RespectNullableAnnotations` and `RespectRequiredConstructorParameters`, a field that may be null being optional (a null is written as no
@@ -829,3 +833,62 @@ save, map, record or protocol change: every digest, battle result, generated map
   artifacts (the Legion pieces); the strategy camera tells the minimap when it becomes the view again or gives it up (a town or battle
   scene), so the frame comes back without a pan. Not yet run: a hot-seat switch keeping the objects both players know alike (sound on
   reading; no smoke scenario has two players who know the same objects).
+
+### ADR-442: Code health Phase 3: owner changes as one step and one event (ADR-432, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 3 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S2). No rule, save or map change; the LAN schema hash
+changes with the events (a client of another build is refused, as before).
+
+- **One step**: `Ownership.SetOwner(IFlaggable, owner, events)` gives a town, mine, map dwelling, resource provider or map garrison to a
+  player (null: neutral) and then publishes `ObjectOwnerChanged(Object, Kind, Previous, Current)`; nothing happens when the owner is the same.
+  `IFlaggable.Owner` has an internal setter. `Ownership.Announce` tells a change of an object made flagged in another's place (a bought
+  deposit's mine). Every former site publishes at the same point as before: the guard battles, a visit (`ClaimOrFight` for mines and map
+  dwellings, the providers' flag, a garrison walked into), a captured town, a bought deposit and a defeat (one list, in the order towns,
+  mines, dwellings, providers, garrisons).
+- **One event**: `TownOwnerChanged`, `MineOwnerChanged`, `DwellingOwnerChanged`, `ProviderOwnerChanged` and `GarrisonOwnerChanged` are
+  gone. Views that care about one kind filter on `Kind` (the town screen on its own town). The LAN feed looks again only at the named
+  object for every kind (towns and garrisons made it look at everything before); the visibility service has 15 handlers instead of 19.
+- **The editor**: one undoable `ObjectEditor.SetOwner` ("Set mine owner") for the five kinds replaces four setters; a provider given to a
+  player counts as claimed. The check reports an owner that is not a player of the map for all five kinds alike (Error, with the fix "Make
+  the … neutral"); dwellings and providers were not checked. A dwelling's edit sets its creature, number and owner, then publishes
+  `MapObjectChanged` and the owner's event.
+- **Left as it was**: a garrison changing hands refreshes what players remember of it but reveals nothing around it for its new owner,
+  unlike the other four (a fog and digest change if it did): [MAP-38](../open-questions.md#map-38).
+- **Checked**: `OwnershipTests` (a defeat, the editor's step and undo for each kind, a provider claimed, a dwelling's order), the
+  garrison's single event, `MapFixTests` over five kinds, an architecture test that `ObjectOwnerChanged` is the one owner event and the map
+  view hears it; the golden set (digests, battles, maps, sim self-test) identical.
+
+### ADR-446: Code health Phase 3: the event bus dispatches on past a failing handler; the undo history moves only on success (ADR-432, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 3 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md). Supersedes ADR-432's "fail fast" choice for the bus.
+
+- **The bus**: a handler that throws stops neither the event's other handlers nor the queued events; when the queue is empty the outermost
+  `Publish` throws: one failure as itself (its stack kept), several as one `AggregateException` in order. A handler that publishes on
+  another bus (the session's views hear the rules' events on their own) adds that bus's failures one by one. The state has changed before
+  any handler runs, so dropping the rest left memory, visibility and views out of step with it, while the bug surfaced anyway.
+- **Callers**: a command's refusal is unaffected (no handler refuses). The LAN client drops its link when every failure of an update is one
+  it treats as "cannot follow" (one or several), and the replay viewer reloads when every failure is a divergence, so several views failing
+  alike take the path one did.
+- **Undo**: `Undo` and `Redo` move the position only once a step has undone or redone, and a command is recorded once it has run; a jump
+  (`MoveTo`) that fails part of the way stays where it stopped and publishes that position. A view that throws on a step's events throws
+  after the change, which the history does not count: a view's bug that leaves history and map disagreeing; there is no general roll
+  back of a part-done composite step.
+- **Checked**: `EventBusTests` (handlers and queue go on, one failure as itself, several as one aggregate, another bus's failures one by
+  one, the bus works on), `EditorHistoryTests` (a failing undo, redo, jump or run), `NetLimitsTests` (two views failing on an update
+  drop the client's link); the golden set identical.
+
+### ADR-448: Code health Phase 3: one spend, one guard, one army event, one fit check, one flood, Pandora's box on the reward helpers (2026-11-30)
+**Status**: implemented (2026-11-30), Phase 3 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (duplication). No rule change: texts, check order, draws
+and events as before.
+
+- **Spend**: `EconomyService.Spend(player, cost, refusal)` throws the refusal ("Not enough resources." unless a caller has its own); 11
+  copies of "TrySpend or throw" and `TownService.Pay` use it.
+- **Guard**: `CommandGuard` (`Refuse`, `DecisionPending`, `WhilePending`, `NothingPending`, with an `allowed` test for an open exchange's
+  own heroes and town) replaces 4 private `Refuse`s, 9 inline refusals and 7 "resolve the pending decision first" throws.
+- **Army event**: `ArmyChanged.Of(hero)` replaces 24 hand-built events.
+- **Fit**: `PlacementRules` (`Fits` for an object, `FitsHero`, `CheckLimits`) is the editor's one fit check for placing, entries, pasting
+  and moving (what moves along and the ground a paste lays are parameters), and the object limits.
+- **Flood**: `MapFlood` (one `bool[]` over the levels, cells in the order reached) for `MapConnectivity`, `TournamentCheck`, `ArenaCheck`
+  and the terrain fill; each caller keeps its steps and neighbour order.
+- **Pandora's box** grants mana, morale and luck and skills through `ProgressionService.GainMana` (the cap `ManaRules.MostMana`, written
+  once), `GrantForNextBattle` and `HeroSkills.TryRaiseTo`, as the map events do; its own clamps stay.
+- **Checked**: `MapFloodTests` and `PlacementRulesTests` against the old code kept in the tests, `PandorasBoxRewardTests` against the map
+  events; existing tests unchanged; the golden set identical.

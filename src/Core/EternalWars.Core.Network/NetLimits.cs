@@ -22,6 +22,27 @@ public static class NetLimits
     /// <summary>The links that have not joined yet a host keeps at once; one more is turned away.</summary>
     public const int MaxUnjoined = 8;
 
+    /// <summary>
+    /// The links a <see cref="TcpGameListener"/> keeps for the host's next <c>Poll</c> (each with two threads); one more is turned away at once,
+    /// threadless. A host takes them every frame, and more than <see cref="MaxUnjoined"/> at once would be turned away there anyway.
+    /// </summary>
+    public const int MaxPendingLinks = MaxUnjoined;
+
+    /// <summary>
+    /// The hosts' answers a <see cref="LanBrowser"/> keeps for its next <c>Poll</c>; more are dropped until it takes them. Each host answers a probe
+    /// once or twice (a host on the browser's computer hears the broadcast and the loopback probe): far more than a LAN holds.
+    /// </summary>
+    public const int MaxAnswersWaiting = 64;
+
+    /// <summary>The games a <see cref="LanBrowser"/> lists at once; an answer from another address is dropped while it lists that many.</summary>
+    public const int MaxGamesFound = 64;
+
+    /// <summary>The longest host's name and game a <see cref="LanBrowser"/> keeps of an answer (a name is at most <see cref="ChatText.MaxLength"/>).</summary>
+    public const int MaxDiscoveryText = ChatText.MaxLength;
+
+    /// <summary>Why a link is turned away when too many are joining at once.</summary>
+    internal const string TooManyJoining = "Too many players are joining this host at once: try again in a moment.";
+
     /// <summary>How long a new link has to send its <see cref="JoinRequest"/>.</summary>
     public static readonly TimeSpan JoinTimeout = TimeSpan.FromSeconds(10);
 
@@ -60,7 +81,7 @@ public static class NetLimits
             return true;
         }
 
-        Refuse(connection, "Too many players are joining this host at once: try again in a moment.");
+        Refuse(connection, TooManyJoining);
         return false;
     }
 

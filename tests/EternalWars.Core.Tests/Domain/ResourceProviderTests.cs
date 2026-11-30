@@ -44,7 +44,7 @@ public class ResourceProviderTests
     {
         var (session, wheel) = World(BuiltInMapObjects.WaterWheel);
         var events = new List<IEvent>();
-        session.Events.Subscribe<ProviderOwnerChanged>(events.Add);
+        session.Events.Subscribe<ObjectOwnerChanged>(events.Add);
         session.Events.Subscribe<ResourcesFound>(events.Add);
         session.Events.Subscribe<MapObjectFoundEmpty>(events.Add);
         var before = Resources(session).Gold;
@@ -57,7 +57,7 @@ public class ResourceProviderTests
         session.Visit(C, wheel);
         Assert.Equal(before + 500, Resources(session).Gold);
         Assert.Equal(
-            new IEvent[] { new ProviderOwnerChanged(wheel.Id, null, Blue), new ResourcesFound(A, wheel.Id, new ResourceSet(Gold: 500)), new MapObjectFoundEmpty(C, wheel.Id) },
+            new IEvent[] { new ObjectOwnerChanged(wheel.Id, MapObjectKind.ResourceProvider, null, Blue), new ResourcesFound(A, wheel.Id, new ResourceSet(Gold: 500)), new MapObjectFoundEmpty(C, wheel.Id) },
             events);
     }
 
@@ -151,8 +151,8 @@ public class ResourceProviderTests
         Assert.Equal(EditResult.Ok, editor.Objects.Place(BuiltInMapObjects.WaterWheel, new(2, 2), out var wheel));
         Assert.Equal(EditResult.Ok, editor.Objects.Place(BuiltInMapObjects.WarehouseId(ResourceType.Ore), new(6, 2), out _));
         var player = editor.Scenario.Players[0].Id;
-        Assert.Equal(EditResult.Ok, editor.Objects.SetProviderOwner(wheel, player));
-        Assert.Equal(EditResult.UnknownPlayer, editor.Objects.SetProviderOwner(wheel, new PlayerId(7)));
+        Assert.Equal(EditResult.Ok, editor.Objects.SetOwner(wheel, player));
+        Assert.Equal(EditResult.UnknownPlayer, editor.Objects.SetOwner(wheel, new PlayerId(7)));
         Assert.DoesNotContain(MapValidator.Validate(editor.Scenario), i => i.Severity == IssueSeverity.Error);
 
         var json = TestFormat.Save(editor.Scenario);

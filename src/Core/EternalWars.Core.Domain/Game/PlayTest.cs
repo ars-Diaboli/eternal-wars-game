@@ -321,7 +321,7 @@ internal sealed class PlayTestService(GameState state, IEventPublisher events, V
             throw new CommandRefusedException($"{hero.Name}'s army has no room for another kind of creature.");
         }
 
-        events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+        events.Publish(ArmyChanged.Of(hero));
     }
 
     private void Allowed()

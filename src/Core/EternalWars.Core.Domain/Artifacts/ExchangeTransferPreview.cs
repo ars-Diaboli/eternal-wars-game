@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Game;
@@ -40,7 +41,7 @@ public static class ExchangeTransferPreview
 
         if (state.PendingDecision is not null and not HeroExchangeDecision)
         {
-            return "Resolve the pending decision first.";
+            return CommandGuard.DecisionPending;
         }
 
         var to = state.GetHero(toId);

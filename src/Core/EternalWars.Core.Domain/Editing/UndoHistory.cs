@@ -43,7 +43,10 @@ internal sealed class CompositeCommand(string description, IReadOnlyList<IEditor
 
 /// <summary>
 /// Linear undo/redo history: its steps in the order they were made, and how many of them are applied now (<see cref="Position"/>).
-/// Recording a new command discards the steps after the position. It also remembers the position the map was saved at
+/// Recording a new command discards the steps after the position; a command is recorded once it has run, so one that throws is not. The
+/// position moves once a step has undone or redone, so a step that throws stays where it was. That holds for a step's own failure, before it
+/// changes the map; a handler of its events throws after the change (the event bus finishes dispatching first), and the history, not counting
+/// the step, then disagrees with the map: a view's bug, which surfaces as the step's exception. It also remembers the position the map was saved at
 /// (<see cref="MarkSaved"/>): the map has unsaved work whenever it is not there (<see cref="IsDirty"/>).
 /// </summary>
 public sealed class UndoHistory(int capacity = 200)
@@ -120,7 +123,8 @@ public sealed class UndoHistory(int capacity = 200)
     }
 
     /// <summary>
-    /// Undoes or redoes one step at a time until <paramref name="position"/> steps are applied; returns whether anything changed.
+    /// Undoes or redoes one step at a time until <paramref name="position"/> steps are applied; returns whether anything changed. A step that
+    /// throws stops the jump at it: the steps before it stay moved, the history and the map agreeing on each.
     /// </summary>
     public bool MoveTo(int position)
     {

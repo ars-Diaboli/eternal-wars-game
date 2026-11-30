@@ -28,37 +28,27 @@ public sealed class PandorasBoxService(ObjectInteractionContext context, Progres
             progression.RaiseStat(hero, stat, contents.Stat(stat));
         }
 
-        if (contents.Mana > 0 && Math.Min(2 * hero.MaxMana, hero.Mana + contents.Mana) is var mana && mana > hero.Mana)
-        {
-            hero.Mana = mana;
-            events.Publish(new HeroManaRestored(hero.Id, hero.Mana, hero.MaxMana));
-        }
-
-        if (contents.Morale > 0)
-        {
-            progression.GrantStatus(hero, new HeroStatus(box.Definition.Id, HeroStatusKind.Morale, contents.Morale, StatusExpiry.NextBattle));
-        }
-
-        if (contents.Luck > 0)
-        {
-            progression.GrantStatus(hero, new HeroStatus(box.Definition.Id, HeroStatusKind.Luck, contents.Luck, StatusExpiry.NextBattle));
-        }
-
+        progression.GainMana(hero, contents.Mana);
+        progression.GrantForNextBattle(hero, box.Definition.Id, Math.Max(0, contents.Morale), Math.Max(0, contents.Luck));
         var skills = new Dictionary<string, SkillLevel>(StringComparer.Ordinal);
         foreach (var (skill, level) in contents.Skills.OrderBy(s => s.Key, StringComparer.Ordinal))
         {
-            if (hero.Skills.Level(skill) < level && hero.Skills.CanRaise(skill))
+            if (hero.Skills.TryRaiseTo(skill, level))
             {
-                hero.Skills.Set(skill, level);
                 skills[skill] = level;
             }
         }
 
-        var found = contents.Artifacts.Where(a => artifacts.Grant(hero, a, ArtifactSource.Found)).ToList();
+        var found = contents.Artifacts.Where(a => artifacts.Grant(hero, a, ArtifactSource.Found, announce: false)).ToList();
+        if (found.Count > 0)
+        {
+            artifacts.Announce(hero);
+        }
+
         var joined = contents.Creatures.Where(s => hero.Army.TryAdd(s)).ToList();
         if (joined.Count > 0)
         {
-            events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+            events.Publish(ArmyChanged.Of(hero));
         }
 
         events.Publish(new PandorasBoxOpened(box.Id, hero.Id, contents with { Skills = skills, Artifacts = found, Creatures = joined }, box.Message));

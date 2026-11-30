@@ -142,7 +142,7 @@ internal sealed class MapObjectRewardVisits(
 
         if (stacks.Count > 0)
         {
-            Events.Publish(new ArmyChanged(hero.Id, hero.Army.Slots.ToList()));
+            Events.Publish(ArmyChanged.Of(hero));
         }
     }
 
