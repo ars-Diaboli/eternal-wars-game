@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.AI;
@@ -17,6 +18,8 @@ internal sealed class ThreatMap(AiContext ai)
     private readonly Dictionary<PlayerId, List<(Hero Enemy, long Power, IReadOnlySet<MapPosition> Reach)>> _threats = [];
     private int _threatsAt = -1;
     private readonly Dictionary<(HeroId, MapPosition), IReadOnlySet<MapPosition>> _reach = [];
+    private PathFinder? _paths;
+    private PathFinder.CostMap? _flood;
 
     /// <summary>How many objects the map held when <see cref="_reach"/> was worked out: a guard beaten or a thing taken can open the way.</summary>
     private int _reachObjects = -1;
@@ -48,10 +51,12 @@ internal sealed class ThreatMap(AiContext ai)
     }
 
     /// <summary>
-    /// The tiles an enemy hero can step onto with a day's full movement (ADR-184): a flood with its own step costs (roads, terrain, its native
-    /// ground), through open ground; a hero, an object's entrance or a guarded tile can be reached but not passed, a border post the enemy has
-    /// no key for and a Quest Gate whose quest it does not meet not even reached (as its own path finder). Kept for the turn (the enemy does not
-    /// move during it) while no object leaves the map.
+    /// The tiles an enemy hero can reach with a day's full movement (ADR-184): <see cref="PathFinder.DayReach"/>, the game's own route rule for
+    /// that hero (<see cref="RouteRules"/>) with its step costs, in the <see cref="RouteView.Full"/> mode (the AI does not know the enemy's fog,
+    /// so it assumes the enemy knows the ground and every hero). Its routes stop at a hero (whoever's: the place counts as one it could strike
+    /// at), an object's entrance and a guarded tile, whose monster it reaches too; a border post it has no key for and a Quest Gate whose quest
+    /// it does not meet it does not reach; it passes its own and allied garrisons and goes through gates. It reads the enemy's real keys and
+    /// quest, as its path finder would. Kept for the turn (the enemy does not move during it) while no object leaves the map.
     /// </summary>
     public IReadOnlySet<MapPosition> ReachOf(Hero enemy)
     {
@@ -67,40 +72,10 @@ internal sealed class ThreatMap(AiContext ai)
         }
 
         var budget = Math.Max(1, MovementAllowance.Daily(_state, enemy)); // its next day: what its army allows
-        var cost = new Dictionary<MapPosition, int> { [enemy.Position] = 0 };
-        var open = new PriorityQueue<MapPosition, int>();
-        open.Enqueue(enemy.Position, 0);
-        while (open.TryDequeue(out var position, out var spent))
-        {
-            if (spent != cost[position] || spent >= budget || (position != enemy.Position && !PassesThrough(position)))
-            {
-                continue; // a stale entry, out of movement (a step needs some left), or a tile that ends the walk
-            }
-
-            foreach (var direction in DirectionExtensions.All)
-            {
-                var next = position.Step(direction);
-                if (MovementRules.CheckTile(_state, next) != MoveResult.Moved
-                    || BorderRules.Barring(_state, enemy.Owner, next) is not null || QuestRules.Barring(_state, enemy, next) is not null)
-                {
-                    continue;
-                }
-
-                var total = spent + MovementRules.StepCost(_state, enemy, position, next, direction);
-                if (!cost.TryGetValue(next, out var old) || total < old)
-                {
-                    cost[next] = total;
-                    open.Enqueue(next, total);
-                }
-            }
-        }
-
-        var reach = cost.Keys.ToHashSet();
+        _paths ??= new PathFinder(_state);
+        var reach = _paths.DayReach(enemy, budget, RouteView.Full, _flood ??= new PathFinder.CostMap());
         _reach[(enemy.Id, enemy.Position)] = reach;
         return reach;
-
-        bool PassesThrough(MapPosition position) =>
-            _state.HeroAt(position) is null && !_state.IsGuarded(position) && _state.ObjectCellAt(position) is not { Cell: FootprintCell.Visit, Object.EndsRoute: true };
     }
 
     /// <summary>The strongest enemy army that can reach the place within a day, leaving out the hero at <paramref name="except"/> (the one being attacked); 0 when none can.</summary>

@@ -129,7 +129,12 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
   `GameSession.ChangeStamp` (commands accepted + events published + its own heroes' moves + a LAN client's view writes) stays the same, so a move right after a check does not search
   again. For many targets at once, `PathFinder.CostsFrom` (from one tile) and `CostsTo` (to one tile, from many) are Dijkstra searches that
   run only as far as the questions need and answer exactly what `FindPath` would give as the route's cost; the AI weighs its targets, its
-  exploring and its Dimension Door landings with them and searches the full route only for the target it picks (by moving).
+  exploring and its Dimension Door landings with them and searches the full route only for the target it picks (by moving). Where a route
+  may go is one rule, `RouteRules` (Pathfinding): what a route may stand on, end on (a bump into a hero or a barring quest object) and
+  do on a tile (walk on, end at a guarded tile or an entrance, jump through a gate), in one of two modes of what it knows (`RouteView.Owner`:
+  explored ground and the heroes the owner can see, the game's `respectFog`; `RouteView.Full`: everything). `FindPath`, both cost maps,
+  the AI's exploring (Owner) and its threat map (an enemy hero's day of reach, `PathFinder.DayReach`, Full) all ask it; what they do with the
+  tiles (a frontier, a day's reach) is theirs.
 - **Views** subscribe with `node.SubscribeWhileInTree<T>(...)`. Code-built forms use `FormBuilder` (Godot.Shared/Controls:
   `AddRow`, `AddSpin`, `AddOptions`, `AddChoice<T>`, `AddOwnerChoice`) and empty a container with `node.ClearChildren()`. A view that rebuilds on many
   events uses a `RefreshScheduler` (Godot.Shared/Events: `.On<T>(events)`), which refreshes once at the end of the frame however many
