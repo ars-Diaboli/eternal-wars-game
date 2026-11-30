@@ -83,7 +83,7 @@ public sealed class GameSession
         ObjectDecisions = new ObjectDecisionService(objects, Battles, Progression, Artifacts, townVisits, boxes);
         ObjectShops = new ObjectShopService(objects, Progression, Artifacts, recruits);
         ObjectLifecycle = new ObjectLifecycleService(objects, Artifacts);
-        MapEvents = new MapEventService(State, Bus, visibility, Economy, Progression, Artifacts, Battles, townVisits, recruits);
+        MapEvents = new MapEventService(objects, Progression, Artifacts, Battles, townVisits, recruits);
         if (!followsHost)
         {
             MapEvents.SubscribeTo(Bus);
