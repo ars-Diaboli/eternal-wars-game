@@ -40,7 +40,7 @@ public class OwnershipTests
     {
         var state = Create(Rows);
         var owned = RedOwnsOneOfEach(state);
-        state.SetRules(new ScenarioRules([], [ScenarioCondition.TimeLimit(2, Red)]));
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.TimeLimit(2, Red)]));
         var session = Start(state);
         var events = new List<IEvent>();
         session.Events.Subscribe<ObjectOwnerChanged>(events.Add);

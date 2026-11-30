@@ -23,7 +23,7 @@ public class AdventureAiEventTests
     private static GameSession Asked(EventExpr first, EventExpr second)
     {
         var state = Create("A.......B");
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Variables = new Dictionary<string, int> { ["picked"] = 0 },
             Cells = [new EventCell(1, 0, 0, "ask")],
@@ -64,7 +64,7 @@ public class AdventureAiEventTests
     public void ABattleItWouldLose_IsWorthLessThanNothing()
     {
         var state = Create("A.......B");
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Variables = new Dictionary<string, int> { ["picked"] = 0 },
             Cells = [new EventCell(1, 0, 0, "ask")],
@@ -98,7 +98,7 @@ public class AdventureAiEventTests
         var state = Create("........", "A.......", "........", ".......B");
         var hut = Add<QuestSite>(state, BuiltInMapObjects.SeerHut, 2, 0);
         hut.Quest = "hut";
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events =
             [
@@ -159,7 +159,7 @@ public class AdventureAiEventTests
         var state = Create("A..............................................B");
         var site = Add<QuestSite>(state, definition, 3, 0);
         site.Quest = "barrier";
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events = [new MapEventDefinition("barrier", MapEventKind.Quest, []) { Stages = [new QuestStage(LevelAtLeast(level), "Pass when you are ready.", actions)] }],
         });
@@ -200,7 +200,7 @@ public class AdventureAiEventTests
     {
         // A cell that would give a fortune is not a target: with nothing else to do, the hero only explores (the map is all in sight).
         var state = Create("A...B");
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Cells = [new EventCell(2, 0, 0, "fortune")],
             Events = [new MapEventDefinition("fortune", MapEventKind.Hero, [new ResourceAction(ResourceType.Gold, new NumberExpr(50_000))])],

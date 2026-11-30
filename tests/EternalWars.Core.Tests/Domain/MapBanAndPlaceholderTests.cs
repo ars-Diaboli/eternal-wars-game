@@ -24,7 +24,7 @@ public class MapBanAndPlaceholderTests
         var state = Create(options ?? GameOptions.Default, WideMap);
         if (bans is not null)
         {
-            state.SetRules(state.Rules with { Bans = bans });
+            state.Setup.SetRules(state.Rules with { Bans = bans });
         }
 
         return state;

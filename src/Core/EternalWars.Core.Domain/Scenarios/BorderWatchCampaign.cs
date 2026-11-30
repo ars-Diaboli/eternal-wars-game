@@ -90,7 +90,7 @@ public static class BorderWatchCampaign
         var maren = sketch.AddHero(1, Blue, 5, 9, Maren, Army.Of(new("haven.pikeman", 24), new("haven.archer", 10)));
 
         var state = sketch.Build(Players(), [maren]);
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Variables = new Dictionary<string, int> { [Scouts] = 0 },
             KeptVariables = [Scouts],
@@ -161,7 +161,7 @@ public static class BorderWatchCampaign
         var morthal = sketch.AddHero(2, Red, 21, 4, "necropolis.morthal", Army.Of(new("necropolis.skeleton", 26), new("necropolis.ghoul", 6)));
 
         var state = sketch.Build(Players(), [maren, morthal]);
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Variables = new Dictionary<string, int> { [Scouts] = 0 },
             TakenVariables = [Scouts],

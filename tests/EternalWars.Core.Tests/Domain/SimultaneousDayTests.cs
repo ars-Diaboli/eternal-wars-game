@@ -197,7 +197,7 @@ public class SimultaneousDayTests
     public void Allies_MayEnterEachOthersStartZones_AndSeeEachOthersHeroes()
     {
         var state = Duel(Simultaneous, zoneWidth: 8, gap: 1);
-        state.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
+        state.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
         var session = Started(state);
 
         while (state.GetHero(A).Position.X < 14 && Moved(session.Execute(new StepHeroCommand(Blue, A, Direction.East))))

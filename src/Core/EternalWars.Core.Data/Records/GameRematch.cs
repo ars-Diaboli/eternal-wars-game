@@ -19,7 +19,7 @@ public static class GameRematch
         var state = MapConverter.ToGameState(initialMap, content, finished.Options with { Seed = seed });
         if (keepControllers)
         {
-            state.AssignControllers(finished.Players.ToDictionary(p => p.Id, p => p.IsHuman));
+            state.Setup.AssignControllers(finished.Players.ToDictionary(p => p.Id, p => p.IsHuman));
         }
 
         return state;

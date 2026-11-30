@@ -29,7 +29,7 @@ public class MapContentTests
         var state = Create(WideMap);
         Assert.Null(TavernRules.Rumour(state));
 
-        state.SetRules(state.Rules with { Rumours = ["first", "second", "third"] });
+        state.Setup.SetRules(state.Rules with { Rumours = ["first", "second", "third"] });
         var told = new List<string?>();
         foreach (var day in new[] { 1, 7, 8, 15, 22, 29 })
         {
@@ -48,7 +48,7 @@ public class MapContentTests
 
         Assert.Equal(EditResult.InvalidValue, editor.Map.SetRules(rules with { Rumours = ["fine", " "] }));
         Assert.Equal(EditResult.InvalidValue, editor.Map.SetRules(rules with { Rumours = ["two\nlines"] }));
-        Assert.Throws<ArgumentException>(() => editor.Scenario.SetRules(rules with { Rumours = ["two\nlines"] }));
+        Assert.Throws<ArgumentException>(() => editor.Scenario.Setup.SetRules(rules with { Rumours = ["two\nlines"] }));
         Assert.Equal(EditResult.InvalidValue, editor.Map.SetRules(rules with { Rumours = [new string('x', ScenarioRules.RumourLength + 1)] }));
         Assert.Equal(EditResult.InvalidValue, editor.Map.SetRules(rules with { Rumours = [.. Enumerable.Repeat("x", ScenarioRules.MaxRumours + 1)] }));
         Assert.Empty(editor.Scenario.Rules.Rumours);
@@ -84,7 +84,7 @@ public class MapContentTests
         foreach (var seed in new ulong[] { 1, 2, 3, 4, 5 })
         {
             var state = Create(GameOptions.Default with { Seed = seed, StartTowns = new Dictionary<int, string> { [0] = TownIds.Haven } }, WideMap);
-            state.SetFactions(Blue, [TownIds.Inferno, TownIds.Necropolis]);
+            state.Setup.SetFactions(Blue, [TownIds.Inferno, TownIds.Necropolis]);
             var town = AddTown(state, TownIds.Haven, 2, 2, Blue);
             town.IsRandom = true;
             Start(state);
@@ -97,7 +97,7 @@ public class MapContentTests
     public void AChoiceAmongAPlayersFactions_IsTaken()
     {
         var state = Create(GameOptions.Default with { StartTowns = new Dictionary<int, string> { [0] = TownIds.Necropolis } }, WideMap);
-        state.SetFactions(Blue, [TownIds.Inferno, TownIds.Necropolis]);
+        state.Setup.SetFactions(Blue, [TownIds.Inferno, TownIds.Necropolis]);
         var town = AddTown(state, TownIds.Haven, 2, 2, Blue);
         town.IsRandom = true;
         Start(state);

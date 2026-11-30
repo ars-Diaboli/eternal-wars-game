@@ -76,7 +76,7 @@ public sealed class PlayerEditor
         }
 
         var player = Scenario.GetPlayer(id);
-        Edit($"Set hero limit of {player.Name}", () => player.MaxHeroes, value => Scenario.SetHeroLimit(id, value), limit);
+        Edit($"Set hero limit of {player.Name}", () => player.MaxHeroes, value => Scenario.Setup.SetHeroLimit(id, value), limit);
         return EditResult.Ok;
     }
 
@@ -102,7 +102,7 @@ public sealed class PlayerEditor
         }
 
         var player = Scenario.GetPlayer(id);
-        Edit($"Set factions of {player.Name}", () => player.Factions, value => Scenario.SetFactions(id, value), next,
+        Edit($"Set factions of {player.Name}", () => player.Factions, value => Scenario.Setup.SetFactions(id, value), next,
             (a, b) => a is null ? b is null : b is not null && a.SequenceEqual(b));
         return EditResult.Ok;
     }
@@ -122,7 +122,7 @@ public sealed class PlayerEditor
 
     /// <summary>Locks the map's teams so the game setup cannot change them (story/scenario maps).</summary>
     public void SetTeamsLocked(bool locked) =>
-        Edit(locked ? "Lock teams" : "Unlock teams", () => Scenario.TeamsLocked, Scenario.SetTeamsLocked, locked);
+        Edit(locked ? "Lock teams" : "Unlock teams", () => Scenario.TeamsLocked, Scenario.Setup.SetTeamsLocked, locked);
 
     /// <summary>
     /// Sets the team counts a game of the map may have (ADR-070, ADR-117), 2 to 8 each, null for no limit; overrides what a template gave a
@@ -135,7 +135,7 @@ public sealed class PlayerEditor
             return false;
         }
 
-        Edit("Set team counts", () => (Scenario.MinTeams, Scenario.MaxTeams), value => Scenario.SetTeamCounts(value.Item1, value.Item2), (min, max));
+        Edit("Set team counts", () => (Scenario.MinTeams, Scenario.MaxTeams), value => Scenario.Setup.SetTeamCounts(value.Item1, value.Item2), (min, max));
         return true;
     }
 

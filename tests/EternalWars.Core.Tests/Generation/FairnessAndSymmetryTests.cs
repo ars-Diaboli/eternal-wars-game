@@ -78,13 +78,13 @@ public class FairnessAndSymmetryTests
     public void TeamCounts_LimitTheSetup_AndAreInTheMapFormat_AndTheEditor()
     {
         var state = FourPlayers();
-        state.SetTeamCounts(2, 2);
-        var error = Assert.Throws<InvalidOperationException>(() => state.AssignTeams(state.Players.ToDictionary(p => p.Id, p => new TeamId(p.Id.Value))));
+        state.Setup.SetTeamCounts(2, 2);
+        var error = Assert.Throws<InvalidOperationException>(() => state.Setup.AssignTeams(state.Players.ToDictionary(p => p.Id, p => new TeamId(p.Id.Value))));
         Assert.Contains("2 teams, not 4", error.Message);
-        state.AssignTeams(state.Players.ToDictionary(p => p.Id, p => new TeamId(p.Id.Value % 2)));
+        state.Setup.AssignTeams(state.Players.ToDictionary(p => p.Id, p => new TeamId(p.Id.Value % 2)));
         Assert.True(state.AreAllies(new PlayerId(0), new PlayerId(2)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => state.SetTeamCounts(1, 3));
-        Assert.Throws<ArgumentOutOfRangeException>(() => state.SetTeamCounts(4, 3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => state.Setup.SetTeamCounts(1, 3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => state.Setup.SetTeamCounts(4, 3));
 
         var loaded = TestFormat.RoundTrip(state);
         Assert.Equal((2, 2), (loaded.MinTeams!.Value, loaded.MaxTeams!.Value));

@@ -62,6 +62,7 @@ public sealed class GameState
         Fog = new FogOfWar(map, Options.FogMode) { Reach = (player, position) => !Rules.Tournament || TournamentRules.Reaches(this, player, position) };
         MapEvents = new MapEventState(TurnSlots.Shared.Events, () => Slot.Events);
         _index = new MapIndex(map, _objects, _heroes, HeroMoves);
+        Setup = new ScenarioSetup(this);
         _players = players.ToList();
         if (_players.Count is 0 or > MaxPlayers)
         {
@@ -153,7 +154,7 @@ public sealed class GameState
     public ObjectMemory Memory { get; } = new();
 
     /// <summary>Set by the map author: teams from the map may not be changed at game setup.</summary>
-    public bool TeamsLocked { get; private set; }
+    public bool TeamsLocked { get; internal set; }
 
     public IReadOnlyList<Player> Players => _players;
 
@@ -199,8 +200,11 @@ public sealed class GameState
 
     public bool IsStarted { get; internal set; }
 
-    /// <summary>How the scenario is won and lost (ADR-057); set by the map, changed before the game starts only.</summary>
-    public ScenarioRules Rules { get; private set; } = ScenarioRules.Default;
+    /// <summary>The scenario's settings (map loading, editor, generator, game setup), each refused once the game started (ADR-451).</summary>
+    public ScenarioSetup Setup { get; }
+
+    /// <summary>How the scenario is won and lost (ADR-057); set by the map, changed before the game starts only (<see cref="Setup"/>).</summary>
+    public ScenarioRules Rules { get; internal set; } = ScenarioRules.Default;
 
     /// <summary>What the scenario rules remember from the start (ADR-213); set when the game starts, kept by <see cref="GameFlowService"/>.</summary>
     public ScenarioTracking Tracking { get; internal set; } = ScenarioTracking.None;
@@ -353,33 +357,6 @@ public sealed class GameState
     /// </summary>
     public bool HeroLimitReached(PlayerId owner) => (Rules.Tournament ? AllHeroesOf(owner) : HeroesOf(owner)).Count() >= HeroLimit(owner);
 
-    /// <summary>Scenario setting (map loading, editor): a player's own hero limit, 1 to 8, or null for the map's (ADR-068).</summary>
-    public void SetHeroLimit(PlayerId owner, int? limit)
-    {
-        if (IsStarted)
-        {
-            throw new InvalidOperationException("Hero limits can only be changed before the game starts.");
-        }
-
-        if (limit is < 1 or > ScenarioRules.HeroLimit)
-        {
-            throw new ArgumentOutOfRangeException(nameof(limit), limit, $"A player may have 1 to {ScenarioRules.HeroLimit} heroes.");
-        }
-
-        GetPlayer(owner).MaxHeroes = limit;
-    }
-
-    /// <summary>Scenario setting (map loading, editor): the factions a player may take (ADR-257), null = any; see <see cref="PlayerFactions.Normalize"/>.</summary>
-    public void SetFactions(PlayerId owner, IEnumerable<string>? factions)
-    {
-        if (IsStarted)
-        {
-            throw new InvalidOperationException("A player's factions can only be changed before the game starts.");
-        }
-
-        GetPlayer(owner).Factions = PlayerFactions.Normalize(factions);
-    }
-
     /// <summary>How many times this game's heroes have moved (any <see cref="Hero.Position"/> set since they were added).</summary>
     internal HeroMoveCounter HeroMoves { get; } = new();
 
@@ -401,72 +378,11 @@ public sealed class GameState
 
     public bool AreEnemies(PlayerId a, PlayerId b) => GetPlayer(a).Team != GetPlayer(b).Team;
 
-    /// <summary>
-    /// Game setup: overrides the map's default teams. Refused once the game started, when the map locks
-    /// its teams (story/scenario maps), and when a tournament's two players would be allies (ADR-366).
-    /// </summary>
-    public void AssignTeams(IReadOnlyDictionary<PlayerId, TeamId> teams)
-    {
-        if (IsStarted)
-        {
-            throw new InvalidOperationException("Teams can only be changed before the game starts.");
-        }
-
-        if (TeamsLocked)
-        {
-            throw new InvalidOperationException("This map locks its teams.");
-        }
-
-        var after = _players.Select(p => teams.TryGetValue(p.Id, out var team) ? team : p.Team).Distinct().Count();
-        if (TeamCountProblem(after) is { } problem)
-        {
-            throw new InvalidOperationException(problem);
-        }
-
-        if (Rules.Tournament && after < 2)
-        {
-            throw new InvalidOperationException("The two players of a tournament cannot be allies.");
-        }
-
-        foreach (var (player, team) in teams)
-        {
-            GetPlayer(player).Team = team;
-        }
-    }
-
-    /// <summary>
-    /// Game setup (ADR-159): who plays each player, a person (true) or the computer (false), in place of the map's defaults; players not named keep
-    /// theirs. Refused once the game started, for an unknown player, and when nobody would be a person.
-    /// </summary>
-    public void AssignControllers(IReadOnlyDictionary<PlayerId, bool> humans)
-    {
-        ArgumentNullException.ThrowIfNull(humans);
-        if (IsStarted)
-        {
-            throw new InvalidOperationException("Who plays a player can only be changed before the game starts.");
-        }
-
-        if (humans.Keys.Where(p => !HasPlayer(p)).Select(p => (PlayerId?)p).FirstOrDefault() is { } unknown)
-        {
-            throw new InvalidOperationException($"Unknown player {unknown}.");
-        }
-
-        if (!_players.Any(p => humans.TryGetValue(p.Id, out var human) ? human : p.IsHuman))
-        {
-            throw new InvalidOperationException("At least one player must be played by a person.");
-        }
-
-        foreach (var (player, human) in humans)
-        {
-            GetPlayer(player).IsHuman = human;
-        }
-    }
-
     /// <summary>The fewest teams a game of this map may have (ADR-070, ADR-117); null = no limit.</summary>
-    public int? MinTeams { get; private set; }
+    public int? MinTeams { get; internal set; }
 
     /// <summary>The most teams a game of this map may have; null = no limit (as many as players, 8 = free for all with eight players).</summary>
-    public int? MaxTeams { get; private set; }
+    public int? MaxTeams { get; internal set; }
 
     /// <summary>Why <paramref name="teams"/> teams are not allowed on this map, or null when they are.</summary>
     public string? TeamCountProblem(int teams) =>
@@ -474,104 +390,11 @@ public sealed class GameState
             ? $"This map is played by {(MinTeams == MaxTeams ? $"{MinTeams}" : $"{MinTeams ?? 1} to {MaxTeams ?? MaxPlayers}")} teams, not {teams}."
             : null;
 
-    /// <summary>Scenario setting (map loading, editor, generator): the team counts allowed at setup, 2 to 8 each, or null for no limit.</summary>
-    public void SetTeamCounts(int? min, int? max)
-    {
-        if (IsStarted)
-        {
-            throw new InvalidOperationException("The team counts can only be changed before the game starts.");
-        }
-
-        if (min is < 2 or > MaxPlayers || max is < 2 or > MaxPlayers || (min is { } low && max is { } high && low > high))
-        {
-            throw new ArgumentOutOfRangeException(nameof(min), $"Team counts go from 2 to {MaxPlayers}, the fewest not above the most.");
-        }
-
-        (MinTeams, MaxTeams) = (min, max);
-    }
-
-    /// <summary>Scenario setting (map loading, editor): whether game setup may change the teams.</summary>
-    public void SetTeamsLocked(bool locked)
-    {
-        if (IsStarted)
-        {
-            throw new InvalidOperationException("Teams can only be locked before the game starts.");
-        }
-
-        TeamsLocked = locked;
-    }
-
     /// <summary>The map events (ADR-115): the author's events and what changed while the game ran.</summary>
     public MapEventState MapEvents { get; }
 
     /// <summary>Where the Grail lies, whether it was found, and the holes dug (ADR-140).</summary>
     public Objects.GrailState Grail { get; } = new();
-
-    /// <summary>
-    /// Buries the Grail at <paramref name="position"/> (the map's author, ADR-140), or takes it away (null); before the game starts only. A position
-    /// off the map is refused.
-    /// </summary>
-    public void SetGrail(MapPosition? position)
-    {
-        if (IsStarted)
-        {
-            throw new InvalidOperationException("The Grail is buried before the game starts.");
-        }
-
-        if (position is { } at && !Map.Contains(at))
-        {
-            throw new ArgumentOutOfRangeException(nameof(position), $"{at} is not on the map.");
-        }
-
-        Grail.Position = position;
-    }
-
-    /// <summary>
-    /// Scenario setting (map loading, editor): the map events; refused when they do not fit the map (<see cref="MapEventRules"/>). The editor
-    /// passes <paramref name="check"/> false: events being written may not fit yet, and its validator shows the problems.
-    /// </summary>
-    public void SetMapEvents(MapEventSet set, bool check = true)
-    {
-        ArgumentNullException.ThrowIfNull(set);
-        if (IsStarted)
-        {
-            throw new InvalidOperationException("The map events can only be changed before the game starts.");
-        }
-
-        if (check && MapEventRules.Problems(this, set) is [var first, ..])
-        {
-            throw new ArgumentException(first, nameof(set));
-        }
-
-        MapEvents.Load(set, Options.CampaignVariables);
-    }
-
-    /// <summary>Scenario setting (map loading, editor): the victory and defeat conditions.</summary>
-    public void SetRules(ScenarioRules rules)
-    {
-        ArgumentNullException.ThrowIfNull(rules);
-        if (IsStarted)
-        {
-            throw new InvalidOperationException("The rules can only be changed before the game starts.");
-        }
-
-        if (rules.MaxHeroes is < 1 or > ScenarioRules.HeroLimit)
-        {
-            throw new ArgumentOutOfRangeException(nameof(rules), rules.MaxHeroes, $"A player may have 1 to {ScenarioRules.HeroLimit} heroes.");
-        }
-
-        if (rules.Rumours.FirstOrDefault(r => !ScenarioRules.IsFitRumour(r)) is { } rumour)
-        {
-            throw new ArgumentException($"A rumour is one line of 1 to {ScenarioRules.RumourLength} characters: '{rumour}'.", nameof(rules));
-        }
-
-        if (rules.Rumours.Count > ScenarioRules.MaxRumours)
-        {
-            throw new ArgumentException($"A map has at most {ScenarioRules.MaxRumours} rumours.", nameof(rules));
-        }
-
-        Rules = rules;
-    }
 
     /// <summary>
     /// Monsters guarding <paramref name="position"/>: those on one of its eight neighbours (the monster's own tile

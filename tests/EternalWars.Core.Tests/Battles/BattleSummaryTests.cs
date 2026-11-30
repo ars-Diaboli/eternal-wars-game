@@ -64,7 +64,7 @@ public class BattleSummaryTests
         Assert.Equal([Attacker, Defender], BattleSummary.SidesPlayedHere(state, battle.State, null).Order()); // hot seat: both
         Assert.Equal([Attacker], BattleSummary.SidesPlayedHere(state, battle.State, p => p == TestWorld.Blue)); // LAN: Red plays elsewhere
 
-        state.AssignControllers(new Dictionary<PlayerId, bool> { [TestWorld.Red] = false });
+        state.Setup.AssignControllers(new Dictionary<PlayerId, bool> { [TestWorld.Red] = false });
         Assert.Equal([Attacker], BattleSummary.SidesPlayedHere(state, battle.State, null)); // the computer's side never is
     }
 }

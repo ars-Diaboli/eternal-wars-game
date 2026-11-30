@@ -140,7 +140,7 @@ public class HeroDismissalTests
         var standard = state.HeroRoster.Standard.First().Id;
         a.Definition = standard;
         Assert.EndsWith("at level 1.", HeroDismissal.Question(state, a), StringComparison.Ordinal);
-        state.SetRules(state.Rules with { Bans = MapBans.None.With(MapBanKind.Hero, standard, banned: true) });
+        state.Setup.SetRules(state.Rules with { Bans = MapBans.None.With(MapBanKind.Hero, standard, banned: true) });
         Assert.EndsWith("gone for good.", HeroDismissal.Question(state, a), StringComparison.Ordinal); // nor one the map bans
     }
 
@@ -176,7 +176,7 @@ public class HeroDismissalTests
     {
         var (state, town) = World();
         town.Owner = null;
-        state.SetRules(state.Rules with { Elimination = false }); // nobody loses for want of heroes and towns
+        state.Setup.SetRules(state.Rules with { Elimination = false }); // nobody loses for want of heroes and towns
         var session = Start(state);
         session.Execute(new DismissHeroCommand(Blue, C)).ThrowIfRejected();
 
@@ -187,7 +187,7 @@ public class HeroDismissalTests
     public void Dismissing_IsRefused_InATournament()
     {
         var state = Create(GameOptions.Default with { TournamentDays = 14 }, "A......B");
-        state.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
+        state.Setup.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
         var session = Start(state);
 
         Assert.Contains("tournament", Refusal(session, A), StringComparison.Ordinal);
@@ -197,7 +197,7 @@ public class HeroDismissalTests
     public void Dismissing_IsRefused_ForAHeroOrAnArtifactTheMapsConditionsName()
     {
         var (state, _) = World();
-        state.SetRules(new ScenarioRules([], [ScenarioCondition.LoseHero(A, Blue), new ScenarioCondition(ConditionKind.LoseArtifact, Blue, Artifact: "iron-band")]));
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.LoseHero(A, Blue), new ScenarioCondition(ConditionKind.LoseArtifact, Blue, Artifact: "iron-band")]));
         var c = state.GetHero(C);
         c.Artifacts.ReplaceWith([], ["iron-band"], state.Artifacts);
         var session = Start(state);
@@ -210,7 +210,7 @@ public class HeroDismissalTests
     public void Dismissing_IsRefused_ForAHeroAnEnemysVictoryNames()
     {
         var (state, _) = World();
-        state.SetRules(new ScenarioRules([ScenarioCondition.DefeatHero(A, Red)], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.DefeatHero(A, Red)], []));
         var session = Start(state);
 
         Assert.Contains("conditions name", Refusal(session, A), StringComparison.Ordinal); // no win handed to Red

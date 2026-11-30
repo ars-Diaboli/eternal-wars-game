@@ -98,7 +98,7 @@ public class TownScreenFoundationTests
     public void Swapping_IsNotStoppedByTheHeroLimit_TheHeroesOnTheMapStayAsMany()
     {
         // Two heroes on the map at most; with a third hero out there Blue is at the limit (the garrison hero does not count, TOWN-8).
-        var (session, town, visiting, inside) = WithBothHeroes(state => state.SetHeroLimit(Blue, 2));
+        var (session, town, visiting, inside) = WithBothHeroes(state => state.Setup.SetHeroLimit(Blue, 2));
         var state = session.State;
         state.AddHero(new Hero(new HeroId(10), "Other", Blue, new MapPosition(10, 9), Army.Of(new CreatureStack(BuiltInCreatures.Footman, 1))));
         Assert.True(state.HeroLimitReached(Blue));

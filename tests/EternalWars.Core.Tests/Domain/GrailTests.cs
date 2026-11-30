@@ -80,7 +80,7 @@ public class GrailTests
 
         var placed = Create(rows);
         Add<Obelisk>(placed, BuiltInMapObjects.Obelisk, 20, 20);
-        placed.SetGrail(new MapPosition(2, 2));
+        placed.Setup.SetGrail(new MapPosition(2, 2));
         Start(placed);
         Assert.Equal(new MapPosition(2, 2), placed.Grail.Position); // the author's spot is kept
     }
@@ -110,7 +110,7 @@ public class GrailTests
             Add<Obelisk>(state, BuiltInMapObjects.Obelisk, x, 0);
         }
 
-        state.SetGrail(new MapPosition(15, 15));
+        state.Setup.SetGrail(new MapPosition(15, 15));
         var session = Start(state);
         var visited = new List<ObeliskVisited>();
         session.Events.Subscribe<ObeliskVisited>(visited.Add);
@@ -154,7 +154,7 @@ public class GrailTests
     public void Digging_TakesAWholeDay_LeavesAHole_AndOnTheSpotGivesTheGrail()
     {
         var state = Create(Open);
-        state.SetGrail(new MapPosition(4, 2));
+        state.Setup.SetGrail(new MapPosition(4, 2));
         Road(state, 4, 0, 5);
         var obelisk = Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 10, 0);
         var session = Start(state);
@@ -249,7 +249,7 @@ public class GrailTests
         var state = Create(Open);
         var obelisk = Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 10, 0);
         obelisk.Visit(Blue);
-        state.SetGrail(new MapPosition(3, 2));
+        state.Setup.SetGrail(new MapPosition(3, 2));
         var session = Start(state);
         state.Grail.Open(Blue, Enumerable.Range(0, GrailRules.PieceCount));
 
@@ -323,7 +323,7 @@ public class GrailTests
     {
         var state = Create(Open);
         Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 10, 0);
-        state.SetGrail(new MapPosition(3, 2));
+        state.Setup.SetGrail(new MapPosition(3, 2));
         var map = MapConverter.ToDocument(state);
         var json = MapSerializer.Serialize(map);
         var restored = TestFormat.Load(json);

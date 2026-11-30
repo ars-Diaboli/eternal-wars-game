@@ -178,7 +178,7 @@ public class GameFlowTests
     public void AnEndlessScenario_DoesNotEndWhenAPlayerLosesEverything()
     {
         var state = Create("A.B");
-        state.SetRules(ScenarioRules.Endless);
+        state.Setup.SetRules(ScenarioRules.Endless);
         state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
         var session = Start(state);
 
@@ -193,7 +193,7 @@ public class GameFlowTests
     public void CaptureTown_WinsForTheCapturersTeam_EvenWithoutDefeatingEveryone()
     {
         var state = TownMap(null, out var town);
-        state.SetRules(new ScenarioRules([ScenarioCondition.CaptureTown(town.Id)], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.CaptureTown(town.Id)], []));
         var session = Start(state);
 
         session.MoveTo(A, town.VisitPosition);
@@ -207,7 +207,7 @@ public class GameFlowTests
     public void CaptureTown_ForOnePlayer_IgnoresTheOtherPlayers()
     {
         var state = TownMap(null, out var town);
-        state.SetRules(new ScenarioRules([ScenarioCondition.CaptureTown(town.Id, Red)], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.CaptureTown(town.Id, Red)], []));
         var session = Start(state);
 
         session.MoveTo(A, town.VisitPosition);
@@ -219,7 +219,7 @@ public class GameFlowTests
     public void DefeatHero_WinsForTheTeamThatRemovedIt()
     {
         var state = Create("A.B");
-        state.SetRules(new ScenarioRules([ScenarioCondition.DefeatHero(B)], [], StandardVictory: false, Elimination: false));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.DefeatHero(B)], [], StandardVictory: false, Elimination: false));
         state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
         var session = Start(state);
 
@@ -234,7 +234,7 @@ public class GameFlowTests
     public void GatherResources_WinsOnceThePlayerHoldsTheAmount()
     {
         var state = Create("A.B");
-        state.SetRules(new ScenarioRules([ScenarioCondition.GatherResources(ResourceType.Gold, 1500, Blue)], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.GatherResources(ResourceType.Gold, 1500, Blue)], []));
         var session = Start(state);
         session.EndTurn();
         Assert.False(state.IsOver);
@@ -249,7 +249,7 @@ public class GameFlowTests
     public void SurviveUntilDay_WinsForThePlayerStillStanding()
     {
         var state = Create("A.B");
-        state.SetRules(new ScenarioRules([ScenarioCondition.SurviveUntilDay(3, Red)], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.SurviveUntilDay(3, Red)], []));
         var session = Start(state);
 
         for (var i = 0; i < 3; i++)
@@ -268,7 +268,7 @@ public class GameFlowTests
     public void LoseTown_DefeatsItsPlayer_RemovesItsHeroesAndReleasesItsTowns()
     {
         var state = TownMap(Red, out var town);
-        state.SetRules(new ScenarioRules([], [ScenarioCondition.LoseTown(town.Id, Red)]));
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.LoseTown(town.Id, Red)]));
         var session = Start(state);
         var events = Record(session);
 
@@ -329,7 +329,7 @@ public class GameFlowTests
     public void GraceDaysAreConfigurable_AndZeroTurnsTheCountdownOff()
     {
         var state = TownMap(Red, out var town);
-        state.SetRules(ScenarioRules.Default with { GraceDays = 2 });
+        state.Setup.SetRules(ScenarioRules.Default with { GraceDays = 2 });
         var session = Start(state);
         session.MoveTo(A, town.VisitPosition);
         session.EndTurn();
@@ -340,7 +340,7 @@ public class GameFlowTests
         Assert.True(state.GetPlayer(Red).IsDefeated);
 
         var off = TownMap(Red, out var offTown);
-        off.SetRules(ScenarioRules.Default with { GraceDays = 0 });
+        off.Setup.SetRules(ScenarioRules.Default with { GraceDays = 0 });
         var offSession = Start(off);
         offSession.MoveTo(A, offTown.VisitPosition);
         for (var i = 0; i < 30; i++)
@@ -358,11 +358,11 @@ public class GameFlowTests
         var state = Create("A........B");
         Assert.Equal(2, MapValidator.Validate(state).Count(i => i.Message.Contains("starts without a town", StringComparison.Ordinal)));
 
-        state.SetRules(ScenarioRules.Default with { GraceDays = 0 });
+        state.Setup.SetRules(ScenarioRules.Default with { GraceDays = 0 });
         Assert.DoesNotContain(MapValidator.Validate(state), i => i.Message.Contains("starts without a town", StringComparison.Ordinal));
 
         // An arena eliminates nobody (ADR-158), so the grace period does not matter there.
-        state.SetRules(ScenarioRules.Default with { Arena = true });
+        state.Setup.SetRules(ScenarioRules.Default with { Arena = true });
         Assert.DoesNotContain(MapValidator.Validate(state), i => i.Message.Contains("starts without a town", StringComparison.Ordinal));
     }
 
@@ -400,7 +400,7 @@ public class GameFlowTests
     public void LoseHero_DefeatsItsPlayer()
     {
         var state = ThreePlayers();
-        state.SetRules(new ScenarioRules([], [ScenarioCondition.LoseHero(B, Red)]));
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.LoseHero(B, Red)]));
         state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
         var session = Start(state);
 
@@ -415,7 +415,7 @@ public class GameFlowTests
     public void TimeLimit_DefeatsThePlayerWhoDidNotWin()
     {
         var state = Create("A.B");
-        state.SetRules(new ScenarioRules([], [ScenarioCondition.TimeLimit(2, Blue)]));
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.TimeLimit(2, Blue)]));
         var session = Start(state);
 
         for (var i = 0; i < 4; i++)
@@ -433,7 +433,7 @@ public class GameFlowTests
         var state = TownMap(Blue, out var town);
         var inside = new Hero(new HeroId(9), "Inside", Blue, town.VisitPosition, Weak());
         town.GarrisonHero = inside;
-        state.SetRules(new ScenarioRules([], [ScenarioCondition.TimeLimit(2, Blue)]));
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.TimeLimit(2, Blue)]));
         var session = Start(state);
         var defeated = new List<HeroDefeated>();
         session.Events.Subscribe<HeroDefeated>(defeated.Add);
@@ -456,7 +456,7 @@ public class GameFlowTests
         var state = TownMap(Red, out var town);
         var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 7, 0);
         mine.Owner = Red;
-        state.SetRules(new ScenarioRules([], [ScenarioCondition.LoseTown(town.Id, Red)]));
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.LoseTown(town.Id, Red)]));
         var session = Start(state);
 
         session.MoveTo(A, town.VisitPosition);
@@ -471,7 +471,7 @@ public class GameFlowTests
     {
         var state = Create("......", "......", "A....B");
         var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 1, 0);
-        state.SetRules(new ScenarioRules([ScenarioCondition.CaptureObject(mine.Id)], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.CaptureObject(mine.Id)], []));
         var session = Start(state);
         Assert.False(state.IsOver);
 
@@ -486,7 +486,7 @@ public class GameFlowTests
     {
         var state = Create("A.B");
         Add<ArtifactPickup>(state, BuiltInMapObjects.ArtifactId(ArtifactTier.Minor), 1, 0).Artifact = "rusted-blade";
-        state.SetRules(new ScenarioRules([ScenarioCondition.ObtainArtifact("rusted-blade")], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.ObtainArtifact("rusted-blade")], []));
         var session = Start(state);
         Assert.False(state.IsOver);
 
@@ -508,7 +508,7 @@ public class GameFlowTests
             prison.Hero = state.HeroRoster.All.First().Id;
         }
 
-        state.SetRules(new ScenarioRules([ScenarioCondition.ReleaseHero(prison.Id)], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.ReleaseHero(prison.Id)], []));
         var session = Start(state);
         var prisoner = state.HeroRoster.Get(prison.Hero!).Name;
         Assert.Equal($"Release {prisoner} from prison", ScenarioRules.Describe(state, state.Rules.Victory[0]));
@@ -528,7 +528,7 @@ public class GameFlowTests
             s.GetHero(B).Artifacts.AddToBackpack("iron-band");
             s.AddHero(new Hero(new HeroId(5), "Echo", Red, new MapPosition(2, 2), DefaultArmy()));
         });
-        state.SetRules(new ScenarioRules([], [ScenarioCondition.LoseArtifact("iron-band", Red)]));
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.LoseArtifact("iron-band", Red)]));
         var session = Start(state);
         var events = Record(session);
         Assert.False(state.GetPlayer(Red).IsDefeated);
@@ -546,7 +546,7 @@ public class GameFlowTests
     {
         var state = Create("A.B");
         var condition = ScenarioCondition.GatherResources(ResourceType.Gold, 1_000_000, Blue).By(2);
-        state.SetRules(new ScenarioRules([condition], []));
+        state.Setup.SetRules(new ScenarioRules([condition], []));
         var session = Start(state);
         var events = Record(session);
         Assert.Equal("Blue: Gather 1000000 gold by day 2", ScenarioRules.Describe(state, condition));
@@ -566,7 +566,7 @@ public class GameFlowTests
     public void AVictoryCondition_MetByItsDeadline_Wins()
     {
         var state = Create("A.B");
-        state.SetRules(new ScenarioRules([ScenarioCondition.GatherResources(ResourceType.Gold, 1500).By(2)], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.GatherResources(ResourceType.Gold, 1500).By(2)], []));
         var session = Start(state);
 
         state.GetPlayer(Red).Resources = new ResourceSet(Gold: 2000);
@@ -584,7 +584,7 @@ public class GameFlowTests
         var rules = new ScenarioRules(
             [ScenarioCondition.CaptureObject(mine.Id, Blue).By(30), ScenarioCondition.ObtainArtifact("rusted-blade"), ScenarioCondition.ReleaseHero(prison.Id, Red).By(60)],
             [ScenarioCondition.LoseArtifact("iron-band", Blue)]);
-        state.SetRules(rules);
+        state.Setup.SetRules(rules);
 
         var document = MapConverter.ToDocument(state);
         var loaded = TestFormat.Load(MapSerializer.Serialize(document));
@@ -604,7 +604,7 @@ public class GameFlowTests
         mine.Owner = Blue;
         var pile = Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Gold), 4, 1);
         state.GetHero(A).Artifacts.AddToBackpack("rusted-blade");
-        state.SetRules(new ScenarioRules(
+        state.Setup.SetRules(new ScenarioRules(
             [
                 ScenarioCondition.CaptureObject(pile.Id), // error: nothing to own
                 ScenarioCondition.CaptureObject(mine.Id), // warning: owned from the start
@@ -631,7 +631,7 @@ public class GameFlowTests
     public void SameMapAndCommands_ReplayToTheSameOutcome()
     {
         var state = TownMap(null, out var town);
-        state.SetRules(new ScenarioRules([ScenarioCondition.CaptureTown(town.Id)], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.CaptureTown(town.Id)], []));
         var initial = MapConverter.ToDocument(state);
         var session = Start(state, revealAll: false);
         session.MoveTo(A, town.VisitPosition);
@@ -655,7 +655,7 @@ public class GameFlowTests
             StandardVictory: false,
             Elimination: false,
             GraceDays: 3);
-        state.SetRules(rules);
+        state.Setup.SetRules(rules);
 
         var loaded = TestFormat.RoundTrip(state);
 
@@ -699,7 +699,7 @@ public class GameFlowTests
     public void TheValidator_FlagsConditionsThatPointAtNothing_AndTrivialOnes()
     {
         var state = TownMap(Blue, out var town);
-        state.SetRules(new ScenarioRules(
+        state.Setup.SetRules(new ScenarioRules(
             [
                 ScenarioCondition.CaptureTown(new MapObjectId(99)),
                 ScenarioCondition.DefeatHero(new HeroId(99)),
@@ -720,7 +720,7 @@ public class GameFlowTests
     public void TheValidator_WarnsWhenNobodyCanWin()
     {
         var state = Create("A.B");
-        state.SetRules(ScenarioRules.Endless);
+        state.Setup.SetRules(ScenarioRules.Endless);
 
         Assert.Contains(MapValidator.Validate(state), i => i.Message.Contains("Nobody can win", StringComparison.Ordinal));
     }

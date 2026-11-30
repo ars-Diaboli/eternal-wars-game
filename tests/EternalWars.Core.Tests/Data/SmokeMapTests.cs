@@ -247,14 +247,14 @@ public class SmokeMapTests
     {
         var state = MapConverter.ToGameState(MapSerializer.Load(SmokeMap("arena.ewmap.json")));
 
-        state.AssignControllers(new Dictionary<PlayerId, bool> { [new PlayerId(1)] = true });
+        state.Setup.AssignControllers(new Dictionary<PlayerId, bool> { [new PlayerId(1)] = true });
 
         Assert.All(state.Players, p => Assert.True(p.IsHuman));
         Assert.Throws<InvalidOperationException>(() =>
-            state.AssignControllers(new Dictionary<PlayerId, bool> { [new PlayerId(0)] = false, [new PlayerId(1)] = false }));
-        Assert.Throws<InvalidOperationException>(() => state.AssignControllers(new Dictionary<PlayerId, bool> { [new PlayerId(5)] = true }));
+            state.Setup.AssignControllers(new Dictionary<PlayerId, bool> { [new PlayerId(0)] = false, [new PlayerId(1)] = false }));
+        Assert.Throws<InvalidOperationException>(() => state.Setup.AssignControllers(new Dictionary<PlayerId, bool> { [new PlayerId(5)] = true }));
         new GameSession(state).Start();
-        Assert.Throws<InvalidOperationException>(() => state.AssignControllers(new Dictionary<PlayerId, bool> { [new PlayerId(1)] = false }));
+        Assert.Throws<InvalidOperationException>(() => state.Setup.AssignControllers(new Dictionary<PlayerId, bool> { [new PlayerId(1)] = false }));
     }
 
     [Fact]

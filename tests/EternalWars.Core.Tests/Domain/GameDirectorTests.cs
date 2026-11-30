@@ -282,7 +282,7 @@ public class GameDirectorTests
     private static GameState Tournament(GameOptions options)
     {
         var state = Create(options, "A.#..", "..#.B");
-        state.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
+        state.Setup.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
         for (var y = 0; y < state.Map.Height; y++)
         {
             for (var x = 0; x < state.Map.Width; x++)

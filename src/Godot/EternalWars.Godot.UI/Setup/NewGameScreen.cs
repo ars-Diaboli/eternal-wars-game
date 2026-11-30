@@ -1019,12 +1019,12 @@ public partial class NewGameScreen : PanelContainer
             var state = map.Create(options with { StartTowns = ChosenTowns() });
             if (!state.TeamsLocked)
             {
-                state.AssignTeams(_teams.ToDictionary(t => t.Key, t => new TeamId((int)t.Value.Value)));
+                state.Setup.AssignTeams(_teams.ToDictionary(t => t.Key, t => new TeamId((int)t.Value.Value)));
             }
 
             if (_controllers.Count > 0)
             {
-                state.AssignControllers(_controllers.ToDictionary(c => c.Key, c => c.Value.GetSelectedId() != Computer));
+                state.Setup.AssignControllers(_controllers.ToDictionary(c => c.Key, c => c.Value.GetSelectedId() != Computer));
             }
 
             if (TournamentRules.WhyNot(state) is { } notATournament)

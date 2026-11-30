@@ -54,13 +54,13 @@ public class ScoreRulesTests
     {
         Assert.Equal(Difficulty.Normal, ScoreRules.DifficultyOf(Duel()));
         Assert.Equal(Difficulty.Expert, ScoreRules.DifficultyOf(Duel(new GameOptions(Difficulty: Difficulty.Expert))));
-        Assert.Equal(Difficulty.Master, ScoreRules.DifficultyOf(Duel(adjust: s => s.SetRules(s.Rules with { Difficulty = Difficulty.Master }))));
+        Assert.Equal(Difficulty.Master, ScoreRules.DifficultyOf(Duel(adjust: s => s.Setup.SetRules(s.Rules with { Difficulty = Difficulty.Master }))));
     }
 
     [Fact]
     public void AChosenDifficulty_OverridesTheMapsDifficulty()
     {
-        var state = Duel(new GameOptions(Difficulty: Difficulty.Normal), s => s.SetRules(s.Rules with { Difficulty = Difficulty.Master }));
+        var state = Duel(new GameOptions(Difficulty: Difficulty.Normal), s => s.Setup.SetRules(s.Rules with { Difficulty = Difficulty.Master }));
 
         Assert.Equal(Difficulty.Normal, ScoreRules.DifficultyOf(state));
     }
@@ -68,7 +68,7 @@ public class ScoreRulesTests
     [Fact]
     public void TheMapsDifficulty_CountsInTheScore()
     {
-        var state = Won(Duel(adjust: s => s.SetRules(s.Rules with { Difficulty = Difficulty.Easy })));
+        var state = Won(Duel(adjust: s => s.Setup.SetRules(s.Rules with { Difficulty = Difficulty.Easy })));
 
         var score = Assert.Single(ScoreRules.Scores(state));
         Assert.Equal(Difficulty.Easy, score.Difficulty);
@@ -165,7 +165,7 @@ public class ScoreRulesTests
     public void AnEventGivingSomethingOnlyToPeople_MakesTheMapCampaignLike(string what, MapEventSet set)
     {
         Assert.NotNull(MapEventChecks.FavoursPeople(set));
-        var state = Duel(adjust: s => s.SetMapEvents(set, check: false));
+        var state = Duel(adjust: s => s.Setup.SetMapEvents(set, check: false));
         Start(state);
 
         Assert.False(ScoreRules.IsRanked(state), what);
@@ -177,7 +177,7 @@ public class ScoreRulesTests
     public void EventsThatDoNotFavourPeople_KeepTheGameRanked(string what, MapEventSet set)
     {
         Assert.Null(MapEventChecks.FavoursPeople(set));
-        var state = Duel(adjust: s => s.SetMapEvents(set, check: false));
+        var state = Duel(adjust: s => s.Setup.SetMapEvents(set, check: false));
         Start(state);
 
         Assert.True(ScoreRules.IsRanked(state), what);

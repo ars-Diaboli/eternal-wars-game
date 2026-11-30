@@ -27,7 +27,7 @@ public class LanArenaTests
         const int width = 40;
         var rows = new[] { "A" + new string('.', width - 2) + "B" }.Concat(Enumerable.Repeat(new string('.', width), 4)).ToArray();
         var state = Create(options, rows);
-        state.SetRules(ScenarioRules.Default with { Arena = true });
+        state.Setup.SetRules(ScenarioRules.Default with { Arena = true });
         Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, width / 2, 4);
         for (var y = 0; y < state.Map.Height; y++)
         {

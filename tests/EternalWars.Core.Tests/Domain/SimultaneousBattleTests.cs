@@ -110,7 +110,7 @@ public class SimultaneousBattleTests
     {
         var state = SimultaneousDayTests.Duel(Simultaneous);
         var width = state.Map.Width;
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Variables = new Dictionary<string, int> { ["blue"] = 0, ["red"] = 0 },
             Cells = [new EventCell(1, 0, 0, "blue asked"), new EventCell(width - 2, 0, 0, "red asked")],
@@ -155,7 +155,7 @@ public class SimultaneousBattleTests
             state.Map.SetStartZone(new MapPosition(x, 0), owner);
         }
 
-        state.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
+        state.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
         Strong(state);
         var monster = Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 2, 0);
         (monster.Creature, monster.Count, monster.Disposition) = (BuiltInCreatures.Troll, 2, GuardDisposition.Savage);

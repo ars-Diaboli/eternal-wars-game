@@ -204,7 +204,7 @@ public class UtilityObjectTests
     public void APrison_KeepsItsPrisoner_WhileThePlayerHasAllTheHeroesItMay()
     {
         var state = World();
-        state.SetRules(ScenarioRules.Default with { MaxHeroes = 2 }); // Blue has A and C
+        state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = 2 }); // Blue has A and C
         var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 2, 1);
         var session = Start(state);
         var refused = new List<MapObjectRefused>();

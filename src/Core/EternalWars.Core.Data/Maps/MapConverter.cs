@@ -129,23 +129,23 @@ public static partial class MapConverter
         try
         {
             var state = new GameState(map, players, heroes, objects, options, content: content);
-            state.SetTeamsLocked(document.TeamsLocked);
-            state.SetTeamCounts(document.MinTeams, document.MaxTeams);
-            state.SetRules(ToRules(document.Rules));
-            state.SetGrail(document.Grail is { } grail ? new MapPosition(grail.X, grail.Y, grail.Level) : null);
+            state.Setup.SetTeamsLocked(document.TeamsLocked);
+            state.Setup.SetTeamCounts(document.MinTeams, document.MaxTeams);
+            state.Setup.SetRules(ToRules(document.Rules));
+            state.Setup.SetGrail(document.Grail is { } grail ? new MapPosition(grail.X, grail.Y, grail.Level) : null);
             // Quest objects and Pandora's Boxes name their events, so a map with them is checked even without events (EVT-5, MAP-35).
             if (document.Events is { } mapEvents)
             {
-                state.SetMapEvents(mapEvents, checkEvents);
+                state.Setup.SetMapEvents(mapEvents, checkEvents);
             }
             else if (state.ObjectsOf<QuestSite>().Any(q => q.Quest is not null) || state.ObjectsOf<PandorasBox>().Any(b => b.Event is not null))
             {
-                state.SetMapEvents(Domain.MapEvents.MapEventSet.Empty, checkEvents);
+                state.Setup.SetMapEvents(Domain.MapEvents.MapEventSet.Empty, checkEvents);
             }
             for (var i = 0; i < document.Players.Count; i++)
             {
-                state.SetHeroLimit(new PlayerId(i), document.Players[i].MaxHeroes);
-                state.SetFactions(new PlayerId(i), document.Players[i].Factions);
+                state.Setup.SetHeroLimit(new PlayerId(i), document.Players[i].MaxHeroes);
+                state.Setup.SetFactions(new PlayerId(i), document.Players[i].Factions);
             }
 
             return state;

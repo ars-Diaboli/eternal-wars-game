@@ -164,7 +164,7 @@ public sealed record PlayTestArguments(int Player, PlayTestOthers Others = PlayT
             throw new InvalidOperationException(why);
         }
 
-        state.AssignControllers(state.Players.ToDictionary(p => p.Id, p => p.Id == PlayerId));
+        state.Setup.AssignControllers(state.Players.ToDictionary(p => p.Id, p => p.Id == PlayerId));
     }
 
     /// <summary>

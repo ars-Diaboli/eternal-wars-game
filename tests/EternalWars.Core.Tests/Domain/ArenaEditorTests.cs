@@ -15,7 +15,7 @@ public class ArenaEditorTests
     private static GameState Arena(params string[] rows)
     {
         var state = Create(rows);
-        state.SetRules(ScenarioRules.Default with { Arena = true });
+        state.Setup.SetRules(ScenarioRules.Default with { Arena = true });
         return state;
     }
 
@@ -53,7 +53,7 @@ public class ArenaEditorTests
 
         // Allies may meet.
         var allies = Arena("A....", "....B");
-        allies.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
+        allies.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
         Assert.Empty(Issues(allies, "can meet on day 1"));
     }
 
@@ -74,7 +74,7 @@ public class ArenaEditorTests
     public void AnEventThatDoesSomethingOnlyAfterDayOne_IsPointedOut(int day, bool warned)
     {
         var state = Arena("A.#..", "..#.B");
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events =
             [
@@ -111,7 +111,7 @@ public class ArenaEditorTests
         Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 3, 0);
         Assert.Empty(Issues(state, "ignores the victory and defeat conditions"));
 
-        state.SetRules(state.Rules with { Victory = [ScenarioCondition.SurviveUntilDay(10, null)] });
+        state.Setup.SetRules(state.Rules with { Victory = [ScenarioCondition.SurviveUntilDay(10, null)] });
         Assert.Single(Issues(state, "ignores the victory and defeat conditions"));
         Assert.Empty(Issues(state, "Nobody can win"));
     }
@@ -140,7 +140,7 @@ public class ArenaEditorTests
         var shrine = Add<Shrine>(state, BuiltInMapObjects.ShrineId(1), 6, 0);
         var seer = Add<QuestSite>(state, BuiltInMapObjects.SeerHut, 8, 0);
         seer.Quest = "seer";
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events =
             [
