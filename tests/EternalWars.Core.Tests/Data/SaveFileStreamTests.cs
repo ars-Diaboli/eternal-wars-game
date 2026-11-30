@@ -104,6 +104,49 @@ public sealed class SaveFileStreamTests : IDisposable
     }
 
     [Theory]
+    [InlineData("utf8")]
+    [InlineData("bom")]
+    [InlineData("utf16")]
+    [InlineData("brokenUtf8")]
+    public void Load_ReadsTheBytesOnce_AsTheTextOfTheFileReads(string encoding)
+    {
+        var text = GameRecordSerializer.Serialize(SavedRecord());
+        var utf8 = Encoding.UTF8.GetBytes(text);
+        var at = text.IndexOf("\"evening\"", StringComparison.Ordinal) + 2;
+        var path = Path.Combine(_folder, "a" + GameRecordSerializer.SaveExtension);
+        File.WriteAllBytes(path, encoding switch
+        {
+            "bom" => [.. Encoding.UTF8.GetPreamble(), .. utf8],
+            "utf16" => [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes(text)],
+            "brokenUtf8" => [.. utf8[..at], 0xC3, 0x28, .. utf8[at..]],
+            _ => utf8,
+        });
+
+        var loaded = GameRecordSerializer.Load(path);
+
+        Assert.Equal(GameRecordSerializer.Serialize(GameRecordSerializer.Deserialize(File.ReadAllText(path))), GameRecordSerializer.Serialize(loaded));
+        Assert.Equal(encoding == "brokenUtf8" ? "e\uFFFD(vening" : "evening", loaded.Save!.Name);
+    }
+
+    [Theory]
+    [InlineData("trailing", "'x' is invalid after a single JSON value")]
+    [InlineData("cutWithAnOldMap", "Expected depth to be zero")]
+    [InlineData("empty", "does not contain any JSON tokens")]
+    public void Load_ABrokenRecord_IsRefusedByTheJsonReader(string damage, string error)
+    {
+        var text = GameRecordSerializer.Serialize(SavedRecord());
+        var path = Path.Combine(_folder, "a" + GameRecordSerializer.SaveExtension);
+        File.WriteAllText(path, damage switch
+        {
+            "trailing" => text + "x",
+            "cutWithAnOldMap" => text.Replace("\"map\": {", "\"map\": {\"formatVersion\": 1,", StringComparison.Ordinal)[..^2],
+            _ => "",
+        });
+
+        Assert.Contains(error, Assert.Throws<JsonException>(() => GameRecordSerializer.Load(path)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(16)]
     [InlineData(17)]
     [InlineData(100)]

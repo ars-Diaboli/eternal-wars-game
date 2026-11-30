@@ -71,6 +71,20 @@ public class StateCodecTests
         Assert.Equal("""{"Base.count":1,"Derived.count":2,"spot":{"X":3,"Y":4},"entries":[["a",5],["b",6]]}""", written);
     }
 
+    [Fact]
+    public void Write_EachKindOfScalarField_AsItsNumberStringOrBoolean_TheSameWrittenStraightToAWriter()
+    {
+        var codec = new StateCodec(new GameSession(MapConverter.ToGameState(MapSerializer.Load(Path.Combine(SmokeFolder(), "siege.ewmap.json")))).State);
+        var scalars = MakeScalars();
+
+        var written = codec.Write(scalars)!;
+
+        Assert.Equal(
+            """{"c":65,"u":"18446744073709551615","l":-9223372036854775808,"s":-3,"f":1.5,"m":2.25,"d":0.1,"b":true,"none":null,"text":"x\u0022\u003C","side":1,"some":7,"missing":null,"creature":"haven.pikeman","count":4}""",
+            written.ToJsonString());
+        Assert.Equal(Bytes(writer => written.WriteTo(writer)), Bytes(writer => codec.WriteTo(writer, scalars)));
+    }
+
     private class Base(int count)
     {
 #pragma warning disable CS9124 // the parameter is kept in a field on purpose: the test needs a base field of the same name
@@ -89,6 +103,31 @@ public class StateCodecTests
         public override string ToString() => $"{count} {spot} {entries.Count}";
     }
 
+#pragma warning disable CS9113 // the parameters are kept in fields for the codec to write
+    internal sealed class Scalars(
+        char c, ulong u, long l, sbyte s, float f, decimal m, double d, bool b, string? none, string text, BattleSide side, int? some, int? missing,
+        CreatureId creature, uint count)
+    {
+        private readonly char c = c;
+        private readonly ulong u = u;
+        private readonly long l = l;
+        private readonly sbyte s = s;
+        private readonly float f = f;
+        private readonly decimal m = m;
+        private readonly double d = d;
+        private readonly bool b = b;
+        private readonly string? none = none;
+        private readonly string text = text;
+        private readonly BattleSide side = side;
+        private readonly int? some = some;
+        private readonly int? missing = missing;
+        private readonly CreatureId creature = creature;
+        private readonly uint count = count;
+
+        public override string ToString() => $"{c}{u}{l}{s}{f}{m}{d}{b}{none}{text}{side}{some}{missing}{creature}{count}";
+    }
+#pragma warning restore CS9113
+
     private readonly struct Spot(int x, int y)
     {
         public readonly int X = x;
@@ -101,7 +140,24 @@ public class StateCodecTests
         var written = codec.Write(value);
         var back = codec.Read<T>(System.Text.Json.Nodes.JsonNode.Parse(written!.ToJsonString()))!;
         Assert.Equal(written.ToJsonString(), codec.Write(back)!.ToJsonString());
+
+        // Written straight to a writer, the bytes are those of the node (what a LAN host hashes to find what changed).
+        Assert.Equal(Bytes(writer => written.WriteTo(writer)), Bytes(writer => codec.WriteTo(writer, value)));
         return back;
+    }
+
+    internal static Scalars MakeScalars() =>
+        new Scalars('A', ulong.MaxValue, long.MinValue, -3, 1.5f, 2.25m, 0.1, true, null, "x\"<", BattleSide.Defender, 7, null, "haven.pikeman", 4u);
+
+    private static byte[] Bytes(Action<System.Text.Json.Utf8JsonWriter> write)
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        using (var writer = new System.Text.Json.Utf8JsonWriter(buffer))
+        {
+            write(writer);
+        }
+
+        return buffer.WrittenSpan.ToArray();
     }
 
     private static string SmokeFolder()

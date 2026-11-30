@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using EternalWars.Core.Domain.Battles;
+using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
@@ -32,6 +33,13 @@ namespace EternalWars.Core.Network;
 /// </list>
 /// Nothing else under the player's fog is ever sent: no other hero it does not see, no other object it has not seen, not the seed.
 /// </summary>
+/// <remarks>
+/// An update compares each piece it looks at with what was last sent of it, by a hash of its JSON. After only <see cref="Localised"/> events it
+/// looks only at the pieces that may have changed: the heroes and objects those events (and the command) name, a named hero's town (whose
+/// garrison it may be), the objects on tiles that came into sight or went out of it, those whose memory changed, and any piece not sent yet.
+/// After any other event (a new turn, day or week, a battle, a spell, an event the list does not know) it looks at every piece, so nothing the
+/// rules change without naming it is missed.
+/// </remarks>
 internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
 {
     /// <summary>The <see cref="Audience.Special"/> events, each decided in <see cref="ShowsSpecial"/>.</summary>
@@ -39,26 +47,81 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         new HashSet<Type> { typeof(CommandExecuted), typeof(DecisionRequested), typeof(DecisionResolved), typeof(HeroMoved), typeof(HeroTeleported),
             typeof(HeroDismissed) };
 
+    /// <summary>
+    /// The events after which an update looks only at the pieces they name: their rules change no hero or map object they do not name (a player's
+    /// resources, fog and memory are looked at in every update). Most of what a computer player's turn publishes; <see cref="CommandExecuted"/>
+    /// only for the <see cref="LocalisedCommands"/>.
+    /// </summary>
+    internal static readonly IReadOnlySet<Type> Localised = new HashSet<Type>
+    {
+        typeof(CommandExecuted), typeof(HeroMoved), typeof(SightChanged), typeof(TilesRevealed), typeof(KnownObjectsChanged), typeof(ResourcesChanged),
+        typeof(MapObjectVisited), typeof(MapObjectCollected), typeof(ResourcePileCollected), typeof(ResourcesFound), typeof(MapObjectRemoved),
+        typeof(ObeliskVisited), typeof(MineOwnerChanged), typeof(DwellingOwnerChanged), typeof(ProviderOwnerChanged), typeof(MineGuardDefeated),
+        typeof(GuardJoined), typeof(ArmyChanged), typeof(GarrisonChanged), typeof(CreaturesRecruited), typeof(DwellingRecruited), typeof(StackUpgraded),
+        typeof(DwellingCreaturesGrew), typeof(TownCreaturesGrew), typeof(TownBuilt), typeof(DwellingBuilt), typeof(HeroHired),
+        typeof(HeroExperienceGained), typeof(HeroMovementRestored), typeof(HeroManaRestored), typeof(HeroManaSpent),
+    };
+
+    /// <summary>The commands whose rules publish an event for each hero and object they change (any other makes the next update look at everything).</summary>
+    internal static readonly IReadOnlySet<Type> LocalisedCommands = new HashSet<Type>
+    {
+        typeof(MoveHeroCommand), typeof(StepHeroCommand), typeof(RecruitCommand), typeof(RecruitAtDwellingCommand), typeof(BuildCommand),
+        typeof(BuildDwellingCommand), typeof(UpgradeStackCommand), typeof(MoveTownStackCommand), typeof(MoveStackCommand), typeof(HireHeroCommand),
+    };
+
+    private static readonly string[] KindNames = ["game", "player", "object", "hero", "retired", "caravans"];
+
     private static readonly Dictionary<Type, EventShape> ShapesByType = [];
 
     private readonly StateCodec _codec = new(state);
 
-    /// <summary>A hash of the JSON last sent of each piece of the view, by <c>kind:id</c> (128 bits of SHA-256: a missed change would need a collision).</summary>
-    private readonly Dictionary<string, UInt128> _sent = [];
+    /// <summary>A hash of the JSON last sent of each piece of the view (128 bits of SHA-256: a missed change would need a collision).</summary>
+    private readonly Dictionary<Piece, UInt128> _sent = [];
 
     private readonly ArrayBufferWriter<byte> _json = new();
+    private readonly Utf8JsonWriter _writer = new(Stream.Null);
 
     private readonly Dictionary<MapObjectId, KnownObject> _memory = [];
     private readonly List<JsonNode> _events = [];
     private readonly List<MapPosition> _explored = [];
+
+    /// <summary>The heroes and objects named since the last update (<see cref="Localised"/>).</summary>
+    private readonly HashSet<HeroId> _namedHeroes = [];
+
+    private readonly HashSet<MapObjectId> _namedObjects = [];
     private HashSet<MapPosition> _sight = [];
+
+    /// <summary>The next update looks at every piece: the first, and any after an event not <see cref="Localised"/>.</summary>
+    private bool _everything = true;
+
+    /// <summary><see cref="GameState.HeroMoveCount"/> at the last update.</summary>
+    private long _heroMoves = -1;
+
     private int _sequence;
 
+    /// <summary>A piece of the view: its kind (the <see cref="ViewChange.Kind"/>) and id.</summary>
+    private enum PieceKind
+    {
+        Game,
+        Player,
+        Object,
+        Hero,
+        Retired,
+        Caravans,
+    }
+
     public PlayerId Viewer => viewer;
+
+    /// <summary>Every update looks at every piece, as if no event were <see cref="Localised"/> (what the tests compare the others with).</summary>
+    internal bool LooksAtEverything { get; init; }
+
+    /// <summary>How many updates looked only at the pieces named since the one before.</summary>
+    internal int PartialUpdates { get; private set; }
 
     /// <summary>Notes an event the host's game just published, if the player may see it; <paramref name="battleSides"/> fight the current battle.</summary>
     public void Capture(IEvent e, IReadOnlyCollection<PlayerId> battleSides)
     {
+        Note(e);
         if (e is TilesRevealed revealed && revealed.Player == viewer)
         {
             _explored.AddRange(revealed.Positions);
@@ -76,32 +139,47 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         _explored.Clear();
         _explored.AddRange(state.Fog.ExploredOf(viewer));
         _events.Clear();
+        _everything = true;
         return Next()!;
     }
 
     /// <summary>What changed since the last update; null when nothing did.</summary>
     public ViewUpdate? Next()
     {
+        var everything = _everything || LooksAtEverything;
+        PartialUpdates += everything ? 0 : 1;
+
+        // Every hero writes the game's count of hero moves (a town its garrison hero's): once it moves on, they all differ from what was sent.
+        var heroesMoved = _heroMoves != state.HeroMoveCount;
+        _heroMoves = state.HeroMoveCount;
         var changes = new List<ViewChange>();
-        Put(changes, "game", 0, GameView.Of(state, viewer));
+        Put(changes, new Piece(PieceKind.Game, 0), GameView.Of(state, viewer));
         foreach (var player in state.Players)
         {
-            Put(changes, "player", player.Id.Value, PlayerView.Of(player, viewer));
+            Put(changes, new Piece(PieceKind.Player, player.Id.Value), PlayerView.Of(player, viewer));
         }
 
-        PutObjects(changes);
-        PutMemory(changes);
-        PutHeroes(changes);
-        Put(changes, "retired", 0, state.RetiredHeroesOf(viewer).ToList());
-        Put(changes, "caravans", 0, state.Caravans.Where(c => c.Owner == viewer).ToList());
+        // The memory is compared before the objects (and sent after them): an object the player remembers anew or otherwise is looked at again.
+        var memory = new List<ViewChange>();
+        var remembered = PutMemory(memory);
+        var now = state.Fog.Mode != FogMode.PermanentReveal ? state.Fog.SightOf(viewer) : null;
+        var sightNow = now is null ? null : new HashSet<MapPosition>(now);
+        PutObjects(changes, everything ? null : LookedAt(remembered, sightNow, heroesMoved));
+        changes.AddRange(memory);
+        PutHeroes(changes, everything || heroesMoved);
+        Put(changes, new Piece(PieceKind.Retired, 0), state.RetiredHeroesOf(viewer).ToList());
+        Put(changes, new Piece(PieceKind.Caravans, 0), state.Caravans.Where(c => c.Owner == viewer).ToList());
 
         IReadOnlyList<MapPosition>? sight = null;
-        if (state.Fog.Mode != FogMode.PermanentReveal && state.Fog.SightOf(viewer) is var now && !_sight.SetEquals(now))
+        if (sightNow is not null && !_sight.SetEquals(sightNow))
         {
-            _sight = [.. now];
-            sight = [.. now];
+            _sight = sightNow;
+            sight = [.. now!];
         }
 
+        _everything = false;
+        _namedHeroes.Clear();
+        _namedObjects.Clear();
         if (changes.Count == 0 && _explored.Count == 0 && sight is null && _events.Count == 0)
         {
             return null;
@@ -208,6 +286,112 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
             type == typeof(TId) || type == typeof(TId?) || typeof(IEnumerable<TId>).IsAssignableFrom(type);
     }
 
+    /// <summary>Notes what the event names for the next update to look at, or that it is to look at everything (<see cref="Localised"/>).</summary>
+    private void Note(IEvent e)
+    {
+        if (_everything)
+        {
+            return;
+        }
+
+        if (!Localised.Contains(e.GetType()) || (e is CommandExecuted executed && !LocalisedCommands.Contains(executed.Command.GetType())))
+        {
+            _everything = true;
+            return;
+        }
+
+        NoteSubjects(e);
+        if (e is CommandExecuted command)
+        {
+            NoteSubjects(command.Command);
+        }
+    }
+
+    private void NoteSubjects(object named)
+    {
+        foreach (var property in EventShape.Of(named.GetType()).Subjects)
+        {
+            switch (property.GetValue(named))
+            {
+                case HeroId hero:
+                    NoteHero(hero);
+                    break;
+                case MapObjectId mapObject:
+                    _namedObjects.Add(mapObject);
+                    break;
+                case IEnumerable<HeroId> many:
+                    foreach (var hero in many)
+                    {
+                        NoteHero(hero);
+                    }
+
+                    break;
+                case IEnumerable<MapObjectId> many:
+                    _namedObjects.UnionWith(many);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>A named hero, and the town whose garrison it is (a garrison hero is written within its town).</summary>
+    private void NoteHero(HeroId hero)
+    {
+        _namedHeroes.Add(hero);
+        if (state.GarrisonOf(hero) is { } town)
+        {
+            _namedObjects.Add(town.Id);
+        }
+    }
+
+    /// <summary>
+    /// The objects an update after only <see cref="Localised"/> events looks at (besides those not sent yet): the named ones, those whose memory
+    /// changed, those on tiles that came into sight or went out of it (under a permanent reveal, where what is explored is in sight, the tiles
+    /// revealed since), and the towns with a garrison hero once a hero moved.
+    /// </summary>
+    private HashSet<MapObjectId> LookedAt(IEnumerable<MapObjectId> remembered, HashSet<MapPosition>? sightNow, bool heroesMoved)
+    {
+        var looked = new HashSet<MapObjectId>(_namedObjects);
+        looked.UnionWith(remembered);
+        if (heroesMoved)
+        {
+            looked.UnionWith(state.ObjectsOf<Town>().Where(t => t.GarrisonHero is not null).Select(t => t.Id));
+        }
+
+        if (sightNow is not null && !_sight.SetEquals(sightNow))
+        {
+            foreach (var position in sightNow)
+            {
+                if (!_sight.Contains(position))
+                {
+                    LookAt(position);
+                }
+            }
+
+            foreach (var position in _sight)
+            {
+                if (!sightNow.Contains(position))
+                {
+                    LookAt(position);
+                }
+            }
+        }
+
+        foreach (var position in _explored)
+        {
+            LookAt(position);
+        }
+
+        return looked;
+
+        void LookAt(MapPosition position)
+        {
+            if (state.ObjectCellAt(position) is { Object: var mapObject })
+            {
+                looked.Add(mapObject.Id);
+            }
+        }
+    }
+
     private Hero? FindHero(HeroId id) => state.FindHero(id);
 
     /// <summary>
@@ -221,7 +405,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     /// <summary>The player's own heroes, those it sees, and one it was shown that is gone now (its defeat, its removal).</summary>
     private bool SeesHero(HeroId id) => FindHero(id) is { } hero
         ? hero.Owner == viewer || (state.Heroes.Contains(hero) ? state.CanSee(viewer, hero) : SeesObject(state.GarrisonOf(id)!.Id))
-        : _sent.ContainsKey(Key("hero", id.Value));
+        : _sent.ContainsKey(new Piece(PieceKind.Hero, id.Value));
 
     private bool SeesHeroAt(HeroId id, MapPosition from, MapPosition to) =>
         FindHero(id)?.Owner == viewer || state.Fog.IsInSight(viewer, from) || state.Fog.IsInSight(viewer, to);
@@ -235,40 +419,56 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
 
     private bool InSight(MapObject mapObject) => mapObject.OccupiedCells().Any(c => state.Fog.IsInSight(viewer, c.Position));
 
-    private void PutHeroes(List<ViewChange> changes)
+    /// <summary>The heroes the player sees; after only <see cref="Localised"/> events, only the named ones and those not sent yet are written again.</summary>
+    private void PutHeroes(List<ViewChange> changes, bool everything)
     {
         var foes = Fought();
-        var shown = state.Heroes.Where(h => state.CanSee(viewer, h) || foes.Contains(h.Id)).ToList();
-        foreach (var hero in shown)
+        var shown = new List<int>();
+        foreach (var hero in state.Heroes)
         {
-            Put(changes, "hero", hero.Id.Value, hero);
+            if (state.CanSee(viewer, hero) || foes.Contains(hero.Id))
+            {
+                var piece = new Piece(PieceKind.Hero, hero.Id.Value);
+                shown.Add(piece.Id);
+                if (everything || _namedHeroes.Contains(hero.Id) || !_sent.ContainsKey(piece))
+                {
+                    Put(changes, piece, hero);
+                }
+            }
         }
 
-        TakeAway(changes, "hero", shown.Select(h => h.Id.Value));
+        TakeAway(changes, PieceKind.Hero, shown);
     }
 
-    private void PutObjects(List<ViewChange> changes)
+    /// <summary>The objects the player owns or sees; <paramref name="looked"/>, when given, the only ones sent before that may have changed.</summary>
+    private void PutObjects(List<ViewChange> changes, HashSet<MapObjectId>? looked)
     {
         var known = state.Memory.Of(viewer).Select(k => k.Id).ToHashSet();
         foreach (var mapObject in state.Objects)
         {
+            var piece = new Piece(PieceKind.Object, mapObject.Id.Value);
+            if (looked is not null && !looked.Contains(mapObject.Id) && _sent.ContainsKey(piece))
+            {
+                continue;
+            }
+
             if (Owns(mapObject) || (known.Contains(mapObject.Id) && InSight(mapObject)))
             {
-                Put(changes, "object", mapObject.Id.Value, mapObject);
+                Put(changes, piece, mapObject);
             }
         }
 
         // Remembered but not seen since the client joined: an object of its kind, as the player last saw it (its place and flag).
-        foreach (var remembered in state.Memory.Of(viewer).OrderBy(k => k.Id.Value))
+        foreach (var remembered in state.Memory.Of(viewer).Where(k => !_sent.ContainsKey(new Piece(PieceKind.Object, k.Id.Value))).OrderBy(k => k.Id.Value))
         {
-            if (!_sent.ContainsKey(Key("object", remembered.Id.Value)) && Bare(remembered) is { } bare)
+            if (Bare(remembered) is { } bare)
             {
-                Put(changes, "object", remembered.Id.Value, bare);
+                Put(changes, new Piece(PieceKind.Object, remembered.Id.Value), bare);
             }
         }
 
         // Gone, as far as the player knows: its memory let the object go (seen gone). What it owns it always knows.
-        TakeAway(changes, "object", known.Select(id => id.Value).Concat(state.Objects.Where(Owns).Select(o => o.Id.Value)));
+        TakeAway(changes, PieceKind.Object, known.Select(id => id.Value).Concat(state.Objects.Where(Owns).Select(o => o.Id.Value)));
     }
 
     private static MapObject? Bare(KnownObject known)
@@ -291,52 +491,46 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         }
     }
 
-    private void PutMemory(List<ViewChange> changes)
+    /// <summary>Sends what the player's memory changed; returns the objects whose memory did.</summary>
+    private List<MapObjectId> PutMemory(List<ViewChange> changes)
     {
+        var changed = new List<MapObjectId>();
         var current = state.Memory.Of(viewer).ToDictionary(k => k.Id);
-        foreach (var (id, known) in current.OrderBy(k => k.Key.Value))
+        foreach (var (id, known) in current.Where(k => !_memory.TryGetValue(k.Key, out var sent) || sent != k.Value).OrderBy(k => k.Key.Value))
         {
-            if (!_memory.TryGetValue(id, out var sent) || sent != known)
-            {
-                _memory[id] = known;
-                changes.Add(new ViewChange("memory", id.Value, _codec.Write(known)));
-            }
+            _memory[id] = known;
+            changes.Add(new ViewChange("memory", id.Value, _codec.Write(known)));
+            changed.Add(id);
         }
 
         foreach (var id in _memory.Keys.Where(id => !current.ContainsKey(id)).ToList())
         {
             _memory.Remove(id);
             changes.Add(new ViewChange("memory", id.Value, null));
+            changed.Add(id);
         }
+
+        return changed;
     }
 
     /// <summary>Adds the piece when it differs from what was last sent of it.</summary>
-    private void Put<T>(List<ViewChange> changes, string kind, int id, T value)
+    private void Put<T>(List<ViewChange> changes, Piece piece, T value)
     {
-        var node = _codec.Write(value);
-        var hash = Hash(node);
-        var key = Key(kind, id);
-        if (!_sent.TryGetValue(key, out var sent) || sent != hash)
+        var hash = Hash(value);
+        if (!_sent.TryGetValue(piece, out var sent) || sent != hash)
         {
-            _sent[key] = hash;
-            changes.Add(new ViewChange(kind, id, node));
+            _sent[piece] = hash;
+            changes.Add(new ViewChange(KindNames[(int)piece.Kind], piece.Id, _codec.Write(value)));
         }
     }
 
-    private UInt128 Hash(JsonNode? node)
+    /// <summary>A hash of the piece's JSON, written straight from the codec (the bytes its node would write).</summary>
+    private UInt128 Hash<T>(T value)
     {
         _json.ResetWrittenCount();
-        using (var writer = new Utf8JsonWriter(_json))
-        {
-            if (node is null)
-            {
-                writer.WriteNullValue();
-            }
-            else
-            {
-                node.WriteTo(writer);
-            }
-        }
+        _writer.Reset(_json);
+        _codec.WriteTo(_writer, value);
+        _writer.Flush();
 
         Span<byte> digest = stackalloc byte[SHA256.HashSizeInBytes];
         SHA256.HashData(_json.WrittenSpan, digest);
@@ -344,15 +538,15 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     }
 
     /// <summary>Takes away the pieces of <paramref name="kind"/> sent before and not among <paramref name="kept"/>.</summary>
-    private void TakeAway(List<ViewChange> changes, string kind, IEnumerable<int> kept)
+    private void TakeAway(List<ViewChange> changes, PieceKind kind, IEnumerable<int> kept)
     {
-        var keep = kept.Select(id => Key(kind, id)).ToHashSet();
-        foreach (var key in _sent.Keys.Where(k => k.StartsWith(kind + ":", StringComparison.Ordinal) && !keep.Contains(k)).ToList())
+        var keep = kept.ToHashSet();
+        foreach (var piece in _sent.Keys.Where(p => p.Kind == kind && !keep.Contains(p.Id)).ToList())
         {
-            _sent.Remove(key);
-            changes.Add(new ViewChange(kind, int.Parse(key[(kind.Length + 1)..], System.Globalization.CultureInfo.InvariantCulture), null));
+            _sent.Remove(piece);
+            changes.Add(new ViewChange(KindNames[(int)kind], piece.Id, null));
         }
     }
 
-    private static string Key(string kind, int id) => $"{kind}:{id}";
+    private readonly record struct Piece(PieceKind Kind, int Id);
 }

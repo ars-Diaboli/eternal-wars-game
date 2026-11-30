@@ -279,65 +279,124 @@ public static class GameRecordSerializer
 
     public static string Serialize(GameRecordDocument record) => JsonSerializer.Serialize(record, Options);
 
+    private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
+
+    private static readonly JsonNodeOptions NodeOptions = new() { PropertyNameCaseInsensitive = true };
+
+    /// <summary>Text to UTF-8 as the JSON reader takes a string: a broken surrogate pair is an error, not a replacement character.</summary>
+    private static readonly System.Text.UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
     /// <summary>
     /// Reads a replay or a save; its map, when older, is upgraded to the current format first (<see cref="MapMigrations"/>, ADR-174), and so are
     /// the options of a record before <see cref="GameRecordDocument.DifficultyVersion"/>.
     /// </summary>
-    public static GameRecordDocument Deserialize(string json) =>
-        (Upgrade(json) is { } upgraded
+    public static GameRecordDocument Deserialize(string json) => Deserialize(StrictUtf8.GetBytes(json));
+
+    /// <summary>Reads a replay or a save from its UTF-8 JSON (no byte order mark), as <see cref="Deserialize(string)"/> reads its text.</summary>
+    public static GameRecordDocument Deserialize(ReadOnlySpan<byte> utf8)
+    {
+        var (record, map) = VersionsOf(utf8);
+        return (Upgrade(utf8, record, map) is { } upgraded
             ? upgraded.Deserialize<GameRecordDocument>(Options)
-            : JsonSerializer.Deserialize<GameRecordDocument>(json, Options))
-        ?? throw new FormatException("Replay file is empty.");
+            : JsonSerializer.Deserialize<GameRecordDocument>(utf8, Options))
+            ?? throw new FormatException("Replay file is empty.");
+    }
 
     /// <summary>The record's JSON upgraded to the current format; null when it needs nothing (it is then read as it is).</summary>
-    private static JsonNode? Upgrade(string json)
+    private static JsonNode? Upgrade(ReadOnlySpan<byte> utf8, int? record, int map)
     {
-        var upgraded = MapMigrations.Upgrade(json, "map");
-        if (VersionOf(json) is not { } version || version >= GameRecordDocument.DifficultyVersion)
+        JsonNode? upgraded = null;
+        if (map < MapDocument.CurrentFormatVersion)
+        {
+            var root = JsonNode.Parse(utf8, NodeOptions)!.AsObject();
+            MapMigrations.Upgrade(root["map"]!.AsObject(), map);
+            upgraded = root;
+        }
+
+        if (record is not { } version || version >= GameRecordDocument.DifficultyVersion)
         {
             return upgraded;
         }
 
-        var root = upgraded ?? JsonNode.Parse(json, new JsonNodeOptions { PropertyNameCaseInsensitive = true });
-        if (root is JsonObject record && record["options"] is JsonObject options && options["complexity"] is { } complexity)
+        var whole = upgraded ?? JsonNode.Parse(utf8, NodeOptions);
+        if (whole is JsonObject document && document["options"] is JsonObject options && options["complexity"] is { } complexity)
         {
             options.Remove("complexity");
             options["difficulty"] = complexity;
             DifficultyNames.Upgrade(options, "difficulty");
         }
 
-        return root;
+        return whole;
     }
 
-    /// <summary>The record's top-level <c>formatVersion</c> (1 when it names none), read without parsing the rest; null when the text is no record.</summary>
-    private static int? VersionOf(string json)
+    /// <summary>
+    /// Both versions of a record, in one pass over its JSON without parsing it into a document: its top-level <c>formatVersion</c> (1 when it
+    /// names none; null when the text is no record, or breaks off before it says), and its map's (<see cref="MapMigrations"/>: 1 when it names
+    /// none; the current version when there is no map, it names an unreadable one, or the JSON is not well formed, for the reader to refuse).
+    /// Names match without case, the first of a name counting, as the reader matches them.
+    /// </summary>
+    private static (int? Record, int Map) VersionsOf(ReadOnlySpan<byte> utf8)
     {
+        int? record = null;
+        var recordRead = false;
         try
         {
-            var reader = new Utf8JsonReader(System.Text.Encoding.UTF8.GetBytes(json));
+            var reader = new Utf8JsonReader(utf8);
             if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
             {
-                return null;
+                return (null, MapDocument.CurrentFormatVersion);
             }
 
+            int? map = null;
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                var isVersion = string.Equals(reader.GetString(), "formatVersion", StringComparison.OrdinalIgnoreCase);
+                var name = reader.GetString();
                 reader.Read();
-                if (isVersion)
+                if (!recordRead && string.Equals(name, "formatVersion", StringComparison.OrdinalIgnoreCase))
                 {
-                    return reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var version) ? version : null;
+                    record = reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var version) ? version : null;
+                    recordRead = true;
+                }
+                else if (map is null && string.Equals(name, "map", StringComparison.OrdinalIgnoreCase))
+                {
+                    map = reader.TokenType == JsonTokenType.StartObject ? MapVersionOf(ref reader) : MapDocument.CurrentFormatVersion;
                 }
 
                 reader.Skip();
             }
 
-            return 1;
+            if (!recordRead)
+            {
+                (record, recordRead) = (1, true);
+            }
+
+            // Nothing may follow the record (a reader past its end throws on anything but white space).
+            reader.Read();
+            return (record, map ?? MapDocument.CurrentFormatVersion);
         }
         catch (JsonException)
         {
-            return null;
+            return (recordRead ? record : null, MapDocument.CurrentFormatVersion);
         }
+    }
+
+    /// <summary>The <c>formatVersion</c> of the map whose start the reader is on, which it reads to the map's end.</summary>
+    private static int MapVersionOf(ref Utf8JsonReader reader)
+    {
+        int? version = null;
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            var isVersion = version is null && string.Equals(reader.GetString(), "formatVersion", StringComparison.OrdinalIgnoreCase);
+            reader.Read();
+            if (isVersion)
+            {
+                version = reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var number) ? number : MapDocument.CurrentFormatVersion;
+            }
+
+            reader.Skip();
+        }
+
+        return version ?? MapMigrations.UnversionedFormatVersion;
     }
 
     /// <summary>Writes the record to a file (replacing it) as it serializes, without the whole text in memory first (<see cref="Write"/>).</summary>
@@ -350,7 +409,27 @@ public static class GameRecordSerializer
     /// <summary>Writes the record to <paramref name="stream"/> as UTF-8 JSON as it serializes: the bytes of <see cref="Serialize"/>'s text, without a byte order mark.</summary>
     public static void Write(GameRecordDocument record, Stream stream) => JsonSerializer.Serialize(stream, record, Options);
 
-    public static GameRecordDocument Load(string path) => Deserialize(File.ReadAllText(path));
+    /// <summary>
+    /// Reads the record at <paramref name="path"/> from its bytes, read once (<see cref="Deserialize(ReadOnlySpan{byte})"/>). A file in another
+    /// encoding than UTF-8 (another byte order mark, a broken sequence) is read as text, as <see cref="File.ReadAllText(string)"/> reads it.
+    /// </summary>
+    public static GameRecordDocument Load(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var utf8 = bytes.AsSpan();
+        if (utf8.StartsWith(Utf8Bom))
+        {
+            utf8 = utf8[Utf8Bom.Length..];
+        }
+
+        if (System.Text.Unicode.Utf8.IsValid(utf8))
+        {
+            return Deserialize(utf8);
+        }
+
+        using var text = new StreamReader(new MemoryStream(bytes), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return Deserialize(text.ReadToEnd());
+    }
 
     private static void AddCommandTypes(JsonTypeInfo info)
     {
