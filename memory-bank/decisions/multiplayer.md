@@ -22,6 +22,7 @@
 | [228](#adr-228-lan-hardening-sends-that-never-wait-the-chats-allowance-the-lobbys-waiting-players-the-record-per-colour-adr-203-adr-226-2026-11-19) | LAN hardening: sends that never wait, the chat's allowance, the lobby's waiting players, the record per colour (ADR-203, ADR-226, 2026-11-19) | implemented |
 | [229](#adr-229-the-schema-hash-leaves-out-the-runtimes-fields-and-carries-enum-numbers-adr-218-adr-226-2026-11-19) | The schema hash leaves out the runtime's fields and carries enum numbers (ADR-218, ADR-226, 2026-11-19) | implemented |
 | [230](#adr-230-a-tcp-link-reads-and-writes-on-threads-of-its-own-adr-228-2026-11-19) | A TCP link reads and writes on threads of its own (ADR-228, 2026-11-19) | implemented |
+| [447](#adr-447-code-health-phase-3-messages-read-by-direction-waiting-links-capped-the-clients-shape-errors-discovery-kept-to-private-networks-adr-203-adr-228-adr-432-2026-11-30) | Code health Phase 3: messages read by direction, waiting links capped, the client's shape errors, discovery kept to private networks (ADR-203, ADR-228, ADR-432, 2026-11-30) | implemented |
 
 
 ### ADR-098: LAN multiplayer: a host that hides the fog, saves, a simultaneous first week (MP-1, MP-2, 2026-10-29)
@@ -439,3 +440,23 @@ it and after it refuse each other's joins; no rule, save, map or protocol format
   128 MB cap is unchanged.
 - **Checked** by `NetLimitsTests` (a link idle for three send timeouts still sends, besides ADR-228's tests); five full test runs in a row
   pass.
+
+### ADR-447: Code health Phase 3: messages read by direction, waiting links capped, the client's shape errors, discovery kept to private networks (ADR-203, ADR-228, ADR-432, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 3 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) ("Network robustness"). No wire change
+(`ProtocolVersion` 7).
+
+- **By direction**: a client's messages (`join`, `command`, `takeSeat`, `say`, `askRecord`) and the host's (`joined`, `refusedJoin`,
+  `view`, `refused`, `lobby`, `chat`, `paused`, `record`, `clock`) are two lists; each side reads only the other's, and one of the wrong
+  way is refused by its leading `type` before its body is read.
+- **Waiting links**: at most 8 accepted links wait for the host's next poll (`NetLimits.MaxPendingLinks`, as many as may wait to join);
+  one more gets a framed refusal and is closed before any thread starts for it.
+- **Shape errors**: an update of another shape (JSON not of its piece, a missing list, a null where a piece belongs, an event that does not
+  read) throws `InvalidDataException` (`StateCodec.Read`, `ViewMirror.Apply`), every event is read before any is published, and the client
+  drops the link; nothing else leaves its poll. Well-formed data with a null inside an event can still make a view throw (checking every
+  field would refuse what the host legitimately sends).
+- **Discovery**: the announcer answers only the 12-byte probe, and only from this computer, private and link-local networks (IPv4 and
+  IPv6); a browser keeps only such answers, at most 64 waiting and 64 games, names cut to 200 characters. A LAN on public addresses, or an
+  overlay such as 100.64/10, finds no game by discovery; its players type the address.
+- **Connect**: nothing is left unobserved (ADR-440's `ConnectAsync`).
+- **Checked**: `NetLimitsTests` (a host's message from a client, the waiting cap, malformed updates, probes and answers by source and
+  shape, the browser's caps); the golden set identical.

@@ -41,6 +41,11 @@ the Behemoth line; whether a non-dragon line stays Large (Behemoths, Hydras or n
 <a id="cont-5"></a>
 **CONT-5 Primal Fury names.** One name for both towns, or a Swamp name? "Warcry" for Stronghold and "Spiritual Totems" for Swamp Bestiary, or one?
 
+<a id="map-38"></a>
+**MAP-38 A garrison's flag and sight.** A town, mine, map dwelling or resource provider that changes hands reveals the ground around it to
+its new owner; a map garrison does not (it only updates what players remember of it), though it scouts like a mine (ADR-442). Should it?
+Proposal: yes, like the others; it changes fog and the AI's games, so it needs the sim A/B.
+
 ## Numbers to tune (not questions)
 Placeholders that wait for play-testing (kept as they are, ADR-118): caravan cost (ADR-054); the difficulty's starting resources (ADR-063, ADR-225);
 Stewardship and governor percentages (ADR-063); siege Ballistics (ADR-063); zone guard and garrison powers, `GuardPicker` ranges (ADR-064);

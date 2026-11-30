@@ -14,6 +14,8 @@
 | [153](#adr-153-the-artifact-exchange-screen-adr-061-adr-070-2026-11-09) | The artifact exchange screen (ADR-061, ADR-070, 2026-11-09) | implemented |
 | [162](#adr-162-drag-and-drop-of-artifacts-on-the-hero-and-exchange-screens-adr-050-adr-153-2026-11-09) | Drag and drop of artifacts on the hero and exchange screens (ADR-050, ADR-153, 2026-11-09) | implemented |
 | [414](#adr-414-the-angelic-alliance-of-five-pieces-a-helm-and-a-breastplate-owner-adr-108-adr-121-2026-11-29) | The Angelic Alliance of five pieces: a helm and a breastplate (owner, ADR-108, ADR-121, 2026-11-29) | implemented |
+| [444](#adr-444-code-health-phase-3-every-change-of-a-heros-artifacts-ends-in-one-heroartifactschanged-adr-061-adr-432-2026-11-30) | Code health Phase 3: every change of a hero's artifacts ends in one HeroArtifactsChanged (ADR-061, ADR-432, 2026-11-30) | implemented |
+| [445](#adr-445-code-health-phase-3-a-heros-artifact-bonus-worked-out-when-read-kept-by-the-artifacts-version-adr-061-2026-11-30) | Code health Phase 3: a hero's artifact bonus worked out when read, kept by the artifacts' version (ADR-061, 2026-11-30) | implemented |
 
 
 ### ADR-061: Artifacts
@@ -206,3 +208,33 @@ relics are a content draft in [artifacts.md](../../docs/content/artifacts.md#ass
 - **Prompts**: the alliance's sheet in [artifact-icon-prompts.md](../../docs/content/prompts/artifact-icon-prompts.md) is 2 × 3: the
   five pieces and the joined relic, in the look of the first generated sheet (bright steel and white gold, white wings, deep blue
   enamel, a gold lion).
+
+### ADR-444: Code health Phase 3: every change of a hero's artifacts ends in one HeroArtifactsChanged (ADR-061, ADR-432, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 3 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md). No rule, save or map change.
+
+- Every path that changes what a hero wears or carries publishes its own events, then one `HeroArtifactsChanged` per hero that changed
+  (`ArtifactService.Announce`): a grant (pickups, chests, the sphinx, the Grail, a merchant, map events), a loss (an altar, a map event,
+  the Grail building), equip and unequip, a relic assembled or taken apart (carried too), a give, a transfer (both heroes), loot (the
+  winner, when it took anything), Pandora's box and a creature bank's extras (once for all their artifacts), an exchange's revert, a
+  carried campaign hero, the editor's artifacts. A full backpack changes nothing and publishes only `ArtifactBackpackFull`.
+- Views listen to that one event instead of lists of specific ones: the hero screen's sections (`HeroSection`), the HUD's hero card and
+  hero list (`HeroDisplayEvents`), both exchange screens, the spell book (which heard only equip and unequip) and the town screen's
+  growth. The notices (`ArtifactGained`) and the relic's status lines keep their own events.
+- **Checked**: `HeroArtifactsChangedTests` (25 paths: the heroes told are exactly those that changed, once each, nothing about a hero after
+  its event); the golden set identical.
+
+### ADR-445: Code health Phase 3: a hero's artifact bonus worked out when read, kept by the artifacts' version (ADR-061, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 3 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S6). No rule, save or map change; the LAN schema hash
+changes.
+
+- `Hero.Bonus` is worked out the first time it is read after a change and kept with `HeroArtifacts.Version`, which every `Wear`,
+  `RemoveWorn`, `AddToBackpack`, `RemoveFromBackpack` and `ReplaceWith` raises; the check is one compare. Its other inputs forget the kept
+  value when they change: the hero's `Definition`, `PreferredCreature` (the own town of the Crown of the Waning Eye's tie) and
+  `JoinedGame`, the game whose artifact catalog and roster it reads (set by `GameState.AddHero`; a hero of no game reads the shipped
+  catalog and has no own town). `GameState.RefreshArtifacts` and its 24 calls are gone; `Hero.Create` and an exchange's restore need none.
+- The LAN codec writes no `[NonSerialized]` field (the kept bonus, the version) and clears them when it copies a piece; a `GameState` field
+  is the reading game. A client works the bonus out from its own catalog, so a client with other artifact data would show other totals
+  (the schema hash covers fields, not content, as before).
+- Editor: setting a hero's type now updates its own town for the Crown's tie (it was refreshed only on the next artifact change).
+- **Checked**: the bonus equals a fresh computation after every path of ADR-444's test, after direct artifact changes, `Hero.Create`, an
+  identity change and a loaded save; the kept bonus never reaches the LAN JSON; the golden set identical.

@@ -15,6 +15,7 @@
 | [189](#adr-189-the-adventure-ai-trades-at-its-marketplace-adr-067-adr-059-roadmap-2026-11-16) | The adventure AI trades at its marketplace (ADR-067, ADR-059, roadmap, 2026-11-16) | accepted |
 | [206](#adr-206-the-ais-battle-estimates-play-battles-of-their-own-and-are-kept-from-turn-to-turn-adr-059-adr-106-2026-11-17) | The AI's battle estimates play battles of their own and are kept from turn to turn (ADR-059, ADR-106, 2026-11-17) | implemented |
 | [220](#adr-220-the-adventure-ai-is-a-coordinator-of-parts-with-tunable-weights-adr-059-adr-119-2026-11-19) | The adventure AI is a coordinator of parts, with tunable weights (ADR-059, ADR-119, 2026-11-19) | implemented |
+| [443](#adr-443-code-health-phase-3-one-passability-rule-for-routes-cost-maps-the-threat-map-and-the-explorer-adr-432-adr-436-2026-11-30) | Code health Phase 3: one passability rule for routes, cost maps, the threat map and the explorer (ADR-432, ADR-436, 2026-11-30) | implemented |
 
 
 ### ADR-059: The adventure AI
@@ -308,3 +309,26 @@ marketplaces; *(proposal)* marks the agent's numbers, for play-testing.
   `AiWeights.With("Name=value")` sets one by name, strictly (unknown name, bad value, NaN refused); the sim takes
   `--weight Name=value`, repeatable. Per-object values and the safety caps stay constants.
 - **Checked**: `AdventureAiPartsTests`; the sim digests are unchanged (no draw, loop or tie-break moved).
+
+### ADR-443: Code health Phase 3: one passability rule for routes, cost maps, the threat map and the explorer (ADR-432, ADR-436, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 3 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S4). The game's movement rule is unchanged (every
+route as before); the AI plays differently.
+
+- **The rule**: `Pathfinding/RouteRules`: `Passable` (terrain, blocked cells, border posts, Quest Guards and Gates, fog, heroes in the way),
+  `TargetKind` (a route's end: plain or an encounter), `StandsInTheWay`, `After` (walk on, guarded, visit, or a gate's jump) with
+  `WalksOver`, `TeleportExit` and `GuardEdge`. One mode, `RouteView`: `Owner` (explored ground, only seen heroes block: the game's routes
+  and the explorer) or `Full` (all known: the editor's measure, the map analysis's scout, the threat map). `FindPath`, both cost maps,
+  `ThreatMap` and `TargetValuer.Explore` all ask it; the threat map's day of reach is `PathFinder.DayReach`, a cost-map flood while the hero
+  has movement left (a gate's jump is free), which also reaches a monster it could attack and any hero's tile.
+- **What converged**: the threat map passed neither the enemy's own and allied garrisons nor gates, and never reached a monster; it now
+  does, as the enemy's routes would. The explorer blocked on heroes its owner cannot see (a leak), stopped at harmless objects, walked on
+  from a gate exit a hero stood on or a guard watched, and counted a gate with no exit as a place to explore; it now follows the rule.
+- **A/B** (the 24 games of the golden set): 13 digests changed, 2 endings: 2v2-6 won by the same team on day 40 instead of 43, duel-5
+  unfinished at day 61 instead of Player 2's win on day 44. Over all: hero fights lost 9 → 4, players eliminated 15 → 13, the armies at
+  the end 6 % smaller (both ways per game). The AI judged a monster's danger at a tile no enemy "reached"; it now sees an enemy that could
+  come there. Generated maps, battles and the sim self-test identical; AI turn time as before (within noise).
+- **Left**: the threat map reads the enemy's real keys and quests (as ADR-432 accepted) and, in `Full`, gate exits and garrison owners
+  under the AI's fog: a small leak in an estimate. Its reach is kept until the object count changes, so a garrison flagged mid-turn leaves
+  it stale until the next turn. The editor's and generator's tile checks (`MapConnectivity`, `MapFairness`) and placements ask other
+  questions and keep their own.
+- **Checked**: `RouteRulesTests` (the cases the copies disagreed on, and each caller), `DayReach` against `FindPath` in `PathCostMapTests`.

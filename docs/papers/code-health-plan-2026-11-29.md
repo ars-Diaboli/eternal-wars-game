@@ -392,15 +392,25 @@ Every item keeps the digests, the sim self-test and the generated-map hashes; ch
     the frame). The fog still redoes every tile on a viewer change (it can differ anywhere).
 
 ### Phase 3: correctness and structure that change rules or events (1–2 weeks; an ADR each)
-- [ ] S2 owner changes: one step and one event. Fixes the garrison flag view and the editor's owner copies and check.
-- [ ] S4 one passability rule. It changes the AI's threat reach: sim A/B.
-- [ ] `ArtifactService.Remove` publishes one common event set; `HeroSection` listens to it.
-- [ ] S6 `Hero.Bonus` lazy behind a version stamp.
-- [ ] `EventBus` failure policy (keep dispatching and aggregate, or log what was dropped); `UndoHistory` moves its position only after
+- [x] S2 owner changes: one step and one event. Fixes the garrison flag view and the editor's owner copies and check.
+  - Done (ADR-442). `TownOwnerChanged` went too (its listeners filter on the kind); the editor checks a missing owner for all five kinds.
+    Open: a garrison changing hands reveals nothing around it, unlike the other kinds ([MAP-38](../../memory-bank/open-questions.md#map-38)).
+- [x] S4 one passability rule. It changes the AI's threat reach: sim A/B.
+  - Done (ADR-443). Routes as before; the threat map now passes own garrisons and gates and reaches monsters, the explorer no longer sees
+    hidden heroes. 13 of 24 A/B digests changed, 2 endings (a win 3 days earlier, a win that became unfinished); fewer heroes lost.
+- [x] `ArtifactService.Remove` publishes one common event set; `HeroSection` listens to it.
+  - Done (ADR-444) for every path that changes a hero's artifacts; the hero screen, HUD, hero list, exchange screens, spell book and town
+    growth listen to `HeroArtifactsChanged` only.
+- [x] S6 `Hero.Bonus` lazy behind a version stamp.
+  - Done (ADR-445). `RefreshArtifacts` and its 24 calls are gone; the hero reaches the catalogs through the game that took it in.
+- [x] `EventBus` failure policy (keep dispatching and aggregate, or log what was dropped); `UndoHistory` moves its position only after
       success.
-- [ ] Network: per-direction message lists, the listener cap, the client's shape errors, discovery caps.
-- [ ] Duplication: `EconomyService.Spend`, the guard helper, the `ArmyChanged` helper, `PlacementRules.Fits`, `MapFlood`,
+  - Done (ADR-446): keep dispatching and aggregate. A view failing on an undo step's events still leaves history and map apart.
+- [x] Network: per-direction message lists, the listener cap, the client's shape errors, discovery caps.
+  - Done (ADR-447). No wire change. Discovery answers private networks only (a LAN on public addresses types the address).
+- [x] Duplication: `EconomyService.Spend`, the guard helper, the `ArmyChanged` helper, `PlacementRules.Fits`, `MapFlood`,
       `PandorasBoxService` on the reward handlers.
+  - Done (ADR-448). `SceneryTurner.Check` and the hand-built `GarrisonChanged` events are left (not on the list).
 
 ### Phase 4: large classes (ongoing, one per PR)
 - [ ] **S1 AI target valuers per kind** (reopens part of ADR-166's closing choice; a new ADR). `TargetValuer.Targets` goes from
@@ -440,6 +450,17 @@ The two earlier reviews broke god classes up, and new ones grew in ten days of f
   remembered objects share after a hot-seat switch, the town's growth with the Legion pieces, the minimap's camera frame after a town
   or battle scene). Not yet run: a hot-seat switch keeping and reusing the objects both players know alike (`MapObjectsView`, by
   `KnownObject` equality). It is sound on reading, but no smoke scenario has two players who know the same objects; one should.
+- **Phase 3's review (ADR-442 to ADR-448).** No high-severity break. Fixed: with the bus going on past a failure, several views failing
+  on one event came out as one `AggregateException` that the LAN client's and the replay viewer's typed catches missed (another bus's
+  failures now count one by one, and both treat several alike failures as one); a dwelling's edit published its change before setting its
+  owner; the undo history's docs promised more than a view's failure allows. Left, by choice: a view that throws on an undo step's events
+  leaves the history one step off the map (ADR-446); discovery ignores overlays such as 100.64/10 and LANs on public addresses (ADR-447);
+  the threat map's `Full` view reads gate exits and garrison owners under the AI's fog, and its reach goes stale when a garrison changes
+  hands mid-turn (ADR-443); a LAN client works a hero's bonus out from its own artifact data (ADR-445); a malformed hero whose keys match
+  no field reads as an empty hero (well-formed nulls are not checked, ADR-447). Smoke: 37 scenarios against the commit before differ only
+  by rim shimmer, hover text and tooltips, animation timing, the seed field and the export path; `game-info-windows`, `game-hero-screen`
+  and `game-dwelling-caravan` fail on both sides (their scripts no longer find buttons; `game-info-windows` since before Phase 2). Not run:
+  a LAN game in Godot (the core's TCP games cover the codec, directions and discovery).
 - **Test time.** The suite takes 3 min 49 s for 3,815 tests. Time the slowest tests once; the generated-map and AI-game tests are the
   likely bulk.
 
