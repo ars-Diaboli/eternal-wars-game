@@ -42,22 +42,9 @@ public sealed class HeroEditor
             return EditResult.UnknownPlayer;
         }
 
-        if (!Scenario.Map.Contains(position))
-        {
-            return EditResult.OutOfBounds;
-        }
-
-        if (Scenario.HeroAt(position) is not null || (Scenario.ObjectCellAt(position) is { } cell && !MapValidator.IsOwnTownEntrance(cell, owner)))
-        {
-            return EditResult.Overlaps;
-        }
-
-        if (!Scenario.Terrains.IsPassable(Scenario.Map.GetTerrain(position)))
-        {
-            return EditResult.ImpassableTerrain;
-        }
-
-        return Scenario.HeroLimitReached(owner) ? EditResult.HeroLimit : EditResult.Ok;
+        return PlacementRules.FitsHero(Scenario, position, owner) is var fits and not EditResult.Ok ? fits
+            : Scenario.HeroLimitReached(owner) ? EditResult.HeroLimit
+            : EditResult.Ok;
     }
 
     /// <summary>Moves a hero to <paramref name="position"/> on its level, under placement's rules (<see cref="MapMover"/>).</summary>
