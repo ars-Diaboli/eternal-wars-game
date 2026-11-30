@@ -54,12 +54,31 @@ public static class GameSaves
     /// completely before the slots are rotated. <paramref name="generated"/> is how a random map was made (null for a hand-made map),
     /// <paramref name="campaign"/> the campaign the game is a map of (ADR-241; null for a single game).
     /// </summary>
-    public static void Autosave(string folder, MapDocument initialMap, GameSession session, GenerationInfo? generated = null, CampaignRecord? campaign = null)
+    public static void Autosave(string folder, MapDocument initialMap, GameSession session, GenerationInfo? generated = null, CampaignRecord? campaign = null) =>
+        WriteAutosave(folder, AutosaveSnapshot(initialMap, session, generated, campaign));
+
+    /// <summary>
+    /// The autosave of the session as it is now, as the bytes of its file (<see cref="Autosave"/>'s): taken on the game's thread, the only one that
+    /// reads the game, and written by <see cref="WriteAutosave"/> on any thread (<see cref="AutosaveWriter"/>, P27).
+    /// </summary>
+    public static byte[] AutosaveSnapshot(MapDocument initialMap, GameSession session, GenerationInfo? generated = null, CampaignRecord? campaign = null)
     {
+        using var bytes = new MemoryStream();
+        GameRecordSerializer.Write(GameReplay.Record(initialMap, session, "Autosave", generated, campaign), bytes);
+        return bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Writes an <see cref="AutosaveSnapshot"/> as <see cref="Autosave"/> does: the new save becomes the current slot and the one that was current
+    /// the previous slot, once the new one is completely written. Reads nothing of the game, so any thread may write it.
+    /// </summary>
+    public static void WriteAutosave(string folder, byte[] snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
         Directory.CreateDirectory(folder);
         var current = PathFor(folder, AutosaveCurrentName);
         var temp = current + ".tmp";
-        GameRecordSerializer.Save(GameReplay.Record(initialMap, session, "Autosave", generated, campaign), temp);
+        AtomicFile.Write(temp, stream => stream.Write(snapshot));
         if (File.Exists(current))
         {
             File.Move(current, PathFor(folder, AutosavePreviousName), overwrite: true);

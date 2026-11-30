@@ -45,30 +45,61 @@ internal static class NewGameChoices
         static ScenarioChoice FromFile(string file)
         {
             var (kind, width, height) = Describe(file);
-            return new(
-                Path.GetFileName(file), options => MapConverter.ToGameState(MapSerializer.Load(file), GameContent.All, options), kind, width, height);
+            GameState Create(GameOptions options) => MapConverter.ToGameState(MapSerializer.Load(file), GameContent.All, options);
+            return new(Path.GetFileName(file), Create, kind, width, height, () => Previews.Of(file, () => Create(GameOptions.Default)));
         }
 
-        // A built-in scenario goes through the map format like a file, so it starts the way a saved copy of it would. Its size is read once, for
-        // sorting and filtering the list (ADR-204).
+        // A built-in scenario goes through the map format like a file, so it starts the way a saved copy of it would. Its size is read once a run,
+        // for sorting and filtering the list (ADR-204), and its preview once it is first chosen (P27).
         static ScenarioChoice Built(string name, Func<ContentCatalogs, GameState> create, MapKind kind)
         {
-            var map = create(GameContent.All).Map;
-            return new(
-                name, options => MapConverter.ToGameState(MapConverter.ToDocument(create(GameContent.All)), GameContent.All, options), kind, map.Width,
-                map.Height);
+            var (width, height) = BuiltSizes.TryGetValue(name, out var size) ? size : BuiltSizes[name] = SizeOf(create(GameContent.All).Map);
+            GameState Create(GameOptions options) =>
+                MapConverter.ToGameState(MapConverter.ToDocument(create(GameContent.All)), GameContent.All, options);
+            return new(name, Create, kind, width, height, () => Previews.Of(BuiltInKey + name, () => Create(GameOptions.Default)));
+        }
+
+        static (int, int) SizeOf(EternalWars.Core.Domain.Map.AdventureMap map) => (map.Width, map.Height);
+    }
+
+    /// <summary>The built-in scenarios' sizes, worked out once a run: the content they are built from does not change while the game runs.</summary>
+    private static readonly Dictionary<string, (int Width, int Height)> BuiltSizes = [];
+
+    /// <summary>The previews' key of a built-in scenario: no file path starts with it.</summary>
+    private const string BuiltInKey = "built-in:";
+
+    /// <summary>
+    /// The previews of the maps chosen on the new-game screen (P27), kept for the run so choosing a map again does not build its game again: a
+    /// map file's by its path, until the file is written again; a built-in scenario's by its name.
+    /// </summary>
+    private static class Previews
+    {
+        private static readonly Dictionary<string, (DateTime Written, MapPreview Preview)> Kept = [];
+
+        public static MapPreview Of(string key, Func<GameState> build)
+        {
+            var written = key.StartsWith(BuiltInKey, StringComparison.Ordinal) ? DateTime.MinValue : File.GetLastWriteTimeUtc(key);
+            if (Kept.TryGetValue(key, out var kept) && kept.Written == written)
+            {
+                return kept.Preview;
+            }
+
+            var preview = MapPreview.Of(build());
+            Kept[key] = (written, preview);
+            return preview;
         }
     }
 
     /// <summary>
-    /// The tab and size of a map file; one that does not load is listed with the scenarios, of unknown size, where choosing it says why.
+    /// The tab and size of a map file, read from its top-level fields without loading the map (P27); one that does not read is listed with the
+    /// scenarios, of unknown size, where choosing it says why.
     /// </summary>
     private static (MapKind Kind, int Width, int Height) Describe(string file)
     {
         try
         {
-            var state = MapConverter.ToGameState(MapSerializer.Load(file), GameContent.All, GameOptions.Default);
-            return (MapKinds.Of(state), state.Map.Width, state.Map.Height);
+            var summary = MapFileSummary.Read(file, GameContent.All);
+            return (summary.Kind, summary.Width, summary.Height);
         }
         catch (Exception e) when (e is FormatException or IOException or InvalidOperationException or System.Text.Json.JsonException)
         {

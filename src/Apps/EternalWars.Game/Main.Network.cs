@@ -176,7 +176,10 @@ public partial class Main
         _host.SessionReplaced += session => BeginGame(session, _initialMap, resume: true); // a simultaneous day played again (ADR-197)
     }
 
-    /// <summary>Connects to the host at <paramref name="address"/> (<c>name</c> or <c>name:port</c>), joins its lobby or its game.</summary>
+    /// <summary>
+    /// Connects to the host at <paramref name="address"/> (<c>name</c> or <c>name:port</c>), joins its lobby or its game. The connection is made
+    /// on a task (P27): the lobby screen says it is joining meanwhile, and <see cref="FinishJoin"/> takes the link in a later frame.
+    /// </summary>
     private void JoinGame(string address)
     {
         StopNetwork(keep: null);
@@ -186,17 +189,40 @@ public partial class Main
         screen.BackRequested += ShowMultiplayer;
 
         var (hostName, port) = LanAddress.Parse(address);
-        TcpConnection connection;
-        try
+        var cancel = new CancellationTokenSource();
+        _connecting = new PendingJoin(TcpConnection.ConnectAsync(hostName, port, TimeSpan.FromSeconds(5), cancel.Token), cancel, screen, hostName, port);
+        screen.ShowMessage($"Joining the game at {hostName}:{port}…");
+    }
+
+    /// <summary>A connection to a host being made (<see cref="JoinGame"/>), for the lobby screen it was asked from.</summary>
+    private sealed record PendingJoin(Task<TcpConnection> Connecting, CancellationTokenSource Cancel, LobbyScreen Screen, string HostName, int Port);
+
+    /// <summary>The connection <see cref="JoinGame"/> is making; null when none is.</summary>
+    private PendingJoin? _connecting;
+
+    /// <summary>Once a frame: a connection to a host that is made, or that failed, goes on to join, or says why on the lobby screen.</summary>
+    private void FinishJoin()
+    {
+        if (_connecting is not { Connecting.IsCompleted: true } pending)
         {
-            connection = TcpConnection.Connect(hostName, port, TimeSpan.FromSeconds(5));
-        }
-        catch (Exception e) when (e is SocketException or TimeoutException or ArgumentException)
-        {
-            screen.ShowMessage($"No game answered at {hostName}:{port}: {e.Message}");
             return;
         }
 
+        _connecting = null;
+        pending.Cancel.Dispose();
+        var (screen, hostName, port) = (pending.Screen, pending.HostName, pending.Port);
+        if (pending.Connecting.Exception?.InnerException is { } failure)
+        {
+            if (failure is not (SocketException or TimeoutException or ArgumentException))
+            {
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure); // as the connection on the game's thread threw it
+            }
+
+            screen.ShowMessage($"No game answered at {hostName}:{port}: {failure.Message}");
+            return;
+        }
+
+        var connection = pending.Connecting.Result;
         var client = new GameClient(connection, GameContent.All);
         _client = client;
         screen.SeatRequested += client.TakeSeat;
@@ -310,6 +336,7 @@ public partial class Main
     /// <summary>Once a frame: new connections, what the clients or the host have sent, the games on the network.</summary>
     private void PollNetwork(double delta)
     {
+        FinishJoin();
         while (_listener is not null && _listener.TryAccept(out var connection))
         {
             LanAccept.Route(connection, _lobby, _host);
@@ -349,6 +376,7 @@ public partial class Main
     /// </summary>
     private void StopNetwork(GameSession? keep, bool listening = false)
     {
+        CancelJoin();
         if (_host is not null && _host.Session != keep)
         {
             _host.Dispose();
@@ -374,6 +402,36 @@ public partial class Main
             _listener?.Dispose();
             _listener = null;
         }
+    }
+
+    /// <summary>
+    /// The player went back (or elsewhere) while <see cref="JoinGame"/> was connecting: the connection is cancelled, and a link made anyway, just
+    /// before the cancel, is closed when it comes.
+    /// </summary>
+    private void CancelJoin()
+    {
+        if (_connecting is not { } pending)
+        {
+            return;
+        }
+
+        _connecting = null;
+        pending.Cancel.Cancel();
+        pending.Connecting.ContinueWith(
+            static (connecting, cancel) =>
+            {
+                ((CancellationTokenSource)cancel!).Dispose();
+                if (connecting.IsCompletedSuccessfully)
+                {
+                    connecting.Result.Dispose();
+                }
+
+                _ = connecting.Exception; // observed: a failure after the player went back is nobody's news
+            },
+            pending.Cancel,
+            CancellationToken.None,
+            TaskContinuationOptions.None,
+            TaskScheduler.Default);
     }
 
     /// <summary>A LAN game's Enter: the chat line takes the keys.</summary>

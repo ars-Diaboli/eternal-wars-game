@@ -35,7 +35,7 @@ public partial class Main
     {
         var screen = new ReplayListScreen();
         ShowSetup(screen, back: ShowMainMenu);
-        screen.Bind(SaveItems(GameSaves.ListReplays(ProjectSettings.GlobalizePath(ReplaysFolder))), SaveItems(GameSaves.List(_saveFolder)));
+        screen.Bind(SaveItems(GameSaves.ListReplays(ProjectSettings.GlobalizePath(ReplaysFolder))), SaveItems(GameSaves.List(SettledSaveFolder())));
         screen.BackRequested += ShowMainMenu;
         screen.WatchRequested += path => Watch(path, screen);
     }
