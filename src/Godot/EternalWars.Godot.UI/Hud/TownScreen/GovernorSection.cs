@@ -27,7 +27,7 @@ internal sealed class GovernorSection(ITownSectionHost panel) : TownSection(pane
             Text = governor is null
                 ? "No governor: Stewardship does not apply."
                 : $"{governor.Name}: buildings -{StewardshipRules.BuildingDiscountPercent(level)} %, creatures -{StewardshipRules.CreatureDiscountPercent(level)} %",
-            CustomMinimumSize = new Vector2(UiTheme.TownRowWidth, 0),
+            CustomMinimumSize = UiSizes.Width(UiSizes.TownRowWidth),
         });
         if (governor is not null)
         {

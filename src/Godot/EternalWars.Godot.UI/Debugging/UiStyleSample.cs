@@ -112,7 +112,7 @@ public partial class UiStyleSample : Control
     private static ColorRect Line(bool vertical) => new()
     {
         Color = Divider,
-        CustomMinimumSize = vertical ? new Vector2(1, 0) : new Vector2(0, 1),
+        CustomMinimumSize = vertical ? UiSizes.Width(1) : UiSizes.Height(1),
         SizeFlagsVertical = vertical ? SizeFlags.ExpandFill : SizeFlags.ShrinkCenter,
     };
 
@@ -129,7 +129,7 @@ public partial class UiStyleSample : Control
 
     private static ProgressBar Bar(Color color, double value)
     {
-        var bar = new ProgressBar { Value = value, ShowPercentage = false, CustomMinimumSize = new Vector2(130, 9) };
+        var bar = new ProgressBar { Value = value, ShowPercentage = false, CustomMinimumSize = UiSizes.Size(130, 9) };
         var back = new StyleBoxFlat { BgColor = new Color(0.02f, 0.02f, 0.025f, 0.9f), BorderColor = new Color(0.25f, 0.25f, 0.27f) };
         back.SetBorderWidthAll(1);
         back.SetCornerRadiusAll(5);
@@ -143,7 +143,7 @@ public partial class UiStyleSample : Control
     private Control Heroes()
     {
         var panel = Framed(BevelKind.Panel, 16);
-        var column = new VBoxContainer { CustomMinimumSize = new Vector2(300, 0) };
+        var column = new VBoxContainer { CustomMinimumSize = UiSizes.Width(300) };
         column.AddThemeConstantOverride("separation", 10);
         panel.AddChild(column);
         column.AddChild(Title("Heroes"));
@@ -185,7 +185,7 @@ public partial class UiStyleSample : Control
         panel.AddChild(row);
         var map = Framed(BevelKind.Slot, 4);
         map.AddChild(Picture(GD.Load<Texture2D>(Background), 0));
-        map.CustomMinimumSize = new Vector2(280, 200);
+        map.CustomMinimumSize = UiSizes.Size(280, 200);
         row.AddChild(map);
         var buttons = new VBoxContainer();
         buttons.AddThemeConstantOverride("separation", 10);
@@ -199,7 +199,7 @@ public partial class UiStyleSample : Control
     private Control Towns()
     {
         var panel = Framed(BevelKind.Panel, 14);
-        var column = new VBoxContainer { CustomMinimumSize = new Vector2(300, 0) };
+        var column = new VBoxContainer { CustomMinimumSize = UiSizes.Width(300) };
         column.AddThemeConstantOverride("separation", 8);
         panel.AddChild(column);
         column.AddChild(Title("Towns", 22));
@@ -270,7 +270,7 @@ public partial class UiStyleSample : Control
     private Control Sliders()
     {
         var panel = Framed(BevelKind.Panel, 14);
-        var column = new VBoxContainer { CustomMinimumSize = new Vector2(300, 0) };
+        var column = new VBoxContainer { CustomMinimumSize = UiSizes.Width(300) };
         column.AddThemeConstantOverride("separation", 4);
         panel.AddChild(column);
         column.AddChild(Title(Fill switch { "black" => "Rim · black fill", "clear" => "Rim · black, 60 % clear", _ => "Rim · gradient fill" }, 20));

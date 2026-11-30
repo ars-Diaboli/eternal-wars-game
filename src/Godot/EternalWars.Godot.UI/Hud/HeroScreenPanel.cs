@@ -48,7 +48,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
     private readonly HBoxContainer _heroStrip = new();
     private readonly TabContainer _tabs = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private readonly Label _biography = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
     private GameSession _session = null!;
     private HeroId? _hero;
 
@@ -360,7 +360,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
 
         var card = Frame(_card.Card);
-        card.CustomMinimumSize = new Vector2(380, 0);
+        card.CustomMinimumSize = UiSizes.Width(380);
         columns.AddChild(card);
 
         var doll = new VBoxContainer();
@@ -369,7 +369,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         doll.AddChild(_gear.Doll);
         _gear.Relics.AddThemeConstantOverride("separation", UiSpacing.Cell);
         _gear.Relics.SizeFlagsHorizontal = SizeFlags.ShrinkCenter; // under the figure, as wide as a long relic's line
-        _gear.Relics.CustomMinimumSize = new Vector2(340, 0);
+        _gear.Relics.CustomMinimumSize = UiSizes.Width(340);
         doll.AddChild(_gear.Relics);
         _gear.TakeOffAll.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         doll.AddChild(_gear.TakeOffAll);
@@ -387,7 +387,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         _tabs.AddChild(Scrolled("Biography", _biography));
         _tabs.GetTabBar().TooltipText = $"Skills, spells and biography ({HeroScreenKeys.Hint(HeroKey.NextTab)})";
         var right = Frame(_tabs);
-        right.CustomMinimumSize = new Vector2(480, 0);
+        right.CustomMinimumSize = UiSizes.Width(480);
         columns.AddChild(right);
         return columns;
     }

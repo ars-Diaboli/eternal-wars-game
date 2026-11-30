@@ -16,7 +16,7 @@ public partial class RumoursPanel : VBoxContainer
     {
         PlaceholderText = "One rumour a line, for example:\nThey say the old bridge is guarded by something that does not sleep.",
         WrapMode = TextEdit.LineWrappingMode.Boundary,
-        CustomMinimumSize = new Vector2(0, 320),
+        CustomMinimumSize = UiSizes.Height(320),
         SizeFlagsVertical = SizeFlags.ExpandFill,
     };
 

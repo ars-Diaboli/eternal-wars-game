@@ -19,7 +19,7 @@ public partial class BattleSpellBookWindow : PanelContainer
 {
     private readonly Label _title = new();
     private readonly VBoxContainer _body = new();
-    private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(620, 0) };
+    private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = UiSizes.Width(620) };
     private GameSession _session = null!;
     private string? _shown;
 

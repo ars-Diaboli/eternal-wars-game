@@ -47,7 +47,7 @@ internal sealed class CaravanSection(ITownSectionHost panel) : TownSection(panel
             row.AddChild(new Label
             {
                 Text = $"{creature.Name} dwelling at {dwelling.Position.X},{dwelling.Position.Y}: {available} waiting, {(route is null ? "no route" : $"{route.Days} day(s) away")}",
-                CustomMinimumSize = new Vector2(UiTheme.TownRowWidth, 0),
+                CustomMinimumSize = UiSizes.Width(UiSizes.TownRowWidth),
             });
             var hire = new Button
             {
@@ -70,7 +70,7 @@ internal sealed class CaravanSection(ITownSectionHost panel) : TownSection(panel
             {
                 Text = $"{provider.Definition.Name} at {provider.Position.X},{provider.Position.Y}: {ResourceProviderRules.Describe(provider.Stored)}, "
                        + (route is null ? "no route" : $"{route.Days} day(s) away"),
-                CustomMinimumSize = new Vector2(UiTheme.TownRowWidth, 0),
+                CustomMinimumSize = UiSizes.Width(UiSizes.TownRowWidth),
             });
             var fetch = new Button
             {

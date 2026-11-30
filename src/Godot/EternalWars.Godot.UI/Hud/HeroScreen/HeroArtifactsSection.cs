@@ -45,7 +45,7 @@ internal sealed class HeroArtifactsSection(IHeroSectionHost panel) : HeroSection
                     Text = $"{slot}: {artifact?.Name ?? (blocker is null ? "—" : $"(held by {blocker})")}",
                     TooltipText = artifact is null ? "" : ArtifactText(artifact),
                     Disabled = artifact is null,
-                    CustomMinimumSize = new Vector2(UiTheme.DollSlotWidth, 0),
+                    CustomMinimumSize = UiSizes.Width(UiSizes.DollSlotWidth),
                     ClipText = true,
                 };
                 if (artifact is not null)

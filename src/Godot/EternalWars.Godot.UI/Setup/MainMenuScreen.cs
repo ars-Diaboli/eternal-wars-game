@@ -40,7 +40,7 @@ public partial class MainMenuScreen : PanelContainer
     public MainMenuScreen()
     {
         this.UseMenuPanel();
-        var rows = new VBoxContainer { CustomMinimumSize = new Vector2(320, 0) };
+        var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(320) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
         var title = new Label { Text = "Eternal Wars", HorizontalAlignment = HorizontalAlignment.Center };

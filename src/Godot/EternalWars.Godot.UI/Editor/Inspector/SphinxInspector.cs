@@ -25,10 +25,10 @@ internal sealed class SphinxInspector : InspectorSection<Sphinx>
         {
             var row = new HBoxContainer();
             form.Box.AddChild(row);
-            row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(UiTheme.InspectorFieldLabelWidth, 0) });
+            row.AddChild(new Label { Text = label, CustomMinimumSize = UiSizes.Width(UiSizes.InspectorFieldLabelWidth) });
             var edit = new LineEdit
             {
-                Text = value, CustomMinimumSize = new Vector2(UiTheme.InspectorFieldWidth, 0), PlaceholderText = shared.Differs ? InspectorForm.Differs : hint,
+                Text = value, CustomMinimumSize = UiSizes.Width(UiSizes.InspectorFieldWidth), PlaceholderText = shared.Differs ? InspectorForm.Differs : hint,
                 Editable = riddle is not null,
             };
             row.AddChild(edit);

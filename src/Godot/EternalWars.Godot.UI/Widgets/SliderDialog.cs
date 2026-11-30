@@ -52,8 +52,8 @@ public partial class SliderDialog : CanvasLayer
     private readonly SliderRequest _request;
     private readonly Action<int, int> _confirmed;
     private int _choice;
-    private readonly HSlider _slider = new() { CustomMinimumSize = new Vector2(320, 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Step = 1 };
-    private readonly Label _count = new() { CustomMinimumSize = new Vector2(120, 0), HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly HSlider _slider = new() { CustomMinimumSize = UiSizes.Width(320), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Step = 1 };
+    private readonly Label _count = new() { CustomMinimumSize = UiSizes.Width(120), HorizontalAlignment = HorizontalAlignment.Center };
     private readonly SpinBox _typed = new() { Step = 1, Rounded = true, SelectAllOnFocus = true, TooltipText = "Type a number" };
     private readonly CostLabel _total = new();
     private readonly HBoxContainer _after = new();
@@ -178,7 +178,7 @@ public partial class SliderDialog : CanvasLayer
         {
             var group = new ButtonGroup();
             var options = new HBoxContainer();
-            options.AddChild(new Label { Text = _request.ChoiceCaption, ThemeTypeVariation = UiTheme.QuietLabel, CustomMinimumSize = new Vector2(130, 0) });
+            options.AddChild(new Label { Text = _request.ChoiceCaption, ThemeTypeVariation = UiTheme.QuietLabel, CustomMinimumSize = UiSizes.Width(UiSizes.SliderCaptionWidth) });
             for (var i = 0; i < choices.Count; i++)
             {
                 var index = i;
@@ -295,7 +295,7 @@ public partial class SliderDialog : CanvasLayer
     private static HBoxContainer Line(string caption, Control value)
     {
         var line = new HBoxContainer();
-        line.AddChild(new Label { Text = caption, ThemeTypeVariation = UiTheme.QuietLabel, CustomMinimumSize = new Vector2(130, 0) });
+        line.AddChild(new Label { Text = caption, ThemeTypeVariation = UiTheme.QuietLabel, CustomMinimumSize = UiSizes.Width(UiSizes.SliderCaptionWidth) });
         line.AddChild(value);
         return line;
     }

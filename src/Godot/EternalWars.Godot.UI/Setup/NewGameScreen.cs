@@ -92,7 +92,7 @@ public partial class NewGameScreen : PanelContainer
         _maps.Bind(choices, templates ?? [], mapList ?? MapListView.Default);
 
         this.UseMenuPanel();
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(Lan is null ? 1240 : 1120, 0) };
+        var box = new VBoxContainer { CustomMinimumSize = UiSizes.Width(Lan is null ? 1240 : 1120) };
         box.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(Lan is null ? box : WithChat(box));
         var heading = new Label { Text = Lan is null ? "New game" : "LAN game: you host", HorizontalAlignment = HorizontalAlignment.Center };
@@ -133,9 +133,9 @@ public partial class NewGameScreen : PanelContainer
     /// <summary>The tab's maps on the left; the chosen map's name, size, description, random map settings and players on the right.</summary>
     private HBoxContainer MapArea()
     {
-        var area = new HBoxContainer { CustomMinimumSize = new Vector2(0, 430) };
+        var area = new HBoxContainer { CustomMinimumSize = UiSizes.Height(430) };
         area.AddThemeConstantOverride("separation", UiSpacing.Section);
-        var listColumn = new VBoxContainer { CustomMinimumSize = new Vector2(Lan is null ? 300 : 200, 0) }; // the lobby's chat takes the room
+        var listColumn = new VBoxContainer { CustomMinimumSize = UiSizes.Width(Lan is null ? 300 : 200) }; // the lobby's chat takes the room
         listColumn.AddThemeConstantOverride("separation", UiSpacing.Row);
         listColumn.AddChild(_maps.Controls());
         var listScroll = new ScrollContainer

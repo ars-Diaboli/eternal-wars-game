@@ -17,7 +17,7 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class AdventureIntelPanel : PanelContainer
 {
     private readonly Label _title = new();
-    private readonly Label _body = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(560, 0) };
+    private readonly Label _body = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.WideMessageWidth) };
     private GameSession _session = null!;
 
     public void Bind(GameSession session)
@@ -30,7 +30,7 @@ public partial class AdventureIntelPanel : PanelContainer
         box.AddChild(header);
         header.AddChild(_title);
         header.AddCloseButton(() => Visible = false);
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(580, 420) };
+        var scroll = new ScrollContainer { CustomMinimumSize = UiSizes.Size(580, 420) };
         box.AddChild(scroll);
         scroll.AddChild(_body);
         Visible = false;

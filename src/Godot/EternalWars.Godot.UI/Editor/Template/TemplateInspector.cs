@@ -23,7 +23,7 @@ internal sealed partial class TemplateInspector : VBoxContainer
 
     public TemplateInspector()
     {
-        CustomMinimumSize = new Vector2(430, 0);
+        CustomMinimumSize = UiSizes.Width(430);
     }
 
     /// <summary>

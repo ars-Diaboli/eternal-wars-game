@@ -31,7 +31,7 @@ public partial class HeroPanel : PanelContainer, IHeroScreen, IHeroSectionHost
     private readonly AdventureSpellsSection _adventure;
     private readonly HeroArtifactsSection _artifacts;
     private readonly HeroSection[] _sections;
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(UiTheme.ScreenTextWidth, 0) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.ScreenTextWidth) };
     private GameSession _session = null!;
     private HeroId? _hero;
 

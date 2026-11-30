@@ -14,12 +14,12 @@ namespace EternalWars.Godot.UI.Editor;
 /// </summary>
 public partial class PlayTestWindow : Control
 {
-    private readonly SpinBox _day = new() { Name = "PlayTestDay", MinValue = 1, MaxValue = PlayTestArguments.MaxDay, Rounded = true, CustomMinimumSize = new Vector2(110, 0) };
+    private readonly SpinBox _day = new() { Name = "PlayTestDay", MinValue = 1, MaxValue = PlayTestArguments.MaxDay, Rounded = true, CustomMinimumSize = UiSizes.Width(UiSizes.NumberFieldWidth) };
     private readonly CheckBox _reveal = new() { Name = "PlayTestReveal", Text = "Reveal the map" };
     private readonly CheckBox _cheats = new() { Name = "PlayTestCheats", Text = "Cheat panel (resources, levels, creatures)" };
     private readonly CheckBox _othersOff = new() { Name = "PlayTestOthersOff", Text = "The other players do nothing (off)" };
-    private readonly Label _command = new() { Name = "PlayTestCommand", AutowrapMode = TextServer.AutowrapMode.Arbitrary, CustomMinimumSize = new Vector2(560, 0) };
-    private readonly Label _problem = new() { Name = "PlayTestProblem", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(560, 0) };
+    private readonly Label _command = new() { Name = "PlayTestCommand", AutowrapMode = TextServer.AutowrapMode.Arbitrary, CustomMinimumSize = UiSizes.Width(UiSizes.WideMessageWidth) };
+    private readonly Label _problem = new() { Name = "PlayTestProblem", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.WideMessageWidth) };
     private readonly List<(CheckBox Box, PlayerId Player)> _players = [];
     private readonly List<(CheckBox Box, MapPosition? Start, PlayerId? Player)> _starts = [];
     private Button _test = null!;
@@ -191,7 +191,7 @@ public partial class PlayTestWindow : Control
 
     private static Button Button(Container parent, string text, Action pressed)
     {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(110, 0) };
+        var button = new Button { Text = text, CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         button.Pressed += pressed;
         parent.AddChild(button);
         return button;

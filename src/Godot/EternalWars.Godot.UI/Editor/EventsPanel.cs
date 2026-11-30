@@ -123,7 +123,7 @@ public partial class EventsPanel : ScrollContainer
     private void ShowList(MapEventSet set)
     {
         Heading("Events (they run in this order)");
-        var list = new ItemList { CustomMinimumSize = new Vector2(0, 120), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var list = new ItemList { CustomMinimumSize = UiSizes.Height(120), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _box.AddChild(list);
         foreach (var definition in set.Events)
         {
@@ -193,7 +193,7 @@ public partial class EventsPanel : ScrollContainer
         Heading($"{definition.Kind} event '{name}'");
         var row = Row();
         row.AddChild(new Label { Text = "Name" });
-        var rename = new LineEdit { Text = name, CustomMinimumSize = new Vector2(180, 0) };
+        var rename = new LineEdit { Text = name, CustomMinimumSize = UiSizes.Width(UiSizes.EventNameWidth) };
         rename.TextSubmitted += text =>
         {
             text = text.Trim();
@@ -314,7 +314,7 @@ public partial class EventsPanel : ScrollContainer
 
     private void ShowTree(MapEventDefinition definition)
     {
-        var tree = new Tree { HideRoot = true, CustomMinimumSize = new Vector2(0, 220), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var tree = new Tree { HideRoot = true, CustomMinimumSize = UiSizes.Height(220), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _box.AddChild(tree);
         var root = tree.CreateItem();
         var names = MapEventTreeEdit.ListNames(definition);
@@ -433,7 +433,7 @@ public partial class EventsPanel : ScrollContainer
 
     private void ShowNodeEditor(MapEventDefinition definition)
     {
-        _text = new TextEdit { CustomMinimumSize = new Vector2(0, 170), WrapMode = TextEdit.LineWrappingMode.Boundary, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _text = new TextEdit { CustomMinimumSize = UiSizes.Height(170), WrapMode = TextEdit.LineWrappingMode.Boundary, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _box.AddChild(_text);
         var row = Row();
         Button(row, "Apply", () => ApplyText(definition));
@@ -494,7 +494,7 @@ public partial class EventsPanel : ScrollContainer
         foreach (var (name, value) in set.Variables.OrderBy(v => v.Key, StringComparer.Ordinal))
         {
             var row = Row();
-            row.AddChild(new Label { Text = name, CustomMinimumSize = new Vector2(160, 0) });
+            row.AddChild(new Label { Text = name, CustomMinimumSize = UiSizes.Width(UiSizes.EventVariableWidth) });
             var spin = row.AddSpin(null, value, int.MinValue / 2, int.MaxValue / 2);
             spin.ValueChanged += v => _editor.MapEvents.SetVariable(name, (int)v);
             var kept = new CheckBox { Text = "Kept", ButtonPressed = set.IsKept(name), TooltipText = "Kept for the next map: a campaign carries its value at the end of this map on." };
@@ -507,7 +507,7 @@ public partial class EventsPanel : ScrollContainer
         }
 
         var add = Row();
-        var newName = new LineEdit { PlaceholderText = "new variable", CustomMinimumSize = new Vector2(160, 0) };
+        var newName = new LineEdit { PlaceholderText = "new variable", CustomMinimumSize = UiSizes.Width(UiSizes.EventVariableWidth) };
         add.AddChild(newName);
         var start = add.AddSpin(null, 0, int.MinValue / 2, int.MaxValue / 2);
         Button(add, "Add", () => _editor.MapEvents.SetVariable(newName.Text, (int)start.Value));
@@ -528,13 +528,13 @@ public partial class EventsPanel : ScrollContainer
         });
         var row = Row();
         row.AddChild(new Label { Text = "Name" });
-        var name = new LineEdit { Text = _editor.MapEvents.UnusedName(form), CustomMinimumSize = new Vector2(180, 0) };
+        var name = new LineEdit { Text = _editor.MapEvents.UnusedName(form), CustomMinimumSize = UiSizes.Width(UiSizes.EventNameWidth) };
         row.AddChild(name);
 
         var message = new TextEdit
         {
             PlaceholderText = form == "quest" ? "What the quest asks (its proposal)" : "Message (empty: none; the rewards are given anyway)",
-            CustomMinimumSize = new Vector2(0, 60),
+            CustomMinimumSize = UiSizes.Height(60),
             WrapMode = TextEdit.LineWrappingMode.Boundary,
         };
         _box.AddChild(message);
@@ -607,7 +607,7 @@ public partial class EventsPanel : ScrollContainer
             ask.AddChild(new Label { Text = "Asks" });
             questKind = ask.AddOptions(questKinds);
             amount = ask.AddSpin(null, 5, 0, 999_999);
-            questId = new LineEdit { PlaceholderText = "id or name", CustomMinimumSize = new Vector2(150, 0) };
+            questId = new LineEdit { PlaceholderText = "id or name", CustomMinimumSize = UiSizes.Width(UiSizes.FormPickerWidth) };
             ask.AddChild(questId);
         }
 

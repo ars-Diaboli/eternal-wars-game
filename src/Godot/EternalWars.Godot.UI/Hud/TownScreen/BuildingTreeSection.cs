@@ -34,7 +34,7 @@ internal sealed class BuildingTreeSection(ITownSectionHost panel) : TownSection(
         foreach (var column in BuildingTree.For(state, town).GroupBy(n => n.Depth))
         {
             step++;
-            var box = new VBoxContainer { CustomMinimumSize = new Vector2(UiTheme.BuildingColumnWidth, 0) };
+            var box = new VBoxContainer { CustomMinimumSize = UiSizes.Width(UiSizes.BuildingColumnWidth) };
             box.AddChild(new Label { Text = column.Key == 0 ? "Needs nothing" : $"Then ({step})", Modulate = UiTheme.TextQuiet });
             Buildings.AddChild(box);
             foreach (var node in column)

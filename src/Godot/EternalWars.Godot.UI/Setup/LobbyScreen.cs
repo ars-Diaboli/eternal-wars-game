@@ -25,7 +25,7 @@ public sealed record LobbyView(string Game, IReadOnlyList<string> Settings, IRea
 /// </summary>
 public partial class LobbyScreen : PanelContainer
 {
-    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(480, 0) };
+    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(480) };
     private readonly Label _game = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Label _settings = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly GridContainer _seats = new() { Columns = 4 };
@@ -38,7 +38,7 @@ public partial class LobbyScreen : PanelContainer
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
         AddChild(columns);
 
-        var rows = new VBoxContainer { CustomMinimumSize = new Vector2(480, 0) };
+        var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(480) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(rows);
         rows.AddChild(new Label { Text = "LAN game", HorizontalAlignment = HorizontalAlignment.Center });
@@ -52,7 +52,7 @@ public partial class LobbyScreen : PanelContainer
         leave.Pressed += () => BackRequested?.Invoke();
         rows.AddChild(Screens.ButtonRow(leave));
 
-        Chat.CustomMinimumSize = new Vector2(320, 360);
+        Chat.CustomMinimumSize = UiSizes.Size(320, 360);
         columns.AddChild(Chat);
         Chat.StartWriting();
     }

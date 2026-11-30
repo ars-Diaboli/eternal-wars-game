@@ -28,14 +28,14 @@ public partial class GeneratePanel : VBoxContainer
     private const string Random = "Random";
 
     private readonly OptionButton _template = new();
-    private readonly Label _description = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(440, 0) };
+    private readonly Label _description = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.GenerateTextWidth) };
     private readonly OptionButton _size = new();
-    private readonly LineEdit _seed = new() { CustomMinimumSize = new Vector2(220, 0) };
+    private readonly LineEdit _seed = new() { CustomMinimumSize = UiSizes.Width(UiSizes.SeedFieldWidth) };
     private readonly SpinBox _players = new() { MinValue = 1, MaxValue = 8, Step = 1 };
-    private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = 8, Step = 1, Prefix = "at most", Suffix = "heroes per player", CustomMinimumSize = new Vector2(260, 0) };
+    private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = 8, Step = 1, Prefix = "at most", Suffix = "heroes per player", CustomMinimumSize = UiSizes.Width(260) };
     private readonly OptionButton _monsters = new() { TooltipText = "The map's monster strength (as in HoMM3): weak halves every guard, strong makes it half as strong again." };
     private readonly GridContainer _towns = new() { Columns = 2 };
-    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(440, 0) };
+    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.GenerateTextWidth) };
     private readonly List<OptionButton> _townChoices = [];
     private IReadOnlyList<GeneratorTemplate> _templates = [];
     private Func<GenerateRequest, string?> _generate = _ => null;
@@ -51,7 +51,7 @@ public partial class GeneratePanel : VBoxContainer
     {
         _templates = templates;
         _generate = generate;
-        AddChild(new Label { Text = "Generate a new map from a template. It replaces the open map (save it first).", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(440, 0) });
+        AddChild(new Label { Text = "Generate a new map from a template. It replaces the open map (save it first).", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.GenerateTextWidth) });
         foreach (var template in templates)
         {
             _template.AddItem(template.Name);
@@ -120,7 +120,7 @@ public partial class GeneratePanel : VBoxContainer
     private void Row(string label, params Control[] controls)
     {
         var row = new HBoxContainer();
-        row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(100, 0) });
+        row.AddChild(new Label { Text = label, CustomMinimumSize = UiSizes.Width(UiSizes.FormLabelWidth) });
         foreach (var control in controls)
         {
             row.AddChild(control);
@@ -168,7 +168,7 @@ public partial class GeneratePanel : VBoxContainer
         for (var slot = 0; slot < (int)_players.Value; slot++)
         {
             var computer = _humans is { } humans && slot < humans.Count && !humans[slot];
-            _towns.AddChild(new Label { Text = template.SlotNames[slot] + (computer ? " (computer)" : ""), CustomMinimumSize = new Vector2(100, 0) });
+            _towns.AddChild(new Label { Text = template.SlotNames[slot] + (computer ? " (computer)" : ""), CustomMinimumSize = UiSizes.Width(UiSizes.FormLabelWidth) });
             var town = new OptionButton();
             town.AddItem(Random);
             foreach (var type in BuiltInMapObjects.PlayableTowns)

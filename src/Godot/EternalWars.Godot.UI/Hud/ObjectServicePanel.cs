@@ -24,7 +24,7 @@ public partial class ObjectServicePanel : PanelContainer
 {
     private readonly Label _title = new();
     private readonly VBoxContainer _rows = new();
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(380, 0) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(380) };
     private GameSession _session = null!;
     private MapObjectId? _object;
 
@@ -278,7 +278,7 @@ public partial class ObjectServicePanel : PanelContainer
         _rows.AddChild(new Label { Text = ObjectShopText.Tavern });
         if (TavernRules.Rumour(state, player.Id) is { } rumour)
         {
-            _rows.AddChild(new Label { Text = ObjectShopText.Rumour(rumour), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(UiTheme.ScreenTextWidth, 0) });
+            _rows.AddChild(new Label { Text = ObjectShopText.Rumour(rumour), AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.ScreenTextWidth) });
         }
 
         foreach (var offer in MapTavernRules.Offers(state, tavern))

@@ -28,7 +28,7 @@ public partial class HandOverPanel : Control
 
     private readonly Label _text = new()
     {
-        HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0),
+        HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth),
     };
 
     private readonly Button _start = new();

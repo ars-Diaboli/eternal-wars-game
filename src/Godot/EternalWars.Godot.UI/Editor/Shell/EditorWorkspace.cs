@@ -251,7 +251,7 @@ public partial class EditorWorkspace : Control
             VerticalIconAlignment = VerticalAlignment.Top,
             ClipText = true,
             TextOverrunBehavior = TextServer.OverrunBehavior.TrimChar,
-            CustomMinimumSize = new Vector2(SideBarWidth, 44),
+            CustomMinimumSize = UiSizes.Size(SideBarWidth, 44),
             TooltipText = $"{title}: show it, or hide it when it shows",
         };
         button.AddThemeFontSizeOverride("font_size", UiFonts.TinySize);
@@ -427,7 +427,7 @@ public partial class EditorWorkspace : Control
         var panel = Opaque(new PanelContainer
         {
             Name = region.ToString(),
-            CustomMinimumSize = horizontal ? new Vector2(160, 0) : new Vector2(0, 80),
+            CustomMinimumSize = horizontal ? UiSizes.Width(160) : UiSizes.Height(80),
         });
         var column = new VBoxContainer { Name = "Column" };
         column.AddThemeConstantOverride("separation", 0);
@@ -435,7 +435,7 @@ public partial class EditorWorkspace : Control
 
         // One panel at a time under its header (the side bars pick it), so no tab bar.
         var header = new HBoxContainer { Name = "Header" };
-        var icon = new TextureRect { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(24, 0) };
+        var icon = new TextureRect { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = UiSizes.Width(24) };
         var title = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
         var hide = new Button
         {

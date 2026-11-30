@@ -16,7 +16,7 @@ internal sealed class SignPostInspector : InspectorSection<SignPost>
     {
         var row = new HBoxContainer();
         form.In(InspectorPart.Messages).AddChild(row);
-        form.Text(row, "Message", ObjectProperties.SignMessage, signs, "What the sign says", UiTheme.InspectorTextWidth);
+        form.Text(row, "Message", ObjectProperties.SignMessage, signs, "What the sign says", UiSizes.InspectorTextWidth);
     }
 }
 
@@ -202,7 +202,7 @@ internal sealed class CombatPlaceInspector : InspectorSection<CombatPlace>
                    + $"{place.AttackCell}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end "
                    + $"of day 1 makes its owner the defender.{(form.Scenario.Rules.Arena ? "" : " The map is not an arena yet (conditions tab).")}",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            CustomMinimumSize = new Vector2(UiTheme.InspectorNoteWidth, 0),
+            CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNoteWidth),
         });
     }
 }

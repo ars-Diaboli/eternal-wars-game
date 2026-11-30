@@ -15,7 +15,7 @@ public sealed record PausedColour(PlayerId Id, string Colour);
 /// </summary>
 public partial class PausePanel : PanelContainer
 {
-    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0) };
+    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly HBoxContainer _buttons = new() { Alignment = BoxContainer.AlignmentMode.Center };
 
     public PausePanel()

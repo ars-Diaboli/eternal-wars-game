@@ -72,7 +72,7 @@ public partial class TownScreenPanel
             var shelf = new PanelContainer { ThemeTypeVariation = UiTheme.TilePanel };
             var row = new HBoxContainer();
             shelf.AddChild(row);
-            row.AddChild(new Label { Text = $"Level {level}", CustomMinimumSize = new Vector2(90, 0), VerticalAlignment = VerticalAlignment.Center });
+            row.AddChild(new Label { Text = $"Level {level}", CustomMinimumSize = UiSizes.Width(UiSizes.TownLevelLabelWidth), VerticalAlignment = VerticalAlignment.Center });
             if (level > guild)
             {
                 shelf.Modulate = UiTheme.DimmedLocked;
@@ -108,7 +108,7 @@ public partial class TownScreenPanel
             return new Label { Text = id.Value };
         }
 
-        var slot = new PanelContainer { CustomMinimumSize = new Vector2(150, 0) };
+        var slot = new PanelContainer { CustomMinimumSize = UiSizes.Width(150) };
         if (school is { } colour)
         {
             slot.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, tint: colour, flat: UiTheme.Box(UiTheme.ButtonFace, colour, 4, 2))); // the school's colour on the rim
@@ -171,8 +171,8 @@ public partial class TownScreenPanel
         {
             var level = PrimalFury.LevelOf(warcry);
             var row = new HBoxContainer();
-            row.AddChild(new Label { Text = $"Level {level}", CustomMinimumSize = new Vector2(90, 0) });
-            row.AddChild(new Label { Text = warcry.ToString(), CustomMinimumSize = new Vector2(160, 0) });
+            row.AddChild(new Label { Text = $"Level {level}", CustomMinimumSize = UiSizes.Width(UiSizes.TownLevelLabelWidth) });
+            row.AddChild(new Label { Text = warcry.ToString(), CustomMinimumSize = UiSizes.Width(160) });
             if (level > lodge)
             {
                 row.Modulate = UiTheme.DimmedLocked;
@@ -263,7 +263,7 @@ public partial class TownScreenPanel
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap * 3);
         columns.AddChild(ResourceColumn("You give", true));
-        var middle = new VBoxContainer { CustomMinimumSize = new Vector2(360, 0) };
+        var middle = new VBoxContainer { CustomMinimumSize = UiSizes.Width(360) };
         columns.AddChild(middle);
         columns.AddChild(ResourceColumn("You get", false));
         body.AddChild(columns);
@@ -273,7 +273,7 @@ public partial class TownScreenPanel
         if (trade.Max > 0)
         {
             _amount = Math.Clamp(_amount, 1, trade.Max);
-            var slider = new HSlider { MinValue = 1, MaxValue = trade.Max, Step = 1, Value = _amount, CustomMinimumSize = new Vector2(240, 0) };
+            var slider = new HSlider { MinValue = 1, MaxValue = trade.Max, Step = 1, Value = _amount, CustomMinimumSize = UiSizes.Width(240) };
             var amounts = new Label { HorizontalAlignment = HorizontalAlignment.Center };
             void Show() => amounts.Text = trade.Describe(_amount);
             slider.ValueChanged += v =>
@@ -405,7 +405,7 @@ public partial class TownScreenPanel
         foreach (var resource in Enum.GetValues<ResourceType>())
         {
             row.AddChild(ResourceIcons.Badge(resource));
-            var spin = new SpinBox { MinValue = 0, MaxValue = Math.Max(0, Treasury[resource]), Step = 1, CustomMinimumSize = new Vector2(90, 0), TooltipText = resource.ToString() };
+            var spin = new SpinBox { MinValue = 0, MaxValue = Math.Max(0, Treasury[resource]), Step = 1, CustomMinimumSize = UiSizes.Width(90), TooltipText = resource.ToString() };
             amounts[resource] = spin;
             row.AddChild(spin);
         }
@@ -445,7 +445,7 @@ public partial class TownScreenPanel
         {
             var kind = WarMachines.KindOf(slot, hero is null ? town.TownType : ProgressionService.TownOf(state, hero));
             var machine = WarMachines.Definition(kind);
-            var card = new PanelContainer { ThemeTypeVariation = UiTheme.TilePanel, CustomMinimumSize = new Vector2(240, 0) };
+            var card = new PanelContainer { ThemeTypeVariation = UiTheme.TilePanel, CustomMinimumSize = UiSizes.Width(240) };
             var box = new VBoxContainer();
             card.AddChild(box);
             if (HeroIcons.Machine(kind, 96) is { } icon)

@@ -64,7 +64,7 @@ public partial class TemplateEditorPanel : PanelContainer
         // Under the graph: the live issues, and the template's undo history (EDIT-2: the bottom region's History is the map's).
         var under = new VBoxContainer();
         left.AddChild(under);
-        var below = new TabContainer { CustomMinimumSize = new Vector2(0, 120), SizeFlagsVertical = SizeFlags.ExpandFill };
+        var below = new TabContainer { CustomMinimumSize = UiSizes.Height(120), SizeFlagsVertical = SizeFlags.ExpandFill };
         under.AddChild(below);
         below.AddChild(_issues);
         below.WithTabIcon(0, UiIcon.Error);
@@ -72,7 +72,7 @@ public partial class TemplateEditorPanel : PanelContainer
         below.WithTabIcon(1, UiIcon.History);
         _history.Bind(session, "template");
         under.AddChild(_message);
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(450, 0) }.KeepBarRoom();
+        var scroll = new ScrollContainer { CustomMinimumSize = UiSizes.Width(450) }.KeepBarRoom();
         body.AddChild(scroll);
         scroll.AddChild(_inspector);
         _inspector.Bind(session, _graph, _edits, presets, Say, () => _replaced.Request(), _top.ShowSizes);

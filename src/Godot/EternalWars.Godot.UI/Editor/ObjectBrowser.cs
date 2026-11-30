@@ -121,7 +121,7 @@ public partial class ObjectBrowser : VBoxContainer
         title.AddChild(_favourite);
         text.AddChild(title);
         _detail.ThemeTypeVariation = UiTheme.QuietLabel;
-        _detail.CustomMinimumSize = new Vector2(100, 0);
+        _detail.CustomMinimumSize = UiSizes.Width(UiSizes.BrowserTextWidth);
         text.AddChild(_detail);
         AddChild(card);
         _favourite.WithIcon(UiIcons.Get(UiIcon.FavouriteOff, UiIcons.ButtonSize) ?? PlaceholderIcons.Of("Favourite"), UiIcons.ButtonSize);
@@ -444,7 +444,7 @@ public partial class ObjectBrowser : VBoxContainer
     {
         return new Label
         {
-            Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(100, 0), ThemeTypeVariation = UiTheme.QuietLabel,
+            Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.BrowserTextWidth), ThemeTypeVariation = UiTheme.QuietLabel,
         };
     }
 

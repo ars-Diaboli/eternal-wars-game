@@ -99,7 +99,7 @@ public partial class RarityMark : Control
     public RarityMark()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        CustomMinimumSize = new Vector2(14, 14);
+        CustomMinimumSize = UiSizes.Square(14);
     }
 
     /// <summary>The rarity shown; null shows nothing.</summary>

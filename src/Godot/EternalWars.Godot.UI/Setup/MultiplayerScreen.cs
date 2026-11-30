@@ -15,10 +15,10 @@ public sealed record LanGameListing(string Address, string Text, bool CanJoin);
 /// </summary>
 public partial class MultiplayerScreen : PanelContainer
 {
-    private readonly LineEdit _name = new() { CustomMinimumSize = new Vector2(260, 0), MaxLength = 24 };
+    private readonly LineEdit _name = new() { CustomMinimumSize = UiSizes.Width(UiSizes.NameFieldWidth), MaxLength = 24 };
     private readonly VBoxContainer _games = new();
-    private readonly LineEdit _address = new() { PlaceholderText = "192.168.1.20", CustomMinimumSize = new Vector2(260, 0) };
-    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0) };
+    private readonly LineEdit _address = new() { PlaceholderText = "192.168.1.20", CustomMinimumSize = UiSizes.Width(UiSizes.NameFieldWidth) };
+    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
 
     /// <summary>"Host a game", with the player's name.</summary>
     public event Action<string>? HostRequested;
@@ -35,7 +35,7 @@ public partial class MultiplayerScreen : PanelContainer
     public void Bind(string playerName)
     {
         this.UseMenuPanel();
-        var rows = new VBoxContainer { CustomMinimumSize = new Vector2(520, 0) };
+        var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(520) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
         rows.AddChild(new Label { Text = "Multiplayer (LAN)", HorizontalAlignment = HorizontalAlignment.Center });

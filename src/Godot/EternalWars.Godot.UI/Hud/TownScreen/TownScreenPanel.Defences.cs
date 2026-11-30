@@ -199,7 +199,7 @@ public partial class TownScreenPanel
             {
                 Text = $"{hero.Name}: {level} Stewardship, buildings −{StewardshipRules.BuildingDiscountPercent(level)} %, creatures −{StewardshipRules.CreatureDiscountPercent(level)} %"
                        + (elsewhere is null ? "" : $" (governs {elsewhere.Name})"),
-                CustomMinimumSize = new Vector2(640, 0),
+                CustomMinimumSize = UiSizes.Width(640),
             });
             var refusal = StewardshipRules.CheckAppoint(state, town, hero);
             var appoint = new Button { Text = $"Appoint {hero.Name}", Disabled = refusal is not null, TooltipText = refusal ?? "" };

@@ -32,7 +32,7 @@ public partial class KingdomOverviewPanel : PanelContainer
         box.AddChild(header);
         header.AddChild(_title);
         header.AddCloseButton(() => Visible = false);
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(760, 420) };
+        var scroll = new ScrollContainer { CustomMinimumSize = UiSizes.Size(UiSizes.TableWindowSize) };
         box.AddChild(scroll);
         scroll.AddChild(_table);
         Visible = false;
@@ -46,7 +46,7 @@ public partial class KingdomOverviewPanel : PanelContainer
         _title.Text = $"Kingdom of {_session.State.GetPlayer(player).Name}: {_session.State.Date}";
         _table.ClearChildren(detach: true);
 
-        _table.AddChild(new Label { Text = "Source", CustomMinimumSize = new Vector2(150, 0) });
+        _table.AddChild(new Label { Text = "Source", CustomMinimumSize = UiSizes.Width(UiSizes.TableTitleWidth) });
         _table.AddChild(new Label());
         foreach (var resource in Enum.GetValues<ResourceType>())
         {
@@ -91,12 +91,12 @@ public partial class KingdomOverviewPanel : PanelContainer
     private void Row(string name, string detail, IEnumerable<string> cells, Func<bool, InfoSheet?> info, string? crest = null)
     {
         var title = crest is null ? new Label { Text = name } : Heraldry.Titled(crest, name);
-        title.CustomMinimumSize = new Vector2(150, 0);
+        title.CustomMinimumSize = UiSizes.Width(UiSizes.TableTitleWidth);
         _table.AddChild(title.WithInfo(info));
-        _table.AddChild(new Label { Text = detail, CustomMinimumSize = new Vector2(220, 0), AutowrapMode = TextServer.AutowrapMode.WordSmart }.WithInfo(info));
+        _table.AddChild(new Label { Text = detail, CustomMinimumSize = UiSizes.Width(220), AutowrapMode = TextServer.AutowrapMode.WordSmart }.WithInfo(info));
         foreach (var cell in cells)
         {
-            _table.AddChild(new Label { Text = cell, CustomMinimumSize = new Vector2(56, 0), HorizontalAlignment = HorizontalAlignment.Right });
+            _table.AddChild(new Label { Text = cell, CustomMinimumSize = UiSizes.Width(56), HorizontalAlignment = HorizontalAlignment.Right });
         }
     }
 }

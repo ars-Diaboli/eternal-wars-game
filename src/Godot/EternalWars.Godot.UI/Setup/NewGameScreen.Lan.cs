@@ -179,7 +179,7 @@ public partial class NewGameScreen
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
         columns.AddChild(setup);
-        Chat.CustomMinimumSize = new Vector2(300, 320);
+        Chat.CustomMinimumSize = UiSizes.Size(UiSizes.LobbyChatSize);
         columns.AddChild(Chat);
         return columns;
     }
@@ -191,11 +191,11 @@ public partial class NewGameScreen
         {
             Text = $"Players join from Multiplayer on their computers, or by typing this computer's address: {Lan!.Addresses}.",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            CustomMinimumSize = new Vector2(520, 0),
+            CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth),
         });
         Simultaneous.Toggled += _ => LanSetupChanged();
         box.AddChild(Simultaneous);
-        _simultaneousNote = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0) };
+        _simultaneousNote = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
         box.AddChild(_simultaneousNote);
     }
 

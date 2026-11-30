@@ -19,7 +19,7 @@ internal sealed class GameOptionsForm
     private readonly DifficultyRow _difficulty = new();
     private readonly CheckBox _timerOn = new() { Text = "Turn timer", FocusMode = Control.FocusModeEnum.None };
     private readonly SpinBox _timerMinutes = new() { MinValue = 1, MaxValue = TurnTimer.MaxMinutes, Step = 1, Value = FirstTimerMinutes, Suffix = "min", Visible = false };
-    private readonly LineEdit _seed = new() { CustomMinimumSize = new Vector2(220, 0) };
+    private readonly LineEdit _seed = new() { CustomMinimumSize = UiSizes.Width(UiSizes.SeedFieldWidth) };
 
     /// <summary>The seed is shown, and may be typed, only in a debug build (ADR-225); a release build draws one for every game.</summary>
     public static bool ShowsSeed => OS.IsDebugBuild();

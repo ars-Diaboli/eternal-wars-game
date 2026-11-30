@@ -18,10 +18,10 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class MarketplacePanel : PanelContainer
 {
     private readonly Label _title = new();
-    private readonly Label _info = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0) };
+    private readonly Label _info = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
     private readonly GridContainer _rows = new() { Columns = 5 };
     private readonly SpinBox _amount = new() { MinValue = 1, MaxValue = 1_000_000, Value = 1, Step = 1, Rounded = true };
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
     private GameSession _session = null!;
     private bool _isOpen;
     private MapObjectId? _mapMarketplace;

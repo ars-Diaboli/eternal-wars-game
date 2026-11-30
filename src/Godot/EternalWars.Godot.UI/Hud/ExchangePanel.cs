@@ -29,7 +29,7 @@ public partial class ExchangePanel : PanelContainer
 {
     private readonly HBoxContainer _columns = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Label _hint = new();
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(600, 0) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(600) };
     private GameSession _session = null!;
     private object? _shownDecision; // the question the panel was last refreshed with
     private Widgets.ArmyBarGroup _bars = null!;
@@ -195,7 +195,7 @@ public partial class ExchangePanel : PanelContainer
     private VBoxContainer Column(Hero hero, HeroId other)
     {
         var state = _session.State;
-        var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(560, 0) };
+        var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = UiSizes.Width(UiSizes.ScreenColumnWidth) };
         column.AddChild(new Label { Text = $"{hero.Name}, level {hero.Level} {hero.Class}" }
             .WithInfo(detailed => InfoSheets.Hero(_session.State, hero, hero.Owner, detailed)));
         column.AddChild(new Label
@@ -234,7 +234,7 @@ public partial class ExchangePanel : PanelContainer
                 {
                     Text = $"{slot}: {artifact?.Name ?? (blocker is null ? "—" : $"(held by {blocker})")}",
                     TooltipText = artifact is null ? "" : ArtifactText(artifact),
-                    CustomMinimumSize = new Vector2(184, 0),
+                    CustomMinimumSize = UiSizes.Width(184),
                     ClipText = true,
                     ToggleMode = true,
                     ButtonPressed = artifact is not null && _artifact == new ArtifactInHand(hero.Id, artifact.Id, true),

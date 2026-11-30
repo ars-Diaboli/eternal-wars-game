@@ -16,13 +16,13 @@ internal sealed class HeroStatsSection(IHeroSectionHost panel) : HeroSection(pan
 {
     public HFlowContainer Badges { get; } = new();
 
-    public Label Stats { get; } = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(UiTheme.ScreenTextWidth, 0) };
+    public Label Stats { get; } = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.ScreenTextWidth) };
 
-    public Label Specialty { get; } = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(UiTheme.ScreenTextWidth, 0) };
+    public Label Specialty { get; } = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.ScreenTextWidth) };
 
     public Label Biography { get; } = new()
     {
-        AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(UiTheme.ScreenTextWidth, 0), Modulate = UiTheme.TextQuiet,
+        AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.ScreenTextWidth), Modulate = UiTheme.TextQuiet,
     };
 
     protected override Node Anchor => Stats;

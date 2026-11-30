@@ -21,7 +21,7 @@ public partial class GeneralSettingsPanel : VBoxContainer
     private const int DifficultyNotSet = 1000;
 
     private readonly LineEdit _name = new();
-    private readonly TextEdit _description = new() { CustomMinimumSize = new Vector2(0, 90), WrapMode = TextEdit.LineWrappingMode.Boundary };
+    private readonly TextEdit _description = new() { CustomMinimumSize = UiSizes.Height(90), WrapMode = TextEdit.LineWrappingMode.Boundary };
     private readonly OptionButton _difficulty = new() { TooltipText = "What a game with \"Map default\" complexity counts as in the ranking" };
     private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = ScenarioRules.HeroLimit, Step = 1, Prefix = "at most", Suffix = "heroes per player" };
 

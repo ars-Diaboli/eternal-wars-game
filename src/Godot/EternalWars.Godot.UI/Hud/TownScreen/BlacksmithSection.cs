@@ -26,7 +26,7 @@ internal sealed class BlacksmithSection(ITownSectionHost panel) : TownSection(pa
         Row.ClearChildren();
         if (TownRules.VisitingHero(state, town) is { } hero)
         {
-            Row.AddChild(new Label { Text = $"Blacksmith (war machines of {hero.Name})", CustomMinimumSize = new Vector2(UiTheme.TownLineWidth, 0) });
+            Row.AddChild(new Label { Text = $"Blacksmith (war machines of {hero.Name})", CustomMinimumSize = UiSizes.Width(UiSizes.TownLineWidth) });
             foreach (var slot in Enum.GetValues<WarMachineSlot>())
             {
                 var name = TownRules.WarMachineName(state, hero, slot);

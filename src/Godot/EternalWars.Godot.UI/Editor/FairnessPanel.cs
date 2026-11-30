@@ -23,7 +23,7 @@ public partial class FairnessPanel : VBoxContainer
     private readonly Tree _table = new()
     {
         Name = "FairnessTable", HideRoot = true, ColumnTitlesVisible = true, SelectMode = Tree.SelectModeEnum.Row,
-        CustomMinimumSize = new Vector2(0, 80),
+        CustomMinimumSize = UiSizes.Height(80),
     };
 
     private readonly Label _summary = new() { Name = "FairnessSummary", AutowrapMode = TextServer.AutowrapMode.WordSmart };

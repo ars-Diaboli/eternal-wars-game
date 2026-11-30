@@ -34,7 +34,7 @@ public partial class ReplayControlBar : PanelContainer
     private readonly Button _nextDay = new() { Text = "Next day", TooltipText = "Jump to the start of the next day" };
     private readonly HSlider _day = new()
     {
-        Name = "DaySlider", MinValue = 1, MaxValue = 1, Step = 1, Scrollable = false, CustomMinimumSize = new Vector2(220, 0), SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        Name = "DaySlider", MinValue = 1, MaxValue = 1, Step = 1, Scrollable = false, CustomMinimumSize = UiSizes.Width(220), SizeFlagsVertical = SizeFlags.ShrinkCenter,
         TooltipText = "The day to go to: drag or click, back or forward; a mark per week",
     };
     private readonly Label _dayText = new() { Name = "DayText", VerticalAlignment = VerticalAlignment.Center };

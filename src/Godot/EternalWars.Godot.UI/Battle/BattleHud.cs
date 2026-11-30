@@ -73,7 +73,7 @@ public partial class BattleHud : Control
     private readonly DimmedCenter _resultLayer = new() { Name = "Result", Visible = false };
     private readonly PanelContainer _result = new();
     private readonly Label _resultTitle = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly Label _resultText = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(460, 0) };
+    private readonly Label _resultText = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.BattleTextWidth) };
     private readonly VBoxContainer _resultLosses = new();
     private readonly Button _close = new Button { Text = BattleHotkeys.Of(BattleHotkeyAction.Confirm).HintAs("Return to the map") }.WithIcon(UiIcon.Confirm, keepText: true);
     private readonly Queue<string> _lines = new();
@@ -172,7 +172,7 @@ public partial class BattleHud : Control
         }
 
         UiFrames.Bevel(_roundPlate, BevelKind.Panel, padding: UiSpacing.Gap);
-        _roundPlate.CustomMinimumSize = new Vector2(180, BattleHudLayout.RoundPlateHeight);
+        _roundPlate.CustomMinimumSize = UiSizes.Size(180, BattleHudLayout.RoundPlateHeight);
         _round.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
         _roundPlate.AddChild(_round);
         _parts.Set(BattleHudPart.RoundPlate, _roundPlate);

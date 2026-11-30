@@ -16,9 +16,9 @@ public sealed record SaveItem(string Path, string Label, string? Name, bool Load
 /// </summary>
 public partial class GameMenuPanel : CenterContainer
 {
-    private readonly ItemList _list = new() { CustomMinimumSize = new Vector2(560, 220) };
-    private readonly LineEdit _name = new() { PlaceholderText = "Name of the save", CustomMinimumSize = new Vector2(300, 0) };
-    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(560, 0) };
+    private readonly ItemList _list = new() { CustomMinimumSize = UiSizes.Size(560, 220) };
+    private readonly LineEdit _name = new() { PlaceholderText = "Name of the save", CustomMinimumSize = UiSizes.Width(300) };
+    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.WideMessageWidth) };
     private readonly Button _save = new Button { Text = "Save" }.WithIcon(UiIcon.Save, keepText: true);
     private readonly Button _load = new Button { Text = "Load" }.WithIcon(UiIcon.Load, keepText: true);
     private readonly Button _delete = new Button { Text = "Delete" }.WithIcon(UiIcon.Close, keepText: true);
@@ -41,7 +41,7 @@ public partial class GameMenuPanel : CenterContainer
         "The action buttons, hero stats and marks; resources, skills, spells and artifacts are always coloured, plain buttons always aluminium. Screens already open change when they are opened again");
     private readonly OptionButton _cursors = WithTooltip(Choices("Aluminium", "Coloured"), "The mouse cursors on the map and in battle");
     private InterfaceSettings _interface = InterfaceSettings.Default;
-    private readonly TabContainer _tabs = new() { CustomMinimumSize = new Vector2(580, 340), UseHiddenTabsForMinSize = true }; // the same size on every tab
+    private readonly TabContainer _tabs = new() { CustomMinimumSize = UiSizes.Size(580, 340), UseHiddenTabsForMinSize = true }; // the same size on every tab
     private readonly OptionButton _initiativeBar = Choices("Top", "Bottom");
     private readonly OptionButton _mirrored = WithTooltip(
         Choices("Minimap on the right", "Mirrored: minimap on the left"), "The adventure map's parts, or the same with left and right swapped");
@@ -306,7 +306,7 @@ public partial class GameMenuPanel : CenterContainer
 
     private static OptionButton SpeedButton(bool withHidden)
     {
-        var button = new OptionButton { CustomMinimumSize = new Vector2(160, 0) };
+        var button = new OptionButton { CustomMinimumSize = UiSizes.Width(UiSizes.SettingPickerWidth) };
         foreach (var label in new[] { "Slow", "Normal", "Fast", "Instant" })
         {
             button.AddItem(label);
@@ -329,7 +329,7 @@ public partial class GameMenuPanel : CenterContainer
 
     private static OptionButton Choices(params string[] labels)
     {
-        var button = new OptionButton { CustomMinimumSize = new Vector2(200, 0) };
+        var button = new OptionButton { CustomMinimumSize = UiSizes.Width(200) };
         foreach (var label in labels)
         {
             button.AddItem(label);

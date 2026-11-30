@@ -49,7 +49,7 @@ public partial class ConfirmDialog : CanvasLayer
         var box = new VBoxContainer();
         foreach (var line in lines)
         {
-            box.AddChild(new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0) });
+            box.AddChild(new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) });
         }
 
         return box;

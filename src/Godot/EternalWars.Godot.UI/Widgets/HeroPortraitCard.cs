@@ -187,7 +187,7 @@ public partial class HeroPortraitCard : BoxContainer
             Colour = colour,
             Upright = false,
             Gauge = gauge,
-            CustomMinimumSize = new Vector2(_compact ? 90 : 140, 8),
+            CustomMinimumSize = UiSizes.Size(_compact ? 90 : 140, 8),
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
             MouseFilter = MouseFilterEnum.Pass,

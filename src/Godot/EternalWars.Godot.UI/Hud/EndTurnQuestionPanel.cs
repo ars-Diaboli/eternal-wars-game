@@ -8,7 +8,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// </summary>
 internal sealed partial class EndTurnQuestionPanel : PanelContainer
 {
-    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0) };
+    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.NoteTextWidth) };
 
     public EndTurnQuestionPanel()
     {

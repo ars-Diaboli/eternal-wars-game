@@ -23,7 +23,7 @@ public sealed class ToolOptions(Container row)
     {
         Text = text,
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        CustomMinimumSize = new Vector2(160, 0), // a wrapping label in a flow needs a width, or it wraps every letter
+        CustomMinimumSize = UiSizes.Width(160), // a wrapping label in a flow needs a width, or it wraps every letter
         SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
     });
 
@@ -62,7 +62,7 @@ public sealed class ToolOptions(Container row)
         option.Selected = Math.Max(0, list.FindIndex(i => EqualityComparer<T>.Default.Equals(i.Value, selected)));
         option.ItemSelected += index => chosen(list[(int)index].Value);
         option.FitToLongestItem = false; // the longest object name would set the palette's width
-        option.CustomMinimumSize = new Vector2(140, 0);
+        option.CustomMinimumSize = UiSizes.Width(140);
         option.ClipText = true;
         option.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         Labelled(label, option).SizeFlagsHorizontal = Control.SizeFlags.ExpandFill; // a list takes the row

@@ -29,7 +29,7 @@ internal sealed class TavernSection(ITownSectionHost panel) : TownSection(panel)
             return;
         }
 
-        Row.AddChild(new Label { Text = $"Tavern {level}", CustomMinimumSize = new Vector2(UiTheme.ArmyNameWidth, 0) });
+        Row.AddChild(new Label { Text = $"Tavern {level}", CustomMinimumSize = UiSizes.Width(UiSizes.ArmyNameWidth) });
         if (Panel.HasTavernScreen)
         {
             var open = new Button { Text = "Visit the tavern…", TooltipText = "The heroes for hire with their skills, specialty and troops" };

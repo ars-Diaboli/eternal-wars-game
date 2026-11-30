@@ -20,10 +20,10 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class DwellingPanel : PanelContainer
 {
     private readonly Label _title = new();
-    private readonly Label _info = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0) };
+    private readonly Label _info = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.NoteTextWidth) };
     private readonly HBoxContainer _price = new();
     private readonly HBoxContainer _buttons = new();
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.NoteTextWidth) };
     private GameSession _session = null!;
     private MapObjectId? _dwelling;
 

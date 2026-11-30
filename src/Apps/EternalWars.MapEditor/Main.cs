@@ -451,7 +451,7 @@ public partial class Main : Node3D
         // Left: the tools and the options of the one in use, which wrap to the region's width; the object browser takes the room under
         // them and scrolls its own list.
         var tools = _parts.Tools = new ToolPalette();
-        var browser = _parts.Browser = new ObjectBrowser { Name = "Browser", SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 320) };
+        var browser = _parts.Browser = new ObjectBrowser { Name = "Browser", SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = UiSizes.Height(320) };
         var left = new VBoxContainer { Name = "Tools" };
         left.AddChild(tools);
         left.AddChild(new HSeparator());

@@ -9,7 +9,7 @@ namespace EternalWars.Godot.UI.Setup;
 /// </summary>
 internal sealed class TournamentLengthRow
 {
-    private readonly Label _length = new() { HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(170, 0) };
+    private readonly Label _length = new() { HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = UiSizes.Width(170) };
     private readonly Button _shorter = new Button { Text = "Shorter", FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.ArrowLeft);
     private readonly Button _longer = new Button { Text = "Longer", FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.ArrowRight);
 

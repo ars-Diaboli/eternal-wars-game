@@ -18,12 +18,12 @@ public partial class QuestionBox : Control
         _answers = answers;
         var rows = EditorOverlay.Build(this);
         rows.AddChild(new Label { Text = title, HorizontalAlignment = HorizontalAlignment.Center });
-        rows.AddChild(new Label { Text = text, CustomMinimumSize = new Vector2(420, 0), AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        rows.AddChild(new Label { Text = text, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth), AutowrapMode = TextServer.AutowrapMode.WordSmart });
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         rows.AddChild(buttons);
         foreach (var answer in answers)
         {
-            var button = new Button { Text = answer.Text, CustomMinimumSize = new Vector2(110, 0) };
+            var button = new Button { Text = answer.Text, CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
             buttons.AddChild(button);
             button.Pressed += () => Give(answer);
         }

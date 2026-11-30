@@ -30,9 +30,9 @@ public partial class MapSettingsWindow : Control
     /// <summary>The tab shown last, for the next opening (kept while the editor runs).</summary>
     private static MapSettingsTab _last = MapSettingsTab.General;
 
-    private readonly TabContainer _tabs = new() { Name = "Tabs", CustomMinimumSize = new Vector2(780, 520) };
-    private readonly Button _undo = new() { Text = "Undo", CustomMinimumSize = new Vector2(110, 0) };
-    private readonly Button _redo = new() { Text = "Redo", CustomMinimumSize = new Vector2(110, 0) };
+    private readonly TabContainer _tabs = new() { Name = "Tabs", CustomMinimumSize = UiSizes.Size(780, 520) };
+    private readonly Button _undo = new() { Text = "Undo", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+    private readonly Button _redo = new() { Text = "Redo", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
     private MapEditorSession _editor = null!;
 
     /// <summary>The tab the window shows.</summary>
@@ -69,7 +69,7 @@ public partial class MapSettingsWindow : Control
         buttons.AddChild(_undo);
         _redo.Pressed += () => editor.Redo();
         buttons.AddChild(_redo);
-        var close = new Button { Text = "Close", CustomMinimumSize = new Vector2(110, 0) };
+        var close = new Button { Text = "Close", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         close.Pressed += () => EditorOverlay.Close(this);
         buttons.AddChild(close);
         ShowHistory();

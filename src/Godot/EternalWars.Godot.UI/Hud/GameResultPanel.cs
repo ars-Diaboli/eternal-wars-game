@@ -17,11 +17,11 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class GameResultPanel : CenterContainer
 {
     private readonly Label _title = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly Label _text = new() { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0) };
+    private readonly Label _text = new() { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
     private readonly VBoxContainer _scores = new();
     private readonly Button _enter = new() { Text = "Enter the ranking" };
     private readonly RankingTableView _table = new();
-    private readonly LineEdit _replayName = new() { PlaceholderText = "Name of the replay", CustomMinimumSize = new Vector2(260, 0) };
+    private readonly LineEdit _replayName = new() { PlaceholderText = "Name of the replay", CustomMinimumSize = UiSizes.Width(UiSizes.NameFieldWidth) };
     private readonly Label _message = new() { HorizontalAlignment = HorizontalAlignment.Center };
     private readonly Dictionary<PlayerId, LineEdit> _names = [];
     private Func<IReadOnlyDictionary<PlayerId, string>, RankingView?> _enterRanking = _ => null;
@@ -215,7 +215,7 @@ public partial class GameResultPanel : CenterContainer
             _scores.AddChild(line);
             var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
             row.AddChild(new Label { Text = "Name for the ranking:" });
-            var name = new LineEdit { Text = state.GetPlayer(score.Player).Name, CustomMinimumSize = new Vector2(220, 0), MaxLength = 32 };
+            var name = new LineEdit { Text = state.GetPlayer(score.Player).Name, CustomMinimumSize = UiSizes.Width(220), MaxLength = 32 };
             row.AddChild(name);
             _scores.AddChild(row);
             _names[score.Player] = name;

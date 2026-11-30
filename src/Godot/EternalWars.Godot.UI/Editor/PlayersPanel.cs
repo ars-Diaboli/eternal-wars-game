@@ -95,7 +95,7 @@ public partial class PlayersPanel : VBoxContainer
         foreach (var player in players.Skip(kept))
         {
             var id = player.Id;
-            var name = new LineEdit { Text = player.Name, CustomMinimumSize = new Vector2(150, 0) };
+            var name = new LineEdit { Text = player.Name, CustomMinimumSize = UiSizes.Width(UiSizes.FormPickerWidth) };
             name.AddThemeColorOverride("font_color", Palette.ForSlot(id).Lightened(0.3f));
             PlayerRow? row = null;
             name.TextSubmitted += text =>
@@ -156,7 +156,7 @@ public partial class PlayersPanel : VBoxContainer
         {
             Flat = false,
             TooltipText = "The factions this player may take on the new-game screen.",
-            CustomMinimumSize = new Vector2(150, 0),
+            CustomMinimumSize = UiSizes.Width(UiSizes.FormPickerWidth),
         };
         var menu = button.GetPopup();
         menu.AddItem("Any faction", towns.Count);

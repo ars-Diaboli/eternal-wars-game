@@ -12,7 +12,7 @@ namespace EternalWars.Godot.UI.Battle;
 /// </summary>
 public partial class CombatSettingsWindow : PanelContainer
 {
-    private readonly OptionButton _speed = new() { CustomMinimumSize = new Vector2(160, 0) };
+    private readonly OptionButton _speed = new() { CustomMinimumSize = UiSizes.Width(UiSizes.SettingPickerWidth) };
     private readonly CheckBox _grid = new() { Text = "Show the grid" };
     private readonly CheckBox _reach = new() { Text = "Light the cells the active stack can reach" };
     private (AnimationSpeed Speed, bool Grid, bool Reach) _shown = (AnimationSpeed.Normal, true, true);

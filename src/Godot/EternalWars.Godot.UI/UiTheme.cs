@@ -37,6 +37,9 @@ public static partial class UiTheme
 
     /// <summary>Whether the high-contrast colours are in use (the editor's preference, ADR-277).</summary>
     public static bool HighContrast { get; private set; }
+
+    /// <summary>Whether the compact variant is in use (the map editor, ADR-250); <see cref="UiSizes"/> reads it.</summary>
+    public static bool Compact { get; private set; }
     /// <summary>An opaque screen's and the status bar's ground.</summary>
     public static Color Background => HighContrast ? new(0.04f, 0.04f, 0.05f) : new(0.11f, 0.12f, 0.15f);
 
@@ -122,47 +125,6 @@ public static partial class UiTheme
 
     /// <summary>A set's piece, whatever its tier: green.</summary>
     public static Color RaritySetPiece => HighContrast ? new(0.62f, 1f, 0.62f) : new(0.38f, 0.86f, 0.4f);
-
-    // Sizes of the town and hero screens and the editor's inspector (the least width of a label, a field or a slot).
-
-    /// <summary>A wrapping text line on the town and hero screens (status, stats, skill descriptions).</summary>
-    public const int ScreenTextWidth = 600;
-
-    /// <summary>A labelled row on the town screen: the governor, a caravan's dwelling or provider.</summary>
-    public const int TownRowWidth = 360;
-
-    /// <summary>A dwelling's line and the blacksmith's caption on the town screen.</summary>
-    public const int TownLineWidth = 240;
-
-    /// <summary>A column of the town's building tree.</summary>
-    public const int BuildingColumnWidth = 170;
-
-    /// <summary>The name before a row of army slots, and the tavern's caption, on the town screen.</summary>
-    public const int ArmyNameWidth = 110;
-
-    /// <summary>A stack's slot on the town screen.</summary>
-    public static readonly Vector2 TownSlotSize = new(86, 48);
-
-    /// <summary>A stack's slot on the hero screen.</summary>
-    public static readonly Vector2 HeroSlotSize = new(96, 56);
-
-    /// <summary>A slot of the paper doll on the hero screen.</summary>
-    public const int DollSlotWidth = 190;
-
-    /// <summary>A free text in the inspector: a sign's or a box's message.</summary>
-    public const int InspectorTextWidth = 260;
-
-    /// <summary>A sphinx's riddle field in the inspector, and its caption.</summary>
-    public const int InspectorFieldWidth = 280;
-
-    /// <inheritdoc cref="InspectorFieldWidth"/>
-    public const int InspectorFieldLabelWidth = 90;
-
-    /// <summary>A town's name in the inspector.</summary>
-    public const int InspectorNameWidth = 160;
-
-    /// <summary>A wrapping note in the inspector (the arena place).</summary>
-    public const int InspectorNoteWidth = 300;
 
     // The chat in a LAN game (ADR-194): by the map's town list (ADR-309); over a battle, at the bottom left above the battle's log.
 
@@ -320,6 +282,7 @@ public static partial class UiTheme
         }
 
         HighContrast = highContrast;
+        Compact = compact;
         theme.MergeWith(CreateTheme(compact));
         if (!compact)
         {

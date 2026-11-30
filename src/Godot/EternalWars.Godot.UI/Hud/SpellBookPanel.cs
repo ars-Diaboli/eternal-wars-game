@@ -20,7 +20,7 @@ public partial class SpellBookPanel : PanelContainer
 {
     private readonly Label _title = new();
     private readonly VBoxContainer _body = new();
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private GameSession _session = null!;
     private HeroId? _hero;
 
@@ -37,7 +37,7 @@ public partial class SpellBookPanel : PanelContainer
     {
         _session = session;
         this.CenterAsScreen();
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(560, 0) };
+        var box = new VBoxContainer { CustomMinimumSize = UiSizes.Width(UiSizes.ScreenColumnWidth) };
         AddChild(box);
         var header = new HBoxContainer();
         box.AddChild(header);
@@ -150,7 +150,7 @@ public partial class SpellBookPanel : PanelContainer
                 row.AddChild(new TextureRect { Texture = emblem, StretchMode = TextureRect.StretchModeEnum.KeepCentered });
             }
 
-            row.AddChild(new Label { Text = $"{Capitalized(school.Key)}:", CustomMinimumSize = new Vector2(110, 0) });
+            row.AddChild(new Label { Text = $"{Capitalized(school.Key)}:", CustomMinimumSize = UiSizes.Width(110) });
             foreach (var (spell, rank) in school.OrderBy(k => k.Spell.Level).ThenBy(k => k.Spell.Name, StringComparer.Ordinal))
             {
                 var spellId = spell.Id;

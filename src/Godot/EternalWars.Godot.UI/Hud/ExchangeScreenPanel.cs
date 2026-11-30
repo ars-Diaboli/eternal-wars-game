@@ -414,7 +414,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     /// <summary>The bands: everything, the army, the war machines, the artifacts; → gives right, ← left, ⇄ swaps.</summary>
     private VBoxContainer Spine()
     {
-        var spine = new VBoxContainer { CustomMinimumSize = new Vector2(76, 0), Alignment = BoxContainer.AlignmentMode.Center };
+        var spine = new VBoxContainer { CustomMinimumSize = UiSizes.Width(76), Alignment = BoxContainer.AlignmentMode.Center };
         spine.AddThemeConstantOverride("separation", UiSpacing.Cell);
         Band(spine, "All", (SpineMove.GiveAll, true), (SpineMove.GiveAll, false));
         Band(spine, "Army", (SpineMove.GiveArmy, true), (SpineMove.SwapArmies, true), (SpineMove.GiveArmy, false));
@@ -427,7 +427,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     {
         if (spine.GetChildCount() > 0)
         {
-            spine.AddChild(new Control { CustomMinimumSize = new Vector2(0, UiSpacing.Section), MouseFilter = MouseFilterEnum.Ignore });
+            spine.AddChild(UiSpacing.Space(UiSpacing.Section));
         }
 
         spine.AddChild(new Label { Text = name, ThemeTypeVariation = UiTheme.QuietLabel, HorizontalAlignment = HorizontalAlignment.Center });
@@ -435,7 +435,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         {
             // The arrow or swap icon is drawn over the button, whose name is its label (the status bar's, and the smoke scripts' to press it by).
             // The give buttons keep the arrows, which show the way the things go.
-            var button = new Button { CustomMinimumSize = new Vector2(52, 36), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+            var button = new Button { CustomMinimumSize = UiSizes.Size(52, 36), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
             var swap = move is SpineMove.SwapArmies or SpineMove.SwapWorn;
             Control shown;
             if (UiIcons.Get(swap ? UiIcon.Swap : right ? UiIcon.ArrowRight : UiIcon.ArrowLeft, 24) is { } arrow)

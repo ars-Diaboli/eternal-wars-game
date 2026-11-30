@@ -10,11 +10,11 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 /// </summary>
 public partial class CommandPalette : Control
 {
-    private readonly LineEdit _search = new() { PlaceholderText = "Type a command's name", CustomMinimumSize = new Vector2(520, 0) };
+    private readonly LineEdit _search = new() { PlaceholderText = "Type a command's name", CustomMinimumSize = UiSizes.Width(UiSizes.SearchFieldWidth) };
     private readonly Tree _list = new()
     {
         Columns = 2, HideRoot = true, SelectMode = Tree.SelectModeEnum.Row, FocusMode = FocusModeEnum.None,
-        CustomMinimumSize = new Vector2(520, 340),
+        CustomMinimumSize = UiSizes.Size(UiSizes.SearchListSize),
     };
 
     private readonly List<EditorCommand> _shown = [];
