@@ -60,9 +60,14 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
             }
         }
 
+        // The one full look: every object in each player's sight.
         foreach (var player in state.Players)
         {
-            ObserversChanged(player.Id);
+            if (state.HasPlayer(player.Id))
+            {
+                UpdateSight(player.Id);
+                RefreshMemory(player.Id);
+            }
         }
     }
 
@@ -80,31 +85,14 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
 
     public void Handle(ProviderOwnerChanged @event) => OnOwnerChanged(@event.Provider, @event.Current);
 
-    public void Handle(MapObjectRemoved @event)
-    {
-        foreach (var player in state.Players)
-        {
-            RefreshMemory(player.Id);
-        }
-    }
+    // Whoever sees the object's place notices it is gone; the others when it comes into sight (ObjectMemory keeps it among the gone).
+    public void Handle(MapObjectRemoved @event) => ObjectChanged(@event.Object);
 
     // An object appeared during the game (a month's monster stack, ADR-073): whoever sees the tile notices.
-    public void Handle(MapObjectPlaced @event)
-    {
-        foreach (var player in state.Players)
-        {
-            RefreshMemory(player.Id);
-        }
-    }
+    public void Handle(MapObjectPlaced @event) => ObjectChanged(@event.Object);
 
     // An object changed in place (a cleared abandoned mine, a beaten dwelling guard): whoever sees it notices.
-    public void Handle(MapObjectChanged @event)
-    {
-        foreach (var player in state.Players)
-        {
-            RefreshMemory(player.Id);
-        }
-    }
+    public void Handle(MapObjectChanged @event) => ObjectChanged(@event.Object);
 
     // An observatory, a cartographer, View Terrain or a map event shows an area for good (explored, like any revealed terrain; ADR-068, ADR-214).
     public void RevealArea(PlayerId player, MapPosition center, int radius)
@@ -128,13 +116,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
     }
 
     // A garrison's new flag is news for everyone who can see it. (Its sight is a garrison's, not a mine's: it reveals nothing new.)
-    public void Handle(GarrisonOwnerChanged @event)
-    {
-        foreach (var player in state.Players)
-        {
-            RefreshMemory(player.Id);
-        }
-    }
+    public void Handle(GarrisonOwnerChanged @event) => ObjectChanged(@event.Garrison);
 
     // The Academy's Observatory widens its town's sight at once (ADR-143).
     public void Handle(TownBuilt @event)
@@ -160,22 +142,32 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
     {
         foreach (var player in state.Players)
         {
-            ObserversChanged(player.Id);
+            ObserversChanged(player.Id, [], changedObject: null);
         }
     }
 
     private void OnOwnerChanged(MapObjectId id, PlayerId? current)
     {
         var mapObject = state.GetObject(id);
+        IReadOnlyList<MapPosition> revealed = [];
         if (current is { } owner && mapObject is IFlaggable flagged)
         {
-            Reveal(owner, SightCenter(mapObject), flagged.ScoutingRadius);
+            revealed = Reveal(owner, SightCenter(mapObject), flagged.ScoutingRadius);
         }
 
         // The flag change is news for everyone who can see the object; the owners' sight changes too.
         foreach (var player in state.Players)
         {
-            ObserversChanged(player.Id);
+            ObserversChanged(player.Id, player.Id == current ? revealed : [], id);
+        }
+    }
+
+    // One object changed, appeared or went: only it is looked at again, by every player.
+    private void ObjectChanged(MapObjectId id)
+    {
+        foreach (var player in state.Players)
+        {
+            Publish(player.Id, state.Memory.Refresh(state, player.Id, [], [], id));
         }
     }
 
@@ -195,11 +187,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         }
 
         var entered = UpdateSight(hero.Owner);
-        var changed = state.Memory.Refresh(state, hero.Owner, revealed, entered);
-        if (changed.Count > 0)
-        {
-            events.Publish(new KnownObjectsChanged(hero.Owner, changed));
-        }
+        Publish(hero.Owner, state.Memory.Refresh(state, hero.Owner, revealed, entered));
     }
 
     private IReadOnlyList<MapPosition> Reveal(PlayerId player, MapPosition center, int radius)
@@ -213,15 +201,16 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         return revealed;
     }
 
-    private void ObserversChanged(PlayerId player)
+    // Only what came into sight is new to the player, besides the object whose change it was (ObjectMemory.Refresh).
+    private void ObserversChanged(PlayerId player, IReadOnlyList<MapPosition> revealed, MapObjectId? changedObject)
     {
         if (!state.HasPlayer(player))
         {
             return;
         }
 
-        UpdateSight(player);
-        RefreshMemory(player);
+        var entered = UpdateSight(player);
+        Publish(player, state.Memory.Refresh(state, player, revealed, entered, changedObject));
     }
 
     /// <summary>Sight is a pure function of current observers, so recomputing from state is always correct. Returns the tiles that came into sight.</summary>
@@ -255,9 +244,10 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         return entered;
     }
 
-    private void RefreshMemory(PlayerId player)
+    private void RefreshMemory(PlayerId player) => Publish(player, state.Memory.Refresh(state, player));
+
+    private void Publish(PlayerId player, IReadOnlyList<MapObjectId> changed)
     {
-        var changed = state.Memory.Refresh(state, player);
         if (changed.Count > 0)
         {
             events.Publish(new KnownObjectsChanged(player, changed));

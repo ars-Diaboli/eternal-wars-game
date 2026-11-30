@@ -911,6 +911,7 @@ public sealed class GameState
 
         CountGuards(mapObject, +1);
         ForgetObjectLists(mapObject);
+        Memory.ObjectAdded(mapObject.Id);
     }
 
     /// <summary>Removes the object; returns where it was in <see cref="Objects"/>, or -1 when it was not there.</summary>
@@ -932,6 +933,7 @@ public sealed class GameState
 
         CountGuards(mapObject, -1);
         ForgetObjectLists(mapObject);
+        Memory.ObjectRemoved(mapObject.Id);
         return index;
     }
 }

@@ -58,7 +58,7 @@ public static class AdventureCursors
             return reach ? new CursorChoice(GameCursor.Attack, days) : selected is null ? GameCursor.Pointer : GameCursor.Blocked;
         }
 
-        if (state.Memory.Of(viewer).FirstOrDefault(k => k.Cells().Contains(cell) || IsVisitCell(k, cell)) is { } known)
+        if (state.Memory.At(viewer, cell) is { } known)
         {
             var live = state.FindObject(known.Id);
             var own = known.Owner is { } owner && (owner == viewer || state.AreAllies(viewer, owner));
@@ -94,8 +94,8 @@ public static class AdventureCursors
             GameCursor.Attack => RouteEnd.Attack,
             GameCursor.EnterTown => RouteEnd.EnterTown,
             GameCursor.Exchange => RouteEnd.MeetHero,
-            GameCursor.Visit => state.Memory.Of(viewer).FirstOrDefault(k => k.Cells().Contains(cell) || IsVisitCell(k, cell)) is { } known
-                && state.FindObject(known.Id) is ResourcePile or TreasureChest or ArtifactPickup ? RouteEnd.PickUp : RouteEnd.Visit,
+            GameCursor.Visit => state.Memory.At(viewer, cell) is { } known && state.FindObject(known.Id) is ResourcePile or TreasureChest or ArtifactPickup
+                ? RouteEnd.PickUp : RouteEnd.Visit,
             _ => RouteEnd.None,
         };
     }

@@ -44,9 +44,7 @@ public static partial class InfoSheets
             return new PointedAt(hero, null, null);
         }
 
-        var known = state.Memory.Of(viewer).FirstOrDefault(k => k.Cells().Contains(cell) || (k.Footprint.HasVisit && k.Position.Offset(
-            k.Footprint.VisitOffset.Dx, k.Footprint.VisitOffset.Dy) == cell));
-        if (known is not null)
+        if (state.Memory.At(viewer, cell) is { } known)
         {
             var inSight = known.Cells().Any(c => state.Fog.IsInSight(viewer, c));
             return inSight && state.FindObject(known.Id) is { } live ? new PointedAt(null, live, null) : new PointedAt(null, null, known);

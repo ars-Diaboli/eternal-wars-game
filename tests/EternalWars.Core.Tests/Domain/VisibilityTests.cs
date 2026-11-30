@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.AI;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
@@ -8,6 +9,8 @@ using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Core.Events;
+using EternalWars.Core.Data.Templates;
+using EternalWars.Core.Generation;
 using static EternalWars.Core.Tests.TestWorld;
 
 namespace EternalWars.Core.Tests.Domain;
@@ -284,6 +287,40 @@ public class VisibilityTests
 
         Assert.Equal(Red, garrison.Owner);
         Assert.Equal(Red, state.Memory.Get(Blue, garrison.Id)!.Owner);
+    }
+
+    [Theory]
+    [InlineData("duel", FogMode.ShroudWithRefog, 1UL)]
+    [InlineData("duel", FogMode.PermanentReveal, 2UL)]
+    [InlineData("ffa-4", FogMode.ShroudWithRefog, 3UL)]
+    public void InAComputerGame_MemoryAfterEachTurn_IsWhatAFullLookAroundWouldGive(string template, FogMode fog, ulong seed)
+    {
+        // Object events re-read only their object and sight changes only the tiles that came into sight (ADR-440): after every turn of a
+        // whole game a full look around must find nothing new, and each remembered object is found on its cells.
+        var found = BuiltInTemplates.Find(template)!;
+        var setups = Enumerable.Range(0, found.MaxPlayers).Select(slot => new PlayerSetup(slot, $"P{slot}", IsHuman: false, PlayerSetup.RandomTown)).ToList();
+        var (state, _) = MapGenerator.Build(found, 72, seed, setups, new GameOptions(FogMode: fog, Seed: seed, RefogMargin: 2));
+        var session = new GameSession(state);
+        var ai = new AdventureAi(session, controlHumanSlots: true);
+        session.Start();
+        var forgotten = 0;
+        session.Events.Subscribe<KnownObjectsChanged>(e => forgotten += e.Objects.Count(id => state.Memory.Get(e.Player, id) is null));
+        while (!state.IsOver && state.Date.AbsoluteDay <= 14)
+        {
+            Assert.Equal(1, ai.PlayTurns(limit: 1));
+            foreach (var player in state.Players.Where(p => state.HasPlayer(p.Id)))
+            {
+                Assert.Empty(state.Memory.Refresh(state, player.Id));
+                Assert.DoesNotContain(state.Memory.Of(player.Id), k => state.FindObject(k.Id) is null && k.Cells().Any(c => state.Fog.IsInSight(player.Id, c)));
+                var bodies = state.Memory.Of(player.Id).SelectMany(k => k.Cells().Select(cell => (cell, k.Id))).ToLookup(c => c.cell, c => c.Id);
+                foreach (var cell in bodies)
+                {
+                    Assert.Contains(state.Memory.At(player.Id, cell.Key)!.Id, cell);
+                }
+            }
+        }
+
+        Assert.True(forgotten > 0, "no remembered object was seen gone");
     }
 
     [Fact]
