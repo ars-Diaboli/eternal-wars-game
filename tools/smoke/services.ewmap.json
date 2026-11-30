@@ -1,0 +1,273 @@
+{
+  "formatVersion": 45,
+  "name": "Object services",
+  "width": 32,
+  "height": 8,
+  "terrain": [
+    [
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Fortis",
+      "owner": 0,
+      "x": 2,
+      "y": 4,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.footman",
+          "count": 20
+        },
+        {
+          "slot": 1,
+          "creature": "haven.lancer",
+          "count": 3
+        },
+        {
+          "slot": 2,
+          "creature": "haven.griffin",
+          "count": 2
+        }
+      ],
+      "type": "haven.ansel"
+    },
+    {
+      "id": 2,
+      "name": "Mechan",
+      "owner": 0,
+      "x": 6,
+      "y": 4,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.footman",
+          "count": 20
+        }
+      ],
+      "type": "haven.aldric"
+    },
+    {
+      "id": 3,
+      "name": "Tavo",
+      "owner": 0,
+      "x": 10,
+      "y": 4,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.footman",
+          "count": 20
+        }
+      ],
+      "type": "haven.maren"
+    },
+    {
+      "id": 4,
+      "name": "Gart",
+      "owner": 0,
+      "x": 14,
+      "y": 4,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.footman",
+          "count": 20
+        },
+        {
+          "slot": 1,
+          "creature": "haven.archer",
+          "count": 5
+        }
+      ],
+      "type": "haven.ivo"
+    },
+    {
+      "id": 5,
+      "name": "Chester",
+      "owner": 0,
+      "x": 18,
+      "y": 4,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.footman",
+          "count": 20
+        }
+      ],
+      "type": "haven.corwin"
+    },
+    {
+      "id": 6,
+      "name": "Delve",
+      "owner": 0,
+      "x": 22,
+      "y": 4,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.footman",
+          "count": 20
+        }
+      ],
+      "type": "haven.matthias"
+    },
+    {
+      "id": 7,
+      "name": "Herald",
+      "owner": 0,
+      "x": 26,
+      "y": 4,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.footman",
+          "count": 1
+        },
+        {
+          "slot": 1,
+          "creature": "haven.pikeman",
+          "count": 1
+        },
+        {
+          "slot": 2,
+          "creature": "haven.zealot",
+          "count": 1
+        },
+        {
+          "slot": 3,
+          "creature": "haven.archer",
+          "count": 1
+        },
+        {
+          "slot": 4,
+          "creature": "haven.monk",
+          "count": 1
+        },
+        {
+          "slot": 5,
+          "creature": "haven.griffin",
+          "count": 1
+        },
+        {
+          "slot": 6,
+          "creature": "haven.lancer",
+          "count": 1
+        }
+      ],
+      "type": "haven.bertram"
+    }
+  ],
+  "objects": [
+    {
+      "kind": "hillFort",
+      "id": 1,
+      "definition": "hill-fort",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "kind": "factory",
+      "id": 2,
+      "definition": "war-machine-factory",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "kind": "tavern",
+      "id": 3,
+      "definition": "tavern",
+      "x": 9,
+      "y": 2
+    },
+    {
+      "kind": "garrison",
+      "id": 4,
+      "definition": "garrison",
+      "x": 13,
+      "y": 3,
+      "owner": 0,
+      "troops": [
+        {
+          "slot": 0,
+          "creature": "haven.pikeman",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "kind": "chest",
+      "id": 5,
+      "definition": "chest",
+      "x": 18,
+      "y": 3,
+      "gold": 1500,
+      "experience": 1000
+    },
+    {
+      "kind": "deposit",
+      "id": 6,
+      "definition": "deposit.crystal",
+      "x": 21,
+      "y": 2
+    }
+  ],
+  "events": {
+    "events": [
+      {
+        "name": "camp",
+        "kind": "Hero",
+        "actions": [
+          {
+            "type": "dialogue",
+            "lines": [
+              {
+                "speaker": "Herald",
+                "text": "Riders wait by the road."
+              },
+              {
+                "speaker": "",
+                "text": "Four paladins ask to join."
+              }
+            ]
+          },
+          {
+            "type": "creatures",
+            "creature": "haven.paladin",
+            "count": {
+              "type": "number",
+              "value": 4
+            }
+          }
+        ]
+      }
+    ],
+    "cells": [
+      {
+        "x": 26,
+        "y": 3,
+        "level": 0,
+        "event": "camp"
+      }
+    ]
+  }
+}
