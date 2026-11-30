@@ -3,7 +3,7 @@ using Godot;
 namespace EternalWars.Godot.UI;
 
 /// <summary>
-/// The least sizes of controls (ADR-458), beside <see cref="UiSpacing"/>: the sizes that recur for one role (a dialog's text, an editor
+/// The least sizes of controls (ADR-459), beside <see cref="UiSpacing"/>: the sizes that recur for one role (a dialog's text, an editor
 /// dialog's button, a lobby's chat) by name, and every control's least size through <see cref="Width"/>, <see cref="Height"/>,
 /// <see cref="Size(float, float)"/> or <see cref="Square"/>, which know the variant (<see cref="UiTheme.Compact"/>, the map editor's, ADR-250):
 /// <see cref="CompactScale"/> is the one switch for the editor's sizes. A size used once stays a number at its place, still through these.

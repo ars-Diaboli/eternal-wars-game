@@ -140,7 +140,7 @@ public static partial class UiTheme
     /// <summary>The shade over a screen behind one of its windows: a window over the battle, the town screen's windows, the editor's overlays.</summary>
     public static readonly Color WindowDim = new(0, 0, 0, 0.5f);
 
-    // Dimmed modulates (ADR-458): a control's Modulate that fades it, from the faintest to the lightest; a test keeps literal ones out of the
+    // Dimmed modulates (ADR-459): a control's Modulate that fades it, from the faintest to the lightest; a test keeps literal ones out of the
     // panels.
 
     /// <summary>A placeholder picture in an empty frame: the army bar's hero frame without a hero.</summary>

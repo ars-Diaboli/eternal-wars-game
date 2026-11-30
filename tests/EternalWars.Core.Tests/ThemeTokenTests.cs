@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace EternalWars.Core.Tests;
 
 /// <summary>
-/// A ratchet on the UI's theme tokens (ADR-458), from the source files like <see cref="ArchitectureTests"/>: font sizes come from
+/// A ratchet on the UI's theme tokens (ADR-459), from the source files like <see cref="ArchitectureTests"/>: font sizes come from
 /// <c>UiFonts</c>, dimmed modulates from <c>UiTheme</c>, least sizes through <c>UiSizes</c>. A new literal in a panel fails here; name it in
 /// the theme (or, for a size used once, pass the number through <c>UiSizes.Width</c>, <c>Height</c>, <c>Size</c> or <c>Square</c>).
 /// </summary>

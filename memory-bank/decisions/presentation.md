@@ -157,7 +157,7 @@
 | [454](#adr-454-code-health-phase-4-the-new-game-screen-in-parts-its-lan-lobby-sends-on-the-controls-signals-adr-192-adr-366-2026-11-30) | Code health Phase 4: the new-game screen in parts; its LAN lobby sends on the controls' signals (ADR-192, ADR-366, 2026-11-30) | implemented |
 | [455](#adr-455-code-health-phase-4-the-template-editor-and-the-adventure-hud-as-compositions-of-parts-adr-247-adr-438-2026-11-30) | Code health Phase 4: the template editor and the adventure HUD as compositions of parts (ADR-247, ADR-438, 2026-11-30) | implemented |
 | [456](#adr-456-code-health-phase-4-the-town-scene-in-parts-one-base-for-the-map-cameras-and-one-camera-math-adr-260-adr-297-adr-302-2026-11-30) | Code health Phase 4: the town scene in parts; one base for the map cameras and one camera math (ADR-260, ADR-297, ADR-302, 2026-11-30) | implemented |
-| [458](#adr-458-code-health-phase-5-theme-tokens-for-font-sizes-least-sizes-and-dimmed-colours-a-ratchet-test-adr-163-adr-250-adr-294-2026-12-01) | Code health Phase 5: theme tokens for font sizes, least sizes and dimmed colours; a ratchet test (ADR-163, ADR-250, ADR-294, 2026-12-01) | implemented |
+| [459](#adr-459-code-health-phase-5-theme-tokens-for-font-sizes-least-sizes-and-dimmed-colours-a-ratchet-test-adr-163-adr-250-adr-294-2026-12-01) | Code health Phase 5: theme tokens for font sizes, least sizes and dimmed colours; a ratchet test (ADR-163, ADR-250, ADR-294, 2026-12-01) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2513,7 +2513,7 @@ the view still places ADR-425's five kinds as placeholder shapes.
 - **Checked**: 24 smoke scenarios before and after, two new (`game-map-camera`, `game-battle-zoom`); differences only from shimmer, dust
   particles, overlay timings and the real pointer (a re-run of `editor-camera` matches exactly).
 
-### ADR-458: Code health Phase 5: theme tokens for font sizes, least sizes and dimmed colours; a ratchet test (ADR-163, ADR-250, ADR-294, 2026-12-01)
+### ADR-459: Code health Phase 5: theme tokens for font sizes, least sizes and dimmed colours; a ratchet test (ADR-163, ADR-250, ADR-294, 2026-12-01)
 **Status**: implemented (2026-12-01), Phase 5 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (theme). No picture change.
 
 - **Font sizes**: `UiFonts` holds one scale by role, 11 to 96 (`TinySize`, `SmallSize`, `CaptionSize`, `CompactBodySize`, `BodySize`,

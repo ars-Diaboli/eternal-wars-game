@@ -17,7 +17,7 @@ public enum FontPairing
 /// the heading face on the heading and title labels (<see cref="UiTheme.HeadingLabel"/>, <see cref="UiTheme.TitleLabel"/>). Body text is at
 /// least <see cref="BodySize"/> pixels at 1080p. A missing file leaves Godot's own font, so a clone without the fonts still runs. The map editor
 /// keeps Godot's font in its compact variant (ADR-250): a tool's dense panels. The sizes below are the one scale every font size in the UI
-/// comes from (ADR-458), from the editor's small print to the main menu's title; a test keeps literal sizes out of the panels.
+/// comes from (ADR-459), from the editor's small print to the main menu's title; a test keeps literal sizes out of the panels.
 /// </summary>
 public static class UiFonts
 {

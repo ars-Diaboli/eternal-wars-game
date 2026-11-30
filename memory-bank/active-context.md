@@ -14,7 +14,7 @@ Detail: [roadmap.md](roadmap.md).
   [ground-clutter.md](../docs/content/prompts/environment/ground-clutter.md) has its own style, size sentences and `CLUTTER-NEG`, the
   five shared pieces (`clutter_<id>.glb`) and 54 terrain pieces (`clutter_<terrain>_<piece>.glb`). The view still draws the
   placeholder shapes; using the terrain pieces is a roadmap item.
-- Code health plan, Phase 5's theme tokens (ADR-458, 2026-12-01): font sizes from `UiFonts`' scale by role, least sizes through
+- Code health plan, Phase 5's theme tokens (ADR-459, 2026-12-01): font sizes from `UiFonts`' scale by role, least sizes through
   `UiSizes` (named roles, the editor's scale one number), the dims and dimmed modulates named in `UiTheme`; `ThemeTokenTests` fails on a
   literal. No picture changed (90 smoke scenarios). UI-4 asks which near values to unify.
 - Code health plan, Phase 4 done (ADR-449 to ADR-457, 2026-11-30): `GameState` in parts (`TurnSlots`, a private `MapIndex` that
