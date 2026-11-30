@@ -45,6 +45,19 @@ public sealed partial class PathFinder
     }
 
     /// <summary>
+    /// The tiles <paramref name="hero"/> can reach in a day from where it stands, with <paramref name="budget"/> movement points: those a route
+    /// steps onto while it has some movement left (a step needs some, as a day of <see cref="FindPath"/>'s routes; a gate's jump is free), under
+    /// the one rule (<see cref="RouteRules"/>) in <paramref name="view"/>. Besides the tiles the route stands on, the ones it ends on by fighting
+    /// or meeting: a hero it bumps into (not an ally's) and a monster it attacks from a tile it guards; not a barring quest object (the bump does
+    /// not move the hero). The AI's threat map (an enemy hero's next day, ADR-184). <paramref name="reuse"/>: a map no longer needed.
+    /// </summary>
+    internal HashSet<MapPosition> DayReach(Hero hero, int budget, RouteView view, CostMap? reuse = null)
+    {
+        ArgumentNullException.ThrowIfNull(hero);
+        return (reuse ?? new CostMap()).DayReach(this, hero, budget, view == RouteView.Owner);
+    }
+
+    /// <summary>
     /// Working memory of a Dijkstra search that runs only as far as the questions asked so far need (all costs are at least 0, so a node is
     /// final once nothing cheaper waits in the queue). A node's cost counts only when its stamp is this search's generation, so starting
     /// again clears nothing but the queue and the terrain costs.
@@ -64,15 +77,21 @@ public sealed partial class PathFinder
 
         private protected bool RespectFog { get; private set; }
 
+        /// <summary>The mode of <see cref="RouteRules"/> that <see cref="RespectFog"/> stands for.</summary>
+        private protected RouteView View { get; private set; }
+
         private protected PriorityQueue<int, int> Open { get; } = new();
 
         private protected int[] TerrainCosts { get; } = new int[MovementRules.TerrainTypeCount];
+
+        /// <summary>When set, every node reached for the first time in this search is added (<see cref="CostMap.DayReach"/>).</summary>
+        private protected List<int>? Touched { get; set; }
 
         private protected Domain.Game.GameState State => Finder.State;
 
         private protected void Begin(PathFinder finder, Hero hero, bool respectFog)
         {
-            (Finder, Hero, RespectFog) = (finder, hero, respectFog);
+            (Finder, Hero, RespectFog, View) = (finder, hero, respectFog, RouteRules.ViewOf(respectFog));
             var map = finder.State.Map;
             var nodes = map.Levels * map.Width * map.Height * 2;
             if (_cost.Length < nodes)
@@ -116,6 +135,11 @@ public sealed partial class PathFinder
             if (IsClosed(node) || cost >= CostOf(node))
             {
                 return;
+            }
+
+            if (_reached[node] != _generation)
+            {
+                Touched?.Add(node);
             }
 
             _reached[node] = _generation;
@@ -171,7 +195,7 @@ public sealed partial class PathFinder
         private protected int StepCost(MapPosition from, MapPosition to, Direction direction) =>
             MovementRules.StepCost(State, Hero, from, to, direction, TerrainCosts);
 
-        private protected bool CanStandOn(MapPosition position) => Finder.CanStandOn(Hero, position, RespectFog);
+        private protected bool CanStandOn(MapPosition position) => RouteRules.Passable(State, Hero, position, View);
     }
 
     /// <summary>
@@ -184,23 +208,59 @@ public sealed partial class PathFinder
         private int[] _bump = []; // per tile: the cheapest step into it from a settled node when it stands in the way (an encounter target)
         private int[] _guardEnd = []; // per tile: the cheapest step onto the monster there from a tile it guards
         private int[] _endStamp = [];
+        private readonly List<int> _touched = [];
+        private readonly List<int> _endTiles = [];
         private int _start;
         private MapPosition _origin;
         private bool _passThrough;
 
-        internal void Begin(PathFinder finder, Hero hero, MapPosition origin, bool respectFog, bool passThrough = false)
+        internal void Begin(PathFinder finder, Hero hero, MapPosition origin, bool respectFog, bool passThrough = false, List<int>? touched = null)
         {
             Begin(finder, hero, respectFog);
+            Touched = touched;
             _origin = origin;
             _passThrough = passThrough;
             _start = finder.Node(origin, teleported: false);
             Relax(_start, 0);
         }
 
+        /// <summary><see cref="PathFinder.DayReach"/>: a search from where the hero stands, settled while some movement is left.</summary>
+        internal HashSet<MapPosition> DayReach(PathFinder finder, Hero hero, int budget, bool respectFog)
+        {
+            _touched.Clear();
+            _endTiles.Clear();
+            Begin(finder, hero, hero.Position, respectFog, touched: _touched);
+            StartAnswer();
+            while (SettleOneBelow(budget))
+            {
+            }
+
+            // Every node reached was reached from a settled one, which had movement left for the step.
+            var reach = new HashSet<MapPosition>();
+            foreach (var node in _touched)
+            {
+                reach.Add(Finder.Decode(node).Position);
+            }
+
+            foreach (var tile in _endTiles)
+            {
+                var position = Finder.Decode(tile * 2).Position;
+                if (_guardEnd[tile] < int.MaxValue
+                    || (_bump[tile] < int.MaxValue && State.HeroAt(position) is not null && RouteRules.TargetKind(State, Hero, position, View) is not null))
+                {
+                    reach.Add(position);
+                }
+            }
+
+            Touched = null;
+            Answer(0);
+            return reach;
+        }
+
         /// <summary>What <see cref="FindPath"/> to <paramref name="target"/> would give as its <see cref="HeroPath.TotalCost"/>, or null for no route.</summary>
         public int? CostTo(MapPosition target)
         {
-            if (target == _origin || Finder.TargetKindOf(Hero, target, RespectFog) is not { } kind)
+            if (target == _origin || RouteRules.TargetKind(State, Hero, target, View) is not { } kind)
             {
                 return null;
             }
@@ -215,7 +275,7 @@ public sealed partial class PathFinder
                 if (_endStamp[tile] == Generation)
                 {
                     best = Math.Min(best, _guardEnd[tile]);
-                    if (kind == TargetKind.Encounter)
+                    if (kind == RouteEnd.Encounter)
                     {
                         best = Math.Min(best, _bump[tile]);
                     }
@@ -235,12 +295,14 @@ public sealed partial class PathFinder
         {
             var (position, teleported) = Finder.Decode(node);
 
-            // A guarded tile ends a route; only the step onto a monster guarding it goes on, to a route ending there (ADR-040).
-            if (node != _start && State.IsGuarded(position))
+            // The origin is left freely; elsewhere the one rule says whether the route goes on (RouteRules.After).
+            var (onward, gate) = node == _start ? (Onward.Walk, null) : RouteRules.After(State, Hero, position, teleported);
+            if (onward == Onward.Guarded)
             {
+                // A guarded tile ends a route; only the step onto a monster guarding it goes on, to a route ending there (ADR-040).
                 foreach (var monster in State.GuardsOf(position))
                 {
-                    if (Finder.GuardEdge(position, monster.VisitPosition) is { } toMonster)
+                    if (RouteRules.GuardEdge(State, position, monster.VisitPosition) is { } toMonster)
                     {
                         End(_guardEnd, monster.VisitPosition, cost + StepCost(position, monster.VisitPosition, toMonster));
                     }
@@ -250,24 +312,23 @@ public sealed partial class PathFinder
                 {
                     return;
                 }
+
+                (onward, gate) = RouteRules.After(State, Hero, position, teleported, pastGuards: true);
             }
 
-            if (node != _start && !teleported && Finder.VisitAt(Hero, position) is { } visit)
+            if (onward == Onward.Teleport)
             {
-                if (visit.Teleports)
+                if (RouteRules.TeleportExit(State, Hero, gate!, View) is { } exit)
                 {
-                    if (Finder.TeleportExit(Hero, visit.Object, RespectFog) is { } exit)
-                    {
-                        Relax(Finder.Node(exit, teleported: true), cost);
-                    }
-
-                    return;
+                    Relax(Finder.Node(exit, teleported: true), cost);
                 }
 
-                if (visit.EndsRoute && !_passThrough)
-                {
-                    return;
-                }
+                return;
+            }
+
+            if (onward == Onward.Visit && !_passThrough)
+            {
+                return;
             }
 
             foreach (var direction in DirectionExtensions.All)
@@ -277,22 +338,23 @@ public sealed partial class PathFinder
                 {
                     Relax(Finder.Node(next, teleported: false), cost + StepCost(position, next, direction));
                 }
-                else if (State.Map.Contains(next) && StandsInTheWay(next))
+                else if (State.Map.Contains(next) && RouteRules.StandsInTheWay(State, Hero, next, View))
                 {
                     End(_bump, next, cost + StepCost(position, next, direction));
                 }
             }
         }
 
-        /// <summary>A tile a route may step into only as its target: a hero the owner knows of, or a barring quest object (EVT-5).</summary>
-        private bool StandsInTheWay(MapPosition position) =>
-            (State.HeroAt(position) is { } other && Finder.IsKnown(Hero, other, RespectFog)) || QuestRules.Barring(State, Hero, position) is not null;
-
         private void End(int[] costs, MapPosition position, int cost)
         {
             var tile = Finder.Node(position, teleported: false) >> 1;
             if (_endStamp[tile] != Generation)
             {
+                if (Touched is not null)
+                {
+                    _endTiles.Add(tile);
+                }
+
                 _endStamp[tile] = Generation;
                 _bump[tile] = int.MaxValue;
                 _guardEnd[tile] = int.MaxValue;
@@ -311,13 +373,13 @@ public sealed partial class PathFinder
     {
         private readonly List<(MapPosition Entrance, MapPosition Exit)> _gates = [];
         private MapPosition _target;
-        private TargetKind? _kind;
+        private RouteEnd? _kind;
 
         internal void Begin(PathFinder finder, Hero hero, MapPosition target, bool respectFog)
         {
             Begin(finder, hero, respectFog);
             _target = target;
-            _kind = finder.TargetKindOf(hero, target, respectFog);
+            _kind = RouteRules.TargetKind(State, hero, target, View);
             _gates.Clear();
             if (_kind is null)
             {
@@ -327,7 +389,8 @@ public sealed partial class PathFinder
             // Every gate entrance a route may walk into, and where it lands.
             foreach (var gate in State.ObjectsOf<TwoWayGate>().Cast<MapObject>().Concat(State.ObjectsOf<OneWayGateEntrance>()))
             {
-                if (VisitAt(gate.VisitPosition) is { Teleports: true } visit && Finder.TeleportExit(Hero, visit.Object, RespectFog) is { } exit
+                if (RouteRules.After(State, Hero, gate.VisitPosition, teleported: false, pastGuards: true).Onward == Onward.Teleport
+                    && RouteRules.TeleportExit(State, Hero, gate, View) is { } exit
                     && !_gates.Exists(g => g.Entrance == gate.VisitPosition))
                 {
                     _gates.Add((gate.VisitPosition, exit));
@@ -342,7 +405,7 @@ public sealed partial class PathFinder
             foreach (var direction in DirectionExtensions.All)
             {
                 var guarded = target.Step(direction);
-                if (CanStandOn(guarded) && State.IsGuarded(guarded) && Finder.GuardEdge(guarded, target) is { } toMonster)
+                if (CanStandOn(guarded) && State.IsGuarded(guarded) && RouteRules.GuardEdge(State, guarded, target) is { } toMonster)
                 {
                     var cost = StepCost(guarded, target, toMonster);
                     Relax(finder.Node(guarded, teleported: false), cost);
@@ -363,7 +426,7 @@ public sealed partial class PathFinder
             }
 
             // A route could come back over an origin with a visit tile and then use it (a gate's jump), which a search from there cannot.
-            if (VisitAt(origin) is not null)
+            if (State.ObjectCellAt(origin) is { Cell: FootprintCell.Visit })
             {
                 return Finder.FindPath(Hero.Id, _target, RespectFog, origin)?.TotalCost;
             }
@@ -421,15 +484,13 @@ public sealed partial class PathFinder
 
                 var step = StepCost(from, position, DirectionExtensions.FromOffset(position.X - from.X, position.Y - from.Y)!.Value);
                 Relax(Finder.Node(from, teleported: true), cost + step);
-                if (VisitAt(from) is not { } visit || !(visit.Teleports || visit.EndsRoute))
+                if (RouteRules.After(State, Hero, from, teleported: false).Onward == Onward.Walk)
                 {
                     Relax(Finder.Node(from, teleported: false), cost + step);
                 }
             }
         }
 
-        private bool Enterable(MapPosition position) => CanStandOn(position) || (_kind == TargetKind.Encounter && position == _target);
-
-        private Visit? VisitAt(MapPosition position) => Finder.VisitAt(Hero, position);
+        private bool Enterable(MapPosition position) => CanStandOn(position) || (_kind == RouteEnd.Encounter && position == _target);
     }
 }
