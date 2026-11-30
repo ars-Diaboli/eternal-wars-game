@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
+using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -584,8 +585,7 @@ public partial class BattleView3D : Node3D
     {
         var focus = BattleSpace.ToWorld(_width / 2f, BattleState.Height / 2f) + new Vector3(0, 0, 0.6f);
         var distance = _width * BattleSpace.CellSize * 1.15f * _zoom;
-        var tilt = Mathf.DegToRad(TiltDegrees);
-        _camera.LookAtFromPosition(focus + (new Vector3(0, Mathf.Cos(tilt), Mathf.Sin(tilt)) * distance), focus, Vector3.Up);
+        CameraOrbit.Look(_camera, focus, TiltDegrees, 0, distance); // square to the field, never turned (ADR-456)
     }
 
     private static void ShowOverlay(MeshInstance3D overlay, CellRect rect, Color color)
