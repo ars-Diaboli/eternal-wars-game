@@ -521,6 +521,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       Players tab, the threat map's reach (border posts, Quest Gates, a guard beaten)
 - [x] A speed baseline on a dense map (the plan's Baseline): AI turns on 144² two-level maps, generation at 256², the editor at 256²
 - [ ] The game's frame time with hot-seat switching on a dense map: a real-time game run like `perf-editor`
+- [ ] A hot-seat smoke scenario where both players know the same objects, so a switch keeps and reuses them (ADR-440; that path has
+      not run yet)
 - [x] Phase 1, the core (ADR-436): the AI's target list and exploring, hero and object lookups, caravan reach, town lines, creature
       capabilities, cover and placements, a stack's controlling side, zone tiles; every digest, battle and generated map as before
 - [x] Phase 1, UI and editor (ADR-438): the hero list, HUD, question card and editor panels refresh once a frame and not while hidden,

@@ -436,6 +436,10 @@ The two earlier reviews broke god classes up, and new ones grew in ten days of f
   rates, not only green tests.
 - **Godot.** UI and view changes need the smoke scenarios. The previous plans' "not checked in Godot yet" notes took a separate pass
   to close.
+- **Phase 2's review (ADR-440).** No high- or medium-severity break; three stale displays were fixed and smoke-checked (a tile two
+  remembered objects share after a hot-seat switch, the town's growth with the Legion pieces, the minimap's camera frame after a town
+  or battle scene). Not yet run: a hot-seat switch keeping and reusing the objects both players know alike (`MapObjectsView`, by
+  `KnownObject` equality). It is sound on reading, but no smoke scenario has two players who know the same objects; one should.
 - **Test time.** The suite takes 3 min 49 s for 3,815 tests. Time the slowest tests once; the generated-map and AI-game tests are the
   likely bulk.
 

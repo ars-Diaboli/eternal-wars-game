@@ -827,4 +827,5 @@ save, map, record or protocol change: every digest, battle result, generated map
 - **The review's notes:** after a viewer change the map view points a tile two remembered objects share at the later one again (the
   caption shown from afar); the town screen's growth is a part of its own, refreshed when the owner's heroes come, go or change their
   artifacts (the Legion pieces); the strategy camera tells the minimap when it becomes the view again or gives it up (a town or battle
-  scene), so the frame comes back without a pan.
+  scene), so the frame comes back without a pan. Not yet run: a hot-seat switch keeping the objects both players know alike (sound on
+  reading; no smoke scenario has two players who know the same objects).
