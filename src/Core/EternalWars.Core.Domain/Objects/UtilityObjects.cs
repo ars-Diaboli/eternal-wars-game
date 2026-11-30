@@ -126,13 +126,16 @@ public static class HillFortRules
     /// <summary>Tiers a hill fort upgrades; tiers 4 and 5 only in towns.</summary>
     public const int MaxTier = 3;
 
+    /// <summary>What an upgrade costs at a hill fort, in per cent of the price difference (<see cref="Cost"/>).</summary>
+    public const int CostPercent = 150;
+
     /// <summary>The creature a stack becomes at a hill fort, or null when it cannot be upgraded there.</summary>
     public static CreatureDefinition? UpgradeOf(CreatureCatalog creatures, Common.CreatureId creature) =>
         creatures.TryGet(creature, out var line) && line.Tier <= MaxTier && line.UpgradesTo is { } upgrade && creatures.TryGet(upgrade, out var upgraded)
             ? upgraded
             : null;
 
-    /// <summary>150 % of the price difference, rounded up per resource.</summary>
+    /// <summary><see cref="CostPercent"/> (150 %) of the price difference, rounded up per resource.</summary>
     public static ResourceSet Cost(CreatureCatalog creatures, CreatureStack stack)
     {
         var upgraded = UpgradeOf(creatures, stack.Creature) ?? throw new ArgumentException($"{stack.Creature} cannot be upgraded at a hill fort.", nameof(stack));
