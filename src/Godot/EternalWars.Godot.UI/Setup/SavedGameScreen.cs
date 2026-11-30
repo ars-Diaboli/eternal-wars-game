@@ -24,11 +24,11 @@ public partial class SavedGameScreen : PanelContainer
     private const int Remote = 1;
     private const int Computer = 2;
 
-    private readonly OptionButton _saves = new() { CustomMinimumSize = new Vector2(420, 0) };
-    private readonly Label _title = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0) };
+    private readonly OptionButton _saves = new() { CustomMinimumSize = UiSizes.Width(420) };
+    private readonly Label _title = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly Label _lines = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly GridContainer _seats = new() { Columns = 4 };
-    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0) };
+    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly Button _start = new Button { Text = "Start" }.WithIcon(UiIcon.Confirm, keepText: true);
     private readonly Dictionary<PlayerId, OptionButton> _controllers = [];
     private readonly Dictionary<PlayerId, Label> _joined = [];
@@ -65,7 +65,7 @@ public partial class SavedGameScreen : PanelContainer
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
         AddChild(columns);
-        var rows = new VBoxContainer { CustomMinimumSize = new Vector2(560, 0) };
+        var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(UiSizes.ScreenColumnWidth) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(rows);
 
@@ -89,7 +89,7 @@ public partial class SavedGameScreen : PanelContainer
             {
                 Text = $"Players join from Multiplayer on their computers, or by typing this computer's address: {Lan.Addresses}.",
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                CustomMinimumSize = new Vector2(520, 0),
+                CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth),
             });
         }
 
@@ -101,7 +101,7 @@ public partial class SavedGameScreen : PanelContainer
 
         if (Lan is not null)
         {
-            Chat.CustomMinimumSize = new Vector2(300, 320);
+            Chat.CustomMinimumSize = UiSizes.Size(UiSizes.LobbyChatSize);
             columns.AddChild(Chat);
         }
 
@@ -138,7 +138,7 @@ public partial class SavedGameScreen : PanelContainer
         var first = true;
         foreach (var seat in game.Seats)
         {
-            var colour = new Label { Text = seat.Colour, CustomMinimumSize = new Vector2(80, 0) };
+            var colour = new Label { Text = seat.Colour, CustomMinimumSize = UiSizes.Width(80) };
             colour.AddThemeColorOverride("font_color", Palette.ForSlot(seat.Id).Lightened(0.3f));
             _seats.AddChild(colour);
             if (seat.IsPerson)
@@ -154,7 +154,7 @@ public partial class SavedGameScreen : PanelContainer
                 _seats.AddChild(new Label { Text = "Computer" });
             }
 
-            var joined = new Label { CustomMinimumSize = new Vector2(Lan is null ? 0 : 110, 0) };
+            var joined = new Label { CustomMinimumSize = UiSizes.Width(Lan is null ? 0 : UiSizes.JoinedWidth) };
             _joined[seat.Id] = joined;
             _seats.AddChild(joined);
             _seats.AddChild(new Label { Text = seat.Details });

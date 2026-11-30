@@ -540,10 +540,12 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Phase 4 of the plan (the large classes): S1 the AI's target valuers (ADR-449), S5 the battle AI (ADR-450), S3 `GameState` in
       parts with an explicit acting turn (ADR-451), S8 the game app's composers and the battle's seats (ADR-452), S7 the UI's builders
       and parts (ADR-453 to ADR-456), S9 (ADR-457); every digest as before
+- [x] Phase 5 of the plan: theme tokens for font sizes, least sizes and dimmed colours, with a ratchet test (ADR-459; UI-4 open)
 - [ ] The complexity guardrail (CA1502 with a threshold, an architecture test for panels and kind switches)
 - [ ] Retire the old hero and exchange screens once ADR-407's steps 5 and 6 are done (S7)
 - [ ] A save and load smoke scenario (F5 / F9, the saved-game screen, Continue): no scenario covers them
-- [ ] Smoke scripts that no longer find their buttons: game-info-windows (since before Phase 2), game-hero-screen, game-dwelling-caravan
+- [ ] Smoke scripts that no longer find their buttons: game-info-windows (since before Phase 2), game-hero-screen, game-dwelling-caravan,
+      game-info-screens, game-action-buttons, game-random-map, game-ember-march
 - [ ] A LAN game in Godot after Phase 3 (the hero's bonus worked out on the client, messages by direction, discovery; ADR-445, ADR-447)
 
 ## Risks

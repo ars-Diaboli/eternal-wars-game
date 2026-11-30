@@ -73,7 +73,7 @@ public partial class ColourPicker : Button
     public ColourPicker(int colour)
     {
         FocusMode = FocusModeEnum.None;
-        CustomMinimumSize = new Vector2(28, 28);
+        CustomMinimumSize = UiSizes.Square(28);
         SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
         Colour = colour;
@@ -103,7 +103,7 @@ public partial class ColourPicker : Button
         for (var colour = 0; colour < Player.ColourCount; colour++)
         {
             var picked = colour;
-            var swatch = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(32, 32), TooltipText = Player.ColourNames[colour] };
+            var swatch = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = UiSizes.Square(32), TooltipText = Player.ColourNames[colour] };
             swatch.SetMeta(AutoInput.LabelMeta, Player.ColourNames[colour]);
             Paint(swatch, colour, selected: colour == _colour);
             swatch.Pressed += () =>
@@ -245,7 +245,7 @@ public partial class HeroPicker : Button
     public HeroPicker()
     {
         FocusMode = FocusModeEnum.None;
-        CustomMinimumSize = new Vector2(150, RowPortrait + (2 * UiIcons.IconPadding));
+        CustomMinimumSize = UiSizes.Size(150, RowPortrait + (2 * UiIcons.IconPadding));
         Alignment = HorizontalAlignment.Left;
         Pressed += () => PickerOverlay.Open(this, Choices());
         Heroes = [];
@@ -367,7 +367,7 @@ public partial class DifficultyRow : HBoxContainer
             else
             {
                 button.Text = level.ToString();
-                button.CustomMinimumSize = new Vector2(76, 0);
+                button.CustomMinimumSize = UiSizes.Width(76);
             }
 
             button.SetMeta(AutoInput.LabelMeta, level.ToString());

@@ -19,7 +19,7 @@ public partial class BattleSpellBookWindow : PanelContainer
 {
     private readonly Label _title = new();
     private readonly VBoxContainer _body = new();
-    private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(620, 0) };
+    private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = UiSizes.Width(620) };
     private GameSession _session = null!;
     private string? _shown;
 
@@ -38,7 +38,7 @@ public partial class BattleSpellBookWindow : PanelContainer
         box.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(box);
         var header = new HBoxContainer();
-        _title.AddThemeFontSizeOverride("font_size", 20);
+        _title.AddThemeFontSizeOverride("font_size", UiFonts.PanelTitleSize);
         header.AddChild(_title);
         header.AddCloseButton(Close);
         box.AddChild(header);

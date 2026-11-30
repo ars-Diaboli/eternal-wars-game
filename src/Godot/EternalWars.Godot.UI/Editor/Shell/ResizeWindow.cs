@@ -117,13 +117,13 @@ public partial class ResizeWindow : Control
             var button = new Button
             {
                 Text = AnchorTexts[i], ToggleMode = true, ButtonGroup = group, ButtonPressed = anchor == _anchor,
-                CustomMinimumSize = new Vector2(34, 30), TooltipText = $"The map stays at the {AnchorNames[i]}",
+                CustomMinimumSize = UiSizes.Size(34, 30), TooltipText = $"The map stays at the {AnchorNames[i]}",
             };
             button.Pressed += () => _anchor = anchor;
             anchors.AddChild(button);
         }
 
-        var message = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(380, 0) };
+        var message = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(380) };
         var resize = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         _rows.AddChild(resize);
         Button(resize, "Resize", () =>
@@ -188,13 +188,13 @@ public partial class ResizeWindow : Control
         _rows.AddChild(new Label
         {
             Text = "These would be off the map. They are removed in the same step; Undo brings them back.",
-            AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0),
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth),
         });
 
         var lines = check.Heroes.Select(h => $"Hero {h.Name} at {h.Position.X}, {h.Position.Y}")
             .Concat(check.Objects.Select(o => $"{o.Definition.Name} at {o.Position.X}, {o.Position.Y}"))
             .ToList();
-        var list = new ItemList { CustomMinimumSize = new Vector2(420, 220), FocusMode = FocusModeEnum.None };
+        var list = new ItemList { CustomMinimumSize = UiSizes.Size(420, 220), FocusMode = FocusModeEnum.None };
         _rows.AddChild(list);
         foreach (var line in lines.Take(Listed))
         {
@@ -243,7 +243,7 @@ public partial class ResizeWindow : Control
     }
 
     private static SpinBox Spin(int min, int max, int value) =>
-        new() { MinValue = min, MaxValue = max, Value = value, Rounded = true, CustomMinimumSize = new Vector2(110, 0) };
+        new() { MinValue = min, MaxValue = max, Value = value, Rounded = true, CustomMinimumSize = UiSizes.Width(UiSizes.NumberFieldWidth) };
 
     private static Button Button(Container parent, string text, Action pressed, int width = 110)
     {

@@ -26,7 +26,7 @@ public partial class BattleSidePlate : PanelContainer
 
     private readonly Button _portrait = new() { Text = "Hero", FocusMode = FocusModeEnum.None, ExpandIcon = true };
     private readonly Label _name = new() { VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly GaugeBar _mana = new() { Colour = GaugeBar.Mana, Upright = false, CustomMinimumSize = new Vector2(120, 6), MouseFilter = MouseFilterEnum.Pass };
+    private readonly GaugeBar _mana = new() { Colour = GaugeBar.Mana, Upright = false, CustomMinimumSize = UiSizes.Size(120, 6), MouseFilter = MouseFilterEnum.Pass };
     private readonly Label _manaText = new() { MouseFilter = MouseFilterEnum.Pass };
     private readonly HBoxContainer _manaRow = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Button _book = new Button { Text = BattleHotkeys.Of(BattleHotkeyAction.SpellBook).Hint, FocusMode = FocusModeEnum.None, Visible = false }
@@ -52,7 +52,7 @@ public partial class BattleSidePlate : PanelContainer
 
         var lines = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         lines.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        _name.AddThemeFontSizeOverride("font_size", 17);
+        _name.AddThemeFontSizeOverride("font_size", UiFonts.PlateNameSize);
         _name.HorizontalAlignment = side == BattleSide.Attacker ? HorizontalAlignment.Left : HorizontalAlignment.Right;
         lines.AddChild(_name);
         _manaRow.AddThemeConstantOverride("separation", UiSpacing.Gap);

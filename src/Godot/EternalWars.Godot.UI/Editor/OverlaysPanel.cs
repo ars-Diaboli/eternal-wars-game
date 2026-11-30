@@ -292,7 +292,7 @@ public partial class OverlayLegend : PanelContainer
         foreach (var band in overlay?.Legend ?? [])
         {
             var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-            row.AddChild(new ColorRect { Color = Palette.ForTint(band.Tint) with { A = 1 }, CustomMinimumSize = new Vector2(14, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+            row.AddChild(new ColorRect { Color = Palette.ForTint(band.Tint) with { A = 1 }, CustomMinimumSize = UiSizes.Square(14), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
             row.AddChild(new Label { Text = band.Text, MouseFilter = MouseFilterEnum.Ignore });
             _rows.AddChild(row);
         }
@@ -302,7 +302,7 @@ public partial class OverlayLegend : PanelContainer
         {
             _rows.AddChild(new Label
             {
-                Text = note, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(260, 0), MouseFilter = MouseFilterEnum.Ignore,
+                Text = note, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(260), MouseFilter = MouseFilterEnum.Ignore,
             });
         }
     }

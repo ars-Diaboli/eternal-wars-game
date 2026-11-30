@@ -70,7 +70,7 @@ public partial class BattleStackPanel : PanelContainer
         lines.AddThemeConstantOverride("separation", UiSpacing.Cell);
         var header = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         header.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        _name.AddThemeFontSizeOverride("font_size", 17);
+        _name.AddThemeFontSizeOverride("font_size", UiFonts.PlateNameSize);
         header.AddChild(_name);
         _marks.AddThemeConstantOverride("separation", UiSpacing.Cell);
         header.AddChild(_marks);

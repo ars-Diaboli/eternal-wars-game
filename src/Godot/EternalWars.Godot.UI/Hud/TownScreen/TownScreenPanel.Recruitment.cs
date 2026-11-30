@@ -54,7 +54,7 @@ public partial class TownScreenPanel
             column.AddChild(card);
             if (level == 0)
             {
-                card.Modulate = new Color(1, 1, 1, 0.55f);
+                card.Modulate = UiTheme.DimmedInactive;
                 column.AddChild(Note("Not built: build it in the Hall."));
             }
             else

@@ -10,8 +10,8 @@ namespace EternalWars.Godot.UI.Setup;
 /// </summary>
 public partial class ReplayListScreen : PanelContainer
 {
-    private readonly TabContainer _tabs = new() { CustomMinimumSize = new Vector2(720, 360) };
-    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(720, 0) };
+    private readonly TabContainer _tabs = new() { CustomMinimumSize = UiSizes.Size(720, 360) };
+    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(720) };
     private readonly Button _watch = new() { Text = "Watch", Disabled = true };
     private readonly Button _back = new Button { Text = "Back (Esc)" }.WithIcon(UiIcon.ArrowLeft, keepText: true);
     private readonly List<(ItemList List, IReadOnlyList<SaveItem> Items)> _pages = [];

@@ -43,7 +43,7 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
                 CustomMinimumSize = new Vector2(SlotSize, SlotSize),
                 MouseFilter = Control.MouseFilterEnum.Stop,
                 TooltipText = owned ? name : $"{name}: none" + (slot == WarMachineSlot.Offensive ? "" : " (a blacksmith sells one)"),
-                Modulate = owned ? Colors.White : new Color(1, 1, 1, 0.4f),
+                Modulate = owned ? Colors.White : UiTheme.DimmedMissing,
             };
             frame.SetMeta(AutoInput.LabelMeta, owned ? name : $"{name}: —");
             frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));

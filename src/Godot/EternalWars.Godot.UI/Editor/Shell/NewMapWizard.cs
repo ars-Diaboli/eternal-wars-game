@@ -25,16 +25,16 @@ public partial class NewMapWizard : Control
 
     private readonly Label _title = new();
     private readonly List<VBoxContainer> _steps = [];
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(620, 0) };
-    private readonly Button _back = new() { Text = "Back", CustomMinimumSize = new Vector2(110, 0) };
-    private readonly Button _next = new() { Text = "Next", CustomMinimumSize = new Vector2(110, 0) };
-    private readonly Button _finish = new() { CustomMinimumSize = new Vector2(150, 0) };
-    private readonly SpinBox _width = new() { MinValue = MapSizes.MinDimension, MaxValue = MapSizes.MaxDimension, Prefix = "width", CustomMinimumSize = new Vector2(120, 0) };
-    private readonly SpinBox _height = new() { MinValue = MapSizes.MinDimension, MaxValue = MapSizes.MaxDimension, Prefix = "height", CustomMinimumSize = new Vector2(120, 0) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.WizardTextWidth) };
+    private readonly Button _back = new() { Text = "Back", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+    private readonly Button _next = new() { Text = "Next", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+    private readonly Button _finish = new() { CustomMinimumSize = UiSizes.Width(150) };
+    private readonly SpinBox _width = new() { MinValue = MapSizes.MinDimension, MaxValue = MapSizes.MaxDimension, Prefix = "width", CustomMinimumSize = UiSizes.Width(UiSizes.MapSideFieldWidth) };
+    private readonly SpinBox _height = new() { MinValue = MapSizes.MinDimension, MaxValue = MapSizes.MaxDimension, Prefix = "height", CustomMinimumSize = UiSizes.Width(UiSizes.MapSideFieldWidth) };
     private readonly HBoxContainer _otherSize = new();
     private readonly SpinBox _players = new() { MinValue = 1, MaxValue = GameState.MaxPlayers, Step = 1 };
     private readonly VBoxContainer _kinds = new();
-    private readonly Label _templateNote = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(620, 0) };
+    private readonly Label _templateNote = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.WizardTextWidth) };
     private readonly List<bool> _humans = [];
     private IReadOnlyList<GeneratorTemplate> _templates = [];
     private Action<NewMapRequest> _done = _ => { };
@@ -74,7 +74,7 @@ public partial class NewMapWizard : Control
         _back.Pressed += () => Show(_step - 1);
         _next.Pressed += () => Show(_step + 1);
         _finish.Pressed += Finish;
-        var cancel = new Button { Text = "Cancel", CustomMinimumSize = new Vector2(110, 0) };
+        var cancel = new Button { Text = "Cancel", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         cancel.Pressed += () => EditorOverlay.Close(this);
         buttons.AddChild(_back);
         buttons.AddChild(_next);
@@ -149,7 +149,7 @@ public partial class NewMapWizard : Control
         var step = new VBoxContainer();
         var count = new HBoxContainer();
         step.AddChild(count);
-        count.AddChild(new Label { Text = "Players", CustomMinimumSize = new Vector2(100, 0) });
+        count.AddChild(new Label { Text = "Players", CustomMinimumSize = UiSizes.Width(UiSizes.FormLabelWidth) });
         _players.Value = _humans.Count;
         _players.ValueChanged += value => SetPlayers((int)value);
         count.AddChild(_players);
@@ -183,7 +183,7 @@ public partial class NewMapWizard : Control
             var index = slot;
             var row = new HBoxContainer();
             _kinds.AddChild(row);
-            row.AddChild(new Label { Text = Player.ColourNames[slot], CustomMinimumSize = new Vector2(100, 0) });
+            row.AddChild(new Label { Text = Player.ColourNames[slot], CustomMinimumSize = UiSizes.Width(UiSizes.FormLabelWidth) });
             var group = new ButtonGroup();
             row.AddChild(Choice("Person", group, _humans[slot], () => _humans[index] = true));
             row.AddChild(Choice("Computer", group, !_humans[slot], () => _humans[index] = false));

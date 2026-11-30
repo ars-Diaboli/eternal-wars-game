@@ -99,7 +99,7 @@ public partial class RarityMark : Control
     public RarityMark()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        CustomMinimumSize = new Vector2(14, 14);
+        CustomMinimumSize = UiSizes.Square(14);
     }
 
     /// <summary>The rarity shown; null shows nothing.</summary>
@@ -255,7 +255,7 @@ public partial class ArtifactTile : Button
 
         var picture = shown is not null ? ArtifactLook.Icon(shown, _size) : slot is { } kind ? ArtifactLook.SlotGlyph(kind, _size) : null;
         _picture.Texture = picture;
-        _picture.Modulate = shown is null ? new Color(1, 1, 1, 0.35f) : artifact is null ? new Color(1, 1, 1, 0.4f) : Colors.White;
+        _picture.Modulate = shown is null ? UiTheme.DimmedGlyph : artifact is null ? UiTheme.DimmedMissing : Colors.White;
         _letters.Visible = picture is null;
         _letters.Text = shown is not null ? ArtifactLook.Initials(shown.Name) : slot?.ToString() ?? "";
         _letters.AddThemeFontSizeOverride("font_size", shown is not null ? Math.Max(12, _size * 2 / 5) : Math.Max(10, _size / 5));
@@ -279,7 +279,7 @@ public partial class ArtifactTile : Button
         _ring.Visible = mark is DropMark.Takes or DropMark.Picked;
         _ring.AddThemeStyleboxOverride("panel", mark == DropMark.Picked ? _pickedRing : _takesRing);
         _takes.Visible = mark == DropMark.Takes;
-        Modulate = mark == DropMark.Dimmed ? new Color(1, 1, 1, 0.45f) : Colors.White;
+        Modulate = mark == DropMark.Dimmed ? UiTheme.Dimmed : Colors.White;
     }
 
     /// <summary>

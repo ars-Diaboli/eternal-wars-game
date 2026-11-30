@@ -109,7 +109,7 @@ internal sealed partial class PicturePicker : Button
             _items = items,
             Alignment = HorizontalAlignment.Left,
             ClipText = true,
-            CustomMinimumSize = new Vector2(150, 0),
+            CustomMinimumSize = UiSizes.Width(UiSizes.FormPickerWidth),
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             ExpandIcon = false,
         };

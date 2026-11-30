@@ -64,7 +64,7 @@ public partial class ThievesGuildPanel : PanelContainer
         if (ThievesGuild.Closed(state) is { } closed)
         {
             _table.Columns = 1;
-            _table.AddChild(new Label { Text = closed, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0) });
+            _table.AddChild(new Label { Text = closed, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) });
             Visible = true;
             return;
         }
@@ -79,7 +79,7 @@ public partial class ThievesGuildPanel : PanelContainer
 
         foreach (var (row, entries) in ThievesGuild.Table(state, taverns))
         {
-            _table.AddChild(new Label { Text = Title(row), CustomMinimumSize = new Vector2(140, 0) });
+            _table.AddChild(new Label { Text = Title(row), CustomMinimumSize = UiSizes.Width(140) });
             foreach (var player in players)
             {
                 var entry = entries.First(e => e.Player == player.Id);

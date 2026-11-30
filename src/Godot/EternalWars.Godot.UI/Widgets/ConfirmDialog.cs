@@ -49,7 +49,7 @@ public partial class ConfirmDialog : CanvasLayer
         var box = new VBoxContainer();
         foreach (var line in lines)
         {
-            box.AddChild(new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0) });
+            box.AddChild(new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) });
         }
 
         return box;
@@ -58,7 +58,7 @@ public partial class ConfirmDialog : CanvasLayer
     public override void _Ready()
     {
         Current = this;
-        var backdrop = new ColorRect { Color = new Color(0, 0, 0, 0.45f), MouseFilter = Control.MouseFilterEnum.Stop };
+        var backdrop = new ColorRect { Color = UiTheme.MapDim, MouseFilter = Control.MouseFilterEnum.Stop };
         AddChild(backdrop);
         backdrop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var middle = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };

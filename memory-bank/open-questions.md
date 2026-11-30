@@ -46,6 +46,15 @@ the Behemoth line; whether a non-dragon line stays Large (Behemoths, Hydras or n
 its new owner; a map garrison does not (it only updates what players remember of it), though it scouts like a mine (ADR-442). Should it?
 Proposal: yes, like the others; it changes fog and the AI's games, so it needs the sim A/B.
 
+<a id="ui-4"></a>
+**UI-4 The theme's near values** (ADR-459). a) Should the editor's fixed sizes shrink with its 14 px font (the game's is 16)? It is one
+number, `UiSizes.CompactScale = 14f / 16`; wrapping texts get narrower. b) Unify the near font sizes (17 / 18 names; 20 / 22 small window
+titles; 24 / 26 / 28 screen titles; 11 / 12 / 13 the editor's small print), widths (six wrapping widths 360–560; seed fields 220 / 170;
+lobby chats 300×320 / 320×360; table windows 760×420 / 720×360; cards 250 / 240) and dims (0.45 / 0.5; fades 0.35–0.55; 0.85 / 0.9)?
+c) Should `EventsPanel`'s error and warning colours follow the high contrast like the problem list's?
+**Proposal**: a) no, the editor's sizes stay (its panels were laid out at them, ADR-250); b) two wrapping widths (420, 520), one screen
+title size (28), one window dim (0.5); c) yes.
+
 ## Numbers to tune (not questions)
 Placeholders that wait for play-testing (kept as they are, ADR-118): caravan cost (ADR-054); the difficulty's starting resources (ADR-063, ADR-225);
 Stewardship and governor percentages (ADR-063); siege Ballistics (ADR-063); zone guard and garrison powers, `GuardPicker` ranges (ADR-064);

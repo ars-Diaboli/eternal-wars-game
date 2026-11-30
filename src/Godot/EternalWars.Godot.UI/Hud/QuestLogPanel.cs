@@ -17,7 +17,7 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class QuestLogPanel : PanelContainer
 {
     private readonly Label _title = new();
-    private readonly VBoxContainer _list = new() { CustomMinimumSize = new Vector2(620, 0) };
+    private readonly VBoxContainer _list = new() { CustomMinimumSize = UiSizes.Width(620) };
     private GameSession _session = null!;
     private PlayerId _player;
 
@@ -35,7 +35,7 @@ public partial class QuestLogPanel : PanelContainer
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(_title);
         header.AddCloseButton(() => Visible = false);
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(640, 420), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { CustomMinimumSize = UiSizes.Size(640, 420), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         box.AddChild(scroll);
         scroll.AddChild(_list);
         Visible = false;
@@ -115,7 +115,7 @@ public partial class QuestLogPanel : PanelContainer
             {
                 Text = text,
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                CustomMinimumSize = new Vector2(520, 0),
+                CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth),
                 Modulate = entry.Done ? UiTheme.TextDone : new Color(0.9f, 0.85f, 0.7f),
             });
             if (state.FindObject(entry.Site) is { } site)

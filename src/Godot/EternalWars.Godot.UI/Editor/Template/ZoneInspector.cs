@@ -199,7 +199,7 @@ internal sealed class ZoneInspector(
         foreach (var building in catalog.TownBuildings.Where(b => b.Value != BuiltInBuildings.Grail).OrderBy(b => b.Value, StringComparer.Ordinal))
         {
             var key = building.Value;
-            grid.AddChild(new Label { Text = catalog.Get(building, 1).Name, CustomMinimumSize = new Vector2(120, 0), ClipText = true, TooltipText = key });
+            grid.AddChild(new Label { Text = catalog.Get(building, 1).Name, CustomMinimumSize = UiSizes.Width(120), ClipText = true, TooltipText = key });
             var spin = new SpinBox { MinValue = 0, MaxValue = catalog.MaxLevel(building), Value = z.StartBuildings?.GetValueOrDefault(key) ?? 0 };
             spin.ValueChanged += v =>
             {

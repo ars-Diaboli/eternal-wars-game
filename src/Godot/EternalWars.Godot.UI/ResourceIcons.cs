@@ -195,7 +195,7 @@ public static class ResourceIcons
         content.AddChild(row);
         if (button.Disabled)
         {
-            content.Modulate = new Color(1f, 1f, 1f, 0.5f);
+            content.Modulate = UiTheme.DimmedDisabled;
         }
 
         button.Text = "";

@@ -38,7 +38,7 @@ internal sealed class DwellingsSection(ITownSectionHost panel) : TownSection(pan
             Grid.AddChild(new Label
             {
                 Text = $"T{line.Tier} {line.Name}: {(level switch { 0 => "not built", 1 => "built", _ => "upgraded" })}, {available} waiting, +{TownRules.WeeklyGrowth(state, town, line)}/week{warning}",
-                CustomMinimumSize = new Vector2(UiTheme.TownLineWidth, 0),
+                CustomMinimumSize = UiSizes.Width(UiSizes.TownLineWidth),
                 Modulate = warning.Length > 0 ? UiTheme.TextCaution : Colors.White,
             }.WithInfo(detailed => InfoSheets.Dwelling(Session.State, town, dwellingLine, detailed)));
 

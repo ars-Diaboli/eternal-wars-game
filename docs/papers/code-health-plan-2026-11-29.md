@@ -436,7 +436,9 @@ Every item keeps the digests, the sim self-test and the generated-map hashes; ch
     selection hears removals. `ReliefSurface` and its kin stay in Core.Domain.
 
 ### Phase 5: lower priority
-- [ ] Theme tokens for font sizes, minimum sizes and dimmed colours.
+- [x] Theme tokens for font sizes, minimum sizes and dimmed colours.
+  - Done (ADR-459): `UiFonts`' scale, `UiSizes` (the editor's scale one number), the dims in `UiTheme`; `ThemeTokenTests` keeps literals
+    out. Which near values to unify, and whether the editor's sizes follow its smaller font, is UI-4.
 - [ ] `Hero.Create` and the `GameState` constructor on a setup record.
 - [ ] `GroundCheck` grouping a river through mountains into one issue; undo history capped by bytes as well as steps.
 - [ ] The Sim's usage text from its command table.

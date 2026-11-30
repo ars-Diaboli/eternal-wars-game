@@ -62,7 +62,7 @@ public partial class SelectedHeroCard : HBoxContainer
 
         var lines = new VBoxContainer { Alignment = AlignmentMode.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         lines.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        _name.AddThemeFontSizeOverride("font_size", 18);
+        _name.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
         lines.AddChild(_name);
         foreach (var row in new[] { _stats, _spirits })
         {
@@ -116,7 +116,7 @@ public partial class SelectedHeroCard : HBoxContainer
         _spirits.AddChild(mana);
         if (limit is var (text, why))
         {
-            _spirits.AddChild(new Label { Text = text, TooltipText = why, MouseFilter = MouseFilterEnum.Pass, Modulate = new Color(1, 1, 1, 0.8f) });
+            _spirits.AddChild(new Label { Text = text, TooltipText = why, MouseFilter = MouseFilterEnum.Pass, Modulate = UiTheme.DimmedNote });
         }
     }
 

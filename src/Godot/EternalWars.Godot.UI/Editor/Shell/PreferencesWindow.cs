@@ -57,7 +57,7 @@ public partial class PreferencesWindow : Control
     private readonly SpinBox _mapSize = Spin(EditorPreferences.MinMapSize, EditorPreferences.MaxMapSize);
     private readonly LineEdit _game = new()
     {
-        Name = "GamePath", PlaceholderText = "The game project beside the editor's", CustomMinimumSize = new Vector2(320, 0),
+        Name = "GamePath", PlaceholderText = "The game project beside the editor's", CustomMinimumSize = UiSizes.Width(320),
         TooltipText = "The game Test starts: an exported game's program, or the game's Godot project (its folder or project.godot)",
     };
 
@@ -179,7 +179,7 @@ public partial class PreferencesWindow : Control
         }.Normalized();
     }
 
-    private static SpinBox Spin(int min, int max) => new() { MinValue = min, MaxValue = max, Rounded = true, CustomMinimumSize = new Vector2(110, 0) };
+    private static SpinBox Spin(int min, int max) => new() { MinValue = min, MaxValue = max, Rounded = true, CustomMinimumSize = UiSizes.Width(UiSizes.NumberFieldWidth) };
 
     private static void Row(GridContainer grid, string label, Control field)
     {
@@ -189,7 +189,7 @@ public partial class PreferencesWindow : Control
 
     private static Button Button(Container parent, string text, Action pressed)
     {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(110, 0) };
+        var button = new Button { Text = text, CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         button.Pressed += pressed;
         parent.AddChild(button);
         return button;

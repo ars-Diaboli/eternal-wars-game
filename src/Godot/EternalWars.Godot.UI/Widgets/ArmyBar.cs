@@ -344,7 +344,7 @@ public partial class ArmyBar : HBoxContainer
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = MouseFilterEnum.Ignore,
-            Modulate = hero is null ? new Color(1, 1, 1, 0.3f) : Colors.White,
+            Modulate = hero is null ? UiTheme.DimmedPlaceholder : Colors.White,
         }, LayoutPreset.FullRect, inset: hero is null ? 14 : 3));
 
         // The scripts name the frame by its label ("Hero Orrin").
@@ -552,7 +552,7 @@ public partial class ArmyBar : HBoxContainer
         var preview = new TextureRect
         {
             Texture = CreatureIcons.Get(stack.Creature.Value, PortraitSize),
-            Modulate = new Color(1, 1, 1, 0.85f),
+            Modulate = UiTheme.DragPreview,
             Position = new Vector2(-PortraitSize / 2f, -PortraitSize / 2f),
             CustomMinimumSize = new Vector2(PortraitSize, PortraitSize),
         };

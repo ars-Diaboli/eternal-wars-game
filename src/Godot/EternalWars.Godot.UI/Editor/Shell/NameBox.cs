@@ -8,7 +8,7 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 /// </summary>
 public partial class NameBox : Control
 {
-    private readonly LineEdit _name = new() { CustomMinimumSize = new Vector2(320, 0), MaxLength = 60 };
+    private readonly LineEdit _name = new() { CustomMinimumSize = UiSizes.Width(320), MaxLength = 60 };
     private Action<string> _chosen = _ => { };
 
     public void Bind(string title, string proposal, Action<string> chosen)
@@ -21,10 +21,10 @@ public partial class NameBox : Control
         _name.TextSubmitted += _ => Give();
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         rows.AddChild(buttons);
-        var ok = new Button { Text = "OK", CustomMinimumSize = new Vector2(110, 0) };
+        var ok = new Button { Text = "OK", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         ok.Pressed += Give;
         buttons.AddChild(ok);
-        var cancel = new Button { Text = "Cancel", CustomMinimumSize = new Vector2(110, 0) };
+        var cancel = new Button { Text = "Cancel", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         cancel.Pressed += () => EditorOverlay.Close(this);
         buttons.AddChild(cancel);
         _name.CallDeferred(Control.MethodName.GrabFocus);

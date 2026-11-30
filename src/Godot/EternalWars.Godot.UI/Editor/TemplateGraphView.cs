@@ -427,7 +427,7 @@ public partial class TemplateGraphView : Control
 
         DrawString(ThemeDB.FallbackFont, new Vector2(8, Size.Y - 8),
             "LMB select / drag · Ctrl+click: add · drag empty: marquee · RMB zone→zone: connect · MMB or RMB empty: pan · wheel: zoom",
-            fontSize: 12, modulate: UiTheme.TextQuiet);
+            fontSize: UiFonts.SmallSize, modulate: UiTheme.TextQuiet);
     }
 
     /// <summary>The snapping grid: a line every grid step, a brighter one every graph unit; too dense when zoomed far out, only the units.</summary>
@@ -502,7 +502,7 @@ public partial class TemplateGraphView : Control
 
     private Rect2 LabelBox(MapTemplate template, TemplateConnection connection, (Vector2 From, Vector2 To) ends)
     {
-        var size = ThemeDB.FallbackFont.GetStringSize(Label(template, connection), fontSize: 11) + new Vector2(8, 4);
+        var size = ThemeDB.FallbackFont.GetStringSize(Label(template, connection), fontSize: UiFonts.TinySize) + new Vector2(8, 4);
         return new Rect2(((ends.From + ends.To) / 2) - (size / 2), size); // the middle of the line is the middle of its part between the cards
     }
 
@@ -539,7 +539,7 @@ public partial class TemplateGraphView : Control
         var box = LabelBox(template, connection, ends);
         DrawRect(box, Background.Lightened(0.05f));
         DrawRect(box, colour, filled: false, width: 1);
-        DrawString(ThemeDB.FallbackFont, box.Position + new Vector2(4, box.Size.Y - 5), label, fontSize: 11, modulate: colour);
+        DrawString(ThemeDB.FallbackFont, box.Position + new Vector2(4, box.Size.Y - 5), label, fontSize: UiFonts.TinySize, modulate: colour);
     }
 
     /// <summary>A zone type's colour: a start zone in its player's (darker for the computer's), treasure gold, a junction grey.</summary>
@@ -576,13 +576,13 @@ public partial class TemplateGraphView : Control
         }
 
         DrawString(font, new Vector2(x, header.End.Y - 5), zone.Id + (zone.Level == 1 ? " (U)" : ""), HorizontalAlignment.Left,
-            card.End.X - x - 4, 13, text);
+            card.End.X - x - 4, UiFonts.CaptionSize, text);
         if (!Compact)
         {
             var y = header.End.Y + 13;
             foreach (var line in CardLines(zone))
             {
-                DrawString(font, new Vector2(card.Position.X + 5, y), line, HorizontalAlignment.Left, card.Size.X - 8, 11, CardText);
+                DrawString(font, new Vector2(card.Position.X + 5, y), line, HorizontalAlignment.Left, card.Size.X - 8, UiFonts.TinySize, CardText);
                 y += 15;
             }
         }

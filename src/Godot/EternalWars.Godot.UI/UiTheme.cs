@@ -37,6 +37,9 @@ public static partial class UiTheme
 
     /// <summary>Whether the high-contrast colours are in use (the editor's preference, ADR-277).</summary>
     public static bool HighContrast { get; private set; }
+
+    /// <summary>Whether the compact variant is in use (the map editor, ADR-250); <see cref="UiSizes"/> reads it.</summary>
+    public static bool Compact { get; private set; }
     /// <summary>An opaque screen's and the status bar's ground.</summary>
     public static Color Background => HighContrast ? new(0.04f, 0.04f, 0.05f) : new(0.11f, 0.12f, 0.15f);
 
@@ -72,9 +75,6 @@ public static partial class UiTheme
 
     /// <summary>A button's face.</summary>
     public static Color ButtonFace => HighContrast ? new(0.1f, 0.1f, 0.12f) : new(0.17f, 0.18f, 0.22f);
-
-    /// <summary>The compact variant's font size (Godot's own is 16).</summary>
-    public const int CompactFontSize = 14;
 
     /// <summary>The side panel's frame width, thicker than a panel's.</summary>
     public const int FrameWidth = 3;
@@ -123,47 +123,6 @@ public static partial class UiTheme
     /// <summary>A set's piece, whatever its tier: green.</summary>
     public static Color RaritySetPiece => HighContrast ? new(0.62f, 1f, 0.62f) : new(0.38f, 0.86f, 0.4f);
 
-    // Sizes of the town and hero screens and the editor's inspector (the least width of a label, a field or a slot).
-
-    /// <summary>A wrapping text line on the town and hero screens (status, stats, skill descriptions).</summary>
-    public const int ScreenTextWidth = 600;
-
-    /// <summary>A labelled row on the town screen: the governor, a caravan's dwelling or provider.</summary>
-    public const int TownRowWidth = 360;
-
-    /// <summary>A dwelling's line and the blacksmith's caption on the town screen.</summary>
-    public const int TownLineWidth = 240;
-
-    /// <summary>A column of the town's building tree.</summary>
-    public const int BuildingColumnWidth = 170;
-
-    /// <summary>The name before a row of army slots, and the tavern's caption, on the town screen.</summary>
-    public const int ArmyNameWidth = 110;
-
-    /// <summary>A stack's slot on the town screen.</summary>
-    public static readonly Vector2 TownSlotSize = new(86, 48);
-
-    /// <summary>A stack's slot on the hero screen.</summary>
-    public static readonly Vector2 HeroSlotSize = new(96, 56);
-
-    /// <summary>A slot of the paper doll on the hero screen.</summary>
-    public const int DollSlotWidth = 190;
-
-    /// <summary>A free text in the inspector: a sign's or a box's message.</summary>
-    public const int InspectorTextWidth = 260;
-
-    /// <summary>A sphinx's riddle field in the inspector, and its caption.</summary>
-    public const int InspectorFieldWidth = 280;
-
-    /// <inheritdoc cref="InspectorFieldWidth"/>
-    public const int InspectorFieldLabelWidth = 90;
-
-    /// <summary>A town's name in the inspector.</summary>
-    public const int InspectorNameWidth = 160;
-
-    /// <summary>A wrapping note in the inspector (the arena place).</summary>
-    public const int InspectorNoteWidth = 300;
-
     // The chat in a LAN game (ADR-194): by the map's town list (ADR-309); over a battle, at the bottom left above the battle's log.
 
     /// <summary>The chat's distance from the screen's left edge over a battle.</summary>
@@ -175,8 +134,59 @@ public static partial class UiTheme
     /// <summary>The map chat's lines' see-through ground.</summary>
     public static readonly Color MapChatBackground = new(Background, 0.55f);
 
-    /// <summary>The shade over the map behind a question and the LAN pause card (ADR-309).</summary>
+    /// <summary>The shade over the map behind a question and the LAN pause card (ADR-309), and behind a confirmation or a slider dialog.</summary>
     public static readonly Color MapDim = new(0, 0, 0, 0.45f);
+
+    /// <summary>The shade over a screen behind one of its windows: a window over the battle, the town screen's windows, the editor's overlays.</summary>
+    public static readonly Color WindowDim = new(0, 0, 0, 0.5f);
+
+    // Dimmed modulates (ADR-459): a control's Modulate that fades it, from the faintest to the lightest; a test keeps literal ones out of the
+    // panels.
+
+    /// <summary>A placeholder picture in an empty frame: the army bar's hero frame without a hero.</summary>
+    public static readonly Color DimmedPlaceholder = new(1, 1, 1, 0.3f);
+
+    /// <summary>A glyph that stands for something absent: an empty artifact slot's outline, the exchange's arrow for a move it refuses.</summary>
+    public static readonly Color DimmedGlyph = new(1, 1, 1, 0.35f);
+
+    /// <summary>
+    /// Something not had or not open: a war machine the hero lacks, a hall tile off the chosen chain, the disabled End turn icon, an artifact
+    /// tile's picture of what another hero holds.
+    /// </summary>
+    public static readonly Color DimmedMissing = new(1, 1, 1, 0.4f);
+
+    /// <summary>A slot out of play: an empty slot of the army strip, an artifact slot a dragged artifact cannot go to.</summary>
+    public static readonly Color Dimmed = new(1, 1, 1, 0.45f);
+
+    /// <summary>What cannot be had now: a disabled resource button's content, a spell the hero cannot learn, an empty slot on the hero card.</summary>
+    public static readonly Color DimmedDisabled = new(1, 1, 1, 0.5f);
+
+    /// <summary>Something not acting yet: a waiting stack on the battle's timeline, a dwelling's card before it is built.</summary>
+    public static readonly Color DimmedInactive = new(1, 1, 1, 0.55f);
+
+    /// <summary>A faint mark drawn over a control: the replay bar's week ticks.</summary>
+    public static readonly Color DimmedMark = new(1, 1, 1, 0.6f);
+
+    /// <summary>A line of text under a title, a step quieter: the new-game screen's summary.</summary>
+    public static readonly Color DimmedText = new(1, 1, 1, 0.75f);
+
+    /// <summary>A remark beside a figure: the selected hero's spirit limit.</summary>
+    public static readonly Color DimmedNote = new(1, 1, 1, 0.8f);
+
+    /// <summary>A picture that follows the pointer while it drags (a stack).</summary>
+    public static readonly Color DragPreview = new(1, 1, 1, 0.85f);
+
+    /// <summary>A name that follows the pointer while it drags (an artifact's), beside it.</summary>
+    public static readonly Color DragLabel = new(1, 1, 1, 0.9f);
+
+    /// <summary>A flat button's light ground under the pointer (the editor's side bars).</summary>
+    public static readonly Color HoverWash = new(1, 1, 1, 0.08f);
+
+    /// <summary>A flat button's light ground when pressed (the editor's side bars).</summary>
+    public static readonly Color PressedWash = new(1, 1, 1, 0.22f);
+
+    /// <summary>A row the town has not built yet, greyed toward blue: a dark mage guild shelf, a war lodge's level.</summary>
+    public static readonly Color DimmedLocked = new(0.55f, 0.55f, 0.6f);
 
     /// <summary>A flat box of <paramref name="background"/> framed in <paramref name="border"/>, <paramref name="padding"/> inside.</summary>
     public static StyleBoxFlat Box(Color background, Color border, int padding, int borderWidth = 1)
@@ -269,6 +279,7 @@ public static partial class UiTheme
         }
 
         HighContrast = highContrast;
+        Compact = compact;
         theme.MergeWith(CreateTheme(compact));
         if (!compact)
         {
@@ -277,7 +288,7 @@ public static partial class UiTheme
 
         if (compact)
         {
-            theme.DefaultFontSize = CompactFontSize;
+            theme.DefaultFontSize = UiFonts.CompactBodySize;
         }
         else
         {

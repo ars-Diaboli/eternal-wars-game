@@ -34,7 +34,7 @@ public partial class TownPanel : PanelContainer, ITownScreen, ITownSectionHost
     private readonly BlacksmithSection _blacksmith;
     private readonly TavernSection _tavern;
     private readonly TownSection[] _sections;
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(UiTheme.ScreenTextWidth, 0) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.ScreenTextWidth) };
     private GameSession _session = null!;
     private MapObjectId? _town;
 

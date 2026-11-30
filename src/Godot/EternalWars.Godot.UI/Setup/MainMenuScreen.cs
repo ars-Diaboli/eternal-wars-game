@@ -40,11 +40,11 @@ public partial class MainMenuScreen : PanelContainer
     public MainMenuScreen()
     {
         this.UseMenuPanel();
-        var rows = new VBoxContainer { CustomMinimumSize = new Vector2(320, 0) };
+        var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(320) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
         var title = new Label { Text = "Eternal Wars", HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 40);
+        title.AddThemeFontSizeOverride("font_size", UiFonts.MenuTitleSize);
         rows.AddChild(title);
         rows.AddChild(UiSpacing.Space(UiSpacing.Gap));
 

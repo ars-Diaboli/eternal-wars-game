@@ -40,7 +40,7 @@ internal sealed class HeroSkillsSection(IHeroSectionHost panel) : HeroSection(pa
                 {
                     Text = $"{skill.Name}: {level}" + (level != learned ? $" (learned {learned})" : "") + $" of {skill.MaxLevel}\n    {skill.Description}",
                     AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                    CustomMinimumSize = new Vector2(UiTheme.ScreenTextWidth, 0),
+                    CustomMinimumSize = UiSizes.Width(UiSizes.ScreenTextWidth),
                     MouseFilter = Control.MouseFilterEnum.Pass,
                 };
                 var row = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Stop };

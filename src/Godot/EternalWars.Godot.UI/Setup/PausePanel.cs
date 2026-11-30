@@ -15,7 +15,7 @@ public sealed record PausedColour(PlayerId Id, string Colour);
 /// </summary>
 public partial class PausePanel : PanelContainer
 {
-    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0) };
+    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly HBoxContainer _buttons = new() { Alignment = BoxContainer.AlignmentMode.Center };
 
     public PausePanel()
@@ -29,7 +29,7 @@ public partial class PausePanel : PanelContainer
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
         var title = new Label { Text = "Game paused", HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", 22);
+        title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
         rows.AddChild(title);
         rows.AddChild(_text);
         _buttons.AddThemeConstantOverride("separation", UiSpacing.Gap);

@@ -85,7 +85,7 @@ public partial class TextsPanel : VBoxContainer
         var where = new Label
         {
             Text = text.Where,
-            CustomMinimumSize = new Vector2(260, 0),
+            CustomMinimumSize = UiSizes.Width(260),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             VerticalAlignment = VerticalAlignment.Center,
         };
@@ -101,7 +101,7 @@ public partial class TextsPanel : VBoxContainer
                 Text = text.Text,
                 WrapMode = TextEdit.LineWrappingMode.Boundary,
                 ScrollFitContentHeight = true,
-                CustomMinimumSize = new Vector2(0, 34),
+                CustomMinimumSize = UiSizes.Height(34),
             };
             (field, read, write) = (box, () => box.Text, v => box.Text = v);
         }

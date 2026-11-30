@@ -29,7 +29,7 @@ public partial class ShortcutEditor : VBoxContainer
 
     private readonly Dictionary<string, KeyChord?> _bindings = [];
     private readonly Dictionary<string, Row> _rows = [];
-    private readonly Label _conflicts = new() { Name = "Conflicts", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0) };
+    private readonly Label _conflicts = new() { Name = "Conflicts", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
     private readonly LineEdit _filter = new() { Name = "Filter", PlaceholderText = "Find a command or a key", ClearButtonEnabled = true };
     private IReadOnlyDictionary<string, KeyChord?> _defaults = new Dictionary<string, KeyChord?>();
     private string? _waitingFor;
@@ -57,7 +57,7 @@ public partial class ShortcutEditor : VBoxContainer
         AddChild(_conflicts);
         var scroll = new ScrollContainer
         {
-            CustomMinimumSize = new Vector2(560, 300), SizeFlagsVertical = SizeFlags.ExpandFill,
+            CustomMinimumSize = UiSizes.Size(560, 300), SizeFlagsVertical = SizeFlags.ExpandFill,
         };
         AddChild(scroll.KeepBarRoom());
         var grid = new GridContainer { Name = "Commands", Columns = 4, SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -68,7 +68,7 @@ public partial class ShortcutEditor : VBoxContainer
         {
             var row = new Row(
                 new Label { Text = name, SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true },
-                new Button { Name = $"Key {id}", CustomMinimumSize = new Vector2(150, 0) },
+                new Button { Name = $"Key {id}", CustomMinimumSize = UiSizes.Width(UiSizes.FormPickerWidth) },
                 new Button { Text = "None", TooltipText = "No key runs the command" },
                 new Button { Text = "Default", TooltipText = defaults.GetValueOrDefault(id) is { } chord ? $"Back to {chord.Text}" : "Back to no key" });
             row.Key.Pressed += () => Wait(id);

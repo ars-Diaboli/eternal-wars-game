@@ -6,7 +6,7 @@ namespace EternalWars.Godot.UI.Setup;
 /// <summary>"Leaderboard" in the main menu (ADR-101): the ranking tables, one tab each, best first. Back (or Escape, which the app maps) returns.</summary>
 public partial class LeaderboardPanel : PanelContainer
 {
-    private readonly TabContainer _tabs = new() { CustomMinimumSize = new Vector2(760, 420) };
+    private readonly TabContainer _tabs = new() { CustomMinimumSize = UiSizes.Size(UiSizes.TableWindowSize) };
     private readonly Button _back = new Button { Text = "Back (Esc)" }.WithIcon(UiIcon.ArrowLeft, keepText: true);
 
     public event Action? BackRequested;

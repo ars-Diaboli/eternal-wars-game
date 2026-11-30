@@ -38,7 +38,7 @@ internal sealed class TemplateInspectorForm(VBoxContainer box)
 
     public void Spin(string label, double value, double min, double max, Action<int> changed, double step = 1, string tooltip = "")
     {
-        var spin = new SpinBox { MinValue = min, MaxValue = max, Step = step, Value = value, TooltipText = tooltip, CustomMinimumSize = new Vector2(110, 0) };
+        var spin = new SpinBox { MinValue = min, MaxValue = max, Step = step, Value = value, TooltipText = tooltip, CustomMinimumSize = UiSizes.Width(UiSizes.NumberFieldWidth) };
         spin.ValueChanged += v =>
         {
             if (!Rebuilding) // a SpinBox applies its typed text when it loses the focus, as the inspector is rebuilt too
@@ -109,7 +109,7 @@ internal sealed class TemplateInspectorForm(VBoxContainer box)
     {
         if (multiline)
         {
-            var edit = new TextEdit { Text = value, CustomMinimumSize = new Vector2(270, 70), WrapMode = TextEdit.LineWrappingMode.Boundary };
+            var edit = new TextEdit { Text = value, CustomMinimumSize = UiSizes.Size(270, 70), WrapMode = TextEdit.LineWrappingMode.Boundary };
             edit.FocusExited += () =>
             {
                 if (!Rebuilding)
@@ -121,7 +121,7 @@ internal sealed class TemplateInspectorForm(VBoxContainer box)
             return;
         }
 
-        var line = new LineEdit { Text = value, CustomMinimumSize = new Vector2(220, 0) };
+        var line = new LineEdit { Text = value, CustomMinimumSize = UiSizes.Width(220) };
         line.TextSubmitted += text => submitted(text);
         line.FocusExited += () =>
         {

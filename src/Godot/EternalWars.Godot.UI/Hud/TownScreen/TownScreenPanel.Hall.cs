@@ -141,7 +141,7 @@ public partial class TownScreenPanel
 
             foreach (var (k, tile) in tiles)
             {
-                tile.Modulate = key is null || chain.Contains(k) ? hall.Closing.Contains(k) ? ClosingTint : Colors.White : new Color(1, 1, 1, 0.4f);
+                tile.Modulate = key is null || chain.Contains(k) ? hall.Closing.Contains(k) ? ClosingTint : Colors.White : UiTheme.DimmedMissing;
             }
 
             links.Lit = key is null ? null : chain;
@@ -291,7 +291,7 @@ public partial class TownScreenPanel
             VerticalAlignment = VerticalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        cross.AddThemeFontSizeOverride("font_size", 96);
+        cross.AddThemeFontSizeOverride("font_size", UiFonts.TileCrossSize);
         cross.AddThemeColorOverride("font_color", new Color(0.9f, 0.2f, 0.2f, 0.8f));
         tile.AddChild(cross);
         cross.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

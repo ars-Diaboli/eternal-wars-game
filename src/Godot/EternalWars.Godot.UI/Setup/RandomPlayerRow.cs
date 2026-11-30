@@ -47,7 +47,7 @@ internal sealed class RandomPlayerRow
 
     public HeroPicker Hero { get; } = new();
 
-    public OptionButton Dwelling { get; } = new() { CustomMinimumSize = new Vector2(120, 0) };
+    public OptionButton Dwelling { get; } = new() { CustomMinimumSize = UiSizes.Width(120) };
 
     public SpinBox Team { get; } = new() { MinValue = 0, MaxValue = GameState.MaxPlayers - 1, Step = 1 };
 

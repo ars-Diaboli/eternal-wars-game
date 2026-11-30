@@ -36,7 +36,7 @@ public partial class DecisionPanel : PanelContainer
     private readonly HBoxContainer _buttons = new() { Alignment = BoxContainer.AlignmentMode.End }; // along the bottom, at the right (ADR-204)
     private readonly VBoxContainer _list = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly ScrollContainer _listScroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false };
-    private readonly PanelContainer _picture = new() { Name = "Picture", CustomMinimumSize = new Vector2(0, 0) };
+    private readonly PanelContainer _picture = new() { Name = "Picture", CustomMinimumSize = Vector2.Zero };
     private string? _pictureId;
     private GameSession _session = null!;
     private object? _shownDecision; // the question the panel was last refreshed with

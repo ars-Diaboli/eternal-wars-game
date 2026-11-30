@@ -24,7 +24,7 @@ namespace EternalWars.Godot.UI.Battle;
 public partial class AutoCombatPanel : DimmedCenter
 {
     private readonly Label _title = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(460, 0) };
+    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.BattleTextWidth) };
     private readonly VBoxContainer _losses = new();
     private readonly HBoxContainer _buttons = new() { Alignment = BoxContainer.AlignmentMode.End }; // along the bottom, at the right (ADR-204)
     private GameSession _session = null!;
@@ -46,7 +46,7 @@ public partial class AutoCombatPanel : DimmedCenter
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         panel.AddChild(rows);
-        _title.AddThemeFontSizeOverride("font_size", 22);
+        _title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
         rows.AddChild(_title);
         rows.AddChild(_text);
         _losses.AddThemeConstantOverride("separation", UiSpacing.Gap);

@@ -62,7 +62,7 @@ public partial class TurnPanel : BoxContainer
         _endTurn.AddThemeColorOverride("icon_hover_color", Colors.White);
         _endTurn.AddThemeColorOverride("icon_pressed_color", new Color(0.7f, 0.7f, 0.7f));
         _endTurn.AddThemeColorOverride("icon_hover_pressed_color", new Color(0.7f, 0.7f, 0.7f));
-        _endTurn.AddThemeColorOverride("icon_disabled_color", new Color(1, 1, 1, 0.4f));
+        _endTurn.AddThemeColorOverride("icon_disabled_color", UiTheme.DimmedMissing);
         _endTurn.Pressed += () =>
         {
             if (EndTurnPressed is { } ask)

@@ -13,10 +13,10 @@ namespace EternalWars.Godot.UI.Editor.Help;
 public partial class HelpWindow : Control
 {
     private readonly LineEdit _search = new() { Name = "Search", PlaceholderText = "Find a page", ClearButtonEnabled = true };
-    private readonly Tree _pages = new() { Name = "Pages", HideRoot = true, CustomMinimumSize = new Vector2(260, 460) };
+    private readonly Tree _pages = new() { Name = "Pages", HideRoot = true, CustomMinimumSize = UiSizes.Size(260, 460) };
     private readonly RichTextLabel _page = new()
     {
-        Name = "Page", BbcodeEnabled = true, CustomMinimumSize = new Vector2(600, 460), SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        Name = "Page", BbcodeEnabled = true, CustomMinimumSize = UiSizes.Size(600, 460), SizeFlagsHorizontal = SizeFlags.ExpandFill,
         SelectionEnabled = true, FocusMode = FocusModeEnum.None,
     };
 
@@ -58,7 +58,7 @@ public partial class HelpWindow : Control
 
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         rows.AddChild(buttons);
-        var close = new Button { Text = "Close", CustomMinimumSize = new Vector2(110, 0) };
+        var close = new Button { Text = "Close", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         close.Pressed += () => EditorOverlay.Close(this);
         buttons.AddChild(close);
 

@@ -109,7 +109,7 @@ public partial class InspectorPanel : VBoxContainer
             Text = mapObject.Name ?? "",
             PlaceholderText = "none",
             MaxLength = MapObject.NameLength,
-            CustomMinimumSize = new Vector2(UiTheme.InspectorNameWidth, 0),
+            CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNameWidth),
             TooltipText = "A name of its own, unique on the map: the map events, the conditions and the quest form name the object by it.",
         };
         // Applies only a change typed over the name shown, while the object still has it: a field freed after an undo must not apply again.
@@ -140,7 +140,7 @@ public partial class InspectorPanel : VBoxContainer
                 Text = $"{ids.Count} objects of different kinds: {string.Join(", ", kinds.Select(g => $"{g.Count()} × {g.Key}"))}. "
                        + "Select objects of one kind to edit them together.",
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                CustomMinimumSize = new Vector2(UiTheme.InspectorNoteWidth, 0),
+                CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNoteWidth),
             });
             return;
         }

@@ -279,7 +279,7 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
         var shared = property.Shared(objects);
         var text = new LineEdit
         {
-            Text = shared.Differs ? "" : shared.Value, PlaceholderText = shared.Differs ? Differs : hint, CustomMinimumSize = new Vector2(width, 0),
+            Text = shared.Differs ? "" : shared.Value, PlaceholderText = shared.Differs ? Differs : hint, CustomMinimumSize = UiSizes.Width(width),
         };
         void Apply(string value)
         {

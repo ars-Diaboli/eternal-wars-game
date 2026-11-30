@@ -29,7 +29,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
     private readonly Tree _density = new()
     {
         Name = "Density", HideRoot = true, ColumnTitlesVisible = true, Columns = DensityColumns.Length, Visible = false,
-        CustomMinimumSize = new Vector2(0, 150), SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        CustomMinimumSize = UiSizes.Height(150), SizeFlagsHorizontal = SizeFlags.ExpandFill,
     };
 
     private readonly HFlowContainer _gallery = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -272,14 +272,14 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
     {
         var card = new Button
         {
-            CustomMinimumSize = new Vector2(168, 266),
+            CustomMinimumSize = UiSizes.Size(168, 266),
             ClipContents = true,
             TooltipText = map.Passed ? $"Seed {map.Seed}: every check passed" : $"Seed {map.Seed}:\n{string.Join("\n", map.Failures)}",
         };
         var rows = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         rows.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 4);
         card.AddChild(rows);
-        var picture = new ZonePictureView { CustomMinimumSize = new Vector2(160, 160), Resolution = 160, MouseFilter = MouseFilterEnum.Ignore };
+        var picture = new ZonePictureView { CustomMinimumSize = UiSizes.Square(160), Resolution = 160, MouseFilter = MouseFilterEnum.Ignore };
         rows.AddChild(picture);
         picture.Show(thumbnail);
         var verdict = map.Passed ? "ok" : map.Failures.Count == 1 ? "1 failure" : $"{map.Failures.Count} failures";
@@ -294,7 +294,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
             HorizontalAlignment = HorizontalAlignment.Center,
             ClipText = true,
         };
-        text.AddThemeFontSizeOverride("font_size", 12);
+        text.AddThemeFontSizeOverride("font_size", UiFonts.SmallSize);
         if (!map.Passed)
         {
             text.AddThemeColorOverride("font_color", UiTheme.IssueError);

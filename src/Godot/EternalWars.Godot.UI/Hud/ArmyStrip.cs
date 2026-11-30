@@ -53,7 +53,7 @@ public partial class ArmyStrip : HBoxContainer
             {
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, MouseFilter = MouseFilterEnum.Ignore,
             };
-            count.AddThemeFontSizeOverride("font_size", 18);
+            count.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
             count.AddThemeConstantOverride("outline_size", 4);
             count.AddThemeColorOverride("font_outline_color", Colors.Black);
             button.AddChild(picture);
@@ -123,7 +123,7 @@ public partial class ArmyStrip : HBoxContainer
             {
                 _pictures[i].Texture = null;
                 count.Text = "";
-                button.Modulate = new Color(1, 1, 1, 0.45f);
+                button.Modulate = UiTheme.Dimmed;
                 button.SetMeta(UiIcons.StatusLabelMeta, "Empty slot");
                 button.TooltipText = "";
                 continue;

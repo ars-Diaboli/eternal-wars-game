@@ -70,7 +70,7 @@ internal sealed class PlayerTable
         Grid.AddChild(controlledBy);
         if (Lan is not null)
         {
-            seat.Joined = new Label { Text = JoinedText(seat), CustomMinimumSize = new Vector2(110, 0) };
+            seat.Joined = new Label { Text = JoinedText(seat), CustomMinimumSize = UiSizes.Width(UiSizes.JoinedWidth) };
             Grid.AddChild(seat.Joined);
         }
     }

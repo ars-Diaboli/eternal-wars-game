@@ -47,7 +47,7 @@ public partial class BuildingTile : Button
         margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         // The picture with the state's symbol in its corner.
-        var picture = new Panel { CustomMinimumSize = new Vector2(0, 60), MouseFilter = MouseFilterEnum.Ignore };
+        var picture = new Panel { CustomMinimumSize = UiSizes.Height(60), MouseFilter = MouseFilterEnum.Ignore };
         picture.AddThemeStyleboxOverride("panel", UiTheme.Box(Greybox(name), UiTheme.BorderDim, 0));
         var initials = new Label
         {
@@ -63,7 +63,7 @@ public partial class BuildingTile : Button
         mark.AddThemeColorOverride("font_color", colour.Lightened(0.2f));
         mark.AddThemeColorOverride("font_outline_color", Colors.Black);
         mark.AddThemeConstantOverride("outline_size", 5);
-        mark.AddThemeFontSizeOverride("font_size", 24);
+        mark.AddThemeFontSizeOverride("font_size", UiFonts.TileMarkSize);
         picture.AddChild(mark);
         mark.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
         mark.OffsetLeft = -32;

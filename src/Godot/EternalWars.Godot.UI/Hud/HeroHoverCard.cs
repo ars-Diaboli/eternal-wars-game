@@ -58,7 +58,7 @@ public partial class HeroHoverCard : PanelContainer
         }
 
         var name = new Label { Text = $"{card.Name}, level {card.Level}", MouseFilter = MouseFilterEnum.Ignore };
-        name.AddThemeFontSizeOverride("font_size", 18);
+        name.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
         _rows.AddChild(name);
         _rows.AddChild(new Label
         {
@@ -91,7 +91,7 @@ public partial class HeroHoverCard : PanelContainer
         slot.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 0, flat: UiTheme.Box(UiTheme.SideBarBackground, stack is null ? UiTheme.BorderDim : UiTheme.Border, 0)));
         if (stack is null)
         {
-            slot.Modulate = new Color(1, 1, 1, 0.5f);
+            slot.Modulate = UiTheme.DimmedDisabled;
             return slot;
         }
 
@@ -107,7 +107,7 @@ public partial class HeroHoverCard : PanelContainer
             VerticalAlignment = VerticalAlignment.Bottom,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        count.AddThemeFontSizeOverride("font_size", 12);
+        count.AddThemeFontSizeOverride("font_size", UiFonts.SmallSize);
         count.AddThemeConstantOverride("outline_size", 4);
         count.AddThemeColorOverride("font_outline_color", Colors.Black);
         slot.AddChild(count);

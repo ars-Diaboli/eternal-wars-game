@@ -14,7 +14,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// </summary>
 public partial class NoticePanel : PanelContainer
 {
-    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0) };
+    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.NoteTextWidth) };
     private readonly Queue<string> _next = new();
     private readonly Dictionary<Core.Domain.Common.PlayerId, List<string>> _waiting = [];
     private GameSession _session = null!;

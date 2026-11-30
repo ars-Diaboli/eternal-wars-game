@@ -458,10 +458,12 @@ into Core.Domain; `data/templates` into Core.Data. Apps use the embedded copy (`
 - **Spacing** (ADR-163): every app calls `UiTheme.Apply()` first, which merges the shared gaps and margins (`UiSpacing`) and the look into Godot's default theme; the map editor calls `Apply(compact: true)` for a smaller font and tighter spacing (ADR-250) (a
   theme on the root window would not reach controls under a `CanvasLayer`). Panels take the theme's spacing instead of their own numbers:
   `AddHeading` for a section, `WithCellGap` for a row of slots, `Screens.UseOpaqueBackground` / `CenterAsScreen` for a screen over the map,
-  `Screens.UseMenuPanel` for one over the main menu's picture; code that places controls itself uses `UiSpacing.ScreenEdge`.
+  `Screens.UseMenuPanel` for one over the main menu's picture; code that places controls itself uses `UiSpacing.ScreenEdge`. Least sizes
+  come from `UiSizes` (ADR-459): a role's size by name, any size through `UiSizes.Width` / `Height` / `Size` / `Square`, which scale by
+  `CompactScale` in the editor's compact variant; font sizes from `UiFonts`' scale by role.
 - **Look** (ADR-191, ADR-223): `UiTheme` holds the colours (panels, frames, buttons, text tints such as `TextCaution` or `IssueError`) and
-  the panels' widths and slot sizes (`ScreenTextWidth`, `TownSlotSize`, `InspectorTextWidth`, ...); panels name a token instead of a
-  literal. Drawing code (the battle board, the template graph's zones and connections) keeps its own palette. The editor's high contrast
+  the dims and dimmed modulates (`MapDim`, `WindowDim`, `Dimmed…`); panels name a token instead of a literal, and `ThemeTokenTests`
+  fails on a literal font size, dimmed white or least size in a panel (ADR-459). Drawing code (the battle board, the template graph's zones and connections) keeps its own palette. The editor's high contrast
   (ADR-277) switches a running UI through `UiTheme.Apply`: editor panels take their frames and quiet text from the theme's variations
   (`RegionPanel`, `DialogPanel`, `CardPanel`, `TilePanel`, `PagePanel`, `QuietLabel`), never from stylebox or colour overrides, so they
   follow the switch.

@@ -79,7 +79,7 @@ internal sealed class PandorasBoxInspector : InspectorSection<PandorasBox>
         var messageRow = new HBoxContainer();
         messages.AddChild(messageRow);
         messageRow.AddChild(new Label { Text = "Message" });
-        var message = new LineEdit { Text = box.Message ?? "", CustomMinimumSize = new Vector2(UiTheme.InspectorTextWidth, 0), PlaceholderText = "Shown when the box opens (optional)" };
+        var message = new LineEdit { Text = box.Message ?? "", CustomMinimumSize = UiSizes.Width(UiSizes.InspectorTextWidth), PlaceholderText = "Shown when the box opens (optional)" };
         messageRow.AddChild(message);
 
         List<(PicturePicker Creature, SpinBox Count)>? joining = null, guard = null;

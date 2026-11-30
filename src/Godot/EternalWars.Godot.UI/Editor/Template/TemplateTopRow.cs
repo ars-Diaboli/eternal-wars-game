@@ -13,10 +13,10 @@ namespace EternalWars.Godot.UI.Editor.Template;
 /// </summary>
 internal sealed partial class TemplateTopRow : HFlowContainer
 {
-    private readonly Label _title = new() { CustomMinimumSize = new Vector2(180, 0), ClipText = true };
+    private readonly Label _title = new() { CustomMinimumSize = UiSizes.Width(180), ClipText = true };
     private readonly OptionButton _shipped = new() { TooltipText = "Open a shipped template, read-only: Save keeps a copy in your templates folder" };
     private readonly OptionButton _size = new();
-    private readonly LineEdit _seed = new() { CustomMinimumSize = new Vector2(170, 0) };
+    private readonly LineEdit _seed = new() { CustomMinimumSize = UiSizes.Width(170) };
     private TemplateEditorSession _session = null!;
     private TemplateEditorHost _host = null!;
     private Action<string> _say = null!;

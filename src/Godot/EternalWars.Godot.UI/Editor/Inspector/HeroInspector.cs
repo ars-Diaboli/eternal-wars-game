@@ -23,7 +23,7 @@ internal static class HeroInspector
         var row = new HBoxContainer();
         panel.AddChild(row);
         row.AddChild(new Label { Text = "Name" });
-        var name = new LineEdit { Text = hero.Name, MaxLength = Hero.NameLength, CustomMinimumSize = new Vector2(UiTheme.InspectorNameWidth, 0) };
+        var name = new LineEdit { Text = hero.Name, MaxLength = Hero.NameLength, CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNameWidth) };
         // A field applies only a change typed over the value shown, while the hero still has it: one freed after an undo must not apply again.
         var shownName = hero.Name;
         void ApplyName()
@@ -46,7 +46,7 @@ internal static class HeroInspector
             Text = hero.Biography ?? "",
             PlaceholderText = "Biography (shown on the hero screen)",
             WrapMode = TextEdit.LineWrappingMode.Boundary,
-            CustomMinimumSize = new Vector2(UiTheme.InspectorNoteWidth, 72),
+            CustomMinimumSize = UiSizes.Size(UiSizes.InspectorNoteWidth, 72),
         };
         var shownBiography = hero.Biography ?? "";
         biography.FocusExited += () =>

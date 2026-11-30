@@ -73,7 +73,7 @@ public partial class HeroPortraitCard : BoxContainer
             var lines = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             lines.AddThemeConstantOverride("separation", UiSpacing.Cell);
             _name = new Label { ClipText = true };
-            _name.AddThemeFontSizeOverride("font_size", 18);
+            _name.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
             lines.AddChild(_name);
             lines.AddChild(_stats);
             lines.AddChild(_bars);
@@ -187,7 +187,7 @@ public partial class HeroPortraitCard : BoxContainer
             Colour = colour,
             Upright = false,
             Gauge = gauge,
-            CustomMinimumSize = new Vector2(_compact ? 90 : 140, 8),
+            CustomMinimumSize = UiSizes.Size(_compact ? 90 : 140, 8),
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
             MouseFilter = MouseFilterEnum.Pass,

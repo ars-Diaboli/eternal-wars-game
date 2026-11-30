@@ -28,7 +28,7 @@ public partial class HandOverPanel : Control
 
     private readonly Label _text = new()
     {
-        HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(420, 0),
+        HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth),
     };
 
     private readonly Button _start = new();
@@ -51,7 +51,7 @@ public partial class HandOverPanel : Control
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", UiSpacing.Gap);
         panel.AddChild(box);
-        _title.AddThemeFontSizeOverride("font_size", 28);
+        _title.AddThemeFontSizeOverride("font_size", UiFonts.TitleSize);
         _day.AddThemeColorOverride("font_color", UiTheme.TextQuiet);
         box.AddChild(_crest);
         box.AddChild(_title);

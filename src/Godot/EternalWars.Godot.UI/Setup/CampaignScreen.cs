@@ -15,9 +15,9 @@ public sealed record CampaignChoice(string Source, Campaign Campaign);
 /// </summary>
 public partial class CampaignScreen : PanelContainer
 {
-    private readonly VBoxContainer _list = new() { CustomMinimumSize = new Vector2(260, 0) };
+    private readonly VBoxContainer _list = new() { CustomMinimumSize = UiSizes.Width(260) };
     private readonly Label _name = new();
-    private readonly Label _description = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(460, 0) };
+    private readonly Label _description = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(460) };
     private readonly Label _maps = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly DifficultyRow _difficulty = new();
     private readonly Button _start = new Button { Text = "Start", Disabled = true }.WithIcon(UiIcon.Confirm, keepText: true);
@@ -44,7 +44,7 @@ public partial class CampaignScreen : PanelContainer
         var details = new VBoxContainer();
         details.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(details);
-        _name.AddThemeFontSizeOverride("font_size", 24);
+        _name.AddThemeFontSizeOverride("font_size", UiFonts.DisplayNameSize);
         details.AddChild(_name);
         details.AddChild(_description);
         details.AddChild(_maps);
@@ -113,11 +113,11 @@ public partial class CampaignStoryScreen : PanelContainer
     public CampaignStoryScreen(string title, string text, string go)
     {
         this.UseMenuPanel();
-        var rows = new VBoxContainer { CustomMinimumSize = new Vector2(560, 0) };
+        var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(UiSizes.ScreenColumnWidth) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
         var heading = new Label { Text = title, HorizontalAlignment = HorizontalAlignment.Center };
-        heading.AddThemeFontSizeOverride("font_size", 28);
+        heading.AddThemeFontSizeOverride("font_size", UiFonts.TitleSize);
         rows.AddChild(heading);
         rows.AddChild(new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart });
         var menu = new Button { Text = "Main menu" };

@@ -65,7 +65,7 @@ public partial class MapHoverCard : PanelContainer
             var label = new Label { Text = lines[i], MouseFilter = MouseFilterEnum.Ignore };
             if (i == 0)
             {
-                label.AddThemeFontSizeOverride("font_size", 18); // the name
+                label.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize); // the name
             }
             else
             {

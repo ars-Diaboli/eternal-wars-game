@@ -73,18 +73,18 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
         MouseFilter = MouseFilterEnum.Ignore,
     };
-    private readonly TextureRect _portrait = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(96, 96) };
+    private readonly TextureRect _portrait = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = UiSizes.Square(96) };
     private readonly Button _governor = new() { TooltipText = "The governor: a hero with Stewardship makes building and recruiting cheaper here" };
-    private readonly VBoxContainer _notices = new() { CustomMinimumSize = new Vector2(280, 0) };
+    private readonly VBoxContainer _notices = new() { CustomMinimumSize = UiSizes.Width(280) };
     private readonly HFlowContainer _strip = new() { Alignment = FlowContainer.AlignmentMode.Center };
     private readonly HBoxContainer _income = new();
     private readonly Label _growth = new() { MouseFilter = MouseFilterEnum.Pass };
     private readonly Label _date = new() { ThemeTypeVariation = UiTheme.QuietLabel };
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(300, 0) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(300) };
     private readonly Button _upgradeAll = new() { Text = "Upgrade all" };
     private readonly Button _swap = new Button { Text = "Swap" }.WithIcon(UiIcon.Swap, keepText: true);
     private readonly Button _exchange = new() { Text = "Exchange" };
-    private readonly ColorRect _dim = new() { Color = new Color(0, 0, 0, 0.5f), MouseFilter = MouseFilterEnum.Stop, Visible = false };
+    private readonly ColorRect _dim = new() { Color = UiTheme.WindowDim, MouseFilter = MouseFilterEnum.Stop, Visible = false };
     private readonly CenterContainer _windowHost = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Dictionary<TownWindow, Button> _quick = [];
     private readonly Control _parked = new() { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
@@ -339,7 +339,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _scene?.Hover(null); // the window covers the building that was under the pointer
         // As large as the main area allows, the painting showing around it.
         var room = _windowHost.Size - new Vector2(UiSpacing.ScreenEdge * 8, UiSpacing.ScreenEdge * 4);
-        var frame = new WindowFrame(Title(town, window), UiFrames.Accent(town.TownType)) { CustomMinimumSize = room.Max(new Vector2(1040, 560)) };
+        var frame = new WindowFrame(Title(town, window), UiFrames.Accent(town.TownType)) { CustomMinimumSize = room.Max(UiSizes.Size(1040, 560)) };
         _window = frame;
         _window.CloseRequested += CloseWindow;
         _windowScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
@@ -1091,7 +1091,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             return;
         }
 
-        var name = new LineEdit { Text = town.Name, MaxLength = TownRules.MaxNameLength, CustomMinimumSize = new Vector2(360, 0), SelectAllOnFocus = true };
+        var name = new LineEdit { Text = town.Name, MaxLength = TownRules.MaxNameLength, CustomMinimumSize = UiSizes.Width(360), SelectAllOnFocus = true };
         name.TextSubmitted += _ => ConfirmDialog.Current?.Confirm();
         ConfirmDialog.Open(this, $"Rename {town.Name}", name, "Rename", () => Run(new RenameTownCommand(Player, town.Id, name.Text)));
         name.CallDeferred(Control.MethodName.GrabFocus); // after the dialog's own, so typing goes into the field
@@ -1267,7 +1267,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         var label = new Label
         {
             Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, ThemeTypeVariation = UiTheme.QuietLabel, SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(200, 0),
+            CustomMinimumSize = UiSizes.Width(200),
         };
         if (colour is { } c)
         {

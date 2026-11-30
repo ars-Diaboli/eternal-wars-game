@@ -118,7 +118,7 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         var top = new HBoxContainer();
         top.AddThemeConstantOverride("separation", UiSpacing.Section);
         Card.Card.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        var skills = new VBoxContainer { CustomMinimumSize = new Vector2(280, 0) };
+        var skills = new VBoxContainer { CustomMinimumSize = UiSizes.Width(280) };
         skills.AddThemeConstantOverride("separation", UiSpacing.Cell);
         skills.AddChild(Heading("Specialty and skills"));
         skills.AddChild(Skills.Row);

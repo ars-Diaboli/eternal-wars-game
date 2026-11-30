@@ -24,13 +24,13 @@ internal static class TavernCard
     {
         var state = session.State;
         var player = state.CurrentPlayer.Id;
-        var card = new PanelContainer { CustomMinimumSize = new Vector2(250, 0), ThemeTypeVariation = UiTheme.TilePanel }
+        var card = new PanelContainer { CustomMinimumSize = UiSizes.Width(250), ThemeTypeVariation = UiTheme.TilePanel }
             .WithInfo(detailed => InfoSheets.TavernHero(session.State, player, town, offer, detailed));
         var box = new VBoxContainer();
         card.AddChild(box);
         Label Line(string text, Color? color = null)
         {
-            var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(240, 0), Modulate = color ?? Colors.White };
+            var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(240), Modulate = color ?? Colors.White };
             box.AddChild(label);
             return label;
         }

@@ -48,7 +48,7 @@ public partial class TurnBannerPanel : PanelContainer
         GrowHorizontal = GrowDirection.Both;
         OffsetTop = UiSpacing.ScreenEdge;
         OffsetBottom = Bottom;
-        _text.AddThemeFontSizeOverride("font_size", 20);
+        _text.AddThemeFontSizeOverride("font_size", UiFonts.PanelTitleSize);
         var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", UiSpacing.Gap);
         row.AddChild(_crest);
