@@ -90,9 +90,7 @@ public partial class ObjectServicePanel : PanelContainer
             return;
         }
 
-        var state = _session.State;
-        if (_object is not { } id || state.FindObject(id) is not { } mapObject || !Serves(mapObject)
-            || state.HeroAt(mapObject.VisitPosition) is not { } hero || hero.Owner != state.CurrentPlayer.Id || state.PendingDecision is not null)
+        if (Served() is not ({ } mapObject, { } hero))
         {
             if (_object is not null)
             {
@@ -102,6 +100,7 @@ public partial class ObjectServicePanel : PanelContainer
             return;
         }
 
+        var state = _session.State;
         Visible = true;
         _title.Text = ObjectShopText.Title(mapObject, hero);
         _rows.ClearChildren();
@@ -134,6 +133,16 @@ public partial class ObjectServicePanel : PanelContainer
                 ShowSchool(school, hero, player);
                 break;
         }
+    }
+
+    /// <summary>The object opened and the hero at it, while it serves an own hero of the player whose turn it is and no question waits; else null.</summary>
+    private (MapObject Object, Hero Hero)? Served()
+    {
+        var state = _session.State;
+        return _object is { } id && state.FindObject(id) is { } mapObject && Serves(mapObject) && state.HeroAt(mapObject.VisitPosition) is { } hero
+               && hero.Owner == state.CurrentPlayer.Id && state.PendingDecision is null
+            ? (mapObject, hero)
+            : null;
     }
 
     private void ShowHillFort(HillFort fort, Hero hero, Player player)
