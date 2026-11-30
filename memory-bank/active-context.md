@@ -9,6 +9,13 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Terrain texture prompts at 120 m, surface only (ADR-458, 2026-11-30): `MAP-LEAD` paints a texture as about 120 × 120 m; every
+  terrain block lost its scattered flowers, leaves, stones, twigs, shells and bones (`TERRAIN-NEG` names them; ground clutter models
+  carry those); every texture even (no waves, streaks or large blotches); the forest floor in decayed-leaf brown, not red; rough as
+  pale limestone, dirt as dry, matte fertile soil, cursed lands in Necropolis' near-colourless grey (the `dead` scenery family too),
+  highlands as deep cool turf with moss cushions, lava with obsidian and quieter cracks and no sulphur (the `fire` family
+  too), sand natural beige in even, medium ripples, beach an even bed of pebbles and gravel, swamp dim olive and teal; the clutter
+  pieces follow (dirt's puddle now a molehill, lava's sulphur now obsidian). The terrain set made at 30 m is to be regenerated.
 - Environment prompts split, ground clutter prompts (ADR-441, 2026-11-30): [environment-prompts.md](../docs/content/prompts/environment-prompts.md)
   keeps the shared rules and indexes one file a category in `environment/` (blocks moved word for word);
   [ground-clutter.md](../docs/content/prompts/environment/ground-clutter.md) has its own style, size sentences and `CLUTTER-NEG`, the

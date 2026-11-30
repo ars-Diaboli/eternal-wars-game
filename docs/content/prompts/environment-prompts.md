@@ -65,8 +65,8 @@ The ground families and the look their prompts give a piece (the words after the
 | `cold` | snow, ice | Frozen look: blue-grey stone, snow lying on every upper surface, icicles, dark pine needles, frost. |
 | `dry` | rough, wasteland, sand, beach | Dry badlands look: warm ochre and tan stone, orange lichen, sun-bleached wood, dust. |
 | `wet` | swamp, shallow water | Drowned marsh look: dark wet stone with algae, black water stains, olive moss, hanging weed. |
-| `dead` | cursed lands | Cursed look: violet-black ashen stone and wood, pale lilac ash, sickly pale-green mould, bone splinters. |
-| `fire` | lava | Volcanic look: black basalt with glowing ember-orange cracks, cinders, yellow sulphur crust, charred wood. |
+| `dead` | cursed lands | Cursed look: charcoal-black ashen stone and wood, pale grey ash, dead grey lichen, bone splinters. |
+| `fire` | lava | Volcanic look: black basalt with glowing ember-orange cracks, cinders, glossy black obsidian, charred wood. |
 | `deep` | subterranean | Cavern look: wet blue-grey slate and flowstone, violet mineral veins, pale cave fungus. |
 | `rock` | rocky ground | Ancient plateau look: dark blue-grey speckled granite worn by wind, rusty ochre stains, pale lichen, old claw scratches. |
 

@@ -55,8 +55,8 @@ stump or a dense bush as suits the ground, solid and readable from close.
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A single battlefield obstacle filling a 1 by 1 unit square: a heavy boulder, a
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A single battlefield obstacle filling a 1 by 1 unit square: a heavy boulder, a
 thick tree stump or a dense bush as suits the ground, solid and readable from close.
 ```
 
@@ -66,7 +66,7 @@ thick tree stump or a dense bush as suits the ground, solid and readable from cl
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A single battlefield obstacle filling a 1 by 1 unit square: a heavy
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A single battlefield obstacle filling a 1 by 1 unit square: a heavy
 boulder, a thick tree stump or a dense bush as suits the ground, solid and readable from close.
 ```
 
@@ -137,8 +137,8 @@ a fallen tree with its roots in the air or a ruined wall corner as suits the gro
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A single large battlefield obstacle filling a 1.5 by 1.5 unit square: a pile of
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A single large battlefield obstacle filling a 1.5 by 1.5 unit square: a pile of
 big rocks, a fallen tree with its roots in the air or a ruined wall corner as suits the ground.
 ```
 
@@ -148,7 +148,7 @@ big rocks, a fallen tree with its roots in the air or a ruined wall corner as su
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A single large battlefield obstacle filling a 1.5 by 1.5 unit square:
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A single large battlefield obstacle filling a 1.5 by 1.5 unit square:
 a pile of big rocks, a fallen tree with its roots in the air or a ruined wall corner as suits the ground.
 ```
 
@@ -219,8 +219,8 @@ sides, both ends cut clean to join the next section.
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. One straight modular section of a low rock ridge, 1 unit long and 1 wide, steep
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. One straight modular section of a low rock ridge, 1 unit long and 1 wide, steep
 rocky sides, both ends cut clean to join the next section.
 ```
 
@@ -230,7 +230,7 @@ rocky sides, both ends cut clean to join the next section.
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. One straight modular section of a low rock ridge, 1 unit long and 1
+ember-orange cracks, cinders, glossy black obsidian, charred wood. One straight modular section of a low rock ridge, 1 unit long and 1
 wide, steep rocky sides, both ends cut clean to join the next section.
 ```
 
@@ -301,8 +301,8 @@ debris inside, very low.
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A shallow scorched crater in the ground, a raised broken rim of earth and
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A shallow scorched crater in the ground, a raised broken rim of earth and
 stones, charred debris inside, very low.
 ```
 
@@ -312,7 +312,7 @@ stones, charred debris inside, very low.
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A shallow scorched crater in the ground, a raised broken rim of earth
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A shallow scorched crater in the ground, a raised broken rim of earth
 and stones, charred debris inside, very low.
 ```
 

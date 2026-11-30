@@ -56,8 +56,8 @@ largest leaning on the others. Small, fits one 1 by 1 tile square, about 1 unit 
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. A cluster of weathered boulders of different sizes, cracked and rounded by age,
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. A cluster of weathered boulders of different sizes, cracked and rounded by age,
 the largest leaning on the others. Small, fits one 1 by 1 tile square, about 1 unit wide and up to 1 unit tall.
 ```
 
@@ -67,7 +67,7 @@ the largest leaning on the others. Small, fits one 1 by 1 tile square, about 1 u
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A cluster of weathered boulders of different sizes, cracked and
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A cluster of weathered boulders of different sizes, cracked and
 rounded by age, the largest leaning on the others. Small, fits one 1 by 1 tile square, about 1 unit wide and up to 1 unit tall.
 ```
 
@@ -129,7 +129,7 @@ leaning on the others. Medium, fills a 2 by 1 tile strip, about 2 units long, 1 
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A cluster of weathered boulders of different sizes, cracked and
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A cluster of weathered boulders of different sizes, cracked and
 rounded by age, the largest leaning on the others. Medium, fills a 2 by 1 tile strip, about 2 units long, 1 unit wide and up to 1.2
 units tall.
 ```
@@ -193,7 +193,7 @@ leaning on the others. Large, fills a 2 by 2 tile square, about 2 units wide and
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A cluster of weathered boulders of different sizes, cracked and
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A cluster of weathered boulders of different sizes, cracked and
 rounded by age, the largest leaning on the others. Large, fills a 2 by 2 tile square, about 2 units wide and up to 1.6 units tall.
 ```
 
@@ -245,7 +245,7 @@ toward the back. Huge, fills a 3 by 3 tile square, about 3 units wide and up to 
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. A jagged crag of fractured bedrock rising in stepped ledges, scree at
+ember-orange cracks, cinders, glossy black obsidian, charred wood. A jagged crag of fractured bedrock rising in stepped ledges, scree at
 its foot, one sharp peak toward the back. Huge, fills a 3 by 3 tile square, about 3 units wide and up to 2.5 units tall.
 ```
 

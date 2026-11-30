@@ -38,8 +38,8 @@ units wide and up to 1.6 units tall.
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. The ruin of an old stone building of an earlier age, a small hut, broken walls
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. The ruin of an old stone building of an earlier age, a small hut, broken walls
 standing at different heights, a collapsed roof, fallen blocks and rubble inside, weeds in the cracks. Large, fills a 2 by 2 tile
 square, about 2 units wide and up to 1.6 units tall.
 ```
@@ -84,8 +84,8 @@ units long, 2 wide and up to 2 units tall.
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. The ruin of an old stone building of an earlier age, a two-room house, broken
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. The ruin of an old stone building of an earlier age, a two-room house, broken
 walls standing at different heights, a collapsed roof, fallen blocks and rubble inside, weeds in the cracks. Very large, fills a 3 by 2
 tile area, about 3 units long, 2 wide and up to 2 units tall.
 ```
@@ -130,8 +130,8 @@ square, about 3 units wide and up to 2.5 units tall.
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. The ruin of an old stone building of an earlier age, a square keep with one
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. The ruin of an old stone building of an earlier age, a square keep with one
 broken tower, broken walls standing at different heights, a collapsed roof, fallen blocks and rubble inside, weeds in the cracks. Huge,
 fills a 3 by 3 tile square, about 3 units wide and up to 2.5 units tall.
 ```
@@ -164,8 +164,8 @@ bones and a horned skull. Small, fits one 1 by 1 tile square, about 1 unit wide 
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. The bleached bones of a huge long-dead beast half sunk into the ground, a
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. The bleached bones of a huge long-dead beast half sunk into the ground, a
 scattering of large bones and a horned skull. Small, fits one 1 by 1 tile square, about 1 unit wide and up to 1 unit tall.
 ```
 
@@ -175,7 +175,7 @@ scattering of large bones and a horned skull. Small, fits one 1 by 1 tile square
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. The bleached bones of a huge long-dead beast half sunk into the
+ember-orange cracks, cinders, glossy black obsidian, charred wood. The bleached bones of a huge long-dead beast half sunk into the
 ground, a scattering of large bones and a horned skull. Small, fits one 1 by 1 tile square, about 1 unit wide and up to 1 unit tall.
 ```
 
@@ -216,8 +216,8 @@ arches, a skull at one end. Medium, fills a 2 by 1 tile strip, about 2 units lon
 ```text
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
-bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: violet-black ashen stone and wood,
-pale lilac ash, sickly pale-green mould, bone splinters. The bleached bones of a huge long-dead beast half sunk into the ground, curved
+bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Cursed look: charcoal-black ashen stone and wood,
+pale grey ash, dead grey lichen, bone splinters. The bleached bones of a huge long-dead beast half sunk into the ground, curved
 ribs rising like arches, a skull at one end. Medium, fills a 2 by 1 tile strip, about 2 units long, 1 unit wide and up to 1.2 units
 tall.
 ```
@@ -228,7 +228,7 @@ tall.
 Game-ready 3D model of a natural or ruined map feature for a turn-based strategy game, seen from above at a steep angle, grim dark
 fantasy, realistic PBR materials, weathered and worn, rich natural colour. Chunky readable shapes and a clear outline from above, flat
 bottom sitting on the ground, no ground plane, no base slab, no characters, no lights. Volcanic look: black basalt with glowing
-ember-orange cracks, cinders, yellow sulphur crust, charred wood. The bleached bones of a huge long-dead beast half sunk into the
+ember-orange cracks, cinders, glossy black obsidian, charred wood. The bleached bones of a huge long-dead beast half sunk into the
 ground, curved ribs rising like arches, a skull at one end. Medium, fills a 2 by 1 tile strip, about 2 units long, 1 unit wide and up to
 1.2 units tall.
 ```

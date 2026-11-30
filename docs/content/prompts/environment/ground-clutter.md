@@ -114,13 +114,13 @@ dirt, sand and swamp, whose textures keep stone-free. Water and rock have no clu
 | [Grass](#grass) | `clover`, `dandelions`, `seedheads` |
 | [Forest floor](#forest-floor) | `fern`, `twigs`, `toadstools`, `root` |
 | [Highlands](#highlands) | `heather`, `slab`, `harebells`, `thistle` |
-| [Dirt](#dirt) | `clods`, `straw`, `puddle` |
+| [Dirt](#dirt) | `clods`, `straw`, `molehill` |
 | [Rough](#rough) | `stones`, `shrub`, `gravel` |
 | [Wasteland](#wasteland) | `stubble`, `salt`, `charred`, `tumbleweed` |
 | [Cursed lands](#cursed-lands) | `stalks`, `mould`, `ash` |
 | [Snow](#snow) | `grass-tips`, `crust`, `twig` |
 | [Ice](#ice) | `shards`, `snow-dust`, `hoarfrost` |
-| [Lava](#lava) | `cinders`, `sulphur`, `slag` |
+| [Lava](#lava) | `cinders`, `obsidian`, `slag` |
 | [Subterranean](#subterranean) | `fungus`, `stumps`, `silt` |
 | [Sand](#sand) | `shells`, `succulent`, `branch` |
 | [Beach](#beach) | `wrack`, `driftwood`, `shells`, `shingle` |
@@ -217,7 +217,7 @@ Cool colours, never grass's warm yellow-green; grey slabs are the highlands' own
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
-ground plane, no base slab, no characters, no lights. A small round cushion of flowering heather, magenta and purple blossoms on wiry
+ground plane, no base slab, no characters, no lights. A small round cushion of flowering heather, muted dusky mauve blossoms on wiry
 woody stems, a little rust-brown at the base. Tiny, within a 0.3 by 0.3 unit square and at most 0.2 units tall.
 ```
 
@@ -253,53 +253,54 @@ head. Tiny, within a 0.3 by 0.3 unit square and at most 0.2 units tall.
 
 ### Dirt
 
-No stones and no grass: what a busy track leaves.
+No stones, no grass and no water: what bare fertile soil shows.
 
-**`clutter_dirt_clods.glb`** · wet chocolate-brown churned mud
+**`clutter_dirt_clods.glb`** · dark crumbly fertile soil
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
-ground plane, no base slab, no characters, no lights. A few wet clods of dark chocolate-brown earth turned up by a hoof, glossy where
-they are wet. Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
+ground plane, no base slab, no characters, no lights. A few crumbly clods of dark coffee-brown loam turned up by a hoof, matte and
+just moist. Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
 
-**`clutter_dirt_straw.glb`** · wet chocolate-brown churned mud
+**`clutter_dirt_straw.glb`** · dark crumbly fertile soil
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
-ground plane, no base slab, no characters, no lights. A trampled wisp of golden straw pressed into the mud, a few loose stalks lying
+ground plane, no base slab, no characters, no lights. A trampled wisp of golden straw pressed into the soil, a few loose stalks lying
 across it. Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
 
-**`clutter_dirt_puddle.glb`** · wet chocolate-brown churned mud
+**`clutter_dirt_molehill.glb`** · dark crumbly fertile soil
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
-ground plane, no base slab, no characters, no lights. A small shallow puddle of muddy water in an irregular hoof-print hollow, a glossy
-surface inside a raised rim of wet brown mud. Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
+ground plane, no base slab, no characters, no lights. A small low molehill of fresh crumbly dark brown loam, a soft round heap of fine
+crumbs, matte. Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
 
 ### Rough
 
-Ochre and rust, never grey (rock's).
+Pale cream and buff limestone, never dark grey (rock's) nor ochre.
 
-**`clutter_rough_stones.glb`** · warm ochre broken stony ground
+**`clutter_rough_stones.glb`** · pale limestone broken stony ground
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
-ground plane, no base slab, no characters, no lights. Three angular broken stones in warm ochre and rust, the largest crusted with
-bright orange lichen, coarse golden gravel at their feet. Tiny, within a 0.3 by 0.3 unit square and at most 0.2 units tall.
+ground plane, no base slab, no characters, no lights. Three angular broken limestone pieces in pale cream and buff, their faces
+finely pitted by rain, the largest with a faint patch of pale grey-green lichen, chalky cream grit at their feet. Tiny, within a
+0.3 by 0.3 unit square and at most 0.2 units tall.
 ```
 
-**`clutter_rough_shrub.glb`** · warm ochre broken stony ground
+**`clutter_rough_shrub.glb`** · pale limestone broken stony ground
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
@@ -309,13 +310,14 @@ ground plane, no base slab, no characters, no lights. A wiry thorny dry shrub of
 Tiny, within a 0.3 by 0.3 unit square and at most 0.3 units tall.
 ```
 
-**`clutter_rough_gravel.glb`** · warm ochre broken stony ground
+**`clutter_rough_gravel.glb`** · pale limestone broken stony ground
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
-ground plane, no base slab, no characters, no lights. A small fan of coarse golden gravel and grit with two flat rust-red stone chips.
+ground plane, no base slab, no characters, no lights. A small fan of chalky cream limestone gravel and grit with two flat buff stone
+chips.
 Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
 
@@ -365,9 +367,9 @@ ground, see-through between its stems. Tiny, within a 0.3 by 0.3 unit square and
 
 ### Cursed lands
 
-Cold and dead, never glowing (the town's) and no cartoon skulls.
+Cold, dead and nearly colourless like Necropolis' art: never glowing (the town's), no purple or green, no cartoon skulls.
 
-**`clutter_cursed-lands_stalks.glb`** · violet-black ashen soil
+**`clutter_cursed-lands_stalks.glb`** · charcoal ashen soil under grey ash
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
@@ -377,23 +379,23 @@ ground plane, no base slab, no characters, no lights. A clump of withered black 
 Tiny, within a 0.3 by 0.3 unit square and at most 0.3 units tall.
 ```
 
-**`clutter_cursed-lands_mould.glb`** · violet-black ashen soil
+**`clutter_cursed-lands_mould.glb`** · charcoal ashen soil under grey ash
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
-ground plane, no base slab, no characters, no lights. A low ragged bloom of sickly pale green-white mould with tiny fungus cups. Tiny,
+ground plane, no base slab, no characters, no lights. A low ragged crust of dead grey-white mould with tiny dry fungus cups. Tiny,
 within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
 
-**`clutter_cursed-lands_ash.glb`** · violet-black ashen soil
+**`clutter_cursed-lands_ash.glb`** · charcoal ashen soil under grey ash
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
-ground plane, no base slab, no characters, no lights. A small drift of pale grey-lilac ash with one splinter of bleached bone half
+ground plane, no base slab, no characters, no lights. A small drift of pale ash-grey ash with one splinter of bleached bone half
 buried in it. Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
 
@@ -467,9 +469,9 @@ Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 
 ### Lava
 
-The ground glows; the pieces hardly do (a dull ember at most), no flames and no smoke.
+The ground's cracks glow faintly; the pieces hardly do (a dull ember at most), no flames, no smoke and no yellow.
 
-**`clutter_lava_cinders.glb`** · black basalt crust with glowing seams
+**`clutter_lava_cinders.glb`** · black basalt crust with obsidian and faint glowing cracks
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
@@ -479,17 +481,17 @@ ground plane, no base slab, no characters, no lights. A small heap of black poro
 Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
 
-**`clutter_lava_sulphur.glb`** · black basalt crust with glowing seams
+**`clutter_lava_obsidian.glb`** · black basalt crust with obsidian and faint glowing cracks
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
-ground plane, no base slab, no characters, no lights. A low bright yellow sulphur crust ringing a tiny dark vent hole. Tiny, within a
-0.3 by 0.3 unit square and at most 0.08 units tall.
+ground plane, no base slab, no characters, no lights. A few flat chips of glossy black obsidian volcanic glass half sunk in the crust,
+sharp glassy edges, dark and not sparkling. Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
 
-**`clutter_lava_slag.glb`** · black basalt crust with glowing seams
+**`clutter_lava_slag.glb`** · black basalt crust with obsidian and faint glowing cracks
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
@@ -615,7 +617,7 @@ slate one. Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 
 Marsh plants and rot; no neon slime.
 
-**`clutter_swamp_sedge.glb`** · black water, olive mud and lime duckweed
+**`clutter_swamp_sedge.glb`** · dark teal water, olive mud and muted olive duckweed
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
@@ -625,7 +627,7 @@ ground plane, no base slab, no characters, no lights. A clump of olive and yello
 Tiny, within a 0.3 by 0.3 unit square and at most 0.3 units tall.
 ```
 
-**`clutter_swamp_cattails.glb`** · black water, olive mud and lime duckweed
+**`clutter_swamp_cattails.glb`** · dark teal water, olive mud and muted olive duckweed
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
@@ -635,7 +637,7 @@ ground plane, no base slab, no characters, no lights. Three cattails on tall ste
 leaves. Tiny, within a 0.3 by 0.3 unit square and at most 0.5 units tall.
 ```
 
-**`clutter_swamp_rotwood.glb`** · black water, olive mud and lime duckweed
+**`clutter_swamp_rotwood.glb`** · dark teal water, olive mud and muted olive duckweed
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
@@ -645,7 +647,7 @@ ground plane, no base slab, no characters, no lights. A small rotting branch hal
 bracket fungus shelves. Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
 
-**`clutter_swamp_pitchers.glb`** · black water, olive mud and lime duckweed
+**`clutter_swamp_pitchers.glb`** · dark teal water, olive mud and muted olive duckweed
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
