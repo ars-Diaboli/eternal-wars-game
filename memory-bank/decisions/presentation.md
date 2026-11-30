@@ -153,6 +153,10 @@
 | [435](#adr-435-stats-shown-as-their-icons-the-towns-quick-buttons-greyed-until-their-building-stands-owner-adr-154-adr-294-adr-314-2026-11-29) | Stats shown as their icons; the town's quick buttons greyed until their building stands (owner, ADR-154, ADR-294, ADR-314, 2026-11-29) | implemented |
 | [437](#adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30) | Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30) | implemented |
 | [441](#adr-441-environment-prompts-one-file-a-category-walkable-ground-clutter-prompts-per-terrain-owner-adr-425-adr-426-2026-11-30) | Environment prompts one file a category; walkable ground clutter prompts per terrain (owner, ADR-425, ADR-426, 2026-11-30) | accepted |
+| [453](#adr-453-code-health-phase-4-the-question-card-by-one-builder-per-decision-with-cores-words-the-object-panels-refusals-and-texts-from-core-adr-170-adr-438-2026-11-30) | Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30) | implemented |
+| [454](#adr-454-code-health-phase-4-the-new-game-screen-in-parts-its-lan-lobby-sends-on-the-controls-signals-adr-192-adr-366-2026-11-30) | Code health Phase 4: the new-game screen in parts; its LAN lobby sends on the controls' signals (ADR-192, ADR-366, 2026-11-30) | implemented |
+| [455](#adr-455-code-health-phase-4-the-template-editor-and-the-adventure-hud-as-compositions-of-parts-adr-247-adr-438-2026-11-30) | Code health Phase 4: the template editor and the adventure HUD as compositions of parts (ADR-247, ADR-438, 2026-11-30) | implemented |
+| [456](#adr-456-code-health-phase-4-the-town-scene-in-parts-one-base-for-the-map-cameras-and-one-camera-math-adr-260-adr-297-adr-302-2026-11-30) | Code health Phase 4: the town scene in parts; one base for the map cameras and one camera math (ADR-260, ADR-297, ADR-302, 2026-11-30) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2442,3 +2446,68 @@ the view still places ADR-425's five kinds as placeholder shapes.
   (`clutter_<terrain>_<piece>.glb`, 54 in all), stones only where the texture has them.
 - **Proposed, not built**: a terrain's pieces join its kinds in `GroundClutter.Look`, taking most of the shared pieces' share there (the
   pebbles above all on the stone-free grounds); models in `models/clutter/`.
+
+### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
+(below); otherwise no behaviour change.
+
+- **Builders**: `DecisionPanel`'s switch is one `IDecisionBuilder` per decision type (`Godot.UI/Hud/Decisions`, a table by type), each
+  filling a `DecisionCard` (prompt, answers, closing button). Every prompt and answer word is Core's `DecisionText`, beside the decisions.
+  `Refresh` 156 lines (complexity 38) → 25 (9). The once-a-frame refresh was already ADR-438's.
+- **Refusals**: `ObjectShopRules.Check*` says why a hill fort upgrade, factory machine, merchant artifact, refugee recruit, map tavern
+  hire, garrison owner or stack move, or school lesson is refused; the commands refuse through it with the same words, and the panel
+  disables a button it refuses. A garrison's Leave is disabled when the garrison has no slot for the stack, and a map tavern's hire button
+  gives the price refusal as its tooltip (both refused on press before).
+- **Texts**: `ObjectShopText` holds the panel's words; rule values come from the rules (`HillFortRules.MaxTier`, `CostPercent`).
+- **Left**: the altar's buttons stay enabled where the command refuses (an owner question); the panel still refreshes on each event.
+- **Checked**: tests pin every prompt, refusal and text and that each command refuses with the panel's words; the golden set identical;
+  17 smoke scenarios, one new (`game-object-services`: hill fort, factory, map tavern, garrison, chest, deposit, a dialogue filling a full
+  army).
+- **Review**: the hill fort's price is worked out from `CostPercent` too, so the text and the price cannot part.
+
+### ADR-454: Code health Phase 4: the new-game screen in parts; its LAN lobby sends on the controls' signals (ADR-192, ADR-366, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). No behaviour change but the colour names
+(below).
+
+- **Parts**: `NewGameScreen` keeps the layout, the chosen map's details and the start; plain classes own their controls: `MapList`,
+  `PlayerTable`, `ScenarioForm` (a hand-made map's players), `RandomMapForm` with `RandomPlayerRow`, `TournamentLengthRow`,
+  `GameOptionsForm`, `SeatControllers`; the choice records are in `MapChoices.cs`. 1,550 → 651 lines over the two files, 69 → 25 fields.
+- **Lobby on signals**: the 0.25 s poll is gone. Every control the lobby's setup reads raises the change by its own signal; settings set
+  in code change inside flows that already raise it. The change is sent once a frame (`CallDeferred`) and only when the setup's text
+  differs from the last sent; it now includes the colours' names, so a colour swap reaches the joined players. What comes back only
+  rewrites the Joined labels, so nothing echoes.
+- **Left**: the per-map preview cost on selection (P27).
+- **Checked**: lobby and LAN tests; 14 smoke scenarios; a two-process LAN lobby in Godot (the client follows the host's map, settings,
+  seats and tournament length; the client's seat and chat reach the host).
+- **Seat names**: a hand-made map's seat whose colour differs from its place shows its colour's name in the lobby's
+  joined text and messages, as a random map's already did.
+
+### ADR-455: Code health Phase 4: the template editor and the adventure HUD as compositions of parts (ADR-247, ADR-438, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). No behaviour change.
+
+- **Template editor**: `TemplateEditorPanel` (1,537 lines over two files → 169) builds the same tree from parts in `Editor/Template/`:
+  `TemplateTopRow`, `TemplateGraphTools`, `TemplateViews` with `TemplateSeedsTab`, `TemplateInspector` with `ZoneInspector`,
+  `ConnectionInspector` and `TemplateSettingsInspector` on a `TemplateInspectorForm`, `TemplateGraphEdits` (the selection's edits and
+  the clipboard), `ZonePresetMenus`. Generate's and the batch's workers hand results back through one `WorkerInbox` that `TemplateViews`
+  drains each frame; the Seeds tab stops its batch when freed. Largest method complexity 45 → 16.
+- **HUD**: `AdventureHud` (974 → 568 lines, 31 → 16 fields) keeps its public members, the dim, the hover card, the selected hero's card
+  and army, End turn and `_Input` (so input order is unchanged), and composes `AdventureMinimap`, `AdventureActionButtons`,
+  `EndTurnQuestionPanel`, `AdventureScreenLayer` (every full-screen panel and the spell book; the screens' properties read through it) and
+  `GameFlowStatus`. P18's shared hero-display events were already in place (ADR-438).
+- **Left**: `AdventureHudLayout`; the `--hero-screen` switch until ADR-407 is done.
+- **Checked**: 33 smoke scenarios before and after (differences only from the template editor's random seed, the pointer and shimmer).
+- **Review**: the template inspector's rebuild is `Rebuild` (a `Show` hid `CanvasItem.Show`).
+
+### ADR-456: Code health Phase 4: the town scene in parts; one base for the map cameras and one camera math (ADR-260, ADR-297, ADR-302, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). No behaviour change.
+
+- **Town scene**: `TownScene3D` (1,043 → 558 lines, 35 → 12 fields) keeps its public members and composes `TownLayoutLoader` (the
+  background loads, ADR-306), `TownLayout` (plots, hero shot, clip planes, pivot), `TownSky`, `TownCamera` (a child camera the scene's
+  `_Process` advances, ADR-302), `TownHover` (ADR-304) and `ConstructionScene` (the rising building, the Capitol's homes, the dust).
+- **Cameras**: `MapCamera` is the base of `StrategyCamera` and `EditorCamera`: focus, distance, yaw, pan and turn, the held keys and the
+  typing guard, the ground under the screen, the tilted placement (134 shared lines once). Each keeps its distances, tilt range and wheel;
+  the editor's its middle drag, framing and top-down view. `CameraOrbit` is the math all cameras share: the tilted orbit (the battle
+  camera too), tilt by distance, the town camera's turn and ease, the ground under a point. The town camera is not a `MapCamera` (it turns
+  an authored shot and zooms by its lens). The math stays in Godot: Core has no 3D vectors.
+- **Checked**: 24 smoke scenarios before and after, two new (`game-map-camera`, `game-battle-zoom`); differences only from shimmer, dust
+  particles, overlay timings and the real pointer (a re-run of `editor-camera` matches exactly).

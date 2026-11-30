@@ -14,10 +14,16 @@ Detail: [roadmap.md](roadmap.md).
   [ground-clutter.md](../docs/content/prompts/environment/ground-clutter.md) has its own style, size sentences and `CLUTTER-NEG`, the
   five shared pieces (`clutter_<id>.glb`) and 54 terrain pieces (`clutter_<terrain>_<piece>.glb`). The view still draws the
   placeholder shapes; using the terrain pieces is a roadmap item.
+- Code health plan, Phase 4 done (ADR-449 to ADR-457, 2026-11-30): `GameState` in parts (`TurnSlots`, a private `MapIndex` that
+  `MoveObjects` alone changes, `ScenarioSetup` as `state.Setup`) and an explicit acting turn (`CurrentPlayerIndex` the turn order only,
+  ADR-451); the game app's composers over `GameParts` and Core's `BattleSeats` (ADR-452); the question card's builders with Core's words
+  and the object panel's refusals from Core (ADR-453); the new-game screen in parts with its LAN lobby on signals (ADR-454); the template
+  editor and HUD in parts (ADR-455); the town scene in parts and one map camera base (ADR-456); towns, map events, quest sites and the
+  editor's selection (ADR-457). Every digest as before. Next: the complexity guardrail, then Phase 5 of the plan.
 - Code health plan, Phase 4's first two (2026-11-30): the adventure AI values targets with one valuer per kind in a table (ADR-449,
   `ListTargets` 143 → 8, traces of 30 games identical, `sim game --targets`); the battle AI's turn as steps, one `TakeTurn` for play and
   look-ahead, spell facts on their handlers and typed options per spell kind (ADR-450, `Act` 37 → 4, `SpellEffectReader.Build` 117 → 26).
-  Every digest and battle as before. Next: S3 `GameState`, S8 the game app, S7 the UI.
+  Every digest and battle as before.
 - Code health plan, Phase 3 done (ADR-442 to ADR-448, 2026-11-30): owner changes through `Ownership.SetOwner` and one `ObjectOwnerChanged`;
   one passability rule (`RouteRules`) for routes, cost maps, the threat map and the explorer (13 of 24 A/B digests changed, 2 endings);
   one `HeroArtifactsChanged` per changed hero and `Hero.Bonus` worked out when read; the event bus dispatches on past a failing handler;

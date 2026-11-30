@@ -50,6 +50,9 @@
 | [442](#adr-442-code-health-phase-3-owner-changes-as-one-step-and-one-event-adr-432-2026-11-30) | Code health Phase 3: owner changes as one step and one event (ADR-432, 2026-11-30) | implemented |
 | [446](#adr-446-code-health-phase-3-the-event-bus-dispatches-on-past-a-failing-handler-the-undo-history-moves-only-on-success-adr-432-2026-11-30) | Code health Phase 3: the event bus dispatches on past a failing handler; the undo history moves only on success (ADR-432, 2026-11-30) | implemented |
 | [448](#adr-448-code-health-phase-3-one-spend-one-guard-one-army-event-one-fit-check-one-flood-pandoras-box-on-the-reward-helpers-2026-11-30) | Code health Phase 3: one spend, one guard, one army event, one fit check, one flood, Pandora's box on the reward helpers (2026-11-30) | implemented |
+| [451](#adr-451-code-health-phase-4-gamestate-in-parts-turn-slots-map-index-scenario-setup-and-an-explicit-acting-turn-adr-197-adr-366-2026-11-30) | Code health Phase 4: `GameState` in parts (turn slots, map index, scenario setup) and an explicit acting turn (ADR-197, ADR-366, 2026-11-30) | implemented |
+| [452](#adr-452-code-health-phase-4-the-game-apps-composers-over-gameparts-the-battles-seats-in-core-adr-195-adr-222-adr-288-2026-11-30) | Code health Phase 4: the game app's composers over `GameParts`; the battle's seats in Core (ADR-195, ADR-222, ADR-288, 2026-11-30) | implemented |
+| [457](#adr-457-code-health-phase-4-towns-commands-armies-and-calendar-apart-map-events-on-the-object-context-quest-sites-through-the-visit-rules-the-editors-selection-hears-removals-adr-115-adr-166-adr-262-2026-11-30) | Code health Phase 4: towns' commands, armies and calendar apart; map events on the object context; quest sites through the visit rules; the editor's selection hears removals (ADR-115, ADR-166, ADR-262, 2026-11-30) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -892,3 +895,63 @@ and events as before.
   once), `GrantForNextBattle` and `HeroSkills.TryRaiseTo`, as the map events do; its own clamps stay.
 - **Checked**: `MapFloodTests` and `PlacementRulesTests` against the old code kept in the tests, `PandorasBoxRewardTests` against the map
   events; existing tests unchanged; the golden set identical.
+
+### ADR-451: Code health Phase 4: `GameState` in parts (turn slots, map index, scenario setup) and an explicit acting turn (ADR-197, ADR-366, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S3), in four steps, each digest-checked. No behaviour
+change; the LAN schema hash changes; no save, map or record change.
+
+- **Turn slots**: `TurnSlots` (`state.TurnSlots`, internal) holds the shared and per-person slots, the open turns, who has begun and who is
+  done today, the day's end and conflict. Only `SimultaneousDayCoordinator` and its watch change it; `TurnService` begins a turn through
+  the coordinator. `GameState` keeps its public reads (`OpenTurns`, `IsSimultaneous`, `IsTurnOf`, `PlayersToAct`, `OpenBattles`,
+  `BattleOf`, `DecisionFor`, …) as one-line forwards.
+- **Map index**: `MapIndex`, private to `GameState`, holds the id maps, cells, guards, hero places and the by-type caches. An object's
+  place changes only through `GameState.MoveObjects` / `MoveObject` (`MapObject.Position` and `Scenery.Orientation` have private setters;
+  `MapObject.Relocate` needs the index): it checks every new cell first, so a refused move changes nothing, and moves cells and guards with
+  the object. The editor's move and turn use it; `Reframe` places objects through the same step.
+- **Scenario setup**: `ScenarioSetup` (`state.Setup`) has the nine pre-start setters (teams, controllers, team counts, locked teams, hero
+  limits, factions, the Grail, map events, rules) with the started guard written once and the same messages.
+- **Acting turn**: `CurrentPlayerIndex` is the turn order only (on a simultaneous day it stays at the day's first player). A command, a
+  turn's start and the day's end run in an `ActingTurn` scope (`TurnSlots.Act`, `SimultaneousDayCoordinator.TurnOf`); between commands the
+  game is in the turn it shows (`TurnSlots.Shown`: the watched turn, else the host's). `CurrentPlayer`, `Battle`, `PendingDecision`,
+  `DecisionPlayer` and `SlotPlayer` read the acting turn. `TakeTurnOf`, `PointAtOpenTurn` and `TurnService`'s `-1` sentinels are gone
+  (`PassTurn(fromDayStart: true)`); the digest, `GameView.Of` and `ReplayPlayer.PersonToShow` read the current player's place.
+- **Left**: the forwards stay until their callers are touched; the acting turn is a scope, not a parameter of the rules.
+- **Checked**: the golden set identical after each step; tests for moved objects and guards, refused and swapping moves, every setter
+  refused after the start (a reflection test lists them), a command's acting turn. `GameState` 944 → 603 lines, 151 → 124 members, 20 → 9
+  fields.
+
+### ADR-452: Code health Phase 4: the game app's composers over `GameParts`; the battle's seats in Core (ADR-195, ADR-222, ADR-288, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S8). No behaviour change.
+
+- **Seats**: `BattleSeats` (Core.Domain/Battles, `session.Battles.Seats(playsHere, watching)`) says who chooses the width, deploys or acts
+  at a screen, whom it waits for, who may hand the battle to quick combat (every person commanding a side plays here), which battles the
+  screen opens and which sides it plays. `playsHere` is null on one computer; the replay viewer's seats command nothing and open every
+  battle. It only reads the game. `BattleView3D` keeps only its view's conditions (open, animations caught up, no result on screen);
+  `DecisionPanel`'s battle card, `AutoCombatPanel` and the 2D harness ask the seats.
+- **Composers** (the editor's shape, ADR-288): `Main` keeps the lifecycle and input mapping (2,239 → 235 lines, 57 → 8 fields). One
+  composer per area over `GameParts` (the parts kept for the run and those each `BeginGame` makes again; handlers read them when they
+  run): Session (with World, Hud, Battle and Town for a game's views), Setup, Settings, Save, Network, Replay, Campaign and PlayTest.
+  Moves across areas (main menu, Multiplayer, the new-game screen, the saved games, start, begin and leave a game) go through `IGameFlow`,
+  which `Main` implements, so the composers take each other by constructor without a cycle. Same nodes, order, subscriptions and
+  handlers.
+- **Checked**: `BattleSeatsTests` (hot-seat, a computer side, a LAN seat, a computer with no side, watching, deploying, width, a
+  tournament's computer battle); the golden set identical; 23 smoke scenarios and a two-process LAN game before and after.
+
+### ADR-457: Code health Phase 4: towns' commands, armies and calendar apart; map events on the object context; quest sites through the visit rules; the editor's selection hears removals (ADR-115, ADR-166, ADR-262, 2026-11-30)
+**Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S9). No behaviour change.
+
+- **Towns**: `TownService` keeps the town's commands (build, dwellings, tavern, blacksmith, spell book, garrison hero, governors, name);
+  `TownArmyService` the army commands (recruit, recruit all, upgrade, upgrade all, transform, move stacks); `TownCalendar` what the
+  calendar does to towns (game-start dwellings and guild draws, plague, weekly growth, turn-start appointments) in `TownService`'s old
+  place among the turn participants, so events and draws keep their order. 579 → 220 + 227 + 164 lines.
+- **Map events**: `MapEventService` takes the objects' `ObjectInteractionContext` (handlers reach it as `context.Objects`) and no longer
+  re-exposes state, publisher, economy, fog or decision steps. Progression, artifacts, battles, recruitment and construction stay on the
+  service (`BattleService` needs Pandora's box, which needs the context).
+- **Quest sites**: a visit goes through `VisitRules` like every kind (`MapObjectVisited`, then `MapEventService.VisitQuest`), for a step
+  onto the site and a bump into a barrier.
+- **Editor**: `EditorContext` has no back-references. `SelectionEditor` hears `MapObjectRemoved` / `HeroRemoved` and lets go of what left
+  the map; the layers' hidden and locked kinds are context state that `MapLayers` changes (it still prunes the selection before
+  `MapLayersChanged`); `MapResizer` takes the selection editor; a town's retype swaps the town before publishing Removed and Placed, so it
+  stays selected.
+- **Checked**: the golden set identical after each of the four commits; a selection test for a retype and a removal; editor smoke
+  scenarios before and after.
