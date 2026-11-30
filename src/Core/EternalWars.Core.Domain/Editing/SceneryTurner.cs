@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Editing;
@@ -69,21 +70,9 @@ internal sealed class SceneryTurner(EditorContext context)
     /// <summary>Gives the pieces their places and orientations; they keep their places in the scenario's order.</summary>
     private void Lay(List<(Scenery Piece, MapPosition Position, Orientation Orientation)> pieces)
     {
-        // All off the map's index first (the last in the order first, so the places of the others hold), then back in as they lie now.
-        var places = pieces
-            .Select(p => (Turn: p, Index: Scenario.Objects.ToList().IndexOf(p.Piece)))
-            .OrderByDescending(p => p.Index)
-            .ToList();
-        places.ForEach(p => Scenario.RemoveObject(p.Turn.Piece));
-        var moved = new List<MapObjectMoved>();
-        foreach (var ((piece, position, orientation), index) in Enumerable.Reverse(places))
-        {
-            var from = piece.Position;
-            (piece.Position, piece.Orientation) = (position, orientation);
-            Scenario.AddObject(piece, index);
-            moved.Add(new MapObjectMoved(piece.Id, from, position));
-        }
-
-        moved.ForEach(context.Publish);
+        // Together, through the map's index (ADR-451); told of in the scenario's order.
+        var ordered = pieces.OrderBy(p => Scenario.Objects.ToList().IndexOf(p.Piece)).Select(p => (Turn: p, From: p.Piece.Position)).ToList();
+        Scenario.MoveObjects([.. ordered.Select(p => new ObjectMove(p.Turn.Piece, p.Turn.Position, p.Turn.Orientation))]);
+        ordered.ForEach(p => context.Publish(new MapObjectMoved(p.Turn.Piece.Id, p.From, p.Turn.Position)));
     }
 }

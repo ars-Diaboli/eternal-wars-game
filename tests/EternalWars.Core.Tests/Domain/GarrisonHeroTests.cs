@@ -85,7 +85,7 @@ public class GarrisonHeroTests
     [Fact]
     public void LeavingTheGarrison_LeadsItOutOntoTheEntrance_UnlessThePlayerIsAtItsHeroLimit()
     {
-        var (session, town, hero) = Setup(state => state.SetHeroLimit(Blue, 1));
+        var (session, town, hero) = Setup(state => state.Setup.SetHeroLimit(Blue, 1));
         var state = session.State;
         session.Execute(new EnterGarrisonCommand(Blue, town.Id)).ThrowIfRejected();
 

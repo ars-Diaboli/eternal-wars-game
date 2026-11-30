@@ -32,7 +32,7 @@ public class MapEventLoopTests
     private static GameSession World(MapEventSet events)
     {
         var state = Create("......", "A.....", "......", ".....B");
-        state.SetMapEvents(events);
+        state.Setup.SetMapEvents(events);
         var session = Start(state);
         session.State.GetPlayer(Blue).Resources = ResourceSet.Empty;
         return session;
@@ -142,9 +142,9 @@ public class MapEventLoopTests
     public void RunningAnUnknownEventOrAQuest_IsRefused()
     {
         var state = Create("......", "A.....");
-        Assert.Throws<ArgumentException>(() => state.SetMapEvents(Cell([new RunEventAction("missing")])));
+        Assert.Throws<ArgumentException>(() => state.Setup.SetMapEvents(Cell([new RunEventAction("missing")])));
         var quest = new MapEventDefinition("quest", MapEventKind.Quest, []) { Stages = [QuestForms.Level(5, "Grow.")] };
-        Assert.Throws<ArgumentException>(() => state.SetMapEvents(Cell([new RunEventAction("quest")], quest)));
+        Assert.Throws<ArgumentException>(() => state.Setup.SetMapEvents(Cell([new RunEventAction("quest")], quest)));
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public class MapEventLoopTests
     {
         var state = Create("......", "A.....", "......", ".....B");
         var shared = new MapEventDefinition("shared", MapEventKind.Player, [new ResourceAction(ResourceType.Gold, new RandomExpr(1, 100))]);
-        state.SetMapEvents(Cell(
+        state.Setup.SetMapEvents(Cell(
             [
                 new RepeatAction(new RandomExpr(1, 3), [new RunEventAction("shared")]),
                 new WhileAction(new CompareCondition(new VariableExpr("n"), CompareOp.Less, N(2)), [new SetVariableAction("n", VariableOp.Add, N(1))]),
@@ -185,7 +185,7 @@ public class MapEventLoopTests
         var state = Create(".........", ".........", "...A.....", ".........", "C.......B");
         var box = Add<PandorasBox>(state, BuiltInMapObjects.PandorasBox, 3, 1);
         (box.Contents, box.Event) = (contents, "box");
-        state.SetMapEvents(new MapEventSet { Events = [new MapEventDefinition("box", MapEventKind.Hero, actions)] });
+        state.Setup.SetMapEvents(new MapEventSet { Events = [new MapEventDefinition("box", MapEventKind.Hero, actions)] });
         var session = Start(state);
         session.State.GetPlayer(Blue).Resources = ResourceSet.Empty;
         return (session, box);

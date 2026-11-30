@@ -69,7 +69,7 @@ public class PlayTestTests
         Assert.Contains("another player's hero", Assert.Throws<InvalidOperationException>(() => new PlayTestArguments(1, Start: new MapPosition(4, 0)).Prepare(state)).Message, StringComparison.Ordinal);
         Assert.Contains("not on the map", Assert.Throws<InvalidOperationException>(() => new PlayTestArguments(1, Start: new MapPosition(20, 0)).Prepare(state)).Message, StringComparison.Ordinal);
 
-        state.SetRules(state.Rules with { Arena = true });
+        state.Setup.SetRules(state.Rules with { Arena = true });
         Assert.Contains("day 1", new PlayTestArguments(1, Day: 2).WhyNot(state), StringComparison.Ordinal); // the arena's battle is on day 2
         Assert.Null(new PlayTestArguments(1).WhyNot(state));
     }
@@ -119,7 +119,7 @@ public class PlayTestTests
     public void OthersOff_AnswerWhatTheyAreAsked_ThenEndTheirTurn()
     {
         var state = Map(new PlayTestArguments(1, PlayTestOthers.Off), "A........B");
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events =
             [
@@ -143,7 +143,7 @@ public class PlayTestTests
     public void Cheats_WaitForAQuestion_AndAreRefusedInALanGame()
     {
         var state = Map(new PlayTestArguments(1, Cheats: true), "A........B");
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events =
             [

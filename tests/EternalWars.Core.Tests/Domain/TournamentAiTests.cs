@@ -33,7 +33,7 @@ public class TournamentAiTests
         var state = Create(GameOptions.Default with { TournamentDays = tournament ? days : null }, [.. Enumerable.Range(0, 10).Select(Row)]);
         if (tournament)
         {
-            state.SetRules(Rules);
+            state.Setup.SetRules(Rules);
             Zone(state, Blue, 0, width - 5);
             Zone(state, Red, width - 3, width - 1);
         }
@@ -177,7 +177,7 @@ public class TournamentAiTests
     {
         // Red's zone begins with the wall, so Blue never sees past the last column of its own: there is nothing left to explore.
         var state = Create(GameOptions.Default, "A....##....", ".....##....", ".....##...B");
-        state.SetRules(Rules);
+        state.Setup.SetRules(Rules);
         Zone(state, Blue, 0, 4);
         Zone(state, Red, 5, 10);
         var session = Start(state, revealAll: false);

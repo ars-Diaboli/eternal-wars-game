@@ -35,7 +35,7 @@ public class QuestTests
         var state = Create(rows.Length > 0 ? rows : ["......", "A.....", "......", ".....B"]);
         var site = Add<QuestSite>(state, definition, x, y);
         site.Quest = "quest";
-        state.SetMapEvents(events);
+        state.Setup.SetMapEvents(events);
         var session = Start(state);
         Gold(session, Blue, 0);
         Gold(session, Red, 0);
@@ -255,7 +255,7 @@ public class QuestTests
         Add<QuestSite>(state, BuiltInMapObjects.QuestGuard, 5, 0);
         var events = Quest(PayGold("Pay.", new ExperienceAction(new NumberExpr(10))) with { Progress = "Well?", Completion = "Pay now?" },
             QuestForms.DefeatMonster(7, "Slay the beast."));
-        state.SetMapEvents(events);
+        state.Setup.SetMapEvents(events);
 
         var json = TestFormat.Save(state);
         Assert.True(MapDocument.CurrentFormatVersion >= 32);
@@ -295,7 +295,7 @@ public class QuestTests
         var quest = new MapEventDefinition("quest", MapEventKind.Quest, wrong == "actions" ? [new StopAction()] : []) { Stages = wrong == "gate-stages" ? [stage, stage] : [stage] };
         var cell = new MapEventDefinition("cell", MapEventKind.Hero, []) { Stages = wrong == "stages-elsewhere" ? [stage] : [] };
 
-        Assert.Throws<ArgumentException>(() => state.SetMapEvents(new MapEventSet { Events = [quest, cell] }));
+        Assert.Throws<ArgumentException>(() => state.Setup.SetMapEvents(new MapEventSet { Events = [quest, cell] }));
     }
 
     [Fact]

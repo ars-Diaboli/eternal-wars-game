@@ -156,7 +156,7 @@ internal sealed class MapSketch
     public GameState BuildArena(IEnumerable<Player> players, IEnumerable<Hero> heroes)
     {
         var state = Build(players, heroes);
-        state.SetRules(ScenarioRules.Default with { Arena = true });
+        state.Setup.SetRules(ScenarioRules.Default with { Arena = true });
         return state;
     }
 }

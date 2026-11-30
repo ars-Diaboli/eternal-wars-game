@@ -31,7 +31,7 @@ public class MapDifficultyTests
     public void TheMapFile_KeepsTheDifficulty()
     {
         var state = Create("A..", "..B");
-        state.SetRules(state.Rules with { Difficulty = Difficulty.Master });
+        state.Setup.SetRules(state.Rules with { Difficulty = Difficulty.Master });
 
         var json = TestFormat.Save(state);
 
@@ -119,11 +119,11 @@ public class MapDifficultyTests
         Assert.Equal(1, (int)Difficulty.Normal);
 
         var mapped = Create("A..", "..B");
-        mapped.SetRules(mapped.Rules with { Difficulty = Difficulty.Expert });
+        mapped.Setup.SetRules(mapped.Rules with { Difficulty = Difficulty.Expert });
         Assert.Equal((int)Difficulty.Expert, Read(mapped));
 
         var chosen = Create(new GameOptions(Difficulty: Difficulty.Easy), "A..", "..B");
-        chosen.SetRules(chosen.Rules with { Difficulty = Difficulty.Expert });
+        chosen.Setup.SetRules(chosen.Rules with { Difficulty = Difficulty.Expert });
         Assert.Equal((int)Difficulty.Easy, Read(chosen));
     }
 }

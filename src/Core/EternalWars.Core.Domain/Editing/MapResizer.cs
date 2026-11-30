@@ -191,8 +191,8 @@ internal sealed class MapResizer(
     {
         selecting.Clear(); // selected tiles name places of the old frame
         Scenario.Reframe(contents, dx, dy);
-        Scenario.SetGrail(grail);
-        Scenario.SetMapEvents(events, check: false);
+        Scenario.Setup.SetGrail(grail);
+        Scenario.Setup.SetMapEvents(events, check: false);
         context.Publish(new MapResized(contents.Width, contents.Height, dx, dy));
         if (!events.IsEmpty)
         {

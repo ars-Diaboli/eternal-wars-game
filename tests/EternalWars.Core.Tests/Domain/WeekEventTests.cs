@@ -157,7 +157,7 @@ public class WeekEventTests
     public void ByDefault_TheFirstWeekHasNoEvent_AndSkippedWeeksStayQuiet()
     {
         var state = Create("A....", "....B");
-        state.SetRules(ScenarioRules.Default with { WeekEvents = new WeekEventSettings(SkipWeeks: 2) });
+        state.Setup.SetRules(ScenarioRules.Default with { WeekEvents = new WeekEventSettings(SkipWeeks: 2) });
         var session = Start(state);
 
         Assert.Equal(WeekEvent.None, state.WeekEvent);

@@ -69,15 +69,15 @@ public sealed class MapFileSummaryTests : IDisposable
         Assert.Equal(MapKind.Campaign, Summed(townless).Kind); // the humans start without a town
 
         var arena = Create("A..B");
-        arena.SetRules(ScenarioRules.Default with { Arena = true });
+        arena.Setup.SetRules(ScenarioRules.Default with { Arena = true });
         Assert.Equal(MapKind.Arena, Summed(arena).Kind);
 
         var tournament = Create("A..B");
-        tournament.SetRules(ScenarioRules.Default with { Tournament = true });
+        tournament.Setup.SetRules(ScenarioRules.Default with { Tournament = true });
         Assert.Equal(MapKind.Tournament, Summed(tournament).Kind);
 
         var kept = Create("A..B");
-        kept.SetMapEvents(new MapEventSet { Variables = new Dictionary<string, int> { ["won"] = 0 }, KeptVariables = ["won"] });
+        kept.Setup.SetMapEvents(new MapEventSet { Variables = new Dictionary<string, int> { ["won"] = 0 }, KeptVariables = ["won"] });
         Assert.Equal(MapKind.Campaign, Summed(kept).Kind);
 
         var computers = Create("A..B");

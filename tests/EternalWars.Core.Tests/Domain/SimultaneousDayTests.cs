@@ -57,7 +57,7 @@ public class SimultaneousDayTests
         var session = Started(Duel(Simultaneous));
         var state = session.State;
         var seen = new List<(PlayerId Player, List<PlayerId> Open, bool Done)>();
-        session.Events.Subscribe<TurnEnded>(e => seen.Add((e.Player, state.OpenTurns.ToList(), state.DoneToday.Contains(e.Player))));
+        session.Events.Subscribe<TurnEnded>(e => seen.Add((e.Player, state.OpenTurns.ToList(), state.TurnSlots.DoneToday.Contains(e.Player))));
 
         session.Execute(new EndTurnCommand(Blue)).ThrowIfRejected();
         session.Execute(new EndTurnCommand(Red)).ThrowIfRejected();
@@ -197,7 +197,7 @@ public class SimultaneousDayTests
     public void Allies_MayEnterEachOthersStartZones_AndSeeEachOthersHeroes()
     {
         var state = Duel(Simultaneous, zoneWidth: 8, gap: 1);
-        state.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
+        state.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
         var session = Started(state);
 
         while (state.GetHero(A).Position.X < 14 && Moved(session.Execute(new StepHeroCommand(Blue, A, Direction.East))))

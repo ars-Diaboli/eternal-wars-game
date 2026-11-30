@@ -33,7 +33,7 @@ public class ScenarioTrackingTests
     public void ADefeatedHero_StaysTracked_SoItsConditionStillNamesIt()
     {
         var state = Create("A.B");
-        state.SetRules(new ScenarioRules([ScenarioCondition.DefeatHero(B)], [], StandardVictory: false, Elimination: false));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.DefeatHero(B)], [], StandardVictory: false, Elimination: false));
         state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
         var session = Start(state);
 
@@ -50,7 +50,7 @@ public class ScenarioTrackingTests
     {
         var state = Create("......", "......", "...A..", "......", ".....B");
         var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 2, 1);
-        state.SetRules(new ScenarioRules([ScenarioCondition.ReleaseHero(prison.Id)], []));
+        state.Setup.SetRules(new ScenarioRules([ScenarioCondition.ReleaseHero(prison.Id)], []));
 
         Start(state);
 

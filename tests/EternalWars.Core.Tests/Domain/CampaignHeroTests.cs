@@ -28,7 +28,7 @@ public class CampaignHeroTests
     {
         var bans = HeroCatalog.Default.Standard.Aggregate(MapBans.None, (b, h) => b.With(MapBanKind.Hero, h.Id, banned: true));
         var state = Create(GameOptions.Default, Map);
-        state.SetRules(state.Rules with { Bans = bans });
+        state.Setup.SetRules(state.Rules with { Bans = bans });
         var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 4, 4);
         Start(state);
 

@@ -58,7 +58,7 @@ public class MapKindsTests
                 [new IfAction(new PlayerIsHumanCondition(), [new ResourceAction(ResourceType.Gold, new NumberExpr(500))])])],
         };
 
-        Assert.Equal(MapKind.Campaign, MapKinds.Of(TwoTowns(s => s.SetMapEvents(set, check: false))));
+        Assert.Equal(MapKind.Campaign, MapKinds.Of(TwoTowns(s => s.Setup.SetMapEvents(set, check: false))));
     }
 
     [Fact]
@@ -66,14 +66,14 @@ public class MapKindsTests
     {
         var set = new MapEventSet { Variables = new Dictionary<string, int> { ["deeds"] = 0 }, KeptVariables = ["deeds"] };
 
-        Assert.Equal(MapKind.Campaign, MapKinds.Of(TwoTowns(s => s.SetMapEvents(set))));
+        Assert.Equal(MapKind.Campaign, MapKinds.Of(TwoTowns(s => s.Setup.SetMapEvents(set))));
     }
 
     [Fact]
     public void AnArenaMap_IsAnArenaEvenWithoutTowns()
     {
         var state = Create(GameOptions.Default, Rows);
-        state.SetRules(ScenarioRules.Default with { Arena = true });
+        state.Setup.SetRules(ScenarioRules.Default with { Arena = true });
 
         Assert.Equal(MapKind.Arena, MapKinds.Of(state));
     }

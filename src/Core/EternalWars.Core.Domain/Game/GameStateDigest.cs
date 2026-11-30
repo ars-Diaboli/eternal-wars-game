@@ -19,7 +19,7 @@ public static class GameStateDigest
 
     /// <summary>
     /// Version 3 adds each person's battle, question and map events of a simultaneous day (ADR-366), slot by slot, and gives that day's current
-    /// player as its host's turn (<see cref="GameState.HostTurn"/>, whichever turn a view watches); before it the game had one battle and question
+    /// player as its host's turn (<see cref="TurnSlots.HostTurn"/>, whichever turn a view watches); before it the game had one battle and question
     /// at a time, which the digest gave without saying whose turn's.
     /// </summary>
 
@@ -38,8 +38,9 @@ public static class GameStateDigest
         }
 
         var text = new StringBuilder();
-        // From version 3 a simultaneous day's current player is its host's turn, whichever open turn a view watches (GameSession.Watch, ADR-366).
-        var current = version >= 3 && state.IsSimultaneous ? state.IndexOf(state.HostTurn) : state.CurrentPlayerIndex;
+        // From version 3 a simultaneous day's current player is its host's turn, whichever open turn a view watches (GameSession.Watch, ADR-366);
+        // before it, the turn the game was in (ADR-451).
+        var current = version >= 3 && state.IsSimultaneous ? state.IndexOf(state.TurnSlots.HostTurn(state.Options.HostPlayer)) : state.CurrentPlayerPlace;
         Line($"date {state.Date} player {current} rng {state.RandomState} started {state.IsStarted}");
 
         // The simultaneous days (ADR-197) only when they are on, so older replays keep their digests.
@@ -116,8 +117,8 @@ public static class GameStateDigest
 
         // Map events (ADR-115) only on maps that have them, so older replays keep their digests.
         // From version 3 the running events are the shared slot's (a person's are in its slot's line); before it the one slot's, whichever turn's.
-        var slots = state.Slots.ToList();
-        var shown = version >= 3 || slots.Count == 0 ? state.SharedSlot : slots[0].Slot;
+        var slots = state.TurnSlots.Busy.ToList();
+        var shown = version >= 3 || slots.Count == 0 ? state.TurnSlots.Shared : slots[0].Slot;
         if (state.MapEvents.Describe(shown.Events) is { Length: > 0 } mapEvents)
         {
             Line($"events {mapEvents}");

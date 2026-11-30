@@ -174,7 +174,7 @@ public class MapEventEditorTests
     public void ATimedEvent_RunsOnItsDays_ForThePlayersItIsFor()
     {
         var state = Create("A.......B");
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events = [SimpleEventForms.Timed("tax", "", 2, 3, new EventTriggers([Blue.Value]), new SimpleRewards { Resources = new Dictionary<ResourceType, int> { [ResourceType.Gold] = 100 } })],
         });
@@ -196,7 +196,7 @@ public class MapEventEditorTests
     public void AnEventCellForm_GivesItsRewardsOnce_ToThePlayersItIsFor()
     {
         var state = Create("A.......B");
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Cells = [new EventCell(1, 0, 0, "find")],
             Events = [SimpleEventForms.Cell("find", "You find a purse.", EventTriggers.Anyone, once: true, new SimpleRewards { Experience = 100 })],
@@ -220,7 +220,7 @@ public class MapEventEditorTests
         var state = Create("..........", "..........", "..........", "..........", "..........", "..........", "..........", "...A.....B");
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         var line = TownRules.Lines(state, town).First(l => l.Tier == 1);
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events =
             [
@@ -268,7 +268,7 @@ public class MapEventEditorTests
     private static bool Holds(EventCondition condition)
     {
         var state = Create("A.B");
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Variables = new Dictionary<string, int> { ["hit"] = 0 },
             Events = [new MapEventDefinition("test", MapEventKind.Player, [new IfAction(condition, [new SetVariableAction("hit", VariableOp.Set, new NumberExpr(1))])])],

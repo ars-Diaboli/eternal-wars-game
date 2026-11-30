@@ -27,7 +27,7 @@ public class MapEventStoryTests
     {
         var state = Create("......", "A.....", "......", ".....B");
         setup?.Invoke(state);
-        state.SetMapEvents(events);
+        state.Setup.SetMapEvents(events);
         return Start(state);
     }
 
@@ -87,7 +87,7 @@ public class MapEventStoryTests
         var state = Create("..........", "..........", "..........", "..........", "..........", "..........", "..........", "..........",
             "...A.....B");
         var taken = AddTown(state, TownIds.Necropolis, 0, 0, Red);
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events =
             [
@@ -113,7 +113,7 @@ public class MapEventStoryTests
         var state = Create("......", "A.....", "......", ".....B");
         var monster = Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 1, 1);
         (monster.Creature, monster.Count, monster.Disposition, monster.NeverFlees) = (BuiltInCreatures.Wolf, 2, GuardDisposition.Savage, true);
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Variables = new Dictionary<string, int> { ["won"] = 0 },
             Cells = [new EventCell(3, 1, 0, "ambush")],

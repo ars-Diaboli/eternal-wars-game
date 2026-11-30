@@ -220,7 +220,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
                 options: new StateCodec(EmptyCatalogs(content)).Read<GameOptions>(accepted.Options));
             if (new StateCodec(state).Read<ScenarioRules>(accepted.Rules) is { } rules)
             {
-                state.SetRules(rules);
+                state.Setup.SetRules(rules);
             }
 
             var bus = new EventBus();

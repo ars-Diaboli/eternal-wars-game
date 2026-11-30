@@ -36,9 +36,16 @@ public sealed class Scenery(MapObjectId id, MapObjectDefinition definition, MapP
 {
     /// <summary>
     /// How the piece lies: its cells are the definition's footprint mirrored and turned, from <see cref="MapObject.Position"/> as their
-    /// box's top-left tile. Set only while the object is off the game's cell index (the editor's turn takes it out and puts it back).
+    /// box's top-left tile. It changes only through the game's map index, with the piece's cells (<see cref="MapObject.Relocate"/>, ADR-451).
     /// </summary>
-    public Orientation Orientation { get; internal set; } = orientation;
+    public Orientation Orientation { get; private set; } = orientation;
+
+    /// <inheritdoc/>
+    internal override void Relocate(MapPosition position, Orientation? orientation, MapIndex index)
+    {
+        base.Relocate(position, orientation, index);
+        Orientation = orientation ?? Orientation;
+    }
 
     /// <inheritdoc/>
     public override Footprint Footprint => Definition.Footprint.Oriented(Orientation);

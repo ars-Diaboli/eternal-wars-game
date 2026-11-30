@@ -277,7 +277,7 @@ public class GuardTests
         state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Wolf, 10));
         var monster = Monster(state, 2, 1, BuiltInCreatures.Troll, 10, GuardDisposition.Savage);
         monster.NeverFlees = true;
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events = [new MapEventDefinition("bounty", MapEventKind.Player, [new IfAction(new MonsterDefeatedCondition(monster.Id.Value), [])])],
         });
@@ -343,7 +343,7 @@ public class GuardTests
         var state = Create("A..", "..B");
         Add<TreasureChest>(state, BuiltInMapObjects.TreasureChest, 1, 0);
         // Without week events the default seed rolls a table row, not the table's 5 % artifact.
-        state.SetRules(ScenarioRules.Default with { WeekEvents = new WeekEventSettings(Enabled: false) });
+        state.Setup.SetRules(ScenarioRules.Default with { WeekEvents = new WeekEventSettings(Enabled: false) });
         var session = Start(state);
 
         session.Step(A, Direction.East);

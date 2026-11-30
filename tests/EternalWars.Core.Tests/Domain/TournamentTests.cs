@@ -36,7 +36,7 @@ public class TournamentTests
     private static GameState Tournament(GameOptions? options = null, ScenarioRules? rules = null)
     {
         var state = Create(options ?? GameOptions.Default, "A.#..", "..#.B");
-        state.SetRules(rules ?? Rules);
+        state.Setup.SetRules(rules ?? Rules);
         Zone(state, Blue, 0, 1);
         Zone(state, Red, 3, 4);
         return state;
@@ -123,11 +123,11 @@ public class TournamentTests
     public void TheSetup_CannotMakeATournamentsPlayersAllies()
     {
         var state = Tournament();
-        var refused = Assert.Throws<InvalidOperationException>(() => state.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) }));
+        var refused = Assert.Throws<InvalidOperationException>(() => state.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) }));
         Assert.Equal("The two players of a tournament cannot be allies.", refused.Message);
         Assert.NotEqual(state.GetPlayer(Blue).Team, state.GetPlayer(Red).Team);
 
-        state.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(3), [Red] = new(5) });
+        state.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(3), [Red] = new(5) });
         Assert.Null(TournamentRules.WhyNot(state));
     }
 
@@ -143,14 +143,14 @@ public class TournamentTests
     public void ATournament_NeedsTwoPlayersWhoAreNotAllies()
     {
         var allies = Tournament(rules: ScenarioRules.Default);
-        allies.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
-        allies.SetRules(Rules); // a map whose default teams are allied
+        allies.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
+        allies.Setup.SetRules(Rules); // a map whose default teams are allied
         Assert.Contains(Errors(allies), i => i.Message.Contains("cannot be allies", StringComparison.Ordinal));
         Assert.Throws<InvalidOperationException>(() => new GameSession(allies).Start());
 
         Player[] three = [new(Blue, "Blue", true), new(Red, "Red", true), new(new PlayerId(2), "Green", true)];
         var crowd = new GameState(new AdventureMap(5, 2), three, []);
-        crowd.SetRules(Rules);
+        crowd.Setup.SetRules(Rules);
         Assert.Contains(Errors(crowd), i => i.Message.Contains("exactly two players; the map has 3", StringComparison.Ordinal));
         Assert.NotNull(TournamentRules.WhyNot(crowd));
     }
@@ -163,7 +163,7 @@ public class TournamentTests
         Assert.Throws<InvalidOperationException>(() => new GameSession(eight).Start());
 
         var red = Tournament();
-        red.SetHeroLimit(Red, 2);
+        red.Setup.SetHeroLimit(Red, 2);
         Assert.Equal("A tournament allows one hero a player; Red may have 2.", Assert.Single(Errors(red)).Message);
         Assert.NotNull(TournamentRules.WhyNot(red));
     }
@@ -173,7 +173,7 @@ public class TournamentTests
     {
         var rows = Enumerable.Repeat("........#........", 9).Append(".......A#B.......").ToArray();
         var state = Create(rows);
-        state.SetRules(Rules);
+        state.Setup.SetRules(Rules);
         Zone(state, Blue, 0, 7);
         Zone(state, Red, 9, 16);
         return state;
@@ -251,7 +251,7 @@ public class TournamentTests
 
         Assert.Empty(TournamentWarnings(Valleys()));
         var ordinary = Valleys();
-        ordinary.SetRules(ScenarioRules.Default);
+        ordinary.Setup.SetRules(ScenarioRules.Default);
         AddTown(ordinary, TownIds.Haven, 0, 0, Blue);
         Assert.Empty(TournamentWarnings(ordinary));
     }
@@ -300,7 +300,7 @@ public class TournamentTests
         Assert.Equal(85, DecidingBattles.Day(Tournament(Lasting(84))));
 
         var arena = Create("A.#..", "..#.B");
-        arena.SetRules(ScenarioRules.Default with { Arena = true });
+        arena.Setup.SetRules(ScenarioRules.Default with { Arena = true });
         Assert.Equal(ArenaRules.BattleDay, DecidingBattles.Day(arena));
         Assert.True(DecidingBattles.Decides(Rules));
         Assert.Null(DecidingBattles.Day(Create("A.#..", "..#.B")));
@@ -393,7 +393,7 @@ public class TournamentTests
     public void AMapEventEndingTheGame_CountsForNothing_AndLaterEventsStillRun()
     {
         var state = Tournament(Lasting(3));
-        state.SetMapEvents(new MapEventSet
+        state.Setup.SetMapEvents(new MapEventSet
         {
             Events =
             [
@@ -468,7 +468,7 @@ public class TournamentTests
     private static GameState SimultaneousTournament(int days, bool simultaneous = true)
     {
         var state = SimultaneousDayTests.Duel(new GameOptions(FogMode.ShroudWithRefog) { SimultaneousFirstWeek = simultaneous, TournamentDays = days });
-        state.SetRules(Rules);
+        state.Setup.SetRules(Rules);
         return state;
     }
 
@@ -487,7 +487,7 @@ public class TournamentTests
     private static GameState AtTheBattle(ulong seed = 1, Action<GameState>? setUp = null, Action<GameState>? started = null, params string[] rows)
     {
         var state = Create(Lasting(1) with { Seed = seed }, rows.Length > 0 ? rows : ["A.#..", "..#.B"]);
-        state.SetRules(Rules);
+        state.Setup.SetRules(Rules);
         setUp?.Invoke(state);
         var session = Start(state);
         started?.Invoke(state);
@@ -620,7 +620,7 @@ public class TournamentTests
             var state = Create(new GameOptions(FogMode.ShroudWithRefog), ".....#.......", "....A#......B", ".....#.......");
             if (tournament)
             {
-                state.SetRules(Rules);
+                state.Setup.SetRules(Rules);
             }
 
             Zone(state, Blue, 0, 4);
@@ -691,7 +691,7 @@ public class TournamentTests
         var state = Create(rows);
         if (tournament)
         {
-            state.SetRules(Rules);
+            state.Setup.SetRules(Rules);
         }
 
         Zone(state, Blue, 0, 16);
@@ -725,7 +725,7 @@ public class TournamentTests
     {
         string[] rows = [.. Enumerable.Range(0, 9).Select(y => y == 8 ? "A........B" : "..........")];
         var state = Create(rows);
-        state.SetRules(Rules);
+        state.Setup.SetRules(Rules);
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         town.SetLevel(BuiltInBuildings.Tavern, 1);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 20_000);
@@ -756,7 +756,7 @@ public class TournamentTests
         var state = Create("A........B");
         if (tournament)
         {
-            state.SetRules(Rules);
+            state.Setup.SetRules(Rules);
         }
 
         state.GetPlayer(Blue).IsHuman = person;
@@ -783,7 +783,7 @@ public class TournamentTests
     {
         string[] rows = [.. Enumerable.Range(0, 30).Select(y => y == 2 ? "..A" + new string('.', 54) + "B.." : new string('.', 60))];
         var state = Create(rows);
-        state.SetRules(Rules);
+        state.Setup.SetRules(Rules);
         Zone(state, Blue, 0, 29);
         Zone(state, Red, 30, 59);
         Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 5, 5);
@@ -817,7 +817,7 @@ public class TournamentTests
             var state = Create(new GameOptions(Seed: seed), "A" + new string('.', width - 2) + "B", new string('.', width));
             if (tournament)
             {
-                state.SetRules(Rules);
+                state.Setup.SetRules(Rules);
             }
 
             Zone(state, Blue, 0, width - 3);

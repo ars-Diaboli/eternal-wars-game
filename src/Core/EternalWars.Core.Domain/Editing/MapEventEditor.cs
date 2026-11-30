@@ -286,7 +286,7 @@ public sealed class MapEventEditor
                 _context.Publish(new MapObjectChanged(mapObject.Id));
             }
 
-            Scenario.SetMapEvents(set, check: false);
+            Scenario.Setup.SetMapEvents(set, check: false);
             _context.Publish(new MapEventsChanged());
         }
     }

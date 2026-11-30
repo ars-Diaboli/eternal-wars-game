@@ -26,7 +26,7 @@ public class LanTournamentTests
     public void EveryDayBeforeTheBattle_IsPlayedAtOnce_EachOnItsOwnComputer_AndTheBattleIsFoughtLive()
     {
         var state = SimultaneousDayTests.Duel(Options);
-        state.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
+        state.Setup.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
         var session = new GameSession(state);
         session.Start();
         var host = new GameHost(session, [Red]);
@@ -73,7 +73,7 @@ public class LanTournamentTests
     public void TheBattleOpens_OnBothComputers_WhoeverEndsTheLastDayLast(bool clientEndsLast)
     {
         var state = SimultaneousDayTests.Duel(Options with { TournamentDays = 2 });
-        state.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
+        state.Setup.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
         var session = new GameSession(state);
         session.Start();
         var host = new GameHost(session, [Red]);
@@ -109,7 +109,7 @@ public class LanTournamentTests
     {
         // Blue's zone with its town left, Red's right, far apart.
         var state = Create(Options with { TournamentDays = 1 }, [.. Enumerable.Repeat(new string('.', 30), 9), "A" + new string('.', 28) + "B"]);
-        state.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
+        state.Setup.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
         for (var y = 0; y < state.Map.Height; y++)
         {
             for (var x = 0; x < 10; x++)
@@ -145,7 +145,7 @@ public class LanTournamentTests
     public void APersonEndingTheDay_IsToldToEveryone_TheOnlyNewsOfTheOther()
     {
         var state = SimultaneousDayTests.Duel(Options);
-        state.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
+        state.Setup.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
         var session = new GameSession(state);
         session.Start();
         var host = new GameHost(session, [Red]);
@@ -170,7 +170,7 @@ public class LanTournamentTests
     public void AConflictInTheSecondWeek_HasTheHostPlayTheDayAgainTurnByTurn_AndTheRestTooUpToTheBattle()
     {
         var state = SimultaneousDayTests.Duel(Options, zoneWidth: 8, gap: 1);
-        state.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
+        state.Setup.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
         var initial = MapConverter.ToDocument(state);
         var session = new GameSession(state);
         session.Start();
@@ -222,7 +222,7 @@ public class LanTournamentTests
     public void PastTheFirstWeek_BothFightNeutralsInTheSameDay_EachOnItsOwnComputer_AndTheRecordReplays()
     {
         var state = SimultaneousBattleTests.Fights(Options);
-        state.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
+        state.Setup.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
         var initial = MapConverter.ToDocument(state);
         var session = new GameSession(state);
         session.Start();

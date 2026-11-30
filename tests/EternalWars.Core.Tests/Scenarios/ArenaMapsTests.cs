@@ -104,7 +104,7 @@ public class ArenaMapsTests
     {
         var options = new GameOptions(Seed: 3) { SimultaneousFirstWeek = true, HostPlayer = new PlayerId(0) };
         var state = MapConverter.ToGameState(MapConverter.ToDocument(Create(name)), options: options);
-        state.AssignControllers(state.Players.ToDictionary(p => p.Id, _ => true));
+        state.Setup.AssignControllers(state.Players.ToDictionary(p => p.Id, _ => true));
         var session = new GameSession(state);
         var ai = new AdventureAi(session, controlHumanSlots: true);
         session.Start();

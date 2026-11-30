@@ -28,7 +28,7 @@ public class ArenaTests
     private static GameState Map(out CombatPlace place, Action<GameState>? adjust = null)
     {
         var state = Create("A........B", "..........", "..........", "..........", "..........");
-        state.SetRules(Arena);
+        state.Setup.SetRules(Arena);
         place = Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 4, 4);
         adjust?.Invoke(state);
         return state;
@@ -86,7 +86,7 @@ public class ArenaTests
         var state = Create(new GameOptions(Difficulty: Difficulty.Easy), "..........", "..........", "..........", "..........", "..........", "..........", "..........", "...A.....B");
         if (arena)
         {
-            state.SetRules(Arena);
+            state.Setup.SetRules(Arena);
         }
 
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
@@ -189,7 +189,7 @@ public class ArenaTests
     public void ATeamWithoutAHeroOnTheMap_SendsItsGarrisonHero()
     {
         var state = Create("..........", "..........", "..........", "..........", "..........", "..........", "...A......", ".........B");
-        state.SetRules(Arena);
+        state.Setup.SetRules(Arena);
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         var place = Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 7, 3);
         var session = Start(state);
@@ -263,7 +263,7 @@ public class ArenaTests
     public void TheMapsConditions_DoNotCount_AndNobodyIsEliminatedBeforeTheBattle()
     {
         var state = Create("A........B", "..........", "..........", "..........", "..........");
-        state.SetRules(Arena with { Victory = [ScenarioCondition.SurviveUntilDay(1, Red)] });
+        state.Setup.SetRules(Arena with { Victory = [ScenarioCondition.SurviveUntilDay(1, Red)] });
         state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
         var session = Start(state);
 

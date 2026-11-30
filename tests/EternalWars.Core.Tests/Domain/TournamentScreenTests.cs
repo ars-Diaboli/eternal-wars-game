@@ -23,7 +23,7 @@ public class TournamentScreenTests
     {
         string[] rows = [.. Enumerable.Range(0, 9).Select(y => y == 8 ? "A....#....B" : ".....#.....")];
         var state = Create(GameOptions.Default with { TournamentDays = tournament ? days : null }, rows);
-        state.SetRules(ScenarioRules.Default with { Tournament = tournament, MaxHeroes = tournament ? 1 : ScenarioRules.HeroLimit });
+        state.Setup.SetRules(ScenarioRules.Default with { Tournament = tournament, MaxHeroes = tournament ? 1 : ScenarioRules.HeroLimit });
         for (var y = 0; y < state.Map.Height; y++)
         {
             for (var x = 0; x < state.Map.Width; x++)
@@ -115,7 +115,7 @@ public class TournamentScreenTests
         var ordinary = Tournament(tournament: false);
         Assert.Null(HeroCard.Limit(ordinary, Blue));
 
-        ordinary.SetRules(ordinary.Rules with { MaxHeroes = 1 });
+        ordinary.Setup.SetRules(ordinary.Rules with { MaxHeroes = 1 });
         Assert.Equal(("Hero 1/1", "This map allows one hero a player."), HeroCard.Limit(ordinary, Blue));
     }
 
@@ -199,7 +199,7 @@ public class TournamentScreenTests
     public void TheLimitRefusal_OnAnOrdinaryMap_NamesTheMapsLimit(int limit, string refusal)
     {
         var state = Create("A....", "....B");
-        state.SetRules(ScenarioRules.Default with { MaxHeroes = limit });
+        state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = limit });
 
         Assert.Equal(refusal, TavernRules.LimitRefusal(state, Blue));
     }

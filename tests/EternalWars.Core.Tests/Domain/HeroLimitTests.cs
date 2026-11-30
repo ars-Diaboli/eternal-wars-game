@@ -25,9 +25,9 @@ public class HeroLimitTests
         Assert.Equal(8, state.Rules.MaxHeroes);
         Assert.True(state.Rules.IsDefault);
         Assert.False((ScenarioRules.Default with { MaxHeroes = 3 }).IsDefault);
-        Assert.Throws<ArgumentOutOfRangeException>(() => state.SetRules(ScenarioRules.Default with { MaxHeroes = 0 }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => state.SetRules(ScenarioRules.Default with { MaxHeroes = 9 }));
-        state.SetRules(ScenarioRules.Default with { MaxHeroes = 1 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = 0 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = 9 }));
+        state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = 1 });
         Assert.True(state.HeroLimitReached(Blue));
         Assert.True(state.HeroLimitReached(Red));
     }
@@ -39,7 +39,7 @@ public class HeroLimitTests
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 20_000);
         state.AddHero(Hero.Create(new HeroId(60), Blue, new MapPosition(5, 8), null, null, "Second"));
-        state.SetRules(ScenarioRules.Default with { MaxHeroes = 3 });
+        state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = 3 });
         var session = Start(state);
         var offers = TavernRules.Offers(state, Blue, town);
 
@@ -57,7 +57,7 @@ public class HeroLimitTests
     {
         var state = BlankScenario.Create(8, 6);
         var plain = TestFormat.Save(state);
-        state.SetRules(ScenarioRules.Default with { MaxHeroes = 4 });
+        state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = 4 });
 
         var json = TestFormat.Save(state);
         var restored = TestFormat.Load(json);
@@ -129,7 +129,7 @@ public class HeroLimitTests
     public void AMapWithTooManyHeroes_IsFlagged_AndLosesTheNewestWhenTheGameStarts()
     {
         var state = Create("A.C.B");
-        state.SetRules(ScenarioRules.Default with { MaxHeroes = 1 }); // not through the editor, as a hand-written map would
+        state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = 1 }); // not through the editor, as a hand-written map would
         var issue = Assert.Single(MapValidator.Validate(state), i => i.Message.Contains("more heroes than it may have", StringComparison.Ordinal));
         Assert.Equal(IssueSeverity.Warning, issue.Severity);
 

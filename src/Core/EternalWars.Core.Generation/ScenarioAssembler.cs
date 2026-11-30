@@ -113,14 +113,14 @@ public static class ScenarioAssembler
 
         map.Map.Name = $"{template.Name} {map.Layout.Size}×{map.Layout.Size} #{seed}";
         var state = new GameState(map.Map, made, heroes, map.Objects, options, content: content);
-        state.SetTeamsLocked(template.TeamsLocked);
+        state.Setup.SetTeamsLocked(template.TeamsLocked);
         if (map.Events.Count > 0)
         {
-            state.SetMapEvents(new Domain.MapEvents.MapEventSet { Events = [.. map.Events] }); // the huts' quests and the spell boxes' events (ADR-419)
+            state.Setup.SetMapEvents(new Domain.MapEvents.MapEventSet { Events = [.. map.Events] }); // the huts' quests and the spell boxes' events (ADR-419)
         }
 
-        state.SetTeamCounts(template.MinTeams, template.MaxTeams);
-        state.SetRules(ScenarioRules.Default with
+        state.Setup.SetTeamCounts(template.MinTeams, template.MaxTeams);
+        state.Setup.SetRules(ScenarioRules.Default with
         {
             MaxHeroes = template.Tournament ? 1 : maxHeroes ?? template.MaxHeroes,
             WeekEvents = template.WeekEvents.ToSettings(),
