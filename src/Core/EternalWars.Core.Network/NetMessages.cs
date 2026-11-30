@@ -154,50 +154,81 @@ public static class NetSerializer
                 ? $"The host's game keeps its pieces differently (schema {Schema}, this game {request.Schema ?? "none"}): use the same build of the game."
                 : null;
 
-    private static readonly IReadOnlyList<(Type Type, string Name)> MessageTypes =
+    /// <summary>What a client sends its host, by the name in <c>"type"</c>; the host reads nothing else.</summary>
+    private static readonly IReadOnlyList<(Type Type, string Name)> ClientToHost =
     [
         (typeof(JoinRequest), "join"),
+        (typeof(SendCommand), "command"),
+        (typeof(TakeSeat), "takeSeat"),
+        (typeof(ChatSay), "say"),
+        (typeof(RecordRequest), "askRecord"),
+    ];
+
+    /// <summary>What a host sends its clients, by the name in <c>"type"</c>; a client reads nothing else.</summary>
+    private static readonly IReadOnlyList<(Type Type, string Name)> HostToClient =
+    [
         (typeof(JoinAccepted), "joined"),
         (typeof(JoinRefused), "refusedJoin"),
-        (typeof(SendCommand), "command"),
         (typeof(ViewUpdate), "view"),
         (typeof(CommandRefused), "refused"),
         (typeof(LobbyUpdate), "lobby"),
-        (typeof(TakeSeat), "takeSeat"),
-        (typeof(ChatSay), "say"),
         (typeof(ChatLine), "chat"),
         (typeof(GamePaused), "paused"),
-        (typeof(RecordRequest), "askRecord"),
         (typeof(RecordSent), "record"),
         (typeof(ClockUpdate), "clock"),
     ];
 
-    private static readonly JsonSerializerOptions Options = CreateOptions(strict: false);
-    private static readonly JsonSerializerOptions StrictOptions = CreateOptions(strict: true);
+    private static readonly HashSet<string> ClientToHostNames = [.. ClientToHost.Select(m => m.Name)];
+    private static readonly HashSet<string> HostToClientNames = [.. HostToClient.Select(m => m.Name)];
 
-    public static byte[] Serialize(NetMessage message) => JsonSerializer.SerializeToUtf8Bytes(message, Options);
+    private static readonly JsonSerializerOptions WriteOptions = CreateOptions(strict: false, [.. ClientToHost, .. HostToClient]);
+    private static readonly JsonSerializerOptions FromHostOptions = CreateOptions(strict: false, HostToClient);
+    private static readonly JsonSerializerOptions FromClientOptions = CreateOptions(strict: true, ClientToHost);
+
+    public static byte[] Serialize(NetMessage message) => JsonSerializer.SerializeToUtf8Bytes(message, WriteOptions);
 
     /// <summary>
-    /// Reads one message; throws <see cref="JsonException"/> for anything else. What the host reads from a client (<paramref name="fromClient"/>)
-    /// must also hold what its type says (B4): no null where none is allowed, no field left out that has no default and may not be null (a null
-    /// is written as no field), so the link closes before the host acts on it. What a client reads from its host is read as save and map files
-    /// are: the host's map may come from a file read leniently (a player without a name), and the client must still join it.
+    /// Reads one message; throws <see cref="JsonException"/> for anything else. Each side reads only the other side's messages: the host a
+    /// client's (<paramref name="fromClient"/>), a client its host's; a message of the wrong way is refused by the name it starts with, before its
+    /// body is read (<see cref="Serialize"/> writes the name first). What the host reads from a client must also hold what its type says (B4): no
+    /// null where none is allowed, no field left out that has no default and may not be null (a null is written as no field), so the link closes
+    /// before the host acts on it. What a client reads from its host is read as save and map files are: the host's map may come from a file read
+    /// leniently (a player without a name), and the client must still join it.
     /// </summary>
-    public static NetMessage Deserialize(ReadOnlySpan<byte> json, bool fromClient) =>
-        JsonSerializer.Deserialize<NetMessage>(json, fromClient ? StrictOptions : Options) ?? throw new JsonException("An empty message.");
-
-    private static JsonSerializerOptions CreateOptions(bool strict)
+    public static NetMessage Deserialize(ReadOnlySpan<byte> json, bool fromClient)
     {
-        var options = GameRecordSerializer.CreateOptions(Modify);
+        if (LeadingType(json) is { } name && !(fromClient ? ClientToHostNames : HostToClientNames).Contains(name))
+        {
+            throw new JsonException(fromClient ? $"A host's message ({name}) came from a client." : $"A client's message ({name}) came from the host.");
+        }
+
+        return JsonSerializer.Deserialize<NetMessage>(json, fromClient ? FromClientOptions : FromHostOptions)
+               ?? throw new JsonException("An empty message.");
+    }
+
+    /// <summary>The message's <c>"type"</c> when it is its first field, as <see cref="Serialize"/> writes it; null otherwise.</summary>
+    private static string? LeadingType(ReadOnlySpan<byte> json)
+    {
+        var reader = new Utf8JsonReader(json);
+        return reader.Read() && reader.TokenType == JsonTokenType.StartObject
+               && reader.Read() && reader.TokenType == JsonTokenType.PropertyName && reader.ValueTextEquals("type"u8)
+               && reader.Read() && reader.TokenType == JsonTokenType.String
+            ? reader.GetString()
+            : null;
+    }
+
+    private static JsonSerializerOptions CreateOptions(bool strict, IReadOnlyList<(Type Type, string Name)> messages)
+    {
+        var options = GameRecordSerializer.CreateOptions(info => Modify(info, messages));
         options.WriteIndented = false;
         options.RespectNullableAnnotations = strict;
         options.RespectRequiredConstructorParameters = strict;
         return options;
     }
 
-    private static void Modify(JsonTypeInfo info)
+    private static void Modify(JsonTypeInfo info, IReadOnlyList<(Type Type, string Name)> messages)
     {
-        AddMessageTypes(info);
+        AddMessageTypes(info, messages);
         OptionalWhenNullable(info);
     }
 
@@ -213,7 +244,7 @@ public static class NetSerializer
         }
     }
 
-    private static void AddMessageTypes(JsonTypeInfo info)
+    private static void AddMessageTypes(JsonTypeInfo info, IReadOnlyList<(Type Type, string Name)> messages)
     {
         if (info.Type != typeof(NetMessage))
         {
@@ -225,7 +256,7 @@ public static class NetSerializer
             TypeDiscriminatorPropertyName = "type",
             UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization,
         };
-        foreach (var (type, name) in MessageTypes)
+        foreach (var (type, name) in messages)
         {
             info.PolymorphismOptions.DerivedTypes.Add(new JsonDerivedType(type, name));
         }
