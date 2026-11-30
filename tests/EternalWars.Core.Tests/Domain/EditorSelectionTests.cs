@@ -160,6 +160,26 @@ public class EditorSelectionTests
     }
 
     [Fact]
+    public void TheSelectionHearsTheRemovals_ARetypedTownIsOnTheMapWhenItsRemovalIsHeard_AndStaysSelected()
+    {
+        var editor = Editor();
+        var town = Place(editor, BuiltInMapObjects.TownId(TownIds.Haven), 10, 10);
+        var chest = Place(editor, BuiltInMapObjects.TreasureChest, 5, 5);
+        editor.Selecting.Set(new SelectionItems([], [town, chest], [], []));
+        var heard = new List<string>();
+        editor.Events.Subscribe<MapObjectRemoved>(e =>
+            heard.Add($"removed {e.Object.Value} {(editor.Scenario.FindObject(e.Object) is null ? "gone" : "there")} {editor.Selection.Contains(e.Object)}"));
+        editor.Events.Subscribe<MapObjectPlaced>(e => heard.Add($"placed {e.Object.Value}"));
+        editor.Events.Subscribe<SelectionChanged>(_ => heard.Add("selection"));
+
+        Assert.Equal(EditResult.Ok, editor.Towns.SetType(town, TownIds.Inferno));
+        Assert.Equal(EditResult.Ok, editor.Objects.Remove(chest));
+
+        Assert.Equal([town], editor.Selection.Objects);
+        Assert.Equal([$"removed {town.Value} there True", $"placed {town.Value}", $"removed {chest.Value} gone False", "selection"], heard);
+    }
+
+    [Fact]
     public void Delete_RemovesTheSelectedObjectsAndHeroesAsOneStep()
     {
         var editor = Editor();
