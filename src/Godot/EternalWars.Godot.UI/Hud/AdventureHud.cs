@@ -71,7 +71,7 @@ public partial class AdventureHud : CanvasLayer
     /// <summary>The Menu action button (F10): the app opens or closes its game menu.</summary>
     public event Action? MenuRequested;
 
-    /// <summary>The HUD's parts were placed again: the chat's place may have moved.</summary>
+    /// <summary>The HUD's parts were placed again, or a full screen opened or closed: the chat's place may have moved, or be covered.</summary>
     public event Action? ChatPlaceChanged;
 
     /// <summary>The status line on the status bar: the HUD's and the map's messages.</summary>
@@ -88,7 +88,7 @@ public partial class AdventureHud : CanvasLayer
     /// <summary>The town screen (ADR-246, ADR-296); today's <see cref="TownPanel"/> stays in the 2D harness as a tool (TOWN-16).</summary>
     public TownScreen.TownScreenPanel TownScreen => _screens.TownScreen;
 
-    /// <summary>The hero screen: the new one with <c>--hero-screen=new</c> while it is built (ADR-407), else the old one.</summary>
+    /// <summary>The hero screen (ADR-407); the old one with <c>--hero-screen=old</c>.</summary>
     public HeroScreen.IHeroScreen HeroScreen => _screens.HeroScreen;
 
     public KingdomOverviewPanel KingdomScreen => _screens.KingdomScreen;
@@ -105,6 +105,12 @@ public partial class AdventureHud : CanvasLayer
 
     /// <summary>Where the LAN chat goes over the map (ADR-309): under the town list, or beside it on a short screen.</summary>
     public Rect2 ChatRect => _layout.ChatRect;
+
+    /// <summary>
+    /// A town, hero or exchange screen is open: the chat's place over the map is under it, so the chat stays out of sight until it closes
+    /// (ADR-460; <see cref="ChatPlaceChanged"/> comes as one opens or closes).
+    /// </summary>
+    public bool ScreenOverChat => _screens.FullScreens.Any(s => s.Visible);
 
     /// <summary>The selected hero's card in the bottom row (ADR-309); hidden with no own hero selected.</summary>
     public SelectedHeroCard HeroCard { get; private set; } = null!;
@@ -206,6 +212,7 @@ public partial class AdventureHud : CanvasLayer
             screen.VisibilityChanged += () =>
             {
                 TopBar.Wide = _screens.FullScreens.Any(s => s.Visible);
+                ChatPlaceChanged?.Invoke(); // the chat hides under the screen, or comes back
                 _endTurnQuestion.Visible &= !screen.Visible; // a screen opened over it: asked again on the next End turn
                 HoverCard.Leave();
             };
@@ -530,6 +537,7 @@ public partial class AdventureHud : CanvasLayer
         var mirrored = HudArrangement.SideOf(layout, HudPart.Minimap) == ScreenSide.Left;
         TopBar.OnRight = mirrored; // the corner away from the minimap
         HeroList.CardToLeft = mirrored; // the hero list on the right: its card opens towards the middle
+        _screens.Mirrored = layout.Mirrored; // the hero screen's columns follow the map's sides (ADR-460)
     }
 
     /// <summary>The hero the app selected (on the map or in the list): the list shows it, the hero, spell book and dig buttons act on it.</summary>

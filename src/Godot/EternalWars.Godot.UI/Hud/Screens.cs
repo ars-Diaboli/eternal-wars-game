@@ -17,6 +17,20 @@ public static class Screens
     }
 
     /// <summary>
+    /// Puts a screen's <paramref name="page"/> into <paramref name="panel"/> inside a scroll box that scrolls only when the page needs more room than
+    /// the window leaves (ADR-460): the page fills the screen whenever it fits, so the screen looks as before, and on a small window or at a
+    /// large UI scale nothing is out of reach. The box follows the focus, so the keyboard and the controller scroll it too.
+    /// </summary>
+    public static void AddScrollingPage(this PanelContainer panel, Control page)
+    {
+        var scroll = new ScrollContainer { FollowFocus = true };
+        page.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        page.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        scroll.AddChild(page);
+        panel.AddChild(scroll);
+    }
+
+    /// <summary>
     /// The panel of a screen before a game, over the <see cref="Setup.MenuBackground"/> picture: dark enough to read, a little of the picture
     /// showing through, with a screen's padding.
     /// </summary>

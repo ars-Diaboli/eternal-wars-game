@@ -14,7 +14,7 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
-/// The new hero screen (ADR-407), on one page that does not scroll, behind <c>--hero-screen=new</c> until it replaces <see cref="HeroPanel"/>:
+/// The hero screen (ADR-407), on one page that scrolls only when the window is too small for it (ADR-460); <see cref="HeroPanel"/> with <c>--hero-screen=old</c> until it is retired:
 /// <list type="bullet">
 /// <item>the title row: previous and next hero, the crest and the name (a click opens the hero's information window), the strip of the
 /// player's heroes (the shown one raised; a click switches), Dismiss hero (<see cref="HeroDismissSection"/>), close;</item>
@@ -49,6 +49,9 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
     private readonly TabContainer _tabs = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private readonly Label _biography = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
+    private HBoxContainer _columns = null!;
+    private HBoxContainer _bottom = null!;
+    private bool _mirrored;
     private GameSession _session = null!;
     private HeroId? _hero;
 
@@ -76,6 +79,39 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
 
     public HeroId? CurrentHero => Visible ? _hero : null;
 
+    /// <summary>
+    /// The map's mirror (ADR-313, ADR-460): the columns run tabs, doll, portrait card, and the bottom row backpack, machines, army, so the screen
+    /// keeps the map's sides. The focus order follows, still left to right.
+    /// </summary>
+    public bool Mirrored
+    {
+        get => _mirrored;
+        set
+        {
+            if (value == _mirrored)
+            {
+                return;
+            }
+
+            _mirrored = value;
+            if (_columns is not null) // else Bind builds them so
+            {
+                ReverseRows();
+            }
+        }
+    }
+
+    /// <summary>The columns and the bottom row in the other order (<see cref="Mirrored"/>).</summary>
+    private void ReverseRows()
+    {
+        foreach (var row in new[] { _columns, _bottom })
+        {
+            foreach (var child in row.GetChildren())
+            {
+                row.MoveChild(child, 0); // each to the front in turn: the order reversed
+            }
+        }
+    }
     /// <summary>Whether a window covers the screen (the ledger reopened over it, the game menu): its keys and focus are left alone.</summary>
     public Func<bool>? IsCovered { get; set; }
 
@@ -96,10 +132,16 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         OffsetTop = ResourceTopBar.Height; // and the top bar above (ADR-309)
         this.UseOpaqueBackground(UiSpacing.Padding);
         _page.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        AddChild(_page);
+        this.AddScrollingPage(_page); // scrolls only when the window is too small for it (ADR-460)
         _page.AddChild(TitleRow());
-        _page.AddChild(Columns());
-        _page.AddChild(BottomRow());
+        _columns = Columns();
+        _page.AddChild(_columns);
+        _bottom = BottomRow();
+        _page.AddChild(_bottom);
+        if (_mirrored)
+        {
+            ReverseRows();
+        }
         Visible = false;
 
         // Whether the hero is still the current player's, and the strip of heroes.
@@ -506,5 +548,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         }
 
         ChainFocus();
+        Callable.From(() => GD.Print($"TRACE hero page min {_page.GetCombinedMinimumSize()} scroll {_page.GetParent<Control>().Size}")).CallDeferred();
     }
 }

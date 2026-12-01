@@ -17,8 +17,8 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
-/// The new exchange screen for a <see cref="HeroExchangeDecision"/> (ADR-153, ADR-407), on one page that does not scroll, behind
-/// <c>--hero-screen=new</c> until it replaces <see cref="ExchangePanel"/>:
+/// The exchange screen for a <see cref="HeroExchangeDecision"/> (ADR-153, ADR-407), on one page that scrolls only when the window is too small for it
+/// (ADR-460); <see cref="ExchangePanel"/> with <c>--hero-screen=old</c> until it is retired:
 /// <list type="bullet">
 /// <item>two mirrored hero panels (<see cref="ExchangeHeroPanel"/>), the mover on the left: the portrait card with the stats, movement and mana, the
 /// specialty and skills as small icons, the army row, the war machines, the paper doll and the backpack;</item>
@@ -125,7 +125,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         OffsetTop = ResourceTopBar.Height; // and the top bar above (ADR-309)
         this.UseOpaqueBackground(UiSpacing.Padding);
         _page.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        AddChild(_page);
+        this.AddScrollingPage(_page); // scrolls only when the window is too small for it (ADR-460)
         _page.AddChild(TitleRow());
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
@@ -396,6 +396,21 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         _right.Show(other);
         RefreshSpine();
         ChainFocus();
+        Callable.From(() => TraceDump(_page, 0)).CallDeferred();
+    }
+
+    private static void TraceDump(Node n, int depth)
+    {
+        if (depth > 6 || n is not Control c)
+        {
+            return;
+        }
+
+        GD.Print($"TRACE {new string('.', depth * 2)}{c.GetType().Name} {c.Name} min {c.GetCombinedMinimumSize()} size {c.Size}");
+        foreach (var k in c.GetChildren())
+        {
+            TraceDump(k, depth + 1);
+        }
     }
 
     /// <summary>After a move: the two army rows (a town's exchange moves the garrison) and the spine.</summary>

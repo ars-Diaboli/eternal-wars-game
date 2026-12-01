@@ -252,10 +252,10 @@ public partial class Main : Node3D, IGameFlow
         }
     }
 
-    /// <summary>A LAN game's Enter: the chat line takes the keys.</summary>
+    /// <summary>A LAN game's Enter: the chat line takes the keys (not while a screen hides it).</summary>
     private bool HandleChatKey(InputEvent @event)
     {
-        if (_parts.Chat is not { IsWriting: false } chat || @event is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter })
+        if (_parts.Chat is not { IsWriting: false, Visible: true } chat || @event is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter })
         {
             return false;
         }

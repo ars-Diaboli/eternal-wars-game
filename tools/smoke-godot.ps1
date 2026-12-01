@@ -87,17 +87,17 @@ $scenarios = @(
     @{ Name = 'game-route-and-move'; App = 'EternalWars.Game'; Frames = 150
        Input = (@('3:key:Enter', '10:click:960,520', '25:click:960,520') + (0..13 | ForEach-Object { "$(60 + 6 * $_):press:End turn;$(64 + 6 * $_):key:Enter" })) -join ';' },
     # Two own heroes meet (ADR-153): Orrin's blade onto Valeska's doll, his ring into her backpack, her griffins to him; Close, then the gate.
-    @{ Name = 'game-exchange-and-gate'; App = 'EternalWars.Game'; Frames = 72; Map = $exchangeMap
+    @{ Name = 'game-exchange-and-gate'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 72; Map = $exchangeMap
        Input = '3:key:Enter;10:key:Right;16:click:@Weapon: Rusted Blade;19:click:@Weapon: Centaur''s Axe;22:click:@Iron Band (Ring);25:click:@Into the backpack#2;28:click:@2 | Griffin;31:click:@—;36:click:@Close;42:click:960,557;48:click:960,557' },
     # Artifact drag and drop (ADR-162): in the exchange Orrin's blade onto an empty slot of Valeska's doll (her axe goes to her backpack), his
     # Iron Band from his backpack onto his doll, her axe onto empty ground of his backpack; on his hero screen the axe onto the doll, the band
     # into the backpack.
-    @{ Name = 'game-artifact-drag'; App = 'EternalWars.Game'; Frames = 62; Map = $exchangeMap
+    @{ Name = 'game-artifact-drag'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 62; Map = $exchangeMap
        Input = '3:key:Enter;10:key:Right;16:drag:@Weapon: Rusted Blade>@Head: —#2;24:drag:@Iron Band (Ring)>@Ring: —;30:drag:@Centaur''s Axe (Weapon)>420,617;36:click:@Close;40:key:H;46:drag:@Centaur''s Axe (Weapon)>@Shield: —;52:drag:@Ring: Iron Band>300,779' },
     # Information windows (ADR-154): right-click Orrin on the map, a click closes it; on the hero screen right-click his footmen, then his blade
     # (the second right click opens the next window), Escape closes it, then the Iron Band in his backpack; Escape closes it and the screen.
     # Touch (ADR-190): a finger held still on the hero opens its information window, which stays open when lifted; a tap closes it.
-    @{ Name = 'game-info-windows'; App = 'EternalWars.Game'; Frames = 112; Map = $exchangeMap
+    @{ Name = 'game-info-windows'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 112; Map = $exchangeMap
        Input = '3:key:Enter;10:rclick:800,445;16:click:1500,850;20:key:H;24:rclick:@10 | Footman;28:rclick:@Weapon: Rusted Blade;32:key:Escape;36:rclick:@Iron Band (Ring);42:key:Escape;46:key:Escape;52:touch:800,445,45;106:touch:400,300' },
     # An arena map against the computer (ADR-097, ADR-159): Blue ends day 1, Red prepares, day 2's battle opens by itself at the combat place;
     # quick combat, the result screen (not ranked), then "Play again" starts the map anew.
@@ -229,7 +229,7 @@ $scenarios = @(
     # S the blacksmith's cards, F the defences, C the caravan; Escape twice leaves.
     @{ Name = 'game-town-windows'; App = 'EternalWars.Game'; Frames = 100; Map = $caravanMap
        Input = '3:key:Enter;12:key:T;20:key:G;30:key:V;40:key:M;50:press:Trade;58:key:S;68:key:F;78:key:C;88:key:Escape;94:key:Escape' },
-    # The new hero screen (ADR-407, behind --hero-screen=new) on Elodie Marsh: pick the Cape of Conjuring (the cloak slot is ringed) and click the slot,
+    # The hero screen (ADR-407) on Elodie Marsh: pick the Cape of Conjuring (the cloak slot is ringed) and click the slot,
     # Join the Ring of the Magi, double click the Boots of Speed on (her Pilgrim's Boots come off), drag the plate onto the body, filter the
     # backpack by the empty shield slot and back, sort it by tier, pick the Iron Band and drop it with Escape, hover the first carried artifact
     # (its compare tooltip), the helm's information window, the Spells and Biography tabs, Valeska from the hero strip (the second button so
@@ -237,24 +237,31 @@ $scenarios = @(
     # focus in, the Hearth Charm clicked (focused), Escape drops it and Enter puts it on; her footmen picked and the action strip's One splits one off; Dismiss hero, its question (Cancel focused: → to
     # Dismiss, then Enter), then T opens Brightwall and V its tavern, which offers Elodie Marsh again (ADR-407). The seed is fixed: with it
     # Elodie is the first Haven hero of week 1's tavern pool, so the tavern's native slot is hers once she is off the map.
-    @{ Name = 'game-hero-screen'; App = 'EternalWars.Game'; Frames = 180; Map = $heroScreenMap; Args = @('--hero-screen=new'); Seed = 405099357
+    @{ Name = 'game-hero-screen'; App = 'EternalWars.Game'; Frames = 180; Map = $heroScreenMap; Seed = 405099357
        Input = '3:key:Enter;10:key:H;16:click:@Cape of Conjuring;20:click:@Cloak: —;26:click:@Join;32:dclick:@Boots of Speed;40:drag:@Plate of the Faithful>@Body: —;48:click:@Shield: —;52:click:@Shield: —;56:click:@Sort: Slot;58:choose:Sort: Tier;64:click:@Iron Band;68:key:Escape;70:move:1016,756;82:rclick:@Helm of Chaos;86:key:Escape;90:click:@Spells;94:click:@Biography;100:click:@Valeska#2;104:key:Bracketleft;108:key:Ctrl+Tab;112:key:H;116:key:H;120:key:Tab;124:click:@Hearth Charm;128:key:Escape;130:key:Enter;132:click:@10 | Footman;134:press:One;136:click:@Dismiss hero;142:key:Right;146:key:Enter;154:key:T;162:key:V' },
-    # The new exchange screen (ADR-407, --hero-screen=new): Orrin steps onto Valeska. The footmen's hover badge; Alt + → gives his whole army
+    # The exchange screen (ADR-407): Orrin steps onto Valeska. The footmen's hover badge; Alt + → gives his whole army
     # (one footman stays), Space swaps the armies, Alt + ← is refused (her one footman stays); the spine's "give every artifact right", Ctrl +
     # Space swaps the worn sets, the hover badge on his axe; her Iron Band dragged onto his ring, Shift + ← gives hers back, Ctrl + → gives
     # everything right (the machines, which both have, stay out); Ctrl + Z reverts all of it (HXS-5), so Revert is greyed and its click does
     # nothing; Escape ends the exchange.
-    @{ Name = 'game-exchange'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap; Args = @('--hero-screen=new')
+    @{ Name = 'game-exchange'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
        Input = '3:key:Enter;10:key:Right;16:move:136,336;20:key:Alt+Right;24:key:Space;28:key:Alt+Left;32:click:@Give every artifact right;36:key:Ctrl+Space;40:move:555,512;44:drag:@Iron Band>@Ring: —;48:key:Shift+Left;52:key:Ctrl+Right;56:key:Ctrl+Z;60:click:@Revert;64:key:Escape' },
+    # The exchange's mouse gestures (ADR-407 step 5), at points as the badges are no buttons (the pointer goes onto each badge a frame before
+    # its click, as a hand does: a click alone warps the pointer and the badge, shown while its slot is hovered, may not be there yet): the badge on Orrin's footmen sends them to
+    # Valeska (one stays: his last stack); Shift + the badge on her archers asks how many, Half sends 4; Alt + drag of her footmen onto his row
+    # sends every footman back; the badge on his blade gives it to her (carried: her weapon slot is taken); Shift + the badge on her axe puts
+    # it into his backpack; Escape ends the exchange.
+    @{ Name = 'game-exchange-gestures'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
+       Input = '3:key:Enter;10:key:Right;16:move:136,336;17:move:108,318;18:click:108,318;24:move:1092,336;25:move:1064,318;26:hold:Shift,4;27:click:1064,318;32:press:Half;35:press:Send;40:hold:Alt,6;41:drag:1244,336,288,336;48:move:556,512;49:move:542,500;50:click:542,500;56:move:878,512;57:move:864,500;58:hold:Shift,4;59:click:864,500;64:key:Escape' },
     # The exchange in a town (HXS-6): Orrin walks into Castlebridge and into the garrison; Escape, Valeska is picked in the hero list and walks
     # in; the bottom bar's Exchange (X) opens the exchange screen, Valeska on the left and Orrin, whose army is the garrison, on the right.
     # Alt + → gives her army to the garrison (one creature stays), Shift + → her axe; Ctrl + Z reverts both; Ctrl + ← gives her the whole
     # garrison and Orrin's blade and band; Escape ends the exchange and the town screen shows again, Escape leaves it.
-    @{ Name = 'game-town-exchange'; App = 'EternalWars.Game'; Frames = 104; Map = $townExchangeMap; Args = @('--hero-screen=new')
+    @{ Name = 'game-town-exchange'; App = 'EternalWars.Game'; Frames = 104; Map = $townExchangeMap
        Input = '3:key:Enter;12:key:Up;26:press:Orrin into the garrison;32:key:Escape;36:press:Valeska;40:key:Left;46:key:Up;62:key:X;68:key:Alt+Right;72:key:Shift+Right;76:key:Ctrl+Z;82:key:Ctrl+Left;90:key:Escape;98:key:Escape' },
     # The hero screen's army bar (ADR-294): Tab selects Orrin, H opens his screen; the pikemen dragged to an empty slot; Ctrl + drag moves one
     # archer; Alt + click spreads the archers; a right click on a stack opens its information.
-    @{ Name = 'game-hero-armies'; App = 'EternalWars.Game'; Frames = 70; Map = $townsMap
+    @{ Name = 'game-hero-armies'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 70; Map = $townsMap
        Input = '3:key:Enter;8:key:Tab;12:key:H;20:drag:@20 | Pikeman>@—#1;30:hold:Ctrl,6;31:drag:@10 | Archer>@—#1;42:hold:Alt,4;43:click:@9 | Archer;54:rclick:@20 | Pikeman;64:key:Escape' },
     # The procedural panel style on trial (BevelFrame): the sample screen alone, with the dark gradient, uniform black, and black 60 % transparent.
     @{ Name = 'ui-style-sample'; App = 'EternalWars.Game'; Frames = 12; Args = @('--ui-sample'); Input = '' },
@@ -432,26 +439,26 @@ $scenarios = @(
        Input = '3:key:Enter;8:press:Obelisa;12:key:Up;24:key:P;34:key:P;38:press:Spade;42:key:G;50:press:Digby;54:key:G;62:press:End turn;66:key:Enter;68:press:End turn;72:key:Enter;76:press:Digby;80:key:Up' },
     # Magic (ADR-110, ADR-121, ADR-122, ADR-123): Magus enters the guild town (fixed guild spells), the hero screen with ranks and the Assemble
     # button, Detect Magic's window; then Bookless buys a spell book in the second town's mage guild window (G).
-    @{ Name = 'game-magic'; App = 'EternalWars.Game'; Frames = 86; Map = $magicMap
+    @{ Name = 'game-magic'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 86; Map = $magicMap
        Input = '3:key:Enter;8:press:Magus;12:key:Up;24:key:Escape;28:key:H;34:press:Detect Magic (4 mana);44:press:Close;50:press:Close;56:press:Bookless;60:key:Up;68:key:G;74:press:spell book' },
     # Battle magic (ADR-122, ADR-123) and surrender (ADR-081): Distant Vision on the computer mage, then Magus attacks it, casts Blind from the spell book (C, ADR-314), defends
     # until the AI has cast its spells, surrenders.
-    @{ Name = 'game-battle-magic'; App = 'EternalWars.Game'; Frames = 196; Map = $magicMap
+    @{ Name = 'game-battle-magic'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 196; Map = $magicMap
        Input = '3:key:Enter;8:press:Magus;12:key:H;18:press:Distant Vision;24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Blind;114:click:1257,490;128:key:D;138:key:D;148:key:D;180:press:Surrender' },
     # A field zone (ADR-149): the same battle, Darkness cast on the computer mage's stack and drawn over its cells, still there in round 2.
-    @{ Name = 'game-battle-zone'; App = 'EternalWars.Game'; Frames = 210; Map = $magicMap
+    @{ Name = 'game-battle-zone'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 210; Map = $magicMap
        Input = '3:key:Enter;8:press:Magus;12:key:H;18:press:Distant Vision;24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Darkness;114:click:1257,490;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;178:key:D;200:press:Surrender' },
     # A control spell (ADR-150): the same battle, Hypnotize cast on the computer mage's stack, which turns to Magus' colour and side until its turn
     # is over.
-    @{ Name = 'game-battle-control'; App = 'EternalWars.Game'; Frames = 200; Map = $magicMap
+    @{ Name = 'game-battle-control'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 200; Map = $magicMap
        Input = '3:key:Enter;8:press:Magus;12:key:H;18:press:Distant Vision;24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Hypnotize;114:click:1257,490;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;184:press:Surrender' },
     # A two-click spell (ADR-151): the same battle, Teleport cast on Magus' footmen (first click), which land 8 cells on (second click); the Griffin then defends.
-    @{ Name = 'game-battle-teleport'; App = 'EternalWars.Game'; Frames = 150; Map = $magicMap
+    @{ Name = 'game-battle-teleport'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 150; Map = $magicMap
        Input = '3:key:Enter;8:press:Magus;12:key:H;18:press:Distant Vision;24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Teleport;114:click:410,262;120:click:650,290;132:key:D' },
     # A copy (ADR-152): the same battle, Mirror Image cast on Magus' footmen; the copy stands next to them; the Footman then defends.
     # Then the victory screen (ADR-103): quick combat beats the last enemy hero; the screen shows the score (nothing is pressed, so the
     # ranking and the replays folder stay as they are).
-    @{ Name = 'game-battle-mirror'; App = 'EternalWars.Game'; Frames = 190; Map = $magicMap
+    @{ Name = 'game-battle-mirror'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 190; Map = $magicMap
        Input = '3:key:Enter;8:press:Magus;12:key:H;18:press:Distant Vision;24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Mirror Image;114:click:410,262;132:key:D;150:key:Q;180:key:Enter' },
     # A deployment step and war machines on the field (ADR-076): the battle width (Tactics); drag and drop in the deployment step (ADR-155):
     # the 60 stack is dragged down the zone (carried at frame 61, placed at 62), the 20 stack is dropped outside the zone (refused, back in
@@ -464,7 +471,7 @@ $scenarios = @(
     @{ Name = 'game-meteor-rubble'; App = 'EternalWars.Game'; Frames = 100; Map = $spellsMap; Seed = 1
        Input = '3:key:Enter;8:press:Pyro;12:key:Up;24:key:Escape;28:key:Down;36:key:Down;62:key:C;64:press:Meteor Shower III (18);67:click:1205,300' },
     # Grave Whisper (its window), Ledger of Ages (next week, the Red heroes' armies), then Eavesdrop on Gloomhold (its buildings and garrison).
-    @{ Name = 'game-adventure-intel'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1
+    @{ Name = 'game-adventure-intel'; Args = @('--hero-screen=old'); App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1
        Input = '3:key:Enter;8:press:Seer;12:key:H;18:press:Grave Whisper (5 mana);28:press:Ledger of Ages (10 mana);38:press:Close;42:press:Eavesdrop (8 mana);50:click:800,330' },
     # The computer's battle magic: Medic attacks Warlock and defends; Warlock casts Bless, Slow, Resurrection and Haste (the godot.log's
     # "battle log:" lines); Medic casts Resurrection on the archers in round 3.
@@ -680,6 +687,22 @@ foreach ($size in '1280x720', '1280x800', '1920x1080', '2560x1440', '2560x1080')
                 Resolution = $size; Settings = "{ `"interface`": { `"uiScalePercent`": $scale }, `"layout`": { `"mirrored`": $($mirrored.ToString().ToLower()) } }"
                 Input = '3:key:Enter;10:key:Tab' }
         }
+    }
+}
+
+# The hero and exchange screens' screenshot set (ADR-407 step 5): each at 1280x720 and 1920x1080 at 100 %, and at 1920x1080 and 2560x1440 at
+# the largest UI scale (200 %), as set and mirrored (the hero screen's columns swap sides; the page scrolls where it does not fit, ADR-460). The
+# hero screen on Elodie Marsh with the Cape of Conjuring picked (its slot ringed, the page scrolled to it on a small window); the
+# exchange of Orrin and Valeska with the pointer on his footmen (their hover badge).
+foreach ($view in '1280x720-100', '1920x1080-100', '1920x1080-200', '2560x1440-200') {
+    $size, $scale = $view -split '-'
+    foreach ($mirrored in $false, $true) {
+        $settings = "{ `"interface`": { `"uiScalePercent`": $scale }, `"layout`": { `"mirrored`": $($mirrored.ToString().ToLower()) } }"
+        $suffix = "$view$(if ($mirrored) { '-mirrored' })"
+        $scenarios += @{ Name = "hero-screen-$suffix"; App = 'EternalWars.Game'; Frames = 24; Map = $heroScreenMap
+            Seed = 405099357; Resolution = $size; Settings = $settings; Input = '3:key:Enter;10:key:H;16:press:Cape of Conjuring' }
+        $scenarios += @{ Name = "exchange-screen-$suffix"; App = 'EternalWars.Game'; Frames = 24; Map = $exchangeMap
+            Resolution = $size; Settings = $settings; Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman' }
     }
 }
 

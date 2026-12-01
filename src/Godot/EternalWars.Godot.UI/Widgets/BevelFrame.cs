@@ -15,7 +15,8 @@ public enum BevelKind
 /// metal bevel, brightest where it faces the light and near the lit corners, a little worn, with a drop shadow. A panel stands out, a slot
 /// is sunk in, a button bulges slightly. It is a Node2D, so a container leaves it alone; it follows its parent's size and draws past it by
 /// the room its shadow and glow need. Behind a button it follows the button's state at each redraw: brighter under the pointer, sunk while
-/// held, dim when disabled, and a toggle button that is on takes the <see cref="SelectedTint"/> (rim and glow). Every frame's fill is as
+/// held, dim when disabled, lit with a bright rim and glow while the keyboard or the controller has its focus, and a toggle button that is on
+/// takes the <see cref="SelectedTint"/> (rim and glow). Every frame's fill is as
 /// opaque as <see cref="Opacity"/> (the interface setting), a button's never under <see cref="ButtonMinOpacity"/>.
 /// </summary>
 public partial class BevelFrame : Node2D
@@ -170,6 +171,8 @@ public partial class BevelFrame : Node2D
         {
             _host.Resized += OnResized;
             _host.Draw += Refresh; // a button's state shows at its redraw (hover, press, toggle, disable)
+            _host.FocusEntered += Refresh; // and the keyboard's or the controller's focus
+            _host.FocusExited += Refresh;
         }
 
         OpacityChanged += Refresh;
@@ -184,6 +187,8 @@ public partial class BevelFrame : Node2D
         {
             _host.Resized -= OnResized;
             _host.Draw -= Refresh;
+            _host.FocusEntered -= Refresh;
+            _host.FocusExited -= Refresh;
         }
 
         _host = null;
@@ -229,11 +234,14 @@ public partial class BevelFrame : Node2D
         _material.SetShaderParameter("raised", Kind == BevelKind.Slot || held ? -1f : 1f);
 
         var selected = (on || _selected) && SelectedTint is not null;
-        var tint = selected ? SelectedTint : _tint;
-        _material.SetShaderParameter("rim_tint", tint is { } t ? t with { A = selected ? 1f : _tintAmount } : new Color(0, 0, 0, 0));
-        _material.SetShaderParameter("rim_width", selected ? Math.Max(_rimWidth, 2.2f) : _rimWidth);
-        _material.SetShaderParameter("glow_color", selected ? SelectedTint!.Value with { A = 0.75f } : new Color(0, 0, 0, 0));
-        if (selected && _glow < 12f)
+        // The focus the keyboard or the controller moved here (not a click's, which Godot hides): a bright rim and a soft glow, so the place is
+        // seen on a slot or an artifact tile too, whose own boxes draw no focus (ADR-460).
+        var focused = !selected && _host is { } owner && owner.HasFocus(ignoreHiddenFocus: true);
+        var tint = selected ? SelectedTint : focused ? UiTheme.RimBright : _tint;
+        _material.SetShaderParameter("rim_tint", tint is { } t ? t with { A = selected || focused ? 1f : _tintAmount } : new Color(0, 0, 0, 0));
+        _material.SetShaderParameter("rim_width", selected || focused ? Math.Max(_rimWidth, 2.2f) : _rimWidth);
+        _material.SetShaderParameter("glow_color", selected ? SelectedTint!.Value with { A = 0.75f } : focused ? UiTheme.RimBright with { A = 0.6f } : new Color(0, 0, 0, 0));
+        if ((selected || focused) && _glow < 12f)
         {
             _glow = 12f;
             _material.SetShaderParameter("glow_size", _glow);

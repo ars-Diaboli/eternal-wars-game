@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
@@ -7,7 +8,8 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// The right-click information window (ADR-118, UI-3; ADR-154): one <see cref="InfoSheet"/> in a panel beside the pointer, above every screen.
 /// A right click opens it; holding the button and letting go closes it again (read while held), a quick click leaves it open until the next
-/// click or key. A left click that closes it does nothing else; a right click goes on to open the next window. <see cref="Detailed"/> is the "Detailed tooltips" setting the sheets are built
+/// click or key. A left click that closes it does nothing else; a right click goes on to open the next window. On the controller Y opens the
+/// focused control's window beside it and closes it again (ADR-460). <see cref="Detailed"/> is the "Detailed tooltips" setting the sheets are built
 /// with. The app adds one; controls reach it through <see cref="InfoWindowExtensions.WithInfo{T}"/>.
 /// </summary>
 public partial class InfoWindow : CanvasLayer
@@ -103,6 +105,24 @@ public partial class InfoWindow : CanvasLayer
 
     public override void _Input(InputEvent @event)
     {
+        // The controller's Y (ADR-407, ADR-460): the focused control's window, or the open one closed.
+        if (@event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y })
+        {
+            if (Shown is not null)
+            {
+                Close();
+                GetViewport().SetInputAsHandled();
+            }
+            else if (GetViewport().GuiGetFocusOwner() is { } focused && InfoWindowExtensions.SheetOf(focused, Detailed) is { } sheet)
+            {
+                var rect = focused.GetGlobalRect();
+                Open(sheet, new Vector2(rect.End.X, rect.GetCenter().Y)); // beside the control, as no pointer points at it
+                GetViewport().SetInputAsHandled();
+            }
+
+            return;
+        }
+
         if (Shown is null)
         {
             return;
@@ -124,9 +144,41 @@ public partial class InfoWindow : CanvasLayer
     }
 }
 
-/// <summary>Gives a control its information window (ADR-154).</summary>
+/// <summary>
+/// Gives a control its information window (ADR-154): a right click opens it, and so does the controller's Y while the control has the focus
+/// (<see cref="SheetOf"/>, ADR-460).
+/// </summary>
 public static class InfoWindowExtensions
 {
+    private static readonly ConditionalWeakTable<Control, Func<bool, InfoSheet?>> Sheets = new();
+
+    /// <summary>
+    /// The sheet of <paramref name="control"/> or the nearest control round it that has one (built with the "Detailed tooltips" setting), for
+    /// the controller's Y on the focused control; null when none has one.
+    /// </summary>
+    public static InfoSheet? SheetOf(Control control, bool detailed)
+    {
+        for (Node? node = control; node is Control at; node = at.GetParent())
+        {
+            if (Sheets.TryGetValue(at, out var sheet))
+            {
+                return sheet(detailed);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Names <paramref name="control"/>'s sheet for the controller's Y alone, where the control opens its window on a right click itself (an
+    /// army slot, which also opens it on a double click).
+    /// </summary>
+    public static T WithFocusInfo<T>(this T control, Func<bool, InfoSheet?> sheet) where T : Control
+    {
+        Sheets.AddOrUpdate(control, sheet);
+        return control;
+    }
+
     /// <summary>
     /// A right click on the control opens <paramref name="sheet"/>'s window (built with the "Detailed tooltips" setting; null shows nothing).
     /// A label is made to take the click.
@@ -138,6 +190,7 @@ public static class InfoWindowExtensions
             control.MouseFilter = Control.MouseFilterEnum.Stop;
         }
 
+        control.WithFocusInfo(sheet);
         control.GuiInput += e =>
         {
             if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } && InfoWindow.Current is { } window && sheet(window.Detailed) is { } shown)

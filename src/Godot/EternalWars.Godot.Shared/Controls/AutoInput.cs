@@ -9,7 +9,8 @@ namespace EternalWars.Godot.Shared.Controls;
 /// <c>frame:kind:argument</c>; kinds are <c>click</c>/<c>rclick</c> (screen x,y), <c>dclick</c> (a double click at x,y: two presses, the second
 /// a double click, over four frames), <c>move</c> (the pointer to screen x,y, no button: hover), <c>key</c> (a Godot
 /// <see cref="Key"/> name, with its modifiers before it: <c>key:Ctrl+Shift+P</c>), <c>text</c> (letters typed into the focused text field, one a frame), <c>touch</c> (<c>x,y,frames</c>: one finger down there, lifted that many frames later; a long press
-/// opens the information window through <see cref="TouchInput"/>), <c>hold</c> (<c>Key,frames</c>: held down that long), <c>wheel</c> (<c>up|down,count</c> at the screen's centre, or <c>up|down,count,x,y</c> at that point) and
+/// opens the information window through <see cref="TouchInput"/>), <c>hold</c> (<c>Key,frames</c>: held down that long), <c>joy</c> (a controller
+/// button by its <see cref="JoyButton"/> name, pressed and let go: <c>joy:DpadDown</c>),<c>wheel</c> (<c>up|down,count</c> at the screen's centre, or <c>up|down,count,x,y</c> at that point; every mouse event carries the modifiers a <c>hold</c> keeps down, as a real one does) and
 /// <c>drag</c>/<c>rdrag</c>/<c>mdrag</c> (<c>x1,y1,x2,y2</c>: left, right or middle button pressed, moved, released over three frames), <c>press</c> (a visible,
 /// enabled button by its text or, without one, its tooltip; the topmost: exact, else the first that contains it, ignoring case; scrolled into view, then clicked at its centre the next
 /// frame; an error when there is none) and <c>dump</c> (prints the visible buttons' texts (a text-less button by its tooltip), centres and sizes, and the tabs, for writing scripts). A click,
@@ -100,6 +101,12 @@ public partial class AutoInput : Node
                         }));
                     }
 
+                    break;
+                case "joy":
+                    // joy:A presses a controller button (a Godot JoyButton name: A, B, X, Y, DpadUp, LeftShoulder, …) and lets it go the next frame.
+                    var joy = Enum.Parse<JoyButton>(parts[2], ignoreCase: true);
+                    _script.Add((frame, new InputEventJoypadButton { ButtonIndex = joy, Pressed = true }));
+                    _script.Add((frame + 1, new InputEventJoypadButton { ButtonIndex = joy, Pressed = false }));
                     break;
                 case "text":
                     // text:hello types the letters, one a frame, as the keyboard would (a focused text field takes them).
@@ -207,6 +214,11 @@ public partial class AutoInput : Node
             var window = GetViewport().GetFinalTransform();
             if (@event is InputEventMouse pointer)
             {
+                // A real mouse event carries the modifiers held at the time: a hold:Shift before a click is a Shift + click to every handler,
+                // those that read the event's flags (a hover badge) as well as those that ask Input.
+                pointer.ShiftPressed |= Input.IsKeyPressed(Key.Shift);
+                pointer.CtrlPressed |= Input.IsKeyPressed(Key.Ctrl);
+                pointer.AltPressed |= Input.IsKeyPressed(Key.Alt);
                 GetViewport().WarpMouse(pointer.Position);
                 pointer.Position = pointer.GlobalPosition = window * pointer.Position;
                 if (pointer is InputEventMouseMotion motion)

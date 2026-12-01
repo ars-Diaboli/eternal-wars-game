@@ -6,8 +6,7 @@ using EternalWars.Core.Domain.Heroes;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
-/// A hero screen: the old <see cref="HeroPanel"/>, or the new <see cref="HeroScreenPanel"/> (ADR-407), which takes its place with
-/// <c>--hero-screen=new</c> while it is built.
+/// A hero screen: <see cref="HeroScreenPanel"/> (ADR-407), or the old <see cref="HeroPanel"/> with <c>--hero-screen=old</c> until it is retired.
 /// </summary>
 public interface IHeroScreen
 {

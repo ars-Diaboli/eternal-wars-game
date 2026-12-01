@@ -188,6 +188,7 @@ public sealed class GameScreens(Node owner, Func<bool> playing)
 
         if (battle)
         {
+            _chat.Visible = true;
             if (GodotObject.IsInstanceValid(_battleHud))
             {
                 _chat.PlaceAt(_battleHud!.ChatRect);
@@ -195,7 +196,8 @@ public sealed class GameScreens(Node owner, Func<bool> playing)
         }
         else if (GodotObject.IsInstanceValid(_hud))
         {
-            _chat.PlaceAt(_hud!.ChatRect);
+            _chat.Visible = !_hud!.ScreenOverChat; // a town, hero or exchange screen covers its place (ADR-460)
+            _chat.PlaceAt(_hud.ChatRect);
         }
     }
 

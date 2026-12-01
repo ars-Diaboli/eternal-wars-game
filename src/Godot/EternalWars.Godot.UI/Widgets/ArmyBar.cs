@@ -307,6 +307,7 @@ public partial class ArmyBar : HBoxContainer
                 Callable.From<Vector2, Variant>((_, data) => Drop(data, at)));
             button.Pressed += () => Click(at);
             button.GuiInput += e => SlotInput(e, at);
+            button.WithFocusInfo(detailed => _shown?[index] is null ? null : _group.Info(at, detailed)); // the controller's Y (ADR-460)
             button.MouseEntered += () => ShowSendBadge(index, true);
             button.MouseExited += () => ShowSendBadge(index, false);
             _slots[slot] = button;

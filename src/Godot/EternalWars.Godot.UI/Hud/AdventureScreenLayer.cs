@@ -13,7 +13,7 @@ namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
 /// The adventure HUD's full-screen panels and the windows over the map, on a layer above the HUD (ADR-050): the town screen (ADR-246,
-/// ADR-296), the hero screen and, while playing, the exchange screen (ADR-153; the new ones with <c>--hero-screen=new</c>, ADR-407), the
+/// ADR-296), the hero screen and, while playing, the exchange screen (ADR-153, ADR-407; the old ones with <c>--hero-screen=old</c>), the
 /// intel window, the dwelling, marketplace and service screens, the Thieves' Guild, the kingdom overview, the quest log, the puzzle map and
 /// the spell book (ADR-210). It opens the screen of an object a hero of this screen's player visits (<see cref="OpenVisited"/>).
 /// </summary>
@@ -56,6 +56,21 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
 
     private readonly List<Control> _fullScreens = [];
 
+    /// <summary>
+    /// The "Layout" tab's mirror (ADR-313): the hero screen's columns and bottom row run the other way (ADR-460). The exchange screen keeps the
+    /// hero who moved on the left either way.
+    /// </summary>
+    public bool Mirrored
+    {
+        set
+        {
+            if (HeroScreen is HeroScreenPanel panel)
+            {
+                panel.Mirrored = value;
+            }
+        }
+    }
+
     /// <summary>A full-screen panel covers the map and takes the input (Escape closes it); the Thieves' Guild and the intel window do not count.</summary>
     public bool IsScreenOpen => TownScreen.Visible || HeroScreen.Visible || _dwellingScreen.Visible || _marketScreen.Visible || _serviceScreen.Visible
         || KingdomScreen.Visible || QuestScreen.Visible || PuzzleScreen.Visible;
@@ -78,7 +93,7 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
         TownScreen.SwitchRequested += ShowTown;
         TownScreen.Bind(session);
         TownScreen.Announce = announce;
-        Control heroScreen = Shared.LaunchArguments.HeroScreen == "new" ? new HeroScreenPanel() : new HeroPanel { FullScreen = true };
+        Control heroScreen = Shared.LaunchArguments.OldHeroScreen ? new HeroPanel { FullScreen = true } : new HeroScreenPanel();
         HeroScreen = (HeroScreen.IHeroScreen)heroScreen;
         AddChild(heroScreen);
         HeroScreen.Bind(session);
@@ -106,11 +121,11 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
 
     /// <summary>
     /// Two own heroes met: the exchange screen covers the map like the hero screen (ADR-153). It opens itself when two own heroes meet; not in
-    /// the replay viewer. The new one with --hero-screen=new while it is built (ADR-407).
+    /// the replay viewer. The old one with --hero-screen=old (ADR-407).
     /// </summary>
     private void AddExchange(Func<bool> menuOpen)
     {
-        Control exchange = Shared.LaunchArguments.HeroScreen == "new" ? new ExchangeScreenPanel() : new ExchangePanel();
+        Control exchange = Shared.LaunchArguments.OldHeroScreen ? new ExchangePanel() : new ExchangeScreenPanel();
         AddChild(exchange);
         _exchangeScreen = exchange;
         if (exchange is ExchangeScreenPanel screen)
