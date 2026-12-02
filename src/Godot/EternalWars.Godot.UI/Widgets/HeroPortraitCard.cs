@@ -13,8 +13,8 @@ namespace EternalWars.Godot.UI.Widgets;
 /// A hero's portrait card (ADR-407) for the hero and exchange screens. Each number's tooltip lists where it comes from (<see cref="HeroStatSources"/>).
 /// <list type="bullet">
 /// <item>The hero screen's card (ADR-461): the portrait framed in the owner's colour (the lettered placeholder while it has none), beside it the
-/// preferred creature's portrait and the specialty with its icon; the four primary stats as icons in a row with their values under them, morale,
-/// luck and scouting in a second row alike; the experience, mana and movement bars, each after its icon with its numbers inside it
+/// four primary stats as icons in a row with their values under them, and morale, luck and scouting in a second row. The preferred creature and
+/// specialty tiles sit side by side below the portrait. Under them are the experience, mana and movement bars, each after its icon with its numbers inside it
 /// ("0/1000"); and, while level-ups wait, a line with Open.</item>
 /// <item>The exchange screen's (<c>compact</c>): a smaller portrait with the name, the stats in one row (icon and number), the same bars and morale,
 /// luck and scouting; it has no Open, as the exchange is the question that waits, and <see cref="Mirror"/> puts its portrait on the right for the
@@ -42,7 +42,7 @@ public partial class HeroPortraitCard : BoxContainer
     };
 
     private readonly Label? _name; // the compact card's: the hero screen's title names the hero
-    private readonly VBoxContainer? _beside; // the hero screen's: the preferred creature and the specialty beside the portrait
+    private readonly HBoxContainer? _beside; // the preferred creature and specialty side by side below the portrait
     private readonly BoxContainer _stats = new();
     private readonly BoxContainer _spirits = new();
     private readonly GridContainer _bars = new() { Columns = 2 };
@@ -50,6 +50,8 @@ public partial class HeroPortraitCard : BoxContainer
     private readonly Label _levelUpText = new();
     private readonly Button _open = new Button { Text = "Open", TooltipText = "Choose the skills of the levels gained" }.WithIcon(UiIcon.LevelUpOpen, keepText: true);
     private HeroId? _hero;
+
+    internal VBoxContainer? Header { get; }
 
     /// <param name="compact">The exchange screen's smaller card; else the hero screen's.</param>
     public HeroPortraitCard(bool compact = false)
@@ -95,19 +97,25 @@ public partial class HeroPortraitCard : BoxContainer
         }
         else
         {
-            // [portrait] beside the preferred creature and the specialty; the two rows of stats, the bars and the level-ups under them.
             var top = new HBoxContainer();
             top.AddThemeConstantOverride("separation", UiSpacing.Gap);
-            top.AddChild(_frame);
-            _beside = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            var portraitColumn = new VBoxContainer();
+            portraitColumn.AddThemeConstantOverride("separation", UiSpacing.Gap);
+            portraitColumn.AddChild(_frame);
+            _beside = new HBoxContainer();
             _beside.AddThemeConstantOverride("separation", UiSpacing.Cell);
-            top.AddChild(_beside);
+            portraitColumn.AddChild(_beside);
+            top.AddChild(portraitColumn);
+
+            var details = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            details.AddThemeConstantOverride("separation", UiSpacing.Gap);
+            Header = new VBoxContainer();
+            Header.AddThemeConstantOverride("separation", UiSpacing.Cell);
+            details.AddChild(Header);
+            details.AddChild(_stats);
+            details.AddChild(_spirits);
+            top.AddChild(details);
             AddChild(top);
-            foreach (var row in new[] { _stats, _spirits })
-            {
-                row.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-                AddChild(row);
-            }
 
             AddChild(_bars);
             AddChild(_levelUps);
@@ -176,63 +184,65 @@ public partial class HeroPortraitCard : BoxContainer
     }
 
     /// <summary>
-    /// Beside the large portrait: the preferred creature's portrait (its line's battle bonus in the tooltip, its information on a right click)
-    /// and the specialty's icon with what it does (ADR-461).
+    /// Shows the preferred creature and specialty side by side, with descriptions in the status bar and right-click windows.
     /// </summary>
     private void ShowBeside(GameState state, Hero hero)
     {
-        Clear(_beside!);
+        var tiles = _beside!;
+        Clear(tiles);
         if (HeroCard.Preferred(state, hero) is { } preferred)
         {
             var name = state.Creatures.Get(preferred.Creature).Name;
-            var tile = new PanelContainer
-            {
-                CustomMinimumSize = UiSizes.Square(CreatureSize + 8),
-                SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
-                MouseFilter = MouseFilterEnum.Stop,
-                TooltipText = preferred.Text,
-            };
+            var icon = CreatureIcons.Get(preferred.Creature.Value, CreatureSize);
+            var tile = PortraitTile(icon, preferred.Text);
             tile.SetMeta(Shared.Controls.AutoInput.LabelMeta, $"Preferred {name}");
-            tile.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));
-            tile.AddChild(CreatureIcons.Get(preferred.Creature.Value, CreatureSize) is { } portrait
-                ? new TextureRect { Texture = portrait, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Pass }
-                : new Label
+            if (icon is null)
+            {
+                tile.AddChild(new Label
                 {
                     Text = name, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Pass,
                 });
+            }
+
             var creature = preferred.Creature;
-            _beside!.AddChild(tile.WithInfo(detailed => InfoSheets.Creature(state, creature, detailed)));
+            tiles.AddChild(tile.WithInfo(detailed => InfoSheets.Creature(state, creature, detailed)));
         }
 
-        if (hero.Specialty is not { } specialty)
+        if (hero.Specialty is { } specialty)
         {
-            return;
+            var text = specialty.Describe(state.Spells);
+            var icon = HeroIcons.Specialty(specialty, CreatureSize) ?? UiIcons.Get(UiIcon.Help, CreatureSize);
+            var tile = PortraitTile(icon, "");
+            tile.SetMeta(UiIcons.StatusLabelMeta, "Specialty");
+            tile.SetMeta(UiIcons.StatusDetailMeta, text);
+            tile.SetMeta(Shared.Controls.AutoInput.LabelMeta, "Specialty");
+            tiles.AddChild(tile.WithInfo(_ => new InfoSheet(hero.Name, "Specialty", [text])));
         }
 
-        var text = specialty.Describe(state.Spells);
-        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop, TooltipText = $"Specialty: {text}" };
-        row.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        if (HeroIcons.Specialty(specialty, HeroIcons.SkillSize) is { } icon)
+        tiles.Visible = tiles.GetChildCount() > 0;
+    }
+
+    private static PanelContainer PortraitTile(Texture2D? icon, string tooltip)
+    {
+        var tile = new PanelContainer
         {
-            row.AddChild(new TextureRect
+            CustomMinimumSize = UiSizes.Square(CreatureSize + 8),
+            MouseFilter = MouseFilterEnum.Stop,
+            TooltipText = tooltip,
+        };
+        tile.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));
+        if (icon is not null)
+        {
+            tile.AddChild(new TextureRect
             {
                 Texture = icon,
                 StretchMode = TextureRect.StretchModeEnum.KeepCentered,
-                CustomMinimumSize = UiSizes.Square(HeroIcons.SkillSize),
-                SizeFlagsVertical = SizeFlags.ShrinkBegin,
                 MouseFilter = MouseFilterEnum.Pass,
             });
         }
 
-        row.AddChild(new Label
-        {
-            Text = text,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            MouseFilter = MouseFilterEnum.Pass,
-        });
-        _beside!.AddChild(row);
+        return tile;
     }
 
     /// <summary>

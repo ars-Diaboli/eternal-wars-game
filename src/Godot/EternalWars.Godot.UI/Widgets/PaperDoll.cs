@@ -72,6 +72,18 @@ public partial class PaperDoll : Control
     /// <summary>The place of <paramref name="tile"/>.</summary>
     public DollPlace PlaceOf(ArtifactTile tile) => _places.First(p => p.Tile == tile).Place;
 
+    /// <summary>Sets the vertical gap between misc slots in pixels.</summary>
+    internal void SpaceMiscSlots(int gap)
+    {
+        foreach (var (place, tile) in _places)
+        {
+            if (place.Slot == ArtifactSlot.Misc)
+            {
+                tile.Position = new Vector2(0, place.Index * (_tile + gap));
+            }
+        }
+    }
+
     /// <summary>The tile of <paramref name="place"/>.</summary>
     public ArtifactTile TileAt(DollPlace place) => _places.First(p => p.Place == place).Tile;
 

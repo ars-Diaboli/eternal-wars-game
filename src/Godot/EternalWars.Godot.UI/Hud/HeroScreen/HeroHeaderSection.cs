@@ -9,7 +9,9 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// <summary>The header: the hero's crest, name, level, class and faction.</summary>
 internal sealed class HeroHeaderSection(IHeroSectionHost panel) : HeroSection(panel)
 {
-    public Label Title { get; } = new() { VerticalAlignment = VerticalAlignment.Center };
+    public Label Title { get; } = new() { VerticalAlignment = VerticalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+
+    public Label LevelAndClass { get; } = new();
 
     public TextureRect Crest { get; } = new()
     {
@@ -24,7 +26,8 @@ internal sealed class HeroHeaderSection(IHeroSectionHost panel) : HeroSection(pa
     {
         var faction = hero.Definition is { } d ? State.HeroRoster.Get(d).Town : null;
         var factionName = faction is null ? null : EternalWars.Core.Domain.Objects.BuiltInMapObjects.TownName(faction);
-        Title.Text = $"{hero.Name}, level {hero.Level} {hero.Class}" + (factionName is null ? "" : $" ({factionName})");
+        Title.Text = hero.Name;
+        LevelAndClass.Text = $"Level {hero.Level} {hero.Class}";
         Crest.Texture = Heraldry.Crest(faction, Heraldry.TitleSize);
         Crest.TooltipText = factionName ?? "";
         Crest.Visible = Crest.Texture is not null;

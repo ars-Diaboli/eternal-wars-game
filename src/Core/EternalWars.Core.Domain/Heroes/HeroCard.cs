@@ -27,6 +27,10 @@ public sealed record HeroCard(
     int Luck,
     IReadOnlyList<CreatureStack?> Slots)
 {
+    /// <summary>A portrait switches the open hero screen to another active hero of the current player.</summary>
+    public static bool CanSwitchTo(GameState state, HeroId current, HeroId target) =>
+        current != target && state.MapHero(target)?.Owner == state.CurrentPlayer.Id;
+
     public static HeroCard Of(Hero hero)
     {
         ArgumentNullException.ThrowIfNull(hero);

@@ -245,6 +245,9 @@ public static class UiIcons
     /// </summary>
     public const string StatusLabelMeta = "status_label";
 
+    /// <summary>Detail shown only in the status bar, without a hover popup.</summary>
+    internal const string StatusDetailMeta = "status_detail";
+
     /// <summary>
     /// Whether the app shows an icon-only button's label on a status bar (the game, ADR-204); false (the map editor, which has none) puts the
     /// label into the button's tooltip instead. The app sets it before it builds its controls.
@@ -329,13 +332,13 @@ public static class UiIcons
     }
 
     /// <summary>
-    /// <paramref name="control"/>'s status-bar label (an icon-only button's, <see cref="StatusLabelMeta"/>) and its tooltip: the status bar's
-    /// subject and detail (ADR-309). A tooltip that only repeats the label is left out; either may be empty.
+    /// The status bar's subject and detail (ADR-309). The detail comes from <see cref="StatusDetailMeta"/> when set, or from the control's tooltip.
+    /// Either may be empty, and a detail that repeats the label is omitted.
     /// </summary>
     public static (string Label, string Tip) StatusParts(Control control)
     {
         var label = control.HasMeta(StatusLabelMeta) ? control.GetMeta(StatusLabelMeta).AsString() : "";
-        var tip = control.TooltipText;
+        var tip = control.HasMeta(StatusDetailMeta) ? control.GetMeta(StatusDetailMeta).AsString() : control.TooltipText;
         return (label, tip == label ? "" : tip);
     }
 

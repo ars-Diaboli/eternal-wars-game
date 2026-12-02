@@ -4,9 +4,10 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Settings;
+using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
-using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI.Hud.HeroScreen;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
@@ -16,26 +17,20 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// The hero screen (ADR-407, ADR-461), on one page that scrolls only when the window is too small for it (ADR-460):
 /// <list type="bullet">
-/// <item>the title row: previous and next hero, the crest and the name (a click opens the hero's information window), the strip of the
-/// player's heroes (the shown one raised; a click switches), Dismiss hero (<see cref="HeroDismissSection"/>), close;</item>
 /// <item>three columns: the portrait card (<see cref="HeroPortraitCard"/>: the preferred creature and the specialty beside the portrait, the
 /// stats, morale, luck and scouting, the bars, waiting level-ups); the paper doll with its misc column on the left and the war machines upright
-/// on its right (in colour), the relics and sets under it; the tabs Skills, Spells (the book by school and the adventure spells) and Biography
-/// (when the map's author wrote one, ADR-257);</item>
-/// <item>the bottom row, in halves: the army (its slots filling the half) with its action strip, and the backpack.</item>
+/// on its right (in colour), the relics and sets under it; the vertical adventure-map hero selector to its right; the spell book opens from the equipment controls;</item>
+/// <item>the bottom row: the army and its action strip.</item>
 /// </list>
 /// Refusals and notes go to the status bar (ADR-204).
 /// The parts are <see cref="HeroSection"/>s (ADR-223), each rebuilt alone on its own events; the screen rebuilds them all when it opens and when
 /// the turn passes or a hero leaves. The keys are <see cref="HeroScreenKeys"/>': Escape drops what is picked (an artifact, a stack), else closes
-/// the screen; H closes it; [ and ] step through the heroes; Ctrl + Tab walks the tabs. Tab walks the focus through the panels left to right
+/// the screen; H closes it; [ and ] step through the heroes; Ctrl + Tab toggles the spell book. Tab walks the focus through the panels left to right
 /// and top to bottom (<see cref="FocusOrder"/>), the arrows to the nearest control that way, and Enter acts on the focused control (an
 /// artifact: put on or take off). The keys stay off while a question is open, a text field has the focus or a window covers the screen.
 /// </summary>
 public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 {
-    private const int StripPortrait = 36;
-    private const int ShownPortrait = 48;
-
     /// <summary>The doll's, the backpack's and the war machines' tiles on a wide window: larger than the exchange screen's (ADR-461).</summary>
     private const int GearTile = 64;
 
@@ -53,13 +48,16 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private readonly HeroDismissSection _dismiss;
     private HeroSection[] _sections = [];
     private readonly VBoxContainer _page = new();
-    private readonly HBoxContainer _heroStrip = new();
-    private readonly TabContainer _tabs = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
-    private readonly Label _biography = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly HeroListPanel _heroes = new() { CardToLeft = true };
+    private readonly ColorRect _bookOverlay = new() { Color = UiTheme.MapDim, Visible = false, MouseFilter = MouseFilterEnum.Stop };
+    private readonly WindowFrame _book = new("Spell book");
+    private readonly Button _bookButton = new Button { Text = "Spell book" }.WithIcon(UiIcon.SpellBook);
+    private Texture2D? _disabledBookIcon;
     private HBoxContainer _columns = null!;
-    private HBoxContainer _bottom = null!;
+    private readonly HBoxContainer _equipmentRow = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private bool _mirrored;
     private bool _narrow; // a window under NarrowWidth: smaller tiles and narrower side columns
+    private int GearTileSize => _narrow ? ArtifactTile.DefaultSize : GearTile;
     private GameSession _session = null!;
     private HeroId? _hero;
 
@@ -108,6 +106,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
             _mirrored = value;
             if (_columns is not null) // else Bind builds them so
             {
+                _heroes.CardToLeft = !value;
                 ReverseRows();
             }
         }
@@ -116,7 +115,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     /// <summary>The columns and the bottom row in the other order (<see cref="Mirrored"/>).</summary>
     private void ReverseRows()
     {
-        foreach (var row in new[] { _columns, _bottom })
+        foreach (var row in new[] { _columns, _equipmentRow })
         {
             foreach (var child in row.GetChildren())
             {
@@ -141,9 +140,12 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     {
         _session = session;
         _narrow = IsInsideTree() && GetViewportRect().Size.X < NarrowWidth;
-        var tile = _narrow ? ArtifactTile.DefaultSize : GearTile;
-        _gear = new HeroGearSection(this, tile, columns: _narrow ? 8 : 10);
+        var tile = GearTileSize;
+        _gear = new HeroGearSection(this, tile, scrollingBackpack: true);
         _machines = new WarMachineSlotsSection(this, vertical: true, coloured: true, tile);
+        var slotGap = Mathf.RoundToInt(tile * 0.2f);
+        _gear.Doll.SpaceMiscSlots(slotGap);
+        _machines.Row.AddThemeConstantOverride("separation", slotGap);
         _sections = [_header, _card, _gear, _skills, _spells, _adventure, _army, _machines, _dismiss];
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         OffsetBottom = -StatusBar.Height; // the status bar stays in sight below (ADR-204)
@@ -151,19 +153,19 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         this.UseOpaqueBackground(UiSpacing.Padding);
         _page.AddThemeConstantOverride("separation", UiSpacing.Gap);
         this.AddScrollingPage(_page); // scrolls only when the window is too small for it (ADR-460)
-        _page.AddChild(TitleRow());
         _columns = Columns();
         _page.AddChild(_columns);
-        _bottom = BottomRow();
-        _page.AddChild(_bottom);
+        BuildSpellWindow();
         if (_mirrored)
         {
+            _heroes.CardToLeft = false;
             ReverseRows();
         }
         Visible = false;
 
         // Whether the hero is still the current player's, and the strip of heroes.
         new RefreshScheduler(this, Refresh)
+            .On<SpellBookBought>(session.Events)
             .On<TurnStarted>(session.Events)
             .On<HeroDefeated>(session.Events)
             .On<HeroDismissed>(session.Events);
@@ -174,12 +176,13 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
             section.Watch(session.Events);
         }
 
-        _army.Strip.KeysAllowed = KeysOn; // Delete too stays off under the game menu or the ledger
+        _army.Strip.KeysAllowed = () => KeysOn() && !_bookOverlay.Visible; // Delete too stays off under the game menu or the ledger
         _card.Card.LevelUpRequested += _ => Close(); // the level-up question waits over the map
     }
 
     public void Open(HeroId hero)
     {
+        _bookOverlay.Hide();
         _hero = hero;
         _army.Bars.Picked = null;
         _gear.Reset();
@@ -195,6 +198,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     public void Close()
     {
         var wasOpen = _hero is not null;
+        _bookOverlay.Hide();
         _hero = null;
         Visible = false;
         if (wasOpen)
@@ -209,7 +213,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     /// </summary>
     public override void _Input(InputEvent @event)
     {
-        if (KeysOn() && FocusOrder.IsFocusKey(@event) && FocusOrder.Enter(this, ChainFocus(), @event))
+        if (KeysOn() && FocusOrder.IsFocusKey(@event) && FocusOrder.Enter(_bookOverlay.Visible ? _book : this, ChainFocus(), @event))
         {
             GetViewport().SetInputAsHandled();
         }
@@ -228,6 +232,16 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     {
         if (!KeysOn())
         {
+            return;
+        }
+
+        if (_bookOverlay.Visible)
+        {
+            if (HeroScreenKeys.Pressed(@event, HeroKey.Back) || HeroScreenKeys.Pressed(@event, HeroKey.NextTab) || HeroScreenKeys.Pressed(@event, HeroKey.Close))
+            {
+                CloseBook();
+            }
+            GetViewport().SetInputAsHandled();
             return;
         }
 
@@ -250,7 +264,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         }
         else if (HeroScreenKeys.Pressed(@event, HeroKey.NextTab))
         {
-            NextTab();
+            OpenBook();
         }
         else if (HeroScreenKeys.Pressed(@event, HeroKey.ActionMenu))
         {
@@ -285,12 +299,11 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         Visible && !ConfirmDialog.AnyOpen && IsCovered?.Invoke() != true && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit);
 
     /// <summary>
-    /// The focus order: the controls that take the focus in tree order, the title row, the three columns, then the bottom row. The hero strip
-    /// stays out ([ and ] step through the heroes): its buttons are made anew whenever a hero opens.
+    /// The focus order: the controls that take the focus in tree order, the three columns, then the bottom row. The hero selector uses [ and ] to step through the heroes.
     /// </summary>
     private List<Control> ChainFocus()
     {
-        var chain = FocusOrder.Focusable(_page).Where(c => c is not BaseButton { Disabled: true } && c.GetParent() != _heroStrip).ToList();
+        var chain = FocusOrder.Focusable(_bookOverlay.Visible ? (Control)_book : _page).Where(c => c is not BaseButton { Disabled: true }).ToList();
         FocusOrder.Chain(chain);
         return chain;
     }
@@ -329,19 +342,50 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         }
     }
 
-    /// <summary>Ctrl + Tab: the next tab that shows (Skills, Spells, Biography when the hero has one), round.</summary>
-    private void NextTab()
+    private void BuildSpellWindow()
     {
-        var count = _tabs.GetTabCount();
-        for (var step = 1; step < count; step++)
+        AddChild(_bookOverlay);
+        _bookOverlay.AddChild(_book);
+        _book.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _book.AnchorLeft = 0.15f;
+        _book.AnchorRight = 0.85f;
+        _book.AnchorTop = 0.1f;
+        _book.AnchorBottom = 0.9f;
+        _book.CloseRequested += CloseBook;
+        var spells = new VBoxContainer();
+        spells.AddThemeConstantOverride("separation", UiSpacing.Row);
+        spells.AddChild(_spells.Rows);
+        spells.AddChild(Heading("Adventure spells (mana and 500 movement points)"));
+        spells.AddChild(_adventure.Row);
+        var scroll = Scrolled("Spells", spells);
+        scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+        _book.Content.AddChild(scroll);
+    }
+
+    private void OpenBook()
+    {
+        if (Shown is not { } hero)
         {
-            var index = (_tabs.CurrentTab + step) % count;
-            if (!_tabs.IsTabHidden(index))
-            {
-                _tabs.CurrentTab = index;
-                return;
-            }
+            return;
         }
+
+        if (!hero.HasSpellBook)
+        {
+            return;
+        }
+
+        _book.Title = $"{hero.Name} — Spell book";
+        _bookOverlay.Show();
+        _spells.Show(hero);
+        _adventure.Show(hero);
+        ChainFocus().FirstOrDefault()?.GrabFocus();
+    }
+
+    private void CloseBook()
+    {
+        _bookOverlay.Hide();
+        ChainFocus();
+        _bookButton.GrabFocus();
     }
 
     void IHeroSectionHost.ArmAdventureSpell(HeroId hero, string spell)
@@ -391,16 +435,15 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 
     private static Label Heading(string text) => new() { Text = text, ThemeTypeVariation = UiTheme.QuietLabel };
 
-    /// <summary>◄ crest name [heroes] ► … ×</summary>
-    private HBoxContainer TitleRow()
+    /// <summary>The portrait card, the doll and the hero selector.</summary>
+    private HBoxContainer Columns()
     {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        var previous = new Button { Text = "Previous hero" }.WithIcon(UiIcon.ArrowLeft);
-        previous.SetMeta(UiIcons.StatusLabelMeta, HeroScreenKeys.Hint(HeroKey.PreviousHero));
-        previous.Pressed += () => Step(-1);
-        row.AddChild(previous);
-        row.AddChild(_header.Crest);
+        var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
+
+        var identity = new HBoxContainer();
+        identity.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        identity.AddChild(_header.Crest);
         var title = _header.Title;
         title.MouseFilter = MouseFilterEnum.Stop;
         title.TooltipText = "The hero's information (or a right click)";
@@ -414,33 +457,22 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
             }
         };
         title.WithInfo(detailed => Shown is { } hero ? InfoSheets.Hero(_session.State, hero, _session.State.CurrentPlayer.Id, detailed) : null);
-        row.AddChild(title);
-        row.AddChild(new Control { CustomMinimumSize = new Vector2(UiSpacing.Section, 0), MouseFilter = MouseFilterEnum.Ignore });
-        _heroStrip.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        _heroStrip.Alignment = BoxContainer.AlignmentMode.Center;
-        _heroStrip.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        row.AddChild(_heroStrip);
-        var next = new Button { Text = "Next hero" }.WithIcon(UiIcon.ArrowRight);
-        next.SetMeta(UiIcons.StatusLabelMeta, HeroScreenKeys.Hint(HeroKey.NextHero));
-        next.Pressed += () => Step(1);
-        row.AddChild(next);
-        row.AddChild(new Control { CustomMinimumSize = new Vector2(UiSpacing.Section, 0), MouseFilter = MouseFilterEnum.Ignore }); // set apart
-        _dismiss.Button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        row.AddChild(_dismiss.Button);
-        var close = Screens.CloseButton(Close);
-        close.SetMeta(UiIcons.StatusLabelMeta, $"Close ({HeroScreenKeys.All[HeroKey.Close].Key}, Escape)");
-        row.AddChild(close);
-        return row;
-    }
+        identity.AddChild(title);
+        var header = _card.Card.Header!;
+        header.AddChild(identity);
+        _header.LevelAndClass.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
+        header.AddChild(_header.LevelAndClass);
 
-    /// <summary>The portrait card, the doll, the tabs.</summary>
-    private HBoxContainer Columns()
-    {
-        var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
-
-        var card = Frame(_card.Card);
-        card.CustomMinimumSize = UiSizes.Width(_narrow ? 330 : 380);
+        var skills = Scrolled("SecondarySkills", _skills.Rows);
+        skills.CustomMinimumSize = UiSizes.Height(HeroSkillIconsSection.TableHeight);
+        _card.Card.AddChild(skills);
+        var sidePadding = GearTileSize / 4;
+        var paddedCard = new MarginContainer();
+        paddedCard.AddThemeConstantOverride("margin_left", sidePadding);
+        paddedCard.AddThemeConstantOverride("margin_right", sidePadding);
+        paddedCard.AddChild(_card.Card);
+        var card = Frame(paddedCard);
+        card.CustomMinimumSize = UiSizes.Width((_narrow ? 330 : 380) + 2 * sidePadding);
         columns.AddChild(card);
 
         // The figure with its misc column, and the war machines upright on its right (ADR-461).
@@ -449,31 +481,58 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         var figure = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
         figure.AddThemeConstantOverride("separation", UiSpacing.Section);
         figure.AddChild(_gear.Doll);
-        _machines.Row.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _machines.Row.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         figure.AddChild(_machines.Row);
         doll.AddChild(figure);
         _gear.Relics.AddThemeConstantOverride("separation", UiSpacing.Cell);
         _gear.Relics.SizeFlagsHorizontal = SizeFlags.ShrinkCenter; // under the figure, as wide as a long relic's line
         _gear.Relics.CustomMinimumSize = UiSizes.Width(340);
         doll.AddChild(_gear.Relics);
-        _gear.TakeOffAll.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        doll.AddChild(_gear.TakeOffAll);
-        var centre = Frame(doll);
+        var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        actions.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        if (IconLibrary.Path("spell_book", IconStyle.Aluminium) is { } silverBook)
+        {
+            _disabledBookIcon = UiIcons.LoadScaled(silverBook, UiIcons.WindowSize);
+        }
+        _bookButton.AddThemeColorOverride("icon_disabled_color", UiTheme.DimmedMissing);
+        _bookButton.Pressed += OpenBook;
+        actions.AddChild(_bookButton);
+        actions.AddChild(_gear.TakeOffAll);
+        actions.AddChild(_dismiss.Button);
+        doll.AddChild(actions);
+        var inventory = new HBoxContainer();
+        inventory.AddThemeConstantOverride("separation", UiSpacing.Section);
+        doll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        inventory.AddChild(doll);
+        inventory.AddChild(_gear.Backpack);
+        var centre = Frame(inventory);
         centre.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        columns.AddChild(centre);
+        _equipmentRow.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        _equipmentRow.AddChild(centre);
+        var side = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        side.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        side.AddChild(_equipmentRow);
+        side.AddChild(BottomRow());
+        columns.AddChild(side);
+        _heroes.Bind(_session);
+        _heroes.HeroSelected += id =>
+        {
+            if (_hero is { } current && HeroCard.CanSwitchTo(_session.State, current, id))
+            {
+                Open(id);
+            }
+        };
 
-        _tabs.AddChild(Scrolled("Skills", _skills.Rows));
-        var spells = new VBoxContainer();
-        spells.AddThemeConstantOverride("separation", UiSpacing.Row);
-        spells.AddChild(_spells.Rows);
-        spells.AddChild(Heading("Adventure spells (mana and 500 movement points)"));
-        spells.AddChild(_adventure.Row);
-        _tabs.AddChild(Scrolled("Spells", spells));
-        _tabs.AddChild(Scrolled("Biography", _biography));
-        _tabs.GetTabBar().TooltipText = $"Skills, spells and biography ({HeroScreenKeys.Hint(HeroKey.NextTab)})";
-        var right = Frame(_tabs);
-        right.CustomMinimumSize = UiSizes.Width(_narrow ? 340 : 480);
-        columns.AddChild(right);
+        var close = Screens.CloseButton(Close);
+        close.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        close.SetMeta(UiIcons.StatusLabelMeta, $"Close ({HeroScreenKeys.All[HeroKey.Close].Key}, Escape)");
+        var selector = new VBoxContainer();
+        selector.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        selector.AddChild(close);
+        var list = Frame(_heroes);
+        list.SizeFlagsVertical = SizeFlags.ExpandFill;
+        selector.AddChild(list);
+        _equipmentRow.AddChild(selector);
         return columns;
     }
 
@@ -485,7 +544,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         return scroll;
     }
 
-    /// <summary>The army with its strip, and the backpack: each half the row (ADR-461).</summary>
+    /// <summary>The army and its action strip.</summary>
     private HBoxContainer BottomRow()
     {
         var row = new HBoxContainer();
@@ -493,19 +552,20 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 
         var army = new VBoxContainer();
         army.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        army.AddChild(Heading("Army"));
+        var header = new HBoxContainer();
+        header.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        header.AddChild(Heading("Army"));
+        _army.Strip.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _army.Strip.Alignment = FlowContainer.AlignmentMode.End;
+        header.AddChild(_army.Strip);
+        army.AddChild(header);
         _army.Bar.ShowsHero = false; // the screen's portrait card is the hero's
         _army.Bar.FillWidth = true;
         _army.Bar.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         army.AddChild(_army.Bar);
-        army.AddChild(_army.Strip);
-        foreach (var half in new[] { Frame(army), Frame(_gear.Backpack) })
-        {
-            half.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            half.SizeFlagsStretchRatio = 1;
-            row.AddChild(half);
-        }
-
+        var frame = Frame(army);
+        frame.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.AddChild(frame);
         return row;
     }
 
@@ -525,39 +585,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         }
     }
 
-    /// <summary>A small portrait of each of the player's heroes, the shown one larger and lit in the player's colour; a click switches to it.</summary>
-    private void ShowHeroStrip(Hero shown)
-    {
-        _heroStrip.ClearChildren();
-        var state = _session.State;
-        var colour = Palette.ForPlayer(state, shown.Owner);
-        foreach (var hero in state.HeroesOf(state.CurrentPlayer.Id))
-        {
-            var size = hero.Id == shown.Id ? ShownPortrait : StripPortrait;
-            var button = new Button
-            {
-                Text = hero.Name,
-                ToggleMode = true,
-                ButtonPressed = hero.Id == shown.Id,
-                FocusMode = FocusModeEnum.None,
-                SizeFlagsVertical = SizeFlags.ShrinkCenter,
-            }.WithIcon(HeroIcons.PortraitOrPlaceholder(hero.PortraitHero, hero.Name, size), size);
-            UiFrames.Bevel(button, BevelKind.Slot).SelectedTint = colour; // the shown hero's rim and glow in the player's colour (ADR-310)
-            var id = hero.Id;
-            button.Pressed += () =>
-            {
-                if (id == _hero)
-                {
-                    ShowHeroStrip(shown); // it stays raised
-                    return;
-                }
-
-                Open(id);
-            };
-            _heroStrip.AddChild(button);
-        }
-    }
-
     private void Refresh()
     {
         if (_hero is not { } id)
@@ -572,16 +599,9 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         }
 
         Visible = true;
-        ShowHeroStrip(hero);
-        _biography.Text = hero.Biography ?? "";
-        var biography = _tabs.GetTabIdxFromControl(_biography.GetParent<Control>());
-        var onBiography = _tabs.CurrentTab == biography;
-        _tabs.SetTabHidden(biography, hero.Biography is null);
-        if (hero.Biography is null && onBiography)
-        {
-            _tabs.CurrentTab = 0; // back to the skills, not the tab Godot picks
-        }
-
+        _bookButton.Disabled = !hero.HasSpellBook;
+        _bookButton.Icon = _bookButton.Disabled && _disabledBookIcon is not null ? _disabledBookIcon : UiIcons.Get(UiIcon.SpellBook, UiIcons.WindowSize);
+        _heroes.ShowSelected(hero.Id);
         foreach (var section in _sections)
         {
             section.Show(hero);

@@ -10,7 +10,7 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
-/// The new hero screen's skills tab (ADR-407): per group its points ("Might 4/10") and its skills as icons, each with its level as pips, a level an
+/// The hero card's secondary skills (ADR-407): per group its points ("Might 4/10") and its skills as icons, each with its level as pips, a level an
 /// artifact adds in another colour; the full text in the tooltip and the information window (a right click). The specialty is the portrait
 /// card's (ADR-461).
 /// </summary>
@@ -18,41 +18,47 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel) : HeroSectio
 {
     private const int IconSize = 40;
 
-    public VBoxContainer Rows { get; } = new();
+    private const int CellHeight = IconSize + 8 + 2 + 9;
+    internal const int TableHeight = 3 * CellHeight + 2 * UiSpacing.Row;
+
+    public GridContainer Rows { get; } = new() { Columns = 2 };
 
     protected override Node Anchor => Rows;
 
     public override void Show(Hero hero)
     {
-        Rows.ClearChildren();
-        Rows.AddThemeConstantOverride("separation", UiSpacing.Row);
-        var any = false;
+        Rows.ClearChildren(detach: true);
+        Rows.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
+        Rows.AddThemeConstantOverride("v_separation", UiSpacing.Row);
         foreach (var group in BuiltInSkills.Groups)
         {
-            // Skills the hero learned, plus ones an artifact adds.
             var skills = BuiltInSkills.SkillsOf(group.Id).Where(s => hero.SkillLevelOf(s.Id) > SkillLevel.None).ToList();
-            if (skills.Count == 0)
-            {
-                continue;
-            }
-
-            any = true;
             var points = skills.Sum(s => (int)hero.Skills.Level(s.Id));
-            Rows.AddChild(new Label { Text = $"{group.Name} {points}/{SkillGroup.Points}", ThemeTypeVariation = UiTheme.QuietLabel });
-            var row = new HFlowContainer();
-            row.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
-            row.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
             foreach (var skill in skills)
             {
-                row.AddChild(Tile(hero, skill));
+                var icon = Tile(hero, skill);
+                var cell = new HBoxContainer
+                {
+                    SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+                    TooltipText = $"{icon.TooltipText}\n{group.Name} {points}/{SkillGroup.Points}",
+                    MouseFilter = Control.MouseFilterEnum.Stop,
+                };
+                cell.AddThemeConstantOverride("separation", UiSpacing.Cell);
+                cell.AddChild(icon);
+                cell.AddChild(new Label
+                {
+                    Text = skill.Name,
+                    AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                    SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+                    MouseFilter = Control.MouseFilterEnum.Ignore,
+                });
+                Rows.AddChild(cell.WithInfo(detailed => InfoSheets.Skill(skill.Id, hero.SkillLevelOf(skill.Id), detailed, hero, hero.Skills.Level(skill.Id))));
             }
-
-            Rows.AddChild(row);
         }
 
-        if (!any)
+        while (Rows.GetChildCount() < 6)
         {
-            Rows.AddChild(new Label { Text = "No skills yet.", ThemeTypeVariation = UiTheme.QuietLabel });
+            Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, CellHeight), MouseFilter = Control.MouseFilterEnum.Ignore });
         }
     }
 

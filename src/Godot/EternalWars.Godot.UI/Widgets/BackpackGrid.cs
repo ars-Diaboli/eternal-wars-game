@@ -34,16 +34,25 @@ public partial class BackpackGrid : VBoxContainer
     private Func<ArtifactDefinition, string>? _details;
     private Func<BackpackPlace, DropMark>? _mark;
     private int _pageIndex;
+    private readonly ScrollContainer? _scroll;
 
     /// <param name="columns">Cells in a row (10 on the hero screen, 8 at small sizes).</param>
     /// <param name="rows">Rows on a page.</param>
     /// <param name="tile">A cell's side in pixels.</param>
-    public BackpackGrid(int columns = 10, int rows = 2, int tile = ArtifactTile.DefaultSize)
+    public BackpackGrid(int columns = 10, int rows = 2, int tile = ArtifactTile.DefaultSize, bool scrolling = false)
     {
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        header.AddChild(_count);
-        header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        var spacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+        if (scrolling)
+        {
+            AddChild(_count);
+        }
+        else
+        {
+            header.AddChild(_count);
+            header.AddChild(spacer);
+        }
         var sortIcon = UiIcons.Get(UiIcon.Sort); // a drop-down shows its chosen item's icon, so every item has it
         foreach (var sort in Sorts)
         {
@@ -76,6 +85,11 @@ public partial class BackpackGrid : VBoxContainer
         _previous.Pressed += () => Turn(-1);
         _next.Pressed += () => Turn(1);
         header.AddChild(_sort);
+        if (scrolling)
+        {
+            header.AddChild(spacer);
+        }
+
         if (UiIcons.Get(UiIcon.Filter) is { } funnel)
         {
             header.AddChild(new TextureRect { Texture = funnel, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Ignore });
@@ -85,23 +99,43 @@ public partial class BackpackGrid : VBoxContainer
         header.AddChild(_previous);
         header.AddChild(_page);
         header.AddChild(_next);
+        _previous.Visible = _page.Visible = _next.Visible = !scrolling;
         AddChild(header);
 
         _grid.Columns = columns;
         _grid.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
         _grid.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
-        _grid.GuiInput += Wheel;
-        _tiles = new ArtifactTile[columns * rows];
+        if (scrolling)
+        {
+            _scroll = new ScrollContainer
+            {
+                FollowFocus = true,
+                HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+                VerticalScrollMode = ScrollContainer.ScrollMode.ShowAlways,
+                SizeFlagsVertical = SizeFlags.ExpandFill,
+            };
+            _scroll.CustomMinimumSize = UiSizes.Width(columns * tile + (columns - 1) * UiSpacing.Cell + _scroll.GetVScrollBar().GetCombinedMinimumSize().X);
+            AddChild(_scroll);
+            _scroll.AddChild(_grid);
+        }
+        else
+        {
+            AddChild(_grid);
+            _grid.GuiInput += Wheel;
+        }
+
+        _tiles = new ArtifactTile[scrolling ? ArtifactSlots.BackpackSize : columns * rows];
         _places = new BackpackPlace[_tiles.Length];
         for (var i = 0; i < _tiles.Length; i++)
         {
             _tiles[i] = new ArtifactTile(tile);
-            _tiles[i].GuiInput += Wheel;
+            if (!scrolling)
+            {
+                _tiles[i].GuiInput += Wheel;
+            }
             _places[i] = new BackpackPlace(null, null);
             _grid.AddChild(_tiles[i]);
         }
-
-        AddChild(_grid);
     }
 
     /// <summary>The player changed the sort or the filter (the screen remembers them, HXS-9).</summary>
@@ -117,6 +151,10 @@ public partial class BackpackGrid : VBoxContainer
         set
         {
             _sort.Select(Array.IndexOf(Sorts, value));
+            if (_scroll is not null)
+            {
+                _scroll.ScrollVertical = 0;
+            }
             _pageIndex = 0;
             Refresh();
         }
@@ -129,6 +167,10 @@ public partial class BackpackGrid : VBoxContainer
         set
         {
             _filter.Select(value is { } kind ? Array.IndexOf(Kinds, kind) + 1 : 0);
+            if (_scroll is not null)
+            {
+                _scroll.ScrollVertical = 0;
+            }
             _pageIndex = 0;
             Refresh();
         }
@@ -156,7 +198,12 @@ public partial class BackpackGrid : VBoxContainer
     public void Show(GameState state, Hero hero, Func<ArtifactDefinition, string>? details = null)
     {
         _state = state ?? throw new ArgumentNullException(nameof(state));
-        _hero = hero ?? throw new ArgumentNullException(nameof(hero));
+        ArgumentNullException.ThrowIfNull(hero);
+        if (_scroll is not null && _hero?.Id != hero.Id)
+        {
+            _scroll.ScrollVertical = 0;
+        }
+        _hero = hero;
         _details = details;
         Refresh();
     }

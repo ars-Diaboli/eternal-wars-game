@@ -36,12 +36,12 @@ internal sealed class HeroGearSection : HeroSection
     private ArtifactInHand? _clicked;
 
     /// <param name="tile">The side of the doll's and the backpack's tiles: the exchange screen's are smaller.</param>
-    /// <param name="columns">The backpack's cells in a row (fewer on a narrow window).</param>
-    public HeroGearSection(IHeroSectionHost panel, int tile = ArtifactTile.DefaultSize, int columns = 10)
+    /// <param name="scrollingBackpack">Shows the scrolling backpack beside the paper doll.</param>
+    public HeroGearSection(IHeroSectionHost panel, int tile = ArtifactTile.DefaultSize, bool scrollingBackpack = false)
         : base(panel)
     {
         Doll = new PaperDoll(tile);
-        Backpack = new BackpackGrid(columns, tile: tile);
+        Backpack = new BackpackGrid(columns: scrollingBackpack ? 5 : 10, tile: tile, scrolling: scrollingBackpack);
         foreach (var (_, dollTile) in Doll.Places)
         {
             var on = dollTile;

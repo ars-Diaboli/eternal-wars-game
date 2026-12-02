@@ -17,7 +17,7 @@ public enum HeroKey
 
 /// <summary>
 /// The hero screen's keys (ADR-407): Escape drops what is picked, else closes; H closes (it opened the screen); [ and ] step through the
-/// player's heroes; Ctrl + Tab walks the tabs (Skills, Spells, Biography); the Menu key (the controller's X) lists the focused stack's or
+/// player's heroes; Ctrl + Tab toggles the spell book; the Menu key (the controller's X) lists the focused stack's or
 /// artifact's actions (ADR-460). Delete (dismissing the picked stack) is the action strip's, and
 /// the arrows, Tab and Enter are the focus order's. The controller has B for Escape and the shoulder buttons for [ and ]. They are input
 /// actions the game app adds to its input map (<see cref="AddToInputMap"/>), so they can be rebound later; each button that has a key shows
@@ -33,7 +33,7 @@ public static class HeroScreenKeys
             [HeroKey.Close] = ("hero_close", Key.H, false, "Close"),
             [HeroKey.PreviousHero] = ("hero_previous", Key.Bracketleft, false, "Previous hero"),
             [HeroKey.NextHero] = ("hero_next", Key.Bracketright, false, "Next hero"),
-            [HeroKey.NextTab] = ("hero_next_tab", Key.Tab, true, "Next tab"),
+            [HeroKey.NextTab] = ("hero_next_tab", Key.Tab, true, "Spell book"),
             [HeroKey.ActionMenu] = ("hero_action_menu", Key.Menu, false, "Actions"),
         };
 

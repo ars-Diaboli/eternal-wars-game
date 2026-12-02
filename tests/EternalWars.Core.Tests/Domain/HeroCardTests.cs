@@ -11,6 +11,28 @@ namespace EternalWars.Core.Tests.Domain;
 public class HeroCardTests
 {
     [Fact]
+    public void PortraitSelectionSwitchesBetweenTheCurrentPlayersHeroes()
+    {
+        var state = Create("A.C.B");
+        Start(state);
+
+        Assert.True(HeroCard.CanSwitchTo(state, A, C));
+        Assert.True(HeroCard.CanSwitchTo(state, C, A));
+        Assert.False(HeroCard.CanSwitchTo(state, A, A));
+        Assert.False(HeroCard.CanSwitchTo(state, A, B));
+    }
+
+    [Fact]
+    public void ARemovedHeroCannotBeSelectedFromAStalePortrait()
+    {
+        var state = Create("A.C.B");
+        Start(state);
+        state.RemoveHero(state.GetHero(C));
+
+        Assert.False(HeroCard.CanSwitchTo(state, A, C));
+    }
+
+    [Fact]
     public void TheCard_ShowsTheStatsWithBonuses_TheBars_AndSevenSlots()
     {
         var state = Create("A...................", "...................B");
