@@ -76,6 +76,32 @@ public partial class ArmyActionStrip : HFlowContainer
         CustomMinimumSize = new Vector2((columns * width) + ((columns - 1) * Math.Max(GetThemeConstant("h_separation"), 12)), 0);
     }
 
+    /// <summary>
+    /// The action list of the stack in <paramref name="at"/> (the Menu key, the controller's X; ADR-460): the stack is picked, then each button
+    /// the strip shows for it, greyed with its reason, and the stack's information. Empty for an empty slot.
+    /// </summary>
+    public IReadOnlyList<MenuAction> Actions(ArmySlot at)
+    {
+        if (_group.ArmyAt(at.Army)?[at.Slot] is null)
+        {
+            return [];
+        }
+
+        _group.Picked = at; // the strip greys its buttons for it
+        Refresh();
+        var actions = Buttons.Where(b => b.Visible)
+            .Select(b => new MenuAction(b.Text, b.Disabled ? b.TooltipText : null, () => b.EmitSignal(BaseButton.SignalName.Pressed)))
+            .ToList();
+        actions.Add(new MenuAction("Information", null, () =>
+        {
+            if (Hud.InfoWindow.Current is { } window && _group.Info(at, window.Detailed) is { } sheet)
+            {
+                window.Open(sheet);
+            }
+        }));
+        return actions;
+    }
+
     /// <summary>The strip's buttons, for a window's focus order.</summary>
     public IReadOnlyList<Button> Buttons => [_split, _one, _spread, _singles, _gather, _send, _sendKind, _dismiss];
 

@@ -94,12 +94,6 @@ public static class LaunchArguments
     /// <summary>The fill of <c>--ui-sample=&lt;fill&gt;</c>; null without one.</summary>
     public static string? UiSampleFill => Value("--ui-sample=");
 
-    /// <summary>
-    /// <c>--hero-screen=old</c>: the old hero and exchange screens in place of ADR-407's, until they are retired (the smoke scenarios written
-    /// for their buttons).
-    /// </summary>
-    public static bool OldHeroScreen => Value("--hero-screen=") == "old";
-
     /// <summary>Scripted input for smoke tests (<see cref="Controls.AutoInput"/>).</summary>
     public static string? AutoInput => Value("--autoinput=");
 

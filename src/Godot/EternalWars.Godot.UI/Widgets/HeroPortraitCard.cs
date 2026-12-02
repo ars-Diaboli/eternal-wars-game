@@ -2,6 +2,7 @@ using System.Globalization;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Info;
 using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI.Hud;
 using Godot;
@@ -9,17 +10,27 @@ using Godot;
 namespace EternalWars.Godot.UI.Widgets;
 
 /// <summary>
-/// A hero's portrait card (ADR-407) for the hero and exchange screens: the portrait framed in the owner's colour (the lettered placeholder while
-/// it has none); the four primary stats as icon and number; three thin bars with their numbers, experience gold, mana blue and movement left
-/// today green, as on the map's hero card (ADR-309); morale, luck and scouting with signed values; and, while level-ups wait, a line with Open.
-/// Each number's tooltip lists where it comes from (<see cref="HeroStatSources"/>). The hero screen's card is large; the exchange screen's
-/// (<c>compact</c>) is a smaller portrait with the name, the stats in one row and the bars beside it; it has no Open, as the exchange is the
-/// question that waits, and <see cref="Mirror"/> puts its portrait on the right for the exchange's right-hand hero.
+/// A hero's portrait card (ADR-407) for the hero and exchange screens. Each number's tooltip lists where it comes from (<see cref="HeroStatSources"/>).
+/// <list type="bullet">
+/// <item>The hero screen's card (ADR-461): the portrait framed in the owner's colour (the lettered placeholder while it has none), beside it the
+/// preferred creature's portrait and the specialty with its icon; the four primary stats as icons in a row with their values under them, morale,
+/// luck and scouting in a second row alike; the experience, mana and movement bars, each after its icon with its numbers inside it
+/// ("0/1000"); and, while level-ups wait, a line with Open.</item>
+/// <item>The exchange screen's (<c>compact</c>): a smaller portrait with the name, the stats in one row (icon and number), the same bars and morale,
+/// luck and scouting; it has no Open, as the exchange is the question that waits, and <see cref="Mirror"/> puts its portrait on the right for the
+/// exchange's right-hand hero.</item>
+/// </list>
 /// </summary>
 public partial class HeroPortraitCard : BoxContainer
 {
     private const int LargePortrait = 160;
     private const int SmallPortrait = 84;
+    private const int LargeStatIcon = 36;
+    private const int BarIcon = 24;
+    private const int CreatureSize = 64;
+
+    /// <summary>The Scouting skill, whose icon stands for the scouting radius.</summary>
+    private const string ScoutingIcon = "pathfinding.scouting";
 
     private readonly bool _compact;
     private readonly PanelContainer _frame = new();
@@ -31,9 +42,10 @@ public partial class HeroPortraitCard : BoxContainer
     };
 
     private readonly Label? _name; // the compact card's: the hero screen's title names the hero
+    private readonly VBoxContainer? _beside; // the hero screen's: the preferred creature and the specialty beside the portrait
     private readonly BoxContainer _stats = new();
-    private readonly GridContainer _bars = new() { Columns = 3 };
-    private readonly HFlowContainer _spirits = new();
+    private readonly BoxContainer _spirits = new();
+    private readonly GridContainer _bars = new() { Columns = 2 };
     private readonly HBoxContainer _levelUps = new();
     private readonly Label _levelUpText = new();
     private readonly Button _open = new Button { Text = "Open", TooltipText = "Choose the skills of the levels gained" }.WithIcon(UiIcon.LevelUpOpen, keepText: true);
@@ -46,16 +58,15 @@ public partial class HeroPortraitCard : BoxContainer
         Vertical = !compact;
         AddThemeConstantOverride("separation", UiSpacing.Gap);
         var side = compact ? SmallPortrait : LargePortrait;
-        _portrait.CustomMinimumSize = new Vector2(side, side);
+        _portrait.CustomMinimumSize = UiSizes.Square(side);
         _frame.AddChild(_portrait);
         _frame.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         _frame.SizeFlagsVertical = SizeFlags.ShrinkBegin;
 
-        _stats.Vertical = !compact; // a column beside the large portrait, a row in the compact card
         _stats.AddThemeConstantOverride("separation", compact ? UiSpacing.Gap : UiSpacing.Cell);
-        _spirits.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
-
+        _spirits.AddThemeConstantOverride("separation", compact ? UiSpacing.Gap : UiSpacing.Cell);
         _bars.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
+        _bars.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         _open.Pressed += () =>
         {
             if (_hero is { } hero)
@@ -84,15 +95,21 @@ public partial class HeroPortraitCard : BoxContainer
         }
         else
         {
-            // [portrait] beside the stats in a column; the bars, morale, luck and scouting, and the level-ups under them.
+            // [portrait] beside the preferred creature and the specialty; the two rows of stats, the bars and the level-ups under them.
             var top = new HBoxContainer();
             top.AddThemeConstantOverride("separation", UiSpacing.Gap);
             top.AddChild(_frame);
-            _stats.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            top.AddChild(_stats);
+            _beside = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            _beside.AddThemeConstantOverride("separation", UiSpacing.Cell);
+            top.AddChild(_beside);
             AddChild(top);
+            foreach (var row in new[] { _stats, _spirits })
+            {
+                row.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+                AddChild(row);
+            }
+
             AddChild(_bars);
-            AddChild(_spirits);
             AddChild(_levelUps);
         }
     }
@@ -126,47 +143,154 @@ public partial class HeroPortraitCard : BoxContainer
             _name.Text = $"{hero.Name}, {hero.Class} {hero.Level}";
         }
 
+        if (_beside is not null)
+        {
+            ShowBeside(state, hero);
+        }
+
         Clear(_stats);
         _stats.AddChild(Stat(state, hero, HeroStat.Attack, HeroStatIcon.Attack, "Attack", hero.TotalAttack.ToString(CultureInfo.InvariantCulture)));
         _stats.AddChild(Stat(state, hero, HeroStat.Defense, HeroStatIcon.Defense, "Defense", hero.TotalDefense.ToString(CultureInfo.InvariantCulture)));
         _stats.AddChild(Stat(state, hero, HeroStat.SpellPower, HeroStatIcon.SpellPower, "Spell Power", hero.TotalSpellPower.ToString(CultureInfo.InvariantCulture)));
         _stats.AddChild(Stat(state, hero, HeroStat.Knowledge, HeroStatIcon.Knowledge, "Knowledge", hero.TotalKnowledge.ToString(CultureInfo.InvariantCulture)));
+
         Clear(_bars);
-        var experience = HeroCard.ExperienceOf(hero);
-        Bar("XP", GaugeBar.Experience, experience, Number(hero.Experience),
+        var next = HeroCard.ExperienceToNext(hero);
+        Bar(HeroStatIcon.Experience, "XP", GaugeBar.Experience, next ?? new Gauge(1, 1),
+            next is { } gauge ? $"{Number(gauge.Value)}/{Number(gauge.Max)}" : Number(hero.Experience),
             hero.PendingLevelUps > 0 ? $"Experience {Number(hero.Experience)}: level-ups wait"
-            : ExperienceTable.For(hero.Level + 1) <= ExperienceTable.For(hero.Level) ? $"Experience {Number(hero.Experience)}: the highest level"
-            : $"Experience {Number(hero.Experience)}: {Number(experience.Max - experience.Value)} to level {hero.Level + 1}");
-        Bar("Mana", GaugeBar.Mana, new Gauge(hero.Mana, hero.MaxMana), $"{hero.Mana}/{hero.MaxMana}", $"Mana {hero.Mana} of {hero.MaxMana}");
-        Bar("Move", GaugeBar.Movement, new Gauge(hero.MovementPoints, hero.MaxMovementPoints), $"{Number(hero.MovementPoints)}/{Number(hero.MaxMovementPoints)}",
+            : next is { } to ? $"Experience {Number(hero.Experience)}: {Number(to.Max - to.Value)} to level {hero.Level + 1}"
+            : $"Experience {Number(hero.Experience)}: the highest level");
+        Bar(HeroStatIcon.Mana, "Mana", GaugeBar.Mana, new Gauge(hero.Mana, hero.MaxMana), $"{hero.Mana}/{hero.MaxMana}", $"Mana {hero.Mana} of {hero.MaxMana}");
+        Bar(HeroStatIcon.Movement, "Move", GaugeBar.Movement, new Gauge(hero.MovementPoints, hero.MaxMovementPoints),
+            $"{Number(hero.MovementPoints)}/{Number(hero.MaxMovementPoints)}",
             $"Movement left today {Number(hero.MovementPoints)} of {Number(hero.MaxMovementPoints)}\n{Sources(state, hero, HeroStat.Movement, "A day's movement")}");
 
         Clear(_spirits);
         _spirits.AddChild(Stat(state, hero, HeroStat.Morale, HeroStatIcon.Morale, "Morale", HeroCard.Signed(hero.TotalMorale)));
         _spirits.AddChild(Stat(state, hero, HeroStat.Luck, HeroStatIcon.Luck, "Luck", HeroCard.Signed(hero.TotalLuck)));
-        // Scouting with the Scouting skill's icon (it has no stat icon of its own); the word where the icon is missing.
-        var radius = new Label { Text = hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture), VerticalAlignment = VerticalAlignment.Center };
-        var scouting = HeroIcons.Skill(ScoutingIcon, HeroIcons.StatSize) is null
-            ? new Label { Text = $"Scouting {hero.ScoutingRadius}" }
-            : HeroIcons.WithSkillIcon(ScoutingIcon, radius, HeroIcons.StatSize);
-        scouting.MouseFilter = MouseFilterEnum.Pass;
-        scouting.TooltipText = Sources(state, hero, HeroStat.Scouting, "Scouting");
-        _spirits.AddChild(scouting);
+        _spirits.AddChild(Scouting(state, hero));
 
         _levelUps.Visible = hero.PendingLevelUps > 0;
         _levelUpText.Text = hero.PendingLevelUps == 1 ? "A level-up waits" : $"{hero.PendingLevelUps} level-ups wait";
     }
 
-    /// <summary>The Scouting skill, whose icon stands for the scouting radius.</summary>
-    private const string ScoutingIcon = "pathfinding.scouting";
-
-    /// <summary>A stat's icon and number, its tooltip the stat's sources.</summary>
-    private static Control Stat(GameState state, Hero hero, HeroStat stat, HeroStatIcon icon, string name, string value)
+    /// <summary>
+    /// Beside the large portrait: the preferred creature's portrait (its line's battle bonus in the tooltip, its information on a right click)
+    /// and the specialty's icon with what it does (ADR-461).
+    /// </summary>
+    private void ShowBeside(GameState state, Hero hero)
     {
-        var badge = HeroIcons.StatBadge(icon, name, value);
-        badge.MouseFilter = MouseFilterEnum.Pass;
-        badge.TooltipText = Sources(state, hero, stat, name);
-        return badge;
+        Clear(_beside!);
+        if (HeroCard.Preferred(state, hero) is { } preferred)
+        {
+            var name = state.Creatures.Get(preferred.Creature).Name;
+            var tile = new PanelContainer
+            {
+                CustomMinimumSize = UiSizes.Square(CreatureSize + 8),
+                SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
+                MouseFilter = MouseFilterEnum.Stop,
+                TooltipText = preferred.Text,
+            };
+            tile.SetMeta(Shared.Controls.AutoInput.LabelMeta, $"Preferred {name}");
+            tile.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));
+            tile.AddChild(CreatureIcons.Get(preferred.Creature.Value, CreatureSize) is { } portrait
+                ? new TextureRect { Texture = portrait, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Pass }
+                : new Label
+                {
+                    Text = name, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Pass,
+                });
+            var creature = preferred.Creature;
+            _beside!.AddChild(tile.WithInfo(detailed => InfoSheets.Creature(state, creature, detailed)));
+        }
+
+        if (hero.Specialty is not { } specialty)
+        {
+            return;
+        }
+
+        var text = specialty.Describe(state.Spells);
+        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop, TooltipText = $"Specialty: {text}" };
+        row.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        if (HeroIcons.Specialty(specialty, HeroIcons.SkillSize) is { } icon)
+        {
+            row.AddChild(new TextureRect
+            {
+                Texture = icon,
+                StretchMode = TextureRect.StretchModeEnum.KeepCentered,
+                CustomMinimumSize = UiSizes.Square(HeroIcons.SkillSize),
+                SizeFlagsVertical = SizeFlags.ShrinkBegin,
+                MouseFilter = MouseFilterEnum.Pass,
+            });
+        }
+
+        row.AddChild(new Label
+        {
+            Text = text,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            MouseFilter = MouseFilterEnum.Pass,
+        });
+        _beside!.AddChild(row);
+    }
+
+    /// <summary>
+    /// A stat's icon and number, its tooltip the stat's sources: on the hero screen's card the icon above the number (ADR-461), on the compact
+    /// card the number after it.
+    /// </summary>
+    private Control Stat(GameState state, Hero hero, HeroStat stat, HeroStatIcon icon, string name, string value)
+    {
+        var tooltip = Sources(state, hero, stat, name);
+        if (_compact)
+        {
+            var badge = HeroIcons.StatBadge(icon, name, value);
+            badge.MouseFilter = MouseFilterEnum.Pass;
+            badge.TooltipText = tooltip;
+            return badge;
+        }
+
+        return Upright(HeroIcons.Stat(icon, LargeStatIcon), name, value, tooltip);
+    }
+
+    /// <summary>The scouting radius with the Scouting skill's icon (it has no stat icon of its own); the word where the icon is missing.</summary>
+    private Control Scouting(GameState state, Hero hero)
+    {
+        var value = hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture);
+        var tooltip = Sources(state, hero, HeroStat.Scouting, "Scouting");
+        if (!_compact)
+        {
+            return Upright(HeroIcons.Skill(ScoutingIcon, LargeStatIcon), "Scouting", value, tooltip);
+        }
+
+        var radius = new Label { Text = value, VerticalAlignment = VerticalAlignment.Center };
+        var scouting = HeroIcons.Skill(ScoutingIcon, HeroIcons.StatSize) is null
+            ? new Label { Text = $"Scouting {value}" }
+            : HeroIcons.WithSkillIcon(ScoutingIcon, radius, HeroIcons.StatSize);
+        scouting.MouseFilter = MouseFilterEnum.Pass;
+        scouting.TooltipText = tooltip;
+        return scouting;
+    }
+
+    /// <summary>The hero screen's stat: its icon (the name where it is missing) over its value, both centred, sharing the row's width.</summary>
+    private static Control Upright(Texture2D? icon, string name, string value, string tooltip)
+    {
+        var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Stop, TooltipText = tooltip };
+        column.AddThemeConstantOverride("separation", 2);
+        column.SetMeta(Shared.Controls.AutoInput.LabelMeta, name);
+        column.AddChild(icon is null
+            ? new Label { Text = name, HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = UiTheme.QuietLabel, MouseFilter = MouseFilterEnum.Pass }
+            : new TextureRect
+            {
+                Texture = icon,
+                StretchMode = TextureRect.StretchModeEnum.KeepCentered,
+                CustomMinimumSize = UiSizes.Square(LargeStatIcon),
+                MouseFilter = MouseFilterEnum.Pass,
+            });
+        var number = new Label { Text = value, HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Pass };
+        number.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
+        column.AddChild(number);
+        return column;
     }
 
     /// <summary>"Attack 12" then a line per source: "2 Base", "+3 Levels and visits", "+2 Helm of …".</summary>
@@ -178,29 +302,53 @@ public partial class HeroPortraitCard : BoxContainer
         return string.Join('\n', text);
     }
 
-    /// <summary>A bar's row: its name, the bar lying, filled from the left, and its number.</summary>
-    private void Bar(string name, Color colour, Gauge gauge, string number, string tooltip)
+    /// <summary>
+    /// A bar's row (ADR-461): its icon (its short name where the icon is missing), then the bar lying, filled from the left, with its numbers
+    /// inside it ("0/1000").
+    /// </summary>
+    private void Bar(HeroStatIcon icon, string name, Color colour, Gauge gauge, string number, string tooltip)
     {
-        var caption = new Label { Text = name, ThemeTypeVariation = UiTheme.QuietLabel, MouseFilter = MouseFilterEnum.Pass, TooltipText = tooltip };
-        var bar = new GaugeBar
+        var size = _compact ? HeroIcons.StatSize - 6 : BarIcon;
+        _bars.AddChild(HeroIcons.Stat(icon, size) is { } texture
+            ? new TextureRect
+            {
+                Texture = texture,
+                StretchMode = TextureRect.StretchModeEnum.KeepCentered,
+                CustomMinimumSize = UiSizes.Square(size),
+                MouseFilter = MouseFilterEnum.Pass,
+                TooltipText = tooltip,
+            }
+            : new Label { Text = name, ThemeTypeVariation = UiTheme.QuietLabel, MouseFilter = MouseFilterEnum.Pass, TooltipText = tooltip });
+
+        // The bar and its numbers stacked in one box: the numbers centred over the fill, outlined so they read on it.
+        var box = new MarginContainer
         {
-            Colour = colour,
-            Upright = false,
-            Gauge = gauge,
-            CustomMinimumSize = UiSizes.Size(_compact ? 90 : 140, 8),
+            CustomMinimumSize = UiSizes.Size(_compact ? 90 : 140, _compact ? 18 : 26),
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
             MouseFilter = MouseFilterEnum.Pass,
             TooltipText = tooltip,
         };
-        var value = new Label { Text = number, MouseFilter = MouseFilterEnum.Pass, TooltipText = tooltip };
-        _bars.AddChild(caption);
-        _bars.AddChild(bar);
-        _bars.AddChild(value);
+        box.AddChild(new GaugeBar { Colour = colour, Upright = false, Gauge = gauge, MouseFilter = MouseFilterEnum.Ignore });
+        var value = new Label
+        {
+            Text = number,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        if (_compact)
+        {
+            value.AddThemeFontSizeOverride("font_size", UiFonts.SmallSize);
+        }
+
+        SlotOverlay.Outline(value);
+        box.AddChild(value);
+        _bars.AddChild(box);
     }
 
     /// <summary>A number with a thin space between thousands: "41 200".</summary>
-    private static string Number(int value) => value.ToString("#,0", CultureInfo.InvariantCulture).Replace(",", " ", StringComparison.Ordinal);
+    private static string Number(int value) => value.ToString("#,0", CultureInfo.InvariantCulture).Replace(",", " ", StringComparison.Ordinal);
 
     private static void Clear(Node node)
     {

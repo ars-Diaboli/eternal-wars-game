@@ -24,11 +24,11 @@ public static class ArtifactSlots
     /// <summary>The backpack holds this many unworn artifacts.</summary>
     public const int BackpackSize = 50;
 
-    /// <summary>How many artifacts of a kind a hero wears: two rings, three miscellaneous, one of the rest.</summary>
+    /// <summary>How many artifacts of a kind a hero wears: two rings, four miscellaneous (ADR-461), one of the rest.</summary>
     public static int Capacity(ArtifactSlot slot) => slot switch
     {
         ArtifactSlot.Ring => 2,
-        ArtifactSlot.Misc => 3,
+        ArtifactSlot.Misc => 4,
         _ => 1,
     };
 

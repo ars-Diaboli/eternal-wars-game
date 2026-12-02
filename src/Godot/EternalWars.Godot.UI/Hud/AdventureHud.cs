@@ -88,8 +88,8 @@ public partial class AdventureHud : CanvasLayer
     /// <summary>The town screen (ADR-246, ADR-296); today's <see cref="TownPanel"/> stays in the 2D harness as a tool (TOWN-16).</summary>
     public TownScreen.TownScreenPanel TownScreen => _screens.TownScreen;
 
-    /// <summary>The hero screen (ADR-407); the old one with <c>--hero-screen=old</c>.</summary>
-    public HeroScreen.IHeroScreen HeroScreen => _screens.HeroScreen;
+    /// <summary>The hero screen (ADR-407).</summary>
+    public HeroScreenPanel HeroScreen => _screens.HeroScreen;
 
     public KingdomOverviewPanel KingdomScreen => _screens.KingdomScreen;
 

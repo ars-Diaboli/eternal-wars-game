@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -14,12 +15,12 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// <summary>
 /// The new hero screen's war machines (ADR-407): one slot per machine a hero can own (ADR-056: its town's offensive machine, the healing tent and
 /// the ammo cart), each the machine's icon (its initials until drawn), dim while the hero has none. On the exchange screen (<see cref="Across"/>)
-/// an owned machine the other hero lacks has a hover badge that gives it across (<see cref="GiveWarMachineCommand"/>), and the slots stand in a
-/// column (<c>vertical</c>).
+/// an owned machine the other hero lacks has a hover badge that gives it across (<see cref="GiveWarMachineCommand"/>). The slots stand in a column
+/// (<c>vertical</c>) on both screens; the hero screen's show the machines in colour whatever the icons' look (<c>coloured</c>, ADR-461).
 /// </summary>
-internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertical = false) : HeroSection(panel)
+internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertical = false, bool coloured = false, int slotSize = ArtifactTile.DefaultSize)
+    : HeroSection(panel)
 {
-    private const int SlotSize = ArtifactTile.DefaultSize;
 
     public BoxContainer Row { get; } = new() { Vertical = vertical };
 
@@ -40,14 +41,14 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
             var owned = hero.WarMachines.Contains(slot);
             var frame = new PanelContainer
             {
-                CustomMinimumSize = new Vector2(SlotSize, SlotSize),
+                CustomMinimumSize = UiSizes.Square(slotSize),
                 MouseFilter = Control.MouseFilterEnum.Stop,
                 TooltipText = owned ? name : $"{name}: none" + (slot == WarMachineSlot.Offensive ? "" : " (a blacksmith sells one)"),
                 Modulate = owned ? Colors.White : UiTheme.DimmedMissing,
             };
             frame.SetMeta(AutoInput.LabelMeta, owned ? name : $"{name}: —");
             frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));
-            frame.AddChild(HeroIcons.Machine(state, hero, slot, SlotSize - 8) is { } texture
+            frame.AddChild(HeroIcons.Machine(state, hero, slot, slotSize - 8, coloured ? IconStyle.Coloured : null) is { } texture
                 ? new TextureRect
                 {
                     Texture = texture,

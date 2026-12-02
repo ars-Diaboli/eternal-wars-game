@@ -268,9 +268,14 @@ public partial class ArmyBar : HBoxContainer
 
     private const int PortraitSize = 60;
 
+    /// <summary>The creatures' portraits in slots that grow (<see cref="FillWidth"/>): loaded large, so they stay sharp.</summary>
+    private const int LargePortraitSize = 160;
+
     private readonly ArmyBarGroup _group;
     private readonly object _army;
     private readonly Button _hero = new() { ThemeTypeVariation = UiTheme.SlotButton, CustomMinimumSize = SlotSize, ClipContents = true };
+    private readonly VSeparator _heroSeparator = new();
+    private bool _fillWidth;
     private string? _heroName;
     private readonly Button[] _slots = new Button[Army.SlotCount];
     private readonly Control?[] _sendBadges = new Control?[Army.SlotCount];
@@ -295,7 +300,7 @@ public partial class ArmyBar : HBoxContainer
         AddChild(_hero);
         _hero.SetDragForwarding(Callable.From<Vector2, Variant>(_ => HeroDrag()), Callable.From<Vector2, Variant, bool>(CanDropHero),
             Callable.From<Vector2, Variant>(DropHero));
-        AddChild(new VSeparator());
+        AddChild(_heroSeparator);
         for (var slot = 0; slot < Army.SlotCount; slot++)
         {
             var at = new ArmySlot(army, slot);
@@ -310,6 +315,7 @@ public partial class ArmyBar : HBoxContainer
             button.WithFocusInfo(detailed => _shown?[index] is null ? null : _group.Info(at, detailed)); // the controller's Y (ADR-460)
             button.MouseEntered += () => ShowSendBadge(index, true);
             button.MouseExited += () => ShowSendBadge(index, false);
+            button.Resized += () => KeepSquare(button);
             _slots[slot] = button;
             AddChild(button);
         }
@@ -317,6 +323,41 @@ public partial class ArmyBar : HBoxContainer
 
     /// <summary>The bar's army key.</summary>
     public object ArmyKey => _army;
+
+    /// <summary>
+    /// Whether the row starts with the hero's portrait (the town and exchange screens, where it is dragged to swap the heroes); the hero screen's
+    /// row has none, its portrait being the screen's (ADR-461).
+    /// </summary>
+    public bool ShowsHero
+    {
+        get => _hero.Visible;
+        set
+        {
+            _hero.Visible = value;
+            _heroSeparator.Visible = value;
+        }
+    }
+
+    /// <summary>
+    /// The slots share the row's width and stay square, the creatures' portraits filling them (the hero screen's army, ADR-461); else each slot
+    /// is <see cref="SlotSize"/>. Set it before the first <see cref="Show"/>.
+    /// </summary>
+    public bool FillWidth
+    {
+        get => _fillWidth;
+        set
+        {
+            _fillWidth = value;
+            foreach (var slot in _slots)
+            {
+                slot.SizeFlagsHorizontal = value ? SizeFlags.ExpandFill : SizeFlags.Fill;
+                KeepSquare(slot);
+            }
+        }
+    }
+
+    /// <summary>The portraits' size: larger in growing slots.</summary>
+    private int SlotPortraitSize => _fillWidth ? LargePortraitSize : PortraitSize;
 
     /// <summary>The slot buttons, for a window's focus order.</summary>
     public IReadOnlyList<Button> Slots => _slots;
@@ -360,6 +401,21 @@ public partial class ArmyBar : HBoxContainer
         _group.NotifyShown();
     }
 
+    /// <summary>A growing slot as tall as it is wide (its width is the row's share; its height never changes that).</summary>
+    private void KeepSquare(Button slot)
+    {
+        if (!_fillWidth)
+        {
+            return;
+        }
+
+        var height = Math.Max(SlotSize.Y, Mathf.Floor(slot.Size.X));
+        if (!Mathf.IsEqualApprox(slot.CustomMinimumSize.Y, height))
+        {
+            slot.CustomMinimumSize = new Vector2(SlotSize.X, height);
+        }
+    }
+
     private void ShowSlot(Button button, ArmySlot at, CreatureStack? stack)
     {
         button.ClearChildren();
@@ -378,7 +434,7 @@ public partial class ArmyBar : HBoxContainer
         var other = _group.Other?.Invoke(_army);
         button.SetMeta(AutoInput.LabelMeta, $"{stack.Count}\n{name}"); // the scripts' label, as the slots always had
         button.TooltipText = $"{stack.Count} {name}\n{Gestures(name, other)}";
-        if (CreatureIcons.Get(stack.Creature.Value, PortraitSize) is { } portrait)
+        if (CreatureIcons.Get(stack.Creature.Value, SlotPortraitSize) is { } portrait)
         {
             button.Icon = portrait;
             button.IconAlignment = HorizontalAlignment.Center;

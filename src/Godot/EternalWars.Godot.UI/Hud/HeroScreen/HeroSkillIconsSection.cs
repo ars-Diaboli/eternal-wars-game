@@ -11,8 +11,8 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
 /// The new hero screen's skills tab (ADR-407): per group its points ("Might 4/10") and its skills as icons, each with its level as pips, a level an
-/// artifact adds in another colour; the full text in the tooltip and the information window (a right click). The specialty follows, with its
-/// skill's, spell's or resource's icon.
+/// artifact adds in another colour; the full text in the tooltip and the information window (a right click). The specialty is the portrait
+/// card's (ADR-461).
 /// </summary>
 internal sealed class HeroSkillIconsSection(IHeroSectionHost panel) : HeroSection(panel)
 {
@@ -54,9 +54,6 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel) : HeroSectio
         {
             Rows.AddChild(new Label { Text = "No skills yet.", ThemeTypeVariation = UiTheme.QuietLabel });
         }
-
-        Rows.AddChild(new Label { Text = "Specialty", ThemeTypeVariation = UiTheme.QuietLabel });
-        Rows.AddChild(Specialty(hero));
     }
 
     /// <summary>A level-up or a box teaches skills; artifacts add to them.</summary>
@@ -90,51 +87,6 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel) : HeroSectio
         tile.AddChild(new SkillPips((int)learned, added, (int)skill.MaxLevel) { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter });
         return tile.WithInfo(detailed => InfoSheets.Skill(id, level, detailed, hero, learned));
     }
-
-    /// <summary>The specialty's icon (its skill's, spell's or resource's) and what it does.</summary>
-    private Control Specialty(Hero hero)
-    {
-        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Stop };
-        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        if (hero.Specialty is not { } specialty)
-        {
-            row.AddChild(new Label { Text = "None" });
-            return row;
-        }
-
-        if (SpecialtyIcon(specialty, HeroIcons.SkillSize) is { } icon)
-        {
-            row.AddChild(new TextureRect
-            {
-                Texture = icon,
-                StretchMode = TextureRect.StretchModeEnum.KeepCentered,
-                CustomMinimumSize = new Vector2(HeroIcons.SkillSize, HeroIcons.SkillSize),
-                MouseFilter = Control.MouseFilterEnum.Pass,
-            });
-        }
-
-        var text = specialty.Describe(State.Spells);
-        row.AddChild(new Label
-        {
-            Text = text,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            VerticalAlignment = VerticalAlignment.Center,
-            MouseFilter = Control.MouseFilterEnum.Pass,
-        });
-        row.TooltipText = $"Specialty: {text}";
-        return row;
-    }
-
-    /// <summary>The specialty's icon: its skill's, spell's or resource's; null for a creature's or one without art.</summary>
-    internal static Texture2D? SpecialtyIcon(HeroSpecialty specialty, int size) => specialty.Kind switch
-    {
-        SpecialtyKind.Skill => HeroIcons.Skill(specialty.Target, size),
-        SpecialtyKind.Spell => SpellIcons.Get(specialty.Target, size),
-        _ => Enum.TryParse<Core.Domain.Economy.ResourceType>(specialty.Target, ignoreCase: true, out var resource)
-            ? ResourceIcons.Get(resource, size)
-            : null,
-    };
 }
 
 /// <summary>A skill's level as pips: the learned levels bright, the levels artifacts add warm, the rest up to the skill's highest as rings.</summary>

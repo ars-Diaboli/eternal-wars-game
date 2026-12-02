@@ -218,9 +218,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   it and the rarity's corner mark (a dot, a diamond, a star, three leaves), so the colour is never the only cue; its tooltip names the
   artifact in the colour. Until the icons are drawn a tile shows the name's initials, and an empty place its slot's name; a place an
   assembled relic blocks shows the relic dimmed. While an artifact is moved, the places that take it are ringed and marked and the rest
-  dim. The paper doll is a dark, neutral figure with the twelve places on it; the backpack a paged grid with its count, a sort (slot,
-  tier, value, newest) and a filter by slot kind that change only the view. The hero and exchange screens' text buttons are written in
-  the rarity's colour until the tiles replace them.
+  dim. The paper doll is a dark, neutral figure with the twelve places on it and the four misc places in a column on its left; the
+  backpack a paged grid with its count, a sort (slot, tier, value, newest) and a filter by slot kind that change only the view.
 - **Spacing** (ADR-118, ADR-163): one set of margins and gaps for every panel:
   4 px between slots and the cells of a grid (army slots, paper doll, backpack), 6 between rows, 8 between controls side by side, 16
   above a section's heading (Army, Worn artifacts, Buildings, ...), 8 inside a panel, 16 inside a screen or window over the map, 8 from
@@ -346,6 +345,36 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
     resource stores and the queue. The town's crest opens the **governor list** (each hero with Stewardship and its discounts), the Undead
     Transformer's strip button its window.
 - The 2D harness keeps the earlier one-screen town panel as a tool (TOWN-16).
+
+<a id="hero-screen"></a>
+## Hero and exchange screens
+ADR-407, ADR-460, ADR-461; the plan: [hero-screen-plan.md](../papers/hero-screen-plan.md).
+- **Hero screen** (H, the hero card or the hero list): one page over the map, which scrolls only when the window is too small for it. Under
+  1,600 px of window width its tiles, backpack page and side columns are smaller.
+  - **Title row**: ◄ ► through the player's heroes ([ and ]), the crest, the name, class, faction and level (a click: the hero's
+    information), a strip of the player's heroes' small portraits (a click switches), **Dismiss hero** set apart (it asks first, naming
+    what is lost; greyed with the reason when refused) and ×.
+  - **Portrait card** (left): the portrait framed in the player's colour; beside it the preferred creature's portrait (its tooltip names
+    the creature, its upgrade and the battle bonus) and the specialty's icon with what it does. Under them Attack, Defense, Spell power and
+    Knowledge as icons in a row with the values under them, then morale, luck and scouting; each tooltip lists the value's sources.
+    Experience, mana and movement are icons before bars with "current/total" inside (experience out of what the next level needs). When
+    level-ups wait, a line with Open.
+  - **Paper doll** (centre): the figure with its places, the misc column on its left and the three war machines in colour in a column on
+    its right; under it each relic or set with its progress, Join / Take apart, and Take off all.
+  - **Tabs** (right; Ctrl + Tab): Skills (each group's points, its skills as icons with level pips), Spells (the spell book by school, and
+    the adventure spells as buttons that cast or aim) and Biography (only when the map gives one).
+  - **Bottom row**: the army with its action strip, and the backpack, each half the width; the army's seven slots fill their half, square.
+- **Exchange screen** (two own heroes meet, or the town's Exchange): two mirrored panels, the hero who moved on the left, each with the
+  compact card (stats, experience, mana and movement), the specialty and skills as small icons, the army row, the war machines, the doll
+  and the backpack on smaller tiles; between them the spine's give and swap buttons (Everything, Army, Machines, Artifacts), and in the
+  title row the action strip and Revert (Ctrl + Z).
+- **Refusals** go to the status bar; a button the rules refuse is greyed with the reason in its tooltip.
+- **Mirror**: the map's mirror runs the hero screen's columns and bottom row the other way; the exchange keeps the mover on the left.
+- **Controller and keyboard**: Tab and the arrows (the d-pad) move the focus, which a bright rim marks; Enter (A) acts on the focused
+  control (an artifact: put on or take off); Y opens the focused control's information window and closes it; X or the Menu key lists the
+  focused stack's or artifact's actions (the strip's buttons, put on or take off, give to the other hero, Information), a refused one
+  greyed with its reason; B or Escape closes.
+- The LAN chat hides while a town, hero or exchange screen is open.
 
 ## Information windows
 ADR-118, ADR-154, ADR-178, ADR-190. A right click opens the window of what is under the pointer: on the map a hero, a stack, a town, an object or the ground;

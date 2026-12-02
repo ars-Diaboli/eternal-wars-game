@@ -36,11 +36,12 @@ internal sealed class HeroGearSection : HeroSection
     private ArtifactInHand? _clicked;
 
     /// <param name="tile">The side of the doll's and the backpack's tiles: the exchange screen's are smaller.</param>
-    public HeroGearSection(IHeroSectionHost panel, int tile = ArtifactTile.DefaultSize)
+    /// <param name="columns">The backpack's cells in a row (fewer on a narrow window).</param>
+    public HeroGearSection(IHeroSectionHost panel, int tile = ArtifactTile.DefaultSize, int columns = 10)
         : base(panel)
     {
         Doll = new PaperDoll(tile);
-        Backpack = new BackpackGrid(tile: tile);
+        Backpack = new BackpackGrid(columns, tile: tile);
         foreach (var (_, dollTile) in Doll.Places)
         {
             var on = dollTile;
@@ -135,6 +136,46 @@ internal sealed class HeroGearSection : HeroSection
         ShowMarks(null);
         Partner?.ShowMarks(null);
         return true;
+    }
+
+    /// <summary>
+    /// The action list of a doll or backpack tile (the Menu key, the controller's X; ADR-460): put it on or take it off, give it to the
+    /// exchange's other hero, and its information. Empty for an empty tile or one that is not this section's.
+    /// </summary>
+    public IReadOnlyList<MenuAction> Actions(ArtifactTile tile)
+    {
+        var worn = Doll.Tiles.Contains(tile);
+        if ((!worn && !Backpack.Tiles.Contains(tile)) || Shown is not { } hero || Held(tile, worn) is not { } held)
+        {
+            return [];
+        }
+
+        var id = held.Item.Id;
+        var refusal = Waiting ? WaitingText
+            : worn ? (hero.Artifacts.BackpackFull ? "The backpack is full." : null)
+            : ArtifactWearPreview.Of(State, hero, id).Refusal;
+        var actions = new List<MenuAction> { new(worn ? "Take off" : "Put on", refusal, () => Drop(held.Item, toDoll: !worn)) };
+        if (Other is { } other)
+        {
+            var (from, to) = (hero.Id, other.Id);
+            actions.Add(new MenuAction($"Give to {other.Name}", Waiting ? WaitingText : null, () =>
+            {
+                Unpick();
+                Partner?.Unpick();
+                var preview = ArtifactWearPreview.Of(State, State.GetHero(to), id, fromOtherHero: true);
+                Run(new GiveArtifactCommand(State.CurrentPlayer.Id, from, id, to, worn, Wear: preview.CanWear && preview.TakesOff is null));
+            }));
+        }
+
+        actions.Add(new MenuAction("Information", null, () =>
+        {
+            if (InfoWindow.Current is { } window)
+            {
+                var rect = tile.GetGlobalRect();
+                window.Open(InfoSheets.Artifact(State, id, window.Detailed), new Vector2(rect.End.X, rect.GetCenter().Y));
+            }
+        }));
+        return actions;
     }
 
     /// <summary>A screen opens on another hero: nothing picked, the backpack unfiltered (its sort stays, HXS-9).</summary>

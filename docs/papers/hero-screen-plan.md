@@ -569,6 +569,26 @@ exchange screen.
    and opens the exchange with X: her army and axe go across, Ctrl + Z reverts both, Ctrl + ← gives her the garrison and Orrin's artifacts,
    and Escape goes back to the town.
 
+### Step 5: Check
+
+1. Every size, mirroring and high contrast. *Done* (ADR-460), but for high contrast: both pages scroll only when the window is too small,
+   and under 1,600 px of width the hero screen takes 56 px tiles, an 8 × 2 backpack and narrower side columns. The map's mirror runs the
+   hero screen's columns and bottom row the other way; the exchange keeps the mover on the left. The `*-screen-*` scenarios shoot both
+   screens at 1280 × 720 and 1920 × 1080 at 100 % and at 1920 × 1080 and 2560 × 1440 at 200 %, each mirrored. The game has no
+   high-contrast switch yet (only the map editor's preferences turn it on), so that shot waits for one.
+2. The controller. *Done*: Y opens and closes the focused control's information window; X (and the Menu key) lists the focused stack's
+   or artifact's actions, refused ones greyed with the reason; a focused slot or tile shows a bright rim. `game-hero-screen-controller`.
+   The LAN chat hides under the town, hero and exchange screens.
+3. A LAN exchange. The core's `LanGameTests` run the new exchange commands and the revert from a client; the two-process run in Godot is
+   still to do.
+4. The flag goes. *Done*: `HeroPanel`, `ExchangePanel`, the sections only they used and `--hero-screen` are gone; the smokes that used the
+   old screens run on the new ones.
+5. presentation.md, heroes.md and adventure-map.md. *Done*.
+6. The owner's notes on the new screen (ADR-461). *Done*: four misc slots, in a column left of the doll; the war machines in colour in a
+   column right of it (no machines section); the army and the backpack each half the bottom row, the army without the hero's frame and
+   its portraits filling the slots; no status line under the strip; the stats as icons over their values, morale, luck and scouting as
+   a second row; the bars' icons with "current/total" inside; the preferred creature and the specialty on the portrait card.
+
 ## Decisions
 
 The owner answered on 2026-11-28 (ADR-407): the recommendation everywhere except HXS-10, and one addition, HXS-13.

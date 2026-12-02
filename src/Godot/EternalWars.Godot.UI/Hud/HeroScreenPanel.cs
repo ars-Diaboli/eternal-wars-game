@@ -14,44 +14,52 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
-/// The hero screen (ADR-407), on one page that scrolls only when the window is too small for it (ADR-460); <see cref="HeroPanel"/> with <c>--hero-screen=old</c> until it is retired:
+/// The hero screen (ADR-407, ADR-461), on one page that scrolls only when the window is too small for it (ADR-460):
 /// <list type="bullet">
 /// <item>the title row: previous and next hero, the crest and the name (a click opens the hero's information window), the strip of the
 /// player's heroes (the shown one raised; a click switches), Dismiss hero (<see cref="HeroDismissSection"/>), close;</item>
-/// <item>three columns: the portrait card (<see cref="HeroPortraitCard"/>: stats, bars, morale, luck, scouting, waiting level-ups); the paper
-/// doll with the relics and sets under it; the tabs Skills (with the specialty), Spells (the book by school and the adventure spells) and
-/// Biography (when the map's author wrote one, ADR-257);</item>
-/// <item>the bottom row: the army with its action strip and the status line, the war machines, the backpack.</item>
+/// <item>three columns: the portrait card (<see cref="HeroPortraitCard"/>: the preferred creature and the specialty beside the portrait, the
+/// stats, morale, luck and scouting, the bars, waiting level-ups); the paper doll with its misc column on the left and the war machines upright
+/// on its right (in colour), the relics and sets under it; the tabs Skills, Spells (the book by school and the adventure spells) and Biography
+/// (when the map's author wrote one, ADR-257);</item>
+/// <item>the bottom row, in halves: the army (its slots filling the half) with its action strip, and the backpack.</item>
 /// </list>
+/// Refusals and notes go to the status bar (ADR-204).
 /// The parts are <see cref="HeroSection"/>s (ADR-223), each rebuilt alone on its own events; the screen rebuilds them all when it opens and when
 /// the turn passes or a hero leaves. The keys are <see cref="HeroScreenKeys"/>': Escape drops what is picked (an artifact, a stack), else closes
 /// the screen; H closes it; [ and ] step through the heroes; Ctrl + Tab walks the tabs. Tab walks the focus through the panels left to right
 /// and top to bottom (<see cref="FocusOrder"/>), the arrows to the nearest control that way, and Enter acts on the focused control (an
 /// artifact: put on or take off). The keys stay off while a question is open, a text field has the focus or a window covers the screen.
 /// </summary>
-public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSectionHost
+public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 {
     private const int StripPortrait = 36;
     private const int ShownPortrait = 48;
 
+    /// <summary>The doll's, the backpack's and the war machines' tiles on a wide window: larger than the exchange screen's (ADR-461).</summary>
+    private const int GearTile = 64;
+
+    /// <summary>Under this many pixels of UI width the gear takes the default tiles and the backpack 8 × 2, so the page fits 1280 × 720.</summary>
+    private const int NarrowWidth = 1600;
+
     private readonly HeroHeaderSection _header;
     private readonly HeroCardSection _card;
-    private readonly HeroGearSection _gear;
+    private HeroGearSection _gear = null!; // sized for the window when the screen is built
     private readonly HeroSkillIconsSection _skills;
     private readonly SpellSchoolsSection _spells;
     private readonly AdventureSpellsSection _adventure;
     private readonly HeroArmySection _army;
-    private readonly WarMachineSlotsSection _machines;
+    private WarMachineSlotsSection _machines = null!;
     private readonly HeroDismissSection _dismiss;
-    private readonly HeroSection[] _sections;
+    private HeroSection[] _sections = [];
     private readonly VBoxContainer _page = new();
     private readonly HBoxContainer _heroStrip = new();
     private readonly TabContainer _tabs = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private readonly Label _biography = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
     private HBoxContainer _columns = null!;
     private HBoxContainer _bottom = null!;
     private bool _mirrored;
+    private bool _narrow; // a window under NarrowWidth: smaller tiles and narrower side columns
     private GameSession _session = null!;
     private HeroId? _hero;
 
@@ -59,24 +67,28 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
     {
         _header = new HeroHeaderSection(this);
         _card = new HeroCardSection(this);
-        _gear = new HeroGearSection(this);
         _skills = new HeroSkillIconsSection(this);
         _spells = new SpellSchoolsSection(this);
         _adventure = new AdventureSpellsSection(this);
         _army = new HeroArmySection(this);
-        _machines = new WarMachineSlotsSection(this);
         _dismiss = new HeroDismissSection(this);
-        _sections = [_header, _card, _gear, _skills, _spells, _adventure, _army, _machines, _dismiss];
     }
 
     public event Action? Closed;
 
+    /// <summary>
+    /// An adventure spell that is aimed at a cell was picked for the hero (Dimension Door, Distant Vision, Eavesdrop, Town Portal from rank II):
+    /// the map's next click is its cell. The screen closes.
+    /// </summary>
     public event Action<HeroId, string>? AdventureSpellArmed;
 
+    /// <summary>Ledger of Ages III is open on the hero for the week: read it again (no cost).</summary>
     public event Action<HeroId>? LedgerReopened;
 
+    /// <summary>Eavesdrop III listens to a town for the week: show it again (no cost).</summary>
     public event Action<HeroId, MapObjectId>? EavesdropReopened;
 
+    /// <summary>The hero the screen shows, if it is open.</summary>
     public HeroId? CurrentHero => Visible ? _hero : null;
 
     /// <summary>
@@ -112,6 +124,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
             }
         }
     }
+
     /// <summary>Whether a window covers the screen (the ledger reopened over it, the game menu): its keys and focus are left alone.</summary>
     public Func<bool>? IsCovered { get; set; }
 
@@ -127,6 +140,11 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
     public void Bind(GameSession session)
     {
         _session = session;
+        _narrow = IsInsideTree() && GetViewportRect().Size.X < NarrowWidth;
+        var tile = _narrow ? ArtifactTile.DefaultSize : GearTile;
+        _gear = new HeroGearSection(this, tile, columns: _narrow ? 8 : 10);
+        _machines = new WarMachineSlotsSection(this, vertical: true, coloured: true, tile);
+        _sections = [_header, _card, _gear, _skills, _spells, _adventure, _army, _machines, _dismiss];
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         OffsetBottom = -StatusBar.Height; // the status bar stays in sight below (ADR-204)
         OffsetTop = ResourceTopBar.Height; // and the top bar above (ADR-309)
@@ -234,6 +252,10 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         {
             NextTab();
         }
+        else if (HeroScreenKeys.Pressed(@event, HeroKey.ActionMenu))
+        {
+            OpenActions();
+        }
         else
         {
             handled = false;
@@ -290,6 +312,23 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         }
     }
 
+    /// <summary>
+    /// The Menu key, the controller's X (ADR-460): the focused stack's actions (the action strip's) or the focused artifact's (put on or take
+    /// off, information) as a list under it.
+    /// </summary>
+    private void OpenActions()
+    {
+        switch (GetViewport().GuiGetFocusOwner())
+        {
+            case Button slot when _army.Bar.Slots.ToList().IndexOf(slot) is var index and >= 0:
+                ActionMenu.Open(slot, _army.Strip.Actions(new ArmySlot(_army.Bar.ArmyKey, index)));
+                break;
+            case ArtifactTile tile:
+                ActionMenu.Open(tile, _gear.Actions(tile));
+                break;
+        }
+    }
+
     /// <summary>Ctrl + Tab: the next tab that shows (Skills, Spells, Biography when the hero has one), round.</summary>
     private void NextTab()
     {
@@ -335,7 +374,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
 
     void IHeroSectionHost.ShowStatus(string text)
     {
-        _status.Text = text;
         if (Visible)
         {
             Announce?.Invoke(text); // a cleared line clears the bar too, so no picking hint or refusal outlives its moment; a hidden screen keeps off it
@@ -402,13 +440,18 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
 
         var card = Frame(_card.Card);
-        card.CustomMinimumSize = UiSizes.Width(380);
+        card.CustomMinimumSize = UiSizes.Width(_narrow ? 330 : 380);
         columns.AddChild(card);
 
+        // The figure with its misc column, and the war machines upright on its right (ADR-461).
         var doll = new VBoxContainer();
         doll.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        _gear.Doll.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        doll.AddChild(_gear.Doll);
+        var figure = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+        figure.AddThemeConstantOverride("separation", UiSpacing.Section);
+        figure.AddChild(_gear.Doll);
+        _machines.Row.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        figure.AddChild(_machines.Row);
+        doll.AddChild(figure);
         _gear.Relics.AddThemeConstantOverride("separation", UiSpacing.Cell);
         _gear.Relics.SizeFlagsHorizontal = SizeFlags.ShrinkCenter; // under the figure, as wide as a long relic's line
         _gear.Relics.CustomMinimumSize = UiSizes.Width(340);
@@ -429,7 +472,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         _tabs.AddChild(Scrolled("Biography", _biography));
         _tabs.GetTabBar().TooltipText = $"Skills, spells and biography ({HeroScreenKeys.Hint(HeroKey.NextTab)})";
         var right = Frame(_tabs);
-        right.CustomMinimumSize = UiSizes.Width(480);
+        right.CustomMinimumSize = UiSizes.Width(_narrow ? 340 : 480);
         columns.AddChild(right);
         return columns;
     }
@@ -442,7 +485,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         return scroll;
     }
 
-    /// <summary>The army with its strip and the status line, the war machines, the backpack.</summary>
+    /// <summary>The army with its strip, and the backpack: each half the row (ADR-461).</summary>
     private HBoxContainer BottomRow()
     {
         var row = new HBoxContainer();
@@ -451,21 +494,18 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         var army = new VBoxContainer();
         army.AddThemeConstantOverride("separation", UiSpacing.Cell);
         army.AddChild(Heading("Army"));
+        _army.Bar.ShowsHero = false; // the screen's portrait card is the hero's
+        _army.Bar.FillWidth = true;
+        _army.Bar.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         army.AddChild(_army.Bar);
         army.AddChild(_army.Strip);
-        _status.ThemeTypeVariation = UiTheme.QuietLabel;
-        army.AddChild(_status);
-        var armyFrame = Frame(army);
-        armyFrame.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        row.AddChild(armyFrame);
+        foreach (var half in new[] { Frame(army), Frame(_gear.Backpack) })
+        {
+            half.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            half.SizeFlagsStretchRatio = 1;
+            row.AddChild(half);
+        }
 
-        var machines = new VBoxContainer();
-        machines.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        machines.AddChild(Heading("War machines"));
-        machines.AddChild(_machines.Row);
-        row.AddChild(Frame(machines));
-
-        row.AddChild(Frame(_gear.Backpack));
         return row;
     }
 
@@ -548,6 +588,5 @@ public partial class HeroScreenPanel : PanelContainer, IHeroScreen, IHeroSection
         }
 
         ChainFocus();
-        Callable.From(() => GD.Print($"TRACE hero page min {_page.GetCombinedMinimumSize()} scroll {_page.GetParent<Control>().Size}")).CallDeferred();
     }
 }

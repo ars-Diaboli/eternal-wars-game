@@ -30,7 +30,7 @@ Where a row has both, the ✅ part is applied first. **Was** names the first re-
   | Shield | 1 | Defense, resistances |
   | Ring | 2 | luck, Spell Power, mana, daily resources |
   | Boots | 1 | movement, battle speed |
-  | Misc | 3 | everything else |
+  | Misc | 4 | everything else |
   | Backpack | 50 | unworn artifacts; no effect |
 
 - **Tiers** (ADR-068): **Minor** (common, small bonuses), **Major** (strong), **Relic** (big effects, with a story; drawn from a pool that
@@ -230,7 +230,7 @@ list. So (confirmed by CONT-7 g, ADR-108):
 
 The core is in place (ADR-061): table and catalog, hero equipment and backpack, equip, unequip and give commands, effects in
 battle, movement, income and terrain, map pickups that roll by tier, loot, map format v11, editor session calls, the AI,
-and the hero screen with the paper doll and backpack (`src/Godot/EternalWars.Godot.UI/Hud/HeroPanel.cs`). The re-draft is in the table
+and the hero screen with the paper doll and backpack (`src/Godot/EternalWars.Godot.UI/Hud/HeroScreenPanel.cs`). The re-draft is in the table
 (ADR-111): the renamed rows, the ✅ rows, every new effect kind with its rows, and the magic effects. The assembled relics followed
 (ADR-121): `AssembleRelicCommand`, `TakeRelicApartCommand`, blocked slots in `HeroArtifacts`, loot, the altar, the AI, the hero screen's buttons.
 The spell scrolls (ADR-136): `ArtifactCatalog` looks up written scrolls (`WithSpell`, `BaseOf`), `ArtifactRolls.Pick` gives them their share

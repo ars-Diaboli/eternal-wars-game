@@ -83,6 +83,37 @@ public sealed record HeroCard(
         var span = ExperienceTable.For(hero.Level + 1) - start;
         return span <= 0 ? new Gauge(1, 1) : new Gauge(Math.Clamp(hero.Experience - start, 0, span), span);
     }
+
+    /// <summary>
+    /// The hero screen's experience bar (ADR-461): all the hero's experience out of what the next level needs ("0/1000" at level 1); null at
+    /// the table's last level, where only the experience is shown.
+    /// </summary>
+    public static Gauge? ExperienceToNext(Hero hero)
+    {
+        ArgumentNullException.ThrowIfNull(hero);
+        var next = ExperienceTable.For(hero.Level + 1);
+        return next <= ExperienceTable.For(hero.Level) ? null : new Gauge(Math.Min(hero.Experience, next), next);
+    }
+
+    /// <summary>
+    /// The hero's preferred creature (ADR-048) and what its line gets in the hero's battles, for the hero screen (ADR-461): "Preferred creature:
+    /// Pikeman and Halberdier: +2 Attack, +2 Defense, +1 speed in battle". Null for a hero without one (made on a map).
+    /// </summary>
+    public static (CreatureId Creature, string Text)? Preferred(GameState state, Hero hero)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(hero);
+        if (hero.PreferredCreature is not { } line || !state.Creatures.TryGet(line, out var creature))
+        {
+            return null;
+        }
+
+        var names = creature.UpgradesTo is { } upgrade && state.Creatures.TryGet(upgrade, out var upgraded)
+            ? $"{creature.Name} and {upgraded.Name}"
+            : creature.Name;
+        return (creature.Id, $"Preferred creature: {names}: +{SkillEffects.PreferredAttack} Attack, +{SkillEffects.PreferredDefense} Defense, "
+            + $"+{SkillEffects.PreferredSpeed} speed in battle");
+    }
 }
 
 /// <summary>One of the hero card's bars: <see cref="Value"/> out of <see cref="Max"/>.</summary>

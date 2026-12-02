@@ -159,6 +159,8 @@
 | [456](#adr-456-code-health-phase-4-the-town-scene-in-parts-one-base-for-the-map-cameras-and-one-camera-math-adr-260-adr-297-adr-302-2026-11-30) | Code health Phase 4: the town scene in parts; one base for the map cameras and one camera math (ADR-260, ADR-297, ADR-302, 2026-11-30) | implemented |
 | [458](#adr-458-ground-textures-painted-as-120-m-of-ground-the-surface-only-no-scattered-flowers-leaves-or-stones-owner-adr-244-adr-415-adr-441-2026-11-30) | Ground textures painted as 120 m of ground, the surface only: no scattered flowers, leaves or stones (owner, ADR-244, ADR-415, ADR-441, 2026-11-30) | accepted |
 | [459](#adr-459-code-health-phase-5-theme-tokens-for-font-sizes-least-sizes-and-dimmed-colours-a-ratchet-test-adr-163-adr-250-adr-294-2026-12-01) | Code health Phase 5: theme tokens for font sizes, least sizes and dimmed colours; a ratchet test (ADR-163, ADR-250, ADR-294, 2026-12-01) | implemented |
+| [460](#adr-460-the-hero-and-exchange-screens-checked-pages-that-scroll-when-too-small-the-maps-mirror-the-controllers-x-and-y-a-focus-rim-the-old-screens-retired-adr-313-adr-407-2026-12-02) | The hero and exchange screens checked: pages that scroll when too small, the map's mirror, the controller's X and Y, a focus rim; the old screens retired (ADR-313, ADR-407, 2026-12-02) | implemented |
+| [461](#adr-461-the-hero-screens-layout-by-the-owner-four-misc-slots-the-misc-column-and-the-war-machines-beside-the-doll-the-army-half-the-row-icon-stats-numbers-inside-the-bars-the-preferred-creature-and-the-specialty-on-the-portrait-card-owner-adr-407-2026-12-02) | The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2586,3 +2588,44 @@ terrain textures only; no code, rule or format change. The prompts are in
   before `UiTheme.Apply` takes the game's scale (harmless while `CompactScale` is 1).
 - **Checked**: build, the full suite, 90 smoke scenarios before and after (differences only from tooltips, hover timing, animation,
   seeds, paths and the clock; 14 editor scenarios pixel-identical).
+
+### ADR-460: The hero and exchange screens checked: pages that scroll when too small, the map's mirror, the controller's X and Y, a focus rim; the old screens retired (ADR-313, ADR-407, 2026-12-02)
+**Status**: implemented (2026-12-02), step 5 of the [hero screen plan](../../docs/papers/hero-screen-plan.md).
+
+- **Sizes**: each screen's page sits in a scroll box (`Screens.AddScrollingPage`) that scrolls only when the window leaves it too little
+  room and follows the focus, so nothing is out of reach on a small window or at 200 %. Under 1,600 px of window width the hero screen
+  takes 56 px tiles (64 above), an 8 × 2 backpack page (10 × 2), and a narrower card (330, 380 above) and tabs column (340, 480), so at
+  1280 × 720 the page scrolls only up and down. Both screens are shot at 1280 × 720 and 1920 × 1080 at 100 %, and at 1920 × 1080 and
+  2560 × 1440 at 200 %, each mirrored too (the `*-screen-*` smoke scenarios).
+- **Mirror**: the map's mirror (ADR-313) runs the hero screen's columns (tabs, doll, portrait card) and its bottom row the other way, so
+  the screen keeps the map's sides. The exchange screen keeps the hero who moved on the left either way.
+- **Controller** (ADR-407's X and Y): Y opens the focused control's information window beside it and closes it again. X, and the Menu key,
+  open the focused stack's or artifact's action list (`ActionMenu`): the action strip's buttons for a stack, put on or take off and give to
+  the other hero for an artifact, and Information; a refused action is greyed with its reason as its tooltip. In the list A chooses, B or X
+  close it. A slot or tile the keyboard or the controller focused shows a bright rim and glow, as its own box draws no focus.
+  `game-hero-screen-controller` splits a stack, puts on a cape and opens and closes the windows on the controller alone.
+- **LAN chat**: hidden while a town, hero or exchange screen covers its place over the map, back when the screen closes.
+- **Retired**: `HeroPanel`, `ExchangePanel`, the sections only they used (the text stats, skills, artifacts, war machines and spell book) and
+  `--hero-screen`. The smoke scenarios that used the old screens run on the new ones.
+- **Left**: the game has no high-contrast switch (only the map editor's preferences pass it to `UiTheme.Apply`), so the screens were not
+  shot in high contrast; their frames, rarity marks and drop rings follow `UiTheme.HighContrast` once the game has one. The exchange
+  commands run through a LAN client in the core tests (`LanGameTests`); the two-process run in Godot is still to do.
+
+### ADR-461: The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02)
+**Status**: implemented (2026-12-02). The owner's notes on the new hero screen (ADR-460's step).
+
+- **Four misc slots** (were three): a hero wears four miscellaneous artifacts, and a fifth takes off the first. The paper doll has
+  thirteen places. This is a rule change with no rules version: a save or replay whose record put on a fourth misc artifact replays
+  differently (the artifact is worn instead of replacing the first).
+- **Doll**: the four misc places stand in a column to the left of the figure, and the war machines in a column to the right of it, on both
+  screens; the hero screen's own war machines section is gone. The hero screen shows the machines in colour whatever the icons' look
+  (ADR-421).
+- **Bottom row**: the army with its action strip, and the backpack, each half the width. The army row there has no hero's frame (the
+  card has the portrait); its seven slots share the width and stay square, the creatures' portraits filling them. The status line under
+  the strip is gone: refusals and notes go to the status bar (ADR-204).
+- **Portrait card**: beside the portrait, the hero's preferred creature (ADR-048) as its portrait, with the creature, its upgrade and the
+  battle bonus in the tooltip and its information window on a right click; under it the specialty's icon and what it does (it leaves the
+  Skills tab). Then Attack, Defense, Spell power and Knowledge as icons in a row with their values under them, and morale, luck and
+  scouting as a second row. Experience, mana and movement are icons before taller bars with "current/total" inside: experience counts all
+  of it out of what the next level needs ("0/1000" at level 1; at the last level the bar is full and shows the experience alone). The
+  exchange screen's compact card takes the same bars.

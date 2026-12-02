@@ -10,11 +10,15 @@ public enum HeroKey
     PreviousHero,
     NextHero,
     NextTab,
+
+    /// <summary>The focused stack's or artifact's actions as a list (ADR-460): the Menu key, the controller's X.</summary>
+    ActionMenu,
 }
 
 /// <summary>
 /// The hero screen's keys (ADR-407): Escape drops what is picked, else closes; H closes (it opened the screen); [ and ] step through the
-/// player's heroes; Ctrl + Tab walks the tabs (Skills, Spells, Biography). Delete (dismissing the picked stack) is the action strip's, and
+/// player's heroes; Ctrl + Tab walks the tabs (Skills, Spells, Biography); the Menu key (the controller's X) lists the focused stack's or
+/// artifact's actions (ADR-460). Delete (dismissing the picked stack) is the action strip's, and
 /// the arrows, Tab and Enter are the focus order's. The controller has B for Escape and the shoulder buttons for [ and ]. They are input
 /// actions the game app adds to its input map (<see cref="AddToInputMap"/>), so they can be rebound later; each button that has a key shows
 /// it on the status bar (<see cref="Hint"/>, ADR-204). A screen in an app without the actions falls back to the default keys.
@@ -30,6 +34,7 @@ public static class HeroScreenKeys
             [HeroKey.PreviousHero] = ("hero_previous", Key.Bracketleft, false, "Previous hero"),
             [HeroKey.NextHero] = ("hero_next", Key.Bracketright, false, "Next hero"),
             [HeroKey.NextTab] = ("hero_next_tab", Key.Tab, true, "Next tab"),
+            [HeroKey.ActionMenu] = ("hero_action_menu", Key.Menu, false, "Actions"),
         };
 
     /// <summary>The controller's button for a key, where it has one (ADR-304).</summary>
@@ -38,6 +43,7 @@ public static class HeroScreenKeys
         HeroKey.Back => JoyButton.B,
         HeroKey.PreviousHero => JoyButton.LeftShoulder,
         HeroKey.NextHero => JoyButton.RightShoulder,
+        HeroKey.ActionMenu => JoyButton.X,
         _ => null,
     };
 

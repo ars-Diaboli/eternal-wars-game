@@ -31,19 +31,20 @@ HoMM4-like (ADR-048, reworked ADR-069, built ADR-078).
 ## Army, machines and artifacts
 - **Army** of up to 7 stacks. A hero without creatures cannot attack.
 - **War machines**: [combat.md](combat.md#war-machines).
-- **Artifacts** (ADR-061, catalog [artifacts.md](../content/artifacts.md)): head, neck, cloak, body, weapon, shield, two rings, boots, three
+- **Artifacts** (ADR-061, catalog [artifacts.md](../content/artifacts.md)): head, neck, cloak, body, weapon, shield, two rings, boots, four
   misc slots and a backpack of 50. Found on the map, looted from defeated heroes (the most valuable kept when the backpack is full, the rest
   lost), handed over in an exchange.
 - **Governing**: [towns-and-economy.md](towns-and-economy.md#governors).
 - **The map's own heroes** (ADR-257): a map hero may have its own name, starting skills and a biography (on the hero screen and the hero's
   full information), and show the portrait of a roster hero. A placeholder that becomes a roster hero, or a map hero a campaign's carried hero takes over, drops the
   biography and portrait.
-- **Hero screen** (H or the hero list): everything above plus mana and spell book. Artifacts are clicked or dragged (ADR-162): a worn one
-  into the backpack takes it off, a carried one onto any doll slot puts it on.
+- **Hero screen** (H or the hero list; its look: [presentation.md](presentation.md#hero-screen)): everything above plus mana, the
+  preferred creature, the specialty and the spell book. Artifacts are clicked or dragged (ADR-162): a worn one into the backpack takes it
+  off, a carried one onto any doll slot puts it on; a double click (or Enter) puts one on or takes it off.
 
 ## Dismissing a hero
-ADR-407 (HXS-10). The owner dismisses an own hero, on the map or in a garrison, after a question that names what is lost. *(The hero
-screen's button is planned.)*
+ADR-407 (HXS-10). The owner dismisses an own hero, on the map or in a garrison, with the hero screen's Dismiss hero, after a
+question that names what is lost.
 - **What is lost**: the hero leaves the game with its army, war machines, spell book and every artifact, worn or carried. Nothing drops on
   the map; an assembled relic is gone for the rest of the game. A garrison hero leaves the garrison's troops in its town *(choice)*. The
   hero stops governing ([governors](towns-and-economy.md#governors)), and its place at a town's entrance or in its garrison is free.

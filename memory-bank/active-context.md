@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-11-30.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-12-02.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,14 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The hero and exchange screens, step 5 and the owner's layout (ADR-460, ADR-461, 2026-12-02): `HeroPanel`, `ExchangePanel`, their
+  sections and `--hero-screen` retired; both pages scroll only when too small, the hero screen smaller under 1,600 px and mirrored with
+  the map; the controller's Y (information) and X / Menu (`ActionMenu`, the focused stack's or artifact's actions), a focus rim, the
+  LAN chat hidden under full screens; `game-hero-screen-controller`. The owner's notes: four misc slots (a rule change; old replays
+  that wore a fourth replay differently), the misc column left of the doll and the machines in colour right of it, the army and the
+  backpack each half the bottom row, no status line, the stats as icons over values, "current/total" inside the bars
+  (`HeroCard.ExperienceToNext`), the preferred creature (`HeroCard.Preferred`) and the specialty on the portrait card. Left: the
+  high-contrast shot (the game has no switch for it) and the two-process LAN exchange in Godot.
 - Terrain texture prompts at 120 m, surface only (ADR-458, 2026-11-30): `MAP-LEAD` paints a texture as about 120 × 120 m; every
   terrain block lost its scattered flowers, leaves, stones, twigs, shells and bones (`TERRAIN-NEG` names them; ground clutter models
   carry those); every texture even (no waves, streaks or large blotches); the forest floor in decayed-leaf brown, not red; rough as

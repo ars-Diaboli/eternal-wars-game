@@ -37,8 +37,14 @@ public static class IconLibrary
     }
 
     /// <summary>The <c>res://</c> path of the icon named <paramref name="name"/> (its file name without <c>.png</c>), or null if no icon has it.</summary>
-    public static string? Path(string name) =>
-        IconPlaces.All.TryGetValue(name, out var place) ? Pick(Root, place, name, _icons) : null;
+    public static string? Path(string name) => Path(name, _icons);
+
+    /// <summary>
+    /// The <c>res://</c> path of the icon named <paramref name="name"/> in <paramref name="style"/>, whatever the setting (the hero screen's war machines
+    /// in colour, ADR-461), or in the other look while that one is missing; null if no icon has the name.
+    /// </summary>
+    public static string? Path(string name, IconStyle style) =>
+        IconPlaces.All.TryGetValue(name, out var place) ? Pick(Root, place, name, style) : null;
 
     /// <summary>The <c>res://</c> path of the cursor image named <paramref name="name"/> (<c>cursor_adv_move</c>) in the cursors' look.</summary>
     public static string CursorPath(string name) => Pick(CursorRoot, "{0}", name, _cursors);

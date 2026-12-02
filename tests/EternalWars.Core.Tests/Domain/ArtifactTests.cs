@@ -134,6 +134,27 @@ public class ArtifactTests
     }
 
     [Fact]
+    public void AHeroWearsFourMiscArtifacts_AndAFifthTakesOffTheFirst()
+    {
+        // ADR-461: four misc places (were three).
+        var state = Create("A.B");
+        var misc = state.Artifacts.All.Where(a => a.Slot == ArtifactSlot.Misc && !a.IsAssembled && a.Set is null && state.Artifacts.RelicOf(a.Id) is null)
+            .Take(5).Select(a => a.Id).ToList();
+        var artifacts = state.GetHero(A).Artifacts;
+
+        Assert.Equal(4, ArtifactSlots.Capacity(ArtifactSlot.Misc));
+        artifacts.ReplaceWith(misc.Take(4), [misc[4]], state.Artifacts);
+        Assert.Equal(4, artifacts.Worn(ArtifactSlot.Misc).Count);
+        Assert.Equal(0, artifacts.Free(ArtifactSlot.Misc));
+        Assert.Throws<CommandRefusedException>(() => artifacts.ReplaceWith(misc, [], state.Artifacts));
+
+        var session = Start(state);
+        Assert.True(session.Execute(new EquipArtifactCommand(Blue, A, misc[4])).IsAccepted);
+        Assert.Contains(misc[4], artifacts.Worn(ArtifactSlot.Misc));
+        Assert.Contains(misc[0], artifacts.Backpack); // a full kind's first worn artifact goes to the backpack
+    }
+
+    [Fact]
     public void TheSkillOfAnArtifact_IsCappedAtTheSkillsMaximum_AndAllSkillsOnlyRaiseLearnedOnes()
     {
         var state = Create("A.B");

@@ -349,7 +349,9 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Step 4: the exchange screen with its spine; the exchange in a town (`ExchangeScreenPanel` behind `--hero-screen=new`: the mirrored
   panels, the spine greyed by `ArmyArrangementPreview` and `ExchangeTransferPreview`, `ExchangeScreenKeys`, the hover badges, Revert; the
   town screen's Exchange; `game-exchange`, `game-town-exchange`)
-- [ ] Step 5: checked at every size, mirrored, high contrast, controller and LAN; the docs
+- [x] Step 5: checked at every size, mirrored and on the controller; the old screens and `--hero-screen` retired; the docs; the
+  owner's layout notes (ADR-460, ADR-461)
+- [ ] Step 5's leftovers: the high-contrast shot once the game has a high-contrast switch; a LAN exchange on two Godot processes
 - [ ] Step 6: the sounds and the slot flash (the button icons of [icon-prompts.md](../docs/content/prompts/icon-prompts.md) army and artifact buttons, the artifact icons, slot glyphs and silhouette are in)
 
 ### Random map density ([plan](../docs/papers/map-density-plan.md#plan), ADR-417)
@@ -542,9 +544,9 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       and parts (ADR-453 to ADR-456), S9 (ADR-457); every digest as before
 - [x] Phase 5 of the plan: theme tokens for font sizes, least sizes and dimmed colours, with a ratchet test (ADR-459; UI-4 open)
 - [ ] The complexity guardrail (CA1502 with a threshold, an architecture test for panels and kind switches)
-- [ ] Retire the old hero and exchange screens once ADR-407's steps 5 and 6 are done (S7)
+- [x] Retire the old hero and exchange screens (S7; ADR-460)
 - [ ] A save and load smoke scenario (F5 / F9, the saved-game screen, Continue): no scenario covers them
-- [ ] Smoke scripts that no longer find their buttons: game-info-windows (since before Phase 2), game-hero-screen, game-dwelling-caravan,
+- [ ] Smoke scripts that no longer find their buttons: game-dwelling-caravan,
       game-info-screens, game-action-buttons, game-random-map, game-ember-march
 - [ ] A LAN game in Godot after Phase 3 (the hero's bonus worked out on the client, messages by direction, discovery; ADR-445, ADR-447)
 

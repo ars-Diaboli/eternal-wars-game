@@ -9,31 +9,37 @@ namespace EternalWars.Godot.UI.Widgets;
 public sealed record DollPlace(ArtifactSlot Slot, int Index);
 
 /// <summary>
-/// The paper doll (ADR-407, HXS-7): a dark, neutral silhouette with the twelve <see cref="ArtifactTile"/>s placed on it: the head above, the neck
-/// and cloak at the shoulders, the weapon and shield at the hands, the body on the chest, the rings at the hips, the boots at the feet and the
-/// three misc places in a row below. The silhouette is the painted figure <c>doll.png</c>, drawn in code where the file is missing. The tiles stay from one
+/// The paper doll (ADR-407, HXS-7): a dark, neutral silhouette with the thirteen <see cref="ArtifactTile"/>s placed on it: the head above, the neck
+/// and cloak at the shoulders, the weapon and shield at the hands, the body on the chest, the rings at the hips, the boots at the feet, and the
+/// four misc places in a column on its left (ADR-461). The silhouette is the painted figure <c>doll.png</c>, drawn in code where the file is missing. The tiles stay from one
 /// <see cref="Show"/> to the next, each on its own place, so a screen binds their clicks once (<see cref="Places"/>, <see cref="PlaceOf"/>);
 /// what they do is the screen's.
 /// </summary>
 public partial class PaperDoll : Control
 {
-    /// <summary>Each place's position, in tiles and the gap after one: the figure stands in the middle column.</summary>
+    /// <summary>The misc column's distance from the figure's first column, in tiles and their gaps.</summary>
+    private const float Figure = 1.35f;
+
+    /// <summary>
+    /// Each place's position, in tiles and the gap after one: the four misc places in a column on the left (ADR-461), then the figure, which
+    /// stands in the middle of its three columns.
+    /// </summary>
     private static readonly (ArtifactSlot Slot, int Index, float X, float Y)[] Layout =
     [
-        (ArtifactSlot.Head, 0, 1.5f, 0f),
-        (ArtifactSlot.Neck, 0, 0f, 0.75f),
-        (ArtifactSlot.Cloak, 0, 3f, 0.75f),
-        (ArtifactSlot.Body, 0, 1.5f, 1.6f),
-        (ArtifactSlot.Weapon, 0, 0f, 1.95f),
-        (ArtifactSlot.Shield, 0, 3f, 1.95f),
-        (ArtifactSlot.Ring, 0, 0f, 3.15f),
-        (ArtifactSlot.Ring, 1, 3f, 3.15f),
-        (ArtifactSlot.Boots, 0, 1.5f, 4.05f),
-        (ArtifactSlot.Misc, 0, 0.5f, 5.3f),
-        (ArtifactSlot.Misc, 1, 1.5f, 5.3f),
-        (ArtifactSlot.Misc, 2, 2.5f, 5.3f),
+        (ArtifactSlot.Misc, 0, 0f, 0f),
+        (ArtifactSlot.Misc, 1, 0f, 1.35f),
+        (ArtifactSlot.Misc, 2, 0f, 2.7f),
+        (ArtifactSlot.Misc, 3, 0f, 4.05f),
+        (ArtifactSlot.Head, 0, Figure + 1.5f, 0f),
+        (ArtifactSlot.Neck, 0, Figure, 0.75f),
+        (ArtifactSlot.Cloak, 0, Figure + 3f, 0.75f),
+        (ArtifactSlot.Body, 0, Figure + 1.5f, 1.6f),
+        (ArtifactSlot.Weapon, 0, Figure, 1.95f),
+        (ArtifactSlot.Shield, 0, Figure + 3f, 1.95f),
+        (ArtifactSlot.Ring, 0, Figure, 3.15f),
+        (ArtifactSlot.Ring, 1, Figure + 3f, 3.15f),
+        (ArtifactSlot.Boots, 0, Figure + 1.5f, 4.05f),
     ];
-
 
     private readonly int _tile;
     private readonly float _unit;
@@ -41,13 +47,13 @@ public partial class PaperDoll : Control
     private readonly Texture2D? _silhouette;
     private Func<DollPlace, DropMark>? _mark;
 
-    /// <param name="tile">A tile's side in pixels; the doll is about four tiles wide and six and a half high.</param>
+    /// <param name="tile">A tile's side in pixels; the doll is about five and a half tiles wide and five high.</param>
     public PaperDoll(int tile = ArtifactTile.DefaultSize)
     {
         _tile = tile;
         _unit = tile * 1.15f;
         MouseFilter = MouseFilterEnum.Pass;
-        CustomMinimumSize = new Vector2(3 * _unit + tile, 5.3f * _unit + tile);
+        CustomMinimumSize = new Vector2((Figure + 3) * _unit + tile, 4.05f * _unit + tile);
         _silhouette = IconLibrary.Path("doll") is { } silhouette && ResourceLoader.Exists(silhouette) ? GD.Load<Texture2D>(silhouette) : null;
         foreach (var (slot, index, x, y) in Layout)
         {
@@ -57,10 +63,10 @@ public partial class PaperDoll : Control
         }
     }
 
-    /// <summary>The twelve places and their tiles, in paper-doll order.</summary>
+    /// <summary>The thirteen places and their tiles: the misc column, then down the figure.</summary>
     public IReadOnlyList<(DollPlace Place, ArtifactTile Tile)> Places => _places;
 
-    /// <summary>The tiles in focus order: down the figure, then the misc row.</summary>
+    /// <summary>The tiles in focus order: the misc column, then down the figure.</summary>
     public IReadOnlyList<ArtifactTile> Tiles => [.. _places.Select(p => p.Tile)];
 
     /// <summary>The place of <paramref name="tile"/>.</summary>
@@ -109,7 +115,8 @@ public partial class PaperDoll : Control
 
     public override void _Draw()
     {
-        var centre = 1.5f * _unit + _tile / 2f;
+        var centre = (Figure + 1.5f) * _unit + _tile / 2f;
+        var left = Figure * _unit; // the figure's first column
         if (_silhouette is not null)
         {
             var height = 4.05f * _unit + _tile;
@@ -130,8 +137,8 @@ public partial class PaperDoll : Control
                 new Vector2(centre + 0.6f * u + grow, 3.2f * u + grow), new Vector2(centre - 0.6f * u - grow, 3.2f * u + grow),
             ], colour);
             var arm = 0.32f * u + 2 * grow;
-            DrawLine(new Vector2(centre - 0.95f * u, 1.3f * u), new Vector2(_tile / 2f, 1.95f * u + _tile / 2f), colour, arm);
-            DrawLine(new Vector2(centre + 0.95f * u, 1.3f * u), new Vector2(3 * u + _tile / 2f, 1.95f * u + _tile / 2f), colour, arm);
+            DrawLine(new Vector2(centre - 0.95f * u, 1.3f * u), new Vector2(left + _tile / 2f, 1.95f * u + _tile / 2f), colour, arm);
+            DrawLine(new Vector2(centre + 0.95f * u, 1.3f * u), new Vector2(left + 3 * u + _tile / 2f, 1.95f * u + _tile / 2f), colour, arm);
             var leg = 0.38f * u + 2 * grow;
             DrawLine(new Vector2(centre - 0.35f * u, 3.1f * u), new Vector2(centre - 0.45f * u, 4.05f * u + _tile * 0.8f), colour, leg);
             DrawLine(new Vector2(centre + 0.35f * u, 3.1f * u), new Vector2(centre + 0.45f * u, 4.05f * u + _tile * 0.8f), colour, leg);

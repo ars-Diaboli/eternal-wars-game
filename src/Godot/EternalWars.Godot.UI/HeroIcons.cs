@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Settings;
 using Godot;
 using EternalWars.Godot.Shared.Art;
 
@@ -139,9 +140,31 @@ public static class HeroIcons
     /// <summary>The icon of the war machine <paramref name="kind"/>, or null if it has none yet (the cannon, the glaivethrower).</summary>
     public static Texture2D? Machine(WarMachineKind kind, int size = SkillSize) => Load(IconLibrary.Path(MachineFile(kind)), size);
 
-    /// <summary>The icon of the machine <paramref name="hero"/> has, or would buy, in <paramref name="slot"/> (its town's offensive machine).</summary>
-    public static Texture2D? Machine(GameState state, Hero hero, WarMachineSlot slot, int size = SkillSize) =>
-        Machine(WarMachines.KindOf(slot, ProgressionService.TownOf(state, hero)), size);
+    /// <summary>
+    /// The icon of the machine <paramref name="hero"/> has, or would buy, in <paramref name="slot"/> (its town's offensive machine); in
+    /// <paramref name="style"/> when given (the hero screen's coloured machines, ADR-461), else in the icons' look.
+    /// </summary>
+    public static Texture2D? Machine(GameState state, Hero hero, WarMachineSlot slot, int size = SkillSize, IconStyle? style = null)
+    {
+        var name = MachineFile(WarMachines.KindOf(slot, ProgressionService.TownOf(state, hero)));
+        return Load(style is { } look ? IconLibrary.Path(name, look) : IconLibrary.Path(name), size);
+    }
+
+    /// <summary>
+    /// The icon of <paramref name="stat"/> in <paramref name="style"/> when given, else in the icons' look; null if its file is missing.
+    /// </summary>
+    public static Texture2D? Stat(HeroStatIcon stat, int size, IconStyle? style) =>
+        Load(style is { } look ? IconLibrary.Path(FileName(stat), look) : IconLibrary.Path(FileName(stat)), size);
+
+    /// <summary>The specialty's icon: its skill's, spell's or resource's; null for one without art.</summary>
+    public static Texture2D? Specialty(HeroSpecialty specialty, int size) => specialty.Kind switch
+    {
+        SpecialtyKind.Skill => Skill(specialty.Target, size),
+        SpecialtyKind.Spell => SpellIcons.Get(specialty.Target, size),
+        _ => Enum.TryParse<Core.Domain.Economy.ResourceType>(specialty.Target, ignoreCase: true, out var resource)
+            ? ResourceIcons.Get(resource, size)
+            : null,
+    };
 
     /// <summary>Shows the icon of the machine in <paramref name="slot"/> on the button, before its text.</summary>
     public static T WithMachineIcon<T>(this T button, GameState state, Hero hero, WarMachineSlot slot) where T : Button

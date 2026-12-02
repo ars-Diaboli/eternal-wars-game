@@ -53,7 +53,7 @@ internal sealed class HeroSkillStripSection(IHeroSectionHost panel) : HeroSectio
         var text = hero.Specialty?.Describe(State.Spells) ?? "None";
         frame.TooltipText = $"Specialty: {text}";
         frame.SetMeta(AutoInput.LabelMeta, "Specialty");
-        frame.AddChild(hero.Specialty is { } specialty && HeroSkillIconsSection.SpecialtyIcon(specialty, IconSize) is { } icon
+        frame.AddChild(hero.Specialty is { } specialty && HeroIcons.Specialty(specialty, IconSize) is { } icon
             ? new TextureRect { Texture = icon, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = Control.MouseFilterEnum.Pass }
             : new Label
             {

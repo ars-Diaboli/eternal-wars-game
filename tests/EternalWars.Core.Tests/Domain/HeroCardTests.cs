@@ -35,6 +35,27 @@ public class HeroCardTests
     }
 
     [Fact]
+    public void TheHeroScreensExperience_IsAllOfItOutOfTheNextLevels_AndThePreferredCreatureNamesItsLine()
+    {
+        // ADR-461: "0/1000" at level 1; the preferred creature with its upgrade and the battle bonus.
+        var state = Create("A...................", "...................B");
+        Start(state);
+        var hero = state.GetHero(A);
+        hero.PreferredCreature = "haven.footman";
+        var footman = state.Creatures.Get("haven.footman");
+
+        Assert.Equal(new Gauge(hero.Experience, ExperienceTable.For(hero.Level + 1)), HeroCard.ExperienceToNext(hero));
+        var preferred = HeroCard.Preferred(state, hero);
+        Assert.NotNull(preferred);
+        Assert.Equal(footman.Id, preferred.Value.Creature);
+        Assert.Equal($"Preferred creature: {footman.Name} and {state.Creatures.Get(footman.UpgradesTo!.Value).Name}: +2 Attack, +2 Defense, +1 speed in battle",
+            preferred.Value.Text);
+
+        hero.PreferredCreature = null;
+        Assert.Null(HeroCard.Preferred(state, hero));
+    }
+
+    [Fact]
     public void TheSlots_AreASnapshot()
     {
         var state = Create("A...................", "...................B");

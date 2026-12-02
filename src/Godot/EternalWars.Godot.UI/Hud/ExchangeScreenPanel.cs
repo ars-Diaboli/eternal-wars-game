@@ -11,6 +11,7 @@ using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Hud.ExchangeScreen;
+using EternalWars.Godot.UI.Hud.HeroScreen;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -18,7 +19,7 @@ namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
 /// The exchange screen for a <see cref="HeroExchangeDecision"/> (ADR-153, ADR-407), on one page that scrolls only when the window is too small for it
-/// (ADR-460); <see cref="ExchangePanel"/> with <c>--hero-screen=old</c> until it is retired:
+/// (ADR-460):
 /// <list type="bullet">
 /// <item>two mirrored hero panels (<see cref="ExchangeHeroPanel"/>), the mover on the left: the portrait card with the stats, movement and mana, the
 /// specialty and skills as small icons, the army row, the war machines, the paper doll and the backpack;</item>
@@ -64,6 +65,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     private GameSession _session = null!;
     private ArmyBarGroup _bars = null!;
     private ExchangeHeroPanel _left = null!;
+    private ArmyActionStrip _strip = null!;
     private ExchangeHeroPanel _right = null!;
     private HeroExchangeDecision? _exchange;
     private object? _shownDecision; // the question the screen was last refreshed with
@@ -213,6 +215,34 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         {
             Back();
             GetViewport().SetInputAsHandled();
+        }
+        else if (KeysOn() && HeroScreenKeys.Pressed(@event, HeroKey.ActionMenu))
+        {
+            OpenActions();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    /// <summary>
+    /// The Menu key, the controller's X (ADR-460): the focused stack's actions (the action strip's, sending across among them) or the focused
+    /// artifact's (put on or take off, give to the other hero, information) as a list under it.
+    /// </summary>
+    private void OpenActions()
+    {
+        var focused = GetViewport().GuiGetFocusOwner();
+        foreach (var side in new[] { _left, _right })
+        {
+            if (focused is Button slot && side.Army.Slots.ToList().IndexOf(slot) is var index and >= 0)
+            {
+                ActionMenu.Open(slot, _strip.Actions(new ArmySlot(side.Army.ArmyKey, index)));
+                return;
+            }
+
+            if (focused is ArtifactTile tile && side.Gear.Actions(tile) is { Count: > 0 } actions)
+            {
+                ActionMenu.Open(tile, actions);
+                return;
+            }
         }
     }
 
@@ -396,21 +426,6 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         _right.Show(other);
         RefreshSpine();
         ChainFocus();
-        Callable.From(() => TraceDump(_page, 0)).CallDeferred();
-    }
-
-    private static void TraceDump(Node n, int depth)
-    {
-        if (depth > 6 || n is not Control c)
-        {
-            return;
-        }
-
-        GD.Print($"TRACE {new string('.', depth * 2)}{c.GetType().Name} {c.Name} min {c.GetCombinedMinimumSize()} size {c.Size}");
-        foreach (var k in c.GetChildren())
-        {
-            TraceDump(k, depth + 1);
-        }
     }
 
     /// <summary>After a move: the two army rows (a town's exchange moves the garrison) and the spine.</summary>
@@ -617,7 +632,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         _status.HorizontalAlignment = HorizontalAlignment.Right;
         row.AddChild(_status);
         // A flow of buttons: it takes its width from the row (left alone it would stand as a column), the status line the rest.
-        var strip = new ArmyActionStrip(_bars) { SizeFlagsVertical = SizeFlags.ShrinkCenter, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1.6f, Alignment = FlowContainer.AlignmentMode.End };
+        var strip = _strip = new ArmyActionStrip(_bars) { SizeFlagsVertical = SizeFlags.ShrinkCenter, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1.6f, Alignment = FlowContainer.AlignmentMode.End };
         row.AddChild(strip);
         _revert.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _revert.SetMeta(UiIcons.StatusLabelMeta, ExchangeScreenKeys.Hint(ExchangeKey.Revert));
