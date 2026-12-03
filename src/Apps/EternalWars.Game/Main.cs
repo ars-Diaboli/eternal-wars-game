@@ -38,6 +38,7 @@ public partial class Main : Node3D, IGameFlow
     private NetworkComposer _network = null!;
     private ReplayComposer _replays = null!;
     private PlayTestComposer _playTest = null!;
+    private PerfComposer _perf = null!;
     private SessionComposer _session = null!;
 
     public override void _ExitTree()
@@ -98,6 +99,10 @@ public partial class Main : Node3D, IGameFlow
         {
             _network.HostLobby(saved: false);
         }
+        else if (LaunchArguments.PerfReport is { } report && LaunchArguments.MapPath is { } timed)
+        {
+            _perf.StartProbe(timed, report); // the game's timing on the --map= (ADR-472)
+        }
         else if (LaunchArguments.PlayTest is var (test, error) && (test is not null || error is not null))
         {
             _playTest.StartPlayTest(test, error); // from the map editor's Test (ADR-267)
@@ -127,6 +132,7 @@ public partial class Main : Node3D, IGameFlow
         _saves = new SaveComposer(_parts, this, _network);
         _setup = new SetupComposer(_parts, this, _settings, _saves, campaigns, _replays);
         _playTest = new PlayTestComposer(_parts, this);
+        _perf = new PerfComposer(_parts, this);
         _session = new SessionComposer(_parts, this, world, hud, battle, town, _settings, _saves, _network, _replays, campaigns);
     }
 

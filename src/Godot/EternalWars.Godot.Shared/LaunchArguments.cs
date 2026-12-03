@@ -65,8 +65,9 @@ public static class LaunchArguments
     public static (PlayTestArguments? Arguments, string? Error) PlayTest => PlayTestArguments.Parse(OS.GetCmdlineUserArgs());
 
     /// <summary>
-    /// <c>--perf=&lt;report&gt;</c>: the map editor times opening the <c>--map=</c> file, painting and validating, writes the report there and quits
-    /// (ADR-278, <c>tools/perf-editor.ps1</c>).
+    /// <c>--perf=&lt;report&gt;</c>: the map editor times opening the <c>--map=</c> file, painting and validating (ADR-278, <c>tools/perf-editor.ps1</c>);
+    /// the game times starting it hot-seat, its frames and its turn switches (ADR-472, <c>tools/perf-game.ps1</c>). Either writes the report there
+    /// and quits.
     /// </summary>
     public static string? PerfReport => Value("--perf=");
 

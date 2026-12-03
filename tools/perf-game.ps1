@@ -1,0 +1,113 @@
+#!/usr/bin/env pwsh
+# The game's timing (ADR-472): a 256 x 256 two-level map generated from the shipped eight-player template, started with every colour played by a
+# person here (hot-seat), against the budgets: start within 7 s, idle and panning frames at 60 fps, a turn's hand-over to the next person within
+# 500 ms. The probe times idle frames, a pan of the camera round the map, then eight turns ended one after another (each switch to the end of the
+# frame that shows the next person's map, and the frames after it) and reports how many objects the switches kept and drew again. Fails when a
+# budget is missed. -Dense times a 192 x 192 map of the same template with every zone's obstacles dense instead (ADR-425); -Template and
+# -Obstacles pick another.
+#
+#   ./tools/perf-game.ps1 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
+#   ./tools/perf-game.ps1 -Godot "..." -Dense
+#
+# Runs in real time in a window (not under Movie Maker) with vsync off, so it needs a GPU and a display, and the frame times are this
+# computer's. The map and the report go to .perf/ (the maps are perf-editor.ps1's); -Runs repeats the timing and keeps every report.
+
+param(
+    [string]$Godot = $env:GODOT,
+    [string]$Out = (Join-Path (Split-Path -Parent $PSScriptRoot) '.perf'),
+    # Skip the build (the solution is built already).
+    [switch]$NoBuild,
+    # Time this map instead of the generated one.
+    [string]$Map,
+    # How many times the game is timed (the first run also pays for Godot's shader cache).
+    [int]$Runs = 1,
+    [int]$Size = 256,
+    [ulong]$Seed = 1,
+    # The shipped template the map is generated from, and an obstacle density for all its zones instead of their own.
+    [string]$Template = 'ffa-8',
+    [ValidateSet('', 'none', 'sparse', 'normal', 'dense')]
+    [string]$Obstacles = '',
+    # A dense 192 x 192 map: -Size 192 -Obstacles dense.
+    [switch]$Dense,
+    # How long one run may take before the game is stopped and the run fails.
+    [int]$TimeoutSeconds = 300
+)
+
+$ErrorActionPreference = 'Stop'
+if ($Dense) {
+    if (-not $PSBoundParameters.ContainsKey('Size')) { $Size = 192 }
+    if (-not $Obstacles) { $Obstacles = 'dense' }
+}
+$root = Split-Path -Parent $PSScriptRoot
+if (-not $Godot -or -not (Test-Path $Godot)) {
+    throw 'Pass -Godot <path to the Godot .NET console executable> or set $env:GODOT.'
+}
+
+& (Join-Path $PSScriptRoot 'link-shared-assets.ps1') | Out-Null
+if (-not $NoBuild) {
+    dotnet build (Join-Path $root 'EternalWars.sln') --nologo -v quiet
+    if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+}
+
+New-Item -ItemType Directory -Force $Out | Out-Null
+$Out = (Resolve-Path $Out).Path
+if ($Map) {
+    $Map = (Resolve-Path $Map).Path # Godot runs in the app's folder: a path relative to here would not be found there
+}
+else {
+    # Named as perf-editor.ps1 names them, by the generator version too, so both time the same file and an older generator's map is not reused.
+    $version = (Select-String -Path (Join-Path $root 'src/Core/EternalWars.Core.Generation/MapGenerator.cs') -Pattern 'public const int Version = (\d+);').Matches[0].Groups[1].Value
+    $name = if ($Obstacles) { "$Template-$Size-$Obstacles-seed$Seed" } else { "generated-$Size-seed$Seed" }
+    if ($Template -ne 'ffa-8' -and -not $Obstacles) { $name = "$Template-$Size-seed$Seed" }
+    $name += "-v$version"
+    $Map = Join-Path $Out "$name.ewmap.json"
+    if (-not (Test-Path $Map)) {
+        $generate = @('generate', $Template, '--size', $Size, '--seed', $Seed, '--out', $Map)
+        if ($Obstacles) { $generate += @('--obstacles', $Obstacles) }
+        dotnet run --project (Join-Path $PSScriptRoot 'EternalWars.Tools.Sim') --no-build -- @generate
+        # 1: the map is saved but has problems (its attempts all had some); it is timed all the same.
+        if ($LASTEXITCODE -eq 1) { Write-Warning 'The generated map has problems (see above); timing it anyway.' }
+        elseif ($LASTEXITCODE -ne 0) { Remove-Item $Map -ErrorAction SilentlyContinue; throw 'Generating the map failed.' }
+    }
+}
+
+$failed = 0
+for ($run = 1; $run -le $Runs; $run++) {
+    $dir = Join-Path $Out "game-run$run"
+    Remove-Item $dir -Recurse -ErrorAction SilentlyContinue # the default settings, no saves of an earlier run
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    $report = Join-Path $dir 'report.txt'
+    # Started as a process of its own (its arguments quoted one by one), so a run that hangs is stopped after the timeout.
+    $start = [Diagnostics.ProcessStartInfo]::new($Godot)
+    foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.Game'), '--disable-vsync', '--',
+            "--settings=$(Join-Path $dir 'settings.json')", "--saves=$(Join-Path $dir 'saves')", "--map=$Map", "--seed=$Seed", "--perf=$report")) {
+        $start.ArgumentList.Add($argument)
+    }
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    $process = [Diagnostics.Process]::Start($start)
+    $stdout = $process.StandardOutput.ReadToEndAsync()
+    $stderr = $process.StandardError.ReadToEndAsync()
+    if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+        $process.Kill($true)
+        $process.WaitForExit()
+        Set-Content (Join-Path $dir 'godot.log') ($stdout.Result + $stderr.Result)
+        throw "Run $run took longer than $TimeoutSeconds s and was stopped; see $dir/godot.log."
+    }
+
+    $log = $stdout.Result + $stderr.Result
+    $exit = $process.ExitCode
+    Set-Content (Join-Path $dir 'godot.log') $log
+    Write-Host "run $run"
+    if (-not (Test-Path $report)) {
+        Write-Host $log
+        throw "The game wrote no report (exit $exit); see $dir/godot.log."
+    }
+
+    Get-Content $report | ForEach-Object { Write-Host "  $_" }
+    $errors = @($log -split "`n" | Where-Object { $_ -match 'ERROR|SCRIPT ERROR|Unhandled exception|Exception:' })
+    $errors | ForEach-Object { Write-Host "  $_" }
+    if ($exit -ne 0 -or $errors) { $failed++ }
+}
+
+if ($failed) { throw "$failed of $Runs run(s) missed a budget or reported an error." }

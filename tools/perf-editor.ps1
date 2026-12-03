@@ -49,7 +49,10 @@ if (-not $NoBuild) {
 
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
-if (-not $Map) {
+if ($Map) {
+    $Map = (Resolve-Path $Map).Path # Godot runs in the app's folder: a path relative to here would not be found there
+}
+else {
     # Named by the generator version too, so a map of an older generator is not timed again unawares.
     $version = (Select-String -Path (Join-Path $root 'src/Core/EternalWars.Core.Generation/MapGenerator.cs') -Pattern 'public const int Version = (\d+);').Matches[0].Groups[1].Value
     $name = if ($Obstacles) { "$Template-$Size-$Obstacles-seed$Seed" } else { "generated-$Size-seed$Seed" }

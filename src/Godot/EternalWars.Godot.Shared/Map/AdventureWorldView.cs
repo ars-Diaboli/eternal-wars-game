@@ -17,6 +17,7 @@ public partial class AdventureWorldView : Node3D
     private readonly List<Node3D> _levels = [];
     private readonly List<AdventureMapView> _grounds = [];
     private readonly List<GroundClutterView> _clutter = [];
+    private readonly List<MapObjectsView> _objects = [];
     private MapViewContext _context = null!;
 
     public PathPreview PathPreview { get; } = new() { Name = "Path" };
@@ -44,6 +45,7 @@ public partial class AdventureWorldView : Node3D
             var objects = new MapObjectsView { Name = "Objects" };
             root.AddChild(objects);
             objects.Bind(context, level);
+            _objects.Add(objects);
 
             var fog = new FogView { Name = "Fog" };
             root.AddChild(fog);
@@ -94,6 +96,13 @@ public partial class AdventureWorldView : Node3D
 
     /// <summary>How long building the ground clutter has taken on every level in all, in milliseconds (for the editor's timing).</summary>
     public double ClutterBuildMs => _clutter.Sum(c => c.BuildMs);
+
+    /// <summary>
+    /// How many objects the levels' object views drew again and kept as they were at their last change of viewer, summed (for the game's timing,
+    /// ADR-472).
+    /// </summary>
+    public (int Redrawn, int Kept) LastObjectRebuild =>
+        (_objects.Sum(o => o.LastRebuild.Redrawn), _objects.Sum(o => o.LastRebuild.Kept));
 
     /// <summary>Highlights one hero (or none).</summary>
     public void Select(HeroId? hero)

@@ -57,6 +57,7 @@
 | [468](#adr-468-code-health-skills-roster-heroes-and-town-types-are-ids-of-their-own-adr-243-adr-226-2026-12-03) | Code health: skills, roster heroes and town types are ids of their own (ADR-243, ADR-226, 2026-12-03) | implemented |
 | [469](#adr-469-code-health-guardrails-against-regrowth-ca1502-at-40-as-an-error-kind-switches-only-in-registered-tables-a-view-refreshes-on-a-heros-step-through-a-scheduler-adr-226-adr-438-adr-449-2026-12-03) | Code health: guardrails against regrowth: CA1502 at 40 as an error, kind switches only in registered tables, a view refreshes on a hero's step through a scheduler (ADR-226, ADR-438, ADR-449, 2026-12-03) | implemented |
 | [471](#adr-471-localisation-after-10-keys-and-an-english-table-in-core-cldr-plurals-the-information-windows-first-meanwhile-nothing-new-that-blocks-it-owner-loc-1-adr-239-2026-12-03) | Localisation after 1.0: keys and an English table in Core, CLDR plurals, the information windows first; meanwhile nothing new that blocks it (owner, LOC-1, ADR-239, 2026-12-03) | accepted |
+| [472](#adr-472-code-health-plan-closed-the-games-timing-on-a-large-hot-seat-map-save-and-hot-seat-smoke-scenarios-lan-in-godot-the-complexity-ratchet-at-30-adr-226-adr-278-adr-469-2026-12-03) | Code health plan closed: the game's timing on a large hot-seat map, save and hot-seat smoke scenarios, LAN in Godot, the complexity ratchet at 30 (ADR-226, ADR-278, ADR-469, 2026-12-03) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1036,3 +1037,35 @@ back". No rule or format change.
   tests read lines and would read keys), then the refusals and the validator's issues.
 - **Meanwhile, nothing new that blocks it** (a): a new sentence shown to a player is made in Core (not put together in a view), whole in one
   format string with its numbers and names as arguments (not joined from pieces), and without plurals made in code by adding an "s".
+
+### ADR-472: Code health plan closed: the game's timing on a large hot-seat map, save and hot-seat smoke scenarios, LAN in Godot, the complexity ratchet at 30 (ADR-226, ADR-278, ADR-469, 2026-12-03)
+**Status**: implemented (2026-12-03). Closes the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md): every item is done
+or handed on (`InfoSheets` as structured lines to localisation after 1.0, ADR-471). No rule or format change.
+
+- **The game's timing** (`tools/perf-game.ps1`, the game's `--perf=` with `--map=`, `GamePerfProbe`, `GameTimings` in Core.Domain), the
+  game's counterpart of the editor's (ADR-278): it opens the map with every player a person at hot seat, then times the start (to the first
+  drawn frame), 120 idle frames, 300 frames panning round the middle, and eight hot-seat switches (End turn through its events to the next
+  drawn frame), with the objects each switch kept and drew again (`AdventureWorldView.LastObjectRebuild`). Budgets: starting 7 s, 60 fps
+  idle and panning, a switch 500 ms. Exit 0 when every budget is met, 3 when one is missed, 4 on a failure. *(choice: frames run unpaced,
+  `Engine.MaxFps` 0, as the editor's; Movie Maker paces its frames and cannot time.)* Baseline, 256² ffa-8 with eight people: starting
+  5.2–5.6 s, about 120 fps idle and 125 panning, switches 156–197 ms on average and 318–406 ms at worst (the first carries the warm-up);
+  the dense 192² map 4.9–5.3 s, 128–133 / 122–128 fps, 158–165 / 333–341 ms. A switch is the viewer change, selecting and focusing the hero, the autosave's
+  snapshot (15–63 ms) and the rules. *(left: the autosave's JSON could move off the frame, about 7 ms a switch.)*
+- **Smoke scenarios**: `game-hot-seat-shared` (the quests map; three switches between players who know the same objects: each keeps them
+  and draws at most one again, the path Phase 2's review could not run) and `game-save-load` (F5, F9, the game menu's save and the save
+  name, Continue from the main menu, and Load from the saved-game screen). `game-random-map`, `game-dwelling-caravan` and `game-ember-march`
+  press the End turn button by its tooltip and answer its question (its text was dropped for an icon); `game-ember-march` closes the
+  computer's battle it now shows. `game-info-windows` and `game-hero-screen` pass again.
+- **Fixed by them**: the game menu kept the last message when opened again (now cleared on open), and a failed load reported only in the
+  menu (now also on the status line); a LAN client's save reaches it from the host later, so the open save list refreshes when it arrives
+  (`GameMenuPanel.SavesChanged`).
+- **LAN in Godot**: two processes on one machine. The client found the host's game from the Multiplayer screen's list (discovery), joined
+  it, waited in the lobby, played as Red, opened its hero screen and saved (the record comes from the host); both ended their turns and
+  the host reached day 2.
+- **Complexity ratchet at 30** (from 40, ADR-469): the 14 methods between 30 and 40 are suppressed by name in their project's
+  `ComplexitySuppressions.cs` (Domain, Generation, Data, Network, Godot.UI), each "split when it is next changed, then removed from this
+  list"; `GameStateDigest.Describe` stays for good. *(choice: suppress rather than split 14 methods at once; each is flat, tested, and
+  split more safely beside the change that next touches it.)*
+- **Test time**: 4,147 tests run in about 100 s of wall time and 1,050–1,090 s summed: the run is bound by the processor's cores
+  (generation 57 %, the domain 27 %, the network 8 %). The generator pin makes its maps side by side (21 → 12 s alone). *(left: the
+  slowest tests, 30–42 s each, are generated maps and long games; shrinking them would lose what they check.)*

@@ -11,6 +11,9 @@ complexity was measured for every method with a Roslyn script. The build and the
 below and the top claim of each area in the code myself; the rest are one reviewer's reading, marked *reported*, and should be
 confirmed before they are fixed. Nothing was profiled, so every cost is reasoned from the code. Nothing was changed.
 
+**Closed 2026-12-03 (ADR-472).** Every item below is done or handed on: `InfoSheets` as structured lines waits for localisation after
+1.0 (ADR-471), and the 14 methods above the lowered complexity threshold are split when they are next changed.
+
 ## Verdict
 
 **What is solid and should be kept:**
@@ -306,8 +309,8 @@ algorithms, then the structure. Each step ships alone behind the tests. Effort i
     garrison's and the town's flag in the editor, the Players tab, `ThreatMap` (border posts, Quest Gates and a stale reach: the AI plays
     differently; the 18 A/B games end with the same winners on the same days). Confirmed and left: the event bus (fail fast, by design) and
     `MapObjectsView.Caption` (needs the memory to keep what the caption shows: Phase 3). Not confirmed: `ConditionsPanel` keeps its controls.
-- [x] **Baseline on a dense map.** Recorded below ([Baseline](#baseline-2026-11-29)), but for the game's frame time with hot-seat switching:
-      that needs a real-time game run like `perf-editor` (Movie Maker paces its frames), which does not exist yet. Original item: The last baselines (refactoring plan, Phase 0) predate map density. Record `sim game --profile`
+- [x] **Baseline on a dense map.** Recorded below ([Baseline](#baseline-2026-11-29)); the game's frame time with hot-seat switching by
+      `perf-game.ps1` (ADR-472). Original item: The last baselines (refactoring plan, Phase 0) predate map density. Record `sim game --profile`
       on a generated 144² two-level map at `MapGenerator.Version` 21 (several templates, 28 days), `sim generate` times for 256²×2
       (target < 5 s), editor dab and validation times on a generated 256² map, and the game's F3 `BudgetOverlay` frame time on a dense
       map with hot-seat switching. Add counters where the plan needs them: `TargetValuer` candidates, memory refreshes, caravan
@@ -336,6 +339,13 @@ turn, so the threat map's new checks cost nothing that shows.
 (budget 3 s), painting 66–73 fps (mean 13.6–15.1 ms, p95 27.6–34.2 ms, worst 52–79 ms), validation 24–34 ms on the main thread and
 127–133 ms on a task, every budget met. The dense 192² map misses the opening budget (3.3 s, measured the same day with the dead-tree
 models, ADR-429).
+
+`perf-game.ps1` (added 2026-12-03, ADR-472) on the same 256² ffa-8 map, eight hot-seat people (16,508 objects, 42,434 clutter pieces):
+starting 5.2–5.6 s (budget 7 s), idle about 120 fps and panning about 125 fps (budget 60), a hot-seat switch 156–197 ms on average and
+318–406 ms at worst (budget 500 ms; the first switch carries the warm-up). A switch is the viewer change (10–50 ms), selecting and
+focusing the hero (2–67 ms), the autosave's snapshot (15–63 ms: digest, record and JSON about 10, 9 and 7 ms, with collections) and the
+rules. On day 1 no two people know the same objects, so every switch draws its objects again. The dense 192² map: starting 4.9–5.3 s,
+about 130 and 125 fps, switches 158–165 ms on average and 333–341 ms at worst. Every budget met.
 
 ### Phase 1: cheap wins, no digest change (about 1 week)
 Every item keeps the digests, the sim self-test and the generated-map hashes; check them after each.
@@ -445,8 +455,8 @@ Every item keeps the digests, the sim self-test and the generated-map hashes; ch
   - Done (ADR-467): one warning a stretch of touching tiles; 128 MiB as the steps tell (`IEditorCommand.Bytes`), the newest step kept.
 - [x] The Sim's usage text from its command table.
   - Done (ADR-467): `SimCommand.Usage`, each command's synopsis from its options and a one-line summary.
-- [ ] Skills, roster heroes and town types as typed ids, and `InfoSheets` as structured lines (already in the roadmap's Code health).
-  - Typed ids done (ADR-468): `SkillId`, `HeroTypeId`, `TownTypeId`. `InfoSheets` waits for localisation after 1.0 (ADR-471).
+- [x] Skills, roster heroes and town types as typed ids, and `InfoSheets` as structured lines (already in the roadmap's Code health).
+  - Typed ids done (ADR-468): `SkillId`, `HeroTypeId`, `TownTypeId`. `InfoSheets` moved to after 1.0 with localisation (ADR-471).
 
 ### A guardrail so it does not grow back
 The two earlier reviews broke god classes up, and new ones grew in ten days of feature work. A ratchet keeps the gains:
@@ -456,6 +466,7 @@ The two earlier reviews broke god classes up, and new ones grew in ten days of f
   `case MapObjectKind.` appears outside the registered tables.
 - Done (ADR-469): CA1502 at 40 as an error for every project under `src/`, `GameStateDigest.Describe` suppressed by name; both tests in
   `ArchitectureTests`; the dwelling, marketplace and object service panels moved onto a `RefreshScheduler`.
+- Lowered to 30 (ADR-472): 14 methods between 30 and 40 suppressed by name, each split when it is next changed and then taken off the list.
 
 ## What to watch
 - **Digests and hashes.** Phases 1–2 must not change random draws or tie-breaks. Run the replay, digest and generated-map pin tests
@@ -466,8 +477,8 @@ The two earlier reviews broke god classes up, and new ones grew in ten days of f
   to close.
 - **Phase 2's review (ADR-440).** No high- or medium-severity break; three stale displays were fixed and smoke-checked (a tile two
   remembered objects share after a hot-seat switch, the town's growth with the Legion pieces, the minimap's camera frame after a town
-  or battle scene). Not yet run: a hot-seat switch keeping and reusing the objects both players know alike (`MapObjectsView`, by
-  `KnownObject` equality). It is sound on reading, but no smoke scenario has two players who know the same objects; one should.
+  or battle scene). A hot-seat switch keeping the objects both players know alike (`MapObjectsView`, by `KnownObject` equality) was
+  run later (`game-hot-seat-shared`, ADR-472): every switch keeps the shared objects and draws at most one again.
 - **Phase 3's review (ADR-442 to ADR-448).** No high-severity break. Fixed: with the bus going on past a failure, several views failing
   on one event came out as one `AggregateException` that the LAN client's and the replay viewer's typed catches missed (another bus's
   failures now count one by one, and both treat several alike failures as one); a dwelling's edit published its change before setting its
@@ -477,8 +488,9 @@ The two earlier reviews broke god classes up, and new ones grew in ten days of f
   hands mid-turn (ADR-443); a LAN client works a hero's bonus out from its own artifact data (ADR-445); a malformed hero whose keys match
   no field reads as an empty hero (well-formed nulls are not checked, ADR-447). Smoke: 37 scenarios against the commit before differ only
   by rim shimmer, hover text and tooltips, animation timing, the seed field and the export path; `game-info-windows`, `game-hero-screen`
-  and `game-dwelling-caravan` fail on both sides (their scripts no longer find buttons; `game-info-windows` since before Phase 2). Not run:
-  a LAN game in Godot (the core's TCP games cover the codec, directions and discovery).
+  and `game-dwelling-caravan` fail on both sides (their scripts no longer find buttons; `game-info-windows` since before Phase 2; all
+  fixed, ADR-472). A LAN game in Godot was run later (ADR-472): a client found the host by discovery, joined, opened its hero screen and
+  saved through the host, and both ended their turns.
 - **Phase 4's review (ADR-449, ADR-450).** No high- or medium-severity break: every target valuer matches its old switch arm (the War
   Machine Factory, Skill School and Quest Guard too, which no traced game reached), the turn steps, `ClosestPlacement`, `TakeTurn` and the
   handler facts match the old code, and every shipped spell crosses the LAN codec unchanged. Fixed: the sim's target trace is cleared
@@ -490,10 +502,12 @@ The two earlier reviews broke god classes up, and new ones grew in ten days of f
   Fixed: the template inspector's `Show` hid Godot's `CanvasItem.Show` (now `Rebuild`); the hill fort's price reads `CostPercent`, which
   only its text read. Left: an app that subscribed to the lobby's change a frame after binding the screen would miss the first send;
   the LAN client's mirror copies an object's place past the map index (safe while no rule moves an object in a game); a command run
-  from another command's event handler would act in its own turn. Not run: F5 / F9 and the saved-game screen in Godot (traced in code;
-  no smoke scenario covers them, a roadmap item).
+  from another command's event handler would act in its own turn. F5 / F9 and the saved-game screen are now run by `game-save-load`
+  (ADR-472), which found a stale message in the game menu and a LAN client's save list not refreshing.
 - **Test time.** The suite takes 3 min 49 s for 3,815 tests. Time the slowest tests once; the generated-map and AI-game tests are the
-  likely bulk.
+  likely bulk. Timed (ADR-472): 4,147 tests in about 100 s of wall time and 1,050–1,090 s summed, so the run is bound by the processor's
+  cores. Generation is 57 % of it, the domain 27 % and the network 8 %; the slowest single tests take 30–42 s (the dense obstacle filler,
+  the generator pin, rivers, Pandora's box, the player view feed). The generator pin now makes its maps side by side (21 → 12 s alone).
 
 ## Left as it is, by choice
 - `GameStateDigest.Describe` (complexity 49, 153 lines): versioned and append-only on purpose.

@@ -9,6 +9,12 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Code health plan closed (ADR-472, 2026-12-03): the game's timing (`tools/perf-game.ps1`, `GamePerfProbe`, `GameTimings`; starting 7 s,
+  60 fps, a hot-seat switch 500 ms; the 256² ffa-8 map with eight people meets them, a switch about 160–200 ms); smoke scenarios
+  `game-hot-seat-shared` and `game-save-load`; the three End turn scripts press the button by its tooltip; the game menu clears its old
+  message, and a LAN client's open save list refreshes when the host's record arrives; LAN checked in Godot (discovery, lobby, hero screen,
+  save, turns); CA1502 lowered to 30 with 14 methods suppressed by name; the generator pin makes its maps side by side; the suite's time
+  measured (about 100 s of wall time, bound by the cores).
 - The owner's answers of 2026-12-03 (ADR-470, ADR-471): UI-4, the theme's near values: two wrapping widths (420, 520), one screen title size
   (28), one window dim (0.5), the Events tab's colours follow the high contrast, the editor's sizes stay; LOC-1: localisation after 1.0 (keys
   and an English table in Core, CLDR plurals, the information windows first), meanwhile new sentences made in Core in one format string. Not
@@ -733,8 +739,8 @@ Detail: [roadmap.md](roadmap.md).
    "Platform and art", "Roster"); the town screen overhaul starts with the owner's answers (TOWN-14 … TOWN-23); the editor
    overhaul is closed (the plan's "After the close" list done, ADR-288), with the first-use test with a person and the owner's look
    at the workspace open.
-4. The "Code health" list in [roadmap.md](roadmap.md): `InfoSheets` as data with the localisation after 1.0 (ADR-471); lower CA1502's threshold as
-   methods are split (15 above 30).
+4. The third code-health plan is closed (ADR-472). Left by it: `InfoSheets` as data with the localisation after 1.0 (ADR-471); the 14
+   methods suppressed at CA1502's threshold of 30, split when next changed (then lower the threshold).
 
 ## Known problems
 - Numbers marked *(placeholder)* in the ADRs and in [open-questions.md](open-questions.md) wait for play-testing.

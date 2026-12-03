@@ -114,6 +114,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
                 try
                 {
                     Report(record is null ? $"Could not save: {error}" : $"Saved '{Path.GetFileName(GameSaves.SaveRecord(parts.SaveFolder, name, record))[..^GameRecordSerializer.SaveExtension.Length]}'.");
+                    parts.Menu.SavesChanged();
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
                 {
@@ -135,7 +136,10 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         }
     }
 
-    /// <summary>The save menu's message and the status line, for an answer that comes later (a LAN client's save).</summary>
+    /// <summary>
+    /// The save menu's message and the status line, for an answer that comes later (a LAN client's save) or one given with the menu closed (F9's
+    /// quick load).
+    /// </summary>
     private void Report(string text)
     {
         parts.Menu.SetMessage(text);
@@ -153,7 +157,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         parts.Autosaves.WaitForWrites();
         if (GameSaves.TryLoad(path, GameContent.All, out var error) is not { } loaded)
         {
-            parts.Menu.SetMessage($"Could not load: {error}");
+            Report($"Could not load: {error}");
             return;
         }
 

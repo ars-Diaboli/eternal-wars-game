@@ -243,8 +243,10 @@ public partial class GameMenuPanel : CenterContainer
         }
     }
 
+    /// <summary>Opens the menu with no message: one left from an earlier opening (a save, a quick save) would read as this one's.</summary>
     public void Open()
     {
+        _message.Text = "";
         Visible = true;
         Refresh();
         Opened?.Invoke();
@@ -361,6 +363,15 @@ public partial class GameMenuPanel : CenterContainer
     }
 
     public void SetMessage(string text) => _message.Text = text;
+
+    /// <summary>A save was written after the menu listed the saves (a LAN client's save comes from the host later): the list is read again.</summary>
+    public void SavesChanged()
+    {
+        if (Visible)
+        {
+            Refresh();
+        }
+    }
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {

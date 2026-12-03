@@ -19,18 +19,24 @@ public class GeneratorPinTests
     public void TheGeneratedMaps_ArePinned_UntilTheGeneratorVersionChanges()
     {
         var header = $"generator v{MapGenerator.Version}";
-        var text = new StringBuilder(header).Append('\n');
-        foreach (var (key, template) in BuiltInTemplates.Keys.Zip(BuiltInTemplates.All))
+        var runs = BuiltInTemplates.Keys.Zip(BuiltInTemplates.All).SelectMany(t => Seeds.Select(seed => (Key: t.First, Template: t.Second, Seed: seed))).ToList();
+
+        // Each map is generated on its own (a generation draws only from its seed), so they run side by side; the lines keep the templates' order.
+        var lines = new string[runs.Count];
+        Parallel.For(0, runs.Count, i =>
         {
+            var (key, template, seed) = runs[i];
             var size = template.Sizes.Min();
-            foreach (var seed in Seeds)
-            {
-                var map = EditorMapGenerator.Generate(template, size, seed).Scenario;
-                // The map's file without its format version, so a format bump that leaves generated maps alone does not show here.
-                var document = MapConverter.ToDocument(map) with { FormatVersion = 0 };
-                var file = MapSerializer.Serialize(document) + GameStateDigest.Describe(map);
-                text.Append($"{key} size {size} seed {seed}: {Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(file)))[..16]}\n");
-            }
+            var map = EditorMapGenerator.Generate(template, size, seed).Scenario;
+            // The map's file without its format version, so a format bump that leaves generated maps alone does not show here.
+            var document = MapConverter.ToDocument(map) with { FormatVersion = 0 };
+            var file = MapSerializer.Serialize(document) + GameStateDigest.Describe(map);
+            lines[i] = $"{key} size {size} seed {seed}: {Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(file)))[..16]}\n";
+        });
+        var text = new StringBuilder(header).Append('\n');
+        foreach (var line in lines)
+        {
+            text.Append(line);
         }
 
         var path = Path.Combine(Pinned.Folder(), "GeneratedMaps.txt");

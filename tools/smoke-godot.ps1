@@ -298,7 +298,7 @@ $scenarios = @(
     # A random map (ADR-086, ADR-201): the Random maps tab, Duel, Necropolis, its first hero and the Skeleton tier-1 dwelling for Blue, hero limit 7,
     # Start (Red is a computer player), K, end the turn so the computer plays its turn.
     @{ Name = 'game-random-map'; App = 'EternalWars.Game'; Frames = 105
-       Input = '4:press:Random maps;8:click:@Duel;12:click:@?;16:click:@Necropolis;20:click:@Random;24:click:@Morthal;28:click:@Random;32:choose:Skeleton;36:click:676,651;40:click:@Start;58:key:K;68:key:Escape;74:click:@End turn' },
+       Input = '4:press:Random maps;8:click:@Duel;12:click:@?;16:click:@Necropolis;20:click:@Random;24:click:@Morthal;28:click:@Random;32:choose:Skeleton;36:click:676,651;40:click:@Start;58:key:K;68:key:Escape;74:press:End turn;78:key:Enter' },
     # The players of a random map (ADR-225): Free for all's four, Red removed with its "−" (Yellow and Green move up a place with their colours),
     # Blue's swatch swapped with Green's, "+" adds a fourth player in the first free colour (Red); Hard pressed, then Start: the first player plays
     # in green and is called Green.
@@ -356,8 +356,8 @@ $scenarios = @(
        Input = '3:key:Enter;10:key:Up;62:key:D;72:click:955,280;90:key:D;100:key:D;125:key:Q;140:key:Enter' },
     # Dwellings and caravans (ADR-054, ADR-073): visit a map dwelling and recruit the week, close; T, C opens the caravan window, hire
     # from the owned dwelling, Escape twice, end two turns (hot-seat) and look again: the footmen are in the garrison.
-    @{ Name = 'game-dwelling-caravan'; App = 'EternalWars.Game'; Frames = 100; Map = $caravanMap
-       Input = '3:key:Enter;10:key:Up;22:click:@Recruit week (16) | 960 gold;28:click:@Close;34:key:T;42:key:C;50:click:@Hire 9 | 55 gold each;56:key:Escape;60:key:Escape;64:click:@End turn;72:click:@End turn;82:key:T;90:key:C' },
+    @{ Name = 'game-dwelling-caravan'; App = 'EternalWars.Game'; Frames = 115; Map = $caravanMap
+       Input = '3:key:Enter;10:key:Up;22:click:@Recruit week (16) | 960 gold;28:click:@Close;34:key:T;42:key:C;50:click:@Hire 9 | 55 gold each;56:key:Escape;60:key:Escape;64:press:End turn;68:key:Enter;74:key:Enter;80:press:End turn;84:key:Enter;90:key:Enter;96:key:T;104:key:C' },
     # The generated connections map in the editor (no fog): pan to the portal, the blue border guard, the blue keymaster, the garrison,
     # the red border gate and the red keymaster (frames 16, 49, 86, 109, 153, 172).
     @{ Name = 'editor-generated-connections'; App = 'EternalWars.MapEditor'; Frames = 175; Map = $connectionsMap
@@ -368,9 +368,22 @@ $scenarios = @(
     # town screen.
     @{ Name = 'game-info-screens'; App = 'EternalWars.Game'; Frames = 88; Map = $townsMap
        Input = '3:key:Enter;10:key:K;16:rclick:468,299;20:key:Escape;22:rclick:457,353;26:key:Escape;28:key:Escape;32:key:T;36:key:V;42:click:@Thieves'' guild;50:key:Escape;56:rclick:@Hire | 2500 gold#1;62:key:Escape;66:rclick:@Hire | 2500 gold#2;72:key:Escape;76:key:Escape;80:key:Escape' },
-    # Ember March (ADR-114): start, end the turn (the computer plays Red), open the town screen with its building tree, close it.
-    @{ Name = 'game-ember-march'; App = 'EternalWars.Game'; Frames = 60; Map = $emberMap
-       Input = '3:key:Enter;12:click:@End turn;40:key:T;52:key:Escape' },
+    # Hot-seat on the quests map (ADR-440): the two people's heroes stand close, so both know the seer's hut and the quest gate alike and a switch
+    # keeps their figures and captions (the map view's kept objects; tools/perf-game.ps1 -Map counts them). Blue's turn, End turn: Red's view
+    # with the same two objects and Red's own; End turn twice more: Blue's day 2, then Red's.
+    @{ Name = 'game-hot-seat-shared'; App = 'EternalWars.Game'; Frames = 70; Map = $questsMap
+       Input = '3:key:Enter;10:press:End turn;14:key:Enter;30:press:End turn;34:key:Enter;50:press:End turn;54:key:Enter' },
+    # Saving and loading (ADR-058, ADR-196, ADR-232) on the caravans map (two people): F5 saves quick, a step visits the dwelling (its flag turns
+    # blue), F9 loads the quick save back (the hero before the dwelling, its flag grey); F10, the name field, "smoke" and Save; End turn and the
+    # hand-over to Red, whose turn's start is autosaved; the menu's Main menu; Continue loads the newest save (the autosave) through the
+    # saved-game screen, Start; Main menu again, Load opens the save list over the main menu (no message left from the game), "smoke" picked and
+    # loaded: the saved-game screen with both colours played here, Start: Blue's day 1 with the hero before the dwelling.
+    @{ Name = 'game-save-load'; App = 'EternalWars.Game'; Frames = 170; Map = $caravanMap
+       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:667,432;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,247;142:click:@Load#1;154:press:Start' },
+    # Ember March (ADR-114): start, end the turn (the computer plays Red; its battle with the cavern guard shows, Enter on its result), open
+    # the town screen with its building tree, close it.
+    @{ Name = 'game-ember-march'; App = 'EternalWars.Game'; Frames = 90; Map = $emberMap
+       Input = '3:key:Enter;12:press:End turn;16:key:Enter;62:key:Enter;72:key:T;84:key:Escape' },
     # Inspector rows (ADR-114) on Ember March: Select, then in the Inspector (showing from the start) a Minor artifact pickup, the witch hut, the sphinx, the hero (artifacts).
     @{ Name = 'editor-inspector-objects'; App = 'EternalWars.MapEditor'; Frames = 38; Map = $emberMap
        Input = '3:click:@Select;9:click:616,230;16:click:645,382;23:click:965,552;30:click:352,244' },

@@ -40,9 +40,10 @@ Core.Events depends on nothing; apps never reference each other. Enforced by `Di
 references against this table); `Directory.Build.props` builds core with `TreatWarningsAsErrors`.
 
 ### Guardrails against regrowth (ADR-469)
-- **Complexity**: every project under `src/` runs CA1502 as an error with the threshold in `CodeMetricsConfig.txt` (40), through
-  `complexity.globalconfig`. A method above it is split; the few that stay are suppressed by name, with why, in the project's
-  `ComplexitySuppressions.cs` (today one: `GameStateDigest.Describe`). The threshold only goes down.
+- **Complexity**: every project under `src/` runs CA1502 as an error with the threshold in `CodeMetricsConfig.txt` (30, ADR-472), through
+  `complexity.globalconfig`. A method above it is split; the ones that stay are suppressed by name, with why, in the project's
+  `ComplexitySuppressions.cs`: `GameStateDigest.Describe` for good, and the 14 that were above 30 when the threshold came down from 40,
+  each split when it is next changed and then taken off the list. The threshold only goes down.
 - **Kind switches**: only the files in `ArchitectureTests.KindTables` (each a table with an arm per kind: the editor's browser catalog and
   layers, the map's colours and placeholder shapes, the generator's density count) may `switch` on `MapObjectKind`. A kind's behaviour goes on
   its object class or in a table registered by kind.
@@ -496,6 +497,6 @@ src/Core/EternalWars.Core.*/    Tier 1; namespaces follow folders
 src/Godot/EternalWars.Godot.*/  Tier 2
 src/Apps/EternalWars.*/         Tier 3: project.godot + Main.tscn/Main.cs
 tests/EternalWars.Core.Tests/   TestWorld, TestBattle, SessionCommands helpers
-tools/                          link-shared-assets.ps1, smoke-godot.ps1, smoke/ maps, EternalWars.Tools.Sim
+tools/                          link-shared-assets.ps1, smoke-godot.ps1, smoke/ maps, perf-editor.ps1, perf-game.ps1, EternalWars.Tools.Sim
 .github/workflows/ci.yml        build + test + sim selftest; generated-maps job
 ```

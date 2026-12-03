@@ -528,9 +528,9 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       closes only the link a failure comes from; undo, the object checks, placing an entry, the altar's events, the editor's flags and
       Players tab, the threat map's reach (border posts, Quest Gates, a guard beaten)
 - [x] A speed baseline on a dense map (the plan's Baseline): AI turns on 144² two-level maps, generation at 256², the editor at 256²
-- [ ] The game's frame time with hot-seat switching on a dense map: a real-time game run like `perf-editor`
-- [ ] A hot-seat smoke scenario where both players know the same objects, so a switch keeps and reuses them (ADR-440; that path has
-      not run yet)
+- [x] The game's frame time with hot-seat switching on a dense map: `tools/perf-game.ps1`, a real-time run like `perf-editor` (ADR-472)
+- [x] A hot-seat smoke scenario where both players know the same objects, so a switch keeps and reuses them (`game-hot-seat-shared`;
+      `perf-game.ps1 -Map tools/smoke/quests.ewmap.json` counts the objects kept, ADR-472)
 - [x] Phase 1, the core (ADR-436): the AI's target list and exploring, hero and object lookups, caravan reach, town lines, creature
       capabilities, cover and placements, a stack's controlling side, zone tiles; every digest, battle and generated map as before
 - [x] Phase 1, UI and editor (ADR-438): the hero list, HUD, question card and editor panels refresh once a frame and not while hidden,
@@ -550,9 +550,13 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       localisation after 1.0 (ADR-471)
 - [x] The complexity guardrail (CA1502 with a threshold, an architecture test for panels and kind switches; ADR-469)
 - [x] Retire the old hero and exchange screens (S7; ADR-460)
-- [ ] A save and load smoke scenario (F5 / F9, the saved-game screen, Continue): no scenario covers them
-- [ ] Smoke scripts that no longer find their buttons ("End turn"): game-dwelling-caravan, game-random-map, game-ember-march
-- [ ] A LAN game in Godot after Phase 3 (the hero's bonus worked out on the client, messages by direction, discovery; ADR-445, ADR-447)
+- [x] A save and load smoke scenario (F5 / F9, the saved-game screen, Continue): `game-save-load` (ADR-472)
+- [x] Smoke scripts that no longer found their buttons ("End turn"): game-dwelling-caravan, game-random-map, game-ember-march (ADR-472)
+- [x] A LAN game in Godot after Phase 3 (the hero's bonus worked out on the client, messages by direction, discovery; ADR-445, ADR-447):
+      host and client on one computer, the host found from the Multiplayer list, a walk, both turns,
+      the client's hero screen and its save of the host's record (ADR-472)
+- [x] The complexity ratchet lowered to 30 once Phase 4 was done; the 14 methods above it suppressed by name, split when next changed
+      (ADR-472). The plan is closed: `InfoSheets` as structured lines goes with the localisation after 1.0 (ADR-471)
 
 ## Risks
 | Risk | Mitigation |

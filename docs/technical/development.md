@@ -110,6 +110,17 @@ in the log fails the script, as does a map that did not open or a run past the t
 map holds: its objects, the scenery among them and the ground clutter pieces with the time building them took. The numbers are this
 computer's: compare runs on one machine.
 
+## Game timing
+`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N]`
+times the game on a large map played hot-seat (ADR-472), on the same generated maps as `perf-editor.ps1` (`.perf/`). It runs the game in a
+real window with vsync off and `--map=<file> --perf=<report>`: `PerfComposer` starts the map with every colour played by a person here, and
+`GamePerfProbe` times the start (to the first frame that shows the map), idle frames, a slow pan of the camera round the map, then eight
+turns ended one after another: each switch from End turn to the end of the frame that shows the next person's map, and the frames after it.
+`GameTimings` goes to `.perf/game-run<N>/report.txt`, with how many objects the switches kept and drew again (the map view's
+`LastRebuild`); `godot.log` has a line a switch with the part spent in End turn and its events. The budgets: start within 7 s, idle and
+panning frames at a mean of 60 fps, no switch over 500 ms. `-Map tools/smoke/quests.ewmap.json` times a map whose two people know the same
+objects, so the switches keep them. The numbers are this computer's: compare runs on one machine.
+
 ## Town scene budget
 F3 in the game shows the rendering budget overlay (ADR-308) on every screen: the frame's triangles, draw calls (the shadow passes'
 share beside them), the game's video memory and the frame time (CPU and GPU), each against the town scene's budget (`TownSceneBudget`:

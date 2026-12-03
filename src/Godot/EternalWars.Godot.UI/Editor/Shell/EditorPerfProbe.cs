@@ -52,6 +52,7 @@ public partial class EditorPerfProbe : Node
     private double _readMs;
     private double _phaseStarted;
     private bool _checked;
+    private bool _waitingForFrame;
     private Vector2 _pointer;
     private AdventureMap? _startMap;
 
@@ -107,6 +108,7 @@ public partial class EditorPerfProbe : Node
 
                 _readMs = _host.ReadMs();
                 RenderingServer.FramePostDraw += Opened;
+                _waitingForFrame = true;
                 break;
             case Phase.Opening when Now - _openStarted > SettleTimeoutMs:
                 Fail("no frame was drawn after opening the map");
@@ -151,6 +153,7 @@ public partial class EditorPerfProbe : Node
     private void Opened()
     {
         RenderingServer.FramePostDraw -= Opened;
+        _waitingForFrame = false;
         _openMs = Now - _openStarted;
         Enter(Phase.Settling);
     }
@@ -224,8 +227,12 @@ public partial class EditorPerfProbe : Node
     /// <summary>A run that cannot be timed: the reason as the report, and the editor closed with a failure.</summary>
     private void Fail(string reason)
     {
+        if (_waitingForFrame)
+        {
+            RenderingServer.FramePostDraw -= Opened;
+        }
+
         _phase = Phase.Done;
-        RenderingServer.FramePostDraw -= Opened;
         var text = $"FAILED: {reason}";
         GD.PrintErr(text);
         try
