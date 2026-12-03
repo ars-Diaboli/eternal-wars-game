@@ -167,8 +167,10 @@ public partial class AdventureMapView : Node3D
     public const float GhostShare = 0.35f;
 
     /// <summary>
-    /// Textured when <c>textures/terrain/&lt;terrain&gt;.png</c> exists, else the flat palette colour. World-space
-    /// triplanar UVs; one texture repeat covers <paramref name="worldUnitsPerRepeat"/>. One terrain alone: the battlefield's ground.
+    /// The battlefield's ground (ADR-473): the same picture and maps as the adventure map's splat, when
+    /// <c>textures/terrain/&lt;terrain&gt;.png</c> exists, else the flat palette colour. World-space triplanar UVs; one texture repeat covers
+    /// <paramref name="worldUnitsPerRepeat"/>. The <c>_normal</c>, <c>_roughness</c>, <c>_ao</c> and <c>_emissive</c> maps beside the picture
+    /// are read when they are there; the occlusion darkens the sun's light by <see cref="TerrainSplat.OcclusionLightAffect"/>, as on the map.
     /// </summary>
     public static StandardMaterial3D TerrainMaterial(TerrainType terrain, float worldUnitsPerRepeat)
     {
@@ -178,7 +180,7 @@ public partial class AdventureMapView : Node3D
             return new StandardMaterial3D { AlbedoColor = Palette.ForTerrain(terrain) };
         }
 
-        return new StandardMaterial3D
+        var material = new StandardMaterial3D
         {
             AlbedoTexture = GD.Load<Texture2D>(path),
             AlbedoColor = Tint(terrain),
@@ -188,30 +190,74 @@ public partial class AdventureMapView : Node3D
             Roughness = 0.95f,
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
         };
+        if (MapOf(path, "normal") is { } normal)
+        {
+            material.NormalEnabled = true;
+            material.NormalTexture = normal;
+            material.NormalScale = TerrainSplat.NormalStrength;
+        }
+
+        if (MapOf(path, "roughness") is { } roughness)
+        {
+            material.RoughnessTexture = roughness;
+            material.RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Red;
+            material.Roughness = 1f;
+        }
+
+        if (MapOf(path, "ao") is { } occlusion)
+        {
+            material.AOEnabled = true;
+            material.AOTexture = occlusion;
+            material.AOTextureChannel = BaseMaterial3D.TextureChannel.Red;
+            material.AOLightAffect = TerrainSplat.OcclusionLightAffect;
+        }
+
+        if (MapOf(path, "emissive") is { } emission)
+        {
+            material.EmissionEnabled = true;
+            material.EmissionTexture = emission;
+            material.Emission = Colors.White;
+            material.EmissionOperator = BaseMaterial3D.EmissionOperatorEnum.Multiply; // the map itself, not white added to it
+            material.EmissionEnergyMultiplier = TerrainSplat.EmissionEnergy;
+        }
+
+        return material;
+
+        static Texture2D? MapOf(string picture, string map) =>
+            TerrainSplat.Suffixed(picture, map) is var file && ResourceLoader.Exists(file) ? GD.Load<Texture2D>(file) : null;
     }
 
-    /// <summary>Where a terrain's texture is (its own or a borrowed one); the file may be missing.</summary>
-    internal static string TexturePath(TerrainType terrain) => $"{TextureFolder}{FileName(TextureOf(terrain))}.png";
+    /// <summary>Where a terrain's texture is: its own, else a borrowed one (<see cref="BorrowedFrom"/>); the file may be missing.</summary>
+    internal static string TexturePath(TerrainType terrain) => OwnPath(Borrows(terrain) ? BorrowedFrom(terrain) : terrain);
 
-    /// <summary>Terrains without a texture of their own borrow a related one and are told apart by <see cref="Tint"/>.</summary>
-    private static TerrainType TextureOf(TerrainType terrain) => terrain switch
+    private static string OwnPath(TerrainType terrain) => $"{TextureFolder}{FileName(terrain)}.png";
+
+    /// <summary>A terrain whose own texture is missing borrows a related one and is told apart by <see cref="Tint"/>.</summary>
+    private static bool Borrows(TerrainType terrain) => BorrowedFrom(terrain) != terrain && !ResourceLoader.Exists(OwnPath(terrain));
+
+    private static TerrainType BorrowedFrom(TerrainType terrain) => terrain switch
     {
         TerrainType.ShallowWater => TerrainType.Water,
         TerrainType.RockyGround => TerrainType.Rough,
         TerrainType.CursedLands => TerrainType.Wasteland,
         TerrainType.Ice => TerrainType.Snow,
+        TerrainType.Tundra => TerrainType.Highlands,
+        TerrainType.StoneCircles => TerrainType.RockyGround,
+        TerrainType.CoalMine => TerrainType.Subterranean,
         _ => terrain,
     };
 
-    /// <summary>Colour multiplied into the texture: lava darker and redder, water blue, rocky ground dark blue-grey, the rest untouched.</summary>
-    internal static Color Tint(TerrainType terrain) => terrain switch
+    /// <summary>
+    /// Colour multiplied into a borrowed texture, so the borrower reads as itself; a terrain's own texture is shown as painted (ADR-473: a
+    /// tint on it shifted the owner's colours).
+    /// </summary>
+    internal static Color Tint(TerrainType terrain) => !Borrows(terrain) ? Colors.White : terrain switch
     {
         TerrainType.ShallowWater => new Color(0.55f, 0.75f, 0.95f),
         TerrainType.RockyGround => new Color(0.45f, 0.48f, 0.55f), // dark blue-grey granite (ADR-284)
-        TerrainType.CursedLands => new Color(0.60f, 0.50f, 0.65f),
-        TerrainType.Lava => new Color(0.75f, 0.35f, 0.25f),
-        TerrainType.Water => new Color(0.35f, 0.55f, 0.95f),
-        TerrainType.Rock => new Color(0.55f, 0.55f, 0.58f),
+        TerrainType.CursedLands => new Color(0.60f, 0.60f, 0.60f),
+        TerrainType.Tundra => new Color(1.00f, 0.55f, 0.50f),
+        TerrainType.CoalMine => new Color(0.45f, 0.45f, 0.45f),
         _ => Colors.White,
     };
 

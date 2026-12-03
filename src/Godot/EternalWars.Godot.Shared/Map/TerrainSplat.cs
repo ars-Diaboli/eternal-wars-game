@@ -9,7 +9,9 @@ namespace EternalWars.Godot.Shared.Map;
 /// (<see cref="TerrainMap"/>), so painting a tile is one texel, not a new mesh. A layer's alpha is its ground's height (bright = raised),
 /// which the shader's height blend reads: from <c>&lt;terrain&gt;_height.png</c> when there is one, else from the picture's brightness.
 /// A picture in <c>textures/terrain/adventure/</c> is used here instead of the shared one (the battlefield keeps that), and a picture with
-/// <c>_normal</c>, <c>_roughness</c> or <c>_ao</c> maps beside it gets a layer of a second array: normal XY, roughness, ambient occlusion.
+/// <c>_normal</c>, <c>_roughness</c> or <c>_ao</c> maps beside it gets a layer of a second array: normal XY, roughness, ambient occlusion;
+/// one with an <c>_emissive</c> map (lava's glowing cracks) a layer of a third, the light it gives off. The battlefield reads the same maps
+/// with the same strengths (<see cref="AdventureMapView.TerrainMaterial"/>, ADR-473).
 /// </summary>
 internal static class TerrainSplat
 {
@@ -26,6 +28,15 @@ internal static class TerrainSplat
 
     /// <summary>The shader's table size (<c>MAX_TERRAINS</c>).</summary>
     private const int MaxTerrains = 32;
+
+    /// <summary>How strongly the normal maps bend the light, here and on the battlefield: 1 is as painted (ADR-473).</summary>
+    public const float NormalStrength = 1f;
+
+    /// <summary>How much the occlusion maps darken the sun's light as well as the ambient light, here and on the battlefield.</summary>
+    public const float OcclusionLightAffect = 1f;
+
+    /// <summary>How bright a glow map (lava's cracks) shines, here and on the battlefield.</summary>
+    public const float EmissionEnergy = 1f;
 
     private static Layers? _layers;
 
@@ -46,6 +57,11 @@ internal static class TerrainSplat
         material.SetShaderParameter("tint_of", layers.TintOf);
         material.SetShaderParameter("detail_layers", layers.Details);
         material.SetShaderParameter("detail_of", layers.DetailOf);
+        material.SetShaderParameter("glow_layers", layers.Glows);
+        material.SetShaderParameter("glow_of", layers.GlowOf);
+        material.SetShaderParameter("normal_strength", NormalStrength);
+        material.SetShaderParameter("occlusion_light_affect", OcclusionLightAffect);
+        material.SetShaderParameter("glow_energy", EmissionEnergy);
         material.SetShaderParameter("uv_scale", 1f / worldUnitsPerRepeat);
         material.SetShaderParameter("ghost_color_of", GhostColours);
         return material;
@@ -77,9 +93,14 @@ internal static class TerrainSplat
         flat.Fill(FlatDetail);
         flat.GenerateMipmaps();
         var details = new global::Godot.Collections.Array<Image> { flat };
-        var layerOfPath = new Dictionary<string, (int Layer, int Detail)>(StringComparer.Ordinal);
+        var black = Image.CreateEmpty(LayerSize, LayerSize, false, Image.Format.Rgba8);
+        black.Fill(Colors.Black);
+        black.GenerateMipmaps();
+        var glows = new global::Godot.Collections.Array<Image> { black };
+        var layerOfPath = new Dictionary<string, (int Layer, int Detail, int Glow)>(StringComparer.Ordinal);
         var layerOf = new int[MaxTerrains];
         var detailOf = new int[MaxTerrains];
+        var glowOf = new int[MaxTerrains];
         var tintOf = Enumerable.Repeat(Colors.Magenta, MaxTerrains).ToArray();
         foreach (var terrain in Enum.GetValues<TerrainType>())
         {
@@ -92,7 +113,7 @@ internal static class TerrainSplat
 
             if (!layerOfPath.TryGetValue(path, out var layer))
             {
-                layer = (images.Count, 0);
+                layer = (images.Count, 0, 0);
                 images.Add(LayerImage(path));
                 if (DetailImage(path) is { } detail)
                 {
@@ -100,11 +121,18 @@ internal static class TerrainSplat
                     details.Add(detail);
                 }
 
+                if (GlowImage(path) is { } glow)
+                {
+                    layer.Glow = glows.Count;
+                    glows.Add(glow);
+                }
+
                 layerOfPath[path] = layer;
             }
 
             layerOf[(int)terrain] = layer.Layer;
             detailOf[(int)terrain] = layer.Detail;
+            glowOf[(int)terrain] = layer.Glow;
             tintOf[(int)terrain] = AdventureMapView.Tint(terrain);
         }
 
@@ -116,12 +144,18 @@ internal static class TerrainSplat
             error = detailError;
         }
 
+        var glowTextures = new Texture2DArray();
+        if (glowTextures.CreateFromImages(glows) is var glowError && glowError != Error.Ok)
+        {
+            error = glowError;
+        }
+
         if (error != Error.Ok)
         {
             GD.PushError($"The terrain textures could not be put together: {error}");
         }
 
-        return new Layers(textures, layerOf, tintOf, detailTextures, detailOf);
+        return new Layers(textures, layerOf, tintOf, detailTextures, detailOf, glowTextures, glowOf);
     }
 
     /// <summary>The picture in RGB and its height in A.</summary>
@@ -176,6 +210,21 @@ internal static class TerrainSplat
         static byte[]? Load(string path) => ResourceLoader.Exists(path) ? LoadSquare(path).GetData() : null;
     }
 
+    /// <summary>The light a ground gives off, from <c>&lt;picture&gt;_emissive</c>; null when it has none.</summary>
+    private static Image? GlowImage(string path)
+    {
+        var glowPath = Suffixed(path, "emissive");
+        if (!ResourceLoader.Exists(glowPath))
+        {
+            return null;
+        }
+
+        var image = LoadSquare(glowPath);
+        image.Convert(Image.Format.Rgba8);
+        image.GenerateMipmaps();
+        return image;
+    }
+
     /// <summary><c>textures/terrain/grass.png</c> → <c>textures/terrain/adventure/grass.png</c> when that exists.</summary>
     private static string AdventurePath(string path)
     {
@@ -186,7 +235,8 @@ internal static class TerrainSplat
     /// <summary><c>textures/terrain/sand.png</c> → <c>textures/terrain/sand_height.png</c>.</summary>
     private static string HeightPath(string albedoPath) => Suffixed(albedoPath, "height");
 
-    private static string Suffixed(string albedoPath, string map) => $"{albedoPath[..^".png".Length]}_{map}.png";
+    /// <summary><c>textures/terrain/sand.png</c> and <c>normal</c> → <c>textures/terrain/sand_normal.png</c>.</summary>
+    internal static string Suffixed(string albedoPath, string map) => $"{albedoPath[..^".png".Length]}_{map}.png";
 
     private static Image LoadSquare(string path)
     {
@@ -250,5 +300,6 @@ internal static class TerrainSplat
         }
     }
 
-    private sealed record Layers(Texture2DArray Textures, int[] LayerOf, Color[] TintOf, Texture2DArray Details, int[] DetailOf);
+    private sealed record Layers(
+        Texture2DArray Textures, int[] LayerOf, Color[] TintOf, Texture2DArray Details, int[] DetailOf, Texture2DArray Glows, int[] GlowOf);
 }

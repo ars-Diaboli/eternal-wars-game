@@ -54,12 +54,13 @@ namespace EternalWars.Core.Data.Maps;
 /// the end of the game (<c>dialogue</c>, <c>endGame</c>; ADR-242). 43 = + how scenery lies (<c>turns</c>: quarter turns clockwise, 1 to 3, and
 /// <c>mirrored</c> on a <c>scenery</c> object; omitted = as its definition draws it; ADR-252). 44 = + the map's rumours (<c>rules.rumours</c>),
 /// the factions a player may take (<c>factions</c> on a player slot), a name on any object (<c>name</c>, which towns had already) and a hero's
-/// <c>biography</c> and <c>portrait</c> (ADR-257). 45 = + the tournament switch (<c>rules.tournament</c>; omitted = off; ADR-366). Older versions still
+/// <c>biography</c> and <c>portrait</c> (ADR-257). 45 = + the tournament switch (<c>rules.tournament</c>; omitted = off; ADR-366). 46 = + terrain codes t (tundra), o (stone circles),
+/// m (coal mine) (ADR-473). Older versions still
 /// load: <see cref="MapSerializer"/> upgrades their JSON first (<see cref="MapMigrations"/>, ADR-174), so this record is the current format only.
 /// </remarks>
 public sealed record MapDocument
 {
-    public const int CurrentFormatVersion = 45;
+    public const int CurrentFormatVersion = 46;
 
     /// <summary>The format the document is in; a file read through <see cref="MapSerializer"/> has been upgraded to the current one.</summary>
     public int FormatVersion { get; init; } = CurrentFormatVersion;

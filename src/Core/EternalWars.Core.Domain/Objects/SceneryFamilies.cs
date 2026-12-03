@@ -39,7 +39,7 @@ public static class SceneryFamilies
     public static string Of(TerrainType terrain) => terrain switch
     {
         TerrainType.Grass or TerrainType.Dirt or TerrainType.ForestFloor or TerrainType.Highlands => Green,
-        TerrainType.Snow or TerrainType.Ice => Cold,
+        TerrainType.Snow or TerrainType.Ice or TerrainType.Tundra or TerrainType.StoneCircles => Cold,
         TerrainType.Rough or TerrainType.Wasteland or TerrainType.Sand or TerrainType.Beach => Dry,
         TerrainType.Swamp or TerrainType.ShallowWater or TerrainType.Water => Wet,
         TerrainType.CursedLands => Dead,

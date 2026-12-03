@@ -58,7 +58,7 @@ public static class SceneryPlacer
     {
         "tree" => terrain is TerrainType.ForestFloor ? 24 : terrain is TerrainType.Grass or TerrainType.Highlands or TerrainType.Snow ? 10 : 6,
         "rock" => terrain is TerrainType.Rough or TerrainType.Highlands or TerrainType.RockyGround or TerrainType.Lava or TerrainType.Subterranean
-            or TerrainType.Snow ? 16 : 6,
+            or TerrainType.Snow or TerrainType.StoneCircles or TerrainType.CoalMine ? 16 : 6,
         "dead-tree" => terrain is TerrainType.Wasteland or TerrainType.CursedLands or TerrainType.Swamp ? 12 : 4,
         "mushrooms" => terrain is TerrainType.Subterranean or TerrainType.Swamp ? 6 : 2,
         "bush" or "mound" => 3,

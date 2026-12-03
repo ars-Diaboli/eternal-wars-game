@@ -25,6 +25,9 @@ public static class TerrainCodes
         [TerrainType.ShallowWater] = '=',
         [TerrainType.CursedLands] = 'c',
         [TerrainType.RockyGround] = 'k',
+        [TerrainType.Tundra] = 't',
+        [TerrainType.StoneCircles] = 'o',
+        [TerrainType.CoalMine] = 'm',
     };
 
     private static readonly Dictionary<char, TerrainType> FromCodeMap =

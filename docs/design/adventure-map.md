@@ -24,6 +24,7 @@ HoMM3 rules. No sea travel: water and rock are impassable on foot (ADR-051).
   | Rough, wasteland | 150 | Stronghold |
   | Lava | 150 | Inferno |
   | Rocky ground | 150 | Dragon Utopia |
+  | Tundra, stone circles, coal mine | 150 | – |
   | Ice | 175 | Academy |
   | Shallow water | 175 | Swamp Bestiary |
   | Snow | 200 | Academy |

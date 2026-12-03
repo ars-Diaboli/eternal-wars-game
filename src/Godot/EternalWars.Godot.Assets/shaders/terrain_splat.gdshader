@@ -16,6 +16,8 @@
 // Steep ground (cliffs) is textured from the side as well (triplanar).
 // A terrain with detail maps (a layer of `detail_layers`: normal XY, roughness, ambient occlusion) bends the light by its normal map, read
 // from above only (the sides stay flat), and gives its roughness and occlusion; the others are flat, 0.95 rough and unoccluded.
+// A terrain with a glow map (a layer of `glow_layers`, lava's cracks) gives off that light, from above only, mixed as its detail is.
+// The pictures are shown as painted (ADR-473): no tint on a terrain's own picture, the maps at their own strength, the broad patches faint.
 // The tile grid is an overlay drawn here: thin anti-aliased lines along the tile edges, on when `grid` is.
 // The other level can show faintly through this one (ADR-287): with `ghost` above 0 each tile mixes in that share of the flat colour of
 // the terrain `ghost_map` (the other level's terrain map) has there.
@@ -37,12 +39,20 @@ uniform vec4 tint_of[MAX_TERRAINS] : source_color;
 uniform sampler2DArray detail_layers : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 // Per terrain number: its detail layer, 0 for none.
 uniform int detail_of[MAX_TERRAINS];
-// How strongly the normal maps bend the light.
-uniform float normal_strength : hint_range(0.0, 4.0) = 2.5;
+// How strongly the normal maps bend the light (1 = as painted).
+uniform float normal_strength : hint_range(0.0, 4.0) = 1.0;
 // The occlusion map raised to this power: above 1 deepens the crevices.
-uniform float occlusion_power : hint_range(0.5, 4.0) = 2.0;
+uniform float occlusion_power : hint_range(0.5, 4.0) = 1.0;
 // How much the occlusion darkens direct (sun) light, 0 to 1; Godot's default 0 leaves only ambient light occluded.
 uniform float occlusion_light_affect : hint_range(0.0, 1.0) = 1.0;
+// RGB = the light a ground gives off (lava's cracks). Layer 0 is black.
+uniform sampler2DArray glow_layers : source_color, hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;
+// Per terrain number: its glow layer, 0 for none.
+uniform int glow_of[MAX_TERRAINS];
+// How bright the glow is.
+uniform float glow_energy : hint_range(0.0, 8.0) = 1.0;
+// How much lighter and darker the broad patches make the ground (0.06 = 6 % either way).
+uniform float patch_strength : hint_range(0.0, 0.3) = 0.06;
 // Texture repeats per world unit.
 uniform float uv_scale = 0.125;
 
@@ -122,7 +132,7 @@ vec3 coverage(float d) {
 
 // A terrain's colour (RGB) and height (A) at p (texture space), from above and, where the ground is steep, from the sides; its detail
 // from above only, flat on the sides. The gradients are passed in because this runs inside branches.
-vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 detail) {
+vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 detail, out vec3 glow) {
 	float layer = float(layer_of[terrain]);
 	vec4 texel = sides.y * textureGrad(albedo_layers, vec3(p.xz, layer), dx.xz, dy.xz);
 	if (sides.x > 0.0) {
@@ -135,19 +145,24 @@ vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 
 	if (detail_of[terrain] > 0) {
 		detail = mix(FLAT_DETAIL, textureGrad(detail_layers, vec3(p.xz, float(detail_of[terrain])), dx.xz, dy.xz), sides.y);
 	}
+	glow = vec3(0.0);
+	if (glow_of[terrain] > 0) {
+		glow = sides.y * textureGrad(glow_layers, vec3(p.xz, float(glow_of[terrain])), dx.xz, dy.xz).rgb;
+	}
 	return vec4(texel.rgb * tint_of[terrain].rgb, texel.a);
 }
 
 // The terrain's picture with the repeat hidden: the variation cells round `cell` (the read place in cells) each shift the picture by their
 // own random amount, and where two or four meet they mix by height over the border's band, as two terrains do. RGB = colour, A = height;
 // the detail mixes alike.
-vec4 varied_sample(int terrain, vec3 p, vec2 cell, vec3 sides, vec3 dx, vec3 dy, out vec4 detail) {
+vec4 varied_sample(int terrain, vec3 p, vec2 cell, vec3 sides, vec3 dx, vec3 dy, out vec4 detail, out vec3 glow) {
 	ivec2 first = ivec2(floor(cell - 0.5));
 	vec2 past = cell - vec2(first + 1); // how far past the line between the first cells and the next, -0.5 to 0.5
 	vec2 next = vec2(ramp(past.x, blend_width / variation_cell), ramp(past.y, blend_width / variation_cell));
 
 	vec4 texels[4];
 	vec4 details[4];
+	vec3 glows[4];
 	float heights[4];
 	float top = -1.0;
 	for (int i = 0; i < 4; i++) {
@@ -156,9 +171,10 @@ vec4 varied_sample(int terrain, vec3 p, vec2 cell, vec3 sides, vec3 dx, vec3 dy,
 		heights[i] = -1.0;
 		texels[i] = vec4(0.0);
 		details[i] = FLAT_DETAIL;
+		glows[i] = vec3(0.0);
 		if (share > 0.0) {
 			vec3 shift = hash32(vec2(first + offset) + float(layer_of[terrain]) * 17.31);
-			texels[i] = terrain_sample(terrain, p + shift, sides, dx, dy, details[i]);
+			texels[i] = terrain_sample(terrain, p + shift, sides, dx, dy, details[i], glows[i]);
 			heights[i] = share + texels[i].a * height_relief;
 			top = max(top, heights[i]);
 		}
@@ -167,14 +183,17 @@ vec4 varied_sample(int terrain, vec3 p, vec2 cell, vec3 sides, vec3 dx, vec3 dy,
 	float line = top - blend_depth;
 	vec4 result = vec4(0.0);
 	detail = vec4(0.0);
+	glow = vec3(0.0);
 	float total = 0.0;
 	for (int i = 0; i < 4; i++) {
 		float share = max(heights[i] - line, 0.0);
 		result += texels[i] * share;
 		detail += details[i] * share;
+		glow += glows[i] * share;
 		total += share;
 	}
 	detail /= total;
+	glow /= total;
 	return result / total;
 }
 
@@ -224,14 +243,16 @@ void fragment() {
 	// blend_depth of that even at its highest is not read at all: well inside a terrain that is every other one.
 	vec3 colors[9];
 	vec4 details[9];
+	vec3 glows[9];
 	float heights[9];
 	float top = 0.0;
 	for (int i = 0; i < 9; i++) {
 		colors[i] = vec3(0.0);
 		details[i] = FLAT_DETAIL;
+		glows[i] = vec3(0.0);
 		heights[i] = -1.0;
 		if (influence[i] > 0.0 && influence[i] + height_relief + blend_depth > strongest) {
-			vec4 texel = varied_sample(terrains[i], p, cell, sides, dx, dy, details[i]);
+			vec4 texel = varied_sample(terrains[i], p, cell, sides, dx, dy, details[i], glows[i]);
 			colors[i] = texel.rgb;
 			heights[i] = influence[i] + texel.a * height_relief;
 			top = max(top, heights[i]);
@@ -241,18 +262,22 @@ void fragment() {
 	float line = top - blend_depth;
 	vec3 color = vec3(0.0);
 	vec4 detail = vec4(0.0);
+	vec3 glow = vec3(0.0);
 	float total = 0.0;
 	for (int i = 0; i < 9; i++) {
 		float share = max(heights[i] - line, 0.0);
 		color += colors[i] * share;
 		detail += details[i] * share;
+		glow += glows[i] * share;
 		total += share;
 	}
 	color /= total;
 	detail /= total;
+	glow /= total;
 
-	// Broad patches a little lighter and darker, so a wide plain of one texture does not read as a tiled picture.
-	color *= 0.86 + 0.28 * soft_noise(at * 0.13 + 5.0);
+	// Broad patches a little lighter and darker, so a wide plain of one texture does not read as a tiled picture; faint, so the pictures'
+	// own colours stay (the textures carry their own even variation, ADR-458).
+	color *= 1.0 + patch_strength * (2.0 * soft_noise(at * 0.13 + 5.0) - 1.0);
 
 	vec2 edge = at + 0.5; // tile edges lie on whole numbers
 	// Only on the map's own tiles, not on the ground that continues past its edge under the fog.
@@ -279,6 +304,7 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(bent, 0.0))).xyz);
 
 	ALBEDO = color;
+	EMISSION = glow * glow_energy;
 	ROUGHNESS = detail.z;
 	// The map is lit mostly by the sun, so the occlusion darkens direct light as well, not only the (faint) ambient light.
 	AO = pow(detail.w, occlusion_power);

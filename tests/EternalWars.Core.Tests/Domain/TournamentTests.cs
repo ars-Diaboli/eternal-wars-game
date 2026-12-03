@@ -534,7 +534,8 @@ public class TournamentTests
         var state = Enumerable.Range(1, 20).Select(seed => AtTheBattle((ulong)seed, HomeWithBrotherhood, rows: rows)).First(s => s.DecidingBattle!.Defender == Blue);
         var battle = state.Battle!;
 
-        Assert.Contains(battle.Terrain, new[] { TerrainType.Sand, TerrainType.Beach, TerrainType.Dirt }); // no town is native to it; the map is grass
+        Assert.Empty(state.Terrains.Get(battle.Terrain).NativeTowns); // no town is native to it
+        Assert.Contains(battle.Terrain, new[] { TerrainType.Sand, TerrainType.Beach, TerrainType.Dirt, TerrainType.Tundra, TerrainType.StoneCircles, TerrainType.CoalMine });
         Assert.Empty(battle.NativeTowns);
         Assert.Null(battle.Siege);
         Assert.Equal(0, battle.Defender.ArmyMorale); // no Brotherhood: the hero's army alone

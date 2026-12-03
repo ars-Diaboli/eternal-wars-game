@@ -112,6 +112,9 @@ public static class GroundClutter
         TerrainType.Subterranean => (0.28f, [(ClutterKind.Pebbles, 85), (ClutterKind.Bone, 15)]),
         TerrainType.RockyGround => (0.32f, [(ClutterKind.Pebbles, 85), (ClutterKind.Tuft, 15)]),
         TerrainType.ShallowWater => (0.2f, [(ClutterKind.Reed, 100)]),
+        TerrainType.Tundra => (0.44f, [(ClutterKind.Tuft, 65), (ClutterKind.Pebbles, 35)]),
+        TerrainType.StoneCircles => (0.32f, [(ClutterKind.Pebbles, 85), (ClutterKind.Tuft, 15)]),
+        TerrainType.CoalMine => (0.28f, [(ClutterKind.Pebbles, 100)]),
         _ => null,
     };
 
