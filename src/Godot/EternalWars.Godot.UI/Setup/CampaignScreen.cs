@@ -44,7 +44,7 @@ public partial class CampaignScreen : PanelContainer
         var details = new VBoxContainer();
         details.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(details);
-        _name.AddThemeFontSizeOverride("font_size", UiFonts.DisplayNameSize);
+        _name.AddThemeFontSizeOverride("font_size", UiFonts.TitleSize);
         details.AddChild(_name);
         details.AddChild(_description);
         details.AddChild(_maps);

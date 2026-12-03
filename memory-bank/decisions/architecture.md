@@ -56,6 +56,7 @@
 | [467](#adr-467-code-health-phase-5-a-hero-and-a-game-built-from-setup-records-a-ground-problem-a-stretch-the-undo-history-capped-by-bytes-the-sims-usage-from-its-commands-adr-226-adr-250-2026-12-03) | Code health Phase 5: a hero and a game built from setup records, a ground problem a stretch, the undo history capped by bytes, the sim's usage from its commands (ADR-226, ADR-250, 2026-12-03) | implemented |
 | [468](#adr-468-code-health-skills-roster-heroes-and-town-types-are-ids-of-their-own-adr-243-adr-226-2026-12-03) | Code health: skills, roster heroes and town types are ids of their own (ADR-243, ADR-226, 2026-12-03) | implemented |
 | [469](#adr-469-code-health-guardrails-against-regrowth-ca1502-at-40-as-an-error-kind-switches-only-in-registered-tables-a-view-refreshes-on-a-heros-step-through-a-scheduler-adr-226-adr-438-adr-449-2026-12-03) | Code health: guardrails against regrowth: CA1502 at 40 as an error, kind switches only in registered tables, a view refreshes on a hero's step through a scheduler (ADR-226, ADR-438, ADR-449, 2026-12-03) | implemented |
+| [471](#adr-471-localisation-after-10-keys-and-an-english-table-in-core-cldr-plurals-the-information-windows-first-meanwhile-nothing-new-that-blocks-it-owner-loc-1-adr-239-2026-12-03) | Localisation after 1.0: keys and an English table in Core, CLDR plurals, the information windows first; meanwhile nothing new that blocks it (owner, LOC-1, ADR-239, 2026-12-03) | accepted |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1024,3 +1025,14 @@ back". No rule or format change.
   and object service panels refreshed on every event directly; each now has one scheduler for all its events, so a step's burst refreshes it
   once at the end of the frame (explicit opens still refresh at once).
 - Both tests were checked against a violation (a panel put back as it was, a probe file with a kind switch) before landing.
+
+### ADR-471: Localisation after 1.0: keys and an English table in Core, CLDR plurals, the information windows first; meanwhile nothing new that blocks it (owner, LOC-1, ADR-239, 2026-12-03)
+**Status**: accepted (2026-12-03), not built. The owner's answer to LOC-1: no localisation before 1.0; the rest as proposed.
+
+- **When**: after 1.0. `InfoSheets` keeps its English lines until then; the roadmap's "structured lines" item waits for this work.
+- **How, when it comes** (b, c, d): keys and an English table in Core (`TextTable`, embedded like the content tables, with a designer
+  override as for the CSVs), so the sim, the tests and both apps share it and Core stays Godot-free; a line is a key with typed arguments,
+  written out by the table; plurals by the CLDR forms of each key (`one` / `other` in English). The information windows move first (their
+  tests read lines and would read keys), then the refusals and the validator's issues.
+- **Meanwhile, nothing new that blocks it** (a): a new sentence shown to a player is made in Core (not put together in a view), whole in one
+  format string with its numbers and names as arguments (not joined from pieces), and without plurals made in code by adding an "s".

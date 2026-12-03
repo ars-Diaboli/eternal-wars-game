@@ -22,8 +22,10 @@ namespace EternalWars.Godot.UI.Editor;
 /// </summary>
 public partial class EventsPanel : ScrollContainer
 {
-    private static readonly Color ErrorColour = new(1f, 0.45f, 0.4f);
-    private static readonly Color WarningColour = new(1f, 0.85f, 0.4f);
+    // The problem list's colours, which follow the high contrast (ADR-470).
+    private static Color ErrorColour => UiTheme.IssueError;
+
+    private static Color WarningColour => UiTheme.IssueWarning;
 
     /// <summary>A list's header in the event tree (a stage, a branch).</summary>
     private static readonly Color ListColour = new(0.7f, 0.85f, 1f);

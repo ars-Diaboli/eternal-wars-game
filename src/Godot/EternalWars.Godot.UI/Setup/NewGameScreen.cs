@@ -96,7 +96,7 @@ public partial class NewGameScreen : PanelContainer
         box.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(Lan is null ? box : WithChat(box));
         var heading = new Label { Text = Lan is null ? "New game" : "LAN game: you host", HorizontalAlignment = HorizontalAlignment.Center };
-        heading.AddThemeFontSizeOverride("font_size", UiFonts.ScreenHeadingSize);
+        heading.AddThemeFontSizeOverride("font_size", UiFonts.TitleSize);
         box.AddChild(HeadingRow(heading));
         if (Lan is not null)
         {

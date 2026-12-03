@@ -73,7 +73,7 @@ public partial class BattleHud : Control
     private readonly DimmedCenter _resultLayer = new() { Name = "Result", Visible = false };
     private readonly PanelContainer _result = new();
     private readonly Label _resultTitle = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly Label _resultText = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.BattleTextWidth) };
+    private readonly Label _resultText = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
     private readonly VBoxContainer _resultLosses = new();
     private readonly Button _close = new Button { Text = BattleHotkeys.Of(BattleHotkeyAction.Confirm).HintAs("Return to the map") }.WithIcon(UiIcon.Confirm, keepText: true);
     private readonly Queue<string> _lines = new();
@@ -250,7 +250,7 @@ public partial class BattleHud : Control
         var resultBox = new VBoxContainer();
         resultBox.AddThemeConstantOverride("separation", UiSpacing.Gap);
         _result.AddChild(resultBox);
-        _resultTitle.AddThemeFontSizeOverride("font_size", UiFonts.ScreenHeadingSize);
+        _resultTitle.AddThemeFontSizeOverride("font_size", UiFonts.TitleSize);
         resultBox.AddChild(_resultTitle);
         resultBox.AddChild(_resultText);
         _resultLosses.AddThemeConstantOverride("separation", UiSpacing.Gap);

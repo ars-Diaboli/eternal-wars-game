@@ -516,8 +516,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       and a test for every map object (ADR-239)
 - [x] Typed content ids (ADR-243): creature, spell, artifact and building ids are types of their own; the file formats are unchanged
 - [x] Skills, roster heroes and town types as typed ids too (the pattern of ADR-243; ADR-468)
-- [ ] From the review, never planned: `InfoSheets` returning structured lines, not English text (needs a localisation decision first: keys,
-      the English table, plurals; asked as [LOC-1](open-questions.md#loc-1))
+- [ ] From the review, never planned: `InfoSheets` returning structured lines, not English text: after 1.0, with the game's localisation
+      (keys and an English table in Core, ADR-471)
 - [x] Small (ADR-232): the views hold the game's `GameDirector`; the map chat's place as `UiTheme` tokens; a prison tracked by the
       "release hero" handler (`Track`); `IScenarioConditionHandler`'s comment
 
@@ -544,10 +544,10 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Phase 4 of the plan (the large classes): S1 the AI's target valuers (ADR-449), S5 the battle AI (ADR-450), S3 `GameState` in
       parts with an explicit acting turn (ADR-451), S8 the game app's composers and the battle's seats (ADR-452), S7 the UI's builders
       and parts (ADR-453 to ADR-456), S9 (ADR-457); every digest as before
-- [x] Phase 5 of the plan: theme tokens for font sizes, least sizes and dimmed colours, with a ratchet test (ADR-459; UI-4 open)
+- [x] Phase 5 of the plan: theme tokens for font sizes, least sizes and dimmed colours, with a ratchet test (ADR-459); near values unified (ADR-470)
 - [x] Phase 5 of the plan, the rest (ADR-467): `HeroSetup` and `GameState` on `ContentCatalogs`, a ground problem a stretch, the undo
-      history capped by bytes, the sim's usage from its commands; typed skill, hero and town ids (ADR-468); `InfoSheets` waits on
-      [LOC-1](open-questions.md#loc-1)
+      history capped by bytes, the sim's usage from its commands; typed skill, hero and town ids (ADR-468); `InfoSheets` waits for
+      localisation after 1.0 (ADR-471)
 - [x] The complexity guardrail (CA1502 with a threshold, an architecture test for panels and kind switches; ADR-469)
 - [x] Retire the old hero and exchange screens (S7; ADR-460)
 - [ ] A save and load smoke scenario (F5 / F9, the saved-game screen, Continue): no scenario covers them

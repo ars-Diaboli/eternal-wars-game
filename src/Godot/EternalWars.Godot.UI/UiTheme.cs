@@ -134,10 +134,10 @@ public static partial class UiTheme
     /// <summary>The map chat's lines' see-through ground.</summary>
     public static readonly Color MapChatBackground = new(Background, 0.55f);
 
-    /// <summary>The shade over the map behind a question and the LAN pause card (ADR-309), and behind a confirmation or a slider dialog.</summary>
-    public static readonly Color MapDim = new(0, 0, 0, 0.45f);
-
-    /// <summary>The shade over a screen behind one of its windows: a window over the battle, the town screen's windows, the editor's overlays.</summary>
+    /// <summary>
+    /// The one shade behind a window (ADR-470): over the map behind a question and the LAN pause card (ADR-309), a confirmation or a slider dialog;
+    /// over a screen behind one of its windows (a window over the battle, the town screen's windows, the editor's overlays).
+    /// </summary>
     public static readonly Color WindowDim = new(0, 0, 0, 0.5f);
 
     // Dimmed modulates (ADR-459): a control's Modulate that fades it, from the faintest to the lightest; a test keeps literal ones out of the

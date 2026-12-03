@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-470**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-472**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -496,3 +496,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [467](architecture.md#adr-467-code-health-phase-5-a-hero-and-a-game-built-from-setup-records-a-ground-problem-a-stretch-the-undo-history-capped-by-bytes-the-sims-usage-from-its-commands-adr-226-adr-250-2026-12-03) | architecture | Code health Phase 5: a hero and a game built from setup records, a ground problem a stretch, the undo history capped by bytes, the sim's usage from its commands (ADR-226, ADR-250, 2026-12-03) | implemented |
 | [468](architecture.md#adr-468-code-health-skills-roster-heroes-and-town-types-are-ids-of-their-own-adr-243-adr-226-2026-12-03) | architecture | Code health: skills, roster heroes and town types are ids of their own (ADR-243, ADR-226, 2026-12-03) | implemented |
 | [469](architecture.md#adr-469-code-health-guardrails-against-regrowth-ca1502-at-40-as-an-error-kind-switches-only-in-registered-tables-a-view-refreshes-on-a-heros-step-through-a-scheduler-adr-226-adr-438-adr-449-2026-12-03) | architecture | Code health: guardrails against regrowth: CA1502 at 40 as an error, kind switches only in registered tables, a view refreshes on a hero's step through a scheduler (ADR-226, ADR-438, ADR-449, 2026-12-03) | implemented |
+| [470](presentation.md#adr-470-the-themes-near-values-unified-two-wrapping-widths-one-screen-title-size-one-window-dim-the-events-tabs-colours-follow-the-high-contrast-owner-ui-4-adr-459-2026-12-03) | presentation | The theme's near values unified: two wrapping widths, one screen title size, one window dim; the Events tab's colours follow the high contrast (owner, UI-4, ADR-459, 2026-12-03) | implemented |
+| [471](architecture.md#adr-471-localisation-after-10-keys-and-an-english-table-in-core-cldr-plurals-the-information-windows-first-meanwhile-nothing-new-that-blocks-it-owner-loc-1-adr-239-2026-12-03) | architecture | Localisation after 1.0: keys and an English table in Core, CLDR plurals, the information windows first; meanwhile nothing new that blocks it (owner, LOC-1, ADR-239, 2026-12-03) | accepted |

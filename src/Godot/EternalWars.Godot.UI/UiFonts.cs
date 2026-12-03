@@ -54,13 +54,10 @@ public static class UiFonts
     /// <summary>A building tile's state mark.</summary>
     public const int TileMarkSize = 24;
 
-    /// <summary>The chosen item's name shown large beside a list (a campaign's).</summary>
-    public const int DisplayNameSize = 24;
-
-    /// <summary>The heading of the new-game screen and of the battle's result.</summary>
-    public const int ScreenHeadingSize = 26;
-
-    /// <summary>A window's or a screen's title.</summary>
+    /// <summary>
+    /// A window's or a screen's title, and every heading of a screen's size (ADR-470): the new-game screen's, the battle result's, the chosen item's
+    /// name shown large beside a list (a campaign's).
+    /// </summary>
     public const int TitleSize = 28;
 
     /// <summary>The title of the game's end (victory or defeat).</summary>

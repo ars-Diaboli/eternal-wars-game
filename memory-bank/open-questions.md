@@ -7,7 +7,7 @@ Every question has a stable id (`RMG-8`, `TOWN-4`, …) so the roadmap and ADRs 
 design area**; its lettered points (a, b, …) are parts of the same decision. **🚧** marks a question that stops a roadmap
 item; the others can wait. Each question ends with a **proposal** the agent will use if the owner agrees.
 
-**Updated 2026-11-29**: RMG-14 to RMG-22 (random map density) answered (ADR-417).
+**Updated 2026-12-03**: UI-4 (the theme's near values) answered (ADR-470), LOC-1 (localisation) answered (ADR-471).
 
 ## 🚧 Blocking now
 
@@ -46,30 +46,6 @@ the Behemoth line; whether a non-dragon line stays Large (Behemoths, Hydras or n
 its new owner; a map garrison does not (it only updates what players remember of it), though it scouts like a mine (ADR-442). Should it?
 Proposal: yes, like the others; it changes fog and the AI's games, so it needs the sim A/B.
 
-<a id="ui-4"></a>
-**UI-4 The theme's near values** (ADR-459). a) Should the editor's fixed sizes shrink with its 14 px font (the game's is 16)? It is one
-number, `UiSizes.CompactScale = 14f / 16`; wrapping texts get narrower. b) Unify the near font sizes (17 / 18 names; 20 / 22 small window
-titles; 24 / 26 / 28 screen titles; 11 / 12 / 13 the editor's small print), widths (six wrapping widths 360–560; seed fields 220 / 170;
-lobby chats 300×320 / 320×360; table windows 760×420 / 720×360; cards 250 / 240) and dims (0.45 / 0.5; fades 0.35–0.55; 0.85 / 0.9)?
-c) Should `EventsPanel`'s error and warning colours follow the high contrast like the problem list's?
-**Proposal**: a) no, the editor's sizes stay (its panels were laid out at them, ADR-250); b) two wrapping widths (420, 520), one screen
-title size (28), one window dim (0.5); c) yes.
-Answer - generally no need to adapt editor for very small screens and/or high magnifications because its a desktop app expected to run on relatively medium to large screens; for the rest - use proposals;
-
-<a id="loc-1"></a>
-**LOC-1 How texts are localised** (the code health plan's last Phase 5 item; ADR-239, ADR-467). The information windows (`InfoSheets`, about
-160 lines of text) and most of Core's words (refusals, prompts, the validator's issues) are English sentences built in code; the views
-show them as they come. Turning `InfoSheets` into structured lines first needs: a) Will the game be translated at all, and when (before
-1.0, after, never)? b) Keys and a table (`info.creature.count` → "Count: {0}") in Core, or Godot's own translation (`tr()`, `.po` /
-`.csv`) in the views? c) Plurals and numbers: one form with a number ("Count: 12") as now, or plural rules per language? d) Which texts
-move first: the information windows only, or every Core sentence?
-**Proposal**: a) not before 1.0, but nothing new that blocks it; b) keys and an English table in Core (`TextTable`, embedded like the content
-tables, a designer override as for the CSVs), so the sim, the tests and both apps share it and Core stays Godot-free; a line is a key with
-typed arguments, written out by the table; c) the CLDR plural forms by key (`one` / `other` in English); d) `InfoSheets` first (its tests
-read lines and would read keys), then the refusals and the validator. Until answered, `InfoSheets` keeps its English lines.
-
-Answer - localisation generally not before 1.0; for the rest - use proposals;
-
 ## Numbers to tune (not questions)
 Placeholders that wait for play-testing (kept as they are, ADR-118): caravan cost (ADR-054); the difficulty's starting resources (ADR-063, ADR-225);
 Stewardship and governor percentages (ADR-063); siege Ballistics (ADR-063); zone guard and garrison powers, `GuardPicker` ranges (ADR-064);
@@ -98,7 +74,8 @@ One line per question; the ADR holds the detail.
 - **Magic**: MAG-13 (guild spell draw, spell elements, summons) ADR-106; MAG-1 (the spell list re-drafted) ADR-099; MAG-4 ADR-070/071; MAG-2, MAG-3 (mana refill, Spell Power role, potency), MAG-5 (levels), MAG-6 (resistance) ADR-071; MAG-1 (Spell Power formula), MAG-3, MAG-5, MAG-6 … MAG-12 ADR-072; MAG-5 (fixed 500 points) and MAG-10 (even stat odds) ADR-073.
 - **Random maps**: ADR-023, ADR-034, ADR-064; RMG-1 … RMG-7 ADR-064/065; RMG-9, RMG-10, teams ADR-070; RMG-8, RMG-12, RMG-13 ADR-071; RMG-11 ADR-070/072; RMG-14 … RMG-22 (map density) ADR-417.
 - **Data**: DATA-1 ADR-071.
-- **Presentation**: UI-1 (speed settings) ADR-090, built ADR-095; UI-2 (replays, main menu) ADR-101; UI-3 (layout, information windows) ADR-118; HUD-1 (notice cards) and HUD-2 (long answer lists) ADR-317.
+- **Architecture**: LOC-1 (localisation after 1.0) ADR-471.
+- **Presentation**: UI-1 (speed settings) ADR-090, built ADR-095; UI-2 (replays, main menu) ADR-101; UI-3 (layout, information windows) ADR-118; HUD-1 (notice cards) and HUD-2 (long answer lists) ADR-317; UI-4 (the theme's near values) ADR-470.
 - **LAN multiplayer**: MP-1 (before 1.0, host, clients that see only their view, lobby, saves) and MP-2 (simultaneous first week) ADR-098;
   MP-3 (clients' view, saves, smooth fog) and MP-4 (start zones) ADR-099.
 - **Content**: CONT-3 (artifacts re-drafted) ADR-099; CONT-6 (HoMM names, assembled relics) ADR-100; CONT-7 (assembled relic rules, six more relics) ADR-108.

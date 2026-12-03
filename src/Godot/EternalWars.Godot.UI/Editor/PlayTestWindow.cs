@@ -18,8 +18,8 @@ public partial class PlayTestWindow : Control
     private readonly CheckBox _reveal = new() { Name = "PlayTestReveal", Text = "Reveal the map" };
     private readonly CheckBox _cheats = new() { Name = "PlayTestCheats", Text = "Cheat panel (resources, levels, creatures)" };
     private readonly CheckBox _othersOff = new() { Name = "PlayTestOthersOff", Text = "The other players do nothing (off)" };
-    private readonly Label _command = new() { Name = "PlayTestCommand", AutowrapMode = TextServer.AutowrapMode.Arbitrary, CustomMinimumSize = UiSizes.Width(UiSizes.WideMessageWidth) };
-    private readonly Label _problem = new() { Name = "PlayTestProblem", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.WideMessageWidth) };
+    private readonly Label _command = new() { Name = "PlayTestCommand", AutowrapMode = TextServer.AutowrapMode.Arbitrary, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
+    private readonly Label _problem = new() { Name = "PlayTestProblem", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly List<(CheckBox Box, PlayerId Player)> _players = [];
     private readonly List<(CheckBox Box, MapPosition? Start, PlayerId? Player)> _starts = [];
     private Button _test = null!;

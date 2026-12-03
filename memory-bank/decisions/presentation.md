@@ -163,6 +163,7 @@
 | [461](#adr-461-the-hero-screens-layout-by-the-owner-four-misc-slots-the-misc-column-and-the-war-machines-beside-the-doll-the-army-half-the-row-icon-stats-numbers-inside-the-bars-the-preferred-creature-and-the-specialty-on-the-portrait-card-owner-adr-407-2026-12-02) | The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02) | implemented |
 | [463](#adr-463-the-hero-screens-second-round-72-px-artifacts-the-close-button-on-the-resources-bar-panel-padding-whole-skill-groups-a-backpack-without-an-idle-scroll-bar-owner-adr-461-2026-12-03) | The hero screen's second round: 72 px artifacts, the close button on the resources' bar, panel padding, whole skill groups, a backpack without an idle scroll bar (owner, ADR-461, 2026-12-03) | implemented |
 | [466](#adr-466-placeholder-figures-for-creatures-and-heroes-primitives-put-together-by-kind-owner-2026-12-03) | Placeholder figures for creatures and heroes: primitives put together by kind (owner, 2026-12-03) | implemented |
+| [470](#adr-470-the-themes-near-values-unified-two-wrapping-widths-one-screen-title-size-one-window-dim-the-events-tabs-colours-follow-the-high-contrast-owner-ui-4-adr-459-2026-12-03) | The theme's near values unified: two wrapping widths, one screen title size, one window dim; the Events tab's colours follow the high contrast (owner, UI-4, ADR-459, 2026-12-03) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2667,3 +2668,20 @@ sphere, a map hero a capsule and a map monster a block; the owner asked for stan
   hat and staff) that turns to each step as it walks. A monster with a known creature stands as that creature's figure on its tile, larger
   for a larger creature, turned towards the viewer, its pieces batched like the other objects' boxes; a random monster keeps its block.
 - **Checked**: `game-battle-3d`, `game-battle-zoom`, `game-battle-magic`, `game-adventure-intel`, `game-hire-hero`, `game-meet-by-click`.
+
+### ADR-470: The theme's near values unified: two wrapping widths, one screen title size, one window dim; the Events tab's colours follow the high contrast (owner, UI-4, ADR-459, 2026-12-03)
+**Status**: implemented (2026-12-03). The owner's answer to UI-4: the editor need not adapt to very small screens or high magnification (it is
+a desktop app for medium to large screens); the rest as proposed.
+
+- **The editor's sizes stay** (a): `UiSizes.CompactScale` stays 1; the editor's panels keep the sizes they were laid out at (ADR-250).
+- **Two wrapping widths** (b): `UiSizes.DialogTextWidth` (420) for a panel's or a window's text, `MessageWidth` (520) for a screen's message.
+  The dwelling, notice and end-turn texts (360) and the battle's windows (460) take 420; the game menu, the adventure intel and the play-test
+  window (560) take 520. `NoteTextWidth`, `BattleTextWidth` and `WideMessageWidth` are gone.
+- **One screen title size** (b): `UiFonts.TitleSize` (28) for every heading of a screen's size; the new-game screen's and the battle result's
+  heading (26) and a campaign's name shown large (24) take it. `ScreenHeadingSize` and `DisplayNameSize` are gone.
+- **One window dim** (b): `UiTheme.WindowDim` (0.5) also behind a question, the LAN pause card, a confirmation and a slider dialog over the map
+  (`MapDim`, 0.45, is gone).
+- **The Events tab** (c): its error and warning colours are the problem list's (`UiTheme.IssueError` / `IssueWarning`), so they follow the
+  high contrast; without it they are the same colours as before.
+- Left as they were, the proposal not naming them: the 17 / 18 name sizes, the 20 / 22 small window titles, the editor's small print, the
+  seed fields, lobby chats, table windows, cards and the fades.

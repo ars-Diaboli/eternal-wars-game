@@ -259,7 +259,7 @@ public partial class AdventureHud : CanvasLayer
     private VBoxContainer BuildPopUps(bool playing)
     {
         // The map behind a question, End turn's question and the LAN pause card is dimmed (ADR-309): over the map, under the HUD's parts.
-        _dim = new ColorRect { Name = "Dim", Color = UiTheme.MapDim, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        _dim = new ColorRect { Name = "Dim", Color = UiTheme.WindowDim, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
         AddChild(_dim);
         MoveChild(_dim, 0);
         _dim.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);

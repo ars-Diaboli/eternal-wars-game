@@ -9,6 +9,10 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The owner's answers of 2026-12-03 (ADR-470, ADR-471): UI-4, the theme's near values: two wrapping widths (420, 520), one screen title size
+  (28), one window dim (0.5), the Events tab's colours follow the high contrast, the editor's sizes stay; LOC-1: localisation after 1.0 (keys
+  and an English table in Core, CLDR plurals, the information windows first), meanwhile new sentences made in Core in one format string. Not
+  seen in Godot yet (texts wrap wider or narrower, three headings larger, the map's dim a little darker).
 - Code health guardrails (ADR-469, 2026-12-03): CA1502 at 40 as a build error for every `src/` project (`CodeMetricsConfig.txt`,
   `complexity.globalconfig`; `GameStateDigest.Describe` suppressed by name); `ArchitectureTests` fails on a `MapObjectKind` switch outside the
   five kind tables and on a view refreshing from a `HeroMoved` handler; the dwelling, marketplace and object service panels refresh through a
@@ -17,7 +21,7 @@ Detail: [roadmap.md](roadmap.md).
   `ContentCatalogs`; a road or river on impassable ground one warning a stretch; the editor's undo history capped at 128 MiB as its steps
   tell (`IEditorCommand.Bytes`) besides 200 steps; the sim's usage made from `SimCommand.All`. Skills, roster heroes and town types are
   `SkillId`, `HeroTypeId`, `TownTypeId` (no file change; the LAN schema hash changed); a map event node with an id left out is refused
-  when the editor reads it. `InfoSheets` as structured lines waits on [LOC-1](open-questions.md#loc-1). Every digest and sample as before.
+  when the editor reads it. `InfoSheets` as structured lines waits for localisation after 1.0 (ADR-471). Every digest and sample as before.
 - Placeholder figures (ADR-466, 2026-12-03): `PlaceholderFigure` puts creatures and heroes together from primitives by their tags and
   role (humanoids with sword and shield, bow or staff; beasts, riders, dragons, constructs, elementals; wings, halos, horns); battle
   stacks, map monsters with a known creature (batched) and map heroes (riders with a banner, turning to each step) draw it.
@@ -729,7 +733,7 @@ Detail: [roadmap.md](roadmap.md).
    "Platform and art", "Roster"); the town screen overhaul starts with the owner's answers (TOWN-14 … TOWN-23); the editor
    overhaul is closed (the plan's "After the close" list done, ADR-288), with the first-use test with a person and the owner's look
    at the workspace open.
-4. The "Code health" list in [roadmap.md](roadmap.md): `InfoSheets` as data once localisation is decided (LOC-1); lower CA1502's threshold as
+4. The "Code health" list in [roadmap.md](roadmap.md): `InfoSheets` as data with the localisation after 1.0 (ADR-471); lower CA1502's threshold as
    methods are split (15 above 30).
 
 ## Known problems

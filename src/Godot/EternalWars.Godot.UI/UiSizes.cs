@@ -34,20 +34,19 @@ public static class UiSizes
 
     // Wrapping text (a label's least width, so it wraps at words, not letters).
 
-    /// <summary>A small panel's text: a dwelling's, a notice's, the end-turn question's.</summary>
-    public const int NoteTextWidth = 360;
+    // Two wrapping widths (ADR-470): a panel's or a window's text, and a screen's message.
 
-    /// <summary>A dialog's or a small window's text: a question, a confirmation, the hand-over, the game's result, the marketplace.</summary>
+    /// <summary>
+    /// A small panel's or a window's text: a dwelling's, a notice's, the end-turn question's; a question, a confirmation, the hand-over, the game's
+    /// result, the marketplace; auto-combat and the result over the battle.
+    /// </summary>
     public const int DialogTextWidth = 420;
 
-    /// <summary>A window's text over the battle: auto-combat, the result.</summary>
-    public const int BattleTextWidth = 460;
-
-    /// <summary>A screen's message or note: the multiplayer, lobby, pause and saved-game screens, the spell book's status, a quest.</summary>
+    /// <summary>
+    /// A screen's message or note: the multiplayer, lobby, pause and saved-game screens, the spell book's status, a quest; the game menu's, the
+    /// adventure intel's, the play-test's command and problem.
+    /// </summary>
     public const int MessageWidth = 520;
-
-    /// <summary>A wider message: the game menu's, the adventure intel's, the play-test's command and problem.</summary>
-    public const int WideMessageWidth = 560;
 
     /// <summary>A wrapping text line on the town and hero screens (status, stats, skill descriptions).</summary>
     public const int ScreenTextWidth = 600;

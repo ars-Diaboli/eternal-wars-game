@@ -473,8 +473,11 @@ into Core.Domain; `data/templates` into Core.Data. Apps use the embedded copy (`
   `Screens.UseMenuPanel` for one over the main menu's picture; code that places controls itself uses `UiSpacing.ScreenEdge`. Least sizes
   come from `UiSizes` (ADR-459): a role's size by name, any size through `UiSizes.Width` / `Height` / `Size` / `Square`, which scale by
   `CompactScale` in the editor's compact variant; font sizes from `UiFonts`' scale by role.
+- **Texts** (ADR-471): words a player reads are English sentences made in Core (`InfoSheets`, refusals, prompts, the validator); the views
+  show them as they come. Localisation comes after 1.0 (keys and an English table in Core). Until then a new sentence is made in Core, whole
+  in one format string with its numbers and names as arguments, and without plurals made by adding an "s".
 - **Look** (ADR-191, ADR-223): `UiTheme` holds the colours (panels, frames, buttons, text tints such as `TextCaution` or `IssueError`) and
-  the dims and dimmed modulates (`MapDim`, `WindowDim`, `Dimmed…`); panels name a token instead of a literal, and `ThemeTokenTests`
+  one dim behind every window (`WindowDim`) and the dimmed modulates (`Dimmed…`); panels name a token instead of a literal, and `ThemeTokenTests`
   fails on a literal font size, dimmed white or least size in a panel (ADR-459). Drawing code (the battle board, the template graph's zones and connections) keeps its own palette. The editor's high contrast
   (ADR-277) switches a running UI through `UiTheme.Apply`: editor panels take their frames and quiet text from the theme's variations
   (`RegionPanel`, `DialogPanel`, `CardPanel`, `TilePanel`, `PagePanel`, `QuietLabel`), never from stylebox or colour overrides, so they

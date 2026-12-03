@@ -18,7 +18,7 @@ public partial class GameMenuPanel : CenterContainer
 {
     private readonly ItemList _list = new() { CustomMinimumSize = UiSizes.Size(560, 220) };
     private readonly LineEdit _name = new() { PlaceholderText = "Name of the save", CustomMinimumSize = UiSizes.Width(300) };
-    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.WideMessageWidth) };
+    private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly Button _save = new Button { Text = "Save" }.WithIcon(UiIcon.Save, keepText: true);
     private readonly Button _load = new Button { Text = "Load" }.WithIcon(UiIcon.Load, keepText: true);
     private readonly Button _delete = new Button { Text = "Delete" }.WithIcon(UiIcon.Close, keepText: true);

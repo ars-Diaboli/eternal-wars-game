@@ -58,7 +58,7 @@ public partial class ConfirmDialog : CanvasLayer
     public override void _Ready()
     {
         Current = this;
-        var backdrop = new ColorRect { Color = UiTheme.MapDim, MouseFilter = Control.MouseFilterEnum.Stop };
+        var backdrop = new ColorRect { Color = UiTheme.WindowDim, MouseFilter = Control.MouseFilterEnum.Stop };
         AddChild(backdrop);
         backdrop.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var middle = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };

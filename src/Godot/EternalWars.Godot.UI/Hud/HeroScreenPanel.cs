@@ -54,7 +54,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private HeroSection[] _sections = [];
     private readonly VBoxContainer _page = new();
     private readonly HeroListPanel _heroes = new() { CardToLeft = true };
-    private readonly ColorRect _bookOverlay = new() { Color = UiTheme.MapDim, Visible = false, MouseFilter = MouseFilterEnum.Stop };
+    private readonly ColorRect _bookOverlay = new() { Color = UiTheme.WindowDim, Visible = false, MouseFilter = MouseFilterEnum.Stop };
     private readonly WindowFrame _book = new("Spell book");
     private readonly Button _bookButton = new Button { Text = "Spell book" }.WithIcon(UiIcon.SpellBook);
     private Texture2D? _disabledBookIcon;
