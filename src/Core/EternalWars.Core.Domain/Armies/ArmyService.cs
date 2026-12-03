@@ -16,6 +16,24 @@ namespace EternalWars.Core.Domain.Armies;
 /// </summary>
 public sealed class ArmyService(GameState state, IEventPublisher events)
 {
+    /// <summary>Sets how the hero's army stands when a battle starts (ADR-462); the session has checked that the hero is the player's.</summary>
+    internal void SetFormation(HeroId heroId, ArmyFormation formation)
+    {
+        var hero = state.GetHero(heroId);
+        if (!Enum.IsDefined(formation))
+        {
+            throw new CommandRefusedException($"Unknown formation {formation}.");
+        }
+
+        if (hero.Formation == formation)
+        {
+            throw new CommandRefusedException($"{hero.Name}'s army already stands {Formations.Name(formation).ToLowerInvariant()}.");
+        }
+
+        hero.Formation = formation;
+        events.Publish(new HeroFormationChanged(hero.Id, hero.Owner, formation));
+    }
+
     /// <summary>
     /// Moves <paramref name="count"/> creatures (null = the whole stack) from one slot to another. Into an empty
     /// slot or onto the same creature the stacks merge; a whole stack onto a different creature swaps them.

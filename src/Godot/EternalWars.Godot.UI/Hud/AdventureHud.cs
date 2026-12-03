@@ -195,7 +195,15 @@ public partial class AdventureHud : CanvasLayer
         {
             if (playing)
             {
-                _screens.OpenVisited(e);
+                // The screen opens once the hero has walked there (ADR-465), if it still stands at the object then.
+                context.AfterPlayback(() =>
+                {
+                    if (IsInsideTree() && session.State.MapHero(e.Hero) is { } hero && session.State.FindObject(e.Object) is { } visited
+                        && hero.Position == visited.VisitPosition)
+                    {
+                        _screens.OpenVisited(e);
+                    }
+                });
             }
         });
         _actions.Bind(session, world, playing, () => OwnHero(_selected), OnAction);
@@ -212,6 +220,7 @@ public partial class AdventureHud : CanvasLayer
             screen.VisibilityChanged += () =>
             {
                 TopBar.Wide = _screens.FullScreens.Any(s => s.Visible);
+                TopBar.ShowClose(_screens.HeroScreen.Visible ? _screens.HeroScreen.Close : null, HeroScreenPanel.CloseLabel); // ADR-463
                 ChatPlaceChanged?.Invoke(); // the chat hides under the screen, or comes back
                 _endTurnQuestion.Visible &= !screen.Visible; // a screen opened over it: asked again on the next End turn
                 HoverCard.Leave();

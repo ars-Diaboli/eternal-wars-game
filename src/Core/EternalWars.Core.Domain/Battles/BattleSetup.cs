@@ -144,8 +144,9 @@ public static class BattleSetup
     }
 
     /// <summary>
-    /// Columns at the side's edge in slot order; each column holds as many stacks as fit in the field's height
-    /// with a one-cell gap, spread evenly. Returns how many cells deep the deployment is.
+    /// Columns at the side's edge in slot order; each column holds as many stacks as fit in the field's height with a one-cell gap. The side's
+    /// formation (ADR-462) spreads them evenly over the height (loose) or packs them a cell apart in its middle (tight). Returns how many cells
+    /// deep the deployment is.
     /// </summary>
     private static int DeploySide(BattleState battle, BattleSide side, IReadOnlyList<BattleStackSpec> all, ref int id)
     {
@@ -195,8 +196,9 @@ public static class BattleSetup
         {
             var columnWidth = column.Max(s => s.Creature.Size.Cells());
             var used = column.Sum(s => s.Creature.Size.Cells());
-            var gap = (BattleState.Height - used) / (column.Count + 1);
-            var y = gap;
+            var tight = battle.Participant(side).Formation == ArmyFormation.Tight;
+            var gap = tight ? 1 : (BattleState.Height - used) / (column.Count + 1);
+            var y = tight ? (BattleState.Height - used - (column.Count - 1)) / 2 : gap;
             foreach (var stack in column)
             {
                 var size = stack.Creature.Size.Cells();

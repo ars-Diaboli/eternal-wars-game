@@ -161,6 +161,7 @@
 | [459](#adr-459-code-health-phase-5-theme-tokens-for-font-sizes-least-sizes-and-dimmed-colours-a-ratchet-test-adr-163-adr-250-adr-294-2026-12-01) | Code health Phase 5: theme tokens for font sizes, least sizes and dimmed colours; a ratchet test (ADR-163, ADR-250, ADR-294, 2026-12-01) | implemented |
 | [460](#adr-460-the-hero-and-exchange-screens-checked-pages-that-scroll-when-too-small-the-maps-mirror-the-controllers-x-and-y-a-focus-rim-the-old-screens-retired-adr-313-adr-407-2026-12-02) | The hero and exchange screens checked: pages that scroll when too small, the map's mirror, the controller's X and Y, a focus rim; the old screens retired (ADR-313, ADR-407, 2026-12-02) | implemented |
 | [461](#adr-461-the-hero-screens-layout-by-the-owner-four-misc-slots-the-misc-column-and-the-war-machines-beside-the-doll-the-army-half-the-row-icon-stats-numbers-inside-the-bars-the-preferred-creature-and-the-specialty-on-the-portrait-card-owner-adr-407-2026-12-02) | The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02) | implemented |
+| [463](#adr-463-the-hero-screens-second-round-72-px-artifacts-the-close-button-on-the-resources-bar-panel-padding-whole-skill-groups-a-backpack-without-an-idle-scroll-bar-owner-adr-461-2026-12-03) | The hero screen's second round: 72 px artifacts, the close button on the resources' bar, panel padding, whole skill groups, a backpack without an idle scroll bar (owner, ADR-461, 2026-12-03) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2629,3 +2630,21 @@ terrain textures only; no code, rule or format change. The prompts are in
   scouting as a second row. Experience, mana and movement are icons before taller bars with "current/total" inside: experience counts all
   of it out of what the next level needs ("0/1000" at level 1; at the last level the bar is full and shows the experience alone). The
   exchange screen's compact card takes the same bars.
+
+### ADR-463: The hero screen's second round: 72 px artifacts, the close button on the resources' bar, panel padding, whole skill groups, a backpack without an idle scroll bar (owner, ADR-461, 2026-12-03)
+**Status**: implemented (2026-12-03). The owner reworked the hero screen (the skills onto the portrait card, the spell book as a window, the
+backpack scrolling beside the doll, the heroes in a column on the right, the army under the doll) and left these notes.
+
+- **Artifacts**: the doll's, the backpack's and the war machines' tiles are 72 px (56 on a window under 1,600 px wide), so the doll and the
+  backpack fill their panel.
+- **Close**: the screen's close button stands at the far end of the resources' bar above it (`ResourceTopBar.ShowClose`); the hero list
+  takes its place at the top of the right-hand column.
+- **Padding**: every panel of the screen is 16 px inside at the left and right and 12 px at the top and bottom (`UiSpacing.PanelSide`,
+  `PanelEnd`).
+- **Skills**: each group the hero has is a whole row of its three skills (`HeroSkillTable`, Core): a skill not learned yet is half visible,
+  as an empty artifact place is; the group's points and each skill's text are in the tooltips and information windows. Three rows show,
+  more scroll.
+- **Backpack**: it shows the rows its box holds, more only as the artifacts need them (with an empty cell after them), so the scroll bar
+  shows only when they do not fit.
+- **Checked**: `HeroSkillTableTests`; `game-hero-screen` (the Biography tab is gone: the map's biography is in the hero's detailed
+  information window, a click on the name).

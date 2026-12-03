@@ -66,6 +66,10 @@ public partial class AdventureWorldView : Node3D
         this.SubscribeWhileInTree<HeroDismissed>(context.Events, e => RemoveHero(e.Hero));
         this.SubscribeWhileInTree<HeroEnteredGarrison>(context.Events, e => RemoveHero(e.Hero));
         this.SubscribeWhileInTree<HeroLeftGarrison>(context.Events, e => AddHero(e.Hero));
+        // A hero that joins the map in play (ADR-465): hired in a tavern, freed from a prison, given by a map event. AddHero skips one it has.
+        this.SubscribeWhileInTree<HeroHired>(context.Events, e => AddHero(e.Hero));
+        this.SubscribeWhileInTree<HeroFreed>(context.Events, e => AddHero(e.Hero));
+        this.SubscribeWhileInTree<MapEventHeroGiven>(context.Events, e => AddHero(e.Hero));
         this.WhileInTree(
             () =>
             {

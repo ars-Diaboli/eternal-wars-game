@@ -236,7 +236,10 @@ public sealed class AdventureInputController(
             return;
         }
 
-        if (state.HeroAt(tile) is { } clicked && clicked.Owner == player)
+        // Another own hero the selected one can reach is a meeting (ADR-153, ADR-465): the route to it, and the second click walks there and
+        // opens the exchange, as the cursor's exchange mark promises. Otherwise a click on an own hero selects it (the hero list does too).
+        if (state.HeroAt(tile) is { } clicked && clicked.Owner == player
+            && (SelectedHero is not { } selected || selected == clicked.Id || session.Movement.FindPath(selected, tile) is null))
         {
             Select(clicked.Id, focus: false);
             return;

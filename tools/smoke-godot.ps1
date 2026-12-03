@@ -132,7 +132,7 @@ $scenarios = @(
     # The action buttons (ADR-210), 3×3 in the side panel: Magus' spell book from its button (Escape closes it), then with C (C closes it);
     # the hero screen from its button; the game menu from its button. Bookless selected, the spell book button is disabled.
     @{ Name = 'game-action-buttons'; App = 'EternalWars.Game'; Frames = 62; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:press:Spell book [C];20:key:Escape;24:key:C;31:key:C;36:press:Hero screen [H];42:key:Escape;46:press:Menu [F10];52:key:Escape;56:press:Bookless' },
+       Input = '3:key:Enter;8:press:Magus;12:press:Spell book [C];20:key:Escape;24:key:C;31:key:C;36:press:Hero screen;42:key:Escape;46:press:Menu [F10];52:key:Escape;56:press:Bookless' },
     # The adventure HUD's parts (ADR-309) on the towns map: the turn banner, the minimap with its pictograms, the camera's frame and the zoom
     # buttons under it, pressed in and out; the hero list's entry hovered (its card beside the list, its name on the status bar); the town list.
     @{ Name = 'game-hud-parts'; App = 'EternalWars.Game'; Frames = 44; Map = $townsMap
@@ -232,13 +232,14 @@ $scenarios = @(
     # The hero screen (ADR-407) on Elodie Marsh: pick the Cape of Conjuring (the cloak slot is ringed) and click the slot,
     # Join the Ring of the Magi, double click the Boots of Speed on (her Pilgrim's Boots come off), drag the plate onto the body, filter the
     # backpack by the empty shield slot and back, sort it by tier, pick the Iron Band and drop it with Escape, hover the first carried artifact
-    # (its compare tooltip), the helm's information window, the Spells and Biography tabs, Valeska from the hero strip (the second button so
-    # named: the map's hero list is under the screen), [ back to Elodie, Ctrl + Tab to the next tab, H closes and H opens again, Tab brings the
+    # (its compare tooltip), the helm's information window, the Tight formation (ADR-462), the spell book's window and Escape out of it, Valeska from
+    # the hero list (the second button so named: the map's hero list is under the screen), [ back to Elodie, Ctrl + Tab opens and closes the spell
+    # book, H closes and H opens again, Tab brings the
     # focus in, the Hearth Charm clicked (focused), Escape drops it and Enter puts it on; her footmen picked and the action strip's One splits one off; Dismiss hero, its question (Cancel focused: → to
     # Dismiss, then Enter), then T opens Brightwall and V its tavern, which offers Elodie Marsh again (ADR-407). The seed is fixed: with it
     # Elodie is the first Haven hero of week 1's tavern pool, so the tavern's native slot is hers once she is off the map.
     @{ Name = 'game-hero-screen'; App = 'EternalWars.Game'; Frames = 180; Map = $heroScreenMap; Seed = 405099357
-       Input = '3:key:Enter;10:key:H;16:click:@Cape of Conjuring;20:click:@Cloak: —;26:click:@Join;32:dclick:@Boots of Speed;40:drag:@Plate of the Faithful>@Body: —;48:click:@Shield: —;52:click:@Shield: —;56:click:@Sort: Slot;58:choose:Sort: Tier;64:click:@Iron Band;68:key:Escape;70:move:1016,756;82:rclick:@Helm of Chaos;86:key:Escape;90:click:@Spells;94:click:@Biography;100:click:@Valeska#2;104:key:Bracketleft;108:key:Ctrl+Tab;112:key:H;116:key:H;120:key:Tab;124:click:@Hearth Charm;128:key:Escape;130:key:Enter;132:click:@10 | Footman;134:press:One;136:click:@Dismiss hero;142:key:Right;146:key:Enter;154:key:T;162:key:V' },
+       Input = '3:key:Enter;10:key:H;16:click:@Cape of Conjuring;20:click:@Cloak: —;26:click:@Join;32:dclick:@Boots of Speed;40:drag:@Plate of the Faithful>@Body: —;48:click:@Shield: —;52:click:@Shield: —;56:click:@Sort: Slot;58:choose:Sort: Tier;64:click:@Iron Band;68:key:Escape;70:move:1016,756;82:rclick:@Helm of Chaos;86:key:Escape;88:click:@Tight;90:click:@Spell book;94:key:Escape;100:click:@Valeska#2;104:key:Bracketleft;108:key:Ctrl+Tab;110:key:Ctrl+Tab;112:key:H;116:key:H;120:key:Tab;124:click:@Hearth Charm;128:key:Escape;130:key:Enter;132:click:@10 | Footman;134:press:One;136:click:@Dismiss hero;142:key:Right;146:key:Enter;154:key:T;162:key:V' },
     # The hero screen on the controller (ADR-407, ADR-460): her footmen clicked (focused), X lists the action strip's buttons, the d-pad goes
     # to One and A splits one off; the Cape of Conjuring clicked, X and A put it on; Y opens its information beside it and Y closes it; B
     # drops the pick and closes the screen.
@@ -251,6 +252,14 @@ $scenarios = @(
     # nothing; Escape ends the exchange.
     @{ Name = 'game-exchange'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
        Input = '3:key:Enter;10:key:Right;16:move:136,336;20:key:Alt+Right;24:key:Space;28:key:Alt+Left;32:click:@Give every artifact right;36:key:Ctrl+Space;40:move:555,512;44:drag:@Iron Band>@Ring: —;48:key:Shift+Left;52:key:Ctrl+Right;56:key:Ctrl+Z;60:click:@Revert;64:key:Escape' },
+    # A hero hired in Brightwall's tavern (T, then V) stands at the town's entrance with its model on the map once the town screen closes
+    # (ADR-465).
+    @{ Name = 'game-hire-hero'; App = 'EternalWars.Game'; Frames = 44; Map = $heroScreenMap; Seed = 405099357
+       Input = '3:key:Enter;10:key:T;18:key:V;24:press:Hire;30:key:Escape;34:key:Escape' },
+    # Two own heroes meet by mouse (ADR-465): with Orrin selected a click on Valeska shows the route to her, the second click walks there and
+    # the exchange screen opens; Escape ends it.
+    @{ Name = 'game-meet-by-click'; App = 'EternalWars.Game'; Frames = 30; Map = $exchangeMap
+       Input = '3:key:Enter;10:click:840,425;14:click:840,425;26:key:Escape' },
     # The exchange's mouse gestures (ADR-407 step 5), at points as the badges are no buttons (the pointer goes onto each badge a frame before
     # its click, as a hand does: a click alone warps the pointer and the badge, shown while its slot is hovered, may not be there yet): the badge on Orrin's footmen sends them to
     # Valeska (one stays: his last stack); Shift + the badge on her archers asks how many, Half sends 4; Alt + drag of her footmen onto his row
@@ -445,26 +454,26 @@ $scenarios = @(
     # Magic (ADR-110, ADR-121, ADR-122, ADR-123): Magus enters the guild town (fixed guild spells), the hero screen with ranks and the Assemble
     # button, Detect Magic's window; then Bookless buys a spell book in the second town's mage guild window (G).
     @{ Name = 'game-magic'; App = 'EternalWars.Game'; Frames = 86; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:Up;24:key:Escape;28:key:H;32:click:@Spells;34:press:Detect Magic (4 mana);44:press:Close;50:press:Close;56:press:Bookless;60:key:Up;68:key:G;74:press:spell book' },
+       Input = '3:key:Enter;8:press:Magus;12:key:Up;24:key:Escape;28:key:H;32:click:@Spell book;34:press:Detect Magic (4 mana);44:press:Close;50:press:Close;56:press:Bookless;60:key:Up;68:key:G;74:press:spell book' },
     # Battle magic (ADR-122, ADR-123) and surrender (ADR-081): Distant Vision on the computer mage, then Magus attacks it, casts Blind from the spell book (C, ADR-314), defends
     # until the AI has cast its spells, surrenders.
     @{ Name = 'game-battle-magic'; App = 'EternalWars.Game'; Frames = 196; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spells;18:press:Distant Vision;24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Blind;114:click:1257,490;128:key:D;138:key:D;148:key:D;180:press:Surrender' },
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Blind;114:click:1257,490;128:key:D;138:key:D;148:key:D;180:press:Surrender' },
     # A field zone (ADR-149): the same battle, Darkness cast on the computer mage's stack and drawn over its cells, still there in round 2.
     @{ Name = 'game-battle-zone'; App = 'EternalWars.Game'; Frames = 210; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spells;18:press:Distant Vision;24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Darkness;114:click:1257,490;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;178:key:D;200:press:Surrender' },
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Darkness;114:click:1257,490;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;178:key:D;200:press:Surrender' },
     # A control spell (ADR-150): the same battle, Hypnotize cast on the computer mage's stack, which turns to Magus' colour and side until its turn
     # is over.
     @{ Name = 'game-battle-control'; App = 'EternalWars.Game'; Frames = 200; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spells;18:press:Distant Vision;24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Hypnotize;114:click:1257,490;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;184:press:Surrender' },
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Hypnotize;114:click:1257,490;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;184:press:Surrender' },
     # A two-click spell (ADR-151): the same battle, Teleport cast on Magus' footmen (first click), which land 8 cells on (second click); the Griffin then defends.
     @{ Name = 'game-battle-teleport'; App = 'EternalWars.Game'; Frames = 150; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spells;18:press:Distant Vision;24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Teleport;114:click:410,262;120:click:650,290;132:key:D' },
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Teleport;114:click:410,262;120:click:650,290;132:key:D' },
     # A copy (ADR-152): the same battle, Mirror Image cast on Magus' footmen; the copy stands next to them; the Footman then defends.
     # Then the victory screen (ADR-103): quick combat beats the last enemy hero; the screen shows the score (nothing is pressed, so the
     # ranking and the replays folder stay as they are).
     @{ Name = 'game-battle-mirror'; App = 'EternalWars.Game'; Frames = 190; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spells;18:press:Distant Vision;24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Mirror Image;114:click:410,262;132:key:D;150:key:Q;180:key:Enter' },
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Mirror Image;114:click:410,262;132:key:D;150:key:Q;180:key:Enter' },
     # A deployment step and war machines on the field (ADR-076): the battle width (Tactics); drag and drop in the deployment step (ADR-155):
     # the 60 stack is dragged down the zone (carried at frame 61, placed at 62), the 20 stack is dropped outside the zone (refused, back in
     # its place at 68); Start, quick combat, the result, then the Necromancy screen (ADR-078).
@@ -477,7 +486,7 @@ $scenarios = @(
        Input = '3:key:Enter;8:press:Pyro;12:key:Up;24:key:Escape;28:key:Down;36:key:Down;62:key:C;64:press:Meteor Shower III (18);67:click:1205,300' },
     # Grave Whisper (its window), Ledger of Ages (next week, the Red heroes' armies), then Eavesdrop on Gloomhold (its buildings and garrison).
     @{ Name = 'game-adventure-intel'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1
-       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spells;18:press:Grave Whisper (5 mana);28:press:Ledger of Ages (10 mana);38:press:Close;42:press:Eavesdrop (8 mana);50:click:800,330' },
+       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);28:press:Ledger of Ages (10 mana);38:press:Close;42:press:Eavesdrop (8 mana);50:click:800,330' },
     # The computer's battle magic: Medic attacks Warlock and defends; Warlock casts Bless, Slow, Resurrection and Haste (the godot.log's
     # "battle log:" lines); Medic casts Resurrection on the archers in round 3.
     @{ Name = 'game-ai-spells'; App = 'EternalWars.Game'; Frames = 310; Map = $spellsMap; Seed = 1

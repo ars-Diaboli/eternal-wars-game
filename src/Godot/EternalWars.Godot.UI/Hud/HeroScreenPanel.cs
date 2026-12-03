@@ -17,11 +17,15 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// The hero screen (ADR-407, ADR-461), on one page that scrolls only when the window is too small for it (ADR-460):
 /// <list type="bullet">
-/// <item>three columns: the portrait card (<see cref="HeroPortraitCard"/>: the preferred creature and the specialty beside the portrait, the
-/// stats, morale, luck and scouting, the bars, waiting level-ups); the paper doll with its misc column on the left and the war machines upright
-/// on its right (in colour), the relics and sets under it; the vertical adventure-map hero selector to its right; the spell book opens from the equipment controls;</item>
-/// <item>the bottom row: the army and its action strip.</item>
+/// <item>three columns: the portrait card (<see cref="HeroPortraitCard"/>: the name, level and class, the preferred creature and the specialty
+/// under the portrait, the stats, morale, luck and scouting, the bars, waiting level-ups, the secondary skills by whole groups, ADR-463); the
+/// paper doll with its misc column on the left and the war machines upright on its right (in colour), the relics and sets under it, the spell
+/// book's, Take off all's and Dismiss hero's buttons, and the backpack beside it, its scroll bar only while the artifacts do not fit; the
+/// player's heroes in a column on the right, from the top;</item>
+/// <item>under the doll the army with its formation (loose or tight, ADR-462) and its action strip.</item>
 /// </list>
+/// The close button stands on the resources' bar above the screen (ADR-463); every panel is 16 px inside at the sides, 12 at the top and bottom.
+/// The spell book opens as a window over the screen.
 /// Refusals and notes go to the status bar (ADR-204).
 /// The parts are <see cref="HeroSection"/>s (ADR-223), each rebuilt alone on its own events; the screen rebuilds them all when it opens and when
 /// the turn passes or a hero leaves. The keys are <see cref="HeroScreenKeys"/>': Escape drops what is picked (an artifact, a stack), else closes
@@ -32,7 +36,7 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 {
     /// <summary>The doll's, the backpack's and the war machines' tiles on a wide window: larger than the exchange screen's (ADR-461).</summary>
-    private const int GearTile = 64;
+    private const int GearTile = 72;
 
     /// <summary>Under this many pixels of UI width the gear takes the default tiles and the backpack 8 × 2, so the page fits 1280 × 720.</summary>
     private const int NarrowWidth = 1600;
@@ -44,6 +48,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private readonly SpellSchoolsSection _spells;
     private readonly AdventureSpellsSection _adventure;
     private readonly HeroArmySection _army;
+    private readonly HeroFormationSection _formation;
     private WarMachineSlotsSection _machines = null!;
     private readonly HeroDismissSection _dismiss;
     private HeroSection[] _sections = [];
@@ -69,10 +74,14 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         _spells = new SpellSchoolsSection(this);
         _adventure = new AdventureSpellsSection(this);
         _army = new HeroArmySection(this);
+        _formation = new HeroFormationSection(this);
         _dismiss = new HeroDismissSection(this);
     }
 
     public event Action? Closed;
+
+    /// <summary>The close button's name and keys on the status bar; the button stands on the resources' bar (ADR-463).</summary>
+    public static string CloseLabel => $"Close ({HeroScreenKeys.All[HeroKey.Close].Key}, Escape)";
 
     /// <summary>
     /// An adventure spell that is aimed at a cell was picked for the hero (Dimension Door, Distant Vision, Eavesdrop, Town Portal from rank II):
@@ -146,7 +155,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         var slotGap = Mathf.RoundToInt(tile * 0.2f);
         _gear.Doll.SpaceMiscSlots(slotGap);
         _machines.Row.AddThemeConstantOverride("separation", slotGap);
-        _sections = [_header, _card, _gear, _skills, _spells, _adventure, _army, _machines, _dismiss];
+        _sections = [_header, _card, _gear, _skills, _spells, _adventure, _army, _formation, _machines, _dismiss];
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         OffsetBottom = -StatusBar.Height; // the status bar stays in sight below (ADR-204)
         OffsetTop = ResourceTopBar.Height; // and the top bar above (ADR-309)
@@ -424,11 +433,16 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         }
     }
 
-    /// <summary>A column's frame: a panel drawn by the shader (ADR-310), the flat box in high contrast.</summary>
+    /// <summary>
+    /// A panel's frame: drawn by the shader (ADR-310), the flat box in high contrast; 16 px inside at the sides and 12 at the top and bottom
+    /// (ADR-463).
+    /// </summary>
     private static PanelContainer Frame(Control content)
     {
         var frame = new PanelContainer();
-        frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Panel, UiSpacing.Padding, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, UiSpacing.Padding)));
+        var flat = UiTheme.Box(UiTheme.Face, UiTheme.Border, UiSpacing.PanelEnd);
+        flat.ContentMarginLeft = flat.ContentMarginRight = UiSpacing.PanelSide;
+        frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Panel, UiSpacing.PanelEnd, horizontal: UiSpacing.PanelSide, flat: flat));
         frame.AddChild(content);
         return frame;
     }
@@ -466,13 +480,8 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         var skills = Scrolled("SecondarySkills", _skills.Rows);
         skills.CustomMinimumSize = UiSizes.Height(HeroSkillIconsSection.TableHeight);
         _card.Card.AddChild(skills);
-        var sidePadding = GearTileSize / 4;
-        var paddedCard = new MarginContainer();
-        paddedCard.AddThemeConstantOverride("margin_left", sidePadding);
-        paddedCard.AddThemeConstantOverride("margin_right", sidePadding);
-        paddedCard.AddChild(_card.Card);
-        var card = Frame(paddedCard);
-        card.CustomMinimumSize = UiSizes.Width((_narrow ? 330 : 380) + 2 * sidePadding);
+        var card = Frame(_card.Card);
+        card.CustomMinimumSize = UiSizes.Width((_narrow ? 330 : 380) + 2 * UiSpacing.PanelSide);
         columns.AddChild(card);
 
         // The figure with its misc column, and the war machines upright on its right (ADR-461).
@@ -523,16 +532,10 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
             }
         };
 
-        var close = Screens.CloseButton(Close);
-        close.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        close.SetMeta(UiIcons.StatusLabelMeta, $"Close ({HeroScreenKeys.All[HeroKey.Close].Key}, Escape)");
-        var selector = new VBoxContainer();
-        selector.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        selector.AddChild(close);
+        // The hero list fills the right-hand column from the top; the close button is on the resources' bar above (ADR-463).
         var list = Frame(_heroes);
         list.SizeFlagsVertical = SizeFlags.ExpandFill;
-        selector.AddChild(list);
-        _equipmentRow.AddChild(selector);
+        _equipmentRow.AddChild(list);
         return columns;
     }
 
@@ -544,7 +547,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         return scroll;
     }
 
-    /// <summary>The army and its action strip.</summary>
+    /// <summary>The army, its formation and its action strip.</summary>
     private HBoxContainer BottomRow()
     {
         var row = new HBoxContainer();
@@ -555,6 +558,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", UiSpacing.Gap);
         header.AddChild(Heading("Army"));
+        header.AddChild(_formation.Row); // loose or tight in battle (ADR-462)
         _army.Strip.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _army.Strip.Alignment = FlowContainer.AlignmentMode.End;
         header.AddChild(_army.Strip);

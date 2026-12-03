@@ -351,6 +351,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
   town screen's Exchange; `game-exchange`, `game-town-exchange`)
 - [x] Step 5: checked at every size, mirrored and on the controller; the old screens and `--hero-screen` retired; the docs; the
   owner's layout notes (ADR-460, ADR-461)
+- [x] The owner's second round on the reworked screen: 72 px artifacts, the close button on the resources' bar, panel padding, whole skill
+  groups, the backpack's scroll bar only when needed (ADR-463); army formations, loose and tight, with ARM-5's icon prompts (ADR-462)
 - [ ] Step 5's leftovers: the high-contrast shot once the game has a high-contrast switch; a LAN exchange on two Godot processes
 - [ ] Step 6: the sounds and the slot flash (the button icons of [icon-prompts.md](../docs/content/prompts/icon-prompts.md) army and artifact buttons, the artifact icons, slot glyphs and silhouette are in)
 
@@ -546,8 +548,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [ ] The complexity guardrail (CA1502 with a threshold, an architecture test for panels and kind switches)
 - [x] Retire the old hero and exchange screens (S7; ADR-460)
 - [ ] A save and load smoke scenario (F5 / F9, the saved-game screen, Continue): no scenario covers them
-- [ ] Smoke scripts that no longer find their buttons: game-dwelling-caravan,
-      game-info-screens, game-action-buttons, game-random-map, game-ember-march
+- [ ] Smoke scripts that no longer find their buttons ("End turn"): game-dwelling-caravan, game-random-map, game-ember-march
 - [ ] A LAN game in Godot after Phase 3 (the hero's bonus worked out on the client, messages by direction, discovery; ADR-445, ADR-447)
 
 ## Risks

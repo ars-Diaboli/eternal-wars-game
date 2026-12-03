@@ -296,6 +296,9 @@ public sealed record GiveWarMachinesCommand(PlayerId Player, HeroId FromHero, He
 /// </summary>
 public sealed record TransferArtifactsCommand(PlayerId Player, HeroId FromHero, HeroId ToHero, Artifacts.ArtifactTransfer Kind) : GameCommand(Player);
 
+/// <summary>Sets how the hero's army stands when a battle starts (ADR-462): loose or tight.</summary>
+public sealed record SetFormationCommand(PlayerId Player, HeroId Hero, Heroes.ArmyFormation Formation) : GameCommand(Player), IHeroCommand;
+
 /// <summary>Takes off everything the hero wears into its backpack (ADR-407), when the backpack has room for all of it.</summary>
 public sealed record UnequipAllCommand(PlayerId Player, HeroId Hero) : GameCommand(Player);
 

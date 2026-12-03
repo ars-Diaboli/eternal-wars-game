@@ -20,6 +20,7 @@ internal static class AdventureCommandHandlers
         handlers.Add<ChooseSkillCommand>(c => progression.Choose(c.Skill));
         handlers.Add<MoveStackCommand>(c => armies.MoveStack(c.Player, c.FromHero, c.FromSlot, c.ToHero, c.ToSlot, c.Count));
         handlers.AddWithOutcome<ArrangeArmyCommand>(c => armies.Arrange(c.Player, c.Army, c.Slot, c.Arrangement, c.Other, c.Count));
+        handlers.Add<SetFormationCommand>(c => armies.SetFormation(c.Hero, c.Formation));
         handlers.Add<DismissStackCommand>(c => armies.Dismiss(c.Player, c.Slot, c.Hero, c.Town));
         handlers.Add<DismissHeroCommand>(c => dismissals.Dismiss(c.Player, c.Hero));
         handlers.Add<CastAdventureSpellCommand>(c => magic.Cast(c.Player, c.Hero, c.Spell, c.Target));

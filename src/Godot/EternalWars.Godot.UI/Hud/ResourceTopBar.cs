@@ -8,15 +8,21 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// The adventure map's top bar (ADR-309): the six resources (<see cref="ResourceBar"/>) in the top corner away from the minimap, within the
 /// status bar's 16:9 width. It stands on its own layer over the full-screen panels, which stop <see cref="Height"/> short of the top; while
-/// one is open (<see cref="Wide"/>) the bar runs across that width, so nothing of the map shows above the panel.
+/// one is open (<see cref="Wide"/>) the bar runs across that width, so nothing of the map shows above the panel, and a screen may put its close
+/// button at the bar's far end (<see cref="ShowClose"/>; the hero screen's, ADR-463).
 /// </summary>
 public partial class ResourceTopBar : PanelContainer
 {
     /// <summary>The bar's height: one line of the resource icons, as tall as the status bar.</summary>
     public const float Height = StatusBar.Height;
 
+    /// <summary>The close button's side: it fits the bar's height.</summary>
+    private const int CloseSize = 28;
+
     private bool _wide;
     private bool _onRight;
+    private readonly Button _close = new() { Visible = false, FocusMode = FocusModeEnum.None, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+    private Action? _closeAction;
 
     public ResourceTopBar()
     {
@@ -51,11 +57,34 @@ public partial class ResourceTopBar : PanelContainer
     /// <param name="listed">Whose resources are shown: the current player's, or in a LAN game this screen's player's in another's turn (ADR-192).</param>
     public void Bind(GameSession session, Func<PlayerId> listed)
     {
+        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        AddChild(row);
         var resources = new ResourceBar { Name = "Resources" };
-        AddChild(resources);
+        row.AddChild(resources);
         resources.Bind(session, listed);
+        row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        _close.Icon = UiIcons.Get(UiIcon.Close, CloseSize - 8);
+        _close.ExpandIcon = false;
+        _close.CustomMinimumSize = UiSizes.Square(CloseSize);
+        _close.SetMeta(Shared.Controls.AutoInput.LabelMeta, "Close");
+        _close.Pressed += () => _closeAction?.Invoke();
+        row.AddChild(_close);
         Restyle();
         resources.MinimumSizeChanged += Place;
+    }
+
+    /// <summary>
+    /// Shows a close button at the bar's far end that runs <paramref name="close"/>, with <paramref name="label"/> (its keys) on the status bar;
+    /// null takes it away.
+    /// </summary>
+    public void ShowClose(Action? close, string label = "Close")
+    {
+        _closeAction = close;
+        _close.Visible = close is not null;
+        _close.SetMeta(UiIcons.StatusLabelMeta, label);
+        _close.SetMeta(Shared.Controls.AutoInput.LabelMeta, label); // its own name, so a script's "Close" still finds the open window's
+        _close.TooltipText = label;
     }
 
     public override void _EnterTree()

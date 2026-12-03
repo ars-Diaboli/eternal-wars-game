@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-12-02.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-12-03.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,16 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The owner's notes of 2026-12-03 (ADR-462 … ADR-465): army formations, loose and tight (`Hero.Formation`, `SetFormationCommand`, the
+  deployment packs a tight column in the middle; Loose / Tight on the hero screen's army header, icon prompts ARM-5); on the owner's
+  reworked hero screen 72 px artifacts, the close button on the resources' bar (`ResourceTopBar.ShowClose`) with the hero list at the
+  top of the right column, panels 16 / 12 px inside, the secondary skills as whole groups of three (`HeroSkillTable`, unlearned half
+  visible), the backpack's scroll bar only when its rows do not fit; the defenders of a siege cannot retreat (`SurrenderRules`); hired,
+  freed and event-given heroes get their map model; a click on a reachable own hero routes to it and meets it; a visited town or
+  object's screen opens once the walk has played (`MapViewContext.AfterPlayback`). Left in ideas.md: the ranged penalty by the cursor,
+  the tavern's starting army, the town list's built-today mark, the hero list's portrait height. Smoke: new game-hire-hero and
+  game-meet-by-click; the scripts follow the spell book window ("Spell book", the cast buttons "… (n mana)") and the portrait's
+  "Hero screen"; 216 of 219 pass, the three "End turn" scripts stay on the roadmap.
 - The hero and exchange screens, step 5 and the owner's layout (ADR-460, ADR-461, 2026-12-02): `HeroPanel`, `ExchangePanel`, their
   sections and `--hero-screen` retired; both pages scroll only when too small, the hero screen smaller under 1,600 px and mirrored with
   the map; the controller's Y (information) and X / Menu (`ActionMenu`, the focused stack's or artifact's actions), a focus rim, the

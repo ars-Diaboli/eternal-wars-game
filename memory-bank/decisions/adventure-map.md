@@ -36,6 +36,7 @@
 | [141](#adr-141-a-town-sees-from-its-middle-owners-bug-report-2026-11-06) | A town sees from its middle (owner's bug report, 2026-11-06) | implemented |
 | [142](#adr-142-scouting-reveals-information-built-adr-125-2026-11-06) | Scouting reveals information, built (ADR-125, 2026-11-06) | implemented |
 | [205](#adr-205-routes-are-the-cheapest-the-ai-weighs-its-targets-with-one-cost-map-adr-013-adr-040-adr-120-2026-11-17) | Routes are the cheapest; the AI weighs its targets with one cost map (ADR-013, ADR-040, ADR-120, 2026-11-17) | implemented |
+| [465](#adr-465-hired-heroes-drawn-on-the-map-a-meeting-by-click-a-visited-screen-after-the-walk-owner-adr-153-2026-12-03) | Hired heroes drawn on the map, a meeting by click, a visited screen after the walk (owner, ADR-153, 2026-12-03) | implemented |
 
 
 ### ADR-005: Square adventure grid; square combat grid with multi-cell units
@@ -709,3 +710,17 @@ run. Points marked *(proposal)* are the agent's choices made while building. Rul
   change choices (one duel is won by the same player on day 54 instead of 46). The baseline games keep their digests.
 - **Checked** by `PathCostMapTests`: on two-level maps with monsters, gates, a garrison, a quest guard, a border guard and heroes, with and
   without fog, every tile's answer equals `FindPath`'s, in any order of asking; random road maps where the old estimate gave dearer routes.
+
+### ADR-465: Hired heroes drawn on the map, a meeting by click, a visited screen after the walk (owner, ADR-153, 2026-12-03)
+**Status**: implemented (2026-12-03). Three bugs the owner recorded.
+
+- **A hired hero had no model** and walked unseen: the map's view made hero models for the heroes at the start and on placement or
+  leaving a garrison only. It now also makes one on `HeroHired` (a town's or a map tavern, the computer players' hires), `HeroFreed` (a
+  prison) and `MapEventHeroGiven`.
+- **Two own heroes could not meet by mouse**: a click on an own hero always selected it, though the cursor showed the exchange mark. With
+  a hero selected, a click on another own hero it can reach now shows the route to it, and the second click walks there and opens the
+  exchange (ADR-153), as on any other target; a click on an own hero the selected one cannot reach, or with none selected, selects it. The
+  hero list and Tab still select.
+- **Entering a town skipped the walk**: the town screen opened, and hid the map, as soon as the command ran, before the steps played.
+  A screen a visit opens (a town, a marketplace, a dwelling, a service) now waits until every booked step has played
+  (`MapViewContext.AfterPlayback`), and opens only if the hero still stands at the object then.

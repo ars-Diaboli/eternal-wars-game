@@ -338,6 +338,26 @@ public class SiegeTests
     }
 
     [Fact]
+    public void TheDefendersOfASiege_CannotRetreat_TheAttackerCan_AndTheDefendersStillMaySurrender()
+    {
+        // ADR-464: a town under siege is held to the end, or surrendered.
+        var state = Create(Rows);
+        var town = AddTown(state, TownIds.Haven, 0, 0, Red);
+        town.SetLevel(BuiltInBuildings.Fort, 1);
+        state.GetHero(B).Position = town.VisitPosition;
+        var session = Start(state);
+        session.Step(A, Direction.North);
+        var battle = session.State.Battle!;
+        Assert.NotNull(battle.Siege);
+
+        Assert.Equal(SurrenderRules.SiegeRefusal, SurrenderRules.CheckRetreat(battle, Defender));
+        Assert.False(SurrenderRules.ShouldRetreat(battle, Defender)); // nor does the battle AI try
+        Assert.Null(SurrenderRules.CheckRetreat(battle, Attacker));
+        Assert.NotEqual(SurrenderRules.SiegeRefusal, SurrenderRules.Check(session.State, battle, Defender)); // only the price may stand in the way
+        Assert.Contains(SurrenderRules.SiegeRefusal, session.Execute(new BattleRetreatCommand(Red)).Error);
+    }
+
+    [Fact]
     public void TheBattleAi_HoldsTheWalls_AndWaitsOutsideTheMoatWhileTheyStand()
     {
         var battle = TestBattle.Create(siege: Citadel);

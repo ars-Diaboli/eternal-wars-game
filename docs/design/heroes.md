@@ -39,7 +39,8 @@ HoMM4-like (ADR-048, reworked ADR-069, built ADR-078).
   full information), and show the portrait of a roster hero. A placeholder that becomes a roster hero, or a map hero a campaign's carried hero takes over, drops the
   biography and portrait.
 - **Hero screen** (H or the hero list; its look: [presentation.md](presentation.md#hero-screen)): everything above plus mana, the
-  preferred creature, the specialty and the spell book. Artifacts are clicked or dragged (ADR-162): a worn one into the backpack takes it
+  preferred creature, the specialty, the spell book and the army's formation, loose or tight (ADR-462,
+  [combat.md](combat.md#battlefield)). Artifacts are clicked or dragged (ADR-162): a worn one into the backpack takes it
   off, a carried one onto any doll slot puts it on; a double click (or Enter) puts one on or takes it off.
 
 ## Dismissing a hero

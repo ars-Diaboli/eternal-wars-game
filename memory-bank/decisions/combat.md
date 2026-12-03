@@ -23,6 +23,8 @@
 | [145](#adr-145-stack-health-bars-in-battle-adr-118-2026-11-06) | Stack health bars in battle (ADR-118, 2026-11-06) | implemented |
 | [146](#adr-146-dividing-cliffs-on-the-battlefield-adr-118-2026-11-06) | Dividing cliffs on the battlefield (ADR-118, 2026-11-06) | implemented |
 | [155](#adr-155-drag-and-drop-in-the-deployment-step-adr-072-adr-076-2026-11-09) | Drag and drop in the deployment step (ADR-072, ADR-076, 2026-11-09) | implemented |
+| [462](#adr-462-army-formations-loose-and-tight-chosen-on-the-hero-screen-owner-adr-073-2026-12-03) | Army formations, loose and tight, chosen on the hero screen (owner, ADR-073, 2026-12-03) | implemented |
+| [464](#adr-464-the-defenders-of-a-siege-do-not-retreat-owner-adr-081-adr-106-2026-12-03) | The defenders of a siege do not retreat (owner, ADR-081, ADR-106, 2026-12-03) | implemented |
 
 
 ### ADR-009: Initiative orders turns, one action per round
@@ -365,3 +367,28 @@ placeholders.
   (`DeployAt`, `DragDeploy`, `DropDeploy`). `AutoInput`'s scripted `drag` now reports the held button on its motion. No core change, no
   save format change; smoke scenario `game-deploy-drag` (a stack dragged down the zone, another dropped outside it and refused).
 - **Not done**: the 2D harness keeps click to place; touch drag.
+
+### ADR-462: Army formations, loose and tight, chosen on the hero screen (owner, ADR-073, 2026-12-03)
+**Status**: implemented (2026-12-03). The owner's note: wide and tight formations, as in HoMM3, with a selector in the hero screen's army
+section and prompts for its icons.
+
+- **Rule**: a hero's army stands loose (the default, the placement before this ADR) or tight. When a battle deploys a side, each column of
+  stacks is spread evenly over the field's height (loose) or packed a cell apart in its middle (tight); the columns, the machines' column
+  and the Tactics deployment step are as before. A side without a hero (a guard, a garrison) stands loose. The garrison hero's formation is
+  its own.
+- **Core**: `Hero.Formation` (`ArmyFormation`), set by `SetFormationCommand` (a hero command: own hero, own turn), which refuses the
+  formation the army already has and publishes `HeroFormationChanged` (seen by the owner). `BattleParticipant.Formation` carries it into
+  the battle. The command is recorded and replayed (`setFormation`); the save format's shape gained the command and the enum only, so older
+  saves load unchanged. The digest leaves the formation out; a battle it changes shows in the digest anyway. The computer players keep loose.
+- **Hero screen**: Loose and Tight buttons in the army section's header, the chosen one pressed and the other dimmed; their icons are
+  ARM-5 of icon-prompts.md (`formation_loose`, `formation_tight`; text until drawn).
+- **Tests**: `FormationTests` (the command, its refusals, both placements, the battle's sides, a save replayed).
+
+### ADR-464: The defenders of a siege do not retreat (owner, ADR-081, ADR-106, 2026-12-03)
+**Status**: implemented (2026-12-03). The owner's note: retreating from a siege must be impossible for the defending side.
+
+- **Rule**: in a siege (a town with a Fort attacked: `BattleState.Siege`), the defending hero cannot retreat; it may still surrender, for
+  the usual price. The attacker may retreat as before. A garrison hero already could do neither (ADR-112). A town without a Fort is no
+  siege, so a hero on its entrance still may retreat.
+- **Core**: `SurrenderRules.CheckRetreat` refuses with `SiegeRefusal`; the retreat command, the battle HUD's greyed Retreat (with the
+  reason) and the battle AI's `ShouldRetreat` all read it. Test: `SiegeTests` (the defender refused, the attacker not, surrender open).

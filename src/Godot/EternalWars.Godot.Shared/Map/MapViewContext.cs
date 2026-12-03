@@ -178,8 +178,39 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// <summary>Whether computer heroes' steps are still being shown (the app holds the next turn meanwhile).</summary>
     public bool IsShowingComputer => Now < ComputerPlaybackEnd;
 
-    /// <summary>Moves the views' clock on by a frame's time.</summary>
-    public void Advance(double seconds) => Now += seconds;
+    private readonly List<Action> _afterPlayback = [];
+
+    /// <summary>Moves the views' clock on by a frame's time; once every booked step has played, runs what waited for it (<see cref="AfterPlayback"/>).</summary>
+    public void Advance(double seconds)
+    {
+        Now += seconds;
+        if (_afterPlayback.Count > 0 && Now >= PlaybackEnd)
+        {
+            var waiting = _afterPlayback.ToArray();
+            _afterPlayback.Clear();
+            foreach (var action in waiting)
+            {
+                action();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Runs <paramref name="action"/> once every hero step booked so far has played (ADR-465), at once when none is left: a screen a visit opens
+    /// waits until the hero has walked there.
+    /// </summary>
+    public void AfterPlayback(Action action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        if (Now >= PlaybackEnd)
+        {
+            action();
+        }
+        else
+        {
+            _afterPlayback.Add(action);
+        }
+    }
 
     /// <summary>
     /// Books a step of <paramref name="seconds"/> after every step booked before it, no earlier than <paramref name="earliest"/>; returns when it

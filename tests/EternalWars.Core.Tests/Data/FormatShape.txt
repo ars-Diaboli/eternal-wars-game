@@ -784,6 +784,7 @@ object ArithmeticExpr
   right: EventExpr
 enum ArithmeticOp: Add, Subtract, Multiply, Divide
 enum ArmyArrangement: SplitOne, Spread, Singles, Gather, SendStack, SendKind, GiveAll, Swap
+enum ArmyFormation: Loose, Tight
 object ArmyRef
   hero: HeroId?
   town: MapObjectId?
@@ -1254,6 +1255,7 @@ object GameCommand
   type=sacrificeCreatures -> SacrificeCreaturesCommand
   type=sendResources -> SendResourcesCommand
   type=sendTroops -> SendTroopsCommand
+  type=setFormation -> SetFormationCommand
   type=sphinx -> AnswerSphinxCommand
   type=step -> StepHeroCommand
   type=swapTownHeroes -> SwapTownHeroesCommand
@@ -1863,6 +1865,10 @@ object SendTroopsCommand
   toTown: MapObjectId
 object SetAutoCombatCommand
   mode: AutoCombatMode
+  player: PlayerId
+object SetFormationCommand
+  formation: ArmyFormation
+  hero: HeroId
   player: PlayerId
 object SetVariableAction
   op: VariableOp

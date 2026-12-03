@@ -196,7 +196,8 @@ internal sealed class BattleStarter(GameState state, IEventPublisher events, Art
             bonuses,
             (hero.Bonus.NoFactionPenalty ? 0 : MoraleAndLuck.MixedFactions((garrisonOf?.Garrison ?? hero.Army).Stacks.Select(s => state.Creatures.Get(s.Stack.Creature))))
             + (home is not null ? DefenderMorale(home) : 0),
-            caster);
+            caster,
+            hero.Formation);
     }
 
     /// <summary>A town's defenders get the Brotherhood's morale (ADR-075, CMB-2): its garrison, or an own hero standing at its entrance.</summary>

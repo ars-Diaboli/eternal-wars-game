@@ -140,6 +140,7 @@ public sealed record BattleObstacle(int Id, CellPosition Position, ObstacleClass
 /// <param name="Bonuses">Hero skill and preferred-creature bonuses (none for guards).</param>
 /// <param name="ArmyMorale">Morale the whole army gets from its make-up and where it fights: mixed factions, a town's Brotherhood (ADR-075).</param>
 /// <param name="Caster">The hero's spell book, Spell Power and mana (ADR-110); null for a side whose hero has no book, or no hero.</param>
+/// <param name="Formation">How the army stands when the battle starts (ADR-462): the hero's, loose for a side without one.</param>
 public sealed record BattleParticipant(
     BattleSide Side,
     PlayerId? Owner,
@@ -151,7 +152,8 @@ public sealed record BattleParticipant(
     bool IsComputer,
     HeroBattleBonuses? Bonuses = null,
     int ArmyMorale = 0,
-    BattleCaster? Caster = null)
+    BattleCaster? Caster = null,
+    Heroes.ArmyFormation Formation = Heroes.ArmyFormation.Loose)
 {
     public HeroBattleBonuses Bonus => Bonuses ?? HeroBattleBonuses.None;
 }

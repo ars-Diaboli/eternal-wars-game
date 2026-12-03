@@ -53,7 +53,7 @@ public class CommandHandlerTests
             new[]
             {
                 nameof(CastAdventureSpellCommand), nameof(CheatCreaturesCommand), nameof(CheatLevelsCommand), nameof(DigCommand), nameof(MoveHeroCommand),
-                nameof(MoveStackCommand), nameof(StepHeroCommand),
+                nameof(MoveStackCommand), nameof(SetFormationCommand), nameof(StepHeroCommand),
             },
             hero.Select(t => t.Name).Order());
         Assert.DoesNotContain(hero, t => typeof(IBattleCommand).IsAssignableFrom(t));

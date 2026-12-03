@@ -3,7 +3,7 @@ using EternalWars.Core.Domain.Game;
 namespace EternalWars.Core.Domain.Battles;
 
 /// <summary>
-/// Leaving a battle early (ADR-070, CMB-1; built ADR-081). A hero may <b>retreat</b> from any battle: its army is lost, the hero waits in
+/// Leaving a battle early (ADR-070, CMB-1; built ADR-081). A hero may <b>retreat</b> from any battle but the defence of a siege (ADR-464): its army is lost, the hero waits in
 /// its player's taverns. It may <b>surrender</b> to a player (never to neutrals) for half the gold cost of its surviving creatures, paid to
 /// that player: it keeps its army. Computer players retreat when their army is almost beaten; they do not surrender. Nobody leaves a battle locked by
 /// an artifact, nor a tournament's battle (ADR-366).
@@ -29,11 +29,15 @@ public static class SurrenderRules
     public static string? CheckRetreat(BattleState battle, BattleSide side) =>
         battle.Participant(side).Hero is null ? "Only a hero can retreat."
         : IsGarrisonHero(battle.Participant(side)) ? GarrisonRefusal
+        : battle.Siege is not null && side == BattleSide.Defender ? SiegeRefusal
         : battle.NoLeaving ? TournamentRefusal
         : IsLocked(battle) ? LockedRefusal
         : null;
 
     public const string GarrisonRefusal = "A garrison hero does not leave its town.";
+
+    /// <summary>Why the defenders of a siege stay (ADR-464): a town under siege is held to the end, or surrendered.</summary>
+    public const string SiegeRefusal = "The defenders of a siege do not retreat.";
 
     /// <summary>A town's garrison hero (ADR-112): a hero side that also holds the town; it neither retreats nor surrenders.</summary>
     public static bool IsGarrisonHero(BattleParticipant participant) => participant is { Hero: not null, Guard: not null };

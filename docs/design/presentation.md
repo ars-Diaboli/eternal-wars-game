@@ -348,28 +348,31 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
 
 <a id="hero-screen"></a>
 ## Hero and exchange screens
-ADR-407, ADR-460, ADR-461; the plan: [hero-screen-plan.md](../papers/hero-screen-plan.md).
-- **Hero screen** (H, the hero card or the hero list): one page over the map, which scrolls only when the window is too small for it. Under
-  1,600 px of window width its tiles, backpack page and side columns are smaller.
-  - **Title row**: ◄ ► through the player's heroes ([ and ]), the crest, the name, class, faction and level (a click: the hero's
-    information), a strip of the player's heroes' small portraits (a click switches), **Dismiss hero** set apart (it asks first, naming
-    what is lost; greyed with the reason when refused) and ×.
-  - **Portrait card** (left): the portrait framed in the player's colour; beside it the preferred creature's portrait (its tooltip names
-    the creature, its upgrade and the battle bonus) and the specialty's icon with what it does. Under them Attack, Defense, Spell power and
-    Knowledge as icons in a row with the values under them, then morale, luck and scouting; each tooltip lists the value's sources.
-    Experience, mana and movement are icons before bars with "current/total" inside (experience out of what the next level needs). When
-    level-ups wait, a line with Open.
+ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/hero-screen-plan.md).
+- **Hero screen** (H, the hero card or the hero list): one page over the map, which scrolls only when the window is too small for it; its
+  close button stands at the far end of the resources' bar above it (ADR-463). Every panel is 16 px inside at the sides and 12 px at the
+  top and bottom. Under 1,600 px of window width its tiles (56 px, else 72) and the portrait card are smaller.
+  - **Portrait card** (left): the portrait framed in the player's colour and, under it, the preferred creature's portrait (its tooltip
+    names the creature, its upgrade and the battle bonus) and the specialty's icon; beside the portrait the crest, the name (a click: the
+    hero's information, with the map's biography when detailed), the level and class, Attack, Defense, Spell power and Knowledge as icons
+    with the values under them, then morale, luck and scouting; each tooltip lists the value's sources. Experience, mana and movement are
+    icons before bars with "current/total" inside (experience out of what the next level needs). When level-ups wait, a line with Open.
+    Under them the secondary skills: each group the hero has as a whole row of its three skills, icon, level pips and name, a skill not
+    learned yet half visible; the group's points in the tooltip.
   - **Paper doll** (centre): the figure with its places, the misc column on its left and the three war machines in colour in a column on
-    its right; under it each relic or set with its progress, Join / Take apart, and Take off all.
-  - **Tabs** (right; Ctrl + Tab): Skills (each group's points, its skills as icons with level pips), Spells (the spell book by school, and
-    the adventure spells as buttons that cast or aim) and Biography (only when the map gives one).
-  - **Bottom row**: the army with its action strip, and the backpack, each half the width; the army's seven slots fill their half, square.
+    its right; under it each relic or set with its progress and Join / Take apart, then the spell book (a window over the screen; Ctrl +
+    Tab), Take off all and **Dismiss hero** (it asks first, naming what is lost; greyed with the reason when refused).
+  - **Backpack** (beside the doll): the count, the sort and the slot filter over a five-wide grid that shows as many rows as its box holds,
+    more only as the artifacts need, so its scroll bar shows only when they do not fit.
+  - **Heroes** (right): the player's heroes in a column from the top, the shown one raised; a click switches ([ and ] too).
+  - **Army** (under the doll): the formation, **Loose** or **Tight** (ADR-462), and the action strip in its header; the seven slots fill
+    the width, square.
 - **Exchange screen** (two own heroes meet, or the town's Exchange): two mirrored panels, the hero who moved on the left, each with the
   compact card (stats, experience, mana and movement), the specialty and skills as small icons, the army row, the war machines, the doll
   and the backpack on smaller tiles; between them the spine's give and swap buttons (Everything, Army, Machines, Artifacts), and in the
   title row the action strip and Revert (Ctrl + Z).
 - **Refusals** go to the status bar; a button the rules refuse is greyed with the reason in its tooltip.
-- **Mirror**: the map's mirror runs the hero screen's columns and bottom row the other way; the exchange keeps the mover on the left.
+- **Mirror**: the map's mirror runs the hero screen's columns the other way; the exchange keeps the mover on the left.
 - **Controller and keyboard**: Tab and the arrows (the d-pad) move the focus, which a bright rim marks; Enter (A) acts on the focused
   control (an artifact: put on or take off); Y opens the focused control's information window and closes it; X or the Menu key lists the
   focused stack's or artifact's actions (the strip's buttons, put on or take off, give to the other hero, Information), a refused one

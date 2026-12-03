@@ -51,6 +51,10 @@ public sealed record WarMachineGiven(HeroId From, HeroId To, Battles.WarMachineS
 [SeenBy(Audience.Witnesses)]
 public sealed record ExchangeReverted(HeroId Hero, HeroId Other) : IEvent;
 
+/// <summary>The owner set how the hero's army stands when a battle starts (ADR-462).</summary>
+[SeenBy(Audience.Owner)]
+public sealed record HeroFormationChanged(HeroId Hero, PlayerId Owner, Heroes.ArmyFormation Formation) : IEvent;
+
 /// <summary>A hero was hired in a town's tavern and stands at its entrance (ADR-060).</summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record HeroHired(MapObjectId Town, HeroId Hero, string Definition) : IEvent;

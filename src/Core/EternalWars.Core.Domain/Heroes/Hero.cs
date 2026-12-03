@@ -361,6 +361,9 @@ public sealed class Hero(
     /// <summary>Levels gained and chosen so far; <see cref="ExperienceTable.LevelFor"/> may be higher until the choices are made.</summary>
     public int Level { get; internal set; } = 1;
 
+    /// <summary>How the army stands when a battle starts (ADR-462); the owner sets it on the hero screen.</summary>
+    public ArmyFormation Formation { get; internal set; }
+
     /// <summary>The level the hero last learned at a witch hut (ADR-079, MAP-34): one witch hut upgrade per level.</summary>
     public int? WitchHutLevel { get; internal set; }
 

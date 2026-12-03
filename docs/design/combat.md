@@ -29,6 +29,9 @@
   - **Deployment**: the side with the higher Tactics (a tie: nobody) places its troops within its first **4 / 5 / 6 columns** (Basic /
     Advanced / Expert), the machines' column included, then presses "Start battle"; others are placed at the edge. Against heroes and
     neutral monsters, not in creature banks.
+- **Formation** (ADR-462, as in HoMM3): a hero's army stands **loose** (the default) or **tight**, set on the hero screen. At the start
+  of a battle the stacks fill columns from the side's edge (after the machines' column), as many to a column as fit with a cell between;
+  loose spreads each column evenly over the field's height, tight packs it a cell apart in the middle. A side without a hero stands loose.
 
 ## Engagement and blocking
 - **No facing, no generic flanking bonus.** More attackers fit around a bigger unit. The core tracks engagement and hit history for
@@ -112,7 +115,7 @@ HoMM4-style (ADR-042): **at most 5** special rules per creature, every rule coun
 
 ## Leaving a battle
 - **Retreat**: the army is lost and the hero leaves the map; it waits in its player's taverns ([tavern](towns-and-economy.md#tavern)).
-  Nobody retreats or surrenders in a tournament's battle (ADR-366).
+  Nobody retreats or surrenders in a tournament's battle (ADR-366). The defenders of a siege do not retreat; they may surrender (ADR-464).
 - **Surrender** (CMB-1, ADR-081): pay **half the gold cost of the surviving creatures** (rounded up, to the enemy player) and leave with the
   army. Not against neutrals. The winner gets no hero bonus and no loot.
 - **Necromancy** after a victory, before any level-up: [magic.md](magic.md); not when the enemy retreated or surrendered.

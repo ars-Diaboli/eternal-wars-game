@@ -25,6 +25,12 @@ public static class UiSpacing
     /// <summary>Inside a panel's border.</summary>
     public const int Padding = 8;
 
+    /// <summary>Inside a hero screen panel's border, at its left and right (ADR-463).</summary>
+    public const int PanelSide = 16;
+
+    /// <summary>Inside a hero screen panel's border, at its top and bottom (ADR-463).</summary>
+    public const int PanelEnd = 12;
+
     /// <summary>Inside the border of a screen or window over the map (town, hero, kingdom, menu, ...).</summary>
     public const int ScreenPadding = 16;
 

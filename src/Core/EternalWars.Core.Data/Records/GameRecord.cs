@@ -234,6 +234,7 @@ public static class GameRecordSerializer
         (typeof(GiveWarMachinesCommand), "giveWarMachines"),
         (typeof(TransferArtifactsCommand), "transferArtifacts"),
         (typeof(UnequipAllCommand), "unequipAll"),
+        (typeof(SetFormationCommand), "setFormation"),
         (typeof(ChooseBattleWidthCommand), "battleWidth"),
         (typeof(BattleDeployCommand), "battleDeploy"),
         (typeof(BattleStartCommand), "battleStart"),

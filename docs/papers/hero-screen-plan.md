@@ -588,6 +588,10 @@ exchange screen.
    column right of it (no machines section); the army and the backpack each half the bottom row, the army without the hero's frame and
    its portraits filling the slots; no status line under the strip; the stats as icons over their values, morale, luck and scouting as
    a second row; the bars' icons with "current/total" inside; the preferred creature and the specialty on the portrait card.
+7. The owner's rework and second round (ADR-462, ADR-463). *Done*: the owner moved the skills onto the portrait card, the spell book into a
+   window (no tabs; the biography is in the hero's detailed information), the backpack beside the doll with a scroll, the heroes into a
+   column on the right and the army under the doll; then 72 px artifacts, the close button on the resources' bar, panel padding of 16 / 12
+   px, whole skill groups with the unlearned skills half visible, the backpack's scroll bar only when needed, and the army's formation.
 
 ## Decisions
 

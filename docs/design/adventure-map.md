@@ -95,7 +95,8 @@ Moving onto another hero's tile is an interaction, so routes may **end** there (
   [presentation.md](presentation.md#hero-screen)) shows both heroes side by side: stacks (`MoveStackCommand`: split, merge, swap; a hero
   keeps one stack), artifacts and [war machines](combat.md#war-machines). An artifact is clicked, then where it goes: a slot of the other
   hero's paper doll puts it on (the one worn there goes to that hero's backpack), its backpack carries it; the own paper doll or backpack
-  puts it on or takes it off. An artifact can also be dragged there and let go (ADR-162). Relics can be assembled there too. In one move
+  puts it on or takes it off. An artifact can also be dragged there and let go (ADR-162). Relics can be assembled there too. With a hero
+  selected, a click on another own hero it can reach shows the route, and the second click walks there and meets it (ADR-465). In one move
   (ADR-407): give the whole army (one creature of the weakest stack stays), swap the armies, give the war machines, give every artifact
   (worn where the other hero's slot is free, else carried) or swap the worn ones, or everything at once. **Revert** puts both heroes back
   as they were when the screen opened. In a town the visitor and the garrison hero meet on the same screen (HXS-6).

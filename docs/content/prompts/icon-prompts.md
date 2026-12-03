@@ -1728,7 +1728,8 @@ C, so they match the buttons and the theme tints them. The counters stand for a 
 Send (the stack) and Send all of this kind go to the other army; Give the whole army and Swap the armies are the exchange screen's spine;
 Dismiss removes the picked stack, Dismiss hero the shown hero (ADR-407), both with the ban's stroke. Sort orders the backpack (its bars of
 falling length stay apart from the menu's three equal bars); Take off all moves every worn artifact to the backpack; Join assembles a
-relic from its pieces and Take apart splits it again (ADR-414); Open shows a waiting level-up's choice. The other buttons of the plan use
+relic from its pieces and Take apart splits it again (ADR-414); Open shows a waiting level-up's choice; Loose and Tight set how the army
+stands when a battle starts (ADR-462). The other buttons of the plan use
 icons that exist: the arrows, the undo, the editor's filter and pages.
 
 ### ARM-1 · Split, One, Spread, Singles
@@ -1841,6 +1842,34 @@ arrowhead on each outer side pointing outward
 | 2 | `game/alu/army/take_off_all.png` |
 | 3 | `game/alu/army/join.png` |
 | 4 | `game/alu/army/take_apart.png` |
+
+### ARM-5 · Loose formation, Tight formation (two takes each)
+
+The two formation buttons of the hero screen's army section (ADR-462). Each is drawn twice, so the better take of each can be cut.
+
+**Prompt** · 1024 × 1024 · negative `NEG-ALU`
+
+```text
+Game UI button symbol sheet of aluminium glyphs in a realistic painterly dark-fantasy style: each symbol one bold, simple shape seen
+flat from the front, solid cast aluminium, light satin metal with a fine grainy bead-blasted texture and a soft bevel, light silvery
+grey faces, near-white on its upper left edges and soft cool grey on its lower right, soft low-contrast reflections, no other colour, no
+glow, a thick near-black outline and a thin white edge just inside it, no engraving, no ornament, the same stroke weight on every
+symbol, readable at 20 px. Not a photograph, not a plastic CGI render, no pixel art. 4 separate icons arranged in a grid of 2 columns
+and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same
+light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background,
+PNG with alpha. Detail: each symbol built only of flat round counters (each a plain disc seen slightly from the front, so a pile of them
+reads as a stack of coins without any marking), thick arrows and chevrons, one plain stroke, or one plain object its cell names; at most
+three parts, the same counter size and stroke weight on every symbol; no engraving, no ornament. The icons, top row left to right, then
+bottom row: 1 three piles of two counters in one vertical column, far apart, one at the top of the cell, one in the middle and one at
+the bottom, a short thick arrowhead above the top pile pointing up and one below the bottom pile pointing down; 2 three piles of two
+counters in one vertical column, touching each other in the middle of the cell, a short thick arrowhead above them pointing down and one
+below them pointing up; 3 the same as 1, a second take; 4 the same as 2, a second take
+```
+
+| # | File (under `textures/ui/icons/`) |
+|---|---|
+| 1 | `game/alu/army/formation_loose.png` (or 3, the better take) |
+| 2 | `game/alu/army/formation_tight.png` (or 4, the better take) |
 
 ## Heraldry
 

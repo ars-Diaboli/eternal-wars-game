@@ -35,12 +35,16 @@ public partial class BackpackGrid : VBoxContainer
     private Func<BackpackPlace, DropMark>? _mark;
     private int _pageIndex;
     private readonly ScrollContainer? _scroll;
+    private readonly int _columns;
+    private readonly int _tileSize;
 
     /// <param name="columns">Cells in a row (10 on the hero screen, 8 at small sizes).</param>
     /// <param name="rows">Rows on a page.</param>
     /// <param name="tile">A cell's side in pixels.</param>
     public BackpackGrid(int columns = 10, int rows = 2, int tile = ArtifactTile.DefaultSize, bool scrolling = false)
     {
+        _columns = columns;
+        _tileSize = tile;
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", UiSpacing.Gap);
         var spacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
@@ -111,12 +115,13 @@ public partial class BackpackGrid : VBoxContainer
             {
                 FollowFocus = true,
                 HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-                VerticalScrollMode = ScrollContainer.ScrollMode.ShowAlways,
+                VerticalScrollMode = ScrollContainer.ScrollMode.Auto, // only while the shown rows do not fit (ADR-463)
                 SizeFlagsVertical = SizeFlags.ExpandFill,
             };
             _scroll.CustomMinimumSize = UiSizes.Width(columns * tile + (columns - 1) * UiSpacing.Cell + _scroll.GetVScrollBar().GetCombinedMinimumSize().X);
             AddChild(_scroll);
             _scroll.AddChild(_grid);
+            _scroll.Resized += Refresh; // as many rows as the box holds
         }
         else
         {
@@ -269,6 +274,18 @@ public partial class BackpackGrid : VBoxContainer
             {
                 _places[i] = new BackpackPlace(null, null);
                 _tiles[i].Show(null, null);
+            }
+        }
+
+        if (_scroll is not null)
+        {
+            // The rows the box holds, more only as the artifacts need them with an empty cell after them: the scroll bar shows only then.
+            var fit = Math.Max(1, (int)((_scroll.Size.Y + UiSpacing.Cell) / (_tileSize + UiSpacing.Cell)));
+            var needed = (order.Count + 1 + _columns - 1) / _columns;
+            var shown = Math.Min(_tiles.Length, Math.Max(fit, needed) * _columns);
+            for (var i = 0; i < _tiles.Length; i++)
+            {
+                _tiles[i].Visible = i < shown;
             }
         }
 

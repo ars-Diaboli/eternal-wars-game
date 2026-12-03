@@ -10,56 +10,63 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
-/// The hero card's secondary skills (ADR-407): per group its points ("Might 4/10") and its skills as icons, each with its level as pips, a level an
-/// artifact adds in another colour; the full text in the tooltip and the information window (a right click). The specialty is the portrait
-/// card's (ADR-461).
+/// The hero card's secondary skills (ADR-407, ADR-463): each group the hero has as a whole row of its three skills (<see cref="HeroSkillTable"/>),
+/// each an icon with its level as pips, a level an artifact adds in another colour, and its name; a skill not learned yet is half visible, as an
+/// empty artifact place is. The group's points ("Offense 4/10") and the full text are in the tooltip and the information window (a right click).
+/// The specialty is the portrait card's (ADR-461).
 /// </summary>
 internal sealed class HeroSkillIconsSection(IHeroSectionHost panel) : HeroSection(panel)
 {
     private const int IconSize = 40;
 
     private const int CellHeight = IconSize + 8 + 2 + 9;
+
+    /// <summary>The table's least height: three groups; more scroll.</summary>
     internal const int TableHeight = 3 * CellHeight + 2 * UiSpacing.Row;
 
-    public GridContainer Rows { get; } = new() { Columns = 2 };
+    public GridContainer Rows { get; } = new() { Columns = 3 };
 
     protected override Node Anchor => Rows;
 
     public override void Show(Hero hero)
     {
         Rows.ClearChildren(detach: true);
-        Rows.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
+        Rows.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
         Rows.AddThemeConstantOverride("v_separation", UiSpacing.Row);
-        foreach (var group in BuiltInSkills.Groups)
+        foreach (var row in HeroSkillTable.Of(hero))
         {
-            var skills = BuiltInSkills.SkillsOf(group.Id).Where(s => hero.SkillLevelOf(s.Id) > SkillLevel.None).ToList();
-            var points = skills.Sum(s => (int)hero.Skills.Level(s.Id));
-            foreach (var skill in skills)
+            foreach (var cell in row.Skills)
             {
-                var icon = Tile(hero, skill);
-                var cell = new HBoxContainer
-                {
-                    SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-                    TooltipText = $"{icon.TooltipText}\n{group.Name} {points}/{SkillGroup.Points}",
-                    MouseFilter = Control.MouseFilterEnum.Stop,
-                };
-                cell.AddThemeConstantOverride("separation", UiSpacing.Cell);
-                cell.AddChild(icon);
-                cell.AddChild(new Label
-                {
-                    Text = skill.Name,
-                    AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                    SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-                    MouseFilter = Control.MouseFilterEnum.Ignore,
-                });
-                Rows.AddChild(cell.WithInfo(detailed => InfoSheets.Skill(skill.Id, hero.SkillLevelOf(skill.Id), detailed, hero, hero.Skills.Level(skill.Id))));
+                Rows.AddChild(Cell(hero, row, cell));
             }
         }
+    }
 
-        while (Rows.GetChildCount() < 6)
+    private static Control Cell(Hero hero, SkillGroupRow row, SkillCell cell)
+    {
+        var skill = cell.Skill;
+        var icon = Tile(hero, skill);
+        var box = new HBoxContainer
         {
-            Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, CellHeight), MouseFilter = Control.MouseFilterEnum.Ignore });
-        }
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            TooltipText = (cell.Known ? icon.TooltipText : $"{skill.Name}: not learned\n{skill.Description}") + $"\n{row.Group.Name} {row.Points}/{SkillGroup.Points}",
+            MouseFilter = Control.MouseFilterEnum.Stop,
+            Modulate = cell.Known ? Colors.White : UiTheme.DimmedDisabled,
+        };
+        box.SetMeta(AutoInput.LabelMeta, skill.Name);
+        box.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        box.AddChild(icon);
+        var name = new Label
+        {
+            Text = skill.Name,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        name.AddThemeFontSizeOverride("font_size", UiFonts.SmallSize);
+        box.AddChild(name);
+        return box.WithInfo(detailed => InfoSheets.Skill(skill.Id, cell.Level, detailed, hero, cell.Learned));
     }
 
     /// <summary>A level-up or a box teaches skills; artifacts add to them.</summary>

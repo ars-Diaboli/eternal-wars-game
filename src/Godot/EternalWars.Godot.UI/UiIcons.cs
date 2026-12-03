@@ -181,6 +181,8 @@ public enum UiIcon
     Join,
     TakeApart,
     LevelUpOpen,
+    FormationLoose,
+    FormationTight,
 }
 
 /// <summary>
