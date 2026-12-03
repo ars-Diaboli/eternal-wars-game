@@ -85,7 +85,7 @@ public static class CampaignRules
             Defense = hero.Defense,
             SpellPower = hero.SpellPower,
             Knowledge = hero.Knowledge,
-            Skills = hero.Skills.Levels.ToDictionary(StringComparer.Ordinal),
+            Skills = hero.Skills.Levels.ToDictionary(),
             SpellBook = hero.HasSpellBook,
             Spells = hero.Spells.ToDictionary(),
             WarMachines = [.. hero.WarMachines.Order()],

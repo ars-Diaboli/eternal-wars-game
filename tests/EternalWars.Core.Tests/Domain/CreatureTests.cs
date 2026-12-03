@@ -1,4 +1,5 @@
 using EternalWars.Core.Data.Content;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Towns;
@@ -52,7 +53,7 @@ public class CreatureTests
     {
         var catalog = CreatureCatalog.Default;
         var upgrades = catalog.All.Where(d => d.UpgradesTo is not null).Select(d => d.UpgradesTo!.Value).ToHashSet();
-        foreach (var town in catalog.All.Select(d => d.Town).OfType<string>().Distinct().Append("no-such-town"))
+        foreach (var town in catalog.All.Select(d => d.Town).OfType<TownTypeId>().Distinct().Append("no-such-town"))
         {
             var lines = catalog.BaseCreaturesOf(town);
 
@@ -164,7 +165,7 @@ public class CreatureTests
     public void EveryTierIsStrongerThanTheOneBelow_ByAverageValue()
     {
         var playable = new[] { TownIds.Haven, TownIds.Sylvan, TownIds.Academy, TownIds.Necropolis, TownIds.Inferno, TownIds.Dungeon, TownIds.Stronghold, TownIds.SwampBestiary };
-        var bases = playable.SelectMany(CreatureCatalog.Default.BaseCreaturesOf).ToList();
+        var bases = playable.SelectMany(t => CreatureCatalog.Default.BaseCreaturesOf(t)).ToList();
         var averages = Enumerable.Range(1, 5).Select(tier => bases.Where(c => c.Tier == tier).Average(c => c.FightValue)).ToList();
 
         Assert.All(averages.Zip(averages.Skip(1)), pair => Assert.True(pair.Second > pair.First * 1.8, $"{pair.First:0} → {pair.Second:0}"));
@@ -222,7 +223,7 @@ public class CreatureTests
     [Fact]
     public void OnlyThePlayableTownsLinesAreCategorised()
     {
-        Assert.All(CreatureCatalog.Default.All.Where(c => c.Town is null or TownIds.Conflux or TownIds.DragonUtopia),
+        Assert.All(CreatureCatalog.Default.All.Where(c => c.Town?.Value is null or TownIds.Conflux or TownIds.DragonUtopia),
             c => Assert.Equal(CreatureCategory.None, c.Category));
         Assert.Equal(CreatureCategory.A, CreatureCatalog.Default.Get("sylvan.moon-doe").Category);
         Assert.Equal(CreatureCategory.B, CreatureCatalog.Default.Get("academy.dwarf").Category);

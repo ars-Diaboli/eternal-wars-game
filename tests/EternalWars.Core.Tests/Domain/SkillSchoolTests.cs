@@ -29,7 +29,7 @@ public class SkillSchoolTests
         return (session, school);
     }
 
-    private static void Clear(Hero hero) => hero.Skills.ReplaceWith(new Dictionary<string, SkillLevel>());
+    private static void Clear(Hero hero) => hero.Skills.ReplaceWith(new Dictionary<SkillId, SkillLevel>());
 
     [Fact]
     public void TheWarAcademy_OffersTwoNewGeneralGroups_AndTwoOfTheHerosGeneralSkillsALevelUp()
@@ -81,7 +81,7 @@ public class SkillSchoolTests
             Assert.All(lessons, l =>
             {
                 Assert.True(BuiltInSkills.GroupOf(l.Skill).IsMagic);
-                Assert.EndsWith(".attunement", l.Skill, StringComparison.Ordinal); // the spells skill is banned: the next one stands in
+                Assert.EndsWith(".attunement", l.Skill.Value, StringComparison.Ordinal); // the spells skill is banned: the next one stands in
             });
         }
     }

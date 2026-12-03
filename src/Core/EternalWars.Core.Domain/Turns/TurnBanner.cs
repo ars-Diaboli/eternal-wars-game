@@ -14,7 +14,7 @@ namespace EternalWars.Core.Domain.Turns;
 /// <param name="Player">Whose turn it is, for the banner's colour; null on a simultaneous day.</param>
 /// <param name="Crest">The town type whose crest the banner shows: the player's first town's, else the first town it owns now; null for none.</param>
 /// <param name="Lasting">It stays while the turn lasts, rather than for <see cref="BriefSeconds"/>.</param>
-public sealed record TurnBanner(string Text, PlayerId? Player, string? Crest, bool Lasting)
+public sealed record TurnBanner(string Text, PlayerId? Player, TownTypeId? Crest, bool Lasting)
 {
     /// <summary>How long the banner shows with one person at the game.</summary>
     public const double BriefSeconds = 3;
@@ -39,12 +39,12 @@ public sealed record TurnBanner(string Text, PlayerId? Player, string? Crest, bo
     }
 
     /// <summary>The town type of <paramref name="player"/>'s crest: its first town's (<see cref="Player.StartTown"/>), else its first town now.</summary>
-    public static string? CrestOf(GameState state, Player player)
+    public static TownTypeId? CrestOf(GameState state, Player player)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(player);
         return player.StartTown
-            ?? state.ObjectsById<Town>().Where(t => t.Owner == player.Id).Select(t => t.TownType).FirstOrDefault();
+            ?? state.ObjectsById<Town>().Where(t => t.Owner == player.Id).Select(t => (TownTypeId?)t.TownType).FirstOrDefault();
     }
 }
 

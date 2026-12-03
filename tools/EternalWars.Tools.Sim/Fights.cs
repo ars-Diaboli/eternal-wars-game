@@ -84,7 +84,7 @@ internal static class Fights
                     Name = owner.Value == 0 ? "Attacker" : "Defender",
                     SpellPower = known is null ? null : FightSetup.SpellPower, Knowledge = known is null ? null : FightSetup.Knowledge, WarMachines = machines,
                     SpellBook = known is not null, Spells = known?.Select(s => new EternalWars.Core.Domain.Common.SpellId(s)),
-                    Skills = machines is null ? null : new Dictionary<string, SkillLevel>(StringComparer.Ordinal) { [BuiltInSkills.Ballistics] = SkillLevel.Basic },
+                    Skills = machines is null ? null : new Dictionary<EternalWars.Core.Domain.Common.SkillId, SkillLevel> { [BuiltInSkills.Ballistics] = SkillLevel.Basic },
                 },
                 sim.Content.Artifacts);
     }

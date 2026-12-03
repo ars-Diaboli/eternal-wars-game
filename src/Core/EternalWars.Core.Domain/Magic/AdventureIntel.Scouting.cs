@@ -15,7 +15,7 @@ namespace EternalWars.Core.Domain.Magic;
 /// </summary>
 public sealed record ScoutedHero(
     int Level, int Attack, int Defense, int SpellPower, int Knowledge, IReadOnlyList<WarMachineSlot>? WarMachines,
-    IReadOnlyDictionary<string, SkillLevel>? Skills, IReadOnlyList<Common.SpellId>? Spells);
+    IReadOnlyDictionary<Common.SkillId, SkillLevel>? Skills, IReadOnlyList<Common.SpellId>? Spells);
 
 /// <summary>
 /// How a player is shown the armies it does not own on the adventure map (ADR-125): every count as an amount word with its range unless the
@@ -97,7 +97,7 @@ public static partial class AdventureIntel
             : new ScoutedHero(
                 hero.Level, hero.TotalAttack, hero.TotalDefense, hero.TotalSpellPower, hero.TotalKnowledge,
                 scouting >= SkillLevel.Advanced ? [.. hero.WarMachines.Order()] : null,
-                scouting >= SkillLevel.Expert ? hero.Skills.Levels.ToDictionary(StringComparer.Ordinal) : null,
+                scouting >= SkillLevel.Expert ? hero.Skills.Levels.ToDictionary() : null,
                 scouting >= SkillLevel.Expert ? [.. hero.Spells.Keys] : null);
         return new ShownArmy(
             hero.Position, hero.Name, hero.Id, hero.Owner, null, Stacks(hero.Army.Stacks.Select(s => s.Stack), !countsShown),

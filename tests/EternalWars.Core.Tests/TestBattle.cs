@@ -30,7 +30,7 @@ internal sealed class TestBattle
 
     public static TestBattle Create(
         int width = BattleState.DefaultWidth, ulong seed = 7, int attackerAttack = 0, int defenderDefense = 0,
-        HeroBattleBonuses? attackerBonuses = null, HeroBattleBonuses? defenderBonuses = null, IReadOnlyCollection<string>? nativeTowns = null,
+        HeroBattleBonuses? attackerBonuses = null, HeroBattleBonuses? defenderBonuses = null, IReadOnlyCollection<TownTypeId>? nativeTowns = null,
         SiegeSpec? siege = null, BattleCaster? attackerCaster = null, BattleCaster? defenderCaster = null, TerrainType terrain = TerrainType.Grass,
         EternalWars.Core.Domain.Magic.SpellCatalog? spells = null)
     {

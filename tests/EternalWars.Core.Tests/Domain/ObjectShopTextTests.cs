@@ -60,7 +60,7 @@ public class ObjectShopTextTests
     public void ALesson_SaysTheSkillAndLevel_AndWhetherItIsLearnedOrHasNoRoom()
     {
         var hero = Create("A....").GetHero(A);
-        hero.Skills.ReplaceWith(new Dictionary<string, SkillLevel> { [BuiltInSkills.Melee] = SkillLevel.Basic });
+        hero.Skills.ReplaceWith(new Dictionary<SkillId, SkillLevel> { [BuiltInSkills.Melee] = SkillLevel.Basic });
         var melee = BuiltInSkills.Get(BuiltInSkills.Melee);
         var logistics = BuiltInSkills.Get(BuiltInSkills.Logistics);
         var group = BuiltInSkills.GroupOf(logistics.Id).Name;

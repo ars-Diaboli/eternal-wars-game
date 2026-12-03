@@ -88,7 +88,7 @@ internal sealed class TemplateSettingsInspector(TemplateInspectorForm form, Temp
 
     /// <summary>Week event factions as kept: null when they are the playable towns (the default).</summary>
     private static IReadOnlyList<string>? Factions(IReadOnlyList<string> ticked) =>
-        ticked.Order(StringComparer.Ordinal).SequenceEqual(BuiltInMapObjects.PlayableTowns.Order(StringComparer.Ordinal)) ? null : ticked;
+        ticked.Order(StringComparer.Ordinal).SequenceEqual(BuiltInMapObjects.PlayableTowns.Select(t => t.Value).Order(StringComparer.Ordinal)) ? null : ticked;
 
     private static string FactionName(string faction) => faction == WeekEventSettings.Neutral ? "Neutral" : BuiltInMapObjects.TownName(faction);
 }

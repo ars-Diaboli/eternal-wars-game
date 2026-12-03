@@ -54,6 +54,7 @@
 | [452](#adr-452-code-health-phase-4-the-game-apps-composers-over-gameparts-the-battles-seats-in-core-adr-195-adr-222-adr-288-2026-11-30) | Code health Phase 4: the game app's composers over `GameParts`; the battle's seats in Core (ADR-195, ADR-222, ADR-288, 2026-11-30) | implemented |
 | [457](#adr-457-code-health-phase-4-towns-commands-armies-and-calendar-apart-map-events-on-the-object-context-quest-sites-through-the-visit-rules-the-editors-selection-hears-removals-adr-115-adr-166-adr-262-2026-11-30) | Code health Phase 4: towns' commands, armies and calendar apart; map events on the object context; quest sites through the visit rules; the editor's selection hears removals (ADR-115, ADR-166, ADR-262, 2026-11-30) | implemented |
 | [467](#adr-467-code-health-phase-5-a-hero-and-a-game-built-from-setup-records-a-ground-problem-a-stretch-the-undo-history-capped-by-bytes-the-sims-usage-from-its-commands-adr-226-adr-250-2026-12-03) | Code health Phase 5: a hero and a game built from setup records, a ground problem a stretch, the undo history capped by bytes, the sim's usage from its commands (ADR-226, ADR-250, 2026-12-03) | implemented |
+| [468](#adr-468-code-health-skills-roster-heroes-and-town-types-are-ids-of-their-own-adr-243-adr-226-2026-12-03) | Code health: skills, roster heroes and town types are ids of their own (ADR-243, ADR-226, 2026-12-03) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -977,3 +978,27 @@ protocol change; every digest and pinned sample as before.
 - **The sim's usage from its commands**: `SimCommand.Usage` lists every command of `SimCommand.All` with its synopsis (positionals and options
   from its `OptionSpec`s; a text option names its value, `--out <file>`) and its `Summary`, then the options every command shares. The
   hand-written line (which missed `export`) and `Program`'s list in its comment are gone; a test checks that every command and option is in it.
+
+### ADR-468: Code health: skills, roster heroes and town types are ids of their own (ADR-243, ADR-226, 2026-12-03)
+**Status**: implemented (2026-12-03), the last of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md)'s typed ids (Phase 5).
+No rule, save, map or replay format change: the files are the same byte for byte (the pinned samples did not move). The LAN schema hash changes
+(the field types it hashes), so an older build cannot join a newer host.
+
+- **The types** (`Common/ContentIds.cs`, ADR-243's shape): `SkillId`, `HeroTypeId` (a roster hero, `HeroDefinition.Id`; "hero type" is the
+  editor's and the map format's word) and `TownTypeId`.
+- **Where they are typed**: the skill and hero definitions and the roster; every skill dictionary and set (a hero's skills, the renames,
+  rivals and schools, `HeroSetup`, level-up and witch-hut choices, lessons, prisons, witch huts, Pandora's boxes); a hero's roster type and
+  portrait; a town's type and school spells; the town a creature, map object, spell school, terrain, unique building, skill group and
+  building catalog belongs to; a player's start town and factions, `GameOptions.StartTowns`, the battle's native towns; the commands, events,
+  decisions, map event nodes (hero, faction, class conditions, give hero, skill), map documents, campaigns' carried heroes and the ranking's
+  faction that carry one; Godot's heraldry, hero icons, town pictures and siege looks.
+- **Left as strings** *(choice)*: the `BuiltInSkills` and `TownIds` constants; skill group ids and a specialty's target (free-form); values that
+  may be the `"random"` or `"neutral"` sentinel (bans, week-event factions, the generator's start towns and `PlayerSetup.TownType`); a template
+  zone's town types (a preset with an unknown entry skips it instead of failing to load); `BuildingLevel.Town`, dialogue speakers, map event
+  quantities, map object definition ids; the UI's choice lists (the LAN lobby's records among them).
+- **An id left out of a map event node** reads as an empty id: the node is refused at load as missing (`MapEventNodeJson`), as a left-out text
+  is. This also covers ADR-243's creature, spell, artifact and building ids, which loaded empty before.
+- **Traps found**: outside the core (warnings, not errors) `cond ? new HeroTypeId(x) : null` turned null into an empty id (the editor's "no
+  portrait", "custom" and "random prisoner", a null hero choice in the new-game setup); typed as `(HeroTypeId?)null`. A Pandora's box skill
+  check over `FirstOrDefault()` reported skill `''` on every load. Two tests that filtered towns with `OfType<string>()` had stopped testing.
+  Sorts the views and the sim made with the culture comparer sort on `.Value`, so their order is as before.

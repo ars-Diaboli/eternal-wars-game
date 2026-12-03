@@ -26,7 +26,7 @@ public class CampaignHeroTests
     [Fact]
     public void TavernsAndRandomPrisons_NeverDrawACampaignHero_EvenWhenEveryStandardHeroIsBanned()
     {
-        var bans = HeroCatalog.Default.Standard.Aggregate(MapBans.None, (b, h) => b.With(MapBanKind.Hero, h.Id, banned: true));
+        var bans = HeroCatalog.Default.Standard.Aggregate(MapBans.None, (b, h) => b.With(MapBanKind.Hero, h.Id.Value, banned: true));
         var state = Create(GameOptions.Default, Map);
         state.Setup.SetRules(state.Rules with { Bans = bans });
         var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 4, 4);
@@ -35,7 +35,7 @@ public class CampaignHeroTests
         var pool = TavernRules.PoolOrder(state, Blue, TownIds.Haven);
         Assert.Equal(HeroCatalog.Default.Standard.Count(), pool.Count); // a ban that empties a pool leaves it whole (ADR-126)
         Assert.DoesNotContain(pool, h => h.Campaign);
-        Assert.False(HeroCatalog.Default.Get(prison.Hero!).Campaign);
+        Assert.False(HeroCatalog.Default.Get(prison.Hero!.Value).Campaign);
     }
 
     [Fact]

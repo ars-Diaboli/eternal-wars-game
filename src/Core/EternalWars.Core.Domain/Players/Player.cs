@@ -36,7 +36,7 @@ public sealed class Player(PlayerId id, string name, bool isHuman, TeamId? team 
     /// The factions (town types) the player may take on a fixed map (ADR-257), in <c>BuiltInMapObjects.PlayableTowns</c>' order; null = any. The
     /// new-game screen offers only these, and a random choice draws among them (<see cref="Game.PlayerFactions"/>).
     /// </summary>
-    public IReadOnlyList<string>? Factions { get; internal set; }
+    public IReadOnlyList<Common.TownTypeId>? Factions { get; internal set; }
 
     private readonly SortedSet<Objects.ObjectColour> _keys = [];
 
@@ -58,7 +58,7 @@ public sealed class Player(PlayerId id, string name, bool isHuman, TeamId? team 
     /// The town type of the first town the player owned when the game started, or null when it started without one (a campaign-like map,
     /// ADR-075). The ranking's faction and its "campaign-like" check (ADR-101) read it.
     /// </summary>
-    public string? StartTown { get; internal set; }
+    public Common.TownTypeId? StartTown { get; internal set; }
 
     /// <summary>Owned a town at some point; only such players have a grace period.</summary>
     internal bool HadTown { get; set; }

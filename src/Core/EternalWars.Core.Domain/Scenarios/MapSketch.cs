@@ -93,7 +93,7 @@ internal sealed class MapSketch
     }
 
     /// <summary>A town of <paramref name="type"/>, or a random one (ADR-126) that takes its owner's faction chosen on the new-game screen.</summary>
-    public Town AddTown(string? type, int x, int y, PlayerId owner, string name)
+    public Town AddTown(TownTypeId? type, int x, int y, PlayerId owner, string name)
     {
         var town = (Town)Place(BuiltInMapObjects.TownId(type ?? TownIds.Haven), x, y);
         (town.Owner, town.IsRandom) = (owner, type is null);

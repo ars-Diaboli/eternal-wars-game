@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Common;
 
 namespace EternalWars.Core.Domain.Artifacts;
 
@@ -216,7 +217,7 @@ public sealed record ArtifactBonuses
     /// The hero's own town, where the ring order of <see cref="BestMagicSkill"/>'s tie starts; found by the hero's game (<see cref="Heroes.Hero.JoinedGame"/>),
     /// which knows the roster (null: the ring starts at its first town).
     /// </summary>
-    public string? HomeTown { get; init; }
+    public Common.TownTypeId? HomeTown { get; init; }
 
     public IReadOnlySet<TerrainType> NativeTerrains { get; init; } = new HashSet<TerrainType>();
 
@@ -258,7 +259,7 @@ public sealed record ArtifactBonuses
     public bool NoFactionPenalty { get; init; }
 
     /// <summary>Levels the artifacts add to one skill (not counting <see cref="AllSkills"/>).</summary>
-    public int SkillBonus(string skill) => Skills.GetValueOrDefault(skill);
+    public int SkillBonus(SkillId skill) => Skills.GetValueOrDefault(skill.Value);
 
     /// <summary>The percent the artifacts add to spells of the element (none for Magic Arrow's "all" or a bound element).</summary>
     public int ElementBonus(Magic.SpellElement element) => ElementPercent.GetValueOrDefault(element.ToString().ToLowerInvariant());

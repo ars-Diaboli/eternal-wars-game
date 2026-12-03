@@ -31,9 +31,9 @@ internal sealed class SpellSchoolsSection(IHeroSectionHost panel) : HeroSection(
             return;
         }
 
-        foreach (var school in MagicRules.Known(hero, State.Spells).GroupBy(k => k.Spell.School).OrderBy(g => g.Key, StringComparer.Ordinal))
+        foreach (var school in MagicRules.Known(hero, State.Spells).GroupBy(k => k.Spell.School).OrderBy(g => g.Key))
         {
-            Rows.AddChild(new Label { Text = BuiltInSkills.Schools.GetValueOrDefault(school.Key, school.Key), ThemeTypeVariation = UiTheme.QuietLabel });
+            Rows.AddChild(new Label { Text = BuiltInSkills.Schools.GetValueOrDefault(school.Key, school.Key.Value), ThemeTypeVariation = UiTheme.QuietLabel });
             var row = new HFlowContainer();
             foreach (var (spell, rank) in school.OrderBy(k => k.Spell.Level).ThenBy(k => k.Spell.Name, StringComparer.Ordinal))
             {

@@ -33,7 +33,7 @@ public static partial class MapConverter
                     h.Attack, h.Defense,
                     h.Army.IsEmpty ? null : h.Army.Stacks.Select(s => new ArmySlotDocument(s.Slot, s.Stack.Creature, s.Stack.Count)).ToList(),
                     h.Definition,
-                    h.Skills.Levels.Count == 0 ? null : h.Skills.Levels.OrderBy(s => s.Key, StringComparer.Ordinal).ToDictionary(s => s.Key, s => s.Value),
+                    h.Skills.Levels.Count == 0 ? null : h.Skills.Levels.OrderBy(s => s.Key).ToDictionary(s => s.Key, s => s.Value),
                     h.Morale == 0 ? null : h.Morale,
                     h.Luck == 0 ? null : h.Luck,
                     h.SpellPower == 0 ? null : h.SpellPower,
@@ -219,7 +219,7 @@ public static partial class MapConverter
             Heroes = Sorted(bans.Heroes),
             Artifacts = Sorted(bans.Artifacts),
             Spells = Sorted(bans.Spells),
-            Skills = Sorted(bans.Skills?.Select(s => BuiltInSkills.Contains(s) ? BuiltInSkills.Resolve(s) : s)),
+            Skills = Sorted(bans.Skills?.Select(s => BuiltInSkills.Contains(s) ? BuiltInSkills.Resolve(s).Value : s)),
         };
     }
 
@@ -247,7 +247,7 @@ public static partial class MapConverter
             throw new FormatException($"Hero {h.Name} shows the portrait of '{portrait}', who is not in the roster.");
         }
 
-        var skills = h.Skills ?? (h.Type is null ? new Dictionary<string, SkillLevel>() : null);
+        var skills = h.Skills ?? (h.Type is null ? new Dictionary<SkillId, SkillLevel>() : null);
         try
         {
             var hero = Hero.Create(

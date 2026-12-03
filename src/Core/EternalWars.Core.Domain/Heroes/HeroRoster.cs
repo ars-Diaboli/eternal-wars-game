@@ -56,7 +56,7 @@ public sealed record HeroSpecialty(SpecialtyKind Kind, string Target, int Amount
     };
 
     /// <summary>Skills whose specialty may be flat (ADR-093, ADR-107): Logistics (+N % movement) and Death attunement (+N Necromancy points).</summary>
-    public static IReadOnlySet<string> FlatSkills { get; } = new HashSet<string>(StringComparer.Ordinal)
+    public static IReadOnlySet<SkillId> FlatSkills { get; } = new HashSet<SkillId>
     {
         BuiltInSkills.Logistics, ManaRules.AttunementSkill(Towns.TownIds.Necropolis),
     };
@@ -70,10 +70,10 @@ public sealed record HeroSpecialty(SpecialtyKind Kind, string Target, int Amount
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         return words switch
         {
-            ["skill", var skill] when BuiltInSkills.Contains(skill) => new(SpecialtyKind.Skill, BuiltInSkills.Resolve(skill)),
+            ["skill", var skill] when BuiltInSkills.Contains(skill) => new(SpecialtyKind.Skill, BuiltInSkills.Resolve(skill).Value),
             ["skill", var skill, var amount] when BuiltInSkills.Contains(skill) && FlatSkills.Contains(BuiltInSkills.Resolve(skill))
                                                   && int.TryParse(amount, NumberStyles.Integer, CultureInfo.InvariantCulture, out var flat) && flat > 0
-                => new(SpecialtyKind.Skill, BuiltInSkills.Resolve(skill), flat),
+                => new(SpecialtyKind.Skill, BuiltInSkills.Resolve(skill).Value, flat),
             ["skill", var skill, _] when BuiltInSkills.Contains(skill) => throw new FormatException($"'{skill}' has no flat specialty (only {string.Join(", ", FlatSkills)})"),
             ["skill", var skill, ..] => throw new FormatException($"unknown skill '{skill}'"),
             ["spell", var spell] => new(SpecialtyKind.Spell, spell),
@@ -90,9 +90,9 @@ public sealed record HeroSpecialty(SpecialtyKind Kind, string Target, int Amount
 /// lines, which is their preferred creature (flat bonus in battle, <see cref="SkillEffects"/>). A <see cref="Campaign"/> hero (ADR-298)
 /// comes on top: it is never drawn at random (taverns, placeholders, prisons, random starts) and plays only where a map places it.
 /// </summary>
-public sealed record HeroDefinition(string Id, string Name, string Town, HeroClass Class, Common.CreatureId PreferredCreature, HeroSpecialty Specialty)
+public sealed record HeroDefinition(HeroTypeId Id, string Name, TownTypeId Town, HeroClass Class, Common.CreatureId PreferredCreature, HeroSpecialty Specialty)
 {
-    public IReadOnlyDictionary<string, SkillLevel> StartingSkills { get; init; } = new Dictionary<string, SkillLevel>();
+    public IReadOnlyDictionary<SkillId, SkillLevel> StartingSkills { get; init; } = new Dictionary<SkillId, SkillLevel>();
 
     public int Attack { get; init; }
 
@@ -137,18 +137,18 @@ public static class HeroTable
     public static string Format(IEnumerable<HeroDefinition> heroes, Func<HeroDefinition, string?>? notes = null) =>
         CsvTable.Format(Columns, heroes.Select(h => (IReadOnlyList<string>)
         [
-            h.Id, h.Name, h.Town, h.Class.ToString(), h.PreferredCreature.Value, h.Specialty.ToString(),
+            h.Id.Value, h.Name, h.Town.Value, h.Class.ToString(), h.PreferredCreature.Value, h.Specialty.ToString(),
             FormatSkills(h.StartingSkills), CsvTable.Number(h.Attack), CsvTable.Number(h.Defense),
             CsvTable.Number(h.SpellPower), CsvTable.Number(h.Knowledge), h.Campaign ? CampaignMark : "", notes?.Invoke(h) ?? "",
         ]));
 
     /// <summary><c>offense.melee Basic; tactics.tactics Advanced</c>.</summary>
-    public static string FormatSkills(IReadOnlyDictionary<string, SkillLevel> skills) =>
+    public static string FormatSkills(IReadOnlyDictionary<SkillId, SkillLevel> skills) =>
         string.Join("; ", skills.Select(s => $"{s.Key} {s.Value}"));
 
-    public static IReadOnlyDictionary<string, SkillLevel> ParseSkills(IEnumerable<string> items)
+    public static IReadOnlyDictionary<SkillId, SkillLevel> ParseSkills(IEnumerable<string> items)
     {
-        var skills = new Dictionary<string, SkillLevel>(StringComparer.Ordinal);
+        var skills = new Dictionary<SkillId, SkillLevel>();
         foreach (var item in items)
         {
             var parts = item.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -171,7 +171,7 @@ public static class HeroTable
     private static HeroDefinition Read(CsvTable.Row row, string id)
     {
         HeroSpecialty specialty;
-        IReadOnlyDictionary<string, SkillLevel> skills;
+        IReadOnlyDictionary<SkillId, SkillLevel> skills;
         try
         {
             specialty = HeroSpecialty.Parse(row.Text(Specialty));
@@ -210,7 +210,7 @@ public static class HeroTable
 /// <summary>The hero roster by id, like <see cref="CreatureCatalog"/>.</summary>
 public sealed class HeroCatalog
 {
-    private readonly Dictionary<string, HeroDefinition> _heroes = new(StringComparer.Ordinal);
+    private readonly Dictionary<HeroTypeId, HeroDefinition> _heroes = [];
 
     public HeroCatalog(IEnumerable<HeroDefinition> heroes)
     {
@@ -230,10 +230,10 @@ public sealed class HeroCatalog
     /// <summary>The heroes random draws pick from: all but the campaign heroes (ADR-298).</summary>
     public IEnumerable<HeroDefinition> Standard => _heroes.Values.Where(h => !h.Campaign);
 
-    public HeroDefinition Get(string id) =>
+    public HeroDefinition Get(HeroTypeId id) =>
         _heroes.TryGetValue(id, out var hero) ? hero : throw new KeyNotFoundException($"Unknown hero '{id}'.");
 
-    public bool Contains(string id) => _heroes.ContainsKey(id);
+    public bool Contains(HeroTypeId id) => _heroes.ContainsKey(id);
 
     /// <summary>
     /// Problems against the creature roster: every preferred creature must be a tier 1–4 base line of the hero's town,

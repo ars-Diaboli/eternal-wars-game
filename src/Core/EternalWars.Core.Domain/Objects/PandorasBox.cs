@@ -34,7 +34,7 @@ public sealed record BoxContents
     public int Knowledge { get; init; }
 
     /// <summary>Skill id → the level the hero gets it at, at least.</summary>
-    public IReadOnlyDictionary<string, SkillLevel> Skills { get; init; } = new Dictionary<string, SkillLevel>();
+    public IReadOnlyDictionary<Common.SkillId, SkillLevel> Skills { get; init; } = new Dictionary<Common.SkillId, SkillLevel>();
 
     public IReadOnlyList<Common.ArtifactId> Artifacts { get; init; } = [];
 
@@ -97,7 +97,7 @@ public sealed record BoxContents
     /// <summary>Every field, in a fixed order (the state digest and equality).</summary>
     public override string ToString() =>
         $"{Resources} xp {Experience} mana {Mana} morale {Morale} luck {Luck} stats {Attack}/{Defense}/{SpellPower}/{Knowledge} "
-        + $"skills {string.Join(',', Skills.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => $"{s.Key}={s.Value}"))} "
+        + $"skills {string.Join(',', Skills.OrderBy(s => s.Key).Select(s => $"{s.Key}={s.Value}"))} "
         + $"artifacts {string.Join(',', Artifacts)} creatures {string.Join(',', Creatures)}";
 }
 

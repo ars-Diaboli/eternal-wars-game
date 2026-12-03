@@ -14,7 +14,7 @@ namespace EternalWars.Core.Generation;
 /// (<see cref="RandomTown"/> = drawn from the seed), the hero it picked (roster id of a hero of that town; null = drawn from the town's heroes) and
 /// the tier-1 dwelling its start town begins with when the template gives none (base creature id of a tier-1 line of the town; null = drawn).
 /// </summary>
-public sealed record PlayerSetup(int Slot, string Name, bool IsHuman, string TownType, string? Hero = null, int? Team = null, Domain.Common.CreatureId? Tier1Dwelling = null)
+public sealed record PlayerSetup(int Slot, string Name, bool IsHuman, string TownType, HeroTypeId? Hero = null, int? Team = null, Domain.Common.CreatureId? Tier1Dwelling = null)
 {
     /// <summary>The town type of a player who chose "Random": resolved from the seed before the map is generated (RMG-7).</summary>
     public const string RandomTown = "random";
@@ -57,7 +57,7 @@ public static class ScenarioAssembler
         }
 
         return players.OrderBy(p => p.Slot)
-            .Select(p => p.TownType == PlayerSetup.RandomTown ? p with { TownType = towns[random.Next(towns.Count)] } : p)
+            .Select(p => p.TownType == PlayerSetup.RandomTown ? p with { TownType = towns[random.Next(towns.Count)].Value } : p)
             .ToList();
     }
 
@@ -86,7 +86,7 @@ public static class ScenarioAssembler
         var heroRandom = streams.For("heroes", 0);
         var made = new List<Player>();
         var heroes = new List<Hero>();
-        var taken = ordered.Select(p => p.Hero).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var taken = ordered.Select(p => p.Hero).OfType<HeroTypeId>().ToHashSet();
         var teams = Teams(template, ordered);
         for (var i = 0; i < ordered.Count; i++)
         {
@@ -275,9 +275,9 @@ public static class ScenarioAssembler
         choices.Count == 0 ? null : choices[random.Next(choices.Count)];
 
     /// <summary>A hero of the town nobody has yet, drawn in roster-id order so it replays.</summary>
-    private static HeroDefinition Draw(HeroCatalog roster, string town, HashSet<string> taken, GameRandom random)
+    private static HeroDefinition Draw(HeroCatalog roster, TownTypeId town, HashSet<HeroTypeId> taken, GameRandom random)
     {
-        var free = roster.Standard.Where(h => h.Town == town && !taken.Contains(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
+        var free = roster.Standard.Where(h => h.Town == town && !taken.Contains(h.Id)).OrderBy(h => h.Id).ToList();
         var hero = free.Count > 0 ? free[random.Next(free.Count)] : throw new InvalidOperationException($"No hero of {town} is left.");
         taken.Add(hero.Id);
         return hero;
@@ -287,7 +287,7 @@ public static class ScenarioAssembler
     /// HoMM3-style: 2–3 stacks of the town's tier-1 and tier-2 creatures (the preferred creature first when it is one of them), sharing
     /// <see cref="StarterArmyMin"/>–<see cref="StarterArmyMax"/> power, the first stack the largest.
     /// </summary>
-    private static Army StarterArmy(HeroDefinition hero, string town, CreatureCatalog creatures, GameRandom random)
+    private static Army StarterArmy(HeroDefinition hero, TownTypeId town, CreatureCatalog creatures, GameRandom random)
     {
         var pool = creatures.BaseCreaturesOf(town).Where(c => c.Tier <= 2).OrderBy(c => c.Tier).ThenBy(c => c.Id).ToList();
         if (pool.Count == 0)

@@ -175,11 +175,11 @@ public partial class GeneratePanel : VBoxContainer
             {
                 if (Heraldry.Crest(type, UiIcons.ButtonSize) is { } crest)
                 {
-                    town.AddIconItem(crest, type); // each faction with its crest, as the town inspector shows them (ADR-281)
+                    town.AddIconItem(crest, type.Value); // each faction with its crest, as the town inspector shows them (ADR-281)
                 }
                 else
                 {
-                    town.AddItem(type);
+                    town.AddItem(type.Value);
                 }
             }
 
@@ -205,7 +205,7 @@ public partial class GeneratePanel : VBoxContainer
 
         var towns = _townChoices.Select((choice, slot) => (choice.Selected, slot))
             .Where(c => c.Selected > 0)
-            .ToDictionary(c => c.slot, c => BuiltInMapObjects.PlayableTowns[c.Selected - 1]);
+            .ToDictionary(c => c.slot, c => BuiltInMapObjects.PlayableTowns[c.Selected - 1].Value);
         var maxHeroes = (int)_maxHeroes.Value == template.MaxHeroes ? (int?)null : (int)_maxHeroes.Value;
         _message.Text = _generate(new GenerateRequest(
             _template.Selected, _size.GetSelectedId(), seed, (int)_players.Value, towns, maxHeroes, _humans, (MapMonsterStrength)_monsters.GetSelectedId())) ?? "";

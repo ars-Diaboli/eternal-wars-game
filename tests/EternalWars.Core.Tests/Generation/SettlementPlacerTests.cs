@@ -87,7 +87,7 @@ public class SettlementPlacerTests
         Assert.Equal(TownIds.Haven, map.Towns.First(t => t.Slot == 1).Town.TownType); // no list: the placeholder
         var neutrals = map.Towns.Where(t => t.Slot is null && template.Zones[t.Zone].Type == ZoneType.Treasure).ToList();
         Assert.Equal(2, neutrals.Count);
-        Assert.All(neutrals, t => Assert.Contains(t.Town.TownType, new[] { TownIds.Academy, TownIds.Dungeon }));
+        Assert.All(neutrals, t => Assert.Contains(t.Town.TownType.Value, new[] { TownIds.Academy, TownIds.Dungeon }));
     }
 
     [Fact]

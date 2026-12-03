@@ -29,15 +29,11 @@ public class MapTextsTests
         "MapObjectDocument.definition",
         "BansDocument.heroes", "BansDocument.artifacts", "BansDocument.spells", "BansDocument.skills",
         "WeekEventsDocument.weeklyFactions", "WeekEventsDocument.monthlyFactions",
-        "PlayerSlotDocument.factions",
-        "HeroPlacementDocument.type", "HeroPlacementDocument.portrait", "HeroPlacementDocument.skills",
-        "PandorasBoxDocument.event", "PandorasBoxDocument.skills",
-        "PrisonDocument.hero", "QuestSiteDocument.quest", "WitchHutDocument.skills",
+        "PandorasBoxDocument.event", "QuestSiteDocument.quest",
         "MapEventSet.variables", "MapEventSet.keptVariables", "MapEventSet.takenVariables",
         "MapEventDefinition.name", "EventCell.event", "RunEventAction.event", "EnableEventAction.event",
         "SetVariableAction.variable", "VariableExpr.name", "QuantityExpr.id",
-        "HeroIsCondition.hero", "HeroClassCondition.town", "FactionCondition.town",
-        "GiveHeroAction.hero", "SkillAction.skill", "BuildAction.building",
+        "BuildAction.building",
     ];
 
     /// <summary>The texts of the map file, each with how to put <c>text</c> there on a blank map with the editor.</summary>
@@ -143,7 +139,7 @@ public class MapTextsTests
         var editor = Editor();
         Assert.Equal(EditResult.Ok, editor.Objects.Place(BuiltInMapObjects.TownId(TownIds.Haven), new MapPosition(18, 6), out var town));
         Place(editor, BuiltInMapObjects.Sign);
-        AddEvent(editor, new DialogueAction([new DialogueLine(editor.Scenario.HeroRoster.All.First().Id, "I am known.")]));
+        AddEvent(editor, new DialogueAction([new DialogueLine(editor.Scenario.HeroRoster.All.First().Id.Value, "I am known.")]));
 
         var texts = editor.Texts.List();
         Assert.Contains(texts, t => t.Id == $"object.{town.Value}.name" && t.Text == editor.Scenario.FindObject(town)!.Name);

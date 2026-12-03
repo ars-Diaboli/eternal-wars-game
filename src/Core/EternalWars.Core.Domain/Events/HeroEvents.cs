@@ -57,7 +57,7 @@ public sealed record HeroFormationChanged(HeroId Hero, PlayerId Owner, Heroes.Ar
 
 /// <summary>A hero was hired in a town's tavern and stands at its entrance (ADR-060).</summary>
 [SeenBy(Audience.Witnesses)]
-public sealed record HeroHired(MapObjectId Town, HeroId Hero, string Definition) : IEvent;
+public sealed record HeroHired(MapObjectId Town, HeroId Hero, HeroTypeId Definition) : IEvent;
 
 /// <summary>
 /// The owner dismissed the hero (HXS-10, ADR-407): it left the game with its army, war machines and artifacts, from the map or from the
@@ -81,14 +81,14 @@ public sealed record WarMachineBought(MapObjectId Seller, HeroId Hero, Battles.W
 
 /// <summary>A prisoner joined <paramref name="Owner"/> (ADR-068): a hero of <paramref name="Definition"/> at <paramref name="Level"/>, where the prison stood.</summary>
 [SeenBy(Audience.Witnesses)]
-public sealed record HeroFreed(MapObjectId Prison, HeroId Hero, PlayerId Owner, string Definition, int Level) : IEvent;
+public sealed record HeroFreed(MapObjectId Prison, HeroId Hero, PlayerId Owner, HeroTypeId Definition, int Level) : IEvent;
 
 /// <summary>
 /// A hero reached a level, raised <paramref name="Skill"/> to <paramref name="SkillLevel"/> (null: nothing left to learn)
 /// and <paramref name="Stat"/> to <paramref name="StatValue"/>.
 /// </summary>
 [SeenBy(Audience.Witnesses)]
-public sealed record HeroLeveledUp(HeroId Hero, int Level, string? Skill, Heroes.SkillLevel SkillLevel, Heroes.PrimaryStat Stat, int StatValue) : IEvent;
+public sealed record HeroLeveledUp(HeroId Hero, int Level, SkillId? Skill, Heroes.SkillLevel SkillLevel, Heroes.PrimaryStat Stat, int StatValue) : IEvent;
 
 /// <summary>A hero stepped towards another hero of the same owner; an exchange decision follows.</summary>
 [SeenBy(Audience.Witnesses)]

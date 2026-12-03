@@ -9,7 +9,7 @@ namespace EternalWars.Core.Domain.Objects;
 /// One lesson a University or War Academy offers a hero (ADR-126, ADR-139): <see cref="Skill"/> raised to <see cref="Level"/>. A
 /// <see cref="NewGroup"/> lesson is the first skill of a group the hero had not learned when the offers were drawn, at Basic.
 /// </summary>
-public sealed record Lesson(string Skill, SkillLevel Level, bool NewGroup);
+public sealed record Lesson(SkillId Skill, SkillLevel Level, bool NewGroup);
 
 /// <summary>Whether a hero can take a lesson now.</summary>
 public enum LessonState
@@ -67,7 +67,7 @@ public static class SkillSchoolRules
     /// <see cref="Raises"/> skills of its learned groups below their maximum, one level up; each drawn with the level-up weights. New groups are drawn
     /// even when the hero has no room for them (shown as such). Banned skills are left out (ADR-126).
     /// </summary>
-    public static IReadOnlyList<Lesson> Draw(Hero hero, string? heroTown, bool magic, GameRandom random, MapBans? bans = null)
+    public static IReadOnlyList<Lesson> Draw(Hero hero, TownTypeId? heroTown, bool magic, GameRandom random, MapBans? bans = null)
     {
         var groups = Groups(magic).ToList();
         var learned = hero.Skills.Groups.ToHashSet(StringComparer.Ordinal);
@@ -96,7 +96,7 @@ public static class SkillSchoolRules
     /// <summary>The lessons drawn for the hero at this school; empty before its first visit.</summary>
     public static IReadOnlyList<Lesson> LessonsOf(SkillSchool school, HeroId hero) => school.Lessons.GetValueOrDefault(hero) ?? [];
 
-    private static IEnumerable<SkillDefinition> Pick(List<SkillDefinition> candidates, int count, Hero hero, string? heroTown, GameRandom random)
+    private static IEnumerable<SkillDefinition> Pick(List<SkillDefinition> candidates, int count, Hero hero, TownTypeId? heroTown, GameRandom random)
     {
         var pool = candidates.Select(s => (Skill: s, Weight: SkillOffers.Weight(hero, heroTown, s))).ToList();
         for (var i = 0; i < count && pool.Count > 0; i++)

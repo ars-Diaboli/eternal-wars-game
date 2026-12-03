@@ -14,7 +14,7 @@ public sealed record TrackedHero(PlayerId Owner, string Name);
 public sealed record ScenarioTracking(
     int TeamsAtStart,
     ImmutableSortedDictionary<HeroId, TrackedHero> Heroes,
-    ImmutableSortedDictionary<MapObjectId, string> Prisoners)
+    ImmutableSortedDictionary<MapObjectId, Common.HeroTypeId> Prisoners)
 {
     /// <summary>Before the game starts.</summary>
     public static ScenarioTracking None { get; } = new(0, EmptyHeroes, EmptyPrisoners);
@@ -22,8 +22,8 @@ public sealed record ScenarioTracking(
     internal static ImmutableSortedDictionary<HeroId, TrackedHero> EmptyHeroes =>
         ImmutableSortedDictionary.Create<HeroId, TrackedHero>(Comparer<HeroId>.Create((a, b) => a.Value.CompareTo(b.Value)));
 
-    internal static ImmutableSortedDictionary<MapObjectId, string> EmptyPrisoners =>
-        ImmutableSortedDictionary.Create<MapObjectId, string>(Comparer<MapObjectId>.Create((a, b) => a.Value.CompareTo(b.Value)));
+    internal static ImmutableSortedDictionary<MapObjectId, Common.HeroTypeId> EmptyPrisoners =>
+        ImmutableSortedDictionary.Create<MapObjectId, Common.HeroTypeId>(Comparer<MapObjectId>.Create((a, b) => a.Value.CompareTo(b.Value)));
 
     /// <summary>The digest's text (digest version 2 on, <see cref="GameStateDigest"/>).</summary>
     internal string Describe() =>

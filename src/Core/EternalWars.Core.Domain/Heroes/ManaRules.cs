@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Domain.Common;
 
 namespace EternalWars.Core.Domain.Heroes;
 
@@ -31,13 +32,13 @@ public static class ManaRules
     public static int MostMana(int maxMana) => 2 * maxMana;
 
     /// <summary>The attunement skill of a town's school (<c>magic.haven.attunement</c>).</summary>
-    public static string AttunementSkill(string town) => $"{BuiltInSkills.SchoolGroup(town)}.attunement";
+    public static SkillId AttunementSkill(TownTypeId town) => $"{BuiltInSkills.SchoolGroup(town)}.attunement";
 
     /// <summary>
     /// ADR-069's table: Arcana / Chaos +10 pool and +1 daily mana a level; Light +2 daily mana and −1 spell cost; Death +2 daily mana (and
     /// Necromancy, <see cref="Battles.NecromancyRules"/>); Nature / Shadow +5 pool and +2 daily mana.
     /// </summary>
-    public static AttunementBonus Attunement(string town, SkillLevel level)
+    public static AttunementBonus Attunement(TownTypeId town, SkillLevel level)
     {
         var n = (int)level;
         if (n <= 0)
@@ -45,7 +46,7 @@ public static class ManaRules
             return default;
         }
 
-        return town switch
+        return town.Value switch
         {
             TownIds.Academy or TownIds.Inferno => new(MaxMana: 10 * n, DailyMana: n),
             TownIds.Haven => new(DailyMana: 2 * n, CostReduction: n),

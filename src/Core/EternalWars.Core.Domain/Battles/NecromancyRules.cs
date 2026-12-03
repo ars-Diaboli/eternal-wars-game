@@ -26,7 +26,7 @@ public static class NecromancyRules
     public const string Amplifier = "necromancy-amplifier";
 
     /// <summary>Necromancy comes with Death attunement (the Necropolis school).</summary>
-    public static string Skill { get; } = ManaRules.AttunementSkill(TownIds.Necropolis);
+    public static Common.SkillId Skill { get; } = ManaRules.AttunementSkill(TownIds.Necropolis);
 
     /// <summary>The share of the slain hit points raised, in percent, with the artifacts' Necromancy points (ADR-111); none without the skill.</summary>
     public static int Percent(SkillLevel level, bool amplified, int artifactPercent = 0) =>

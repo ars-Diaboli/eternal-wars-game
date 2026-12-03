@@ -58,6 +58,9 @@ public sealed class MapEventNodeJson : IMapEventNodeText
         }
     }
 
+    private static bool IsContentId(Type type) =>
+        type.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(Domain.Common.IContentId<>));
+
     /// <summary>Refuses a node with a value left out that may not be missing (a message without its text, an "if" without its condition), at any depth.</summary>
     private static void Complete(object node, string where)
     {
@@ -72,6 +75,12 @@ public sealed class MapEventNodeJson : IMapEventNodeText
         {
             if (property.PropertyType.IsValueType)
             {
+                // A content id left out reads as an empty id, not null (ADR-243, ADR-468): refused as missing like a left-out string.
+                if (IsContentId(property.PropertyType) && property.GetValue(node)?.ToString() is "")
+                {
+                    throw new FormatException($"'{JsonNamingPolicy.CamelCase.ConvertName(property.Name)}' is missing in {where}.");
+                }
+
                 continue;
             }
 

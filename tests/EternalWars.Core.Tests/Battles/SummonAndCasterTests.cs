@@ -25,7 +25,7 @@ public class SummonAndCasterTests
         foreach (var id in summons.SelectMany(s => s.Effect!.Summons))
         {
             var creature = CreatureCatalog.Default.Get(id);
-            Assert.False(string.IsNullOrEmpty(creature.Town)); // never neutrals (ADR-106)
+            Assert.False(string.IsNullOrEmpty(creature.Town?.Value)); // never neutrals (ADR-106)
         }
 
         Assert.Equal(["sylvan.pegasus"], SpellCatalog.Default.Get("nature.summon-pack").Effect!.Summons);

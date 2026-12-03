@@ -40,7 +40,7 @@ public class WeekEventTests
         Assert.InRange(monthly.Count(e => e.Kind == WeekEventKind.Starvation), 230, 370);
         Assert.InRange(monthly.Count(e => e.Kind == WeekEventKind.WeekOfCreature), 290, 460);
         Assert.All(monthly.Where(e => e.Kind is WeekEventKind.WeekOfCreature or WeekEventKind.MonthOfCreature),
-            e => Assert.Contains(CreatureCatalog.Default.Get(e.Creature!.Value).Town, BuiltInMapObjects.PlayableTowns));
+            e => Assert.Contains(CreatureCatalog.Default.Get(e.Creature!.Value).Town!.Value, BuiltInMapObjects.PlayableTowns));
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class WeekEventTests
         Assert.NotEmpty(neutral);
         Assert.All(neutral, c => Assert.Null(c.Town));
         Assert.All(conflux, c => Assert.Equal(TownIds.Conflux, c.Town));
-        Assert.Contains(WeekEventRules.Candidates(CreatureCatalog.Default, BuiltInMapObjects.PlayableTowns), c => c.Id == BuiltInCreatures.Crusader);
+        Assert.Contains(WeekEventRules.Candidates(CreatureCatalog.Default, [.. BuiltInMapObjects.PlayableTowns.Select(t => t.Value)]), c => c.Id == BuiltInCreatures.Crusader);
         Assert.Empty(WeekEventRules.Candidates(CreatureCatalog.Default, []));
 
         var settings = new WeekEventSettings(WeeklyFactions: [TownIds.Conflux]);

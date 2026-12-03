@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using EternalWars.Core.Domain.Battles;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Settings;
@@ -54,14 +55,14 @@ public static class HeroIcons
     /// The painted portrait of the hero <paramref name="heroId"/> (<c>icon_hero_haven.aldric.png</c>, <see cref="Hero.PortraitHero"/>) at
     /// <paramref name="size"/> pixels, or null if it has none yet.
     /// </summary>
-    public static Texture2D? Portrait(string? heroId, int size) => string.IsNullOrEmpty(heroId) ? null : Load($"{PortraitFolder}icon_hero_{heroId}.png", size);
+    public static Texture2D? Portrait(HeroTypeId? heroId, int size) => heroId is not { Value.Length: > 0 } id ? null : Load($"{PortraitFolder}icon_hero_{id.Value}.png", size);
 
     /// <summary>The hero's portrait, or the lettered placeholder of <paramref name="name"/> while it has none (ADR-245).</summary>
-    public static Texture2D PortraitOrPlaceholder(string? heroId, string name, int size) =>
+    public static Texture2D PortraitOrPlaceholder(HeroTypeId? heroId, string name, int size) =>
         Portrait(heroId, size) ?? Editor.Shell.PlaceholderIcons.Of(name, size);
 
     /// <summary>The icon of the skill <paramref name="skillId"/>, or null if it has none yet.</summary>
-    public static Texture2D? Skill(string skillId, int size = SkillSize) => Load(IconLibrary.Path(skillId), size);
+    public static Texture2D? Skill(SkillId skillId, int size = SkillSize) => Load(IconLibrary.Path(skillId.Value), size);
 
     /// <summary>The icon of <paramref name="stat"/>, or null if its file is missing.</summary>
     public static Texture2D? Stat(HeroStatIcon stat, int size = StatSize) => Load(IconLibrary.Path(FileName(stat)), size);
@@ -211,7 +212,7 @@ public static class HeroIcons
     }
 
     /// <summary><paramref name="control"/> after the skill's icon in a row; the control alone if the skill has no icon.</summary>
-    public static Control WithSkillIcon(string skillId, Control control, int size = SkillSize)
+    public static Control WithSkillIcon(SkillId skillId, Control control, int size = SkillSize)
     {
         if (Skill(skillId, size) is not { } texture)
         {
@@ -232,7 +233,7 @@ public static class HeroIcons
     }
 
     /// <summary>Shows the skill's icon on the button, before its text.</summary>
-    public static T WithSkillIcon<T>(this T button, string skillId) where T : Button
+    public static T WithSkillIcon<T>(this T button, SkillId skillId) where T : Button
     {
         if (Skill(skillId, UiIcons.ButtonSize + 6) is { } texture)
         {

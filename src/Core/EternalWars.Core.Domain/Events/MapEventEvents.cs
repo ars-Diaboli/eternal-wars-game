@@ -25,11 +25,11 @@ public sealed record MapEventCellRemoved(MapPosition Cell) : IEvent;
 
 /// <summary>A map event gave the player a roster hero (EVT-4 c), like a freed prisoner; it stands at its place on the map now.</summary>
 [SeenBy(Audience.Witnesses)]
-public sealed record MapEventHeroGiven(HeroId Hero, PlayerId Owner, string Definition, int Level) : IEvent;
+public sealed record MapEventHeroGiven(HeroId Hero, PlayerId Owner, HeroTypeId Definition, int Level) : IEvent;
 
 /// <summary>A map event raised a hero's secondary skill to <paramref name="Level"/>.</summary>
 [SeenBy(Audience.Witnesses)]
-public sealed record MapEventSkillGained(HeroId Hero, string Skill, Heroes.SkillLevel Level) : IEvent;
+public sealed record MapEventSkillGained(HeroId Hero, SkillId Skill, Heroes.SkillLevel Level) : IEvent;
 
 /// <summary>A map event gave a hero a spell book.</summary>
 [SeenBy(Audience.Witnesses)]

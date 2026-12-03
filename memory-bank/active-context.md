@@ -9,6 +9,11 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Code health plan, Phase 5's rest (ADR-467, ADR-468, 2026-12-03): `Hero.Create` on a `HeroSetup`, `GameState`'s constructor on one
+  `ContentCatalogs`; a road or river on impassable ground one warning a stretch; the editor's undo history capped at 128 MiB as its steps
+  tell (`IEditorCommand.Bytes`) besides 200 steps; the sim's usage made from `SimCommand.All`. Skills, roster heroes and town types are
+  `SkillId`, `HeroTypeId`, `TownTypeId` (no file change; the LAN schema hash changed); a map event node with an id left out is refused at
+  load. `InfoSheets` as structured lines waits on [LOC-1](open-questions.md#loc-1). Every digest and sample as before.
 - Placeholder figures (ADR-466, 2026-12-03): `PlaceholderFigure` puts creatures and heroes together from primitives by their tags and
   role (humanoids with sword and shield, bow or staff; beasts, riders, dragons, constructs, elementals; wings, halos, horns); battle
   stacks, map monsters with a known creature (batched) and map heroes (riders with a banner, turning to each step) draw it.
@@ -720,8 +725,7 @@ Detail: [roadmap.md](roadmap.md).
    "Platform and art", "Roster"); the town screen overhaul starts with the owner's answers (TOWN-14 … TOWN-23); the editor
    overhaul is closed (the plan's "After the close" list done, ADR-288), with the first-use test with a person and the owner's look
    at the workspace open.
-4. The "Code health" list in [roadmap.md](roadmap.md): skills, heroes and town types as typed ids; `InfoSheets` as data once localisation
-   is decided (ADR-239).
+4. The "Code health" list in [roadmap.md](roadmap.md): `InfoSheets` as data once localisation is decided (LOC-1); the complexity guardrail.
 
 ## Known problems
 - Numbers marked *(placeholder)* in the ADRs and in [open-questions.md](open-questions.md) wait for play-testing.

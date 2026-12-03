@@ -120,14 +120,14 @@ public sealed class HeroEditor
     }
 
     /// <summary>The roster hero whose portrait a hero shows (ADR-257); null = its own roster entry's. Refused for a hero not in the roster.</summary>
-    public EditResult SetPortrait(HeroId id, string? rosterHero)
+    public EditResult SetPortrait(HeroId id, HeroTypeId? rosterHero)
     {
         if (_context.Hero(id) is not { } hero)
         {
             return EditResult.InvalidTarget;
         }
 
-        if (rosterHero is not null && !Scenario.HeroRoster.Contains(rosterHero))
+        if (rosterHero is { } portrait && !Scenario.HeroRoster.Contains(portrait))
         {
             return EditResult.InvalidValue;
         }
@@ -140,7 +140,7 @@ public sealed class HeroEditor
     /// A hero's level in one skill (ADR-257's starting skills), <see cref="SkillLevel.None"/> to unlearn it. Refused for an unknown skill, a level
     /// above the skill's maximum, or a new group when the hero already has <see cref="HeroSkills.MaxGroups"/>.
     /// </summary>
-    public EditResult SetSkill(HeroId id, string skill, SkillLevel level)
+    public EditResult SetSkill(HeroId id, SkillId skill, SkillLevel level)
     {
         if (_context.Hero(id) is not { } hero)
         {
@@ -237,31 +237,31 @@ public sealed class HeroEditor
     /// Makes a hero one of the roster (<see cref="Game.GameState.HeroRoster"/>), taking over its name, class, preferred
     /// creature, specialty, stats and starting skills; null turns it back into a custom hero (identity cleared, stats kept).
     /// </summary>
-    public EditResult SetType(HeroId id, string? type)
+    public EditResult SetType(HeroId id, HeroTypeId? type)
     {
         if (_context.Hero(id) is not { } hero)
         {
             return EditResult.InvalidTarget;
         }
 
-        if (type is not null && !Scenario.HeroRoster.Contains(type))
+        if (type is { } roster && !Scenario.HeroRoster.Contains(roster))
         {
             return EditResult.InvalidValue;
         }
 
         var before = Snapshot(hero);
-        _context.Run($"Make {hero.Name} {type ?? "custom"}", () => Apply(type), () => Restore(before));
+        _context.Run($"Make {hero.Name} {type?.Value ?? "custom"}", () => Apply(type), () => Restore(before));
         return EditResult.Ok;
 
-        void Apply(string? newType)
+        void Apply(HeroTypeId? newType)
         {
-            if (newType is null)
+            if (newType is not { } typed)
             {
                 (hero.Definition, hero.Class, hero.PreferredCreature, hero.Specialty) = (null, HeroClass.Warrior, null, null);
             }
             else
             {
-                hero.Apply(Scenario.HeroRoster.Get(newType));
+                hero.Apply(Scenario.HeroRoster.Get(typed));
             }
 
             StatsChanged(hero);
@@ -269,8 +269,8 @@ public sealed class HeroEditor
         }
 
         // A roster type also sets the spell book and spells (a mage's specialty spell), so the snapshot keeps them too.
-        void Restore((string? Definition, string Name, HeroClass Class, Common.CreatureId? Preferred, HeroSpecialty? Specialty, int Attack, int Defense,
-            int SpellPower, int Knowledge, Dictionary<string, SkillLevel> Skills, bool SpellBook, Dictionary<Common.SpellId, int> Spells) snapshot)
+        void Restore((HeroTypeId? Definition, string Name, HeroClass Class, Common.CreatureId? Preferred, HeroSpecialty? Specialty, int Attack, int Defense,
+            int SpellPower, int Knowledge, Dictionary<SkillId, SkillLevel> Skills, bool SpellBook, Dictionary<Common.SpellId, int> Spells) snapshot)
         {
             (hero.Definition, hero.Name, hero.Class, hero.PreferredCreature, hero.Specialty, hero.Attack, hero.Defense, hero.SpellPower, hero.Knowledge) =
                 (snapshot.Definition, snapshot.Name, snapshot.Class, snapshot.Preferred, snapshot.Specialty, snapshot.Attack, snapshot.Defense,
@@ -281,7 +281,7 @@ public sealed class HeroEditor
             _context.Publish(new HeroSpellsChanged(hero.Id));
         }
 
-        static (string?, string, HeroClass, Common.CreatureId?, HeroSpecialty?, int, int, int, int, Dictionary<string, SkillLevel>, bool,
+        static (HeroTypeId?, string, HeroClass, Common.CreatureId?, HeroSpecialty?, int, int, int, int, Dictionary<SkillId, SkillLevel>, bool,
             Dictionary<Common.SpellId, int>) Snapshot(Hero h) =>
             (h.Definition, h.Name, h.Class, h.PreferredCreature, h.Specialty, h.Attack, h.Defense, h.SpellPower, h.Knowledge,
              h.Skills.Levels.ToDictionary(s => s.Key, s => s.Value), h.HasSpellBook, h.Spells.ToDictionary(s => s.Key, s => s.Value));

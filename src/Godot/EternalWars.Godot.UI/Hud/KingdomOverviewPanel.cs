@@ -58,7 +58,7 @@ public partial class KingdomOverviewPanel : PanelContainer
         foreach (var row in overview.Rows)
         {
             var amounts = row.Kind == IncomeSourceKind.Provider ? row.Stored : row.Daily;
-            var crest = row.Kind == IncomeSourceKind.Town && row.Object is { } id && _session.State.FindObject(id) is Town town ? town.TownType : null;
+            var crest = row.Kind == IncomeSourceKind.Town && row.Object is { } id && _session.State.FindObject(id) is Town town ? town.TownType.Value : null;
             Row(row.Name, row.Kind == IncomeSourceKind.Provider ? $"{row.Detail}; waiting:" : row.Detail, Amounts(amounts),
                 detailed => InfoSheets.Income(_session.State, player, row, detailed), crest);
         }

@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Common;
 
 namespace EternalWars.Core.Generation;
 
@@ -34,7 +35,7 @@ public static class StartSlots
     }
 
     /// <summary>The tier-1 dwellings a player of <paramref name="town"/> can pick for its start town (RMG-7): the town's tier-1 lines, by name.</summary>
-    public static IReadOnlyList<CreatureDefinition> Tier1Dwellings(CreatureCatalog creatures, string town)
+    public static IReadOnlyList<CreatureDefinition> Tier1Dwellings(CreatureCatalog creatures, TownTypeId town)
     {
         ArgumentNullException.ThrowIfNull(creatures);
         return creatures.BaseCreaturesOf(town).Where(c => c.Tier == 1).OrderBy(c => c.Name, StringComparer.Ordinal).ToList();
@@ -47,7 +48,7 @@ public static class StartSlots
         || !tiers.Contains(1);
 
     /// <summary>The heroes a player of <paramref name="town"/> can start with, by name; no campaign heroes (ADR-298).</summary>
-    public static IReadOnlyList<HeroDefinition> Heroes(HeroCatalog roster, string town)
+    public static IReadOnlyList<HeroDefinition> Heroes(HeroCatalog roster, TownTypeId town)
     {
         ArgumentNullException.ThrowIfNull(roster);
         return roster.Standard.Where(h => h.Town == town).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();

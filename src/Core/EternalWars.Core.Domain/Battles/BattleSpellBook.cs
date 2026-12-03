@@ -6,7 +6,7 @@ namespace EternalWars.Core.Domain.Battles;
 /// One spell in the battle's spell book (ADR-314): the spell at its rank, its school (the town id, <paramref name="SchoolName"/> its name), what it
 /// costs the hero now (<see cref="BattleMagic.Cost"/>) and why it is greyed (<see cref="BattleMagic.BookRefusal"/>), null when it can be cast.
 /// </summary>
-public sealed record SpellBookSpell(KnownSpell Known, string School, string SchoolName, int Cost, string? Refusal);
+public sealed record SpellBookSpell(KnownSpell Known, Common.TownTypeId School, string SchoolName, int Cost, string? Refusal);
 
 /// <summary>One warcry in the battle's spell book (ADR-067, ADR-314) and why it is greyed (<see cref="BattleState.WarcryRefusal"/>), null when it can be cried.</summary>
 public sealed record SpellBookWarcry(Warcry Warcry, string? Refusal);
@@ -33,11 +33,11 @@ public sealed record BattleSpellBook(int Mana, IReadOnlyList<SpellBookSpell> Spe
         var spells = (participant.Caster?.Spells ?? [])
             .Where(k => k.Effect is not null)
             .OrderBy(k => schools.IndexOf(k.Spell.School) is var i and >= 0 ? i : schools.Count)
-            .ThenBy(k => k.Spell.School, StringComparer.Ordinal)
+            .ThenBy(k => k.Spell.School)
             .ThenBy(k => k.Spell.Level)
             .ThenBy(k => k.Spell.Name, StringComparer.Ordinal)
             .Select(k => new SpellBookSpell(
-                k, k.Spell.School, BuiltInSkills.Schools.GetValueOrDefault(k.Spell.School, k.Spell.School), BattleMagic.Cost(battle, side, k),
+                k, k.Spell.School, BuiltInSkills.Schools.GetValueOrDefault(k.Spell.School, k.Spell.School.Value), BattleMagic.Cost(battle, side, k),
                 BattleMagic.BookRefusal(battle, side, k)))
             .ToList();
         return new BattleSpellBook(battle.ManaOf(side), spells, warcries);

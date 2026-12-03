@@ -66,8 +66,8 @@ public class MapBanAndPlaceholderTests
     [Fact]
     public void TavernsPrisonsAndMapTaverns_NeverOfferABannedHero()
     {
-        var roster = HeroCatalog.Default.All.Select(h => h.Id).ToList();
-        var kept = HeroCatalog.Default.All.First(h => h.Town == TownIds.Haven).Id;
+        var roster = HeroCatalog.Default.All.Select(h => h.Id.Value).ToList();
+        var kept = HeroCatalog.Default.All.First(h => h.Town == TownIds.Haven).Id.Value;
         var state = World(BanAllBut(MapBanKind.Hero, roster, kept));
         var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 4, 4);
         Start(state);
@@ -106,13 +106,13 @@ public class MapBanAndPlaceholderTests
             Assert.Equal(levelOne[5], ShrineRules.Roll(random, SpellCatalog.Default, 1, spellBans));
         }
 
-        var skills = BuiltInSkills.All.Select(s => s.Id).ToList();
+        var skills = BuiltInSkills.All.Select(s => s.Id.Value).ToList();
         var first = BuiltInSkills.All.First();
         var second = BuiltInSkills.All.First(s => s.Group != first.Group);
-        var skillBans = BanAllBut(MapBanKind.Skill, skills, first.Id, second.Id);
+        var skillBans = BanAllBut(MapBanKind.Skill, skills, first.Id.Value, second.Id.Value);
         for (var i = 0; i < 20; i++)
         {
-            Assert.Equal(new[] { first.Id, second.Id }.Order(StringComparer.Ordinal), WitchHutRules.Roll(random, skillBans).Order(StringComparer.Ordinal));
+            Assert.Equal(new[] { first.Id, second.Id }.Order(), WitchHutRules.Roll(random, skillBans).Order());
         }
 
         var hero = new Hero(A, "Alpha", Blue, new MapPosition(0, 0), DefaultArmy());
@@ -126,7 +126,7 @@ public class MapBanAndPlaceholderTests
     [Fact]
     public void Bans_RoundTripThroughTheMapFormat_AndAnOlderMapHasNone()
     {
-        var bans = new MapBans { Heroes = [HeroCatalog.Default.All.First().Id], Skills = [BuiltInSkills.All.First().Id] };
+        var bans = new MapBans { Heroes = [HeroCatalog.Default.All.First().Id.Value], Skills = [BuiltInSkills.All.First().Id.Value] };
         var state = World(bans);
 
         var json = TestFormat.Save(state);
@@ -143,7 +143,7 @@ public class MapBanAndPlaceholderTests
     public void TheValidator_FlagsUnknownBans_AndWarnsAboutWhatIsPlacedByHand()
     {
         var hero = HeroCatalog.Default.All.First();
-        var state = World(new MapBans { Heroes = [hero.Id, "nobody"] });
+        var state = World(new MapBans { Heroes = [hero.Id.Value, "nobody"] });
         state.GetHero(A).Apply(hero);
 
         var issues = MapValidator.Validate(state);
@@ -181,7 +181,7 @@ public class MapBanAndPlaceholderTests
 
             var creature = state.Creatures.Get(tierThree.Creature);
             Assert.Equal(3, creature.Tier);
-            Assert.True(creature.Town is null || BuiltInMapObjects.PlayableTowns.Contains(creature.Town));
+            Assert.True(creature.Town is not { } town || BuiltInMapObjects.PlayableTowns.Contains(town));
             Assert.Contains(any.Creature, PlaceholderRules.MonsterCandidates(state.Creatures, 0).Select(c => c.Id));
             Assert.Null(tierThree.RandomTier);
             Assert.NotNull(tierThree.Count);
@@ -194,7 +194,7 @@ public class MapBanAndPlaceholderTests
     [Fact]
     public void ARandomTown_TakesItsOwnersChosenFaction_KeepingItsIdNameAndDwellingTiers()
     {
-        var state = World(options: GameOptions.Default with { StartTowns = new Dictionary<int, string> { [0] = TownIds.Inferno } });
+        var state = World(options: GameOptions.Default with { StartTowns = new Dictionary<int, TownTypeId> { [0] = TownIds.Inferno } });
         var town = AddTown(state, TownIds.Haven, 2, 2, Blue);
         town.IsRandom = true;
         var tierOne = state.Creatures.BaseCreaturesOf(TownIds.Haven).First(c => c.Tier == 1).Id;
@@ -233,7 +233,7 @@ public class MapBanAndPlaceholderTests
     [Fact]
     public void AHeroPlaceholder_BecomesAFreeUnbannedHeroOfItsOwnersFaction_KeepingPlaceAndArmy()
     {
-        var havens = HeroCatalog.Default.All.Where(h => h.Town == TownIds.Haven).Select(h => h.Id).ToList();
+        var havens = HeroCatalog.Default.All.Where(h => h.Town == TownIds.Haven).Select(h => h.Id.Value).ToList();
         var state = World(BanAllBut(MapBanKind.Hero, havens, havens[0], havens[1]));
         AddTown(state, TownIds.Haven, 10, 2, Blue);
         var alpha = state.GetHero(A);
@@ -246,9 +246,9 @@ public class MapBanAndPlaceholderTests
         session.Events.Subscribe<HeroPlaced>(placed.Add);
         session.Start();
 
-        Assert.Equal(new[] { havens[0], havens[1] }.Order(StringComparer.Ordinal), new[] { alpha.Definition, charlie.Definition }.Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { havens[0], havens[1] }.Order(StringComparer.Ordinal), new[] { alpha.Definition!.Value.Value, charlie.Definition!.Value.Value }.Order(StringComparer.Ordinal));
         Assert.False(alpha.IsPlaceholder);
-        Assert.Equal(HeroCatalog.Default.Get(alpha.Definition!).Name, alpha.Name);
+        Assert.Equal(HeroCatalog.Default.Get(alpha.Definition!.Value).Name, alpha.Name);
         Assert.Equal(position, alpha.Position);
         Assert.Equal(army, alpha.Army.Stacks.ToList());
         Assert.False(charlie.Army.IsEmpty); // an empty placeholder brings its hero's starter stack
@@ -258,11 +258,11 @@ public class MapBanAndPlaceholderTests
     [Fact]
     public void AHeroPlaceholderWithoutATown_TakesItsOwnersChosenFaction()
     {
-        var state = World(options: GameOptions.Default with { StartTowns = new Dictionary<int, string> { [1] = TownIds.Necropolis } });
+        var state = World(options: GameOptions.Default with { StartTowns = new Dictionary<int, TownTypeId> { [1] = TownIds.Necropolis } });
         state.GetHero(B).IsPlaceholder = true;
         Start(state);
 
-        Assert.Equal(TownIds.Necropolis, HeroCatalog.Default.Get(state.GetHero(B).Definition!).Town);
+        Assert.Equal(TownIds.Necropolis, HeroCatalog.Default.Get(state.GetHero(B).Definition!.Value).Town);
     }
 
     // Map format and editor -----------------------------------------------------------------------------

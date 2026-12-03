@@ -60,7 +60,7 @@ public class DecisionTextTests
         var state = Create("A....");
         Start(state);
         var hero = state.GetHero(A);
-        hero.Skills.ReplaceWith(new Dictionary<string, SkillLevel> { [BuiltInSkills.Melee] = SkillLevel.Basic });
+        hero.Skills.ReplaceWith(new Dictionary<SkillId, SkillLevel> { [BuiltInSkills.Melee] = SkillLevel.Basic });
         var melee = BuiltInSkills.Get(BuiltInSkills.Melee).Name;
         var armor = BuiltInSkills.Get(BuiltInSkills.Armor).Name;
 

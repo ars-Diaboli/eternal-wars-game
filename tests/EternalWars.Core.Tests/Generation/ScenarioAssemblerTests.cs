@@ -17,7 +17,7 @@ public class ScenarioAssemblerTests
 
     private static readonly CreatureCatalog Creatures = CreatureCatalog.Default;
 
-    private static string HeroOf(string town) => HeroCatalog.Default.All.Where(h => h.Town == town).OrderBy(h => h.Id, StringComparer.Ordinal).First().Id;
+    private static HeroTypeId HeroOf(string town) => HeroCatalog.Default.All.Where(h => h.Town == town).OrderBy(h => h.Id).First().Id;
 
     private static List<CreatureDefinition> Tier1(string town) => Creatures.BaseCreaturesOf(town).Where(c => c.Tier == 1).OrderBy(c => c.Id).ToList();
 
@@ -38,7 +38,7 @@ public class ScenarioAssemblerTests
         var redHero = state.Heroes.Single(h => h.Owner == new PlayerId(0));
         var blueHero = state.Heroes.Single(h => h.Owner == new PlayerId(1));
         Assert.Equal(HeroOf(TownIds.Necropolis), redHero.Definition);
-        Assert.Equal(TownIds.Inferno, HeroCatalog.Default.Get(blueHero.Definition!).Town); // not picked: one of the town's heroes
+        Assert.Equal(TownIds.Inferno, HeroCatalog.Default.Get(blueHero.Definition!.Value).Town); // not picked: one of the town's heroes
         Assert.Equal((red.VisitPosition, blue.VisitPosition), (redHero.Position, blueHero.Position));
         foreach (var (hero, town) in new[] { (redHero, red), (blueHero, blue) })
         {
@@ -145,7 +145,7 @@ public class ScenarioAssemblerTests
     public void BadSetups_AreRefused()
     {
         var ai = Duel() with { MaxHumans = 1, Zones = [.. Duel().Zones.Select(z => z.Id == "start-2" ? z with { Type = ZoneType.AiStart } : z)] };
-        PlayerSetup Haven(int slot, string? hero = null, bool human = true, CreatureId? dwelling = null) => new(slot, $"P{slot}", human, TownIds.Haven, hero, Tier1Dwelling: dwelling);
+        PlayerSetup Haven(int slot, HeroTypeId? hero = null, bool human = true, CreatureId? dwelling = null) => new(slot, $"P{slot}", human, TownIds.Haven, hero, Tier1Dwelling: dwelling);
 
         Assert.Throws<ArgumentException>(() => Game(Duel(), 1));
         Assert.Throws<ArgumentException>(() => Game(Duel(), 1, Haven(0), Haven(0)));

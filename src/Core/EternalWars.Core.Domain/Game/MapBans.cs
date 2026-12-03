@@ -20,13 +20,13 @@ public sealed record MapBans
 
     public bool IsEmpty => Heroes.Count == 0 && Artifacts.Count == 0 && Spells.Count == 0 && Skills.Count == 0;
 
-    public bool BansHero(string id) => Heroes.Contains(id, StringComparer.Ordinal);
+    public bool BansHero(Common.HeroTypeId id) => Heroes.Contains(id.Value, StringComparer.Ordinal);
 
     public bool BansArtifact(Common.ArtifactId id) => Artifacts.Contains(id.Value, StringComparer.Ordinal);
 
     public bool BansSpell(Common.SpellId id) => Spells.Contains(id.Value, StringComparer.Ordinal);
 
-    public bool BansSkill(string id) => Skills.Contains(id, StringComparer.Ordinal);
+    public bool BansSkill(Common.SkillId id) => Skills.Contains(id.Value, StringComparer.Ordinal);
 
     /// <summary>The same bans with <paramref name="id"/> of a kind banned or allowed; the list stays sorted and without repeats.</summary>
     public MapBans With(MapBanKind kind, string id, bool banned)

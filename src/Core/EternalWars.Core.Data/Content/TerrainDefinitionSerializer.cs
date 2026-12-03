@@ -1,10 +1,11 @@
 using System.Text.Json;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Data.Content;
 
 /// <summary>JSON shape of a <see cref="TerrainDefinition"/>.</summary>
-public sealed record TerrainDefinitionDocument(TerrainType Terrain, TerrainClass Class, int Cost, IReadOnlyList<string>? NativeTowns = null);
+public sealed record TerrainDefinitionDocument(TerrainType Terrain, TerrainClass Class, int Cost, IReadOnlyList<TownTypeId>? NativeTowns = null);
 
 /// <summary>
 /// Loads and saves terrain rules, e.g. <c>[{ "terrain": "Swamp", "class": "Passable", "cost": 200, "nativeTowns": ["swamp-bestiary"] }]</c>.

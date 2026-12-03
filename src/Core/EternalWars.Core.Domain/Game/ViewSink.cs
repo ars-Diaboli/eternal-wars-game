@@ -195,7 +195,7 @@ public sealed record GameView(
 
 /// <summary>A player as another may see it (ADR-193): never another's resources.</summary>
 public sealed record PlayerView(
-    string Name, bool IsHuman, TeamId Team, bool IsDefeated, int? MaxHeroes, GameDate? TownlessSince, string? StartTown, ResourceSet Resources,
+    string Name, bool IsHuman, TeamId Team, bool IsDefeated, int? MaxHeroes, GameDate? TownlessSince, Common.TownTypeId? StartTown, ResourceSet Resources,
     AutoCombatMode AutoCombat)
 {
     public static PlayerView Of(Player player, PlayerId viewer)

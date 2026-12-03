@@ -128,7 +128,7 @@ public static class SacrificeRules
 {
     public const int ExperiencePerHitPoint = 2;
 
-    public static SacrificeKind For(string? town) => town switch
+    public static SacrificeKind For(TownTypeId? town) => town?.Value switch
     {
         TownIds.Necropolis or TownIds.Inferno or TownIds.Dungeon => SacrificeKind.Creatures,
         TownIds.Haven or TownIds.Sylvan or TownIds.Academy => SacrificeKind.Artifacts,
@@ -166,7 +166,7 @@ public sealed class Sphinx(MapObjectId id, MapObjectDefinition definition, MapPo
 /// visit raises one of them by a level (or learns it at Basic); where the hero cannot, another skill of the same group stands in. One witch hut
 /// upgrade per hero level.
 /// </summary>
-public sealed class WitchHut(MapObjectId id, MapObjectDefinition definition, MapPosition position, IReadOnlyList<string>? skills = null)
+public sealed class WitchHut(MapObjectId id, MapObjectDefinition definition, MapPosition position, IReadOnlyList<SkillId>? skills = null)
     : MapObject(id, definition, position, MapObjectKind.WitchHut)
 {
     /// <inheritdoc/>
@@ -175,7 +175,7 @@ public sealed class WitchHut(MapObjectId id, MapObjectDefinition definition, Map
     public const int SkillCount = 2;
 
     /// <summary>The hut's two skills; empty until rolled when the map leaves them open.</summary>
-    public IReadOnlyList<string> Skills { get; internal set; } = skills ?? [];
+    public IReadOnlyList<SkillId> Skills { get; internal set; } = skills ?? [];
 }
 
 /// <summary>
@@ -225,23 +225,23 @@ public static class WitchHutRules
     /// What the hut offers the hero: each of its skills the hero can raise, else another skill of that group it can (the first by id); never the
     /// same skill twice. Empty when the hero used a witch hut at this level already.
     /// </summary>
-    public static IReadOnlyList<string> Options(Hero hero, WitchHut hut, MapBans? bans = null)
+    public static IReadOnlyList<SkillId> Options(Hero hero, WitchHut hut, MapBans? bans = null)
     {
         if (hero.WitchHutLevel == hero.Level)
         {
             return [];
         }
 
-        var options = new List<string>();
+        var options = new List<SkillId>();
         foreach (var skill in hut.Skills)
         {
             var group = BuiltInSkills.Get(skill).Group;
             var pick = hero.Skills.CanRaise(skill) && !options.Contains(skill) ? skill
                 : BuiltInSkills.All.Where(s => s.Group == group && hero.Skills.CanRaise(s.Id) && !options.Contains(s.Id) && bans?.BansSkill(s.Id) != true)
-                    .OrderBy(s => s.Id, StringComparer.Ordinal).Select(s => s.Id).FirstOrDefault();
-            if (pick is not null)
+                    .OrderBy(s => s.Id).Select(s => (SkillId?)s.Id).FirstOrDefault();
+            if (pick is { } picked)
             {
-                options.Add(pick);
+                options.Add(picked);
             }
         }
 
@@ -249,12 +249,12 @@ public static class WitchHutRules
     }
 
     /// <summary>Two different skills of two different groups, for a hut the map left open; banned skills only when every other is banned (ADR-126).</summary>
-    public static IReadOnlyList<string> Roll(GameRandom random, MapBans? bans = null)
+    public static IReadOnlyList<SkillId> Roll(GameRandom random, MapBans? bans = null)
     {
-        var all = MapBans.Allowed(BuiltInSkills.All.OrderBy(s => s.Id, StringComparer.Ordinal).ToList(), s => bans?.BansSkill(s.Id) == true);
+        var all = MapBans.Allowed(BuiltInSkills.All.OrderBy(s => s.Id).ToList(), s => bans?.BansSkill(s.Id) == true);
         var first = all[random.Next(all.Count)];
         var rest = all.Where(s => s.Group != first.Group).ToList();
-        rest = rest.Count > 0 ? rest : [.. BuiltInSkills.All.Where(s => s.Group != first.Group).OrderBy(s => s.Id, StringComparer.Ordinal)];
+        rest = rest.Count > 0 ? rest : [.. BuiltInSkills.All.Where(s => s.Group != first.Group).OrderBy(s => s.Id)];
         return [first.Id, rest[random.Next(rest.Count)].Id];
     }
 }

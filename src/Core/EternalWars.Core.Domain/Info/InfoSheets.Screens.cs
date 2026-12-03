@@ -88,7 +88,7 @@ public static partial class InfoSheets
             lines.Add($"Id {offer.Id}   Rank {N(TavernRules.RankOf(offer.Town, offer) + 1)} of {N(TavernRules.RankCount(offer.Town))} in its faction's pool");
         }
 
-        return new InfoSheet(offer.Name, $"{offer.Class}, {Title(offer.Town)}{(offer.Town == town.TownType ? " (native)" : "")}, for hire", lines);
+        return new InfoSheet(offer.Name, $"{offer.Class}, {Title(offer.Town.Value)}{(offer.Town == town.TownType ? " (native)" : "")}, for hire", lines);
     }
 
     // Decision prompts --------------------------------------------------------------------------------------------------------
@@ -138,7 +138,7 @@ public static partial class InfoSheets
     }
 
     /// <summary>A skill a hero is offered (a level-up or a witch hut): the level it would learn, what it does, the hero's specialty in it.</summary>
-    public static InfoSheet SkillChoice(Hero hero, string skill, bool detailed)
+    public static InfoSheet SkillChoice(Hero hero, SkillId skill, bool detailed)
     {
         var current = hero.Skills.Level(skill);
         var next = current + 1;

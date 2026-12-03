@@ -145,7 +145,7 @@ public sealed class ObjectContentsEditor
     /// A witch hut's two skills (ADR-079, MAP-34): two different known skills of any group, or none for two rolled when the game starts. Old skill ids
     /// are stored as their successors (ADR-072).
     /// </summary>
-    public EditResult SetWitchHutSkills(MapObjectId id, IReadOnlyList<string> skills)
+    public EditResult SetWitchHutSkills(MapObjectId id, IReadOnlyList<SkillId> skills)
     {
         if (_context.Object<WitchHut>(id) is not { } hut)
         {
@@ -157,13 +157,13 @@ public sealed class ObjectContentsEditor
             return EditResult.InvalidValue;
         }
 
-        IReadOnlyList<string> resolved = skills.Select(BuiltInSkills.Resolve).ToList();
-        if (resolved.Distinct(StringComparer.Ordinal).Count() != resolved.Count)
+        IReadOnlyList<SkillId> resolved = skills.Select(BuiltInSkills.Resolve).ToList();
+        if (resolved.Distinct().Count() != resolved.Count)
         {
             return EditResult.InvalidValue;
         }
 
-        Edit(hut, "Set witch hut skills", () => hut.Skills, value => hut.Skills = value, resolved, EditorContext.SameItems<string>);
+        Edit(hut, "Set witch hut skills", () => hut.Skills, value => hut.Skills = value, resolved, EditorContext.SameItems<SkillId>);
         return EditResult.Ok;
     }
 
@@ -185,14 +185,14 @@ public sealed class ObjectContentsEditor
     }
 
     /// <summary>Who sits in a prison and at what level (ADR-068); null = drawn when the game starts.</summary>
-    public EditResult SetPrison(MapObjectId id, string? hero, int? level)
+    public EditResult SetPrison(MapObjectId id, HeroTypeId? hero, int? level)
     {
         if (_context.Object<Prison>(id) is not { } prison)
         {
             return EditResult.InvalidTarget;
         }
 
-        if (hero is not null && !Scenario.HeroRoster.Contains(hero))
+        if (hero is { } type && !Scenario.HeroRoster.Contains(type))
         {
             return EditResult.InvalidValue;
         }

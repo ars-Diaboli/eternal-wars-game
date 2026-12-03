@@ -97,7 +97,7 @@ internal sealed class DecisionResponder(AiContext ai, TargetValuer values)
                     command = new RespondToGuardCommand(player, guard.Offer == GuardOffer.Join);
                     break;
                 case LevelUpDecision levelUp:
-                    command = new ChooseSkillCommand(player, SkillOffers.ComputerChoice(levelUp.Options)!);
+                    command = new ChooseSkillCommand(player, SkillOffers.ComputerChoice(levelUp.Options)!.Value);
                     break;
                 case BattleDecision when _state.Battle is not null:
                     var commander = _session.Battles.Commander(BattleSide.Attacker) ?? _session.Battles.Commander(BattleSide.Defender);

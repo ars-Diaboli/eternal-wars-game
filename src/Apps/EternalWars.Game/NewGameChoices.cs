@@ -1,6 +1,7 @@
 using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Data.Templates;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Scenarios;
 using EternalWars.Core.Generation;
@@ -129,7 +130,7 @@ internal static class NewGameChoices
         {
             var slots = StartSlots.Of(template);
             var players = request.Players
-                .Select(p => new PlayerSetup(p.Slot, slots[p.Slot].Name, p.IsHuman, p.Town ?? PlayerSetup.RandomTown, p.Hero, p.Team, p.Tier1Dwelling))
+                .Select(p => new PlayerSetup(p.Slot, slots[p.Slot].Name, p.IsHuman, p.Town ?? PlayerSetup.RandomTown, p.Hero is { } hero ? new HeroTypeId(hero) : (HeroTypeId?)null, p.Team, p.Tier1Dwelling))
                 .ToList();
             var (state, generation) = MapGenerator.Build(
                 template, request.Size, request.Options.Seed, players, request.Options, GameContent.All, request.MaxHeroes, request.Monsters);

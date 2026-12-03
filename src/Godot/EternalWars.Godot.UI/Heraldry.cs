@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EternalWars.Core.Domain.Common;
 using Godot;
 
 namespace EternalWars.Godot.UI;
@@ -22,7 +23,7 @@ public static class Heraldry
     static Heraldry() => Shared.Art.IconLibrary.StyleChanged += Cache.Clear; // the charges are drawn both ways (ADR-421)
 
     /// <summary>The crest of the town type or group <paramref name="id"/> at <paramref name="size"/> pixels, or null.</summary>
-    public static Texture2D? Crest(string? id, int size = RowSize) => Load("crest_", id, size);
+    public static Texture2D? Crest(TownTypeId? id, int size = RowSize) => Load("crest_", id?.Value, size);
 
     /// <summary>The charge (the crest's figure alone) of <paramref name="id"/> at <paramref name="size"/> pixels, or null.</summary>
     public static Texture2D? Charge(string? id, int size = RowSize) => Load("charge_", id, size);
@@ -31,17 +32,17 @@ public static class Heraldry
     /// The crest of <paramref name="townType"/> as a control, with the faction's name as its tooltip; a label with the name when the crest is
     /// missing.
     /// </summary>
-    public static Control Badge(string townType, int size = RowSize)
+    public static Control Badge(TownTypeId townType, int size = RowSize)
     {
         if (Crest(townType, size) is not { } texture)
         {
-            return new Label { Text = townType };
+            return new Label { Text = townType.Value };
         }
 
         return new TextureRect
         {
             Texture = texture,
-            TooltipText = townType,
+            TooltipText = townType.Value,
             MouseFilter = Control.MouseFilterEnum.Pass,
             StretchMode = TextureRect.StretchModeEnum.KeepCentered,
             CustomMinimumSize = new Vector2(size, size),
@@ -49,7 +50,7 @@ public static class Heraldry
     }
 
     /// <summary>The crest of <paramref name="townType"/> before <paramref name="text"/>, for a title or a line; just the label without the crest.</summary>
-    public static Control Titled(string townType, string text, int size = RowSize, Color? color = null)
+    public static Control Titled(TownTypeId townType, string text, int size = RowSize, Color? color = null)
     {
         var label = new Label { Text = text, VerticalAlignment = VerticalAlignment.Center };
         if (color is { } font)
@@ -70,7 +71,7 @@ public static class Heraldry
     }
 
     /// <summary>Shows <paramref name="townType"/>'s crest on the button, before its text.</summary>
-    public static T WithCrest<T>(this T button, string townType, int size = RowSize) where T : Button
+    public static T WithCrest<T>(this T button, TownTypeId townType, int size = RowSize) where T : Button
     {
         if (Crest(townType, size) is { } texture)
         {
@@ -81,15 +82,15 @@ public static class Heraldry
     }
 
     /// <summary>Adds <paramref name="townType"/> to the choice with its crest.</summary>
-    public static void AddFaction(this OptionButton choice, string townType, string? text = null)
+    public static void AddFaction(this OptionButton choice, TownTypeId townType, string? text = null)
     {
         if (Crest(townType, UiIcons.ButtonSize) is { } texture)
         {
-            choice.AddIconItem(texture, text ?? townType);
+            choice.AddIconItem(texture, text ?? townType.Value);
         }
         else
         {
-            choice.AddItem(text ?? townType);
+            choice.AddItem(text ?? townType.Value);
         }
     }
 

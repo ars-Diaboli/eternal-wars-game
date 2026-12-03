@@ -288,7 +288,7 @@ public static partial class MapConverter
             Resources = c.Resources.IsEmpty ? null : Enum.GetValues<ResourceType>().Where(r => c.Resources[r] != 0).ToDictionary(r => r, r => c.Resources[r]),
             Experience = Some(c.Experience), Mana = Some(c.Mana), Morale = Some(c.Morale), Luck = Some(c.Luck),
             Attack = Some(c.Attack), Defense = Some(c.Defense), SpellPower = Some(c.SpellPower), Knowledge = Some(c.Knowledge),
-            Skills = c.Skills.Count == 0 ? null : c.Skills.OrderBy(s => s.Key, StringComparer.Ordinal).ToDictionary(s => s.Key, s => s.Value, StringComparer.Ordinal),
+            Skills = c.Skills.Count == 0 ? null : c.Skills.OrderBy(s => s.Key).ToDictionary(s => s.Key, s => s.Value),
             Artifacts = c.Artifacts.Count == 0 ? null : c.Artifacts,
             Creatures = Stacks(c.Creatures),
             Guard = Stacks(box.Guard),
@@ -318,7 +318,7 @@ public static partial class MapConverter
             return [.. (stacks ?? []).Select(s => new CreatureStack(s.Creature, s.Count))];
         }
 
-        if (box.Skills?.Keys.FirstOrDefault(s => !BuiltInSkills.Contains(s)) is { } unknown)
+        if (box.Skills?.Keys.Where(s => !BuiltInSkills.Contains(s)).Select(s => (SkillId?)s).FirstOrDefault() is { } unknown)
         {
             throw new FormatException($"Pandora's Box {box.Id} names the unknown skill '{unknown}'.");
         }
@@ -329,7 +329,7 @@ public static partial class MapConverter
             Resources = resources,
             Experience = box.Experience ?? 0, Mana = box.Mana ?? 0, Morale = box.Morale ?? 0, Luck = box.Luck ?? 0,
             Attack = box.Attack ?? 0, Defense = box.Defense ?? 0, SpellPower = box.SpellPower ?? 0, Knowledge = box.Knowledge ?? 0,
-            Skills = (box.Skills ?? new Dictionary<string, SkillLevel>()).ToDictionary(s => BuiltInSkills.Resolve(s.Key), s => s.Value, StringComparer.Ordinal),
+            Skills = (box.Skills ?? new Dictionary<SkillId, SkillLevel>()).ToDictionary(s => BuiltInSkills.Resolve(s.Key), s => s.Value),
             Artifacts = box.Artifacts ?? [],
             Creatures = Stacks(box.Creatures, "creature"),
         };
@@ -367,7 +367,7 @@ public static partial class MapConverter
             throw new FormatException($"Town {town.Id} has an invalid building or dwelling level.");
         }
 
-        if (town.GuildSpells is { } spells && MagicRules.GuildSpellsProblem(context.Spells, context.Definition.Town!, spells) is { } wrong)
+        if (town.GuildSpells is { } spells && MagicRules.GuildSpellsProblem(context.Spells, context.Definition.Town!.Value, spells) is { } wrong)
         {
             throw new FormatException($"Town {town.Id} has wrong guild spells: {wrong}");
         }

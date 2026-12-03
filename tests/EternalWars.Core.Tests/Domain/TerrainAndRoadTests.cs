@@ -33,7 +33,7 @@ public class TerrainAndRoadTests
     [InlineData(TerrainType.RockyGround, TownIds.DragonUtopia, 100)]
     public void TerrainCatalog_ChargesNonNativesThePenalty_AndNativesTheBaseCost(TerrainType terrain, string? armyTown, int expected)
     {
-        Assert.Equal(expected, TerrainCatalog.Default.MovementCost(terrain, armyTown));
+        Assert.Equal(expected, TerrainCatalog.Default.MovementCost(terrain, armyTown is null ? (TownTypeId?)null : new TownTypeId(armyTown)));
     }
 
     [Fact]

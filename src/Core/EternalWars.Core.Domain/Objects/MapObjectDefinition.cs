@@ -158,7 +158,7 @@ public sealed record MapObjectDefinition(string Id, string Name, MapObjectKind K
     public int DailyYield { get; init; }
 
     /// <summary>Town type of towns (<see cref="Towns.TownIds"/>).</summary>
-    public string? Town { get; init; }
+    public Common.TownTypeId? Town { get; init; }
 
     /// <summary>Tier an artifact pickup rolls its artifact from when the map leaves it open.</summary>
     public Artifacts.ArtifactTier? ArtifactTier { get; init; }
@@ -226,7 +226,7 @@ public sealed record MapObjectDefinition(string Id, string Name, MapObjectKind K
             throw new FormatException(Kind == MapObjectKind.Scenery ? $"Scenery '{Id}' cannot have an entrance." : $"Map object '{Id}' needs an entrance.");
         }
 
-        if (Kind is MapObjectKind.Town && string.IsNullOrWhiteSpace(Town))
+        if (Kind is MapObjectKind.Town && (Town is not { } town || string.IsNullOrWhiteSpace(town.Value)))
         {
             throw new FormatException($"Town '{Id}' needs a town type.");
         }

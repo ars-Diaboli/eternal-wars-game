@@ -573,7 +573,7 @@ public partial class EventsPanel : ScrollContainer
         LineEdit? buildings = null;
         Inspector.PicturePicker? line = null;
         SpinBox? growth = null;
-        var lines = scenario.Creatures.All.Where(c => !scenario.Creatures.IsUpgrade(c.Id)).OrderBy(c => c.Town).ThenBy(c => c.Tier).ToList();
+        var lines = scenario.Creatures.All.Where(c => !scenario.Creatures.IsUpgrade(c.Id)).OrderBy(c => c.Town?.Value).ThenBy(c => c.Tier).ToList();
         if (form == "town")
         {
             var flow = new HFlowContainer();

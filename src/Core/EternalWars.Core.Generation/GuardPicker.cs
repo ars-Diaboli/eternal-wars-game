@@ -63,7 +63,7 @@ public static class GuardPicker
     internal static IEnumerable<CreatureDefinition> BaseCreatures(CreatureCatalog creatures)
     {
         var upgrades = creatures.All.Where(c => c.UpgradesTo is not null).Select(c => c.UpgradesTo!.Value).ToHashSet();
-        return creatures.All.Where(c => !upgrades.Contains(c.Id) && (c.Town is null || Domain.Objects.BuiltInMapObjects.PlayableTowns.Contains(c.Town)))
+        return creatures.All.Where(c => !upgrades.Contains(c.Id) && (c.Town is not { } town || Domain.Objects.BuiltInMapObjects.PlayableTowns.Contains(town)))
             .OrderBy(c => c.Id);
     }
 

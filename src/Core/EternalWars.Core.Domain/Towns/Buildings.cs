@@ -71,11 +71,11 @@ public static class BuiltInBuildings
     /// The spell building of another school (ADR-072, MAG-12): <c>school-inferno</c> adds one Inferno spell per mage guild level. Each town on
     /// the ring has the two of its ring neighbours' schools (rows of its own in <c>buildings.csv</c>).
     /// </summary>
-    public static Common.BuildingId SpellSchool(string school) => $"school-{school}";
+    public static Common.BuildingId SpellSchool(TownTypeId school) => $"school-{school}";
 
     /// <summary>The school a <see cref="SpellSchool"/> building adds, or null for other buildings.</summary>
-    public static string? SchoolOf(Common.BuildingId building) =>
-        building.Value.StartsWith("school-", StringComparison.Ordinal) && building.Value.Length > "school-".Length ? building.Value["school-".Length..] : null;
+    public static TownTypeId? SchoolOf(Common.BuildingId building) =>
+        building.Value.StartsWith("school-", StringComparison.Ordinal) && building.Value.Length > "school-".Length ? building.Value["school-".Length..] : (TownTypeId?)null;
 
     /// <summary>The growth building of a dwelling tier (ADR-071, TOWN-1): <c>growth-1</c>, <c>growth-2</c>; each town names its own.</summary>
     public static Common.BuildingId Growth(int tier) => $"growth-{tier.ToString(CultureInfo.InvariantCulture)}";
@@ -200,7 +200,7 @@ public static class BuildingTable
 public sealed class BuildingCatalog
 {
     private readonly Dictionary<Common.BuildingId, List<BuildingLevel>> _buildings;
-    private readonly Dictionary<string, BuildingCatalog> _towns = new(StringComparer.Ordinal);
+    private readonly Dictionary<TownTypeId, BuildingCatalog> _towns = [];
 
     public BuildingCatalog(IEnumerable<BuildingLevel> levels)
     {
@@ -227,7 +227,7 @@ public sealed class BuildingCatalog
         }
     }
 
-    private BuildingCatalog(Dictionary<Common.BuildingId, List<BuildingLevel>> buildings, string town)
+    private BuildingCatalog(Dictionary<Common.BuildingId, List<BuildingLevel>> buildings, TownTypeId town)
     {
         _buildings = buildings;
         Town = town;
@@ -236,13 +236,13 @@ public sealed class BuildingCatalog
     public static BuildingCatalog Default { get; } = new(BuildingTable.Parse(BuiltInBuildings.EmbeddedTable()));
 
     /// <summary>The town type of a list from <see cref="For"/>; null for the shared list.</summary>
-    public string? Town { get; }
+    public TownTypeId? Town { get; }
 
     /// <summary>The town types that have rows of their own.</summary>
-    public IEnumerable<string> TownTypes => _towns.Keys;
+    public IEnumerable<TownTypeId> TownTypes => _towns.Keys;
 
     /// <summary>A town type's buildings: the shared list with that town's own rows; the shared list when it has none.</summary>
-    public BuildingCatalog For(string? town) => town is not null && _towns.TryGetValue(town, out var own) ? own : this;
+    public BuildingCatalog For(TownTypeId? town) => town is { } type && _towns.TryGetValue(type, out var own) ? own : this;
 
     /// <summary>Every building id in table order, dwellings included.</summary>
     public IEnumerable<Common.BuildingId> Buildings => _buildings.Keys;

@@ -56,7 +56,7 @@ public static class TerrainPainter
     private static readonly (int Dx, int Dy)[] Four = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
     /// <summary>The passable terrains native to a town type, in enum order, by <paramref name="terrains"/> (the built-in terrain rules when left out).</summary>
-    public static IReadOnlyList<TerrainType> NativeTerrains(string townType, TerrainCatalog? terrains = null)
+    public static IReadOnlyList<TerrainType> NativeTerrains(TownTypeId townType, TerrainCatalog? terrains = null)
     {
         terrains ??= TerrainCatalog.Default;
         return terrains.All.Where(d => d.NativeTowns.Contains(townType) && terrains.IsPassable(d.Terrain)).Select(d => d.Terrain).Order().ToList();

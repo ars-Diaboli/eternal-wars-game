@@ -106,7 +106,7 @@ public partial class PuzzleMapPanel : PanelContainer
             : puzzle.Obelisks == 0 ? "Puzzle map: this map has no obelisks; the Grail is found only by digging at random."
             : $"Puzzle map ({(puzzle.Origin.Level == 0 ? "surface" : "underground")}): {puzzle.Revealed} of {puzzle.Pieces.Count} pieces, {puzzle.Visited} of {puzzle.Obelisks} obelisks visited."
               + (puzzle.Grail is null ? "" : " The cross marks the spot: dig there with a whole day's movement (G).");
-        _canvas.Display(_session.State, puzzle, Picture(_session.State.GetPlayer(_player).StartTown));
+        _canvas.Display(_session.State, puzzle, Picture(_session.State.GetPlayer(_player).StartTown?.Value));
     }
 
     /// <summary>The puzzle picture of <paramref name="townType"/> (<c>puzzle_&lt;town&gt;.png</c>, docs/content/prompts/puzzle-map-prompts.md), or null.</summary>

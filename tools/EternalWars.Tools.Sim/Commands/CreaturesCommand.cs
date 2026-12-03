@@ -33,13 +33,13 @@ internal sealed class CreaturesCommand : SimCommand
         var bases = catalog.All.Where(c => !upgrades.Contains(c.Id)).ToList();
         var medians = Enumerable.Range(CreatureDefinition.MinTier, CreatureDefinition.MaxTier).ToDictionary(t => t, t =>
         {
-            var powers = bases.Where(c => c.Tier == t && towns.Contains(c.Town)).Select(Week).Order().ToList();
+            var powers = bases.Where(c => c.Tier == t && c.Town is { } town && towns.Contains(town.Value)).Select(Week).Order().ToList();
             return powers.Count == 0 ? 1 : powers[powers.Count / 2];
         });
 
         Console.WriteLine($"{"town",-15} T {"creature",-18} {"value",6} {"grow",4} {"week",7} {"×med",5}  {"upgrade",-18} {"value",6} {"×base",5} {"gold/val",8}");
-        foreach (var creature in bases.OrderBy(c => c.Town is { } t && towns.Contains(t) ? Array.IndexOf(towns, t) : towns.Length)
-                     .ThenBy(c => c.Town).ThenBy(c => c.Tier).ThenBy(c => c.Name))
+        foreach (var creature in bases.OrderBy(c => c.Town is { } t && towns.Contains(t.Value) ? Array.IndexOf(towns, t.Value) : towns.Length)
+                     .ThenBy(c => c.Town?.Value).ThenBy(c => c.Tier).ThenBy(c => c.Name))
         {
             var upgrade = creature.UpgradesTo is { } id ? catalog.Get(id) : null;
             Console.WriteLine($"{creature.Town ?? "neutral",-15} {creature.Tier} {creature.Name,-18} {creature.FightValue,6} {creature.WeeklyGrowth,4} {Week(creature),7:0} " +

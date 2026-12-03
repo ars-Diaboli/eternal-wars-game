@@ -14,7 +14,7 @@ namespace EternalWars.Core.Domain.Heroes;
 public sealed record HeroCard(
     HeroId Hero,
     string Name,
-    string? Portrait,
+    Common.HeroTypeId? Portrait,
     int Level,
     int Attack,
     int Defense,

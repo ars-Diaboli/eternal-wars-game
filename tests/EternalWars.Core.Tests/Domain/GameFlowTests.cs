@@ -510,7 +510,7 @@ public class GameFlowTests
 
         state.Setup.SetRules(new ScenarioRules([ScenarioCondition.ReleaseHero(prison.Id)], []));
         var session = Start(state);
-        var prisoner = state.HeroRoster.Get(prison.Hero!).Name;
+        var prisoner = state.HeroRoster.Get(prison.Hero!.Value).Name;
         Assert.Equal($"Release {prisoner} from prison", ScenarioRules.Describe(state, state.Rules.Victory[0]));
 
         session.Step(A, Direction.North);

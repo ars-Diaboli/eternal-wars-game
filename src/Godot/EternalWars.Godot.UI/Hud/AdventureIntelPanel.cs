@@ -155,7 +155,7 @@ public partial class AdventureIntelPanel : PanelContainer
 
             if (details.Skills is { } skills)
             {
-                text += $"\n    skills: {(skills.Count == 0 ? "none" : string.Join(", ", skills.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => $"{(BuiltInSkills.Contains(s.Key) ? BuiltInSkills.Get(s.Key).Name : s.Key)} ({s.Value})")))}";
+                text += $"\n    skills: {(skills.Count == 0 ? "none" : string.Join(", ", skills.OrderBy(s => s.Key).Select(s => $"{(BuiltInSkills.Contains(s.Key) ? BuiltInSkills.Get(s.Key).Name : s.Key.Value)} ({s.Value})")))}";
             }
 
             if (details.Spells is { } spells)

@@ -9,7 +9,7 @@ namespace EternalWars.Core.Domain.Game;
 /// its first town (null without a town).
 /// </summary>
 public sealed record MapPreviewPlayer(
-    PlayerId Id, string Name, int Colour, bool IsHuman, TeamId Team, bool TownOpen, string? TownType, IReadOnlyList<string> Factions);
+    PlayerId Id, string Name, int Colour, bool IsHuman, TeamId Team, bool TownOpen, Common.TownTypeId? TownType, IReadOnlyList<Common.TownTypeId> Factions);
 
 /// <summary>
 /// What the new-game screen shows of a hand-made map before the game is set up (ADR-201): its size, description, players and the rules that change

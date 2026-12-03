@@ -26,6 +26,6 @@ public static class RankingText
         e.Template is { } template ? $"{template} {e.Size}×{e.Size}" : e.Custom ? $"{e.Map} (custom)" : e.Map;
 
     /// <summary>The name of a town type (the faction), or the id when the catalog does not know it.</summary>
-    public static string FactionName(string town) =>
-        MapObjectCatalog.Default.TryGet(BuiltInMapObjects.TownId(town), out var definition) ? definition.Name : town;
+    public static string FactionName(Domain.Common.TownTypeId town) =>
+        MapObjectCatalog.Default.TryGet(BuiltInMapObjects.TownId(town), out var definition) ? definition.Name : town.Value;
 }

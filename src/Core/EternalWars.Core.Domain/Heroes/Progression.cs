@@ -53,18 +53,18 @@ public static class SkillOffers
     /// The offer a computer player takes: Necromancy (Death attunement) whenever it is offered, since raised undead grow the army with every
     /// victory (ADR-072); otherwise the first offer. Null when nothing is offered.
     /// </summary>
-    public static string? ComputerChoice(IReadOnlyList<string> offers) =>
-        offers.FirstOrDefault(o => o == Battles.NecromancyRules.Skill) ?? offers.FirstOrDefault();
+    public static SkillId? ComputerChoice(IReadOnlyList<SkillId> offers) =>
+        offers.Contains(Battles.NecromancyRules.Skill) ? Battles.NecromancyRules.Skill : offers.Count > 0 ? offers[0] : (SkillId?)null;
 
     /// <summary>The offers of one level-up; the map's banned skills (ADR-126) are left out unless nothing else could be offered.</summary>
-    public static IReadOnlyList<string> Generate(Hero hero, string? heroTown, GameRandom random, Game.MapBans? bans = null)
+    public static IReadOnlyList<SkillId> Generate(Hero hero, TownTypeId? heroTown, GameRandom random, Game.MapBans? bans = null)
     {
-        var rivals = heroTown is not null && BuiltInSkills.Rivals.TryGetValue(heroTown, out var r) ? r : [];
+        var rivals = heroTown is { } town && BuiltInSkills.Rivals.TryGetValue(town, out var r) ? r : [];
         var candidates = Game.MapBans.Allowed(BuiltInSkills.All.Where(s => hero.Skills.CanRaise(s.Id) && IsOffered(s, heroTown)).ToList(), s => bans?.BansSkill(s.Id) == true);
         var rivalSkills = candidates.Where(s => IsSchoolOf(s, rivals)).ToList();
         var pool = candidates.Except(rivalSkills).Select(s => (s.Id, Weight: Weight(hero, heroTown, s))).ToList();
 
-        var offers = new List<string>();
+        var offers = new List<SkillId>();
         if (rivalSkills.Count > 0 && random.Next(100) < RivalSchoolChance)
         {
             offers.Add(rivalSkills[random.Next(rivalSkills.Count)].Id);
@@ -92,7 +92,7 @@ public static class SkillOffers
     /// Weights: skills already being learned ×3; own school 6 (mage) / 2 (warrior); the own faction group (Primal Fury) 6 for both, so
     /// warriors learn it soon (ADR-072, HERO-7); other schools 2 / 1; general groups 2 / 4.
     /// </summary>
-    internal static int Weight(Hero hero, string? heroTown, SkillDefinition skill)
+    internal static int Weight(Hero hero, TownTypeId? heroTown, SkillDefinition skill)
     {
         var group = BuiltInSkills.GetGroup(skill.Group);
         var mage = hero.Class == HeroClass.Mage;
@@ -103,9 +103,9 @@ public static class SkillOffers
     }
 
     /// <summary>Faction ability groups are offered only to heroes of their own towns.</summary>
-    private static bool IsOffered(SkillDefinition skill, string? heroTown) =>
+    private static bool IsOffered(SkillDefinition skill, TownTypeId? heroTown) =>
         BuiltInSkills.GetGroup(skill.Group) is not { IsFaction: true } group || group.BelongsTo(heroTown);
 
-    private static bool IsSchoolOf(SkillDefinition skill, IReadOnlyList<string> towns) =>
+    private static bool IsSchoolOf(SkillDefinition skill, IReadOnlyList<TownTypeId> towns) =>
         BuiltInSkills.GetGroup(skill.Group).School is { } school && towns.Contains(school);
 }

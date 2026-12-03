@@ -35,7 +35,7 @@ public static class ObjectProperties
     public static ObjectProperty<Town, PlayerId?> TownOwner { get; } =
         new("owner", t => t.Owner, (e, t, v) => e.Objects.SetOwner(t.Id, v));
 
-    public static ObjectProperty<Town, string> TownFaction { get; } =
+    public static ObjectProperty<Town, TownTypeId> TownFaction { get; } =
         new("faction", t => t.TownType, (e, t, v) => e.Towns.SetType(t.Id, v));
 
     public static ObjectProperty<Town, bool> TownRandom { get; } =
@@ -69,7 +69,7 @@ public static class ObjectProperties
         new("creatures waiting", d => d.Available, (e, d, v) => e.Objects.SetDwelling(d.Id, d.Creature, d.Owner, v));
 
     /// <summary>A prison's hero; null is drawn at start.</summary>
-    public static ObjectProperty<Prison, string?> PrisonHero { get; } =
+    public static ObjectProperty<Prison, HeroTypeId?> PrisonHero { get; } =
         new("prisoner", p => p.Hero, (e, p, v) => e.Contents.SetPrison(p.Id, v, p.Level));
 
     /// <summary>A prisoner's level; null is rolled.</summary>
@@ -96,7 +96,7 @@ public static class ObjectProperties
         new("riddle", s => s.Riddle, (e, s, v) => e.Contents.SetSphinxRiddle(s.Id, v));
 
     /// <summary>A witch hut's two skills; none are rolled at start.</summary>
-    public static ObjectProperty<WitchHut, IReadOnlyList<string>> WitchHutSkills { get; } =
+    public static ObjectProperty<WitchHut, IReadOnlyList<SkillId>> WitchHutSkills { get; } =
         new("skills", w => w.Skills, (e, w, v) => e.Contents.SetWitchHutSkills(w.Id, v), SameItems.Instance);
 
     public static ObjectProperty<QuestSite, string?> QuestSiteQuest { get; } =
@@ -106,12 +106,12 @@ public static class ObjectProperties
     public static ObjectProperty<PandorasBox, string?> BoxEvent { get; } =
         new("event", b => b.Event, (e, b, v) => e.Contents.SetPandorasBoxEvent(b.Id, v));
 
-    private sealed class SameItems : IEqualityComparer<IReadOnlyList<string>>
+    private sealed class SameItems : IEqualityComparer<IReadOnlyList<SkillId>>
     {
         public static SameItems Instance { get; } = new();
 
-        public bool Equals(IReadOnlyList<string>? x, IReadOnlyList<string>? y) => x is null ? y is null : y is not null && x.SequenceEqual(y);
+        public bool Equals(IReadOnlyList<SkillId>? x, IReadOnlyList<SkillId>? y) => x is null ? y is null : y is not null && x.SequenceEqual(y);
 
-        public int GetHashCode(IReadOnlyList<string> obj) => obj.Count;
+        public int GetHashCode(IReadOnlyList<SkillId> obj) => obj.Count;
     }
 }

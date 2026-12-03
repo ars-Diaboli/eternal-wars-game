@@ -1,8 +1,8 @@
 namespace EternalWars.Core.Domain.Common;
 
 /// <summary>
-/// The id of a content definition (ADR-243): a creature, spell, artifact or building of the content tables. Each kind is a type of its own, so one
-/// kind cannot be passed where another is wanted. Files and messages write it as its plain string (the format does not change); a string turns
+/// The id of a content definition (ADR-243, ADR-468): a creature, spell, artifact, building, skill, roster hero or town type of the content
+/// tables. Each kind is a type of its own, so one kind cannot be passed where another is wanted. Files and messages write it as its plain string (the format does not change); a string turns
 /// into an id without a cast (the tables, the files and the literals in code), an id into a string only through <see cref="Value"/>.
 /// </summary>
 public interface IContentId<TSelf> : IComparable<TSelf>
@@ -82,6 +82,60 @@ public readonly record struct BuildingId : IContentId<BuildingId>
     public static implicit operator BuildingId(string value) => new(value);
 
     public int CompareTo(BuildingId other) => string.CompareOrdinal(Value, other.Value);
+
+    public override string ToString() => Value;
+}
+
+/// <summary>A secondary skill's id (<see cref="Heroes.SkillDefinition.Id"/>), such as <c>offense.melee</c> (ADR-468).</summary>
+public readonly record struct SkillId : IContentId<SkillId>
+{
+    private readonly string? _value;
+
+    public SkillId(string value) => _value = value ?? throw new ArgumentNullException(nameof(value));
+
+    public string Value => _value ?? "";
+
+    public static SkillId From(string value) => new(value);
+
+    public static implicit operator SkillId(string value) => new(value);
+
+    public int CompareTo(SkillId other) => string.CompareOrdinal(Value, other.Value);
+
+    public override string ToString() => Value;
+}
+
+/// <summary>A roster hero's id, the "hero type" of the editor and the map format (<see cref="Heroes.HeroDefinition.Id"/>), such as <c>haven.ansel</c> (ADR-468).</summary>
+public readonly record struct HeroTypeId : IContentId<HeroTypeId>
+{
+    private readonly string? _value;
+
+    public HeroTypeId(string value) => _value = value ?? throw new ArgumentNullException(nameof(value));
+
+    public string Value => _value ?? "";
+
+    public static HeroTypeId From(string value) => new(value);
+
+    public static implicit operator HeroTypeId(string value) => new(value);
+
+    public int CompareTo(HeroTypeId other) => string.CompareOrdinal(Value, other.Value);
+
+    public override string ToString() => Value;
+}
+
+/// <summary>A town type, the faction its creatures, heroes and buildings belong to, such as <c>haven</c> (ADR-468).</summary>
+public readonly record struct TownTypeId : IContentId<TownTypeId>
+{
+    private readonly string? _value;
+
+    public TownTypeId(string value) => _value = value ?? throw new ArgumentNullException(nameof(value));
+
+    public string Value => _value ?? "";
+
+    public static TownTypeId From(string value) => new(value);
+
+    public static implicit operator TownTypeId(string value) => new(value);
+
+    public int CompareTo(TownTypeId other) => string.CompareOrdinal(Value, other.Value);
 
     public override string ToString() => Value;
 }

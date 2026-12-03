@@ -116,13 +116,13 @@ public sealed class WarMachineFactory(MapObjectId id, MapObjectDefinition defini
 /// A prison (ADR-068): the hero in it joins the visitor's player, at <see cref="Level"/>, and the prison goes. <see cref="Hero"/> (a roster id) and
 /// <see cref="Level"/> left open by the map are drawn when the game starts (<see cref="PrisonRules"/>). The freed hero takes the prison's place.
 /// </summary>
-public sealed class Prison(MapObjectId id, MapObjectDefinition definition, MapPosition position, string? hero = null, int? level = null)
+public sealed class Prison(MapObjectId id, MapObjectDefinition definition, MapPosition position, Common.HeroTypeId? hero = null, int? level = null)
     : MapObject(id, definition, position, MapObjectKind.Prison)
 {
     /// <inheritdoc/>
     internal override string DigestState() => $"prisoner {Hero} level {Level}";
 
-    public string? Hero { get; internal set; } = hero;
+    public Common.HeroTypeId? Hero { get; internal set; } = hero;
 
     public int? Level { get; internal set; } = level;
 }

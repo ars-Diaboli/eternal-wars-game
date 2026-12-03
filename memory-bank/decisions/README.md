@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-468**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-469**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -494,3 +494,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [465](adventure-map.md#adr-465-hired-heroes-drawn-on-the-map-a-meeting-by-click-a-visited-screen-after-the-walk-owner-adr-153-2026-12-03) | adventure-map | Hired heroes drawn on the map, a meeting by click, a visited screen after the walk (owner, ADR-153, 2026-12-03) | implemented |
 | [466](presentation.md#adr-466-placeholder-figures-for-creatures-and-heroes-primitives-put-together-by-kind-owner-2026-12-03) | presentation | Placeholder figures for creatures and heroes: primitives put together by kind (owner, 2026-12-03) | implemented |
 | [467](architecture.md#adr-467-code-health-phase-5-a-hero-and-a-game-built-from-setup-records-a-ground-problem-a-stretch-the-undo-history-capped-by-bytes-the-sims-usage-from-its-commands-adr-226-adr-250-2026-12-03) | architecture | Code health Phase 5: a hero and a game built from setup records, a ground problem a stretch, the undo history capped by bytes, the sim's usage from its commands (ADR-226, ADR-250, 2026-12-03) | implemented |
+| [468](architecture.md#adr-468-code-health-skills-roster-heroes-and-town-types-are-ids-of-their-own-adr-243-adr-226-2026-12-03) | architecture | Code health: skills, roster heroes and town types are ids of their own (ADR-243, ADR-226, 2026-12-03) | implemented |

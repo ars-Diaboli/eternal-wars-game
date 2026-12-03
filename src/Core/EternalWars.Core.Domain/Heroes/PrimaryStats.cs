@@ -23,7 +23,7 @@ public static class StatGrowth
     public const int LateLevel = 10;
 
     /// <summary>Percent odds in <see cref="PrimaryStat"/> order (Attack, Defense, Spell Power, Knowledge); each row sums to 100.</summary>
-    public static IReadOnlyList<int> Odds(HeroClass heroClass, int level, string? town = null) =>
+    public static IReadOnlyList<int> Odds(HeroClass heroClass, int level, TownTypeId? town = null) =>
         (heroClass, level >= LateLevel, BuiltInSkills.IsPrimalFuryTown(town)) switch
         {
             (HeroClass.Mage, _, true) => [25, 25, 25, 25],
@@ -34,7 +34,7 @@ public static class StatGrowth
         };
 
     /// <summary>The stat raised on reaching <paramref name="level"/>; <paramref name="town"/> is the hero's own town.</summary>
-    public static PrimaryStat Roll(HeroClass heroClass, int level, GameRandom random, string? town = null)
+    public static PrimaryStat Roll(HeroClass heroClass, int level, GameRandom random, TownTypeId? town = null)
     {
         var odds = Odds(heroClass, level, town);
         var roll = random.Next(100);

@@ -21,7 +21,7 @@ public class RefugeeCampAndAltarTests
         var creature = state.Creatures.Get(camp.Creature!.Value);
         Assert.InRange(creature.Tier, 3, 5);
         Assert.Equal(creature.Id, state.Creatures.BaseOf(creature.Id));
-        Assert.Contains(creature.Town, BuiltInMapObjects.PlayableTowns);
+        Assert.Contains(creature.Town!.Value, BuiltInMapObjects.PlayableTowns);
         Assert.Equal(creature.WeeklyGrowth, camp.Available);
 
         session.Step(A, Direction.North);

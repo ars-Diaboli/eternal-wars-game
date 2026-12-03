@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Events;
+using EternalWars.Core.Domain.Common;
 
 namespace EternalWars.Core.Domain.Heroes;
 
@@ -39,7 +40,7 @@ public sealed class ProgressionService(GameState state, IEventPublisher events) 
     {
         while (hero.PendingLevelUps > 0)
         {
-            LevelUp(hero, Offers(hero).FirstOrDefault(), RollStat(hero));
+            LevelUp(hero, Offers(hero) is [var first, ..] ? first : (SkillId?)null, RollStat(hero));
         }
     }
 
@@ -143,7 +144,7 @@ public sealed class ProgressionService(GameState state, IEventPublisher events) 
         }
     }
 
-    internal void Choose(string skill)
+    internal void Choose(SkillId skill)
     {
         var decision = _steps.TakeDecision<LevelUpDecision>("No level-up is pending.");
 
@@ -161,25 +162,25 @@ public sealed class ProgressionService(GameState state, IEventPublisher events) 
     }
 
     /// <summary>The town whose school counts as the hero's own: its roster town, else its preferred creature's town.</summary>
-    public static string? TownOf(GameState state, Hero hero) =>
+    public static TownTypeId? TownOf(GameState state, Hero hero) =>
         hero.Definition is { } id && state.HeroRoster.Contains(id) ? state.HeroRoster.Get(id).Town
         : hero.PreferredCreature is { } line && state.Creatures.TryGet(line, out var creature) ? creature.Town
         : null;
 
-    private IReadOnlyList<string> Offers(Hero hero) => SkillOffers.Generate(hero, TownOf(state, hero), state.Random, state.Rules.Bans);
+    private IReadOnlyList<SkillId> Offers(Hero hero) => SkillOffers.Generate(hero, TownOf(state, hero), state.Random, state.Rules.Bans);
 
     /// <summary>The stat the next level raises, rolled after the skill offers so the prompt can show it (ADR-055).</summary>
     private PrimaryStat RollStat(Hero hero) => StatGrowth.Roll(hero.Class, hero.Level + 1, state.Random, TownOf(state, hero));
 
-    private void LevelUp(Hero hero, string? skill, PrimaryStat stat)
+    private void LevelUp(Hero hero, SkillId? skill, PrimaryStat stat)
     {
         hero.Level++;
-        if (skill is not null)
+        if (skill is { } raised)
         {
-            hero.Skills.Raise(skill);
+            hero.Skills.Raise(raised);
         }
 
         hero.Raise(stat);
-        events.Publish(new HeroLeveledUp(hero.Id, hero.Level, skill, skill is null ? SkillLevel.None : hero.Skills.Level(skill), stat, hero.Stat(stat)));
+        events.Publish(new HeroLeveledUp(hero.Id, hero.Level, skill, skill is { } learned ? hero.Skills.Level(learned) : SkillLevel.None, stat, hero.Stat(stat)));
     }
 }

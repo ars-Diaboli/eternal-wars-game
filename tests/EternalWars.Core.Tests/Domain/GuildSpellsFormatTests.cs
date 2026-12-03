@@ -64,7 +64,7 @@ public class GuildSpellsFormatTests
         Assert.Empty(MagicRules.SchoolSpells(state, town, TownIds.Sylvan)); // not drawn before the game starts
         Start(state);
 
-        Assert.Equal(new[] { TownIds.Academy, TownIds.Sylvan }.Order(StringComparer.Ordinal), town.SchoolSpells.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { TownIds.Academy, TownIds.Sylvan }.Order(StringComparer.Ordinal), town.SchoolSpells.Keys.Select(k => k.Value).Order(StringComparer.Ordinal));
         foreach (var (school, spells) in town.SchoolSpells)
         {
             Assert.Equal([1, 2, 3, 4], spells.Select(s => state.Spells.Get(s).Level));

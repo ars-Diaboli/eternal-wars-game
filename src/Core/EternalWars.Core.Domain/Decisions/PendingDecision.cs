@@ -96,7 +96,7 @@ public sealed record MapEventArmyDecision(HeroId Hero, IReadOnlyList<Armies.Crea
 }
 
 /// <summary>A witch hut offers up to two skills (ADR-079): <c>ChooseWitchHutSkillCommand</c> takes one, or none to leave.</summary>
-public sealed record WitchHutDecision(HeroId Hero, MapObjectId Hut, IReadOnlyList<string> Options) : PendingDecision(Hero)
+public sealed record WitchHutDecision(HeroId Hero, MapObjectId Hut, IReadOnlyList<SkillId> Options) : PendingDecision(Hero)
 {
     public bool Equals(WitchHutDecision? other) =>
         other is not null && Hero == other.Hero && Hut == other.Hut && Options.SequenceEqual(other.Options);
@@ -176,5 +176,5 @@ public sealed record BattleDecision(HeroId Hero) : PendingDecision(Hero);
 /// A hero reached <paramref name="Level"/>: the owner picks one of <paramref name="Options"/> (skill ids) to raise by one
 /// level (ADR-048). <paramref name="Stat"/> is the primary stat the level raises, rolled with the offers (ADR-055).
 /// </summary>
-public sealed record LevelUpDecision(HeroId Hero, int Level, IReadOnlyList<string> Options, Heroes.PrimaryStat Stat = Heroes.PrimaryStat.Attack)
+public sealed record LevelUpDecision(HeroId Hero, int Level, IReadOnlyList<SkillId> Options, Heroes.PrimaryStat Stat = Heroes.PrimaryStat.Attack)
     : PendingDecision(Hero);

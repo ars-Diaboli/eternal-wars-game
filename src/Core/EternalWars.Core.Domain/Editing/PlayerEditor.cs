@@ -84,14 +84,14 @@ public sealed class PlayerEditor
     /// Sets the factions a player may take on the map (ADR-257), null or every playable town for any. Refused for an empty list or a town that is
     /// not playable.
     /// </summary>
-    public EditResult SetFactions(PlayerId id, IReadOnlyCollection<string>? factions)
+    public EditResult SetFactions(PlayerId id, IReadOnlyCollection<TownTypeId>? factions)
     {
         if (!Scenario.HasPlayer(id))
         {
             return EditResult.UnknownPlayer;
         }
 
-        IReadOnlyList<string>? next;
+        IReadOnlyList<TownTypeId>? next;
         try
         {
             next = PlayerFactions.Normalize(factions);

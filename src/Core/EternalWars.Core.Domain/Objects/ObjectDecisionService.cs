@@ -304,27 +304,27 @@ public sealed class ObjectDecisionService(
     }
 
     /// <summary>The hero learns or improves one of the witch hut's skills, or leaves without (ADR-079, MAP-34).</summary>
-    internal void ResolveWitchHut(string? skill)
+    internal void ResolveWitchHut(SkillId? skill)
     {
         var decision = Steps.TakeDecision<WitchHutDecision>("No witch hut is waiting for an answer.");
 
-        if (skill is not null && !decision.Options.Contains(skill))
+        if (skill is { } offered && !decision.Options.Contains(offered))
         {
             throw new CommandRefusedException($"'{skill}' is not offered.");
         }
 
         var hero = State.GetHero(decision.Hero);
-        if (skill is not null && !hero.Skills.CanRaise(skill))
+        if (skill is { } raised && !hero.Skills.CanRaise(raised))
         {
-            throw new CommandRefusedException($"{BuiltInSkills.Get(skill).Name} cannot be raised."); // a full set of skill groups
+            throw new CommandRefusedException($"{BuiltInSkills.Get(raised).Name} cannot be raised."); // a full set of skill groups
         }
 
         Steps.Resolve(decision);
-        if (skill is not null)
+        if (skill is { } learned)
         {
-            hero.Skills.Raise(skill);
+            hero.Skills.Raise(learned);
             hero.WitchHutLevel = hero.Level;
-            Events.Publish(new WitchHutSkillLearned(decision.Hut, hero.Id, skill, hero.Skills.Level(skill)));
+            Events.Publish(new WitchHutSkillLearned(decision.Hut, hero.Id, learned, hero.Skills.Level(learned)));
         }
     }
 }

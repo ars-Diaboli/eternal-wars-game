@@ -62,7 +62,7 @@ public sealed record AnswerCartographerCommand(PlayerId Player, bool Buy) : Game
 public sealed record AnswerDepositCommand(PlayerId Player, bool Buy) : GameCommand(Player);
 
 /// <summary>The hero on a map tavern's entrance hires a hero of its pool for 2500 gold (ADR-070, ADR-071).</summary>
-public sealed record HireAtMapTavernCommand(PlayerId Player, MapObjectId Tavern, string Hero) : GameCommand(Player);
+public sealed record HireAtMapTavernCommand(PlayerId Player, MapObjectId Tavern, HeroTypeId Hero) : GameCommand(Player);
 
 /// <summary>
 /// The owner's hero on a garrison's entrance moves the whole stack in <paramref name="Slot"/> into the garrison (<paramref name="ToGarrison"/>) or
@@ -90,10 +90,10 @@ public sealed record ChooseEventArmyCommand(PlayerId Player, IReadOnlyList<int> 
 }
 
 /// <summary>Answers a <c>WitchHutDecision</c>: one of its skills, or null to leave without learning (ADR-079).</summary>
-public sealed record ChooseWitchHutSkillCommand(PlayerId Player, string? Skill) : GameCommand(Player);
+public sealed record ChooseWitchHutSkillCommand(PlayerId Player, SkillId? Skill) : GameCommand(Player);
 
 /// <summary>The hero on a University's or War Academy's entrance takes one of its lessons (ADR-139).</summary>
-public sealed record TakeLessonCommand(PlayerId Player, MapObjectId School, string Skill) : GameCommand(Player);
+public sealed record TakeLessonCommand(PlayerId Player, MapObjectId School, SkillId Skill) : GameCommand(Player);
 
 /// <summary>The hero digs where it stands with its whole day's movement, for the Grail (ADR-140).</summary>
 public sealed record DigCommand(PlayerId Player, HeroId Hero) : GameCommand(Player), IHeroCommand;
@@ -132,7 +132,7 @@ public sealed record RevertExchangeCommand(PlayerId Player) : GameCommand(Player
 public sealed record OpenTownExchangeCommand(PlayerId Player, MapObjectId Town) : GameCommand(Player);
 
 /// <summary>Answers a <c>LevelUpDecision</c>: raise one of the offered skills.</summary>
-public sealed record ChooseSkillCommand(PlayerId Player, string Skill) : GameCommand(Player);
+public sealed record ChooseSkillCommand(PlayerId Player, SkillId Skill) : GameCommand(Player);
 
 /// <summary>
 /// Moves creatures between army slots of one hero, or between two heroes whose exchange is open.
@@ -303,7 +303,7 @@ public sealed record SetFormationCommand(PlayerId Player, HeroId Hero, Heroes.Ar
 public sealed record UnequipAllCommand(PlayerId Player, HeroId Hero) : GameCommand(Player);
 
 /// <summary>Hires a hero the town's tavern offers (roster id) for the owner; it appears on the town's entrance (ADR-060).</summary>
-public sealed record HireHeroCommand(PlayerId Player, MapObjectId Town, string Hero) : GameCommand(Player);
+public sealed record HireHeroCommand(PlayerId Player, MapObjectId Town, HeroTypeId Hero) : GameCommand(Player);
 
 /// <summary>Appoints an own hero with Stewardship governor of an own town (ADR-063); it stops governing any other town.</summary>
 public sealed record AppointGovernorCommand(PlayerId Player, MapObjectId Town, HeroId Hero) : GameCommand(Player);

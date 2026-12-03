@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Towns;
 using Godot;
 
@@ -20,7 +21,7 @@ public static partial class UiFrames
     private static readonly Dictionary<string, Texture2D> Marks = [];
 
     /// <summary>The colour of each faction's accent on its frames, from faction-art.md; bronze for none.</summary>
-    public static Color Accent(string? townType) => townType switch
+    public static Color Accent(TownTypeId? townType) => townType?.Value switch
     {
         TownIds.Haven => new Color(0.88f, 0.72f, 0.34f), // gold sun
         TownIds.Sylvan => new Color(0.58f, 0.82f, 0.46f), // pale green lanterns

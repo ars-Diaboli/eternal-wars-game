@@ -208,6 +208,6 @@ public partial class HeroListPanel : BoxContainer
 
         public GaugeBar Mana { get; } = mana;
 
-        public (string? Portrait, string Name)? Shown { get; set; }
+        public (Core.Domain.Common.HeroTypeId? Portrait, string Name)? Shown { get; set; }
     }
 }

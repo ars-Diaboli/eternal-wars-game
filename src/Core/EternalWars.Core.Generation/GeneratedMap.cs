@@ -354,13 +354,13 @@ public sealed class GeneratedMap
     /// Gives a start town another town type (players pick theirs at game setup): the town of the same size takes the old one's id,
     /// place and owner, with a fresh default start. Only start towns that are still unbuilt and ungarrisoned are meant for this.
     /// </summary>
-    public Town SetTownType(Town town, string townType) => Replace(town, townType, town.Owner);
+    public Town SetTownType(Town town, TownTypeId townType) => Replace(town, townType, town.Owner);
 
     /// <summary>
     /// Like <see cref="SetTownType"/>, also giving the town its owner, its start buildings and dwellings (with a week of creatures waiting in them)
     /// and a garrison (scenario assembly); null keeps the town's own.
     /// </summary>
-    internal Town Replace(Town town, string townType, PlayerId? owner, IReadOnlyDictionary<Domain.Common.BuildingId, int>? buildings = null,
+    internal Town Replace(Town town, TownTypeId townType, PlayerId? owner, IReadOnlyDictionary<Domain.Common.BuildingId, int>? buildings = null,
         IReadOnlyDictionary<Domain.Common.CreatureId, int>? dwellings = null, IReadOnlyDictionary<Domain.Common.CreatureId, int>? available = null, Domain.Armies.Army? garrison = null)
     {
         var at = _towns.FindIndex(t => t.Town == town);

@@ -46,7 +46,7 @@ public sealed record LedgerReport(Turns.WeekEvent NextWeek, IReadOnlyList<ShownA
 /// <paramref name="Available"/>: not shown.
 /// </summary>
 public sealed record TownIntel(
-    MapObjectId Town, string Name, string TownType, PlayerId? Owner, IReadOnlyList<string>? Buildings, IReadOnlyList<ShownStack>? Available,
+    MapObjectId Town, string Name, Common.TownTypeId TownType, PlayerId? Owner, IReadOnlyList<string>? Buildings, IReadOnlyList<ShownStack>? Available,
     IReadOnlyList<ShownStack> Garrison, ShownArmy? GarrisonHero, ShownArmy? VisitingHero);
 
 /// <summary>
@@ -320,7 +320,7 @@ public static partial class AdventureIntel
             yield return string.Create(CultureInfo.InvariantCulture, $"+{value} {name}");
         }
 
-        foreach (var (skill, level) in contents.Skills.OrderBy(s => s.Key, StringComparer.Ordinal))
+        foreach (var (skill, level) in contents.Skills.OrderBy(s => s.Key))
         {
             yield return $"{(BuiltInSkills.Contains(skill) ? BuiltInSkills.Get(skill).Name : skill)} ({level})";
         }

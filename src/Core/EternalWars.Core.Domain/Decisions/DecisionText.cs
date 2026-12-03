@@ -93,7 +93,7 @@ public static class DecisionText
         $"The witch offers to teach {state.GetHero(hut.Hero).Name} one skill (one witch hut lesson per level).";
 
     /// <summary>A skill the witch hut offers, with the level the hero would reach.</summary>
-    public static string WitchHutSkill(Hero hero, string skill) => $"{BuiltInSkills.Get(skill).Name} ({hero.Skills.Level(skill) + 1})";
+    public static string WitchHutSkill(Hero hero, SkillId skill) => $"{BuiltInSkills.Get(skill).Name} ({hero.Skills.Level(skill) + 1})";
 
     /// <summary>A town the gate leads to, and whether its entrance is blocked.</summary>
     public static string TownGateTown(TownGateOption town) => town.Available ? town.Name : $"{town.Name} (entrance blocked)";
@@ -138,7 +138,7 @@ public static class DecisionText
         $"{state.GetHero(levelUp.Hero).Name} reached level {levelUp.Level}: +1 {StatName(levelUp.Stat)}. Choose a skill:";
 
     /// <summary>A skill a level-up offers, with the level the hero would reach.</summary>
-    public static string LevelUpSkill(Hero hero, string skill) => $"{BuiltInSkills.Get(skill).Name} → {hero.Skills.Level(skill) + 1}";
+    public static string LevelUpSkill(Hero hero, SkillId skill) => $"{BuiltInSkills.Get(skill).Name} → {hero.Skills.Level(skill) + 1}";
 
     /// <summary>A battle of other computers' players (ADR-195): this screen only waits.</summary>
     public static string BattleElsewhere(GameState state, IReadOnlyList<PlayerId> people) =>

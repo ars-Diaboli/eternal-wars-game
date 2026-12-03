@@ -55,6 +55,18 @@ c) Should `EventsPanel`'s error and warning colours follow the high contrast lik
 **Proposal**: a) no, the editor's sizes stay (its panels were laid out at them, ADR-250); b) two wrapping widths (420, 520), one screen
 title size (28), one window dim (0.5); c) yes.
 
+<a id="loc-1"></a>
+**LOC-1 How texts are localised** (the code health plan's last Phase 5 item; ADR-239, ADR-467). The information windows (`InfoSheets`, about
+160 lines of text) and most of Core's words (refusals, prompts, the validator's issues) are English sentences built in code; the views
+show them as they come. Turning `InfoSheets` into structured lines first needs: a) Will the game be translated at all, and when (before
+1.0, after, never)? b) Keys and a table (`info.creature.count` → "Count: {0}") in Core, or Godot's own translation (`tr()`, `.po` /
+`.csv`) in the views? c) Plurals and numbers: one form with a number ("Count: 12") as now, or plural rules per language? d) Which texts
+move first: the information windows only, or every Core sentence?
+**Proposal**: a) not before 1.0, but nothing new that blocks it; b) keys and an English table in Core (`TextTable`, embedded like the content
+tables, a designer override as for the CSVs), so the sim, the tests and both apps share it and Core stays Godot-free; a line is a key with
+typed arguments, written out by the table; c) the CLDR plural forms by key (`one` / `other` in English); d) `InfoSheets` first (its tests
+read lines and would read keys), then the refusals and the validator. Until answered, `InfoSheets` keeps its English lines.
+
 ## Numbers to tune (not questions)
 Placeholders that wait for play-testing (kept as they are, ADR-118): caravan cost (ADR-054); the difficulty's starting resources (ADR-063, ADR-225);
 Stewardship and governor percentages (ADR-063); siege Ballistics (ADR-063); zone guard and garrison powers, `GuardPicker` ranges (ADR-064);

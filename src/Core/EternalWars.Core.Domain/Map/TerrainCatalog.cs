@@ -16,7 +16,7 @@ public enum TerrainClass
 /// <param name="Class">Passable or not.</param>
 /// <param name="Cost">Cost of leaving a tile of this terrain orthogonally for a non-native army (at least <see cref="TerrainCatalog.NativeCost"/>).</param>
 /// <param name="NativeTowns">Town ids (<see cref="TownIds"/>) whose armies move at <see cref="TerrainCatalog.NativeCost"/>; a town may be native to several terrains.</param>
-public sealed record TerrainDefinition(TerrainType Terrain, TerrainClass Class, int Cost, IReadOnlyList<string> NativeTowns)
+public sealed record TerrainDefinition(TerrainType Terrain, TerrainClass Class, int Cost, IReadOnlyList<Common.TownTypeId> NativeTowns)
 {
     public void Validate()
     {
@@ -96,13 +96,13 @@ public sealed class TerrainCatalog
     /// army, a neutral army or no army (HoMM3: only an all-native army avoids the penalty).
     /// </summary>
     /// <remarks>The Pathfinding skill cuts the penalty in <c>MovementRules.StepCost</c>; artifacts there too (penalty reduction, native terrains).</remarks>
-    public int MovementCost(TerrainType terrain, string? armyTown = null)
+    public int MovementCost(TerrainType terrain, Common.TownTypeId? armyTown = null)
     {
         var definition = Get(terrain);
         return definition.Class switch
         {
             TerrainClass.Impassable => throw new InvalidOperationException($"{terrain} is impassable."),
-            _ when armyTown is not null && definition.NativeTowns.Contains(armyTown) => NativeCost,
+            _ when armyTown is { } town && definition.NativeTowns.Contains(town) => NativeCost,
             _ => definition.Cost,
         };
     }
@@ -111,6 +111,6 @@ public sealed class TerrainCatalog
     public TerrainCatalog With(IEnumerable<TerrainDefinition> overrides) =>
         new(_definitions.Values.Concat(overrides).GroupBy(d => d.Terrain).Select(g => g.Last()));
 
-    private static TerrainDefinition Passable(TerrainType terrain, int cost, params string[] nativeTowns) =>
+    private static TerrainDefinition Passable(TerrainType terrain, int cost, params Common.TownTypeId[] nativeTowns) =>
         new(terrain, TerrainClass.Passable, cost, nativeTowns);
 }

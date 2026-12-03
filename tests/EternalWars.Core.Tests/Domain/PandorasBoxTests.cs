@@ -34,7 +34,7 @@ public class PandorasBoxTests
         Luck = 1,
         Attack = 2,
         Knowledge = 1,
-        Skills = new Dictionary<string, SkillLevel> { [BuiltInSkills.Logistics] = SkillLevel.Advanced },
+        Skills = new Dictionary<SkillId, SkillLevel> { [BuiltInSkills.Logistics] = SkillLevel.Advanced },
         Artifacts = [Minor],
         Creatures = [new CreatureStack(BuiltInCreatures.Wolf, 4)],
     };

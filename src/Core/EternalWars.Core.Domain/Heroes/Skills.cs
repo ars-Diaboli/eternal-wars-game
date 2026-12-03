@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Heroes;
@@ -12,7 +13,7 @@ namespace EternalWars.Core.Domain.Heroes;
 /// <param name="Name">Display name.</param>
 /// <param name="School">Town whose magic school this is; null for the general and faction groups.</param>
 /// <param name="Factions">Towns whose own abilities these are (Stronghold and Swamp Bestiary: no magic school, ADR-069); only their heroes are offered them.</param>
-public sealed record SkillGroup(string Id, string Name, string? School = null, IReadOnlyList<string>? Factions = null)
+public sealed record SkillGroup(string Id, string Name, TownTypeId? School = null, IReadOnlyList<TownTypeId>? Factions = null)
 {
     /// <summary>Levels needed to learn every skill of a group fully.</summary>
     public const int Points = 10;
@@ -22,7 +23,7 @@ public sealed record SkillGroup(string Id, string Name, string? School = null, I
     public bool IsFaction => Factions is not null;
 
     /// <summary>Whether this is the town's own group: its school or its faction abilities.</summary>
-    public bool BelongsTo(string? town) => town is not null && (School == town || (Factions?.Contains(town) ?? false));
+    public bool BelongsTo(TownTypeId? town) => town is { } type && (School == type || (Factions?.Contains(type) ?? false));
 }
 
 /// <param name="Id"><c>group.skill</c>.</param>
@@ -30,7 +31,7 @@ public sealed record SkillGroup(string Id, string Name, string? School = null, I
 /// <param name="Name">Display name.</param>
 /// <param name="MaxLevel">Highest level: Expert (3) or Master (4); 2 for spell mastery.</param>
 /// <param name="Description">What each level does (draft numbers live in <see cref="SkillEffects"/>).</param>
-public sealed record SkillDefinition(string Id, string Group, string Name, SkillLevel MaxLevel, string Description);
+public sealed record SkillDefinition(SkillId Id, string Group, string Name, SkillLevel MaxLevel, string Description);
 
 /// <summary>Every skill group and skill (ADR-047, ADR-048, reworked by ADR-069). Code, not data: their effects are rules.</summary>
 public static class BuiltInSkills
@@ -72,7 +73,7 @@ public static class BuiltInSkills
     /// Ids before the ADR-069 rework and their successors (ADR-072, HERO-6): maps, saves, the roster and replays read them as the new skill;
     /// a level above the new skill's maximum drops to it.
     /// </summary>
-    public static IReadOnlyDictionary<string, string> Renamed { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    public static IReadOnlyDictionary<SkillId, SkillId> Renamed { get; } = new Dictionary<SkillId, SkillId>
     {
         ["offense.third"] = Leadership,
         ["defense.third"] = Alertness,
@@ -85,15 +86,15 @@ public static class BuiltInSkills
     };
 
     /// <summary>The current id of a skill: its successor for an id from before the rework, else the id itself.</summary>
-    public static string Resolve(string id) => Renamed.GetValueOrDefault(id, id);
+    public static SkillId Resolve(SkillId id) => Renamed.GetValueOrDefault(id, id);
 
     /// <summary>
     /// Skill levels read from older data with the renamed ids resolved (ADR-072): a level above the skill's maximum drops to it, and two old
     /// skills that became one keep the higher level. Unknown ids are kept, so the caller reports them.
     /// </summary>
-    public static IReadOnlyDictionary<string, SkillLevel> Migrate(IReadOnlyDictionary<string, SkillLevel> levels)
+    public static IReadOnlyDictionary<SkillId, SkillLevel> Migrate(IReadOnlyDictionary<SkillId, SkillLevel> levels)
     {
-        var migrated = new Dictionary<string, SkillLevel>(StringComparer.Ordinal);
+        var migrated = new Dictionary<SkillId, SkillLevel>();
         foreach (var (old, level) in levels)
         {
             var id = Resolve(old);
@@ -105,7 +106,7 @@ public static class BuiltInSkills
     }
 
     /// <summary>Magic school names per town (working titles).</summary>
-    public static IReadOnlyDictionary<string, string> Schools { get; } = new Dictionary<string, string>
+    public static IReadOnlyDictionary<TownTypeId, string> Schools { get; } = new Dictionary<TownTypeId, string>
     {
         [TownIds.Haven] = "Light",
         [TownIds.Sylvan] = "Nature",
@@ -116,10 +117,10 @@ public static class BuiltInSkills
     };
 
     /// <summary>Towns without a magic school, whose heroes are offered Primal Fury instead (ADR-063, ADR-069).</summary>
-    public static IReadOnlyList<string> PrimalFuryTowns { get; } = [TownIds.Stronghold, TownIds.SwampBestiary];
+    public static IReadOnlyList<TownTypeId> PrimalFuryTowns { get; } = [TownIds.Stronghold, TownIds.SwampBestiary];
 
     /// <summary>Whether the town's heroes have the Primal Fury group (their mages have no spells, ADR-072).</summary>
-    public static bool IsPrimalFuryTown(string? town) => town is not null && PrimalFuryTowns.Contains(town);
+    public static bool IsPrimalFuryTown(TownTypeId? town) => town is { } type && PrimalFuryTowns.Contains(type);
 
     public static IReadOnlyList<SkillGroup> Groups { get; } =
     [
@@ -159,30 +160,30 @@ public static class BuiltInSkills
         new(Interference, RageGroup, "Interference", SkillLevel.Expert, "the enemy hero's spells have −2/4/6 Spell Power and cost +1/2/3 mana (magic, Phase 5)"),
     ];
 
-    private static readonly Dictionary<string, SkillDefinition> ById = All.ToDictionary(s => s.Id, StringComparer.Ordinal);
+    private static readonly Dictionary<SkillId, SkillDefinition> ById = All.ToDictionary(s => s.Id);
     private static readonly Dictionary<string, SkillGroup> GroupById = Groups.ToDictionary(g => g.Id, StringComparer.Ordinal);
 
     /// <summary>The skill with this id; an id from before the rework gives its successor (<see cref="Resolve"/>).</summary>
-    public static SkillDefinition Get(string id) =>
+    public static SkillDefinition Get(SkillId id) =>
         ById.TryGetValue(Resolve(id), out var skill) ? skill : throw new KeyNotFoundException($"Unknown skill '{id}'.");
 
-    public static bool Contains(string id) => ById.ContainsKey(Resolve(id));
+    public static bool Contains(SkillId id) => ById.ContainsKey(Resolve(id));
 
-    public static SkillGroup GroupOf(string skillId) => GroupById[Get(skillId).Group];
+    public static SkillGroup GroupOf(SkillId skillId) => GroupById[Get(skillId).Group];
 
     public static SkillGroup GetGroup(string id) => GroupById[id];
 
     public static IEnumerable<SkillDefinition> SkillsOf(string group) => All.Where(s => s.Group == group);
 
     /// <summary>Group id of a town's magic school: <c>magic.haven</c>.</summary>
-    public static string SchoolGroup(string town) => $"magic.{town}";
+    public static string SchoolGroup(TownTypeId town) => $"magic.{town.Value}";
 
     /// <summary>
     /// Rival towns: the arch-rival across the ring of the lore (docs/content/lore.md, ADR-072, HERO-3), one per town; their schools are
     /// offered to each other's heroes only rarely (<see cref="SkillOffers.RivalSchoolChance"/>, ADR-048). The tavern uses the same ring
     /// (<see cref="TavernRules.Ring"/>, ADR-060).
     /// </summary>
-    public static IReadOnlyDictionary<string, IReadOnlyList<string>> Rivals { get; } = new Dictionary<string, IReadOnlyList<string>>
+    public static IReadOnlyDictionary<TownTypeId, IReadOnlyList<TownTypeId>> Rivals { get; } = new Dictionary<TownTypeId, IReadOnlyList<TownTypeId>>
     {
         [TownIds.Haven] = [TownIds.Necropolis],
         [TownIds.Sylvan] = [TownIds.Dungeon],
@@ -195,7 +196,7 @@ public static class BuiltInSkills
     };
 
     /// <summary>Spells (4 levels), attunement (4 levels: mana, regeneration, cost or potency by school), mastery (2 levels: spell upgrades).</summary>
-    private static IEnumerable<SkillDefinition> SchoolSkills(string town, string school)
+    private static IEnumerable<SkillDefinition> SchoolSkills(TownTypeId town, string school)
     {
         var group = SchoolGroup(town);
         yield return new($"{group}.spells", group, $"{school} magic", SkillLevel.Master, $"learn {school} spells of levels 1/2/3/4");
@@ -214,19 +215,19 @@ public static class SkillEffects
     /// <paramref name="effect"/> of <paramref name="skill"/>, raised by <see cref="SpecialtyPercentPerLevel"/> per hero level when it is the hero's
     /// skill specialty (rounded down). Used for the effects that are amounts: Melee, Archery, Logistics and the attunements' mana.
     /// </summary>
-    public static int WithSpecialty(Hero hero, string skill, int effect) =>
+    public static int WithSpecialty(Hero hero, SkillId skill, int effect) =>
         IsSpecialty(hero, skill) && hero.Specialty!.Amount == 0
             ? effect * (100 + (SpecialtyPercentPerLevel * hero.Level)) / 100
             : effect;
 
     /// <summary>Whether <paramref name="skill"/> is the hero's skill specialty, per level or flat.</summary>
-    public static bool IsSpecialty(Hero hero, string skill) => hero.Specialty is { Kind: SpecialtyKind.Skill } specialty && specialty.Target == skill;
+    public static bool IsSpecialty(Hero hero, SkillId skill) => hero.Specialty is { Kind: SpecialtyKind.Skill } specialty && specialty.Target == skill.Value;
 
     /// <summary>
     /// A flat skill specialty's amount (ADR-093, ADR-107): <c>skill pathfinding.logistics 10</c> is +10 % movement even without the skill,
     /// <c>skill magic.necropolis.attunement 5</c> +5 Necromancy points with the skill; 0 for any other hero.
     /// </summary>
-    public static int FlatSpecialty(Hero hero, string skill) => IsSpecialty(hero, skill) ? hero.Specialty!.Amount : 0;
+    public static int FlatSpecialty(Hero hero, SkillId skill) => IsSpecialty(hero, skill) ? hero.Specialty!.Amount : 0;
 
     /// <summary>
     /// A Tactics specialist's extra deployment columns (proposal, ADR-114): +1, +2 from hero level 10; only with the skill (no deployment
@@ -328,24 +329,24 @@ public sealed class HeroSkills
 {
     public const int MaxGroups = 6;
 
-    private readonly Dictionary<string, SkillLevel> _levels = new(StringComparer.Ordinal);
+    private readonly Dictionary<SkillId, SkillLevel> _levels = [];
 
-    public IReadOnlyDictionary<string, SkillLevel> Levels => _levels;
+    public IReadOnlyDictionary<SkillId, SkillLevel> Levels => _levels;
 
-    public SkillLevel Level(string skill) => _levels.GetValueOrDefault(BuiltInSkills.Resolve(skill));
+    public SkillLevel Level(SkillId skill) => _levels.GetValueOrDefault(BuiltInSkills.Resolve(skill));
 
     /// <summary>Groups with at least one learned skill.</summary>
     public IEnumerable<string> Groups => _levels.Keys.Select(id => BuiltInSkills.Get(id).Group).Distinct();
 
     /// <summary>One more level is allowed: below the skill's maximum, and its group is learned or a group slot is free.</summary>
-    public bool CanRaise(string skill)
+    public bool CanRaise(SkillId skill)
     {
         var definition = BuiltInSkills.Get(skill);
         return Level(skill) < definition.MaxLevel && (Groups.Contains(definition.Group) || Groups.Count() < MaxGroups);
     }
 
     /// <summary>Sets a level directly (map data, editor, roster); checks the maximum and the group limit.</summary>
-    internal void Set(string skill, SkillLevel level)
+    internal void Set(SkillId skill, SkillLevel level)
     {
         skill = BuiltInSkills.Resolve(skill);
         var definition = BuiltInSkills.Get(skill);
@@ -372,7 +373,7 @@ public sealed class HeroSkills
     /// Raises the skill to <paramref name="level"/> when that is higher and the skill may be raised (<see cref="CanRaise"/>): what a map event and
     /// a Pandora's Box give. False, and nothing changes, otherwise.
     /// </summary>
-    internal bool TryRaiseTo(string skill, SkillLevel level)
+    internal bool TryRaiseTo(SkillId skill, SkillLevel level)
     {
         if (Level(skill) >= level || !CanRaise(skill))
         {
@@ -383,7 +384,7 @@ public sealed class HeroSkills
         return true;
     }
 
-    internal void Raise(string skill)
+    internal void Raise(SkillId skill)
     {
         skill = BuiltInSkills.Resolve(skill);
         if (!CanRaise(skill))
@@ -395,7 +396,7 @@ public sealed class HeroSkills
     }
 
     /// <summary>Takes over these levels; ids from before the rework are read as their successors (<see cref="BuiltInSkills.Migrate"/>).</summary>
-    internal void ReplaceWith(IReadOnlyDictionary<string, SkillLevel> levels)
+    internal void ReplaceWith(IReadOnlyDictionary<SkillId, SkillLevel> levels)
     {
         _levels.Clear();
         foreach (var (skill, level) in BuiltInSkills.Migrate(levels))
@@ -404,5 +405,5 @@ public sealed class HeroSkills
         }
     }
 
-    public override string ToString() => string.Join(",", _levels.OrderBy(l => l.Key, StringComparer.Ordinal).Select(l => $"{l.Key}={l.Value}"));
+    public override string ToString() => string.Join(",", _levels.OrderBy(l => l.Key).Select(l => $"{l.Key}={l.Value}"));
 }

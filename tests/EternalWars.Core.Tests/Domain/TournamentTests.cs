@@ -732,7 +732,7 @@ public class TournamentTests
         var monster = Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 1, 8);
         (monster.Creature, monster.Count, monster.Disposition) = (BuiltInCreatures.Troll, 50, GuardDisposition.Savage);
         var session = Start(state);
-        string Offer() => TavernRules.Offers(state, Blue, town)[0].Id;
+        HeroTypeId Offer() => TavernRules.Offers(state, Blue, town)[0].Id;
 
         Assert.Contains("A tournament allows one hero a player", session.Execute(new HireHeroCommand(Blue, town.Id, Offer())).Error!, StringComparison.Ordinal);
 

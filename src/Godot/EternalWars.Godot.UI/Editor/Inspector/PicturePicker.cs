@@ -30,13 +30,13 @@ internal static class PickerItems
     /// <summary>The creatures by town and tier (<paramref name="where"/> narrows them).</summary>
     public static List<PickerItem> Creatures(GameState scenario, Func<CreatureDefinition, bool>? where = null) =>
     [
-        .. scenario.Creatures.All.Where(c => where?.Invoke(c) ?? true).OrderBy(c => c.Town ?? "~").ThenBy(c => c.Tier)
-            .Select(c => PickerItem.Of(c.Id.Value, $"{c.Name} (T{c.Tier})", Capital(c.Town ?? "neutral"))),
+        .. scenario.Creatures.All.Where(c => where?.Invoke(c) ?? true).OrderBy(c => c.Town?.Value ?? "~").ThenBy(c => c.Tier)
+            .Select(c => PickerItem.Of(c.Id.Value, $"{c.Name} (T{c.Tier})", Capital(c.Town?.Value ?? "neutral"))),
     ];
 
     /// <summary>The roster's heroes by town.</summary>
     public static List<PickerItem> Heroes(GameState scenario) =>
-        [.. scenario.HeroRoster.All.OrderBy(h => h.Town).ThenBy(h => h.Name).Select(h => PickerItem.Of(h.Id, h.Name, $"{Capital(h.Town)}, {h.Class}"))];
+        [.. scenario.HeroRoster.All.OrderBy(h => h.Town.Value).ThenBy(h => h.Name).Select(h => PickerItem.Of(h.Id.Value, h.Name, $"{Capital(h.Town.Value)}, {h.Class}"))];
 
     /// <summary>The artifacts by slot, else by tier.</summary>
     public static List<PickerItem> Artifacts(GameState scenario, bool bySlot = false) =>
@@ -48,7 +48,7 @@ internal static class PickerItems
     /// <summary><paramref name="spells"/> by level and school.</summary>
     public static List<PickerItem> Spells(IEnumerable<SpellDefinition> spells) =>
     [
-        .. spells.OrderBy(s => s.Level).ThenBy(s => s.School).ThenBy(s => s.Name).Select(s =>
+        .. spells.OrderBy(s => s.Level).ThenBy(s => s.School.Value).ThenBy(s => s.Name).Select(s =>
             SpellIcons.Get(s.Id, PickerItem.PictureSize) is { } icon
                 ? new PickerItem(s.Id.Value, s.Name, $"Level {s.Level}, {s.School}", icon)
                 : PickerItem.Of(s.Id.Value, s.Name, $"Level {s.Level}, {s.School}")),
@@ -56,7 +56,7 @@ internal static class PickerItems
 
     /// <summary>The secondary skills by group.</summary>
     public static List<PickerItem> Skills() =>
-        [.. BuiltInSkills.All.OrderBy(s => s.Group).ThenBy(s => s.Name).Select(s => PickerItem.Of(s.Id, s.Name, Capital(BuiltInSkills.GetGroup(s.Group).Name)))];
+        [.. BuiltInSkills.All.OrderBy(s => s.Group).ThenBy(s => s.Name).Select(s => PickerItem.Of(s.Id.Value, s.Name, Capital(BuiltInSkills.GetGroup(s.Group).Name)))];
 
     public static string Capital(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 }

@@ -30,7 +30,7 @@ internal sealed class TownInspector : InspectorSection<Town>
         }
 
         var shown = towns.All(t => t.IsRandom) ? "Shown as" : "Faction";
-        var type = form.Choice(row, shown, BuiltInMapObjects.PlayableTowns.Select(t => (t, t)), ObjectProperties.TownFaction, towns);
+        var type = form.Choice(row, shown, BuiltInMapObjects.PlayableTowns.Select(t => (t.Value, t)), ObjectProperties.TownFaction, towns);
         for (var i = 0; i < type.Items.Count; i++)
         {
             if (type.Items[i].Text != InspectorForm.Differs && Heraldry.Crest(type.Items[i].Value, UiIcons.ButtonSize) is { } crest)

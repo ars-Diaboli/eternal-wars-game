@@ -164,7 +164,7 @@ public partial class TownScene3D : Node3D
     /// </summary>
     public bool Open(MapObjectId town)
     {
-        if (_session.State.FindObject(town) is not Town shown || !HasLayout(shown.TownType))
+        if (_session.State.FindObject(town) is not Town shown || !HasLayout(shown.TownType.Value))
         {
             Close();
             return false;
@@ -173,9 +173,9 @@ public partial class TownScene3D : Node3D
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var wasOpen = IsOpen;
         var another = _town != town; // opened from the map, or switched to with [ or ] (another type's layout loads then)
-        if (_layout?.Type != shown.TownType)
+        if (_layout?.Type != shown.TownType.Value)
         {
-            Load(shown.TownType);
+            Load(shown.TownType.Value);
         }
 
         var layout = _layout!;
@@ -229,7 +229,7 @@ public partial class TownScene3D : Node3D
     {
         if (!IsOpen && _session.State.FindObject(town) is Town prepared)
         {
-            _loads.Prepare(prepared.TownType, town, _layout?.Type);
+            _loads.Prepare(prepared.TownType.Value, town, _layout?.Type);
         }
     }
 
@@ -507,7 +507,7 @@ public partial class TownScene3D : Node3D
             if (layout.Plot(info.Id) is { } plot)
             {
                 var tier = info.Line is { } line ? _session.State.Creatures.Get(line).Tier : (int?)null;
-                plot.Show(info, catalog.KindOf(info.Building), tier, town.TownType);
+                plot.Show(info, catalog.KindOf(info.Building), tier, town.TownType.Value);
             }
         }
 
@@ -552,7 +552,7 @@ public partial class TownScene3D : Node3D
         var missing = TownOverview.PlotsOf(_session.State, town).Select(p => TownOverview.PlotNode(p.Id)).Where(n => !layout.Plots.ContainsKey(n)).ToList();
         if (missing.Count > 0)
         {
-            GD.PushError($"{LayoutPath(town.TownType)} has no plot for: {string.Join(", ", missing)}");
+            GD.PushError($"{LayoutPath(town.TownType.Value)} has no plot for: {string.Join(", ", missing)}");
         }
     }
 }

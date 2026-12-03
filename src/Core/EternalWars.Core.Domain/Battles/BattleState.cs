@@ -247,7 +247,7 @@ public sealed class BattleState
         MapPosition location,
         bool isAmbush,
         GameRandom random,
-        IReadOnlyCollection<string>? nativeTowns = null)
+        IReadOnlyCollection<TownTypeId>? nativeTowns = null)
     {
         Attacker = attacker;
         Defender = defender;
@@ -293,7 +293,7 @@ public sealed class BattleState
     public const int NativeSpeed = 1;
 
     /// <summary>The towns whose creatures are at home on <see cref="Terrain"/> (the terrain's native towns).</summary>
-    public IReadOnlyCollection<string> NativeTowns { get; }
+    public IReadOnlyCollection<Common.TownTypeId> NativeTowns { get; }
 
     /// <summary>Whether the unit fights on its native terrain; neutral creatures and war machines never do.</summary>
     public bool IsNative(BattleUnit unit) => !unit.IsMachine && unit.Creature.Town is { } town && NativeTowns.Contains(town);

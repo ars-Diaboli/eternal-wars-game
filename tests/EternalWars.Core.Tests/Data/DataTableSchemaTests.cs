@@ -30,7 +30,7 @@ public class DataTableSchemaTests
 
         // The catalog rejects duplicate ids and upgrades to unknown creatures or across tiers and towns.
         var catalog = new CreatureCatalog(CreatureTable.Parse(text));
-        Assert.All(catalog.All, c => Assert.True(c.Town is null || Towns.Contains(c.Town), $"{c.Id}: unknown town '{c.Town}'"));
+        Assert.All(catalog.All, c => Assert.True(c.Town is not { } town || Towns.Contains(town.Value), $"{c.Id}: unknown town '{c.Town}'"));
         Assert.All(catalog.All.Where(c => c.Town is not null), c => Assert.StartsWith($"{c.Town}.", c.Id.Value, StringComparison.Ordinal));
     }
 
@@ -42,7 +42,7 @@ public class DataTableSchemaTests
 
         // Skills and specialty skills are checked while parsing; preferred creatures against the creature table.
         var catalog = new HeroCatalog(HeroTable.Parse(text));
-        Assert.All(catalog.All, h => Assert.Contains(h.Town, Towns));
+        Assert.All(catalog.All, h => Assert.Contains(h.Town.Value, Towns));
         Assert.Empty(catalog.Check(CreatureCatalog.Default));
     }
 
@@ -54,7 +54,7 @@ public class DataTableSchemaTests
 
         // The catalog rejects level gaps, repeats, unknown requirements and missing dwelling tiers, for the shared list and every town's.
         var catalog = new BuildingCatalog(BuildingTable.Parse(text));
-        Assert.All(catalog.TownTypes, town => Assert.Contains(town, Towns));
+        Assert.All(catalog.TownTypes, town => Assert.Contains(town.Value, Towns));
         string[] referencedByCode =
         [
             BuiltInBuildings.TownHall, BuiltInBuildings.Fort, BuiltInBuildings.Blacksmith, BuiltInBuildings.Marketplace,

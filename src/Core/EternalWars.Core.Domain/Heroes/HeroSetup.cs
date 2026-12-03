@@ -23,7 +23,7 @@ public sealed record HeroSetup
     public int? Knowledge { get; init; }
 
     /// <summary>Replaces the roster's starting skills.</summary>
-    public IReadOnlyDictionary<string, SkillLevel>? Skills { get; init; }
+    public IReadOnlyDictionary<SkillId, SkillLevel>? Skills { get; init; }
 
     public int Morale { get; init; }
 
@@ -48,5 +48,5 @@ public sealed record HeroSetup
     public string? Biography { get; init; }
 
     /// <summary>The roster hero whose portrait it shows.</summary>
-    public string? Portrait { get; init; }
+    public HeroTypeId? Portrait { get; init; }
 }

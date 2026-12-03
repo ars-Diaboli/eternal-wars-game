@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
@@ -32,8 +33,8 @@ public sealed class CarriedHeroService(GameState state, IEventPublisher events)
         var elsewhere = state.Heroes.Concat(state.GarrisonHeroes).Where(h => h.Owner != player.Id).Select(h => h.Definition)
             .Concat(state.ObjectsOf<Prison>().Select(p => p.Hero))
             .Concat(state.RetiredHeroes.Select(h => h.Definition))
-            .OfType<string>()
-            .ToHashSet(StringComparer.Ordinal);
+            .OfType<HeroTypeId>()
+            .ToHashSet();
         var waiting = new List<CarriedHero>();
         var used = new HashSet<Hero>();
         foreach (var hero in carried)

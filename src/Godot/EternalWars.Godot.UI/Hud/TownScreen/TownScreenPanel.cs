@@ -1281,12 +1281,12 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private Label NotBuilt(Town town, BuildingId building) =>
         Note($"{town.Name} has no {TownRules.Buildings(State, town).Get(building, 1).Name.ToLowerInvariant()} yet: build it in the Hall.");
 
-    private static Texture2D? Painting(string townType)
+    private static Texture2D? Painting(TownTypeId townType)
     {
         var path = $"{PaintingFolder}key_{townType}.jpg";
         return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
     }
 
-    private static string Faction(string townType) =>
-        string.Join(' ', townType.Split('-').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+    private static string Faction(TownTypeId townType) =>
+        string.Join(' ', townType.Value.Split('-').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 }

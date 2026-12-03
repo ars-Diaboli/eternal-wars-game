@@ -32,7 +32,7 @@ internal sealed class TownHeaderSection(ITownSectionHost panel) : TownSection(pa
     {
         var state = State;
         Crest.Texture = Heraldry.Crest(town.TownType, Heraldry.TitleSize);
-        Crest.TooltipText = town.TownType;
+        Crest.TooltipText = town.TownType.Value;
         Crest.Visible = Crest.Texture is not null;
         Title.Text = $"{town.Name} ({town.TownType}), {state.CurrentPlayer.Name}   income";
         Income.ClearChildren();

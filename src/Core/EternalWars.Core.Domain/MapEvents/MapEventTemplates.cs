@@ -29,13 +29,13 @@ public static class MapEventTemplates
         var line = state.Creatures.All.Where(c => !state.Creatures.IsUpgrade(c.Id)).OrderBy(c => c.Tier).ThenBy(c => c.Id).FirstOrDefault()?.Id ?? creature;
         var artifact = state.Artifacts.All.OrderBy(a => a.Id).FirstOrDefault()?.Id ?? "artifact";
         var spell = state.Spells.All.OrderBy(s => s.Level).ThenBy(s => s.Id).FirstOrDefault()?.Id ?? "spell";
-        var hero = state.HeroRoster.All.OrderBy(h => h.Id, StringComparer.Ordinal).FirstOrDefault()?.Id ?? "hero";
+        var hero = state.HeroRoster.All.OrderBy(h => h.Id).FirstOrDefault()?.Id ?? "hero";
         var x = variable ?? "x";
         return
         [
             ("Message", new MessageAction("Write the message here.") { Rewards = [new ResourceAction(ResourceType.Gold, new NumberExpr(500))] }),
             ("Question", new QuestionAction("Write the question here?", [new EventAnswer("Yes", []), new EventAnswer("No", [])])),
-            ("Dialogue", new DialogueAction([new DialogueLine(hero, "The first line."), new DialogueLine("", "The narrator's line.")])),
+            ("Dialogue", new DialogueAction([new DialogueLine(hero.Value, "The first line."), new DialogueLine("", "The narrator's line.")])),
             ("End the game", new EndGameAction(Won: true) { Text = "The goal is reached." }),
             ("If", new IfAction(new PlayerIsHumanCondition(), [])),
             ("Repeat", new RepeatAction(new NumberExpr(2), [])),

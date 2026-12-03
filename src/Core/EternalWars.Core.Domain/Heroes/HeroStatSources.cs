@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Common;
 
 namespace EternalWars.Core.Domain.Heroes;
 
@@ -190,7 +191,7 @@ public static class HeroStatSources
         : state.Spells.TryGet(source, out var spell) ? spell.Name
         : source;
 
-    private static string SkillName(string skill) => BuiltInSkills.Get(skill).Name;
+    private static string SkillName(SkillId skill) => BuiltInSkills.Get(skill).Name;
 
     /// <summary>Lines of the same source as one, in the order each source first comes.</summary>
     private static IEnumerable<StatSource> Merge(IEnumerable<StatSource> lines) =>

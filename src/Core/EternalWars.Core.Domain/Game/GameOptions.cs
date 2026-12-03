@@ -81,7 +81,7 @@ public sealed record GameOptions(
     /// The faction each player chose at setup, by player number (ADR-126): its random towns become that town type and its hero placeholders heroes
     /// of it. A player not listed (or with an unknown town id) gets a faction drawn when the game starts. Null = nobody chose.
     /// </summary>
-    public IReadOnlyDictionary<int, string>? StartTowns { get; init; }
+    public IReadOnlyDictionary<int, Common.TownTypeId>? StartTowns { get; init; }
 
     /// <summary>
     /// The colour each player chose at setup, by player number (ADR-225): 0 … <see cref="Players.Player.ColourCount"/> − 1 (<see cref="Players.Player.Colour"/>).

@@ -207,10 +207,10 @@ public enum CompareOp
 public sealed record CompareCondition(EventExpr Left, CompareOp Op, EventExpr Right) : EventCondition;
 
 /// <summary>The hero is the roster hero <see cref="Hero"/>.</summary>
-public sealed record HeroIsCondition(string Hero) : EventCondition;
+public sealed record HeroIsCondition(Common.HeroTypeId Hero) : EventCondition;
 
 /// <summary>The hero's class, and its town when <see cref="Town"/> is set (HoMM3's hero classes).</summary>
-public sealed record HeroClassCondition(HeroClass Class, string? Town = null) : EventCondition;
+public sealed record HeroClassCondition(HeroClass Class, Common.TownTypeId? Town = null) : EventCondition;
 
 /// <summary>The player is slot <see cref="Player"/> (0-based).</summary>
 public sealed record PlayerIsCondition(int Player) : EventCondition;
@@ -219,7 +219,7 @@ public sealed record PlayerIsCondition(int Player) : EventCondition;
 public sealed record PlayerIsHumanCondition : EventCondition;
 
 /// <summary>The player's starting faction (HotA's starting town) is <see cref="Town"/>.</summary>
-public sealed record FactionCondition(string Town) : EventCondition;
+public sealed record FactionCondition(Common.TownTypeId Town) : EventCondition;
 
 /// <summary>The player is on team <see cref="Team"/>.</summary>
 public sealed record TeamCondition(int Team) : EventCondition;
@@ -331,7 +331,7 @@ public sealed record ExperienceAction(EventExpr Amount) : EventAction;
 public sealed record PrimaryStatAction(PrimaryStat Stat, EventExpr Amount) : EventAction;
 
 /// <summary>Raises a secondary skill of the hero to at least <see cref="Level"/>, up to Master, while its group has a free slot (EVT-4 a).</summary>
-public sealed record SkillAction(string Skill, SkillLevel Level) : EventAction;
+public sealed record SkillAction(Common.SkillId Skill, SkillLevel Level) : EventAction;
 
 /// <summary>Gives an artifact to the hero's backpack, or takes one it wears or carries.</summary>
 public sealed record ArtifactAction(Common.ArtifactId Artifact, bool Take = false) : EventAction;
@@ -379,7 +379,7 @@ public sealed record RevealAction(int X, int Y, int Level, int Radius) : EventAc
 /// The roster hero <see cref="Hero"/> joins the player like a freed prisoner (EVT-4 c), at <see cref="Experience"/>, at (X, Y, Level) or, when that
 /// is left out, next to the event's hero or at the town's entrance. Nothing happens when the hero is in play or the player is at its hero limit.
 /// </summary>
-public sealed record GiveHeroAction(string Hero) : EventAction
+public sealed record GiveHeroAction(Common.HeroTypeId Hero) : EventAction
 {
     public int Experience { get; init; }
 

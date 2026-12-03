@@ -22,10 +22,10 @@ public static class MagicRules
     public static Economy.ResourceSet SpellBookCost { get; } = new(Gold: SpellBookGold);
 
     /// <summary>The Magic skill of a spell's school (<c>magic.haven.spells</c>).</summary>
-    public static string MagicSkill(string school) => $"{BuiltInSkills.SchoolGroup(school)}.spells";
+    public static SkillId MagicSkill(TownTypeId school) => $"{BuiltInSkills.SchoolGroup(school)}.spells";
 
     /// <summary>The Mastery skill of a spell's school (<c>magic.haven.mastery</c>).</summary>
-    public static string MasterySkill(string school) => $"{BuiltInSkills.SchoolGroup(school)}.mastery";
+    public static SkillId MasterySkill(TownTypeId school) => $"{BuiltInSkills.SchoolGroup(school)}.mastery";
 
     /// <summary>Whether the hero's school skill is high enough for the spell: Basic Magic allows level 1, Master level 4 (ADR-071).</summary>
     public static bool CanLearn(Hero hero, SpellDefinition spell) =>
@@ -47,7 +47,7 @@ public static class MagicRules
     /// Why the spells a map fixes for a town's guild (<see cref="Town.FixedGuildSpells"/>, map v30) are wrong, or null: each must be a known spell of
     /// the town's school, of a level the guild has, listed once, and no level may list more than the guild offers there (3 / 3 / 2 / 2).
     /// </summary>
-    public static string? GuildSpellsProblem(SpellCatalog spells, string townType, IReadOnlyList<Common.SpellId> fixedSpells)
+    public static string? GuildSpellsProblem(SpellCatalog spells, TownTypeId townType, IReadOnlyList<Common.SpellId> fixedSpells)
     {
         foreach (var id in fixedSpells)
         {
@@ -117,15 +117,15 @@ public static class MagicRules
             .Concat(SchoolBuildings(town).SelectMany(school => SchoolSpells(state, town, school).Take(town.Level(BuiltInBuildings.MageGuild))));
 
     /// <summary>The schools of the town's built spell buildings (ADR-072), in id order.</summary>
-    public static IEnumerable<string> SchoolBuildings(Town town) =>
-        town.Buildings.Where(b => b.Value > 0).Select(b => BuiltInBuildings.SchoolOf(b.Key)).OfType<string>().Order(StringComparer.Ordinal);
+    public static IEnumerable<TownTypeId> SchoolBuildings(Town town) =>
+        town.Buildings.Where(b => b.Value > 0).Select(b => BuiltInBuildings.SchoolOf(b.Key)).OfType<TownTypeId>().Order();
 
     /// <summary>
     /// The spells a spell building of <paramref name="school"/> adds in this town (ADR-072, MAG-12): one of the school's spells for each spell
     /// level 1 to 4, in level order; a guild of level L teaches the first L. They are drawn at game start from the game's random source like the
     /// guild's (<see cref="TownCalendar.DrawGuilds"/>; the map does not fix them). A level without spells of the school is skipped; empty before the game starts.
     /// </summary>
-    public static IReadOnlyList<Common.SpellId> SchoolSpells(GameState state, Town town, string school) =>
+    public static IReadOnlyList<Common.SpellId> SchoolSpells(GameState state, Town town, TownTypeId school) =>
         town.SchoolSpells.GetValueOrDefault(school) ?? [];
 
     /// <summary>Why the visiting hero cannot buy a spell book here, or null: it needs a mage guild, an own hero without a book, and 500 gold.</summary>

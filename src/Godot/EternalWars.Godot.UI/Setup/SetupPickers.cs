@@ -159,7 +159,7 @@ public partial class CrestPicker : Button
     public event Action? Changed;
 
     /// <summary>The towns offered, in their order (the map's factions for the player, ADR-257); Random draws among them.</summary>
-    public IReadOnlyList<string> Towns { get; init; } = BuiltInMapObjects.PlayableTowns;
+    public IReadOnlyList<string> Towns { get; init; } = [.. BuiltInMapObjects.PlayableTowns.Select(t => t.Value)];
 
     /// <summary>The chosen town type (<see cref="BuiltInMapObjects.PlayableTowns"/>); null is Random.</summary>
     public string? Town
@@ -168,7 +168,7 @@ public partial class CrestPicker : Button
         set
         {
             _town = value;
-            var crest = Heraldry.Crest(value, RowCrest);
+            var crest = value is null ? null : Heraldry.Crest(value, RowCrest);
             Icon = crest;
             Text = crest is not null ? "" : value is null ? "?" : NameOf(value);
             var name = value is null ? "Random" : NameOf(value);
@@ -269,8 +269,8 @@ public partial class HeroPicker : Button
     /// <summary>The chosen hero's id; null is Random. An id not offered shows Random.</summary>
     public string? HeroId
     {
-        get => _hero?.Id;
-        set => Show(_heroes.FirstOrDefault(h => h.Id == value));
+        get => _hero?.Id.Value;
+        set => Show(_heroes.FirstOrDefault(h => h.Id.Value == value));
     }
 
     /// <summary>The chosen hero in words: "Nymara (mage)", or "random hero".</summary>

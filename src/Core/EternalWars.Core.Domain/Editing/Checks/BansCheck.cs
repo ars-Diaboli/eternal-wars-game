@@ -23,8 +23,8 @@ internal sealed class BansCheck : IMapCheck
 
         foreach (var (kind, ids, known) in new (string, IReadOnlyList<string>, Func<string, bool>)[]
                  {
-                     ("hero", bans.Heroes, scenario.HeroRoster.Contains), ("artifact", bans.Artifacts, id => scenario.Artifacts.Contains(id)),
-                     ("spell", bans.Spells, id => scenario.Spells.TryGet(id, out _)), ("skill", bans.Skills, Heroes.BuiltInSkills.Contains),
+                     ("hero", bans.Heroes, id => scenario.HeroRoster.Contains(id)), ("artifact", bans.Artifacts, id => scenario.Artifacts.Contains(id)),
+                     ("spell", bans.Spells, id => scenario.Spells.TryGet(id, out _)), ("skill", bans.Skills, id => Heroes.BuiltInSkills.Contains(id)),
                  })
         {
             foreach (var id in ids.Where(i => !known(i)))
@@ -65,7 +65,7 @@ internal sealed class BansCheck : IMapCheck
                 Prison { Hero: { } prisoner } when bans.BansHero(prisoner) => $"holds the banned hero '{prisoner}'",
                 ArtifactPickup { Artifact: { } artifact } when bans.BansArtifact(artifact) => $"is the banned artifact '{artifact}'",
                 Shrine { Spell: { } spell } when bans.BansSpell(spell) => $"teaches the banned spell '{spell}'",
-                WitchHut hut when hut.Skills.FirstOrDefault(bans.BansSkill) is { } skill => $"teaches the banned skill '{skill}'",
+                WitchHut hut when hut.Skills.Where(bans.BansSkill).Select(s => (Common.SkillId?)s).FirstOrDefault() is { } skill => $"teaches the banned skill '{skill}'",
                 Town town when town.FixedGuildSpells.Where(bans.BansSpell).Select(s => (Common.SpellId?)s).FirstOrDefault() is { } spell => $"has the banned spell '{spell}' fixed in its guild",
                 PandorasBox box when box.Contents.Artifacts.Where(bans.BansArtifact).Select(a => (Common.ArtifactId?)a).FirstOrDefault() is { } artifact => $"holds the banned artifact '{artifact}'",
                 _ => null,

@@ -49,7 +49,7 @@ public sealed record StartAnalysis(
     IReadOnlyDictionary<ResourceType, int> MinesWithin3);
 
 /// <summary>Where a player begins (<see cref="MapAnalysis.Starts"/>), and the town whose faction's terrain its scout is at home on (null: none).</summary>
-public sealed record MapStart(PlayerId Player, MapPosition Tile, string? Town);
+public sealed record MapStart(PlayerId Player, MapPosition Tile, TownTypeId? Town);
 
 /// <summary>The starts' numbers, and a warning for each number where a start is far from the others.</summary>
 public sealed record FairnessAnalysis(IReadOnlyList<StartAnalysis> Starts, IReadOnlyList<string> Warnings);
@@ -160,7 +160,7 @@ public sealed class MapAnalysis(GameState state)
     /// The days from <paramref name="from"/> to every tile for a scout of <paramref name="player"/> at home on the terrain of
     /// <paramref name="town"/>'s faction (none: at home nowhere), fog ignored.
     /// </summary>
-    public ReachMap Reach(MapPosition from, PlayerId player, string? town = null)
+    public ReachMap Reach(MapPosition from, PlayerId player, TownTypeId? town = null)
     {
         if (!state.Map.Contains(from))
         {
@@ -236,7 +236,7 @@ public sealed class MapAnalysis(GameState state)
         return starts;
     }
 
-    private StartAnalysis Measure(PlayerId player, MapPosition start, string? town)
+    private StartAnalysis Measure(PlayerId player, MapPosition start, TownTypeId? town)
     {
         var reach = Reach(start, player, town);
         bool Guards(MapObject o) => o is not MapGarrison garrison || !garrison.LetsThrough(state, player); // its own and allies' let it through

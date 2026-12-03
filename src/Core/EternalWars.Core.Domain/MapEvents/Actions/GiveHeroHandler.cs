@@ -41,7 +41,7 @@ internal sealed class GiveHeroHandler : MapEventActionHandler<GiveHeroAction>
         context.Events.Publish(new MapEventHeroGiven(joined.Id, owner, give.Hero, joined.Level));
     }
 
-    private static bool InPlay(GameState state, string definition) =>
+    private static bool InPlay(GameState state, Common.HeroTypeId definition) =>
         state.Heroes.Concat(state.GarrisonHeroes).Concat(state.RetiredHeroes).Any(h => h.Definition == definition)
         || state.ObjectsOf<Objects.Prison>().Any(p => p.Hero == definition);
 

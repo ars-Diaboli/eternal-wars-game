@@ -92,7 +92,7 @@ public static class SettlementPlacer
     private static void NeutralTowns(GeneratedMap map, TemplateZone spec, int zone, List<MapPosition> tiles, List<MapPosition> visits, GameRandom random, CreatureCatalog creatures)
     {
         var count = spec.NeutralTowns.Min + random.Next(spec.NeutralTowns.Max - spec.NeutralTowns.Min + 1);
-        var types = spec.TownTypes is { Count: > 0 } list ? list : BuiltInMapObjects.PlayableTowns;
+        IReadOnlyList<TownTypeId> types = spec.TownTypes is { Count: > 0 } list ? [.. list.Select(t => new TownTypeId(t))] : BuiltInMapObjects.PlayableTowns;
         for (var i = 0; i < count; i++)
         {
             var definition = map.Definition(BuiltInMapObjects.TownId(types[random.Next(types.Count)]));

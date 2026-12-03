@@ -346,7 +346,7 @@ public sealed class HeroArtifactsChangedTests
     [Fact]
     public void AHeroCreatedWithArtifacts_HasItsBonusAtOnce_AndItsGamesOwnTownOnceTakenIn()
     {
-        var roster = HeroCatalog.Default.Standard.First(h => h.Town is not null);
+        var roster = HeroCatalog.Default.Standard.First(h => h.Town.Value.Length > 0);
         var hero = Hero.Create(new HeroId(7), Blue, new MapPosition(1, 0), null, roster, new HeroSetup { Artifacts = ["centaurs-ax"] }, ArtifactCatalog.Default);
 
         Assert.Equal(hero.Attack + 2, hero.TotalAttack);
@@ -368,7 +368,7 @@ public sealed class HeroArtifactsChangedTests
         hero.PreferredCreature = "necropolis.skeleton";
         Assert.Equal("necropolis", hero.Bonus.HomeTown);
 
-        var roster = state.HeroRoster.Standard.First(h => h.Town is not null && h.Town != "necropolis");
+        var roster = state.HeroRoster.Standard.First(h => h.Town.Value.Length > 0 && h.Town != "necropolis");
         hero.Definition = roster.Id;
         Assert.Equal(roster.Town, hero.Bonus.HomeTown);
     }

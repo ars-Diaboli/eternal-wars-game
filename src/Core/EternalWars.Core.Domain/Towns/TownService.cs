@@ -183,7 +183,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         visits.SetGovernor(town, null);
     }
 
-    internal void HireHero(PlayerId player, MapObjectId townId, string heroId)
+    internal void HireHero(PlayerId player, MapObjectId townId, HeroTypeId heroId)
     {
         var town = OwnTown(state, player, townId);
         Refuse(TavernRules.CheckHire(state, town, heroId));

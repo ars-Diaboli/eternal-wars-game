@@ -49,13 +49,13 @@ public class PandorasBoxRewardTests
     [Fact]
     public void ASkill_IsRaisedOnlyUpwards_AndOnlyWhenTheHeroHasRoomForIt_AsAMapEventRaisesIt()
     {
-        var (raised, _) = OpenBox(new BoxContents { Skills = new Dictionary<string, SkillLevel> { [BuiltInSkills.Logistics] = SkillLevel.Advanced } });
+        var (raised, _) = OpenBox(new BoxContents { Skills = new Dictionary<SkillId, SkillLevel> { [BuiltInSkills.Logistics] = SkillLevel.Advanced } });
         var (cellRaised, _) = RunEvent(new SkillAction(BuiltInSkills.Logistics, SkillLevel.Advanced));
         Assert.Equal(SkillLevel.Advanced, raised.Skills.Level(BuiltInSkills.Logistics));
         Assert.Equal(cellRaised.Skills.Level(BuiltInSkills.Logistics), raised.Skills.Level(BuiltInSkills.Logistics));
 
         void Expert(Hero hero) => hero.Skills.Set(BuiltInSkills.Logistics, SkillLevel.Expert);
-        var (kept, _) = OpenBox(new BoxContents { Skills = new Dictionary<string, SkillLevel> { [BuiltInSkills.Logistics] = SkillLevel.Basic } }, Expert);
+        var (kept, _) = OpenBox(new BoxContents { Skills = new Dictionary<SkillId, SkillLevel> { [BuiltInSkills.Logistics] = SkillLevel.Basic } }, Expert);
         var (cellKept, _) = RunEvent(new SkillAction(BuiltInSkills.Logistics, SkillLevel.Basic), Expert);
         Assert.Equal(SkillLevel.Expert, kept.Skills.Level(BuiltInSkills.Logistics));
         Assert.Equal(cellKept.Skills.Level(BuiltInSkills.Logistics), kept.Skills.Level(BuiltInSkills.Logistics));
@@ -68,7 +68,7 @@ public class PandorasBoxRewardTests
             }
         }
 
-        var (full, _) = OpenBox(new BoxContents { Skills = new Dictionary<string, SkillLevel> { [BuiltInSkills.Logistics] = SkillLevel.Basic } }, Full);
+        var (full, _) = OpenBox(new BoxContents { Skills = new Dictionary<SkillId, SkillLevel> { [BuiltInSkills.Logistics] = SkillLevel.Basic } }, Full);
         var (cellFull, _) = RunEvent(new SkillAction(BuiltInSkills.Logistics, SkillLevel.Basic), Full);
         Assert.Equal(SkillLevel.None, full.Skills.Level(BuiltInSkills.Logistics));
         Assert.Equal(cellFull.Skills.Level(BuiltInSkills.Logistics), full.Skills.Level(BuiltInSkills.Logistics));

@@ -70,17 +70,17 @@ public class HeroProgressionTests
         var orc = Hero.Create(A, Blue, default, null, HeroCatalog.Default.Get("stronghold.grukk"));
         var human = Hero.Create(A, Blue, default, null, HeroCatalog.Default.Get("haven.aldric"));
         var random = new GameRandom(5);
-        var orcOffers = new HashSet<string>();
-        var humanOffers = new HashSet<string>();
+        var orcOffers = new HashSet<SkillId>();
+        var humanOffers = new HashSet<SkillId>();
         for (var i = 0; i < 300; i++)
         {
             orcOffers.UnionWith(SkillOffers.Generate(orc, TownIds.Stronghold, random));
             humanOffers.UnionWith(SkillOffers.Generate(human, TownIds.Haven, random));
         }
 
-        Assert.Contains(orcOffers, o => o.StartsWith("rage.", StringComparison.Ordinal));
-        Assert.DoesNotContain(orcOffers, o => o.StartsWith("adrenaline.", StringComparison.Ordinal) || o.StartsWith("magic.stronghold", StringComparison.Ordinal));
-        Assert.DoesNotContain(humanOffers, o => o.StartsWith("rage.", StringComparison.Ordinal) || o.StartsWith("adrenaline.", StringComparison.Ordinal));
+        Assert.Contains(orcOffers, o => o.Value.StartsWith("rage.", StringComparison.Ordinal));
+        Assert.DoesNotContain(orcOffers, o => o.Value.StartsWith("adrenaline.", StringComparison.Ordinal) || o.Value.StartsWith("magic.stronghold", StringComparison.Ordinal));
+        Assert.DoesNotContain(humanOffers, o => o.Value.StartsWith("rage.", StringComparison.Ordinal) || o.Value.StartsWith("adrenaline.", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public class HeroProgressionTests
             var offers = SkillOffers.Generate(mage, TownIds.Haven, random);
             Assert.Equal(SkillOffers.OfferCount, offers.Distinct().Count());
             Assert.All(offers, o => Assert.True(mage.Skills.CanRaise(o)));
-            withRival += offers.Any(o => o.StartsWith("magic.necropolis", StringComparison.Ordinal)) ? 1 : 0; // Haven's arch-rival
+            withRival += offers.Any(o => o.Value.StartsWith("magic.necropolis", StringComparison.Ordinal)) ? 1 : 0; // Haven's arch-rival
         }
 
         Assert.InRange(100.0 * withRival / levelUps, 3.5, 6.5);

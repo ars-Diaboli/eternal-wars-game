@@ -66,8 +66,8 @@ public class MapContentTests
     {
         var editor = Editor();
         Assert.Equal(EditResult.Ok, editor.Players.SetFactions(Blue, [TownIds.Inferno, TownIds.Haven, TownIds.Haven]));
-        Assert.Equal(BuiltInMapObjects.PlayableTowns.Where(t => t is TownIds.Haven or TownIds.Inferno), editor.Scenario.GetPlayer(Blue).Factions);
-        Assert.Equal([TownIds.Haven, TownIds.Inferno], RoundTrip(editor.Scenario).GetPlayer(Blue).Factions!.Order(StringComparer.Ordinal));
+        Assert.Equal(BuiltInMapObjects.PlayableTowns.Where(t => t.Value is TownIds.Haven or TownIds.Inferno), editor.Scenario.GetPlayer(Blue).Factions);
+        Assert.Equal([TownIds.Haven, TownIds.Inferno], RoundTrip(editor.Scenario).GetPlayer(Blue).Factions!.Order());
 
         Assert.Equal(EditResult.InvalidValue, editor.Players.SetFactions(Blue, []));
         Assert.Equal(EditResult.InvalidValue, editor.Players.SetFactions(Blue, ["atlantis"]));
@@ -83,20 +83,20 @@ public class MapContentTests
     {
         foreach (var seed in new ulong[] { 1, 2, 3, 4, 5 })
         {
-            var state = Create(GameOptions.Default with { Seed = seed, StartTowns = new Dictionary<int, string> { [0] = TownIds.Haven } }, WideMap);
+            var state = Create(GameOptions.Default with { Seed = seed, StartTowns = new Dictionary<int, TownTypeId> { [0] = TownIds.Haven } }, WideMap);
             state.Setup.SetFactions(Blue, [TownIds.Inferno, TownIds.Necropolis]);
             var town = AddTown(state, TownIds.Haven, 2, 2, Blue);
             town.IsRandom = true;
             Start(state);
 
-            Assert.Contains(((Town)state.FindObject(town.Id)!).TownType, new[] { TownIds.Inferno, TownIds.Necropolis });
+            Assert.Contains(((Town)state.FindObject(town.Id)!).TownType.Value, new[] { TownIds.Inferno, TownIds.Necropolis });
         }
     }
 
     [Fact]
     public void AChoiceAmongAPlayersFactions_IsTaken()
     {
-        var state = Create(GameOptions.Default with { StartTowns = new Dictionary<int, string> { [0] = TownIds.Necropolis } }, WideMap);
+        var state = Create(GameOptions.Default with { StartTowns = new Dictionary<int, TownTypeId> { [0] = TownIds.Necropolis } }, WideMap);
         state.Setup.SetFactions(Blue, [TownIds.Inferno, TownIds.Necropolis]);
         var town = AddTown(state, TownIds.Haven, 2, 2, Blue);
         town.IsRandom = true;
@@ -272,7 +272,7 @@ public class MapContentTests
         Assert.Equal(EditResult.Ok, editor.Heroes.SetBiography(id, ""));
         Assert.Equal(EditResult.Ok, editor.Heroes.SetPortrait(id, null));
         hero = editor.Scenario.GetHero(id);
-        Assert.Equal((SkillLevel.None, (string?)null, (string?)null), (hero.Skills.Level(BuiltInSkills.Scouting), hero.Biography, hero.Portrait));
+        Assert.Equal((SkillLevel.None, (string?)null, (HeroTypeId?)null), (hero.Skills.Level(BuiltInSkills.Scouting), hero.Biography, hero.Portrait));
     }
 
     [Fact]

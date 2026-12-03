@@ -55,7 +55,7 @@ public class CampaignTests
         Defense = 5,
         SpellPower = 2,
         Knowledge = 3,
-        Skills = new Dictionary<string, SkillLevel> { [BuiltInSkills.Logistics] = SkillLevel.Expert, ["defense.armor"] = SkillLevel.Advanced },
+        Skills = new Dictionary<SkillId, SkillLevel> { [BuiltInSkills.Logistics] = SkillLevel.Expert, ["defense.armor"] = SkillLevel.Advanced },
         SpellBook = true,
         Spells = new Dictionary<SpellId, int> { ["light.bless"] = 2 },
         Artifacts = [],

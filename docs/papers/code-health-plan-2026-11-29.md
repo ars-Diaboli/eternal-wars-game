@@ -446,6 +446,7 @@ Every item keeps the digests, the sim self-test and the generated-map hashes; ch
 - [x] The Sim's usage text from its command table.
   - Done (ADR-467): `SimCommand.Usage`, each command's synopsis from its options and a one-line summary.
 - [ ] Skills, roster heroes and town types as typed ids, and `InfoSheets` as structured lines (already in the roadmap's Code health).
+  - Typed ids done (ADR-468): `SkillId`, `HeroTypeId`, `TownTypeId`. `InfoSheets` waits on the localisation question LOC-1.
 
 ### A guardrail so it does not grow back
 The two earlier reviews broke god classes up, and new ones grew in ten days of feature work. A ratchet keeps the gains:

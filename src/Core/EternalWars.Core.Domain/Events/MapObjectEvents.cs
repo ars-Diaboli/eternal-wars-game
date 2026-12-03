@@ -107,10 +107,10 @@ public sealed record LessonsDrawn(MapObjectId School, HeroId Hero, IReadOnlyList
 
 /// <summary>A hero took a lesson at a University or War Academy: the skill is now at <paramref name="Level"/> (ADR-139).</summary>
 [SeenBy(Audience.Witnesses)]
-public sealed record LessonTaken(MapObjectId School, HeroId Hero, string Skill, Heroes.SkillLevel Level, ResourceSet Price) : IEvent;
+public sealed record LessonTaken(MapObjectId School, HeroId Hero, SkillId Skill, Heroes.SkillLevel Level, ResourceSet Price) : IEvent;
 
 [SeenBy(Audience.Witnesses)]
-public sealed record WitchHutSkillLearned(MapObjectId Hut, HeroId Hero, string Skill, Heroes.SkillLevel Level) : IEvent;
+public sealed record WitchHutSkillLearned(MapObjectId Hut, HeroId Hero, SkillId Skill, Heroes.SkillLevel Level) : IEvent;
 
 /// <summary>A hero visited a Den of Thieves (ADR-079): the front-end shows its player the whole <c>ThievesGuild</c> table.</summary>
 [SeenBy(Audience.Witnesses)]

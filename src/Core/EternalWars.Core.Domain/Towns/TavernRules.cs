@@ -42,24 +42,24 @@ public static class TavernRules
     /// The ring of towns in order (docs/content/lore.md): the Dawn Covenant (Sylvan, Haven, Academy) and the Ashen Court (Dungeon,
     /// Necropolis, Inferno) are its two arcs, and the town across the ring is each town's arch-rival.
     /// </summary>
-    public static IReadOnlyList<string> Ring { get; } =
+    public static IReadOnlyList<TownTypeId> Ring { get; } =
         [TownIds.Sylvan, TownIds.Haven, TownIds.Academy, TownIds.Dungeon, TownIds.Necropolis, TownIds.Inferno];
 
     /// <summary>The towns next to <paramref name="town"/> on the ring; empty for towns without one.</summary>
-    public static IReadOnlyList<string> Adjacent(string town) =>
+    public static IReadOnlyList<TownTypeId> Adjacent(TownTypeId town) =>
         Ring.ToList().IndexOf(town) is var i and >= 0 ? [Ring[(i + 5) % 6], Ring[(i + 1) % 6]] : [];
 
     /// <summary>The town across the ring, or null for towns without one.</summary>
-    public static string? Opposing(string town) => Ring.ToList().IndexOf(town) is var i and >= 0 ? Ring[(i + 3) % 6] : null;
+    public static TownTypeId? Opposing(TownTypeId town) => Ring.ToList().IndexOf(town) is var i and >= 0 ? Ring[(i + 3) % 6] : (TownTypeId?)null;
 
     /// <summary>Whether the town offers by the ring (the six main towns) or by warriors (Stronghold, Swamp Bestiary and any other).</summary>
-    public static bool UsesRing(string town) => Ring.Contains(town);
+    public static bool UsesRing(TownTypeId town) => Ring.Contains(town);
 
     /// <summary>How many ranks a town's pool has: 4 on the ring, 3 otherwise.</summary>
-    public static int RankCount(string town) => UsesRing(town) ? 4 : 3;
+    public static int RankCount(TownTypeId town) => UsesRing(town) ? 4 : 3;
 
     /// <summary>The rank a hero has for a town's tavern (0 is best).</summary>
-    public static int RankOf(string town, HeroDefinition hero)
+    public static int RankOf(TownTypeId town, HeroDefinition hero)
     {
         if (hero.Town == town)
         {
@@ -75,7 +75,7 @@ public static class TavernRules
     }
 
     /// <summary>The rank each slot of the tavern asks for: native + adjacent when basic, two natives + two adjacent with the Brotherhood (ADR-070).</summary>
-    public static IReadOnlyList<int> Slots(string town, int tavernLevel) => tavernLevel >= 2 ? [0, 0, 1, 1] : [0, 1];
+    public static IReadOnlyList<int> Slots(TownTypeId town, int tavernLevel) => tavernLevel >= 2 ? [0, 0, 1, 1] : [0, 1];
 
     /// <summary>
     /// The army a newly hired roster hero brings (ADR-070, MAP-17): one week's growth of its preferred creature (placeholder, ADR-081); none
@@ -85,7 +85,7 @@ public static class TavernRules
         state.Creatures.TryGet(hero.PreferredCreature, out var creature) && creature.WeeklyGrowth > 0 ? new CreatureStack(creature.Id, creature.WeeklyGrowth) : null;
 
     /// <summary>A hero of the player's waiting in its taverns after a retreat or a surrender (ADR-081), by roster id.</summary>
-    public static Hero? Returning(GameState state, PlayerId player, string hero) =>
+    public static Hero? Returning(GameState state, PlayerId player, HeroTypeId hero) =>
         state.RetiredHeroesOf(player).FirstOrDefault(h => h.Definition == hero);
 
     /// <summary>The ranks a slot tries: its own, the later ones, then the earlier ones.</summary>
@@ -97,11 +97,11 @@ public static class TavernRules
     /// seeded from the game seed, the player, the faction and the week, so it needs no stored state and replays exactly (it does not draw from
     /// the game's random numbers).
     /// </summary>
-    public static IReadOnlyList<HeroDefinition> PoolOrder(GameState state, PlayerId player, string town)
+    public static IReadOnlyList<HeroDefinition> PoolOrder(GameState state, PlayerId player, TownTypeId town)
     {
-        var heroes = state.HeroRoster.Standard.OrderBy(h => h.Id, StringComparer.Ordinal).ToList();
+        var heroes = state.HeroRoster.Standard.OrderBy(h => h.Id).ToList();
         var week = (ulong)((state.Date.AbsoluteDay - 1) / GameDate.DaysPerWeek);
-        var faction = town.Aggregate(14695981039346656037UL, (hash, c) => (hash ^ c) * 1099511628211UL); // FNV-1a: stable across runs
+        var faction = town.Value.Aggregate(14695981039346656037UL, (hash, c) => (hash ^ c) * 1099511628211UL); // FNV-1a: stable across runs
         var seed = (state.Options.Seed * 0x9E3779B97F4A7C15UL) ^ ((ulong)(player.Value + 1) * 0xBF58476D1CE4E5B9UL) ^ (week * 0x94D049BB133111EBUL) ^ faction;
         var random = new GameRandom(seed);
         for (var i = heroes.Count - 1; i > 0; i--)
@@ -117,7 +117,7 @@ public static class TavernRules
     /// Whether a tavern may offer the roster hero once it is off the map (a dismissed one, HXS-10): a standard roster hero the map does not ban;
     /// a campaign's own hero never is.
     /// </summary>
-    public static bool OffersAgain(GameState state, string hero)
+    public static bool OffersAgain(GameState state, HeroTypeId hero)
     {
         ArgumentNullException.ThrowIfNull(state);
         return state.HeroRoster.Standard.Any(h => h.Id == hero) && !state.Rules.Bans.BansHero(hero);
@@ -137,8 +137,8 @@ public static class TavernRules
 
         var slots = Slots(town.TownType, level);
         var offers = state.RetiredHeroesOf(player)
-            .Where(h => state.HeroRoster.Contains(h.Definition!))
-            .Select(h => state.HeroRoster.Get(h.Definition!))
+            .Where(h => state.HeroRoster.Contains(h.Definition!.Value))
+            .Select(h => state.HeroRoster.Get(h.Definition!.Value))
             .Take(slots.Count)
             .ToList();
         var taken = Taken(state, player);
@@ -163,13 +163,13 @@ public static class TavernRules
     /// The roster heroes no tavern offers <paramref name="player"/>: every hero on the map, in a garrison or retired. In a tournament
     /// (ADR-366) each player has a pool of its own, so only the player's own heroes (on the map, in a garrison or waiting) are taken.
     /// </summary>
-    public static IReadOnlySet<string> Taken(GameState state, PlayerId? player)
+    public static IReadOnlySet<HeroTypeId> Taken(GameState state, PlayerId? player)
     {
         ArgumentNullException.ThrowIfNull(state);
         var heroes = state.Rules.Tournament && player is { } own
             ? state.Heroes.Concat(state.GarrisonHeroes).Concat(state.RetiredHeroes).Where(h => h.Owner == own)
             : state.Heroes.Concat(state.GarrisonHeroes).Concat(state.RetiredHeroes);
-        return heroes.Select(h => h.Definition).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        return heroes.Select(h => h.Definition).OfType<HeroTypeId>().ToHashSet();
     }
 
     /// <summary>
@@ -191,7 +191,7 @@ public static class TavernRules
     }
 
     /// <summary>Why <paramref name="hero"/> cannot be hired in the town now, or null when it can.</summary>
-    public static string? CheckHire(GameState state, Town town, string hero)
+    public static string? CheckHire(GameState state, Town town, HeroTypeId hero)
     {
         if (town.Level(BuiltInBuildings.Tavern) < 1)
         {

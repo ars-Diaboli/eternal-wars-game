@@ -53,7 +53,7 @@ public partial class WeekEventsPanel : VBoxContainer
         {
             var current = monthly ? r.WeekEvents.Monthly : r.WeekEvents.Weekly;
             IReadOnlyList<string>? next = WeekEventSettings.Factions.Where(f => f == faction ? on : current.Contains(f)).ToList();
-            if (next.Order(StringComparer.Ordinal).SequenceEqual(BuiltInMapObjects.PlayableTowns.Order(StringComparer.Ordinal)))
+            if (next.Order(StringComparer.Ordinal).SequenceEqual(BuiltInMapObjects.PlayableTowns.Select(t => t.Value).Order(StringComparer.Ordinal)))
             {
                 next = null; // the default stays out of the map file
             }

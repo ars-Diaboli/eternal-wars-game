@@ -31,8 +31,8 @@ internal sealed class ZoneInspector(
         form.Heading("Terrains and towns (none ticked: any)");
         var passable = Enum.GetValues<TerrainType>().Where(session.Content.Terrains.IsPassable).ToList();
         form.Ticks("Terrains", passable, z.Terrains ?? [], v => Zone(id, x => x with { Terrains = v.Count == 0 ? null : v }));
-        form.Ticks("Neutral town types", BuiltInMapObjects.PlayableTowns, z.TownTypes ?? [],
-            v => Zone(id, x => x with { TownTypes = v.Count == 0 ? null : v }), BuiltInMapObjects.TownName);
+        form.Ticks("Neutral town types", [.. BuiltInMapObjects.PlayableTowns.Select(t => t.Value)], z.TownTypes ?? [],
+            v => Zone(id, x => x with { TownTypes = v.Count == 0 ? null : v }), t => BuiltInMapObjects.TownName(t));
         if (z.Type is ZoneType.PlayerStart or ZoneType.AiStart)
         {
             ShowStartBuildings(id, z);

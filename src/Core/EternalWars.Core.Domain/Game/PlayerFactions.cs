@@ -10,7 +10,7 @@ namespace EternalWars.Core.Domain.Game;
 public static class PlayerFactions
 {
     /// <summary>The factions <paramref name="player"/> may take, in <see cref="BuiltInMapObjects.PlayableTowns"/>' order.</summary>
-    public static IReadOnlyList<string> Allowed(Player player)
+    public static IReadOnlyList<Common.TownTypeId> Allowed(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
         return player.Factions ?? BuiltInMapObjects.PlayableTowns;
@@ -20,15 +20,15 @@ public static class PlayerFactions
     /// A list as the map keeps it: in <see cref="BuiltInMapObjects.PlayableTowns"/>' order, without repeats; null for null or every playable
     /// town. Throws <see cref="ArgumentException"/> for an empty list or a town that is not playable.
     /// </summary>
-    public static IReadOnlyList<string>? Normalize(IEnumerable<string>? factions)
+    public static IReadOnlyList<Common.TownTypeId>? Normalize(IEnumerable<Common.TownTypeId>? factions)
     {
         if (factions is null)
         {
             return null;
         }
 
-        var chosen = factions.ToHashSet(StringComparer.Ordinal);
-        if (chosen.FirstOrDefault(f => !BuiltInMapObjects.PlayableTowns.Contains(f)) is { } unknown)
+        var chosen = factions.ToHashSet();
+        if (chosen.Select(f => (Common.TownTypeId?)f).FirstOrDefault(f => !BuiltInMapObjects.PlayableTowns.Contains(f!.Value)) is { } unknown)
         {
             throw new ArgumentException($"'{unknown}' is not a playable town.", nameof(factions));
         }

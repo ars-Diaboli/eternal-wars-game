@@ -19,7 +19,7 @@ internal sealed class LinesCommand : SimCommand
     public override int Run(CommandLine line, SimContext sim)
     {
         var (runs, upgraded) = (line.Number("--runs", 4), line.Has("--upgraded"));
-        var lines = SimContext.PlayableTowns.SelectMany(sim.Catalog.BaseCreaturesOf).ToList();
+        var lines = SimContext.PlayableTowns.SelectMany(t => sim.Catalog.BaseCreaturesOf(t)).ToList();
         foreach (var tier in lines.Select(c => c.Tier).Distinct().Order())
         {
             var group = lines.Where(c => c.Tier == tier).ToList();

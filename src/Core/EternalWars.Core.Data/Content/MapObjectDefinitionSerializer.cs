@@ -14,7 +14,7 @@ public sealed record MapObjectDefinitionDocument(
     IReadOnlyList<string> Footprint,
     ResourceType? Resource = null,
     int DailyYield = 0,
-    string? Town = null,
+    Domain.Common.TownTypeId? Town = null,
     ArtifactTier? ArtifactTier = null,
     VisitScope VisitScope = VisitScope.Unlimited,
     ProviderRule? Provider = null,

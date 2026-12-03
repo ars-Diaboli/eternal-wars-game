@@ -27,7 +27,7 @@ public sealed class ScenarioSetup
     }
 
     /// <summary>The factions a player may take (ADR-257), null = any; see <see cref="PlayerFactions.Normalize"/>.</summary>
-    public void SetFactions(PlayerId owner, IEnumerable<string>? factions)
+    public void SetFactions(PlayerId owner, IEnumerable<TownTypeId>? factions)
     {
         Unstarted("A player's factions can only be changed");
         _state.GetPlayer(owner).Factions = PlayerFactions.Normalize(factions);

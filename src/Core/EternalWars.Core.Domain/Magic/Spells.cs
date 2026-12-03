@@ -446,7 +446,7 @@ public sealed record SpellEffect(
 /// <paramref name="Rank3"/> are the whole battle effect at ranks II and III (ADR-122); null means the rank below's (its change is not built yet).
 /// </summary>
 public sealed record SpellDefinition(
-    Common.SpellId Id, string Name, string School, int Level, int Mana, SpellElement Element, IReadOnlyList<string> Tags, bool IsAdventure, SpellEffect? Effect,
+    Common.SpellId Id, string Name, Common.TownTypeId School, int Level, int Mana, SpellElement Element, IReadOnlyList<string> Tags, bool IsAdventure, SpellEffect? Effect,
     string Notes = "", SpellEffect? Rank2 = null, SpellEffect? Rank3 = null)
 {
     public bool HasTag(string tag) => Tags.Contains(tag, StringComparer.Ordinal);
@@ -589,7 +589,7 @@ public sealed class SpellCatalog
         _spells.TryGetValue(id, out var spell) ? spell : throw new KeyNotFoundException($"Unknown spell '{id}'.");
 
     /// <summary>The spells of a school (town id) at one level, by id.</summary>
-    public IReadOnlyList<SpellDefinition> Of(string school, int level) =>
+    public IReadOnlyList<SpellDefinition> Of(TownTypeId school, int level) =>
         _spells.Values.Where(s => s.School == school && s.Level == level).OrderBy(s => s.Id).ToList();
 }
 

@@ -92,7 +92,7 @@ internal static class TavernCard
     }
 
     /// <summary>The card's head: the hero's portrait (the lettered stand-in while it has none), its name, and its faction's crest before its class.</summary>
-    private static Control Header(HeroDefinition offer, string portrait, string classLine)
+    private static Control Header(HeroDefinition offer, HeroTypeId portrait, string classLine)
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", UiSpacing.Gap);

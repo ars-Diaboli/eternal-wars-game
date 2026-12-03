@@ -28,7 +28,7 @@ public enum RankingTable
 /// <param name="Replay">The game's record, relative to the ranking folder (<see cref="RankingFile.ReplayFolder"/>).</param>
 public sealed record RankingEntry(
     string Player,
-    string Faction,
+    Domain.Common.TownTypeId Faction,
     string Map,
     string? Template,
     int? Size,

@@ -27,7 +27,7 @@ internal sealed class PrisonInspector : InspectorSection<Prison>
     {
         var row = new HBoxContainer();
         form.In(InspectorPart.Contents).AddChild(row);
-        form.Picker(row, "Prisoner", [PickerItem.None("Random (drawn at start)"), .. form.HeroItems()], ObjectProperties.PrisonHero, prisons, h => h ?? "", k => k.Length > 0 ? k : null);
+        form.Picker(row, "Prisoner", [PickerItem.None("Random (drawn at start)"), .. form.HeroItems()], ObjectProperties.PrisonHero, prisons, h => h?.Value ?? "", k => k.Length > 0 ? new HeroTypeId(k) : (HeroTypeId?)null);
         form.Spin(row, "Level (0 = rolled)", 0, 75, ObjectProperties.PrisonLevel, prisons, l => l ?? 0, n => n == 0 ? null : n);
     }
 }
@@ -69,8 +69,8 @@ internal sealed class WitchHutInspector : InspectorSection<WitchHut>
         form.In(InspectorPart.Contents).AddChild(row);
         List<PickerItem> skills = [PickerItem.None("Rolled at start"), .. InspectorForm.SkillItems()];
         var shared = ObjectProperties.WitchHutSkills.Shared(huts);
-        var first = PicturePicker.Add(row, "Skills", skills, shared.Differs ? null : shared.Value.ElementAtOrDefault(0) ?? "");
-        var second = PicturePicker.Add(row, "and", skills, shared.Differs ? null : shared.Value.ElementAtOrDefault(1) ?? "");
+        var first = PicturePicker.Add(row, "Skills", skills, shared.Differs ? null : shared.Value.ElementAtOrDefault(0).Value);
+        var second = PicturePicker.Add(row, "and", skills, shared.Differs ? null : shared.Value.ElementAtOrDefault(1).Value);
         form.Box.AddChild(new Label { Text = "Set both, or leave both rolled; the two must differ." });
         void ApplyHut()
         {

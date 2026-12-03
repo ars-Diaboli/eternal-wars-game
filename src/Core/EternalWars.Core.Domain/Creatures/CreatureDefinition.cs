@@ -191,7 +191,7 @@ public sealed record CreatureDefinition(Common.CreatureId Id, string Name, int T
     public const int MaxCapabilities = 5;
 
     /// <summary>Town the creature belongs to (<c>TownIds</c>); null for neutrals.</summary>
-    public string? Town { get; init; }
+    public Common.TownTypeId? Town { get; init; }
 
     /// <summary>Id of the upgraded form; null when the creature has no upgrade (or is the upgrade).</summary>
     public Common.CreatureId? UpgradesTo { get; init; }

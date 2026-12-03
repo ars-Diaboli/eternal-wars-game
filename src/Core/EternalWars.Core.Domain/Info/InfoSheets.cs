@@ -58,7 +58,7 @@ public static partial class InfoSheets
                       + (c.IsRanged ? ", ×1.5 for a shooter" : "") + (c.MovesFreely ? ", ×1.2 for a flyer" : ""));
         }
 
-        return new InfoSheet(c.Name, $"Creature, tier {N(c.Tier)}{(c.Town is { } town ? $", {Title(town)}" : ", neutral")}", lines);
+        return new InfoSheet(c.Name, $"Creature, tier {N(c.Tier)}{(c.Town is { } town ? $", {Title(town.Value)}" : ", neutral")}", lines);
     }
 
     /// <summary>A stack whose count the viewer knows exactly (its own), for <see cref="Creature"/>.</summary>
@@ -261,7 +261,7 @@ public static partial class InfoSheets
     // Skills, spells, artifacts -----------------------------------------------------------------------------------------------
 
     /// <summary>A skill, with the level a hero has (<see cref="SkillLevel.None"/> for one shown on its own) and, for that hero, its specialty.</summary>
-    public static InfoSheet Skill(string skill, SkillLevel level, bool detailed, Hero? hero = null, SkillLevel? learned = null)
+    public static InfoSheet Skill(SkillId skill, SkillLevel level, bool detailed, Hero? hero = null, SkillLevel? learned = null)
     {
         var definition = BuiltInSkills.Get(skill);
         var group = BuiltInSkills.GroupOf(skill);

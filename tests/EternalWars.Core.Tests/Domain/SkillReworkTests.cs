@@ -29,7 +29,7 @@ public class SkillReworkTests
     [Fact]
     public void Migrate_RenamesOldIds_AndCapsLevelsAtTheNewMaximum()
     {
-        var migrated = BuiltInSkills.Migrate(new Dictionary<string, SkillLevel>
+        var migrated = BuiltInSkills.Migrate(new Dictionary<SkillId, SkillLevel>
         {
             ["tactics.deployment"] = SkillLevel.Master, // Tactics goes up to Expert
             ["offense.third"] = SkillLevel.Advanced,
@@ -38,7 +38,7 @@ public class SkillReworkTests
         });
 
         Assert.Equal(
-            new Dictionary<string, SkillLevel>
+            new Dictionary<SkillId, SkillLevel>
             {
                 [BuiltInSkills.Tactics] = SkillLevel.Expert,
                 [BuiltInSkills.Leadership] = SkillLevel.Advanced,
@@ -55,7 +55,7 @@ public class SkillReworkTests
         var hero = Assert.Single(HeroTable.Parse(header + "x.y,Y,swamp-bestiary,Mage,swamp-bestiary.kappa,skill adrenaline.second,adrenaline.first Basic; tactics.drill Master"));
 
         Assert.Equal(BuiltInSkills.Warcry, hero.Specialty.Target);
-        Assert.Equal(new Dictionary<string, SkillLevel> { [BuiltInSkills.BloodRage] = SkillLevel.Basic, [BuiltInSkills.WarTempo] = SkillLevel.Master }, hero.StartingSkills);
+        Assert.Equal(new Dictionary<SkillId, SkillLevel> { [BuiltInSkills.BloodRage] = SkillLevel.Basic, [BuiltInSkills.WarTempo] = SkillLevel.Master }, hero.StartingSkills);
     }
 
     [Fact]
@@ -153,9 +153,9 @@ public class SkillReworkTests
         for (var i = 0; i < levelUps; i++)
         {
             var offers = SkillOffers.Generate(warrior, TownIds.SwampBestiary, random);
-            Assert.DoesNotContain(offers, o => o.StartsWith("magic.swamp-bestiary", StringComparison.Ordinal));
-            rage += offers.Any(o => o.StartsWith("rage.", StringComparison.Ordinal)) ? 1 : 0;
-            light += SkillOffers.Generate(havenWarrior, TownIds.Haven, random).Any(o => o.StartsWith("magic.haven", StringComparison.Ordinal)) ? 1 : 0;
+            Assert.DoesNotContain(offers, o => o.Value.StartsWith("magic.swamp-bestiary", StringComparison.Ordinal));
+            rage += offers.Any(o => o.Value.StartsWith("rage.", StringComparison.Ordinal)) ? 1 : 0;
+            light += SkillOffers.Generate(havenWarrior, TownIds.Haven, random).Any(o => o.Value.StartsWith("magic.haven", StringComparison.Ordinal)) ? 1 : 0;
         }
 
         // Weight 6 for warriors too (a warrior's own school has 2): about every third level-up offers it, so warriors learn it soon (HERO-7).

@@ -19,9 +19,9 @@ public sealed class ObjectLifecycleService(ObjectInteractionContext context, Art
     internal void PreparePrisons()
     {
         var state = context.State;
-        var taken = state.Heroes.Select(h => h.Definition).OfType<string>()
-            .Concat(state.ObjectsOf<Prison>().Select(p => p.Hero).OfType<string>())
-            .ToHashSet(StringComparer.Ordinal);
+        var taken = state.Heroes.Select(h => h.Definition).OfType<HeroTypeId>()
+            .Concat(state.ObjectsOf<Prison>().Select(p => p.Hero).OfType<HeroTypeId>())
+            .ToHashSet();
         foreach (var prison in state.ObjectsById<Prison>().ToList())
         {
             if (prison.Hero is null)
@@ -29,13 +29,13 @@ public sealed class ObjectLifecycleService(ObjectInteractionContext context, Art
                 var towns = BuiltInMapObjects.PlayableTowns;
                 var town = towns[state.Random.Next(towns.Count)];
                 var free = MapBans.Allowed(
-                    state.HeroRoster.Standard.Where(h => !taken.Contains(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList(), h => state.Rules.Bans.BansHero(h.Id));
+                    state.HeroRoster.Standard.Where(h => !taken.Contains(h.Id)).OrderBy(h => h.Id).ToList(), h => state.Rules.Bans.BansHero(h.Id));
                 var native = free.Where(h => h.Town == town).ToList();
                 var pool = native.Count > 0 ? native : [.. free];
                 if (pool.Count > 0)
                 {
                     prison.Hero = pool[state.Random.Next(pool.Count)].Id;
-                    taken.Add(prison.Hero);
+                    taken.Add(prison.Hero.Value);
                 }
             }
 

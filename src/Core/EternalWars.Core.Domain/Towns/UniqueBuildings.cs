@@ -47,7 +47,7 @@ public sealed record SiegeBonus(int Attack = 0, int Defense = 0, int Knowledge =
 }
 
 /// <summary>One town's unique building: its id in <c>buildings.csv</c>, its town, the visit bonus and the siege bonus.</summary>
-public sealed record UniqueBuilding(string Id, string Town, UniqueBonus Bonus, SiegeBonus Siege)
+public sealed record UniqueBuilding(string Id, Common.TownTypeId Town, UniqueBonus Bonus, SiegeBonus Siege)
 {
     /// <summary>How often a hero takes the bonus here: once a week (Stables, Mana Spring) or once ever.</summary>
     public VisitScope Scope => Bonus is UniqueBonus.Stables or UniqueBonus.ManaSpring ? VisitScope.WeeklyPerHero : VisitScope.OncePerHero;

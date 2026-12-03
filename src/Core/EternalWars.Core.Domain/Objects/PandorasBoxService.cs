@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Artifacts;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
 
@@ -30,8 +31,8 @@ public sealed class PandorasBoxService(ObjectInteractionContext context, Progres
 
         progression.GainMana(hero, contents.Mana);
         progression.GrantForNextBattle(hero, box.Definition.Id, Math.Max(0, contents.Morale), Math.Max(0, contents.Luck));
-        var skills = new Dictionary<string, SkillLevel>(StringComparer.Ordinal);
-        foreach (var (skill, level) in contents.Skills.OrderBy(s => s.Key, StringComparer.Ordinal))
+        var skills = new Dictionary<SkillId, SkillLevel>();
+        foreach (var (skill, level) in contents.Skills.OrderBy(s => s.Key))
         {
             if (hero.Skills.TryRaiseTo(skill, level))
             {

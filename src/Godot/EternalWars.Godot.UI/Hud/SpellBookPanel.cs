@@ -142,7 +142,7 @@ public partial class SpellBookPanel : PanelContainer
             _body.AddChild(new Label { Text = "none" });
         }
 
-        foreach (var school in battle.GroupBy(k => k.Spell.School).OrderBy(g => g.Key, StringComparer.Ordinal))
+        foreach (var school in battle.GroupBy(k => k.Spell.School).OrderBy(g => g.Key))
         {
             var row = new HFlowContainer();
             if (HeroIcons.Skill(BuiltInSkills.SchoolGroup(school.Key), SpellIcons.ButtonSize) is { } emblem)
@@ -150,7 +150,7 @@ public partial class SpellBookPanel : PanelContainer
                 row.AddChild(new TextureRect { Texture = emblem, StretchMode = TextureRect.StretchModeEnum.KeepCentered });
             }
 
-            row.AddChild(new Label { Text = $"{Capitalized(school.Key)}:", CustomMinimumSize = UiSizes.Width(110) });
+            row.AddChild(new Label { Text = $"{Capitalized(school.Key.Value)}:", CustomMinimumSize = UiSizes.Width(110) });
             foreach (var (spell, rank) in school.OrderBy(k => k.Spell.Level).ThenBy(k => k.Spell.Name, StringComparer.Ordinal))
             {
                 var spellId = spell.Id;

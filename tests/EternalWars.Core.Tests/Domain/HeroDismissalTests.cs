@@ -140,7 +140,7 @@ public class HeroDismissalTests
         var standard = state.HeroRoster.Standard.First().Id;
         a.Definition = standard;
         Assert.EndsWith("at level 1.", HeroDismissal.Question(state, a), StringComparison.Ordinal);
-        state.Setup.SetRules(state.Rules with { Bans = MapBans.None.With(MapBanKind.Hero, standard, banned: true) });
+        state.Setup.SetRules(state.Rules with { Bans = MapBans.None.With(MapBanKind.Hero, standard.Value, banned: true) });
         Assert.EndsWith("gone for good.", HeroDismissal.Question(state, a), StringComparison.Ordinal); // nor one the map bans
     }
 

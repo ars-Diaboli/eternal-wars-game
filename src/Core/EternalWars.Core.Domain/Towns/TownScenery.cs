@@ -34,7 +34,7 @@ public sealed record TownScenery(
     int WallHealth,
     PlayerId? Owner,
     HeroId? GarrisonHero,
-    string? GarrisonHeroTown)
+    Common.TownTypeId? GarrisonHeroTown)
 {
     /// <summary>The settlement a town hall level gives: none at 0, a village at 1, a town at 2, a city from 3 on (the Capitol too).</summary>
     public static Settlement SettlementOf(int townHallLevel) => townHallLevel switch

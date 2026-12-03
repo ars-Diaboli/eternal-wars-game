@@ -63,7 +63,7 @@ public class UniqueBuildingTests
         var catalog = BuildingCatalog.Default;
         var towns = new[] { TownIds.Haven, TownIds.Sylvan, TownIds.Academy, TownIds.Inferno, TownIds.Dungeon, TownIds.Stronghold, TownIds.SwampBestiary };
 
-        Assert.Equal(towns.Order(StringComparer.Ordinal), UniqueBuildings.All.Select(b => b.Town).Order(StringComparer.Ordinal));
+        Assert.Equal(towns.Order(StringComparer.Ordinal), UniqueBuildings.All.Select(b => b.Town.Value).Order(StringComparer.Ordinal));
         Assert.All(UniqueBuildings.All, b =>
         {
             Assert.True(catalog.For(b.Town).Contains(b.Id));

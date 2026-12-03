@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Battles;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
@@ -38,8 +39,8 @@ internal static class HeroInspector
         name.TextSubmitted += _ => ApplyName();
         name.FocusExited += ApplyName;
         row.AddChild(name);
-        var portrait = PicturePicker.Add(row, "Portrait", [PickerItem.None("(its own)"), .. form.HeroItems()], hero.Portrait ?? "");
-        portrait.Picked += picked => form.Edit(() => heroes.SetPortrait(hero.Id, picked.Length > 0 ? picked : null));
+        var portrait = PicturePicker.Add(row, "Portrait", [PickerItem.None("(its own)"), .. form.HeroItems()], hero.Portrait?.Value ?? "");
+        portrait.Picked += picked => form.Edit(() => heroes.SetPortrait(hero.Id, picked.Length > 0 ? new HeroTypeId(picked) : (HeroTypeId?)null));
 
         var biography = new TextEdit
         {
@@ -88,8 +89,8 @@ internal static class HeroInspector
         Custom(form, panel, hero);
         var identity = new HBoxContainer();
         panel.AddChild(identity);
-        var type = PicturePicker.Add(identity, "Hero", [PickerItem.None("(custom)"), .. form.HeroItems()], hero.Definition ?? "");
-        type.Picked += picked => form.Edit(() => heroes.SetType(hero.Id, picked.Length > 0 ? picked : null));
+        var type = PicturePicker.Add(identity, "Hero", [PickerItem.None("(custom)"), .. form.HeroItems()], hero.Definition?.Value ?? "");
+        type.Picked += picked => form.Edit(() => heroes.SetType(hero.Id, picked.Length > 0 ? new HeroTypeId(picked) : (HeroTypeId?)null));
         var placeholder = new CheckBox
         {
             Text = "Placeholder",

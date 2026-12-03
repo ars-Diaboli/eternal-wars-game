@@ -38,7 +38,7 @@ public sealed class TownEditor
     /// creatures waiting in it, moves to the new type's line at the same place in the same tier. Fixed guild spells (v30) are of the old school and
     /// are dropped (undo brings them back). Refused when the result lacks a requirement.
     /// </summary>
-    public EditResult SetType(MapObjectId id, string townType)
+    public EditResult SetType(MapObjectId id, TownTypeId townType)
     {
         if (_context.Object<Town>(id) is not { } town || !BuiltInMapObjects.PlayableTowns.Contains(townType) ||
             !_context.Catalog.TryGet(BuiltInMapObjects.TownId(townType), out var definition))

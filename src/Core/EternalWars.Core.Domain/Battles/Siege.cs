@@ -60,7 +60,7 @@ public sealed class SiegeStructure
 /// What a siege is fought at: the town's fort level (1 Fort, 2 Citadel, 3 Castle), its building count (ADR-106) and its town type
 /// (<see cref="TownIds"/>), which only sets how the fortifications look (ADR-144); null for an estimate that does not know the town.
 /// </summary>
-public sealed record SiegeSpec(int FortLevel, int Buildings, string? Town = null);
+public sealed record SiegeSpec(int FortLevel, int Buildings, Common.TownTypeId? Town = null);
 
 /// <summary>The fortifications of a siege battle (<see cref="BattleState.Siege"/>).</summary>
 public sealed class SiegeState

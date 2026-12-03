@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Common;
 
 namespace EternalWars.Core.Domain.Objects;
 
@@ -155,7 +156,7 @@ public static class BuiltInMapObjects
     public static Footprint TownFootprint { get; } = new([".BBBBB.", "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB", ".BBVBB."]);
 
     /// <summary>The playable town types; each has a town definition <see cref="TownId"/>.</summary>
-    public static IReadOnlyList<string> PlayableTowns { get; } =
+    public static IReadOnlyList<TownTypeId> PlayableTowns { get; } =
     [
         Towns.TownIds.Haven, Towns.TownIds.Sylvan, Towns.TownIds.Academy, Towns.TownIds.Necropolis,
         Towns.TownIds.Inferno, Towns.TownIds.Dungeon, Towns.TownIds.Stronghold, Towns.TownIds.SwampBestiary,
@@ -297,11 +298,11 @@ public static class BuiltInMapObjects
     ];
 
     /// <summary>Definition id of a town type's town: <c>town.haven</c>.</summary>
-    public static string TownId(string town) => $"town.{town}";
+    public static string TownId(TownTypeId town) => $"town.{town}";
 
     /// <summary>A town type as players read it: <c>swamp-bestiary</c> is "Swamp Bestiary".</summary>
-    public static string TownName(string town) =>
-        string.Join(' ', town.Split('-').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+    public static string TownName(TownTypeId town) =>
+        string.Join(' ', town.Value.Split('-').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 
     public static string PileId(ResourceType resource) => $"pile.{resource.ToString().ToLowerInvariant()}";
 

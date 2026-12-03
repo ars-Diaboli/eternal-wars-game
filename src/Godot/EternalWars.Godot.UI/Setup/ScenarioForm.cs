@@ -82,9 +82,9 @@ internal sealed class ScenarioForm(PlayerTable table)
     public IReadOnlyDictionary<PlayerId, TeamId> Teams() => _teams.ToDictionary(t => t.Key, t => new TeamId((int)t.Value.Value));
 
     /// <summary>The factions chosen for the map's players (ADR-126); null when nobody chose one.</summary>
-    public IReadOnlyDictionary<int, string>? ChosenTowns()
+    public IReadOnlyDictionary<int, TownTypeId>? ChosenTowns()
     {
-        var chosen = _startTowns.Where(c => c.Value.Town is not null).ToDictionary(c => c.Key, c => c.Value.Town!);
+        var chosen = _startTowns.Where(c => c.Value.Town is not null).ToDictionary(c => c.Key, c => new TownTypeId(c.Value.Town!));
         return chosen.Count == 0 ? null : chosen;
     }
 
@@ -112,10 +112,10 @@ internal sealed class ScenarioForm(PlayerTable table)
     {
         if (!player.TownOpen)
         {
-            return player.TownType is { } type ? Heraldry.Titled(type, type) : new Label { Text = "—" };
+            return player.TownType is { } type ? Heraldry.Titled(type, type.Value) : new Label { Text = "—" };
         }
 
-        var choice = new CrestPicker { Towns = player.Factions };
+        var choice = new CrestPicker { Towns = [.. player.Factions.Select(f => f.Value)] };
         choice.Changed += () => TownChanged?.Invoke();
         _startTowns[player.Id.Value] = choice;
         return choice;

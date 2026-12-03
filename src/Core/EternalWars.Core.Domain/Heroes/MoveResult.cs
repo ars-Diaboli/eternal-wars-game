@@ -144,9 +144,9 @@ internal static class MovementRules
     /// The town every creature of the hero's army belongs to, or null (mixed, neutral or no army): native terrain
     /// only waives its penalty for an all-native army (ADR-032).
     /// </summary>
-    public static string? ArmyTown(GameState state, Hero hero)
+    public static TownTypeId? ArmyTown(GameState state, Hero hero)
     {
-        string? town = null;
+        TownTypeId? town = null;
         var any = false;
         foreach (var (_, stack) in hero.Army.Stacks)
         {

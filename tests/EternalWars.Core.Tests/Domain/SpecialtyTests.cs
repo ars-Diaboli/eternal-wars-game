@@ -61,7 +61,7 @@ public class SpecialtyTests
         string[] built =
         [
             BuiltInSkills.Melee, BuiltInSkills.Archery, BuiltInSkills.Armor, BuiltInSkills.Tactics, BuiltInSkills.WarTempo, BuiltInSkills.Treasury,
-            BuiltInSkills.Scouting, BuiltInSkills.BloodRage, BuiltInSkills.Warcry, .. BuiltInSkills.Schools.Keys.Select(ManaRules.AttunementSkill),
+            BuiltInSkills.Scouting, BuiltInSkills.BloodRage, BuiltInSkills.Warcry, .. BuiltInSkills.Schools.Keys.Select(t => ManaRules.AttunementSkill(t).Value),
         ];
 
         Assert.All(
@@ -112,7 +112,7 @@ public class SpecialtyTests
     [Fact]
     public void ANecromancySpecialist_AddsFivePoints_OnlyWithTheSkill()
     {
-        var specialist = Make(NecromancyRules.Skill, level: 12, amount: 5);
+        var specialist = Make(NecromancyRules.Skill.Value, level: 12, amount: 5);
 
         Assert.Equal(5, NecromancyRules.HeroBonus(specialist));
         Assert.Equal(0, NecromancyRules.Percent(SkillLevel.None, amplified: false, NecromancyRules.HeroBonus(specialist)));
@@ -124,7 +124,7 @@ public class SpecialtyTests
     [Fact]
     public void ANecromancySpecialist_KeepsItsDeathAttunementManaUnscaled()
     {
-        var specialist = Make(NecromancyRules.Skill, level: 10, amount: 5);
+        var specialist = Make(NecromancyRules.Skill.Value, level: 10, amount: 5);
         specialist.Skills.Set(NecromancyRules.Skill, SkillLevel.Basic);
 
         Assert.Equal(20, SkillEffects.WithSpecialty(specialist, NecromancyRules.Skill, 20));

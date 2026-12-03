@@ -142,8 +142,8 @@ internal sealed class TownCalendar(GameState state, IEventPublisher events, Town
 
         foreach (var town in towns)
         {
-            var schools = new Dictionary<string, IReadOnlyList<Common.SpellId>>(StringComparer.Ordinal);
-            foreach (var school in TownRules.Buildings(state, town).TownBuildings.Select(BuiltInBuildings.SchoolOf).OfType<string>().Distinct().Order(StringComparer.Ordinal))
+            var schools = new Dictionary<TownTypeId, IReadOnlyList<Common.SpellId>>();
+            foreach (var school in TownRules.Buildings(state, town).TownBuildings.Select(BuiltInBuildings.SchoolOf).OfType<TownTypeId>().Distinct().Order())
             {
                 var spells = new List<Common.SpellId>();
                 for (var level = 1; level <= perLevel.Count; level++)

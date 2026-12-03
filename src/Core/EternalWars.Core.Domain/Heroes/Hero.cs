@@ -263,10 +263,10 @@ public sealed class Hero(
     /// The skill level the rules use: learned levels plus what artifacts add to it (and to every started skill), up to the
     /// skill's maximum. A skill an artifact adds to counts even if the hero has not learned it.
     /// </summary>
-    public SkillLevel SkillLevelOf(string skill) => SkillLevelWith(skill, Bonus);
+    public SkillLevel SkillLevelOf(SkillId skill) => SkillLevelWith(skill, Bonus);
 
     /// <summary><see cref="SkillLevelOf"/> as it would be with <paramref name="worn"/> worn.</summary>
-    internal SkillLevel SkillLevelWith(string skill, ArtifactBonuses worn)
+    internal SkillLevel SkillLevelWith(SkillId skill, ArtifactBonuses worn)
     {
         var learned = Skills.Level(skill);
         var bonus = worn.SkillBonus(skill) + (learned > SkillLevel.None ? worn.AllSkills : 0)
@@ -279,13 +279,13 @@ public sealed class Hero(
     /// the most learned levels; on a tie, the first school in the ring order (<see cref="Towns.TavernRules.Ring"/>) from the hero's own town,
     /// or from the ring's first town for a hero of a town without a school. Null while the hero has no school started.
     /// </summary>
-    public string? BestMagicSkill() => BestMagicSkillWith(Bonus);
+    public SkillId? BestMagicSkill() => BestMagicSkillWith(Bonus);
 
-    private string? BestMagicSkillWith(ArtifactBonuses worn)
+    private SkillId? BestMagicSkillWith(ArtifactBonuses worn)
     {
         var ring = Towns.TavernRules.Ring;
-        var start = Math.Max(0, ring.ToList().IndexOf(worn.HomeTown ?? string.Empty));
-        string? best = null;
+        var start = worn.HomeTown is { } home ? Math.Max(0, ring.ToList().IndexOf(home)) : 0;
+        TownTypeId? best = null;
         var most = 0;
         for (var i = 0; i < ring.Count; i++)
         {
@@ -297,7 +297,7 @@ public sealed class Hero(
             }
         }
 
-        return best is null ? null : Magic.MagicRules.MagicSkill(best);
+        return best is { } top ? Magic.MagicRules.MagicSkill(top) : (SkillId?)null;
     }
 
     /// <summary>Tactics skill (<see cref="BuiltInSkills.Tactics"/>): lets the hero pick the battlefield width (ADR-033).</summary>
@@ -308,7 +308,7 @@ public sealed class Hero(
     }
 
     /// <summary>Roster entry (<see cref="HeroDefinition"/>) the hero was made from; null for a custom map hero.</summary>
-    public string? Definition
+    public HeroTypeId? Definition
     {
         get => _definition;
         internal set
@@ -318,7 +318,7 @@ public sealed class Hero(
         }
     }
 
-    private string? _definition;
+    private HeroTypeId? _definition;
 
     /// <summary>
     /// A hero placeholder (ADR-126): it becomes a random roster hero of its owner's faction when the game starts (<see cref="Game.PlaceholderRules"/>),
@@ -336,10 +336,10 @@ public sealed class Hero(
     public const int BiographyLength = 2000;
 
     /// <summary>The roster hero whose portrait the hero shows (ADR-257); null = its own roster entry's (<see cref="Definition"/>).</summary>
-    public string? Portrait { get; internal set; }
+    public HeroTypeId? Portrait { get; internal set; }
 
     /// <summary>The roster hero whose portrait is shown: <see cref="Portrait"/>, else <see cref="Definition"/>; null = none.</summary>
-    public string? PortraitHero => Portrait ?? Definition;
+    public HeroTypeId? PortraitHero => Portrait ?? Definition;
 
     public HeroClass Class { get; internal set; }
 

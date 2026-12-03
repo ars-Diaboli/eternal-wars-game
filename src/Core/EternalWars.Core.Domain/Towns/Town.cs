@@ -71,11 +71,11 @@ public sealed class Town : MapObject, IFlaggable, Battles.IBattleGuard
         $"owner {Owner?.Value} governor {Governor?.Value} built {GameStateDigest.Pairs(Buildings)} dwellings {GameStateDigest.Pairs(Dwellings)} available {GameStateDigest.Pairs(Available)} "
         + $"garrison {GameStateDigest.Slots(Garrison)} last {LastBuilt?.AbsoluteDay}"
         + (GuildSpells.Count == 0 ? "" : $" guild {string.Join(';', GuildSpells.OrderBy(l => l.Key).Select(l => string.Join(',', l.Value)))}")
-        + (SchoolSpells.Count == 0 ? "" : $" schools {string.Join(';', SchoolSpells.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => $"{s.Key}:{string.Join(',', s.Value)}"))}")
+        + (SchoolSpells.Count == 0 ? "" : $" schools {string.Join(';', SchoolSpells.OrderBy(s => s.Key).Select(s => $"{s.Key}:{string.Join(',', s.Value)}"))}")
         + (FixedGuildSpells.Count == 0 ? "" : $" fixed {string.Join(',', FixedGuildSpells)}");
 
     /// <summary>Town type (<see cref="TownIds"/>).</summary>
-    public string TownType => Definition.Town!;
+    public TownTypeId TownType => Definition.Town!.Value;
 
     public PlayerId? Owner { get; internal set; }
 
@@ -153,9 +153,9 @@ public sealed class Town : MapObject, IFlaggable, Battles.IBattleGuard
     /// The spells each spell building of another school adds here, by school (ADR-072): one per spell level 1 to 4 in level order, drawn once at
     /// game start for every spell building the town type has, built or not; a guild of level L teaches the first L.
     /// </summary>
-    public IReadOnlyDictionary<string, IReadOnlyList<Common.SpellId>> SchoolSpells { get; private set; } = new Dictionary<string, IReadOnlyList<Common.SpellId>>();
+    public IReadOnlyDictionary<TownTypeId, IReadOnlyList<Common.SpellId>> SchoolSpells { get; private set; } = new Dictionary<TownTypeId, IReadOnlyList<Common.SpellId>>();
 
-    internal void SetSchoolSpells(IReadOnlyDictionary<string, IReadOnlyList<Common.SpellId>> spells) => SchoolSpells = spells;
+    internal void SetSchoolSpells(IReadOnlyDictionary<TownTypeId, IReadOnlyList<Common.SpellId>> spells) => SchoolSpells = spells;
 
     public int Level(Common.BuildingId building) => _buildings.GetValueOrDefault(building);
 

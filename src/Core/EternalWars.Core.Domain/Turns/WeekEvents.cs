@@ -87,12 +87,15 @@ public sealed record WeekEventSettings(
     /// <summary>Every faction id a setting may name: the towns with creatures (Conflux and Dragon Utopia too) and <see cref="Neutral"/>.</summary>
     public static IReadOnlyList<string> Factions { get; } =
     [
-        .. BuiltInMapObjects.PlayableTowns, Towns.TownIds.Conflux, Towns.TownIds.DragonUtopia, Neutral,
+        .. BuiltInMapObjects.PlayableTowns.Select(t => t.Value), Towns.TownIds.Conflux, Towns.TownIds.DragonUtopia, Neutral,
     ];
 
-    public IReadOnlyList<string> Weekly => WeeklyFactions ?? BuiltInMapObjects.PlayableTowns;
+    public IReadOnlyList<string> Weekly => WeeklyFactions ?? Playable;
 
-    public IReadOnlyList<string> Monthly => MonthlyFactions ?? BuiltInMapObjects.PlayableTowns;
+    public IReadOnlyList<string> Monthly => MonthlyFactions ?? Playable;
+
+    /// <summary>The playable towns as faction ids (a setting names factions as text: <see cref="Neutral"/> is none).</summary>
+    private static IReadOnlyList<string> Playable { get; } = [.. BuiltInMapObjects.PlayableTowns.Select(t => t.Value)];
 
     public bool IsDefault => Enabled && SkipWeeks == DefaultSkipWeeks && WeeklyFactions is null && MonthlyFactions is null;
 
@@ -180,7 +183,7 @@ public static class WeekEventRules
     public static IReadOnlyList<CreatureDefinition> Candidates(CreatureCatalog creatures, IReadOnlyList<string> factions)
     {
         ArgumentNullException.ThrowIfNull(creatures);
-        return creatures.All.Where(c => c.WeeklyGrowth > 0 && factions.Contains(c.Town ?? WeekEventSettings.Neutral))
+        return creatures.All.Where(c => c.WeeklyGrowth > 0 && factions.Contains(c.Town?.Value ?? WeekEventSettings.Neutral))
             .OrderBy(c => c.Id)
             .ToList();
     }

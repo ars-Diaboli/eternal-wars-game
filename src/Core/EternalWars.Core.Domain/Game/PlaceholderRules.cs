@@ -18,7 +18,7 @@ public static class PlaceholderRules
     /// <summary>The creatures a random monster of <paramref name="tier"/> (0 = any) may become: growing creatures of the playable towns and neutral ones, base and upgraded, by id.</summary>
     public static IReadOnlyList<CreatureDefinition> MonsterCandidates(CreatureCatalog creatures, int tier) =>
         creatures.All
-            .Where(c => c.WeeklyGrowth > 0 && (c.Town is null || BuiltInMapObjects.PlayableTowns.Contains(c.Town)) && (tier == 0 || c.Tier == tier))
+            .Where(c => c.WeeklyGrowth > 0 && (c.Town is not { } town || BuiltInMapObjects.PlayableTowns.Contains(town)) && (tier == 0 || c.Tier == tier))
             .OrderBy(c => c.Id)
             .ToList();
 

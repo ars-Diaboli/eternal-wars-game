@@ -149,7 +149,7 @@ public static partial class InfoSheets
             lines.Add($"Sees {N(town.ScoutingRadius)} cells around it.");
         }
 
-        return new InfoSheet(town.Name, $"Town, {Title(town.TownType)}", lines);
+        return new InfoSheet(town.Name, $"Town, {Title(town.TownType.Value)}", lines);
     }
 
     /// <summary>An object under the fog, as the player last saw it.</summary>

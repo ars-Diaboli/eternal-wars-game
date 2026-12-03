@@ -11,7 +11,7 @@ public sealed record CarriedStack(int Slot, Common.CreatureId Creature, int Coun
 /// and <see cref="Artifacts"/> / <see cref="Backpack"/> are null when the campaign does not carry them; the hero then keeps what the next map gives
 /// it. Part of <see cref="Game.GameOptions.CarriedHeroes"/>, so a save or replay of the next map starts the same.
 /// </summary>
-public sealed record CarriedHero(string Hero, string Name)
+public sealed record CarriedHero(Common.HeroTypeId Hero, string Name)
 {
     public int Level { get; init; } = 1;
 
@@ -25,7 +25,7 @@ public sealed record CarriedHero(string Hero, string Name)
 
     public int Knowledge { get; init; }
 
-    public IReadOnlyDictionary<string, SkillLevel> Skills { get; init; } = new Dictionary<string, SkillLevel>();
+    public IReadOnlyDictionary<Common.SkillId, SkillLevel> Skills { get; init; } = new Dictionary<Common.SkillId, SkillLevel>();
 
     public bool SpellBook { get; init; }
 

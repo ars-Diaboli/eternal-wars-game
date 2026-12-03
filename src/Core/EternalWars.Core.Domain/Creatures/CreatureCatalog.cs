@@ -14,7 +14,7 @@ public sealed class CreatureCatalog
     /// Each catalog's <see cref="BaseCreaturesOf"/> by town, worked out on first use. Kept beside the catalog rather than in a field of it, so the
     /// catalog's fields stay what a LAN view carries (ADR-218).
     /// </summary>
-    private static readonly ConditionalWeakTable<CreatureCatalog, ConcurrentDictionary<string, IReadOnlyList<CreatureDefinition>>> BaseCreaturesByTown =
+    private static readonly ConditionalWeakTable<CreatureCatalog, ConcurrentDictionary<TownTypeId, IReadOnlyList<CreatureDefinition>>> BaseCreaturesByTown =
         new();
 
     private readonly Dictionary<CreatureId, CreatureDefinition> _definitions;
@@ -80,10 +80,10 @@ public sealed class CreatureCatalog
     /// Base forms (not upgrades) of a town's creatures, by tier, then id. Worked out once per town: the catalog never changes, and the
     /// list given is read-only and shared.
     /// </summary>
-    public IReadOnlyList<CreatureDefinition> BaseCreaturesOf(string town) =>
-        town is null ? Lines(null) : BaseCreaturesByTown.GetOrCreateValue(this).GetOrAdd(town, static (t, catalog) => catalog.Lines(t), this);
+    public IReadOnlyList<CreatureDefinition> BaseCreaturesOf(TownTypeId town) =>
+        BaseCreaturesByTown.GetOrCreateValue(this).GetOrAdd(town, static (t, catalog) => catalog.Lines(t), this);
 
-    private IReadOnlyList<CreatureDefinition> Lines(string? town) =>
+    private IReadOnlyList<CreatureDefinition> Lines(TownTypeId? town) =>
         All.Where(d => d.Town == town && !IsUpgrade(d.Id)).OrderBy(d => d.Tier).ThenBy(d => d.Id).ToList().AsReadOnly();
 
     /// <summary>Returns a new catalog where <paramref name="definitions"/> add to or replace existing ids.</summary>

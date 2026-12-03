@@ -11,7 +11,7 @@ namespace EternalWars.Core.Domain.Game;
 /// <param name="TurnTimerMinutes">The game's turn timer; null is off.</param>
 /// <param name="Score">The points.</param>
 /// <param name="Title">The rank title: a creature id (<see cref="ScoreRules.Titles"/>).</param>
-public sealed record GameScore(PlayerId Player, string Faction, int Days, Difficulty Difficulty, int? TurnTimerMinutes, int Score, string Title);
+public sealed record GameScore(PlayerId Player, TownTypeId Faction, int Days, Difficulty Difficulty, int? TurnTimerMinutes, int Score, string Title);
 
 /// <summary>
 /// The victory screen's score (ADR-101, FLOW-4; HoMM3-like): max(10, 200 − days) × the difficulty factor × the turn timer factor, rounded down,
@@ -106,7 +106,7 @@ public static class ScoreRules
         var score = Score(days, difficulty, timer);
         return state.Players
             .Where(p => p.IsHuman && outcome.Won(p.Id))
-            .Select(p => new GameScore(p.Id, p.StartTown!, days, difficulty, timer, score, Title(score)))
+            .Select(p => new GameScore(p.Id, p.StartTown!.Value, days, difficulty, timer, score, Title(score)))
             .ToList();
     }
 }

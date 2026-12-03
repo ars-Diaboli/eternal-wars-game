@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Common;
 
 namespace EternalWars.Core.Domain.MapEvents;
 
@@ -56,7 +57,7 @@ public static class QuestForms
         new(new HeroIsCondition(hero), proposal, rewards);
 
     /// <summary>Only a hero of the class (and town, when set) may complete it.</summary>
-    public static QuestStage BeClass(HeroClass heroClass, string? town, string proposal, params EventAction[] rewards) =>
+    public static QuestStage BeClass(HeroClass heroClass, TownTypeId? town, string proposal, params EventAction[] rewards) =>
         new(new HeroClassCondition(heroClass, town), proposal, rewards);
 
     /// <summary>Only a hero of slot <paramref name="player"/> may complete it.</summary>

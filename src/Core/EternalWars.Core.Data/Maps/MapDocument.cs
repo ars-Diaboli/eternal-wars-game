@@ -184,7 +184,7 @@ public sealed record ConditionDocument(
 /// <param name="Team">Default team; null = a team of its own (free-for-all).</param>
 /// <param name="MaxHeroes">The player's own hero limit (v18, ADR-068); null = the map's.</param>
 /// <param name="Factions">The factions (town types) the player may take (v44, ADR-257); null = any.</param>
-public sealed record PlayerSlotDocument(string Name, bool IsHuman, int? Team = null, int? MaxHeroes = null, IReadOnlyList<string>? Factions = null);
+public sealed record PlayerSlotDocument(string Name, bool IsHuman, int? Team = null, int? MaxHeroes = null, IReadOnlyList<Domain.Common.TownTypeId>? Factions = null);
 
 /// <summary>
 /// A starting hero. Stats and army are v4; older maps place heroes without an army. <see cref="Type"/> (v5) names a hero
@@ -209,8 +209,8 @@ public sealed record HeroPlacementDocument(
     int Attack = 0,
     int Defense = 0,
     IReadOnlyList<ArmySlotDocument>? Army = null,
-    string? Type = null,
-    IReadOnlyDictionary<string, SkillLevel>? Skills = null,
+    Domain.Common.HeroTypeId? Type = null,
+    IReadOnlyDictionary<Domain.Common.SkillId, SkillLevel>? Skills = null,
     int? Morale = null,
     int? Luck = null,
     int? SpellPower = null,
@@ -222,7 +222,7 @@ public sealed record HeroPlacementDocument(
     IReadOnlyList<Domain.Common.SpellId>? Spells = null,
     bool? Placeholder = null,
     string? Biography = null,
-    string? Portrait = null);
+    Domain.Common.HeroTypeId? Portrait = null);
 
 /// <summary>One occupied army slot (0–6).</summary>
 public sealed record ArmySlotDocument(int Slot, Domain.Common.CreatureId Creature, int Count);
@@ -347,7 +347,7 @@ public sealed record PandorasBoxDocument : MapObjectDocument
 
     public int? Knowledge { get; init; }
 
-    public IReadOnlyDictionary<string, SkillLevel>? Skills { get; init; }
+    public IReadOnlyDictionary<Domain.Common.SkillId, SkillLevel>? Skills { get; init; }
 
     public IReadOnlyList<Domain.Common.ArtifactId>? Artifacts { get; init; }
 
@@ -422,7 +422,7 @@ public sealed record CombatPlaceDocument : MapObjectDocument;
 /// <summary>A witch hut (v22, ADR-079); <see cref="Skills"/> omitted = two rolled when the game starts.</summary>
 public sealed record WitchHutDocument : MapObjectDocument
 {
-    public IReadOnlyList<string>? Skills { get; init; }
+    public IReadOnlyList<Domain.Common.SkillId>? Skills { get; init; }
 }
 
 /// <summary>An observatory (v19, ADR-068).</summary>
@@ -440,7 +440,7 @@ public sealed record WarMachineFactoryDocument : MapObjectDocument;
 /// <summary>A prison (v19, ADR-068); <see cref="Hero"/> (a roster id) and <see cref="PrisonerLevel"/> omitted = drawn when the game starts.</summary>
 public sealed record PrisonDocument : MapObjectDocument
 {
-    public string? Hero { get; init; }
+    public Domain.Common.HeroTypeId? Hero { get; init; }
 
     public int? PrisonerLevel { get; init; }
 }

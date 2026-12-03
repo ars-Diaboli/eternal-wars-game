@@ -87,5 +87,5 @@ public sealed record SiegeLook(Color Stone, Color Gate, Color Roof, RoofShape Ro
     };
 
     /// <summary>The look of the town type (<see cref="TownIds"/>), or <see cref="Default"/>.</summary>
-    public static SiegeLook Of(string? town) => town is not null && Looks.TryGetValue(town, out var look) ? look : Default;
+    public static SiegeLook Of(Core.Domain.Common.TownTypeId? town) => town is { } type && Looks.TryGetValue(type.Value, out var look) ? look : Default;
 }

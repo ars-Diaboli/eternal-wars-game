@@ -75,7 +75,7 @@ public static class MoraleAndLuck
 
     /// <summary>The mixed-factions morale of an army (0 for one faction or none): neutrals count as one faction.</summary>
     public static int MixedFactions(IEnumerable<CreatureDefinition> creatures) =>
-        MixedFactionsMorale * Math.Max(0, creatures.Select(c => c.Town ?? "").Distinct(StringComparer.Ordinal).Count() - 1);
+        MixedFactionsMorale * Math.Max(0, creatures.Select(c => c.Town?.Value ?? "").Distinct(StringComparer.Ordinal).Count() - 1);
 
     /// <summary>Initiative for this round's order after Haste (+50 %) or Slow (−50 %, at least 1).</summary>
     public static int Initiative(int initiative, MoraleEffect effect) => effect switch

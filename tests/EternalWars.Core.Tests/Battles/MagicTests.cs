@@ -183,7 +183,7 @@ public class MagicTests
     public void EveryRingTown_HasTheSpellBuildingsOfItsTwoRingNeighbours_NeedingGuildTwo(string town, string first, string second)
     {
         var buildings = BuildingCatalog.Default.For(town);
-        var schools = buildings.TownBuildings.Select(BuiltInBuildings.SchoolOf).OfType<string>().Order(StringComparer.Ordinal);
+        var schools = buildings.TownBuildings.Select(BuiltInBuildings.SchoolOf).OfType<TownTypeId>().Select(t => t.Value).Order(StringComparer.Ordinal);
 
         Assert.Equal(new[] { first, second }.Order(StringComparer.Ordinal), schools);
         foreach (var school in schools)

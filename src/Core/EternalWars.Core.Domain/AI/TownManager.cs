@@ -234,7 +234,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
 
         var offer = TavernRules.Offers(_state, player, town)
             .OrderByDescending(h => TavernRules.Returning(_state, player, h.Id) is not null)
-            .ThenByDescending(h => h.Class == HeroClass.Warrior).ThenByDescending(h => h.Attack + h.Defense).ThenBy(h => h.Id, StringComparer.Ordinal)
+            .ThenByDescending(h => h.Class == HeroClass.Warrior).ThenByDescending(h => h.Attack + h.Defense).ThenBy(h => h.Id)
             .FirstOrDefault(h => TavernRules.CheckHire(_state, town, h.Id) is null);
         if (offer is not null)
         {

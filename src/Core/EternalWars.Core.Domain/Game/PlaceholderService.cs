@@ -15,7 +15,7 @@ public sealed class PlaceholderService(GameState state, IEventPublisher events)
     /// <summary>Draws every placeholder the map has; each changed town, monster and hero is reported so views already built redraw it.</summary>
     internal void Resolve()
     {
-        var drawn = new Dictionary<PlayerId, string>();
+        var drawn = new Dictionary<PlayerId, TownTypeId>();
         var towns = BuiltInMapObjects.PlayableTowns;
         foreach (var town in state.ObjectsById<Town>().Where(t => t.IsRandom).ToList())
         {
@@ -44,14 +44,14 @@ public sealed class PlaceholderService(GameState state, IEventPublisher events)
         var taken = state.Heroes.Where(h => !h.IsPlaceholder).Select(h => h.Definition)
             .Concat(state.ObjectsOf<Prison>().Select(p => p.Hero))
             .Concat(state.RetiredHeroes.Select(h => h.Definition))
-            .OfType<string>()
-            .ToHashSet(StringComparer.Ordinal);
+            .OfType<HeroTypeId>()
+            .ToHashSet();
         foreach (var hero in state.Heroes.Where(h => h.IsPlaceholder).OrderBy(h => h.Id.Value).ToList())
         {
             hero.IsPlaceholder = false;
             var faction = FactionOf(hero.Owner, drawn, fromTowns: true);
             var free = MapBans.Allowed(
-                state.HeroRoster.Standard.Where(h => !taken.Contains(h.Id)).OrderBy(h => h.Id, StringComparer.Ordinal).ToList(), h => state.Rules.Bans.BansHero(h.Id));
+                state.HeroRoster.Standard.Where(h => !taken.Contains(h.Id)).OrderBy(h => h.Id).ToList(), h => state.Rules.Bans.BansHero(h.Id));
             var native = free.Where(h => h.Town == faction).ToList();
             var pool = native.Count > 0 ? native : [.. free];
             if (pool.Count == 0)
@@ -77,7 +77,7 @@ public sealed class PlaceholderService(GameState state, IEventPublisher events)
     /// The faction of a player for its random towns and hero placeholders: its first town's type once the towns are drawn (by id), else its choice,
     /// else <paramref name="drawn"/>'s faction for it (drawn on first use).
     /// </summary>
-    private string FactionOf(PlayerId player, Dictionary<PlayerId, string> drawn, bool fromTowns)
+    private TownTypeId FactionOf(PlayerId player, Dictionary<PlayerId, TownTypeId> drawn, bool fromTowns)
     {
         if (fromTowns && state.ObjectsById<Town>().Where(t => t.Owner == player).FirstOrDefault() is { } town)
         {
@@ -90,7 +90,7 @@ public sealed class PlaceholderService(GameState state, IEventPublisher events)
         }
 
         var towns = PlayerFactions.Allowed(state.GetPlayer(player));
-        faction = state.Options.StartTowns?.GetValueOrDefault(player.Value) is { } chosen && towns.Contains(chosen)
+        faction = state.Options.StartTowns is { } starts && starts.TryGetValue(player.Value, out var chosen) && towns.Contains(chosen)
             ? chosen
             : towns[state.Random.Next(towns.Count)];
         drawn[player] = faction;

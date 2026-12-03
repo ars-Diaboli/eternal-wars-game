@@ -347,6 +347,10 @@ public class MapEventEditorTests
         Assert.Contains("\"type\": \"message\"", text, StringComparison.Ordinal);
         Assert.Equal(MapEventNodeJson.Instance.Write(message), MapEventNodeJson.Instance.Write(MapEventNodeJson.Instance.ReadAction(text)));
         Assert.Throws<FormatException>(() => MapEventNodeJson.Instance.ReadAction("{ \"type\": \"message\" }"));
+        // A content id left out reads as an empty id, which is refused as missing like a left-out text (ADR-468).
+        var giveHero = System.Text.Json.Nodes.JsonNode.Parse(MapEventNodeJson.Instance.Write(new GiveHeroAction("haven.ansel")))!.AsObject();
+        Assert.True(giveHero.Remove("hero"));
+        Assert.Contains("'hero' is missing", Assert.Throws<FormatException>(() => MapEventNodeJson.Instance.ReadAction(giveHero.ToJsonString())).Message, StringComparison.Ordinal);
         Assert.Throws<FormatException>(() => MapEventNodeJson.Instance.ReadAction("{ \"type\": \"if\", \"then\": [] }"));
         Assert.Throws<FormatException>(() => MapEventNodeJson.Instance.ReadAction("{ \"type\": \"nonsense\" }"));
         Assert.Throws<FormatException>(() => MapEventNodeJson.Instance.ReadAction("not json"));

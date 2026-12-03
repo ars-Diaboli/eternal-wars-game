@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Domain.Common;
 
 namespace EternalWars.Core.Domain.Battles;
 
@@ -53,7 +54,7 @@ public static class WarMachines
     };
 
     /// <summary>Offensive machine per town, paired by theme (user decision); towns not listed (and custom heroes) use the ballista.</summary>
-    public static IReadOnlyDictionary<string, WarMachineKind> OffensiveByTown { get; } = new Dictionary<string, WarMachineKind>
+    public static IReadOnlyDictionary<TownTypeId, WarMachineKind> OffensiveByTown { get; } = new Dictionary<TownTypeId, WarMachineKind>
     {
         [TownIds.Haven] = WarMachineKind.Ballista,
         [TownIds.Necropolis] = WarMachineKind.Ballista,
@@ -90,10 +91,10 @@ public static class WarMachines
         return (machine.MinDamage + machine.MaxDamage) / 2.0 * shots * machine.Initiative / 10.0;
     }
 
-    public static WarMachineKind OffensiveFor(string? town) =>
-        town is not null && OffensiveByTown.TryGetValue(town, out var kind) ? kind : WarMachineKind.Ballista;
+    public static WarMachineKind OffensiveFor(TownTypeId? town) =>
+        town is { } type && OffensiveByTown.TryGetValue(type, out var kind) ? kind : WarMachineKind.Ballista;
 
-    public static WarMachineKind KindOf(WarMachineSlot slot, string? town) => slot switch
+    public static WarMachineKind KindOf(WarMachineSlot slot, TownTypeId? town) => slot switch
     {
         WarMachineSlot.Tent => WarMachineKind.HealingTent,
         WarMachineSlot.Cart => WarMachineKind.AmmoCart,

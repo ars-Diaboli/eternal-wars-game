@@ -30,7 +30,7 @@ public class TavernTests
 
     private static IReadOnlyList<HeroDefinition> Offers(GameState state) => TavernRules.Offers(state, Blue, TownOf(state));
 
-    private static string[] Towns(IEnumerable<HeroDefinition> heroes) => heroes.Select(h => h.Town).ToArray();
+    private static string[] Towns(IEnumerable<HeroDefinition> heroes) => heroes.Select(h => h.Town.Value).ToArray();
 
     [Fact]
     public void TheRing_AdjacentAreTheNeighbours_AndOpposingTheTownAcross()
@@ -38,7 +38,7 @@ public class TavernTests
         Assert.Equal(
             [TownIds.Sylvan, TownIds.Haven, TownIds.Academy, TownIds.Dungeon, TownIds.Necropolis, TownIds.Inferno],
             TavernRules.Ring);
-        void Neighbours(string town, params string[] expected) => Assert.Equal(expected.Order(), TavernRules.Adjacent(town).Order());
+        void Neighbours(string town, params string[] expected) => Assert.Equal(expected.Order(StringComparer.Ordinal), TavernRules.Adjacent(town).Select(t => t.Value).Order(StringComparer.Ordinal));
         Neighbours(TownIds.Sylvan, TownIds.Inferno, TownIds.Haven);
         Neighbours(TownIds.Haven, TownIds.Sylvan, TownIds.Academy);
         Neighbours(TownIds.Academy, TownIds.Haven, TownIds.Dungeon);
@@ -52,8 +52,8 @@ public class TavernTests
         Assert.Null(TavernRules.Opposing(TownIds.SwampBestiary));
         foreach (var town in TavernRules.Ring)
         {
-            Assert.Equal(town, TavernRules.Opposing(TavernRules.Opposing(town)!)); // across the ring both ways
-            Assert.Contains(TavernRules.Opposing(town)!, BuiltInSkills.Rivals[town]); // the arch-rival is a sworn enemy of the lore
+            Assert.Equal(town, TavernRules.Opposing(TavernRules.Opposing(town)!.Value)); // across the ring both ways
+            Assert.Contains(TavernRules.Opposing(town)!.Value, BuiltInSkills.Rivals[town]); // the arch-rival is a sworn enemy of the lore
         }
     }
 
@@ -64,7 +64,7 @@ public class TavernTests
 
         Assert.Equal(2, offers.Count);
         Assert.Equal(TownIds.Haven, offers[0].Town);
-        Assert.Contains(offers[1].Town, new[] { TownIds.Sylvan, TownIds.Academy });
+        Assert.Contains(offers[1].Town.Value, new[] { TownIds.Sylvan, TownIds.Academy });
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public class TavernTests
 
         Assert.Equal(4, offers.Count);
         Assert.Equal([TownIds.Haven, TownIds.Haven], Towns(offers.Take(2)));
-        Assert.All(offers.Skip(2), h => Assert.Contains(h.Town, new[] { TownIds.Sylvan, TownIds.Academy })); // ADR-070
+        Assert.All(offers.Skip(2), h => Assert.Contains(h.Town.Value, new[] { TownIds.Sylvan, TownIds.Academy })); // ADR-070
         Assert.Equal(4, offers.Select(o => o.Id).Distinct().Count());
     }
 

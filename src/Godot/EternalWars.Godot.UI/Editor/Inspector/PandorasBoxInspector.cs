@@ -53,7 +53,7 @@ internal sealed class PandorasBoxInspector : InspectorSection<PandorasBox>
         panel.AddHeading("Skills (raised to at least this level)");
         List<PickerItem> skillItems = [PickerItem.None("— none —"), .. InspectorForm.SkillItems()];
         var levelItems = Enum.GetValues<SkillLevel>().Where(l => l > SkillLevel.None).Select(l => (l.ToString(), l)).ToList();
-        var skills = c.Skills.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => (s.Key, s.Value)).Append(("", SkillLevel.Basic)).Select(entry =>
+        var skills = c.Skills.OrderBy(s => s.Key).Select(s => (s.Key.Value, s.Value)).Append(("", SkillLevel.Basic)).Select(entry =>
         {
             var row = new HBoxContainer();
             panel.AddChild(row);
@@ -100,7 +100,7 @@ internal sealed class PandorasBoxInspector : InspectorSection<PandorasBox>
                 Defense = (int)stats.First(s => s.Stat == PrimaryStat.Defense).Spin.Value,
                 SpellPower = (int)stats.First(s => s.Stat == PrimaryStat.SpellPower).Spin.Value,
                 Knowledge = (int)stats.First(s => s.Stat == PrimaryStat.Knowledge).Spin.Value,
-                Skills = skills.Where(s => s.Skill.Value().Length > 0).GroupBy(s => s.Skill.Value()).ToDictionary(g => g.Key, g => g.Last().Level.Value()),
+                Skills = skills.Where(s => s.Skill.Value().Length > 0).GroupBy(s => s.Skill.Value()).ToDictionary(g => new Core.Domain.Common.SkillId(g.Key), g => g.Last().Level.Value()),
                 Artifacts = [.. artifacts.Select(a => a.Value()).Where(a => a.Length > 0)],
                 Creatures = InspectorForm.Stacks(joining!),
             },

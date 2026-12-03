@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EternalWars.Core.Domain.Common;
 using Godot;
 
 namespace EternalWars.Godot.UI;
@@ -15,14 +16,14 @@ public static class TownPictures
     private static readonly Dictionary<string, Texture2D?> Cache = [];
 
     /// <summary>The picture of <paramref name="townType"/>, as a <paramref name="village"/> or walled, or null.</summary>
-    public static Texture2D? Of(string? townType, bool village)
+    public static Texture2D? Of(TownTypeId? townType, bool village)
     {
-        if (string.IsNullOrEmpty(townType))
+        if (townType is not { Value.Length: > 0 } type)
         {
             return null;
         }
 
-        return (village ? Load($"town_{townType}_village") : null) ?? Load($"town_{townType}");
+        return (village ? Load($"town_{type.Value}_village") : null) ?? Load($"town_{type.Value}");
     }
 
     private static Texture2D? Load(string file)

@@ -94,7 +94,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     /// The hero on a map tavern's entrance hires one of its offers for its player (ADR-070, ADR-071): the hero limit applies, and the new hero
     /// needs a free cell next to the entrance; it brings a starter stack and moves from the player's next turn on.
     /// </summary>
-    internal void HireAtMapTavern(PlayerId player, MapObjectId tavernId, string heroId)
+    internal void HireAtMapTavern(PlayerId player, MapObjectId tavernId, HeroTypeId heroId)
     {
         var visitor = context.HeroAt<MapTavern>(player, tavernId, out var tavern);
         CommandGuard.Refuse(ObjectShopRules.CheckHire(State, visitor, tavern, heroId));
@@ -108,7 +108,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     }
 
     /// <summary>The hero on a University's or War Academy's entrance takes one of its lessons for <see cref="SkillSchoolRules.Price"/> (ADR-139).</summary>
-    internal void TakeLesson(PlayerId player, MapObjectId schoolId, string skill)
+    internal void TakeLesson(PlayerId player, MapObjectId schoolId, SkillId skill)
     {
         var hero = context.HeroAt<SkillSchool>(player, schoolId, out var school);
         CommandGuard.Refuse(ObjectShopRules.CheckLesson(State, hero, school, skill));

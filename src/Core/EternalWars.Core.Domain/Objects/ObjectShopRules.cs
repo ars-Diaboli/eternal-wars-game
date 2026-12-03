@@ -84,7 +84,7 @@ public static class ObjectShopRules
     /// Why the hero cannot hire <paramref name="heroId"/> at the map tavern (ADR-070, ADR-071): an offer of this week, the hero limit, a free cell
     /// next to the entrance and the price.
     /// </summary>
-    public static string? CheckHire(GameState state, Hero hero, MapTavern tavern, string heroId)
+    public static string? CheckHire(GameState state, Hero hero, MapTavern tavern, Common.HeroTypeId heroId)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(hero);
@@ -139,7 +139,7 @@ public static class ObjectShopRules
     }
 
     /// <summary>Why the hero cannot take the school's lesson in <paramref name="skill"/> (ADR-139): offered to it, not learned, room for its group, the price.</summary>
-    public static string? CheckLesson(GameState state, Hero hero, SkillSchool school, string skill)
+    public static string? CheckLesson(GameState state, Hero hero, SkillSchool school, SkillId skill)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(hero);

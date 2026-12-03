@@ -34,7 +34,7 @@ internal sealed class TownDressing
     private (TownScenery Scenery, Color Colour)? _shown;
     private Node3D? _builtWalls;
     private Node3D? _heroBanner;
-    private (Core.Domain.Common.HeroId Hero, string? Town, Color Colour, Aabb Keep)? _heroShown;
+    private (Core.Domain.Common.HeroId Hero, Core.Domain.Common.TownTypeId? Town, Color Colour, Aabb Keep)? _heroShown;
 
     public TownDressing(Node3D layout, string townType)
     {
@@ -221,7 +221,7 @@ internal sealed class TownDressing
     {
         var flies = scenery.GarrisonHero is { } hero && (_heroMarker is not null || keep is { IsShown: true })
             ? (hero, scenery.GarrisonHeroTown, colour, keep?.ShownBounds ?? default)
-            : ((Core.Domain.Common.HeroId, string?, Color, Aabb)?)null;
+            : ((Core.Domain.Common.HeroId, Core.Domain.Common.TownTypeId?, Color, Aabb)?)null;
         if (flies == _heroShown)
         {
             return; // nothing changed
@@ -240,7 +240,7 @@ internal sealed class TownDressing
             return;
         }
 
-        var charge = Charge(scenery.GarrisonHeroTown ?? _townType);
+        var charge = Charge(scenery.GarrisonHeroTown?.Value ?? _townType);
         _heroBanner = SceneryKit.Banner("GarrisonHeroBanner", Vector3.Zero, colour, charge, 1.8f);
         if (_heroMarker is not null)
         {
