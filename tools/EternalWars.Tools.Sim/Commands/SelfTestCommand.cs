@@ -11,6 +11,8 @@ internal sealed class SelfTestCommand : SimCommand
 {
     public override string Name => "selftest";
 
+    public override string Summary => "CI: determinism and the replay round trip";
+
     public override bool TakesWeights => true;
 
     public override int Run(CommandLine line, SimContext sim)

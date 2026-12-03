@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Events;
@@ -55,7 +56,8 @@ internal sealed class PaintLayer<TValue, TEvent>(
                     restored.ForEach(p => set(p, group.Key));
                     context.Publish(painted(restored, group.Key));
                 }
-            });
+            },
+            () => (changes.Count * (long)(Unsafe.SizeOf<MapPosition>() + Unsafe.SizeOf<TValue>())) + (shaping?.Bytes ?? 0));
         return changes.Count;
     }
 }

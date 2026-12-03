@@ -17,6 +17,8 @@ internal sealed class AiCommand : SimCommand
 
     public override string Name => "ai";
 
+    public override string Summary => "the battle AI at --level against the level before it, with one-week town armies (ADR-188)";
+
     public override IReadOnlyList<OptionSpec> Options => [OptionSpec.Number("--runs", min: 1), OptionSpec.Flag("--upgraded"), OptionSpec.Number("--level"), OptionSpec.Flag("--spells"), OptionSpec.Flag("--siege")];
 
     public override int Run(CommandLine line, SimContext sim)

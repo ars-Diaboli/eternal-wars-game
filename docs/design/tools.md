@@ -441,7 +441,7 @@ while Ctrl is held, and on the Template tab. A shortcut pressed in the middle of
     garrisons, towns, Pandora's Boxes, quest objects without a quest); a name two objects share; more than four Eyes of the Magi of a
     colour, a border post without its colour's Keymaster's Tent; a buried Grail no hero can dig up or too near the edge, more than 25
     obelisks, obelisks on a map too small for the Grail, and a buried Grail with no obelisks to find it by.
-  - **Ground problems**: roads and rivers on impassable terrain.
+  - **Ground problems**: roads and rivers on impassable terrain, one warning for each stretch of touching tiles (with its length).
   - **Player problems**: a player without a starting hero or town; a start zone of a player the map lacks, a player without a start
     zone on a map that has them, a zone without its player's towns; a town given to a player whose factions do not include its own.
   - **Rule problems**: victory and loss conditions that point at nothing, or a game that cannot end; the grace period on for a player
@@ -454,7 +454,8 @@ while Ctrl is held, and on the Template tab. A shortcut pressed in the middle of
     generator lets alike starts be (15 % of their mean, at least 1500 gold).
   - **Content problems**: a ban naming nothing, or something the author placed by hand; a random monster whose tier has no creatures.
   - **Event problems**: what stops a map event loading (errors) and its warnings, such as a place an action names that is off the map.
-- **History**: the start, then every undo step, oldest first; the undone steps are dim. A click on a row jumps there.
+- **History**: the start, then every undo step, oldest first; the undone steps are dim. A click on a row jumps there. It keeps the last 200
+  steps, fewer when they hold more than about 128 MiB (a resize keeps both maps); the oldest go first, the newest always stays.
 - **Output**: the editor's messages with their time (what was saved, opened, autosaved or generated, why an edit was refused).
 
 <a id="editor-help"></a>

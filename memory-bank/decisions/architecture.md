@@ -53,6 +53,7 @@
 | [451](#adr-451-code-health-phase-4-gamestate-in-parts-turn-slots-map-index-scenario-setup-and-an-explicit-acting-turn-adr-197-adr-366-2026-11-30) | Code health Phase 4: `GameState` in parts (turn slots, map index, scenario setup) and an explicit acting turn (ADR-197, ADR-366, 2026-11-30) | implemented |
 | [452](#adr-452-code-health-phase-4-the-game-apps-composers-over-gameparts-the-battles-seats-in-core-adr-195-adr-222-adr-288-2026-11-30) | Code health Phase 4: the game app's composers over `GameParts`; the battle's seats in Core (ADR-195, ADR-222, ADR-288, 2026-11-30) | implemented |
 | [457](#adr-457-code-health-phase-4-towns-commands-armies-and-calendar-apart-map-events-on-the-object-context-quest-sites-through-the-visit-rules-the-editors-selection-hears-removals-adr-115-adr-166-adr-262-2026-11-30) | Code health Phase 4: towns' commands, armies and calendar apart; map events on the object context; quest sites through the visit rules; the editor's selection hears removals (ADR-115, ADR-166, ADR-262, 2026-11-30) | implemented |
+| [467](#adr-467-code-health-phase-5-a-hero-and-a-game-built-from-setup-records-a-ground-problem-a-stretch-the-undo-history-capped-by-bytes-the-sims-usage-from-its-commands-adr-226-adr-250-2026-12-03) | Code health Phase 5: a hero and a game built from setup records, a ground problem a stretch, the undo history capped by bytes, the sim's usage from its commands (ADR-226, ADR-250, 2026-12-03) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -955,3 +956,24 @@ change; the LAN schema hash changes; no save, map or record change.
   stays selected.
 - **Checked**: the golden set identical after each of the four commits; a selection test for a retype and a removal; editor smoke
   scenarios before and after.
+
+### ADR-467: Code health Phase 5: a hero and a game built from setup records, a ground problem a stretch, the undo history capped by bytes, the sim's usage from its commands (ADR-226, ADR-250, 2026-12-03)
+**Status**: implemented (2026-12-03), Phase 5 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md). No rule, save, map or
+protocol change; every digest and pinned sample as before.
+
+- **`Hero.Create` on a `HeroSetup`**: the 23 parameters become the hero's id, owner, tile, army and roster entry, one `HeroSetup` record
+  (what the map sets on top: name, the four stats, skills, morale, luck, war machines, artifacts and backpack, spell book and spells, the
+  placeholder mark, biography, portrait; null keeps the roster's) and the artifact table. The map's spells are checked against that table's
+  spells (`ArtifactCatalog.Spells`, the game's), not the built-in spell table.
+- **`GameState`'s constructor** takes the map, players, heroes, objects, options and one `ContentCatalogs` (13 → 6 parameters); the eight
+  separate tables, which "won over the content's" when given, are gone. `GameState.Content` is the record it was given.
+- **Ground problems a stretch** (`GroundCheck`): touching tiles (diagonals too) of road, or of river, on impassable terrain are one warning at
+  the stretch's first tile in reading order, naming its length ("River on impassable terrain (6 tiles)."); a single tile reads as before.
+- **The undo history capped by bytes**: besides its 200 steps, `UndoHistory` keeps at most 128 MiB as its steps tell
+  (`IEditorCommand.Bytes`, read once when a step is recorded; a step that does not say counts 256 bytes). The oldest steps fall out first;
+  the newest stays however large. A resize tells both maps' layers (`AdventureMap.Bytes`), a paint the tiles it changed and the corners its
+  shaping moved, a height edit and a paste their corners. *(choice: an estimate from what each command keeps, not measured memory; on the
+  largest map, two levels of 256², each map's layers are about 1.8 MiB, so a resize keeps about 3.6 MiB and some 35 fit.)*
+- **The sim's usage from its commands**: `SimCommand.Usage` lists every command of `SimCommand.All` with its synopsis (positionals and options
+  from its `OptionSpec`s; a text option names its value, `--out <file>`) and its `Summary`, then the options every command shares. The
+  hand-written line (which missed `export`) and `Program`'s list in its comment are gone; a test checks that every command and option is in it.

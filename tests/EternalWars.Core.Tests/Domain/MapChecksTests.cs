@@ -1,5 +1,7 @@
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Editing.Checks;
+using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Tests.Domain;
 
@@ -47,5 +49,33 @@ public sealed class MapChecksTests
 
         Assert.Contains(issues, i => i.Kind == IssueKind.Rules && i.Message.Contains("combat place", StringComparison.Ordinal));
         Assert.Equal(MapChecks.All.SelectMany(c => c.Check(editor.Scenario).Select(_ => c.Kind)), issues.Select(i => i.Kind));
+    }
+
+    /// <summary>A river through a mountain range is one issue at its first tile, not one a tile (ADR-467); a stretch apart is another.</summary>
+    [Fact]
+    public void Ground_GroupsTouchingTilesOnImpassableTerrainIntoOneIssue()
+    {
+        var map = TestEditor.Blank().Scenario;
+        for (var x = 2; x <= 6; x++)
+        {
+            map.Map.SetTerrain(new MapPosition(x, 3), TerrainType.Rock);
+            map.Map.SetRiver(new MapPosition(x, 3), RiverType.Clear);
+        }
+
+        map.Map.SetTerrain(new MapPosition(7, 4), TerrainType.Rock); // touches (6, 3) on the diagonal: the same stretch
+        map.Map.SetRiver(new MapPosition(7, 4), RiverType.Clear);
+        map.Map.SetTerrain(new MapPosition(10, 8), TerrainType.Rock); // a stretch of its own, a road on it too
+        map.Map.SetRiver(new MapPosition(10, 8), RiverType.Clear);
+        map.Map.SetRoad(new MapPosition(10, 8), RoadType.Dirt);
+
+        var issues = new GroundCheck().Check(map).ToList();
+
+        Assert.Equal(
+            [
+                ("River on impassable terrain (6 tiles).", new MapPosition(2, 3)),
+                ("Road on impassable terrain.", new MapPosition(10, 8)),
+                ("River on impassable terrain.", new MapPosition(10, 8)),
+            ],
+            issues.Select(i => (i.Message, i.Position!.Value)));
     }
 }

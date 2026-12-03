@@ -11,6 +11,8 @@ internal sealed class RecordCommand : SimCommand
 {
     public override string Name => "record";
 
+    public override string Summary => "plays a short game and saves its replay";
+
     public override IReadOnlyList<string> Positionals => ["<file>"];
 
     public override IReadOnlyList<OptionSpec> Options => [OptionSpec.Number("--days", min: 0), OptionSpec.Seed("--seed"), OptionSpec.Flag("--computer")];

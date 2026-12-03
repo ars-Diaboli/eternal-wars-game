@@ -42,7 +42,8 @@ is used instead). A play-test (the editor's Test, ADR-267): `--player=N` with th
 
 ## Headless simulator
 `dotnet run --project tools/EternalWars.Tools.Sim -- <command>`; no Godot, drives the core through commands only. Any
-command takes `--creatures path.csv`. One class per command (`Commands/`); options are strict (ADR-224): an unknown option, a
+command takes `--creatures path.csv`. One class per command (`Commands/`, listed in `SimCommand.All`); the sim without a command prints the
+usage made from that list (each command's arguments, options and one-line summary). Options are strict (ADR-224): an unknown option, a
 missing or bad value, an option given twice or a missing argument is `error: ...` naming it and listing what the command takes, exit code 2.
 
 | Command | Does |

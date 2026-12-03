@@ -7,25 +7,8 @@ namespace EternalWars.Tools.Sim;
 
 /// <summary>
 /// Headless simulator (ADR-034): drives the core through commands only, exactly like a front-end or the AI. One class per command
-/// (<see cref="SimCommand.All"/>, in <c>Commands/</c>):
-/// <code>
-/// sim battle haven.pikeman:20,haven.archer:10 inferno.hell-hound:12 [--runs 200] [--seed 1]
-/// sim record demo.ewreplay.json [--days 7] [--seed 1]
-/// sim replay demo.ewreplay.json
-/// sim game [--map towns|demo|ember|file.ewmap.json] [--days 40] [--seed 1] [--runs 1] [--record file] [--difficulty normal] [--fog refog] [--profile] [--targets file]  (the adventure AI plays every slot; --fog refog: shroud with refog instead of permanent reveal; --profile: time per turn, path searches, battles; --targets: every AI target list, as made)
-/// sim game --template duel|file.ewtemplate.json [--size N] [--players N] [...]  (the same on a map generated per run, random towns)
-/// sim maps [--template name] [--maps 3] [--days 14] [--seed 1]  (CI: generates maps of every shipped template and checks they are playable)
-/// sim towns [--runs 32] [--upgraded]  (round robin of one-week town armies, for roster balance)
-/// sim ai [--runs 8] [--upgraded] [--level L]  (the battle AI's level L against the level before it, ADR-188; one-week town armies)
-/// sim creatures [--write table.csv]  (per-line weekly power against the tier median; optionally rewrite the table)
-/// sim lines [--runs 4] [--upgraded]  (every creature line against the other lines of its tier, one week each)
-/// sim layout duel|file.ewtemplate.json [--size 96] [--seed 1] [--rects] [--terrain] [--seeds N]  (zone layout, or with --terrain the painted terrain with walls, of a random map template as text)
-/// sim export towns|demo|ember --out map.ewmap.json  (a built-in map saved as a file, for the editor)
-/// sim generate duel|file.ewtemplate.json --out map.ewmap.json [--size N] [--seed 1] [--players N]  (a generated map saved as a file, human players)
-/// sim fairness [--template name] [--seeds 20] [--seed 1] [--size N] [--verbose]  (per start: mines, treasure, guards; fairness problems)
-/// sim density duel|all|file.ewtemplate.json [--size N] [--seeds 20] [--seed 1] [--markdown]  (per zone: fillable and scenery share, objects, guards, walk to an object)
-/// sim selftest                      (CI: determinism and replay round trip)
-/// </code>
+/// (<see cref="SimCommand.All"/>, in <c>Commands/</c>); <c>sim</c> without a command prints the usage made from them
+/// (<see cref="SimCommand.Usage"/>, ADR-467), e.g. <c>sim battle haven.pikeman:20,haven.archer:10 inferno.hell-hound:12 --runs 200</c>.
 /// Any command takes <c>--creatures path/to/creatures.csv</c> to use an edited creature table without rebuilding; game, maps and selftest take
 /// <c>--weight Name=value</c> (repeatable) to play the adventure AI with that <see cref="AiWeights"/> weight changed. Options are strict
 /// (<see cref="CommandLine"/>): an unknown option, a missing value or a bad value is an error naming it, exit code 2.
@@ -117,10 +100,7 @@ public static class Program
 
     private static int Usage()
     {
-        Console.Error.WriteLine("usage: sim battle <army> <army> [--runs N] [--seed S] | record <file> [--days D] [--seed S] | replay <file> | game [--map towns|demo|file | --template T [--size N] [--players N]] [--days D] [--seed S] [--runs N] [--record F] [--difficulty C] [--fog refog] [--profile] [--targets F] [--weight Name=value]... | maps [--template T] [--maps N] [--days D] [--seed S] | towns [--runs N] [--upgraded] | ai [--runs N] [--upgraded] [--level L] | creatures [--write F] | lines [--runs N] [--upgraded] | layout <template> [--size N] [--seed S] [--rects] [--terrain] [--seeds N] | generate <template> --out <file> [--size N] [--seed S] [--players N] | fairness [--template T] [--seeds N] [--seed S] [--size N] [--verbose] | density <template|all> [--size N] [--seeds N] [--seed S] [--markdown] | selftest");
-        Console.Error.WriteLine("       [--creatures table.csv] with any command uses that creature table");
-        Console.Error.WriteLine($"       [--weight Name=value]... plays the adventure AI with those weights ({string.Join(", ", AiWeights.Names)})");
-        Console.Error.WriteLine("       army = creature:count[,creature:count...], e.g. haven.pikeman:20,haven.archer:10");
+        Console.Error.WriteLine(SimCommand.Usage(AiWeights.Names));
         return 2;
     }
 }

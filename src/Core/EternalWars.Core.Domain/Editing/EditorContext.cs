@@ -154,7 +154,8 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
         Done(command);
     }
 
-    public void Run(string description, Action execute, Action undo) => Run(new DelegateCommand(description, execute, undo));
+    /// <summary>Runs an edit made of two closures; <paramref name="bytes"/> tells its size once it has run (<see cref="IEditorCommand.Bytes"/>).</summary>
+    public void Run(string description, Action execute, Action undo, Func<long>? bytes = null) => Run(new DelegateCommand(description, execute, undo, bytes));
 
     /// <summary>
     /// Runs <paramref name="edit"/> on each of <paramref name="ids"/> as one undo step (<see cref="AsOneStep(string, Action)"/>): all of

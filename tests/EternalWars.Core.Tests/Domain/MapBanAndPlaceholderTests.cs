@@ -238,7 +238,7 @@ public class MapBanAndPlaceholderTests
         AddTown(state, TownIds.Haven, 10, 2, Blue);
         var alpha = state.GetHero(A);
         alpha.IsPlaceholder = true;
-        var charlie = Hero.Create(C, Blue, new MapPosition(3, 10), new EternalWars.Core.Domain.Armies.Army(), null, "Charlie", placeholder: true);
+        var charlie = Hero.Create(C, Blue, new MapPosition(3, 10), new EternalWars.Core.Domain.Armies.Army(), null, new HeroSetup { Name = "Charlie", Placeholder = true });
         state.AddHero(charlie);
         var (position, army) = (alpha.Position, alpha.Army.Stacks.ToList());
         var placed = new List<HeroPlaced>();

@@ -31,17 +31,40 @@ public enum OptionKind
 /// <param name="Choices">The values a <see cref="OptionKind.Choice"/> takes.</param>
 /// <param name="Repeatable">May be given more than once (each value is kept, in order).</param>
 /// <param name="Required">Must be given.</param>
-public sealed record OptionSpec(string Name, OptionKind Kind, int Min = int.MinValue, IReadOnlyList<string>? Choices = null, bool Repeatable = false, bool Required = false)
+/// <param name="Value">What a <see cref="OptionKind.Text"/> value is, for the usage text (<c>file</c>); the option's name without dashes when null.</param>
+public sealed record OptionSpec(
+    string Name, OptionKind Kind, int Min = int.MinValue, IReadOnlyList<string>? Choices = null, bool Repeatable = false, bool Required = false, string? Value = null)
 {
     public static OptionSpec Flag(string name) => new(name, OptionKind.Flag);
 
-    public static OptionSpec Text(string name, bool required = false, bool repeatable = false) => new(name, OptionKind.Text, Required: required, Repeatable: repeatable);
+    public static OptionSpec Text(string name, bool required = false, bool repeatable = false, string? value = null) =>
+        new(name, OptionKind.Text, Required: required, Repeatable: repeatable, Value: value);
 
     public static OptionSpec Number(string name, int min = int.MinValue) => new(name, OptionKind.Number, min);
 
     public static OptionSpec Seed(string name) => new(name, OptionKind.Seed);
 
     public static OptionSpec Choice(string name, params string[] choices) => new(name, OptionKind.Choice, Choices: choices);
+
+    /// <summary>
+    /// How it is written in the usage text: <c>[--runs N]</c>, <c>[--seed S]</c>, <c>[--fog reveal|refog]</c>, <c>[--record &lt;record&gt;]</c>,
+    /// <c>[--profile]</c>; a required one without brackets, a repeatable one followed by <c>...</c>.
+    /// </summary>
+    public string Synopsis
+    {
+        get
+        {
+            var value = Kind switch
+            {
+                OptionKind.Flag => "",
+                OptionKind.Number => " N",
+                OptionKind.Seed => " S",
+                OptionKind.Choice => $" {string.Join("|", Choices ?? [])}",
+                _ => $" <{Value ?? Name.TrimStart('-')}>",
+            };
+            return (Required ? $"{Name}{value}" : $"[{Name}{value}]") + (Repeatable ? "..." : "");
+        }
+    }
 
     /// <summary>The value it takes, in words, for error messages.</summary>
     public string ValueText => Kind switch

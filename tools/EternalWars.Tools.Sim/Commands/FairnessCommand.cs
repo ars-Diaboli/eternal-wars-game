@@ -13,8 +13,10 @@ internal sealed class FairnessCommand : SimCommand
 {
     public override string Name => "fairness";
 
+    public override string Summary => "per start of generated maps: mines, treasure, guards, and the fairness problems";
+
     public override IReadOnlyList<OptionSpec> Options =>
-        [OptionSpec.Text("--template"), OptionSpec.Number("--seeds", min: 1), OptionSpec.Seed("--seed"), OptionSpec.Flag("--verbose"), OptionSpec.Number("--size", min: 1)];
+        [OptionSpec.Text("--template", value: "name|file"), OptionSpec.Number("--seeds", min: 1), OptionSpec.Seed("--seed"), OptionSpec.Flag("--verbose"), OptionSpec.Number("--size", min: 1)];
 
     public override int Run(CommandLine line, SimContext sim)
     {

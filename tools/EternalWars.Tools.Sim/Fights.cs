@@ -78,10 +78,15 @@ internal static class Fights
 
         Hero Hero(int id, PlayerId owner, MapPosition at, Army army, IReadOnlyList<string>? known, IEnumerable<WarMachineSlot>? machines) =>
             Core.Domain.Heroes.Hero.Create(
-                new HeroId(id), owner, at, new Army(army.Slots), definition: null, name: owner.Value == 0 ? "Attacker" : "Defender",
-                spellPower: known is null ? null : FightSetup.SpellPower, knowledge: known is null ? null : FightSetup.Knowledge, warMachines: machines,
-                spellBook: known is not null, spells: known?.Select(s => new EternalWars.Core.Domain.Common.SpellId(s)), spellCatalog: sim.Content.Spells,
-                skills: machines is null ? null : new Dictionary<string, SkillLevel>(StringComparer.Ordinal) { [BuiltInSkills.Ballistics] = SkillLevel.Basic });
+                new HeroId(id), owner, at, new Army(army.Slots), definition: null,
+                new HeroSetup
+                {
+                    Name = owner.Value == 0 ? "Attacker" : "Defender",
+                    SpellPower = known is null ? null : FightSetup.SpellPower, Knowledge = known is null ? null : FightSetup.Knowledge, WarMachines = machines,
+                    SpellBook = known is not null, Spells = known?.Select(s => new EternalWars.Core.Domain.Common.SpellId(s)),
+                    Skills = machines is null ? null : new Dictionary<string, SkillLevel>(StringComparer.Ordinal) { [BuiltInSkills.Ballistics] = SkillLevel.Basic },
+                },
+                sim.Content.Artifacts);
     }
 
     /// <summary>The army with every stack's count at <paramref name="percent"/> % (at least one creature).</summary>

@@ -92,4 +92,20 @@ public sealed class SimCommandLineTests
             Assert.Equal(command.Positionals.Count, line.Positionals.Count);
         }
     }
+
+    /// <summary>The usage text is made from the command table (ADR-467): no command or option can fall out of it, as <c>export</c> once did.</summary>
+    [Fact]
+    public void Usage_NamesEveryCommandAndOption()
+    {
+        var usage = SimCommand.Usage(["KeptGoldPart"]);
+
+        Assert.All(SimCommand.All, command =>
+        {
+            Assert.Contains($"  {command.Synopsis}{Environment.NewLine}", usage, StringComparison.Ordinal);
+            Assert.All(command.Positionals.Concat(command.Options.Select(o => o.Name)), part => Assert.Contains(part, usage, StringComparison.Ordinal));
+        });
+        Assert.Contains("  export <map> --out <file>" + Environment.NewLine, usage, StringComparison.Ordinal);
+        Assert.Contains("[--fog reveal|refog]", usage, StringComparison.Ordinal);
+        Assert.Contains("KeptGoldPart", usage, StringComparison.Ordinal);
+    }
 }

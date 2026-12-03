@@ -228,7 +228,7 @@ public class TownBuildingListTests
     private static (GameSession Session, Town Haven, Town Necropolis) TwoTowns(BuildingCatalog catalog)
     {
         var basic = Create(Rows);
-        var state = new GameState(basic.Map, basic.Players, basic.Heroes, buildings: catalog);
+        var state = new GameState(basic.Map, basic.Players, basic.Heroes, content: new ContentCatalogs(buildings: catalog));
         var haven = AddTown(state, TownIds.Haven, 0, 0, Blue);
         var necropolis = AddTown(state, TownIds.Necropolis, 0, 10, Blue);
         var session = Start(state);

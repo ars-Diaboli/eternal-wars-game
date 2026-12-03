@@ -196,7 +196,7 @@ public class TavernTests
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 10_000);
         Assert.Contains("not offered", session.Execute(new HireHeroCommand(Blue, town.Id, "sylvan.thalion")).Error!, StringComparison.Ordinal);
 
-        var standing = Hero.Create(new HeroId(50), Blue, town.VisitPosition, null, null, "Guard");
+        var standing = Hero.Create(new HeroId(50), Blue, town.VisitPosition, null, null, new HeroSetup { Name = "Guard" });
         state.AddHero(standing);
         Assert.Contains("entrance", session.Execute(new HireHeroCommand(Blue, town.Id, offer.Id)).Error!, StringComparison.Ordinal);
         state.RemoveHero(standing);
@@ -210,7 +210,7 @@ public class TavernTests
         var state = World(TownIds.Haven);
         for (var i = 0; i < 7; i++)
         {
-            state.AddHero(Hero.Create(new HeroId(60 + i), Blue, new MapPosition(i, 7), null, null, $"Extra {i}"));
+            state.AddHero(Hero.Create(new HeroId(60 + i), Blue, new MapPosition(i, 7), null, null, new HeroSetup { Name = $"Extra {i}" }));
         }
 
         var session = Start(state); // A plus seven others = 8
@@ -266,7 +266,7 @@ public class TavernTests
         session.Execute(new HireHeroCommand(Blue, town.Id, first.Id)).ThrowIfRejected();
         var hired = state.Heroes.Single(h => h.Definition == first.Id);
         state.RemoveHero(hired);
-        state.AddHero(Hero.Create(new HeroId(hired.Id.Value + 1), Blue, new MapPosition(5, 5), null, null, "Later"));
+        state.AddHero(Hero.Create(new HeroId(hired.Id.Value + 1), Blue, new MapPosition(5, 5), null, null, new HeroSetup { Name = "Later" }));
         state.RemoveHero(state.GetHero(new HeroId(hired.Id.Value + 1)));
 
         Assert.Equal(hired.Id.Value + 2, state.NextUnusedHeroId().Value);

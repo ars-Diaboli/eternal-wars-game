@@ -12,6 +12,8 @@ internal sealed class TownsCommand : SimCommand
 {
     public override string Name => "towns";
 
+    public override string Summary => "a round robin of one-week town armies, for roster balance";
+
     public override IReadOnlyList<OptionSpec> Options => [OptionSpec.Number("--runs", min: 1), OptionSpec.Flag("--upgraded")];
 
     public override int Run(CommandLine line, SimContext sim)

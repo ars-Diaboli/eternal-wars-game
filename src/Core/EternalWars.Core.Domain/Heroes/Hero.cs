@@ -401,82 +401,77 @@ public sealed class Hero(
     public int PendingLevelUps => Math.Max(0, ExperienceTable.LevelFor(Experience) - Level);
 
     /// <summary>
-    /// Builds a hero for a new game or the editor: the roster entry's identity, stats and starting skills, then whatever the
-    /// map sets itself (name, stats, skills) on top.
+    /// Builds a hero for a new game or the editor: the roster entry's identity, stats and starting skills, then whatever the map sets itself
+    /// (<paramref name="setup"/>) on top. Artifacts and spells are checked against <paramref name="catalog"/> and its spells.
     /// </summary>
     public static Hero Create(
-        HeroId id, PlayerId owner, MapPosition position, Army? army, HeroDefinition? definition,
-        string? name = null, int? attack = null, int? defense = null, IReadOnlyDictionary<string, SkillLevel>? skills = null,
-        int morale = 0, int luck = 0, int? spellPower = null, int? knowledge = null,
-        IEnumerable<Battles.WarMachineSlot>? warMachines = null,
-        IEnumerable<Common.ArtifactId>? artifacts = null, IEnumerable<Common.ArtifactId>? backpack = null, ArtifactCatalog? catalog = null,
-        bool? spellBook = null, IEnumerable<Common.SpellId>? spells = null, Magic.SpellCatalog? spellCatalog = null, bool placeholder = false,
-        string? biography = null, string? portrait = null)
+        HeroId id, PlayerId owner, MapPosition position, Army? army, HeroDefinition? definition, HeroSetup? setup = null, ArtifactCatalog? catalog = null)
     {
-        if ((name ?? definition?.Name)?.Length > NameLength)
+        setup ??= HeroSetup.None;
+        if ((setup.Name ?? definition?.Name)?.Length > NameLength)
         {
-            throw new ArgumentOutOfRangeException(nameof(name), $"A hero's name has at most {NameLength} characters.");
+            throw new ArgumentOutOfRangeException(nameof(setup), $"A hero's name has at most {NameLength} characters.");
         }
 
-        if (biography?.Length > BiographyLength)
+        if (setup.Biography?.Length > BiographyLength)
         {
-            throw new ArgumentOutOfRangeException(nameof(biography), $"A biography has at most {BiographyLength} characters.");
+            throw new ArgumentOutOfRangeException(nameof(setup), $"A biography has at most {BiographyLength} characters.");
         }
 
-        if (spellPower < 0 || knowledge < 0)
+        if (setup.SpellPower < 0 || setup.Knowledge < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(spellPower), "Spell Power and Knowledge cannot be negative.");
+            throw new ArgumentOutOfRangeException(nameof(setup), "Spell Power and Knowledge cannot be negative.");
         }
 
-        if (Math.Abs(morale) > Battles.MoraleAndLuck.Limit || Math.Abs(luck) > Battles.MoraleAndLuck.Limit)
+        if (Math.Abs(setup.Morale) > Battles.MoraleAndLuck.Limit || Math.Abs(setup.Luck) > Battles.MoraleAndLuck.Limit)
         {
-            throw new ArgumentOutOfRangeException(nameof(morale), $"Morale and luck go from −{Battles.MoraleAndLuck.Limit} to +{Battles.MoraleAndLuck.Limit}.");
+            throw new ArgumentOutOfRangeException(nameof(setup), $"Morale and luck go from −{Battles.MoraleAndLuck.Limit} to +{Battles.MoraleAndLuck.Limit}.");
         }
 
-        var hero = new Hero(id, name ?? definition?.Name ?? $"Hero {id.Value}", owner, position, army);
+        catalog ??= ArtifactCatalog.Default;
+        var hero = new Hero(id, setup.Name ?? definition?.Name ?? $"Hero {id.Value}", owner, position, army);
         if (definition is not null)
         {
             hero.Apply(definition);
         }
 
-        hero.Name = name ?? hero.Name;
-        hero.Attack = attack ?? hero.Attack;
-        hero.Defense = defense ?? hero.Defense;
-        hero.SpellPower = spellPower ?? hero.SpellPower;
-        hero.Knowledge = knowledge ?? hero.Knowledge;
-        if (warMachines is not null)
+        hero.Name = setup.Name ?? hero.Name;
+        hero.Attack = setup.Attack ?? hero.Attack;
+        hero.Defense = setup.Defense ?? hero.Defense;
+        hero.SpellPower = setup.SpellPower ?? hero.SpellPower;
+        hero.Knowledge = setup.Knowledge ?? hero.Knowledge;
+        if (setup.WarMachines is { } machines)
         {
-            hero.SetWarMachines(warMachines);
+            hero.SetWarMachines(machines);
         }
 
-        if (artifacts is not null || backpack is not null)
+        if (setup.Artifacts is not null || setup.Backpack is not null)
         {
-            hero.Artifacts.ReplaceWith(artifacts ?? [], backpack ?? [], catalog ?? ArtifactCatalog.Default);
+            hero.Artifacts.ReplaceWith(setup.Artifacts ?? [], setup.Backpack ?? [], catalog);
         }
 
-        hero.Morale = morale;
-        hero.Luck = luck;
-        if (skills is not null)
+        hero.Morale = setup.Morale;
+        hero.Luck = setup.Luck;
+        if (setup.Skills is { } skills)
         {
             hero.Skills.ReplaceWith(skills);
         }
 
         // The map's spell book and spells (v29, ADR-120) replace the roster's; null keeps them.
-        hero.HasSpellBook = spellBook ?? hero.HasSpellBook;
-        if (spells is not null)
+        hero.HasSpellBook = setup.SpellBook ?? hero.HasSpellBook;
+        if (setup.Spells is { } spells)
         {
-            var known = spellCatalog ?? Magic.SpellCatalog.Default;
             hero._spells.Clear();
             foreach (var spell in spells)
             {
-                _ = known.Get(spell);
+                _ = catalog.Spells.Get(spell);
                 hero.Learn(spell);
             }
         }
 
-        hero.IsPlaceholder = placeholder;
-        hero.Biography = string.IsNullOrWhiteSpace(biography) ? null : biography;
-        hero.Portrait = portrait;
+        hero.IsPlaceholder = setup.Placeholder;
+        hero.Biography = string.IsNullOrWhiteSpace(setup.Biography) ? null : setup.Biography;
+        hero.Portrait = setup.Portrait;
         return hero;
     }
 

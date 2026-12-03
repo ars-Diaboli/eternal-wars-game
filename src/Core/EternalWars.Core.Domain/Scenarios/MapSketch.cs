@@ -124,7 +124,7 @@ internal sealed class MapSketch
     /// stack, which ranges from a few tier-4 creatures to a tier-1 stack, so every player starts the arena with the same troops.
     /// </summary>
     public Hero AddRandomHero(int id, PlayerId owner, int x, int y, Army army) =>
-        Hero.Create(new HeroId(id), owner, At(x, y), army, definition: null, placeholder: true);
+        Hero.Create(new HeroId(id), owner, At(x, y), army, definition: null, new HeroSetup { Placeholder = true });
 
     public Hero AddHero(int id, PlayerId owner, int x, int y, string roster, Army army) =>
         Hero.Create(new HeroId(id), owner, At(x, y), army, _content.Heroes.Get(roster));

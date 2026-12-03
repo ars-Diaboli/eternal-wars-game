@@ -169,7 +169,7 @@ public sealed class HeightEditor
         edit.Apply();
         if (edit.Count > 0)
         {
-            _context.Done(new DelegateCommand(description, edit.Apply, edit.Revert));
+            _context.Done(new DelegateCommand(description, edit.Apply, edit.Revert, () => edit.Bytes));
         }
 
         return edit.Count;

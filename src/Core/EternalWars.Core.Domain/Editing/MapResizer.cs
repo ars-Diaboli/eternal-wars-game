@@ -111,7 +111,8 @@ internal sealed class MapResizer(
             context.Run(
                 description,
                 () => Reframe(after, dx, dy, Moved(events, dx, dy), grail?.Offset(dx, dy)),
-                () => Reframe(before, -dx, -dy, events, grail));
+                () => Reframe(before, -dx, -dy, events, grail),
+                () => before.Bytes + after.Bytes);
         });
         return EditResult.Ok;
     }

@@ -15,6 +15,9 @@ internal sealed class GroundEdit(EditorContext context, Action shape)
     /// <summary>How many corners the shaping changed (0 before the first <see cref="Apply"/>).</summary>
     public int Count => _changed?.Count ?? 0;
 
+    /// <summary>About how many bytes the changed corners take (<see cref="IEditorCommand.Bytes"/>).</summary>
+    public long Bytes => (long)Count * System.Runtime.CompilerServices.Unsafe.SizeOf<Corner>();
+
     private AdventureMap Map => context.Scenario.Map;
 
     public void Apply()

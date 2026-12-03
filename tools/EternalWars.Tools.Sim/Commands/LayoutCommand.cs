@@ -15,6 +15,8 @@ internal sealed class LayoutCommand : SimCommand
 {
     public override string Name => "layout";
 
+    public override string Summary => "a template's zone layout, or with --terrain the painted terrain with walls, as text";
+
     public override IReadOnlyList<string> Positionals => ["<template>"];
 
     public override IReadOnlyList<OptionSpec> Options =>

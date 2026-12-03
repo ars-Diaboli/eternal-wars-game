@@ -12,7 +12,9 @@ internal sealed class CreaturesCommand : SimCommand
 {
     public override string Name => "creatures";
 
-    public override IReadOnlyList<OptionSpec> Options => [OptionSpec.Text("--write")];
+    public override string Summary => "each creature line's weekly power against its tier's median; --write rewrites the table";
+
+    public override IReadOnlyList<OptionSpec> Options => [OptionSpec.Text("--write", value: "table.csv")];
 
     public override int Run(CommandLine line, SimContext sim) => line.Text("--write") is { } path ? WriteTable(sim, path) : Overview(sim);
 

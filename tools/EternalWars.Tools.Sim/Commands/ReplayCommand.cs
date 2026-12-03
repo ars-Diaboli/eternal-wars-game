@@ -11,6 +11,8 @@ internal sealed class ReplayCommand : SimCommand
 {
     public override string Name => "replay";
 
+    public override string Summary => "plays a replay back and checks it ends as recorded";
+
     public override IReadOnlyList<string> Positionals => ["<file>"];
 
     public override int Run(CommandLine line, SimContext sim)

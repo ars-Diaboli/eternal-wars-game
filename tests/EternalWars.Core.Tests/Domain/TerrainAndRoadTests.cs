@@ -59,7 +59,7 @@ public class TerrainAndRoadTests
             new AdventureMap(3, 1, fill: TerrainType.Rough),
             [new Player(Blue, "Blue", true)],
             [new Hero(A, "Alpha", Blue, new MapPosition(0, 0))],
-            terrains: terrains);
+            content: new ContentCatalogs(terrains: terrains));
         var session = Start(state);
 
         session.Step(A, Direction.East);

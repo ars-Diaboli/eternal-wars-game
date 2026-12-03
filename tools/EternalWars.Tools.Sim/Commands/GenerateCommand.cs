@@ -15,11 +15,13 @@ internal sealed class GenerateCommand : SimCommand
 {
     public override string Name => "generate";
 
+    public override string Summary => "a map generated from a template saved as a map file, human players";
+
     public override IReadOnlyList<string> Positionals => ["<template>"];
 
     public override IReadOnlyList<OptionSpec> Options =>
-        [OptionSpec.Text("--out", required: true), OptionSpec.Number("--size", min: 1), OptionSpec.Seed("--seed"), OptionSpec.Number("--players", min: 1),
-            OptionSpec.Text("--monsters"), OptionSpec.Text("--obstacles")];
+        [OptionSpec.Text("--out", required: true, value: "file"), OptionSpec.Number("--size", min: 1), OptionSpec.Seed("--seed"), OptionSpec.Number("--players", min: 1),
+            OptionSpec.Text("--monsters", value: "weak|normal|strong"), OptionSpec.Text("--obstacles", value: "none|sparse|normal|dense")];
 
     public override int Run(CommandLine line, SimContext sim)
     {

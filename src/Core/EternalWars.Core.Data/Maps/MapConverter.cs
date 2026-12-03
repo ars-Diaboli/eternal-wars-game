@@ -252,8 +252,14 @@ public static partial class MapConverter
         {
             var hero = Hero.Create(
                 new HeroId(h.Id), new PlayerId(h.Owner), new MapPosition(h.X, h.Y, h.Level), ToArmy(h, creatures),
-                h.Type is { } id ? heroRoster.Get(id) : null, h.Name, h.Attack, h.Defense, skills, h.Morale ?? 0, h.Luck ?? 0, h.SpellPower, h.Knowledge, h.WarMachines,
-                h.Artifacts, h.Backpack, artifacts, h.SpellBook, h.Spells, placeholder: h.Placeholder == true, biography: h.Biography, portrait: h.Portrait);
+                h.Type is { } id ? heroRoster.Get(id) : null,
+                new HeroSetup
+                {
+                    Name = h.Name, Attack = h.Attack, Defense = h.Defense, SpellPower = h.SpellPower, Knowledge = h.Knowledge, Skills = skills,
+                    Morale = h.Morale ?? 0, Luck = h.Luck ?? 0, WarMachines = h.WarMachines, Artifacts = h.Artifacts, Backpack = h.Backpack,
+                    SpellBook = h.SpellBook, Spells = h.Spells, Placeholder = h.Placeholder == true, Biography = h.Biography, Portrait = h.Portrait,
+                },
+                artifacts);
             return hero;
         }
         catch (Exception e) when (e is KeyNotFoundException or ArgumentOutOfRangeException or InvalidOperationException)

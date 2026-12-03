@@ -33,31 +33,29 @@ public sealed class GameState
     // The lookups the pathfinder makes for every tile it expands (ADR-451), kept up to date by the mutators below; never part of the state.
     private readonly MapIndex _index;
 
+    /// <summary>
+    /// A game of <paramref name="players"/> on <paramref name="map"/>, with <paramref name="heroes"/> and <paramref name="objects"/> on it
+    /// (ADR-467): the rules of <paramref name="options"/> (the defaults when null) and the tables of <paramref name="content"/> (the built-in
+    /// ones when null).
+    /// </summary>
     public GameState(
         AdventureMap map,
         IEnumerable<Player> players,
         IEnumerable<Hero> heroes,
         IEnumerable<MapObject>? objects = null,
         GameOptions? options = null,
-        TerrainCatalog? terrains = null,
-        CreatureCatalog? creatures = null,
-        HeroCatalog? heroRoster = null,
-        BuildingCatalog? buildings = null,
-        ArtifactCatalog? artifacts = null,
-        MapObjectCatalog? objectCatalog = null,
-        Magic.SpellCatalog? spells = null,
         ContentCatalogs? content = null)
     {
         Map = map ?? throw new ArgumentNullException(nameof(map));
-        // A table given on its own wins over the content's; one given neither way is the built-in table.
-        ObjectCatalog = objectCatalog ?? content?.Objects ?? MapObjectCatalog.Default;
+        Content = content ??= ContentCatalogs.Default;
+        ObjectCatalog = content.Objects;
         Options = options ?? GameOptions.Default;
-        Terrains = terrains ?? content?.Terrains ?? TerrainCatalog.Default;
-        Creatures = creatures ?? content?.Creatures ?? CreatureCatalog.Default;
-        HeroRoster = heroRoster ?? content?.Heroes ?? HeroCatalog.Default;
-        Buildings = buildings ?? content?.Buildings ?? BuildingCatalog.Default;
-        Artifacts = artifacts ?? content?.Artifacts ?? ArtifactCatalog.Default;
-        Spells = spells ?? content?.Spells ?? Artifacts.Spells;
+        Terrains = content.Terrains;
+        Creatures = content.Creatures;
+        HeroRoster = content.Heroes;
+        Buildings = content.Buildings;
+        Artifacts = content.Artifacts;
+        Spells = content.Spells;
         Random = new GameRandom(Options.Seed);
         Fog = new FogOfWar(map, Options.FogMode) { Reach = (player, position) => !Rules.Tournament || TournamentRules.Reaches(this, player, position) };
         MapEvents = new MapEventState(TurnSlots.Shared.Events, () => Slot.Events);
@@ -94,7 +92,7 @@ public sealed class GameState
     }
 
     /// <summary>The game's content tables, to build another game of the same content (a replay).</summary>
-    public ContentCatalogs Content => new(Creatures, HeroRoster, Buildings, Artifacts, ObjectCatalog, Terrains);
+    public ContentCatalogs Content { get; }
 
     public AdventureMap Map { get; }
 

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Common;
 
 namespace EternalWars.Core.Domain.Map;
@@ -164,6 +165,11 @@ public sealed class AdventureMap
             }
         }
     }
+
+    /// <summary>About how many bytes the map's layers take: what an undo step that keeps a copy of it holds (ADR-467).</summary>
+    public long Bytes =>
+        Levels * (((long)Width * Height * (Unsafe.SizeOf<TerrainType>() + Unsafe.SizeOf<RoadType>() + Unsafe.SizeOf<RiverType>() + sizeof(sbyte)))
+                  + ((long)(Width + 1) * (Height + 1) * sizeof(sbyte)));
 
     /// <summary>
     /// A new map of <paramref name="width"/> × <paramref name="height"/> tiles with this one's content moved by (<paramref name="dx"/>,

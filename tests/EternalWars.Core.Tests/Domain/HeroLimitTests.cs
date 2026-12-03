@@ -38,7 +38,7 @@ public class HeroLimitTests
         var state = Create("..........", "..........", "..........", "..........", "..........", "..........", "..........", "..........", "A........B");
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 20_000);
-        state.AddHero(Hero.Create(new HeroId(60), Blue, new MapPosition(5, 8), null, null, "Second"));
+        state.AddHero(Hero.Create(new HeroId(60), Blue, new MapPosition(5, 8), null, null, new HeroSetup { Name = "Second" }));
         state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = 3 });
         var session = Start(state);
         var offers = TavernRules.Offers(state, Blue, town);
@@ -46,7 +46,7 @@ public class HeroLimitTests
         Assert.True(session.Execute(new HireHeroCommand(Blue, town.Id, offers[0].Id)).IsAccepted); // the third
         var heroOnEntrance = state.HeroAt(town.VisitPosition)!;
         state.RemoveHero(heroOnEntrance);
-        state.AddHero(Hero.Create(heroOnEntrance.Id, Blue, new MapPosition(6, 8), null, null, heroOnEntrance.Name));
+        state.AddHero(Hero.Create(heroOnEntrance.Id, Blue, new MapPosition(6, 8), null, null, new HeroSetup { Name = heroOnEntrance.Name }));
 
         var refusal = session.Execute(new HireHeroCommand(Blue, town.Id, TavernRules.Offers(state, Blue, town)[0].Id));
         Assert.Contains("at most 3 heroes", refusal.Error!, StringComparison.Ordinal);

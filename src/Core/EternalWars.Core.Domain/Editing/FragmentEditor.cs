@@ -276,7 +276,7 @@ public sealed class FragmentEditor
             ground?.Apply();
             if (ground is { Count: > 0 })
             {
-                _context.Done(new DelegateCommand("Paste heights", ground.Apply, ground.Revert));
+                _context.Done(new DelegateCommand("Paste heights", ground.Apply, ground.Revert, () => ground.Bytes));
             }
 
             return;
@@ -297,7 +297,8 @@ public sealed class FragmentEditor
                 }
 
                 ground?.Revert();
-            });
+            },
+            () => UndoHistory.SmallStep + (ground?.Bytes ?? 0));
     }
 
     /// <summary>

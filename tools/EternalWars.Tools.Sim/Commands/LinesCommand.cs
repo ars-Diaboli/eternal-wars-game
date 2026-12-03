@@ -12,6 +12,8 @@ internal sealed class LinesCommand : SimCommand
 {
     public override string Name => "lines";
 
+    public override string Summary => "every creature line against the other lines of its tier, one week each";
+
     public override IReadOnlyList<OptionSpec> Options => [OptionSpec.Number("--runs", min: 1), OptionSpec.Flag("--upgraded")];
 
     public override int Run(CommandLine line, SimContext sim)

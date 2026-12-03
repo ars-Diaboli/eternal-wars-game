@@ -5,14 +5,24 @@ public interface IEditorCommand
 {
     string Description { get; }
 
+    /// <summary>
+    /// About how many bytes the step keeps to undo and redo itself, for the history's byte cap (ADR-467): a whole map's copy for a resize, the
+    /// tiles a paint stroke changed. A small edit (a property, an object placed) counts as <see cref="UndoHistory.SmallStep"/>. Read once, when
+    /// the step is recorded (after it first ran).
+    /// </summary>
+    long Bytes => UndoHistory.SmallStep;
+
     void Execute();
 
     void Undo();
 }
 
-internal sealed class DelegateCommand(string description, Action execute, Action undo) : IEditorCommand
+/// <summary>An edit made of two closures; <paramref name="bytes"/> tells its size once it has run (<see cref="IEditorCommand.Bytes"/>).</summary>
+internal sealed class DelegateCommand(string description, Action execute, Action undo, Func<long>? bytes = null) : IEditorCommand
 {
     public string Description { get; } = description;
+
+    public long Bytes => bytes?.Invoke() ?? UndoHistory.SmallStep;
 
     public void Execute() => execute();
 
@@ -23,6 +33,8 @@ internal sealed class DelegateCommand(string description, Action execute, Action
 internal sealed class CompositeCommand(string description, IReadOnlyList<IEditorCommand> commands) : IEditorCommand
 {
     public string Description { get; } = description;
+
+    public long Bytes => commands.Sum(command => command.Bytes);
 
     public void Execute()
     {
@@ -47,11 +59,22 @@ internal sealed class CompositeCommand(string description, IReadOnlyList<IEditor
 /// position moves once a step has undone or redone, so a step that throws stays where it was. That holds for a step's own failure, before it
 /// changes the map; a handler of its events throws after the change (the event bus finishes dispatching first), and the history, not counting
 /// the step, then disagrees with the map: a view's bug, which surfaces as the step's exception. It also remembers the position the map was saved at
-/// (<see cref="MarkSaved"/>): the map has unsaved work whenever it is not there (<see cref="IsDirty"/>).
+/// (<see cref="MarkSaved"/>): the map has unsaved work whenever it is not there (<see cref="IsDirty"/>). It keeps at most
+/// <paramref name="capacity"/> steps and, as far as their <see cref="IEditorCommand.Bytes"/> tell, at most <paramref name="byteBudget"/> bytes
+/// (ADR-467): the oldest steps fall out first, and the newest step stays however large it is.
 /// </summary>
-public sealed class UndoHistory(int capacity = 200)
+public sealed class UndoHistory(int capacity = 200, long byteBudget = UndoHistory.DefaultByteBudget)
 {
+    /// <summary>What a step that does not say counts for (<see cref="IEditorCommand.Bytes"/>): a closure and a few values.</summary>
+    public const long SmallStep = 256;
+
+    /// <summary>The default byte cap: room for some 35 resizes of the largest map (two levels of 256 × 256, about 3.6 MiB a resize).</summary>
+    public const long DefaultByteBudget = 128L * 1024 * 1024;
+
     private readonly List<IEditorCommand> _steps = [];
+
+    /// <summary>Each step's <see cref="IEditorCommand.Bytes"/>, read when it was recorded.</summary>
+    private readonly List<long> _bytes = [];
 
     /// <summary>The position the map was saved at; null when no undo or redo leads back to the saved map.</summary>
     private int? _saved = 0;
@@ -63,6 +86,9 @@ public sealed class UndoHistory(int capacity = 200)
     public int Position { get; private set; }
 
     public int Count => _steps.Count;
+
+    /// <summary>The bytes the steps keep, as their <see cref="IEditorCommand.Bytes"/> tell.</summary>
+    public long Bytes { get; private set; }
 
     /// <summary>
     /// The map differs from the one last saved (<see cref="MarkSaved"/>; a new history counts as saved). Undoing or redoing back to the
@@ -87,14 +113,18 @@ public sealed class UndoHistory(int capacity = 200)
             _saved = null; // the saved map was among the undone steps this one replaces
         }
 
-        _steps.RemoveRange(Position, _steps.Count - Position);
+        Drop(Position, _steps.Count - Position);
         _steps.Add(command);
-        if (_steps.Count > capacity)
+        _bytes.Add(Math.Max(0, command.Bytes));
+        Bytes += _bytes[^1];
+        var (dropped, kept) = (0, Bytes);
+        while (_steps.Count - dropped > capacity || (kept > byteBudget && _steps.Count - dropped > 1))
         {
-            _steps.RemoveAt(0);
+            kept -= _bytes[dropped++];
             _saved = _saved > 0 ? _saved - 1 : null; // saved before the dropped step: no undo reaches it any more
         }
 
+        Drop(0, dropped);
         Position = _steps.Count;
     }
 
@@ -158,7 +188,25 @@ public sealed class UndoHistory(int capacity = 200)
     public void Clear()
     {
         _saved = IsDirty ? null : 0;
-        _steps.Clear();
+        Drop(0, _steps.Count);
         Position = 0;
+    }
+
+    private long Sum(int index, int count)
+    {
+        var sum = 0L;
+        for (var i = index; i < index + count; i++)
+        {
+            sum += _bytes[i];
+        }
+
+        return sum;
+    }
+
+    private void Drop(int index, int count)
+    {
+        Bytes -= Sum(index, count);
+        _steps.RemoveRange(index, count);
+        _bytes.RemoveRange(index, count);
     }
 }

@@ -7,9 +7,11 @@ internal sealed class ExportCommand : SimCommand
 {
     public override string Name => "export";
 
+    public override string Summary => "a built-in map (towns, demo, ember) saved as a map file, for the editor";
+
     public override IReadOnlyList<string> Positionals => ["<map>"];
 
-    public override IReadOnlyList<OptionSpec> Options => [OptionSpec.Text("--out", required: true)];
+    public override IReadOnlyList<OptionSpec> Options => [OptionSpec.Text("--out", required: true, value: "file")];
 
     public override int Run(CommandLine line, SimContext sim)
     {

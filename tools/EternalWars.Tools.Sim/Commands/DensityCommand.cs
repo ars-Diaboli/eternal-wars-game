@@ -16,6 +16,8 @@ internal sealed class DensityCommand : SimCommand
 {
     public override string Name => "density";
 
+    public override string Summary => "per zone of a template (or all): fillable and scenery share, objects, guards, the walk to an object";
+
     public override IReadOnlyList<string> Positionals => ["<template>"];
 
     public override IReadOnlyList<OptionSpec> Options =>

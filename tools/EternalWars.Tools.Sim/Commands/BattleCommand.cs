@@ -11,6 +11,8 @@ internal sealed class BattleCommand : SimCommand
 {
     public override string Name => "battle";
 
+    public override string Summary => "two computer heroes meet N times with different seeds; win rate and average losses";
+
     public override IReadOnlyList<string> Positionals => ["<attacker army>", "<defender army>"];
 
     public override IReadOnlyList<OptionSpec> Options => [OptionSpec.Number("--runs", min: 1), OptionSpec.Seed("--seed"), OptionSpec.Flag("--spells"), OptionSpec.Flag("--siege"), OptionSpec.Flag("--trace")];

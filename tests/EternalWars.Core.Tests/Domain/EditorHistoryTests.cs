@@ -57,6 +57,58 @@ public class EditorHistoryTests
         Assert.Equal(2, history.Position);
     }
 
+    /// <summary>The byte cap (ADR-467): the oldest steps leave until the rest fit; the newest stays however large, and the saved map with them.</summary>
+    [Fact]
+    public void Record_OverTheByteBudgetDropsTheOldestStepsButNeverTheNewest()
+    {
+        var history = new UndoHistory(capacity: 10, byteBudget: 1_000);
+        history.MarkSaved();
+        foreach (var name in new[] { "a", "b", "c" })
+        {
+            history.Record(new NamedStep(name, bytes: 400));
+        }
+
+        Assert.Equal(["b", "c"], history.Steps);
+        Assert.Equal(800, history.Bytes);
+        Assert.True(history.IsDirty);
+
+        history.Record(new NamedStep("huge", bytes: 5_000));
+
+        Assert.Equal(["huge"], history.Steps);
+        Assert.Equal(5_000, history.Bytes);
+        Assert.True(history.CanUndo);
+    }
+
+    [Fact]
+    public void Record_ForgetsTheBytesOfTheStepsItReplaces()
+    {
+        var history = new UndoHistory(byteBudget: 1_000);
+        history.Record(new NamedStep("a", bytes: 300));
+        history.Record(new NamedStep("b", bytes: 600));
+        history.Undo();
+
+        history.Record(new NamedStep("c", bytes: 600)); // b's 600 leave with it: a and c fit
+
+        Assert.Equal(["a", "c"], history.Steps);
+        Assert.Equal(900, history.Bytes);
+        history.Clear();
+        Assert.Equal(0, history.Bytes);
+    }
+
+    /// <summary>A resize keeps both maps for undo and redo, and tells so; a painted tile is far smaller.</summary>
+    [Fact]
+    public void Bytes_TellWhatAResizeAndAPaintKeep()
+    {
+        var editor = TestEditor.Blank(40, 30);
+        var before = editor.Scenario.Map.Bytes;
+        Assert.Equal(EditResult.Ok, editor.Resize(60, 50, ResizeAnchor.Centre));
+        var resized = editor.History.Bytes;
+
+        Assert.True(resized >= before + editor.Scenario.Map.Bytes, $"{resized} bytes kept for a resize");
+        editor.Terrain.Paint(new MapPosition(5, 5), TerrainType.Snow);
+        Assert.InRange(editor.History.Bytes - resized, 1, 4 * UndoHistory.SmallStep);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -395,9 +447,11 @@ public class EditorHistoryTests
         }
     }
 
-    private sealed class NamedStep(string description) : IEditorCommand
+    private sealed class NamedStep(string description, long bytes = UndoHistory.SmallStep) : IEditorCommand
     {
         public string Description { get; } = description;
+
+        public long Bytes { get; } = bytes;
 
         public void Execute()
         {

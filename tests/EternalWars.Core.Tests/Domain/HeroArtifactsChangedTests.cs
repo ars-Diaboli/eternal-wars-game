@@ -347,7 +347,7 @@ public sealed class HeroArtifactsChangedTests
     public void AHeroCreatedWithArtifacts_HasItsBonusAtOnce_AndItsGamesOwnTownOnceTakenIn()
     {
         var roster = HeroCatalog.Default.Standard.First(h => h.Town is not null);
-        var hero = Hero.Create(new HeroId(7), Blue, new MapPosition(1, 0), null, roster, artifacts: ["centaurs-ax"], catalog: ArtifactCatalog.Default);
+        var hero = Hero.Create(new HeroId(7), Blue, new MapPosition(1, 0), null, roster, new HeroSetup { Artifacts = ["centaurs-ax"] }, ArtifactCatalog.Default);
 
         Assert.Equal(hero.Attack + 2, hero.TotalAttack);
         Assert.Null(hero.Bonus.HomeTown); // no game, no roster to look the town up in

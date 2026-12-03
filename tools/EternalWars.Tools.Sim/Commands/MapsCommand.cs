@@ -17,8 +17,10 @@ internal sealed class MapsCommand : SimCommand
 {
     public override string Name => "maps";
 
+    public override string Summary => "CI: generates maps of every shipped template and checks they are playable";
+
     public override IReadOnlyList<OptionSpec> Options =>
-        [OptionSpec.Text("--template"), OptionSpec.Number("--maps", min: 1), OptionSpec.Number("--days", min: 0), OptionSpec.Seed("--seed"),
+        [OptionSpec.Text("--template", value: "name|file"), OptionSpec.Number("--maps", min: 1), OptionSpec.Number("--days", min: 0), OptionSpec.Seed("--seed"),
             OptionSpec.Number("--density", min: 0)];
 
     public override bool TakesWeights => true;

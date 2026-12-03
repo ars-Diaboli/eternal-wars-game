@@ -9,6 +9,9 @@ internal abstract class SimCommand
     /// <summary>The word after <c>sim</c>.</summary>
     public abstract string Name { get; }
 
+    /// <summary>What it does, in one line, for the usage text (<see cref="Usage"/>).</summary>
+    public abstract string Summary { get; }
+
     /// <summary>The positional arguments, all required, as <c>&lt;name&gt;</c> for messages.</summary>
     public virtual IReadOnlyList<string> Positionals => [];
 
@@ -32,4 +35,23 @@ internal abstract class SimCommand
     ];
 
     public static SimCommand? Find(string name) => All.FirstOrDefault(c => c.Name == name);
+
+    /// <summary>How to call it: the name, the positionals and every option (<see cref="OptionSpec.Synopsis"/>).</summary>
+    public string Synopsis => string.Join(" ", [Name, .. Positionals, .. Options.Select(o => o.Synopsis)]);
+
+    /// <summary>
+    /// The usage text, made from <see cref="All"/> (ADR-467): each command's <see cref="Synopsis"/> and <see cref="Summary"/>, then the options every
+    /// command shares, so no command or option can be left out of it.
+    /// </summary>
+    public static string Usage(IEnumerable<string> weightNames) =>
+        string.Join(Environment.NewLine,
+        [
+            "usage: sim <command> [arguments]",
+            .. All.SelectMany(c => (string[])[$"  {c.Synopsis}", $"      {c.Summary}"]),
+            "options of every command:",
+            "  --creatures <table.csv>  uses that creature table without rebuilding",
+            $"  --weight Name=value ...  ({string.Join(", ", All.Where(c => c.TakesWeights).Select(c => c.Name))}) plays the adventure AI with that weight changed: "
+            + string.Join(", ", weightNames),
+            "army = creature:count[,creature:count...], e.g. haven.pikeman:20,haven.archer:10",
+        ]);
 }

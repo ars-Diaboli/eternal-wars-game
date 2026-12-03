@@ -112,7 +112,8 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
 - **Content tables** travel together as `ContentCatalogs` (creatures, heroes, buildings, artifacts and their spells, map
   objects, terrains; each left out is the built-in table, `ContentCatalogs.Default` all of them). Everything that builds a
   game takes one record and no separate tables: the scenarios, `MapConverter.ToGameState(document, content, options)`,
-  `GameSaves.Load` / `GameReplay.Replay` / `ReplayPlayer.Open`, `MapGenerator` and `EditorMapGenerator`. Each app builds one
+  `GameSaves.Load` / `GameReplay.Replay` / `ReplayPlayer.Open`, `MapGenerator`, `EditorMapGenerator` and the `GameState` constructor
+  (map, players, heroes, objects, options, content). A map hero is `Hero.Create` from its roster entry and a `HeroSetup` (what the map sets). Each app builds one
   record (the Godot apps `GameContent.All` from the `--creatures=`-style flags, the Sim tool from `--creatures`) and passes it on.
 - **`GameState`** is plain data with `internal` setters, with parts (ADR-451): `TurnSlots`, a private `MapIndex` (the lookups) and
   `ScenarioSetup` (`state.Setup`, the setters allowed before the start). It carries `GameOptions` (fog mode, refog margin, seed, difficulty, the players' colours; game
