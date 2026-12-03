@@ -1,0 +1,2 @@
+# The complexity ratchet (ADR-469): CA1502 fails a method of src/ whose cyclomatic complexity is above this. Lower it as offenders go.
+CA1502: 40

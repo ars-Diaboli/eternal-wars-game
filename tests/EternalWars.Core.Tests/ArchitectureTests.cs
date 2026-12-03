@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace EternalWars.Core.Tests;
@@ -57,6 +58,86 @@ public class ArchitectureTests
         Assert.Equal(["ObjectOwnerChanged"], ownerEvents);
         Assert.Contains("SubscribeWhileInTree<ObjectOwnerChanged>", view, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// The files that switch on a map object's kind (ADR-469): the editor's browser catalog, the map's colours and placeholder shapes, the generator's
+    /// density count and the editor's layers, each a table with an arm for every kind. A kind's behaviour belongs in its object class or in a
+    /// table registered by kind (the AI's valuers, the visit rules), not in a new <c>switch</c>; a file that needs one joins this list with an ADR.
+    /// </summary>
+    private static readonly string[] KindTables =
+    [
+        "Core/EternalWars.Core.Domain/Editing/BrowserCatalog.cs",
+        "Core/EternalWars.Core.Domain/Editing/MapLayers.cs",
+        "Core/EternalWars.Core.Generation/MapDensity.cs",
+        "Godot/EternalWars.Godot.Shared/Map/Palette.cs",
+        "Godot/EternalWars.Godot.Shared/Map/PlaceholderModel.cs",
+    ];
+
+    /// <summary>A <c>case MapObjectKind.X</c> or a switch expression's <c>MapObjectKind.X =&gt;</c> arm.</summary>
+    private static readonly Regex KindArm = new(@"case\s+MapObjectKind\.\w+|MapObjectKind\.\w+\s*=>", RegexOptions.Compiled);
+
+    [Fact]
+    public void OnlyTheRegisteredTables_SwitchOnAMapObjectsKind()
+    {
+        var switching = Sources("src").Where(f => KindArm.IsMatch(File.ReadAllText(f))).Select(Relative).Order(StringComparer.Ordinal).ToList();
+
+        Assert.True(
+            switching.SequenceEqual(KindTables),
+            $"Files that switch on MapObjectKind: {string.Join(", ", switching)}. Put the kind's behaviour on its object or in a table by kind, "
+            + "or record why this file is a table of its own (an ADR) and add it to KindTables.");
+    }
+
+    /// <summary>
+    /// A hero's step publishes several events, and the views hear every step of a walk: a view refreshes on <c>HeroMoved</c> through a
+    /// <c>RefreshScheduler</c> (<c>.On&lt;HeroMoved&gt;</c>, once at the end of the frame), never from its own handler (ADR-438, ADR-469). A
+    /// handler that moves a model, hides a card or closes a panel is fine; one that calls a <c>Refresh…</c> or <c>Rebuild…</c> method is not.
+    /// </summary>
+    [Fact]
+    public void NoView_RefreshesFromAHeroMovedHandler()
+    {
+        var direct = new List<string>();
+        foreach (var file in Sources("src/Godot").Concat(Sources("src/Apps")))
+        {
+            var text = File.ReadAllText(file);
+            foreach (Match call in Regex.Matches(text, @"SubscribeWhileInTree<HeroMoved>\("))
+            {
+                var arguments = Balanced(text, call.Index + call.Length - 1, '(', ')');
+                var handler = arguments.Split(',')[^1].Trim().TrimEnd(')').Trim();
+                var body = Regex.IsMatch(handler, @"^\w+$") && Regex.Match(text, $@"\b{handler}\s*\([^)]*\)\s*(=>[^;]*;|\{{)") is { Success: true } method
+                    ? method.Value.EndsWith('{') ? Balanced(text, method.Index + method.Length - 1, '{', '}') : method.Value
+                    : arguments;
+                if (Regex.IsMatch(body, @"\b(Refresh|Rebuild)\w*\("))
+                {
+                    direct.Add($"{Relative(file)}:{text[..call.Index].Count(c => c == '\n') + 1}");
+                }
+            }
+        }
+
+        Assert.True(direct.Count == 0, $"HeroMoved handlers that refresh directly (use a RefreshScheduler's On<HeroMoved>): {string.Join(", ", direct)}");
+    }
+
+    /// <summary>The text from the opening bracket at <paramref name="open"/> to its matching close, both included.</summary>
+    private static string Balanced(string text, int open, char opening, char closing)
+    {
+        var depth = 0;
+        for (var i = open; i < text.Length; i++)
+        {
+            depth += text[i] == opening ? 1 : text[i] == closing ? -1 : 0;
+            if (depth == 0)
+            {
+                return text[open..(i + 1)];
+            }
+        }
+
+        return text[open..];
+    }
+
+    /// <summary>The C# sources under <paramref name="folder"/>, without build output and Godot's generated files.</summary>
+    private static IEnumerable<string> Sources(string folder) =>
+        Directory.GetFiles(Path.Combine(Root(), folder), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !Regex.IsMatch(f.Replace('\\', '/'), "/(obj|bin|\\.godot)/"));
+
+    private static string Relative(string file) => Path.GetRelativePath(Path.Combine(Root(), "src"), file).Replace('\\', '/');
 
     private static string Root()
     {

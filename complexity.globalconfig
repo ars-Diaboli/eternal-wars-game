@@ -1,0 +1,5 @@
+is_global = true
+
+# The complexity ratchet (ADR-469); the threshold is in CodeMetricsConfig.txt, the offenders left are suppressed by name in each
+# project's ComplexitySuppressions.cs.
+dotnet_diagnostic.CA1502.severity = error

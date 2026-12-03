@@ -54,6 +54,7 @@ lobby chats 300×320 / 320×360; table windows 760×420 / 720×360; cards 250 / 
 c) Should `EventsPanel`'s error and warning colours follow the high contrast like the problem list's?
 **Proposal**: a) no, the editor's sizes stay (its panels were laid out at them, ADR-250); b) two wrapping widths (420, 520), one screen
 title size (28), one window dim (0.5); c) yes.
+Answer - generally no need to adapt editor for very small screens and/or high magnifications because its a desktop app expected to run on relatively medium to large screens; for the rest - use proposals;
 
 <a id="loc-1"></a>
 **LOC-1 How texts are localised** (the code health plan's last Phase 5 item; ADR-239, ADR-467). The information windows (`InfoSheets`, about
@@ -66,6 +67,8 @@ move first: the information windows only, or every Core sentence?
 tables, a designer override as for the CSVs), so the sim, the tests and both apps share it and Core stays Godot-free; a line is a key with
 typed arguments, written out by the table; c) the CLDR plural forms by key (`one` / `other` in English); d) `InfoSheets` first (its tests
 read lines and would read keys), then the refusals and the validator. Until answered, `InfoSheets` keeps its English lines.
+
+Answer - localisation generally not before 1.0; for the rest - use proposals;
 
 ## Numbers to tune (not questions)
 Placeholders that wait for play-testing (kept as they are, ADR-118): caravan cost (ADR-054); the difficulty's starting resources (ADR-063, ADR-225);

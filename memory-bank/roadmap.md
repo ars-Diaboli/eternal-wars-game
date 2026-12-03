@@ -548,7 +548,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Phase 5 of the plan, the rest (ADR-467): `HeroSetup` and `GameState` on `ContentCatalogs`, a ground problem a stretch, the undo
       history capped by bytes, the sim's usage from its commands; typed skill, hero and town ids (ADR-468); `InfoSheets` waits on
       [LOC-1](open-questions.md#loc-1)
-- [ ] The complexity guardrail (CA1502 with a threshold, an architecture test for panels and kind switches)
+- [x] The complexity guardrail (CA1502 with a threshold, an architecture test for panels and kind switches; ADR-469)
 - [x] Retire the old hero and exchange screens (S7; ADR-460)
 - [ ] A save and load smoke scenario (F5 / F9, the saved-game screen, Continue): no scenario covers them
 - [ ] Smoke scripts that no longer find their buttons ("End turn"): game-dwelling-caravan, game-random-map, game-ember-march

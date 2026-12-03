@@ -454,6 +454,8 @@ The two earlier reviews broke god classes up, and new ones grew in ten days of f
   offenders suppressed by name. Lower the threshold as Phase 4 removes them.
 - A test like `ArchitectureTests` that fails when a panel subscribes to `HeroMoved` without a `RefreshScheduler`, or when a new
   `case MapObjectKind.` appears outside the registered tables.
+- Done (ADR-469): CA1502 at 40 as an error for every project under `src/`, `GameStateDigest.Describe` suppressed by name; both tests in
+  `ArchitectureTests`; the dwelling, marketplace and object service panels moved onto a `RefreshScheduler`.
 
 ## What to watch
 - **Digests and hashes.** Phases 1–2 must not change random draws or tie-breaks. Run the replay, digest and generated-map pin tests

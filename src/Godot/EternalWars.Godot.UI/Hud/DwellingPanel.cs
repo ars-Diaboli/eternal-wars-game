@@ -47,19 +47,15 @@ public partial class DwellingPanel : PanelContainer
         box.AddChild(_status);
         Visible = false;
 
-        this.SubscribeWhileInTree<DwellingRecruited>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<DwellingCreaturesGrew>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
-        {
-            if (e.Kind == MapObjectKind.Dwelling)
-            {
-                Refresh();
-            }
-        });
-        this.SubscribeWhileInTree<ResourcesChanged>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroMoved>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArmyChanged>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Refresh());
+        // One refresh at the end of the frame for a burst (a hero's step publishes several events): ADR-469's guardrail.
+        new RefreshScheduler(this, Refresh)
+            .On<DwellingRecruited>(session.Events)
+            .On<DwellingCreaturesGrew>(session.Events)
+            .On<ObjectOwnerChanged>(session.Events, e => e.Kind == MapObjectKind.Dwelling)
+            .On<ResourcesChanged>(session.Events)
+            .On<HeroMoved>(session.Events)
+            .On<ArmyChanged>(session.Events)
+            .On<TurnStarted>(session.Events);
     }
 
     /// <summary>Shows a dwelling an own hero of the player whose turn it is stands at.</summary>

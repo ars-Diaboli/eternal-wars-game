@@ -39,6 +39,16 @@ Core.Events depends on nothing; apps never reference each other. Enforced by `Di
 `src/Core` project uses `Godot.NET.Sdk` or references `GodotSharp` or a `*Godot*` project) and by `ArchitectureTests` (every project's
 references against this table); `Directory.Build.props` builds core with `TreatWarningsAsErrors`.
 
+### Guardrails against regrowth (ADR-469)
+- **Complexity**: every project under `src/` runs CA1502 as an error with the threshold in `CodeMetricsConfig.txt` (40), through
+  `complexity.globalconfig`. A method above it is split; the few that stay are suppressed by name, with why, in the project's
+  `ComplexitySuppressions.cs` (today one: `GameStateDigest.Describe`). The threshold only goes down.
+- **Kind switches**: only the files in `ArchitectureTests.KindTables` (each a table with an arm per kind: the editor's browser catalog and
+  layers, the map's colours and placeholder shapes, the generator's density count) may `switch` on `MapObjectKind`. A kind's behaviour goes on
+  its object class or in a table registered by kind.
+- **Refresh on a hero's step**: a view refreshes on `HeroMoved` through a `RefreshScheduler` (`.On<HeroMoved>`, once at the end of the
+  frame), never by calling a `Refresh…` or `Rebuild…` method from its handler (`ArchitectureTests`).
+
 ## 3. Runtime composition
 
 ```

@@ -55,6 +55,7 @@
 | [457](#adr-457-code-health-phase-4-towns-commands-armies-and-calendar-apart-map-events-on-the-object-context-quest-sites-through-the-visit-rules-the-editors-selection-hears-removals-adr-115-adr-166-adr-262-2026-11-30) | Code health Phase 4: towns' commands, armies and calendar apart; map events on the object context; quest sites through the visit rules; the editor's selection hears removals (ADR-115, ADR-166, ADR-262, 2026-11-30) | implemented |
 | [467](#adr-467-code-health-phase-5-a-hero-and-a-game-built-from-setup-records-a-ground-problem-a-stretch-the-undo-history-capped-by-bytes-the-sims-usage-from-its-commands-adr-226-adr-250-2026-12-03) | Code health Phase 5: a hero and a game built from setup records, a ground problem a stretch, the undo history capped by bytes, the sim's usage from its commands (ADR-226, ADR-250, 2026-12-03) | implemented |
 | [468](#adr-468-code-health-skills-roster-heroes-and-town-types-are-ids-of-their-own-adr-243-adr-226-2026-12-03) | Code health: skills, roster heroes and town types are ids of their own (ADR-243, ADR-226, 2026-12-03) | implemented |
+| [469](#adr-469-code-health-guardrails-against-regrowth-ca1502-at-40-as-an-error-kind-switches-only-in-registered-tables-a-view-refreshes-on-a-heros-step-through-a-scheduler-adr-226-adr-438-adr-449-2026-12-03) | Code health: guardrails against regrowth: CA1502 at 40 as an error, kind switches only in registered tables, a view refreshes on a hero's step through a scheduler (ADR-226, ADR-438, ADR-449, 2026-12-03) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1004,3 +1005,22 @@ No rule, save, map or replay format change: the files are the same byte for byte
   `(HeroTypeId?)null`. A Pandora's box skill
   check over `FirstOrDefault()` reported skill `''` on every load. Two tests that filtered towns with `OfType<string>()` had stopped testing.
   Sorts the views and the sim made with the culture comparer sort on `.Value`, so their order is as before.
+
+### ADR-469: Code health: guardrails against regrowth: CA1502 at 40 as an error, kind switches only in registered tables, a view refreshes on a hero's step through a scheduler (ADR-226, ADR-438, ADR-449, 2026-12-03)
+**Status**: implemented (2026-12-03), the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md)'s "guardrail so it does not grow
+back". No rule or format change.
+
+- **Complexity ratchet**: `Directory.Build.props` gives every project under `src/` `complexity.globalconfig` (CA1502 as an **error**) and
+  `CodeMetricsConfig.txt` (`CA1502: 40`). *(choice: an error, not a warning: the Godot projects do not treat warnings as errors, and a ratchet
+  that only warns does not hold.)* After Phase 4 only `GameStateDigest.Describe` (54) is above 40; it is suppressed by name in
+  `Core.Domain/ComplexitySuppressions.cs` (a flat list of the digested fields with their version gates; splitting it risks a pinned digest).
+  At 30 there would be 15 offenders, at 25 there are 27 (the plan's next step is to lower the number as they are split).
+- **Kind switches** (`ArchitectureTests.OnlyTheRegisteredTables_SwitchOnAMapObjectsKind`): a `case MapObjectKind.X` or a switch arm
+  `MapObjectKind.X =>` may appear only in the five files that are tables by kind (`BrowserCatalog`, `MapLayers`, `MapDensity`, `Palette`,
+  `PlaceholderModel`). A test of a kind (`Kind is MapObjectKind.Town`) is not a switch. A new file joins the list with an ADR.
+- **Refresh on a hero's step** (`ArchitectureTests.NoView_RefreshesFromAHeroMovedHandler`): in `src/Godot` and `src/Apps`, a
+  `SubscribeWhileInTree<HeroMoved>` handler (a lambda, or a method named there) may not call a `Refresh…` or `Rebuild…` method; the view uses
+  a `RefreshScheduler`'s `On<HeroMoved>` (ADR-438). Moving a model, hiding a card or closing a panel stays direct. The dwelling, marketplace
+  and object service panels refreshed on every event directly; each now has one scheduler for all its events, so a step's burst refreshes it
+  once at the end of the frame (explicit opens still refresh at once).
+- Both tests were checked against a violation (a panel put back as it was, a probe file with a kind switch) before landing.

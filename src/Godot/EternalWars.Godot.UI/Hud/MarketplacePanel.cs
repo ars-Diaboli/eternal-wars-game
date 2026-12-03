@@ -49,19 +49,15 @@ public partial class MarketplacePanel : PanelContainer
         box.AddChild(_status);
         Visible = false;
 
-        this.SubscribeWhileInTree<ResourcesChanged>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroMoved>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<TownBuilt>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
-        {
-            if (e.Kind == MapObjectKind.Town)
-            {
-                Refresh();
-            }
-        });
-        this.SubscribeWhileInTree<GovernorChanged>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<DecisionRequested>(session.Events, _ => Refresh());
+        // One refresh at the end of the frame for a burst (a hero's step publishes several events): ADR-469's guardrail.
+        new RefreshScheduler(this, Refresh)
+            .On<ResourcesChanged>(session.Events)
+            .On<HeroMoved>(session.Events)
+            .On<TownBuilt>(session.Events)
+            .On<ObjectOwnerChanged>(session.Events, e => e.Kind == MapObjectKind.Town)
+            .On<GovernorChanged>(session.Events)
+            .On<TurnStarted>(session.Events)
+            .On<DecisionRequested>(session.Events);
     }
 
     /// <summary>The player has a town with a marketplace, so the HUD may offer the trading screen.</summary>

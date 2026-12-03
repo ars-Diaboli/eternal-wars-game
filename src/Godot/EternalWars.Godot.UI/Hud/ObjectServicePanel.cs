@@ -42,18 +42,20 @@ public partial class ObjectServicePanel : PanelContainer
         box.AddChild(_status);
         Visible = false;
 
-        this.SubscribeWhileInTree<ResourcesChanged>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArmyChanged>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<WarMachineBought>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ArtifactBought>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<LessonTaken>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<LessonsDrawn>(session.Events, _ => Refresh()); // the first visit opens the panel before the school draws the lessons
-        this.SubscribeWhileInTree<SacrificeMade>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<DecisionResolved>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroMoved>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<GarrisonChanged>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroHired>(session.Events, _ => Refresh());
+        // One refresh at the end of the frame for a burst (a hero's step publishes several events): ADR-469's guardrail.
+        new RefreshScheduler(this, Refresh)
+            .On<ResourcesChanged>(session.Events)
+            .On<ArmyChanged>(session.Events)
+            .On<WarMachineBought>(session.Events)
+            .On<ArtifactBought>(session.Events)
+            .On<LessonTaken>(session.Events)
+            .On<LessonsDrawn>(session.Events) // the first visit opens the panel before the school draws the lessons
+            .On<SacrificeMade>(session.Events)
+            .On<DecisionResolved>(session.Events)
+            .On<HeroMoved>(session.Events)
+            .On<TurnStarted>(session.Events)
+            .On<GarrisonChanged>(session.Events)
+            .On<HeroHired>(session.Events);
     }
 
     /// <summary>Whether the panel serves this kind of object.</summary>

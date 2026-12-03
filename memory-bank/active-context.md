@@ -9,6 +9,10 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Code health guardrails (ADR-469, 2026-12-03): CA1502 at 40 as a build error for every `src/` project (`CodeMetricsConfig.txt`,
+  `complexity.globalconfig`; `GameStateDigest.Describe` suppressed by name); `ArchitectureTests` fails on a `MapObjectKind` switch outside the
+  five kind tables and on a view refreshing from a `HeroMoved` handler; the dwelling, marketplace and object service panels refresh through a
+  `RefreshScheduler` (not seen in Godot yet).
 - Code health plan, Phase 5's rest (ADR-467, ADR-468, 2026-12-03): `Hero.Create` on a `HeroSetup`, `GameState`'s constructor on one
   `ContentCatalogs`; a road or river on impassable ground one warning a stretch; the editor's undo history capped at 128 MiB as its steps
   tell (`IEditorCommand.Bytes`) besides 200 steps; the sim's usage made from `SimCommand.All`. Skills, roster heroes and town types are
@@ -725,7 +729,8 @@ Detail: [roadmap.md](roadmap.md).
    "Platform and art", "Roster"); the town screen overhaul starts with the owner's answers (TOWN-14 … TOWN-23); the editor
    overhaul is closed (the plan's "After the close" list done, ADR-288), with the first-use test with a person and the owner's look
    at the workspace open.
-4. The "Code health" list in [roadmap.md](roadmap.md): `InfoSheets` as data once localisation is decided (LOC-1); the complexity guardrail.
+4. The "Code health" list in [roadmap.md](roadmap.md): `InfoSheets` as data once localisation is decided (LOC-1); lower CA1502's threshold as
+   methods are split (15 above 30).
 
 ## Known problems
 - Numbers marked *(placeholder)* in the ADRs and in [open-questions.md](open-questions.md) wait for play-testing.
