@@ -15,7 +15,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// object the viewer knows stands on (all objects without a viewer) stay bare.
 /// </summary>
 /// <remarks>
-/// The pieces are instances of one <see cref="MultiMesh"/> per kind and square of <see cref="ChunkTiles"/> tiles, so a 192 map's tens of
+/// The pieces are instances of one <see cref="MultiMesh"/> per model and square of <see cref="ChunkTiles"/> tiles, so a 192 map's tens of
 /// thousands of pieces are a few draw calls near the camera: a square past <see cref="RangeEnd"/> is not drawn, and none casts a shadow.
 /// A change of terrain, roads, rivers, heights or objects marks the squares it reaches (a new viewer, those where it knows a tile taken or
 /// free otherwise), which are built again once in the next frame. While
@@ -32,16 +32,15 @@ public partial class GroundClutterView : Node3D
 
     private const int Stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
 
-    private static readonly ClutterKind[] Kinds = Enum.GetValues<ClutterKind>();
-    private static readonly Dictionary<ClutterKind, (Mesh Mesh, float Lift)> Meshes = BuildMeshes();
+    private static readonly Lazy<ClutterModels> Models = new(() => new ClutterModels(BuildMeshes()));
 
     private readonly Dictionary<MapPosition, int> _occupied = [];
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
     private readonly HashSet<(int X, int Y)> _dirty = [];
 
-    /// <summary>A square's instances by kind while it is built (<see cref="Stride"/> floats each), and how many; reused square after square.</summary>
-    private readonly float[][] _buffers = [.. Kinds.Select(_ => new float[64 * Stride])];
-    private readonly int[] _counts = new int[Kinds.Length];
+    /// <summary>A square's instances by model while it is built (<see cref="Stride"/> floats each), and how many; reused square after square.</summary>
+    private float[][] _buffers = [];
+    private int[] _counts = [];
     private MultiMeshInstance3D?[,,] _chunks = new MultiMeshInstance3D?[0, 0, 0];
     private MapViewContext _context = null!;
     private AdventureMap _map = null!;
@@ -59,7 +58,6 @@ public partial class GroundClutterView : Node3D
         _context = context;
         _map = context.State.Map;
         _level = level;
-        _chunks = new MultiMeshInstance3D?[(_map.Width + ChunkTiles - 1) / ChunkTiles, (_map.Height + ChunkTiles - 1) / ChunkTiles, Kinds.Length];
         Occupy();
         ShowClutter();
 
@@ -137,6 +135,10 @@ public partial class GroundClutterView : Node3D
         Visible = shown;
         if (shown && !_built)
         {
+            var count = Models.Value.Count;
+            _buffers = [.. Enumerable.Range(0, count).Select(_ => Array.Empty<float>())];
+            _counts = new int[count];
+            _chunks = new MultiMeshInstance3D?[(_map.Width + ChunkTiles - 1) / ChunkTiles, (_map.Height + ChunkTiles - 1) / ChunkTiles, count];
             _built = true;
             _dirty.Clear();
             for (var cy = 0; cy < _chunks.GetLength(1); cy++)
@@ -256,10 +258,11 @@ public partial class GroundClutterView : Node3D
         }
     }
 
-    /// <summary>The square's pieces, by kind, each standing on the ground where it is, turned about the up axis and sized.</summary>
+    /// <summary>The square's pieces, by model, each standing on the ground where it is, turned about the up axis and sized.</summary>
     private void BuildChunk(int cx, int cy)
     {
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var models = Models.Value;
         Array.Clear(_counts);
         for (var y = cy * ChunkTiles; y < Math.Min(_map.Height, (cy + 1) * ChunkTiles); y++)
         {
@@ -276,11 +279,11 @@ public partial class GroundClutterView : Node3D
                 foreach (var piece in pieces)
                 {
                     var (wx, wz) = ((x + piece.X) * MapSpace.TileSize, (y + piece.Y) * MapSpace.TileSize);
-                    var (_, lift) = Meshes[piece.Kind];
+                    var k = models.Select(terrain, piece);
+                    var model = models[k];
                     var basis = Basis.FromEuler(new Vector3(0, piece.Turn * Mathf.Tau, 0)).Scaled(Vector3.One * piece.Scale);
-                    var origin = new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + (lift * piece.Scale), wz);
-                    var colour = Palette.ForClutter(piece.Kind, terrain, piece.Shade);
-                    var k = (int)piece.Kind;
+                    var origin = new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + (model.Lift * piece.Scale), wz);
+                    var colour = model.Tint ? Palette.ForClutter(piece.Kind, terrain, piece.Shade) : Colors.White;
                     var at = _counts[k]++ * Stride;
                     if (_buffers[k].Length < at + Stride)
                     {
@@ -296,7 +299,7 @@ public partial class GroundClutterView : Node3D
             }
         }
 
-        for (var k = 0; k < Kinds.Length; k++)
+        for (var k = 0; k < models.Count; k++)
         {
             var count = _counts[k];
             var node = _chunks[cx, cy, k];
@@ -314,10 +317,10 @@ public partial class GroundClutterView : Node3D
             {
                 node = new MultiMeshInstance3D
                 {
-                    Name = $"Clutter{cx}_{cy}_{Kinds[k]}",
+                    Name = $"Clutter{cx}_{cy}_{k}",
                     Multimesh = new MultiMesh
                     {
-                        TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = Meshes[Kinds[k]].Mesh,
+                        TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = models[k].Mesh,
                     },
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                     VisibilityRangeEnd = RangeEnd,

@@ -190,26 +190,12 @@ public partial class AdventureMapView : Node3D
         };
     }
 
-    /// <summary>Where a terrain's texture is (its own or a borrowed one); the file may be missing.</summary>
-    internal static string TexturePath(TerrainType terrain) => $"{TextureFolder}{FileName(TextureOf(terrain))}.png";
-
-    /// <summary>Terrains without a texture of their own borrow a related one and are told apart by <see cref="Tint"/>.</summary>
-    private static TerrainType TextureOf(TerrainType terrain) => terrain switch
-    {
-        TerrainType.ShallowWater => TerrainType.Water,
-        TerrainType.RockyGround => TerrainType.Rough,
-        TerrainType.CursedLands => TerrainType.Wasteland,
-        TerrainType.Ice => TerrainType.Snow,
-        _ => terrain,
-    };
+    /// <summary>Where a terrain's texture is; the file may be missing.</summary>
+    internal static string TexturePath(TerrainType terrain) => $"{TextureFolder}{FileName(terrain)}.png";
 
     /// <summary>Colour multiplied into the texture for selected terrains.</summary>
     internal static Color Tint(TerrainType terrain) => terrain switch
     {
-        TerrainType.ShallowWater => new Color(0.55f, 0.75f, 0.95f),
-        TerrainType.RockyGround => new Color(0.45f, 0.48f, 0.55f), // dark blue-grey granite (ADR-284)
-        TerrainType.CursedLands => new Color(0.60f, 0.50f, 0.65f),
-        TerrainType.Water => new Color(0.35f, 0.55f, 0.95f),
         TerrainType.Rock => new Color(0.55f, 0.55f, 0.58f),
         _ => Colors.White,
     };
