@@ -9,6 +9,9 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Placeholder figures (ADR-466, 2026-12-03): `PlaceholderFigure` puts creatures and heroes together from primitives by their tags and
+  role (humanoids with sword and shield, bow or staff; beasts, riders, dragons, constructs, elementals; wings, halos, horns); battle
+  stacks, map monsters with a known creature (batched) and map heroes (riders with a banner, turning to each step) draw it.
 - The owner's notes of 2026-12-03 (ADR-462 … ADR-465): army formations, loose and tight (`Hero.Formation`, `SetFormationCommand`, the
   deployment packs a tight column in the middle; Loose / Tight on the hero screen's army header, icon prompts ARM-5); on the owner's
   reworked hero screen 72 px artifacts, the close button on the resources' bar (`ResourceTopBar.ShowClose`) with the hero list at the

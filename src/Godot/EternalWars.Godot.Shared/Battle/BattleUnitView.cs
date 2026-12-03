@@ -1,14 +1,15 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Godot.Shared.Art;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Battle;
 
 /// <summary>
-/// Placeholder creature stack on the battlefield: a base plate in the side's colour covering the footprint, a body
-/// whose shape tells the role (walkers are capsules, shooters cylinders, flyers hovering spheres) and whose colour comes
-/// from the creature id, a nose pointing at the enemy side, the stack count, the top creature's health bar (ADR-145) and an active-unit ring. War machines are
-/// a wooden box: with a barrel for offensive machines, a pale roof for the tent, wheels for the cart. A machine's footprint is one
+/// Placeholder creature stack on the battlefield: a base plate in the side's colour covering the footprint, the creature's
+/// <see cref="PlaceholderFigure"/> (its kind and weapons, its colour from the creature id, its shield in the side's colour; flyers hover) facing
+/// the enemy side, the stack count, the top creature's health bar (ADR-145) and an active-unit ring. War machines are
+/// a wooden box with a nose towards the enemy: with a barrel for offensive machines, a pale roof for the tent, wheels for the cart. A machine's footprint is one
 /// column (1 × 3 or 1 × 2, ADR-073); its model is sized by the footprint's length and overhangs the grid's edge.
 /// <see cref="BattleView3D"/> moves and animates it; the view never reads the core state itself.
 /// </summary>
@@ -52,7 +53,7 @@ public partial class BattleUnitView : Node3D
         var extent = Math.Max(width, height) * BattleSpace.CellSize;
         var plateMaterial = _plateMaterial;
         plateMaterial.AlbedoColor = sideColor;
-        _noseMaterial.AlbedoColor = sideColor;
+        _sideMaterial.AlbedoColor = sideColor;
         AddChild(new MeshInstance3D
         {
             Mesh = width == height
@@ -61,37 +62,50 @@ public partial class BattleUnitView : Node3D
             Position = new Vector3(0, 0.02f, 0),
         });
 
-        BaseColor = machine is null ? ColorOf(creature.Id.Value) : new Color(0.50f, 0.36f, 0.22f);
+        BaseColor = machine is null ? PlaceholderFigure.ColourOf(creature.Id.Value) : new Color(0.50f, 0.36f, 0.22f);
         _bodyMaterial = new StandardMaterial3D { AlbedoColor = BaseColor, Roughness = 0.8f };
         var scale = extent / (2 * BattleSpace.CellSize); // 1 for small, 1.5 medium, 2 large
-        var (mesh, bodyHeight) = machine is not null
-            ? ((PrimitiveMesh)new BoxMesh { Size = new Vector3(0.7f, 0.4f, 0.55f) * scale }, 0.2f * scale)
-            : creature switch
-        {
-            { IsFlying: true } => ((PrimitiveMesh)new SphereMesh { Radius = 0.28f * scale, Height = 0.56f * scale }, 0.75f * scale),
-            { IsRanged: true } => (new CylinderMesh { TopRadius = 0.16f * scale, BottomRadius = 0.24f * scale, Height = 0.8f * scale }, 0.4f * scale),
-            _ => (new CapsuleMesh { Radius = 0.24f * scale, Height = 0.85f * scale }, 0.43f * scale),
-        };
-        mesh.Material = _bodyMaterial;
-        BodyHeight = bodyHeight;
         AddChild(Body);
-        Body.AddChild(new MeshInstance3D { Mesh = mesh, Position = new Vector3(0, bodyHeight, 0) });
 
-        // A nose towards the enemy: attackers face +X, defenders −X.
+        // Attackers face +X, defenders −X.
         var facing = side == BattleSide.Attacker ? 1 : -1;
+        float bodyHeight;
+        if (machine is null)
+        {
+            var parts = PlaceholderFigure.Of(creature);
+            var size = FigureScale * scale;
+            var hover = creature.IsFlying ? Hover * scale : 0;
+            var materials = new Dictionary<FigurePaint, Material>();
+            var figure = PlaceholderFigure.Build(parts, size, paint => materials.TryGetValue(paint, out var made) ? made : materials[paint] = paint switch
+            {
+                FigurePaint.Body => _bodyMaterial,
+                FigurePaint.Side => _sideMaterial,
+                _ => PlaceholderFigure.Material(paint, BaseColor, sideColor),
+            });
+            figure.Position = new Vector3(0, hover, 0);
+            figure.RotationDegrees = new Vector3(0, facing > 0 ? 0 : 180, 0);
+            Body.AddChild(figure);
+            bodyHeight = hover + (PlaceholderFigure.Height(parts) * size / 2);
+        }
+        else
+        {
+            bodyHeight = 0.2f * scale;
+            Body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.7f, 0.4f, 0.55f) * scale, Material = _bodyMaterial }, Position = new Vector3(0, bodyHeight, 0) });
+        }
+
+        BodyHeight = bodyHeight;
 
         // A machine's model is as long as its footprint and sticks out over its side's edge (ADR-073).
         Body.Position = new Vector3(-facing * (Math.Max(width, height) - width) * 0.5f * BattleSpace.CellSize, 0, 0);
         if (machine is { } kind)
         {
             Body.AddChild(MachinePart(kind, scale, facing, bodyHeight));
+            Body.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(0.18f, 0.08f, 0.08f) * scale, Material = _sideMaterial },
+                Position = new Vector3(facing * 0.24f * scale, bodyHeight + (0.12f * scale), 0),
+            });
         }
-
-        Body.AddChild(new MeshInstance3D
-        {
-            Mesh = new BoxMesh { Size = new Vector3(0.18f, 0.08f, 0.08f) * scale, Material = _noseMaterial },
-            Position = new Vector3(facing * 0.24f * scale, bodyHeight + (0.12f * scale), 0),
-        });
 
         _ring.Mesh = new TorusMesh
         {
@@ -127,11 +141,17 @@ public partial class BattleUnitView : Node3D
         SetHealth(creature.Health);
     }
 
+    /// <summary>A small creature's figure (about one unit high) on its 2 × 2 cells.</summary>
+    private const float FigureScale = 0.95f;
+
+    /// <summary>How high a small flyer's figure floats over its plate.</summary>
+    private const float Hover = 0.18f;
+
     private readonly StandardMaterial3D _plateMaterial = new();
-    private readonly StandardMaterial3D _noseMaterial = new();
+    private readonly StandardMaterial3D _sideMaterial = new();
 
     /// <summary>
-    /// The stack fights for another side now (a control spell, ADR-150): the plate and nose take that side's colour and the body turns to face
+    /// The stack fights for another side now (a control spell, ADR-150): the plate, shield and nose take that side's colour and the body turns to face
     /// that side's enemy. Only creature stacks change sides.
     /// </summary>
     public void SetSide(BattleSide side, Color sideColor)
@@ -143,7 +163,7 @@ public partial class BattleUnitView : Node3D
 
         Side = side;
         _plateMaterial.AlbedoColor = sideColor;
-        _noseMaterial.AlbedoColor = sideColor;
+        _sideMaterial.AlbedoColor = sideColor;
         Body.RotationDegrees = Body.RotationDegrees with { Y = Body.RotationDegrees.Y + 180 };
     }
 
@@ -211,16 +231,4 @@ public partial class BattleUnitView : Node3D
             RotationDegrees = new Vector3(0, 0, -facing * 75),
         },
     };
-
-    /// <summary>A stable, fairly saturated colour per creature id, so different creatures are told apart.</summary>
-    private static Color ColorOf(string id)
-    {
-        var hash = 17;
-        foreach (var c in id)
-        {
-            hash = unchecked((hash * 31) + c);
-        }
-
-        return Color.FromHsv((hash & 0x7fffffff) % 360 / 360f, 0.45f, 0.75f);
-    }
 }

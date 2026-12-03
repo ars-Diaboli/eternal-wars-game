@@ -385,6 +385,8 @@ terrains and a one-line rule; `Search` ranks them. `EntryEditor` (`session.Placi
 `BrowserLists` holds the rules of the Favourites and Recent lists the editor's settings file keeps.
 An object's stand-in model is `PlaceholderModel` (Godot.Shared, ADR-254): a list of `ModelPart`s that `MapObjectsView` draws and
 `ThumbnailRenderer` (Godot.UI) renders for the browser in hidden `SubViewport`s, kept as PNG files under the parts' hash.
+A creature's or hero's stand-in is `PlaceholderFigure` (Godot.Shared/Art, ADR-466): `FigurePart`s by the creature's tags and role, built
+as nodes by `BattleUnitView` and `HeroView` and batched by `MapObjectsView` for a monster with a known creature.
 The inspector's forms put their rows into `InspectorPart`s through `InspectorForm.In(part)` (ADR-254); its jump links are
 `MapLinks.Of(scenario, thing)` (Core.Domain.Editing), computed from the scenario each time and never stored.
 Multi-edit (ADR-255): `ObjectProperty<TObject, TValue>` is one field of one object type, read from an object and written through

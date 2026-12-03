@@ -162,6 +162,7 @@
 | [460](#adr-460-the-hero-and-exchange-screens-checked-pages-that-scroll-when-too-small-the-maps-mirror-the-controllers-x-and-y-a-focus-rim-the-old-screens-retired-adr-313-adr-407-2026-12-02) | The hero and exchange screens checked: pages that scroll when too small, the map's mirror, the controller's X and Y, a focus rim; the old screens retired (ADR-313, ADR-407, 2026-12-02) | implemented |
 | [461](#adr-461-the-hero-screens-layout-by-the-owner-four-misc-slots-the-misc-column-and-the-war-machines-beside-the-doll-the-army-half-the-row-icon-stats-numbers-inside-the-bars-the-preferred-creature-and-the-specialty-on-the-portrait-card-owner-adr-407-2026-12-02) | The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02) | implemented |
 | [463](#adr-463-the-hero-screens-second-round-72-px-artifacts-the-close-button-on-the-resources-bar-panel-padding-whole-skill-groups-a-backpack-without-an-idle-scroll-bar-owner-adr-461-2026-12-03) | The hero screen's second round: 72 px artifacts, the close button on the resources' bar, panel padding, whole skill groups, a backpack without an idle scroll bar (owner, ADR-461, 2026-12-03) | implemented |
+| [466](#adr-466-placeholder-figures-for-creatures-and-heroes-primitives-put-together-by-kind-owner-2026-12-03) | Placeholder figures for creatures and heroes: primitives put together by kind (owner, 2026-12-03) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2648,3 +2649,21 @@ backpack scrolling beside the doll, the heroes in a column on the right, the arm
   shows only when they do not fit.
 - **Checked**: `HeroSkillTableTests`; `game-hero-screen` (the Biography tab is gone: the map's biography is in the hero's detailed
   information window, a click on the name).
+
+### ADR-466: Placeholder figures for creatures and heroes: primitives put together by kind (owner, 2026-12-03)
+**Status**: implemented (2026-12-03). Until creature and hero models exist, a battle's stacks were a capsule, a cylinder or a hovering
+sphere, a map hero a capsule and a map monster a block; the owner asked for stand-ins that read better.
+
+- **One figure per kind** (`PlaceholderFigure`, Godot.Shared/Art): primitives put together from the creature's tags and role. A humanoid
+  carries a sword and a shield in the side's colour, a bow and quiver when it shoots, a staff with a glowing orb when it casts; giants
+  and orcs are broader, elves and fey slimmer. Beasts stand on four legs, mounted creatures ride a horse with a lance and shield, dragons
+  have a long neck, horns, glowing eyes and wings, constructs are blocks with a glowing slit, elementals floating spheres over a whirl.
+  Flyers get wings swept back (they read from the strategy camera), holy creatures that are not human a halo, demons horns and a tail,
+  the undead pale heads and glowing eyes, reptiles a tail. The body's colour stays the creature id's.
+- **Battlefield**: the figure stands on the side's plate facing the enemy (a flyer floats over it); the body's colour is the one a hit
+  flashes, the shield the side's (a control spell changes it); the count and health bar sit over its height. War machines keep their
+  boxes.
+- **Adventure map**: a hero is a rider in its owner's colour with a banner (a warrior with helmet, lance and shield; a mage with a pointed
+  hat and staff) that turns to each step as it walks. A monster with a known creature stands as that creature's figure on its tile, larger
+  for a larger creature, turned towards the viewer, its pieces batched like the other objects' boxes; a random monster keeps its block.
+- **Checked**: `game-battle-3d`, `game-battle-zoom`, `game-battle-magic`, `game-adventure-intel`, `game-hire-hero`, `game-meet-by-click`.

@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
+using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -12,8 +13,9 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
-/// Placeholder hero marker (a coloured capsule). Each <see cref="HeroMoved"/> appends one step to a tween queue,
-/// so a multi-step move plays step by step, the capsule hopping as it walks; <see cref="HeroTeleported"/> jumps once the queue reaches it. Hidden
+/// Placeholder hero: a rider in its owner's colour (<see cref="PlaceholderFigure.Hero"/>: a warrior's helmet, lance and shield or a mage's hat
+/// and staff, and a banner). Each <see cref="HeroMoved"/> appends one step to a tween queue, so a multi-step move plays step by step, the rider
+/// turning to each step and bobbing as it walks; <see cref="HeroTeleported"/> jumps once the queue reaches it. Hidden
 /// on other levels and, through the context, when the viewer cannot see the hero.
 /// </summary>
 /// <remarks>
@@ -24,11 +26,17 @@ namespace EternalWars.Godot.Shared.Map;
 public partial class HeroView : Node3D
 {
     private const float StepSeconds = 0.15f;
-    private const float BodyHeight = 0.45f;
-    private const float HopHeight = 0.12f;
+    private const float BodyHeight = 0f;
+    private const float HopHeight = 0.08f;
+
+    /// <summary>The rider's size on a tile: its banner a little taller than a tile is wide.</summary>
+    private const float FigureScale = 1.2f;
+
+    /// <summary>Where a hero looks before it walks: towards the viewer, a little to the right (the figures face +X; −90° is south).</summary>
+    private const float RestingTurn = -50f;
 
     private readonly MeshInstance3D _ring = new() { Visible = false };
-    private MeshInstance3D _body = null!;
+    private Node3D _body = null!;
     private Hero _hero = null!;
     private MapViewContext? _context;
     private Tween? _queue;
@@ -58,16 +66,16 @@ public partial class HeroView : Node3D
         Name = $"Hero_{hero.Id.Value}";
         Position = OnGround(hero.Position);
         var color = Palette.ForPlayer(context.State, hero.Owner);
-        _body = new MeshInstance3D
-        {
-            Mesh = new CapsuleMesh { Radius = 0.25f, Height = 0.9f, Material = new StandardMaterial3D { AlbedoColor = color } },
-            Position = new Vector3(0, BodyHeight, 0),
-        };
+        var materials = new Dictionary<FigurePaint, Material>();
+        _body = PlaceholderFigure.Build(PlaceholderFigure.Hero(hero.Class), FigureScale, paint =>
+            materials.TryGetValue(paint, out var made) ? made : materials[paint] = PlaceholderFigure.Material(paint, color, color.Lightened(0.25f)));
+        _body.Position = new Vector3(0, BodyHeight, 0);
+        _body.RotationDegrees = new Vector3(0, RestingTurn, 0);
         AddChild(_body);
         _ring.Mesh = new TorusMesh
         {
-            InnerRadius = 0.36f,
-            OuterRadius = 0.46f,
+            InnerRadius = 0.44f,
+            OuterRadius = 0.54f,
             // The selection ring in its owner's colour (ADR-309): the colour of the player whose HUD selected it.
             Material = new StandardMaterial3D { AlbedoColor = Palette.ForPlayer(context.State, hero.Owner), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
         };
@@ -178,6 +186,13 @@ public partial class HeroView : Node3D
 
         if (seconds > 0)
         {
+            var step = MapSpace.ToWorld(to) - MapSpace.ToWorld(from);
+            if (step.LengthSquared() > 0.0001f)
+            {
+                var turn = Mathf.RadToDeg(Mathf.Atan2(-step.Z, step.X)); // the figure faces +X
+                _queue.TweenCallback(Callable.From(() => _body.RotationDegrees = new Vector3(0, turn, 0)));
+            }
+
             // Along the ground, sampled every frame, so the hero walks over a slope rather than through it.
             _queue.TweenMethod(Callable.From<float>(t => Position = Between(from, to, t)), 0f, 1f, seconds);
             _queue.Parallel().TweenProperty(_body, TweenPaths.PositionY, BodyHeight + HopHeight, seconds / 2)

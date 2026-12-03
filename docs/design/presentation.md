@@ -18,6 +18,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   run into each other where biomes meet, over about two thirds of a tile (ADR-212), along wandering lines that do not follow the tile
   grid (a single tile of another terrain is a patch with rounded, wandering edges); a texture repeats every 8 tiles (ADR-415), its repeat hidden
   by cells that each shift it and blend into each other the same way; cliffs are textured from the sides. Visual height must not contradict core tile data (cliffs = rock tiles).
+- **Units** (ADR-466) *(placeholders until the models)*: creatures and heroes are figures of primitives that show their kind: a
+  humanoid with its weapon, a beast on four legs, a rider, a dragon, a construct, an elemental; flyers winged, holy creatures haloed,
+  demons horned. Heroes on the map ride with a banner in their owner's colour and face where they walk.
 - **Tile grid** (ADR-183): an overlay of thin lines on the tile edges, a setting on this computer: "Show the tile grid on the map" in the
   F10 menu's "Settings" tab, off by default; the map editor has its own "Grid" box, on by default.
 - **Ground clutter** (RMG-20, ADR-425, ADR-434, HoMM5's look) *(placeholder shapes)*: grass tufts, pebbles, flowers, reeds and bones scattered over

@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Visibility;
+using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -256,7 +257,23 @@ public partial class MapObjectsView : Node3D
             }
         }
 
-        foreach (var part in model is null ? PlaceholderModel.Of(known.Definition, known.Footprint) : [])
+        // A monster whose creature is known stands as that creature's figure (a random one keeps its block until the game draws it).
+        var creature = model is null && _context.State.FindObject(known.Id) is MonsterGuard { RandomTier: null } guard
+            && _context.State.Creatures.TryGet(guard.Creature, out var guardian) ? guardian : null;
+        if (creature is not null)
+        {
+            var ground = MapSpace.ToGround(map, known.VisitPosition());
+            var look = MonsterLook(creature);
+            var place = new Transform3D(Basis.FromEuler(new Vector3(0, Mathf.DegToRad(MonsterTurn), 0)).Scaled(Vector3.One * look.Scale), ground + (Vector3.Up * look.Hover));
+            var colour = PlaceholderFigure.ColourOf(creature.Id.Value);
+            foreach (var part in PlaceholderFigure.Of(creature))
+            {
+                var key = (part.Shape, part.Size);
+                cells.Add(Batch(key, () => FigureMesh(part.Shape, part.Size), ground).Add(place * part.Transform, PlaceholderFigure.Colour(part.Paint, colour, Palette.Neutral)));
+            }
+        }
+
+        foreach (var part in model is not null || creature is not null ? [] : PlaceholderModel.Of(known.Definition, known.Footprint))
         {
             if (part.Cell is var (dx, dy))
             {
@@ -448,6 +465,26 @@ public partial class MapObjectsView : Node3D
 
     private string CreatureName(MonsterGuard monster) =>
         _context.State.Creatures.TryGet(monster.Creature, out var creature) ? creature.Name : monster.Creature.Value;
+
+    /// <summary>Where a monster's figure looks: towards the viewer, a little to the right (the figures face +X; −90° is south).</summary>
+    private const float MonsterTurn = -125f;
+
+    /// <summary>A monster's figure on its tile: larger for a larger creature, a flyer off the ground.</summary>
+    private static (float Scale, float Hover) MonsterLook(Core.Domain.Creatures.CreatureDefinition creature) =>
+        (creature.Size switch
+        {
+            Core.Domain.Creatures.CreatureSize.Large => 1.2f,
+            Core.Domain.Creatures.CreatureSize.Medium => 1.05f,
+            _ => 0.9f,
+        }, creature.IsFlying ? 0.15f : 0);
+
+    /// <summary>A figure piece's mesh for its batch, coloured by each instance.</summary>
+    private Mesh FigureMesh(FigureShape shape, Vector3 size)
+    {
+        var mesh = PlaceholderFigure.Mesh(shape, size);
+        mesh.Material = _cellMaterial;
+        return mesh;
+    }
 
     /// <summary>A piece of the model that stands on no tile of its own, as a node; objects of one colour and size share mesh and material.</summary>
     private MeshInstance3D Shape(ModelPart part, Vector3 at) => new()
