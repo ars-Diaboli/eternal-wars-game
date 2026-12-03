@@ -91,7 +91,8 @@ internal sealed class MapMover(EditorContext context)
                 var moved = Shift(objects, heroes, -dx, -dy);
                 ground?.Revert();
                 Publish(moved);
-            });
+            },
+            () => UndoHistory.SmallStep + (ground?.Bytes ?? 0));
         return EditResult.Ok;
     }
 

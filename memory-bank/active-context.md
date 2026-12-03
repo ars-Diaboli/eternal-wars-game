@@ -12,8 +12,8 @@ Detail: [roadmap.md](roadmap.md).
 - Code health plan, Phase 5's rest (ADR-467, ADR-468, 2026-12-03): `Hero.Create` on a `HeroSetup`, `GameState`'s constructor on one
   `ContentCatalogs`; a road or river on impassable ground one warning a stretch; the editor's undo history capped at 128 MiB as its steps
   tell (`IEditorCommand.Bytes`) besides 200 steps; the sim's usage made from `SimCommand.All`. Skills, roster heroes and town types are
-  `SkillId`, `HeroTypeId`, `TownTypeId` (no file change; the LAN schema hash changed); a map event node with an id left out is refused at
-  load. `InfoSheets` as structured lines waits on [LOC-1](open-questions.md#loc-1). Every digest and sample as before.
+  `SkillId`, `HeroTypeId`, `TownTypeId` (no file change; the LAN schema hash changed); a map event node with an id left out is refused
+  when the editor reads it. `InfoSheets` as structured lines waits on [LOC-1](open-questions.md#loc-1). Every digest and sample as before.
 - Placeholder figures (ADR-466, 2026-12-03): `PlaceholderFigure` puts creatures and heroes together from primitives by their tags and
   role (humanoids with sword and shield, bow or staff; beasts, riders, dragons, constructs, elementals; wings, halos, horns); battle
   stacks, map monsters with a known creature (batched) and map heroes (riders with a banner, turning to each step) draw it.

@@ -113,10 +113,11 @@ public sealed class UndoHistory(int capacity = 200, long byteBudget = UndoHistor
             _saved = null; // the saved map was among the undone steps this one replaces
         }
 
+        var bytes = Math.Max(0, command.Bytes); // read before anything changes, so a getter that throws leaves the history as it was
         Drop(Position, _steps.Count - Position);
         _steps.Add(command);
-        _bytes.Add(Math.Max(0, command.Bytes));
-        Bytes += _bytes[^1];
+        _bytes.Add(bytes);
+        Bytes += bytes;
         var (dropped, kept) = (0, Bytes);
         while (_steps.Count - dropped > capacity || (kept > byteBudget && _steps.Count - dropped > 1))
         {

@@ -973,7 +973,7 @@ protocol change; every digest and pinned sample as before.
 - **The undo history capped by bytes**: besides its 200 steps, `UndoHistory` keeps at most 128 MiB as its steps tell
   (`IEditorCommand.Bytes`, read once when a step is recorded; a step that does not say counts 256 bytes). The oldest steps fall out first;
   the newest stays however large. A resize tells both maps' layers (`AdventureMap.Bytes`), a paint the tiles it changed and the corners its
-  shaping moved, a height edit and a paste their corners. *(choice: an estimate from what each command keeps, not measured memory; on the
+  shaping moved, a height edit, a paste, a placement and a move the corners they changed. *(choice: an estimate from what each command keeps, not measured memory; on the
   largest map, two levels of 256², each map's layers are about 1.8 MiB, so a resize keeps about 3.6 MiB and some 35 fit.)*
 - **The sim's usage from its commands**: `SimCommand.Usage` lists every command of `SimCommand.All` with its synopsis (positionals and options
   from its `OptionSpec`s; a text option names its value, `--out <file>`) and its `Summary`, then the options every command shares. The
@@ -996,9 +996,11 @@ No rule, save, map or replay format change: the files are the same byte for byte
   may be the `"random"` or `"neutral"` sentinel (bans, week-event factions, the generator's start towns and `PlayerSetup.TownType`); a template
   zone's town types (a preset with an unknown entry skips it instead of failing to load); `BuildingLevel.Town`, dialogue speakers, map event
   quantities, map object definition ids; the UI's choice lists (the LAN lobby's records among them).
-- **An id left out of a map event node** reads as an empty id: the node is refused at load as missing (`MapEventNodeJson`), as a left-out text
-  is. This also covers ADR-243's creature, spell, artifact and building ids, which loaded empty before.
-- **Traps found**: outside the core (warnings, not errors) `cond ? new HeroTypeId(x) : null` turned null into an empty id (the editor's "no
-  portrait", "custom" and "random prisoner", a null hero choice in the new-game setup); typed as `(HeroTypeId?)null`. A Pandora's box skill
+- **An id left out of a map event node** reads as an empty id: when the editor reads a node's text (`MapEventNodeJson`, the Events tab) it is
+  refused as missing, as a left-out text is; ADR-243's creature, spell, artifact and building ids too, which read empty before. A map file's
+  events are not checked this way on load (as before); the validator names the unknown id.
+- **Traps found**: outside the core (warnings, not errors) `cond ? new HeroTypeId(x) : null` sends the null through the string conversion,
+  which throws (the editor's "no portrait", "custom" and "random prisoner", a null hero choice in the new-game setup); typed as
+  `(HeroTypeId?)null`. A Pandora's box skill
   check over `FirstOrDefault()` reported skill `''` on every load. Two tests that filtered towns with `OfType<string>()` had stopped testing.
   Sorts the views and the sim made with the culture comparer sort on `.Value`, so their order is as before.

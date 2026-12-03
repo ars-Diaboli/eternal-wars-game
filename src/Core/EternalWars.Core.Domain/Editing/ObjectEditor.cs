@@ -69,7 +69,8 @@ public sealed class ObjectEditor
             {
                 _context.RemoveObject(mapObject);
                 ground?.Revert();
-            });
+            },
+            () => UndoHistory.SmallStep + (ground?.Bytes ?? 0));
         return EditResult.Ok;
     }
 
