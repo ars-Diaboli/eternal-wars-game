@@ -14,14 +14,14 @@ falls back to the flat `Palette` colour. Snow and ice have no texture yet.
 | forest_floor.png, forest_floor_normal/roughness/ao/height.png | forest_floor_pbr, a PBR set supplied by the owner (2026-11-20); its mirrored 48 px edges replaced by a blend with the middle (they showed as kaleidoscope strips) | supplied by the owner: **record the source and licence** |
 | wasteland.png, wasteland_normal/roughness/ao/height.png | wasteland_pbr_improved, a PBR set supplied by the owner (2026-11-20); its smeared 30 px edges replaced by a blend with the middle | supplied by the owner: **record the source and licence** |
 | sand.png | rocky_trail (Poly Haven) | CC0 |
-| lava.png | red_laterite_soil_stones (Poly Haven), darkened in the material | CC0 |
+| lava.png, lava_normal/roughness/ao/height.png | inferno_folded_lava_pbr_2048, a PBR set supplied by the owner (2026-12-04), resized to 1024 px | supplied by the owner: **record the source and licence** |
 | swamp.png | coast_sand_rocks_02 (Poly Haven) | CC0 |
 | subterranean.png | rocks_ground_06 (Poly Haven) | CC0 |
 | rock.png | rock_pitted_mossy (Poly Haven) | CC0 |
 | water.png | ganges_river_pebbles (Poly Haven), tinted blue in the material | CC0 |
 | beach.png | coast_land_rocks_01 (Poly Haven) | CC0 |
 
-A picture's `_normal`, `_roughness`, `_ao` and `_height` maps lie beside it (grass, dirt, rough, highlands, forest floor and wasteland so far); the adventure map reads them, the
+A picture's `_normal`, `_roughness`, `_ao` and `_height` maps lie beside it (grass, dirt, rough, highlands, forest floor, wasteland and lava); the adventure map reads them, the
 battlefield only the picture. Pictures in an `adventure/` folder here (none yet) are the adventure map's in place of the shared ones of
 the same name (the battlefield keeps those), with their maps beside them (ADR-240).
 
