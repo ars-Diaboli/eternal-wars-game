@@ -35,6 +35,12 @@ internal sealed class AiContext(GameSession session, AiWeights weights, bool con
     /// <summary>The targets a hero of the player already heads for this turn.</summary>
     public HashSet<MapPosition> Claimed { get; } = [];
 
+    /// <summary>
+    /// The gold each town of the player keeps back for what it saves for, as its last run worked it out (<see cref="TownManager"/>): creatures
+    /// that gold would buy are not bought, so they do not call a hero home (ADR-475).
+    /// </summary>
+    public Dictionary<MapObjectId, int> TownReserves { get; } = [];
+
     /// <summary>Commands the AI issued, and how many of them the game refused (should stay 0).</summary>
     public int Commands { get; private set; }
 

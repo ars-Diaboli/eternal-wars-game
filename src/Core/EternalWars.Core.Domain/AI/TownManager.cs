@@ -39,6 +39,12 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
             var heroless = !_state.HeroesOf(player).Any() && town.Level(BuiltInBuildings.Tavern) > 0;
             if (heroless)
             {
+                // Short of a hero's gold, it sells its stock for it (ADR-475), when the tavern could hire today.
+                if (!_state.HeroLimitReached(player) && _state.HeroAt(town.VisitPosition) is null && TavernRules.Offers(_state, player, town).Count > 0)
+                {
+                    TradeForHero(player);
+                }
+
                 Hire(player, town, reserve: 0);
             }
 
@@ -50,6 +56,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
             }
 
             var reserve = heroless && !_state.HeroesOf(player).Any() ? TavernRules.HeroCost.Gold : Build(player, town);
+            _ai.TownReserves[town.Id] = reserve;
             Hire(player, town, reserve);
             TransformStacks(player, town);
             UpgradeStacks(player, town, reserve);
@@ -160,6 +167,11 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
         IEnumerable<CreatureDefinition> Best(int tier) =>
             lines.Where(l => l.Tier == tier).OrderByDescending(l => (long)l.FightValue * TownRules.WeeklyGrowth(_state, town, l)).ThenBy(l => l.Id);
         bool TierBuilt(int tier) => lines.Any(l => l.Tier == tier && town.DwellingLevel(l.Id) > 0);
+
+        if (town.Level(BuiltInBuildings.Tavern) < 1 && town.Owner is { } owner && !_state.HeroesOf(owner).Any())
+        {
+            yield return (false, BuiltInBuildings.Tavern); // a player with no hero builds where it can hire one first (ADR-475)
+        }
 
         if (town.Level(BuiltInBuildings.Fort) < 1)
         {
@@ -528,7 +540,10 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
         }
     }
 
-    /// <summary>A hero in the town takes the garrison's creatures with it, leaving the weakest stack to hold the town.</summary>
+    /// <summary>
+    /// A hero in the town takes the garrison's creatures with it, leaving the weakest stack to hold the town; or, when it can spare them, the
+    /// weakest stacks that hold the town against the strongest enemy hero in sight (<see cref="ThreatMap.GuardKept"/>, ADR-475).
+    /// </summary>
     public void Consolidate(PlayerId player, Town town)
     {
         if (TownRules.VisitingHero(_state, town) is not { } hero)
@@ -537,7 +552,8 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
         }
 
         var stacks = town.Garrison.Stacks.OrderByDescending(s => _ai.Power(s.Stack)).ToList();
-        for (var i = 0; i < stacks.Count - 1; i++)
+        var taken = stacks.Count - _threats.GuardKept(hero, town.Garrison).Stacks;
+        for (var i = 0; i < taken; i++)
         {
             var (slot, stack) = stacks[i];
             var to = Enumerable.Range(0, Army.SlotCount).FirstOrDefault(s => hero.Army[s]?.Creature == stack.Creature, -1);

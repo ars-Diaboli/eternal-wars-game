@@ -106,6 +106,34 @@ internal sealed class ThreatMap(AiContext ai)
     public bool Holds(long defence, long danger) => danger == 0 || defence >= danger * ai.Weights.SafeShare;
 
     /// <summary>
+    /// What of a town's garrison stays when <paramref name="hero"/> takes the rest along: the weakest stack; or the fewest weakest stacks that
+    /// hold the town against the strongest enemy hero the player sees (<see cref="Holds"/>, walls aside), when the hero still has
+    /// <see cref="AiWeights.GuardSpareTimes"/> that enemy's power with the others (ADR-475). The stacks kept and their army power.
+    /// </summary>
+    public (int Stacks, long Power) GuardKept(Hero hero, Armies.Army garrison)
+    {
+        var powers = garrison.Stacks.Select(s => ai.Power(s.Stack)).OrderBy(p => p).ToList();
+        if (powers.Count == 0)
+        {
+            return (0, 0);
+        }
+
+        var enemy = Threats(hero.Owner).Select(t => t.Power).DefaultIfEmpty(0).Max();
+        var army = ai.ArmyPower(hero.Army) + powers.Sum();
+        long kept = 0;
+        for (var count = 1; count <= powers.Count; count++)
+        {
+            kept += powers[count - 1];
+            if (Holds(kept, enemy))
+            {
+                return army - kept >= enemy * ai.Weights.GuardSpareTimes ? (count, kept) : (1, powers[0]);
+            }
+        }
+
+        return (1, powers[0]);
+    }
+
+    /// <summary>
     /// Whether a hero defending its town should move into the garrison (ADR-112): only a secondary hero while the main hero is out (a garrison hero
     /// never retreats, so the player's last hero does not go in), and only when the hero and the garrison together at least match the danger.
     /// </summary>

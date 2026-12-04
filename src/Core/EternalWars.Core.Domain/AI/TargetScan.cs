@@ -45,6 +45,13 @@ internal sealed class TargetScan(TargetValuer valuer, AiContext ai, Hero hero)
     /// </summary>
     public bool Plausible(long enemy) => enemy == 0 || (!Hero.Army.IsEmpty && Power * 100 >= enemy * Weights.PlausiblePercent);
 
+    /// <summary>
+    /// The share of its army the hero accepts to lose beating an enemy hero of <paramref name="enemy"/> army power (ADR-475): at least
+    /// <see cref="AiWeights.FightLoss"/>, and up to <see cref="AiWeights.HeroTradeShare"/> of the enemy's power, as the enemy loses its whole army.
+    /// </summary>
+    public double HeroFightLoss(long enemy) =>
+        Math.Max(Weights.FightLoss, Math.Min(1, Weights.HeroTradeShare * enemy / Math.Max(1, Power)));
+
     /// <summary>Whether <paramref name="visit"/> is not where the hero stands (a place it is already at is no trip).</summary>
     public bool Away(MapPosition visit) => visit != Hero.Position;
 

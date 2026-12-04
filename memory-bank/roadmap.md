@@ -117,9 +117,11 @@ Content draft: [artifacts.md](../docs/content/artifacts.md).
 - [x] Adventure spells: Town Portal, Dimension Door, Pathfinder's Call, Ashwalk, View Terrain, Grave Whisper, Veil; not the spells that
       only show something (ADR-184)
 - [x] Marketplace use: buys what the building it saves for lacks, sells spare stock when only gold is missing; not map marketplaces (ADR-189)
-- [ ] Balance the AI further over several maps (`sim game --runs`): Two Towns' day-4 rush is gone and its starting armies are even (ADR-184),
-      but the first seat and Haven still win about three games in four there; two equal armies trading empty towns; the larger templates'
-      game length; the AI's hero hiring when it is beaten
+- [x] Balance the AI further over several maps (`sim game --runs`): dear wins over enemy heroes, sorties from a held town, a guard left at
+      home, a townless player's last try, hiring when beaten, troops that call a hero home only when the gold buys them (ADR-475)
+- [ ] What ADR-475 left: the first seat and Haven still win about three games in four on Two Towns (the second mover cannot see the enemy
+      on day 3), Red 9 of 12 on Ember March; a dominant main hero does not chase a weak hero trading its empty towns (`duel` seed 9); the
+      larger templates (`ffa-4`, `ffa-8`, `six-banners`, `deep-roots`) still end no game in 100 days
 
 ### Adventure map objects ✅
 First catalogue (ADR-068), second catalogue (ADR-069, ADR-082, Shrines ADR-120), third catalogue (ADR-077, ADR-079, ADR-080), Pandora's

@@ -14,6 +14,13 @@ namespace EternalWars.Core.Domain.AI;
 internal sealed partial class TownManager
 {
     /// <summary>
+    /// A player with no hero sells what it holds at its marketplace for a hero's price when its gold alone falls short (ADR-475): a hero is
+    /// worth more than any stock, as nothing is taken or retaken without one. True when it can then hire.
+    /// </summary>
+    private bool TradeForHero(PlayerId player) =>
+        TradeFor(player, Towns.TavernRules.HeroCost, ResourceSet.Empty, keepStock: false);
+
+    /// <summary>
     /// The gold that buying what <paramref name="have"/> lacks of <paramref name="cost"/> would take at the player's rate; null when it has no
     /// marketplace town, 0 when nothing but gold is missing.
     /// </summary>
@@ -51,8 +58,9 @@ internal sealed partial class TownManager
 
     /// <summary>
     /// Trades so that <paramref name="cost"/> is affordable now, when it is worth it (the class remarks); true when the player can then pay it.
+    /// Without <paramref name="keepStock"/> it sells what it holds down to nothing (a player with no hero buying one, ADR-475).
     /// </summary>
-    private bool TradeFor(PlayerId player, ResourceSet cost, ResourceSet income)
+    private bool TradeFor(PlayerId player, ResourceSet cost, ResourceSet income, bool keepStock = true)
     {
         var have = _state.GetPlayer(player).Resources;
         if (have.CanAfford(cost) || !MarketplaceRules.CanTrade(_state, player))
@@ -114,7 +122,7 @@ internal sealed partial class TownManager
 
         return _state.GetPlayer(player).Resources.CanAfford(cost);
 
-        int Spare(ResourceType resource) => Math.Max(0, have[resource] - cost[resource] - (MarketplaceRules.IsBasic(resource) ? _weights.KeepBasic : _weights.KeepMagic));
+        int Spare(ResourceType resource) => Math.Max(0, have[resource] - cost[resource] - (!keepStock ? 0 : MarketplaceRules.IsBasic(resource) ? _weights.KeepBasic : _weights.KeepMagic));
         int Rate(ResourceType resource) => Math.Max(1, MarketplaceRules.TownRate(_state, player, resource)!.Value.SellPrice);
     }
 }

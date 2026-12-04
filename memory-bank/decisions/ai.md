@@ -18,6 +18,7 @@
 | [443](#adr-443-code-health-phase-3-one-passability-rule-for-routes-cost-maps-the-threat-map-and-the-explorer-adr-432-adr-436-2026-11-30) | Code health Phase 3: one passability rule for routes, cost maps, the threat map and the explorer (ADR-432, ADR-436, 2026-11-30) | implemented |
 | [449](#adr-449-code-health-phase-4-the-adventure-ai-values-targets-by-kind-one-valuer-each-in-a-table-adr-166-adr-436-adr-443-2026-11-30) | Code health Phase 4: the adventure AI values targets by kind, one valuer each in a table (ADR-166, ADR-436, ADR-443, 2026-11-30) | implemented |
 | [450](#adr-450-code-health-phase-4-the-battle-ais-turn-as-steps-one-turn-for-play-and-look-ahead-spell-facts-on-their-handlers-typed-options-per-spell-kind-adr-219-adr-440-2026-11-30) | Code health Phase 4: the battle AI's turn as steps, one turn for play and look-ahead, spell facts on their handlers, typed options per spell kind (ADR-219, ADR-440, 2026-11-30) | implemented |
+| [475](#adr-475-balancing-the-adventure-ai-over-several-maps-dear-wins-over-enemy-heroes-sorties-a-guard-at-home-hiring-when-beaten-adr-059-adr-184-adr-189-adr-232-2026-12-04) | Balancing the adventure AI over several maps: dear wins over enemy heroes, sorties, a guard at home, hiring when beaten (ADR-059, ADR-184, ADR-189, ADR-232, 2026-12-04) | implemented |
 
 
 ### ADR-059: The adventure AI
@@ -378,3 +379,49 @@ Domain types and `SpellEffect.Options`). No save, map or record change.
   as before.
 - **Left**: a spell effect's facts ask its kind's handler, which throws for a kind number no spell has (the old switch said no); only a
   malformed LAN piece could carry one. The handlers still read the flat properties; they move onto their records when one is touched.
+
+### ADR-475: Balancing the adventure AI over several maps: dear wins over enemy heroes, sorties, a guard at home, hiring when beaten (ADR-059, ADR-184, ADR-189, ADR-232, 2026-12-04)
+**Status**: implemented (2026-12-04). Numbers marked *(proposal)* are the agent's tuning, for play-testing. No rule, save or map format
+changes; no pinned digest changed.
+
+- **A dear win over an enemy hero**: a fight the AI wins every time was taken only at a loss of at most `FightLoss` (half the army), so two
+  near-equal armies never met and took each other's empty towns instead. Against an enemy hero (also one at a town's entrance) the loss may
+  now reach `HeroTradeShare` **0.8** *(proposal)* of the enemy's power over its own (`TargetScan.HeroFightLoss`), never below `FightLoss`:
+  the AI pays up to 0.8 of what the enemy loses.
+- **Sorties**: a hero holding its town (`ThreatMap.Defending`) stayed in it all day. It now leaves only to beat an enemy hero on open ground
+  it reaches today (`TargetValuer.Sortie`): worth more than the town (`DefendTownValue` plus its dwellings), a sure win at the target's
+  loss, and out there it still holds against the other danger. It does not portal home first.
+- **A guard left at home** (`ThreatMap.GuardKept`): a hero taking a town's garrison left only the weakest stack. While an enemy hero is in
+  sight it now leaves the fewest weakest stacks that hold the town against the strongest one (`SafeShare`, walls aside), when what it
+  takes still makes `GuardSpareTimes` **1.5** *(proposal)* times that enemy's power; else the weakest stack, as before.
+- **A townless player** (its days to retake a town run, `Player.TownlessSince`) goes for a town even in reach of a stronger enemy: it is
+  lost anyway without one.
+- **Hiring when beaten**: a player with no hero already hired with all its gold. Short of a hero's 2500 gold it now sells its stock for one
+  (`TownManager.TradeForHero`, the marketplace rule of ADR-189 without the stock kept for buildings), when the tavern could hire today; a
+  town with no tavern builds one first while the player has no hero.
+- **Troops that call a hero home** (`TargetValuer.TownNeed`): it counted every creature on sale, but the town keeps gold back for what it
+  saves for (`AiContext.TownReserves`, each town's reserve from its last run). It now counts what the gold after the reserve buys,
+  highest tier first. On `deep-roots` seed 1 the main hero shuttled for 15 days between a town and a target it never reached; now it
+  crosses the map.
+- **Tools**: `Explain` picks the main hero as the turn does; an unsafe fight shows its estimate (`UNSAFE vs X (won W/R, loss L, max M)`).
+- **Results** (`sim game`, the AI on both sides, the same seeds before and after):
+  - **Two Towns** (12 runs, 80 days): Haven first won 12 of 12 before and after (median day 16 → 19). Swapped (Inferno first): 5 : 6 and
+    one unfinished → 5 : 7. The first seat won 17 of 23 decided games → 17 of 24, Haven 18 of 23 → 19 of 24. Unchanged: the first mover
+    sees the other side first, the second leaves home on day 3 without seeing the enemy and loses its town on day 4. Closing that needs
+    an AI memory of sightings, which breaks "the same state plays the same turn" after a load (ADR-036), so it stays open.
+  - **Ember March** (12 runs, 80 days): Red 8 : 4 → 9 : 3, median day 14 → 15; fights between heroes 20 → 33; games where both sides took
+    a town 2 → 1. Seed 7 (48 days of town trading) now ends on day 15 after four hero fights; seed 4 became the one trading game (67 days,
+    nine hero fights; 33 before).
+  - **Hiring**: in those 36 games a player with a tavern town ended its town turn without a hero 77 times, each time with less than 2500
+    gold after selling its stock (7–2015); never with a hero's gold.
+  - **Generated maps** (100 days, default sizes): `duel` (12 runs) 11 → 9 decided, median day 42 → 40, hero fights 87 → 112. `2v2` (6) 3
+    → 4 decided; `three-crowns` (6) 1 → 3 (days 97–101); `ffa-4` (6), `ffa-8` (4), `six-banners` (4), `deep-roots` (4) none decided
+    before or after; players left at day 100: `ffa-4` 18 → 17 of 24, `ffa-8` 27 → 26 of 32, `six-banners` 14 → 14 of 24, `deep-roots`
+    14 → 14 of 16.
+- **Tests**: `AdventureAiBalanceTests` (the dear win with and without the trade share, the sortie with and without a weak hero near, the
+  townless player, the guard left with a strong and a weak hero, the stock sold for a hero with and without a marketplace, the tavern
+  built first); `AdventureAiPartsTests` pins the two new weights.
+- **Left open**: the first seat's and Haven's edge on Two Towns; Red's on Ember March; the large templates still rarely end in 100 days,
+  as each player's main hero clears its own region first and meets the others late; a dominant main hero does not chase a fast weak
+  hero trading its empty towns (`duel` seed 9: 590 000 power against 15 000 from day 80 to 100), as the hero's targets are weighed by
+  value for the distance and the raider is always more than a day away.
