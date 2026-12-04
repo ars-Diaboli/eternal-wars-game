@@ -490,7 +490,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       opening on a LAN client, the host telling of the other's battles
 
 ## Phase 6: Story campaign
-- [ ] Prologue / tutorial: one small map, Haven against neutrals and a Necropolis vanguard, hints through the map events, a "Hints" setting; playable from the main menu as "Prologue" (ADR-116, ADR-118)
+- [x] Prologue / tutorial: one small map, Haven against neutrals and a Necropolis vanguard, hints through the map events, a "Hints" setting; playable from the main menu as "Prologue" (ADR-116, ADR-118): Border Watch's first map, its lessons as hint messages (map format v47), "Hints" in the settings (ADR-474)
 - [x] Scenario chaining and hero carry-over (ADR-241): campaigns of maps won one after another, carried heroes and campaign variables, campaign
       files, saves that go on with their campaign, the sample campaign Border Watch
 - [x] Dialogue and campaign triggers (ADR-242): dialogues, ending the game from an event, captured and battle events (map format v42)

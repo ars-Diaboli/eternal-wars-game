@@ -39,12 +39,17 @@ public class CampaignTests
         }
     }
 
-    /// <summary>The map's events replaced by one that ends the game on Blue's first turn, after setting the scouts variable to 1.</summary>
+    /// <summary>
+    /// The map's events replaced by one that ends the game on Blue's first turn, after setting the scouts variable to 1 when the map declares it
+    /// (the prologue does not).
+    /// </summary>
     private static void EndsAtOnce(GameState state, bool won) => state.Setup.SetMapEvents(state.MapEvents.Set with
     {
         Cells = [],
         Events = [new MapEventDefinition("end", MapEventKind.Player, [new IfAction(new PlayerIsCondition(0),
-            [new SetVariableAction(BorderWatchCampaign.Scouts, VariableOp.Set, new NumberExpr(1)), new EndGameAction(won)])])],
+            state.MapEvents.Set.Variables.ContainsKey(BorderWatchCampaign.Scouts)
+                ? [new SetVariableAction(BorderWatchCampaign.Scouts, VariableOp.Set, new NumberExpr(1)), new EndGameAction(won)]
+                : [new EndGameAction(won)])])],
     });
 
     private static CarriedHero Veteran(IReadOnlyList<CarriedStack>? army = null) => new(Maren, "Maren the Bold")
@@ -120,21 +125,16 @@ public class CampaignTests
     [Fact]
     public void AWonMap_CarriesTheNamedHeroes_ThenTheStrongest_TheKeptVariables_AndItsDays()
     {
-        var session = Play(BorderWatchCampaign.GreyFord, CampaignRules.Options(CampaignRules.Start(Difficulty.Hard) with
-        {
-            Variables = new Dictionary<string, int> { ["earlier"] = 3 },
-        }, seed: 7), s => EndsAtOnce(s, won: true));
+        var atTheFord = CampaignRules.Start(Difficulty.Hard) with { Map = 1, Variables = new Dictionary<string, int> { ["earlier"] = 3 }, Days = [12] };
+        var session = Play(BorderWatchCampaign.GreyFord, CampaignRules.Options(atTheFord, seed: 7), s => EndsAtOnce(s, won: true));
         Assert.Equal([Blue], session.State.Outcome!.Winners);
 
-        var next = CampaignRules.Finish(BorderWatchCampaign.Campaign, CampaignRules.Start(Difficulty.Hard) with
-        {
-            Variables = new Dictionary<string, int> { ["earlier"] = 3 },
-        }, session.State)!;
+        var next = CampaignRules.Finish(BorderWatchCampaign.Campaign, atTheFord, session.State)!;
 
-        Assert.Equal(1, next.Map);
+        Assert.Equal(2, next.Map);
         Assert.Equal(Difficulty.Hard, next.Difficulty);
         Assert.Equal(new Dictionary<string, int> { ["earlier"] = 3, [BorderWatchCampaign.Scouts] = 1 }, next.Variables);
-        Assert.Equal([1], next.Days);
+        Assert.Equal([12, 1], next.Days);
         var maren = Assert.Single(next.Heroes);
         Assert.Equal(Maren, maren.Hero);
         Assert.Equal(24, maren.Army!.Single(s => s.Slot == 0).Count); // the Ashen Gate keeps the army
@@ -187,10 +187,15 @@ public class CampaignTests
     {
         var campaign = BorderWatchCampaign.Campaign;
         var progress = CampaignRules.Start(Difficulty.Normal);
-        var first = Play(campaign.Maps[0].Map, CampaignRules.Options(progress, seed: 3), s => EndsAtOnce(s, won: true));
+        var prologue = Play(campaign.Maps[0].Map, CampaignRules.Options(progress, seed: 2), s => EndsAtOnce(s, won: true));
+        progress = CampaignRules.Finish(campaign, progress, prologue.State)!;
+        Assert.Equal(Maren, Assert.Single(progress.Heroes).Hero); // the prologue's Maren rides on to the ford
+
+        var first = Play(campaign.Maps[1].Map, CampaignRules.Options(progress, seed: 3), s => EndsAtOnce(s, won: true));
+        Assert.Equal(Maren, first.State.GetHero(new HeroId(1)).Definition);
         progress = CampaignRules.Finish(campaign, progress, first.State)!;
 
-        var second = Play(campaign.Maps[1].Map, CampaignRules.Options(progress, seed: 4));
+        var second = Play(campaign.Maps[2].Map, CampaignRules.Options(progress, seed: 4));
         Assert.Equal(1, second.State.MapEvents.Variable(BorderWatchCampaign.Scouts));
         Assert.Equal(Maren, second.State.GetHero(new HeroId(1)).Definition);
         Read(second); // the arrival, then the scouts at the camp

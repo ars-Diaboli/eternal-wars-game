@@ -327,10 +327,17 @@ $scenarios = @(
     # save, New game when not. The only game scenario without --new-game.
     @{ Name = 'game-main-menu'; App = 'EternalWars.Game'; Frames = 69; MainMenu = $true
        Input = '3:press:Leaderboard;12:key:Escape;18:press:Watch a replay;25:click:@Saves;31:key:Escape;37:press:New game;47:key:Enter' },
-    # A campaign (ADR-241, ADR-242): Campaign in the main menu, Border Watch at Normal, the first map's intro, then its briefing dialogue line by
-    # line (Next, OK) and the end of Blue's first turn.
-    @{ Name = 'game-campaign'; App = 'EternalWars.Game'; Frames = 75; MainMenu = $true
-       Input = '3:press:Campaign;10:press:Start;17:press:Start the map;40:press:Next;47:press:OK;55:press:End turn;59:key:Enter' },
+    # A campaign (ADR-241, ADR-242): Campaign in the main menu, Border Watch at Normal, the first map's intro (the prologue, ADR-474), then its
+    # story line by line (Next, OK), its three day-1 hints (OK) and the end of Blue's first turn.
+    @{ Name = 'game-campaign'; App = 'EternalWars.Game'; Frames = 95; MainMenu = $true
+       Input = '3:press:Campaign;10:press:Start;17:press:Start the map;40:press:Next;47:press:OK;53:press:OK;59:press:OK;65:press:OK;73:press:End turn;77:key:Enter' },
+    # The prologue (ADR-474): Prologue in the main menu, its intro, the story (Next, OK) and the three day-1 hints (OK), then Maren two steps east
+    # onto the road's first hint cell: the hint on piles and mines is shown.
+    @{ Name = 'game-prologue'; App = 'EternalWars.Game'; Frames = 85; MainMenu = $true
+       Input = '3:press:Prologue;10:press:Start the map;30:press:Next;36:press:OK;42:press:OK;48:press:OK;54:press:OK;60:key:Right;68:key:Right' },
+    # The prologue with the hints turned off in the settings (ADR-474): the story is shown, no hint; the same two steps east show none.
+    @{ Name = 'game-prologue-no-hints'; App = 'EternalWars.Game'; Frames = 70; MainMenu = $true; Settings = '{ "interface": { "hints": false } }'
+       Input = '3:press:Prologue;10:press:Start the map;30:press:Next;36:press:OK;44:key:Right;52:key:Right' },
     # The viewer on a recorded computer game (the sim's demo record, 4 days): pause at once, Fast, next day three times (day 4), next turn (Red's,
     # with the battle against the wolves), Normal, play: Red walks, the computer's battle plays move by move; skip to its result, which closes
     # by itself, then the replay plays to its end.

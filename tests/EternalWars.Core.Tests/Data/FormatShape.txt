@@ -1,4 +1,4 @@
-# Map files (*.ewmap.json), format v46
+# Map files (*.ewmap.json), format v47
 object AllCondition
   conditions: IReadOnlyList<EventCondition>
 object AllyCondition
@@ -437,6 +437,7 @@ object MarketplaceDocument
   x: Int32 (required)
   y: Int32 (required)
 object MessageAction
+  hint: Boolean
   rewards: IReadOnlyList<EventAction>
   text: String
 object MineDocument
@@ -1561,6 +1562,7 @@ object MarketplaceDocument
   x: Int32 (required)
   y: Int32 (required)
 object MessageAction
+  hint: Boolean
   rewards: IReadOnlyList<EventAction>
   text: String
 object MineDocument

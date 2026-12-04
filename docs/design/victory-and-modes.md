@@ -66,8 +66,12 @@ In priority order:
    spells, war machines; armies and artifacts as the map chooses): each becomes the person's hero of the same roster hero, else a hero
    placeholder; one without a place waits for a later map. The [map events](adventure-map.md#pandoras-box-and-map-events)' kept variables
    carry on, dialogues tell the story and an event can end the map (ADR-242). Campaign files (`*.ewcampaign.json`) name map files beside
-   them; the game ships the sample campaign Border Watch. A save of a campaign map goes on with its campaign. The prologue map comes later
-   (ADR-118, CAMP-1).
+   them; the game ships the sample campaign Border Watch. A save of a campaign map goes on with its campaign, at the map it is of even when the
+   campaign's maps moved.
+4. **Prologue** (CAMP-1, ADR-118, ADR-474), the tutorial: Border Watch's first map, also started from the main menu's "Prologue" (at Easy).
+   One small map of about two weeks, Haven (Maren Holt) against neutral monsters on the border road, then a computer-held Necropolis town
+   with a small hero; taking it wins, and Maren rides on into the Grey Ford. Its lessons are map event hints (moving and ending the day, the
+   town, piles and mines, monsters and battle, experience, the new week, taking a town), which the "Hints" setting turns off.
 - **Arena** (ADR-097, ADR-100, ADR-158), as in HotA; the map's "Arena" switch (map format v38) turns it on:
   - **Day 1 is preparation**: heroes have nearly unlimited movement (1 000 000 points) and towns build any number of buildings, with the
     usual starting resources (the difficulty's, or the map's own). The map's victory and defeat conditions, the last team standing and the

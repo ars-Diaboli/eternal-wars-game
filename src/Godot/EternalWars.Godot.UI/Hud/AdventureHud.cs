@@ -282,7 +282,7 @@ public partial class AdventureHud : CanvasLayer
             _decisions.UseOpaqueBackground();
             popUps.AddChild(_decisions);
             _decisions.VisibilityChanged += RefreshDim;
-            _decisions.Bind(_session, _context.PlaysHere);
+            _decisions.Bind(_session, _context.PlaysHere, () => _context.ShowHints);
         }
 
         var notice = new NoticePanel();

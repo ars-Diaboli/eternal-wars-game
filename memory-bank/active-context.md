@@ -9,6 +9,10 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The prologue (ADR-474, 2026-12-04): Border Watch's first map, "Prologue: The Border Road" (36 × 22, Greywatch against the Hollow Keep, wolves and
+  bandits on the road), also the main menu's "Prologue" at Easy; its lessons are map event messages marked `hint` (map format v47), which the
+  new "Hints" setting (F10, Settings; on by default) answers unseen when off; the Grey Ford carries Maren in; a Border Watch save from
+  before goes on at its map (`CampaignRules.Realign`). Smoke `game-prologue`, `game-prologue-no-hints`; `game-campaign` opens on it.
 - The owner's v2 terrain textures in (ADR-473, 2026-12-03): every terrain's picture, normal, roughness, occlusion and height (lava's
   glow too) from the owner's sets (lava the folded-lava set of 2026-12-04), the final terrain pictures in place of the ones generated
   meanwhile on `main`, downsized to 1024 px, on the adventure map and the battlefield alike (the battlefield now reads the
@@ -741,7 +745,7 @@ Detail: [roadmap.md](roadmap.md).
 
 ## Next
 1. A person's full game on Ember March (the Phase 3 exit's last check).
-2. The prologue map (CAMP-1), as the first map of a campaign; Border Watch's story is a placeholder.
+2. A person's play of the prologue (ADR-474): whether its lessons are enough and its numbers right; Border Watch's story is a placeholder.
 3. The remaining Phase 5 items in [roadmap.md](roadmap.md) ("Presentation and UI", "Adventure HUD redesign", "Town screen overhaul", "Editor overhaul",
    "Platform and art", "Roster"); the town screen overhaul starts with the owner's answers (TOWN-14 … TOWN-23); the editor
    overhaul is closed (the plan's "After the close" list done, ADR-288), with the first-use test with a person and the owner's look

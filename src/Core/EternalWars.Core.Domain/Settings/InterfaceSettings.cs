@@ -13,8 +13,9 @@ namespace EternalWars.Core.Domain.Settings;
 /// over the battlefield and <see cref="BattleReach"/> lights the cells the active stack can reach (ADR-314; both on by default): the combat
 /// settings, beside the battle's animation speed (<see cref="SpeedSettings.Battle"/>). <see cref="Icons"/> and <see cref="Cursors"/> are the
 /// look of the icons drawn both ways and of the cursors (ADR-421; aluminium by default). <see cref="GroundClutter"/> scatters grass tufts,
-/// pebbles, flowers, reeds and bones over the map's open ground (ADR-425; on by default), a graphics setting. Kept per computer in the
-/// settings file, like <see cref="SpeedSettings"/>; it changes no rule.
+/// pebbles, flowers, reeds and bones over the map's open ground (ADR-425; on by default), a graphics setting. <see cref="Hints"/> shows the
+/// map events' hints, the prologue's lessons (ADR-474; on by default); off, the game answers them unseen. Kept per computer in the settings
+/// file, like <see cref="SpeedSettings"/>; it changes no rule.
 /// </summary>
 public sealed record InterfaceSettings(
     bool DetailedTooltips = false,
@@ -30,7 +31,8 @@ public sealed record InterfaceSettings(
     bool BattleReach = true,
     IconStyle Icons = IconStyle.Aluminium,
     IconStyle Cursors = IconStyle.Aluminium,
-    bool GroundClutter = true)
+    bool GroundClutter = true,
+    bool Hints = true)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;

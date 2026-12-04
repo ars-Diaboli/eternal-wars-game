@@ -54,6 +54,27 @@ public static class CampaignRules
         };
     }
 
+    /// <summary>
+    /// The progress of a saved campaign map named <paramref name="map"/>: as it is, unless the campaign's maps moved since the save (ADR-474: a
+    /// map put before it) and exactly one of them is named so; then at that map, a day of 0 for each map put before it.
+    /// </summary>
+    public static CampaignProgress Realign(Campaign campaign, CampaignProgress progress, string map)
+    {
+        if (progress.Map < campaign.Maps.Count && campaign.Maps[progress.Map].Map == map)
+        {
+            return progress;
+        }
+
+        var named = campaign.Maps.Select((m, i) => (m.Map, Index: i)).Where(m => m.Map == map).ToList();
+        if (named.Count != 1)
+        {
+            return progress;
+        }
+
+        var at = named[0].Index;
+        return progress with { Map = at, Days = [.. Enumerable.Repeat(0, Math.Max(0, at - progress.Days.Count)), .. progress.Days.Take(at)] };
+    }
+
     /// <summary>The heroes the next map takes in, in its order: the named ones the player has, then the strongest others.</summary>
     private static IReadOnlyList<CarriedHero> Carried(CampaignMap next, GameState state, Player player)
     {

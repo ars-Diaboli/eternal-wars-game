@@ -278,7 +278,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         SavedGameStart.GoOn(session, seats.Where(s => s.Kind == LanSeatKind.Computer).Select(s => s.Id), lan: lobby is not null);
 
         parts.Generated = record.Generated;
-        parts.Campaign = lobby is null ? CampaignComposer.ResumeCampaign(record.Campaign) : null; // a campaign map goes on with its campaign (ADR-241)
+        parts.Campaign = lobby is null ? CampaignComposer.ResumeCampaign(record.Campaign, record.Map.Name) : null; // a campaign map goes on with its campaign (ADR-241)
         network.HostLobbyGame(session, lobby);
         flow.BeginGame(session, record.Map, resume: true);
         parts.Status.Text = note.Length > 0 ? $"{note} {SaveSlotText.Loaded(path, record)}" : SaveSlotText.Loaded(path, record);

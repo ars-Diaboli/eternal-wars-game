@@ -128,6 +128,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
             context.FogLook = settings.Fog;
             context.ShowGrid = settings.ShowGrid;
             context.GroundClutter = settings.GroundClutter;
+            context.ShowHints = settings.Hints;
         }
 
         if (GodotObject.IsInstanceValid(parts.Battle))

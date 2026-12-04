@@ -25,6 +25,7 @@ internal sealed class WorldComposer(GameParts parts)
         parts.Context = new MapViewContext(state, parts.Session.Events, parts.Playing ? director.Viewer() : parts.Replay!.Viewer(state))
         {
             FogLook = interfaceSettings.Fog, ShowGrid = interfaceSettings.ShowGrid, GroundClutter = interfaceSettings.GroundClutter,
+            ShowHints = interfaceSettings.Hints,
             PlaysElsewhere = director.PlaysElsewhere,
         };
 
@@ -49,9 +50,10 @@ internal sealed class WorldComposer(GameParts parts)
         var events = parts.Session.Events;
         game.SubscribeWhileInTree<DecisionRequested>(events, e =>
         {
-            if (parts.Session.InShownTurn)
+            // Not another person's question of a simultaneous day (ADR-366), nor a hint the card answers unseen (ADR-474).
+            if (parts.Session.InShownTurn && !(e.Decision is MapEventDecision { Hint: true } && !parts.Context.ShowHints))
             {
-                FocusOnEventPlace(e.Decision); // not another person's question of a simultaneous day (ADR-366)
+                FocusOnEventPlace(e.Decision);
             }
         });
         parts.Context.HeroStepShown += FollowStep;

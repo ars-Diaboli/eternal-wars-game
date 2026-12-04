@@ -47,6 +47,13 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
         };
     }
 
+    /// <summary>The main menu's "Prologue" (ADR-118, ADR-474): Border Watch from its first map, the tutorial, at Easy.</summary>
+    public void StartPrologue()
+    {
+        parts.Campaign = new ActiveCampaign(BuiltInCampaign + BorderWatchCampaign.Name, BorderWatchCampaign.Campaign, CampaignRules.Start(Difficulty.Easy));
+        ShowCampaignIntro();
+    }
+
     /// <summary>The next map's title and intro; going on starts it.</summary>
     public void ShowCampaignIntro(string? problem = null)
     {
@@ -65,8 +72,11 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
         story.MainMenuRequested += LeaveCampaign;
     }
 
-    /// <summary>The campaign a loaded save is a map of, when it can still be found; null for a single game or a campaign file that is gone.</summary>
-    public static ActiveCampaign? ResumeCampaign(CampaignRecord? record)
+    /// <summary>
+    /// The campaign a loaded save of the map named <paramref name="map"/> is a map of, when it can still be found; null for a single game or a
+    /// campaign file that is gone. A save of the shipped campaign from before its maps moved goes on at its map (ADR-474).
+    /// </summary>
+    public static ActiveCampaign? ResumeCampaign(CampaignRecord? record, string map)
     {
         if (record is null)
         {
@@ -75,7 +85,7 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
 
         if (record.Source == BuiltInCampaign + BorderWatchCampaign.Name)
         {
-            return new ActiveCampaign(record.Source, BorderWatchCampaign.Campaign, record.Progress);
+            return new ActiveCampaign(record.Source, BorderWatchCampaign.Campaign, CampaignRules.Realign(BorderWatchCampaign.Campaign, record.Progress, map));
         }
 
         try

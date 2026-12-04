@@ -13,12 +13,13 @@ using EternalWars.Core.Domain.Towns;
 namespace EternalWars.Core.Domain.Scenarios;
 
 /// <summary>
-/// The shipped sample campaign (ADR-241, ADR-242; placeholder lore): <b>Border Watch</b>, two small maps for one person, Haven (Blue) against a
-/// Necropolis vanguard (Red, the computer). Maren Holt holds the Grey Ford, may tend wounded scouts (the kept variable <c>scouts</c>) and takes
-/// the undead outpost; she is carried into the Ashen Gate, where the scouts she saved bring archers and taking the gate wins the campaign. Each map
-/// also plays on its own (its hero placeholder is then a random Haven hero).
+/// The shipped sample campaign (ADR-241, ADR-242, ADR-474; placeholder lore): <b>Border Watch</b>, three small maps for one person, Haven (Blue)
+/// against a Necropolis vanguard (Red, the computer). The prologue teaches the game on the border road; Maren Holt is carried into the Grey Ford,
+/// holds it, may tend wounded scouts (the kept variable <c>scouts</c>) and takes the undead outpost; she is carried into the Ashen Gate, where the
+/// scouts she saved bring archers and taking the gate wins the campaign. Each map also plays on its own (its hero placeholder is then a random
+/// Haven hero).
 /// </summary>
-public static class BorderWatchCampaign
+public static partial class BorderWatchCampaign
 {
     public const string Name = "Border Watch";
 
@@ -34,12 +35,18 @@ public static class BorderWatchCampaign
 
     public static Campaign Campaign { get; } = new(
         Name,
-        "A sample campaign of two maps: hold the Grey Ford against the Ashen Court's vanguard, then carry the fight to the Ashen Gate. Placeholder story.",
+        "A sample campaign of three maps: learn the border road in the prologue, hold the Grey Ford against the Ashen Court's vanguard, then carry the fight to the Ashen Gate. Placeholder story.",
         [
+            new CampaignMap(Prologue, "Prologue: The Border Road")
+            {
+                Intro = "Greywatch keeps Haven's eastern border. Maren Holt, newly made its captain, rides out to learn the border road, and to see what the dead have raised beyond the river.",
+                Outro = "The Hollow Keep is taken. But the riders bring worse news: the Ashen Court's vanguard is gathering at the Grey Ford.",
+            },
             new CampaignMap(GreyFord, "The Grey Ford")
             {
                 Intro = "The Ashen Court stirs beyond the Grey Ford. Haven sends Maren Holt to hold the crossing and burn the outpost the dead have raised on our side of the river.",
                 Outro = "The outpost burns. Beyond the river the road climbs towards the Ashen Gate, where the vanguard gathers.",
+                CarryHeroes = [Maren],
             },
             new CampaignMap(AshenGate, "The Ashen Gate")
             {
@@ -51,11 +58,12 @@ public static class BorderWatchCampaign
         ]);
 
     /// <summary>The campaign's maps by name (<see cref="CampaignMap.Map"/>).</summary>
-    public static IReadOnlyList<string> Maps { get; } = [GreyFord, AshenGate];
+    public static IReadOnlyList<string> Maps { get; } = [Prologue, GreyFord, AshenGate];
 
     /// <summary>The map of that name.</summary>
     public static GameState CreateMap(string map, ContentCatalogs? content = null) => map switch
     {
+        Prologue => CreatePrologue(content ?? ContentCatalogs.Default),
         GreyFord => CreateGreyFord(content ?? ContentCatalogs.Default),
         AshenGate => CreateAshenGate(content ?? ContentCatalogs.Default),
         _ => throw new ArgumentOutOfRangeException(nameof(map), map, "No such map in Border Watch."),

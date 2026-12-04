@@ -1,5 +1,5 @@
 {
-  "formatVersion": 46,
+  "formatVersion": 47,
   "name": "Format sample",
   "description": "One object of every kind, for the format tests.",
   "width": 64,
@@ -746,6 +746,12 @@
         "name": "taken",
         "kind": "Captured",
         "actions": [
+          {
+            "type": "message",
+            "text": "Hold the town.",
+            "rewards": [],
+            "hint": true
+          },
           {
             "type": "dialogue",
             "lines": [

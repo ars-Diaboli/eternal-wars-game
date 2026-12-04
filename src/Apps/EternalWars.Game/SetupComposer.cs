@@ -30,6 +30,7 @@ internal sealed class SetupComposer(
         menu.LoadRequested += parts.Menu.Open;
         menu.MultiplayerRequested += flow.ShowMultiplayer;
         menu.CampaignRequested += campaigns.ShowCampaigns;
+        menu.PrologueRequested += campaigns.StartPrologue;
         menu.WatchRequested += replays.ShowReplays;
         menu.LeaderboardRequested += ShowLeaderboard;
         menu.QuitRequested += () => parts.Root.GetTree().Quit();

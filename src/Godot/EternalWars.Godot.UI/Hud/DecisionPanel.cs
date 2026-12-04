@@ -41,6 +41,7 @@ public partial class DecisionPanel : PanelContainer
     private GameSession _session = null!;
     private object? _shownDecision; // the question the panel was last refreshed with
     private Func<Core.Domain.Common.PlayerId, bool> _playsHere = null!;
+    private Func<bool> _showHints = () => true;
     private DecisionCard _card = null!;
 
     /// <summary>The builder of each kind of question (ADR-453).</summary>
@@ -48,12 +49,14 @@ public partial class DecisionPanel : PanelContainer
 
     /// <summary>
     /// <paramref name="playsHere"/> says whose questions are asked at this screen (ADR-192): every human's by default; a battle's stays shown, its
-    /// buttons are the battle's own.
+    /// buttons are the battle's own. <paramref name="showHints"/> says whether a map event's hint is shown (ADR-474); not, the card answers it
+    /// unseen.
     /// </summary>
-    public void Bind(GameSession session, Func<Core.Domain.Common.PlayerId, bool>? playsHere = null)
+    public void Bind(GameSession session, Func<Core.Domain.Common.PlayerId, bool>? playsHere = null, Func<bool>? showHints = null)
     {
         _session = session;
         _playsHere = playsHere ?? (player => session.State.GetPlayer(player).IsHuman);
+        _showHints = showHints ?? (() => true);
         _card = new DecisionCard(session, _prompt, _buttons, Answer, () => Visible = false);
         _builders = DecisionBuilders.Create(_playsHere, session);
         var box = new VBoxContainer();
@@ -106,6 +109,13 @@ public partial class DecisionPanel : PanelContainer
         }
 
         _shownDecision = _session.State.PendingDecision;
+        if (_shownDecision is MapEventDecision { Hint: true } && !_showHints() && _playsHere(_session.State.CurrentPlayer.Id))
+        {
+            Visible = false;
+            Answer(new AnswerMapEventCommand(_session.State.CurrentPlayer.Id, 0)); // the hints are off: read unseen (ADR-474)
+            return;
+        }
+
         _buttons.ClearChildren(detach: true);
         _list.ClearChildren(detach: true);
         _card.Closer = null;

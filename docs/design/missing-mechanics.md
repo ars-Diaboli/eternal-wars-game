@@ -69,7 +69,7 @@ A planning list (ADR-116), not a plan; updated 2026-11-04. Rows leave when built
 | Mechanic | From | Status | Notes |
 |---|---|---|---|
 | Campaigns with cutscenes and carried-over heroes | HoMM3, HoMM5 | Partly | chained maps, carried heroes and variables, dialogues (ADR-241, ADR-242); no cutscenes |
-| Tutorial | HoMM5 | Planned | The prologue (CAMP-1, ADR-118) |
+| Tutorial | HoMM5 | Partly | The prologue, Border Watch's first map, with hints a setting turns off (CAMP-1, ADR-118, ADR-474); no scripted camera or highlights |
 | AI difficulty levels (how well it plays) | HoMM3, HoMM5 | Missing | The difficulty sets resources and the score only (ADR-063, ADR-225) |
 | Duel mode / arena | HoMM5, HotA | Planned | Before 1.0 (ADR-097, ADR-100) |
 | Online lobby | HotA, HoMM5 | Planned | LAN before 1.0 (ADR-098); online later |

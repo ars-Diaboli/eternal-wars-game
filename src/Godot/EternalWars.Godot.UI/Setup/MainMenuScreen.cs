@@ -30,6 +30,9 @@ public partial class MainMenuScreen : PanelContainer
     /// <summary>"Campaign": the campaigns to play (ADR-241).</summary>
     public event Action? CampaignRequested;
 
+    /// <summary>The prologue, the game's tutorial (ADR-474).</summary>
+    public event Action? PrologueRequested;
+
     /// <summary>"Watch a replay": the replay viewer's list of replays and saves (ADR-164).</summary>
     public event Action? WatchRequested;
 
@@ -52,6 +55,7 @@ public partial class MainMenuScreen : PanelContainer
         rows.AddChild(Item(_newGame, () => NewGameRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = "Load" }, () => LoadRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = "Multiplayer", TooltipText = "Host a game on this network, or join one" }, () => MultiplayerRequested?.Invoke()));
+        rows.AddChild(Item(new Button { Text = "Prologue", TooltipText = "Learn the game on a small map, with hints; the first map of Border Watch" }, () => PrologueRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = "Campaign", TooltipText = "Maps played one after another, heroes carried from one to the next" }, () => CampaignRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = "Watch a replay", TooltipText = "Play back a saved replay or a save, on the map and in battles" }, () => WatchRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = "Leaderboard" }, () => LeaderboardRequested?.Invoke()));

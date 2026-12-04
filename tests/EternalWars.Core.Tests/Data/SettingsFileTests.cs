@@ -46,6 +46,24 @@ public class SettingsFileTests
     }
 
     [Fact]
+    public void TheHints_AreKeptWithTheInterfaceSettings_AndOnWhenTheFileHasNone()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);
+        try
+        {
+            SettingsFile.Save(path, SpeedSettings.Default, new InterfaceSettings(Hints: false));
+
+            Assert.False(SettingsFile.LoadInterface(path).Hints);
+            Assert.True(InterfaceSettings.Default.Hints);
+            Assert.True(SettingsFile.ReadInterface("{\"interface\": {\"showGrid\": true}}").Hints); // a file from before ADR-474
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+    }
+
+    [Fact]
     public void TheGrid_IsKeptWithTheInterfaceSettings_AndOffWhenTheFileHasNone()
     {
         var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);

@@ -30,6 +30,7 @@
 | [234](#adr-234-replays-measured-the-viewers-forward-jumps-play-on-unheard-instead-of-a-state-snapshot-adr-058-adr-164-2026-11-19) | Replays measured; the viewer's forward jumps play on unheard instead of a state snapshot (ADR-058, ADR-164, 2026-11-19) | implemented |
 | [241](#adr-241-campaigns-maps-played-one-after-another-heroes-and-campaign-variables-carried-the-sample-campaign-border-watch-flow-1-adr-131-adr-126-2026-11-19) | Campaigns: maps played one after another, heroes and campaign variables carried, the sample campaign Border Watch (FLOW-1, ADR-131, ADR-126, 2026-11-19) | implemented |
 | [366](#adr-366-tournament-mode-two-players-build-up-apart-then-one-battle-decides-owner-adr-097-adr-158-adr-197-2026-11-27) | Tournament mode: two players build up apart, then one battle decides (owner, ADR-097, ADR-158, ADR-197, 2026-11-27) | accepted |
+| [474](#adr-474-the-prologue-border-watchs-first-map-and-the-tutorial-its-lessons-as-map-event-hints-a-setting-turns-off-map-format-v47-camp-1-adr-118-adr-241-adr-242-2026-12-04) | The prologue: Border Watch's first map and the tutorial, its lessons as map event hints a setting turns off, map format v47 (CAMP-1, ADR-118, ADR-241, ADR-242, 2026-12-04) | implemented |
 
 
 ### ADR-057: Victory and defeat
@@ -717,3 +718,38 @@ roadmap's "Tournament mode" section tracks it. The owner answered TRN-1 to TRN-9
     player who never saw the other champion. A champion from a garrison has come out of its town by then; the town stays unseen.
   - Over the LAN nothing tells a tournament player of the other's battles. The end of the other's day is the only news: on every day
     played at once the host's chat says "Red has ended the day." while others still play it.
+
+### ADR-474: The prologue: Border Watch's first map and the tutorial, its lessons as map event hints a setting turns off, map format v47 (CAMP-1, ADR-118, ADR-241, ADR-242, 2026-12-04)
+**Status**: implemented (2026-12-04). Builds CAMP-1 as ADR-118 answered it. Map format v47 (a message's `hint`; older maps load as they
+are, no upgrade step). Points marked *(choice)* are the agent's and stand unless the owner changes them.
+
+- **Where it lives**: Border Watch's first map, "Prologue: The Border Road" (`BorderWatchCampaign.Prologue`), before the Grey Ford, which now
+  carries Maren in (`CarryHeroes`, its own army as before). The main menu's **Prologue** starts Border Watch at that map, at **Easy**
+  *(choice: the tutorial for a new player; the Campaign screen still offers every difficulty)*; winning it offers "Next map" as any
+  campaign map. *(choice: inside the shipped campaign rather than a campaign of its own, so the tutorial leads into the story, as ADR-118 (a)
+  asks: "the campaign's first mission".)*
+- **The map** (36 × 22, one level, about two weeks): Greywatch (Haven, Blue, a person) in the north-west; Maren Holt (14 Pikemen, 6 Archers)
+  on the border road east: piles, a sawmill and an ore mine, 8 Timber Wolves on the road, a treasure chest, 8 Bandits holding the ford of a
+  river; beyond it ash ground and the Hollow Keep (Necropolis, Red, the computer; 10 Skeletons and 3 Ghouls) with Vexa (8 Skeletons, 2
+  Ghouls). Both towns have their tier-1 dwellings with a week's creatures. Taking the keep wins (a captured event: a dialogue, then the end of
+  the game). *(choice: the numbers, for play-testing.)* The AI playing both sides takes the keep by day 28 on seeds 1 and 2.
+- **The lessons**: map event messages marked **hint** (`MessageAction.Hint`): on day 1, how to move and how to end the day, then the town
+  (building and hiring); on the road, piles and mines, then monsters and battle (cells before the sawmill and before the wolves); after the
+  first won battle, experience and levels; on day 8, the week's growth; past the ford, taking an enemy town. The story is dialogues (always
+  shown). Hint cells run only for a person and are removed once read.
+- **Hints off** (ADR-118 (b)): an interface setting, `InterfaceSettings.Hints` (on by default; "Hints" in the F10 menu's "Settings" tab, kept
+  in `settings.json`), not a game option: it changes no rule. A hint asks the person as any message does, with `MapEventDecision.Hint` set;
+  the question card answers it at once, unseen, when the hints are off, and the camera does not move to it. So the game, its record and a
+  replay are the same either way, and a LAN client follows its own setting. *(choice: the front-end skips it, rather than a condition the
+  map tests, so the setting can change mid-game and any map's author can mark hints.)*
+- **Map format v47**: a message's `hint` (true or false), edited as the node's text in the editor's Events tab; the tree's line reads
+  "Hint:" for one. The v46 sample became v47 with a hint.
+- **Saves of Border Watch from before** (its maps moved one on): `CampaignRules.Realign` puts a loaded save's progress at the map it is of,
+  by name, with a day of 0 for each map put before it, when the campaign's map at the saved index has another name.
+- **Tests**: `PrologueTests` (the map validates and passes the event checks, its hints keep their mark through the map format, day 1 tells
+  the story then three hints, a hint and a plain message ask with and without the mark, the AI takes the keep within four weeks, an old save
+  realigns), `CampaignTests` (the three maps played through: Maren carried from the prologue into the ford and on), `SettingsFileTests`
+  (the hints kept, on in a file without them). Smoke: `game-prologue` (the main menu's Prologue, the story, the day-1 hints, the road's first
+  hint), `game-prologue-no-hints` (none shown), `game-campaign` (now opening on the prologue).
+- **Not done**: hints that point at a part of the screen (a highlight or an arrow; the messages only say where), a camera that shows the
+  keep on day 1, and pictures for the dialogues' speakers (ADR-242).
