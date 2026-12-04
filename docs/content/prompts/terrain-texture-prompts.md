@@ -1,7 +1,7 @@
 # Terrain texture prompts (for an image- or material-generating model)
 
-Prompts for the **ground textures** of the adventure map and the battlefield: original, seamless PBR materials, one per terrain.
-Four rules carry every prompt (ADR-244, ADR-458):
+Prompts for the **ground textures** of the adventure map and the battlefield: original, seamless PBR materials, one per terrain;
+one texture serves both (ADR-473). Four rules carry every prompt (ADR-244, ADR-458):
 
 1. **Each terrain is recognisable at a glance**: its own colour and its own surface structure (see [Tell them apart](#tell-them-apart)).
    Two terrains that differ only in a few details are a failed result, however good each looks alone.
@@ -20,8 +20,7 @@ Each terrain section below ends with its own block, `TERRAIN-<id>` (the id is th
 the terrain's block, each copied exactly and joined with a space:
 
 ```text
-PROMPT   = MAP-LEAD + TERRAIN-<id>      (adventure map)
-         = BATTLE-LEAD + TERRAIN-<id>   (battlefield)
+PROMPT   = MAP-LEAD + TERRAIN-<id>   (the adventure map and the battlefield)
 NEGATIVE = TERRAIN-NEG   (only where the tool takes a negative prompt)
 OUTPUT   = <id>.png and its maps, as under "Output for every terrain"
 ```
@@ -32,7 +31,7 @@ Avoid list, add those words to the negative prompt for that terrain. Do not para
 
 ## Blocks
 
-**`MAP-LEAD`** (style and scale, first in every adventure-map prompt):
+**`MAP-LEAD`** (style and scale, first in every prompt):
 
 ```text
 Seamless tileable PBR ground material, perfectly top-down orthographic view, evenly lit with flat ambient light, no shadows, no
@@ -43,17 +42,6 @@ stones and leaves are too small to see and merge into one continuous surface of 
 it, no flowers, no loose leaves, no single stones; an even, uniform look across the whole picture, the same density and tone
 everywhere, variation only as small soft patches spread evenly with low contrast between them, no waves, no streaks, no directional
 flow, no large blotches; fine bright raised parts and darker hollows.
-```
-
-**`BATTLE-LEAD`** (style and scale, first in every battlefield prompt):
-
-```text
-Seamless tileable PBR ground material, perfectly top-down orthographic view, evenly lit with flat ambient light, no shadows, no
-perspective. Rich saturated natural colour, vivid and clean, bright and clear like a sunny high-resolution aerial survey photo, strong
-colour identity, crisp detail. Albedo without lighting, with matching normal, roughness, ambient occlusion and height maps. Covers
-about 12 by 12 metres of ground, seen from a low aerial view; the surface's own grain visible but small (tufts, cracks, ripples), no
-single feature larger than about 1 metre, nothing scattered on top of it; no straight lines, no grid-like or tile-like pattern; the
-colour as strong as on the map.
 ```
 
 **`TERRAIN-NEG`** (negative prompt, every terrain; for sand and snow leave out "wave-like bands", their ripples are their signature;
@@ -106,10 +94,11 @@ alike.
   Soft ambient occlusion in crevices only. **Evenly lit, no large-scale gradient**: the game adds its own broad light and dark patches.
 - **Even**: the same density and tone across the whole picture; no waves, streaks, directional flow or blotches larger than about a
   tenth of the picture (the splat's variation cells already vary the ground over many tiles, ADR-212).
-- **Sizes**: adventure map **2048 px** (the game uses a 1024 px layer, so one tile gets about 128 px: a feature that should read must span
-  several pixels); battlefield **2048 px**, or 4096 px for the closest terrains (grass, dirt, sand) *(proposal)*.
-- **Real-world scale**: adventure map about **120 × 120 m**, battlefield about **12 × 12 m**. A result in which a single plant, leaf or
-  stone can be picked out on the map texture is at the wrong scale.
+- **Sizes**: generate at **2048 px**; the game's files are **1024 px** (its layer size, ADR-473), downsized with the edges wrapped so
+  the picture stays seamless. One map tile and one battlefield cell each get about 128 px: a feature that should read must span
+  several pixels.
+- **Real-world scale**: about **120 × 120 m**, on the map and on the battlefield alike. A result in which a single plant, leaf or stone
+  can be picked out is at the wrong scale.
 - **Colour**: the dominant tone clearly coloured (saturation roughly 35–70 % for the living and earthy grounds; snow, ice and rock may be
   paler; cursed lands nearly colourless), not grey-brown.
 - **Value range**: albedo between about **30 and 225 of 255** (snow and ice up to 240), each terrain at its row's value in the table.
@@ -445,14 +434,13 @@ Rocky ground: ancient bedrock plateau of wide smooth slabs of dark charcoal and 
 feldspar, rusty ochre mineral stains and patches of pale lichen, worn and pitted by wind, fine grit in the joints, even all over.
 ```
 
-## Battlefield variants
+## On the battlefield
 
-Same terrain block, with `BATTLE-LEAD` instead of `MAP-LEAD`. A thin white cell grid and the units are drawn on top, and one
-texture fills the whole field, so:
+The battlefield shows the map's texture, one repeat over 8 × 8 cells (ADR-473). A thin white cell grid and the units are drawn on top,
+so the texture must also hold up close:
 
-- **No high-contrast speckle at cell size** (a cell is about 1.5 m) and no straight lines.
+- **No high-contrast speckle at cell size** and no straight lines.
 - **Variation from small clusters**, never from one large feature.
-- **The same colour as the map**: a battle on grass looks like the grass the hero stood on.
 - **No obstacles** in the texture: stones, trees and craters are separate models ([environment-prompts.md](environment-prompts.md)).
 
 ## After generating
@@ -462,6 +450,6 @@ texture fills the whole field, so:
 3. Check the scale (on the map texture, 2048 px over 120 m, no single plant, leaf or stone can be picked out and nothing lies scattered
    on the surface), that it looks even (no waves, streaks or big blotches), the colour and value range, and that the light parts match
    the height map's raised parts.
-4. Put the files in `src/Godot/EternalWars.Godot.Assets/textures/terrain/` (adventure-only pictures in `textures/terrain/adventure/`,
-   ADR-240), add a line to `CREDITS.md` with the tool and its licence terms, and look at them in the `game-weeks` and `game-battle-3d`
+4. Downsize the picture and its maps to 1024 px (edges wrapped, normal maps renormalised, the 16-bit height cut to 8 bits), put them in
+   `src/Godot/EternalWars.Godot.Assets/textures/terrain/` (adventure-only pictures in `textures/terrain/adventure/`, ADR-240), add a line to `CREDITS.md` with the tool and its licence terms, and look at them in the `game-weeks` and `game-battle-3d`
    smoke scenarios. If the map then looks too loud, tone it down in the game's light and grading, not in the texture.

@@ -31,6 +31,9 @@ public class TerrainAndRoadTests
     [InlineData(TerrainType.Lava, TownIds.Inferno, 100)]
     [InlineData(TerrainType.Sand, TownIds.Stronghold, 125)] // desert has no native town
     [InlineData(TerrainType.RockyGround, TownIds.DragonUtopia, 100)]
+    [InlineData(TerrainType.Tundra, TownIds.Academy, 150)] // the three cold and mining grounds have no native town (ADR-473)
+    [InlineData(TerrainType.StoneCircles, null, 150)]
+    [InlineData(TerrainType.CoalMine, TownIds.Inferno, 150)]
     public void TerrainCatalog_ChargesNonNativesThePenalty_AndNativesTheBaseCost(TerrainType terrain, string? armyTown, int expected)
     {
         Assert.Equal(expected, TerrainCatalog.Default.MovementCost(terrain, armyTown is null ? (TownTypeId?)null : new TownTypeId(armyTown)));

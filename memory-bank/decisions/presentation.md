@@ -27,7 +27,7 @@
 | [210](#adr-210-the-adventure-maps-action-buttons-are-a-3--3-grid-in-a-corner-of-their-own-with-a-spell-book-adr-156-adr-191-adr-204-owner-notes-2026-11-18) | The adventure map's action buttons are a 3 × 3 grid in a corner of their own, with a spell book (ADR-156, ADR-191, ADR-204, owner notes, 2026-11-18) | implemented; partly superseded |
 | [211](#adr-211-faction-crests-stand-beside-a-faction-wherever-the-ui-names-one-owners-heraldry-sheets-2026-11-18) | Faction crests stand beside a faction wherever the UI names one (owner's heraldry sheets, 2026-11-18) | — |
 | [212](#adr-212-terrain-borders-blend-over-two-thirds-of-a-tile-a-picture-repeats-every-16-tiles-with-the-repeat-hidden-owner-2026-11-18) | Terrain borders blend over two thirds of a tile; a picture repeats every 16 tiles with the repeat hidden (owner, 2026-11-18) | partly superseded by ADR-415 |
-| [240](#adr-240-the-splat-reads-adventure-only-pictures-and-normal-roughness-and-occlusion-maps-owner-adr-183-2026-11-19) | The splat reads adventure-only pictures and normal, roughness and occlusion maps (owner, ADR-183, 2026-11-19) | implemented |
+| [240](#adr-240-the-splat-reads-adventure-only-pictures-and-normal-roughness-and-occlusion-maps-owner-adr-183-2026-11-19) | The splat reads adventure-only pictures and normal, roughness and occlusion maps (owner, ADR-183, 2026-11-19) | implemented; strengths superseded by ADR-473 |
 | [244](#adr-244-ground-textures-each-terrain-its-own-saturated-colour-and-structure-at-a-30-m-scale-the-mood-comes-from-light-and-grading-owner-adr-183-2026-11-20) | Ground textures: each terrain its own saturated colour and structure, at a 30 m scale; the mood comes from light and grading (owner, ADR-183, 2026-11-20) | accepted; partly superseded by ADR-415, ADR-458 |
 | [245](#adr-245-asset-prompts-for-spells-creatures-heroes-and-towns-ui-pieces-roads-and-rivers-the-puzzle-map-and-the-environment-cursors-in-grey-iron-one-layout-for-every-prompt-file-owner-adr-116-adr-204-adr-244-2026-11-20) | Asset prompts for spells, creatures, heroes and towns, UI pieces, roads and rivers, the puzzle map and the environment; cursors in grey iron; one layout for every prompt file (owner, ADR-116, ADR-204, ADR-244, 2026-11-20) | accepted |
 | [246](#adr-246-town-screen-overhaul-a-3d-town-scene-with-full-town-windows-planned-in-six-steps-owner-adr-050-adr-114-adr-223-2026-11-20) | Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20) | accepted |
@@ -157,13 +157,14 @@
 | [454](#adr-454-code-health-phase-4-the-new-game-screen-in-parts-its-lan-lobby-sends-on-the-controls-signals-adr-192-adr-366-2026-11-30) | Code health Phase 4: the new-game screen in parts; its LAN lobby sends on the controls' signals (ADR-192, ADR-366, 2026-11-30) | implemented |
 | [455](#adr-455-code-health-phase-4-the-template-editor-and-the-adventure-hud-as-compositions-of-parts-adr-247-adr-438-2026-11-30) | Code health Phase 4: the template editor and the adventure HUD as compositions of parts (ADR-247, ADR-438, 2026-11-30) | implemented |
 | [456](#adr-456-code-health-phase-4-the-town-scene-in-parts-one-base-for-the-map-cameras-and-one-camera-math-adr-260-adr-297-adr-302-2026-11-30) | Code health Phase 4: the town scene in parts; one base for the map cameras and one camera math (ADR-260, ADR-297, ADR-302, 2026-11-30) | implemented |
-| [458](#adr-458-ground-textures-painted-as-120-m-of-ground-the-surface-only-no-scattered-flowers-leaves-or-stones-owner-adr-244-adr-415-adr-441-2026-11-30) | Ground textures painted as 120 m of ground, the surface only: no scattered flowers, leaves or stones (owner, ADR-244, ADR-415, ADR-441, 2026-11-30) | accepted |
+| [458](#adr-458-ground-textures-painted-as-120-m-of-ground-the-surface-only-no-scattered-flowers-leaves-or-stones-owner-adr-244-adr-415-adr-441-2026-11-30) | Ground textures painted as 120 m of ground, the surface only: no scattered flowers, leaves or stones (owner, ADR-244, ADR-415, ADR-441, 2026-11-30) | accepted; battlefield scale superseded by ADR-473 |
 | [459](#adr-459-code-health-phase-5-theme-tokens-for-font-sizes-least-sizes-and-dimmed-colours-a-ratchet-test-adr-163-adr-250-adr-294-2026-12-01) | Code health Phase 5: theme tokens for font sizes, least sizes and dimmed colours; a ratchet test (ADR-163, ADR-250, ADR-294, 2026-12-01) | implemented |
 | [460](#adr-460-the-hero-and-exchange-screens-checked-pages-that-scroll-when-too-small-the-maps-mirror-the-controllers-x-and-y-a-focus-rim-the-old-screens-retired-adr-313-adr-407-2026-12-02) | The hero and exchange screens checked: pages that scroll when too small, the map's mirror, the controller's X and Y, a focus rim; the old screens retired (ADR-313, ADR-407, 2026-12-02) | implemented |
 | [461](#adr-461-the-hero-screens-layout-by-the-owner-four-misc-slots-the-misc-column-and-the-war-machines-beside-the-doll-the-army-half-the-row-icon-stats-numbers-inside-the-bars-the-preferred-creature-and-the-specialty-on-the-portrait-card-owner-adr-407-2026-12-02) | The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02) | implemented |
 | [463](#adr-463-the-hero-screens-second-round-72-px-artifacts-the-close-button-on-the-resources-bar-panel-padding-whole-skill-groups-a-backpack-without-an-idle-scroll-bar-owner-adr-461-2026-12-03) | The hero screen's second round: 72 px artifacts, the close button on the resources' bar, panel padding, whole skill groups, a backpack without an idle scroll bar (owner, ADR-461, 2026-12-03) | implemented |
 | [466](#adr-466-placeholder-figures-for-creatures-and-heroes-primitives-put-together-by-kind-owner-2026-12-03) | Placeholder figures for creatures and heroes: primitives put together by kind (owner, 2026-12-03) | implemented |
 | [470](#adr-470-the-themes-near-values-unified-two-wrapping-widths-one-screen-title-size-one-window-dim-the-events-tabs-colours-follow-the-high-contrast-owner-ui-4-adr-459-2026-12-03) | The theme's near values unified: two wrapping widths, one screen title size, one window dim; the Events tab's colours follow the high contrast (owner, UI-4, ADR-459, 2026-12-03) | implemented |
+| [473](#adr-473-the-owners-v2-terrain-textures-on-the-map-and-the-battlefield-1024-px-shown-as-painted-tundra-stone-circles-and-coal-mine-owner-adr-240-adr-458-2026-12-03) | The owner's v2 terrain textures on the map and the battlefield, 1024 px, shown as painted; tundra, stone circles and coal mine (owner, ADR-240, ADR-458, 2026-12-03) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -586,7 +587,8 @@ map format changes. Changes ADR-183's and ADR-207's mesh (a vertex per corner an
   the same band. A pixel inside a cell reads each terrain once, near a cell border twice, at a corner four times.
 
 ### ADR-240: The splat reads adventure-only pictures and normal, roughness and occlusion maps (owner, ADR-183, 2026-11-19)
-**Status**: implemented. View only: no rule, save, map format or LAN change.
+**Status**: implemented; the strengths (normals 2.5, occlusion power 2) superseded by ADR-473. View only: no rule, save, map format or
+LAN change.
 
 - **Adventure-only pictures**: a picture in `textures/terrain/adventure/` is the adventure map's in place of the shared one of the same
   name; the battlefield keeps the shared one. No picture uses it yet: the owner tried a 1024 px PBR grass set (albedo, height, normal,
@@ -2520,7 +2522,8 @@ the view still places ADR-425's five kinds as placeholder shapes.
   particles, overlay timings and the real pointer (a re-run of `editor-camera` matches exactly).
 
 ### ADR-458: Ground textures painted as 120 m of ground, the surface only: no scattered flowers, leaves or stones (owner, ADR-244, ADR-415, ADR-441, 2026-11-30)
-**Status**: accepted (2026-11-30); supersedes ADR-244's 30 m scale and ADR-415's "the prompts keep the 30 m scale". Art direction for the
+**Status**: accepted (2026-11-30); supersedes ADR-244's 30 m scale and ADR-415's "the prompts keep the 30 m scale"; the battlefield's
+12 m superseded by ADR-473 (one texture for both). Art direction for the
 terrain textures only; no code, rule or format change. The prompts are in
 [terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md).
 
@@ -2685,3 +2688,35 @@ a desktop app for medium to large screens); the rest as proposed.
   high contrast; without it they are the same colours as before.
 - Left as they were, the proposal not naming them: the 17 / 18 name sizes, the 20 / 22 small window titles, the editor's small print, the
   seed fields, lobby chats, table windows, cards and the fades.
+
+### ADR-473: The owner's v2 terrain textures on the map and the battlefield, 1024 px, shown as painted; tundra, stone circles and coal mine (owner, ADR-240, ADR-458, 2026-12-03)
+**Status**: implemented (2026-12-03); supersedes ADR-458's "the battlefield keeps about 12 × 12 m" and ADR-240's strengths (normals
+bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no other rule, save or LAN change.
+
+- **Owner**: use the v2 texture sets on the adventure map and the battlefield; add terrains for the sets that are new; downsize the
+  textures to 1024 px; the shader seemed to shift the colours.
+- **One texture for both**: every terrain's picture and maps (`textures/terrain/<id>.png` with `_normal`, `_roughness`, `_ao`,
+  `_height`, lava's `_emissive`) are the owner's v2 sets, painted as 120 m (ADR-458); lava's is the owner's later folded lava with
+  continuous fissures (2026-12-04). They are the final terrain pictures (owner): they replace the pictures generated meanwhile on
+  `main` for snow, ice, water, shallow water, swamp, sand, beach, cursed lands and rocky ground. The battlefield shows the same picture, one
+  repeat over 8 × 8 cells (4 units, as before), and now reads the normal, roughness, occlusion and glow maps as well
+  (`AdventureMapView.TerrainMaterial`), with the splat's strengths (`TerrainSplat.NormalStrength`, `OcclusionLightAffect`,
+  `EmissionEnergy`). The prompts' `BATTLE-LEAD` (12 m) is gone; one prompt makes the texture for both.
+- **1024 px files**: the sets came at 2048 px and the splat's layers are 1024 px, so the files are downsized: the edges wrapped (still
+  seamless), the normal maps renormalised, the 16-bit height cut to 8 bits.
+- **Shown as painted** (the colour shift): (a) the tints made for the placeholder pictures were still multiplied into the terrains'
+  own pictures: lava by (0.75, 0.35, 0.25), water by (0.35, 0.55, 0.95), rock by 0.55, cursed lands by a violet (0.60, 0.50, 0.65). A
+  tint now applies only to a borrowed picture (a terrain whose own is missing), and none is borrowed. (b) The splat's strengths, made
+  for the faint first maps (ADR-240), bent the normals 2.5 times and squared the occlusion over the sun's light; the v2 maps are at
+  full strength, so both are 1. (c) The broad lighter and darker patches are 6 % either way (`patch_strength`, was 14 %): the
+  textures carry their own even variation (ADR-458).
+- **Glow**: lava's `_emissive` map is a layer of a third texture array (`glow_layers`, `glow_of`), mixed by the height blend like the
+  detail maps; the battlefield's material emits it (the map multiplied by white, not added to it).
+- **Three new terrains**, appended to `TerrainType` (`Tundra`, `StoneCircles`, `CoalMine`; codes `t`, `o`, `m`; map format v46):
+  passable, cost 150, no native town *(placeholders for the owner: a native town would also put the terrain into that town's start
+  zones on random maps)*. Tundra and stone circles are of the `cold` scenery family, coal mine of `rock`; heights 12, 18 and 14
+  eighths; ground clutter tufts (rust red on tundra) and pebbles, rocks drawn more often among the scenery of stone circles and coal
+  mine; palette colours dark red, grey-brown and charcoal. They are not in the generator's default pools, so random maps stay as they
+  were; the editor's terrain brush offers them. A tournament's neutral ground (a terrain no town is native to) may now be one of them.
+- **Not done**: prompt sections for the three new terrains in
+  [terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md) (their sets came without them).

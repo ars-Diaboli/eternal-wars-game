@@ -43,6 +43,9 @@ public static class Palette
         TerrainType.ShallowWater => new Color(0.30f, 0.55f, 0.72f),
         TerrainType.CursedLands => new Color(0.30f, 0.26f, 0.32f),
         TerrainType.RockyGround => new Color(0.33f, 0.35f, 0.40f),
+        TerrainType.Tundra => new Color(0.38f, 0.15f, 0.16f),
+        TerrainType.StoneCircles => new Color(0.40f, 0.35f, 0.31f),
+        TerrainType.CoalMine => new Color(0.19f, 0.19f, 0.19f),
         _ => Colors.Magenta,
     };
 
@@ -84,9 +87,10 @@ public static class Palette
         var colour = kind switch
         {
             ClutterKind.Tuft when terrain == TerrainType.CursedLands => new Color(0.36f, 0.33f, 0.30f),
+            ClutterKind.Tuft when terrain == TerrainType.Tundra => new Color(0.52f, 0.22f, 0.18f),
             ClutterKind.Tuft when dry => new Color(0.66f, 0.58f, 0.36f),
             ClutterKind.Tuft => new Color(0.52f, 0.66f, 0.24f),
-            ClutterKind.Pebbles when terrain is TerrainType.Lava => new Color(0.14f, 0.12f, 0.12f),
+            ClutterKind.Pebbles when terrain is TerrainType.Lava or TerrainType.CoalMine => new Color(0.14f, 0.12f, 0.12f),
             ClutterKind.Pebbles when terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland => new Color(0.62f, 0.52f, 0.40f),
             ClutterKind.Pebbles => new Color(0.48f, 0.47f, 0.45f),
             ClutterKind.Flower => (int)(shade * 3) switch

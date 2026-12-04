@@ -50,6 +50,7 @@ public class MapSerializerTests
 
         Assert.Equal(terrains, Enumerable.Range(0, terrains.Length).Select(x => restored.GetTerrain(new MapPosition(x, 0))));
         Assert.Equal(TerrainType.ShallowWater, TerrainCodes.FromCode('='));
+        Assert.Equal([TerrainType.Tundra, TerrainType.StoneCircles, TerrainType.CoalMine], "tom".Select(TerrainCodes.FromCode)); // v46 (ADR-473)
     }
 
     [Fact]

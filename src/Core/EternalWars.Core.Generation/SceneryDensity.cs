@@ -17,10 +17,10 @@ public sealed record SceneryDensity(int Fill)
     {
         TerrainType.ForestFloor => 110,
         TerrainType.Highlands => 108,
-        TerrainType.Rough or TerrainType.Swamp or TerrainType.RockyGround => 105,
+        TerrainType.Rough or TerrainType.Swamp or TerrainType.RockyGround or TerrainType.StoneCircles => 105,
         TerrainType.Grass or TerrainType.Snow or TerrainType.Subterranean => 103,
-        TerrainType.Dirt or TerrainType.Wasteland or TerrainType.CursedLands => 100,
-        TerrainType.Lava => 95,
+        TerrainType.Dirt or TerrainType.Wasteland or TerrainType.CursedLands or TerrainType.Tundra => 100,
+        TerrainType.Lava or TerrainType.CoalMine => 95,
         _ => 90, // sand, beach, ice and anything else
     };
 }

@@ -1,26 +1,19 @@
 # Terrain textures
 
-Ground textures for each `TerrainType`.
-The adventure map blends them in `shaders/terrain_splat.gdshader` (`TerrainSplat` puts them into one texture array,
-1024 px a layer; other sizes are resized); the battlefield uses one with world-space triplanar UVs. A missing file
-falls back to the flat `Palette` colour.
+Ground textures, one per `TerrainType`, shared by the adventure map and the battlefield (ADR-473). The adventure map blends them in
+`shaders/terrain_splat.gdshader` (`TerrainSplat` puts them into texture arrays, 1024 px a layer); the battlefield shows one with
+world-space triplanar UVs (`AdventureMapView.TerrainMaterial`). Both read the same maps with the same strengths. A missing file falls
+back to the flat `Palette` colour.
 
 | File | Source | Licence |
 |---|---|---|
-| grass.png, grass_normal/roughness/ao/height.png | grass_uniform_pbr, a PBR set supplied by the owner (2026-11-20); the AO map lightened to 0.75–1 (it was 0.07–0.89 and darkened the grass to near black) | supplied by the owner: **record the source and licence** |
-| dirt.png, dirt_normal/roughness/ao/height.png | dirt_pbr_maps, a PBR set supplied by the owner (2026-11-20), 512 px (the game scales it to 1024); made tileable by blending its edges with the middle (it was not seamless), the AO map lightened to 0.75–1 | supplied by the owner: **record the source and licence** |
-| rough.png, rough_normal/roughness/ao/height.png | limestone_pbr_material, a PBR set supplied by the owner (2026-11-20); its left and right edges blended with the middle (the albedo had a bright left band, a dark right one and a hard seam) | supplied by the owner: **record the source and licence** |
-| highlands.png, highlands_normal/roughness/ao/height.png | highlands_cyan_pbr, a PBR set supplied by the owner (2026-11-20); the maps' bright 5 px border blended with the middle (it drew a raised grid), the AO map lightened to 0.75–1 | supplied by the owner: **record the source and licence** |
-| forest_floor.png, forest_floor_normal/roughness/ao/height.png | forest_floor_pbr, a PBR set supplied by the owner (2026-11-20); its mirrored 48 px edges replaced by a blend with the middle (they showed as kaleidoscope strips) | supplied by the owner: **record the source and licence** |
-| wasteland.png, wasteland_normal/roughness/ao/height.png | wasteland_pbr_improved, a PBR set supplied by the owner (2026-11-20); its smeared 30 px edges replaced by a blend with the middle | supplied by the owner: **record the source and licence** |
-| lava.png, lava_normal/roughness/ao/height.png | inferno_folded_lava_pbr_2048, a PBR set supplied by the owner (2026-12-04), resized to 1024 px | supplied by the owner: **record the source and licence** |
-| subterranean.png | rocks_ground_06 (Poly Haven, via the earlier sandbox project) | CC0 |
-| rock.png | rock_pitted_mossy (Poly Haven, via the earlier sandbox project) | CC0 |
-| snow.png, ice.png, shallow_water.png, swamp.png, water.png, sand.png, beach.png, cursed_lands.png, rocky_ground.png | Generated with OpenAI ImageGen for Eternal Wars, tiled and resized to 1024 px | Project asset |
-| ice, shallow_water and water height and roughness maps | Constant surface values authored for the adventure map | Project asset |
+| grass, dirt, rough, highlands, forest_floor, wasteland, cursed_lands, snow, ice, subterranean, sand, beach, swamp, water, shallow_water, rock, rocky_ground, tundra, stone_circles, coal_mine (each `.png` with `_normal`, `_roughness`, `_ao`, `_height`) | the owner's terrain PBR sets, v2 (2026-12-01; tundra from `autumn_tundra`, stone_circles from `frost_sorted_stone_circles` and coal_mine of 2026-12-03), made from [terrain-texture-prompts.md](../../../../../docs/content/prompts/terrain-texture-prompts.md); downsized from 2048 to 1024 px with the edges wrapped (still seamless), the normal maps renormalised (OpenGL convention), the 16-bit height cut to 8 bits | supplied by the owner: **record the source and licence** |
+| lava (`.png` with `_normal`, `_roughness`, `_ao`, `_height`, `_emissive`) | the owner's `folded_lava_continuous_fissures_2048` set (2026-12-04), which replaced the v2 lava; downsized to 1024 px as above | supplied by the owner: **record the source and licence** |
 
-A picture's optional `_normal`, `_roughness`, `_ao` and `_height` maps lie beside it. The adventure map reads them, the
-battlefield only the picture. Pictures in an `adventure/` folder here (none yet) are the adventure map's in place of the shared ones of
-the same name (the battlefield keeps those), with their maps beside them (ADR-240).
+Beside a picture, `_normal`, `_roughness`, `_ao` and `_height` give its relief, roughness, occlusion and the height the splat blends
+by; `_emissive` the light it gives off (lava's cracks). Pictures in an `adventure/` folder here (none yet) are the adventure map's in
+place of the shared ones of the same name (the battlefield keeps those), with their maps beside them (ADR-240).
 
-Water, shallow water and ice use flat height maps so their ripples and cracks do not act as raised terrain at biome borders.
+A terrain whose own picture is missing borrows a related one with a tint (`AdventureMapView.Tint`): shallow water water's, rocky ground
+rough's, cursed lands wasteland's, ice snow's, tundra highlands', stone circles rocky ground's, coal mine subterranean's. Every terrain
+has its own picture now, so none borrows, and no picture is tinted.

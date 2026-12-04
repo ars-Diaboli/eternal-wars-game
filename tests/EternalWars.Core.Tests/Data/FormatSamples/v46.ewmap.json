@@ -1,5 +1,5 @@
 {
-  "formatVersion": 45,
+  "formatVersion": 46,
   "name": "Format sample",
   "description": "One object of every kind, for the format tests.",
   "width": 64,
@@ -28,7 +28,7 @@
       "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
       "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
       "gdddgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
-      "gdddgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+      "gdddgggggggggggggggggggggggggggggggggggggggggggggggggggggggggtom",
       "gdddgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
     ],
     [

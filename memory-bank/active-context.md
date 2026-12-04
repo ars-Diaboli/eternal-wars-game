@@ -9,6 +9,13 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The owner's v2 terrain textures in (ADR-473, 2026-12-03): every terrain's picture, normal, roughness, occlusion and height (lava's
+  glow too) from the owner's sets (lava the folded-lava set of 2026-12-04), the final terrain pictures in place of the ones generated
+  meanwhile on `main`, downsized to 1024 px, on the adventure map and the battlefield alike (the battlefield now reads the
+  maps as well); the tints of the placeholder days no longer shift the own pictures, the splat's normals and occlusion at the maps' own
+  strength and its broad patches at 6 %; lava's cracks glow (`glow_layers`). Three new terrains for the new sets, tundra, stone circles
+  and coal mine (codes t, o, m, map format v46): passable at 150 with no native town, placeholders for the owner; not in the
+  generator's pools. Their prompt sections are still to write.
 - Code health plan closed (ADR-472, 2026-12-03): the game's timing (`tools/perf-game.ps1`, `GamePerfProbe`, `GameTimings`; starting 7 s,
   60 fps, a hot-seat switch 500 ms; the 256² ffa-8 map with eight people meets them, a switch about 160–200 ms); smoke scenarios
   `game-hot-seat-shared` and `game-save-load`; the three End turn scripts press the button by its tooltip; the game menu clears its old

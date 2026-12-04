@@ -1,4 +1,4 @@
-# Map files (*.ewmap.json), format v45
+# Map files (*.ewmap.json), format v46
 object AllCondition
   conditions: IReadOnlyList<EventCondition>
 object AllyCondition
