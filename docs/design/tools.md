@@ -14,7 +14,7 @@ problems panel, map settings window):
   under the brush and a "Heights from terrain" button for the whole map; an **"Auto height"** switch (on by default) that gives newly
   painted terrain its height there and about 3 tiles around. Placing an object of more than one tile levels the ground under it at its
   entrance's height, and painting near one levels it again. Each stroke or placement is one undo step. Heights are clamped to the
-  [relief's limits](presentation.md#art-direction) (walkable 0–4, water below 0, impassable rock above 4) and nothing more; the validator
+  [relief's limits](presentation.md#art-direction) (walkable 0–4, water below 0, impassable rock above 4, the shoreline at 0) and nothing more; the validator
   does not warn about height;
 - the map's size: [resize, crop and shift](#editor-resize); [stamps](#editor-stamps) of map pieces;
 - scenery: [scatter](#editor-scatter) over an area, [rotation and mirroring](#editor-scenery-turn);

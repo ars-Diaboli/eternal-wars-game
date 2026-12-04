@@ -14,7 +14,7 @@
 | [117](#adr-117-phase-4-close-out-whole-map-fairness-teams-28-mirrored-templates-the-eight-player-template-the-template-editor-adr-064-adr-070-adr-071-adr-073-2026-11-03) | Phase 4 close-out: whole-map fairness, teams 2–8, mirrored templates, the eight-player template, the template editor (ADR-064, ADR-070, ADR-071, ADR-073, 2026-11-03) | implemented; "no undo" superseded by ADR-250 |
 | [157](#adr-157-more-scenery-on-random-maps-denser-by-terrain-adr-077-2026-11-09) | More scenery on random maps, denser by terrain (ADR-077, 2026-11-09) | implemented; partly superseded by ADR-416 |
 | [181](#adr-181-adventure-map-relief-a-height-per-map-set-by-the-generator-and-the-editor-adr-011-adr-075-2026-11-12) | Adventure map relief: a height per map, set by the generator and the editor (ADR-011, ADR-075, 2026-11-12) | accepted |
-| [182](#adr-182-map-37-answered-how-the-relief-is-stored-generated-and-edited-adr-075-adr-174-adr-181-2026-11-13) | MAP-37 answered: how the relief is stored, generated and edited (ADR-075, ADR-174, ADR-181, 2026-11-13) | implemented |
+| [182](#adr-182-map-37-answered-how-the-relief-is-stored-generated-and-edited-adr-075-adr-174-adr-181-2026-11-13) | MAP-37 answered: how the relief is stored, generated and edited (ADR-075, ADR-174, ADR-181, 2026-11-13) | implemented; water and rock superseded by ADR-478 |
 | [247](#adr-247-map-and-template-editor-overhaul-a-creator-app-workspace-planned-in-seven-steps-owner-adr-015-adr-023-adr-117-2026-11-20) | Map and template editor overhaul: a creator-app workspace, planned in seven steps (owner, ADR-015, ADR-023, ADR-117, 2026-11-20) | implemented |
 | [250](#adr-250-edit-1--edit-12-answered-the-editor-plans-proposals-adopted-template-undo-scenery-rotation-new-map-content-owner-adr-117-adr-247-2026-11-20) | EDIT-1 … EDIT-12 answered: the editor plan's proposals adopted; template undo; scenery rotation; new map content (owner, ADR-117, ADR-247, 2026-11-20) | accepted |
 | [251](#adr-251-map-resize-reframes-the-map-in-place-stamps-are-fragments-in-a-file-format-of-their-own-edit-8-adr-015-adr-250-2026-11-21) | Map resize reframes the map in place; stamps are fragments in a file format of their own (EDIT-8, ADR-015, ADR-250, 2026-11-21) | implemented |
@@ -64,6 +64,7 @@
 | [425](#adr-425-the-dense-maps-view-scenery-culled-by-square-ground-clutter-with-its-setting-the-editors-timing-on-a-dense-192-map-rmg-20-adr-417-2026-11-29) | The dense map's view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map (RMG-20, ADR-417, 2026-11-29) | implemented |
 | [427](#adr-427-mirrored-zones-keep-their-landmarks-the-step-8-reviews-fixes-adr-425-2026-11-29) | Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29) | implemented |
 | [434](#adr-434-ground-clutter-at-40--of-its-first-density-owner-adr-425-2026-11-29) | Ground clutter at 40 % of its first density (owner, ADR-425, 2026-11-29) | implemented |
+| [478](#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -371,7 +372,7 @@ Changes ADR-075's "height follows the tile terrain": the height is now the map's
   "Platform and art").
 
 ### ADR-182: MAP-37 answered: how the relief is stored, generated and edited (ADR-075, ADR-174, ADR-181, 2026-11-13)
-**Status**: implemented (the owner: "use proposals", 2026-11-13; built in five steps, [plan](../../docs/papers/relief-plan.md)). "Heights from terrain"
+**Status**: implemented (the owner: "use proposals", 2026-11-13; built in five steps, [plan](../../docs/papers/relief-plan.md)); b, c and h for water and rock, and e's noise, superseded by ADR-478. "Heights from terrain"
 for a selection is the Height tool's "From terrain" brush (the editor has no selection tool).
 MAP-37 leaves the open questions. The heights are placeholders,
 tuned once the look-dev spike shows them.
@@ -1537,3 +1538,45 @@ version **21**.
 - **Density** (`GroundClutter.Look`): every terrain's average pieces a tile is 40 % of ADR-425's (grass and forest floor 1.4 → 0.56, sand
   0.6 → 0.24, ice 0.3 → 0.12, the others alike); the kinds' weights, the three a tile at most and where a tile's pieces stand are as they
   were, so a tile keeps a part of the pieces it had.
+
+### ADR-478: Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04)
+**Status**: implemented (2026-12-04); supersedes ADR-182 b, c and h for water and rock (the cliff's foot, shallow water's height, the
+limits round water and rock) and ADR-182 e's noise rule. Map format v48 (an upgrade step), generator version 23; no rule, AI, save or
+LAN change: the relief stays looks only.
+
+- **Owner**: proper bodies of water, and cliffs where the height changes and on the edge of impassable rock, looking realistic; prompts for
+  any assets needed; the walkable ground of generated maps smoother (many small bumps on some terrains).
+- **Water** (`WaterView`, `water.gdshader`): one flat, transparent surface a level at the **sea level** (height 0) over deep and shallow
+  water and a tile round them (and the apron past the map's edge). Its colour comes from the depth over the bed (the light's path is
+  absorbed towards a dark blue-green, the water clearer where it is shallow, so the bed shows near the shore), two drifting reads of a
+  wave normal map, the sky reflected at a grazing look, and foam along the waterline. It writes no depth, so the fog covers it as it
+  covers the ground. Heroes and markers on water tiles stand just under the surface (`MapSpace.StandHeight`).
+- **Beds**: shallow water's bed lies flat **0.25 cell under** the surface (table −2 eighths, −3 … −1); deep water's sinks 0.5 cell for each
+  corner step from the shore, down to **1.5 cells** (`ReliefLimits.DeepestBed`, `ReliefShaper.BedSlope`). The shoreline (a corner with
+  water and anything else round it) is held at the sea level. The splat swaps at the waterline instead of a tile's edge: above the
+  surface the land's terrains, under it the bed's (the lake bed picture, else shallow water's).
+- **Cliffs**: rock rises from the **walkable ground at its foot** (no longer from 4 cells): its edge corners stand `CliffRise` (2.5 cells)
+  above the ground's height blurred over about 7 tiles, and climb 0.75 cell a step further in (`RockClimb`), above 4 cells and up to
+  the stored limit; the generator adds crags (±0.75 cell, a rough noise two corners apart, its own `crags` stream). The 3D view lifts
+  rock up to 1.5 cells more (±35 % by a noise) by its share of the tile-wide square round a point (`ReliefSurface.Lift`), so a rock
+  wall one tile wide stands up and rock's corners are rounded. Steep ground (past about 40°, all of it by 60°) takes the cliff picture
+  from the sides (its own layer, `cliff.png`, else rock's picture), read upright, with its normal map turned to each side.
+- **Limits** (`ReliefLimits.RangeAt`): a corner with water and dry ground or rock round it is exactly 0; with dry ground (also beside
+  rock) 0–4 cells; only rock above 4; only water below 0.
+- **Smooth walkable ground** (`ShownRelief`, view only): the stored eighths make a gentle slope or the noise into flat terraces a step
+  apart along the tile grid, which light picks out as small ledges. The 3D view draws each dry corner as the weighted mean of the dry
+  corners within 2 that lie within 2 eighths of it (a larger step, water and rock keep their heights), about a third as sharp a bend
+  on generated maps; the shoreline's corners move up or down by the share of water round them, so the waterline curves instead of
+  running in steps. The generator's noise is no longer added on the shoreline or under water.
+- **Lakes become water** (generator stage 6c, `WaterBodies`): a pond or lake the filler laid leaves the map and its blocked tiles become
+  deep water; a lake on snow keeps its (frozen) model. Water blocks walking as the piece did, so no path, guard or zone changes.
+- **Map format v48**: a corner with only water round it, some of it shallow, stored at or above the sea level moves to shallow water's
+  bed (older maps kept shallow water as walkable ground at 0–0.25). Other corners keep their heights; "Heights from terrain" in the
+  editor gives an older map its cliffs and deep beds.
+- **Assets** *(proposals)*: `cliff.png` and `lake_bed.png` (with their maps) and `water_normal.png`'s role in
+  [terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md); cliff foot and rim models in
+  [rocks.md](../../docs/content/prompts/environment/rocks.md) (nothing places them yet). Until they come, the cliff takes rock's
+  picture and the bed shallow water's.
+- Tests: `ShownReliefTests`, `WaterBodiesTests`, `ReliefTests` (the cliff's foot, deep beds, an area reshape equals the whole
+  level's), `ReliefSurfaceTests` (the lift), `ReliefPainterTests` (crags, no noise on the shore, the shown ground's bend on three
+  generated maps), `HeightFormatTests` (the v48 step); format samples v47 and v48, the pinned maps at version 23.

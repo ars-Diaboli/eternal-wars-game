@@ -17,6 +17,37 @@ public class ObstacleFillerTests
 
     private static int ZoneOf(GeneratedMap map, MapPosition p) => map.Layout.ZoneAt(p.X, p.Y, p.Level);
 
+    /// <summary>The map's bodies of deep water, each its tiles joined edge to edge.</summary>
+    private static List<List<MapPosition>> WaterBodiesOf(AdventureMap map)
+    {
+        var seen = new HashSet<MapPosition>();
+        var bodies = new List<List<MapPosition>>();
+        foreach (var start in Enumerable.Range(0, map.Levels).SelectMany(map.Positions).Where(p => map.GetTerrain(p) == TerrainType.Water && !seen.Contains(p)))
+        {
+            if (!seen.Add(start))
+            {
+                continue;
+            }
+
+            var body = new List<MapPosition> { start };
+            for (var i = 0; i < body.Count; i++)
+            {
+                var p = body[i];
+                foreach (var n in new[] { p with { X = p.X + 1 }, p with { X = p.X - 1 }, p with { Y = p.Y + 1 }, p with { Y = p.Y - 1 } })
+                {
+                    if (map.Contains(n) && map.GetTerrain(n) == TerrainType.Water && seen.Add(n))
+                    {
+                        body.Add(n);
+                    }
+                }
+            }
+
+            bodies.Add(body);
+        }
+
+        return bodies;
+    }
+
     private static IEnumerable<MapObject> Placed(GeneratedMap map) =>
         map.Objects.Where(o => o.Kind is not (MapObjectKind.Scenery or MapObjectKind.Monster) && o.Footprint.HasVisit);
 
@@ -253,7 +284,9 @@ public class ObstacleFillerTests
         var template = Shipped(key);
         var map = TemplateBatch.Generate(template, size, seed).Generation.Map;
         var layout = map.Layout;
-        var pieces = map.Objects.OfType<Scenery>().Select(s => (Zone: ZoneOf(map, s.Position), Cells: s.OccupiedCells().Count())).ToList();
+        // Ponds and lakes become water (ADR-478): each body of water counts as the piece it was.
+        var pieces = map.Objects.OfType<Scenery>().Select(s => (Zone: ZoneOf(map, s.Position), Cells: s.OccupiedCells().Count()))
+            .Concat(WaterBodiesOf(map.Map).Select(body => (Zone: ZoneOf(map, body[0]), Cells: body.Count))).ToList();
         int Large(int zone) => pieces.Count(p => p.Zone == zone && p.Cells >= ObstacleFiller.LargePiece);
         int All(int zone) => pieces.Count(p => p.Zone == zone);
         // Some grounds have no large kind (dirt, for one): a start of such a town's terrain has small pieces where its first zone's landmarks are.

@@ -9,12 +9,19 @@ namespace EternalWars.Godot.Shared.Map;
 /// Converts between core grid coordinates and Godot world space.
 /// Tile (x, y) occupies the unit square centred at (x, 0, y); levels are stacked vertically. The ground rises above a level's base by the
 /// map's relief (ADR-182), as the smooth surface <see cref="ReliefSurface"/> shows it (ADR-209): the ground mesh lies on it,
-/// <see cref="ToGround"/> puts things on it and picking meets it.
+/// <see cref="ToGround"/> puts things on it and picking meets it. Over water, things stand on the water's surface (ADR-478), sunk
+/// <see cref="Wade"/> into it, not on the bed: a boat floats, a hero wades through shallow water; picking meets the surface there.
 /// </summary>
 public static class MapSpace
 {
     public const float TileSize = 1f;
     public const float LevelSpacing = 20f;
+
+    /// <summary>How far, in cells, a thing on water sinks under its surface (a boat's draught, a wading hero's legs, ADR-478).</summary>
+    public const float Wade = 0.12f;
+
+    /// <summary>The lowest a thing stands, in cells above the level's base: the water's surface less <see cref="Wade"/>. Dry ground lies above it.</summary>
+    public const float StandHeight = ((float)ReliefLimits.SeaLevel / ReliefLimits.StepsPerCell) - Wade;
 
     /// <summary>How far a picking ray moves across the map per test, in tiles, before it is refined.</summary>
     private const float PickStep = 0.2f;
@@ -28,11 +35,11 @@ public static class MapSpace
 
     /// <summary>The ground at the tile's centre.</summary>
     public static Vector3 ToGround(AdventureMap map, MapPosition position) =>
-        ToWorld(position) + (Vector3.Up * ReliefSurface.HeightAt(map, position.Level, position.X, position.Y) * TileSize);
+        ToWorld(position) + (Vector3.Up * Math.Max(ReliefSurface.HeightAt(map, position.Level, position.X, position.Y), StandHeight) * TileSize);
 
     /// <summary>The ground's world height on <paramref name="level"/> below the world point (<paramref name="x"/>, <paramref name="z"/>).</summary>
     public static float GroundY(AdventureMap map, int level, float x, float z) =>
-        (-level * LevelSpacing) + (ReliefSurface.HeightAt(map, level, x / TileSize, z / TileSize) * TileSize);
+        (-level * LevelSpacing) + (Math.Max(ReliefSurface.HeightAt(map, level, x / TileSize, z / TileSize), StandHeight) * TileSize);
 
     /// <summary>The ground's slope at a tile's centre, as its up direction: from the heights half a tile either way.</summary>
     public static Vector3 GroundNormal(AdventureMap map, MapPosition position)
@@ -61,8 +68,10 @@ public static class MapSpace
             high = Math.Max(high, h);
         }
 
+        // Things stand no lower than the water's surface, and rock rises up to its lift above its corners (ADR-478).
         var floor = -level * LevelSpacing;
-        var range = (floor + (low * TileSize / ReliefLimits.StepsPerCell), floor + (high * TileSize / ReliefLimits.StepsPerCell));
+        var range = (floor + (Math.Max(low / (float)ReliefLimits.StepsPerCell, StandHeight) * TileSize),
+            floor + (((high / (float)ReliefLimits.StepsPerCell) + ReliefSurface.MostLift) * TileSize));
         KeptRanges.GetOrCreateValue(map).Levels[level] = (map.Width, map.Height, range);
         return range;
     }

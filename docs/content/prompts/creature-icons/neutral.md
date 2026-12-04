@@ -16,21 +16,24 @@ and the checks are in [creature-icon-prompts.md](../creature-icon-prompts.md); t
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Neutral creatures of the wilds and the ruins: no faction colours, natural and weathered
-materials, each creature in its own colours. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide
-by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide
-creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with
-the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
-background, PNG with alpha. The icons, left to right: 1 a medieval peasant, a gaunt weathered serf with a grim hungry face, unshaven,
-a patched brown wool tunic belted with rope, a ragged grey hood, legs wrapped in muddy rags and worn leather shoes, an old wooden
-pitchfork with iron tines held in both hands; 2 a halfling, a small stocky man half the height of a human, grown and weathered, not a
-child, a wary grim round face with a stubbled jaw, curly brown hair, big bare hairy feet, a patched green-brown jerkin, a leather belt
-with pouches, a leather sling whirling above his head in one hand, a pouch of sling stones at the hip
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Neutral creatures of the wilds and the ruins: no faction colours,
+natural and weathered materials, each creature in its own colours. 2 separate icons side by side in one row, each alone in its own
+equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its
+head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off
+there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background,
+PNG with alpha. The icons, left to right: 1 a medieval peasant, a gaunt weathered serf with a grim hungry face, unshaven, a patched
+brown wool tunic belted with rope, a ragged grey hood, legs wrapped in muddy rags and worn leather shoes, an old wooden pitchfork with
+iron tines held in both hands; 2 a halfling, a small stocky man half the height of a human, grown and weathered, not a child, a wary
+grim round face with a stubbled jaw, curly brown hair, big bare hairy feet, a patched green-brown jerkin, a leather belt with pouches,
+a leather sling whirling above his head in one hand, a pouch of sling stones at the hip
 ```
 
 | # | File |
@@ -44,20 +47,23 @@ with pouches, a leather sling whirling above his head in one hand, a pouch of sl
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Neutral creatures of the wilds and the ruins: no faction colours, natural and weathered
-materials, each creature in its own colours. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide
-by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide
-creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with
-the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
-background, PNG with alpha. The icons, left to right: 1 a gnoll, a lean hunched hyena-headed humanoid on digitigrade hyena legs,
-coarse tawny-grey fur with dark spots, a bristling black mane down its neck and back, a snarling muzzle with yellow fangs, long clawed
-fingers, scraps of studded leather armour and a crude flail of chain and a spiked iron ball; 2 a hooded human bandit with a scarf over
-the lower face, a short sword and a dagger
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Neutral creatures of the wilds and the ruins: no faction colours,
+natural and weathered materials, each creature in its own colours. 2 separate icons side by side in one row, each alone in its own
+equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its
+head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off
+there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background,
+PNG with alpha. The icons, left to right: 1 a gnoll, a lean hunched hyena-headed humanoid on digitigrade hyena legs, coarse tawny-grey
+fur with dark spots, a bristling black mane down its neck and back, a snarling muzzle with yellow fangs, long clawed fingers, scraps of
+studded leather armour and a crude flail of chain and a spiked iron ball; 2 a hooded human bandit with a scarf over the lower face, a
+short sword and a dagger
 ```
 
 | # | File |
@@ -71,18 +77,21 @@ the lower face, a short sword and a dagger
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Neutral creatures of the wilds and the ruins: no faction colours, natural and weathered
-materials, each creature in its own colours. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide
-by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide
-creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with
-the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent
-background, PNG with alpha. The icons, left to right: 1 a tall green-grey troll with long arms and mossy hide, a branch club, wounds
-closing on its skin; 2 a woolly mammoth with long curved tusks and shaggy dark fur
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Neutral creatures of the wilds and the ruins: no faction colours,
+natural and weathered materials, each creature in its own colours. 2 separate icons side by side in one row, each alone in its own
+equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its
+head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off
+there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background,
+PNG with alpha. The icons, left to right: 1 a tall green-grey troll with long arms and mossy hide, a branch club, wounds closing on its
+skin; 2 a woolly mammoth with long curved tusks and shaggy dark fur
 ```
 
 | # | File |

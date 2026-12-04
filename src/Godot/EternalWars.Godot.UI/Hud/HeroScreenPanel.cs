@@ -488,7 +488,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         var doll = new VBoxContainer();
         doll.AddThemeConstantOverride("separation", UiSpacing.Gap);
         var figure = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
-        figure.AddThemeConstantOverride("separation", UiSpacing.Section);
+        figure.AddThemeConstantOverride("separation", _gear.Doll.ColumnGap); // the machines as far from the figure as the misc column
         figure.AddChild(_gear.Doll);
         _machines.Row.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         figure.AddChild(_machines.Row);
@@ -558,9 +558,10 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", UiSpacing.Gap);
         header.AddChild(Heading("Army"));
-        header.AddChild(_formation.Row); // loose or tight in battle (ADR-462)
         _army.Strip.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _army.Strip.Alignment = FlowContainer.AlignmentMode.End;
+        _army.Strip.AddChild(_formation.Row); // loose or tight in battle (ADR-462), on the right just before the stack's buttons
+        _army.Strip.MoveChild(_formation.Row, 0);
         header.AddChild(_army.Strip);
         army.AddChild(header);
         _army.Bar.ShowsHero = false; // the screen's portrait card is the hero's

@@ -11,7 +11,7 @@ This file holds what every environment prompt shares; the prompt blocks are in o
 
 | File | Holds | Negative |
 |---|---|---|
-| [rocks.md](environment/rocks.md) | `scenery.rock.*`: boulder clusters, small to huge | `ENV-NEG` |
+| [rocks.md](environment/rocks.md) | `scenery.rock.*`: boulder clusters, small to huge; the cliffs' foot and rim rocks | `ENV-NEG` |
 | [plants.md](environment/plants.md) | `scenery.tree.*`, `dead-tree.*`, `bush.*`, `mushrooms.*`, `flowers.*` | `ENV-NEG` |
 | [water-and-ground.md](environment/water-and-ground.md) | `scenery.pond.*`, `fissure.*`, `mound.*` | `ENV-NEG` |
 | [ruins-and-bones.md](environment/ruins-and-bones.md) | `scenery.ruins.*`, `bones.*`, `wall.*` | `ENV-NEG` |
@@ -84,8 +84,8 @@ For the scenery, the obstacles and the props; the ground clutter's are in [its f
   texture set (albedo, normal, ORM), or the shared materials. No animation (the game sways trees and ripples water itself).
 - **Names**: `scenery_<kind>_<size>_<family>.glb` (`scenery_rock_small_green.glb`, `scenery_tree_grove_cold.glb`), with `<kind>` and
   `<size>` from the scenery id (`scenery.rock.small` → `rock_small`); `obstacle_<kind>_<family>.glb`; `scatter_<id>.glb`;
-  `clutter_<id>.glb` and `clutter_<terrain>_<piece>.glb`; `mat_<id>.png` and its maps (`mat_<id>_normal.png`, `..._roughness.png`,
-  `..._ao.png`, `..._height.png`).
+  `cliff_<piece>.glb`; `clutter_<id>.glb` and `clutter_<terrain>_<piece>.glb`; `mat_<id>.png` and its maps (`mat_<id>_normal.png`,
+  `..._roughness.png`, `..._ao.png`, `..._height.png`).
 - **Colour**: as the terrains, rich in the model; the game's light and grading make the mood. A piece must stand apart from the ground
   it sits on (darker or lighter, never the same tone).
 

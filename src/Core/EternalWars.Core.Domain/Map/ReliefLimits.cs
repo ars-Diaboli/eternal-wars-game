@@ -1,9 +1,10 @@
 namespace EternalWars.Core.Domain.Map;
 
 /// <summary>
-/// The relief's limits (ADR-075, ADR-182 h), in eighths of a cell width. A corner's range follows the tiles that share it:
-/// walkable ground 0–4 cell widths, water below 0, impassable rock above 4. Where water meets walkable ground (or rock) the
-/// corner is the shoreline, 0; where rock meets walkable ground it is the cliff's foot, 4. Nothing more is enforced.
+/// The relief's limits (ADR-075, ADR-182 h, ADR-478), in eighths of a cell width. A corner's range follows the tiles that share it: dry
+/// walkable ground 0–4 cell widths, water (deep or shallow) below 0, impassable rock above 4. Where water meets dry ground or rock the corner
+/// is the shoreline, 0, the water's surface (<see cref="SeaLevel"/>). Where rock meets dry ground the corner is the cliff's foot and belongs to
+/// the ground (0–4): the cliff rises inside the rock. Nothing more is enforced.
 /// </summary>
 public static class ReliefLimits
 {
@@ -19,40 +20,21 @@ public static class ReliefLimits
     /// <summary>The highest stored height: just under 8 cell widths.</summary>
     public const int StoredMax = (8 * StepsPerCell) - 1;
 
+    /// <summary>The water's surface on every level, in eighths: the shoreline's height (ADR-478).</summary>
+    public const int SeaLevel = 0;
+
+    /// <summary>How deep the shaper takes deep water's bed, in eighths: 1.5 cells (ADR-478).</summary>
+    public const int DeepestBed = -12;
+
     /// <summary>The range a corner of <paramref name="map"/> may take, from the tiles around it.</summary>
     public static (int Min, int Max) RangeAt(AdventureMap map, int level, int cx, int cy)
     {
-        bool walkable = false, water = false, rock = false;
-        for (var y = cy - 1; y <= cy; y++)
+        var around = GroundKinds.Around(map, level, cx, cy);
+        return around switch
         {
-            for (var x = cx - 1; x <= cx; x++)
-            {
-                if (x < 0 || y < 0 || x >= map.Width || y >= map.Height)
-                {
-                    continue;
-                }
-
-                switch (map.GetTerrain(new(x, y, level)))
-                {
-                    case TerrainType.Water:
-                        water = true;
-                        break;
-                    case TerrainType.Rock:
-                        rock = true;
-                        break;
-                    default:
-                        walkable = true;
-                        break;
-                }
-            }
-        }
-
-        return (walkable, water, rock) switch
-        {
-            (_, true, _) when walkable || rock => (0, 0),
-            (true, _, true) => (WalkableMax, WalkableMax),
-            (true, _, _) => (0, WalkableMax),
-            (_, true, _) => (StoredMin, -1),
+            _ when around.HasWater && (around.HasDry || around.HasRock) => (SeaLevel, SeaLevel),
+            _ when around.HasWater => (StoredMin, SeaLevel - 1),
+            _ when around.HasDry => (0, WalkableMax),
             _ => (WalkableMax + 1, StoredMax),
         };
     }
@@ -62,5 +44,52 @@ public static class ReliefLimits
     {
         var (min, max) = RangeAt(map, level, cx, cy);
         return Math.Clamp(eighths, min, max);
+    }
+}
+
+/// <summary>
+/// The kinds of ground among the (up to four) tiles around a tile corner (ADR-478): dry walkable ground, shallow or deep water, impassable rock.
+/// </summary>
+public readonly record struct GroundKinds(bool HasDry, bool HasShallow, bool HasDeep, bool HasRock)
+{
+    /// <summary>Shallow or deep water.</summary>
+    public bool HasWater => HasShallow || HasDeep;
+
+    /// <summary>Only dry walkable ground: no water or rock.</summary>
+    public bool IsDry => HasDry && !HasWater && !HasRock;
+
+    /// <summary>Only rock.</summary>
+    public bool IsRock => HasRock && !HasDry && !HasWater;
+
+    /// <summary>Only water, shallow or deep.</summary>
+    public bool IsWater => HasWater && !HasDry && !HasRock;
+
+    /// <summary>The kinds of ground among the tiles around corner (<paramref name="cx"/>, <paramref name="cy"/>) inside the map.</summary>
+    public static GroundKinds Around(AdventureMap map, int level, int cx, int cy)
+    {
+        bool dry = false, shallow = false, deep = false, rock = false;
+        for (var y = Math.Max(cy - 1, 0); y <= Math.Min(cy, map.Height - 1); y++)
+        {
+            for (var x = Math.Max(cx - 1, 0); x <= Math.Min(cx, map.Width - 1); x++)
+            {
+                switch (map.GetTerrain(new(x, y, level)))
+                {
+                    case TerrainType.Water:
+                        deep = true;
+                        break;
+                    case TerrainType.ShallowWater:
+                        shallow = true;
+                        break;
+                    case TerrainType.Rock:
+                        rock = true;
+                        break;
+                    default:
+                        dry = true;
+                        break;
+                }
+            }
+        }
+
+        return new GroundKinds(dry, shallow, deep, rock);
     }
 }

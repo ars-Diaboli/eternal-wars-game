@@ -17,7 +17,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Terrain** (ADR-011, ADR-183) *(placeholder textures, objects and units)*: a smooth heightmapped landscape; the terrains' textures
   run into each other where biomes meet, over about two thirds of a tile (ADR-212), along wandering lines that do not follow the tile
   grid (a single tile of another terrain is a patch with rounded, wandering edges); a texture repeats every 8 tiles (ADR-415), its repeat hidden
-  by cells that each shift it and blend into each other the same way; cliffs are textured from the sides. Visual height must not contradict core tile data (cliffs = rock tiles).
+  by cells that each shift it and blend into each other the same way; steep ground (past about 40°) takes the cliff picture from the sides
+  (rock's picture until the cliff's own comes, ADR-478). Visual height must not contradict core tile data (cliffs = rock tiles).
 - **Units** (ADR-466) *(placeholders until the models)*: creatures and heroes are figures of primitives that show their kind: a
   humanoid with its weapon, a beast on four legs, a rider, a dragon, a construct, an elemental; flyers winged, holy creatures haloed,
   demons horned. Heroes on the map ride with a banner in their owner's colour and face where they walk.
@@ -29,15 +30,27 @@ creatures and buildings, heraldic player colours, iconic map objects).
   shaded on its own. Tiles with a road, a river or an object stay bare. A look only: nothing in the map file or the game, it never blocks,
   hand-made maps get it too, and it shows only near the camera. A graphics setting on this computer: "Ground clutter" in the F10 menu's
   "Settings" tab, on by default; the map editor has its own "Ground clutter" toggle in the View menu, on by default.
-- **Relief** (ADR-075, ADR-181, ADR-182, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the
-  battlefield stays flat. Walkable ground lies between **0 and 4 cell widths** high, water below 0, impassable rock above 4 (4.5–6, the
-  cliffs). The height is the map's own data, one value **per tile corner** in steps of 1/8 cell width, so tiles always meet and slopes are
-  smooth; the [generator](random-maps.md#relief) sets it by terrain and the [map editor](tools.md#map-editor) reshapes it within the same
-  limits. Heights by terrain *(placeholders)*: swamp, shallow water and ice 0–0.25; beach 0.5; sand 0.75; grass, dirt and cursed lands 1;
-  forest floor and subterranean 1.25; wasteland 1.5; snow 2; rough 2.5; highlands 3; lava 3.25; rocky ground 3.5; deep water −0.5.
+- **Relief** (ADR-075, ADR-181, ADR-182, ADR-478, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the
+  battlefield stays flat. Walkable ground lies between **0 and 4 cell widths** high, water below 0, impassable rock above 4; a corner
+  where water meets anything else is the shoreline, at exactly 0. The height is the map's own data, one value **per tile corner** in steps of
+  1/8 cell width, so tiles always meet; the [generator](random-maps.md#relief) sets it by terrain and the
+  [map editor](tools.md#map-editor) reshapes it within the same limits. Heights by terrain *(placeholders)*: swamp and ice 0–0.25; beach
+  0.5; sand 0.75; grass, dirt and cursed lands 1; forest floor and subterranean 1.25; wasteland 1.5; snow 2; rough 2.5; highlands 3; lava
+  3.25; rocky ground 3.5; shallow water's bed −0.25 (flat); deep water's bed sinks 0.5 a corner from the shore, down to −1.5.
+  **Cliffs**: impassable rock rises from the walkable ground at its foot, 2.5 cell widths at its edge and 0.75 more each corner further
+  in, broken by crags; the 3D view lifts rock up to 1.5 more by how much rock surrounds a point, so a rock wall one tile wide stands up
+  and its corners are rounded. **Water**: one flat, transparent surface at height 0 over deep and shallow water, darker and more opaque
+  the deeper it is (the bed shows near the shore), with drifting waves, the sky's reflection at a grazing look and foam along the
+  waterline; the ground swaps to the water's bed at the waterline, not at a tile's edge. The view evens out the eighths' small terraces
+  on walkable ground (a corner with walkable ground round it is drawn as a mean of its near neighbours within 2 eighths of it) and
+  rounds the waterline; larger steps are drawn as stored.
   Objects stand on ground levelled to their entrance's height; heroes walk over the slopes; roads, rivers and route markers lie on the
   ground; a click picks the tile under the cursor on any slope. Underground has the same limits and no
   drawn ceiling. Older maps get their terrains' heights, blended, when loaded.
+- **Roads and rivers** (ADR-428, ADR-482): painted strips laid along the paths. A road follows a smooth line through its tiles: round
+  at each turn, inside the corner tile, and wavering a little on straight stretches as HoMM3's hand-drawn roads do (each tile's point
+  pushed up to 0.12 of a tile sideways, fixed by its place); its picture runs on unbroken along the line, and a round patch covers each
+  fork, end and lone tile. A river, a tile wide, runs straight from tile to tile, with its patch over each bend, fork and end.
 - **Fog of war** (ADR-099, ADR-176, ADR-179): a smooth fade from visible to hidden over about two tiles, never a hard cell edge, so a revealed
   circle reads as a round clearing; a partly explored object shows its explored part.
   Two looks, a setting on this computer: **Dark** (default), a starry void (sparse stars, mostly white with orange to blue accents) with drifting nebulae under the map, in 3D parallax; **Clouds**,
@@ -130,7 +143,7 @@ creatures and buildings, heraldic player colours, iconic map objects).
   hero does there, as the cursor decides it: crossed swords (attack), an open hand (visit), a hand reaching for a coin (pick up a pile, a
   chest or an artifact), a town gate (enter an own town), a handshake (meet an own hero); a plain move shows none.
 - **Heraldry** (ADR-211): each town type has a crest (its figure on a painted shield). It stands before the faction's name wherever the
-  UI names one: the town list, the town and hero screens' titles, the kingdom overview, the tavern's cards, the new-game screen's
+  UI names one: the town list, the town and hero screens' titles, the kingdom overview, the tavern's sheet, the new-game screen's
   factions, the leaderboard and the map editor's faction choices.
 - **Cursors** (ADR-204, [cursor-prompts.md](../content/prompts/cursor-prompts.md)): the pointer shows what a click would do. An arrow on menus,
   screens and panels, an hourglass while the computer plays or a game loads; on the adventure map a horse (move, with the days from the 2nd
@@ -339,9 +352,10 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
   - **Mage guild**: a shelf per level, dark with what it needs until built; the spell buildings' spells framed in their school's colour;
     the visiting hero's known spells marked, those learned on this visit marked apart, those it cannot learn greyed with the reason; the
     spell book is bought here. The war lodge shows the warcries by level.
-  - **Tavern**: the hero cards (each headed by the hero's portrait and name, the faction's crest before its class; the returning heroes
-    marked, ADR-433), the week's rumour and the Thieves' Guild; the tavern's strip button names the
-    next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
+  - **Tavern** (ADR-481): the heroes for hire as large portraits with their names, two to a row, the picked one rimmed in the player's
+    colour; beside them the picked hero's sheet: name, the faction's crest before its class (ADR-433), primary stats, specialty, each skill
+    with what it does, the preferred creature, the army it brings (a returning hero: its level and army) and Hire; the Thieves' Guild above,
+    the week's rumour under them; the tavern's strip button names the next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
     Max and Trade; the Resource Silo's income; sending to an ally when the player has one. **Blacksmith**: a card per machine with its
     stats, price and Buy, greyed with the reason without a visiting hero. **Fort**: the walls, keep, towers, gate and moat of its level,
     the next level's gain, the garrison's strength and the siege bonus of the town's buildings. **Caravan**: the dwellings in reach, the
@@ -353,7 +367,7 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
 ## Hero and exchange screens
 ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/hero-screen-plan.md).
 - **Hero screen** (H, the hero card or the hero list): one page over the map, which scrolls only when the window is too small for it; its
-  close button stands at the far end of the resources' bar above it (ADR-463). Every panel is 16 px inside at the sides and 12 px at the
+  close button stands at the very end of the resources' bar above it (ADR-463). Every panel is 16 px inside at the sides and 12 px at the
   top and bottom. Under 1,600 px of window width its tiles (56 px, else 72) and the portrait card are smaller.
   - **Portrait card** (left): the portrait framed in the player's colour and, under it, the preferred creature's portrait (its tooltip
     names the creature, its upgrade and the battle bonus) and the specialty's icon; beside the portrait the crest, the name (a click: the
@@ -363,12 +377,13 @@ ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/he
     Under them the secondary skills: each group the hero has as a whole row of its three skills, icon, level pips and name, a skill not
     learned yet half visible; the group's points in the tooltip.
   - **Paper doll** (centre): the figure with its places, the misc column on its left and the three war machines in colour in a column on
-    its right; under it each relic or set with its progress and Join / Take apart, then the spell book (a window over the screen; Ctrl +
+    its right, each column as far from the figure; under it each relic or set with its progress and Join / Take apart, then the spell book (a window over the screen; Ctrl +
     Tab), Take off all and **Dismiss hero** (it asks first, naming what is lost; greyed with the reason when refused).
   - **Backpack** (beside the doll): the count, the sort and the slot filter over a five-wide grid that shows as many rows as its box holds,
     more only as the artifacts need, so its scroll bar shows only when they do not fit.
   - **Heroes** (right): the player's heroes in a column from the top, the shown one raised; a click switches ([ and ] too).
-  - **Army** (under the doll): the formation, **Loose** or **Tight** (ADR-462), and the action strip in its header; the seven slots fill
+  - **Army** (under the doll): the formation, **Loose** or **Tight** as radio buttons (ADR-462, ADR-481), on the right of its header just
+    before the action strip; the seven slots fill
     the width, square.
 - **Exchange screen** (two own heroes meet, or the town's Exchange): two mirrored panels, the hero who moved on the left, each with the
   compact card (stats, experience, mana and movement), the specialty and skills as small icons, the army row, the war machines, the doll
@@ -391,7 +406,7 @@ ADR-125; objects under the fog as last seen). Held and let go it closes; a quick
 touch screen (ADR-190) a finger held still for half a second opens it and it stays open when lifted; a tap is a click, a moved finger a drag. The
 "Detailed tooltips" setting (off by default, the F10 menu's "Settings" tab, kept with the speed settings) adds the formulas and the raw numbers.
 A line of numbers shows each stat (Attack, Defense, Spell Power, Knowledge, Damage, Health, Speed, Initiative, Shots, Morale, Luck) as its
-icon before the value, as the creature and tavern cards do (ADR-435).
+icon before the value, as the creature card and the tavern's sheet do (ADR-435).
 
 ## Speed settings
 ADR-088, ADR-090, ADR-095. Player settings (`settings.json` in the user data folder, not in saves; they change nothing in the game) for own

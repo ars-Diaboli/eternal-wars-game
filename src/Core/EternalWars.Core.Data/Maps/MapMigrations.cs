@@ -26,7 +26,7 @@ internal static class MapMigrations
     public const int UnversionedFormatVersion = 1;
 
     /// <summary>The steps, oldest first.</summary>
-    public static IReadOnlyList<IMapMigration> Steps { get; } = [new SkillsReplaceTactics(), new GuardModePerMonster(), new RuinsAreTheCrypt(), new HeightsFromTerrain(), new DifficultyNamedHoMM3sWay(), new OlderSceneryIsNotTurned()];
+    public static IReadOnlyList<IMapMigration> Steps { get; } = [new SkillsReplaceTactics(), new GuardModePerMonster(), new RuinsAreTheCrypt(), new HeightsFromTerrain(), new DifficultyNamedHoMM3sWay(), new OlderSceneryIsNotTurned(), new ShallowWaterUnderTheSurface()];
 
     private static readonly JsonNodeOptions NodeOptions = new() { PropertyNameCaseInsensitive = true };
 
@@ -205,6 +205,82 @@ internal static class MapMigrations
 
             ReliefShaper.FromTerrain(ground);
             map["heights"] = new JsonArray([.. MapConverter.WriteHeights(ground).Select(l => (JsonNode)new JsonArray([.. l.Select(r => (JsonNode)JsonValue.Create(r))]))]);
+        }
+    }
+
+    /// <summary>
+    /// v48 (ADR-478): water has a surface at the sea level, and shallow water's bed lies under it. In an older map a corner with only water round
+    /// it, some of it shallow, was stored at the sea level or above (shallow water was walkable ground, 0–0.25 cell); it moves to shallow
+    /// water's bed (<see cref="ReliefTable"/>), so the water shows over it. Every other corner keeps its height (cliffs and deep beds an older map
+    /// lacks come with "Heights from terrain" in the editor). A map without heights, or whose layers cannot be read, is left as it is.
+    /// </summary>
+    private sealed class ShallowWaterUnderTheSurface : IMapMigration
+    {
+        public int Version => 48;
+
+        public void Apply(JsonObject map)
+        {
+            if (map["terrain"] is not JsonArray terrainLevels || map["heights"] is not JsonArray heightLevels || terrainLevels.Count != heightLevels.Count)
+            {
+                return;
+            }
+
+            var bed = HeightCodes.ToCode(ReliefTable.Of(TerrainType.ShallowWater).Base);
+            for (var level = 0; level < terrainLevels.Count; level++)
+            {
+                if (Rows(terrainLevels[level]) is not { Count: > 0 } terrain || Rows(heightLevels[level]) is not { } heights
+                    || heights.Count != terrain.Count + 1 || heights.Any(r => r.Length != terrain[0].Length + 1) || terrain.Any(r => r.Length != terrain[0].Length))
+                {
+                    continue;
+                }
+
+                var (width, height) = (terrain[0].Length, terrain.Count);
+                var rows = heights.Select(r => r.ToCharArray()).ToList();
+                for (var cy = 0; cy <= height; cy++)
+                {
+                    for (var cx = 0; cx <= width; cx++)
+                    {
+                        var (water, shallow) = (true, false);
+                        for (var y = Math.Max(cy - 1, 0); y <= Math.Min(cy, height - 1); y++)
+                        {
+                            for (var x = Math.Max(cx - 1, 0); x <= Math.Min(cx, width - 1); x++)
+                            {
+                                var known = TerrainCodes.TryFromCode(terrain[y][x], out var kind);
+                                water &= known && kind is TerrainType.Water or TerrainType.ShallowWater;
+                                shallow |= known && kind == TerrainType.ShallowWater;
+                            }
+                        }
+
+                        if (water && shallow && HeightCodes.FromCode(rows[cy][cx]) >= ReliefLimits.SeaLevel)
+                        {
+                            rows[cy][cx] = bed;
+                        }
+                    }
+                }
+
+                heightLevels[level] = new JsonArray([.. rows.Select(r => (JsonNode)JsonValue.Create(new string(r)))]);
+            }
+        }
+
+        private static List<string>? Rows(JsonNode? level)
+        {
+            if (level is not JsonArray rows)
+            {
+                return null;
+            }
+
+            var result = new List<string>();
+            foreach (var row in rows)
+            {
+                if (row is not JsonValue value || !value.TryGetValue<string>(out var text))
+                {
+                    return null;
+                }
+
+                result.Add(text);
+            }
+
+            return result;
         }
     }
 

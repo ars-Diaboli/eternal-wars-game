@@ -12,21 +12,23 @@ prompt is [`NEG-CREATURE`](../creature-icon-prompts.md#negative-prompt) there.
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw hide, rope, bone and
-rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row, each alone in its
-own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
-empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
-at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a small wiry green goblin with big ears and an
-angry face, a furious scowl, brows knotted, teeth bared in a snarl, no smile and no grin, a hide vest and a crude spear; 2 the same
-creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more
-ornate and richer in colour: taller, the same angry snarling face, no smile, a dented scrap-iron helmet, a spiked club, red-ochre war
-paint
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw
+hide, rope, bone and rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row,
+each alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin
+under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
+cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, left to right: 1 a small wiry green goblin with big ears and an angry face, a
+furious scowl, brows knotted, teeth bared in a snarl, no smile and no grin, a hide vest and a crude spear; 2 the same creature as the
+one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer
+in colour: taller, the same angry snarling face, no smile, a dented scrap-iron helmet, a spiked club, red-ochre war paint
 ```
 
 | # | File |
@@ -40,28 +42,30 @@ paint
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw hide, rope, bone and
-rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row, each alone in its
-own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
-empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
-at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a harpy with a wild-haired human head and
-torso, a pair of real dusty grey bird wings, big and clearly shaped like an eagle's or a vulture's: both wings semi-folded and held
-close at her sides: the bent wrist of each wing raised to about the height of her head just beside it, the folded wing sweeping down
-from there along her side, the long flight feathers hanging down to about her knees and flaring slightly outward at the tips,
-framing her body like a half-closed pair of eagle's wings at rest, not spread wide open and not raised high above her head, never
-hanging down like a feathered cloak, cape or shawl around her body, her torso and legs left in view between them; taloned bird legs;
-she has no arms and no hands: the wings grow straight out of her body where the arms would be, the wing roots covered in feathers up
-to the neck, so no human shoulders, upper arms, elbows or hands show anywhere, even half hidden behind the wings; 2 the same creature
-as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate
-and richer in colour: black wings, semi-folded at her sides in the same way, the wrists beside the head and the flight feathers
-hanging to the knees, still no arms, hands or bare shoulders, the wings growing from where the arms would be, a red-ochre painted
-face, iron caps on the talons
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw
+hide, rope, bone and rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row,
+each alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin
+under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
+cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, left to right: 1 a harpy with a wild-haired human head and torso, a pair of real
+dusty grey bird wings, big and clearly shaped like an eagle's or a vulture's: both wings semi-folded and held close at her sides: the
+bent wrist of each wing raised to about the height of her head just beside it, the folded wing sweeping down from there along her side,
+the long flight feathers hanging down to about her knees and flaring slightly outward at the tips, framing her body like a half-closed
+pair of eagle's wings at rest, not spread wide open and not raised high above her head, never hanging down like a feathered cloak, cape
+or shawl around her body, her torso and legs left in view between them; taloned bird legs; she has no arms and no hands: the wings grow
+straight out of her body where the arms would be, the wing roots covered in feathers up to the neck, so no human shoulders, upper arms,
+elbows or hands show anywhere, even half hidden behind the wings; 2 the same creature as the one to its left, clearly upgraded and told
+apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: black wings, semi-folded at her
+sides in the same way, the wrists beside the head and the flight feathers hanging to the knees, still no arms, hands or bare shoulders,
+the wings growing from where the arms would be, a red-ochre painted face, iron caps on the talons
 ```
 
 | # | File |
@@ -75,20 +79,23 @@ face, iron caps on the talons
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw hide, rope, bone and
-rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row, each alone in its
-own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
-empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
-at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a muscular grey-green orc with tusks, a
-leather harness and a heavy cleaver; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same
-face and build but larger, heavier armed, more ornate and richer in colour: a bare chest covered in red-ochre scars, an axe in each
-hand, a bone necklace, a furious roar
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw
+hide, rope, bone and rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row,
+each alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin
+under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
+cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, left to right: 1 a muscular grey-green orc with tusks, a leather harness and a heavy
+cleaver; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger,
+heavier armed, more ornate and richer in colour: a bare chest covered in red-ochre scars, an axe in each hand, a bone necklace, a
+furious roar
 ```
 
 | # | File |
@@ -102,20 +109,23 @@ hand, a bone necklace, a furious roar
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw hide, rope, bone and
-rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row, each alone in its
-own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
-empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
-at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a centaur with a dusty dun horse body and a
-weathered human torso, a spear held in both hands, no shield; 2 the same creature as the one to its left, clearly upgraded and told
-apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: a horned beast-skull helmet, a
-red-ochre painted war cape, a long spear hung with feathers, still no shield
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw
+hide, rope, bone and rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row,
+each alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin
+under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
+cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, left to right: 1 a centaur with a dusty dun horse body and a weathered human torso,
+a spear held in both hands, no shield; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the
+same face and build but larger, heavier armed, more ornate and richer in colour: a horned beast-skull helmet, a red-ochre painted war
+cape, a long spear hung with feathers, still no shield
 ```
 
 | # | File |
@@ -129,24 +139,26 @@ red-ochre painted war cape, a long spear hung with feathers, still no shield
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw hide, rope, bone and
-rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row, each alone in its
-own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
-empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
-at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a huge heavy ogre with grey skin, broad and
-powerful, thick muscle under a moderate round belly, heavy but not obese and not hugely fat, the belly smaller than the chest is
-broad; two short tusks, one on each side of the jaw, thick and slightly curved, jutting up from the lower jaw only a little past the
-upper lip, ending well below the cheekbones, both clearly visible but modest, not long boar tusks; a tree-trunk club on the shoulder;
-2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier
-armed, more ornate and richer in colour: the same build, a moderate belly and not obese, the same two short modest tusks, a shaman's
-headdress of horns, red-ochre runes on its skin, a bone staff gripped in one hand, the other hand empty; no fire, no flame, no glow
-and no magic effect anywhere
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw
+hide, rope, bone and rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row,
+each alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin
+under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
+cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, left to right: 1 a huge heavy ogre with grey skin, broad and powerful, thick muscle
+under a moderate round belly, heavy but not obese and not hugely fat, the belly smaller than the chest is broad; two short tusks, one
+on each side of the jaw, thick and slightly curved, jutting up from the lower jaw only a little past the upper lip, ending well below
+the cheekbones, both clearly visible but modest, not long boar tusks; a tree-trunk club on the shoulder; 2 the same creature as the one
+to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in
+colour: the same build, a moderate belly and not obese, the same two short modest tusks, a shaman's headdress of horns, red-ochre runes
+on its skin, a bone staff gripped in one hand, the other hand empty; no fire, no flame, no glow and no magic effect anywhere
 ```
 
 | # | File |
@@ -160,21 +172,24 @@ and no magic effect anywhere
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw hide, rope, bone and
-rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row, each alone in its
-own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
-empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
-at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a goblin rider on a big grey wolf, a curved
-blade raised, the goblin's face angry and snarling, no smile and no grin; 2 the same creature as the one to its left, clearly upgraded
-and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: the wolf armoured in
-scrap-iron plates, the rider in a horned helmet, the same angry snarling face, raising a long curved scimitar-like blade of scrap
-iron, longer and broader than the wolf rider's, no spear
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw
+hide, rope, bone and rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row,
+each alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin
+under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
+cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, left to right: 1 a goblin rider on a big grey wolf, a curved blade raised, the
+goblin's face angry and snarling, no smile and no grin; 2 the same creature as the one to its left, clearly upgraded and told apart at
+a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: the wolf armoured in scrap-iron plates,
+the rider in a horned helmet, the same angry snarling face, raising a long curved scimitar-like blade of scrap iron, longer and broader
+than the wolf rider's, no spear
 ```
 
 | # | File |
@@ -188,20 +203,23 @@ iron, longer and broader than the wolf rider's, no spear
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw hide, rope, bone and
-rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row, each alone in its
-own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
-empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
-at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a giant eagle-like bird with dusty plumage,
-wings spread, a hooked beak; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face
-and build but larger, heavier armed, more ornate and richer in colour: dark grey-blue feathers crackling with lightning, a crest of
-white feathers, eyes glowing white
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw
+hide, rope, bone and rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row,
+each alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin
+under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
+cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, left to right: 1 a giant eagle-like bird with dusty plumage, wings spread, a hooked
+beak; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger,
+heavier armed, more ornate and richer in colour: dark grey-blue feathers crackling with lightning, a crest of white feathers, eyes
+glowing white
 ```
 
 | # | File |
@@ -215,24 +233,27 @@ white feathers, eyes glowing white
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw hide, rope, bone and
-rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row, each alone in its
-own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
-empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
-at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a cyclops, a towering muscular giant with grey
-skin like an ogre's, a weathered dull stone-grey with a faint cool tint, not green and not olive: a completely bald, smooth head with
-one single huge round eye in the middle of the face and no other eyes, no eyebrows, a heavy brow, a wide mouth with a jutting lower
-jaw and two short tusks, no beard and no hair anywhere, not an ape, a broad bare chest and long powerful arms, a loincloth of hide on
-a rope belt, bare feet, a rough boulder raised in one hand ready to throw; 2 the same creature as the one to its left, clearly
-upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: a cyclops
-king, the same bald one-eyed grey giant, still no hair or beard, darker slate-grey skin, never green, a crude crown of rusted iron
-spikes on the bald head, iron bracers, red-ochre war paint across the chest, a much larger boulder raised overhead in both hands
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw
+hide, rope, bone and rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row,
+each alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin
+under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
+cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, left to right: 1 a cyclops, a towering muscular giant with grey skin like an ogre's,
+a weathered dull stone-grey with a faint cool tint, not green and not olive: a completely bald, smooth head with one single huge round
+eye in the middle of the face and no other eyes, no eyebrows, a heavy brow, a wide mouth with a jutting lower jaw and two short tusks,
+no beard and no hair anywhere, not an ape, a broad bare chest and long powerful arms, a loincloth of hide on a rope belt, bare feet, a
+rough boulder raised in one hand ready to throw; 2 the same creature as the one to its left, clearly upgraded and told apart at a
+glance: the same face and build but larger, heavier armed, more ornate and richer in colour: a cyclops king, the same bald one-eyed
+grey giant, still no hair or beard, darker slate-grey skin, never green, a crude crown of rusted iron spikes on the bald head, iron
+bracers, red-ochre war paint across the chest, a much larger boulder raised overhead in both hands
 ```
 
 | # | File |
@@ -246,29 +267,31 @@ spikes on the bald head, iron bracers, red-ochre war paint across the chest, a m
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw hide, rope, bone and
-rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row, each alone in its
-own equal upright cell 2 wide by 3 tall, the whole creature fitted inside its cell from the top of the head to the feet with about 8 %
-empty margin, a long or wide creature (a rider, a beast, a dragon) drawn smaller so that its whole length fits the cell's width, both
-at the same scale and with the same light; nothing crosses into the other cell. No grid lines, no borders, no frames, no text, no
-labels, no numbers. Transparent background, PNG with alpha. The icons, left to right: 1 a behemoth, a massive hunched ape-like beast
-shown whole, standing on two short thick bowed legs and leaning forward with its huge long arms reaching out in front of it, the
-clawed hands held forward ahead of its body toward the viewer, raised a little off the ground and ready to strike, not hanging at its
-sides: a big round hunched back and heavy shoulders, a lean hard torso with a flat muscled stomach and no belly at all, not fat, not
-pot-bellied, a large head thrust forward and low; thick dusty tan-brown hide, mostly bare on the arms, chest, stomach and legs, with
-shaggy dusty brown fur only on the top of the head, the shoulders and the ridge of the back, and a shaggy beard of fur on the chin and
-jaw; a broad flat brutish face with a heavy brow, small fierce red eyes, a flat nose and a huge wide mouth open in a roar, crowded
-with long sharp curved fangs; enormous hands, each with three or four very long curved claws like scythe blades, as long as its
-forearms, pale bone in colour and darkening toward the tips; short clawed feet; no armour, no chains and no shackles; 2 the same
-creature as the one to its left, clearly upgraded and told apart at a glance: an ancient behemoth, the same hunched ape-like beast in
-the same pose, hands forward and no belly, but bigger and older: pale grey hide and shaggy grey-white fur on the head, shoulders, back
-and beard, a ridge of bone spikes along the back, longer fangs and even longer claws; no chains, no shackles, no cuffs and no metal
-anywhere
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Stronghold creatures: orc clans and the beasts of the badlands, raw
+hide, rope, bone and rusted scrap iron, ochre dust, red-ochre war paint; rough and enduring. 2 separate icons side by side in one row,
+each alone in its own equal upright cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin
+under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
+cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
+Transparent background, PNG with alpha. The icons, left to right: 1 a behemoth, a massive hunched ape-like beast shown whole, standing
+on two short thick bowed legs and leaning forward with its huge long arms reaching out in front of it, the clawed hands held forward
+ahead of its body toward the viewer, raised a little off the ground and ready to strike, not hanging at its sides: a big round hunched
+back and heavy shoulders, a lean hard torso with a flat muscled stomach and no belly at all, not fat, not pot-bellied, a large head
+thrust forward and low; thick dusty tan-brown hide, mostly bare on the arms, chest, stomach and legs, with shaggy dusty brown fur only
+on the top of the head, the shoulders and the ridge of the back, and a shaggy beard of fur on the chin and jaw; a broad flat brutish
+face with a heavy brow, small fierce red eyes, a flat nose and a huge wide mouth open in a roar, crowded with long sharp curved fangs;
+enormous hands, each with three or four very long curved claws like scythe blades, as long as its forearms, pale bone in colour and
+darkening toward the tips; short clawed feet; no armour, no chains and no shackles; 2 the same creature as the one to its left, clearly
+upgraded and told apart at a glance: an ancient behemoth, the same hunched ape-like beast in the same pose, hands forward and no belly,
+but bigger and older: pale grey hide and shaggy grey-white fur on the head, shoulders, back and beard, a ridge of bone spikes along the
+back, longer fangs and even longer claws; no chains, no shackles, no cuffs and no metal anywhere
 ```
 
 | # | File |

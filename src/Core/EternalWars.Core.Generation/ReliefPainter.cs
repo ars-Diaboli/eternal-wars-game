@@ -9,7 +9,10 @@ namespace EternalWars.Core.Generation;
 /// (<c>heights</c> per level, <c>dunes</c> per zone), so the rest of a generated map is the same with or without it. Looks only.
 /// <list type="bullet">
 /// <item>Noise: smooth value noise over a lattice <see cref="NoiseSpacing"/> corners apart, up to <see cref="NoiseAmplitude"/> eighths
-/// (¼ cell) up or down. None on corners inside flat terrain (shallow water, ice).</item>
+/// (¼ cell) up or down, on dry ground. None on corners inside flat terrain (ice), on the shoreline or under water (the beds keep their
+/// slope, ADR-478).</item>
+/// <item>Crags: on corners inside rock, a rougher noise <see cref="CragSpacing"/> corners apart, up to <see cref="CragAmplitude"/> eighths, from
+/// its own stream (<c>crags</c> per level), so the cliffs' tops are broken (ADR-478).</item>
 /// <item>Dunes: on corners with only sand around them, rows <see cref="DuneWavelength"/> corners apart, up to <see cref="DuneAmplitude"/>
 /// eighths; each zone draws its rows' direction and phase, and the noise bends them.</item>
 /// </list>
@@ -22,6 +25,12 @@ public static class ReliefPainter
 
     /// <summary>How far apart the noise's lattice points are, in corners.</summary>
     public const int NoiseSpacing = 6;
+
+    /// <summary>The crags' reach either way, in eighths: ¾ cell.</summary>
+    public const double CragAmplitude = 6;
+
+    /// <summary>How far apart the crags' lattice points are, in corners.</summary>
+    public const int CragSpacing = 2;
 
     /// <summary>The dunes' reach either way, in eighths: about 0.15 cell.</summary>
     public const double DuneAmplitude = 1.2;
@@ -44,13 +53,22 @@ public static class ReliefPainter
         var dunes = new Dictionary<int, Dune>();
         for (var level = 0; level < map.Levels; level++)
         {
-            var noise = new ValueNoise(streams.For("heights", level), map.Width + 1, map.Height + 1);
+            var noise = new ValueNoise(streams.For("heights", level), map.Width + 1, map.Height + 1, NoiseSpacing);
+            var crags = new ValueNoise(streams.For("crags", level), map.Width + 1, map.Height + 1, CragSpacing);
             for (var cy = 0; cy <= map.Height; cy++)
             {
                 for (var cx = 0; cx <= map.Width; cx++)
                 {
                     var around = TilesAround(map, level, cx, cy).ToList();
-                    if (around.All(ReliefTable.IsFlat))
+                    var kinds = GroundKinds.Around(map, level, cx, cy);
+                    if (kinds.IsRock)
+                    {
+                        var crag = map.GetCorner(level, cx, cy) + (CragAmplitude * crags.At(cx, cy));
+                        map.SetCorner(level, cx, cy, ReliefLimits.Clamp(map, level, cx, cy, (int)Math.Round(crag, MidpointRounding.AwayFromZero)));
+                        continue;
+                    }
+
+                    if (kinds.HasWater || around.All(ReliefTable.IsFlat))
                     {
                         continue;
                     }
@@ -94,10 +112,13 @@ public static class ReliefPainter
         private readonly double[] _values;
         private readonly int _stride;
 
-        public ValueNoise(GameRandom random, int width, int height)
+        private readonly int _spacing;
+
+        public ValueNoise(GameRandom random, int width, int height, int spacing)
         {
-            _stride = (width / NoiseSpacing) + 2;
-            var rows = (height / NoiseSpacing) + 2;
+            _spacing = spacing;
+            _stride = (width / spacing) + 2;
+            var rows = (height / spacing) + 2;
             _values = new double[_stride * rows];
             for (var i = 0; i < _values.Length; i++)
             {
@@ -107,8 +128,8 @@ public static class ReliefPainter
 
         public double At(int cx, int cy)
         {
-            var (x, fx) = (cx / NoiseSpacing, Smooth((double)(cx % NoiseSpacing) / NoiseSpacing));
-            var (y, fy) = (cy / NoiseSpacing, Smooth((double)(cy % NoiseSpacing) / NoiseSpacing));
+            var (x, fx) = (cx / _spacing, Smooth((double)(cx % _spacing) / _spacing));
+            var (y, fy) = (cy / _spacing, Smooth((double)(cy % _spacing) / _spacing));
             var top = Lerp(Value(x, y), Value(x + 1, y), fx);
             var bottom = Lerp(Value(x, y + 1), Value(x + 1, y + 1), fx);
             return Lerp(top, bottom, fy);

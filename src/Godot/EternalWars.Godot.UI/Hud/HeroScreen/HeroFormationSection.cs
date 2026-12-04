@@ -9,12 +9,12 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
-/// The army's formation on the hero screen (ADR-462): Loose and Tight as two buttons of which one is pressed, the army section's. A press sends
+/// The army's formation on the hero screen (ADR-462): Loose and Tight as two radio buttons, the army section's. A press sends
 /// <see cref="SetFormationCommand"/>; the buttons follow <see cref="HeroFormationChanged"/>.
 /// </summary>
 internal sealed class HeroFormationSection : HeroSection
 {
-    private readonly Dictionary<ArmyFormation, Button> _buttons = [];
+    private readonly Dictionary<ArmyFormation, CheckBox> _buttons = [];
 
     public HeroFormationSection(IHeroSectionHost panel)
         : base(panel)
@@ -23,13 +23,12 @@ internal sealed class HeroFormationSection : HeroSection
         var group = new ButtonGroup { AllowUnpress = false };
         foreach (var formation in Enum.GetValues<ArmyFormation>())
         {
-            var button = new Button
+            var button = new CheckBox // in a group: drawn as a radio button
             {
                 Text = Formations.Name(formation),
-                ToggleMode = true,
                 ButtonGroup = group,
                 TooltipText = Formations.Describe(formation),
-            }.WithIcon(formation == ArmyFormation.Tight ? UiIcon.FormationTight : UiIcon.FormationLoose, keepText: true);
+            };
             button.SetMeta(AutoInput.LabelMeta, $"{Formations.Name(formation)} formation");
             button.Pressed += () => Choose(formation);
             _buttons[formation] = button;
@@ -46,7 +45,6 @@ internal sealed class HeroFormationSection : HeroSection
         foreach (var (formation, button) in _buttons)
         {
             button.SetPressedNoSignal(formation == hero.Formation);
-            button.Modulate = formation == hero.Formation ? Colors.White : UiTheme.DimmedText; // the other one reads as not chosen
         }
     }
 

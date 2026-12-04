@@ -40,6 +40,7 @@ $exchangeMap = Join-Path $PSScriptRoot 'smoke/exchange.ewmap.json'
 $heroScreenMap = Join-Path $PSScriptRoot 'smoke/hero-screen.ewmap.json'
 $battleMap = Join-Path $PSScriptRoot 'smoke/battle.ewmap.json'
 $townsMap = Join-Path $PSScriptRoot 'smoke/towns.ewmap.json'
+$roadsMap = Join-Path $PSScriptRoot 'smoke/roads.ewmap.json'
 $townExchangeMap = Join-Path $PSScriptRoot 'smoke/town-exchange.ewmap.json'
 $townLayoutsMap = Join-Path $PSScriptRoot 'smoke/town-layouts.ewmap.json'
 $townStatesMap = Join-Path $PSScriptRoot 'smoke/town-states.ewmap.json'
@@ -188,6 +189,12 @@ $scenarios = @(
     # goes through the other seven, a while at each, then round them all again (the video memory stays level: one layout kept); Escape leaves.
     @{ Name = 'game-town-budget'; App = 'EternalWars.Game'; Frames = 300; Map = $townLayoutsMap; Args = @('--budget=2560x1440')
        Input = '3:key:Enter;12:key:T;34:key:Bracketright;56:key:Bracketright;78:key:Bracketright;100:key:Bracketright;122:key:Bracketright;144:key:Bracketright;166:key:Bracketright;188:key:Bracketright;200:key:Bracketright;212:key:Bracketright;224:key:Bracketright;236:key:Bracketright;248:key:Bracketright;260:key:Bracketright;272:key:Bracketright;290:key:Escape' },
+    # Roads as smooth curves (ADR-482): dirt bending at right angles, a fork, a diagonal staircase, a cobblestone loop and a long gravel run
+    # with a diagonal turn; looked at from the start, then zoomed in on the bends (the hero's sight shows part of them).
+    @{ Name = 'game-roads'; App = 'EternalWars.Game'; Frames = 30; Map = $roadsMap
+       Input = '3:key:Enter;16:wheel:up,4,800,450' },
+    # The same roads in the map editor, which shows the whole map without fog.
+    @{ Name = 'editor-roads'; App = 'EternalWars.MapEditor'; Frames = 16; Map = $roadsMap; Input = '6:wheel:up,2,700,450' },
     # The town's 3D scene (ADR-297): T opens Castlebridge (Haven's layout behind the bars, the map put away); a click on the tavern opens the
     # Tavern window, one on the keep the Hall; a right click on the Footman's dwelling (a greybox block) its information; Escape leaves, and
     # the map is back.
@@ -371,10 +378,11 @@ $scenarios = @(
        Input = '5:hold:S,8;18:hold:A,19;38:hold:W,8;51:hold:S,18;70:hold:D,13;88:hold:D,10;99:hold:S,7;111:hold:D,8;120:hold:W,30;155:hold:W,10;166:hold:D,3' },
     # Information windows on the screens (ADR-154, ADR-178): the kingdom overview's town row, then its total, each closed with Escape before
     # the screen is. Then the town screen's tavern window (V, ADR-296): the Thieves' Guild (ADR-079) from its button, closed with Escape;
-    # the first hero's and the second hero's information on their Hire buttons, each closed with Escape, then the tavern window and the
+    # the first hero's information on Hire, then the second hero's portrait picked and its information on Hire, each closed with Escape,
+    # then the tavern window and the
     # town screen.
     @{ Name = 'game-info-screens'; App = 'EternalWars.Game'; Frames = 88; Map = $townsMap
-       Input = '3:key:Enter;10:key:K;16:rclick:468,299;20:key:Escape;22:rclick:457,353;26:key:Escape;28:key:Escape;32:key:T;36:key:V;42:click:@Thieves'' guild;50:key:Escape;56:rclick:@Hire | 2500 gold#1;62:key:Escape;66:rclick:@Hire | 2500 gold#2;72:key:Escape;76:key:Escape;80:key:Escape' },
+       Input = '3:key:Enter;10:key:K;16:rclick:468,299;20:key:Escape;22:rclick:457,353;26:key:Escape;28:key:Escape;32:key:T;36:key:V;42:click:@Thieves'' guild;50:key:Escape;56:rclick:@Hire | 2500 gold;62:key:Escape;64:click:271,320;66:rclick:@Hire | 2500 gold;72:key:Escape;76:key:Escape;80:key:Escape' },
     # Hot-seat on the quests map (ADR-440): the two people's heroes stand close, so both know the seer's hut and the quest gate alike and a switch
     # keeps their figures and captions (the map view's kept objects; tools/perf-game.ps1 -Map counts them). Blue's turn, End turn: Red's view
     # with the same two objects and Red's own; End turn twice more: Blue's day 2, then Red's.

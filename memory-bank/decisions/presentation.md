@@ -165,6 +165,10 @@
 | [466](#adr-466-placeholder-figures-for-creatures-and-heroes-primitives-put-together-by-kind-owner-2026-12-03) | Placeholder figures for creatures and heroes: primitives put together by kind (owner, 2026-12-03) | implemented |
 | [470](#adr-470-the-themes-near-values-unified-two-wrapping-widths-one-screen-title-size-one-window-dim-the-events-tabs-colours-follow-the-high-contrast-owner-ui-4-adr-459-2026-12-03) | The theme's near values unified: two wrapping widths, one screen title size, one window dim; the Events tab's colours follow the high contrast (owner, UI-4, ADR-459, 2026-12-03) | implemented |
 | [473](#adr-473-the-owners-v2-terrain-textures-on-the-map-and-the-battlefield-1024-px-shown-as-painted-tundra-stone-circles-and-coal-mine-owner-adr-240-adr-458-2026-12-03) | The owner's v2 terrain textures on the map and the battlefield, 1024 px, shown as painted; tundra, stone circles and coal mine (owner, ADR-240, ADR-458, 2026-12-03) | implemented |
+| [479](#adr-479-creature-portraits-on-one-scale-by-size-class-long-weapons-tails-and-wings-may-be-cut-26-sheets-to-regenerate-owner-2026-12-04) | Creature portraits on one scale by size class; long weapons, tails and wings may be cut; 26 sheets to regenerate (owner, 2026-12-04) | accepted |
+| [480](#adr-480-the-pegasus-is-ridden-an-elf-rider-with-a-long-hafted-sabre-glaive-owner-adr-360-adr-479-2026-12-04) | The Pegasus is ridden: an elf rider with a long-hafted sabre glaive (owner, ADR-360, ADR-479, 2026-12-04) | implemented |
+| [481](#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | implemented |
+| [482](#adr-482-roads-as-smooth-curves-round-turns-a-slight-twist-on-straight-stretches-owner-adr-428-2026-12-05) | Roads as smooth curves: round turns, a slight twist on straight stretches (owner, ADR-428, 2026-12-05) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2720,3 +2724,76 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
   were; the editor's terrain brush offers them. A tournament's neutral ground (a terrain no town is native to) may now be one of them.
 - **Not done**: prompt sections for the three new terrains in
   [terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md) (their sets came without them).
+
+### ADR-479: Creature portraits on one scale by size class; long weapons, tails and wings may be cut; 26 sheets to regenerate (owner, 2026-12-04)
+**Status**: accepted.
+
+- **Owner**: creature portraits of one size looked different heights (Haven's and Sylvan's humanoids), and big creatures looked
+  smaller than small ones, because each was fitted whole into its own cell and a long one was drawn smaller to fit.
+- **Rule**: one scale for every portrait, by the creature's `size`: its body (head to feet, without weapons, wings, tails or plumes)
+  338 px for Small, 430 for Medium, 496 for Large on the 512 square, the feet on one line 16 px above the bottom. What then runs past
+  the edges (a spear, a lance, a tail, a wing, a dragon's hindquarters) is cut: a cut weapon keeps the sense of size. The head always
+  stays whole inside the 2:3 middle. The creature prompts' framing passages and `NEG-CREATURE` say so
+  ([creature-icon-prompts.md](../../docs/content/prompts/creature-icon-prompts.md)).
+- **Existing portraits**: re-framed to the rule where that needs at most 1.6× enlargement (the 512 px files stay sharp at the largest
+  display, 160 px, at 2× UI scale): 154 of 185. The other 31, and the four neutrals without a portrait, need their sheets
+  regenerated, a base and its upgrade together: 26 sheets (Haven H6, H7; Sylvan S7, S9; Necropolis N3, N5, N7, N9, N10, N11; Inferno
+  I3, I8; Dungeon D5, D7; Stronghold T4, T9; Swamp Bestiary W2, W3, W5, W6, W7; Conflux C2, C7; Dragon Utopia U2; Neutral X1, X2).
+- **Cut so far** (2026-12-04, on this scale, the head top set by eye without crowns, horns, spines, staffs or lances): Sylvan S6–S8 and
+  S9's fire bird (ADR-480), Necropolis N3–N11 (ghoul to lich dragon, 18 portraits; the banshee's first). The phoenix still needs its
+  background removed. The wraith's smoke and the ghost dragon's mist fill their cells; the ghost and lich dragons' straight left edge
+  (the sheet's cell edge) lies outside the 2:3 middle. Inferno I3 (hell hound, cerberus) and I8 (juggernaut, ravager): the hounds,
+  long and low, are sized so the whole body shows (the hell hound at 0.70 of the sheet, not the height rule's 0.88) and the cerberus
+  moved 48 px left so its three heads stay inside the 2:3 middle; the ravager's smoke is left out of its height. Dungeon D5 (dark and grim raider: the rider's head top, the plume and weapons left out)
+  and D7 (manticore and scorpicore: from the wings' top, so the whole lion shows; the scorpicore's tail runs past the top and it is moved
+  24 px left so its head stays inside the 2:3 middle).
+
+### ADR-480: The Pegasus is ridden: an elf rider with a long-hafted sabre glaive (owner, ADR-360, ADR-479, 2026-12-04)
+**Status**: implemented (2026-12-04). Prompts and creature tags only: no rule, save or LAN change.
+
+- **Owner**: a generated Pegasus sheet came without riders; the Pegasus is not riderless: an elf rides it, with a rather long-hafted,
+  sabre-like weapon.
+- **Prompt** (Sylvan sheet S6): the portrait now opens with the rider (an elf on a pegasus, as the other mounted creatures open), holds
+  a glaive (a pale ash haft longer than the rider is tall, a long single-edged blade curved like a sabre) and says that rider and winged
+  horse are one creature; the Silver Pegasus keeps the same rider in mithril plate with a winged helm and an ornate silver glaive.
+- **`NEG-CREATURE`**: "two subjects in one cell" and "two creatures in one cell" read a rider on its mount as two figures and pushed the
+  rider out; they are now "two separate figures standing in one cell" and "the two icons touching or overlapping", and "a riderless
+  mount where a rider is asked for" is added.
+- **Tags**: both pegasi are `elf; mounted` (were `beast`), like the Dark Raider, so the placeholder figure (ADR-466) is a rider. No rule
+  reads either tag.
+- **No glow** (owner, on the second Pegasus sheet): the Sylvan lead's "a faint pale-green glow" and "an ancient misty forest" painted a
+  pale haze round every figure, which the background cut cannot remove; the lead now says "an ancient deep forest" with no glow (every
+  Sylvan sheet), and `NEG-CREATURE` adds "glow, aura, mist or haze around the figure". A glow that is the creature's own (the Moon
+  Doe's spirit light, the Unicorn's shimmer, glowing eyes and tattoos) stays in its own picture's words.
+- **Cut** (2026-12-04): Sylvan sheets S6, S7, S8 and S9's fire bird regenerated and cut on ADR-479's scale (Medium: the body from the
+  top of the head, or the rider's head, to the feet 430 px, horns, antlers, crowns, wings and weapons left out; the feet 16 px above the
+  bottom): pegasus, silver pegasus, moon doe, unicorn, treant, ancient treant, fire bird. The phoenix's background was not removed (its
+  cell came out an opaque pale rectangle), so S9 needs its right cell cut out again or regenerating; its old portrait stays.
+
+### ADR-481: The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05)
+**Status**: implemented (2026-12-05). Views only: no rule, save or LAN change.
+
+- **Tavern window** (owner): the heroes for hire are large portraits (128 px) with only the name under them, two to a row; a click picks
+  one, rimmed in the player's colour as in the hero list, and the window keeps the pick while it is built again. Beside them the picked
+  hero's sheet, in two columns: name, crest, class and faction, the primary stats, the specialty and each skill with its icon and what it
+  does; the preferred creature, the army it brings (or a returning hero's level and army), and one Hire. The cards' text and the gold
+  balance (the resources' bar shows it) are gone; the Thieves' Guild and the rumour stay.
+- **Hero screen** (owner): Loose and Tight are radio buttons, on the right of the army's header just before the action strip; the war
+  machines' column stands as far from the figure as the misc column; the close button sits at the very end of the resources' bar.
+
+### ADR-482: Roads as smooth curves: round turns, a slight twist on straight stretches (owner, ADR-428, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only: no rule, save or LAN change; no new pictures.
+
+- **Owner**: make the roads' turns much smoother and bring them closer to HoMM3's slightly twisted roads.
+- **Centre line** (`PathCurves`, Core): each link between two road tiles (`PathLinks`) is a span of a uniform cubic B-spline through the
+  tiles' centres, so a turn is a curve inside its corner tile, not two straight pieces meeting at the centre under a patch. A node (an
+  end, a fork, a lone tile) keeps its centre, and the curves end there heading straight for their neighbours. On a straight stretch
+  whose neighbours run straight on too, the tile's point is pushed up to 0.12 of a tile sideways by a fixed number from its place and
+  level, so a long road wavers; bends are left round.
+- **Strip**: the road's strip (`PathStrips`) is laid along the line, square to it at every sample, its picture along the chain's length
+  (node to node, or round a loop), so it runs on unbroken through turns; the round joint covers forks, ends and lone tiles only. Each
+  curve is cut at its middle, each half drawn with its own tile's kind in its tile's square; a road change rebuilds every square whose
+  curves changed.
+- **Rivers keep ADR-428's straight pieces**: a river is a tile wide, wider than a curve that turns inside a tile can carry.
+- **Pictures**: the owner's straight strips bend as they are; no new pictures. Smoke scenarios `game-roads` and `editor-roads` show a map
+  of bends, forks, a diagonal, a loop and the three kinds.

@@ -85,8 +85,31 @@ public class HeightFormatTests
         Assert.True(map.HasGroundHeights);
         AssertSameCorners(expected, map);
         Assert.Equal(0, map.GetCorner(0, 2, 1)); // the shoreline
-        Assert.Equal(ReliefLimits.WalkableMax, map.GetCorner(0, 5, 2)); // the cliff's foot
+        Assert.InRange(map.GetCorner(0, 5, 2), ReliefLimits.SeaLevel, ReliefLimits.WalkableMax); // the cliff's foot, walkable ground (ADR-478)
+        Assert.True(map.GetCorner(0, 5, 3) > ReliefLimits.WalkableMax); // the rock rising from it
         Assert.Equal(MapDocument.CurrentFormatVersion, MapConverter.ToDocument(map).FormatVersion);
+    }
+
+    [Fact]
+    public void AV47Map_MovesShallowWatersBedUnderTheSurface_AndKeepsTheRest()
+    {
+        // Shallow and deep water on the left, grass on the right; the water's corners at the sea level, where v47 kept shallow water.
+        const string v47 = """
+            {
+              "formatVersion": 47, "name": "Old", "width": 5, "height": 2,
+              "terrain": [ [ "=~=gg", "==ggg" ] ],
+              "heights": [ [ "000088", "000888", "008888" ] ],
+              "players": [ { "name": "Blue", "isHuman": true } ],
+              "objects": []
+            }
+            """;
+
+        var heights = MapMigrations.Upgrade(v47)!["heights"]![0]!.AsArray().Select(r => r!.GetValue<string>()).ToList();
+
+        // Corners with only water round them, some of it shallow, sink to shallow water's bed (ADR-478); the shore and the land keep theirs.
+        var bed = HeightCodes.ToCode(ReliefTable.Of(TerrainType.ShallowWater).Base);
+        Assert.Equal([$"{bed}{bed}{bed}088", $"{bed}{bed}0888", $"{bed}{bed}8888"], heights);
+        Assert.True(TestFormat.Load(v47).Map.HasGroundHeights);
     }
 
     [Fact]

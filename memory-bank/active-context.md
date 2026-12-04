@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-12-03.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-12-04.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,11 +9,32 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Roads as smooth curves (ADR-482, 2026-12-05): `PathCurves` (Core) lays a B-spline through the road tiles, round at turns and twisting
+  a little on straight stretches; `PathStrips` bends the strip along it (rivers keep ADR-428's pieces). Smoke `game-roads`, `editor-roads`.
+- Tavern window and hero screen touches (ADR-481, 2026-12-05): large selectable portraits beside the picked hero's sheet; Loose/Tight
+  as radio buttons; the doll's columns evenly spaced; the close button at the bar's end.
+- Creature portraits on one scale (ADR-479, 2026-12-04): prompts and `NEG-CREATURE` now size a creature by its `size` and let long
+  weapons, tails and wings be cut; 154 portraits can be re-framed (no script yet), 26 sheets need regenerating (listed in the ADR).
+- Water and cliffs (ADR-478, 2026-12-04): a transparent water surface at the sea level over shallow water's bed (0.25 cell under) and deep
+  beds sinking to 1.5 cells, coloured by depth, with waves, foam and the bed showing near the shore (`WaterView`, `water.gdshader`); rock
+  rises as a cliff from the walkable ground at its foot, with crags, a view-only lift so one-tile walls stand up, and the cliff picture on
+  steep faces; the walkable ground shown smooth (`ShownRelief`: the eighths' terraces evened out, the waterline rounded); generated lakes
+  become water (stage 6c, generator version 23); map format v48 moves older shallow beds under the surface. Needs the owner's
+  `cliff.png` and `lake_bed.png` (prompts written); until then the cliff shows rock's picture and the bed shallow water's.
 - The adventure AI's balance pass (ADR-475, 2026-12-04): a sure win over an enemy hero may cost up to 0.8 of the enemy's power; a hero
   holding its town sorties to beat an enemy hero it reaches today; a guard that holds the town is left at home when the hero can spare it; a
   townless player ignores danger to retake a town; a heroless player sells its stock for a hero and builds a tavern first; a town's waiting
   troops call a hero home only as far as the gold it does not keep back buys them. Ember March's hero fights 20 → 33 over 12 games; Two Towns'
   first-seat edge and the large templates' length are still open (roadmap).
+- Hero portraits without spell effects (ADR-477, 2026-12-04): no fireballs, sparks, motes, smoke, flying insects or floating things in any hero
+  prompt or `NEG-HERO`; Belzra, Ozmund, Sepulka, Qadir and Vorhaz redrafted, Ithiel's insects gone, Thalion's pixie gone, Ishara without horns. Drawn and cut (2026-12-04): Haven Mages 1–4, Sylvan
+  Warriors 1–4, Mages 1–4 and Mages 5–8, Necropolis Mages 1–4 and 5–8, Inferno Warriors 1–4,
+  Mages 1–4, Mages 5–8 and Campaign 1–4, Academy Mages 5–8, Dungeon Mages 5–8 (Ilphar now right), Stronghold Mages 1–4. Swamp Bestiary's twenty portraits cut (ADR-476; the lizardfolk from the
+  masculine second take). Dragon Utopia · Dragons redrawn, each dragon its own breed. Every hero
+  portrait is now in.
+- Swamp Bestiary heroes recast (ADR-476, 2026-12-04): nine male lizardfolk, the minotaur Tharg, the elf ranger Ylsa, six
+  human men (Kethra renamed Kerrath) and three human women; Dragon Utopia's Seravyn and Nymeriss redrafted as heavy males. Prompts
+  only: the five Swamp Bestiary sheets and Dragon Utopia · Dragons need generating.
 - The prologue (ADR-474, 2026-12-04): Border Watch's first map, "Prologue: The Border Road" (36 × 22, Greywatch against the Hollow Keep, wolves and
   bandits on the road), also the main menu's "Prologue" at Easy; its lessons are map event messages marked `hint` (map format v47), which the
   new "Hints" setting (F10, Settings; on by default) answers unseen when off; the Grey Ford carries Maren in; a Border Watch save from
@@ -227,7 +248,7 @@ Detail: [roadmap.md](roadmap.md).
   `textures/ui/heroes/`.
 - Dungeon heroes reworked and drawn (ADR-413, 2026-11-29): the troglodytes as eyeless half-human cave-folk instead of lizards, the
   minotaurs all bulls (Zesrin), four women (Nethra and Ghaunis now men), Mages 1–4 redone whole; the five sheets generated and cut
-  into `textures/ui/heroes/`. Ilphar (sheet Mages 5–8) still came out as a spiny lizard and needs that sheet again.
+  into `textures/ui/heroes/`. Ilphar redrawn as cave-folk with that sheet (2026-12-04).
 - Stronghold heroes recast and drawn (ADR-412, 2026-11-28): six orcs, six humans, two goblins, two centaurs (Urzog a steppe rider),
   two ogres, a harpy and a cyclops, five of them women; the five sheets generated and cut into `textures/ui/heroes/`.
 - Conflux heroes recast and drawn (ADR-411, 2026-11-28): seven elementals drawn like their creature portraits (Orrath earth, Ignar

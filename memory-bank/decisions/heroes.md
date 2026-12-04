@@ -24,6 +24,8 @@
 | [411](#adr-411-conflux-heroes-seven-elementals-one-of-each-kind-and-a-djinn-owner-adr-298-2026-11-28) | Conflux heroes: seven elementals, one of each kind, and a djinn (owner, ADR-298, 2026-11-28) | accepted |
 | [412](#adr-412-stronghold-heroes-six-orcs-six-humans-two-goblins-two-centaurs-two-ogres-a-harpy-and-a-cyclops-owner-adr-298-adr-303-2026-11-28) | Stronghold heroes: six orcs, six humans, two goblins, two centaurs, two ogres, a harpy and a cyclops (owner, ADR-298, ADR-303, 2026-11-28) | accepted |
 | [413](#adr-413-dungeon-heroes-troglodytes-as-eyeless-cave-folk-male-minotaurs-four-women-owner-adr-305-2026-11-28) | Dungeon heroes: troglodytes as eyeless cave-folk, male minotaurs, four women (owner, ADR-305, 2026-11-28) | accepted |
+| [476](#adr-476-swamp-bestiary-heroes-nine-male-lizardfolk-a-minotaur-an-elf-ranger-and-nine-humans-dragon-utopias-dragons-all-male-owner-adr-410-2026-12-04) | Swamp Bestiary heroes: nine male lizardfolk, a minotaur, an elf ranger and nine humans; Dragon Utopia's dragons all male (owner, ADR-410, 2026-12-04) | accepted |
+| [477](#adr-477-hero-portraits-carry-no-spell-effects-no-fireballs-sparks-motes-smoke-or-floating-things-belzra-redrafted-ishara-without-horns-owner-2026-12-04) | Hero portraits carry no spell effects: no fireballs, sparks, motes, smoke or floating things; Belzra redrafted, Ishara without horns (owner, 2026-12-04) | accepted |
 
 
 ### ADR-048: Heroes, skills and levels
@@ -465,3 +467,53 @@ built (2026-11-28).
 - **Data**: names, ids, classes, specialties, skills, stats and preferred creatures are unchanged.
 - **Prompts**: the Dungeon line and five cells rewritten; regenerate the sheets Warriors 1–4, Mages 1–4 and Mages 5–8.
   [hero-roster.md](../../docs/content/hero-roster.md) lists who is what.
+
+### ADR-476: Swamp Bestiary heroes: nine male lizardfolk, a minotaur, an elf ranger and nine humans; Dragon Utopia's dragons all male (owner, ADR-410, 2026-12-04)
+**Status**: accepted.
+
+- **Owner**: Swamp Bestiary's heroes are lizardfolk and humans, not frog-, crocodile-, turtle-, owl-, cat-, heron- or insect-folk.
+  Lizardfolk are always male, warriors or shamans; only the humans and the elf are women.
+- **Who**: lizardfolk Ssarkh, Vessk, Oszrak, Krusk (warriors) and Hissla, Sethek, Zhessk, Szask, Ssethrak (Ssethrak the Drowned King);
+  the minotaur Tharg (a bull); the elf ranger Ylsa; human men Kerrath, Mudjaw, Brakkis, Murrok, Gossk and Ruuk; human women Ilthra,
+  Venna and Nhalla (the witch of the sunken temple).
+- **Data**: Kethra is renamed Kerrath (`swamp-bestiary.kerrath`), a man now holding her slot; every other id, class, specialty,
+  skill, stat and preferred creature is unchanged.
+- **Dragon Utopia**: every dragon is male, heavy-jawed and broad-headed; Seravyn (green) and Nymeriss (dark purple), whose portraits
+  came out slender and female-looking, are redrawn as heavy males of the same colour. Names and ids stay.
+- **Prompts**: Swamp Bestiary's town line and all five sheets rewritten; Dragon Utopia's town line and two cells. Regenerate all
+  five Swamp Bestiary sheets and the sheet Dragon Utopia · Dragons.
+
+### ADR-477: Hero portraits carry no spell effects: no fireballs, sparks, motes, smoke or floating things; Belzra redrafted, Ishara without horns (owner, 2026-12-04)
+**Status**: accepted.
+
+- **Owner**: a hero's specialty is never shown as a spell effect: no ball of fire, sparks, motes, glowing orbs, smoke, vapour or
+  anything floating beside the head. The telling detail is something worn or a feature of the head. Bodies made of an element (the
+  Conflux elementals) and glowing eyes, seams or brands on the skin stay.
+- **Prompts**: the style paragraph of every hero sheet and `NEG-HERO` say so; the cells that asked for an effect now ask for something
+  worn: Belzra (redrafted whole: level chin, closed-lip smirk, ash-grey skin, a scorched leather collar), Ashmedai, Matthias Crane, a
+  Haven priest's pendant, Sylvan's pixie and Taeral, Qadir, Vorhaz, the fire mane and flame beard of Inferno Mages 5–8, Inferno's smoke
+  moustache, Phyrra, Mograth and Venna.
+- **Ishara** (Inferno campaign, a mortal sorceress) has no horns.
+- **Ozmund** (Necropolis Mages 5–8) redrafted: his first portrait came out drowsing with the head tipped back and a pet-like
+  rat; now upright and staring, mouth shut, a plague-cloth hood and a collar of brass plague bells with a rat skull, no live rat.
+- **Sepulka** (Necropolis Mages 1–4) redrafted: the toothless grin made a jolly grandmother; now a gaunt hooded grave-witch with a
+  hooked nose, a hard mouth and a cold pale stare, never smiling.
+- **Qadir** (Academy Mages 5–8) redrafted: his portrait read as a JRPG pretty boy (blown white mane, blazing eyes, glowing frost
+  cracks); now severe and hard, a hooked nose, close-cut white hair under an indigo turban, a dull eye glow, matte skin, a grey wool
+  coat. `NEG-HERO` adds JRPG character art and idealised pretty-boy faces.
+- **Vorhaz** (Inferno Warriors 1–4) redrafted: his portrait looked up and away, smoke trailing from the mouth, a big skull pauldron
+  filling the frame; now head low, eyes on the viewer, lips drawn over the fangs, ash-grey hide, a scorched leather hunter's hood
+  and a cord of hell-hound teeth, no pauldron.
+- **Ithiel** (Sylvan Mages 5–8): the insects drifting around him are gone (the amber amulet keeps its trapped insect); the rule
+  and `NEG-HERO` now name flying insects, bees, flies and moths too.
+- **Thalion** (Sylvan Warriors 1–4): no pixie perched at his ear.
+- **Dragon Utopia's dragons** came out as one heavy head in four colours after ADR-476's "heavy, broad-headed" wording: each is now
+  its own breed: Vharos a long flat pike-like head with four flat-lying horns and an icicle beard, Seravyn a tall horse-like head
+  with a rhinoceros horn on the snout, Nymeriss a short cat-like head with ram horns and fanned frills, Ruvak a blocky head with an
+  underslung tusked jaw and forward bull horns. The town line asks for a different breed per dragon and drops "never slender" (Morvayne stays gaunt).
+- **Swamp Bestiary lizardfolk** came out slim, sleek and wide-eyed (feminine): the town line now makes them plainly masculine like big
+  old male monitor lizards, tegus or iguanas (thick necks, heavy jowls, hard brows, knobbly scales, small hard eyes, flat mouths) and
+  never dragons (no dragon horns, wings or frills; Oszrak's horns become short blunt spikes, Ssethrak's head a monitor's, not a
+  crocodile's); every lizard cell rewritten to match. The human cells Kerrath, Mudjaw and Murrok of the first sheets are kept.
+- **Regenerate**: Haven Mages 1–4; Sylvan Warriors 1–4, Mages 1–4 and Mages 5–8; Academy Mages 5–8; Inferno Warriors 1–4, Mages 1–4, Mages 5–8
+  and Campaign 1–4; Necropolis Mages 1–4 and Mages 5–8; Dungeon Mages 5–8; Stronghold Mages 1–4; Swamp Bestiary Mages 5–8 (with ADR-476's sheets).

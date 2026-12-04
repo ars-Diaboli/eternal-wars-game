@@ -3,7 +3,10 @@ using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Tests.Domain;
 
-/// <summary>The smooth ground the 3D view shows (ADR-209): through the corners, inside each tile's corners, flat where they are, smooth.</summary>
+/// <summary>
+/// The smooth ground the 3D view shows (ADR-209): through the shown corners (ADR-478), inside each tile's corners, flat where they are, smooth;
+/// rock lifted above it.
+/// </summary>
 public class ReliefSurfaceTests
 {
     private static AdventureMap RandomMap(int seed, int size = 8)
@@ -33,7 +36,7 @@ public class ReliefSurfaceTests
         {
             for (var cx = 0; cx <= map.Width; cx++)
             {
-                Assert.Equal(map.GetCorner(0, cx, cy) / (float)ReliefLimits.StepsPerCell, ReliefSurface.HeightAt(map, 0, cx - 0.5f, cy - 0.5f), 4);
+                Assert.Equal(ShownRelief.At(map, 0, cx, cy) / ReliefLimits.StepsPerCell, ReliefSurface.HeightAt(map, 0, cx - 0.5f, cy - 0.5f), 4);
             }
         }
     }
@@ -48,7 +51,7 @@ public class ReliefSurfaceTests
 
         foreach (var tile in map.Positions(0))
         {
-            var corners = new[] { (0, 0), (1, 0), (0, 1), (1, 1) }.Select(c => map.GetCorner(0, tile.X + c.Item1, tile.Y + c.Item2) / (float)ReliefLimits.StepsPerCell).ToList();
+            var corners = new[] { (0, 0), (1, 0), (0, 1), (1, 1) }.Select(c => ShownRelief.At(map, 0, tile.X + c.Item1, tile.Y + c.Item2) / ReliefLimits.StepsPerCell).ToList();
             for (var i = 0; i <= 10; i++)
             {
                 for (var j = 0; j <= 10; j++)
@@ -121,22 +124,23 @@ public class ReliefSurfaceTests
     [Fact]
     public void AChange_MovesTheShownGroundOnlyOverTilesTouchingItsReach()
     {
-        var map = RandomMap(5);
+        var map = RandomMap(5, size: 14);
         var before = map.Positions(0).ToDictionary(t => t, t => Samples(map, t));
 
-        map.SetCorner(0, 4, 3, map.GetCorner(0, 4, 3) + 20);
-        var reach = ReliefSurface.Reach(new CornerArea(4, 3, 4, 3));
+        map.SetCorner(0, 7, 7, map.GetCorner(0, 7, 7) + 20);
+        var reach = ReliefSurface.Reach(new CornerArea(7, 7, 7, 7));
 
+        // The shown corners round it may even out with it (ADR-478), and the surface's tangents reach one corner further.
         foreach (var tile in map.Positions(0))
         {
             var moved = !before[tile].SequenceEqual(Samples(map, tile));
             Assert.True(!moved || reach.Touches(tile), $"{tile} moved outside the reach");
-            Assert.Equal(tile.X is >= 2 and <= 5 && tile.Y is >= 1 and <= 4, reach.Touches(tile));
+            Assert.Equal(tile.X is >= 3 and <= 10 && tile.Y is >= 3 and <= 10, reach.Touches(tile));
         }
 
-        // The tiles the corner is on move, and so (here) do some beside them, which the corner's tangents reach.
-        Assert.All(map.Positions(0).Where(t => t.X is 3 or 4 && t.Y is 2 or 3), t => Assert.NotEqual(before[t], Samples(map, t)));
-        Assert.Contains(map.Positions(0), t => !(t.X is 3 or 4 && t.Y is 2 or 3) && !before[t].SequenceEqual(Samples(map, t)));
+        // The tiles the corner is on move, and so (here) do some beside them.
+        Assert.All(map.Positions(0).Where(t => t.X is 6 or 7 && t.Y is 6 or 7), t => Assert.NotEqual(before[t], Samples(map, t)));
+        Assert.Contains(map.Positions(0), t => !(t.X is 6 or 7 && t.Y is 6 or 7) && !before[t].SequenceEqual(Samples(map, t)));
     }
 
     [Theory]
@@ -156,6 +160,38 @@ public class ReliefSurfaceTests
                 Assert.Equal(ReliefSurface.HeightAt(map, 0, left + (i * step), top + (j * step)), grid[i, j], 5);
             }
         }
+    }
+
+    [Fact]
+    public void Rock_StandsAboveTheSurface_OffItNothingDoes()
+    {
+        var map = new AdventureMap(9, 5);
+        for (var y = 0; y < 5; y++)
+        {
+            for (var x = 4; x < 9; x++)
+            {
+                map.SetTerrain(new MapPosition(x, y), TerrainType.Rock);
+            }
+        }
+
+        Assert.Equal(0f, ReliefSurface.Lift(map, 0, 2f, 2f));
+        Assert.Equal(0f, ReliefSurface.Lift(map, 0, 3.5f, 2f)); // the edge rock shares with the grass
+        Assert.InRange(ReliefSurface.Lift(map, 0, 6f, 2f), ReliefSurface.RockLift * 0.6f, ReliefSurface.MostLift);
+        Assert.InRange(ReliefSurface.Lift(map, 0, 3.6f, 2f), 0f, ReliefSurface.Lift(map, 0, 6f, 2f)); // rising from it
+    }
+
+    [Fact]
+    public void ARockWallOneTileWide_StandsUpAlongItsMiddle()
+    {
+        var map = new AdventureMap(7, 5);
+        for (var y = 0; y < 5; y++)
+        {
+            map.SetTerrain(new MapPosition(3, y), TerrainType.Rock);
+        }
+
+        Assert.True(ReliefSurface.Lift(map, 0, 3f, 2f) > 0);
+        Assert.Equal(0f, ReliefSurface.Lift(map, 0, 2.5f, 2f));
+        Assert.Equal(0f, ReliefSurface.Lift(map, 0, 1f, 2f));
     }
 
     private static float[] Samples(AdventureMap map, MapPosition tile) =>

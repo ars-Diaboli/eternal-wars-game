@@ -18,7 +18,7 @@ and dwellings in [town-buildings.md](town-buildings.md). Names and numbers are a
   hero's army.
 - **Specialty** (HoMM3-style): a daily resource, a skill or a spell ([skills.md](skills.md#specialties)). Since ADR-114 (the ADR-093 /
   ADR-107 draw, done once with a fixed seed): **4 heroes** give +350 gold a day (Elaith, Sythra, Ulric, Vorn: four towns), **6** give +1 rare
-  resource a day (sulfur: Rowena, Kethra; crystal: Neriah, Valeska; mercury: Mazga, Ysmera: six towns), **2 Necromancy specialists** (Sepulka,
+  resource a day (sulfur: Rowena, Kerrath; crystal: Neriah, Valeska; mercury: Mazga, Ysmera: six towns), **2 Necromancy specialists** (Sepulka,
   a mage, and Corvane, a warrior, both Necropolis) add +5 Necromancy points, and **2 Logistics specialists** (Maren, Faenor) move 10 %
   farther even without the skill. The other heroes that had a resource or Logistics specialty took their first starting skill with an
   effect (a school's Magic skill and Logistics skipped), at +5 % per hero level.
@@ -333,11 +333,15 @@ Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's 
 
 Faction group **Primal Fury** (no magic school, ADR-063, ADR-069) · native terrain swamp, shallow water · rivals – · offensive machine **Catapult**
 
+Peoples: nine lizardfolk warriors and shamans, all male (Ssarkh, Vessk, Oszrak, Hissla, Sethek, Zhessk, Szask, Ssethrak, Krusk); the
+minotaur Tharg; the elf ranger Ylsa; six human men (Kerrath, Mudjaw, Brakkis, Murrok, Gossk, Ruuk) and three human women (Ilthra,
+Venna, Nhalla).
+
 | Hero | Class | Preferred creature | Specialty | Starting skills | A / D / SP / K |
 |---|---|---|---|---|---|
 | Ssarkh | Warrior | Lizardman / Lizard Warrior (T1) | Melee | Melee Basic, Armor Basic | 2 / 1 / 1 / 1 |
 | Hissla | Mage | Lizardman / Lizard Warrior (T1) | Blood Rage | Primal Fury (1st) Basic, Treasury Basic | 0 / 0 / 3 / 2 |
-| Kethra | Warrior | Kappa / Kappa Shaman (T1) | +1 sulfur a day | Armor Basic, Melee Basic | 1 / 2 / 1 / 1 |
+| Kerrath | Warrior | Kappa / Kappa Shaman (T1) | +1 sulfur a day | Armor Basic, Melee Basic | 1 / 2 / 1 / 1 |
 | Sethek | Mage | Kappa / Kappa Shaman (T1) | Warcry | Primal Fury (1st) Basic, Spell resistance Basic | 0 / 1 / 2 / 2 |
 | Mudjaw | Warrior | Jungle Horror / Jungle Terror (T2) | Armor | Logistics Basic, Armor Basic | 2 / 1 / 1 / 1 |
 | Murrok | Mage | Jungle Horror / Jungle Terror (T2) | Blood Rage | Primal Fury (1st) Basic, Logistics Basic | 0 / 0 / 3 / 2 |
@@ -357,9 +361,9 @@ Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's 
 | Hero | Class | Copies | Who |
 |---|---|---|---|
 | Ssethrak | Warrior | Tharg | The Drowned King, oldest of the lizard lords |
-| Nhalla | Mage | Hissla | The frog-witch of the sunken temple |
-| Krusk | Warrior | Ssarkh | A snapping-turtle champion of the fighting pits |
-| Ruuk | Mage | Gossk | A heron-folk storm caller |
+| Nhalla | Mage | Hissla | A human witch of the sunken temple |
+| Krusk | Warrior | Ssarkh | A lizardfolk champion of the fighting pits |
+| Ruuk | Mage | Gossk | A human storm caller of the marsh villages |
 
 ## Conflux
 

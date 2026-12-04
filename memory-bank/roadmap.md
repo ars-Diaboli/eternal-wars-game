@@ -428,6 +428,9 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       picking a tile on a slope
 - [x] Relief in the editor (plan step 5): raise, lower, level and smooth; "Heights from terrain"; "Auto height"; levelling on placement;
       clamped to the limits, undoable
+- [x] Water and cliffs (ADR-478): a water surface over shallow and deep beds, cliffs rising from the walkable ground with crags, lakes as
+      water on random maps, the walkable ground shown smooth; map format v48, generator version 23
+- [ ] The cliff and lake bed pictures (`cliff.png`, `lake_bed.png`, ADR-478; prompts in terrain-texture-prompts.md)
 - [ ] PBR models for heroes, creatures, towns and map objects; fog/volumetrics
 - [x] UI theme (ADR-191): dark slate and bronze; the HoMM-style side panel (minimap, lists, actions) on the right or left, or off; the
       status bar (ADR-186)

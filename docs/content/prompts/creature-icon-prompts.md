@@ -19,13 +19,14 @@ imitate another game's creatures.
 
 ```text
 text, letters, numbers, labels, frames, borders, grid lines, cell dividers, scenery, ground shadow, photograph, plastic CGI render,
-pixel art, blurry, cropped subject, subjects touching or overlapping, two subjects in one cell, cartoon, comic book, anime, manga,
-chibi, cute, toy-like, childish, cel shading, flat colours, flat shading, vector art, clip art, sticker, emoji, mobile game icon,
-casual game art, thick black outlines, ink line art, exaggerated proportions, oversized head, big eyes, rounded bubbly shapes, glossy
-plastic, smooth airbrushed gradients, oversaturated colours, candy colours, background scenery, ground, frame, card border, full-body
-cropped feet, creature cut off at the cell's edge, cropped head, two creatures in one cell, monster-toy look, friendly expression, modern clothes, real-world
-symbols, another game's creature design, faded colours, washed out, low contrast, desaturated, hazy, grey cast, muddy colours, sci-fi,
-robot, mecha, upgrade identical to its base
+pixel art, blurry, cropped head, the two icons touching or overlapping, two separate figures standing in one cell, cartoon, comic book, anime, manga, chibi,
+cute, toy-like, childish, cel shading, flat colours, flat shading, vector art, clip art, sticker, emoji, mobile game icon, casual game
+art, thick black outlines, ink line art, exaggerated proportions, oversized head, big eyes, rounded bubbly shapes, glossy plastic,
+smooth airbrushed gradients, oversaturated colours, candy colours, background scenery, ground, frame, card border, the head cut off at
+the cell's edge, a man-sized creature's feet cut off, the body drawn smaller to fit a weapon, tail or wings inside the cell, a giant
+creature drawn small, a riderless mount where a rider is asked for, monster-toy look, friendly expression, modern clothes, real-world symbols, another
+game's creature design, faded colours, washed out, low contrast, desaturated, hazy, glow, aura, mist or haze around the figure, grey cast, muddy colours, sci-fi, robot, mecha,
+upgrade identical to its base
 ```
 
 ## Shared wording
@@ -39,12 +40,16 @@ first words.
 ## Output for every portrait
 
 - **Sheet**: 1 row of 2 at 1024 × 768, every cell 512 × 768 (2 wide by 3 tall), transparent background; cut as the icons.
-- **File**: `icon_creature_<creature id>.png` with the id from `creatures.csv` (`icon_creature_haven.footman.png`), 32-bit RGBA, 512 × 512:
-  the cell centred on a transparent 768 × 768 square, then scaled to 512 × 512, so the creature fills the square's middle two thirds.
+- **File**: `icon_creature_<creature id>.png` with the id from `creatures.csv` (`icon_creature_haven.footman.png`), 32-bit RGBA, 512 × 512.
+- **Scale**: one scale for every portrait, so a portrait shows how big its creature is. The creature is scaled by its body, from the
+  top of the head to the feet, leaving out weapons, wings, tails and plumes, to its `size` in `creatures.csv`: a Small creature's body
+  338 px (two thirds of the square), a Medium one's 430 px, a Large one's 496 px (the head at the square's top edge). The feet stand
+  16 px above the bottom; the cell's middle stays the square's middle. Whatever then runs past the square's edges (a spear, a lance, a
+  tail, a wing, a dragon's hindquarters) is cut off there: a cut weapon or tail keeps the sense of size, a creature shrunk to fit it
+  loses it.
 - **Framing**: the army strip and the battle timeline show a portrait cut to 2:3 (taller than wide) through the middle, which is the
-  cell: **every portrait shows the whole creature at full height inside its 2:3 cell**, from the head (or wings) to the feet, a rider
-  with the whole mount, a dragon or giant creature whole as well, drawn smaller when long or wide so that it fits the cell's width;
-  never cropped.
+  cell: the head is always whole inside it. A man-sized or horse-sized creature shows from the head to the feet; a giant creature or a
+  dragon shows its head, chest and forelegs, the rest running off the edges.
 - **Facing**: always to the right, the attacker's side; the game mirrors a portrait where it needs the other way.
 - **Telling apart**: a base creature and its upgrade share the face and build; the upgrade is larger, heavier armed, more ornate and
   richer in colour, with at least one new feature that shows at 48 px (a weapon, a crown, a material, a colour). The base stays plain.
@@ -83,8 +88,10 @@ wolves, the Inferno gogs and breeders, and the Swamp Bestiary shaman and witch d
 
 1. Put each base and its upgrade side by side: the same creature, clearly upgraded.
 2. Put a town's eighteen portraits side by side at 48 px: each is named at a glance, no two share a silhouette.
-3. Crop a portrait to the army slot's 2:3 through the middle: the face and the weapon still show.
-4. Check for a cartoon look (thick outlines, flat fills, big eyes, a friendly face, toy-like proportions) and regenerate such a
+3. Crop a portrait to the army slot's 2:3 through the middle: the whole head still shows (a weapon, tail or wing may be cut).
+4. Put a town's Small, Medium and Large portraits side by side: the same-sized creatures stand equally tall, the bigger ones are
+   bigger.
+5. Check for a cartoon look (thick outlines, flat fills, big eyes, a friendly face, toy-like proportions) and regenerate such a
    sheet.
-5. Put the files in `src/Godot/EternalWars.Godot.Assets/textures/ui/creatures/` *(proposal)* and add a line to its `CREDITS.md` with the
+6. Put the files in `src/Godot/EternalWars.Godot.Assets/textures/ui/creatures/` *(proposal)* and add a line to its `CREDITS.md` with the
    tool and its licence terms.

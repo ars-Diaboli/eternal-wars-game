@@ -376,6 +376,23 @@ public sealed class GeneratedMap
         return replacement;
     }
 
+    /// <summary>
+    /// Floods a pond or lake (<see cref="WaterBodies"/>, ADR-478): the piece leaves the objects and its <paramref name="tiles"/> become deep water.
+    /// They stay taken, so nothing is placed on them.
+    /// </summary>
+    internal void Flood(MapObject lake, IReadOnlyList<MapPosition> tiles)
+    {
+        _objects.Remove(lake);
+        foreach (var tile in tiles)
+        {
+            Map.SetTerrain(tile, TerrainType.Water);
+            if (IndexOf(tile) is var i and >= 0)
+            {
+                _changes.Add(i);
+            }
+        }
+    }
+
     /// <summary>Opens a wall tile: it becomes walkable ground of the given terrain and leaves the wall lists.</summary>
     internal void Open(MapPosition position, TerrainType terrain)
     {

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-476**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-483**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -12,15 +12,15 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 31 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 10 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 30 |
-| [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 18 |
+| [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 20 |
 | [artifacts.md](artifacts.md) | Artifact slots, tiers and effects, assembled relics, the exchange screen. | 10 |
 | [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 12 |
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 19 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas. | 13 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 25 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 58 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 59 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 17 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry. | 158 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry. | 162 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 21 |
 
 ## All decisions
@@ -208,7 +208,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [179](presentation.md#adr-179-a-rounder-smoother-fog-edge-half-the-stars-coloured-like-real-ones-adr-176-2026-11-11) | presentation | A rounder, smoother fog edge; half the stars, coloured like real ones (ADR-176, 2026-11-11) | accepted |
 | [180](game-modes.md#adr-180-the-three-shipped-arena-maps-adr-097-adr-100-adr-158-arn-2-2026-11-11) | game-modes | The three shipped arena maps (ADR-097, ADR-100, ADR-158, ARN-2, 2026-11-11) | implemented |
 | [181](random-maps-and-editor.md#adr-181-adventure-map-relief-a-height-per-map-set-by-the-generator-and-the-editor-adr-011-adr-075-2026-11-12) | random-maps-and-editor | Adventure map relief: a height per map, set by the generator and the editor (ADR-011, ADR-075, 2026-11-12) | accepted |
-| [182](random-maps-and-editor.md#adr-182-map-37-answered-how-the-relief-is-stored-generated-and-edited-adr-075-adr-174-adr-181-2026-11-13) | random-maps-and-editor | MAP-37 answered: how the relief is stored, generated and edited (ADR-075, ADR-174, ADR-181, 2026-11-13) | implemented |
+| [182](random-maps-and-editor.md#adr-182-map-37-answered-how-the-relief-is-stored-generated-and-edited-adr-075-adr-174-adr-181-2026-11-13) | random-maps-and-editor | MAP-37 answered: how the relief is stored, generated and edited (ADR-075, ADR-174, ADR-181, 2026-11-13) | implemented; water and rock superseded by ADR-478 |
 | [183](presentation.md#adr-183-the-ground-is-one-splat-shaded-mesh-the-tile-grid-is-an-overlay-and-a-setting-adr-011-adr-182-2026-11-13) | presentation | The ground is one splat-shaded mesh; the tile grid is an overlay and a setting (ADR-011, ADR-182, 2026-11-13) | implemented |
 | [184](ai.md#adr-184-the-adventure-ai-casts-adventure-spells-two-towns-rush-and-starting-armies-adr-059-adr-112-adr-119-adr-120-adr-123-2026-11-16) | ai | The adventure AI casts adventure spells; Two Towns' rush and starting armies (ADR-059, ADR-112, ADR-119, ADR-120, ADR-123, 2026-11-16) | implemented |
 | [185](game-modes.md#adr-185-play-from-here-on-the-adventure-map-adr-101-adr-164-2026-11-16) | game-modes | "Play from here" on the adventure map (ADR-101, ADR-164, 2026-11-16) | implemented |
@@ -502,3 +502,10 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [473](presentation.md#adr-473-the-owners-v2-terrain-textures-on-the-map-and-the-battlefield-1024-px-shown-as-painted-tundra-stone-circles-and-coal-mine-owner-adr-240-adr-458-2026-12-03) | presentation | The owner's v2 terrain textures on the map and the battlefield, 1024 px, shown as painted; tundra, stone circles and coal mine (owner, ADR-240, ADR-458, 2026-12-03) | implemented |
 | [474](game-modes.md#adr-474-the-prologue-border-watchs-first-map-and-the-tutorial-its-lessons-as-map-event-hints-a-setting-turns-off-map-format-v47-camp-1-adr-118-adr-241-adr-242-2026-12-04) | game-modes | The prologue: Border Watch's first map and the tutorial, its lessons as map event hints a setting turns off, map format v47 (CAMP-1, ADR-118, ADR-241, ADR-242, 2026-12-04) | implemented |
 | [475](ai.md#adr-475-balancing-the-adventure-ai-over-several-maps-dear-wins-over-enemy-heroes-sorties-a-guard-at-home-hiring-when-beaten-adr-059-adr-184-adr-189-adr-232-2026-12-04) | ai | Balancing the adventure AI over several maps: dear wins over enemy heroes, sorties, a guard at home, hiring when beaten (ADR-059, ADR-184, ADR-189, ADR-232, 2026-12-04) | implemented |
+| [476](heroes.md#adr-476-swamp-bestiary-heroes-nine-male-lizardfolk-a-minotaur-an-elf-ranger-and-nine-humans-dragon-utopias-dragons-all-male-owner-adr-410-2026-12-04) | heroes | Swamp Bestiary heroes: nine male lizardfolk, a minotaur, an elf ranger and nine humans; Dragon Utopia's dragons all male (owner, ADR-410, 2026-12-04) | accepted |
+| [477](heroes.md#adr-477-hero-portraits-carry-no-spell-effects-no-fireballs-sparks-motes-smoke-or-floating-things-belzra-redrafted-ishara-without-horns-owner-2026-12-04) | heroes | Hero portraits carry no spell effects: no fireballs, sparks, motes, smoke or floating things; Belzra redrafted, Ishara without horns (owner, 2026-12-04) | accepted |
+| [478](random-maps-and-editor.md#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | random-maps-and-editor | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented |
+| [479](presentation.md#adr-479-creature-portraits-on-one-scale-by-size-class-long-weapons-tails-and-wings-may-be-cut-26-sheets-to-regenerate-owner-2026-12-04) | presentation | Creature portraits on one scale by size class; long weapons, tails and wings may be cut; 26 sheets to regenerate (owner, 2026-12-04) | accepted |
+| [480](presentation.md#adr-480-the-pegasus-is-ridden-an-elf-rider-with-a-long-hafted-sabre-glaive-owner-adr-360-adr-479-2026-12-04) | presentation | The Pegasus is ridden: an elf rider with a long-hafted sabre glaive (owner, ADR-360, ADR-479, 2026-12-04) | implemented |
+| [481](presentation.md#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | presentation | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | implemented |
+| [482](presentation.md#adr-482-roads-as-smooth-curves-round-turns-a-slight-twist-on-straight-stretches-owner-adr-428-2026-12-05) | presentation | Roads as smooth curves: round turns, a slight twist on straight stretches (owner, ADR-428, 2026-12-05) | implemented |

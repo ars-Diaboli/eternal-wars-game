@@ -18,7 +18,9 @@ namespace EternalWars.Godot.Shared.Map;
 /// terrains without a texture use their flat <see cref="Palette"/> colour. Painting changes only the painted tiles' texels of the terrain map. The tile grid is an overlay of the same shader, shown when
 /// <see cref="MapViewContext.ShowGrid"/> is on. Roads and rivers are textured strips along their tiles (<see cref="PathStrips"/>, ADR-428). While there is fog (a viewer),
 /// the ground goes on <see cref="ApronTiles"/> tiles past the map's edge, its edge tiles' terrain and heights continued, for the fog to
-/// swallow along a wandering shoreline (<c>fog_of_war.gdshader</c>): the land never ends in a straight cut.
+/// swallow along a wandering shoreline (<c>fog_of_war.gdshader</c>): the land never ends in a straight cut. The water's surface lies over the
+/// ground (<see cref="WaterView"/>, ADR-478); painting terrain changes the shown ground too (rock rises, gentle dry ground is evened out:
+/// <see cref="ReliefSurface.ReachOfPaint"/>), so the chunks it reaches are rebuilt.
 /// </summary>
 public partial class AdventureMapView : Node3D
 {
@@ -49,6 +51,7 @@ public partial class AdventureMapView : Node3D
     public const int Subdivisions = 3;
 
     private readonly MeshInstance3D _apron = new() { Name = "Apron" };
+    private readonly WaterView _water = new() { Name = "Water" };
     private MeshInstance3D[,] _chunks = new MeshInstance3D[0, 0];
     private AdventureMap? _map;
     private int _level;
@@ -69,7 +72,8 @@ public partial class AdventureMapView : Node3D
         _terrainBytes = TerrainSplat.TerrainMap(map, level);
         _terrainImage = Image.CreateFromData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
         _terrainTexture = ImageTexture.CreateFromImage(_terrainImage);
-        _material = TerrainSplat.Material(_terrainTexture, map.Width, map.Height, TilesPerTextureRepeat * MapSpace.TileSize);
+        var seaY = MapSpace.ToWorld(new MapPosition(0, 0, level)).Y + (ReliefLimits.SeaLevel * MapSpace.TileSize / ReliefLimits.StepsPerCell);
+        _material = TerrainSplat.Material(_terrainTexture, map.Width, map.Height, TilesPerTextureRepeat * MapSpace.TileSize, seaY);
         _chunks = new MeshInstance3D[(map.Width + ChunkTiles - 1) / ChunkTiles, (map.Height + ChunkTiles - 1) / ChunkTiles];
         var all = new List<(int X, int Y)>();
         for (var cy = 0; cy < _chunks.GetLength(1); cy++)
@@ -85,7 +89,9 @@ public partial class AdventureMapView : Node3D
 
         AddChild(_apron);
         RebuildApron();
-        void ShowApron() => _apron.Visible = context.Viewer is not null; // no fog (the editor, the whole map in a replay): the map's own edge
+        AddChild(_water);
+        _water.Bind(map, level);
+        void ShowApron() => _apron.Visible = _water.ApronVisible = context.Viewer is not null; // no fog (the editor, the whole map in a replay): the map's own edge
         ShowApron();
         this.WhileInTree(() => context.ViewerChanged += ShowApron, () => context.ViewerChanged -= ShowApron);
         ShowGrid();
@@ -107,6 +113,8 @@ public partial class AdventureMapView : Node3D
                 chunk.Visible = context.Shows(MapLayer.Terrain);
             }
 
+            _water.Visible = context.Shows(MapLayer.Terrain);
+
             GetNode<Node3D>("Roads").Visible = context.Shows(MapLayer.Roads);
             GetNode<Node3D>("Rivers").Visible = context.Shows(MapLayer.Rivers);
         }
@@ -114,24 +122,27 @@ public partial class AdventureMapView : Node3D
         ShowLayers();
         this.WhileInTree(() => context.HiddenChanged += ShowLayers, () => context.HiddenChanged -= ShowLayers);
 
-        // Painting changes texels of the terrain map (the painted tiles' bytes; the texture is uploaded whole, Godot has no partial update);
-        // only a change of heights needs new meshes.
+        // Painting changes texels of the terrain map (the painted tiles' bytes; the texture is uploaded whole, Godot has no partial update),
+        // the shown ground round the painted tiles (ADR-478) and the water.
         this.SubscribeWhileInTree<TerrainPainted>(events, e =>
         {
-            var changed = false;
+            var painted = new List<MapPosition>();
             foreach (var position in e.Positions)
             {
                 if (position.Level == _level && map.Contains(position))
                 {
                     _terrainBytes[(position.Y * map.Width) + position.X] = (byte)map.GetTerrain(position);
-                    changed = true;
+                    painted.Add(position);
                 }
             }
 
-            if (changed)
+            if (painted.Count > 0)
             {
                 _terrainImage.SetData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
                 _terrainTexture.Update(_terrainImage);
+                MapSpace.ForgetGroundRange(map, _level);
+                Reshape(ReliefSurface.ReachOfPaint(painted));
+                _water.Refresh();
             }
         });
         this.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>
@@ -142,7 +153,8 @@ public partial class AdventureMapView : Node3D
 
                 if (!e.Area.IsEmpty)
                 {
-                    Reshape(e.Area);
+                    Reshape(ReliefSurface.Reach(e.Area));
+                    _water.Refresh();
                 }
             }
         });
@@ -266,14 +278,13 @@ public partial class AdventureMapView : Node3D
         string.Concat(terrain.ToString().Select((c, i) => i > 0 && char.IsUpper(c) ? $"_{char.ToLowerInvariant(c)}" : $"{char.ToLowerInvariant(c)}"));
 
     /// <summary>
-    /// The ground under changed corners: the shown surface over a tile reads the corners one past its own (<see cref="ReliefSurface.Reach"/>)
-    /// and a vertex's normal the surface just beside it, so the tiles with a corner within one of that reach are rebuilt, chunk by chunk, and
-    /// the roads and rivers on tiles touching it; the apron when the reach comes to the edge.
+    /// The ground where the shown surface moved (<paramref name="changed"/>: <see cref="ReliefSurface.Reach"/> or
+    /// <see cref="ReliefSurface.ReachOfPaint"/> of a change): a vertex's normal reads the surface just beside it, so the tiles with a corner
+    /// within one of that area are rebuilt, chunk by chunk, and the roads and rivers on tiles touching it; the apron when it comes to the edge.
     /// </summary>
     private void Reshape(CornerArea changed)
     {
         var map = _map!;
-        changed = ReliefSurface.Reach(changed);
         var reach = changed.Grow(1).Clip(map);
 
         // The tiles with a corner in the reach: x from Left - 1 to Right, y from Top - 1 to Bottom, within the map.

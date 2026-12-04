@@ -27,8 +27,8 @@ sylvan.hunter,Hunter,sylvan,2,Small,sylvan.arcane-archer,B,9,5,5,10,19,10,5,11,1
 sylvan.arcane-archer,Arcane Archer,sylvan,2,Small,,B,10,6,6,10,19,11,6,12,16,,,204,9,240,,elf,ShootsTwice; MeleePenalty,
 sylvan.druid,Druid,sylvan,3,Small,sylvan.druid-elder,B,11,8,12,17,52,9,5,10,10,,,1102,5,450,,elf,MeleePenalty; Caster nature.call-lightning 1,
 sylvan.druid-elder,Druid Elder,sylvan,3,Small,,B,12,9,14,19,58,10,5,11,12,,,1470,5,580,,elf,RangedRetaliation; Caster nature.call-lightning 2,
-sylvan.pegasus,Pegasus,sylvan,3,Medium,sylvan.silver-pegasus,A,12,10,9,14,52,20,8,13,,,,752,5,450,,beast,Flying,flying (the sandbox lacked the flag)
-sylvan.silver-pegasus,Silver Pegasus,sylvan,3,Medium,,A,13,12,11,15,59,24,9,14,,,,1034,5,580,,beast,Flying; SpellImmunity mind,flying (the sandbox lacked the flag)
+sylvan.pegasus,Pegasus,sylvan,3,Medium,sylvan.silver-pegasus,A,12,10,9,14,52,20,8,13,,,,752,5,450,,elf; mounted,Flying,flying (the sandbox lacked the flag)
+sylvan.silver-pegasus,Silver Pegasus,sylvan,3,Medium,,A,13,12,11,15,59,24,9,14,,,,1034,5,580,,elf; mounted,Flying; SpellImmunity mind,flying (the sandbox lacked the flag)
 sylvan.moon-doe,Moon Doe,sylvan,4,Medium,sylvan.unicorn,A,15,16,17,25,119,18,7,12,,,,3186,3,1100,,beast,SpellImmunity curse,
 sylvan.unicorn,Unicorn,sylvan,4,Medium,,A,17,18,19,29,136,20,8,13,,,,4488,3,1450,,beast,SpellImmunity curse; SpellImmunity mind,"sandbox id MistQuilin, shown as Pristine Unicorn"
 sylvan.treant,Treant,sylvan,4,Medium,sylvan.ancient-treant,B,13,22,18,26,219,8,3,7,,,,6624,2,1650,,,UnlimitedRetaliation,

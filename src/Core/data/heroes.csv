@@ -141,7 +141,7 @@ stronghold.snikket,Snikket,stronghold,Warrior,stronghold.orc,skill offense.arche
 stronghold.uthgar,Uthgar,stronghold,Mage,stronghold.ogre,skill rage.first,rage.first Basic; estates.prospecting Basic,0,0,3,2,yes,campaign hero (ADR-298); copies Kurgh
 swamp-bestiary.ssarkh,Ssarkh,swamp-bestiary,Warrior,swamp-bestiary.lizardman,skill offense.melee,offense.melee Basic; defense.armor Basic,2,1,1,1,,prefers Lizardman
 swamp-bestiary.hissla,Hissla,swamp-bestiary,Mage,swamp-bestiary.lizardman,skill rage.first,rage.first Basic; estates.treasury Basic,0,0,3,2,,prefers Lizardman
-swamp-bestiary.kethra,Kethra,swamp-bestiary,Warrior,swamp-bestiary.kappa,resource sulfur 1,defense.armor Basic; offense.melee Basic,1,2,1,1,,prefers Kappa
+swamp-bestiary.kerrath,Kerrath,swamp-bestiary,Warrior,swamp-bestiary.kappa,resource sulfur 1,defense.armor Basic; offense.melee Basic,1,2,1,1,,prefers Kappa
 swamp-bestiary.sethek,Sethek,swamp-bestiary,Mage,swamp-bestiary.kappa,skill rage.second,rage.first Basic; defense.resistance Basic,0,1,2,2,,prefers Kappa
 swamp-bestiary.mudjaw,Mudjaw,swamp-bestiary,Warrior,swamp-bestiary.jungle-horror,skill defense.armor,pathfinding.logistics Basic; defense.armor Basic,2,1,1,1,,prefers Jungle Horror
 swamp-bestiary.murrok,Murrok,swamp-bestiary,Mage,swamp-bestiary.jungle-horror,skill rage.first,rage.first Basic; pathfinding.logistics Basic,0,0,3,2,,prefers Jungle Horror

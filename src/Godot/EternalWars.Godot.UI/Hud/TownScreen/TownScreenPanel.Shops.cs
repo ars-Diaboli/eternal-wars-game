@@ -199,6 +199,9 @@ public partial class TownScreenPanel
             .OnHeroPresence(events, this)
             .OnTreasury(events, this);
 
+    /// <summary>The hero picked in the tavern window, kept while the window is built again (a hire, the treasury).</summary>
+    private HeroTypeId? _tavernPick;
+
     private void FillTavern(Town town, VBoxContainer body)
     {
         var state = State;
@@ -209,7 +212,6 @@ public partial class TownScreenPanel
         }
 
         var top = new HBoxContainer();
-        top.AddChild(ResourceIcons.Balance(Treasury.Gold));
         var closed = ThievesGuild.Closed(state);
         var guild = new Button
         {
@@ -220,19 +222,10 @@ public partial class TownScreenPanel
         guild.Pressed += () => ThievesGuildRequested?.Invoke();
         top.AddChild(guild);
         body.AddChild(top);
-        var cards = new HFlowContainer();
         var offers = TavernRules.Offers(state, Player, town);
-        if (offers.Count == 0)
-        {
-            cards.AddChild(new Label { Text = "Nobody is looking for work this week." });
-        }
-
-        foreach (var offer in offers)
-        {
-            cards.AddChild(TavernCard.Hero(_session, town, offer, text => _status.Text = text));
-        }
-
-        body.AddChild(cards);
+        body.AddChild(offers.Count == 0
+            ? new Label { Text = "Nobody is looking for work this week." }
+            : TavernCard.Offers(_session, town, offers, _tavernPick, hero => _tavernPick = hero, text => _status.Text = text));
         if (TavernRules.Rumour(state, Player) is { } rumour)
         {
             body.AddChild(Note($"Rumour has it: {rumour}"));

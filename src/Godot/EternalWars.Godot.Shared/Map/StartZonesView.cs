@@ -116,9 +116,15 @@ public partial class StartZonesView : Node3D
         }
     }
 
+    /// <summary>A tile's plate on its slope; none on rock, whose cliff a flat plate cannot lie on (ADR-478).</summary>
     private Transform3D Plate(MapPosition tile)
     {
         var map = _context.State.Map;
+        if (map.GetTerrain(tile) == TerrainType.Rock)
+        {
+            return new Transform3D(new Basis(Vector3.Zero, Vector3.Zero, Vector3.Zero), MapSpace.ToGround(map, tile));
+        }
+
         return new Transform3D(MapSpace.OnSlope(map, tile), MapSpace.ToGround(map, tile) + (MapSpace.GroundNormal(map, tile) * 0.03f));
     }
 }

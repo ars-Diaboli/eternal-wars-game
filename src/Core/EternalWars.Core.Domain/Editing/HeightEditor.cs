@@ -34,8 +34,9 @@ public sealed class HeightEditor
     internal HeightEditor(EditorContext context) => _context = context;
 
     /// <summary>
-    /// Whether painting terrain also gives the painted ground, and about <see cref="ReliefShaper.BlendRadius"/> corners around it, the new
-    /// terrain's height (<see cref="TerrainEditor.Paint(MapPosition, TerrainType, int)"/>). A setting of the session, not part of the map; on by default.
+    /// Whether painting terrain also gives the painted ground, and the corners within <see cref="ReliefShaper.ShapeReach"/> of it (the blend,
+    /// a cliff's rise and a bed's depth, ADR-478), the new terrain's height (<see cref="TerrainEditor.Paint(MapPosition, TerrainType, int)"/>).
+    /// A setting of the session, not part of the map; on by default.
     /// </summary>
     public bool AutoHeight { get; set; } = true;
 
@@ -107,7 +108,7 @@ public sealed class HeightEditor
     public int FromTerrain() => Run("Heights from terrain", () => ReliefShaper.Shape(Map, _context.Scenario.Objects));
 
     /// <summary>
-    /// The ground edit for a terrain paint while <see cref="AutoHeight"/> is on: the painted tiles' corners and <see cref="ReliefShaper.BlendRadius"/>
+    /// The ground edit for a terrain paint while <see cref="AutoHeight"/> is on: the painted tiles' corners and <see cref="ReliefShaper.ShapeReach"/>
     /// around them from terrain, objects there levelled again. Null while Auto height is off.
     /// </summary>
     internal GroundEdit? AfterPaint(IReadOnlyList<MapPosition> painted) =>
@@ -116,7 +117,7 @@ public sealed class HeightEditor
             {
                 foreach (var level in painted.GroupBy(p => p.Level))
                 {
-                    Reshape(level.Key, CornerArea.Of(level).Grow(ReliefShaper.BlendRadius));
+                    Reshape(level.Key, CornerArea.Of(level).Grow(ReliefShaper.ShapeReach));
                 }
             })
             : null;

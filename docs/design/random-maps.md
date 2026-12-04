@@ -108,6 +108,7 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
 | 5c | `ZonePaths` | The free paths of each zone (below) |
 | 6 | `TreasurePlacer` | Treasure by value band in piles, each in a pocket beside a path; valuable piles guarded on their mouth in Area mode and sealed; then the obelisks, unguarded (ADR-140), and a sign a zone (`SignPlacer`); then every entrance gets its spur to a path (`ZonePaths.Join`) |
 | 6b | `ObstacleFiller` | Fills the zone's density's share of what the paths, objects and clearings leave with [scenery](adventure-map.md#scenery-and-rivers) (below) |
+| 6c | `WaterBodies` | Each pond or lake piece becomes deep water on its blocked tiles (a lake on snow keeps its frozen model); water blocks as the piece did (ADR-478) |
 | 7 | `ScenarioAssembler` | Players, owners, picked towns and heroes; empty slots stay neutral |
 | 8 | `MapFairness` | Reachability and fairness (below) |
 
@@ -208,11 +209,12 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
   warns that the seed may give another map.
 
 ## Relief
-(ADR-181, ADR-182.) The last pass (`ReliefPainter`), once the passages and scenery have settled the terrain,
+(ADR-181, ADR-182, ADR-478.) The last pass (`ReliefPainter`), once the passages and scenery have settled the terrain,
 gives every tile corner its terrain's height ([the table and limits](presentation.md#art-direction)), blended over about 3 tiles where
-terrains meet, plus gentle noise from the seed: ±0.25 cell widths, none on shallow water and ice, dunes of ±0.15 in rows on sand (each zone
-draws their direction). It draws only from its own streams (`heights` per level, `dunes` per zone), so nothing else on the map depends on
-it. The ground under each multi-tile object's footprint is then levelled to its entrance's height; roads and rivers follow the ground.
+terrains meet; rock rises as a cliff from the walkable ground at its foot and deep water's bed sinks away from the shore. Then noise from
+the seed: ±0.25 cell widths on walkable ground (none on ice, the shoreline or under water), dunes of ±0.15 in rows on sand (each zone draws
+their direction), crags of ±0.75 on rock. It draws only from its own streams (`heights` and `crags` per level, `dunes` per zone), so nothing
+else on the map depends on it. The ground under each multi-tile object's footprint is then levelled to its entrance's height; roads and rivers follow the ground.
 
 ## Editor
 **Generate** (the Generate panel, `EditorMapGenerator.Generate`, ADR-087) opens a new map (and undo history) like "New": a template (refused with errors), a size,
