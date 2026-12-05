@@ -9,6 +9,9 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Towns fill their footprint (ADR-497, 2026-12-05): `PlaceholderLooks.Town` builds a cut-cornered curtain wall on the 7 × 7 outline with
+  eight towers, a set-back gatehouse, a citadel, a landmark per faction, streets and a market square, drawn at 93 % (`Kit.ScaleAbout`) so
+  nothing reaches a free cell. Ember March's draw calls about 566 → 1,000 of 2,000. Smoke `editor-towns`, `game-towns`.
 - Shader warm-up, balance runs and localisation (ADR-494 … ADR-496, 2026-12-05): `ShaderWarmup` draws one hidden copy of every way the
   world is drawn as a game begins (cold-cache pipeline compiles moved from frame 72 of play into the warm-up; `--pipelines`,
   `--no-warmup`). `sim balance` plays every faction pairing from both seats (`Balance`; first run on duel: Necropolis weak at 21 %, the

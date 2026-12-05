@@ -178,6 +178,7 @@
 | [492](#adr-492-placeholder-looks-for-the-map-objects-without-art-walled-towns-by-faction-mines-buildings-and-scenery-of-simple-shapes-owner-adr-254-2026-12-05) | Placeholder looks for the map objects without art: walled towns by faction, mines, buildings and scenery of simple shapes (owner, ADR-254, 2026-12-05) | implemented |
 | [494](#adr-494-shader-warm-up-one-hidden-copy-of-every-way-the-world-is-drawn-a-few-frames-after-it-is-built-so-no-pipeline-compiles-in-play-owner-adr-487-adr-488-2026-12-05) | Shader warm-up: one hidden copy of every way the world is drawn, a few frames after it is built, so no pipeline compiles in play (owner, ADR-487, ADR-488, 2026-12-05) | implemented |
 
+| [497](#adr-497-towns-fill-their-7--7-footprint-a-cut-cornered-curtain-wall-a-set-back-gatehouse-a-citadel-a-landmark-per-faction-and-streets-drawn-at-93--so-no-piece-reaches-a-free-cell-owner-adr-492-2026-12-05) | Towns fill their 7 × 7 footprint: a cut-cornered curtain wall, a set-back gatehouse, a citadel, a landmark per faction and streets, drawn at 93 % so no piece reaches a free cell (owner, ADR-492, 2026-12-05) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -2962,3 +2963,29 @@ the first time each came into view, a frame's stall mid-play.
   (inside the warm-up) and none later. `--no-warmup` turns it off to compare.
 - **Cost**: one hidden draw of a few hundred small copies at the start of a game, before the first turn's input; the pipeline cache on
   disk makes later starts cheaper still.
+
+### ADR-497: Towns fill their 7 × 7 footprint: a cut-cornered curtain wall, a set-back gatehouse, a citadel, a landmark per faction and streets, drawn at 93 % so no piece reaches a free cell (owner, ADR-492, 2026-12-05)
+**Status**: implemented (2026-12-05). The owner: "higher volume, more detailed and taller models for towns that fill entire 7x7 cell field
+with cut corners", then "shrink models by 5-7% so it will not expand/occupy free/passable cells". Replaces ADR-492's town look (a square
+of walls inside a 5 × 5 area, at most 2.4 tall); the other placeholder looks stay.
+
+- **Outline**: the curtain wall runs on the footprint's outline (the 7 × 7 square with its corner cells cut on the diagonal), the back
+  and the sides 0.95 high, the front 0.75 so the town stays in view; every stretch is a piece per tile with a plinth, a coping and its
+  tops: merlons (Haven, Academy, Dungeon), stakes or spikes (Necropolis, Inferno, Stronghold) or rounded caps (Sylvan, the swamp).
+  Round towers at the eight bends (higher at the back, arrow slits towards the camera; Academy's and Dungeon's domed), a square tower
+  halfway along each side.
+- **Gate**: two great towers either side of the entrance tile and the gatehouse set back behind it, with its arch, portcullis and arms:
+  the hero visiting stands in the gate's mouth.
+- **Citadel** at the back on a platform: the keep under the faction's roof (pyramid, dome or spire) with a turret at each corner, the
+  great tower (the town's highest point, about 4 tall) and a second tower, the great hall facing the square.
+- **Landmark** in the back right corner by faction (Haven's cathedral, Academy's dome and minaret, Necropolis' mausoleum and obelisk,
+  Inferno's spires round a fire pit, Dungeon's dome among crystals, Stronghold's great hut and totem, Sylvan's great tree, the swamp's
+  hall on stilts), a tall tower in the back left.
+- **Streets**: the road from the gate to the hall with a market square (a well, two stalls), two rows of houses each side (half-timbered,
+  some with chimneys, a yard here and there; Sylvan's yards trees), houses in the front corners. House sizes come from three widths
+  and three heights, so the map's batches by shape and size stay few.
+- **Scale**: the town's pieces are drawn at 93 % about its middle (`Kit.ScaleAbout`), so no tower or wall reaches past the footprint
+  or into its cut corners, which are free cells; a gap of free cells between two towns stays visible.
+- **Cost**: Ember March at 2560 × 1440 (`game-map-budget`) went from about 566 draw calls (290 of them shadows) to about 1,000 (640) of
+  the budget's 2,000; triangles about 500,000 of 1,500,000.
+- **Smoke scenarios**: `editor-towns` (the eight factions' towns in the editor, then nearer) and `game-towns` (from Castlebridge's gate).

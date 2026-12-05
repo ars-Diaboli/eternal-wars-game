@@ -22,8 +22,13 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Units** (ADR-466) *(placeholders until the models)*: creatures and heroes are figures of primitives that show their kind: a
   humanoid with its weapon, a beast on four legs, a rider, a dragon, a construct, an elemental; flyers winged, holy creatures haloed,
   demons horned. Heroes on the map ride with a banner in their owner's colour and face where they walk.
-- **Map objects** (ADR-492) *(placeholders until the models)*: an object without its model is built of simple shapes that tell it apart:
-  a town walled with corner towers, a gatehouse, a keep and houses in its faction's colours; a mine's rocky hill with a timbered adit and its
+- **Map objects** (ADR-492, ADR-497) *(placeholders until the models)*: an object without its model is built of simple shapes that tell it apart:
+  a town fills its 7 × 7 footprint with the corners cut, drawn 7 % inside its outline so it never reaches a free cell: a curtain wall on
+  the cut-cornered outline with eight towers and a square tower on each side, a gatehouse set back between two great towers (the hero stands
+  in its mouth), a citadel at the back (the keep with turrets under the faction's roof, a great tower, the great hall), the faction's
+  landmark (Haven's cathedral, Academy's dome and minaret, Necropolis' obelisk, Inferno's spires and fire pit, Dungeon's crystals,
+  Stronghold's great hut and totem, Sylvan's great tree, the swamp's hall on stilts), streets of houses and a market square, highest at the
+  back, in its faction's colours and wall tops (merlons, stakes or rounded); a mine's rocky hill with a timbered adit and its
   resource heaped in front (the sawmill, alchemist's lab and sulfur dune their own); each other building a shape of its own; scenery by its
   kind (peaks, water with a shore, trees, walls, ruins, dunes, rocks).
 - **Tile grid** (ADR-183): an overlay of thin lines on the tile edges, a setting on this computer: "Show the tile grid on the map" in the
