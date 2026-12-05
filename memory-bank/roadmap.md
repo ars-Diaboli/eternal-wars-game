@@ -430,7 +430,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       clamped to the limits, undoable
 - [x] Water and cliffs (ADR-478): a water surface over shallow and deep beds, cliffs rising from the walkable ground with crags, lakes as
       water on random maps, the walkable ground shown smooth; map format v48, generator version 23
-- [ ] The cliff and lake bed pictures (`cliff.png`, `lake_bed.png`, ADR-478; prompts in terrain-texture-prompts.md)
+- [x] The cliff picture (`cliff.png` and its maps, ADR-478)
+- [x] The lake bed picture (`lake_bed.png`) and the water surface's waves (`water_normal.png`, ADR-478)
 - [ ] PBR models for heroes, creatures, towns and map objects; fog/volumetrics
 - [x] UI theme (ADR-191): dark slate and bronze; the HoMM-style side panel (minimap, lists, actions) on the right or left, or off; the
       status bar (ADR-186)
@@ -446,7 +447,9 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       buffs, debuffs, summoning), eight chapter bookmarks (every spell, six schools, warcries), ranks on a badge; one book for the map, the
       hero screen and the battle; the mage guild keeps its look
 - [x] Spell book art: the twelve painted pieces of spellbook-prompts.md (`textures/ui/spellbook/`, imported with mipmaps)
-- [ ] Spell icons for the 66 spells without one (spell-icon-prompts.md)
+- [ ] Spell icons for the 66 spells without one (prompts SPL-13 … SPL-30 in spell-icon-prompts.md): all 102 in
+  (2026-12-06); to come: Chaos's SPL-9 and SPL-10 redrawn on the dark backdrop (Fireball, Bloodlust, Firebolt, Terror, Inferno, Hellfire
+  are still the pale ones of 2026-11-21)
 - [x] Shader warm-up (ADR-494): every way the world draws something drawn once out of sight as a game begins; no pipeline compiles in
       play (`--pipelines` measures it)
 - [x] Localisation pipeline (ADR-496): keyed text tables in Core per language, Godot's `TranslationServer` fed from them, a Language

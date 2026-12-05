@@ -59,7 +59,7 @@ Detail: [roadmap.md](roadmap.md).
 - Roads as smooth curves (ADR-482, 2026-12-05): `PathCurves` (Core) lays a B-spline through the road tiles, round at turns and twisting
   a little on straight stretches; `PathStrips` bends the strip along it (rivers keep ADR-428's pieces). Smoke `game-roads`, `editor-roads`.
 - Tavern window and hero screen touches (ADR-481, 2026-12-05): large selectable portraits beside the picked hero's sheet; Loose/Tight
-  as radio buttons; the doll's columns evenly spaced; the close button at the bar's end.
+  as radio buttons, with ARM-5's icons (2026-12-05); the doll's columns evenly spaced; the close button at the bar's end.
 - Creature portraits on one scale (ADR-479, 2026-12-04): prompts and `NEG-CREATURE` now size a creature by its `size` and let long
   weapons, tails and wings be cut; 154 portraits can be re-framed (no script yet), 26 sheets need regenerating (listed in the ADR).
   Regenerated and framed so far (2026-12-05): Haven H5, H6, H7, Sylvan S7, S8, S9, Necropolis N1–N11, Inferno I3, I5, I8, Dungeon D5, D7, Stronghold T4, Dragon Utopia U2, Conflux C2, C7, Swamp Bestiary W2, W4, W5, W6, W7, Neutral X1, X2.
@@ -67,8 +67,8 @@ Detail: [roadmap.md](roadmap.md).
   beds sinking to 1.5 cells, coloured by depth, with waves, foam and the bed showing near the shore (`WaterView`, `water.gdshader`); rock
   rises as a cliff from the walkable ground at its foot, with crags, a view-only lift so one-tile walls stand up, and the cliff picture on
   steep faces; the walkable ground shown smooth (`ShownRelief`: the eighths' terraces evened out, the waterline rounded); generated lakes
-  become water (stage 6c, generator version 23); map format v48 moves older shallow beds under the surface. Needs the owner's
-  `cliff.png` and `lake_bed.png` (prompts written); until then the cliff shows rock's picture and the bed shallow water's.
+  become water (stage 6c, generator version 23); map format v48 moves older shallow beds under the surface. The cliff and the lake
+  bed have their own pictures (`cliff.png` with its maps, `lake_bed.png`), and the surface its waves (`water_normal.png`, 2026-12-05).
 - The adventure AI's balance pass (ADR-475, 2026-12-04): a sure win over an enemy hero may cost up to 0.8 of the enemy's power; a hero
   holding its town sorties to beat an enemy hero it reaches today; a guard that holds the town is left at home when the hero can spare it; a
   townless player ignores danger to retake a town; a heroless player sells its stock for a hero and builds a tavern first; a town's waiting

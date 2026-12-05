@@ -183,6 +183,8 @@ internal static class IconPlaces
         ["whole_map"] = "editor/view",
         ["dismiss"] = "game/alu/army",
         ["dismiss_hero"] = "game/alu/army",
+        ["formation_loose"] = "game/alu/army",
+        ["formation_tight"] = "game/alu/army",
         ["gather"] = "game/alu/army",
         ["give_all"] = "game/alu/army",
         ["join"] = "game/alu/army",

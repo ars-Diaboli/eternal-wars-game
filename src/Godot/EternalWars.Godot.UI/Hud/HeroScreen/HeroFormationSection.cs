@@ -9,7 +9,8 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
-/// The army's formation on the hero screen (ADR-462): Loose and Tight as two radio buttons, the army section's. A press sends
+/// The army's formation on the hero screen (ADR-462, ADR-481): Loose and Tight as two radio buttons, the army section's, each with its icon
+/// before the name. A press sends
 /// <see cref="SetFormationCommand"/>; the buttons follow <see cref="HeroFormationChanged"/>.
 /// </summary>
 internal sealed class HeroFormationSection : HeroSection
@@ -28,7 +29,7 @@ internal sealed class HeroFormationSection : HeroSection
                 Text = Formations.Name(formation),
                 ButtonGroup = group,
                 TooltipText = Formations.Describe(formation),
-            };
+            }.WithIcon(Icon(formation), keepText: true);
             button.SetMeta(AutoInput.LabelMeta, $"{Formations.Name(formation)} formation");
             button.Pressed += () => Choose(formation);
             _buttons[formation] = button;
@@ -49,6 +50,12 @@ internal sealed class HeroFormationSection : HeroSection
     }
 
     protected override void Subscribe(RefreshScheduler refresh, IEventSubscriber events) => refresh.On<HeroFormationChanged>(events);
+
+    private static UiIcon Icon(ArmyFormation formation) => formation switch
+    {
+        ArmyFormation.Tight => UiIcon.FormationTight,
+        _ => UiIcon.FormationLoose,
+    };
 
     private void Choose(ArmyFormation formation)
     {

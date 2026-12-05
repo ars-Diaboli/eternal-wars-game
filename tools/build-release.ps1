@@ -7,7 +7,7 @@
 # Builds a commit, never the working tree: the commit (-Ref, HEAD by default) is checked out into a temporary git worktree, so
 # uncommitted changes stay out of the release and the checkout's .import files are not rewritten. Output goes to
 # build/release/ (ignored): EternalWars-windows-x64-<sha>/ (EternalWars.exe, EternalWars.pck, the .NET runtime folder) and the
-# same as a .zip. Needs the Godot .NET export templates of the editor's version (-InstallTemplates downloads them, ~1.2 GB).
+# same as a .zip; a successful build removes the earlier releases there (-KeepOld keeps them). Needs the Godot .NET export templates of the editor's version (-InstallTemplates downloads them, ~1.2 GB).
 
 param(
     [string]$Godot = $env:GODOT,
@@ -23,7 +23,9 @@ param(
     # Leave the temporary worktree in place (to look at a failed export).
     [switch]$KeepWorktree,
     # No .zip, only the folder.
-    [switch]$NoZip
+    [switch]$NoZip,
+    # Keep the earlier releases in -Out; by default a successful build removes them (their folders, zips, logs and shots).
+    [switch]$KeepOld
 )
 
 $ErrorActionPreference = 'Stop'
@@ -168,6 +170,19 @@ finally {
     }
     else {
         Write-Host "Worktree kept at $work"
+    }
+}
+
+# Only a build that got this far replaces the earlier ones: a failed build leaves them all in place.
+if (-not $KeepOld) {
+    $current = $name, "$name.zip", "$name-logs", "$name-shots"
+    $old = @(Get-ChildItem $Out -Filter 'EternalWars-windows-x64-*' | Where-Object { $_.Name -notin $current })
+    if ($old) {
+        Step 'Removing earlier releases'
+        foreach ($item in $old) {
+            Remove-Item $item.FullName -Recurse -Force
+            Write-Host "removed $($item.Name)"
+        }
     }
 }
 

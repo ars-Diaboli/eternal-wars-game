@@ -447,8 +447,8 @@ under a thin layer of clear amber-green water, soft ripple light patterns, fresh
 
 ## Lake bed (`lake_bed`)
 
-The bed under deep water, seen through the water's surface (ADR-478); not a terrain of its own. Until it exists, shallow water's
-picture stands in.
+The bed under deep water, seen through the water's surface (ADR-478); not a terrain of its own. A missing file falls back to shallow water's
+picture.
 
 - **Signature**: dark greenish-brown silt, nearly even.
 - **Look**: fine silt and soft mud in dark greenish brown and olive umber, seen from above with the water taken away; small evenly
@@ -503,8 +503,8 @@ feldspar, rusty ochre mineral stains and patches of pale lichen, worn and pitted
 ## Cliff (`cliff`)
 
 The face of a cliff, not a terrain (ADR-478): the shader lays it from the side (triplanar) over steep ground of every terrain, from a
-slope of about 40° and all cliff past 60°, and over the sides of the impassable rock masses. Until it exists, rock's picture stands
-in. Its prompt opens with `CLIFF-LEAD`, not `MAP-LEAD`.
+slope of about 40° and all cliff past 60°, and over the sides of the impassable rock masses; a missing file falls back to rock's picture.
+Its prompt opens with `CLIFF-LEAD`, not `MAP-LEAD`.
 
 - **Signature**: level grey-brown rock beds cut by vertical joints, seen from the side.
 - **Look**: a weathered vertical face of neutral grey-brown rock (warm grey granite and dun sandstone, between the grounds' colours so

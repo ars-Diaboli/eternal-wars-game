@@ -430,7 +430,7 @@ ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/he
   - **Backpack** (beside the doll): the count, the sort and the slot filter over a five-wide grid that shows as many rows as its box holds,
     more only as the artifacts need, so its scroll bar shows only when they do not fit.
   - **Heroes** (right): the player's heroes in a column from the top, the shown one raised; a click switches ([ and ] too).
-  - **Army** (under the doll): the formation, **Loose** or **Tight** as radio buttons (ADR-462, ADR-481), on the right of its header just
+  - **Army** (under the doll): the formation, **Loose** or **Tight** as radio buttons with their icons (ADR-462, ADR-481), on the right of its header just
     before the action strip; the seven slots fill
     the width, square.
 - **Exchange screen** (two own heroes meet, or the town's Exchange): two mirrored panels, the hero who moved on the left, each with the

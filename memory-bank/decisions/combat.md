@@ -381,7 +381,7 @@ section and prompts for its icons.
   the battle. The command is recorded and replayed (`setFormation`); the save format's shape gained the command and the enum only, so older
   saves load unchanged. The digest leaves the formation out; a battle it changes shows in the digest anyway. The computer players keep loose.
 - **Hero screen**: Loose and Tight buttons in the army section's header, the chosen one pressed and the other dimmed; their icons are
-  ARM-5 of icon-prompts.md (`formation_loose`, `formation_tight`; text until drawn).
+  ARM-5 of icon-prompts.md (`formation_loose`, `formation_tight`), before the names on ADR-481's radio buttons.
 - **Tests**: `FormationTests` (the command, its refusals, both placements, the battle's sides, a save replayed).
 
 ### ADR-464: The defenders of a siege do not retreat (owner, ADR-081, ADR-106, 2026-12-03)

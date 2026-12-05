@@ -42,6 +42,9 @@ Options:
 - `-SkipTests`: only when the user asks, or right after the tests passed on the same commit.
 - `-KeepWorktree`: keeps the temporary checkout for investigating a failed export.
 - `-NoZip`: skips the zip and keeps only the folder.
+- `-KeepOld`: keeps the earlier releases. Without it, a successful build deletes every other `EternalWars-windows-x64-*`
+  folder, zip, `-logs` and `-shots` in `build/release/`, so only the latest release is left. A failed build deletes nothing.
+  Pass it when the user wants to keep or compare an earlier build.
 
 ## 4. When it fails
 
@@ -61,6 +64,8 @@ Give the user:
   `EternalWars.pck` and the `data_…` folder beside it, so all three must ship together);
 - the test result;
 - whether the smoke suite ran.
+
+Say which earlier releases the build removed (its "removed …" lines), if any.
 
 Look at the last launch frame (Read the PNG) and say what it shows: the adventure map with the HUD is expected.
 `build/` is ignored by git, so nothing needs committing.
