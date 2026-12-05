@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
@@ -11,18 +12,19 @@ public sealed record SaveItem(string Path, string Label, string? Name, bool Load
 /// The game menu, in three tabs. "Save and load" (ADR-058): the saves in a folder, newest first, a name field and Save / Load / Delete. Works on
 /// the adventure map and in battle, because a save is the game's command log; saving under an existing name replaces that save. "Settings":
 /// the current human player's auto combat setting (ADR-090, CMB-10), which the app turns into a command, the speed settings (ADR-090, UI-1)
-/// "Detailed tooltips" (ADR-154), the fog, the grid and the window mode (ADR-186). "Layout" (ADR-156): the initiative bar's edge and whether the
+/// "Detailed tooltips" (ADR-154), the fog, the grid, the atmosphere (ADR-488) and the window mode (ADR-186). "Sound" (ADR-486): the volumes of the
+/// whole, the music, the effects, the ambience and the screens, and a mute. "Layout" (ADR-156): the initiative bar's edge and whether the
 /// adventure map's HUD is mirrored (ADR-309). The app lists the saves, answers the events and keeps the settings in the settings file; the panel only shows and asks.
 /// </summary>
 public partial class GameMenuPanel : CenterContainer
 {
     private readonly ItemList _list = new() { CustomMinimumSize = UiSizes.Size(560, 220) };
-    private readonly LineEdit _name = new() { PlaceholderText = "Name of the save", CustomMinimumSize = UiSizes.Width(300) };
+    private readonly LineEdit _name = new() { PlaceholderText = Texts.Key("game-menu.save-name"), CustomMinimumSize = UiSizes.Width(300) };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
-    private readonly Button _save = new Button { Text = "Save" }.WithIcon(UiIcon.Save, keepText: true);
-    private readonly Button _load = new Button { Text = "Load" }.WithIcon(UiIcon.Load, keepText: true);
-    private readonly Button _delete = new Button { Text = "Delete" }.WithIcon(UiIcon.Close, keepText: true);
-    private readonly Button _mainMenu = new() { Text = "Main menu", TooltipText = "Leave the game; the autosave keeps the start of this turn", Visible = false };
+    private readonly Button _save = new Button { Text = Texts.Key("game-menu.save") }.WithIcon(UiIcon.Save, keepText: true);
+    private readonly Button _load = new Button { Text = Texts.Key("game-menu.load") }.WithIcon(UiIcon.Load, keepText: true);
+    private readonly Button _delete = new Button { Text = Texts.Key("game-menu.delete") }.WithIcon(UiIcon.Close, keepText: true);
+    private readonly Button _mainMenu = new() { Text = Texts.Key("game-menu.main-menu"), TooltipText = Texts.Key("game-menu.main-menu.tip"), Visible = false };
     private readonly HBoxContainer _autoCombatRow = new() { Visible = false };
     private readonly Label _autoCombatLabel = new();
     private readonly OptionButton _autoCombat = new();
@@ -30,27 +32,37 @@ public partial class GameMenuPanel : CenterContainer
     private readonly OptionButton _computerSpeed = SpeedButton(withHidden: true);
     private readonly OptionButton _battleSpeed = SpeedButton(withHidden: false);
     private SpeedSettings _speeds = SpeedSettings.Default;
-    private readonly CheckBox _detailed = new() { Text = "Detailed tooltips (formulas and numbers in the right-click windows)" };
-    private readonly OptionButton _fog = Choices("Dark (starry void)", "Clouds");
-    private readonly CheckBox _grid = new() { Text = "Show the tile grid on the map" };
-    private readonly CheckBox _clutter = new() { Text = "Ground clutter (grass, pebbles, flowers on the map)" };
-    private readonly CheckBox _hints = new() { Text = "Hints (the prologue's lessons and other maps' tips)" };
-    private readonly OptionButton _window = WithTooltip(Choices("Windowed", "Fullscreen"), "Alt+Enter switches it too");
+    private readonly CheckBox _detailed = new() { Text = Texts.Key("settings.detailed-tooltips") };
+    private readonly OptionButton _fog = Choices(Texts.Key("settings.fog.dark"), Texts.Key("settings.fog.clouds"));
+    private readonly CheckBox _grid = new() { Text = Texts.Key("settings.grid") };
+    private readonly CheckBox _clutter = new() { Text = Texts.Key("settings.clutter") };
+    private readonly CheckBox _hints = new() { Text = Texts.Key("settings.hints") };
+    private readonly CheckBox _atmosphere = new()
+    {
+        Text = Texts.Key("settings.atmosphere"),
+        TooltipText = Texts.Key("settings.atmosphere.tip"),
+    };
+    private readonly Dictionary<string, (HSlider Slider, Label Value)> _volumes = [];
+    private readonly CheckBox _mute = new() { Text = Texts.Key("sound.mute") };
+    private AudioSettings _audio = AudioSettings.Default;
+    private readonly OptionButton _window = WithTooltip(Choices(Texts.Key("settings.window.windowed"), Texts.Key("settings.window.fullscreen")), Texts.Key("settings.window.tip"));
 
     // ADR-421: the looks of the icons drawn both ways (actions, stats, marks, …) and of the cursors, in the order of IconStyle.
-    private readonly OptionButton _icons = WithTooltip(Choices("Aluminium", "Coloured"),
-        "The action buttons, hero stats and marks; resources, skills, spells and artifacts are always coloured, plain buttons always aluminium. Screens already open change when they are opened again");
-    private readonly OptionButton _cursors = WithTooltip(Choices("Aluminium", "Coloured"), "The mouse cursors on the map and in battle");
+    private readonly OptionButton _icons = WithTooltip(Choices(Texts.Key("settings.style.aluminium"), Texts.Key("settings.style.coloured")),
+        Texts.Key("settings.icons.tip"));
+    private readonly OptionButton _cursors = WithTooltip(Choices(Texts.Key("settings.style.aluminium"), Texts.Key("settings.style.coloured")), Texts.Key("settings.cursors.tip"));
     private InterfaceSettings _interface = InterfaceSettings.Default;
     private readonly TabContainer _tabs = new() { CustomMinimumSize = UiSizes.Size(580, 340), UseHiddenTabsForMinSize = true }; // the same size on every tab
-    private readonly OptionButton _initiativeBar = Choices("Top", "Bottom");
+    private readonly OptionButton _initiativeBar = Choices(Texts.Key("layout.initiative-bar.top"), Texts.Key("layout.initiative-bar.bottom"));
     private readonly OptionButton _mirrored = WithTooltip(
-        Choices("Minimap on the right", "Mirrored: minimap on the left"), "The adventure map's parts, or the same with left and right swapped");
+        Choices(Texts.Key("layout.adventure-map.normal"), Texts.Key("layout.adventure-map.mirrored")), Texts.Key("layout.adventure-map.tip"));
     private LayoutSettings _layout = LayoutSettings.Default;
     private readonly OptionButton _uiScale = WithTooltip(
-        Choices([.. InterfaceSettings.UiScales.Select(s => $"{s} %")]), "The size of the game's buttons, panels and text");
+        Choices([.. InterfaceSettings.UiScales.Select(s => $"{s} %")]), Texts.Key("layout.ui-scale.tip"));
     private readonly OptionButton _panelOpacity = WithTooltip(
-        Choices([.. InterfaceSettings.PanelOpacities.Select(o => $"{o} %")]), "How much of the map the adventure map's panels hide; their rims stay");
+        Choices([.. InterfaceSettings.PanelOpacities.Select(o => $"{o} %")]), Texts.Key("layout.panel-opacity.tip"));
+    private readonly OptionButton _language = new() { CustomMinimumSize = UiSizes.Width(200), TooltipText = Texts.Key("language.tip") };
+    private IReadOnlyList<(string Language, string Name)> _languages = [];
     private IReadOnlyList<SaveItem> _entries = [];
     private Func<IReadOnlyList<SaveItem>> _listSaves = null!;
     private Action<string> _deleteSave = null!;
@@ -73,6 +85,9 @@ public partial class GameMenuPanel : CenterContainer
 
     /// <summary>The player changed the interface settings ("Detailed tooltips", ADR-154); the app keeps them in the settings file.</summary>
     public event Action<InterfaceSettings>? InterfaceChanged;
+
+    /// <summary>The player changed the volumes ("Sound" tab, ADR-486); the app keeps them in the settings file and applies them at once.</summary>
+    public event Action<AudioSettings>? AudioChanged;
 
     /// <summary>The player changed the layout ("Layout" tab, ADR-156); the app keeps it in the settings file and applies it at once.</summary>
     public event Action<LayoutSettings>? LayoutChanged;
@@ -109,11 +124,12 @@ public partial class GameMenuPanel : CenterContainer
         outer.AddThemeConstantOverride("separation", UiSpacing.Gap);
         panel.AddChild(outer);
         outer.AddChild(_tabs);
-        var rows = Tab("Save and load");
+        var rows = Tab(Texts.Key("game-menu.tab.saves"));
         _tabs.WithTabIcon(rows.GetIndex(), UiIcon.Save);
-        var settings = Tab("Settings");
+        var settings = Tab(Texts.Key("game-menu.tab.settings"));
         _tabs.WithTabIcon(settings.GetIndex(), UiIcon.Settings);
-        var layout = Tab("Layout");
+        var sound = Tab(Texts.Key("game-menu.tab.sound"));
+        var layout = Tab(Texts.Key("game-menu.tab.layout"));
         rows.AddChild(_list);
 
         var saveRow = new HBoxContainer();
@@ -128,25 +144,25 @@ public partial class GameMenuPanel : CenterContainer
         // Below the tabs, whichever is shown: the messages and leaving the menu.
         outer.AddChild(_message);
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End }; // along the bottom, at the right (ADR-204)
-        var close = new Button { Text = "Close (Esc)" }.WithIcon(UiIcon.Close, keepText: true);
+        var close = new Button { Text = Texts.Key("game-menu.close") }.WithIcon(UiIcon.Close, keepText: true);
         close.Pressed += Close;
         actions.AddChild(close);
         _mainMenu.Pressed += () => MainMenuRequested?.Invoke();
         actions.AddChild(_mainMenu);
         outer.AddChild(actions);
 
-        _autoCombat.AddItem("Off");
-        _autoCombat.AddItem("Ask before each battle");
-        _autoCombat.AddItem("Always");
+        _autoCombat.AddItem(Texts.Key("settings.auto-combat.off"));
+        _autoCombat.AddItem(Texts.Key("settings.auto-combat.ask"));
+        _autoCombat.AddItem(Texts.Key("settings.auto-combat.always"));
         _autoCombat.ItemSelected += index => AutoCombatSelected?.Invoke((int)index);
         _autoCombatRow.AddChild(_autoCombatLabel);
         _autoCombatRow.AddChild(_autoCombat);
         settings.AddChild(_autoCombatRow);
 
-        settings.AddHeading("Speed (kept on this computer)");
-        settings.AddRow("Your heroes", _ownSpeed, 180);
-        settings.AddRow("Computer heroes", _computerSpeed, 180);
-        settings.AddRow("Battle animations", _battleSpeed, 180);
+        settings.AddHeading(Texts.Key("settings.speed"));
+        settings.AddRow(Texts.Key("settings.speed.own"), _ownSpeed, 180);
+        settings.AddRow(Texts.Key("settings.speed.computer"), _computerSpeed, 180);
+        settings.AddRow(Texts.Key("settings.speed.battle"), _battleSpeed, 180);
         _ownSpeed.ItemSelected += index => ChangeSpeeds(_speeds with { OwnHeroes = (AnimationSpeed)index });
         _computerSpeed.ItemSelected += index => ChangeSpeeds(index == HiddenItem
             ? _speeds with { ShowComputerHeroes = false }
@@ -158,31 +174,46 @@ public partial class GameMenuPanel : CenterContainer
         _detailed.Toggled += on => ChangeInterface(_interface with { DetailedTooltips = on });
         settings.AddChild(_hints);
         _hints.Toggled += on => ChangeInterface(_interface with { Hints = on });
-        settings.AddRow("Fog of war", _fog, 180);
+        settings.AddRow(Texts.Key("settings.fog"), _fog, 180);
         _fog.ItemSelected += index => ChangeInterface(_interface with { Fog = (FogLook)index });
         settings.AddChild(_grid);
         _grid.Toggled += on => ChangeInterface(_interface with { ShowGrid = on });
         settings.AddChild(_clutter); // a graphics setting (ADR-425)
         _clutter.Toggled += on => ChangeInterface(_interface with { GroundClutter = on });
-        settings.AddRow("Window mode", _window, 180);
+        settings.AddChild(_atmosphere); // a graphics setting (ADR-488)
+        _atmosphere.Toggled += on => ChangeInterface(_interface with { Atmosphere = on });
+        settings.AddRow(Texts.Key("settings.window"), _window, 180);
         _window.ItemSelected += index => ChangeInterface(_interface with { Window = (WindowMode)index });
-        settings.AddRow("Icons", _icons, 180);
+        settings.AddRow(Texts.Key("settings.icons"), _icons, 180);
         _icons.ItemSelected += index => ChangeInterface(_interface with { Icons = (IconStyle)index });
-        settings.AddRow("Cursors", _cursors, 180);
+        settings.AddRow(Texts.Key("settings.cursors"), _cursors, 180);
         _cursors.ItemSelected += index => ChangeInterface(_interface with { Cursors = (IconStyle)index });
+        settings.AddRow(Texts.Key("language.label"), _language, 180); // ADR-496
+        _language.ItemSelected += index => ChangeInterface(_interface with { Language = _languages[(int)index].Language });
+
+        // Sound (ADR-486): the volumes, kept on this computer; applied at once.
+        sound.AddChild(new Label { Text = Texts.Key("sound.heading") });
+        Volume(sound, "Master", Texts.Key("sound.master"), a => a.MasterPercent, (a, v) => a with { MasterPercent = v });
+        Volume(sound, "Music", Texts.Key("sound.music"), a => a.MusicPercent, (a, v) => a with { MusicPercent = v });
+        Volume(sound, "Effects", Texts.Key("sound.effects"), a => a.EffectsPercent, (a, v) => a with { EffectsPercent = v });
+        Volume(sound, "Ambience", Texts.Key("sound.ambience"), a => a.AmbiencePercent, (a, v) => a with { AmbiencePercent = v });
+        Volume(sound, "Interface", Texts.Key("sound.interface"), a => a.InterfacePercent, (a, v) => a with { InterfacePercent = v });
+        sound.AddChild(_mute);
+        _mute.Toggled += on => ChangeAudio(_audio with { Muted = on });
+        ShowAudio(_audio);
 
         // Layout (ADR-118, UI-3; ADR-156; ADR-309): where the screens put their parts, kept on this computer; applied at once.
-        layout.AddChild(new Label { Text = "Where the screens put their parts (kept on this computer)" });
-        layout.AddRow("Initiative bar (battle)", _initiativeBar, 180);
-        layout.AddRow("Adventure map", _mirrored, 180);
+        layout.AddChild(new Label { Text = Texts.Key("layout.heading") });
+        layout.AddRow(Texts.Key("layout.initiative-bar"), _initiativeBar, 180);
+        layout.AddRow(Texts.Key("layout.adventure-map"), _mirrored, 180);
         _initiativeBar.ItemSelected += index => ChangeLayout(_layout with { InitiativeBar = (ScreenEdge)index });
         _mirrored.ItemSelected += index => ChangeLayout(_layout with { Mirrored = index == 1 });
-        layout.AddRow("UI scale", _uiScale, 180);
+        layout.AddRow(Texts.Key("layout.ui-scale"), _uiScale, 180);
         _uiScale.ItemSelected += index => ChangeInterface(_interface with { UiScalePercent = InterfaceSettings.UiScales[(int)index] });
-        layout.AddRow("Panel opacity", _panelOpacity, 180);
+        layout.AddRow(Texts.Key("layout.panel-opacity"), _panelOpacity, 180);
         _panelOpacity.ItemSelected += index =>
             ChangeInterface(_interface with { PanelOpacityPercent = InterfaceSettings.PanelOpacities[(int)index] });
-        var reset = new Button { Text = "Default layout", SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        var reset = new Button { Text = Texts.Key("layout.default"), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
         reset.Pressed += () =>
         {
             ShowLayout(LayoutSettings.Default);
@@ -206,7 +237,7 @@ public partial class GameMenuPanel : CenterContainer
             var name = _name.Text.Trim();
             if (name.Length == 0)
             {
-                SetMessage("Give the save a name.");
+                SetMessage(Texts.Line("game-menu.name-the-save"));
                 return;
             }
 
@@ -221,11 +252,11 @@ public partial class GameMenuPanel : CenterContainer
                 try
                 {
                     _deleteSave(_entries[index].Path);
-                    SetMessage("Deleted.");
+                    SetMessage(Texts.Line("game-menu.deleted"));
                 }
                 catch (IOException e)
                 {
-                    SetMessage($"Could not delete: {e.Message}");
+                    SetMessage(Texts.Line("game-menu.delete-failed", ("reason", e.Message)));
                 }
 
                 Refresh();
@@ -262,7 +293,7 @@ public partial class GameMenuPanel : CenterContainer
     public void ShowAutoCombat(string? player, int mode)
     {
         _autoCombatRow.Visible = player is not null;
-        _autoCombatLabel.Text = $"Auto combat for {player} against the computer and neutrals:";
+        _autoCombatLabel.Text = Texts.Line("settings.auto-combat", ("player", player));
         _autoCombat.Selected = mode;
     }
 
@@ -284,11 +315,79 @@ public partial class GameMenuPanel : CenterContainer
         _fog.Selected = (int)settings.Fog;
         _grid.SetPressedNoSignal(settings.ShowGrid);
         _clutter.SetPressedNoSignal(settings.GroundClutter);
+        _atmosphere.SetPressedNoSignal(settings.Atmosphere);
         _window.Selected = (int)settings.Window;
         _icons.Selected = (int)settings.Icons;
         _cursors.Selected = (int)settings.Cursors;
+        ShowLanguages(settings.Normalized().Language);
         _uiScale.Selected = Math.Max(0, InterfaceSettings.UiScales.ToList().IndexOf(settings.Normalized().UiScalePercent));
         _panelOpacity.Selected = Math.Max(0, InterfaceSettings.PanelOpacities.ToList().IndexOf(settings.Normalized().PanelOpacityPercent));
+    }
+
+    /// <summary>The language picker (ADR-496): every language with a table, by its own name, the one in use picked.</summary>
+    private void ShowLanguages(string current)
+    {
+        _languages = TextTranslation.Offered;
+        _language.Clear();
+        foreach (var (_, name) in _languages)
+        {
+            _language.AddItem(name);
+        }
+
+        var index = _languages.ToList().FindIndex(l => string.Equals(l.Language, current, StringComparison.OrdinalIgnoreCase));
+        _language.Selected = Math.Max(0, index);
+    }
+
+    /// <summary>Shows the audio settings read from the settings file.</summary>
+    public void ShowAudio(AudioSettings settings)
+    {
+        _audio = settings.Normalized();
+        foreach (var (name, (slider, value)) in _volumes)
+        {
+            var percent = Percent(_audio, name);
+            slider.SetValueNoSignal(percent);
+            value.Text = $"{percent} %";
+        }
+
+        _mute.SetPressedNoSignal(_audio.Muted);
+    }
+
+    private static int Percent(AudioSettings audio, string name) => name switch
+    {
+        "Master" => audio.MasterPercent,
+        "Music" => audio.MusicPercent,
+        "Effects" => audio.EffectsPercent,
+        "Ambience" => audio.AmbiencePercent,
+        _ => audio.InterfacePercent,
+    };
+
+    /// <summary>A row of the sound tab: its name, a slider 0–100 % and the value.</summary>
+    private void Volume(VBoxContainer tab, string name, string label, Func<AudioSettings, int> get, Func<AudioSettings, int, AudioSettings> set)
+    {
+        var slider = new HSlider
+        {
+            MinValue = 0, MaxValue = 100, Step = AudioSettings.Step, Value = get(_audio), CustomMinimumSize = UiSizes.Width(220),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        };
+        var value = new Label { Text = $"{get(_audio)} %", CustomMinimumSize = UiSizes.Width(56), HorizontalAlignment = HorizontalAlignment.Right };
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        row.AddChild(new Label { Text = label, CustomMinimumSize = UiSizes.Width(240) });
+        row.AddChild(slider);
+        row.AddChild(value);
+        tab.AddChild(row);
+        _volumes[name] = (slider, value);
+        slider.ValueChanged += v =>
+        {
+            value.Text = $"{(int)v} %";
+            ChangeAudio(set(_audio, (int)v));
+        };
+    }
+
+    private void ChangeAudio(AudioSettings settings)
+    {
+        _audio = settings;
+        AudioChanged?.Invoke(settings);
     }
 
     private void ChangeInterface(InterfaceSettings settings)
@@ -313,14 +412,14 @@ public partial class GameMenuPanel : CenterContainer
     private static OptionButton SpeedButton(bool withHidden)
     {
         var button = new OptionButton { CustomMinimumSize = UiSizes.Width(UiSizes.SettingPickerWidth) };
-        foreach (var label in new[] { "Slow", "Normal", "Fast", "Instant" })
+        foreach (var label in new[] { Texts.Key("settings.speed.slow"), Texts.Key("settings.speed.normal"), Texts.Key("settings.speed.fast"), Texts.Key("settings.speed.instant") })
         {
             button.AddItem(label);
         }
 
         if (withHidden)
         {
-            button.AddItem("Don't show");
+            button.AddItem(Texts.Key("settings.speed.hidden"));
         }
 
         return button;
@@ -347,7 +446,7 @@ public partial class GameMenuPanel : CenterContainer
     /// <summary>A tab page: its rows, titled <paramref name="title"/>.</summary>
     private VBoxContainer Tab(string title)
     {
-        var page = new VBoxContainer { Name = title };
+        var page = new VBoxContainer { Name = title.Replace('.', '_') };
         page.AddThemeConstantOverride("separation", UiSpacing.Gap);
         _tabs.AddChild(page);
         _tabs.SetTabTitle(_tabs.GetTabCount() - 1, title);

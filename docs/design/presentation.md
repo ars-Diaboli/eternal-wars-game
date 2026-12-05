@@ -6,14 +6,14 @@
 **Grim, dark fantasy** with **realistic lighting and PBR textures**, plus nods to the original (recognisable silhouettes for archetypal
 creatures and buildings, heraldic player colours, iconic map objects).
 - **Lighting**: physically based, low sun angles, volumetric fog, strong shadows; Godot Forward+ with SDFGI / VoxelGI or baked lightmaps, to
-  be decided by a perf spike. Day / night tint per in-game day ❓.
+  be decided by a perf spike. The adventure map's light follows the week (below).
 - **Palette**: desaturated earth tones on screen; player colours and interactive objects stay saturated so the map reads in a dark
   scene. The ground textures themselves are saturated, each terrain with its own colour and structure, and the light, fog and grading
   make the mood (ADR-244).
 - **Faction looks** (ADR-284): the owner's key paintings, one or more a town, set each faction's setting, light, landmark, buildings and
   colours; every faction asset follows them ([faction-art.md](../content/faction-art.md)). Shared: painterly realism from one camera,
   a low calm foreground, readable separate buildings, one focal point, warm light against cool shadow, magic glow only in small accents.
-- **Materials**: PBR (albedo / normal / roughness), weathered and worn. **Post**: subtle grading, bloom on magic only, vignette.
+- **Materials**: PBR (albedo / normal / roughness), weathered and worn. **Post**: subtle grading, bloom on magic and glows only, vignette.
 - **Terrain** (ADR-011, ADR-183) *(placeholder textures, objects and units)*: a smooth heightmapped landscape; the terrains' textures
   run into each other where biomes meet, over about two thirds of a tile (ADR-212), along wandering lines that do not follow the tile
   grid (a single tile of another terrain is a patch with rounded, wandering edges); a texture repeats every 8 tiles (ADR-415), its repeat hidden
@@ -56,6 +56,25 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Pickups** (ADR-437, ADR-484): what a hero picks up (resource piles, treasure chests, artifacts, loot, Pandora's Boxes) glows a little
   in warm gold, pulsing slowly: a rim on the model and a soft round light on the ground under it, so it reads among the scenery. A
   resource pile stands turned 30–45° off the tile grid, so the camera sees it from a corner.
+- **The week's light** (ADR-489): the adventure map is lit by the day of the week, a look only: day 1 dawn (a low rose sun in the east,
+  mist in the valleys), day 2 morning, days 3–5 full day, day 6 a golden afternoon, day 7 dusk (a low orange sun in the west, a violet
+  sky, fireflies over grass, forest and marsh). A new day's light eases in over 3 s. The underground keeps one steady light.
+- **Atmosphere** (ADR-488): the map is drawn with screen-space ambient occlusion, a thin mist lying in the low ground (a volume of fog
+  thickest at the bottom, thicker at dawn and dusk), cloud shadows drifting over the ground and the water, and a colour grade by the
+  ground the camera looks at, eased as it moves (warmer over sand and lava, cooler over snow, drained over cursed lands, a little
+  muted underground; each grade small). Bloom lifts only what is brighter than white: the pickups' glow, lava and spells, on the map and
+  in battle. A graphics setting on this computer: **"Atmosphere"** in the F10 menu's "Settings" tab, on by default; off drops the
+  occlusion, the mist, the cloud shadows, the grade, the wind and the birds (the week's light and the bloom stay).
+- **No first-sight stutter** (ADR-494): as a game begins, every way the map draws something (the water, the glows, the effects, each
+  kind of object) is drawn once out of sight, so the first time one comes into view does not stall a frame.
+- **A living world** (ADR-489): trees and ground clutter sway in the wind (a vertex shader, stiff pieces such as pebbles and bones not);
+  water laps on the beaches (bands of foam running up the shore and back); a few birds circle near the camera, on the surface;
+  an owned mine, dwelling, town or provider flies its owner's banner on a pole, flapping; towns' chimneys smoke.
+- **Effects** (ADR-487) *(placeholder particles)*: dust puffs under a walking hero's feet in the ground's colour; golden sparkles rising
+  over every pickup; in battle each spell bursts in its school's colour on its target (fire orange, water blue, air pale cyan, earth
+  ochre, others violet), a spell on an area at its centre and on each stack it hurts; a lasting spell, healing (green) or a revival
+  (gold) rises round the stack as a glow. Effects play with the battle's
+  animations (not in quick combat or at instant speed).
 - **Roads and rivers** (ADR-428, ADR-482): painted strips laid along the paths. A road follows a smooth line through its tiles: round
   at each turn, inside the corner tile, and wavering a little on straight stretches as HoMM3's hand-drawn roads do (each tile's point
   pushed up to 0.12 of a tile sideways, fixed by its place); its picture runs on unbroken along the line, and a round patch covers each
@@ -70,12 +89,14 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Rendering only: the rules keep cell-by-cell visibility.
 
 ## Camera and UI
-- **Camera** (ADR-022): tilted **15–30° from vertical** (more tilted zoomed in), **rotatable ±45°**, zoom, pan.
+- **Camera** (ADR-022): tilted **15–30° from vertical** (more tilted zoomed in), **rotatable ±45°**, zoom, pan. It glides (ADR-485),
+  easing in and out over 0.35–0.9 s by the distance, to the hero picked (Tab, the hero list, a new turn's first hero) and to what the
+  shown events point at (a computer hero coming into sight, a battle's place); it jumps between levels; panning by hand stops a glide.
 - **UI**: a HoMM-style side panel on the right, or the left when mirrored (ADR-191, ADR-309, ADR-313): the minimap in a framed panel in
   the top corner, which takes the clicks on it, and the town list in its own panel below; the hero list at the other edge; the bottom row above the
   status bar; the resources on the top bar and the calendar (date, week's event; a tournament's countdown, "Battle in 5 days", ADR-366) on
   the status bar's right end (ADR-225, ADR-309);
-  full-screen town and hero screens. The F10 menu has three tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the ground clutter, the window mode) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
+  full-screen town and hero screens. The F10 menu has four tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the ground clutter, the atmosphere, the window mode, the icons, the cursors, the language), "Sound" (below) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
   opacity).
 - **Bottom row** (ADR-309): above the status bar, framed panels of one height: from the edge away from the minimap the selected hero's
   card and its army strip, from the minimap's edge End turn and the action buttons (mirrored with the layout). With no own hero selected
@@ -176,6 +197,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   while the map is dimmed. The name and its description are on the status bar at once.
 - **LAN chat** (ADR-194, ADR-309, ADR-313): over the map between the minimap's panel and the town list when there is room for it, else
   beside the minimap's panel towards the middle; over a battle, see the [battle screen](#battle-screen).
+- **Language** (ADR-496): the screens' language, in the "Settings" tab, each language by its own name (English by default; "Pseudo
+  (testing)" accents and lengthens every line moved to the text tables, to find those not yet moved and layouts too tight). Kept in
+  `settings.json`; the open screens' labels, buttons and tabs change at once, lines already written when their screen is next opened.
 - **Window mode** (ADR-186): Windowed or Fullscreen (borderless, the screen's own size), in the "Settings" tab; Alt+Enter switches it, in
   the game and in the map editor. Kept in `settings.json`, applied at once and at start.
 - **Icons and Cursors** (ADR-421): Aluminium (the default) or Coloured, in the "Settings" tab, each on its own; kept in `settings.json`.
@@ -252,7 +276,17 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Before a game** (ADR-163): the main menu, the new-game screen and the leaderboard stand on a full-window picture (cropped to fit, never
   stretched, a little darkened), in dark panels that let some of it through; the main menu is a column on its left. The game's "Menu [F10]"
   button shows only in a game (F10 still opens the menu). The F10 menu and the result screen are opaque, so the map does not show through.
-- **Audio**: per-terrain ambient music, faction town themes.
+- **Audio** (ADR-486) *(placeholder sounds)*: driven by the game's events, never polled. **Effects**: a step, gold and pickups, chests,
+  artifacts, flagging, building, recruiting, a level up, learning, digging, teleports, adventure spells, visits, hiring, the day, week and
+  turn starts; in battle the strike, the shot, a death, healing, morale and each spell school, played with the animation they belong to;
+  the game won or lost. Only what the person may hear: steps and actions in sight and within about 14 tiles of the camera (fainter
+  further off), their own actions in the turn shown, never what the fog hides. **Music** by the screen: the main menu, the adventure map
+  (the underground its own), the town screen, battle, victory and defeat, crossfading over 2.2 s; a mood with several pieces plays them in
+  turn. **Ambience**: looping beds mixed by the ground round the camera (meadow birds, forest, wind on high and cold ground, surf by
+  the water, marsh, embers by lava, the cave underground), the birds giving way to crickets at dusk. **Interface**: a click on every
+  button. Five volumes on this computer, in the F10 menu's **"Sound"** tab: master, music, effects, ambience and interface (5 % steps),
+  and "Mute", kept in `settings.json`. Until the real sounds come, each is a short stand-in made in code; a file in `audio/` replaces
+  it by name (`audio/README.md`).
 
 <a id="battle-screen"></a>
 
@@ -420,5 +454,6 @@ icon before the value, as the creature card and the tavern's sheet do (ADR-435).
 ## Speed settings
 ADR-088, ADR-090, ADR-095. Player settings (`settings.json` in the user data folder, not in saves; they change nothing in the game) for own
 heroes (every human player's), computer heroes (with "don't show") and battle animations, in the F10 menu (the battle's also in its combat settings window, ADR-314): slow (half), normal, fast
-(double), instant. Heroes walk with a small hop. A computer turn plays back hero by hero where the player can see, the camera following;
+(double), instant. Heroes walk eased (ADR-485): they set off and slow to a stop at the route's ends, step on without a pause between
+  tiles, bob a little, lean into the walk and turn smoothly towards each next tile. A computer turn plays back hero by hero where the player can see, the camera following;
 the next turn waits for it.

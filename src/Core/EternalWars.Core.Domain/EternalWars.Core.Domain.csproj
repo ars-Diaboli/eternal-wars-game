@@ -23,6 +23,8 @@
     <EmbeddedResource Include="..\data\riddles.csv" Link="Objects\riddles.csv" LogicalName="EternalWars.Riddles.csv" />
     <EmbeddedResource Include="..\data\rumours.csv" Link="Towns\rumours.csv" LogicalName="EternalWars.Rumours.csv" />
     <EmbeddedResource Include="..\data\spells.csv" Link="Magic\spells.csv" LogicalName="EternalWars.Spells.csv" />
+    <!-- The lines shown to the player, one table per language (ADR-496). -->
+    <EmbeddedResource Include="..\data\text\*.csv" Link="Localisation\%(Filename).csv" LogicalName="EternalWars.Text.%(Filename).csv" />
   </ItemGroup>
 
 </Project>

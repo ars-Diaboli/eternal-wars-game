@@ -6,7 +6,7 @@ namespace EternalWars.Core.Data.Settings;
 /// <summary>
 /// The per-computer settings file (<c>settings.json</c> in the user data folder; ADR-090, UI-1; ADR-154; ADR-156). Not part of a save: the
 /// speed, interface and layout settings change no rule. A missing or unreadable file gives the defaults, so a broken file never stops the
-/// game from starting. A layout written before ADR-309 (corners, lists along the bottom, a side panel) loads as the default arrangement or its
+/// game from starting. The audio's volumes (ADR-486) have their own section. A layout written before ADR-309 (corners, lists along the bottom, a side panel) loads as the default arrangement or its
 /// mirror; the interface's UI scale is brought into its range.
 /// </summary>
 public static class SettingsFile
@@ -19,14 +19,22 @@ public static class SettingsFile
 
     public static LayoutSettings LoadLayout(string path) => LayoutOf(Document(path));
 
-    public static void Save(string path, SpeedSettings speed, InterfaceSettings? ui = null, LayoutSettings? layout = null)
+    /// <summary>The audio settings (ADR-486) in the file at <paramref name="path"/>; the defaults when it has none.</summary>
+    public static AudioSettings LoadAudio(string path) => AudioOf(Document(path));
+
+    public static void Save(string path, SpeedSettings speed, InterfaceSettings? ui = null, LayoutSettings? layout = null, AudioSettings? audio = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        AtomicFile.WriteAllText(path, Write(speed, ui, layout));
+        AtomicFile.WriteAllText(path, Write(speed, ui, layout, audio));
     }
 
-    public static string Write(SpeedSettings speed, InterfaceSettings? ui = null, LayoutSettings? layout = null) =>
-        JsonSerializer.Serialize(new SettingsDocument(speed, ui ?? InterfaceSettings.Default, LayoutJson.Of(layout ?? LayoutSettings.Default)), JsonDefaults.Options);
+    public static string Write(SpeedSettings speed, InterfaceSettings? ui = null, LayoutSettings? layout = null, AudioSettings? audio = null) =>
+        JsonSerializer.Serialize(
+            new SettingsDocument(speed, ui ?? InterfaceSettings.Default, LayoutJson.Of(layout ?? LayoutSettings.Default), audio ?? AudioSettings.Default),
+            JsonDefaults.Options);
+
+    /// <summary>The audio settings in <paramref name="json"/>; what is missing or cannot be read keeps its default.</summary>
+    public static AudioSettings ReadAudio(string json) => AudioOf(Parse(json));
 
     /// <summary>The speed settings in <paramref name="json"/>; what is missing or cannot be read keeps its default.</summary>
     public static SpeedSettings Read(string json) => Parse(json).Speed ?? SpeedSettings.Default;
@@ -40,6 +48,8 @@ public static class SettingsFile
     private static InterfaceSettings InterfaceOf(SettingsDocument document) => (document.Interface ?? InterfaceSettings.Default).Normalized();
 
     private static LayoutSettings LayoutOf(SettingsDocument document) => document.Layout?.ToSettings() ?? LayoutSettings.Default;
+
+    private static AudioSettings AudioOf(SettingsDocument document) => (document.Audio ?? AudioSettings.Default).Normalized();
 
     private static SettingsDocument Document(string path)
     {
@@ -66,7 +76,7 @@ public static class SettingsFile
     }
 
     /// <summary>The file's shape: one section per kind of setting, so later settings can join without moving these.</summary>
-    private sealed record SettingsDocument(SpeedSettings? Speed, InterfaceSettings? Interface, LayoutJson? Layout)
+    private sealed record SettingsDocument(SpeedSettings? Speed, InterfaceSettings? Interface, LayoutJson? Layout, AudioSettings? Audio = null)
     {
         public static SettingsDocument Empty { get; } = new(null, null, null);
     }

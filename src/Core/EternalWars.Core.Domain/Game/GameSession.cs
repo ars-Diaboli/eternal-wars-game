@@ -126,6 +126,9 @@ public sealed class GameSession
         _handlers.Add<CheatLevelsCommand>(_playTest.Levels);
         _handlers.Add<CheatCreaturesCommand>(_playTest.Creatures);
 
+        // The chronicle (ADR-490) only adds up what the rules did, after them; on a LAN client it adds up what its host sent.
+        new ChronicleService(State).SubscribeTo(Bus);
+
         // Everyone outside the rules (views, tools, a LAN host) hears the rules' events after the rules have, on a bus of their own, so they can be
         // left out while the game is moved on unheard (Unheard, ADR-234). Last, so each event reaches them after every rule, as before.
         Bus.Subscribe<Core.Events.IEvent>(e =>

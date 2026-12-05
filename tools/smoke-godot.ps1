@@ -204,6 +204,11 @@ $scenarios = @(
     # its warm rim and the round light under it; in the editor (no fog), then zoomed in, and in the game from Orrin's start.
     @{ Name = 'editor-pickups'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $pickupsMap; Input = '10:wheel:up,4,700,420' },
     @{ Name = 'game-pickups'; App = 'EternalWars.Game'; Frames = 24; Map = $pickupsMap; Input = '3:key:Enter;12:wheel:up,3,800,420' },
+    # The atmosphere (ADR-488, ADR-489): Castlebridge's map lit as on day 4 (full day) and day 7 (dusk: the low orange sun, the mist, fireflies);
+    # the map's environment with ambient occlusion, the valley mist, cloud shadows, the colour grade, the wind and the birds; banners flap,
+    # chimneys smoke. The hero walks two tiles east (eased, dust under it) and the camera glides back to it with Tab (ADR-485).
+    @{ Name = 'game-day'; App = 'EternalWars.Game'; Frames = 60; Map = $townsMap; Args = @('--light-day=4'); Input = '3:key:Enter;14:key:Right;16:key:Right;30:hold:D,10;44:key:Tab' },
+    @{ Name = 'game-dusk'; App = 'EternalWars.Game'; Frames = 40; Map = $townsMap; Args = @('--light-day=7'); Input = '3:key:Enter;20:wheel:up,2,800,420' },
     # The town's 3D scene (ADR-297): T opens Castlebridge (Haven's layout behind the bars, the map put away); a click on the tavern opens the
     # Tavern window, one on the keep the Hall; a right click on the Footman's dwelling (a greybox block) its information; Escape leaves, and
     # the map is back.
@@ -343,6 +348,14 @@ $scenarios = @(
     # save, New game when not. The only game scenario without --new-game.
     @{ Name = 'game-main-menu'; App = 'EternalWars.Game'; Frames = 69; MainMenu = $true
        Input = '3:press:Leaderboard;12:key:Escape;18:press:Watch a replay;25:click:@Saves;31:key:Escape;37:press:New game;47:key:Enter' },
+    # The person's records (ADR-491) under Leaderboard: the achievements (none earned in a fresh run: its records are its own, beside its
+    # saves), then the lifetime statistics.
+    @{ Name = 'game-records'; App = 'EternalWars.Game'; Frames = 26; MainMenu = $true
+       Input = '3:press:Leaderboard;10:click:@Achievements (0/20);18:click:@Statistics' },
+    # The pseudo-language (ADR-496), chosen in the settings: the main menu's keyed lines accented, a third longer and bracketed; the scenario
+    # names the buttons and tabs as shown. The leaderboard, its achievements (a line made with arguments) and its statistics.
+    @{ Name = 'game-pseudo'; App = 'EternalWars.Game'; Frames = 26; MainMenu = $true; Settings = '{ "interface": { "language": "pseudo" } }'
+       Input = '3:press:⟦Léådérböård····⟧;10:click:@⟦Åçhîévéméñtš (0/20)····⟧;18:click:@⟦Štåtîštîçš····⟧' },
     # A campaign (ADR-241, ADR-242): Campaign in the main menu, Border Watch at Normal, the first map's intro (the prologue, ADR-474), then its
     # story line by line (Next, OK), its three day-1 hints (OK) and the end of Blue's first turn.
     @{ Name = 'game-campaign'; App = 'EternalWars.Game'; Frames = 95; MainMenu = $true
@@ -403,7 +416,7 @@ $scenarios = @(
     # saved-game screen, Start; Main menu again, Load opens the save list over the main menu (no message left from the game), "smoke" picked and
     # loaded: the saved-game screen with both colours played here, Start: Blue's day 1 with the hero before the dwelling.
     @{ Name = 'game-save-load'; App = 'EternalWars.Game'; Frames = 170; Map = $caravanMap
-       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:667,432;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,247;142:click:@Load#1;154:press:Start' },
+       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:667,377;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,192;142:click:@Load#1;154:press:Start' },
     # Ember March (ADR-114): start, end the turn (the computer plays Red; its battle with the cavern guard shows, Enter on its result), open
     # the town screen with its building tree, close it.
     @{ Name = 'game-ember-march'; App = 'EternalWars.Game'; Frames = 90; Map = $emberMap
@@ -508,9 +521,10 @@ $scenarios = @(
        Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Teleport;114:click:410,262;120:click:650,290;132:key:D' },
     # A copy (ADR-152): the same battle, Mirror Image cast on Magus' footmen; the copy stands next to them; the Footman then defends.
     # Then the victory screen (ADR-103): quick combat beats the last enemy hero; the screen shows the score (nothing is pressed, so the
-    # ranking and the replays folder stay as they are).
-    @{ Name = 'game-battle-mirror'; App = 'EternalWars.Game'; Frames = 190; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Mirror Image;114:click:410,262;132:key:D;150:key:Q;180:key:Enter' },
+    # ranking and the replays folder stay as they are), the achievements the win earned (ADR-491; the run's records are its own), then the
+    # army graph and the statistics table (ADR-490).
+    @{ Name = 'game-battle-mirror'; App = 'EternalWars.Game'; Frames = 198; Map = $magicMap
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Mirror Image;114:click:410,262;132:key:D;150:key:Q;180:key:Enter;188:click:@Army strength;194:click:@Statistics' },
     # A deployment step and war machines on the field (ADR-076): the battle width (Tactics); drag and drop in the deployment step (ADR-155):
     # the 60 stack is dragged down the zone (carried at frame 61, placed at 62), the 20 stack is dropped outside the zone (refused, back in
     # its place at 68); Start, quick combat, the result, then the Necromancy screen (ADR-078).

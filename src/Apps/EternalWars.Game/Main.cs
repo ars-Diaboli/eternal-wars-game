@@ -40,6 +40,7 @@ public partial class Main : Node3D, IGameFlow
     private PlayTestComposer _playTest = null!;
     private PerfComposer _perf = null!;
     private SessionComposer _session = null!;
+    private AudioComposer _audio = null!;
 
     public override void _ExitTree()
     {
@@ -49,7 +50,9 @@ public partial class Main : Node3D, IGameFlow
 
     public override void _Ready()
     {
-        SettingsComposer.ApplyIconStyles(SettingsFile.LoadInterface(SettingsComposer.SettingsPath)); // before any screen loads an icon (ADR-421)
+        var interfaceSettings = SettingsFile.LoadInterface(SettingsComposer.SettingsPath);
+        SettingsComposer.ApplyIconStyles(interfaceSettings); // before any screen loads an icon (ADR-421)
+        TextTranslation.Use(LaunchArguments.Language ?? interfaceSettings.Language); // before any screen makes a line (ADR-496)
         UiFonts.Pairing = LaunchArguments.Fonts == "b" ? FontPairing.MarcellusFira : FontPairing.CinzelAlegreya; // the owner's pick (ADR-294)
         UiTheme.Apply(); // the shared margins and gaps (ADR-163), the look (ADR-191) and the fonts (ADR-294)
         TownScreenKeys.AddToInputMap(); // the town screen's keys (ADR-294)
@@ -80,6 +83,8 @@ public partial class Main : Node3D, IGameFlow
         _parts.Screens.Build();
         _saves.BindMenu();
         _settings.Load();
+        _audio.Start(); // the sound (ADR-486), once the volumes are loaded
+        _settings.AudioChanged += _audio.Apply;
         if (LaunchArguments.UiSample)
         {
             var sample = new CanvasLayer { Name = "UiSample", Layer = 5 };
@@ -133,7 +138,8 @@ public partial class Main : Node3D, IGameFlow
         _setup = new SetupComposer(_parts, this, _settings, _saves, campaigns, _replays);
         _playTest = new PlayTestComposer(_parts, this);
         _perf = new PerfComposer(_parts, this);
-        _session = new SessionComposer(_parts, this, world, hud, battle, town, _settings, _saves, _network, _replays, campaigns);
+        _audio = new AudioComposer(_parts);
+        _session = new SessionComposer(_parts, this, world, hud, battle, town, _settings, _saves, _network, _replays, campaigns, _audio);
     }
 
     void IGameFlow.ShowMainMenu() => _setup.ShowMainMenu();

@@ -12,7 +12,8 @@ namespace EternalWars.Game;
 /// <summary>
 /// The adventure map's world (ADR-452): the view context with the eyes it is drawn through, the 3D world, the sun and the camera, and where the
 /// camera goes and which hero is selected as the game goes on (<see cref="MapFocus"/>, ADR-090, ADR-231): a turn shown, a map event's place, a
-/// hero walking, teleported or gone.
+/// hero walking, teleported or gone. The camera glides to a turn's hero, a map event's place and a computer's hero coming into sight (ADR-485);
+/// it jumps only to another level.
 /// </summary>
 internal sealed class WorldComposer(GameParts parts)
 {
@@ -40,6 +41,12 @@ internal sealed class WorldComposer(GameParts parts)
 
         // A game begun from inside another ("Play again", a load) would otherwise keep the old game's camera, freed at the end of the frame.
         parts.Camera.MakeCurrent();
+
+        // The week's light, the bloom and, with the setting, the atmosphere (ADR-488, ADR-489), drawn through the strategy camera.
+        parts.Atmosphere = new AtmosphereView();
+        game.AddChild(parts.Atmosphere);
+        var camera = parts.Camera;
+        parts.Atmosphere.Bind(parts.Context, sun, camera, () => camera.Target, interfaceSettings.Atmosphere);
         return sun;
     }
 
@@ -90,8 +97,7 @@ internal sealed class WorldComposer(GameParts parts)
     {
         if (parts.Focus.EventPlace(decision, parts.ShowingComputerMoves) is { } place)
         {
-            parts.Context.SetLevel(place.Level);
-            parts.Camera.FocusOn(MapSpace.ToWorld(place));
+            Look(place);
         }
     }
 
@@ -109,8 +115,21 @@ internal sealed class WorldComposer(GameParts parts)
     {
         if (parts.Focus.Follows(hero, to, parts.Speeds.ShowComputerHeroes, parts.Context.Level, parts.Context.IsInSight))
         {
-            parts.Context.SetLevel(to.Level);
-            parts.Camera.FocusOn(MapSpace.ToWorld(to));
+            Look(to);
+        }
+    }
+
+    /// <summary>The camera glides to <paramref name="place"/> (ADR-485), or jumps there on another level.</summary>
+    private void Look(MapPosition place)
+    {
+        if (parts.Context.Level != place.Level)
+        {
+            parts.Context.SetLevel(place.Level);
+            parts.Camera.FocusOn(MapSpace.ToWorld(place));
+        }
+        else
+        {
+            parts.Camera.GlideTo(MapSpace.ToWorld(place));
         }
     }
 }

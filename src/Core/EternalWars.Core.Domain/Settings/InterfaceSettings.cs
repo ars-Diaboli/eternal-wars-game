@@ -14,8 +14,10 @@ namespace EternalWars.Core.Domain.Settings;
 /// settings, beside the battle's animation speed (<see cref="SpeedSettings.Battle"/>). <see cref="Icons"/> and <see cref="Cursors"/> are the
 /// look of the icons drawn both ways and of the cursors (ADR-421; aluminium by default). <see cref="GroundClutter"/> scatters grass tufts,
 /// pebbles, flowers, reeds and bones over the map's open ground (ADR-425; on by default), a graphics setting. <see cref="Hints"/> shows the
-/// map events' hints, the prologue's lessons (ADR-474; on by default); off, the game answers them unseen. Kept per computer in the settings
-/// file, like <see cref="SpeedSettings"/>; it changes no rule.
+/// map events' hints, the prologue's lessons (ADR-474; on by default); off, the game answers them unseen. <see cref="Atmosphere"/> draws the
+/// adventure map's atmosphere (ADR-488, ADR-489; on by default), a graphics setting: ambient occlusion, the valley mist, cloud shadows, the
+/// colour grade, the wind in the trees, the birds and the fireflies; off, the map is drawn plainly in the day's light. <see cref="Language"/> is the
+/// screens' language, a text table's tag (ADR-496; English by default). Kept per computer in the settings file, like <see cref="SpeedSettings"/>; it changes no rule.
 /// </summary>
 public sealed record InterfaceSettings(
     bool DetailedTooltips = false,
@@ -32,7 +34,9 @@ public sealed record InterfaceSettings(
     IconStyle Icons = IconStyle.Aluminium,
     IconStyle Cursors = IconStyle.Aluminium,
     bool GroundClutter = true,
-    bool Hints = true)
+    bool Hints = true,
+    bool Atmosphere = true,
+    string Language = "en")
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;
@@ -70,6 +74,7 @@ public sealed record InterfaceSettings(
         {
             UiScalePercent = UiScales.MinBy(s => Math.Abs(s - scale)),
             PanelOpacityPercent = PanelOpacities.MinBy(o => Math.Abs(o - PanelOpacityPercent)),
+            Language = string.IsNullOrWhiteSpace(Language) ? "en" : Language.Trim(),
         };
     }
 

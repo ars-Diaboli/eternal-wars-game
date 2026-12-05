@@ -198,8 +198,16 @@ public sealed class AdventureInputController(
         if (hero is { } id && focus)
         {
             var position = session.State.GetHero(id).Position;
+            var levelChanged = context.Level != position.Level;
             context.SetLevel(position.Level);
-            camera.FocusOn(MapSpace.ToWorld(position));
+            if (levelChanged)
+            {
+                camera.FocusOn(MapSpace.ToWorld(position)); // another level: no way to glide there
+            }
+            else
+            {
+                camera.GlideTo(MapSpace.ToWorld(position)); // ADR-485: the next hero, a new turn's first
+            }
         }
     }
 

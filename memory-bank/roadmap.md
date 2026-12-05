@@ -434,7 +434,22 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [ ] PBR models for heroes, creatures, towns and map objects; fog/volumetrics
 - [x] UI theme (ADR-191): dark slate and bronze; the HoMM-style side panel (minimap, lists, actions) on the right or left, or off; the
       status bar (ADR-186)
-- [ ] Audio: per-terrain ambient music, town themes
+- [x] Audio system (ADR-486): event-driven effects, music by screen, ambient beds by the ground, the Sound tab's five volumes; stand-in
+      sounds made in code until files arrive in `audio/`
+- [ ] Audio files: the effects, the moods' music and the ambient loops (`audio/README.md`); faction town themes
+- [x] Motion and atmosphere (ADR-485, ADR-487 … ADR-489): eased hero walks and a gliding camera; spell bursts, sparkles, dust, smoke,
+      fireflies; SSAO, valley mist, a colour grade by the ground, bloom, cloud shadows; wind sway, lapping water, birds, banners; the
+      week's light (dawn on day 1, dusk on day 7)
+- [x] End-of-game summary and records (ADR-490, ADR-491): weekly army, gold and territory graphs and a statistics table; 20
+      achievements and the lifetime statistics under Leaderboard
+- [x] Shader warm-up (ADR-494): every way the world draws something drawn once out of sight as a game begins; no pipeline compiles in
+      play (`--pipelines` measures it)
+- [x] Localisation pipeline (ADR-496): keyed text tables in Core per language, Godot's `TranslationServer` fed from them, a Language
+      setting, the pseudo-language; the main menu, the game menu, the end screen, the leaderboard and the achievements moved
+- [ ] Move the other screens' lines to the text tables, screen by screen (the new-game and setup screens, the HUD, town, hero and
+      battle screens, the editor), then `InfoSheets`, the refusals and the prompts (ADR-471, ADR-496)
+- [x] Automated AI-vs-AI balance (ADR-495): `sim balance` plays every faction pairing from both seats; win rates with 95 % intervals
+- [ ] Look into the first balance run's findings (ADR-495): Necropolis weak (21 % of decided games on duel), the second seat's edge
 
 ## LAN multiplayer (ADR-088, ADR-098; before 1.0, after the Phase 3 and 4 exits)
 - [x] Network layer (ADR-192): host and clients over the LAN (TCP); clients send commands, the host runs them and plays the computer
@@ -521,8 +536,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       and a test for every map object (ADR-239)
 - [x] Typed content ids (ADR-243): creature, spell, artifact and building ids are types of their own; the file formats are unchanged
 - [x] Skills, roster heroes and town types as typed ids too (the pattern of ADR-243; ADR-468)
-- [ ] From the review, never planned: `InfoSheets` returning structured lines, not English text: after 1.0, with the game's localisation
-      (keys and an English table in Core, ADR-471)
+- [ ] From the review, never planned: `InfoSheets` returning structured lines, not English text: with the move of the screens to the
+      text tables (ADR-471, ADR-496)
 - [x] Small (ADR-232): the views hold the game's `GameDirector`; the map chat's place as `UiTheme` tokens; a prison tracked by the
       "release hero" handler (`Track`); `IScenarioConditionHandler`'s comment
 

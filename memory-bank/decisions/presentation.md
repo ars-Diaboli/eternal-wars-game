@@ -1,6 +1,6 @@
 # Decisions: Presentation and UI
 
-**Covers**: Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry.
+**Covers**: Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio.
 
 **Current rules**: [docs/design/presentation.md](../../docs/design/presentation.md), [docs/content/prompts/](../../docs/content/prompts/). The design and technical docs state the rules as they are now; the ADRs below are the reasons and the history. A later ADR can change an earlier one: check the status and the [index](README.md) before relying on one.
 
@@ -170,7 +170,13 @@
 | [481](#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | implemented |
 | [482](#adr-482-roads-as-smooth-curves-round-turns-a-slight-twist-on-straight-stretches-owner-adr-428-2026-12-05) | Roads as smooth curves: round turns, a slight twist on straight stretches (owner, ADR-428, 2026-12-05) | implemented |
 | [484](#adr-484-resource-piles-turned-3045-off-the-grid-pickups-glow-a-little-a-warm-rim-and-a-round-light-under-them-owner-adr-437-2026-12-05) | Resource piles turned 30–45° off the grid; pickups glow a little: a warm rim and a round light under them (owner, ADR-437, 2026-12-05) | implemented |
+| [485](#adr-485-eased-hero-walking-and-a-gliding-camera-owner-adr-022-adr-095-2026-12-05) | Eased hero walking and a gliding camera (owner, ADR-022, ADR-095, 2026-12-05) | implemented |
+| [486](#adr-486-event-driven-audio-effects-music-by-screen-ambient-beds-by-the-ground-five-volumes-stand-in-sounds-made-in-code-owner-2026-12-05) | Event-driven audio: effects, music by screen, ambient beds by the ground, five volumes; stand-in sounds made in code (owner, 2026-12-05) | implemented |
+| [487](#adr-487-visual-effects-spell-bursts-by-school-pickup-sparkles-walking-dust-chimney-smoke-dusk-fireflies-owner-adr-484-2026-12-05) | Visual effects: spell bursts by school, pickup sparkles, walking dust, chimney smoke, dusk fireflies (owner, ADR-484, 2026-12-05) | implemented |
+| [488](#adr-488-the-maps-atmosphere-ambient-occlusion-valley-mist-a-colour-grade-by-the-ground-bloom-for-glows-cloud-shadows-an-atmosphere-setting-owner-2026-12-05) | The map's atmosphere: ambient occlusion, valley mist, a colour grade by the ground, bloom for glows, cloud shadows; an Atmosphere setting (owner, 2026-12-05) | implemented |
+| [489](#adr-489-a-living-world-and-the-weeks-light-wind-sway-lapping-water-circling-birds-flapping-banners-dawn-on-day-1-dusk-on-day-7-owner-2026-12-05) | A living world and the week's light: wind sway, lapping water, circling birds, flapping banners; dawn on day 1, dusk on day 7 (owner, 2026-12-05) | implemented |
 | [492](#adr-492-placeholder-looks-for-the-map-objects-without-art-walled-towns-by-faction-mines-buildings-and-scenery-of-simple-shapes-owner-adr-254-2026-12-05) | Placeholder looks for the map objects without art: walled towns by faction, mines, buildings and scenery of simple shapes (owner, ADR-254, 2026-12-05) | implemented |
+| [494](#adr-494-shader-warm-up-one-hidden-copy-of-every-way-the-world-is-drawn-a-few-frames-after-it-is-built-so-no-pipeline-compiles-in-play-owner-adr-487-adr-488-2026-12-05) | Shader warm-up: one hidden copy of every way the world is drawn, a few frames after it is built, so no pipeline compiles in play (owner, ADR-487, ADR-488, 2026-12-05) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2817,6 +2823,107 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
 - Smoke `editor-pickups`, `game-pickups` (`tools/smoke/pickups.ewmap.json`): every pile, a chest, the three artifacts, a Pandora's Box and a
   campfire.
 
+### ADR-485: Eased hero walking and a gliding camera (owner, ADR-022, ADR-095, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only: no rule, save, LAN or map format change; the speed settings keep their step times.
+
+- **Owner**: eased hero movement along the path (acceleration, a slight bob, turning toward the next step); the camera eases to the next
+  hero on a new turn and pans briefly to an AI hero when one becomes visible.
+- **Walk** (`StepEasing`, Core; `HeroView`): a route's first step sets off from rest and its last slows to a stop (`StepEasing.Along`:
+  smoothstep for a one-step route, an ease-in or ease-out curve with the full speed where steps meet, linear in between), so the walk
+  runs on without a pause at each tile. A bob of `sin(πt)` per step in place of the hop, a 6° lean into the walk, and a turn towards the
+  next tile over 0.14 s the short way round (`StepEasing.Turn`). The step's duration is the speed setting's (ADR-095).
+- **Camera** (`MapCamera.GlideTo`, `StepEasing.Glide`): the camera glides to a point, eased in and out over 0.35 s plus 0.012 s a unit of
+  distance, at most 0.9 s. Selecting a hero glides (Tab, the hero list, a new turn's first hero: `AdventureInputController.Select`), as
+  does following what the shown events point at (`WorldComposer.Look`: a computer hero walking into sight, a battle's place). A change
+  of level jumps; panning by hand or `FocusOn` stops a glide.
+- **Tests**: `PresentationTests` (a step goes from 0 to 1 and never back, the walk starts and ends still and keeps its pace where steps
+  meet, the glide lands still without overshooting, a turn takes the short way round). Smoke `game-day` (a walk, then Tab).
+
+### ADR-486: Event-driven audio: effects, music by screen, ambient beds by the ground, five volumes; stand-in sounds made in code (owner, 2026-12-05)
+**Status**: implemented (2026-12-05). No rule, save, LAN or map format change. Settings: a new `audio` section in `settings.json`.
+
+- **Owner**: the event-driven audio system, with placeholder sounds until real ones are produced.
+- **Cues** (`SoundCues`, Core/Presentation): an event and the game state → the cue a screen plays, or none: steps, gold and pickups,
+  chests, artifacts, flagging, building, recruiting, level ups, learning, digging, teleports, adventure spells, visits, hiring, the
+  day, week and turn starts; in battle the start, strikes, shots, deaths, healing, morale, each school's spells, a resisted spell and
+  the victory or defeat of the side played here (`GameChronicle.OwnerOf`); the game won or lost; the screens' click, open, close and
+  refusal. Engine-free and tested.
+- **What is heard** (`AudioComposer`, the game app): the app follows the session's events. A step sounds only in sight and within 14
+  tiles of the camera, fainter further off; the person's own actions in the turn shown; day, week and turn starts; nothing the fog hides.
+  Battle cues come from `BattleView3D.Played`, raised as each event's animation starts, so they keep time with it (not in quick combat
+  or at instant speed).
+- **Music** (`MusicMood`): menu, adventure, underground, town, battle, victory, defeat, from the screen shown, crossfading over 2.2 s; a mood with
+  several pieces plays them in turn.
+- **Ambience** (`Ambience`, Core): beds mixed by the terrains round the camera (`TerrainMix`): meadow, forest, wind, surf, marsh,
+  embers, cave; the birds give way to crickets with the week's dusk (ADR-489).
+- **The director** (`AudioDirector`, Godot.Shared/Audio): one node for the app's life with the buses Music, Effects, Ambience and
+  Interface (made when missing), 14 effect voices with repeats limited, the music's crossfade and the beds' loops; a click on every
+  button (`ListenToButtons`). `SoundLibrary` loads `audio/sfx|music|ambience/<name>.ogg|wav|mp3` and else wraps a stand-in that
+  `Synth` makes in code (chimes, thuds, noise bursts, chord pads, 8 s seamless loops); `audio/README.md` lists the names.
+- **Settings** (`AudioSettings`, `SettingsFile`): master, music, effects, ambience and interface volumes (0–100 in 5 % steps) and Mute,
+  in the F10 menu's new "Sound" tab, applied at once and kept.
+- **Tests**: `PresentationTests` (events sound their cues, a battle sounds victory or defeat for who plays here, the ambience follows the
+  ground, files in kebab-case), `SettingsFileTests` (the audio section, its defaults, volumes within 0–100).
+- **Not done**: real recordings and music (the owner's to produce), positional 3D sound, faction town themes.
+
+### ADR-487: Visual effects: spell bursts by school, pickup sparkles, walking dust, chimney smoke, dusk fireflies (owner, ADR-484, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only *(placeholder particles)*.
+
+- **Owner**: particle bursts for spell schools, pickup sparkles (on top of the new glow), dust under moving heroes, smoke from town
+  chimneys, fireflies and mist at dusk.
+- **Builders** (`Effects/Vfx`, Godot.Shared): GPU particles made in code, with shared soft and glowing materials: `Dust`, `Sparkles`,
+  `Smoke`, `Burst` (a school's colour: fire orange, water blue, air pale cyan, earth ochre, others violet; `ElementColour`), `Aura`,
+  `Fireflies`. A one-shot effect frees itself when done.
+- **Where**: a puff of dust in the ground's colour as a hero sets off each step (`HeroView`); golden sparkles rising over every pickup
+  (`MapObjectsView`, with ADR-484's glow); two plumes of smoke from each town; fireflies over grass, forest and marsh in the evening
+  (`AtmosphereView`, ADR-489; the mist is ADR-488's). In battle (`BattleView3D.SpellEffects`): a burst on a spell's target, at an area
+  spell's centre and on each stack a spell hurts; a glow rising round a stack for a lasting spell, healing (green) and a revival (gold),
+  played as the event's animation starts.
+- Smoke `game-day`, `game-dusk`, `game-pickups`.
+
+### ADR-488: The map's atmosphere: ambient occlusion, valley mist, a colour grade by the ground, bloom for glows, cloud shadows; an Atmosphere setting (owner, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only. Settings: `interface.atmosphere` (on by default).
+
+- **Owner**: SSAO; subtle volumetric fog in valleys; a colour-grading LUT per terrain or faction; bloom tuned for the pickup glow and
+  spells; scrolling noise for cloud shadows across the map.
+- **Where** (`AtmosphereView`, Godot.Shared/Map): the map's `Environment` is the strategy camera's (`Camera3D.Environment`), not a
+  `WorldEnvironment`, because the town scene shares the world and has its own; the battle camera has its own
+  (`AtmosphereView.BattleEnvironment`). *(choice: the camera's environment over a second WorldEnvironment, which Godot allows one of.)*
+- **SSAO**: radius 0.8 tile, intensity 1.8, light affect 0.15.
+- **Mist**: volumetric fog of density 0 everywhere but a `FogVolume` box over the map 1.6 high, thickest at the bottom (height falloff
+  2.2), its density 0.035 plus 0.18 × the week light's mist (dawn and dusk thicker).
+- **Grade** (`ColourGrade`, `TerrainMix`, Core): a small grade per terrain (warmth, tint, saturation, contrast, lift), mixed by the
+  terrains within 8 tiles of the point the camera looks at, moved 0.6 towards a muted grade underground, eased as the camera moves and
+  baked into a 17³ adjustment LUT when it changes. *(choice: per terrain, not per faction: the ground under the camera is what the eye
+  reads; a faction's town screen has its own picture.)*
+- **Bloom**: glow over the HDR threshold of 1 only (levels 1–3, additive), so it lifts the pickups' glow, lava and spells, not the
+  ground; the battle's camera has the same.
+- **Cloud shadows**: three octaves of value noise drifting slowly in the terrain and water shaders, darkening by the `cloud_shadow`
+  shader global (0.2 on the surface with the setting, 0 otherwise; declared in each app's `project.godot`).
+- **Setting**: "Atmosphere" in the F10 menu's Settings tab; off removes the occlusion, the mist, the grade, the cloud shadows, the wind
+  (ADR-489) and the birds. *(choice: one switch for the costly parts, for slow machines.)*
+- **Tests**: `PresentationTests` (the neutral grade changes no colour and a desert grade warms, the terrain mix weighs the tiles round a
+  point and leaves out the map's outside). Smoke `game-day`, `game-dusk`.
+
+### ADR-489: A living world and the week's light: wind sway, lapping water, circling birds, flapping banners; dawn on day 1, dusk on day 7 (owner, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only: no rule reads the light. A launch argument `--light-day=1..7` for the smoke runs.
+
+- **Owner**: a vertex shader that sways vegetation in the wind, water lapping on the new beaches, birds circling, banners flapping on
+  owned structures; a "week tint" (dawn on day 1, dusk on day 7).
+- **Week light** (`WeekLight`, Core): the sun's height, direction, colour and strength and the sky's light by the day of the week:
+  day 1 dawn (32°, from the east, rose, mist 0.7), day 2 morning, days 3–5 the plain day the map had, day 6 a golden afternoon, day 7
+  dusk (24°, from the west, orange, a violet sky, dusk 1, mist 0.6). `AtmosphereView` eases a new day's light in over 3 s; the
+  underground keeps the plain day. Fireflies come with the evening's dusk.
+- **Wind** (`shaders/foliage.gdshader`, `Foliage.Swaying`): trees, forests and ground clutter sway by their height above their base,
+  each in its own phase, by the `wind_strength` shader global (1 with the atmosphere, 0 without); stiff clutter (pebbles, bones,
+  shingle, slabs, clods, molehills) does not.
+- **Water** (`water.gdshader`): bands of foam run up the beach and back where the water is shallow, with a swash on its edge.
+- **Birds** (`shaders/bird.gdshader`): three small flocks circle near the point the camera looks at, high over the ground, their wings
+  beating, casting no shadow; surface only.
+- **Banners** (`shaders/banner.gdshader`, `MapObjectsView`): an owned (or neutral) mine, dwelling, town or provider flies a banner in its
+  owner's colour on a pole, rippling from the pole out, in place of the flag box.
+- **Tests**: `PresentationTests` (the week dawns on day 1 and dusks on day 7). Smoke `game-day` (`--light-day=4`), `game-dusk` (`--light-day=7`).
+
 ### ADR-492: Placeholder looks for the map objects without art: walled towns by faction, mines, buildings and scenery of simple shapes (owner, ADR-254, 2026-12-05)
 **Status**: implemented (2026-12-05). Drawing only; the art replaces each look as it arrives (a scenery model or an object's model wins).
 
@@ -2837,3 +2944,21 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
   per instance; no piece is a node of its own any more. Meshes are low in polygons (10 sides a cone or cylinder, 5 rings a sphere).
 - **Kind switch**: `PlaceholderLooks` is a table by kind and joins `ArchitectureTests.KindTables` (ADR-469).
 - **Tests**: `ArchitectureTests` (the registered kind tables). Looked at as renders of every built-in definition.
+
+### ADR-494: Shader warm-up: one hidden copy of every way the world is drawn, a few frames after it is built, so no pipeline compiles in play (owner, ADR-487, ADR-488, 2026-12-05)
+**Status**: implemented (2026-12-05). The owner's "shader warm-up to avoid first-use stutter": the glow, water and effect shaders compiled
+the first time each came into view, a frame's stall mid-play.
+
+- **What** (`ShaderWarmup`, Godot.Shared): two frames after the session's world is built, a hidden 64 × 64 `SubViewport` with its own
+  world draws one copy of every distinct way the world draws something: each `MeshInstance3D` surface (its material, its mesh's vertex
+  format, its override and shadow setting), each `MultiMeshInstance3D` (a one-instance copy with the same format flags), each
+  `GpuParticles3D`, `FogVolume`, `Label3D` and `Sprite3D`, plus one of each effect (`ShaderWarmup.Effects`: the spell bursts, sparkles,
+  dust, smoke and fireflies of ADR-487, which are made only when needed). Copies are deduplicated by those keys, scaled to about a unit at
+  the origin, lit by a copy of the sun and seen through the map's environment (so the glow and the colour grade's variants compile too);
+  the viewport draws three frames and frees itself. *(choice: draw real copies rather than list shaders: Godot compiles pipelines per
+  surface format and render state, which only drawing reaches.)*
+- **Measured** (`--pipelines`, `PipelineWatch`: Godot's rendering info on mesh, surface and draw compilations, per frame): with the
+  caches cleared, the coasts and pickups maps compiled surface pipelines at frame 72 of play without the warm-up; with it, at frame 4
+  (inside the warm-up) and none later. `--no-warmup` turns it off to compare.
+- **Cost**: one hidden draw of a few hundred small copies at the start of a game, before the first turn's input; the pipeline cache on
+  disk makes later starts cheaper still.

@@ -85,7 +85,12 @@ internal sealed class ClutterModels
                     }
                 }
 
-                return new Model(mesh, -mesh.GetAabb().Position.Y, tint);
+                var box = mesh.GetAabb();
+                var stiff = file.Contains("pebbles", StringComparison.Ordinal) || file.Contains("bones", StringComparison.Ordinal)
+                    || file.Contains("shingle", StringComparison.Ordinal) || file.Contains("slab", StringComparison.Ordinal)
+                    || file.Contains("clods", StringComparison.Ordinal) || file.Contains("molehill", StringComparison.Ordinal);
+                var swaying = stiff ? mesh : Foliage.Swaying(mesh, box.Position.Y, box.Size.Y, 0.12f); // grass and flowers bend in the wind (ADR-489)
+                return new Model(swaying, -box.Position.Y, tint);
             }
             finally
             {

@@ -35,6 +35,33 @@ internal sealed class SceneryModels
         return model;
     }
 
+    /// <summary>
+    /// A tree's meshes sway in the wind (ADR-489), from the model's foot up, its top moving a twentieth of its height (a forest's less, it is
+    /// wide); rocks and the other objects stand still.
+    /// </summary>
+    private static List<(Mesh Mesh, Transform3D Place)> Sway(string path, List<(Mesh Mesh, Transform3D Place)> parts)
+    {
+        var name = path.GetFile();
+        var sway = name.Contains("_forest_", StringComparison.Ordinal) ? 0.025f
+            : name.Contains("_tree_", StringComparison.Ordinal) || name.Contains("_dead-tree_", StringComparison.Ordinal) ? 0.05f
+            : 0f;
+        if (sway == 0f)
+        {
+            return parts;
+        }
+
+        var bounds = parts.Select(p => p.Place * p.Mesh.GetAabb()).Aggregate((a, b) => a.Merge(b));
+        return
+        [
+            .. parts.Select(p =>
+            {
+                var inverse = p.Place.AffineInverse();
+                var (low, high) = ((inverse * bounds.Position).Y, (inverse * bounds.End).Y);
+                return (Foliage.Swaying(p.Mesh, Math.Min(low, high), Math.Abs(high - low), sway), p.Place);
+            }),
+        ];
+    }
+
     /// <summary>The model of a map object other than scenery (ADR-437), or null when its file is not there.</summary>
     public SceneryModel? FindObject(MapObjectDefinition definition) => Load($"{ObjectFolder}{ObjectModelName(definition)}.glb");
 
@@ -69,7 +96,7 @@ internal sealed class SceneryModels
             }
 
             root.Free();
-            model = parts.Count > 0 ? new SceneryModel(parts) : null;
+            model = parts.Count > 0 ? new SceneryModel(Sway(path, parts)) : null;
         }
 
         _loaded[path] = model;

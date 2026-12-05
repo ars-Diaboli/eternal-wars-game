@@ -478,6 +478,9 @@ differs from the saved one: undoing back to the saved step clears it); the zoom 
 - **Headless simulator** (`tools/EternalWars.Tools.Sim`, plain .NET, no Godot): battle statistics, scripted and AI-vs-AI games on hand-made
   or generated maps, replays, balance reports (towns, creatures, lines), template layouts and [fairness](random-maps.md#pipeline). Fast
   enough for CI and for tuning over thousands of games; CI generates and plays every shipped template (`sim maps`).
+- **Faction balance** (`sim balance`, ADR-495): the adventure AI plays every faction against every other from both seats on generated
+  maps, side by side; the report gives each faction's win share with its 95 % interval (marked strong or weak when it leaves out even),
+  the first seat's share, a faction-against-faction table and the games' lengths. A run repeats exactly from its seeds.
 
 ## Data tables
 Creatures, heroes, buildings, artifacts, spells, scenery and riddles are CSV tables in `src/Core/data` (JSON for nested data), embedded in

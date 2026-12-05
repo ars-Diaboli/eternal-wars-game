@@ -1,6 +1,6 @@
 # Decisions: Architecture and code
 
-**Covers**: The engine, the three tiers, events, commands and replays, the map and save formats, code structure, code reviews and refactors.
+**Covers**: The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors.
 
 **Current rules**: [docs/technical/architecture.md](../../docs/technical/architecture.md), [docs/technical/event-system.md](../../docs/technical/event-system.md), [docs/technical/development.md](../../docs/technical/development.md). The design and technical docs state the rules as they are now; the ADRs below are the reasons and the history. A later ADR can change an earlier one: check the status and the [index](README.md) before relying on one.
 
@@ -56,8 +56,9 @@
 | [467](#adr-467-code-health-phase-5-a-hero-and-a-game-built-from-setup-records-a-ground-problem-a-stretch-the-undo-history-capped-by-bytes-the-sims-usage-from-its-commands-adr-226-adr-250-2026-12-03) | Code health Phase 5: a hero and a game built from setup records, a ground problem a stretch, the undo history capped by bytes, the sim's usage from its commands (ADR-226, ADR-250, 2026-12-03) | implemented |
 | [468](#adr-468-code-health-skills-roster-heroes-and-town-types-are-ids-of-their-own-adr-243-adr-226-2026-12-03) | Code health: skills, roster heroes and town types are ids of their own (ADR-243, ADR-226, 2026-12-03) | implemented |
 | [469](#adr-469-code-health-guardrails-against-regrowth-ca1502-at-40-as-an-error-kind-switches-only-in-registered-tables-a-view-refreshes-on-a-heros-step-through-a-scheduler-adr-226-adr-438-adr-449-2026-12-03) | Code health: guardrails against regrowth: CA1502 at 40 as an error, kind switches only in registered tables, a view refreshes on a hero's step through a scheduler (ADR-226, ADR-438, ADR-449, 2026-12-03) | implemented |
-| [471](#adr-471-localisation-after-10-keys-and-an-english-table-in-core-cldr-plurals-the-information-windows-first-meanwhile-nothing-new-that-blocks-it-owner-loc-1-adr-239-2026-12-03) | Localisation after 1.0: keys and an English table in Core, CLDR plurals, the information windows first; meanwhile nothing new that blocks it (owner, LOC-1, ADR-239, 2026-12-03) | accepted |
+| [471](#adr-471-localisation-after-10-keys-and-an-english-table-in-core-cldr-plurals-the-information-windows-first-meanwhile-nothing-new-that-blocks-it-owner-loc-1-adr-239-2026-12-03) | Localisation after 1.0: keys and an English table in Core, CLDR plurals, the information windows first; meanwhile nothing new that blocks it (owner, LOC-1, ADR-239, 2026-12-03) | accepted; partly superseded by ADR-496 |
 | [472](#adr-472-code-health-plan-closed-the-games-timing-on-a-large-hot-seat-map-save-and-hot-seat-smoke-scenarios-lan-in-godot-the-complexity-ratchet-at-30-adr-226-adr-278-adr-469-2026-12-03) | Code health plan closed: the game's timing on a large hot-seat map, save and hot-seat smoke scenarios, LAN in Godot, the complexity ratchet at 30 (ADR-226, ADR-278, ADR-469, 2026-12-03) | implemented |
+| [496](#adr-496-localisation-now-keyed-text-tables-in-core-godots-translationserver-fed-from-them-a-language-setting-and-a-pseudo-language-the-menus-the-end-screen-and-the-leaderboard-moved-first-owner-adr-471-2026-12-05) | Localisation now: keyed text tables in Core, Godot's TranslationServer fed from them, a language setting and a pseudo-language; the menus, the end screen and the leaderboard moved first (owner, ADR-471, 2026-12-05) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1028,7 +1029,7 @@ back". No rule or format change.
 - Both tests were checked against a violation (a panel put back as it was, a probe file with a kind switch) before landing.
 
 ### ADR-471: Localisation after 1.0: keys and an English table in Core, CLDR plurals, the information windows first; meanwhile nothing new that blocks it (owner, LOC-1, ADR-239, 2026-12-03)
-**Status**: accepted (2026-12-03), not built. The owner's answer to LOC-1: no localisation before 1.0; the rest as proposed.
+**Status**: accepted (2026-12-03); its "when" superseded by ADR-496 (localisation now; the "how" built as here). The owner's answer to LOC-1: no localisation before 1.0; the rest as proposed.
 
 - **When**: after 1.0. `InfoSheets` keeps its English lines until then; the roadmap's "structured lines" item waits for this work.
 - **How, when it comes** (b, c, d): keys and an English table in Core (`TextTable`, embedded like the content tables, with a designer
@@ -1069,3 +1070,34 @@ or handed on (`InfoSheets` as structured lines to localisation after 1.0, ADR-47
 - **Test time**: 4,147 tests run in about 100 s of wall time and 1,050–1,090 s summed: the run is bound by the processor's cores
   (generation 57 %, the domain 27 %, the network 8 %). The generator pin makes its maps side by side (21 → 12 s alone). *(left: the
   slowest tests, 30–42 s each, are generated maps and long games; shrinking them would lose what they check.)*
+
+### ADR-496: Localisation now: keyed text tables in Core, Godot's TranslationServer fed from them, a language setting and a pseudo-language; the menus, the end screen and the leaderboard moved first (owner, ADR-471, 2026-12-05)
+**Status**: implemented (2026-12-05); partly supersedes ADR-471 (its "when": now, not after 1.0; its "how" stands). The owner: "Moving UI
+strings to keyed tables early is far cheaper than retrofitting it later."
+
+- **Tables** (`TextTable`, `TextCatalog`, Core.Domain): one CSV per language in `src/Core/data/text/<language>.csv`, embedded like the
+  content tables: columns `key` and `other`, and `zero`, `one`, `two`, `few`, `many` where a language's plural needs them (`PluralRules`:
+  English-like, French, Russian/Ukrainian/Belarusian, Polish, Czech/Slovak, Japanese/Chinese/Korean). A key is lower-case words joined by
+  dots (`menu.new-game`); a line's arguments are `{name}`, filled with numbers in the language's culture; a missing argument stays visible.
+  A key a language lacks falls back to English, one every table lacks shows itself. A designer's tables (`--texts=<folder>`) go over the
+  built-in ones, line by line.
+- **Use** (`Texts`): `Texts.Key("…")` marks a key handed to a Godot control as it is; `Texts.Line("…", args)` and `Texts.Plural("…", n,
+  args)` make a finished line in the language chosen. Sentences stay whole in one line with arguments (ADR-471). Rules never read the
+  language; the sim and the tests run in English.
+- **Godot** (`TextTranslation`, Godot.Shared): one `Translation` whose messages are the keys and the chosen language's lines; the engine's
+  locale stays `en`. Labels, buttons, check boxes, tab titles, drop-down items, tooltips and placeholders given a key show the line and
+  redraw when the language changes (`NotificationTranslationChanged`); lines made with `Texts.Line` change when their screen is next
+  shown. Text that is no key passes through untouched. *(choice: our own tables rather than Godot's CSV import, so Core, the sim and the
+  tests share them and Core stays Godot-free.)*
+- **Setting**: `InterfaceSettings.Language` (English by default), a Language row in the game menu's Settings listing each table by its
+  own name (`language.name`); `--language=` overrides it for a run.
+- **Pseudo-language** (`pseudo`): made from English, every keyed line accented, a third longer and between ⟦ ⟧, arguments kept, so a line
+  not yet keyed stands out in plain English and a layout too tight for longer languages shows (`game-pseudo`).
+- **Moved first**: the main menu, the game menu (its tabs, settings, sound and layout), the end-of-game screen and its summary, the
+  leaderboard, the achievements (`achievement.<id>.name` and `.description`) and the summary's graph titles: about 190 lines. The other
+  screens, the information windows (ADR-471's first) and the refusals follow screen by screen.
+- **Smoke scenarios** name buttons by the words shown (`AutoInput` reads a keyed text in the language shown), so they keep naming them in
+  English. The game menu grew a row; `game-save-load`'s two clicks by position moved with it.
+- **Tests**: `LocalisationTests` (every key a `Texts` call names in `src/` is in the English table; the keys made from achievement ids and
+  graph metrics; every table's arguments match English's; the plural rules; plural lines and the count; fallbacks; a designer's table;
+  filling; a broken table's errors; the pseudo-language; the setting in the settings file).

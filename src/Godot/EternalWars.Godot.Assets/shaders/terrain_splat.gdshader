@@ -95,6 +95,30 @@ uniform vec4 grid_color : source_color = vec4(0.0, 0.0, 0.0, 0.4);
 // Normal XY 0.5 (flat), roughness, no occlusion.
 const vec4 FLAT_DETAIL = vec4(0.5, 0.5, 0.95, 1.0);
 
+// Cloud shadows (ADR-488): a slow drifting noise of soft patches darkening the ground; `cloud_shadow` (a global the atmosphere sets, 0 with
+// the atmosphere off) is how dark the darkest patch is.
+global uniform float cloud_shadow;
+
+float cloud_hash(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+float cloud_value(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(cloud_hash(i), cloud_hash(i + vec2(1.0, 0.0)), u.x), mix(cloud_hash(i + vec2(0.0, 1.0)), cloud_hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+// 0 in the sun, 1 under the thickest cloud, at a point of the ground (in tiles).
+float clouds_at(vec2 xz) {
+	vec2 p = xz * 0.045 + TIME * vec2(0.011, 0.004);
+	float n = cloud_value(p) * 0.55 + cloud_value(p * 2.1 + 3.7) * 0.3 + cloud_value(p * 4.3 + 9.1) * 0.15;
+	return smoothstep(0.48, 0.72, n);
+}
+
 varying vec3 local_position;
 varying vec3 local_normal;
 
@@ -385,6 +409,10 @@ void fragment() {
 	// The normal maps' bend added to the mesh's normal.
 	vec3 bent = normalize(up_normal + light_bend);
 	NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(bent, 0.0))).xyz);
+
+	if (cloud_shadow > 0.0) {
+		color *= 1.0 - cloud_shadow * clouds_at(local_position.xz);
+	}
 
 	ALBEDO = color;
 	EMISSION = glow * glow_energy;

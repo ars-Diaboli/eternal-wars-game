@@ -9,10 +9,25 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Shader warm-up, balance runs and localisation (ADR-494 … ADR-496, 2026-12-05): `ShaderWarmup` draws one hidden copy of every way the
+  world is drawn as a game begins (cold-cache pipeline compiles moved from frame 72 of play into the warm-up; `--pipelines`,
+  `--no-warmup`). `sim balance` plays every faction pairing from both seats (`Balance`; first run on duel: Necropolis weak at 21 %, the
+  first seat 41 %). Text tables in Core (`TextTable`, `TextCatalog`, `Texts`; `src/Core/data/text/en.csv`), `TextTranslation` feeding
+  Godot's `TranslationServer`, a Language setting, the pseudo-language; the main menu, game menu, end screen, leaderboard and
+  achievements moved to keys. Smoke `game-pseudo`; `game-save-load`'s clicks moved with the taller game menu.
 - Placeholder looks (ADR-492, 2026-12-05): the objects without art are built of shapes on their footprint (`PlaceholderLooks`): walled
   towns by faction, mines' hills and adits, the buildings, the scenery kinds; `ModelPart` adds pyramids, gable roofs, flattened spheres
   and turns; `MapObjectsView` batches every piece by shape and size. New-game screen: a map's fixed starting hero shows faded in a Hero
   column (`MapPreviewHero`).
+- End-of-game summary and records (ADR-490, ADR-491, 2026-12-05): `GameState.Chronicle` (`ChronicleService`) keeps each player's weekly
+  standing (army fight value, gold, territory) and tallies; the result screen shows army, gold and territory graphs (`ChronicleChart`), a
+  statistics table and the achievements earned; 20 achievements and lifetime statistics in `records.json` (`ProfileRecordsFile`; a run
+  with its own saves keeps its own), shown under Leaderboard. Smoke `game-records`, `game-battle-mirror`.
+- Motion, sound and atmosphere (ADR-485 … ADR-489, 2026-12-05): eased hero walks (`StepEasing`) and a gliding camera (`MapCamera.GlideTo`);
+  event-driven audio (`SoundCues`, `AudioDirector`, `AudioComposer`) with stand-ins made in code (`Synth`) until files arrive in
+  `audio/`, and a Sound tab; particles (`Vfx`: spell bursts, sparkles, dust, smoke, fireflies); `AtmosphereView` (SSAO, valley mist,
+  a colour grade by the ground, bloom, cloud shadows, birds, the week's light: dawn on day 1, dusk on day 7) behind an "Atmosphere"
+  setting; wind sway (`foliage.gdshader`), lapping water, banners (`banner.gdshader`). Smoke `game-day`, `game-dusk`.
 - Pickups (ADR-484, 2026-12-05): resource piles turned 30–45° off the grid; piles, chests, artifacts, loot and Pandora's Boxes glow a little
   (a warm rim as the model batches' overlay, a round light under them; `shaders/pickup_glow.gdshader`). Smoke `editor-pickups`, `game-pickups`.
 - Smooth shores and cliff coasts (ADR-483, 2026-12-05): the shown ground blends the bank and the bed with the beach's corners, so a

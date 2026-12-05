@@ -1,6 +1,6 @@
 # Decisions: Game flow and modes
 
-**Covers**: Victory and defeat, saves, the turn timer, score, ranking and difficulty, replays and the viewer, the main menu and new-game screen, the arena, the tournament.
+**Covers**: Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament.
 
 **Current rules**: [docs/design/victory-and-modes.md](../../docs/design/victory-and-modes.md). The design and technical docs state the rules as they are now; the ADRs below are the reasons and the history. A later ADR can change an earlier one: check the status and the [index](README.md) before relying on one.
 
@@ -31,6 +31,8 @@
 | [241](#adr-241-campaigns-maps-played-one-after-another-heroes-and-campaign-variables-carried-the-sample-campaign-border-watch-flow-1-adr-131-adr-126-2026-11-19) | Campaigns: maps played one after another, heroes and campaign variables carried, the sample campaign Border Watch (FLOW-1, ADR-131, ADR-126, 2026-11-19) | implemented |
 | [366](#adr-366-tournament-mode-two-players-build-up-apart-then-one-battle-decides-owner-adr-097-adr-158-adr-197-2026-11-27) | Tournament mode: two players build up apart, then one battle decides (owner, ADR-097, ADR-158, ADR-197, 2026-11-27) | accepted |
 | [474](#adr-474-the-prologue-border-watchs-first-map-and-the-tutorial-its-lessons-as-map-event-hints-a-setting-turns-off-map-format-v47-camp-1-adr-118-adr-241-adr-242-2026-12-04) | The prologue: Border Watch's first map and the tutorial, its lessons as map event hints a setting turns off, map format v47 (CAMP-1, ADR-118, ADR-241, ADR-242, 2026-12-04) | implemented |
+| [490](#adr-490-the-end-of-game-summary-weekly-army-gold-and-territory-graphs-and-a-statistics-table-from-the-games-chronicle-owner-adr-057-2026-12-05) | The end-of-game summary: weekly army, gold and territory graphs and a statistics table from the game's chronicle (owner, ADR-057, 2026-12-05) | implemented |
+| [491](#adr-491-achievements-and-lifetime-statistics-per-computer-in-recordsjson-under-leaderboard-owner-adr-101-2026-12-05) | Achievements and lifetime statistics, per computer in records.json, under Leaderboard (owner, ADR-101, 2026-12-05) | implemented |
 
 
 ### ADR-057: Victory and defeat
@@ -753,3 +755,48 @@ are, no upgrade step). Points marked *(choice)* are the agent's and stand unless
   hint), `game-prologue-no-hints` (none shown), `game-campaign` (now opening on the prologue).
 - **Not done**: hints that point at a part of the screen (a highlight or an arrow; the messages only say where), a camera that shows the
   keep on day 1, and pictures for the dialogues' speakers (ADR-242).
+
+### ADR-490: The end-of-game summary: weekly army, gold and territory graphs and a statistics table from the game's chronicle (owner, ADR-057, 2026-12-05)
+**Status**: implemented (2026-12-05). No rule reads the chronicle; no save or map format change (it is rebuilt from the command log).
+
+- **Owner**: an end-of-game summary: graphs of army strength, gold and territory per week.
+- **Chronicle** (`GameChronicle`, `ChronicleService`, Core.Domain/Game): `GameState.Chronicle` keeps, for every player, a `WeekRecord`
+  at the game's start, at each new week and when the game ends (army = the fight value of every creature with its heroes and in its towns'
+  garrisons; gold; territory = the flagged objects it owns; towns; heroes), and tallies from the rules' events: battles won and lost
+  (the owners worked out at the battle's start, a guard's from its object), creatures killed and fallen, flawless victories, heroes
+  beaten, spells cast, towns taken, places flagged, artifacts found, buildings built, creatures recruited, the highest hero level, the
+  Grail. `GameSession` subscribes it on every computer, so a loaded save, a LAN client and a replay build the same chronicle.
+- **Graphs** (`ChronicleSeries`, Core; `ChronicleChart`, Godot.UI): one tab each for army strength, gold and territory: each player's
+  line in its colour over the days, a round ceiling (1, 2, 5 × 10ⁿ), the weeks along the bottom; a legend under the tabs.
+- **Statistics tab**: a row per player: battles won and lost, creatures killed and fallen, towns taken, places flagged, artifacts,
+  spells, buildings, the strongest army (headings with tooltips).
+- Every end screen shows them (`GameResultPanel`), under the score.
+- **Tests**: `ChronicleTests` (the standings at the start and each week, flagging a mine, a loaded game builds the same chronicle, the
+  graphs' lines and axes, the round ceiling, a one-standing graph). Smoke `game-battle-mirror` (the win, its achievements, the army graph,
+  the statistics).
+
+### ADR-491: Achievements and lifetime statistics, per computer in records.json, under Leaderboard (owner, ADR-101, 2026-12-05)
+**Status**: implemented (2026-12-05). Per computer, not in saves; a new file `records.json` (format version 1).
+
+- **Owner**: achievements and statistics.
+- **Counting** (`FinishedGame`, `LifetimeStatistics`, `ProfileRecords`, Core.Domain/Achievements): when a played game ends (not a
+  replay), the human at this computer who won, else the first one, has the game counted: its chronicle (ADR-490) adds to the lifetime
+  statistics (games finished, won and lost, the fastest win, days, battles, creatures, towns, artifacts, spells, buildings, the highest
+  hero level, the strongest army, grails), and the achievements not yet unlocked that it earns are unlocked with the day. A game counts
+  once, by its seed, map and colour; the last 200 keys are kept, so loading the ended game again counts nothing. *(choice: one person per
+  computer, the winner in a hot-seat game; per-player profiles are not built.)*
+- **Catalogue** (`AchievementCatalog`): 20 achievements, each an id, a name, what earns it and a test on the finished game and the
+  statistics after it: Victor, Conqueror (Hard or harder), Master Strategist (Master), Lightning War (the first month), Flawless, Untouchable
+  (ten flawless in a game), Hero Slayer (5), Town Taker (5), Empire (8 towns at once), Land Baron (30 places), Tycoon (100 000 gold at a
+  week's start), Warlord (500 000 fight value), Treasure Hunter (10 artifacts), Grail Seeker, Archmage (50 spells), Master Builder (30
+  buildings), Legend (a level-20 hero), Veteran (10 games), Champion (10 wins), Reaper (10 000 creatures over all games). An unknown id
+  in the file (a newer game's) is kept.
+- **File** (`ProfileRecordsFile`, Core.Data/Records): `records.json` in the user folder (`GameParts.RecordsPath`); a play-test or a run
+  with its own `--saves` folder keeps its own beside its saves, so smoke runs never touch the person's. A missing or broken file is empty
+  records.
+- **Screens**: the result screen's "Achievements (n)" tab, brought to the front when the game earned any (ADR-490); the main menu's
+  Leaderboard adds "Achievements (earned/20)" (earned first, with the day) and "Statistics" after the ranking tables.
+- **Tests**: `ChronicleTests` (a won game unlocks Victor and counts once, a lost game still counts and the lifetime achievements come from
+  the sums, every achievement's id, name and description, the counted games' limit), `ProfileRecordsFileTests` (the round trip, a broken
+  file, an unknown achievement kept). Smoke `game-records` (the Leaderboard's tabs), `game-battle-mirror` (two achievements earned).
+- **Not done**: achievements for campaigns and multiplayer, an in-game notice when one is earned mid-game, per-person profiles.

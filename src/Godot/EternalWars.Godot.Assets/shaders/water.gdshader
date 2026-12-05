@@ -5,7 +5,8 @@
 //  - the light's path through the water (the depth over how steeply the eye looks down) is absorbed towards `deep_color`, and the water is
 //    clearer (less opaque) where it is shallow, so the bed shows through near the shore and fades out in the deep;
 //  - at the waterline (where the bed rises to the surface: dry ground or a cliff) the water fades out over `edge_depth` and foam gathers
-//    within `foam_depth`, broken by a drifting noise and the waves' rhythm;
+//    within `foam_depth`, broken by a drifting noise and the waves' rhythm; on a gentle beach the water laps (ADR-489): the waterline creeps
+//    up the sand and back, and bands of foam roll in towards it over `lap_depth`;
 //  - the surface's normal is two drifting reads of `wave_normal` (the water picture's normal map), so the sun's highlight glitters; at a
 //    grazing look the sky's colour is reflected more (Fresnel).
 // The surface writes no depth: the fog drawn after it covers it as it covers the ground.
@@ -41,6 +42,9 @@ uniform vec2 wave_drift = vec2(0.035, 0.022);
 uniform float wave_strength : hint_range(0.0, 2.0) = 0.45;
 // How much of the water picture's own colour shows on the surface.
 uniform float picture_share : hint_range(0.0, 1.0) = 0.25;
+// The lapping (ADR-489): over how much depth (cells) the bands of foam roll in, and how strong they are.
+uniform float lap_depth : hint_range(0.0, 1.0) = 0.3;
+uniform float lap_amount : hint_range(0.0, 1.0) = 0.55;
 
 varying vec3 world;
 
@@ -59,6 +63,30 @@ float value_noise(vec2 p) {
 	vec2 f = fract(p);
 	vec2 u = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+// Cloud shadows (ADR-488): a slow drifting noise of soft patches darkening the ground; `cloud_shadow` (a global the atmosphere sets, 0 with
+// the atmosphere off) is how dark the darkest patch is.
+global uniform float cloud_shadow;
+
+float cloud_hash(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+float cloud_value(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(cloud_hash(i), cloud_hash(i + vec2(1.0, 0.0)), u.x), mix(cloud_hash(i + vec2(0.0, 1.0)), cloud_hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+// 0 in the sun, 1 under the thickest cloud, at a point of the ground (in tiles).
+float clouds_at(vec2 xz) {
+	vec2 p = xz * 0.045 + TIME * vec2(0.011, 0.004);
+	float n = cloud_value(p) * 0.55 + cloud_value(p * 2.1 + 3.7) * 0.3 + cloud_value(p * 4.3 + 9.1) * 0.15;
+	return smoothstep(0.48, 0.72, n);
 }
 
 // The bed's height in cells at a world point: texel (i, j) is at world ((i / density - 0.5), (j / density - 0.5)) tiles, its centre at i + 0.5.
@@ -97,11 +125,22 @@ void fragment() {
 	float pulse = 0.5 + 0.5 * sin(TIME * 1.3 - depth * 45.0 + broken * 3.0);
 	float foam = near_shore * smoothstep(0.45, 0.8, broken * 0.7 + pulse * 0.45) * foam_amount;
 
+	// Lapping: bands of foam rolling in towards the waterline over the shallows; a steep (cliff) shore has no shallows to roll over.
+	float shallows = 1.0 - smoothstep(foam_depth * 0.5, lap_depth, depth);
+	float band = smoothstep(0.82, 0.98, sin(depth * 38.0 + TIME * 1.7 + broken * 2.5));
+	foam = max(foam, band * shallows * lap_amount * (0.6 + 0.4 * broken));
+
+	if (cloud_shadow > 0.0) {
+		color *= 1.0 - cloud_shadow * 0.8 * clouds_at(at);
+	}
+
 	ALBEDO = mix(color, foam_color.rgb, foam);
 	float alpha = mix(clear_alpha, deep_alpha, absorbed);
 	alpha = mix(alpha, 1.0, fresnel * 0.4);
 	alpha = max(alpha, foam);
-	ALPHA = alpha * smoothstep(0.0, edge_depth, depth);
+	// The waterline creeps up the sand and back with the swell (a wider edge where the water is shallow longer).
+	float swash = edge_depth * (1.0 + 1.6 * (0.5 + 0.5 * sin(TIME * 0.9 + broken * 2.0)));
+	ALPHA = alpha * smoothstep(0.0, swash, depth);
 	ROUGHNESS = mix(0.06, 0.6, foam);
 	SPECULAR = 0.5;
 	METALLIC = 0.0;

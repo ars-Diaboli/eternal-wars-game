@@ -1,8 +1,10 @@
 using EternalWars.Core.Data.Settings;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared;
+using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.UI;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Game;
@@ -14,6 +16,9 @@ namespace EternalWars.Game;
 /// </summary>
 internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
 {
+    /// <summary>The volumes changed in the menu (the audio composer applies them).</summary>
+    public event Action? AudioChanged;
+
     /// <summary>The settings file: the launch argument's, else the user folder's.</summary>
     public static string SettingsPath =>
         LaunchArguments.SettingsPath ?? Path.Combine(ProjectSettings.GlobalizePath("user://"), SettingsFile.FileName);
@@ -51,6 +56,16 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         menu.ShowInterface(parts.Interface);
         menu.InterfaceChanged += ChangeInterface;
 
+        // The volumes (ADR-486): applied at once, kept with the other settings.
+        parts.AudioSettings = SettingsFile.LoadAudio(parts.SettingsPath);
+        menu.ShowAudio(parts.AudioSettings);
+        menu.AudioChanged += audio =>
+        {
+            parts.AudioSettings = audio;
+            AudioChanged?.Invoke();
+            KeepSettings();
+        };
+
         // The layout (ADR-156): applied at once to the map's HUD and the battle's, kept with the other settings.
         parts.Layout = SettingsFile.LoadLayout(parts.SettingsPath);
         menu.ShowLayout(parts.Layout);
@@ -76,7 +91,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
     {
         try
         {
-            SettingsFile.Save(parts.SettingsPath, parts.Speeds, parts.Interface, parts.Layout);
+            SettingsFile.Save(parts.SettingsPath, parts.Speeds, parts.Interface, parts.Layout, parts.AudioSettings);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -117,6 +132,11 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
     /// <summary>The interface settings changed, in the menu, the battle's combat settings or by Alt+Enter: applied at once and kept.</summary>
     public void ChangeInterface(InterfaceSettings settings)
     {
+        if (settings.Normalized().Language != parts.Interface.Normalized().Language)
+        {
+            TextTranslation.Use(settings.Normalized().Language, parts.Root.GetTree()); // the open screens' keyed texts redraw (ADR-496)
+        }
+
         parts.Interface = settings;
         parts.Info.Detailed = settings.DetailedTooltips;
         ApplyIconStyles(settings);
@@ -131,8 +151,14 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
             context.ShowHints = settings.Hints;
         }
 
+        if (GodotObject.IsInstanceValid(parts.Atmosphere))
+        {
+            parts.Atmosphere.Enabled = settings.Atmosphere; // ADR-488
+        }
+
         if (GodotObject.IsInstanceValid(parts.Battle))
         {
+            parts.Battle.CameraEnvironment = AtmosphereView.BattleEnvironment(settings.Atmosphere);
             parts.Battle.ShowGrid = settings.BattleGrid;
             parts.Battle.ShowReach = settings.BattleReach;
         }

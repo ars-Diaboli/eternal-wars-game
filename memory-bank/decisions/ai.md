@@ -1,6 +1,6 @@
 # Decisions: Computer players
 
-**Covers**: The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas.
+**Covers**: The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs.
 
 **Current rules**: [docs/technical/architecture.md](../../docs/technical/architecture.md). The design and technical docs state the rules as they are now; the ADRs below are the reasons and the history. A later ADR can change an earlier one: check the status and the [index](README.md) before relying on one.
 
@@ -19,6 +19,7 @@
 | [449](#adr-449-code-health-phase-4-the-adventure-ai-values-targets-by-kind-one-valuer-each-in-a-table-adr-166-adr-436-adr-443-2026-11-30) | Code health Phase 4: the adventure AI values targets by kind, one valuer each in a table (ADR-166, ADR-436, ADR-443, 2026-11-30) | implemented |
 | [450](#adr-450-code-health-phase-4-the-battle-ais-turn-as-steps-one-turn-for-play-and-look-ahead-spell-facts-on-their-handlers-typed-options-per-spell-kind-adr-219-adr-440-2026-11-30) | Code health Phase 4: the battle AI's turn as steps, one turn for play and look-ahead, spell facts on their handlers, typed options per spell kind (ADR-219, ADR-440, 2026-11-30) | implemented |
 | [475](#adr-475-balancing-the-adventure-ai-over-several-maps-dear-wins-over-enemy-heroes-sorties-a-guard-at-home-hiring-when-beaten-adr-059-adr-184-adr-189-adr-232-2026-12-04) | Balancing the adventure AI over several maps: dear wins over enemy heroes, sorties, a guard at home, hiring when beaten (ADR-059, ADR-184, ADR-189, ADR-232, 2026-12-04) | implemented |
+| [495](#adr-495-automated-ai-vs-ai-balance-sim-balance-plays-every-faction-pairing-from-both-seats-and-reports-win-rates-with-95--intervals-owner-adr-475-adr-036-2026-12-05) | Automated AI-vs-AI balance: sim balance plays every faction pairing from both seats and reports win rates with 95 % intervals (owner, ADR-475, ADR-036, 2026-12-05) | implemented |
 
 
 ### ADR-059: The adventure AI
@@ -425,3 +426,23 @@ changes; no pinned digest changed.
   as each player's main hero clears its own region first and meets the others late; a dominant main hero does not chase a fast weak
   hero trading its empty towns (`duel` seed 9: 590 000 power against 15 000 from day 80 to 100), as the hero's targets are weighed by
   value for the distance and the raider is always more than a day away.
+
+### ADR-495: Automated AI-vs-AI balance: sim balance plays every faction pairing from both seats and reports win rates with 95 % intervals (owner, ADR-475, ADR-036, 2026-12-05)
+**Status**: implemented (2026-12-05). The owner's "automated AI-vs-AI balance simulations: the deterministic `session.Execute` design
+makes this easy".
+
+- **The command** (`sim balance`, `Balance`, `BalanceCommand`): every ordered pairing of the factions (all eight playable ones by
+  default, `--factions` to pick; `--mirrors` adds a faction against itself), on `--seeds` maps generated from a template (`duel` at its
+  smallest size by default) from `--seed` on; each seed's pairings share its map. The adventure AI plays both seats through
+  `session.Execute` only (ADR-036) to the end or `--days` (120). Games run side by side (`--jobs`); a game is deterministic by its seed and
+  factions, so the results do not depend on the job count and a run repeats exactly.
+- **The report**: per faction its games, wins, losses and undecided games (and in those, ahead or behind: an army at least 1.5 times the
+  other's), the win share of decided games with its 95 % Wilson interval, flagged "strong" or "weak" when the interval leaves out 50 %, and
+  the mean winning day; the first seat's share; a faction-against-faction table; the finished games' lengths; refused AI commands and
+  errors. `--csv` writes a row per game (seats' army, gold, territory and towns at the end). Exit code 1 when a game stopped with an error.
+- **First run** (duel 72 × 72, three seeds, 168 games, 156 decided): Necropolis is weak, 8 wins of 38 (21 %, 11–36 %), and lost every
+  decided game to Haven and Inferno; the others are within their intervals of even (Sylvan 62 %, Inferno 61 %, Academy 57 %, Haven 54 %,
+  Swamp-bestiary 53 %, Dungeon 47 %, Stronghold 45 %). The first seat won 41 % (34–49 %), a lean to the second seat. Median game day 56.
+  *(left: why Necropolis lags, its creatures or the AI's use of Necromancy; and the second seat's edge on this template.)*
+- **Tests**: `BalanceTests` (the schedule, the interval, the report's flags and seat line, ahead, a game repeating exactly, the factions'
+  names).

@@ -23,7 +23,9 @@ replay viewer on a replay or save),
 `--scenario=`, `--settings=`, `--saves=<folder>` (the game's saves and autosaves go there), `--autoinput=` (smoke tests), LAN games (ADR-194): `--host[=<port>]` (opens the host's lobby, default port
 47820, discovery on the next port), `--join=<address>[:<port>]` (joins that host's lobby or game), `--name=<player>`, and content overrides `--creatures=`, `--heroes=`,
 `--buildings=`, `--artifacts=`, `--artifact-sets=` (a bad file is reported with line and column; the embedded copy
-is used instead). A play-test (the editor's Test, ADR-267): `--player=N` with the map, and `--others=ai|off`, `--reveal`,
+is used instead), `--language=<tag>` (the screens' language for the run, over the setting; `pseudo` for the pseudo-language) and
+`--texts=<folder>` (a designer's text tables, a `<language>.csv` each, over the built-in ones; ADR-496), `--no-warmup` (no shader warm-up
+when a game begins) and `--pipelines` (logs each frame's render pipeline compilations and the warm-up's; ADR-494). A play-test (the editor's Test, ADR-267): `--player=N` with the map, and `--others=ai|off`, `--reveal`,
 `--start=x,y[,level]`, `--day=N`, `--cheats`; the game starts the map at once.
 
 ## Files and locations
@@ -60,6 +62,7 @@ missing or bad value, an option given twice or a missing argument is `error: ...
 | `game ... --targets <file>` | writes every target list the adventure AI makes (first run only), as it makes it (`AiTargetTrace`): a heading per list (day, player, hero, tile, movement, army power), then each target's tile, object kind and id (or hero), exact value, opponent, attack, defence, loss, siege and whether it waits for later; two builds that choose alike write the same file |
 | `maps [--template t] [--maps N] [--days N] [--seed S]` | per template and size: generates without problems, deterministically, every start town reachable, no validator errors, N days of AI play with no refused command, replays to the same state. CI runs `maps --maps 6 --days 14`; a failure names the repro (`maps --template <t> --seed <s> --maps 1`) |
 | `fairness [--template t] [--seeds 20] [--size N] [--verbose]` | per start: mine distance, treasure value, guard power, fairness problems (ADR-117); with `--verbose` also the map analysis's numbers and warnings (ADR-263) |
+| `balance [--template duel] [--size N] [--seeds 1] [--seed S] [--days 120] [--factions a,b,...] [--mirrors] [--jobs N] [--csv f]` | AI-vs-AI balance (ADR-495): every ordered faction pairing from both seats on each seed's generated map (the template's smallest size by default), played to the end or the day limit, side by side; per faction wins, losses, undecided games (and who was ahead), the win share with its 95 % interval ("strong" / "weak" when it leaves out 50 %), the mean winning day; the first seat's share, a pairing table, the games' lengths; `--csv` a row per game; exit 1 when a game stopped with an error. Deterministic by seed whatever `--jobs` |
 | `density <template\|all> [--size N] [--seeds 20] [--seed S] [--markdown]` | how full the maps are (`MapDensity`), per zone and for the whole map, as means over the seeds: fillable ground, its share under scenery, scenery pieces, objects, obelisks and guards (per 100 tiles too), the mean walk to an object; the template's middle size by default, maps made as Generate many makes them; `--markdown` prints Markdown tables |
 | `layout <template> [--size N] [--seed S] [--rects] [--terrain] [--seeds N]` | zone layout as text; `--terrain` the generated map; `--seeds N` batch-checks N seeds with timing |
 | `generate <template> --out <file>` / `export towns\|demo\|ember --out <file>` | write a generated / built-in map |
@@ -164,6 +167,16 @@ tests and the default catalog use the copy embedded at build time; to try an edi
 matching `--creatures=`-style flag (apps) or `--creatures path.csv` (sim). `DataTableSchemaTests` checks every table's
 columns, ids and references; other tests check balance rules (e.g. nine upgradeable lines per town, tiers getting
 stronger, no copy-pasted stat lines).
+
+### Text tables
+The lines the screens show (ADR-496) are in `src/Core/data/text/<language>.csv`, one table per language, embedded at build time:
+columns `key` and `other`, plus `zero`, `one`, `two`, `few`, `many` where the language's plural needs them; `#` rows are comments. A key
+is lower-case words joined by dots (`menu.new-game`), and a line's arguments are written `{name}` (`{{` for a brace); every language keeps
+English's arguments. Code names a key through `Texts.Key("…")` (a control's text, which Godot's translation shows and redraws) or
+`Texts.Line("…", ("name", value))` / `Texts.Plural("…", count, …)` (a finished line). A key a table lacks falls back to English. A new
+language is a new CSV with `language.name` in its own words; it appears in the game menu's Language setting. `LocalisationTests` checks
+that every key the code names is in `en.csv` and that every table's arguments match; `--language=pseudo` (or the `game-pseudo` smoke
+scenario) shows which lines are keyed. To try an edit without rebuilding, pass `--texts=<folder>`.
 
 ### Editing creature stats
 `creatures.csv` (ADR-044), one row per creature.

@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Presentation;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Cameras;
@@ -5,7 +6,8 @@ namespace EternalWars.Godot.Shared.Cameras;
 /// <summary>
 /// A camera over the adventure map (ADR-022, ADR-456): the game's <see cref="StrategyCamera"/> and the editor's <see cref="EditorCamera"/>.
 /// It circles a point of the ground, tilted 15–30° from vertical (more tilted closer) and turned up to ±45° round the vertical. WASD pans
-/// relative to the turn, faster the farther out it is; Q/E turn it. How the wheel zooms, and how far, is each camera's own.
+/// relative to the turn, faster the farther out it is; Q/E turn it. How the wheel zooms, and how far, is each camera's own. It jumps to a point
+/// (<see cref="FocusOn"/>) or glides there (<see cref="GlideTo"/>, ADR-485): a new turn's hero, a computer's hero coming into sight.
 /// </summary>
 public abstract partial class MapCamera : Camera3D, IMapCamera
 {
@@ -15,6 +17,12 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
     private static readonly Key[] CameraKeys = [Key.Q, Key.E, Key.W, Key.A, Key.S, Key.D];
 
     private readonly HashSet<Key> _ignored = [];
+
+    /// <summary>The shortest and the longest glide, in seconds; between them it takes longer the farther it goes.</summary>
+    public const float MinGlideSeconds = 0.35f, MaxGlideSeconds = 0.9f;
+
+    /// <summary>The glide under way, if any: from, to, how long it has run, how long it takes.</summary>
+    private (Vector3 From, Vector3 To, float Time, float Length)? _glide;
 
     public float PanSpeed { get; set; } = 12f;
 
@@ -60,9 +68,32 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
     /// <summary>The camera looks at <paramref name="point"/> from where it is, its distance and turn kept.</summary>
     public void FocusOn(Vector3 point)
     {
+        _glide = null;
         Focus = point;
         UpdateTransform();
     }
+
+    /// <summary>
+    /// The camera glides to look at <paramref name="point"/> (ADR-485): it eases off and lands softly, taking <see cref="MinGlideSeconds"/> to
+    /// <see cref="MaxGlideSeconds"/> by the way it goes (0 for <paramref name="seconds"/>: it jumps). A pan with the keys or a jump stops it.
+    /// </summary>
+    public void GlideTo(Vector3 point, float? seconds = null)
+    {
+        var length = seconds ?? Mathf.Clamp(MinGlideSeconds + (Focus.DistanceTo(point) * 0.012f), MinGlideSeconds, MaxGlideSeconds);
+        if (length <= 0f || !IsInsideTree() || Focus.DistanceSquaredTo(point) < 0.0001f)
+        {
+            FocusOn(point);
+            return;
+        }
+
+        _glide = (Focus, point, 0f, length);
+    }
+
+    /// <summary>Whether the camera is gliding now.</summary>
+    public bool Gliding => _glide is not null;
+
+    /// <summary>Where the camera will look once its glide ends (where it looks, when it does not glide).</summary>
+    public Vector3 Target => _glide?.To ?? Focus;
 
     public override void _Ready() => UpdateTransform();
 
@@ -83,13 +114,25 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
 
     public override void _Process(double delta)
     {
-        if (KeysAreText())
-        {
-            return;
-        }
-
         var dt = (float)delta;
         var changed = false;
+        if (_glide is { } glide) // a glide goes on while a window takes the keys
+        {
+            var time = glide.Time + dt;
+            Focus = glide.From.Lerp(glide.To, StepEasing.Glide(time / glide.Length));
+            _glide = time >= glide.Length ? null : glide with { Time = time };
+            changed = true;
+        }
+
+        if (KeysAreText())
+        {
+            if (changed)
+            {
+                UpdateTransform();
+            }
+
+            return;
+        }
 
         var rotate = (Held(Key.E) ? 1f : 0f) - (Held(Key.Q) ? 1f : 0f);
         if (rotate != 0f)
@@ -108,6 +151,7 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
             var forward = Vector3.Forward.Rotated(Vector3.Up, Mathf.DegToRad(YawDegrees));
             var right = forward.Cross(Vector3.Up);
             var step = pan.Normalized() * PanSpeed * dt * (Distance / DefaultDistance);
+            _glide = null; // the player takes the camera
             Focus += (forward * step.Y) + (right * step.X);
             changed = true;
         }

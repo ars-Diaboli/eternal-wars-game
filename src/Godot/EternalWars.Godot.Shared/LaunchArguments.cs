@@ -75,6 +75,24 @@ public static class LaunchArguments
     public static string? Fonts => Value("--fonts=");
 
     /// <summary>
+    /// <c>--light-day=7</c>: the adventure map is lit as on that day of the week whatever the game's day (ADR-489), for the smoke runs' look of
+    /// dawn and dusk; looks only.
+    /// </summary>
+    public static int? LightDay => int.TryParse(Value("--light-day="), out var day) && day is >= 1 and <= 7 ? day : null;
+
+    /// <summary><c>--no-warmup</c>: no shader warm-up when a game begins (ADR-494), to measure what it saves.</summary>
+    public static bool NoWarmup => OS.GetCmdlineUserArgs().Contains("--no-warmup");
+
+    /// <summary><c>--pipelines</c>: logs the render pipelines compiled while frames are drawn, and the warm-up's (ADR-494).</summary>
+    public static bool Pipelines => OS.GetCmdlineUserArgs().Contains("--pipelines");
+
+    /// <summary><c>--language=de</c>: the screens' language for this run, over the setting (ADR-496); <c>pseudo</c> shows which lines are keyed.</summary>
+    public static string? Language => Value("--language=");
+
+    /// <summary><c>--texts=&lt;folder&gt;</c>: a designer's text tables, a <c>&lt;language&gt;.csv</c> each, put over the built-in ones (ADR-496).</summary>
+    public static string? TextsPath => Value("--texts=");
+
+    /// <summary>
     /// <c>--budget</c> or <c>--budget=&lt;width&gt;x&lt;height&gt;</c>: the game starts with the rendering budget overlay shown and writes its numbers
     /// to the log (ADR-308); with a size, the 3D scenes are rendered at that size whatever the window's (<see cref="BudgetSize"/>).
     /// </summary>

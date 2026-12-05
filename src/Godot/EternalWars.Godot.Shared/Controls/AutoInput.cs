@@ -169,7 +169,7 @@ public partial class AutoInput : Node
 
                 foreach (var (bar, index) in VisibleTabs(GetTree().Root))
                 {
-                    GD.Print($"autoinput: tab '{bar.GetTabTitle(index)}' at {(bar.GetGlobalTransformWithCanvas() * bar.GetTabRect(index).GetCenter()).Round()}");
+                    GD.Print($"autoinput: tab '{Title(bar, index)}' at {(bar.GetGlobalTransformWithCanvas() * bar.GetTabRect(index).GetCenter()).Round()}");
                 }
             }
             else if (Find(argument) is { } button)
@@ -309,7 +309,7 @@ public partial class AutoInput : Node
 
         var matches = VisibleButtons().Where(b => string.Equals(Shown(b), label, StringComparison.OrdinalIgnoreCase) && InView(b))
             .Select(b => b.GetGlobalRect().GetCenter())
-            .Concat(VisibleTabs(GetTree().Root).Where(t => string.Equals(t.Bar.GetTabTitle(t.Index), label, StringComparison.OrdinalIgnoreCase))
+            .Concat(VisibleTabs(GetTree().Root).Where(t => string.Equals(Title(t.Bar, t.Index), label, StringComparison.OrdinalIgnoreCase))
                 .Select(t => TabCentre(t.Bar, t.Index)))
             .ToList();
         if (matches.Count < nth)
@@ -363,7 +363,7 @@ public partial class AutoInput : Node
     private void Choose(string item)
     {
         var menu = VisiblePopups(GetTree().Root).LastOrDefault();
-        var index = menu is null ? -1 : Enumerable.Range(0, menu.ItemCount).FirstOrDefault(i => string.Equals(menu.GetItemText(i), item, StringComparison.OrdinalIgnoreCase), -1);
+        var index = menu is null ? -1 : Enumerable.Range(0, menu.ItemCount).FirstOrDefault(i => string.Equals(Translated(menu.GetItemText(i)), item, StringComparison.OrdinalIgnoreCase), -1);
         if (menu is null || index < 0)
         {
             GD.PushError($"autoinput: no open list with '{item}' at frame {_frame}");
@@ -426,12 +426,22 @@ public partial class AutoInput : Node
     /// </summary>
     public const string LabelMeta = "autoinput_label";
 
-    private static string Label(BaseButton button) => button switch
+    /// <summary>
+    /// A button's label as the player reads it: a keyed text in the language shown (ADR-496), so a scenario names the button by its words, as it
+    /// names a tab by its title (<see cref="Title"/>).
+    /// </summary>
+    private static string Label(BaseButton button) => Translated(button switch
     {
         Button { Text: { Length: > 0 } text } => text,
         _ when button.HasMeta(LabelMeta) => button.GetMeta(LabelMeta).AsString(),
         _ => button.TooltipText,
-    };
+    });
+
+    /// <summary>A tab's title as shown: a keyed one in the language shown.</summary>
+    private static string Title(TabBar bar, int index) => Translated(bar.GetTabTitle(index));
+
+    /// <summary>A text as the engine shows it: a key (ADR-496) as its line in the language shown, any other text as it is.</summary>
+    private static string Translated(string text) => text.Length == 0 ? text : TranslationServer.Translate(text).ToString();
 
     private List<BaseButton> VisibleButtons()
     {

@@ -1,0 +1,47 @@
+// Trees, bushes and ground clutter that bend in the wind (ADR-489): the plain material of a model (its colour, texture, vertex colours,
+// roughness, metalness and alpha cut-out) with its top swaying. The sway grows with the square of the height in the model, each piece in its
+// own phase (from where it stands), in slow gusts; `wind_strength` (a global the atmosphere sets, 0 with the atmosphere off) scales it.
+shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque;
+
+global uniform float wind_strength;
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform bool use_vertex_colour = false;
+uniform float roughness = 0.9;
+uniform float metallic = 0.0;
+uniform float alpha_scissor = 0.0; // 0: opaque
+uniform vec3 uv_scale = vec3(1.0, 1.0, 1.0);
+uniform vec3 uv_offset = vec3(0.0);
+
+// The height in the mesh where the sway starts and how tall the piece is, in the mesh's own units; how far its top moves, in its heights.
+uniform float sway_base = 0.0;
+uniform float sway_height = 1.0;
+uniform float sway = 0.05;
+
+void vertex() {
+	float h = clamp((VERTEX.y - sway_base) / max(sway_height, 0.001), 0.0, 1.0);
+	vec3 place = MODEL_MATRIX[3].xyz;
+	float phase = place.x * 0.73 + place.z * 0.91;
+	float gust = 0.55 + 0.45 * sin(TIME * 0.31 + place.x * 0.05 + place.z * 0.03);
+	float bend = (sin(TIME * 1.7 + phase) * 0.7 + sin(TIME * 2.9 + phase * 1.31) * 0.3) * gust;
+	vec3 world_offset = normalize(vec3(1.0, 0.0, 0.45)) * bend * sway * h * h * wind_strength;
+	mat3 basis = mat3(MODEL_MATRIX);
+	float scale = max(length(basis[1]), 0.0001);
+	VERTEX += inverse(basis) * (world_offset * sway_height * scale);
+	UV = UV * uv_scale.xy + uv_offset.xy;
+}
+
+void fragment() {
+	vec4 colour = albedo * texture(albedo_texture, UV);
+	if (use_vertex_colour) {
+		colour *= COLOR;
+	}
+	if (alpha_scissor > 0.0 && colour.a < alpha_scissor) {
+		discard;
+	}
+	ALBEDO = colour.rgb;
+	ROUGHNESS = roughness;
+	METALLIC = metallic;
+}

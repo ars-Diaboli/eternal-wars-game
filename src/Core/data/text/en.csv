@@ -1,0 +1,224 @@
+key,other
+# The English lines shown to the player (ADR-496). A key is lower-case words joined by dots; {name} is an argument. A line that counts
+# something adds the plural forms its language needs as columns (zero, one, two, few, many; "other" is always there). Keep a key's arguments
+# the same in every language. LocalisationTests checks that every key the code names is here.
+language.name,English
+language.label,Language
+language.tip,"The language of the screens; lines already shown change when their screen is opened again"
+#
+# The main menu (ADR-101, ADR-163)
+menu.title,Eternal Wars
+menu.continue,Continue
+menu.continue.none,No saved game yet.
+menu.continue.newest,Load the newest save: {save}
+menu.new-game,New game
+menu.load,Load
+menu.multiplayer,Multiplayer
+menu.multiplayer.tip,"Host a game on this network, or join one"
+menu.prologue,Prologue
+menu.prologue.tip,"Learn the game on a small map, with hints; the first map of Border Watch"
+menu.campaign,Campaign
+menu.campaign.tip,"Maps played one after another, heroes carried from one to the next"
+menu.watch,Watch a replay
+menu.watch.tip,"Play back a saved replay or a save, on the map and in battles"
+menu.leaderboard,Leaderboard
+menu.quit,Quit
+#
+# The game menu (F10): tabs and the save list (ADR-058)
+game-menu.tab.saves,Save and load
+game-menu.tab.settings,Settings
+game-menu.tab.sound,Sound
+game-menu.tab.layout,Layout
+game-menu.save-name,Name of the save
+game-menu.save,Save
+game-menu.load,Load
+game-menu.delete,Delete
+game-menu.close,Close (Esc)
+game-menu.main-menu,Main menu
+game-menu.main-menu.tip,"Leave the game; the autosave keeps the start of this turn"
+game-menu.name-the-save,Give the save a name.
+game-menu.deleted,Deleted.
+game-menu.delete-failed,Could not delete: {reason}
+#
+# The game menu: settings (ADR-090, ADR-154, ADR-186, ADR-421, ADR-425, ADR-488, ADR-496)
+settings.auto-combat,Auto combat for {player} against the computer and neutrals:
+settings.auto-combat.off,Off
+settings.auto-combat.ask,Ask before each battle
+settings.auto-combat.always,Always
+settings.speed,Speed (kept on this computer)
+settings.speed.own,Your heroes
+settings.speed.computer,Computer heroes
+settings.speed.battle,Battle animations
+settings.speed.slow,Slow
+settings.speed.normal,Normal
+settings.speed.fast,Fast
+settings.speed.instant,Instant
+settings.speed.hidden,Don't show
+settings.detailed-tooltips,Detailed tooltips (formulas and numbers in the right-click windows)
+settings.hints,Hints (the prologue's lessons and other maps' tips)
+settings.fog,Fog of war
+settings.fog.dark,Dark (starry void)
+settings.fog.clouds,Clouds
+settings.grid,Show the tile grid on the map
+settings.clutter,"Ground clutter (grass, pebbles, flowers on the map)"
+settings.atmosphere,"Atmosphere (mist, cloud shadows, wind, birds, fireflies, the day's light)"
+settings.atmosphere.tip,"Ambient occlusion, the valley mist, cloud shadows, the colour grade, the wind in the trees, birds and fireflies; off draws the map plainly"
+settings.window,Window mode
+settings.window.windowed,Windowed
+settings.window.fullscreen,Fullscreen
+settings.window.tip,Alt+Enter switches it too
+settings.icons,Icons
+settings.icons.tip,"The action buttons, hero stats and marks; resources, skills, spells and artifacts are always coloured, plain buttons always aluminium. Screens already open change when they are opened again"
+settings.cursors,Cursors
+settings.cursors.tip,The mouse cursors on the map and in battle
+settings.style.aluminium,Aluminium
+settings.style.coloured,Coloured
+#
+# The game menu: sound (ADR-486)
+sound.heading,How loud the game plays (kept on this computer)
+sound.master,All sound
+sound.music,Music
+sound.effects,Effects (the map and battles)
+sound.ambience,"Ambience (wind, birds, waves)"
+sound.interface,Buttons and screens
+sound.mute,Mute all sound
+#
+# The game menu: layout (ADR-118, ADR-156, ADR-309)
+layout.heading,Where the screens put their parts (kept on this computer)
+layout.initiative-bar,Initiative bar (battle)
+layout.initiative-bar.top,Top
+layout.initiative-bar.bottom,Bottom
+layout.adventure-map,Adventure map
+layout.adventure-map.normal,Minimap on the right
+layout.adventure-map.mirrored,Mirrored: minimap on the left
+layout.adventure-map.tip,"The adventure map's parts, or the same with left and right swapped"
+layout.ui-scale,UI scale
+layout.ui-scale.tip,"The size of the game's buttons, panels and text"
+layout.panel-opacity,Panel opacity
+layout.panel-opacity.tip,How much of the map the adventure map's panels hide; their rims stay
+layout.default,Default layout
+#
+# The end of the game (ADR-057, ADR-101, ADR-490, ADR-491)
+result.victory,Victory
+result.defeat,Defeat
+result.draw,Draw
+result.game-over,Game over
+result.winners,Winners: {names}
+result.day,Day {day} ({date})
+result.day.tournament,"Day {day} ({date}), after {length} of building up"
+result.tournament-unranked,Tournaments are not ranked.
+result.arena-unranked,Arena maps are not ranked.
+result.host-may-restart,{unranked} The host may start the game again.
+result.campaign-won,The campaign is won.
+result.campaign-next,Next: {map}.
+result.campaign-lost,"Try the map again, or leave the campaign."
+result.unranked,This map is not ranked.
+result.score,"{player}: {score} points, rank {title} (day {day}, {difficulty}{timer})"
+result.score.timer,", turn timer {minutes} min"
+result.ranking-name,Name for the ranking:
+result.enter-ranking,Enter the ranking
+result.not-ranked,The score did not make the ranking.
+result.default-name,Player
+result.replay-name,Name of the replay
+result.save-replay,Save replay
+result.play-again,Play again
+result.campaign-finish,Finish the campaign
+result.campaign-next-map,Next map
+result.campaign-retry,Try again
+result.look-at-map,Look at the map
+result.main-menu,Main menu
+result.tab.statistics,Statistics
+result.tab.achievements,Achievements ({count})
+#
+# The game's statistics table (ADR-490): a short heading and its tooltip
+statistics.won,Won
+statistics.won.tip,Battles won
+statistics.lost,Lost
+statistics.lost.tip,Battles lost
+statistics.killed,Killed
+statistics.killed.tip,Enemy creatures killed in battle
+statistics.fallen,Fallen
+statistics.fallen.tip,Own creatures killed in battle
+statistics.towns,Towns
+statistics.towns.tip,Towns taken
+statistics.flagged,Flagged
+statistics.flagged.tip,"Mines, dwellings and other places flagged"
+statistics.artifacts,Artifacts
+statistics.artifacts.tip,Artifacts found
+statistics.spells,Spells
+statistics.spells.tip,Spells cast
+statistics.built,Built
+statistics.built.tip,Buildings built
+statistics.best-army,Best army
+statistics.best-army.tip,The strongest army held at once (fight value)
+#
+# The summary's graphs (ADR-490)
+chronicle.army,Army strength
+chronicle.gold,Gold
+chronicle.territory,Territory
+#
+# The leaderboard (ADR-101, ADR-491)
+leaderboard.title,Leaderboard
+leaderboard.back,Back (Esc)
+leaderboard.achievements,Achievements ({earned}/{all})
+leaderboard.statistics,Statistics
+leaderboard.days,day {days}
+lifetime.games-played,Games finished
+lifetime.games-won,Won
+lifetime.games-lost,Lost
+lifetime.fastest-win,Fastest victory
+lifetime.days-played,Days played
+lifetime.battles-won,Battles won
+lifetime.battles-lost,Battles lost
+lifetime.creatures-killed,Creatures killed
+lifetime.creatures-lost,Creatures fallen
+lifetime.towns-captured,Towns taken
+lifetime.artifacts-found,Artifacts found
+lifetime.spells-cast,Spells cast
+lifetime.buildings-built,Buildings built
+lifetime.highest-hero-level,Highest hero level
+lifetime.strongest-army,Strongest army
+lifetime.grails-found,Grails found
+#
+# The achievements (ADR-491): achievement.<id>.name and .description for each
+achievement.earned,{name}  ({day})
+achievement.victor.name,Victor
+achievement.victor.description,Win a game.
+achievement.conqueror.name,Conqueror
+achievement.conqueror.description,Win a game on Hard or harder.
+achievement.master-strategist.name,Master Strategist
+achievement.master-strategist.description,Win a game on Master.
+achievement.lightning-war.name,Lightning War
+achievement.lightning-war.description,Win a game within its first month.
+achievement.flawless.name,Flawless
+achievement.flawless.description,Win a battle without losing a single creature.
+achievement.untouchable.name,Untouchable
+achievement.untouchable.description,Win ten battles without losses in one game.
+achievement.hero-slayer.name,Hero Slayer
+achievement.hero-slayer.description,Beat five enemy heroes in one game.
+achievement.town-taker.name,Town Taker
+achievement.town-taker.description,Capture five towns in one game.
+achievement.empire.name,Empire
+achievement.empire.description,Hold eight towns at once.
+achievement.land-baron.name,Land Baron
+achievement.land-baron.description,Hold thirty flagged places at once.
+achievement.tycoon.name,Tycoon
+achievement.tycoon.description,"Have 100,000 gold at the start of a week."
+achievement.warlord.name,Warlord
+achievement.warlord.description,"Command armies of 500,000 fight value at once."
+achievement.treasure-hunter.name,Treasure Hunter
+achievement.treasure-hunter.description,Find ten artifacts in one game.
+achievement.grail-seeker.name,Grail Seeker
+achievement.grail-seeker.description,Dig up the Grail.
+achievement.archmage.name,Archmage
+achievement.archmage.description,Cast fifty spells in one game.
+achievement.master-builder.name,Master Builder
+achievement.master-builder.description,Build thirty buildings in one game.
+achievement.legend.name,Legend
+achievement.legend.description,Raise a hero to level 20.
+achievement.veteran.name,Veteran
+achievement.veteran.description,Finish ten games.
+achievement.champion.name,Champion
+achievement.champion.description,Win ten games.
+achievement.reaper.name,Reaper
+achievement.reaper.description,"Slay 10,000 creatures over all your games."

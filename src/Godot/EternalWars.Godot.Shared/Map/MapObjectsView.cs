@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared.Effects;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -26,7 +27,9 @@ namespace EternalWars.Godot.Shared.Map;
 /// their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429), and any other
 /// object with a model of its own (a resource pile, ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. Things a hero
 /// picks up (<see cref="IsCollectable"/>) glow a little (ADR-484): their models' batches carry a warm rim as their material overlay, and a soft
-/// round light lies on the ground under each (<c>shaders/pickup_glow.gdshader</c>). A caption shows within
+/// round light lies on the ground under each (<c>shaders/pickup_glow.gdshader</c>), a few golden sparkles rising over it (ADR-487). A town's
+/// chimneys smoke (ADR-487); an owned object's flag is a banner on a pole flapping in the wind (<c>shaders/banner.gdshader</c>, ADR-489). A
+/// caption shows within
 /// <see cref="CaptionRange"/> of the camera, and on the object under the pointer (<see cref="MapViewContext.Pointed"/>) from any distance.
 /// </remarks>
 public partial class MapObjectsView : Node3D
@@ -47,6 +50,16 @@ public partial class MapObjectsView : Node3D
 
     /// <summary>The key of the halos' batches (no model's mesh or box size).</summary>
     private static readonly object HaloLook = new();
+
+    /// <summary>The key of the banners' batches.</summary>
+    private static readonly object BannerLook = new();
+
+    private const string BannerShaderPath = "res://shared/shaders/banner.gdshader";
+
+    /// <summary>The colour of a banner's pole.</summary>
+    private static readonly Color PoleColour = new(0.36f, 0.3f, 0.24f);
+
+    private Mesh? _banner;
 
     private ShaderMaterial? _glow;
     private Mesh? _halo;
@@ -278,6 +291,9 @@ public partial class MapObjectsView : Node3D
                 var ground = MapSpace.ToGround(map, tile);
                 var lift = MapSpace.GroundNormal(map, tile) * 0.03f;
                 cells.Add(Batch(HaloLook, Halo, ground).Add(new Transform3D(MapSpace.OnSlope(map, tile), ground + lift), Colors.White));
+                var sparkles = Vfx.Sparkles();
+                sparkles.Position = ground + new Vector3(0, 0.35f, 0);
+                Root().AddChild(sparkles);
             }
         }
 
@@ -309,7 +325,22 @@ public partial class MapObjectsView : Node3D
         var top = MapSpace.ToGround(map, known.Position) + new Vector3((known.Footprint.Width - 1) / 2f, 0.9f, 0);
         if (known.Definition.Kind is MapObjectKind.Mine or MapObjectKind.Town or MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
         {
-            Cell(new Vector3(0.3f, 0.3f, 0.05f), top, known.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral);
+            // The owner's banner on its pole (ADR-489), flapping; the cloth runs from the pole along +X.
+            var colour = known.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral;
+            Cell(new Vector3(0.03f, 0.55f, 0.03f), top + new Vector3(-0.16f, -0.12f, 0), PoleColour);
+            cells.Add(Batch(BannerLook, Banner, top).Add(new Transform3D(Basis.Identity, top + new Vector3(0, 0.04f, 0)), colour));
+        }
+
+        if (known.Definition.Kind == MapObjectKind.Town)
+        {
+            // Smoke from its chimneys (ADR-487), over the middle of its footprint.
+            var middle = MapSpace.ToGround(map, known.Position) + new Vector3((known.Footprint.Width - 1) / 2f, 0, (known.Footprint.Height - 1) / 2f);
+            foreach (var chimney in new[] { new Vector3(-0.55f, 1.25f, -0.35f), new Vector3(0.6f, 1.05f, 0.1f) })
+            {
+                var smoke = Vfx.Smoke();
+                smoke.Position = middle + chimney;
+                Root().AddChild(smoke);
+            }
         }
 
         _cells[known.Id] = cells;
@@ -508,6 +539,18 @@ public partial class MapObjectsView : Node3D
     /// </summary>
     public static bool IsCollectable(MapObjectKind kind) =>
         kind is MapObjectKind.ResourcePile or MapObjectKind.TreasureChest or MapObjectKind.Artifact or MapObjectKind.Loot or MapObjectKind.PandorasBox;
+
+    /// <summary>A banner's cloth: a strip from the pole along +X, finely cut along its length so it can ripple; made once.</summary>
+    private Mesh Banner()
+    {
+        if (_banner is null)
+        {
+            var material = new ShaderMaterial { Shader = GD.Load<Shader>(BannerShaderPath) };
+            _banner = new QuadMesh { Size = new Vector2(0.32f, 0.2f), SubdivideWidth = 8, CenterOffset = new Vector3(0, 0, 0), Material = material };
+        }
+
+        return _banner;
+    }
 
     /// <summary>The rim on a pickup's model, made once.</summary>
     private ShaderMaterial Glow()

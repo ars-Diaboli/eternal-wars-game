@@ -1,11 +1,15 @@
 using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Records;
+using EternalWars.Core.Domain.Achievements;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Network;
 using EternalWars.Godot.Shared;
+using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Hud;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Game;
@@ -26,7 +30,8 @@ internal sealed class SessionComposer(
     SaveComposer saves,
     NetworkComposer network,
     ReplayComposer replays,
-    CampaignComposer campaigns)
+    CampaignComposer campaigns,
+    AudioComposer audio)
 {
     public void StartGame(GameState state)
     {
@@ -69,6 +74,7 @@ internal sealed class SessionComposer(
         hud.BuildHud();
         network.BuildChat();
         battle.Build(director);
+        parts.Battle.CameraEnvironment = AtmosphereView.BattleEnvironment(parts.Interface.Atmosphere); // the spells' bloom (ADR-488)
         town.Build(sun);
         if (playing)
         {
@@ -92,6 +98,8 @@ internal sealed class SessionComposer(
         FollowSimultaneousDays(game, session);
         FollowTurns(game, session, director, playing);
         world.Follow();
+        audio.Follow(); // the game's sounds and music (ADR-486)
+        WarmUpShaders(game, sun);
 
         if (resume)
         {
@@ -302,6 +310,68 @@ internal sealed class SessionComposer(
         {
             parts.Result.Campaign = campaigns.CampaignResultOf(parts.Session.State);
             parts.Result.ShowOutcome(parts.Session.State, outcome);
+            if (parts.Playing)
+            {
+                parts.Result.ShowAchievements(CountTheGame(parts.Session.State, parts.Result.PlaysHere, parts.RecordsPath));
+            }
+        }
+    }
+
+    /// <summary>
+    /// The shader warm-up (ADR-494): once the world's views have built their pieces, every way the world, the battle scene and the effects are
+    /// drawn is drawn once out of sight, so the first sight of water, a glow or a spell does not stutter. <c>--no-warmup</c> skips it,
+    /// <c>--pipelines</c> logs it and every pipeline compiled while drawing after it.
+    /// </summary>
+    private void WarmUpShaders(Node game, DirectionalLight3D sun)
+    {
+        if (LaunchArguments.Pipelines)
+        {
+            game.AddChild(new PipelineWatch { Name = "PipelineWatch" });
+        }
+
+        if (LaunchArguments.NoWarmup)
+        {
+            return;
+        }
+
+        var warmup = ShaderWarmup.Start(game, [game], sun, parts.Atmosphere.Environment, ShaderWarmup.Effects);
+        if (LaunchArguments.Pipelines)
+        {
+            warmup.Finished += (copies, compiled) => GD.Print($"pipelines: the warm-up drew {copies} copies; compiled {compiled}");
+        }
+    }
+
+    /// <summary>
+    /// Counts a finished game into the person's lifetime statistics and achievements (ADR-491) in the records file at <paramref name="path"/>
+    /// (<see cref="GameParts.RecordsPath"/>), once per game (a
+    /// reload of the ended game counts nothing new), and returns the achievements it earned. The person is the human at this computer who won,
+    /// else the first one; a game with none counts nothing.
+    /// </summary>
+    private static IReadOnlyList<Achievement> CountTheGame(GameState state, Func<PlayerId, bool>? playsHere, string path)
+    {
+        var here = state.Players.Where(p => p.IsHuman && (playsHere?.Invoke(p.Id) ?? true)).ToList();
+        if ((here.FirstOrDefault(p => state.Outcome?.Won(p.Id) == true) ?? here.FirstOrDefault()) is not { } person)
+        {
+            return [];
+        }
+
+        try
+        {
+            var key = $"{state.Options.Seed}|{state.Map.Name}|{person.Id.Value}";
+            var records = ProfileRecordsFile.Load(path);
+            if (records.HasCounted(key))
+            {
+                return [];
+            }
+
+            var (counted, earned) = records.With(FinishedGame.Of(state, person.Id), key, DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+            ProfileRecordsFile.Save(path, counted);
+            return earned;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            GD.PushWarning($"The records could not be kept: {e.Message}");
+            return [];
         }
     }
 

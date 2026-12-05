@@ -367,4 +367,27 @@ public class SettingsFileTests
         Assert.Equal(AnimationSpeed.Fast, new SpeedSettings(OwnHeroes: AnimationSpeed.Fast).ForHeroOf(human: true));
         Assert.Equal(AnimationSpeed.Normal, new SpeedSettings(OwnHeroes: AnimationSpeed.Fast).ForHeroOf(human: false));
     }
+
+    [Fact]
+    public void TheAudioSettings_AreKeptInTheirOwnSection_TheDefaultsWhenTheFileHasNone_AndTheVolumesWithin0To100()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);
+        var audio = new AudioSettings(MasterPercent: 50, MusicPercent: 0, Muted: true);
+        try
+        {
+            SettingsFile.Save(path, SpeedSettings.Default, new InterfaceSettings(Atmosphere: false), audio: audio);
+
+            Assert.Equal(audio, SettingsFile.LoadAudio(path));
+            Assert.False(SettingsFile.LoadInterface(path).Atmosphere);
+            Assert.Equal(AudioSettings.Default, SettingsFile.ReadAudio("{\"speed\": {}}"));
+            Assert.True(SettingsFile.ReadInterface("{}").Atmosphere);
+            Assert.Equal(100, SettingsFile.ReadAudio("{\"audio\": {\"masterPercent\": 250}}").MasterPercent);
+            Assert.Equal(-80f, AudioSettings.Decibels(0f));
+            Assert.Equal(0f, AudioSettings.Decibels(1f), 3);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+    }
 }

@@ -3,10 +3,12 @@ using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -15,8 +17,9 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// Placeholder hero: a rider in its owner's colour (<see cref="PlaceholderFigure.Hero"/>: a warrior's helmet, lance and shield or a mage's hat
 /// and staff, and a banner). Each <see cref="HeroMoved"/> appends one step to a tween queue, so a multi-step move plays step by step, the rider
-/// turning to each step and bobbing as it walks; <see cref="HeroTeleported"/> jumps once the queue reaches it. Hidden
-/// on other levels and, through the context, when the viewer cannot see the hero.
+/// turning smoothly towards each step and bobbing as it walks; the walk speeds up over its first step and slows down over its last
+/// (<see cref="StepEasing"/>, ADR-485), and each step raises a puff of dust in the ground's colour (ADR-487). <see cref="HeroTeleported"/>
+/// jumps once the queue reaches it. Hidden on other levels and, through the context, when the viewer cannot see the hero.
 /// </summary>
 /// <remarks>
 /// With a context, a step's length follows the speed settings (ADR-090, UI-1): a human player's hero at the own-heroes speed, a computer
@@ -35,6 +38,12 @@ public partial class HeroView : Node3D
     /// <summary>Where a hero looks before it walks: towards the viewer, a little to the right (the figures face +X; −90° is south).</summary>
     private const float RestingTurn = -50f;
 
+    /// <summary>The longest a turn towards the next step takes, in seconds (a step shorter than twice this turns in half of it).</summary>
+    private const float TurnSeconds = 0.14f;
+
+    /// <summary>How far the rider leans into its walk as it speeds up or slows down, in degrees.</summary>
+    private const float LeanDegrees = 6f;
+
     private readonly MeshInstance3D _ring = new() { Visible = false };
     private Node3D _body = null!;
     private Hero _hero = null!;
@@ -49,6 +58,12 @@ public partial class HeroView : Node3D
 
     /// <summary>Where the hero will be once the queue has played.</summary>
     private MapPosition _queuedPosition;
+
+    /// <summary>Whether the last step queued walks (the next one carries on the walk rather than starting it).</summary>
+    private bool _walking;
+
+    /// <summary>Walking steps queued that have not started yet: the one starting when none is left after it ends the walk.</summary>
+    private int _stepsAhead;
 
     public bool Selected
     {
@@ -167,6 +182,8 @@ public partial class HeroView : Node3D
         {
             _queue = CreateTween();
             _queueEnd = now;
+            _walking = false; // the queue had played out: this step starts a walk
+            _stepsAhead = 0;
         }
 
         var earliest = Math.Max(now, _queueEnd);
@@ -187,21 +204,35 @@ public partial class HeroView : Node3D
         if (seconds > 0)
         {
             var step = MapSpace.ToWorld(to) - MapSpace.ToWorld(from);
-            if (step.LengthSquared() > 0.0001f)
+            var turned = step.LengthSquared() > 0.0001f;
+            var turn = turned ? Mathf.RadToDeg(Mathf.Atan2(-step.Z, step.X)) : 0f; // the figure faces +X
+            var walk = new Stride(First: !_walking);
+            _walking = true;
+            _stepsAhead++;
+            _queue.TweenCallback(Callable.From(() =>
             {
-                var turn = Mathf.RadToDeg(Mathf.Atan2(-step.Z, step.X)); // the figure faces +X
-                _queue.TweenCallback(Callable.From(() => _body.RotationDegrees = new Vector3(0, turn, 0)));
-            }
+                _stepsAhead = Math.Max(0, _stepsAhead - 1);
+                walk.Last = _stepsAhead == 0; // nothing queued after it: the walk ends here
+                walk.TurnFrom = _body.RotationDegrees.Y;
+                walk.TurnTo = turned ? turn : walk.TurnFrom;
+                Puff(from);
+            }));
 
-            // Along the ground, sampled every frame, so the hero walks over a slope rather than through it.
-            _queue.TweenMethod(Callable.From<float>(t => Position = Between(from, to, t)), 0f, 1f, seconds);
-            _queue.Parallel().TweenProperty(_body, TweenPaths.PositionY, BodyHeight + HopHeight, seconds / 2)
-                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
-            _queue.Parallel().TweenProperty(_body, TweenPaths.PositionY, BodyHeight, seconds / 2).SetDelay(seconds / 2)
-                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
+            // Along the ground, sampled every frame, so the hero walks over a slope rather than through it; eased at the walk's ends, turning
+            // towards the step over its start, bobbing once a step and leaning into a change of pace.
+            var turning = Math.Min(TurnSeconds, seconds / 2) / seconds;
+            _queue.TweenMethod(Callable.From<float>(t =>
+            {
+                Position = Between(from, to, StepEasing.Along(t, walk.First, walk.Last));
+                var lean = walk.First && !walk.Last ? 1f - t : !walk.First && walk.Last ? -t : 0f;
+                _body.Position = new Vector3(0, BodyHeight + (HopHeight * StepEasing.Bob(t)), 0);
+                _body.RotationDegrees = new Vector3(0, StepEasing.Turn(walk.TurnFrom, walk.TurnTo, StepEasing.Smooth(t / turning)), lean * -LeanDegrees);
+            }), 0f, 1f, seconds);
+            _queue.TweenCallback(Callable.From(() => _body.RotationDegrees = new Vector3(0, walk.TurnTo, 0)));
         }
         else
         {
+            _walking = false;
             _queue.TweenCallback(Callable.From(() => Position = OnGround(to)));
         }
 
@@ -212,10 +243,34 @@ public partial class HeroView : Node3D
         }));
     }
 
+    /// <summary>A puff of dust under the hero where a step starts, when it is seen (ADR-487).</summary>
+    private void Puff(MapPosition at)
+    {
+        if (!Visible || _context is null || !IsInsideTree())
+        {
+            return;
+        }
+
+        var ground = Palette.ForTerrain(_context.State.Map.GetTerrain(at));
+        Vfx.Play(this, Vfx.Dust(ground), GlobalTransform * (OnGround(at) - Position) + (Vector3.Up * 0.03f));
+    }
+
     private void UpdateVisibility() =>
         Visible = _context is null || (_shownPosition.Level == _context.Level && _context.CanSee(_hero) && _context.Shows(MapLayer.Heroes));
 
     private Vector3 OnGround(MapPosition position) => MapSpace.ToGround(_context!.State.Map, position);
+
+    /// <summary>One walking step's place in its walk: whether it starts it, ends it, and how the rider turns over it.</summary>
+    private sealed class Stride(bool First)
+    {
+        public bool First { get; } = First;
+
+        public bool Last { get; set; }
+
+        public float TurnFrom { get; set; }
+
+        public float TurnTo { get; set; }
+    }
 
     /// <summary>The ground a fraction <paramref name="t"/> of the way along a step (a step never changes level).</summary>
     private Vector3 Between(MapPosition from, MapPosition to, float t)

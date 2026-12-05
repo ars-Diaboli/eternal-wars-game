@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Cameras;
+using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -67,6 +68,19 @@ public partial class BattleView3D : Node3D
 
     /// <summary>The scene was built for a new battle (the app hides the adventure map and shows the battle HUD).</summary>
     public event Action? Opened;
+
+    /// <summary>The environment the battle's camera draws through (ADR-488: the bloom, the ambient occlusion); none: the world's.</summary>
+    public global::Godot.Environment? CameraEnvironment
+    {
+        get => _camera.Environment;
+        set => _camera.Environment = value;
+    }
+
+    /// <summary>
+    /// A battle event's step began to play, as it is seen (its animation's start, or its end state when it has none): the app's sounds hang on it
+    /// (ADR-486), the spells' effects too (ADR-487). Not raised in quick combat or at instant speed.
+    /// </summary>
+    public event Action<IEvent>? Played;
 
     /// <summary>The animation caught up with the core state.</summary>
     public event Action? Idle;
@@ -453,14 +467,92 @@ public partial class BattleView3D : Node3D
     /// </summary>
     private void Step(Action<Tween>? animate, Action apply)
     {
+        var played = _current;
+        _current = null; // an event's first step carries it
         if (!IsOpen)
         {
             return;
         }
 
         _instant |= !Watching && _session.State.Battle?.AutoResolve == true;
+        if (played is not null && !_instant && _queue.Speed != AnimationSpeed.Instant)
+        {
+            if (animate is null)
+            {
+                var then = apply;
+                apply = () =>
+                {
+                    Play(played);
+                    then();
+                };
+            }
+            else
+            {
+                var then = animate;
+                animate = t =>
+                {
+                    t.TweenCallback(Callable.From(() => Play(played)));
+                    then(t);
+                };
+            }
+        }
+
         _queue.Play(animate, apply, _instant);
     }
+
+    /// <summary>The event whose handler runs now (its first step raises <see cref="Played"/> as it plays).</summary>
+    private IEvent? _current;
+
+    /// <summary>An event's step plays: its spell's effect (ADR-487), and word to the app (its sound, ADR-486).</summary>
+    private void Play(IEvent e)
+    {
+        SpellEffects(e);
+        Played?.Invoke(e);
+    }
+
+    /// <summary>
+    /// The spells' effects (ADR-487): a burst in the spell's element's colour where a spell strikes, a rising light round a stack it blesses or
+    /// curses, a green one round a stack healed.
+    /// </summary>
+    private void SpellEffects(IEvent e)
+    {
+        switch (e)
+        {
+            case BattleSpellCast { Target: { } unit } cast:
+                Effect(unit, Vfx.Burst(SpellColour(cast.Spell)));
+                break;
+            case BattleSpellCast { Cell: { } cell } cast:
+                Vfx.Play(_field, Vfx.Burst(SpellColour(cast.Spell), radius: 1.2f), BattleSpace.Center(new CellRect(cell.X, cell.Y, 1, 1)) + (Vector3.Up * 0.4f));
+                break;
+            case BattleUnitSpellDamaged damaged:
+                Effect(damaged.Unit, Vfx.Burst(SpellColour(damaged.Spell)));
+                break;
+            case BattleSpellApplied applied:
+                Effect(applied.Unit, Vfx.Aura(SpellColour(applied.Spell)));
+                break;
+            case BattleUnitHealed healed:
+                Effect(healed.Unit, Vfx.Aura(new Color(0.45f, 1f, 0.5f)));
+                break;
+            case BattleUnitRevived or BattleUnitReborn:
+                Effect(e is BattleUnitRevived r ? r.Unit : ((BattleUnitReborn)e).Unit, Vfx.Aura(new Color(1f, 0.95f, 0.6f)));
+                break;
+        }
+    }
+
+    private void Effect(int unit, GpuParticles3D effect)
+    {
+        if (_stage.Planned.TryGetValue(unit, out var rect))
+        {
+            Vfx.Play(_field, effect, BattleSpace.Center(rect) + (Vector3.Up * 0.5f));
+        }
+        else
+        {
+            effect.Free();
+        }
+    }
+
+    private Color SpellColour(EternalWars.Core.Domain.Common.SpellId spell) =>
+        _session.State.Spells.TryGet(spell, out var definition) ? Vfx.ElementColour(definition.Element) : Vfx.ElementColour(EternalWars.Core.Domain.Magic.SpellElement.All);
 
     /// <summary>An event that only adds its log line: a step without animation that narrates it.</summary>
     private void Tell<T>(IEventSubscriber events)
@@ -477,7 +569,9 @@ public partial class BattleView3D : Node3D
         {
             if (_session.State.SlotPlayer == _slot)
             {
+                _current = e;
                 handler(e);
+                _current = null;
             }
         });
 

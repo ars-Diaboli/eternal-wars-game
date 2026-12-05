@@ -75,6 +75,7 @@ internal sealed class SetupComposer(
         var ranking = RankingFile.Load(Path.Combine(ProjectSettings.GlobalizePath("user://"), RankingFile.FileName));
         var none = new HashSet<int>();
         board.Bind([SaveComposer.RankingViewOf(RankingTable.Maps, ranking.Maps, none), SaveComposer.RankingViewOf(RankingTable.RandomMaps, ranking.RandomMaps, none)]);
+        board.BindRecords(ProfileRecordsFile.Load(parts.RecordsPath)); // ADR-491
         board.BackRequested += ShowMainMenu;
     }
 }
