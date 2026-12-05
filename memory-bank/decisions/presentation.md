@@ -2776,10 +2776,12 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
 - **Tavern window** (owner): the heroes for hire are large portraits (128 px) with only the name under them, two to a row; a click picks
   one, rimmed in the player's colour as in the hero list, and the window keeps the pick while it is built again. Beside them the picked
   hero's sheet, in two columns: name, crest, class and faction, the primary stats, the specialty and each skill with its icon and what it
-  does; the preferred creature, the army it brings (or a returning hero's level and army), and one Hire. The cards' text and the gold
-  balance (the resources' bar shows it) are gone; the Thieves' Guild and the rumour stay.
+  does; the preferred creature and the army it brings (or a returning hero's level and army); its name in gold. Hire, for the picked
+  hero, stands under the portraits at the sheet's foot; the Thieves' Guild and the rumour share the line above. The cards' text and the
+  gold balance (the resources' bar shows it) are gone.
 - **Hero screen** (owner): Loose and Tight are radio buttons, on the right of the army's header just before the action strip; the war
-  machines' column stands as far from the figure as the misc column; the close button sits at the very end of the resources' bar.
+  machines' column stands as far from the figure as the misc column; the close button sits at the very end of the resources' bar. The
+  name, in the tavern's gold, and under it the level and class, start at the same edge beside the crest.
 
 ### ADR-482: Roads as smooth curves: round turns, a slight twist on straight stretches (owner, ADR-428, 2026-12-05)
 **Status**: implemented (2026-12-05). Drawing only: no rule, save or LAN change; no new pictures.

@@ -11,9 +11,9 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.TownScreen;
 
 /// <summary>
-/// The tavern window's offers (ADR-060, ADR-081, ADR-296, ADR-481): the heroes for hire as large portraits, one picked, and beside them the picked
-/// hero's sheet: its name, the faction's crest before its class and faction (ADR-433), primary stats, specialty, skills with what each does, the
-/// preferred creature, the troops it brings or, for a returning hero, its level and army, and Hire.
+/// The tavern window's offers (ADR-060, ADR-081, ADR-296, ADR-481): the heroes for hire as large portraits, one picked, with Hire for the picked
+/// hero under them, and beside them its sheet: its name, the faction's crest before its class and faction (ADR-433), primary stats, specialty,
+/// skills with what each does, the preferred creature, and the troops it brings or, for a returning hero, its level and army.
 /// </summary>
 internal static class TavernCard
 {
@@ -43,10 +43,18 @@ internal static class TavernCard
         var player = state.CurrentPlayer.Id;
         var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddThemeConstantOverride("separation", UiSpacing.Section);
-        var grid = new GridContainer { Columns = 2, SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
+        // The portraits, and under them, at the sheet's foot, Hire for the picked one.
+        var left = new VBoxContainer();
+        left.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        row.AddChild(left);
+        var grid = new GridContainer { Columns = 2 };
         grid.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
         grid.AddThemeConstantOverride("v_separation", UiSpacing.Gap);
-        row.AddChild(grid);
+        left.AddChild(grid);
+        left.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = UiSizes.Height(UiSpacing.Section) });
+        var hiring = new VBoxContainer();
+        hiring.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        left.AddChild(hiring);
         var sheet = new PanelContainer { ThemeTypeVariation = UiTheme.TilePanel, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddChild(sheet);
 
@@ -72,28 +80,28 @@ internal static class TavernCard
             portrait.Pressed += () =>
             {
                 pick(offer.Id);
-                Fill(sheet, session, town, offer, status);
+                Fill(sheet, hiring, session, town, offer, status);
             };
             grid.AddChild(portrait);
         }
 
-        Fill(sheet, session, town, shown, status);
+        Fill(sheet, hiring, session, town, shown, status);
         return row;
     }
 
-    /// <summary>Puts <paramref name="offer"/>'s sheet in <paramref name="sheet"/>, in place of the one it showed.</summary>
-    private static void Fill(PanelContainer sheet, GameSession session, Town town, HeroDefinition offer, Action<string> status)
+    /// <summary>Puts <paramref name="offer"/>'s sheet in <paramref name="sheet"/> and its Hire in <paramref name="hiring"/>, in place of what they showed.</summary>
+    private static void Fill(PanelContainer sheet, VBoxContainer hiring, GameSession session, Town town, HeroDefinition offer, Action<string> status)
     {
-        foreach (var child in sheet.GetChildren())
+        foreach (var child in sheet.GetChildren().Concat(hiring.GetChildren()))
         {
-            sheet.RemoveChild(child);
+            child.GetParent().RemoveChild(child);
             child.QueueFree();
         }
 
         var state = session.State;
         var player = state.CurrentPlayer.Id;
         var returning = TavernRules.Returning(state, player, offer.Id);
-        // Two columns, so the sheet fits the window: who the hero is and what it knows; what it fights with, and Hire.
+        // Two columns, so the sheet fits the window: who the hero is and what it knows; what it fights with.
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Section * 2);
         sheet.AddChild(columns);
@@ -101,7 +109,7 @@ internal static class TavernCard
 
         var name = new Label { Text = offer.Name };
         name.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
-        name.AddThemeColorOverride("font_color", new Color(1f, 0.9f, 0.6f));
+        name.AddThemeColorOverride("font_color", UiTheme.TextHeroName);
         box.AddChild(name);
         box.AddChild(Heraldry.Titled(offer.Town, $"{offer.Class}, {offer.Town}{(offer.Town == town.TownType ? " (native)" : "")}"));
         if (returning is not null)
@@ -167,8 +175,7 @@ internal static class TavernCard
                 Text = "Hire",
                 Disabled = refusal is not null,
                 TooltipText = refusal ?? $"{offer.Name} appears at the town's entrance.",
-                SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin,
-                CustomMinimumSize = UiSizes.Width(200),
+                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             }
             .WithCost(TavernRules.HeroCost, treasury: state.CurrentPlayer.Resources)
             .WithInfo(detailed => InfoSheets.TavernHero(session.State, player, town, offer, detailed));
@@ -177,11 +184,13 @@ internal static class TavernCard
             var result = session.Execute(new HireHeroCommand(session.State.CurrentPlayer.Id, town.Id, offer.Id));
             status(result.IsAccepted ? $"{offer.Name} joins you." : $"Refused: {result.Error}");
         };
-        box.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = UiSizes.Height(UiSpacing.Section) });
-        box.AddChild(hire);
+        hiring.AddChild(hire);
         if (refusal is not null)
         {
-            box.AddChild(Text(refusal, UiTheme.TextRefusal));
+            // As wide as the portraits above it, wrapping there.
+            var refused = new Label { Text = refusal, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(1) };
+            refused.AddThemeColorOverride("font_color", UiTheme.TextRefusal);
+            hiring.AddChild(refused);
         }
     }
 

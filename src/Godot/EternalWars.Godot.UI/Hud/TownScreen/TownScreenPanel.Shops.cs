@@ -211,7 +211,9 @@ public partial class TownScreenPanel
             return;
         }
 
+        // The guild and the week's rumour on one line above the offers (ADR-481).
         var top = new HBoxContainer();
+        top.AddThemeConstantOverride("separation", UiSpacing.Section);
         var closed = ThievesGuild.Closed(state);
         var guild = new Button
         {
@@ -221,15 +223,18 @@ public partial class TownScreenPanel
         }.WithIcon(UiIcon.ThievesGuild);
         guild.Pressed += () => ThievesGuildRequested?.Invoke();
         top.AddChild(guild);
+        if (TavernRules.Rumour(state, Player) is { } rumour)
+        {
+            var note = Note($"Rumour has it: {rumour}");
+            note.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            top.AddChild(note);
+        }
+
         body.AddChild(top);
         var offers = TavernRules.Offers(state, Player, town);
         body.AddChild(offers.Count == 0
             ? new Label { Text = "Nobody is looking for work this week." }
             : TavernCard.Offers(_session, town, offers, _tavernPick, hero => _tavernPick = hero, text => _status.Text = text));
-        if (TavernRules.Rumour(state, Player) is { } rumour)
-        {
-            body.AddChild(Note($"Rumour has it: {rumour}"));
-        }
     }
 
     // The marketplace -------------------------------------------------------------------------------------

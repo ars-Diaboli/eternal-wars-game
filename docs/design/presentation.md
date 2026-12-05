@@ -352,10 +352,10 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
   - **Mage guild**: a shelf per level, dark with what it needs until built; the spell buildings' spells framed in their school's colour;
     the visiting hero's known spells marked, those learned on this visit marked apart, those it cannot learn greyed with the reason; the
     spell book is bought here. The war lodge shows the warcries by level.
-  - **Tavern** (ADR-481): the heroes for hire as large portraits with their names, two to a row, the picked one rimmed in the player's
-    colour; beside them the picked hero's sheet: name, the faction's crest before its class (ADR-433), primary stats, specialty, each skill
-    with what it does, the preferred creature, the army it brings (a returning hero: its level and army) and Hire; the Thieves' Guild above,
-    the week's rumour under them; the tavern's strip button names the next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
+  - **Tavern** (ADR-481): the Thieves' Guild and the week's rumour on one line; under them the heroes for hire as large portraits with
+    their names, two to a row, the picked one rimmed in the player's colour, and Hire for it under them; beside them the picked hero's
+    sheet: name in gold, the faction's crest before its class (ADR-433), primary stats, specialty, each skill with what it does, the
+    preferred creature and the army it brings (a returning hero: its level and army); the tavern's strip button names the next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
     Max and Trade; the Resource Silo's income; sending to an ally when the player has one. **Blacksmith**: a card per machine with its
     stats, price and Buy, greyed with the reason without a visiting hero. **Fort**: the walls, keep, towers, gate and moat of its level,
     the next level's gain, the garrison's strength and the siege bonus of the town's buildings. **Caravan**: the dwellings in reach, the
@@ -370,8 +370,8 @@ ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/he
   close button stands at the very end of the resources' bar above it (ADR-463). Every panel is 16 px inside at the sides and 12 px at the
   top and bottom. Under 1,600 px of window width its tiles (56 px, else 72) and the portrait card are smaller.
   - **Portrait card** (left): the portrait framed in the player's colour and, under it, the preferred creature's portrait (its tooltip
-    names the creature, its upgrade and the battle bonus) and the specialty's icon; beside the portrait the crest, the name (a click: the
-    hero's information, with the map's biography when detailed), the level and class, Attack, Defense, Spell power and Knowledge as icons
+    names the creature, its upgrade and the battle bonus) and the specialty's icon; beside the portrait the crest and, beside it, the name in
+    gold (a click: the hero's information, with the map's biography when detailed) above the level and class, Attack, Defense, Spell power and Knowledge as icons
     with the values under them, then morale, luck and scouting; each tooltip lists the value's sources. Experience, mana and movement are
     icons before bars with "current/total" inside (experience out of what the next level needs). When level-ups wait, a line with Open.
     Under them the secondary skills: each group the hero has as a whole row of its three skills, icon, level pips and name, a skill not
