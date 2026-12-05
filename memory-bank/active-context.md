@@ -21,7 +21,7 @@ Detail: [roadmap.md](roadmap.md).
   as radio buttons; the doll's columns evenly spaced; the close button at the bar's end.
 - Creature portraits on one scale (ADR-479, 2026-12-04): prompts and `NEG-CREATURE` now size a creature by its `size` and let long
   weapons, tails and wings be cut; 154 portraits can be re-framed (no script yet), 26 sheets need regenerating (listed in the ADR).
-  Regenerated and framed so far (2026-12-05): Dungeon D5, D7, Stronghold T4, Dragon Utopia U2, Conflux C2, C7, Swamp Bestiary W2, W4, W5, W6, W7.
+  Regenerated and framed so far (2026-12-05): Haven H5, H6, H7, Sylvan S7, S8, S9, Necropolis N1–N11, Inferno I3, I5, I8, Dungeon D5, D7, Stronghold T4, Dragon Utopia U2, Conflux C2, C7, Swamp Bestiary W2, W4, W5, W6, W7, Neutral X1, X2.
 - Water and cliffs (ADR-478, 2026-12-04): a transparent water surface at the sea level over shallow water's bed (0.25 cell under) and deep
   beds sinking to 1.5 cells, coloured by depth, with waves, foam and the bed showing near the shore (`WaterView`, `water.gdshader`); rock
   rises as a cliff from the walkable ground at its foot, with crags, a view-only lift so one-tile walls stand up, and the cliff picture on

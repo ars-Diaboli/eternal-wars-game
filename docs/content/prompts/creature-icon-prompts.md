@@ -44,11 +44,12 @@ first words.
 - **Scale**: one scale for every portrait, so a portrait shows how big its creature is. The creature is scaled by its body, from the
   top of the head to the feet, leaving out weapons, wings, tails and plumes, to its `size` in `creatures.csv`: a Small creature's body
   338 px (two thirds of the square), a Medium one's 430 px, a Large one's 496 px (the head at the square's top edge). The feet stand
-  16 px above the bottom; the cell's middle stays the square's middle. Whatever then runs past the square's edges (a spear, a lance, a
+  16 px above the bottom; the cell's middle stays the square's middle. A sheet's base and upgrade are scaled together, by the mean of
+  their two bodies, so the upgrade stays the larger, but never so large that the larger one's head leaves the square. Whatever then runs past the square's edges (a spear, a lance, a
   tail, a wing, a dragon's hindquarters) is cut off there: a cut weapon or tail keeps the sense of size, a creature shrunk to fit it
   loses it.
 - **Framing**: the army strip and the battle timeline show a portrait cut to 2:3 (taller than wide) through the middle, which is the
-  cell: the head is always whole inside it. A man-sized or horse-sized creature shows from the head to the feet; a giant creature or a
+  cell: the head is always whole inside it, the portrait shifted sideways when a long creature's head would leave it. A man-sized or horse-sized creature shows from the head to the feet; a giant creature or a
   dragon shows its head, chest and forelegs, the rest running off the edges.
 - **Facing**: always to the right, the attacker's side; the game mirrors a portrait where it needs the other way.
 - **Telling apart**: a base creature and its upgrade share the face and build; the upgrade is larger, heavier armed, more ornate and
