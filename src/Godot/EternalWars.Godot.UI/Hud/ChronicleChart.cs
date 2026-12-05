@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Map;
 using Godot;
 
@@ -66,7 +67,7 @@ public partial class ChronicleChart : Control
 
             var x = At(day, 0).X;
             DrawLine(new Vector2(x, area.End.Y), new Vector2(x, area.End.Y + 4), UiTheme.Border, 1f);
-            var text = $"W{((day - 1) / 7) + 1}";
+            var text = Texts.Line("chronicle.week-short", ("week", ((day - 1) / 7) + 1));
             var width = font.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
             DrawString(font, new Vector2(x - (width / 2), area.End.Y + 4 + size), text, HorizontalAlignment.Left, -1, size, UiTheme.TextQuiet);
         }

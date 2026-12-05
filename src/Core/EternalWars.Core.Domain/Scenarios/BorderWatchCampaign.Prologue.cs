@@ -19,7 +19,7 @@ public static partial class BorderWatchCampaign
 {
     public const string Prologue = "Border Watch: Prologue";
 
-    /// <summary>The story's turn: the ford is crossed and the keep is in sight.</summary>
+    /// <summary>The story's turn: at the border, short of the ford, the keep in sight beyond it.</summary>
     private const string BorderCell = "the border";
 
     /// <summary>
@@ -154,7 +154,7 @@ public static partial class BorderWatchCampaign
         ]),
     ]);
 
-    /// <summary>Across the ford: the keep in sight.</summary>
+    /// <summary>Short of the ford: the bandits on it and the keep beyond it in sight.</summary>
     private static MapEventDefinition TheBorder() => new(BorderCell, MapEventKind.Hero,
     [
         new IfAction(new PlayerIsHumanCondition(),

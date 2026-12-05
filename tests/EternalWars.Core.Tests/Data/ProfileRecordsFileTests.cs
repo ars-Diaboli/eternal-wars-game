@@ -31,6 +31,31 @@ public class ProfileRecordsFileTests
     }
 
     [Fact]
+    public void ACorruptFile_IsKeptAside_AndANewerGamesFile_IsNotWrittenOver()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), $"ew-records-{Guid.NewGuid():N}");
+        var path = Path.Combine(folder, ProfileRecordsFile.FileName);
+        Directory.CreateDirectory(folder);
+        try
+        {
+            Assert.Same(ProfileRecords.Empty, ProfileRecordsFile.LoadToUpdate(path)); // none yet: start one
+
+            File.WriteAllText(path, "{ broken");
+            Assert.Same(ProfileRecords.Empty, ProfileRecordsFile.LoadToUpdate(path));
+            Assert.Equal("{ broken", File.ReadAllText(path + ".bak"));
+            Assert.False(File.Exists(path));
+
+            File.WriteAllText(path, "{\"formatVersion\": 99}");
+            Assert.Null(ProfileRecordsFile.LoadToUpdate(path));
+            Assert.True(File.Exists(path));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void AnAchievementTheGameDoesNotKnow_IsKept()
     {
         var records = ProfileRecordsFile.Read("{\"unlocked\": {\"from-a-newer-game\": \"2030-01-01\"}}");

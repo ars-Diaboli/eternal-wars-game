@@ -174,4 +174,18 @@ public class ChronicleTests
         Assert.Equal((1, 2), (army.FirstDay, army.LastDay));
         Assert.InRange(army.Y(army.Lines[0].Last), 0.1f, 1f);
     }
+
+    [Fact]
+    public void EachTurnSlotsBattle_IsKeptApart_SoABattleEndingAfterAnothersStartIsCreditedToItsOwnSides()
+    {
+        // A simultaneous day (ADR-366): Blue's battle starts, then Red's in its own turn; Blue's ends after Red's started.
+        var chronicle = new GameChronicle();
+        chronicle.Started(Blue, (Blue, null));
+        chronicle.Started(Red, (Red, null));
+        chronicle.Started(null, (Red, Blue));
+
+        Assert.Equal(Blue, chronicle.OwnerOf(EternalWars.Core.Domain.Battles.BattleSide.Attacker, Blue));
+        Assert.Equal(Red, chronicle.OwnerOf(EternalWars.Core.Domain.Battles.BattleSide.Attacker, Red));
+        Assert.Equal((Red, Blue), chronicle.BattleIn(null));
+    }
 }

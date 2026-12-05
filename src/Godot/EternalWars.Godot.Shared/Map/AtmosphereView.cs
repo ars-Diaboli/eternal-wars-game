@@ -78,6 +78,7 @@ public partial class AtmosphereView : Node3D
     /// </summary>
     public void Bind(MapViewContext context, DirectionalLight3D sun, Camera3D camera, Func<Vector3> focus, bool enabled)
     {
+        _shown = this;
         _context = context;
         _sun = sun;
         _focus = focus;
@@ -107,8 +108,17 @@ public partial class AtmosphereView : Node3D
         return environment;
     }
 
+    /// <summary>The view whose game is shown: one freed after a new game began must not reset that game's sky.</summary>
+    private static AtmosphereView? _shown;
+
     public override void _ExitTree()
     {
+        if (_shown != this)
+        {
+            return;
+        }
+
+        _shown = null;
         RenderingServer.GlobalShaderParameterSet("cloud_shadow", 0f);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, 0.6f);
     }
@@ -234,7 +244,8 @@ public partial class AtmosphereView : Node3D
 
     private ColourGrade GradeNow() => _enabled ? ColourGrade.For(Mix(_focus())) : ColourGrade.Neutral;
 
-    private TerrainMix Mix(Vector3 focus) => TerrainMix.Around(_context.State.Map, _context.Level, focus.X / MapSpace.TileSize, focus.Z / MapSpace.TileSize);
+    private TerrainMix Mix(Vector3 focus) =>
+        TerrainMix.Around(_context.State.Map, _context.Level, focus.X / MapSpace.TileSize, focus.Z / MapSpace.TileSize, known: _context.IsExplored);
 
     private void PlaceMist()
     {

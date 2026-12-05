@@ -176,6 +176,7 @@
 | [488](#adr-488-the-maps-atmosphere-ambient-occlusion-valley-mist-a-colour-grade-by-the-ground-bloom-for-glows-cloud-shadows-an-atmosphere-setting-owner-2026-12-05) | The map's atmosphere: ambient occlusion, valley mist, a colour grade by the ground, bloom for glows, cloud shadows; an Atmosphere setting (owner, 2026-12-05) | implemented |
 | [489](#adr-489-a-living-world-and-the-weeks-light-wind-sway-lapping-water-circling-birds-flapping-banners-dawn-on-day-1-dusk-on-day-7-owner-2026-12-05) | A living world and the week's light: wind sway, lapping water, circling birds, flapping banners; dawn on day 1, dusk on day 7 (owner, 2026-12-05) | implemented |
 | [492](#adr-492-placeholder-looks-for-the-map-objects-without-art-walled-towns-by-faction-mines-buildings-and-scenery-of-simple-shapes-owner-adr-254-2026-12-05) | Placeholder looks for the map objects without art: walled towns by faction, mines, buildings and scenery of simple shapes (owner, ADR-254, 2026-12-05) | implemented |
+| [493](#adr-493-the-spell-book-as-an-open-book-tooled-leather-and-parchment-category-tabs-eight-chapter-bookmarks-ranks-on-a-badge-the-mage-guild-keeps-its-look-owner-adr-210-adr-314-adr-407-2026-12-05) | The spell book as an open book: tooled leather and parchment, category tabs, eight chapter bookmarks, ranks on a badge; the mage guild keeps its look (owner, ADR-210, ADR-314, ADR-407, 2026-12-05) | implemented |
 | [494](#adr-494-shader-warm-up-one-hidden-copy-of-every-way-the-world-is-drawn-a-few-frames-after-it-is-built-so-no-pipeline-compiles-in-play-owner-adr-487-adr-488-2026-12-05) | Shader warm-up: one hidden copy of every way the world is drawn, a few frames after it is built, so no pipeline compiles in play (owner, ADR-487, ADR-488, 2026-12-05) | implemented |
 
 
@@ -2944,6 +2945,36 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
   per instance; no piece is a node of its own any more. Meshes are low in polygons (10 sides a cone or cylinder, 5 rings a sphere).
 - **Kind switch**: `PlaceholderLooks` is a table by kind and joins `ArchitectureTests.KindTables` (ADR-469).
 - **Tests**: `ArchitectureTests` (the registered kind tables). Looked at as renders of every built-in definition.
+
+### ADR-493: The spell book as an open book: tooled leather and parchment, category tabs, eight chapter bookmarks, ranks on a badge; the mage guild keeps its look (owner, ADR-210, ADR-314, ADR-407, 2026-12-05)
+**Status**: implemented (2026-12-05). Supersedes the spell book windows of ADR-210 (adventure map), ADR-314 (battle) and ADR-407 (hero
+screen) in their look and layout; what they cast and how is unchanged.
+
+- **Owner**: make the spell book look like a book, as in HoMM3 and HoMM4, at the polish of a current game, the mage guild excepted;
+  eight bookmarks (every spell, the six schools, the warcries); a second sorting by what a spell is for (world map, offensive, buffs,
+  debuffs, summoning); a spell's rank not in its name but in its line and as a mark on its picture; prompts for the art.
+- **One book** (`SpellBookView`, Godot.UI `Books/`): the adventure map (`SpellBookPanel`), the hero screen (`SpellBookSection`) and the
+  battle (`BattleSpellBookWindow`) show the same control, fed a `SpellBookContent`. A tooled leather cover with brass corners and two
+  parchment pages drawn by `shaders/ui_spellbook.gdshader`; six spells a page in two columns, each its picture in a gilded frame, its plain
+  name and a line (level, rank II or III, mana; in red ink why it cannot be cast now). The mana there is now beside a crystal on a small brass
+  plaque at the foot (no name, no maximum; outside battle the tooltip adds the most mana), a wax seal (or Escape, C, a click beside the book) closes it; lifted page corners, the arrow keys, Page Up and Down and the wheel
+  turn the pages. The whole book is laid out at one size and scaled to fit. The adventure map's separate spell buttons are gone.
+- **Tabs** (top edge): All, then the categories (`SpellCategories`, Core): an adventure spell is the world map's; a battle spell's comes
+  from its rank I effect (damage, a slaying, a zone that hurts: offensive; a buff, healing, reviving, moving, an own dispel, a sacrifice:
+  buff; a curse, a dispel of the enemy's or of any spells, a zone that only blocks or darkens: debuff; a summon, a copy, raising the dead:
+  summoning). Rally is a buff, Intimidate and Terror debuffs. The battle's book has no world map tab.
+- **Bookmarks** (right edge): every spell together, the six schools in their order and the warcries (Primal Fury, ADR-067), always all
+  eight in their places; one with nothing under the open tab is faded. A page shows its chapter's lines under the open tab. A book
+  opens at every spell, or at the first chapter with anything (a hero of Primal Fury at its warcries). The Ledger of Ages and Eavesdrop
+  read again for the week (rank III) stand beside their spells.
+- **Rank**: the name is the spell's plain name; ranks II and III show in its line, in its tooltip and as a numeral on a gilded badge at
+  its picture's lower right corner. The scripted input still names a spell with its rank ("Bless II (5 mana)").
+- **Art** (`SpellBookArt`): twelve optional painted pieces `ui_spellbook_<id>.png` in `textures/ui/spellbook/`
+  ([spellbook-prompts.md](../../docs/content/prompts/spellbook-prompts.md)); each one missing is drawn in code. A spell without its icon
+  shows its school's emblem on its school's colour.
+- **Mage guild**: keeps its own screen and look.
+- **Tests**: `SpellCategoryTests` (a sample of every kind of effect, each category holding shipped spells, the warcries'). Looked at in the `game-action-buttons`, `game-magic`
+  and `game-battle-magic` smoke runs.
 
 ### ADR-494: Shader warm-up: one hidden copy of every way the world is drawn, a few frames after it is built, so no pipeline compiles in play (owner, ADR-487, ADR-488, 2026-12-05)
 **Status**: implemented (2026-12-05). The owner's "shader warm-up to avoid first-use stutter": the glow, water and effect shaders compiled

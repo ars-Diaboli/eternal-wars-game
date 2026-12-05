@@ -71,7 +71,7 @@ internal static class Balance
             var outcome = session.State.Outcome;
             int? winner = outcome is { HasWinner: true } && outcome.Winners.Count == 1 ? players.IndexOf(outcome.Winners[0]) : null;
             return new BalanceResult(
-                game, winner, session.State.Date.AbsoluteDay, session.State.IsOver, players.Select(p => ChronicleService.StandingOf(session.State, p)).ToList(), ai.Refused);
+                game, winner, session.State.IsOver ? session.State.Date.AbsoluteDay : Math.Min(session.State.Date.AbsoluteDay, days), session.State.IsOver, players.Select(p => ChronicleService.StandingOf(session.State, p)).ToList(), ai.Refused);
         }
         catch (InvalidOperationException e)
         {

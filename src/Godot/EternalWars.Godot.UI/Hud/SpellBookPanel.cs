@@ -2,25 +2,21 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
-using EternalWars.Core.Domain.Heroes;
-using EternalWars.Core.Domain.Info;
-using EternalWars.Core.Domain.Magic;
-using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.UI.Books;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
-/// The selected hero's spell book on the adventure map (ADR-210), opened from the action buttons or with C: its mana, the adventure spells
-/// to cast (as on the hero screen; an aimed one closes the book and waits for its cell), and the battle spells by school, each with its cost.
-/// A right click on a spell opens its information window. Closes with Escape or "Close", and when the turn passes.
+/// The selected hero's spell book on the adventure map (ADR-210, ADR-493), opened from the action buttons or with C: an open book
+/// (<see cref="SpellBookView"/>) with the adventure spells to cast (an aimed one closes the book and waits for its cell) and the battle spells,
+/// by school (<see cref="HeroSpellBook"/>). A right click on a spell opens its information window. Closes with Escape, C, its seal or a click
+/// beside it, and when the turn passes.
 /// </summary>
-public partial class SpellBookPanel : PanelContainer
+public partial class SpellBookPanel : Control
 {
-    private readonly Label _title = new();
-    private readonly VBoxContainer _body = new();
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
+    private readonly SpellBookView _book = new();
     private GameSession _session = null!;
     private HeroId? _hero;
 
@@ -36,16 +32,11 @@ public partial class SpellBookPanel : PanelContainer
     public void Bind(GameSession session)
     {
         _session = session;
-        this.CenterAsScreen();
-        var box = new VBoxContainer { CustomMinimumSize = UiSizes.Width(UiSizes.ScreenColumnWidth) };
-        AddChild(box);
-        var header = new HBoxContainer();
-        box.AddChild(header);
-        _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        header.AddChild(_title);
-        header.AddCloseButton(Close);
-        box.AddChild(_body);
-        box.AddChild(_status);
+        Name = "SpellBookPanel";
+        MouseFilter = MouseFilterEnum.Ignore;
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(_book);
+        _book.CloseRequested += Close;
         Visible = false;
 
         var refresh = new RefreshScheduler(this, Refresh);
@@ -74,7 +65,6 @@ public partial class SpellBookPanel : PanelContainer
     public void Open(HeroId hero)
     {
         _hero = hero;
-        _status.Text = "";
         Visible = true;
         Refresh();
     }
@@ -82,6 +72,7 @@ public partial class SpellBookPanel : PanelContainer
     public void Close()
     {
         _hero = null;
+        _book.Close();
         Visible = false;
     }
 
@@ -108,72 +99,20 @@ public partial class SpellBookPanel : PanelContainer
             return;
         }
 
-        _title.Text = $"{hero.Name}'s spell book: {hero.Mana}/{hero.MaxMana} mana";
-        _body.ClearChildren();
-
-        _body.AddHeading("Adventure spells (mana and 500 movement points)");
-        var adventure = new HFlowContainer();
-        _body.AddChild(adventure);
-        var buttons = AdventureSpellButtons.For(
-            state,
-            hero,
-            cast: spell => Run(new CastAdventureSpellCommand(_session.State.CurrentPlayer.Id, id, spell)),
-            arm: spell =>
+        _book.Show(HeroSpellBook.Of(state, hero, new HeroBookActions(
+            Cast: spell => Run(new CastAdventureSpellCommand(_session.State.CurrentPlayer.Id, id, spell)),
+            Arm: spell =>
             {
                 Close();
                 AdventureSpellArmed?.Invoke(id, spell);
             },
-            ledger: () => LedgerReopened?.Invoke(id),
-            eavesdrop: town => EavesdropReopened?.Invoke(id, town));
-        foreach (var button in buttons)
-        {
-            adventure.AddChild(button);
-        }
-
-        if (buttons.Count == 0)
-        {
-            adventure.AddChild(new Label { Text = "none" });
-        }
-
-        _body.AddHeading("Battle spells");
-        var battle = MagicRules.Known(hero, state.Spells).Where(k => !k.Spell.IsAdventure).ToList();
-        if (battle.Count == 0)
-        {
-            _body.AddChild(new Label { Text = "none" });
-        }
-
-        foreach (var school in battle.GroupBy(k => k.Spell.School).OrderBy(g => g.Key))
-        {
-            var row = new HFlowContainer();
-            if (HeroIcons.Skill(BuiltInSkills.SchoolGroup(school.Key), SpellIcons.ButtonSize) is { } emblem)
-            {
-                row.AddChild(new TextureRect { Texture = emblem, StretchMode = TextureRect.StretchModeEnum.KeepCentered });
-            }
-
-            row.AddChild(new Label { Text = $"{Capitalized(school.Key.Value)}:", CustomMinimumSize = UiSizes.Width(110) });
-            foreach (var (spell, rank) in school.OrderBy(k => k.Spell.Level).ThenBy(k => k.Spell.Name, StringComparer.Ordinal))
-            {
-                var spellId = spell.Id;
-                var known = rank;
-                row.AddChild(new Button
-                    {
-                        Text = $"{MagicRules.NameAtRank(spell, rank)} ({ManaRules.SpellCost(hero, spell.Mana)})",
-                        Flat = true,
-                        TooltipText = $"Level {spell.Level}, {ManaRules.SpellCost(hero, spell.Mana)} mana. {spell.Notes}",
-                    }
-                    .WithSpellIcon(spellId)
-                    .WithInfo(detailed => InfoSheets.Spell(_session.State, spellId, known, detailed, hero)));
-            }
-
-            _body.AddChild(row);
-        }
+            Ledger: () => LedgerReopened?.Invoke(id),
+            Eavesdrop: town => EavesdropReopened?.Invoke(id, town))));
     }
-
-    private static string Capitalized(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 
     private void Run(GameCommand command)
     {
         var result = _session.Execute(command);
-        _status.Text = result.IsAccepted ? "" : $"Refused: {result.Error}";
+        _book.ShowMessage(result.IsAccepted ? "" : $"Refused: {result.Error}");
     }
 }

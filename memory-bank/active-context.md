@@ -9,6 +9,20 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The spell book as an open book (ADR-493, 2026-12-05): `SpellBookView` (Godot.UI `Books/`) for the adventure map, the hero screen and
+  the battle (the mage guild untouched; `AdventureSpellButtons` removed): leather and parchment in `ui_spellbook.gdshader`, category
+  tabs from `SpellCategories` (Core), eight bookmarks (every spell, the six schools, the warcries; faded when empty under the open tab),
+  plain names with ranks II / III on a badge and in the line. Art prompts in `docs/content/prompts/spellbook-prompts.md` (none
+  generated yet; each piece is drawn in code meanwhile). Smoke `game-action-buttons`, `game-magic`, `game-battle-magic` pass.
+- Invariant review of ADR-462 … ADR-496 (2026-12-05), fixed: a game begun from inside another (Play again, a replay's seek, a replayed
+  simultaneous day) no longer has its music, ambience and sky reset by the old one's exit; a battle that ends the game leaves its result's
+  music on; a veiled hero's steps and unexplored ground's terrain (ambience, colour grade) are no longer heard or shown; the battle's
+  opening sound plays; the chronicle keeps each turn slot's battle apart (a simultaneous day credited one player's battle to another);
+  `records.json` is added to only when read whole (a corrupt one kept as `.bak`, a locked or newer one left alone); the spell book's pages
+  reset when it closes mid-turn, the hero screen's arrows turn its pages and C closes it, the week-long "again" lines no longer need the
+  spell still known. Doc fixes: ADR-475 (a townless player risks any target), ADR-474's ford, ADR-490 (a LAN client's chronicle is partial).
+  Open: a LAN client counts a map and colour once (the seed is hidden: needs a game id from the host); a LAN client's chronicle; a
+  remembered monster's figure read from live state (`MapObjectsView`); the hearing rules still in `AudioComposer`.
 - Shader warm-up, balance runs and localisation (ADR-494 … ADR-496, 2026-12-05): `ShaderWarmup` draws one hidden copy of every way the
   world is drawn as a game begins (cold-cache pipeline compiles moved from frame 72 of play into the warm-up; `--pipelines`,
   `--no-warmup`). `sim balance` plays every faction pairing from both seats (`Balance`; first run on duel: Necropolis weak at 21 %, the
@@ -102,7 +116,7 @@ Detail: [roadmap.md](roadmap.md).
   freed and event-given heroes get their map model; a click on a reachable own hero routes to it and meets it; a visited town or
   object's screen opens once the walk has played (`MapViewContext.AfterPlayback`). Left in ideas.md: the ranged penalty by the cursor,
   the tavern's starting army, the town list's built-today mark, the hero list's portrait height. Smoke: new game-hire-hero and
-  game-meet-by-click; the scripts follow the spell book window ("Spell book", the cast buttons "… (n mana)") and the portrait's
+  game-meet-by-click; the scripts follow the spell book (its seal "Close", the spells' labels "… (n mana)") and the portrait's
   "Hero screen"; 216 of 219 pass, the three "End turn" scripts stay on the roadmap.
 - The hero and exchange screens, step 5 and the owner's layout (ADR-460, ADR-461, 2026-12-02): `HeroPanel`, `ExchangePanel`, their
   sections and `--hero-screen` retired; both pages scroll only when too small, the hero screen smaller under 1,600 px and mirrored with

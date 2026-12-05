@@ -43,7 +43,7 @@ internal sealed class AudioComposer(GameParts parts)
         game.SubscribeWhileInTree<IEvent>(session.Events, Heard);
         parts.Battle.Played += e => Cue(e, battle: true);
         parts.Battle.Opened += () => audio.Mood = MusicMood.Battle;
-        parts.Battle.Closed += () => audio.Mood = MapMood();
+        parts.Battle.Closed += () => audio.Mood = EndMood() ?? MapMood(); // a battle that ended the game: its result's music under the result screen
         var townScreen = parts.Hud.TownScreen;
         townScreen.VisibilityChanged += () =>
         {
@@ -63,6 +63,11 @@ internal sealed class AudioComposer(GameParts parts)
         audio.Mood = parts.Battle.IsOpen ? MusicMood.Battle : MapMood();
         game.TreeExiting += () =>
         {
+            if (parts.Game is { } current && current != game)
+            {
+                return; // freed at the end of the frame a new game began in ("Play again", a replay's seek): the new game's sounds stay
+            }
+
             audio.Surroundings = null;
             audio.Mood = MusicMood.Menu;
         };
@@ -73,20 +78,30 @@ internal sealed class AudioComposer(GameParts parts)
 
     private MusicMood MapMood() => parts.Context.Level > 0 ? MusicMood.Underground : MusicMood.Adventure;
 
+    /// <summary>Victory or defeat once the game has ended, for this computer's players; null while it goes on.</summary>
+    private MusicMood? EndMood() => parts.Session.State.Outcome is { } outcome
+        ? outcome.Winners.Any(parts.Context.PlaysHere) ? MusicMood.Victory : MusicMood.Defeat
+        : null;
+
     /// <summary>A rules event, heard on the map when the player here sees it or does it; battles' events come from the scene instead.</summary>
     private void Heard(IEvent e)
     {
         if (e is GameEnded ended)
         {
             Cue(e, battle: false);
-            var won = ended.Winners.Any(parts.Context.PlaysHere);
-            parts.Audio.Mood = won ? MusicMood.Victory : MusicMood.Defeat;
+            if (!parts.Battle.IsOpen) // a battle that ended it plays on: its closing turns to the result's music
+            {
+                parts.Audio.Mood = ended.Winners.Any(parts.Context.PlaysHere) ? MusicMood.Victory : MusicMood.Defeat;
+            }
+
             return;
         }
 
         if (e is HeroMoved moved)
         {
-            if (parts.Context.Shows(Core.Domain.Editing.MapLayer.Heroes) && moved.To.Level == parts.Context.Level && parts.Context.IsInSight(moved.To))
+            // Heard only where it is seen: in sight, and not a hero the viewer cannot see there (Veil III, ADR-120).
+            if (parts.Context.Shows(Core.Domain.Editing.MapLayer.Heroes) && moved.To.Level == parts.Context.Level && parts.Context.IsInSight(moved.To)
+                && parts.Session.State.FindHero(moved.Hero) is { } walker && parts.Context.CanSee(walker))
             {
                 var offset = MapSpace.ToWorld(moved.To) - parts.Camera.Target;
                 var distance = new Vector2(offset.X, offset.Z).Length() / MapSpace.TileSize;
@@ -124,7 +139,7 @@ internal sealed class AudioComposer(GameParts parts)
         }
 
         var focus = parts.Camera.Target / MapSpace.TileSize;
-        var mix = TerrainMix.Around(parts.Session.State.Map, parts.Context.Level, focus.X, focus.Z);
+        var mix = TerrainMix.Around(parts.Session.State.Map, parts.Context.Level, focus.X, focus.Z, known: parts.Context.IsExplored);
         var dusk = parts.Context.Level > 0 ? 0f : WeekLight.Of(parts.Session.State.Date).Dusk;
         return (mix, dusk);
     }

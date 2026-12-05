@@ -458,6 +458,11 @@ public partial class BattleView3D : Node3D
         _camera.MakeCurrent();
         Narrate(opening);
         Opened?.Invoke();
+        if (!_instant)
+        {
+            Played?.Invoke(e); // its opening sound (ADR-486); quick combat plays none
+        }
+
         OnIdle();
     }
 

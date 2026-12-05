@@ -44,7 +44,7 @@ public static class TextTranslation
     /// <summary>The languages to offer: their tags and own names ("English", "Deutsch"), the pseudo-language last.</summary>
     public static IReadOnlyList<(string Language, string Name)> Offered =>
     [
-        .. Texts.Catalog.Languages.Select(l => (l, l == TextCatalog.Pseudo ? "Pseudo (testing)" : Texts.NameOf(l))),
+        .. Texts.Catalog.Languages.Select(l => (l, l == TextCatalog.Pseudo ? Texts.Line("language.pseudo") : Texts.NameOf(l))),
     ];
 
     private static void ReadOverrides()

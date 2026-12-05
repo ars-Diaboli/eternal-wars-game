@@ -358,8 +358,7 @@ internal sealed class SessionComposer(
         try
         {
             var key = $"{state.Options.Seed}|{state.Map.Name}|{person.Id.Value}";
-            var records = ProfileRecordsFile.Load(path);
-            if (records.HasCounted(key))
+            if (ProfileRecordsFile.LoadToUpdate(path) is not { } records || records.HasCounted(key)) // a file that cannot be read now is left alone
             {
                 return [];
             }

@@ -115,6 +115,21 @@ public class PresentationTests
     }
 
     [Fact]
+    public void TheTerrainMix_LeavesOutTheTilesNotKnown()
+    {
+        var state = Create(
+            "~~~~....",
+            "~~~~....",
+            "~~~~....",
+            "~~~~....");
+
+        var mix = TerrainMix.Around(state.Map, 0, 3.5f, 1.5f, radius: 3, step: 1, known: p => p.X >= 4);
+
+        Assert.Equal(0f, mix[TerrainType.Water]);
+        Assert.Equal(1f, mix.Shares.Values.Sum(), 3);
+    }
+
+    [Fact]
     public void TheAmbience_FollowsTheGround_AndTheBirdsGiveWayToCricketsAtDusk()
     {
         var meadow = TerrainMix.Of(0, (TerrainType.Grass, 1f));
@@ -149,7 +164,7 @@ public class PresentationTests
 
         // the chronicle knows the sides of the battle last started
         session.Execute(new EternalWars.Core.Domain.Commands.MoveHeroCommand(Blue, A, new(2, 0)));
-        Assert.Equal((Blue, Red), state.Chronicle.LastBattle);
+        Assert.Equal((Blue, Red), state.Chronicle.BattleIn(state.SlotPlayer));
         var won = SoundCues.Of(new BattleEnded(BattleSide.Attacker, BattleEndReason.Defeated, [], 0), state, BlueHere);
         var lost = SoundCues.Of(new BattleEnded(BattleSide.Defender, BattleEndReason.Defeated, [], 0), state, BlueHere);
         Assert.Equal(SoundCue.Victory, won);

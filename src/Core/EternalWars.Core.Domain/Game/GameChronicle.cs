@@ -100,11 +100,33 @@ public sealed class GameChronicle
         return chronicle;
     }
 
-    /// <summary>The owners of the two sides of the battle last started (null for a neutral side or when unknown).</summary>
-    public (PlayerId? Attacker, PlayerId? Defender) LastBattle { get; internal set; }
+    /// <summary>The battles last started in each turn slot of a simultaneous day (ADR-366): each open turn has a battle of its own.</summary>
+    private readonly Dictionary<PlayerId, (PlayerId? Attacker, PlayerId? Defender)> _slotBattles = [];
 
-    /// <summary>The owner of <paramref name="side"/> in the battle last started.</summary>
-    public PlayerId? OwnerOf(BattleSide side) => side == BattleSide.Attacker ? LastBattle.Attacker : LastBattle.Defender;
+    /// <summary>The battle last started outside a turn slot of its own.</summary>
+    private (PlayerId? Attacker, PlayerId? Defender) _battle;
+
+    /// <summary>
+    /// The owners of the two sides of the battle last started in the turn slot of <paramref name="slot"/> (<see cref="GameState.SlotPlayer"/>;
+    /// null for the game's one turn), null for a neutral side or when unknown.
+    /// </summary>
+    public (PlayerId? Attacker, PlayerId? Defender) BattleIn(PlayerId? slot) => slot is { } s ? _slotBattles.GetValueOrDefault(s) : _battle;
+
+    /// <summary>The owner of <paramref name="side"/> in the battle last started in the turn slot of <paramref name="slot"/>.</summary>
+    public PlayerId? OwnerOf(BattleSide side, PlayerId? slot) => side == BattleSide.Attacker ? BattleIn(slot).Attacker : BattleIn(slot).Defender;
+
+    /// <summary>A battle started in the turn slot of <paramref name="slot"/>: its sides' owners.</summary>
+    internal void Started(PlayerId? slot, (PlayerId? Attacker, PlayerId? Defender) owners)
+    {
+        if (slot is { } s)
+        {
+            _slotBattles[s] = owners;
+        }
+        else
+        {
+            _battle = owners;
+        }
+    }
 }
 
 /// <summary>
@@ -123,7 +145,7 @@ public sealed class ChronicleService(GameState state)
         bus.Subscribe<BattleStarted>(OnBattleStarted);
         bus.Subscribe<BattleEnded>(OnBattleEnded);
         bus.Subscribe<HeroDefeated>(OnHeroDefeated);
-        bus.Subscribe<BattleSpellCast>(e => Add(Chronicle.OwnerOf(e.Side), c => c.SpellsCast++));
+        bus.Subscribe<BattleSpellCast>(e => Add(Chronicle.OwnerOf(e.Side, state.SlotPlayer), c => c.SpellsCast++));
         bus.Subscribe<AdventureSpellCast>(e => Add(OwnerOf(e.Hero), c => c.SpellsCast++));
         bus.Subscribe<ObjectOwnerChanged>(OnOwnerChanged);
         bus.Subscribe<ArtifactGained>(e =>
@@ -175,13 +197,13 @@ public sealed class ChronicleService(GameState state)
         var attacker = e.AttackerHero is { } a ? state.FindHero(a)?.Owner : null;
         var defender = e.DefenderHero is { } d ? state.FindHero(d)?.Owner
             : e.Guard is { } guard && state.FindObject(guard) is IFlaggable flagged ? flagged.Owner : null;
-        Chronicle.LastBattle = (attacker, defender);
+        Chronicle.Started(state.SlotPlayer, (attacker, defender));
     }
 
     private void OnBattleEnded(BattleEnded e)
     {
-        var winner = Chronicle.OwnerOf(e.Winner);
-        var loser = Chronicle.OwnerOf(e.Winner.Opponent());
+        var winner = Chronicle.OwnerOf(e.Winner, state.SlotPlayer);
+        var loser = Chronicle.OwnerOf(e.Winner.Opponent(), state.SlotPlayer);
         long LostBy(BattleSide side) => e.Casualties.Where(c => c.Side == side).Sum(c => (long)c.Lost);
         Add(winner, c =>
         {
@@ -203,7 +225,7 @@ public sealed class ChronicleService(GameState state)
 
     private void OnHeroDefeated(HeroDefeated e)
     {
-        var (attacker, defender) = Chronicle.LastBattle;
+        var (attacker, defender) = Chronicle.BattleIn(state.SlotPlayer);
         var victor = defender == e.Owner ? attacker : attacker == e.Owner ? defender : null;
         Add(victor, c => c.HeroesBeaten++);
     }

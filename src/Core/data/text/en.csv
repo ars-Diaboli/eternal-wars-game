@@ -5,6 +5,7 @@ key,other
 language.name,English
 language.label,Language
 language.tip,"The language of the screens; lines already shown change when their screen is opened again"
+language.pseudo,Pseudo (testing)
 #
 # The main menu (ADR-101, ADR-163)
 menu.title,Eternal Wars
@@ -154,6 +155,7 @@ statistics.best-army.tip,The strongest army held at once (fight value)
 #
 # The summary's graphs (ADR-490)
 chronicle.army,Army strength
+chronicle.week-short,W{week}
 chronicle.gold,Gold
 chronicle.territory,Territory
 #

@@ -45,8 +45,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private readonly HeroCardSection _card;
     private HeroGearSection _gear = null!; // sized for the window when the screen is built
     private readonly HeroSkillIconsSection _skills;
-    private readonly SpellSchoolsSection _spells;
-    private readonly AdventureSpellsSection _adventure;
+    private readonly SpellBookSection _spellBook;
     private readonly HeroArmySection _army;
     private readonly HeroFormationSection _formation;
     private WarMachineSlotsSection _machines = null!;
@@ -55,7 +54,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private readonly VBoxContainer _page = new();
     private readonly HeroListPanel _heroes = new() { CardToLeft = true };
     private readonly ColorRect _bookOverlay = new() { Color = UiTheme.WindowDim, Visible = false, MouseFilter = MouseFilterEnum.Stop };
-    private readonly WindowFrame _book = new("Spell book");
     private readonly Button _bookButton = new Button { Text = "Spell book" }.WithIcon(UiIcon.SpellBook);
     private Texture2D? _disabledBookIcon;
     private HBoxContainer _columns = null!;
@@ -71,8 +69,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         _header = new HeroHeaderSection(this);
         _card = new HeroCardSection(this);
         _skills = new HeroSkillIconsSection(this);
-        _spells = new SpellSchoolsSection(this);
-        _adventure = new AdventureSpellsSection(this);
+        _spellBook = new SpellBookSection(this);
         _army = new HeroArmySection(this);
         _formation = new HeroFormationSection(this);
         _dismiss = new HeroDismissSection(this);
@@ -155,7 +152,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         var slotGap = Mathf.RoundToInt(tile * 0.2f);
         _gear.Doll.SpaceMiscSlots(slotGap);
         _machines.Row.AddThemeConstantOverride("separation", slotGap);
-        _sections = [_header, _card, _gear, _skills, _spells, _adventure, _army, _formation, _machines, _dismiss];
+        _sections = [_header, _card, _gear, _skills, _spellBook, _army, _formation, _machines, _dismiss];
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         OffsetBottom = -StatusBar.Height; // the status bar stays in sight below (ADR-204)
         OffsetTop = ResourceTopBar.Height; // and the top bar above (ADR-309)
@@ -191,7 +188,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 
     public void Open(HeroId hero)
     {
-        _bookOverlay.Hide();
+        HideBook();
         _hero = hero;
         _army.Bars.Picked = null;
         _gear.Reset();
@@ -207,7 +204,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     public void Close()
     {
         var wasOpen = _hero is not null;
-        _bookOverlay.Hide();
+        HideBook();
         _hero = null;
         Visible = false;
         if (wasOpen)
@@ -222,7 +219,14 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     /// </summary>
     public override void _Input(InputEvent @event)
     {
-        if (KeysOn() && FocusOrder.IsFocusKey(@event) && FocusOrder.Enter(_bookOverlay.Visible ? _book : this, ChainFocus(), @event))
+        if (KeysOn() && _bookOverlay.Visible && @event is InputEventKey { Pressed: true, Keycode: Key.Left or Key.Right } arrow)
+        {
+            _spellBook.Book.TurnPage(arrow.Keycode == Key.Left ? -1 : 1); // the open book's arrows turn its pages, as on the map (ADR-493)
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (KeysOn() && FocusOrder.IsFocusKey(@event) && FocusOrder.Enter(_bookOverlay.Visible ? _spellBook.Book : this, ChainFocus(), @event))
         {
             GetViewport().SetInputAsHandled();
         }
@@ -246,7 +250,8 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 
         if (_bookOverlay.Visible)
         {
-            if (HeroScreenKeys.Pressed(@event, HeroKey.Back) || HeroScreenKeys.Pressed(@event, HeroKey.NextTab) || HeroScreenKeys.Pressed(@event, HeroKey.Close))
+            if (HeroScreenKeys.Pressed(@event, HeroKey.Back) || HeroScreenKeys.Pressed(@event, HeroKey.NextTab) || HeroScreenKeys.Pressed(@event, HeroKey.Close)
+                || @event is InputEventKey { Pressed: true, Keycode: Key.C }) // C closes the book as it opens it on the map
             {
                 CloseBook();
             }
@@ -312,7 +317,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     /// </summary>
     private List<Control> ChainFocus()
     {
-        var chain = FocusOrder.Focusable(_bookOverlay.Visible ? (Control)_book : _page).Where(c => c is not BaseButton { Disabled: true }).ToList();
+        var chain = FocusOrder.Focusable(_bookOverlay.Visible ? _spellBook.Book : _page).Where(c => c is not BaseButton { Disabled: true }).ToList();
         FocusOrder.Chain(chain);
         return chain;
     }
@@ -354,21 +359,9 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private void BuildSpellWindow()
     {
         AddChild(_bookOverlay);
-        _bookOverlay.AddChild(_book);
-        _book.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _book.AnchorLeft = 0.15f;
-        _book.AnchorRight = 0.85f;
-        _book.AnchorTop = 0.1f;
-        _book.AnchorBottom = 0.9f;
-        _book.CloseRequested += CloseBook;
-        var spells = new VBoxContainer();
-        spells.AddThemeConstantOverride("separation", UiSpacing.Row);
-        spells.AddChild(_spells.Rows);
-        spells.AddChild(Heading("Adventure spells (mana and 500 movement points)"));
-        spells.AddChild(_adventure.Row);
-        var scroll = Scrolled("Spells", spells);
-        scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
-        _book.Content.AddChild(scroll);
+        _bookOverlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _bookOverlay.AddChild(_spellBook.Book); // the open book (ADR-493), over the dimmed screen
+        _spellBook.Book.CloseRequested += CloseBook;
     }
 
     private void OpenBook()
@@ -383,16 +376,21 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
             return;
         }
 
-        _book.Title = $"{hero.Name} — Spell book";
         _bookOverlay.Show();
-        _spells.Show(hero);
-        _adventure.Show(hero);
+        _spellBook.Open(hero);
         ChainFocus().FirstOrDefault()?.GrabFocus();
+    }
+
+    /// <summary>The book's overlay and the book hidden.</summary>
+    private void HideBook()
+    {
+        _bookOverlay.Hide();
+        _spellBook.Book.Close();
     }
 
     private void CloseBook()
     {
-        _bookOverlay.Hide();
+        HideBook();
         ChainFocus();
         _bookButton.GrabFocus();
     }

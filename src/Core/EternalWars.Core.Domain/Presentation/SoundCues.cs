@@ -144,8 +144,8 @@ public static class SoundCues
     // The victory sounds for the side a player of this screen fought on (or, watching, for the winner); defeat for the loser.
     private static SoundCue BattleOutcome(BattleEnded ended, GameState state, Func<Common.PlayerId, bool> ours)
     {
-        var winner = state.Chronicle.OwnerOf(ended.Winner);
-        var loser = state.Chronicle.OwnerOf(ended.Winner.Opponent());
+        var winner = state.Chronicle.OwnerOf(ended.Winner, state.SlotPlayer);
+        var loser = state.Chronicle.OwnerOf(ended.Winner.Opponent(), state.SlotPlayer);
         return loser is { } l && ours(l) && !(winner is { } w && ours(w)) ? SoundCue.Defeat : SoundCue.Victory;
     }
 

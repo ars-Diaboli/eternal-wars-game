@@ -45,6 +45,17 @@ public static class PrimalFury
     /// <summary>The warcries a Warcry level offers.</summary>
     public static bool Knows(SkillLevel level, Warcry warcry) => (int)level >= LevelOf(warcry);
 
+    /// <summary>The warcries <paramref name="hero"/> brings to battle (<see cref="WarcryLevel"/>), in their order.</summary>
+    public static IReadOnlyList<Warcry> KnownBy(Hero hero) => [.. Enum.GetValues<Warcry>().Where(w => Knows(WarcryLevel(hero), w))];
+
+    /// <summary>What a warcry does, as the spell book says it (ADR-067, ADR-493).</summary>
+    public static string Describe(Warcry warcry) => warcry switch
+    {
+        Warcry.Rally => $"Own stacks get +{RallyMorale} morale for {RallyRounds} rounds.",
+        Warcry.Intimidate => $"Enemy stacks get {IntimidateMorale} morale and {IntimidateInitiativePercent} % initiative for {IntimidateRounds} rounds.",
+        _ => $"Each enemy stack loses its next action with {TerrorChancePercent} % chance.",
+    };
+
     /// <summary>A warcry's level, 1 to 3: the Warcry skill level and the war lodge level it needs (ADR-067, ADR-071).</summary>
     public static int LevelOf(Warcry warcry) => warcry switch
     {

@@ -118,8 +118,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   · Click a cell to plan a route first"). Move walks the selected hero along the route shown on the map; it is greyed with no hero, no
   route of its or no movement left today. The spell book and dig act on the selected hero and are greyed without one (the spell book also
   when the hero has none); the marketplace without a town marketplace. In the replay viewer Move and the spell book, dig and marketplace
-  buttons are greyed. The spell book is a window over the map: the hero's mana, its adventure spells to cast,
-  its battle spells by school with their costs.
+  buttons are greyed. The spell book opens over the map ([Spell book](#spell-book)): the adventure spells cast from its pages, the
+  battle spells and warcries explained.
 - **End turn** (ADR-204, ADR-309, ADR-310): a square hourglass tile as tall as the bottom row, with no label ("End turn [Z]" on the status
   bar) and no button frame inside the tile's own, ringed near its edge by the week's seven dots (the first at the top, then clockwise):
   the days gone by in the colour of the player whose HUD it is, today's in it with a soft glow, the days to come grey; the hourglass brightens under the pointer; greyed while it is not this screen's player's turn, left out in the
@@ -318,8 +318,8 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   icon). No labels: the name, key and, when greyed, the reason go to the status bar on hover; Surrender has no key and shows its price
   there. Quick combat is off between two computers (ADR-195). In a tournament's battle Retreat and Surrender are greyed out, and the first
   round's prompt says so (ADR-366).
-- **Spell book** (C): a window over the battle with the hero's battle spells by school, rank and cost, and the warcries it knows as a
-  category of their own (ADR-067), each greyed with its reason (cast this round, not enough mana). A spell aimed at a side or the whole
+- **Spell book** (C): the book ([Spell book](#spell-book)) over the battle, with no world map tab: the hero's battle spells and the
+  warcries it knows (ADR-067), each greyed with its reason (cast this round, not enough mana). A spell aimed at a side or the whole
   field is cast at once; any other is armed: the status bar asks for its target ("Teleport: click the stack, then where it goes (Esc
   cancels).") and a two-click spell for its second aim; Escape or another stack's turn drops it. Picking a warcry cries it. Warcries have no buttons of their own.
 - **Combat settings**: a window over the battle with its view settings, kept in `settings.json` and changing no rule: the battle's
@@ -439,6 +439,26 @@ ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/he
   focused stack's or artifact's actions (the strip's buttons, put on or take off, give to the other hero, Information), a refused one
   greyed with its reason; B or Escape closes.
 - The LAN chat hides while a town, hero or exchange screen is open.
+
+## Spell book
+ADR-493. The adventure map, the hero screen and the battle open the same book; the mage guild keeps its own screen.
+- **The book**: a tooled oxblood leather cover with brass corners, open on two parchment pages, scaled to fit the screen. Six lines a page
+  in two columns: a spell's picture in a gilded frame (its school's emblem on its colour while it has none), its plain name in ink, and a
+  line under it (level, rank II or III, mana), or in red ink why it cannot be cast now. Under the pointer the picture glows in its school's
+  colour; a click casts or arms it (a spell only cast in battle opens its window instead; a warcry outside battle only has its tooltip), a
+  right click opens its window.
+- **Rank**: ranks II and III show as a numeral on a gilded badge at the picture's lower right corner, in its line and in its tooltip,
+  never in the name.
+- **Tabs** (top edge): All, World map, Offensive, Buffs, Debuffs, Summoning (the battle's book has no World map). What a spell is for comes
+  from its effect: hurting (damage, a slaying, a zone that burns), helping own stacks (buffs, healing, reviving, moving, lifting the
+  enemy's spells off them, a sacrifice for mana), hampering the enemy (curses, lifting its spells, a zone that only blocks or darkens) or
+  bringing creatures (summons, copies, raising the dead). Rally is a buff, Intimidate and Terror debuffs.
+- **Bookmarks** (right edge): eight silk ribbons, always in the same places: every spell, Light, Nature, Arcana, Death, Chaos, Shadow,
+  Warcries. One with nothing under the open tab is faded. The pages show the open bookmark's lines under the open tab; the book opens at
+  every spell (a hero of Primal Fury at its warcries). The Ledger of Ages and Eavesdrop read again for the week stand beside their spells.
+- **Turning and closing**: the lifted page corners, the arrow keys, Page Up and Down and the mouse wheel turn the pages, which fade across.
+  The mana there is now is on a small brass plaque at the foot, by a crystal (outside battle its tooltip adds the most mana). The wax seal, Escape, C or a click beside the book closes it.
+- **Art**: the painted pieces of [spellbook-prompts.md](../content/prompts/spellbook-prompts.md); each missing one is drawn in code.
 
 ## Information windows
 ADR-118, ADR-154, ADR-178, ADR-190. A right click opens the window of what is under the pointer: on the map a hero, a stack, a town, an object or the ground;

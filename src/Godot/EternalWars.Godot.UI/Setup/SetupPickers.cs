@@ -234,9 +234,6 @@ public partial class CrestPicker : Button
 /// </summary>
 public partial class HeroPicker : Button
 {
-    /// <summary>How faded a hero the player cannot change is shown.</summary>
-    private const float FixedAlpha = 0.5f;
-
     /// <summary>The portrait's size on the row.</summary>
     private const int RowPortrait = 28;
 
@@ -273,7 +270,7 @@ public partial class HeroPicker : Button
             Alignment = HorizontalAlignment.Left,
             Icon = hero.Placeholder ? null : HeroIcons.PortraitOrPlaceholder(hero.Portrait, hero.Name, RowPortrait),
             Text = hero.Placeholder ? "Random" : hero.Name,
-            Modulate = new Color(1, 1, 1, FixedAlpha),
+            Modulate = UiTheme.DimmedDisabled,
             TooltipText = hero.Placeholder
                 ? "Hero: one of the town's, drawn when the game starts. The map does not let it be chosen."
                 : $"Hero: {hero.Name}. The map gives this player its hero; it cannot be changed.",

@@ -395,8 +395,8 @@ changes; no pinned digest changed.
 - **A guard left at home** (`ThreatMap.GuardKept`): a hero taking a town's garrison left only the weakest stack. While an enemy hero is in
   sight it now leaves the fewest weakest stacks that hold the town against the strongest one (`SafeShare`, walls aside), when what it
   takes still makes `GuardSpareTimes` **1.5** *(proposal)* times that enemy's power; else the weakest stack, as before.
-- **A townless player** (its days to retake a town run, `Player.TownlessSince`) goes for a town even in reach of a stronger enemy: it is
-  lost anyway without one.
+- **A townless player** (its days to retake a town run, `Player.TownlessSince`) no longer keeps out of the reach of stronger enemy heroes,
+  for any target (a town, or what helps it take one): it is lost anyway without a town.
 - **Hiring when beaten**: a player with no hero already hired with all its gold. Short of a hero's 2500 gold it now sells its stock for one
   (`TownManager.TradeForHero`, the marketplace rule of ADR-189 without the stock kept for buildings), when the tavern could hire today; a
   town with no tavern builds one first while the player has no hero.

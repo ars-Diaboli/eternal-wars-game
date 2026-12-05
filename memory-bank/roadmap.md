@@ -442,6 +442,10 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       week's light (dawn on day 1, dusk on day 7)
 - [x] End-of-game summary and records (ADR-490, ADR-491): weekly army, gold and territory graphs and a statistics table; 20
       achievements and the lifetime statistics under Leaderboard
+- [x] The spell book as an open book (ADR-493): leather, parchment and gilt drawn in a shader, category tabs (world map, offensive,
+      buffs, debuffs, summoning), eight chapter bookmarks (every spell, six schools, warcries), ranks on a badge; one book for the map, the
+      hero screen and the battle; the mage guild keeps its look
+- [ ] Spell book art: the twelve painted pieces of spellbook-prompts.md; spell icons for the 66 spells without one (spell-icon-prompts.md)
 - [x] Shader warm-up (ADR-494): every way the world draws something drawn once out of sight as a game begins; no pipeline compiles in
       play (`--pipelines` measures it)
 - [x] Localisation pipeline (ADR-496): keyed text tables in Core per language, Godot's `TranslationServer` fed from them, a Language

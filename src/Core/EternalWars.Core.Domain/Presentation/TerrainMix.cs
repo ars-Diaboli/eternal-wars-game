@@ -22,8 +22,12 @@ public sealed class TerrainMix
     /// <summary>The share of <paramref name="terrain"/>.</summary>
     public float this[TerrainType terrain] => _shares.GetValueOrDefault(terrain);
 
-    /// <summary>The terrains within <paramref name="radius"/> tiles of (<paramref name="x"/>, <paramref name="y"/>) on <paramref name="level"/>, sampled every <paramref name="step"/> tiles.</summary>
-    public static TerrainMix Around(AdventureMap map, int level, float x, float y, int radius = 8, int step = 2)
+    /// <summary>
+    /// The terrains within <paramref name="radius"/> tiles of (<paramref name="x"/>, <paramref name="y"/>) on <paramref name="level"/>, sampled
+    /// every <paramref name="step"/> tiles; only the tiles <paramref name="known"/> allows (the viewer's explored ones: the sound and the colour
+    /// never tell what the fog hides), all when null.
+    /// </summary>
+    public static TerrainMix Around(AdventureMap map, int level, float x, float y, int radius = 8, int step = 2, Func<MapPosition, bool>? known = null)
     {
         var shares = new Dictionary<TerrainType, float>();
         var total = 0f;
@@ -39,7 +43,7 @@ public sealed class TerrainMix
                 }
 
                 var at = new MapPosition(cx + dx, cy + dy, level);
-                if (!map.Contains(at))
+                if (!map.Contains(at) || (known is not null && !known(at)))
                 {
                     continue;
                 }

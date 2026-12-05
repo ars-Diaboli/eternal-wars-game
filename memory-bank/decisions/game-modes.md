@@ -737,7 +737,7 @@ are, no upgrade step). Points marked *(choice)* are the agent's and stand unless
   the game). *(choice: the numbers, for play-testing.)* The AI playing both sides takes the keep by day 28 on seeds 1 and 2.
 - **The lessons**: map event messages marked **hint** (`MessageAction.Hint`): on day 1, how to move and how to end the day, then the town
   (building and hiring); on the road, piles and mines, then monsters and battle (cells before the sawmill and before the wolves); after the
-  first won battle, experience and levels; on day 8, the week's growth; past the ford, taking an enemy town. The story is dialogues (always
+  first won battle, experience and levels; on day 8, the week's growth; at the ford, taking an enemy town. The story is dialogues (always
   shown). Hint cells run only for a person and are removed once read.
 - **Hints off** (ADR-118 (b)): an interface setting, `InterfaceSettings.Hints` (on by default; "Hints" in the F10 menu's "Settings" tab, kept
   in `settings.json`), not a game option: it changes no rule. A hint asks the person as any message does, with `MapEventDecision.Hint` set;
@@ -765,7 +765,9 @@ are, no upgrade step). Points marked *(choice)* are the agent's and stand unless
   garrisons; gold; territory = the flagged objects it owns; towns; heroes), and tallies from the rules' events: battles won and lost
   (the owners worked out at the battle's start, a guard's from its object), creatures killed and fallen, flawless victories, heroes
   beaten, spells cast, towns taken, places flagged, artifacts found, buildings built, creatures recruited, the highest hero level, the
-  Grail. `GameSession` subscribes it on every computer, so a loaded save, a LAN client and a replay build the same chronicle.
+  Grail. `GameSession` subscribes it on every computer, so a loaded save and a replay build the same chronicle. A LAN client's is only what its
+  host sent it: no day-1 standing, other players' gold and unseen armies and places left out, battles it does not take part in missing, and
+  started again when a simultaneous day is replayed (an open point: the host's chronicle sent with the game's end).
 - **Graphs** (`ChronicleSeries`, Core; `ChronicleChart`, Godot.UI): one tab each for army strength, gold and territory: each player's
   line in its colour over the days, a round ceiling (1, 2, 5 × 10ⁿ), the weeks along the bottom; a legend under the tabs.
 - **Statistics tab**: a row per player: battles won and lost, creatures killed and fallen, towns taken, places flagged, artifacts,

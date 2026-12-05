@@ -23,8 +23,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// and the squares out of the camera's view (or a shadow's) are left out whole. A batch's instances are written into an array of its own and
 /// go up whole, once a frame, when they changed. A new viewer (hot-seat) or other kinds shown draw again only the objects drawn otherwise
 /// now; the rest keep their instances, nodes and captions (a caption's text is set again if it reads otherwise). A caption no object uses
-/// any more is hidden and kept for the next one. Only the quest objects' shapes and the captions are nodes of
-/// their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429), and any other
+/// any more is hidden and kept for the next one. Every piece of a placeholder look is a batch instance (ADR-492); only the captions and the
+/// pickups' sparkles and towns' smoke (ADR-487) are nodes of their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429), and any other
 /// object with a model of its own (a resource pile, ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. Things a hero
 /// picks up (<see cref="IsCollectable"/>) glow a little (ADR-484): their models' batches carry a warm rim as their material overlay, and a soft
 /// round light lies on the ground under each (<c>shaders/pickup_glow.gdshader</c>), a few golden sparkles rising over it (ADR-487). A town's
@@ -269,7 +269,7 @@ public partial class MapObjectsView : Node3D
         }
 
         // The model (PlaceholderModel): every piece is one of a batch; a piece on a tile of the footprint stands on that tile's ground, the rest
-        // are nodes over the ground of the top-left tile.
+        // over the ground of the top-left tile.
         Node3D? node = null;
         Node3D Root() => node ??= new Node3D { Name = $"Object_{known.Id.Value}" }; // made only for an object with parts of its own
         var origin = MapSpace.ToGround(map, known.Position);
