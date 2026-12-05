@@ -169,6 +169,7 @@
 | [480](#adr-480-the-pegasus-is-ridden-an-elf-rider-with-a-long-hafted-sabre-glaive-owner-adr-360-adr-479-2026-12-04) | The Pegasus is ridden: an elf rider with a long-hafted sabre glaive (owner, ADR-360, ADR-479, 2026-12-04) | implemented |
 | [481](#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | implemented |
 | [482](#adr-482-roads-as-smooth-curves-round-turns-a-slight-twist-on-straight-stretches-owner-adr-428-2026-12-05) | Roads as smooth curves: round turns, a slight twist on straight stretches (owner, ADR-428, 2026-12-05) | implemented |
+| [484](#adr-484-resource-piles-turned-3045-off-the-grid-pickups-glow-a-little-a-warm-rim-and-a-round-light-under-them-owner-adr-437-2026-12-05) | Resource piles turned 30–45° off the grid; pickups glow a little: a warm rim and a round light under them (owner, ADR-437, 2026-12-05) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2799,3 +2800,18 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
 - **Rivers keep ADR-428's straight pieces**: a river is a tile wide, wider than a curve that turns inside a tile can carry.
 - **Pictures**: the owner's straight strips bend as they are; no new pictures. Smoke scenarios `game-roads` and `editor-roads` show a map
   of bends, forks, a diagonal, a loop and the three kinds.
+
+### ADR-484: Resource piles turned 30–45° off the grid; pickups glow a little: a warm rim and a round light under them (owner, ADR-437, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only: no rule, save, LAN or map format change.
+
+- **Owner**: rotate the resource piles 30–45 degrees to improve their perspective; add a slight glow to collectable items on the map for its
+  readability.
+- **Piles** (`SceneryModel.Place`): a resource pile's model is turned 30–45° off the tile grid, by its tile, on top of the quarter turn it
+  already takes, so the tilted camera sees it from a corner, in depth, instead of face on; it is scaled by the turned model's box so it
+  stays inside its tile.
+- **Glow** (`MapObjectsView.IsCollectable`, `shaders/pickup_glow.gdshader`): what a hero picks up — resource piles, treasure chests,
+  artifacts, loot and Pandora's Boxes — glows a little in a warm gold, pulsing slowly, each in its own phase: a rim where the model turns
+  away from the eye (the model batches' material overlay; their meshes are theirs alone) and a soft round light 1.2 tiles wide on the
+  ground under it. Added onto the picture, drawn under the fog; the editor shows it too.
+- Smoke `editor-pickups`, `game-pickups` (`tools/smoke/pickups.ewmap.json`): every pile, a chest, the three artifacts, a Pandora's Box and a
+  campfire.

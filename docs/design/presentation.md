@@ -30,9 +30,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   shaded on its own. Tiles with a road, a river or an object stay bare. A look only: nothing in the map file or the game, it never blocks,
   hand-made maps get it too, and it shows only near the camera. A graphics setting on this computer: "Ground clutter" in the F10 menu's
   "Settings" tab, on by default; the map editor has its own "Ground clutter" toggle in the View menu, on by default.
-- **Relief** (ADR-075, ADR-181, ADR-182, ADR-478, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the
+- **Relief** (ADR-075, ADR-181, ADR-182, ADR-478, ADR-483, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the
   battlefield stays flat. Walkable ground lies between **0 and 4 cell widths** high, water below 0, impassable rock above 4; a corner
-  where water meets anything else is the shoreline, at exactly 0. The height is the map's own data, one value **per tile corner** in steps of
+  where water meets anything else is the shoreline: at 0 a beach; beside walkable ground it may stand up to 4, the lip of a **cliff coast**
+  dropping straight into deep water (its bed a cell down at the first corner). The height is the map's own data, one value **per tile corner** in steps of
   1/8 cell width, so tiles always meet; the [generator](random-maps.md#relief) sets it by terrain and the
   [map editor](tools.md#map-editor) reshapes it within the same limits. Heights by terrain *(placeholders)*: swamp and ice 0–0.25; beach
   0.5; sand 0.75; grass, dirt and cursed lands 1; forest floor and subterranean 1.25; wasteland 1.5; snow 2; rough 2.5; highlands 3; lava
@@ -42,11 +43,15 @@ creatures and buildings, heraldic player colours, iconic map objects).
   and its corners are rounded. **Water**: one flat, transparent surface at height 0 over deep and shallow water, darker and more opaque
   the deeper it is (the bed shows near the shore), with drifting waves, the sky's reflection at a grazing look and foam along the
   waterline; the ground swaps to the water's bed at the waterline, not at a tile's edge. The view evens out the eighths' small terraces
-  on walkable ground (a corner with walkable ground round it is drawn as a mean of its near neighbours within 2 eighths of it) and
-  rounds the waterline; larger steps are drawn as stored.
+  on walkable ground (a corner with walkable ground round it is drawn as a mean of its near neighbours within 2 eighths of it, and of the
+  beach's corners near it, so a bank slopes evenly down to the water), evens out the bed, and rounds the waterline, so a diagonal shore
+  runs straight instead of in tile steps; a cliff coast's edge follows the coast's line the same way; larger steps are drawn as stored.
   Objects stand on ground levelled to their entrance's height; heroes walk over the slopes; roads, rivers and route markers lie on the
   ground; a click picks the tile under the cursor on any slope. Underground has the same limits and no
   drawn ceiling. Older maps get their terrains' heights, blended, when loaded.
+- **Pickups** (ADR-437, ADR-484): what a hero picks up (resource piles, treasure chests, artifacts, loot, Pandora's Boxes) glows a little
+  in warm gold, pulsing slowly: a rim on the model and a soft round light on the ground under it, so it reads among the scenery. A
+  resource pile stands turned 30–45° off the tile grid, so the camera sees it from a corner.
 - **Roads and rivers** (ADR-428, ADR-482): painted strips laid along the paths. A road follows a smooth line through its tiles: round
   at each turn, inside the corner tile, and wavering a little on straight stretches as HoMM3's hand-drawn roads do (each tile's point
   pushed up to 0.12 of a tile sideways, fixed by its place); its picture runs on unbroken along the line, and a round patch covers each

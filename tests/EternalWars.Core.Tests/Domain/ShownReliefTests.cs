@@ -3,7 +3,10 @@ using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Tests.Domain;
 
-/// <summary>The corner heights the 3D view draws (ADR-478): gentle steps evened out, larger ones kept, the shoreline rounded.</summary>
+/// <summary>
+/// The corner heights the 3D view draws (ADR-478, ADR-483): gentle steps evened out, larger ones kept, the shoreline rounded, a diagonal coast's
+/// waterline and cliff straight.
+/// </summary>
 public class ShownReliefTests
 {
     [Fact]
@@ -47,7 +50,7 @@ public class ShownReliefTests
     }
 
     [Fact]
-    public void WaterAndRock_KeepTheirStoredHeights()
+    public void Rock_KeepsItsStoredHeights_AndTheBedStaysUnderTheSurface()
     {
         var map = new AdventureMap(9, 3);
         for (var y = 0; y < 3; y++)
@@ -61,10 +64,81 @@ public class ShownReliefTests
 
         ReliefShaper.FromTerrain(map);
 
-        foreach (var cx in new[] { 0, 1, 2, 7, 8, 9 })
+        foreach (var cx in new[] { 7, 8, 9 })
         {
             Assert.Equal(map.GetCorner(0, cx, 1), ShownRelief.At(map, 0, cx, 1));
         }
+
+        foreach (var cx in new[] { 0, 1, 2 })
+        {
+            Assert.True(ShownRelief.At(map, 0, cx, 1) < ReliefLimits.SeaLevel);
+        }
+    }
+
+    [Theory]
+    [InlineData(1)] // a diagonal coast
+    [InlineData(2)] // one twice as steep
+    public void ADiagonalBeach_HasAStraightWaterline(int slope)
+    {
+        var map = Coast(slope, cliffs: false);
+
+        var line = Crossings(map, slope, 0f);
+        Assert.InRange(line.Max() - line.Min(), 0f, 0.1f); // along the coast's line, not its tiles' steps
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void ADiagonalCliffCoast_HasAStraightEdge_AndDropsSteeply(int slope)
+    {
+        var map = Coast(slope, cliffs: true);
+
+        // Where the face passes half its height: straight along the coast.
+        var line = Crossings(map, slope, ReliefTable.Of(TerrainType.Grass).Base / 2f / ReliefLimits.StepsPerCell);
+        Assert.InRange(line.Max() - line.Min(), 0f, 0.1f);
+
+        // The ground stays level up to the edge, and the bed lies deep half a tile past it.
+        var y = 10;
+        var edge = (20 - (y / (float)slope)) - 0.5f;
+        Assert.True(ReliefSurface.HeightAt(map, 0, edge - 0.6f, y) > 0.9f);
+        Assert.True(ReliefSurface.HeightAt(map, 0, edge + 0.6f, y) < -0.5f);
+    }
+
+    /// <summary>A grass map with deep water where x + y / <paramref name="slope"/> ≥ 20, its shores beaches or cliffs.</summary>
+    private static AdventureMap Coast(int slope, bool cliffs)
+    {
+        var map = new AdventureMap(28, 24);
+        for (var y = 0; y < 24; y++)
+        {
+            for (var x = 0; x < 28; x++)
+            {
+                map.SetTerrain(new MapPosition(x, y), (x * slope) + y >= 20 * slope ? TerrainType.Water : TerrainType.Grass);
+            }
+        }
+
+        ReliefShaper.FromTerrain(map, cliffs ? _ => true : null);
+        return map;
+    }
+
+    /// <summary>
+    /// For each row where the coast lies away from the map's edges, where the shown ground first falls under <paramref name="height"/> going east, less the coast's
+    /// own line (x + y / slope = 20 on the tiles' edges): a straight edge gives the same number on every row.
+    /// </summary>
+    private static List<float> Crossings(AdventureMap map, int slope, float height)
+    {
+        var line = new List<float>();
+        for (var y = 4f; y <= Math.Min(19f, 15f * slope); y += 0.25f) // the coast four tiles or more from the map's edges
+        {
+            var x = 0f;
+            while (ReliefSurface.HeightAt(map, 0, x, y) >= height)
+            {
+                x += 0.01f;
+            }
+
+            line.Add(x + (y / slope));
+        }
+
+        return line;
     }
 
     [Fact]

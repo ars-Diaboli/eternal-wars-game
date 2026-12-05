@@ -1,0 +1,120 @@
+{
+  "formatVersion": 48,
+  "name": "Coasts",
+  "description": "Smoke map: a lake with beaches and one with cliff coasts, both with diagonal shores (ADR-483).",
+  "width": 32,
+  "height": 22,
+  "terrain": [
+    [
+      "dggggggggggggggggggggggdgggggggg",
+      "ggggggggggggggggdggggggggggggggg",
+      "gggggggggdgggggggggggggggggggggg",
+      "ggdggggggggggggggggggggggdgggggg",
+      "ggggggggggggggggggdggg~ggggggggg",
+      "gggggggggggdgggggggg~~~~~ggggggg",
+      "ggggdgggggggggggggg~~~~~~~gdgggg",
+      "ggggggg~ggggggggg~~~~~~~~~~~gggg",
+      "gggggg~~~ggggdgg~~~~~~~~~~~~~ggg",
+      "ggggg~~~~~gggg~~~~~~~~~~~~~~~~~g",
+      "ggggg~~~~~gggggg~~~~~~~~~~~~~ggg",
+      "gggg~~~~~~~gggggg~~~~~~~~~~~gggg",
+      "ggg~~~~~~~~~ggggggg~~~~~~~gggggd",
+      "gd~~~~~~~~~~~ggggggg~~~~~ggggggg",
+      "ggg~~~~~~~~~gggggdgggg~~~~~ggggg",
+      "gggg~~~~~~~ggggggggggg~~~~~ggggg",
+      "gggdg~~~~~gggggggggggg~~~~~ggggg",
+      "ggggg~~~~~gggggggggdgg~~~~~ggggg",
+      "gggggg~~~gggdggggggggg~~~~~ggggg",
+      "gggggdg~ggggggggggggggggggggdggg",
+      "gggggggggggggggggggggdgggggggggg",
+      "ggggggggggggggdggggggggggggggggg"
+    ]
+  ],
+  "heights": [
+    [
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888777788888888888----88888888",
+      "88888760067888888888--((--8888888",
+      "888876000067888888---((((---88888",
+      "8887600;;00678888--((((((((--8888",
+      "887750;;;;0577888--((((((((--8888",
+      "877600;--;00678888---((((---88888",
+      "87600;;--;;007788888--((--8888888",
+      "7700;;----;;567888888----88888888",
+      "7700;;----;;56788888888--88888888",
+      "87600;;--;;007788888888----888888",
+      "877600;--;0067888888888-((-888888",
+      "887750;;;;0577888888888-((-888888",
+      "8887600;;00678888888888----888888",
+      "888876000067888888888888888888888",
+      "888877600677888888888888888888888",
+      "888887777778888888888888888888888",
+      "888888877888888888888888888888888"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Orrin",
+      "owner": 0,
+      "x": 11,
+      "y": 9,
+      "level": 0,
+      "attack": 2,
+      "defense": 1,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.pikeman",
+          "count": 20
+        },
+        {
+          "slot": 1,
+          "creature": "haven.archer",
+          "count": 10
+        }
+      ],
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Sandro",
+      "owner": 1,
+      "x": 30,
+      "y": 2,
+      "level": 0,
+      "attack": 1,
+      "defense": 2,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "inferno.horned-demon",
+          "count": 22
+        },
+        {
+          "slot": 1,
+          "creature": "inferno.hell-hound",
+          "count": 8
+        }
+      ],
+      "spellBook": false
+    }
+  ],
+  "objects": []
+}

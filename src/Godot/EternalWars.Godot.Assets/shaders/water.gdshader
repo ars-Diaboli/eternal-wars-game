@@ -1,7 +1,7 @@
 // The adventure map's water (ADR-478): one flat surface a level at the sea level, over its deep and shallow water and a tile round them.
 //
-// The ground (the bed) lies under it; how deep the water is at a pixel comes from `bed_heights`, the shown corner heights in cells (one texel
-// a tile corner, read bilinearly), so the colour follows the bed and not the tiles:
+// The ground (the bed) lies under it; how deep the water is at a pixel comes from `bed_heights`, the shown ground's height in cells
+// (`bed_density` texels a tile from the map's first corner, read bilinearly), so the colour follows the bed and not the tiles:
 //  - the light's path through the water (the depth over how steeply the eye looks down) is absorbed towards `deep_color`, and the water is
 //    clearer (less opaque) where it is shallow, so the bed shows through near the shore and fades out in the deep;
 //  - at the waterline (where the bed rises to the surface: dry ground or a cliff) the water fades out over `edge_depth` and foam gathers
@@ -12,9 +12,10 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, specular_schlick_ggx;
 
-// R = the shown corner height in cells; one texel a corner, (width + 1) × (height + 1).
+// R = the shown ground's height in cells; `bed_density` texels a tile, (width × density + 1) × (height × density + 1).
 uniform sampler2D bed_heights : filter_linear, repeat_disable;
 uniform vec2 corner_count = vec2(2.0);
+uniform float bed_density = 1.0;
 uniform float tile_size = 1.0;
 // The level's base in world height: a corner height of 0 is here.
 uniform float floor_y = 0.0;
@@ -60,9 +61,9 @@ float value_noise(vec2 p) {
 	return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
-// The bed's height in cells at a world point: corner (cx, cy) is at world ((cx - 0.5), (cy - 0.5)) tiles, its texel's centre at (cx + 0.5).
+// The bed's height in cells at a world point: texel (i, j) is at world ((i / density - 0.5), (j / density - 0.5)) tiles, its centre at i + 0.5.
 float bed_at(vec2 xz) {
-	vec2 corner = xz / tile_size + 0.5;
+	vec2 corner = (xz / tile_size + 0.5) * bed_density;
 	return texture(bed_heights, (corner + 0.5) / corner_count).r;
 }
 

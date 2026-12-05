@@ -320,7 +320,9 @@ battle, makes it look at every piece. `StateCodec` writes those pieces field by 
   `PathFinder` uses it too, so a planned route costs what walking it costs.
 - Roads and rivers are extra per-tile layers on `AdventureMap`. The ground's height is a per-corner layer beside them (ADR-182,
   `ReliefShaper`, `GroundHeightAt`), for looks only: no rule reads it. The 3D view shows it as the smooth surface `ReliefSurface` lays
-  through the shown corners (ADR-209; `ShownRelief` evens out the eighths' terraces and rounds the shoreline, kept per `AdventureMap.Revision`)
+  through the shown corners (ADR-209; `ShownRelief` evens out the eighths' terraces, the banks and the beds and rounds the shoreline, kept per
+  `AdventureMap.Revision`; round a cliff coast's lips `ShownRelief.Coast` gives the ground above and the bed below, the face where the share of
+  water crosses a half, ADR-483)
   with rock lifted (`ReliefSurface.Lift`), and water as one surface at the sea level over it (`WaterView`, ADR-478); views put things on it with `MapSpace.ToGround` (and `OnSlope` for flat markers) and pick tiles with
   `MapSpace.PickTile(camera, point, map, level)`, which follows the slopes. The editor shapes it through `MapEditorSession.Heights`
   (`HeightEditor`); terrain painting (Auto height) and object placement shape it inside their own commands. Every change publishes

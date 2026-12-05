@@ -65,6 +65,7 @@
 | [427](#adr-427-mirrored-zones-keep-their-landmarks-the-step-8-reviews-fixes-adr-425-2026-11-29) | Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29) | implemented |
 | [434](#adr-434-ground-clutter-at-40--of-its-first-density-owner-adr-425-2026-11-29) | Ground clutter at 40 % of its first density (owner, ADR-425, 2026-11-29) | implemented |
 | [478](#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented |
+| [483](#adr-483-smooth-diagonal-shores-and-banks-cliff-coasts-the-shoreline-above-the-water-as-a-cliffs-lip-the-generator-rings-some-lakes-with-cliffs-owner-adr-478-2026-12-05) | Smooth diagonal shores and banks; cliff coasts: the shoreline above the water as a cliff's lip; the generator rings some lakes with cliffs (owner, ADR-478, 2026-12-05) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1580,3 +1581,34 @@ LAN change: the relief stays looks only.
 - Tests: `ShownReliefTests`, `WaterBodiesTests`, `ReliefTests` (the cliff's foot, deep beds, an area reshape equals the whole
   level's), `ReliefSurfaceTests` (the lift), `ReliefPainterTests` (crags, no noise on the shore, the shown ground's bend on three
   generated maps), `HeightFormatTests` (the v48 step); format samples v47 and v48, the pinned maps at version 23.
+
+### ADR-483: Smooth diagonal shores and banks; cliff coasts: the shoreline above the water as a cliff's lip; the generator rings some lakes with cliffs (owner, ADR-478, 2026-12-05)
+**Status**: implemented (2026-12-05); amends ADR-478's limits (the shoreline beside dry ground may stand above the sea level) and its
+shown ground. Generator version 24; no rule, AI, save, LAN or map format change (the corner heights keep their codes; only the range a
+shoreline corner may take widens).
+
+- **Owner**: diagonal height transitions look angled (a diagonal coast's bank and waterline run in tile steps): make them smoother; let a
+  surface meet water by a cliff too; the random map generator should use both kinds (smooth and cliffs) for its bodies of water.
+- **Smooth diagonals** (`ShownRelief`, view only): a dry corner's mean now also takes every beach shore corner within 2 (at its shown
+  height), so the bank down to the water is one even slope instead of a step per corner row; a water corner takes the mean of the water
+  and beach shore corners within 2 (the bed's slope even too, held under the surface); the shore corner's share of water weighs the
+  nearer of the 4 × 4 tiles more (binomial). A diagonal coast's waterline is straight to within a few hundredths of a tile.
+- **Cliff coasts**: a shoreline corner beside dry ground may stand 0–4 cells (`ReliefLimits.RangeAt`); at the sea level it is a beach, above
+  it the lip of a cliff. `ReliefShaper.FromTerrain` takes the water tiles with cliff coasts: their lips get the land's height with that
+  water left out of the blur (as rock is), at least `CliffLip` (¼ cell), so the ground runs level to the edge, and the bed under them is a
+  step deeper (−1 cell at the first corner). Levelling under objects leaves the shoreline alone.
+- **Drawn along the coast's line** (`ShownRelief.Coast`, `ReliefSurface`): in the tiles round a lip and the ring past them the surface is
+  the ground above the cliff (the lips' mean carried over the water) down to the bed below it, the face where the share of water round
+  the point (interpolated from the corners) crosses a half, about a third of a tile wide (`CliffFace`); so the cliff's edge follows the
+  coast's line, not its tiles' steps. Steep ground takes the cliff picture (ADR-478). The water's shader reads the shown surface at 4
+  samples a tile (`WaterView.BedDensity`), so its depth and foam follow the face and the beaches.
+- **The editor**: the height brush raises a shoreline into a cliff's lip and lowers it back to a beach; "Heights from terrain" and Auto
+  height give beaches.
+- **The generator** (stage 6c, `WaterBodies`): each flooded pond or lake on land at least 0.75 cell high (sand and up, by its neighbours'
+  terrain) is ringed by cliffs one time in two, drawn from its own stream (`coasts`), so the rest of the map is the same either way; the
+  relief pass reads `GeneratedMap.CliffCoasts`.
+- Smoke `editor-coasts` (`tools/smoke/coasts.ewmap.json`): a lake with beaches and one ringed by cliffs, both with diagonal shores.
+- Tests: `ShownReliefTests` (a diagonal beach's straight waterline, a diagonal cliff coast's straight edge and its drop, at two slopes;
+  the bed under the surface), `CliffCoastTests` (the range, the shaper's lip and bed, an area reshape equals the whole level's, levelling
+  leaves the shore), `HeightEditorTests` (the brush raises a lip and lowers it to a beach), `WaterBodiesTests` (beaches and cliffs on six
+  generated maps), the pinned maps at version 24.

@@ -41,6 +41,8 @@ $heroScreenMap = Join-Path $PSScriptRoot 'smoke/hero-screen.ewmap.json'
 $battleMap = Join-Path $PSScriptRoot 'smoke/battle.ewmap.json'
 $townsMap = Join-Path $PSScriptRoot 'smoke/towns.ewmap.json'
 $roadsMap = Join-Path $PSScriptRoot 'smoke/roads.ewmap.json'
+$coastsMap = Join-Path $PSScriptRoot 'smoke/coasts.ewmap.json'
+$pickupsMap = Join-Path $PSScriptRoot 'smoke/pickups.ewmap.json'
 $townExchangeMap = Join-Path $PSScriptRoot 'smoke/town-exchange.ewmap.json'
 $townLayoutsMap = Join-Path $PSScriptRoot 'smoke/town-layouts.ewmap.json'
 $townStatesMap = Join-Path $PSScriptRoot 'smoke/town-states.ewmap.json'
@@ -195,6 +197,13 @@ $scenarios = @(
        Input = '3:key:Enter;16:wheel:up,4,800,450' },
     # The same roads in the map editor, which shows the whole map without fog.
     @{ Name = 'editor-roads'; App = 'EternalWars.MapEditor'; Frames = 16; Map = $roadsMap; Input = '6:wheel:up,2,700,450' },
+    # Beaches and cliff coasts (ADR-483) in the map editor, which shows the whole map without fog: a lake with beaches on the left, one ringed by
+    # cliffs on the right, both with diagonal shores; then zoomed in on the cliffs.
+    @{ Name = 'editor-coasts'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $coastsMap; Input = '10:wheel:up,3,900,400' },
+    # Pickups (ADR-484): every resource pile turned 30–45° off the grid, a chest, the three artifacts, a Pandora's Box and a campfire, each with
+    # its warm rim and the round light under it; in the editor (no fog), then zoomed in, and in the game from Orrin's start.
+    @{ Name = 'editor-pickups'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $pickupsMap; Input = '10:wheel:up,4,700,420' },
+    @{ Name = 'game-pickups'; App = 'EternalWars.Game'; Frames = 24; Map = $pickupsMap; Input = '3:key:Enter;12:wheel:up,3,800,420' },
     # The town's 3D scene (ADR-297): T opens Castlebridge (Haven's layout behind the bars, the map put away); a click on the tavern opens the
     # Tavern window, one on the keep the Hall; a right click on the Footman's dwelling (a greybox block) its information; Escape leaves, and
     # the map is back.

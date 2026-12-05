@@ -142,16 +142,21 @@ public class HeightEditorTests
     }
 
     [Fact]
-    public void TheShoreline_StaysAtZero_WhatTheToolsDo()
+    public void TheShoreline_RaisedIsACliffsLip_LoweredABeachAgain_NeverUnderTheWater()
     {
         var editor = Editor();
         editor.Heights.AutoHeight = false;
         editor.Terrain.Paint(Middle, TerrainType.Water);
         editor.Heights.FromTerrain();
+        Assert.Equal(0, Corner(editor, 10, 10)); // shared by the water tile and grass: a beach
 
         editor.Heights.Raise(Middle, 1, HeightEditor.MaxStrength);
+        Assert.Equal(HeightEditor.MaxStrength, Corner(editor, 10, 10)); // a cliff coast (ADR-483)
+        Assert.Equal(HeightEditor.MaxStrength, Corner(editor, 11, 11));
 
-        Assert.Equal(0, Corner(editor, 10, 10)); // shared by the water tile and grass
+        editor.Heights.Lower(Middle, 1, HeightEditor.MaxStrength);
+        editor.Heights.Lower(Middle, 1, HeightEditor.MaxStrength);
+        Assert.Equal(0, Corner(editor, 10, 10));
         Assert.Equal(0, Corner(editor, 11, 11));
     }
 

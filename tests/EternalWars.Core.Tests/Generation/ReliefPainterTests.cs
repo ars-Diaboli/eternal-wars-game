@@ -114,7 +114,8 @@ public class ReliefPainterTests
             var level = mapObject.Position.Level;
             var free = mapObject.OccupiedCells().Select(c => c.Position)
                 .SelectMany(p => new[] { (p.X, p.Y), (p.X + 1, p.Y), (p.X, p.Y + 1), (p.X + 1, p.Y + 1) })
-                .Where(c => ReliefLimits.RangeAt(map, level, c.Item1, c.Item2) is var (min, max) && min < max); // not held by a shore or cliff
+                .Where(c => ReliefLimits.RangeAt(map, level, c.Item1, c.Item2) is var (min, max) && min < max
+                    && !GroundKinds.Around(map, level, c.Item1, c.Item2).HasWater); // not held by a shore or cliff
             Assert.InRange(free.Select(c => map.GetCorner(level, c.Item1, c.Item2)).Distinct().Count(), 0, 1);
         }
     }

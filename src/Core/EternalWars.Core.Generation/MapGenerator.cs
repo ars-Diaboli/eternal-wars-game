@@ -21,7 +21,7 @@ public static class MapGenerator
     /// Bumped whenever a change makes a template, size, players and seed give another map; saved with generated games and shown with the seed, so a
     /// shared seed from another version can be warned about.
     /// </summary>
-    public const int Version = 23;
+    public const int Version = 24;
 
     /// <summary>How many seeds <see cref="GenerateBest"/> tries: the seed, then sub-seeds of it.</summary>
     public const int Attempts = 16;
@@ -56,10 +56,10 @@ public static class MapGenerator
         SignPlacer.Place(template, map, seed);
         ZonePaths.Join(template, map);
         ObstacleFiller.Fill(template, map, seed);
-        WaterBodies.Flood(map);
+        WaterBodies.Flood(map, seed);
 
         // The ground's height last, from the final terrain (the passages change it), then levelled under the objects (ADR-182).
-        ReliefPainter.Paint(map.Map, seed, p => layout.ZoneAt(p.X, p.Y, p.Level));
+        ReliefPainter.Paint(map.Map, seed, p => layout.ZoneAt(p.X, p.Y, p.Level), map.CliffCoasts.Contains);
         ReliefShaper.Level(map.Map, map.Objects);
         map.Fairness = MapFairness.Check(template, map);
         foreach (var problem in map.Fairness.Problems)

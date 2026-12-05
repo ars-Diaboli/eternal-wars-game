@@ -9,12 +9,19 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Pickups (ADR-484, 2026-12-05): resource piles turned 30–45° off the grid; piles, chests, artifacts, loot and Pandora's Boxes glow a little
+  (a warm rim as the model batches' overlay, a round light under them; `shaders/pickup_glow.gdshader`). Smoke `editor-pickups`, `game-pickups`.
+- Smooth shores and cliff coasts (ADR-483, 2026-12-05): the shown ground blends the bank and the bed with the beach's corners, so a
+  diagonal coast's waterline runs straight; a shoreline beside dry ground may stand above the water as a cliff's lip, drawn along the
+  coast's line (`ShownRelief.Coast`); the water shader reads the shown surface at 4 samples a tile; the generator rings half its lakes on
+  ground 0.75 cell or higher with cliffs (`coasts` stream, generator version 24). Smoke `editor-coasts`.
 - Roads as smooth curves (ADR-482, 2026-12-05): `PathCurves` (Core) lays a B-spline through the road tiles, round at turns and twisting
   a little on straight stretches; `PathStrips` bends the strip along it (rivers keep ADR-428's pieces). Smoke `game-roads`, `editor-roads`.
 - Tavern window and hero screen touches (ADR-481, 2026-12-05): large selectable portraits beside the picked hero's sheet; Loose/Tight
   as radio buttons; the doll's columns evenly spaced; the close button at the bar's end.
 - Creature portraits on one scale (ADR-479, 2026-12-04): prompts and `NEG-CREATURE` now size a creature by its `size` and let long
   weapons, tails and wings be cut; 154 portraits can be re-framed (no script yet), 26 sheets need regenerating (listed in the ADR).
+  Regenerated and framed so far (2026-12-05): Dungeon D5, D7, Stronghold T4, Dragon Utopia U2, Conflux C2, C7, Swamp Bestiary W2, W4, W5, W6, W7.
 - Water and cliffs (ADR-478, 2026-12-04): a transparent water surface at the sea level over shallow water's bed (0.25 cell under) and deep
   beds sinking to 1.5 cells, coloured by depth, with waves, foam and the bed showing near the shore (`WaterView`, `water.gdshader`); rock
   rises as a cliff from the walkable ground at its foot, with crags, a view-only lift so one-tile walls stand up, and the cliff picture on

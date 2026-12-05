@@ -160,7 +160,7 @@ internal static class MapMigrations
     }
 
     /// <summary>
-    /// v39 (ADR-182 j): the ground has a height per tile corner; an older map gets its terrain's (<see cref="ReliefShaper.FromTerrain(AdventureMap)"/>:
+    /// v39 (ADR-182 j): the ground has a height per tile corner; an older map gets its terrain's (<see cref="ReliefShaper.FromTerrain(AdventureMap, Func{MapPosition, bool}?)"/>:
     /// blended, no noise). A map whose size or terrain cannot be read is left for the reader to refuse.
     /// </summary>
     private sealed class HeightsFromTerrain : IMapMigration

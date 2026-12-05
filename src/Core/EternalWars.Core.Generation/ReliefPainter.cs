@@ -4,7 +4,7 @@ using EternalWars.Core.Domain.Map;
 namespace EternalWars.Core.Generation;
 
 /// <summary>
-/// The generator's relief pass (ADR-182 d): the ground's height from terrain (<see cref="ReliefShaper.FromTerrain(AdventureMap)"/>), then a
+/// The generator's relief pass (ADR-182 d): the ground's height from terrain (<see cref="ReliefShaper.FromTerrain(AdventureMap, Func{MapPosition, bool}?)"/>), then a
 /// little noise so no two maps look alike, and dunes on sand; then the limits (<see cref="ReliefLimits"/>). Draws only from its own streams
 /// (<c>heights</c> per level, <c>dunes</c> per zone), so the rest of a generated map is the same with or without it. Looks only.
 /// <list type="bullet">
@@ -42,13 +42,14 @@ public static class ReliefPainter
 
     /// <summary>
     /// Shapes every level of <paramref name="map"/> from its terrain plus noise and dunes drawn from <paramref name="seed"/>.
-    /// <paramref name="zoneOf"/> gives a tile's zone, whose dunes run one way (left out: one zone per map).
+    /// <paramref name="zoneOf"/> gives a tile's zone, whose dunes run one way (left out: one zone per map); the water tiles
+    /// <paramref name="cliffs"/> marks have cliff coasts (ADR-483).
     /// </summary>
-    public static void Paint(AdventureMap map, ulong seed, Func<MapPosition, int>? zoneOf = null)
+    public static void Paint(AdventureMap map, ulong seed, Func<MapPosition, int>? zoneOf = null, Func<MapPosition, bool>? cliffs = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         zoneOf ??= _ => 0;
-        ReliefShaper.FromTerrain(map);
+        ReliefShaper.FromTerrain(map, cliffs);
         var streams = new SeedStreams(seed);
         var dunes = new Dictionary<int, Dune>();
         for (var level = 0; level < map.Levels; level++)

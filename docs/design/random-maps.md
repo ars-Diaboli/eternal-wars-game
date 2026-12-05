@@ -209,9 +209,11 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
   warns that the seed may give another map.
 
 ## Relief
-(ADR-181, ADR-182, ADR-478.) The last pass (`ReliefPainter`), once the passages and scenery have settled the terrain,
+(ADR-181, ADR-182, ADR-478, ADR-483.) The last pass (`ReliefPainter`), once the passages and scenery have settled the terrain,
 gives every tile corner its terrain's height ([the table and limits](presentation.md#art-direction)), blended over about 3 tiles where
-terrains meet; rock rises as a cliff from the walkable ground at its foot and deep water's bed sinks away from the shore. Then noise from
+terrains meet; rock rises as a cliff from the walkable ground at its foot and deep water's bed sinks away from the shore. A pond or lake
+that became water is ringed by beaches, the bank sloping down to the waterline, or, one time in two on land at least 0.75 cell high (its
+own stream, `coasts`), by cliffs: the ground runs level to the water's edge and drops into deep water. Then noise from
 the seed: ±0.25 cell widths on walkable ground (none on ice, the shoreline or under water), dunes of ±0.15 in rows on sand (each zone draws
 their direction), crags of ±0.75 on rock. It draws only from its own streams (`heights` and `crags` per level, `dunes` per zone), so nothing
 else on the map depends on it. The ground under each multi-tile object's footprint is then levelled to its entrance's height; roads and rivers follow the ground.

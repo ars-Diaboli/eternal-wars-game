@@ -6,6 +6,8 @@ namespace EternalWars.Core.Domain.Map;
 /// The ground as the 3D view shows it (ADR-209, ADR-478): a smooth surface through the shown corner heights (<see cref="ShownRelief"/>: the
 /// stored ones with the rounding steps of gentle ground evened out), so hills read rounded instead of faceted; and over rock tiles a cliff that
 /// rises from the edge it shares with walkable ground or water (<see cref="RockLift"/>), so even a rock wall one tile wide stands up as rock.
+/// Round a cliff coast's lips (<see cref="ShownRelief.Coast"/>, ADR-483) the surface is the ground above the cliff down to the bed below it,
+/// the face where the share of water round the point crosses a half (<see cref="CliffFace"/>), so the cliff runs along the coast's line.
 /// Rendering only; rules sample the relief bilinearly (<see cref="AdventureMap.GroundHeightAt(int, float, float)"/>).
 /// </summary>
 /// <remarks>
@@ -32,18 +34,31 @@ public static class ReliefSurface
     public const float MostLift = RockLift * (1 + LiftVariation);
 
     /// <summary>
+    /// How far either side of a half the share of water runs across a cliff coast's face (ADR-483); the share changes by about a half a tile
+    /// across a coast, so the face is about a third of a tile wide.
+    /// </summary>
+    public const float CliffFace = 0.08f;
+
+    /// <summary>
     /// The shown ground's height in cell widths at a point given in tile units, where tile (x, y)'s centre is (x, y) and its corners are half a
     /// tile away; points outside the map take the nearest edge.
     /// </summary>
     public static float HeightAt(AdventureMap map, int level, float x, float y)
+    {
+        var shown = ShownRelief.Coast(map, level) is { } coast && OnCoast(coast, map, x, y)
+            ? CoastAt(coast, map, x, y)
+            : Surface(ShownRelief.Corners(map, level), map, x, y);
+        return (shown / ReliefLimits.StepsPerCell) + Lift(map, level, x, y);
+    }
+
+    /// <summary>The monotone bicubic through <paramref name="corners"/> (one per corner, as <see cref="ShownRelief.Corners"/>) at a point.</summary>
+    private static float Surface(float[] corners, AdventureMap map, float x, float y)
     {
         var u = Math.Clamp(x + 0.5f, 0f, map.Width);
         var v = Math.Clamp(y + 0.5f, 0f, map.Height);
         var cx = Math.Min((int)MathF.Floor(u), map.Width - 1);
         var cy = Math.Min((int)MathF.Floor(v), map.Height - 1);
         var (fx, fy) = (u - cx, v - cy);
-
-        var corners = ShownRelief.Corners(map, level);
         var stride = map.Width + 1;
         float Row(int row)
         {
@@ -52,7 +67,23 @@ public static class ReliefSurface
             return Monotone(At(-1), At(0), At(1), At(2), fx);
         }
 
-        return (Monotone(Row(-1), Row(0), Row(1), Row(2), fy) / ReliefLimits.StepsPerCell) + Lift(map, level, x, y);
+        return Monotone(Row(-1), Row(0), Row(1), Row(2), fy);
+    }
+
+    /// <summary>Whether the point lies in a tile round a cliff coast's lip.</summary>
+    private static bool OnCoast(CliffCoast coast, AdventureMap map, float x, float y)
+    {
+        var tx = Math.Clamp((int)MathF.Floor(x + 0.5f), 0, map.Width - 1);
+        var ty = Math.Clamp((int)MathF.Floor(y + 0.5f), 0, map.Height - 1);
+        return coast.Tiles[(ty * map.Width) + tx];
+    }
+
+    /// <summary>A cliff coast's surface at a point, in eighths: the ground above where little water lies round it, the bed where much does.</summary>
+    private static float CoastAt(CliffCoast coast, AdventureMap map, float x, float y)
+    {
+        var t = Math.Clamp(((Surface(coast.Share, map, x, y) - 0.5f) / (2 * CliffFace)) + 0.5f, 0f, 1f);
+        var (upper, lower) = (Surface(coast.Upper, map, x, y), Surface(coast.Lower, map, x, y));
+        return upper + ((lower - upper) * t * t * (3 - (2 * t)));
     }
 
     /// <summary>
@@ -161,14 +192,18 @@ public static class ReliefSurface
         }
 
         var heights = new float[columns, rows];
+        var coast = ShownRelief.Coast(map, level);
         for (var j = 0; j < rows; j++)
         {
             var (cy, fy) = down[j];
             var (r0, r1, r2, r3) = (Math.Max(cy - 1, 0) - firstRow, cy - firstRow, cy + 1 - firstRow, Math.Min(cy + 2, map.Height) - firstRow);
             for (var i = 0; i < columns; i++)
             {
-                heights[i, j] = (Monotone(alongX[i, r0], alongX[i, r1], alongX[i, r2], alongX[i, r3], fy) / ReliefLimits.StepsPerCell)
-                    + Lift(map, level, left + (i * step), top + (j * step));
+                var (x, y) = (left + (i * step), top + (j * step));
+                var shown = coast is not null && OnCoast(coast, map, x, y)
+                    ? CoastAt(coast, map, x, y)
+                    : Monotone(alongX[i, r0], alongX[i, r1], alongX[i, r2], alongX[i, r3], fy);
+                heights[i, j] = (shown / ReliefLimits.StepsPerCell) + Lift(map, level, x, y);
             }
         }
 

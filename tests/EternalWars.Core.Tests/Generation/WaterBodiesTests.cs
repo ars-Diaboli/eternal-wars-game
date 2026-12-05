@@ -1,11 +1,15 @@
 using EternalWars.Core.Data.Templates;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Generation;
 
 namespace EternalWars.Core.Tests.Generation;
 
-/// <summary>Stage 6c of the generator (ADR-478): the scenery's lakes become deep water, except on snow, where the frozen model stays.</summary>
+/// <summary>
+/// Stage 6c of the generator (ADR-478): the scenery's lakes become deep water, except on snow, where the frozen model stays; some are ringed by
+/// cliffs, the others by beaches (ADR-483).
+/// </summary>
 public class WaterBodiesTests
 {
     [Theory]
@@ -24,25 +28,45 @@ public class WaterBodiesTests
     }
 
     [Fact]
-    public void TheLakes_AreWaterOnTheMap_WithTheirBedsShaped()
+    public void TheLakes_AreWaterOnTheMap_WithTheirBedsShaped_UnderBeachesOrCliffs()
     {
-        var lakes = 0;
+        var (lakes, beaches, cliffs) = (0, 0, 0);
         foreach (var seed in Enumerable.Range(1, 6).Select(s => (ulong)s))
         {
-            var map = MapGenerator.Generate(BuiltInTemplates.Find("duel")!, 72, seed).Map;
+            var generated = MapGenerator.Generate(BuiltInTemplates.Find("duel")!, 72, seed);
+            var map = generated.Map;
             var water = map.Positions(0).Where(p => map.GetTerrain(p) == TerrainType.Water).ToList();
             lakes += water.Count;
 
-            // Deep water's corners lie under the surface, the waterline at it.
+            // Deep water's own corners lie under the surface; its shore is at it (a beach) or, round a cliff coast's water, above it (the lip).
             foreach (var tile in water)
             {
                 foreach (var (cx, cy) in new[] { (tile.X, tile.Y), (tile.X + 1, tile.Y), (tile.X, tile.Y + 1), (tile.X + 1, tile.Y + 1) })
                 {
-                    Assert.True(map.GetCorner(0, cx, cy) <= ReliefLimits.SeaLevel);
+                    var corner = map.GetCorner(0, cx, cy);
+                    var kinds = GroundKinds.Around(map, 0, cx, cy);
+                    var cliff = new[] { (cx - 1, cy - 1), (cx, cy - 1), (cx - 1, cy), (cx, cy) }
+                        .Any(t => generated.CliffCoasts.Contains(new MapPosition(t.Item1, t.Item2)));
+                    if (kinds.IsWater)
+                    {
+                        Assert.True(corner < ReliefLimits.SeaLevel);
+                    }
+                    else if (kinds.HasDry && cliff)
+                    {
+                        Assert.True(corner > ReliefLimits.SeaLevel);
+                        cliffs++;
+                    }
+                    else if (!cliff)
+                    {
+                        Assert.Equal(ReliefLimits.SeaLevel, corner);
+                        beaches++;
+                    }
                 }
             }
         }
 
         Assert.True(lakes > 0, "no lake on six duel maps");
+        Assert.True(beaches > 0, "no beach on six duel maps");
+        Assert.True(cliffs > 0, "no cliff coast on six duel maps");
     }
 }

@@ -1,0 +1,208 @@
+{
+  "formatVersion": 48,
+  "name": "Pickups",
+  "description": "Smoke map: every resource pile, a chest, the three artifacts, a Pandora\u0027s Box and a campfire (ADR-484).",
+  "width": 24,
+  "height": 16,
+  "terrain": [
+    [
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg"
+    ]
+  ],
+  "heights": [
+    [
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue hero",
+      "owner": 0,
+      "x": 1,
+      "y": 1,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Red hero",
+      "owner": 1,
+      "x": 22,
+      "y": 14,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    },
+    {
+      "id": 3,
+      "name": "Orrin",
+      "owner": 0,
+      "x": 11,
+      "y": 11,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "pile",
+      "id": 1,
+      "definition": "pile.gold",
+      "x": 7,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 2,
+      "definition": "chest",
+      "x": 7,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "id": 3,
+      "definition": "pile.lumber",
+      "x": 9,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 4,
+      "definition": "artifact.minor",
+      "x": 9,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "id": 5,
+      "definition": "pile.ore",
+      "x": 11,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 6,
+      "definition": "artifact.major",
+      "x": 11,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "id": 7,
+      "definition": "pile.mercury",
+      "x": 13,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 8,
+      "definition": "artifact.relic",
+      "x": 13,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "id": 9,
+      "definition": "pile.sulfur",
+      "x": 15,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "pandorasBox",
+      "id": 10,
+      "definition": "pandoras-box",
+      "x": 15,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "id": 11,
+      "definition": "pile.crystal",
+      "x": 17,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 12,
+      "definition": "loot.campfire",
+      "x": 17,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "id": 13,
+      "definition": "pile.gold",
+      "x": 8,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "id": 14,
+      "definition": "pile.lumber",
+      "x": 12,
+      "y": 12,
+      "level": 0
+    }
+  ]
+}

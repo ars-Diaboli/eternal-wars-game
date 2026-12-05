@@ -8,8 +8,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// The water of one level (ADR-478): a flat surface at the sea level (<see cref="ReliefLimits.SeaLevel"/>) over every tile of deep or shallow
 /// water and the tiles round them, drawn by <c>shaders/water.gdshader</c> over the ground, which lies under it as the bed. The surface reaches
 /// a tile past the water so the waterline is where the bed rises out of it, not a tile's edge; dry ground never comes below the sea level, so
-/// it hides the surface there. The shader reads the bed's shown heights (<see cref="ShownRelief"/>) from a texture, one texel a corner, for the
-/// depth's colour and the foam. The surface goes on past the map's edge with the ground's apron while that shows.
+/// it hides the surface there. The shader reads the shown ground's height (<see cref="ReliefSurface"/>) from a texture, <see cref="BedDensity"/>
+/// texels a tile, for the depth's colour and the foam, so both follow a beach's slope and a cliff coast's face (ADR-483). The surface goes on past the map's edge with the ground's apron while that shows.
 /// </summary>
 public partial class WaterView : Node3D
 {
@@ -21,6 +21,9 @@ public partial class WaterView : Node3D
 
     /// <summary>The surface's place among transparent things: over the rivers' strips, under the roads' (a road through a ford shows) and the fog.</summary>
     public const int Priority = -3;
+
+    /// <summary>The bed texture's samples a tile along each axis: fine enough for a cliff's face a third of a tile wide.</summary>
+    public const int BedDensity = 4;
 
     private readonly MeshInstance3D _surface = new() { Name = "Surface" };
     private readonly MeshInstance3D _apron = new() { Name = "Apron" };
@@ -65,7 +68,6 @@ public partial class WaterView : Node3D
     /// <summary>Builds the surface and the bed's heights again: the level's terrain or heights changed.</summary>
     public void Refresh()
     {
-        UpdateBed();
         var (width, height) = (_map.Width, _map.Height);
         var water = new bool[width * height];
         var any = false;
@@ -94,6 +96,7 @@ public partial class WaterView : Node3D
             return false;
         }
 
+        UpdateBed(any);
         var inside = new List<Vector3>();
         var outside = new List<Vector3>();
         if (any)
@@ -116,17 +119,24 @@ public partial class WaterView : Node3D
         AdventureMapView.Replace(_apron, ToMesh(outside));
     }
 
-    /// <summary>The bed's shown heights in cells, one texel a corner (the shader's <c>bed_heights</c>).</summary>
-    private void UpdateBed()
+    /// <summary>
+    /// The shown ground's height in cells (the shader's <c>bed_heights</c>), <see cref="BedDensity"/> texels a tile from the map's first corner to
+    /// its last; a texel alone (no depth anywhere) while the level has no water.
+    /// </summary>
+    private void UpdateBed(bool water)
     {
-        var corners = ShownRelief.Corners(_map, _level);
-        var bytes = new byte[corners.Length * 4];
-        for (var i = 0; i < corners.Length; i++)
+        var density = water ? BedDensity : 1;
+        var (columns, rows) = water ? ((_map.Width * density) + 1, (_map.Height * density) + 1) : (1, 1);
+        var heights = water ? ReliefSurface.Grid(_map, _level, -0.5f, -0.5f, 1f / density, columns, rows) : new float[1, 1];
+        var bytes = new byte[columns * rows * 4];
+        for (var j = 0; j < rows; j++)
         {
-            BitConverter.TryWriteBytes(bytes.AsSpan(i * 4), corners[i] / ReliefLimits.StepsPerCell);
+            for (var i = 0; i < columns; i++)
+            {
+                BitConverter.TryWriteBytes(bytes.AsSpan(((j * columns) + i) * 4), heights[i, j]);
+            }
         }
 
-        var (columns, rows) = (_map.Width + 1, _map.Height + 1);
         var image = Image.CreateFromData(columns, rows, false, Image.Format.Rf, bytes);
         if (_bedTexture is not null && _bedImage.GetWidth() == columns && _bedImage.GetHeight() == rows)
         {
@@ -141,6 +151,7 @@ public partial class WaterView : Node3D
         }
 
         _material.SetShaderParameter("corner_count", new Vector2(columns, rows));
+        _material.SetShaderParameter("bed_density", (float)density);
     }
 
     /// <summary>A tile's square of surface, two triangles clockwise seen from above (Godot's front faces).</summary>

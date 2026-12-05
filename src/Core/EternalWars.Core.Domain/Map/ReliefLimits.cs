@@ -1,10 +1,11 @@
 namespace EternalWars.Core.Domain.Map;
 
 /// <summary>
-/// The relief's limits (ADR-075, ADR-182 h, ADR-478), in eighths of a cell width. A corner's range follows the tiles that share it: dry
-/// walkable ground 0–4 cell widths, water (deep or shallow) below 0, impassable rock above 4. Where water meets dry ground or rock the corner
-/// is the shoreline, 0, the water's surface (<see cref="SeaLevel"/>). Where rock meets dry ground the corner is the cliff's foot and belongs to
-/// the ground (0–4): the cliff rises inside the rock. Nothing more is enforced.
+/// The relief's limits (ADR-075, ADR-182 h, ADR-478, ADR-483), in eighths of a cell width. A corner's range follows the tiles that share it: dry
+/// walkable ground 0–4 cell widths, water (deep or shallow) below 0, impassable rock above 4. Where water meets dry ground the corner is the
+/// shoreline: at the water's surface (<see cref="SeaLevel"/>) a beach, above it the lip of a cliff coast (up to 4 cells, as the ground). Where
+/// water meets only rock the corner is 0, the rock's cliff rising inside it. Where rock meets dry ground the corner is the cliff's foot and
+/// belongs to the ground (0–4): the cliff rises inside the rock. Nothing more is enforced.
 /// </summary>
 public static class ReliefLimits
 {
@@ -32,7 +33,8 @@ public static class ReliefLimits
         var around = GroundKinds.Around(map, level, cx, cy);
         return around switch
         {
-            _ when around.HasWater && (around.HasDry || around.HasRock) => (SeaLevel, SeaLevel),
+            _ when around.HasWater && around.HasDry => (SeaLevel, WalkableMax),
+            _ when around.HasWater && around.HasRock => (SeaLevel, SeaLevel),
             _ when around.HasWater => (StoredMin, SeaLevel - 1),
             _ when around.HasDry => (0, WalkableMax),
             _ => (WalkableMax + 1, StoredMax),

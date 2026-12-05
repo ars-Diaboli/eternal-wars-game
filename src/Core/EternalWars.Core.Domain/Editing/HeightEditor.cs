@@ -90,7 +90,7 @@ public sealed class HeightEditor
         });
     }
 
-    /// <summary>Gives the ground under the brush its terrains' height (<see cref="ReliefShaper.FromTerrain(AdventureMap, int, CornerArea)"/>), then
+    /// <summary>Gives the ground under the brush its terrains' height (<see cref="ReliefShaper.FromTerrain(AdventureMap, int, CornerArea, Func{MapPosition, bool}?)"/>), then
     /// levels again the objects whose ground it moved.</summary>
     public int FromTerrain(MapPosition center, int radius)
     {

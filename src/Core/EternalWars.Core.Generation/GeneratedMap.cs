@@ -166,6 +166,11 @@ public sealed class GeneratedMap
 
     public AdventureMap Map { get; }
 
+    /// <summary>The water tiles whose shores are cliffs, not beaches (<see cref="WaterBodies"/>, ADR-483); the relief pass reads them.</summary>
+    public IReadOnlySet<MapPosition> CliffCoasts => _cliffCoasts;
+
+    private readonly HashSet<MapPosition> _cliffCoasts = [];
+
     public ZoneLayout Layout { get; }
 
     public IReadOnlyList<MapObject> Objects => _objects;
@@ -377,12 +382,17 @@ public sealed class GeneratedMap
     }
 
     /// <summary>
-    /// Floods a pond or lake (<see cref="WaterBodies"/>, ADR-478): the piece leaves the objects and its <paramref name="tiles"/> become deep water.
-    /// They stay taken, so nothing is placed on them.
+    /// Floods a pond or lake (<see cref="WaterBodies"/>, ADR-478): the piece leaves the objects and its <paramref name="tiles"/> become deep water,
+    /// with cliffs for shores when <paramref name="cliffs"/> (ADR-483). They stay taken, so nothing is placed on them.
     /// </summary>
-    internal void Flood(MapObject lake, IReadOnlyList<MapPosition> tiles)
+    internal void Flood(MapObject lake, IReadOnlyList<MapPosition> tiles, bool cliffs = false)
     {
         _objects.Remove(lake);
+        if (cliffs)
+        {
+            _cliffCoasts.UnionWith(tiles);
+        }
+
         foreach (var tile in tiles)
         {
             Map.SetTerrain(tile, TerrainType.Water);

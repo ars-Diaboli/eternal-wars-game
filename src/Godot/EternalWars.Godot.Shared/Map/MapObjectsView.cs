@@ -24,7 +24,9 @@ namespace EternalWars.Godot.Shared.Map;
 /// now; the rest keep their instances, nodes and captions (a caption's text is set again if it reads otherwise). A caption no object uses
 /// any more is hidden and kept for the next one. Only the quest objects' shapes and the captions are nodes of
 /// their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429), and any other
-/// object with a model of its own (a resource pile, ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. A caption shows within
+/// object with a model of its own (a resource pile, ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. Things a hero
+/// picks up (<see cref="IsCollectable"/>) glow a little (ADR-484): their models' batches carry a warm rim as their material overlay, and a soft
+/// round light lies on the ground under each (<c>shaders/pickup_glow.gdshader</c>). A caption shows within
 /// <see cref="CaptionRange"/> of the camera, and on the object under the pointer (<see cref="MapViewContext.Pointed"/>) from any distance.
 /// </remarks>
 public partial class MapObjectsView : Node3D
@@ -34,6 +36,20 @@ public partial class MapObjectsView : Node3D
 
     /// <summary>The side of the square of tiles whose boxes of one size share a <see cref="MultiMesh"/>.</summary>
     public const int RegionTiles = 32;
+
+    private const string GlowShaderPath = "res://shared/shaders/pickup_glow.gdshader";
+
+    /// <summary>The glow's place among transparent things: over the roads' strips, under the fog.</summary>
+    private const int GlowPriority = -1;
+
+    /// <summary>The side of the round light under a pickup, in tiles.</summary>
+    private const float HaloSize = 1.2f;
+
+    /// <summary>The key of the halos' batches (no model's mesh or box size).</summary>
+    private static readonly object HaloLook = new();
+
+    private ShaderMaterial? _glow;
+    private Mesh? _halo;
 
     private readonly Dictionary<MapObjectId, KnownObject> _drawn = [];
     private readonly Dictionary<MapObjectId, Node3D> _nodes = [];
@@ -251,9 +267,18 @@ public partial class MapObjectsView : Node3D
         if (model is not null)
         {
             var place = model.Place(map, known);
+            var collectable = IsCollectable(known.Definition.Kind);
             foreach (var (mesh, part) in model.Parts)
             {
-                cells.Add(Batch(mesh, () => mesh, place.Origin).Add(place * part, Colors.White));
+                cells.Add(Batch(mesh, () => mesh, place.Origin, collectable ? Glow() : null).Add(place * part, Colors.White));
+            }
+
+            if (collectable)
+            {
+                var tile = known.VisitPosition();
+                var ground = MapSpace.ToGround(map, tile);
+                var lift = MapSpace.GroundNormal(map, tile) * 0.03f;
+                cells.Add(Batch(HaloLook, Halo, ground).Add(new Transform3D(MapSpace.OnSlope(map, tile), ground + lift), Colors.White));
             }
         }
 
@@ -399,8 +424,11 @@ public partial class MapObjectsView : Node3D
     /// <summary>The batch of boxes of <paramref name="size"/> in the square of tiles <paramref name="at"/> lies in.</summary>
     private CellBatch Box(Vector3 size, Vector3 at) => Batch(size, () => new BoxMesh { Size = size, Material = _cellMaterial }, at);
 
-    /// <summary>The batch of <paramref name="look"/> (a box's size or a model's mesh) in the square of tiles <paramref name="at"/> lies in.</summary>
-    private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at)
+    /// <summary>
+    /// The batch of <paramref name="look"/> (a box's size or a model's mesh) in the square of tiles <paramref name="at"/> lies in; one made now
+    /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
+    /// </summary>
+    private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at, Material? overlay = null)
     {
         var side = RegionTiles * MapSpace.TileSize;
         var key = (look, (int)Mathf.Floor((at.X + (MapSpace.TileSize / 2)) / side), (int)Mathf.Floor((at.Z + (MapSpace.TileSize / 2)) / side));
@@ -412,6 +440,7 @@ public partial class MapObjectsView : Node3D
             var corner = new Vector3((key.Item2 * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Item3 * side) - (MapSpace.TileSize * 1.5f));
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
             batch = new CellBatch(mesh(), bounds, Changed);
+            batch.Node.MaterialOverlay = overlay;
             AddChild(batch.Node);
             _batches[key] = batch;
         }
@@ -477,6 +506,39 @@ public partial class MapObjectsView : Node3D
             Core.Domain.Creatures.CreatureSize.Medium => 1.05f,
             _ => 0.9f,
         }, creature.IsFlying ? 0.15f : 0);
+
+    /// <summary>
+    /// Whether a hero picks the object up, so it glows (ADR-484): resource piles, treasure chests, artifacts, loot and Pandora's Boxes — what
+    /// the puzzle map leaves out as gone once visited, monsters, prisons and quest guards aside.
+    /// </summary>
+    public static bool IsCollectable(MapObjectKind kind) =>
+        kind is MapObjectKind.ResourcePile or MapObjectKind.TreasureChest or MapObjectKind.Artifact or MapObjectKind.Loot or MapObjectKind.PandorasBox;
+
+    /// <summary>The rim on a pickup's model, made once.</summary>
+    private ShaderMaterial Glow()
+    {
+        if (_glow is null)
+        {
+            _glow = new ShaderMaterial { Shader = GD.Load<Shader>(GlowShaderPath), RenderPriority = GlowPriority };
+            _glow.SetShaderParameter("strength", 0.8f);
+        }
+
+        return _glow;
+    }
+
+    /// <summary>The round light under a pickup: a flat square on the ground, made once.</summary>
+    private Mesh Halo()
+    {
+        if (_halo is null)
+        {
+            var material = new ShaderMaterial { Shader = GD.Load<Shader>(GlowShaderPath), RenderPriority = GlowPriority };
+            material.SetShaderParameter("halo", true);
+            material.SetShaderParameter("strength", 0.55f);
+            _halo = new PlaneMesh { Size = new Vector2(HaloSize, HaloSize) * MapSpace.TileSize, Material = material };
+        }
+
+        return _halo;
+    }
 
     /// <summary>A figure piece's mesh for its batch, coloured by each instance.</summary>
     private Mesh FigureMesh(FigureShape shape, Vector3 size)
