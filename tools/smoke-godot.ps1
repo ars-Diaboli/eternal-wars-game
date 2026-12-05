@@ -204,6 +204,10 @@ $scenarios = @(
     # its warm rim and the round light under it; in the editor (no fog), then zoomed in, and in the game from Orrin's start.
     @{ Name = 'editor-pickups'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $pickupsMap; Input = '10:wheel:up,4,700,420' },
     @{ Name = 'game-pickups'; App = 'EternalWars.Game'; Frames = 24; Map = $pickupsMap; Input = '3:key:Enter;12:wheel:up,3,800,420' },
+    # The towns' stand-in looks (ADR-497): the eight factions' towns, each filling its 7 × 7 footprint with the corners cut (walls on the outline,
+    # eight towers, the gatehouse, the citadel, the landmark, the streets); the whole map in the editor, then zoomed in.
+    @{ Name = 'editor-towns'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $townLayoutsMap; Input = '10:wheel:up,3,500,330' },
+    @{ Name = 'game-towns'; App = 'EternalWars.Game'; Frames = 22; Map = $townLayoutsMap; Input = '3:key:Enter;12:wheel:down,3,800,450' },
     # The atmosphere (ADR-488, ADR-489): Castlebridge's map lit as on day 4 (full day) and day 7 (dusk: the low orange sun, the mist, fireflies);
     # the map's environment with ambient occlusion, the valley mist, cloud shadows, the colour grade, the wind and the birds; banners flap,
     # chimneys smoke. The hero walks two tiles east (eased, dust under it) and the camera glides back to it with Tab (ADR-485).

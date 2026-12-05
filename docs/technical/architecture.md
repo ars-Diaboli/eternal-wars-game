@@ -406,7 +406,8 @@ terrains and a one-line rule; `Search` ranks them. `EntryEditor` (`session.Placi
 An object's stand-in model is `PlaceholderModel` (Godot.Shared, ADR-254): a list of `ModelPart`s (boxes, cones, cylinders, spheres,
 pyramids and gable roofs, each turned and standing on a tile of the footprint) that `MapObjectsView` batches by shape and size and
 `ThumbnailRenderer` (Godot.UI) renders for the browser in hidden `SubViewport`s, kept as PNG files under the parts' hash. The look of each
-kind (a walled town, a mine's hill and adit, the buildings, the scenery kinds) is built by `PlaceholderLooks` (ADR-492).
+kind (a walled town, a mine's hill and adit, the buildings, the scenery kinds) is built by `PlaceholderLooks` (ADR-492); a town's pieces
+are scaled to 93 % about its middle (`Kit.ScaleAbout`, ADR-497) so they stay on its footprint.
 A creature's or hero's stand-in is `PlaceholderFigure` (Godot.Shared/Art, ADR-466): `FigurePart`s by the creature's tags and role, built
 as nodes by `BattleUnitView` and `HeroView` and batched by `MapObjectsView` for a monster with a known creature.
 The inspector's forms put their rows into `InspectorPart`s through `InspectorForm.In(part)` (ADR-254); its jump links are

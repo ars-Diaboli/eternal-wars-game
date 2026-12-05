@@ -9,6 +9,9 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Towns fill their footprint (ADR-497, 2026-12-05): `PlaceholderLooks.Town` builds a cut-cornered curtain wall on the 7 × 7 outline with
+  eight towers, a set-back gatehouse, a citadel, a landmark per faction, streets and a market square, drawn at 93 % (`Kit.ScaleAbout`) so
+  nothing reaches a free cell. Ember March's draw calls about 566 → 1,000 of 2,000. Smoke `editor-towns`, `game-towns`.
 - The spell book as an open book (ADR-493, 2026-12-05): `SpellBookView` (Godot.UI `Books/`) for the adventure map, the hero screen and
   the battle (the mage guild untouched; `AdventureSpellButtons` removed): leather and parchment in `ui_spellbook.gdshader`, category
   tabs from `SpellCategories` (Core), eight bookmarks (every spell, the six schools, the warcries; faded when empty under the open tab),
