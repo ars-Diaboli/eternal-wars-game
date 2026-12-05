@@ -176,7 +176,8 @@ preselected; the hovered one's name, starting resources and score factor on the 
 with the **hero limit** beside it; a **turn timer** checkbox with the minutes beside it when ticked; the **seed** only in debug builds. On a
 random map "+" under the players adds one and "−" on a player's row removes it, within the template's range. Each player row picks the
 player's **colour** (taking another's swaps them), its town from a 2 × 4 panel of crests and, on a random map, its hero from the town's
-heroes' portraits, the mages then the warriors, four a row (ADR-433). The screen closes with an "×" at its top
+heroes' portraits, the mages then the warriors, four a row (ADR-433); on a hand-made map it shows the hero the player starts with, its
+portrait and name faded and not clickable ("Random" for a hero placeholder, a dash without a hero). The screen closes with an "×" at its top
 right (or Esc).
 
 Chosen on the new-game screen and recorded in saves and replays (ADR-058): map or template (with size and players: human or computer, town,

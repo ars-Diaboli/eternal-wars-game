@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-12-04.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-12-05.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,10 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Placeholder looks (ADR-492, 2026-12-05): the objects without art are built of shapes on their footprint (`PlaceholderLooks`): walled
+  towns by faction, mines' hills and adits, the buildings, the scenery kinds; `ModelPart` adds pyramids, gable roofs, flattened spheres
+  and turns; `MapObjectsView` batches every piece by shape and size. New-game screen: a map's fixed starting hero shows faded in a Hero
+  column (`MapPreviewHero`).
 - Pickups (ADR-484, 2026-12-05): resource piles turned 30–45° off the grid; piles, chests, artifacts, loot and Pandora's Boxes glow a little
   (a warm rim as the model batches' overlay, a round light under them; `shaders/pickup_glow.gdshader`). Smoke `editor-pickups`, `game-pickups`.
 - Smooth shores and cliff coasts (ADR-483, 2026-12-05): the shown ground blends the bank and the bed with the beach's corners, so a

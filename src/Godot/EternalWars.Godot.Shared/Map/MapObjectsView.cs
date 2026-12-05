@@ -13,11 +13,11 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// Placeholder map objects on one level. With a viewer, objects come from that player's
 /// <see cref="ObjectMemory"/> (last known state under refog, ADR-031); without one (editor) from live state.
-/// Blocked cells are boxes, the entrance a flat plate, owned mines carry a flag in the owner's colour,
+/// Objects without art are their stand-in models (<see cref="PlaceholderModel"/>), owned mines carry a flag in the owner's colour,
 /// monsters show their creature name.
 /// </summary>
 /// <remarks>
-/// The boxes, plates and flags of the level's objects are instances of one <see cref="MultiMesh"/> per size and square of
+/// The pieces, plates and flags of the level's objects are instances of one <see cref="MultiMesh"/> per shape, size and square of
 /// <see cref="RegionTiles"/> tiles, coloured per instance (ADR-425): a dense map's tens of thousands of scenery boxes are a few draw calls,
 /// and the squares out of the camera's view (or a shadow's) are left out whole. A batch's instances are written into an array of its own and
 /// go up whole, once a frame, when they changed. A new viewer (hot-seat) or other kinds shown draw again only the objects drawn otherwise
@@ -62,7 +62,6 @@ public partial class MapObjectsView : Node3D
     private readonly Dictionary<MapPosition, MapObjectId> _objectAt = [];
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
     private readonly Dictionary<(object Look, int X, int Y), CellBatch> _batches = [];
-    private readonly MeshCache _meshes = new();
     private readonly SceneryModels _scenery = new();
     private readonly StandardMaterial3D _cellMaterial = new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true };
     private MapViewContext _context = null!;
@@ -256,7 +255,7 @@ public partial class MapObjectsView : Node3D
             tiles.Add(tile);
         }
 
-        // The model (PlaceholderModel): a piece on a tile of the footprint stands on that tile's ground, as one of a batch; the rest
+        // The model (PlaceholderModel): every piece is one of a batch; a piece on a tile of the footprint stands on that tile's ground, the rest
         // are nodes over the ground of the top-left tile.
         Node3D? node = null;
         Node3D Root() => node ??= new Node3D { Name = $"Object_{known.Id.Value}" }; // made only for an object with parts of its own
@@ -300,15 +299,11 @@ public partial class MapObjectsView : Node3D
 
         foreach (var part in model is not null || creature is not null ? [] : PlaceholderModel.Of(known.Definition, known.Footprint))
         {
-            if (part.Cell is var (dx, dy))
-            {
-                var offset = new Vector3(dx, 0, dy) * MapSpace.TileSize;
-                Cell(part.Size, MapSpace.ToGround(map, known.Position.Offset(dx, dy)) + (part.Position - offset), part.Color);
-            }
-            else
-            {
-                Root().AddChild(Shape(part, origin));
-            }
+            var ground = part.Cell is var (dx, dy)
+                ? MapSpace.ToGround(map, known.Position.Offset(dx, dy)) - (new Vector3(dx, 0, dy) * MapSpace.TileSize)
+                : origin;
+            var at = ground + part.Position;
+            cells.Add(Batch((part.Shape, part.Size), () => PieceMesh(part.Shape, part.Size), at).Add(new Transform3D(PlaceholderModel.BasisOf(part), at), part.Color));
         }
 
         var top = MapSpace.ToGround(map, known.Position) + new Vector3((known.Footprint.Width - 1) / 2f, 0.9f, 0);
@@ -548,18 +543,13 @@ public partial class MapObjectsView : Node3D
         return mesh;
     }
 
-    /// <summary>A piece of the model that stands on no tile of its own, as a node; objects of one colour and size share mesh and material.</summary>
-    private MeshInstance3D Shape(ModelPart part, Vector3 at) => new()
+    /// <summary>A placeholder model's piece mesh for its batch, coloured by each instance.</summary>
+    private Mesh PieceMesh(ModelShape shape, Vector3 size)
     {
-        Mesh = part.Shape switch
-        {
-            ModelShape.Box => _meshes.Box(part.Size, part.Color),
-            ModelShape.Cone => _meshes.Cylinder(0, part.Size.X, part.Size.Y, part.Color),
-            ModelShape.Cylinder => _meshes.Cylinder(part.Size.X, part.Size.X, part.Size.Y, part.Color),
-            _ => _meshes.Sphere(part.Size.X, part.Color),
-        },
-        Position = at + part.Position,
-    };
+        var mesh = PlaceholderModel.Mesh(shape, size);
+        mesh.Material = _cellMaterial;
+        return mesh;
+    }
 }
 
 /// <summary>

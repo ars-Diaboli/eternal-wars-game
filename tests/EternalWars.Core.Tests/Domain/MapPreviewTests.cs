@@ -54,6 +54,34 @@ public class MapPreviewTests
     }
 
     [Fact]
+    public void APlayersStartingHero_IsShownWithItsPortrait_AndAPlaceholderAsOne()
+    {
+        var march = EmberMarchScenario.Create(ContentCatalogs.Default);
+        var preview = MapPreview.Of(march);
+
+        foreach (var shown in preview.Players)
+        {
+            var hero = march.HeroesOf(shown.Id).OrderBy(h => h.Id.Value).First();
+            Assert.Equal(new MapPreviewHero(hero.Name, hero.PortraitHero, Placeholder: false), shown.Hero);
+            Assert.NotNull(shown.Hero!.Portrait);
+        }
+
+        var state = Create("A..B");
+        state.GetHero(A).IsPlaceholder = true;
+        var placeholder = MapPreview.Of(state).Players.Single(p => p.Hero is { Placeholder: true }).Hero!;
+        Assert.Null(placeholder.Portrait);
+    }
+
+    [Fact]
+    public void APlayerWithoutAHero_HasNoStartingHero()
+    {
+        var preview = MapPreview.Of(Create("A..."));
+
+        Assert.Null(preview.Players[Red.Value].Hero);
+        Assert.Equal(new MapPreviewHero("Alpha", null, Placeholder: false), preview.Players[Blue.Value].Hero);
+    }
+
+    [Fact]
     public void AnArenaPreview_SaysItIsAnArena()
     {
         var arena = ArenaScenarios.All[0].Create(ContentCatalogs.Default);

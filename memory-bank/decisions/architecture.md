@@ -1018,8 +1018,8 @@ back". No rule or format change.
   `Core.Domain/ComplexitySuppressions.cs` (a flat list of the digested fields with their version gates; splitting it risks a pinned digest).
   At 30 there would be 15 offenders, at 25 there are 27 (the plan's next step is to lower the number as they are split).
 - **Kind switches** (`ArchitectureTests.OnlyTheRegisteredTables_SwitchOnAMapObjectsKind`): a `case MapObjectKind.X` or a switch arm
-  `MapObjectKind.X =>` may appear only in the five files that are tables by kind (`BrowserCatalog`, `MapLayers`, `MapDensity`, `Palette`,
-  `PlaceholderModel`). A test of a kind (`Kind is MapObjectKind.Town`) is not a switch. A new file joins the list with an ADR.
+  `MapObjectKind.X =>` may appear only in the files that are tables by kind (`BrowserCatalog`, `MapLayers`, `MapDensity`, `Palette`,
+  `PlaceholderModel`, and `PlaceholderLooks` since ADR-492). A test of a kind (`Kind is MapObjectKind.Town`) is not a switch. A new file joins the list with an ADR.
 - **Refresh on a hero's step** (`ArchitectureTests.NoView_RefreshesFromAHeroMovedHandler`): in `src/Godot` and `src/Apps`, a
   `SubscribeWhileInTree<HeroMoved>` handler (a lambda, or a method named there) may not call a `Refresh…` or `Rebuild…` method; the view uses
   a `RefreshScheduler`'s `On<HeroMoved>` (ADR-438). Moving a model, hiding a card or closing a panel stays direct. The dwelling, marketplace

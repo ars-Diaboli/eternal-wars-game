@@ -170,6 +170,7 @@
 | [481](#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | implemented |
 | [482](#adr-482-roads-as-smooth-curves-round-turns-a-slight-twist-on-straight-stretches-owner-adr-428-2026-12-05) | Roads as smooth curves: round turns, a slight twist on straight stretches (owner, ADR-428, 2026-12-05) | implemented |
 | [484](#adr-484-resource-piles-turned-3045-off-the-grid-pickups-glow-a-little-a-warm-rim-and-a-round-light-under-them-owner-adr-437-2026-12-05) | Resource piles turned 30–45° off the grid; pickups glow a little: a warm rim and a round light under them (owner, ADR-437, 2026-12-05) | implemented |
+| [492](#adr-492-placeholder-looks-for-the-map-objects-without-art-walled-towns-by-faction-mines-buildings-and-scenery-of-simple-shapes-owner-adr-254-2026-12-05) | Placeholder looks for the map objects without art: walled towns by faction, mines, buildings and scenery of simple shapes (owner, ADR-254, 2026-12-05) | implemented |
 
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -2815,3 +2816,24 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
   ground under it. Added onto the picture, drawn under the fog; the editor shows it too.
 - Smoke `editor-pickups`, `game-pickups` (`tools/smoke/pickups.ewmap.json`): every pile, a chest, the three artifacts, a Pandora's Box and a
   campfire.
+
+### ADR-492: Placeholder looks for the map objects without art: walled towns by faction, mines, buildings and scenery of simple shapes (owner, ADR-254, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only; the art replaces each look as it arrives (a scenery model or an object's model wins).
+
+- **Owner**: improve the placeholder 3D models of the map objects shown as cubes: mines, rocks and other scenery, towns and the rest.
+- **Looks** (`PlaceholderLooks`, Godot.Shared): each kind without art is built of simple shapes on its footprint, in place of a box on
+  every blocked tile. A town: a square of walls with corner towers and a gatehouse over the entrance, a keep and its tower, houses, in its
+  faction's stone and roof colours, the keep's roof a pyramid, a dome or a spire by faction. A mine: a rocky hill with a timbered adit
+  (boarded up when abandoned), a cart and its resource heaped in front, crystals on a crystal cavern; the sawmill, the alchemist's lab and
+  the sulfur dune their own. A deposit: the hill with its resource's crystals. The buildings each a shape that tells them apart (a hall with
+  stalls, a windmill, a water wheel, fountains, a well, temples, towers, tents, a ring of stones, a sphinx, a cage, a garrison's towers);
+  creature banks by their rule (a cave, a graveyard, spires, a glen, ruins, a keep). Scenery by its kind (`SceneryTable.KindOf`): peaks
+  highest in the middle (snow on the tallest), a volcano's lava, water with a sandy shore, forests and trees, walls and fissures turned
+  along their run (diagonals too), ruins, bones, dunes, ice, pillars, mire; any other kind rocks. The quest objects keep their shapes.
+- **Pieces** (`ModelPart`): the shapes add a four-sided pyramid and a gable roof (a prism), a sphere may be flattened, and a piece may be
+  turned (Euler degrees). Each piece names the footprint tile nearest it and stands on that tile's ground. Variation (heights, offsets) is
+  drawn from a hash of the definition's id, so a look is the same every run and its thumbnail hash (ADR-254) stays put.
+- **Drawing** (`MapObjectsView`): every piece is an instance of a `MultiMesh` batch by shape, size and square of tiles (ADR-425), coloured
+  per instance; no piece is a node of its own any more. Meshes are low in polygons (10 sides a cone or cylinder, 5 rings a sphere).
+- **Kind switch**: `PlaceholderLooks` is a table by kind and joins `ArchitectureTests.KindTables` (ADR-469).
+- **Tests**: `ArchitectureTests` (the registered kind tables). Looked at as renders of every built-in definition.

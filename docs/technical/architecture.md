@@ -398,8 +398,10 @@ The object browser's data is `BrowserCatalog` (ADR-253; Core.Domain.Editing), bu
 terrains and a one-line rule; `Search` ranks them. `EntryEditor` (`session.Placing`) places an entry through the other editors and
 `Check` gives the cells for the ghost. The panel is `ObjectBrowser` (Godot.UI); it and the Object tool share a `BrowserChoice`, and
 `BrowserLists` holds the rules of the Favourites and Recent lists the editor's settings file keeps.
-An object's stand-in model is `PlaceholderModel` (Godot.Shared, ADR-254): a list of `ModelPart`s that `MapObjectsView` draws and
-`ThumbnailRenderer` (Godot.UI) renders for the browser in hidden `SubViewport`s, kept as PNG files under the parts' hash.
+An object's stand-in model is `PlaceholderModel` (Godot.Shared, ADR-254): a list of `ModelPart`s (boxes, cones, cylinders, spheres,
+pyramids and gable roofs, each turned and standing on a tile of the footprint) that `MapObjectsView` batches by shape and size and
+`ThumbnailRenderer` (Godot.UI) renders for the browser in hidden `SubViewport`s, kept as PNG files under the parts' hash. The look of each
+kind (a walled town, a mine's hill and adit, the buildings, the scenery kinds) is built by `PlaceholderLooks` (ADR-492).
 A creature's or hero's stand-in is `PlaceholderFigure` (Godot.Shared/Art, ADR-466): `FigurePart`s by the creature's tags and role, built
 as nodes by `BattleUnitView` and `HeroView` and batched by `MapObjectsView` for a monster with a known creature.
 The inspector's forms put their rows into `InspectorPart`s through `InspectorForm.In(part)` (ADR-254); its jump links are

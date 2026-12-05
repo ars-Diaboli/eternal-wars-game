@@ -7,7 +7,8 @@ namespace EternalWars.Godot.UI.Setup;
 /// <summary>
 /// A hand-made map's players on the new-game screen (ADR-201), in the <see cref="PlayerTable"/>: per player how it is played (as the map says;
 /// Human or Computer on an arena or a tournament map, ADR-159, ADR-366; Here, LAN player or Computer for a person's colour in a LAN host's lobby,
-/// ADR-199), its team (fixed when the map locks the teams, ADR-032) and its town, a crest where the map leaves the faction open (ADR-126).
+/// ADR-199), its team (fixed when the map locks the teams, ADR-032), its town, a crest where the map leaves the faction open (ADR-126), and the
+/// hero it starts with, faded and not clickable: the map decides it (<see cref="HeroPicker.Fixed"/>).
 /// </summary>
 internal sealed class ScenarioForm(PlayerTable table)
 {
@@ -51,7 +52,7 @@ internal sealed class ScenarioForm(PlayerTable table)
         Arena = preview.Arena;
         Tournament = preview.Tournament;
         var everyone = preview.Arena || preview.Tournament;
-        table.Header([preview.TeamsLocked ? "Team (locked by the map)" : "Team", "Town"]);
+        table.Header([preview.TeamsLocked ? "Team (locked by the map)" : "Team", "Town", "Hero"]);
         var firstHuman = preview.Players.FirstOrDefault(p => p.IsHuman)?.Id;
         foreach (var player in preview.Players)
         {
@@ -63,6 +64,7 @@ internal sealed class ScenarioForm(PlayerTable table)
             var town = TownChoice(player);
             table.Grid.AddChild(town);
             _towns[player.Id] = town;
+            table.Grid.AddChild(player.Hero is { } hero ? HeroPicker.Fixed(hero) : new Label { Text = "—" });
         }
     }
 

@@ -6,10 +6,18 @@ namespace EternalWars.Core.Domain.Game;
 /// <summary>
 /// A player of a <see cref="MapPreview"/>: its slot, as the map sets it. <see cref="TownOpen"/>: the map leaves the player's faction open (a random
 /// town of its own, or a hero placeholder and no town), to be picked among <see cref="Factions"/>; otherwise <see cref="TownType"/> is the type of
-/// its first town (null without a town).
+/// its first town (null without a town). <see cref="Hero"/>: the hero the player starts with, which the new-game screen shows and does not let
+/// the player change; null without a hero.
 /// </summary>
 public sealed record MapPreviewPlayer(
-    PlayerId Id, string Name, int Colour, bool IsHuman, TeamId Team, bool TownOpen, Common.TownTypeId? TownType, IReadOnlyList<Common.TownTypeId> Factions);
+    PlayerId Id, string Name, int Colour, bool IsHuman, TeamId Team, bool TownOpen, Common.TownTypeId? TownType, IReadOnlyList<Common.TownTypeId> Factions,
+    MapPreviewHero? Hero = null);
+
+/// <summary>
+/// A player's starting hero on a <see cref="MapPreview"/>: its name and the roster hero whose portrait it shows (null = none), or a placeholder
+/// (ADR-126), which becomes a random hero of the player's faction when the game starts.
+/// </summary>
+public sealed record MapPreviewHero(string Name, Common.HeroTypeId? Portrait, bool Placeholder);
 
 /// <summary>
 /// What the new-game screen shows of a hand-made map before the game is set up (ADR-201): its size, description, players and the rules that change
@@ -55,6 +63,12 @@ public sealed record MapPreview(
         var open = towns.Any(t => t.IsRandom) || (towns.Count == 0 && state.HeroesOf(id).Any(h => h.IsPlaceholder));
         return new MapPreviewPlayer(
             id, player.Name, player.Colour, player.IsHuman, player.Team, open, open ? null : towns.FirstOrDefault()?.TownType,
-            PlayerFactions.Allowed(player));
+            PlayerFactions.Allowed(player), StartingHero(state, id));
     }
+
+    /// <summary>The player's first hero on the map (by id); null without one.</summary>
+    private static MapPreviewHero? StartingHero(GameState state, PlayerId id) =>
+        state.HeroesOf(id).OrderBy(h => h.Id.Value).FirstOrDefault() is { } hero
+            ? new MapPreviewHero(hero.Name, hero.IsPlaceholder ? null : hero.PortraitHero, hero.IsPlaceholder)
+            : null;
 }
