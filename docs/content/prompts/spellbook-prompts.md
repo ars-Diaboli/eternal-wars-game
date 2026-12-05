@@ -41,7 +41,7 @@ tilted object, drop shadow on a backdrop
 | `page` | 554 × 694 a page | 1024 × 1280 | no | the left page; the right is it mirrored |
 | `corner` | 84 × 84 | 512 × 512 | yes | the cover's top left corner; the others are it mirrored |
 | `ribbon` | 96 × 54 | 512 × 288 | yes | a chapter's bookmark on the right edge |
-| `medallion` | 141 × 141 | 512 × 512 | yes | the frame round a spell's picture |
+| `medallion` | 135 × 135 | 512 × 512 | yes | the frame round a spell's picture |
 | `rank` | 44 × 44 | 256 × 256 | yes | the badge of a spell's rank II or III; the game writes the numeral |
 | `flourish` | 280 × 18 | 1120 × 72 | yes | under a page's heading |
 | `seal` | 68 × 68 | 512 × 512 | yes | the wax seal that closes the book |

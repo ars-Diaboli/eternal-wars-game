@@ -77,6 +77,8 @@ public partial class SpellBookView : Control
         };
         AddChild(_canvas);
         _canvas.Size = CanvasSize;
+        // The painted pieces are drawn three to four times smaller than they are, and are imported with mipmaps for it (ADR-493).
+        _canvas.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
 
         // Behind the cover, so it hides the tabs' lower ends: they stand up from under its top edge.
         _canvas.AddChild(_tabs);
@@ -469,7 +471,7 @@ public partial class SpellBookView : Control
         _pages.AddChild(title);
         var flourish = new Flourish { Position = new Vector2(area.GetCenter().X - (Flourish.FlourishSize.X / 2), area.Position.Y + 40) };
         _pages.AddChild(flourish);
-        var gap = new Vector2(area.Size.X - (2 * SpellCell.CellSize.X), 6);
+        var gap = new Vector2(area.Size.X - (2 * SpellCell.CellSize.X), 10); // room for the medallions that reach past their frames
         for (var i = 0; i < entries.Count; i++)
         {
             var cell = new SpellCell(entries[i], colour, emblem)

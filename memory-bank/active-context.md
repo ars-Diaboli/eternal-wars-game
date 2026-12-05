@@ -19,8 +19,9 @@ Detail: [roadmap.md](roadmap.md).
 - The spell book as an open book (ADR-493, 2026-12-05): `SpellBookView` (Godot.UI `Books/`) for the adventure map, the hero screen and
   the battle (the mage guild untouched; `AdventureSpellButtons` removed): leather and parchment in `ui_spellbook.gdshader`, category
   tabs from `SpellCategories` (Core), eight bookmarks (every spell, the six schools, the warcries; faded when empty under the open tab),
-  plain names with ranks II / III on a badge and in the line. Art prompts in `docs/content/prompts/spellbook-prompts.md` (none
-  generated yet; each piece is drawn in code meanwhile). Smoke `game-action-buttons`, `game-magic`, `game-battle-magic` pass.
+  plain names with ranks II / III on a badge and in the line. Its twelve painted pieces (`spellbook-prompts.md`) are in
+  `textures/ui/spellbook/` (imported with mipmaps, the book drawn with mipmap filtering; the medallion reaches 12 px past the frame,
+  the names below it). Smoke `game-action-buttons`, `game-magic`, `game-battle-magic` pass.
 - Invariant review of ADR-462 … ADR-496 (2026-12-05), fixed: a game begun from inside another (Play again, a replay's seek, a replayed
   simultaneous day) no longer has its music, ambience and sky reset by the old one's exit; a battle that ends the game leaves its result's
   music on; a veiled hero's steps and unexplored ground's terrain (ambience, colour grade) are no longer heard or shown; the battle's

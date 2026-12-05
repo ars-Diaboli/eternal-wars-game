@@ -37,9 +37,12 @@ internal abstract partial class BookButton : Button
 /// </summary>
 internal sealed partial class SpellCell : BookButton
 {
-    public static readonly Vector2 CellSize = new(224, 168);
+    public static readonly Vector2 CellSize = new(224, 176);
 
     private const float Frame = 111;
+
+    /// <summary>How far the painted medallion reaches past the frame: its opening (74 % of it) still shows the picture to within 2 px of its edge.</summary>
+    private const float MedallionRim = 12;
     private static readonly Vector2 FrameAt = new((224 - Frame) / 2, 4);
 
     private readonly SpellBookEntry _entry;
@@ -60,7 +63,7 @@ internal sealed partial class SpellCell : BookButton
             MouseDefaultCursorShape = CursorShape.Arrow; // nothing to do with it here (a warcry outside battle): its tooltip says what it is
         }
         _name = SpellBookArt.Text(entry.Name, UiFonts.Heading, UiFonts.EmphasisSize, SpellBookArt.Ink);
-        _name.Position = new Vector2(0, FrameAt.Y + Frame + 6);
+        _name.Position = new Vector2(0, FrameAt.Y + Frame + (SpellBookArt.Medallion is null ? 6 : MedallionRim + 2)); // below the medallion
         _name.Size = new Vector2(CellSize.X, 26);
         _name.ClipText = true;
         _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
@@ -145,7 +148,7 @@ internal sealed partial class SpellCell : BookButton
         DrawLine(frame.Position + new Vector2(9, 1.5f), frame.Position + new Vector2(Frame - 9, 1.5f), new Color(1f, 0.92f, 0.7f, Disabled ? 0.2f : 0.55f), 1.2f);
         if (SpellBookArt.Medallion is { } medallion)
         {
-            DrawTextureRect(medallion, frame.Grow(15), false, tint);
+            DrawTextureRect(medallion, frame.Grow(MedallionRim), false, tint);
         }
 
         if (_entry.Rank > 1)
