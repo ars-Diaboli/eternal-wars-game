@@ -1,0 +1,179 @@
+#!/usr/bin/env pwsh
+# Release build of the game: runs the tests, exports EternalWars.Game for Windows x64 with the "Windows Desktop" preset
+# (src/Apps/EternalWars.Game/export_presets.cfg), checks that the exported game starts a new game, and zips it.
+#
+#   ./tools/build-release.ps1 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
+#
+# Builds a commit, never the working tree: the commit (-Ref, HEAD by default) is checked out into a temporary git worktree, so
+# uncommitted changes stay out of the release and the checkout's .import files are not rewritten. Output goes to
+# build/release/ (ignored): EternalWars-windows-x64-<sha>/ (EternalWars.exe, EternalWars.pck, the .NET runtime folder) and the
+# same as a .zip. Needs the Godot .NET export templates of the editor's version (-InstallTemplates downloads them, ~1.2 GB).
+
+param(
+    [string]$Godot = $env:GODOT,
+    # The commit, branch or tag to build.
+    [string]$Ref = 'HEAD',
+    [string]$Out = (Join-Path (Split-Path -Parent $PSScriptRoot) 'build/release'),
+    # Skip the unit tests (dotnet test).
+    [switch]$SkipTests,
+    # Also run the Godot smoke suite (tools/smoke-godot.ps1) on the commit before exporting; takes a long while.
+    [switch]$Smoke,
+    # Download and install the export templates when the editor's version has none.
+    [switch]$InstallTemplates,
+    # Leave the temporary worktree in place (to look at a failed export).
+    [switch]$KeepWorktree,
+    # No .zip, only the folder.
+    [switch]$NoZip
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+if (-not $Godot -or -not (Test-Path $Godot)) {
+    throw 'Pass -Godot <path to the Godot .NET console executable> or set $env:GODOT.'
+}
+
+function Step([string]$what) { Write-Host "`n== $what" -ForegroundColor Cyan }
+
+# An unreachable private NuGet feed on the machine turns the restore's vulnerability audit (NU1900) into an error in the
+# projects that treat warnings as errors; the release does not depend on it. Inherited by the dotnet Godot starts.
+$env:NuGetAudit = 'false'
+
+# Windows' bsdtar reads and writes zip; a GNU tar earlier on the PATH (Git Bash's) takes "C:" for a remote host.
+$tar = Join-Path $env:SystemRoot 'System32/tar.exe'
+
+$sha = (git -C $root rev-parse --short $Ref).Trim()
+if ($LASTEXITCODE -ne 0) { throw "Unknown ref '$Ref'." }
+$name = "EternalWars-windows-x64-$sha"
+$target = Join-Path $Out $name
+$logs = Join-Path $Out "$name-logs"
+
+# --- Export templates of the editor's exact version (4.7.2.stable.mono.official.<hash> -> 4.7.2.stable.mono).
+$version = ((& $Godot --version | Select-Object -Last 1).Trim().Split('.')[0..4]) -join '.'
+$templates = Join-Path $env:APPDATA "Godot/export_templates/$version"
+if (-not (Test-Path (Join-Path $templates 'windows_release_x86_64.exe'))) {
+    if (-not $InstallTemplates) {
+        throw "No export templates for $version in $templates. Run again with -InstallTemplates to download them (~1.2 GB)."
+    }
+
+    Step "Downloading the $version export templates"
+    $number = $version.Split('.')[0..2] -join '.'
+    $status = $version.Split('.')[3]
+    $url = "https://github.com/godotengine/godot/releases/download/$number-$status/Godot_v$number-${status}_mono_export_templates.tpz"
+    $download = Join-Path ([IO.Path]::GetTempPath()) "ew-templates-$version"
+    New-Item -ItemType Directory -Force $download | Out-Null
+    $tpz = Join-Path $download 'templates.tpz'
+    curl.exe -sSL --fail -o $tpz $url
+    if ($LASTEXITCODE -ne 0) { throw "Download failed: $url" }
+    & $tar -x -f $tpz -C $download # a .tpz is a zip, which Expand-Archive refuses by its extension
+    if ($LASTEXITCODE -ne 0) { throw "Could not unpack $tpz." }
+    New-Item -ItemType Directory -Force $templates | Out-Null
+    Get-ChildItem (Join-Path $download 'templates') -File |
+        Where-Object { $_.Name -like 'windows_*' -or $_.Name -in 'version.txt', 'icudt_godot.dat' } |
+        Copy-Item -Destination $templates
+    Remove-Item $download -Recurse -Force
+}
+
+# --- The commit in a worktree of its own.
+$work = Join-Path ([IO.Path]::GetTempPath()) "ew-release-$sha"
+if (Test-Path $work) {
+    git -C $root worktree remove --force $work 2>$null
+    Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+Step "Checking out $Ref ($sha)"
+git -C $root worktree add --detach $work $sha 2>&1 | Select-Object -Last 1
+if ($LASTEXITCODE -ne 0) { throw 'git worktree add failed.' }
+$work = (Get-Item $work).FullName
+$app = Join-Path $work 'src/Apps/EternalWars.Game'
+
+try {
+    if (-not $SkipTests) {
+        Step 'Running the tests'
+        dotnet test --solution (Join-Path $work 'EternalWars.sln')
+        if ($LASTEXITCODE -ne 0) { throw 'Tests failed: no release built.' }
+    }
+
+    Step 'Preparing the Godot project'
+    & (Join-Path $work 'tools/link-shared-assets.ps1') | Out-Null
+    if (-not (Test-Path (Join-Path $app 'export_presets.cfg'))) {
+        # A commit from before the preset was added: export it with today's preset.
+        Copy-Item (Join-Path $root 'src/Apps/EternalWars.Game/export_presets.cfg') $app
+    }
+
+    # Godot's .NET export insists on <assembly name>.sln beside project.godot; the repo has one solution at its root.
+    Push-Location $app
+    try {
+        dotnet new sln -n EternalWars.Game --format sln | Out-Null
+        dotnet sln EternalWars.Game.sln add EternalWars.Game.csproj | Out-Null
+    }
+    finally { Pop-Location }
+
+    # Imports reuse the checkout's cache (same sources give the same keys), so only what the commit changed is imported again.
+    $cache = Join-Path $root 'src/Apps/EternalWars.Game/.godot/imported'
+    if (Test-Path $cache) {
+        New-Item -ItemType Directory -Force (Join-Path $app '.godot') | Out-Null
+        Copy-Item $cache (Join-Path $app '.godot') -Recurse -Force
+    }
+
+    New-Item -ItemType Directory -Force $logs | Out-Null
+    Step 'Importing assets'
+    & $Godot --headless --path $app --import *> (Join-Path $logs 'import.log')
+
+    if ($Smoke) {
+        Step 'Running the smoke suite'
+        & (Join-Path $work 'tools/smoke-godot.ps1') -Godot $Godot -Out (Join-Path $Out "$name-shots") # throws when a scenario fails
+    }
+
+    Step "Exporting to $target"
+    if (Test-Path $target) { Remove-Item $target -Recurse -Force }
+    New-Item -ItemType Directory -Force $target | Out-Null
+    $exportLog = Join-Path $logs 'export.log'
+    & $Godot --headless --path $app --export-release 'Windows Desktop' (Join-Path $target 'EternalWars.exe') *> $exportLog
+    # Godot exits 0 even when the C# publish fails, so the log decides.
+    $errors = Select-String -Path $exportLog -Pattern '^ERROR' | Select-Object -First 10
+    $parts = 'EternalWars.exe', 'EternalWars.pck', 'data_EternalWars.Game_windows_x86_64'
+    if ($errors -or ($parts | Where-Object { -not (Test-Path (Join-Path $target $_)) })) {
+        $errors | ForEach-Object { Write-Host $_.Line -ForegroundColor Red }
+        throw "Export failed: see $exportLog"
+    }
+
+    Step 'Starting the exported game'
+    $check = Join-Path $logs 'launch'
+    New-Item -ItemType Directory -Force (Join-Path $check 'saves') | Out-Null
+    $runLog = Join-Path $check 'run.log'
+    $launch = Start-Process (Join-Path $target 'EternalWars.exe') -Wait -PassThru -WindowStyle Hidden -ArgumentList @(
+        '--log-file', "`"$runLog`"", '--write-movie', "`"$(Join-Path $check 'frame.png')`"", '--fixed-fps', '10', '--quit-after', '60',
+        '--', '--new-game', '--autoinput=3:key:Enter', '--seed=1', "`"--settings=$(Join-Path $check 'settings.json')`"", "`"--saves=$(Join-Path $check 'saves')`"")
+    $problems = Select-String -Path $runLog -Pattern '^ERROR|SCRIPT ERROR|Unhandled exception' | Select-Object -First 10
+    if ($launch.ExitCode -ne 0 -or $problems) {
+        $problems | ForEach-Object { Write-Host $_.Line -ForegroundColor Red }
+        throw "The exported game did not start cleanly (exit $($launch.ExitCode)): see $runLog"
+    }
+
+    $lastFrame = Get-ChildItem $check -Filter 'frame*.png' | Sort-Object Name | Select-Object -Last 1
+
+    if (-not $NoZip) {
+        Step 'Zipping'
+        $zip = "$target.zip"
+        if (Test-Path $zip) { Remove-Item $zip -Force }
+        & $tar -a -c -f $zip -C $target .
+        if ($LASTEXITCODE -ne 0) { throw 'Zipping failed.' }
+    }
+}
+finally {
+    if (-not $KeepWorktree) {
+        git -C $root worktree remove --force $work 2>$null
+        if (Test-Path $work) { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
+        git -C $root worktree prune
+    }
+    else {
+        Write-Host "Worktree kept at $work"
+    }
+}
+
+Step 'Done'
+Write-Host "Commit     $sha ($Ref)"
+Write-Host "Folder     $target ($([math]::Round(((Get-ChildItem $target -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB)) MB)"
+if (-not $NoZip) { Write-Host "Zip        $target.zip ($([math]::Round((Get-Item "$target.zip").Length / 1MB)) MB)" }
+Write-Host "Last frame $($lastFrame.FullName)"
+Write-Host "Logs       $logs"

@@ -133,6 +133,16 @@ scene's opening time (a second). `--budget` starts with it shown and logs a `Bud
 eight fully built greybox towns twice that way: read the numbers in its `godot.log`. `game-map-budget` does the same for the adventure map with its HUD (Ember
 March at 2560×1440), `game-battle-budget` for a siege battle (`Budget [battle]`); Godot's draw call count is the 3D scene's, the 2D HUD's canvas is not in it. The times are the machine's own.
 
+## Release build
+`./tools/build-release.ps1 -Godot <Godot .NET console exe> [-Ref <commit|branch|tag>] [-Smoke] [-SkipTests] [-InstallTemplates] [-KeepWorktree] [-NoZip]`
+makes a Windows x64 release of the game from a commit (`HEAD` by default), never from the working tree: uncommitted changes are not in it.
+It checks the commit out into a temporary git worktree, runs `dotnet test` (with `-Smoke` the smoke suite too), exports `EternalWars.Game`
+with the "Windows Desktop" preset in its `export_presets.cfg`, starts the exported game into a new game and fails on an error in its log,
+and zips it: `build/release/EternalWars-windows-x64-<sha>/` and `.zip`, the logs and the launch's frames in `<name>-logs/`. Ship
+`EternalWars.exe`, `EternalWars.pck` and the `data_EternalWars.Game_windows_x86_64` folder together. The Godot .NET export templates
+of the editor's exact version must be installed (`%APPDATA%\Godot\export_templates\<version>.stable.mono\`); `-InstallTemplates`
+downloads them (about 1.2 GB). In Claude Code the `release-build` skill runs it.
+
 CI (`.github/workflows/ci.yml`) runs build + test + `sim selftest`, and a parallel `generated-maps` job; no Godot.
 
 ## Conventions

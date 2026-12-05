@@ -512,6 +512,6 @@ src/Core/EternalWars.Core.*/    Tier 1; namespaces follow folders
 src/Godot/EternalWars.Godot.*/  Tier 2
 src/Apps/EternalWars.*/         Tier 3: project.godot + Main.tscn/Main.cs
 tests/EternalWars.Core.Tests/   TestWorld, TestBattle, SessionCommands helpers
-tools/                          link-shared-assets.ps1, smoke-godot.ps1, smoke/ maps, perf-editor.ps1, perf-game.ps1, EternalWars.Tools.Sim
+tools/                          link-shared-assets.ps1, smoke-godot.ps1, smoke/ maps, perf-editor.ps1, perf-game.ps1, build-release.ps1, EternalWars.Tools.Sim
 .github/workflows/ci.yml        build + test + sim selftest; generated-maps job
 ```
