@@ -78,6 +78,11 @@ public static partial class InfoSheets
             lines.Add(BuiltInSkills.Contains(skill) ? $"{BuiltInSkills.Get(skill).Name} {level}: {BuiltInSkills.Get(skill).Description}" : $"{skill} {level}");
         }
 
+        if (offer.Class == HeroClass.Mage && !BuiltInSkills.IsPrimalFuryTown(offer.Town) && offer.FirstSpell is { } first)
+        {
+            lines.Add($"Starts with a spell book holding {(state.Spells.TryGet(first, out var spell) ? spell.Name : first.Value)}."); // ADR-511
+        }
+
         var preferred = state.Creatures.TryGet(offer.PreferredCreature, out var creature) ? creature.Name : offer.PreferredCreature.Value;
         lines.Add($"Prefers {preferred}: they get +{N(SkillEffects.PreferredAttack)} Attack, +{N(SkillEffects.PreferredDefense)} Defense and "
                   + $"+{N(SkillEffects.PreferredSpeed)} speed in its army.");

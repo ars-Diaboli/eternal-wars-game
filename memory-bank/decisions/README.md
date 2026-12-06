@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-507**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-512**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -533,3 +533,6 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [504](presentation.md#adr-504-the-town-screen-is-its-3d-scene-over-one-bottom-bar-of-icon-grids-the-emblem-the-heroes-buttons-the-armies-the-stacks-actions-the-windows-and-the-quick-recruitment-row-owner-adr-296-adr-407-2026-12-06) | presentation | The town screen is its 3D scene over one bottom bar of icon grids: the emblem, the heroes' buttons, the armies, the stacks' actions, the windows and the quick recruitment row (owner, ADR-296, ADR-407, 2026-12-06) | implemented |
 | [505](presentation.md#adr-505-the-exchange-screens-armies-share-a-row-under-the-sides-with-the-action-strip-between-them-the-taverns-army-is-a-read-only-army-row-owner-adr-500-adr-503-2026-12-06) | presentation | The exchange screen's armies share a row under the sides with the action strip between them; the tavern's army is a read-only army row (owner, ADR-500, ADR-503, 2026-12-06) | implemented |
 | [506](presentation.md#adr-506-a-short-tooltip-shows-only-on-the-status-bar-whose-line-is-always-one-line-owner-adr-309-2026-12-06) | presentation | A short tooltip shows only on the status bar, whose line is always one line (owner, ADR-309, 2026-12-06) | implemented |
+| [508](presentation.md#adr-508-the-taverns-card-has-no-portrait-no-morale-luck-or-scouting-and-no-bars-experience-mana-and-movement-as-stats-the-tiles-under-them-owner-adr-500-2026-12-06) | presentation | The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06) | implemented |
+| [510](heroes.md#adr-510-a-mage-whose-specialty-is-its-schools-attunement-starts-with-its-schools-magic-and-that-attunement-no-other-skill-owner-adr-114-2026-12-06) | heroes | A mage whose specialty is its school's attunement starts with its school's magic and that attunement, no other skill (owner, ADR-114, 2026-12-06) | implemented |
+| [511](heroes.md#adr-511-every-mage-with-a-spell-book-starts-with-one-spell-its-specialty-spell-else-a-level-1-spell-of-its-school-chosen-for-it-owner-adr-071-2026-12-06) | heroes | Every mage with a spell book starts with one spell: its specialty spell, else a level-1 spell of its school chosen for it (owner, ADR-071, 2026-12-06) | implemented |

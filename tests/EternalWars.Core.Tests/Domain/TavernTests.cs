@@ -218,6 +218,40 @@ public class TavernTests
     }
 
     [Fact]
+    public void EverySpellBookMage_StartsWithOneSpellOfItsOwnSchool_AndOthersWithNone()
+    {
+        // ADR-511: a mage of a casting town starts with its specialty spell, else the roster's level-1 spell of its school; warriors and Primal Fury mages
+        // have no spell book and no spell cell.
+        var state = World(TownIds.Academy);
+        foreach (var definition in state.HeroRoster.All)
+        {
+            var hero = TavernRules.Prospect(state, Blue, TownOf(state), definition);
+            if (!hero.HasSpellBook)
+            {
+                Assert.Null(definition.StartingSpell);
+                Assert.Empty(hero.Spells);
+                continue;
+            }
+
+            var spell = Assert.Single(hero.Spells).Key;
+            Assert.Equal(definition.FirstSpell, spell);
+            if (!definition.Campaign)
+            {
+                Assert.Equal(definition.Town, state.Spells.Get(spell).School); // campaign heroes copy a standard one's, whatever their town
+            }
+
+            if (definition.Specialty.Kind == SpecialtyKind.Spell)
+            {
+                Assert.Null(definition.StartingSpell);
+            }
+            else
+            {
+                Assert.Equal(1, state.Spells.Get(spell).Level);
+            }
+        }
+    }
+
+    [Fact]
     public void HiringIsRefused_WhenItCannotWork()
     {
         var state = World(TownIds.Haven, gold: 1000); // the first day's income comes on top

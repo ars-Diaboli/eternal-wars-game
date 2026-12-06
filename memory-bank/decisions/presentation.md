@@ -186,6 +186,7 @@
 | [504](#adr-504-the-town-screen-is-its-3d-scene-over-one-bottom-bar-of-icon-grids-the-emblem-the-heroes-buttons-the-armies-the-stacks-actions-the-windows-and-the-quick-recruitment-row-owner-adr-296-adr-407-2026-12-06) | The town screen is its 3D scene over one bottom bar of icon grids: the emblem, the heroes' buttons, the armies, the stacks' actions, the windows and the quick recruitment row (owner, ADR-296, ADR-407, 2026-12-06) | implemented |
 | [505](#adr-505-the-exchange-screens-armies-share-a-row-under-the-sides-with-the-action-strip-between-them-the-taverns-army-is-a-read-only-army-row-owner-adr-500-adr-503-2026-12-06) | The exchange screen's armies share a row under the sides with the action strip between them; the tavern's army is a read-only army row (owner, ADR-500, ADR-503, 2026-12-06) | implemented |
 | [506](#adr-506-a-short-tooltip-shows-only-on-the-status-bar-whose-line-is-always-one-line-owner-adr-309-2026-12-06) | A short tooltip shows only on the status bar, whose line is always one line (owner, ADR-309, 2026-12-06) | implemented |
+| [508](#adr-508-the-taverns-card-has-no-portrait-no-morale-luck-or-scouting-and-no-bars-experience-mana-and-movement-as-stats-the-tiles-under-them-owner-adr-500-2026-12-06) | The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3122,3 +3123,20 @@ is, and say such brief descriptions there.
   adds it (`StatusBar` watches the tree for the `TooltipPanel` popup under its control); the status line says the same. Longer tooltips
   and artifacts' (the name in its rarity's colour) keep their popups. Tooltip texts are not touched, so the code that sets them is as before.
 - The status line's detail is always one line: a description's line breaks become " · ", so the line never grows and moves what is on it.
+
+### ADR-508: The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-500's card. The owner's note, on a screenshot of the tavern: drop the hero's portrait
+and the morale, luck and scouting row; show experience, mana and movement in their place the same way; the preferred creature and
+specialty below the stats.
+
+- **Card** (`HeroPortraitCard` with `prospect`): the header (crest, name, level and class), the four stats, under them experience
+  ("0/1 000"), mana ("30/30") and movement ("1 500/1 500") as icons over their numbers, sharing the row as the stats do, with the bars'
+  tooltips; then the preferred creature and specialty tiles at their own width. The portrait is the picked offer's on the left, so the
+  card leaves it out; there are no bars and no level-ups line. The hero and exchange screens' cards are as before.
+- **Narrow**: the card's column is 280 px and keeps that width; the skills, artifacts and army take the rest of the sheet.
+- **Starting spell**: a hero with a spell book has a third tile beside the specialty, its starting spell (ADR-511; a returning hero's
+  roster spell if it still knows it, else the first it knows), the name in the tooltip and the spell's information on a right click.
+  The sheet's Spells section is gone.
+- **Spell book**: a click on the Artifacts' spell-book tile opens the hero screen's book (`HeroSpellBook`, `SpellBookView`) over the
+  town screen on the hero as hiring brings it; a cast says to hire the hero first. Escape, the seal or a click beside it closes it,
+  Escape before the window. Smoke `game-tavern-book` (Ivo Varro's card, his book, the two Escapes).

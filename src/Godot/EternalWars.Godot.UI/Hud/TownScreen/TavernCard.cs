@@ -19,21 +19,21 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// <summary>
 /// The tavern window's offers (ADR-060, ADR-081, ADR-296, ADR-481): the heroes for hire as large portraits, one picked, with Hire for the picked
 /// hero under them, and beside them its sheet (ADR-500), the hero as hiring brings it (<see cref="TavernRules.Prospect"/>): the hero screen's
-/// card (the crest, name, level and class; the portrait, stats, preferred creature, specialty and bars), its skills by whole groups as there and
-/// its spells, then its artifacts (the spell book and war machine with it), and under those its army as the town's rows show one.
+/// card without the portrait (ADR-508: the crest, name, level and class; the stats, then experience, mana and movement as stats, then the
+/// preferred creature, specialty and starting spell), its skills by whole groups as there, then its artifacts (the spell book and war machine with it), and under those its army as the town's rows show one.
 /// </summary>
 internal static class TavernCard
 {
     /// <summary>A portrait's side in the offers' grid.</summary>
     private const int PortraitSize = 128;
 
-    /// <summary>The hero card's width, as on the hero screen.</summary>
-    private const int CardWidth = 380;
+    /// <summary>The hero card's width: narrower than the hero screen's, as it has no portrait (ADR-508).</summary>
+    private const int CardWidth = 280;
 
     /// <summary>A skill's icon in the card's skill rows.</summary>
     private const int SkillIconSize = 64;
 
-    /// <summary>A spell's, artifact's or machine's icon.</summary>
+    /// <summary>An artifact's or machine's icon.</summary>
     private const int TileIconSize = 48;
 
     /// <summary>A text line's width in the sheet's columns.</summary>
@@ -44,10 +44,10 @@ internal static class TavernCard
     /// <summary>
     /// The offers (at least one) as portraits, two to a row, beside the sheet of <paramref name="picked"/> (the first when it is not offered);
     /// a click on a portrait picks it and tells <paramref name="pick"/>, so the window keeps it when it is built again. <paramref name="status"/>
-    /// gets what a hire did.
+    /// gets what a hire did; a click on the spell book's tile asks <paramref name="openBook"/> to open the hero's book (ADR-508).
     /// </summary>
     internal static Control Offers(GameSession session, Town town, IReadOnlyList<HeroDefinition> offers, HeroTypeId? picked, Action<HeroTypeId> pick,
-        Action<string> status)
+        Action<string> status, Action<Hero> openBook)
     {
         var state = session.State;
         var player = state.CurrentPlayer.Id;
@@ -90,17 +90,18 @@ internal static class TavernCard
             portrait.Pressed += () =>
             {
                 pick(offer.Id);
-                Fill(sheet, hiring, session, town, offer, status);
+                Fill(sheet, hiring, session, town, offer, status, openBook);
             };
             grid.AddChild(portrait);
         }
 
-        Fill(sheet, hiring, session, town, shown, status);
+        Fill(sheet, hiring, session, town, shown, status, openBook);
         return row;
     }
 
     /// <summary>Puts <paramref name="offer"/>'s sheet in <paramref name="sheet"/> and its Hire in <paramref name="hiring"/>, in place of what they showed.</summary>
-    private static void Fill(PanelContainer sheet, VBoxContainer hiring, GameSession session, Town town, HeroDefinition offer, Action<string> status)
+    private static void Fill(PanelContainer sheet, VBoxContainer hiring, GameSession session, Town town, HeroDefinition offer, Action<string> status,
+        Action<Hero> openBook)
     {
         foreach (var child in sheet.GetChildren().Concat(hiring.GetChildren()))
         {
@@ -118,8 +119,9 @@ internal static class TavernCard
         sheet.AddChild(columns);
         var box = Column(columns);
         box.CustomMinimumSize = UiSizes.Width(CardWidth);
+        box.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin; // only as wide as the card, the rest of the sheet takes the spare room
 
-        var card = new HeroPortraitCard();
+        var card = new HeroPortraitCard(prospect: true); // no portrait: the offers show it (ADR-508)
         card.Header!.AddChild(Identity(offer, hero));
         card.Show(state, hero);
         box.AddChild(card);
@@ -149,26 +151,25 @@ internal static class TavernCard
             }
         }
 
-        box.AddChild(skills);
-
-        box.AddChild(Heading("Spells"));
-        var spells = Tiles();
-        foreach (var (id, rank) in hero.Spells.OrderBy(s => s.Key.Value, StringComparer.Ordinal))
-        {
-            var spell = state.Spells.Get(id);
-            spells.AddChild(Tile(SpellIcons.Get(id, TileIconSize), spell.Name, $"{spell.Name}, rank {rank}")
-                .WithInfo(detailed => InfoSheets.Spell(session.State, id, rank, detailed, hero)));
-        }
-
-        box.AddChild(spells.GetChildCount() > 0 ? spells
-            : Text(hero.HasSpellBook ? "A spell book without spells yet." : "No spell book: it casts no spells."));
+        box.AddChild(skills); // no spells section: the card shows the starting spell beside the specialty (ADR-508)
 
         box = Column(upper);
         box.AddChild(Heading("Artifacts"));
         var gear = Tiles();
         if (hero.HasSpellBook)
         {
-            gear.AddChild(Tile(UiIcons.Get(UiIcon.SpellBook, TileIconSize), "Spell book", "Spell book: holds the spells the hero knows"));
+            // A click opens the book as the hero screen's does (ADR-508).
+            var book = Tile(UiIcons.Get(UiIcon.SpellBook, TileIconSize), "Spell book", "Spell book: click to open it");
+            book.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+            book.GuiInput += e =>
+            {
+                if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+                {
+                    openBook(hero);
+                    book.AcceptEvent();
+                }
+            };
+            gear.AddChild(book);
         }
 
         foreach (var slot in Enum.GetValues<WarMachineSlot>().Where(hero.WarMachines.Contains))
@@ -270,7 +271,7 @@ internal static class TavernCard
         return tiles;
     }
 
-    /// <summary>A spell's, artifact's or machine's tile as the hero screen frames them: the icon (its initials until drawn), the name in the tooltip.</summary>
+    /// <summary>An artifact's or machine's tile as the hero screen frames them: the icon (its initials until drawn), the name in the tooltip.</summary>
     private static PanelContainer Tile(Texture2D? icon, string name, string tooltip)
     {
         var tile = new PanelContainer { CustomMinimumSize = UiSizes.Square(TileIconSize + 8), MouseFilter = Control.MouseFilterEnum.Stop, TooltipText = tooltip };

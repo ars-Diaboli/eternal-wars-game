@@ -21,7 +21,10 @@ Detail: [roadmap.md](roadmap.md).
   card's compact mode and `HeroSkillStripSection` removed. Smoke `game-exchange*`, `exchange-screen-*` (points and targets updated).
 - The tavern's sheet as the hero screen's card (ADR-500, 2026-12-06): `TavernRules.Prospect` (the hero as Hire brings it, not added to the
   game) shown by `TavernCard` with `HeroPortraitCard`, the skills as `HeroSkillIconsSection.Cell` tiles, spell, artifact (spell book, war
-  machine) and army columns. Smoke `game-hire-hero`.
+  machine) and army columns. Smoke `game-hire-hero`. The card without portrait, morale, luck, scouting or bars, narrow, experience, mana
+  and movement as stats and the tiles under them with the starting spell; no Spells section; the spell-book tile opens the book (ADR-508,
+  `HeroPortraitCard(prospect: true)`, smoke `game-tavern-book`). Attunement-specialist mages start with own magic and attunement
+  (ADR-510); every spell-book mage starts with one spell, the roster's `spell` column for those without a spell specialty (ADR-511).
 - Relics' and sets' descriptions in their pieces' tooltips and information (ADR-501, 2026-12-06): `InfoSheets.ArtifactWhole`; under the doll
   only Join and Take apart. Smoke `game-hero-screen`.
 - Starter armies of equal worth (ADR-499, 2026-12-06): `TavernRules.StarterArmy` (2000 fight value: the preferred creature for half, the

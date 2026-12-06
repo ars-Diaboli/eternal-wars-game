@@ -499,7 +499,7 @@ public sealed class Hero(
 
     /// <summary>
     /// Takes over a roster entry: identity, class, preferred creature, specialty, and its starting stats and skills. A mage of a magic town starts
-    /// with a spell book (ADR-071; Primal Fury mages have no spells, ADR-072) holding its specialty spell, if it has one (assumed).
+    /// with a spell book (ADR-071; Primal Fury mages have no spells, ADR-072) holding one spell: its specialty spell, else the roster's (ADR-511).
     /// </summary>
     internal void Apply(HeroDefinition definition)
     {
@@ -515,7 +515,7 @@ public sealed class Hero(
         Skills.ReplaceWith(definition.StartingSkills);
         HasSpellBook = definition.Class == HeroClass.Mage && !BuiltInSkills.IsPrimalFuryTown(definition.Town);
         _spells.Clear();
-        if (HasSpellBook && definition.Specialty is { Kind: SpecialtyKind.Spell, Target: var spell })
+        if (HasSpellBook && definition.FirstSpell is { } spell)
         {
             Learn(spell);
         }

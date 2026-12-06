@@ -293,5 +293,6 @@ Besides the plots a layout holds the town's scenery (ADR-301), shown as the town
 | `preferred` | base id of a tier 1–4 line of the same town; each line has one standard mage and one standard warrior |
 | `specialty` | `skill <id>`, `spell <id>` or `resource <resource> <amount a day>` |
 | `skills` | `offense.melee Basic; tactics.tactics Advanced` (ids in `BuiltInSkills`) |
+| `spell` | the spell a mage with a spell book starts with when its specialty is not a spell (ADR-511): a level-1 spell of its school; empty otherwise |
 | `attack`, `defense`, `spell_power`, `knowledge` | starting primary stats (empty = 0) |
 | `campaign` | `yes` for a campaign hero (ADR-298): never drawn at random, in play only where a map places it; empty otherwise |

@@ -234,7 +234,23 @@ public partial class TownScreenPanel
         var offers = TavernRules.Offers(state, Player, town);
         body.AddChild(offers.Count == 0
             ? new Label { Text = "Nobody is looking for work this week." }
-            : TavernCard.Offers(_session, town, offers, _tavernPick, hero => _tavernPick = hero, text => _status.Text = text));
+            : TavernCard.Offers(_session, town, offers, _tavernPick, hero => _tavernPick = hero, text => _status.Text = text, OpenTavernBook));
+    }
+
+    /// <summary>
+    /// A tavern hero's spell book (ADR-508), as the hero screen opens it, over this screen: the hero as hiring brings it, so its spells are only
+    /// read; a cast says to hire it first. Closes with Escape, its seal or a click beside it.
+    /// </summary>
+    private void OpenTavernBook(Hero hero)
+    {
+        if (_tavernBook.GetParent() is null)
+        {
+            AddChild(_tavernBook);
+            _tavernBook.CloseRequested += _tavernBook.Close;
+        }
+
+        void Refuse(string _) => _tavernBook.ShowMessage($"Hire {hero.Name} to cast its spells.");
+        _tavernBook.Show(Books.HeroSpellBook.Of(_session.State, hero, new Books.HeroBookActions(Refuse, Refuse, () => Refuse(""), _ => Refuse(""))));
     }
 
     // The marketplace -------------------------------------------------------------------------------------

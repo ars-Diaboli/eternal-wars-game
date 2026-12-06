@@ -27,6 +27,8 @@
 | [476](#adr-476-swamp-bestiary-heroes-nine-male-lizardfolk-a-minotaur-an-elf-ranger-and-nine-humans-dragon-utopias-dragons-all-male-owner-adr-410-2026-12-04) | Swamp Bestiary heroes: nine male lizardfolk, a minotaur, an elf ranger and nine humans; Dragon Utopia's dragons all male (owner, ADR-410, 2026-12-04) | accepted |
 | [477](#adr-477-hero-portraits-carry-no-spell-effects-no-fireballs-sparks-motes-smoke-or-floating-things-belzra-redrafted-ishara-without-horns-owner-2026-12-04) | Hero portraits carry no spell effects: no fireballs, sparks, motes, smoke or floating things; Belzra redrafted, Ishara without horns (owner, 2026-12-04) | accepted |
 | [499](#adr-499-starter-armies-of-equal-worth-the-preferred-creature-for-half-the-towns-tier-1-creature-for-the-rest-owner-adr-081-2026-12-06) | Starter armies of equal worth: the preferred creature for half, the town's tier-1 creature for the rest (owner, ADR-081, 2026-12-06) | implemented |
+| [510](#adr-510-a-mage-whose-specialty-is-its-schools-attunement-starts-with-its-schools-magic-and-that-attunement-no-other-skill-owner-adr-114-2026-12-06) | A mage whose specialty is its school's attunement starts with its school's magic and that attunement, no other skill (owner, ADR-114, 2026-12-06) | implemented |
+| [511](#adr-511-every-mage-with-a-spell-book-starts-with-one-spell-its-specialty-spell-else-a-level-1-spell-of-its-school-chosen-for-it-owner-adr-071-2026-12-06) | Every mage with a spell book starts with one spell: its specialty spell, else a level-1 spell of its school chosen for it (owner, ADR-071, 2026-12-06) | implemented |
 
 
 ### ADR-048: Heroes, skills and levels
@@ -534,3 +536,29 @@ the owner chose the first.
 - **Where**: `TavernRules.StarterArmy` (and `StarterArmyText`) for hiring, returning and dismissed heroes, placeholders, carried campaign
   heroes, the tavern's card and information sheet, and the editor's `HeroArmyFix` (now a list of stacks, one undo step).
 - **Tests**: `StarterArmyTests` (equal worth, the order of the stacks, a tier-4 preferred creature, a tier-1 one, the sheet's words).
+
+### ADR-510: A mage whose specialty is its school's attunement starts with its school's magic and that attunement, no other skill (owner, ADR-114, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-114's starting skills of the attunement specialists. The owner's note, on Sesha's hero
+screen: make the specialty's skill learned from the start, so the hero knows two skills of its spell group; drop the other starting skill.
+
+- **Rule**: every mage whose specialty is its town's attunement (`skill magic.<town>.attunement`, Sepulka's flat Necromancy one too) starts
+  with `magic.<town>.spells Basic; magic.<town>.attunement Basic`. Twelve standard mages and three campaign copies lost Armor or Spell
+  resistance for it; the ones who had both already are unchanged.
+- **Not changed**: Corvane, the Necropolis warrior with the Necromancy specialty, keeps Treasury and Tactics (a warrior has no spell book).
+- **Tests**: `SpecialtyTests.AttunementSpecialistMages_StartWithTheirSchoolsMagicAndAttunement_AndNothingElse`.
+
+### ADR-511: Every mage with a spell book starts with one spell: its specialty spell, else a level-1 spell of its school chosen for it (owner, ADR-071, 2026-12-06)
+**Status**: implemented (2026-12-06). Builds on ADR-071's spell book. The owner's note: every mage should have one starting spell, a
+lore-friendly one for each.
+
+- **Rule**: a mage of a town with a school (not Stronghold or Swamp Bestiary, ADR-072) starts with a book holding one spell: its specialty
+  spell, else the roster's new `spell` column (`HeroDefinition.StartingSpell`; `FirstSpell` is whichever applies). The 27 mages without a
+  spell specialty (attunement, resource and Logistics specialists, and their campaign copies) got a level-1 spell of their school that
+  fits them, no two of a town alike: Haven Shield of Faith (Ivo), Purge (Rowena), Steadfast (Agathe), Bless (Elodie); Sylvan Wasp Swarm
+  (Taeral), Pathfinder's Call (Faenor), Hunter's Sight (Sariel), Entangle (Nymara); Academy Arcane Ward (Seraphine), Slow (Ivar, the
+  hourglass), Magic Arrow (Sesha), Detect Magic (Valeska); Necropolis Grave Whisper (Sepulka), Weakness (Ysmera), Curse (Lethe), Grave
+  Chill (Thessaly); Inferno Brand (Nyxoth), Bloodlust (Lilivex), Firebolt (Veshra), Ashwalk (Sythra); Dungeon Forgetfulness (Sabal),
+  Shroud (Zesrin), Veil (Vhaeris), Shadow Dart (Ilphar). Campaign copies take their original's.
+- **Where**: `Hero.Apply` (hiring, placeholders, prisons, campaign heroes), the tavern's card and information sheet ("Starts with a spell
+  book holding …"), `hero-roster.md`'s Starting spell column.
+- **Tests**: `TavernTests.EverySpellBookMage_StartsWithOneSpellOfItsOwnSchool_AndOthersWithNone`.
