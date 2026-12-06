@@ -110,9 +110,9 @@ public class AdventureAiBalanceTests
     [InlineData(1, false)]
     public void AHeroTakingTheGarrison_LeavesAGuardThatHoldsTheTownAgainstTheEnemyInSight_WhenItCanSpareIt(int heroFootmen, bool guarded)
     {
-        // Red's horde of footmen (taken for 74, 3330 power: ADR-125) is in sight, too far to reach the town. Of the garrison (20 footmen, 60
-        // pikemen, a champion) the hero takes the strongest stacks and leaves the weakest that hold the town against the footmen (0.8 of their
-        // power), when what it takes still makes 1.5 times their power; a hero that cannot spare them leaves only the weakest stack.
+        // Red's horde of pikemen (taken for 74, 2516 power: ADR-125) is in sight, too far to reach the town. Of the garrison (20 footmen, 62
+        // pikemen, a champion) the hero takes the strongest stacks and leaves the weakest that hold the town against the horde (0.8 of its
+        // power), when what it takes still makes 1.5 times its power; a hero that cannot spare them leaves only the weakest stack.
         var state = Create(
             "........................................", "........................................", "........................................",
             "........................................", "........................................", "........................................",
@@ -120,10 +120,10 @@ public class AdventureAiBalanceTests
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         town.LastBuilt = state.Date;
         town.Garrison.Set(0, new CreatureStack(BuiltInCreatures.Footman, 20));
-        town.Garrison.Set(1, new CreatureStack(BuiltInCreatures.Pikeman, 60));
+        town.Garrison.Set(1, new CreatureStack(BuiltInCreatures.Pikeman, 62));
         town.Garrison.Set(2, new CreatureStack(BuiltInCreatures.Champion, 1));
         state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Footman, heroFootmen));
-        state.GetHero(B).Army.Set(0, new CreatureStack(BuiltInCreatures.Footman, 74));
+        state.GetHero(B).Army.Set(0, new CreatureStack(BuiltInCreatures.Pikeman, 74));
         var session = Start(state);
 
         var ai = Ai(session);

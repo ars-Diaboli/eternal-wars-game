@@ -91,8 +91,8 @@ public static class TavernRules
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(hero);
         var creatures = state.Creatures;
-        var filler = creatures.BaseCreaturesOf(hero.Town).FirstOrDefault(c => c.Tier == 1 && c.WeeklyGrowth > 0);
-        if (!creatures.TryGet(hero.PreferredCreature, out var preferred) || preferred.WeeklyGrowth <= 0)
+        var filler = creatures.BaseCreaturesOf(hero.Town).FirstOrDefault(c => c.Tier == 1 && c.Grows);
+        if (!creatures.TryGet(hero.PreferredCreature, out var preferred) || !preferred.Grows)
         {
             return filler is null ? [] : Stack(filler, StarterWorth);
         }

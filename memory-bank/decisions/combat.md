@@ -25,6 +25,9 @@
 | [155](#adr-155-drag-and-drop-in-the-deployment-step-adr-072-adr-076-2026-11-09) | Drag and drop in the deployment step (ADR-072, ADR-076, 2026-11-09) | implemented |
 | [462](#adr-462-army-formations-loose-and-tight-chosen-on-the-hero-screen-owner-adr-073-2026-12-03) | Army formations, loose and tight, chosen on the hero screen (owner, ADR-073, 2026-12-03) | implemented |
 | [464](#adr-464-the-defenders-of-a-siege-do-not-retreat-owner-adr-081-adr-106-2026-12-03) | The defenders of a siege do not retreat (owner, ADR-081, ADR-106, 2026-12-03) | implemented |
+| [513](#adr-513-the-owners-combat-roles-shooters-throwers-melee-stacks-and-placeholder-creature-spells-owner-adr-042-adr-120-2026-12-06) | The owner's combat roles: shooters, throwers, melee stacks and placeholder creature spells (owner, ADR-042, ADR-120, 2026-12-06) | implemented |
+| [514](#adr-514-a-creature-caster-with-several-spells-picks-one-for-each-cast-owner-adr-120-2026-12-06) | A creature caster with several spells picks one for each cast (owner, ADR-120, 2026-12-06) | implemented |
+| [515](#adr-515-magic-channel-and-the-blinding-attack-the-familiars-and-the-unicorns-owner-adr-042-adr-177-2026-12-06) | Magic channel and the blinding attack: the Familiars and the Unicorns (owner, ADR-042, ADR-177, 2026-12-06) | implemented |
 
 
 ### ADR-009: Initiative orders turns, one action per round
@@ -392,3 +395,49 @@ section and prompts for its icons.
   siege, so a hero on its entrance still may retreat.
 - **Core**: `SurrenderRules.CheckRetreat` refuses with `SiegeRefusal`; the retreat command, the battle HUD's greyed Retreat (with the
   reason) and the battle AI's `ShouldRetreat` all read it. Test: `SiegeTests` (the defender refused, the attacker not, surrender open).
+
+### ADR-513: The owner's combat roles: shooters, throwers, melee stacks and placeholder creature spells (owner, ADR-042, ADR-120, 2026-12-06)
+**Status**: implemented (2026-12-06). The owner went through every creature on a roles page (melee, ranged, caster, with a note each) and
+changed 44 of them; the placeholder spells, the default shot counts and the Seraph's dropped immunity were Claude's picks, which the owner
+accepted.
+
+- **Shots**: Archer, Marksman, Mage, Shadow Matriarch, Succubus Mistress 16; Snow Maiden, Sorcerer, Priest, Succubus 12; Monk, Putrid
+  Medusa 8; Medusa, Specter 6; Banshee 10; Beholder, Arcane Archer 24 (the Arcane Archer still shoots twice, one shot each).
+- **New shooters**: throwers fight at full strength in melee (no Melee Penalty): Stalker, Orc Berserker (axes), Lizardman and Lizard
+  Warrior (spears) and the Pit Lord 4 shots, the Centaur (a nomad bow) and the Centaur Warchief (spears) 12; the Fire and Storm Elementals
+  10 *(proposal, the owner gave no count)*.
+- **Now melee**: Wight, Wraith and Ice Elemental lose their shots with Melee Penalty and Ranged Retaliation.
+- **Placeholder spells**, one cast each, until the owner names their own: Smite (Zealot, Inquisitor, Royal Griffin, Sacred Warrior,
+  Seraph; double against undead and demons); Weakness (Inquisitor, Arch-Lich); Righteous Might (Priest); Bless (Radiant Spirit); Prayer
+  (Seraph); Steadfast for the Satyr Warrior's Mirth; Entangle (Druid Elder); Magic Arrow (Djinn Sultan); Call Lightning (Titan); Curse
+  (Fate Weaver); Grave Chill (Wraith); Firebolt (Pit Fiend, Succubus Mistress); Shadow Dart (Shadow Matriarch); Brand (Ogre Mage); Slow
+  (Beholder). The Pit Lord keeps Fireball as its damage spell.
+- **The cap**: the Seraph drops its mind immunity to keep ADR-042's five rules (Flying, No Enemy Retaliation, three spells).
+- The Familiar gains a magic channel and the Unicorn a blinding attack (ADR-515); several spells on one creature work by ADR-514.
+- **Open**: the fight values and growth (ADR-507) are not re-measured for the new roles; `sim worth` gives the numbers to move.
+- **Data**: `creatures.csv`. Tests: `CreatureSpellChoiceTests` (the roster's shooters, throwers and casters).
+
+### ADR-514: A creature caster with several spells picks one for each cast (owner, ADR-120, 2026-12-06)
+**Status**: implemented (2026-12-06). ADR-513 gives eight creatures two spells and the Seraph three; before, a creature cast only the first
+of its spells by id with casts left.
+
+- **Rule**: a creature caster may cast any of its spells with a cast left; each cast is its action and uses one cast of that spell.
+- **Core**: `BattleMagic.CreatureSpells` lists them by id; `CreatureSpell`, `CreatureCastRefusal`, `BattleEngine.CreatureCast`,
+  `CreatureCastAction` and `BattleCreatureCastCommand` take the spell's id (none: the first by id, as before, so recorded games replay).
+  The battle AI weighs every spell's best aim and casts the one worth most when it beats its own blow or shot (a buff only when it has
+  nothing to hit), the first by id on a tie. The hover line names the armed spell.
+- **Battle HUD**: a column of the action grid for each of the active caster's spells (up to three), each with its spell's icon, casts
+  left and information.
+- **Tests**: `CreatureSpellChoiceTests` (the named spell, the default, the refusals, the AI's pick, the hover line).
+
+### ADR-515: Magic channel and the blinding attack: the Familiars and the Unicorns (owner, ADR-042, ADR-177, 2026-12-06)
+**Status**: implemented (2026-12-06). The owner's notes: the Familiar channels mana as in HoMM3; the Unicorn has a 20 % chance to blind.
+
+- **Magic channel (n %)** (`MagicChannel`): while a stack with it lives, its hero, when it has a spell book, regains n % (rounded down) of
+  the mana the enemy hero spends on each spell; several stacks do not add up, the best counts. Published as `BattleManaChanneled`. The
+  Familiar has 20 and keeps its mana theft (ADR-177).
+- **Blinding attack (n %)** (`BlindOnHit`): each of its melee attacks (not a retaliation) rolls n % on the battle's random generator; a
+  hit blinds the living target as Blind at rank I with no Spell Power (2 rounds, broken by the next hit), unless Blind does not work on it
+  (immunity to blind or mind spells, resistance, wards); it strikes back at half, as any blind stack (ADR-123). Published as `BattleBlindingHit` and the
+  spell's `BattleSpellApplied`. Only an attacker with the rule rolls, so other battles replay unchanged. The Unicorn has 20.
+- **Tests**: `CreatureSpellChoiceTests` (the channel with and without a book, the best of two; a blinding hit, immunity, a missed roll).

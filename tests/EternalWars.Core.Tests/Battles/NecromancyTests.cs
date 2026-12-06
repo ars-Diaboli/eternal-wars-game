@@ -64,21 +64,21 @@ public class NecromancyTests
 
         Assert.All(raised, r => Assert.Contains(r.Creature.Value, new[] { Skeleton, Zombie }));
         var health = raised.Sum(r => r.Count * CreatureCatalog.Default.Get(r.Creature).Health);
-        Assert.InRange(health, 280 - 11 - 20 + 2, 280); // each part rounded down
+        Assert.InRange(health, 280 - 7 - 14 + 2, 280); // each part rounded down
     }
 
     [Fact]
     public void Raise_GivesEachCategorisedEnemyTheUndeadLineOfItsCategory()
     {
         var creatures = CreatureCatalog.Default;
-        var footman = creatures.Get(BuiltInCreatures.Footman); // class A, tier 1, 13 hit points
-        var pikeman = creatures.Get(BuiltInCreatures.Pikeman); // class B, tier 1, 17 hit points
-        var griffin = creatures.Get(BuiltInCreatures.Griffin); // class B, tier 3, 54 hit points
+        var footman = creatures.Get(BuiltInCreatures.Footman); // class A, tier 1, 8 hit points
+        var pikeman = creatures.Get(BuiltInCreatures.Pikeman); // class B, tier 1, 9 hit points
+        var griffin = creatures.Get(BuiltInCreatures.Griffin); // class B, tier 3, 53 hit points
 
-        Assert.Equal([new RaisedUndead(Skeleton, 260 / 11)], Raise((footman, 100))); // 1300 × 20 %
-        Assert.Equal([new RaisedUndead(Zombie, 340 / 20)], Raise((pikeman, 100)));
+        Assert.Equal([new RaisedUndead(Skeleton, 160 / 7)], Raise((footman, 100))); // 800 × 20 %
+        Assert.Equal([new RaisedUndead(Zombie, 180 / 14)], Raise((pikeman, 100)));
         Assert.Equal(
-            [new RaisedUndead(Skeleton, 260 / 11), new RaisedUndead(Zombie, 340 / 20), new RaisedUndead("necropolis.wight", 1080 / 24)],
+            [new RaisedUndead(Skeleton, 160 / 7), new RaisedUndead(Zombie, 180 / 14), new RaisedUndead("necropolis.wight", 1060 / 22)],
             Raise((footman, 100), (pikeman, 100), (griffin, 100))); // Master: tier 3 → 2, Ghoul (A) and Wight (B)
     }
 

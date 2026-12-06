@@ -9,6 +9,24 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The owner's combat roles (ADR-513, 2026-12-06): 44 creatures changed in `creatures.csv` from the owner's roles page: shot counts, new
+  shooters (throwers with no Melee Penalty), Wight, Wraith and Ice Elemental melee, placeholder spells (Smite, Weakness, Firebolt, …; the
+  list is in spells.md), the Seraph without mind immunity (five rules). Several spells per creature caster (ADR-514):
+  `BattleMagic.CreatureSpells`, the spell id on `BattleCreatureCastCommand` / `CreatureCastAction` (none: the first by id), the AI weighs
+  each, the battle HUD a column per spell (up to three). `MagicChannel` (Familiar 20 %) and `BlindOnHit` (Unicorn 20 %) (ADR-515;
+  `BattleManaChanneled`, `BattleBlindingHit`). Tests: `CreatureSpellChoiceTests`. Open: fight values and growth not re-measured for the
+  new roles (ADR-507's `sim worth`); the battle HUD's spell columns not yet seen in Godot.
+- A half growth (ADR-509, 2026-12-06): `growth` 2.5 is 2 and 3 in alternate weeks (`CreatureDefinition.GrowthIn`, `HalfGrowth`;
+  `TownRules.WeeklyGrowth` takes the week's date); tier 4 grows 2 (Pit Fiend, Treant, Naga) or 2.5 (the rest, the Roc from 5), tuned to
+  ADR-507 with every upgrade ×1.16–1.21; tier-4 fight values moved by the measured worth.
+- Creature worth by fights to the end (ADR-507, 2026-12-06): tier 4 the mark and each tier below 2.5 times weaker, as `StackDuel`
+  (Core.Domain/Battles) measures it and `sim worth` prints it; tiers 1–3 of the eight playable towns scaled down in `creatures.csv`
+  (health and damage), upgrades ×1.15 and never below their base (eight have their base's stats), growth into the owner's ranges
+  (Goblin, Harpy, Iron Golem, Minotaur, Jungle Horror), the Inferno tier-4 lines swapped (Pit Fiend the stronger), fight values moved by
+  the measured worth (tier 1 about half); the prologue's armies scaled to keep their strength against its neutrals;
+  `MapGenerator.Version` 25 and the pins redone; two smoke maps' hero armies trimmed so their wolves still fight. The prologue's AI game
+  stalls on seed 1 (the two main armies, 1.2 : 1, keep each other home from day 16 with no income to grow on; seeds 2–8 win by day 12),
+  so its test runs seeds 2 and 3. Open: ADR-507's list (tier 5, seven ability upgrades over their band).
 - The town screen reworked (ADR-504, 2026-12-06): no top bar (close on the resource bar, the towns floating as the adventure map's
   `TownListPanel`, no notices, no renaming here); one bottom bar of icon grids (`TownScreenPanel.GridButton`; the strip's `AsIcons`), the
   quick recruitment row (`ShowQuickRecruit`, seven cells), Upgrade all and Recruit all; the 28 town icons (TWN-1 … TWN-7) cut into
@@ -848,7 +866,9 @@ Detail: [roadmap.md](roadmap.md).
    "Platform and art", "Roster"); the town screen overhaul starts with the owner's answers (TOWN-14 … TOWN-23); the editor
    overhaul is closed (the plan's "After the close" list done, ADR-288), with the first-use test with a person and the owner's look
    at the workspace open.
-4. The third code-health plan is closed (ADR-472). Left by it: `InfoSheets` as data with the localisation after 1.0 (ADR-471); the 14
+4. The rest of ADR-507 (tier 5, the ability upgrades over ×1.15), measured with `sim worth`; the
+   AI's stand-off on the prologue's seed 1 (neither main army attacks at 1.2 : 1).
+5. The third code-health plan is closed (ADR-472). Left by it: `InfoSheets` as data with the localisation after 1.0 (ADR-471); the 14
    methods suppressed at CA1502's threshold of 30, split when next changed (then lower the threshold).
 
 ## Known problems

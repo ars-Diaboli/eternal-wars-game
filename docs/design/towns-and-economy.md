@@ -64,8 +64,26 @@ ADR-030, ADR-050.
   becomes the Worldwatcher (tier 2); the Air, Water, Earth and Fire Spirits (tier 2) become the Storm, Ice, Earth and Fire Elementals (tier 3); the Psychic
   Elemental becomes the Magic Elemental (tier 4); the Void Elemental the Energy Elemental (tier 5).
 
+## Creature worth
+ADR-507, ADR-509. Rules for the playable towns' creatures; tiers 1–4 hold them, tier 5 is still to be tuned.
+- **Worth is measured in battle**: how many of a creature win half their fights, played to the end without retreat, against one creature
+  of a fixed tier-5 yardstick (Radiant Spirit, Behemoth, Colossus). **Tier 4 is the mark**; a creature of each tier is worth about
+  **2.5** of the tier below.
+- **Within tier 4, the Pit Fiend, Treant and Naga lines are the stronger** (growth 2); the others grow 2.5.
+- **Within a tier, worth goes against growth**, so a week of either line is worth the same.
+- **Base growth**: tier 1 **15–20** a week, tier 2 **8–11**, tier 3 **4–5**, tier 4 **2–2.5**, tier 5 **1**.
+- **Upgrades** are measured on the whole creature, abilities included, and need not raise every stat: **×1.15** for tiers 1–3, **×1.15–1.2**
+  for tier 4, **×1.3–1.45** for tier 5. **An upgrade never has lower stats than its base**: one whose new ability alone is worth more
+  than the bump (shoots twice, no enemy retaliation, no melee penalty, cleave) has its base's stats.
+- **Shooters** may be up to 1.25 times weaker in such a duel than the mark: in a real battle other stacks shield them.
+- **Fight value** (ADR-187) of a tuned creature follows its measured worth, not the stat formula, so what adds fight values up (starter
+  armies, guards, the AI's estimates) stays in step with the battles.
+- How to measure: [development.md](../technical/development.md#creature-worth).
+
 ## Growth
 - A new dwelling opens with one week of creatures; every Monday adds the creature's `growth`; unbought creatures accumulate.
+- **A half growth** (ADR-509): `growth` may be a whole number and a half (2.5); the dwelling adds the whole part every week and one more
+  in the game's even weeks (2, 3, 2, 3 …), opening week included. The bonuses below work on that week's number.
 - **Fort bonus** (ADR-066): +50 % with the Citadel, +100 % with the Castle, opening week included, rounded down (growth 1 → 1 / 2). Map
   dwellings never get it. One rule, `TownRules.WeeklyGrowth`, for service, screen and AI.
 - **Growth buildings**: **+5 a week** to tier 1, **+2** to tier 2, for every dwelling of that tier; flat, added after the fort's and

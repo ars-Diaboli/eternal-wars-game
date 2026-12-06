@@ -62,8 +62,10 @@ No grid lines, no borders, no frames, no text, no labels, no numbers. Transparen
 1 a dark-elf scout with ash-grey skin and white hair under a black hood, the face covered below the eyes by a wrapped black scarf, two
 long slender curved blades of plain steel as long as his arms; 2 the same creature as the one to its left, clearly upgraded and told
 apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: a close black mask hiding the
-whole face but the eyes, two even longer curved sword-blades of dark steel with silver inlay, no glow on the blades, a cloak melting
-into black shadow
+whole face but the eyes, two even longer curved sword-blades of dark steel with silver inlay, one in each hand, no glow on the blades,
+no crossbow in either hand; a small hand crossbow of black wood and dark steel slung on its back, only partly visible: its curved bow
+arms showing just above one shoulder behind the hood, the rest hidden by the cloak; a few short bolts in a small quiver at the belt, a
+cloak melting into black shadow
 ```
 
 | # | File |

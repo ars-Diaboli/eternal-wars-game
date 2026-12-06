@@ -31,6 +31,7 @@ internal abstract class SimCommand
     [
         new BattleCommand(), new RecordCommand(), new ReplayCommand(), new PlayGameCommand(), new MapsCommand(), new TownsCommand(), new AiCommand(),
         new CreaturesCommand(), new LinesCommand(), new LayoutCommand(), new GenerateCommand(), new ExportCommand(), new FairnessCommand(), new DensityCommand(), new BalanceCommand(),
+        new WorthCommand(),
         new SelfTestCommand(),
     ];
 

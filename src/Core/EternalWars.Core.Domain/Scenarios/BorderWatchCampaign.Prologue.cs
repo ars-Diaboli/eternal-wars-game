@@ -42,7 +42,7 @@ public static partial class BorderWatchCampaign
         Road(sketch.Map, 12, 26, 30);
         var greywatch = Settle(sketch.AddTown(TownIds.Haven, 1, 1, Blue, "Greywatch"), content);
         var keep = Settle(sketch.AddTown(TownIds.Necropolis, 27, 5, Red, "Hollow Keep"), content);
-        keep.Garrison.Set(0, new CreatureStack("necropolis.skeleton", 10));
+        keep.Garrison.Set(0, new CreatureStack("necropolis.skeleton", 20));
         keep.Garrison.Set(1, new CreatureStack("necropolis.ghoul", 3));
 
         PlaceMine(sketch, ResourceType.Lumber, 10, 6);
@@ -56,8 +56,8 @@ public static partial class BorderWatchCampaign
         sketch.Pile(ResourceType.Gold, 24, 16, 750);
         sketch.Pile(ResourceType.Sulfur, 31, 16, 4);
 
-        var maren = sketch.AddHero(1, Blue, 6, 9, Maren, Army.Of(new("haven.pikeman", 14), new("haven.archer", 6)));
-        var vexa = sketch.AddHero(2, Red, 29, 15, "necropolis.vexa", Army.Of(new("necropolis.skeleton", 8), new("necropolis.ghoul", 2)));
+        var maren = sketch.AddHero(1, Blue, 6, 9, Maren, Army.Of(new("haven.pikeman", 27), new("haven.archer", 8)));
+        var vexa = sketch.AddHero(2, Red, 29, 15, "necropolis.vexa", Army.Of(new("necropolis.skeleton", 15), new("necropolis.ghoul", 2)));
 
         var state = sketch.Build(Players(), [maren, vexa]);
         state.Setup.SetMapEvents(new MapEventSet

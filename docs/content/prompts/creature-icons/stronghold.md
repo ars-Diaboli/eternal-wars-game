@@ -123,9 +123,17 @@ each alone in its own equal upright cell 2 wide by 3 tall, the creature standing
 under its feet and its head inside the cell, both at the same scale and with the same light; a weapon, tail or wing that runs past its
 cell's edge is cut off there and never enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
 Transparent background, PNG with alpha. The icons, left to right: 1 a centaur with a dusty dun horse body and a weathered human torso,
-a spear held in both hands, no shield; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the
-same face and build but larger, heavier armed, more ornate and richer in colour: a horned beast-skull helmet, a red-ochre painted war
-cape, a long spear hung with feathers, still no shield
+a steppe nomad's horse archer: a short, strongly curved recurve bow of horn and wood held in the left hand, its string drawn back to
+the cheek with an arrow nocked and aimed ahead, a hide quiver full of arrows hanging at the horse's flank, no spear and no shield; 2 the
+same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed,
+more ornate and richer in colour: a horned beast-skull helmet, a red-ochre painted war cape, caught in the act of throwing a long
+javelin: the right arm cocked back above the shoulder, elbow high and hand beside the ear, gripping the javelin overhand near its
+middle, the shaft lying almost level and slanting a little upward toward the front, its leaf-shaped iron head aimed forward past the
+face and its butt running back over the horse's back; a long, slender, straight wooden shaft about as long as the centaur's human torso
+and head together, never a short dart or a stubby stick, never held upright like a staff or a standard and never touching the ground;
+a bundle of three more javelins of the same length, hung with feathers, tied in a hide case lying flat on top of the horse's back, from
+just behind the human waist to the top of the rump, their iron heads pointing backward and stopping above the tail, nothing of them
+reaching past the horse's hindquarters or into the other cell; no bow and still no shield
 ```
 
 | # | File |

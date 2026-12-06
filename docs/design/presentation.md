@@ -321,8 +321,8 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   front. The pointer on an entry lights the stack on the field and shows it in the stack panel; a right click opens its information
   window.
 - **Action grid**: bottom right, 4 × 2 square icon buttons: Wait (W), Defend (D), Quick combat (Q), Combat settings; Retreat (R),
-  Surrender, Spell book (C), Menu (F10). A creature caster's own spell adds a fifth column while it acts (its spell's icon, else the cast
-  icon). No labels: the name, key and, when greyed, the reason go to the status bar on hover; Surrender has no key and shows its price
+  Surrender, Spell book (C), Menu (F10). Each of a creature caster's own spells with a cast left adds a column while it acts, up to three
+  (its spell's icon, else the cast icon; ADR-514). No labels: the name, key and, when greyed, the reason go to the status bar on hover; Surrender has no key and shows its price
   there. Quick combat is off between two computers (ADR-195). In a tournament's battle Retreat and Surrender are greyed out, and the first
   round's prompt says so (ADR-366).
 - **Spell book** (C): the book ([Spell book](#spell-book)) over the battle, with no world map tab: the hero's battle spells and the

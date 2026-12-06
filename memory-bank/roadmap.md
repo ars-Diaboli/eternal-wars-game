@@ -457,6 +457,12 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       battle screens, the editor), then `InfoSheets`, the refusals and the prompts (ADR-471, ADR-496)
 - [x] Automated AI-vs-AI balance (ADR-495): `sim balance` plays every faction pairing from both seats; win rates with 95 % intervals
 - [ ] Look into the first balance run's findings (ADR-495): Necropolis weak (21 % of decided games on duel), the second seat's edge
+- [x] Creature worth by fights to the end (ADR-507): tiers 1–3 of the playable towns scaled down to tier 4 at 2.5 per tier, upgrades ×1.15 (never below their base), growth in range, the Inferno tier-4 lines swapped; `sim worth`
+- [x] Tier-4 growth 2 and 2.5 with a half growth (ADR-509), the lines and upgrades tuned to ADR-507
+- [ ] The rest of ADR-507: tier 5 (×1.3–1.45); the seven ability upgrades over ×1.15; slow tier-3 walkers in same-tier fights
+- [x] The owner's combat roles (ADR-513): 44 creatures' shots, throwers without the melee penalty, three shooters made melee, placeholder
+      spells; a creature caster picks among its spells (ADR-514); magic channel (Familiar) and blinding attack (Unicorn) (ADR-515)
+- [ ] Re-measure fight values and growth for ADR-513's new roles (`sim worth`, ADR-507); the owner's own spells for the placeholders
 
 ## LAN multiplayer (ADR-088, ADR-098; before 1.0, after the Phase 3 and 4 exits)
 - [x] Network layer (ADR-192): host and clients over the LAN (TCP); clients send commands, the host runs them and plays the computer

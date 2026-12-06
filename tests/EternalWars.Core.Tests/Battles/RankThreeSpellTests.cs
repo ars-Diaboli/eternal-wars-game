@@ -153,7 +153,7 @@ public class RankThreeSpellTests
 
         Assert.Equal(50, demons.Count);
         Assert.Equal(1000 - 160, own.TopHealth);
-        Assert.Equal(50 - 10, enemyDemons.Count); // 160 damage to 16-health demons
+        Assert.Equal(50 - (160 / 9), enemyDemons.Count); // 160 damage to 9-health demons
     }
 
     [Fact]

@@ -269,6 +269,20 @@ public sealed record BattleManaGained(BattleSide Side, Common.SpellId Spell, int
 [SeenBy(Audience.BattleSides)]
 public sealed record BattleManaStolen(int Unit, BattleSide From, int Stolen, int FromMana) : IEvent;
 
+/// <summary>
+/// The enemy hero's spell channelled mana to <paramref name="To"/>'s hero (the Familiars' magic channel, ADR-515): it gained
+/// <paramref name="Gained"/> through <paramref name="Unit"/> and has <paramref name="Mana"/> now.
+/// </summary>
+[SeenBy(Audience.BattleSides)]
+public sealed record BattleManaChanneled(int Unit, BattleSide To, int Gained, int Mana) : IEvent;
+
+/// <summary>
+/// A blinding attack took hold (the Unicorns, ADR-515): <paramref name="Unit"/>'s blow blinds <paramref name="Target"/>; the Blind it puts on
+/// follows as <see cref="BattleSpellApplied"/>.
+/// </summary>
+[SeenBy(Audience.BattleSides)]
+public sealed record BattleBlindingHit(int Unit, int Target) : IEvent;
+
 /// <summary>A spell took <paramref name="Lost"/> Spell Power from <paramref name="Side"/>'s hero for the rest of the battle (Unravel III, ADR-177).</summary>
 [SeenBy(Audience.BattleSides)]
 public sealed record BattleSpellPowerSapped(BattleSide Side, Common.SpellId Spell, int Lost) : IEvent;

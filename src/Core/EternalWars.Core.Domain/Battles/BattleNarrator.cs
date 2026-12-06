@@ -58,6 +58,8 @@ public sealed class BattleNarrator(Func<GameState> state)
             $"{SpellName(shielded.Spell)}: {UnitName(shielded.Martyr)} take {shielded.Damage} of the blow meant for {UnitName(shielded.Unit)}, {shielded.Killed} killed.",
         BattleManaGained mana => $"{SpellName(mana.Spell)}: {SideName(mana.Side)} gains {mana.Gained} mana ({mana.Mana} now).",
         BattleManaStolen stolen => $"{UnitName(stolen.Unit)} steal {stolen.Stolen} mana from {SideName(stolen.From)} ({stolen.FromMana} left).",
+        BattleManaChanneled channeled => $"{UnitName(channeled.Unit)} channel {channeled.Gained} mana to {SideName(channeled.To)} ({channeled.Mana} now).",
+        BattleBlindingHit blinding => $"{UnitName(blinding.Unit)} blind {UnitName(blinding.Target)} with their blow.",
         BattleSpellPowerSapped sapped => $"{SpellName(sapped.Spell)}: {SideName(sapped.Side)} loses {sapped.Lost} Spell Power for the battle.",
         BattleRubbleFell rubble => $"{SpellName(rubble.Spell)} leaves rubble on {rubble.Rubble.Count} cell(s).",
         BattleUnitActsAgain again => $"{SpellName(again.Spell)}: {UnitName(again.Unit)} acts again.",

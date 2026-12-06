@@ -292,6 +292,8 @@ public partial class BattleView3D : Node3D
         On<BattleZoneExpired>(events, _stage.OnZoneExpired);
         On<BattleRubbleFell>(events, _stage.OnRubbleFell);
         Tell<BattleManaStolen>(events);
+        Tell<BattleManaChanneled>(events);
+        Tell<BattleBlindingHit>(events);
         Tell<BattleSpellPowerSapped>(events);
         Tell<BattleSpellApplied>(events);
         On<BattleUnitSideChanged>(events, _stage.OnSideChanged);

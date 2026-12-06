@@ -54,7 +54,7 @@ public sealed record BattleHoverLine(string Subject, string Detail)
             return null;
         }
 
-        var known = creature ? BattleMagic.CreatureSpell(battle, active) : battle.Participant(active.Side).Caster?.Find(new Common.SpellId(spell));
+        var known = creature ? BattleMagic.CreatureSpell(battle, active, spell) : battle.Participant(active.Side).Caster?.Find(new Common.SpellId(spell));
         if (known?.Effect is not { } effect)
         {
             return null;
@@ -69,7 +69,7 @@ public sealed record BattleHoverLine(string Subject, string Detail)
         }
 
         var refusal = effect.TwoClicks ? null
-            : creature ? BattleMagic.CreatureCastRefusal(battle, active, target?.Id, cell)
+            : creature ? BattleMagic.CreatureCastRefusal(battle, active, target?.Id, cell, spell)
             : BattleMagic.CastRefusal(battle, active.Side, known.Spell.Id, target?.Id, cell);
         if (refusal is not null)
         {

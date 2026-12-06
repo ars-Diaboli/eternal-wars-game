@@ -186,12 +186,12 @@ public class BattleEngineTests
         battle.StartWith(archer);
 
         Assert.Null(battle.Engine.Shoot(target.Id));
-        Assert.Equal(11, archer.ShotsLeft);
+        Assert.Equal(15, archer.ShotsLeft);
 
         battle.Add(Defender, BuiltInCreatures.Pikeman, 5, 2, 0);
         battle.State.ActiveUnit = archer;
         Assert.NotNull(battle.Engine.Shoot(target.Id));
-        Assert.Equal(11, archer.ShotsLeft);
+        Assert.Equal(15, archer.ShotsLeft);
     }
 
     [Fact]

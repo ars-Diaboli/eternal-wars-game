@@ -329,6 +329,11 @@ internal sealed class BattleEngine
         {
             StealMana(attacker);
         }
+
+        if (kind == BattleAttackKind.Melee)
+        {
+            spells.BlindOnHit(attacker, target);
+        }
     }
 
     /// <summary>The Familiars' mana theft (ADR-177): the attack takes mana from the enemy hero, and the stack's own hero gains it if it has a spell book.</summary>
@@ -428,10 +433,13 @@ internal sealed class BattleEngine
         return null;
     }
 
-    /// <summary>The active creature caster casts its spell (ADR-120, <see cref="BattleSpellResolver.CreatureCast"/>): its action for the turn.</summary>
-    public string? CreatureCast(int? targetId, CellPosition? cell)
+    /// <summary>
+    /// The active creature caster casts <paramref name="spell"/>, its first spell when null (ADR-120, ADR-514,
+    /// <see cref="BattleSpellResolver.CreatureCast"/>): its action for the turn.
+    /// </summary>
+    public string? CreatureCast(int? targetId, CellPosition? cell, string? spell = null)
     {
-        if (spells.CreatureCast(targetId, cell) is { } refusal)
+        if (spells.CreatureCast(targetId, cell, spell) is { } refusal)
         {
             return refusal;
         }

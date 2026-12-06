@@ -105,7 +105,7 @@ public partial class DwellingPanel : PanelContainer
         var available = dwelling.Available ?? 0;
         var each = StewardshipRules.DiscountCreatures(creature.Cost, hero.SkillLevelOf(BuiltInSkills.Stewardship));
         _title.Text = $"{creature.Name} dwelling";
-        _info.Text = $"{available} waiting, {creature.WeeklyGrowth} more every week. "
+        _info.Text = $"{available} waiting, {creature.GrowthText} more every week. "
                      + (dwelling.Owner == hero.Owner ? "Yours: towns with a caravan can hire from it." : "Not yours yet.");
         _price.ClearChildren();
 
@@ -114,7 +114,7 @@ public partial class DwellingPanel : PanelContainer
         _buttons.ClearChildren();
 
         var affordable = TownRules.MaxAffordable(state.CurrentPlayer.Resources, each, available);
-        foreach (var (label, count) in new[] { ("1", 1), ($"week ({creature.WeeklyGrowth})", creature.WeeklyGrowth), ($"max ({affordable})", affordable) }
+        foreach (var (label, count) in new[] { ("1", 1), ($"week ({creature.GrowthIn(state.Date)})", creature.GrowthIn(state.Date)), ($"max ({affordable})", affordable) }
                      .Select(o => (o.Item1, Math.Min(o.Item2, available))).DistinctBy(o => o.Item2))
         {
             var button = new Button { Text = $"Recruit {label}", Disabled = count < 1 || count > affordable || !hero.Army.CanAccept(creature.Id) };

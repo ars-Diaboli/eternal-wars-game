@@ -353,8 +353,9 @@ public sealed record BattleShootStructureCommand(PlayerId Player, int Structure)
 /// <summary>The active stack hits the gate in melee (ADR-120); <paramref name="From"/> is where to stand.</summary>
 public sealed record BattleAttackStructureCommand(PlayerId Player, int Structure, CellPosition? From = null) : GameCommand(Player), IBattleCommand;
 
-/// <summary>The active creature caster casts its spell at a stack or a cell (ADR-120).</summary>
-public sealed record BattleCreatureCastCommand(PlayerId Player, int? Target = null, CellPosition? Cell = null) : GameCommand(Player), IBattleCommand;
+/// <summary>The active creature caster casts <paramref name="Spell"/> (its first spell when null, ADR-514) at a stack or a cell (ADR-120).</summary>
+public sealed record BattleCreatureCastCommand(PlayerId Player, int? Target = null, CellPosition? Cell = null, string? Spell = null)
+    : GameCommand(Player), IBattleCommand;
 
 /// <summary>The player's hero uses a warcry (Stronghold, ADR-067): no mana, and the active unit keeps its action.</summary>
 public sealed record BattleWarcryCommand(PlayerId Player, Battles.Warcry Warcry) : GameCommand(Player), IBattleCommand;

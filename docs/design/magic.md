@@ -49,7 +49,8 @@ ADR-071, ADR-072, ADR-106, ADR-110, ADR-114, ADR-122, ADR-123 (MAG-2, MAG-3, MAG
   ignore holy spells; war machines are `mechanical` and take only damage spells. Such stacks are no target and untouched by area spells.
   Holy spells deal double to undead and demons. Area rules: [combat.md](combat.md#area-attacks).
 - A spell cast again on a stack replaces its earlier effect; different spells add up.
-- **Creature casters** (`Caster` capability): n casts per battle at rank I, Spell Power = count / 2, no mana (ADR-120).
+- **Creature casters** (`Caster` capability): n casts per battle at rank I, Spell Power = count / 2, no mana (ADR-120); a creature with
+  several spells picks one for each cast (ADR-514).
 - **Battle spells**: 75 of 91 work (ADR-123). *(Planned)*: the 16 needing field zones, copies, control changes or two-click aiming, and some
   rank effects (list in ADR-123).
 

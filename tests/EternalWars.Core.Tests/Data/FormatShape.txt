@@ -861,6 +861,7 @@ object BattleCastCommand
 object BattleCreatureCastCommand
   cell: CellPosition?
   player: PlayerId
+  spell: String
   target: Int32?
 object BattleDefendCommand
   player: PlayerId

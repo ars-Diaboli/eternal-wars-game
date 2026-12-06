@@ -62,7 +62,7 @@ public static class CreatureTable
         [
             d.Id.Value, d.Name, d.Town?.Value ?? "", N(d.Tier), d.Size.ToString(), d.UpgradesTo?.Value ?? "", d.Category == CreatureCategory.None ? "" : d.Category.ToString(),
             N(d.Attack), N(d.Defense), N(d.MinDamage), N(d.MaxDamage), N(d.Health), N(d.Speed), N(d.MapSpeed), N(d.Initiative),
-            d.Shots == 0 ? "" : N(d.Shots), d.Morale == 0 ? "" : N(d.Morale), d.Luck == 0 ? "" : N(d.Luck), d.HasOwnFightValue ? N(d.FightValue) : "", N(d.WeeklyGrowth), N(d.Cost.Gold), FormatResources(d.Cost),
+            d.Shots == 0 ? "" : N(d.Shots), d.Morale == 0 ? "" : N(d.Morale), d.Luck == 0 ? "" : N(d.Luck), d.HasOwnFightValue ? N(d.FightValue) : "", d.GrowthText, N(d.Cost.Gold), FormatResources(d.Cost),
             string.Join("; ", d.Tags), string.Join("; ", d.Capabilities.Select(FormatCapability)), notes?.Invoke(d) ?? "",
         ]));
 
@@ -100,6 +100,15 @@ public static class CreatureTable
         return total;
     }
 
+    /// <summary>The growth column: a whole number, or one and a half (<c>2.5</c>, ADR-509); empty is 0.</summary>
+    private static (int Whole, bool Half) ReadGrowth(CsvTable.Row row)
+    {
+        var text = row.Text(Growth);
+        return text.EndsWith(".5", StringComparison.Ordinal) && int.TryParse(text.AsSpan(0, text.Length - 2), NumberStyles.None, CultureInfo.InvariantCulture, out var whole)
+            ? (whole, true)
+            : (row.Int(Growth, 0), false);
+    }
+
     private static CreatureDefinition Read(CsvTable.Row row, string id)
     {
         var definition = new CreatureDefinition(id, row.Text(Name), row.Int(Tier), row.Enum<CreatureSize>(Size))
@@ -119,7 +128,8 @@ public static class CreatureTable
             Morale = row.Int(Morale, 0),
             Luck = row.Int(Luck, 0),
             FightValue = row.Int(FightValue, 0),
-            WeeklyGrowth = row.Int(Growth, 0),
+            WeeklyGrowth = ReadGrowth(row).Whole,
+            HalfGrowth = ReadGrowth(row).Half,
             Cost = new ResourceSet(Gold: row.Int(Gold, 0)) + ParseResources(row, Resources),
             Tags = row.List(Tags),
             Capabilities = row.List(Capabilities).Select(c => ParseCapability(c, row)).ToList(),

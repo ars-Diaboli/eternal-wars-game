@@ -37,7 +37,7 @@ internal sealed class HeroCheck : IMapCheck
         return scenario.ObjectsOf<Town>()
             .Where(t => t.Owner == hero.Owner && !t.IsRandom && t.Position.Level == hero.Position.Level)
             .OrderBy(t => Distance(t.VisitPosition, hero.Position)).ThenBy(t => t.Id.Value)
-            .Select(t => scenario.Creatures.BaseCreaturesOf(t.TownType).FirstOrDefault(c => c.WeeklyGrowth > 0))
+            .Select(t => scenario.Creatures.BaseCreaturesOf(t.TownType).FirstOrDefault(c => c.Grows))
             .FirstOrDefault() is { } creature
             ? new HeroArmyFix($"Give it a week's {creature.Name} ({creature.WeeklyGrowth})", hero.Id, [new CreatureStack(creature.Id, creature.WeeklyGrowth)])
             : null;

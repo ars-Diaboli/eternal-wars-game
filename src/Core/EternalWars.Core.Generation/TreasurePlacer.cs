@@ -85,7 +85,7 @@ public static class TreasurePlacer
     public static int DwellingValue(CreatureDefinition creature)
     {
         ArgumentNullException.ThrowIfNull(creature);
-        return creature.WeeklyGrowth * creature.FightValue * 3 / 2;
+        return ((creature.WeeklyGrowth * 2) + (creature.HalfGrowth ? 1 : 0)) * creature.FightValue * 3 / 4; // a half growth counts half
     }
 
     /// <summary>The quest event a Seer's Hut the generator placed names (ADR-419).</summary>
@@ -967,7 +967,7 @@ public static class TreasurePlacer
     private static CreatureDefinition? PickDwelling(CreatureCatalog creatures, Dictionary<int, int> tiers, int value, GameRandom random)
     {
         var choices = GuardPicker.BaseCreatures(creatures)
-            .Where(c => c.WeeklyGrowth > 0 && DwellingValue(c) <= value && DwellingValue(c) * 2 >= value && tiers.GetValueOrDefault(c.Tier) < DwellingsPerTier).ToList();
+            .Where(c => c.Grows && DwellingValue(c) <= value && DwellingValue(c) * 2 >= value && tiers.GetValueOrDefault(c.Tier) < DwellingsPerTier).ToList();
         return choices.Count == 0 ? null : choices[random.Next(choices.Count)];
     }
 

@@ -36,6 +36,8 @@
 | [362](#adr-362-the-peasant-the-gnoll-and-the-halfling-as-neutrals-the-war-mammoth-removed-owner-adr-044-2026-11-27) | The Peasant, the Gnoll and the Halfling as neutrals; the War Mammoth removed (owner, ADR-044, 2026-11-27) | implemented |
 | [363](#adr-363-the-mummy-and-the-lich-dragon-necropolis-creatures-by-lore-neutral-in-the-game-owner-adr-044-2026-11-27) | The Mummy and the Lich Dragon: Necropolis creatures by lore, neutral in the game (owner, ADR-044, 2026-11-27) | implemented |
 | [364](#adr-364-the-wisp-becomes-the-worldwatcher-one-tier-up-owner-adr-320-2026-11-27) | The Wisp becomes the Worldwatcher, one tier up (owner, ADR-320, 2026-11-27) | implemented |
+| [507](#adr-507-creature-worth-by-fights-to-the-end-tiers-13-scaled-to-tier-4-25-a-tier-owner-adr-187-2026-12-06) | Creature worth by fights to the end: tiers 1–3 scaled to tier 4, 2.5 a tier (owner, ADR-187, 2026-12-06) | implemented for tiers 1–4 |
+| [509](#adr-509-a-half-growth-25-is-2-and-3-in-alternate-weeks-tier-4-grows-2-and-25-owner-adr-507-2026-12-06) | A half growth: 2.5 is 2 and 3 in alternate weeks; tier 4 grows 2 and 2.5 (owner, ADR-507, 2026-12-06) | implemented |
 
 
 ### ADR-010: Town roster in four groups; two non-playable towns
@@ -604,3 +606,63 @@ owner's answer to TOWN-15 in the [town screen plan](../../docs/papers/town-scree
   tier up as ADR-320 allows outside the playable towns; the same growth. Fight value is the formula's.
 - **Art**: Conflux sheet C7, the wisp and the worldwatcher: a sphere of white and gold light in turning bronze rune bands with one
   calm eye of light.
+
+### ADR-507: Creature worth by fights to the end: tiers 1–3 scaled to tier 4, 2.5 a tier (owner, ADR-187, 2026-12-06)
+**Status**: implemented for tiers 1–4 (2026-12-06; tier 4's growth and tuning by ADR-509); tier 5 still to tune.
+*(proposal)* marks the agent's fill-ins.
+
+- **Owner**: the Ravager is too strong for its level; rebalance every creature of the playable factions. Worth as simulated fights show
+  it. Leave tier 5 as it is for now: tier 4 is the mark, and a creature of each tier is worth 2.5 of the tier below, so tiers 3, 2 and 1
+  are scaled down to it. Base growth: tier 5 1 a week, tier 4 2–2.5, tier 3 4–5, tier 2 8–11, tier 1 15–20. An upgrade is measured on
+  the whole creature and need not raise every stat: tier 5 ×1.3–1.45, tier 4 ×1.15–1.2, the rest ×1.15. An upgrade never has lower stats
+  than its base: where its ability alone is worth more than the bump, its stats are its base's. Swap the Inferno tier-4 lines so the Pit
+  Fiend and Pit Lord are the stronger line of the tier and the Juggernaut and Ravager the weaker.
+- **The measure** *(proposal)*: the count of a creature that wins half its fights, to the end and without retreat, against one creature of
+  each yardstick (Radiant Spirit, Behemoth, Colossus; geometric mean; 32 seeds, each side attacking in half; `StackDuel`, `sim worth`). The
+  formula's fight value says the old table already held the ratios, but the fights did not: one tier-5 creature took 30–57 tier-1 ones,
+  not 20–24 (Attack and Defense far apart, the first blow, full retaliation).
+- **The marks** *(proposal)*: tier 4's median melee line at growth 3 (3.9 per yardstick creature); tier 3 at growth 5 2.5 times weaker,
+  tier 2 at growth 9 2.5 times weaker again, tier 1 at growth 16 again. Within a tier worth goes against growth, so a week of either line
+  is worth the same. A shooter may be 1.25 times weaker in the duel (other stacks shield it in a real battle), an upgrade that gains shots
+  1.10 times.
+- **How** *(proposal)*: health and damage scaled together (worth goes with √(health × damage)); Attack, Defense, speeds, initiative and
+  abilities kept, except the Footman's Attack and Defense (6 and 5) and the Orc Berserker's Defense (6, so it is not below its base's).
+  Upgrades whose stats are their base's, their ability alone over the bump: Marksman and Arcane Archer (shoot twice), Sprite and Fury (no
+  retaliation), Cerberus (cleave, no retaliation), Priest and Succubus Mistress (no melee penalty), Druid Elder (no melee penalty; Call
+  Lightning twice a battle). Growth into range: Goblin 20, Harpy 15, Iron Golem, Minotaur and Jungle Horror 8, their prices those of the
+  tier's lines of that growth.
+- **Inferno tier 4** *(proposal)*: the two lines swap their numbers (Attack, Defense, damage, health, speeds, initiative, fight value,
+  growth, price) and keep their abilities: the Pit Fiend line has growth 2 and costs 1 650 / 2 150 gold, the Juggernaut line growth 3 and
+  1 100 / 1 450 gold.
+- **Fight values** *(proposal)*: a changed creature's moves by its measured worth ratio, an upgrade's is its base's times the upgrade's
+  measured worth (at least one more); not the formula, which squares strength where starter armies, guards and the AI's estimates add
+  values up. Tier-1 values fall to about half (the Footman's 45 → 26), so a 2 000-value starter army holds about twice the tier-1
+  creatures. The map generator's version is 25 (guards are drawn by fight value).
+- **Result**: tier 2 is 2.52 of tier 1, tier 3 2.50 of tier 2, tier 4 2.53 of tier 3; every base line of tiers 1–3 within ±7 % of its
+  mark. The Pit Fiend is 2.5 per yardstick creature at growth 2 and the Pit Lord ×1.56 over it; the Ravager is ×1.03 over the Juggernaut.
+- **Side effects**: neutral creatures are unchanged, so against them a playable army of the same count is weaker; the prologue's armies
+  (ADR-474) are scaled by the fight-value ratio to keep their strength (Maren 27 pikemen and 8 archers, Vexa 15 skeletons and 2 ghouls,
+  the keep 20 skeletons and 3 ghouls). Castle towers' fixed damage (ADR-106) now kills about twice the tier-1 creatures a volley.
+- **Open**: still over their ×1.15 band with their base's stats: Druid Elder ×1.73, Sprite and Fury ×1.43, Cerberus ×1.37, Priest and
+  Succubus Mistress ×1.36, Arcane Archer ×1.25 (the ability itself would have to change). Tier-4 upgrades (the Pit Lord, Sacred
+  Warrior, Ancient Treant, Thunderbird, Naga Queen, Mighty Gorgon above ×1.2; the Ravager below ×1.15) and tier-4 growth (3 for most
+  lines, the Roc 5): done by ADR-509. Tier 5. Fight values follow each creature's old one by measured worth, so lines of equal worth may
+  differ by about ±35 % and the value per unit of worth rises with the tier (from the formula's old values). In same-tier fights of a week's growth the slow tier-3 walkers (Owlbear, Ogre, Basilisk) lose
+  most: the yardstick barely rewards speed.
+
+### ADR-509: A half growth: 2.5 is 2 and 3 in alternate weeks; tier 4 grows 2 and 2.5 (owner, ADR-507, 2026-12-06)
+**Status**: implemented (2026-12-06). *(proposal)* marks the agent's fill-ins.
+
+- **Owner**: bring tier-4 growth into 2–2.5 with a half step: growth 2.5 is 2 and 3 in alternate weeks.
+- **The rule** *(proposal)*: a creature's `growth` is a whole number or one and a half (`2.5` in `creatures.csv`; no other fraction). A
+  dwelling adds the whole part every week and one more in the game's even weeks (`CreatureDefinition.GrowthIn`, by the date's absolute
+  week), so the weeks add up to the average; a new dwelling, a map dwelling at the start and a refugee camp open with the current week's.
+  The fort, artifact and Grail percents and the growth buildings work on that week's number as before (`TownRules.WeeklyGrowth`, which
+  takes the week's date). The town screen and the line's sheet show next Monday's growth; the creature sheet and map dwellings write
+  "2.5". A map dwelling's worth to the generator counts the half.
+- **Tier 4** *(proposal)*: the three stronger lines (Pit Fiend, Treant, Naga) grow 2 at 1 650 / 2 150 gold; the other thirteen, the Roc
+  among them (5 before), 2.5 at 1 320 / 1 740 gold, the same gold a week as the growth-2 lines. Tuned to ADR-507: the median line keeps its
+  worth a creature (3.9 per yardstick creature, so tiers 1–3 stay as they are), a growth-2 line is 1.25 times stronger, every base line
+  within 3 % of its mark; health and damage scaled (the Roc's about doubled, the Pit Fiend's and Treant's lowered); every upgrade ×1.16–1.21
+  (the Sacred Warrior has its base's health and damage, Attack 18, Defense 21, speed 14: Defense 22 jumps it to ×1.28). Fight values move by
+  the measured worth, an upgrade's is its base's times its ratio.

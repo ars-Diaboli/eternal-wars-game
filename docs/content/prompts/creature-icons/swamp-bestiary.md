@@ -31,10 +31,14 @@ cell, both at the same scale and with the same light; a weapon, tail or wing tha
 enters the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha.
 The icons, left to right: 1 a green-scaled lizardman, of a strong athletic build, a solid deep chest, broad shoulders and well-muscled
 arms and legs with hard lean muscle under the scales, a thick long tail, neither skinny nor bony, no visible ribs and no thin stick
-limbs, but not a hulking bodybuilder either, a long spear held in both hands, no shield; 2 the same creature as the one to its left,
-clearly upgraded and told apart at a glance: the same face but larger, heavier armed, more ornate and richer in colour: the same strong
-athletic build, a little broader and heavier, never skinny, armour of large fish scales, the same long spear with a barbed head of bone
-in one hand and a shield made of a giant shell in the other, no sword
+limbs, but not a hulking bodybuilder either, a long spear held in both hands, two or three spare throwing spears in a hide sling
+across its back: long, slender javelins nearly as tall as the lizardman, slung diagonally, their heads rising well above one shoulder
+and their shafts reaching down past the opposite hip, never short darts or stubby sticks, no shield; 2 the same creature as the one to
+its left, clearly upgraded and told apart at a glance: the same face but larger, heavier armed, more ornate and richer in colour: the
+same strong athletic build, a little broader and heavier, never skinny, armour of large fish scales, the same long spear with a barbed
+head of bone in one hand and a shield made of a giant shell in the other, a few spare throwing spears with barbed bone heads strapped
+diagonally across its back, as long and slender as the lizardman's, their heads well above the shoulder and their shafts past the hip,
+no sword
 ```
 
 | # | File |

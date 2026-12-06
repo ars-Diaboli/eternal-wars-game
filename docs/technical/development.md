@@ -67,6 +67,7 @@ missing or bad value, an option given twice or a missing argument is `error: ...
 | `layout <template> [--size N] [--seed S] [--rects] [--terrain] [--seeds N]` | zone layout as text; `--terrain` the generated map; `--seeds N` batch-checks N seeds with timing |
 | `generate <template> --out <file>` / `export towns\|demo\|ember --out <file>` | write a generated / built-in map |
 | `towns [--runs N] [--upgraded]`, `lines [...]`, `creatures [--write f.csv]` | town-army round robin; creature lines vs their tier; weekly power table |
+| `worth [--tiers 1,2,3,4] [--seeds 32] [--yardstick id,...]` | each playable creature line's worth as ADR-507 measures it ([below](#creature-worth)) |
 
 Templates are named by name (`"Two against two"`), file key (`2v2`, `duel`, `ffa-4`) or path.
 Debug env vars: `EW_SIM_EXPLAIN=10,25` (on those days, each hero's best targets as the AI sees them,
@@ -203,9 +204,20 @@ scenario) shows which lines are keyed. To try an edit without rebuilding, pass `
 | `shots` | ammunition; empty or 0 = melee |
 | `morale`, `luck` | −5…+5, empty = 0; the hero's are added in battle |
 | `fight_value` | how dangerous one creature is (ADR-187), read by the battle AI and wherever army strength is weighed; empty = derived from the stats (`DerivedFightValue`) |
-| `growth`, `gold`, `resources` | weekly growth; gold cost; other costs like `mercury 1` |
+| `growth`, `gold`, `resources` | weekly growth, a whole number or one and a half (`2.5`: one more in the even weeks, ADR-509); gold cost; other costs like `mercury 1` |
 | `tags` | words separated by `;` (`human; holy`) |
 | `capabilities` | up to five, `;`-separated: `Flying`, `PackHunter 20`, `SpellImmunity mind`, `Caster chaos.fireball 1` (a spell table id, or `rebirth`), … (`CapabilityKind`) |
+
+### Creature worth
+`sim worth` measures what ADR-507's rules ([towns-and-economy.md](../design/towns-and-economy.md#creature-worth)) are about: for each line
+of the playable towns, how many of the base and of the upgrade win half their fights against one creature of each yardstick (Radiant
+Spirit, Behemoth, Colossus by default), fought to the end by `StackDuel` (Core.Domain/Battles: bare sides, no retreat, the battle AI on
+grass, a seed per fight, each side attacking in half), as the geometric mean over the yardsticks. A smaller count is a stronger creature;
+"/grow" divides it by the weekly growth (equal for lines of equal weekly worth), "×base" is the upgrade's worth over its base, and the
+summary gives each tier's median line (shooters left out) and its worth over the tier below (the mark is 2.5, tier 4 the anchor). With
+`--creatures` it measures an edited table. To retune a creature, scale its health and damage together (worth goes with √(health ×
+damage)), measure again, and move its `fight_value` by the same worth ratio; an upgrade never goes below its base's stats. Tier 5 is the
+yardstick, so its row says nothing. The four tiers take about a minute.
 
 ### Editing artifacts
 `artifacts.csv` (ADR-061) and `artifact_sets.csv` (`id, name, effects, notes`; a set needs two or more pieces).

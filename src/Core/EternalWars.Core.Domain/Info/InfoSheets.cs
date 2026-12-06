@@ -40,9 +40,9 @@ public static partial class InfoSheets
         }
 
         lines.AddRange(CreatureStats(c, state.Spells));
-        if (c.WeeklyGrowth > 0 || !c.Cost.IsEmpty)
+        if (c.Grows || !c.Cost.IsEmpty)
         {
-            lines.Add($"Cost {Cost(c.Cost)}   Growth {N(c.WeeklyGrowth)} a week");
+            lines.Add($"Cost {Cost(c.Cost)}   Growth {c.GrowthText} a week");
         }
 
         if (c.UpgradesTo is { } up && state.Creatures.TryGet(up, out var upgraded))
@@ -124,6 +124,8 @@ public static partial class InfoSheets
         CapabilityKind.Flying => "Flies over everything in its way.",
         CapabilityKind.Teleporting => "Teleports to any free spot within its speed.",
         CapabilityKind.ManaThief => $"Mana thief: each of its attacks takes {N(capability.Value)} mana from the enemy hero, for its own hero.",
+        CapabilityKind.MagicChannel => $"Magic channel: its hero regains {N(capability.Value)} % of the mana the enemy hero spends on spells.",
+        CapabilityKind.BlindOnHit => $"Blinding attack: {N(capability.Value)} % chance to blind the target of each of its attacks.",
         CapabilityKind.DoubleStrike => "Strikes twice.",
         CapabilityKind.ShootsTwice => "Shoots twice.",
         CapabilityKind.NoEnemyRetaliation => "No retaliation against its attacks.",
@@ -477,7 +479,7 @@ public static partial class InfoSheets
         var lines = new List<string>
         {
             level switch { 0 => "Dwelling not built.", 1 => "Dwelling built.", _ => "Dwelling upgraded." },
-            $"{N(town.AvailableOf(line.Id))} waiting, +{N(TownRules.WeeklyGrowth(state, town, line))} a week here",
+            $"{N(town.AvailableOf(line.Id))} waiting, +{N(TownRules.WeeklyGrowth(state, town, line, date: state.Date.NextMonday))} a week here",
         };
         lines.AddRange(sheet.Lines);
         return sheet with { Lines = lines };

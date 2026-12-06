@@ -76,7 +76,7 @@ public sealed class ObjectLifecycleService(ObjectInteractionContext context, Art
 
             var creature = candidates[state.Random.Next(candidates.Count)];
             camp.Creature = creature.Id;
-            camp.Available = creature.WeeklyGrowth;
+            camp.Available = creature.GrowthIn(state.Date);
             context.Events.Publish(new RefugeesArrived(camp.Id, creature.Id, camp.Available));
         }
 

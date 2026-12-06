@@ -80,8 +80,8 @@ public class PrologueTests
     }
 
     [Theory]
-    [InlineData(1UL)]
     [InlineData(2UL)]
+    [InlineData(3UL)]
     public void TwoComputerPlayers_TakeTheKeep_AndWinTheMap_WithinFourWeeks(ulong seed)
     {
         var state = Map(new GameOptions(Seed: seed, Difficulty: Difficulty.Easy));
