@@ -92,7 +92,7 @@ $scenarios = @(
     # Two own heroes meet (ADR-153, ADR-407): Orrin's blade picked and clicked onto Valeska's axe (hers goes to her backpack), his Iron Band
     # dragged into her backpack, her griffins picked and clicked onto an empty slot; Escape ends the exchange, then the gate.
     @{ Name = 'game-exchange-and-gate'; App = 'EternalWars.Game'; Frames = 72; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:click:@Rusted Blade;19:click:@Centaur''s Axe;22:drag:@Iron Band>1143,777;28:click:@2 | Griffin;31:click:@—;36:key:Escape;42:click:960,557;48:click:960,557' },
+       Input = '3:key:Enter;10:key:Right;16:click:@Rusted Blade;19:click:@Centaur''s Axe;22:drag:@Iron Band>937,517;28:click:@2 | Griffin;31:click:@—;36:key:Escape;42:click:960,557;48:click:960,557' },
     # Artifact drag and drop (ADR-162, ADR-407): in the exchange Orrin's blade onto Valeska's axe (hers goes to her backpack), his Iron Band from
     # his backpack onto his ring place, her axe onto his empty weapon place; on his hero screen the band back into the backpack and the axe too.
     @{ Name = 'game-artifact-drag'; App = 'EternalWars.Game'; Frames = 62; Map = $exchangeMap
@@ -276,7 +276,7 @@ $scenarios = @(
     # everything right (the machines, which both have, stay out); Ctrl + Z reverts all of it (HXS-5), so Revert is greyed and its click does
     # nothing; Escape ends the exchange.
     @{ Name = 'game-exchange'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:move:136,336;20:key:Alt+Right;24:key:Space;28:key:Alt+Left;32:click:@Give every artifact right;36:key:Ctrl+Space;40:move:555,512;44:drag:@Iron Band>@Ring: —;48:key:Shift+Left;52:key:Ctrl+Right;56:key:Ctrl+Z;60:click:@Revert;64:key:Escape' },
+       Input = '3:key:Enter;10:key:Right;16:move:144,812;20:key:Alt+Right;24:key:Space;28:key:Alt+Left;32:click:@Give every artifact right;36:key:Ctrl+Space;40:move:468,231;44:drag:@Iron Band>@Ring: —;48:key:Shift+Left;52:key:Ctrl+Right;56:key:Ctrl+Z;60:click:@Revert;64:key:Escape' },
     # A hero hired in Brightwall's tavern (T, then V) stands at the town's entrance with its model on the map once the town screen closes
     # (ADR-465).
     @{ Name = 'game-hire-hero'; App = 'EternalWars.Game'; Frames = 44; Map = $heroScreenMap; Seed = 405099357
@@ -291,7 +291,7 @@ $scenarios = @(
     # sends every footman back; the badge on his blade gives it to her (carried: her weapon slot is taken); Shift + the badge on her axe puts
     # it into his backpack; Escape ends the exchange.
     @{ Name = 'game-exchange-gestures'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:move:136,336;17:move:108,318;18:click:108,318;24:move:1092,336;25:move:1064,318;26:hold:Shift,4;27:click:1064,318;32:press:Half;35:press:Send;40:hold:Alt,6;41:drag:1244,336,288,336;48:move:556,512;49:move:542,500;50:click:542,500;56:move:878,512;57:move:864,500;58:hold:Shift,4;59:click:864,500;64:key:Escape' },
+       Input = '3:key:Enter;10:key:Right;16:move:144,812;17:move:116,794;18:click:116,794;24:move:982,812;25:move:954,794;26:hold:Shift,4;27:click:954,794;32:press:Half;35:press:Send;40:hold:Alt,6;41:drag:1134,812,296,812;48:move:468,231;49:move:454,219;50:click:454,219;56:move:1041,231;57:move:1027,219;58:hold:Shift,4;59:click:1027,219;64:key:Escape' },
     # The exchange in a town (HXS-6): Orrin walks into Castlebridge and into the garrison; Escape, Valeska is picked in the hero list and walks
     # in; the bottom bar's Exchange (X) opens the exchange screen, Valeska on the left and Orrin, whose army is the garrison, on the right.
     # Alt + → gives her army to the garrison (one creature stays), Shift + → her axe; Ctrl + Z reverts both; Ctrl + ← gives her the whole
@@ -762,7 +762,7 @@ foreach ($size in '1280x720', '1280x800', '1920x1080', '2560x1440', '2560x1080')
 # The hero and exchange screens' screenshot set (ADR-407 step 5): each at 1280x720 and 1920x1080 at 100 %, and at 1920x1080 and 2560x1440 at
 # the largest UI scale (200 %), as set and mirrored (the hero screen's columns swap sides; the page scrolls where it does not fit, ADR-460). The
 # hero screen on Elodie Marsh with the Cape of Conjuring picked (its slot ringed, the page scrolled to it on a small window); the
-# exchange of Orrin and Valeska with the pointer on his footmen (their hover badge).
+# exchange of Orrin and Valeska with his blade picked (its hover badge; the army is at the page's foot, below the fold at 200 %).
 foreach ($view in '1280x720-100', '1920x1080-100', '1920x1080-200', '2560x1440-200') {
     $size, $scale = $view -split '-'
     foreach ($mirrored in $false, $true) {
@@ -771,7 +771,7 @@ foreach ($view in '1280x720-100', '1920x1080-100', '1920x1080-200', '2560x1440-2
         $scenarios += @{ Name = "hero-screen-$suffix"; App = 'EternalWars.Game'; Frames = 24; Map = $heroScreenMap
             Seed = 405099357; Resolution = $size; Settings = $settings; Input = '3:key:Enter;10:key:H;16:press:Cape of Conjuring' }
         $scenarios += @{ Name = "exchange-screen-$suffix"; App = 'EternalWars.Game'; Frames = 24; Map = $exchangeMap
-            Resolution = $size; Settings = $settings; Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman' }
+            Resolution = $size; Settings = $settings; Input = '3:key:Enter;10:key:Right;16:click:@Rusted Blade' }
     }
 }
 

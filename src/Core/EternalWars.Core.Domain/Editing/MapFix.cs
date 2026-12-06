@@ -57,11 +57,32 @@ public sealed record StartZoneFix(string Text, PlayerId Player) : MapFix(Text)
             : EditResult.InvalidTarget;
 }
 
-/// <summary>Gives a hero without an army a starter stack (ADR-279): refused once the hero has an army.</summary>
-public sealed record HeroArmyFix(string Text, HeroId Hero, CreatureStack Stack) : MapFix(Text)
+/// <summary>Gives a hero without an army a starter army (ADR-279, ADR-499): refused once the hero has an army.</summary>
+public sealed record HeroArmyFix(string Text, HeroId Hero, IReadOnlyList<CreatureStack> Stacks) : MapFix(Text)
 {
-    internal override EditResult Apply(MapEditorSession session) =>
-        session.Scenario.MapHero(Hero) is { Army.IsEmpty: true } ? session.Heroes.SetArmySlot(Hero, 0, Stack) : EditResult.InvalidTarget;
+    internal override EditResult Apply(MapEditorSession session)
+    {
+        if (session.Scenario.MapHero(Hero) is not { Army.IsEmpty: true })
+        {
+            return EditResult.InvalidTarget;
+        }
+
+        for (var slot = 0; slot < Stacks.Count; slot++)
+        {
+            if (session.Heroes.SetArmySlot(Hero, slot, Stacks[slot]) is var result and not EditResult.Ok)
+            {
+                return result;
+            }
+        }
+
+        return EditResult.Ok;
+    }
+
+    /// <summary>The same fix when it gives the same stacks (the check makes a new list each time).</summary>
+    public bool Equals(HeroArmyFix? other) =>
+        other is not null && Text == other.Text && Hero == other.Hero && Stacks.SequenceEqual(other.Stacks);
+
+    public override int GetHashCode() => HashCode.Combine(Text, Hero, Stacks.Count);
 }
 
 /// <summary>

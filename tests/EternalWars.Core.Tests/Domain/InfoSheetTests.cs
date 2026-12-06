@@ -35,6 +35,42 @@ public class InfoSheetTests
     }
 
     [Fact]
+    public void ARelicsPiece_SaysWhatTheWholeGives_AndEachPieceWornCarriedOrMissing()
+    {
+        var state = Strip();
+        var relic = state.Artifacts.Relics.First(r => r.Pieces.Count >= 3);
+        var (worn, carried, missing) = (state.Artifacts.Get(relic.Pieces[0]), state.Artifacts.Get(relic.Pieces[1]), state.Artifacts.Get(relic.Pieces[2]));
+        var hero = state.GetHero(A);
+        Assert.True(hero.Artifacts.Wear(worn));
+        Assert.True(hero.Artifacts.AddToBackpack(carried.Id));
+
+        var lines = InfoSheets.ArtifactWhole(state, worn, hero);
+
+        Assert.Equal($"A piece of {relic.Name}: 1/{relic.Pieces.Count} worn", lines[0]);
+        Assert.StartsWith("Joined: ", lines[1], StringComparison.Ordinal);
+        Assert.Contains($"· {worn.Name}: worn", lines);
+        Assert.Contains($"· {carried.Name}: carried", lines);
+        Assert.Contains($"· {missing.Name}: missing", lines);
+        Assert.Equal(lines, InfoSheets.Artifact(state, worn.Id, detailed: false, hero).Lines.Skip(1).Take(lines.Count)); // the information window too (ADR-501)
+        Assert.Equal($"A piece of {relic.Name}.", InfoSheets.ArtifactWhole(state, worn)[0]); // no hero: no progress
+    }
+
+    [Fact]
+    public void ASetsPiece_SaysWhatEveryPieceWornGives_AndAPlainArtifactSaysNothingMore()
+    {
+        var state = Strip();
+        var set = state.Artifacts.Sets.First(s => s.Bonus.Count > 0);
+        var piece = state.Artifacts.PiecesOf(set.Id).First();
+
+        var lines = InfoSheets.ArtifactWhole(state, piece, state.GetHero(A));
+
+        Assert.Equal($"Set {set.Name}: 0/{state.Artifacts.PiecesOf(set.Id).Count()} worn", lines[0]);
+        Assert.StartsWith("Every piece worn: ", lines[1], StringComparison.Ordinal);
+        Assert.All(state.Artifacts.PiecesOf(set.Id), p => Assert.Contains($"· {p.Name}: missing", lines));
+        Assert.Empty(InfoSheets.ArtifactWhole(state, state.Artifacts.Get("iron-band")));
+    }
+
+    [Fact]
     public void ACapability_IsSaidInWords()
     {
         var spells = SpellCatalog.Default;

@@ -157,30 +157,33 @@ internal sealed partial class SpellCell : BookButton
         }
     }
 
-    /// <summary>A rank's badge: a gilded roundel with a leather middle and the rank's numeral in gold (rank III brighter).</summary>
-    private void RankBadge(Vector2 centre, int rank)
+    /// <summary>A rank's badge (rank III brighter).</summary>
+    private void RankBadge(Vector2 centre, int rank) =>
+        DrawRankBadge(this, centre, rank, Disabled, rank >= 3 ? SpellBookArt.Gold.Lightened(0.25f) : SpellBookArt.Gold);
+
+    /// <summary>The spell book's ranks' badge, also a skill's level (ADR-502): its gilded roundel (a leather middle) with the numeral in <paramref name="gold"/>.</summary>
+    internal static void DrawRankBadge(CanvasItem canvas, Vector2 centre, int rank, bool disabled, Color gold, float radius = 17)
     {
-        const float radius = 17;
-        var dim = Disabled ? 0.55f : 1f;
+        var dim = disabled ? 0.55f : 1f;
         if (SpellBookArt.RankBadge is { } art)
         {
-            var side = new Vector2(radius + 5, radius + 5);
-            DrawTextureRect(art, new Rect2(centre - side, side * 2), false, new Color(dim, dim, dim));
+            var side = new Vector2(radius + (5 * radius / 17), radius + (5 * radius / 17));
+            canvas.DrawTextureRect(art, new Rect2(centre - side, side * 2), false, new Color(dim, dim, dim));
         }
         else
         {
-            DrawCircle(centre + new Vector2(1, 2), radius, new Color(0.2f, 0.1f, 0.04f, 0.45f));
-            DrawCircle(centre, radius, SpellBookArt.GoldDark);
-            DrawCircle(centre, radius - 1.5f, SpellBookArt.Gold.Darkened(Disabled ? 0.35f : 0f));
-            DrawCircle(centre, radius - 4f, SpellBookArt.Leather);
-            DrawArc(centre, radius - 1f, Mathf.Pi * 1.1f, Mathf.Pi * 1.75f, 12, new Color(1f, 0.93f, 0.72f, 0.7f * dim), 1.2f);
+            canvas.DrawCircle(centre + new Vector2(1, 2), radius, new Color(0.2f, 0.1f, 0.04f, 0.45f));
+            canvas.DrawCircle(centre, radius, SpellBookArt.GoldDark);
+            canvas.DrawCircle(centre, radius - 1.5f, SpellBookArt.Gold.Darkened(disabled ? 0.35f : 0f));
+            canvas.DrawCircle(centre, radius - 4f, SpellBookArt.Leather);
+            canvas.DrawArc(centre, radius - 1f, Mathf.Pi * 1.1f, Mathf.Pi * 1.75f, 12, new Color(1f, 0.93f, 0.72f, 0.7f * dim), 1.2f);
         }
 
         var font = UiFonts.Heading ?? ThemeDB.FallbackFont;
-        var size = UiFonts.CaptionSize;
-        var gold = rank >= 3 ? SpellBookArt.Gold.Lightened(0.25f) : SpellBookArt.Gold;
+        var size = Math.Max(9, (int)(UiFonts.CaptionSize * radius / 17));
         var baseline = centre.Y + ((font.GetAscent(size) - font.GetDescent(size)) / 2);
-        DrawString(font, new Vector2(centre.X - radius, baseline), HeroSpellBook.Numeral(rank), HorizontalAlignment.Center, radius * 2, size, gold.Darkened(Disabled ? 0.35f : 0f));
+        canvas.DrawString(font, new Vector2(centre.X - radius, baseline), HeroSpellBook.Numeral(rank), HorizontalAlignment.Center, radius * 2, size,
+            gold.Darkened(disabled ? 0.35f : 0f));
     }
 }
 

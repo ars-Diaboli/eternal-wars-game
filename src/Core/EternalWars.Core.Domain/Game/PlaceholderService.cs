@@ -62,9 +62,12 @@ public sealed class PlaceholderService(GameState state, IEventPublisher events)
             var definition = pool[state.Random.Next(pool.Count)];
             hero.Apply(definition);
             (hero.Biography, hero.Portrait) = (null, null); // it is that roster hero now (ADR-257)
-            if (hero.Army.IsEmpty && TavernRules.StarterStack(state, definition) is { } stack)
+            if (hero.Army.IsEmpty)
             {
-                hero.Army.TryAdd(stack);
+                foreach (var stack in TavernRules.StarterArmy(state, definition))
+                {
+                    hero.Army.TryAdd(stack);
+                }
             }
 
             taken.Add(definition.Id);

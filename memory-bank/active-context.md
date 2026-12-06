@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-12-05.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-12-06.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,18 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The exchange screen laid out as the hero screen (ADR-503, 2026-12-06): `ExchangeHeroPanel` builds each side of the hero screen's panels
+  and sections (card with header and skill table, doll with machines and backpack, army at the foot), mirrored on the right; the portrait
+  card's compact mode and `HeroSkillStripSection` removed. Smoke `game-exchange*`, `exchange-screen-*` (points and targets updated).
+- The tavern's sheet as the hero screen's card (ADR-500, 2026-12-06): `TavernRules.Prospect` (the hero as Hire brings it, not added to the
+  game) shown by `TavernCard` with `HeroPortraitCard`, the skills as `HeroSkillIconsSection.Cell` tiles, spell, artifact (spell book, war
+  machine) and army columns. Smoke `game-hire-hero`.
+- Relics' and sets' descriptions in their pieces' tooltips and information (ADR-501, 2026-12-06): `InfoSheets.ArtifactWhole`; under the doll
+  only Join and Take apart. Smoke `game-hero-screen`.
+- Starter armies of equal worth (ADR-499, 2026-12-06): `TavernRules.StarterArmy` (2000 fight value: the preferred creature for half, the
+  town's tier-1 creature for the rest) for hires, returning heroes, placeholders, carried heroes and the editor's `HeroArmyFix`.
+- The hero screen's skills as 80 px tiles packed close without names, the level on the spell book's rank badge (ADR-502, 2026-12-06;
+  `HeroSkillIconsSection`, `SpellCell.DrawRankBadge`); the preferred creature and specialty tiles as wide as the portrait.
 - Release builds (ADR-498, 2026-12-05): `tools/build-release.ps1` exports a commit for Windows x64 from a temporary worktree after
   `dotnet test`, checks the exported game starts a new game, and zips it into `build/release/`; the "Windows Desktop" preset is in
   `src/Apps/EternalWars.Game/export_presets.cfg`; the `release-build` skill (`.claude/skills/`) drives it. Not yet: other platforms,
@@ -586,7 +598,7 @@ Detail: [roadmap.md](roadmap.md).
   report. Left open in the roadmap: the first-use test with a person, the owner's look at the workspace.
 - Editor overhaul, step 6 task 6 (ADR-279): a scripted first use (smoke `editor-first-use`) and its fixes: the Object tool places a
   town, mine, provider, garrison or dwelling for an owner (`EntryEditor.HasOwner`); fixes for a player without a town (nearest neutral
-  town) and a hero without an army (`HeroArmyFix`, the starter stack); the blank map's next steps in the status bar; one extension on a
+  town) and a hero without an army (`HeroArmyFix`, the starter army); the blank map's next steps in the status bar; one extension on a
   saved name (`RecentFiles.WithExtension`). Tests `FirstMapTests`.
 - Editor overhaul, step 6 task 5 (ADR-278): `tools/perf-editor.ps1` times the editor on a generated 256 × 256 two-level map
   (`--perf=`, `EditorPerfProbe`; `FrameStats` and `EditorTimings` with the budgets in the core, tests `EditorTimingsTests`). Hot spots

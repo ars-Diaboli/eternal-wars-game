@@ -178,8 +178,11 @@
 | [492](#adr-492-placeholder-looks-for-the-map-objects-without-art-walled-towns-by-faction-mines-buildings-and-scenery-of-simple-shapes-owner-adr-254-2026-12-05) | Placeholder looks for the map objects without art: walled towns by faction, mines, buildings and scenery of simple shapes (owner, ADR-254, 2026-12-05) | implemented |
 | [493](#adr-493-the-spell-book-as-an-open-book-tooled-leather-and-parchment-category-tabs-eight-chapter-bookmarks-ranks-on-a-badge-the-mage-guild-keeps-its-look-owner-adr-210-adr-314-adr-407-2026-12-05) | The spell book as an open book: tooled leather and parchment, category tabs, eight chapter bookmarks, ranks on a badge; the mage guild keeps its look (owner, ADR-210, ADR-314, ADR-407, 2026-12-05) | implemented |
 | [494](#adr-494-shader-warm-up-one-hidden-copy-of-every-way-the-world-is-drawn-a-few-frames-after-it-is-built-so-no-pipeline-compiles-in-play-owner-adr-487-adr-488-2026-12-05) | Shader warm-up: one hidden copy of every way the world is drawn, a few frames after it is built, so no pipeline compiles in play (owner, ADR-487, ADR-488, 2026-12-05) | implemented |
-
 | [497](#adr-497-towns-fill-their-7--7-footprint-a-cut-cornered-curtain-wall-a-set-back-gatehouse-a-citadel-a-landmark-per-faction-and-streets-drawn-at-93--so-no-piece-reaches-a-free-cell-owner-adr-492-2026-12-05) | Towns fill their 7 × 7 footprint: a cut-cornered curtain wall, a set-back gatehouse, a citadel, a landmark per faction and streets, drawn at 93 % so no piece reaches a free cell (owner, ADR-492, 2026-12-05) | implemented |
+| [500](#adr-500-the-taverns-sheet-is-the-hero-screens-card-the-hero-as-hiring-brings-it-its-skills-as-tiles-its-spells-artifacts-and-army-owner-adr-481-2026-12-06) | The tavern's sheet is the hero screen's card: the hero as hiring brings it, its skills as tiles, its spells, artifacts and army (owner, ADR-481, 2026-12-06) | implemented |
+| [501](#adr-501-a-relics-or-sets-description-is-in-its-pieces-tooltips-and-information-not-under-the-paper-doll-which-keeps-only-join-and-take-apart-owner-adr-407-2026-12-06) | A relic's or set's description is in its pieces' tooltips and information, not under the paper doll, which keeps only Join and Take apart (owner, ADR-407, 2026-12-06) | implemented |
+| [502](#adr-502-a-skills-level-is-a-roman-numeral-on-the-spell-books-rank-badge-at-its-tiles-corner-in-place-of-pips-owner-adr-463-adr-493-2026-12-06) | A skill's level is a Roman numeral on the spell book's rank badge at its tile's corner, in place of pips (owner, ADR-463, ADR-493, 2026-12-06) | implemented |
+| [503](#adr-503-the-exchange-screens-sides-are-laid-out-as-the-hero-screen-the-portrait-card-with-the-skills-the-doll-with-its-machines-and-the-backpack-the-army-at-the-foot-owner-adr-407-adr-461-2026-12-06) | The exchange screen's sides are laid out as the hero screen: the portrait card with the skills, the doll with its machines and the backpack, the army at the foot (owner, ADR-407, ADR-461, 2026-12-06) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3020,3 +3023,62 @@ of walls inside a 5 × 5 area, at most 2.4 tall); the other placeholder looks st
 - **Cost**: Ember March at 2560 × 1440 (`game-map-budget`) went from about 566 draw calls (290 of them shadows) to about 1,000 (640) of
   the budget's 2,000; triangles about 500,000 of 1,500,000.
 - **Smoke scenarios**: `editor-towns` (the eight factions' towns in the editor, then nearer) and `game-towns` (from Castlebridge's gate).
+
+### ADR-500: The tavern's sheet is the hero screen's card: the hero as hiring brings it, its skills as tiles, its spells, artifacts and army (owner, ADR-481, 2026-12-06)
+**Status**: implemented (2026-12-06). Builds on ADR-481's tavern window and ADR-461's hero card. The owner's note: make the tavern's hero
+panel look closer to the hero screen's left panel, and show the starting spell and starting artifacts.
+
+- **Prospect**: `TavernRules.Prospect` is the hero as hiring would bring it: a copy of a returning hero as it left (ADR-081; a retreat's
+  empty army gets the starter army, and a full day's movement, as Hire gives), else a new level-1
+  hero of the roster entry (`Hero.Create`: stats, skills, a mage's spell book and specialty spell, the offensive war machine) with its
+  starter army (ADR-499) and a full day's movement. It is not added to the game; the sheet reads it instead of the roster entry, so what the
+  sheet shows is what Hire gives.
+- **Sheet**, three columns so it fits the window without scrolling: the hero screen's portrait card (`HeroPortraitCard`; the header the
+  crest beside the name in gold, "Level 1 Mage" and the faction, "(native)" for the town's own; the stats, morale, luck, scouting, the
+  preferred creature and specialty tiles, the experience, mana and movement bars); then Skills (the hero screen's group rows of tiles,
+  64 px, the skills not learned dimmed) and Spells (a tile per spell, else "No spell book" or "A spell book without spells yet"); then
+  Artifacts (the spell book, the war machines and, for a returning hero, what it carries, as tiles) and Army (a line per stack). Each tile's
+  name is in its tooltip and its information on a right click.
+- **Starting artifacts**: the roster gives no artifacts; a hired hero starts with the spell book (a magic town's mage) and its town's
+  offensive machine, so those are what the sheet shows.
+- **Tests**: `TavernTests` (the prospect equals the hired hero; a mage's spell book and specialty spell).
+
+### ADR-501: A relic's or set's description is in its pieces' tooltips and information, not under the paper doll, which keeps only Join and Take apart (owner, ADR-407, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-407's lines under the doll. The owner's note: put the sets' descriptions in the
+tooltips and information of the artifacts that are their pieces; remove them from the paper doll's view.
+
+- **Pieces**: `InfoSheets.ArtifactWhole` gives a relic's piece or a set's piece its whole's lines: "A piece of Regalia of the Undead
+  King: 1/3 worn" (or "Set …"), what the whole gives ("Joined: …", "Every piece worn: …"), the set's notes, and each piece with "worn",
+  "carried" or "missing" for the hero. The hero and exchange screens' tile tooltips and the artifact's information window
+  (`InfoSheets.Artifact`, now with the hero) show them; without a hero the lines name the whole and its pieces without progress.
+- **Under the doll** only what can be done: a relic whose pieces are all worn with Join, a whole relic with Take apart. A relic's or
+  set's progress line ("Regalia of the Undead King 1/3") is gone.
+- **Tests**: `InfoSheetTests` (a relic's piece worn, carried and missing; a set's piece; a plain artifact adds nothing).
+
+### ADR-502: A skill's level is a Roman numeral on the spell book's rank badge at its tile's corner, in place of pips (owner, ADR-463, ADR-493, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-463's level pips. The owner's note: show a skill's level the way the spell book shows a
+spell's rank.
+
+- **Badge**: a learned skill's tile carries the spell book's gilded roundel (`SpellBookArt.RankBadge`, its drawn fallback without the art)
+  at its lower right corner, its level as I, II, III or IV (Basic … Master); the numeral is warm when an artifact adds to the level, a
+  level III or IV one brighter. A skill not learned has none (its tile is dimmed). The badge scales with the tile (radius 9 … 17 px), so
+  the hero screen's, the tavern's and the exchange's tiles all show it.
+- **Where**: `SpellCell.DrawRankBadge` draws both the spell book's and the skills' badges; `SkillLevelBadge` lays it over a skill's tile
+  (`HeroSkillIconsSection.Tile`). The tiles lose the pips' row, so the skill table is shorter.
+
+### ADR-503: The exchange screen's sides are laid out as the hero screen: the portrait card with the skills, the doll with its machines and the backpack, the army at the foot (owner, ADR-407, ADR-461, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-407's exchange layout (the compact card, the skills as small icons, the machines in a
+column of their own). The owner's note: bring the hero exchange screen much closer to the hero screen in layout and structure.
+
+- **A side** (the mover's on the left, the other mirrored on the right so the dolls face each other by the spine) is the hero screen's
+  panels (`HeroScreenPanel.Frame`): the **card** (the crest beside the name in gold, which opens the hero's information, over the level and
+  class; the portrait card at a 112 px portrait: stats, morale, luck, scouting, the preferred creature and specialty tiles, the bars; the
+  skills by whole groups as 40 px tiles with their level badges, ADR-502), the **equipment** (the paper doll with the war machines upright on
+  its spine side, the relics to Join or Take apart and Take off all under it, then the backpack in seven scrolling columns, as the hero
+  screen's scrolls), and the **army** at the foot. The spine and the title row stay as they were.
+- **Same parts**: the hero screen's sections (`HeroHeaderSection`, `HeroCardSection`, `HeroSkillIconsSection`, `HeroGearSection`,
+  `WarMachineSlotsSection`) with sizes as parameters; the portrait card's compact mode and the exchange's skill strip are gone. The
+  exchange's card shows no Open for waiting level-ups (the exchange is the question that waits).
+- **Small windows**: two sides need about 1,600 px of width and 760 of height; below that the page scrolls (ADR-460), as the hero screen's
+  does. Smoke `game-exchange*` (their points moved with the army and the dolls) and `exchange-screen-*` (now the blade's hover badge, which
+  every size shows).

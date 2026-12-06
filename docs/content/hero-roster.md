@@ -34,7 +34,7 @@ and dwellings in [town-buildings.md](town-buildings.md). Names and numbers are a
   have no ring: a basic tavern offers a native and a warrior of another town, the Brotherhood two natives and two
   warriors (`TavernRules.Slots`). Offers are shuffled per player and town faction every week (the
   player's towns of one faction share them), heroes on the map are not offered, and a player has at most 8 heroes, or the map's
-  lower limit (ADR-060, ADR-068). A hired hero gets a **starter stack**: a week's growth of its preferred creature; a hero that
+  lower limit (ADR-060, ADR-068). A hired hero gets a **starter army** of equal worth (ADR-499): its preferred creature for half, its town's tier-1 creature for the rest; a hero that
   retreated or surrendered comes back as it was (ADR-070, ADR-081).
 - **Morale and luck** 0 at the start (maps and the editor can set them, ADR-053).
 - **Army**: up to 7 stacks. A hero without creatures cannot attack.

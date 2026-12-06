@@ -432,7 +432,7 @@ while Ctrl is held, and on the Template tab. A shortcut pressed in the middle of
   names it (ADR-265): link an unlinked gate with its only possible partner, point a one-way entrance at the only free exit, make what
   belongs to a missing player neutral, give a player without a start the one neutral town in its start zone, give a player without a
   town the neutral town nearest its heroes (when no other neutral town and no other such player's hero is as near), give a hero without an army what a hired hero
-  brings (its type's starter stack; for a hero of no type, a week of the first creature with a growth of its owner's nearest town on its
+  brings (its type's starter army; for a hero of no type, a week of the first creature with a growth of its owner's nearest town on its
   level, not a random one), paint a tournament player's missing start zone over the ground its heroes and towns reach (when that ground
   touches no other player's zone and holds no other player's start). The Fix button runs the
   selected problem's fix as one undo step; if the map changed since it was checked, nothing happens and Output says so.

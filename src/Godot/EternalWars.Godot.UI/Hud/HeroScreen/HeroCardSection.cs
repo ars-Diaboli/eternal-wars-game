@@ -10,11 +10,11 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// <summary>
 /// The hero screen's portrait card (ADR-407): the portrait in the owner's colour, the four stats, the experience, mana and movement bars, morale,
 /// luck and scouting, each number's sources in its tooltip (<see cref="HeroStatSources"/>), and the line of waiting level-ups. The exchange screen
-/// shows the <c>compact</c> card.
+/// shows it with a smaller <c>portrait</c> (ADR-503).
 /// </summary>
-internal sealed class HeroCardSection(IHeroSectionHost panel, bool compact = false) : HeroSection(panel)
+internal sealed class HeroCardSection(IHeroSectionHost panel, int? portrait = null) : HeroSection(panel)
 {
-    public HeroPortraitCard Card { get; } = new(compact);
+    public HeroPortraitCard Card { get; } = new(portrait, opensLevelUps: portrait is null); // the exchange (a smaller portrait) opens no level-up
 
     protected override Node Anchor => Card;
 

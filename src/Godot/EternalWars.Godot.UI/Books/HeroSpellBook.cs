@@ -138,10 +138,11 @@ internal static class HeroSpellBook
     /// <summary>A school's emblem (its skill group's icon).</summary>
     public static Texture2D? Emblem(TownTypeId school, int size = EmblemSize) => HeroIcons.Skill(BuiltInSkills.SchoolGroup(school), size);
 
-    /// <summary>A rank in Roman numerals: I, II, III.</summary>
+    /// <summary>A spell's rank or a skill's level in Roman numerals: I, II, III, IV.</summary>
     public static string Numeral(int rank) => rank switch
     {
-        >= 3 => "III",
+        >= 4 => "IV",
+        3 => "III",
         2 => "II",
         _ => "I",
     };

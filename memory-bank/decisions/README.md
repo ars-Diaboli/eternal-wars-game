@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-499**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-504**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -12,7 +12,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 31 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 10 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 30 |
-| [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 20 |
+| [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 21 |
 | [artifacts.md](artifacts.md) | Artifact slots, tiers and effects, assembled relics, the exchange screen. | 10 |
 | [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 12 |
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 19 |
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 60 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 17 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 171 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 177 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 22 |
 
 ## All decisions
@@ -107,7 +107,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [078](heroes.md#adr-078-the-skill-rework-necromancy-and-the-necromancy-amplifier-implementation-2026-10-26) | heroes | The skill rework, Necromancy and the Necromancy Amplifier (implementation, 2026-10-26) | implemented |
 | [079](adventure-map.md#adr-079-flaggable-providers-resource-caravans-caravan-speed-and-limit-thieves-guild-sanctuary-rivers-and-scenery-2026-10-26) | adventure-map | Flaggable providers, resource caravans, caravan speed and limit, Thieves' Guild, sanctuary, rivers and scenery (2026-10-26) | implemented |
 | [080](adventure-map.md#adr-080-the-third-object-catalogue-cartographer-artifact-merchant-refugee-camp-sacrificial-altar-sphinx-witch-hut-2026-10-26) | adventure-map | The third object catalogue: cartographer, artifact merchant, refugee camp, sacrificial altar, sphinx, witch hut (2026-10-26) | implemented |
-| [081](heroes.md#adr-081-surrender-the-ais-retreat-returning-heroes-tavern-pools-per-faction-the-brotherhood-price-and-starter-stacks-2026-10-26) | heroes | Surrender, the AI's retreat, returning heroes, tavern pools per faction, the Brotherhood price and starter stacks (2026-10-26) | implemented |
+| [081](heroes.md#adr-081-surrender-the-ais-retreat-returning-heroes-tavern-pools-per-faction-the-brotherhood-price-and-starter-stacks-2026-10-26) | heroes | Surrender, the AI's retreat, returning heroes, tavern pools per faction, the Brotherhood price and starter stacks (2026-10-26) | implemented; starter stack superseded by ADR-499 |
 | [082](adventure-map.md#adr-082-the-second-object-catalogue-2026-10-27) | adventure-map | The second object catalogue (2026-10-27) | implemented |
 | [083](project-and-scope.md#adr-083-smaller-roadmap-items-town-type-in-the-editor-team-victory-skill-specialties-teleporters-machine-exchange-sim-complexity-2026-10-28) | project-and-scope | Smaller roadmap items: town type in the editor, team victory, skill specialties, teleporters, machine exchange, sim complexity (2026-10-28) | implemented |
 | [084](adventure-map.md#adr-084-week-and-month-events-the-astrologers-tower-and-the-kingdom-overview-2026-10-28) | adventure-map | Week and month events, the Astrologer's Tower and the kingdom overview (2026-10-28) | implemented |
@@ -525,3 +525,8 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [496](architecture.md#adr-496-localisation-now-keyed-text-tables-in-core-godots-translationserver-fed-from-them-a-language-setting-and-a-pseudo-language-the-menus-the-end-screen-and-the-leaderboard-moved-first-owner-adr-471-2026-12-05) | architecture | Localisation now: keyed text tables in Core, Godot's TranslationServer fed from them, a language setting and a pseudo-language; the menus, the end screen and the leaderboard moved first (owner, ADR-471, 2026-12-05) | implemented |
 | [497](presentation.md#adr-497-towns-fill-their-7--7-footprint-a-cut-cornered-curtain-wall-a-set-back-gatehouse-a-citadel-a-landmark-per-faction-and-streets-drawn-at-93--so-no-piece-reaches-a-free-cell-owner-adr-492-2026-12-05) | presentation | Towns fill their 7 × 7 footprint: a cut-cornered curtain wall, a set-back gatehouse, a citadel, a landmark per faction and streets, drawn at 93 % so no piece reaches a free cell (owner, ADR-492, 2026-12-05) | implemented |
 | [498](project-and-scope.md#adr-498-release-builds-a-commit-exported-for-windows-x64-in-a-worktree-of-its-own-after-the-tests-with-a-launch-check-2026-12-05) | project-and-scope | Release builds: a commit exported for Windows x64 in a worktree of its own, after the tests, with a launch check (2026-12-05) | implemented |
+| [499](heroes.md#adr-499-starter-armies-of-equal-worth-the-preferred-creature-for-half-the-towns-tier-1-creature-for-the-rest-owner-adr-081-2026-12-06) | heroes | Starter armies of equal worth: the preferred creature for half, the town's tier-1 creature for the rest (owner, ADR-081, 2026-12-06) | implemented |
+| [500](presentation.md#adr-500-the-taverns-sheet-is-the-hero-screens-card-the-hero-as-hiring-brings-it-its-skills-as-tiles-its-spells-artifacts-and-army-owner-adr-481-2026-12-06) | presentation | The tavern's sheet is the hero screen's card: the hero as hiring brings it, its skills as tiles, its spells, artifacts and army (owner, ADR-481, 2026-12-06) | implemented |
+| [501](presentation.md#adr-501-a-relics-or-sets-description-is-in-its-pieces-tooltips-and-information-not-under-the-paper-doll-which-keeps-only-join-and-take-apart-owner-adr-407-2026-12-06) | presentation | A relic's or set's description is in its pieces' tooltips and information, not under the paper doll, which keeps only Join and Take apart (owner, ADR-407, 2026-12-06) | implemented |
+| [502](presentation.md#adr-502-a-skills-level-is-a-roman-numeral-on-the-spell-books-rank-badge-at-its-tiles-corner-in-place-of-pips-owner-adr-463-adr-493-2026-12-06) | presentation | A skill's level is a Roman numeral on the spell book's rank badge at its tile's corner, in place of pips (owner, ADR-463, ADR-493, 2026-12-06) | implemented |
+| [503](presentation.md#adr-503-the-exchange-screens-sides-are-laid-out-as-the-hero-screen-the-portrait-card-with-the-skills-the-doll-with-its-machines-and-the-backpack-the-army-at-the-foot-owner-adr-407-adr-461-2026-12-06) | presentation | The exchange screen's sides are laid out as the hero screen: the portrait card with the skills, the doll with its machines and the backpack, the army at the foot (owner, ADR-407, ADR-461, 2026-12-06) | implemented |

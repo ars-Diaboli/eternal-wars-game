@@ -29,6 +29,6 @@
 | 22 | Victory | One special condition | Several victory and defeat conditions per map (ADR-057) |
 | 23 | Skills | 28 skills, 8 slots, 3 levels | HoMM4-like groups of three, 4 levels (ADR-048) |
 | 24 | Magic | Four schools mixed in every guild | Six schools tied to towns; warcries for Stronghold, Swamp Bestiary (ADR-047) |
-| 25 | Hiring heroes | Two random heroes | Pool per player and faction, ranked by the ring; starter stack (ADR-060, ADR-081) |
+| 25 | Hiring heroes | Two random heroes | Pool per player and faction, ranked by the ring; starter army of equal worth (ADR-060, ADR-499) |
 | 26 | Town governors | — | A Stewardship hero makes a town cheaper (ADR-063) |
 | … | | | *more twists to be proposed* ❓ |

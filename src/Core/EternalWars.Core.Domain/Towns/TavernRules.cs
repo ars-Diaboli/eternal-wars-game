@@ -77,12 +77,94 @@ public static class TavernRules
     /// <summary>The rank each slot of the tavern asks for: native + adjacent when basic, two natives + two adjacent with the Brotherhood (ADR-070).</summary>
     public static IReadOnlyList<int> Slots(TownTypeId town, int tavernLevel) => tavernLevel >= 2 ? [0, 0, 1, 1] : [0, 1];
 
+    /// <summary>What every hired hero's starter army is worth, in fight value (ADR-499), whatever its preferred creature.</summary>
+    public const int StarterWorth = 2000;
+
     /// <summary>
-    /// The army a newly hired roster hero brings (ADR-070, MAP-17): one week's growth of its preferred creature (placeholder, ADR-081); none
-    /// when the preferred creature is unknown.
+    /// The army a newly hired roster hero brings (ADR-499): troops worth about <see cref="StarterWorth"/> for every hero. Half of it buys its
+    /// preferred creature, at most a week's growth (at least one of a tier 2 or 3 creature; none of a tier 4 or higher one that alone costs
+    /// more); its town's first tier-1 creature fills the rest, as many as the rest buys (a cheap one runs to several weeks' growth). A hero
+    /// preferring that tier-1 creature brings one stack of it for the whole worth. Empty when neither creature is known.
     /// </summary>
-    public static CreatureStack? StarterStack(GameState state, HeroDefinition hero) =>
-        state.Creatures.TryGet(hero.PreferredCreature, out var creature) && creature.WeeklyGrowth > 0 ? new CreatureStack(creature.Id, creature.WeeklyGrowth) : null;
+    public static IReadOnlyList<CreatureStack> StarterArmy(GameState state, HeroDefinition hero)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(hero);
+        var creatures = state.Creatures;
+        var filler = creatures.BaseCreaturesOf(hero.Town).FirstOrDefault(c => c.Tier == 1 && c.WeeklyGrowth > 0);
+        if (!creatures.TryGet(hero.PreferredCreature, out var preferred) || preferred.WeeklyGrowth <= 0)
+        {
+            return filler is null ? [] : Stack(filler, StarterWorth);
+        }
+
+        if (filler is null || creatures.BaseOf(preferred.Id) == filler.Id)
+        {
+            return Stack(preferred, StarterWorth);
+        }
+
+        var count = Math.Min(preferred.WeeklyGrowth, StarterWorth / 2 / preferred.FightValue);
+        if (count == 0 && preferred.Tier <= 3)
+        {
+            count = 1;
+        }
+
+        var stacks = new List<CreatureStack>();
+        if (count > 0)
+        {
+            stacks.Add(new CreatureStack(preferred.Id, count));
+        }
+
+        stacks.AddRange(Stack(filler, StarterWorth - count * preferred.FightValue));
+        return stacks;
+
+        static IReadOnlyList<CreatureStack> Stack(Creatures.CreatureDefinition creature, int worth) =>
+            worth / Math.Max(1, creature.FightValue) is var n and > 0 ? [new CreatureStack(creature.Id, n)] : [];
+    }
+
+    /// <summary>The starter army in words ("3 Archers, 18 Footmen"), or null when it is empty.</summary>
+    public static string? StarterArmyText(GameState state, HeroDefinition hero) =>
+        StarterArmy(state, hero) is { Count: > 0 } army
+            ? string.Join(", ", army.Select(s => $"{s.Count} {state.Creatures.Get(s.Creature).Name}"))
+            : null;
+
+    /// <summary>
+    /// The hero as hiring it in <paramref name="town"/> would bring it, for the tavern's sheet (ADR-500): a copy of a returning hero as it left,
+    /// else a new level-1 hero of the roster entry with its starting stats, skills, spell book and spell, and war machine; the starter army when it
+    /// has no army (a retreat costs it), its movement a full day's. A look only: it is not in the game and changes nothing.
+    /// </summary>
+    public static Hero Prospect(GameState state, PlayerId player, Town town, HeroDefinition offer)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(town);
+        ArgumentNullException.ThrowIfNull(offer);
+        var hero = Hero.Create(state.NextUnusedHeroId(), player, town.VisitPosition, null, offer);
+        if (Returning(state, player, offer.Id) is { } back)
+        {
+            // A copy, so the retired hero is left as it is: what it kept (ADR-081), and below the starter army a retreat's empty army gets.
+            (hero.Name, hero.Portrait, hero.Level, hero.Experience) = (back.Name, back.Portrait, back.Level, back.Experience);
+            (hero.Attack, hero.Defense, hero.SpellPower, hero.Knowledge, hero.Morale, hero.Luck) =
+                (back.Attack, back.Defense, back.SpellPower, back.Knowledge, back.Morale, back.Luck);
+            hero.Skills.ReplaceWith(back.Skills.Levels);
+            hero.SetSpells(back.HasSpellBook, back.Spells);
+            hero.SetWarMachines(back.WarMachines);
+            hero.Artifacts.ReplaceWith([.. back.Artifacts.AllWorn.Select(w => w.Id)], back.Artifacts.Backpack, state.Artifacts);
+            foreach (var (slot, stack) in back.Army.Stacks)
+            {
+                hero.Army.Set(slot, stack);
+            }
+        }
+
+        if (hero.Army.IsEmpty)
+        {
+            foreach (var stack in StarterArmy(state, offer))
+            {
+                hero.Army.TryAdd(stack);
+            }
+        }
+
+        hero.MaxMovementPoints = hero.MovementPoints = MovementAllowance.Daily(state, hero);
+        return hero;
+    }
 
     /// <summary>A hero of the player's waiting in its taverns after a retreat or a surrender (ADR-081), by roster id.</summary>
     public static Hero? Returning(GameState state, PlayerId player, HeroTypeId hero) =>

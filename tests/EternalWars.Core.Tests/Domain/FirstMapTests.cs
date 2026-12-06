@@ -176,7 +176,7 @@ public class FirstMapTests
         editor.Placing.Place(Town(TownIds.Haven), new(4, 4, 0), out _, hero.Owner);
         var first = CreatureCatalog.Default.BaseCreaturesOf(TownIds.Haven).First(c => c.WeeklyGrowth > 0);
         var fix = Assert.IsType<HeroArmyFix>(Issue(editor, $"Hero {hero.Name} has no army").Fix);
-        Assert.Equal(new CreatureStack(first.Id, first.WeeklyGrowth), fix.Stack);
+        Assert.Equal([new CreatureStack(first.Id, first.WeeklyGrowth)], fix.Stacks);
 
         Assert.Equal(EditResult.Ok, editor.Fix(fix));
         Assert.Equal([(0, new CreatureStack(first.Id, first.WeeklyGrowth))], hero.Army.Stacks);
@@ -184,15 +184,20 @@ public class FirstMapTests
     }
 
     [Fact]
-    public void ATypedHeroWithoutAnArmy_IsOfferedItsStarterStack()
+    public void ATypedHeroWithoutAnArmy_IsOfferedItsStarterArmy()
     {
         var editor = Wizard();
-        var definition = editor.Scenario.HeroRoster.All.First(h => TavernRules.StarterStack(editor.Scenario, h) is not null);
+        var definition = editor.Scenario.HeroRoster.All.First(h => TavernRules.StarterArmy(editor.Scenario, h).Count == 2);
         Assert.Equal(EditResult.Ok, editor.Heroes.SetType(editor.Scenario.Heroes[0].Id, definition.Id));
 
         var fix = Assert.IsType<HeroArmyFix>(Issue(editor, $"Hero {editor.Scenario.Heroes[0].Name} has no army").Fix);
 
-        Assert.Equal(TavernRules.StarterStack(editor.Scenario, definition), fix.Stack);
+        Assert.Equal(TavernRules.StarterArmy(editor.Scenario, definition), fix.Stacks);
+
+        Assert.Equal(EditResult.Ok, editor.Fix(fix));
+        Assert.Equal(fix.Stacks, editor.Scenario.Heroes[0].Army.Stacks.Select(s => s.Stack));
+        Assert.True(editor.Undo()); // one step
+        Assert.True(editor.Scenario.Heroes[0].Army.IsEmpty);
     }
 
     [Fact]

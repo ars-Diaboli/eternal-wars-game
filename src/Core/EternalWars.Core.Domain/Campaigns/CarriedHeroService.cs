@@ -101,9 +101,12 @@ public sealed class CarriedHeroService(GameState state, IEventPublisher events)
             }
         }
 
-        if (hero.Army.IsEmpty && TavernRules.StarterStack(state, state.HeroRoster.Get(carried.Hero)) is { } starter)
+        if (hero.Army.IsEmpty)
         {
-            hero.Army.TryAdd(starter);
+            foreach (var starter in TavernRules.StarterArmy(state, state.HeroRoster.Get(carried.Hero)))
+            {
+                hero.Army.TryAdd(starter);
+            }
         }
 
         if (dressed)

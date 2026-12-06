@@ -12,7 +12,7 @@
 | [063](#adr-063-governors-complexity-mana-faction-groups-and-siege-ballistics-2026-10-17) | Governors, complexity, mana, faction groups and siege Ballistics (2026-10-17) | accepted |
 | [069](#adr-069-skill-rework-necromancy-mana-by-level-one-faction-group-a-second-object-catalogue-2026-10-20) | Skill rework, Necromancy, mana by level, one faction group, a second object catalogue (2026-10-20) | accepted; partly superseded |
 | [078](#adr-078-the-skill-rework-necromancy-and-the-necromancy-amplifier-implementation-2026-10-26) | The skill rework, Necromancy and the Necromancy Amplifier (implementation, 2026-10-26) | implemented |
-| [081](#adr-081-surrender-the-ais-retreat-returning-heroes-tavern-pools-per-faction-the-brotherhood-price-and-starter-stacks-2026-10-26) | Surrender, the AI's retreat, returning heroes, tavern pools per faction, the Brotherhood price and starter stacks (2026-10-26) | implemented |
+| [081](#adr-081-surrender-the-ais-retreat-returning-heroes-tavern-pools-per-faction-the-brotherhood-price-and-starter-stacks-2026-10-26) | Surrender, the AI's retreat, returning heroes, tavern pools per faction, the Brotherhood price and starter stacks (2026-10-26) | implemented; starter stack superseded by ADR-499 |
 | [093](#adr-093-rarer-resource-specialties-necromancy-and-logistics-specialties-2026-10-29) | Rarer resource specialties, Necromancy and Logistics specialties (2026-10-29) | accepted |
 | [107](#adr-107-rarer-specialties-the-hero-8-proposals-for-now-2026-10-30) | Rarer specialties: the HERO-8 proposals, for now (2026-10-30) | accepted |
 | [298](#adr-298-campaign-heroes-more-varied-portraits-about-a-third-women-owner-2026-11-22) | Campaign heroes, more varied portraits, about a third women (owner, 2026-11-22) | implemented |
@@ -26,6 +26,7 @@
 | [413](#adr-413-dungeon-heroes-troglodytes-as-eyeless-cave-folk-male-minotaurs-four-women-owner-adr-305-2026-11-28) | Dungeon heroes: troglodytes as eyeless cave-folk, male minotaurs, four women (owner, ADR-305, 2026-11-28) | accepted |
 | [476](#adr-476-swamp-bestiary-heroes-nine-male-lizardfolk-a-minotaur-an-elf-ranger-and-nine-humans-dragon-utopias-dragons-all-male-owner-adr-410-2026-12-04) | Swamp Bestiary heroes: nine male lizardfolk, a minotaur, an elf ranger and nine humans; Dragon Utopia's dragons all male (owner, ADR-410, 2026-12-04) | accepted |
 | [477](#adr-477-hero-portraits-carry-no-spell-effects-no-fireballs-sparks-motes-smoke-or-floating-things-belzra-redrafted-ishara-without-horns-owner-2026-12-04) | Hero portraits carry no spell effects: no fireballs, sparks, motes, smoke or floating things; Belzra redrafted, Ishara without horns (owner, 2026-12-04) | accepted |
+| [499](#adr-499-starter-armies-of-equal-worth-the-preferred-creature-for-half-the-towns-tier-1-creature-for-the-rest-owner-adr-081-2026-12-06) | Starter armies of equal worth: the preferred creature for half, the town's tier-1 creature for the rest (owner, ADR-081, 2026-12-06) | implemented |
 
 
 ### ADR-048: Heroes, skills and levels
@@ -249,7 +250,7 @@ MAG-7 … MAG-10, CMB-6, TOWN-6) and ADR-073's Primal Fury mage odds; choices th
 - Tests: `SkillReworkTests`, `NecromancyTests` and updated battle, mana and progression tests; `sim selftest` passes with a new digest.
 
 ### ADR-081: Surrender, the AI's retreat, returning heroes, tavern pools per faction, the Brotherhood price and starter stacks (2026-10-26)
-**Status**: implemented (2026-10-26). Builds the ADR-070 / ADR-072 tavern and surrender answers (CMB-1, MAP-17 / TOWN-4 town taverns,
+**Status**: implemented (2026-10-26); the starter stack superseded by ADR-499. Builds the ADR-070 / ADR-072 tavern and surrender answers (CMB-1, MAP-17 / TOWN-4 town taverns,
 TOWN-7, TOWN-8); the map tavern stays with the second catalogue. Choices made here are marked *(choice)*; numbers are drafts.
 
 - **Surrender** (`BattleSurrenderCommand`, `BattleService.Surrender`, `SurrenderRules`): during the fight, a side with a hero facing a
@@ -517,3 +518,19 @@ built (2026-11-28).
   crocodile's); every lizard cell rewritten to match. The human cells Kerrath, Mudjaw and Murrok of the first sheets are kept.
 - **Regenerate**: Haven Mages 1–4; Sylvan Warriors 1–4, Mages 1–4 and Mages 5–8; Academy Mages 5–8; Inferno Warriors 1–4, Mages 1–4, Mages 5–8
   and Campaign 1–4; Necropolis Mages 1–4 and Mages 5–8; Dungeon Mages 5–8; Stronghold Mages 1–4; Swamp Bestiary Mages 5–8 (with ADR-476's sheets).
+
+### ADR-499: Starter armies of equal worth: the preferred creature for half, the town's tier-1 creature for the rest (owner, ADR-081, 2026-12-06)
+**Status**: implemented (2026-12-06). Supersedes ADR-081's starter stack. The owner's note: balance the starting armies of recruited heroes;
+of three options (equal worth from the preferred and the tier-1 creature, HoMM3-style three stacks, one preferred stack sized by worth)
+the owner chose the first.
+
+- **Rule**: every hired roster hero brings troops worth the same, `TavernRules.StarterWorth` = 2000 fight value, whatever its preferred
+  creature. Half of it buys the preferred creature, at most a week's growth; a tier 2 or 3 creature comes at least once, a tier 4 or
+  higher one that alone costs more than half does not come. The town's first tier-1 creature fills the rest, as many as it buys (Goblins
+  run to four weeks' growth). A hero preferring that tier-1 creature brings one stack of it for the whole worth. Every hero comes out at
+  1,940 ... 1,999; before, one week of the preferred creature ran from 484 (22 Goblins) to 14,247 (3 Liches).
+- **Why 2000**: near the old median (2,198), so hiring keeps its weight in the economy; at 1,500 the prologue's computer players stopped
+  taking the keep within four weeks on one seed (`PrologueTests`).
+- **Where**: `TavernRules.StarterArmy` (and `StarterArmyText`) for hiring, returning and dismissed heroes, placeholders, carried campaign
+  heroes, the tavern's card and information sheet, and the editor's `HeroArmyFix` (now a list of stacks, one undo step).
+- **Tests**: `StarterArmyTests` (equal worth, the order of the stacks, a tier-4 preferred creature, a tier-1 one, the sheet's words).

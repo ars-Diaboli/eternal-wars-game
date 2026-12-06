@@ -175,12 +175,46 @@ public class TavernTests
         Assert.Equal(Blue, hero.Owner);
         Assert.Equal(offer.Name, hero.Name);
         Assert.Equal(offer.Attack, hero.Attack);
-        var preferred = state.Creatures.Get(offer.PreferredCreature);
-        Assert.Equal(new CreatureStack(preferred.Id, preferred.WeeklyGrowth), Assert.Single(hero.Army.Stacks).Stack); // the starter stack (ADR-070)
+        Assert.Equal(TavernRules.StarterArmy(state, offer), hero.Army.Stacks.Select(s => s.Stack)); // the starter army (ADR-499)
         Assert.True(hero.MovementPoints > 0);
         Assert.Equal(gold - 2500, state.GetPlayer(Blue).Resources.Gold);
         Assert.Equal([new HeroHired(town.Id, hero.Id, offer.Id)], hired);
         Assert.DoesNotContain(Offers(state), o => o.Id == offer.Id); // it is on the map now
+    }
+
+    [Fact]
+    public void TheSheetsProspect_IsTheHeroHiringBrings_AndChangesNothing()
+    {
+        var state = World(TownIds.Academy);
+        var session = Start(state);
+        var town = TownOf(state);
+        var offer = Offers(state)[0];
+
+        var prospect = TavernRules.Prospect(state, Blue, town, offer);
+
+        Assert.DoesNotContain(state.Heroes, h => h.Definition == offer.Id); // a look only (ADR-500)
+        Assert.True(session.Execute(new HireHeroCommand(Blue, town.Id, offer.Id)).IsAccepted);
+        var hero = state.Heroes.Single(h => h.Definition == offer.Id);
+        Assert.Equal((hero.Level, hero.Attack, hero.Defense, hero.SpellPower, hero.Knowledge), (prospect.Level, prospect.Attack, prospect.Defense, prospect.SpellPower, prospect.Knowledge));
+        Assert.Equal(hero.Skills.Levels, prospect.Skills.Levels);
+        Assert.Equal(hero.HasSpellBook, prospect.HasSpellBook);
+        Assert.Equal(hero.Spells, prospect.Spells);
+        Assert.Equal(hero.WarMachines, prospect.WarMachines);
+        Assert.Equal(hero.Army.Stacks.Select(s => s.Stack), prospect.Army.Stacks.Select(s => s.Stack));
+        Assert.Equal(hero.MaxMovementPoints, prospect.MaxMovementPoints);
+    }
+
+    [Fact]
+    public void AMagesProspect_HasItsSpellBookAndSpecialtySpell()
+    {
+        var state = World(TownIds.Academy);
+        var mage = state.HeroRoster.Standard.First(h => h.Class == HeroClass.Mage && h.Specialty is { Kind: SpecialtyKind.Spell }
+            && !BuiltInSkills.IsPrimalFuryTown(h.Town));
+
+        var prospect = TavernRules.Prospect(state, Blue, TownOf(state), mage);
+
+        Assert.True(prospect.HasSpellBook);
+        Assert.Contains(mage.Specialty!.Target, prospect.Spells.Keys.Select(s => s.Value));
     }
 
     [Fact]

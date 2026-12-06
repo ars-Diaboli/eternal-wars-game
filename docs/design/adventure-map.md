@@ -373,7 +373,7 @@ HoMM3 and HotA (ADR-126, built ADR-133; map format v35).
   owner's faction: the type of the owner's first town, else the faction chosen on the new-game screen, else one drawn; the choice and the
   draw keep to the factions the map lets the player take (ADR-257). Any free hero when its
   faction has none. It keeps its place, army and artifacts and takes the roster hero's name, class, stats, skills and spells; an empty army
-  gets the hero's starter stack. A campaign puts a carried hero there first (ADR-241).
+  gets the hero's starter army. A campaign puts a carried hero there first (ADR-241).
 - **Order**: the placeholders are drawn first when the game starts, from the game's random numbers: towns, then monsters, then heroes; then
   everything else (prisons, guilds, pickups).
 - **Editor**: the map settings window's "Bans" tab (one list per kind with a filter; ticking bans), "Random faction" on a town, "Random" (any tier or a tier) on a

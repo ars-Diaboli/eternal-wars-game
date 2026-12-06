@@ -1,10 +1,16 @@
+using EternalWars.Core.Domain.Artifacts;
+using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Map;
+using EternalWars.Godot.UI.Hud.HeroScreen;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -12,22 +18,29 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 
 /// <summary>
 /// The tavern window's offers (ADR-060, ADR-081, ADR-296, ADR-481): the heroes for hire as large portraits, one picked, with Hire for the picked
-/// hero under them, and beside them its sheet: its name, the faction's crest before its class and faction (ADR-433), primary stats, specialty,
-/// skills with what each does, the preferred creature, and the troops it brings or, for a returning hero, its level and army.
+/// hero under them, and beside them its sheet (ADR-500), the hero as hiring brings it (<see cref="TavernRules.Prospect"/>): the hero screen's
+/// card (the crest, name, level, class and faction; the portrait, stats, preferred creature, specialty and bars), its skills by whole groups as
+/// there and its spells, then its artifacts (the spell book and war machine with it) and its army.
 /// </summary>
 internal static class TavernCard
 {
     /// <summary>A portrait's side in the offers' grid.</summary>
     private const int PortraitSize = 128;
 
-    /// <summary>A stat's icon in the sheet's line of numbers.</summary>
-    private const int StatIconSize = 32;
+    /// <summary>The hero card's width, as on the hero screen.</summary>
+    private const int CardWidth = 380;
 
-    /// <summary>The icon before a specialty, skill or creature line.</summary>
+    /// <summary>A skill's icon in the card's skill rows.</summary>
+    private const int SkillIconSize = 64;
+
+    /// <summary>A spell's, artifact's or machine's icon.</summary>
+    private const int TileIconSize = 48;
+
+    /// <summary>The icon before a creature line.</summary>
     private const int EntryIconSize = 40;
 
-    /// <summary>The sheet's text column: wide enough for a skill's description on two or three lines.</summary>
-    private const int TextWidth = 340;
+    /// <summary>A text line's width in the sheet's columns.</summary>
+    private const int TextWidth = 240;
 
     private static readonly Color Returns = new(0.7f, 0.9f, 1f);
 
@@ -101,72 +114,84 @@ internal static class TavernCard
         var state = session.State;
         var player = state.CurrentPlayer.Id;
         var returning = TavernRules.Returning(state, player, offer.Id);
-        // Two columns, so the sheet fits the window: who the hero is and what it knows; what it fights with.
+        var hero = TavernRules.Prospect(state, player, town, offer); // as hiring brings it (ADR-500)
+        // Three columns, so the sheet fits the window without scrolling: the hero screen's card; what the hero knows; what it carries and leads.
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Section * 2);
         sheet.AddChild(columns);
         var box = Column(columns);
+        box.CustomMinimumSize = UiSizes.Width(CardWidth);
 
-        var name = new Label { Text = offer.Name };
-        name.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
-        name.AddThemeColorOverride("font_color", UiTheme.TextHeroName);
-        box.AddChild(name);
-        box.AddChild(Heraldry.Titled(offer.Town, $"{offer.Class}, {offer.Town}{(offer.Town == town.TownType ? " (native)" : "")}"));
+        var card = new HeroPortraitCard();
+        card.Header!.AddChild(Identity(offer, hero, town));
+        card.Show(state, hero);
+        box.AddChild(card);
         if (returning is not null)
         {
             box.AddChild(Text($"◆ Returns at level {returning.Level} with what it kept: skills, spells, artifacts and army", Returns));
         }
 
-        var stats = returning is { } back
-            ? $"Attack {back.Attack}   Defense {back.Defense}   Spell Power {back.SpellPower}   Knowledge {back.Knowledge}"
-            : $"Attack {offer.Attack}   Defense {offer.Defense}   Spell Power {offer.SpellPower}   Knowledge {offer.Knowledge}";
-        box.AddChild(HeroIcons.StatLine(stats, StatIconSize) ?? Text(stats)); // ADR-435
-
-        box.AddChild(Heading("Specialty"));
-        box.AddChild(Entry(HeroIcons.Specialty(offer.Specialty, EntryIconSize), offer.Specialty.Describe(state.Spells)));
-
+        box = Column(columns);
         box.AddChild(Heading("Skills"));
-        foreach (var (skill, level) in returning?.Skills.Levels ?? offer.StartingSkills)
+        // The secondary skills as on the hero screen: each group the hero has as a row of its three skills, the ones not learned dimmed.
+        var skills = new GridContainer { Columns = 3, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        skills.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+        skills.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
+        foreach (var row in HeroSkillTable.Of(hero))
         {
-            box.AddChild(BuiltInSkills.Contains(skill)
-                ? Entry(HeroIcons.Skill(skill, EntryIconSize), $"{level} {BuiltInSkills.Get(skill).Name}", BuiltInSkills.Get(skill).Description)
-                : Entry(null, $"{level} {skill}"));
+            foreach (var cell in row.Skills)
+            {
+                skills.AddChild(HeroSkillIconsSection.Cell(hero, row, cell, SkillIconSize));
+            }
         }
+
+        box.AddChild(skills);
+
+        box.AddChild(Heading("Spells"));
+        var spells = Tiles();
+        foreach (var (id, rank) in hero.Spells.OrderBy(s => s.Key.Value, StringComparer.Ordinal))
+        {
+            var spell = state.Spells.Get(id);
+            spells.AddChild(Tile(SpellIcons.Get(id, TileIconSize), spell.Name, $"{spell.Name}, rank {rank}")
+                .WithInfo(detailed => InfoSheets.Spell(session.State, id, rank, detailed, hero)));
+        }
+
+        box.AddChild(spells.GetChildCount() > 0 ? spells
+            : Text(hero.HasSpellBook ? "A spell book without spells yet." : "No spell book: it casts no spells."));
 
         box = Column(columns);
-        box.AddChild(Heading("Prefers"));
-        var preferred = state.Creatures.TryGet(offer.PreferredCreature, out var creature) ? creature.Name : offer.PreferredCreature.Value;
-        var prefers = Entry(CreatureIcons.Get(offer.PreferredCreature.Value, EntryIconSize), preferred,
-            $"+{SkillEffects.PreferredAttack} Attack, +{SkillEffects.PreferredDefense} Defense and +{SkillEffects.PreferredSpeed} speed in its army");
-        if (creature is not null)
+        box.AddChild(Heading("Artifacts"));
+        var gear = Tiles();
+        if (hero.HasSpellBook)
         {
-            prefers.WithInfo(detailed => InfoSheets.Creature(session.State, creature.Id, detailed));
+            gear.AddChild(Tile(UiIcons.Get(UiIcon.SpellBook, TileIconSize), "Spell book", "Spell book: holds the spells the hero knows"));
         }
 
-        box.AddChild(prefers);
+        foreach (var slot in Enum.GetValues<WarMachineSlot>().Where(hero.WarMachines.Contains))
+        {
+            var name = TownRules.WarMachineName(state, hero, slot);
+            gear.AddChild(Tile(HeroIcons.Machine(state, hero, slot, TileIconSize, IconStyle.Coloured), name, name));
+        }
+
+        foreach (var id in hero.Artifacts.AllWorn.Select(w => w.Id).Concat(hero.Artifacts.Backpack))
+        {
+            var artifact = state.Artifacts.Get(id);
+            gear.AddChild(Tile(ArtifactLook.Icon(artifact, TileIconSize), artifact.Name, $"{artifact.Name} ({ArtifactLook.Name(ArtifactRarities.Of(artifact))})")
+                .WithInfo(detailed => InfoSheets.Artifact(session.State, id, detailed)));
+        }
+
+        box.AddChild(gear.GetChildCount() > 0 ? gear : Text("None."));
 
         box.AddChild(Heading("Army"));
-        if (returning is { } hero)
+        if (hero.Army.IsEmpty)
         {
-            if (hero.Army.IsEmpty)
-            {
-                box.AddChild(Text("Comes back without an army.", Returns));
-            }
+            box.AddChild(Text(returning is null ? "Comes without an army." : "Comes back without an army.", returning is null ? null : Returns));
+        }
 
-            foreach (var (_, stack) in hero.Army.Stacks)
-            {
-                box.AddChild(Entry(CreatureIcons.Get(stack.Creature.Value, EntryIconSize), $"{stack.Count} {state.Creatures.Get(stack.Creature).Name}")
-                    .WithInfo(detailed => InfoSheets.Creature(session.State, stack.Creature, detailed, InfoSheets.Known(stack))));
-            }
-        }
-        else if (TavernRules.StarterStack(state, offer) is { } starter)
+        foreach (var (_, stack) in hero.Army.Stacks)
         {
-            box.AddChild(Entry(CreatureIcons.Get(starter.Creature.Value, EntryIconSize), $"{starter.Count} {state.Creatures.Get(starter.Creature).Name}")
-                .WithInfo(detailed => InfoSheets.Creature(session.State, starter.Creature, detailed, InfoSheets.Known(starter))));
-        }
-        else
-        {
-            box.AddChild(Text("Comes without an army."));
+            box.AddChild(Entry(CreatureIcons.Get(stack.Creature.Value, EntryIconSize), $"{stack.Count} {state.Creatures.Get(stack.Creature).Name}")
+                .WithInfo(detailed => InfoSheets.Creature(session.State, stack.Creature, detailed, InfoSheets.Known(stack))));
         }
 
         var refusal = TavernRules.CheckHire(state, town, offer.Id);
@@ -192,6 +217,63 @@ internal static class TavernCard
             refused.AddThemeColorOverride("font_color", UiTheme.TextRefusal);
             hiring.AddChild(refused);
         }
+    }
+
+    /// <summary>The hero screen's header (ADR-481): the faction's crest, beside it the name, "Level 1 Mage" and the faction, "(native)" for the town's own.</summary>
+    private static HBoxContainer Identity(HeroDefinition offer, Hero hero, Town town)
+    {
+        var identity = new HBoxContainer();
+        identity.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        var faction = BuiltInMapObjects.TownName(offer.Town);
+        if (Heraldry.Crest(offer.Town, Heraldry.TitleSize) is { } crest)
+        {
+            identity.AddChild(new TextureRect
+            {
+                Texture = crest,
+                StretchMode = TextureRect.StretchModeEnum.KeepCentered,
+                CustomMinimumSize = new Vector2(Heraldry.TitleSize, Heraldry.TitleSize),
+                MouseFilter = Control.MouseFilterEnum.Pass,
+                TooltipText = faction,
+            });
+        }
+
+        var lines = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
+        lines.AddThemeConstantOverride("separation", 0);
+        var name = new Label { Text = hero.Name, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        name.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
+        name.AddThemeColorOverride("font_color", UiTheme.TextHeroName);
+        lines.AddChild(name);
+        var level = new Label { Text = $"Level {hero.Level} {hero.Class}" };
+        level.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
+        lines.AddChild(level);
+        lines.AddChild(new Label { Text = faction + (offer.Town == town.TownType ? " (native)" : ""), ThemeTypeVariation = UiTheme.QuietLabel });
+        identity.AddChild(lines);
+        return identity;
+    }
+
+    /// <summary>A wrapping row of tiles.</summary>
+    private static HFlowContainer Tiles()
+    {
+        var tiles = new HFlowContainer { CustomMinimumSize = UiSizes.Width(3 * (SkillIconSize + 8) + 2 * UiSpacing.Cell) };
+        tiles.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+        tiles.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
+        return tiles;
+    }
+
+    /// <summary>A spell's, artifact's or machine's tile as the hero screen frames them: the icon (its initials until drawn), the name in the tooltip.</summary>
+    private static PanelContainer Tile(Texture2D? icon, string name, string tooltip)
+    {
+        var tile = new PanelContainer { CustomMinimumSize = UiSizes.Square(TileIconSize + 8), MouseFilter = Control.MouseFilterEnum.Stop, TooltipText = tooltip };
+        tile.SetMeta(AutoInput.LabelMeta, name);
+        tile.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));
+        tile.AddChild(icon is not null
+            ? new TextureRect { Texture = icon, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = Control.MouseFilterEnum.Pass }
+            : new Label
+            {
+                Text = ArtifactLook.Initials(name), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                MouseFilter = Control.MouseFilterEnum.Pass,
+            });
+        return tile;
     }
 
     private static VBoxContainer Column(HBoxContainer columns)

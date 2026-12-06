@@ -81,7 +81,7 @@ public static partial class InfoSheets
         var preferred = state.Creatures.TryGet(offer.PreferredCreature, out var creature) ? creature.Name : offer.PreferredCreature.Value;
         lines.Add($"Prefers {preferred}: they get +{N(SkillEffects.PreferredAttack)} Attack, +{N(SkillEffects.PreferredDefense)} Defense and "
                   + $"+{N(SkillEffects.PreferredSpeed)} speed in its army.");
-        lines.Add(TavernRules.StarterStack(state, offer) is { } stack ? $"Brings {N(stack.Count)} {state.Creatures.Get(stack.Creature).Name}." : "Comes without an army.");
+        lines.Add(TavernRules.StarterArmyText(state, offer) is { } army ? $"Brings {army}." : "Comes without an army.");
         lines.Add(hire);
         if (detailed)
         {

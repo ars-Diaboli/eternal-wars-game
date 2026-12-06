@@ -21,8 +21,8 @@ namespace EternalWars.Godot.UI.Hud;
 /// The exchange screen for a <see cref="HeroExchangeDecision"/> (ADR-153, ADR-407), on one page that scrolls only when the window is too small for it
 /// (ADR-460):
 /// <list type="bullet">
-/// <item>two mirrored hero panels (<see cref="ExchangeHeroPanel"/>), the mover on the left: the portrait card with the stats, movement and mana, the
-/// specialty and skills as small icons, the army row, the war machines, the paper doll and the backpack;</item>
+/// <item>two mirrored hero sides (<see cref="ExchangeHeroPanel"/>), the mover on the left, each laid out as the hero screen (ADR-503): the portrait
+/// card with the skills, the paper doll with the war machines and the backpack, the army at the foot;</item>
 /// <item>the spine between them, a column of buttons in bands, each giving from one hero to the other in one command or swapping: everything,
 /// the whole army (one creature of the weakest stack stays, HXS-3), the war machines, every artifact (HXS-4), the armies swapped, the worn sets
 /// swapped. A button the rules would refuse now is greyed (<see cref="ArmyArrangementPreview"/>, <see cref="ExchangeTransferPreview"/>), and its
@@ -131,13 +131,9 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         _page.AddChild(TitleRow());
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        var left = Frame(_left.Panel);
-        left.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        columns.AddChild(left);
+        columns.AddChild(_left.Panel); // each side its own panels, as the hero screen's (ADR-503)
         columns.AddChild(Spine());
-        var right = Frame(_right.Panel);
-        right.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        columns.AddChild(right);
+        columns.AddChild(_right.Panel);
         _page.AddChild(columns);
         Visible = false;
 
@@ -609,15 +605,6 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     }
 
     // Layout -----------------------------------------------------------------------------------------------------
-
-    /// <summary>A panel's frame: drawn by the shader (ADR-310), the flat box in high contrast.</summary>
-    private static PanelContainer Frame(Control content)
-    {
-        var frame = new PanelContainer();
-        frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Panel, UiSpacing.Padding, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, UiSpacing.Padding)));
-        frame.AddChild(content);
-        return frame;
-    }
 
     /// <summary>
     /// The title with the two heroes' names, the status line, the army's action strip (it acts on the stack picked on either side), Revert, then the

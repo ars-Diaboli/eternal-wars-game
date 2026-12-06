@@ -132,7 +132,8 @@ ADR-060, ADR-070, ADR-081.
   | Tavern | native + adjacent (either neighbour) | native + warrior |
   | Brotherhood | 2 native + 2 adjacent | 2 native + 2 warriors |
 
-- A hired hero gets a **starter stack**: one week's growth of its preferred creature.
+- A hired hero gets a **starter army** of the same worth for every hero (2000 fight value, ADR-499): its preferred creature for half of it
+  (at most a week's growth; at least one of tier 2 or 3; none of a higher tier when one alone costs more than half), its town's first tier-1 creature for the rest.
 - A hero who **retreats or surrenders** waits in its player's taverns as it was (level, skills, artifacts; its army only after a surrender)
   and is offered **first** in all its player's towns until hired back; other players don't see it.
 - The [map tavern](adventure-map.md#utilities-and-travel) has its own pool.

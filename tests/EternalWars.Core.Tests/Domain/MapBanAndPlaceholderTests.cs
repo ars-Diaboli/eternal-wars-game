@@ -251,7 +251,7 @@ public class MapBanAndPlaceholderTests
         Assert.Equal(HeroCatalog.Default.Get(alpha.Definition!.Value).Name, alpha.Name);
         Assert.Equal(position, alpha.Position);
         Assert.Equal(army, alpha.Army.Stacks.ToList());
-        Assert.False(charlie.Army.IsEmpty); // an empty placeholder brings its hero's starter stack
+        Assert.False(charlie.Army.IsEmpty); // an empty placeholder brings its hero's starter army
         Assert.Equal(2, placed.Count);
     }
 

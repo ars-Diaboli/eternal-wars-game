@@ -433,9 +433,9 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 
     /// <summary>
     /// A panel's frame: drawn by the shader (ADR-310), the flat box in high contrast; 16 px inside at the sides and 12 at the top and bottom
-    /// (ADR-463).
+    /// (ADR-463). The exchange screen's panels too (ADR-503).
     /// </summary>
-    private static PanelContainer Frame(Control content)
+    internal static PanelContainer Frame(Control content)
     {
         var frame = new PanelContainer();
         var flat = UiTheme.Box(UiTheme.Face, UiTheme.Border, UiSpacing.PanelEnd);
@@ -481,7 +481,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         header.AddChild(identity);
 
         var skills = Scrolled("SecondarySkills", _skills.Rows);
-        skills.CustomMinimumSize = UiSizes.Height(HeroSkillIconsSection.TableHeight);
+        skills.CustomMinimumSize = UiSizes.Height(_skills.TableHeight);
         _card.Card.AddChild(skills);
         var card = Frame(_card.Card);
         card.CustomMinimumSize = UiSizes.Width((_narrow ? 330 : 380) + 2 * UiSpacing.PanelSide);
@@ -542,7 +542,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         return columns;
     }
 
-    private static ScrollContainer Scrolled(string name, Control content)
+    internal static ScrollContainer Scrolled(string name, Control content)
     {
         var scroll = new ScrollContainer { Name = name, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
