@@ -366,12 +366,18 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
         OpenWindow = window;
         _scene?.Hover(null); // the window covers the building that was under the pointer
-        // As large as the main area allows, the painting showing around it; the tavern only as wide as its offers and sheet (ADR-512).
+        // As large as the main area allows, the painting showing around it; the tavern only as wide as its offers and sheet (ADR-512), the
+        // recruitment window as its creatures, card and picture (ADR-516).
         var room = _windowHost.Size - new Vector2(UiSpacing.ScreenEdge * 8, UiSpacing.ScreenEdge * 4);
         var size = room.Max(UiSizes.Size(1040, 560));
         var frame = new WindowFrame(Title(town, window), UiFrames.Accent(town.TownType))
         {
-            CustomMinimumSize = window == TownWindow.Tavern ? new Vector2(0, size.Y + UiSpacing.ScreenEdge * 2) : size, // a little taller, for the sheet
+            CustomMinimumSize = window switch
+            {
+                TownWindow.Tavern => new Vector2(0, size.Y + UiSpacing.ScreenEdge * 2), // a little taller, for the sheet
+                TownWindow.Recruitment => new Vector2(0, size.Y),
+                _ => size,
+            },
         };
         _window = frame;
         _window.CloseRequested += CloseWindow;
@@ -1220,6 +1226,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         }
 
         _hall = null;
+        _window.Side = null; // the recruitment window's creatures
         _window.Title = Title(town, window);
         switch (window)
         {

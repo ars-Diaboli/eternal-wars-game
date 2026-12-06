@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-516**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-517**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -542,3 +542,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [513](combat.md#adr-513-the-owners-combat-roles-shooters-throwers-melee-stacks-and-placeholder-creature-spells-owner-adr-042-adr-120-2026-12-06) | combat | The owner's combat roles: shooters, throwers, melee stacks and placeholder creature spells (owner, ADR-042, ADR-120, 2026-12-06) | implemented |
 | [514](combat.md#adr-514-a-creature-caster-with-several-spells-picks-one-for-each-cast-owner-adr-120-2026-12-06) | combat | A creature caster with several spells picks one for each cast (owner, ADR-120, 2026-12-06) | implemented |
 | [515](combat.md#adr-515-magic-channel-and-the-blinding-attack-the-familiars-and-the-unicorns-owner-adr-042-adr-177-2026-12-06) | combat | Magic channel and the blinding attack: the Familiars and the Unicorns (owner, ADR-042, ADR-177, 2026-12-06) | implemented |
+| [516](presentation.md#adr-516-the-recruitment-window-as-three-columns-the-towns-creatures-by-tier-the-picked-ones-card-with-recruit-and-recruit-all-and-its-portrait-large-on-its-factions-backdrop-owner-adr-296-2026-12-06) | presentation | The recruitment window as three columns: the town's creatures by tier, the picked one's card with Recruit and Recruit all, and its portrait large on its faction's backdrop (owner, ADR-296, 2026-12-06) | implemented |

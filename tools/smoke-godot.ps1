@@ -250,10 +250,11 @@ $scenarios = @(
     # dwelling selected shows what it needs; Escape twice leaves.
     @{ Name = 'game-town-build'; App = 'EternalWars.Game'; Frames = 90; Map = $townsMap
        Input = '3:key:Enter;12:key:T;20:key:B;26:wheel:down,3,120,500;30:click:@Brotherhood;40:press:Build;60:key:B;68:click:@Archer;80:key:Escape;84:key:Escape' },
-    # Recruiting (ADR-296): R, Recruit Footman with its destination, Max, Recruit; Recruit all shows its summary, Recruit; then the Pikeman's
-    # dwelling window from the bottom bar's quick recruitment row (its slot shows how many wait); Escape twice leaves.
-    @{ Name = 'game-town-recruit'; App = 'EternalWars.Game'; Frames = 92; Map = $townsMap
-       Input = '3:key:Enter;12:key:T;20:key:R;30:press:Recruit Footman;38:press:Max;44:press:Recruit;52:press:Recruit all;62:press:Recruit;70:key:Escape;74:press:Pikeman dwelling;84:key:Escape;88:key:Escape' },
+    # Recruiting (ADR-296, ADR-516): R, pick the Pikeman in the creature column and show the upgraded one (its Recruit greyed, the dwelling not
+    # upgraded), the Griffin (not built: faded, its card shown, Recruit greyed), back to the Footman, Recruit Footman with its destination, Max, Recruit; Recruit all shows its summary, Recruit; then the
+    # Pikeman's dwelling window from the bottom bar's quick recruitment row (its slot shows how many wait); Escape twice leaves.
+    @{ Name = 'game-town-recruit'; App = 'EternalWars.Game'; Frames = 104; Map = $townsMap
+       Input = '3:key:Enter;12:key:T;20:key:R;26:press:Pikeman;30:press:Upgraded;34:press:Griffin;38:press:Footman;42:press:Recruit Footman;50:press:Max;56:press:Recruit;64:press:Recruit all;74:press:Recruit;82:key:Escape;86:press:Pikeman dwelling;96:key:Escape;100:key:Escape' },
     # The other windows (ADR-296) in a town with them all: G the mage guild's shelves, V the tavern, M the marketplace (gold for ore, Trade),
     # S the blacksmith's cards, F the defences, C the caravan; Escape twice leaves.
     @{ Name = 'game-town-windows'; App = 'EternalWars.Game'; Frames = 100; Map = $caravanMap

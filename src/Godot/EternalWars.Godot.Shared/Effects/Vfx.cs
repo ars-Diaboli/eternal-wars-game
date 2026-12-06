@@ -6,12 +6,21 @@ namespace EternalWars.Godot.Shared.Effects;
 /// The game's particle effects (ADR-487), made in code from a soft round dot and a spark, no art files: dust under a walking hero, sparkles
 /// over things to pick up, smoke from a town's chimneys, a spell's burst in its element's colour, fireflies at dusk. Each is a
 /// <see cref="GpuParticles3D"/> placed by its caller; a one-shot effect frees itself when it has played. Their materials and meshes are made
-/// once and shared.
+/// once and shared. The adventure map's lasting effects (smoke, sparkles) are drawn under the fog of war, whatever their distance to the camera
+/// (<see cref="UnderFogPriority"/>), so a remembered town or pickup out of sight does not smoke or sparkle through it.
 /// </summary>
 public static class Vfx
 {
+    /// <summary>
+    /// The map effects' place among transparent things: before the fog (<see cref="Map.FogView"/>, at the default 0), which otherwise draws
+    /// under those nearer the camera than its own anchor.
+    /// </summary>
+    private const int UnderFogPriority = -1;
+
     private static StandardMaterial3D? _soft;
     private static StandardMaterial3D? _glowing;
+    private static StandardMaterial3D? _softUnderFog;
+    private static StandardMaterial3D? _glowingUnderFog;
     private static QuadMesh? _dot;
     private static QuadMesh? _spark;
 
@@ -64,7 +73,7 @@ public static class Vfx
             Name = "Sparkles",
             ProcessMaterial = process,
             DrawPass1 = Spark(),
-            MaterialOverride = Glowing(),
+            MaterialOverride = _glowingUnderFog ??= UnderFog(Glowing()),
             Amount = 4,
             Lifetime = 1.6f,
             Preprocess = 1.6f,
@@ -101,7 +110,7 @@ public static class Vfx
             Name = "Smoke",
             ProcessMaterial = process,
             DrawPass1 = Dot(),
-            MaterialOverride = Soft(),
+            MaterialOverride = _softUnderFog ??= UnderFog(Soft()),
             Amount = 10,
             Lifetime = 3.2f,
             Preprocess = 3.2f,
@@ -237,6 +246,14 @@ public static class Vfx
         };
         effect.Finished += effect.QueueFree;
         return effect;
+    }
+
+    /// <summary>A copy of <paramref name="material"/> drawn under the fog of war.</summary>
+    private static StandardMaterial3D UnderFog(StandardMaterial3D material)
+    {
+        var copy = (StandardMaterial3D)material.Duplicate();
+        copy.RenderPriority = UnderFogPriority;
+        return copy;
     }
 
     /// <summary>A soft round dot: smoke, dust and mist.</summary>

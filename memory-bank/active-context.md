@@ -9,6 +9,10 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The recruitment window in three columns (ADR-516, 2026-12-06): the nine lines in five tier rows sized to the frame's full-height
+  `WindowFrame.Side` (unbuilt faded, selectable), the picked one's `CreatureCard` (`portrait: false`, `tier: false`, `UpgradedChanged`)
+  with Recruit and Recruit all, its portrait at 512 px on `CreatureIcons.Backdrop`. Smoke `game-town-recruit`. The quick recruitment row
+  keeps its size after a recruit; map smoke and sparkles drawn under the fog of war.
 - The owner's combat roles (ADR-513, 2026-12-06): 44 creatures changed in `creatures.csv` from the owner's roles page: shot counts, new
   shooters (throwers with no Melee Penalty), Wight, Wraith and Ice Elemental melee, placeholder spells (Smite, Weakness, Firebolt, …; the
   list is in spells.md), the Seraph without mind immunity (five rules). Several spells per creature caster (ADR-514):

@@ -396,9 +396,13 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
     level, its cost with what is lacking, the requirements as ✓ / ✗ buttons that select them, what it gives, the refusal, Build and
     **Show in town** (the Hall closes and a ghost of that level stands on its plot until Escape or a click); a dwelling that would close
     others draws them crossed through, with the warning on the card.
-  - **Recruitment**: a creature card per line (unbuilt lines greyed), Recruit opening the count dialog with **Garrison** or the visiting
-    hero (preselected to where the creature fits), and Recruit all with its summary. A dwelling of the strip opens its own window: the
-    card, its building, recruiting base or upgraded, and building or upgrading the dwelling.
+  - **Recruitment**: three columns. On the left, over the window's whole height with the title beside it, the town's nine creatures in
+    five rows by tier, as large as the height lets them be, with how many wait; the unbuilt ones faded but selectable; one picked.
+    Beside them its creature card (Base / Upgraded, no portrait or tier) with **Recruit** for the creature shown (greyed while its
+    dwelling is not built, and for the upgraded one until it is upgraded) and Recruit all under it; on the right the shown creature's portrait at 512 px on its faction's backdrop. Recruit opens the
+    count dialog with **Garrison** or the visiting hero (preselected to where the creature fits); Recruit all shows its summary. The window
+    is as wide as its columns. A dwelling of the strip opens its own window: the card, its building, recruiting base or upgraded, and
+    building or upgrading the dwelling.
   - **Mage guild**: a shelf per level, dark with what it needs until built; the spell buildings' spells framed in their school's colour;
     the visiting hero's known spells marked, those learned on this visit marked apart, those it cannot learn greyed with the reason; the
     spell book is bought here. The war lodge shows the warcries by level.

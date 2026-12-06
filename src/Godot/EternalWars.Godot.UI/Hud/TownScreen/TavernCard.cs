@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
@@ -27,9 +28,6 @@ internal static class TavernCard
 {
     /// <summary>A portrait's side in the offers' grid.</summary>
     private const int PortraitSize = 128;
-
-    /// <summary>The hero card's width: narrower than the hero screen's, as it has no portrait (ADR-508).</summary>
-    private const int CardWidth = 280;
 
     /// <summary>A skill's icon in the card's skill rows.</summary>
     private const int SkillIconSize = 64;
@@ -122,14 +120,24 @@ internal static class TavernCard
         var hero = TavernRules.Prospect(state, player, town, offer); // as hiring brings it (ADR-500)
         // The hero screen's card beside the skills; under them the army, under it the artifacts (ADR-512). Every box keeps its size whatever the
         // hero has, so nothing moves from one hero to the next: the skills scroll up and down, the artifacts sideways.
-        var page = new VBoxContainer();
+        // The page in the middle of the sheet, so its padding is the same on both sides; the card's column takes what the army's width leaves
+        // beside the skills, so the skills' right edge is the army's last slot's (ADR-512).
+        var page = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         page.AddThemeConstantOverride("separation", UiSpacing.Gap);
         sheet.AddChild(page);
         var columns = new HBoxContainer();
-        columns.AddThemeConstantOverride("separation", UiSpacing.Section * 2);
+        columns.AddThemeConstantOverride("separation", UiSpacing.Section);
         page.AddChild(columns);
+        var skillScroll = new ScrollContainer
+        {
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
+        };
+        var scrollBar = skillScroll.GetVScrollBar().GetCombinedMinimumSize().X;
+        const float armyWidth = Army.SlotCount * Tile72 + (Army.SlotCount - 1) * UiSpacing.Cell; // ArmyBar.SlotSize slots, a cell apart
+        const float skillsWidth = 3 * Tile72 + 2 * UiSpacing.Cell;
         var box = Column(columns);
-        box.CustomMinimumSize = UiSizes.Width(CardWidth);
+        box.CustomMinimumSize = new Vector2(armyWidth - UiSpacing.Section - skillsWidth - scrollBar, 0);
         box.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
 
         var card = new HeroPortraitCard(prospect: true); // no portrait: the offers show it (ADR-508)
@@ -146,14 +154,10 @@ internal static class TavernCard
         // SkillRows rows show, more scroll.
         box = Section(columns, "Skills");
         box.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        var skillScroll = new ScrollContainer
-        {
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
-        };
-        skillScroll.CustomMinimumSize = UiSizes.Size(3 * Tile72 + 2 * UiSpacing.Cell, SkillRows * Tile72 + (SkillRows - 1) * UiSpacing.Cell)
-                                        + new Vector2(skillScroll.GetVScrollBar().GetCombinedMinimumSize().X, 0);
-        var skills = new GridContainer { Columns = 3, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        // The bar's room on the left of the tiles, which stand at the right edge while nothing scrolls.
+        skillScroll.CustomMinimumSize = new Vector2(skillsWidth + scrollBar, SkillRows * Tile72 + (SkillRows - 1) * UiSpacing.Cell);
+        var skillsRow = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.End };
+        var skills = new GridContainer { Columns = 3 };
         skills.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
         skills.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         foreach (var row in HeroSkillTable.Of(hero))
@@ -164,7 +168,8 @@ internal static class TavernCard
             }
         }
 
-        skillScroll.AddChild(skills); // no spells section: the card shows the starting spell beside the specialty (ADR-508)
+        skillsRow.AddChild(skills);
+        skillScroll.AddChild(skillsRow); // no spells section: the card shows the starting spell beside the specialty (ADR-508)
         box.AddChild(skillScroll);
 
         // The army as the town's rows show one, under the card and the skills.

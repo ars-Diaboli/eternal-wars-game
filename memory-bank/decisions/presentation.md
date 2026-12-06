@@ -188,6 +188,7 @@
 | [506](#adr-506-a-short-tooltip-shows-only-on-the-status-bar-whose-line-is-always-one-line-owner-adr-309-2026-12-06) | A short tooltip shows only on the status bar, whose line is always one line (owner, ADR-309, 2026-12-06) | implemented |
 | [508](#adr-508-the-taverns-card-has-no-portrait-no-morale-luck-or-scouting-and-no-bars-experience-mana-and-movement-as-stats-the-tiles-under-them-owner-adr-500-2026-12-06) | The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06) | implemented |
 | [512](#adr-512-the-taverns-sheet-keeps-its-boxes-in-place-the-skills-beside-the-card-scrolling-up-and-down-under-them-the-army-under-it-the-artifacts-as-large-as-the-skills-scrolling-sideways-the-window-as-wide-as-its-content-owner-adr-508-2026-12-06) | The tavern's sheet keeps its boxes in place: the skills beside the card scrolling up and down, under them the army, under it the artifacts as large as the skills scrolling sideways; the window as wide as its content (owner, ADR-508, 2026-12-06) | implemented |
+| [516](#adr-516-the-recruitment-window-as-three-columns-the-towns-creatures-by-tier-the-picked-ones-card-with-recruit-and-recruit-all-and-its-portrait-large-on-its-factions-backdrop-owner-adr-296-2026-12-06) | The recruitment window as three columns: the town's creatures by tier, the picked one's card with Recruit and Recruit all, and its portrait large on its faction's backdrop (owner, ADR-296, 2026-12-06) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3159,3 +3160,27 @@ the groups do not fit; nothing moving when the content changes (one skill group 
   taller than they are.
 - Smoke `game-tavern-book`: Ivo Varro's sheet, his book from the spell book's tile, then Neriah's (two skill groups) with every box
   where Ivo's was.
+
+### ADR-516: The recruitment window as three columns: the town's creatures by tier, the picked one's card with Recruit and Recruit all, and its portrait large on its faction's backdrop (owner, ADR-296, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-296's recruitment window (a creature card per line, unbuilt lines greyed). The owner's
+sketch over the window: on the far left a column of creature icons, up to seven, those whose dwellings are built; to its right a column
+with the picked creature's stats and the buttons (Recruit, Recruit all); beside that the creature's full-size picture, 512 × 512. Then,
+over a screenshot: the creatures' column over the window's whole height with the title beside it; no tier line and no gold. Then: all
+nine creatures in five rows by tier, the unbuilt ones faded but selectable, the icons as large as the window's height lets them be.
+
+- **Creatures**: a column on the window's left over its whole height (`WindowFrame.Side`), a divider beside it, the title and its rule
+  beside the column; in it the town's nine lines, a row per tier (two a row for tiers 1 to 4, the tier-5 line alone), each cell the
+  line's creature (the upgraded one's face once its dwelling is upgraded) with how many wait in the corner. The cells are square and as
+  large as five rows fill the column's height, so the column's width follows the window's height. A line whose dwelling is not built is
+  faded, without a count, and can still be picked to read its card. One is picked (the first built line when the window opens), its rim
+  in the player's colour; the pick stays while the window rebuilds.
+- **Card**: the picked line's `CreatureCard` without its own portrait or tier line (the column is in tier order): the name, Base / Upgraded (the upgraded one first once the
+  dwelling is upgraded), the numbers, the abilities, waiting and growth, the cost of one. Under it, at the column's foot, **Recruit
+  <creature>** for the creature the card shows (greyed while the dwelling is not built, and for the upgraded one until it is upgraded,
+  the tooltip saying which) and
+  **Recruit all**; the gold is on the resource bar.
+- **Picture**: the shown creature's portrait at 512 px (the size it is painted at) over its faction's backdrop
+  (`creature_backdrop_<town>.png`, `neutral` for neutrals); it follows Base / Upgraded.
+- **Window**: as wide as its three columns (as the tavern, ADR-512), as tall as the other windows.
+- Smoke `game-town-recruit`: pick the Pikeman, show the upgraded one (Recruit greyed), the unbuilt Griffin, back to the Footman, then recruit and Recruit all
+  as before.

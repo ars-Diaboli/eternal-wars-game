@@ -13,7 +13,8 @@ namespace EternalWars.Godot.UI.Widgets;
 /// <summary>
 /// A creature line as a card (ADR-294): the portrait, the name with a base / upgraded toggle (when the line has an upgrade), the numbers with
 /// their icons, the abilities as badges whose tooltips say what they do, and, in a town, the creatures waiting, the growth a week and the cost of
-/// one (<see cref="CostLabel"/>, the lack marked). The toggle only changes what the card shows; recruiting is the window's.
+/// one (<see cref="CostLabel"/>, the lack marked). The toggle only changes what the card shows; recruiting is the window's. Without its portrait
+/// it stands beside the creature's large picture (the recruitment window, ADR-516), which follows the toggle through <see cref="UpgradedChanged"/>.
 /// </summary>
 public partial class CreatureCard : PanelContainer
 {
@@ -26,20 +27,29 @@ public partial class CreatureCard : PanelContainer
     private readonly CreatureDefinition _line;
     private readonly Town? _town;
     private readonly ResourceSet? _treasury;
+    private readonly bool _portrait;
+    private readonly bool _tier;
     private readonly VBoxContainer _body = new();
 
     /// <param name="state">The game, for the creature table and the town's rules.</param>
     /// <param name="line">The line's base creature.</param>
     /// <param name="town">The town the card is in (waiting, growth, cost after the governor), or null for a neutral card.</param>
     /// <param name="treasury">The player's resources, to mark what the cost lacks.</param>
-    public CreatureCard(GameState state, CreatureDefinition line, Town? town = null, ResourceSet? treasury = null)
+    /// <param name="upgraded">Whether the card first shows the upgraded creature.</param>
+    /// <param name="portrait">Whether the card shows the portrait beside the name; not when a larger picture stands beside the card.</param>
+    /// <param name="tier">Whether the card shows the tier under the name; not when the lines are listed in tier order beside it.</param>
+    public CreatureCard(GameState state, CreatureDefinition line, Town? town = null, ResourceSet? treasury = null, bool upgraded = false, bool portrait = true,
+        bool tier = true)
     {
-        (_state, _line, _town, _treasury) = (state, line, town, treasury);
+        (_state, _line, _town, _treasury, _portrait, _tier) = (state, line, town, treasury, portrait, tier);
         ThemeTypeVariation = UiTheme.TilePanel;
         CustomMinimumSize = new Vector2(Width, 0);
         AddChild(_body);
-        ShowCreature(upgraded: false);
+        ShowCreature(upgraded);
     }
+
+    /// <summary>Raised when the toggle switches between the base and the upgraded creature, with whether it shows the upgraded one now.</summary>
+    public event Action<bool>? UpgradedChanged;
 
     /// <summary>Whether the card shows the upgraded creature.</summary>
     public bool Upgraded { get; private set; }
@@ -54,24 +64,31 @@ public partial class CreatureCard : PanelContainer
         var creature = Shown;
 
         var top = new HBoxContainer();
-        var portrait = new TextureRect
+        if (_portrait)
         {
-            Texture = CreatureIcons.Get(creature.Id.Value, PortraitSize),
-            CustomMinimumSize = new Vector2(PortraitSize, PortraitSize),
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-        };
-        top.AddChild(portrait);
+            top.AddChild(new TextureRect
+            {
+                Texture = CreatureIcons.Get(creature.Id.Value, PortraitSize),
+                CustomMinimumSize = new Vector2(PortraitSize, PortraitSize),
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            });
+        }
+
         var title = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         title.AddChild(new Label { Text = creature.Name, ThemeTypeVariation = UiTheme.HeadingLabel, AutowrapMode = TextServer.AutowrapMode.WordSmart });
-        title.AddChild(new Label { Text = $"Tier {N(creature.Tier)}", ThemeTypeVariation = UiTheme.QuietLabel });
+        if (_tier)
+        {
+            title.AddChild(new Label { Text = $"Tier {N(creature.Tier)}", ThemeTypeVariation = UiTheme.QuietLabel });
+        }
+
         if (_line.UpgradesTo is not null)
         {
             var toggle = new HBoxContainer();
             var basic = new Button { Text = "Base", ToggleMode = true, ButtonPressed = !Upgraded, TooltipText = _line.Name };
             var upgradedButton = new Button { Text = "Upgraded", ToggleMode = true, ButtonPressed = Upgraded, TooltipText = _state.Creatures.Get(_line.UpgradesTo.Value).Name };
-            basic.Pressed += () => ShowCreature(false);
-            upgradedButton.Pressed += () => ShowCreature(true);
+            basic.Pressed += () => Toggle(false);
+            upgradedButton.Pressed += () => Toggle(true);
             toggle.AddChild(basic);
             toggle.AddChild(upgradedButton);
             title.AddChild(toggle);
@@ -122,6 +139,12 @@ public partial class CreatureCard : PanelContainer
         {
             _body.AddChild(new CostLabel(creature.Cost, _treasury, " each"));
         }
+    }
+
+    private void Toggle(bool upgraded)
+    {
+        ShowCreature(upgraded);
+        UpgradedChanged?.Invoke(Upgraded);
     }
 
     /// <summary>The number after its icon (ADR-435), its name as the tooltip; the name in words while the icon's file is missing.</summary>
