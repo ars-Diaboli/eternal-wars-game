@@ -406,9 +406,11 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
     their names, two to a row, the picked one rimmed in the player's colour, and Hire for it under them; beside them the picked hero's
     sheet (ADR-500), the hero as Hire brings it: the hero screen's card without the portrait, narrow (ADR-508; the crest, naming the
     faction, beside the name in gold, level and class; the four stats, under them experience, mana and movement as icons over their
-    numbers, then the preferred creature, specialty and starting spell tiles); beside it its skills as the hero screen's tiles and its
-    artifacts (the spell book, which a click opens as the hero screen's book over the town screen, only to read, and the war machine it
-    comes with; a returning hero's own), and under those its army as the town's army rows show one, only to look at (ADR-505). The Tavern's quick button names the next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
+    numbers, then the preferred creature, specialty and starting spell tiles); beside it its skills as the hero screen's tiles in a box
+    three groups tall that scrolls beyond them; under both its army as the town's army rows show one, only to look at (ADR-505), and under
+    that its artifacts as large as the skills in one row that scrolls sideways (ADR-512: the spell book, which a click opens as the hero
+    screen's book over the town screen, only to read, and the war machine it comes with; a returning hero's own). Every box keeps its
+    place from hero to hero; the window is as wide as the offers and the sheet. The Tavern's quick button names the next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
     Max and Trade; the Resource Silo's income; sending to an ally when the player has one. **Blacksmith**: a card per machine with its
     stats, price and Buy, greyed with the reason without a visiting hero. **Fort**: the walls, keep, towers, gate and moat of its level,
     the next level's gain, the garrison's strength and the siege bonus of the town's buildings. **Caravan**: the dwellings in reach, the

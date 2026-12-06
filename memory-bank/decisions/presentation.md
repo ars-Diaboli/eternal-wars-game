@@ -187,6 +187,7 @@
 | [505](#adr-505-the-exchange-screens-armies-share-a-row-under-the-sides-with-the-action-strip-between-them-the-taverns-army-is-a-read-only-army-row-owner-adr-500-adr-503-2026-12-06) | The exchange screen's armies share a row under the sides with the action strip between them; the tavern's army is a read-only army row (owner, ADR-500, ADR-503, 2026-12-06) | implemented |
 | [506](#adr-506-a-short-tooltip-shows-only-on-the-status-bar-whose-line-is-always-one-line-owner-adr-309-2026-12-06) | A short tooltip shows only on the status bar, whose line is always one line (owner, ADR-309, 2026-12-06) | implemented |
 | [508](#adr-508-the-taverns-card-has-no-portrait-no-morale-luck-or-scouting-and-no-bars-experience-mana-and-movement-as-stats-the-tiles-under-them-owner-adr-500-2026-12-06) | The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06) | implemented |
+| [512](#adr-512-the-taverns-sheet-keeps-its-boxes-in-place-the-skills-beside-the-card-scrolling-up-and-down-under-them-the-army-under-it-the-artifacts-as-large-as-the-skills-scrolling-sideways-the-window-as-wide-as-its-content-owner-adr-508-2026-12-06) | The tavern's sheet keeps its boxes in place: the skills beside the card scrolling up and down, under them the army, under it the artifacts as large as the skills scrolling sideways; the window as wide as its content (owner, ADR-508, 2026-12-06) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3140,3 +3141,21 @@ specialty below the stats.
 - **Spell book**: a click on the Artifacts' spell-book tile opens the hero screen's book (`HeroSpellBook`, `SpellBookView`) over the
   town screen on the hero as hiring brings it; a cast says to hire the hero first. Escape, the seal or a click beside it closes it,
   Escape before the window. Smoke `game-tavern-book` (Ivo Varro's card, his book, the two Escapes).
+
+### ADR-512: The tavern's sheet keeps its boxes in place: the skills beside the card scrolling up and down, under them the army, under it the artifacts as large as the skills scrolling sideways; the window as wide as its content (owner, ADR-508, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-500's three columns and ADR-505's army under the right-hand columns. The owner's notes,
+over three screenshots of the tavern: the army at the sheet's foot under the card; the artifact and unit icons the size of the skill
+icons; drop the empty space, the window narrower; the artifacts under the army, scrolling sideways from seven; the skills scrolling when
+the groups do not fit; nothing moving when the content changes (one skill group or two).
+
+- **Layout**: the card (ADR-508) and beside it Skills; under both, from the sheet's left edge, the Army row, under it the Artifacts row.
+- **Fixed boxes**: Skills is three groups' rows tall (72 px tiles) and scrolls up and down beyond that; Artifacts is one row as wide as
+  the army's, tall enough for its scroll bar, and scrolls sideways when the tiles do not fit (seven and more). A returning hero's line
+  ("◆ Returns at level …") stands under Hire. So every hero's sheet has the same boxes in the same places.
+- **Sizes**: the artifact tiles (spell book, war machines, a returning hero's artifacts) are 64 px icons in 72 px tiles, as the skills';
+  the army's slots were already 72 px (`ArmyBar.SlotSize`), the creatures drawn whole within them. The card's rows and each heading over
+  its row sit closer, so the sheet fits the window at 1600 × 900.
+- **Window**: the tavern is as wide as its offers and sheet (the other town windows stay as large as the main area allows), a little
+  taller than they are.
+- Smoke `game-tavern-book`: Ivo Varro's sheet, his book from the spell book's tile, then Neriah's (two skill groups) with every box
+  where Ivo's was.

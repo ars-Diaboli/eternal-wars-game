@@ -25,6 +25,8 @@ Detail: [roadmap.md](roadmap.md).
   and movement as stats and the tiles under them with the starting spell; no Spells section; the spell-book tile opens the book (ADR-508,
   `HeroPortraitCard(prospect: true)`, smoke `game-tavern-book`). Attunement-specialist mages start with own magic and attunement
   (ADR-510); every spell-book mage starts with one spell, the roster's `spell` column for those without a spell specialty (ADR-511).
+  The sheet's boxes fixed: the skills beside the card scrolling, the army under them, the artifacts (as large) under it scrolling
+  sideways; the window as wide as its content (ADR-512).
 - Relics' and sets' descriptions in their pieces' tooltips and information (ADR-501, 2026-12-06): `InfoSheets.ArtifactWhole`; under the doll
   only Join and Take apart. Smoke `game-hero-screen`.
 - Starter armies of equal worth (ADR-499, 2026-12-06): `TavernRules.StarterArmy` (2000 fight value: the preferred creature for half, the

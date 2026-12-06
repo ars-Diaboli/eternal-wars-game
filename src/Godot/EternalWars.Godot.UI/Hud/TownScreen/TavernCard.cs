@@ -20,7 +20,8 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// The tavern window's offers (ADR-060, ADR-081, ADR-296, ADR-481): the heroes for hire as large portraits, one picked, with Hire for the picked
 /// hero under them, and beside them its sheet (ADR-500), the hero as hiring brings it (<see cref="TavernRules.Prospect"/>): the hero screen's
 /// card without the portrait (ADR-508: the crest, name, level and class; the stats, then experience, mana and movement as stats, then the
-/// preferred creature, specialty and starting spell), its skills by whole groups as there, then its artifacts (the spell book and war machine with it), and under those its army as the town's rows show one.
+/// preferred creature, specialty and starting spell), beside it its skills by whole groups as there over its artifacts (the spell book and war
+/// machine with it), and under the card its army as the town's rows show one.
 /// </summary>
 internal static class TavernCard
 {
@@ -34,7 +35,13 @@ internal static class TavernCard
     private const int SkillIconSize = 64;
 
     /// <summary>An artifact's or machine's icon.</summary>
-    private const int TileIconSize = 48;
+    private const int TileIconSize = SkillIconSize; // the artifacts as large as the skills (ADR-512)
+
+    /// <summary>A skill's or artifact's tile: its icon in the slot frame.</summary>
+    private const int Tile72 = SkillIconSize + 8;
+
+    /// <summary>The skill rows the sheet shows before they scroll (ADR-512): three groups, as tall as the card beside them.</summary>
+    private const int SkillRows = 3;
 
     /// <summary>A text line's width in the sheet's columns.</summary>
     private const int TextWidth = 240;
@@ -113,13 +120,17 @@ internal static class TavernCard
         var player = state.CurrentPlayer.Id;
         var returning = TavernRules.Returning(state, player, offer.Id);
         var hero = TavernRules.Prospect(state, player, town, offer); // as hiring brings it (ADR-500)
-        // Three columns, so the sheet fits the window without scrolling: the hero screen's card; what the hero knows; what it carries and leads.
+        // The hero screen's card beside the skills; under them the army, under it the artifacts (ADR-512). Every box keeps its size whatever the
+        // hero has, so nothing moves from one hero to the next: the skills scroll up and down, the artifacts sideways.
+        var page = new VBoxContainer();
+        page.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        sheet.AddChild(page);
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Section * 2);
-        sheet.AddChild(columns);
+        page.AddChild(columns);
         var box = Column(columns);
         box.CustomMinimumSize = UiSizes.Width(CardWidth);
-        box.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin; // only as wide as the card, the rest of the sheet takes the spare room
+        box.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
 
         var card = new HeroPortraitCard(prospect: true); // no portrait: the offers show it (ADR-508)
         card.Header!.AddChild(Identity(offer, hero));
@@ -127,19 +138,21 @@ internal static class TavernCard
         box.AddChild(card);
         if (returning is not null)
         {
-            box.AddChild(Text($"◆ Returns at level {returning.Level} with what it kept: skills, spells, artifacts and army", Returns));
+            // Under Hire, so the sheet keeps its height.
+            hiring.AddChild(Text($"◆ Returns at level {returning.Level} with what it kept: skills, spells, artifacts and army", Returns));
         }
 
-        // Right of the card: what the hero knows beside what it carries, and at the foot its army as the town's rows show one.
-        var rest = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        rest.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        columns.AddChild(rest);
-        var upper = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-        upper.AddThemeConstantOverride("separation", UiSpacing.Section * 2);
-        rest.AddChild(upper);
-        box = Column(upper);
-        box.AddChild(Heading("Skills"));
-        // The secondary skills as on the hero screen: each group the hero has as a row of its three skills, the ones not learned dimmed.
+        // Right of the card: the skills, as on the hero screen each group the hero has as a row of its three skills, the ones not learned dimmed;
+        // SkillRows rows show, more scroll.
+        box = Section(columns, "Skills");
+        box.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        var skillScroll = new ScrollContainer
+        {
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
+        };
+        skillScroll.CustomMinimumSize = UiSizes.Size(3 * Tile72 + 2 * UiSpacing.Cell, SkillRows * Tile72 + (SkillRows - 1) * UiSpacing.Cell)
+                                        + new Vector2(skillScroll.GetVScrollBar().GetCombinedMinimumSize().X, 0);
         var skills = new GridContainer { Columns = 3, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
         skills.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
         skills.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
@@ -151,11 +164,25 @@ internal static class TavernCard
             }
         }
 
-        box.AddChild(skills); // no spells section: the card shows the starting spell beside the specialty (ADR-508)
+        skillScroll.AddChild(skills); // no spells section: the card shows the starting spell beside the specialty (ADR-508)
+        box.AddChild(skillScroll);
 
-        box = Column(upper);
-        box.AddChild(Heading("Artifacts"));
-        var gear = Tiles();
+        // The army as the town's rows show one, under the card and the skills.
+        Section(page, "Army").AddChild(ArmyRow(session, hero));
+
+        // The artifacts in one row as wide as the army's, scrolling sideways when they do not fit; the row's height keeps room for the bar.
+        var artifacts = Section(page, "Artifacts");
+        var gearScroll = new ScrollContainer
+        {
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Auto,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            SizeFlagsHorizontal = Control.SizeFlags.Fill,
+        };
+        gearScroll.CustomMinimumSize = UiSizes.Height(Tile72) + new Vector2(0, gearScroll.GetHScrollBar().GetCombinedMinimumSize().Y);
+        var gear = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
+        gear.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        gearScroll.AddChild(gear);
+        artifacts.AddChild(gearScroll);
         if (hero.HasSpellBook)
         {
             // A click opens the book as the hero screen's does (ADR-508).
@@ -185,10 +212,10 @@ internal static class TavernCard
                 .WithInfo(detailed => InfoSheets.Artifact(session.State, id, detailed)));
         }
 
-        box.AddChild(gear.GetChildCount() > 0 ? gear : Text("None."));
-
-        rest.AddChild(Heading("Army"));
-        rest.AddChild(ArmyRow(session, hero));
+        if (gear.GetChildCount() == 0)
+        {
+            gear.AddChild(Text("None."));
+        }
 
         var refusal = TavernRules.CheckHire(state, town, offer.Id);
         var hire = new Button
@@ -262,15 +289,6 @@ internal static class TavernCard
         return identity;
     }
 
-    /// <summary>A wrapping row of tiles.</summary>
-    private static HFlowContainer Tiles()
-    {
-        var tiles = new HFlowContainer { CustomMinimumSize = UiSizes.Width(3 * (SkillIconSize + 8) + 2 * UiSpacing.Cell) };
-        tiles.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
-        tiles.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
-        return tiles;
-    }
-
     /// <summary>An artifact's or machine's tile as the hero screen frames them: the icon (its initials until drawn), the name in the tooltip.</summary>
     private static PanelContainer Tile(Texture2D? icon, string name, string tooltip)
     {
@@ -293,6 +311,16 @@ internal static class TavernCard
         column.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(column);
         return column;
+    }
+
+    /// <summary>A heading tight over what it heads, in <paramref name="parent"/>; the box to put that in.</summary>
+    private static VBoxContainer Section(BoxContainer parent, string heading)
+    {
+        var section = new VBoxContainer();
+        section.AddThemeConstantOverride("separation", 2);
+        section.AddChild(Heading(heading));
+        parent.AddChild(section);
+        return section;
     }
 
     private static Label Heading(string text) => new() { Text = text, ThemeTypeVariation = UiTheme.QuietLabel };

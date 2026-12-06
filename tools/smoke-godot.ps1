@@ -285,10 +285,10 @@ $scenarios = @(
     # (ADR-465).
     @{ Name = 'game-hire-hero'; App = 'EternalWars.Game'; Frames = 44; Map = $heroScreenMap; Seed = 405099357
        Input = '3:key:Enter;10:key:T;18:key:V;24:press:Hire;30:key:Escape;34:key:Escape' },
-    # The tavern's sheet (ADR-508): Ivo Varro's card with Shield of Faith beside the specialty; a click on the spell book's tile opens his book,
-    # Escape closes the book, then the window, then the town.
-    @{ Name = 'game-tavern-book'; App = 'EternalWars.Game'; Frames = 46; Map = $heroScreenMap; Seed = 3
-       Input = '3:key:Enter;10:key:T;18:key:V;26:click:1155,236;36:key:Escape;40:key:Escape;44:key:Escape' },
+    # The tavern's sheet (ADR-508, ADR-512): Ivo Varro's card with Shield of Faith beside the specialty; a click on the spell book's tile opens
+    # his book, Escape closes it; Neriah's sheet (two skill groups) keeps every box where Ivo's was; Escape closes the window, then the town.
+    @{ Name = 'game-tavern-book'; App = 'EternalWars.Game'; Frames = 54; Map = $heroScreenMap; Seed = 3
+       Input = '3:key:Enter;10:key:T;18:key:V;26:click:720,612;36:key:Escape;40:click:@Neriah;48:key:Escape;52:key:Escape' },
     # Two own heroes meet by mouse (ADR-465): with Orrin selected a click on Valeska shows the route to her, the second click walks there and
     # the exchange screen opens; Escape ends it.
     @{ Name = 'game-meet-by-click'; App = 'EternalWars.Game'; Frames = 30; Map = $exchangeMap

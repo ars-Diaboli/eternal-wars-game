@@ -366,9 +366,13 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
         OpenWindow = window;
         _scene?.Hover(null); // the window covers the building that was under the pointer
-        // As large as the main area allows, the painting showing around it.
+        // As large as the main area allows, the painting showing around it; the tavern only as wide as its offers and sheet (ADR-512).
         var room = _windowHost.Size - new Vector2(UiSpacing.ScreenEdge * 8, UiSpacing.ScreenEdge * 4);
-        var frame = new WindowFrame(Title(town, window), UiFrames.Accent(town.TownType)) { CustomMinimumSize = room.Max(UiSizes.Size(1040, 560)) };
+        var size = room.Max(UiSizes.Size(1040, 560));
+        var frame = new WindowFrame(Title(town, window), UiFrames.Accent(town.TownType))
+        {
+            CustomMinimumSize = window == TownWindow.Tavern ? new Vector2(0, size.Y + UiSpacing.ScreenEdge * 2) : size, // a little taller, for the sheet
+        };
         _window = frame;
         _window.CloseRequested += CloseWindow;
         _windowScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };

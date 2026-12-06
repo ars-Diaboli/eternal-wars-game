@@ -85,7 +85,9 @@ public partial class HeroPortraitCard : BoxContainer
 
         if (prospect)
         {
-            // The header, the stats, the gauges as stats, then the preferred creature and specialty; no portrait, bars or level-ups.
+            // The header, the stats, the gauges as stats, then the preferred creature and specialty; no portrait, bars or level-ups. Close
+            // together, so the tavern's sheet fits its window (ADR-512).
+            AddThemeConstantOverride("separation", UiSpacing.Cell);
             AddChild(Header);
             AddChild(_stats);
             AddChild(_spirits);
