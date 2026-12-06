@@ -87,7 +87,7 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
 }
 
 /// <summary>
-/// A skill's level over its tile (ADR-502): the spell book's rank badge with the level's numeral (I … IV) at the tile's lower right corner, the
+/// A skill's level over its tile (ADR-502): the spell book's rank badge with the level's numeral (I … IV) inside the tile's lower right corner, the
 /// numeral warm when an artifact adds to the level, as the spell book shows a spell's rank.
 /// </summary>
 internal sealed partial class SkillLevelBadge : Control
@@ -104,7 +104,9 @@ internal sealed partial class SkillLevelBadge : Control
         MouseFilter = MouseFilterEnum.Ignore;
     }
 
+    // Wholly inside the tile (its art reaches 22/17 of the radius from the centre; the tile's 4 px frame takes 2 of it), so the next tile in the
+    // row, drawn after it, does not cover its right half.
     public override void _Draw() =>
-        SpellCell.DrawRankBadge(this, Size - new Vector2(_radius * 0.35f, _radius * 0.35f), _level, disabled: false,
+        SpellCell.DrawRankBadge(this, Size - (Vector2.One * ((_radius * 22 / 17) - 2)), _level, disabled: false,
             _raised ? UiTheme.TextCaution : SpellBookArt.Gold.Lightened(_level >= 3 ? 0.25f : 0f), _radius);
 }
