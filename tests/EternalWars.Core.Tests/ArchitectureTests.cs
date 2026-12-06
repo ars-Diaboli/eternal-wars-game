@@ -60,7 +60,7 @@ public class ArchitectureTests
     }
 
     /// <summary>
-    /// The files that switch on a map object's kind (ADR-469): the editor's browser catalog, the map's colours and placeholder shapes, the generator's
+    /// The files that switch on a map object's kind (ADR-469): the editor's browser catalog, the map's colours, placeholder models and their looks (ADR-492), the generator's
     /// density count and the editor's layers, each a table with an arm for every kind. A kind's behaviour belongs in its object class or in a
     /// table registered by kind (the AI's valuers, the visit rules), not in a new <c>switch</c>; a file that needs one joins this list with an ADR.
     /// </summary>
@@ -70,6 +70,7 @@ public class ArchitectureTests
         "Core/EternalWars.Core.Domain/Editing/MapLayers.cs",
         "Core/EternalWars.Core.Generation/MapDensity.cs",
         "Godot/EternalWars.Godot.Shared/Map/Palette.cs",
+        "Godot/EternalWars.Godot.Shared/Map/PlaceholderLooks.cs",
         "Godot/EternalWars.Godot.Shared/Map/PlaceholderModel.cs",
     ];
 

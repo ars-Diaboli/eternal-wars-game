@@ -115,6 +115,7 @@ public sealed partial class AdventureAi
 
         var player = _state.CurrentPlayer.Id;
         _ai.Claimed.Clear();
+        _ai.TownReserves.Clear();
         _doorChecks.Clear();
         _threats.BeginTurn();
         _towns.Gathering = false;
@@ -130,7 +131,7 @@ public sealed partial class AdventureAi
 
         _towns.LeaveGarrisons(player);
         _towns.ManageTowns(player);
-        _ai.Main = _state.HeroesOf(player).OrderByDescending(h => _ai.ArmyPower(h.Army)).ThenBy(h => h.Id.Value).FirstOrDefault()?.Id;
+        _ai.Main = MainHero(player);
 
         // A tournament's last day (ADR-366) begins with the army taken from the towns the hero reaches today, while it still has the movement.
         if (_ai.Preparing && _state.Rules.Tournament && !GatherForBattle(player))
@@ -251,17 +252,14 @@ public sealed partial class AdventureAi
                 _towns.Consolidate(player, town);
             }
 
-            if (_threats.Defending(hero))
+            // A hero holding its town against an enemy leaves it only to beat an enemy hero it reaches today (ADR-475).
+            var defending = _threats.Defending(hero);
+            if (hero.MovementPoints <= 0 || (defending && _values.Sortie(hero, failed) is null))
             {
                 return true;
             }
 
-            if (hero.MovementPoints <= 0)
-            {
-                return true;
-            }
-
-            if (PortalHome(player, hero))
+            if (!defending && PortalHome(player, hero))
             {
                 continue;
             }
@@ -272,7 +270,7 @@ public sealed partial class AdventureAi
                 return true;
             }
 
-            var target = _values.ChooseTarget(hero, failed);
+            var target = defending ? _values.Sortie(hero, failed) : _values.ChooseTarget(hero, failed);
             if (target is null)
             {
                 return true;
@@ -297,9 +295,26 @@ public sealed partial class AdventureAi
 
     /// <summary>
     /// For tuning (<c>EW_SIM_EXPLAIN</c> with <c>sim game</c>): the hero's best candidate targets as <see cref="TargetValuer.ChooseTarget"/> sees them, with their value, the
-    /// opponent's power, whether the simulated fight is safe and the route's cost; then the exploring tile. Changes nothing.
+    /// opponent's power, whether the simulated fight is safe and the route's cost; then the exploring tile. The hero's player's main hero is the
+    /// one its turn would pick (<see cref="PlayTurn"/>). Changes nothing.
     /// </summary>
-    public IReadOnlyList<string> Explain(HeroId id, int count = 12) => _values.Explain(id, count);
+    public IReadOnlyList<string> Explain(HeroId id, int count = 12)
+    {
+        var main = _ai.Main;
+        _ai.Main = MainHero(_state.GetHero(id).Owner);
+        try
+        {
+            return _values.Explain(id, count);
+        }
+        finally
+        {
+            _ai.Main = main;
+        }
+    }
+
+    /// <summary>The player's main hero for a turn: the strongest army, the lowest id of equals.</summary>
+    private HeroId? MainHero(PlayerId player) =>
+        _state.HeroesOf(player).OrderByDescending(h => _ai.ArmyPower(h.Army)).ThenBy(h => h.Id.Value).FirstOrDefault()?.Id;
 
     /// <summary>A hero standing on a map dwelling buys what it can afford (keeping <see cref="AiWeights.KeptGoldPart"/> of the gold back) into its army (ADR-054).</summary>
     private void RecruitHere(PlayerId player, Hero hero)

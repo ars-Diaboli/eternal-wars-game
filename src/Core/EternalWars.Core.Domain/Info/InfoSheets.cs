@@ -40,9 +40,9 @@ public static partial class InfoSheets
         }
 
         lines.AddRange(CreatureStats(c, state.Spells));
-        if (c.WeeklyGrowth > 0 || !c.Cost.IsEmpty)
+        if (c.Grows || !c.Cost.IsEmpty)
         {
-            lines.Add($"Cost {Cost(c.Cost)}   Growth {N(c.WeeklyGrowth)} a week");
+            lines.Add($"Cost {Cost(c.Cost)}   Growth {c.GrowthText} a week");
         }
 
         if (c.UpgradesTo is { } up && state.Creatures.TryGet(up, out var upgraded))
@@ -124,6 +124,8 @@ public static partial class InfoSheets
         CapabilityKind.Flying => "Flies over everything in its way.",
         CapabilityKind.Teleporting => "Teleports to any free spot within its speed.",
         CapabilityKind.ManaThief => $"Mana thief: each of its attacks takes {N(capability.Value)} mana from the enemy hero, for its own hero.",
+        CapabilityKind.MagicChannel => $"Magic channel: its hero regains {N(capability.Value)} % of the mana the enemy hero spends on spells.",
+        CapabilityKind.BlindOnHit => $"Blinding attack: {N(capability.Value)} % chance to blind the target of each of its attacks.",
         CapabilityKind.DoubleStrike => "Strikes twice.",
         CapabilityKind.ShootsTwice => "Shoots twice.",
         CapabilityKind.NoEnemyRetaliation => "No retaliation against its attacks.",
@@ -355,7 +357,7 @@ public static partial class InfoSheets
     }
 
     /// <summary>An artifact: its tier and slot, what it gives, its relic and set.</summary>
-    public static InfoSheet Artifact(GameState state, Common.ArtifactId artifact, bool detailed)
+    public static InfoSheet Artifact(GameState state, Common.ArtifactId artifact, bool detailed, Hero? hero = null)
     {
         var a = state.Artifacts.Get(artifact);
         var effects = state.Artifacts.EffectsOf(a);
@@ -365,16 +367,7 @@ public static partial class InfoSheets
             lines.Add($"Pieces: {string.Join(", ", a.Pieces.Select(p => state.Artifacts.Get(p).Name))}");
         }
 
-        if (state.Artifacts.RelicOf(a.Id) is { } relic)
-        {
-            lines.Add($"A piece of {state.Artifacts.Get(relic).Name}.");
-        }
-
-        if (a.Set is { } set)
-        {
-            var definition = state.Artifacts.GetSet(set);
-            lines.Add($"Set: {definition.Name}" + (definition.Bonus.Count > 0 ? $" (all worn: {ArtifactBonuses.Of(definition.Bonus).Describe(state.Spells)})" : ""));
-        }
+        lines.AddRange(ArtifactWhole(state, a, hero));
 
         if (a.Notes.Length > 0)
         {
@@ -387,6 +380,50 @@ public static partial class InfoSheets
         }
 
         return new InfoSheet(a.Name, $"Artifact, {(a.IsAssembled ? "assembled relic" : a.Tier.ToString())}, {a.Slot}", lines);
+    }
+
+    /// <summary>
+    /// What a relic's piece or a set's piece belongs to (ADR-501), for its tooltip and information: the relic or set, how many of its pieces
+    /// <paramref name="hero"/> wears, what the whole gives (the set's notes too), and each piece, worn, carried or missing for the hero. Nothing
+    /// for an artifact that is neither.
+    /// </summary>
+    public static IReadOnlyList<string> ArtifactWhole(GameState state, ArtifactDefinition artifact, Hero? hero = null)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(artifact);
+        var artifacts = state.Artifacts;
+        var lines = new List<string>();
+        if (artifacts.RelicOf(artifact.Id) is { } relicId)
+        {
+            var relic = artifacts.Get(relicId);
+            Whole($"A piece of {relic.Name}", $"Joined: {ArtifactBonuses.Of(artifacts.EffectsOf(relic)).Describe(state.Spells)}", "", relic.Pieces);
+        }
+
+        if (artifact.Set is { } setId)
+        {
+            var set = artifacts.GetSet(setId);
+            var bonus = set.Bonus.Count > 0 ? $"Every piece worn: {ArtifactBonuses.Of(set.Bonus).Describe(state.Spells)}" : "";
+            Whole($"Set {set.Name}", bonus, set.Notes, [.. artifacts.PiecesOf(setId).Select(p => p.Id)]);
+        }
+
+        return lines;
+
+        void Whole(string name, string bonus, string notes, IReadOnlyList<Common.ArtifactId> pieces)
+        {
+            lines.Add(hero is null ? $"{name}." : $"{name}: {N(pieces.Count(hero.Artifacts.IsWorn))}/{N(pieces.Count)} worn");
+            if (bonus.Length > 0)
+            {
+                lines.Add(bonus);
+            }
+
+            if (notes.Length > 0)
+            {
+                lines.Add(notes);
+            }
+
+            lines.AddRange(pieces.Select(p => $"· {artifacts.Get(p).Name}" + (hero is null ? ""
+                : hero.Artifacts.IsWorn(p) ? ": worn" : hero.Artifacts.Has(p) ? ": carried" : ": missing")));
+        }
     }
 
     // Buildings ---------------------------------------------------------------------------------------------------------------
@@ -442,7 +479,7 @@ public static partial class InfoSheets
         var lines = new List<string>
         {
             level switch { 0 => "Dwelling not built.", 1 => "Dwelling built.", _ => "Dwelling upgraded." },
-            $"{N(town.AvailableOf(line.Id))} waiting, +{N(TownRules.WeeklyGrowth(state, town, line))} a week here",
+            $"{N(town.AvailableOf(line.Id))} waiting, +{N(TownRules.WeeklyGrowth(state, town, line, date: state.Date.NextMonday))} a week here",
         };
         lines.AddRange(sheet.Lines);
         return sheet with { Lines = lines };

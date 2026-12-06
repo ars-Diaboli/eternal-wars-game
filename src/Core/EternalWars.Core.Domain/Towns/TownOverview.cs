@@ -5,7 +5,7 @@ using EternalWars.Core.Domain.Heroes;
 
 namespace EternalWars.Core.Domain.Towns;
 
-/// <summary>Where a weekly growth comes from, in the order the formula adds them (<see cref="TownRules.WeeklyGrowth(GameState, Town, CreatureDefinition, int)"/>).</summary>
+/// <summary>Where a weekly growth comes from, in the order the formula adds them (<see cref="TownRules.WeeklyGrowth(GameState, Town, CreatureDefinition, int, Common.GameDate?)"/>).</summary>
 public enum GrowthSource
 {
     /// <summary>The creature's own weekly growth.</summary>
@@ -101,7 +101,7 @@ public sealed record TownOverview(
     }
 
     /// <summary>
-    /// A line's growth next Monday, part by part: the parts are the steps of <see cref="TownRules.WeeklyGrowth(GameState, Town, CreatureDefinition, int)"/>
+    /// A line's growth next Monday, part by part: the parts are the steps of <see cref="TownRules.WeeklyGrowth(GameState, Town, CreatureDefinition, int, Common.GameDate?)"/>
     /// with the same rounding, so they add up to what the dwelling will get before next week's event, which is not known yet. Parts that add nothing
     /// are left out; an unbuilt line grows nothing.
     /// </summary>
@@ -111,13 +111,15 @@ public sealed record TownOverview(
         var parts = new List<GrowthPart>();
         if (dwelling > 0)
         {
+            var monday = state.Date.NextMonday;
+            var week = line.GrowthIn(monday);
             var fortPercent = TownRules.GrowthBonusPercent(town);
-            var fort = line.WeeklyGrowth * fortPercent / 100;
-            var withArtifacts = line.WeeklyGrowth * (fortPercent + artifactPercent) / 100;
+            var fort = week * fortPercent / 100;
+            var withArtifacts = week * (fortPercent + artifactPercent) / 100;
             var building = TownRules.GrowthBuildingBonus(state.Buildings, town, line.Tier);
-            var normal = TownRules.WeeklyGrowth(state, town, line, artifactPercent);
-            var beforeGrail = line.WeeklyGrowth + withArtifacts + building;
-            parts.Add(new GrowthPart(GrowthSource.Base, line.WeeklyGrowth));
+            var normal = TownRules.WeeklyGrowth(state, town, line, artifactPercent, monday);
+            var beforeGrail = week + withArtifacts + building;
+            parts.Add(new GrowthPart(GrowthSource.Base, week));
             parts.Add(new GrowthPart(GrowthSource.Fort, fort));
             parts.Add(new GrowthPart(GrowthSource.Artifacts, withArtifacts - fort));
             parts.Add(new GrowthPart(GrowthSource.GrowthBuilding, building));

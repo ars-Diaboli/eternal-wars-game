@@ -51,7 +51,7 @@ question that names what is lost.
   hero stops governing ([governors](towns-and-economy.md#governors)), and its place at a town's entrance or in its garrison is free.
 - **The tavern**: the hero is not kept as it was, as a hero that retreats or surrenders is (ADR-081). A standard roster hero the map
   does not ban goes back into the taverns' pools as the roster defines it, and when hired again it is a new hire: level 1, base stats,
-  starting skills and spells, a starter stack. Any other (a campaign's own hero, a banned one, one the map made) is gone.
+  starting skills and spells, a starter army. Any other (a campaign's own hero, a banned one, one the map made) is gone.
 - **Refused** when:
   - it is the player's last hero and the player has no town, in a game where that loses it;
   - the game is a tournament, where a hero is replaced only once fallen (ADR-366);

@@ -105,6 +105,9 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
         }
     }
 
+    /// <summary>Whether the map events' hints are shown (ADR-474); off, the question card answers them unseen. The game sets it from the settings file.</summary>
+    public bool ShowHints { get; set; } = true;
+
     /// <summary>
     /// Whether the ground of the shown level mixes in the other level's terrain colours faintly (the map editor's toggle, ADR-287); the
     /// minimap of the editor does the same. Nothing on a map of one level.

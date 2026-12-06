@@ -6,21 +6,31 @@
 **Grim, dark fantasy** with **realistic lighting and PBR textures**, plus nods to the original (recognisable silhouettes for archetypal
 creatures and buildings, heraldic player colours, iconic map objects).
 - **Lighting**: physically based, low sun angles, volumetric fog, strong shadows; Godot Forward+ with SDFGI / VoxelGI or baked lightmaps, to
-  be decided by a perf spike. Day / night tint per in-game day ❓.
+  be decided by a perf spike. The adventure map's light follows the week (below).
 - **Palette**: desaturated earth tones on screen; player colours and interactive objects stay saturated so the map reads in a dark
   scene. The ground textures themselves are saturated, each terrain with its own colour and structure, and the light, fog and grading
   make the mood (ADR-244).
 - **Faction looks** (ADR-284): the owner's key paintings, one or more a town, set each faction's setting, light, landmark, buildings and
   colours; every faction asset follows them ([faction-art.md](../content/faction-art.md)). Shared: painterly realism from one camera,
   a low calm foreground, readable separate buildings, one focal point, warm light against cool shadow, magic glow only in small accents.
-- **Materials**: PBR (albedo / normal / roughness), weathered and worn. **Post**: subtle grading, bloom on magic only, vignette.
+- **Materials**: PBR (albedo / normal / roughness), weathered and worn. **Post**: subtle grading, bloom on magic and glows only, vignette.
 - **Terrain** (ADR-011, ADR-183) *(placeholder textures, objects and units)*: a smooth heightmapped landscape; the terrains' textures
   run into each other where biomes meet, over about two thirds of a tile (ADR-212), along wandering lines that do not follow the tile
   grid (a single tile of another terrain is a patch with rounded, wandering edges); a texture repeats every 8 tiles (ADR-415), its repeat hidden
-  by cells that each shift it and blend into each other the same way; cliffs are textured from the sides. Visual height must not contradict core tile data (cliffs = rock tiles).
+  by cells that each shift it and blend into each other the same way; steep ground (past about 40°) takes the cliff picture from the sides
+  (rock's picture until the cliff's own comes, ADR-478). Visual height must not contradict core tile data (cliffs = rock tiles).
 - **Units** (ADR-466) *(placeholders until the models)*: creatures and heroes are figures of primitives that show their kind: a
   humanoid with its weapon, a beast on four legs, a rider, a dragon, a construct, an elemental; flyers winged, holy creatures haloed,
   demons horned. Heroes on the map ride with a banner in their owner's colour and face where they walk.
+- **Map objects** (ADR-492, ADR-497) *(placeholders until the models)*: an object without its model is built of simple shapes that tell it apart:
+  a town fills its 7 × 7 footprint with the corners cut, drawn 7 % inside its outline so it never reaches a free cell: a curtain wall on
+  the cut-cornered outline with eight towers and a square tower on each side, a gatehouse set back between two great towers (the hero stands
+  in its mouth), a citadel at the back (the keep with turrets under the faction's roof, a great tower, the great hall), the faction's
+  landmark (Haven's cathedral, Academy's dome and minaret, Necropolis' obelisk, Inferno's spires and fire pit, Dungeon's crystals,
+  Stronghold's great hut and totem, Sylvan's great tree, the swamp's hall on stilts), streets of houses and a market square, highest at the
+  back, in its faction's colours and wall tops (merlons, stakes or rounded); a mine's rocky hill with a timbered adit and its
+  resource heaped in front (the sawmill, alchemist's lab and sulfur dune their own); each other building a shape of its own; scenery by its
+  kind (peaks, water with a shore, trees, walls, ruins, dunes, rocks).
 - **Tile grid** (ADR-183): an overlay of thin lines on the tile edges, a setting on this computer: "Show the tile grid on the map" in the
   F10 menu's "Settings" tab, off by default; the map editor has its own "Grid" box, on by default.
 - **Ground clutter** (RMG-20, ADR-425, ADR-434, HoMM5's look) *(placeholder shapes)*: grass tufts, pebbles, flowers, reeds and bones scattered over
@@ -29,15 +39,51 @@ creatures and buildings, heraldic player colours, iconic map objects).
   shaded on its own. Tiles with a road, a river or an object stay bare. A look only: nothing in the map file or the game, it never blocks,
   hand-made maps get it too, and it shows only near the camera. A graphics setting on this computer: "Ground clutter" in the F10 menu's
   "Settings" tab, on by default; the map editor has its own "Ground clutter" toggle in the View menu, on by default.
-- **Relief** (ADR-075, ADR-181, ADR-182, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the
-  battlefield stays flat. Walkable ground lies between **0 and 4 cell widths** high, water below 0, impassable rock above 4 (4.5–6, the
-  cliffs). The height is the map's own data, one value **per tile corner** in steps of 1/8 cell width, so tiles always meet and slopes are
-  smooth; the [generator](random-maps.md#relief) sets it by terrain and the [map editor](tools.md#map-editor) reshapes it within the same
-  limits. Heights by terrain *(placeholders)*: swamp, shallow water and ice 0–0.25; beach 0.5; sand 0.75; grass, dirt and cursed lands 1;
-  forest floor and subterranean 1.25; wasteland 1.5; snow 2; rough 2.5; highlands 3; lava 3.25; rocky ground 3.5; deep water −0.5.
+- **Relief** (ADR-075, ADR-181, ADR-182, ADR-478, ADR-483, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the
+  battlefield stays flat. Walkable ground lies between **0 and 4 cell widths** high, water below 0, impassable rock above 4; a corner
+  where water meets anything else is the shoreline: at 0 a beach; beside walkable ground it may stand up to 4, the lip of a **cliff coast**
+  dropping straight into deep water (its bed a cell down at the first corner). The height is the map's own data, one value **per tile corner** in steps of
+  1/8 cell width, so tiles always meet; the [generator](random-maps.md#relief) sets it by terrain and the
+  [map editor](tools.md#map-editor) reshapes it within the same limits. Heights by terrain *(placeholders)*: swamp and ice 0–0.25; beach
+  0.5; sand 0.75; grass, dirt and cursed lands 1; forest floor and subterranean 1.25; wasteland 1.5; snow 2; rough 2.5; highlands 3; lava
+  3.25; rocky ground 3.5; shallow water's bed −0.25 (flat); deep water's bed sinks 0.5 a corner from the shore, down to −1.5.
+  **Cliffs**: impassable rock rises from the walkable ground at its foot, 2.5 cell widths at its edge and 0.75 more each corner further
+  in, broken by crags; the 3D view lifts rock up to 1.5 more by how much rock surrounds a point, so a rock wall one tile wide stands up
+  and its corners are rounded. **Water**: one flat, transparent surface at height 0 over deep and shallow water, darker and more opaque
+  the deeper it is (the bed shows near the shore), with drifting waves, the sky's reflection at a grazing look and foam along the
+  waterline; the ground swaps to the water's bed at the waterline, not at a tile's edge. The view evens out the eighths' small terraces
+  on walkable ground (a corner with walkable ground round it is drawn as a mean of its near neighbours within 2 eighths of it, and of the
+  beach's corners near it, so a bank slopes evenly down to the water), evens out the bed, and rounds the waterline, so a diagonal shore
+  runs straight instead of in tile steps; a cliff coast's edge follows the coast's line the same way; larger steps are drawn as stored.
   Objects stand on ground levelled to their entrance's height; heroes walk over the slopes; roads, rivers and route markers lie on the
   ground; a click picks the tile under the cursor on any slope. Underground has the same limits and no
   drawn ceiling. Older maps get their terrains' heights, blended, when loaded.
+- **Pickups** (ADR-437, ADR-484): what a hero picks up (resource piles, treasure chests, artifacts, loot, Pandora's Boxes) glows a little
+  in warm gold, pulsing slowly: a rim on the model and a soft round light on the ground under it, so it reads among the scenery. A
+  resource pile stands turned 30–45° off the tile grid, so the camera sees it from a corner.
+- **The week's light** (ADR-489): the adventure map is lit by the day of the week, a look only: day 1 dawn (a low rose sun in the east,
+  mist in the valleys), day 2 morning, days 3–5 full day, day 6 a golden afternoon, day 7 dusk (a low orange sun in the west, a violet
+  sky, fireflies over grass, forest and marsh). A new day's light eases in over 3 s. The underground keeps one steady light.
+- **Atmosphere** (ADR-488): the map is drawn with screen-space ambient occlusion, a thin mist lying in the low ground (a volume of fog
+  thickest at the bottom, thicker at dawn and dusk), cloud shadows drifting over the ground and the water, and a colour grade by the
+  ground the camera looks at, eased as it moves (warmer over sand and lava, cooler over snow, drained over cursed lands, a little
+  muted underground; each grade small). Bloom lifts only what is brighter than white: the pickups' glow, lava and spells, on the map and
+  in battle. A graphics setting on this computer: **"Atmosphere"** in the F10 menu's "Settings" tab, on by default; off drops the
+  occlusion, the mist, the cloud shadows, the grade, the wind and the birds (the week's light and the bloom stay).
+- **No first-sight stutter** (ADR-494): as a game begins, every way the map draws something (the water, the glows, the effects, each
+  kind of object) is drawn once out of sight, so the first time one comes into view does not stall a frame.
+- **A living world** (ADR-489): trees and ground clutter sway in the wind (a vertex shader, stiff pieces such as pebbles and bones not);
+  water laps on the beaches (bands of foam running up the shore and back); a few birds circle near the camera, on the surface;
+  an owned mine, dwelling, town or provider flies its owner's banner on a pole, flapping; towns' chimneys smoke.
+- **Effects** (ADR-487) *(placeholder particles)*: dust puffs under a walking hero's feet in the ground's colour; golden sparkles rising
+  over every pickup; in battle each spell bursts in its school's colour on its target (fire orange, water blue, air pale cyan, earth
+  ochre, others violet), a spell on an area at its centre and on each stack it hurts; a lasting spell, healing (green) or a revival
+  (gold) rises round the stack as a glow. Effects play with the battle's
+  animations (not in quick combat or at instant speed).
+- **Roads and rivers** (ADR-428, ADR-482): painted strips laid along the paths. A road follows a smooth line through its tiles: round
+  at each turn, inside the corner tile, and wavering a little on straight stretches as HoMM3's hand-drawn roads do (each tile's point
+  pushed up to 0.12 of a tile sideways, fixed by its place); its picture runs on unbroken along the line, and a round patch covers each
+  fork, end and lone tile. A river, a tile wide, runs straight from tile to tile, with its patch over each bend, fork and end.
 - **Fog of war** (ADR-099, ADR-176, ADR-179): a smooth fade from visible to hidden over about two tiles, never a hard cell edge, so a revealed
   circle reads as a round clearing; a partly explored object shows its explored part.
   Two looks, a setting on this computer: **Dark** (default), a starry void (sparse stars, mostly white with orange to blue accents) with drifting nebulae under the map, in 3D parallax; **Clouds**,
@@ -48,12 +94,14 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Rendering only: the rules keep cell-by-cell visibility.
 
 ## Camera and UI
-- **Camera** (ADR-022): tilted **15–30° from vertical** (more tilted zoomed in), **rotatable ±45°**, zoom, pan.
+- **Camera** (ADR-022): tilted **15–30° from vertical** (more tilted zoomed in), **rotatable ±45°**, zoom, pan. It glides (ADR-485),
+  easing in and out over 0.35–0.9 s by the distance, to the hero picked (Tab, the hero list, a new turn's first hero) and to what the
+  shown events point at (a computer hero coming into sight, a battle's place); it jumps between levels; panning by hand stops a glide.
 - **UI**: a HoMM-style side panel on the right, or the left when mirrored (ADR-191, ADR-309, ADR-313): the minimap in a framed panel in
   the top corner, which takes the clicks on it, and the town list in its own panel below; the hero list at the other edge; the bottom row above the
   status bar; the resources on the top bar and the calendar (date, week's event; a tournament's countdown, "Battle in 5 days", ADR-366) on
   the status bar's right end (ADR-225, ADR-309);
-  full-screen town and hero screens. The F10 menu has three tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the ground clutter, the window mode) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
+  full-screen town and hero screens. The F10 menu has four tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the ground clutter, the atmosphere, the window mode, the icons, the cursors, the language), "Sound" (below) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
   opacity).
 - **Bottom row** (ADR-309): above the status bar, framed panels of one height: from the edge away from the minimap the selected hero's
   card and its army strip, from the minimap's edge End turn and the action buttons (mirrored with the layout). With no own hero selected
@@ -75,8 +123,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   · Click a cell to plan a route first"). Move walks the selected hero along the route shown on the map; it is greyed with no hero, no
   route of its or no movement left today. The spell book and dig act on the selected hero and are greyed without one (the spell book also
   when the hero has none); the marketplace without a town marketplace. In the replay viewer Move and the spell book, dig and marketplace
-  buttons are greyed. The spell book is a window over the map: the hero's mana, its adventure spells to cast,
-  its battle spells by school with their costs.
+  buttons are greyed. The spell book opens over the map ([Spell book](#spell-book)): the adventure spells cast from its pages, the
+  battle spells and warcries explained.
 - **End turn** (ADR-204, ADR-309, ADR-310): a square hourglass tile as tall as the bottom row, with no label ("End turn [Z]" on the status
   bar) and no button frame inside the tile's own, ringed near its edge by the week's seven dots (the first at the top, then clockwise):
   the days gone by in the colour of the player whose HUD it is, today's in it with a soft glow, the days to come grey; the hourglass brightens under the pointer; greyed while it is not this screen's player's turn, left out in the
@@ -91,7 +139,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   over (a HUD control's icon and label, a town building's name, the hero, object or ground under it on the map), then a divider and the
   detail: the subject's description while the pointer is over it (a control's tooltip, a building's state, a map object's wording by
   ownership: "Yours: +2 ore a day" against "Produces 2 ore a day when captured"), else the latest message; the hotkey hints are the
-  first. On the adventure map the calendar is on the right (ADR-225). On the adventure map the menu is one of the action buttons; in battle the
+  first. The detail is always one line (a description's line breaks become " · "). While the bar shows, a short tooltip (up to three lines
+  and 120 characters) is said there alone, without its pop-up; a longer one, and an artifact's, keeps its pop-up (ADR-506). On the
+  adventure map the calendar is on the right (ADR-225). On the adventure map the menu is one of the action buttons; in battle the
   "Menu [F10]" button stands on the bar's right end, and before a game and in the replay viewer's battles in the bottom right corner. In
   the replay viewer the bar stands above the viewer's bar. What it says in battle is in the [battle screen](#battle-screen).
 - **Icon buttons** (ADR-204): a button with an icon shows the icon alone on a square button, 48 px in bars and panels (End turn; the
@@ -130,7 +180,7 @@ creatures and buildings, heraldic player colours, iconic map objects).
   hero does there, as the cursor decides it: crossed swords (attack), an open hand (visit), a hand reaching for a coin (pick up a pile, a
   chest or an artifact), a town gate (enter an own town), a handshake (meet an own hero); a plain move shows none.
 - **Heraldry** (ADR-211): each town type has a crest (its figure on a painted shield). It stands before the faction's name wherever the
-  UI names one: the town list, the town and hero screens' titles, the kingdom overview, the tavern's cards, the new-game screen's
+  UI names one: the town list, the town and hero screens' titles, the kingdom overview, the tavern's sheet, the new-game screen's
   factions, the leaderboard and the map editor's faction choices.
 - **Cursors** (ADR-204, [cursor-prompts.md](../content/prompts/cursor-prompts.md)): the pointer shows what a click would do. An arrow on menus,
   screens and panels, an hourglass while the computer plays or a game loads; on the adventure map a horse (move, with the days from the 2nd
@@ -154,6 +204,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   while the map is dimmed. The name and its description are on the status bar at once.
 - **LAN chat** (ADR-194, ADR-309, ADR-313): over the map between the minimap's panel and the town list when there is room for it, else
   beside the minimap's panel towards the middle; over a battle, see the [battle screen](#battle-screen).
+- **Language** (ADR-496): the screens' language, in the "Settings" tab, each language by its own name (English by default; "Pseudo
+  (testing)" accents and lengthens every line moved to the text tables, to find those not yet moved and layouts too tight). Kept in
+  `settings.json`; the open screens' labels, buttons and tabs change at once, lines already written when their screen is next opened.
 - **Window mode** (ADR-186): Windowed or Fullscreen (borderless, the screen's own size), in the "Settings" tab; Alt+Enter switches it, in
   the game and in the map editor. Kept in `settings.json`, applied at once and at start.
 - **Icons and Cursors** (ADR-421): Aluminium (the default) or Coloured, in the "Settings" tab, each on its own; kept in `settings.json`.
@@ -230,7 +283,17 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Before a game** (ADR-163): the main menu, the new-game screen and the leaderboard stand on a full-window picture (cropped to fit, never
   stretched, a little darkened), in dark panels that let some of it through; the main menu is a column on its left. The game's "Menu [F10]"
   button shows only in a game (F10 still opens the menu). The F10 menu and the result screen are opaque, so the map does not show through.
-- **Audio**: per-terrain ambient music, faction town themes.
+- **Audio** (ADR-486) *(placeholder sounds)*: driven by the game's events, never polled. **Effects**: a step, gold and pickups, chests,
+  artifacts, flagging, building, recruiting, a level up, learning, digging, teleports, adventure spells, visits, hiring, the day, week and
+  turn starts; in battle the strike, the shot, a death, healing, morale and each spell school, played with the animation they belong to;
+  the game won or lost. Only what the person may hear: steps and actions in sight and within about 14 tiles of the camera (fainter
+  further off), their own actions in the turn shown, never what the fog hides. **Music** by the screen: the main menu, the adventure map
+  (the underground its own), the town screen, battle, victory and defeat, crossfading over 2.2 s; a mood with several pieces plays them in
+  turn. **Ambience**: looping beds mixed by the ground round the camera (meadow birds, forest, wind on high and cold ground, surf by
+  the water, marsh, embers by lava, the cave underground), the birds giving way to crickets at dusk. **Interface**: a click on every
+  button. Five volumes on this computer, in the F10 menu's **"Sound"** tab: master, music, effects, ambience and interface (5 % steps),
+  and "Mute", kept in `settings.json`. Until the real sounds come, each is a short stand-in made in code; a file in `audio/` replaces
+  it by name (`audio/README.md`).
 
 <a id="battle-screen"></a>
 
@@ -258,12 +321,12 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   front. The pointer on an entry lights the stack on the field and shows it in the stack panel; a right click opens its information
   window.
 - **Action grid**: bottom right, 4 × 2 square icon buttons: Wait (W), Defend (D), Quick combat (Q), Combat settings; Retreat (R),
-  Surrender, Spell book (C), Menu (F10). A creature caster's own spell adds a fifth column while it acts (its spell's icon, else the cast
-  icon). No labels: the name, key and, when greyed, the reason go to the status bar on hover; Surrender has no key and shows its price
+  Surrender, Spell book (C), Menu (F10). Each of a creature caster's own spells with a cast left adds a column while it acts, up to three
+  (its spell's icon, else the cast icon; ADR-514). No labels: the name, key and, when greyed, the reason go to the status bar on hover; Surrender has no key and shows its price
   there. Quick combat is off between two computers (ADR-195). In a tournament's battle Retreat and Surrender are greyed out, and the first
   round's prompt says so (ADR-366).
-- **Spell book** (C): a window over the battle with the hero's battle spells by school, rank and cost, and the warcries it knows as a
-  category of their own (ADR-067), each greyed with its reason (cast this round, not enough mana). A spell aimed at a side or the whole
+- **Spell book** (C): the book ([Spell book](#spell-book)) over the battle, with no world map tab: the hero's battle spells and the
+  warcries it knows (ADR-067), each greyed with its reason (cast this round, not enough mana). A spell aimed at a side or the whole
   field is cast at once; any other is armed: the status bar asks for its target ("Teleport: click the stack, then where it goes (Esc
   cancels).") and a two-click spell for its second aim; Escape or another stack's turn drops it. Picking a warcry cries it. Warcries have no buttons of their own.
 - **Combat settings**: a window over the battle with its view settings, kept in `settings.json` and changing no rule: the battle's
@@ -297,10 +360,9 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
 
 <a id="town-screen"></a>
 ## Town screen
-ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan and its 3D scene: [town-screen-plan.md](../papers/town-screen-plan.md).
-- **Main screen**: the top bar has the town's crest and name (a click renames it), ◄ ► through the player's towns ([ and ] too), the faction,
-  town hall and governor, the quick buttons of the windows (greyed while their building is not built: the Hall and Recruitment always
-  open, ADR-435) and the close "×". The main area is the town's 3D scene where its town type
+ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504; the plan and its 3D scene: [town-screen-plan.md](../papers/town-screen-plan.md).
+- **Main screen**: under the resource bar, whose small close button leaves the town; the player's towns float in the main area's
+  top-right corner as the adventure map's town list (a click opens one; [ and ] step through them). The main area is the town's 3D scene where its town type
   has a layout (every playable town type has one), else the faction's key painting. In the scene each built building stands on its plot (a greybox block with
   a roof and its name on a sign until it has a model), in scaffolding on the day it goes up, and unbuilt plots are bare land; once the
   town has the Capitol its two closed dwelling plots hold citizens' homes. Streets and houses fill the town in three steps by the town
@@ -315,15 +377,16 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
   through its scaffolding in dust (with the Capitol, the citizens' homes too), 1.5 s at normal speed, by the speed setting for the
   player's own heroes (none at instant); a click ends it. From the map the screen fades through black into the hero shot (0.5 s, by the
   same setting, none at instant), and the town's scene is loaded ahead, so it opens at once. The
-  adventure map and its side panels are put away while the scene shows. Along the main area's bottom runs a strip of the town's buildings
-  (a click opens a building's window, or the information of one without a window), and a notices card stands in its corner (built today,
-  caravans coming, the governor's discount). The bottom bar has the town's
-  crest with its governor, the garrison over the visiting hero as [army rows](#camera-and-ui), the action strip beside them in two
-  columns (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack), then Upgrade all, Swap, Exchange (the
-  garrison hero and the visitor trade on the exchange screen, HXS-6; Upgrade all and Dismiss ask first) and the garrison hero's button
-  (into the garrison, lead out or swap) in one column, so the bar is as tall as the two rows (ADR-433); the daily income,
-  next Monday's growth (each line's parts in its tooltip: base, fort, artifacts, growth building, Grail; next week's event is drawn on
-  Monday) and the date.
+  adventure map and its side panels are put away while the scene shows. The bottom bar, as tall as two [army rows](#camera-and-ui)
+  (ADR-433), holds square icon buttons in grids as the adventure map's action grid, left to right: the faction's emblem; Swap, Exchange
+  (the garrison hero and the visitor trade on the exchange screen, HXS-6) and the garrison hero's button (into the garrison or lead out)
+  in a column; the garrison over the visiting hero (a click on the visitor's portrait opens the hero screen); the action strip two wide
+  and four high (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack; Dismiss asks first); the windows'
+  quick buttons (greyed while their building is not built: the Hall and Recruitment always open, ADR-435), the governor's and the built
+  buildings without a window of their own, three high; then the daily income, next Monday's growth (each line's parts in its tooltip:
+  base, fort, artifacts, growth building, Grail; next week's event is drawn on Monday), Upgrade all (asks first) and Recruit all over the
+  quick recruitment row: seven cells as an army's, a built dwelling's creature in each with how many wait, a click opening its dwelling
+  window. The date is the status bar's.
 - **Windows**: one at a time over the dimmed main area, as large as it; Escape closes it, a second Escape leaves the town. B, R,
   G, V, M, S, F and C open the Hall, Recruitment, the Mage guild, the Tavern, the Marketplace, the Blacksmith, the Fort and the Caravan; U
   is Upgrade all, H the visiting hero's screen, Space swaps the heroes, X opens their exchange.
@@ -333,15 +396,25 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
     level, its cost with what is lacking, the requirements as ✓ / ✗ buttons that select them, what it gives, the refusal, Build and
     **Show in town** (the Hall closes and a ghost of that level stands on its plot until Escape or a click); a dwelling that would close
     others draws them crossed through, with the warning on the card.
-  - **Recruitment**: a creature card per line (unbuilt lines greyed), Recruit opening the count dialog with **Garrison** or the visiting
-    hero (preselected to where the creature fits), and Recruit all with its summary. A dwelling of the strip opens its own window: the
-    card, its building, recruiting base or upgraded, and building or upgrading the dwelling.
+  - **Recruitment**: three columns. On the left, over the window's whole height with the title beside it, the town's nine creatures in
+    five rows by tier, as large as the height lets them be, with how many wait; the unbuilt ones faded but selectable; one picked.
+    Beside them its creature card (Base / Upgraded, no portrait or tier) with **Recruit** for the creature shown (greyed while its
+    dwelling is not built, and for the upgraded one until it is upgraded) and Recruit all under it; on the right the shown creature's portrait at 512 px on its faction's backdrop. Recruit opens the
+    count dialog with **Garrison** or the visiting hero (preselected to where the creature fits); Recruit all shows its summary. The window
+    is as wide as its columns. A dwelling of the strip opens its own window: the card, its building, recruiting base or upgraded, and
+    building or upgrading the dwelling.
   - **Mage guild**: a shelf per level, dark with what it needs until built; the spell buildings' spells framed in their school's colour;
     the visiting hero's known spells marked, those learned on this visit marked apart, those it cannot learn greyed with the reason; the
     spell book is bought here. The war lodge shows the warcries by level.
-  - **Tavern**: the hero cards (each headed by the hero's portrait and name, the faction's crest before its class; the returning heroes
-    marked, ADR-433), the week's rumour and the Thieves' Guild; the tavern's strip button names the
-    next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
+  - **Tavern** (ADR-481): the Thieves' Guild and the week's rumour on one line; under them the heroes for hire as large portraits with
+    their names, two to a row, the picked one rimmed in the player's colour, and Hire for it under them; beside them the picked hero's
+    sheet (ADR-500), the hero as Hire brings it: the hero screen's card without the portrait, narrow (ADR-508; the crest, naming the
+    faction, beside the name in gold, level and class; the four stats, under them experience, mana and movement as icons over their
+    numbers, then the preferred creature, specialty and starting spell tiles); beside it its skills as the hero screen's tiles in a box
+    three groups tall that scrolls beyond them; under both its army as the town's army rows show one, only to look at (ADR-505), and under
+    that its artifacts as large as the skills in one row that scrolls sideways (ADR-512: the spell book, which a click opens as the hero
+    screen's book over the town screen, only to read, and the war machine it comes with; a returning hero's own). Every box keeps its
+    place from hero to hero; the window is as wide as the offers and the sheet. The Tavern's quick button names the next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
     Max and Trade; the Resource Silo's income; sending to an ally when the player has one. **Blacksmith**: a card per machine with its
     stats, price and Buy, greyed with the reason without a visiting hero. **Fort**: the walls, keep, towers, gate and moat of its level,
     the next level's gain, the garrison's strength and the siege bonus of the town's buildings. **Caravan**: the dwellings in reach, the
@@ -353,27 +426,33 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
 ## Hero and exchange screens
 ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/hero-screen-plan.md).
 - **Hero screen** (H, the hero card or the hero list): one page over the map, which scrolls only when the window is too small for it; its
-  close button stands at the far end of the resources' bar above it (ADR-463). Every panel is 16 px inside at the sides and 12 px at the
+  close button stands at the very end of the resources' bar above it (ADR-463). Every panel is 16 px inside at the sides and 12 px at the
   top and bottom. Under 1,600 px of window width its tiles (56 px, else 72) and the portrait card are smaller.
-  - **Portrait card** (left): the portrait framed in the player's colour and, under it, the preferred creature's portrait (its tooltip
-    names the creature, its upgrade and the battle bonus) and the specialty's icon; beside the portrait the crest, the name (a click: the
-    hero's information, with the map's biography when detailed), the level and class, Attack, Defense, Spell power and Knowledge as icons
+  - **Portrait card** (left): the portrait framed in the player's colour and, under it and together as wide, the preferred creature's portrait (its tooltip
+    names the creature, its upgrade and the battle bonus) and the specialty's icon; beside the portrait the crest and, beside it, the name in
+    gold (a click: the hero's information, with the map's biography when detailed) above the level and class, Attack, Defense, Spell power and Knowledge as icons
     with the values under them, then morale, luck and scouting; each tooltip lists the value's sources. Experience, mana and movement are
     icons before bars with "current/total" inside (experience out of what the next level needs). When level-ups wait, a line with Open.
-    Under them the secondary skills: each group the hero has as a whole row of its three skills, icon, level pips and name, a skill not
-    learned yet half visible; the group's points in the tooltip.
+    Under them the secondary skills: each group the hero has as a whole row of its three skills, large icons (80 px), each learned one's level as I … IV on the spell book's rank badge at its corner (ADR-502), packed close
+    without names, a skill not learned yet half visible; the name and the group's points in the tooltip.
   - **Paper doll** (centre): the figure with its places, the misc column on its left and the three war machines in colour in a column on
-    its right; under it each relic or set with its progress and Join / Take apart, then the spell book (a window over the screen; Ctrl +
+    its right, each column as far from the figure; under it a relic it can Join (every piece worn) or Take apart, then the spell book (a window over the screen; Ctrl +
     Tab), Take off all and **Dismiss hero** (it asks first, naming what is lost; greyed with the reason when refused).
+  - **Artifact tooltips**: the slot and what it gives; a relic's or set's piece adds its whole: how many pieces are worn, what the whole
+    gives and each piece worn, carried or missing (ADR-501; the information window too); a carried one what putting it on would change.
   - **Backpack** (beside the doll): the count, the sort and the slot filter over a five-wide grid that shows as many rows as its box holds,
     more only as the artifacts need, so its scroll bar shows only when they do not fit.
   - **Heroes** (right): the player's heroes in a column from the top, the shown one raised; a click switches ([ and ] too).
-  - **Army** (under the doll): the formation, **Loose** or **Tight** (ADR-462), and the action strip in its header; the seven slots fill
+  - **Army** (under the doll): the formation, **Loose** or **Tight** as radio buttons with their icons (ADR-462, ADR-481), on the right of its header just
+    before the action strip; the seven slots fill
     the width, square.
-- **Exchange screen** (two own heroes meet, or the town's Exchange): two mirrored panels, the hero who moved on the left, each with the
-  compact card (stats, experience, mana and movement), the specialty and skills as small icons, the army row, the war machines, the doll
-  and the backpack on smaller tiles; between them the spine's give and swap buttons (Everything, Army, Machines, Artifacts), and in the
-  title row the action strip and Revert (Ctrl + Z).
+- **Exchange screen** (two own heroes meet, or the town's Exchange): two sides laid out as the hero screen (ADR-503), the hero who moved
+  on the left and the other mirrored, so the dolls face each other: the portrait card (crest, name, level and class; a smaller portrait,
+  the stats, preferred creature, specialty and bars; the skills by whole groups), the equipment (the doll with the war machines upright
+  on the spine's side, Join / Take apart and Take off all under it, the backpack); between them the spine's give and swap buttons
+  (Everything, Army, Machines, Artifacts); under them one row of the two armies (without the heroes' portraits) with the action strip
+  between them (ADR-505), and in the one-line title row the status line and Revert (Ctrl + Z). Under about
+  1,600 × 900 the page scrolls.
 - **Refusals** go to the status bar; a button the rules refuse is greyed with the reason in its tooltip.
 - **Mirror**: the map's mirror runs the hero screen's columns the other way; the exchange keeps the mover on the left.
 - **Controller and keyboard**: Tab and the arrows (the d-pad) move the focus, which a bright rim marks; Enter (A) acts on the focused
@@ -381,6 +460,26 @@ ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/he
   focused stack's or artifact's actions (the strip's buttons, put on or take off, give to the other hero, Information), a refused one
   greyed with its reason; B or Escape closes.
 - The LAN chat hides while a town, hero or exchange screen is open.
+
+## Spell book
+ADR-493. The adventure map, the hero screen and the battle open the same book; the mage guild keeps its own screen.
+- **The book**: a tooled oxblood leather cover with brass corners, open on two parchment pages, scaled to fit the screen. Six lines a page
+  in two columns: a spell's picture in a gilded frame (its school's emblem on its colour while it has none), its plain name in ink, and a
+  line under it (level, rank II or III, mana), or in red ink why it cannot be cast now. Under the pointer the picture glows in its school's
+  colour; a click casts or arms it (a spell only cast in battle opens its window instead; a warcry outside battle only has its tooltip), a
+  right click opens its window.
+- **Rank**: ranks II and III show as a numeral on a gilded badge at the picture's lower right corner, in its line and in its tooltip,
+  never in the name.
+- **Tabs** (top edge): All, World map, Offensive, Buffs, Debuffs, Summoning (the battle's book has no World map). What a spell is for comes
+  from its effect: hurting (damage, a slaying, a zone that burns), helping own stacks (buffs, healing, reviving, moving, lifting the
+  enemy's spells off them, a sacrifice for mana), hampering the enemy (curses, lifting its spells, a zone that only blocks or darkens) or
+  bringing creatures (summons, copies, raising the dead). Rally is a buff, Intimidate and Terror debuffs.
+- **Bookmarks** (right edge): eight silk ribbons, always in the same places: every spell, Light, Nature, Arcana, Death, Chaos, Shadow,
+  Warcries. One with nothing under the open tab is faded. The pages show the open bookmark's lines under the open tab; the book opens at
+  every spell (a hero of Primal Fury at its warcries). The Ledger of Ages and Eavesdrop read again for the week stand beside their spells.
+- **Turning and closing**: the lifted page corners, the arrow keys, Page Up and Down and the mouse wheel turn the pages, which fade across.
+  The mana there is now is on a small brass plaque at the foot, by a crystal (outside battle its tooltip adds the most mana). The wax seal, Escape, C or a click beside the book closes it.
+- **Art**: the painted pieces of [spellbook-prompts.md](../content/prompts/spellbook-prompts.md); each missing one is drawn in code.
 
 ## Information windows
 ADR-118, ADR-154, ADR-178, ADR-190. A right click opens the window of what is under the pointer: on the map a hero, a stack, a town, an object or the ground;
@@ -391,10 +490,11 @@ ADR-125; objects under the fog as last seen). Held and let go it closes; a quick
 touch screen (ADR-190) a finger held still for half a second opens it and it stays open when lifted; a tap is a click, a moved finger a drag. The
 "Detailed tooltips" setting (off by default, the F10 menu's "Settings" tab, kept with the speed settings) adds the formulas and the raw numbers.
 A line of numbers shows each stat (Attack, Defense, Spell Power, Knowledge, Damage, Health, Speed, Initiative, Shots, Morale, Luck) as its
-icon before the value, as the creature and tavern cards do (ADR-435).
+icon before the value, as the creature card and the tavern's sheet do (ADR-435).
 
 ## Speed settings
 ADR-088, ADR-090, ADR-095. Player settings (`settings.json` in the user data folder, not in saves; they change nothing in the game) for own
 heroes (every human player's), computer heroes (with "don't show") and battle animations, in the F10 menu (the battle's also in its combat settings window, ADR-314): slow (half), normal, fast
-(double), instant. Heroes walk with a small hop. A computer turn plays back hero by hero where the player can see, the camera following;
+(double), instant. Heroes walk eased (ADR-485): they set off and slow to a stop at the route's ends, step on without a pause between
+  tiles, bob a little, lean into the walk and turn smoothly towards each next tile. A computer turn plays back hero by hero where the player can see, the camera following;
 the next turn waits for it.

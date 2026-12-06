@@ -97,6 +97,8 @@ public class AdventureAiPartsTests
         Assert.Equal(0.5, weights.RelicPieceShare);
         Assert.Equal(0.5, weights.DepositPriceShare);
         Assert.Equal(0.5, weights.FightLoss);
+        Assert.Equal(0.8, weights.HeroTradeShare);
+        Assert.Equal(1.5, weights.GuardSpareTimes);
         Assert.Equal(1500, weights.WarMachineCushion);
         Assert.Equal(3000, weights.TrainingCushion);
         Assert.Equal(3, weights.KeptGoldPart);
@@ -113,7 +115,7 @@ public class AdventureAiPartsTests
         Assert.Equal(3, weights.DoorChecksPerHero);
         Assert.Equal(0.3, weights.ViewTerrainShare);
         Assert.Equal(100, weights.NativeWalkSaving);
-        Assert.Equal(88, AiWeights.Names.Count);
+        Assert.Equal(90, AiWeights.Names.Count);
     }
 
     [Fact]

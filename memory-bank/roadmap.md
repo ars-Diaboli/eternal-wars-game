@@ -117,9 +117,11 @@ Content draft: [artifacts.md](../docs/content/artifacts.md).
 - [x] Adventure spells: Town Portal, Dimension Door, Pathfinder's Call, Ashwalk, View Terrain, Grave Whisper, Veil; not the spells that
       only show something (ADR-184)
 - [x] Marketplace use: buys what the building it saves for lacks, sells spare stock when only gold is missing; not map marketplaces (ADR-189)
-- [ ] Balance the AI further over several maps (`sim game --runs`): Two Towns' day-4 rush is gone and its starting armies are even (ADR-184),
-      but the first seat and Haven still win about three games in four there; two equal armies trading empty towns; the larger templates'
-      game length; the AI's hero hiring when it is beaten
+- [x] Balance the AI further over several maps (`sim game --runs`): dear wins over enemy heroes, sorties from a held town, a guard left at
+      home, a townless player's last try, hiring when beaten, troops that call a hero home only when the gold buys them (ADR-475)
+- [ ] What ADR-475 left: the first seat and Haven still win about three games in four on Two Towns (the second mover cannot see the enemy
+      on day 3), Red 9 of 12 on Ember March; a dominant main hero does not chase a weak hero trading its empty towns (`duel` seed 9); the
+      larger templates (`ffa-4`, `ffa-8`, `six-banners`, `deep-roots`) still end no game in 100 days
 
 ### Adventure map objects ✅
 First catalogue (ADR-068), second catalogue (ADR-069, ADR-082, Shrines ADR-120), third catalogue (ADR-077, ADR-079, ADR-080), Pandora's
@@ -426,10 +428,41 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       picking a tile on a slope
 - [x] Relief in the editor (plan step 5): raise, lower, level and smooth; "Heights from terrain"; "Auto height"; levelling on placement;
       clamped to the limits, undoable
+- [x] Water and cliffs (ADR-478): a water surface over shallow and deep beds, cliffs rising from the walkable ground with crags, lakes as
+      water on random maps, the walkable ground shown smooth; map format v48, generator version 23
+- [x] The cliff picture (`cliff.png` and its maps, ADR-478)
+- [x] The lake bed picture (`lake_bed.png`) and the water surface's waves (`water_normal.png`, ADR-478)
 - [ ] PBR models for heroes, creatures, towns and map objects; fog/volumetrics
 - [x] UI theme (ADR-191): dark slate and bronze; the HoMM-style side panel (minimap, lists, actions) on the right or left, or off; the
       status bar (ADR-186)
-- [ ] Audio: per-terrain ambient music, town themes
+- [x] Audio system (ADR-486): event-driven effects, music by screen, ambient beds by the ground, the Sound tab's five volumes; stand-in
+      sounds made in code until files arrive in `audio/`
+- [ ] Audio files: the effects, the moods' music and the ambient loops (`audio/README.md`); faction town themes
+- [x] Motion and atmosphere (ADR-485, ADR-487 … ADR-489): eased hero walks and a gliding camera; spell bursts, sparkles, dust, smoke,
+      fireflies; SSAO, valley mist, a colour grade by the ground, bloom, cloud shadows; wind sway, lapping water, birds, banners; the
+      week's light (dawn on day 1, dusk on day 7)
+- [x] End-of-game summary and records (ADR-490, ADR-491): weekly army, gold and territory graphs and a statistics table; 20
+      achievements and the lifetime statistics under Leaderboard
+- [x] The spell book as an open book (ADR-493): leather, parchment and gilt drawn in a shader, category tabs (world map, offensive,
+      buffs, debuffs, summoning), eight chapter bookmarks (every spell, six schools, warcries), ranks on a badge; one book for the map, the
+      hero screen and the battle; the mage guild keeps its look
+- [x] Spell book art: the twelve painted pieces of spellbook-prompts.md (`textures/ui/spellbook/`, imported with mipmaps)
+- [x] Spell icons for the 66 spells without one (prompts SPL-13 … SPL-30 in spell-icon-prompts.md): all 102 in (2026-12-06), every school
+  on its dark backdrop (Chaos's SPL-9 and SPL-10 and Death's and Shadow's sheets redrawn, the better of each second take kept)
+- [x] Shader warm-up (ADR-494): every way the world draws something drawn once out of sight as a game begins; no pipeline compiles in
+      play (`--pipelines` measures it)
+- [x] Localisation pipeline (ADR-496): keyed text tables in Core per language, Godot's `TranslationServer` fed from them, a Language
+      setting, the pseudo-language; the main menu, the game menu, the end screen, the leaderboard and the achievements moved
+- [ ] Move the other screens' lines to the text tables, screen by screen (the new-game and setup screens, the HUD, town, hero and
+      battle screens, the editor), then `InfoSheets`, the refusals and the prompts (ADR-471, ADR-496)
+- [x] Automated AI-vs-AI balance (ADR-495): `sim balance` plays every faction pairing from both seats; win rates with 95 % intervals
+- [ ] Look into the first balance run's findings (ADR-495): Necropolis weak (21 % of decided games on duel), the second seat's edge
+- [x] Creature worth by fights to the end (ADR-507): tiers 1–3 of the playable towns scaled down to tier 4 at 2.5 per tier, upgrades ×1.15 (never below their base), growth in range, the Inferno tier-4 lines swapped; `sim worth`
+- [x] Tier-4 growth 2 and 2.5 with a half growth (ADR-509), the lines and upgrades tuned to ADR-507
+- [ ] The rest of ADR-507: tier 5 (×1.3–1.45); the seven ability upgrades over ×1.15; slow tier-3 walkers in same-tier fights
+- [x] The owner's combat roles (ADR-513): 44 creatures' shots, throwers without the melee penalty, three shooters made melee, placeholder
+      spells; a creature caster picks among its spells (ADR-514); magic channel (Familiar) and blinding attack (Unicorn) (ADR-515)
+- [ ] Re-measure fight values and growth for ADR-513's new roles (`sim worth`, ADR-507); the owner's own spells for the placeholders
 
 ## LAN multiplayer (ADR-088, ADR-098; before 1.0, after the Phase 3 and 4 exits)
 - [x] Network layer (ADR-192): host and clients over the LAN (TCP); clients send commands, the host runs them and plays the computer
@@ -490,7 +523,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       opening on a LAN client, the host telling of the other's battles
 
 ## Phase 6: Story campaign
-- [ ] Prologue / tutorial: one small map, Haven against neutrals and a Necropolis vanguard, hints through the map events, a "Hints" setting; playable from the main menu as "Prologue" (ADR-116, ADR-118)
+- [x] Prologue / tutorial: one small map, Haven against neutrals and a Necropolis vanguard, hints through the map events, a "Hints" setting; playable from the main menu as "Prologue" (ADR-116, ADR-118): Border Watch's first map, its lessons as hint messages (map format v47), "Hints" in the settings (ADR-474)
 - [x] Scenario chaining and hero carry-over (ADR-241): campaigns of maps won one after another, carried heroes and campaign variables, campaign
       files, saves that go on with their campaign, the sample campaign Border Watch
 - [x] Dialogue and campaign triggers (ADR-242): dialogues, ending the game from an event, captured and battle events (map format v42)
@@ -516,8 +549,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       and a test for every map object (ADR-239)
 - [x] Typed content ids (ADR-243): creature, spell, artifact and building ids are types of their own; the file formats are unchanged
 - [x] Skills, roster heroes and town types as typed ids too (the pattern of ADR-243; ADR-468)
-- [ ] From the review, never planned: `InfoSheets` returning structured lines, not English text: after 1.0, with the game's localisation
-      (keys and an English table in Core, ADR-471)
+- [ ] From the review, never planned: `InfoSheets` returning structured lines, not English text: with the move of the screens to the
+      text tables (ADR-471, ADR-496)
 - [x] Small (ADR-232): the views hold the game's `GameDirector`; the map chat's place as `UiTheme` tokens; a prison tracked by the
       "release hero" handler (`Track`); `IScenarioConditionHandler`'s comment
 

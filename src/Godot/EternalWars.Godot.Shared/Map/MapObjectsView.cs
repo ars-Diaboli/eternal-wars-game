@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared.Effects;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -13,18 +14,22 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// Placeholder map objects on one level. With a viewer, objects come from that player's
 /// <see cref="ObjectMemory"/> (last known state under refog, ADR-031); without one (editor) from live state.
-/// Blocked cells are boxes, the entrance a flat plate, owned mines carry a flag in the owner's colour,
+/// Objects without art are their stand-in models (<see cref="PlaceholderModel"/>), owned mines carry a flag in the owner's colour,
 /// monsters show their creature name.
 /// </summary>
 /// <remarks>
-/// The boxes, plates and flags of the level's objects are instances of one <see cref="MultiMesh"/> per size and square of
+/// The pieces, plates and flags of the level's objects are instances of one <see cref="MultiMesh"/> per shape, size and square of
 /// <see cref="RegionTiles"/> tiles, coloured per instance (ADR-425): a dense map's tens of thousands of scenery boxes are a few draw calls,
 /// and the squares out of the camera's view (or a shadow's) are left out whole. A batch's instances are written into an array of its own and
 /// go up whole, once a frame, when they changed. A new viewer (hot-seat) or other kinds shown draw again only the objects drawn otherwise
 /// now; the rest keep their instances, nodes and captions (a caption's text is set again if it reads otherwise). A caption no object uses
-/// any more is hidden and kept for the next one. Only the quest objects' shapes and the captions are nodes of
-/// their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429), and any other
-/// object with a model of its own (a resource pile, ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. A caption shows within
+/// any more is hidden and kept for the next one. Every piece of a placeholder look is a batch instance (ADR-492); only the captions and the
+/// pickups' sparkles and towns' smoke (ADR-487) are nodes of their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429), and any other
+/// object with a model of its own (a resource pile, ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. Things a hero
+/// picks up (<see cref="IsCollectable"/>) glow a little (ADR-484): their models' batches carry a warm rim as their material overlay, and a soft
+/// round light lies on the ground under each (<c>shaders/pickup_glow.gdshader</c>), a few golden sparkles rising over it (ADR-487). A town's
+/// chimneys smoke (ADR-487); an owned object's flag is a banner on a pole flapping in the wind (<c>shaders/banner.gdshader</c>, ADR-489). A
+/// caption shows within
 /// <see cref="CaptionRange"/> of the camera, and on the object under the pointer (<see cref="MapViewContext.Pointed"/>) from any distance.
 /// </remarks>
 public partial class MapObjectsView : Node3D
@@ -34,6 +39,30 @@ public partial class MapObjectsView : Node3D
 
     /// <summary>The side of the square of tiles whose boxes of one size share a <see cref="MultiMesh"/>.</summary>
     public const int RegionTiles = 32;
+
+    private const string GlowShaderPath = "res://shared/shaders/pickup_glow.gdshader";
+
+    /// <summary>The glow's place among transparent things: over the roads' strips, under the fog.</summary>
+    private const int GlowPriority = -1;
+
+    /// <summary>The side of the round light under a pickup, in tiles.</summary>
+    private const float HaloSize = 1.2f;
+
+    /// <summary>The key of the halos' batches (no model's mesh or box size).</summary>
+    private static readonly object HaloLook = new();
+
+    /// <summary>The key of the banners' batches.</summary>
+    private static readonly object BannerLook = new();
+
+    private const string BannerShaderPath = "res://shared/shaders/banner.gdshader";
+
+    /// <summary>The colour of a banner's pole.</summary>
+    private static readonly Color PoleColour = new(0.36f, 0.3f, 0.24f);
+
+    private Mesh? _banner;
+
+    private ShaderMaterial? _glow;
+    private Mesh? _halo;
 
     private readonly Dictionary<MapObjectId, KnownObject> _drawn = [];
     private readonly Dictionary<MapObjectId, Node3D> _nodes = [];
@@ -46,7 +75,6 @@ public partial class MapObjectsView : Node3D
     private readonly Dictionary<MapPosition, MapObjectId> _objectAt = [];
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
     private readonly Dictionary<(object Look, int X, int Y), CellBatch> _batches = [];
-    private readonly MeshCache _meshes = new();
     private readonly SceneryModels _scenery = new();
     private readonly StandardMaterial3D _cellMaterial = new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true };
     private MapViewContext _context = null!;
@@ -240,8 +268,8 @@ public partial class MapObjectsView : Node3D
             tiles.Add(tile);
         }
 
-        // The model (PlaceholderModel): a piece on a tile of the footprint stands on that tile's ground, as one of a batch; the rest
-        // are nodes over the ground of the top-left tile.
+        // The model (PlaceholderModel): every piece is one of a batch; a piece on a tile of the footprint stands on that tile's ground, the rest
+        // over the ground of the top-left tile.
         Node3D? node = null;
         Node3D Root() => node ??= new Node3D { Name = $"Object_{known.Id.Value}" }; // made only for an object with parts of its own
         var origin = MapSpace.ToGround(map, known.Position);
@@ -251,9 +279,21 @@ public partial class MapObjectsView : Node3D
         if (model is not null)
         {
             var place = model.Place(map, known);
+            var collectable = IsCollectable(known.Definition.Kind);
             foreach (var (mesh, part) in model.Parts)
             {
-                cells.Add(Batch(mesh, () => mesh, place.Origin).Add(place * part, Colors.White));
+                cells.Add(Batch(mesh, () => mesh, place.Origin, collectable ? Glow() : null).Add(place * part, Colors.White));
+            }
+
+            if (collectable)
+            {
+                var tile = known.VisitPosition();
+                var ground = MapSpace.ToGround(map, tile);
+                var lift = MapSpace.GroundNormal(map, tile) * 0.03f;
+                cells.Add(Batch(HaloLook, Halo, ground).Add(new Transform3D(MapSpace.OnSlope(map, tile), ground + lift), Colors.White));
+                var sparkles = Vfx.Sparkles();
+                sparkles.Position = ground + new Vector3(0, 0.35f, 0);
+                Root().AddChild(sparkles);
             }
         }
 
@@ -275,21 +315,32 @@ public partial class MapObjectsView : Node3D
 
         foreach (var part in model is not null || creature is not null ? [] : PlaceholderModel.Of(known.Definition, known.Footprint))
         {
-            if (part.Cell is var (dx, dy))
-            {
-                var offset = new Vector3(dx, 0, dy) * MapSpace.TileSize;
-                Cell(part.Size, MapSpace.ToGround(map, known.Position.Offset(dx, dy)) + (part.Position - offset), part.Color);
-            }
-            else
-            {
-                Root().AddChild(Shape(part, origin));
-            }
+            var ground = part.Cell is var (dx, dy)
+                ? MapSpace.ToGround(map, known.Position.Offset(dx, dy)) - (new Vector3(dx, 0, dy) * MapSpace.TileSize)
+                : origin;
+            var at = ground + part.Position;
+            cells.Add(Batch((part.Shape, part.Size), () => PieceMesh(part.Shape, part.Size), at).Add(new Transform3D(PlaceholderModel.BasisOf(part), at), part.Color));
         }
 
         var top = MapSpace.ToGround(map, known.Position) + new Vector3((known.Footprint.Width - 1) / 2f, 0.9f, 0);
         if (known.Definition.Kind is MapObjectKind.Mine or MapObjectKind.Town or MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
         {
-            Cell(new Vector3(0.3f, 0.3f, 0.05f), top, known.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral);
+            // The owner's banner on its pole (ADR-489), flapping; the cloth runs from the pole along +X.
+            var colour = known.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral;
+            Cell(new Vector3(0.03f, 0.55f, 0.03f), top + new Vector3(-0.16f, -0.12f, 0), PoleColour);
+            cells.Add(Batch(BannerLook, Banner, top).Add(new Transform3D(Basis.Identity, top + new Vector3(0, 0.04f, 0)), colour));
+        }
+
+        if (known.Definition.Kind == MapObjectKind.Town)
+        {
+            // Smoke from its chimneys (ADR-487), over the middle of its footprint.
+            var middle = MapSpace.ToGround(map, known.Position) + new Vector3((known.Footprint.Width - 1) / 2f, 0, (known.Footprint.Height - 1) / 2f);
+            foreach (var chimney in new[] { new Vector3(-0.55f, 1.25f, -0.35f), new Vector3(0.6f, 1.05f, 0.1f) })
+            {
+                var smoke = Vfx.Smoke();
+                smoke.Position = middle + chimney;
+                Root().AddChild(smoke);
+            }
         }
 
         _cells[known.Id] = cells;
@@ -399,8 +450,11 @@ public partial class MapObjectsView : Node3D
     /// <summary>The batch of boxes of <paramref name="size"/> in the square of tiles <paramref name="at"/> lies in.</summary>
     private CellBatch Box(Vector3 size, Vector3 at) => Batch(size, () => new BoxMesh { Size = size, Material = _cellMaterial }, at);
 
-    /// <summary>The batch of <paramref name="look"/> (a box's size or a model's mesh) in the square of tiles <paramref name="at"/> lies in.</summary>
-    private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at)
+    /// <summary>
+    /// The batch of <paramref name="look"/> (a box's size or a model's mesh) in the square of tiles <paramref name="at"/> lies in; one made now
+    /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
+    /// </summary>
+    private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at, Material? overlay = null)
     {
         var side = RegionTiles * MapSpace.TileSize;
         var key = (look, (int)Mathf.Floor((at.X + (MapSpace.TileSize / 2)) / side), (int)Mathf.Floor((at.Z + (MapSpace.TileSize / 2)) / side));
@@ -412,6 +466,7 @@ public partial class MapObjectsView : Node3D
             var corner = new Vector3((key.Item2 * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Item3 * side) - (MapSpace.TileSize * 1.5f));
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
             batch = new CellBatch(mesh(), bounds, Changed);
+            batch.Node.MaterialOverlay = overlay;
             AddChild(batch.Node);
             _batches[key] = batch;
         }
@@ -478,6 +533,51 @@ public partial class MapObjectsView : Node3D
             _ => 0.9f,
         }, creature.IsFlying ? 0.15f : 0);
 
+    /// <summary>
+    /// Whether a hero picks the object up, so it glows (ADR-484): resource piles, treasure chests, artifacts, loot and Pandora's Boxes — what
+    /// the puzzle map leaves out as gone once visited, monsters, prisons and quest guards aside.
+    /// </summary>
+    public static bool IsCollectable(MapObjectKind kind) =>
+        kind is MapObjectKind.ResourcePile or MapObjectKind.TreasureChest or MapObjectKind.Artifact or MapObjectKind.Loot or MapObjectKind.PandorasBox;
+
+    /// <summary>A banner's cloth: a strip from the pole along +X, finely cut along its length so it can ripple; made once.</summary>
+    private Mesh Banner()
+    {
+        if (_banner is null)
+        {
+            var material = new ShaderMaterial { Shader = GD.Load<Shader>(BannerShaderPath) };
+            _banner = new QuadMesh { Size = new Vector2(0.32f, 0.2f), SubdivideWidth = 8, CenterOffset = new Vector3(0, 0, 0), Material = material };
+        }
+
+        return _banner;
+    }
+
+    /// <summary>The rim on a pickup's model, made once.</summary>
+    private ShaderMaterial Glow()
+    {
+        if (_glow is null)
+        {
+            _glow = new ShaderMaterial { Shader = GD.Load<Shader>(GlowShaderPath), RenderPriority = GlowPriority };
+            _glow.SetShaderParameter("strength", 0.8f);
+        }
+
+        return _glow;
+    }
+
+    /// <summary>The round light under a pickup: a flat square on the ground, made once.</summary>
+    private Mesh Halo()
+    {
+        if (_halo is null)
+        {
+            var material = new ShaderMaterial { Shader = GD.Load<Shader>(GlowShaderPath), RenderPriority = GlowPriority };
+            material.SetShaderParameter("halo", true);
+            material.SetShaderParameter("strength", 0.55f);
+            _halo = new PlaneMesh { Size = new Vector2(HaloSize, HaloSize) * MapSpace.TileSize, Material = material };
+        }
+
+        return _halo;
+    }
+
     /// <summary>A figure piece's mesh for its batch, coloured by each instance.</summary>
     private Mesh FigureMesh(FigureShape shape, Vector3 size)
     {
@@ -486,18 +586,13 @@ public partial class MapObjectsView : Node3D
         return mesh;
     }
 
-    /// <summary>A piece of the model that stands on no tile of its own, as a node; objects of one colour and size share mesh and material.</summary>
-    private MeshInstance3D Shape(ModelPart part, Vector3 at) => new()
+    /// <summary>A placeholder model's piece mesh for its batch, coloured by each instance.</summary>
+    private Mesh PieceMesh(ModelShape shape, Vector3 size)
     {
-        Mesh = part.Shape switch
-        {
-            ModelShape.Box => _meshes.Box(part.Size, part.Color),
-            ModelShape.Cone => _meshes.Cylinder(0, part.Size.X, part.Size.Y, part.Color),
-            ModelShape.Cylinder => _meshes.Cylinder(part.Size.X, part.Size.X, part.Size.Y, part.Color),
-            _ => _meshes.Sphere(part.Size.X, part.Color),
-        },
-        Position = at + part.Position,
-    };
+        var mesh = PlaceholderModel.Mesh(shape, size);
+        mesh.Material = _cellMaterial;
+        return mesh;
+    }
 }
 
 /// <summary>

@@ -1,0 +1,418 @@
+using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
+using EternalWars.Godot.Shared.Effects;
+using EternalWars.Godot.Shared.Events;
+using Godot;
+
+namespace EternalWars.Godot.Shared.Map;
+
+/// <summary>
+/// The adventure map's light and air (ADR-488, ADR-489): the environment the strategy camera draws through and the sun.
+/// <list type="bullet">
+///   <item>The week's light (<see cref="WeekLight"/>): dawn on day 1, full day on days 2–5, a golden afternoon on day 6, dusk on day 7, eased over
+///   a few seconds when a day starts; the underground keeps a steady light.</item>
+///   <item>Always: a bloom tuned so the pickups' glow, sparkles and spells bloom softly, nothing else.</item>
+///   <item>With the atmosphere on (<see cref="Enabled"/>, a graphics setting): ambient occlusion so objects sit on the ground; a low mist in the
+///   valleys (a volume of fog thickest at the bottom, thicker at dawn and dusk); a colour grade by the ground the camera looks at
+///   (<see cref="ColourGrade"/>, a lookup table eased towards the new ground); cloud shadows drifting over the ground and water; the wind in the
+///   trees, grass and banners; a few birds circling near the camera; fireflies over grass, forest and marsh at dusk.</item>
+/// </list>
+/// Looks only: it reads the state, the view context and the camera, and changes nothing.
+/// </summary>
+public partial class AtmosphereView : Node3D
+{
+    /// <summary>How long a change of day's light takes, in seconds.</summary>
+    private const float DayChangeSeconds = 3f;
+
+    /// <summary>How often the ground under the camera is looked at again for the grade, in seconds.</summary>
+    private const float GradeEvery = 0.4f;
+
+    /// <summary>The size of the grade's lookup table along each axis.</summary>
+    private const int LutSize = 17;
+
+    /// <summary>How dark the darkest cloud's shadow is (a share of the light taken).</summary>
+    private const float CloudShadow = 0.2f;
+
+    private readonly global::Godot.Environment _environment = new();
+    private readonly List<Flock> _flocks = [];
+    private ImageTexture3D? _lut;
+    private MapViewContext _context = null!;
+    private DirectionalLight3D _sun = null!;
+    private Func<Vector3> _focus = () => Vector3.Zero;
+    private FogVolume _mist = null!;
+    private FogMaterial _mistMaterial = null!;
+    private GpuParticles3D _fireflies = null!;
+    private Node3D _birds = null!;
+    private WeekLight _light = WeekLight.Day;
+    private WeekLight _from = WeekLight.Day;
+    private WeekLight _to = WeekLight.Day;
+    private float _change = 1f;
+    private ColourGrade _grade = ColourGrade.Neutral;
+    private ColourGrade _gradeShown = ColourGrade.Neutral;
+    private ColourGrade _gradeTarget = ColourGrade.Neutral;
+    private float _gradeTimer;
+    private float _fertile;
+    private bool _enabled = true;
+
+    /// <summary>The environment the strategy camera draws through.</summary>
+    public global::Godot.Environment Environment => _environment;
+
+    /// <summary>Whether the atmosphere is drawn (the setting, ADR-488): off, the map is drawn plainly in the day's light with the bloom.</summary>
+    public bool Enabled
+    {
+        get => _enabled;
+        set
+        {
+            _enabled = value;
+            Apply();
+        }
+    }
+
+    /// <summary>The light now (the week's, eased), for the sounds' dusk and the tests of the look.</summary>
+    public WeekLight Light => _light;
+
+    /// <summary>
+    /// Draws the map of <paramref name="context"/> through <paramref name="camera"/> with <paramref name="sun"/>; <paramref name="focus"/> is the
+    /// ground point the camera looks at (asked every frame).
+    /// </summary>
+    public void Bind(MapViewContext context, DirectionalLight3D sun, Camera3D camera, Func<Vector3> focus, bool enabled)
+    {
+        _shown = this;
+        _context = context;
+        _sun = sun;
+        _focus = focus;
+        _enabled = enabled;
+        Name = "Atmosphere";
+        Build();
+        camera.Environment = _environment;
+        _light = _to = _from = LightNow();
+        ShowLight(_light);
+        _gradeTarget = _gradeShown = _grade = GradeNow();
+        UpdateLut(_grade);
+        this.SubscribeWhileInTree<DayStarted>(context.Events, _ => ChangeLight());
+        this.WhileInTree(() => context.LevelChanged += LevelChanged, () => context.LevelChanged -= LevelChanged);
+        Apply();
+    }
+
+    /// <summary>
+    /// The environment of the battle's camera (ADR-488): the same bloom (spells glow) and, with the atmosphere on, ambient occlusion; the battle
+    /// keeps its own plain light otherwise.
+    /// </summary>
+    public static global::Godot.Environment BattleEnvironment(bool atmosphere)
+    {
+        var environment = new global::Godot.Environment { BackgroundMode = global::Godot.Environment.BGMode.ClearColor };
+        Ambient(environment, new Rgb(0.62f, 0.68f, 0.78f), 1f);
+        Bloom(environment);
+        Occlusion(environment, atmosphere);
+        return environment;
+    }
+
+    /// <summary>The view whose game is shown: one freed after a new game began must not reset that game's sky.</summary>
+    private static AtmosphereView? _shown;
+
+    public override void _ExitTree()
+    {
+        if (_shown != this)
+        {
+            return;
+        }
+
+        _shown = null;
+        RenderingServer.GlobalShaderParameterSet("cloud_shadow", 0f);
+        RenderingServer.GlobalShaderParameterSet(Foliage.Wind, 0.6f);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_context is null)
+        {
+            return;
+        }
+
+        var dt = (float)delta;
+        if (_change < 1f)
+        {
+            _change = Math.Min(1f, _change + (dt / DayChangeSeconds));
+            _light = _from.Towards(_to, StepEasing.Smooth(_change));
+            ShowLight(_light);
+        }
+
+        var focus = _focus();
+        _gradeTimer -= dt;
+        if (_gradeTimer <= 0f)
+        {
+            _gradeTimer = GradeEvery;
+            var mix = Mix(focus);
+            _gradeTarget = _enabled ? ColourGrade.For(mix) : ColourGrade.Neutral;
+            _fertile = mix[TerrainType.Grass] + mix[TerrainType.ForestFloor] + mix[TerrainType.Swamp] + mix[TerrainType.Dirt];
+        }
+
+        _grade = _grade.Towards(_gradeTarget, Math.Min(1f, dt * 1.5f));
+        if (!_grade.Near(_gradeShown))
+        {
+            UpdateLut(_grade);
+        }
+
+        var ground = new Vector3(focus.X, MapSpace.GroundY(_context.State.Map, _context.Level, focus.X, focus.Z), focus.Z);
+        _fireflies.Position = ground + new Vector3(0, 0.7f, 0);
+        var fireflies = _enabled && _context.Level == 0 ? Math.Clamp((_light.Dusk - 0.5f) * 2f * _fertile * 1.4f, 0f, 1f) : 0f; // evening only
+        _fireflies.AmountRatio = fireflies;
+        _fireflies.Emitting = fireflies > 0.05f;
+        _mistMaterial.Density = 0.035f + (0.18f * _light.Mist);
+        if (_birds.Visible)
+        {
+            foreach (var flock in _flocks)
+            {
+                flock.Fly(dt, ground);
+            }
+        }
+    }
+
+    private void Build()
+    {
+        _environment.BackgroundMode = global::Godot.Environment.BGMode.ClearColor;
+        Bloom(_environment);
+        _environment.AdjustmentEnabled = true;
+        _environment.VolumetricFogDensity = 0f; // only the mist's volume
+        _environment.VolumetricFogAlbedo = new Color(0.92f, 0.94f, 0.98f);
+        _environment.VolumetricFogLength = 56f;
+        _environment.VolumetricFogDetailSpread = 2f;
+        _environment.VolumetricFogTemporalReprojectionEnabled = true;
+        _environment.VolumetricFogAmbientInject = 0.6f;
+
+        var map = _context.State.Map;
+        _mistMaterial = new FogMaterial { Density = 0.05f, Albedo = new Color(0.9f, 0.92f, 0.96f), HeightFalloff = 2.2f, EdgeFade = 0.2f };
+        _mist = new FogVolume
+        {
+            Name = "Mist", Shape = RenderingServer.FogVolumeShape.Box, Material = _mistMaterial,
+            Size = new Vector3(map.Width + 4, 1.6f, map.Height + 4) * MapSpace.TileSize,
+        };
+        AddChild(_mist);
+        PlaceMist();
+
+        _fireflies = Vfx.Fireflies(new Vector3(7f, 0.5f, 6f));
+        _fireflies.Emitting = false;
+        AddChild(_fireflies);
+
+        _birds = new Node3D { Name = "Birds" };
+        AddChild(_birds);
+        var mesh = BirdMesh();
+        var random = new Random(_context.State.Map.Width * 31 + _context.State.Map.Height); // looks only: not the game's randomness
+        for (var i = 0; i < 3; i++)
+        {
+            _flocks.Add(new Flock(_birds, mesh, 3 + i, random));
+        }
+    }
+
+    /// <summary>The atmosphere's parts on or off, the globals the shaders read set.</summary>
+    private void Apply()
+    {
+        if (_context is null)
+        {
+            return;
+        }
+
+        var surface = _context.Level == 0;
+        Occlusion(_environment, _enabled);
+        _environment.VolumetricFogEnabled = _enabled;
+        _mist.Visible = _enabled;
+        _birds.Visible = _enabled && surface;
+        RenderingServer.GlobalShaderParameterSet("cloud_shadow", _enabled && surface ? CloudShadow : 0f);
+        RenderingServer.GlobalShaderParameterSet(Foliage.Wind, _enabled ? 1f : 0f);
+        _gradeTimer = 0f;
+    }
+
+    private void LevelChanged()
+    {
+        _light = _from = _to = LightNow();
+        _change = 1f;
+        ShowLight(_light);
+        PlaceMist();
+        Apply();
+    }
+
+    private void ChangeLight()
+    {
+        _from = _light;
+        _to = LightNow();
+        _change = 0f;
+    }
+
+    private WeekLight LightNow() =>
+        _context.Level > 0 ? WeekLight.Underground : LaunchArguments.LightDay is { } day ? WeekLight.OfDay(day) : WeekLight.Of(_context.State.Date);
+
+    private ColourGrade GradeNow() => _enabled ? ColourGrade.For(Mix(_focus())) : ColourGrade.Neutral;
+
+    private TerrainMix Mix(Vector3 focus) =>
+        TerrainMix.Around(_context.State.Map, _context.Level, focus.X / MapSpace.TileSize, focus.Z / MapSpace.TileSize, known: _context.IsExplored);
+
+    private void PlaceMist()
+    {
+        var map = _context.State.Map;
+        _mist.Position = new Vector3((map.Width - 1) / 2f, (-_context.Level * MapSpace.LevelSpacing) + 0.3f, (map.Height - 1) / 2f) * MapSpace.TileSize;
+    }
+
+    /// <summary>The sun and the sky's light of <paramref name="light"/>.</summary>
+    private void ShowLight(WeekLight light)
+    {
+        _sun.RotationDegrees = new Vector3(-light.SunElevation, light.SunAzimuth, 0);
+        _sun.LightColor = new Color(light.Sun.R, light.Sun.G, light.Sun.B);
+        _sun.LightEnergy = light.SunEnergy;
+        Ambient(_environment, light.Ambient, light.AmbientEnergy);
+    }
+
+    /// <summary>The colour grade's lookup table: each colour as the grade makes it (<see cref="ColourGrade.Apply"/>).</summary>
+    private void UpdateLut(ColourGrade grade)
+    {
+        _gradeShown = grade;
+        var images = new global::Godot.Collections.Array<Image>();
+        var data = new byte[LutSize * LutSize * 3];
+        for (var b = 0; b < LutSize; b++)
+        {
+            for (var g = 0; g < LutSize; g++)
+            {
+                for (var r = 0; r < LutSize; r++)
+                {
+                    var graded = grade.Apply(new Rgb(r / (LutSize - 1f), g / (LutSize - 1f), b / (LutSize - 1f)));
+                    var i = ((g * LutSize) + r) * 3;
+                    data[i] = (byte)Math.Round(graded.R * 255f);
+                    data[i + 1] = (byte)Math.Round(graded.G * 255f);
+                    data[i + 2] = (byte)Math.Round(graded.B * 255f);
+                }
+            }
+
+            images.Add(Image.CreateFromData(LutSize, LutSize, false, Image.Format.Rgb8, data));
+        }
+
+        if (_lut is null)
+        {
+            _lut = new ImageTexture3D();
+            _lut.Create(Image.Format.Rgb8, LutSize, LutSize, LutSize, false, images);
+            _environment.AdjustmentColorCorrection = _lut;
+        }
+        else
+        {
+            _lut.Update(images);
+        }
+    }
+
+    /// <summary>The sky's light as the map had it without an environment (the clear colour's grey), tinted by the day's.</summary>
+    private static void Ambient(global::Godot.Environment environment, Rgb ambient, float energy)
+    {
+        environment.AmbientLightSource = global::Godot.Environment.AmbientSource.Color;
+        environment.AmbientLightColor = new Color(ambient.R, ambient.G, ambient.B) * 0.48f;
+        environment.AmbientLightEnergy = energy;
+    }
+
+    /// <summary>The bloom: only what is brighter than white glows (the pickups' glow added onto the ground, sparkles, spells).</summary>
+    private static void Bloom(global::Godot.Environment environment)
+    {
+        environment.GlowEnabled = true;
+        environment.GlowIntensity = 0.55f;
+        environment.GlowStrength = 1f;
+        environment.GlowBloom = 0f;
+        environment.GlowHdrThreshold = 1f;
+        environment.GlowHdrScale = 2f;
+        environment.GlowBlendMode = global::Godot.Environment.GlowBlendModeEnum.Additive;
+        environment.SetGlowLevel(0, 0f);
+        environment.SetGlowLevel(1, 1f);
+        environment.SetGlowLevel(2, 0.8f);
+        environment.SetGlowLevel(3, 0.4f);
+        environment.SetGlowLevel(4, 0f);
+    }
+
+    /// <summary>Screen-space ambient occlusion at the map's scale (a tile a metre), or none.</summary>
+    private static void Occlusion(global::Godot.Environment environment, bool on)
+    {
+        environment.SsaoEnabled = on;
+        environment.SsaoRadius = 0.8f;
+        environment.SsaoIntensity = 1.8f;
+        environment.SsaoPower = 1.5f;
+        environment.SsaoDetail = 0.5f;
+        environment.SsaoHorizon = 0.06f;
+        environment.SsaoSharpness = 0.98f;
+        environment.SsaoLightAffect = 0.15f;
+    }
+
+    /// <summary>A bird: a shallow V of two wings along X, their tips beating in the shader (<c>shaders/bird.gdshader</c>).</summary>
+    private static Mesh BirdMesh()
+    {
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        Vector3[] spine = [new(-0.13f, 0, 0), new(0, 0, 0), new(0.13f, 0, 0)];
+        float[] chord = [0.015f, 0.045f, 0.015f];
+        for (var s = 0; s < 2; s++)
+        {
+            var (a, b) = (spine[s], spine[s + 1]);
+            var (ca, cb) = (chord[s], chord[s + 1]);
+            var (ua, ub) = (s / 2f, (s + 1) / 2f);
+            void Vertex(Vector3 at, float u)
+            {
+                tool.SetUV(new Vector2(u, 0));
+                tool.SetNormal(Vector3.Up);
+                tool.AddVertex(at);
+            }
+
+            Vertex(a + new Vector3(0, 0, -ca), ua);
+            Vertex(b + new Vector3(0, 0, -cb), ub);
+            Vertex(b + new Vector3(0, 0, cb), ub);
+            Vertex(a + new Vector3(0, 0, -ca), ua);
+            Vertex(b + new Vector3(0, 0, cb), ub);
+            Vertex(a + new Vector3(0, 0, ca), ua);
+        }
+
+        var mesh = tool.Commit();
+        mesh.SurfaceSetMaterial(0, new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/bird.gdshader") });
+        return mesh;
+    }
+
+    /// <summary>A few birds circling a point near the camera; when the camera has gone far, they come round another.</summary>
+    private sealed class Flock
+    {
+        private readonly List<MeshInstance3D> _birds = [];
+        private readonly Random _random;
+        private Vector3 _centre;
+        private float _angle;
+        private readonly float _radius;
+        private readonly float _height;
+        private readonly float _speed;
+
+        public Flock(Node3D parent, Mesh mesh, int count, Random random)
+        {
+            _random = random;
+            _radius = 2.2f + (random.NextSingle() * 2f);
+            _height = 4.5f + (random.NextSingle() * 2f);
+            _speed = (0.25f + (random.NextSingle() * 0.15f)) * (random.Next(2) == 0 ? 1f : -1f);
+            _angle = random.NextSingle() * MathF.Tau;
+            _centre = new Vector3(float.NaN, 0, 0);
+            for (var i = 0; i < count; i++)
+            {
+                var bird = new MeshInstance3D { Mesh = mesh, Name = "Bird", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                parent.AddChild(bird);
+                _birds.Add(bird);
+            }
+        }
+
+        public void Fly(float dt, Vector3 focus)
+        {
+            if (float.IsNaN(_centre.X) || new Vector2(_centre.X - focus.X, _centre.Z - focus.Z).Length() > 13f)
+            {
+                _centre = focus + new Vector3((_random.NextSingle() - 0.5f) * 14f, 0, (_random.NextSingle() - 0.5f) * 10f);
+            }
+
+            _centre.Y = Mathf.Lerp(_centre.Y, focus.Y, Math.Min(1f, dt));
+            _angle += _speed * dt;
+            for (var i = 0; i < _birds.Count; i++)
+            {
+                var a = _angle - (i * 0.32f * Math.Sign(_speed));
+                var r = _radius + (i % 2 * 0.35f);
+                var at = _centre + new Vector3(MathF.Cos(a) * r, _height + (MathF.Sin((a * 2f) + i) * 0.25f), MathF.Sin(a) * r);
+                var ahead = new Vector3(-MathF.Sin(a), 0, MathF.Cos(a)) * Math.Sign(_speed);
+                var bird = _birds[i];
+                bird.Position = at;
+                bird.Basis = Basis.LookingAt(ahead, Vector3.Up) * new Basis(Vector3.Forward, -0.25f * Math.Sign(_speed)); // banked into the turn
+            }
+        }
+    }
+}

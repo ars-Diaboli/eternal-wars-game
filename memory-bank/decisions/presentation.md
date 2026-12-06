@@ -1,6 +1,6 @@
 # Decisions: Presentation and UI
 
-**Covers**: Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry.
+**Covers**: Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio.
 
 **Current rules**: [docs/design/presentation.md](../../docs/design/presentation.md), [docs/content/prompts/](../../docs/content/prompts/). The design and technical docs state the rules as they are now; the ADRs below are the reasons and the history. A later ADR can change an earlier one: check the status and the [index](README.md) before relying on one.
 
@@ -165,7 +165,30 @@
 | [466](#adr-466-placeholder-figures-for-creatures-and-heroes-primitives-put-together-by-kind-owner-2026-12-03) | Placeholder figures for creatures and heroes: primitives put together by kind (owner, 2026-12-03) | implemented |
 | [470](#adr-470-the-themes-near-values-unified-two-wrapping-widths-one-screen-title-size-one-window-dim-the-events-tabs-colours-follow-the-high-contrast-owner-ui-4-adr-459-2026-12-03) | The theme's near values unified: two wrapping widths, one screen title size, one window dim; the Events tab's colours follow the high contrast (owner, UI-4, ADR-459, 2026-12-03) | implemented |
 | [473](#adr-473-the-owners-v2-terrain-textures-on-the-map-and-the-battlefield-1024-px-shown-as-painted-tundra-stone-circles-and-coal-mine-owner-adr-240-adr-458-2026-12-03) | The owner's v2 terrain textures on the map and the battlefield, 1024 px, shown as painted; tundra, stone circles and coal mine (owner, ADR-240, ADR-458, 2026-12-03) | implemented |
-
+| [479](#adr-479-creature-portraits-on-one-scale-by-size-class-long-weapons-tails-and-wings-may-be-cut-26-sheets-to-regenerate-owner-2026-12-04) | Creature portraits on one scale by size class; long weapons, tails and wings may be cut; 26 sheets to regenerate (owner, 2026-12-04) | accepted |
+| [480](#adr-480-the-pegasus-is-ridden-an-elf-rider-with-a-long-hafted-sabre-glaive-owner-adr-360-adr-479-2026-12-04) | The Pegasus is ridden: an elf rider with a long-hafted sabre glaive (owner, ADR-360, ADR-479, 2026-12-04) | implemented |
+| [481](#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | implemented |
+| [482](#adr-482-roads-as-smooth-curves-round-turns-a-slight-twist-on-straight-stretches-owner-adr-428-2026-12-05) | Roads as smooth curves: round turns, a slight twist on straight stretches (owner, ADR-428, 2026-12-05) | implemented |
+| [484](#adr-484-resource-piles-turned-3045-off-the-grid-pickups-glow-a-little-a-warm-rim-and-a-round-light-under-them-owner-adr-437-2026-12-05) | Resource piles turned 30–45° off the grid; pickups glow a little: a warm rim and a round light under them (owner, ADR-437, 2026-12-05) | implemented |
+| [485](#adr-485-eased-hero-walking-and-a-gliding-camera-owner-adr-022-adr-095-2026-12-05) | Eased hero walking and a gliding camera (owner, ADR-022, ADR-095, 2026-12-05) | implemented |
+| [486](#adr-486-event-driven-audio-effects-music-by-screen-ambient-beds-by-the-ground-five-volumes-stand-in-sounds-made-in-code-owner-2026-12-05) | Event-driven audio: effects, music by screen, ambient beds by the ground, five volumes; stand-in sounds made in code (owner, 2026-12-05) | implemented |
+| [487](#adr-487-visual-effects-spell-bursts-by-school-pickup-sparkles-walking-dust-chimney-smoke-dusk-fireflies-owner-adr-484-2026-12-05) | Visual effects: spell bursts by school, pickup sparkles, walking dust, chimney smoke, dusk fireflies (owner, ADR-484, 2026-12-05) | implemented |
+| [488](#adr-488-the-maps-atmosphere-ambient-occlusion-valley-mist-a-colour-grade-by-the-ground-bloom-for-glows-cloud-shadows-an-atmosphere-setting-owner-2026-12-05) | The map's atmosphere: ambient occlusion, valley mist, a colour grade by the ground, bloom for glows, cloud shadows; an Atmosphere setting (owner, 2026-12-05) | implemented |
+| [489](#adr-489-a-living-world-and-the-weeks-light-wind-sway-lapping-water-circling-birds-flapping-banners-dawn-on-day-1-dusk-on-day-7-owner-2026-12-05) | A living world and the week's light: wind sway, lapping water, circling birds, flapping banners; dawn on day 1, dusk on day 7 (owner, 2026-12-05) | implemented |
+| [492](#adr-492-placeholder-looks-for-the-map-objects-without-art-walled-towns-by-faction-mines-buildings-and-scenery-of-simple-shapes-owner-adr-254-2026-12-05) | Placeholder looks for the map objects without art: walled towns by faction, mines, buildings and scenery of simple shapes (owner, ADR-254, 2026-12-05) | implemented |
+| [493](#adr-493-the-spell-book-as-an-open-book-tooled-leather-and-parchment-category-tabs-eight-chapter-bookmarks-ranks-on-a-badge-the-mage-guild-keeps-its-look-owner-adr-210-adr-314-adr-407-2026-12-05) | The spell book as an open book: tooled leather and parchment, category tabs, eight chapter bookmarks, ranks on a badge; the mage guild keeps its look (owner, ADR-210, ADR-314, ADR-407, 2026-12-05) | implemented |
+| [494](#adr-494-shader-warm-up-one-hidden-copy-of-every-way-the-world-is-drawn-a-few-frames-after-it-is-built-so-no-pipeline-compiles-in-play-owner-adr-487-adr-488-2026-12-05) | Shader warm-up: one hidden copy of every way the world is drawn, a few frames after it is built, so no pipeline compiles in play (owner, ADR-487, ADR-488, 2026-12-05) | implemented |
+| [497](#adr-497-towns-fill-their-7--7-footprint-a-cut-cornered-curtain-wall-a-set-back-gatehouse-a-citadel-a-landmark-per-faction-and-streets-drawn-at-93--so-no-piece-reaches-a-free-cell-owner-adr-492-2026-12-05) | Towns fill their 7 × 7 footprint: a cut-cornered curtain wall, a set-back gatehouse, a citadel, a landmark per faction and streets, drawn at 93 % so no piece reaches a free cell (owner, ADR-492, 2026-12-05) | implemented |
+| [500](#adr-500-the-taverns-sheet-is-the-hero-screens-card-the-hero-as-hiring-brings-it-its-skills-as-tiles-its-spells-artifacts-and-army-owner-adr-481-2026-12-06) | The tavern's sheet is the hero screen's card: the hero as hiring brings it, its skills as tiles, its spells, artifacts and army (owner, ADR-481, 2026-12-06) | implemented |
+| [501](#adr-501-a-relics-or-sets-description-is-in-its-pieces-tooltips-and-information-not-under-the-paper-doll-which-keeps-only-join-and-take-apart-owner-adr-407-2026-12-06) | A relic's or set's description is in its pieces' tooltips and information, not under the paper doll, which keeps only Join and Take apart (owner, ADR-407, 2026-12-06) | implemented |
+| [502](#adr-502-a-skills-level-is-a-roman-numeral-on-the-spell-books-rank-badge-at-its-tiles-corner-in-place-of-pips-owner-adr-463-adr-493-2026-12-06) | A skill's level is a Roman numeral on the spell book's rank badge at its tile's corner, in place of pips (owner, ADR-463, ADR-493, 2026-12-06) | implemented |
+| [503](#adr-503-the-exchange-screens-sides-are-laid-out-as-the-hero-screen-the-portrait-card-with-the-skills-the-doll-with-its-machines-and-the-backpack-the-army-at-the-foot-owner-adr-407-adr-461-2026-12-06) | The exchange screen's sides are laid out as the hero screen: the portrait card with the skills, the doll with its machines and the backpack, the army at the foot (owner, ADR-407, ADR-461, 2026-12-06) | implemented |
+| [504](#adr-504-the-town-screen-is-its-3d-scene-over-one-bottom-bar-of-icon-grids-the-emblem-the-heroes-buttons-the-armies-the-stacks-actions-the-windows-and-the-quick-recruitment-row-owner-adr-296-adr-407-2026-12-06) | The town screen is its 3D scene over one bottom bar of icon grids: the emblem, the heroes' buttons, the armies, the stacks' actions, the windows and the quick recruitment row (owner, ADR-296, ADR-407, 2026-12-06) | implemented |
+| [505](#adr-505-the-exchange-screens-armies-share-a-row-under-the-sides-with-the-action-strip-between-them-the-taverns-army-is-a-read-only-army-row-owner-adr-500-adr-503-2026-12-06) | The exchange screen's armies share a row under the sides with the action strip between them; the tavern's army is a read-only army row (owner, ADR-500, ADR-503, 2026-12-06) | implemented |
+| [506](#adr-506-a-short-tooltip-shows-only-on-the-status-bar-whose-line-is-always-one-line-owner-adr-309-2026-12-06) | A short tooltip shows only on the status bar, whose line is always one line (owner, ADR-309, 2026-12-06) | implemented |
+| [508](#adr-508-the-taverns-card-has-no-portrait-no-morale-luck-or-scouting-and-no-bars-experience-mana-and-movement-as-stats-the-tiles-under-them-owner-adr-500-2026-12-06) | The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06) | implemented |
+| [512](#adr-512-the-taverns-sheet-keeps-its-boxes-in-place-the-skills-beside-the-card-scrolling-up-and-down-under-them-the-army-under-it-the-artifacts-as-large-as-the-skills-scrolling-sideways-the-window-as-wide-as-its-content-owner-adr-508-2026-12-06) | The tavern's sheet keeps its boxes in place: the skills beside the card scrolling up and down, under them the army, under it the artifacts as large as the skills scrolling sideways; the window as wide as its content (owner, ADR-508, 2026-12-06) | implemented |
+| [516](#adr-516-the-recruitment-window-as-three-columns-the-towns-creatures-by-tier-the-picked-ones-card-with-recruit-and-recruit-all-and-its-portrait-large-on-its-factions-backdrop-owner-adr-296-2026-12-06) | The recruitment window as three columns: the town's creatures by tier, the picked one's card with Recruit and Recruit all, and its portrait large on its faction's backdrop (owner, ADR-296, 2026-12-06) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -2696,7 +2719,9 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
 - **Owner**: use the v2 texture sets on the adventure map and the battlefield; add terrains for the sets that are new; downsize the
   textures to 1024 px; the shader seemed to shift the colours.
 - **One texture for both**: every terrain's picture and maps (`textures/terrain/<id>.png` with `_normal`, `_roughness`, `_ao`,
-  `_height`, lava's `_emissive`) are the owner's v2 sets, painted as 120 m (ADR-458). The battlefield shows the same picture, one
+  `_height`, lava's `_emissive`) are the owner's v2 sets, painted as 120 m (ADR-458); lava's is the owner's later folded lava with
+  continuous fissures (2026-12-04). They are the final terrain pictures (owner): they replace the pictures generated meanwhile on
+  `main` for snow, ice, water, shallow water, swamp, sand, beach, cursed lands and rocky ground. The battlefield shows the same picture, one
   repeat over 8 × 8 cells (4 units, as before), and now reads the normal, roughness, occlusion and glow maps as well
   (`AdventureMapView.TerrainMaterial`), with the splat's strengths (`TerrainSplat.NormalStrength`, `OcclusionLightAffect`,
   `EmissionEnergy`). The prompts' `BATTLE-LEAD` (12 m) is gone; one prompt makes the texture for both.
@@ -2718,3 +2743,444 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
   were; the editor's terrain brush offers them. A tournament's neutral ground (a terrain no town is native to) may now be one of them.
 - **Not done**: prompt sections for the three new terrains in
   [terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md) (their sets came without them).
+
+### ADR-479: Creature portraits on one scale by size class; long weapons, tails and wings may be cut; 26 sheets to regenerate (owner, 2026-12-04)
+**Status**: accepted.
+
+- **Owner**: creature portraits of one size looked different heights (Haven's and Sylvan's humanoids), and big creatures looked
+  smaller than small ones, because each was fitted whole into its own cell and a long one was drawn smaller to fit.
+- **Rule**: one scale for every portrait, by the creature's `size`: its body (head to feet, without weapons, wings, tails or plumes)
+  338 px for Small, 430 for Medium, 496 for Large on the 512 square, the feet on one line 16 px above the bottom. What then runs past
+  the edges (a spear, a lance, a tail, a wing, a dragon's hindquarters) is cut: a cut weapon keeps the sense of size. The head always
+  stays whole inside the 2:3 middle. The creature prompts' framing passages and `NEG-CREATURE` say so
+  ([creature-icon-prompts.md](../../docs/content/prompts/creature-icon-prompts.md)).
+- **Existing portraits**: re-framed to the rule where that needs at most 1.6× enlargement (the 512 px files stay sharp at the largest
+  display, 160 px, at 2× UI scale): 154 of 185. The other 31, and the four neutrals without a portrait, need their sheets
+  regenerated, a base and its upgrade together: 26 sheets (Haven H6, H7; Sylvan S7, S9; Necropolis N3, N5, N7, N9, N10, N11; Inferno
+  I3, I8; Dungeon D5, D7; Stronghold T4, T9; Swamp Bestiary W2, W3, W5, W6, W7; Conflux C2, C7; Dragon Utopia U2; Neutral X1, X2).
+- **Cut so far** (2026-12-04, on this scale, the head top set by eye without crowns, horns, spines, staffs or lances): Sylvan S6–S8 and
+  S9's fire bird (ADR-480), Necropolis N3–N11 (ghoul to lich dragon, 18 portraits; the banshee's first). The phoenix still needs its
+  background removed. The wraith's smoke and the ghost dragon's mist fill their cells; the ghost and lich dragons' straight left edge
+  (the sheet's cell edge) lies outside the 2:3 middle. Inferno I3 (hell hound, cerberus) and I8 (juggernaut, ravager): the hounds,
+  long and low, are sized so the whole body shows (the hell hound at 0.70 of the sheet, not the height rule's 0.88) and the cerberus
+  moved 48 px left so its three heads stay inside the 2:3 middle; the ravager's smoke is left out of its height. Dungeon D5 (dark and grim raider: the rider's head top, the plume and weapons left out)
+  and D7 (manticore and scorpicore: from the wings' top, so the whole lion shows; the scorpicore's tail runs past the top and it is moved
+  24 px left so its head stays inside the 2:3 middle).
+
+### ADR-480: The Pegasus is ridden: an elf rider with a long-hafted sabre glaive (owner, ADR-360, ADR-479, 2026-12-04)
+**Status**: implemented (2026-12-04). Prompts and creature tags only: no rule, save or LAN change.
+
+- **Owner**: a generated Pegasus sheet came without riders; the Pegasus is not riderless: an elf rides it, with a rather long-hafted,
+  sabre-like weapon.
+- **Prompt** (Sylvan sheet S6): the portrait now opens with the rider (an elf on a pegasus, as the other mounted creatures open), holds
+  a glaive (a pale ash haft longer than the rider is tall, a long single-edged blade curved like a sabre) and says that rider and winged
+  horse are one creature; the Silver Pegasus keeps the same rider in mithril plate with a winged helm and an ornate silver glaive.
+- **`NEG-CREATURE`**: "two subjects in one cell" and "two creatures in one cell" read a rider on its mount as two figures and pushed the
+  rider out; they are now "two separate figures standing in one cell" and "the two icons touching or overlapping", and "a riderless
+  mount where a rider is asked for" is added.
+- **Tags**: both pegasi are `elf; mounted` (were `beast`), like the Dark Raider, so the placeholder figure (ADR-466) is a rider. No rule
+  reads either tag.
+- **No glow** (owner, on the second Pegasus sheet): the Sylvan lead's "a faint pale-green glow" and "an ancient misty forest" painted a
+  pale haze round every figure, which the background cut cannot remove; the lead now says "an ancient deep forest" with no glow (every
+  Sylvan sheet), and `NEG-CREATURE` adds "glow, aura, mist or haze around the figure". A glow that is the creature's own (the Moon
+  Doe's spirit light, the Unicorn's shimmer, glowing eyes and tattoos) stays in its own picture's words.
+- **Cut** (2026-12-04): Sylvan sheets S6, S7, S8 and S9's fire bird regenerated and cut on ADR-479's scale (Medium: the body from the
+  top of the head, or the rider's head, to the feet 430 px, horns, antlers, crowns, wings and weapons left out; the feet 16 px above the
+  bottom): pegasus, silver pegasus, moon doe, unicorn, treant, ancient treant, fire bird. The phoenix's background was not removed (its
+  cell came out an opaque pale rectangle), so S9 needs its right cell cut out again or regenerating; its old portrait stays.
+
+### ADR-481: The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05)
+**Status**: implemented (2026-12-05). Views only: no rule, save or LAN change.
+
+- **Tavern window** (owner): the heroes for hire are large portraits (128 px) with only the name under them, two to a row; a click picks
+  one, rimmed in the player's colour as in the hero list, and the window keeps the pick while it is built again. Beside them the picked
+  hero's sheet, in two columns: name, crest, class and faction, the primary stats, the specialty and each skill with its icon and what it
+  does; the preferred creature and the army it brings (or a returning hero's level and army); its name in gold. Hire, for the picked
+  hero, stands under the portraits at the sheet's foot; the Thieves' Guild and the rumour share the line above. The cards' text and the
+  gold balance (the resources' bar shows it) are gone.
+- **Hero screen** (owner): Loose and Tight are radio buttons, on the right of the army's header just before the action strip; the war
+  machines' column stands as far from the figure as the misc column; the close button sits at the very end of the resources' bar. The
+  name, in the tavern's gold, and under it the level and class, start at the same edge beside the crest.
+
+### ADR-482: Roads as smooth curves: round turns, a slight twist on straight stretches (owner, ADR-428, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only: no rule, save or LAN change; no new pictures.
+
+- **Owner**: make the roads' turns much smoother and bring them closer to HoMM3's slightly twisted roads.
+- **Centre line** (`PathCurves`, Core): each link between two road tiles (`PathLinks`) is a span of a uniform cubic B-spline through the
+  tiles' centres, so a turn is a curve inside its corner tile, not two straight pieces meeting at the centre under a patch. A node (an
+  end, a fork, a lone tile) keeps its centre, and the curves end there heading straight for their neighbours. On a straight stretch
+  whose neighbours run straight on too, the tile's point is pushed up to 0.12 of a tile sideways by a fixed number from its place and
+  level, so a long road wavers; bends are left round.
+- **Strip**: the road's strip (`PathStrips`) is laid along the line, square to it at every sample, its picture along the chain's length
+  (node to node, or round a loop), so it runs on unbroken through turns; the round joint covers forks, ends and lone tiles only. Each
+  curve is cut at its middle, each half drawn with its own tile's kind in its tile's square; a road change rebuilds every square whose
+  curves changed.
+- **Rivers keep ADR-428's straight pieces**: a river is a tile wide, wider than a curve that turns inside a tile can carry.
+- **Pictures**: the owner's straight strips bend as they are; no new pictures. Smoke scenarios `game-roads` and `editor-roads` show a map
+  of bends, forks, a diagonal, a loop and the three kinds.
+
+### ADR-484: Resource piles turned 30–45° off the grid; pickups glow a little: a warm rim and a round light under them (owner, ADR-437, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only: no rule, save, LAN or map format change.
+
+- **Owner**: rotate the resource piles 30–45 degrees to improve their perspective; add a slight glow to collectable items on the map for its
+  readability.
+- **Piles** (`SceneryModel.Place`): a resource pile's model is turned 30–45° off the tile grid, by its tile, on top of the quarter turn it
+  already takes, so the tilted camera sees it from a corner, in depth, instead of face on; it is scaled by the turned model's box so it
+  stays inside its tile.
+- **Glow** (`MapObjectsView.IsCollectable`, `shaders/pickup_glow.gdshader`): what a hero picks up — resource piles, treasure chests,
+  artifacts, loot and Pandora's Boxes — glows a little in a warm gold, pulsing slowly, each in its own phase: a rim where the model turns
+  away from the eye (the model batches' material overlay; their meshes are theirs alone) and a soft round light 1.2 tiles wide on the
+  ground under it. Added onto the picture, drawn under the fog; the editor shows it too.
+- Smoke `editor-pickups`, `game-pickups` (`tools/smoke/pickups.ewmap.json`): every pile, a chest, the three artifacts, a Pandora's Box and a
+  campfire.
+
+### ADR-485: Eased hero walking and a gliding camera (owner, ADR-022, ADR-095, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only: no rule, save, LAN or map format change; the speed settings keep their step times.
+
+- **Owner**: eased hero movement along the path (acceleration, a slight bob, turning toward the next step); the camera eases to the next
+  hero on a new turn and pans briefly to an AI hero when one becomes visible.
+- **Walk** (`StepEasing`, Core; `HeroView`): a route's first step sets off from rest and its last slows to a stop (`StepEasing.Along`:
+  smoothstep for a one-step route, an ease-in or ease-out curve with the full speed where steps meet, linear in between), so the walk
+  runs on without a pause at each tile. A bob of `sin(πt)` per step in place of the hop, a 6° lean into the walk, and a turn towards the
+  next tile over 0.14 s the short way round (`StepEasing.Turn`). The step's duration is the speed setting's (ADR-095).
+- **Camera** (`MapCamera.GlideTo`, `StepEasing.Glide`): the camera glides to a point, eased in and out over 0.35 s plus 0.012 s a unit of
+  distance, at most 0.9 s. Selecting a hero glides (Tab, the hero list, a new turn's first hero: `AdventureInputController.Select`), as
+  does following what the shown events point at (`WorldComposer.Look`: a computer hero walking into sight, a battle's place). A change
+  of level jumps; panning by hand or `FocusOn` stops a glide.
+- **Tests**: `PresentationTests` (a step goes from 0 to 1 and never back, the walk starts and ends still and keeps its pace where steps
+  meet, the glide lands still without overshooting, a turn takes the short way round). Smoke `game-day` (a walk, then Tab).
+
+### ADR-486: Event-driven audio: effects, music by screen, ambient beds by the ground, five volumes; stand-in sounds made in code (owner, 2026-12-05)
+**Status**: implemented (2026-12-05). No rule, save, LAN or map format change. Settings: a new `audio` section in `settings.json`.
+
+- **Owner**: the event-driven audio system, with placeholder sounds until real ones are produced.
+- **Cues** (`SoundCues`, Core/Presentation): an event and the game state → the cue a screen plays, or none: steps, gold and pickups,
+  chests, artifacts, flagging, building, recruiting, level ups, learning, digging, teleports, adventure spells, visits, hiring, the
+  day, week and turn starts; in battle the start, strikes, shots, deaths, healing, morale, each school's spells, a resisted spell and
+  the victory or defeat of the side played here (`GameChronicle.OwnerOf`); the game won or lost; the screens' click, open, close and
+  refusal. Engine-free and tested.
+- **What is heard** (`AudioComposer`, the game app): the app follows the session's events. A step sounds only in sight and within 14
+  tiles of the camera, fainter further off; the person's own actions in the turn shown; day, week and turn starts; nothing the fog hides.
+  Battle cues come from `BattleView3D.Played`, raised as each event's animation starts, so they keep time with it (not in quick combat
+  or at instant speed).
+- **Music** (`MusicMood`): menu, adventure, underground, town, battle, victory, defeat, from the screen shown, crossfading over 2.2 s; a mood with
+  several pieces plays them in turn.
+- **Ambience** (`Ambience`, Core): beds mixed by the terrains round the camera (`TerrainMix`): meadow, forest, wind, surf, marsh,
+  embers, cave; the birds give way to crickets with the week's dusk (ADR-489).
+- **The director** (`AudioDirector`, Godot.Shared/Audio): one node for the app's life with the buses Music, Effects, Ambience and
+  Interface (made when missing), 14 effect voices with repeats limited, the music's crossfade and the beds' loops; a click on every
+  button (`ListenToButtons`). `SoundLibrary` loads `audio/sfx|music|ambience/<name>.ogg|wav|mp3` and else wraps a stand-in that
+  `Synth` makes in code (chimes, thuds, noise bursts, chord pads, 8 s seamless loops); `audio/README.md` lists the names.
+- **Settings** (`AudioSettings`, `SettingsFile`): master, music, effects, ambience and interface volumes (0–100 in 5 % steps) and Mute,
+  in the F10 menu's new "Sound" tab, applied at once and kept.
+- **Tests**: `PresentationTests` (events sound their cues, a battle sounds victory or defeat for who plays here, the ambience follows the
+  ground, files in kebab-case), `SettingsFileTests` (the audio section, its defaults, volumes within 0–100).
+- **Not done**: real recordings and music (the owner's to produce), positional 3D sound, faction town themes.
+
+### ADR-487: Visual effects: spell bursts by school, pickup sparkles, walking dust, chimney smoke, dusk fireflies (owner, ADR-484, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only *(placeholder particles)*.
+
+- **Owner**: particle bursts for spell schools, pickup sparkles (on top of the new glow), dust under moving heroes, smoke from town
+  chimneys, fireflies and mist at dusk.
+- **Builders** (`Effects/Vfx`, Godot.Shared): GPU particles made in code, with shared soft and glowing materials: `Dust`, `Sparkles`,
+  `Smoke`, `Burst` (a school's colour: fire orange, water blue, air pale cyan, earth ochre, others violet; `ElementColour`), `Aura`,
+  `Fireflies`. A one-shot effect frees itself when done.
+- **Where**: a puff of dust in the ground's colour as a hero sets off each step (`HeroView`); golden sparkles rising over every pickup
+  (`MapObjectsView`, with ADR-484's glow); two plumes of smoke from each town; fireflies over grass, forest and marsh in the evening
+  (`AtmosphereView`, ADR-489; the mist is ADR-488's). In battle (`BattleView3D.SpellEffects`): a burst on a spell's target, at an area
+  spell's centre and on each stack a spell hurts; a glow rising round a stack for a lasting spell, healing (green) and a revival (gold),
+  played as the event's animation starts.
+- Smoke `game-day`, `game-dusk`, `game-pickups`.
+
+### ADR-488: The map's atmosphere: ambient occlusion, valley mist, a colour grade by the ground, bloom for glows, cloud shadows; an Atmosphere setting (owner, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only. Settings: `interface.atmosphere` (on by default).
+
+- **Owner**: SSAO; subtle volumetric fog in valleys; a colour-grading LUT per terrain or faction; bloom tuned for the pickup glow and
+  spells; scrolling noise for cloud shadows across the map.
+- **Where** (`AtmosphereView`, Godot.Shared/Map): the map's `Environment` is the strategy camera's (`Camera3D.Environment`), not a
+  `WorldEnvironment`, because the town scene shares the world and has its own; the battle camera has its own
+  (`AtmosphereView.BattleEnvironment`). *(choice: the camera's environment over a second WorldEnvironment, which Godot allows one of.)*
+- **SSAO**: radius 0.8 tile, intensity 1.8, light affect 0.15.
+- **Mist**: volumetric fog of density 0 everywhere but a `FogVolume` box over the map 1.6 high, thickest at the bottom (height falloff
+  2.2), its density 0.035 plus 0.18 × the week light's mist (dawn and dusk thicker).
+- **Grade** (`ColourGrade`, `TerrainMix`, Core): a small grade per terrain (warmth, tint, saturation, contrast, lift), mixed by the
+  terrains within 8 tiles of the point the camera looks at, moved 0.6 towards a muted grade underground, eased as the camera moves and
+  baked into a 17³ adjustment LUT when it changes. *(choice: per terrain, not per faction: the ground under the camera is what the eye
+  reads; a faction's town screen has its own picture.)*
+- **Bloom**: glow over the HDR threshold of 1 only (levels 1–3, additive), so it lifts the pickups' glow, lava and spells, not the
+  ground; the battle's camera has the same.
+- **Cloud shadows**: three octaves of value noise drifting slowly in the terrain and water shaders, darkening by the `cloud_shadow`
+  shader global (0.2 on the surface with the setting, 0 otherwise; declared in each app's `project.godot`).
+- **Setting**: "Atmosphere" in the F10 menu's Settings tab; off removes the occlusion, the mist, the grade, the cloud shadows, the wind
+  (ADR-489) and the birds. *(choice: one switch for the costly parts, for slow machines.)*
+- **Tests**: `PresentationTests` (the neutral grade changes no colour and a desert grade warms, the terrain mix weighs the tiles round a
+  point and leaves out the map's outside). Smoke `game-day`, `game-dusk`.
+
+### ADR-489: A living world and the week's light: wind sway, lapping water, circling birds, flapping banners; dawn on day 1, dusk on day 7 (owner, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only: no rule reads the light. A launch argument `--light-day=1..7` for the smoke runs.
+
+- **Owner**: a vertex shader that sways vegetation in the wind, water lapping on the new beaches, birds circling, banners flapping on
+  owned structures; a "week tint" (dawn on day 1, dusk on day 7).
+- **Week light** (`WeekLight`, Core): the sun's height, direction, colour and strength and the sky's light by the day of the week:
+  day 1 dawn (32°, from the east, rose, mist 0.7), day 2 morning, days 3–5 the plain day the map had, day 6 a golden afternoon, day 7
+  dusk (24°, from the west, orange, a violet sky, dusk 1, mist 0.6). `AtmosphereView` eases a new day's light in over 3 s; the
+  underground keeps the plain day. Fireflies come with the evening's dusk.
+- **Wind** (`shaders/foliage.gdshader`, `Foliage.Swaying`): trees, forests and ground clutter sway by their height above their base,
+  each in its own phase, by the `wind_strength` shader global (1 with the atmosphere, 0 without); stiff clutter (pebbles, bones,
+  shingle, slabs, clods, molehills) does not.
+- **Water** (`water.gdshader`): bands of foam run up the beach and back where the water is shallow, with a swash on its edge.
+- **Birds** (`shaders/bird.gdshader`): three small flocks circle near the point the camera looks at, high over the ground, their wings
+  beating, casting no shadow; surface only.
+- **Banners** (`shaders/banner.gdshader`, `MapObjectsView`): an owned (or neutral) mine, dwelling, town or provider flies a banner in its
+  owner's colour on a pole, rippling from the pole out, in place of the flag box.
+- **Tests**: `PresentationTests` (the week dawns on day 1 and dusks on day 7). Smoke `game-day` (`--light-day=4`), `game-dusk` (`--light-day=7`).
+
+### ADR-492: Placeholder looks for the map objects without art: walled towns by faction, mines, buildings and scenery of simple shapes (owner, ADR-254, 2026-12-05)
+**Status**: implemented (2026-12-05). Drawing only; the art replaces each look as it arrives (a scenery model or an object's model wins).
+
+- **Owner**: improve the placeholder 3D models of the map objects shown as cubes: mines, rocks and other scenery, towns and the rest.
+- **Looks** (`PlaceholderLooks`, Godot.Shared): each kind without art is built of simple shapes on its footprint, in place of a box on
+  every blocked tile. A town: a square of walls with corner towers and a gatehouse over the entrance, a keep and its tower, houses, in its
+  faction's stone and roof colours, the keep's roof a pyramid, a dome or a spire by faction. A mine: a rocky hill with a timbered adit
+  (boarded up when abandoned), a cart and its resource heaped in front, crystals on a crystal cavern; the sawmill, the alchemist's lab and
+  the sulfur dune their own. A deposit: the hill with its resource's crystals. The buildings each a shape that tells them apart (a hall with
+  stalls, a windmill, a water wheel, fountains, a well, temples, towers, tents, a ring of stones, a sphinx, a cage, a garrison's towers);
+  creature banks by their rule (a cave, a graveyard, spires, a glen, ruins, a keep). Scenery by its kind (`SceneryTable.KindOf`): peaks
+  highest in the middle (snow on the tallest), a volcano's lava, water with a sandy shore, forests and trees, walls and fissures turned
+  along their run (diagonals too), ruins, bones, dunes, ice, pillars, mire; any other kind rocks. The quest objects keep their shapes.
+- **Pieces** (`ModelPart`): the shapes add a four-sided pyramid and a gable roof (a prism), a sphere may be flattened, and a piece may be
+  turned (Euler degrees). Each piece names the footprint tile nearest it and stands on that tile's ground. Variation (heights, offsets) is
+  drawn from a hash of the definition's id, so a look is the same every run and its thumbnail hash (ADR-254) stays put.
+- **Drawing** (`MapObjectsView`): every piece is an instance of a `MultiMesh` batch by shape, size and square of tiles (ADR-425), coloured
+  per instance; no piece is a node of its own any more. Meshes are low in polygons (10 sides a cone or cylinder, 5 rings a sphere).
+- **Kind switch**: `PlaceholderLooks` is a table by kind and joins `ArchitectureTests.KindTables` (ADR-469).
+- **Tests**: `ArchitectureTests` (the registered kind tables). Looked at as renders of every built-in definition.
+
+### ADR-493: The spell book as an open book: tooled leather and parchment, category tabs, eight chapter bookmarks, ranks on a badge; the mage guild keeps its look (owner, ADR-210, ADR-314, ADR-407, 2026-12-05)
+**Status**: implemented (2026-12-05). Supersedes the spell book windows of ADR-210 (adventure map), ADR-314 (battle) and ADR-407 (hero
+screen) in their look and layout; what they cast and how is unchanged.
+
+- **Owner**: make the spell book look like a book, as in HoMM3 and HoMM4, at the polish of a current game, the mage guild excepted;
+  eight bookmarks (every spell, the six schools, the warcries); a second sorting by what a spell is for (world map, offensive, buffs,
+  debuffs, summoning); a spell's rank not in its name but in its line and as a mark on its picture; prompts for the art.
+- **One book** (`SpellBookView`, Godot.UI `Books/`): the adventure map (`SpellBookPanel`), the hero screen (`SpellBookSection`) and the
+  battle (`BattleSpellBookWindow`) show the same control, fed a `SpellBookContent`. A tooled leather cover with brass corners and two
+  parchment pages drawn by `shaders/ui_spellbook.gdshader`; six spells a page in two columns, each its picture in a gilded frame, its plain
+  name and a line (level, rank II or III, mana; in red ink why it cannot be cast now). The mana there is now beside a crystal on a small brass
+  plaque at the foot (no name, no maximum; outside battle the tooltip adds the most mana), a wax seal (or Escape, C, a click beside the book) closes it; lifted page corners, the arrow keys, Page Up and Down and the wheel
+  turn the pages. The whole book is laid out at one size and scaled to fit. The adventure map's separate spell buttons are gone.
+- **Tabs** (top edge): All, then the categories (`SpellCategories`, Core): an adventure spell is the world map's; a battle spell's comes
+  from its rank I effect (damage, a slaying, a zone that hurts: offensive; a buff, healing, reviving, moving, an own dispel, a sacrifice:
+  buff; a curse, a dispel of the enemy's or of any spells, a zone that only blocks or darkens: debuff; a summon, a copy, raising the dead:
+  summoning). Rally is a buff, Intimidate and Terror debuffs. The battle's book has no world map tab.
+- **Bookmarks** (right edge): every spell together, the six schools in their order and the warcries (Primal Fury, ADR-067), always all
+  eight in their places; one with nothing under the open tab is faded. A page shows its chapter's lines under the open tab. A book
+  opens at every spell, or at the first chapter with anything (a hero of Primal Fury at its warcries). The Ledger of Ages and Eavesdrop
+  read again for the week (rank III) stand beside their spells.
+- **Rank**: the name is the spell's plain name; ranks II and III show in its line, in its tooltip and as a numeral on a gilded badge at
+  its picture's lower right corner. The scripted input still names a spell with its rank ("Bless II (5 mana)").
+- **Art** (`SpellBookArt`): twelve optional painted pieces `ui_spellbook_<id>.png` in `textures/ui/spellbook/`
+  ([spellbook-prompts.md](../../docs/content/prompts/spellbook-prompts.md)); each one missing is drawn in code. A spell without its icon
+  shows its school's emblem on its school's colour.
+- **Mage guild**: keeps its own screen and look.
+- **Tests**: `SpellCategoryTests` (a sample of every kind of effect, each category holding shipped spells, the warcries'). Looked at in the `game-action-buttons`, `game-magic`
+  and `game-battle-magic` smoke runs.
+
+### ADR-494: Shader warm-up: one hidden copy of every way the world is drawn, a few frames after it is built, so no pipeline compiles in play (owner, ADR-487, ADR-488, 2026-12-05)
+**Status**: implemented (2026-12-05). The owner's "shader warm-up to avoid first-use stutter": the glow, water and effect shaders compiled
+the first time each came into view, a frame's stall mid-play.
+
+- **What** (`ShaderWarmup`, Godot.Shared): two frames after the session's world is built, a hidden 64 × 64 `SubViewport` with its own
+  world draws one copy of every distinct way the world draws something: each `MeshInstance3D` surface (its material, its mesh's vertex
+  format, its override and shadow setting), each `MultiMeshInstance3D` (a one-instance copy with the same format flags), each
+  `GpuParticles3D`, `FogVolume`, `Label3D` and `Sprite3D`, plus one of each effect (`ShaderWarmup.Effects`: the spell bursts, sparkles,
+  dust, smoke and fireflies of ADR-487, which are made only when needed). Copies are deduplicated by those keys, scaled to about a unit at
+  the origin, lit by a copy of the sun and seen through the map's environment (so the glow and the colour grade's variants compile too);
+  the viewport draws three frames and frees itself. *(choice: draw real copies rather than list shaders: Godot compiles pipelines per
+  surface format and render state, which only drawing reaches.)*
+- **Measured** (`--pipelines`, `PipelineWatch`: Godot's rendering info on mesh, surface and draw compilations, per frame): with the
+  caches cleared, the coasts and pickups maps compiled surface pipelines at frame 72 of play without the warm-up; with it, at frame 4
+  (inside the warm-up) and none later. `--no-warmup` turns it off to compare.
+- **Cost**: one hidden draw of a few hundred small copies at the start of a game, before the first turn's input; the pipeline cache on
+  disk makes later starts cheaper still.
+
+### ADR-497: Towns fill their 7 × 7 footprint: a cut-cornered curtain wall, a set-back gatehouse, a citadel, a landmark per faction and streets, drawn at 93 % so no piece reaches a free cell (owner, ADR-492, 2026-12-05)
+**Status**: implemented (2026-12-05). The owner: "higher volume, more detailed and taller models for towns that fill entire 7x7 cell field
+with cut corners", then "shrink models by 5-7% so it will not expand/occupy free/passable cells". Replaces ADR-492's town look (a square
+of walls inside a 5 × 5 area, at most 2.4 tall); the other placeholder looks stay.
+
+- **Outline**: the curtain wall runs on the footprint's outline (the 7 × 7 square with its corner cells cut on the diagonal), the back
+  and the sides 0.95 high, the front 0.75 so the town stays in view; every stretch is a piece per tile with a plinth, a coping and its
+  tops: merlons (Haven, Academy, Dungeon), stakes or spikes (Necropolis, Inferno, Stronghold) or rounded caps (Sylvan, the swamp).
+  Round towers at the eight bends (higher at the back, arrow slits towards the camera; Academy's and Dungeon's domed), a square tower
+  halfway along each side.
+- **Gate**: two great towers either side of the entrance tile and the gatehouse set back behind it, with its arch, portcullis and arms:
+  the hero visiting stands in the gate's mouth.
+- **Citadel** at the back on a platform: the keep under the faction's roof (pyramid, dome or spire) with a turret at each corner, the
+  great tower (the town's highest point, about 4 tall) and a second tower, the great hall facing the square.
+- **Landmark** in the back right corner by faction (Haven's cathedral, Academy's dome and minaret, Necropolis' mausoleum and obelisk,
+  Inferno's spires round a fire pit, Dungeon's dome among crystals, Stronghold's great hut and totem, Sylvan's great tree, the swamp's
+  hall on stilts), a tall tower in the back left.
+- **Streets**: the road from the gate to the hall with a market square (a well, two stalls), two rows of houses each side (half-timbered,
+  some with chimneys, a yard here and there; Sylvan's yards trees), houses in the front corners. House sizes come from three widths
+  and three heights, so the map's batches by shape and size stay few.
+- **Scale**: the town's pieces are drawn at 93 % about its middle (`Kit.ScaleAbout`), so no tower or wall reaches past the footprint
+  or into its cut corners, which are free cells; a gap of free cells between two towns stays visible.
+- **Cost**: Ember March at 2560 × 1440 (`game-map-budget`) went from about 566 draw calls (290 of them shadows) to about 1,000 (640) of
+  the budget's 2,000; triangles about 500,000 of 1,500,000.
+- **Smoke scenarios**: `editor-towns` (the eight factions' towns in the editor, then nearer) and `game-towns` (from Castlebridge's gate).
+
+### ADR-500: The tavern's sheet is the hero screen's card: the hero as hiring brings it, its skills as tiles, its spells, artifacts and army (owner, ADR-481, 2026-12-06)
+**Status**: implemented (2026-12-06). Builds on ADR-481's tavern window and ADR-461's hero card. The owner's note: make the tavern's hero
+panel look closer to the hero screen's left panel, and show the starting spell and starting artifacts.
+
+- **Prospect**: `TavernRules.Prospect` is the hero as hiring would bring it: a copy of a returning hero as it left (ADR-081; a retreat's
+  empty army gets the starter army, and a full day's movement, as Hire gives), else a new level-1
+  hero of the roster entry (`Hero.Create`: stats, skills, a mage's spell book and specialty spell, the offensive war machine) with its
+  starter army (ADR-499) and a full day's movement. It is not added to the game; the sheet reads it instead of the roster entry, so what the
+  sheet shows is what Hire gives.
+- **Sheet**, three columns so it fits the window without scrolling: the hero screen's portrait card (`HeroPortraitCard`; the header the
+  crest beside the name in gold, "Level 1 Mage" and the faction, "(native)" for the town's own; the stats, morale, luck, scouting, the
+  preferred creature and specialty tiles, the experience, mana and movement bars); then Skills (the hero screen's group rows of tiles,
+  64 px, the skills not learned dimmed) and Spells (a tile per spell, else "No spell book" or "A spell book without spells yet"); then
+  Artifacts (the spell book, the war machines and, for a returning hero, what it carries, as tiles) and Army (a line per stack). Each tile's
+  name is in its tooltip and its information on a right click.
+- **Starting artifacts**: the roster gives no artifacts; a hired hero starts with the spell book (a magic town's mage) and its town's
+  offensive machine, so those are what the sheet shows.
+- **Tests**: `TavernTests` (the prospect equals the hired hero; a mage's spell book and specialty spell).
+
+### ADR-501: A relic's or set's description is in its pieces' tooltips and information, not under the paper doll, which keeps only Join and Take apart (owner, ADR-407, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-407's lines under the doll. The owner's note: put the sets' descriptions in the
+tooltips and information of the artifacts that are their pieces; remove them from the paper doll's view.
+
+- **Pieces**: `InfoSheets.ArtifactWhole` gives a relic's piece or a set's piece its whole's lines: "A piece of Regalia of the Undead
+  King: 1/3 worn" (or "Set …"), what the whole gives ("Joined: …", "Every piece worn: …"), the set's notes, and each piece with "worn",
+  "carried" or "missing" for the hero. The hero and exchange screens' tile tooltips and the artifact's information window
+  (`InfoSheets.Artifact`, now with the hero) show them; without a hero the lines name the whole and its pieces without progress.
+- **Under the doll** only what can be done: a relic whose pieces are all worn with Join, a whole relic with Take apart. A relic's or
+  set's progress line ("Regalia of the Undead King 1/3") is gone.
+- **Tests**: `InfoSheetTests` (a relic's piece worn, carried and missing; a set's piece; a plain artifact adds nothing).
+
+### ADR-502: A skill's level is a Roman numeral on the spell book's rank badge at its tile's corner, in place of pips (owner, ADR-463, ADR-493, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-463's level pips. The owner's note: show a skill's level the way the spell book shows a
+spell's rank.
+
+- **Badge**: a learned skill's tile carries the spell book's gilded roundel (`SpellBookArt.RankBadge`, its drawn fallback without the art)
+  at its lower right corner, its level as I, II, III or IV (Basic … Master); the numeral is warm when an artifact adds to the level, a
+  level III or IV one brighter. A skill not learned has none (its tile is dimmed). The badge scales with the tile (radius 9 … 17 px), so
+  the hero screen's, the tavern's and the exchange's tiles all show it.
+- **Where**: `SpellCell.DrawRankBadge` draws both the spell book's and the skills' badges; `SkillLevelBadge` lays it over a skill's tile
+  (`HeroSkillIconsSection.Tile`). The tiles lose the pips' row, so the skill table is shorter.
+
+### ADR-503: The exchange screen's sides are laid out as the hero screen: the portrait card with the skills, the doll with its machines and the backpack, the army at the foot (owner, ADR-407, ADR-461, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-407's exchange layout (the compact card, the skills as small icons, the machines in a
+column of their own). The owner's note: bring the hero exchange screen much closer to the hero screen in layout and structure.
+
+- **A side** (the mover's on the left, the other mirrored on the right so the dolls face each other by the spine) is the hero screen's
+  panels (`HeroScreenPanel.Frame`): the **card** (the crest beside the name in gold, which opens the hero's information, over the level and
+  class; the portrait card at a 112 px portrait: stats, morale, luck, scouting, the preferred creature and specialty tiles, the bars; the
+  skills by whole groups as 40 px tiles with their level badges, ADR-502), the **equipment** (the paper doll with the war machines upright on
+  its spine side, the relics to Join or Take apart and Take off all under it, then the backpack in seven scrolling columns, as the hero
+  screen's scrolls), and the **army** at the foot. The spine and the title row stay as they were.
+- **Same parts**: the hero screen's sections (`HeroHeaderSection`, `HeroCardSection`, `HeroSkillIconsSection`, `HeroGearSection`,
+  `WarMachineSlotsSection`) with sizes as parameters; the portrait card's compact mode and the exchange's skill strip are gone. The
+  exchange's card shows no Open for waiting level-ups (the exchange is the question that waits).
+- **Small windows**: two sides need about 1,600 px of width and 760 of height; below that the page scrolls (ADR-460), as the hero screen's
+  does. Smoke `game-exchange*` (their points moved with the army and the dolls) and `exchange-screen-*` (now the blade's hover badge, which
+  every size shows).
+
+### ADR-504: The town screen is its 3D scene over one bottom bar of icon grids: the emblem, the heroes' buttons, the armies, the stacks' actions, the windows and the quick recruitment row (owner, ADR-296, ADR-407, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-296's top bar, building strip and notices and ADR-407's strip beside the town's rows.
+The owner's notes, over several screenshots: merge the panels and drop duplicates, the buttons as an icon panel like the adventure map's
+action grid, the towns listed as on the adventure map, a quick recruitment row like a hero's army.
+
+- **No top bar**: the close button is the resource bar's, small, as the hero screen's (ADR-463); the player's towns float in the main area's
+  top-right corner as the adventure map's town list, as tall as the towns (a click opens one; [ and ] still step). The town's name with
+  ◄ ►, the faction and calendar labels, the notices card (built today, caravans coming, the governor's discount) and renaming the town
+  are gone from the screen.
+- **The bottom bar**, left to right: the faction's emblem (120 px); a column of Swap, Exchange and the garrison hero's button (into or
+  out of the garrison; empty with two heroes, Swap being the swap); the garrison over the visitor, a click on the visitor's portrait opening
+  the hero screen; the stack actions (ADR-407) as icons two wide and four high, sized so the bar stays the two rows' height; the windows'
+  grid three high (the quick windows, the governor, the built buildings without a window of their own; dwellings have none, being the
+  row's); then the income and growth with Upgrade all and Recruit all over the **quick recruitment row**: seven army-slot cells, a built
+  line's creature (upgraded once the dwelling is) with how many wait in each, a click opening its dwelling window, the cells fitted to the
+  room left. Icons: `icon-prompts.md` TWN-1 … TWN-7 in `game/both/{colour,alu}/town/`; Recruit all borrows Recruitment's for now.
+- Smoke `game-town-open`, `game-town-recruit` (the Pikeman's cell), `game-town-armies`, `game-town-exchange`, `game-town-tooltips`.
+
+### ADR-505: The exchange screen's armies share a row under the sides with the action strip between them; the tavern's army is a read-only army row (owner, ADR-500, ADR-503, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-503's army at each side's foot and ADR-500's army column.
+
+- **Exchange**: the two sides' card and equipment panels stand beside the spine; under them one row holds the left army, the action strip
+  in three columns and the right army, the armies without the heroes' portraits (each side's card is its hero). The title row is one line:
+  the title, the status, Revert and close.
+- **Tavern**: the sheet's faction line is gone (the crest's tooltip names it); the army sits under the skills, spells and artifacts as the
+  town's garrison row shows one, only to look at (`ArmyBar.ReadOnly`: no picking or dragging, a right or double click opens a stack's
+  information).
+
+### ADR-506: A short tooltip shows only on the status bar, whose line is always one line (owner, ADR-309, 2026-12-06)
+**Status**: implemented (2026-12-06). The owner's note: tooltips broke the status line's labels; drop short tooltips where the status bar
+is, and say such brief descriptions there.
+
+- While a status bar shows, the popup of a tooltip of at most three lines and 120 characters (lines joined by " · ") is hidden as Godot
+  adds it (`StatusBar` watches the tree for the `TooltipPanel` popup under its control); the status line says the same. Longer tooltips
+  and artifacts' (the name in its rarity's colour) keep their popups. Tooltip texts are not touched, so the code that sets them is as before.
+- The status line's detail is always one line: a description's line breaks become " · ", so the line never grows and moves what is on it.
+
+### ADR-508: The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-500's card. The owner's note, on a screenshot of the tavern: drop the hero's portrait
+and the morale, luck and scouting row; show experience, mana and movement in their place the same way; the preferred creature and
+specialty below the stats.
+
+- **Card** (`HeroPortraitCard` with `prospect`): the header (crest, name, level and class), the four stats, under them experience
+  ("0/1 000"), mana ("30/30") and movement ("1 500/1 500") as icons over their numbers, sharing the row as the stats do, with the bars'
+  tooltips; then the preferred creature and specialty tiles at their own width. The portrait is the picked offer's on the left, so the
+  card leaves it out; there are no bars and no level-ups line. The hero and exchange screens' cards are as before.
+- **Narrow**: the card's column is 280 px and keeps that width; the skills, artifacts and army take the rest of the sheet.
+- **Starting spell**: a hero with a spell book has a third tile beside the specialty, its starting spell (ADR-511; a returning hero's
+  roster spell if it still knows it, else the first it knows), the name in the tooltip and the spell's information on a right click.
+  The sheet's Spells section is gone.
+- **Spell book**: a click on the Artifacts' spell-book tile opens the hero screen's book (`HeroSpellBook`, `SpellBookView`) over the
+  town screen on the hero as hiring brings it; a cast says to hire the hero first. Escape, the seal or a click beside it closes it,
+  Escape before the window. Smoke `game-tavern-book` (Ivo Varro's card, his book, the two Escapes).
+
+### ADR-512: The tavern's sheet keeps its boxes in place: the skills beside the card scrolling up and down, under them the army, under it the artifacts as large as the skills scrolling sideways; the window as wide as its content (owner, ADR-508, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-500's three columns and ADR-505's army under the right-hand columns. The owner's notes,
+over three screenshots of the tavern: the army at the sheet's foot under the card; the artifact and unit icons the size of the skill
+icons; drop the empty space, the window narrower; the artifacts under the army, scrolling sideways from seven; the skills scrolling when
+the groups do not fit; nothing moving when the content changes (one skill group or two).
+
+- **Layout**: the card (ADR-508) and beside it Skills; under both, from the sheet's left edge, the Army row, under it the Artifacts row.
+- **Fixed boxes**: Skills is three groups' rows tall (72 px tiles) and scrolls up and down beyond that; Artifacts is one row as wide as
+  the army's, tall enough for its scroll bar, and scrolls sideways when the tiles do not fit (seven and more). A returning hero's line
+  ("◆ Returns at level …") stands under Hire. So every hero's sheet has the same boxes in the same places.
+- **Sizes**: the artifact tiles (spell book, war machines, a returning hero's artifacts) are 64 px icons in 72 px tiles, as the skills';
+  the army's slots were already 72 px (`ArmyBar.SlotSize`), the creatures drawn whole within them. The card's rows and each heading over
+  its row sit closer, so the sheet fits the window at 1600 × 900.
+- **Window**: the tavern is as wide as its offers and sheet (the other town windows stay as large as the main area allows), a little
+  taller than they are.
+- Smoke `game-tavern-book`: Ivo Varro's sheet, his book from the spell book's tile, then Neriah's (two skill groups) with every box
+  where Ivo's was.
+
+### ADR-516: The recruitment window as three columns: the town's creatures by tier, the picked one's card with Recruit and Recruit all, and its portrait large on its faction's backdrop (owner, ADR-296, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-296's recruitment window (a creature card per line, unbuilt lines greyed). The owner's
+sketch over the window: on the far left a column of creature icons, up to seven, those whose dwellings are built; to its right a column
+with the picked creature's stats and the buttons (Recruit, Recruit all); beside that the creature's full-size picture, 512 × 512. Then,
+over a screenshot: the creatures' column over the window's whole height with the title beside it; no tier line and no gold. Then: all
+nine creatures in five rows by tier, the unbuilt ones faded but selectable, the icons as large as the window's height lets them be.
+
+- **Creatures**: a column on the window's left over its whole height (`WindowFrame.Side`), a divider beside it, the title and its rule
+  beside the column; in it the town's nine lines, a row per tier (two a row for tiers 1 to 4, the tier-5 line alone), each cell the
+  line's creature (the upgraded one's face once its dwelling is upgraded) with how many wait in the corner. The cells are square and as
+  large as five rows fill the column's height, so the column's width follows the window's height. A line whose dwelling is not built is
+  faded, without a count, and can still be picked to read its card. One is picked (the first built line when the window opens), its rim
+  in the player's colour; the pick stays while the window rebuilds.
+- **Card**: the picked line's `CreatureCard` without its own portrait or tier line (the column is in tier order): the name, Base / Upgraded (the upgraded one first once the
+  dwelling is upgraded), the numbers, the abilities, waiting and growth, the cost of one. Under it, at the column's foot, **Recruit
+  <creature>** for the creature the card shows (greyed while the dwelling is not built, and for the upgraded one until it is upgraded,
+  the tooltip saying which) and
+  **Recruit all**; the gold is on the resource bar.
+- **Picture**: the shown creature's portrait at 512 px (the size it is painted at) over its faction's backdrop
+  (`creature_backdrop_<town>.png`, `neutral` for neutrals); it follows Base / Upgraded.
+- **Window**: as wide as its three columns (as the tavern, ADR-512), as tall as the other windows.
+- Smoke `game-town-recruit`: pick the Pikeman, show the upgraded one (Recruit greyed), the unbuilt Griffin, back to the Footman, then recruit and Recruit all
+  as before.

@@ -70,10 +70,16 @@ public sealed record MapEventDecision(HeroId Hero, string Event, string Text, IR
     /// <summary>A dialogue's lines (ADR-242), each speaker named, shown one after another; <see cref="Text"/> is the first line's. Empty for a message.</summary>
     public IReadOnlyList<MapEvents.DialogueLine> Dialogue { get; init; } = [];
 
+    /// <summary>
+    /// A hint's message (ADR-474): a front-end whose person turned the hints off answers it at once instead of showing it, with the one answer a
+    /// message has, so the game goes on as if it were read.
+    /// </summary>
+    public bool Hint { get; init; }
+
     public bool IsQuestion => Answers.Count > 0;
 
     public bool Equals(MapEventDecision? other) =>
-        other is not null && Hero == other.Hero && Event == other.Event && Text == other.Text && Place == other.Place
+        other is not null && Hero == other.Hero && Event == other.Event && Text == other.Text && Place == other.Place && Hint == other.Hint
         && Lines.SequenceEqual(other.Lines) && Answers.SequenceEqual(other.Answers) && Dialogue.SequenceEqual(other.Dialogue);
 
     public override int GetHashCode() => HashCode.Combine(Hero, Event, Text, Place, Lines.Count, Answers.Count);

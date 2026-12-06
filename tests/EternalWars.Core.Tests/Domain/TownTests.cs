@@ -372,6 +372,30 @@ public class TownTests
         Assert.Equal(36, dwelling.Available);
     }
 
+    [Theory]
+    [InlineData(1, 0, 3, 5)] // Fort: 3 in week 2, 2 in week 3
+    [InlineData(3, 0, 6, 10)] // Castle: +100 % of each week's growth
+    public void AHalfGrowth_AddsOneMoreInTheEvenWeeks_InTownsAndOnTheMap(int fort, int opened, int weekTwo, int weekThree)
+    {
+        // ADR-509: the Lancer grows 2.5, 2 in the game's odd weeks and 3 in the even ones; map dwellings without the fort bonus.
+        var state = Create(Rows);
+        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        town.SetLevel(BuiltInBuildings.Fort, fort);
+        town.SetDwelling(BuiltInCreatures.Lancer, 1);
+        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 9, 2);
+        dwelling.Creature = BuiltInCreatures.Lancer;
+        var session = Start(state);
+        var lancer = state.Creatures.Get(BuiltInCreatures.Lancer);
+        Assert.Equal((opened, 2), (town.AvailableOf(lancer.Id), dwelling.Available)); // a map dwelling opens with week 1's growth
+        Assert.Equal(weekTwo, TownRules.WeeklyGrowth(state, town, lancer, date: state.Date.NextMonday));
+
+        NextWeek(session);
+        Assert.Equal((weekTwo, 5), (town.AvailableOf(lancer.Id), dwelling.Available));
+
+        NextWeek(session);
+        Assert.Equal((weekThree, 7), (town.AvailableOf(lancer.Id), dwelling.Available));
+    }
+
     [Fact]
     public void Towns_RoundTripThroughTheMapFormat_AndOmittedBuildingsAreTheDefaultStart()
     {

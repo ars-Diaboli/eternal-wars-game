@@ -175,7 +175,7 @@ public partial class Main : Node3D
         WindowModes.Apply(settings.Window);
         try
         {
-            SettingsFile.Save(path, SettingsFile.Load(path), settings, SettingsFile.LoadLayout(path));
+            SettingsFile.Save(path, SettingsFile.Load(path), settings, SettingsFile.LoadLayout(path), SettingsFile.LoadAudio(path));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

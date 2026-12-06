@@ -15,29 +15,31 @@ style and on its backdrop; their files keep their neutral ids.
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient misty forest; elves in fitted leather
-and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and silver, a faint pale-green
-glow; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never growing on bodies, fur or
-weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the whole creature
-fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a
-dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with the same light; nothing crosses
-into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The
-icons, left to right: 1 a tiny faerie, a slender elven woman with pointed ears and a delicate fine-featured face, long fair hair, a
-short fitted gown of deep green and dusky rose petals, huge translucent dragonfly wings far larger than her body, each wing about as
-long as she is tall, deep emerald and gold veined, open empty hands and no weapon, the whole body shown; not a goblin, not grotesque;
-2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier
-armed, more ornate and richer in colour: even larger butterfly wings, longer than she is tall, soft deep blue, violet and gold with
-dark veins, a crown of tiny white flowers, a short fitted gown of layered silver and pale blue petals cut like the faerie's, still no
-weapon. On both the wings are raised and swept up and back behind her, the upper wings rising high above her head and the lower wings
-trailing down beside her legs, held close and upright, never spread flat out to the sides: each figure with its wings is clearly
-taller than it is wide. Both drawn with deep shadows and rich natural colour, never pale or washed out; the butterfly wings softer and
-more muted than the faerie's, never neon; any glow only a faint shimmer on the wing edges, no haze, mist or halo of light around the
-figure
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient deep forest;
+elves in fitted leather and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and
+silver; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never
+growing on bodies, fur or weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall,
+the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
+scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
+No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
+1 a tiny faerie, a slender elven woman with pointed ears and a delicate fine-featured face, long fair hair, a short fitted gown of deep
+green and dusky rose petals, huge translucent dragonfly wings far larger than her body, each wing about as long as she is tall, deep
+emerald and gold veined, open empty hands and no weapon, the whole body shown; not a goblin, not grotesque; 2 the same creature as the
+one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer
+in colour: even larger butterfly wings, longer than she is tall, soft deep blue, violet and gold with dark veins, a crown of tiny white
+flowers, a short fitted gown of layered silver and pale blue petals cut like the faerie's, still no weapon. On both the wings are
+raised and swept up and back behind her, the upper wings rising high above her head and the lower wings trailing down beside her legs,
+held close and upright, never spread flat out to the sides: each figure with its wings is clearly taller than it is wide. Both drawn
+with deep shadows and rich natural colour, never pale or washed out; the butterfly wings softer and more muted than the faerie's, never
+neon; any glow only a faint shimmer on the wing edges, no haze, mist or halo of light around the figure
 ```
 
 | # | File |
@@ -51,23 +53,26 @@ figure
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient misty forest; elves in fitted leather
-and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and silver, a faint pale-green
-glow; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never growing on bodies, fur or
-weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the whole creature
-fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a
-dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with the same light; nothing crosses
-into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The
-icons, left to right: 1 a goat-legged satyr with short curled horns and a shaggy beard, bare-chested with a plain leather belt, a
-short knotted wooden club; no pipe, no armour; 2 the same creature as the one to its left, clearly upgraded and told apart at a
-glance: the same face and build but larger, heavier armed, more ornate and richer in colour: long ram horns capped in gold, a full
-leather and bronze cuirass and a green cloak, the beard braided with gold rings, a large curved bronze war sickle and a round wooden
-shield; armoured where the base is bare
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient deep forest;
+elves in fitted leather and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and
+silver; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never
+growing on bodies, fur or weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall,
+the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
+scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
+No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
+1 a goat-legged satyr with short curled horns and a shaggy beard, bare-chested with a plain leather belt, a short knotted wooden club;
+no pipe, no armour; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build
+but larger, heavier armed, more ornate and richer in colour: long ram horns capped in gold, a full leather and bronze cuirass and a
+green cloak, the beard braided with gold rings, a large curved bronze war sickle and a round wooden shield; armoured where the base is
+bare
 ```
 
 | # | File |
@@ -81,25 +86,28 @@ shield; armoured where the base is bare
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient misty forest; elves in fitted leather
-and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and silver, a faint pale-green
-glow; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never growing on bodies, fur or
-weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the whole creature
-fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a
-dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with the same light; nothing crosses
-into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The
-icons, left to right: 1 a lithe male elf warrior, a man with long silver hair tied back and leaf-pattern tattoos on his bare arms, his
-face hidden behind a close-fitting mask of dark grey-green leather that covers the whole face from brow to chin, only two narrow eye
-slits, no skin of the face showing, fitted grey-green leather armour, two long slim curved sabers held low and ready; 2 the same
-creature as the one to its left, clearly upgraded and told apart at a glance: the same masked face and build but larger, heavier
-armed, more ornate and richer in colour: the same man caught mid-spin, his face hidden behind a smooth carved mask of pale wood with
-gold-leaf vine inlay that covers the whole face from brow to chin, only two narrow eye slits, no skin of the face showing, longer
-curved sabers with gold-etched blades flashing, gold-leaf trimmed armour, a green sash trailing, the leaf tattoos glowing pale green
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient deep forest;
+elves in fitted leather and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and
+silver; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never
+growing on bodies, fur or weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall,
+the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
+scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
+No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
+1 a lithe male elf warrior, a man with long silver hair tied back and leaf-pattern tattoos on his bare arms, his face hidden behind a
+close-fitting mask of dark grey-green leather that covers the whole face from brow to chin, only two narrow eye slits, no skin of the
+face showing, fitted grey-green leather armour, two long slim curved sabers held low and ready; 2 the same creature as the one to its
+left, clearly upgraded and told apart at a glance: the same masked face and build but larger, heavier armed, more ornate and richer in
+colour: the same man caught mid-spin, his face hidden behind a smooth carved mask of pale wood with gold-leaf vine inlay that covers
+the whole face from brow to chin, only two narrow eye slits, no skin of the face showing, longer curved sabers with gold-etched blades
+flashing, gold-leaf trimmed armour, a green sash trailing, the leaf tattoos glowing pale green
 ```
 
 | # | File |
@@ -113,22 +121,25 @@ curved sabers with gold-etched blades flashing, gold-leaf trimmed armour, a gree
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient misty forest; elves in fitted leather
-and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and silver, a faint pale-green
-glow; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never growing on bodies, fur or
-weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the whole creature
-fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a
-dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with the same light; nothing crosses
-into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The
-icons, left to right: 1 an elf huntress, a woman with braided auburn hair, a green hooded cloak over leather armour, drawing a recurve
-composite bow of horn and dark lacquered wood, the arrow at her cheek; a clean crafted bow, no roots, no branches, no leaves; 2 now a
-man: an elf master archer with a stern face, a tall composite recurve bow of dark wood and horn with silver fittings, an arrowhead of
-pale-green light, a silver-trimmed green cloak and leaf-shaped steel pauldrons; a clean crafted bow, no roots, no branches, no leaves
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient deep forest;
+elves in fitted leather and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and
+silver; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never
+growing on bodies, fur or weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall,
+the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
+scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
+No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
+1 an elf huntress, a woman with braided auburn hair, a green hooded cloak over leather armour, drawing a recurve composite bow of horn
+and dark lacquered wood, the arrow at her cheek; a clean crafted bow, no roots, no branches, no leaves; 2 now a man: an elf master
+archer with a stern face, a tall composite recurve bow of dark wood and horn with silver fittings, an arrowhead of pale-green light, a
+silver-trimmed green cloak and leaf-shaped steel pauldrons; a clean crafted bow, no roots, no branches, no leaves
 ```
 
 | # | File |
@@ -142,23 +153,26 @@ pale-green light, a silver-trimmed green cloak and leaf-shaped steel pauldrons; 
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient misty forest; elves in fitted leather
-and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and silver, a faint pale-green
-glow; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never growing on bodies, fur or
-weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the whole creature
-fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a
-dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with the same light; nothing crosses
-into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The
-icons, left to right: 1 a male elf druid, a man with long brown hair and a short beard, plain brown-green hooded robes, a simple
-wooden staff with a small pale-green crystal; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance:
-the same face and build but larger, heavier armed, more ornate and richer in colour: an old man with a long white beard, a tall antler
-crown, a grand green-and-gold embroidered mantle with a bearskin over the shoulders, a tall staff of carved white wood crowned with a
-blazing silver-white crystal crackling with lightning
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient deep forest;
+elves in fitted leather and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and
+silver; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never
+growing on bodies, fur or weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall,
+the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
+scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
+No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
+1 a male elf druid, a man with long brown hair and a short beard, plain brown-green hooded robes, a simple wooden staff with a small
+pale-green crystal; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build
+but larger, heavier armed, more ornate and richer in colour: an old man with a long white beard, a tall antler crown, a grand
+green-and-gold embroidered mantle with a bearskin over the shoulders, a tall staff of carved white wood crowned with a blazing
+silver-white crystal crackling with lightning
 ```
 
 | # | File |
@@ -172,23 +186,29 @@ blazing silver-white crystal crackling with lightning
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient misty forest; elves in fitted leather
-and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and silver, a faint pale-green
-glow; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never growing on bodies, fur or
-weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the whole creature
-fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a
-dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with the same light; nothing crosses
-into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The
-icons, left to right: 1 a slender white winged horse with grey dapples, wings raised, ridden by an elf rider in light leather with a
-long spear; the horse's head, chest and wings with the rider on its back; 2 the same creature as the one to its left, clearly upgraded
-and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: a silver-white coat,
-wings tipped in silver, the horse in barding of bright mithril armour and the rider in shining mithril plate with a winged helm and a
-lance
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient deep forest;
+elves in fitted leather and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and
+silver; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never
+growing on bodies, fur or weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall,
+the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
+scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
+No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
+1 an elf rider on a pegasus: a lean elf warrior in fitted dark green leather and a pale carved-wood breastplate sits upright in a
+light saddle on the back of a slender, fine-boned white winged horse with grey dapples, reins in one hand and in the other a glaive
+held high: a long pale ash haft, longer than the rider is tall, ending in a long single-edged blade curved like a sabre; the horse's
+wings raised high above the rider; rider and winged horse are one creature, both whole, the rider clearly seen on the horse's back;
+2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same elf rider on the same horse, but
+larger, heavier armed, more ornate and richer in colour: a silver-white coat, wings tipped in silver, the horse in barding of bright
+mithril armour, the elf rider in shining mithril plate with a winged helm, holding a longer, ornate glaive with a gleaming silver
+sabre blade
 ```
 
 | # | File |
@@ -202,24 +222,27 @@ lance
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient misty forest; elves in fitted leather
-and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and silver, a faint pale-green
-glow; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never growing on bodies, fur or
-weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the whole creature
-fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a
-dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with the same light; nothing crosses
-into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The
-icons, left to right: 1 the glowing ghost of a slender doe, a translucent pale silver-blue body lit from within, soft light streaming
-off it like mist, large dark eyes, a crescent of moonlight on the brow, a pair of slender graceful antlers of pale glowing silver
-curving up like a crescent moon, the whole body shown; a spirit, no moss; 2 the same creature as the one to its left, clearly upgraded
-and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour: a unicorn: a solid
-white horse with one long spiral horn of pale gold, a short neat mane and a neat tail, a faint silvery glow; bare, with no bridle, no
-halter, no collar, no saddle and no tack of any kind; no long flowing hair
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient deep forest;
+elves in fitted leather and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and
+silver; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never
+growing on bodies, fur or weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall,
+the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
+scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
+No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
+1 the glowing ghost of a slender doe, a translucent pale silver-blue body lit from within, soft light streaming off it like mist, large
+dark eyes, a crescent of moonlight on the brow, a pair of slender graceful antlers of pale glowing silver curving up like a crescent
+moon, the whole body shown; a spirit, no moss; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance:
+the same face and build but larger, heavier armed, more ornate and richer in colour: a unicorn: a solid white horse with one long
+spiral horn of pale gold, a short neat mane and a neat tail, a faint silvery glow; bare, with no bridle, no halter, no collar, no
+saddle and no tack of any kind; no long flowing hair
 ```
 
 | # | File |
@@ -233,24 +256,26 @@ halter, no collar, no saddle and no tack of any kind; no long flowing hair
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient misty forest; elves in fitted leather
-and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and silver, a faint pale-green
-glow; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never growing on bodies, fur or
-weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the whole creature
-fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a
-dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with the same light; nothing crosses
-into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The
-icons, left to right: 1 a walking tree with branch arms and a half-bare crown, grey rot creeping up from its roots, only a faint hint
-of a face in the bark: two dark knot hollows and a crack, barely readable, no nose, no brow, no human features; mostly a tree; 2 the
-same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed,
-more ornate and richer in colour: huge and older, its split bark braced with woven living branches, the face still only a faint hint
-of knot hollows in the bark, no beard, no nose, no human features, a broad crown of small green maple leaves; no lanterns, no hanging
-lights, no autumn colours
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient deep forest;
+elves in fitted leather and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and
+silver; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never
+growing on bodies, fur or weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall,
+the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
+scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
+No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
+1 a walking tree with branch arms and a half-bare crown, grey rot creeping up from its roots, only a faint hint of a face in the bark:
+two dark knot hollows and a crack, barely readable, no nose, no brow, no human features; mostly a tree; 2 the same creature as the one
+to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in
+colour: huge and older, its split bark braced with woven living branches, the face still only a faint hint of knot hollows in the bark,
+no beard, no nose, no human features, a broad crown of small green maple leaves; no lanterns, no hanging lights, no autumn colours
 ```
 
 | # | File |
@@ -264,21 +289,24 @@ lights, no autumn colours
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient misty forest; elves in fitted leather
-and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and silver, a faint pale-green
-glow; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never growing on bodies, fur or
-weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the whole creature
-fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a
-dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with the same light; nothing crosses
-into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The
-icons, left to right: 1 a long-tailed bird of flame, red and orange feathers burning at the tips, the whole body shown; 2 the same
-creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more
-ornate and richer in colour: wings of white-gold fire spread wide, a crest of flame, embers falling from it
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient deep forest;
+elves in fitted leather and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and
+silver; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never
+growing on bodies, fur or weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall,
+the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
+scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
+No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
+1 a long-tailed bird of flame, red and orange feathers burning at the tips, the whole body shown; 2 the same creature as the one to its
+left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier armed, more ornate and richer in colour:
+wings of white-gold fire spread wide, a crest of flame, embers falling from it
 ```
 
 | # | File |
@@ -292,23 +320,26 @@ ornate and richer in colour: wings of white-gold fire spread wide, a crest of fl
 Game creature portrait sheet in a realistic painterly dark-fantasy style, like a detailed digital oil painting or a dark-fantasy book
 illustration: believable anatomy and proportions, real worn materials with fine texture (dented and rusted armour, stained cloth,
 scarred skin, matted fur, cracked scales, wet hide). Strong directional light from the top left with crisp highlights and a faint cool
-rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural
-colours, vivid but never garish, never faded or washed out. Each portrait shows the whole creature at full height, from the top of the
-head (or wings) down to the feet, a rider together with the whole mount down to its hooves, beasts, giant creatures and dragons whole
-as well, in three-quarter view facing right; never cropped at the chest, waist or knees, every figure on the sheet framed the same
-full-length way. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn outline. Not a photograph,
-not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient misty forest; elves in fitted leather
-and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and silver, a faint pale-green
-glow; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never growing on bodies, fur or
-weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall, the whole creature
-fitted inside its cell from the top of the head to the feet with about 8 % empty margin, a long or wide creature (a rider, a beast, a
-dragon) drawn smaller so that its whole length fits the cell's width, both at the same scale and with the same light; nothing crosses
-into the other cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The
-icons, left to right: 1 a grey timber wolf with raised hackles, snarling, clean thick grey fur, pale-green eyes, the whole body shown;
-no leaves, no moss; 2 the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build
-but larger, heavier armed, more ornate and richer in colour: a massive broad-chested black wolf filling the cell, far heavier than the
-grey one, shoulders hunched high, a thick black coat and a bristling mane, a scarred muzzle, glowing pale-green eyes, an elven collar
-of carved pale wood; no leaves, no moss
+rim light, deep rich shadows and high contrast, a full range of values from near-black to bright highlights, rich deep natural colours,
+vivid but never garish, never faded or washed out. Each portrait shows the creature from the top of its head down to its feet, in
+three-quarter view facing right, drawn at its true size on one scale shared by every portrait: a man-sized creature stands about two
+thirds of the cell's height, a horse-sized beast, a rider or a big brute fills the cell's height, and a giant creature or a dragon is
+too big for its cell: its head, chest and forelegs fill the cell and its wings, tail and hindquarters run off the cell's edges. A long
+spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
+body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
+cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
+outline. Not a photograph, not a plastic CGI render, no pixel art. Sylvan creatures: elves, fey and beasts of an ancient deep forest;
+elves in fitted leather and pale carved-wood armour with leaf-shaped steel and gold-leaf trim, deep forest green, grey-brown and
+silver; graceful and proud. Leaves, moss and vines appear only as patterns on clothing and armour, never
+growing on bodies, fur or weapons. 2 separate icons side by side in one row, each alone in its own equal upright cell 2 wide by 3 tall,
+the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the cell, both at the same
+scale and with the same light; a weapon, tail or wing that runs past its cell's edge is cut off there and never enters the other cell.
+No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, left to right:
+1 a grey timber wolf with raised hackles, snarling, clean thick grey fur, pale-green eyes, the whole body shown; no leaves, no moss; 2
+the same creature as the one to its left, clearly upgraded and told apart at a glance: the same face and build but larger, heavier
+armed, more ornate and richer in colour: a massive broad-chested black wolf filling the cell, far heavier than the grey one, shoulders
+hunched high, a thick black coat and a bristling mane, a scarred muzzle, glowing pale-green eyes, an elven collar of carved pale wood;
+no leaves, no moss
 ```
 
 | # | File |

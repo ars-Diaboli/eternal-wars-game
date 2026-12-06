@@ -15,7 +15,7 @@ internal static class BattleCommandHandlers
         handlers.Add<BattleShootCommand>(c => battles.Act(c.Player, new ShootAction(c.Target)));
         handlers.Add<BattleShootStructureCommand>(c => battles.Act(c.Player, new ShootStructureAction(c.Structure)));
         handlers.Add<BattleAttackStructureCommand>(c => battles.Act(c.Player, new AttackStructureAction(c.Structure, c.From)));
-        handlers.Add<BattleCreatureCastCommand>(c => battles.Act(c.Player, new CreatureCastAction(c.Target, c.Cell)));
+        handlers.Add<BattleCreatureCastCommand>(c => battles.Act(c.Player, new CreatureCastAction(c.Target, c.Cell, c.Spell)));
         handlers.Add<BattleWarcryCommand>(c => battles.UseWarcry(c.Player, c.Warcry));
         handlers.Add<BattleCastCommand>(c => battles.Cast(c.Player, c.Spell, c.Target, c.Cell, c.Second));
         handlers.Add<BattleWaitCommand>(c => battles.Act(c.Player, new WaitAction()));

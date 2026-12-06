@@ -61,6 +61,8 @@ nunit-*.xml
 .godot/
 *.translation
 export_presets.cfg
+# The game's release preset is shared (ADR-498); Godot keeps export passwords and keys in .godot/export_credentials.cfg.
+!src/Apps/EternalWars.Game/export_presets.cfg
 export/
 # Shared asset links created by tools/link-shared-assets.ps1
 src/Apps/*/shared

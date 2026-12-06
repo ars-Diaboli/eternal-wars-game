@@ -51,6 +51,12 @@ internal sealed class GameParts
 
     public LayoutSettings Layout { get; set; } = LayoutSettings.Default;
 
+    /// <summary>The volumes (ADR-486), from the settings file.</summary>
+    public AudioSettings AudioSettings { get; set; } = AudioSettings.Default;
+
+    /// <summary>Everything the game sounds (ADR-486), on the root for the app's life.</summary>
+    public EternalWars.Godot.Shared.Audio.AudioDirector Audio { get; } = new() { Name = "Audio" };
+
     // The game shown, made again by each BeginGame.
     public GameSession Session { get; set; } = null!;
 
@@ -80,6 +86,9 @@ internal sealed class GameParts
     public AdventureWorldView World { get; set; } = null!;
 
     public StrategyCamera Camera { get; set; } = null!;
+
+    /// <summary>The adventure map's light and air (ADR-488, ADR-489).</summary>
+    public AtmosphereView Atmosphere { get; set; } = null!;
 
     public Label Status { get; set; } = null!;
 
@@ -145,6 +154,14 @@ internal sealed class GameParts
 
     /// <summary>"battle" while the battle scene is open, for the budget log's lines (ADR-308); null otherwise.</summary>
     public string? BattleShown() => GodotObject.IsInstanceValid(Battle) && Battle.IsOpen ? "battle" : null;
+
+    /// <summary>
+    /// The person's records file (ADR-491): in the user folder; a run with saves of its own (a play-test, a smoke run's <c>--saves</c>) keeps
+    /// its own records beside them, so it never counts into the person's.
+    /// </summary>
+    public string RecordsPath => Path.Combine(
+        SaveFolder == ProjectSettings.GlobalizePath(SaveComposer.SavesFolder) ? ProjectSettings.GlobalizePath("user://") : SaveFolder,
+        EternalWars.Core.Data.Records.ProfileRecordsFile.FileName);
 
     /// <summary>The save folder once the autosaves taken so far are written: what is listed, loaded or deleted there is what the player saw last.</summary>
     public string SettledSaveFolder()

@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-12-03.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-12-06.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,8 +9,137 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The owner's preferred creatures (ADR-518, 2026-12-07): Haven's tier-4 lines swapped among Cyprian Vey, Osric Brand, Gerrit Hale and
+  Elodie Marsh, the Dungeon's Shadow Mistress and Manticore among Vorn, Phyrra, Vhaeris and Lyrthas; Sesha and Valeska Rune swapped;
+  thirteen campaign heroes prefer another line than the hero they copy (`heroes.csv` notes, `hero-roster.md`'s Copies column);
+  campaign heroes may prefer a tier-5 line (the Conflux's void elementals, Dragon Utopia's dragons).
+- The recruitment window in three columns (ADR-516, 2026-12-06): the nine lines in five tier rows sized to the frame's full-height
+  `WindowFrame.Side` (unbuilt faded, selectable), the picked one's `CreatureCard` (`portrait: false`, `tier: false`, `UpgradedChanged`)
+  with Recruit and Recruit all, its portrait at 512 px on `CreatureIcons.Backdrop`. Smoke `game-town-recruit`. The quick recruitment row
+  keeps its size after a recruit; map smoke and sparkles drawn under the fog of war.
+- The owner's combat roles (ADR-513, 2026-12-06): 44 creatures changed in `creatures.csv` from the owner's roles page: shot counts, new
+  shooters (throwers with no Melee Penalty), Wight, Wraith and Ice Elemental melee, placeholder spells (Smite, Weakness, Firebolt, …; the
+  list is in spells.md), the Seraph without mind immunity (five rules). Several spells per creature caster (ADR-514):
+  `BattleMagic.CreatureSpells`, the spell id on `BattleCreatureCastCommand` / `CreatureCastAction` (none: the first by id), the AI weighs
+  each, the battle HUD a column per spell (up to three). `MagicChannel` (Familiar 20 %) and `BlindOnHit` (Unicorn 20 %) (ADR-515;
+  `BattleManaChanneled`, `BattleBlindingHit`). The Druids cast Regrowth instead of Call Lightning (ADR-517). Tests: `CreatureSpellChoiceTests`. Open: fight values and growth not re-measured for the
+  new roles (ADR-507's `sim worth`); the battle HUD's spell columns not yet seen in Godot.
+- A half growth (ADR-509, 2026-12-06): `growth` 2.5 is 2 and 3 in alternate weeks (`CreatureDefinition.GrowthIn`, `HalfGrowth`;
+  `TownRules.WeeklyGrowth` takes the week's date); tier 4 grows 2 (Pit Fiend, Treant, Naga) or 2.5 (the rest, the Roc from 5), tuned to
+  ADR-507 with every upgrade ×1.16–1.21; tier-4 fight values moved by the measured worth.
+- Creature worth by fights to the end (ADR-507, 2026-12-06): tier 4 the mark and each tier below 2.5 times weaker, as `StackDuel`
+  (Core.Domain/Battles) measures it and `sim worth` prints it; tiers 1–3 of the eight playable towns scaled down in `creatures.csv`
+  (health and damage), upgrades ×1.15 and never below their base (eight have their base's stats), growth into the owner's ranges
+  (Goblin, Harpy, Iron Golem, Minotaur, Jungle Horror), the Inferno tier-4 lines swapped (Pit Fiend the stronger), fight values moved by
+  the measured worth (tier 1 about half); the prologue's armies scaled to keep their strength against its neutrals;
+  `MapGenerator.Version` 25 and the pins redone; two smoke maps' hero armies trimmed so their wolves still fight. The prologue's AI game
+  stalls on seed 1 (the two main armies, 1.2 : 1, keep each other home from day 16 with no income to grow on; seeds 2–8 win by day 12),
+  so its test runs seeds 2 and 3. Open: ADR-507's list (tier 5, seven ability upgrades over their band).
+- The town screen reworked (ADR-504, 2026-12-06): no top bar (close on the resource bar, the towns floating as the adventure map's
+  `TownListPanel`, no notices, no renaming here); one bottom bar of icon grids (`TownScreenPanel.GridButton`; the strip's `AsIcons`), the
+  quick recruitment row (`ShowQuickRecruit`, seven cells), Upgrade all and Recruit all; the 28 town icons (TWN-1 … TWN-7) cut into
+  `game/both/{colour,alu}/town/`. The exchange's armies in one row with the strip between them, the tavern's army as a read-only
+  `ArmyBar` (ADR-505). Short tooltips on the status bar only, its line always one line (ADR-506, `StatusBar.HideShortTip`). Smoke
+  `game-town-tooltips` added; `game-town-open`, `game-town-recruit` updated. Open: renaming a town has no place on the screen now;
+  Recruit all has no icon of its own.
+- The exchange screen laid out as the hero screen (ADR-503, 2026-12-06): `ExchangeHeroPanel` builds each side of the hero screen's panels
+  and sections (card with header and skill table, doll with machines and backpack, army at the foot), mirrored on the right; the portrait
+  card's compact mode and `HeroSkillStripSection` removed. Smoke `game-exchange*`, `exchange-screen-*` (points and targets updated).
+- The tavern's sheet as the hero screen's card (ADR-500, 2026-12-06): `TavernRules.Prospect` (the hero as Hire brings it, not added to the
+  game) shown by `TavernCard` with `HeroPortraitCard`, the skills as `HeroSkillIconsSection.Cell` tiles, spell, artifact (spell book, war
+  machine) and army columns. Smoke `game-hire-hero`. The card without portrait, morale, luck, scouting or bars, narrow, experience, mana
+  and movement as stats and the tiles under them with the starting spell; no Spells section; the spell-book tile opens the book (ADR-508,
+  `HeroPortraitCard(prospect: true)`, smoke `game-tavern-book`). Attunement-specialist mages start with own magic and attunement
+  (ADR-510); every spell-book mage starts with one spell, the roster's `spell` column for those without a spell specialty (ADR-511).
+  The sheet's boxes fixed: the skills beside the card scrolling, the army under them, the artifacts (as large) under it scrolling
+  sideways; the window as wide as its content (ADR-512).
+- Relics' and sets' descriptions in their pieces' tooltips and information (ADR-501, 2026-12-06): `InfoSheets.ArtifactWhole`; under the doll
+  only Join and Take apart. Smoke `game-hero-screen`.
+- Starter armies of equal worth (ADR-499, 2026-12-06): `TavernRules.StarterArmy` (2000 fight value: the preferred creature for half, the
+  town's tier-1 creature for the rest) for hires, returning heroes, placeholders, carried heroes and the editor's `HeroArmyFix`.
+- The hero screen's skills as 80 px tiles packed close without names, the level on the spell book's rank badge (ADR-502, 2026-12-06;
+  `HeroSkillIconsSection`, `SpellCell.DrawRankBadge`); the preferred creature and specialty tiles as wide as the portrait.
+- Release builds (ADR-498, 2026-12-05): `tools/build-release.ps1` exports a commit for Windows x64 from a temporary worktree after
+  `dotnet test`, checks the exported game starts a new game, and zips it into `build/release/`; the "Windows Desktop" preset is in
+  `src/Apps/EternalWars.Game/export_presets.cfg`; the `release-build` skill (`.claude/skills/`) drives it. Not yet: other platforms,
+  an icon, version numbers, signing.
+- Towns fill their footprint (ADR-497, 2026-12-05): `PlaceholderLooks.Town` builds a cut-cornered curtain wall on the 7 × 7 outline with
+  eight towers, a set-back gatehouse, a citadel, a landmark per faction, streets and a market square, drawn at 93 % (`Kit.ScaleAbout`) so
+  nothing reaches a free cell. Ember March's draw calls about 566 → 1,000 of 2,000. Smoke `editor-towns`, `game-towns`.
+- The spell book as an open book (ADR-493, 2026-12-05): `SpellBookView` (Godot.UI `Books/`) for the adventure map, the hero screen and
+  the battle (the mage guild untouched; `AdventureSpellButtons` removed): leather and parchment in `ui_spellbook.gdshader`, category
+  tabs from `SpellCategories` (Core), eight bookmarks (every spell, the six schools, the warcries; faded when empty under the open tab),
+  plain names with ranks II / III on a badge and in the line. Its twelve painted pieces (`spellbook-prompts.md`) are in
+  `textures/ui/spellbook/` (imported with mipmaps, the book drawn with mipmap filtering; the medallion reaches 12 px past the frame,
+  the names below it). Smoke `game-action-buttons`, `game-magic`, `game-battle-magic` pass.
+- Invariant review of ADR-462 … ADR-496 (2026-12-05), fixed: a game begun from inside another (Play again, a replay's seek, a replayed
+  simultaneous day) no longer has its music, ambience and sky reset by the old one's exit; a battle that ends the game leaves its result's
+  music on; a veiled hero's steps and unexplored ground's terrain (ambience, colour grade) are no longer heard or shown; the battle's
+  opening sound plays; the chronicle keeps each turn slot's battle apart (a simultaneous day credited one player's battle to another);
+  `records.json` is added to only when read whole (a corrupt one kept as `.bak`, a locked or newer one left alone); the spell book's pages
+  reset when it closes mid-turn, the hero screen's arrows turn its pages and C closes it, the week-long "again" lines no longer need the
+  spell still known. Doc fixes: ADR-475 (a townless player risks any target), ADR-474's ford, ADR-490 (a LAN client's chronicle is partial).
+  Open: a LAN client counts a map and colour once (the seed is hidden: needs a game id from the host); a LAN client's chronicle; a
+  remembered monster's figure read from live state (`MapObjectsView`); the hearing rules still in `AudioComposer`.
+- Shader warm-up, balance runs and localisation (ADR-494 … ADR-496, 2026-12-05): `ShaderWarmup` draws one hidden copy of every way the
+  world is drawn as a game begins (cold-cache pipeline compiles moved from frame 72 of play into the warm-up; `--pipelines`,
+  `--no-warmup`). `sim balance` plays every faction pairing from both seats (`Balance`; first run on duel: Necropolis weak at 21 %, the
+  first seat 41 %). Text tables in Core (`TextTable`, `TextCatalog`, `Texts`; `src/Core/data/text/en.csv`), `TextTranslation` feeding
+  Godot's `TranslationServer`, a Language setting, the pseudo-language; the main menu, game menu, end screen, leaderboard and
+  achievements moved to keys. Smoke `game-pseudo`; `game-save-load`'s clicks moved with the taller game menu.
+- Placeholder looks (ADR-492, 2026-12-05): the objects without art are built of shapes on their footprint (`PlaceholderLooks`): walled
+  towns by faction, mines' hills and adits, the buildings, the scenery kinds; `ModelPart` adds pyramids, gable roofs, flattened spheres
+  and turns; `MapObjectsView` batches every piece by shape and size. New-game screen: a map's fixed starting hero shows faded in a Hero
+  column (`MapPreviewHero`).
+- End-of-game summary and records (ADR-490, ADR-491, 2026-12-05): `GameState.Chronicle` (`ChronicleService`) keeps each player's weekly
+  standing (army fight value, gold, territory) and tallies; the result screen shows army, gold and territory graphs (`ChronicleChart`), a
+  statistics table and the achievements earned; 20 achievements and lifetime statistics in `records.json` (`ProfileRecordsFile`; a run
+  with its own saves keeps its own), shown under Leaderboard. Smoke `game-records`, `game-battle-mirror`.
+- Motion, sound and atmosphere (ADR-485 … ADR-489, 2026-12-05): eased hero walks (`StepEasing`) and a gliding camera (`MapCamera.GlideTo`);
+  event-driven audio (`SoundCues`, `AudioDirector`, `AudioComposer`) with stand-ins made in code (`Synth`) until files arrive in
+  `audio/`, and a Sound tab; particles (`Vfx`: spell bursts, sparkles, dust, smoke, fireflies); `AtmosphereView` (SSAO, valley mist,
+  a colour grade by the ground, bloom, cloud shadows, birds, the week's light: dawn on day 1, dusk on day 7) behind an "Atmosphere"
+  setting; wind sway (`foliage.gdshader`), lapping water, banners (`banner.gdshader`). Smoke `game-day`, `game-dusk`.
+- Pickups (ADR-484, 2026-12-05): resource piles turned 30–45° off the grid; piles, chests, artifacts, loot and Pandora's Boxes glow a little
+  (a warm rim as the model batches' overlay, a round light under them; `shaders/pickup_glow.gdshader`). Smoke `editor-pickups`, `game-pickups`.
+- Smooth shores and cliff coasts (ADR-483, 2026-12-05): the shown ground blends the bank and the bed with the beach's corners, so a
+  diagonal coast's waterline runs straight; a shoreline beside dry ground may stand above the water as a cliff's lip, drawn along the
+  coast's line (`ShownRelief.Coast`); the water shader reads the shown surface at 4 samples a tile; the generator rings half its lakes on
+  ground 0.75 cell or higher with cliffs (`coasts` stream, generator version 24). Smoke `editor-coasts`.
+- Roads as smooth curves (ADR-482, 2026-12-05): `PathCurves` (Core) lays a B-spline through the road tiles, round at turns and twisting
+  a little on straight stretches; `PathStrips` bends the strip along it (rivers keep ADR-428's pieces). Smoke `game-roads`, `editor-roads`.
+- Tavern window and hero screen touches (ADR-481, 2026-12-05): large selectable portraits beside the picked hero's sheet; Loose/Tight
+  as radio buttons, with ARM-5's icons (2026-12-05); the doll's columns evenly spaced; the close button at the bar's end.
+- Creature portraits on one scale (ADR-479, 2026-12-04): prompts and `NEG-CREATURE` now size a creature by its `size` and let long
+  weapons, tails and wings be cut; 154 portraits can be re-framed (no script yet), 26 sheets need regenerating (listed in the ADR).
+  Regenerated and framed so far (2026-12-05): Haven H5, H6, H7, Sylvan S7, S8, S9, Necropolis N1–N11, Inferno I3, I5, I8, Dungeon D5, D7, Stronghold T4, Dragon Utopia U2, Conflux C2, C7, Swamp Bestiary W2, W4, W5, W6, W7, Neutral X1, X2.
+- Water and cliffs (ADR-478, 2026-12-04): a transparent water surface at the sea level over shallow water's bed (0.25 cell under) and deep
+  beds sinking to 1.5 cells, coloured by depth, with waves, foam and the bed showing near the shore (`WaterView`, `water.gdshader`); rock
+  rises as a cliff from the walkable ground at its foot, with crags, a view-only lift so one-tile walls stand up, and the cliff picture on
+  steep faces; the walkable ground shown smooth (`ShownRelief`: the eighths' terraces evened out, the waterline rounded); generated lakes
+  become water (stage 6c, generator version 23); map format v48 moves older shallow beds under the surface. The cliff and the lake
+  bed have their own pictures (`cliff.png` with its maps, `lake_bed.png`), and the surface its waves (`water_normal.png`, 2026-12-05).
+- The adventure AI's balance pass (ADR-475, 2026-12-04): a sure win over an enemy hero may cost up to 0.8 of the enemy's power; a hero
+  holding its town sorties to beat an enemy hero it reaches today; a guard that holds the town is left at home when the hero can spare it; a
+  townless player ignores danger to retake a town; a heroless player sells its stock for a hero and builds a tavern first; a town's waiting
+  troops call a hero home only as far as the gold it does not keep back buys them. Ember March's hero fights 20 → 33 over 12 games; Two Towns'
+  first-seat edge and the large templates' length are still open (roadmap).
+- Hero portraits without spell effects (ADR-477, 2026-12-04): no fireballs, sparks, motes, smoke, flying insects or floating things in any hero
+  prompt or `NEG-HERO`; Belzra, Ozmund, Sepulka, Qadir and Vorhaz redrafted, Ithiel's insects gone, Thalion's pixie gone, Ishara without horns. Drawn and cut (2026-12-04): Haven Mages 1–4, Sylvan
+  Warriors 1–4, Mages 1–4 and Mages 5–8, Necropolis Mages 1–4 and 5–8, Inferno Warriors 1–4,
+  Mages 1–4, Mages 5–8 and Campaign 1–4, Academy Mages 5–8, Dungeon Mages 5–8 (Ilphar now right), Stronghold Mages 1–4. Swamp Bestiary's twenty portraits cut (ADR-476; the lizardfolk from the
+  masculine second take). Dragon Utopia · Dragons redrawn, each dragon its own breed. Every hero
+  portrait is now in.
+- Swamp Bestiary heroes recast (ADR-476, 2026-12-04): nine male lizardfolk, the minotaur Tharg, the elf ranger Ylsa, six
+  human men (Kethra renamed Kerrath) and three human women; Dragon Utopia's Seravyn and Nymeriss redrafted as heavy males. Prompts
+  only: the five Swamp Bestiary sheets and Dragon Utopia · Dragons need generating.
+- The prologue (ADR-474, 2026-12-04): Border Watch's first map, "Prologue: The Border Road" (36 × 22, Greywatch against the Hollow Keep, wolves and
+  bandits on the road), also the main menu's "Prologue" at Easy; its lessons are map event messages marked `hint` (map format v47), which the
+  new "Hints" setting (F10, Settings; on by default) answers unseen when off; the Grey Ford carries Maren in; a Border Watch save from
+  before goes on at its map (`CampaignRules.Realign`). Smoke `game-prologue`, `game-prologue-no-hints`; `game-campaign` opens on it.
 - The owner's v2 terrain textures in (ADR-473, 2026-12-03): every terrain's picture, normal, roughness, occlusion and height (lava's
-  glow too) from the owner's sets, downsized to 1024 px, on the adventure map and the battlefield alike (the battlefield now reads the
+  glow too) from the owner's sets (lava the folded-lava set of 2026-12-04), the final terrain pictures in place of the ones generated
+  meanwhile on `main`, downsized to 1024 px, on the adventure map and the battlefield alike (the battlefield now reads the
   maps as well); the tints of the placeholder days no longer shift the own pictures, the splat's normals and occlusion at the maps' own
   strength and its broad patches at 6 %; lava's cracks glow (`glow_layers`). Three new terrains for the new sets, tundra, stone circles
   and coal mine (codes t, o, m, map format v46): passable at 150 with no native town, placeholders for the owner; not in the
@@ -45,7 +174,7 @@ Detail: [roadmap.md](roadmap.md).
   freed and event-given heroes get their map model; a click on a reachable own hero routes to it and meets it; a visited town or
   object's screen opens once the walk has played (`MapViewContext.AfterPlayback`). Left in ideas.md: the ranged penalty by the cursor,
   the tavern's starting army, the town list's built-today mark, the hero list's portrait height. Smoke: new game-hire-hero and
-  game-meet-by-click; the scripts follow the spell book window ("Spell book", the cast buttons "… (n mana)") and the portrait's
+  game-meet-by-click; the scripts follow the spell book (its seal "Close", the spells' labels "… (n mana)") and the portrait's
   "Hero screen"; 216 of 219 pass, the three "End turn" scripts stay on the roadmap.
 - The hero and exchange screens, step 5 and the owner's layout (ADR-460, ADR-461, 2026-12-02): `HeroPanel`, `ExchangePanel`, their
   sections and `--hero-screen` retired; both pages scroll only when too small, the hero screen smaller under 1,600 px and mirrored with
@@ -217,7 +346,7 @@ Detail: [roadmap.md](roadmap.md).
   `textures/ui/heroes/`.
 - Dungeon heroes reworked and drawn (ADR-413, 2026-11-29): the troglodytes as eyeless half-human cave-folk instead of lizards, the
   minotaurs all bulls (Zesrin), four women (Nethra and Ghaunis now men), Mages 1–4 redone whole; the five sheets generated and cut
-  into `textures/ui/heroes/`. Ilphar (sheet Mages 5–8) still came out as a spiny lizard and needs that sheet again.
+  into `textures/ui/heroes/`. Ilphar redrawn as cave-folk with that sheet (2026-12-04).
 - Stronghold heroes recast and drawn (ADR-412, 2026-11-28): six orcs, six humans, two goblins, two centaurs (Urzog a steppe rider),
   two ogres, a harpy and a cyclops, five of them women; the five sheets generated and cut into `textures/ui/heroes/`.
 - Conflux heroes recast and drawn (ADR-411, 2026-11-28): seven elementals drawn like their creature portraits (Orrath earth, Ignar
@@ -507,7 +636,7 @@ Detail: [roadmap.md](roadmap.md).
   report. Left open in the roadmap: the first-use test with a person, the owner's look at the workspace.
 - Editor overhaul, step 6 task 6 (ADR-279): a scripted first use (smoke `editor-first-use`) and its fixes: the Object tool places a
   town, mine, provider, garrison or dwelling for an owner (`EntryEditor.HasOwner`); fixes for a player without a town (nearest neutral
-  town) and a hero without an army (`HeroArmyFix`, the starter stack); the blank map's next steps in the status bar; one extension on a
+  town) and a hero without an army (`HeroArmyFix`, the starter army); the blank map's next steps in the status bar; one extension on a
   saved name (`RecentFiles.WithExtension`). Tests `FirstMapTests`.
 - Editor overhaul, step 6 task 5 (ADR-278): `tools/perf-editor.ps1` times the editor on a generated 256 × 256 two-level map
   (`--perf=`, `EditorPerfProbe`; `FrameStats` and `EditorTimings` with the budgets in the core, tests `EditorTimingsTests`). Hot spots
@@ -740,12 +869,14 @@ Detail: [roadmap.md](roadmap.md).
 
 ## Next
 1. A person's full game on Ember March (the Phase 3 exit's last check).
-2. The prologue map (CAMP-1), as the first map of a campaign; Border Watch's story is a placeholder.
+2. A person's play of the prologue (ADR-474): whether its lessons are enough and its numbers right; Border Watch's story is a placeholder.
 3. The remaining Phase 5 items in [roadmap.md](roadmap.md) ("Presentation and UI", "Adventure HUD redesign", "Town screen overhaul", "Editor overhaul",
    "Platform and art", "Roster"); the town screen overhaul starts with the owner's answers (TOWN-14 … TOWN-23); the editor
    overhaul is closed (the plan's "After the close" list done, ADR-288), with the first-use test with a person and the owner's look
    at the workspace open.
-4. The third code-health plan is closed (ADR-472). Left by it: `InfoSheets` as data with the localisation after 1.0 (ADR-471); the 14
+4. The rest of ADR-507 (tier 5, the ability upgrades over ×1.15), measured with `sim worth`; the
+   AI's stand-off on the prologue's seed 1 (neither main army attacks at 1.2 : 1).
+5. The third code-health plan is closed (ADR-472). Left by it: `InfoSheets` as data with the localisation after 1.0 (ADR-471); the 14
    methods suppressed at CA1502's threshold of 30, split when next changed (then lower the threshold).
 
 ## Known problems

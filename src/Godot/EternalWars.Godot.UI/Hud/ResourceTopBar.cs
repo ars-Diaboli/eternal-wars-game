@@ -19,6 +19,11 @@ public partial class ResourceTopBar : PanelContainer
     /// <summary>The close button's side: it fits the bar's height.</summary>
     private const int CloseSize = 28;
 
+    /// <summary>The bar's inside at the far end while the close button shows: the button stands at the edge, past the end cap's padding.</summary>
+    private const int CloseInset = 2;
+
+    private float? _endMargin;
+
     private bool _wide;
     private bool _onRight;
     private readonly Button _close = new() { Visible = false, FocusMode = FocusModeEnum.None, SizeFlagsVertical = SizeFlags.ShrinkCenter };
@@ -85,6 +90,12 @@ public partial class ResourceTopBar : PanelContainer
         _close.SetMeta(UiIcons.StatusLabelMeta, label);
         _close.SetMeta(Shared.Controls.AutoInput.LabelMeta, label); // its own name, so a script's "Close" still finds the open window's
         _close.TooltipText = label;
+        if (HasThemeStyleboxOverride("panel") && GetThemeStylebox("panel").Duplicate() is StyleBox box)
+        {
+            _endMargin ??= box.ContentMarginRight;
+            box.ContentMarginRight = _close.Visible ? CloseInset : _endMargin.Value;
+            AddThemeStyleboxOverride("panel", box);
+        }
     }
 
     public override void _EnterTree()

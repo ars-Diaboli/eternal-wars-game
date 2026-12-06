@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Info;
@@ -6,15 +7,16 @@ using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.TownScreen;
 
 /// <summary>
-/// Recruitment (ADR-296): a <see cref="CreatureCard"/> per line (unbuilt lines greyed, "build it in the Hall"), the recruit dialog with its
-/// destination, and Recruit all with its summary before paying. The dwelling window shows one line's card large with its building, the
-/// recruit buttons and Upgrade the dwelling.
+/// Recruitment (ADR-296, ADR-516): the built lines' creatures in a column, the picked one's <see cref="CreatureCard"/> and its portrait large,
+/// the recruit dialog with its destination, and Recruit all with its summary before paying. The dwelling window shows one line's card large
+/// with its building, the recruit buttons and Upgrade the dwelling.
 /// </summary>
 public partial class TownScreenPanel
 {
@@ -28,42 +30,298 @@ public partial class TownScreenPanel
             .OnHeroPresence(events, this)
             .OnTreasury(events, this);
 
+    /// <summary>The cells of the quick recruitment row, as an army's slots: the built lines from the left, the rest empty.</summary>
+    private const int QuickCells = 7;
+
+    /// <summary>The quick recruitment row's portraits, loaded at the army slots' size so the cells stay sharp at their largest.</summary>
+    private const int QuickPortraitSize = 60;
+
+    /// <summary>
+    /// The row as large as its frame lets it be: the cells share the frame's width, square, no taller than the frame and no larger than an
+    /// army slot (<see cref="ArmyBar.SlotSize"/>), at the frame's bottom.
+    /// </summary>
+    private void FitQuickRecruit()
+    {
+        var count = _quickRecruit.GetChildCount();
+        if (count == 0)
+        {
+            return;
+        }
+
+        var frame = _quickRecruitFrame.Size;
+        var side = Mathf.Clamp(Mathf.Min(Mathf.Floor((frame.X - ((count - 1) * UiSpacing.Cell)) / count), frame.Y), 16, ArmyBar.SlotSize.Y);
+        foreach (var slot in _quickRecruit.GetChildren().OfType<Control>())
+        {
+            slot.CustomMinimumSize = new Vector2(side, side);
+        }
+
+        _quickRecruit.Size = Vector2.Zero; // shrinks to the cells
+        _quickRecruit.Position = new Vector2(0, frame.Y - side);
+    }
+
+    /// <summary>
+    /// The bottom bar's quick recruitment row, as an army row of <see cref="QuickCells"/> cells: a built line's creature (the upgraded one once
+    /// the dwelling is) with how many wait, a click opening its dwelling window to recruit them; the cells after the built lines empty. Then
+    /// whether Recruit all has anything to recruit.
+    /// </summary>
+    private void ShowQuickRecruit(Town town)
+    {
+        var state = State;
+        _quickRecruit.ClearChildren(detach: true); // the old cells out now, or FitQuickRecruit counts them too and halves the new ones
+        _quickRecruit.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        var built = TownRules.Lines(state, town).Where(l => town.DwellingLevel(l.Id) > 0).ToList();
+        foreach (var line in built)
+        {
+            var shown = town.DwellingLevel(line.Id) >= 2 && line.UpgradesTo is { } up ? state.Creatures.Get(up) : line;
+            var waiting = town.AvailableOf(line.Id);
+            var slot = new Button { ThemeTypeVariation = UiTheme.SlotButton, ClipText = true };
+            slot.SetMeta(AutoInput.LabelMeta, $"{line.Name} dwelling"); // the name scripts press it by
+            slot.TooltipText = $"{waiting} {shown.Name} waiting (click: recruit them)";
+            if (CreatureIcons.Get(shown.Id.Value, QuickPortraitSize) is { } portrait)
+            {
+                slot.Icon = portrait;
+                slot.IconAlignment = HorizontalAlignment.Center;
+                slot.ExpandIcon = true;
+            }
+
+            var count = new Label { Text = waiting.ToString(System.Globalization.CultureInfo.InvariantCulture), HorizontalAlignment = HorizontalAlignment.Right };
+            if (UiFonts.BodyBold is { } bold)
+            {
+                count.AddThemeFontOverride("font", bold);
+            }
+
+            SlotOverlay.Outline(count);
+            slot.AddChild(SlotOverlay.Place(count, LayoutPreset.BottomRight));
+            var dwelling = line;
+            slot.WithInfo(detailed => InfoSheets.Dwelling(_session.State, town, dwelling, detailed));
+            slot.Pressed += () => ShowDwelling(dwelling.Id);
+            _quickRecruit.AddChild(slot);
+        }
+
+        for (var empty = built.Count; empty < QuickCells; empty++)
+        {
+            var slot = new Button { ThemeTypeVariation = UiTheme.SlotButton, Disabled = true, FocusMode = FocusModeEnum.None };
+            slot.SetMeta(AutoInput.LabelMeta, "—");
+            _quickRecruit.AddChild(slot);
+        }
+
+        FitQuickRecruit();
+        var plan = TownPlans.Recruit(state, town);
+        _recruitAll.Disabled = plan.IsEmpty;
+        _recruitAll.TooltipText = plan.IsEmpty
+            ? "Nothing waits that you can pay for and find room for."
+            : $"The most of every line, top tier first: {ResourceIcons.Describe(plan.Cost)}";
+    }
+
+    /// <summary>The recruitment window's large picture of the picked creature, as the portraits are painted (ADR-516).</summary>
+    private const int RecruitPictureSize = 512;
+
+    /// <summary>The line picked in the recruitment window, kept while the window rebuilds; null for the first built one.</summary>
+    private CreatureId? _recruitPick;
+
+    /// <summary>Whether the recruitment window shows the picked line's upgraded creature; null for the dwelling's own (upgraded once it is).</summary>
+    private bool? _recruitUpgraded;
+
+    /// <summary>The recruitment window's creature icons, loaded large enough for the cells at their largest (a fifth of a tall window).</summary>
+    private const int RecruitIconSize = 160;
+
+    /// <summary>
+    /// Recruitment (ADR-516): on the left, over the window's whole height (the frame's <see cref="WindowFrame.Side"/>, the title beside it),
+    /// the town's nine lines, a row per tier, the cells as large as five rows fill the column; the unbuilt ones faded, every one can be picked.
+    /// Beside them the picked creature's card (base or upgraded) with Recruit and Recruit all; on the right its portrait large on its faction's
+    /// backdrop.
+    /// </summary>
     private void FillRecruitment(Town town, VBoxContainer body)
     {
         var state = State;
-        var top = new HBoxContainer();
-        var plan = TownPlans.Recruit(state, town);
-        var all = new Button
+        var lines = TownRules.Lines(state, town);
+        if (lines.Count == 0)
         {
-            Text = "Recruit all",
-            Disabled = plan.IsEmpty,
-            TooltipText = plan.IsEmpty ? "Nothing waits that you can pay for and find room for." : $"The most of every line, top tier first: {ResourceIcons.Describe(plan.Cost)}",
-        };
-        all.Pressed += () => RecruitAll(town);
-        top.AddChild(all);
-        top.AddChild(ResourceIcons.Balance(Treasury.Gold));
-        body.AddChild(top);
+            body.AddChild(Note("This town has no dwellings."));
+            return;
+        }
 
-        var flow = new HFlowContainer();
-        body.AddChild(flow);
-        foreach (var line in TownRules.Lines(state, town))
+        var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+        row.AddThemeConstantOverride("separation", UiSpacing.Section);
+        body.AddChild(row);
+        var details = new VBoxContainer { CustomMinimumSize = UiSizes.Width(CreatureCard.Width + 40) };
+        details.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        row.AddChild(details);
+        var picture = new TextureRect
         {
-            var column = new VBoxContainer();
-            var card = new CreatureCard(state, line, town, Treasury);
-            var level = town.DwellingLevel(line.Id);
-            column.AddChild(card);
+            CustomMinimumSize = UiSizes.Square(RecruitPictureSize),
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            SizeFlagsVertical = SizeFlags.ShrinkBegin,
+        };
+        var portrait = new TextureRect
+        {
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        portrait.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        picture.AddChild(portrait);
+        row.AddChild(picture);
+
+        // The column the window's height gives: a row per tier, its cells sized when the column is (FitRecruitTiers).
+        var tiers = lines.GroupBy(l => l.Tier).OrderBy(g => g.Key).ToList();
+        var column = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        var rows = new VBoxContainer();
+        rows.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        column.AddChild(rows);
+        _window?.Side = column;
+
+        var shown = lines.FirstOrDefault(l => l.Id == _recruitPick) ?? lines.FirstOrDefault(l => town.DwellingLevel(l.Id) > 0) ?? lines[0];
+        var group = new ButtonGroup { AllowUnpress = false };
+        var slots = new List<Button>();
+        foreach (var tier in tiers)
+        {
+            var cells = new HBoxContainer();
+            cells.AddThemeConstantOverride("separation", UiSpacing.Cell);
+            rows.AddChild(cells);
+            foreach (var line in tier)
+            {
+                var slot = RecruitSlot(town, line, group, line == shown);
+                var picked = line;
+                slot.Pressed += () =>
+                {
+                    if (_recruitPick != picked.Id)
+                    {
+                        (_recruitPick, _recruitUpgraded) = (picked.Id, null);
+                        ShowRecruitLine(town, picked, details, picture, portrait);
+                    }
+                };
+                cells.AddChild(slot);
+                slots.Add(slot);
+            }
+        }
+
+        var across = tiers.Max(t => t.Count());
+        void FitRecruitTiers()
+        {
+            var side = Mathf.Max(32, Mathf.Floor((column.Size.Y - ((tiers.Count - 1) * UiSpacing.Cell)) / tiers.Count));
+            foreach (var slot in slots)
+            {
+                slot.CustomMinimumSize = new Vector2(side, side);
+            }
+
+            column.CustomMinimumSize = new Vector2((across * side) + ((across - 1) * UiSpacing.Cell), 0);
+            rows.Size = Vector2.Zero; // shrinks to the cells
+        }
+
+        column.Resized += FitRecruitTiers;
+        FitRecruitTiers();
+        ShowRecruitLine(town, shown, details, picture, portrait);
+    }
+
+    /// <summary>
+    /// A line's cell in the recruitment window: its creature (the upgraded one once the dwelling is) with how many wait, or faded with no count
+    /// while the dwelling is not built; a toggle of <paramref name="group"/>, its rim in the player's colour when picked.
+    /// </summary>
+    private Button RecruitSlot(Town town, CreatureDefinition line, ButtonGroup group, bool picked)
+    {
+        var state = State;
+        var level = town.DwellingLevel(line.Id);
+        var face = level >= 2 && line.UpgradesTo is { } up ? state.Creatures.Get(up) : line;
+        var waiting = town.AvailableOf(line.Id);
+        var slot = new Button
+        {
+            ThemeTypeVariation = UiTheme.SlotButton,
+            ToggleMode = true,
+            ButtonGroup = group,
+            TooltipText = level == 0 ? $"{face.Name}: not built (build the dwelling in the Hall)" : $"{face.Name}: {waiting} waiting",
+        };
+        slot.SetMeta(AutoInput.LabelMeta, line.Name); // the name scripts press it by
+        if (CreatureIcons.Get(face.Id.Value, RecruitIconSize) is { } icon)
+        {
+            slot.Icon = icon;
+            slot.IconAlignment = HorizontalAlignment.Center;
+            slot.ExpandIcon = true;
+        }
+
+        if (level == 0)
+        {
+            slot.Modulate = UiTheme.DimmedInactive; // faded, but it can be picked to read its card
+        }
+        else
+        {
+            var count = new Label { Text = waiting.ToString(System.Globalization.CultureInfo.InvariantCulture), HorizontalAlignment = HorizontalAlignment.Right };
+            if (UiFonts.BodyBold is { } bold)
+            {
+                count.AddThemeFontOverride("font", bold);
+            }
+
+            SlotOverlay.Outline(count);
+            slot.AddChild(SlotOverlay.Place(count, LayoutPreset.BottomRight));
+        }
+
+        UiFrames.Bevel(slot, BevelKind.Slot).SelectedTint = Palette.ForPlayer(state, Player); // the picked line's rim, in the player's colour
+        slot.SetPressedNoSignal(picked);
+        return slot;
+    }
+
+    /// <summary>
+    /// The picked line in the recruitment window: its card, Recruit for the creature the card shows (the upgraded ones only from an upgraded
+    /// dwelling) and Recruit all, and the shown creature's portrait on its backdrop, in place of the line shown before.
+    /// </summary>
+    private void ShowRecruitLine(Town town, CreatureDefinition line, VBoxContainer details, TextureRect picture, TextureRect portrait)
+    {
+        foreach (var child in details.GetChildren())
+        {
+            details.RemoveChild(child);
+            child.QueueFree();
+        }
+
+        var state = State;
+        var level = town.DwellingLevel(line.Id);
+        var card = new CreatureCard(state, line, town, Treasury, _recruitUpgraded ?? level >= 2, portrait: false, tier: false);
+        details.AddChild(card);
+        details.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
+
+        var recruit = new VBoxContainer();
+        recruit.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        details.AddChild(recruit);
+        void Show(CreatureDefinition creature)
+        {
+            picture.Texture = CreatureIcons.Backdrop(creature, RecruitPictureSize);
+            portrait.Texture = CreatureIcons.Get(creature.Id.Value, RecruitPictureSize);
+            foreach (var child in recruit.GetChildren())
+            {
+                recruit.RemoveChild(child);
+                child.QueueFree();
+            }
+
+            var button = RecruitButton(town, line, () => creature, $"Recruit {creature.Name}");
             if (level == 0)
             {
-                card.Modulate = UiTheme.DimmedInactive;
-                column.AddChild(Note("Not built: build it in the Hall."));
+                button.Disabled = true;
+                button.TooltipText = "Not built: build the dwelling in the Hall.";
             }
-            else
+            else if (creature != line && level < 2)
             {
-                column.AddChild(RecruitButton(town, line, () => card.Upgraded && level >= 2 ? card.Shown : line, $"Recruit {line.Name}"));
+                button.Disabled = true;
+                button.TooltipText = $"Upgrade the dwelling to recruit {creature.Name}.";
             }
 
-            flow.AddChild(column);
+            recruit.AddChild(button);
+            var plan = TownPlans.Recruit(state, town);
+            var all = new Button
+            {
+                Text = "Recruit all",
+                Disabled = plan.IsEmpty,
+                TooltipText = plan.IsEmpty ? "Nothing waits that you can pay for and find room for." : $"The most of every line, top tier first: {ResourceIcons.Describe(plan.Cost)}",
+            };
+            all.Pressed += () => RecruitAll(town);
+            recruit.AddChild(all);
         }
+
+        card.UpgradedChanged += upgraded =>
+        {
+            _recruitUpgraded = upgraded;
+            Show(card.Shown);
+        };
+        Show(card.Shown);
     }
 
     /// <summary>The dwelling window: the line's card, its building, recruiting base or upgraded, and the dwelling's next level.</summary>

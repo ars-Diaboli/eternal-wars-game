@@ -79,7 +79,7 @@ internal static partial class AiTargetValuers
                 var keeper = scan.Ai.Seen(gatekeeper);
                 return state.AreEnemies(owner, gatekeeper.Owner) && state.CanSee(owner, gatekeeper) && scan.Plausible(scan.Ai.ArmyPower(keeper))
                     ? new AiTarget(visit, worth + weights.EnemyHeroValue + (weights.HeroArmyShare * scan.Ai.ArmyPower(keeper)), keeper, gatekeeper.Attack, gatekeeper.Defense,
-                        weights.FightLoss, Siege: gatekeeper.Owner == town.Owner ? siege : null)
+                        scan.HeroFightLoss(scan.Ai.ArmyPower(keeper)), Siege: gatekeeper.Owner == town.Owner ? siege : null)
                     : null;
             }
 

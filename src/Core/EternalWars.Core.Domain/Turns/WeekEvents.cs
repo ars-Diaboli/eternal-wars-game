@@ -183,7 +183,7 @@ public static class WeekEventRules
     public static IReadOnlyList<CreatureDefinition> Candidates(CreatureCatalog creatures, IReadOnlyList<string> factions)
     {
         ArgumentNullException.ThrowIfNull(creatures);
-        return creatures.All.Where(c => c.WeeklyGrowth > 0 && factions.Contains(c.Town?.Value ?? WeekEventSettings.Neutral))
+        return creatures.All.Where(c => c.Grows && factions.Contains(c.Town?.Value ?? WeekEventSettings.Neutral))
             .OrderBy(c => c.Id)
             .ToList();
     }

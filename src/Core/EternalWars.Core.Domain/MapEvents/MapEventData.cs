@@ -289,11 +289,14 @@ public sealed record RemoveCellAction : EventAction;
 
 /// <summary>
 /// A message to the player (EVT-4 f), with a line for each of <see cref="Rewards"/>, which are given once it is read. A computer player is not
-/// shown it and gets the rewards at once.
+/// shown it and gets the rewards at once. A <see cref="Hint"/> teaches the game (ADR-474): a person who turned the hints off is not shown it
+/// either, and its rewards are given as if it were read.
 /// </summary>
 public sealed record MessageAction(string Text) : EventAction
 {
     public IReadOnlyList<EventAction> Rewards { get; init; } = [];
+
+    public bool Hint { get; init; }
 }
 
 /// <summary>

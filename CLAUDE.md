@@ -8,6 +8,7 @@ HoMM3-like 3D turn-based strategy. Godot 4.7.2 .NET, C# on .NET 10. Read `docs/t
 - Test: `dotnet test --solution EternalWars.sln` (xUnit v3 on Microsoft.Testing.Platform)
 - Link shared assets into apps (once per clone): `./tools/link-shared-assets.ps1`
 - Godot editor is not required to build; it is required to run the apps.
+- Release build (tests, Windows export, launch check, zip): `./tools/build-release.ps1 -Godot <console exe>` (skill `release-build`)
 
 ## Rules
 - `src/Core/**` must never use Godot (build fails if it does). Put any logic that can be engine-free there.

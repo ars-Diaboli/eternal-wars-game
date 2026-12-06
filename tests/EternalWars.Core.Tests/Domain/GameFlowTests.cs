@@ -367,7 +367,7 @@ public class GameFlowTests
     }
 
     [Fact]
-    public void AHeroWithoutAnArmy_IsWarnedAbout_UnlessItIsAPlaceholder_WhichGetsItsStarterStack()
+    public void AHeroWithoutAnArmy_IsWarnedAbout_UnlessItIsAPlaceholder_WhichGetsItsStarterArmy()
     {
         var state = Create("A........B");
         var hero = state.GetHero(A);

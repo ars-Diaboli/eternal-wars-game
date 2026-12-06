@@ -183,6 +183,22 @@ public enum UiIcon
     LevelUpOpen,
     FormationLoose,
     FormationTight,
+
+    // The town screen's button grids (icon-prompts.md, "Town buttons"): its windows, its buildings, then its heroes' and armies' buttons.
+    TownHall,
+    Recruit,
+    MageGuild,
+    Tavern,
+    Blacksmith,
+    TownFort,
+    Caravan,
+    Transformer,
+    BuildingInfo,
+    UpgradeAll,
+    Exchange,
+    GarrisonEnter,
+    GarrisonLeave,
+    Governor,
 }
 
 /// <summary>

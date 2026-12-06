@@ -110,8 +110,10 @@ HoMM4-style (ADR-042): **at most 5** special rules per creature, every rule coun
 | Pack hunter (x %), relentless (x %) | Engagement and hit-history bonuses |
 | Spell immunity (tag) | Unaffected by spells with that tag (all, mind, fire, curse, …) |
 | Spell resistance (level n) | Unaffected by hostile spells of level n and below; a rank III spell counts one level higher |
-| Caster (spell, n) | Casts the spell n times per battle ([magic.md](magic.md#casting-in-battle)) |
+| Caster (spell, n) | Casts the spell n times per battle ([magic.md](magic.md#casting-in-battle)); a creature with several picks one for each cast (ADR-514) |
 | Mana thief (n) | Each of its attacks (not a retaliation) takes n mana from the enemy hero; its own hero gains it if it has a spell book (Familiars, ADR-177) |
+| Magic channel (n %) | While it lives, its hero (with a spell book) regains n % of the mana the enemy hero spends on spells; the best of several counts (Familiars, ADR-515) |
+| Blinding attack (n %) | Each of its melee attacks (not a retaliation) blinds the target with an n % chance: Blind at rank I, no Spell Power, unless Blind does not work on it (Unicorns, ADR-515) |
 
 ## Leaving a battle
 - **Retreat**: the army is lost and the hero leaves the map; it waits in its player's taverns ([tavern](towns-and-economy.md#tavern)).

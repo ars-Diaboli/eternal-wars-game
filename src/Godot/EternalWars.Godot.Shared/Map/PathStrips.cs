@@ -5,11 +5,12 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
-/// The roads or the rivers of one level as textured strips (ADR-428): from each tile's centre a piece of its kind's strip runs out to every
-/// neighbour it links to (<see cref="PathLinks"/>), so a road reads as one band along its tiles, straight, diagonal, bending or forking.
-/// The strip's picture runs along a line fixed in the world for each of the four directions (north–south, east–west and the two diagonals),
-/// so a straight stretch shows it unbroken from tile to tile. At a bend, a fork, an end or a lone tile the pieces reach on past the centre
-/// to close the corner, and the kind's joint (a round patch, <c>&lt;strip&gt;_joint.png</c>), when there is one, covers the middle.
+/// The roads or the rivers of one level as textured strips (ADR-428). A road follows its smooth centre line (<see cref="PathCurves"/>,
+/// ADR-482): the strip bends with it, its picture laid along the line's length so it runs on unbroken through the bends, and the kind's
+/// joint (a round patch, <c>&lt;strip&gt;_joint.png</c>), when there is one, covers each end, fork and lone tile. A river, a tile wide, is
+/// too wide for curves that turn inside a tile: from each tile's centre a piece of its strip runs out to every neighbour it links to
+/// (<see cref="PathLinks"/>), its picture along a line fixed in the world for each of the four directions, so a straight stretch shows it
+/// unbroken; at a bend, a fork, an end or a lone tile the pieces reach on past the centre and the joint covers the middle.
 /// The pieces lie on the ground's surface. The meshes are built per <see cref="AdventureMapView.ChunkTiles"/> square, and a change rebuilds
 /// only the squares it reaches. Without a kind's texture the strip is its flat <see cref="Palette"/> colour.
 /// </summary>
@@ -31,6 +32,11 @@ internal sealed class PathStrips
     private readonly int _priority;
     private readonly MeshInstance3D[,] _chunks;
 
+    /// <summary>The roads' curves and nodes by drawing square, and what each square was last built from (all null for rivers).</summary>
+    private Dictionary<(int, int), List<PathCurves.Piece>>? _curves;
+    private Dictionary<(int, int), List<(int X, int Y)>>? _nodes;
+    private readonly Dictionary<(int, int), int> _signatures = [];
+
     /// <summary>
     /// The strips under <paramref name="parent"/>: <paramref name="width"/> the strip's whole width in tiles, <paramref name="lift"/> its
     /// height over the ground, <paramref name="priority"/> its order among the transparent things (the joints draw one later).
@@ -40,6 +46,7 @@ internal sealed class PathStrips
         (_map, _level, _rivers, _width, _lift, _priority) = (map, level, rivers, width, lift, priority);
         var size = AdventureMapView.ChunkTiles;
         _chunks = new MeshInstance3D[(map.Width + size - 1) / size, (map.Height + size - 1) / size];
+        Lay();
         for (var cy = 0; cy < _chunks.GetLength(1); cy++)
         {
             for (var cx = 0; cx < _chunks.GetLength(0); cx++)
@@ -54,11 +61,29 @@ internal sealed class PathStrips
         }
     }
 
-    /// <summary>Rebuilds the squares holding <paramref name="positions"/> or a neighbour of one (whose links they change).</summary>
+    /// <summary>
+    /// Rebuilds the squares holding <paramref name="positions"/> or a neighbour of one (whose links they change), and for roads every square
+    /// whose curves changed (a road's new bend or length moves its curves and their pictures further along).
+    /// </summary>
     public void Refresh(IEnumerable<MapPosition> positions)
     {
         var size = AdventureMapView.ChunkTiles;
         var chunks = new HashSet<(int, int)>();
+        if (_curves is not null)
+        {
+            Lay();
+            for (var cy = 0; cy < _chunks.GetLength(1); cy++)
+            {
+                for (var cx = 0; cx < _chunks.GetLength(0); cx++)
+                {
+                    if (_signatures.GetValueOrDefault((cx, cy)) != Signature(cx, cy))
+                    {
+                        chunks.Add((cx, cy));
+                    }
+                }
+            }
+        }
+
         foreach (var p in positions.Where(p => p.Level == _level))
         {
             for (var dy = -1; dy <= 1; dy++)
@@ -80,6 +105,55 @@ internal sealed class PathStrips
         }
     }
 
+    /// <summary>The roads' curves, sorted into their drawing squares by the tile each half belongs to.</summary>
+    private void Lay()
+    {
+        if (_rivers)
+        {
+            return;
+        }
+
+        var size = AdventureMapView.ChunkTiles;
+        var layout = PathCurves.Roads(_map, _level);
+        _curves = [];
+        _nodes = [];
+        foreach (var piece in layout.Pieces)
+        {
+            var key = (piece.X / size, piece.Y / size);
+            (_curves.TryGetValue(key, out var list) ? list : _curves[key] = []).Add(piece);
+        }
+
+        foreach (var node in layout.Nodes)
+        {
+            var key = (node.X / size, node.Y / size);
+            (_nodes.TryGetValue(key, out var list) ? list : _nodes[key] = []).Add(node);
+        }
+    }
+
+    /// <summary>What a square's roads are built from: its curves' places and lengths, its nodes, and the kinds of their tiles.</summary>
+    private int Signature(int cx, int cy)
+    {
+        var hash = new HashCode();
+        foreach (var piece in _curves!.GetValueOrDefault((cx, cy)) ?? [])
+        {
+            hash.Add(piece.X);
+            hash.Add(piece.Y);
+            hash.Add(KindAt(new MapPosition(piece.X, piece.Y, _level)));
+            hash.Add(piece.StartLength);
+            hash.Add(piece.Points[0]);
+            hash.Add(piece.Points[^1]);
+        }
+
+        foreach (var (x, y) in _nodes!.GetValueOrDefault((cx, cy)) ?? [])
+        {
+            hash.Add(x);
+            hash.Add(y);
+            hash.Add(KindAt(new MapPosition(x, y, _level)));
+        }
+
+        return hash.ToHashCode();
+    }
+
     private int KindAt(MapPosition p) => _rivers ? (int)_map.GetRiver(p) : (int)_map.GetRoad(p);
 
     private string FileName(int kind) => _rivers
@@ -92,6 +166,13 @@ internal sealed class PathStrips
     {
         var size = AdventureMapView.ChunkTiles;
         var surfaces = new SortedDictionary<(int Kind, bool Joint), Surface>();
+        if (_curves is not null)
+        {
+            BuildRoads(cx, cy, surfaces);
+            Finish(cx, cy, surfaces);
+            return;
+        }
+
         for (var y = cy * size; y < Math.Min((cy + 1) * size, _map.Height); y++)
         {
             for (var x = cx * size; x < Math.Min((cx + 1) * size, _map.Width); x++)
@@ -130,6 +211,69 @@ internal sealed class PathStrips
             }
         }
 
+        Finish(cx, cy, surfaces);
+    }
+
+    /// <summary>A square's roads: each half curve as a strip along it, and the joint over each node.</summary>
+    private void BuildRoads(int cx, int cy, SortedDictionary<(int Kind, bool Joint), Surface> surfaces)
+    {
+        _signatures[(cx, cy)] = Signature(cx, cy);
+        foreach (var piece in _curves!.GetValueOrDefault((cx, cy)) ?? [])
+        {
+            var position = new MapPosition(piece.X, piece.Y, _level);
+            var kind = KindAt(position);
+            Ribbon(Get(surfaces, (kind, false)), LookOf(kind), piece, MapSpace.GroundNormal(_map, position));
+        }
+
+        foreach (var (x, y) in _nodes!.GetValueOrDefault((cx, cy)) ?? [])
+        {
+            var position = new MapPosition(x, y, _level);
+            var kind = KindAt(position);
+            var look = LookOf(kind);
+            var normal = MapSpace.GroundNormal(_map, position);
+            if (look?.Joint is not null)
+            {
+                Joint(Get(surfaces, (kind, true)), x, y, normal);
+            }
+            else if (PathLinks.Roads(_map, position) == 0)
+            {
+                Piece(Get(surfaces, (kind, false)), look, x, y, 0, -_width / 2, _width / 2, normal); // a lone tile: a short stretch north–south
+            }
+        }
+    }
+
+    /// <summary>
+    /// A strip along <paramref name="piece"/>'s curve, as wide as the road and square to the curve at every sample; its picture runs along the
+    /// chain's length, so it goes on unbroken into the next piece.
+    /// </summary>
+    private void Ribbon(Surface surface, Look? look, PathCurves.Piece piece, Vector3 normal)
+    {
+        var repeat = look?.Repeat ?? _width * 2;
+        var first = surface.Vertices.Count;
+        var length = piece.StartLength;
+        for (var j = 0; j < piece.Points.Count; j++)
+        {
+            var point = new Vector2(piece.Points[j].X, piece.Points[j].Y);
+            if (j > 0)
+            {
+                length += point.DistanceTo(new Vector2(piece.Points[j - 1].X, piece.Points[j - 1].Y));
+            }
+
+            var across = new Vector2(-piece.Tangents[j].Y, piece.Tangents[j].X);
+            for (var k = 0; k <= Steps; k++)
+            {
+                var at = (point + (across * _width * (((float)k / Steps) - 0.5f))) * MapSpace.TileSize;
+                surface.Vertices.Add(new Vector3(at.X, MapSpace.GroundY(_map, _level, at.X, at.Y) + _lift, at.Y));
+                surface.Normals.Add(normal);
+                surface.Uvs.Add(new Vector2((float)k / Steps, length / repeat));
+            }
+        }
+
+        Grid(surface, first, flip: true, rows: piece.Points.Count - 1);
+    }
+
+    private void Finish(int cx, int cy, SortedDictionary<(int Kind, bool Joint), Surface> surfaces)
+    {
         var mesh = new ArrayMesh();
         foreach (var ((kind, joint), surface) in surfaces)
         {
@@ -221,9 +365,9 @@ internal sealed class PathStrips
     /// The triangles of a (<see cref="Steps"/> + 1)² grid of vertices starting at <paramref name="first"/>, clockwise seen from above (Godot's
     /// front faces, lit from above); <paramref name="flip"/> when the grid's rows turn the other way.
     /// </summary>
-    private static void Grid(Surface surface, int first, bool flip)
+    private static void Grid(Surface surface, int first, bool flip, int rows = Steps)
     {
-        for (var j = 0; j < Steps; j++)
+        for (var j = 0; j < rows; j++)
         {
             for (var k = 0; k < Steps; k++)
             {

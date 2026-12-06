@@ -92,7 +92,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
 
     /// <summary>
     /// The hero on a map tavern's entrance hires one of its offers for its player (ADR-070, ADR-071): the hero limit applies, and the new hero
-    /// needs a free cell next to the entrance; it brings a starter stack and moves from the player's next turn on.
+    /// needs a free cell next to the entrance; it brings a starter army and moves from the player's next turn on.
     /// </summary>
     internal void HireAtMapTavern(PlayerId player, MapObjectId tavernId, HeroTypeId heroId)
     {

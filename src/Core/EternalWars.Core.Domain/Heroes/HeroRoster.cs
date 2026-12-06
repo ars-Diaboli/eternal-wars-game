@@ -102,6 +102,12 @@ public sealed record HeroDefinition(HeroTypeId Id, string Name, TownTypeId Town,
 
     public int Knowledge { get; init; }
 
+    /// <summary>The roster's <c>spell</c> cell (ADR-511): the spell a spell-book mage without a spell specialty starts with.</summary>
+    public Common.SpellId? StartingSpell { get; init; }
+
+    /// <summary>The spell in a spell-book mage's book at the start (ADR-511): its specialty spell, else <see cref="StartingSpell"/>.</summary>
+    public Common.SpellId? FirstSpell => Specialty is { Kind: SpecialtyKind.Spell, Target: var spell } ? new Common.SpellId(spell) : StartingSpell;
+
     /// <summary>A campaign hero (ADR-298): left out of every random draw, in play only where a map or campaign places it.</summary>
     public bool Campaign { get; init; }
 }
@@ -116,6 +122,7 @@ public static class HeroTable
     public const string Preferred = "preferred";
     public const string Specialty = "specialty";
     public const string Skills = "skills";
+    public const string Spell = "spell";
     public const string Attack = "attack";
     public const string Defense = "defense";
     public const string SpellPower = "spell_power";
@@ -126,7 +133,7 @@ public static class HeroTable
     /// <summary>The <see cref="Campaign"/> cell of a campaign hero (ADR-298); empty for the others.</summary>
     public const string CampaignMark = "yes";
 
-    public static IReadOnlyList<string> Columns { get; } = [Id, Name, Town, Class, Preferred, Specialty, Skills, Attack, Defense, SpellPower, Knowledge, Campaign, Notes];
+    public static IReadOnlyList<string> Columns { get; } = [Id, Name, Town, Class, Preferred, Specialty, Skills, Spell, Attack, Defense, SpellPower, Knowledge, Campaign, Notes];
 
     public static IReadOnlyList<HeroDefinition> Parse(string text) =>
         CsvTable.Parse(text, "Hero", [Id, Name, Town, Class, Preferred, Specialty])
@@ -138,7 +145,7 @@ public static class HeroTable
         CsvTable.Format(Columns, heroes.Select(h => (IReadOnlyList<string>)
         [
             h.Id.Value, h.Name, h.Town.Value, h.Class.ToString(), h.PreferredCreature.Value, h.Specialty.ToString(),
-            FormatSkills(h.StartingSkills), CsvTable.Number(h.Attack), CsvTable.Number(h.Defense),
+            FormatSkills(h.StartingSkills), h.StartingSpell?.Value ?? "", CsvTable.Number(h.Attack), CsvTable.Number(h.Defense),
             CsvTable.Number(h.SpellPower), CsvTable.Number(h.Knowledge), h.Campaign ? CampaignMark : "", notes?.Invoke(h) ?? "",
         ]));
 
@@ -193,6 +200,7 @@ public static class HeroTable
         return new HeroDefinition(id, row.Text(Name), row.Text(Town), row.Enum<HeroClass>(Class), row.Text(Preferred), specialty)
         {
             StartingSkills = skills,
+            StartingSpell = row.Optional(Spell) is { } spell ? new Common.SpellId(spell) : (Common.SpellId?)null,
             Attack = row.Int(Attack, 0),
             Defense = row.Int(Defense, 0),
             SpellPower = row.Int(SpellPower, 0),
@@ -236,18 +244,20 @@ public sealed class HeroCatalog
     public bool Contains(HeroTypeId id) => _heroes.ContainsKey(id);
 
     /// <summary>
-    /// Problems against the creature roster: every preferred creature must be a tier 1–4 base line of the hero's town,
-    /// and each such line has exactly one mage and one warrior among the standard heroes (ADR-048; campaign heroes come on top, ADR-298).
+    /// Problems against the creature roster: every preferred creature must be a tier 1–4 base line of the hero's town (a campaign hero's may
+    /// be a tier-5 line too, ADR-518: its starter army brings none of them, only the line's battle bonus), and each tier 1–4 line has exactly
+    /// one mage and one warrior among the standard heroes (ADR-048; campaign heroes come on top, ADR-298).
     /// </summary>
     public IReadOnlyList<string> Check(CreatureCatalog creatures)
     {
         var problems = new List<string>();
         foreach (var hero in All)
         {
-            if (!creatures.TryGet(hero.PreferredCreature, out var creature) || creature.Town != hero.Town || creature.Tier > 4
+            var topTier = hero.Campaign ? CreatureDefinition.MaxTier : 4;
+            if (!creatures.TryGet(hero.PreferredCreature, out var creature) || creature.Town != hero.Town || creature.Tier > topTier
                 || creatures.All.Any(c => c.UpgradesTo == creature.Id))
             {
-                problems.Add($"{hero.Id}: preferred creature '{hero.PreferredCreature}' is not a tier 1–4 base line of {hero.Town}.");
+                problems.Add($"{hero.Id}: preferred creature '{hero.PreferredCreature}' is not a tier 1–{topTier} base line of {hero.Town}.");
             }
         }
 

@@ -30,6 +30,7 @@ internal sealed class SetupComposer(
         menu.LoadRequested += parts.Menu.Open;
         menu.MultiplayerRequested += flow.ShowMultiplayer;
         menu.CampaignRequested += campaigns.ShowCampaigns;
+        menu.PrologueRequested += campaigns.StartPrologue;
         menu.WatchRequested += replays.ShowReplays;
         menu.LeaderboardRequested += ShowLeaderboard;
         menu.QuitRequested += () => parts.Root.GetTree().Quit();
@@ -74,6 +75,7 @@ internal sealed class SetupComposer(
         var ranking = RankingFile.Load(Path.Combine(ProjectSettings.GlobalizePath("user://"), RankingFile.FileName));
         var none = new HashSet<int>();
         board.Bind([SaveComposer.RankingViewOf(RankingTable.Maps, ranking.Maps, none), SaveComposer.RankingViewOf(RankingTable.RandomMaps, ranking.RandomMaps, none)]);
+        board.BindRecords(ProfileRecordsFile.Load(parts.RecordsPath)); // ADR-491
         board.BackRequested += ShowMainMenu;
     }
 }

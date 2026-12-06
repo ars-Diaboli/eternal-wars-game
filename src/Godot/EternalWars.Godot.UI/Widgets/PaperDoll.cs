@@ -84,6 +84,9 @@ public partial class PaperDoll : Control
         }
     }
 
+    /// <summary>The gap between the misc column and the figure's first column, in pixels: a column beside the doll keeps it too.</summary>
+    public int ColumnGap => Mathf.RoundToInt((Figure * _unit) - _tile);
+
     /// <summary>The tile of <paramref name="place"/>.</summary>
     public ArtifactTile TileAt(DollPlace place) => _places.First(p => p.Place == place).Tile;
 

@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
@@ -63,6 +64,9 @@ public sealed class ArmyBarGroup
 
     /// <summary>A hero's portrait dragged onto the other bar: the command that swaps or moves the heroes, or null when it cannot.</summary>
     public Func<object, object, GameCommand?>? MoveHero { get; init; }
+
+    /// <summary>A click on a hero's portrait opens its screen (the town screen's); null: the portrait is only dragged.</summary>
+    public Action<HeroId>? OpenHero { get; set; }
 
     /// <summary>The stack picked by a click, if any.</summary>
     public ArmySlot? Picked
@@ -277,6 +281,7 @@ public partial class ArmyBar : HBoxContainer
     private readonly VSeparator _heroSeparator = new();
     private bool _fillWidth;
     private string? _heroName;
+    private HeroId? _heroId;
     private readonly Button[] _slots = new Button[Army.SlotCount];
     private readonly Control?[] _sendBadges = new Control?[Army.SlotCount];
     private Army? _shown;
@@ -298,6 +303,14 @@ public partial class ArmyBar : HBoxContainer
         }
 
         AddChild(_hero);
+        _hero.Pressed += () =>
+        {
+            if (_heroId is { } id && OpensHero && _group.OpenHero is { } open)
+            {
+                _group.Picked = null;
+                open(id);
+            }
+        };
         _hero.SetDragForwarding(Callable.From<Vector2, Variant>(_ => HeroDrag()), Callable.From<Vector2, Variant, bool>(CanDropHero),
             Callable.From<Vector2, Variant>(DropHero));
         AddChild(_heroSeparator);
@@ -356,6 +369,26 @@ public partial class ArmyBar : HBoxContainer
         }
     }
 
+    /// <summary>
+    /// Only shows the army (the tavern's offer): no stack is picked or dragged, the slots keep only their information. Set it before the first
+    /// <see cref="Show"/>.
+    /// </summary>
+    public bool ReadOnly
+    {
+        get;
+        set
+        {
+            field = value;
+            foreach (var slot in _slots)
+            {
+                slot.ToggleMode = !value;
+            }
+        }
+    }
+
+    /// <summary>Whether a click on the hero's portrait opens its screen through the group's <see cref="ArmyBarGroup.OpenHero"/> (not a garrison hero's).</summary>
+    public bool OpensHero { get; set; } = true;
+
     /// <summary>The portraits' size: larger in growing slots.</summary>
     private int SlotPortraitSize => _fillWidth ? LargePortraitSize : PortraitSize;
 
@@ -376,6 +409,7 @@ public partial class ArmyBar : HBoxContainer
         _state = state;
         _shown = army;
         _heroName = hero?.Name;
+        _heroId = hero?.Id;
         _hero.ClearChildren();
         var picture = hero is null
             ? UiIcons.Get(UiIcon.Hero, PortraitSize) ?? HeroIcons.PortraitOrPlaceholder(null, "?", PortraitSize)
@@ -390,7 +424,9 @@ public partial class ArmyBar : HBoxContainer
         }, LayoutPreset.FullRect, inset: hero is null ? 14 : 3));
 
         // The scripts name the frame by its label ("Hero Orrin").
-        _hero.TooltipText = hero is null ? "No hero" : $"{hero.Name}: drag onto the other row to swap the heroes";
+        _hero.TooltipText = hero is null ? "No hero"
+            : OpensHero && _group.OpenHero is not null ? $"{hero.Name}: click to open the hero screen; drag onto the other row to swap the heroes"
+            : $"{hero.Name}: drag onto the other row to swap the heroes";
         _hero.SetMeta(AutoInput.LabelMeta, hero is null ? "No hero" : $"Hero {hero.Name}");
         for (var slot = 0; slot < Army.SlotCount; slot++)
         {
@@ -508,6 +544,11 @@ public partial class ArmyBar : HBoxContainer
     /// <summary>The gestures the slot takes here, for its tooltip.</summary>
     private string Gestures(string name, OtherArmy? other)
     {
+        if (ReadOnly)
+        {
+            return "Right or double click: information";
+        }
+
         var lines = new List<string> { "Drag: move · Shift+drag: split · Ctrl+drag: one creature" };
         if (_group.Arranges)
         {
@@ -548,6 +589,11 @@ public partial class ArmyBar : HBoxContainer
     /// </summary>
     private void Click(ArmySlot at)
     {
+        if (ReadOnly)
+        {
+            return;
+        }
+
         var (alt, ctrl, shift) = (Input.IsKeyPressed(Key.Alt), Input.IsKeyPressed(Key.Ctrl), Input.IsKeyPressed(Key.Shift));
         if (alt || (ctrl && _group.Picked is null))
         {
@@ -600,7 +646,7 @@ public partial class ArmyBar : HBoxContainer
 
     private Variant StackDrag(ArmySlot at)
     {
-        if (_shown?[at.Slot] is not { } stack || _state is null)
+        if (ReadOnly || _shown?[at.Slot] is not { } stack || _state is null)
         {
             return default;
         }

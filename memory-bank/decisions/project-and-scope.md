@@ -27,6 +27,7 @@
 | [175](#adr-175-closing-the-code-review-adr-165--adr-174-2026-11-11) | Closing the code review (ADR-165 … ADR-174, 2026-11-11) | implemented |
 | [226](#adr-226-closing-the-refactoring-plan-adr-202--adr-224-2026-11-19) | Closing the refactoring plan (ADR-202 … ADR-224, 2026-11-19) | implemented |
 | [235](#adr-235-the-godot-check-of-what-adr-148-had-not-seen-resurrection-the-intel-spells-the-ais-battle-magic-a-hand-set-guild-spell-a-dug-hole-meteor-showers-rubble-adr-148-adr-177-2026-11-19) | The Godot check of what ADR-148 had not seen: Resurrection, the intel spells, the AI's battle magic, a hand-set guild spell, a dug hole, Meteor Shower's rubble (ADR-148, ADR-177, 2026-11-19) | done |
+| [498](#adr-498-release-builds-a-commit-exported-for-windows-x64-in-a-worktree-of-its-own-after-the-tests-with-a-launch-check-2026-12-05) | Release builds: a commit exported for Windows x64 in a worktree of its own, after the tests, with a launch check (2026-12-05) | implemented |
 
 
 ### ADR-034: Scope: slice towns, platforms, modding, tooling, random-map features
@@ -680,3 +681,21 @@ Thirteen new smoke scenarios in `tools/smoke-godot.ps1` (run in Godot 4.7.2; fra
     roadmap's "fixed seeds for the smoke games").
   - During a scripted run the battle log's lines also go to `godot.log` (`battle log: …`), so what a battle did can be searched for
     instead of read off frames.
+
+### ADR-498: Release builds: a commit exported for Windows x64 in a worktree of its own, after the tests, with a launch check (2026-12-05)
+**Status**: implemented (2026-12-05). How: [docs/technical/development.md](../../docs/technical/development.md) (Release build).
+
+- **Context**: there was no export preset and no way to hand the game to someone without Godot; the owner asked for a release build and
+  for a repeatable way to make one (a project skill, `.claude/skills/release-build`).
+- **Decision**: `tools/build-release.ps1` builds a commit (`-Ref`, `HEAD` by default), never the working tree: it checks the commit out
+  into a temporary git worktree, so uncommitted work (another session's too) stays out and the checkout's `.import` files are not
+  rewritten. There it runs `dotnet test`, imports (seeded from the checkout's import cache), exports `EternalWars.Game` with the
+  "Windows Desktop" preset (`export_presets.cfg`: x86_64, S3TC/BPTC textures, all resources, no console wrapper, no debug symbols, the
+  .NET assemblies beside the `.pck`), starts the exported game into a new game under Movie Maker and fails on an error in its log, then
+  zips `build/release/EternalWars-windows-x64-<sha>/`. `-Smoke` runs the smoke suite on the commit too.
+- **Why the details**: Godot's .NET export needs `<assembly name>.sln` beside `project.godot`, so the script makes one in the worktree
+  (the repo keeps its one solution at the root). Godot exits 0 when the C# publish fails, so the export log decides. An unreachable
+  private NuGet feed on a machine turns the restore's audit warning (NU1900) into an error, so the script sets `NuGetAudit=false`.
+  The export templates must match the editor's version exactly; `-InstallTemplates` downloads the official ones (~1.2 GB).
+- **Not yet**: Linux and macOS presets, an icon, version numbers in the executable, signing, a CI job (CI has no Godot).
+

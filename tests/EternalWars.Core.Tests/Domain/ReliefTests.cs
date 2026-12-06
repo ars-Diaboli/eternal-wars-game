@@ -18,7 +18,7 @@ public class ReliefTests
             Assert.InRange(height.Base, height.Min, height.Max);
             var (min, max) = terrain switch
             {
-                TerrainType.Water => (ReliefLimits.StoredMin, -1),
+                TerrainType.Water or TerrainType.ShallowWater => (ReliefLimits.StoredMin, ReliefLimits.SeaLevel - 1), // under the surface (ADR-478)
                 TerrainType.Rock => (ReliefLimits.WalkableMax + 1, ReliefLimits.StoredMax),
                 _ => (0, ReliefLimits.WalkableMax),
             };
@@ -66,19 +66,78 @@ public class ReliefTests
     }
 
     [Fact]
-    public void TheCliffFoot_IsAtFour_RockAboveIt()
+    public void TheCliffFoot_IsTheWalkableGround_TheRockRisingFromIt()
     {
         var map = Sketch(
-            "####....",
-            "####....",
-            "####....");
+            "######....",
+            "######....",
+            "######....");
+
+        ReliefShaper.FromTerrain(map);
+
+        // ADR-478: the foot keeps the ground's own height, the rock stands a cliff above it and climbs further in.
+        var grass = ReliefTable.Of(TerrainType.Grass).Base;
+        for (var cy = 0; cy <= map.Height; cy++)
+        {
+            Assert.Equal(grass, map.GetCorner(0, 6, cy));
+            Assert.Equal(Math.Max(grass + ReliefShaper.CliffRise, ReliefLimits.WalkableMax + 1), map.GetCorner(0, 5, cy));
+            for (var cx = 1; cx <= 5; cx++)
+            {
+                Assert.True(map.GetCorner(0, cx - 1, cy) >= map.GetCorner(0, cx, cy));
+            }
+
+            Assert.True(map.GetCorner(0, 2, cy) > map.GetCorner(0, 5, cy));
+        }
+    }
+
+    [Fact]
+    public void DeepWater_SinksFurtherFromItsShore()
+    {
+        var map = Sketch(
+            "~~~~~~~~....",
+            "~~~~~~~~....",
+            "~~~~~~~~....");
 
         ReliefShaper.FromTerrain(map);
 
         for (var cy = 0; cy <= map.Height; cy++)
         {
-            Assert.Equal(ReliefLimits.WalkableMax, map.GetCorner(0, 4, cy));
-            Assert.All(Enumerable.Range(0, 4), cx => Assert.True(map.GetCorner(0, cx, cy) > ReliefLimits.WalkableMax));
+            Assert.Equal(ReliefLimits.SeaLevel, map.GetCorner(0, 8, cy));
+            Assert.Equal(-ReliefShaper.BedSlope, map.GetCorner(0, 7, cy));
+            for (var cx = 1; cx <= 8; cx++)
+            {
+                Assert.True(map.GetCorner(0, cx - 1, cy) <= map.GetCorner(0, cx, cy));
+            }
+
+            Assert.Equal(ReliefLimits.DeepestBed, map.GetCorner(0, 0, cy));
+        }
+    }
+
+    [Fact]
+    public void AnAreaReshape_GivesTheWholeLevelsHeights()
+    {
+        var map = Sketch(
+            "~~~~..ss..####..",
+            "~~~~..ss..####..",
+            "~~....HHHH##....",
+            "......HHHH......",
+            "..iii.....######",
+            "..iii.....######");
+        var whole = Sketch(
+            "~~~~..ss..####..",
+            "~~~~..ss..####..",
+            "~~....HHHH##....",
+            "......HHHH......",
+            "..iii.....######",
+            "..iii.....######");
+        ReliefShaper.FromTerrain(whole);
+
+        ReliefShaper.FromTerrain(map, 0, new CornerArea(3, 1, 11, 5));
+
+        foreach (var (x, y, _) in Corners(map, 0))
+        {
+            var inside = x is >= 3 and <= 11 && y is >= 1 and <= 5;
+            Assert.Equal(inside ? whole.GetCorner(0, x, y) : 0, map.GetCorner(0, x, y));
         }
     }
 
@@ -94,12 +153,16 @@ public class ReliefTests
 
         ReliefShaper.FromTerrain(map);
 
+        // Shallow water's bed lies flat under the surface, ice flat on it, the shore between them at the sea level (ADR-478).
         for (var cy = 2; cy <= 3; cy++)
         {
-            for (var cx = 2; cx <= 6; cx++)
+            for (var cx = 2; cx <= 4; cx++)
             {
                 Assert.Equal(ReliefTable.Of(TerrainType.ShallowWater).Base, map.GetCorner(0, cx, cy));
             }
+
+            Assert.Equal(ReliefLimits.SeaLevel, map.GetCorner(0, 5, cy));
+            Assert.Equal(ReliefTable.Of(TerrainType.Ice).Base, map.GetCorner(0, 6, cy));
         }
     }
 

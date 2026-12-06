@@ -47,6 +47,24 @@ public class SpecialtyTests
     }
 
     [Fact]
+    public void AttunementSpecialistMages_StartWithTheirSchoolsMagicAndAttunement_AndNothingElse()
+    {
+        // ADR-510: the specialty's skill is learned from the start, beside the school's magic, in place of the other starting skill.
+        var mages = HeroCatalog.Default.All
+            .Where(h => h.Class == HeroClass.Mage && h.Specialty.Kind == SpecialtyKind.Skill && h.Specialty.Target == ManaRules.AttunementSkill(h.Town).Value)
+            .ToList();
+
+        Assert.NotEmpty(mages);
+        Assert.All(mages, h => Assert.Equal(
+            new Dictionary<SkillId, SkillLevel>
+            {
+                [$"{BuiltInSkills.SchoolGroup(h.Town)}.spells"] = SkillLevel.Basic,
+                [ManaRules.AttunementSkill(h.Town)] = SkillLevel.Basic,
+            },
+            h.StartingSkills));
+    }
+
+    [Fact]
     public void TwoFlatLogisticsSpecialists_AndNoPerLevelOnes()
     {
         var logistics = Roster.Where(h => h.Specialty is { Kind: SpecialtyKind.Skill, Target: BuiltInSkills.Logistics }).ToList();

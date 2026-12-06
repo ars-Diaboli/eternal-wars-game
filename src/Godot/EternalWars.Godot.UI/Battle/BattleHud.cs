@@ -19,7 +19,7 @@ namespace EternalWars.Godot.UI.Battle;
 /// attacker's and defender's plates (<see cref="BattleSidePlate"/>) and the round plate along the top; a bottom row of the stack panel
 /// (<see cref="BattleStackPanel"/>: the hovered stack, else the active one), the timeline (<see cref="BattleTimeline"/>; under the round plate
 /// when the Layout tab says top) and the 4 × 2 action grid: Wait, Defend, Quick combat, Combat settings / Retreat, Surrender, Spell book,
-/// Menu, a fifth column for the active creature caster's own spell. The buttons show icons; their names, keys and the reasons they are
+/// Menu, a column more for each of the active creature caster's own spells (ADR-514). The buttons show icons; their names, keys and the reasons they are
 /// greyed go to the status bar, as do the prompt line, refusals, the other computer's moves and what a click on the field would do with its
 /// estimate (<see cref="ShowHover"/>). The spell book (<see cref="BattleSpellBookWindow"/>) and the combat settings
 /// (<see cref="CombatSettingsWindow"/>) are windows over the battle. The combat log stands above the action grid, its last 3 lines
@@ -46,6 +46,9 @@ public partial class BattleHud : Control
     /// <summary>An action button's icon side; the button is a square round it, as on the adventure map.</summary>
     private const int ActionIconSize = 36;
 
+    /// <summary>The most own spells a creature caster shows buttons for (ADR-514; the Seraph has three).</summary>
+    private const int MaxCreatureSpells = 3;
+
     private readonly BattleHudLayout _parts = new();
     private readonly BattleSidePlate _attackerPlate = new(BattleSide.Attacker);
     private readonly BattleSidePlate _defenderPlate = new(BattleSide.Defender);
@@ -62,8 +65,9 @@ public partial class BattleHud : Control
     private readonly Button _defend = ActionButton(UiIcon.Defend, Hint(BattleHotkeyAction.Defend));
     private readonly Button _quick = ActionButton(UiIcon.QuickCombat, Hint(BattleHotkeyAction.QuickCombat));
     private readonly Button _settings = ActionButton(UiIcon.Settings, "Combat settings");
-    private readonly Button _creature = ActionButton(UiIcon.Cast, "The stack's own spell");
-    private readonly Control _creatureSpacer = new() { MouseFilter = MouseFilterEnum.Ignore };
+    /// <summary>The active creature caster's own spells, one button each (ADR-120, ADR-514), with a spacer under each in the grid's second row.</summary>
+    private readonly Button[] _creature = [.. Enumerable.Range(0, MaxCreatureSpells).Select(_ => ActionButton(UiIcon.Cast, "The stack's own spell"))];
+    private readonly Control[] _creatureSpacer = [.. Enumerable.Range(0, MaxCreatureSpells).Select(_ => new Control { MouseFilter = MouseFilterEnum.Ignore })];
     private readonly Button _retreat = ActionButton(UiIcon.Retreat, Hint(BattleHotkeyAction.Retreat));
     private readonly Button _surrender = ActionButton(UiIcon.Surrender, "Surrender");
     private readonly Button _book = ActionButton(UiIcon.SpellBook, Hint(BattleHotkeyAction.SpellBook));
@@ -85,7 +89,7 @@ public partial class BattleHud : Control
     private string? _bookRefusal;
     private bool _narrow;
     private int? _timelineHover;
-    private KnownSpell? _creatureSpell;
+    private IReadOnlyList<KnownSpell> _creatureSpells = [];
     private GameSession _session = null!;
     private BattleView3D _view = null!;
 
@@ -193,7 +197,9 @@ public partial class BattleHud : Control
         _actions.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         _actions.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         actionsFrame.AddChild(_actions);
-        foreach (var control in new Control[] { _wait, _defend, _quick, _settings, _creature, _retreat, _surrender, _book, _menu, _creatureSpacer })
+        // Hidden children take no cell, so the grid's second row lines up whatever the number of the caster's spells.
+        foreach (var control in new Control[] { _wait, _defend, _quick, _settings }.Concat(_creature)
+                     .Concat([_retreat, _surrender, _book, _menu]).Concat(_creatureSpacer))
         {
             _actions.AddChild(control);
         }
@@ -219,14 +225,20 @@ public partial class BattleHud : Control
         _settings.Pressed += ToggleCombatSettings;
         _book.Pressed += ToggleSpellBook;
         _menu.Pressed += () => MenuRequested?.Invoke();
-        _creature.Pressed += () =>
+        for (var i = 0; i < MaxCreatureSpells; i++)
         {
-            if (_creatureSpell is { } own)
+            var index = i;
+            _creature[i].Pressed += () =>
             {
-                ArmCreature(own);
-            }
-        };
-        _creature.WithInfo(detailed => _creatureSpell is { } shown ? InfoSheets.Spell(_session.State, shown.Spell.Id, shown.Rank, detailed) : null);
+                if (index < _creatureSpells.Count)
+                {
+                    ArmCreature(_creatureSpells[index]);
+                }
+            };
+            _creature[i].WithInfo(detailed => index < _creatureSpells.Count && _creatureSpells[index] is var shown
+                ? InfoSheets.Spell(_session.State, shown.Spell.Id, shown.Rank, detailed)
+                : null);
+        }
         _start.Pressed += () =>
         {
             if (_view.Deployer is { } player)
@@ -471,8 +483,8 @@ public partial class BattleHud : Control
         if (_creatureArmed)
         {
             _creatureArmed = false;
-            var own = battle.ActiveUnit is { } caster ? BattleMagic.CreatureSpell(battle, caster) : null;
-            Act(player => new BattleCreatureCastCommand(player, TargetAt(battle, own, cell), cell));
+            var own = battle.ActiveUnit is { } caster ? BattleMagic.CreatureSpell(battle, caster, spell) : null;
+            Act(player => new BattleCreatureCastCommand(player, TargetAt(battle, own, cell), cell, spell));
             return true;
         }
 
@@ -515,12 +527,15 @@ public partial class BattleHud : Control
     /// <summary>Whether the armed spell is the active creature caster's own (ADR-120), not the hero's.</summary>
     private bool _creatureArmed;
 
-    /// <summary>The active stack casts its own spell (ADR-120): at once for a summon or a spell for a side or the field, else after a target click.</summary>
+    /// <summary>
+    /// The active stack casts one of its own spells (ADR-120, ADR-514): at once for a summon or a spell for a side or the field, else after a
+    /// target click.
+    /// </summary>
     private void ArmCreature(KnownSpell known)
     {
         if (known.Effect!.Reach is Core.Domain.Magic.SpellReach.Side or Core.Domain.Magic.SpellReach.All)
         {
-            Act(player => new BattleCreatureCastCommand(player));
+            Act(player => new BattleCreatureCastCommand(player, Spell: known.Spell.Id.Value));
             return;
         }
 
@@ -755,21 +770,30 @@ public partial class BattleHud : Control
         Enable(_surrender, refusal, "Pay the enemy and leave with your army; the hero waits in your taverns.");
     }
 
-    /// <summary>The active creature caster's own spell (ADR-120): a fifth column of the action grid while it acts.</summary>
+    /// <summary>
+    /// The active creature caster's own spells (ADR-120, ADR-514): a column of the action grid for each one with a cast left while it acts, in
+    /// id order.
+    /// </summary>
     private void RefreshCreature(BattleState? battle, Core.Domain.Common.PlayerId? commander)
     {
-        _creatureSpell = commander is not null && battle?.ActiveUnit is { } active && BattleMagic.CreatureSpell(battle, active) is { Effect: not null } own ? own : null;
-        var shown = _creatureSpell is not null && _view.Deployer is null;
-        _creature.Visible = _creatureSpacer.Visible = shown;
-        _actions.Columns = shown ? 5 : 4;
-        if (_creatureSpell is not { } spell || battle?.ActiveUnit is not { } caster)
+        _creatureSpells = commander is not null && _view.Deployer is null && battle?.ActiveUnit is { } active
+            ? [.. BattleMagic.CreatureSpells(battle, active).Where(k => k.Effect is not null).Take(MaxCreatureSpells)]
+            : [];
+        _actions.Columns = 4 + _creatureSpells.Count;
+        for (var i = 0; i < MaxCreatureSpells; i++)
         {
-            return;
-        }
+            var shown = i < _creatureSpells.Count;
+            _creature[i].Visible = _creatureSpacer[i].Visible = shown;
+            if (!shown || battle?.ActiveUnit is not { } caster)
+            {
+                continue;
+            }
 
-        _creature.Icon = SpellIcons.Get(spell.Spell.Id, ActionIconSize) ?? UiIcons.Get(UiIcon.Cast, ActionIconSize);
-        _creature.SetLabel($"{caster.Creature.Name}: {spell.Spell.Name} ({caster.CastsLeft[spell.Spell.Id.Value]} left)");
-        _creature.TooltipText = $"The stack casts it as its action. {spell.Spell.Notes}";
+            var spell = _creatureSpells[i];
+            _creature[i].Icon = SpellIcons.Get(spell.Spell.Id, ActionIconSize) ?? UiIcons.Get(UiIcon.Cast, ActionIconSize);
+            _creature[i].SetLabel($"{caster.Creature.Name}: {spell.Spell.Name} ({caster.CastsLeft[spell.Spell.Id.Value]} left)");
+            _creature[i].TooltipText = $"The stack casts it as its action. {spell.Spell.Notes}";
+        }
     }
 
     /// <summary>The spell book's buttons (the grid's, the plate's) and the open book, for the side it is for.</summary>

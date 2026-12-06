@@ -18,7 +18,11 @@ public static class ReliefTable
     public static TerrainHeight Of(TerrainType terrain) => terrain switch
     {
         // Very low and mostly flat: 0–0.25.
-        TerrainType.Swamp or TerrainType.ShallowWater or TerrainType.Ice => new(1, 0, 2),
+        TerrainType.Swamp or TerrainType.Ice => new(1, 0, 2),
+
+        // Under the water's surface (ADR-478): shallow water's bed a quarter cell down, deep water's sloping from the shore to 1.5 cells.
+        TerrainType.ShallowWater => new(-2, -3, -1),
+        TerrainType.Water => new(-8, ReliefLimits.DeepestBed, -4),
         TerrainType.Beach => TerrainHeight.At(4),
         TerrainType.Sand => TerrainHeight.At(6),
         TerrainType.Grass or TerrainType.Dirt or TerrainType.CursedLands => TerrainHeight.At(8),
@@ -31,10 +35,9 @@ public static class ReliefTable
         TerrainType.Highlands => TerrainHeight.At(24),
         TerrainType.Lava => TerrainHeight.At(26),
         TerrainType.RockyGround => TerrainHeight.At(28),
-        TerrainType.Water => TerrainHeight.At(-4),
 
-        // Impassable rock stands above the walkable limit, 4.5–6 (ADR-075's cliffs).
-        TerrainType.Rock => new(42, 36, 48),
+        // Impassable rock stands above the walkable limit (ADR-075's cliffs); its cliffs rise from the ground at its foot (ADR-478).
+        TerrainType.Rock => new(44, ReliefLimits.WalkableMax + 1, ReliefLimits.StoredMax),
         _ => throw new ArgumentOutOfRangeException(nameof(terrain), terrain, "No height for this terrain."),
     };
 

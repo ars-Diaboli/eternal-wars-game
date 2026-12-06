@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Hud;
 using Godot;
 
@@ -15,8 +16,8 @@ public partial class MainMenuScreen : PanelContainer
     /// <summary>The menu column's distance from the window's left edge.</summary>
     public const float LeftMargin = 96;
 
-    private readonly Button _continue = new() { Text = "Continue", Disabled = true, FocusMode = FocusModeEnum.None, TooltipText = "No saved game yet." };
-    private readonly Button _newGame = new() { Text = "New game" };
+    private readonly Button _continue = new() { Text = Texts.Key("menu.continue"), Disabled = true, FocusMode = FocusModeEnum.None, TooltipText = Texts.Key("menu.continue.none") };
+    private readonly Button _newGame = new() { Text = Texts.Key("menu.new-game") };
 
     public event Action? ContinueRequested;
 
@@ -29,6 +30,9 @@ public partial class MainMenuScreen : PanelContainer
 
     /// <summary>"Campaign": the campaigns to play (ADR-241).</summary>
     public event Action? CampaignRequested;
+
+    /// <summary>The prologue, the game's tutorial (ADR-474).</summary>
+    public event Action? PrologueRequested;
 
     /// <summary>"Watch a replay": the replay viewer's list of replays and saves (ADR-164).</summary>
     public event Action? WatchRequested;
@@ -43,20 +47,21 @@ public partial class MainMenuScreen : PanelContainer
         var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(320) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
-        var title = new Label { Text = "Eternal Wars", HorizontalAlignment = HorizontalAlignment.Center };
+        var title = new Label { Text = Texts.Key("menu.title"), HorizontalAlignment = HorizontalAlignment.Center };
         title.AddThemeFontSizeOverride("font_size", UiFonts.MenuTitleSize);
         rows.AddChild(title);
         rows.AddChild(UiSpacing.Space(UiSpacing.Gap));
 
         rows.AddChild(Item(_continue, () => ContinueRequested?.Invoke()));
         rows.AddChild(Item(_newGame, () => NewGameRequested?.Invoke()));
-        rows.AddChild(Item(new Button { Text = "Load" }, () => LoadRequested?.Invoke()));
-        rows.AddChild(Item(new Button { Text = "Multiplayer", TooltipText = "Host a game on this network, or join one" }, () => MultiplayerRequested?.Invoke()));
-        rows.AddChild(Item(new Button { Text = "Campaign", TooltipText = "Maps played one after another, heroes carried from one to the next" }, () => CampaignRequested?.Invoke()));
-        rows.AddChild(Item(new Button { Text = "Watch a replay", TooltipText = "Play back a saved replay or a save, on the map and in battles" }, () => WatchRequested?.Invoke()));
-        rows.AddChild(Item(new Button { Text = "Leaderboard" }, () => LeaderboardRequested?.Invoke()));
+        rows.AddChild(Item(new Button { Text = Texts.Key("menu.load") }, () => LoadRequested?.Invoke()));
+        rows.AddChild(Item(new Button { Text = Texts.Key("menu.multiplayer"), TooltipText = Texts.Key("menu.multiplayer.tip") }, () => MultiplayerRequested?.Invoke()));
+        rows.AddChild(Item(new Button { Text = Texts.Key("menu.prologue"), TooltipText = Texts.Key("menu.prologue.tip") }, () => PrologueRequested?.Invoke()));
+        rows.AddChild(Item(new Button { Text = Texts.Key("menu.campaign"), TooltipText = Texts.Key("menu.campaign.tip") }, () => CampaignRequested?.Invoke()));
+        rows.AddChild(Item(new Button { Text = Texts.Key("menu.watch"), TooltipText = Texts.Key("menu.watch.tip") }, () => WatchRequested?.Invoke()));
+        rows.AddChild(Item(new Button { Text = Texts.Key("menu.leaderboard") }, () => LeaderboardRequested?.Invoke()));
         rows.AddChild(UiSpacing.Space(UiSpacing.Gap));
-        rows.AddChild(Item(new Button { Text = "Quit" }, () => QuitRequested?.Invoke()));
+        rows.AddChild(Item(new Button { Text = Texts.Key("menu.quit") }, () => QuitRequested?.Invoke()));
         _newGame.CallDeferred(Control.MethodName.GrabFocus);
     }
 
@@ -65,7 +70,7 @@ public partial class MainMenuScreen : PanelContainer
     {
         _continue.Disabled = latest is null;
         _continue.FocusMode = latest is null ? FocusModeEnum.None : FocusModeEnum.All;
-        _continue.TooltipText = latest is null ? "No saved game yet." : $"Load the newest save: {latest}";
+        _continue.TooltipText = latest is null ? Texts.Key("menu.continue.none") : Texts.Line("menu.continue.newest", ("save", latest));
         (latest is null ? _newGame : _continue).CallDeferred(Control.MethodName.GrabFocus);
     }
 

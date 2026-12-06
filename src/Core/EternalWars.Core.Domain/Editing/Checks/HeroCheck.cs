@@ -15,7 +15,7 @@ internal sealed class HeroCheck : IMapCheck
     public IssueKind Kind => IssueKind.Heroes;
 
     /// <summary>
-    /// A hero without an army is given what a hired hero brings (ADR-279): the starter stack of its type (<see cref="TavernRules.StarterStack"/>),
+    /// A hero without an army is given what a hired hero brings (ADR-279): the starter army of its type (<see cref="TavernRules.StarterArmy"/>),
     /// or, for a hero of no type (the new-map wizard's), a week's growth of the first creature with a growth of its owner's nearest town on its
     /// level, a random town (its faction drawn at the start) not counted; no fix when neither tells the creature, nor for an unknown type.
     /// </summary>
@@ -26,15 +26,20 @@ internal sealed class HeroCheck : IMapCheck
             return null;
         }
 
-        var stack = hero.Definition is { } type
-            ? TavernRules.StarterStack(scenario, scenario.HeroRoster.Get(type))
-            : scenario.ObjectsOf<Town>()
-                .Where(t => t.Owner == hero.Owner && !t.IsRandom && t.Position.Level == hero.Position.Level)
-                .OrderBy(t => Distance(t.VisitPosition, hero.Position)).ThenBy(t => t.Id.Value)
-                .Select(t => scenario.Creatures.BaseCreaturesOf(t.TownType).FirstOrDefault(c => c.WeeklyGrowth > 0))
-                .FirstOrDefault() is { } creature ? new CreatureStack(creature.Id, creature.WeeklyGrowth) : null;
-        return stack is { } given
-            ? new HeroArmyFix($"Give it a week's {scenario.Creatures.Get(given.Creature).Name} ({given.Count})", hero.Id, given)
+        if (hero.Definition is { } type)
+        {
+            var definition = scenario.HeroRoster.Get(type);
+            return TavernRules.StarterArmyText(scenario, definition) is { } text
+                ? new HeroArmyFix($"Give it what it brings when hired ({text})", hero.Id, TavernRules.StarterArmy(scenario, definition))
+                : null;
+        }
+
+        return scenario.ObjectsOf<Town>()
+            .Where(t => t.Owner == hero.Owner && !t.IsRandom && t.Position.Level == hero.Position.Level)
+            .OrderBy(t => Distance(t.VisitPosition, hero.Position)).ThenBy(t => t.Id.Value)
+            .Select(t => scenario.Creatures.BaseCreaturesOf(t.TownType).FirstOrDefault(c => c.Grows))
+            .FirstOrDefault() is { } creature
+            ? new HeroArmyFix($"Give it a week's {creature.Name} ({creature.WeeklyGrowth})", hero.Id, [new CreatureStack(creature.Id, creature.WeeklyGrowth)])
             : null;
     }
 
@@ -60,7 +65,7 @@ internal sealed class HeroCheck : IMapCheck
                 yield return new(IssueSeverity.Error, $"Hero {hero.Name} stands inside an object.", hero.Position);
             }
 
-            // A placeholder without an army gets its drawn hero's starter stack when the game starts (ADR-126).
+            // A placeholder without an army gets its drawn hero's starter army when the game starts (ADR-126).
             if (hero.Army.IsEmpty && !hero.IsPlaceholder)
             {
                 yield return new(IssueSeverity.Warning, $"Hero {hero.Name} has no army and cannot fight.", hero.Position) { Fix = ArmyFor(scenario, hero) };

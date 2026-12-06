@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Battles.Spells;
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Events;
 
@@ -28,23 +29,74 @@ internal sealed class BattleSpellResolver(BattleState battle, IEventPublisher ev
         battle.CastRounds[side] = battle.Round;
         var seconds = known.Effect!.SecondIsStack ? second : null;
         events.Publish(new BattleSpellCast(side, spellId, targetId, cell, cost, battle.ManaOf(side), seconds));
+        Channel(side, cost);
         Work(side, known, targetId, cell, null, seconds);
         return null;
     }
 
     /// <summary>
-    /// The active creature caster casts its spell (ADR-120): no mana, with its own Spell Power (<see cref="BattleMagic.CreatureSpellPower"/>);
-    /// one of its casts is used up. Null on success, else why it was refused (nothing changed then).
+    /// The Familiars' magic channel (ADR-515): the other side's hero, when it has a spell book, regains the best channel percent among its living
+    /// stacks of the mana this side's hero just spent (rounded down).
     /// </summary>
-    public string? CreatureCast(int? targetId, CellPosition? cell)
+    private void Channel(BattleSide side, int cost)
+    {
+        var other = side.Opponent();
+        if (cost <= 0 || battle.Participant(other).Caster is null)
+        {
+            return;
+        }
+
+        var channel = battle.LivingUnitsOf(other).Where(u => !u.IsMachine && u.Creature.Has(CapabilityKind.MagicChannel))
+            .OrderByDescending(u => u.Creature.CapabilityValue(CapabilityKind.MagicChannel)).ThenBy(u => u.Id).FirstOrDefault();
+        var gained = channel is null ? 0 : cost * channel.Creature.CapabilityValue(CapabilityKind.MagicChannel) / 100;
+        if (gained <= 0)
+        {
+            return;
+        }
+
+        battle.ManaLeft[other] = battle.ManaOf(other) + gained;
+        events.Publish(new BattleManaChanneled(channel!.Id, other, gained, battle.ManaOf(other)));
+    }
+
+    /// <summary>The spell a blinding attack puts on its target (<see cref="CapabilityKind.BlindOnHit"/>, ADR-515).</summary>
+    public const string BlindingSpell = "shadow.blind";
+
+    /// <summary>
+    /// The Unicorns' blinding attack (ADR-515): the attacker's chance is rolled, and on a hit the living target is blinded as by Blind at rank I
+    /// with no Spell Power, unless Blind does not work on it (immunity, resistance, wards). Rolls nothing for an attacker without the capability.
+    /// </summary>
+    public void BlindOnHit(BattleUnit attacker, BattleUnit target)
+    {
+        var percent = attacker.Creature.CapabilityValue(CapabilityKind.BlindOnHit);
+        if (percent <= 0 || !target.IsAlive || battle.Random.Next(100) >= percent || !battle.Spells.TryGet(BlindingSpell, out var spell))
+        {
+            return;
+        }
+
+        var known = new KnownSpell(spell, 1, 0);
+        if (known.Effect is null || !BattleMagic.Affects(battle, attacker.Side, known, target))
+        {
+            return;
+        }
+
+        events.Publish(new BattleBlindingHit(attacker.Id, target.Id));
+        EnchantHandler.Enchant(new CastContext(battle, attacker.Side, known, target.Id, null, null, 0), this, target, null);
+    }
+
+    /// <summary>
+    /// The active creature caster casts <paramref name="spell"/>, its first spell when null (ADR-120, ADR-514): no mana, with its own Spell Power
+    /// (<see cref="BattleMagic.CreatureSpellPower"/>); one of its casts of it is used up. Null on success, else why it was refused (nothing
+    /// changed then).
+    /// </summary>
+    public string? CreatureCast(int? targetId, CellPosition? cell, string? spell = null)
     {
         var unit = battle.ActiveUnit!;
-        if (BattleMagic.CreatureCastRefusal(battle, unit, targetId, cell) is { } refusal)
+        if (BattleMagic.CreatureCastRefusal(battle, unit, targetId, cell, spell) is { } refusal)
         {
             return refusal;
         }
 
-        var known = BattleMagic.CreatureSpell(battle, unit)!;
+        var known = BattleMagic.CreatureSpell(battle, unit, spell)!;
         unit.MutableCastsLeft[known.Spell.Id.Value]--;
         events.Publish(new BattleCreatureCast(unit.Id, known.Spell.Id, targetId, cell, unit.CastsLeft[known.Spell.Id.Value]));
         Work(unit.Side, known, targetId, cell, BattleMagic.CreatureSpellPower(unit));

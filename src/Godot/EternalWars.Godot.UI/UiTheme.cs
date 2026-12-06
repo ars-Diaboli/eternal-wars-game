@@ -102,6 +102,9 @@ public static partial class UiTheme
     /// <summary>Why something cannot be done (the tavern's hire refusal).</summary>
     public static readonly Color TextRefusal = new(1f, 0.6f, 0.5f);
 
+    /// <summary>A hero's name heading its sheet: the hero screen's and the tavern's (ADR-481).</summary>
+    public static readonly Color TextHeroName = new(1f, 0.9f, 0.6f);
+
     /// <summary>An error in a list of problems (the validator, the template editor).</summary>
     public static Color IssueError => HighContrast ? new(1f, 0.62f, 0.56f) : new(1f, 0.45f, 0.4f);
 

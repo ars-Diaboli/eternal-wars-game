@@ -14,6 +14,9 @@ one texture serves both (ADR-473). Four rules carry every prompt (ADR-244, ADR-4
 4. **The surface, not what lies on it**: no scattered flowers, loose leaves, single stones, twigs, shells or bones. Those details are
    separate ground clutter models ([ground-clutter.md](environment/ground-clutter.md)); in the texture they only add noise.
 
+Two pictures belong to no terrain (ADR-478): the [cliff](#cliff-cliff) face, shown from the side on steep ground of every terrain, and
+the [lake bed](#lake-bed-lake_bed) under deep water. They follow the same rules, the cliff seen from the side instead of from above.
+
 ## Use a prompt
 
 Each terrain section below ends with its own block, `TERRAIN-<id>` (the id is the texture's file name). A prompt is a lead block and
@@ -21,6 +24,7 @@ the terrain's block, each copied exactly and joined with a space:
 
 ```text
 PROMPT   = MAP-LEAD + TERRAIN-<id>   (the adventure map and the battlefield)
+PROMPT   = CLIFF-LEAD + TERRAIN-cliff   (the cliff face only)
 NEGATIVE = TERRAIN-NEG   (only where the tool takes a negative prompt)
 OUTPUT   = <id>.png and its maps, as under "Output for every terrain"
 ```
@@ -44,8 +48,21 @@ everywhere, variation only as small soft patches spread evenly with low contrast
 flow, no large blotches; fine bright raised parts and darker hollows.
 ```
 
+**`CLIFF-LEAD`** (style and scale for the cliff face, in place of `MAP-LEAD`):
+
+```text
+Seamless tileable PBR rock face material, a vertical cliff wall seen straight from the front, orthographic, flat to the viewer, evenly
+lit with flat ambient light, no shadows, no perspective, no sky, no top edge and no foot: the rock fills the whole picture. Natural
+rock colour, clean and clear, crisp detail. Albedo without lighting, with matching normal, roughness, ambient occlusion and height
+maps. Covers a very large rock face about 120 metres wide and 120 metres high, so single cracks and pebbles are too small to see and
+the face reads as beds of rock; the beds run level across the picture from left to right; an even look across the whole picture, the
+same density and tone everywhere, no large blotches; bright raised ledges and blocks, darker joints and cracks.
+```
+
 **`TERRAIN-NEG`** (negative prompt, every terrain; for sand and snow leave out "wave-like bands", their ripples are their signature;
-for cursed lands leave out "dull", "desaturated" and "greyish cast", its grey is its signature; for beach leave out "isolated pebbles"):
+for cursed lands leave out "dull", "desaturated" and "greyish cast", its grey is its signature; for beach leave out "isolated pebbles";
+for the cliff leave out "streaks" and "directional flow", its level beds are its signature; for the lake bed leave out "low contrast"
+and "muddy colours", the water's colour lies over it):
 
 ```text
 dull, faded, washed out, desaturated, greyish cast, brownish haze, sepia, low contrast, muddy colours, overcast, perspective, horizon,
@@ -75,12 +92,14 @@ made, side by side at thumbnail size (64 px): each must still be named correctly
 | swamp | muted olive and dark teal, dark water | even fine mix of duckweed and dark water, small reed tufts | dark |
 | water | deep teal and blue | near-uniform depth, soft murk | dark |
 | shallow water | clear amber and green over golden sand | sand and gravel bottom with weed beds under clear water | medium |
+| lake bed (under deep water) | dark greenish brown and olive umber | even silt with small gravel and weed patches | medium-dark |
 | snow | white with soft blue shade | wind ripples and drifts | brightest |
 | ice | pale cyan-blue | smooth sheets with a white crack web | bright |
 | lava | black and charcoal crust, orange-red glow, a faint glassy sheen | even basalt plates in a network of thin glowing cracks | dark, hot accents |
 | subterranean | blue-grey slate, violet minerals | smooth wet flowstone, mineral veins | dark |
 | rock | dark slate grey | fractured blocks and ledges | medium-dark |
 | rocky ground | dark blue-grey speckled granite, rusty ochre stains | wide smooth slabs with grit joints | medium-dark |
+| cliff (seen from the side) | neutral grey-brown | level rock beds cut by vertical joints | medium |
 
 Stones belong to rough, rocky ground, rock, beach (shingle) and highlands (slabs) only, and there they are the surface itself, packed
 into one material, never single stones lying on another ground. Grey stones scattered on every ground are what made the first set look
@@ -90,7 +109,8 @@ alike.
 
 - **Seamless and tileable** on both axes, square; verify with a 3 × 3 repeat: no visible seam, no single feature that repeats as a
   pattern (one big skull, one odd stone, one dark puddle are the usual giveaways).
-- **Straight top-down, orthographic**: no perspective, no horizon, no cast shadows, no baked highlight or specular glint, no vignette.
+- **Straight top-down, orthographic** (the cliff straight from the front): no perspective, no horizon, no cast shadows, no baked
+  highlight or specular glint, no vignette.
   Soft ambient occlusion in crevices only. **Evenly lit, no large-scale gradient**: the game adds its own broad light and dark patches.
 - **Even**: the same density and tone across the whole picture; no waves, streaks, directional flow or blotches larger than about a
   tenth of the picture (the splat's variation cells already vary the ground over many tiles, ADR-212).
@@ -374,7 +394,7 @@ Deep water: impassable to walkers, crossed by boats.
 
 - **Signature**: deep teal and blue.
 - **Look**: the **water's depth**, not its surface: a deep teal to sapphire blue field with soft depth variation and faint drifting
-  silt; no waves, no reflections (the PBR pass will add a surface).
+  silt; no waves, no reflections (the water's surface adds them, see [below](#the-surfaces-waves-water_normal)).
 - **Avoid**: a visible bottom, foam, sky reflections, near-black.
 
 **`TERRAIN-water`** (subject):
@@ -382,6 +402,31 @@ Deep water: impassable to walkers, crossed by boats.
 ```text
 Water: deep clear water seen from above, rich teal and sapphire blue depth with soft variation in tone, faint drifting silt, calm, no
 waves, no reflections, no visible bottom.
+```
+
+### The surface's waves (`water_normal`)
+
+The water is a surface of its own over the bed (ADR-478; deep water's bed is the [lake bed](#lake-bed-lake_bed)), and it reads water's
+files differently from the other terrains:
+
+- **`water.png`** (the block above) drifts slowly on the surface, one repeat about every 7 tiles, mixed in at about a quarter as faint
+  colour variation; so it stays as the block asks, soft and low in contrast, with nothing that shows as it drifts.
+- **`water_normal.png`** makes the waves, not the picture's relief (a calm depth has none): the shader reads it twice, one repeat about
+  every 3 tiles and about every 2 tiles, drifting apart, and the sun glitters on it. Make it from the `WATER-WAVES` block as a height
+  map and turn that into a normal map (OpenGL, Y+, as the other normal maps), or with a tool that makes a water normal map directly.
+  It replaces whatever normal map came with the picture; the surface reads no other map.
+- **Look**: gentle wind ripples on open water, the same in every direction: medium wavelets (about 30 to 60 across the picture) with
+  fine ripples over them, even all over, soft and rounded.
+- **Avoid**: swell, long parallel waves or crests that run one way, ring ripples, wakes, foam (the shader adds foam at the shore), a
+  single standout wave, a hammered-metal look.
+
+**`WATER-WAVES`** (the whole prompt, no lead; no negative):
+
+```text
+Seamless tileable height map of gentle wind ripples on calm open water, perfectly top-down orthographic, greyscale, bright crests and
+dark troughs, soft rounded wavelets of mixed sizes running every way with no main direction, about thirty to sixty medium wavelets
+across the picture with finer ripples over them, the same density everywhere, no large waves, no swell, no foam, no rings, no wakes,
+no objects, no lighting.
 ```
 
 ## Shallow water (`shallow_water`)
@@ -400,10 +445,31 @@ Shallow water: a shallow ford seen from above, a visible bottom of golden sand, 
 under a thin layer of clear amber-green water, soft ripple light patterns, fresh and clear.
 ```
 
+## Lake bed (`lake_bed`)
+
+The bed under deep water, seen through the water's surface (ADR-478); not a terrain of its own. A missing file falls back to shallow water's
+picture.
+
+- **Signature**: dark greenish-brown silt, nearly even.
+- **Look**: fine silt and soft mud in dark greenish brown and olive umber, seen from above with the water taken away; small evenly
+  spread patches of fine gravel and pebbles half sunk in the silt, small darker patches of sunken leaf litter and dark green waterweed,
+  all low in contrast. The water colours it and hides it with depth, so it shows mostly near the shore, where it meets shallow water's
+  sand.
+- **Avoid**: a water surface, waves, reflections, caustics or ripple light patterns (the water draws its own), golden sand (shallow
+  water's), blue or teal (the water's colour lies over it), bright green weed beds, single large stones, shells, bones, black mud.
+
+**`TERRAIN-lake_bed`** (subject):
+
+```text
+Lake bed: the floor of a deep lake seen from above with the water taken away, fine silt and soft mud in dark greenish brown and olive
+umber, small evenly spread patches of fine gravel and pebbles half sunk in the silt, small darker patches of sunken leaf litter and
+dark green waterweed, low contrast, soft and still, no water surface, no ripples, no light patterns.
+```
+
 ## Rock (`rock`)
 
-The impassable cliffs: the walkable ground's highest rim and the shader's **cliff sides** (triplanar), so it is seen from above and
-from the side.
+The impassable rock masses, seen mostly from above: their steep sides take the [cliff](#cliff-cliff) picture (ADR-478), rock's own
+only until that exists, and the shader still reads rock from the side on its slopes.
 
 - **Signature**: dark slate-grey fractured blocks.
 - **Look**: dark slate-grey bedrock in fractured blocks and ledges, wavy strata, green moss and yellow-green lichen in the cracks,
@@ -432,6 +498,37 @@ Walkable bare rock; Dragon Utopia's ground.
 ```text
 Rocky ground: ancient bedrock plateau of wide smooth slabs of dark charcoal and blue-grey coarse-grained granite speckled with pale
 feldspar, rusty ochre mineral stains and patches of pale lichen, worn and pitted by wind, fine grit in the joints, even all over.
+```
+
+## Cliff (`cliff`)
+
+The face of a cliff, not a terrain (ADR-478): the shader lays it from the side (triplanar) over steep ground of every terrain, from a
+slope of about 40° and all cliff past 60°, and over the sides of the impassable rock masses; a missing file falls back to rock's picture.
+Its prompt opens with `CLIFF-LEAD`, not `MAP-LEAD`.
+
+- **Signature**: level grey-brown rock beds cut by vertical joints, seen from the side.
+- **Look**: a weathered vertical face of neutral grey-brown rock (warm grey granite and dun sandstone, between the grounds' colours so
+  it sits next to grass, snow, sand, lava and swamp alike), level beds of uneven thickness running across the picture from left to
+  right, vertical joints and cracks that break each bed and are offset from the next, a few narrow ledges and blocks that jut a little,
+  grit on the ledges, moss only deep in a few crevices.
+- **Scale**: one repeat over 8 tiles on every axis, as the grounds, so painted as about 120 m wide and high. A cliff on the map rises
+  about 2.5 tiles at its first step, a third of the picture's height: about 20 beds from top to bottom shows six to eight on a face.
+- **Upright**: the picture's top is the cliff's top; the beds stay level (never tilted or folded) along the picture's horizontal axis,
+  which the shader lays along the ground. Where a slope is only fairly steep the picture is read from above as well, so the beds and
+  joints must also read as broken rock from there.
+- **Maps**: height with the ledges and jutting blocks bright and the joints and cracks dark; normal with green toward the picture's top
+  (the cliff's top).
+- **Value**: medium; the shader darkens the faces by up to a fifth, and a face stands apart from snow above it and lava below it.
+- **Avoid**: a moss carpet, hanging plants, grass or shrubs on the ledges, sky, a top edge or a foot, perspective or a tilted view,
+  baked sunlight and shadows under the ledges, tilted or folded strata, masonry or a man-made wall, columnar basalt, dark slate
+  (rock's), red or ochre sandstone, snow, ice, glow.
+
+**`TERRAIN-cliff`** (subject):
+
+```text
+Cliff: a weathered rock cliff face of neutral grey-brown granite and dun sandstone, level beds of rock of uneven thickness, about twenty
+from top to bottom, broken by vertical joints and cracks offset from bed to bed, a few narrow ledges and slightly jutting blocks, fine
+grit on the ledges, a little dark moss only deep in a few crevices, dry, solid and ancient, no plants and no sky.
 ```
 
 ## On the battlefield

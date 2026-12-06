@@ -12,7 +12,7 @@ public sealed class HeroRecruitment(GameState state, ProgressionService progress
 {
     /// <summary>
     /// A roster hero joins <paramref name="owner"/> at <paramref name="position"/>: with <paramref name="experience"/> (its level-ups chosen at
-    /// once), with its starter stack when hired (<see cref="TavernRules.StarterStack"/>), and moving today or from its owner's next turn on.
+    /// once), with its starter army when hired (<see cref="TavernRules.StarterArmy"/>), and moving today or from its owner's next turn on.
     /// </summary>
     internal Hero Join(PlayerId owner, MapPosition position, HeroDefinition definition, int experience = 0, bool hired = false, bool movesToday = false)
     {
@@ -21,7 +21,7 @@ public sealed class HeroRecruitment(GameState state, ProgressionService progress
         return Enlist(hero, definition, hired, movesToday, levelUp: true);
     }
 
-    /// <summary>A retired hero hired again (ADR-081): back as it left, at <paramref name="position"/>, with a starter stack if it has no army, moving today.</summary>
+    /// <summary>A retired hero hired again (ADR-081): back as it left, at <paramref name="position"/>, with a starter army if it has no army, moving today.</summary>
     internal Hero Return(Hero returning, MapPosition position, HeroDefinition definition)
     {
         state.Unretire(returning);
@@ -31,9 +31,12 @@ public sealed class HeroRecruitment(GameState state, ProgressionService progress
 
     private Hero Enlist(Hero hero, HeroDefinition definition, bool hired, bool movesToday, bool levelUp)
     {
-        if (hired && hero.Army.IsEmpty && TavernRules.StarterStack(state, definition) is { } starter)
+        if (hired && hero.Army.IsEmpty)
         {
-            hero.Army.TryAdd(starter);
+            foreach (var starter in TavernRules.StarterArmy(state, definition))
+            {
+                hero.Army.TryAdd(starter);
+            }
         }
 
         state.AddHero(hero);

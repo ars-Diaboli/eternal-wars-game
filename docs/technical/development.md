@@ -23,7 +23,9 @@ replay viewer on a replay or save),
 `--scenario=`, `--settings=`, `--saves=<folder>` (the game's saves and autosaves go there), `--autoinput=` (smoke tests), LAN games (ADR-194): `--host[=<port>]` (opens the host's lobby, default port
 47820, discovery on the next port), `--join=<address>[:<port>]` (joins that host's lobby or game), `--name=<player>`, and content overrides `--creatures=`, `--heroes=`,
 `--buildings=`, `--artifacts=`, `--artifact-sets=` (a bad file is reported with line and column; the embedded copy
-is used instead). A play-test (the editor's Test, ADR-267): `--player=N` with the map, and `--others=ai|off`, `--reveal`,
+is used instead), `--language=<tag>` (the screens' language for the run, over the setting; `pseudo` for the pseudo-language) and
+`--texts=<folder>` (a designer's text tables, a `<language>.csv` each, over the built-in ones; ADR-496), `--no-warmup` (no shader warm-up
+when a game begins) and `--pipelines` (logs each frame's render pipeline compilations and the warm-up's; ADR-494). A play-test (the editor's Test, ADR-267): `--player=N` with the map, and `--others=ai|off`, `--reveal`,
 `--start=x,y[,level]`, `--day=N`, `--cheats`; the game starts the map at once.
 
 ## Files and locations
@@ -60,10 +62,12 @@ missing or bad value, an option given twice or a missing argument is `error: ...
 | `game ... --targets <file>` | writes every target list the adventure AI makes (first run only), as it makes it (`AiTargetTrace`): a heading per list (day, player, hero, tile, movement, army power), then each target's tile, object kind and id (or hero), exact value, opponent, attack, defence, loss, siege and whether it waits for later; two builds that choose alike write the same file |
 | `maps [--template t] [--maps N] [--days N] [--seed S]` | per template and size: generates without problems, deterministically, every start town reachable, no validator errors, N days of AI play with no refused command, replays to the same state. CI runs `maps --maps 6 --days 14`; a failure names the repro (`maps --template <t> --seed <s> --maps 1`) |
 | `fairness [--template t] [--seeds 20] [--size N] [--verbose]` | per start: mine distance, treasure value, guard power, fairness problems (ADR-117); with `--verbose` also the map analysis's numbers and warnings (ADR-263) |
+| `balance [--template duel] [--size N] [--seeds 1] [--seed S] [--days 120] [--factions a,b,...] [--mirrors] [--jobs N] [--csv f]` | AI-vs-AI balance (ADR-495): every ordered faction pairing from both seats on each seed's generated map (the template's smallest size by default), played to the end or the day limit, side by side; per faction wins, losses, undecided games (and who was ahead), the win share with its 95 % interval ("strong" / "weak" when it leaves out 50 %), the mean winning day; the first seat's share, a pairing table, the games' lengths; `--csv` a row per game; exit 1 when a game stopped with an error. Deterministic by seed whatever `--jobs` |
 | `density <template\|all> [--size N] [--seeds 20] [--seed S] [--markdown]` | how full the maps are (`MapDensity`), per zone and for the whole map, as means over the seeds: fillable ground, its share under scenery, scenery pieces, objects, obelisks and guards (per 100 tiles too), the mean walk to an object; the template's middle size by default, maps made as Generate many makes them; `--markdown` prints Markdown tables |
 | `layout <template> [--size N] [--seed S] [--rects] [--terrain] [--seeds N]` | zone layout as text; `--terrain` the generated map; `--seeds N` batch-checks N seeds with timing |
 | `generate <template> --out <file>` / `export towns\|demo\|ember --out <file>` | write a generated / built-in map |
 | `towns [--runs N] [--upgraded]`, `lines [...]`, `creatures [--write f.csv]` | town-army round robin; creature lines vs their tier; weekly power table |
+| `worth [--tiers 1,2,3,4] [--seeds 32] [--yardstick id,...]` | each playable creature line's worth as ADR-507 measures it ([below](#creature-worth)) |
 
 Templates are named by name (`"Two against two"`), file key (`2v2`, `duel`, `ffa-4`) or path.
 Debug env vars: `EW_SIM_EXPLAIN=10,25` (on those days, each hero's best targets as the AI sees them,
@@ -130,6 +134,17 @@ scene's opening time (a second). `--budget` starts with it shown and logs a `Bud
 eight fully built greybox towns twice that way: read the numbers in its `godot.log`. `game-map-budget` does the same for the adventure map with its HUD (Ember
 March at 2560×1440), `game-battle-budget` for a siege battle (`Budget [battle]`); Godot's draw call count is the 3D scene's, the 2D HUD's canvas is not in it. The times are the machine's own.
 
+## Release build
+`./tools/build-release.ps1 -Godot <Godot .NET console exe> [-Ref <commit|branch|tag>] [-Smoke] [-SkipTests] [-InstallTemplates] [-KeepWorktree] [-NoZip] [-KeepOld]`
+makes a Windows x64 release of the game from a commit (`HEAD` by default), never from the working tree: uncommitted changes are not in it.
+It checks the commit out into a temporary git worktree, runs `dotnet test` (with `-Smoke` the smoke suite too), exports `EternalWars.Game`
+with the "Windows Desktop" preset in its `export_presets.cfg`, starts the exported game into a new game and fails on an error in its log,
+and zips it: `build/release/EternalWars-windows-x64-<sha>/` and `.zip`, the logs and the launch's frames in `<name>-logs/`. A successful build
+deletes the earlier releases there, so only the latest is left (`-KeepOld` keeps them; a failed build deletes nothing). Ship
+`EternalWars.exe`, `EternalWars.pck` and the `data_EternalWars.Game_windows_x86_64` folder together. The Godot .NET export templates
+of the editor's exact version must be installed (`%APPDATA%\Godot\export_templates\<version>.stable.mono\`); `-InstallTemplates`
+downloads them (about 1.2 GB). In Claude Code the `release-build` skill runs it.
+
 CI (`.github/workflows/ci.yml`) runs build + test + `sim selftest`, and a parallel `generated-maps` job; no Godot.
 
 ## Conventions
@@ -165,6 +180,16 @@ matching `--creatures=`-style flag (apps) or `--creatures path.csv` (sim). `Data
 columns, ids and references; other tests check balance rules (e.g. nine upgradeable lines per town, tiers getting
 stronger, no copy-pasted stat lines).
 
+### Text tables
+The lines the screens show (ADR-496) are in `src/Core/data/text/<language>.csv`, one table per language, embedded at build time:
+columns `key` and `other`, plus `zero`, `one`, `two`, `few`, `many` where the language's plural needs them; `#` rows are comments. A key
+is lower-case words joined by dots (`menu.new-game`), and a line's arguments are written `{name}` (`{{` for a brace); every language keeps
+English's arguments. Code names a key through `Texts.Key("…")` (a control's text, which Godot's translation shows and redraws) or
+`Texts.Line("…", ("name", value))` / `Texts.Plural("…", count, …)` (a finished line). A key a table lacks falls back to English. A new
+language is a new CSV with `language.name` in its own words; it appears in the game menu's Language setting. `LocalisationTests` checks
+that every key the code names is in `en.csv` and that every table's arguments match; `--language=pseudo` (or the `game-pseudo` smoke
+scenario) shows which lines are keyed. To try an edit without rebuilding, pass `--texts=<folder>`.
+
 ### Editing creature stats
 `creatures.csv` (ADR-044), one row per creature.
 
@@ -179,9 +204,20 @@ stronger, no copy-pasted stat lines).
 | `shots` | ammunition; empty or 0 = melee |
 | `morale`, `luck` | −5…+5, empty = 0; the hero's are added in battle |
 | `fight_value` | how dangerous one creature is (ADR-187), read by the battle AI and wherever army strength is weighed; empty = derived from the stats (`DerivedFightValue`) |
-| `growth`, `gold`, `resources` | weekly growth; gold cost; other costs like `mercury 1` |
+| `growth`, `gold`, `resources` | weekly growth, a whole number or one and a half (`2.5`: one more in the even weeks, ADR-509); gold cost; other costs like `mercury 1` |
 | `tags` | words separated by `;` (`human; holy`) |
 | `capabilities` | up to five, `;`-separated: `Flying`, `PackHunter 20`, `SpellImmunity mind`, `Caster chaos.fireball 1` (a spell table id, or `rebirth`), … (`CapabilityKind`) |
+
+### Creature worth
+`sim worth` measures what ADR-507's rules ([towns-and-economy.md](../design/towns-and-economy.md#creature-worth)) are about: for each line
+of the playable towns, how many of the base and of the upgrade win half their fights against one creature of each yardstick (Radiant
+Spirit, Behemoth, Colossus by default), fought to the end by `StackDuel` (Core.Domain/Battles: bare sides, no retreat, the battle AI on
+grass, a seed per fight, each side attacking in half), as the geometric mean over the yardsticks. A smaller count is a stronger creature;
+"/grow" divides it by the weekly growth (equal for lines of equal weekly worth), "×base" is the upgrade's worth over its base, and the
+summary gives each tier's median line (shooters left out) and its worth over the tier below (the mark is 2.5, tier 4 the anchor). With
+`--creatures` it measures an edited table. To retune a creature, scale its health and damage together (worth goes with √(health ×
+damage)), measure again, and move its `fight_value` by the same worth ratio; an upgrade never goes below its base's stats. Tier 5 is the
+yardstick, so its row says nothing. The four tiers take about a minute.
 
 ### Editing artifacts
 `artifacts.csv` (ADR-061) and `artifact_sets.csv` (`id, name, effects, notes`; a set needs two or more pieces).
@@ -266,8 +302,9 @@ Besides the plots a layout holds the town's scenery (ADR-301), shown as the town
 |---|---|
 | `id`, `name`, `town` | `town.name`; display name; town id |
 | `class` | `Warrior` or `Mage` |
-| `preferred` | base id of a tier 1–4 line of the same town; each line has one standard mage and one standard warrior |
+| `preferred` | base id of a tier 1–4 line of the same town (a campaign hero's may be tier 5); each tier 1–4 line has one standard mage and one standard warrior |
 | `specialty` | `skill <id>`, `spell <id>` or `resource <resource> <amount a day>` |
 | `skills` | `offense.melee Basic; tactics.tactics Advanced` (ids in `BuiltInSkills`) |
+| `spell` | the spell a mage with a spell book starts with when its specialty is not a spell (ADR-511): a level-1 spell of its school; empty otherwise |
 | `attack`, `defense`, `spell_power`, `knowledge` | starting primary stats (empty = 0) |
 | `campaign` | `yes` for a campaign hero (ADR-298): never drawn at random, in play only where a map places it; empty otherwise |

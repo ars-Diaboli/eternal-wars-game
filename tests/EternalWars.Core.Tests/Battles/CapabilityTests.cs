@@ -128,7 +128,8 @@ public class CapabilityTests
         var seraph = CreatureCatalog.Default.Get(BuiltInCreatures.Seraph);
         var devil = CreatureCatalog.Default.Get(BuiltInCreatures.Devil);
 
-        Assert.True(seraph.IsImmuneTo([SpellTags.Mind]));
+        Assert.True(CreatureCatalog.Default.Get(BuiltInCreatures.RadiantSpirit).IsImmuneTo([SpellTags.Mind]));
+        Assert.False(seraph.IsImmuneTo([SpellTags.Mind])); // dropped for its spells (ADR-513)
         Assert.False(seraph.IsImmuneTo([SpellTags.Fire]));
         Assert.True(devil.IsImmuneTo([SpellTags.Fire, SpellTags.Curse]));
         Assert.True((devil with { Capabilities = [new(SpellImmunity, Parameter: SpellTags.All)] }).IsImmuneTo(["anything"]));

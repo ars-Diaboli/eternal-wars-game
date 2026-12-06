@@ -818,36 +818,52 @@ internal static class BattleAi
 
     /// <summary>
     /// A creature caster's turn (ADR-120): it casts the aim worth most when that beats its own best blow or shot now; a buff goes on the most
-    /// valuable own stack it works on when the caster has nothing to hit this turn.
+    /// valuable own stack it works on when the caster has nothing to hit this turn. A caster of several spells weighs each and casts the one
+    /// whose best aim is worth most (the first by id on a tie, ADR-514).
     /// </summary>
     private static bool TryCreatureCast(Turn turn)
     {
         var (battle, engine, unit) = (turn.Battle, turn.Engine, turn.Unit);
-        if (BattleMagic.CreatureSpell(battle, unit) is not { Effect: { } effect } known)
+        var spells = BattleMagic.CreatureSpells(battle, unit);
+        if (spells.Count == 0)
         {
             return false;
         }
 
-        var handler = SpellEffectHandlers.For(effect.Kind);
         var power = BattleMagic.CreatureSpellPower(unit);
         var own = OwnBest(battle, unit, turn.Enemies);
-        (long Value, int? Target, CellPosition? Cell, bool Found) best = (0, null, null, false);
-        foreach (var (target, cell) in Aims(battle, unit.Side, effect))
+        (long Value, int? Target, CellPosition? Cell, string? Spell) chosen = (0, null, null, null);
+        foreach (var known in spells)
         {
-            if (BattleMagic.CreatureCastRefusal(battle, unit, target, cell) is not null)
+            if (known.Effect is not { } effect)
             {
                 continue;
             }
 
-            // A buff is cast only when the caster has nothing to hit itself (ADR-120).
-            var value = handler.CreatureCastsWhenIdle && own > 0 ? 0 : handler.Value(new CastContext(battle, unit.Side, known, target, cell, CreaturePower: power));
-            if (value > best.Value)
+            var handler = SpellEffectHandlers.For(effect.Kind);
+            (long Value, int? Target, CellPosition? Cell, bool Found) best = (0, null, null, false);
+            foreach (var (target, cell) in Aims(battle, unit.Side, effect))
             {
-                best = (value, target, cell, true);
+                if (BattleMagic.CreatureCastRefusal(battle, unit, target, cell, known.Spell.Id.Value) is not null)
+                {
+                    continue;
+                }
+
+                // A buff is cast only when the caster has nothing to hit itself (ADR-120).
+                var value = handler.CreatureCastsWhenIdle && own > 0 ? 0 : handler.Value(new CastContext(battle, unit.Side, known, target, cell, CreaturePower: power));
+                if (value > best.Value)
+                {
+                    best = (value, target, cell, true);
+                }
+            }
+
+            if (best.Found && (handler.CreatureCastsWhenIdle || best.Value > own) && (chosen.Spell is null || best.Value > chosen.Value))
+            {
+                chosen = (best.Value, best.Target, best.Cell, known.Spell.Id.Value);
             }
         }
 
-        return best.Found && (handler.CreatureCastsWhenIdle || best.Value > own) && engine.CreatureCast(best.Target, best.Cell) is null;
+        return chosen.Spell is { } spell && engine.CreatureCast(chosen.Target, chosen.Cell, spell) is null;
     }
 
     /// <summary>The unit's own best shot or blow this turn, as the value of the hit points it would take off; 0 when it cannot hit anything.</summary>

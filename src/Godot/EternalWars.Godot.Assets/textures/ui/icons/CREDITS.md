@@ -66,8 +66,11 @@ Not drawn yet: `cannon.png`, `glaivethrower.png` (the offensive machines of the 
 Now in common/colour/spells/.
 
 Painted spell icons, 128 × 128, square tiles with their painted backdrop (the sheets' glow is part of each picture), generated for this
-project by the owner (2026-11-21) from the sheets of [spell-icon-prompts.md](../../../../../../docs/content/prompts/spell-icon-prompts.md),
-six spells a school, and cut one cell per file. Loaded through `EternalWars.Godot.UI.SpellIcons`; a spell without a file shows its name
+project by the owner (2026-11-21, six spells a school; 2026-12-06 the Shadow school whole, SPL-11 and SPL-12 redrawn with SPL-28 … SPL-30,
+and Chaos's other eleven, SPL-25 … SPL-27; Light, Nature, Arcana and Death whole, SPL-1 … SPL-8 redrawn with SPL-13 … SPL-24; the better
+of each second take kept) from the sheets of
+[spell-icon-prompts.md](../../../../../../docs/content/prompts/spell-icon-prompts.md), and cut one cell per file (1.5 % trimmed off each
+edge of a cell against seams). Loaded through `EternalWars.Godot.UI.SpellIcons`; a spell without a file shows its name
 alone.
 
 | File | Used for |
@@ -132,7 +135,7 @@ Now in common/…, game/…, editor/… by the table in `EternalWars.Godot.Share
 
 Button icons, 128 × 128 with transparency, generated for this project by the owner (2026-11-05, 2026-11-11, 2026-11-17; the action and battle icons of sets 15–18 and the buttons of sets 19–22 replaced 2026-11-21; sets 30–32 2026-11-24; every one of sets 15–22 and 29–32 redrawn in pale satin aluminium, ADR-312, 2026-11-25; sets 17, 18, 30, 32 and the new 33 regenerated 2026-11-26; sets 35–37 2026-11-29; the action buttons regenerated in both looks, colour and aluminium, from the paired sheets ACT-1 … ACT-11, ADR-423,
 2026-11-29; the marks and the spells mark likewise from MRK-1 … MRK-5; the plain buttons and the replay bar from BTN-1 … BTN-6, cut with one frame for
-the set so the symbols keep one stroke weight; the army and artifact buttons likewise from ARM-1 … ARM-4), cut from the sheets of
+the set so the symbols keep one stroke weight; the army and artifact buttons likewise from ARM-1 … ARM-4, the formations from ARM-5 on 2026-12-05), cut from the sheets of
 [icon-prompts.md](../../../../../../docs/content/prompts/icon-prompts.md) (sets 15–22, 29–33, 35–37; ACT-1 … ACT-11, MRK-1 … MRK-5, BTN-1 … BTN-6, ARM-1 … ARM-4). Loaded through
 `EternalWars.Godot.UI.UiIcons`, which scales them to button size; a missing file leaves the button text-only.
 
@@ -218,5 +221,9 @@ unused).
 | send.png, send_all.png, swap.png, dismiss.png, dismiss_hero.png (a struck-through helm) | the strip's Send, Send all and Dismiss; the exchange spine's swaps and the town screen's Swap; Dismiss hero; sheet 36 |
 | give_all.png (three piles over an arrow) | not used yet: the spine's give buttons keep the arrows, which show the way; sheet 36 |
 | sort.png, take_off_all.png, join.png, take_apart.png, level_up_open.png (a star under a chevron) | the backpack's Sort, Take off all, a relic's Join and Take apart, the portrait card's Open (a waiting level-up); sheet 37, the spare join unused |
+| formation_loose.png (three piles apart, arrows outward), formation_tight.png (the piles together, arrows inward) | the hero screen's Loose and Tight formation buttons (ADR-462); ARM-5, the second takes kept |
+| town_hall.png (a gabled hall), recruit.png (a pike with a pennant), mage_guild.png (a slender rune-banded tower), tavern.png (a lidded tankard), blacksmith.png (an anvil and hammer), town_fort.png (a crenellated tower), caravan.png (a covered wagon) | the town screen's quick buttons: Hall, Recruitment, Mage guild (or War lodge), Tavern, Blacksmith, Fort, Caravan (the Marketplace takes marketplace.png); both looks, TWN-1 … TWN-4 |
+| transformer.png (a cauldron with a skull), building_info.png (a dressed stone block with a mason's mark) | the town's window grid: the Undead Transformer, and each built building that only shows its information; TWN-4, TWN-5 |
+| upgrade_all.png (a shield with an up chevron), exchange.png (clasped gauntlets), governor.png (a chain of office), garrison_enter.png / garrison_leave.png (a gate, the arrow in or out) | the town's heroes grid: Upgrade all, Exchange, the governor, the visitor into the garrison and the garrison hero led out; TWN-5 … TWN-7 |
 
 The resource icons are in `../resources/` (see its CREDITS.md).

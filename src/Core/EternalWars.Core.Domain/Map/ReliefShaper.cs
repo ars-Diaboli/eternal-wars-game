@@ -12,27 +12,63 @@ public static class ReliefShaper
     /// <summary>How far, in corners, a height blends into its neighbours (about 3 tiles, ADR-182 e).</summary>
     public const int BlendRadius = 3;
 
-    /// <summary>Gives every corner of every level its terrains' blended height (<see cref="FromTerrain(AdventureMap, int)"/>).</summary>
-    public static void FromTerrain(AdventureMap map)
+    /// <summary>How far, in corners, a cliff keeps rising into rock and a bed keeps sinking under water (ADR-478).</summary>
+    public const int DepthReach = 4;
+
+    /// <summary>How far, in corners, the ground under rock reaches in from the land around it (the cliff's foot, ADR-478).</summary>
+    public const int FootRadius = BlendRadius + DepthReach;
+
+    /// <summary>How far, in corners, a change of terrain can move heights when shaping from terrain.</summary>
+    public const int ShapeReach = FootRadius + 1;
+
+    /// <summary>How far a cliff rises above its foot at the first corner inside the rock, in eighths: 2.5 cells (ADR-478).</summary>
+    public const int CliffRise = 20;
+
+    /// <summary>How much more the rock rises at each further corner inside it, in eighths.</summary>
+    public const int RockClimb = 6;
+
+    /// <summary>How much deeper deep water's bed is at each corner further from the shore, in eighths (to <see cref="ReliefLimits.DeepestBed"/>).</summary>
+    public const int BedSlope = 4;
+
+    /// <summary>The lowest lip of a cliff coast, in eighths: ¼ cell above the water, so even low ground meets it as a cliff (ADR-483).</summary>
+    public const int CliffLip = 2;
+
+    /// <summary>
+    /// Gives every corner of every level its terrains' blended height (<see cref="FromTerrain(AdventureMap, int, CornerArea, Func{MapPosition, bool}?)"/>);
+    /// the water tiles <paramref name="cliffs"/> marks get cliff coasts.
+    /// </summary>
+    public static void FromTerrain(AdventureMap map, Func<MapPosition, bool>? cliffs = null)
     {
         for (var level = 0; level < map.Levels; level++)
         {
-            FromTerrain(map, level);
+            FromTerrain(map, level, CornerArea.Whole(map), cliffs);
         }
     }
 
     /// <summary>
-    /// Gives every corner of <paramref name="level"/> its terrains' height (<see cref="ReliefTable"/>): the mean of the
-    /// tiles around it, blurred over <see cref="BlendRadius"/> corners so terrains meet without a step, then held to
-    /// <see cref="ReliefLimits"/>. Corners inside flat terrain (shallow water, ice) keep its own height.
+    /// Gives every corner of <paramref name="level"/> its terrains' height (<see cref="ReliefTable"/>, ADR-182, ADR-478), held to
+    /// <see cref="ReliefLimits"/>:
+    /// <list type="bullet">
+    /// <item>dry ground: the mean of the land tiles around it, blurred over <see cref="BlendRadius"/> corners so terrains meet without a step;
+    /// rock is left out (the ground keeps its own height up to a cliff) and deep water counts at the sea level (banks slope down to it);</item>
+    /// <item>the shoreline: the sea level, a beach; or, beside a water tile marked for cliffs (the generator's cliff coasts), the lip of a cliff coast (ADR-483):
+    /// the land's height with that water left out of its blur (as rock is), so the ground runs on level to the water's edge;</item>
+    /// <item>under water: shallow water's bed; deep water's sinking <see cref="BedSlope"/> a corner from the shore, a step deeper under a cliff
+    /// coast's water, so its face drops straight into deep water;</item>
+    /// <item>inside rock: the cliff's foot (the land's height blurred over <see cref="FootRadius"/>) plus <see cref="CliffRise"/> at the first
+    /// corner and <see cref="RockClimb"/> more at each further one.</item>
+    /// </list>
+    /// Corners inside flat terrain (shallow water, ice) keep its own height.
     /// </summary>
     public static void FromTerrain(AdventureMap map, int level) => FromTerrain(map, level, CornerArea.Whole(map));
 
     /// <summary>
     /// <see cref="FromTerrain(AdventureMap, int)"/> for the corners in <paramref name="area"/> only (the editor's brush and "Auto height"): each
-    /// takes exactly the height a whole-level reshape would give it, the corners outside keep theirs.
+    /// takes exactly the height a whole-level reshape would give it, the corners outside keep theirs. Water tiles <paramref name="cliffs"/>
+    /// marks (the generator's cliff coasts) have a cliff where they meet dry ground; the editor's reshape gives beaches, and a map maker
+    /// raises a shoreline with the height brush for a cliff.
     /// </summary>
-    public static void FromTerrain(AdventureMap map, int level, CornerArea area)
+    public static void FromTerrain(AdventureMap map, int level, CornerArea area, Func<MapPosition, bool>? cliffs = null)
     {
         area = area.Clip(map);
         if (area.IsEmpty)
@@ -40,18 +76,109 @@ public static class ReliefShaper
             return;
         }
 
-        // The blur reads BlendRadius corners either way, so the window around the area holds every value the area needs.
-        var window = area.Grow(BlendRadius).Clip(map);
-        var heights = Blur(TerrainHeights(map, level, window), window);
-        var stride = window.Right - window.Left + 1;
+        // Every value the area needs lies within ShapeReach of it: the foot's blur, and the depth into rock or water.
+        var window = area.Grow(ShapeReach).Clip(map);
+        var (stride, rows) = (window.Right - window.Left + 1, window.Bottom - window.Top + 1);
+        var kinds = new GroundKinds[stride * rows];
+        var sums = new double[kinds.Length];
+        var counts = new double[kinds.Length];
+        var coast = new bool[kinds.Length];
+        for (var cy = window.Top; cy <= window.Bottom; cy++)
+        {
+            for (var cx = window.Left; cx <= window.Right; cx++)
+            {
+                var i = ((cy - window.Top) * stride) + cx - window.Left;
+                kinds[i] = GroundKinds.Around(map, level, cx, cy);
+                foreach (var tile in TilesAt(map, level, cx, cy))
+                {
+                    var terrain = map.GetTerrain(tile);
+                    var cliff = terrain is TerrainType.Water or TerrainType.ShallowWater && cliffs is not null && cliffs(tile);
+                    coast[i] |= cliff;
+                    if (terrain != TerrainType.Rock && !cliff)
+                    {
+                        sums[i] += terrain == TerrainType.Water ? ReliefLimits.SeaLevel : ReliefTable.Of(terrain).Base;
+                        counts[i]++;
+                    }
+                }
+            }
+        }
+
+        var land = Divide(Blur(sums, stride, rows, BlendRadius), Blur(counts, stride, rows, BlendRadius));
+        var foot = Divide(Blur(sums, stride, rows, FootRadius), Blur(counts, stride, rows, FootRadius));
+        var intoRock = Depths(kinds, stride, rows, k => k.IsRock);
+        var underWater = Depths(kinds, stride, rows, k => k.IsWater);
         for (var cy = area.Top; cy <= area.Bottom; cy++)
         {
             for (var cx = area.Left; cx <= area.Right; cx++)
             {
-                var value = FlatHeight(map, level, cx, cy) ?? heights[((cy - window.Top) * stride) + cx - window.Left];
+                var i = ((cy - window.Top) * stride) + cx - window.Left;
+                var value = kinds[i] switch
+                {
+                    { IsRock: true } => (foot[i] ?? ReliefTable.Of(TerrainType.Grass).Base) + CliffRise + (RockClimb * (intoRock[i] - 1)),
+                    { IsWater: true, HasDeep: true } => Math.Max(ReliefLimits.DeepestBed, -BedSlope * (underWater[i] + (coast[i] ? 1 : 0))),
+                    { HasWater: true, HasDry: true } when coast[i] => Math.Max(CliffLip, land[i] ?? CliffLip),
+                    { HasWater: true } and { IsWater: false } => ReliefLimits.SeaLevel,
+                    _ => FlatHeight(map, level, cx, cy) ?? land[i] ?? ReliefLimits.SeaLevel,
+                };
                 map.SetCorner(level, cx, cy, ReliefLimits.Clamp(map, level, cx, cy, (int)Math.Round(value, MidpointRounding.AwayFromZero)));
             }
         }
+    }
+
+    /// <summary>
+    /// For each corner of a window, how many corner steps (eight ways) it lies inside the region <paramref name="inside"/> marks: 1 next to a
+    /// corner outside it, up to <see cref="DepthReach"/>; 0 outside. A corner further in than that, or than the window shows, counts as
+    /// <see cref="DepthReach"/>.
+    /// </summary>
+    private static int[] Depths(GroundKinds[] kinds, int stride, int rows, Func<GroundKinds, bool> inside)
+    {
+        var depths = new int[kinds.Length];
+        var frontier = new List<int>();
+        for (var i = 0; i < kinds.Length; i++)
+        {
+            depths[i] = inside(kinds[i]) ? DepthReach : 0;
+            if (depths[i] == 0)
+            {
+                frontier.Add(i);
+            }
+        }
+
+        for (var depth = 1; depth < DepthReach && frontier.Count > 0; depth++)
+        {
+            var next = new List<int>();
+            foreach (var i in frontier)
+            {
+                var (x, y) = (i % stride, i / stride);
+                for (var dy = -1; dy <= 1; dy++)
+                {
+                    for (var dx = -1; dx <= 1; dx++)
+                    {
+                        var (nx, ny) = (x + dx, y + dy);
+                        if (nx >= 0 && ny >= 0 && nx < stride && ny < rows && depths[(ny * stride) + nx] > depth)
+                        {
+                            depths[(ny * stride) + nx] = depth;
+                            next.Add((ny * stride) + nx);
+                        }
+                    }
+                }
+            }
+
+            frontier = next;
+        }
+
+        return depths;
+    }
+
+    /// <summary>Each blurred sum over its blurred weight: a weighted mean, null where no weight reaches.</summary>
+    private static double?[] Divide(double[] sums, double[] weights)
+    {
+        var result = new double?[sums.Length];
+        for (var i = 0; i < sums.Length; i++)
+        {
+            result[i] = weights[i] > 1e-9 ? sums[i] / weights[i] : null;
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -141,10 +268,12 @@ public static class ReliefShaper
     /// </summary>
     private static void Level(AdventureMap map, IReadOnlyList<Levelling> levellings, IEnumerable<(int Floor, int X, int Y)>? kept = null)
     {
+        // The shoreline keeps its height, a beach's or a cliff's lip (ADR-483).
         var flat = levellings.SelectMany(l => l.Corners.Select(c => (l.Floor, c.X, c.Y))).Concat(kept ?? []).ToHashSet();
+        bool Shore(int floor, int x, int y) => GroundKinds.Around(map, floor, x, y) is { HasWater: true, IsWater: false };
         foreach (var (floor, target, _, ring) in levellings)
         {
-            foreach (var (x, y) in ring.Where(c => map.ContainsCorner(floor, c.X, c.Y) && !flat.Contains((floor, c.X, c.Y))))
+            foreach (var (x, y) in ring.Where(c => map.ContainsCorner(floor, c.X, c.Y) && !flat.Contains((floor, c.X, c.Y)) && !Shore(floor, c.X, c.Y)))
             {
                 var halfway = (int)Math.Round((map.GetCorner(floor, x, y) + target) / 2.0, MidpointRounding.AwayFromZero);
                 map.SetCorner(floor, x, y, ReliefLimits.Clamp(map, floor, x, y, halfway));
@@ -153,35 +282,11 @@ public static class ReliefShaper
 
         foreach (var (floor, target, corners, _) in levellings)
         {
-            foreach (var (x, y) in corners.Where(c => map.ContainsCorner(floor, c.X, c.Y)))
+            foreach (var (x, y) in corners.Where(c => map.ContainsCorner(floor, c.X, c.Y) && !Shore(floor, c.X, c.Y)))
             {
                 map.SetCorner(floor, x, y, ReliefLimits.Clamp(map, floor, x, y, target));
             }
         }
-    }
-
-    /// <summary>The mean table height of the tiles around each corner of <paramref name="window"/>, row by row.</summary>
-    private static double[] TerrainHeights(AdventureMap map, int level, CornerArea window)
-    {
-        var stride = window.Right - window.Left + 1;
-        var heights = new double[stride * (window.Bottom - window.Top + 1)];
-        for (var cy = window.Top; cy <= window.Bottom; cy++)
-        {
-            for (var cx = window.Left; cx <= window.Right; cx++)
-            {
-                double sum = 0;
-                var count = 0;
-                foreach (var terrain in TilesAround(map, level, cx, cy))
-                {
-                    sum += ReliefTable.Of(terrain).Base;
-                    count++;
-                }
-
-                heights[((cy - window.Top) * stride) + cx - window.Left] = sum / count;
-            }
-        }
-
-        return heights;
     }
 
     /// <summary>The flat terrain's height when every tile around the corner is flat terrain, else null.</summary>
@@ -203,6 +308,18 @@ public static class ReliefShaper
         return sum / count;
     }
 
+    /// <summary>The (up to four) tiles round corner (<paramref name="cx"/>, <paramref name="cy"/>) inside the map.</summary>
+    private static IEnumerable<MapPosition> TilesAt(AdventureMap map, int level, int cx, int cy)
+    {
+        for (var y = Math.Max(cy - 1, 0); y <= Math.Min(cy, map.Height - 1); y++)
+        {
+            for (var x = Math.Max(cx - 1, 0); x <= Math.Min(cx, map.Width - 1); x++)
+            {
+                yield return new MapPosition(x, y, level);
+            }
+        }
+    }
+
     private static IEnumerable<TerrainType> TilesAround(AdventureMap map, int level, int cx, int cy)
     {
         for (var y = Math.Max(cy - 1, 0); y <= Math.Min(cy, map.Height - 1); y++)
@@ -215,19 +332,18 @@ public static class ReliefShaper
     }
 
     /// <summary>
-    /// A separable triangle blur of radius <see cref="BlendRadius"/> over the window's values; its edges repeat the border value (exact at the
-    /// map's edges; inside the map only the window's rim is off, which <see cref="FromTerrain(AdventureMap, int, CornerArea)"/> does not read).
+    /// A separable triangle blur of <paramref name="radius"/> over a window's values (<paramref name="width"/> a row); past its edges the values
+    /// count as 0, so a blur of values and one of their weights divide into a weighted mean that is exact at the map's edges, and inside the map
+    /// off only on the window's rim, which <see cref="FromTerrain(AdventureMap, int, CornerArea, Func{MapPosition, bool}?)"/> does not read.
     /// </summary>
-    private static double[] Blur(double[] values, CornerArea window)
+    private static double[] Blur(double[] values, int width, int height, int radius)
     {
-        var width = window.Right - window.Left + 1;
-        var height = window.Bottom - window.Top + 1;
         var across = new double[values.Length];
         for (var y = 0; y < height; y++)
         {
             for (var x = 0; x < width; x++)
             {
-                across[(y * width) + x] = Kernel(i => values[(y * width) + Math.Clamp(x + i, 0, width - 1)]);
+                across[(y * width) + x] = Kernel(radius, i => x + i < 0 || x + i >= width ? 0 : values[(y * width) + x + i]);
             }
         }
 
@@ -236,25 +352,22 @@ public static class ReliefShaper
         {
             for (var x = 0; x < width; x++)
             {
-                result[(y * width) + x] = Kernel(i => across[(Math.Clamp(y + i, 0, height - 1) * width) + x]);
+                result[(y * width) + x] = Kernel(radius, i => y + i < 0 || y + i >= height ? 0 : across[((y + i) * width) + x]);
             }
         }
 
         return result;
     }
 
-    private static double Kernel(Func<int, double> at)
+    private static double Kernel(int radius, Func<int, double> at)
     {
         double sum = 0;
-        double weights = 0;
-        for (var i = -BlendRadius; i <= BlendRadius; i++)
+        for (var i = -radius; i <= radius; i++)
         {
-            var weight = BlendRadius + 1 - Math.Abs(i);
-            sum += weight * at(i);
-            weights += weight;
+            sum += (radius + 1 - Math.Abs(i)) * at(i);
         }
 
-        return sum / weights;
+        return sum;
     }
 
     /// <summary>One object's levelling: the corners made flat at <paramref name="Target"/> and the ring around them, on level <paramref name="Floor"/>.</summary>

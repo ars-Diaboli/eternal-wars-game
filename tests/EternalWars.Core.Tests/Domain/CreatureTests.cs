@@ -156,6 +156,27 @@ public class CreatureTests
     }
 
     [Fact]
+    public void Growth_MayBeAWholeNumberAndAHalf_OneMoreInTheEvenWeeks()
+    {
+        // ADR-509: 2.5 is 2 in the odd weeks of the game and 3 in the even ones; no other fraction.
+        var header = string.Join(",", CreatureTable.Columns);
+        var rows = CreatureTable.Parse($"""
+            {header}
+            x.half,Half,,4,Large,,,5,5,2,4,10,6,5,8,,,,,2.5,,,,,
+            x.whole,Whole,,1,Small,,,5,5,2,4,10,6,5,8,,,,,18,,,,,
+            """);
+        var (half, whole) = (rows[0], rows[1]);
+
+        Assert.Equal((2, true, 2.5, "2.5"), (half.WeeklyGrowth, half.HalfGrowth, half.AverageGrowth, half.GrowthText));
+        Assert.Equal((18, false, "18"), (whole.WeeklyGrowth, whole.HalfGrowth, whole.GrowthText));
+        Assert.Equal([2, 3, 2, 3], Enumerable.Range(0, 4).Select(w => half.GrowthIn(new GameDate((w * GameDate.DaysPerWeek) + 3))));
+        Assert.Equal(18, whole.GrowthIn(new GameDate(8)));
+        Assert.Equal(["2.5", "18"], CreatureTable.Parse(CreatureTable.Format(rows)).Select(c => c.GrowthText));
+        Assert.Throws<FormatException>(() => CreatureTable.Parse($"{header}\nx.bad,Bad,,4,Large,,,5,5,2,4,10,6,5,8,,,,,2.3,,,,,\n"));
+        Assert.Equal(["2.5"], CreatureCatalog.Default.BaseCreaturesOf(TownIds.Haven).Where(c => c.Tier == 4).Select(c => c.GrowthText).Distinct());
+    }
+
+    [Fact]
     public void EveryShippedCreature_HasItsOwnFightValue()
     {
         Assert.All(BuiltInCreatures.All, c => Assert.True(c.HasOwnFightValue, $"{c.Id} has no fight_value"));
@@ -232,14 +253,18 @@ public class CreatureTests
     [Fact]
     public void ShippedTable_HasNoCopyPastedStatLines()
     {
+        // An upgrade whose ability is the whole upgrade has its base's stats (ADR-507); it differs in what it can do.
         var duplicates = BuiltInCreatures.All
             .GroupBy(c => (c.Attack, c.Defense, c.MinDamage, c.MaxDamage, c.Health, c.Speed, c.Initiative, c.Shots))
-            .Where(g => g.Count() > 1)
+            .Where(g => g.Count() > 1 && !IsUpgradeByAbility(g.ToList()))
             .Select(g => string.Join(" = ", g.Select(c => c.Id)))
             .ToList();
 
         Assert.Empty(duplicates);
     }
+
+    private static bool IsUpgradeByAbility(List<CreatureDefinition> same) =>
+        same is [var a, var b] && (a.UpgradesTo == b.Id || b.UpgradesTo == a.Id) && !a.Capabilities.SequenceEqual(b.Capabilities);
 
     [Fact]
     public void Table_RoundTripsEveryBuiltInCreature()

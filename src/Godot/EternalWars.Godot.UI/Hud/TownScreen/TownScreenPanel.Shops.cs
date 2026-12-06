@@ -199,6 +199,9 @@ public partial class TownScreenPanel
             .OnHeroPresence(events, this)
             .OnTreasury(events, this);
 
+    /// <summary>The hero picked in the tavern window, kept while the window is built again (a hire, the treasury).</summary>
+    private HeroTypeId? _tavernPick;
+
     private void FillTavern(Town town, VBoxContainer body)
     {
         var state = State;
@@ -208,8 +211,9 @@ public partial class TownScreenPanel
             return;
         }
 
+        // The guild and the week's rumour on one line above the offers (ADR-481).
         var top = new HBoxContainer();
-        top.AddChild(ResourceIcons.Balance(Treasury.Gold));
+        top.AddThemeConstantOverride("separation", UiSpacing.Section);
         var closed = ThievesGuild.Closed(state);
         var guild = new Button
         {
@@ -219,24 +223,34 @@ public partial class TownScreenPanel
         }.WithIcon(UiIcon.ThievesGuild);
         guild.Pressed += () => ThievesGuildRequested?.Invoke();
         top.AddChild(guild);
-        body.AddChild(top);
-        var cards = new HFlowContainer();
-        var offers = TavernRules.Offers(state, Player, town);
-        if (offers.Count == 0)
-        {
-            cards.AddChild(new Label { Text = "Nobody is looking for work this week." });
-        }
-
-        foreach (var offer in offers)
-        {
-            cards.AddChild(TavernCard.Hero(_session, town, offer, text => _status.Text = text));
-        }
-
-        body.AddChild(cards);
         if (TavernRules.Rumour(state, Player) is { } rumour)
         {
-            body.AddChild(Note($"Rumour has it: {rumour}"));
+            var note = Note($"Rumour has it: {rumour}");
+            note.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            top.AddChild(note);
         }
+
+        body.AddChild(top);
+        var offers = TavernRules.Offers(state, Player, town);
+        body.AddChild(offers.Count == 0
+            ? new Label { Text = "Nobody is looking for work this week." }
+            : TavernCard.Offers(_session, town, offers, _tavernPick, hero => _tavernPick = hero, text => _status.Text = text, OpenTavernBook));
+    }
+
+    /// <summary>
+    /// A tavern hero's spell book (ADR-508), as the hero screen opens it, over this screen: the hero as hiring brings it, so its spells are only
+    /// read; a cast says to hire it first. Closes with Escape, its seal or a click beside it.
+    /// </summary>
+    private void OpenTavernBook(Hero hero)
+    {
+        if (_tavernBook.GetParent() is null)
+        {
+            AddChild(_tavernBook);
+            _tavernBook.CloseRequested += _tavernBook.Close;
+        }
+
+        void Refuse(string _) => _tavernBook.ShowMessage($"Hire {hero.Name} to cast its spells.");
+        _tavernBook.Show(Books.HeroSpellBook.Of(_session.State, hero, new Books.HeroBookActions(Refuse, Refuse, () => Refuse(""), _ => Refuse(""))));
     }
 
     // The marketplace -------------------------------------------------------------------------------------

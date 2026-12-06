@@ -23,3 +23,14 @@ window/size/no_focus.movie=true
 [dotnet]
 
 project/assembly_name="EternalWars.Game"
+
+[shader_globals]
+
+cloud_shadow={
+"type": "float",
+"value": 0.0
+}
+wind_strength={
+"type": "float",
+"value": 0.6
+}

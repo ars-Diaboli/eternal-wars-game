@@ -33,7 +33,8 @@ one cell, glamour, clean flawless skin, smooth doll-like face, heroic cartoon ja
 character, faded colours, washed out, low contrast, muted colours, grey cast, identical faces, same face, twins, sisters, matching
 outfits, one colour scheme for all, everyone in armour, hands, fingers, held objects, books, staves, wands, vials, lanterns, torches,
 censers, weapons in hand, half body, bust with wide shoulders, every head turned the same way, head tipped back, looking up at the
-sky, face seen from below, short-haired women, women with shaved heads
+sky, face seen from below, short-haired women, women with shaved heads, fireball, floating fire, magic particles, floating motes,
+sparks in the air, glowing orb, smoke wisps, floating objects, spell effects, flying insects, bees, flies, moths, JRPG character art, idealised pretty-boy face
 ```
 
 ## Output for every icon
@@ -48,7 +49,8 @@ sky, face seen from below, short-haired women, women with shaved heads
   ([creature-icon-prompts.md](creature-icon-prompts.md)) *(proposal)*.
 - **Telling apart**: every hero is a different person: face shape, jaw, nose, eyes, age and skin tone, then their own clothing style
   and colours (no town colour scheme); only some wear armour, and armour differs in make. One telling detail on the head or collar
-  (the last item of its cell, often their preferred creature or specialty). Women are about a third of each town's heroes, and no two
+  (the last item of its cell, often their preferred creature or specialty), always something worn or a feature of the head, never a
+  spell effect: no fireballs, sparks, particles, smoke, flying insects or floating objects. Women are about a third of each town's heroes, and no two
   of them share a face. Women wear their hair medium to long, never cropped or shaved.
 
 ## Haven
@@ -67,7 +69,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Haven
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Haven
 heroes: humans of a grim sun-worshipping theocracy, soldiers, nobles, priests and commoners of many origins and skin tones, each
 dressed in their own way; a small sun emblem somewhere on each, a pin, an earring or a stitched mark. 4 separate icons arranged in a
 grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and
@@ -105,7 +108,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Haven
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Haven
 heroes: humans of a grim sun-worshipping theocracy, soldiers, nobles, priests and commoners of many origins and skin tones, each
 dressed in their own way; a small sun emblem somewhere on each, a pin, an earring or a stitched mark. 4 separate icons arranged in a
 grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and
@@ -143,19 +147,20 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Haven
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Haven
 heroes: humans of a grim sun-worshipping theocracy, soldiers, nobles, priests and commoners of many origins and skin tones, each
 dressed in their own way; a small sun emblem somewhere on each, a pin, an earring or a stitched mark. 4 separate icons arranged in a
 grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and
 with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers.
 Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1 Ansel Wren, in three-quarter view facing
 right: a thin pale young priest with a narrow pointed chin, large earnest hazel eyes and jug ears, mousy brown hair cut in a tonsure,
-an off-white and gold stole over a plain black cassock, a small sun pendant glowing at the throat; 2 Ivo Varro, in three-quarter view
+an off-white and gold stole over a plain black cassock, a small gold sun pendant at the throat; 2 Ivo Varro, in three-quarter view
 facing right, the chin lifted only a little, eyes just above level, the whole face clearly seen: a soft-faced middle-aged man with a
 round double chin, a small upturned nose and calm dark eyes lit faintly gold, light brown skin, thinning black hair oiled back, a
 plum-coloured scholar's gown with a white ruff; 3 Matthias Crane, looking straight at the viewer: an old bald priest with a craggy
-face, a bulbous nose, pale watery eyes and a long white beard, liver-spotted skin, a coarse grey hermit's cowl, a faint golden glow on
-the brow; 4 Rowena Pell, turned slightly to the left: a lean woman in her late twenties with a long narrow face, a high forehead, a
+face, a bulbous nose, pale watery eyes and a long white beard, liver-spotted skin, a coarse grey hermit's cowl, a small gold sun mark painted
+on the brow; 4 Rowena Pell, turned slightly to the left: a lean woman in her late twenties with a long narrow face, a high forehead, a
 long straight nose, thin lips and clear grey eyes, fair northern European skin, long dark brown hair in a loose braid with a few
 strands falling free, a soot smudge and a yellow sulfur stain on one cheekbone, a scorched leather apron collar over a rust-red linen
 shirt
@@ -182,7 +187,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Haven
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Haven
 heroes: humans of a grim sun-worshipping theocracy, soldiers, nobles, priests and commoners of many origins and skin tones, each
 dressed in their own way; a small sun emblem somewhere on each, a pin, an earring or a stitched mark. 4 separate icons arranged in a
 grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and
@@ -220,7 +226,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Haven
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Haven
 heroes: humans of a grim sun-worshipping theocracy, soldiers, nobles, priests and commoners of many origins and skin tones, each
 dressed in their own way; a small sun emblem somewhere on each, a pin, an earring or a stitched mark. 4 separate icons arranged in a
 grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and
@@ -261,7 +268,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Sylvan
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Sylvan
 heroes: elves of a dying forest, long pointed ears, each a distinct person of their own age, build and colouring, dressed in their own
 way; long narrow or oval faces, never wide or broad; the men beardless and clean-shaven, no beard, moustache or stubble; some with
 slightly East Asian features; leaf motifs only in jewellery or embroidery. 4 separate icons arranged in a grid of 2 columns and 2
@@ -269,7 +277,7 @@ rows, each alone in its own equal square cell, centred with about 10 % empty mar
 nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG
 with alpha. The icons, top row left to right, then bottom row: 1 Thalion, in three-quarter view facing left: a male elf in his prime
 with a long narrow face, high sharp cheekbones, a thin straight nose and silver-grey eyes, pale ivory skin, long straight silver hair,
-a leaf-shaped steel gorget over dark green leather, a tiny glowing pixie at his ear; 2 Faelar, in three-quarter view facing right,
+a leaf-shaped steel gorget over dark green leather, nothing on or beside the ears; 2 Faelar, in three-quarter view facing right,
 eyes on the viewer: a sturdy male elf with a lean long face, a straight nose bent from an old break, a clean-shaven pointed chin and
 amber eyes, ruddy tanned skin, tangled auburn curls to the jaw, a brown fur-trimmed hunting jerkin, a small curled satyr horn on a
 cord at the throat; 3 Aerendil, in three-quarter view facing left, the chin lifted only a little, eyes just above level, the whole
@@ -301,7 +309,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Sylvan
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Sylvan
 heroes: elves of a dying forest, long pointed ears, each a distinct person of their own age, build and colouring, dressed in their own
 way; long narrow or oval faces, never wide or broad; the men beardless and clean-shaven, no beard, moustache or stubble; some with
 slightly East Asian features; leaf motifs only in jewellery or embroidery. 4 separate icons arranged in a grid of 2 columns and 2
@@ -341,7 +350,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Sylvan
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Sylvan
 heroes: elves of a dying forest, long pointed ears, each a distinct person of their own age, build and colouring, dressed in their own
 way; long narrow or oval faces, never wide or broad; the men beardless and clean-shaven, no beard, moustache or stubble; some with
 slightly East Asian features; leaf motifs only in jewellery or embroidery. 4 separate icons arranged in a grid of 2 columns and 2
@@ -351,8 +361,8 @@ with alpha. The icons, top row left to right, then bottom row: 1 Elowen, in thre
 little, eyes just above level, the whole face clearly seen: a young female elf with a small heart-shaped face, large round green eyes
 and a pointed chin, milk-pale freckled skin, long wild red hair, a plain undyed linen dress with green embroidery at the neck, a faint
 green glow in the eyes; 2 Taeral, facing the viewer, the head tilted slightly: a dreamy male elf with a long oval face, drooping
-eyelids, soft full lips and pale blue eyes, light skin, ash-blond hair to the shoulders, a mist-grey hooded robe, faint green motes
-drifting around him; 3 Eredan, turned slightly to the left: a gaunt male elf with an ascetic hollow-cheeked face, a long thin nose and
+eyelids, soft full lips and pale blue eyes, light skin, ash-blond hair to the shoulders, a mist-grey hooded robe, a brooch of green
+river-glass at the throat; 3 Eredan, turned slightly to the left: a gaunt male elf with an ascetic hollow-cheeked face, a long thin nose and
 green-gold eyes, sallow olive skin, a shaved head with a leaf tattoo on the scalp, a plain dark brown wrap over one shoulder; 4
 Faenor, in three-quarter view facing right: a weather-beaten male elf traveller with a craggy face for an elf, a crooked broken nose,
 a clean-shaven jaw and laughing blue eyes, fair skin reddened a little by the wind, wind-tangled light brown hair, a travel-worn
@@ -380,7 +390,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Sylvan
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Sylvan
 heroes: elves of a dying forest, long pointed ears, each a distinct person of their own age, build and colouring, dressed in their own
 way; long narrow or oval faces, never wide or broad; the men beardless and clean-shaven, no beard, moustache or stubble; some with
 slightly East Asian features; leaf motifs only in jewellery or embroidery. 4 separate icons arranged in a grid of 2 columns and 2
@@ -388,8 +399,8 @@ rows, each alone in its own equal square cell, centred with about 10 % empty mar
 nothing crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG
 with alpha. The icons, top row left to right, then bottom row: 1 Ithiel, looking straight at the viewer: a sharp-featured male elf
 with a narrow fox-like face and slightly East Asian features, narrow yellow-green eyes with a single eyelid, high flat cheekbones and
-thin lips, pale golden skin, straight black hair cropped short, a dark ochre coat, an amber amulet holding a trapped insect, tiny
-insects drifting around him; 2 Sariel, in three-quarter view facing left: a serene female elf with a long swan-like neck, a narrow
+thin lips, pale golden skin, straight black hair cropped short, a dark ochre coat, an amber amulet holding a trapped insect, nothing
+flying around him; 2 Sariel, in three-quarter view facing left: a serene female elf with a long swan-like neck, a narrow
 face, a long straight nose and pale silver eyes, porcelain skin, white-blonde hair in a crown of braids, a mantle of white pegasus
 feathers over white robes; 3 Calen, in three-quarter view facing right: a middle-aged male elf with a long narrow face, a heavy brow,
 a long straight nose and deep-set hazel eyes, fair weathered skin with patches of bark-like skin on one cheek, clean-shaven,
@@ -419,7 +430,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Sylvan
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Sylvan
 heroes: elves of a dying forest, long pointed ears, each a distinct person of their own age, build and colouring, dressed in their own
 way; long narrow or oval faces, never wide or broad; the men beardless and clean-shaven, no beard, moustache or stubble, except the
 ancient Orrindel's long beard; some with slightly East Asian features; leaf motifs only in jewellery or embroidery. 4 separate icons
@@ -433,9 +445,11 @@ clean-shaven jaw and fierce green eyes, pale skin with white scar lines, long wi
 over bare shoulders; 3 Siannon, in three-quarter view facing left, the chin lifted only a little, eyes just above level, the whole
 face clearly seen: a young female elf with a narrow freckled face, a long straight nose, a wide mouth and quick brown eyes, light tan
 skin, a faint scar on one cheek, long tousled chestnut hair in a high tail, a hooded tunic of tawny suede; 4 Orrindel, facing the
-viewer, the head tilted slightly: a very old male elf with a gnarled long face, bushy white brows, a long hooked nose and tiny bright
-green eyes, weathered brown skin, long white hair, a long white beard with one braid threaded with beads (the one bearded Sylvan), a
-patched brown hooded cloak
+viewer, the head tilted slightly, looking out from under the brows: a very old male elf with a long gnarled face furrowed with deep
+wrinkles, bushy white brows, a long hooked nose with a heavy tip, a stern down-turned mouth and small bright green eyes, weathered
+ruddy brown skin, long pointed ears through the hair, long white hair falling from under the hood, a long white beard to the chest
+with one braid threaded with wooden and green stone beads (the one bearded Sylvan), the hood of a worn brown cloak drawn over the
+head, patched with stitched squares of leather, a small gold leaf embroidered at the chest
 ```
 
 | # | File |
@@ -461,7 +475,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Academy
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Academy
 heroes: the people of the frozen mage-cities, each as their cell says: humans with northern and southern faces, short broad dwarves
 (the men bearded), djinn (air spirits, only half human: ageless and always young, smooth faintly glowing blue-toned skin, glowing eyes
 without whites, small pointed ears, never any beard, moustache or stubble, shown from the chest up) a naga (a serpent-woman with a
@@ -502,7 +517,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Academy
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Academy
 heroes: the people of the frozen mage-cities, each as their cell says: humans with northern and southern faces, short broad dwarves
 (the men bearded), djinn (air spirits, only half human: ageless and always young, smooth faintly glowing blue-toned skin, glowing eyes
 without whites, small pointed ears, never any beard, moustache or stubble, shown from the chest up) a naga (a serpent-woman with a
@@ -543,7 +559,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Academy
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Academy
 heroes: the people of the frozen mage-cities, each as their cell says: humans with northern and southern faces, short broad dwarves
 (the men bearded), djinn (air spirits, only half human: ageless and always young, smooth faintly glowing blue-toned skin, glowing eyes
 without whites, small pointed ears, never any beard, moustache or stubble, shown from the chest up) a naga (a serpent-woman with a
@@ -583,7 +600,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Academy
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Academy
 heroes: the people of the frozen mage-cities, each as their cell says: humans with northern and southern faces, short broad dwarves
 (the men bearded), djinn (air spirits, only half human: ageless and always young, smooth faintly glowing blue-toned skin, glowing eyes
 without whites, small pointed ears, never any beard, moustache or stubble, shown from the chest up) a naga (a serpent-woman with a
@@ -591,9 +609,11 @@ still, emotionless face, bone-white skin and fine scales) and a forged golem; ea
 pale ice-blue rune light as accents, no green and no teal. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in
 its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into
 another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons,
-top row left to right, then bottom row: 1 Qadir, in three-quarter view facing left: a young ageless male djinn with a lean hatchet
-face, sharp cheekbones, a long straight nose and glowing frost-white eyes, smooth faintly glowing pale icy-blue skin rimed with frost,
-beardless, white hair swept back like blown snow, a white fur mantle, a shard of ice floating beside the face; 2 Sesha, in
+top row left to right, then bottom row: 1 Qadir, in three-quarter view facing left, the chin level: a male djinn, ageless but severe and
+hard rather than pretty, with a long narrow face, a strong hooked nose, heavy straight brows, a hard thin mouth and deep-set eyes
+with a dull pale-ice glow, matte pale icy-blue skin with a dusting of hoarfrost on the brows, beardless, white hair cut close to the
+skull, a tightly wound indigo wool turban, a heavy grey wool coat with a plain collar of white fox fur, a clasp of ice-blue crystal
+at the collar; 2 Sesha, in
 three-quarter view facing right: a naga, a serpent-woman of the Academy's guard, ageless, with a long perfectly still face that shows
 no feeling at all, high smooth cheekbones, a small straight nose and a thin unmoving mouth, unblinking pale gold eyes with slit
 pupils, super pale bone-white skin with fine white scales at the temples and down the throat, long straight black hair bound high with
@@ -626,7 +646,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Academy
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Academy
 heroes: the people of the frozen mage-cities, each as their cell says: humans with northern and southern faces, short broad dwarves
 (the men bearded), djinn (air spirits, only half human: ageless and always young, smooth faintly glowing blue-toned skin, glowing eyes
 without whites, small pointed ears, never any beard, moustache or stubble, shown from the chest up) a naga (a serpent-woman with a
@@ -669,7 +690,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art.
 Necropolis heroes: the dead and the few living who serve them, each as their cell says: living human necromancers, vampires (ageless,
 handsome and cruel, bloodless white skin, red or pale gold eyes, small fangs), liches (bare skulls with cold fire in the sockets,
 crowns and rotting finery, no flesh, no skin, shown from the chest up), a ghost and a wraith (translucent, faintly glowing, fading at
@@ -710,7 +732,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art.
 Necropolis heroes: the dead and the few living who serve them, each as their cell says: living human necromancers, vampires (ageless,
 handsome and cruel, bloodless white skin, red or pale gold eyes, small fangs), liches (bare skulls with cold fire in the sockets,
 crowns and rotting finery, no flesh, no skin, shown from the chest up), a ghost and a wraith (translucent, faintly glowing, fading at
@@ -750,7 +773,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art.
 Necropolis heroes: the dead and the few living who serve them, each as their cell says: living human necromancers, vampires (ageless,
 handsome and cruel, bloodless white skin, red or pale gold eyes, small fangs), liches (bare skulls with cold fire in the sockets,
 crowns and rotting finery, no flesh, no skin, shown from the chest up), a ghost and a wraith (translucent, faintly glowing, fading at
@@ -760,9 +784,10 @@ centred with about 10 % empty margin, all at the same scale and with the same li
 no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to right, then
 bottom row: 1 Necrys, in three-quarter view facing left: a living human necromancer in his fifties with a sunken narrow face, a long
 hooked nose and deep-set dark eyes with a faint green light in them, waxy sallow skin, a short grey beard, a black wool hood; 2
-Sepulka, in three-quarter view facing right, eyes on the viewer: a living human grave-witch, an old woman with a wide wrinkled
-toad-like face, a flat nose, a toothless grin and tiny black eyes, earthy brown skin, wild grey hair, grave dirt on the face, a
-necklace of finger bones over a patched brown shawl; 3 Vorlath, in three-quarter view facing left, the chin lifted only a little, eyes
+Sepulka, in three-quarter view facing right, the chin level, eyes on the viewer: a living human grave-witch, an old woman with a
+long gaunt hollow-cheeked face, a sharp hooked nose, thin bloodless lips pressed into a hard line and deep-set piercing pale grey
+eyes under heavy brows, a cold knowing stare, never smiling and never kindly, sallow grey-tinged skin with grave dirt in the
+wrinkles, long matted iron-grey hair under a ragged black hood, a necklace of finger bones over a scarf of torn grave-shroud linen; 3 Vorlath, in three-quarter view facing left, the chin lifted only a little, eyes
 just above level, the whole face clearly seen: a lich, a narrow pointed skull of grey bone with a missing lower jaw, sickly violet
 fire in the eye sockets, a high-collared dark violet coat gone to rags, a twisted iron charm at the throat; 4 Ysmera, facing the
 viewer, the head tilted slightly: a young vampire woman with a long oval face, a delicate nose, large silvery eyes and silver tears of
@@ -791,7 +816,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art.
 Necropolis heroes: the dead and the few living who serve them, each as their cell says: living human necromancers, vampires (ageless,
 handsome and cruel, bloodless white skin, red or pale gold eyes, small fangs), liches (bare skulls with cold fire in the sockets,
 crowns and rotting finery, no flesh, no skin, shown from the chest up), a ghost and a wraith (translucent, faintly glowing, fading at
@@ -803,9 +829,11 @@ bottom row: 1 Kael Duskmire, in three-quarter view facing right: a vampire noble
 dark hair, a thin smile showing fangs and pale gold eyes, marble-white skin, a crimson silk cravat and a black velvet collar; 2 Lethe,
 in three-quarter view facing right, the chin lifted only a little, eyes just above level, the whole face clearly seen: a translucent
 ghostly woman with a soft round young face, wide sad eyes and parted lips, glowing blue-white skin, long hair floating as if under
-water, a drowned girl's lace collar; 3 Ozmund, looking straight at the viewer: a plague corpse, a bloated dead man with a fat round
-face, sagging grey jowls, a rotting pocked nose and clouded bloodshot eyes, greenish blotched skin, a few strands of hair, stained
-mustard-yellow plague robes, a black rat on his shoulder; 4 Thessaly, turned slightly to the left: a lich, a narrow elegant skull with
+water, a drowned girl's lace collar; 3 Ozmund, looking straight at the viewer, the head upright and the chin level, the eyes wide open
+and fixed on the viewer, never tipped back or drowsing: a plague corpse, a heavy-set dead plague-priest with a broad fleshy face,
+sagging grey-green jowls, a thin cruel mouth pressed shut, a sunken rotted nose and cold clouded yellow eyes full of malice, waxy
+grey-green skin blotched with dark sores, a few lank grey strands of hair, a hood of stained mustard-yellow plague-cloth drawn over
+the head, a heavy collar of tarnished brass plague bells with a small rat skull at the throat; 4 Thessaly, turned slightly to the left: a lich, a narrow elegant skull with
 jewels set in the cheekbones, violet fire in the sockets, a tall jagged crown of tarnished silver, a glowing green phylactery on a
 chain at the throat
 ```
@@ -831,7 +859,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art.
 Necropolis heroes: the dead and the few living who serve them, each as their cell says: living human necromancers, vampires (ageless,
 handsome and cruel, bloodless white skin, red or pale gold eyes, small fangs), liches (bare skulls with cold fire in the sockets,
 crowns and rotting finery, no flesh, no skin, shown from the chest up), a ghost and a wraith (translucent, faintly glowing, fading at
@@ -874,7 +903,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Inferno
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Inferno
 heroes: demon lords and the demon-born, horns of every shape, skin from ash-grey and slag-black to deep red and bronze, glowing ember
 seams on some, each dressed in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal
 square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another cell.
@@ -883,8 +913,10 @@ to right, then bottom row: 1 Azgaroth, looking straight at the viewer: a horned 
 black horns, a heavy brow and ember-orange eyes, scarred black skin with glowing seams, a high collar of blackened bronze, a small imp
 perched by his ear; 2 Brakka, in three-quarter view facing left: a brutish demon with a wide ape-like face, a jutting tusked jaw,
 heavy curled ram horns and small red eyes, brick-red hide, slag-plate armour at the neck; 3 Vorhaz, in three-quarter view facing
-right: a lean demon with a narrow jackal face, swept-back thin horns, yellow eyes and smoke curling from the mouth, ash-grey skin, the
-edge of a hound-skull pauldron; 4 Skarn, in three-quarter view facing right, the chin lifted only a little, eyes just above level, the
+right, the head held low and level, narrowed eyes fixed on the viewer: a lean demon huntsman with a long narrow jackal-like face, a
+lean muzzle and ears laid flat back, two short swept-back black horns, burning yellow eyes, the lips drawn back a little over long
+fangs, short bristly ash-grey hide (not brown) with an old pale scar across the muzzle, a hunter's hood of scorched black leather,
+a cord of hell-hound teeth at the throat, no pauldron and no armour on the shoulders; 4 Skarn, in three-quarter view facing right, the chin lifted only a little, eyes just above level, the
 whole face clearly seen: a demon with a gaunt hollow face, no nose, a lipless grin of needle teeth and white eyes, sickly bronze skin
 pierced by iron nails, two hooked horns pointing forward
 ```
@@ -910,7 +942,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Inferno
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Inferno
 heroes: demon lords and the demon-born, horns of every shape, skin from ash-grey and slag-black to deep red and bronze, glowing ember
 seams on some, each dressed in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal
 square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another cell.
@@ -946,17 +979,19 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Inferno
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Inferno
 heroes: demon lords and the demon-born, horns of every shape, skin from ash-grey and slag-black to deep red and bronze, glowing ember
 seams on some, each dressed in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal
 square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another cell.
 No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left
-to right, then bottom row: 1 Belzra, in three-quarter view facing right, eyes on the viewer: a female demon with a round impish face,
-short goat horns, a wide grin and bright orange eyes, sooty grey skin, a wild mane of black hair, a ball of fire floating beside the
-cheek; 2 Nyxoth, in three-quarter view facing right, the chin lifted only a little, eyes just above level, the whole face clearly
+to right, then bottom row: 1 Belzra, in three-quarter view facing right, the chin level, eyes on the viewer: a female demon in her
+thirties with a heart-shaped face, high cheekbones, a sharp chin and a crooked closed-lip smirk, narrowed bright orange eyes, ash-grey
+skin dusted with soot, never pink, short ridged black goat horns, long wild black hair singed at the ends, a high collar of scorched
+red leather with a small brass imp-head clasp; 2 Nyxoth, in three-quarter view facing right, the chin lifted only a little, eyes just above level, the whole face clearly
 seen: a demon with a smooth eyeless face of glassy black skin cracked with glowing ember-red runes, two long backswept horns, a high
 collar of dark iron; 3 Ashmedai, looking straight at the viewer: a tall regal demon with a long elegant face, a straight nose, cold
-amused violet eyes and a crown of flame between ridged horns, smooth bronze skin, a black silk collar; 4 Lilivex, turned slightly to
+amused violet eyes and a crown of blackened iron spikes between ridged horns, smooth bronze skin, a black silk collar; 4 Lilivex, turned slightly to
 the left: a female demon with a narrow sly face, a pointed chin, a sly smile and heavy-lidded green-gold eyes, dusky purple skin,
 small curled horns, long dark hair, a mask of iron nails pushed aside onto the forehead
 ```
@@ -982,7 +1017,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Inferno
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Inferno
 heroes: demon lords and the demon-born, horns of every shape, skin from ash-grey and slag-black to deep red and bronze, glowing ember
 seams on some, each dressed in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal
 square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another cell.
@@ -990,9 +1026,9 @@ No grid lines, no borders, no frames, no text, no labels, no numbers. Transparen
 to right, then bottom row: 1 Pyrrhon, in three-quarter view facing left, the chin lifted only a little, eyes just above level, the
 whole face clearly seen: a demon with a long gaunt face, eyes of fire, a fanged mouth and three short horns on the brow, cracked
 charcoal skin, a screaming pale mask hung at the chest; 2 Veshra, facing the viewer, the head tilted slightly: a female demon with a
-long horse-like face, a mane of fire, large dark eyes and flared nostrils, smoky grey skin, a horse skull as a shoulder guard; 3
-Orzhul, turned slightly to the left: an old demon with a wrinkled long face, drooping horns, squinting ember eyes and a long beard of
-flame, cracked grey-brown skin; 4 Sythra, in three-quarter view facing right, eyes on the viewer: a female demon with a broad strong
+long horse-like face, a mane of coarse charred-black hair, large dark eyes and flared nostrils, smoky grey skin, a horse skull as a shoulder guard; 3
+Orzhul, turned slightly to the left: an old demon with a wrinkled long face, drooping horns, squinting ember eyes and a long ash-grey beard
+singed at the tips, cracked grey-brown skin; 4 Sythra, in three-quarter view facing right, eyes on the viewer: a female demon with a broad strong
 face, a wide mouth, a hooked nose and gold eyes, dark bronze skin, curving gold-tipped horns, long black hair, gold coins melted into
 her collar
 ```
@@ -1018,7 +1054,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Inferno
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Inferno
 heroes: demon lords and the demon-born, horns of every shape, skin from ash-grey and slag-black to deep red and bronze, glowing ember
 seams on some, each dressed in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal
 square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another cell.
@@ -1026,11 +1063,11 @@ No grid lines, no borders, no frames, no text, no labels, no numbers. Transparen
 to right, then bottom row: 1 Vazgoroth, looking straight at the viewer: a colossal ancient demon with a broad flat face, four huge
 horns, a cleft chin and molten gold eyes, obsidian-black skin webbed with white-hot cracks, a crown of iron spikes; 2 Ishara, in
 three-quarter view facing left: a human woman in her forties with a long proud face, a strong nose, dark kohl-lined eyes and full
-lips, deep brown skin with a glowing brand on the brow, tiny horns budding at the temples, a crimson silk headwrap; 3 Grizhak, in
+lips, deep brown skin with a glowing brand on the brow, no horns at all, a plain human head, a crimson silk headwrap; 3 Grizhak, in
 three-quarter view facing right: a squat demon with a broad pug face, a split upper lip, broken horn stumps and small mean orange
 eyes, rusty brown hide covered in bite scars, a spiked leather collar; 4 Zethrax, in three-quarter view facing right, the chin lifted
 only a little, eyes just above level, the whole face clearly seen: a thin bookish demon with a long narrow face, small round
-spectacles of smoked glass, a thin moustache of smoke and amber eyes, pale ash-grey skin, a pair of thin spiral horns, a high-buttoned
+spectacles of smoked glass, a thin waxed black moustache and amber eyes, pale ash-grey skin, a pair of thin spiral horns, a high-buttoned
 black coat
 ```
 
@@ -1057,7 +1094,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
 heroes: the peoples of the deep, each as their cell says: dark elves (long pointed ears, skin from ash-grey to slate-blue and
 charcoal, hair from white to silver), minotaurs (huge bull-headed men, always bulls and never cows, with real bull's heads, muzzles,
 horns and short hide, nothing human in the face, shown from the chest up), troglodytes (pale hairless cave-folk, half human and not
@@ -1101,7 +1139,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
 heroes: the peoples of the deep, each as their cell says: dark elves (long pointed ears, skin from ash-grey to slate-blue and
 charcoal, hair from white to silver), minotaurs (huge bull-headed men, always bulls and never cows, with real bull's heads, muzzles,
 horns and short hide, nothing human in the face, shown from the chest up), troglodytes (pale hairless cave-folk, half human and not
@@ -1143,7 +1182,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
 heroes: the peoples of the deep, each as their cell says: dark elves (long pointed ears, skin from ash-grey to slate-blue and
 charcoal, hair from white to silver), minotaurs (huge bull-headed men, always bulls and never cows, with real bull's heads, muzzles,
 horns and short hide, nothing human in the face, shown from the chest up), troglodytes (pale hairless cave-folk, half human and not
@@ -1191,7 +1231,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
 heroes: the peoples of the deep, each as their cell says: dark elves (long pointed ears, skin from ash-grey to slate-blue and
 charcoal, hair from white to silver), minotaurs (huge bull-headed men, always bulls and never cows, with real bull's heads, muzzles,
 horns and short hide, nothing human in the face, shown from the chest up), troglodytes (pale hairless cave-folk, half human and not
@@ -1205,8 +1246,8 @@ top row left to right, then bottom row: 1 Dryel, looking straight at the viewer:
 grief-worn face, drooping dark eyes shedding violet tears and a thin black beard, pale sickly skin, lank black hair, a black mourning
 collar; 2 Vhaeris, in three-quarter view facing left: a female dark-elf high priestess with a long narrow face, a sharp chin and cold
 white eyes, slate-black skin, long white hair under a tall silver headdress like spider legs; 3 Phyrra, in three-quarter view facing
-right, eyes on the viewer: a young female dark elf with a wild angular face, a wide grin and crackling bright violet eyes, light ash
-skin, long white hair lifting in the air, black lightning crackling about her head; 4 Ilphar, in three-quarter view facing right, the
+right, eyes on the viewer: a young female dark elf with a wild angular face, a wide grin and bright violet eyes, light ash
+skin, long white hair lifting in the air, a jagged black lightning mark tattooed across one cheek; 4 Ilphar, in three-quarter view facing right, the
 chin lifted only a little, eyes just above level, the whole face clearly seen: an old troglodyte with a broad blunt face, deep
 wrinkles across the smooth eyeless face, a heavy sagging brow, slit nostrils, mottled grey skin with liver spots, large torn bat-like
 ears, a bald scarred skull, an amulet of many small glass eyes
@@ -1233,7 +1274,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Dungeon
 heroes: the peoples of the deep, each as their cell says: dark elves (long pointed ears, skin from ash-grey to slate-blue and
 charcoal, hair from white to silver), minotaurs (huge bull-headed men, always bulls and never cows, with real bull's heads, muzzles,
 horns and short hide, nothing human in the face, shown from the chest up), troglodytes (pale hairless cave-folk, half human and not
@@ -1277,7 +1319,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art.
 Stronghold heroes: the clans of the wastes, each as their cell says: orcs (tusks, skin from grey-green and olive to brown and ash),
 goblins (small, big-eared, yellow-green), ogres (huge brutish faces, short tusks), a grey cyclops (a single large eye in the middle of
 the forehead), centaurs (a human face and chest, shown from the chest up, the horse body out of the picture), a harpy (a woman's face,
@@ -1319,7 +1362,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art.
 Stronghold heroes: the clans of the wastes, each as their cell says: orcs (tusks, skin from grey-green and olive to brown and ash),
 goblins (small, big-eared, yellow-green), ogres (huge brutish faces, short tusks), a grey cyclops (a single large eye in the middle of
 the forehead), centaurs (a human face and chest, shown from the chest up, the horse body out of the picture), a harpy (a woman's face,
@@ -1359,7 +1403,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art.
 Stronghold heroes: the clans of the wastes, each as their cell says: orcs (tusks, skin from grey-green and olive to brown and ash),
 goblins (small, big-eared, yellow-green), ogres (huge brutish faces, short tusks), a grey cyclops (a single large eye in the middle of
 the forehead), centaurs (a human face and chest, shown from the chest up, the horse body out of the picture), a harpy (a woman's face,
@@ -1372,7 +1417,7 @@ old male human shaman with a wizened narrow face, a beak-like nose and milky eye
 and a thin white beard, bone charms in the ears; 2 Zhakar, in three-quarter view facing left: a male orc shaman with a wide snarling
 face, a mouth open in a war cry, short tusks and wild red eyes, olive-brown skin, black war-paint stripes, a feathered cloak collar; 3
 Mograth, in three-quarter view facing right: an orc shaman with a long sorrowful face, drooping tusks and deep-set black eyes, grey
-skin, a red-ochre painted face, a hood of smoked hide, a thread of smoke curling past; 4 Yazna, in three-quarter view facing right,
+skin, a red-ochre painted face, a hood of smoked hide, a string of charred bone beads at the throat; 4 Yazna, in three-quarter view facing right,
 the chin lifted only a little, eyes just above level, the whole face clearly seen: a female centaur, shown from the chest up: a broad
 round human face with freckles and warm brown eyes, no tusks, sandy brown skin, long beaded braids, a horse-skull mask pushed up on
 the head
@@ -1399,7 +1444,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art.
 Stronghold heroes: the clans of the wastes, each as their cell says: orcs (tusks, skin from grey-green and olive to brown and ash),
 goblins (small, big-eared, yellow-green), ogres (huge brutish faces, short tusks), a grey cyclops (a single large eye in the middle of
 the forehead), centaurs (a human face and chest, shown from the chest up, the horse body out of the picture), a harpy (a woman's face,
@@ -1438,7 +1484,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art.
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art.
 Stronghold heroes: the clans of the wastes, each as their cell says: orcs (tusks, skin from grey-green and olive to brown and ash),
 goblins (small, big-eared, yellow-green), ogres (huge brutish faces, short tusks), a grey cyclops (a single large eye in the middle of
 the forehead), centaurs (a human face and chest, shown from the chest up, the horse body out of the picture), a harpy (a woman's face,
@@ -1474,30 +1521,37 @@ Game hero portrait sheet in a realistic painterly dark-fantasy style, like an oi
 of one character's face, cropped from the top of the head to the collarbones, the face filling most of the cell, the shoulders only at
 the bottom edge; each head turned its own way as its cell says, so no two on a sheet share a pose. Realistic facial anatomy and
 proportions, natural eyes, skin with pores, scars, stubble, wrinkles and weather; worn real materials with fine texture. Strong
-directional light from the top left with crisp highlights and a faint cool rim light, deep rich shadows and high contrast, a full
-range of values from near-black to bright highlights, rich deep natural colours, vivid but never garish, never faded or washed out;
-the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
-brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
-only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Swamp
-Bestiary heroes: lizardfolk and beast-cult leaders of the drowned lowlands, each with its own head shape, scale or feather pattern and
-colours, shells, reeds, bone and feathers worn in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each
-alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing
-crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with
-alpha. The icons, top row left to right, then bottom row: 1 Ssarkh, in three-quarter view facing left, the chin lifted only a little,
-eyes just above level, the whole face clearly seen: a lizardfolk warrior with a long narrow snout, a row of small spines over the brow
-and amber eyes, bright green scales with black bands, the rim of a giant-shell pauldron; 2 Kethra, facing the viewer, the head tilted
-slightly: a female lizardfolk with a short blunt snout, a frilled neck and golden eyes, sandy tan scales with yellow sulfur crust on
-the markings; 3 Mudjaw, turned slightly to the left: a crocodile-headed brute with a huge long jaw full of teeth and tiny eyes, dark
-olive armoured scutes caked in drying grey mud; 4 Vessk, in three-quarter view facing right, eyes on the viewer: a lean lizardfolk
-with a slim pointed head, a crest of thin quills and red eyes, glossy black-and-crimson scales, mantis claws hung as trophies at the
-collar
+directional light from the top left with crisp highlights and a faint cool rim light, deep rich shadows and high contrast, a full range
+of values from near-black to bright highlights, rich deep natural colours, vivid but never garish, never faded or washed out; the
+figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes, brows,
+mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour only where
+the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no books,
+staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks,
+embers, motes, insects or birds in the air, no glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI
+render, no pixel art. Swamp Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
+masculine like a big old male monitor lizard, tegu or iguana: a thick muscular neck, heavy jowls, a hard brow ridge, rough knobbly
+scales, small hard eyes and a flat unsmiling mouth, never slender, sleek, pretty or wide-eyed; a lizard and never a dragon: no dragon
+horns, no wings, no dragon frills; each with its own head shape, scale pattern and colours, spines, scutes or crest; and the marsh-born
+humans, the elf and the minotaur who ride with them, weathered and hard; shells, reeds, bone, hide and scales worn in their own way; no
+frog, turtle, crocodile, bird, cat or insect heads. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own
+equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another
+cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row
+left to right, then bottom row: 1 Ssarkh, in three-quarter view facing left, the head level, eyes on the viewer: a big male lizardfolk
+warrior with a heavy blunt monitor-lizard head, thick bulging jowls, a hard bony brow ridge with a row of short spines over it and
+small hard amber eyes, a thick muscular neck, rough knobbly bright green scales with black bands, an old scar across the snout, the rim
+of a giant-shell pauldron; 2 Kerrath, facing the viewer, the head tilted slightly: a human sulfur-digger in his forties with a broad
+weathered face, a broken nose, a short black beard streaked with grey and dark eyes, tanned skin with yellow sulfur dust in its
+creases, a gorget cut from a kappa's shell; 3 Mudjaw, turned slightly to the left: a huge bald man with a heavy square jaw, a flattened
+nose and small deep-set grey eyes, pale skin caked in drying grey mud, a studded leather collar strung with jungle-horror fangs; 4
+Vessk, in three-quarter view facing right, eyes on the viewer: a lean, hard male lizardfolk warrior with a long narrow tegu-like head,
+heavy jaw muscles bulging behind the mouth, a short stiff crest of thick quills, small narrowed red eyes under a jutting brow, coarse
+black-and-crimson scales crossed with scars, mantis claws hung as trophies at the collar
 ```
 
 | # | File |
 |---|---|
 | W1 | `icon_hero_swamp-bestiary.ssarkh` |
-| W2 | `icon_hero_swamp-bestiary.kethra` |
+| W2 | `icon_hero_swamp-bestiary.kerrath` |
 | W3 | `icon_hero_swamp-bestiary.mudjaw` |
 | W4 | `icon_hero_swamp-bestiary.vessk` |
 
@@ -1510,23 +1564,30 @@ Game hero portrait sheet in a realistic painterly dark-fantasy style, like an oi
 of one character's face, cropped from the top of the head to the collarbones, the face filling most of the cell, the shoulders only at
 the bottom edge; each head turned its own way as its cell says, so no two on a sheet share a pose. Realistic facial anatomy and
 proportions, natural eyes, skin with pores, scars, stubble, wrinkles and weather; worn real materials with fine texture. Strong
-directional light from the top left with crisp highlights and a faint cool rim light, deep rich shadows and high contrast, a full
-range of values from near-black to bright highlights, rich deep natural colours, vivid but never garish, never faded or washed out;
-the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
-brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
-only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Swamp
-Bestiary heroes: lizardfolk and beast-cult leaders of the drowned lowlands, each with its own head shape, scale or feather pattern and
-colours, shells, reeds, bone and feathers worn in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each
-alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing
-crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with
-alpha. The icons, top row left to right, then bottom row: 1 Brakkis, looking straight at the viewer: a stocky lizardfolk with a broad
-flat toad-like head, heavy-lidded eyes and warty brown scales, a helm made from a basilisk's spiny crest; 2 Ylsa, in three-quarter
-view facing left: a female beast-folk with a flat owl-like face ringed with tawny feathers, a small hooked beak-nose and huge golden
-eyes, a cloak of barred brown feathers; 3 Tharg, in three-quarter view facing right: a massive lizardfolk with a square heavy head, a
-bony brow and dull yellow eyes, dark iron-grey scales, gorgon-plate armour at the neck; 4 Oszrak, in three-quarter view facing right,
-the chin lifted only a little, eyes just above level, the whole face clearly seen: a lizardfolk with a long elegant head, a crown of
-backswept horns and violet eyes, pale blue-grey scales, a cloak of wyvern wing leather
+directional light from the top left with crisp highlights and a faint cool rim light, deep rich shadows and high contrast, a full range
+of values from near-black to bright highlights, rich deep natural colours, vivid but never garish, never faded or washed out; the
+figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes, brows,
+mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour only where
+the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no books,
+staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks,
+embers, motes, insects or birds in the air, no glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI
+render, no pixel art. Swamp Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
+masculine like a big old male monitor lizard, tegu or iguana: a thick muscular neck, heavy jowls, a hard brow ridge, rough knobbly
+scales, small hard eyes and a flat unsmiling mouth, never slender, sleek, pretty or wide-eyed; a lizard and never a dragon: no dragon
+horns, no wings, no dragon frills; each with its own head shape, scale pattern and colours, spines, scutes or crest; and the marsh-born
+humans, the elf and the minotaur who ride with them, weathered and hard; shells, reeds, bone, hide and scales worn in their own way; no
+frog, turtle, crocodile, bird, cat or insect heads. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own
+equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another
+cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row
+left to right, then bottom row: 1 Brakkis, looking straight at the viewer: a lean human hunter in his fifties with a long
+hollow-cheeked face, a hooked nose, narrow pale-blue eyes and a grey braided moustache, sun-darkened skin, a hood of basilisk hide with
+its spiny crest over the brow; 2 Ylsa, in three-quarter view facing left: an elf ranger woman with a fine narrow face, high cheekbones,
+long pointed ears and grey-green eyes, long copper hair in loose braids with reeds woven in, a mossy green hooded cloak with a mantle
+of barred owlbear feathers; 3 Tharg, in three-quarter view facing right: a massive male minotaur with a broad bull's head, long curved
+horns capped in bronze, a brass ring through the nose and small dark eyes, coarse black-brown hide scarred across the muzzle,
+gorgon-plate armour at the neck; 4 Oszrak, in three-quarter view facing right, the head level: a big male lizardfolk with a long heavy
+head, a row of short blunt spikes across the back of the skull and no horns, violet eyes under a heavy brow, thick jowls, rough pale
+blue-grey scales, a cloak of wyvern wing leather
 ```
 
 | # | File |
@@ -1545,24 +1606,31 @@ Game hero portrait sheet in a realistic painterly dark-fantasy style, like an oi
 of one character's face, cropped from the top of the head to the collarbones, the face filling most of the cell, the shoulders only at
 the bottom edge; each head turned its own way as its cell says, so no two on a sheet share a pose. Realistic facial anatomy and
 proportions, natural eyes, skin with pores, scars, stubble, wrinkles and weather; worn real materials with fine texture. Strong
-directional light from the top left with crisp highlights and a faint cool rim light, deep rich shadows and high contrast, a full
-range of values from near-black to bright highlights, rich deep natural colours, vivid but never garish, never faded or washed out;
-the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
-brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
-only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Swamp
-Bestiary heroes: lizardfolk and beast-cult leaders of the drowned lowlands, each with its own head shape, scale or feather pattern and
-colours, shells, reeds, bone and feathers worn in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each
-alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing
-crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with
-alpha. The icons, top row left to right, then bottom row: 1 Hissla, in three-quarter view facing left: a female lizardfolk shaman with
-a slender snout, a tall soft crest with reeds tied into it and pale green eyes, emerald scales fading to cream at the throat; 2
-Sethek, in three-quarter view facing right: an ancient turtle-like shaman with a beaked mouth, deep wrinkles and tiny black eyes,
-leathery grey-green skin, a turtle-shell hood; 3 Murrok, in three-quarter view facing left, the chin lifted only a little, eyes just
-above level, the whole face clearly seen: a male beast-folk with a broad cat-like face, a flat wide nose, long whiskers and slitted
-green eyes, tawny fur, a striped jungle-cat pelt over the head, green war paint; 4 Zhessk, facing the viewer, the head tilted
-slightly: a shaman with a narrow mantis-like head, large compound eyes and twitching mandibles, glossy pale green carapace, a cloak of
-translucent insect wings
+directional light from the top left with crisp highlights and a faint cool rim light, deep rich shadows and high contrast, a full range
+of values from near-black to bright highlights, rich deep natural colours, vivid but never garish, never faded or washed out; the
+figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes, brows,
+mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour only where
+the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no books,
+staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks,
+embers, motes, insects or birds in the air, no glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI
+render, no pixel art. Swamp Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
+masculine like a big old male monitor lizard, tegu or iguana: a thick muscular neck, heavy jowls, a hard brow ridge, rough knobbly
+scales, small hard eyes and a flat unsmiling mouth, never slender, sleek, pretty or wide-eyed; a lizard and never a dragon: no dragon
+horns, no wings, no dragon frills; each with its own head shape, scale pattern and colours, spines, scutes or crest; and the marsh-born
+humans, the elf and the minotaur who ride with them, weathered and hard; shells, reeds, bone, hide and scales worn in their own way; no
+frog, turtle, crocodile, bird, cat or insect heads. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own
+equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another
+cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row
+left to right, then bottom row: 1 Hissla, in three-quarter view facing left: a middle-aged male lizardfolk shaman with a broad heavy
+iguana-like head, a big round shield-scale on the cheek, a heavy dewlap hanging at the throat, a low ridge of short stiff spines over
+the skull with a few reeds tied into it, small pale green eyes under a heavy brow, emerald scales fading to cream at the throat; 2
+Sethek, in three-quarter view facing right, the head level, eyes on the viewer: an ancient male lizardfolk shaman with a blunt heavy
+snout, deep sagging folds of skin at the jaw and tiny black eyes, faded grey-green scales, a hood made from a kappa's shell; 3 Murrok,
+in three-quarter view facing left, the chin lifted only a little, eyes just above level, the whole face clearly seen: a human
+beast-cult shaman with a broad face, a flat wide nose, a thick black beard and fierce green eyes, dark brown skin, a striped jungle-cat
+pelt over the head, green war paint across the eyes; 4 Zhessk, facing the viewer, the head tilted slightly: a male lizardfolk shaman
+with a narrow wedge-shaped head, small hard lidless yellow eyes under a jutting brow, the mouth shut in a hard line, a thick neck,
+rough pale green scales with dark mottling, a mantle stitched from dull brown mantis wing-cases
 ```
 
 | # | File |
@@ -1581,23 +1649,30 @@ Game hero portrait sheet in a realistic painterly dark-fantasy style, like an oi
 of one character's face, cropped from the top of the head to the collarbones, the face filling most of the cell, the shoulders only at
 the bottom edge; each head turned its own way as its cell says, so no two on a sheet share a pose. Realistic facial anatomy and
 proportions, natural eyes, skin with pores, scars, stubble, wrinkles and weather; worn real materials with fine texture. Strong
-directional light from the top left with crisp highlights and a faint cool rim light, deep rich shadows and high contrast, a full
-range of values from near-black to bright highlights, rich deep natural colours, vivid but never garish, never faded or washed out;
-the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
-brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
-only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Swamp
-Bestiary heroes: lizardfolk and beast-cult leaders of the drowned lowlands, each with its own head shape, scale or feather pattern and
-colours, shells, reeds, bone and feathers worn in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each
-alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing
-crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with
-alpha. The icons, top row left to right, then bottom row: 1 Ilthra, in three-quarter view facing right: a female lizardfolk with a
-long delicate snout, glowing green eyes and silver-grey scales, patches of scales turned to stone on one cheek; 2 Gossk, in
-three-quarter view facing right, the chin lifted only a little, eyes just above level, the whole face clearly seen: an old beast-folk
-shaman with a heavy bear-like face, a beaked owl mouth roaring and furious amber eyes, grizzled brown fur and feathers, an
-owlbear-claw necklace; 3 Venna, looking straight at the viewer: a female lizardfolk with a narrow serpentine head, a hood like a
-cobra's and cold yellow eyes, iron-grey scales, a curl of green vapour at the lips; 4 Szask, turned slightly to the left: a lizardfolk
-shaman with a short wide head and orange eyes, mottled red-brown scales, a wyvern skull as a headdress
+directional light from the top left with crisp highlights and a faint cool rim light, deep rich shadows and high contrast, a full range
+of values from near-black to bright highlights, rich deep natural colours, vivid but never garish, never faded or washed out; the
+figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes, brows,
+mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour only where
+the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no books,
+staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks,
+embers, motes, insects or birds in the air, no glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI
+render, no pixel art. Swamp Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
+masculine like a big old male monitor lizard, tegu or iguana: a thick muscular neck, heavy jowls, a hard brow ridge, rough knobbly
+scales, small hard eyes and a flat unsmiling mouth, never slender, sleek, pretty or wide-eyed; a lizard and never a dragon: no dragon
+horns, no wings, no dragon frills; each with its own head shape, scale pattern and colours, spines, scutes or crest; and the marsh-born
+humans, the elf and the minotaur who ride with them, weathered and hard; shells, reeds, bone, hide and scales worn in their own way; no
+frog, turtle, crocodile, bird, cat or insect heads. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own
+equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another
+cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row
+left to right, then bottom row: 1 Ilthra, in three-quarter view facing right: a human woman in her thirties with a long oval face, a
+straight nose, glowing pale green eyes and olive skin, long silver-grey hair, a patch of skin turned to grey stone on one cheek, a
+collar of basilisk scales; 2 Gossk, in three-quarter view facing right, the chin lifted only a little, eyes just above level, the whole
+face clearly seen: an old human beast-tamer with a craggy heavy face, a wild grey beard, a broken nose and furious amber eyes, ruddy
+weathered skin, a hood of owlbear fur and feathers, an owlbear-claw necklace; 3 Venna, looking straight at the viewer: a pale human
+woman with a narrow face, sharp cheekbones, thin lips and cold yellow-green eyes, long black hair streaked with grey under a hood of
+iron-grey scales, a torc of green-stained gorgon horn at the throat; 4 Szask, turned slightly to the left: a male lizardfolk shaman
+with a short wide heavy head and thick jowls, orange eyes under a heavy brow, mottled red-brown knobbly scales, a wyvern skull as a
+headdress
 ```
 
 | # | File |
@@ -1616,24 +1691,30 @@ Game hero portrait sheet in a realistic painterly dark-fantasy style, like an oi
 of one character's face, cropped from the top of the head to the collarbones, the face filling most of the cell, the shoulders only at
 the bottom edge; each head turned its own way as its cell says, so no two on a sheet share a pose. Realistic facial anatomy and
 proportions, natural eyes, skin with pores, scars, stubble, wrinkles and weather; worn real materials with fine texture. Strong
-directional light from the top left with crisp highlights and a faint cool rim light, deep rich shadows and high contrast, a full
-range of values from near-black to bright highlights, rich deep natural colours, vivid but never garish, never faded or washed out;
-the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
-brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
-only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Swamp
-Bestiary heroes: lizardfolk and beast-cult leaders of the drowned lowlands, each with its own head shape, scale or feather pattern and
-colours, shells, reeds, bone and feathers worn in their own way. 4 separate icons arranged in a grid of 2 columns and 2 rows, each
-alone in its own equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing
-crosses into another cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with
-alpha. The icons, top row left to right, then bottom row: 1 Ssethrak, in three-quarter view facing left, the chin lifted only a
-little, eyes just above level, the whole face clearly seen: a gigantic ancient lizardfolk with a broad crocodilian head, a jaw scarred
-by a hundred fights, one clouded eye and one bright gold eye, black-green barnacled scales, a crown of coral and bone; 2 Nhalla,
-facing the viewer, the head tilted slightly: a female frog-folk with a wide flat face, a huge mouth, bulging copper eyes and smooth
-spotted blue-and-yellow skin, strings of shells and teeth at the throat; 3 Krusk, turned slightly to the left: a turtle-folk warrior
-with a hooked snapping beak, a huge bony head and tiny red eyes, mossy dark brown skin, a shell rim rising behind the neck; 4 Ruuk, in
-three-quarter view facing right, eyes on the viewer: a heron-folk shaman with a long thin dagger beak, a crest of long grey plumes and
-fierce yellow eyes, slate-grey feathers, a collar of blue-dyed reeds
+directional light from the top left with crisp highlights and a faint cool rim light, deep rich shadows and high contrast, a full range
+of values from near-black to bright highlights, rich deep natural colours, vivid but never garish, never faded or washed out; the
+figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes, brows,
+mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour only where
+the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no books,
+staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks,
+embers, motes, insects or birds in the air, no glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI
+render, no pixel art. Swamp Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
+masculine like a big old male monitor lizard, tegu or iguana: a thick muscular neck, heavy jowls, a hard brow ridge, rough knobbly
+scales, small hard eyes and a flat unsmiling mouth, never slender, sleek, pretty or wide-eyed; a lizard and never a dragon: no dragon
+horns, no wings, no dragon frills; each with its own head shape, scale pattern and colours, spines, scutes or crest; and the marsh-born
+humans, the elf and the minotaur who ride with them, weathered and hard; shells, reeds, bone, hide and scales worn in their own way; no
+frog, turtle, crocodile, bird, cat or insect heads. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own
+equal square cell, centred with about 10 % empty margin, all at the same scale and with the same light; nothing crosses into another
+cell. No grid lines, no borders, no frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row
+left to right, then bottom row: 1 Ssethrak, in three-quarter view facing left, the head level, eyes on the viewer: a gigantic ancient
+male lizardfolk with a broad heavy monitor-lizard head and huge sagging jowls, a jaw scarred by a hundred fights, one clouded eye and
+one bright gold eye, black-green barnacled scales, a crown of coral and bone; 2 Nhalla, facing the viewer, the head tilted slightly: an
+old human witch of the sunken temple with a gaunt lined face, a long crooked nose and bright copper eyes, sallow skin, long tangled
+white hair threaded with strings of shells and teeth, blue-and-yellow tattoos around the eyes; 3 Krusk, turned slightly to the left: a
+male lizardfolk pit champion with a huge blunt head, heavy jowls, a torn neck frill and tiny red eyes, mossy dark brown scales crossed
+with old scars, a turtle-shell gorget rising behind the neck; 4 Ruuk, in three-quarter view facing right, eyes on the viewer: a tall
+gaunt human storm caller with a long thin face, a sharp beaked nose, sunken storm-grey eyes and a long grey beard, weathered brown
+skin, a headdress of long grey heron plumes, a collar of blue-dyed reeds
 ```
 
 | # | File |
@@ -1661,7 +1742,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Conflux
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Conflux
 heroes: the Firstborn wardens, seven elementals and a djinn. An elemental is painted as its own kind of elemental, the same being as
 the Conflux creature of that name, shown as its head and shoulders, never a human face and never a human touched by an element: a head
 and shoulders made entirely of its element, a smooth or rough head with at most two glowing hollows for eyes, a crystal glowing at its
@@ -1707,7 +1789,8 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Conflux
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Conflux
 heroes: the Firstborn wardens, seven elementals and a djinn. An elemental is painted as its own kind of elemental, the same being as
 the Conflux creature of that name, shown as its head and shoulders, never a human face and never a human touched by an element: a head
 and shoulders made entirely of its element, a smooth or rough head with at most two glowing hollows for eyes, a crystal glowing at its
@@ -1757,24 +1840,31 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dragon
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Dragon
 Utopia heroes: the last dragons and their wardens. A dragon is painted as a real dragon's head and the top of its neck, never a human
 face and never a human with dragon traits: a long scaled snout, slit-pupil eyes, the horns, spines and frills of its kind, the head as
 large in its cell as a hero's face, the horns and the snout inside the cell, the scales lit like worn metal; every dragon menacing and
 predatory: the jaws closed, the teeth hidden or only the tips of the fangs showing at the lip, a cold unblinking stare from narrowed
 eyes under heavy lowered brow ridges, the head held low and thrust forward like a predator about to strike, jagged horns and spines,
-old battle scars, never calm, gentle or friendly; no smoke, steam or vapour anywhere. The humans and the dwarf have no horns at all:
+old battle scars, never calm, gentle or friendly; every dragon a male, hard-browed and strong-jawed, never delicate, pretty or
+graceful; each dragon of a different breed with its own head shape, snout length, horn shape and number, crest and frill, never one
+head painted in different colours; no smoke, steam or vapour anywhere. The humans and the dwarf have no horns at all:
 the two humans have patches of fine scales on the cheeks and slit-pupil eyes, the dwarf is an ordinary dwarf; scale and gold
 ornaments. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10
 % empty margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no
 frames, no text, no labels, no numbers. Transparent background, PNG with alpha. The icons, top row left to right, then bottom row: 1
-Vharos, in three-quarter view facing right: an old massive deep-blue dragon with a broad scarred head and a heavy jaw, frost-white
-horns swept back, pale icy-blue slit-pupil eyes, a long healed scar across the snout, frost on the scales of the chin; 2 Seravyn, in
-three-quarter view facing left: a lean green dragon with a narrow sharp head and a long thin snout, bright green slit-pupil eyes, a
-frill of thin spines along the jaw and the neck; 3 Nymeriss, in three-quarter view facing right, the chin lifted only a little, eyes
-just above level, the whole head clearly seen: a slender dark purple dragon with a narrow head and a short snout, iridescent dark
-purple scales, translucent violet frills behind the jaw, small swept-back horns and bright violet slit-pupil eyes; 4 Ruvak, looking
-straight at the viewer: a red dragon with a heavy blunt head, heavy swept horns, burning orange slit-pupil eyes and a faint ember glow
+Vharos, in three-quarter view facing right: an old massive deep-blue dragon with a long flat wedge-shaped head like a great pike's
+and a long low snout, a crown of four frost-white horns lying flat back along the skull, a beard of hanging icicle-like spikes under
+the chin, small deep-set pale icy-blue slit-pupil eyes, a long healed scar across the snout; 2 Seravyn, in three-quarter view facing
+left: a big male green dragon with a tall narrow horse-like head and a deep keeled jaw, one thick bony horn rising from the tip of the
+snout like a rhinoceros's, two long straight horns pointing back from the brow, a jagged fan of thin spines along the jaw, bright
+green slit-pupil eyes, dark moss-green scales chipped and scarred from cliff fights; 3 Nymeriss, turned slightly to the left, the
+head held low: a heavy-set male dark purple dragon with a short wide blunt head like a great cat's and a domed brow, thick ram horns
+curling down and forward around the ears, wide torn violet frills fanning out behind the jaw, small sunken bright violet slit-pupil
+eyes, dark purple scales with a dull worn sheen; 4 Ruvak, looking straight at the viewer: a red dragon with a huge square blocky head,
+an underslung lower jaw with two tusk-like fangs jutting up outside the lips, a single heavy shelf of brow, two short thick horns
+curving forward like a bull's, a row of bony knobs down the middle of the snout, burning orange slit-pupil eyes and a faint ember glow
 along the seam of the closed jaws
 ```
 
@@ -1799,13 +1889,16 @@ range of values from near-black to bright highlights, rich deep natural colours,
 the figure set apart by value contrast, no drawn outline. Every face a different person with its own face shape, jaw, nose, eyes,
 brows, mouth, age and skin tone, never one face with another hairstyle; every hero dressed in their own fashion and colours, armour
 only where the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no
-books, staves, wands, vials, lanterns, torches, censers or weapons. Not a photograph, not a plastic CGI render, no pixel art. Dragon
+books, staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks, embers, motes, insects or birds in the air, no
+glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI render, no pixel art. Dragon
 Utopia heroes: the last dragons and their wardens. A dragon is painted as a real dragon's head and the top of its neck, never a human
 face and never a human with dragon traits: a long scaled snout, slit-pupil eyes, the horns, spines and frills of its kind, the head as
 large in its cell as a hero's face, the horns and the snout inside the cell, the scales lit like worn metal; every dragon menacing and
 predatory: the jaws closed, the teeth hidden or only the tips of the fangs showing at the lip, a cold unblinking stare from narrowed
 eyes under heavy lowered brow ridges, the head held low and thrust forward like a predator about to strike, jagged horns and spines,
-old battle scars, never calm, gentle or friendly; no smoke, steam or vapour anywhere. The humans and the dwarf have no horns at all:
+old battle scars, never calm, gentle or friendly; every dragon a male, hard-browed and strong-jawed, never delicate, pretty or
+graceful; each dragon of a different breed with its own head shape, snout length, horn shape and number, crest and frill, never one
+head painted in different colours; no smoke, steam or vapour anywhere. The humans and the dwarf have no horns at all:
 the two humans have patches of fine scales on the cheeks and slit-pupil eyes, the dwarf is an ordinary dwarf; scale and gold
 ornaments. 4 separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10
 % empty margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no

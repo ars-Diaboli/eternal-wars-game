@@ -12,6 +12,11 @@ namespace EternalWars.Godot.Shared.Map;
 /// <c>_normal</c>, <c>_roughness</c> or <c>_ao</c> maps beside it gets a layer of a second array: normal XY, roughness, ambient occlusion;
 /// one with an <c>_emissive</c> map (lava's glowing cracks) a layer of a third, the light it gives off. The battlefield reads the same maps
 /// with the same strengths (<see cref="AdventureMapView.TerrainMaterial"/>, ADR-473).
+/// <para>
+/// Under the water's surface (<see cref="WaterView"/>, ADR-478) deep water's tiles show its bed, <c>lake_bed.png</c> when there is one, else
+/// shallow water's picture; the water's own picture is the surface's. Steep ground of any terrain shows the cliff picture from the side,
+/// <c>cliff.png</c> when there is one, else rock's (<c>cliff_layer</c>, <c>cliff_detail</c>).
+/// </para>
 /// </summary>
 internal static class TerrainSplat
 {
@@ -19,6 +24,10 @@ internal static class TerrainSplat
 
     /// <summary>Pictures only the adventure map uses, in place of the shared ones of the same name.</summary>
     private const string AdventureFolder = "res://shared/textures/terrain/adventure/";
+
+    /// <summary>The bed under deep water and the face of a cliff, each with its maps beside it (ADR-478).</summary>
+    private const string LakeBedPath = "res://shared/textures/terrain/lake_bed.png";
+    private const string CliffPath = "res://shared/textures/terrain/cliff.png";
 
     /// <summary>A flat normal, the ground's usual roughness (0.95) and no occlusion: the detail of a picture without maps.</summary>
     private static readonly Color FlatDetail = Color.Color8(128, 128, 242, 255);
@@ -44,8 +53,11 @@ internal static class TerrainSplat
     private static readonly Color[] GhostColours = [.. Enumerable.Range(0, MaxTerrains)
         .Select(i => Enum.IsDefined((TerrainType)i) ? Palette.ForTerrain((TerrainType)i) : Colors.Magenta)];
 
-    /// <summary>The ground's material for one level: <paramref name="terrainMap"/> is <see cref="TerrainMap"/>'s texture.</summary>
-    public static ShaderMaterial Material(Texture2D terrainMap, int width, int height, float worldUnitsPerRepeat)
+    /// <summary>
+    /// The ground's material for one level: <paramref name="terrainMap"/> is <see cref="TerrainMap"/>'s texture; <paramref name="seaY"/> the water's
+    /// surface in the mesh's height (ADR-478).
+    /// </summary>
+    public static ShaderMaterial Material(Texture2D terrainMap, int width, int height, float worldUnitsPerRepeat, float seaY)
     {
         var layers = _layers ??= BuildLayers();
         var material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) };
@@ -63,7 +75,11 @@ internal static class TerrainSplat
         material.SetShaderParameter("occlusion_light_affect", OcclusionLightAffect);
         material.SetShaderParameter("glow_energy", EmissionEnergy);
         material.SetShaderParameter("uv_scale", 1f / worldUnitsPerRepeat);
+        material.SetShaderParameter("sea_y", seaY);
         material.SetShaderParameter("ghost_color_of", GhostColours);
+        material.SetShaderParameter("water_terrains", new Vector2I((int)TerrainType.Water, (int)TerrainType.ShallowWater));
+        material.SetShaderParameter("cliff_layer", layers.Cliff.Layer);
+        material.SetShaderParameter("cliff_detail", layers.Cliff.Detail);
         return material;
     }
 
@@ -102,15 +118,8 @@ internal static class TerrainSplat
         var detailOf = new int[MaxTerrains];
         var glowOf = new int[MaxTerrains];
         var tintOf = Enumerable.Repeat(Colors.Magenta, MaxTerrains).ToArray();
-        foreach (var terrain in Enum.GetValues<TerrainType>())
+        (int Layer, int Detail, int Glow) Add(string path)
         {
-            var path = AdventurePath(AdventureMapView.TexturePath(terrain));
-            if (!ResourceLoader.Exists(path))
-            {
-                tintOf[(int)terrain] = Palette.ForTerrain(terrain);
-                continue;
-            }
-
             if (!layerOfPath.TryGetValue(path, out var layer))
             {
                 layer = (images.Count, 0, 0);
@@ -130,11 +139,27 @@ internal static class TerrainSplat
                 layerOfPath[path] = layer;
             }
 
+            return layer;
+        }
+
+        foreach (var terrain in Enum.GetValues<TerrainType>())
+        {
+            var path = terrain == TerrainType.Water ? WaterBedPath() : AdventurePath(AdventureMapView.TexturePath(terrain));
+            if (!ResourceLoader.Exists(path))
+            {
+                tintOf[(int)terrain] = Palette.ForTerrain(terrain);
+                continue;
+            }
+
+            var layer = Add(path);
             layerOf[(int)terrain] = layer.Layer;
             detailOf[(int)terrain] = layer.Detail;
             glowOf[(int)terrain] = layer.Glow;
-            tintOf[(int)terrain] = AdventureMapView.Tint(terrain);
+            tintOf[(int)terrain] = terrain == TerrainType.Water ? Colors.White : AdventureMapView.Tint(terrain);
         }
+
+        var cliffPath = ResourceLoader.Exists(CliffPath) ? CliffPath : AdventureMapView.TexturePath(TerrainType.Rock);
+        var cliff = ResourceLoader.Exists(cliffPath) ? Add(cliffPath) : (Layer: 0, Detail: 0, Glow: 0);
 
         var textures = new Texture2DArray();
         var error = textures.CreateFromImages(images);
@@ -155,7 +180,7 @@ internal static class TerrainSplat
             GD.PushError($"The terrain textures could not be put together: {error}");
         }
 
-        return new Layers(textures, layerOf, tintOf, detailTextures, detailOf, glowTextures, glowOf);
+        return new Layers(textures, layerOf, tintOf, detailTextures, detailOf, glowTextures, glowOf, (cliff.Layer, cliff.Detail));
     }
 
     /// <summary>The picture in RGB and its height in A.</summary>
@@ -224,6 +249,9 @@ internal static class TerrainSplat
         image.GenerateMipmaps();
         return image;
     }
+
+    /// <summary>Deep water's bed under the surface (ADR-478): the lake bed's picture, else shallow water's.</summary>
+    private static string WaterBedPath() => ResourceLoader.Exists(LakeBedPath) ? LakeBedPath : AdventureMapView.TexturePath(TerrainType.ShallowWater);
 
     /// <summary><c>textures/terrain/grass.png</c> → <c>textures/terrain/adventure/grass.png</c> when that exists.</summary>
     private static string AdventurePath(string path)
@@ -301,5 +329,6 @@ internal static class TerrainSplat
     }
 
     private sealed record Layers(
-        Texture2DArray Textures, int[] LayerOf, Color[] TintOf, Texture2DArray Details, int[] DetailOf, Texture2DArray Glows, int[] GlowOf);
+        Texture2DArray Textures, int[] LayerOf, Color[] TintOf, Texture2DArray Details, int[] DetailOf, Texture2DArray Glows, int[] GlowOf,
+        (int Layer, int Detail) Cliff);
 }

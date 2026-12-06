@@ -16,8 +16,11 @@ public sealed record ShootStructureAction(int Structure) : BattleAction;
 /// <summary>A stack hits a siege structure in melee, the gate only (ADR-120); <paramref name="From"/> is where to stand (null = the closest placement).</summary>
 public sealed record AttackStructureAction(int Structure, CellPosition? From = null) : BattleAction;
 
-/// <summary>The active creature caster casts its spell at a stack or a cell (ADR-120); it is the stack's action.</summary>
-public sealed record CreatureCastAction(int? Target = null, CellPosition? Cell = null) : BattleAction;
+/// <summary>
+/// The active creature caster casts <paramref name="Spell"/> (its first spell when null, ADR-514) at a stack or a cell (ADR-120); it is the
+/// stack's action.
+/// </summary>
+public sealed record CreatureCastAction(int? Target = null, CellPosition? Cell = null, string? Spell = null) : BattleAction;
 
 public sealed record WaitAction : BattleAction;
 

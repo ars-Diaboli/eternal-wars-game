@@ -38,6 +38,22 @@ ADR-092, ADR-101, built ADR-102 … ADR-104, the viewer ADR-164.
   score, title, date.
 - **Replays**: each row keeps its game's record; every end screen offers "Save replay" (`user://replays/*.ewreplay.json`); a replay made with
   other content fails like a save.
+- **End-of-game summary** (ADR-490): every end screen shows, one tab each, graphs of each player's **army strength** (the fight value of
+  all its creatures, with its heroes and in its towns' garrisons), **gold** and **territory** (the towns, mines, dwellings and other
+  flagged objects it owns), taken at the start, at the start of each week and at the end, every player's line in its colour with a
+  legend; a **Statistics** table of what each did (battles won and lost, creatures killed and fallen, towns taken, places flagged,
+  artifacts found, spells cast, buildings built, its strongest army); and the **achievements** the game earned. The game keeps this
+  chronicle as it goes (no rule reads it), so a loaded save, a LAN client and a replay show the same.
+- **Achievements and statistics** (ADR-491): a game finished at this computer counts into the person's **lifetime statistics** (games
+  finished, won and lost, the fastest win, days played, battles, creatures, towns, artifacts, spells, buildings, the highest hero level,
+  the strongest army, grails) and may earn **achievements**, 20 of them (`AchievementCatalog`): a win; a win on Hard or harder; a win on
+  Master; a win within the first month; a battle won without a loss; ten such in one game; in one game five enemy heroes beaten, five
+  towns taken, ten artifacts found, fifty spells cast, thirty buildings built; eight towns or thirty flagged places held at once; 100 000
+  gold at the start of a week; armies of fight value 500 000 at once; the Grail dug up; a hero at level 20; over all games ten finished,
+  ten won and 10 000 creatures slain. Counted for the human playing here who won (else the first one), once per game
+  (loading the ended game again counts nothing); replays count nothing. Kept per computer in `user://records.json`, not in saves; a
+  play-test or a run with its own saves folder keeps its own. Shown under **Leaderboard**: the ranking tables, then **Achievements** (the
+  earned first, with the day each was earned) and **Statistics**.
 - **Main menu**: Continue (the newest save that loads, naming any newer one that did not; disabled without a save), New game, Load, Multiplayer (LAN games), Campaign, Watch a replay,
   Leaderboard, Quit (unbuilt ones disabled), on a picture ([presentation.md](presentation.md#camera-and-ui)); reached from the end
   screen and the F10 menu.
@@ -66,8 +82,12 @@ In priority order:
    spells, war machines; armies and artifacts as the map chooses): each becomes the person's hero of the same roster hero, else a hero
    placeholder; one without a place waits for a later map. The [map events](adventure-map.md#pandoras-box-and-map-events)' kept variables
    carry on, dialogues tell the story and an event can end the map (ADR-242). Campaign files (`*.ewcampaign.json`) name map files beside
-   them; the game ships the sample campaign Border Watch. A save of a campaign map goes on with its campaign. The prologue map comes later
-   (ADR-118, CAMP-1).
+   them; the game ships the sample campaign Border Watch. A save of a campaign map goes on with its campaign, at the map it is of even when the
+   campaign's maps moved.
+4. **Prologue** (CAMP-1, ADR-118, ADR-474), the tutorial: Border Watch's first map, also started from the main menu's "Prologue" (at Easy).
+   One small map of about two weeks, Haven (Maren Holt) against neutral monsters on the border road, then a computer-held Necropolis town
+   with a small hero; taking it wins, and Maren rides on into the Grey Ford. Its lessons are map event hints (moving and ending the day, the
+   town, piles and mines, monsters and battle, experience, the new week, taking a town), which the "Hints" setting turns off.
 - **Arena** (ADR-097, ADR-100, ADR-158), as in HotA; the map's "Arena" switch (map format v38) turns it on:
   - **Day 1 is preparation**: heroes have nearly unlimited movement (1 000 000 points) and towns build any number of buildings, with the
     usual starting resources (the difficulty's, or the map's own). The map's victory and defeat conditions, the last team standing and the
@@ -172,7 +192,8 @@ preselected; the hovered one's name, starting resources and score factor on the 
 with the **hero limit** beside it; a **turn timer** checkbox with the minutes beside it when ticked; the **seed** only in debug builds. On a
 random map "+" under the players adds one and "−" on a player's row removes it, within the template's range. Each player row picks the
 player's **colour** (taking another's swaps them), its town from a 2 × 4 panel of crests and, on a random map, its hero from the town's
-heroes' portraits, the mages then the warriors, four a row (ADR-433). The screen closes with an "×" at its top
+heroes' portraits, the mages then the warriors, four a row (ADR-433); on a hand-made map it shows the hero the player starts with, its
+portrait and name faded and not clickable ("Random" for a hero placeholder, a dash without a hero). The screen closes with an "×" at its top
 right (or Esc).
 
 Chosen on the new-game screen and recorded in saves and replays (ADR-058): map or template (with size and players: human or computer, town,

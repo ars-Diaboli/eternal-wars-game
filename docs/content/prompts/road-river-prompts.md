@@ -1,8 +1,9 @@
 # Road and river prompts (for an image- or 3D-generating model)
 
 Prompts for the **roads** (dirt, gravel, cobblestone) and **rivers** (clear, icy, muddy, lava) of the adventure map, and the **bridges**
-where a road crosses a river. The game lays each strip along the path from tile to tile, straight, diagonal or bending (ADR-428), and
-puts a kind's round **joint** over every bend, fork and end, where one is drawn. Each road and river reads at a glance from the map's
+where a road crosses a river. The game bends a road's strip along a smooth line through its tiles, round at each turn and wavering a
+little on straight stretches (ADR-482), and puts the road's round **joint** over every fork and end; a river's strip runs straight from
+tile to tile with its joint over every bend, fork and end (ADR-428). So a strip is drawn straight: the game does the bending. Each road and river reads at a glance from the map's
 camera, and sits on any terrain ([terrain-texture-prompts.md](terrain-texture-prompts.md)) without fighting it.
 
 ## Use a prompt

@@ -21,14 +21,15 @@ namespace EternalWars.Godot.UI.Hud;
 /// The exchange screen for a <see cref="HeroExchangeDecision"/> (ADR-153, ADR-407), on one page that scrolls only when the window is too small for it
 /// (ADR-460):
 /// <list type="bullet">
-/// <item>two mirrored hero panels (<see cref="ExchangeHeroPanel"/>), the mover on the left: the portrait card with the stats, movement and mana, the
-/// specialty and skills as small icons, the army row, the war machines, the paper doll and the backpack;</item>
+/// <item>two mirrored hero sides (<see cref="ExchangeHeroPanel"/>), the mover on the left, each laid out as the hero screen (ADR-503): the portrait
+/// card with the skills, the paper doll with the war machines and the backpack, and in the row below them its army;</item>
 /// <item>the spine between them, a column of buttons in bands, each giving from one hero to the other in one command or swapping: everything,
 /// the whole army (one creature of the weakest stack stays, HXS-3), the war machines, every artifact (HXS-4), the armies swapped, the worn sets
 /// swapped. A button the rules would refuse now is greyed (<see cref="ArmyArrangementPreview"/>, <see cref="ExchangeTransferPreview"/>), and its
 /// name, key and reason show on the status bar;</item>
-/// <item>in the title row the screen's status line, the army's action strip, which acts on the stack picked on either side, and Revert (HXS-5), which
-/// puts both heroes back as they were when the exchange opened (<see cref="RevertExchangeCommand"/>), greyed until something has changed.</item>
+/// <item>between the two armies the army's action strip, which acts on the stack picked on either side;</item>
+/// <item>in the title row the screen's status line and Revert (HXS-5), which puts both heroes back as they were when the exchange opened
+/// (<see cref="RevertExchangeCommand"/>), greyed until something has changed.</item>
 /// </list>
 /// Stacks move as on the town screen (ADR-294): a drag, a click then a slot, the quick arrangements, the hover badge (Shift: how many) and Alt +
 /// drag send them across. Artifacts move by drag, by a click then a place on either hero, or by their hover badge (worn where the other hero's slot
@@ -52,6 +53,9 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         (ExchangeKey.GiveAllRight, SpineMove.GiveAll, true),
         (ExchangeKey.GiveAllLeft, SpineMove.GiveAll, false),
     ];
+
+    /// <summary>The width of an action strip button ("Send all →" with its icon), three to a row between the armies.</summary>
+    private const float StripButtonWidth = 108;
 
     private readonly VBoxContainer _page = new();
     private readonly Label _title = new() { ThemeTypeVariation = UiTheme.TitleLabel };
@@ -131,14 +135,11 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         _page.AddChild(TitleRow());
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        var left = Frame(_left.Panel);
-        left.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        columns.AddChild(left);
+        columns.AddChild(_left.Top); // each side its own panels, as the hero screen's (ADR-503)
         columns.AddChild(Spine());
-        var right = Frame(_right.Panel);
-        right.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        columns.AddChild(right);
+        columns.AddChild(_right.Top);
         _page.AddChild(columns);
+        _page.AddChild(ArmyRow());
         Visible = false;
 
         _left.Watch(session.Events);
@@ -292,8 +293,9 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         Visible && !ConfirmDialog.AnyOpen && IsCovered?.Invoke() != true && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit);
 
     /// <summary>
-    /// The focus order: the controls that take the focus in tree order, the title row (the action strip, Revert, close), then the left-hand panel,
-    /// the spine and the right-hand panel, whose mirrored parts are added right to left so the order runs as the eye does.
+    /// The focus order: the controls that take the focus in tree order, the title row (Revert, close), then the left-hand panels, the spine and
+    /// the right-hand panels, whose mirrored parts are added right to left so the order runs as the eye does, then the left army, the action strip
+    /// and the right army.
     /// </summary>
     private List<Control> ChainFocus()
     {
@@ -610,18 +612,9 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
 
     // Layout -----------------------------------------------------------------------------------------------------
 
-    /// <summary>A panel's frame: drawn by the shader (ADR-310), the flat box in high contrast.</summary>
-    private static PanelContainer Frame(Control content)
-    {
-        var frame = new PanelContainer();
-        frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Panel, UiSpacing.Padding, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, UiSpacing.Padding)));
-        frame.AddChild(content);
-        return frame;
-    }
-
     /// <summary>
-    /// The title with the two heroes' names, the status line, the army's action strip (it acts on the stack picked on either side), Revert, then the
-    /// close button, which ends the exchange. The page keeps its height for the two panels.
+    /// The title with the two heroes' names, the status line, Revert, then the close button, which ends the exchange: one line, so the page keeps
+    /// its height for the panels.
     /// </summary>
     private HBoxContainer TitleRow()
     {
@@ -631,9 +624,6 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         _status.VerticalAlignment = VerticalAlignment.Center;
         _status.HorizontalAlignment = HorizontalAlignment.Right;
         row.AddChild(_status);
-        // A flow of buttons: it takes its width from the row (left alone it would stand as a column), the status line the rest.
-        var strip = _strip = new ArmyActionStrip(_bars) { SizeFlagsVertical = SizeFlags.ShrinkCenter, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 1.6f, Alignment = FlowContainer.AlignmentMode.End };
-        row.AddChild(strip);
         _revert.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _revert.SetMeta(UiIcons.StatusLabelMeta, ExchangeScreenKeys.Hint(ExchangeKey.Revert));
         _revert.Pressed += Revert;
@@ -641,6 +631,19 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         var close = Screens.CloseButton(Close, "End the exchange");
         close.SetMeta(UiIcons.StatusLabelMeta, $"End the exchange ({ExchangeScreenKeys.KeyName(ExchangeKey.Back)})");
         row.AddChild(close);
+        return row;
+    }
+
+    /// <summary>The two armies with the action strip between them in three columns; it acts on the stack picked on either side.</summary>
+    private HBoxContainer ArmyRow()
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        _strip = new ArmyActionStrip(_bars) { SizeFlagsVertical = SizeFlags.ShrinkCenter, Alignment = FlowContainer.AlignmentMode.Center };
+        _strip.InColumns(3, StripButtonWidth);
+        row.AddChild(_left.ArmyFrame);
+        row.AddChild(_strip);
+        row.AddChild(_right.ArmyFrame);
         return row;
     }
 

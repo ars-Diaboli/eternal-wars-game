@@ -73,14 +73,17 @@ public static class BattleMagic
     }
 
     /// <summary>
-    /// Why the active creature caster cannot cast its spell now (ADR-120), or null: it needs a cast left of a spell that works in battle, within
-    /// the battle's spell level cap, and a fitting target. Casting is its action; it costs no mana and is not the hero's spell of the round.
+    /// Why the active creature caster cannot cast <paramref name="spell"/> (its first spell when null, <see cref="CreatureSpell"/>) now (ADR-120,
+    /// ADR-514), or null: it needs a cast left of a spell that works in battle, within the battle's spell level cap, and a fitting target. Casting
+    /// is its action; it costs no mana and is not the hero's spell of the round.
     /// </summary>
-    public static string? CreatureCastRefusal(BattleState battle, BattleUnit unit, int? target, CellPosition? cell)
+    public static string? CreatureCastRefusal(BattleState battle, BattleUnit unit, int? target, CellPosition? cell, string? spell = null)
     {
-        if (CreatureSpell(battle, unit) is not { } known)
+        if (CreatureSpell(battle, unit, spell) is not { } known)
         {
-            return $"{unit.Creature.Name} has no spell to cast now.";
+            return spell is null || !unit.CastsLeft.ContainsKey(spell)
+                ? $"{unit.Creature.Name} has no spell to cast now."
+                : $"{unit.Creature.Name} has no cast of {(battle.Spells.TryGet(spell, out var named) ? named.Name : spell)} left.";
         }
 
         if (known.Effect is null)
@@ -103,13 +106,21 @@ public static class BattleMagic
     public const int RebirthPercent = 30;
 
     /// <summary>
-    /// The spell the creature casts now, at rank I; null when none: the first (by id) of its caster capabilities (ADR-042, which name spell table
-    /// ids, [spells.md](../content/spells.md#creature-casters)) with casts left that is a spell in the battle's table. <see cref="Rebirth"/> is not.
+    /// The spells the creature can cast now, at rank I, by id: its caster capabilities (ADR-042, which name spell table ids,
+    /// [spells.md](../content/spells.md#creature-casters)) with casts left that are spells in the battle's table. <see cref="Rebirth"/> is not.
+    /// A creature with several picks one for each cast (ADR-514).
     /// </summary>
-    public static KnownSpell? CreatureSpell(BattleState battle, BattleUnit unit) =>
-        unit.CastsLeft.Where(c => c.Value > 0).OrderBy(c => c.Key, StringComparer.Ordinal)
+    public static IReadOnlyList<KnownSpell> CreatureSpells(BattleState battle, BattleUnit unit) =>
+        [.. unit.CastsLeft.Where(c => c.Value > 0).OrderBy(c => c.Key, StringComparer.Ordinal)
             .Select(c => battle.Spells.TryGet(c.Key, out var spell) ? new KnownSpell(spell, 1, 0) : null)
-            .FirstOrDefault(k => k is not null);
+            .OfType<KnownSpell>()];
+
+    /// <summary>
+    /// The creature's spell <paramref name="spell"/> when it has a cast of it left, else null; with no spell named, the first of
+    /// <see cref="CreatureSpells"/> (what a command naming no spell casts, ADR-514), null when it has none.
+    /// </summary>
+    public static KnownSpell? CreatureSpell(BattleState battle, BattleUnit unit, string? spell = null) =>
+        CreatureSpells(battle, unit).FirstOrDefault(k => spell is null || k.Spell.Id.Value == spell);
 
     /// <summary>A creature caster's Spell Power (ADR-120, proposal): half its count, rounded down.</summary>
     public static int CreatureSpellPower(BattleUnit unit) => unit.Count / 2;

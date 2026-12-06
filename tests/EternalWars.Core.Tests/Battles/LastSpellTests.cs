@@ -245,7 +245,7 @@ public class LastSpellTests
 
         var raised = Assert.Single(battle.State.Units, u => u.IsRaised);
         Assert.Equal((Attacker, BattleMagic.RaisedCreature, big.Position), (raised.Side, raised.Creature.Id, raised.Position));
-        Assert.Equal(100 * 13 * 15 / 100 / 11, raised.Count);
+        Assert.Equal(100 * 8 * 15 / 100 / 7, raised.Count);
         Assert.Contains(battle.Events, e => e is BattleUnitRaised r && r.From == big.Id);
 
         Assert.Null(battle.Engine.Defend());
@@ -295,15 +295,15 @@ public class LastSpellTests
         session.AutoResolve();
 
         var skeletons = Assert.Single(Assert.Single(raised).Raised);
-        Assert.Equal((BattleMagic.RaisedCreature, 100 * 13 * 15 / 100 / 11), (skeletons.Creature, skeletons.Count));
+        Assert.Equal((BattleMagic.RaisedCreature, 100 * 8 * 15 / 100 / 7), (skeletons.Creature, skeletons.Count));
         Assert.Equal(skeletons.Count, state.GetHero(A).Army.Stacks.Single(s => s.Stack.Creature == BattleMagic.RaisedCreature).Stack.Count);
     }
 
     // Blood Price ------------------------------------------------------------------------------
 
     [Theory]
-    [InlineData(1, 2)]
-    [InlineData(3, 4)]
+    [InlineData(1, 1)] // one 8-health footman: 8 / 5
+    [InlineData(3, 2)] // 8 / 3
     public void BloodPrice_TradesATenthOfAStack_ForMana(int rank, int gained)
     {
         var battle = Battle(("chaos.blood-price", rank));
@@ -333,8 +333,8 @@ public class LastSpellTests
         Assert.Null(battle.Engine.Cast(Attacker, "shadow.puppet-master", enemy.Id, null));
 
         var part = battle.State.Units.Single(u => u.Id != own.Id && u.Id != enemy.Id);
-        Assert.Equal((600 / 13, Attacker, Defender), (part.Count, part.Side, part.Owner));
-        Assert.Equal((100 - (600 / 13), Defender), (enemy.Count, enemy.Side));
+        Assert.Equal((600 / 8, Attacker, Defender), (part.Count, part.Side, part.Owner));
+        Assert.Equal((100 - (600 / 8), Defender), (enemy.Count, enemy.Side));
         Assert.Equal(100, part.InitialCount + enemy.InitialCount);
         Assert.Equal(enemy.SourceSlot, part.SourceSlot);
         Assert.Contains(battle.Events, e => e is BattleUnitSplit s && s.From == enemy.Id && s.Unit.Unit == part.Id);

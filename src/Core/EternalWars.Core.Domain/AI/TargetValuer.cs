@@ -108,12 +108,30 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
             return _weights.DefendTownValue + (own.Dwellings.Count * _weights.TownDwellingValue);
         }
 
-        // Creatures in the dwellings count only as far as the gold buys them, or they would call the hero home every day (ADR-114).
-        var resources = _state.GetPlayer(hero.Owner).Resources;
-        var waiting = _ai.ArmyPower(own.Garrison) + own.Available.Sum(a => _state.Creatures.Get(a.Key) is var line
-            ? (long)TownRules.MaxAffordable(resources, TownRules.CreatureCost(_state, own, line), a.Value) * line.FightValue
-            : 0);
+        // The guard it would leave there is not waiting for it (ADR-475).
+        var waiting = _ai.ArmyPower(own.Garrison) - _threats.GuardKept(hero, own.Garrison).Power + Buyable(hero.Owner, own);
         return waiting * 100 > power * _weights.TroopsTripPercent ? _weights.TroopsTripShare * Math.Min(waiting, Math.Max(power, _weights.TroopsTripFloor)) : 0;
+    }
+
+    /// <summary>
+    /// The army power of the creatures waiting in the town's dwellings that the town would buy for a hero now: only as far as the gold buys them,
+    /// or they would call the hero home every day (ADR-114), spent once over the lines, the highest tier first as the town buys, and not the gold
+    /// the town keeps back for what it saves for (ADR-475).
+    /// </summary>
+    private long Buyable(PlayerId owner, Town town)
+    {
+        var budget = _state.GetPlayer(owner).Resources - new ResourceSet(Gold: _ai.TownReserves.GetValueOrDefault(town.Id));
+        long power = 0;
+        foreach (var (id, available) in town.Available.Where(a => a.Value > 0).OrderByDescending(a => _state.Creatures.Get(a.Key).Tier).ThenBy(a => a.Key.Value))
+        {
+            var line = _state.Creatures.Get(id);
+            var cost = TownRules.CreatureCost(_state, town, line);
+            var count = TownRules.MaxAffordable(budget, cost, available);
+            budget -= cost * count;
+            power += (long)count * line.FightValue;
+        }
+
+        return power;
     }
 
     /// <summary>The own town a town gate should take the hero to: the one it needs most whose entrance is free; null when none is worth it.</summary>
@@ -236,11 +254,13 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
             return failed.Contains(far.Town.VisitPosition) ? null : far.Town.VisitPosition;
         }
 
-        // Stay out of reach of enemy heroes too strong for the hero (with the garrison, at an own town).
+        // Stay out of reach of enemy heroes too strong for the hero (with the garrison, at an own town); a player whose days to retake a town
+        // are counting down does not, as it is lost anyway without one (ADR-475).
+        var townless = _state.GetPlayer(hero.Owner).TownlessSince is not null;
         var candidates = Targets(hero)
             .Where(t => !(_ai.Preparing && t.Later) && !failed.Contains(t.Position) && !_ai.Claimed.Contains(t.Position) && t.Position != hero.Position)
             .Where(t => Leashed(t.Position))
-            .Where(t => _threats.Holds(_threats.DefenceAt(hero, t.Position), _threats.Danger(hero.Owner, t.Position, except: t.Position)));
+            .Where(t => townless || _threats.Holds(_threats.DefenceAt(hero, t.Position), _threats.Danger(hero.Owner, t.Position, except: t.Position)));
 
         MapPosition? best = null;
         var bestScore = 0.0;
@@ -283,6 +303,39 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         }
 
         return best;
+    }
+
+    /// <summary>
+    /// For a hero holding its town against an enemy (<see cref="ThreatMap.Defending"/>): an enemy hero on open ground it reaches today and
+    /// surely beats (the fight played out), worth more than the town it guards, the most valuable first; null when there is none and it stays
+    /// (ADR-475).
+    /// </summary>
+    public MapPosition? Sortie(Hero hero, HashSet<MapPosition> failed)
+    {
+        var guarded = _state.ObjectCellAt(hero.Position)?.Object is Town town
+            ? _weights.DefendTownValue + (town.Dwellings.Count * _weights.TownDwellingValue)
+            : 0;
+        var fights = 0;
+        foreach (var target in Targets(hero)
+                     .Where(t => t.Opponent is not null && t.Value > guarded && !failed.Contains(t.Position) && !_ai.Claimed.Contains(t.Position)
+                         && _state.HeroAt(t.Position) is { } enemy && _state.AreEnemies(hero.Owner, enemy.Owner) && _state.ObjectCellAt(t.Position) is null)
+                     .OrderByDescending(t => t.Value).ThenBy(t => t.Position.Y).ThenBy(t => t.Position.X))
+        {
+            if (fights++ >= _weights.FightsChecked)
+            {
+                break;
+            }
+
+            if (WalkCost(hero, target.Position) is { } cost && cost <= hero.MovementPoints
+                && _threats.Holds(_ai.ArmyPower(hero.Army), _threats.Danger(hero.Owner, target.Position, except: target.Position))
+                && _ai.Estimator.Fight(hero, target.Opponent!, target.OpponentAttack, target.OpponentDefense, target.Siege)
+                    .IsSafe(_ai.Careful ? Math.Min(target.MaxLoss, _weights.ArenaLoss) : target.MaxLoss))
+            {
+                return target.Position;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -420,7 +473,9 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
             var what = _state.ObjectCellAt(t.Position)?.Object.Definition.Id ?? (_state.HeroAt(t.Position) is { } h ? $"hero {h.Name}" : "guarded tile");
             var danger = _threats.Danger(hero.Owner, t.Position, except: t.Position);
             var safe = t.Opponent is not { } opponent ? "no fight"
-                : _ai.Estimator.Fight(hero, opponent, t.OpponentAttack, t.OpponentDefense, t.Siege).IsSafe(t.MaxLoss) ? $"safe vs {_ai.ArmyPower(opponent)}" : $"UNSAFE vs {_ai.ArmyPower(opponent)}";
+                : _ai.Estimator.Fight(hero, opponent, t.OpponentAttack, t.OpponentDefense, t.Siege) is var fight && fight.IsSafe(t.MaxLoss)
+                    ? $"safe vs {_ai.ArmyPower(opponent)}"
+                    : $"UNSAFE vs {_ai.ArmyPower(opponent)} (won {fight.Wins}/{fight.Runs}, loss {fight.LossFraction:0.00}, max {t.MaxLoss:0.00})";
             var path = WalkCost(hero, t.Position) is { } cost ? $"path {cost}" : "NO PATH";
             lines.Add($"  {t.Position} {what}: value {t.Value:0}, {safe}, {path}{(_threats.Holds(_threats.DefenceAt(hero, t.Position), danger) ? string.Empty : $", danger {danger}")}");
         }
@@ -559,7 +614,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         }
 
         var home = _state.ObjectCellAt(enemy.Position) is { Object: Town town, Cell: FootprintCell.Visit } && town.Owner == enemy.Owner ? SiegeRules.SpecOf(town) : null;
-        return new AiTarget(enemy.Position, _weights.EnemyHeroValue + (_weights.HeroArmyShare * theirs), seen, enemy.Attack, enemy.Defense, _weights.FightLoss, Siege: home);
+        return new AiTarget(enemy.Position, _weights.EnemyHeroValue + (_weights.HeroArmyShare * theirs), seen, enemy.Attack, enemy.Defense, scan.HeroFightLoss(theirs), Siege: home);
     }
 
     /// <summary>

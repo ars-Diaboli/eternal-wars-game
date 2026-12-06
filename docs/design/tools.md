@@ -14,7 +14,8 @@ problems panel, map settings window):
   under the brush and a "Heights from terrain" button for the whole map; an **"Auto height"** switch (on by default) that gives newly
   painted terrain its height there and about 3 tiles around. Placing an object of more than one tile levels the ground under it at its
   entrance's height, and painting near one levels it again. Each stroke or placement is one undo step. Heights are clamped to the
-  [relief's limits](presentation.md#art-direction) (walkable 0–4, water below 0, impassable rock above 4) and nothing more; the validator
+  [relief's limits](presentation.md#art-direction) (walkable 0–4, water below 0, impassable rock above 4, the shoreline at 0 for a beach or up to 4 beside walkable ground for a cliff
+  coast's lip: raise a shoreline with the brush for a cliff, lower it to 0 for a beach; heights from terrain give beaches) and nothing more; the validator
   does not warn about height;
 - the map's size: [resize, crop and shift](#editor-resize); [stamps](#editor-stamps) of map pieces;
 - scenery: [scatter](#editor-scatter) over an area, [rotation and mirroring](#editor-scenery-turn);
@@ -431,7 +432,7 @@ while Ctrl is held, and on the Template tab. A shortcut pressed in the middle of
   names it (ADR-265): link an unlinked gate with its only possible partner, point a one-way entrance at the only free exit, make what
   belongs to a missing player neutral, give a player without a start the one neutral town in its start zone, give a player without a
   town the neutral town nearest its heroes (when no other neutral town and no other such player's hero is as near), give a hero without an army what a hired hero
-  brings (its type's starter stack; for a hero of no type, a week of the first creature with a growth of its owner's nearest town on its
+  brings (its type's starter army; for a hero of no type, a week of the first creature with a growth of its owner's nearest town on its
   level, not a random one), paint a tournament player's missing start zone over the ground its heroes and towns reach (when that ground
   touches no other player's zone and holds no other player's start). The Fix button runs the
   selected problem's fix as one undo step; if the map changed since it was checked, nothing happens and Output says so.
@@ -477,6 +478,9 @@ differs from the saved one: undoing back to the saved step clears it); the zoom 
 - **Headless simulator** (`tools/EternalWars.Tools.Sim`, plain .NET, no Godot): battle statistics, scripted and AI-vs-AI games on hand-made
   or generated maps, replays, balance reports (towns, creatures, lines), template layouts and [fairness](random-maps.md#pipeline). Fast
   enough for CI and for tuning over thousands of games; CI generates and plays every shipped template (`sim maps`).
+- **Faction balance** (`sim balance`, ADR-495): the adventure AI plays every faction against every other from both seats on generated
+  maps, side by side; the report gives each faction's win share with its 95 % interval (marked strong or weak when it leaves out even),
+  the first seat's share, a faction-against-faction table and the games' lengths. A run repeats exactly from its seeds.
 
 ## Data tables
 Creatures, heroes, buildings, artifacts, spells, scenery and riddles are CSV tables in `src/Core/data` (JSON for nested data), embedded in

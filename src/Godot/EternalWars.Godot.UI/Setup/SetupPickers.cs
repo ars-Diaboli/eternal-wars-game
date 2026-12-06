@@ -229,7 +229,8 @@ public partial class CrestPicker : Button
 /// <summary>
 /// A player's hero on a random map's row (ADR-433): the chosen hero's portrait and name ("Random" when none), which opens the town's heroes'
 /// portraits by class, the mages then the warriors, four a row, with a "Random" button under them. With no town picked there is nothing to
-/// choose: the hero is drawn. Hovering a portrait puts the hero's name on the status bar.
+/// choose: the hero is drawn. Hovering a portrait puts the hero's name on the status bar. A hand-made map's starting hero shows the same way,
+/// faded and not clickable (<see cref="Fixed"/>).
 /// </summary>
 public partial class HeroPicker : Button
 {
@@ -253,6 +254,28 @@ public partial class HeroPicker : Button
 
     /// <summary>Another hero was picked.</summary>
     public event Action? Changed;
+
+    /// <summary>
+    /// A hero the player cannot change, as a row shows a picked one but faded and not clickable: a hand-made map's starting hero (its portrait,
+    /// or its lettered placeholder, and name), or "Random" for a placeholder hero, drawn when the game starts.
+    /// </summary>
+    public static Button Fixed(Core.Domain.Game.MapPreviewHero hero)
+    {
+        ArgumentNullException.ThrowIfNull(hero);
+        return new Button
+        {
+            Disabled = true,
+            FocusMode = FocusModeEnum.None,
+            CustomMinimumSize = UiSizes.Size(150, RowPortrait + (2 * UiIcons.IconPadding)),
+            Alignment = HorizontalAlignment.Left,
+            Icon = hero.Placeholder ? null : HeroIcons.PortraitOrPlaceholder(hero.Portrait, hero.Name, RowPortrait),
+            Text = hero.Placeholder ? "Random" : hero.Name,
+            Modulate = UiTheme.DimmedDisabled,
+            TooltipText = hero.Placeholder
+                ? "Hero: one of the town's, drawn when the game starts. The map does not let it be chosen."
+                : $"Hero: {hero.Name}. The map gives this player its hero; it cannot be changed.",
+        };
+    }
 
     /// <summary>The heroes offered (the town's), in their order; setting them shows Random. None leaves only a random hero.</summary>
     public IReadOnlyList<HeroDefinition> Heroes

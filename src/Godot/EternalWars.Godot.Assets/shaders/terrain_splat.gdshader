@@ -13,11 +13,15 @@
 // One terrain's picture repeats every 8 tiles; to hide the repeat the ground is cut into cells `variation_cell` tiles wide (along the same
 // wandering lines), each showing the picture shifted by its own random amount, and neighbouring cells meet with the same height blend over
 // the same band, so no straight seam and no regular pattern shows.
-// Steep ground (cliffs) is textured from the side as well (triplanar).
+// Steep ground (cliffs) is textured from the side as well (triplanar), and past `cliff_start` it turns to the cliff picture (ADR-478: a
+// layer of its own, `cliff_layer`, with its detail `cliff_detail`), read from all three sides with its normal map turned to each side, and
+// mixed with the ground's by height, so rock breaks through the grass on a steep bank before it covers it.
 // A terrain with detail maps (a layer of `detail_layers`: normal XY, roughness, ambient occlusion) bends the light by its normal map, read
 // from above only (the sides stay flat), and gives its roughness and occlusion; the others are flat, 0.95 rough and unoccluded.
 // A terrain with a glow map (a layer of `glow_layers`, lava's cracks) gives off that light, from above only, mixed as its detail is.
 // The pictures are shown as painted (ADR-473): no tint on a terrain's own picture, the maps at their own strength, the broad patches faint.
+// The waterline (ADR-478) is where the ground meets the water's surface (`sea_y`), not a tile's edge: above it the water terrains' bed gives
+// way to the land round it, and under it the land gives way to the bed, wherever both are near.
 // The tile grid is an overlay drawn here: thin anti-aliased lines along the tile edges, on when `grid` is.
 // The other level can show faintly through this one (ADR-287): with `ghost` above 0 each tile mixes in that share of the flat colour of
 // the terrain `ghost_map` (the other level's terrain map) has there.
@@ -72,11 +76,48 @@ uniform sampler2D ghost_map : filter_nearest, repeat_disable;
 uniform float ghost : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 ghost_color_of[MAX_TERRAINS] : source_color;
 
+// The cliff picture's layer and detail layer (0: none); where it starts to show (the normal's height, cos of the slope: 0.77 ≈ 40°) and
+// where it is all cliff (0.5 = 60°); how much the faces are darkened (crevices facing away from the sky).
+uniform int cliff_layer = 0;
+uniform int cliff_detail = 0;
+uniform float cliff_start : hint_range(0.0, 1.0) = 0.77;
+uniform float cliff_full : hint_range(0.0, 1.0) = 0.5;
+uniform float cliff_shade : hint_range(0.0, 1.0) = 0.2;
+
+// The water terrains' numbers (deep, shallow) and the water's surface in the mesh's height; how far either side of it the bed and the land trade.
+uniform ivec2 water_terrains = ivec2(-1);
+uniform float sea_y = 0.0;
+uniform float shore_band = 0.04;
+
 uniform float grid : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 grid_color : source_color = vec4(0.0, 0.0, 0.0, 0.4);
 
 // Normal XY 0.5 (flat), roughness, no occlusion.
 const vec4 FLAT_DETAIL = vec4(0.5, 0.5, 0.95, 1.0);
+
+// Cloud shadows (ADR-488): a slow drifting noise of soft patches darkening the ground; `cloud_shadow` (a global the atmosphere sets, 0 with
+// the atmosphere off) is how dark the darkest patch is.
+global uniform float cloud_shadow;
+
+float cloud_hash(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+float cloud_value(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(cloud_hash(i), cloud_hash(i + vec2(1.0, 0.0)), u.x), mix(cloud_hash(i + vec2(0.0, 1.0)), cloud_hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+// 0 in the sun, 1 under the thickest cloud, at a point of the ground (in tiles).
+float clouds_at(vec2 xz) {
+	vec2 p = xz * 0.045 + TIME * vec2(0.011, 0.004);
+	float n = cloud_value(p) * 0.55 + cloud_value(p * 2.1 + 3.7) * 0.3 + cloud_value(p * 4.3 + 9.1) * 0.15;
+	return smoothstep(0.48, 0.72, n);
+}
 
 varying vec3 local_position;
 varying vec3 local_normal;
@@ -230,6 +271,21 @@ void fragment() {
 			}
 		}
 	}
+	// At the waterline: above it the land's terrains, under it the water's bed, where both are among the nine (ADR-478).
+	float wet = 0.0;
+	float dry = 0.0;
+	for (int i = 0; i < 9; i++) {
+		bool water = terrains[i] == water_terrains.x || terrains[i] == water_terrains.y;
+		wet += water ? influence[i] : 0.0;
+		dry += water ? 0.0 : influence[i];
+	}
+	if (wet > 0.0 && dry > 0.0) {
+		float above = smoothstep(sea_y - shore_band, sea_y + shore_band, local_position.y);
+		for (int i = 0; i < 9; i++) {
+			bool water = terrains[i] == water_terrains.x || terrains[i] == water_terrains.y;
+			influence[i] *= water ? 1.0 - above : above;
+		}
+	}
 	for (int i = 0; i < 9; i++) {
 		strongest = max(strongest, influence[i]);
 	}
@@ -263,17 +319,69 @@ void fragment() {
 	vec3 color = vec3(0.0);
 	vec4 detail = vec4(0.0);
 	vec3 glow = vec3(0.0);
+	float ground_height = 0.0;
 	float total = 0.0;
 	for (int i = 0; i < 9; i++) {
 		float share = max(heights[i] - line, 0.0);
 		color += colors[i] * share;
 		detail += details[i] * share;
 		glow += glows[i] * share;
+		ground_height += (heights[i] - influence[i]) * share;
 		total += share;
 	}
 	color /= total;
 	detail /= total;
 	glow /= total;
+	ground_height /= total;
+
+	// The normal map read from above: its X along the map's x, its Y (up the picture) along -z.
+	vec2 bend_xy = (detail.xy * 2.0 - 1.0) * normal_strength;
+	vec3 light_bend = vec3(bend_xy.x, 0.0, -bend_xy.y);
+
+	// Cliffs (ADR-478): past cliff_start the cliff picture rises through the ground's by height, all cliff by cliff_full.
+	vec3 up_normal = normalize(local_normal);
+	float steep = 1.0 - smoothstep(cliff_full, cliff_start, up_normal.y);
+	if (steep > 0.0 && cliff_layer > 0) {
+		vec3 faces = pow(abs(up_normal), vec3(4.0));
+		faces /= faces.x + faces.y + faces.z;
+		float cl = float(cliff_layer);
+		// The sides are read upright: the picture's v runs down it, so against the height (its top at the cliff's top, its green up).
+		vec2 side_x = vec2(p.z, -p.y);
+		vec2 side_z = vec2(p.x, -p.y);
+		vec2 dx_x = vec2(dx.z, -dx.y);
+		vec2 dy_x = vec2(dy.z, -dy.y);
+		vec2 dx_z = vec2(dx.x, -dx.y);
+		vec2 dy_z = vec2(dy.x, -dy.y);
+		vec4 rock = faces.y * textureGrad(albedo_layers, vec3(p.xz, cl), dx.xz, dy.xz)
+			+ faces.x * textureGrad(albedo_layers, vec3(side_x, cl), dx_x, dy_x)
+			+ faces.z * textureGrad(albedo_layers, vec3(side_z, cl), dx_z, dy_z);
+		vec4 rock_detail = FLAT_DETAIL;
+		vec3 rock_bend = vec3(0.0);
+		if (cliff_detail > 0) {
+			float cd = float(cliff_detail);
+			vec4 top_d = textureGrad(detail_layers, vec3(p.xz, cd), dx.xz, dy.xz);
+			vec4 x_d = textureGrad(detail_layers, vec3(side_x, cd), dx_x, dy_x);
+			vec4 z_d = textureGrad(detail_layers, vec3(side_z, cd), dx_z, dy_z);
+			rock_detail = faces.y * top_d + faces.x * x_d + faces.z * z_d;
+			// Each side's normal map bent in that side's plane: x faces across z and up, z faces across x and up.
+			vec2 b_top = (top_d.xy * 2.0 - 1.0) * normal_strength;
+			vec2 b_x = (x_d.xy * 2.0 - 1.0) * normal_strength;
+			vec2 b_z = (z_d.xy * 2.0 - 1.0) * normal_strength;
+			rock_bend = faces.y * vec3(b_top.x, 0.0, -b_top.y) + faces.x * vec3(0.0, b_x.y, b_x.x) + faces.z * vec3(b_z.x, b_z.y, 0.0);
+		}
+		// Faces turned from the sky are darker: the crevices and overhangs a heightfield cannot show.
+		rock.rgb *= 1.0 - cliff_shade * steep;
+		float ground_stands = (1.0 - steep) + ground_height;
+		float rock_stands = steep + rock.a * height_relief;
+		float cliff_line = max(ground_stands, rock_stands) - blend_depth;
+		float ground_share = max(ground_stands - cliff_line, 0.0);
+		float rock_share = max(rock_stands - cliff_line, 0.0);
+		float shares = ground_share + rock_share;
+		color = (color * ground_share + rock.rgb * rock_share) / shares;
+		detail = (detail * ground_share + rock_detail * rock_share) / shares;
+		glow *= ground_share / shares;
+		light_bend = (light_bend * ground_share + rock_bend * rock_share) / shares;
+	}
 
 	// Broad patches a little lighter and darker, so a wide plain of one texture does not read as a tiled picture; faint, so the pictures'
 	// own colours stay (the textures carry their own even variation, ADR-458).
@@ -298,10 +406,13 @@ void fragment() {
 		color = mix(color, grid_color.rgb, grid_line * grid_color.a * grid * on_map);
 	}
 
-	// The normal map read from above: its X along the map's x, its Y (up the picture) along -z, added to the mesh's normal.
-	vec2 bend_xy = (detail.xy * 2.0 - 1.0) * normal_strength;
-	vec3 bent = normalize(normalize(local_normal) + vec3(bend_xy.x, 0.0, -bend_xy.y));
+	// The normal maps' bend added to the mesh's normal.
+	vec3 bent = normalize(up_normal + light_bend);
 	NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(bent, 0.0))).xyz);
+
+	if (cloud_shadow > 0.0) {
+		color *= 1.0 - cloud_shadow * clouds_at(local_position.xz);
+	}
 
 	ALBEDO = color;
 	EMISSION = glow * glow_energy;

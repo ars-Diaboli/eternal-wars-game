@@ -68,6 +68,12 @@ public sealed record AiWeights
     /// <summary>A place is safe from an enemy hero when the army there has at least this share of the enemy's power.</summary>
     public double SafeShare { get; init; } = 0.8;
 
+    /// <summary>
+    /// A hero taking a town's garrison leaves enough of it to hold the town against the strongest enemy hero in sight when what it takes still
+    /// gives it at least this many times that enemy's power (ADR-475).
+    /// </summary>
+    public double GuardSpareTimes { get; init; } = 1.5;
+
     /// <summary>A secondary hero hands its troops to the main hero when it carries at least this much army power (or a quarter of the main army).</summary>
     public long CarryThreshold { get; init; } = 1000;
 
@@ -254,6 +260,12 @@ public sealed record AiWeights
 
     /// <summary>The share of its army power a hero accepts to lose taking a town or beating an enemy hero.</summary>
     public double FightLoss { get; init; } = 0.5;
+
+    /// <summary>
+    /// Against an enemy hero a sure win may cost more than <see cref="FightLoss"/>: the hero accepts losing up to this share of the enemy's army
+    /// power, as the enemy loses all of it (ADR-475).
+    /// </summary>
+    public double HeroTradeShare { get; init; } = 0.8;
 
     // Spending -----------------------------------------------------------------------------------------
 

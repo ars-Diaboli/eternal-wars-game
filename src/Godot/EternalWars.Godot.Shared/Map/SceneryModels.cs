@@ -35,6 +35,33 @@ internal sealed class SceneryModels
         return model;
     }
 
+    /// <summary>
+    /// A tree's meshes sway in the wind (ADR-489), from the model's foot up, its top moving a twentieth of its height (a forest's less, it is
+    /// wide); rocks and the other objects stand still.
+    /// </summary>
+    private static List<(Mesh Mesh, Transform3D Place)> Sway(string path, List<(Mesh Mesh, Transform3D Place)> parts)
+    {
+        var name = path.GetFile();
+        var sway = name.Contains("_forest_", StringComparison.Ordinal) ? 0.025f
+            : name.Contains("_tree_", StringComparison.Ordinal) || name.Contains("_dead-tree_", StringComparison.Ordinal) ? 0.05f
+            : 0f;
+        if (sway == 0f)
+        {
+            return parts;
+        }
+
+        var bounds = parts.Select(p => p.Place * p.Mesh.GetAabb()).Aggregate((a, b) => a.Merge(b));
+        return
+        [
+            .. parts.Select(p =>
+            {
+                var inverse = p.Place.AffineInverse();
+                var (low, high) = ((inverse * bounds.Position).Y, (inverse * bounds.End).Y);
+                return (Foliage.Swaying(p.Mesh, Math.Min(low, high), Math.Abs(high - low), sway), p.Place);
+            }),
+        ];
+    }
+
     /// <summary>The model of a map object other than scenery (ADR-437), or null when its file is not there.</summary>
     public SceneryModel? FindObject(MapObjectDefinition definition) => Load($"{ObjectFolder}{ObjectModelName(definition)}.glb");
 
@@ -69,7 +96,7 @@ internal sealed class SceneryModels
             }
 
             root.Free();
-            model = parts.Count > 0 ? new SceneryModel(parts) : null;
+            model = parts.Count > 0 ? new SceneryModel(Sway(path, parts)) : null;
         }
 
         _loaded[path] = model;
@@ -85,16 +112,27 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     /// <summary>The box around the whole model, in its own space.</summary>
     public Aabb Bounds { get; } = parts.Select(p => p.Place * p.Mesh.GetAabb()).Aggregate((a, b) => a.Merge(b));
 
+    /// <summary>The least and the most a resource pile is turned off the tile grid, in degrees (ADR-484).</summary>
+    public const float PileSlantMin = 30f;
+
+    /// <summary>The most a resource pile is turned off the tile grid, in degrees.</summary>
+    public const float PileSlantMax = 45f;
+
     /// <summary>
     /// Where the model of <paramref name="known"/> stands: centred on its footprint's box, on the lowest ground of its blocked cells, made no
     /// larger than the footprint as drawn, turned and mirrored as the piece lies. A footprint that looks the same turned a quarter (or a half)
-    /// is turned further by its tile, so the same rock does not stand alike everywhere.
+    /// is turned further by its tile, so the same rock does not stand alike everywhere. A resource pile is also turned
+    /// <see cref="PileSlantMin"/>–<see cref="PileSlantMax"/>° off the grid by its tile (ADR-484), so the camera sees it from a corner, in depth,
+    /// not face on; it is made small enough to stay inside its tile turned.
     /// </summary>
     public Transform3D Place(AdventureMap map, KnownObject known)
     {
         var drawn = known.Definition.Footprint;
+        var slant = known.Definition.Kind == MapObjectKind.ResourcePile ? Mathf.DegToRad(Slant(known)) : 0f;
+        var (cos, sin) = (MathF.Abs(MathF.Cos(slant)), MathF.Abs(MathF.Sin(slant)));
         var size = Bounds.Size;
-        var scale = Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(size.X, 0.01f), drawn.Height * MapSpace.TileSize / Math.Max(size.Z, 0.01f)));
+        var (across, deep) = ((size.X * cos) + (size.Z * sin), (size.X * sin) + (size.Z * cos)); // the turned model's box
+        var scale = Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(across, 0.01f), drawn.Height * MapSpace.TileSize / Math.Max(deep, 0.01f)));
         var centre = Bounds.GetCenter();
         var fit = new Transform3D(Basis.Identity.Scaled(Vector3.One * scale), new Vector3(-centre.X, -Bounds.Position.Y, -centre.Z) * scale);
 
@@ -103,7 +141,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         var mirror = orientation.Mirrored && !Same(drawn, drawn.Oriented(new Orientation(0, mirrored: true)))
             ? Basis.Identity.Scaled(new Vector3(-1, 1, 1))
             : Basis.Identity;
-        var basis = new Basis(Vector3.Up, -Mathf.Pi / 2 * turns) * mirror; // a quarter turn clockwise seen from above (y grows south)
+        var basis = new Basis(Vector3.Up, (-Mathf.Pi / 2 * turns) - slant) * mirror; // a quarter turn clockwise seen from above (y grows south)
 
         var lying = known.Footprint;
         var ground = float.MaxValue;
@@ -123,6 +161,14 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             ground == float.MaxValue ? corner.Y : ground,
             corner.Z + ((lying.Height - 1) * MapSpace.TileSize / 2));
         return new Transform3D(basis, origin) * fit;
+    }
+
+    /// <summary>A pile's turn off the grid by its tile, from <see cref="PileSlantMin"/> to <see cref="PileSlantMax"/> degrees.</summary>
+    private static float Slant(KnownObject known)
+    {
+        var hash = unchecked(((uint)known.Position.X * 2654435761u) ^ ((uint)known.Position.Y * 40503u) ^ ((uint)known.Position.Level * 97u));
+        hash ^= hash >> 15;
+        return PileSlantMin + ((PileSlantMax - PileSlantMin) * (hash % 1000) / 999f);
     }
 
     /// <summary>The quarter turns a piece may take beyond its own, by its tile: any for a shape a quarter turn keeps, 0 or 2 for one a half turn keeps.</summary>

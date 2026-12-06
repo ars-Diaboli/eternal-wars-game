@@ -185,6 +185,9 @@ public sealed class GameState
 
     public GameDate Date { get; internal set; } = GameDate.First;
 
+    /// <summary>Every player's weekly standing and tallies (ADR-490): kept from the events, read by the result screen and the achievements; no rule reads it.</summary>
+    public GameChronicle Chronicle { get; } = new();
+
     /// <summary>This week's event (ADR-073), announced when the week starts.</summary>
     public Turns.WeekEvent WeekEvent { get; internal set; } = Turns.WeekEvent.None;
 

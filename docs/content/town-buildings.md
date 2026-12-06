@@ -64,7 +64,7 @@ In Stronghold and Swamp Bestiary, Town Hall needs `war-lodge 1` instead of `mage
 | Blacksmith | sells the healing tent, the ammo cart and a lost offensive machine to the visiting hero (ADR-056) | ✅ |
 | Marketplace | level 2 (Resource Silo): +1 lumber, +1 ore a day; trading gold against resources, rates by the number of marketplace towns (ADR-067, [towns-and-economy.md](../design/towns-and-economy.md#marketplace-implemented-adr-067)) | ✅ silo and trading |
 | Mage Guild | spells of its level, of the town's own school: 3 each at levels 1 and 2, 2 each at levels 3 and 4 (ADR-047, ADR-071); sells a spell book for **500 gold**; a hero in a town with a guild refills its mana (ADR-071); level 4 is a placeholder | ⏳ magic (Phase 5) |
-| Tavern | hire 2 heroes (1 native + 1 adjacent); Brotherhood (**1000 gold + 5 ore**): 4 heroes (2 native, 2 adjacent). Stronghold and Swamp Bestiary (no ring): 1 native + 1 warrior of another town; Brotherhood 2 native + 2 warriors (`TavernRules.Slots`). 2500 gold each (ADR-060); the pool is per player and faction, hired heroes get a starter stack, retreated and surrendered heroes come back as they were (ADR-070, ADR-081). Not built: the map tavern has its own weekly pool of 4 random heroes of any faction, shared by all players (ADR-071) ([towns-and-economy.md](../design/towns-and-economy.md#tavern-implemented-adr-060)) | ✅ (ADR-081); map tavern ⏳ |
+| Tavern | hire 2 heroes (1 native + 1 adjacent); Brotherhood (**1000 gold + 5 ore**): 4 heroes (2 native, 2 adjacent). Stronghold and Swamp Bestiary (no ring): 1 native + 1 warrior of another town; Brotherhood 2 native + 2 warriors (`TavernRules.Slots`). 2500 gold each (ADR-060); the pool is per player and faction, hired heroes get a starter army of equal worth (ADR-499), retreated and surrendered heroes come back as they were (ADR-070, ADR-081). Not built: the map tavern has its own weekly pool of 4 random heroes of any faction, shared by all players (ADR-071) ([towns-and-economy.md](../design/towns-and-economy.md#tavern-implemented-adr-060)) | ✅ (ADR-081); map tavern ⏳ |
 | Caravan | hire creatures from owned map dwellings; move troops between towns (ADR-054); cost and requirement are placeholders | ✅ |
 | War Lodge | Stronghold and Swamp Bestiary instead of the mage guild: a visiting hero (or one in town when it is built) learns the warcries up to the lodge's level, Rally 1, Intimidate 2, Terror 3, and uses those its Warcry skill allows (ADR-112) | ✅ |
 | Growth buildings | +5 a week to every tier-1 dwelling / +2 to every tier-2 dwelling of the town, flat, after the fort's percent (ADR-071, ADR-112) | ✅ |
@@ -116,7 +116,8 @@ upgradeable.
   stacks of that line can be upgraded in the town for the price difference.
 - **Dwellings need the Fort** (ADR-066), in play and in the editor.
 - **Growth**: a new dwelling opens with one week of creatures; every Monday each built dwelling adds its creature's
-  weekly growth, owned or not, and unbought creatures accumulate. The upgrade does not raise growth. The fort raises
+  weekly growth, owned or not, and unbought creatures accumulate; a growth of 2.5 is 2 in the game's odd weeks and 3 in the even ones
+  (ADR-509). The upgrade does not raise growth. The fort raises
   the growth of the town's dwellings (opening week included): **Citadel +50 %, Castle +100 %**, the bonus rounded down
   (growth 1 stays 1 with a Citadel, 2 with a Castle; ADR-066). Map dwellings never get it. The growth numbers in the
   tables below are the base growth.
@@ -145,8 +146,8 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
 | 2 | Archer (10, 165 gold) | Marksman (210 gold) |
 | 3 | Monk (5, 450 gold) | Priest (580 gold) |
 | 3 | Griffin (5, 450 gold) | Royal Griffin (580 gold) |
-| 4 | Lancer (3, 1 100 gold) | Champion (1 450 gold) |
-| 4 | Paladin (3, 1 100 gold) | Sacred Warrior (1 450 gold) |
+| 4 | Lancer (2.5, 1 320 gold) | Champion (1 740 gold) |
+| 4 | Paladin (2.5, 1 320 gold) | Sacred Warrior (1 740 gold) |
 | 5 | Radiant Spirit (1, 3 300 gold, crystal 1) | Seraph (4 300 gold, crystal 2) |
 
 ### Sylvan
@@ -159,7 +160,7 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
 | 2 | Hunter (9, 185 gold) | Arcane Archer (240 gold) |
 | 3 | Druid (5, 450 gold) | Druid Elder (580 gold) |
 | 3 | Pegasus (5, 450 gold) | Silver Pegasus (580 gold) |
-| 4 | Moon Doe (3, 1 100 gold) | Unicorn (1 450 gold) |
+| 4 | Moon Doe (2.5, 1 320 gold) | Unicorn (1 740 gold) |
 | 4 | Treant (2, 1 650 gold) | Ancient Treant (2 150 gold) |
 | 5 | Fire Bird (1, 3 300 gold, mercury 1) | Phoenix (4 300 gold, mercury 2) |
 
@@ -170,10 +171,10 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
 | 1 | Gremlin (20, 50 gold) | Gremlin Master (65 gold) |
 | 1 | Dwarf (15, 65 gold) | Dwarf Defender (85 gold) |
 | 2 | Gargoyle (9, 185 gold) | Obsidian Gargoyle (240 gold) |
-| 2 | Iron Golem (7, 240 gold) | Animated Armor (310 gold) |
+| 2 | Iron Golem (8, 210 gold) | Animated Armor (270 gold) |
 | 3 | Snow Maiden (5, 450 gold) | Enchantress (580 gold) |
 | 3 | Sorcerer (5, 450 gold) | Mage (580 gold) |
-| 4 | Djinn (3, 1 100 gold) | Djinn Sultan (1 450 gold) |
+| 4 | Djinn (2.5, 1 320 gold) | Djinn Sultan (1 740 gold) |
 | 4 | Naga (2, 1 650 gold) | Naga Queen (2 150 gold) |
 | 5 | Colossus (1, 3 300 gold, mercury 1) | Titan (4 300 gold, mercury 2) |
 
@@ -187,8 +188,8 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
 | 2 | Wight (9, 185 gold) | Wraith (240 gold) |
 | 3 | Vampire (5, 450 gold) | Vampire Lord (580 gold) |
 | 3 | Death Weaver (5, 450 gold) | Fate Weaver (580 gold) |
-| 4 | Dark Knight (3, 1 100 gold) | Death Knight (1 450 gold) |
-| 4 | Lich (3, 1 100 gold) | Arch Lich (1 450 gold) |
+| 4 | Dark Knight (2.5, 1 320 gold) | Death Knight (1 740 gold) |
+| 4 | Lich (2.5, 1 320 gold) | Arch Lich (1 740 gold) |
 | 5 | Bone Dragon (1, 3 300 gold, mercury 1) | Ghost Dragon (4 300 gold, mercury 2) |
 
 ### Inferno
@@ -201,8 +202,8 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
 | 2 | Tormentor (9, 185 gold) | Lacerator (240 gold) |
 | 3 | Succubus (5, 450 gold) | Succubus Mistress (580 gold) |
 | 3 | Hell Charger (5, 450 gold) | Nightmare (580 gold) |
-| 4 | Pit Fiend (3, 1 100 gold) | Pit Lord (1 450 gold) |
-| 4 | Juggernaut (2, 1 650 gold) | Ravager (2 150 gold) |
+| 4 | Pit Fiend (2, 1 650 gold) | Pit Lord (2 150 gold) |
+| 4 | Juggernaut (2.5, 1 320 gold) | Ravager (1 740 gold) |
 | 5 | Devil (1, 3 300 gold, mercury 1) | Arch Devil (4 300 gold, mercury 2) |
 
 ### Dungeon
@@ -212,25 +213,25 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
 | 1 | Troglodyte (18, 55 gold) | Deep Troglodyte (70 gold) |
 | 1 | Scout (15, 65 gold) | Stalker (85 gold) |
 | 2 | Medusa (8, 210 gold) | Putrid Medusa (270 gold) |
-| 2 | Minotaur (7, 240 gold) | Minotaur Guard (310 gold) |
+| 2 | Minotaur (8, 210 gold) | Minotaur Guard (270 gold) |
 | 3 | Dark Raider (5, 450 gold) | Grim Raider (580 gold) |
 | 3 | Shadow Mistress (5, 450 gold) | Shadow Matriarch (580 gold) |
-| 4 | Manticore (3, 1 100 gold) | Scorpicore (1 450 gold) |
-| 4 | Spectator (3, 1 100 gold) | Beholder (1 450 gold) |
+| 4 | Manticore (2.5, 1 320 gold) | Scorpicore (1 740 gold) |
+| 4 | Spectator (2.5, 1 320 gold) | Beholder (1 740 gold) |
 | 5 | Shadow Horror (1, 3 300 gold, sulfur 1) | Shadow Reaper (4 300 gold, sulfur 2) |
 
 ### Stronghold
 
 | Tier | Creature (growth a week, price) | Upgrade (price) |
 |---|---|---|
-| 1 | Goblin (22, 45 gold) | Hobgoblin (60 gold) |
-| 1 | Harpy (14, 70 gold) | Fury (90 gold) |
+| 1 | Goblin (20, 50 gold) | Hobgoblin (65 gold) |
+| 1 | Harpy (15, 65 gold) | Fury (85 gold) |
 | 2 | Orc (9, 185 gold) | Orc Berserker (240 gold) |
 | 2 | Wolf Rider (8, 210 gold) | Wolf Raider (270 gold) |
 | 3 | Centaur (5, 450 gold) | Centaur Warchief (580 gold) |
 | 3 | Ogre (5, 450 gold) | Ogre Mage (580 gold) |
-| 4 | Roc (5, 660 gold) | Thunderbird (860 gold) |
-| 4 | Cyclops (3, 1 100 gold) | Cyclops King (1 450 gold) |
+| 4 | Roc (2.5, 1 320 gold) | Thunderbird (1 740 gold) |
+| 4 | Cyclops (2.5, 1 320 gold) | Cyclops King (1 740 gold) |
 | 5 | Behemoth (1, 3 300 gold, crystal 1) | Ancient Behemoth (4 300 gold, crystal 2) |
 
 ### Swamp Bestiary
@@ -239,12 +240,12 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
 |---|---|---|
 | 1 | Lizardman (16, 60 gold) | Lizard Warrior (80 gold) |
 | 1 | Kappa (15, 65 gold) | Kappa Shaman (85 gold) |
-| 2 | Jungle Horror (7, 240 gold) | Jungle Terror (310 gold) |
+| 2 | Jungle Horror (8, 210 gold) | Jungle Terror (270 gold) |
 | 2 | Mantis (9, 185 gold) | Serpent Fly (240 gold) |
 | 3 | Basilisk (5, 450 gold) | Greater Basilisk (580 gold) |
 | 3 | Owlbear (5, 450 gold) | Elder Owlbear (580 gold) |
-| 4 | Gorgon (3, 1 100 gold) | Mighty Gorgon (1 450 gold) |
-| 4 | Wyvern (3, 1 100 gold) | Wyvern Monarch (1 450 gold) |
+| 4 | Gorgon (2.5, 1 320 gold) | Mighty Gorgon (1 740 gold) |
+| 4 | Wyvern (2.5, 1 320 gold) | Wyvern Monarch (1 740 gold) |
 | 5 | Hydra (1, 3 300 gold, sulfur 1) | Chaos Hydra (4 300 gold, sulfur 2) |
 
 ## Open

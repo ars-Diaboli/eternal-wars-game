@@ -12,8 +12,8 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
-/// The new hero screen's artifacts (ADR-407): the <see cref="PaperDoll"/>, the relics and sets the hero has pieces of under it (their progress, the
-/// bonus in the tooltip, Join and Take apart), Take off all, and the <see cref="BackpackGrid"/>. ADR-162's moves stay: drag an artifact onto the
+/// The new hero screen's artifacts (ADR-407): the <see cref="PaperDoll"/>, under it the relics it can Join or Take apart (a relic's or set's
+/// progress is in its pieces' tooltips and information, ADR-501), Take off all, and the <see cref="BackpackGrid"/>. ADR-162's moves stay: drag an artifact onto the
 /// doll or into the backpack. A click picks an artifact, and a click on a place that takes it moves it there; while one is picked or dragged, the
 /// place it goes to is ringed (the first free place of its slot, else the first, which the core replaces) and the rest dim. A double click
 /// (or Enter on a focused one) puts a carried artifact on or takes a worn one off. A click on an empty doll place filters the backpack to its slot. While a question waits
@@ -37,18 +37,18 @@ internal sealed class HeroGearSection : HeroSection
 
     /// <param name="tile">The side of the doll's and the backpack's tiles: the exchange screen's are smaller.</param>
     /// <param name="scrollingBackpack">Shows the scrolling backpack beside the paper doll.</param>
-    public HeroGearSection(IHeroSectionHost panel, int tile = ArtifactTile.DefaultSize, bool scrollingBackpack = false)
+    public HeroGearSection(IHeroSectionHost panel, int tile = ArtifactTile.DefaultSize, bool scrollingBackpack = false, int? backpackColumns = null)
         : base(panel)
     {
         Doll = new PaperDoll(tile);
-        Backpack = new BackpackGrid(columns: scrollingBackpack ? 5 : 10, tile: tile, scrolling: scrollingBackpack);
+        Backpack = new BackpackGrid(columns: backpackColumns ?? (scrollingBackpack ? 5 : 10), tile: tile, scrolling: scrollingBackpack);
         foreach (var (_, dollTile) in Doll.Places)
         {
             var on = dollTile;
             on.Pressed += () => ClickDoll(on);
             on.GuiInput += e => TileInput(e, on, worn: true);
             on.WithArtifactDrag(() => Held(on, worn: true), item => DollTakes(item, Doll.PlaceOf(on)), item => Drop(item, toDoll: true))
-                .WithInfo(detailed => on.Artifact is { } artifact ? InfoSheets.Artifact(State, artifact.Id, detailed) : null);
+                .WithInfo(detailed => on.Artifact is { } artifact ? InfoSheets.Artifact(State, artifact.Id, detailed, Shown) : null);
         }
 
         foreach (var cellTile in Backpack.Tiles)
@@ -57,7 +57,7 @@ internal sealed class HeroGearSection : HeroSection
             cell.Pressed += () => ClickBackpack(cell);
             cell.GuiInput += e => TileInput(e, cell, worn: false);
             cell.WithArtifactDrag(() => Held(cell, worn: false), BackpackTakes, item => Drop(item, toDoll: false))
-                .WithInfo(detailed => cell.Artifact is { } artifact ? InfoSheets.Artifact(State, artifact.Id, detailed) : null);
+                .WithInfo(detailed => cell.Artifact is { } artifact ? InfoSheets.Artifact(State, artifact.Id, detailed, Shown) : null);
         }
 
         // Let go anywhere on the figure or the grid: the figure puts a carried artifact on, the grid takes a worn one off.
@@ -172,7 +172,7 @@ internal sealed class HeroGearSection : HeroSection
             if (InfoWindow.Current is { } window)
             {
                 var rect = tile.GetGlobalRect();
-                window.Open(InfoSheets.Artifact(State, id, window.Detailed), new Vector2(rect.End.X, rect.GetCenter().Y));
+                window.Open(InfoSheets.Artifact(State, id, window.Detailed, hero), new Vector2(rect.End.X, rect.GetCenter().Y));
             }
         }));
         return actions;
@@ -458,8 +458,9 @@ internal sealed class HeroGearSection : HeroSection
     }
 
     /// <summary>
-    /// A tile's lines after its name and rarity: the slot, what it gives, its relic's or set's progress; for a carried artifact what putting it on
-    /// would change ("Put on: +2 Attack, −1 Knowledge; takes off Helm of …") or why it cannot be worn.
+    /// A tile's lines after its name and rarity: the slot, what it gives, its relic or set with what the whole gives and each piece worn, carried
+    /// or missing (ADR-501); for a carried artifact what putting it on would change ("Put on: +2 Attack, −1 Knowledge; takes off Helm of …") or
+    /// why it cannot be worn.
     /// </summary>
     private string Details(Hero hero, ArtifactDefinition artifact, bool carried)
     {
@@ -470,17 +471,7 @@ internal sealed class HeroGearSection : HeroSection
             lines.Add($"Pieces: {string.Join(", ", artifact.Pieces.Select(p => artifacts.Get(p).Name))}");
         }
 
-        if (artifacts.RelicOf(artifact.Id) is { } relic)
-        {
-            var pieces = artifacts.Get(relic).Pieces;
-            lines.Add($"A piece of {artifacts.Get(relic).Name}: {pieces.Count(hero.Artifacts.IsWorn)}/{pieces.Count} worn");
-        }
-
-        if (artifact.Set is { } set)
-        {
-            var pieces = artifacts.PiecesOf(set).ToList();
-            lines.Add($"Set {artifacts.GetSet(set).Name}: {pieces.Count(p => hero.Artifacts.IsWorn(p.Id))}/{pieces.Count} worn");
-        }
+        lines.AddRange(InfoSheets.ArtifactWhole(State, artifact, hero));
 
         if (carried)
         {
@@ -490,7 +481,10 @@ internal sealed class HeroGearSection : HeroSection
         return string.Join('\n', lines);
     }
 
-    /// <summary>Each relic the hero has pieces of (or has whole) and each set: its progress, Join or Take apart.</summary>
+    /// <summary>
+    /// The relics the hero can do something with: Take apart for one it has whole, Join for one whose pieces it wears. A relic's or a set's
+    /// progress is in its pieces' tooltips and information (ADR-501), not here.
+    /// </summary>
     private void ShowRelics(Hero hero)
     {
         Relics.ClearChildren();
@@ -513,36 +507,16 @@ internal sealed class HeroGearSection : HeroSection
                 };
                 Relics.AddChild(Line(relic.Name, ArtifactLook.Colour(relic), $"{relic.Name}: {bonus}", apart));
             }
-            else if (relic.Pieces.Any(has.Contains))
+            else if (ready.Contains(id))
             {
-                var pieces = relic.Pieces.Select(p => $"{artifacts.Get(p).Name}: {(hero.Artifacts.IsWorn(p) ? "worn" : has.Contains(p) ? "carried" : "missing")}");
-                var join = ready.Contains(id) ? new Button { Text = "Join", TooltipText = $"Assemble {relic.Name} from its worn pieces" }.WithIcon(UiIcon.Join, keepText: true) : null;
-                if (join is not null)
+                var join = new Button { Text = "Join", TooltipText = $"Assemble {relic.Name} from its worn pieces" }.WithIcon(UiIcon.Join, keepText: true);
+                join.Pressed += () =>
                 {
-                    join.Pressed += () =>
-                    {
-                        Unpick(); // the pieces leave their places
-                        Run(new AssembleRelicCommand(player, hero.Id, id));
-                    };
-                }
-
-                Relics.AddChild(Line($"{relic.Name} {relic.Pieces.Count(hero.Artifacts.IsWorn)}/{relic.Pieces.Count}", ArtifactLook.Colour(relic),
-                    $"{relic.Name}: {bonus}\n{string.Join('\n', pieces)}", join));
+                    Unpick(); // the pieces leave their places
+                    Run(new AssembleRelicCommand(player, hero.Id, id));
+                };
+                Relics.AddChild(Line(relic.Name, ArtifactLook.Colour(relic), $"{relic.Name}: {bonus}", join));
             }
-        }
-
-        foreach (var set in artifacts.Sets)
-        {
-            var pieces = artifacts.PiecesOf(set.Id).ToList();
-            if (!pieces.Any(p => has.Contains(p.Id)))
-            {
-                continue;
-            }
-
-            var worn = pieces.Count(p => hero.Artifacts.IsWorn(p.Id));
-            var lines = pieces.Select(p => $"{p.Name}: {(hero.Artifacts.IsWorn(p.Id) ? "worn" : has.Contains(p.Id) ? "carried" : "missing")}");
-            Relics.AddChild(Line($"{set.Name} {worn}/{pieces.Count}", UiTheme.RaritySetPiece,
-                $"{set.Name}, when every piece is worn: {ArtifactBonuses.Of(set.Bonus).Describe(state.Spells)}\n{string.Join('\n', lines)}", null));
         }
     }
 

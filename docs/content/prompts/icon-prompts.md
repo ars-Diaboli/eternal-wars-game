@@ -26,6 +26,7 @@ whichever sheet they come from.
 | Group | Look | Tier | Sheets | Where the game shows them |
 |---|---|---|---|---|
 | [Action buttons](#action-buttons) | both | B · glyphs | ACT-1 … ACT-11 | the adventure HUD's action grid and its other buttons, the battle bar |
+| [Town buttons](#town-buttons) | both | B · glyphs | TWN-1 … TWN-7 | the town screen's button grids |
 | [Stats](#stats) | both | B · glyphs | STA-1 … STA-8 | the hero card and screen, level-up, the battle stack panel |
 | [Marks](#marks) | both | B · glyphs | MRK-1 … MRK-5 | the town list, the minimap's level caption, a route's end, spell rows |
 | [War machines](#war-machines) | both | A · objects | MAC-1, MAC-2 | the hero's army row, the blacksmith |
@@ -511,6 +512,247 @@ blades, a brass cogwheel)
 | 2 | top right, colour | `game/both/colour/battle/auto_combat.png` |
 | 3 | bottom left, aluminium | `game/both/alu/battle/quick_combat.png` |
 | 4 | bottom right, aluminium | `game/both/alu/battle/auto_combat.png` |
+
+## Town buttons
+
+The town screen's button grids: its windows (the quick buttons), the buildings that have no window of their own, the army's and the
+heroes' buttons and the governor's. Both looks, paired sheets, tier B, with the action buttons' style and detail rule word for word, so the
+town's grids match the adventure HUD's. The Marketplace button takes the action buttons' marketplace (ACT-4) and Swap the army buttons'
+swap (ARM-3); a dwelling's button shows its creature's portrait; Building stands for a built building that only shows its information.
+
+### TWN-1 · Hall, Recruitment
+
+**Prompt** · 1024 × 1024 · negative `NEG-PAIR`
+
+```text
+Game UI icon sheet of paired icons in a realistic painterly dark-fantasy style: two subjects, each drawn twice with exactly the same
+silhouette, pose, size and position, once painted in colour and once cast in aluminium. Each subject one bold symbol seen flat from the
+front, simple solid forms readable at 24 px. Colour take: a real object in its own natural materials and colours (forged steel, hammered
+brass or gold, carved wood, stone or bone, leather, cloth, glass) with true material texture, small dents and wear; two or three muted
+colours, a soft glow only where a subject names one, the glow lighting the surface around it; the shape set apart by value contrast and
+a faint dark edge, no drawn outline. Aluminium take: the same shape in pale satin aluminium with a fine grainy bead-blasted texture,
+faint brushed lines, small scratches and worn edges catching the light; light silvery grey faces, near-white on the bevels and raised
+edges, soft cool grey only in the recesses; soft, low-contrast reflections, never dark, never mirror-bright; one metal only, no other
+colour, no glow unless a subject names a soft white one; a thick near-black outline with a thin white edge just inside it. Light from
+the top left on every icon, no cast shadow, no background. Not a photograph, not a plastic CGI render, not a cartoon, no pixel art. 4
+separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty
+margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text,
+no labels, no numbers. Transparent background, PNG with alpha. Each column is one subject: the top row its colour take, the bottom row
+its aluminium take, the two cells of a column alike in shape, pose, size and position. Detail: each subject one solid shape seen flat
+from the front, filling about 70 % of its cell, with exactly two small details on it (an engraved line, a band, a rivet or boss, a
+clasp, a rune, or one small attached part); no ground, no scenery, no face or figure, no motion or sound lines, no second object. The
+subjects, left column then right column: 1 the front of a small hall: a steep gable roof over two thick columns with an arched door
+between them, one round window in the gable and a band along the roof's edge (in colour pale stone, a dark red roof); 2 an upright pike
+with a swallow-tailed pennant hanging from just under its head, a band where the pennant is tied (in colour a dark wooden shaft, a steel
+head, a dark red pennant)
+```
+
+| # | Cell | File (under `textures/ui/icons/`) |
+|---|---|---|
+| 1 | top left, colour | `game/both/colour/town/town_hall.png` |
+| 2 | top right, colour | `game/both/colour/town/recruit.png` |
+| 3 | bottom left, aluminium | `game/both/alu/town/town_hall.png` |
+| 4 | bottom right, aluminium | `game/both/alu/town/recruit.png` |
+
+### TWN-2 · Mage guild, Tavern
+
+**Prompt** · 1024 × 1024 · negative `NEG-PAIR`
+
+```text
+Game UI icon sheet of paired icons in a realistic painterly dark-fantasy style: two subjects, each drawn twice with exactly the same
+silhouette, pose, size and position, once painted in colour and once cast in aluminium. Each subject one bold symbol seen flat from the
+front, simple solid forms readable at 24 px. Colour take: a real object in its own natural materials and colours (forged steel, hammered
+brass or gold, carved wood, stone or bone, leather, cloth, glass) with true material texture, small dents and wear; two or three muted
+colours, a soft glow only where a subject names one, the glow lighting the surface around it; the shape set apart by value contrast and
+a faint dark edge, no drawn outline. Aluminium take: the same shape in pale satin aluminium with a fine grainy bead-blasted texture,
+faint brushed lines, small scratches and worn edges catching the light; light silvery grey faces, near-white on the bevels and raised
+edges, soft cool grey only in the recesses; soft, low-contrast reflections, never dark, never mirror-bright; one metal only, no other
+colour, no glow unless a subject names a soft white one; a thick near-black outline with a thin white edge just inside it. Light from
+the top left on every icon, no cast shadow, no background. Not a photograph, not a plastic CGI render, not a cartoon, no pixel art. 4
+separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty
+margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text,
+no labels, no numbers. Transparent background, PNG with alpha. Each column is one subject: the top row its colour take, the bottom row
+its aluminium take, the two cells of a column alike in shape, pose, size and position. Detail: each subject one solid shape seen flat
+from the front, filling about 70 % of its cell, with exactly two small details on it (an engraved line, a band, a rivet or boss, a
+clasp, a rune, or one small attached part); no ground, no scenery, no face or figure, no motion or sound lines, no second object. The
+subjects, left column then right column: 1 a tall slender tower with a pointed conical roof, one arched window and a band of runes round
+its middle (in colour pale stone, a dark blue roof, the window glowing faint blue); 2 a lidded tankard seen from the side, its handle to
+the right, foam spilling over its rim and two bands round its body (in colour dark oak staves, iron bands, pale foam)
+```
+
+| # | Cell | File (under `textures/ui/icons/`) |
+|---|---|---|
+| 1 | top left, colour | `game/both/colour/town/mage_guild.png` |
+| 2 | top right, colour | `game/both/colour/town/tavern.png` |
+| 3 | bottom left, aluminium | `game/both/alu/town/mage_guild.png` |
+| 4 | bottom right, aluminium | `game/both/alu/town/tavern.png` |
+
+### TWN-3 · Blacksmith, Fort
+
+**Prompt** · 1024 × 1024 · negative `NEG-PAIR`
+
+```text
+Game UI icon sheet of paired icons in a realistic painterly dark-fantasy style: two subjects, each drawn twice with exactly the same
+silhouette, pose, size and position, once painted in colour and once cast in aluminium. Each subject one bold symbol seen flat from the
+front, simple solid forms readable at 24 px. Colour take: a real object in its own natural materials and colours (forged steel, hammered
+brass or gold, carved wood, stone or bone, leather, cloth, glass) with true material texture, small dents and wear; two or three muted
+colours, a soft glow only where a subject names one, the glow lighting the surface around it; the shape set apart by value contrast and
+a faint dark edge, no drawn outline. Aluminium take: the same shape in pale satin aluminium with a fine grainy bead-blasted texture,
+faint brushed lines, small scratches and worn edges catching the light; light silvery grey faces, near-white on the bevels and raised
+edges, soft cool grey only in the recesses; soft, low-contrast reflections, never dark, never mirror-bright; one metal only, no other
+colour, no glow unless a subject names a soft white one; a thick near-black outline with a thin white edge just inside it. Light from
+the top left on every icon, no cast shadow, no background. Not a photograph, not a plastic CGI render, not a cartoon, no pixel art. 4
+separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty
+margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text,
+no labels, no numbers. Transparent background, PNG with alpha. Each column is one subject: the top row its colour take, the bottom row
+its aluminium take, the two cells of a column alike in shape, pose, size and position. Detail: each subject one solid shape seen flat
+from the front, filling about 70 % of its cell, with exactly two small details on it (an engraved line, a band, a rivet or boss, a
+clasp, a rune, or one small attached part); no ground, no scenery, no face or figure, no motion or sound lines, no second object. The
+subjects, left column then right column: 1 an anvil seen from the side, its horn pointing left, a hammer lying across its face and one
+engraved line along its waist (in colour dark iron, the hammer's handle of wood); 2 a squat round fortress tower, four crenels along its
+top and a closed arched gate at its foot (in colour grey stone, a dark wooden gate)
+```
+
+| # | Cell | File (under `textures/ui/icons/`) |
+|---|---|---|
+| 1 | top left, colour | `game/both/colour/town/blacksmith.png` |
+| 2 | top right, colour | `game/both/colour/town/town_fort.png` |
+| 3 | bottom left, aluminium | `game/both/alu/town/blacksmith.png` |
+| 4 | bottom right, aluminium | `game/both/alu/town/town_fort.png` |
+
+### TWN-4 · Caravan, Undead Transformer
+
+**Prompt** · 1024 × 1024 · negative `NEG-PAIR-MECH`
+
+```text
+Game UI icon sheet of paired icons in a realistic painterly dark-fantasy style: two subjects, each drawn twice with exactly the same
+silhouette, pose, size and position, once painted in colour and once cast in aluminium. Each subject one bold symbol seen flat from the
+front, simple solid forms readable at 24 px. Colour take: a real object in its own natural materials and colours (forged steel, hammered
+brass or gold, carved wood, stone or bone, leather, cloth, glass) with true material texture, small dents and wear; two or three muted
+colours, a soft glow only where a subject names one, the glow lighting the surface around it; the shape set apart by value contrast and
+a faint dark edge, no drawn outline. Aluminium take: the same shape in pale satin aluminium with a fine grainy bead-blasted texture,
+faint brushed lines, small scratches and worn edges catching the light; light silvery grey faces, near-white on the bevels and raised
+edges, soft cool grey only in the recesses; soft, low-contrast reflections, never dark, never mirror-bright; one metal only, no other
+colour, no glow unless a subject names a soft white one; a thick near-black outline with a thin white edge just inside it. Light from
+the top left on every icon, no cast shadow, no background. Not a photograph, not a plastic CGI render, not a cartoon, no pixel art. 4
+separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty
+margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text,
+no labels, no numbers. Transparent background, PNG with alpha. Each column is one subject: the top row its colour take, the bottom row
+its aluminium take, the two cells of a column alike in shape, pose, size and position. Detail: each subject one solid shape seen flat
+from the front, filling about 70 % of its cell, with exactly two small details on it (an engraved line, a band, a rivet or boss, a
+clasp, a rune, or one small attached part); no ground, no scenery, no face or figure, no motion or sound lines, no second object. The
+subjects, left column then right column: 1 a covered wagon seen from the side, a rounded canvas cover over its bed with one band round
+the canvas, two spoked wheels of equal size upright under it on one straight axle line (in colour pale canvas, dark wood, iron tyres); 2
+a round cauldron on three short legs, a skull fixed to its front and a thin wisp rising over its rim (in colour black iron, a pale bone
+skull, the wisp glowing faint green)
+```
+
+| # | Cell | File (under `textures/ui/icons/`) |
+|---|---|---|
+| 1 | top left, colour | `game/both/colour/town/caravan.png` |
+| 2 | top right, colour | `game/both/colour/town/transformer.png` |
+| 3 | bottom left, aluminium | `game/both/alu/town/caravan.png` |
+| 4 | bottom right, aluminium | `game/both/alu/town/transformer.png` |
+
+### TWN-5 · Building, Upgrade all
+
+**Prompt** · 1024 × 1024 · negative `NEG-PAIR`
+
+```text
+Game UI icon sheet of paired icons in a realistic painterly dark-fantasy style: two subjects, each drawn twice with exactly the same
+silhouette, pose, size and position, once painted in colour and once cast in aluminium. Each subject one bold symbol seen flat from the
+front, simple solid forms readable at 24 px. Colour take: a real object in its own natural materials and colours (forged steel, hammered
+brass or gold, carved wood, stone or bone, leather, cloth, glass) with true material texture, small dents and wear; two or three muted
+colours, a soft glow only where a subject names one, the glow lighting the surface around it; the shape set apart by value contrast and
+a faint dark edge, no drawn outline. Aluminium take: the same shape in pale satin aluminium with a fine grainy bead-blasted texture,
+faint brushed lines, small scratches and worn edges catching the light; light silvery grey faces, near-white on the bevels and raised
+edges, soft cool grey only in the recesses; soft, low-contrast reflections, never dark, never mirror-bright; one metal only, no other
+colour, no glow unless a subject names a soft white one; a thick near-black outline with a thin white edge just inside it. Light from
+the top left on every icon, no cast shadow, no background. Not a photograph, not a plastic CGI render, not a cartoon, no pixel art. 4
+separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty
+margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text,
+no labels, no numbers. Transparent background, PNG with alpha. Each column is one subject: the top row its colour take, the bottom row
+its aluminium take, the two cells of a column alike in shape, pose, size and position. Detail: each subject one solid shape seen flat
+from the front, filling about 70 % of its cell, with exactly two small details on it (an engraved line, a band, a rivet or boss, a
+clasp, a rune, or one small attached part); no ground, no scenery, no face or figure, no motion or sound lines, no second object. The
+subjects, left column then right column: 1 a single dressed stone block seen from the front, a mason's mark of three crossed strokes cut
+into its face and one corner chipped (in colour pale sandstone); 2 a heater shield seen from the front, one thick chevron pointing up
+across it and a round boss at its centre (in colour dark steel, the chevron and the boss brass)
+```
+
+| # | Cell | File (under `textures/ui/icons/`) |
+|---|---|---|
+| 1 | top left, colour | `game/both/colour/town/building_info.png` |
+| 2 | top right, colour | `game/both/colour/town/upgrade_all.png` |
+| 3 | bottom left, aluminium | `game/both/alu/town/building_info.png` |
+| 4 | bottom right, aluminium | `game/both/alu/town/upgrade_all.png` |
+
+### TWN-6 · Exchange, Governor
+
+**Prompt** · 1024 × 1024 · negative `NEG-PAIR`
+
+```text
+Game UI icon sheet of paired icons in a realistic painterly dark-fantasy style: two subjects, each drawn twice with exactly the same
+silhouette, pose, size and position, once painted in colour and once cast in aluminium. Each subject one bold symbol seen flat from the
+front, simple solid forms readable at 24 px. Colour take: a real object in its own natural materials and colours (forged steel, hammered
+brass or gold, carved wood, stone or bone, leather, cloth, glass) with true material texture, small dents and wear; two or three muted
+colours, a soft glow only where a subject names one, the glow lighting the surface around it; the shape set apart by value contrast and
+a faint dark edge, no drawn outline. Aluminium take: the same shape in pale satin aluminium with a fine grainy bead-blasted texture,
+faint brushed lines, small scratches and worn edges catching the light; light silvery grey faces, near-white on the bevels and raised
+edges, soft cool grey only in the recesses; soft, low-contrast reflections, never dark, never mirror-bright; one metal only, no other
+colour, no glow unless a subject names a soft white one; a thick near-black outline with a thin white edge just inside it. Light from
+the top left on every icon, no cast shadow, no background. Not a photograph, not a plastic CGI render, not a cartoon, no pixel art. 4
+separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty
+margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text,
+no labels, no numbers. Transparent background, PNG with alpha. Each column is one subject: the top row its colour take, the bottom row
+its aluminium take, the two cells of a column alike in shape, pose, size and position. Detail: each subject one solid shape seen flat
+from the front, filling about 70 % of its cell, with exactly two small details on it (an engraved line, a band, a rivet or boss, a
+clasp, a rune, or one small attached part); no ground, no scenery, no face or figure, no motion or sound lines, no second object. The
+subjects, left column then right column: 1 two armoured gauntlets clasped in a handshake, seen from the front as one shape, a band at
+each cuff (in colour dark steel, brass bands); 2 a chain of office: a heavy chain hanging in a curve with a round medallion at its
+lowest point, one tower engraved on the medallion (in colour old gold, the medallion's face dark red enamel)
+```
+
+| # | Cell | File (under `textures/ui/icons/`) |
+|---|---|---|
+| 1 | top left, colour | `game/both/colour/town/exchange.png` |
+| 2 | top right, colour | `game/both/colour/town/governor.png` |
+| 3 | bottom left, aluminium | `game/both/alu/town/exchange.png` |
+| 4 | bottom right, aluminium | `game/both/alu/town/governor.png` |
+
+### TWN-7 · Into the garrison, Out of the garrison
+
+**Prompt** · 1024 × 1024 · negative `NEG-PAIR`
+
+```text
+Game UI icon sheet of paired icons in a realistic painterly dark-fantasy style: two subjects, each drawn twice with exactly the same
+silhouette, pose, size and position, once painted in colour and once cast in aluminium. Each subject one bold symbol seen flat from the
+front, simple solid forms readable at 24 px. Colour take: a real object in its own natural materials and colours (forged steel, hammered
+brass or gold, carved wood, stone or bone, leather, cloth, glass) with true material texture, small dents and wear; two or three muted
+colours, a soft glow only where a subject names one, the glow lighting the surface around it; the shape set apart by value contrast and
+a faint dark edge, no drawn outline. Aluminium take: the same shape in pale satin aluminium with a fine grainy bead-blasted texture,
+faint brushed lines, small scratches and worn edges catching the light; light silvery grey faces, near-white on the bevels and raised
+edges, soft cool grey only in the recesses; soft, low-contrast reflections, never dark, never mirror-bright; one metal only, no other
+colour, no glow unless a subject names a soft white one; a thick near-black outline with a thin white edge just inside it. Light from
+the top left on every icon, no cast shadow, no background. Not a photograph, not a plastic CGI render, not a cartoon, no pixel art. 4
+separate icons arranged in a grid of 2 columns and 2 rows, each alone in its own equal square cell, centred with about 10 % empty
+margin, all at the same scale and with the same light; nothing crosses into another cell. No grid lines, no borders, no frames, no text,
+no labels, no numbers. Transparent background, PNG with alpha. Each column is one subject: the top row its colour take, the bottom row
+its aluminium take, the two cells of a column alike in shape, pose, size and position. Detail: each subject one solid shape seen flat
+from the front, filling about 70 % of its cell, with exactly two small details on it (an engraved line, a band, a rivet or boss, a
+clasp, a rune, or one small attached part); no ground, no scenery, no face or figure, no motion or sound lines, no second object. The
+subjects, left column then right column: 1 a castle gate seen from the front on the left of the cell, a round stone arch with its
+portcullis half raised, and on its right one thick arrow pointing left into the opening (in colour grey stone, a dark iron portcullis, a
+brass arrow); 2 the same castle gate on the left of the cell, its portcullis half raised, and on its right one thick arrow pointing
+right, away from the opening (in colour grey stone, a dark iron portcullis, a brass arrow)
+```
+
+| # | Cell | File (under `textures/ui/icons/`) |
+|---|---|---|
+| 1 | top left, colour | `game/both/colour/town/garrison_enter.png` |
+| 2 | top right, colour | `game/both/colour/town/garrison_leave.png` |
+| 3 | bottom left, aluminium | `game/both/alu/town/garrison_enter.png` |
+| 4 | bottom right, aluminium | `game/both/alu/town/garrison_leave.png` |
 
 ## Stats
 

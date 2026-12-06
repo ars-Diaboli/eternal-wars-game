@@ -12,7 +12,7 @@
 | [063](#adr-063-governors-complexity-mana-faction-groups-and-siege-ballistics-2026-10-17) | Governors, complexity, mana, faction groups and siege Ballistics (2026-10-17) | accepted |
 | [069](#adr-069-skill-rework-necromancy-mana-by-level-one-faction-group-a-second-object-catalogue-2026-10-20) | Skill rework, Necromancy, mana by level, one faction group, a second object catalogue (2026-10-20) | accepted; partly superseded |
 | [078](#adr-078-the-skill-rework-necromancy-and-the-necromancy-amplifier-implementation-2026-10-26) | The skill rework, Necromancy and the Necromancy Amplifier (implementation, 2026-10-26) | implemented |
-| [081](#adr-081-surrender-the-ais-retreat-returning-heroes-tavern-pools-per-faction-the-brotherhood-price-and-starter-stacks-2026-10-26) | Surrender, the AI's retreat, returning heroes, tavern pools per faction, the Brotherhood price and starter stacks (2026-10-26) | implemented |
+| [081](#adr-081-surrender-the-ais-retreat-returning-heroes-tavern-pools-per-faction-the-brotherhood-price-and-starter-stacks-2026-10-26) | Surrender, the AI's retreat, returning heroes, tavern pools per faction, the Brotherhood price and starter stacks (2026-10-26) | implemented; starter stack superseded by ADR-499 |
 | [093](#adr-093-rarer-resource-specialties-necromancy-and-logistics-specialties-2026-10-29) | Rarer resource specialties, Necromancy and Logistics specialties (2026-10-29) | accepted |
 | [107](#adr-107-rarer-specialties-the-hero-8-proposals-for-now-2026-10-30) | Rarer specialties: the HERO-8 proposals, for now (2026-10-30) | accepted |
 | [298](#adr-298-campaign-heroes-more-varied-portraits-about-a-third-women-owner-2026-11-22) | Campaign heroes, more varied portraits, about a third women (owner, 2026-11-22) | implemented |
@@ -24,6 +24,12 @@
 | [411](#adr-411-conflux-heroes-seven-elementals-one-of-each-kind-and-a-djinn-owner-adr-298-2026-11-28) | Conflux heroes: seven elementals, one of each kind, and a djinn (owner, ADR-298, 2026-11-28) | accepted |
 | [412](#adr-412-stronghold-heroes-six-orcs-six-humans-two-goblins-two-centaurs-two-ogres-a-harpy-and-a-cyclops-owner-adr-298-adr-303-2026-11-28) | Stronghold heroes: six orcs, six humans, two goblins, two centaurs, two ogres, a harpy and a cyclops (owner, ADR-298, ADR-303, 2026-11-28) | accepted |
 | [413](#adr-413-dungeon-heroes-troglodytes-as-eyeless-cave-folk-male-minotaurs-four-women-owner-adr-305-2026-11-28) | Dungeon heroes: troglodytes as eyeless cave-folk, male minotaurs, four women (owner, ADR-305, 2026-11-28) | accepted |
+| [476](#adr-476-swamp-bestiary-heroes-nine-male-lizardfolk-a-minotaur-an-elf-ranger-and-nine-humans-dragon-utopias-dragons-all-male-owner-adr-410-2026-12-04) | Swamp Bestiary heroes: nine male lizardfolk, a minotaur, an elf ranger and nine humans; Dragon Utopia's dragons all male (owner, ADR-410, 2026-12-04) | accepted |
+| [477](#adr-477-hero-portraits-carry-no-spell-effects-no-fireballs-sparks-motes-smoke-or-floating-things-belzra-redrafted-ishara-without-horns-owner-2026-12-04) | Hero portraits carry no spell effects: no fireballs, sparks, motes, smoke or floating things; Belzra redrafted, Ishara without horns (owner, 2026-12-04) | accepted |
+| [499](#adr-499-starter-armies-of-equal-worth-the-preferred-creature-for-half-the-towns-tier-1-creature-for-the-rest-owner-adr-081-2026-12-06) | Starter armies of equal worth: the preferred creature for half, the town's tier-1 creature for the rest (owner, ADR-081, 2026-12-06) | implemented |
+| [510](#adr-510-a-mage-whose-specialty-is-its-schools-attunement-starts-with-its-schools-magic-and-that-attunement-no-other-skill-owner-adr-114-2026-12-06) | A mage whose specialty is its school's attunement starts with its school's magic and that attunement, no other skill (owner, ADR-114, 2026-12-06) | implemented |
+| [511](#adr-511-every-mage-with-a-spell-book-starts-with-one-spell-its-specialty-spell-else-a-level-1-spell-of-its-school-chosen-for-it-owner-adr-071-2026-12-06) | Every mage with a spell book starts with one spell: its specialty spell, else a level-1 spell of its school chosen for it (owner, ADR-071, 2026-12-06) | implemented |
+| [518](#adr-518-the-owners-preferred-creatures-lines-swapped-among-havens-and-dungeons-heroes-sesha-and-valeska-rune-swapped-and-campaign-heroes-free-to-prefer-another-line-than-the-hero-they-copy-owner-adr-048-adr-298-2026-12-07) | The owner's preferred creatures: lines swapped among Haven's and Dungeon's heroes, Sesha and Valeska Rune swapped, and campaign heroes free to prefer another line than the hero they copy (owner, ADR-048, ADR-298, 2026-12-07) | implemented |
 
 
 ### ADR-048: Heroes, skills and levels
@@ -247,7 +253,7 @@ MAG-7 … MAG-10, CMB-6, TOWN-6) and ADR-073's Primal Fury mage odds; choices th
 - Tests: `SkillReworkTests`, `NecromancyTests` and updated battle, mana and progression tests; `sim selftest` passes with a new digest.
 
 ### ADR-081: Surrender, the AI's retreat, returning heroes, tavern pools per faction, the Brotherhood price and starter stacks (2026-10-26)
-**Status**: implemented (2026-10-26). Builds the ADR-070 / ADR-072 tavern and surrender answers (CMB-1, MAP-17 / TOWN-4 town taverns,
+**Status**: implemented (2026-10-26); the starter stack superseded by ADR-499. Builds the ADR-070 / ADR-072 tavern and surrender answers (CMB-1, MAP-17 / TOWN-4 town taverns,
 TOWN-7, TOWN-8); the map tavern stays with the second catalogue. Choices made here are marked *(choice)*; numbers are drafts.
 
 - **Surrender** (`BattleSurrenderCommand`, `BattleService.Surrender`, `SurrenderRules`): during the fight, a side with a hero facing a
@@ -465,3 +471,123 @@ built (2026-11-28).
 - **Data**: names, ids, classes, specialties, skills, stats and preferred creatures are unchanged.
 - **Prompts**: the Dungeon line and five cells rewritten; regenerate the sheets Warriors 1–4, Mages 1–4 and Mages 5–8.
   [hero-roster.md](../../docs/content/hero-roster.md) lists who is what.
+
+### ADR-476: Swamp Bestiary heroes: nine male lizardfolk, a minotaur, an elf ranger and nine humans; Dragon Utopia's dragons all male (owner, ADR-410, 2026-12-04)
+**Status**: accepted.
+
+- **Owner**: Swamp Bestiary's heroes are lizardfolk and humans, not frog-, crocodile-, turtle-, owl-, cat-, heron- or insect-folk.
+  Lizardfolk are always male, warriors or shamans; only the humans and the elf are women.
+- **Who**: lizardfolk Ssarkh, Vessk, Oszrak, Krusk (warriors) and Hissla, Sethek, Zhessk, Szask, Ssethrak (Ssethrak the Drowned King);
+  the minotaur Tharg (a bull); the elf ranger Ylsa; human men Kerrath, Mudjaw, Brakkis, Murrok, Gossk and Ruuk; human women Ilthra,
+  Venna and Nhalla (the witch of the sunken temple).
+- **Data**: Kethra is renamed Kerrath (`swamp-bestiary.kerrath`), a man now holding her slot; every other id, class, specialty,
+  skill, stat and preferred creature is unchanged.
+- **Dragon Utopia**: every dragon is male, heavy-jawed and broad-headed; Seravyn (green) and Nymeriss (dark purple), whose portraits
+  came out slender and female-looking, are redrawn as heavy males of the same colour. Names and ids stay.
+- **Prompts**: Swamp Bestiary's town line and all five sheets rewritten; Dragon Utopia's town line and two cells. Regenerate all
+  five Swamp Bestiary sheets and the sheet Dragon Utopia · Dragons.
+
+### ADR-477: Hero portraits carry no spell effects: no fireballs, sparks, motes, smoke or floating things; Belzra redrafted, Ishara without horns (owner, 2026-12-04)
+**Status**: accepted.
+
+- **Owner**: a hero's specialty is never shown as a spell effect: no ball of fire, sparks, motes, glowing orbs, smoke, vapour or
+  anything floating beside the head. The telling detail is something worn or a feature of the head. Bodies made of an element (the
+  Conflux elementals) and glowing eyes, seams or brands on the skin stay.
+- **Prompts**: the style paragraph of every hero sheet and `NEG-HERO` say so; the cells that asked for an effect now ask for something
+  worn: Belzra (redrafted whole: level chin, closed-lip smirk, ash-grey skin, a scorched leather collar), Ashmedai, Matthias Crane, a
+  Haven priest's pendant, Sylvan's pixie and Taeral, Qadir, Vorhaz, the fire mane and flame beard of Inferno Mages 5–8, Inferno's smoke
+  moustache, Phyrra, Mograth and Venna.
+- **Ishara** (Inferno campaign, a mortal sorceress) has no horns.
+- **Ozmund** (Necropolis Mages 5–8) redrafted: his first portrait came out drowsing with the head tipped back and a pet-like
+  rat; now upright and staring, mouth shut, a plague-cloth hood and a collar of brass plague bells with a rat skull, no live rat.
+- **Sepulka** (Necropolis Mages 1–4) redrafted: the toothless grin made a jolly grandmother; now a gaunt hooded grave-witch with a
+  hooked nose, a hard mouth and a cold pale stare, never smiling.
+- **Qadir** (Academy Mages 5–8) redrafted: his portrait read as a JRPG pretty boy (blown white mane, blazing eyes, glowing frost
+  cracks); now severe and hard, a hooked nose, close-cut white hair under an indigo turban, a dull eye glow, matte skin, a grey wool
+  coat. `NEG-HERO` adds JRPG character art and idealised pretty-boy faces.
+- **Vorhaz** (Inferno Warriors 1–4) redrafted: his portrait looked up and away, smoke trailing from the mouth, a big skull pauldron
+  filling the frame; now head low, eyes on the viewer, lips drawn over the fangs, ash-grey hide, a scorched leather hunter's hood
+  and a cord of hell-hound teeth, no pauldron.
+- **Ithiel** (Sylvan Mages 5–8): the insects drifting around him are gone (the amber amulet keeps its trapped insect); the rule
+  and `NEG-HERO` now name flying insects, bees, flies and moths too.
+- **Thalion** (Sylvan Warriors 1–4): no pixie perched at his ear.
+- **Dragon Utopia's dragons** came out as one heavy head in four colours after ADR-476's "heavy, broad-headed" wording: each is now
+  its own breed: Vharos a long flat pike-like head with four flat-lying horns and an icicle beard, Seravyn a tall horse-like head
+  with a rhinoceros horn on the snout, Nymeriss a short cat-like head with ram horns and fanned frills, Ruvak a blocky head with an
+  underslung tusked jaw and forward bull horns. The town line asks for a different breed per dragon and drops "never slender" (Morvayne stays gaunt).
+- **Swamp Bestiary lizardfolk** came out slim, sleek and wide-eyed (feminine): the town line now makes them plainly masculine like big
+  old male monitor lizards, tegus or iguanas (thick necks, heavy jowls, hard brows, knobbly scales, small hard eyes, flat mouths) and
+  never dragons (no dragon horns, wings or frills; Oszrak's horns become short blunt spikes, Ssethrak's head a monitor's, not a
+  crocodile's); every lizard cell rewritten to match. The human cells Kerrath, Mudjaw and Murrok of the first sheets are kept.
+- **Regenerate**: Haven Mages 1–4; Sylvan Warriors 1–4, Mages 1–4 and Mages 5–8; Academy Mages 5–8; Inferno Warriors 1–4, Mages 1–4, Mages 5–8
+  and Campaign 1–4; Necropolis Mages 1–4 and Mages 5–8; Dungeon Mages 5–8; Stronghold Mages 1–4; Swamp Bestiary Mages 5–8 (with ADR-476's sheets).
+
+### ADR-499: Starter armies of equal worth: the preferred creature for half, the town's tier-1 creature for the rest (owner, ADR-081, 2026-12-06)
+**Status**: implemented (2026-12-06). Supersedes ADR-081's starter stack. The owner's note: balance the starting armies of recruited heroes;
+of three options (equal worth from the preferred and the tier-1 creature, HoMM3-style three stacks, one preferred stack sized by worth)
+the owner chose the first.
+
+- **Rule**: every hired roster hero brings troops worth the same, `TavernRules.StarterWorth` = 2000 fight value, whatever its preferred
+  creature. Half of it buys the preferred creature, at most a week's growth; a tier 2 or 3 creature comes at least once, a tier 4 or
+  higher one that alone costs more than half does not come. The town's first tier-1 creature fills the rest, as many as it buys (Goblins
+  run to four weeks' growth). A hero preferring that tier-1 creature brings one stack of it for the whole worth. Every hero comes out at
+  1,940 ... 1,999; before, one week of the preferred creature ran from 484 (22 Goblins) to 14,247 (3 Liches).
+- **Why 2000**: near the old median (2,198), so hiring keeps its weight in the economy; at 1,500 the prologue's computer players stopped
+  taking the keep within four weeks on one seed (`PrologueTests`).
+- **Where**: `TavernRules.StarterArmy` (and `StarterArmyText`) for hiring, returning and dismissed heroes, placeholders, carried campaign
+  heroes, the tavern's card and information sheet, and the editor's `HeroArmyFix` (now a list of stacks, one undo step).
+- **Tests**: `StarterArmyTests` (equal worth, the order of the stacks, a tier-4 preferred creature, a tier-1 one, the sheet's words).
+
+### ADR-510: A mage whose specialty is its school's attunement starts with its school's magic and that attunement, no other skill (owner, ADR-114, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-114's starting skills of the attunement specialists. The owner's note, on Sesha's hero
+screen: make the specialty's skill learned from the start, so the hero knows two skills of its spell group; drop the other starting skill.
+
+- **Rule**: every mage whose specialty is its town's attunement (`skill magic.<town>.attunement`, Sepulka's flat Necromancy one too) starts
+  with `magic.<town>.spells Basic; magic.<town>.attunement Basic`. Twelve standard mages and three campaign copies lost Armor or Spell
+  resistance for it; the ones who had both already are unchanged.
+- **Not changed**: Corvane, the Necropolis warrior with the Necromancy specialty, keeps Treasury and Tactics (a warrior has no spell book).
+- **Tests**: `SpecialtyTests.AttunementSpecialistMages_StartWithTheirSchoolsMagicAndAttunement_AndNothingElse`.
+
+### ADR-511: Every mage with a spell book starts with one spell: its specialty spell, else a level-1 spell of its school chosen for it (owner, ADR-071, 2026-12-06)
+**Status**: implemented (2026-12-06). Builds on ADR-071's spell book. The owner's note: every mage should have one starting spell, a
+lore-friendly one for each.
+
+- **Rule**: a mage of a town with a school (not Stronghold or Swamp Bestiary, ADR-072) starts with a book holding one spell: its specialty
+  spell, else the roster's new `spell` column (`HeroDefinition.StartingSpell`; `FirstSpell` is whichever applies). The 27 mages without a
+  spell specialty (attunement, resource and Logistics specialists, and their campaign copies) got a level-1 spell of their school that
+  fits them, no two of a town alike: Haven Shield of Faith (Ivo), Purge (Rowena), Steadfast (Agathe), Bless (Elodie); Sylvan Wasp Swarm
+  (Taeral), Pathfinder's Call (Faenor), Hunter's Sight (Sariel), Entangle (Nymara); Academy Arcane Ward (Seraphine), Slow (Ivar, the
+  hourglass), Magic Arrow (Sesha), Detect Magic (Valeska); Necropolis Grave Whisper (Sepulka), Weakness (Ysmera), Curse (Lethe), Grave
+  Chill (Thessaly); Inferno Brand (Nyxoth), Bloodlust (Lilivex), Firebolt (Veshra), Ashwalk (Sythra); Dungeon Forgetfulness (Sabal),
+  Shroud (Zesrin), Veil (Vhaeris), Shadow Dart (Ilphar). Campaign copies take their original's.
+- **Where**: `Hero.Apply` (hiring, placeholders, prisons, campaign heroes), the tavern's card and information sheet ("Starts with a spell
+  book holding …"), `hero-roster.md`'s Starting spell column.
+- **Tests**: `TavernTests.EverySpellBookMage_StartsWithOneSpellOfItsOwnSchool_AndOthersWithNone`.
+
+### ADR-518: The owner's preferred creatures: lines swapped among Haven's and Dungeon's heroes, Sesha and Valeska Rune swapped, and campaign heroes free to prefer another line than the hero they copy (owner, ADR-048, ADR-298, 2026-12-07)
+**Status**: implemented (2026-12-07). Changes ADR-298's campaign heroes, which copied their original's preferred creature too. The owner's
+picks, over the heroes' table (portrait beside preferred creature): swap Cyprian Vey's and Osric Brand's; Tamsin Rook the Archer, Isaura
+Voss the Griffin, Orrindel the Druid, Magnus Hollin the Mages, Halvor Brenn the "ice maiden", Ravenna the Death Knight, Aldous Wraithe the
+Lich; swap Sesha's and Valeska Rune's. Then: Grizhak the Juggernaut, swap Vorn's and Phyrra's, Kaelvorn the Dark Raider, Snikket the
+Wolf Raider, Gorthak Ironjaw the Orc, Zephra the Wisp. Then the Conflux's and Dragon Utopia's: Maerin and Ilumiel the energy / void
+elementals, Vharos the Azure Dragon, Nymeriss the Faerie Dragon, Ruvak the Red Dragon, Morvayne the Black Dragon, Solvaric the Haspid,
+Kaira Ashwing the Golden Dragon, Garundar the Dragonyte, Seravyn the Green Dragon.
+
+- **Standard heroes** (ADR-048 holds: one Mage and one Warrior a tier 1–4 line): Cyprian Vey (Mage) the Paladin and Osric Brand (Warrior)
+  the Lancer, as asked; so that each line keeps one of each, Gerrit Hale (Warrior) the Paladin and Elodie Marsh (Mage) the Lancer too
+  (the owner was asked and did not answer; the recommended choice). Sesha the Naga and Valeska Rune the Sorcerer (both mages). The
+  same in the Dungeon: Vorn (Warrior) the Manticore and Phyrra (Mage) the Shadow Mistress, as asked, and Vhaeris (Mage) the Manticore
+  and Lyrthas (Warrior) the Shadow Mistress so each line keeps one of each.
+- **Campaign heroes** copy their original's specialty, skills and stats, and its preferred creature unless the roster says otherwise
+  (the notes column's "prefers …", the Copies column of `hero-roster.md`): Leopold Ardent the Lancer (Gerrit Hale's before this ADR),
+  Isaura Voss the Griffin, Tamsin Rook the Archer, Orrindel the Druid, Magnus Hollin the Sorcerer (the line of the Mages), Halvor Brenn
+  the Snow Maiden (the game's ice maiden), Aldous Wraithe the Lich, Ravenna the Dark Knight (the line of the Death Knights), Grizhak the
+  Juggernaut, Kaelvorn the Dark Raider, Snikket the Wolf Rider (the line of the Wolf Raiders), Gorthak Ironjaw the Orc, Zephra the Wisp (the Conflux's
+  table names each hero's line), and Seyrissa keeping the Manticore (Phyrra's before this ADR). A preferred
+  creature is still a base line of the hero's own town (`HeroCatalog.Check`).
+- **Tier 5 for campaign heroes**: Maerin and Ilumiel the Void Elemental (the line of the Energy Elementals), Vharos the Azure Dragon,
+  Nymeriss the Faerie Dragon, Ruvak the Red Dragon, Morvayne the Black Dragon, Kaira Ashwing the Gold Dragon, Seravyn the Green Dragon;
+  Solvaric the Haspid and Garundar the Dragonyte (tier 4). A campaign hero's line may be tier 5, a standard hero's stays tier 1–4 (the
+  tavern draws those, ADR-048). The starter army (ADR-499) brings as many of the line as half its worth buys, none of a tier-5 one, so
+  such a hero starts with its town's tier-1 creatures; the line's battle bonus and its school's town are the preferred creature's other
+  uses, and take any tier. Test `HeroProgressionTests.ACampaignHero_MayPreferATierFiveLine_AStandardHeroMayNot`.

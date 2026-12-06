@@ -1,0 +1,237 @@
+using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
+using Godot;
+
+namespace EternalWars.Godot.Shared.Audio;
+
+/// <summary>
+/// Everything the game sounds (ADR-486), one node for the app's life: the effects of what happens (<see cref="Play"/>; the app turns the rules'
+/// events into cues with <see cref="SoundCues"/> and plays those it hears), the music of the screen shown (<see cref="Mood"/>, crossfading),
+/// the ambient loops of the ground the camera looks at (<see cref="Surroundings"/>, mixed by <see cref="Ambience"/>) and the screens' clicks
+/// (every button, <see cref="ListenToButtons"/>). Four buses under the master — music, effects, ambience, interface — take the volumes of the
+/// settings (<see cref="Apply"/>). The views never call it: it hangs on the app's events and the rules' events, as the views do.
+/// </summary>
+public partial class AudioDirector : Node
+{
+    public const string MusicBus = "Music", EffectsBus = "Effects", AmbienceBus = "Ambience", InterfaceBus = "Interface";
+
+    /// <summary>How many effects may sound at once.</summary>
+    private const int Voices = 14;
+
+    /// <summary>How long music takes to give way to the next mood's, in seconds.</summary>
+    private const float CrossfadeSeconds = 2.2f;
+
+    /// <summary>How often the ambient mix is worked out again, in seconds.</summary>
+    private const float SurroundingsEvery = 0.3f;
+
+    /// <summary>The quietest the music or a loop is let go at before it stops, in decibels.</summary>
+    private const float Silent = -60f;
+
+    private readonly List<AudioStreamPlayer> _voices = [];
+    private readonly Dictionary<AmbienceBed, AudioStreamPlayer> _beds = [];
+    private readonly Dictionary<AmbienceBed, float> _bedTargets = [];
+    private readonly Dictionary<SoundCue, ulong> _lastPlayed = [];
+    private readonly Dictionary<MusicMood, int> _nextPiece = [];
+    private AudioStreamPlayer _music = null!;
+    private AudioStreamPlayer _fading = null!;
+    private MusicMood? _mood;
+    private float _surroundingsTimer;
+    private AudioSettings _settings = AudioSettings.Default;
+
+    public SoundLibrary Library { get; } = new();
+
+    /// <summary>
+    /// What the camera looks at now, asked a few times a second: the terrains round it and how much dusk the day has; null when no map is shown
+    /// (the loops fade out). The app sets it while a game's map is shown.
+    /// </summary>
+    public Func<(TerrainMix Mix, float Dusk)?>? Surroundings { get; set; }
+
+    /// <summary>The music playing: set it to change it (it crossfades); null fades the music out.</summary>
+    public MusicMood? Mood
+    {
+        get => _mood;
+        set
+        {
+            if (value == _mood)
+            {
+                return;
+            }
+
+            _mood = value;
+            (_music, _fading) = (_fading, _music);
+            if (value is { } mood)
+            {
+                var pieces = Library.Music(mood);
+                var piece = _nextPiece.GetValueOrDefault(mood) % pieces.Count;
+                _nextPiece[mood] = piece + 1;
+                _music.Stream = pieces[piece];
+                _music.VolumeDb = Silent;
+                _music.Play();
+            }
+        }
+    }
+
+    public override void _Ready()
+    {
+        EnsureBuses();
+        for (var i = 0; i < Voices; i++)
+        {
+            var voice = new AudioStreamPlayer { Name = $"Voice{i}", Bus = EffectsBus };
+            AddChild(voice);
+            _voices.Add(voice);
+        }
+
+        _music = new AudioStreamPlayer { Name = "MusicA", Bus = MusicBus, VolumeDb = Silent };
+        _fading = new AudioStreamPlayer { Name = "MusicB", Bus = MusicBus, VolumeDb = Silent };
+        AddChild(_music);
+        AddChild(_fading);
+        foreach (var bed in Enum.GetValues<AmbienceBed>())
+        {
+            var player = new AudioStreamPlayer { Name = $"Ambience_{bed}", Bus = AmbienceBus, VolumeDb = Silent };
+            AddChild(player);
+            _beds[bed] = player;
+            _bedTargets[bed] = 0f;
+        }
+
+        Apply(_settings);
+    }
+
+    /// <summary>The volumes of <paramref name="settings"/>, at once.</summary>
+    public void Apply(AudioSettings settings)
+    {
+        _settings = settings.Normalized();
+        EnsureBuses();
+        Volume("Master", _settings.MasterPercent, _settings.Muted);
+        Volume(MusicBus, _settings.MusicPercent);
+        Volume(EffectsBus, _settings.EffectsPercent);
+        Volume(AmbienceBus, _settings.AmbiencePercent);
+        Volume(InterfaceBus, _settings.InterfacePercent);
+    }
+
+    /// <summary>
+    /// Plays <paramref name="cue"/> (<paramref name="volumeDb"/> louder or quieter than it is); the screens' cues on the interface bus, the rest on
+    /// the effects bus. The same cue again within a few hundredths of a second is left out, so a burst of events does not pile up.
+    /// </summary>
+    public void Play(SoundCue cue, float volumeDb = 0f)
+    {
+        if (!IsInsideTree() || _voices.Count == 0)
+        {
+            return;
+        }
+
+        var now = Time.GetTicksMsec();
+        var gap = cue == SoundCue.Step ? 90UL : 40UL;
+        if (_lastPlayed.TryGetValue(cue, out var last) && now - last < gap)
+        {
+            return;
+        }
+
+        _lastPlayed[cue] = now;
+        var voice = _voices.FirstOrDefault(v => !v.Playing) ?? _voices.MinBy(v => v.GetPlaybackPosition() < 0.05f ? float.MaxValue : -v.GetPlaybackPosition())!;
+        voice.Stream = Library.Cue(cue);
+        voice.Bus = SoundCues.IsInterface(cue) ? InterfaceBus : EffectsBus;
+        voice.VolumeDb = volumeDb;
+        voice.PitchScale = cue is SoundCue.Step or SoundCue.Strike or SoundCue.Coins or SoundCue.Click or SoundCue.Death
+            ? 0.94f + (0.12f * GD.Randf()) // a little apart each time
+            : 1f;
+        voice.Play();
+    }
+
+    /// <summary>Every button in the tree, now and from now on, clicks as it is pressed (ADR-486).</summary>
+    public void ListenToButtons()
+    {
+        GetTree().NodeAdded += Hook;
+        foreach (var node in GetTree().Root.FindChildren("*", nameof(BaseButton), recursive: true, owned: false))
+        {
+            Hook(node);
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        var dt = (float)delta;
+        Fade(_music, _mood is null ? Silent : 0f, dt);
+        Fade(_fading, Silent, dt);
+        _surroundingsTimer -= dt;
+        if (_surroundingsTimer <= 0f)
+        {
+            _surroundingsTimer = SurroundingsEvery;
+            var around = Surroundings?.Invoke();
+            var mix = around is { } a ? Core.Domain.Presentation.Ambience.Mix(a.Mix, a.Dusk) : null;
+            foreach (var bed in _bedTargets.Keys.ToList())
+            {
+                _bedTargets[bed] = mix?.GetValueOrDefault(bed) ?? 0f;
+            }
+        }
+
+        foreach (var (bed, player) in _beds)
+        {
+            var target = _bedTargets[bed];
+            if (target > 0.02f && !player.Playing)
+            {
+                player.Stream = Library.Ambience(bed);
+                player.VolumeDb = Silent;
+                player.Play(GD.Randf() * 4f); // loops sharing a start would sound alike
+            }
+
+            if (player.Playing)
+            {
+                var wanted = target > 0.02f ? AudioSettings.Decibels(target) : Silent;
+                player.VolumeDb = Mathf.MoveToward(player.VolumeDb, wanted, dt * 18f);
+                if (player.VolumeDb <= Silent + 0.5f && target <= 0.02f)
+                {
+                    player.Stop();
+                }
+            }
+        }
+    }
+
+    private static void Fade(AudioStreamPlayer player, float to, float dt)
+    {
+        if (!player.Playing)
+        {
+            return;
+        }
+
+        player.VolumeDb = Mathf.MoveToward(player.VolumeDb, to, dt * (-Silent / CrossfadeSeconds));
+        if (to <= Silent && player.VolumeDb <= Silent + 0.5f)
+        {
+            player.Stop();
+        }
+    }
+
+    private static void EnsureBuses()
+    {
+        foreach (var name in new[] { MusicBus, EffectsBus, AmbienceBus, InterfaceBus })
+        {
+            if (AudioServer.GetBusIndex(name) < 0)
+            {
+                AudioServer.AddBus();
+                var index = AudioServer.BusCount - 1;
+                AudioServer.SetBusName(index, name);
+                AudioServer.SetBusSend(index, "Master");
+            }
+        }
+    }
+
+    private static void Volume(string bus, int percent, bool mute = false)
+    {
+        var index = AudioServer.GetBusIndex(bus);
+        if (index >= 0)
+        {
+            AudioServer.SetBusVolumeDb(index, AudioSettings.Decibels(AudioSettings.Gain(percent)));
+            AudioServer.SetBusMute(index, mute || percent == 0);
+        }
+    }
+
+    private void Hook(Node node)
+    {
+        if (node is BaseButton button && !button.HasMeta(HookedMeta))
+        {
+            button.SetMeta(HookedMeta, true);
+            button.Pressed += () => Play(SoundCue.Click);
+        }
+    }
+
+    private static readonly StringName HookedMeta = "ew_audio_hooked";
+}

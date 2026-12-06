@@ -53,6 +53,21 @@ public class HeroProgressionTests
     }
 
     [Fact]
+    public void ACampaignHero_MayPreferATierFiveLine_AStandardHeroMayNot()
+    {
+        // ADR-518: Vharos (campaign) prefers the Azure Dragon; the same hero drawn at random would break the roster.
+        var vharos = HeroCatalog.Default.Get(new HeroTypeId("dragon-utopia.vharos"));
+        Assert.True(vharos.Campaign);
+        Assert.Equal(5, CreatureCatalog.Default.Get(vharos.PreferredCreature).Tier);
+        var standard = vharos with { Id = new HeroTypeId("dragon-utopia.vharos-standard"), Campaign = false };
+
+        var problems = new HeroCatalog([vharos, standard]).Check(CreatureCatalog.Default);
+
+        Assert.DoesNotContain(problems, p => p.StartsWith("dragon-utopia.vharos:", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.StartsWith("dragon-utopia.vharos-standard: preferred creature", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Roster_HasAMageAndAWarriorForEveryTierOneToFourLine()
     {
         var roster = HeroCatalog.Default;

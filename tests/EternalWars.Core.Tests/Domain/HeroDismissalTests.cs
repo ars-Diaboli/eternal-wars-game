@@ -59,7 +59,7 @@ public class HeroDismissalTests
     }
 
     [Fact]
-    public void ADismissedRosterHero_IsOfferedAgain_AsANewHireAtLevelOneWithAStarterStack()
+    public void ADismissedRosterHero_IsOfferedAgain_AsANewHireAtLevelOneWithAStarterArmy()
     {
         var (state, town) = World();
         var session = Start(state);
@@ -80,8 +80,7 @@ public class HeroDismissalTests
         var again = state.Heroes.Single(h => h.Definition == offer.Id);
         Assert.NotEqual(hired.Id, again.Id); // a new hero, never the old id
         Assert.Equal((1, 0, offer.Attack), (again.Level, again.Experience, again.Attack));
-        var preferred = state.Creatures.Get(offer.PreferredCreature);
-        Assert.Equal(new CreatureStack(preferred.Id, preferred.WeeklyGrowth), Assert.Single(again.Army.Stacks).Stack);
+        Assert.Equal(TavernRules.StarterArmy(state, offer), again.Army.Stacks.Select(s => s.Stack));
         Assert.Empty(again.Artifacts.AllWorn);
     }
 

@@ -87,7 +87,7 @@ public class SurrenderTests
     }
 
     [Fact]
-    public void ARetreatedHero_ComesBackInEveryTavernOfItsPlayer_AsItWas_WithAStarterStack()
+    public void ARetreatedHero_ComesBackInEveryTavernOfItsPlayer_AsItWas_WithAStarterArmy()
     {
         var (state, session, _) = Battle();
         var hero = state.GetHero(A);
@@ -102,13 +102,19 @@ public class SurrenderTests
         Assert.Equal(Aldric, TavernRules.Offers(state, Blue, town)[0].Id);
         Assert.DoesNotContain(TavernRules.Offers(state, Red, TownOf(state, Red)), h => h.Id == Aldric); // only its own player sees it
 
+        // The tavern's sheet shows it as Hire brings it back (ADR-500), and looking leaves the waiting hero as it is.
+        var prospect = TavernRules.Prospect(state, Blue, town, state.HeroRoster.Get(Aldric));
+        Assert.True(waiting.Army.IsEmpty);
+        Assert.Equal((3, 2000), (prospect.Level, prospect.Experience));
+
         session.Execute(new HireHeroCommand(Blue, town.Id, Aldric)).ThrowIfRejected();
 
         var back = state.GetHero(A); // the same hero, same id
         Assert.Equal((3, 2000), (back.Level, back.Experience));
         Assert.Equal(town.VisitPosition, back.Position);
-        var starter = state.Creatures.Get(state.HeroRoster.Get(Aldric).PreferredCreature);
-        Assert.Equal(new CreatureStack(starter.Id, starter.WeeklyGrowth), Assert.Single(back.Army.Stacks).Stack);
+        Assert.Equal(TavernRules.StarterArmy(state, state.HeroRoster.Get(Aldric)), back.Army.Stacks.Select(s => s.Stack));
+        Assert.Equal(back.Army.Stacks.Select(s => s.Stack), prospect.Army.Stacks.Select(s => s.Stack));
+        Assert.Equal((back.MaxMovementPoints, back.Skills.Levels.Count), (prospect.MaxMovementPoints, prospect.Skills.Levels.Count));
         Assert.Empty(state.RetiredHeroes);
     }
 

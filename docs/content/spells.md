@@ -293,9 +293,19 @@ spells are spread out:
 
 The creature table names caster spells by their spell table id (`Caster chaos.fireball 1`, …), looked up in the game's own spell table.
 **The number is casts per battle** (ADR-120; every creature cast is rank I). A caster stack's Spell Power is its **count / 2** *(proposal)*, it
-pays no mana, and the stack's turn is used. The built-in casters cast `chaos.fireball`, `arcana.frost-bolt`, `shadow.blind`, `chaos.bloodlust`,
-`light.heal`, `nature.call-lightning`, `shadow.confusion`, `death.death-cloud`, `light.resurrection` and (the Breeder, calling imps)
-`chaos.hellgate`. `Caster rebirth 1` is the Phoenix's own ability, not a spell: it rises once with 30 % of its stack.
+pays no mana, and the stack's turn is used. A creature with several spells picks one for each cast (ADR-514); the battle AI casts the one
+worth most. `Caster rebirth 1` is the Phoenix's own ability, not a spell: it rises once with 30 % of its stack.
+
+| Spells | Cast by |
+|---|---|
+| Light: Heal, Righteous Might, Bless, Prayer, Smite, Resurrection, Steadfast | Priest (Heal, Righteous Might); Radiant Spirit (Bless); Seraph (Resurrection, Prayer, Smite); Smite also Zealot, Inquisitor, Royal Griffin, Sacred Warrior; Satyr Warrior (Steadfast) |
+| Nature: Regrowth, Entangle, Call Lightning | Druid, Druid Elder (Regrowth; the Elder also Entangle); Thunderbird, Storm Elemental, Titan, Faerie Dragon, Thunder Thane (Call Lightning) |
+| Arcana: Frost Bolt, Magic Arrow, Slow | Enchantress (Frost Bolt), Djinn Sultan (Magic Arrow), Beholder (Slow) |
+| Death: Death Cloud, Weakness, Curse, Grave Chill | Lich, Arch-Lich (also Weakness), Lich Dragon; Inquisitor, Shaman, Witch Doctor (Weakness); Fate Weaver (Curse); Wraith (Grave Chill) |
+| Chaos: Fireball, Firebolt, Bloodlust, Brand, Hellgate | Mage, Pit Lord, Magog, Efreet (Fireball); Pit Fiend, Succubus Mistress (Firebolt); Ogre Mage (Bloodlust, Brand); Breeder, Fel Breeder (Hellgate, calling imps) |
+| Shadow: Blind, Confusion, Shadow Dart | Shadow Mistress, Shadow Matriarch (also Shadow Dart); Djinn Sultan (Confusion) |
+
+Several are placeholders until the owner names the creatures' own spells (ADR-513).
 
 ## Adventure spells
 

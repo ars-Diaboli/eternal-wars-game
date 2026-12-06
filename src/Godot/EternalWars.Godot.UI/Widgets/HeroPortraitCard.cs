@@ -10,21 +10,18 @@ using Godot;
 namespace EternalWars.Godot.UI.Widgets;
 
 /// <summary>
-/// A hero's portrait card (ADR-407) for the hero and exchange screens. Each number's tooltip lists where it comes from (<see cref="HeroStatSources"/>).
-/// <list type="bullet">
-/// <item>The hero screen's card (ADR-461): the portrait framed in the owner's colour (the lettered placeholder while it has none), beside it the
-/// four primary stats as icons in a row with their values under them, and morale, luck and scouting in a second row. The preferred creature and
-/// specialty tiles sit side by side below the portrait. Under them are the experience, mana and movement bars, each after its icon with its numbers inside it
-/// ("0/1000"); and, while level-ups wait, a line with Open.</item>
-/// <item>The exchange screen's (<c>compact</c>): a smaller portrait with the name, the stats in one row (icon and number), the same bars and morale,
-/// luck and scouting; it has no Open, as the exchange is the question that waits, and <see cref="Mirror"/> puts its portrait on the right for the
-/// exchange's right-hand hero.</item>
-/// </list>
+/// A hero's portrait card (ADR-407, ADR-461) for the hero screen, the exchange screen (a smaller portrait, ADR-503) and the tavern's sheet
+/// (ADR-500): the portrait framed in the owner's colour (the lettered placeholder while it has none), beside it the four primary stats as icons
+/// in a row with their values under them, and morale, luck and scouting in a second row. The preferred creature and specialty tiles sit side by
+/// side below the portrait, together as wide as it. Under them are the experience, mana and movement bars, each after its icon with its numbers
+/// inside it ("0/1000"); and, while level-ups wait, a line with Open (none on the exchange screen, as the exchange is the question that waits).
+/// Each number's tooltip lists where it comes from (<see cref="HeroStatSources"/>).
+/// The tavern's prospect card (ADR-508) has no portrait (the offers show it), no morale, luck or scouting and no bars: under the stats the
+/// experience, mana and movement as icons over their numbers, and under those the preferred creature and specialty tiles.
 /// </summary>
 public partial class HeroPortraitCard : BoxContainer
 {
     private const int LargePortrait = 160;
-    private const int SmallPortrait = 84;
     private const int LargeStatIcon = 36;
     private const int BarIcon = 24;
     private const int CreatureSize = 64;
@@ -32,7 +29,9 @@ public partial class HeroPortraitCard : BoxContainer
     /// <summary>The Scouting skill, whose icon stands for the scouting radius.</summary>
     private const string ScoutingIcon = "pathfinding.scouting";
 
-    private readonly bool _compact;
+    private readonly int _side; // the portrait's side
+    private readonly bool _prospect; // the tavern's card: no portrait, the gauges as stats (ADR-508)
+    private readonly int _tileIcon; // the preferred creature's and specialty's icons, two tiles as wide as the portrait
     private readonly PanelContainer _frame = new();
     private readonly TextureRect _portrait = new()
     {
@@ -41,8 +40,7 @@ public partial class HeroPortraitCard : BoxContainer
         MouseFilter = MouseFilterEnum.Pass,
     };
 
-    private readonly Label? _name; // the compact card's: the hero screen's title names the hero
-    private readonly HBoxContainer? _beside; // the preferred creature and specialty side by side below the portrait
+    private readonly HBoxContainer _beside = new(); // the preferred creature and specialty side by side below the portrait
     private readonly BoxContainer _stats = new();
     private readonly BoxContainer _spirits = new();
     private readonly GridContainer _bars = new() { Columns = 2 };
@@ -51,22 +49,25 @@ public partial class HeroPortraitCard : BoxContainer
     private readonly Button _open = new Button { Text = "Open", TooltipText = "Choose the skills of the levels gained" }.WithIcon(UiIcon.LevelUpOpen, keepText: true);
     private HeroId? _hero;
 
-    internal VBoxContainer? Header { get; }
+    internal VBoxContainer Header { get; } = new();
 
-    /// <param name="compact">The exchange screen's smaller card; else the hero screen's.</param>
-    public HeroPortraitCard(bool compact = false)
+    /// <param name="portrait">The portrait's side (the exchange screen's card is smaller); null: the hero screen's.</param>
+    /// <param name="opensLevelUps">Whether waiting level-ups show Open (not on the exchange screen).</param>
+    /// <param name="prospect">The tavern's card (ADR-508): no portrait, the experience, mana and movement as stats, the tiles under them.</param>
+    public HeroPortraitCard(int? portrait = null, bool opensLevelUps = true, bool prospect = false)
     {
-        _compact = compact;
-        Vertical = !compact;
+        Vertical = true;
         AddThemeConstantOverride("separation", UiSpacing.Gap);
-        var side = compact ? SmallPortrait : LargePortrait;
+        _prospect = prospect;
+        var side = _side = portrait ?? LargePortrait;
+        _tileIcon = prospect || side >= LargePortrait ? CreatureSize : Math.Max(24, ((side - UiSpacing.Cell) / 2) - 8);
         _portrait.CustomMinimumSize = UiSizes.Square(side);
         _frame.AddChild(_portrait);
         _frame.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         _frame.SizeFlagsVertical = SizeFlags.ShrinkBegin;
 
-        _stats.AddThemeConstantOverride("separation", compact ? UiSpacing.Gap : UiSpacing.Cell);
-        _spirits.AddThemeConstantOverride("separation", compact ? UiSpacing.Gap : UiSpacing.Cell);
+        _stats.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        _spirits.AddThemeConstantOverride("separation", UiSpacing.Cell);
         _bars.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
         _bars.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         _open.Pressed += () =>
@@ -77,56 +78,41 @@ public partial class HeroPortraitCard : BoxContainer
             }
         };
         _levelUps.AddChild(_levelUpText);
-        _open.Visible = !compact;
+        _open.Visible = opensLevelUps;
         _levelUps.AddChild(_open);
+        _beside.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        Header.AddThemeConstantOverride("separation", UiSpacing.Cell);
 
-        if (compact)
+        if (prospect)
         {
-            // [portrait] name / stats / bars / morale, luck, scouting
-            var lines = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            lines.AddThemeConstantOverride("separation", UiSpacing.Cell);
-            _name = new Label { ClipText = true };
-            _name.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
-            lines.AddChild(_name);
-            lines.AddChild(_stats);
-            lines.AddChild(_bars);
-            lines.AddChild(_spirits);
-            lines.AddChild(_levelUps);
-            AddChild(_frame);
-            AddChild(lines);
+            // The header, the stats, the gauges as stats, then the preferred creature and specialty; no portrait, bars or level-ups. Close
+            // together, so the tavern's sheet fits its window (ADR-512).
+            AddThemeConstantOverride("separation", UiSpacing.Cell);
+            AddChild(Header);
+            AddChild(_stats);
+            AddChild(_spirits);
+            AddChild(_beside);
+            return;
         }
-        else
-        {
-            var top = new HBoxContainer();
-            top.AddThemeConstantOverride("separation", UiSpacing.Gap);
-            var portraitColumn = new VBoxContainer();
-            portraitColumn.AddThemeConstantOverride("separation", UiSpacing.Gap);
-            portraitColumn.AddChild(_frame);
-            _beside = new HBoxContainer();
-            _beside.AddThemeConstantOverride("separation", UiSpacing.Cell);
-            portraitColumn.AddChild(_beside);
-            top.AddChild(portraitColumn);
 
-            var details = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            details.AddThemeConstantOverride("separation", UiSpacing.Gap);
-            Header = new VBoxContainer();
-            Header.AddThemeConstantOverride("separation", UiSpacing.Cell);
-            details.AddChild(Header);
-            details.AddChild(_stats);
-            details.AddChild(_spirits);
-            top.AddChild(details);
-            AddChild(top);
+        var top = new HBoxContainer();
+        top.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        var portraitColumn = new VBoxContainer();
+        portraitColumn.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        portraitColumn.AddChild(_frame);
+        portraitColumn.AddChild(_beside);
+        top.AddChild(portraitColumn);
 
-            AddChild(_bars);
-            AddChild(_levelUps);
-        }
-    }
+        var details = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        details.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        details.AddChild(Header);
+        details.AddChild(_stats);
+        details.AddChild(_spirits);
+        top.AddChild(details);
+        AddChild(top);
 
-    /// <summary>The compact card's portrait on the right and its name right-aligned, facing the card on the left (the exchange's other hero).</summary>
-    public void Mirror()
-    {
-        MoveChild(_frame, -1);
-        _name?.HorizontalAlignment = HorizontalAlignment.Right;
+        AddChild(_bars);
+        AddChild(_levelUps);
     }
 
     /// <summary>Open was pressed on the level-ups line: the screen asks the hero's level-up question.</summary>
@@ -141,20 +127,12 @@ public partial class HeroPortraitCard : BoxContainer
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(hero);
         _hero = hero.Id;
-        var side = _compact ? SmallPortrait : LargePortrait;
+        var side = _side;
         _portrait.Texture = HeroIcons.PortraitOrPlaceholder(hero.PortraitHero, hero.Name, side);
         _portrait.TooltipText = hero.Name;
         var colour = Palette.ForPlayer(state, hero.Owner);
         _frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 3, tint: colour, flat: UiTheme.Box(UiTheme.Face, colour, 3, 3)));
-        if (_name is not null)
-        {
-            _name.Text = $"{hero.Name}, {hero.Class} {hero.Level}";
-        }
-
-        if (_beside is not null)
-        {
-            ShowBeside(state, hero);
-        }
+        ShowBeside(state, hero);
 
         Clear(_stats);
         _stats.AddChild(Stat(state, hero, HeroStat.Attack, HeroStatIcon.Attack, "Attack", hero.TotalAttack.ToString(CultureInfo.InvariantCulture)));
@@ -163,21 +141,24 @@ public partial class HeroPortraitCard : BoxContainer
         _stats.AddChild(Stat(state, hero, HeroStat.Knowledge, HeroStatIcon.Knowledge, "Knowledge", hero.TotalKnowledge.ToString(CultureInfo.InvariantCulture)));
 
         Clear(_bars);
+        Clear(_spirits);
         var next = HeroCard.ExperienceToNext(hero);
-        Bar(HeroStatIcon.Experience, "XP", GaugeBar.Experience, next ?? new Gauge(1, 1),
+        ShowGauge(HeroStatIcon.Experience, "XP", GaugeBar.Experience, next ?? new Gauge(1, 1),
             next is { } gauge ? $"{Number(gauge.Value)}/{Number(gauge.Max)}" : Number(hero.Experience),
             hero.PendingLevelUps > 0 ? $"Experience {Number(hero.Experience)}: level-ups wait"
             : next is { } to ? $"Experience {Number(hero.Experience)}: {Number(to.Max - to.Value)} to level {hero.Level + 1}"
             : $"Experience {Number(hero.Experience)}: the highest level");
-        Bar(HeroStatIcon.Mana, "Mana", GaugeBar.Mana, new Gauge(hero.Mana, hero.MaxMana), $"{hero.Mana}/{hero.MaxMana}", $"Mana {hero.Mana} of {hero.MaxMana}");
-        Bar(HeroStatIcon.Movement, "Move", GaugeBar.Movement, new Gauge(hero.MovementPoints, hero.MaxMovementPoints),
+        ShowGauge(HeroStatIcon.Mana, "Mana", GaugeBar.Mana, new Gauge(hero.Mana, hero.MaxMana), $"{hero.Mana}/{hero.MaxMana}", $"Mana {hero.Mana} of {hero.MaxMana}");
+        ShowGauge(HeroStatIcon.Movement, "Move", GaugeBar.Movement, new Gauge(hero.MovementPoints, hero.MaxMovementPoints),
             $"{Number(hero.MovementPoints)}/{Number(hero.MaxMovementPoints)}",
             $"Movement left today {Number(hero.MovementPoints)} of {Number(hero.MaxMovementPoints)}\n{Sources(state, hero, HeroStat.Movement, "A day's movement")}");
 
-        Clear(_spirits);
-        _spirits.AddChild(Stat(state, hero, HeroStat.Morale, HeroStatIcon.Morale, "Morale", HeroCard.Signed(hero.TotalMorale)));
-        _spirits.AddChild(Stat(state, hero, HeroStat.Luck, HeroStatIcon.Luck, "Luck", HeroCard.Signed(hero.TotalLuck)));
-        _spirits.AddChild(Scouting(state, hero));
+        if (!_prospect)
+        {
+            _spirits.AddChild(Stat(state, hero, HeroStat.Morale, HeroStatIcon.Morale, "Morale", HeroCard.Signed(hero.TotalMorale)));
+            _spirits.AddChild(Stat(state, hero, HeroStat.Luck, HeroStatIcon.Luck, "Luck", HeroCard.Signed(hero.TotalLuck)));
+            _spirits.AddChild(Scouting(state, hero));
+        }
 
         _levelUps.Visible = hero.PendingLevelUps > 0;
         _levelUpText.Text = hero.PendingLevelUps == 1 ? "A level-up waits" : $"{hero.PendingLevelUps} level-ups wait";
@@ -188,12 +169,12 @@ public partial class HeroPortraitCard : BoxContainer
     /// </summary>
     private void ShowBeside(GameState state, Hero hero)
     {
-        var tiles = _beside!;
+        var tiles = _beside;
         Clear(tiles);
         if (HeroCard.Preferred(state, hero) is { } preferred)
         {
             var name = state.Creatures.Get(preferred.Creature).Name;
-            var icon = CreatureIcons.Get(preferred.Creature.Value, CreatureSize);
+            var icon = CreatureIcons.Get(preferred.Creature.Value, _tileIcon);
             var tile = PortraitTile(icon, preferred.Text);
             tile.SetMeta(Shared.Controls.AutoInput.LabelMeta, $"Preferred {name}");
             if (icon is null)
@@ -212,7 +193,7 @@ public partial class HeroPortraitCard : BoxContainer
         if (hero.Specialty is { } specialty)
         {
             var text = specialty.Describe(state.Spells);
-            var icon = HeroIcons.Specialty(specialty, CreatureSize) ?? UiIcons.Get(UiIcon.Help, CreatureSize);
+            var icon = HeroIcons.Specialty(specialty, _tileIcon) ?? UiIcons.Get(UiIcon.Help, _tileIcon);
             var tile = PortraitTile(icon, "");
             tile.SetMeta(UiIcons.StatusLabelMeta, "Specialty");
             tile.SetMeta(UiIcons.StatusDetailMeta, text);
@@ -220,14 +201,49 @@ public partial class HeroPortraitCard : BoxContainer
             tiles.AddChild(tile.WithInfo(_ => new InfoSheet(hero.Name, "Specialty", [text])));
         }
 
+        if (_prospect && StartingSpell(state, hero) is var (id, rank))
+        {
+            // The tavern's card (ADR-508): the spell the hero's book starts with, beside the specialty.
+            var spell = state.Spells.Get(id);
+            var tile = PortraitTile(SpellIcons.Get(id, _tileIcon), $"Starting spell: {spell.Name}");
+            tile.SetMeta(Shared.Controls.AutoInput.LabelMeta, spell.Name);
+            if (SpellIcons.Get(id, _tileIcon) is null)
+            {
+                tile.AddChild(new Label
+                {
+                    Text = spell.Name, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Pass,
+                });
+            }
+
+            tiles.AddChild(tile.WithInfo(detailed => InfoSheets.Spell(state, id, rank, detailed, hero)));
+        }
+
         tiles.Visible = tiles.GetChildCount() > 0;
     }
 
-    private static PanelContainer PortraitTile(Texture2D? icon, string tooltip)
+    /// <summary>
+    /// The spell a spell-book hero starts with (ADR-511): its roster entry's first spell when it knows it, else (a returning hero) the first it
+    /// knows; null without a spell book or spells.
+    /// </summary>
+    private static (SpellId Id, int Rank)? StartingSpell(GameState state, Hero hero)
+    {
+        if (!hero.HasSpellBook || hero.Spells.Count == 0)
+        {
+            return null;
+        }
+
+        var first = hero.Definition is { } definition && state.HeroRoster.Contains(definition) ? state.HeroRoster.Get(definition).FirstSpell : null;
+        var id = first is { } own && hero.Spells.ContainsKey(own) ? own : hero.Spells.Keys.OrderBy(s => s.Value, StringComparer.Ordinal).First();
+        return (id, hero.Spells[id]);
+    }
+
+    private PanelContainer PortraitTile(Texture2D? icon, string tooltip)
     {
         var tile = new PanelContainer
         {
-            CustomMinimumSize = UiSizes.Square(CreatureSize + 8),
+            CustomMinimumSize = UiSizes.Square(_tileIcon + 8),
+            SizeFlagsHorizontal = _prospect ? SizeFlags.ShrinkBegin : SizeFlags.ExpandFill, // the two tiles together as wide as the portrait above them
             MouseFilter = MouseFilterEnum.Stop,
             TooltipText = tooltip,
         };
@@ -245,42 +261,14 @@ public partial class HeroPortraitCard : BoxContainer
         return tile;
     }
 
-    /// <summary>
-    /// A stat's icon and number, its tooltip the stat's sources: on the hero screen's card the icon above the number (ADR-461), on the compact
-    /// card the number after it.
-    /// </summary>
-    private Control Stat(GameState state, Hero hero, HeroStat stat, HeroStatIcon icon, string name, string value)
-    {
-        var tooltip = Sources(state, hero, stat, name);
-        if (_compact)
-        {
-            var badge = HeroIcons.StatBadge(icon, name, value);
-            badge.MouseFilter = MouseFilterEnum.Pass;
-            badge.TooltipText = tooltip;
-            return badge;
-        }
-
-        return Upright(HeroIcons.Stat(icon, LargeStatIcon), name, value, tooltip);
-    }
+    /// <summary>A stat's icon above its number (ADR-461), its tooltip the stat's sources.</summary>
+    private static Control Stat(GameState state, Hero hero, HeroStat stat, HeroStatIcon icon, string name, string value) =>
+        Upright(HeroIcons.Stat(icon, LargeStatIcon), name, value, Sources(state, hero, stat, name));
 
     /// <summary>The scouting radius with the Scouting skill's icon (it has no stat icon of its own); the word where the icon is missing.</summary>
-    private Control Scouting(GameState state, Hero hero)
-    {
-        var value = hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture);
-        var tooltip = Sources(state, hero, HeroStat.Scouting, "Scouting");
-        if (!_compact)
-        {
-            return Upright(HeroIcons.Skill(ScoutingIcon, LargeStatIcon), "Scouting", value, tooltip);
-        }
-
-        var radius = new Label { Text = value, VerticalAlignment = VerticalAlignment.Center };
-        var scouting = HeroIcons.Skill(ScoutingIcon, HeroIcons.StatSize) is null
-            ? new Label { Text = $"Scouting {value}" }
-            : HeroIcons.WithSkillIcon(ScoutingIcon, radius, HeroIcons.StatSize);
-        scouting.MouseFilter = MouseFilterEnum.Pass;
-        scouting.TooltipText = tooltip;
-        return scouting;
-    }
+    private static Control Scouting(GameState state, Hero hero) =>
+        Upright(HeroIcons.Skill(ScoutingIcon, LargeStatIcon), "Scouting", hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture),
+            Sources(state, hero, HeroStat.Scouting, "Scouting"));
 
     /// <summary>The hero screen's stat: its icon (the name where it is missing) over its value, both centred, sharing the row's width.</summary>
     private static Control Upright(Texture2D? icon, string name, string value, string tooltip)
@@ -312,13 +300,26 @@ public partial class HeroPortraitCard : BoxContainer
         return string.Join('\n', text);
     }
 
+    /// <summary>The experience, mana or movement: a bar on the hero screen, the tavern's card a stat's icon over its numbers (ADR-508).</summary>
+    private void ShowGauge(HeroStatIcon icon, string name, Color colour, Gauge gauge, string number, string tooltip)
+    {
+        if (_prospect)
+        {
+            _spirits.AddChild(Upright(HeroIcons.Stat(icon, LargeStatIcon), name, number, tooltip));
+        }
+        else
+        {
+            Bar(icon, name, colour, gauge, number, tooltip);
+        }
+    }
+
     /// <summary>
     /// A bar's row (ADR-461): its icon (its short name where the icon is missing), then the bar lying, filled from the left, with its numbers
     /// inside it ("0/1000").
     /// </summary>
     private void Bar(HeroStatIcon icon, string name, Color colour, Gauge gauge, string number, string tooltip)
     {
-        var size = _compact ? HeroIcons.StatSize - 6 : BarIcon;
+        const int size = BarIcon;
         _bars.AddChild(HeroIcons.Stat(icon, size) is { } texture
             ? new TextureRect
             {
@@ -333,7 +334,7 @@ public partial class HeroPortraitCard : BoxContainer
         // The bar and its numbers stacked in one box: the numbers centred over the fill, outlined so they read on it.
         var box = new MarginContainer
         {
-            CustomMinimumSize = UiSizes.Size(_compact ? 90 : 140, _compact ? 18 : 26),
+            CustomMinimumSize = UiSizes.Size(140, 26),
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
             MouseFilter = MouseFilterEnum.Pass,
@@ -347,11 +348,6 @@ public partial class HeroPortraitCard : BoxContainer
             VerticalAlignment = VerticalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        if (_compact)
-        {
-            value.AddThemeFontSizeOverride("font_size", UiFonts.SmallSize);
-        }
-
         SlotOverlay.Outline(value);
         box.AddChild(value);
         _bars.AddChild(box);

@@ -326,6 +326,7 @@ public class SiegeTests
         var town = AddTown(state, TownIds.Haven, 0, 0, Red);
         town.SetLevel(BuiltInBuildings.Fort, 3);
         state.GetHero(B).Position = town.VisitPosition;
+        state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Footman, 30)); // outlasts the towers' first volley
         var session = Start(state);
 
         session.Step(A, Direction.North);

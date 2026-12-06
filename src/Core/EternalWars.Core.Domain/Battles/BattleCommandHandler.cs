@@ -75,7 +75,7 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
             AttackAction attack => flow.Engine(battle).Attack(attack.Target, attack.From),
             ShootAction shoot => flow.Engine(battle).Shoot(shoot.Target),
             AttackStructureAction hit => flow.Engine(battle).AttackStructure(hit.Structure, hit.From),
-            CreatureCastAction cast => flow.Engine(battle).CreatureCast(cast.Target, cast.Cell),
+            CreatureCastAction cast => flow.Engine(battle).CreatureCast(cast.Target, cast.Cell, cast.Spell),
             ShootStructureAction structure => WarMachines.IsControlled(battle.Participant(unit.Side).Bonus.Ballistics)
                 ? flow.Engine(battle).ShootStructure(structure.Structure)
                 : $"Without Ballistics the {unit.Creature.Name} fires by itself.",

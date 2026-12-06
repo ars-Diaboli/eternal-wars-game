@@ -72,7 +72,11 @@ public sealed class AdventureMap
 
     public TerrainType GetTerrain(MapPosition position) => _terrain[position.Level][Index(position)];
 
-    public void SetTerrain(MapPosition position, TerrainType terrain) => _terrain[position.Level][Index(position)] = terrain;
+    public void SetTerrain(MapPosition position, TerrainType terrain)
+    {
+        _terrain[position.Level][Index(position)] = terrain;
+        Revision++;
+    }
 
     public RoadType GetRoad(MapPosition position) => _roads[position.Level][Index(position)];
 
@@ -94,8 +98,17 @@ public sealed class AdventureMap
     public int GetCorner(int level, int cx, int cy) => _ground[level][CornerIndex(level, cx, cy)];
 
     /// <summary>Sets a corner's height (eighths); clamped to <see cref="ReliefLimits.StoredMin"/> … <see cref="ReliefLimits.StoredMax"/>.</summary>
-    public void SetCorner(int level, int cx, int cy, int eighths) =>
+    public void SetCorner(int level, int cx, int cy, int eighths)
+    {
         _ground[level][CornerIndex(level, cx, cy)] = (sbyte)Math.Clamp(eighths, ReliefLimits.StoredMin, ReliefLimits.StoredMax);
+        Revision++;
+    }
+
+    /// <summary>
+    /// Counts every change of a terrain or a corner's height (and a resize), so what is worked out from them (<see cref="ShownRelief"/>) knows
+    /// when to work it out again. Not part of the map: never saved or compared.
+    /// </summary>
+    public int Revision { get; private set; }
 
     /// <summary>
     /// The heights of every corner of a level, row by row (<see cref="Width"/> + 1 to a row): read at the speed of a memory copy, for the
@@ -229,6 +242,7 @@ public sealed class AdventureMap
         _ground = [.. other._ground.Select(l => (sbyte[])l.Clone())];
         _startZones = [.. other._startZones.Select(l => (sbyte[])l.Clone())];
         _startZoneOwners = null;
+        Revision++;
     }
 
     private int Index(MapPosition position)

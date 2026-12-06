@@ -22,6 +22,7 @@ internal sealed class MessageHandler : MapEventActionHandler<MessageAction>
             service.Ask(run, new MapEventDecision(service.HeroOf(run)?.Id ?? MapEventDecision.NoHero, MapEventService.EventOf(run).Name, action.Text, lines, [])
             {
                 Place = service.PlaceOf(run, rewards),
+                Hint = action.Hint,
             });
         }
 
@@ -34,7 +35,7 @@ internal sealed class MessageHandler : MapEventActionHandler<MessageAction>
 
     protected override EventAction WithLists(MessageAction action, IReadOnlyList<IReadOnlyList<EventAction>> lists) => action with { Rewards = lists[0] };
 
-    protected override string Line(MessageAction action, GameState? state) => $"Message: \"{MapEventText.Short(action.Text)}\"";
+    protected override string Line(MessageAction action, GameState? state) => $"{(action.Hint ? "Hint" : "Message")}: \"{MapEventText.Short(action.Text)}\"";
 
     protected override EventWorth Worth(IMapEventValuer valuer, MessageAction action) => valuer.Worth(action.Rewards);
 }

@@ -21,6 +21,9 @@ public readonly record struct GameDate(int AbsoluteDay)
 
     public bool IsFirstDayOfWeek => Day == 1;
 
+    /// <summary>The first day of the next week.</summary>
+    public GameDate NextMonday => new((AbsoluteWeek * DaysPerWeek) + 1);
+
     public bool IsFirstDayOfMonth => Day == 1 && Week == 1;
 
     public GameDate Next() => new(AbsoluteDay + 1);

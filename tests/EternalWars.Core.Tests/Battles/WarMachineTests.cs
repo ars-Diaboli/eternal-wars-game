@@ -121,17 +121,17 @@ public class WarMachineTests
     }
 
     [Theory]
-    [InlineData(SkillLevel.None, 15)] // 12 shots + 25 %
-    [InlineData(SkillLevel.Basic, 18)] // + 50 %
+    [InlineData(SkillLevel.None, 20)] // 16 shots + 25 %
+    [InlineData(SkillLevel.Basic, 24)] // + 50 %
     public void AmmoCart_AddsShotsAtTheStart(SkillLevel ammo, int shots)
     {
         var battle = TestBattle.Create(attackerBonuses: HeroBattleBonuses.None with { AmmoSupply = ammo });
         var archer = CreatureCatalog.Default.Get(BuiltInCreatures.Archer);
         BattleSetup.Deploy(battle.State, [new BattleStackSpec(archer, 5, 0), BattleStackSpec.Of(WarMachineKind.AmmoCart)], [new BattleStackSpec(archer, 5, 0)]);
 
-        Assert.Equal(12, archer.Shots);
+        Assert.Equal(16, archer.Shots);
         Assert.Equal(shots, battle.State.Units.First(u => u.Side == Attacker && !u.IsMachine).ShotsLeft);
-        Assert.Equal(12, battle.State.Units.First(u => u.Side == Defender).ShotsLeft);
+        Assert.Equal(16, battle.State.Units.First(u => u.Side == Defender).ShotsLeft);
     }
 
     [Fact]

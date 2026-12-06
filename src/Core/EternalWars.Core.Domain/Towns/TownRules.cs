@@ -70,18 +70,20 @@ public static class TownRules
     };
 
     /// <summary>
-    /// How many creatures of <paramref name="line"/> the town's dwelling adds every Monday and opens with: the creature's
-    /// weekly growth plus the fort bonus (<see cref="GrowthBonusPercent(Town)"/>) and <paramref name="extraPercent"/>, the bonus rounded down
+    /// How many creatures of <paramref name="line"/> the town's dwelling adds on the Monday of <paramref name="date"/>'s week and opens with in
+    /// it (the game's date when null; the first week for the catalog overload): the creature's growth that week
+    /// (<see cref="CreatureDefinition.GrowthIn"/>, ADR-509) plus the fort bonus (<see cref="GrowthBonusPercent(Town)"/>) and <paramref name="extraPercent"/>, the bonus rounded down
     /// (growth 1 stays 1 with a Citadel), then the flat bonus of the tier's growth building (<see cref="GrowthBuildingBonus"/>, not raised by
     /// the fort), and last the Grail building's <see cref="GrailGrowthPercent"/> on all of it (ADR-130). Whether the dwelling is built is not checked.
     /// </summary>
-    public static int WeeklyGrowth(GameState state, Town town, CreatureDefinition line, int extraPercent = 0) =>
-        WeeklyGrowth(state.Buildings, town, line, extraPercent);
+    public static int WeeklyGrowth(GameState state, Town town, CreatureDefinition line, int extraPercent = 0, GameDate? date = null) =>
+        WeeklyGrowth(state.Buildings, town, line, extraPercent, date ?? state.Date);
 
-    /// <inheritdoc cref="WeeklyGrowth(GameState, Town, CreatureDefinition, int)"/>
-    public static int WeeklyGrowth(BuildingCatalog buildings, Town town, CreatureDefinition line, int extraPercent = 0)
+    /// <inheritdoc cref="WeeklyGrowth(GameState, Town, CreatureDefinition, int, GameDate?)"/>
+    public static int WeeklyGrowth(BuildingCatalog buildings, Town town, CreatureDefinition line, int extraPercent = 0, GameDate? date = null)
     {
-        var growth = line.WeeklyGrowth + (line.WeeklyGrowth * (GrowthBonusPercent(town) + extraPercent) / 100) + GrowthBuildingBonus(buildings, town, line.Tier);
+        var week = line.GrowthIn(date ?? GameDate.First);
+        var growth = week + (week * (GrowthBonusPercent(town) + extraPercent) / 100) + GrowthBuildingBonus(buildings, town, line.Tier);
         return town.Level(BuiltInBuildings.Grail) > 0 ? growth + (growth * GrailGrowthPercent / 100) : growth;
     }
 

@@ -1,3 +1,5 @@
+using System.Globalization;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 
 namespace EternalWars.Core.Domain.Creatures;
@@ -91,6 +93,18 @@ public enum CapabilityKind
     /// hero gains when it has a spell book (the Familiars, ADR-177).
     /// </summary>
     ManaThief,
+
+    /// <summary>
+    /// While the stack lives, its hero regains <see cref="CreatureCapability.Value"/> % of the mana the enemy hero spends on spells, when it has a
+    /// spell book; several such stacks do not add up (the best counts; the Familiars, ADR-515).
+    /// </summary>
+    MagicChannel,
+
+    /// <summary>
+    /// Each of its melee attacks (not a retaliation) blinds the target it hits with a <see cref="CreatureCapability.Value"/> % chance: Blind at
+    /// rank I with no Spell Power, unless the target is unaffected by Blind (the Unicorns, ADR-515).
+    /// </summary>
+    BlindOnHit,
 }
 
 /// <param name="Kind">The rule.</param>
@@ -105,6 +119,7 @@ public sealed record CreatureCapability(CapabilityKind Kind, int Value = 0, stri
         {
             CapabilityKind.PackHunter or CapabilityKind.Relentless when Value <= 0 => "needs a positive percentage",
             CapabilityKind.ManaThief when Value <= 0 => "needs the mana it takes, at least 1",
+            CapabilityKind.MagicChannel or CapabilityKind.BlindOnHit when Value is < 1 or > 100 => "needs a percentage from 1 to 100",
             CapabilityKind.SpellImmunity when string.IsNullOrWhiteSpace(Parameter) => "needs a spell tag",
             CapabilityKind.SpellResistance when Value is < 1 or >= SpellLevels.Max => $"needs a spell level from 1 to {SpellLevels.Max - 1}",
             CapabilityKind.Caster when string.IsNullOrWhiteSpace(Parameter) || Value < 1 => "needs a spell id and at least one cast",
@@ -228,7 +243,26 @@ public sealed record CreatureDefinition(Common.CreatureId Id, string Name, int T
     /// <summary>Base luck, −5…+5; the hero's is added in battle (ADR-053).</summary>
     public int Luck { get; init; }
 
+    /// <summary>The whole creatures a dwelling adds every week; <see cref="HalfGrowth"/> adds one more every other week (ADR-509).</summary>
     public int WeeklyGrowth { get; init; }
+
+    /// <summary>A growth of a half more than <see cref="WeeklyGrowth"/> (2.5): one more creature in the even weeks of the game (ADR-509).</summary>
+    public bool HalfGrowth { get; init; }
+
+    /// <summary>Whether a dwelling of the creature grows at all.</summary>
+    public bool Grows => WeeklyGrowth > 0 || HalfGrowth;
+
+    /// <summary>The growth a week on average: <see cref="WeeklyGrowth"/>, plus 0.5 with <see cref="HalfGrowth"/>.</summary>
+    public double AverageGrowth => WeeklyGrowth + (HalfGrowth ? 0.5 : 0);
+
+    /// <summary>The growth as the table and the screens write it: "18", "2.5".</summary>
+    public string GrowthText => HalfGrowth ? string.Create(CultureInfo.InvariantCulture, $"{WeeklyGrowth}.5") : WeeklyGrowth.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The creatures a dwelling adds in the week of <paramref name="date"/> (and opens with in it): <see cref="WeeklyGrowth"/>, one more in the
+    /// game's even weeks with <see cref="HalfGrowth"/>, so the weeks add up to the average (ADR-509).
+    /// </summary>
+    public int GrowthIn(GameDate date) => WeeklyGrowth + (HalfGrowth && date.AbsoluteWeek % 2 == 0 ? 1 : 0);
 
     public ResourceSet Cost { get; init; }
 
