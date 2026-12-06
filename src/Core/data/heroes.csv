@@ -11,13 +11,13 @@ haven.edric,Edric Morrow,haven,Warrior,haven.monk,skill offense.archery,offense.
 haven.fabian,Fabian Lorne,haven,Mage,haven.monk,spell light.smite,magic.haven.spells Basic; estates.prospecting Basic,,0,0,3,2,,prefers Monk
 haven.sabine,Sabine Kell,haven,Warrior,haven.griffin,skill estates.treasury,estates.treasury Basic; tactics.tactics Basic,,1,2,1,1,,prefers Griffin
 haven.agathe,Agathe Sorrel,haven,Mage,haven.griffin,skill magic.haven.attunement,magic.haven.spells Basic; magic.haven.attunement Basic,light.steadfast,0,1,2,2,,prefers Griffin
-haven.gerrit,Gerrit Hale,haven,Warrior,haven.lancer,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,,prefers Lancer
-haven.cyprian,Cyprian Vey,haven,Mage,haven.lancer,spell light.sanctuary,magic.haven.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,,prefers Lancer
-haven.osric,Osric Brand,haven,Warrior,haven.paladin,skill pathfinding.scouting,pathfinding.scouting Basic; offense.melee Basic,,1,2,1,1,,prefers Paladin
-haven.elodie,Elodie Marsh,haven,Mage,haven.paladin,skill magic.haven.attunement,magic.haven.spells Basic; magic.haven.attunement Basic,light.bless,0,1,2,2,,prefers Paladin
-haven.leopold,Leopold Ardent,haven,Warrior,haven.lancer,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Gerrit Hale
-haven.isaura,Isaura Voss,haven,Mage,haven.lancer,spell light.sanctuary,magic.haven.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Cyprian Vey
-haven.tamsin,Tamsin Rook,haven,Warrior,haven.zealot,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Corwin Ashby
+haven.gerrit,Gerrit Hale,haven,Warrior,haven.paladin,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,,prefers Paladin
+haven.cyprian,Cyprian Vey,haven,Mage,haven.paladin,spell light.sanctuary,magic.haven.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,,prefers Paladin
+haven.osric,Osric Brand,haven,Warrior,haven.lancer,skill pathfinding.scouting,pathfinding.scouting Basic; offense.melee Basic,,1,2,1,1,,prefers Lancer
+haven.elodie,Elodie Marsh,haven,Mage,haven.lancer,skill magic.haven.attunement,magic.haven.spells Basic; magic.haven.attunement Basic,light.bless,0,1,2,2,,prefers Lancer
+haven.leopold,Leopold Ardent,haven,Warrior,haven.lancer,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Gerrit Hale; prefers Lancer (ADR-518)
+haven.isaura,Isaura Voss,haven,Mage,haven.griffin,spell light.sanctuary,magic.haven.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Cyprian Vey; prefers Griffin (ADR-518)
+haven.tamsin,Tamsin Rook,haven,Warrior,haven.archer,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Corwin Ashby; prefers Archer (ADR-518)
 haven.benedikt,Benedikt Grau,haven,Mage,haven.monk,spell light.smite,magic.haven.spells Basic; estates.prospecting Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Fabian Lorne
 sylvan.thalion,Thalion,sylvan,Warrior,sylvan.pixie,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,,prefers Pixie
 sylvan.elowen,Elowen,sylvan,Mage,sylvan.pixie,spell nature.entangle,magic.sylvan.spells Basic; estates.treasury Basic,,0,0,3,2,,prefers Pixie
@@ -38,7 +38,7 @@ sylvan.nymara,Nymara,sylvan,Mage,sylvan.treant,skill magic.sylvan.attunement,mag
 sylvan.lithariel,Lithariel,sylvan,Mage,sylvan.moon-doe,spell nature.barkskin,magic.sylvan.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Calen
 sylvan.rhovan,Rhovan,sylvan,Warrior,sylvan.pixie,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Thalion
 sylvan.siannon,Siannon,sylvan,Warrior,sylvan.hunter,skill tactics.wartempo,tactics.wartempo Basic; defense.armor Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Caelwyn
-sylvan.orrindel,Orrindel,sylvan,Mage,sylvan.satyr,skill magic.sylvan.attunement,magic.sylvan.spells Basic; magic.sylvan.attunement Basic,nature.wasp-swarm,0,1,2,2,yes,campaign hero (ADR-298); copies Taeral
+sylvan.orrindel,Orrindel,sylvan,Mage,sylvan.druid,skill magic.sylvan.attunement,magic.sylvan.spells Basic; magic.sylvan.attunement Basic,nature.wasp-swarm,0,1,2,2,yes,campaign hero (ADR-298); copies Taeral; prefers Druid (ADR-518)
 academy.corvin,Corvin Halde,academy,Warrior,academy.gremlin,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,,prefers Gremlin
 academy.aurelian,Aurelian Vex,academy,Mage,academy.gremlin,spell arcana.magic-arrow,magic.academy.spells Basic; estates.treasury Basic,,0,0,3,2,,prefers Gremlin
 academy.stellan,Stellan Frost,academy,Warrior,academy.dwarf,skill defense.armor,defense.armor Basic; offense.melee Basic,,1,2,1,1,,prefers Dwarf
@@ -50,13 +50,13 @@ academy.ivar,Ivar Marrow,academy,Mage,academy.iron-golem,skill magic.academy.att
 academy.henrik,Henrik Strom,academy,Warrior,academy.snow-maiden,skill offense.archery,offense.archery Basic; pathfinding.pathfinding Basic,,2,1,1,1,,prefers Snow Maiden
 academy.qadir,Qadir,academy,Mage,academy.snow-maiden,spell arcana.frost-bolt,magic.academy.spells Basic; estates.prospecting Basic,,0,0,3,2,,prefers Snow Maiden
 academy.kasimir,Kasimir Lode,academy,Warrior,academy.sorcerer,skill estates.treasury,estates.treasury Basic; tactics.tactics Basic,,1,2,1,1,,prefers Sorcerer
-academy.sesha,Sesha,academy,Mage,academy.sorcerer,skill magic.academy.attunement,magic.academy.spells Basic; magic.academy.attunement Basic,arcana.magic-arrow,0,1,2,2,,prefers Sorcerer
+academy.sesha,Sesha,academy,Mage,academy.naga,skill magic.academy.attunement,magic.academy.spells Basic; magic.academy.attunement Basic,arcana.magic-arrow,0,1,2,2,,prefers Naga
 academy.raziya,Raziya,academy,Warrior,academy.djinn,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,,prefers Djinn
 academy.layth,Layth,academy,Mage,academy.djinn,spell arcana.dispel,magic.academy.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,,prefers Djinn
 academy.dorian,Dorian Quill,academy,Warrior,academy.naga,skill pathfinding.scouting,pathfinding.scouting Basic; offense.melee Basic,,1,2,1,1,,prefers Naga
-academy.valeska,Valeska Rune,academy,Mage,academy.naga,resource crystal 1,magic.academy.spells Basic; magic.academy.attunement Basic,arcana.detect-magic,0,1,2,2,,prefers Naga
-academy.magnus,Magnus Hollin,academy,Mage,academy.gargoyle,spell arcana.haste,magic.academy.spells Basic; pathfinding.logistics Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Tariq
-academy.halvor,Halvor Brenn,academy,Mage,academy.dwarf,skill magic.academy.attunement,magic.academy.spells Basic; magic.academy.attunement Basic,arcana.arcane-ward,0,1,2,2,yes,campaign hero (ADR-298); copies Seraphine Lux
+academy.valeska,Valeska Rune,academy,Mage,academy.sorcerer,resource crystal 1,magic.academy.spells Basic; magic.academy.attunement Basic,arcana.detect-magic,0,1,2,2,,prefers Sorcerer
+academy.magnus,Magnus Hollin,academy,Mage,academy.sorcerer,spell arcana.haste,magic.academy.spells Basic; pathfinding.logistics Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Tariq; prefers Sorcerer (ADR-518)
+academy.halvor,Halvor Brenn,academy,Mage,academy.snow-maiden,skill magic.academy.attunement,magic.academy.spells Basic; magic.academy.attunement Basic,arcana.arcane-ward,0,1,2,2,yes,campaign hero (ADR-298); copies Seraphine Lux; prefers Snow Maiden (ADR-518)
 academy.edvard,Edvard Lunde,academy,Warrior,academy.iron-golem,skill tactics.wartempo,tactics.wartempo Basic; defense.armor Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Talos
 academy.nadia,Nadia,academy,Mage,academy.djinn,spell arcana.dispel,magic.academy.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Layth
 necropolis.morthal,Morthal,necropolis,Warrior,necropolis.skeleton,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,,prefers Skeleton
@@ -76,8 +76,8 @@ necropolis.ozmund,Ozmund,necropolis,Mage,necropolis.dark-knight,spell death.plag
 necropolis.malgrin,Malgrin,necropolis,Warrior,necropolis.lich,skill pathfinding.scouting,pathfinding.scouting Basic; offense.melee Basic,,1,2,1,1,,prefers Lich
 necropolis.thessaly,Thessaly,necropolis,Mage,necropolis.lich,skill magic.necropolis.attunement,magic.necropolis.spells Basic; magic.necropolis.attunement Basic,death.grave-chill,0,1,2,2,,prefers Lich
 necropolis.maladrea,Maladrea,necropolis,Mage,necropolis.skeleton,spell death.raise-dead,magic.necropolis.spells Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Necrys
-necropolis.aldous,Aldous Wraithe,necropolis,Warrior,necropolis.vampire,skill offense.archery,offense.archery Basic; pathfinding.pathfinding Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Hespera
-necropolis.ravenna,Ravenna,necropolis,Warrior,necropolis.skeleton,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Morthal
+necropolis.aldous,Aldous Wraithe,necropolis,Warrior,necropolis.lich,skill offense.archery,offense.archery Basic; pathfinding.pathfinding Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Hespera; prefers Lich (ADR-518)
+necropolis.ravenna,Ravenna,necropolis,Warrior,necropolis.dark-knight,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Morthal; prefers Dark Knight (ADR-518)
 necropolis.ossian,Ossian Grael,necropolis,Mage,necropolis.vampire,spell death.drain-life,magic.necropolis.spells Basic; estates.prospecting Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Kael Duskmire
 inferno.azgaroth,Azgaroth,inferno,Warrior,inferno.imp,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,,prefers Imp
 inferno.belzra,Belzra,inferno,Mage,inferno.imp,spell chaos.fireball,magic.inferno.spells Basic; estates.treasury Basic,,0,0,3,2,,prefers Imp
@@ -97,7 +97,7 @@ inferno.kezrath,Kezrath,inferno,Warrior,inferno.juggernaut,skill pathfinding.sco
 inferno.sythra,Sythra,inferno,Mage,inferno.juggernaut,resource gold 350,magic.inferno.spells Basic; magic.inferno.attunement Basic,chaos.ashwalk,0,1,2,2,,prefers Juggernaut
 inferno.vazgoroth,Vazgoroth,inferno,Warrior,inferno.pit-fiend,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Zarduk
 inferno.ishara,Ishara,inferno,Mage,inferno.imp,spell chaos.fireball,magic.inferno.spells Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Belzra
-inferno.grizhak,Grizhak,inferno,Warrior,inferno.hell-hound,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Vorhaz
+inferno.grizhak,Grizhak,inferno,Warrior,inferno.juggernaut,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Vorhaz; prefers Juggernaut (ADR-518)
 inferno.zethrax,Zethrax,inferno,Mage,inferno.hell-hound,spell chaos.inferno,magic.inferno.spells Basic; pathfinding.logistics Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Ashmedai
 dungeon.vaelrith,Vaelrith,dungeon,Warrior,dungeon.troglodyte,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,,prefers Troglodyte
 dungeon.nethra,Nethra,dungeon,Mage,dungeon.troglodyte,spell shadow.blind,magic.dungeon.spells Basic; estates.treasury Basic,,0,0,3,2,,prefers Troglodyte
@@ -109,15 +109,15 @@ dungeon.kharis,Kharis,dungeon,Warrior,dungeon.minotaur,skill tactics.wartempo,ta
 dungeon.zesrin,Zesrin,dungeon,Mage,dungeon.minotaur,skill magic.dungeon.attunement,magic.dungeon.spells Basic; magic.dungeon.attunement Basic,shadow.shroud,0,1,2,2,,prefers Minotaur
 dungeon.shyrran,Shyrran,dungeon,Warrior,dungeon.dark-raider,skill offense.archery,offense.archery Basic; pathfinding.pathfinding Basic,,2,1,1,1,,prefers Dark Raider
 dungeon.dryel,Dryel,dungeon,Mage,dungeon.dark-raider,spell shadow.despair,magic.dungeon.spells Basic; estates.prospecting Basic,,0,0,3,2,,prefers Dark Raider
-dungeon.vorn,Vorn,dungeon,Warrior,dungeon.shadow-mistress,resource gold 350,estates.treasury Basic; tactics.tactics Basic,,1,2,1,1,,prefers Shadow Mistress
-dungeon.vhaeris,Vhaeris,dungeon,Mage,dungeon.shadow-mistress,skill magic.dungeon.attunement,magic.dungeon.spells Basic; magic.dungeon.attunement Basic,shadow.veil,0,1,2,2,,prefers Shadow Mistress
-dungeon.lyrthas,Lyrthas,dungeon,Warrior,dungeon.manticore,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,,prefers Manticore
-dungeon.phyrra,Phyrra,dungeon,Mage,dungeon.manticore,spell shadow.dark-bolt,magic.dungeon.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,,prefers Manticore
+dungeon.vorn,Vorn,dungeon,Warrior,dungeon.manticore,resource gold 350,estates.treasury Basic; tactics.tactics Basic,,1,2,1,1,,prefers Manticore
+dungeon.vhaeris,Vhaeris,dungeon,Mage,dungeon.manticore,skill magic.dungeon.attunement,magic.dungeon.spells Basic; magic.dungeon.attunement Basic,shadow.veil,0,1,2,2,,prefers Manticore
+dungeon.lyrthas,Lyrthas,dungeon,Warrior,dungeon.shadow-mistress,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,,prefers Shadow Mistress
+dungeon.phyrra,Phyrra,dungeon,Mage,dungeon.shadow-mistress,spell shadow.dark-bolt,magic.dungeon.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,,prefers Shadow Mistress
 dungeon.xundar,Xundar,dungeon,Warrior,dungeon.spectator,skill pathfinding.scouting,pathfinding.scouting Basic; offense.melee Basic,,1,2,1,1,,prefers Spectator
 dungeon.ilphar,Ilphar,dungeon,Mage,dungeon.spectator,skill magic.dungeon.attunement,magic.dungeon.spells Basic; magic.dungeon.attunement Basic,shadow.shadow-dart,0,1,2,2,,prefers Spectator
 dungeon.malaroth,Malaroth,dungeon,Warrior,dungeon.minotaur,skill tactics.wartempo,tactics.wartempo Basic; defense.armor Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Kharis
-dungeon.seyrissa,Seyrissa,dungeon,Mage,dungeon.manticore,spell shadow.dark-bolt,magic.dungeon.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Phyrra
-dungeon.kaelvorn,Kaelvorn,dungeon,Warrior,dungeon.troglodyte,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Vaelrith
+dungeon.seyrissa,Seyrissa,dungeon,Mage,dungeon.manticore,spell shadow.dark-bolt,magic.dungeon.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Phyrra; prefers Manticore (ADR-518)
+dungeon.kaelvorn,Kaelvorn,dungeon,Warrior,dungeon.dark-raider,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Vaelrith; prefers Dark Raider (ADR-518)
 dungeon.ozrael,Ozrael,dungeon,Mage,dungeon.scout,skill magic.dungeon.attunement,magic.dungeon.spells Basic; magic.dungeon.attunement Basic,shadow.forgetfulness,0,1,2,2,yes,campaign hero (ADR-298); copies Sabal
 stronghold.grukk,Grukk,stronghold,Warrior,stronghold.goblin,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,,prefers Goblin
 stronghold.ugra,Ugra,stronghold,Mage,stronghold.goblin,skill rage.first,rage.first Basic; estates.treasury Basic,,0,0,3,2,,prefers Goblin
@@ -135,9 +135,9 @@ stronghold.shara,Shara,stronghold,Warrior,stronghold.roc,skill tactics.tactics,t
 stronghold.vrolk,Vrolk,stronghold,Mage,stronghold.roc,skill rage.first,rage.first Basic; pathfinding.pathfinding Basic,,0,0,3,2,,prefers Roc
 stronghold.durgash,Durgash,stronghold,Warrior,stronghold.cyclops,skill pathfinding.scouting,pathfinding.scouting Basic; offense.melee Basic,,1,2,1,1,,prefers Cyclops
 stronghold.nazgra,Nazgra,stronghold,Mage,stronghold.cyclops,skill rage.first,rage.first Basic; rage.second Basic,,0,1,2,2,,prefers Cyclops
-stronghold.gorthak,Gorthak Ironjaw,stronghold,Warrior,stronghold.roc,skill tactics.tactics,tactics.tactics Basic; offense.melee Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Shara
+stronghold.gorthak,Gorthak Ironjaw,stronghold,Warrior,stronghold.orc,skill tactics.tactics,tactics.tactics Basic; offense.melee Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Shara; prefers Orc (ADR-518)
 stronghold.sakra,Sakra,stronghold,Mage,stronghold.roc,skill rage.first,rage.first Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Vrolk
-stronghold.snikket,Snikket,stronghold,Warrior,stronghold.orc,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Thrak
+stronghold.snikket,Snikket,stronghold,Warrior,stronghold.wolf-rider,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Thrak; prefers Wolf Rider (ADR-518)
 stronghold.uthgar,Uthgar,stronghold,Mage,stronghold.ogre,skill rage.first,rage.first Basic; estates.prospecting Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Kurgh
 swamp-bestiary.ssarkh,Ssarkh,swamp-bestiary,Warrior,swamp-bestiary.lizardman,skill offense.melee,offense.melee Basic; defense.armor Basic,,2,1,1,1,,prefers Lizardman
 swamp-bestiary.hissla,Hissla,swamp-bestiary,Mage,swamp-bestiary.lizardman,skill rage.first,rage.first Basic; estates.treasury Basic,,0,0,3,2,,prefers Lizardman
@@ -160,18 +160,18 @@ swamp-bestiary.nhalla,Nhalla,swamp-bestiary,Mage,swamp-bestiary.lizardman,skill 
 swamp-bestiary.krusk,Krusk,swamp-bestiary,Warrior,swamp-bestiary.lizardman,skill offense.melee,offense.melee Basic; defense.armor Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Ssarkh
 swamp-bestiary.ruuk,Ruuk,swamp-bestiary,Mage,swamp-bestiary.owlbear,skill rage.second,rage.first Basic; defense.armor Basic,,0,1,2,2,yes,campaign hero (ADR-298); copies Gossk
 conflux.orrath,Orrath,conflux,Warrior,conflux.earth-spirit,skill defense.armor,defense.armor Basic; offense.melee Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Stellan Frost
-conflux.zephra,Zephra,conflux,Warrior,conflux.air-spirit,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Corwin Ashby
+conflux.zephra,Zephra,conflux,Warrior,conflux.wisp,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Corwin Ashby
 conflux.ignar,Ignar,conflux,Warrior,conflux.fire-spirit,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Azgaroth
-conflux.maerin,Maerin,conflux,Warrior,conflux.water-spirit,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Varis
-conflux.ilumiel,Ilumiel,conflux,Mage,conflux.wisp,spell light.bless,magic.haven.spells Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Ansel Wren
+conflux.maerin,Maerin,conflux,Warrior,conflux.void-elemental,skill tactics.tactics,tactics.tactics Basic; defense.armor Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Varis
+conflux.ilumiel,Ilumiel,conflux,Mage,conflux.void-elemental,spell light.bless,magic.haven.spells Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Ansel Wren
 conflux.kalderon,Kalderon,conflux,Mage,conflux.psychic-elemental,spell chaos.fireball,magic.inferno.spells Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Belzra
 conflux.vaeyra,Vaeyra,conflux,Mage,conflux.air-spirit,spell arcana.haste,magic.academy.spells Basic; pathfinding.logistics Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Tariq
 conflux.hrimnar,Hrimnar,conflux,Mage,conflux.water-spirit,spell arcana.frost-bolt,magic.academy.spells Basic; estates.prospecting Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Qadir
-dragon-utopia.vharos,Vharos,dragon-utopia,Warrior,dragon-utopia.dragonyte,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Aldric Vane
-dragon-utopia.seravyn,Seravyn,dragon-utopia,Warrior,dragon-utopia.haspid,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Ilvara
-dragon-utopia.garundar,Garundar,dragon-utopia,Warrior,dragon-utopia.haspid,skill defense.armor,defense.armor Basic; offense.melee Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Faelar
-dragon-utopia.kaira,Kaira Ashwing,dragon-utopia,Warrior,dragon-utopia.dragonyte,skill pathfinding.scouting,pathfinding.scouting Basic; offense.melee Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Dorian Quill
-dragon-utopia.solvaric,Solvaric,dragon-utopia,Mage,dragon-utopia.dragonyte,spell light.heal,magic.haven.spells Basic; pathfinding.logistics Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Matthias Crane
-dragon-utopia.nymeriss,Nymeriss,dragon-utopia,Mage,dragon-utopia.haspid,spell nature.entangle,magic.sylvan.spells Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Elowen
-dragon-utopia.ruvak,Ruvak,dragon-utopia,Mage,dragon-utopia.haspid,spell chaos.hellfire,magic.inferno.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Orzhul
-dragon-utopia.morvayne,Morvayne,dragon-utopia,Mage,dragon-utopia.dragonyte,spell shadow.despair,magic.dungeon.spells Basic; estates.prospecting Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Dryel
+dragon-utopia.vharos,Vharos,dragon-utopia,Warrior,dragon-utopia.azure-dragon,skill offense.melee,offense.melee Basic; tactics.tactics Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Aldric Vane
+dragon-utopia.seravyn,Seravyn,dragon-utopia,Warrior,dragon-utopia.green-dragon,skill offense.archery,pathfinding.logistics Basic; offense.archery Basic,,2,1,1,1,yes,campaign hero (ADR-298); copies Ilvara
+dragon-utopia.garundar,Garundar,dragon-utopia,Warrior,dragon-utopia.dragonyte,skill defense.armor,defense.armor Basic; offense.melee Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Faelar
+dragon-utopia.kaira,Kaira Ashwing,dragon-utopia,Warrior,dragon-utopia.gold-dragon,skill pathfinding.scouting,pathfinding.scouting Basic; offense.melee Basic,,1,2,1,1,yes,campaign hero (ADR-298); copies Dorian Quill
+dragon-utopia.solvaric,Solvaric,dragon-utopia,Mage,dragon-utopia.haspid,spell light.heal,magic.haven.spells Basic; pathfinding.logistics Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Matthias Crane
+dragon-utopia.nymeriss,Nymeriss,dragon-utopia,Mage,dragon-utopia.faerie-dragon,spell nature.entangle,magic.sylvan.spells Basic; estates.treasury Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Elowen
+dragon-utopia.ruvak,Ruvak,dragon-utopia,Mage,dragon-utopia.red-dragon,spell chaos.hellfire,magic.inferno.spells Basic; pathfinding.pathfinding Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Orzhul
+dragon-utopia.morvayne,Morvayne,dragon-utopia,Mage,dragon-utopia.black-dragon,spell shadow.despair,magic.dungeon.spells Basic; estates.prospecting Basic,,0,0,3,2,yes,campaign hero (ADR-298); copies Dryel

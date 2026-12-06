@@ -110,18 +110,19 @@ School **Light** · native terrain highlands, grass · rival Necropolis (arch-ri
 | Fabian Lorne | Mage | Monk / Priest (T3) | spell: Smite | Light magic Basic, Prospecting Basic | Smite | 0 / 0 / 3 / 2 |
 | Sabine Kell | Warrior | Griffin / Royal Griffin (T3) | Treasury | Treasury Basic, Tactics Basic | — | 1 / 2 / 1 / 1 |
 | Agathe Sorrel | Mage | Griffin / Royal Griffin (T3) | Light attunement | Light magic Basic, Light attunement Basic | Steadfast | 0 / 1 / 2 / 2 |
-| Gerrit Hale | Warrior | Lancer / Champion (T4) | Tactics | Tactics Basic, Armor Basic | — | 2 / 1 / 1 / 1 |
-| Cyprian Vey | Mage | Lancer / Champion (T4) | spell: Sanctuary | Light magic Basic, Pathfinding Basic | Sanctuary | 0 / 0 / 3 / 2 |
-| Osric Brand | Warrior | Paladin / Sacred Warrior (T4) | Scouting | Scouting Basic, Melee Basic | — | 1 / 2 / 1 / 1 |
-| Elodie Marsh | Mage | Paladin / Sacred Warrior (T4) | Light attunement | Light magic Basic, Light attunement Basic | Bless | 0 / 1 / 2 / 2 |
+| Gerrit Hale | Warrior | Paladin / Sacred Warrior (T4) | Tactics | Tactics Basic, Armor Basic | — | 2 / 1 / 1 / 1 |
+| Cyprian Vey | Mage | Paladin / Sacred Warrior (T4) | spell: Sanctuary | Light magic Basic, Pathfinding Basic | Sanctuary | 0 / 0 / 3 / 2 |
+| Osric Brand | Warrior | Lancer / Champion (T4) | Scouting | Scouting Basic, Melee Basic | — | 1 / 2 / 1 / 1 |
+| Elodie Marsh | Mage | Lancer / Champion (T4) | Light attunement | Light magic Basic, Light attunement Basic | Bless | 0 / 1 / 2 / 2 |
 
-Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's preferred creature, specialty, skills and stats.
+Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's specialty, skills and stats, and its preferred creature
+unless the Copies column names another (ADR-518).
 
 | Hero | Class | Copies | Who |
 |---|---|---|---|
-| Leopold Ardent | Warrior | Gerrit Hale | The old Lord Marshal of the Sun Throne, who broke the first siege of the Ashen March |
-| Isaura Voss | Mage | Cyprian Vey | A seer cast out by the Synod, who reads the future in eclipses |
-| Tamsin Rook | Warrior | Corwin Ashby | A poacher turned captain of the King's rangers |
+| Leopold Ardent | Warrior | Gerrit Hale; prefers Lancer | The old Lord Marshal of the Sun Throne, who broke the first siege of the Ashen March |
+| Isaura Voss | Mage | Cyprian Vey; prefers Griffin | A seer cast out by the Synod, who reads the future in eclipses |
+| Tamsin Rook | Warrior | Corwin Ashby; prefers Archer | A poacher turned captain of the King's rangers |
 | Benedikt Grau | Mage | Fabian Lorne | The Grand Inquisitor of the Synod, feared in every province |
 
 ## Sylvan
@@ -147,14 +148,15 @@ School **Nature** · native terrain forest floor, grass · rival Dungeon (arch-r
 | Neriah | Warrior | Treant / Ancient Treant (T4) | +1 crystal a day | Scouting Basic, Melee Basic | — | 1 / 2 / 1 / 1 |
 | Nymara | Mage | Treant / Ancient Treant (T4) | Nature attunement | Nature magic Basic, Nature attunement Basic | Entangle | 0 / 1 / 2 / 2 |
 
-Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's preferred creature, specialty, skills and stats.
+Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's specialty, skills and stats, and its preferred creature
+unless the Copies column names another (ADR-518).
 
 | Hero | Class | Copies | Who |
 |---|---|---|---|
 | Lithariel | Mage | Calen | The queen-mother of the Silverwood, who has outlived three forests |
 | Rhovan | Warrior | Thalion | A wild elf of the deep forest who has never lived in a city |
 | Siannon | Warrior | Caelwyn | The hunt-mistress of the outer glades |
-| Orrindel | Mage | Taeral | A hermit druid, the last who speaks the tongue of the oaks |
+| Orrindel | Mage | Taeral; prefers Druid | A hermit druid, the last who speaks the tongue of the oaks |
 
 ## Academy
 
@@ -176,18 +178,19 @@ Raziya, Layth, Qadir, Tariq and Nadia are djinn, ageless and always young; Talos
 | Henrik Strom | Warrior | Snow Maiden / Enchantress (T3) | Archery | Archery Basic, Pathfinding Basic | — | 2 / 1 / 1 / 1 |
 | Qadir | Mage | Snow Maiden / Enchantress (T3) | spell: Frost Bolt | Arcana magic Basic, Prospecting Basic | Frost Bolt | 0 / 0 / 3 / 2 |
 | Kasimir Lode | Warrior | Sorcerer / Mage (T3) | Treasury | Treasury Basic, Tactics Basic | — | 1 / 2 / 1 / 1 |
-| Sesha | Mage | Sorcerer / Mage (T3) | Arcana attunement | Arcana magic Basic, Arcana attunement Basic | Magic Arrow | 0 / 1 / 2 / 2 |
+| Sesha | Mage | Naga / Naga Queen (T4) | Arcana attunement | Arcana magic Basic, Arcana attunement Basic | Magic Arrow | 0 / 1 / 2 / 2 |
 | Raziya | Warrior | Djinn / Djinn Sultan (T4) | Tactics | Tactics Basic, Armor Basic | — | 2 / 1 / 1 / 1 |
 | Layth | Mage | Djinn / Djinn Sultan (T4) | spell: Dispel | Arcana magic Basic, Pathfinding Basic | Dispel | 0 / 0 / 3 / 2 |
 | Dorian Quill | Warrior | Naga / Naga Queen (T4) | Scouting | Scouting Basic, Melee Basic | — | 1 / 2 / 1 / 1 |
-| Valeska Rune | Mage | Naga / Naga Queen (T4) | +1 crystal a day | Arcana magic Basic, Arcana attunement Basic | Detect Magic | 0 / 1 / 2 / 2 |
+| Valeska Rune | Mage | Sorcerer / Mage (T3) | +1 crystal a day | Arcana magic Basic, Arcana attunement Basic | Detect Magic | 0 / 1 / 2 / 2 |
 
-Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's preferred creature, specialty, skills and stats.
+Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's specialty, skills and stats, and its preferred creature
+unless the Copies column names another (ADR-518).
 
 | Hero | Class | Copies | Who |
 |---|---|---|---|
-| Magnus Hollin | Mage | Tariq | The Archmage of the White Spire, who bound the djinn to the city |
-| Halvor Brenn | Mage | Seraphine Lux | The White Spire's envoy to the dwarven holds |
+| Magnus Hollin | Mage | Tariq; prefers Sorcerer | The Archmage of the White Spire, who bound the djinn to the city |
+| Halvor Brenn | Mage | Seraphine Lux; prefers Snow Maiden | The White Spire's envoy to the dwarven holds |
 | Edvard Lunde | Warrior | Talos | The dwarf master of the golem foundries |
 | Nadia | Mage | Layth | A young djinn who unmade a storm over the White Spire |
 
@@ -219,13 +222,14 @@ Drusus a death knight and Ravenna a skeleton.
 | Malgrin | Warrior | Lich / Arch Lich (T4) | Scouting | Scouting Basic, Melee Basic | — | 1 / 2 / 1 / 1 |
 | Thessaly | Mage | Lich / Arch Lich (T4) | Death attunement | Death magic Basic, Death attunement Basic | Grave Chill | 0 / 1 / 2 / 2 |
 
-Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's preferred creature, specialty, skills and stats.
+Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's specialty, skills and stats, and its preferred creature
+unless the Copies column names another (ADR-518).
 
 | Hero | Class | Copies | Who |
 |---|---|---|---|
 | Maladrea | Mage | Necrys | The vampire Pale Matriarch, who first bound the dead of the plague years |
-| Aldous Wraithe | Warrior | Hespera | A Haven crusader who fell at the Black Ford and rose again |
-| Ravenna | Warrior | Morthal | A skeleton duellist who commands the skeleton legions |
+| Aldous Wraithe | Warrior | Hespera; prefers Lich | A Haven crusader who fell at the Black Ford and rose again |
+| Ravenna | Warrior | Morthal; prefers Dark Knight | A skeleton duellist who commands the skeleton legions |
 | Ossian Grael | Mage | Kael Duskmire | The living gravekeeper of the old kings' crypts |
 
 ## Inferno
@@ -251,13 +255,14 @@ School **Chaos** · native terrain lava · rival Academy (arch-rival, ADR-072) �
 | Kezrath | Warrior | Juggernaut / Ravager (T4) | Scouting | Scouting Basic, Melee Basic | — | 1 / 2 / 1 / 1 |
 | Sythra | Mage | Juggernaut / Ravager (T4) | +350 gold a day | Chaos magic Basic, Chaos attunement Basic | Ashwalk | 0 / 1 / 2 / 2 |
 
-Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's preferred creature, specialty, skills and stats.
+Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's specialty, skills and stats, and its preferred creature
+unless the Copies column names another (ADR-518).
 
 | Hero | Class | Copies | Who |
 |---|---|---|---|
 | Vazgoroth | Warrior | Zarduk | The Pit King's warmaster, who led the first breach of the Veil |
 | Ishara | Mage | Belzra | A mortal sorceress who sold her soul and kept her face |
-| Grizhak | Warrior | Vorhaz | A hell-hound master scarred by his own pack |
+| Grizhak | Warrior | Vorhaz; prefers Juggernaut | A hell-hound master scarred by his own pack |
 | Zethrax | Mage | Ashmedai | A demon scholar, keeper of the burning library |
 
 ## Dungeon
@@ -280,20 +285,21 @@ surface. Four are women: Ilvara, Vhaeris, Phyrra and Seyrissa.
 | Zesrin | Mage | Minotaur / Minotaur Guard (T2) | Shadow attunement | Shadow magic Basic, Shadow attunement Basic | Shroud | 0 / 1 / 2 / 2 |
 | Shyrran | Warrior | Dark Raider / Grim Raider (T3) | Archery | Archery Basic, Pathfinding Basic | — | 2 / 1 / 1 / 1 |
 | Dryel | Mage | Dark Raider / Grim Raider (T3) | spell: Despair | Shadow magic Basic, Prospecting Basic | Despair | 0 / 0 / 3 / 2 |
-| Vorn | Warrior | Shadow Mistress / Shadow Matriarch (T3) | +350 gold a day | Treasury Basic, Tactics Basic | — | 1 / 2 / 1 / 1 |
-| Vhaeris | Mage | Shadow Mistress / Shadow Matriarch (T3) | Shadow attunement | Shadow magic Basic, Shadow attunement Basic | Veil | 0 / 1 / 2 / 2 |
-| Lyrthas | Warrior | Manticore / Scorpicore (T4) | Tactics | Tactics Basic, Armor Basic | — | 2 / 1 / 1 / 1 |
-| Phyrra | Mage | Manticore / Scorpicore (T4) | spell: Dark Bolt | Shadow magic Basic, Pathfinding Basic | Dark Bolt | 0 / 0 / 3 / 2 |
+| Vorn | Warrior | Manticore / Scorpicore (T4) | +350 gold a day | Treasury Basic, Tactics Basic | — | 1 / 2 / 1 / 1 |
+| Vhaeris | Mage | Manticore / Scorpicore (T4) | Shadow attunement | Shadow magic Basic, Shadow attunement Basic | Veil | 0 / 1 / 2 / 2 |
+| Lyrthas | Warrior | Shadow Mistress / Shadow Matriarch (T3) | Tactics | Tactics Basic, Armor Basic | — | 2 / 1 / 1 / 1 |
+| Phyrra | Mage | Shadow Mistress / Shadow Matriarch (T3) | spell: Dark Bolt | Shadow magic Basic, Pathfinding Basic | Dark Bolt | 0 / 0 / 3 / 2 |
 | Xundar | Warrior | Spectator / Beholder (T4) | Scouting | Scouting Basic, Melee Basic | — | 1 / 2 / 1 / 1 |
 | Ilphar | Mage | Spectator / Beholder (T4) | Shadow attunement | Shadow magic Basic, Shadow attunement Basic | Shadow Dart | 0 / 1 / 2 / 2 |
 
-Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's preferred creature, specialty, skills and stats.
+Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's specialty, skills and stats, and its preferred creature
+unless the Copies column names another (ADR-518).
 
 | Hero | Class | Copies | Who |
 |---|---|---|---|
 | Malaroth | Warrior | Kharis | The minotaur Lord of the Labyrinth |
-| Seyrissa | Mage | Phyrra | The oracle of the spider shrines |
-| Kaelvorn | Warrior | Vaelrith | A human renegade who fought the surface wars for gold |
+| Seyrissa | Mage | Phyrra; prefers Manticore | The oracle of the spider shrines |
+| Kaelvorn | Warrior | Vaelrith; prefers Dark Raider | A human renegade who fought the surface wars for gold |
 | Ozrael | Mage | Sabal | A blind seer who hears the deep |
 
 ## Stronghold
@@ -323,13 +329,14 @@ Borka, Shara, Ugra, Vrolk, Nazgra and Sakra are humans. Five are women: Mazga, S
 | Durgash | Warrior | Cyclops / Cyclops King (T4) | Scouting | Scouting Basic, Melee Basic | — | 1 / 2 / 1 / 1 |
 | Nazgra | Mage | Cyclops / Cyclops King (T4) | Blood Rage | Primal Fury (1st) Basic, Primal Fury (2nd) Basic | — | 0 / 1 / 2 / 2 |
 
-Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's preferred creature, specialty, skills and stats.
+Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's specialty, skills and stats, and its preferred creature
+unless the Copies column names another (ADR-518).
 
 | Hero | Class | Copies | Who |
 |---|---|---|---|
-| Gorthak Ironjaw | Warrior | Shara | The Great Khan who united the clans |
+| Gorthak Ironjaw | Warrior | Shara; prefers Orc | The Great Khan who united the clans |
 | Sakra | Mage | Vrolk | A human storm-singer who calls the thunderbirds |
-| Snikket | Warrior | Thrak | A goblin cutthroat who rose to lead the raiders |
+| Snikket | Warrior | Thrak; prefers Wolf Rider | A goblin cutthroat who rose to lead the raiders |
 | Uthgar | Mage | Kurgh | An ogre magus who learned his spells from captured wizards |
 
 ## Swamp Bestiary
@@ -359,7 +366,8 @@ Venna, Nhalla).
 | Oszrak | Warrior | Wyvern / Wyvern Monarch (T4) | Scouting | Scouting Basic, Armor Basic | — | 1 / 2 / 1 / 1 |
 | Szask | Mage | Wyvern / Wyvern Monarch (T4) | Blood Rage | Primal Fury (1st) Basic, Primal Fury (2nd) Basic | — | 0 / 1 / 2 / 2 |
 
-Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's preferred creature, specialty, skills and stats.
+Campaign heroes (ADR-298), never drawn at random; each copies a standard hero's specialty, skills and stats, and its preferred creature
+unless the Copies column names another (ADR-518).
 
 | Hero | Class | Copies | Who |
 |---|---|---|---|
@@ -378,10 +386,10 @@ magic, storm and ice), and Zephra is a djinn.
 | Hero | Class | Preferred creature | Copies | Who |
 |---|---|---|---|---|
 | Orrath | Warrior | Earth Spirit (T2) | Stellan Frost (Academy) | An earth elemental, the warden of the mountain roots |
-| Zephra | Warrior | Air Spirit (T2) | Corwin Ashby (Haven) | A djinn, the wind warden who rides the high storms |
+| Zephra | Warrior | Wisp (T1) | Corwin Ashby (Haven) | A djinn, the wind warden who rides the high storms |
 | Ignar | Warrior | Fire Spirit (T2) | Azgaroth (Inferno) | A fire elemental, the flame warden of the burning gate |
-| Maerin | Warrior | Water Spirit (T2) | Varis (Sylvan) | A void elemental, the warden of the dark beneath the drowned shore |
-| Ilumiel | Mage | Wisp (T1) | Ansel Wren (Haven) | An energy elemental, the light warden, a voice of the Wheel itself |
+| Maerin | Warrior | Void Elemental (T5) | Varis (Sylvan) | A void elemental, the warden of the dark beneath the drowned shore |
+| Ilumiel | Mage | Void Elemental (T5) | Ansel Wren (Haven) | An energy elemental, the light warden, a voice of the Wheel itself |
 | Kalderon | Mage | Psychic Elemental (T4) | Belzra (Inferno) | A magic elemental, the forge warden, smith of the elemental lords |
 | Vaeyra | Mage | Air Spirit (T2) | Theodric Wynn (Academy) | A storm elemental, the storm warden of the high peaks |
 | Hrimnar | Mage | Water Spirit (T2) | Cassius Thorne (Academy) | An ice elemental, the frost warden of the world's northern edge |
@@ -393,11 +401,11 @@ humans with patches of scales on the cheeks (no horns) and one is a dwarf (no ho
 
 | Hero | Class | Preferred creature | Copies | Who |
 |---|---|---|---|---|
-| Vharos | Warrior | Dragonyte (T4) | Aldric Vane (Haven) | An old azure dragon, captain of the Wyrmguard |
-| Seravyn | Warrior | Haspid / Royal Haspid (T4) | Ilvara (Dungeon) | A green dragon of the cliff eyries |
-| Garundar | Warrior | Haspid / Royal Haspid (T4) | Faelar (Sylvan) | A dwarf, the old shield of the Utopia's gate |
-| Kaira Ashwing | Warrior | Dragonyte (T4) | Dorian Quill (Academy) | A human scout who maps the dragons' lost lands |
-| Solvaric | Mage | Dragonyte (T4) | Matthias Crane (Haven) | A wizard, the gold dragon's high priest |
-| Nymeriss | Mage | Haspid / Royal Haspid (T4) | Elowen (Sylvan) | A dark purple dragon, the faerie dragons' singer |
-| Ruvak | Mage | Haspid / Royal Haspid (T4) | Orzhul (Inferno) | A red dragon, the fire-speaker |
-| Morvayne | Mage | Dragonyte (T4) | Dryel (Dungeon) | A black dragon, the keeper of old secrets |
+| Vharos | Warrior | Azure Dragon (T5) | Aldric Vane (Haven) | An old azure dragon, captain of the Wyrmguard |
+| Seravyn | Warrior | Green Dragon (T5) | Ilvara (Dungeon) | A green dragon of the cliff eyries |
+| Garundar | Warrior | Dragonyte (T4) | Faelar (Sylvan) | A dwarf, the old shield of the Utopia's gate |
+| Kaira Ashwing | Warrior | Gold Dragon (T5) | Dorian Quill (Academy) | A human scout who maps the dragons' lost lands |
+| Solvaric | Mage | Haspid / Royal Haspid (T4) | Matthias Crane (Haven) | A wizard, the gold dragon's high priest |
+| Nymeriss | Mage | Faerie Dragon (T5) | Elowen (Sylvan) | A dark purple dragon, the faerie dragons' singer |
+| Ruvak | Mage | Red Dragon (T5) | Orzhul (Inferno) | A red dragon, the fire-speaker |
+| Morvayne | Mage | Black Dragon (T5) | Dryel (Dungeon) | A black dragon, the keeper of old secrets |

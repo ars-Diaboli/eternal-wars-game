@@ -9,6 +9,10 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The owner's preferred creatures (ADR-518, 2026-12-07): Haven's tier-4 lines swapped among Cyprian Vey, Osric Brand, Gerrit Hale and
+  Elodie Marsh, the Dungeon's Shadow Mistress and Manticore among Vorn, Phyrra, Vhaeris and Lyrthas; Sesha and Valeska Rune swapped;
+  thirteen campaign heroes prefer another line than the hero they copy (`heroes.csv` notes, `hero-roster.md`'s Copies column);
+  campaign heroes may prefer a tier-5 line (the Conflux's void elementals, Dragon Utopia's dragons).
 - The recruitment window in three columns (ADR-516, 2026-12-06): the nine lines in five tier rows sized to the frame's full-height
   `WindowFrame.Side` (unbuilt faded, selectable), the picked one's `CreatureCard` (`portrait: false`, `tier: false`, `UpgradedChanged`)
   with Recruit and Recruit all, its portrait at 512 px on `CreatureIcons.Backdrop`. Smoke `game-town-recruit`. The quick recruitment row

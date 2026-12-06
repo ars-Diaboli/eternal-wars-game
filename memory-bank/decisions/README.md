@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-518**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-519**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -544,3 +544,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [515](combat.md#adr-515-magic-channel-and-the-blinding-attack-the-familiars-and-the-unicorns-owner-adr-042-adr-177-2026-12-06) | combat | Magic channel and the blinding attack: the Familiars and the Unicorns (owner, ADR-042, ADR-177, 2026-12-06) | implemented |
 | [516](presentation.md#adr-516-the-recruitment-window-as-three-columns-the-towns-creatures-by-tier-the-picked-ones-card-with-recruit-and-recruit-all-and-its-portrait-large-on-its-factions-backdrop-owner-adr-296-2026-12-06) | presentation | The recruitment window as three columns: the town's creatures by tier, the picked one's card with Recruit and Recruit all, and its portrait large on its faction's backdrop (owner, ADR-296, 2026-12-06) | implemented |
 | [517](combat.md#adr-517-the-druids-cast-regrowth-instead-of-call-lightning-owner-adr-513-2026-12-06) | combat | The Druids cast Regrowth instead of Call Lightning (owner, ADR-513, 2026-12-06) | implemented |
+| [518](heroes.md#adr-518-the-owners-preferred-creatures-lines-swapped-among-havens-and-dungeons-heroes-sesha-and-valeska-rune-swapped-and-campaign-heroes-free-to-prefer-another-line-than-the-hero-they-copy-owner-adr-048-adr-298-2026-12-07) | heroes | The owner's preferred creatures: lines swapped among Haven's and Dungeon's heroes, Sesha and Valeska Rune swapped, and campaign heroes free to prefer another line than the hero they copy (owner, ADR-048, ADR-298, 2026-12-07) | implemented |

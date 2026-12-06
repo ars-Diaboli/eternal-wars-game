@@ -29,6 +29,7 @@
 | [499](#adr-499-starter-armies-of-equal-worth-the-preferred-creature-for-half-the-towns-tier-1-creature-for-the-rest-owner-adr-081-2026-12-06) | Starter armies of equal worth: the preferred creature for half, the town's tier-1 creature for the rest (owner, ADR-081, 2026-12-06) | implemented |
 | [510](#adr-510-a-mage-whose-specialty-is-its-schools-attunement-starts-with-its-schools-magic-and-that-attunement-no-other-skill-owner-adr-114-2026-12-06) | A mage whose specialty is its school's attunement starts with its school's magic and that attunement, no other skill (owner, ADR-114, 2026-12-06) | implemented |
 | [511](#adr-511-every-mage-with-a-spell-book-starts-with-one-spell-its-specialty-spell-else-a-level-1-spell-of-its-school-chosen-for-it-owner-adr-071-2026-12-06) | Every mage with a spell book starts with one spell: its specialty spell, else a level-1 spell of its school chosen for it (owner, ADR-071, 2026-12-06) | implemented |
+| [518](#adr-518-the-owners-preferred-creatures-lines-swapped-among-havens-and-dungeons-heroes-sesha-and-valeska-rune-swapped-and-campaign-heroes-free-to-prefer-another-line-than-the-hero-they-copy-owner-adr-048-adr-298-2026-12-07) | The owner's preferred creatures: lines swapped among Haven's and Dungeon's heroes, Sesha and Valeska Rune swapped, and campaign heroes free to prefer another line than the hero they copy (owner, ADR-048, ADR-298, 2026-12-07) | implemented |
 
 
 ### ADR-048: Heroes, skills and levels
@@ -562,3 +563,31 @@ lore-friendly one for each.
 - **Where**: `Hero.Apply` (hiring, placeholders, prisons, campaign heroes), the tavern's card and information sheet ("Starts with a spell
   book holding …"), `hero-roster.md`'s Starting spell column.
 - **Tests**: `TavernTests.EverySpellBookMage_StartsWithOneSpellOfItsOwnSchool_AndOthersWithNone`.
+
+### ADR-518: The owner's preferred creatures: lines swapped among Haven's and Dungeon's heroes, Sesha and Valeska Rune swapped, and campaign heroes free to prefer another line than the hero they copy (owner, ADR-048, ADR-298, 2026-12-07)
+**Status**: implemented (2026-12-07). Changes ADR-298's campaign heroes, which copied their original's preferred creature too. The owner's
+picks, over the heroes' table (portrait beside preferred creature): swap Cyprian Vey's and Osric Brand's; Tamsin Rook the Archer, Isaura
+Voss the Griffin, Orrindel the Druid, Magnus Hollin the Mages, Halvor Brenn the "ice maiden", Ravenna the Death Knight, Aldous Wraithe the
+Lich; swap Sesha's and Valeska Rune's. Then: Grizhak the Juggernaut, swap Vorn's and Phyrra's, Kaelvorn the Dark Raider, Snikket the
+Wolf Raider, Gorthak Ironjaw the Orc, Zephra the Wisp. Then the Conflux's and Dragon Utopia's: Maerin and Ilumiel the energy / void
+elementals, Vharos the Azure Dragon, Nymeriss the Faerie Dragon, Ruvak the Red Dragon, Morvayne the Black Dragon, Solvaric the Haspid,
+Kaira Ashwing the Golden Dragon, Garundar the Dragonyte, Seravyn the Green Dragon.
+
+- **Standard heroes** (ADR-048 holds: one Mage and one Warrior a tier 1–4 line): Cyprian Vey (Mage) the Paladin and Osric Brand (Warrior)
+  the Lancer, as asked; so that each line keeps one of each, Gerrit Hale (Warrior) the Paladin and Elodie Marsh (Mage) the Lancer too
+  (the owner was asked and did not answer; the recommended choice). Sesha the Naga and Valeska Rune the Sorcerer (both mages). The
+  same in the Dungeon: Vorn (Warrior) the Manticore and Phyrra (Mage) the Shadow Mistress, as asked, and Vhaeris (Mage) the Manticore
+  and Lyrthas (Warrior) the Shadow Mistress so each line keeps one of each.
+- **Campaign heroes** copy their original's specialty, skills and stats, and its preferred creature unless the roster says otherwise
+  (the notes column's "prefers …", the Copies column of `hero-roster.md`): Leopold Ardent the Lancer (Gerrit Hale's before this ADR),
+  Isaura Voss the Griffin, Tamsin Rook the Archer, Orrindel the Druid, Magnus Hollin the Sorcerer (the line of the Mages), Halvor Brenn
+  the Snow Maiden (the game's ice maiden), Aldous Wraithe the Lich, Ravenna the Dark Knight (the line of the Death Knights), Grizhak the
+  Juggernaut, Kaelvorn the Dark Raider, Snikket the Wolf Rider (the line of the Wolf Raiders), Gorthak Ironjaw the Orc, Zephra the Wisp (the Conflux's
+  table names each hero's line), and Seyrissa keeping the Manticore (Phyrra's before this ADR). A preferred
+  creature is still a base line of the hero's own town (`HeroCatalog.Check`).
+- **Tier 5 for campaign heroes**: Maerin and Ilumiel the Void Elemental (the line of the Energy Elementals), Vharos the Azure Dragon,
+  Nymeriss the Faerie Dragon, Ruvak the Red Dragon, Morvayne the Black Dragon, Kaira Ashwing the Gold Dragon, Seravyn the Green Dragon;
+  Solvaric the Haspid and Garundar the Dragonyte (tier 4). A campaign hero's line may be tier 5, a standard hero's stays tier 1–4 (the
+  tavern draws those, ADR-048). The starter army (ADR-499) brings as many of the line as half its worth buys, none of a tier-5 one, so
+  such a hero starts with its town's tier-1 creatures; the line's battle bonus and its school's town are the preferred creature's other
+  uses, and take any tier. Test `HeroProgressionTests.ACampaignHero_MayPreferATierFiveLine_AStandardHeroMayNot`.

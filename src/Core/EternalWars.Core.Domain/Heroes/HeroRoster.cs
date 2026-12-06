@@ -244,18 +244,20 @@ public sealed class HeroCatalog
     public bool Contains(HeroTypeId id) => _heroes.ContainsKey(id);
 
     /// <summary>
-    /// Problems against the creature roster: every preferred creature must be a tier 1–4 base line of the hero's town,
-    /// and each such line has exactly one mage and one warrior among the standard heroes (ADR-048; campaign heroes come on top, ADR-298).
+    /// Problems against the creature roster: every preferred creature must be a tier 1–4 base line of the hero's town (a campaign hero's may
+    /// be a tier-5 line too, ADR-518: its starter army brings none of them, only the line's battle bonus), and each tier 1–4 line has exactly
+    /// one mage and one warrior among the standard heroes (ADR-048; campaign heroes come on top, ADR-298).
     /// </summary>
     public IReadOnlyList<string> Check(CreatureCatalog creatures)
     {
         var problems = new List<string>();
         foreach (var hero in All)
         {
-            if (!creatures.TryGet(hero.PreferredCreature, out var creature) || creature.Town != hero.Town || creature.Tier > 4
+            var topTier = hero.Campaign ? CreatureDefinition.MaxTier : 4;
+            if (!creatures.TryGet(hero.PreferredCreature, out var creature) || creature.Town != hero.Town || creature.Tier > topTier
                 || creatures.All.Any(c => c.UpgradesTo == creature.Id))
             {
-                problems.Add($"{hero.Id}: preferred creature '{hero.PreferredCreature}' is not a tier 1–4 base line of {hero.Town}.");
+                problems.Add($"{hero.Id}: preferred creature '{hero.PreferredCreature}' is not a tier 1–{topTier} base line of {hero.Town}.");
             }
         }
 

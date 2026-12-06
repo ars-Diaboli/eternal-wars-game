@@ -302,7 +302,7 @@ Besides the plots a layout holds the town's scenery (ADR-301), shown as the town
 |---|---|
 | `id`, `name`, `town` | `town.name`; display name; town id |
 | `class` | `Warrior` or `Mage` |
-| `preferred` | base id of a tier 1–4 line of the same town; each line has one standard mage and one standard warrior |
+| `preferred` | base id of a tier 1–4 line of the same town (a campaign hero's may be tier 5); each tier 1–4 line has one standard mage and one standard warrior |
 | `specialty` | `skill <id>`, `spell <id>` or `resource <resource> <amount a day>` |
 | `skills` | `offense.melee Basic; tactics.tactics Advanced` (ids in `BuiltInSkills`) |
 | `spell` | the spell a mage with a spell book starts with when its specialty is not a spell (ADR-511): a level-1 spell of its school; empty otherwise |
