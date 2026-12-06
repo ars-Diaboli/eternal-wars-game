@@ -38,17 +38,20 @@ public enum TownWindow
 }
 
 /// <summary>
-/// The town screen (the town screen plan, ADR-246, ADR-294, ADR-296). The top bar: crest, name (a click renames the town), ◄ ► through the
-/// player's towns, the faction, town hall and governor, the quick buttons, ×. The main area: the town's 3D scene (<see cref="Scene"/>, ADR-297)
-/// where its town type has a layout, else the faction's key painting; a strip of the town's buildings and the notices card (built today,
-/// caravans, the discount). A click on a building of the scene opens its window, as its strip button does; a right click its information; a click on
+/// The town screen (the town screen plan, ADR-246, ADR-294, ADR-296), under the resource bar, whose close button leaves it. The main area:
+/// the town's 3D scene (<see cref="Scene"/>, ADR-297) where its town type has a layout, else the faction's key painting. A click on a
+/// building of the scene opens its window, as its grid button does; a right click its information; a click on
 /// land the town can still build on opens the Hall with that building selected (ADR-304), whose "Show in town" shows a ghost of it on its plot. The
 /// building under the pointer, or reached by ← and → (the controller's ring of plots), has its name and state on the status bar. A building put
-/// up here closes the window for its construction scene (none at instant speed). The bottom bar: the town's crest
-/// with its governor, the garrison over the visiting hero as <see cref="ArmyBar"/>s led by the heroes' portraits, the <see cref="ArmyActionStrip"/>
-/// beside them in two columns (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack, ADR-407), Upgrade all, Swap,
-/// Exchange (the garrison hero and the visitor trade on the exchange screen, HXS-6) and the garrison hero's button, the income, the week's
-/// growth (its parts on hover) and the date. One window at a time over the dimmed main area (the windows are this class's other parts); Escape
+/// up here closes the window for its construction scene (none at instant speed). In its top-right corner the player's towns float, as the
+/// adventure map's <see cref="TownListPanel"/> (a click opens another; [ and ] step through them). The bottom bar: in its left-hand corner the
+/// faction's emblem; a column of Swap, Exchange (the garrison hero and the visitor trade on the exchange screen, HXS-6) and the garrison hero's
+/// button; the garrison over the visiting hero as <see cref="ArmyBar"/>s led by the heroes' portraits; then grids of square icon buttons, as the
+/// adventure HUD's action grid: the <see cref="ArmyActionStrip"/> two wide and four high (Split, One, Spread, Singles, Gather, Send, Send all
+/// and Dismiss for the picked stack, ADR-407); three high, the quick windows, the governor's and the built buildings without a window of their own
+/// (dwellings are reached from the recruitment window). On the right the income, the week's growth (its parts on hover), Upgrade all and
+/// Recruit all over the quick recruitment row (seven cells, a built line's in each with how many wait; a click opens its dwelling window);
+/// the date is the status bar's. One window at a time over the dimmed main area (the windows are this class's other parts); Escape
 /// closes the window, a second Escape leaves. The keys are <see cref="TownScreenKeys"/>'.
 /// </summary>
 public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
@@ -60,9 +63,10 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
     private readonly TownArmiesSection _armies;
     private readonly ArmyActionStrip _actions;
-    private readonly TextureRect _crest = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(Heraldry.TitleSize, Heraldry.TitleSize) };
-    private readonly Button _title = new() { ThemeTypeVariation = UiTheme.TitleLabel, Flat = true, TooltipText = "Rename the town" };
-    private readonly Label _facts = new() { ThemeTypeVariation = UiTheme.QuietLabel, VerticalAlignment = VerticalAlignment.Center };
+    /// <summary>The faction's emblem in the bottom bar's left-hand corner.</summary>
+    private const int EmblemSize = 120;
+
+    private readonly TownListPanel _towns = new();
     private readonly ColorRect _backdrop = new() { Color = UiTheme.Background, MouseFilter = MouseFilterEnum.Ignore };
 
     /// <summary>The main area's input for the 3D scene: the pointer's hover and clicks (it lets them by while the painting shows).</summary>
@@ -73,16 +77,28 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
         MouseFilter = MouseFilterEnum.Ignore,
     };
-    private readonly TextureRect _portrait = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = UiSizes.Square(96) };
+    private readonly TextureRect _portrait = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = UiSizes.Square(EmblemSize) };
     private readonly Button _governor = new() { TooltipText = "The governor: a hero with Stewardship makes building and recruiting cheaper here" };
-    private readonly VBoxContainer _notices = new() { CustomMinimumSize = UiSizes.Width(280) };
-    private readonly HFlowContainer _strip = new() { Alignment = FlowContainer.AlignmentMode.Center };
+    /// <summary>The windows' quick buttons, the governor's, then the built buildings without a quick button, <see cref="GridRows"/> high.</summary>
+    private readonly GridContainer _windowGrid = Grid(1);
+    private readonly List<Button> _buildingButtons = [];
     private readonly HBoxContainer _income = new();
     private readonly Label _growth = new() { MouseFilter = MouseFilterEnum.Pass };
-    private readonly Label _date = new() { ThemeTypeVariation = UiTheme.QuietLabel };
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(300) };
     private readonly Button _upgradeAll = new() { Text = "Upgrade all" };
-    private readonly Button _swap = new Button { Text = "Swap" }.WithIcon(UiIcon.Swap, keepText: true);
+    /// <summary>The quick recruitment row: a slot per line with how many wait (<see cref="ShowQuickRecruit"/>).</summary>
+    private readonly HBoxContainer _quickRecruit = new();
+
+    /// <summary>The room the quick recruitment row has on the bar; the row is fitted into it (<see cref="FitQuickRecruit"/>).</summary>
+    private readonly Control _quickRecruitFrame = new()
+    {
+        SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = UiSizes.Height(32),
+        MouseFilter = MouseFilterEnum.Ignore,
+    };
+
+    /// <summary>Recruits the most of every line, top tier first, after its summary (as the recruitment window's Recruit all).</summary>
+    private readonly Button _recruitAll = new() { Text = "Recruit all" };
+    private readonly Button _swap = new() { Text = "Swap" };
     private readonly Button _exchange = new() { Text = "Exchange" };
     private readonly ColorRect _dim = new() { Color = UiTheme.WindowDim, MouseFilter = MouseFilterEnum.Stop, Visible = false };
     private readonly CenterContainer _windowHost = new() { MouseFilter = MouseFilterEnum.Ignore };
@@ -95,11 +111,10 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private WindowFrame? _window;
     private CreatureId? _dwelling;
     private TownScene3D? _scene;
-    private TownSection _header = null!;
-    private TownSection _noticesPart = null!;
     private TownSection _stripPart = null!;
     private TownSection _growthPart = null!;
     private TownSection _townButtons = null!;
+    private TownSection _quickRecruitPart = null!;
 
     /// <summary>The open window as a part (ADR-223): its own events while it is open; null while none is.</summary>
     private TownSection? _windowPart;
@@ -112,6 +127,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     public TownScreenPanel()
     {
         Armies = TownArmiesSection.Group(this);
+        Armies.OpenHero = hero => HeroRequested?.Invoke(hero); // a click on the visitor's portrait, as H
         _armies = new TownArmiesSection(this);
         _caravan = new CaravanSection(this);
         _transformer = new TransformerSection(this);
@@ -119,6 +135,9 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     }
 
     public event Action? Closed;
+
+    /// <summary>The resource bar's close button over this screen: leaves the town. "Close", as the hero screen's, is what scripts press.</summary>
+    public static string CloseLabel => "Close the town (Escape, twice with a window open)";
 
     /// <summary>The marketplace is a window of this screen: it never asks for another.</summary>
     event Action? ITownScreen.TradeRequested { add { } remove { } }
@@ -195,9 +214,18 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         page.AddThemeConstantOverride("separation", 0);
         AddChild(page);
         page.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        page.AddChild(TopBar());
+        // The main area with the town list floating in its corner, as on the adventure map; the bottom bar under it. The close button is the
+        // resource bar's (the adventure HUD's, as the hero screen's).
         page.AddChild(MainArea());
+        _towns.TownSelected += town =>
+        {
+            if (town != _town)
+            {
+                SwitchTo(town);
+            }
+        };
         page.AddChild(BottomBar());
+        _towns.Bind(session);
         AddChild(_parked);
         _parked.AddChild(_caravan.Rows);
         _parked.AddChild(_transformer.Row);
@@ -222,13 +250,11 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             .On<DwellingBuilt>(events, e => e.Town == _town)
             .On<TownBuildingDowngraded>(events, e => e.Town == _town)
             .On<GovernorChanged>(events, e => e.Town == _town);
-        _header = new TownScreenPart(this, _title, ShowHeader, (refresh, all) => refresh.On<TownRenamed>(all, e => this.IsShown(e.Town)));
-        _noticesPart = new TownScreenPart(this, _notices, town => ShowNotices(town, TownOverview.Of(State, town)), (refresh, all) => refresh
-            .On<CaravanDispatched>(all, e => this.IsShown(e.Destination))
-            .On<CaravanArrived>(all, e => this.IsShown(e.Destination))
-            .On<CaravanLost>(all, e => this.IsShown(e.Destination))
-            .On<CaravanReturned>(all)); // it names only where it went back to
-        _stripPart = new TownScreenPart(this, _strip, ShowStrip, (refresh, all) => refresh.On<HeroHired>(all).On<HeroDismissed>(all)); // the tavern's next hire
+        _stripPart = new TownScreenPart(this, _windowGrid, town =>
+        {
+            ShowStrip(town);
+            ShowQuick(town); // the Tavern button's next hire
+        }, (refresh, all) => refresh.On<HeroHired>(all).On<HeroDismissed>(all));
         _townButtons = new TownScreenPart(this, _upgradeAll, ShowTownButtons, (refresh, all) => refresh
             .OnHeroPresence(all, this)
             .OnArmies(all, this)
@@ -237,7 +263,9 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _growthPart = new TownScreenPart(this, _growth, town => ShowGrowth(TownOverview.Of(State, town)), (refresh, all) => refresh
             .On<HeroHired>(all).On<HeroDismissed>(all).On<HeroDefeated>(all).On<HeroFreed>(all).On<MapEventHeroGiven>(all).On<HeroRemoved>(all)
             .On<HeroArtifactsChanged>(all));
-        foreach (var part in new TownSection[] { _header, _noticesPart, _stripPart, _townButtons, _growthPart })
+        // Who waits and whether Recruit all can recruit them: recruitment's own events (the growth, the armies' room, the visitor, the treasury).
+        _quickRecruitPart = new TownScreenPart(this, _quickRecruit, ShowQuickRecruit, RecruitmentEvents);
+        foreach (var part in new TownSection[] { _stripPart, _townButtons, _growthPart, _quickRecruitPart })
         {
             part.Watch(events);
         }
@@ -399,7 +427,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _dim.Visible = false;
     }
 
-    /// <summary>"Show in town"'s ghost goes, with its line under the bottom bar's date.</summary>
+    /// <summary>"Show in town"'s ghost goes, with its line under the bottom bar's growth.</summary>
     private void HideGhost(TownScene3D scene)
     {
         if (scene.HasGhost)
@@ -599,6 +627,11 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             var refusal = Unbuilt(town, window);
             button.Disabled = refusal is not null;
             var hint = TownScreenKeys.Hint(KeyOf(window));
+            if (window == TownWindow.Tavern && refusal is null && TavernRules.Offers(State, Player, town).FirstOrDefault() is { } nextHire)
+            {
+                hint += $"\nNext hire: {nextHire.Name}";
+            }
+
             button.TooltipText = refusal is null ? hint : $"{hint}\n{refusal}";
         }
     }
@@ -629,42 +662,12 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             ? TownRules.Buildings(State, town).Get(building, Math.Clamp(town.Level(building), 1, TownRules.Buildings(State, town).MaxLevel(building))).Name
             : building.Value;
 
-    private Control TopBar()
-    {
-        var bar = new PanelContainer { ThemeTypeVariation = UiTheme.BarPanel };
-        var row = new HBoxContainer();
-        bar.AddChild(row);
-        row.AddChild(_crest);
-        _title.Pressed += Rename;
-        row.AddChild(_title);
-        var previous = new Button { Text = "Previous town" }.WithIcon(UiIcon.ArrowLeft);
-        previous.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.PreviousTown));
-        previous.Pressed += () => Switch(Current, -1);
-        var next = new Button { Text = "Next town" }.WithIcon(UiIcon.ArrowRight);
-        next.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.NextTown));
-        next.Pressed += () => Switch(Current, 1);
-        row.AddChild(previous);
-        row.AddChild(next);
-        row.AddChild(_facts);
-        row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        foreach (var window in QuickWindows)
-        {
-            var key = KeyOf(window);
-            var button = new Button { Text = $"{TownScreenKeys.All[key].Label}" };
-            button.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(key));
-            button.TooltipText = TownScreenKeys.Hint(key);
-            button.Pressed += () => ShowWindow(window);
-            _quick[window] = button;
-            row.AddChild(button);
-        }
-
-        row.AddCloseButton(Close);
-        return bar;
-    }
-
     private Control MainArea()
     {
-        var area = new Control { SizeFlagsVertical = SizeFlags.ExpandFill, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
+        var area = new Control
+        {
+            SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore,
+        };
         area.AddChild(_backdrop);
         _backdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         area.AddChild(_painting);
@@ -676,24 +679,30 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _stage.GuiInput += OnStageInput;
         _stage.MouseExited += () => _scene?.Hover(null);
 
-        // The notices card in the top-right corner: built today, caravans, the governor's discount.
-        var card = new PanelContainer { ThemeTypeVariation = UiTheme.CardPanel };
-        card.AddChild(_notices);
-        area.AddChild(card);
-        card.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
-        card.GrowHorizontal = GrowDirection.Begin;
-        card.OffsetRight = -UiSpacing.ScreenEdge * 2;
-        card.OffsetTop = UiSpacing.ScreenEdge * 2;
+        // The player's towns floating in the top-right corner, as on the adventure map: as tall as its towns, scrolling with the wheel past the
+        // room the area leaves; under the windows' dim.
+        var list = new PanelContainer { Name = "TownScreenTownList" };
+        UiFrames.Bevel(list, BevelKind.Panel, padding: UiSpacing.Padding);
+        var scroll = new ScrollContainer
+        {
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever,
+        };
+        list.AddChild(scroll);
+        scroll.AddChild(_towns);
+        area.AddChild(list);
+        list.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
+        list.GrowHorizontal = GrowDirection.Begin;
+        list.OffsetRight = -UiSpacing.ScreenEdge * 2;
+        list.OffsetTop = UiSpacing.ScreenEdge * 2;
+        void Fit()
+        {
+            var room = area.Size.Y - (UiSpacing.ScreenEdge * 4) - (UiSpacing.Padding * 2);
+            scroll.CustomMinimumSize = new Vector2(0, Math.Max(0, Math.Min(_towns.GetCombinedMinimumSize().Y, room)));
+            list.Size = list.GetCombinedMinimumSize(); // shrinks again when towns go
+        }
 
-        // The town's buildings as a strip along the bottom of the main area (the keyboard's and the controller's way in until the ring of plots).
-        var strip = new PanelContainer { ThemeTypeVariation = UiTheme.CardPanel };
-        strip.AddChild(_strip);
-        area.AddChild(strip);
-        strip.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
-        strip.GrowVertical = GrowDirection.Begin;
-        strip.OffsetLeft = UiSpacing.ScreenEdge * 2;
-        strip.OffsetRight = -UiSpacing.ScreenEdge * 2;
-        strip.OffsetBottom = -UiSpacing.ScreenEdge;
+        _towns.MinimumSizeChanged += Fit;
+        area.Resized += Fit;
 
         area.AddChild(_dim);
         _dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -725,27 +734,73 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         Run(new OpenTownExchangeCommand(Player, town.Id));
     }
 
-    /// <summary>The width of a button of the army strip beside the rows ("Send all ↓" with its icon).</summary>
-    private const float ActionWidth = 108;
+    /// <summary>An icon of the town's button grids; the button is a square round it, as the adventure HUD's action grid (ADR-316).</summary>
+    internal const int GridIconSize = 36;
+
+    /// <summary>
+    /// An icon of the army strip's grid, four high: its squares (the icon and its padding) with their gaps as tall as the two army rows, so
+    /// the bar stays their height.
+    /// </summary>
+    private static readonly int StripIconSize =
+        ((((int)ArmyBar.SlotSize.Y * 2) + UiSpacing.Cell - (3 * UiSpacing.Cell)) / 4) - (2 * UiIcons.IconPadding);
+
+    /// <summary>The rows of the button grids: three squares are as tall as the two army rows.</summary>
+    private const int GridRows = 3;
+
+    /// <summary>
+    /// Makes <paramref name="button"/> a square icon button of the town's grids, its icon <paramref name="size"/> pixels, its text the label on
+    /// the status bar and the name scripts press it by; without the icon file it keeps its text.
+    /// </summary>
+    internal static T GridButton<T>(T button, UiIcon icon, int size = GridIconSize) where T : Button
+    {
+        button.WithIcon(icon, size);
+        UiFrames.Bevel(button, BevelKind.Button, padding: UiIcons.IconPadding); // the theme's wider margins would stretch it
+        return button;
+    }
+
+    /// <summary>A grid of the bottom bar: squares with the action grid's gaps.</summary>
+    private static GridContainer Grid(int columns)
+    {
+        var grid = new GridContainer { Columns = columns, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        grid.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+        grid.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
+        return grid;
+    }
 
     private Control BottomBar()
     {
         var bar = new PanelContainer { ThemeTypeVariation = UiTheme.BarPanel };
         var row = new HBoxContainer();
         bar.AddChild(row);
-        var portrait = new VBoxContainer();
-        portrait.AddChild(_portrait);
-        _governor.Pressed += () => ShowWindow(TownWindow.Governor);
-        portrait.AddChild(_governor);
-        row.AddChild(portrait);
+        // The faction's emblem in the left-hand corner; a column of the heroes' buttons (Swap, Exchange, the garrison hero's) beside their
+        // portraits; the army rows; then grids of icon buttons, as the adventure HUD's action grid: what the picked stack can do, two wide and
+        // four high (ADR-407); the town's windows, the governor's and the buildings'; Upgrade all.
+        _portrait.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        row.AddChild(_portrait);
         row.AddChild(new VSeparator());
-        // The army rows, the strip of what the picked stack can do beside them in two columns (ADR-407), then the town's own Upgrade all, Swap,
-        // Exchange and the garrison hero's button: the bar no taller than the two rows.
+        row.AddChild(HeroButtons());
         row.AddChild(_armies.Rows);
-        _actions.InColumns(2, ActionWidth);
+        _actions.AsIcons(2, StripIconSize);
         _actions.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         row.AddChild(_actions);
-        var buttons = new VBoxContainer();
+        row.AddChild(new VSeparator());
+        foreach (var window in QuickWindows)
+        {
+            var key = KeyOf(window);
+            var button = GridButton(new Button { Text = TownScreenKeys.All[key].Label }, IconOf(window));
+            button.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(key));
+            button.TooltipText = TownScreenKeys.Hint(key);
+            button.Pressed += () => ShowWindow(window);
+            _quick[window] = button;
+            _windowGrid.AddChild(button);
+        }
+
+        GridButton(_governor, UiIcon.Governor);
+        _governor.Pressed += () => ShowWindow(TownWindow.Governor);
+        _windowGrid.AddChild(_governor); // before the buildings, which come and go with the town shown
+        row.AddChild(_windowGrid);
+        row.AddChild(new VSeparator());
+        GridButton(_upgradeAll, UiIcon.UpgradeAll, size: StripIconSize);
         _upgradeAll.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.UpgradeAll));
         _upgradeAll.Pressed += () =>
         {
@@ -754,6 +809,41 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
                 UpgradeAll(town);
             }
         };
+        GridButton(_recruitAll, UiIcon.Recruit, size: StripIconSize);
+        _recruitAll.Pressed += () =>
+        {
+            if (Current is { } town)
+            {
+                RecruitAll(town);
+            }
+        };
+        // On the right: the income, the growth, Upgrade all and Recruit all over the status line, and the quick recruitment row filling the rest.
+        var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var info = new HBoxContainer();
+        info.AddThemeConstantOverride("separation", UiSpacing.Gap * 4);
+        info.AddChild(_income);
+        info.AddChild(_growth);
+        info.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        var all = new HBoxContainer();
+        all.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        all.AddChild(_upgradeAll);
+        all.AddChild(_recruitAll);
+        info.AddChild(all);
+        right.AddChild(info);
+        right.AddChild(_status);
+        _quickRecruitFrame.AddChild(_quickRecruit);
+        _quickRecruitFrame.Resized += FitQuickRecruit;
+        right.AddChild(_quickRecruitFrame);
+        row.AddChild(right);
+        return bar;
+    }
+
+    /// <summary>The column beside the heroes' portraits: Swap, Exchange and the garrison hero's button (into or out of the garrison).</summary>
+    private GridContainer HeroButtons()
+    {
+        var buttons = Grid(1);
+        GridButton(_swap, UiIcon.Swap);
+        GridButton(_exchange, UiIcon.Exchange);
         _swap.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.SwapHeroes));
         _swap.Pressed += () =>
         {
@@ -770,20 +860,27 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
                 Exchange(town);
             }
         };
-        buttons.AddChild(_upgradeAll);
         buttons.AddChild(_swap);
         buttons.AddChild(_exchange);
+        var side = GridIconSize + (2 * UiIcons.IconPadding);
+        _armies.HeroButton.CustomMinimumSize = new Vector2(side, side); // its cell keeps its place while both heroes leave it empty
         buttons.AddChild(_armies.HeroButton);
-        row.AddChild(buttons);
-        row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        var info = new VBoxContainer();
-        info.AddChild(_income);
-        info.AddChild(_growth);
-        info.AddChild(_date);
-        info.AddChild(_status);
-        row.AddChild(info);
-        return bar;
+        return buttons;
     }
+
+    private static UiIcon IconOf(TownWindow window) => window switch
+    {
+        TownWindow.Hall => UiIcon.TownHall,
+        TownWindow.Recruitment => UiIcon.Recruit,
+        TownWindow.Guild => UiIcon.MageGuild,
+        TownWindow.Tavern => UiIcon.Tavern,
+        TownWindow.Marketplace => UiIcon.Marketplace,
+        TownWindow.Blacksmith => UiIcon.Blacksmith,
+        TownWindow.Fort => UiIcon.TownFort,
+        TownWindow.Caravan => UiIcon.Caravan,
+        TownWindow.Transformer => UiIcon.Transformer,
+        _ => UiIcon.BuildingInfo,
+    };
 
     private void Refresh()
     {
@@ -799,30 +896,23 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         var overview = TownOverview.Of(state, town);
         ShowHeader(town, overview);
         ShowScene(town);
-        ShowNotices(town, overview);
         ShowStrip(town);
         ShowQuick(town);
         _income.ClearChildren();
         _income.AddChild(new Label { Text = "Income", ThemeTypeVariation = UiTheme.QuietLabel });
         _income.AddChild(ResourceIcons.CostRow(overview.Income, " a day"));
         ShowGrowth(overview);
-        _date.Text = CalendarLabel.Describe(state);
         ShowTownButtons(town);
+        ShowQuickRecruit(town);
         _armies.Show(town);
         _windowPart?.Show(town);
     }
 
-    /// <summary>The top bar's crest, name and facts, and the governor's button under the portrait (the quick buttons follow the buildings).</summary>
-    private void ShowHeader(Town town) => ShowHeader(town, TownOverview.Of(State, town));
-
+    /// <summary>The faction's emblem and the governor's button's label.</summary>
     private void ShowHeader(Town town, TownOverview overview)
     {
-        _crest.Texture = Heraldry.Crest(town.TownType, Heraldry.TitleSize);
-        _portrait.Texture = Heraldry.Crest(town.TownType, 96);
-        _title.Text = town.Name;
-        _facts.Text = $"{Faction(town.TownType)} · {BuildingName(town, BuiltInBuildings.TownHall)}"
-                      + (overview.Governor is { } governor ? $" · governed by {governor.Name}" : "");
-        _governor.Text = overview.Governor is { } who ? $"Governor: {who.Name}" : "No governor";
+        _portrait.Texture = Heraldry.Crest(town.TownType, EmblemSize);
+        _governor.SetLabel(overview.Governor is { } who ? $"Governor: {who.Name}" : "No governor");
     }
 
     /// <summary>The bottom bar's Swap, Exchange and Upgrade all: what the town's heroes and armies allow, and what the owner can pay.</summary>
@@ -963,30 +1053,6 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             ? InfoSheets.Dwelling(State, town, State.Creatures.Get(line), detailed)
             : InfoSheets.Building(State, town, plot.Building, detailed);
 
-    private void ShowNotices(Town town, TownOverview overview)
-    {
-        _notices.ClearChildren();
-        _notices.AddChild(new Label
-        {
-            Text = overview.BuiltToday is { } built ? $"Built today: {built}. The next building goes up tomorrow." : "Nothing built today yet.",
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        });
-        var coming = CaravanRules.Queue(State, town);
-        if (coming.Count > 0)
-        {
-            _notices.AddChild(new Label { Text = $"Caravans coming: {coming.Count}", ThemeTypeVariation = UiTheme.QuietLabel });
-        }
-
-        if (overview.Governor is { } governor)
-        {
-            _notices.AddChild(new Label
-            {
-                Text = $"{governor.Name}: buildings −{overview.BuildingDiscountPercent} %, creatures −{overview.CreatureDiscountPercent} %",
-                ThemeTypeVariation = UiTheme.QuietLabel,
-            });
-        }
-    }
-
     /// <summary>Next Monday's growth with each line's parts in the tooltip (base, fort, artifacts, growth building, Grail; next week's event is not known yet).</summary>
     private void ShowGrowth(TownOverview overview)
     {
@@ -1007,22 +1073,32 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _ => "Grail",
     };
 
-    /// <summary>The building strip: each built building that opens a window, each built dwelling, and the buildings that show their information.</summary>
+    /// <summary>
+    /// The window grid's buildings after its quick buttons and the governor's: each built building whose window has no quick button (the
+    /// Undead Transformer) and the buildings that show their information. The quick buttons stand for the rest; the dwellings are the quick
+    /// recruitment row's. The grid takes as many columns as its buttons need in <see cref="GridRows"/> rows.
+    /// </summary>
     private void ShowStrip(Town town)
     {
         var state = State;
-        _strip.ClearChildren();
+        foreach (var old in _buildingButtons)
+        {
+            _windowGrid.RemoveChild(old);
+            old.QueueFree();
+        }
+
+        _buildingButtons.Clear();
         var catalog = TownRules.Buildings(state, town);
         foreach (var building in catalog.TownBuildings.Where(b => town.Level(b) > 0))
         {
             var window = WindowOf(building);
-            var button = new Button { Text = BuildingName(town, building) };
-            var id = building;
-            if (building.Value == BuiltInBuildings.Tavern && TavernRules.Offers(state, Player, town).FirstOrDefault() is { } nextHire)
+            if (window is { } quick && QuickWindows.Contains(quick))
             {
-                button.TooltipText = $"Next hire: {nextHire.Name}";
+                continue;
             }
 
+            var button = GridButton(new Button { Text = BuildingName(town, building) }, window is { } own ? IconOf(own) : UiIcon.BuildingInfo);
+            var id = building;
             button.WithInfo(detailed => InfoSheets.Building(_session.State, town, id, detailed));
             if (window is { } opens)
             {
@@ -1033,17 +1109,15 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
                 button.Pressed += () => InfoWindow.Current?.Open(InfoSheets.Building(_session.State, town, id, InfoWindow.Current.Detailed), button.GlobalPosition + new Vector2(0, -8));
             }
 
-            _strip.AddChild(button);
+            _buildingButtons.Add(button);
         }
 
-        foreach (var line in TownRules.Lines(state, town).Where(l => town.DwellingLevel(l.Id) > 0))
+        foreach (var button in _buildingButtons)
         {
-            var dwelling = line;
-            var button = new Button { Text = $"{line.Name} dwelling" };
-            button.WithInfo(detailed => InfoSheets.Dwelling(_session.State, town, dwelling, detailed));
-            button.Pressed += () => ShowDwelling(dwelling.Id);
-            _strip.AddChild(button);
+            _windowGrid.AddChild(button);
         }
+
+        _windowGrid.Columns = (_windowGrid.GetChildCount() + GridRows - 1) / GridRows;
     }
 
     /// <summary>The window a built building opens from the strip, or null for one that shows its information.</summary>
@@ -1083,20 +1157,6 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         ConfirmDialog.Open(this, "Upgrade all", body, "Upgrade", () => Run(new UpgradeAllCommand(Player, town.Id)));
     }
 
-    /// <summary>The name in the top bar renames the town (ADR-296).</summary>
-    private void Rename()
-    {
-        if (Current is not { } town)
-        {
-            return;
-        }
-
-        var name = new LineEdit { Text = town.Name, MaxLength = TownRules.MaxNameLength, CustomMinimumSize = UiSizes.Width(360), SelectAllOnFocus = true };
-        name.TextSubmitted += _ => ConfirmDialog.Current?.Confirm();
-        ConfirmDialog.Open(this, $"Rename {town.Name}", name, "Rename", () => Run(new RenameTownCommand(Player, town.Id, name.Text)));
-        name.CallDeferred(Control.MethodName.GrabFocus); // after the dialog's own, so typing goes into the field
-    }
-
     private void Switch(Town? from, int step)
     {
         if (from is null)
@@ -1111,7 +1171,12 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             return;
         }
 
-        var target = towns[(index + step + towns.Count) % towns.Count].Id;
+        SwitchTo(towns[(index + step + towns.Count) % towns.Count].Id);
+    }
+
+    /// <summary>Another own town: the adventure HUD centres the map on it and opens it, or without a listener the screen opens it itself.</summary>
+    private void SwitchTo(MapObjectId target)
+    {
         if (SwitchRequested is not null)
         {
             SwitchRequested(target);
@@ -1286,7 +1351,4 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         var path = $"{PaintingFolder}key_{townType}.jpg";
         return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
     }
-
-    private static string Faction(TownTypeId townType) =>
-        string.Join(' ', townType.Value.Split('-').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 }

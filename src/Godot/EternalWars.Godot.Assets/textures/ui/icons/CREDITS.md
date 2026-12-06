@@ -222,5 +222,8 @@ unused).
 | give_all.png (three piles over an arrow) | not used yet: the spine's give buttons keep the arrows, which show the way; sheet 36 |
 | sort.png, take_off_all.png, join.png, take_apart.png, level_up_open.png (a star under a chevron) | the backpack's Sort, Take off all, a relic's Join and Take apart, the portrait card's Open (a waiting level-up); sheet 37, the spare join unused |
 | formation_loose.png (three piles apart, arrows outward), formation_tight.png (the piles together, arrows inward) | the hero screen's Loose and Tight formation buttons (ADR-462); ARM-5, the second takes kept |
+| town_hall.png (a gabled hall), recruit.png (a pike with a pennant), mage_guild.png (a slender rune-banded tower), tavern.png (a lidded tankard), blacksmith.png (an anvil and hammer), town_fort.png (a crenellated tower), caravan.png (a covered wagon) | the town screen's quick buttons: Hall, Recruitment, Mage guild (or War lodge), Tavern, Blacksmith, Fort, Caravan (the Marketplace takes marketplace.png); both looks, TWN-1 … TWN-4 |
+| transformer.png (a cauldron with a skull), building_info.png (a dressed stone block with a mason's mark) | the town's window grid: the Undead Transformer, and each built building that only shows its information; TWN-4, TWN-5 |
+| upgrade_all.png (a shield with an up chevron), exchange.png (clasped gauntlets), governor.png (a chain of office), garrison_enter.png / garrison_leave.png (a gate, the arrow in or out) | the town's heroes grid: Upgrade all, Exchange, the governor, the visitor into the garrison and the garrison hero led out; TWN-5 … TWN-7 |
 
 The resource icons are in `../resources/` (see its CREDITS.md).

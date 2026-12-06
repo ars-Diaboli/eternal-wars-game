@@ -19,8 +19,8 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// <summary>
 /// The tavern window's offers (ADR-060, ADR-081, ADR-296, ADR-481): the heroes for hire as large portraits, one picked, with Hire for the picked
 /// hero under them, and beside them its sheet (ADR-500), the hero as hiring brings it (<see cref="TavernRules.Prospect"/>): the hero screen's
-/// card (the crest, name, level, class and faction; the portrait, stats, preferred creature, specialty and bars), its skills by whole groups as
-/// there and its spells, then its artifacts (the spell book and war machine with it) and its army.
+/// card (the crest, name, level and class; the portrait, stats, preferred creature, specialty and bars), its skills by whole groups as there and
+/// its spells, then its artifacts (the spell book and war machine with it), and under those its army as the town's rows show one.
 /// </summary>
 internal static class TavernCard
 {
@@ -35,9 +35,6 @@ internal static class TavernCard
 
     /// <summary>A spell's, artifact's or machine's icon.</summary>
     private const int TileIconSize = 48;
-
-    /// <summary>The icon before a creature line.</summary>
-    private const int EntryIconSize = 40;
 
     /// <summary>A text line's width in the sheet's columns.</summary>
     private const int TextWidth = 240;
@@ -123,7 +120,7 @@ internal static class TavernCard
         box.CustomMinimumSize = UiSizes.Width(CardWidth);
 
         var card = new HeroPortraitCard();
-        card.Header!.AddChild(Identity(offer, hero, town));
+        card.Header!.AddChild(Identity(offer, hero));
         card.Show(state, hero);
         box.AddChild(card);
         if (returning is not null)
@@ -131,7 +128,14 @@ internal static class TavernCard
             box.AddChild(Text($"◆ Returns at level {returning.Level} with what it kept: skills, spells, artifacts and army", Returns));
         }
 
-        box = Column(columns);
+        // Right of the card: what the hero knows beside what it carries, and at the foot its army as the town's rows show one.
+        var rest = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        rest.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        columns.AddChild(rest);
+        var upper = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        upper.AddThemeConstantOverride("separation", UiSpacing.Section * 2);
+        rest.AddChild(upper);
+        box = Column(upper);
         box.AddChild(Heading("Skills"));
         // The secondary skills as on the hero screen: each group the hero has as a row of its three skills, the ones not learned dimmed.
         var skills = new GridContainer { Columns = 3, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
@@ -159,7 +163,7 @@ internal static class TavernCard
         box.AddChild(spells.GetChildCount() > 0 ? spells
             : Text(hero.HasSpellBook ? "A spell book without spells yet." : "No spell book: it casts no spells."));
 
-        box = Column(columns);
+        box = Column(upper);
         box.AddChild(Heading("Artifacts"));
         var gear = Tiles();
         if (hero.HasSpellBook)
@@ -182,17 +186,8 @@ internal static class TavernCard
 
         box.AddChild(gear.GetChildCount() > 0 ? gear : Text("None."));
 
-        box.AddChild(Heading("Army"));
-        if (hero.Army.IsEmpty)
-        {
-            box.AddChild(Text(returning is null ? "Comes without an army." : "Comes back without an army.", returning is null ? null : Returns));
-        }
-
-        foreach (var (_, stack) in hero.Army.Stacks)
-        {
-            box.AddChild(Entry(CreatureIcons.Get(stack.Creature.Value, EntryIconSize), $"{stack.Count} {state.Creatures.Get(stack.Creature).Name}")
-                .WithInfo(detailed => InfoSheets.Creature(session.State, stack.Creature, detailed, InfoSheets.Known(stack))));
-        }
+        rest.AddChild(Heading("Army"));
+        rest.AddChild(ArmyRow(session, hero));
 
         var refusal = TavernRules.CheckHire(state, town, offer.Id);
         var hire = new Button
@@ -219,8 +214,24 @@ internal static class TavernCard
         }
     }
 
-    /// <summary>The hero screen's header (ADR-481): the faction's crest, beside it the name, "Level 1 Mage" and the faction, "(native)" for the town's own.</summary>
-    private static HBoxContainer Identity(HeroDefinition offer, Hero hero, Town town)
+    /// <summary>The army's seven slots as the town's garrison row shows them, only to look at: a right or double click opens a stack's information.</summary>
+    private static ArmyBar ArmyRow(GameSession session, Hero hero)
+    {
+        var group = new ArmyBarGroup
+        {
+            Move = (_, _, _) => null,
+            Run = _ => false,
+            Info = (at, detailed) => hero.Army[at.Slot] is { } stack
+                ? InfoSheets.Creature(session.State, stack.Creature, detailed, InfoSheets.Known(stack))
+                : null,
+        };
+        var bar = new ArmyBar(group, hero.Id) { ShowsHero = false, ReadOnly = true, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        bar.Show(session.State, hero.Army, hero);
+        return bar;
+    }
+
+    /// <summary>The hero screen's header (ADR-481): the faction's crest (the faction in its tooltip), beside it the name and "Level 1 Mage".</summary>
+    private static HBoxContainer Identity(HeroDefinition offer, Hero hero)
     {
         var identity = new HBoxContainer();
         identity.AddThemeConstantOverride("separation", UiSpacing.Cell);
@@ -246,7 +257,6 @@ internal static class TavernCard
         var level = new Label { Text = $"Level {hero.Level} {hero.Class}" };
         level.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
         lines.AddChild(level);
-        lines.AddChild(new Label { Text = faction + (offer.Town == town.TownType ? " (native)" : ""), ThemeTypeVariation = UiTheme.QuietLabel });
         identity.AddChild(lines);
         return identity;
     }
@@ -295,37 +305,5 @@ internal static class TavernCard
         }
 
         return label;
-    }
-
-    /// <summary>A line with its icon before it (none: the icon's room left empty) and, under the line, what it does in the quiet colour.</summary>
-    private static HBoxContainer Entry(Texture2D? icon, string line, string? detail = null)
-    {
-        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass };
-        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        row.AddChild(new TextureRect
-        {
-            Texture = icon,
-            CustomMinimumSize = new Vector2(EntryIconSize, EntryIconSize),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        });
-        var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
-        text.AddThemeConstantOverride("separation", 0);
-        text.AddChild(Text(line));
-        if (detail is not null)
-        {
-            text.AddChild(new Label
-            {
-                Text = detail,
-                ThemeTypeVariation = UiTheme.QuietLabel,
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                CustomMinimumSize = UiSizes.Width(TextWidth),
-            });
-        }
-
-        row.AddChild(text);
-        return row;
     }
 }

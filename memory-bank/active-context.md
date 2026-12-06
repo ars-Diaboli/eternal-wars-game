@@ -9,6 +9,13 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The town screen reworked (ADR-504, 2026-12-06): no top bar (close on the resource bar, the towns floating as the adventure map's
+  `TownListPanel`, no notices, no renaming here); one bottom bar of icon grids (`TownScreenPanel.GridButton`; the strip's `AsIcons`), the
+  quick recruitment row (`ShowQuickRecruit`, seven cells), Upgrade all and Recruit all; the 28 town icons (TWN-1 … TWN-7) cut into
+  `game/both/{colour,alu}/town/`. The exchange's armies in one row with the strip between them, the tavern's army as a read-only
+  `ArmyBar` (ADR-505). Short tooltips on the status bar only, its line always one line (ADR-506, `StatusBar.HideShortTip`). Smoke
+  `game-town-tooltips` added; `game-town-open`, `game-town-recruit` updated. Open: renaming a town has no place on the screen now;
+  Recruit all has no icon of its own.
 - The exchange screen laid out as the hero screen (ADR-503, 2026-12-06): `ExchangeHeroPanel` builds each side of the hero screen's panels
   and sections (card with header and skill table, doll with machines and backpack, army at the foot), mirrored on the right; the portrait
   card's compact mode and `HeroSkillStripSection` removed. Smoke `game-exchange*`, `exchange-screen-*` (points and targets updated).

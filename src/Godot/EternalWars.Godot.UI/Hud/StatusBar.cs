@@ -9,6 +9,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// 16:9 width on a wider screen. On the left the subject: the icon and name of what the pointer is over (a HUD control's icon and label, or
 /// the map's cell through <see cref="ShowSubject"/>), then a divider; then the detail (<see cref="Message"/>): the subject's description (a
 /// control's tooltip, the map's wording by ownership) while the pointer is over it, else the latest message; the hotkey hints are the first.
+/// The detail is always one line. A short tooltip shows only here, without its popup over the HUD; a long one keeps its popup.
 /// On the right the calendar (the adventure map's, ADR-225), then <see cref="RightReserve"/> left free for the app's menu button
 /// (<see cref="MenuSlot"/>). The resources are on the adventure map's top bar (<see cref="ResourceTopBar"/>). The adventure map, the battle
 /// and the screens before a game each have one.
@@ -52,6 +53,7 @@ public partial class StatusBar : PanelContainer
         VerticalAlignment = VerticalAlignment.Center,
         ClipText = true,
         TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+        MaxLinesVisible = 1, // a message with a line break stays on the bar's one line
         MouseFilter = MouseFilterEnum.Pass,
     };
 
@@ -154,7 +156,8 @@ public partial class StatusBar : PanelContainer
         _subjectIcon.Visible = icon is not null;
         if (!string.IsNullOrEmpty(detail))
         {
-            Message.Text = _described = detail;
+            // One line, whatever the description: a second would make the line taller and move what is on it.
+            Message.Text = _described = string.Join(" · ", detail.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         }
         else if (_described is not null)
         {
@@ -171,10 +174,15 @@ public partial class StatusBar : PanelContainer
     public override void _EnterTree()
     {
         GetViewport().SizeChanged += Place; // not _Ready: the adventure HUD moves the bar to another layer (ADR-204)
+        GetTree().NodeAdded += HideShortTip;
         Place();
     }
 
-    public override void _ExitTree() => GetViewport().SizeChanged -= Place;
+    public override void _ExitTree()
+    {
+        GetViewport().SizeChanged -= Place;
+        GetTree().NodeAdded -= HideShortTip;
+    }
 
     /// <summary>A control's label (an icon-only button's, ADR-204) and tooltip go to the status line as the pointer comes over it.</summary>
     public override void _Input(InputEvent @event)
@@ -196,6 +204,43 @@ public partial class StatusBar : PanelContainer
         }
 
         Show(null, null, null); // over a control with nothing to say: the last subject leaves
+    }
+
+    /// <summary>A tooltip this short (on one line) the bar shows alone: its popup would only repeat the line, over the HUD.</summary>
+    private const int ShortTipLength = 120;
+
+    /// <summary>The most lines a short tooltip has.</summary>
+    private const int ShortTipLines = 3;
+
+    /// <summary>Godot's tooltip popup: a panel of this theme type, added under the control whose tooltip it shows.</summary>
+    private const string TooltipPanelType = "TooltipPanel";
+
+    /// <summary>
+    /// Hides the popup of a short tooltip while the bar shows: the bar's line says it already. The tooltip itself stays as it is; a long one,
+    /// and an artifact's (its name in its rarity's colour), keep their popups.
+    /// </summary>
+    private void HideShortTip(Node node)
+    {
+        if (node is not PopupPanel popup || popup.ThemeTypeVariation != TooltipPanelType || node.GetParent() is not Control owner || owner is ArtifactTile
+            || !IsVisibleInTree() || !IsShort(owner.TooltipText))
+        {
+            return;
+        }
+
+        // After the viewport shows it, before the frame is drawn; the viewport frees it when the pointer moves on.
+        Callable.From(() =>
+        {
+            if (IsInstanceValid(popup))
+            {
+                popup.Hide();
+            }
+        }).CallDeferred();
+    }
+
+    private static bool IsShort(string tip)
+    {
+        var lines = tip.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return lines.Length is > 0 and <= ShortTipLines && string.Join(" · ", lines).Length <= ShortTipLength;
     }
 
     private void Place()

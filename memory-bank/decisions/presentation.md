@@ -183,6 +183,9 @@
 | [501](#adr-501-a-relics-or-sets-description-is-in-its-pieces-tooltips-and-information-not-under-the-paper-doll-which-keeps-only-join-and-take-apart-owner-adr-407-2026-12-06) | A relic's or set's description is in its pieces' tooltips and information, not under the paper doll, which keeps only Join and Take apart (owner, ADR-407, 2026-12-06) | implemented |
 | [502](#adr-502-a-skills-level-is-a-roman-numeral-on-the-spell-books-rank-badge-at-its-tiles-corner-in-place-of-pips-owner-adr-463-adr-493-2026-12-06) | A skill's level is a Roman numeral on the spell book's rank badge at its tile's corner, in place of pips (owner, ADR-463, ADR-493, 2026-12-06) | implemented |
 | [503](#adr-503-the-exchange-screens-sides-are-laid-out-as-the-hero-screen-the-portrait-card-with-the-skills-the-doll-with-its-machines-and-the-backpack-the-army-at-the-foot-owner-adr-407-adr-461-2026-12-06) | The exchange screen's sides are laid out as the hero screen: the portrait card with the skills, the doll with its machines and the backpack, the army at the foot (owner, ADR-407, ADR-461, 2026-12-06) | implemented |
+| [504](#adr-504-the-town-screen-is-its-3d-scene-over-one-bottom-bar-of-icon-grids-the-emblem-the-heroes-buttons-the-armies-the-stacks-actions-the-windows-and-the-quick-recruitment-row-owner-adr-296-adr-407-2026-12-06) | The town screen is its 3D scene over one bottom bar of icon grids: the emblem, the heroes' buttons, the armies, the stacks' actions, the windows and the quick recruitment row (owner, ADR-296, ADR-407, 2026-12-06) | implemented |
+| [505](#adr-505-the-exchange-screens-armies-share-a-row-under-the-sides-with-the-action-strip-between-them-the-taverns-army-is-a-read-only-army-row-owner-adr-500-adr-503-2026-12-06) | The exchange screen's armies share a row under the sides with the action strip between them; the tavern's army is a read-only army row (owner, ADR-500, ADR-503, 2026-12-06) | implemented |
+| [506](#adr-506-a-short-tooltip-shows-only-on-the-status-bar-whose-line-is-always-one-line-owner-adr-309-2026-12-06) | A short tooltip shows only on the status bar, whose line is always one line (owner, ADR-309, 2026-12-06) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3082,3 +3085,40 @@ column of their own). The owner's note: bring the hero exchange screen much clos
 - **Small windows**: two sides need about 1,600 px of width and 760 of height; below that the page scrolls (ADR-460), as the hero screen's
   does. Smoke `game-exchange*` (their points moved with the army and the dolls) and `exchange-screen-*` (now the blade's hover badge, which
   every size shows).
+
+### ADR-504: The town screen is its 3D scene over one bottom bar of icon grids: the emblem, the heroes' buttons, the armies, the stacks' actions, the windows and the quick recruitment row (owner, ADR-296, ADR-407, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-296's top bar, building strip and notices and ADR-407's strip beside the town's rows.
+The owner's notes, over several screenshots: merge the panels and drop duplicates, the buttons as an icon panel like the adventure map's
+action grid, the towns listed as on the adventure map, a quick recruitment row like a hero's army.
+
+- **No top bar**: the close button is the resource bar's, small, as the hero screen's (ADR-463); the player's towns float in the main area's
+  top-right corner as the adventure map's town list, as tall as the towns (a click opens one; [ and ] still step). The town's name with
+  ◄ ►, the faction and calendar labels, the notices card (built today, caravans coming, the governor's discount) and renaming the town
+  are gone from the screen.
+- **The bottom bar**, left to right: the faction's emblem (120 px); a column of Swap, Exchange and the garrison hero's button (into or
+  out of the garrison; empty with two heroes, Swap being the swap); the garrison over the visitor, a click on the visitor's portrait opening
+  the hero screen; the stack actions (ADR-407) as icons two wide and four high, sized so the bar stays the two rows' height; the windows'
+  grid three high (the quick windows, the governor, the built buildings without a window of their own; dwellings have none, being the
+  row's); then the income and growth with Upgrade all and Recruit all over the **quick recruitment row**: seven army-slot cells, a built
+  line's creature (upgraded once the dwelling is) with how many wait in each, a click opening its dwelling window, the cells fitted to the
+  room left. Icons: `icon-prompts.md` TWN-1 … TWN-7 in `game/both/{colour,alu}/town/`; Recruit all borrows Recruitment's for now.
+- Smoke `game-town-open`, `game-town-recruit` (the Pikeman's cell), `game-town-armies`, `game-town-exchange`, `game-town-tooltips`.
+
+### ADR-505: The exchange screen's armies share a row under the sides with the action strip between them; the tavern's army is a read-only army row (owner, ADR-500, ADR-503, 2026-12-06)
+**Status**: implemented (2026-12-06). Changes ADR-503's army at each side's foot and ADR-500's army column.
+
+- **Exchange**: the two sides' card and equipment panels stand beside the spine; under them one row holds the left army, the action strip
+  in three columns and the right army, the armies without the heroes' portraits (each side's card is its hero). The title row is one line:
+  the title, the status, Revert and close.
+- **Tavern**: the sheet's faction line is gone (the crest's tooltip names it); the army sits under the skills, spells and artifacts as the
+  town's garrison row shows one, only to look at (`ArmyBar.ReadOnly`: no picking or dragging, a right or double click opens a stack's
+  information).
+
+### ADR-506: A short tooltip shows only on the status bar, whose line is always one line (owner, ADR-309, 2026-12-06)
+**Status**: implemented (2026-12-06). The owner's note: tooltips broke the status line's labels; drop short tooltips where the status bar
+is, and say such brief descriptions there.
+
+- While a status bar shows, the popup of a tooltip of at most three lines and 120 characters (lines joined by " · ") is hidden as Godot
+  adds it (`StatusBar` watches the tree for the `TooltipPanel` popup under its control); the status line says the same. Longer tooltips
+  and artifacts' (the name in its rarity's colour) keep their popups. Tooltip texts are not touched, so the code that sets them is as before.
+- The status line's detail is always one line: a description's line breaks become " · ", so the line never grows and moves what is on it.

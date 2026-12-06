@@ -77,6 +77,24 @@ public partial class ArmyActionStrip : HFlowContainer
     }
 
     /// <summary>
+    /// Makes the buttons squares of their icons alone, <paramref name="columns"/> to a row, as the adventure HUD's action grid (the town
+    /// screen's): each one's name becomes its label on the status bar and the name scripts press it by.
+    /// </summary>
+    public void AsIcons(int columns, int iconSize)
+    {
+        foreach (var (button, icon) in Icons)
+        {
+            button.WithIcon(icon, iconSize);
+            UiFrames.Bevel(button, BevelKind.Button, padding: UiIcons.IconPadding); // the theme's wider margins would stretch it
+        }
+
+        AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+        AddThemeConstantOverride("v_separation", UiSpacing.Cell);
+        var side = iconSize + (2 * UiIcons.IconPadding);
+        CustomMinimumSize = new Vector2((columns * side) + ((columns - 1) * UiSpacing.Cell), 0);
+    }
+
+    /// <summary>
     /// The action list of the stack in <paramref name="at"/> (the Menu key, the controller's X; ADR-460): the stack is picked, then each button
     /// the strip shows for it, greyed with its reason, and the stack's information. Empty for an empty slot.
     /// </summary>
@@ -90,7 +108,7 @@ public partial class ArmyActionStrip : HFlowContainer
         _group.Picked = at; // the strip greys its buttons for it
         Refresh();
         var actions = Buttons.Where(b => b.Visible)
-            .Select(b => new MenuAction(b.Text, b.Disabled ? b.TooltipText : null, () => b.EmitSignal(BaseButton.SignalName.Pressed)))
+            .Select(b => new MenuAction(b.Text.Length > 0 ? b.Text : UiIcons.StatusParts(b).Label, b.Disabled ? b.TooltipText : null, () => b.EmitSignal(BaseButton.SignalName.Pressed)))
             .ToList();
         actions.Add(new MenuAction("Information", null, () =>
         {
@@ -104,6 +122,12 @@ public partial class ArmyActionStrip : HFlowContainer
 
     /// <summary>The strip's buttons, for a window's focus order.</summary>
     public IReadOnlyList<Button> Buttons => [_split, _one, _spread, _singles, _gather, _send, _sendKind, _dismiss];
+
+    private IEnumerable<(Button Button, UiIcon Icon)> Icons =>
+    [
+        (_split, UiIcon.Split), (_one, UiIcon.SplitOne), (_spread, UiIcon.Spread), (_singles, UiIcon.Singles), (_gather, UiIcon.Gather),
+        (_send, UiIcon.Send), (_sendKind, UiIcon.SendAll), (_dismiss, UiIcon.Dismiss),
+    ];
 
     public override void _EnterTree()
     {
@@ -146,8 +170,8 @@ public partial class ArmyActionStrip : HFlowContainer
         var other = picked is null ? null : _group.Other?.Invoke(picked.Army);
         var arrow = other is null ? "" : $" {other.Arrow}"; // the arrow is the picked stack's row's
         var to = other?.Name ?? "the other army";
-        _send.Text = $"Send{arrow}";
-        _sendKind.Text = $"Send all{arrow}";
+        _send.SetLabel($"Send{arrow}");
+        _sendKind.SetLabel($"Send all{arrow}");
         foreach (var button in new[] { _one, _spread, _singles, _gather })
         {
             button.Visible = _group.Arranges;

@@ -14,8 +14,8 @@ namespace EternalWars.Godot.UI.Hud.ExchangeScreen;
 /// One hero's side of the exchange screen (ADR-407), the mover's on the left, laid out as the hero screen (ADR-503) in its panels: the portrait
 /// card (the crest beside the name, level and class; the portrait, stats, preferred creature, specialty and bars; the skills by whole groups), the
 /// equipment (the paper doll with the war machines upright beside it, the relics to Join or Take apart and Take off all under it, then the
-/// backpack), and the army at the foot. Its parts are the hero screen's sections (ADR-223) at smaller sizes, each rebuilt alone on its own events,
-/// over this side's hero; the right-hand side is the left one mirrored, so the two dolls face each other by the spine.
+/// backpack) beside the spine, and the army in the row below, beside the action strip. Its parts are the hero screen's sections (ADR-223) at
+/// smaller sizes, each rebuilt alone on its own events, over this side's hero; the right-hand side is the left one mirrored, so the two dolls face each other by the spine.
 /// </summary>
 internal sealed class ExchangeHeroPanel : IHeroSectionHost
 {
@@ -49,7 +49,8 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         Machines = new WarMachineSlotsSection(this, vertical: true, coloured: true, GearTile);
         _sections = [Header, Card, Skills, Gear, Machines];
         Army = new ArmyBar(bars, Key);
-        Panel = Layout();
+        Top = Layout();
+        ArmyFrame = ArmyLayout();
     }
 
     /// <summary>The key of this side's army in the screen's <see cref="ArmyBarGroup"/>.</summary>
@@ -67,8 +68,11 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
 
     public ArmyBar Army { get; }
 
-    /// <summary>The side's panel, the screen frames it.</summary>
-    public Control Panel { get; }
+    /// <summary>The side's card and equipment panels, beside the spine.</summary>
+    public Control Top { get; }
+
+    /// <summary>The side's army panel, in the screen's lower row beside the action strip.</summary>
+    public Control ArmyFrame { get; }
 
     /// <summary>This side's hero while the exchange shows: the mover on the left, the other hero on the right.</summary>
     public Hero? Shown => _screen.Exchange is { } exchange ? _screen.Session.State.FindHero(_left ? exchange.Hero : exchange.Other) : null;
@@ -125,12 +129,10 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
 
     private static Label Heading(string text) => new() { Text = text, ThemeTypeVariation = UiTheme.QuietLabel };
 
-    /// <summary>[card | equipment] over the army, as the hero screen's panels; the right-hand side mirrored.</summary>
-    private VBoxContainer Layout()
+    /// <summary>[card | equipment], as the hero screen's panels; the right-hand side mirrored.</summary>
+    private HBoxContainer Layout()
     {
-        var side = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        side.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        var top = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        var top = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         top.AddThemeConstantOverride("separation", UiSpacing.Gap);
 
         // The portrait card: the crest beside the name and, under it, the level and class (ADR-481), then the skills' table under the bars.
@@ -160,16 +162,21 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         var equipment = HeroScreenPanel.Frame(gear);
         equipment.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         Ordered(top, card, equipment);
-        side.AddChild(top);
+        return top;
+    }
 
-        // The army at the foot, its slots filling the width as on the hero screen.
+    /// <summary>The army's panel: its heading over the row, without the hero's portrait (the card above is the hero's).</summary>
+    private Control ArmyLayout()
+    {
         var army = new VBoxContainer();
         army.AddThemeConstantOverride("separation", UiSpacing.Cell);
         army.AddChild(Heading("Army"));
+        Army.ShowsHero = false;
         Army.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         army.AddChild(Army);
-        side.AddChild(HeroScreenPanel.Frame(army));
-        return side;
+        var frame = HeroScreenPanel.Frame(army);
+        frame.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        return frame;
     }
 
     /// <summary>The hero screen's header: the crest beside the name in gold (its information on a click or a right click) over the level and class.</summary>

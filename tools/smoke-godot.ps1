@@ -182,10 +182,14 @@ $scenarios = @(
     # level) and the screen fades into Mosswatch's scene, opened at once; Escape leaves.
     @{ Name = 'game-town-route'; App = 'EternalWars.Game'; Frames = 52; Map = $townLayoutsMap
        Input = '3:key:Enter;12:click:1103,398;20:click:1103,398;28:press:Continue;32:click:822,462;46:key:Escape' },
-    # The town screen opened (ADR-296): T opens Castlebridge (Haven's 3D scene behind the bars, the building strip, the notices, ADR-308); a click on its name renames it
-    # Brightwatch; the governor list from the portrait; Escape twice leaves.
+    # The town screen opened (ADR-296): T opens Castlebridge (Haven's 3D scene behind the bottom bar, its icon grid of windows and buildings,
+    # ADR-308); the governor list from its button; Escape twice leaves.
     @{ Name = 'game-town-open'; App = 'EternalWars.Game'; Frames = 70; Map = $townsMap
-       Input = '3:key:Enter;12:key:T;22:click:@Castlebridge;28:text:Brightwatch;42:key:Enter;48:press:No governor;58:key:Escape;62:key:Escape' },
+       Input = '3:key:Enter;12:key:T;48:press:No governor;58:key:Escape;62:key:Escape' },
+    # Tooltips on the status bar: T opens Castlebridge; the pointer rests on Upgrade all (a short tooltip: on the status bar alone, no popup),
+    # then on the growth (its parts: a long tooltip keeps its popup), then on the strip's first stack button (short again); Escape leaves.
+    @{ Name = 'game-town-tooltips'; App = 'EternalWars.Game'; Frames = 60; Map = $townsMap
+       Input = '3:key:Enter;12:key:T;20:move:1537,725;32:move:1325,725;44:move:841,727;56:key:Escape' },
     # The town scene's budget (ADR-308): the overlay shown from the start and the 3D rendered 2560 wide, as at 1440p (--budget=2560x1440: its
     # numbers in the log every ten frames, each line naming the town type); T opens the first of the layouts map's towns, all fully built, ]
     # goes through the other seven, a while at each, then round them all again (the video memory stays level: one layout kept); Escape leaves.
@@ -238,16 +242,16 @@ $scenarios = @(
     # banners; the two closed dwelling lines show citizens' homes); Escape leaves.
     @{ Name = 'game-town-states'; App = 'EternalWars.Game'; Frames = 60; Map = $townStatesMap
        Input = '3:key:Enter;12:key:T;24:key:Bracketright;34:key:Bracketright;44:key:Bracketright;54:key:Escape' },
-    # Switching towns (ADR-296): T opens Castlebridge, ] opens Dawnford, [ comes back, the Next town button goes on; Escape leaves.
+    # Switching towns (ADR-296): T opens Castlebridge, ] opens Dawnford, [ comes back, ] goes on again; Escape leaves.
     @{ Name = 'game-town-switch'; App = 'EternalWars.Game'; Frames = 64; Map = $magicMap
-       Input = '3:key:Enter;12:key:T;22:key:Bracketright;34:key:Bracketleft;46:press:Next town;58:key:Escape' },
+       Input = '3:key:Enter;12:key:T;22:key:Bracketright;34:key:Bracketleft;46:key:Bracketright;58:key:Escape' },
     # The Hall (ADR-296) over Haven's 3D scene (ADR-308): B opens it; the Brotherhood tile (the tavern's second level) selected shows its card, Build builds it: the Hall
     # closes and the construction scene plays (ADR-304: the tavern rising through its scaffolding); B opens the Hall again, the Archer's
     # dwelling selected shows what it needs; Escape twice leaves.
     @{ Name = 'game-town-build'; App = 'EternalWars.Game'; Frames = 90; Map = $townsMap
        Input = '3:key:Enter;12:key:T;20:key:B;26:wheel:down,3,120,500;30:click:@Brotherhood;40:press:Build;60:key:B;68:click:@Archer;80:key:Escape;84:key:Escape' },
     # Recruiting (ADR-296): R, Recruit Footman with its destination, Max, Recruit; Recruit all shows its summary, Recruit; then the Pikeman's
-    # dwelling window from the building strip; Escape twice leaves.
+    # dwelling window from the bottom bar's quick recruitment row (its slot shows how many wait); Escape twice leaves.
     @{ Name = 'game-town-recruit'; App = 'EternalWars.Game'; Frames = 92; Map = $townsMap
        Input = '3:key:Enter;12:key:T;20:key:R;30:press:Recruit Footman;38:press:Max;44:press:Recruit;52:press:Recruit all;62:press:Recruit;70:key:Escape;74:press:Pikeman dwelling;84:key:Escape;88:key:Escape' },
     # The other windows (ADR-296) in a town with them all: G the mage guild's shelves, V the tavern, M the marketplace (gold for ore, Trade),
@@ -291,7 +295,7 @@ $scenarios = @(
     # sends every footman back; the badge on his blade gives it to her (carried: her weapon slot is taken); Shift + the badge on her axe puts
     # it into his backpack; Escape ends the exchange.
     @{ Name = 'game-exchange-gestures'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:move:144,812;17:move:116,794;18:click:116,794;24:move:982,812;25:move:954,794;26:hold:Shift,4;27:click:954,794;32:press:Half;35:press:Send;40:hold:Alt,6;41:drag:1134,812,296,812;48:move:468,231;49:move:454,219;50:click:454,219;56:move:1041,231;57:move:1027,219;58:hold:Shift,4;59:click:1027,219;64:key:Escape' },
+       Input = '3:key:Enter;10:key:Right;16:move:60,812;17:move:32,794;18:click:32,794;24:move:1034,812;25:move:1006,794;26:hold:Shift,4;27:click:1006,794;32:press:Half;35:press:Send;40:hold:Alt,6;41:drag:1186,812,288,812;48:move:468,231;49:move:454,219;50:click:454,219;56:move:1041,231;57:move:1027,219;58:hold:Shift,4;59:click:1027,219;64:key:Escape' },
     # The exchange in a town (HXS-6): Orrin walks into Castlebridge and into the garrison; Escape, Valeska is picked in the hero list and walks
     # in; the bottom bar's Exchange (X) opens the exchange screen, Valeska on the left and Orrin, whose army is the garrison, on the right.
     # Alt + → gives her army to the garrison (one creature stays), Shift + → her axe; Ctrl + Z reverts both; Ctrl + ← gives her the whole

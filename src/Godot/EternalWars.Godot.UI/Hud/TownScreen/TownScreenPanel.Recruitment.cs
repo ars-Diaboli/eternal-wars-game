@@ -28,6 +28,89 @@ public partial class TownScreenPanel
             .OnHeroPresence(events, this)
             .OnTreasury(events, this);
 
+    /// <summary>The cells of the quick recruitment row, as an army's slots: the built lines from the left, the rest empty.</summary>
+    private const int QuickCells = 7;
+
+    /// <summary>The quick recruitment row's portraits, loaded at the army slots' size so the cells stay sharp at their largest.</summary>
+    private const int QuickPortraitSize = 60;
+
+    /// <summary>
+    /// The row as large as its frame lets it be: the cells share the frame's width, square, no taller than the frame and no larger than an
+    /// army slot (<see cref="ArmyBar.SlotSize"/>), at the frame's bottom.
+    /// </summary>
+    private void FitQuickRecruit()
+    {
+        var count = _quickRecruit.GetChildCount();
+        if (count == 0)
+        {
+            return;
+        }
+
+        var frame = _quickRecruitFrame.Size;
+        var side = Mathf.Clamp(Mathf.Min(Mathf.Floor((frame.X - ((count - 1) * UiSpacing.Cell)) / count), frame.Y), 16, ArmyBar.SlotSize.Y);
+        foreach (var slot in _quickRecruit.GetChildren().OfType<Control>())
+        {
+            slot.CustomMinimumSize = new Vector2(side, side);
+        }
+
+        _quickRecruit.Size = Vector2.Zero; // shrinks to the cells
+        _quickRecruit.Position = new Vector2(0, frame.Y - side);
+    }
+
+    /// <summary>
+    /// The bottom bar's quick recruitment row, as an army row of <see cref="QuickCells"/> cells: a built line's creature (the upgraded one once
+    /// the dwelling is) with how many wait, a click opening its dwelling window to recruit them; the cells after the built lines empty. Then
+    /// whether Recruit all has anything to recruit.
+    /// </summary>
+    private void ShowQuickRecruit(Town town)
+    {
+        var state = State;
+        _quickRecruit.ClearChildren();
+        _quickRecruit.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        var built = TownRules.Lines(state, town).Where(l => town.DwellingLevel(l.Id) > 0).ToList();
+        foreach (var line in built)
+        {
+            var shown = town.DwellingLevel(line.Id) >= 2 && line.UpgradesTo is { } up ? state.Creatures.Get(up) : line;
+            var waiting = town.AvailableOf(line.Id);
+            var slot = new Button { ThemeTypeVariation = UiTheme.SlotButton, ClipText = true };
+            slot.SetMeta(AutoInput.LabelMeta, $"{line.Name} dwelling"); // the name scripts press it by
+            slot.TooltipText = $"{waiting} {shown.Name} waiting (click: recruit them)";
+            if (CreatureIcons.Get(shown.Id.Value, QuickPortraitSize) is { } portrait)
+            {
+                slot.Icon = portrait;
+                slot.IconAlignment = HorizontalAlignment.Center;
+                slot.ExpandIcon = true;
+            }
+
+            var count = new Label { Text = waiting.ToString(System.Globalization.CultureInfo.InvariantCulture), HorizontalAlignment = HorizontalAlignment.Right };
+            if (UiFonts.BodyBold is { } bold)
+            {
+                count.AddThemeFontOverride("font", bold);
+            }
+
+            SlotOverlay.Outline(count);
+            slot.AddChild(SlotOverlay.Place(count, LayoutPreset.BottomRight));
+            var dwelling = line;
+            slot.WithInfo(detailed => InfoSheets.Dwelling(_session.State, town, dwelling, detailed));
+            slot.Pressed += () => ShowDwelling(dwelling.Id);
+            _quickRecruit.AddChild(slot);
+        }
+
+        for (var empty = built.Count; empty < QuickCells; empty++)
+        {
+            var slot = new Button { ThemeTypeVariation = UiTheme.SlotButton, Disabled = true, FocusMode = FocusModeEnum.None };
+            slot.SetMeta(AutoInput.LabelMeta, "—");
+            _quickRecruit.AddChild(slot);
+        }
+
+        FitQuickRecruit();
+        var plan = TownPlans.Recruit(state, town);
+        _recruitAll.Disabled = plan.IsEmpty;
+        _recruitAll.TooltipText = plan.IsEmpty
+            ? "Nothing waits that you can pay for and find room for."
+            : $"The most of every line, top tier first: {ResourceIcons.Describe(plan.Cost)}";
+    }
+
     private void FillRecruitment(Town town, VBoxContainer body)
     {
         var state = State;

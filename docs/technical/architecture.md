@@ -162,7 +162,7 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
   opens and on the few events that change what it shows at all; the town screen's sections take an `ITownSectionHost`, so the game's
   `TownScreenPanel` and the 2D harness's `TownPanel` hold the same ones; the hero screen's take an `IHeroSectionHost`, so the game's
   `HeroScreenPanel` (ADR-407) and the exchange screen's `ExchangeHeroPanel`s, one per hero, share them. `TownScreenPanel` is one partial class over several files (ADR-296):
-  the frame (bars, building strip, window host, keys) and one file per group of windows (`.Hall`, `.Recruitment`, `.Shops`, `.Defences`);
+  the frame (the bottom bar and its grids, the town list, window host, keys) and one file per group of windows (`.Hall`, `.Recruitment`, `.Shops`, `.Defences`);
   the open window is rebuilt whole on the screen's events. Its main area shows the town's `TownScene3D` (Godot.Shared/Towns, ADR-297)
   where the town type has a layout, the key painting elsewhere and in the harness: the screen hands the scene the pointer (`Hover`,
   `Pick`) and opens a window on its `BuildingPicked`; the game app hides the adventure world, its light, its camera and the HUD's map

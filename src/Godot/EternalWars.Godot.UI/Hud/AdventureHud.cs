@@ -220,7 +220,16 @@ public partial class AdventureHud : CanvasLayer
             screen.VisibilityChanged += () =>
             {
                 TopBar.Wide = _screens.FullScreens.Any(s => s.Visible);
-                TopBar.ShowClose(_screens.HeroScreen.Visible ? _screens.HeroScreen.Close : null, HeroScreenPanel.CloseLabel); // ADR-463
+                // The hero screen's close (ADR-463), else the town screen's while nothing covers it.
+                var town = _screens.TownScreen.Visible && _screens.FullScreens.All(s => s == _screens.TownScreen || !s.Visible);
+                if (_screens.HeroScreen.Visible)
+                {
+                    TopBar.ShowClose(_screens.HeroScreen.Close, HeroScreenPanel.CloseLabel);
+                }
+                else
+                {
+                    TopBar.ShowClose(town ? _screens.TownScreen.Close : null, Hud.TownScreen.TownScreenPanel.CloseLabel);
+                }
                 ChatPlaceChanged?.Invoke(); // the chat hides under the screen, or comes back
                 _endTurnQuestion.Visible &= !screen.Visible; // a screen opened over it: asked again on the next End turn
                 HoverCard.Leave();

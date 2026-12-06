@@ -139,7 +139,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   over (a HUD control's icon and label, a town building's name, the hero, object or ground under it on the map), then a divider and the
   detail: the subject's description while the pointer is over it (a control's tooltip, a building's state, a map object's wording by
   ownership: "Yours: +2 ore a day" against "Produces 2 ore a day when captured"), else the latest message; the hotkey hints are the
-  first. On the adventure map the calendar is on the right (ADR-225). On the adventure map the menu is one of the action buttons; in battle the
+  first. The detail is always one line (a description's line breaks become " · "). While the bar shows, a short tooltip (up to three lines
+  and 120 characters) is said there alone, without its pop-up; a longer one, and an artifact's, keeps its pop-up (ADR-506). On the
+  adventure map the calendar is on the right (ADR-225). On the adventure map the menu is one of the action buttons; in battle the
   "Menu [F10]" button stands on the bar's right end, and before a game and in the replay viewer's battles in the bottom right corner. In
   the replay viewer the bar stands above the viewer's bar. What it says in battle is in the [battle screen](#battle-screen).
 - **Icon buttons** (ADR-204): a button with an icon shows the icon alone on a square button, 48 px in bars and panels (End turn; the
@@ -358,10 +360,9 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
 
 <a id="town-screen"></a>
 ## Town screen
-ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan and its 3D scene: [town-screen-plan.md](../papers/town-screen-plan.md).
-- **Main screen**: the top bar has the town's crest and name (a click renames it), ◄ ► through the player's towns ([ and ] too), the faction,
-  town hall and governor, the quick buttons of the windows (greyed while their building is not built: the Hall and Recruitment always
-  open, ADR-435) and the close "×". The main area is the town's 3D scene where its town type
+ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504; the plan and its 3D scene: [town-screen-plan.md](../papers/town-screen-plan.md).
+- **Main screen**: under the resource bar, whose small close button leaves the town; the player's towns float in the main area's
+  top-right corner as the adventure map's town list (a click opens one; [ and ] step through them). The main area is the town's 3D scene where its town type
   has a layout (every playable town type has one), else the faction's key painting. In the scene each built building stands on its plot (a greybox block with
   a roof and its name on a sign until it has a model), in scaffolding on the day it goes up, and unbuilt plots are bare land; once the
   town has the Capitol its two closed dwelling plots hold citizens' homes. Streets and houses fill the town in three steps by the town
@@ -376,15 +377,16 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
   through its scaffolding in dust (with the Capitol, the citizens' homes too), 1.5 s at normal speed, by the speed setting for the
   player's own heroes (none at instant); a click ends it. From the map the screen fades through black into the hero shot (0.5 s, by the
   same setting, none at instant), and the town's scene is loaded ahead, so it opens at once. The
-  adventure map and its side panels are put away while the scene shows. Along the main area's bottom runs a strip of the town's buildings
-  (a click opens a building's window, or the information of one without a window), and a notices card stands in its corner (built today,
-  caravans coming, the governor's discount). The bottom bar has the town's
-  crest with its governor, the garrison over the visiting hero as [army rows](#camera-and-ui), the action strip beside them in two
-  columns (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack), then Upgrade all, Swap, Exchange (the
-  garrison hero and the visitor trade on the exchange screen, HXS-6; Upgrade all and Dismiss ask first) and the garrison hero's button
-  (into the garrison, lead out or swap) in one column, so the bar is as tall as the two rows (ADR-433); the daily income,
-  next Monday's growth (each line's parts in its tooltip: base, fort, artifacts, growth building, Grail; next week's event is drawn on
-  Monday) and the date.
+  adventure map and its side panels are put away while the scene shows. The bottom bar, as tall as two [army rows](#camera-and-ui)
+  (ADR-433), holds square icon buttons in grids as the adventure map's action grid, left to right: the faction's emblem; Swap, Exchange
+  (the garrison hero and the visitor trade on the exchange screen, HXS-6) and the garrison hero's button (into the garrison or lead out)
+  in a column; the garrison over the visiting hero (a click on the visitor's portrait opens the hero screen); the action strip two wide
+  and four high (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack; Dismiss asks first); the windows'
+  quick buttons (greyed while their building is not built: the Hall and Recruitment always open, ADR-435), the governor's and the built
+  buildings without a window of their own, three high; then the daily income, next Monday's growth (each line's parts in its tooltip:
+  base, fort, artifacts, growth building, Grail; next week's event is drawn on Monday), Upgrade all (asks first) and Recruit all over the
+  quick recruitment row: seven cells as an army's, a built dwelling's creature in each with how many wait, a click opening its dwelling
+  window. The date is the status bar's.
 - **Windows**: one at a time over the dimmed main area, as large as it; Escape closes it, a second Escape leaves the town. B, R,
   G, V, M, S, F and C open the Hall, Recruitment, the Mage guild, the Tavern, the Marketplace, the Blacksmith, the Fort and the Caravan; U
   is Upgrade all, H the visiting hero's screen, Space swaps the heroes, X opens their exchange.
@@ -402,9 +404,10 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304; the plan
     spell book is bought here. The war lodge shows the warcries by level.
   - **Tavern** (ADR-481): the Thieves' Guild and the week's rumour on one line; under them the heroes for hire as large portraits with
     their names, two to a row, the picked one rimmed in the player's colour, and Hire for it under them; beside them the picked hero's
-    sheet (ADR-500), the hero as Hire brings it, in three columns: the hero screen's portrait card (the crest beside the name in gold, level,
-    class and faction; stats, preferred creature, specialty, bars); its skills as the hero screen's tiles and its spells; its artifacts (the
-    spell book and war machine it comes with; a returning hero's own) and its army. The tavern's strip button names the next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
+    sheet (ADR-500), the hero as Hire brings it: the hero screen's portrait card (the crest, naming the faction, beside the name in gold,
+    level and class; stats, preferred creature, specialty, bars); beside it its skills as the hero screen's tiles and its spells, and its
+    artifacts (the spell book and war machine it comes with; a returning hero's own), and under those its army as the town's army rows
+    show one, only to look at (ADR-505). The Tavern's quick button names the next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
     Max and Trade; the Resource Silo's income; sending to an ally when the player has one. **Blacksmith**: a card per machine with its
     stats, price and Buy, greyed with the reason without a visiting hero. **Fort**: the walls, keep, towers, gate and moat of its level,
     the next level's gain, the garrison's strength and the siege bonus of the town's buildings. **Caravan**: the dwellings in reach, the
@@ -439,8 +442,9 @@ ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/he
 - **Exchange screen** (two own heroes meet, or the town's Exchange): two sides laid out as the hero screen (ADR-503), the hero who moved
   on the left and the other mirrored, so the dolls face each other: the portrait card (crest, name, level and class; a smaller portrait,
   the stats, preferred creature, specialty and bars; the skills by whole groups), the equipment (the doll with the war machines upright
-  on the spine's side, Join / Take apart and Take off all under it, the backpack), the army at the foot; between them the spine's give and
-  swap buttons (Everything, Army, Machines, Artifacts), and in the title row the action strip and Revert (Ctrl + Z). Under about
+  on the spine's side, Join / Take apart and Take off all under it, the backpack); between them the spine's give and swap buttons
+  (Everything, Army, Machines, Artifacts); under them one row of the two armies (without the heroes' portraits) with the action strip
+  between them (ADR-505), and in the one-line title row the status line and Revert (Ctrl + Z). Under about
   1,600 × 900 the page scrolls.
 - **Refusals** go to the status bar; a button the rules refuse is greyed with the reason in its tooltip.
 - **Mirror**: the map's mirror runs the hero screen's columns the other way; the exchange keeps the mover on the left.
