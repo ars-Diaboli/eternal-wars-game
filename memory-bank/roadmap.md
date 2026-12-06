@@ -447,9 +447,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       buffs, debuffs, summoning), eight chapter bookmarks (every spell, six schools, warcries), ranks on a badge; one book for the map, the
       hero screen and the battle; the mage guild keeps its look
 - [x] Spell book art: the twelve painted pieces of spellbook-prompts.md (`textures/ui/spellbook/`, imported with mipmaps)
-- [ ] Spell icons for the 66 spells without one (prompts SPL-13 … SPL-30 in spell-icon-prompts.md): all 102 in
-  (2026-12-06); to come: Chaos's SPL-9 and SPL-10 redrawn on the dark backdrop (Fireball, Bloodlust, Firebolt, Terror, Inferno, Hellfire
-  are still the pale ones of 2026-11-21)
+- [x] Spell icons for the 66 spells without one (prompts SPL-13 … SPL-30 in spell-icon-prompts.md): all 102 in (2026-12-06), every school
+  on its dark backdrop (Chaos's SPL-9 and SPL-10 and Death's and Shadow's sheets redrawn, the better of each second take kept)
 - [x] Shader warm-up (ADR-494): every way the world draws something drawn once out of sight as a game begins; no pipeline compiles in
       play (`--pipelines` measures it)
 - [x] Localisation pipeline (ADR-496): keyed text tables in Core per language, Godot's `TranslationServer` fed from them, a Language

@@ -5,8 +5,8 @@ the guild and the battle's cast list. Spells are always coloured (ADR-421). Each
 backdrop in the school's tones, which the game frames. Generated as **2 × 2 sheets**, like the icons ([icon-prompts.md](icon-prompts.md)):
 five sheets a school for its seventeen spells, packed: four sheets full and the last with one spell and three second takes (Chaos and
 Shadow, whose newer sheets were drawn first, keep their spare cells on SPL-10 and SPL-12, SPL-27 and SPL-30). The first two sheets of a
-school (SPL-1 … SPL-12) were first drawn on a pale backdrop (2026-11-21); redraw them with the school's other sheets so the school reads
-as one set (Shadow's are redrawn).
+school (SPL-1 … SPL-12) were first drawn on a pale backdrop and are redrawn with the school's other sheets, so each school reads as one
+set; of a spell's two takes the icon is the one that reads better at its size.
 
 ## Use a prompt
 
