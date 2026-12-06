@@ -25,8 +25,8 @@ sylvan.blade-dancer,Blade Dancer,sylvan,2,Small,sylvan.war-dancer,A,9,6,5,9,23,1
 sylvan.war-dancer,War Dancer,sylvan,2,Small,,A,10,7,6,9,26,14,6,14,,,,211,8,270,,elf,MultiHead,
 sylvan.hunter,Hunter,sylvan,2,Small,sylvan.arcane-archer,B,9,5,4,9,18,10,5,11,14,,,163,9,185,,elf,MeleePenalty,
 sylvan.arcane-archer,Arcane Archer,sylvan,2,Small,,B,9,5,4,9,18,10,5,11,24,,,204,9,240,,elf,ShootsTwice; MeleePenalty,
-sylvan.druid,Druid,sylvan,3,Small,sylvan.druid-elder,B,11,8,10,14,44,9,5,10,10,,,936,5,450,,elf,MeleePenalty; Caster nature.call-lightning 1,
-sylvan.druid-elder,Druid Elder,sylvan,3,Small,,B,11,8,10,14,44,9,5,10,10,,,1612,5,580,,elf,RangedRetaliation; Caster nature.call-lightning 2; Caster nature.entangle 1,
+sylvan.druid,Druid,sylvan,3,Small,sylvan.druid-elder,B,11,8,10,14,44,9,5,10,10,,,936,5,450,,elf,MeleePenalty; Caster nature.regrowth 1,
+sylvan.druid-elder,Druid Elder,sylvan,3,Small,,B,11,8,10,14,44,9,5,10,10,,,1612,5,580,,elf,RangedRetaliation; Caster nature.regrowth 2; Caster nature.entangle 1,
 sylvan.pegasus,Pegasus,sylvan,3,Medium,sylvan.silver-pegasus,A,12,10,9,14,53,20,8,13,,,,769,5,450,,elf; mounted,Flying,flying (the sandbox lacked the flag)
 sylvan.silver-pegasus,Silver Pegasus,sylvan,3,Medium,,A,13,12,11,15,59,24,9,14,,,,919,5,580,,elf; mounted,Flying; SpellImmunity mind,flying (the sandbox lacked the flag)
 sylvan.moon-doe,Moon Doe,sylvan,4,Medium,sylvan.unicorn,A,15,16,17,25,119,18,7,12,,,,3186,2.5,1320,,beast,SpellImmunity curse,

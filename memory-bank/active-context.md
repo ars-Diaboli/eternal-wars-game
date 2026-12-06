@@ -18,7 +18,7 @@ Detail: [roadmap.md](roadmap.md).
   list is in spells.md), the Seraph without mind immunity (five rules). Several spells per creature caster (ADR-514):
   `BattleMagic.CreatureSpells`, the spell id on `BattleCreatureCastCommand` / `CreatureCastAction` (none: the first by id), the AI weighs
   each, the battle HUD a column per spell (up to three). `MagicChannel` (Familiar 20 %) and `BlindOnHit` (Unicorn 20 %) (ADR-515;
-  `BattleManaChanneled`, `BattleBlindingHit`). Tests: `CreatureSpellChoiceTests`. Open: fight values and growth not re-measured for the
+  `BattleManaChanneled`, `BattleBlindingHit`). The Druids cast Regrowth instead of Call Lightning (ADR-517). Tests: `CreatureSpellChoiceTests`. Open: fight values and growth not re-measured for the
   new roles (ADR-507's `sim worth`); the battle HUD's spell columns not yet seen in Godot.
 - A half growth (ADR-509, 2026-12-06): `growth` 2.5 is 2 and 3 in alternate weeks (`CreatureDefinition.GrowthIn`, `HalfGrowth`;
   `TownRules.WeeklyGrowth` takes the week's date); tier 4 grows 2 (Pit Fiend, Treant, Naga) or 2.5 (the rest, the Roc from 5), tuned to

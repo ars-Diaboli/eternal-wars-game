@@ -227,6 +227,18 @@ public class CreatureSpellChoiceTests
     }
 
     [Fact]
+    public void TheDruids_CastRegrowth_NotCallLightning()
+    {
+        // ADR-517
+        var catalog = CreatureCatalog.Default;
+
+        Assert.Equal(1, catalog.Get("sylvan.druid").SpellCasts["nature.regrowth"]);
+        Assert.Equal(2, catalog.Get("sylvan.druid-elder").SpellCasts["nature.regrowth"]);
+        Assert.Equal(1, catalog.Get("sylvan.druid-elder").SpellCasts["nature.entangle"]);
+        Assert.DoesNotContain(catalog.All, c => c.Id.Value.StartsWith("sylvan.druid", StringComparison.Ordinal) && c.SpellCasts.ContainsKey("nature.call-lightning"));
+    }
+
+    [Fact]
     public void TheNewCapabilities_NeedAPercentage()
     {
         Assert.Throws<FormatException>(() => new CreatureCapability(CapabilityKind.MagicChannel).Validate(new CreatureId("x")));

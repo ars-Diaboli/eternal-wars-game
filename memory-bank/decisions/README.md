@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-517**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-518**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -15,7 +15,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 21 |
 | [artifacts.md](artifacts.md) | Artifact slots, tiers and effects, assembled relics, the exchange screen. | 10 |
 | [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 12 |
-| [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 22 |
+| [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 23 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 14 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 60 |
@@ -543,3 +543,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [514](combat.md#adr-514-a-creature-caster-with-several-spells-picks-one-for-each-cast-owner-adr-120-2026-12-06) | combat | A creature caster with several spells picks one for each cast (owner, ADR-120, 2026-12-06) | implemented |
 | [515](combat.md#adr-515-magic-channel-and-the-blinding-attack-the-familiars-and-the-unicorns-owner-adr-042-adr-177-2026-12-06) | combat | Magic channel and the blinding attack: the Familiars and the Unicorns (owner, ADR-042, ADR-177, 2026-12-06) | implemented |
 | [516](presentation.md#adr-516-the-recruitment-window-as-three-columns-the-towns-creatures-by-tier-the-picked-ones-card-with-recruit-and-recruit-all-and-its-portrait-large-on-its-factions-backdrop-owner-adr-296-2026-12-06) | presentation | The recruitment window as three columns: the town's creatures by tier, the picked one's card with Recruit and Recruit all, and its portrait large on its faction's backdrop (owner, ADR-296, 2026-12-06) | implemented |
+| [517](combat.md#adr-517-the-druids-cast-regrowth-instead-of-call-lightning-owner-adr-513-2026-12-06) | combat | The Druids cast Regrowth instead of Call Lightning (owner, ADR-513, 2026-12-06) | implemented |

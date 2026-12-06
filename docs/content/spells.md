@@ -299,7 +299,7 @@ worth most. `Caster rebirth 1` is the Phoenix's own ability, not a spell: it ris
 | Spells | Cast by |
 |---|---|
 | Light: Heal, Righteous Might, Bless, Prayer, Smite, Resurrection, Steadfast | Priest (Heal, Righteous Might); Radiant Spirit (Bless); Seraph (Resurrection, Prayer, Smite); Smite also Zealot, Inquisitor, Royal Griffin, Sacred Warrior; Satyr Warrior (Steadfast) |
-| Nature: Call Lightning, Entangle | Druid, Druid Elder (also Entangle), Thunderbird, Storm Elemental, Titan, Faerie Dragon, Thunder Thane |
+| Nature: Regrowth, Entangle, Call Lightning | Druid, Druid Elder (Regrowth; the Elder also Entangle); Thunderbird, Storm Elemental, Titan, Faerie Dragon, Thunder Thane (Call Lightning) |
 | Arcana: Frost Bolt, Magic Arrow, Slow | Enchantress (Frost Bolt), Djinn Sultan (Magic Arrow), Beholder (Slow) |
 | Death: Death Cloud, Weakness, Curse, Grave Chill | Lich, Arch-Lich (also Weakness), Lich Dragon; Inquisitor, Shaman, Witch Doctor (Weakness); Fate Weaver (Curse); Wraith (Grave Chill) |
 | Chaos: Fireball, Firebolt, Bloodlust, Brand, Hellgate | Mage, Pit Lord, Magog, Efreet (Fireball); Pit Fiend, Succubus Mistress (Firebolt); Ogre Mage (Bloodlust, Brand); Breeder, Fel Breeder (Hellgate, calling imps) |

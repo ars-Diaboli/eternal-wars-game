@@ -28,6 +28,7 @@
 | [513](#adr-513-the-owners-combat-roles-shooters-throwers-melee-stacks-and-placeholder-creature-spells-owner-adr-042-adr-120-2026-12-06) | The owner's combat roles: shooters, throwers, melee stacks and placeholder creature spells (owner, ADR-042, ADR-120, 2026-12-06) | implemented |
 | [514](#adr-514-a-creature-caster-with-several-spells-picks-one-for-each-cast-owner-adr-120-2026-12-06) | A creature caster with several spells picks one for each cast (owner, ADR-120, 2026-12-06) | implemented |
 | [515](#adr-515-magic-channel-and-the-blinding-attack-the-familiars-and-the-unicorns-owner-adr-042-adr-177-2026-12-06) | Magic channel and the blinding attack: the Familiars and the Unicorns (owner, ADR-042, ADR-177, 2026-12-06) | implemented |
+| [517](#adr-517-the-druids-cast-regrowth-instead-of-call-lightning-owner-adr-513-2026-12-06) | The Druids cast Regrowth instead of Call Lightning (owner, ADR-513, 2026-12-06) | implemented |
 
 
 ### ADR-009: Initiative orders turns, one action per round
@@ -441,3 +442,11 @@ of its spells by id with casts left.
   (immunity to blind or mind spells, resistance, wards); it strikes back at half, as any blind stack (ADR-123). Published as `BattleBlindingHit` and the
   spell's `BattleSpellApplied`. Only an attacker with the rule rolls, so other battles replay unchanged. The Unicorn has 20.
 - **Tests**: `CreatureSpellChoiceTests` (the channel with and without a book, the best of two; a blinding hit, immunity, a missed roll).
+
+### ADR-517: The Druids cast Regrowth instead of Call Lightning (owner, ADR-513, 2026-12-06)
+**Status**: implemented (2026-12-06). The owner's note: the Druid creature casts a buff, not a lightning bolt.
+
+- The Druid and the Druid Elder cast **Regrowth** (an own stack regains 15 health at the start of each round, 3 rounds) where they cast Call
+  Lightning: the Druid once, the Druid Elder twice, keeping its Entangle (ADR-513). Call Lightning stays with the Titan, the Thunderbird,
+  the Storm Elemental, the Faerie Dragon and the Thunder Thane.
+- **Data**: `creatures.csv`. Tests: `CreatureSpellChoiceTests`.
