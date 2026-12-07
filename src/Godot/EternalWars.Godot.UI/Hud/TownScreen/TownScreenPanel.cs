@@ -376,6 +376,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             {
                 TownWindow.Tavern => new Vector2(0, size.Y + UiSpacing.ScreenEdge * 2), // a little taller, for the sheet
                 TownWindow.Recruitment => new Vector2(0, size.Y),
+                TownWindow.Blacksmith => UiSizes.Size(530, 430),
                 _ => size,
             },
         };

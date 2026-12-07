@@ -196,12 +196,27 @@ public class WarMachineTests
         session.Step(A, Direction.North); // onto the entrance
         Assert.False(session.Execute(new BuyWarMachineCommand(Blue, town.Id, WarMachineSlot.Offensive)).IsAccepted); // owned already
         session.Execute(new BuyWarMachineCommand(Blue, town.Id, WarMachineSlot.Tent)).ThrowIfRejected();
-        session.Execute(new BuyWarMachineCommand(Blue, town.Id, WarMachineSlot.Cart)).ThrowIfRejected();
+        Assert.Equal(1000, state.GetPlayer(Blue).Resources.Gold);
+        Assert.False(session.Execute(new BuyWarMachineCommand(Blue, town.Id, WarMachineSlot.Cart)).IsAccepted);
 
-        Assert.Equal([WarMachineSlot.Offensive, WarMachineSlot.Tent, WarMachineSlot.Cart], hero.WarMachines.Order());
-        Assert.Equal(250, state.GetPlayer(Blue).Resources.Gold);
+        Assert.Equal([WarMachineSlot.Offensive, WarMachineSlot.Tent], hero.WarMachines.Order());
+        Assert.Equal(1000, state.GetPlayer(Blue).Resources.Gold);
         Assert.Equal("Ballista", TownRules.WarMachineName(state, hero, WarMachineSlot.Offensive));
     }
+
+    [Theory]
+    [InlineData(TownIds.Haven, WarMachineSlot.Tent)]
+    [InlineData(TownIds.Sylvan, WarMachineSlot.Tent)]
+    [InlineData(TownIds.Dungeon, WarMachineSlot.Tent)]
+    [InlineData(TownIds.SwampBestiary, WarMachineSlot.Tent)]
+    [InlineData(TownIds.DragonUtopia, WarMachineSlot.Tent)]
+    [InlineData(TownIds.Academy, WarMachineSlot.Cart)]
+    [InlineData(TownIds.Necropolis, WarMachineSlot.Cart)]
+    [InlineData(TownIds.Inferno, WarMachineSlot.Cart)]
+    [InlineData(TownIds.Stronghold, WarMachineSlot.Cart)]
+    [InlineData(TownIds.Conflux, WarMachineSlot.Cart)]
+    public void BlacksmithStocksTwoMachines(string faction, WarMachineSlot support) =>
+        Assert.Equal([WarMachineSlot.Offensive, support], TownRules.BlacksmithStock(faction));
 
     [Fact]
     public void HeroMachines_RoundTripThroughTheMapFormat_AndTheEditorUndoes()

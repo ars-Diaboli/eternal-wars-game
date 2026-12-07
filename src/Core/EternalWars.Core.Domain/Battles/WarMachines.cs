@@ -120,8 +120,8 @@ public static class WarMachines
     /// <summary>Blacksmith prices (HoMM3's).</summary>
     public static ResourceSet Cost(WarMachineSlot slot) => slot switch
     {
-        WarMachineSlot.Tent => new ResourceSet(Gold: 750),
-        WarMachineSlot.Cart => new ResourceSet(Gold: 1000),
+        WarMachineSlot.Tent => new ResourceSet(Gold: 1000),
+        WarMachineSlot.Cart => new ResourceSet(Gold: 750),
         _ => new ResourceSet(Gold: 2500),
     };
 

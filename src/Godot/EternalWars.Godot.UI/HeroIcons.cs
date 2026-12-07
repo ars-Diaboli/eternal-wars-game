@@ -139,7 +139,9 @@ public static class HeroIcons
     }
 
     /// <summary>The icon of the war machine <paramref name="kind"/>, or null if it has none yet (the cannon, the glaivethrower).</summary>
-    public static Texture2D? Machine(WarMachineKind kind, int size = SkillSize) => Load(IconLibrary.Path(MachineFile(kind)), size);
+    public static Texture2D? Machine(WarMachineKind kind, int size = SkillSize) => Machine(kind, size, IconLibrary.Icons);
+
+    public static Texture2D? Machine(WarMachineKind kind, int size, IconStyle style) => Load(IconLibrary.Path(MachineFile(kind), style), size);
 
     /// <summary>
     /// The icon of the machine <paramref name="hero"/> has, or would buy, in <paramref name="slot"/> (its town's offensive machine); in
@@ -147,8 +149,7 @@ public static class HeroIcons
     /// </summary>
     public static Texture2D? Machine(GameState state, Hero hero, WarMachineSlot slot, int size = SkillSize, IconStyle? style = null)
     {
-        var name = MachineFile(WarMachines.KindOf(slot, ProgressionService.TownOf(state, hero)));
-        return Load(style is { } look ? IconLibrary.Path(name, look) : IconLibrary.Path(name), size);
+        return Machine(WarMachines.KindOf(slot, ProgressionService.TownOf(state, hero)), size, style ?? IconLibrary.Icons);
     }
 
     /// <summary>

@@ -8,6 +8,7 @@ using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -455,21 +456,21 @@ public partial class TownScreenPanel
         body.AddChild(Note(hero is null ? "No hero is visiting: the machines are sold to a hero at the entrance." : $"Machines for {hero.Name}."));
         var cards = new HBoxContainer();
         cards.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
-        foreach (var slot in Enum.GetValues<WarMachineSlot>())
+        foreach (var slot in TownRules.BlacksmithStock(town.TownType))
         {
-            var kind = WarMachines.KindOf(slot, hero is null ? town.TownType : ProgressionService.TownOf(state, hero));
+            var kind = WarMachines.KindOf(slot, town.TownType);
             var machine = WarMachines.Definition(kind);
             var card = new PanelContainer { ThemeTypeVariation = UiTheme.TilePanel, CustomMinimumSize = UiSizes.Width(240) };
             var box = new VBoxContainer();
             card.AddChild(box);
-            if (HeroIcons.Machine(kind, 96) is { } icon)
+            if (HeroIcons.Machine(kind, 144, IconStyle.Coloured) is { } icon)
             {
                 box.AddChild(new TextureRect { Texture = icon, StretchMode = TextureRect.StretchModeEnum.KeepCentered });
             }
 
             box.AddChild(new Label { Text = machine.Name, ThemeTypeVariation = UiTheme.HeadingLabel });
             box.AddChild(Note($"Attack {machine.Attack}, Defense {machine.Defense}, damage {machine.MinDamage}–{machine.MaxDamage}, health {machine.Health}"));
-            var owned = hero?.WarMachines.Contains(slot) == true;
+            var owned = hero is not null && hero.WarMachines.Contains(slot) && WarMachines.KindOf(slot, ProgressionService.TownOf(state, hero)) == kind;
             if (owned)
             {
                 box.AddChild(Note($"{hero!.Name} has one.", UiTheme.TextComplete));
@@ -480,7 +481,7 @@ public partial class TownScreenPanel
                 .WithCost(WarMachines.Cost(slot), treasury: Treasury);
             buy.Pressed += () => Run(new BuyWarMachineCommand(Player, town.Id, slot));
             box.AddChild(buy);
-            if (refusal is not null && !owned)
+            if (hero is not null && refusal is not null && !owned)
             {
                 box.AddChild(Note(refusal, UiTheme.TextRefusal));
             }

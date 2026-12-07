@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
@@ -261,6 +262,11 @@ public static class TownRules
             : null;
     }
 
+    public static IReadOnlyList<WarMachineSlot> BlacksmithStock(TownTypeId town) =>
+        town.Value is TownIds.Haven or TownIds.Sylvan or TownIds.Dungeon or TownIds.SwampBestiary or TownIds.DragonUtopia
+            ? [WarMachineSlot.Offensive, WarMachineSlot.Tent]
+            : [WarMachineSlot.Offensive, WarMachineSlot.Cart];
+
     /// <summary>
     /// Whether the visiting hero may buy a war machine here (ADR-056): the town has a blacksmith, an own hero is on the
     /// entrance, it does not own that machine yet, and the owner can pay.
@@ -275,6 +281,16 @@ public static class TownRules
         if (VisitingHero(state, town) is not { } hero)
         {
             return $"No own hero is visiting {town.Name}.";
+        }
+
+        if (!BlacksmithStock(town.TownType).Contains(slot))
+        {
+            return $"{town.Name}'s blacksmith does not sell that machine.";
+        }
+
+        if (slot == WarMachineSlot.Offensive && WarMachines.OffensiveFor(town.TownType) != WarMachines.OffensiveFor(ProgressionService.TownOf(state, hero)))
+        {
+            return $"{hero.Name} uses a {WarMachineName(state, hero, slot)}.";
         }
 
         if (hero.WarMachines.Contains(slot))

@@ -27,17 +27,19 @@ internal sealed class BlacksmithSection(ITownSectionHost panel) : TownSection(pa
         if (TownRules.VisitingHero(state, town) is { } hero)
         {
             Row.AddChild(new Label { Text = $"Blacksmith (war machines of {hero.Name})", CustomMinimumSize = UiSizes.Width(UiSizes.TownLineWidth) });
-            foreach (var slot in Enum.GetValues<WarMachineSlot>())
+            foreach (var slot in TownRules.BlacksmithStock(town.TownType))
             {
-                var name = TownRules.WarMachineName(state, hero, slot);
+                var kind = WarMachines.KindOf(slot, town.TownType);
+                var name = WarMachines.Definition(kind).Name;
                 var refusal = TownRules.CheckBuyWarMachine(state, town, slot);
-                var owned = hero.WarMachines.Contains(slot);
+                var owned = hero.WarMachines.Contains(slot) && WarMachines.KindOf(slot, EternalWars.Core.Domain.Heroes.ProgressionService.TownOf(state, hero)) == kind;
                 var buy = new Button
                 {
                     Text = owned ? $"{name} (owned)" : $"Buy {name}",
                     Disabled = refusal is not null,
                     TooltipText = refusal ?? "",
-                }.WithMachineIcon(state, hero, slot);
+                    Icon = HeroIcons.Machine(kind, UiIcons.ButtonSize + 6, EternalWars.Core.Domain.Settings.IconStyle.Coloured),
+                };
                 if (!owned)
                 {
                     buy.WithCost(WarMachines.Cost(slot), treasury: State.CurrentPlayer.Resources);

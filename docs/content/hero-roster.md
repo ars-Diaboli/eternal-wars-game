@@ -87,8 +87,8 @@ the glaivethrower with the least health:
 
 - Every hero starts with its town's offensive machine (custom heroes without a town: the ballista). It fights only in
   sieges until **Advanced Ballistics**, then in every battle.
-- A town's **blacksmith** sells the tent (750 gold), the cart (1000) and a lost offensive machine (2500) to the
-  visiting hero; a hero always gets its own town's offensive machine.
+- A town's **blacksmith** sells its faction's offensive machine (2500 gold) to visiting heroes who use that machine.
+  Haven, Sylvan, Dungeon, Swamp Bestiary and Dragon Utopia also sell the healing tent (1000 gold). The other towns sell the ammo cart (750 gold).
 - Machines stand at the back of the field, never move, fight in melee or retaliate, and are lost when destroyed.
   Skills: [skills.md](skills.md#war-machines-machines).
 
