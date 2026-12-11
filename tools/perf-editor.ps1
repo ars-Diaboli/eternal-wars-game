@@ -28,7 +28,9 @@ param(
     # A dense 192 x 192 map: -Size 192 -Obstacles dense.
     [switch]$Dense,
     # How long one run may take before the editor is stopped and the run fails.
-    [int]$TimeoutSeconds = 300
+    [int]$TimeoutSeconds = 300,
+    # Play the editor's sound. Without it the run is silent (Godot's Dummy audio driver).
+    [switch]$Sound
 )
 
 $ErrorActionPreference = 'Stop'
@@ -78,7 +80,8 @@ for ($run = 1; $run -le $Runs; $run++) {
     $report = Join-Path $dir 'report.txt'
     # Started as a process of its own (its arguments quoted one by one), so a run that hangs is stopped after the timeout.
     $start = [Diagnostics.ProcessStartInfo]::new($Godot)
-    foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.MapEditor'), '--disable-vsync', '--',
+    $audio = if ($Sound) { @() } else { @('--audio-driver', 'Dummy') }
+    foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.MapEditor'), '--disable-vsync') + $audio + @('--',
             "--settings=$(Join-Path $dir 'settings.json')", "--map=$Map", "--perf=$report")) { $start.ArgumentList.Add($argument) }
     $start.RedirectStandardOutput = $true
     $start.RedirectStandardError = $true

@@ -144,7 +144,7 @@ try {
     New-Item -ItemType Directory -Force (Join-Path $check 'saves') | Out-Null
     $runLog = Join-Path $check 'run.log'
     $launch = Start-Process (Join-Path $target 'EternalWars.exe') -Wait -PassThru -WindowStyle Hidden -ArgumentList @(
-        '--log-file', "`"$runLog`"", '--write-movie', "`"$(Join-Path $check 'frame.png')`"", '--fixed-fps', '10', '--quit-after', '60',
+        '--log-file', "`"$runLog`"", '--write-movie', "`"$(Join-Path $check 'frame.png')`"", '--fixed-fps', '10', '--quit-after', '60', '--audio-driver', 'Dummy',
         '--', '--new-game', '--autoinput=3:key:Enter', '--seed=1', "`"--settings=$(Join-Path $check 'settings.json')`"", "`"--saves=$(Join-Path $check 'saves')`"")
     $problems = Select-String -Path $runLog -Pattern '^ERROR|SCRIPT ERROR|Unhandled exception' | Select-Object -First 10
     if ($launch.ExitCode -ne 0 -or $problems) {

@@ -74,6 +74,7 @@ The game design document, split by mechanic. Start at the overview.
 | [editor-plan.md](papers/editor-plan.md) | How the map and template editor overhaul was planned and built: the study of the old editor, the HoMM3 / HotA and HoMM5 editors and creator tools, the target and how it was checked, the workspace and every tool, the technical plan and its seven steps (ADR-247, ADR-280) |
 | [refactoring-plan-2026-11.md](papers/refactoring-plan-2026-11.md) | The November 2026 codebase review and refactoring plan, its baselines and how each item was checked (ADR-202 … ADR-226) |
 | [code-health-plan-2026-11-29.md](papers/code-health-plan-2026-11-29.md) | The third code review (after ADR-428): complexity measured per method, five bugs checked in the code, performance by area (dense maps, panels that rebuild per step, generation, LAN views), structure and duplication, and a five-phase plan with a guardrail |
+| [code-health-plan-2026-12-11.md](papers/code-health-plan-2026-12-11.md) | The fourth code review (after ADR-519): the game's frame rate measured against 3 December, eight bugs and seven security findings, draw calls and allocations by tier, structure, which written rule a build or a test enforces, twelve guardrails and a six-phase plan |
 
 ## Project state (in `memory-bank/`)
 

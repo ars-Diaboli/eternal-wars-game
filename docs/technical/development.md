@@ -74,8 +74,10 @@ Debug env vars: `EW_SIM_EXPLAIN=10,25` (on those days, each hero's best targets 
 `AdventureAi.Explain`), `EW_SIM_GUARDS=1` (every monster stack, explored or not), `EW_SIM_TRACE=1` (battles, defeated heroes, adventure spells cast, and after each turn where every hero stands with its army power and mana).
 
 ## Godot smoke tests
-`./tools/smoke-godot.ps1 -Godot <Godot .NET console exe> [-Only 'game-*'] [-Jobs 8] [-NoBuild] [-Png] [-Seed <n>]` runs the scenarios listed in
+`./tools/smoke-godot.ps1 -Godot <Godot .NET console exe> [-Only 'game-*'] [-Jobs 8] [-NoBuild] [-Png] [-Seed <n>] [-Sound]` runs the scenarios listed in
 the script under Movie Maker and saves frames to `.shots/<scenario>/`. **A pass only means no errors: look at the frames.**
+- The scenarios run silent (Godot's `--audio-driver Dummy`), as do `perf-editor.ps1`, `perf-game.ps1` and the release script's launch
+  check; `-Sound` on the three scripts plays the apps' sound, for checking audio.
 - Frames are `frame00000000.jpg`, … (zero-based), cut out of the scenario's `frame.avi` (Motion JPEG). `-Png` writes lossless
   `frame00000000.png`, … instead, for comparing frames exactly; compressing PNGs takes most of such a run (several times slower).
 - Scenarios run side by side (`-Jobs`, default half the logical processors, at most 8; more gains nothing), the longest first; each
@@ -102,7 +104,7 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/`. **A pass 
   the scripts expect.
 
 ## Editor timing
-`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N]`
+`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Sound]`
 times the map editor on a large map (ADR-278): it generates a 256 × 256 two-level map from `ffa-8` into `.perf/` (once; `-Dense` a
 192 × 192 one with every zone's obstacles dense, about 20000 scenery pieces, ADR-425; `sim generate --obstacles`; named by the generator
 version, so a new generator makes a new map; one saved with problems is timed with a warning), then runs the editor in a real window with
@@ -115,7 +117,7 @@ map holds: its objects, the scenery among them and the ground clutter pieces wit
 computer's: compare runs on one machine.
 
 ## Game timing
-`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N]`
+`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Sound]`
 times the game on a large map played hot-seat (ADR-472), on the same generated maps as `perf-editor.ps1` (`.perf/`). It runs the game in a
 real window with vsync off and `--map=<file> --perf=<report>`: `PerfComposer` starts the map with every colour played by a person here, and
 `GamePerfProbe` times the start (to the first frame that shows the map), idle frames, a slow pan of the camera round the map, then eight

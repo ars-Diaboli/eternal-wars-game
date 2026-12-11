@@ -21,7 +21,9 @@ param(
     # Lossless PNG frames instead of JPEG ones: several times slower (compressing the PNGs takes most of a run), for comparing frames exactly.
     [switch]$Png,
     # Every scenario plays with this seed instead of its own (to look for a failure under other battles).
-    [Nullable[ulong]]$Seed
+    [Nullable[ulong]]$Seed,
+    # Play the apps' sound. Without it every scenario runs silent (Godot's Dummy audio driver), so several side by side make no noise.
+    [switch]$Sound
 )
 
 $ErrorActionPreference = 'Stop'
@@ -863,7 +865,8 @@ $run = {
         $tries++
         # A scenario with a Scene runs that scene instead of the app's main one (a style frame, ADR-294).
         $scene = if ($scenario.Scene) { @("--scene", $scenario.Scene) } else { @() }
-        $log = & $using:Godot --path (Join-Path $using:root "src/Apps/$($scenario.App)") --write-movie $movie `
+        $audio = if ($using:Sound) { @() } else { @('--audio-driver', 'Dummy') }
+        $log = & $using:Godot --path (Join-Path $using:root "src/Apps/$($scenario.App)") @audio --write-movie $movie `
             --fixed-fps $fps --quit-after $scenario.Frames @scene -- @userArgs 2>&1 | Out-String
         $exit = $LASTEXITCODE
     } while ($tries -lt 2 -and $exit -ne 0 -and -not $log.Trim())
