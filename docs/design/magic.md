@@ -8,7 +8,7 @@
 - **Six schools** (ADR-047, ADR-063), one per ring town: Light (Haven), Nature (Sylvan), Arcana (Academy), Death (Necropolis), Chaos
   (Inferno), Shadow (Dungeon); names are working titles ❓. Each is a hero skill group; any hero may learn any school, the arch-rival's
   rarely ([heroes.md](heroes.md#skills-and-levels)).
-- **Stronghold and Swamp Bestiary have no school**: their faction group **Primal Fury** (ADR-063, ADR-069) has warcries instead of spells
+- **Stronghold and Bestiary have no school**: their faction group **Primal Fury** (ADR-063, ADR-069) has warcries instead of spells
   (no mana, ADR-067) and Interference, which weakens the enemy hero's spells and raises their cost. A hero knows a warcry
   once a **war lodge** ([building](../content/town-buildings.md)) of its level taught it (Rally 1, Intimidate 2, Terror 3; ADR-071, ADR-112),
   up to its Warcry skill.

@@ -62,7 +62,7 @@ public static class BuiltInBuildings
     public const string Grail = "grail";
 
     /// <summary>
-    /// Stronghold's and Swamp Bestiary's 3-level building instead of a mage guild (ADR-071, MAG-2; placeholder): a level teaches the warcry of that
+    /// Stronghold's and Bestiary's 3-level building instead of a mage guild (ADR-071, MAG-2; placeholder): a level teaches the warcry of that
     /// level (<see cref="Battles.PrimalFury.LevelOf"/>) to the owner's heroes in the town.
     /// </summary>
     public const string WarLodge = "war-lodge";
@@ -135,7 +135,7 @@ public enum BuildingKind
 /// <c>fort 2; tavern 1</c>; a dwelling requirement (<c>dwelling-3 1</c>) is met by any dwelling of that tier. <c>growth</c> reads
 /// <c>dwelling-1 5</c>: every dwelling of the tier grows 5 more a week (ADR-071). An empty <c>town</c> is a row every town shares; a town
 /// type's own rows of a building replace the shared ones for that town, or add a building only that town has (ADR-070, TOWN-3). A town's
-/// row at level 0 takes a shared building away from that town (Stronghold and Swamp Bestiary have no mage guild, ADR-071).
+/// row at level 0 takes a shared building away from that town (Stronghold and Bestiary have no mage guild, ADR-071).
 /// </summary>
 public static class BuildingTable
 {

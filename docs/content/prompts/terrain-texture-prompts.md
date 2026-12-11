@@ -371,7 +371,7 @@ darker slate-grey pebbles mixed evenly through it, dry, the same density everywh
 
 ## Swamp (`swamp`)
 
-The drowned lowlands; Swamp Bestiary's home.
+The drowned lowlands; the Bestiary's home.
 
 - **Signature**: muted olive duckweed on dark teal water, evenly mixed.
 - **Look**: an even, uniform marsh: dark teal-black water and dark olive mud under a fine, evenly broken cover of muted olive-green

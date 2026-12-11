@@ -42,7 +42,7 @@ public sealed class TownVisitService(GameState state, IEventPublisher events, Pr
         RaiseGrailBuilding(hero, town);
         TakeUniqueBonuses(hero, town);
 
-        // Stronghold's and Swamp Bestiary's war lodge (ADR-071, placeholder) teaches the warcries up to its level instead of spells.
+        // Stronghold's and Bestiary's war lodge (ADR-071, placeholder) teaches the warcries up to its level instead of spells.
         if (town.Level(BuiltInBuildings.WarLodge) is var lodge and > 0 && lodge > hero.WarcriesLearned)
         {
             hero.WarcriesLearned = lodge;

@@ -160,7 +160,7 @@ public partial class TownScreenPanel
         return book;
     }
 
-    /// <summary>The war lodge (Stronghold, Swamp Bestiary, ADR-071): the warcries by level, the visiting hero's learned ones marked.</summary>
+    /// <summary>The war lodge (Stronghold, Bestiary, ADR-071): the warcries by level, the visiting hero's learned ones marked.</summary>
     private void FillWarLodge(Town town, VBoxContainer body)
     {
         var state = State;

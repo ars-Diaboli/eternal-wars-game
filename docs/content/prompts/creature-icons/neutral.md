@@ -4,7 +4,7 @@ The Neutral portraits, each sheet's prompt ready to copy whole: X1 the peasant a
 troll and the mammoth. Most wandering creatures belong to a town by lore and are drawn on its sheets: the thanes, the efreet and the
 golden golem in [academy.md](academy.md) (A10, A11), the specter, the banshee, the mummy and the lich dragon in
 [necropolis.md](necropolis.md) (N10, N11), the timber and dire wolves in [sylvan.md](sylvan.md) (S10), the gogs and the breeders in
-[inferno.md](inferno.md) (I10, I11), the shaman and the witch doctor in [swamp-bestiary.md](swamp-bestiary.md) (W10). The output rules
+[inferno.md](inferno.md) (I10, I11), the jungle horror and the jungle terror in [swamp-bestiary.md](swamp-bestiary.md) (W3). The output rules
 and the checks are in [creature-icon-prompts.md](../creature-icon-prompts.md); the negative prompt is
 [`NEG-CREATURE`](../creature-icon-prompts.md#negative-prompt) there.
 

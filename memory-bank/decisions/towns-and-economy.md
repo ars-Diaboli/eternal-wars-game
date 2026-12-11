@@ -32,12 +32,13 @@
 | [291](#adr-291-the-capitol-needs-six-dwellings-plots-show-unused-land-and-citizens-homes-town-15-2026-11-22) | The Capitol needs six dwellings; plots show unused land and citizens' homes (TOWN-15, 2026-11-22) | implemented |
 | [295](#adr-295-stronghold-the-wolf-rider-line-is-tier-2-the-centaur-line-tier-3-owner-2026-11-22) | Stronghold: the Wolf Rider line is tier 2, the Centaur line tier 3 (owner, 2026-11-22) | implemented |
 | [320](#adr-320-conflux-roster-the-wisp-four-spirits-becoming-elementals-one-tier-up-psychic-and-void-elementals-owner-adr-030-2026-11-26) | Conflux roster: the wisp, four spirits becoming elementals one tier up, psychic and void elementals (owner, ADR-030, 2026-11-26) | implemented |
-| [361](#adr-361-the-shaman-and-the-witch-doctor-swamp-bestiary-creatures-by-lore-neutral-in-the-game-owner-adr-044-2026-11-27) | The Shaman and the Witch Doctor: Swamp Bestiary creatures by lore, neutral in the game (owner, ADR-044, 2026-11-27) | implemented |
+| [361](#adr-361-the-shaman-and-the-witch-doctor-swamp-bestiary-creatures-by-lore-neutral-in-the-game-owner-adr-044-2026-11-27) | The Shaman and the Witch Doctor: Swamp Bestiary creatures by lore, neutral in the game (owner, ADR-044, 2026-11-27) | implemented; superseded by ADR-519 |
 | [362](#adr-362-the-peasant-the-gnoll-and-the-halfling-as-neutrals-the-war-mammoth-removed-owner-adr-044-2026-11-27) | The Peasant, the Gnoll and the Halfling as neutrals; the War Mammoth removed (owner, ADR-044, 2026-11-27) | implemented |
 | [363](#adr-363-the-mummy-and-the-lich-dragon-necropolis-creatures-by-lore-neutral-in-the-game-owner-adr-044-2026-11-27) | The Mummy and the Lich Dragon: Necropolis creatures by lore, neutral in the game (owner, ADR-044, 2026-11-27) | implemented |
 | [364](#adr-364-the-wisp-becomes-the-worldwatcher-one-tier-up-owner-adr-320-2026-11-27) | The Wisp becomes the Worldwatcher, one tier up (owner, ADR-320, 2026-11-27) | implemented |
 | [507](#adr-507-creature-worth-by-fights-to-the-end-tiers-13-scaled-to-tier-4-25-a-tier-owner-adr-187-2026-12-06) | Creature worth by fights to the end: tiers 1–3 scaled to tier 4, 2.5 a tier (owner, ADR-187, 2026-12-06) | implemented for tiers 1–4 |
 | [509](#adr-509-a-half-growth-25-is-2-and-3-in-alternate-weeks-tier-4-grows-2-and-25-owner-adr-507-2026-12-06) | A half growth: 2.5 is 2 and 3 in alternate weeks; tier 4 grows 2 and 2.5 (owner, ADR-507, 2026-12-06) | implemented |
+| [519](#adr-519-the-bestiary-its-name-without-the-swamp-and-the-shaman-line-its-tier-2-in-place-of-the-jungle-horror-owner-adr-361-adr-507-2026-12-07) | The Bestiary: its name without the swamp, and the Shaman line its tier 2 in place of the Jungle Horror (owner, ADR-361, ADR-507, 2026-12-07) | implemented |
 
 
 ### ADR-010: Town roster in four groups; two non-playable towns
@@ -569,7 +570,7 @@ owner's answer to TOWN-15 in the [town screen plan](../../docs/papers/town-scree
   `CreatureTests.Conflux_HasTheWisp_FourSpiritsBecomingElementals_AndTwoElementalLines`; the Bind Elemental tests name the spirits.
 
 ### ADR-361: The Shaman and the Witch Doctor: Swamp Bestiary creatures by lore, neutral in the game (owner, ADR-044, 2026-11-27)
-**Status**: implemented. Placeholder stats; the portraits are prompts, not generated.
+**Status**: implemented; superseded by ADR-519 (the Shaman line is the Bestiary's tier 2, the Jungle Horror line neutral). Placeholder stats; the portraits are prompts, not generated.
 
 - **Owner**: add the shaman and the witch doctor to the Bestiary's creatures, tier 2, not buildable for now.
 - **Rules**: `neutral.shaman` (Shaman, tier 2, Small) upgrades to `neutral.witch-doctor` (Witch Doctor); like the gogs and the
@@ -666,3 +667,27 @@ owner's answer to TOWN-15 in the [town screen plan](../../docs/papers/town-scree
   within 3 % of its mark; health and damage scaled (the Roc's about doubled, the Pit Fiend's and Treant's lowered); every upgrade ×1.16–1.21
   (the Sacred Warrior has its base's health and damage, Attack 18, Defense 21, speed 14: Defense 22 jumps it to ×1.28). Fight values move by
   the measured worth, an upgrade's is its base's times its ratio.
+
+### ADR-519: The Bestiary: its name without the swamp, and the Shaman line its tier 2 in place of the Jungle Horror (owner, ADR-361, ADR-507, 2026-12-07)
+**Status**: implemented (2026-12-07). *(proposal)* marks the agent's fill-ins.
+
+- **Owner**: drop "Swamp" where the faction is named, keeping the swamp in its lore; swap the Jungle Horror and Jungle Terror with the
+  Shaman and Witch Doctor at the same tier, adjusting their stats where needed, and the heroes' specialties to match.
+- **The name**: players read **Bestiary** (`BuiltInMapObjects.TownName`, also the editor's creature browser); the docs and the code's
+  comments say the Bestiary. The id stays `swamp-bestiary` (`TownIds.SwampBestiary`, the creature, hero, file and scene ids), and
+  ADRs keep their words.
+- **The roster**: the **Shaman** (`swamp-bestiary.shaman`) and **Witch Doctor** (`swamp-bestiary.witch-doctor`) are the Bestiary's
+  tier-2 class-A line, growth 8, 210 / 270 gold as the Jungle Horror's were; the **Jungle Horror** (`neutral.jungle-horror`) and
+  **Jungle Terror** (`neutral.jungle-terror`) are neutral, Bestiary creatures by lore drawn in its style (sheet W3), with their stats.
+  Supersedes ADR-361.
+- **Stats** *(proposal)*: measured as ADR-507 measures (`sim worth`): the Shaman's health 22 → 24 puts it at 26.96 per yardstick
+  creature, beside the Medusa's 26.71 (the other growth-8 tier-2 shooter; a shooter may be 1.25 times weaker than the melee mark,
+  21.8); the Witch Doctor keeps its stats, ×1.16 its base. Fight values by measured worth from the Medusa's: the Shaman 153 (was
+  173), the Witch Doctor 177 (was 243). The Jungle Horror line keeps its stats as a neutral.
+- **Heroes** *(proposal)*: Mudjaw and Murrok prefer the Shaman; Mudjaw's specialty Armor becomes **Archery** (he starts with Archery and
+  Armor, a Bestiary warrior keeping a Defense skill; Logistics is dropped), Murrok's Blood Rage, which rewards melee kills, becomes
+  **Warcry**, a shaman's totems.
+- **Ids and files**: the four portraits renamed with their ids (their uids kept); the town scene's plot
+  `plot_dwelling-swamp-bestiary_shaman`; the smoke map's dwelling. No migration: maps and saves naming the old ids no longer load (no
+  shipped map uses them, as in ADR-135). Map generator version 26 (guards are drawn by fight value), maps re-pinned.
+- **Tests**: `CreatureTests.TheBestiary_HiresTheShamanLine_AndTheJungleHorrorIsNeutral`.

@@ -89,7 +89,7 @@ Worn by the first generation of Vael's soldiers, not much more than a keepsake. 
 | Woodcutter's Axe (`woodcutters-axe`) | Misc | +1 lumber a day | ✅ | rumoured to have felled a tree twice |
 | Miner's Lamp (`miners-lamp`) | Misc | +1 ore a day | ✅ | the flame never goes out, even in the rain |
 | Endless Pouch of Ore (`endless-pouch-of-ore`) | Misc | +2 ore a day | ✅ | Dungeon-sewn; the ore in it is never quite the ore that went in |
-| Marsh Talisman (`marsh-talisman`) | Misc | swamp and shallow water are native | ✅ | strung from teeth; a Swamp Bestiary hunter's gift |
+| Marsh Talisman (`marsh-talisman`) | Misc | swamp and shallow water are native | ✅ | strung from teeth; a Bestiary hunter's gift |
 | Candle of the Pious (`candle-of-the-pious`) | Misc | +1 Spell Power | ✅ | wax and prayer; Haven's chapels burn these by the thousand |
 | Equestrian's Gloves (`equestrians-gloves`) | Misc | +300 movement points | ✅ | Haven's outriders carry the news of every lost province first |
 | Spyglass (`spyglass`, was Scout's Spyglass) | Misc | +1 sight radius | 🆕 | brass from a drowned ruin; the lens shows what is there, mostly |

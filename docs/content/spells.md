@@ -21,7 +21,7 @@ town creatures (and Conflux elementals).
 ## How magic works
 
 - **Schools**: six, one per ring town (Light, Nature, Arcana, Death, Chaos, Shadow; `BuiltInSkills.Schools`). Stronghold
-  and Swamp Bestiary have the faction group Primal Fury instead (ADR-063, ADR-069): warcries, no spells ([below](#stronghold-and-swamp-bestiary)).
+  and Bestiary have the faction group Primal Fury instead (ADR-063, ADR-069): warcries, no spells ([below](#stronghold-and-bestiary)).
   Any hero may learn any school (the arch-rival's school is rarely offered, ADR-048, ADR-072).
 - **Spell books** (ADR-071, MAG-2; built, ADR-110): mage heroes of magic towns start with one, holding their specialty spell; warriors buy one in a mage guild for **500 gold**.
 - **Levels**: spells have levels 1–4. The school's **magic** skill unlocks them (Basic → level 1, Advanced → 2, Expert → 3, Master → 4): a
@@ -276,10 +276,10 @@ and takes control; its damage spell ignores armour.
 - *Despair*: a dark-elf commander does not need to kill a stack if the stack has already stopped believing.
 - *Puppet Master*: the lightless things the Dungeon serves taught it; nobody asks what they control.
 
-## Stronghold and Swamp Bestiary
+## Stronghold and Bestiary
 
 No school and no spells (ADR-063, ADR-072): their heroes use **Primal Fury**, whose **warcries** cost no mana
-([skills.md](skills.md#primal-fury-stronghold-and-swamp-bestiary-adr-067-adr-069-draft-numbers)). The first draft's Shamanism and Primal
+([skills.md](skills.md#primal-fury-stronghold-and-bestiary-adr-067-adr-069-draft-numbers)). The first draft's Shamanism and Primal
 spells are spread out:
 
 | First draft | Now |

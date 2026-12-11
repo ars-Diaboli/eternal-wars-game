@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvbthgpa5wp82"
-path="res://.godot/imported/icon_creature_swamp-bestiary.jungle-terror.png-b0421f5497daf323592c4198e2000daf.ctex"
+uid="uid://b4e5kcylxboy"
+path="res://.godot/imported/icon_creature_neutral.jungle-horror.png-8b7aa2aff7abea8a8ab1695d40fd4658.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://shared/textures/ui/creatures/icon_creature_swamp-bestiary.jungle-terror.png"
-dest_files=["res://.godot/imported/icon_creature_swamp-bestiary.jungle-terror.png-b0421f5497daf323592c4198e2000daf.ctex"]
+source_file="res://shared/textures/ui/creatures/icon_creature_neutral.jungle-horror.png"
+dest_files=["res://.godot/imported/icon_creature_neutral.jungle-horror.png-8b7aa2aff7abea8a8ab1695d40fd4658.ctex"]
 
 [params]
 

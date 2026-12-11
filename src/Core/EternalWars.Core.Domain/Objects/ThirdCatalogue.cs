@@ -114,7 +114,7 @@ public enum SacrificeKind
 
 /// <summary>
 /// A sacrificial altar (ADR-079, MAP-29): Darkness heroes (Necropolis, Inferno, Dungeon) sacrifice creatures for twice their hit points in
-/// experience; Light heroes (Haven, Sylvan, Academy) artifacts for 2000 / 5000 / 10 000 by tier; Wild heroes (Stronghold, Swamp Bestiary)
+/// experience; Light heroes (Haven, Sylvan, Academy) artifacts for 2000 / 5000 / 10 000 by tier; Wild heroes (Stronghold, Bestiary)
 /// either. Any number of times.
 /// </summary>
 public sealed class SacrificialAltar(MapObjectId id, MapObjectDefinition definition, MapPosition position)

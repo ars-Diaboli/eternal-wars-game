@@ -1,11 +1,12 @@
-# Creature icon prompts: Swamp Bestiary
+# Creature icon prompts: Bestiary
 
-The Swamp Bestiary portraits, each sheet's prompt ready to copy whole. Each sheet holds one creature line, the base on the left and
+The Bestiary portraits, each sheet's prompt ready to copy whole. Each sheet holds one creature line, the base on the left and
 its upgrade on the right. The output rules and the checks are in [creature-icon-prompts.md](../creature-icon-prompts.md); the negative
 prompt is [`NEG-CREATURE`](../creature-icon-prompts.md#negative-prompt) there.
 
-Sheet W10 holds the shaman and the witch doctor: Swamp Bestiary creatures by lore, not hired in the town (neutral in the game,
-ADR-361), drawn in its style and on its backdrop; their files keep their neutral ids.
+Sheet W3 holds the jungle horror and the jungle terror: Bestiary creatures by lore, not hired in the town (neutral in the game,
+ADR-519), drawn in its style and on its backdrop; their files have neutral ids. The shaman and the witch doctor of sheet W10 are the
+town's tier-2 line.
 
 ## Portraits
 
@@ -23,7 +24,7 @@ too big for its cell: its head, chest and forelegs fill the cell and its wings, 
 spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
-outline. Not a photograph, not a plastic CGI render, no pixel art. Swamp Bestiary creatures: beasts and beast-folk of the drowned pine
+outline. Not a photograph, not a plastic CGI render, no pixel art. Bestiary creatures: beasts and beast-folk of the drowned pine
 forests, wet scales, spiral shells, reeds, driftwood and bone, dark pine green and near-black green, pale algae-stained stone, a faint
 cyan glow in eyes and markings only; feral and ancient. 2 separate icons side by side in one row, each alone in its own equal upright
 cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the
@@ -60,7 +61,7 @@ too big for its cell: its head, chest and forelegs fill the cell and its wings, 
 spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
-outline. Not a photograph, not a plastic CGI render, no pixel art. Swamp Bestiary creatures: beasts and beast-folk of the drowned pine
+outline. Not a photograph, not a plastic CGI render, no pixel art. Bestiary creatures: beasts and beast-folk of the drowned pine
 forests, wet scales, spiral shells, reeds, driftwood and bone, dark pine green and near-black green, pale algae-stained stone, a faint
 cyan glow in eyes and markings only; feral and ancient. 2 separate icons side by side in one row, each alone in its own equal upright
 cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the
@@ -96,7 +97,7 @@ too big for its cell: its head, chest and forelegs fill the cell and its wings, 
 spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
-outline. Not a photograph, not a plastic CGI render, no pixel art. Swamp Bestiary creatures: beasts and beast-folk of the drowned pine
+outline. Not a photograph, not a plastic CGI render, no pixel art. Bestiary creatures: beasts and beast-folk of the drowned pine
 forests, wet scales, spiral shells, reeds, driftwood and bone, dark pine green and near-black green, pale algae-stained stone, a faint
 cyan glow in eyes and markings only; feral and ancient. 2 separate icons side by side in one row, each alone in its own equal upright
 cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the
@@ -109,8 +110,8 @@ richer in colour: black stripes, bony ridges along the spine, glowing yellow eye
 
 | # | File |
 |---|---|
-| 1 | `icon_creature_swamp-bestiary.jungle-horror` |
-| 2 | `icon_creature_swamp-bestiary.jungle-terror` |
+| 1 | `icon_creature_neutral.jungle-horror` |
+| 2 | `icon_creature_neutral.jungle-terror` |
 
 **Sheet W4** · 1024 × 768 · negative [`NEG-CREATURE`](../creature-icon-prompts.md#negative-prompt)
 
@@ -126,7 +127,7 @@ too big for its cell: its head, chest and forelegs fill the cell and its wings, 
 spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
-outline. Not a photograph, not a plastic CGI render, no pixel art. Swamp Bestiary creatures: beasts and beast-folk of the drowned pine
+outline. Not a photograph, not a plastic CGI render, no pixel art. Bestiary creatures: beasts and beast-folk of the drowned pine
 forests, wet scales, spiral shells, reeds, driftwood and bone, dark pine green and near-black green, pale algae-stained stone, a faint
 cyan glow in eyes and markings only; feral and ancient. 2 separate icons side by side in one row, each alone in its own equal upright
 cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the
@@ -162,7 +163,7 @@ too big for its cell: its head, chest and forelegs fill the cell and its wings, 
 spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
-outline. Not a photograph, not a plastic CGI render, no pixel art. Swamp Bestiary creatures: beasts and beast-folk of the drowned pine
+outline. Not a photograph, not a plastic CGI render, no pixel art. Bestiary creatures: beasts and beast-folk of the drowned pine
 forests, wet scales, spiral shells, reeds, driftwood and bone, dark pine green and near-black green, pale algae-stained stone, a faint
 cyan glow in eyes and markings only; feral and ancient. 2 separate icons side by side in one row, each alone in its own equal upright
 cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the
@@ -196,7 +197,7 @@ too big for its cell: its head, chest and forelegs fill the cell and its wings, 
 spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
-outline. Not a photograph, not a plastic CGI render, no pixel art. Swamp Bestiary creatures: beasts and beast-folk of the drowned pine
+outline. Not a photograph, not a plastic CGI render, no pixel art. Bestiary creatures: beasts and beast-folk of the drowned pine
 forests, wet scales, spiral shells, reeds, driftwood and bone, dark pine green and near-black green, pale algae-stained stone, a faint
 cyan glow in eyes and markings only; feral and ancient. 2 separate icons side by side in one row, each alone in its own equal upright
 cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the
@@ -234,7 +235,7 @@ too big for its cell: its head, chest and forelegs fill the cell and its wings, 
 spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
-outline. Not a photograph, not a plastic CGI render, no pixel art. Swamp Bestiary creatures: beasts and beast-folk of the drowned pine
+outline. Not a photograph, not a plastic CGI render, no pixel art. Bestiary creatures: beasts and beast-folk of the drowned pine
 forests, wet scales, spiral shells, reeds, driftwood and bone, dark pine green and near-black green, pale algae-stained stone, a faint
 cyan glow in eyes and markings only; feral and ancient. 2 separate icons side by side in one row, each alone in its own equal upright
 cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the
@@ -271,7 +272,7 @@ too big for its cell: its head, chest and forelegs fill the cell and its wings, 
 spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
-outline. Not a photograph, not a plastic CGI render, no pixel art. Swamp Bestiary creatures: beasts and beast-folk of the drowned pine
+outline. Not a photograph, not a plastic CGI render, no pixel art. Bestiary creatures: beasts and beast-folk of the drowned pine
 forests, wet scales, spiral shells, reeds, driftwood and bone, dark pine green and near-black green, pale algae-stained stone, a faint
 cyan glow in eyes and markings only; feral and ancient. 2 separate icons side by side in one row, each alone in its own equal upright
 cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the
@@ -309,7 +310,7 @@ too big for its cell: its head, chest and forelegs fill the cell and its wings, 
 spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
-outline. Not a photograph, not a plastic CGI render, no pixel art. Swamp Bestiary creatures: beasts and beast-folk of the drowned pine
+outline. Not a photograph, not a plastic CGI render, no pixel art. Bestiary creatures: beasts and beast-folk of the drowned pine
 forests, wet scales, spiral shells, reeds, driftwood and bone, dark pine green and near-black green, pale algae-stained stone, a faint
 cyan glow in eyes and markings only; feral and ancient. 2 separate icons side by side in one row, each alone in its own equal upright
 cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the
@@ -341,7 +342,7 @@ too big for its cell: its head, chest and forelegs fill the cell and its wings, 
 spear, pike, lance, staff or greatsword, a tail, a wing tip, a plume or long feathers may run off the cell's edge and be cut there; the
 body is never drawn smaller to fit them in. The head is always whole and inside the cell; a man-sized or horse-sized creature is never
 cropped at the chest, waist or knees. Grim, weathered and menacing, never cute; the figure set apart by value contrast, no drawn
-outline. Not a photograph, not a plastic CGI render, no pixel art. Swamp Bestiary creatures: beasts and beast-folk of the drowned pine
+outline. Not a photograph, not a plastic CGI render, no pixel art. Bestiary creatures: beasts and beast-folk of the drowned pine
 forests, wet scales, spiral shells, reeds, driftwood and bone, dark pine green and near-black green, pale algae-stained stone, a faint
 cyan glow in eyes and markings only; feral and ancient. 2 separate icons side by side in one row, each alone in its own equal upright
 cell 2 wide by 3 tall, the creature standing in the lower part of its cell with about 4 % margin under its feet and its head inside the
@@ -362,8 +363,8 @@ the mask
 
 | # | File |
 |---|---|
-| 1 | `icon_creature_neutral.shaman` |
-| 2 | `icon_creature_neutral.witch-doctor` |
+| 1 | `icon_creature_swamp-bestiary.shaman` |
+| 2 | `icon_creature_swamp-bestiary.witch-doctor` |
 
 ## Backdrop
 

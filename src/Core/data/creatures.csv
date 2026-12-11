@@ -129,8 +129,8 @@ swamp-bestiary.lizardman,Lizardman,swamp-bestiary,1,Small,swamp-bestiary.lizard-
 swamp-bestiary.lizard-warrior,Lizard Warrior,swamp-bestiary,1,Small,,A,6,6,2,3,11,12,5,11,4,,,36,16,80,,reptile,FirstStrike,sandbox listed the name only; stats are new
 swamp-bestiary.kappa,Kappa,swamp-bestiary,1,Small,swamp-bestiary.kappa-shaman,B,6,4,2,4,9,13,6,13,,,,31,15,65,,fey,Relentless 10,sandbox listed the name only; stats are new
 swamp-bestiary.kappa-shaman,Kappa Shaman,swamp-bestiary,1,Small,,B,7,5,2,4,9,14,6,14,8,,,36,15,85,,fey,MeleePenalty,sandbox listed the name only; stats are new
-swamp-bestiary.jungle-horror,Jungle Horror,swamp-bestiary,2,Medium,swamp-bestiary.jungle-terror,A,10,8,4,7,27,13,6,11,,,,200,8,210,,beast,PackHunter 15,sandbox listed the name only; stats are new
-swamp-bestiary.jungle-terror,Jungle Terror,swamp-bestiary,2,Medium,,A,11,9,5,8,29,14,6,12,,,,233,8,270,,beast,PackHunter 20,sandbox listed the name only; stats are new
+swamp-bestiary.shaman,Shaman,swamp-bestiary,2,Small,swamp-bestiary.witch-doctor,A,8,7,4,8,24,11,6,11,8,,,153,8,210,,reptile,MeleePenalty; Caster death.weakness 1,the Bestiary's tier-2 line since it swapped with the Jungle Horror (ADR-519); health and fight value to ADR-507's tier-2 shooter mark
+swamp-bestiary.witch-doctor,Witch Doctor,swamp-bestiary,2,Small,,A,9,8,5,9,25,12,6,12,10,,,177,8,270,,reptile,MeleePenalty; Caster death.weakness 1; SpellImmunity poison,upgrade of Shaman (ADR-519); ×1.16 its base's worth
 swamp-bestiary.mantis,Mantis,swamp-bestiary,2,Small,swamp-bestiary.serpent-fly,B,10,6,4,7,18,14,6,14,,,,106,9,185,,beast,FirstStrike,sandbox listed the name only; stats are new
 swamp-bestiary.serpent-fly,Serpent Fly,swamp-bestiary,2,Small,,B,11,7,5,8,19,18,7,15,,,,124,9,240,,beast,Flying; FirstStrike,sandbox listed the name only; stats are new
 swamp-bestiary.basilisk,Basilisk,swamp-bestiary,3,Medium,swamp-bestiary.greater-basilisk,A,12,12,9,14,52,10,5,10,,,,668,5,450,,reptile,,sandbox listed the name only; stats are new
@@ -179,8 +179,8 @@ neutral.thunder-thane,Thunder Thane,,3,Medium,,,14,13,10,15,60,15,7,12,,,,881,5,
 neutral.mammoth,Mammoth,,4,Medium,,,16,19,16,23,135,13,6,9,,,,3619,2,1650,,beast,PackHunter 10,was a Stronghold line before Roc moved back to tier 4
 neutral.gog,Gog,,2,Small,neutral.magog,,9,7,5,8,21,10,5,10,10,,,183,8,210,,demon,MeleePenalty,sandbox: Inferno tier 2 (old copy)
 neutral.magog,Magog,,2,Small,,,10,8,6,9,24,11,5,11,12,,,256,8,270,,demon,MeleePenalty; SpellImmunity fire; Caster chaos.fireball 1,lore upgrade of Gog
-neutral.shaman,Shaman,,2,Small,neutral.witch-doctor,,8,7,4,8,22,11,6,11,8,,,173,8,210,,reptile,MeleePenalty; Caster death.weakness 1,"Swamp Bestiary by lore, not hired in the town (ADR-361); placeholder stats"
-neutral.witch-doctor,Witch Doctor,,2,Small,,,9,8,5,9,25,12,6,12,10,,,243,8,270,,reptile,MeleePenalty; Caster death.weakness 1; SpellImmunity poison,lore upgrade of Shaman (ADR-361); placeholder stats
+neutral.jungle-horror,Jungle Horror,,2,Medium,neutral.jungle-terror,,10,8,4,7,27,13,6,11,,,,200,8,210,,beast,PackHunter 15,neutral since the Shaman took its place in the Bestiary (ADR-519)
+neutral.jungle-terror,Jungle Terror,,2,Medium,,,11,9,5,8,29,14,6,12,,,,233,8,270,,beast,PackHunter 20,upgrade of Jungle Horror (ADR-519)
 neutral.peasant,Peasant,,1,Small,,,3,2,1,3,8,9,5,8,,,,10,25,15,,human,,new neutral (ADR-362); placeholder stats
 neutral.gnoll,Gnoll,,1,Small,,,6,4,2,5,12,11,6,10,,,,32,16,50,,beast,,new neutral (ADR-362); placeholder stats
 neutral.halfling,Halfling,,1,Small,,,5,3,2,3,7,10,6,11,12,,,18,20,30,,,MeleePenalty,new neutral (ADR-362); placeholder stats

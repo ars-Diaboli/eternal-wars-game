@@ -107,7 +107,7 @@ internal sealed class TownCalendar(GameState state, IEventPublisher events, Town
     /// <summary>
     /// Game start (ADR-106, MAG-13): every town, by id, draws 3 / 3 / 2 / 2 of its school's spells per level without repeats from the game's
     /// random source; the spells the map fixes (<see cref="Town.FixedGuildSpells"/>) take their places first and the draw fills the rest from the
-    /// others. Towns without a school (Stronghold, Swamp Bestiary) offer none. Then every town, by id, draws its spell buildings' spells
+    /// others. Towns without a school (Stronghold, Bestiary) offer none. Then every town, by id, draws its spell buildings' spells
     /// (<see cref="Town.SchoolSpells"/>) from the same source, school by school in id order, one per level.
     /// </summary>
     internal void DrawGuilds()

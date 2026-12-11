@@ -33,7 +33,7 @@ and dwellings in [town-buildings.md](town-buildings.md). Names and numbers are a
   offers a native hero and one of an adjacent town; the upgraded one (Brotherhood) two natives and two adjacent heroes (ADR-070). The towns form a ring, Sylvan – Haven – Academy – Dungeon – Necropolis – Inferno – back to Sylvan
   ([lore.md](lore.md)). Adjacent means the town's two ring neighbours (Sylvan: Inferno, Haven; Haven: Sylvan, Academy;
   Academy: Haven, Dungeon; Dungeon: Academy, Necropolis; Necropolis: Dungeon, Inferno; Inferno: Necropolis, Sylvan);
-  opposing is the town across the ring (Sylvan–Dungeon, Academy–Inferno, Haven–Necropolis) and is offered last. Stronghold and Swamp Bestiary
+  opposing is the town across the ring (Sylvan–Dungeon, Academy–Inferno, Haven–Necropolis) and is offered last. Stronghold and Bestiary
   have no ring: a basic tavern offers a native and a warrior of another town, the Brotherhood two natives and two
   warriors (`TavernRules.Slots`). Offers are shuffled per player and town faction every week (the
   player's towns of one faction share them), heroes on the map are not offered, and a player has at most 8 heroes, or the map's
@@ -45,11 +45,11 @@ and dwellings in [town-buildings.md](town-buildings.md). Names and numbers are a
 
 The roster follows one template in every town: the hero for the same slot (for example the warrior who prefers the
 first tier 1 line) has the same kind of specialty, the same starting skills and the same stats everywhere; only the
-town's school and creatures differ. In Stronghold and Swamp Bestiary (no school, ADR-063) "own magic" is the faction
+town's school and creatures differ. In Stronghold and Bestiary (no school, ADR-063) "own magic" is the faction
 group's first skill (`rage.first` = Blood Rage), and "a spell" / "own attunement" specialties are `skill rage.first` /
 `skill rage.second` (= Warcry). Both towns have the Primal Fury group (working title, ADR-067, ADR-069; the ids stay `rage.*`).
 Their warriors swap one starting skill so that every **Stronghold** warrior starts with an **Offense** skill and every
-**Swamp Bestiary** warrior with a **Defense** skill (ADR-072, HERO-7); their tables below show it.
+**Bestiary** warrior with a **Defense** skill (ADR-072, HERO-7); their tables below show it.
 
 | Slot (preferred line) | Warrior: specialty · skills · stats | Mage: specialty · skills · stats |
 |---|---|---|
@@ -63,7 +63,7 @@ Their warriors swap one starting skill so that every **Stronghold** warrior star
 | Tier 4, second line | Scouting (was +350 gold) · Scouting, Melee · 1/2/1/1 | own attunement (was +350 gold) · own magic, own attunement · 0/1/2/2 |
 
 Since ADR-069 / ADR-072 (built, ADR-078): Drill became War Tempo, Troop management was dropped (its tier-4 second-line warriors
-start with **Scouting**, HERO-6), and Swamp Bestiary's Adrenaline gave way to Primal Fury. Primal Fury mages start with it and
+start with **Scouting**, HERO-6), and the Bestiary's Adrenaline gave way to Primal Fury. Primal Fury mages start with it and
 raise their stats with even odds; their warriors are offered it often (HERO-7). The rival school is the arch-rival across the
 ring only (HERO-3). Old skill ids in maps, saves and replays read as the new skills.
 
@@ -80,7 +80,7 @@ the glaivethrower with the least health:
 |---|---|---|---|---|---|---|---|
 | Ballista | offensive | Haven, Necropolis | 10 / 10 | 40–55 | 250 | 10 | |
 | Cannon | offensive | Academy, Inferno | 12 / 8 | 55–75 | 220 | 7 | |
-| Catapult | offensive | Stronghold, Swamp Bestiary | 10 / 10 | 45–70 | 260 | 8 | |
+| Catapult | offensive | Stronghold, Bestiary | 10 / 10 | 45–70 | 260 | 8 | |
 | Glaivethrower | offensive | Sylvan, Dungeon | 11 / 9 | 20–26 (was 25–35, ADR-121) | 200 | 11 (was 12) | shoots twice |
 | Healing tent | tent | all | 0 / 5 | – | 150 | – | heals every own stack each round |
 | Ammo cart | cart | all | 0 / 5 | – | 200 | – | extra or unlimited shots |
@@ -339,7 +339,7 @@ unless the Copies column names another (ADR-518).
 | Snikket | Warrior | Thrak; prefers Wolf Rider | A goblin cutthroat who rose to lead the raiders |
 | Uthgar | Mage | Kurgh | An ogre magus who learned his spells from captured wizards |
 
-## Swamp Bestiary
+## Bestiary
 
 Faction group **Primal Fury** (no magic school, ADR-063, ADR-069) · native terrain swamp, shallow water · rivals – · offensive machine **Catapult**
 
@@ -353,8 +353,8 @@ Venna, Nhalla).
 | Hissla | Mage | Lizardman / Lizard Warrior (T1) | Blood Rage | Primal Fury (1st) Basic, Treasury Basic | — | 0 / 0 / 3 / 2 |
 | Kerrath | Warrior | Kappa / Kappa Shaman (T1) | +1 sulfur a day | Armor Basic, Melee Basic | — | 1 / 2 / 1 / 1 |
 | Sethek | Mage | Kappa / Kappa Shaman (T1) | Warcry | Primal Fury (1st) Basic, Spell resistance Basic | — | 0 / 1 / 2 / 2 |
-| Mudjaw | Warrior | Jungle Horror / Jungle Terror (T2) | Armor | Logistics Basic, Armor Basic | — | 2 / 1 / 1 / 1 |
-| Murrok | Mage | Jungle Horror / Jungle Terror (T2) | Blood Rage | Primal Fury (1st) Basic, Logistics Basic | — | 0 / 0 / 3 / 2 |
+| Mudjaw | Warrior | Shaman / Witch Doctor (T2) | Archery | Archery Basic, Armor Basic | — | 2 / 1 / 1 / 1 |
+| Murrok | Mage | Shaman / Witch Doctor (T2) | Warcry | Primal Fury (1st) Basic, Logistics Basic | — | 0 / 0 / 3 / 2 |
 | Vessk | Warrior | Mantis / Serpent Fly (T2) | War Tempo | War Tempo Basic, Armor Basic | — | 1 / 2 / 1 / 1 |
 | Zhessk | Mage | Mantis / Serpent Fly (T2) | Blood Rage | Primal Fury (1st) Basic, Primal Fury (2nd) Basic | — | 0 / 1 / 2 / 2 |
 | Brakkis | Warrior | Basilisk / Greater Basilisk (T3) | Archery | Archery Basic, Leadership Basic | — | 2 / 1 / 1 / 1 |

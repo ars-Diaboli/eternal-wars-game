@@ -2,7 +2,7 @@
 
 Painted creature portraits with transparency (512 × 512, facing right) and one opaque painted backdrop a faction (1024 × 1024), generated
 for this project by the owner (2026-11-21: Academy, Conflux, Dragon Utopia, Dungeon, Haven, Inferno, Necropolis, neutral; 2026-11-26: Sylvan, redone
-from the ADR-293 prompts, and neutral sheet X1 from the ADR-289 prompt; 2026-11-27: Academy, Haven, Sylvan, Dungeon, Necropolis and Inferno redone from the paired sheets of ADR-360; 2026-11-28: Stronghold and the Swamp Bestiary, the first portraits of both, from the same paired sheets) as portrait sheets and cut into one file per creature (prompts in
+from the ADR-293 prompts, and neutral sheet X1 from the ADR-289 prompt; 2026-11-27: Academy, Haven, Sylvan, Dungeon, Necropolis and Inferno redone from the paired sheets of ADR-360; 2026-11-28: Stronghold and the Bestiary, the first portraits of both, from the same paired sheets) as portrait sheets and cut into one file per creature (prompts in
 `docs/content/prompts/creature-icon-prompts.md` and its faction files). Shown in the battle's initiative bar; the army slots and the creature
 windows still use the lettered placeholders.
 
@@ -22,12 +22,12 @@ windows still use the lettered placeholders.
 | creature_backdrop_inferno.png | the backdrop behind the Inferno portraits and Inferno heroes |
 | icon_creature_necropolis.<creature id>.png | the eighteen Necropolis creatures (sheets N1–N9) |
 | creature_backdrop_necropolis.png | the backdrop behind the Necropolis portraits and Necropolis heroes |
-| icon_creature_neutral.<creature id>.png | eighteen neutral creatures (the earlier 2 × 2 sheets X1–X3, X1's mammoth, bandit and troll redone; the thanes, the efreet and the golden golem from Academy sheets A10–A11; the timber wolf and the dire wolf from Sylvan sheet S10; the mummy and the lich dragon from Necropolis sheet N11; the gog, the magog, the breeder and the fel breeder from Inferno sheets I10–I11; the shaman and the witch doctor from Swamp Bestiary sheet W10) |
+| icon_creature_neutral.<creature id>.png | eighteen neutral creatures (the earlier 2 × 2 sheets X1–X3, X1's mammoth, bandit and troll redone; the thanes, the efreet and the golden golem from Academy sheets A10–A11; the timber wolf and the dire wolf from Sylvan sheet S10; the mummy and the lich dragon from Necropolis sheet N11; the gog, the magog, the breeder and the fel breeder from Inferno sheets I10–I11; the jungle horror and the jungle terror from Bestiary sheet W3) |
 | creature_backdrop_neutral.png | the backdrop behind the neutral portraits |
 | icon_creature_stronghold.<creature id>.png | the eighteen Stronghold creatures (sheets T1–T9) |
 | creature_backdrop_stronghold.png | the backdrop behind the Stronghold portraits and Stronghold heroes |
-| icon_creature_swamp-bestiary.<creature id>.png | the eighteen Swamp Bestiary creatures (sheets W1–W9) |
-| creature_backdrop_swamp-bestiary.png | the backdrop behind the Swamp Bestiary portraits |
+| icon_creature_swamp-bestiary.<creature id>.png | the eighteen Bestiary creatures (sheets W1, W2, W4–W10) |
+| creature_backdrop_swamp-bestiary.png | the backdrop behind the Bestiary portraits |
 | icon_creature_sylvan.<creature id>.png | the eighteen Sylvan creatures (sheets S1–S9) |
 | creature_backdrop_sylvan.png | the backdrop behind the Sylvan portraits and Sylvan heroes |
 

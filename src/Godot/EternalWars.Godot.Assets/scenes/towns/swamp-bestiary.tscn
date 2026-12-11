@@ -2123,10 +2123,10 @@ shape = SubResource("hover_growth_1_0")
 [node name="Focus" type="Marker3D" parent="Town/plot_growth-1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.253, 0)
 
-[node name="plot_dwelling-swamp-bestiary_jungle-horror" type="Marker3D" parent="Town"]
+[node name="plot_dwelling-swamp-bestiary_shaman" type="Marker3D" parent="Town"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -25)
 
-[node name="Focus" type="Marker3D" parent="Town/plot_dwelling-swamp-bestiary_jungle-horror"]
+[node name="Focus" type="Marker3D" parent="Town/plot_dwelling-swamp-bestiary_shaman"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 
 [node name="plot_dwelling-swamp-bestiary_mantis" type="Marker3D" parent="Town"]

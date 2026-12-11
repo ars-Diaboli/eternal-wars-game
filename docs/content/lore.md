@@ -25,7 +25,7 @@ the "dark" often tells the truth.
 |---|---|---|
 | **The Dawn Covenant** | Haven, Sylvan, Academy | Seeks to **stop** the Wheel and keep the age alive, at any cost |
 | **The Ashen Court** | Necropolis, Inferno, Dungeon | Seeks to **hasten** the turning and rule the next age |
-| **The Unbound** | Stronghold, Swamp Bestiary | Rejects both. Survives, raids, and endures whatever age comes |
+| **The Unbound** | Stronghold, Bestiary | Rejects both. Survives, raids, and endures whatever age comes |
 | **The Firstborn** (non-playable) | Conflux, Dragon Utopia | The Wheel's ancient keepers. They intervene only when the cycle itself is threatened |
 
 ## The ring and the rivalries
@@ -67,7 +67,7 @@ light ones. The arch-rival is always one of the two:
 | **Inferno** | **Academy**, Haven | |
 | **Dungeon** | **Sylvan**, Academy | |
 
-Stronghold and the Swamp Bestiary have **no sworn enemies**; they raid anyone. The Firstborn stand apart.
+Stronghold and the Bestiary have **no sworn enemies**; they raid anyone. The Firstborn stand apart.
 The rivalries drive campaign alliances, scenario setups and flavour text, and have **no combat effect** (ADR-029).
 They have exactly two rule effects:
 
@@ -99,7 +99,7 @@ They have exactly two rule effects:
   ready to inherit. Hated by **Academy** and **Sylvan**. Native terrain: **subterranean**.
 - **Stronghold**: orc clans who have survived several turnings by never building anything worth burning.
   Native terrain: **rough** and **wasteland**.
-- **Swamp Bestiary**: beast-cults of the drowned lowlands, where old-age ruins sink into the mire.
+- **Bestiary**: beast-cults of the drowned lowlands, where old-age ruins sink into the mire.
   Native terrain: **swamp** and **shallow water**.
 - **Conflux** (non-playable): elemental wardens of the Wheel's mechanism, neutral guardians.
 - **Dragon Utopia** (non-playable): the last dragons, who remember the world *before* the Wheel.

@@ -3,7 +3,7 @@
 Every town building, what it costs, what it needs and what it does, and the creature dwellings of each playable town.
 Rules: ADR-030 (7 of 9 dwellings), ADR-046 (building list), ADR-050 (towns in play), ADR-054 (caravan, map
 dwellings), ADR-056 (blacksmith), ADR-060 (tavern), ADR-063 (governors and Stewardship), ADR-070 (per-town lists, Capitol,
-Brotherhood price, Necromancy Amplifier), ADR-071 (growth buildings, guild offers, spell book, warcry building), ADR-112 (growth buildings and the war lodge built, per-town rows). All towns share one building list, except their own growth buildings, the Necropolis's Necromancy Amplifier and Stronghold and Swamp Bestiary's war lodge in place of the mage guild (the table gives a town its own rows, ADR-074); their dwellings come from their creature lines. Numbers are a draft.
+Brotherhood price, Necromancy Amplifier), ADR-071 (growth buildings, guild offers, spell book, warcry building), ADR-112 (growth buildings and the war lodge built, per-town rows). All towns share one building list, except their own growth buildings, the Necropolis's Necromancy Amplifier and Stronghold and Bestiary's war lodge in place of the mage guild (the table gives a town its own rows, ADR-074); their dwellings come from their creature lines. Numbers are a draft.
 
 Sources: `src/Core/data/buildings.csv` (columns in
 [development.md](../technical/development.md#editing-town-buildings)) and `creatures.csv`, embedded in core (ADR-071). Update the
@@ -49,13 +49,13 @@ Status: ✅ works in play · ⏳ built and paid for, effect waits for a feature 
 | `necromancy-amplifier` | 1 | Necromancy Amplifier (Necropolis only) | 1 500 gold, mercury 5 | mage-guild 1 | – |
 | `undead-transformer` | 1 | Undead Transformer (Necropolis only) | 1 000 gold, mercury 5 | dwelling-1 1 | – |
 | `observatory` | 1 | Observatory (Academy only) | 2 500 gold, ore 5, mercury 5 | mage-guild 1 | – |
-| `war-lodge` | 1 | War Lodge / Totem Circle (Stronghold / Swamp Bestiary only, no mage guild there) | 2 000 gold, lumber 5, ore 5 | – | – |
-| `war-lodge` | 2 | Hall of Warcries / Spirit Totems | 3 500 gold, lumber 5, crystal 3 (Swamp: sulfur 3) | – | – |
-| `war-lodge` | 3 | Drums of the Horde / Elder Totem | 5 000 gold, lumber 5, crystal 5 (Swamp: sulfur 5) | – | – |
+| `war-lodge` | 1 | War Lodge / Totem Circle (Stronghold / Bestiary only, no mage guild there) | 2 000 gold, lumber 5, ore 5 | – | – |
+| `war-lodge` | 2 | Hall of Warcries / Spirit Totems | 3 500 gold, lumber 5, crystal 3 (Bestiary: sulfur 3) | – | – |
+| `war-lodge` | 3 | Drums of the Horde / Elder Totem | 5 000 gold, lumber 5, crystal 5 (Bestiary: sulfur 5) | – | – |
 | `growth-1` | 1 | the town's own name (below) | 1 000 gold, lumber 5 | dwelling-1 1 | – (tier 1 +5 a week) |
 | `growth-2` | 1 | the town's own name (below) | 1 500 gold, ore 5, 2 of the town's rare resource | dwelling-2 1 | – (tier 2 +2 a week) |
 
-In Stronghold and Swamp Bestiary, Town Hall needs `war-lodge 1` instead of `mage-guild 1`.
+In Stronghold and Bestiary, Town Hall needs `war-lodge 1` instead of `mage-guild 1`.
 
 | Building | Effect | Status |
 |---|---|---|
@@ -64,14 +64,14 @@ In Stronghold and Swamp Bestiary, Town Hall needs `war-lodge 1` instead of `mage
 | Blacksmith | sells the healing tent, the ammo cart and a lost offensive machine to the visiting hero (ADR-056) | ✅ |
 | Marketplace | level 2 (Resource Silo): +1 lumber, +1 ore a day; trading gold against resources, rates by the number of marketplace towns (ADR-067, [towns-and-economy.md](../design/towns-and-economy.md#marketplace-implemented-adr-067)) | ✅ silo and trading |
 | Mage Guild | spells of its level, of the town's own school: 3 each at levels 1 and 2, 2 each at levels 3 and 4 (ADR-047, ADR-071); sells a spell book for **500 gold**; a hero in a town with a guild refills its mana (ADR-071); level 4 is a placeholder | ⏳ magic (Phase 5) |
-| Tavern | hire 2 heroes (1 native + 1 adjacent); Brotherhood (**1000 gold + 5 ore**): 4 heroes (2 native, 2 adjacent). Stronghold and Swamp Bestiary (no ring): 1 native + 1 warrior of another town; Brotherhood 2 native + 2 warriors (`TavernRules.Slots`). 2500 gold each (ADR-060); the pool is per player and faction, hired heroes get a starter army of equal worth (ADR-499), retreated and surrendered heroes come back as they were (ADR-070, ADR-081). Not built: the map tavern has its own weekly pool of 4 random heroes of any faction, shared by all players (ADR-071) ([towns-and-economy.md](../design/towns-and-economy.md#tavern-implemented-adr-060)) | ✅ (ADR-081); map tavern ⏳ |
+| Tavern | hire 2 heroes (1 native + 1 adjacent); Brotherhood (**1000 gold + 5 ore**): 4 heroes (2 native, 2 adjacent). Stronghold and Bestiary (no ring): 1 native + 1 warrior of another town; Brotherhood 2 native + 2 warriors (`TavernRules.Slots`). 2500 gold each (ADR-060); the pool is per player and faction, hired heroes get a starter army of equal worth (ADR-499), retreated and surrendered heroes come back as they were (ADR-070, ADR-081). Not built: the map tavern has its own weekly pool of 4 random heroes of any faction, shared by all players (ADR-071) ([towns-and-economy.md](../design/towns-and-economy.md#tavern-implemented-adr-060)) | ✅ (ADR-081); map tavern ⏳ |
 | Caravan | hire creatures from owned map dwellings; move troops between towns (ADR-054); cost and requirement are placeholders | ✅ |
-| War Lodge | Stronghold and Swamp Bestiary instead of the mage guild: a visiting hero (or one in town when it is built) learns the warcries up to the lodge's level, Rally 1, Intimidate 2, Terror 3, and uses those its Warcry skill allows (ADR-112) | ✅ |
+| War Lodge | Stronghold and Bestiary instead of the mage guild: a visiting hero (or one in town when it is built) learns the warcries up to the lodge's level, Rally 1, Intimidate 2, Terror 3, and uses those its Warcry skill allows (ADR-112) | ✅ |
 | Growth buildings | +5 a week to every tier-1 dwelling / +2 to every tier-2 dwelling of the town, flat, after the fort's percent (ADR-071, ADR-112) | ✅ |
 | Necromancy Amplifier | Necropolis only, the first town-specific building: +5 % Necromancy for every hero of its owner with Death attunement; more than one adds nothing; a captured one helps its new owner (ADR-069, ADR-070, TOWN-6) | ✅ (ADR-078) |
 | Undead Transformer | Necropolis only: turns stacks of the garrison and the visiting hero into undead, several at once, free. A living tier 1–2 creature becomes the tier-1 undead of its class (A Skeletons, B Zombies), tier 3–4 the tier-2 undead (A Ghouls, B Wights), one for one; never constructs, elementals or tier 5; a creature without a class picks the line. The Necropolis's tier 1–2 undead swap to the other line of their tier for 75 % (rounded down, at least 1). An upgrade counts as its base; the result is upgraded when the town has that undead line's upgraded dwelling (ADR-137, ADR-143) | ✅ (ADR-143) |
 | Observatory | Academy only: the town sees 24 cells from its centre instead of 10 (ADR-143) | ✅ (ADR-143) |
-| Unique buildings, first set (working names) | one per town (ADR-126, ADR-138). "Once" is once per hero per town, given on every visit of an own hero (entering, hired there, a night there, or there when it is built); the record stays with the town. The siege bonus goes to the hero defending the town in a siege (on its entrance or in its garrison); Knowledge lends 10 mana for the battle. Haven **Stables**: the map Stables without the Lancer upgrade; Stronghold **Proving Ring**: +1 Attack once, +1 Attack in sieges; Swamp Bestiary **Shell Wall**: +1 Defense / +1 Defense; Academy **Hall of Records**: +1 Knowledge / +1 Knowledge; Inferno **Altar of Brimstone**: +1 Spell Power / +1 Spell Power; Sylvan **Elder Grove**: +1000 experience once / +1 luck; Dungeon **Mana Spring**: mana +75 % of the maximum, once a week per hero / +1 morale. Draft cost 2000 gold, 5 ore, 5 of the town's rare resource, Fort 1 (Stables: town hall 2). More per town: TOWN-12 | ✅ (ADR-138) |
+| Unique buildings, first set (working names) | one per town (ADR-126, ADR-138). "Once" is once per hero per town, given on every visit of an own hero (entering, hired there, a night there, or there when it is built); the record stays with the town. The siege bonus goes to the hero defending the town in a siege (on its entrance or in its garrison); Knowledge lends 10 mana for the battle. Haven **Stables**: the map Stables without the Lancer upgrade; Stronghold **Proving Ring**: +1 Attack once, +1 Attack in sieges; Bestiary **Shell Wall**: +1 Defense / +1 Defense; Academy **Hall of Records**: +1 Knowledge / +1 Knowledge; Inferno **Altar of Brimstone**: +1 Spell Power / +1 Spell Power; Sylvan **Elder Grove**: +1000 experience once / +1 luck; Dungeon **Mana Spring**: mana +75 % of the maximum, once a week per hero / +1 morale. Draft cost 2000 gold, 5 ore, 5 of the town's rare resource, Fort 1 (Stables: town hall 2). More per town: TOWN-12 | ✅ (ADR-138) |
 
 ## Tech tree
 
@@ -234,13 +234,13 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
 | 4 | Cyclops (2.5, 1 320 gold) | Cyclops King (1 740 gold) |
 | 5 | Behemoth (1, 3 300 gold, crystal 1) | Ancient Behemoth (4 300 gold, crystal 2) |
 
-### Swamp Bestiary
+### Bestiary
 
 | Tier | Creature (growth a week, price) | Upgrade (price) |
 |---|---|---|
 | 1 | Lizardman (16, 60 gold) | Lizard Warrior (80 gold) |
 | 1 | Kappa (15, 65 gold) | Kappa Shaman (85 gold) |
-| 2 | Jungle Horror (8, 210 gold) | Jungle Terror (270 gold) |
+| 2 | Shaman (8, 210 gold) | Witch Doctor (270 gold) |
 | 2 | Mantis (9, 185 gold) | Serpent Fly (240 gold) |
 | 3 | Basilisk (5, 450 gold) | Greater Basilisk (580 gold) |
 | 3 | Owlbear (5, 450 gold) | Elder Owlbear (580 gold) |
@@ -253,7 +253,7 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
 - The mage guild 4 stays a placeholder (ADR-070). The fort's fortifications only take effect with sieges (before 1.0 since ADR-099; ADR-066).
 - The caravan's cost and place in the tree (ADR-054): placeholders, tune after play-testing.
 - **Per-town names and costs** (ADR-070, ADR-112): the `town` column is built (ADR-074); the growth buildings and the war lodge have a row
-  per town with its own name and rare resource, and Stronghold and Swamp Bestiary's town hall and (removed) mage guild rows. The unique
+  per town with its own name and rare resource, and Stronghold and Bestiary's town hall and (removed) mage guild rows. The unique
   buildings' first set is ADR-126, more per town: TOWN-12. The Grail buildings (ADR-130, ADR-140): one `grail` row with a name per town, raised only by bringing the
   Grail into the town, never bought.
 - The Capitol's cost and income are placeholders.
@@ -261,12 +261,12 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
   5 lumber, needs a tier-1 dwelling), `growth-2` **+2** to tier-2 (1500 gold + 5 ore + 2 of the town's rare resource, needs a tier-2
   dwelling); each dwelling of the tier gets the bonus (ADR-073). Names: Haven Drill Yard / Cloister of Vigil, Sylvan Moonlit Glade /
   Hunters' Lodge, Academy Workshop Annex / Sculptors' Hall, Necropolis Unearthed Graves / Charnel Pit, Inferno Birthing Pools / Cages of
-  Torment, Dungeon Mushroom Rings / Labyrinth, Stronghold Warren / Mess Hall, Swamp Bestiary Spawning Pools / Overgrown Thicket.
+  Torment, Dungeon Mushroom Rings / Labyrinth, Stronghold Warren / Mess Hall, Bestiary Spawning Pools / Overgrown Thicket.
 - **Spell buildings** (ADR-071, MAG-2; built ADR-114): two more buildings add spells of other schools by the magic circle (HoMM4-like,
   ADR-072, MAG-12): one for each of the two schools next to the town's own on the ring, each adding **1 spell per guild level**
   the town has; placeholder cost **2000 gold + 5 of the school's resource** (the rare resource of the school's town: Light crystal,
   Shadow sulfur, the others mercury), needs **mage guild 2**. Names: Chapel of Dawn (Light), Grove of Whispers (Nature), Arcane Archive
   (Arcana), Shadow Library (Shadow), Bone Scriptorium (Death), Brimstone Altar (Chaos); ids `school-<town>`. Each level's spell is picked
-  once from the game seed, the town and the school (`MagicRules.SchoolSpells`), not from the game's random numbers. Stronghold and Swamp Bestiary get the **war lodge** instead of a mage guild (built ADR-112):
-  War Lodge / Hall of Warcries / Drums of the Horde (Swamp: Totem Circle / Spirit Totems / Elder Totem), 2000 gold + 5 lumber + 5 ore,
-  3500 + 5 lumber + 3 crystal (Swamp: sulfur), 5000 + 5 + 5; a visiting hero learns the warcries up to its level (Rally, Intimidate, Terror).
+  once from the game seed, the town and the school (`MagicRules.SchoolSpells`), not from the game's random numbers. Stronghold and Bestiary get the **war lodge** instead of a mage guild (built ADR-112):
+  War Lodge / Hall of Warcries / Drums of the Horde (Bestiary: Totem Circle / Spirit Totems / Elder Totem), 2000 gold + 5 lumber + 5 ore,
+  3500 + 5 lumber + 3 crystal (Bestiary: sulfur), 5000 + 5 + 5; a visiting hero learns the warcries up to its level (Rally, Intimidate, Terror).

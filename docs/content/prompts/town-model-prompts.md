@@ -230,7 +230,7 @@ giant war drums on a raised platform, carts and sledges by the gate, rope, ruste
 to survive, never to last.
 ```
 
-## Swamp Bestiary (`town_swamp-bestiary`)
+## Bestiary (`town_swamp-bestiary`)
 
 Beast-cults of the drowned lowlands, where ruins of an old age sink into the mire. Native ground: swamp and shallow water.
 
@@ -246,7 +246,7 @@ Beast-cults of the drowned lowlands, where ruins of an old age sink into the mir
 **`TOWN-swamp-bestiary`** (subject):
 
 ```text
-Swamp Bestiary: a beast-cult town in a drowned marsh, half-sunken tilted ruins of an ancient stone city green with algae, stilt huts
+Bestiary: a beast-cult town in a drowned marsh, half-sunken tilted ruins of an ancient stone city green with algae, stilt huts
 and reed lodges built on and between the ruins, boardwalks over black shallow water, a rampart of giant shells, scales and bones
 instead of a wall, spawning pools with clusters of eggs, a tall carved totem of coiled beasts at the back, a toppled statue head
 sinking in the mud, driftwood, rope, moss and mist-grey reeds.
@@ -330,7 +330,7 @@ bottom, no ground plane, no lights, no characters. Light-grey cloth banners for 
 dense buildings, the landmark complete.
 ```
 
-Stronghold and Swamp Bestiary grow outward and taller, not into stone: their stages take `TOWN-<id>-staged` instead of
+Stronghold and Bestiary grow outward and taller, not into stone: their stages take `TOWN-<id>-staged` instead of
 `TOWN-<id>`.
 
 **`TOWN-stronghold-staged`** (subject, stages only):
@@ -345,7 +345,7 @@ survive, never to last. Grows outward and taller, not into stone: more lodges an
 **`TOWN-swamp-bestiary-staged`** (subject, stages only):
 
 ```text
-Swamp Bestiary: a beast-cult town in a drowned marsh, half-sunken tilted ruins of an ancient stone city green with algae, stilt huts
+Bestiary: a beast-cult town in a drowned marsh, half-sunken tilted ruins of an ancient stone city green with algae, stilt huts
 and reed lodges built on and between the ruins, boardwalks over black shallow water, a rampart of giant shells, scales and bones
 instead of a wall, spawning pools with clusters of eggs, a tall carved totem of coiled beasts at the back, a toppled statue head
 sinking in the mud, driftwood, rope, moss and mist-grey reeds. Grows outward and taller, not into stone: more stilt huts and a higher
@@ -375,7 +375,7 @@ prompt is the piece's block and the town's material line (each piece on its own,
 | Inferno | `SIEGE-inferno` | `Black obsidian and slag, glowing lava cracks and channels (emissive, ember red), blackened bronze, charred timber and half-melted human masonry caught in the walls.` |
 | Dungeon | `SIEGE-dungeon` | `Black and dark-violet stone, polished and angular, slick wet rock, pale fungus, violet bioluminescence (emissive), silver inlay.` |
 | Stronghold | `SIEGE-stronghold` | `Raw split logs, rope, hide and leather, bone, rusted scrap iron, dust; red-ochre paint on hides.` |
-| Swamp Bestiary | `SIEGE-swamp-bestiary` | `Algae-green stone, black water (a few shallow pools inside the footprint), reeds, rope, giant shells and scales, driftwood, bone; moss green and muddy brown.` |
+| Bestiary | `SIEGE-swamp-bestiary` | `Algae-green stone, black water (a few shallow pools inside the footprint), reeds, rope, giant shells and scales, driftwood, bone; moss green and muddy brown.` |
 | Conflux | `SIEGE-conflux` | `Ancient weathered stone, old green bronze, floating crystal shards close to the stone (not far off), a soft shimmer (emissive) in the crystals only.` |
 | Dragon Utopia | `SIEGE-dragon-utopia` | `Dark weathered granite, old bronze, gold hoard glints in the openings, giant claw marks in the rock.` |
 

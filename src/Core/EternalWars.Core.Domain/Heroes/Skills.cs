@@ -12,7 +12,7 @@ namespace EternalWars.Core.Domain.Heroes;
 /// <param name="Id">Group id, also the prefix of its skill ids (<c>offense.melee</c>).</param>
 /// <param name="Name">Display name.</param>
 /// <param name="School">Town whose magic school this is; null for the general and faction groups.</param>
-/// <param name="Factions">Towns whose own abilities these are (Stronghold and Swamp Bestiary: no magic school, ADR-069); only their heroes are offered them.</param>
+/// <param name="Factions">Towns whose own abilities these are (Stronghold and Bestiary: no magic school, ADR-069); only their heroes are offered them.</param>
 public sealed record SkillGroup(string Id, string Name, TownTypeId? School = null, IReadOnlyList<TownTypeId>? Factions = null)
 {
     /// <summary>Levels needed to learn every skill of a group fully.</summary>
@@ -56,8 +56,8 @@ public static class BuiltInSkills
     public const string Healing = "machines.healing";
     public const string AmmoSupply = "machines.ammo";
 
-    // Faction group (Stronghold and Swamp Bestiary have no magic school, ADR-063, ADR-069) ------------------
-    /// <summary>Primal Fury, the group of Stronghold and Swamp Bestiary (working title; the id stays <c>rage</c>, ADR-067, ADR-069).</summary>
+    // Faction group (Stronghold and Bestiary have no magic school, ADR-063, ADR-069) ------------------
+    /// <summary>Primal Fury, the group of Stronghold and Bestiary (working title; the id stays <c>rage</c>, ADR-067, ADR-069).</summary>
     public const string RageGroup = "rage";
 
     /// <summary>Primal Fury, 4 points: stacks that kill gain Attack for the rest of the battle (ADR-067).</summary>

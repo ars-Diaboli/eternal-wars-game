@@ -30,7 +30,7 @@ Each building's levels, cost, requirements and effect: [town-buildings.md](../co
   captor already has one. It needs six dwellings of tiers 1–4 (ADR-291): with the [7-of-9 rule](#creature-tech-tree) that is every dwelling those
   tiers may have, so a town commits its line choices before its Capitol.
 - **Fort** levels raise [growth](#growth) and add [siege](combat.md#sieges) fortifications; every dwelling needs the Fort.
-- **Mage guild** and spell buildings: [magic.md](magic.md#guilds-and-learning); Stronghold and Swamp Bestiary have the **war lodge**
+- **Mage guild** and spell buildings: [magic.md](magic.md#guilds-and-learning); Stronghold and Bestiary have the **war lodge**
   instead (warcries; town hall 2 needs it; ADR-112).
 - **Necromancy Amplifier** (Necropolis, ADR-069, TOWN-6): +5 % Necromancy for its owner's heroes with the skill; more than one adds nothing;
   a captured one helps its new owner.
@@ -142,10 +142,10 @@ ADR-060, ADR-070, ADR-081.
   lies in (a third of the map, or the underground); a line naming something the game has not got is not told. In a tournament (ADR-366) the
   lines name no player and only artifacts in the player's own reach (its zone and the ground in no zone).
 - **Offers**: a pool per player and town faction, reshuffled weekly (same offers in a player's towns of one faction); never heroes on the
-  map. Ranked by the [ring](../content/lore.md): native, adjacent, not opposing, opposing (Stronghold, Swamp Bestiary: native, warriors,
+  map. Ranked by the [ring](../content/lore.md): native, adjacent, not opposing, opposing (Stronghold, Bestiary: native, warriors,
   others); an empty rank falls through:
 
-  | Tavern | Ring towns | Stronghold, Swamp Bestiary |
+  | Tavern | Ring towns | Stronghold, Bestiary |
   |---|---|---|
   | Tavern | native + adjacent (either neighbour) | native + warrior |
   | Brotherhood | 2 native + 2 adjacent | 2 native + 2 warriors |

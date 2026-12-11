@@ -2,6 +2,8 @@ using EternalWars.Core.Data.Content;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Tests.Domain;
@@ -192,6 +194,26 @@ public class CreatureTests
         Assert.All(averages.Zip(averages.Skip(1)), pair => Assert.True(pair.Second > pair.First * 1.8, $"{pair.First:0} → {pair.Second:0}"));
         Assert.Contains(CreatureCatalog.Default.All, c => c.Town == TownIds.Conflux);
         Assert.True(CreatureCatalog.Default.Get("dragon-utopia.black-dragon").FightValue > 2 * CreatureCatalog.Default.Get(BuiltInCreatures.RedDragon).FightValue);
+    }
+
+    [Fact]
+    public void TheBestiary_HiresTheShamanLine_AndTheJungleHorrorIsNeutral()
+    {
+        // ADR-519
+        var catalog = CreatureCatalog.Default;
+        var shaman = catalog.Get("swamp-bestiary.shaman");
+        var horror = catalog.Get("neutral.jungle-horror");
+
+        Assert.Equal((TownIds.SwampBestiary, 2, CreatureCategory.A, "swamp-bestiary.witch-doctor"), (shaman.Town, shaman.Tier, shaman.Category, shaman.UpgradesTo?.Value));
+        Assert.Null(horror.Town);
+        Assert.Equal((2, CreatureCategory.None, "neutral.jungle-terror"), (horror.Tier, horror.Category, horror.UpgradesTo?.Value));
+        Assert.Equal(["Basilisk", "Gorgon", "Hydra", "Kappa", "Lizardman", "Mantis", "Owlbear", "Shaman", "Wyvern"],
+            catalog.BaseCreaturesOf(TownIds.SwampBestiary).Select(c => c.Name).Order(StringComparer.Ordinal));
+        Assert.All(new[] { "swamp-bestiary.mudjaw", "swamp-bestiary.murrok" }, id => Assert.Equal(shaman.Id, HeroCatalog.Default.Get(new HeroTypeId(id)).PreferredCreature));
+        Assert.Equal("offense.archery", HeroCatalog.Default.Get(new HeroTypeId("swamp-bestiary.mudjaw")).Specialty.Target);
+        Assert.Equal("rage.second", HeroCatalog.Default.Get(new HeroTypeId("swamp-bestiary.murrok")).Specialty.Target);
+        Assert.Equal("Bestiary", BuiltInMapObjects.TownName(new TownTypeId(TownIds.SwampBestiary)));
+        Assert.Equal("Dragon Utopia", BuiltInMapObjects.TownName(new TownTypeId(TownIds.DragonUtopia)));
     }
 
     [Fact]

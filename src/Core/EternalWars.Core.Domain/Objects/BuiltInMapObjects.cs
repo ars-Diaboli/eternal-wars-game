@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Objects;
 
@@ -300,9 +301,12 @@ public static class BuiltInMapObjects
     /// <summary>Definition id of a town type's town: <c>town.haven</c>.</summary>
     public static string TownId(TownTypeId town) => $"town.{town}";
 
-    /// <summary>A town type as players read it: <c>swamp-bestiary</c> is "Swamp Bestiary".</summary>
-    public static string TownName(TownTypeId town) =>
-        string.Join(' ', town.Value.Split('-').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+    /// <summary>
+    /// A town type as players read it: <c>dragon-utopia</c> is "Dragon Utopia"; <c>swamp-bestiary</c> is the "Bestiary", its id keeping the
+    /// swamp (ADR-519).
+    /// </summary>
+    public static string TownName(TownTypeId town) => town.Value == TownIds.SwampBestiary ? "Bestiary"
+        : string.Join(' ', town.Value.Split('-').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 
     public static string PileId(ResourceType resource) => $"pile.{resource.ToString().ToLowerInvariant()}";
 

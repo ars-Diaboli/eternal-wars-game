@@ -351,7 +351,7 @@ public sealed class BrowserCatalog
         _ => "",
     };
 
-    private static string Faction(CreatureDefinition creature) => creature.Town is { } town ? Pretty(town.Value) : "Neutral";
+    private static string Faction(CreatureDefinition creature) => creature.Town is { } town ? BuiltInMapObjects.TownName(town) : "Neutral";
 
     /// <summary>The search words of an entry: its category's and group's names and <paramref name="more"/>, as single lower-case words.</summary>
     private static IReadOnlyList<string> Words(BrowserCategory category, string group, params string[] more) =>

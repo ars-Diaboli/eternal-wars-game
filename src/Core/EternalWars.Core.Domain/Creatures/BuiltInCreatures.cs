@@ -56,7 +56,7 @@ public static class BuiltInCreatures
     public const string Bandit = "neutral.bandit";
     public const string Troll = "neutral.troll";
 
-    // Swamp Bestiary -------------------------------------------------------------------------
+    // Bestiary -------------------------------------------------------------------------
     public const string Wyvern = "swamp-bestiary.wyvern";
 
     // Dragon Utopia --------------------------------------------------------------------------

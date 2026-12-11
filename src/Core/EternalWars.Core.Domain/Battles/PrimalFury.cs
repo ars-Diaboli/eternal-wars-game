@@ -21,7 +21,7 @@ public enum Warcry
 /// </summary>
 public sealed record BattleSideEffect(BattleSide Side, int Morale, int InitiativePercent, int UntilRound);
 
-/// <summary>Primal Fury, the group of Stronghold and Swamp Bestiary (ADR-067, ADR-069, draft numbers): Blood Rage, Warcry and Interference.</summary>
+/// <summary>Primal Fury, the group of Stronghold and Bestiary (ADR-067, ADR-069, draft numbers): Blood Rage, Warcry and Interference.</summary>
 public static class PrimalFury
 {
     public const int RallyMorale = 1;

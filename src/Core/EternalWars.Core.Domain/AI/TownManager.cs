@@ -199,7 +199,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
         yield return (false, BuiltInBuildings.Marketplace);
         yield return (false, BuiltInBuildings.Blacksmith);
         yield return (false, BuiltInBuildings.MageGuild);
-        yield return (false, BuiltInBuildings.WarLodge); // Stronghold and Swamp Bestiary instead of the guild (ADR-071)
+        yield return (false, BuiltInBuildings.WarLodge); // Stronghold and Bestiary instead of the guild (ADR-071)
         yield return (false, BuiltInBuildings.TownHall);
         foreach (var line in lines.Where(l => town.DwellingLevel(l.Id) == 1 && l.UpgradesTo is not null).OrderBy(l => l.Tier))
         {

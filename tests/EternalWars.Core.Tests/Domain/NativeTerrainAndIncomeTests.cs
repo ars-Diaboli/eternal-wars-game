@@ -41,7 +41,7 @@ public class NativeTerrainAndIncomeTests
         hero.Skills.Set(BuiltInSkills.Pathfinding, SkillLevel.Expert);
         Assert.Equal(100, MovementRules.StepCost(state, hero, swamp, new MapPosition(2, 0), Direction.East));
 
-        hero.Army.Set(1, new CreatureStack("swamp-bestiary.kappa", 3)); // still all Swamp Bestiary
+        hero.Army.Set(1, new CreatureStack("swamp-bestiary.kappa", 3)); // still all Bestiary
         Assert.Equal(TownIds.SwampBestiary, MovementRules.ArmyTown(state, hero));
         hero.Army.Set(2, new CreatureStack(BuiltInCreatures.Imp, 1)); // one foreigner: penalty, cut by Pathfinding
         Assert.Equal(125, MovementRules.StepCost(state, hero, swamp, new MapPosition(2, 0), Direction.East));

@@ -23,7 +23,7 @@ HoMM4-like (ADR-048, reworked ADR-069, built ADR-078).
   Levels Basic, Advanced, Expert, Master.
 - **Groups**: Offense (Melee, Archery, Marksmanship), Defense (Armor, Spell resistance, Leadership), Estates (Treasury, Prospecting,
   Stewardship), Pathfinding (Pathfinding, Logistics, Scouting), Tactics (War Tempo, Tactics, Alertness), War machines (Ballistics, Healing,
-  Ammo supply), the six magic schools (Magic, Attunement, Mastery) and Primal Fury (Blood Rage, Warcry, Interference; Stronghold and Swamp
+  Ammo supply), the six magic schools (Magic, Attunement, Mastery) and Primal Fury (Blood Rage, Warcry, Interference; Stronghold and the
   Bestiary heroes only: their mages start with it, their warriors are offered it often).
 - **Levels**: HoMM3 experience table; each level gives one skill point, spent on one of **three offered skills**. Mages are offered their
   own school more often, warriors the general groups; the arch-rival's school (across the ring) only in **5 %** of level-ups (ADR-072).

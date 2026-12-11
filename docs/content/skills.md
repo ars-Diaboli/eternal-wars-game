@@ -9,7 +9,7 @@ Status: ✅ works in play · ⏳ defined, waits for a feature (named) · 🔜 de
 
 **ADR-069 rework** (2026-10-20, built: ADR-078): it moved Leadership to Defense and Alertness to Tactics, added Marksmanship and
 Scouting, dropped Troop management and merged Deployment into Tactics. It also changed the attunement table, added Necromancy and
-gave Swamp Bestiary the Primal Fury group (Adrenaline is dropped). ADR-072 settles its details (old ids, the faction group,
+gave the Bestiary the Primal Fury group (Adrenaline is dropped). ADR-072 settles its details (old ids, the faction group,
 deployment, ranged penalties, Necromancy); ADR-073 the war machines and the Primal Fury mages' odds.
 
 **Old ids** (ADR-072, HERO-6): maps, saves, the hero table and replays may still name the ids from before the rework; they read as
@@ -65,7 +65,7 @@ Each level-up raises one stat by 1 (`StatGrowth`, ADR-055):
 |---|---|---|
 | Warrior | 35 / 45 / 10 / 10 % | 30 / 30 / 20 / 20 % |
 | Mage | 10 / 10 / 40 / 40 % | 20 / 20 / 30 / 30 % |
-| Mage of Stronghold or Swamp Bestiary (ADR-073) | 25 / 25 / 25 / 25 % | 25 / 25 / 25 / 25 % |
+| Mage of Stronghold or Bestiary (ADR-073) | 25 / 25 / 25 / 25 % | 25 / 25 / 25 / 25 % |
 
 Morale and luck (−5…+5) are hero values too (ADR-053); Leadership raises morale (ADR-067), no skill changes luck for now.
 
@@ -169,7 +169,7 @@ One group per town with a school (ADR-047, six of eight, ADR-063); any hero may 
 | Inferno | Chaos | `magic.inferno` |
 | Dungeon | Shadow | `magic.dungeon` |
 
-Stronghold and Swamp Bestiary have **no school** (ADR-063); see [Faction groups](#faction-groups).
+Stronghold and Bestiary have **no school** (ADR-063); see [Faction groups](#faction-groups).
 
 Every school has the same three skills (shown for Light):
 
@@ -223,16 +223,16 @@ Rules (ADR-072, MAG-7):
 
 ## Faction groups
 
-Stronghold and Swamp Bestiary have no magic school. Since ADR-069 both have **Primal Fury** (working title, id `rage`); the **Adrenaline**
+Stronghold and Bestiary have no magic school. Since ADR-069 both have **Primal Fury** (working title, id `rage`); the **Adrenaline**
 group is dropped (its old ids read as the Primal Fury skills). Only heroes of the two
 towns are offered the group. Their **mages** start with it; their **warriors** do not, but are offered it at a high weight so they learn it
-soon (ADR-072, HERO-7). Stronghold warriors start with an **Offense** skill, Swamp Bestiary warriors with a **Defense** skill. Skills are
+soon (ADR-072, HERO-7). Stronghold warriors start with an **Offense** skill, Bestiary warriors with a **Defense** skill. Skills are
 4 + 3 + 3 points; the ids stay `rage.first`, `rage.second` and `rage.third`.
 
 These mages have no spells (ADR-072, MAG-10): their **Spell Power** strengthens Blood Rage and the warcries (numbers when built), Knowledge
 does nothing, and their level-ups use **even odds, 25 / 25 / 25 / 25 %** at every level (ADR-073).
 
-### Primal Fury (Stronghold and Swamp Bestiary, ADR-067, ADR-069, draft numbers)
+### Primal Fury (Stronghold and Bestiary, ADR-067, ADR-069, draft numbers)
 
 | Skill | Id | Max | Basic | Advanced | Expert | Master | Status |
 |---|---|---|---|---|---|---|---|

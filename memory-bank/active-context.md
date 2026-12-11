@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-12-06.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-12-07.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,10 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The Bestiary (ADR-519, 2026-12-07): players read "Bestiary" (`BuiltInMapObjects.TownName`; the id stays `swamp-bestiary`), the docs
+  say it too; the Shaman and Witch Doctor (`swamp-bestiary.shaman`, `…witch-doctor`) are its tier-2 class-A line and the Jungle Horror
+  and Terror (`neutral.jungle-horror`, `…jungle-terror`) neutral; the Shaman's health 24 and fight values 153 / 177 by `sim worth`;
+  Mudjaw (Archery) and Murrok (Warcry) prefer the Shaman; portraits and the town scene's plot renamed; generator version 26.
 - The owner's preferred creatures (ADR-518, 2026-12-07): Haven's tier-4 lines swapped among Cyprian Vey, Osric Brand, Gerrit Hale and
   Elodie Marsh, the Dungeon's Shadow Mistress and Manticore among Vorn, Phyrra, Vhaeris and Lyrthas; Sesha and Valeska Rune swapped;
   thirteen campaign heroes prefer another line than the hero they copy (`heroes.csv` notes, `hero-roster.md`'s Copies column);

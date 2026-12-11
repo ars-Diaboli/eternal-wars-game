@@ -39,7 +39,7 @@ the Behemoth line; whether a non-dragon line stays Large (Behemoths, Hydras or n
 **CONT-4 More twists.** Which other systems should depart from HoMM3 ([departures.md](../docs/design/departures.md))?
 
 <a id="cont-5"></a>
-**CONT-5 Primal Fury names.** One name for both towns, or a Swamp name? "Warcry" for Stronghold and "Spiritual Totems" for Swamp Bestiary, or one?
+**CONT-5 Primal Fury names.** One name for both towns, or a Bestiary name? "Warcry" for Stronghold and "Spiritual Totems" for the Bestiary, or one?
 
 <a id="map-38"></a>
 **MAP-38 A garrison's flag and sight.** A town, mine, map dwelling or resource provider that changes hands reveals the ground around it to

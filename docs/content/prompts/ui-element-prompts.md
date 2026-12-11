@@ -49,7 +49,7 @@ neon glow, photo, 3D render, pixel art, another game's interface
 | `bg_town_inferno` | Inferno's town screen |
 | `bg_town_dungeon` | Dungeon's town screen |
 | `bg_town_stronghold` | Stronghold's town screen |
-| `bg_town_swamp-bestiary` | Swamp Bestiary's town screen |
+| `bg_town_swamp-bestiary` | Bestiary's town screen |
 
 Each town screen's background leaves the **lower two thirds calm**: the game places the buildings, the garrison and the panels over it.
 

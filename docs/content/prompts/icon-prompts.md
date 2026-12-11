@@ -139,7 +139,7 @@ disconnected parts
   proportions, real material texture, values doing the work that outlines do in cartoon icons; a subject's colours are named in its cell
   where they matter.
 - **Faction colours**: on the crests the faction groups own theirs: Dawn Covenant (Haven, Sylvan, Academy) gold, white, green, sky blue;
-  Ashen Court (Necropolis, Inferno, Dungeon) ash grey, ember red, violet, bone; Unbound (Stronghold, Swamp Bestiary) raw wood, leather,
+  Ashen Court (Necropolis, Inferno, Dungeon) ash grey, ember red, violet, bone; Unbound (Stronghold, Bestiary) raw wood, leather,
   bone, moss green; Firstborn (Conflux, Dragon Utopia) stone, crystal, old bronze.
 
 ## Action buttons
@@ -2364,7 +2364,7 @@ flame
 | 3 | bottom left, aluminium | `game/both/alu/charges/charge_dungeon.png` |
 | 4 | bottom right, aluminium | `game/both/alu/charges/charge_group_ashen-court.png` |
 
-#### CHG-5 · Stronghold, Swamp Bestiary
+#### CHG-5 · Stronghold, Bestiary
 
 **Prompt** · 1024 × 1024 · negative `NEG-PAIR`
 

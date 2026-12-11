@@ -6,7 +6,7 @@ pictures and the faction's corner of the UI. Where a prompt file or a model stil
 the prompt is fixed. Where a town has more than one painting, they are variations of the same place: the first is the reference, the
 others show the room the look allows.
 
-The paintings are in [art/towns/](art/towns/), saved as `key_<town>[-n].jpg` (about 1670 × 940; Stronghold's two, Swamp's second and
+The paintings are in [art/towns/](art/towns/), saved as `key_<town>[-n].jpg` (about 1670 × 940; Stronghold's two, the Bestiary's second and
 Dragon Utopia's 1774 × 887).
 
 ## What all the paintings share
@@ -34,7 +34,7 @@ The [faction groups](../design/factions.md) keep the colours already given to th
 |---|---|---|
 | Dawn Covenant | Haven, Sylvan, Academy | Daylight: sky blue, white and grey stone, green, gold trim; Sylvan's misty blue-teal with amber windows |
 | Ashen Court | Necropolis, Inferno, Dungeon | Near black and ash grey; each with one accent glow: Necropolis cyan, Inferno orange fire and red lava, Dungeon violet |
-| Unbound | Stronghold, Swamp Bestiary | Raw wood, hide, bone and dust under warm low sun; Swamp's dark pine green with cyan accents |
+| Unbound | Stronghold, Bestiary | Raw wood, hide, bone and dust under warm low sun; the Bestiary's dark pine green with cyan accents |
 | Firstborn | Conflux, Dragon Utopia | Ancient stone and old bronze; Conflux's crystals in the four elements' colours, Dragon Utopia's dark granite |
 
 ## The towns
@@ -158,10 +158,10 @@ The [faction groups](../design/factions.md) keep the colours already given to th
 - **Colours**: ochre, dust, raw wood, tan hide, bone, rusted iron, red-ochre banners.
 - **Avoid**: stone keeps, neat carpentry, motifs of real tribal cultures.
 
-### Swamp Bestiary
+### Bestiary
 
-![Swamp Bestiary, pine forest](art/towns/key_swamp-bestiary-1.jpg)
-![Swamp Bestiary, open marsh](art/towns/key_swamp-bestiary-2.jpg)
+![Bestiary, pine forest](art/towns/key_swamp-bestiary-1.jpg)
+![Bestiary, open marsh](art/towns/key_swamp-bestiary-2.jpg)
 
 - **Setting**: half-sunk ruins of an ancient stone city in a deep, dark pine forest, on mossy islands and narrow channels (1); an open
   marsh at sunset is the second take, which shows too much water to be the reference.
@@ -173,8 +173,8 @@ The [faction groups](../design/factions.md) keep the colours already given to th
   huts with plank walks; spawning pools of glowing eggs; a toppled statue head sunk in moss.
 - **Colours**: dark pine green, near-black green, pale algae-stained stone, wet wood, straw thatch, bone and pearly shell; cyan and warm
   gold as the accents.
-- **Creatures**: the shaman and the witch doctor are Swamp Bestiary creatures by lore, drawn in its style, though not hired
-  in the town (neutral in the game).
+- **Creatures**: the jungle horror and the jungle terror are Bestiary creatures by lore, drawn in its style, though not
+  hired in the town (neutral in the game).
 - **Avoid**: a wide lake or a long boardwalk filling the foreground, jungle temples of a real culture, tropical colours, toxic green.
 
 ### Conflux (not playable)

@@ -197,7 +197,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Grail: the Grail artifact, burying at game start, digging, obelisks (at most 25), the puzzle map (20×20 cells, 100 pieces by rings,
       a puzzle per player), Grail buildings (ADR-130), the AI, the editor's Grail tool, the template's obelisk counts (v9); map format v37
       (ADR-140, MAP-36)
-- [x] Unique buildings, the first set: Stables (Haven), Proving Ring (Stronghold), Shell Wall (Swamp Bestiary), Hall of Records
+- [x] Unique buildings, the first set: Stables (Haven), Proving Ring (Stronghold), Shell Wall (Bestiary), Hall of Records
       (Academy), Altar of Brimstone (Inferno), Elder Grove (Sylvan), Mana Spring (Dungeon); the siege bonuses (ADR-138)
 
 ### Roster (CONT-2)
@@ -258,7 +258,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       cartoons (ADR-248; done 2026-11-21, the icons since redrawn by ADR-312 and ADR-421)
 - [x] The puzzle map's pictures (the eight playable factions) and its frame, shown on the closed pieces (ADR-140, ADR-245)
 - [x] The art from the new prompt files that is in, with its views: the 36 spell icons, the creature portraits, the hero portraits but
-      Swamp Bestiary's, the town icons walled and as villages, the town skies (ADR-245)
+      Bestiary's, the town icons walled and as villages, the town skies (ADR-245)
 - [x] Road, river and environment prompts as one ready block a strip, a model or a material (ADR-426)
 - [x] The roads and rivers as textured strips along their links, the owner's seven strips and seven joints in (ADR-428)
 - [x] Scenery drawn as its models by ground family, the nearest family standing in; the owner's 24 rocks and 8 dead trees in (ADR-429)
@@ -266,7 +266,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       four of each terrain's own (ADR-441)
 - [ ] The ground clutter's models in the view: the five shared pieces in place of the placeholder shapes, each terrain's own pieces
       among its kinds in `GroundClutter.Look` (ADR-441's proposal, once the models are generated)
-- [ ] The rest of that art: Swamp Bestiary's 20 hero portraits, the bridges, the scenery but the rocks and dead trees, obstacles, debris and materials
+- [ ] The rest of that art: the Bestiary's 20 hero portraits, the bridges, the scenery but the rocks and dead trees, obstacles, debris and materials
       (ADR-245, ADR-426, ADR-428, ADR-429); then the views that use them, and views for the art already drawn: the creature
       backdrops and the screen backgrounds (hero, kingdom, tavern, marketplace, loading, victory, defeat, battle result)
 - [x] Melee direction in battle: the side to strike from by the pointer's place in the cell (8 sides), the stand cells highlighted (ADR-204)
@@ -292,7 +292,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       - [x] Task 8: the budget overlay (F3, `--budget`), the budget set from the greybox towns at 1440p, a layout's resources let go (ADR-308)
       - [ ] The budget measured with `game-town-budget` or F3 on the reference PC at 1440p and on the Deck (ADR-308)
 - [ ] Step 4: Haven and Inferno in full art, light, life, sound and music; Hall pictures; the Deck preset
-- [ ] Step 5: Sylvan, Academy, Necropolis, Dungeon, Stronghold and Swamp Bestiary in full art
+- [ ] Step 5: Sylvan, Academy, Necropolis, Dungeon, Stronghold and Bestiary in full art
 - [ ] Step 6: controller pass, UI scale, the goal building; the plan's target list ticked
 
 ### Adventure HUD redesign (ADR-309; [plan](../docs/papers/adventure-hud-plan.md#plan), HUD-1 and HUD-2 answered in ADR-317; closed)

@@ -8,7 +8,7 @@ using static EternalWars.Core.Tests.TestWorld;
 
 namespace EternalWars.Core.Tests.Battles;
 
-/// <summary>Leadership, Alertness and Primal Fury (Stronghold and Swamp Bestiary): Blood Rage, warcries, Interference (ADR-067, ADR-069).</summary>
+/// <summary>Leadership, Alertness and Primal Fury (Stronghold and Bestiary): Blood Rage, warcries, Interference (ADR-067, ADR-069).</summary>
 public class PrimalFuryAndLeadershipTests
 {
     // Leadership and Alertness -----------------------------------------------------------------------

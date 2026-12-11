@@ -12,7 +12,7 @@ bonuses; teams are set per game, and native terrain belongs to individual towns.
 |---|---|---|
 | 1 · Light / Dawn Covenant | **Haven** (humans), **Sylvan** (elves), **Academy** (mages) | yes |
 | 2 · Darkness / Ashen Court | **Necropolis** (undead), **Inferno** (daemons), **Dungeon** (underground dwellers / dark elves) | yes |
-| 3 · Wild / Unbound | **Stronghold** (orcs), **Swamp Bestiary** | yes |
+| 3 · Wild / Unbound | **Stronghold** (orcs), **Bestiary** | yes |
 | 4 · Primordial / Firstborn | **Conflux** (elementals), **Dragon Utopia** (all dragons but bone dragons, which are Necropolis') | **no**: campaign and neutral (guardians, dwellings) only |
 
 - Each playable town has 9 creature lines ([tech tree](towns-and-economy.md#creature-tech-tree)).

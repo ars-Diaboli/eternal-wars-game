@@ -17,6 +17,6 @@ Qadir's ice shard) stay. The game does not show them yet: the hero frames still 
 | icon_hero_stronghold.<hero id>.png | the twenty Stronghold heroes (the same five sheets) |
 | icon_hero_conflux.<hero id>.png | the eight Conflux campaign heroes (sheets Campaign 1–4, Campaign 5–8) |
 | icon_hero_dragon-utopia.<hero id>.png | the eight Dragon Utopia campaign heroes (sheets Dragons; Dragon, humans and dwarf) |
-| icon_hero_swamp-bestiary.<hero id>.png | the twenty Swamp Bestiary heroes (the five sheets; the lizardfolk from a second take) |
+| icon_hero_swamp-bestiary.<hero id>.png | the twenty Bestiary heroes (the five sheets; the lizardfolk from a second take) |
 
 Every hero has a portrait.

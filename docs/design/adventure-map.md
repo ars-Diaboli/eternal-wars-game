@@ -26,9 +26,9 @@ HoMM3 rules. No sea travel: water and rock are impassable on foot (ADR-051).
   | Rocky ground | 150 | Dragon Utopia |
   | Tundra, stone circles, coal mine | 150 | – |
   | Ice | 175 | Academy |
-  | Shallow water | 175 | Swamp Bestiary |
+  | Shallow water | 175 | Bestiary |
   | Snow | 200 | Academy |
-  | Swamp | 200 | Swamp Bestiary |
+  | Swamp | 200 | Bestiary |
   | Water (deep), rock (cliffs) | impassable | – |
 
   - **Native = the whole army**: the penalty is waived only if every creature belongs to one of the terrain's native towns; neutrals are
@@ -260,7 +260,7 @@ Rules: [shared object rules](#shared-object-rules).
 |---|---|
 | Sphinx | One riddle per hero (author's or `riddles.csv`, three answers). Right: a **Major artifact or 5000 experience** (even odds). Wrong: movement ends for the day and **−3 morale** next battle (MAP-27) |
 | Sanctuary | A hero on its entrance **cannot be attacked**, one hero at a time (MAP-28) |
-| Sacrificial Altar | Necropolis, Inferno, Dungeon heroes sacrifice creatures for **hit points × 2** experience (keeping one); Haven, Sylvan, Academy heroes artifacts for **2000 / 5000 / 10 000** by tier; Stronghold and Swamp Bestiary either; any number of times; a whole assembled relic is refused (MAP-29, ADR-121) |
+| Sacrificial Altar | Necropolis, Inferno, Dungeon heroes sacrifice creatures for **hit points × 2** experience (keeping one); Haven, Sylvan, Academy heroes artifacts for **2000 / 5000 / 10 000** by tier; Stronghold and Bestiary either; any number of times; a whole assembled relic is refused (MAP-29, ADR-121) |
 | Refugee Camp | Each week a random **tier 3–5 base creature** of the playable towns, one week's growth, normal price; not flaggable; unsold creatures leave (MAP-30) |
 | Den of Thieves | The **whole** [Thieves' Guild](towns-and-economy.md#thieves-guild) table on every visit |
 | Cartographer | Surface or underground: **3000 gold** reveals that level, once per player (MAP-31) |

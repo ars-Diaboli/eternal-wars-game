@@ -9,7 +9,7 @@ namespace EternalWars.Core.Domain.Towns;
 /// <summary>
 /// Who a tavern offers (ADR-060). The six main towns sit on the ring of towns (docs/content/lore.md); a hero's <b>rank</b> for a town is
 /// 0 native, 1 adjacent (the two ring neighbours), 2 not opposing (everything else) or 3 opposing (the town across the
-/// ring). Stronghold and Swamp Bestiary have no ring: 0 native, 1 warriors of other towns, 2 everyone else. A basic tavern
+/// ring). Stronghold and Bestiary have no ring: 0 native, 1 warriors of other towns, 2 everyone else. A basic tavern
 /// offers two heroes, an upgraded one four, each slot asking for a rank; a rank with nobody left falls through to the
 /// next ranks (and, last, back to the earlier ones). Heroes on the map are never offered; the order inside a rank is a
 /// shuffle that is new every week and different for every player and town faction (ADR-070). A player's heroes that retreated or
@@ -52,7 +52,7 @@ public static class TavernRules
     /// <summary>The town across the ring, or null for towns without one.</summary>
     public static TownTypeId? Opposing(TownTypeId town) => Ring.ToList().IndexOf(town) is var i and >= 0 ? Ring[(i + 3) % 6] : (TownTypeId?)null;
 
-    /// <summary>Whether the town offers by the ring (the six main towns) or by warriors (Stronghold, Swamp Bestiary and any other).</summary>
+    /// <summary>Whether the town offers by the ring (the six main towns) or by warriors (Stronghold, Bestiary and any other).</summary>
     public static bool UsesRing(TownTypeId town) => Ring.Contains(town);
 
     /// <summary>How many ranks a town's pool has: 4 on the ring, 3 otherwise.</summary>

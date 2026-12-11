@@ -12,7 +12,7 @@ using static EternalWars.Core.Tests.TestWorld;
 
 namespace EternalWars.Core.Tests.Domain;
 
-/// <summary>The per-town building rows (ADR-112): growth buildings, the war lodge of Stronghold and Swamp Bestiary, level-0 rows.</summary>
+/// <summary>The per-town building rows (ADR-112): growth buildings, the war lodge of Stronghold and Bestiary, level-0 rows.</summary>
 public class TownBuildingTests
 {
     /// <summary>A town at (0, 0) has its entrance at (3, 6); hero A stands on it.</summary>

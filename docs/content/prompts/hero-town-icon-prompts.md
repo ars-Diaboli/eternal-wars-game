@@ -1510,9 +1510,9 @@ brow, a single curled horn and clever small green eyes, reddish-brown skin, a ba
 | C3 | `icon_hero_stronghold.snikket` |
 | C4 | `icon_hero_stronghold.uthgar` |
 
-## Swamp Bestiary
+## Bestiary
 
-### Swamp Bestiary · Warriors 1–4
+### Bestiary · Warriors 1–4
 
 **Prompt** · 1024 × 1024 · negative `NEG-HERO`
 
@@ -1528,7 +1528,7 @@ mouth, age and skin tone, never one face with another hairstyle; every hero dres
 the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no books,
 staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks,
 embers, motes, insects or birds in the air, no glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI
-render, no pixel art. Swamp Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
+render, no pixel art. Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
 masculine like a big old male monitor lizard, tegu or iguana: a thick muscular neck, heavy jowls, a hard brow ridge, rough knobbly
 scales, small hard eyes and a flat unsmiling mouth, never slender, sleek, pretty or wide-eyed; a lizard and never a dragon: no dragon
 horns, no wings, no dragon frills; each with its own head shape, scale pattern and colours, spines, scutes or crest; and the marsh-born
@@ -1555,7 +1555,7 @@ black-and-crimson scales crossed with scars, mantis claws hung as trophies at th
 | W3 | `icon_hero_swamp-bestiary.mudjaw` |
 | W4 | `icon_hero_swamp-bestiary.vessk` |
 
-### Swamp Bestiary · Warriors 5–8
+### Bestiary · Warriors 5–8
 
 **Prompt** · 1024 × 1024 · negative `NEG-HERO`
 
@@ -1571,7 +1571,7 @@ mouth, age and skin tone, never one face with another hairstyle; every hero dres
 the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no books,
 staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks,
 embers, motes, insects or birds in the air, no glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI
-render, no pixel art. Swamp Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
+render, no pixel art. Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
 masculine like a big old male monitor lizard, tegu or iguana: a thick muscular neck, heavy jowls, a hard brow ridge, rough knobbly
 scales, small hard eyes and a flat unsmiling mouth, never slender, sleek, pretty or wide-eyed; a lizard and never a dragon: no dragon
 horns, no wings, no dragon frills; each with its own head shape, scale pattern and colours, spines, scutes or crest; and the marsh-born
@@ -1597,7 +1597,7 @@ blue-grey scales, a cloak of wyvern wing leather
 | W7 | `icon_hero_swamp-bestiary.tharg` |
 | W8 | `icon_hero_swamp-bestiary.oszrak` |
 
-### Swamp Bestiary · Mages 1–4
+### Bestiary · Mages 1–4
 
 **Prompt** · 1024 × 1024 · negative `NEG-HERO`
 
@@ -1613,7 +1613,7 @@ mouth, age and skin tone, never one face with another hairstyle; every hero dres
 the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no books,
 staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks,
 embers, motes, insects or birds in the air, no glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI
-render, no pixel art. Swamp Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
+render, no pixel art. Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
 masculine like a big old male monitor lizard, tegu or iguana: a thick muscular neck, heavy jowls, a hard brow ridge, rough knobbly
 scales, small hard eyes and a flat unsmiling mouth, never slender, sleek, pretty or wide-eyed; a lizard and never a dragon: no dragon
 horns, no wings, no dragon frills; each with its own head shape, scale pattern and colours, spines, scutes or crest; and the marsh-born
@@ -1640,7 +1640,7 @@ rough pale green scales with dark mottling, a mantle stitched from dull brown ma
 | M3 | `icon_hero_swamp-bestiary.murrok` |
 | M4 | `icon_hero_swamp-bestiary.zhessk` |
 
-### Swamp Bestiary · Mages 5–8
+### Bestiary · Mages 5–8
 
 **Prompt** · 1024 × 1024 · negative `NEG-HERO`
 
@@ -1656,7 +1656,7 @@ mouth, age and skin tone, never one face with another hairstyle; every hero dres
 the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no books,
 staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks,
 embers, motes, insects or birds in the air, no glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI
-render, no pixel art. Swamp Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
+render, no pixel art. Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
 masculine like a big old male monitor lizard, tegu or iguana: a thick muscular neck, heavy jowls, a hard brow ridge, rough knobbly
 scales, small hard eyes and a flat unsmiling mouth, never slender, sleek, pretty or wide-eyed; a lizard and never a dragon: no dragon
 horns, no wings, no dragon frills; each with its own head shape, scale pattern and colours, spines, scutes or crest; and the marsh-born
@@ -1682,7 +1682,7 @@ headdress
 | M7 | `icon_hero_swamp-bestiary.venna` |
 | M8 | `icon_hero_swamp-bestiary.szask` |
 
-### Swamp Bestiary · Campaign 1–4
+### Bestiary · Campaign 1–4
 
 **Prompt** · 1024 × 1024 · negative `NEG-HERO`
 
@@ -1698,7 +1698,7 @@ mouth, age and skin tone, never one face with another hairstyle; every hero dres
 the cell names it. Women wear their hair medium to long, never cropped or shaved. No hands and nothing held or carried: no books,
 staves, wands, vials, lanterns, torches, censers or weapons. Nothing floats beside the head and no spell effects: no fireballs, sparks,
 embers, motes, insects or birds in the air, no glowing orbs, no smoke or vapour drifting past. Not a photograph, not a plastic CGI
-render, no pixel art. Swamp Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
+render, no pixel art. Bestiary heroes: lizardfolk warlords and shamans of the drowned lowlands, every lizardfolk male and plainly
 masculine like a big old male monitor lizard, tegu or iguana: a thick muscular neck, heavy jowls, a hard brow ridge, rough knobbly
 scales, small hard eyes and a flat unsmiling mouth, never slender, sleek, pretty or wide-eyed; a lizard and never a dragon: no dragon
 horns, no wings, no dragon frills; each with its own head shape, scale pattern and colours, spines, scutes or crest; and the marsh-born

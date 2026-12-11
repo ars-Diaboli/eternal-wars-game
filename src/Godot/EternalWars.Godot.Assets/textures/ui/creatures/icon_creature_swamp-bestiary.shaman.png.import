@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dhe0urijpxg08"
-path="res://.godot/imported/icon_creature_neutral.witch-doctor.png-7291541994ac3e81ce74e90d96f40602.ctex"
+uid="uid://b3nim1lufvycy"
+path="res://.godot/imported/icon_creature_swamp-bestiary.shaman.png-3b225791d47da0f9cbbbf5c57149a4d0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://shared/textures/ui/creatures/icon_creature_neutral.witch-doctor.png"
-dest_files=["res://.godot/imported/icon_creature_neutral.witch-doctor.png-7291541994ac3e81ce74e90d96f40602.ctex"]
+source_file="res://shared/textures/ui/creatures/icon_creature_swamp-bestiary.shaman.png"
+dest_files=["res://.godot/imported/icon_creature_swamp-bestiary.shaman.png-3b225791d47da0f9cbbbf5c57149a4d0.ctex"]
 
 [params]
 

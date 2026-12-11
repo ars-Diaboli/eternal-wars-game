@@ -71,7 +71,7 @@ One file a faction: its sheets' prompts, which cell is which file, and its backd
 | [Inferno](creature-icons/inferno.md) |
 | [Dungeon](creature-icons/dungeon.md) |
 | [Stronghold](creature-icons/stronghold.md) |
-| [Swamp Bestiary](creature-icons/swamp-bestiary.md) |
+| [Bestiary](creature-icons/swamp-bestiary.md) |
 | [Conflux](creature-icons/conflux.md) |
 | [Dragon Utopia](creature-icons/dragon-utopia.md) |
 | [Neutral](creature-icons/neutral.md) |
@@ -82,7 +82,7 @@ One painted backdrop a faction, generated alone from the ready prompt under **Ba
 `creature_backdrop_<town>.png` (opaque, the game scales it). A creature keeps its own faction's backdrop wherever it is hired; neutral
 creatures use `neutral`, except those that belong to a town by lore, which are drawn in its style and use its backdrop: the Academy's
 thane, thunder thane, efreet and golden golem, the Necropolis' specter, banshee, mummy and lich dragon, the Sylvan timber and dire
-wolves, the Inferno gogs and breeders, and the Swamp Bestiary shaman and witch doctor. Hero portraits use the same backdrops
+wolves, the Inferno gogs and breeders, and the Bestiary jungle horror and jungle terror. Hero portraits use the same backdrops
 ([hero-town-icon-prompts.md](hero-town-icon-prompts.md)).
 
 ## After generating

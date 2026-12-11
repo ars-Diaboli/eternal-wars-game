@@ -161,7 +161,7 @@ drums on a platform under a red banner, a dirt fighting ring of stakes, a forge 
 cyclops carrying a boulder, a roc on a tall nest tower, carts ready to move, red-ochre painted hides, dust in the low warm sun.
 ```
 
-### Swamp Bestiary
+### Bestiary
 
 **Prompt** · 1254 × 1254 · saved as `puzzle_swamp-bestiary.png` · negative [`NEG-PUZZLE`](#negative-prompt)
 
@@ -172,7 +172,7 @@ cyclops carrying a boulder, a roc on a tall nest tower, carts ready to move, red
 Square hand-painted dark-fantasy picture, a rich detailed painting in the manner of an old illuminated map or a painted tapestry, warm
 aged colours, soft painted light, visible brush texture. The whole square is filled edge to edge with detail evenly spread across it,
 every part of the picture interesting on its own, the most important figure exactly in the centre. No text, no letters, no frame, no
-border, no compass, no grid. Swamp Bestiary: a coiled three-headed serpent rising from black water at the centre, around it
+border, no compass, no grid. Bestiary: a coiled three-headed serpent rising from black water at the centre, around it
 half-sunken ruins of an ancient stone city in a deep dark pine forest, a towering totem of coiled serpents and toad-like beasts, a
 rampart of giant spiral shells and tusks, reed-thatched stilt huts on mossy islands, spawning pools of eggs glowing cyan, lizardfolk
 with spears, a basilisk on a mossy stone, a wyvern on a broken tower's nest, a toppled statue head in the ferns, dark green shadow and

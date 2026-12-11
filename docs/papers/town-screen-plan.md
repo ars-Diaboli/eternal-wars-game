@@ -337,7 +337,7 @@ a second Escape leaves the town.
   blacksmith.
 - **Research** (TOWN-17 g, a candidate): swap a guild spell for another spell of that level and school, for gold and the school's
   resource, once a day.
-- **War lodge** (Stronghold, Swamp Bestiary): the same window, showing the warcries by level.
+- **War lodge** (Stronghold, Bestiary): the same window, showing the warcries by level.
 
 ### Tavern
 
@@ -701,7 +701,7 @@ Core first (tasks 1–7), then the screen (8–16). Each TOWN-17 rule gets its o
 #### Step 5: The other six factions
 
 One task per faction, each tasks 3–5 of step 4 plus its theme, ambience and Hall pictures, measured against the budget: Sylvan,
-Academy, Necropolis, Dungeon, Stronghold, Swamp Bestiary.
+Academy, Necropolis, Dungeon, Stronghold, Bestiary.
 
 #### Step 6: Polish
 
