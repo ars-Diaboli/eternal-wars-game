@@ -33,6 +33,9 @@ public enum BudgetTarget
 /// <summary>One line of the overlay: a number, its limit and the share of it used.</summary>
 public sealed record BudgetLine(string Label, string Value, string Limit, double Share)
 {
+    /// <summary>A count (triangles, draw calls, memory) and not a time: a run that measures a scene fails over it (ADR-521).</summary>
+    public bool IsCount { get; init; }
+
     /// <summary>Over the budget.</summary>
     public bool Over => Share > 1;
 }
@@ -71,11 +74,11 @@ public static class TownSceneBudget
         var frame = FrameMilliseconds(target);
         List<BudgetLine> lines =
         [
-            new("Triangles", Count(sample.Triangles), Count(Triangles), (double)sample.Triangles / Triangles),
+            new("Triangles", Count(sample.Triangles), Count(Triangles), (double)sample.Triangles / Triangles) { IsCount = true },
             new(
                 "Draw calls", sample.ShadowDrawCalls is { } shadows ? $"{Count(sample.DrawCalls)} ({Count(shadows)} shadows)" : Count(sample.DrawCalls),
-                Count(DrawCalls), (double)sample.DrawCalls / DrawCalls),
-            new("Video memory", Megabytes(sample.VideoMemoryBytes), Megabytes(VideoMemoryBytes), (double)sample.VideoMemoryBytes / VideoMemoryBytes),
+                Count(DrawCalls), (double)sample.DrawCalls / DrawCalls) { IsCount = true },
+            new("Video memory", Megabytes(sample.VideoMemoryBytes), Megabytes(VideoMemoryBytes), (double)sample.VideoMemoryBytes / VideoMemoryBytes) { IsCount = true },
             new(
                 "Frame time",
                 $"{Milliseconds(sample.FrameMilliseconds)} (CPU {Milliseconds(sample.CpuMilliseconds)}, GPU {Milliseconds(sample.GpuMilliseconds)})",

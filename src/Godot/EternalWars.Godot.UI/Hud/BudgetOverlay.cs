@@ -27,6 +27,8 @@ public partial class BudgetOverlay : CanvasLayer
     private double _gpu;
     private int _frames;
     private bool _warmingUp;
+    private string? _reportedOver;
+
     private Rid _viewport;
 
     public BudgetOverlay()
@@ -162,7 +164,18 @@ public partial class BudgetOverlay : CanvasLayer
 
         if (LogNumbers)
         {
-            GD.Print($"Budget [{Showing?.Invoke() ?? "-"}]: {TownSceneBudget.Describe(Last, Target)}");
+            var showing = Showing?.Invoke();
+            GD.Print($"Budget [{showing ?? "-"}]: {TownSceneBudget.Describe(Last, Target)}");
+
+            // A scene (the map, a battle, a town) over a count of the budget fails the run that measures it (a smoke with --budget, ADR-521),
+            // once a scene: the counts do not depend on the machine's speed. The times are this machine's (and a movie's are not real),
+            // so they only show.
+            var scene = showing ?? "map";
+            if (scene != _reportedOver && lines.FirstOrDefault(l => l.IsCount && l.Over) is { } over)
+            {
+                _reportedOver = scene;
+                GD.PushError($"The scene [{scene}] is over its budget: {over.Label.ToLowerInvariant()} {over.Value} of {over.Limit}.");
+            }
         }
 
         (_cpu, _gpu, _frames) = (0, 0, 0);

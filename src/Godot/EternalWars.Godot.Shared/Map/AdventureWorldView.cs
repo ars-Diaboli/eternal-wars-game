@@ -104,6 +104,9 @@ public partial class AdventureWorldView : Node3D
     public (int Redrawn, int Kept) LastObjectRebuild =>
         (_objects.Sum(o => o.LastRebuild.Redrawn), _objects.Sum(o => o.LastRebuild.Kept));
 
+    /// <summary>How many batches the levels' object views draw with, summed (for the timing reports, ADR-521).</summary>
+    public int ObjectBatches => _objects.Sum(o => o.BatchCount);
+
     /// <summary>Highlights one hero (or none).</summary>
     public void Select(HeroId? hero)
     {

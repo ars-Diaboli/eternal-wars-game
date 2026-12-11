@@ -58,14 +58,15 @@ missing or bad value, an option given twice or a missing argument is `error: ...
 | `game ... --weight Name=value` | overrides one `AiWeights` number for the adventure AI (repeatable; only `game`, `maps`, `selftest`); an unknown name, a bad value or a negative one is an error listing the names |
 | `game ... --fog refog` | plays with shroud and refog instead of permanent reveal (the AI then sees only what is in sight) |
 | `game ... --length L` | a tournament map lasts L days (its default, 14, otherwise; an error on any other map), and `--days` defaults to past its battle; every run that reaches the battle prints the champions' levels and army values, and the runs together the least, median and most |
-| `game ... --profile` | also the time of each AI turn, its path searches and cost maps (count, routes found, tiles expanded, time; `PathFinder.Counters`), its battle estimates (asked, played, time; `BattleEstimateCounters`), its target lists, memory refreshes and caravan searches (`WorkCounters`) and battles, per player, per week and for the slowest turns. Counts are the same on every run of a seed, times vary by about 10 %. Run a Release build (`-c Release`) for timings; the latest baseline is in `docs/papers/code-health-plan-2026-11-29.md` (Baseline) |
+| `game ... --profile` | also the time of each AI turn, its path searches and cost maps (count, routes found, tiles expanded, time; `PathFinder.Counters`), its battle estimates (asked, played, time; `BattleEstimateCounters`), its target lists, memory refreshes, caravan searches, explorations and their tiles, threat lists, enemy reaches and town rounds (`WorkCounters`, with the time spent exploring, on enemy reaches and in the towns) and battles, per player, per week and for the slowest turns. Counts are the same on every run of a seed, times vary by about 10 %; `WorkCountPinTests` pins the counts of two short games ([below](#guardrails)). Run a Release build (`-c Release`) for timings; the latest baseline is in `docs/papers/code-health-plan-2026-12-11.md` (Phase 0) |
+| `game ... --max-ms-per-turn N` | exit 1 when a game's computer turns took longer than N ms on average (CI's wide speed limit) |
 | `game ... --targets <file>` | writes every target list the adventure AI makes (first run only), as it makes it (`AiTargetTrace`): a heading per list (day, player, hero, tile, movement, army power), then each target's tile, object kind and id (or hero), exact value, opponent, attack, defence, loss, siege and whether it waits for later; two builds that choose alike write the same file |
 | `maps [--template t] [--maps N] [--days N] [--seed S]` | per template and size: generates without problems, deterministically, every start town reachable, no validator errors, N days of AI play with no refused command, replays to the same state. CI runs `maps --maps 6 --days 14`; a failure names the repro (`maps --template <t> --seed <s> --maps 1`) |
 | `fairness [--template t] [--seeds 20] [--size N] [--verbose]` | per start: mine distance, treasure value, guard power, fairness problems (ADR-117); with `--verbose` also the map analysis's numbers and warnings (ADR-263) |
 | `balance [--template duel] [--size N] [--seeds 1] [--seed S] [--days 120] [--factions a,b,...] [--mirrors] [--jobs N] [--csv f]` | AI-vs-AI balance (ADR-495): every ordered faction pairing from both seats on each seed's generated map (the template's smallest size by default), played to the end or the day limit, side by side; per faction wins, losses, undecided games (and who was ahead), the win share with its 95 % interval ("strong" / "weak" when it leaves out 50 %), the mean winning day; the first seat's share, a pairing table, the games' lengths; `--csv` a row per game; exit 1 when a game stopped with an error. Deterministic by seed whatever `--jobs` |
 | `density <template\|all> [--size N] [--seeds 20] [--seed S] [--markdown]` | how full the maps are (`MapDensity`), per zone and for the whole map, as means over the seeds: fillable ground, its share under scenery, scenery pieces, objects, obelisks and guards (per 100 tiles too), the mean walk to an object; the template's middle size by default, maps made as Generate many makes them; `--markdown` prints Markdown tables |
 | `layout <template> [--size N] [--seed S] [--rects] [--terrain] [--seeds N]` | zone layout as text; `--terrain` the generated map; `--seeds N` batch-checks N seeds with timing |
-| `generate <template> --out <file>` / `export towns\|demo\|ember --out <file>` | write a generated / built-in map |
+| `generate <template> --out <file> [--profile] [--max-seconds N]` / `export towns\|demo\|ember --out <file>` | write a generated / built-in map; `--profile` prints each attempt's time by stage (`GenerationProfile`: layout, terrain, connections, settlements, roads, rivers, free paths, treasure, obelisks, signs, path joins, obstacles, water, relief, fairness), `--max-seconds` exits 1 when generating took longer |
 | `towns [--runs N] [--upgraded]`, `lines [...]`, `creatures [--write f.csv]` | town-army round robin; creature lines vs their tier; weekly power table |
 | `worth [--tiers 1,2,3,4] [--seeds 32] [--yardstick id,...]` | each playable creature line's worth as ADR-507 measures it ([below](#creature-worth)) |
 
@@ -74,8 +75,8 @@ Debug env vars: `EW_SIM_EXPLAIN=10,25` (on those days, each hero's best targets 
 `AdventureAi.Explain`), `EW_SIM_GUARDS=1` (every monster stack, explored or not), `EW_SIM_TRACE=1` (battles, defeated heroes, adventure spells cast, and after each turn where every hero stands with its army power and mana).
 
 ## Godot smoke tests
-`./tools/smoke-godot.ps1 -Godot <Godot .NET console exe> [-Only 'game-*'] [-Jobs 8] [-NoBuild] [-Png] [-Seed <n>] [-Sound]` runs the scenarios listed in
-the script under Movie Maker and saves frames to `.shots/<scenario>/`. **A pass only means no errors: look at the frames.**
+`./tools/smoke-godot.ps1 -Godot <Godot .NET console exe> [-Only 'game-*,editor-minimap'] [-Jobs 8] [-NoBuild] [-Png] [-Seed <n>] [-Sound]` runs the scenarios listed in
+the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` takes one wildcard or several separated by commas). **A pass only means no errors: look at the frames.**
 - The scenarios run silent (Godot's `--audio-driver Dummy`), as do `perf-editor.ps1`, `perf-game.ps1` and the release script's launch
   check; `-Sound` on the three scripts plays the apps' sound, for checking audio.
 - Frames are `frame00000000.jpg`, … (zero-based), cut out of the scenario's `frame.avi` (Motion JPEG). `-Png` writes lossless
@@ -113,25 +114,39 @@ stroke of real mouse events that crosses new ground every frame, waits for the P
 `.perf/run<N>/report.txt`. The budgets: open within 3 s (from the command to the first frame that shows the map), paint at a mean of
 60 fps, and no frame over 50 ms while the map is validated (nor the validation's copy on the main thread). A missed budget or an error
 in the log fails the script, as does a map that did not open or a run past the timeout (300 s). The report's first line names what the
-map holds: its objects, the scenery among them and the ground clutter pieces with the time building them took. The numbers are this
-computer's: compare runs on one machine.
+map holds: its objects, the scenery among them and the ground clutter pieces with the time building them took. The times are this
+computer's: compare runs on one machine. The report also has the renderer's load (`RenderLoad`, ADR-521) on the last idle frame and at
+the end: draw calls, primitives, video memory, nodes alive (and outside the tree) and the batches the map's objects are drawn with.
+These are counts: they do not depend on how fast the machine is (the draw calls and primitives are the same on every run; the video
+memory moves by a few per cent). The idle frame and the frame after the stroke have a budget (`EditorTimings.FrameBudget`: a tenth
+over what the benchmark map costs today; lower it when a change makes the frame cheaper, never raise it without an ADR).
 
 ## Game timing
-`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Sound]`
+`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Settings <file>] [-GameArguments ...] [-Sound]`
 times the game on a large map played hot-seat (ADR-472), on the same generated maps as `perf-editor.ps1` (`.perf/`). It runs the game in a
 real window with vsync off and `--map=<file> --perf=<report>`: `PerfComposer` starts the map with every colour played by a person here, and
 `GamePerfProbe` times the start (to the first frame that shows the map), idle frames, a slow pan of the camera round the map, then eight
 turns ended one after another: each switch from End turn to the end of the frame that shows the next person's map, and the frames after it.
 `GameTimings` goes to `.perf/game-run<N>/report.txt`, with how many objects the switches kept and drew again (the map view's
-`LastRebuild`); `godot.log` has a line a switch with the part spent in End turn and its events. The budgets: start within 7 s, idle and
-panning frames at a mean of 60 fps, no switch over 500 ms. `-Map tools/smoke/quests.ewmap.json` times a map whose two people know the same
-objects, so the switches keep them. The numbers are this computer's: compare runs on one machine.
+`LastRebuild`); `godot.log` (and the script's output) has a line a switch with the part spent in End turn and its events, and under it
+what the views' handlers took of it, the eight dearest by view class and what each heard (`HandlerTimes`, ADR-521): a slow switch names
+its handlers. The budgets: start within 7 s, idle and panning frames at a mean of 60 fps, no switch over 500 ms. The report also has the
+renderer's load (`RenderLoad`) on the last idle frame, the dearest frame of the pan and at the end. The idle frame and the pan's are
+held to `GameTimings.FrameBudget` (counts, a tenth over what the benchmark map costs today); the end's is not (after eight switches
+the frame draws every person's view of the objects, which Phase 2 of the code health plan removes), but the run fails when more than
+1,500 more nodes are alive after the switches than before, or any more outside the tree. `-Map tools/smoke/quests.ewmap.json` times a map whose two people know the same objects, so the
+switches keep them. `-Settings <file>` starts every run from that settings file (`{"interface":{"atmosphere":false}}` to time the map
+without its mood), `-GameArguments '--pipelines'` passes the game more arguments (the pipelines each frame compiled are printed with
+the switches). The times are this computer's and vary with its state (a laptop's switches by several times from run to run): compare
+runs made one after another on one machine, and trust the counts and the handlers' shares before the milliseconds.
 
 ## Town scene budget
 F3 in the game shows the rendering budget overlay (ADR-308) on every screen: the frame's triangles, draw calls (the shadow passes'
 share beside them), the game's video memory and the frame time (CPU and GPU), each against the town scene's budget (`TownSceneBudget`:
 1.5 M triangles, 2,000 draw calls with the depth pass and the shadow cascades counted, 1 GB, 60 fps, or 40 on a Steam Deck), and the town
-scene's opening time (a second). `--budget` starts with it shown and logs a `Budget [<town type>]: …` line every ten frames;
+scene's opening time (a second). `--budget` starts with it shown and logs a `Budget [<town type>]: …` line every ten frames, and an
+error the first time a scene (the map, a battle, a town) is over the triangles, the draw calls or the video memory, which fails a smoke
+scenario (ADR-521);
 `--budget=2560x1440` also renders the 3D that wide whatever the window. `./tools/smoke-godot.ps1 -Only game-town-budget` goes round the
 eight fully built greybox towns twice that way: read the numbers in its `godot.log`. `game-map-budget` does the same for the adventure map with its HUD (Ember
 March at 2560×1440), `game-battle-budget` for a siege battle (`Budget [battle]`); Godot's draw call count is the 3D scene's, the 2D HUD's canvas is not in it. The times are the machine's own.
@@ -147,7 +162,38 @@ deletes the earlier releases there, so only the latest is left (`-KeepOld` keeps
 of the editor's exact version must be installed (`%APPDATA%\Godot\export_templates\<version>.stable.mono\`); `-InstallTemplates`
 downloads them (about 1.2 GB). In Claude Code the `release-build` skill runs it.
 
-CI (`.github/workflows/ci.yml`) runs build + test + `sim selftest`, and a parallel `generated-maps` job; no Godot.
+CI (`.github/workflows/ci.yml`) runs build + test + `sim selftest`, two wide speed limits (a computer turn on `ffa-8` at 144 under
+250 ms, the 256 × 256 map generated within 60 s; ADR-521), and a parallel `generated-maps` job; no Godot.
+
+## Guardrails
+What keeps the written rules true without a reviewer (ADR-469, ADR-521; the structure's are in
+[architecture.md](architecture.md#guardrails-against-regrowth-adr-469-adr-521)):
+- **The guard**: `sh tools/guard.sh` builds the tests and runs the ones that check a written rule, marked
+  `[Trait("Category", "Guard")]` (`ArchitectureTests`, `RulesPurityTests`, `SizeRatchetTests`, `AtomicFileTests`, `ThemeTokenTests`,
+  `IconPlacesTests`, `LocalisationTests`): about a minute. Give a new test of a written rule the trait. In Claude Code
+  `.claude/settings.json` runs the guard after every edit of a source or build file made with the Edit or Write tool (a file changed
+  from a shell is checked by the next such edit, or by hand), in the background, one run at a time, on the tree the file is in (an
+  agent's worktree is its own). A broken rule or build comes back to the agent a little later, as a message of its own; so does a
+  run that could not check because another build held the files for a minute. Only those tests:
+  `dotnet <tests dll> -trait "Category=Guard"`.
+- **Banned APIs in the core** (RS0030, an error): `BannedSymbols.Core.txt` for every core project (the console, files written in
+  place), `BannedSymbols.Rules.txt` for Core.Domain and Core.Generation (`System.Random` and the system's random numbers, the clocks
+  with `Stopwatch`, new GUIDs). A line is `<symbol id>;<what to use instead>`. The rules time their own work for a profile through
+  `WorkClock`, the one place the clock is read. An exception is a `#pragma warning disable RS0030` with its reason beside it, in a
+  file listed in `SizeRatchetTests.BannedApiExceptions` (two today: `WorkClock`, `DemoScenario`).
+- **The size ratchet** (`SizeRatchetTests`): a file under `src/` holds at most 800 lines and a partial class 1,500 over its files; the
+  ones above are listed in the test with the size they may not pass; one that shrinks by more than 25 lines has its allowance
+  lowered, and one under the limit leaves the list (the test says which). The same class pins the complexity ratchet's ways round:
+  the count of suppressions, no `CA1502` outside the `ComplexitySuppressions.cs` files, the threshold in `CodeMetricsConfig.txt`.
+- **Pinned work** (`WorkCountPinTests`, `Tools/WorkCounts.*.txt`): every work counter and the state's digest of two short computer
+  games (a duel of four weeks, in which the two meet, and four players for two). A change that makes the AI search more, or play differently, fails with the old and new numbers. When the change is meant
+  (a rule, a creature's numbers, an AI weight), rewrite the files with `EW_UPDATE_PINNED=1 dotnet test …` and read the difference
+  before committing it. The variable is refused where `CI` is set, so a build server never rewrites a pin; an agent's shell sets
+  `CI` too, and there `CI= EW_UPDATE_PINNED=1 …` is the deliberate way.
+- **Budgets** in the timing probes and the budget overlay (above): counts that fail a run.
+- **The reviewer**: the Claude Code agent `invariant-reviewer` (`.claude/agents/`) reads a finished change against the written rules,
+  runs the guard and the area's tests, and reports what breaks a rule, what weakens a guardrail and what no test enforces. Run it on a
+  change of any size before committing it.
 
 ## Conventions
 - Rules from `CLAUDE.md` apply (Tier 1 if it compiles without `using Godot;`, `partial` nodes, `Bind(...)`,

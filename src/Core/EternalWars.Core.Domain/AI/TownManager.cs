@@ -27,6 +27,19 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
     /// <summary>Runs every own town once, by id: governors first, then each town's building, hiring and buying; then spare troops to empty towns.</summary>
     public void ManageTowns(PlayerId player)
     {
+        var started = WorkClock.Now();
+        try
+        {
+            RunTowns(player);
+        }
+        finally
+        {
+            WorkCounters.TownRound(started);
+        }
+    }
+
+    private void RunTowns(PlayerId player)
+    {
         AppointGovernors(player);
         foreach (var town in _state.ObjectsById<Town>().Where(t => t.Owner == player).ToList())
         {

@@ -12,6 +12,7 @@ namespace EternalWars.Core.Tests.Domain;
 /// The localisation pipeline (ADR-496): the text tables and their checks, the plural rules, the fallbacks, the pseudo-language, and that every
 /// key the code names is in the English table. The tests read the catalog directly; none sets <see cref="Texts.Language"/>.
 /// </summary>
+[Trait("Category", "Guard")]
 public sealed partial class LocalisationTests
 {
     private static TextTable English => TextCatalog.BuiltIn.Table(TextCatalog.English);

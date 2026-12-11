@@ -39,7 +39,7 @@ Core.Events depends on nothing; apps never reference each other. Enforced by `Di
 `src/Core` project uses `Godot.NET.Sdk` or references `GodotSharp` or a `*Godot*` project) and by `ArchitectureTests` (every project's
 references against this table); `Directory.Build.props` builds core with `TreatWarningsAsErrors`.
 
-### Guardrails against regrowth (ADR-469)
+### Guardrails against regrowth (ADR-469, ADR-521)
 - **Complexity**: every project under `src/` runs CA1502 as an error with the threshold in `CodeMetricsConfig.txt` (30, ADR-472), through
   `complexity.globalconfig`. A method above it is split; the ones that stay are suppressed by name, with why, in the project's
   `ComplexitySuppressions.cs`: `GameStateDigest.Describe` for good, and the 14 that were above 30 when the threshold came down from 40,
@@ -49,6 +49,18 @@ references against this table); `Directory.Build.props` builds core with `TreatW
   its object class or in a table registered by kind.
 - **Refresh on a hero's step**: a view refreshes on `HeroMoved` through a `RefreshScheduler` (`.On<HeroMoved>`, once at the end of the
   frame), never by calling a `Refresh…` or `Rebuild…` method from its handler (`ArchitectureTests`).
+- **Size**: a file under `src/` holds at most 800 lines and a partial class 1,500 over its files (`SizeRatchetTests`). The ones above are
+  listed in the test, each with the size it may not pass; one that shrinks has its allowance lowered, one under the limit leaves the
+  list. The count of complexity suppressions is pinned there too and only goes down, with the threshold, and CA1502 is named nowhere
+  but in the suppression files.
+- **Banned APIs**: the core's build refuses (RS0030) the console and files written in place in every core project, and `System.Random`,
+  the system's random numbers, the clocks (`Stopwatch` too) and new GUIDs in Core.Domain and Core.Generation
+  (`BannedSymbols.Core.txt`, `BannedSymbols.Rules.txt`), so the rules and the generator stay a function of the seed and the commands
+  (ADR-036). They time their own work for a profile through `WorkClock`, the one place the clock is read; the files that may switch
+  the error off are listed in `SizeRatchetTests` (`WorkClock`, `DemoScenario`).
+- **The guard**: the tests that check a written rule carry `[Trait("Category", "Guard")]`; `tools/guard.sh` builds and runs them in
+  about a minute, and Claude Code runs it after an agent's every edit of a source or build file
+  ([development.md](development.md#guardrails)).
 
 ## 3. Runtime composition
 

@@ -244,14 +244,15 @@ public partial class TownScreenPanel
     /// </summary>
     private void OpenTavernBook(Hero hero)
     {
-        if (_tavernBook.GetParent() is null)
+        if (_tavernBook is not { } book)
         {
-            AddChild(_tavernBook);
-            _tavernBook.CloseRequested += _tavernBook.Close;
+            book = _tavernBook = new Books.SpellBookView();
+            AddChild(book);
+            book.CloseRequested += book.Close;
         }
 
-        void Refuse(string _) => _tavernBook.ShowMessage($"Hire {hero.Name} to cast its spells.");
-        _tavernBook.Show(Books.HeroSpellBook.Of(_session.State, hero, new Books.HeroBookActions(Refuse, Refuse, () => Refuse(""), _ => Refuse(""))));
+        void Refuse(string _) => book.ShowMessage($"Hire {hero.Name} to cast its spells.");
+        book.Show(Books.HeroSpellBook.Of(_session.State, hero, new Books.HeroBookActions(Refuse, Refuse, () => Refuse(""), _ => Refuse(""))));
     }
 
     // The marketplace -------------------------------------------------------------------------------------

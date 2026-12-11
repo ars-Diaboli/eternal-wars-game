@@ -178,7 +178,7 @@ public sealed partial class PathFinder
         /// <summary>Starts timing a question for <see cref="Counters"/>.</summary>
         private protected void StartAnswer()
         {
-            _started = System.Diagnostics.Stopwatch.GetTimestamp();
+            _started = WorkClock.Now();
             _expanded = 0;
         }
 
@@ -188,7 +188,7 @@ public sealed partial class PathFinder
             _counters = _counters with
             {
                 Expanded = _counters.Expanded + _expanded,
-                Time = _counters.Time + System.Diagnostics.Stopwatch.GetElapsedTime(_started),
+                Time = _counters.Time + WorkClock.Since(_started),
             };
             return cost == int.MaxValue ? null : cost;
         }

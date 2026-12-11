@@ -7,6 +7,7 @@ namespace EternalWars.Core.Tests;
 /// <c>UiFonts</c>, dimmed modulates from <c>UiTheme</c>, least sizes through <c>UiSizes</c>. A new literal in a panel fails here; name it in
 /// the theme (or, for a size used once, pass the number through <c>UiSizes.Width</c>, <c>Height</c>, <c>Size</c> or <c>Square</c>).
 /// </summary>
+[Trait("Category", "Guard")]
 public class ThemeTokenTests
 {
     /// <summary>The files that hold the tokens.</summary>

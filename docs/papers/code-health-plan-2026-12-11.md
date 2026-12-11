@@ -10,8 +10,9 @@ only touched: draw calls, allocations and security. It ends with the guardrails 
 visibility; objects, towns and heroes; editing and generation; data, network and security; rendering and the apps; the HUD; the editor
 and setup screens; the tests, tools and build. The build, the tests, the simulator's profile, map generation and the game's frame probe
 were run and their numbers are below. I read the code behind every item marked *checked*; the rest is one reviewer's reading and
-should be confirmed with a failing test before it is fixed. Each reviewer lists what it did not read at the end of this paper. No game
-code was changed; the smoke and perf scripts now run silent by default (`-Sound` turns sound on).
+should be confirmed with a failing test before it is fixed. Each reviewer lists what it did not read at the end of this paper. The
+review changed no game code; the smoke and perf scripts now run silent by default (`-Sound` turns sound on). Phase 0 of the plan is
+done (ADR-521): its results are under [the plan](#phase-0-instruments-and-a-green-baseline-done-2026-12-11-adr-521).
 
 ## Verdict
 
@@ -55,14 +56,15 @@ Release build, this laptop (NVIDIA RTX 500 Ada, mains power), working tree of 20
 
 What the numbers say:
 - **The atmosphere (ADR-485 … ADR-489) costs about 7 ms a frame**, and with it on a hot-seat switch takes 670 ms longer. The frame cost is
-  the map-sized `FogVolume` in volumetric fog plus full SSAO. The switch cost is not explained: `AtmosphereView` does nothing on a viewer
-  change, so it has to be profiled before it is fixed (Phase 2).
+  the map-sized `FogVolume` in volumetric fog plus full SSAO. The switch has no handler of the atmosphere's in it: the whole main thread
+  runs slower in the slow runs, and the switch's own work is named handler by handler under
+  [Phase 0](#phase-0-the-switch-by-handler).
 - **Another 8 ms a frame and 5 s of start-up arrived with the atmosphere off.** Suspects are under [Rendering](#rendering-and-draw-calls).
-- **The slowest AI turns (200–400 ms) do 4–5 path searches and 0–3 battles**, so their time is in work the profile does not count.
-- **`game-town-open` fails in the smoke script today**, as did all four probe runs, on Godot's exit report: 1 material, 1 shader, 11–14
-  textures, 11 shaped texts and 4 fonts leaked, "6 resources still in use". Static caches added since 3 December hold Godot resources
-  (`SpellBookArt.Loaded`, a static `Shader`); which ones is to be confirmed with `--verbose`. Until it is fixed the smoke suite cannot
-  tell a new error from this one.
+- **The slowest AI turns (200–400 ms) do 4–5 path searches and 0–3 battles**; the profile now shows their time in battle estimates
+  (160–269 ms of 243–326).
+- **`game-town-open` failed in the smoke script**, as did all four probe runs, on Godot's exit report (1 material, 1 shader, 11–14
+  textures, 11 shaped texts and 4 fonts leaked). It was two controls made and never added to the tree, not the static caches; fixed in
+  [Phase 0](#phase-0-the-smoke-suite).
 
 ## Bugs
 
@@ -100,9 +102,9 @@ What the numbers say:
 - `DemoScenario` draws from `System.Random` (`Scenarios/DemoScenario.cs:27`, *checked*): the rule in `CLAUDE.md`, broken.
 
 **For the owner to decide** (an open question each, not a fix):
-- Computer Druids almost never cast Regrowth, their only spell since ADR-517: a buff is cast only when the caster cannot strike, and a
+- [CMB-14](../../memory-bank/open-questions.md#cmb-14): computer Druids almost never cast Regrowth, their only spell since ADR-517: a buff is cast only when the caster cannot strike, and a
   shooter with shots always can (`BattleAi.cs:853`). Count the casts in `sim battle` before deciding.
-- A map event's Build ignores the seven-of-nine dwellings rule and the one-Capitol rule (`MapEvents/Actions/BuildHandler.cs:30-63`,
+- [EVT-7](../../memory-bank/open-questions.md#evt-7): a map event's Build ignores the seven-of-nine dwellings rule and the one-Capitol rule (`MapEvents/Actions/BuildHandler.cs:30-63`,
   *suspected*). Either events may break them (say so in an ADR) or they skip closed lines.
 
 ## Security
@@ -252,14 +254,124 @@ Also worth an hour each: the timing-dependent network tests on the injected cloc
 Order: put the instruments back, fix what is wrong, win back the frame, then the algorithms, then the structure. Each step ships alone
 behind the tests. Effort is for one person.
 
-### Phase 0: instruments and a green baseline (2–3 days)
-- [ ] The exit leaks found and fixed, so the smoke suite is green again; run all of it and record what else fails.
-- [ ] G1: draw calls, primitives, memory, nodes and batch count in the game's and the editor's probe reports; today's numbers recorded
-      here as the baseline, per scene (map, battle, town).
-- [ ] G2: the counters pinned; `generate --profile` by stage; counters and timers for `Explore`, the threat map and the town manager.
-- [ ] G3, G4, G10: the size ratchet (today's offenders listed), banned APIs (`DemoScenario` fixed), the agent's hook.
-- [ ] The hot-seat switch profiled with the atmosphere on and off (`--pipelines`, a .NET trace), so Phase 2 fixes the cause and not a
-      suspect.
+### Phase 0: instruments and a green baseline (done 2026-12-11, ADR-521)
+- [x] The exit leaks found and fixed; all of the smoke suite run and what else fails recorded ([below](#phase-0-the-smoke-suite)).
+- [x] G1: draw calls, primitives, memory, nodes and batch count in the game's and the editor's probe reports, with budgets; today's
+      numbers per scene [below](#phase-0-baselines).
+- [x] G2: the counters pinned; `generate --profile` by stage; counters and timers for `Explore`, the threat map and the town manager.
+- [x] G3, G4, G10: the size ratchet (today's offenders [below](#phase-0-the-size-ratchets-list)), banned APIs, the agent's hook. Not
+      done: CA1506, and the bans on culture-sensitive parsing and `Math.Pow` in the generator (their offenders first, Phase 4).
+      `DemoScenario` keeps `new Random(seed)` behind a pragma: saves and replays rebuild its map from the seed, so another generator
+      would change the map under them.
+- [x] The hot-seat switch profiled with the atmosphere on and off, by handler ([below](#phase-0-the-switch-by-handler)).
+
+#### Phase 0: the smoke suite
+Two leaks, both a control made in a constructor and never added to the tree (so never freed, with its textures, fonts and shaped
+texts): the town screen's tavern book (`TownScreenPanel`, now made when first opened) and the frame, bars and level-up row of a hero card
+shown as a prospect (`HeroPortraitCard`, now hidden children). The first full run after the first fix: 236 scenarios, 213 passed. The 23
+others, by cause:
+
+| Cause | Scenarios | Done |
+|---|---|---|
+| The second leak | `game-hero-screen`, `game-hire-hero`, `game-tavern-book`, `game-town-camera`, `game-town-scene`, `game-town-windows`, `game-info-screens` | fixed |
+| Textures added since the last import (the Shaman's icon, spell icons) | `game-town-budget`, `game-town-layouts`, `editor-minimap`, `editor-grail-and-town`, `editor-guild-spell`, `editor-inspector-objects` | `--import` run for both apps; a clone needs it after pulling art |
+| The script read a warning's backtrace frame (`godot_variant_call_error`) as an error | `game-unique-buildings` | the match is by case |
+| The battle's spell book is paged and names a spell with its mana (ADR-493) | `game-battle-zone`, `game-battle-control`, `game-ai-spells`, `game-meteor-rubble` | scripts updated |
+| The tavern is a window (ADR-508): the old click fell outside it | `game-info-screens` | script updated |
+| The editor's search field moved down | `editor-context-menus` | script updated |
+| An information window timed "held" by the wall clock: a slow recorded frame turned a click into a hold and closed it | `game-info-windows`, `game-hero-screen` (only with other scenarios running beside them) | `InfoWindow` counts frame time |
+| Godot crashed at exit (`csharp_lang->script_bindings.is_empty()`), passing when run again | `battle-hud-1280x720-100-bottom`, `battle-hud-2560x1440-200-bottom` | open: an engine crash at exit under load, two starts of 236 |
+| **The editor's object browser is three rows high** at 1600 × 900 with the Terrain tool on: its 21 terrain buttons fill the panel, so a newcomer never sees Towns | `editor-first-use` | **open, a real fault**: Phase 1 (the palette in a scroll of its own, or the options folded) |
+
+The last full run, on the final state: 236 scenarios, 230 passed; the three information-window scenarios among the six that failed
+pass since the fix (run again beside 24 others, eight at a time), which leaves `editor-first-use` and two `battle-hud-…` exit
+crashes (other sizes than the first run's two; the log names a static `StyleBoxEmpty` and a `ButtonGroup` still referenced from C#). Every run still ends with Godot's warning of four leaked objects (an `AudioStreamWAV` and its playback, twice): the Dummy audio
+driver's, a warning the script does not count.
+
+#### Phase 0: baselines
+The benchmark map (`ffa-8` at 256 × 256, two levels, seed 1, generator 26: 16,252 objects, 11,548 of them scenery), at 1600 × 900, the
+default settings. The draw calls, primitives, nodes and batches are the same on every run, the video memory within a few per cent;
+the times are this laptop's.
+
+| Scene | Draw calls | Primitives | Video memory | Nodes | Batches | Budget now |
+|---|---|---|---|---|---|---|
+| Game, idle frame | 1,151 | 3,951,905 | 650 MB | 8,245 (615 outside the tree) | 147 | 1,270 / 4.83 M / 715 MB |
+| Game, dearest frame of the pan | 1,151 | 4,387,840 | 650 MB | 8,245 | 147 | the same |
+| Game, after eight switches | 1,330 | 3,434,175 | 691–707 MB | 9,604 (1,359 more) | 1,499 | 1,500 more nodes, no more outside the tree; the frame itself not held yet |
+| Editor, idle frame | 3,899 | 4,184,575 | 857 MB | 29,952 (none outside) | 16,725 | 4,310 / 4.625 M / 945 MB |
+| Editor, after the stroke | 3,917 | 4,202,452 | 856 MB | 29,966 | 16,727 | the same |
+
+The smoke suite's budget scenarios at 2560 × 1440 (`--budget`; the town scene budget is 1.5 M triangles, 2,000 draw calls, 1 GB), which
+now fail when a scene passes one:
+
+| Scene (scenario) | Triangles | Draw calls (shadow passes) | Video memory |
+|---|---|---|---|
+| The map, Ember March (`game-map-budget`) | 487,000–512,000 | 1,017–1,035 (649–662) | 689 MB |
+| A siege battle (`game-battle-budget`) | 55,000–89,000 | 347–526 (155–253) | 605–614 MB |
+| The eight greybox towns (`game-town-budget`) | 19,000–34,000 settled; to 659,000 while the map is still drawn | 869–1,453; 1,743 while opening (449–1,211) | 681–883 MB |
+| The map behind that scenario's town (`towns`) | 653,000 | **1,877 (1,323)** of 2,000 | 800 MB |
+
+What the baselines add to the review:
+- **The editor paints at 1.5–1.6 fps on the benchmark map** (a frame 620–670 ms on average, the worst 4–6 s) and opens it in 9.7–15.7 s;
+  ADR-425 measured 72–81 fps and 2.1–2.4 s on the same template and size. `perf-editor.ps1` had not been run since 3 December. The editor draws the map's objects in 16,725
+  batches where the game uses 147, and holds 29,952 nodes. This is Phase 2's, before R8.
+- **The game's benchmark frame draws 4 M primitives**, against 0.5 M on Ember March: the pieces of scenery, not the terrain (R1).
+- **Eight switches leave 1,359 more nodes and ten times the batches** (147 to 1,499): every person's view of the objects is built and
+  kept. 615 nodes stay outside the tree throughout (kept by their owners and freed at exit; what they are is not looked at yet).
+
+The simulator (Release, this laptop):
+
+- `sim game --template ffa-8 --size 144 --days 28 --seed 1 --profile`: 224 turns, 43.8 ms a turn (median 23.9). Path searches 799,
+  997,000 tiles expanded, 28 % of the time; battle estimates 3,475 asked and 297 played, 44 %; the towns 448 rounds, 9 %; exploring
+  799 searches over 201,000 tiles, 3 %; threat lists 806 with 16 enemy reaches, 9 ms. **The slowest turns (243–326 ms) spend
+  160–269 ms in battle estimates**: the review's "work the profile does not count" is found, and is C-phase work on the estimator
+  rather than on exploring or the towns.
+- `sim generate ffa-8 --size 256 --profile`: seed 2 in 5.3 s (one attempt), seed 1 in 9.1 s (three attempts, the second kept). A first
+  attempt by stage: settlements 840–870 ms, fairness 720–870, free paths 680–870, treasure 790–800, obstacles 470–590, roads
+  450–500, layout 300–320, relief 280–320, connections 180–190, terrain 85–95, the rest under 80 each: no single stage to blame, five
+  of about 0.5–0.9 s each.
+- Pinned (`WorkCountPinTests`): `duel` at 72 for 28 days (379 commands, 210 path searches, 220,162 tiles expanded, 944 estimates
+  asked and 107 played, 7,038 targets, 84,809 explore tiles, 7 enemy reaches) and `ffa-4` at 96 for 14 days (378 commands, 204
+  searches, 133,602 tiles, 723 asked and 90 played, 3,777 targets, 33,859 explore tiles), each with its state digest.
+
+#### Phase 0: the size ratchet's list
+Files over 800 lines, with the size each may not pass: `PlaceholderLooks.cs` 1,610, `TownScreenPanel.cs` 1,380, `BattleGrid.cs` 1,080,
+`TreasurePlacer.cs` 1,050, `StateCodec.cs` 1,010, `BattleAi.cs` 970, `ZoneLayouter.cs` 950, `BattleHud.cs` 850,
+`TemplateEditorSession.cs` 850. Partial classes over 1,500 lines across their files: `TownScreenPanel` 3,070. Complexity suppressions: 15.
+
+#### Phase 0: the switch by handler
+`GamePerfProbe` times every view's handler over each switch (`HandlerTimes`). Four runs one after another, two with the atmosphere and
+two without (`perf-game.ps1 -Settings`), the mean of eight switches:
+
+| Run | Switch | In End turn | The handlers | Idle |
+|---|---|---|---|---|
+| Atmosphere on, 1 | 2,179 ms | 1,556 ms | 1,847 ms | 50 fps |
+| Atmosphere on, 2 | 1,917 ms | 1,471 ms | 1,674 ms | 43 fps |
+| Atmosphere off, 1 | 1,590 ms | 1,168 ms | 1,362 ms | 62 fps |
+| Atmosphere off, 2 | 362 ms | 262 ms | 306 ms | 62 fps |
+
+(Two earlier runs with the atmosphere on gave 1,096 and 913 ms.) What they say:
+- **Nearly all of a switch is the views' handlers** (85–87 % of it in every run), most of them inside the End turn command.
+- **The shares are the same in every run**, whatever its speed:
+
+  | Handler | Share of the switch | What it does |
+  |---|---|---|
+  | `MapObjectsView` on `ViewerChanged` (both levels' views) | 28–31 % | draws every object the next person knows again: "0 kept" in every switch, the level not shown too |
+  | `SessionComposer` on `TurnStarted` | 14–16 % | closes the screens, moves the focus, shows the turn (its own part, the viewer's listeners not counted) |
+  | `SessionComposer` on `CommandExecuted` | 14–16 % | **the autosave, written inside End turn** on the main thread |
+  | `HeroListPanel` on its refresh (twice) | 6–8 % | the hero list rebuilt |
+  | `FogView` on `ViewerChanged` (both levels) | 5–6 % | the fog for the next person |
+  | `MinimapWidget` on its refresh | 4–6 % | a whole minimap layer (U6) |
+  | `AudioComposer` on `LevelChanged` | 4–6 % | once in eight switches, when the next person stands on the other level and the music changes: 120–840 ms in that switch |
+  | `TownListPanel`, `TurnBannerPanel` on `TurnStarted` | 1–3 % | U2 |
+
+- **The atmosphere has no handler of its own in a switch.** What changes between a fast and a slow run is the speed of the whole main
+  thread, five times over, the autosave's plain C# as much as the views; and one run without the atmosphere was as slow as those with
+  it. With the atmosphere the GPU is the limit (43–50 fps idle against 62); on this laptop that seems to slow the processor too (not
+  confirmed: it needs a desktop, or a trace). So the atmosphere's cost to a switch goes with its cost to the frame (R2), and the
+  switch's own work is the table above.
+- **No pipeline is compiled while a switch is drawn** (`--pipelines`: "draw 0" in every frame; 27 mesh and 10 surface pipelines in the
+  background over the first three switches).
 
 ### Phase 1: bugs and security (3–4 days; a failing test first for each)
 - [ ] B1 transformer, B2 garrison conditions, B3 cursor under fog, B4 unseen gatekeeper.
@@ -267,14 +379,21 @@ behind the tests. Effort is for one person.
 - [ ] S3 hostile files with G9's test set; the *reported* bugs (B5, B6, B8 and the smaller list) confirmed by a test each, then fixed.
 - [ ] B7 object ids and the `LevelUpDecision` digest: both change digests or ids, so an ADR and the golden set.
 - [ ] The failing-view path of `Execute` (rethrow after the log and the settle): an ADR, since it amends ADR-446.
-- [ ] The two owner questions into [open-questions.md](../../memory-bank/open-questions.md).
+- [x] The two owner questions into [open-questions.md](../../memory-bank/open-questions.md): CMB-14 and EVT-7.
+- [ ] From Phase 0's smoke run: the editor's object browser left three rows high by the Terrain tool's palette (`editor-first-use`);
+      the `battle-hud` scenarios' crash at exit (static C# references to a `StyleBoxEmpty` and a `ButtonGroup`).
 
 ### Phase 2: the frame (about 1 week; `perf-game.ps1` after each item)
 - [ ] R1 one mesh per shape; R3 and R4 particles; the looks cached per definition. Target: the atmosphere-off numbers back at
       3 December's (about 120 fps, start under 7 s).
 - [ ] R2 the mist without volumetric fog, SSAO and bloom (R5) under a quality setting; R6 the fog shader's early out. Target: 60 fps on
       the benchmark map with the default settings on this laptop.
-- [ ] The switch: whatever Phase 0's profile names, then U2 town lists, U6. Target: under 500 ms at worst.
+- [ ] The switch, by [Phase 0's shares](#phase-0-the-switch-by-handler): the objects kept across a viewer change and the level not shown
+      left alone (`MapObjectsView`, `FogView`); the autosave out of End turn (a snapshot taken there, written on a task); the composer's
+      turn handler; the hero list and the minimap (U6) once and in place; the music's track loaded off the main thread; U2 town lists.
+      Target: under 500 ms at worst.
+- [ ] The editor: painting back to 60 fps and opening under 3 s on the benchmark map (1.5 fps and 10–16 s today): bisect from
+      3 December with `perf-editor.ps1`; its 16,725 batches against the game's 147 are the first suspect.
 - [ ] R7 compressed terrain arrays; R10 the atmosphere under the world; R8 the water by reach, with `perf-editor.ps1`.
 - [ ] G11: the scheduled run, so the next week's work is measured without anyone remembering to.
 

@@ -4,6 +4,7 @@ using EternalWars.Core.Data;
 namespace EternalWars.Core.Tests.Data;
 
 /// <summary>User files (maps, templates, stamps, campaigns, zone presets, settings, ranking) are written whole or not at all.</summary>
+[Trait("Category", "Guard")]
 public sealed class AtomicFileTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "ew-atomic-" + Guid.NewGuid().ToString("N"));

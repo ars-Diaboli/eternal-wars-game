@@ -1,0 +1,6 @@
+T:System.Console;The core has no console: publish an event, or return the text to the caller (ADR-521).
+M:System.IO.File.WriteAllText(System.String,System.String);Use AtomicFile.WriteAllText: a file is written whole or not at all (ADR-431).
+M:System.IO.File.WriteAllText(System.String,System.String,System.Text.Encoding);Use AtomicFile.WriteAllText: a file is written whole or not at all (ADR-431).
+M:System.IO.File.WriteAllBytes(System.String,System.Byte[]);Use AtomicFile: a file is written whole or not at all (ADR-431).
+M:System.IO.File.WriteAllLines(System.String,System.Collections.Generic.IEnumerable{System.String});Use AtomicFile.WriteAllText: a file is written whole or not at all (ADR-431).
+M:System.IO.File.AppendAllText(System.String,System.String);Use AtomicFile.WriteAllText: a file is written whole or not at all (ADR-431).

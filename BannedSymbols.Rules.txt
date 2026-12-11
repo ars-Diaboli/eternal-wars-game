@@ -1,0 +1,14 @@
+T:System.Random;Rules draw randomness only from GameState.Random (GameRandom), so a game replays from its seed and commands (ADR-036, ADR-521).
+M:System.Guid.NewGuid;The rules and the generator are deterministic: derive ids from the game's state or its GameRandom (ADR-521).
+P:System.DateTime.Now;The rules and the generator do not read the clock: take the time as a parameter (ADR-521).
+P:System.DateTime.UtcNow;The rules and the generator do not read the clock: take the time as a parameter (ADR-521).
+P:System.DateTime.Today;The rules and the generator do not read the clock: take the time as a parameter (ADR-521).
+P:System.DateTimeOffset.Now;The rules and the generator do not read the clock: take the time as a parameter (ADR-521).
+P:System.DateTimeOffset.UtcNow;The rules and the generator do not read the clock: take the time as a parameter (ADR-521).
+P:System.TimeProvider.System;The rules and the generator do not read the clock: take the time as a parameter (ADR-521).
+P:System.Environment.TickCount;The rules and the generator do not read the clock: take the time as a parameter (ADR-521).
+P:System.Environment.TickCount64;The rules and the generator do not read the clock: take the time as a parameter (ADR-521).
+T:System.Diagnostics.Stopwatch;The rules and the generator read the time only through WorkClock, to time their own work for a profile (ADR-521).
+M:System.Guid.CreateVersion7;The rules and the generator are deterministic: derive ids from the game's state or its GameRandom (ADR-521).
+M:System.Guid.CreateVersion7(System.DateTimeOffset);The rules and the generator are deterministic: derive ids from the game's state or its GameRandom (ADR-521).
+T:System.Security.Cryptography.RandomNumberGenerator;Rules draw randomness only from GameState.Random (GameRandom), so a game replays from its seed and commands (ADR-036, ADR-521).

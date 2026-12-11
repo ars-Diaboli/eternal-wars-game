@@ -84,6 +84,9 @@ public partial class MapObjectsView : Node3D
 
     public MapObjectsView() => _upload = Callable.From(Upload);
 
+    /// <summary>How many batches the level's scenery and objects are drawn with (for the timing reports, ADR-521).</summary>
+    public int BatchCount => _batches.Count;
+
     /// <summary>How many objects the last <see cref="RebuildAll"/> drew again, and how many it kept as they were (for timing and tests).</summary>
     public (int Redrawn, int Kept) LastRebuild { get; private set; }
 

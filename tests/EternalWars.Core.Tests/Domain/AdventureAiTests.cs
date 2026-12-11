@@ -270,10 +270,13 @@ public class AdventureAiTests
     [Fact]
     public void ItBuysATentAndACartForShooters_AndItsOffensiveMachineBackOnlyWithAdvancedBallistics()
     {
-        foreach (var ballistics in new[] { SkillLevel.None, SkillLevel.Advanced })
+        // A blacksmith sells the tent or the cart by its town (TownRules.BlacksmithStock): Haven's the tent, Stronghold's the cart.
+        foreach (var (townType, ballistics) in from type in new[] { TownIds.Haven, TownIds.Stronghold }
+                                               from level in new[] { SkillLevel.None, SkillLevel.Advanced }
+                                               select (type, level))
         {
             var state = Create("..........", "..........", "..........", "..........", "..........", "..........", "...A......", ".........B");
-            var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+            var town = AddTown(state, townType, 0, 0, Blue);
             town.SetLevel(BuiltInBuildings.Blacksmith, 1);
             town.LastBuilt = state.Date;
             var hero = state.GetHero(A);
@@ -282,13 +285,15 @@ public class AdventureAiTests
             hero.Skills.Set(BuiltInSkills.Ballistics, ballistics);
             var session = Start(state);
             state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 20_000);
+            var stock = TownRules.BlacksmithStock(town.TownType);
+            var sellsItsMachine = WarMachines.OffensiveFor(town.TownType) == WarMachines.OffensiveFor(ProgressionService.TownOf(state, hero));
 
             var ai = Ai(session);
             ai.PlayTurn();
 
-            Assert.Contains(WarMachineSlot.Tent, hero.WarMachines);
-            Assert.Contains(WarMachineSlot.Cart, hero.WarMachines);
-            Assert.Equal(ballistics == SkillLevel.Advanced, hero.WarMachines.Contains(WarMachineSlot.Offensive));
+            Assert.Equal(stock.Contains(WarMachineSlot.Tent), hero.WarMachines.Contains(WarMachineSlot.Tent));
+            Assert.Equal(stock.Contains(WarMachineSlot.Cart), hero.WarMachines.Contains(WarMachineSlot.Cart));
+            Assert.Equal(ballistics == SkillLevel.Advanced && sellsItsMachine, hero.WarMachines.Contains(WarMachineSlot.Offensive));
             Assert.Equal(0, ai.Refused);
         }
     }

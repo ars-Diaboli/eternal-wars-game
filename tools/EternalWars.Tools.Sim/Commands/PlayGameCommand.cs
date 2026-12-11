@@ -9,7 +9,8 @@ namespace EternalWars.Tools.Sim.Commands;
 
 /// <summary>
 /// <c>sim game [--map M | --template T [--size N] [--players N]] [--days D] [--length L] [--seed S] [--runs N] [--record F] [--difficulty C]
-/// [--fog reveal|refog] [--profile] [--targets F]</c>: the adventure AI plays every slot of a map to the end or the day limit; prints how each game went. A
+/// [--fog reveal|refog] [--profile] [--max-ms-per-turn N] [--targets F]</c>: the adventure AI plays every slot of a map to the end or the day limit; prints how each game went.
+/// <c>--max-ms-per-turn</c> fails the run (exit code 1) when a game's turns took longer than that on average: a wide limit for CI (ADR-521), the times being the machine's. A
 /// tournament (ADR-366) lasts <c>--length</c> days (its default when left out); each run prints the champions as they came to its battle, and
 /// the runs together the spread of their armies: the check that the computer arrives with an army worth the battle.
 /// </summary>
@@ -24,16 +25,18 @@ internal sealed class PlayGameCommand : SimCommand
         OptionSpec.Text("--map", value: "towns|demo|ember|file"), OptionSpec.Text("--template", value: "name|file"), OptionSpec.Number("--size", min: 1), OptionSpec.Number("--players", min: 1),
         OptionSpec.Number("--days", min: 0), OptionSpec.Seed("--seed"), OptionSpec.Number("--runs", min: 1), OptionSpec.Text("--record", value: "file"),
         OptionSpec.Choice("--difficulty", [.. Enum.GetNames<Difficulty>().Select(n => n.ToLowerInvariant())]), OptionSpec.Choice("--fog", "reveal", "refog"),
-        OptionSpec.Flag("--profile"), OptionSpec.Number("--length", min: 1), OptionSpec.Text("--targets", value: "file"),
+        OptionSpec.Flag("--profile"), OptionSpec.Number("--max-ms-per-turn", min: 1), OptionSpec.Number("--length", min: 1), OptionSpec.Text("--targets", value: "file"),
     ];
 
     public override bool TakesWeights => true;
 
     public override int Run(CommandLine line, SimContext sim) =>
-        Game(sim, GameMaker(sim, line), line.Number("--days", Math.Max(40, line.Number("--length", 0) + 1)), line.Seed("--seed", 1), line.Number("--runs", 1), line.Text("--record"), line.Has("--profile"), line.Text("--targets"));
+        Game(sim, GameMaker(sim, line), line.Number("--days", Math.Max(40, line.Number("--length", 0) + 1)), line.Seed("--seed", 1), line.Number("--runs", 1), line.Text("--record"), line.Has("--profile"), line.Text("--targets"),
+            line.Has("--max-ms-per-turn") ? line.Number("--max-ms-per-turn", 0) : null);
 
-    private static int Game(SimContext sim, Func<ulong, SimGame> make, int days, ulong seed, int runs, string? recordPath, bool profile, string? targetsPath)
+    private static int Game(SimContext sim, Func<ulong, SimGame> make, int days, ulong seed, int runs, string? recordPath, bool profile, string? targetsPath, int? maxTurnMilliseconds)
     {
+        var slow = 0;
         var wins = new Dictionary<string, int>();
         var champions = new List<long>();
         var refusedTotal = 0;
@@ -56,7 +59,7 @@ internal sealed class PlayGameCommand : SimCommand
             }
 
             var fights = new FightLog();
-            var turns = profile ? new TurnProfile() : null;
+            var turns = profile || maxTurnMilliseconds is not null ? new TurnProfile() : null;
 
             // --targets F: every target list the AI makes, as it makes it (AiTargetTrace), the first run only.
             using var targets = targetsPath is not null && run == 0 ? new StreamWriter(targetsPath) : null;
@@ -96,7 +99,16 @@ internal sealed class PlayGameCommand : SimCommand
             var guards = state.ObjectsOf<MonsterGuard>().ToList();
             Console.WriteLine($"  left on the map: {guards.Count} monster stacks (power {guards.Sum(g => (long)Math.Max(1, g.Count ?? 1) * state.Creatures.Get(g.Creature).FightValue)}), {state.ObjectsOf<MapGarrison>().Count(g => g.Owner is null)} neutral garrisons, {state.ObjectsOf<Town>().Count(t => t.Owner is null)} neutral towns, {state.Objects.Count(o => o.Kind == MapObjectKind.BorderPost)} border posts; keys {string.Join(" ", state.Players.Select(p => $"{p.Name}:{p.Keys.Count}"))}");
 
-            turns?.Describe(state).ForEach(line => Console.WriteLine($"  {line}"));
+            if (profile)
+            {
+                turns?.Describe(state).ForEach(line => Console.WriteLine($"  {line}"));
+            }
+
+            if (maxTurnMilliseconds is { } limit && turns is not null && turns.MeanMilliseconds > limit)
+            {
+                slow++;
+                Console.WriteLine($"  too slow: {turns.MeanMilliseconds:0.0} ms a turn, the limit is {limit}");
+            }
 
             if (recordPath is not null && run == 0)
             {
@@ -115,7 +127,7 @@ internal sealed class PlayGameCommand : SimCommand
             }
         }
 
-        return refusedTotal == 0 ? 0 : 1;
+        return refusedTotal == 0 && slow == 0 ? 0 : 1;
     }
 
     /// <summary>The games to play: a map generated from <c>--template</c> per seed, else the <c>--map</c> (default <c>towns</c>).</summary>

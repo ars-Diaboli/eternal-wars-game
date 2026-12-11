@@ -58,7 +58,7 @@ public sealed partial class PathFinder(GameState state)
     public HeroPath? FindPathFor(Hero hero, MapPosition target, bool respectFog, MapPosition? from = null)
     {
         ArgumentNullException.ThrowIfNull(hero);
-        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var started = WorkClock.Now();
         _counters = _counters with { Searches = _counters.Searches + 1 };
         var map = state.Map;
         var origin = from ?? hero.Position;
@@ -171,7 +171,7 @@ public sealed partial class PathFinder(GameState state)
     {
         Found = _counters.Found + (found ? 1 : 0),
         Expanded = _counters.Expanded + expanded,
-        Time = _counters.Time + System.Diagnostics.Stopwatch.GetElapsedTime(started),
+        Time = _counters.Time + WorkClock.Since(started),
     };
 
     /// <summary>Admissible lower bound: octile distance at the cheapest possible (road) cost.</summary>

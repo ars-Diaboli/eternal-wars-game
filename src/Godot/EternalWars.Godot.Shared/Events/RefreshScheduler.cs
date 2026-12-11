@@ -84,6 +84,6 @@ public sealed class RefreshScheduler(Node node, Action refresh)
             return;
         }
 
-        refresh();
+        HandlerTimes.Time(node, "its refresh", refresh);
     }
 }

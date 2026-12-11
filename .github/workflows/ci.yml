@@ -44,3 +44,11 @@ jobs:
 
       - name: Generate and play maps of every template
         run: dotnet run --project tools/EternalWars.Tools.Sim --configuration Release --no-build -- maps --maps 6 --days 14
+
+      # Speed limits with a wide margin (ADR-521): the exact work is pinned by WorkCountPinTests, these catch what the counts do not see.
+      # On a developer's laptop the game takes about 44 ms a turn and this map about 5 s.
+      - name: A computer game's turn time on a large map
+        run: dotnet run --project tools/EternalWars.Tools.Sim --configuration Release --no-build -- game --template ffa-8 --size 144 --days 28 --seed 1 --profile --max-ms-per-turn 250
+
+      - name: Generation time of the largest map
+        run: dotnet run --project tools/EternalWars.Tools.Sim --configuration Release --no-build -- generate ffa-8 --size 256 --seed 2 --out ffa-8-256.ewmap.json --profile --max-seconds 60

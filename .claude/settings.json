@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "sh \"${CLAUDE_PROJECT_DIR:-.}/tools/guard.sh\"",
+            "asyncRewake": true,
+            "timeout": 600,
+            "statusMessage": "Checking the project's rules"
+          }
+        ]
+      }
+    ]
+  }
+}

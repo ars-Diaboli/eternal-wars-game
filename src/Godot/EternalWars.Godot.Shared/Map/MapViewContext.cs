@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
+using EternalWars.Godot.Shared.Events;
 
 namespace EternalWars.Godot.Shared.Map;
 
@@ -239,7 +240,7 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
         if (viewer != Viewer)
         {
             Viewer = viewer;
-            ViewerChanged?.Invoke();
+            HandlerTimes.Raise(ViewerChanged, nameof(ViewerChanged));
         }
     }
 
@@ -258,7 +259,7 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
         if (level != Level)
         {
             Level = level;
-            LevelChanged?.Invoke();
+            HandlerTimes.Raise(LevelChanged, nameof(LevelChanged));
         }
     }
 

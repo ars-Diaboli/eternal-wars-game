@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-12-07.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-12-11.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,18 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The fourth code review's Phase 0 (ADR-521, 2026-12-11; [plan](../docs/papers/code-health-plan-2026-12-11.md) with the baselines):
+  the two exit leaks fixed (the tavern book, a prospect's hero card); render loads with budgets in `perf-game.ps1` and
+  `perf-editor.ps1`; the AI's work counters pinned (`WorkCountPinTests`; `CI= EW_UPDATE_PINNED=1` rewrites them when a change is
+  meant); `sim generate --profile` by stage and two speed limits in CI; the size ratchet; banned APIs in the core (RS0030);
+  `tools/guard.sh` with the `Category=Guard` tests, run by a hook after an agent's edits; the `invariant-reviewer` agent; a
+  switch's time by view handler (`HandlerTimes`). The smoke suite: 230 of 236 on the last full run, the three information-window
+  ones fixed since; open are `editor-first-use` (the Terrain tool's palette leaves the object browser three rows) and a flaky
+  `battle-hud` crash at exit. Found on the way: the editor paints the benchmark map at 1.5 fps (72–81 in ADR-425), and a switch is
+  its views' handlers (the objects redrawn for the next person, the autosave inside End turn), not the atmosphere. Next: Phase 1
+  (eight bugs, seven security findings), then Phase 2 (the frame). The smoke and perf scripts run silent unless `-Sound`. MAP-38 answered: a map
+  garrison that changes hands reveals the ground around it (ADR-520, to build). Asked: CMB-14 (the computer's Druids and Regrowth),
+  EVT-7 (a map event's Build and the building rules).
 - The Bestiary (ADR-519, 2026-12-07): players read "Bestiary" (`BuiltInMapObjects.TownName`; the id stays `swamp-bestiary`), the docs
   say it too; the Shaman and Witch Doctor (`swamp-bestiary.shaman`, `…witch-doctor`) are its tier-2 class-A line and the Jungle Horror
   and Terror (`neutral.jungle-horror`, `…jungle-terror`) neutral; the Shaman's health 24 and fight values 153 / 177 by `sim worth`;

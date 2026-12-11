@@ -92,6 +92,13 @@ public partial class HeroPortraitCard : BoxContainer
             AddChild(_stats);
             AddChild(_spirits);
             AddChild(_beside);
+
+            // The parts a prospect never shows stay the card's own, hidden: a node that never enters the tree is never freed.
+            var unshown = new Control { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+            unshown.AddChild(_frame);
+            unshown.AddChild(_bars);
+            unshown.AddChild(_levelUps);
+            AddChild(unshown);
             return;
         }
 
@@ -127,11 +134,14 @@ public partial class HeroPortraitCard : BoxContainer
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(hero);
         _hero = hero.Id;
-        var side = _side;
-        _portrait.Texture = HeroIcons.PortraitOrPlaceholder(hero.PortraitHero, hero.Name, side);
-        _portrait.TooltipText = hero.Name;
-        var colour = Palette.ForPlayer(state, hero.Owner);
-        _frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 3, tint: colour, flat: UiTheme.Box(UiTheme.Face, colour, 3, 3)));
+        if (!_prospect)
+        {
+            _portrait.Texture = HeroIcons.PortraitOrPlaceholder(hero.PortraitHero, hero.Name, _side);
+            _portrait.TooltipText = hero.Name;
+            var colour = Palette.ForPlayer(state, hero.Owner);
+            _frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 3, tint: colour, flat: UiTheme.Box(UiTheme.Face, colour, 3, 3)));
+        }
+
         ShowBeside(state, hero);
 
         Clear(_stats);

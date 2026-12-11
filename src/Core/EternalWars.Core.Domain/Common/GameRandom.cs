@@ -3,7 +3,8 @@ namespace EternalWars.Core.Domain.Common;
 /// <summary>
 /// The game's only source of randomness: a seeded, serializable SplitMix64 generator. Its whole state is
 /// one <see cref="ulong"/>, so the same seed and the same commands give the same game on every platform
-/// (replays, saves, tests, AI simulation). Never use <see cref="System.Random"/> in rules.
+/// (replays, saves, tests, AI simulation). Never use <c>System.Random</c> in rules: the build refuses it in the rules and the generator
+/// (<c>BannedSymbols.Rules.txt</c>, ADR-521).
 /// </summary>
 public sealed class GameRandom(ulong state)
 {

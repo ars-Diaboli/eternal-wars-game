@@ -24,6 +24,11 @@ public static class DemoScenario
         content ??= ContentCatalogs.Default;
 
         var map = new AdventureMap(width, height, withUnderground ? 2 : 1) { Name = "Demo Valley" };
+        // The one System.Random in the rules (ADR-521): the demo map's terrain has been drawn with it from the start, and a saved game or a
+        // replay of this map builds it again from its seed, so another generator would break them. A seeded System.Random has kept its
+        // numbers across platforms and .NET versions so far (.NET keeps the old algorithm for a seeded one), which is not a promise:
+        // DemoScenarioTests pins the map it draws. Nothing after the map is built draws from it.
+#pragma warning disable RS0030
         var random = new Random(seed);
         foreach (var position in map.Positions(level: 0))
         {
@@ -48,6 +53,7 @@ public static class DemoScenario
                 map.SetTerrain(position, random.Next(100) < 25 ? TerrainType.Rock : TerrainType.Subterranean);
             }
         }
+#pragma warning restore RS0030
 
         var players = new[]
         {

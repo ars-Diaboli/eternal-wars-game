@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using System.Globalization;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Godot.Shared.Events;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -11,12 +13,14 @@ namespace EternalWars.Godot.UI.Hud;
 /// <param name="Look">Turns the camera to a point of the map, given as a fraction of its width and height (0 to 1).</param>
 /// <param name="EndTurn">Ends the current person's turn, as End turn does once answered; false when the game refused it.</param>
 /// <param name="LastRebuild">How many objects the map view drew again and kept at its last change of viewer, every level summed.</param>
+/// <param name="Batches">How many batches the map's object views draw with, every level summed.</param>
 public sealed record GamePerfHost(
     Action Start,
     Func<string> Contents,
     Action<Vector2> Look,
     Func<bool> EndTurn,
-    Func<(int Redrawn, int Kept)> LastRebuild);
+    Func<(int Redrawn, int Kept)> LastRebuild,
+    Func<int> Batches);
 
 /// <summary>
 /// Times the game on a large map played hot-seat (ADR-472, <c>tools/perf-game.ps1</c>): starts it, lets it settle, times idle frames, glides the
@@ -31,6 +35,7 @@ public partial class GamePerfProbe : Node
     private const int PanFrames = 300;
     private const int Switches = 8;
     private const int AfterFrames = 30;
+    private const int HandlersShown = 8; // the dearest handlers named on a switch's log line
     private const double DrawTimeoutMs = 60_000;
 
     private readonly List<double> _idle = [];
@@ -51,6 +56,9 @@ public partial class GamePerfProbe : Node
     private Action? _waitingFor;
     private long _kept;
     private long _redrawn;
+    private RenderLoad? _idleLoad;
+    private RenderLoad? _panningPeak;
+    private RenderLoad? _endLoad;
 
     private enum Phase
     {
@@ -108,12 +116,15 @@ public partial class GamePerfProbe : Node
                 _idle.Add(frameMs);
                 if (_idle.Count >= IdleFrames)
                 {
+                    _idleLoad = RenderLoads.Sample(_host.Batches());
                     Enter(Phase.Panning);
                 }
 
                 break;
             case Phase.Panning:
                 _panning.Add(frameMs);
+                var load = RenderLoads.Sample(_host.Batches());
+                _panningPeak = _panningPeak?.Max(load) ?? load;
                 _host.Look(PanPoint(_panning.Count));
                 if (_panning.Count >= PanFrames)
                 {
@@ -131,6 +142,7 @@ public partial class GamePerfProbe : Node
                 {
                     if (_switches.Count >= Switches)
                     {
+                        _endLoad = RenderLoads.Sample(_host.Batches());
                         Finish();
                     }
                     else
@@ -157,6 +169,7 @@ public partial class GamePerfProbe : Node
     private void Switch()
     {
         Enter(Phase.Switching);
+        HandlerTimes.Start(); // the views' handlers until the next map is drawn, each timed: the log says where a switch went
         _switchedAt = Now;
         bool ended;
         try
@@ -184,9 +197,16 @@ public partial class GamePerfProbe : Node
     {
         StopWaiting();
         _switches.Add(Now - _switchedAt);
+        var handlers = HandlerTimes.Stop();
         var (redrawn, kept) = _host.LastRebuild();
         (_redrawn, _kept) = (_redrawn + redrawn, _kept + kept);
         GD.Print($"switch {_switches.Count}: {_switches[^1]:0.0} ms, {_commandMs:0.0} ms of it in End turn and its events; {kept} objects kept, {redrawn} drawn again");
+
+        // Where it went: the views' handlers by their own time (the rules' work and the frame's drawing are what is left of the switch).
+        var total = handlers.Sum(h => h.Milliseconds);
+        GD.Print(string.Create(CultureInfo.InvariantCulture, $"  views' handlers {total:0.0} ms: ") + string.Join("; ", handlers
+            .Where(h => h.Milliseconds >= 1).Take(HandlersShown)
+            .Select(h => string.Create(CultureInfo.InvariantCulture, $"{h.Handler} {h.Milliseconds:0.0} ms{(h.Calls > 1 ? $" ({h.Calls} calls)" : "")}"))));
         Enter(Phase.After);
     }
 
@@ -245,7 +265,10 @@ public partial class GamePerfProbe : Node
         try
         {
             var timings = new GameTimings(
-                _host.Contents(), _startMs, FrameStats.Of(_idle), FrameStats.Of(_panning), FrameStats.Of(_switches), FrameStats.Of(_after), _kept, _redrawn);
+                _host.Contents(), _startMs, FrameStats.Of(_idle), FrameStats.Of(_panning), FrameStats.Of(_switches), FrameStats.Of(_after), _kept, _redrawn)
+            {
+                IdleLoad = _idleLoad, PanningPeak = _panningPeak, EndLoad = _endLoad,
+            };
             var text = timings.Text();
             File.WriteAllText(_report, text + "\n");
             GD.Print(text);

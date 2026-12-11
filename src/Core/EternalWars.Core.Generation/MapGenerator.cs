@@ -21,7 +21,7 @@ public static class MapGenerator
     /// Bumped whenever a change makes a template, size, players and seed give another map; saved with generated games and shown with the seed, so a
     /// shared seed from another version can be warned about.
     /// </summary>
-    public const int Version = 25;
+    public const int Version = 26;
 
     /// <summary>How many seeds <see cref="GenerateBest"/> tries: the seed, then sub-seeds of it.</summary>
     public const int Attempts = 16;
@@ -36,9 +36,12 @@ public static class MapGenerator
     {
         ArgumentNullException.ThrowIfNull(template);
         content ??= ContentCatalogs.Default;
+        var clock = GenerationProfile.Start(seed);
         var layout = ZoneLayouter.Layout(template, size, seed, strategy, content);
+        clock?.Stage("layout");
         var terrain = TerrainPainter.Paint(template, layout, seed, startTowns, content);
         var map = GeneratedMap.From(terrain, content);
+        clock?.Stage("terrain");
         map.Monsters = monsters;
         var present = ConnectionPlacer.Present(template, seed);
         foreach (var (from, to) in layout.UnmetConnections.Where(u => template.Connections.Where((c, i) => present[i]).Any(c => (c.From, c.To) == u || (c.To, c.From) == u)))
@@ -47,21 +50,34 @@ public static class MapGenerator
         }
 
         ConnectionPlacer.Place(template, map, seed);
+        clock?.Stage("connections");
         SettlementPlacer.Place(template, map, seed, startTowns);
+        clock?.Stage("settlements");
         RoadPlacer.Place(template, map);
+        clock?.Stage("roads");
         RiverPlacer.Place(template, map, seed);
+        clock?.Stage("rivers");
         ZonePaths.Lay(template, map, seed);
+        clock?.Stage("free paths");
         TreasurePlacer.Place(template, map, seed);
+        clock?.Stage("treasure");
         TreasurePlacer.PlaceObelisks(template, map, seed);
+        clock?.Stage("obelisks");
         SignPlacer.Place(template, map, seed);
+        clock?.Stage("signs");
         ZonePaths.Join(template, map);
+        clock?.Stage("path joins");
         ObstacleFiller.Fill(template, map, seed);
+        clock?.Stage("obstacles");
         WaterBodies.Flood(map, seed);
+        clock?.Stage("water");
 
         // The ground's height last, from the final terrain (the passages change it), then levelled under the objects (ADR-182).
         ReliefPainter.Paint(map.Map, seed, p => layout.ZoneAt(p.X, p.Y, p.Level), map.CliffCoasts.Contains);
         ReliefShaper.Level(map.Map, map.Objects);
+        clock?.Stage("relief");
         map.Fairness = MapFairness.Check(template, map);
+        clock?.Stage("fairness");
         foreach (var problem in map.Fairness.Problems)
         {
             map.Problem(problem);

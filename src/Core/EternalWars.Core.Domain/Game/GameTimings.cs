@@ -23,6 +23,29 @@ public sealed record GameTimings(
     public const double FrameFps = 60;
     public const double SwitchBudgetMs = 500;
 
+    /// <summary>
+    /// The most a frame of the timed map may cost the renderer (ADR-521). Counts, not times: they do not depend on the machine's speed (the memory a little on its driver) for the benchmark map
+    /// (256 × 256, two levels, from <c>ffa-8</c>) at the project's window size. Set a tenth over what that map costs today, so the
+    /// frame cannot get dearer unseen; lowered as the plan's rendering work lands.
+    /// </summary>
+    public static RenderBudget FrameBudget { get; } = new(DrawCalls: DrawCallBudget, Primitives: PrimitiveBudget, VideoMemoryBytes: VideoMemoryBudgetBytes);
+
+    public const long DrawCallBudget = 1_270;
+    public const long PrimitiveBudget = 4_830_000;
+    public const long VideoMemoryBudgetBytes = 715L * 1024 * 1024;
+
+    /// <summary>How many more nodes may be alive after the switches than before them: a view that leaks nodes on every turn passes it soon.</summary>
+    public const long NodeGrowthBudget = 1_500;
+
+    /// <summary>The renderer's and the tree's numbers on the last idle frame; null when not sampled.</summary>
+    public RenderLoad? IdleLoad { get; init; }
+
+    /// <summary>The largest of each number over the panning frames; null when not sampled.</summary>
+    public RenderLoad? PanningPeak { get; init; }
+
+    /// <summary>The numbers on the last frame after the last switch; null when not sampled.</summary>
+    public RenderLoad? EndLoad { get; init; }
+
     /// <summary>The budgets missed, in words; empty when every one is met.</summary>
     public IReadOnlyList<string> Misses()
     {
@@ -51,6 +74,29 @@ public sealed record GameTimings(
             misses.Add(Invariant($"a switch took {Switches.WorstMs:0} ms, over {SwitchBudgetMs:0} ms"));
         }
 
+        if (IdleLoad is { } idle)
+        {
+            misses.AddRange(FrameBudget.Over("an idle frame", idle));
+        }
+
+        if (PanningPeak is { } peak)
+        {
+            misses.AddRange(FrameBudget.Over("a panning frame", peak));
+        }
+
+        if (IdleLoad is { } before && EndLoad is { } after)
+        {
+            if (after.Nodes - before.Nodes > NodeGrowthBudget)
+            {
+                misses.Add(Invariant($"{after.Nodes - before.Nodes:N0} more nodes alive after the switches than before, over {NodeGrowthBudget:N0}"));
+            }
+
+            if (after.OrphanNodes > before.OrphanNodes)
+            {
+                misses.Add(Invariant($"{after.OrphanNodes - before.OrphanNodes:N0} more nodes outside the tree after the switches than before (removed and never freed)"));
+            }
+        }
+
         return misses;
     }
 
@@ -71,6 +117,20 @@ public sealed record GameTimings(
             Frames("after", AfterSwitch),
             Invariant($"objects     {Kept,8} kept, {Redrawn} drawn again over the switches"),
         };
+        foreach (var (name, load) in new[] { ("idle frame", IdleLoad), ("pan peak", PanningPeak), ("at the end", EndLoad) })
+        {
+            if (load is not null)
+            {
+                lines.Add($"{name,-12}{load.Text()}");
+            }
+        }
+
+        if (IdleLoad is not null)
+        {
+            lines.Add(Invariant(
+                $"frame budget{FrameBudget.DrawCalls,7:N0} draw calls   {FrameBudget.Primitives,10:N0} primitives   {FrameBudget.VideoMemoryBytes / (1024.0 * 1024.0),6:N0} MB video   {NodeGrowthBudget:N0} more nodes over the switches"));
+        }
+
         var misses = Misses();
         lines.AddRange(misses.Count == 0 ? ["every budget met"] : misses.Select(m => $"MISSED: {m}"));
         return string.Join('\n', lines);

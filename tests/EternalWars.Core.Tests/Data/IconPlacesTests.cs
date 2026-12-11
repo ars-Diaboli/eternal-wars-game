@@ -7,6 +7,7 @@ namespace EternalWars.Core.Tests.Data;
 /// line there, so a picture added without one never shows (66 spell icons did so, their names drawn instead). Read from the files, as the
 /// table lives in a Godot project the core tests cannot reference.
 /// </summary>
+[Trait("Category", "Guard")]
 public class IconPlacesTests
 {
     private const string Icons = "src/Godot/EternalWars.Godot.Assets/textures/ui/icons";

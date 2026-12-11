@@ -624,6 +624,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
     /// </summary>
     private (MapPosition Position, int Cost)? Explore(Hero hero, HashSet<MapPosition> failed)
     {
+        var started = WorkClock.Now();
         var map = _state.Map;
         var owner = hero.Owner;
         var power = _ai.ArmyPower(hero.Army);
@@ -711,6 +712,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
             }
         }
 
+        WorkCounters.Exploration(seen.Count, started);
         return best;
 
         // Exploring walks only where a route walks on (RouteRules, as the hero's owner knows the map): never into a hero it knows of, an

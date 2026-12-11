@@ -13,7 +13,7 @@ public static class AtomicFile
 
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
 
-    /// <summary>Writes <paramref name="text"/> as UTF-8 without a byte order mark: the bytes <see cref="File.WriteAllText(string, string?)"/> writes.</summary>
+    /// <summary>Writes <paramref name="text"/> as UTF-8 without a byte order mark: the bytes <c>File.WriteAllText</c> writes (which the build refuses in the core, ADR-521).</summary>
     public static void WriteAllText(string path, string text) => Write(path, stream =>
     {
         var bytes = Utf8.GetBytes(text);

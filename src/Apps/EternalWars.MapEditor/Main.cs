@@ -122,7 +122,7 @@ public partial class Main : Node3D
         probe.Bind(
             new EditorPerfHost(
                 path => _parts.Files.Open(path), () => _mapFiles.LastLoadMs, () => _parts.Editor.Scenario.Map, () => _parts.Workspace.MapView.GetGlobalRect(),
-                () => _parts.Commands.Run("tool.terrain"), () => _problems, ValidationOfSnapshot, PerfContents),
+                () => _parts.Commands.Run("tool.terrain"), () => _problems, ValidationOfSnapshot, PerfContents, () => _parts.World?.ObjectBatches ?? 0),
             Path.GetFullPath(map), Path.GetFullPath(report));
     }
 

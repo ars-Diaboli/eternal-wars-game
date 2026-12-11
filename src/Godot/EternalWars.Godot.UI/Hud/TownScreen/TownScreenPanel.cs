@@ -84,7 +84,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private readonly List<Button> _buildingButtons = [];
     private readonly HBoxContainer _income = new();
     private readonly Label _growth = new() { MouseFilter = MouseFilterEnum.Pass };
-    private readonly Books.SpellBookView _tavernBook = new(); // a tavern hero's book over the screen (ADR-508)
+    private Books.SpellBookView? _tavernBook; // a tavern hero's book over the screen (ADR-508), made when first opened: a node never in the tree is never freed
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(300) };
     private readonly Button _upgradeAll = new() { Text = "Upgrade all" };
     /// <summary>The quick recruitment row: a slot per line with how many wait (<see cref="ShowQuickRecruit"/>).</summary>
@@ -420,7 +420,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     public void CloseWindow()
     {
         OpenWindow = null;
-        _tavernBook.Close();
+        _tavernBook?.Close();
         _scene?.Unfocus(); // the camera eases back from the building
         if (_scene is { HasGhost: true } scene)
         {
@@ -514,9 +514,9 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
         if (TownScreenKeys.Pressed(@event, TownKey.Back))
         {
-            if (_tavernBook.Visible)
+            if (_tavernBook is { Visible: true } book)
             {
-                _tavernBook.Close(); // the book first, then the tavern window
+                book.Close(); // the book first, then the tavern window
             }
             else if (OpenWindow is not null)
             {

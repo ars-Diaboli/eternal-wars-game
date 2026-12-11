@@ -7,6 +7,7 @@ namespace EternalWars.Core.Tests;
 /// The project dependency rules (docs/technical/architecture.md, "Dependency rules"; ADR-174): each project references only what its tier may.
 /// <c>Directory.Build.targets</c> only keeps Godot out of the core; this checks every rule of the table, from the project files.
 /// </summary>
+[Trait("Category", "Guard")]
 public class ArchitectureTests
 {
     /// <summary>What each project may reference ("avoid" counts as allowed); an app may reference every library but no other app.</summary>

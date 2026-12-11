@@ -1,0 +1,111 @@
+using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Game;
+
+namespace EternalWars.Core.Tests.Domain;
+
+/// <summary>
+/// The renderer's and the tree's numbers in the timing reports (ADR-521): a frame over its draw-call, primitive or video-memory budget is a
+/// miss, and so are nodes that pile up or stay outside the tree over the turn switches.
+/// </summary>
+public class RenderLoadTests
+{
+    private const long Megabyte = 1024 * 1024;
+    private static readonly FrameStats Smooth = FrameStats.Of([10, 10, 10, 10]);
+
+    private static readonly RenderLoad Within = new(
+        GameTimings.DrawCallBudget, GameTimings.PrimitiveBudget, GameTimings.VideoMemoryBudgetBytes, Nodes: 9000, OrphanNodes: 3, Batches: 400);
+
+    private static GameTimings Game(RenderLoad? idle = null, RenderLoad? peak = null, RenderLoad? end = null) =>
+        new("test map", 3000, Smooth, Smooth, FrameStats.Of([120, 80]), Smooth, Kept: 4, Redrawn: 20)
+        {
+            IdleLoad = idle ?? Within, PanningPeak = peak ?? Within, EndLoad = end ?? Within,
+        };
+
+    [Fact]
+    public void Max_TakesTheLargerOfEachNumber()
+    {
+        var one = new RenderLoad(DrawCalls: 10, Primitives: 500, VideoMemoryBytes: 7, Nodes: 3, OrphanNodes: 9, Batches: 1);
+        var other = new RenderLoad(DrawCalls: 12, Primitives: 400, VideoMemoryBytes: 8, Nodes: 2, OrphanNodes: 9, Batches: 5);
+
+        Assert.Equal(new RenderLoad(12, 500, 8, 3, 9, 5), one.Max(other));
+    }
+
+    [Fact]
+    public void Text_NamesEveryNumber() =>
+        Assert.Equal(
+            "  1,234 draw calls    2,000,000 primitives      512 MB video     9,000 nodes (3 orphans)      400 batches",
+            new RenderLoad(1234, 2_000_000, 512 * Megabyte, 9000, 3, 400).Text());
+
+    [Fact]
+    public void ABudget_NamesEachNumberOverIt()
+    {
+        var budget = new RenderBudget(DrawCalls: 1000, Primitives: 50_000, VideoMemoryBytes: 256 * Megabyte);
+
+        Assert.Empty(budget.Over("a frame", new RenderLoad(1000, 50_000, 256 * Megabyte, 1, 0, 1)));
+        Assert.Equal(
+            ["a frame took 1,001 draw calls, over 1,000", "a frame drew 50,001 primitives, over 50,000", "a frame held 300 MB of video memory, over 256 MB"],
+            budget.Over("a frame", new RenderLoad(1001, 50_001, 300 * Megabyte, 1, 0, 1)));
+    }
+
+    [Fact]
+    public void TheGame_AtItsBudgets_MissesNothing_AndReportsTheLoads()
+    {
+        var timings = Game();
+
+        Assert.Empty(timings.Misses());
+        Assert.Contains("idle frame  " + Within.Text(), timings.Text(), StringComparison.Ordinal);
+        Assert.Contains("pan peak    " + Within.Text(), timings.Text(), StringComparison.Ordinal);
+        Assert.Contains("at the end  " + Within.Text(), timings.Text(), StringComparison.Ordinal);
+        Assert.Contains("frame budget", timings.Text(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheGame_WithoutLoads_ReportsNoneAndMissesNothing()
+    {
+        var timings = new GameTimings("test map", 3000, Smooth, Smooth, FrameStats.Of([120, 80]), Smooth, Kept: 4, Redrawn: 20);
+
+        Assert.Empty(timings.Misses());
+        Assert.DoesNotContain("frame budget", timings.Text(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheGame_OverAFrameBudget_MissesIt_ForTheIdleAndThePanningFrames()
+    {
+        var dear = Within with { DrawCalls = GameTimings.DrawCallBudget + 1 };
+
+        Assert.Equal(
+            [$"an idle frame took {dear.DrawCalls:N0} draw calls, over {GameTimings.DrawCallBudget:N0}"],
+            Game(idle: dear, end: dear).Misses());
+        Assert.Equal(
+            [$"a panning frame drew {GameTimings.PrimitiveBudget + 1:N0} primitives, over {GameTimings.PrimitiveBudget:N0}"],
+            Game(peak: Within with { Primitives = GameTimings.PrimitiveBudget + 1 }).Misses());
+    }
+
+    [Fact]
+    public void TheGame_WithNodesPilingUpOverTheSwitches_MissesTheNodeBudget()
+    {
+        Assert.Empty(Game(end: Within with { Nodes = Within.Nodes + GameTimings.NodeGrowthBudget }).Misses());
+        Assert.Equal(
+            [$"{GameTimings.NodeGrowthBudget + 1:N0} more nodes alive after the switches than before, over {GameTimings.NodeGrowthBudget:N0}"],
+            Game(end: Within with { Nodes = Within.Nodes + GameTimings.NodeGrowthBudget + 1 }).Misses());
+    }
+
+    [Fact]
+    public void TheGame_WithMoreNodesOutsideTheTreeAfterTheSwitches_MissesIt() =>
+        Assert.Equal(
+            ["2 more nodes outside the tree after the switches than before (removed and never freed)"],
+            Game(end: Within with { OrphanNodes = Within.OrphanNodes + 2 }).Misses());
+
+    [Fact]
+    public void TheEditor_OverAFrameBudget_MissesIt()
+    {
+        var within = new RenderLoad(EditorTimings.DrawCallBudget, EditorTimings.PrimitiveBudget, EditorTimings.VideoMemoryBudgetBytes, 5000, 2, 300);
+        var timings = new EditorTimings("test map", 1200, 200, Smooth, Smooth, Smooth, 20, 90) { IdleLoad = within, EndLoad = within };
+
+        Assert.Empty(timings.Misses());
+        Assert.Contains("idle frame  " + within.Text(), timings.Text(), StringComparison.Ordinal);
+        Assert.Equal(
+            [$"a frame after the stroke took {EditorTimings.DrawCallBudget + 1:N0} draw calls, over {EditorTimings.DrawCallBudget:N0}"],
+            (timings with { EndLoad = within with { DrawCalls = EditorTimings.DrawCallBudget + 1 } }).Misses());
+    }
+}

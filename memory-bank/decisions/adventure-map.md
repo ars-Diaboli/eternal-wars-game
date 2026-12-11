@@ -37,6 +37,7 @@
 | [142](#adr-142-scouting-reveals-information-built-adr-125-2026-11-06) | Scouting reveals information, built (ADR-125, 2026-11-06) | implemented |
 | [205](#adr-205-routes-are-the-cheapest-the-ai-weighs-its-targets-with-one-cost-map-adr-013-adr-040-adr-120-2026-11-17) | Routes are the cheapest; the AI weighs its targets with one cost map (ADR-013, ADR-040, ADR-120, 2026-11-17) | implemented |
 | [465](#adr-465-hired-heroes-drawn-on-the-map-a-meeting-by-click-a-visited-screen-after-the-walk-owner-adr-153-2026-12-03) | Hired heroes drawn on the map, a meeting by click, a visited screen after the walk (owner, ADR-153, 2026-12-03) | implemented |
+| [520](#adr-520-a-map-garrison-that-changes-hands-reveals-the-ground-around-it-owner-map-38-adr-442-2026-12-11) | A map garrison that changes hands reveals the ground around it (owner, MAP-38, ADR-442, 2026-12-11) | accepted; to build |
 
 
 ### ADR-005: Square adventure grid; square combat grid with multi-cell units
@@ -724,3 +725,14 @@ run. Points marked *(proposal)* are the agent's choices made while building. Rul
 - **Entering a town skipped the walk**: the town screen opened, and hid the map, as soon as the command ran, before the steps played.
   A screen a visit opens (a town, a marketplace, a dwelling, a service) now waits until every booked step has played
   (`MapViewContext.AfterPlayback`), and opens only if the hero still stands at the object then.
+
+### ADR-520: A map garrison that changes hands reveals the ground around it (owner, MAP-38, ADR-442, 2026-12-11)
+**Status**: accepted (2026-12-11); not built yet. The owner's answer to MAP-38.
+
+- **Before**: a town, mine, map dwelling or resource provider that changes hands reveals the ground around it to its new owner. A map
+  garrison only refreshes what players remember of it, though it scouts like a mine (ADR-442 left it so, as a fog and digest change).
+- **Rule**: a map garrison that changes hands reveals the ground around it to its new owner at once, like the other four kinds, with the
+  sight it scouts with.
+- **To build**: the reveal in the garrison's owner change, a `TestWorld` fog test, the sim A/B (the fog and the AI's games change), the
+  golden games pinned again if their digests move, and the rule stated in [adventure-map.md](../../docs/design/adventure-map.md) once
+  it is in.

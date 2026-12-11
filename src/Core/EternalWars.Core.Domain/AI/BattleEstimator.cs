@@ -76,9 +76,9 @@ internal sealed class BattleEstimator(GameState state)
 
         if (!_older.Remove(key, out estimate))
         {
-            var started = System.Diagnostics.Stopwatch.GetTimestamp();
+            var started = WorkClock.Now();
             estimate = Simulate(attacker, defender, defenderAttack, defenderDefense, siege);
-            _counters = _counters with { Played = _counters.Played + 1, Time = _counters.Time + System.Diagnostics.Stopwatch.GetElapsedTime(started) };
+            _counters = _counters with { Played = _counters.Played + 1, Time = _counters.Time + WorkClock.Since(started) };
         }
 
         if (_recent.Count >= Capacity)

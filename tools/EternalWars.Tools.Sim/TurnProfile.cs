@@ -62,6 +62,32 @@ internal sealed class TurnProfile
         _current = null;
     }
 
+    /// <summary>The mean time of a turn in milliseconds (0 before any turn): what <c>--max-ms-per-turn</c> is held against.</summary>
+    public double MeanMilliseconds => _turns.Count == 0 ? 0 : _turns.Sum(t => t.Time.TotalMilliseconds) / _turns.Count;
+
+    /// <summary>
+    /// The work of the turns as counts only, a line a kind: the same on every run and machine for a map, seed and number of days, so a test pins
+    /// them (ADR-521) and a search added or a cache lost shows as a changed line.
+    /// </summary>
+    public List<string> Counts()
+    {
+        var (paths, estimates, work) = (default(PathSearchCounters), default(BattleEstimateCounters), default(WorkCounters));
+        foreach (var turn in _turns)
+        {
+            paths += turn.Paths;
+            estimates += turn.Estimates;
+            work += turn.Work;
+        }
+
+        return
+        [
+            $"turns {_turns.Count}, battles {_turns.Sum(t => t.Battles)}",
+            $"path searches {paths.Searches}, found {paths.Found}, cost maps {paths.Floods}, tiles expanded {paths.Expanded}",
+            $"battle estimates asked {estimates.Asked}, played {estimates.Played}",
+            work.Counts,
+        ];
+    }
+
     public List<string> Describe(GameState state)
     {
         if (_turns.Count == 0)
@@ -85,6 +111,10 @@ internal sealed class TurnProfile
             $"  target lists {total.Work.TargetLists} ({(double)total.Work.TargetLists / _turns.Count:0} a turn), {total.Work.Targets} targets " +
             $"({(total.Work.TargetLists == 0 ? 0 : (double)total.Work.Targets / total.Work.TargetLists):0} a list); memory refreshes {total.Work.MemoryRefreshes} " +
             $"({(double)total.Work.MemoryRefreshes / _turns.Count:0.0} a turn); caravan searches {total.Work.CaravanSearches} ({(double)total.Work.CaravanSearches / _turns.Count:0.0} a turn)",
+            $"  exploring {total.Work.Explorations} searches, {total.Work.ExploreTiles} tiles ({(total.Work.Explorations == 0 ? 0 : (double)total.Work.ExploreTiles / total.Work.Explorations):0} each) in " +
+            $"{total.Work.ExploreTime.TotalMilliseconds:0} ms ({100 * total.Work.ExploreTime / total.Time:0} % of the turns, its route costs included); threat lists {total.Work.ThreatLists}, " +
+            $"enemy reaches {total.Work.EnemyReaches} in {total.Work.ReachTime.TotalMilliseconds:0} ms; town rounds {total.Work.TownRounds} in {total.Work.TownTime.TotalMilliseconds:0} ms " +
+            $"({100 * total.Work.TownTime / total.Time:0} % of the turns)",
         };
         foreach (var group in _turns.GroupBy(t => t.Player).OrderBy(g => g.Key.Value))
         {
@@ -100,7 +130,8 @@ internal sealed class TurnProfile
 
         lines.Add("  slowest turns:");
         lines.AddRange(_turns.OrderByDescending(t => t.Time).Take(5).Select(t =>
-            $"    day {t.Day,-3} {state.GetPlayer(t.Player).Name,-8} {t.Time.TotalMilliseconds,6:0} ms, {t.Paths.Searches,5} searches, {t.Paths.Floods,3} maps, {t.Paths.Expanded,8} tiles in {t.Paths.Time.TotalMilliseconds,4:0} ms, {t.Battles} battles ({t.BattleTime.TotalMilliseconds:0} ms)"));
+            $"    day {t.Day,-3} {state.GetPlayer(t.Player).Name,-8} {t.Time.TotalMilliseconds,6:0} ms, {t.Paths.Searches,5} searches, {t.Paths.Floods,3} maps, {t.Paths.Expanded,8} tiles in {t.Paths.Time.TotalMilliseconds,4:0} ms, {t.Battles} battles ({t.BattleTime.TotalMilliseconds:0} ms), " +
+            $"estimates {t.Estimates.Time.TotalMilliseconds:0} ms, exploring {t.Work.Explorations} ({t.Work.ExploreTiles} tiles) {t.Work.ExploreTime.TotalMilliseconds:0} ms, towns {t.Work.TownTime.TotalMilliseconds:0} ms"));
         return lines;
 
         static Turn Sum(IEnumerable<Turn> turns) => turns.Aggregate(new Turn(0, default), (sum, t) =>

@@ -8,7 +8,22 @@ namespace EternalWars.Core.Tests;
 /// </summary>
 internal static class Pinned
 {
-    public static bool Updating => Environment.GetEnvironmentVariable("EW_UPDATE_PINNED") == "1";
+    public static bool Updating
+    {
+        get
+        {
+            if (Environment.GetEnvironmentVariable("EW_UPDATE_PINNED") != "1")
+            {
+                return false;
+            }
+
+            // On a build server a pin is checked, never written: with the switch left on there, every pin test would pass whatever it found (ADR-521).
+            Assert.True(
+                string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CI")),
+                "EW_UPDATE_PINNED=1 is set on a build server (CI is set): pins are rewritten on a developer's machine, reviewed and committed.");
+            return true;
+        }
+    }
 
     /// <summary>The folder of the calling test's source file (the pinned files live in the source tree, not the build output).</summary>
     public static string Folder([CallerFilePath] string caller = "") => Path.GetDirectoryName(caller)!;

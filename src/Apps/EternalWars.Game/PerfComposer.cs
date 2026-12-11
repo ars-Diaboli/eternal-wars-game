@@ -21,7 +21,7 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
         var probe = new GamePerfProbe { Name = "PerfProbe" };
         parts.Root.AddChild(probe);
         probe.Bind(
-            new GamePerfHost(() => Start(Path.GetFullPath(map)), Contents, Look, EndTurn, () => parts.World.LastObjectRebuild),
+            new GamePerfHost(() => Start(Path.GetFullPath(map)), Contents, Look, EndTurn, () => parts.World.LastObjectRebuild, () => parts.World.ObjectBatches),
             Path.GetFullPath(report));
     }
 

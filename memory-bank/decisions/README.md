@@ -2,14 +2,14 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-520**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-522**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
-| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 48 |
-| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 31 |
+| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. |49 |
+| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 32 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 10 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
 | [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 21 |
@@ -546,3 +546,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [517](combat.md#adr-517-the-druids-cast-regrowth-instead-of-call-lightning-owner-adr-513-2026-12-06) | combat | The Druids cast Regrowth instead of Call Lightning (owner, ADR-513, 2026-12-06) | implemented |
 | [518](heroes.md#adr-518-the-owners-preferred-creatures-lines-swapped-among-havens-and-dungeons-heroes-sesha-and-valeska-rune-swapped-and-campaign-heroes-free-to-prefer-another-line-than-the-hero-they-copy-owner-adr-048-adr-298-2026-12-07) | heroes | The owner's preferred creatures: lines swapped among Haven's and Dungeon's heroes, Sesha and Valeska Rune swapped, and campaign heroes free to prefer another line than the hero they copy (owner, ADR-048, ADR-298, 2026-12-07) | implemented |
 | [519](towns-and-economy.md#adr-519-the-bestiary-its-name-without-the-swamp-and-the-shaman-line-its-tier-2-in-place-of-the-jungle-horror-owner-adr-361-adr-507-2026-12-07) | towns-and-economy | The Bestiary: its name without the swamp, and the Shaman line its tier 2 in place of the Jungle Horror (owner, ADR-361, ADR-507, 2026-12-07) | implemented |
+| [520](adventure-map.md#adr-520-a-map-garrison-that-changes-hands-reveals-the-ground-around-it-owner-map-38-adr-442-2026-12-11) | adventure-map | A map garrison that changes hands reveals the ground around it (owner, MAP-38, ADR-442, 2026-12-11) | accepted; to build |
+| [521](architecture.md#adr-521-instruments-and-guardrails-of-the-fourth-code-review-render-loads-with-budgets-in-the-timing-probes-pinned-work-counters-generation-timed-by-stage-the-size-ratchet-banned-apis-in-the-core-the-guard-script-and-its-hook-the-views-handler-times-a-reviewer-agent-adr-036-adr-469-adr-472-2026-12-11) | architecture | Instruments and guardrails of the fourth code review: render loads with budgets in the timing probes, pinned work counters, generation timed by stage, the size ratchet, banned APIs in the core, the guard script and its hook, the views' handler times, a reviewer agent (ADR-036, ADR-469, ADR-472, 2026-12-11) | implemented |

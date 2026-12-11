@@ -1,4 +1,5 @@
 using System.Globalization;
+using EternalWars.Core.Domain.Game;
 
 namespace EternalWars.Core.Domain.Editing;
 
@@ -49,6 +50,22 @@ public sealed record EditorTimings(
     public const double PaintFps = 60;
     public const double StallMs = 50;
 
+    /// <summary>
+    /// The most a frame of the timed map may cost the renderer in the editor (ADR-521): counts, which do not depend on the machine's speed, for the benchmark
+    /// map at the project's window size, set a tenth over what that map costs today and lowered as the rendering work lands.
+    /// </summary>
+    public static RenderBudget FrameBudget { get; } = new(DrawCalls: DrawCallBudget, Primitives: PrimitiveBudget, VideoMemoryBytes: VideoMemoryBudgetBytes);
+
+    public const long DrawCallBudget = 4_310;
+    public const long PrimitiveBudget = 4_625_000;
+    public const long VideoMemoryBudgetBytes = 945L * 1024 * 1024;
+
+    /// <summary>The renderer's and the tree's numbers on the last idle frame; null when not sampled.</summary>
+    public RenderLoad? IdleLoad { get; init; }
+
+    /// <summary>The numbers once the stroke is painted and checked; null when not sampled.</summary>
+    public RenderLoad? EndLoad { get; init; }
+
     /// <summary>The budgets missed, in words; empty when every one is met.</summary>
     public IReadOnlyList<string> Misses()
     {
@@ -73,6 +90,16 @@ public sealed record EditorTimings(
             misses.Add(Invariant($"validation stalled a frame for {Math.Max(Validating.WorstMs, SnapshotMs):0} ms, over {StallMs:0} ms"));
         }
 
+        if (IdleLoad is { } idle)
+        {
+            misses.AddRange(FrameBudget.Over("an idle frame", idle));
+        }
+
+        if (EndLoad is { } end)
+        {
+            misses.AddRange(FrameBudget.Over("a frame after the stroke", end));
+        }
+
         return misses;
     }
 
@@ -91,6 +118,20 @@ public sealed record EditorTimings(
             Frames("validating", Validating),
             Invariant($"validation  {SnapshotMs,8:0.0} ms copying on the main thread, {ValidateMs:0} ms checking on a task (stall budget {StallMs:0} ms)"),
         };
+        foreach (var (name, load) in new[] { ("idle frame", IdleLoad), ("at the end", EndLoad) })
+        {
+            if (load is not null)
+            {
+                lines.Add($"{name,-12}{load.Text()}");
+            }
+        }
+
+        if (IdleLoad is not null)
+        {
+            lines.Add(Invariant(
+                $"frame budget{FrameBudget.DrawCalls,7:N0} draw calls   {FrameBudget.Primitives,10:N0} primitives   {FrameBudget.VideoMemoryBytes / (1024.0 * 1024.0),6:N0} MB video"));
+        }
+
         var misses = Misses();
         lines.AddRange(misses.Count == 0 ? ["every budget met"] : misses.Select(m => $"MISSED: {m}"));
         return string.Join('\n', lines);

@@ -5,6 +5,7 @@ using EternalWars.Core.Events;
 namespace EternalWars.Core.Tests.Domain;
 
 /// <summary>A static <c>*Rules</c> class is pure queries (constants, checks, costs, odds); the changes they lead to are services' (code review R9).</summary>
+[Trait("Category", "Guard")]
 public class RulesPurityTests
 {
     private static readonly List<Type> RulesClasses =

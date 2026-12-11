@@ -7,7 +7,7 @@ Every question has a stable id (`RMG-8`, `TOWN-4`, …) so the roadmap and ADRs 
 design area**; its lettered points (a, b, …) are parts of the same decision. **🚧** marks a question that stops a roadmap
 item; the others can wait. Each question ends with a **proposal** the agent will use if the owner agrees.
 
-**Updated 2026-12-03**: UI-4 (the theme's near values) answered (ADR-470), LOC-1 (localisation) answered (ADR-471).
+**Updated 2026-12-11**: MAP-38 (a garrison's flag and sight) answered (ADR-520); CMB-14 and EVT-7 asked by the fourth code review.
 
 ## 🚧 Blocking now
 
@@ -24,7 +24,7 @@ Nothing blocking.
 **TOWN-12 More unique buildings** (owner, 2026-11-04: the first set in ADR-126 is "just one set", more come later). Which further
 faction-specific buildings does each town get (HoMM3 has 2–4 a town)?
 
-**Proposal**: open; the owner adds them here.
+**Proposal**: open; the owner adds them here or in [ideas.md](ideas.md) (owner, 2026-12-11).
 
 ## Game flow and content
 
@@ -41,10 +41,23 @@ the Behemoth line; whether a non-dragon line stays Large (Behemoths, Hydras or n
 <a id="cont-5"></a>
 **CONT-5 Primal Fury names.** One name for both towns, or a Bestiary name? "Warcry" for Stronghold and "Spiritual Totems" for the Bestiary, or one?
 
-<a id="map-38"></a>
-**MAP-38 A garrison's flag and sight.** A town, mine, map dwelling or resource provider that changes hands reveals the ground around it to
-its new owner; a map garrison does not (it only updates what players remember of it), though it scouts like a mine (ADR-442). Should it?
-Proposal: yes, like the others; it changes fog and the AI's games, so it needs the sim A/B.
+<a id="evt-7"></a>
+**EVT-7 A map event's Build and the town's building rules.** The Build action raises a dwelling or a building with every requirement
+(EVT-4 a), and checks neither the seven-of-nine dwellings rule (a line the town's choices closed) nor the one-Capitol rule
+(`BuildHandler`; found by the fourth code review, [plan](../docs/papers/code-health-plan-2026-12-11.md#bugs)). May an event break them?
+
+**Proposal**: no for the dwellings (a closed line is skipped, so a town never holds more than seven lines) and yes for the Capitol (a
+map's author may give a second one); the editor's validator warns about a Build that will be skipped.
+
+## Combat
+
+<a id="cmb-14"></a>
+**CMB-14 The computer's Druids and Regrowth.** Regrowth is the Druids' only spell (ADR-517). The battle AI casts a creature's buff only
+when the caster has nothing to hit (ADR-120), and a shooter with shots always has, so computer Druids almost never cast it (`BattleAi`'s
+creature cast; found by the fourth code review). Should they?
+
+**Proposal**: count the casts in `sim battle` first; if near none, weigh a heal like a damage spell (the hit points it gives back
+against the caster's own shot) and keep "only when idle" for the other buffs; then check the win rates with `sim battle`.
 
 ## Numbers to tune (not questions)
 Placeholders that wait for play-testing (kept as they are, ADR-118): caravan cost (ADR-054); the difficulty's starting resources (ADR-063, ADR-225);
@@ -62,7 +75,7 @@ One line per question; the ADR holds the detail.
 - **Scope**: fidelity ADR-008; art [presentation.md](../docs/design/presentation.md); modes, platforms, harness, slice ADR-034; lore drafted by Claude.
 - **Adventure map**: scale ADR-020, camera ADR-022, terrain ADR-011/045, native terrain ADR-032, roads ADR-024/032, movement ADR-018/037, fog
   ADR-017/031, gates ADR-026, meeting heroes ADR-027, resources ADR-019, chests ADR-039, mines ADR-034, guards ADR-040/065, no sea ADR-051,
-  relief ADR-075/181, MAP-37 ADR-182.
+  relief ADR-075/181, MAP-37 ADR-182; MAP-38 (a garrison's flag reveals the ground) ADR-520.
 - **Objects**: MAP-1 … MAP-14 ADR-068; MAP-15 … MAP-19, MAP-21 … MAP-24 ADR-070; MAP-20 ADR-071; MAP-23 corrected ADR-072; MAP-35 (Pandora's Box) ADR-100;
   MAP-36 (the Grail's puzzle map) ADR-140.
 - **Towns**: groups ADR-010/028/029, tech tree ADR-030/046, income ADR-025, caravans ADR-054, tavern ADR-060/070, governors ADR-063, TOWN-1 fort

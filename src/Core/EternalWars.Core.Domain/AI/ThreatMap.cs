@@ -41,6 +41,7 @@ internal sealed class ThreatMap(AiContext ai)
 
         if (!_threats.TryGetValue(owner, out var threats))
         {
+            WorkCounters.ThreatList();
             threats = [.. _state.Heroes
                 .Where(h => _state.AreEnemies(owner, h.Owner) && _state.CanSee(owner, h) && _state.Fog.IsExplored(owner, h.Position))
                 .Select(h => (h, ai.ArmyPower(ai.Seen(h)), ReachOf(h)))];
@@ -71,10 +72,12 @@ internal sealed class ThreatMap(AiContext ai)
             return known;
         }
 
+        var started = WorkClock.Now();
         var budget = Math.Max(1, MovementAllowance.Daily(_state, enemy)); // its next day: what its army allows
         _paths ??= new PathFinder(_state);
         var reach = _paths.DayReach(enemy, budget, RouteView.Full, _flood ??= new PathFinder.CostMap());
         _reach[(enemy.Id, enemy.Position)] = reach;
+        WorkCounters.EnemyReach(started);
         return reach;
     }
 

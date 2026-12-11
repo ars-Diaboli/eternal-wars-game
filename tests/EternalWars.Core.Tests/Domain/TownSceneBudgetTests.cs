@@ -62,4 +62,14 @@ public class TownSceneBudgetTests
             "triangles 1,600,000 of 1,500,000 OVER; draw calls 2,100 of 2,000 OVER; video memory 900 MB of 1,024 MB; frame time 10.0 ms (CPU 10.0 ms, GPU 10.0 ms) of 16.7 ms",
             TownSceneBudget.Describe(heavy, BudgetTarget.ReferencePc));
     }
+
+    /// <summary>The counts fail a run that measures a scene; the times only show (ADR-521).</summary>
+    [Fact]
+    public void The_counts_are_the_triangles_the_draw_calls_and_the_video_memory()
+    {
+        var lines = TownSceneBudget.Lines(new FrameSample(1, 1, 1, 1, 1) { OpenMilliseconds = 1 }, BudgetTarget.ReferencePc);
+
+        Assert.Equal(["Triangles", "Draw calls", "Video memory"], lines.Where(l => l.IsCount).Select(l => l.Label));
+        Assert.Equal(["Frame time", "Opened in"], lines.Where(l => !l.IsCount).Select(l => l.Label));
+    }
 }

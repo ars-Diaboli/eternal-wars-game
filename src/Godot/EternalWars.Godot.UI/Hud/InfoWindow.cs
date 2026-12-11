@@ -15,7 +15,7 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class InfoWindow : CanvasLayer
 {
     /// <summary>A right button held at least this long closes the window when it is let go.</summary>
-    private const ulong HoldMilliseconds = 300;
+    private const double HoldSeconds = 0.3;
 
     private const float Width = 440;
 
@@ -26,7 +26,7 @@ public partial class InfoWindow : CanvasLayer
     private readonly Label _title = new();
     private readonly Label _kind = new() { Modulate = new Color(0.75f, 0.75f, 0.8f) };
     private readonly VBoxContainer _lines = new();
-    private ulong _openedAt;
+    private double _shownFor; // in the frames' own time, so a recorded run's slow frames do not turn a click into a hold
 
     /// <summary>The window in the tree, if any.</summary>
     public static InfoWindow? Current { get; private set; }
@@ -81,7 +81,7 @@ public partial class InfoWindow : CanvasLayer
         }
 
         _panel.Visible = true;
-        _openedAt = Time.GetTicksMsec();
+        _shownFor = 0;
         var pointer = at ?? _panel.GetViewport().GetMousePosition();
         Place(pointer);
         Callable.From(() => Place(pointer)).CallDeferred(); // the wrapped labels know their height a frame later
@@ -101,6 +101,14 @@ public partial class InfoWindow : CanvasLayer
         var x = pointer.X + 16 + size.X > screen.X ? pointer.X - 16 - size.X : pointer.X + 16;
         var y = Math.Clamp(pointer.Y - (size.Y / 2), UiSpacing.ScreenEdge, Math.Max(UiSpacing.ScreenEdge, screen.Y - size.Y - UiSpacing.ScreenEdge));
         _panel.Position = new Vector2(Math.Clamp(x, UiSpacing.ScreenEdge, Math.Max(UiSpacing.ScreenEdge, screen.X - size.X - UiSpacing.ScreenEdge)), y);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Shown is not null)
+        {
+            _shownFor += delta;
+        }
     }
 
     public override void _Input(InputEvent @event)
@@ -130,7 +138,7 @@ public partial class InfoWindow : CanvasLayer
 
         switch (@event)
         {
-            case InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Right } when Time.GetTicksMsec() - _openedAt >= HoldMilliseconds:
+            case InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Right } when _shownFor >= HoldSeconds:
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Middle }:
             case InputEventKey { Pressed: true, Keycode: Key.Escape }:
                 Close();

@@ -59,6 +59,7 @@
 | [471](#adr-471-localisation-after-10-keys-and-an-english-table-in-core-cldr-plurals-the-information-windows-first-meanwhile-nothing-new-that-blocks-it-owner-loc-1-adr-239-2026-12-03) | Localisation after 1.0: keys and an English table in Core, CLDR plurals, the information windows first; meanwhile nothing new that blocks it (owner, LOC-1, ADR-239, 2026-12-03) | accepted; partly superseded by ADR-496 |
 | [472](#adr-472-code-health-plan-closed-the-games-timing-on-a-large-hot-seat-map-save-and-hot-seat-smoke-scenarios-lan-in-godot-the-complexity-ratchet-at-30-adr-226-adr-278-adr-469-2026-12-03) | Code health plan closed: the game's timing on a large hot-seat map, save and hot-seat smoke scenarios, LAN in Godot, the complexity ratchet at 30 (ADR-226, ADR-278, ADR-469, 2026-12-03) | implemented |
 | [496](#adr-496-localisation-now-keyed-text-tables-in-core-godots-translationserver-fed-from-them-a-language-setting-and-a-pseudo-language-the-menus-the-end-screen-and-the-leaderboard-moved-first-owner-adr-471-2026-12-05) | Localisation now: keyed text tables in Core, Godot's TranslationServer fed from them, a language setting and a pseudo-language; the menus, the end screen and the leaderboard moved first (owner, ADR-471, 2026-12-05) | implemented |
+| [521](#adr-521-instruments-and-guardrails-of-the-fourth-code-review-render-loads-with-budgets-in-the-timing-probes-pinned-work-counters-generation-timed-by-stage-the-size-ratchet-banned-apis-in-the-core-the-guard-script-and-its-hook-the-views-handler-times-a-reviewer-agent-adr-036-adr-469-adr-472-2026-12-11) | Instruments and guardrails of the fourth code review: render loads with budgets in the timing probes, pinned work counters, generation timed by stage, the size ratchet, banned APIs in the core, the guard script and its hook, the views' handler times, a reviewer agent (ADR-036, ADR-469, ADR-472, 2026-12-11) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1101,3 +1102,64 @@ strings to keyed tables early is far cheaper than retrofitting it later."
 - **Tests**: `LocalisationTests` (every key a `Texts` call names in `src/` is in the English table; the keys made from achievement ids and
   graph metrics; every table's arguments match English's; the plural rules; plural lines and the count; fallbacks; a designer's table;
   filling; a broken table's errors; the pseudo-language; the setting in the settings file).
+
+### ADR-521: Instruments and guardrails of the fourth code review: render loads with budgets in the timing probes, pinned work counters, generation timed by stage, the size ratchet, banned APIs in the core, the guard script and its hook, the views' handler times, a reviewer agent (ADR-036, ADR-469, ADR-472, 2026-12-11)
+**Status**: implemented (2026-12-11). Phase 0 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md)
+(its guardrails G1–G4 and G10); the numbers measured are in the plan. No rule or format change.
+
+- **Render loads in the probes** (`RenderLoad`, `RenderBudget` in Core.Domain; `RenderLoads.Sample` in Godot.UI): the last frame's draw
+  calls and primitives, the video memory held, the nodes alive and outside the tree, and the batches the map's objects are drawn with.
+  `GamePerfProbe` samples the last idle frame, the dearest frame of the pan and the end of the run; `EditorPerfProbe` the last idle frame
+  and the end. `GameTimings` and `EditorTimings` print them and miss on `FrameBudget` (a tenth over what the benchmark map costs today:
+  the game 1,270 draw calls, 4.83 M primitives, 715 MB; the editor 4,310, 4.625 M, 945 MB), the game also on more than 1,500 more nodes
+  alive after the eight switches and on any more nodes outside the tree. The budgets only go down, as the rendering work lands.
+  *(choice: counts rather than times, since a count does not depend on the machine's speed and a frame time is the laptop's that day;
+  draw calls and primitives are the same on every run, video memory moves by a few per cent.)* The frame at the end of the run is
+  printed and not held to the budget: after eight switches it draws every person's view of the objects (1,330 draw calls, 1,499
+  batches), which is Phase 2's to remove.
+- **The budget overlay fails a run**: with `--budget`, a scene (the map, a battle, a town) over the town scene budget's triangles, draw
+  calls or video memory (its `BudgetLine.IsCount` lines) logs an error once, so the three budget smoke scenarios fail instead of printing numbers nobody reads.
+- **Work counters pinned** (`WorkCounters`, `WorkCountPinTests`): the AI's work also counts explorations and their tiles, threat lists,
+  enemy reaches and town rounds (with the time spent exploring, on reaches and in the towns in `sim game --profile`). Two short computer games (`duel` at 72 and `ffa-4` at 96,
+  seed 1; the duel for 28 days, so the two meet and the threat map's reaches are counted, the four for 14) have every counter and the
+  state's digest pinned in `tests/.../Tools/WorkCounts.*.txt`: a change that makes the AI
+  search more, or play differently, fails with the numbers side by side. `EW_UPDATE_PINNED=1` rewrites the files when the change is
+  meant; it is refused when `CI` is set. *(choice: counts, not times, in the tests; times only as wide limits in CI.)*
+- **Speed limits in CI**: `sim game --max-ms-per-turn N` fails when a game's computer turns took longer on average; `sim generate --profile` prints
+  each attempt's time by stage (`GenerationProfile`: layout, terrain, connections, settlements, roads, rivers, free paths, treasure,
+  obelisks, signs, path joins, obstacles, water, relief, fairness) and `--max-seconds N` fails a slow one. CI runs `ffa-8` at 144 for 28
+  days under 250 ms a turn and generates `ffa-8` at 256 within 60 s, several times what they take today.
+- **The size ratchet** (`SizeRatchetTests`): no file under `src/` over 800 lines and no partial class over 1,500 lines across its files,
+  but the nine files and one class listed in the test, each with the size it may not pass; one that shrinks by more than 25 lines has
+  its allowance lowered, one under the limit must leave the list. The complexity ratchet's ways round are pinned beside it (ADR-469):
+  the suppressions counted (15), CA1502 named nowhere but in the suppression files, the threshold (30) only going down.
+- **Banned APIs in the core** (`Microsoft.CodeAnalysis.BannedApiAnalyzers`, RS0030, an error): every core project may not use
+  `System.Console` nor write a file in place (`File.WriteAll*`, `AppendAllText`: `AtomicFile`, ADR-431) (`BannedSymbols.Core.txt`);
+  Core.Domain and Core.Generation also not `System.Random` or the system's random numbers, the clocks (`Stopwatch` among them) or a
+  new GUID (`BannedSymbols.Rules.txt`), so ADR-036 is the compiler's. Two exceptions, each a pragma with its reason, listed in
+  `SizeRatchetTests` so a third fails: `WorkClock` (Core.Domain), the one place the clock is read, through which the rules and the
+  generator time their own work for a profile and nothing else; and `DemoScenario`, which draws its fixed demo map from
+  `new Random(seed)`: saves and replays rebuild that map from its seed, so another generator would change it under them. `DemoScenarioTests` pins the surface
+  its seed draws, since a seeded `System.Random` keeping its numbers across .NET versions is practice, not a promise.
+- **The guard** (`tools/guard.sh`, the trait `Category=Guard`): builds the tests and runs the tests that check a written rule
+  (`ArchitectureTests`, `RulesPurityTests`, `SizeRatchetTests`, `AtomicFileTests`, `ThemeTokenTests`, `IconPlacesTests`,
+  `LocalisationTests`): about a minute. `.claude/settings.json` runs it after an agent's every edit of a source or build file with the
+  Edit or Write tool (not blocking the edit; a broken rule or build comes back to the agent a little later as a message of its own),
+  one run at a time, on the tree the edited file is in. Only files held by another build count as "not checked", and that is
+  reported too; a run in which no test carries the trait fails. A new test of a written rule takes the trait.
+- **The views' handler times** (`HandlerTimes`, Godot.Shared): while a probe asks, every handler subscribed with `SubscribeWhileInTree`,
+  every `RefreshScheduler` refresh and every listener of the map context's viewer and level is timed by its view's class and what it
+  heard, its own time without the handlers that ran inside it. `GamePerfProbe` asks over each hot-seat switch and logs the eight dearest,
+  so a slow switch names its handlers. Outside a probe a handler is called as it is.
+- **The reviewer** (`.claude/agents/invariant-reviewer.md`): an agent that reads a finished change against the project's written rules
+  (the tiers, commands and decisions, determinism, events, what a player may know, formats, the UI's rules, performance budgets, tests and
+  the memory bank), runs the guard and the area's tests, and reports what breaks a rule, what weakens a guardrail and what no test
+  enforces. Run on a change before it is committed.
+- **Scripts**: `smoke-godot.ps1` matches errors by case (a warning's backtrace has frames named `…_error`) and `-Only` takes several
+  patterns; `perf-game.ps1 -Settings <file>` starts each run from a settings file (the atmosphere off, to compare) and
+  `-GameArguments` passes more (`--pipelines`), and it prints each switch with its handlers.
+- **Exit leaks fixed**: the town screen's tavern book is made when first opened, and a hero card shown as a prospect keeps the parts it
+  does not show as hidden children; both were nodes never added to the tree, so never freed.
+- **Not taken from the plan's wording**: CA1506 (class coupling) stays off, and the generator's culture-sensitive parsing and `Math.Pow`
+  are not banned yet: each needs its offenders fixed first (Phase 4). The text scans (`RulesPurityTests`, `AtomicFileTests`) stay beside the
+  analyzer.

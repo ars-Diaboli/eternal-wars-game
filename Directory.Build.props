@@ -22,4 +22,16 @@
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)complexity.globalconfig" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" />
   </ItemGroup>
+
+  <!--
+    Banned APIs in the core (ADR-521): RS0030 from Microsoft.CodeAnalysis.BannedApiAnalyzers, an error there (warnings are). Every core
+    project: the console and files written in place. The rules and the generator also: System.Random, the clock and new GUIDs, so a game
+    replays from its seed and commands (ADR-036).
+  -->
+  <ItemGroup Condition="$(MSBuildProjectDirectory.Contains('src$([System.IO.Path]::DirectorySeparatorChar)Core'))">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Core.txt" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Rules.txt"
+                     Condition="'$(MSBuildProjectName)' == 'EternalWars.Core.Domain' Or '$(MSBuildProjectName)' == 'EternalWars.Core.Generation'" />
+  </ItemGroup>
 </Project>

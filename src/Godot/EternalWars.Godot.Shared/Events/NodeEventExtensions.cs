@@ -16,8 +16,20 @@ public static class NodeEventExtensions
     public static void SubscribeWhileInTree<TEvent>(this Node node, IEventSubscriber events, Action<TEvent> handler)
         where TEvent : IEvent
     {
-        var subscription = node.IsInsideTree() ? events.Subscribe(handler) : null;
-        node.TreeEntered += () => subscription ??= events.Subscribe(handler);
+        // Timed by the node's class and the event while a probe asks (HandlerTimes, ADR-521); called as it is otherwise.
+        Action<TEvent> timed = e =>
+        {
+            if (HandlerTimes.Collecting)
+            {
+                HandlerTimes.Time(HandlerTimes.Owner(node, handler), typeof(TEvent).Name, () => handler(e));
+            }
+            else
+            {
+                handler(e);
+            }
+        };
+        var subscription = node.IsInsideTree() ? events.Subscribe(timed) : null;
+        node.TreeEntered += () => subscription ??= events.Subscribe(timed);
         node.TreeExiting += () =>
         {
             subscription?.Dispose();
