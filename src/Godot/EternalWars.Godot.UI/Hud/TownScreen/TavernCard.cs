@@ -88,7 +88,7 @@ internal static class TavernCard
                 ToggleMode = true,
                 ButtonGroup = group,
                 CustomMinimumSize = UiSizes.Width(PortraitSize + (2 * UiSpacing.Gap)),
-                TooltipText = $"{offer.Name}: {offer.Class}, {offer.Town}{(returning is null ? "" : $", returns at level {returning.Level}")}",
+                TooltipText = $"{offer.Name}: {offer.Class}, {BuiltInMapObjects.TownName(offer.Town)}{(returning is null ? "" : $", returns at level {returning.Level}")}",
             }.WithInfo(detailed => InfoSheets.TavernHero(session.State, player, town, offer, detailed));
             UiFrames.Bevel(portrait, BevelKind.Slot).SelectedTint = Palette.ForPlayer(state, player); // the hero list's rim, in the player's colour
             portrait.SetPressedNoSignal(offer == shown);

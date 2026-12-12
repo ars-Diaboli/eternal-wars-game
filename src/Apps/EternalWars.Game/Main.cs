@@ -46,6 +46,7 @@ public partial class Main : Node3D, IGameFlow
     {
         _parts.Autosaves.WaitForWrites(); // the last autosave is written before the game quits (P27)
         GameCursors.Release();
+        EngineExit.FinalizeGarbage();
     }
 
     public override void _Ready()

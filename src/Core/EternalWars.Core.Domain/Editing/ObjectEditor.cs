@@ -58,7 +58,7 @@ public sealed class ObjectEditor
         var mapObject = MapObject.Create(Scenario.NextObjectId(), definition, topLeft);
         id = mapObject.Id;
         var ground = _heights.Under(mapObject); // levelled first, so the object's view is built on its ground
-        _context.Run(
+        _context.RunPlacement(
             $"Place {definition.Name}",
             () =>
             {

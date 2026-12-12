@@ -147,8 +147,9 @@ internal sealed class TownArmyService(GameState state, IEventPublisher events, E
     }
 
     /// <summary>
-    /// The Undead Transformer (ADR-137) turns the ordered stacks into undead, all or none. A result joins a stack of the same creature already in
-    /// its army (the first one), else takes the transformed stack's slot.
+    /// The Undead Transformer (ADR-137) turns the ordered stacks into undead, all or none. Each army is worked out on a copy: every ordered stack
+    /// is taken out first, then each result, in the orders' order, joins a stack of the same creature already there (the first one), else takes
+    /// its transformed stack's slot; so no result joins a stack another order still has to transform, and the order of the orders loses nothing.
     /// </summary>
     internal void Transform(PlayerId player, MapObjectId townId, IReadOnlyList<TransformOrder> orders)
     {
@@ -168,12 +169,29 @@ internal sealed class TownArmyService(GameState state, IEventPublisher events, E
             return (Army: army, Hero: hero, order.Slot, Transform: transform!);
         }).ToList();
 
-        foreach (var (army, hero, slot, transform) in planned)
+        foreach (var ofArmy in planned.GroupBy(p => p.Army))
         {
-            army.Set(slot, null);
-            var same = army.Stacks.FirstOrDefault(s => s.Stack.Creature == transform.To);
-            var into = same.Stack is null ? slot : same.Slot;
-            army.Set(into, new CreatureStack(transform.To, transform.Result + (same.Stack?.Count ?? 0)));
+            var result = new Army(ofArmy.Key.Slots);
+            foreach (var order in ofArmy)
+            {
+                result.Set(order.Slot, null);
+            }
+
+            foreach (var (_, _, slot, transform) in ofArmy)
+            {
+                var same = result.Stacks.FirstOrDefault(s => s.Stack.Creature == transform.To);
+                var into = same.Stack is null ? slot : same.Slot;
+                result.Set(into, new CreatureStack(transform.To, transform.Result + (same.Stack?.Count ?? 0)));
+            }
+
+            for (var slot = 0; slot < Army.SlotCount; slot++)
+            {
+                ofArmy.Key.Set(slot, result[slot]);
+            }
+        }
+
+        foreach (var (_, hero, slot, transform) in planned)
+        {
             events.Publish(new CreaturesTransformed(town.Id, hero?.Id, slot, transform.From, transform.Count, transform.To, transform.Result));
         }
 

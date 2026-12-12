@@ -230,6 +230,7 @@ public static class TemplateValidator
         }
 
         StartBuildings(zone, name, isStart, content.Buildings, error);
+        TemplateLimits.CheckZone(zone, name, error);
 
         if (zone.Type == ZoneType.Junction && (zone.PlayerTowns.Max > 0 || zone.Treasure.Count > 0))
         {
@@ -338,6 +339,8 @@ public static class TemplateValidator
             {
                 error($"{name} has a negative guard value.");
             }
+
+            TemplateLimits.CheckConnection(c, name, error);
 
             if (c.Kind == ConnectionKind.Wide && c.GuardValue > 0)
             {

@@ -184,6 +184,34 @@ public class ArtifactTransferTests
     }
 
     [Fact]
+    public void SwapWorn_OfTheSameWornSets_IsRefused_AndNotLogged()
+    {
+        var (session, a, _) = Meeting(state =>
+        {
+            Outfit(state, A, worn: ["iron-band", "centaurs-ax"]);
+            Outfit(state, C, worn: ["iron-band", "centaurs-ax"]);
+        });
+        var logged = session.CommandLog.Count;
+        var doll = Doll(a);
+
+        Assert.Contains("the same artifacts", Transfer(session, A, C, ArtifactTransfer.SwapWorn));
+        Assert.Equal(logged, session.CommandLog.Count);
+        Assert.Equal(doll, Doll(a));
+    }
+
+    [Fact]
+    public void EquippingAnArtifact_OverTheSameOneWornInItsFullSlot_IsRefused_AndNotLogged()
+    {
+        var (session, a, _) = Meeting(state => Outfit(state, A, worn: ["centaurs-ax"], backpack: ["centaurs-ax"]));
+        var logged = session.CommandLog.Count;
+        var doll = Doll(a);
+
+        Assert.Contains("already", session.Execute(new EquipArtifactCommand(Blue, A, new ArtifactId("centaurs-ax"))).Error);
+        Assert.Equal(logged, session.CommandLog.Count);
+        Assert.Equal(doll, Doll(a));
+    }
+
+    [Fact]
     public void SwapWorn_WithNothingWorn_IsRefused()
     {
         var (session, _, _) = Meeting(state => Outfit(state, A, backpack: ["iron-band"]));

@@ -487,6 +487,10 @@ $scenarios = @(
     # The Events tab (EVT-6) on the quests map: open the tab, pick the first event (its tree), then its first action (the node text).
     @{ Name = 'editor-events'; App = 'EternalWars.MapEditor'; Frames = 30; Map = $questsMap
        Input = '3:click:@Events;8:click:1096,170;14:click:1145,436' },
+    # Typing in the Events tab outlives an edit made elsewhere (the panel is rebuilt after every edit): a new quest's proposal and id in
+    # its form are still there after a tile is painted; so are an action's text changed and not applied, and a new variable's name.
+    @{ Name = 'editor-events-typing'; App = 'EternalWars.MapEditor'; Frames = 108; Map = $questsMap
+       Input = '3:click:@Events;8:click:@New ▾;12:choose:Quest (form)…;18:click:1300,403;21:text:mmm;26:click:1401,451;29:text:kkk;34:click:@Dirt;38:click:700,430;46:expect:mmm;47:expect:kkk;50:press:Cancel;56:click:1096,170;62:click:1145,466;66:wheel:down,6,1290,500;72:click:1300,490;75:text:qqq;80:click:1090,646;83:text:www;88:click:@Grass;92:click:740,430;100:expect:qqq;101:expect:www' },
     # Bans and placeholders (ADR-126) on the placeholders map: the map settings window's Bans tab, ban the first hero, undo it, close; Select,
     # the Inspector, the random town.
     @{ Name = 'editor-bans'; App = 'EternalWars.MapEditor'; Frames = 36; Map = $placeholdersMap
@@ -718,7 +722,7 @@ $scenarios = @(
     # selected) Deselect; one on a browser entry (found by the search) offers Favourite, then the Object tool; one on a side bar button offers
     # the region's other panels. Then the Object tool's "Snap entrance to a road" and a click that places the chest by the nearest road.
     @{ Name = 'editor-context-menus'; App = 'EternalWars.MapEditor'; Frames = 84; Map = $emberMap
-       Input = '3:rclick:540,545;8:choose:Select all;14:rclick:540,545;19:choose:Deselect;24:click:180,551;27:text:chest;36:rclick:@Treasure chest;41:choose:Favourite;46:rclick:@Treasure chest;51:choose:Object;56:rclick:@History;61:choose:Output;66:click:@Snap entrance to a road;72:click:540,545' },
+       Input = '3:rclick:540,545;8:choose:Select all;14:rclick:540,545;19:choose:Deselect;24:click:180,451;27:text:chest;36:rclick:@Treasure chest;41:choose:Favourite;46:rclick:@Treasure chest;51:choose:Object;56:rclick:@History;61:choose:Output;66:click:@Snap entrance to a road;72:click:540,545' },
     # The minimap and Go to (ADR-261) on Ember March: the minimap under the right region's tabs outlines the view; a click on it, then a drag
     # over it, move the view; Ctrl+G with "Castle" goes to the town and selects it; Ctrl+G with "20 10" goes to that tile. Then a new map of
     # two levels: the underground with the surface ghosted on the minimap and in the map view (ADR-287).

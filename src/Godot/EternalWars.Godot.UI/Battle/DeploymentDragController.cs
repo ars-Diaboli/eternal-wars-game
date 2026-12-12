@@ -96,7 +96,9 @@ public sealed class DeploymentDragController(GameSession session, BattleView3D b
             return false;
         }
 
-        var result = session.Execute(new BattleDeployCommand(player, id, BattleTargeting.DeploymentPlacement(state, picked, point.X, point.Y)));
+        // Put back where it stands, the stack is only let go: the rules refuse a placement that changes nothing (ADR-525).
+        var to = BattleTargeting.DeploymentPlacement(state, picked, point.X, point.Y);
+        var result = to == picked.Position ? CommandResult.Accepted() : session.Execute(new BattleDeployCommand(player, id, to));
         hud.Report(result);
         if (result.IsAccepted)
         {

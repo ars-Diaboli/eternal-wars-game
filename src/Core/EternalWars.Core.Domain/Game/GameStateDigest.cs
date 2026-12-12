@@ -22,8 +22,16 @@ public static class GameStateDigest
     /// player as its host's turn (<see cref="TurnSlots.HostTurn"/>, whichever turn a view watches); before it the game had one battle and question
     /// at a time, which the digest gave without saying whose turn's.
     /// </summary>
+    public const int ThirdVersion = 3;
 
-    public const int CurrentVersion = 3;
+    /// <summary>
+    /// Version 4 writes a pending decision whole (ADR-523): a level-up's offers, which version 3 gave as their list's type name, a sphinx's
+    /// right answer and a map event's hint (<see cref="DecisionText"/>).
+    /// </summary>
+    public const int FourthVersion = 4;
+
+    /// <summary>The version a new record's digest is computed with.</summary>
+    public const int CurrentVersion = FourthVersion;
 
     /// <summary>The digest of <paramref name="state"/> in <paramref name="version"/> (<see cref="CurrentVersion"/> when left out).</summary>
     public static string Compute(GameState state, int version = CurrentVersion) =>
@@ -157,7 +165,7 @@ public static class GameStateDigest
 
         void Slot(TurnSlot slot)
         {
-            Line($"decision {slot.Decision}");
+            Line($"decision {DecisionText(slot.Decision, version)}");
             if (slot.Battle is { } battle)
             {
                 Battle(battle);
@@ -184,6 +192,20 @@ public static class GameStateDigest
             }
         }
     }
+
+    /// <summary>
+    /// A pending decision's text in <paramref name="version"/>: from version 4 its own, every field in it (ADR-523); before it the text version 3
+    /// wrote, with a level-up's offers as their list's type name and without a sphinx's right answer or a map event's hint.
+    /// </summary>
+    internal static string? DecisionText(Decisions.PendingDecision? decision, int version) => version >= FourthVersion ? decision?.ToString() : decision switch
+    {
+        Decisions.LevelUpDecision up => $"LevelUpDecision {{ Hero = {up.Hero}, Level = {up.Level}, Options = {up.Options}, Stat = {up.Stat} }}",
+        Decisions.SphinxDecision sphinx =>
+            $"SphinxDecision {{ Hero = {sphinx.Hero}, Sphinx = {sphinx.Sphinx}, Question = {sphinx.Question}, Options = {string.Join(" | ", sphinx.Options)} }}",
+        Decisions.MapEventDecision e =>
+            $"MapEventDecision {{ Hero = {e.Hero}, Event = {e.Event}, Text = {e.Text}, Place = {e.Place}, Lines = {string.Join(" | ", e.Lines)}, Answers = {string.Join(" | ", e.Answers)}, Dialogue = {string.Join(" | ", e.Dialogue.Select(l => $"{l.Speaker}: {l.Text}"))} }}",
+        _ => decision?.ToString(),
+    };
 
     internal static string Slots(Armies.Army army) => string.Join(",", army.Slots.Select(s => s is null ? "-" : $"{s.Creature}:{s.Count}"));
 

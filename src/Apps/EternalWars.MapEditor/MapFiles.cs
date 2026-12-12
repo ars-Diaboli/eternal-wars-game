@@ -37,6 +37,8 @@ internal sealed class MapFiles(string folder, string autosaveFolder) : IMapFiles
 
     public void MarkSafe() => _autosaves.MarkSafe(DateTime.UtcNow);
 
+    public void OfferAnswered() => _autosaves.OfferAnswered();
+
     public void EndSession() => _autosaves.EndSession();
 
     public Action Autosave(GameState map)

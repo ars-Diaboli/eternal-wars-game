@@ -2,7 +2,6 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
-using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Cursors;
 
@@ -60,9 +59,10 @@ public static class AdventureCursors
 
         if (state.Memory.At(viewer, cell) is { } known)
         {
-            var live = state.FindObject(known.Id);
+            // What the player remembers, never the live object: what became of it out of sight must not show.
+            var kind = known.Definition.Kind;
             var own = known.Owner is { } owner && (owner == viewer || state.AreAllies(viewer, owner));
-            if (live is Town)
+            if (kind == MapObjectKind.Town)
             {
                 return own && known.Owner == viewer && reach ? new CursorChoice(GameCursor.EnterTown, days)
                     : own ? GameCursor.SelectTown
@@ -70,13 +70,13 @@ public static class AdventureCursors
                     : selected is null ? GameCursor.Pointer : GameCursor.Blocked;
             }
 
-            if (!IsVisitCell(known, cell) && live is not MonsterGuard)
+            if (!IsVisitCell(known, cell) && kind != MapObjectKind.Monster)
             {
                 return selected is null ? GameCursor.Pointer : GameCursor.Blocked; // the object's body: no way in there
             }
 
             return !reach ? (selected is null ? GameCursor.Pointer : GameCursor.Blocked)
-                : new CursorChoice(live is MonsterGuard ? GameCursor.Attack : GameCursor.Visit, days);
+                : new CursorChoice(kind == MapObjectKind.Monster ? GameCursor.Attack : GameCursor.Visit, days);
         }
 
         return selected is null ? GameCursor.Pointer : reach ? new CursorChoice(GameCursor.Move, days) : GameCursor.Blocked;
@@ -84,7 +84,7 @@ public static class AdventureCursors
 
     /// <summary>
     /// What the hero does at the end of <paramref name="path"/>, for the mark over the route's last step (ADR-309): as the cursor there says, with
-    /// a pile, a chest or an artifact told apart from other visits as a pick-up; a plain move shows nothing.
+    /// a pile, a chest or an artifact the player remembers there told apart from other visits as a pick-up; a plain move shows nothing.
     /// </summary>
     public static RouteEnd RouteEndOf(GameState state, PlayerId viewer, HeroPath path)
     {
@@ -94,7 +94,7 @@ public static class AdventureCursors
             GameCursor.Attack => RouteEnd.Attack,
             GameCursor.EnterTown => RouteEnd.EnterTown,
             GameCursor.Exchange => RouteEnd.MeetHero,
-            GameCursor.Visit => state.Memory.At(viewer, cell) is { } known && state.FindObject(known.Id) is ResourcePile or TreasureChest or ArtifactPickup
+            GameCursor.Visit => state.Memory.At(viewer, cell)?.Definition.Kind is MapObjectKind.ResourcePile or MapObjectKind.TreasureChest or MapObjectKind.Artifact
                 ? RouteEnd.PickUp : RouteEnd.Visit,
             _ => RouteEnd.None,
         };

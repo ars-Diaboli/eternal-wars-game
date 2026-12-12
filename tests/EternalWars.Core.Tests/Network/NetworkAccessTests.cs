@@ -48,7 +48,8 @@ public class NetworkAccessTests
 
         Assert.EndsWith(";:System.Collections.ObjectModel.Collection`1[EternalWars.Core.Domain.Battles.ActiveSpell]}", spells);
         Assert.DoesNotContain("items:", spells, StringComparison.Ordinal);
-        Assert.EndsWith("{:System.InvalidOperationException}", refused);
+        // Its one field of its own (ADR-525), then the base type by name.
+        Assert.Matches(@"CommandRefusedException\{[^;{}]*ChangesNothing[^;{}]*:System\.Boolean;:System\.InvalidOperationException\}$", refused);
     }
 
     private static string SchemaLineOf(Type type) =>

@@ -1,0 +1,40 @@
+{
+  "formatVersion": 11,
+  "name": "Rich treasure",
+  "zone": {
+    "id": "preset",
+    "type": "Treasure",
+    "size": 3,
+    "level": 0,
+    "playerTowns": {
+      "min": 0,
+      "max": 0
+    },
+    "neutralTowns": {
+      "min": 0,
+      "max": 1
+    },
+    "mines": {
+      "Gold": 1,
+      "Crystal": 1,
+      "Mercury": 1,
+      "Sulfur": 1
+    },
+    "extraPiles": 4,
+    "treasure": [
+      {
+        "minValue": 3000,
+        "maxValue": 6000,
+        "count": 4
+      },
+      {
+        "minValue": 6000,
+        "maxValue": 10000,
+        "count": 2
+      }
+    ],
+    "monsters": "Strong",
+    "mineGuards": "Auto",
+    "obstacles": "Sparse"
+  }
+}

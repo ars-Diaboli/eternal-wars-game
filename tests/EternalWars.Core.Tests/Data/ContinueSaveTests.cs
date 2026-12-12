@@ -68,6 +68,21 @@ public sealed class ContinueSaveTests : IDisposable
         Assert.StartsWith("'broken' did not load: ", SaveSlotText.Skipped(skipped), StringComparison.Ordinal);
     }
 
+    /// <summary>A save that names a map no map is (0 wide) is passed over like any save that does not load (ADR-526).</summary>
+    [Fact]
+    public void Continue_PassesOverANewerSaveOfAMapOfNoSize()
+    {
+        var older = Save("older", 10);
+        var hostile = Save("hostile", 1);
+        File.WriteAllText(hostile, File.ReadAllText(hostile).Replace("\"width\": 3", "\"width\": 0", StringComparison.Ordinal));
+        File.SetLastWriteTimeUtc(hostile, DateTime.UtcNow);
+
+        var loaded = GameSaves.LoadNewest(GameSaves.List(_folder), null, out var skipped);
+
+        Assert.Equal(older, loaded!.Path);
+        Assert.Equal(hostile, Assert.Single(skipped).Entry.Path);
+    }
+
     [Fact]
     public void Continue_WhenNoSaveLoads_IsNull_WithEveryOneTried()
     {

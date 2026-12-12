@@ -46,6 +46,14 @@ public sealed record GameRecordDocument
     /// </summary>
     public int DigestVersion { get; init; } = GameStateDigest.FirstVersion;
 
+    /// <summary>
+    /// Whether a refusal met while this record is replayed is passed over, not a divergence: the command would have changed nothing, and the
+    /// record was written by a build that still took and logged such a command (before digest version 4, ADR-525). The game it leads to is
+    /// the same either way.
+    /// </summary>
+    public bool PassesOver(CommandResult result) =>
+        !result.IsAccepted && result.ChangesNothing && DigestVersion < GameStateDigest.FourthVersion;
+
     /// <summary>Throws <see cref="InvalidOperationException"/> when <paramref name="state"/> is not the state <see cref="FinalDigest"/> records.</summary>
     public void CheckFinalDigest(GameState state)
     {
@@ -142,7 +150,7 @@ public static class GameReplay
         for (var i = 0; i < record.Commands.Count; i++)
         {
             var result = session.Execute(record.Commands[i]);
-            if (!result.IsAccepted)
+            if (!result.IsAccepted && !record.PassesOver(result))
             {
                 throw new InvalidOperationException($"Replay diverged at command {i} ({record.Commands[i]}): {result.Error}");
             }
@@ -258,6 +266,9 @@ public static class GameRecordSerializer
     /// <summary>Map JSON settings plus the command hierarchy (kept out of Domain) and compact ids.</summary>
     internal static readonly JsonSerializerOptions Options = CreateOptions();
 
+    /// <summary><see cref="Options"/> holding a file to the model's nullable annotations (ADR-526): a save or a replay may come from another player.</summary>
+    internal static readonly JsonSerializerOptions ReadOptions = JsonDefaults.Strict(Options);
+
     /// <summary>
     /// The record's JSON settings (commands, maps, compact ids), with <paramref name="modifier"/> for one more type hierarchy: the LAN messages
     /// carry commands and records (ADR-192).
@@ -298,8 +309,8 @@ public static class GameRecordSerializer
     {
         var (record, map) = VersionsOf(utf8);
         return (Upgrade(utf8, record, map) is { } upgraded
-            ? upgraded.Deserialize<GameRecordDocument>(Options)
-            : JsonSerializer.Deserialize<GameRecordDocument>(utf8, Options))
+            ? upgraded.Deserialize<GameRecordDocument>(ReadOptions)
+            : JsonSerializer.Deserialize<GameRecordDocument>(utf8, ReadOptions))
             ?? throw new FormatException("Replay file is empty.");
     }
 

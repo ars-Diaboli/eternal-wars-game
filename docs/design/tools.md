@@ -25,7 +25,8 @@ problems panel, map settings window):
 - the map settings window: map name and description, player slots and teams, victory and defeat conditions (ADR-057), the map's bans
   ([adventure-map.md](adventure-map.md#map-bans-and-random-placeholders), ADR-133) and the week events;
 - **Map events** (the Events panel, ADR-129): the map's events in the order they run, each with its trigger, cells and actions, made
-  and edited there; what they can do is in [adventure-map.md](adventure-map.md#pandoras-box-and-map-events);
+  and edited there; what they can do is in [adventure-map.md](adventure-map.md#pandoras-box-and-map-events). What is typed there and
+  not yet applied (a node's text, a new event's form, a name, a new variable) stays while the map is edited, undone or redone;
 - validation; [generate from a template and the template editor](random-maps.md#editor).
 
 **The window** (EDIT-1, ADR-250): a bar on top (the menus, the Map and Template tabs, the toolbar: New, the template editor, Open,
@@ -103,8 +104,9 @@ bar's hint, so the object browser keeps the room in the left region (ADR-282).
 - **Autosave**: every 2 minutes (a preference), a map with unsaved work that changed since the last autosave is copied to `user://maps/.autosave/`;
   the newest five stay. The map's own file is not touched.
 - **Recovery**: when the editor did not close properly and an autosave was made after the last save (or after the last map was
-  opened), the next start offers to restore the newest one. A restored map has no file and counts as unsaved work. A second editor
-  started while one runs offers nothing.
+  opened), the next start offers to restore the newest one: "Restore", "Discard" or "Later" (Escape is Later). Only Discard (or a save, or
+  another map opened) gives the autosave up; after Later the next start offers it again, and after Restore a crash before the map is saved
+  does. A restored map has no file and counts as unsaved work. A second editor started while one runs offers nothing.
 
 **Commands**: every action is a command with a name, an icon, an optional shortcut, and a check whether it can run now. The menus
 (File, Edit, View, Map, Tools, Templates, Test, Help) and the toolbar are built from the commands; an item that cannot run is greyed
@@ -326,6 +328,8 @@ square or round.
 - The tiles under the brush are outlined in white before the click. A stroke is one undo step.
 - A drag paints along the straight line between the tiles the pointer passes, so a fast drag leaves no gaps. Shift + click draws a
   line from the tile painted last.
+- **The Terrain tool's terrains** are a row of colour swatches, each in its terrain's colour on the map with the name as its tooltip;
+  the picked one is framed and named beside them, so the tool's options stay a few lines high and the object browser keeps its room.
 - **Fill** (a box in the Terrain tool): a click gives the terrain to the whole area of the clicked tile's terrain that is joined side
   by side (not across corners) on that level, as one undo step.
 - The Height tool keeps its own round brush with a radius.

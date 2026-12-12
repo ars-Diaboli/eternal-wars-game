@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "statistics": {
+    "gamesPlayed": 1,
+    "gamesWon": 1,
+    "daysPlayed": 20,
+    "battlesWon": 0,
+    "battlesLost": 0,
+    "creaturesKilled": 0,
+    "creaturesLost": 0,
+    "townsCaptured": 0,
+    "artifactsFound": 0,
+    "spellsCast": 0,
+    "buildingsBuilt": 0,
+    "highestHeroLevel": 0,
+    "strongestArmy": 0,
+    "fastestWin": 20,
+    "grailsFound": 0,
+    "gamesLost": 0
+  },
+  "unlocked": {
+    "victor": "2026-12-05T10:00:00Z",
+    "conqueror": "2026-12-05T10:00:00Z",
+    "master-strategist": "2026-12-05T10:00:00Z",
+    "lightning-war": "2026-12-05T10:00:00Z"
+  },
+  "counted": [
+    "game"
+  ]
+}

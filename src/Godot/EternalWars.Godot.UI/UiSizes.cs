@@ -152,4 +152,7 @@ public static class UiSizes
 
     /// <summary>A wrapping note in the inspector (the arena place).</summary>
     public const int InspectorNoteWidth = 300;
+
+    /// <summary>A terrain swatch's side in the editor's Terrain tool: seven to a row of the panel at its narrowest.</summary>
+    public const int TerrainSwatch = 28;
 }

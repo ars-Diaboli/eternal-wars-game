@@ -132,6 +132,48 @@ public class UndeadTransformerTests
         Assert.Equal(gold, state.GetPlayer(Blue).Resources); // free
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AResultJoiningAStackStillToBeTransformed_LosesNothing_InEitherOrder(bool footmenFirst)
+    {
+        // Slot 0's Skeletons become Zombies while slot 1's Footmen become Skeletons: the Footmen's result is not swept up by slot 0's order.
+        var (state, town) = Necropolis();
+        var hero = state.GetHero(A);
+        hero.Army.Set(0, new CreatureStack(Skeleton, 4));
+        hero.Army.Set(1, new CreatureStack("haven.footman", 10));
+        var session = Start(state);
+        TransformOrder skeletons = new(TownArmy.VisitingHero, 0), footmen = new(TownArmy.VisitingHero, 1);
+
+        session.Execute(new TransformCreaturesCommand(Blue, town.Id, footmenFirst ? [footmen, skeletons] : [skeletons, footmen])).ThrowIfRejected();
+
+        Assert.Equal([new CreatureStack(Zombie, 3), new CreatureStack(Skeleton, 10)], hero.Army.Slots.Take(2));
+        Assert.Equal(2, hero.Army.StackCount);
+    }
+
+    [Fact]
+    public void AFullArmy_KeepsEveryResult_TheSameUndeadJoined()
+    {
+        // Every result has a place: its own stack's slot, freed by the transform, or a stack of the same undead.
+        var (state, town) = Necropolis();
+        var hero = state.GetHero(A);
+        hero.Army.Set(0, new CreatureStack(Skeleton, 8));
+        string[] living = ["haven.footman", "haven.pikeman", "haven.zealot", "haven.archer", "haven.monk", "haven.lancer"];
+        for (var i = 0; i < living.Length; i++)
+        {
+            hero.Army.Set(i + 1, new CreatureStack(living[i], 10));
+        }
+
+        var session = Start(state);
+
+        session.Execute(new TransformCreaturesCommand(Blue, town.Id, [.. new[] { 1, 2, 3, 4, 5, 6, 0 }.Select(s => new TransformOrder(TownArmy.VisitingHero, s))]))
+            .ThrowIfRejected();
+
+        var counts = hero.Army.Stacks.GroupBy(s => s.Stack.Creature).ToDictionary(g => g.Key.Value, g => g.Sum(s => s.Stack.Count));
+        Assert.Equal(new Dictionary<string, int> { [Skeleton] = 20, [Zombie] = 20 + 6, [Ghoul] = 10, [Wight] = 10 }, counts);
+        Assert.Equal(4, hero.Army.StackCount);
+    }
+
     [Fact]
     public void AnOrderWithARefusedStack_ChangesNothing_AndATownWithoutTheBuildingRefuses()
     {

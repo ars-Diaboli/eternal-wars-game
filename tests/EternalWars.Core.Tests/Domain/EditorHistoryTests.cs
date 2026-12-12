@@ -325,6 +325,28 @@ public class EditorHistoryTests
         Assert.Equal([true, false, true, false], changes);
     }
 
+    [Fact]
+    public void AStepWhoseSecondEditIsRefused_KeepsTheFirst_AsTheNamedStep_AndTheRefusedOneChangesNothing()
+    {
+        // What the scenery scatter relies on: each placement is tried, the refused ones are skipped, the step is what was placed.
+        var editor = TestEditor.Blank();
+        var results = new List<EditResult>();
+
+        editor.AsOneStep("Two chests", random =>
+        {
+            results.Add(editor.Objects.Place(EternalWars.Core.Domain.Objects.BuiltInMapObjects.TreasureChest, new MapPosition(2, 2), out _));
+            results.Add(editor.Objects.Place(EternalWars.Core.Domain.Objects.BuiltInMapObjects.TreasureChest, new MapPosition(2, 2), out _));
+        });
+
+        Assert.Equal(EditResult.Ok, results[0]);
+        Assert.NotEqual(EditResult.Ok, results[1]);
+        Assert.Single(editor.Scenario.Objects);
+        Assert.Equal(1, editor.History.Count);
+        Assert.Equal("Two chests", editor.History.UndoDescription);
+        Assert.True(editor.Undo());
+        Assert.Empty(editor.Scenario.Objects);
+    }
+
     /// <summary>An editor with five steps: the map's name, then four paints over one another.</summary>
     private static MapEditorSession Painted()
     {

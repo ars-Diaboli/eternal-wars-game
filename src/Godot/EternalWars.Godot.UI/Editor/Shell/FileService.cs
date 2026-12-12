@@ -35,6 +35,9 @@ public interface IMapFiles
     /// <summary>Nothing unsaved is left behind from before now: autosaves made until now are not offered any more.</summary>
     void MarkSafe();
 
+    /// <summary>The autosave offered at the start was restored: a proper close no longer keeps the offer.</summary>
+    void OfferAnswered();
+
     /// <summary>The editor closes properly.</summary>
     void EndSession();
 
@@ -141,7 +144,8 @@ public partial class FileService : Node
             GD.PushWarning($"No autosave session: {e.Message}");
         }
 
-        Show(state, path, path is null ? "Not saved" : "No changes");
+        // Not marked safe while the autosave waits for an answer: a second crash, or Later and a proper close, still finds it.
+        Show(state, path, path is null ? "Not saved" : "No changes", markSafe: autosave is null);
         if (path is not null)
         {
             Remember(path);
@@ -154,8 +158,13 @@ public partial class FileService : Node
 
         var made = _maps.AutosaveTime(autosave);
         Ask("Restore the map?", $"The editor did not close properly last time. An autosave from {made:g} was found.",
-            new("Restore", () => Restore(autosave)),
-            new("Discard"));
+            new("Restore", () =>
+            {
+                _maps.OfferAnswered();
+                Restore(autosave);
+            }),
+            new("Discard", MarkSafe),
+            new("Later")); // the last answer is Escape's: it leaves the autosave to the next start
     }
 
     /// <summary>A new map (blank or generated) replaces the one being edited, after the question over unsaved work; then <paramref name="opened"/> runs.</summary>
@@ -342,9 +351,10 @@ public partial class FileService : Node
 
     /// <summary>
     /// Shows <paramref name="state"/> as the map being edited. <paramref name="unsaved"/>: the map is unsaved work as it is (a restored
-    /// autosave); otherwise nothing unsaved is left behind, so older autosaves are no longer offered.
+    /// autosave); otherwise nothing unsaved is left behind, so older autosaves are no longer offered (unless <paramref name="markSafe"/> is
+    /// false: one waits to be offered).
     /// </summary>
-    private void Show(GameState state, string? path, string clean, bool unsaved = false)
+    private void Show(GameState state, string? path, string clean, bool unsaved = false, bool markSafe = true)
     {
         Path = path;
         _clean = clean;
@@ -354,7 +364,7 @@ public partial class FileService : Node
         {
             _editor.MarkUnsaved();
         }
-        else
+        else if (markSafe)
         {
             MarkSafe();
         }

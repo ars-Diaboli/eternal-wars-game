@@ -1,7 +1,10 @@
 using EternalWars.Core.Domain.Achievements;
+using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -173,6 +176,45 @@ public class ChronicleTests
 
         Assert.Equal((1, 2), (army.FirstDay, army.LastDay));
         Assert.InRange(army.Y(army.Lines[0].Last), 0.1f, 1f);
+    }
+
+    [Fact]
+    public void AnEliminatedPlayersOtherHeroes_AreNotBeatenByTheLastBattlesWinner()
+    {
+        // Red loses with Bravo (LoseHero); Echo leaves the map with Red, beaten by no one.
+        var state = Create("A.B", "...", "...");
+        state.AddHero(new Hero(new HeroId(5), "Echo", Red, new MapPosition(2, 2), DefaultArmy()));
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.LoseHero(B, Red)]));
+        state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
+        var session = Start(state);
+
+        session.MoveTo(A, new MapPosition(2, 0));
+        session.AutoResolve();
+
+        Assert.True(state.GetPlayer(Red).IsDefeated);
+        Assert.Equal(1, state.Chronicle.Of(Blue).HeroesBeaten);
+    }
+
+    [Fact]
+    public void ABattlesWinner_LaterEliminated_IsNotBeatenByItsLoser()
+    {
+        // Alpha beats Bravo; days later Blue runs out of time and Alpha leaves the map: Red did not beat it.
+        var state = Create("A.B", "...", "...");
+        state.AddHero(new Hero(new HeroId(5), "Echo", Red, new MapPosition(2, 2), DefaultArmy()));
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.TimeLimit(2, Blue)]));
+        state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
+        var session = Start(state);
+        session.MoveTo(A, new MapPosition(2, 0));
+        session.AutoResolve();
+
+        for (var i = 0; i < 4 && !state.IsOver; i++)
+        {
+            session.EndTurn();
+        }
+
+        Assert.True(state.GetPlayer(Blue).IsDefeated);
+        Assert.Equal(1, state.Chronicle.Of(Blue).HeroesBeaten);
+        Assert.Equal(0, state.Chronicle.Of(Red).HeroesBeaten);
     }
 
     [Fact]

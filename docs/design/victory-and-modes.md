@@ -12,6 +12,8 @@ ADR-057, ADR-073, ADR-075, ADR-094.
     the team: mine, dwelling, provider, garrison, town), obtain a given artifact (a hero of the team carries it, worn or in the backpack),
     release a given hero from its prison.
   - **Defeat**: lose a town, lose a hero, a time limit, lose a given artifact (no hero of the player carries it).
+  - A hero in a town's garrison counts as in the game for all of these: it is not lost or defeated, it carries its artifacts, a freed
+    prisoner counts there too.
   - **Deadlines**: a victory condition may carry an absolute day; the day after it, the players it applies to are defeated.
 - **Teams**: a team wins while at least one of its **human** players survives; eliminated human teammates share the win; a surviving computer
   ally does not win for them (ADR-083).
@@ -47,7 +49,8 @@ ADR-092, ADR-101, built ADR-102 … ADR-104, the viewer ADR-164.
 - **Achievements and statistics** (ADR-491): a game finished at this computer counts into the person's **lifetime statistics** (games
   finished, won and lost, the fastest win, days played, battles, creatures, towns, artifacts, spells, buildings, the highest hero level,
   the strongest army, grails) and may earn **achievements**, 20 of them (`AchievementCatalog`): a win; a win on Hard or harder; a win on
-  Master; a win within the first month; a battle won without a loss; ten such in one game; in one game five enemy heroes beaten, five
+  Master; a win within the first month; a battle won without a loss; ten such in one game; in one game five enemy heroes beaten (in battle:
+  the heroes that leave with a defeated player are beaten by no one), five
   towns taken, ten artifacts found, fifty spells cast, thirty buildings built; eight towns or thirty flagged places held at once; 100 000
   gold at the start of a week; armies of fight value 500 000 at once; the Grail dug up; a hero at level 20; over all games ten finished,
   ten won and 10 000 creatures slain. Counted for the human playing here who won (else the first one), once per game

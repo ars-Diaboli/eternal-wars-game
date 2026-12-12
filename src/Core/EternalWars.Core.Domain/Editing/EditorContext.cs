@@ -60,7 +60,8 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
 
     /// <summary>
     /// Runs <paramref name="edits"/> (calls of the editors) as one undo step named <paramref name="description"/>; inside an open stroke
-    /// they join that stroke instead. Edits that change nothing record nothing.
+    /// they join that stroke instead. Edits that change nothing record nothing, a refused edit among them too: the step is what was done (the
+    /// scenery scatter skips what does not fit). An operation that must be done whole or not at all uses <see cref="AllOrNothing"/>.
     /// </summary>
     public void AsOneStep(string description, Action edits)
     {
@@ -156,6 +157,25 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
 
     /// <summary>Runs an edit made of two closures; <paramref name="bytes"/> tells its size once it has run (<see cref="IEditorCommand.Bytes"/>).</summary>
     public void Run(string description, Action execute, Action undo, Func<long>? bytes = null) => Run(new DelegateCommand(description, execute, undo, bytes));
+
+    /// <summary>
+    /// <see cref="Run(string, Action, Action, Func{long}?)"/> for an edit that adds objects new to the scenario, their ids taken from
+    /// <see cref="GameState.NextObjectId"/> before it runs: its undo gives those ids back (ADR-522), so the scenario's highest id is where it was,
+    /// a redo adds the same objects again and the same edit made again gives the same ids.
+    /// </summary>
+    public void RunPlacement(string description, Action execute, Action undo, Func<long>? bytes = null)
+    {
+        var highest = Scenario.HighestObjectId;
+        Run(
+            description,
+            execute,
+            () =>
+            {
+                undo();
+                Scenario.HighestObjectId = highest;
+            },
+            bytes);
+    }
 
     /// <summary>
     /// Runs <paramref name="edit"/> on each of <paramref name="ids"/> as one undo step (<see cref="AsOneStep(string, Action)"/>): all of

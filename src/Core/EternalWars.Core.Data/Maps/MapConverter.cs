@@ -50,6 +50,7 @@ public static partial class MapConverter
             Objects = state.Objects.Select(ToDocument).ToList(),
             Events = state.MapEvents.Set.IsEmpty ? null : state.MapEvents.Set,
             Grail = state.Grail.Position is { } grail ? new CellDocument(grail.X, grail.Y, grail.Level) : null,
+            HighestObjectId = state.HighestObjectId > 0 && state.Objects.All(o => o.Id.Value < state.HighestObjectId) ? state.HighestObjectId : null,
         };
 
     public static MapDocument ToDocument(AdventureMap map) => new()
@@ -72,6 +73,17 @@ public static partial class MapConverter
         {
             throw new NotSupportedException(
                 $"Map format v{document.FormatVersion} is newer than supported v{MapDocument.CurrentFormatVersion}.");
+        }
+
+        // A size or a level count no map has is the file's fault, not the caller's (ADR-526).
+        if (document.Width is < 1 or > MapSizes.MaxDimension || document.Height is < 1 or > MapSizes.MaxDimension)
+        {
+            throw new FormatException($"The map's size {document.Width}×{document.Height} is not a map size (1 to {MapSizes.MaxDimension} each way).");
+        }
+
+        if (document.Terrain.Count is < 1 or > Domain.Scenarios.NewMapSettings.MaxLevels)
+        {
+            throw new FormatException($"The map has {document.Terrain.Count} levels; a map has 1 to {Domain.Scenarios.NewMapSettings.MaxLevels}.");
         }
 
         var map = new AdventureMap(document.Width, document.Height, document.Terrain.Count)
@@ -122,6 +134,11 @@ public static partial class MapConverter
         var creatures = content.Creatures;
         var spells = content.Spells;
         var map = ToMap(document);
+        if (document.Heroes.FirstOrDefault(h => !map.Contains(new MapPosition(h.X, h.Y, h.Level))) is { } outside)
+        {
+            throw new FormatException($"Hero {outside.Id} at ({outside.X}, {outside.Y}, level {outside.Level}) is off the map.");
+        }
+
         var players = document.Players.Select((p, i) =>
             new Player(new PlayerId(i), p.Name, p.IsHuman, p.Team is { } team ? new TeamId(team) : null));
         var heroes = document.Heroes.Select(h => ToHero(h, creatures, content.Heroes, artifacts)).ToList();
@@ -133,9 +150,11 @@ public static partial class MapConverter
             state.Setup.SetTeamCounts(document.MinTeams, document.MaxTeams);
             state.Setup.SetRules(ToRules(document.Rules));
             state.Setup.SetGrail(document.Grail is { } grail ? new MapPosition(grail.X, grail.Y, grail.Level) : null);
+            state.Setup.SetHighestObjectId(document.HighestObjectId ?? 0);
             // Quest objects and Pandora's Boxes name their events, so a map with them is checked even without events (EVT-5, MAP-35).
             if (document.Events is { } mapEvents)
             {
+                MapEventNodeJson.Complete(mapEvents, "the map's events");
                 state.Setup.SetMapEvents(mapEvents, checkEvents);
             }
             else if (state.ObjectsOf<QuestSite>().Any(q => q.Quest is not null) || state.ObjectsOf<PandorasBox>().Any(b => b.Event is not null))

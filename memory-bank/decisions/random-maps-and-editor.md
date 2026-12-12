@@ -66,6 +66,7 @@
 | [434](#adr-434-ground-clutter-at-40--of-its-first-density-owner-adr-425-2026-11-29) | Ground clutter at 40 % of its first density (owner, ADR-425, 2026-11-29) | implemented |
 | [478](#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented |
 | [483](#adr-483-smooth-diagonal-shores-and-banks-cliff-coasts-the-shoreline-above-the-water-as-a-cliffs-lip-the-generator-rings-some-lakes-with-cliffs-owner-adr-478-2026-12-05) | Smooth diagonal shores and banks; cliff coasts: the shoreline above the water as a cliff's lip; the generator rings some lakes with cliffs (owner, ADR-478, 2026-12-05) | implemented |
+| [527](#adr-527-a-templates-counts-and-values-have-ceilings-and-a-zone-stops-at-its-first-mine-without-room-adr-023-adr-269-2026-12-12) | A template's counts and values have ceilings, and a zone stops at its first mine without room (ADR-023, ADR-269, 2026-12-12) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1612,3 +1613,23 @@ shoreline corner may take widens).
   the bed under the surface), `CliffCoastTests` (the range, the shaper's lip and bed, an area reshape equals the whole level's, levelling
   leaves the shore), `HeightEditorTests` (the brush raises a lip and lowers it to a beach), `WaterBodiesTests` (beaches and cliffs on six
   generated maps), the pinned maps at version 24.
+
+### ADR-527: A template's counts and values have ceilings, and a zone stops at its first mine without room (ADR-023, ADR-269, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 1 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md) (S4).
+No generator version change: the generated maps are the same.
+
+- **Why**: a template from another player could ask for two billion mines or piles, or a huge density or value; the validator
+  refused only negative counts. The settlement placer scanned the zone twice for every mine even after the first found no room
+  (200,000 Gold mines on a 72 map did not finish in 90 s), so the generator hung or ran out of memory.
+- **Ceilings** (`TemplateLimits`, checked by `TemplateValidator`, so the generator refuses too): zone size 100; 8 player towns and 8
+  neutral towns; 16 mines a resource; 64 extra piles; 16 treasure bands; a pile's value and a guard's value 100,000; a band's density
+  50 per 500 tiles and its count 13,107. Each is many times what the shipped templates and presets ask (a test keeps them at half a
+  ceiling or less) and keeps the work bounded on the largest map. *(choice: the density ceiling is 50, not 20, because a test of
+  mirrored zones uses 40.)*
+- **The mine loop** stops at a resource's first mine without room and reports each mine left out. A search that finds no room draws
+  nothing from the random numbers, so the draws, the count of problems that picks the best attempt and the generated maps are
+  unchanged (`GeneratedMaps.txt` untouched). Piles and treasure bands already stopped at their first failure.
+- **Not taken**: a work budget or a timeout inside the generator (not deterministic); ceilings at what a map can physically hold
+  (quadratic work for piles on the largest map).
+- **Checked**: `TemplateTests` (the ceilings; the shipped templates under them), `SettlementPlacerTests` (200,000 mines in
+  milliseconds, each reported), the Generation tests and the generated-map pins.

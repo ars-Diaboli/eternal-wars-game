@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Decisions;
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
@@ -100,6 +101,35 @@ public class DecisionStepsTests
         Assert.Equal(before, hero.Skills.ToString());
         Assert.Null(hero.WitchHutLevel);
         Assert.DoesNotContain(events, e => e is DecisionResolved or WitchHutSkillLearned);
+    }
+
+    [Theory]
+    [InlineData("training")]
+    [InlineData("deposit")]
+    [InlineData("cartographer")]
+    public void APaidAnswer_IsRefusedWithoutThePrice_AndOtherwiseResolvesItsDecisionBeforePaying(string kind)
+    {
+        var (session, answer) = kind switch
+        {
+            "training" => (World<TrainingSite>(BuiltInMapObjects.Gazebo).Session, (GameCommand)new ChooseTrainingCommand(Blue, TrainingOption.PayGold)),
+            "deposit" => (World<Deposit>(DepositRules.Id(ResourceType.Gold)).Session, new AnswerDepositCommand(Blue, Buy: true)),
+            _ => (World<Cartographer>(BuiltInMapObjects.SurfaceCartographer).Session, new AnswerCartographerCommand(Blue, Buy: true)),
+        };
+        var blue = session.State.GetPlayer(Blue);
+        blue.Resources = new ResourceSet(Gold: 50_000, Ore: 50);
+        session.Step(A, Direction.North);
+        var decision = Assert.IsAssignableFrom<PendingDecision>(session.State.PendingDecision);
+        var events = Record(session);
+
+        blue.Resources = ResourceSet.Empty;
+        Assert.False(session.Execute(answer).IsAccepted);
+        Assert.Same(decision, session.State.PendingDecision);
+        Assert.Empty(events);
+
+        blue.Resources = new ResourceSet(Gold: 50_000, Ore: 50);
+        session.Execute(answer).ThrowIfRejected();
+        var resolved = events.FindIndex(e => e is DecisionResolved);
+        Assert.InRange(resolved, 0, events.FindIndex(e => e is ResourcesChanged) - 1);
     }
 
     [Fact]

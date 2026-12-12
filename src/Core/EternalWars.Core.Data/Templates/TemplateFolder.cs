@@ -31,7 +31,7 @@ public static class TemplateFolder
                     warn($"Skipping template {file}: it does not pass the template checks");
                 }
             }
-            catch (Exception e) when (e is FormatException or NotSupportedException or IOException)
+            catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException)
             {
                 warn($"Skipping template {file}: {e.Message}");
             }

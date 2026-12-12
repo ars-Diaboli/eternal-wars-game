@@ -347,6 +347,11 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         }
 
         var (blocks, swap) = Fit(hero, definition);
+        if (swap && hero.Artifacts.Worn(definition.Slot)[0] == artifact)
+        {
+            throw new CommandRefusedException($"{hero.Name} wears '{definition.Name}' there already."); // a swap with itself (ADR-525)
+        }
+
         hero.Artifacts.RemoveFromBackpack(artifact);
         PutOn(hero, definition, blocks, swap);
         Announce(hero);

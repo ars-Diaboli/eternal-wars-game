@@ -1,0 +1,39 @@
+{
+  "speed": {
+    "ownHeroes": "Normal",
+    "computerHeroes": "Normal",
+    "showComputerHeroes": true,
+    "battle": "Normal"
+  },
+  "interface": {
+    "detailedTooltips": false,
+    "fog": "Dark",
+    "showGrid": false,
+    "window": "Windowed",
+    "mapSort": "Name",
+    "mapSortReversed": false,
+    "mapSizeFilter": 0,
+    "uiScalePercent": 100,
+    "panelOpacityPercent": 100,
+    "battleGrid": true,
+    "battleReach": true,
+    "icons": "Aluminium",
+    "cursors": "Aluminium",
+    "groundClutter": true,
+    "hints": true,
+    "atmosphere": true,
+    "language": "en"
+  },
+  "layout": {
+    "initiativeBar": "Bottom",
+    "mirrored": false
+  },
+  "audio": {
+    "masterPercent": 80,
+    "musicPercent": 60,
+    "effectsPercent": 80,
+    "ambiencePercent": 60,
+    "interfacePercent": 70,
+    "muted": false
+  }
+}

@@ -26,6 +26,7 @@ public sealed class GameSession
     private readonly CommandHandlers _handlers = new();
     private long _published;
     private readonly EventBus _outside = new(); // Events: everyone outside the rules
+    private readonly ViewFailures _viewFailures = new(); // what they throw while a command runs, handed on once it is done (ADR-524)
     private int _unheard;
     private readonly ViewSink? _viewSink;
     private readonly VisibilityService _visibility;
@@ -130,12 +131,13 @@ public sealed class GameSession
         new ChronicleService(State).SubscribeTo(Bus);
 
         // Everyone outside the rules (views, tools, a LAN host) hears the rules' events after the rules have, on a bus of their own, so they can be
-        // left out while the game is moved on unheard (Unheard, ADR-234). Last, so each event reaches them after every rule, as before.
+        // left out while the game is moved on unheard (Unheard, ADR-234). Last, so each event reaches them after every rule, as before. What they
+        // throw while a command runs never reaches the rules (ADR-524).
         Bus.Subscribe<Core.Events.IEvent>(e =>
         {
             if (_unheard == 0)
             {
-                _outside.Publish(e);
+                _viewFailures.Publish(_outside, e);
             }
         });
     }
@@ -279,10 +281,11 @@ public sealed class GameSession
 
     /// <summary>
     /// Starts the game: day 1 (a play-test's day, ADR-267), the first player's turn. Part of every game, so it is not a command. A tournament that
-    /// <see cref="TournamentRules.WhyNot"/> refuses does not start.
+    /// <see cref="TournamentRules.WhyNot"/> refuses does not start. What a view throws meanwhile is thrown once the game has started (ADR-524).
     /// </summary>
     public void Start()
     {
+        using var views = _viewFailures.Hold();
         if (TournamentRules.WhyNot(State) is { } notATournament)
         {
             throw new InvalidOperationException(notATournament); // the new-game screen asks first (ADR-366)
@@ -302,15 +305,26 @@ public sealed class GameSession
         _playTest.RevealOnStart();
         Settle();
         Days.Started(_log.Count);
+        views.Rethrow();
     }
 
     /// <summary>
     /// Validates and applies a command. Refused commands change nothing and are not logged; game-rule outcomes
-    /// that are not refusals (a step into a wall) come back in <see cref="CommandResult.Outcome"/>.
+    /// that are not refusals (a step into a wall) come back in <see cref="CommandResult.Outcome"/>. What a subscriber of <see cref="Events"/>
+    /// throws meanwhile is thrown once the command is logged and the game settled (ADR-524): one failure as itself, several as one
+    /// <see cref="AggregateException"/>; the command is done all the same.
     /// </summary>
     public CommandResult Execute(GameCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
+        using var views = _viewFailures.Hold();
+        var result = Run(command);
+        views.Rethrow();
+        return result;
+    }
+
+    private CommandResult Run(GameCommand command)
+    {
         if (!State.IsStarted)
         {
             return CommandResult.Rejected("The game has not started yet.");
@@ -357,7 +371,7 @@ public sealed class GameSession
             try
             {
                 // Handlers validate before they mutate, so a refusal leaves the state untouched. Only a rule's refusal is caught: any other
-                // exception is a bug and goes on up.
+                // exception is a bug and goes on up. A view's exception never gets here (ADR-524), so its refusal is not taken for the rules'.
                 outcome = _handlers.Handle(command);
             }
             catch (CommandRefusedException e)
@@ -367,7 +381,7 @@ public sealed class GameSession
                     throw new InvalidOperationException($"{command} was refused ({e.Message}) after it had changed the game.", e);
                 }
 
-                return CommandResult.Rejected(e.Message);
+                return CommandResult.Rejected(e.Message) with { ChangesNothing = e.ChangesNothing };
             }
 
             _log.Add(command);
@@ -406,6 +420,16 @@ public sealed class GameSession
     }
 
     /// <summary>
+    /// The commands taken for any colour at any time, also out of its turn: a player setting, changed whenever the player likes; the computer
+    /// taking a player over and a simultaneous day played again turn by turn, whenever the LAN host decides (ADR-195, ADR-197). A LAN host takes
+    /// only some of them from a client (ADR-525).
+    /// </summary>
+    internal static readonly IReadOnlySet<Type> AnyTimeCommands = new HashSet<Type>
+    {
+        typeof(SetAutoCombatCommand), typeof(HandToComputerCommand), typeof(PlayTurnByTurnCommand),
+    };
+
+    /// <summary>
     /// Who may give the command now: a battle command (<see cref="IBattleCommand"/>) whoever's turn it is while a battle is fought, the auto combat
     /// setting and the computer taking a player over at any time, everything else in the player's own turn; a hero command (<see cref="IHeroCommand"/>) only for an own hero on the map.
     /// </summary>
@@ -422,9 +446,7 @@ public sealed class GameSession
             return Days.BattleRefusal(command.Player);
         }
 
-        // A player setting, changed whenever the player likes; the computer taking a player over and a simultaneous day played again turn by turn,
-        // whenever the LAN host decides (ADR-195, ADR-197).
-        if (command is SetAutoCombatCommand or HandToComputerCommand or PlayTurnByTurnCommand)
+        if (AnyTimeCommands.Contains(command.GetType()))
         {
             return null;
         }

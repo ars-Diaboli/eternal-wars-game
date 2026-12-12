@@ -44,7 +44,8 @@ public sealed record SphinxDecision(HeroId Hero, MapObjectId Sphinx, string Ques
 
     public override int GetHashCode() => HashCode.Combine(Hero, Sphinx, Question, Correct);
 
-    public override string ToString() => $"SphinxDecision {{ Hero = {Hero}, Sphinx = {Sphinx}, Question = {Question}, Options = {string.Join(" | ", Options)} }}";
+    public override string ToString() =>
+        $"SphinxDecision {{ Hero = {Hero}, Sphinx = {Sphinx}, Question = {Question}, Options = {string.Join(" | ", Options)}, Correct = {Correct} }}";
 }
 
 /// <summary>A Pandora's Box asks whether to open it (ADR-100); the contents and any guard stay hidden. <c>AnswerPandorasBoxCommand</c> answers.</summary>
@@ -85,7 +86,7 @@ public sealed record MapEventDecision(HeroId Hero, string Event, string Text, IR
     public override int GetHashCode() => HashCode.Combine(Hero, Event, Text, Place, Lines.Count, Answers.Count);
 
     public override string ToString() =>
-        $"MapEventDecision {{ Hero = {Hero}, Event = {Event}, Text = {Text}, Place = {Place}, Lines = {string.Join(" | ", Lines)}, Answers = {string.Join(" | ", Answers)}, Dialogue = {string.Join(" | ", Dialogue.Select(l => $"{l.Speaker}: {l.Text}"))} }}";
+        $"MapEventDecision {{ Hero = {Hero}, Event = {Event}, Text = {Text}, Place = {Place}, Lines = {string.Join(" | ", Lines)}, Answers = {string.Join(" | ", Answers)}, Dialogue = {string.Join(" | ", Dialogue.Select(l => $"{l.Speaker}: {l.Text}"))}, Hint = {Hint} }}";
 }
 
 /// <summary>
@@ -183,4 +184,12 @@ public sealed record BattleDecision(HeroId Hero) : PendingDecision(Hero);
 /// level (ADR-048). <paramref name="Stat"/> is the primary stat the level raises, rolled with the offers (ADR-055).
 /// </summary>
 public sealed record LevelUpDecision(HeroId Hero, int Level, IReadOnlyList<SkillId> Options, Heroes.PrimaryStat Stat = Heroes.PrimaryStat.Attack)
-    : PendingDecision(Hero);
+    : PendingDecision(Hero)
+{
+    public bool Equals(LevelUpDecision? other) =>
+        other is not null && Hero == other.Hero && Level == other.Level && Stat == other.Stat && Options.SequenceEqual(other.Options);
+
+    public override int GetHashCode() => HashCode.Combine(Hero, Level, Options.Count, Stat);
+
+    public override string ToString() => $"LevelUpDecision {{ Hero = {Hero}, Level = {Level}, Options = {string.Join(" | ", Options)}, Stat = {Stat} }}";
+}

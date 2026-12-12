@@ -28,7 +28,7 @@ public static class CampaignSerializer
         CampaignDocument? document;
         try
         {
-            document = JsonSerializer.Deserialize<CampaignDocument>(json, JsonDefaults.Options);
+            document = JsonSerializer.Deserialize<CampaignDocument>(json, JsonDefaults.ReadOptions);
         }
         catch (JsonException e)
         {
@@ -88,6 +88,25 @@ public static class CampaignSerializer
     public static void Save(Campaign campaign, string path) => AtomicFile.WriteAllText(path, Serialize(campaign));
 
     public static Campaign Load(string path) => Deserialize(File.ReadAllText(path));
+
+    /// <summary>
+    /// The campaign file a save names (its <see cref="Records.CampaignRecord.Source"/>), read only when it lies directly in one of
+    /// <paramref name="folders"/> (ADR-526): a save may come from another player or a LAN host, and its path from anywhere. Throws
+    /// <see cref="FormatException"/> for a path outside them.
+    /// </summary>
+    public static Campaign LoadFrom(string source, IEnumerable<string> folders) =>
+        SafePath.In(source, folders) is { } path ? Load(path) : throw new FormatException("The campaign file is not in the campaigns or the maps folder.");
+
+    /// <summary>
+    /// The file of <paramref name="map"/> of the campaign file at <paramref name="campaignPath"/>: a plain file name beside it (ADR-526). Throws
+    /// <see cref="FormatException"/> for a name that is a path or no file name.
+    /// </summary>
+    public static string MapPath(string campaignPath, CampaignMap map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        return SafePath.Child(Path.GetDirectoryName(Path.GetFullPath(campaignPath)) ?? "", map.Map)
+               ?? throw new FormatException($"Map '{map.Title}' names '{map.Map}', which is not a file name in the campaign's folder.");
+    }
 
     /// <summary>
     /// The campaigns in <paramref name="directory"/> (<c>*.ewcampaign.json</c>, by file name), none when it does not exist; a file that does not

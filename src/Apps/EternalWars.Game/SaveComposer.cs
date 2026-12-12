@@ -70,7 +70,8 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
             AutoCombatSettingPlayer() is { } shown ? (int)parts.Session.State.GetPlayer(shown).AutoCombat : 0);
         parts.Menu.AutoCombatSelected += mode =>
         {
-            if (AutoCombatSettingPlayer() is { } player)
+            // The setting it has already is no command (the rules refuse it, ADR-525).
+            if (AutoCombatSettingPlayer() is { } player && parts.Session.State.GetPlayer(player).AutoCombat != (AutoCombatMode)mode)
             {
                 var result = parts.Session.Execute(new SetAutoCombatCommand(player, (AutoCombatMode)mode));
                 parts.Menu.SetMessage(result.IsAccepted ? $"Auto combat: {(AutoCombatMode)mode}." : $"Refused: {result.Error}");

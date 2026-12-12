@@ -1,6 +1,7 @@
 using EternalWars.Core.Data.Templates;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
@@ -208,9 +209,10 @@ public class ScenarioAssemblerTests
         Assert.Equal((0, 4UL), (clean.Attempt, clean.AttemptSeed));
         Assert.Empty(clean.Problems);
 
-        var crowded = Duel() with { Zones = [.. Duel().Zones.Select(z => z.Id == "reserve-1" ? z with { ExtraPiles = 5000 } : z)] };
+        var mines = Enum.GetValues<ResourceType>().ToDictionary(r => r, _ => TemplateLimits.MaxMines);
+        var crowded = Duel() with { Zones = [.. Duel().Zones.Select(z => z.Id == "reserve-1" ? z with { Mines = mines } : z)] };
         var best = MapGenerator.GenerateBest(crowded, 72, 4);
-        Assert.NotEmpty(best.Problems); // no attempt can hold 5000 piles: the best one is kept, with its problems to show
+        Assert.NotEmpty(best.Problems); // no attempt can hold 112 mines 4 tiles apart in one zone: the best one is kept, with its problems to show
         Assert.Equal(MapGenerator.AttemptSeed(4, best.Attempt), best.AttemptSeed);
         Assert.Equal(best.Attempt, MapGenerator.GenerateBest(crowded, 72, 4).Attempt);
         Assert.Equal(MapGenerator.Attempts, Enumerable.Range(0, MapGenerator.Attempts).Select(i => MapGenerator.AttemptSeed(4, i)).Distinct().Count());

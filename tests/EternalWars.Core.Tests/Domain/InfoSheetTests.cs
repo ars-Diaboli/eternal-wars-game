@@ -77,6 +77,9 @@ public class InfoSheetTests
         Assert.Equal("Pack hunter: +10 % damage for every other own stack fighting the target.",
             InfoSheets.Capability(new CreatureCapability(CapabilityKind.PackHunter, 10), spells));
         Assert.Equal("Unaffected by spells of level 2 and below.", InfoSheets.Capability(new CreatureCapability(CapabilityKind.SpellResistance, 2), spells));
+        // The engine blinds on the creature's own melee blows: not its shots, not when it strikes back.
+        Assert.Equal("Blinding attack: 20 % chance to blind the target of each of its melee attacks (not when it strikes back).",
+            InfoSheets.Capability(new CreatureCapability(CapabilityKind.BlindOnHit, 20), spells));
     }
 
     [Fact]

@@ -20,7 +20,11 @@ public sealed record HeroManaRestored(HeroId Hero, int Mana, int MaxMana) : IEve
 [SeenBy(Audience.Witnesses)]
 public sealed record HeroExperienceGained(HeroId Hero, int Amount, int Total) : IEvent;
 
-/// <summary>A map object added movement points for today (Fountain of Youth, Mineral Spring, Stables; ADR-068).</summary>
+/// <summary>
+/// The hero's movement points for today changed by <paramref name="Amount"/> (negative: lost) without a step: a map object added some (Fountain of
+/// Youth, Mineral Spring, Stables; ADR-068), a map event changed them, a wrong sphinx answer ended the day's movement, a pickup grabbed from the next
+/// tile cost the step (both ADR-528). <paramref name="MovementPoints"/> is what is left.
+/// </summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record HeroMovementGained(HeroId Hero, int Amount, int MovementPoints) : IEvent;
 

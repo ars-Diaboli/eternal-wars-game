@@ -102,7 +102,7 @@ internal static class NewGameChoices
             var summary = MapFileSummary.Read(file, GameContent.All);
             return (summary.Kind, summary.Width, summary.Height);
         }
-        catch (Exception e) when (e is FormatException or IOException or InvalidOperationException or System.Text.Json.JsonException)
+        catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             return (MapKind.Scenario, 0, 0);
         }

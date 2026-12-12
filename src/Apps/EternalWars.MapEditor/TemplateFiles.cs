@@ -26,6 +26,8 @@ internal sealed class TemplateFiles(string folder, string autosaveFolder) : ITem
 
     public void MarkSafe() => _autosaves.MarkSafe(DateTime.UtcNow);
 
+    public void OfferAnswered() => _autosaves.OfferAnswered();
+
     public void EndSession() => _autosaves.EndSession();
 
     public Action Autosave(MapTemplate template)

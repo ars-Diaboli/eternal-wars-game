@@ -128,30 +128,27 @@ public static class TavernRules
             : null;
 
     /// <summary>
-    /// The hero as hiring it in <paramref name="town"/> would bring it, for the tavern's sheet (ADR-500): a copy of a returning hero as it left,
-    /// else a new level-1 hero of the roster entry with its starting stats, skills, spell book and spell, and war machine; the starter army when it
-    /// has no army (a retreat costs it), its movement a full day's. A look only: it is not in the game and changes nothing.
+    /// The hero as hiring it in <paramref name="town"/> would bring it, for the tavern's sheet (ADR-500): a copy of a returning hero as it left
+    /// (<see cref="Hero.Copy"/>: everything it kept, ADR-081), else a new level-1 hero of the roster entry with its starting stats, skills, spell
+    /// book and spell, and war machine; the starter army when it has no army (a retreat costs it), its movement a full day's. Its bonuses read the
+    /// game's artifacts, the map's own included. A look only: it is not one of the game's heroes and changes nothing.
     /// </summary>
     public static Hero Prospect(GameState state, PlayerId player, Town town, HeroDefinition offer)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(town);
         ArgumentNullException.ThrowIfNull(offer);
-        var hero = Hero.Create(state.NextUnusedHeroId(), player, town.VisitPosition, null, offer);
+        Hero hero;
         if (Returning(state, player, offer.Id) is { } back)
         {
-            // A copy, so the retired hero is left as it is: what it kept (ADR-081), and below the starter army a retreat's empty army gets.
-            (hero.Name, hero.Portrait, hero.Level, hero.Experience) = (back.Name, back.Portrait, back.Level, back.Experience);
-            (hero.Attack, hero.Defense, hero.SpellPower, hero.Knowledge, hero.Morale, hero.Luck) =
-                (back.Attack, back.Defense, back.SpellPower, back.Knowledge, back.Morale, back.Luck);
-            hero.Skills.ReplaceWith(back.Skills.Levels);
-            hero.SetSpells(back.HasSpellBook, back.Spells);
-            hero.SetWarMachines(back.WarMachines);
-            hero.Artifacts.ReplaceWith([.. back.Artifacts.AllWorn.Select(w => w.Id)], back.Artifacts.Backpack, state.Artifacts);
-            foreach (var (slot, stack) in back.Army.Stacks)
-            {
-                hero.Army.Set(slot, stack);
-            }
+            // A copy, so the retired hero is left as it is.
+            hero = back.Copy(state.NextUnusedHeroId(), state);
+            hero.Position = town.VisitPosition;
+        }
+        else
+        {
+            hero = Hero.Create(state.NextUnusedHeroId(), player, town.VisitPosition, null, offer);
+            hero.JoinedGame = state;
         }
 
         if (hero.Army.IsEmpty)

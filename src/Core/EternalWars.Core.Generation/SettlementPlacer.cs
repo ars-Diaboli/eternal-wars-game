@@ -146,7 +146,8 @@ public static class SettlementPlacer
         var placed = new List<MapPosition>();
         foreach (var resource in Enum.GetValues<ResourceType>())
         {
-            for (var i = 0; i < spec.Mines.GetValueOrDefault(resource); i++)
+            var wanted = spec.Mines.GetValueOrDefault(resource);
+            for (var i = 0; i < wanted; i++)
             {
                 var definition = map.Definition(BuiltInMapObjects.MineId(resource));
                 var near = townVisit is { } visit ? (MapPosition?)visit : null;
@@ -154,8 +155,14 @@ public static class SettlementPlacer
                            ?? Find(map, definition, tiles, random, null, closest: false, avoid: placed, spacing: 4);
                 if (spot is not { } position)
                 {
-                    map.Problem($"Zone '{spec.Id}': no room for a {resource} mine.");
-                    continue;
+                    // A search that finds nothing draws nothing, so the rest of this resource's mines would find nothing either: each is
+                    // reported without the two zone scans (ADR-527), so the problem count that picks the best attempt stays the same.
+                    for (; i < wanted; i++)
+                    {
+                        map.Problem($"Zone '{spec.Id}': no room for a {resource} mine.");
+                    }
+
+                    break;
                 }
 
                 GuardStack? guard = null;

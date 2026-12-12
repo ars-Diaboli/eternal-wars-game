@@ -477,7 +477,17 @@ public sealed class GameState
 
     public HeroId NextHeroId() => new(_heroes.Count == 0 ? 1 : _heroes.Max(h => h.Id.Value) + 1);
 
-    public MapObjectId NextObjectId() => new(_objects.Count == 0 ? 1 : _objects.Max(o => o.Id.Value) + 1);
+    /// <summary>
+    /// The highest id an object of this scenario has had (ADR-522), on the map or removed since: <see cref="NextObjectId"/> gives the one above it,
+    /// so a condition, an event or a memory that names a removed object never names a new one. Raised by every object added; lowered only by the
+    /// editor's undo of a placement, which gives the placed ids back; kept in the map file when a removed object had it.
+    /// </summary>
+    public int HighestObjectId { get; internal set; }
+
+    /// <summary>The highest id an object may have: a file that names a higher one (or a higher mark) would leave no ids to give.</summary>
+    public const int MaxObjectId = 1_000_000_000;
+
+    public MapObjectId NextObjectId() => new(HighestObjectId + 1);
 
     internal int NextCaravanId() => ++_highestCaravanId;
 
@@ -581,9 +591,15 @@ public sealed class GameState
             throw new ArgumentException($"Duplicate object id {mapObject.Id}.", nameof(mapObject));
         }
 
+        if (mapObject.Id.Value > MaxObjectId)
+        {
+            throw new ArgumentException($"Object id {mapObject.Id} is above the highest an object may have ({MaxObjectId}).", nameof(mapObject));
+        }
+
         _index.CheckFits(mapObject);
         _objects.Insert(index ?? _objects.Count, mapObject);
         _index.AddObject(mapObject);
+        HighestObjectId = Math.Max(HighestObjectId, mapObject.Id.Value);
         Memory.ObjectAdded(mapObject.Id);
     }
 

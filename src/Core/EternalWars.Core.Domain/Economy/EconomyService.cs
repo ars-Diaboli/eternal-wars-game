@@ -75,15 +75,23 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
     /// </summary>
     internal void Spend(PlayerId playerId, ResourceSet cost, string refusal = NotEnough)
     {
+        CheckAfford(playerId, cost, refusal);
         var player = state.GetPlayer(playerId);
-        if (!player.Resources.CanAfford(cost))
-        {
-            throw new CommandRefusedException(refusal);
-        }
-
         var previous = player.Resources;
         player.Resources = previous - cost;
         events.Publish(new ResourcesChanged(playerId, previous, player.Resources));
+    }
+
+    /// <summary>
+    /// Refuses with <paramref name="refusal"/> when the player cannot afford <paramref name="cost"/>; changes nothing. For an answer that pays after
+    /// its decision is resolved (ADR-215): the price is checked with the answer, then paid through <see cref="Spend"/>.
+    /// </summary>
+    internal void CheckAfford(PlayerId playerId, ResourceSet cost, string refusal = NotEnough)
+    {
+        if (!state.GetPlayer(playerId).Resources.CanAfford(cost))
+        {
+            throw new CommandRefusedException(refusal);
+        }
     }
 
     /// <summary>

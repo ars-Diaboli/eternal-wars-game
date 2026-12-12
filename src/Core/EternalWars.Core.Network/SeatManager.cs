@@ -109,8 +109,9 @@ internal sealed class SeatManager
             return null;
         }
 
-        var why = peer.Connection.CloseReason ?? "The connection closed.";
-        var line = $"{peer.Name} ({state.GetPlayer(seat).Name}) left the game: {why.TrimEnd('.')}.";
+        // A reason may hold what the other side sent (a message that could not be read): cleaned and cut as a chat line, so it starts no line of its own.
+        var why = ChatText.Clean(peer.Connection.CloseReason) ?? "The connection closed.";
+        var line = ChatText.Clean($"{peer.Name} ({state.GetPlayer(seat).Name}) left the game: {why.TrimEnd('.')}.")!;
         _dropped[seat] = line;
         return new Departure(seat, peer.Name, why, line);
     }

@@ -49,7 +49,7 @@ public class ObjectShopTextTests
         Assert.Equal($"Sacrifice {artifact.Name}: {ArtifactMerchantRules.Value(artifact.Tier)} experience", ObjectShopText.Sacrifice(artifact));
         Assert.Equal("Rumour has it: the roads are long.", ObjectShopText.Rumour("the roads are long."));
         var offer = state.HeroRoster.Standard.First();
-        Assert.Equal($"Hire {offer.Name} ({offer.Town}, {offer.Class})", ObjectShopText.Offer(offer));
+        Assert.Equal($"Hire {offer.Name} ({BuiltInMapObjects.TownName(offer.Town)}, {offer.Class})", ObjectShopText.Offer(offer)); // the town's name, not its id
         Assert.Equal("Alpha's army (a hero keeps one stack):", ObjectShopText.GarrisonArmy(hero));
         Assert.Equal(("Leave 10 × Footman", "Take 10 × Footman"), (ObjectShopText.MoveStack(stack, footman, true), ObjectShopText.MoveStack(stack, footman, false)));
         Assert.Equal("Nothing to teach Alpha.", ObjectShopText.NothingToTeach(hero));

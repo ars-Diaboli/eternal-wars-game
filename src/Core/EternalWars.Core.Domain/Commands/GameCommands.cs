@@ -404,6 +404,9 @@ public sealed record CommandResult(bool IsAccepted, string? Error = null, object
     /// <summary>Sent to the host rather than run here (<see cref="Sent"/>); <see cref="Outcome"/> is then null.</summary>
     public bool IsSent { get; init; }
 
+    /// <summary>Refused only because it would have changed nothing (<see cref="CommandRefusedException.ChangesNothing"/>, ADR-525).</summary>
+    public bool ChangesNothing { get; init; }
+
     /// <summary>Throws <see cref="InvalidOperationException"/> for a refused command; returns the result otherwise.</summary>
     public CommandResult ThrowIfRejected() => IsAccepted ? this : throw new InvalidOperationException(Error);
 }

@@ -104,7 +104,7 @@ public sealed class ReplayPlayer
                 position = i + 1; // a turn that starts during this command starts after it
                 computerAttacker = null;
                 var result = Execute(session, record.Commands[i]);
-                if (!result.IsAccepted)
+                if (!result.IsAccepted && !record.PassesOver(result))
                 {
                     throw new InvalidOperationException($"Replay diverged at command {i} ({record.Commands[i]}): {result.Error}");
                 }
@@ -132,7 +132,7 @@ public sealed class ReplayPlayer
         }
 
         var result = Execute(Session, Record.Commands[Position]);
-        if (!result.IsAccepted)
+        if (!result.IsAccepted && !Record.PassesOver(result))
         {
             // Only a command from outside the viewer could make the watched game differ from its record.
             throw new InvalidOperationException($"Replay diverged at command {Position}: {result.Error}");
@@ -325,7 +325,7 @@ public sealed class ReplayPlayer
         for (var i = 0; i < position; i++)
         {
             var result = Execute(session, Record.Commands[i]);
-            if (!result.IsAccepted)
+            if (!result.IsAccepted && !Record.PassesOver(result))
             {
                 throw new InvalidOperationException($"Replay diverged at command {i}: {result.Error}");
             }

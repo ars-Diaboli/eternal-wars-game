@@ -90,7 +90,7 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
 
         try
         {
-            return new ActiveCampaign(record.Source, CampaignSerializer.Load(record.Source), record.Progress);
+            return new ActiveCampaign(record.Source, CampaignSerializer.LoadFrom(record.Source, CampaignFolders()), record.Progress);
         }
         catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException)
         {
@@ -135,13 +135,17 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
     private static List<CampaignChoice> CampaignChoices()
     {
         var choices = new List<CampaignChoice> { new(BuiltInCampaign + BorderWatchCampaign.Name, BorderWatchCampaign.Campaign) };
-        foreach (var folder in new[] { ProjectSettings.GlobalizePath(CampaignsFolder), Path.Combine(Path.GetDirectoryName(OS.GetUserDataDir())!, EditorMapsFolder) })
+        foreach (var folder in CampaignFolders())
         {
             choices.AddRange(CampaignSerializer.LoadFolder(folder, GD.PushWarning).Select(c => new CampaignChoice(c.Path, c.Campaign)));
         }
 
         return choices;
     }
+
+    /// <summary>The folders campaign files are read from: a save's campaign is read only from one of them (ADR-526).</summary>
+    private static string[] CampaignFolders() =>
+        [ProjectSettings.GlobalizePath(CampaignsFolder), Path.Combine(Path.GetDirectoryName(OS.GetUserDataDir())!, EditorMapsFolder)];
 
     private void LeaveCampaign()
     {
@@ -163,7 +167,7 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
             var seed = LaunchArguments.Seed ?? (ulong)System.Random.Shared.NextInt64(); // a new game's seed, as the new-game screen draws one
             state = MapConverter.ToGameState(CampaignMapDocument(campaign), GameContent.All, CampaignRules.Options(campaign.Progress, seed));
         }
-        catch (Exception e) when (e is FormatException or IOException or InvalidOperationException or ArgumentException or System.Text.Json.JsonException)
+        catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
         {
             ShowCampaignIntro($"The map does not load: {e.Message}");
             return;
@@ -179,7 +183,7 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
     private static MapDocument CampaignMapDocument(ActiveCampaign campaign) =>
         campaign.Source.StartsWith(BuiltInCampaign, StringComparison.Ordinal)
             ? MapConverter.ToDocument(BorderWatchCampaign.CreateMap(campaign.Map.Map, GameContent.All))
-            : MapSerializer.Load(Path.Combine(Path.GetDirectoryName(campaign.Source)!, campaign.Map.Map));
+            : MapSerializer.Load(CampaignSerializer.MapPath(campaign.Source, campaign.Map));
 
     /// <summary>The campaign is won: the days each map took.</summary>
     private void ShowCampaignEnd()

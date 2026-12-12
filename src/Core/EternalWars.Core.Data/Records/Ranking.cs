@@ -119,7 +119,7 @@ public static class RankingFile
             }
 
             var read = root.Deserialize<Ranking>(JsonDefaults.Options);
-            return read is null ? Ranking.Empty : new Ranking(read.RandomMaps ?? [], read.Maps ?? []);
+            return read is null ? Ranking.Empty : new Ranking([.. (read.RandomMaps ?? []).OfType<RankingEntry>()], [.. (read.Maps ?? []).OfType<RankingEntry>()]); // a damaged row is left out
         }
         catch (JsonException)
         {
@@ -212,17 +212,28 @@ public static class RankingFile
         return places;
     }
 
-    /// <summary>The full path of a row's record, or null when it has none.</summary>
-    public static string? ReplayPath(string folder, RankingEntry entry) => entry.Replay is { } replay ? Path.Combine(folder, replay) : null;
+    /// <summary>
+    /// The full path of a row's record, or null when it has none. The file names it: a record is a plain file name in <see cref="ReplayFolder"/>
+    /// (ADR-526), so a row naming anything else (another folder, a share, a device) has none.
+    /// </summary>
+    public static string? ReplayPath(string folder, RankingEntry entry) => entry.Replay is { } replay ? RecordPath(folder, replay) : null;
+
+    private static string? RecordPath(string folder, string replay) =>
+        replay.StartsWith(ReplayFolder + "/", StringComparison.Ordinal) ? SafePath.Child(Path.Combine(folder, ReplayFolder), replay[(ReplayFolder.Length + 1)..]) : null;
 
     private static void DeleteUnused(string folder, Ranking before, Ranking after)
     {
         var kept = after.RandomMaps.Concat(after.Maps).Select(e => e.Replay).ToHashSet();
         foreach (var replay in before.RandomMaps.Concat(before.Maps).Select(e => e.Replay).OfType<string>().Distinct().Where(r => !kept.Contains(r)))
         {
+            if (RecordPath(folder, replay) is not { } path)
+            {
+                continue; // a row of a damaged or planted file naming another file: never deleted
+            }
+
             try
             {
-                File.Delete(Path.Combine(folder, replay));
+                File.Delete(path);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {

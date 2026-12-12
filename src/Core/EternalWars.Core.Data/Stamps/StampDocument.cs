@@ -173,8 +173,8 @@ public static class StampSerializer
         try
         {
             return (Upgraded(json) is { } upgraded
-                ? upgraded.Deserialize<StampDocument>(JsonDefaults.Options)
-                : JsonSerializer.Deserialize<StampDocument>(json, JsonDefaults.Options)) ?? throw new FormatException("Stamp file is empty.");
+                ? upgraded.Deserialize<StampDocument>(JsonDefaults.ReadOptions)
+                : JsonSerializer.Deserialize<StampDocument>(json, JsonDefaults.ReadOptions)) ?? throw new FormatException("Stamp file is empty.");
         }
         catch (Exception e) when (e is JsonException or NotSupportedException or InvalidOperationException or ArgumentException)
         {

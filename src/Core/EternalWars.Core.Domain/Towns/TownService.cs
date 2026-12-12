@@ -59,6 +59,11 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
     {
         var town = OwnTown(state, player, townId);
         Refuse(TownRules.CheckName(name));
+        if (name.Trim() == town.Name)
+        {
+            throw new CommandRefusedException($"{town.Name} has that name already.", changesNothing: true); // nothing to log (ADR-525)
+        }
+
         town.Rename(name);
         events.Publish(new TownRenamed(town.Id, town.Name));
     }

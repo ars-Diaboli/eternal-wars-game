@@ -282,7 +282,7 @@ public sealed class FragmentEditor
             return;
         }
 
-        _context.Run(
+        _context.RunPlacement(
             pasted.Count == 1 ? $"Paste {pasted[0].Definition.Name}" : $"Paste {pasted.Count} objects",
             () =>
             {

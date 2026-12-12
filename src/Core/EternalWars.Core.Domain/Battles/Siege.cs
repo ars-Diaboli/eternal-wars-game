@@ -83,9 +83,8 @@ public sealed class SiegeState
     /// <summary>The moat's cells in front of the walls (Citadel and Castle); the gate's rows are bridged.</summary>
     public IReadOnlyList<CellRect> Moat { get; }
 
-    /// <summary>A tower's shot (ADR-106, placeholder): 10 + 2 per building in the town; the keep's is double.</summary>
-    public int ShotDamage(SiegeStructure structure) =>
-        (structure.Kind == SiegeStructureKind.Keep ? 2 : 1) * (SiegeRules.TowerBaseDamage + (SiegeRules.TowerDamagePerBuilding * Spec.Buildings));
+    /// <summary>The shot of the keep or a tower (<see cref="SiegeRules.ShotDamage"/>).</summary>
+    public int ShotDamage(SiegeStructure structure) => SiegeRules.ShotDamage(structure.Kind, Spec.Buildings);
 
     /// <summary>What entering the moat does to a stack: about two tower shots, 2 × (10 + 2 per building) (ADR-106, placeholder).</summary>
     public int MoatDamage => 2 * (SiegeRules.TowerBaseDamage + (SiegeRules.TowerDamagePerBuilding * Spec.Buildings));
@@ -158,6 +157,16 @@ public static class SiegeRules
     public const int TowerBaseDamage = 10;
 
     public const int TowerDamagePerBuilding = 2;
+
+    /// <summary>The keep's shot is this many times a tower's.</summary>
+    public const int KeepShotFactor = 2;
+
+    /// <summary>
+    /// A tower's shot (ADR-106, placeholder): <see cref="TowerBaseDamage"/> + <see cref="TowerDamagePerBuilding"/> per building in the town
+    /// (<see cref="Buildings"/>); the keep's is <see cref="KeepShotFactor"/> times that.
+    /// </summary>
+    public static int ShotDamage(SiegeStructureKind kind, int buildings) =>
+        (kind == SiegeStructureKind.Keep ? KeepShotFactor : 1) * (TowerBaseDamage + (TowerDamagePerBuilding * buildings));
 
     /// <summary>A wall section's hit points: 2 (Fort, Citadel), 3 (Castle).</summary>
     public static int WallHealth(int fortLevel) => fortLevel >= 3 ? 3 : 2;

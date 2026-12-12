@@ -50,10 +50,12 @@ public sealed class TcpConnection : INetConnection
     /// <summary>How much of a message one write hands the socket: the send timeout is each piece's.</summary>
     private const int WritePiece = 64 * 1024;
 
-    private readonly ConcurrentQueue<NetMessage> _received = new();
+    private readonly ConcurrentQueue<(NetMessage Message, int Bytes)> _received = new();
     private readonly BlockingCollection<byte[]> _outgoing = [];
     private readonly int _maxMessageBytes;
     private readonly int _maxWaiting;
+    private readonly long _maxBytesWaiting;
+    private long _bytesWaiting;
     private readonly TimeSpan _sendTimeout;
     private readonly long _maxBytesWaitingToSend;
     private readonly bool _fromClient;
@@ -66,13 +68,15 @@ public sealed class TcpConnection : INetConnection
     /// <param name="sendTimeout">How long nothing may go out of what waits to be sent (<see cref="NetLimits.SendTimeout"/> unless set).</param>
     /// <param name="maxBytesWaitingToSend">The bytes that may wait to be sent; one more closes the link.</param>
     /// <param name="fromClient">The host's end of a client's link: what it reads is checked strictly (<see cref="NetSerializer.Deserialize"/>).</param>
+    /// <param name="maxBytesWaiting">The bytes of the messages that may wait for <see cref="TryReceive"/>; one more closes the link.</param>
     public TcpConnection(
         TcpClient client, int maxMessageBytes = MaxMessageBytes, int maxWaiting = int.MaxValue, TimeSpan? sendTimeout = null,
-        long maxBytesWaitingToSend = NetLimits.MaxBytesWaitingToSend, bool fromClient = false)
+        long maxBytesWaitingToSend = NetLimits.MaxBytesWaitingToSend, bool fromClient = false, long maxBytesWaiting = long.MaxValue)
     {
         _fromClient = fromClient;
         _maxMessageBytes = Math.Clamp(maxMessageBytes, 1, MaxMessageBytes);
         _maxWaiting = maxWaiting;
+        _maxBytesWaiting = maxBytesWaiting;
         _sendTimeout = sendTimeout ?? NetLimits.SendTimeout;
         _maxBytesWaitingToSend = maxBytesWaitingToSend;
         _client = client;
@@ -127,7 +131,7 @@ public sealed class TcpConnection : INetConnection
             throw;
         }
 
-        return new TcpConnection(client);
+        return new TcpConnection(client, maxWaiting: NetLimits.MaxHostMessagesWaiting, maxBytesWaiting: NetLimits.MaxHostBytesWaiting);
     }
 
     public void Send(NetMessage message)
@@ -154,7 +158,18 @@ public sealed class TcpConnection : INetConnection
         }
     }
 
-    public bool TryReceive(out NetMessage message) => _received.TryDequeue(out message!);
+    public bool TryReceive(out NetMessage message)
+    {
+        if (!_received.TryDequeue(out var received))
+        {
+            message = null!;
+            return false;
+        }
+
+        Interlocked.Add(ref _bytesWaiting, -received.Bytes);
+        message = received.Message;
+        return true;
+    }
 
     /// <summary>The message as it goes on the wire: its length, then its JSON.</summary>
     internal static byte[] Frame(NetMessage message)
@@ -236,10 +251,17 @@ public sealed class TcpConnection : INetConnection
 
                 var body = new byte[length];
                 _stream.ReadExactly(body);
-                _received.Enqueue(NetSerializer.Deserialize(body, _fromClient));
+                var message = NetSerializer.Deserialize(body, _fromClient);
+                var waiting = Interlocked.Add(ref _bytesWaiting, length);
+                _received.Enqueue((message, length));
                 if (_received.Count > _maxWaiting)
                 {
                     throw new InvalidDataException($"More than {_maxWaiting} messages waiting.");
+                }
+
+                if (waiting > _maxBytesWaiting)
+                {
+                    throw new InvalidDataException($"More than {_maxBytesWaiting} bytes of messages waiting.");
                 }
             }
         }

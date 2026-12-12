@@ -13,12 +13,15 @@ public class SettlementPlacerTests
 {
     private static MapTemplate Duel() => BuiltInTemplates.Find("duel")!;
 
-    private static GeneratedMap Generate(MapTemplate template, int size = 96, ulong seed = 3)
+    private static GeneratedMap Generate(MapTemplate template, int size = 96, ulong seed = 3) => Generate(template, template, size, seed);
+
+    /// <summary>The map of <paramref name="template"/>, settled by <paramref name="settled"/>: the placer alone, with counts the validator refuses.</summary>
+    private static GeneratedMap Generate(MapTemplate template, MapTemplate settled, int size = 96, ulong seed = 3)
     {
         var layout = ZoneLayouter.Layout(template, size, seed);
         var map = GeneratedMap.From(TerrainPainter.Paint(template, layout, seed));
         ConnectionPlacer.Place(template, map, seed);
-        SettlementPlacer.Place(template, map, seed);
+        SettlementPlacer.Place(settled, map, seed);
         return map;
     }
 
@@ -187,9 +190,23 @@ public class SettlementPlacerTests
     {
         var crowded = Duel() with { Zones = [.. Duel().Zones.Select(z => z.Id == "reserve-1" ? z with { ExtraPiles = 5000 } : z)] };
 
-        var map = Generate(crowded, 72, 3);
+        var map = Generate(Duel(), crowded, 72, 3);
 
         Assert.Contains(map.Problems, p => p.Contains("reserve-1") && p.Contains("resource pile"));
+    }
+
+    [Fact]
+    public void MinesWithoutRoom_StopTheSearch_AndEachIsReported()
+    {
+        const int asked = 200_000; // far over the validator's ceiling: the placer must not scan the zone once for each
+        var crowded = Duel() with { Zones = [.. Duel().Zones.Select(z => z.Id == "reserve-1" ? z with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = asked } } : z)] };
+
+        var map = Generate(Duel(), crowded, 72, 3);
+
+        var zone = Index(crowded, "reserve-1");
+        var placed = map.Objects.OfType<Mine>().Count(m => ZoneOf(map, m) == zone && m.Resource == ResourceType.Gold);
+        Assert.InRange(placed, 1, 1000);
+        Assert.Equal(asked - placed, map.Problems.Count(p => p == "Zone 'reserve-1': no room for a Gold mine."));
     }
 
     [Fact]

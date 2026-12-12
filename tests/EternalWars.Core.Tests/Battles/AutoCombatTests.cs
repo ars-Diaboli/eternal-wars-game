@@ -126,6 +126,23 @@ public class AutoCombatTests
     }
 
     [Fact]
+    public void TheSettingItHasAlready_IsRefused_AndNotLogged()
+    {
+        var state = Create("A.B", "...");
+        state.GetPlayer(Red).IsHuman = true;
+        var session = Start(state);
+        var changes = new List<AutoCombatChanged>();
+        session.Events.Subscribe<AutoCombatChanged>(changes.Add);
+
+        Assert.Contains("already", session.Execute(new SetAutoCombatCommand(Red, AutoCombatMode.Off)).Error); // not Red's turn
+        session.Execute(new SetAutoCombatCommand(Red, AutoCombatMode.Ask)).ThrowIfRejected();
+        Assert.Contains("already", session.Execute(new SetAutoCombatCommand(Red, AutoCombatMode.Ask)).Error);
+
+        Assert.Equal([new SetAutoCombatCommand(Red, AutoCombatMode.Ask)], session.CommandLog);
+        Assert.Single(changes);
+    }
+
+    [Fact]
     public void AComputerPlayer_HasNoAutoCombatSetting()
     {
         var state = Create("A.B", "...");

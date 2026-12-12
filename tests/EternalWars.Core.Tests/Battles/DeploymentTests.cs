@@ -66,6 +66,18 @@ public class DeploymentTests
     }
 
     [Fact]
+    public void PlacingAStackWhereItStands_IsRefused_AndNotLogged()
+    {
+        var (session, battle, events) = Fight(SkillLevel.Basic);
+        var footmen = battle.Units.Single(u => u.Side == BattleSide.Attacker && u.Creature.Id == BuiltInCreatures.Footman);
+        var logged = session.CommandLog.Count;
+
+        Assert.Contains("already", session.Execute(new BattleDeployCommand(Blue, footmen.Id, footmen.Position)).Error);
+        Assert.Equal(logged, session.CommandLog.Count);
+        Assert.Empty(events.OfType<BattleUnitDeployed>());
+    }
+
+    [Fact]
     public void TheDeployer_PlacesOwnStacksInTheZone_ThenStartsTheBattle()
     {
         var (session, battle, events) = Fight(SkillLevel.Basic, setup: state =>

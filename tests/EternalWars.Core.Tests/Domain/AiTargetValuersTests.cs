@@ -1,8 +1,10 @@
 using EternalWars.Core.Domain.AI;
+using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Tests.TestWorld;
 
 namespace EternalWars.Core.Tests.Domain;
@@ -66,6 +68,38 @@ public sealed class AiTargetValuersTests
 
         Assert.Equal(new AiTarget(mine.VisitPosition, AiWeights.Default.MineDays * mine.DailyYield, Later: true), target);
         Assert.Null(owned);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AnEnemyTown_WithAHeroAtItsGate_IsValuedByWhatTheAiSees(bool inSight)
+    {
+        // Red's hero B stands on its town's entrance (23, 6). Seen, it is fought first, with the town's worth; out of Blue's sight it is not
+        // known, and the town is valued by its (empty) garrison.
+        var state = Create(
+            new GameOptions(FogMode.ShroudWithRefog),
+            new string('.', 40), new string('.', 40), new string('.', 40), new string('.', 40), new string('.', 40), new string('.', 40),
+            (inSight ? new string('.', 20) + "A.." : "A" + new string('.', 22)) + "B" + new string('.', 16));
+        var town = AddTown(state, TownIds.Haven, 20, 0, Red);
+        Steady(state);
+        var scan = Scans(state);
+        Assert.Equal(inSight, state.CanSee(Blue, state.GetHero(B)));
+
+        var target = AiTargetValuers.For(MapObjectKind.Town)!.Value(scan(), town, town.VisitPosition);
+
+        var weights = AiWeights.Default;
+        var worth = weights.TownValue + weights.EnemyTownValue + (town.Dwellings.Count * weights.TownDwellingValue);
+        Assert.NotNull(target);
+        Assert.Equal(inSight, target.Value.Opponent is not null);
+        if (inSight)
+        {
+            Assert.True(target.Value.Value > worth + weights.EnemyHeroValue);
+        }
+        else
+        {
+            Assert.Equal(new AiTarget(town.VisitPosition, worth, MaxLoss: weights.FightLoss, Siege: SiegeRules.SpecOf(town)), target);
+        }
     }
 
     /// <summary>The game started, and a new target list for hero A each call.</summary>

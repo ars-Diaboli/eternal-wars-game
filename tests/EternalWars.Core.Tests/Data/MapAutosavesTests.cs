@@ -61,9 +61,54 @@ public sealed class MapAutosavesTests : IDisposable
 
         var next = Autosaves();
         Assert.Equal(newest, next.BeginSession(2, NothingRuns, Start.AddHours(1)));
+        next.MarkSafe(Start.AddHours(1).AddMinutes(1)); // the offer is answered: Discard
 
-        // The offer is made once: the new session's marker is safe from its start.
         Assert.Null(Autosaves().BeginSession(3, NothingRuns, Start.AddHours(2)));
+    }
+
+    [Fact]
+    public void AnOfferNotYetAnswered_IsMadeAgain_AfterASecondCrash()
+    {
+        var crashed = Autosaves();
+        crashed.BeginSession(1, NothingRuns, Start);
+        var autosave = crashed.Save(Map, Start.AddMinutes(2));
+
+        Assert.Equal(autosave, Autosaves().BeginSession(2, NothingRuns, Start.AddHours(1))); // and that session dies before the answer
+
+        Assert.Equal(autosave, Autosaves().BeginSession(3, NothingRuns, Start.AddHours(2)));
+    }
+
+    [Fact]
+    public void AnOfferNotYetAnswered_IsMadeAgain_AfterAProperClose()
+    {
+        var crashed = Autosaves();
+        crashed.BeginSession(1, NothingRuns, Start);
+        var autosave = crashed.Save(Map, Start.AddMinutes(2));
+        var later = Autosaves();
+        Assert.Equal(autosave, later.BeginSession(2, NothingRuns, Start.AddHours(1)));
+
+        later.EndSession(); // the question was put off (Escape), then the editor closed
+
+        Assert.Equal(autosave, Autosaves().BeginSession(3, NothingRuns, Start.AddHours(2)));
+    }
+
+    [Fact]
+    public void ARestoredAutosave_IsOfferedAgainAfterACrash_ButNotAfterAProperClose()
+    {
+        var crashed = Autosaves();
+        crashed.BeginSession(1, NothingRuns, Start);
+        var autosave = crashed.Save(Map, Start.AddMinutes(2));
+
+        var restoredThenCrashed = Autosaves();
+        Assert.Equal(autosave, restoredThenCrashed.BeginSession(2, NothingRuns, Start.AddHours(1)));
+        restoredThenCrashed.OfferAnswered();
+
+        var restoredThenClosed = Autosaves();
+        Assert.Equal(autosave, restoredThenClosed.BeginSession(3, NothingRuns, Start.AddHours(2)));
+        restoredThenClosed.OfferAnswered();
+        restoredThenClosed.EndSession();
+
+        Assert.Null(Autosaves().BeginSession(4, NothingRuns, Start.AddHours(3)));
     }
 
     [Fact]

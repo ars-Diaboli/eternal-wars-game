@@ -94,7 +94,8 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
   (Large: a start between a meadow and a fen, heights beyond both): guards from weak at the start to strong at the far end, for a
   tournament of two weeks to a month or more.
 - **Validator** (`TemplateValidator`): errors for players, sizes, zones, start zones, connections, passages, empty levels, connectivity,
-  teams; warnings for unfair start zones.
+  teams, and counts over their ceilings (`TemplateLimits`: zone size 100, towns 8 of each kind, 16 mines a resource, 64 extra
+  piles, 16 treasure bands, a pile's value and a guard 100,000, a band's density 50 or count 13,107); warnings for unfair start zones.
 
 ## Pipeline
 | Stage | Class | Does |
@@ -203,7 +204,8 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
   the nearest rival). Teams are compared (a team sums its members), only among alike zones. A number more than **±15 %** off its group's
   average *and* beyond a slack (4 tiles, 1500 gold, 300 power) is a problem. No separate richness setting (RMG-12): bands and mine minimums
   decide.
-- **Problems** go to `GeneratedMap.Problems`, never thrown. `MapGenerator.GenerateBest` retries with up to 15 sub-seeds (ADR-424) and keeps the first
+- **Problems** go to `GeneratedMap.Problems`, never thrown; a zone stops looking for room for a resource's mines, its piles or a band's
+  treasure at the first that finds none (each mine left out is still a problem). `MapGenerator.GenerateBest` retries with up to 15 sub-seeds (ADR-424) and keeps the first
   clean map, else the one with the fewest problems, which the new-game screen shows.
 - **Generator version** (`MapGenerator.Version`) is saved with the game record (`GenerationInfo`) and shown with the seed; another version
   warns that the seed may give another map.

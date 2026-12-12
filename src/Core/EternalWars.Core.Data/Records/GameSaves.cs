@@ -173,7 +173,7 @@ public static class GameSaves
             return new LoadedSave(path, session, record);
         }
         catch (Exception e) when (e is InvalidOperationException or FormatException or System.Text.Json.JsonException or IOException
-                                      or KeyNotFoundException or NotSupportedException)
+                                      or UnauthorizedAccessException or KeyNotFoundException or NotSupportedException)
         {
             error = e.Message;
             return null;
@@ -233,7 +233,7 @@ public static class GameSaves
                     label.MapName ?? throw new FormatException("The record's map has no name."));
                 entries.Add((new SaveEntry(file, info, null), written));
             }
-            catch (Exception e) when (e is System.Text.Json.JsonException or FormatException or IOException or NotSupportedException)
+            catch (Exception e) when (e is System.Text.Json.JsonException or FormatException or IOException or UnauthorizedAccessException or NotSupportedException)
             {
                 entries.Add((new SaveEntry(file, null, e.Message), written));
             }

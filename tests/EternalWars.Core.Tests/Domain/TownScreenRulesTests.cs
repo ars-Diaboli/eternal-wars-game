@@ -408,6 +408,12 @@ public class TownScreenRulesTests
         Assert.Contains("one line", session.Execute(new RenameTownCommand(Blue, town.Id, "Bright\u2028watch")).Error);
         Assert.False(session.Execute(new RenameTownCommand(Red, town.Id, "Mine")).IsAccepted);
         Assert.Equal("Brightwatch", town.Name);
+
+        // The name it has already changes nothing: refused, so not logged.
+        var logged = session.CommandLog.Count;
+        Assert.Contains("already", session.Execute(new RenameTownCommand(Blue, town.Id, " Brightwatch ")).Error);
+        Assert.Equal(logged, session.CommandLog.Count);
+        Assert.Single(renamed);
     }
 
     // Rumours ----------------------------------------------------------------------------------------------

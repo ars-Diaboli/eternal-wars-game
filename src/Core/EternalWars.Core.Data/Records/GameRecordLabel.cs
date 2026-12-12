@@ -159,7 +159,7 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
                             return false;
                         }
 
-                        Save = JsonSerializer.Deserialize<SaveInfo>(ref reader, GameRecordSerializer.Options);
+                        Save = JsonSerializer.Deserialize<SaveInfo>(ref reader, GameRecordSerializer.ReadOptions);
                         return true;
                     case Phase.MapValue:
                         _phase = reader.TokenType == JsonTokenType.StartObject ? Phase.MapProperties : AfterValue(ref reader, Phase.Root);

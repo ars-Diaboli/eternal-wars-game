@@ -23,6 +23,7 @@
 | [229](#adr-229-the-schema-hash-leaves-out-the-runtimes-fields-and-carries-enum-numbers-adr-218-adr-226-2026-11-19) | The schema hash leaves out the runtime's fields and carries enum numbers (ADR-218, ADR-226, 2026-11-19) | implemented |
 | [230](#adr-230-a-tcp-link-reads-and-writes-on-threads-of-its-own-adr-228-2026-11-19) | A TCP link reads and writes on threads of its own (ADR-228, 2026-11-19) | implemented |
 | [447](#adr-447-code-health-phase-3-messages-read-by-direction-waiting-links-capped-the-clients-shape-errors-discovery-kept-to-private-networks-adr-203-adr-228-adr-432-2026-11-30) | Code health Phase 3: messages read by direction, waiting links capped, the client's shape errors, discovery kept to private networks (ADR-203, ADR-228, ADR-432, 2026-11-30) | implemented |
+| [525](#adr-525-what-a-lan-host-takes-from-a-client-host-only-commands-no-command-that-changes-nothing-a-budget-per-colour-adr-192-adr-203-adr-447-2026-12-12) | What a LAN host takes from a client: host-only commands, no command that changes nothing, a budget per colour (ADR-192, ADR-203, ADR-447, 2026-12-12) | implemented |
 
 
 ### ADR-098: LAN multiplayer: a host that hides the fog, saves, a simultaneous first week (MP-1, MP-2, 2026-10-29)
@@ -460,3 +461,36 @@ it and after it refuse each other's joins; no rule, save, map or protocol format
 - **Connect**: nothing is left unobserved (ADR-440's `ConnectAsync`).
 - **Checked**: `NetLimitsTests` (a host's message from a client, the waiting cap, malformed updates, probes and answers by source and
   shape, the browser's caps); the golden set identical.
+
+### ADR-525: What a LAN host takes from a client: host-only commands, no command that changes nothing, a budget per colour (ADR-192, ADR-203, ADR-447, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 1 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md)
+(S1, S5, S6). No message or file format change.
+
+- **Why**: the host refused a client's `HandTo…` commands but not `PlayTurnByTurnCommand`, which the session allows at any time, so a
+  client could end the simultaneous days for everyone. A command that changed nothing was accepted and logged (`autoCombat` with the
+  mode it already had, 16 a frame), so a client could grow the host's log without limit. An unreadable message's `type` (up to 64 KiB,
+  newlines included) was quoted into the exception text, the close reason and the line announced to everyone.
+- **Host-only commands**: the commands a session takes at any time are one table (`GameSession.AnyTimeCommands`), and the host refuses
+  the host-only ones from a client (`GameHost.HostOnly`: hand to the computer, hand to a person, play turn by turn). A guard test
+  sends every any-time command from a client out of its turn and expects a refusal unless the command is on a listed, commented
+  exception (`LanClientCommandTests`; today only `SetAutoCombatCommand`), so a new any-time command is refused until someone decides.
+- **A command that would change nothing is refused in the rules**, before anything is logged: auto combat to the mode it has, a stack
+  redeployed where it stands, a town renamed to its name, a governor appointed where it governs, two equal armies swapped, an exchange
+  that moves nothing, an artifact put where it is. The front-ends do not send them. A step into a wall and a move with no way stay
+  outcomes, not refusals.
+- **Older saves and replays**: builds before this decision sent and logged three of these (a stack put back where it stood in
+  deployment, auto combat set to the mode it had, a town renamed to its name), and none changed the game. Their refusals are
+  marked (`CommandRefusedException.ChangesNothing`, `CommandResult.ChangesNothing`), and a record written before digest version 4
+  passes over a marked refusal when it is replayed (`GameRecordDocument.PassesOver`, in `GameReplay` and `ReplayPlayer`), so those
+  saves load and a game played on from one logs no such command. The other four are not marked: an artifact put where a copy of
+  it was worn did move the worn one to the end of the backpack, and the three others are refused by checks the previews share;
+  an older record holding one is refused as other content. A record of today holding any of them has diverged.
+- **A budget per colour**: `NetLimits.Commands` (100) accepted commands in `CommandWindow` (20 s); the next one is refused, and refused
+  commands cost nothing. A client's link to a host is limited too (`MaxHostMessagesWaiting` 65,536, `MaxHostBytesWaiting` 128 MB).
+- **Peer text**: a serializer's message never quotes the peer's bytes; a close reason and every announced line go through
+  `ChatText.Clean`.
+- **Not taken**: a whitelist of client commands in the host (the session's table already says what is any-time; the test keeps the
+  two in step); dropping no-ops without a refusal (the sender would not know); a budget per link (a colour can reconnect).
+- **Left**: eight idle links still block joining; the listener accepts on every interface while discovery answers private
+  networks only (for players on an overlay network, who type the address).
+- **Checked**: `LanClientCommandTests`, `NetLimitsTests`, a refusal test beside each of the seven commands, `OlderRecordTests`.

@@ -48,6 +48,7 @@ public sealed class TemplateAutosavesTests : IDisposable
 
         var next = new TemplateAutosaves(_folder);
         Assert.Equal(newest, next.BeginSession(2, NothingRuns, Start.AddHours(1)));
+        next.MarkSafe(Start.AddHours(1).AddMinutes(1)); // the offer is answered: Discard
         next.EndSession();
         Assert.Null(new TemplateAutosaves(_folder).BeginSession(3, NothingRuns, Start.AddHours(2)));
     }

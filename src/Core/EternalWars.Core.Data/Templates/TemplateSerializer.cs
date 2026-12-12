@@ -18,7 +18,7 @@ public static class TemplateSerializer
         MapTemplate template;
         try
         {
-            template = JsonSerializer.Deserialize<MapTemplate>(json, JsonDefaults.Options) ?? throw new FormatException("Template file is empty.");
+            template = JsonSerializer.Deserialize<MapTemplate>(json, JsonDefaults.ReadOptions) ?? throw new FormatException("Template file is empty.");
         }
         catch (JsonException e)
         {

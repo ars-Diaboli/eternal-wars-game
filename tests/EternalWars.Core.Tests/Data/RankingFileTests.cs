@@ -162,6 +162,36 @@ public sealed class RankingFileTests : IDisposable
         Assert.True(File.Exists(RankingFile.ReplayPath(_folder, place.Entry)));
     }
 
+    /// <summary>A row naming a file outside the ranking's record folder (ADR-526): it falls off the table, and the file it names stays.</summary>
+    [Theory]
+    [InlineData("victim.txt")]
+    [InlineData("ranking/../victim.txt")]
+    [InlineData("ranking/..\\victim.txt")]
+    [InlineData("ranking/sub/victim.txt")]
+    public void ARowNamingAFileOutsideTheRecordFolder_NeverDeletesIt(string planted)
+    {
+        var (record, finished) = WonGame();
+        var ranking = Ranking.Empty;
+        for (var i = 0; i < RankingFile.MaxRows - 1; i++)
+        {
+            ranking = RankingFile.Insert(ranking, RankingTable.Maps, Row(1000 - i)).Ranking;
+        }
+
+        ranking = RankingFile.Insert(ranking, RankingTable.Maps, Row(1) with { Replay = planted }).Ranking;
+        var victim = Path.Combine(_folder, "victim.txt");
+        var nested = Path.Combine(_folder, RankingFile.ReplayFolder, "sub", "victim.txt");
+        Directory.CreateDirectory(Path.GetDirectoryName(nested)!);
+        File.WriteAllText(victim, "keep");
+        File.WriteAllText(nested, "keep");
+        RankingFile.Save(Path.Combine(_folder, RankingFile.FileName), ranking);
+
+        Assert.Single(RankingFile.AddGame(_folder, record, finished, custom: false, When));
+
+        Assert.True(File.Exists(victim));
+        Assert.True(File.Exists(nested));
+        Assert.Null(RankingFile.ReplayPath(_folder, Row(1) with { Replay = planted }));
+    }
+
     [Fact]
     public void SaveReplay_WritesTheGameUnderTheNameGiven()
     {

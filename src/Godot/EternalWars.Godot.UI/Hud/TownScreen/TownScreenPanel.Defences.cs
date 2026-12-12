@@ -101,35 +101,8 @@ public partial class TownScreenPanel
         });
     }
 
-    /// <summary>The fortifications of a fort level, as the siege builds them (ADR-099, ADR-106).</summary>
-    private static IReadOnlyList<string> Defences(Town town, int fort)
-    {
-        if (fort <= 0)
-        {
-            return [];
-        }
-
-        var lines = new List<string>
-        {
-            $"Four wall sections of {SiegeRules.WallHealth(fort)} hit points each, and a gate of {SiegeRules.GateHealth(fort)}",
-        };
-        if (fort >= 2)
-        {
-            lines.Add($"The keep ({SiegeRules.TowerHealth} hit points) shoots every round, and a moat stops and hurts the attackers");
-        }
-
-        if (fort >= 3)
-        {
-            lines.Add("Two towers shoot as well");
-        }
-
-        if (fort >= 2)
-        {
-            lines.Add($"Each shot deals {SiegeRules.TowerBaseDamage} + {SiegeRules.TowerDamagePerBuilding} per building ({SiegeRules.TowerBaseDamage + (SiegeRules.TowerDamagePerBuilding * SiegeRules.Buildings(town))} now)");
-        }
-
-        return lines;
-    }
+    /// <summary>The fortifications of a fort level, as the siege builds them (<see cref="FortDefences"/>).</summary>
+    private static IReadOnlyList<string> Defences(Town town, int fort) => FortDefences.Lines(town, fort);
 
     private static string DescribeSiege(SiegeBonus bonus)
     {

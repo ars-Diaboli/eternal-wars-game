@@ -41,6 +41,8 @@ public partial class Main : Node2D
     private int? _deployPick;
     private string? _armedSpell;
 
+    public override void _ExitTree() => EngineExit.FinalizeGarbage();
+
     public override void _Ready()
     {
         UiTheme.Apply(); // the shared margins and gaps (ADR-163) and the look (ADR-191)

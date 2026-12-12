@@ -25,7 +25,7 @@ publish/subscribe layer.
 | **Polymorphic**: a handler for `T` receives every event assignable to `T`; `Subscribe<IEvent>` sees all. | Logging, debug panels. |
 | **Breadth-first re-entrancy**: events published by a handler are queued until the current event has reached *all* handlers. | Every listener sees `A` before anything caused by `A`. |
 | **(Un)subscribe during dispatch** takes effect from the next event; a handler disposed mid-dispatch is skipped. | Views can unsubscribe themselves. |
-| **Dispatch goes on, then throws**: a throwing handler stops neither the event's other handlers nor the queued events; once the queue is empty the outermost `Publish` throws: one exception as thrown (its stack kept), several as one `AggregateException` in the order they were thrown (a handler that publishes on another bus and gets its `AggregateException` adds that bus's failures one by one, so the session's views failing count like the rules' own handlers). The bus works on afterwards. A handler throws after the state changed: an undo step whose view throws is done though the history does not count it. | The state has already changed: dropping reactions would leave views and services (memory, visibility) out of step with it, while the bug still surfaces. |
+| **Dispatch goes on, then throws**: a throwing handler stops neither the event's other handlers nor the queued events; once the queue is empty the outermost `Publish` throws: one exception as thrown (its stack kept), several as one `AggregateException` in the order they were thrown (a handler that publishes on another bus and gets its `AggregateException` adds that bus's failures one by one, so several failing count as if they were its own). The bus works on afterwards. A handler throws after the state changed: an undo step whose view throws is done though the history does not count it. | The state has already changed: dropping reactions would leave views and services (memory, visibility) out of step with it, while the bug still surfaces. |
 | **Not thread-safe.** | Single-threaded simulation ([architecture §5](architecture.md#5-threading-model)). |
 | **No priorities**, on purpose. | If two handlers must be ordered, make one publish a follow-up event. |
 
@@ -49,9 +49,11 @@ publish/subscribe layer.
 - Core handlers (`VisibilityService`) are subscribed **before** any view, so their follow-ups (`TilesRevealed`) are
   queued before views react to the original event. `GameSession.Events` is a bus of its own for everyone outside the rules (views,
   tools, a LAN host), fed by the rules' bus after every rule has heard each event; `GameSession.Unheard()` leaves those subscribers
-  out for a while (the replay viewer's jumps, ADR-234) while the rules still hear everything. A view that throws is one more failure of
-  the rules' bus: the rules and the other views still hear that publish's events, then the publish throws and the command goes no
-  further (`Execute` passes it on, as any bug of the rules).
+  out for a while (the replay viewer's jumps, ADR-234) while the rules still hear everything. What a view throws while a command runs
+  (or the game starts) never reaches the rules (ADR-524): the other views still hear every event, the rules finish the command, `Execute`
+  logs it and settles the game, then throws what the views threw (one as itself, several as one `AggregateException`); a view's
+  `CommandRefusedException` is not a refusal. Outside a command (a LAN client's updates from its host) a view's failure is one more
+  failure of the rules' bus, thrown once its publish is done.
 - **A view hears its own turn's battle and question** (ADR-366): on a simultaneous day each open turn has its own battle and question, and
   a command's events are published while the game is in that command's turn. A view that shows a battle or a question hears only its own
   turn's: `BattleView3D` the events while `GameState.SlotPlayer` is the turn whose battle it opened, the HUD's question panels while

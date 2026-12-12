@@ -157,6 +157,26 @@ public class SiegeTests
     }
 
     [Fact]
+    public void TheFortWindow_TellsTheShotsTheSiegeFires()
+    {
+        var state = Create(Rows);
+        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        town.SetLevel(BuiltInBuildings.Fort, 3);
+        var siege = SiegeRules.Create(SiegeRules.SpecOf(town)!);
+        var keep = siege.Structures.Single(s => s.Kind == SiegeStructureKind.Keep);
+        var tower = siege.Structures.First(s => s.Kind == SiegeStructureKind.Tower);
+
+        var castle = string.Join('\n', FortDefences.Lines(town, 3));
+        var citadel = string.Join('\n', FortDefences.Lines(town, 2));
+
+        Assert.Contains($"The keep's shot deals 2 × (10 + 2 per building): {siege.ShotDamage(keep)} now", castle, StringComparison.Ordinal);
+        Assert.Contains($"A tower's shot deals 10 + 2 per building: {siege.ShotDamage(tower)} now", castle, StringComparison.Ordinal);
+        Assert.Contains($"{siege.ShotDamage(keep)} now", citadel, StringComparison.Ordinal);
+        Assert.DoesNotContain("tower", citadel, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(FortDefences.Lines(town, 0));
+    }
+
+    [Fact]
     public void TheKeepAndTowers_ShootOnceARound_AtTheAttackers()
     {
         var battle = TestBattle.Create(siege: Castle);

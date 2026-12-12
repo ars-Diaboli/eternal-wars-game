@@ -591,13 +591,16 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] The complexity ratchet lowered to 30 once Phase 4 was done; the 14 methods above it suppressed by name, split when next changed
       (ADR-472). The plan is closed: `InfoSheets` as structured lines goes with the localisation after 1.0 (ADR-471)
 
-## Code health, fourth review ([plan](../docs/papers/code-health-plan-2026-12-11.md); Phase 0 done)
+## Code health, fourth review ([plan](../docs/papers/code-health-plan-2026-12-11.md); Phases 0 and 1 done)
 - [x] Phase 0, instruments (ADR-521): the exit leaks that failed the smoke suite; draw calls, memory and node counts in the perf
       reports with budgets; the simulator's counts pinned; the size ratchet, banned APIs in core, the guard and the agent's hook; the
       switch profiled by handler; the baselines in the plan
-- [ ] Phase 1, bugs and security: B1 … B8 (the Undead Transformer, garrison heroes in conditions, the cursor under fog), S1 … S7 (a
-      client's turn-by-turn command, file paths from saves and campaigns, hostile files and templates); the editor's object browser
-      squeezed by the terrain palette (`editor-first-use` fails); the `battle-hud` scenarios' crash at exit
+- [x] Phase 1, bugs and security (ADR-522 … ADR-528): B1 … B8 (the Undead Transformer, garrison heroes in conditions, the cursor
+      under fog, object ids given once, typing kept in the Events panel), S1 … S6 (a client's host-only and no-op commands, paths
+      from files, hostile files read strictly with `HostileFileTests`, template ceilings); a view's failure thrown after the log
+      and the settle; digest version 4; the terrain swatches; finalizers run at quit
+- [ ] Left by Phase 1: routes planned over the live map under the fog and the map view's captions (with Phase 3); hero ids reused
+      in the editor; S7, the release script's downloads; the smaller list in the plan
 - [ ] Phase 2, the frame: the 256² map back to 60 fps with the default settings, start under 7 s, a hot-seat switch under 500 ms
       (43 fps, 10.8 s and 904 ms on 2026-12-11); the editor's painting back to 60 fps (1.5 fps on 2026-12-11); the probes on a schedule
 - [ ] Phase 3, the core's hot paths: generation at 256² under 5 s, the AI's exploring and cost maps, the battle's reach keys

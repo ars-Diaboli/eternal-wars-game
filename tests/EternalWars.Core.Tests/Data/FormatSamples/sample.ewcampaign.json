@@ -1,0 +1,29 @@
+{
+  "name": "Sample",
+  "description": "Two maps.",
+  "maps": [
+    {
+      "map": "one.ewmap.json",
+      "title": "One",
+      "intro": "In.",
+      "outro": "Out.",
+      "carryHeroes": [],
+      "carryStrongest": 0,
+      "keepArmy": false,
+      "keepArtifacts": true
+    },
+    {
+      "map": "two.ewmap.json",
+      "title": "Two",
+      "intro": "",
+      "outro": "",
+      "carryHeroes": [
+        "haven.ansel"
+      ],
+      "carryStrongest": 1,
+      "keepArmy": false,
+      "keepArtifacts": true
+    }
+  ],
+  "formatVersion": 1
+}

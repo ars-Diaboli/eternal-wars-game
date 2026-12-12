@@ -105,6 +105,18 @@ public sealed class ScenarioSetup
         _state.TeamsLocked = locked;
     }
 
+    /// <summary>
+    /// The highest object id the scenario has given (ADR-522; a map file keeps it when a removed object had it), so no new object takes a removed
+    /// one's id. It is never below an id on the map: a lower value changes nothing. One above <see cref="GameState.MaxObjectId"/> is refused.
+    /// </summary>
+    public void SetHighestObjectId(int highest)
+    {
+        Unstarted("The highest object id can only be set");
+        ArgumentOutOfRangeException.ThrowIfNegative(highest);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(highest, GameState.MaxObjectId);
+        _state.HighestObjectId = Math.Max(_state.HighestObjectId, highest);
+    }
+
     /// <summary>Buries the Grail at <paramref name="position"/> (the map's author, ADR-140), or takes it away (null). A position off the map is refused.</summary>
     public void SetGrail(MapPosition? position)
     {

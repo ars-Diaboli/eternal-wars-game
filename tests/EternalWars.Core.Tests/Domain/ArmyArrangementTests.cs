@@ -187,6 +187,22 @@ public class ArmyArrangementTests
     }
 
     [Fact]
+    public void SwappingTwoArmiesTheSameSlotForSlot_IsRefused_AndNotLogged()
+    {
+        var state = Create("AC.B");
+        Set(state.GetHero(A).Army, S(Footman, 3), null, S(Imp, 4));
+        Set(state.GetHero(C).Army, S(Footman, 3), null, S(Imp, 4));
+        var session = Start(state);
+        session.Step(A, Direction.East);
+        var logged = session.CommandLog.Count;
+
+        var result = session.Execute(new ArrangeArmyCommand(Blue, ArmyRef.OfHero(A), 0, ArmyArrangement.Swap, ArmyRef.OfHero(C)));
+
+        Assert.Contains("the same", result.Error);
+        Assert.Equal(logged, session.CommandLog.Count);
+    }
+
+    [Fact]
     public void OnlySendingAStack_TakesACount()
     {
         Assert.Contains("number of creatures", ArmyArrangements.Plan(Of(S(Footman, 5)), 0, ArmyArrangement.Spread, count: 2).Refusal);

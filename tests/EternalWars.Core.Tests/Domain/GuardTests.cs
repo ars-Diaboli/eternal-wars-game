@@ -55,13 +55,18 @@ public class GuardTests
         var pile = Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Gold), 2, 0);
         var session = Start(state);
         session.Step(A, Direction.East);
+        var before = state.GetHero(A).MovementPoints;
+        var spent = new List<HeroMovementGained>();
+        session.Events.Subscribe<HeroMovementGained>(spent.Add);
 
         Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(A, Direction.East));
 
         Assert.Equal(new MapPosition(1, 0), state.GetHero(A).Position);
         Assert.Equal(pile.Amount, state.GetPlayer(Blue).Resources.Gold);
         Assert.Null(state.Battle);
-        Assert.True(state.GetHero(A).MovementPoints < 1400); // the grab still costs the step
+        var left = state.GetHero(A).MovementPoints;
+        Assert.True(left < 1400); // the grab still costs the step
+        Assert.Equal(new HeroMovementGained(A, left - before, left), Assert.Single(spent));
     }
 
     [Fact]

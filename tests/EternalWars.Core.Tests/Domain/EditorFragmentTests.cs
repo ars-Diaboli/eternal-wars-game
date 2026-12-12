@@ -64,10 +64,18 @@ public class EditorFragmentTests
     }
 
     [Fact]
-    public void CutThenPasteInPlace_GivesTheSameMap()
+    public void CutThenPasteInPlace_GivesTheSameMap_WithNewIds()
     {
         var editor = RichMap();
-        var before = Snapshot(editor);
+        var cut = editor.Scenario.HighestObjectId;
+        // The pasted objects take the ids after the cut ones (ADR-522), in the same order, their links with them.
+        var document = MapConverter.ToDocument(editor.Scenario);
+        var before = MapSerializer.Serialize(document with
+        {
+            Objects = [.. document.Objects.Select(o => o is GateDocument { LinkedGate: { } gate } linked
+                ? linked with { Id = o.Id + cut, LinkedGate = gate + cut }
+                : o with { Id = o.Id + cut })],
+        });
 
         editor.Selecting.Set(editor.Selecting.In(new TileArea(0, 0, 39, 29, 0), SelectionFilter.All & ~SelectionFilter.Heroes));
         var fragment = editor.Fragments.Cut()!;

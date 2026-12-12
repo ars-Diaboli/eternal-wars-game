@@ -2,6 +2,7 @@ using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.AI;
 using EternalWars.Core.Domain.Armies;
+using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
@@ -202,6 +203,50 @@ public class TavernTests
         Assert.Equal(hero.WarMachines, prospect.WarMachines);
         Assert.Equal(hero.Army.Stacks.Select(s => s.Stack), prospect.Army.Stacks.Select(s => s.Stack));
         Assert.Equal(hero.MaxMovementPoints, prospect.MaxMovementPoints);
+    }
+
+    [Fact]
+    public void AReturningHerosProspect_IsTheHeroAsItWaits_TheMapsOwnArtifactsCounted()
+    {
+        // A map of its own artifacts: the Crown of the March is not in the built-in table.
+        var crown = ArtifactTable.ParseArtifacts("id,name,slot,tier,set,effects\ncrown-of-the-march,Crown of the March,Head,Minor,,attack 7\n");
+        var artifacts = new ArtifactCatalog(ArtifactCatalog.Default.All.Concat(crown), ArtifactCatalog.Default.Sets);
+        var basic = World(TownIds.Haven);
+        var state = new GameState(basic.Map, basic.Players, basic.Heroes, [TownOf(basic)], content: new ContentCatalogs(artifacts: artifacts));
+        state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 10_000);
+        var session = Start(state);
+        var hero = state.GetHero(A);
+        hero.Definition = "haven.aldric";
+        hero.Artifacts.ReplaceWith(["crown-of-the-march"], [], state.Artifacts);
+        (hero.Level, hero.Experience, hero.Mana, hero.WarcriesLearned, hero.WitchHutLevel) = (3, 2000, 2, 1, 3);
+        (hero.Formation, hero.MovementBonusFlat, hero.Biography) = (ArmyFormation.Tight, 100, "Came back once already.");
+        hero.AddStatus(new HeroStatus("fountain", HeroStatusKind.Luck, 1, StatusExpiry.NextBattle));
+        state.RemoveHero(hero);
+        state.Retire(hero);
+
+        var prospect = TavernRules.Prospect(state, Blue, TownOf(state), state.HeroRoster.Get("haven.aldric"));
+
+        Assert.Equal(hero.TotalAttack, prospect.TotalAttack);
+        Assert.Equal(hero.Attack + 7, prospect.TotalAttack);
+        // Every public property but where it stands and its movement, which hiring gives it anew.
+        string[] anew = [nameof(Hero.Id), nameof(Hero.Position), nameof(Hero.MovementPoints), nameof(Hero.MaxMovementPoints)];
+        foreach (var property in typeof(Hero).GetProperties().Where(p => p.GetIndexParameters().Length == 0 && !anew.Contains(p.Name)))
+        {
+            Assert.True(Describe(property.GetValue(hero)) == Describe(property.GetValue(prospect)), $"{property.Name} differs on the tavern's card.");
+        }
+
+        Assert.True(session.Execute(new HireHeroCommand(Blue, TownOf(state).Id, "haven.aldric")).IsAccepted);
+        Assert.Equal(prospect.MaxMovementPoints, state.GetHero(A).MaxMovementPoints);
+
+        static string Describe(object? value) => value switch
+        {
+            null => "null",
+            string text => text,
+            Army army => string.Join(',', army.Slots),
+            System.Collections.IEnumerable items => string.Join(',', items.Cast<object>().Select(i => i.ToString()).Order(StringComparer.Ordinal)),
+            ArtifactBonuses bonus => bonus.Describe(),
+            _ => value.ToString() ?? "",
+        };
     }
 
     [Fact]

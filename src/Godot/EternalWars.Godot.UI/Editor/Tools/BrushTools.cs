@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Map;
 using Godot;
 
@@ -24,15 +25,33 @@ public sealed class TerrainTool(EditorToolContext context) : TileBrushTool(conte
 
     public override void BuildOptions(ToolOptions options)
     {
+        // Swatches in the map's colours, not names: the terrains by name take seven rows of the panel and leave the object browser under
+        // them three, so a newcomer never sees its Towns. A swatch's name is its tooltip, and the picked one's stands after them.
         var group = new ButtonGroup();
+        var picked = new Label { Text = _terrain.ToString() };
         foreach (var terrain in Enum.GetValues<TerrainType>())
         {
-            var button = new Button { Text = terrain.ToString(), ToggleMode = true, ButtonGroup = group, ButtonPressed = terrain == _terrain };
-            button.AddThemeColorOverride("font_color", Palette.ForTerrain(terrain).Lightened(0.3f));
-            button.Pressed += () => _terrain = terrain;
-            options.Add(button);
+            var name = terrain.ToString();
+            var swatch = new Button
+            {
+                ToggleMode = true, ButtonGroup = group, ButtonPressed = terrain == _terrain, TooltipText = name,
+                CustomMinimumSize = UiSizes.Square(UiSizes.TerrainSwatch), FocusMode = Control.FocusModeEnum.None,
+            };
+            swatch.SetMeta(AutoInput.LabelMeta, name); // what scripts call it (click:@Dirt)
+            var colour = Palette.ForTerrain(terrain);
+            swatch.AddThemeStyleboxOverride("normal", UiTheme.Box(colour, UiTheme.BorderDim, 0));
+            swatch.AddThemeStyleboxOverride("hover", UiTheme.Box(colour.Lightened(0.2f), UiTheme.Border, 0));
+            swatch.AddThemeStyleboxOverride("pressed", UiTheme.Box(colour, UiTheme.BorderBright, 0, borderWidth: 3));
+            swatch.AddThemeStyleboxOverride("hover_pressed", UiTheme.Box(colour.Lightened(0.2f), UiTheme.BorderBright, 0, borderWidth: 3));
+            swatch.Pressed += () =>
+            {
+                _terrain = terrain;
+                picked.Text = name;
+            };
+            options.Add(swatch);
         }
 
+        options.Add(picked);
         BrushOptions(options);
         var fill = new CheckBox
         {

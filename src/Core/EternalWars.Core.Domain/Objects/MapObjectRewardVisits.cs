@@ -48,12 +48,23 @@ internal sealed class MapObjectRewardVisits(
         context.Steps.Ask(new TreasureChestDecision(hero.Id, chest.Id, values.Gold, values.Experience));
     }
 
+    /// <summary>
+    /// The hero takes the pickup's artifact: the pickup leaves the map before the artifact is gained ("object gone" order); with a full backpack
+    /// it stays, and the grant says so.
+    /// </summary>
     internal void PickUp(Hero hero, ArtifactPickup pickup)
     {
-        if (pickup.Artifact is { } found && artifacts.Grant(hero, found, ArtifactSource.Pickup))
+        if (pickup.Artifact is not { } found)
+        {
+            return;
+        }
+
+        if (!hero.Artifacts.BackpackFull)
         {
             context.Steps.RemoveObject(pickup);
         }
+
+        artifacts.Grant(hero, found, ArtifactSource.Pickup);
     }
 
     internal void OpenBox(Hero hero, PandorasBox box)

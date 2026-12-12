@@ -16,6 +16,18 @@ public static class NetLimits
     /// <summary>The messages a client's link may have waiting for the host's next <c>Poll</c>; one more and the link is closed.</summary>
     public const int MaxClientMessagesWaiting = 256;
 
+    /// <summary>
+    /// The messages a client's link to its host may have waiting for the client's next <c>Poll</c>, which takes them all; one more and the link is
+    /// closed. A host sends a few a frame (its views, the chat, refusals); a host on the network that floods must not take the client's memory.
+    /// </summary>
+    public const int MaxHostMessagesWaiting = 65_536;
+
+    /// <summary>
+    /// The bytes of the messages that may wait so (<see cref="MaxHostMessagesWaiting"/>): two of the biggest a host sends
+    /// (<see cref="TcpConnection.MaxMessageBytes"/>), where a whole game's record on a big map is a few megabytes.
+    /// </summary>
+    public const long MaxHostBytesWaiting = 2L * TcpConnection.MaxMessageBytes;
+
     /// <summary>The messages a host takes from one link in one <c>Poll</c>; the rest wait for the next.</summary>
     public const int MaxMessagesPerPoll = 16;
 
@@ -54,6 +66,21 @@ public static class NetLimits
 
     /// <summary>The players in a lobby without a colour (none is open) at once; one more joining is turned away.</summary>
     public const int MaxWaitingForColour = 8;
+
+    /// <summary>
+    /// The commands of one client the host takes in <see cref="CommandWindow"/> (ADR-525); one more is refused, and changes nothing. Every command
+    /// taken is in the game's log for good, so a client that sends them as fast as it may (<see cref="MaxMessagesPerPoll"/> a frame, a setting
+    /// changed back and forth even out of its turn) would grow the host's memory and every save without end. A person gives a command with a
+    /// click, a few a second at the fastest, and one click sends one command; 100 in 20 seconds leaves a burst of 100 and five a second
+    /// throughout, while a flooding client adds at most 18,000 an hour where it would add 50,000 a minute.
+    /// </summary>
+    public const int Commands = 100;
+
+    /// <summary>The span <see cref="Commands"/> counts over.</summary>
+    public static readonly TimeSpan CommandWindow = TimeSpan.FromSeconds(20);
+
+    /// <summary>Why a client's command beyond <see cref="Commands"/> is refused.</summary>
+    internal const string TooManyCommands = "Too many commands at once: wait a moment.";
 
     /// <summary>The chat lines a player may write in <see cref="ChatWindow"/>; the lines beyond are dropped, the writer told once.</summary>
     public const int ChatLines = 5;
@@ -99,6 +126,26 @@ public static class NetLimits
         connection.Send(new JoinRefused(reason));
         connection.Close(reason);
     }
+}
+
+/// <summary>How many commands of one client the host takes (<see cref="NetLimits.Commands"/> in <see cref="NetLimits.CommandWindow"/>, ADR-525).</summary>
+internal sealed class CommandAllowance
+{
+    private readonly Queue<DateTimeOffset> _taken = new();
+
+    /// <summary>Whether a command given at <paramref name="now"/> may run.</summary>
+    public bool HasRoom(DateTimeOffset now)
+    {
+        while (_taken.Count > 0 && now - _taken.Peek() >= NetLimits.CommandWindow)
+        {
+            _taken.Dequeue();
+        }
+
+        return _taken.Count < NetLimits.Commands;
+    }
+
+    /// <summary>A command given at <paramref name="now"/> was taken (a refused one costs nothing: it is not logged).</summary>
+    public void Took(DateTimeOffset now) => _taken.Enqueue(now);
 }
 
 /// <summary>

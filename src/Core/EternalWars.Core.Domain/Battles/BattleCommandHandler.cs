@@ -40,6 +40,10 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
         var battle = Deploying(player);
         var unit = battle.FindUnit(unitId) ?? throw new CommandRefusedException($"No unit {unitId}.");
         CommandGuard.Refuse(BattleSetup.DeploymentRefusal(battle, unit, to));
+        if (to == unit.Position)
+        {
+            throw new CommandRefusedException($"{unit.Creature.Name} stands at {to} already.", changesNothing: true); // nothing to log (ADR-525)
+        }
 
         var from = unit.Position;
         unit.Position = to;
@@ -270,9 +274,10 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
             throw new CommandRefusedException("Only a human player sets auto combat.");
         }
 
+        // Refused, so a setting that changes nothing is not logged (ADR-525).
         if (who.AutoCombat == mode)
         {
-            return;
+            throw new CommandRefusedException($"Auto combat is {mode} already.", changesNothing: true);
         }
 
         who.AutoCombat = mode;

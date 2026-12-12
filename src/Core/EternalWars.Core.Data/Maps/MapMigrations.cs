@@ -161,7 +161,7 @@ internal static class MapMigrations
 
     /// <summary>
     /// v39 (ADR-182 j): the ground has a height per tile corner; an older map gets its terrain's (<see cref="ReliefShaper.FromTerrain(AdventureMap, Func{MapPosition, bool}?)"/>:
-    /// blended, no noise). A map whose size or terrain cannot be read is left for the reader to refuse.
+    /// blended, no noise). A map whose size or terrain cannot be read, or is no map's (ADR-526), is left for the reader to refuse.
     /// </summary>
     private sealed class HeightsFromTerrain : IMapMigration
     {
@@ -169,9 +169,9 @@ internal static class MapMigrations
 
         public void Apply(JsonObject map)
         {
-            if (map["width"] is not JsonValue widthValue || !widthValue.TryGetValue<int>(out var width) || width < 1
-                || map["height"] is not JsonValue heightValue || !heightValue.TryGetValue<int>(out var height) || height < 1
-                || map["terrain"] is not JsonArray { Count: > 0 } levels)
+            if (map["width"] is not JsonValue widthValue || !widthValue.TryGetValue<int>(out var width) || width is < 1 or > MapSizes.MaxDimension
+                || map["height"] is not JsonValue heightValue || !heightValue.TryGetValue<int>(out var height) || height is < 1 or > MapSizes.MaxDimension
+                || map["terrain"] is not JsonArray { Count: > 0 and <= Domain.Scenarios.NewMapSettings.MaxLevels } levels)
             {
                 return;
             }

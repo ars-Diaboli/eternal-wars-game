@@ -137,7 +137,7 @@ public sealed class MapEditorSession : IUndoSession
     /// Runs <paramref name="edits"/> (calls of the editors) as one undo step named <paramref name="description"/>; inside an open stroke
     /// they join the stroke. The edits may draw from the scenario's random numbers (<c>GameState.Random</c>), which they are handed:
     /// undoing the step puts the generator back where it was, so the same edit made again gives the same result. Edits that change
-    /// nothing record nothing.
+    /// nothing record nothing, a refused one among them too: the step is what was done.
     /// </summary>
     public void AsOneStep(string description, Action<Common.GameRandom> edits)
     {

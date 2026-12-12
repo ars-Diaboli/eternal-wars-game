@@ -176,9 +176,11 @@ public sealed class ObjectDecisionService(
 
         var hero = State.GetHero(decision.Hero);
         var site = (TrainingSite)State.GetObject(decision.Site);
-        context.Economy.Spend(hero.Owner, TrainingRules.Price(site.Rule, picked));
+        var price = TrainingRules.Price(site.Rule, picked);
+        context.Economy.CheckAfford(hero.Owner, price);
 
         Steps.Resolve(decision);
+        context.Economy.Spend(hero.Owner, price);
         context.TryCollect(hero, site);
         if (TrainingRules.Stat(picked) is { } stat)
         {
@@ -199,13 +201,13 @@ public sealed class ObjectDecisionService(
     {
         var decision = Steps.TakeDecision<DepositDecision>("No deposit is waiting for an answer.");
 
-        // The mine is made before the price is paid, so nothing is spent on a deposit that cannot become one.
+        // The mine is made and the price checked before anything changes, so a refusal leaves the decision pending and spends nothing.
         var hero = State.GetHero(decision.Hero);
         var deposit = (Deposit)State.GetObject(decision.Deposit);
         var mine = buy ? new Mine(deposit.Id, State.ObjectCatalog.Get(deposit.Definition.Becomes!), deposit.Position, hero.Owner) : null;
         if (buy)
         {
-            context.Economy.Spend(hero.Owner, decision.Price);
+            context.Economy.CheckAfford(hero.Owner, decision.Price);
         }
 
         Steps.Resolve(decision);
@@ -214,6 +216,7 @@ public sealed class ObjectDecisionService(
             return;
         }
 
+        context.Economy.Spend(hero.Owner, decision.Price);
         State.RemoveObject(deposit);
         State.AddObject(mine);
         Events.Publish(new DepositBought(mine.Id, hero.Id, hero.Owner, decision.Price));
@@ -228,9 +231,10 @@ public sealed class ObjectDecisionService(
 
         var hero = State.GetHero(decision.Hero);
         var cartographer = (Cartographer)State.GetObject(decision.Cartographer);
+        var price = new ResourceSet(Gold: decision.Price);
         if (buy)
         {
-            context.Economy.Spend(hero.Owner, new ResourceSet(Gold: decision.Price), "Not enough gold.");
+            context.Economy.CheckAfford(hero.Owner, price, "Not enough gold.");
         }
 
         Steps.Resolve(decision);
@@ -239,6 +243,7 @@ public sealed class ObjectDecisionService(
             return;
         }
 
+        context.Economy.Spend(hero.Owner, price, "Not enough gold.");
         cartographer.Sell(hero.Owner);
         Events.Publish(new MapBought(cartographer.Id, hero.Id, hero.Owner, decision.Level));
         var map = State.Map;
@@ -264,8 +269,14 @@ public sealed class ObjectDecisionService(
         context.TryCollect(hero, sphinx);
         if (option != decision.Correct)
         {
+            var lost = hero.MovementPoints;
             hero.MovementPoints = 0;
             Events.Publish(new SphinxAnswered(sphinx.Id, hero.Id, Right: false));
+            if (lost > 0)
+            {
+                Events.Publish(new HeroMovementGained(hero.Id, -lost, 0));
+            }
+
             progression.GrantStatus(hero, new HeroStatus(sphinx.Definition.Id, HeroStatusKind.Morale, Sphinx.WrongMorale, StatusExpiry.NextBattle));
             return;
         }

@@ -141,6 +141,47 @@ public class TemplateTests
         Assert.Contains(Errors(Duel() with { Zones = [a with { Terrains = [TerrainType.Lava, TerrainType.Rock] }, .. zones.Skip(1)] }), e => e.Contains("Rock") && e.Contains("cannot be walked on"));
     }
 
+    /// <summary>
+    /// Every count and value a template gives the generator has a ceiling (ADR-527): a hostile template asking for two billion mines or treasure
+    /// piles is refused before the generator runs out of time or memory on it.
+    /// </summary>
+    [Fact]
+    public void CountsAndValues_HaveACeiling()
+    {
+        var a = Start("a", 0);
+        var zones = Duel().Zones;
+        var connections = Duel().Connections;
+        IEnumerable<string> ErrorsWith(TemplateZone zone) => Errors(Duel() with { Zones = [zone, .. zones.Skip(1)] });
+
+        Assert.Contains(ErrorsWith(a with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = int.MaxValue } }), e => e.Contains("Gold mines"));
+        Assert.Contains(ErrorsWith(a with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = TemplateLimits.MaxMines + 1 } }), e => e.Contains("Gold mines"));
+        Assert.Empty(ErrorsWith(a with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = TemplateLimits.MaxMines } }));
+        Assert.Contains(ErrorsWith(a with { ExtraPiles = int.MaxValue }), e => e.Contains("extra piles"));
+        Assert.Contains(ErrorsWith(a with { Size = int.MaxValue }), e => e.Contains("size"));
+        Assert.Contains(ErrorsWith(a with { PlayerTowns = new CountRange(1, int.MaxValue) }), e => e.Contains("player towns"));
+        Assert.Contains(ErrorsWith(a with { NeutralTowns = new CountRange(0, int.MaxValue) }), e => e.Contains("neutral towns"));
+        Assert.Contains(ErrorsWith(a with { Treasure = [new TreasureBand(100, 500, int.MaxValue)] }), e => e.Contains("treasure"));
+        Assert.Contains(ErrorsWith(a with { Treasure = [new TreasureBand(100, 500, Density: int.MaxValue)] }), e => e.Contains("treasure"));
+        Assert.Contains(ErrorsWith(a with { Treasure = [new TreasureBand(100, int.MaxValue, 1)] }), e => e.Contains("treasure"));
+        Assert.Contains(ErrorsWith(a with { Treasure = [.. Enumerable.Repeat(new TreasureBand(100, 500, 1), TemplateLimits.MaxTreasureBands + 1)] }), e => e.Contains("treasure bands"));
+        Assert.Empty(ErrorsWith(a with { Treasure = [new TreasureBand(TemplateLimits.MaxTreasureValue, TemplateLimits.MaxTreasureValue, TemplateLimits.MaxTreasurePiles)] }));
+        Assert.Contains(Errors(Duel() with { Connections = [connections[0] with { GuardValue = int.MaxValue }, connections[1]] }), e => e.Contains("guard value"));
+        Assert.Empty(Errors(Duel() with { Connections = [connections[0] with { GuardValue = TemplateLimits.MaxGuardValue }, connections[1]] }));
+    }
+
+    /// <summary>The ceilings leave room above everything the shipped templates and zone presets ask for (ADR-527).</summary>
+    [Fact]
+    public void TheShippedTemplatesAndPresets_StayWellUnderTheCeilings()
+    {
+        var zones = BuiltInTemplates.All.SelectMany(t => t.Zones).Concat(ZonePresets.BuiltIn.Select(p => p.Zone)).ToList();
+
+        Assert.All(zones, z => Assert.InRange(z.Mines.Values.DefaultIfEmpty().Max(), 0, TemplateLimits.MaxMines / 2));
+        Assert.All(zones, z => Assert.InRange(z.ExtraPiles, 0, TemplateLimits.MaxExtraPiles / 2));
+        Assert.All(zones, z => Assert.InRange(z.Size, 1, TemplateLimits.MaxZoneSize / 2));
+        Assert.All(zones.SelectMany(z => z.Treasure), b => Assert.InRange(b.MaxValue, 1, TemplateLimits.MaxTreasureValue / 2));
+        Assert.All(BuiltInTemplates.All.SelectMany(t => t.Connections), c => Assert.InRange(c.GuardValue, 0, TemplateLimits.MaxGuardValue / 2));
+    }
+
     [Fact]
     public void ATemplateNeedsAMatchingNumberOfStartZones_WithDistinctOwners()
     {

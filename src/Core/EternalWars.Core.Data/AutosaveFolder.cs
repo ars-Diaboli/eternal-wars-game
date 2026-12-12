@@ -8,7 +8,8 @@ namespace EternalWars.Core.Data;
 /// its time; only the newest <c>keep</c> stay. The marker is written when the editor starts (<see cref="BeginSession"/>) and removed when it
 /// closes properly (<see cref="EndSession"/>): a marker found at start means the last session ended without closing. It holds the time since
 /// which nothing unsaved could have been lost (<see cref="MarkSafe"/>: a save, another file opened), so only an autosave made after that time
-/// is offered for recovery. Times are UTC and given by the caller.
+/// is offered for recovery. An offer stands until it is answered: the new session keeps the old safe time, so a second crash offers it again,
+/// and a proper close leaves the marker, so the next start does too. Times are UTC and given by the caller.
 /// </summary>
 public abstract class AutosaveFolder(string folder, string extension, int keep)
 {
@@ -19,6 +20,7 @@ public abstract class AutosaveFolder(string folder, string extension, int keep)
 
     private int _processId;
     private bool _owns;
+    private bool _offerOpen;
 
     public string Folder { get; } = folder;
 
@@ -27,49 +29,73 @@ public abstract class AutosaveFolder(string folder, string extension, int keep)
 
     /// <summary>
     /// Starts the editor's session. Returns the autosave to offer: the newest one made after the safe time of a session that never ended,
-    /// or null (the last session closed properly, or lost nothing). When the marker belongs to an editor that is still running
-    /// (<paramref name="isRunning"/> of its process id), nothing is offered and the marker stays that editor's.
+    /// or null (the last session closed properly, or lost nothing). The new session is safe from <paramref name="now"/>, unless there is an
+    /// offer: then it keeps the old safe time until the offer is answered (<see cref="MarkSafe"/> when it is discarded, <see cref="OfferAnswered"/>
+    /// when it is restored). When the marker belongs to an editor that is still running (<paramref name="isRunning"/> of its process id),
+    /// nothing is offered and the marker stays that editor's.
     /// </summary>
     public string? BeginSession(int processId, Func<int, bool> isRunning, DateTime now)
     {
         ArgumentNullException.ThrowIfNull(isRunning);
         Directory.CreateDirectory(Folder);
         string? recoverable = null;
+        var safe = now;
         if (File.Exists(MarkerPath))
         {
-            var (owner, safe) = ReadMarker();
+            var (owner, lastSafe) = ReadMarker();
             if (owner is { } other && other != processId && isRunning(other))
             {
                 return null;
             }
 
-            recoverable = Files().FirstOrDefault(file => TimeOf(file, Extension) > safe);
+            recoverable = Files().FirstOrDefault(file => TimeOf(file, Extension) > lastSafe);
+            safe = recoverable is null ? now : lastSafe;
         }
 
         _processId = processId;
         _owns = true;
-        MarkSafe(now);
+        WriteMarker(safe);
+        _offerOpen = recoverable is not null;
         return recoverable;
     }
 
-    /// <summary>Nothing unsaved is older than <paramref name="now"/>: the file was saved, or another one was opened.</summary>
+    /// <summary>
+    /// Nothing unsaved is older than <paramref name="now"/>: the file was saved, another one was opened, or the autosave offered at the start was
+    /// discarded. An open offer is answered by it.
+    /// </summary>
     public void MarkSafe(DateTime now)
+    {
+        _offerOpen = false;
+        WriteMarker(now);
+    }
+
+    /// <summary>
+    /// The autosave offered at the start was restored: a proper close no longer keeps the offer, but the safe time stays the old one until the
+    /// work is saved, so a crash before that offers the autosave (or a newer one) again.
+    /// </summary>
+    public void OfferAnswered() => _offerOpen = false;
+
+    /// <summary>The editor closes properly: the next start offers nothing, unless the offer made at this start was never answered.</summary>
+    public void EndSession()
+    {
+        if (_owns)
+        {
+            if (!_offerOpen)
+            {
+                File.Delete(MarkerPath);
+            }
+
+            _owns = false;
+        }
+    }
+
+    private void WriteMarker(DateTime safe)
     {
         if (_owns)
         {
             // Whole or not at all: the marker is what a crash leaves behind, so a crash while writing it must not leave half of it.
             var nl = Environment.NewLine;
-            AtomicFile.WriteAllText(MarkerPath, $"{_processId.ToString(CultureInfo.InvariantCulture)}{nl}{now.Ticks.ToString(CultureInfo.InvariantCulture)}{nl}");
-        }
-    }
-
-    /// <summary>The editor closes properly: the next start offers nothing.</summary>
-    public void EndSession()
-    {
-        if (_owns)
-        {
-            File.Delete(MarkerPath);
-            _owns = false;
+            AtomicFile.WriteAllText(MarkerPath, $"{_processId.ToString(CultureInfo.InvariantCulture)}{nl}{safe.Ticks.ToString(CultureInfo.InvariantCulture)}{nl}");
         }
     }
 

@@ -414,19 +414,20 @@ public class ArtifactTests
     // The map -------------------------------------------------------------------------------------------------
 
     [Fact]
-    public void SteppingOnAPickup_PutsItInTheBackpack()
+    public void SteppingOnAPickup_PutsItInTheBackpack_AfterItLeavesTheMap()
     {
         var state = Create("A.B");
         Add<ArtifactPickup>(state, BuiltInMapObjects.ArtifactId(ArtifactTier.Minor), 1, 0).Artifact = "rusted-blade";
         var session = Start(state);
-        var gained = new List<ArtifactGained>();
-        session.Events.Subscribe<ArtifactGained>(gained.Add);
+        var events = new List<IEvent>();
+        session.Events.Subscribe<IEvent>(events.Add);
 
         session.MoveTo(A, new MapPosition(1, 0));
 
         Assert.Equal(["rusted-blade"], state.GetHero(A).Artifacts.Backpack);
         Assert.DoesNotContain(state.Objects, o => o is ArtifactPickup);
-        Assert.Equal([new ArtifactGained(A, "rusted-blade", ArtifactSource.Pickup)], gained);
+        Assert.Equal([new ArtifactGained(A, "rusted-blade", ArtifactSource.Pickup)], events.OfType<ArtifactGained>());
+        Assert.InRange(events.FindIndex(e => e is MapObjectRemoved), 0, events.FindIndex(e => e is ArtifactGained) - 1); // "object gone" order
     }
 
     [Fact]

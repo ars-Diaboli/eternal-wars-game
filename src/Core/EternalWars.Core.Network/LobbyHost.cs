@@ -115,7 +115,7 @@ public sealed class LobbyHost(string hostName) : IDisposable
                 _peers.Remove(peer);
                 if (peer.Name is not null)
                 {
-                    Tell("", $"{peer.Name} left: {peer.Connection.CloseReason ?? "the connection closed."}");
+                    Tell("", ChatText.Clean($"{peer.Name} left: {ChatText.Clean(peer.Connection.CloseReason) ?? "the connection closed."}")!);
                     changed = true;
                 }
             }

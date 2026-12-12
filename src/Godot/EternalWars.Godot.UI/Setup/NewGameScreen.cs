@@ -253,7 +253,7 @@ public partial class NewGameScreen : PanelContainer
         {
             preview = map.PreviewMap();
         }
-        catch (Exception e) when (e is FormatException or IOException)
+        catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException)
         {
             _status.Text = $"Cannot load {map.Name}: {e.Message}";
             return;
@@ -354,7 +354,7 @@ public partial class NewGameScreen : PanelContainer
 
             Started?.Invoke(state);
         }
-        catch (Exception e) when (e is FormatException or IOException or InvalidOperationException)
+        catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             _status.Text = e.Message;
         }

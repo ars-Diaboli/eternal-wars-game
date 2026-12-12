@@ -124,7 +124,10 @@ public sealed record AstrologerConsulted(HeroId Hero, MapObjectId Tower, Turns.W
 [SeenBy(Audience.Witnesses)]
 public sealed record ProviderStockChanged(MapObjectId Provider, ResourceSet Stored) : IEvent;
 
-/// <summary>A new week's creatures arrived in a map dwelling; <paramref name="Available"/> is what waits there now.</summary>
+/// <summary>
+/// Creatures arrived in a map dwelling: a new week's, or a caravan's sent back (before its <see cref="CaravanReturned"/>, ADR-528); <paramref name="Available"/>
+/// is what waits there now.
+/// </summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record DwellingCreaturesGrew(MapObjectId Dwelling, int Available) : IEvent;
 

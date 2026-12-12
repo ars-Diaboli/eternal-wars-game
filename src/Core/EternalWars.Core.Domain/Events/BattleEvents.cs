@@ -277,7 +277,7 @@ public sealed record BattleManaStolen(int Unit, BattleSide From, int Stolen, int
 public sealed record BattleManaChanneled(int Unit, BattleSide To, int Gained, int Mana) : IEvent;
 
 /// <summary>
-/// A blinding attack took hold (the Unicorns, ADR-515): <paramref name="Unit"/>'s blow blinds <paramref name="Target"/>; the Blind it puts on
+/// A blinding attack landed (the Unicorns, ADR-515): <paramref name="Unit"/>'s blow blinds <paramref name="Target"/>; the Blind it puts on
 /// follows as <see cref="BattleSpellApplied"/>.
 /// </summary>
 [SeenBy(Audience.BattleSides)]

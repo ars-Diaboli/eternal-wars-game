@@ -62,6 +62,9 @@ public sealed class GameHost : ICommandRoute, IDisposable
     /// <summary>When each colour was last sent the game's record (ADR-203): the colour's, not the link's, so a new link does not start it over.</summary>
     private readonly Dictionary<PlayerId, DateTimeOffset> _recordSent = [];
 
+    /// <summary>The commands taken from each colour's clients (ADR-525): the colour's, so a new link does not start it over.</summary>
+    private readonly Dictionary<PlayerId, CommandAllowance> _commandsTaken = [];
+
     /// <param name="session">The game, started or about to start.</param>
     /// <param name="remoteSeats">The human colours played on other computers.</param>
     /// <param name="hostName">The host's player, in the chat.</param>
@@ -350,8 +353,9 @@ public sealed class GameHost : ICommandRoute, IDisposable
     /// <summary>
     /// Handles one message of a client; a failure closes that client's link only (its colour waits for a player again), and the poll goes on with
     /// the other links and the views. The messages are checked as they are read (<see cref="NetSerializer"/>); this is the boundary for the rest.
-    /// A failure inside the session's <see cref="GameSession.Execute"/> is not caught: the game may be half changed and its record no longer
-    /// replays it, so it goes on up like any other bug of the rules (the filter runs before <see cref="Run"/>'s finally clears the flag).
+    /// A failure inside the session's <see cref="GameSession.Execute"/> is not caught: after a bug of the rules the game may be half changed
+    /// and its record no longer replays it, and a view's failure, thrown once the command is logged and settled (ADR-524), is the host's own
+    /// bug, so both go on up and neither is blamed on the client (the filter runs before <see cref="Run"/>'s finally clears the flag).
     /// </summary>
     private void HandleOrClose(HostPeer peer, NetMessage message)
     {
@@ -479,11 +483,17 @@ public sealed class GameHost : ICommandRoute, IDisposable
             return;
         }
 
-        if (send.Command is HandToComputerCommand or HandToPersonCommand)
+        if (HostOnly(send.Command) is { } hostOnly)
         {
-            peer.Connection.Send(new CommandRefused(send.Sequence, send.Command is HandToComputerCommand
-                ? "Only the host lets the computer play a colour."
-                : "Only the replay viewer hands a computer's colour to a person."));
+            peer.Connection.Send(new CommandRefused(send.Sequence, hostOnly));
+            return;
+        }
+
+        var now = Time.GetUtcNow();
+        var allowance = _commandsTaken.TryGetValue(seat, out var taken) ? taken : _commandsTaken[seat] = new CommandAllowance();
+        if (!allowance.HasRoom(now))
+        {
+            peer.Connection.Send(new CommandRefused(send.Sequence, NetLimits.TooManyCommands));
             return;
         }
 
@@ -500,11 +510,27 @@ public sealed class GameHost : ICommandRoute, IDisposable
             _executingClientCommand = false;
         }
 
-        if (!result.IsAccepted)
+        if (result.IsAccepted)
+        {
+            allowance.Took(now);
+        }
+        else
         {
             peer.Connection.Send(new CommandRefused(send.Sequence, result.Error ?? "Refused."));
         }
     }
+
+    /// <summary>
+    /// Why a client may not give <paramref name="command"/> even for its own colour: the session takes these for any colour, some at any time, and
+    /// only the host's computer (or the replay viewer) gives them (ADR-525); null for the rest.
+    /// </summary>
+    private static string? HostOnly(GameCommand command) => command switch
+    {
+        HandToComputerCommand => "Only the host lets the computer play a colour.",
+        HandToPersonCommand => "Only the replay viewer hands a computer's colour to a person.",
+        PlayTurnByTurnCommand => "Only the host has a day played again turn by turn.",
+        _ => null,
+    };
 
     /// <summary>
     /// Notes each event of the game for the clients that may see it. A battle's events are published in the turn whose battle it is (on a

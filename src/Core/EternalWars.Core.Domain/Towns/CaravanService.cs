@@ -147,6 +147,7 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
                 break;
             case CreatureDwelling dwelling:
                 dwelling.Available = (dwelling.Available ?? 0) + caravan.Count;
+                events.Publish(new DwellingCreaturesGrew(dwelling.Id, dwelling.Available.Value));
                 economy.Grant(caravan.Owner, caravan.Paid);
                 events.Publish(new CaravanReturned(caravan.Id, dwelling.Id, caravan.Creature, caravan.Count));
                 break;

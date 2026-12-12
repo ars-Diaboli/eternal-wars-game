@@ -5,9 +5,11 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Domain.Turns;
 using static EternalWars.Core.Domain.Battles.BattleSide;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -68,6 +70,34 @@ public class ArtifactEffectTests
         Assert.Equal(
             line.WeeklyGrowth + (line.WeeklyGrowth * (TownRules.GrowthBonusPercent(town) + 10) / 100),
             TownRules.WeeklyGrowth(state, town, line, TownRules.ArtifactGrowthPercent(state, town)));
+    }
+
+    [Fact]
+    public void TheGrowthShownForNextWeek_IsWhatMondayAdds_WithAGrowthArtifactWorn()
+    {
+        var state = Create("............", "............", "............", "............", "............", "............", "............", "..........A.", "...........B");
+        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        town.SetDwelling(BuiltInCreatures.Footman, 1);
+        town.SetLevel(BuiltInBuildings.Fort, 2);
+        var line = state.Creatures.Get(BuiltInCreatures.Footman);
+        Outfit(state, A, "head-of-legion", "torso-of-legion");
+        var session = Start(state);
+        var shown = TownRules.NextWeekGrowth(state, town, line);
+        var sheet = InfoSheets.Dwelling(state, town, line, detailed: false);
+        var overview = TownOverview.Of(state, town).Lines.Single(l => l.Line.Id == line.Id).Week;
+        var before = town.AvailableOf(line.Id);
+        Assert.NotEqual(TownRules.WeeklyGrowth(state, town, line, date: state.Date.NextMonday), shown); // the Legion pieces add to it
+
+        state.NextWeekEvent = WeekEvent.None;
+        do
+        {
+            session.EndTurn();
+        }
+        while (!(state.Date.IsFirstDayOfWeek && state.CurrentPlayerIndex == 0));
+
+        Assert.Equal(before + shown, town.AvailableOf(line.Id));
+        Assert.Contains($"+{shown} a week", sheet.Lines[1], StringComparison.Ordinal);
+        Assert.Equal(shown, overview);
     }
 
     [Fact]

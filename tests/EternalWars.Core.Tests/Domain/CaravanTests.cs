@@ -288,10 +288,13 @@ public class CaravanTests
         Assert.Equal(gold - (3 * state.Creatures.Get(Footman).Cost.Gold), state.GetPlayer(Blue).Resources.Gold);
 
         state.GetHero(B).Position = new MapPosition(12, 5); // the way closes while the caravan travels
+        var stock = new List<DwellingCreaturesGrew>();
+        session.Events.Subscribe<DwellingCreaturesGrew>(stock.Add);
         NextDay(session);
 
         Assert.Empty(state.Caravans);
         Assert.Equal(waiting, dwelling.Available);
+        Assert.Equal(new DwellingCreaturesGrew(dwelling.Id, waiting), Assert.Single(stock));
         Assert.Equal(gold + TownRules.DailyIncome(state, town).Gold, state.GetPlayer(Blue).Resources.Gold); // refunded, plus the day's income
         Assert.Equal(new CaravanReturned(1, dwelling.Id, Footman, 3), Assert.Single(returned));
     }

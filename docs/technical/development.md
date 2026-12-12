@@ -34,9 +34,9 @@ when a game begins) and `--pipelines` (logs each frame's render pipeline compila
 |---|---|
 | Maps | `*.ewmap.json`, `MapDocument` (version history in its doc comment); editor saves to `user://maps/` (`%APPDATA%\Godot\app_userdata\Eternal Wars Map Editor\maps`) |
 | Saves | `*.ewsave.json` (ADR-058) in `user://saves` (`%APPDATA%\Godot\app_userdata\Eternal Wars\saves`): game record + label (+ the campaign, ADR-241); load replays commands and checks the digest |
-| Campaigns | `*.ewcampaign.json` (ADR-241) in `user://campaigns` or beside their maps in the map editor's `maps` folder; each map names a map file in the campaign file's folder |
+| Campaigns | `*.ewcampaign.json` (ADR-241) in `user://campaigns` or beside their maps in the map editor's `maps` folder (one elsewhere is not opened); each map names a map file in the campaign file's folder (a plain file name, `SafePath`) |
 | Replays | `*.ewreplay.json` (`GameRecord`) |
-| Ranking (ADR-101) | `ranking.json` in the user data folder (`RankingFile`), each row's record in `ranking/*.ewreplay.json` |
+| Ranking (ADR-101) | `ranking.json` in the user data folder (`RankingFile`), each row's record in `ranking/*.ewreplay.json` (a row naming any other file is never read or deleted) |
 | Templates | `*.ewtemplate.json`; shipped ones in `src/Core/data/templates` |
 | Stamps | `*.ewstamp.json`, `StampDocument` (its own format version; its objects are in the map format the file names, upgraded like an older map's; samples in `tests/.../Data/StampSamples`, `vNN-mapMM` for one written under an older map format); the editor saves to `user://stamps/` |
 | Content tables | `src/Core/data/*.csv`, embedded at build time (see below) |
@@ -93,7 +93,11 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` t
   HUD at each target size, UI scale and mirror; the `battle-hud-*` ones the battle HUD at each size and UI scale, the timeline at the
   bottom and on top.
 - Script entries are `frame:kind:argument`: `click` / `rclick` / `dclick` (`x,y`; `dclick` a double click over four frames), `key` (Godot key name, modifiers before it: `Ctrl+Shift+P`), `hold` (`Key,frames`),
-  `wheel` (`up|down,count`), `drag` / `rdrag` (`x1,y1,x2,y2`, over three frames). Replayed by `AutoInput`.
+  `wheel` (`up|down,count`), `drag` / `rdrag` (`x1,y1,x2,y2`, over three frames), `text` (letters typed into the focused field),
+  `press` (a button by its text), `choose` (an item of the open drop-down list). A click or a drag may name a button instead of a
+  point (`click:@Close`), so a layout change does not move it. `expect:<words>` is a check: the scenario fails unless a visible label,
+  text field or button holds those words at that frame. `dump` prints the visible buttons, tabs and text fields with their places, for
+  writing a script. Replayed by `AutoInput`, whose comment lists every kind.
 - Game scenarios start with `--new-game` and `key:Enter` (Start has focus), so they do not depend on the screen layout;
   all start from default settings.
 - Every scenario passes `--seed=<n>`, which the new-game screen uses instead of a new seed, so its games and battles are the same every
@@ -172,9 +176,11 @@ What keeps the written rules true without a reviewer (ADR-469, ADR-521; the stru
   `[Trait("Category", "Guard")]` (`ArchitectureTests`, `RulesPurityTests`, `SizeRatchetTests`, `AtomicFileTests`, `ThemeTokenTests`,
   `IconPlacesTests`, `LocalisationTests`): about a minute. Give a new test of a written rule the trait. In Claude Code
   `.claude/settings.json` runs the guard after every edit of a source or build file made with the Edit or Write tool (a file changed
-  from a shell is checked by the next such edit, or by hand), in the background, one run at a time, on the tree the file is in (an
-  agent's worktree is its own). A broken rule or build comes back to the agent a little later, as a message of its own; so does a
-  run that could not check because another build held the files for a minute. Only those tests:
+  from a shell is checked by the next such edit, or by hand), in the background, one run at a time. A broken rule or build comes
+  back a little later, as a message of its own with the first errors or failed tests; so does a run that could not check because
+  another build held the files for a minute. The message goes to the session that started the work, so the hook leaves an edit inside
+  an agent's worktree (`.claude/worktrees/`) alone: an agent working there runs the guard by hand before it reports (`sh tools/guard.sh < /dev/null` from a script: it reads a hook's
+  message from its input when that is not a terminal). Only those tests:
   `dotnet <tests dll> -trait "Category=Guard"`.
 - **Banned APIs in the core** (RS0030, an error): `BannedSymbols.Core.txt` for every core project (the console, files written in
   place), `BannedSymbols.Rules.txt` for Core.Domain and Core.Generation (`System.Random` and the system's random numbers, the clocks

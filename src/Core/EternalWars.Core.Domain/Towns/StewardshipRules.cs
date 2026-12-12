@@ -48,6 +48,11 @@ public static class StewardshipRules
             return $"{hero.Name} cannot govern {town.Name}: it is not the hero's own town.";
         }
 
+        if (town.Governor == hero.Id)
+        {
+            return $"{hero.Name} governs {town.Name} already.";
+        }
+
         return hero.SkillLevelOf(BuiltInSkills.Stewardship) == SkillLevel.None ? $"{hero.Name} has no Stewardship." : null;
     }
 

@@ -100,32 +100,69 @@ public sealed class GameChronicle
         return chronicle;
     }
 
+    /// <summary>
+    /// A battle of a turn slot: its sides' owners and heroes, and once it has ended, the losing side's hero until it leaves the map
+    /// (<see cref="Beaten"/>).
+    /// </summary>
+    private sealed record SlotBattle((PlayerId? Attacker, PlayerId? Defender) Owners, (HeroId? Attacker, HeroId? Defender) Heroes, HeroId? Loser = null);
+
+    private static readonly SlotBattle NoBattle = new(default, default);
+
     /// <summary>The battles last started in each turn slot of a simultaneous day (ADR-366): each open turn has a battle of its own.</summary>
-    private readonly Dictionary<PlayerId, (PlayerId? Attacker, PlayerId? Defender)> _slotBattles = [];
+    private readonly Dictionary<PlayerId, SlotBattle> _slotBattles = [];
 
     /// <summary>The battle last started outside a turn slot of its own.</summary>
-    private (PlayerId? Attacker, PlayerId? Defender) _battle;
+    private SlotBattle _battle = NoBattle;
+
+    private SlotBattle In(PlayerId? slot) => slot is { } s ? _slotBattles.GetValueOrDefault(s, NoBattle) : _battle;
+
+    private void Set(PlayerId? slot, SlotBattle battle)
+    {
+        if (slot is { } s)
+        {
+            _slotBattles[s] = battle;
+        }
+        else
+        {
+            _battle = battle;
+        }
+    }
 
     /// <summary>
     /// The owners of the two sides of the battle last started in the turn slot of <paramref name="slot"/> (<see cref="GameState.SlotPlayer"/>;
     /// null for the game's one turn), null for a neutral side or when unknown.
     /// </summary>
-    public (PlayerId? Attacker, PlayerId? Defender) BattleIn(PlayerId? slot) => slot is { } s ? _slotBattles.GetValueOrDefault(s) : _battle;
+    public (PlayerId? Attacker, PlayerId? Defender) BattleIn(PlayerId? slot) => In(slot).Owners;
 
     /// <summary>The owner of <paramref name="side"/> in the battle last started in the turn slot of <paramref name="slot"/>.</summary>
     public PlayerId? OwnerOf(BattleSide side, PlayerId? slot) => side == BattleSide.Attacker ? BattleIn(slot).Attacker : BattleIn(slot).Defender;
 
-    /// <summary>A battle started in the turn slot of <paramref name="slot"/>: its sides' owners.</summary>
-    internal void Started(PlayerId? slot, (PlayerId? Attacker, PlayerId? Defender) owners)
+    /// <summary>A battle started in the turn slot of <paramref name="slot"/>: its sides' owners and heroes.</summary>
+    internal void Started(PlayerId? slot, (PlayerId? Attacker, PlayerId? Defender) owners, (HeroId? Attacker, HeroId? Defender) heroes = default) =>
+        Set(slot, new SlotBattle(owners, heroes));
+
+    /// <summary>The battle of the turn slot of <paramref name="slot"/> ended with <paramref name="winner"/> winning: its losing side's hero is beaten.</summary>
+    internal void Ended(PlayerId? slot, BattleSide winner)
     {
-        if (slot is { } s)
+        var battle = In(slot);
+        Set(slot, battle with { Loser = winner == BattleSide.Attacker ? battle.Heroes.Defender : battle.Heroes.Attacker });
+    }
+
+    /// <summary>
+    /// Whether <paramref name="hero"/>, leaving the map, is the losing hero of the battle that just ended in the turn slot of <paramref name="slot"/>,
+    /// and the owner of the side that beat it (null for a neutral one). A hero that leaves for any other reason (its player was defeated) was beaten
+    /// by no one. Answered once: the battle forgets its loser.
+    /// </summary>
+    internal (bool Beaten, PlayerId? By) Beaten(PlayerId? slot, HeroId hero)
+    {
+        var battle = In(slot);
+        if (battle.Loser != hero)
         {
-            _slotBattles[s] = owners;
+            return (false, null);
         }
-        else
-        {
-            _battle = owners;
-        }
+
+        Set(slot, battle with { Loser = null });
+        return (true, battle.Heroes.Attacker == hero ? battle.Owners.Defender : battle.Owners.Attacker);
     }
 }
 
@@ -197,11 +234,12 @@ public sealed class ChronicleService(GameState state)
         var attacker = e.AttackerHero is { } a ? state.FindHero(a)?.Owner : null;
         var defender = e.DefenderHero is { } d ? state.FindHero(d)?.Owner
             : e.Guard is { } guard && state.FindObject(guard) is IFlaggable flagged ? flagged.Owner : null;
-        Chronicle.Started(state.SlotPlayer, (attacker, defender));
+        Chronicle.Started(state.SlotPlayer, (attacker, defender), (e.AttackerHero, e.DefenderHero));
     }
 
     private void OnBattleEnded(BattleEnded e)
     {
+        Chronicle.Ended(state.SlotPlayer, e.Winner);
         var winner = Chronicle.OwnerOf(e.Winner, state.SlotPlayer);
         var loser = Chronicle.OwnerOf(e.Winner.Opponent(), state.SlotPlayer);
         long LostBy(BattleSide side) => e.Casualties.Where(c => c.Side == side).Sum(c => (long)c.Lost);
@@ -223,11 +261,13 @@ public sealed class ChronicleService(GameState state)
         });
     }
 
+    /// <summary>A hero beaten in battle counts for the side that beat it; one removed with its defeated player counts for no one.</summary>
     private void OnHeroDefeated(HeroDefeated e)
     {
-        var (attacker, defender) = Chronicle.BattleIn(state.SlotPlayer);
-        var victor = defender == e.Owner ? attacker : attacker == e.Owner ? defender : null;
-        Add(victor, c => c.HeroesBeaten++);
+        if (Chronicle.Beaten(state.SlotPlayer, e.Hero) is (true, var victor))
+        {
+            Add(victor, c => c.HeroesBeaten++);
+        }
     }
 
     private void OnOwnerChanged(ObjectOwnerChanged e)

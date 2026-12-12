@@ -32,7 +32,7 @@ public class SizeRatchetTests
     /// <summary>The partial classes above <see cref="FamilyLimit"/> lines over their files on 2026-12-11 (project folder and class), with their limit.</summary>
     private static readonly Dictionary<string, int> LargeFamilies = new(StringComparer.Ordinal)
     {
-        ["Godot/EternalWars.Godot.UI: TownScreenPanel"] = 3070,
+        ["Godot/EternalWars.Godot.UI: TownScreenPanel"] = 3040,
     };
 
     /// <summary>A listed file or class this far under its allowance has the allowance lowered, so what was won is kept.</summary>

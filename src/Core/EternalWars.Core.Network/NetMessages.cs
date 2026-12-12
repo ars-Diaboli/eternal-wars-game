@@ -192,18 +192,30 @@ public static class NetSerializer
     /// client's (<paramref name="fromClient"/>), a client its host's; a message of the wrong way is refused by the name it starts with, before its
     /// body is read (<see cref="Serialize"/> writes the name first). What the host reads from a client must also hold what its type says (B4): no
     /// null where none is allowed, no field left out that has no default and may not be null (a null is written as no field), so the link closes
-    /// before the host acts on it. What a client reads from its host is read as save and map files are: the host's map may come from a file read
-    /// leniently (a player without a name), and the client must still join it.
+    /// before the host acts on it. What a client reads from its host is not held to that: the host runs the game, and its client must still
+    /// join whatever game the host has (map and save files themselves are read strictly, ADR-526).
     /// </summary>
     public static NetMessage Deserialize(ReadOnlySpan<byte> json, bool fromClient)
     {
         if (LeadingType(json) is { } name && !(fromClient ? ClientToHostNames : HostToClientNames).Contains(name))
         {
-            throw new JsonException(fromClient ? $"A host's message ({name}) came from a client." : $"A client's message ({name}) came from the host.");
+            // The name is told only when it is one of the game's own: the other side's bytes never go into a reason the chat may announce.
+            throw new JsonException(
+                !(fromClient ? HostToClientNames : ClientToHostNames).Contains(name) ? "A message of no kind this game knows."
+                : fromClient ? $"A host's message ({name}) came from a client."
+                : $"A client's message ({name}) came from the host.");
         }
 
-        return JsonSerializer.Deserialize<NetMessage>(json, fromClient ? FromClientOptions : FromHostOptions)
-               ?? throw new JsonException("An empty message.");
+        try
+        {
+            return JsonSerializer.Deserialize<NetMessage>(json, fromClient ? FromClientOptions : FromHostOptions)
+                   ?? throw new JsonException("An empty message.");
+        }
+        catch (JsonException e)
+        {
+            // The serializer's text quotes the message (a kind or a field's name it did not know): only where it failed goes on.
+            throw new JsonException($"A message that could not be read (line {e.LineNumber}, byte {e.BytePositionInLine}).", e);
+        }
     }
 
     /// <summary>The message's <c>"type"</c> when it is its first field, as <see cref="Serialize"/> writes it; null otherwise.</summary>

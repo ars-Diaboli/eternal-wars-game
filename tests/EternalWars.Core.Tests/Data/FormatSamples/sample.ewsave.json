@@ -1,0 +1,125 @@
+{
+  "formatVersion": 8,
+  "map": {
+    "formatVersion": 48,
+    "name": "Untitled",
+    "description": "",
+    "width": 8,
+    "height": 8,
+    "terrain": [
+      [
+        "gggggggg",
+        "gggggggg",
+        "gggggggg",
+        "gggggggg",
+        "gggggggg",
+        "gggggggg",
+        "gggggggg",
+        "gggggggg"
+      ]
+    ],
+    "players": [
+      {
+        "name": "Blue",
+        "isHuman": true
+      },
+      {
+        "name": "Red",
+        "isHuman": true
+      }
+    ],
+    "teamsLocked": false,
+    "heroes": [
+      {
+        "id": 1,
+        "name": "Alpha",
+        "owner": 0,
+        "x": 0,
+        "y": 7,
+        "level": 0,
+        "attack": 0,
+        "defense": 0,
+        "army": [
+          {
+            "slot": 0,
+            "creature": "haven.champion",
+            "count": 3
+          }
+        ],
+        "spellBook": false
+      },
+      {
+        "id": 2,
+        "name": "Bravo",
+        "owner": 1,
+        "x": 7,
+        "y": 7,
+        "level": 0,
+        "attack": 0,
+        "defense": 0,
+        "army": [
+          {
+            "slot": 0,
+            "creature": "haven.footman",
+            "count": 10
+          }
+        ],
+        "spellBook": false
+      }
+    ],
+    "objects": [
+      {
+        "kind": "town",
+        "owner": 0,
+        "buildings": {
+          "fort": 1,
+          "tavern": 1,
+          "town-hall": 1
+        },
+        "id": 1,
+        "definition": "town.haven",
+        "x": 0,
+        "y": 0,
+        "level": 0
+      }
+    ]
+  },
+  "options": {
+    "fogMode": "PermanentReveal",
+    "refogMargin": 2,
+    "seed": 1,
+    "simultaneousFirstWeek": false
+  },
+  "commands": [
+    {
+      "type": "move",
+      "hero": 1,
+      "target": {
+        "x": 2,
+        "y": 7,
+        "level": 0
+      },
+      "player": 0
+    }
+  ],
+  "finalDigest": "8976CB552B7978D4",
+  "digestVersion": 3,
+  "save": {
+    "name": "sample",
+    "savedAt": "2026-12-11T23:23:38.1562625\u002B00:00",
+    "date": "Month 1, Week 1, Day 1",
+    "player": "Blue",
+    "inBattle": false,
+    "map": "Untitled"
+  },
+  "campaign": {
+    "source": "builtin:Border Watch",
+    "progress": {
+      "map": 0,
+      "difficulty": "Normal",
+      "variables": {},
+      "heroes": [],
+      "days": []
+    }
+  }
+}

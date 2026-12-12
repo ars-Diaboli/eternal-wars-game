@@ -1,0 +1,35 @@
+{
+  "formatVersion": 2,
+  "randomMaps": [
+    {
+      "player": "Ann",
+      "faction": "haven",
+      "map": "Map",
+      "template": "duel",
+      "size": 72,
+      "custom": true,
+      "difficulty": "Hard",
+      "turnTimerMinutes": 3,
+      "days": 10,
+      "score": 200,
+      "title": "Imp",
+      "date": "2026-10-29",
+      "replay": "ranking/a.ewreplay.json"
+    }
+  ],
+  "maps": [
+    {
+      "player": "Ann",
+      "faction": "haven",
+      "map": "Map",
+      "custom": true,
+      "difficulty": "Hard",
+      "turnTimerMinutes": 3,
+      "days": 10,
+      "score": 200,
+      "title": "Imp",
+      "date": "2026-10-29",
+      "replay": "ranking/a.ewreplay.json"
+    }
+  ]
+}

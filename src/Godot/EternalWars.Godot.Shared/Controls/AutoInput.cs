@@ -13,11 +13,12 @@ namespace EternalWars.Godot.Shared.Controls;
 /// button by its <see cref="JoyButton"/> name, pressed and let go: <c>joy:DpadDown</c>),<c>wheel</c> (<c>up|down,count</c> at the screen's centre, or <c>up|down,count,x,y</c> at that point; every mouse event carries the modifiers a <c>hold</c> keeps down, as a real one does) and
 /// <c>drag</c>/<c>rdrag</c>/<c>mdrag</c> (<c>x1,y1,x2,y2</c>: left, right or middle button pressed, moved, released over three frames), <c>press</c> (a visible,
 /// enabled button by its text or, without one, its tooltip; the topmost: exact, else the first that contains it, ignoring case; scrolled into view, then clicked at its centre the next
-/// frame; an error when there is none) and <c>dump</c> (prints the visible buttons' texts (a text-less button by its tooltip), centres and sizes, and the tabs, for writing scripts). A click,
+/// frame; an error when there is none) and <c>dump</c> (prints the visible buttons' texts (a text-less button by its tooltip), centres and sizes, the tabs, and the text fields with what they hold, for writing scripts). A click,
 /// right click, double click or drag may name buttons instead of points, so a layout change does not move its target: <c>click:@Close</c>,
 /// <c>rclick:@Head: —#2</c> (the second button labelled so, enabled or not, in tree order), <c>drag:@Rusted Blade&gt;@Head: —#2</c> or
 /// <c>drag:@Axe&gt;1048,456</c> (a button onto a point); a label is the one <c>dump</c> prints, line breaks as " | ", or a tab's title
-/// (<c>click:@Settings</c>). <c>choose:Slow</c> picks an item of the open drop-down list by its text. Points are the UI's, whatever its
+/// (<c>click:@Settings</c>). <c>choose:Slow</c> picks an item of the open drop-down list by its text. <c>expect:some words</c> is a check: an error (so a failed
+/// scenario) unless a visible label, text field or button holds those words at that frame. Points are the UI's, whatever its
 /// scale. Events go through Godot's normal input pipeline, so they hit the same handlers as a real mouse and keyboard. Does nothing
 /// without the argument.
 /// </summary>
@@ -133,7 +134,7 @@ public partial class AutoInput : Node
                     }
 
                     break;
-                case "press" or "dump" or "choose":
+                case "press" or "dump" or "choose" or "expect":
                     _lookups.Add((frame, parts[1], parts.Length > 2 ? parts[2] : ""));
                     break;
                 default:
@@ -156,6 +157,14 @@ public partial class AutoInput : Node
             Choose(argument);
         }
 
+        foreach (var (_, _, argument) in _lookups.Where(l => l.Frame == _frame && l.Kind == "expect").ToList())
+        {
+            if (!VisibleTexts(GetTree().Root).Any(t => t.Contains(argument, StringComparison.Ordinal)))
+            {
+                GD.PushError($"autoinput: no visible text holds '{argument}' at frame {_frame}");
+            }
+        }
+
         foreach (var (_, kind, argument) in _lookups.Where(l => l.Frame == _frame && l.Kind is "press" or "dump").ToList())
         {
             if (kind == "dump")
@@ -170,6 +179,12 @@ public partial class AutoInput : Node
                 foreach (var (bar, index) in VisibleTabs(GetTree().Root))
                 {
                     GD.Print($"autoinput: tab '{Title(bar, index)}' at {(bar.GetGlobalTransformWithCanvas() * bar.GetTabRect(index).GetCenter()).Round()}");
+                }
+
+                foreach (var field in VisibleFields(GetTree().Root))
+                {
+                    var text = (field is LineEdit line ? line.Text : ((TextEdit)field).Text).ReplaceLineEndings(" | ");
+                    GD.Print($"autoinput: field '{text}' at {field.GetGlobalRect().GetCenter().Round()} size {field.GetGlobalRect().Size.Round()}{(field.HasFocus() ? " (focused)" : "")}");
                 }
             }
             else if (Find(argument) is { } button)
@@ -442,6 +457,59 @@ public partial class AutoInput : Node
 
     /// <summary>A text as the engine shows it: a key (ADR-496) as its line in the language shown, any other text as it is.</summary>
     private static string Translated(string text) => text.Length == 0 ? text : TranslationServer.Translate(text).ToString();
+
+    /// <summary>What the visible labels, text fields and buttons under <paramref name="node"/> read, for <c>expect</c>.</summary>
+    private static IEnumerable<string> VisibleTexts(Node node)
+    {
+        if (node is CanvasItem { Visible: false } or CanvasLayer { Visible: false })
+        {
+            yield break;
+        }
+
+        if (node is Control control && control.IsVisibleInTree() && InView(control))
+        {
+            var text = control switch
+            {
+                global::Godot.Label label => Translated(label.Text),
+                LineEdit line => line.Text,
+                TextEdit edit => edit.Text,
+                RichTextLabel rich => rich.GetParsedText(),
+                BaseButton button => Label(button),
+                _ => null,
+            };
+            if (text is { Length: > 0 })
+            {
+                yield return text;
+            }
+        }
+
+        foreach (var child in node.GetChildren())
+        {
+            foreach (var text in VisibleTexts(child))
+            {
+                yield return text;
+            }
+        }
+    }
+
+    /// <summary>The visible text fields under <paramref name="node"/>, for <c>dump</c>.</summary>
+    private static IEnumerable<Control> VisibleFields(Node node)
+    {
+        if (node is CanvasItem { Visible: false } or CanvasLayer { Visible: false })
+        {
+            yield break;
+        }
+
+        if (node is LineEdit or TextEdit && ((Control)node).IsVisibleInTree())
+        {
+            yield return (Control)node;
+        }
+
+        foreach (var field in node.GetChildren().SelectMany(VisibleFields))
+        {
+            yield return field;
+        }
+    }
 
     private List<BaseButton> VisibleButtons()
     {

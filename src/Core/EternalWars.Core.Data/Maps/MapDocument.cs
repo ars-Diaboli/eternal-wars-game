@@ -56,12 +56,13 @@ namespace EternalWars.Core.Data.Maps;
 /// the factions a player may take (<c>factions</c> on a player slot), a name on any object (<c>name</c>, which towns had already) and a hero's
 /// <c>biography</c> and <c>portrait</c> (ADR-257). 45 = + the tournament switch (<c>rules.tournament</c>; omitted = off; ADR-366). 46 = + terrain codes t (tundra), o (stone circles),
 /// m (coal mine) (ADR-473). 47 = + a map event message's <c>hint</c> (ADR-474; false in older maps). 48 = shallow water's bed under the water's surface: an older map's corners
-/// round shallow water move below the sea level (ADR-478; an upgrade step). Older versions still
+/// round shallow water move below the sea level (ADR-478; an upgrade step). 49 = + the highest object id the map has given (<c>highestObjectId</c>,
+/// when a removed object had it; omitted = the highest id on the map; ADR-522). Older versions still
 /// load: <see cref="MapSerializer"/> upgrades their JSON first (<see cref="MapMigrations"/>, ADR-174), so this record is the current format only.
 /// </remarks>
 public sealed record MapDocument
 {
-    public const int CurrentFormatVersion = 48;
+    public const int CurrentFormatVersion = 49;
 
     /// <summary>The format the document is in; a file read through <see cref="MapSerializer"/> has been upgraded to the current one.</summary>
     public int FormatVersion { get; init; } = CurrentFormatVersion;
@@ -119,6 +120,12 @@ public sealed record MapDocument
 
     /// <summary>Where the author buried the Grail (v37, ADR-140); omitted = drawn when the game starts, on a map with obelisks.</summary>
     public CellDocument? Grail { get; init; }
+
+    /// <summary>
+    /// The highest id an object of the map has had (v49, ADR-522), written when it is above every id in <see cref="Objects"/> (the newest object
+    /// was removed), so a new object never takes a removed one's id after a reload; omitted = the highest id in <see cref="Objects"/>.
+    /// </summary>
+    public int? HighestObjectId { get; init; }
 }
 
 /// <summary>A cell of the map (v37): column, row and level.</summary>

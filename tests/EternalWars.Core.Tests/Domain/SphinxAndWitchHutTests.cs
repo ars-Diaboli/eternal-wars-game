@@ -32,11 +32,15 @@ public class SphinxAndWitchHutTests
         Assert.Equal(Author.Question, decision.Question);
         Assert.Equal("A piano", decision.Options[decision.Correct]);
         Assert.Equal(["A chest", "A jailer", "A piano"], decision.Options.Order(StringComparer.Ordinal));
+        var before = HeroA(session).MovementPoints;
+        var lost = new List<HeroMovementGained>();
+        session.Events.Subscribe<HeroMovementGained>(lost.Add);
 
         session.Execute(new AnswerSphinxCommand(Blue, (decision.Correct + 1) % 3)).ThrowIfRejected();
 
         var hero = HeroA(session);
         Assert.Equal(0, hero.MovementPoints);
+        Assert.Equal(new HeroMovementGained(A, -before, 0), Assert.Single(lost));
         Assert.Contains(hero.Statuses, s => s.Kind == HeroStatusKind.Morale && s.Value == -3 && s.Expires == StatusExpiry.NextBattle);
         session.NextDay(); // movement again
         session.Revisit(A);

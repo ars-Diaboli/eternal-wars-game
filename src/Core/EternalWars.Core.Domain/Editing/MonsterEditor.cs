@@ -49,7 +49,7 @@ public sealed class MonsterEditor
 
         var monster = new MonsterGuard(Scenario.NextObjectId(), definition, position, creature, count, disposition, neverFlees);
         id = monster.Id;
-        _context.Run($"Place {Scenario.Creatures.Get(creature).Name}", () => _context.AddObject(monster), () => _context.RemoveObject(monster));
+        _context.RunPlacement($"Place {Scenario.Creatures.Get(creature).Name}", () => _context.AddObject(monster), () => _context.RemoveObject(monster));
         return EditResult.Ok;
     }
 

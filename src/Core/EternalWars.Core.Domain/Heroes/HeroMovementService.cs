@@ -197,8 +197,14 @@ public sealed class HeroMovementService(
             var isPickup = entrance?.IsPickup == true;
             if (isPickup && entrance is not null && guards.All(g => g.Mode == GuardMode.Classic))
             {
-                // HoMM3: a pickup next to Classic monsters can be grabbed from outside their zone without a fight.
-                hero.MovementPoints = Math.Max(0, hero.MovementPoints - cost);
+                // HoMM3: a pickup next to Classic monsters can be grabbed from outside their zone without a fight; the grab costs the step.
+                var before = hero.MovementPoints;
+                hero.MovementPoints = Math.Max(0, before - cost);
+                if (hero.MovementPoints != before)
+                {
+                    events.Publish(new HeroMovementGained(hero.Id, hero.MovementPoints - before, hero.MovementPoints));
+                }
+
                 interactions.Visit(hero, entrance);
                 return MoveResult.CollectedFromAdjacent;
             }

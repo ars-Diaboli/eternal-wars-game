@@ -17,10 +17,30 @@ public sealed record MapFileSummary(MapKind Kind, int Width, int Height)
     /// <summary>
     /// The summary of a map file, read from its top-level fields without loading the map (P27): the size, the rules' switches, the players, the
     /// events and the towns' owners; the terrain is only passed over. A file of an older format is loaded and upgraded, as the game would. Throws
-    /// <see cref="JsonException"/> or <see cref="FormatException"/> for a file that is not a map, <see cref="IOException"/> for one that cannot be
-    /// read; a file whose fields read but whose map does not build is summed up all the same (choosing it says why).
+    /// <see cref="FormatException"/> for a file that is not a map (ADR-526), <see cref="NotSupportedException"/> for one from a newer game and
+    /// <see cref="IOException"/> for one that cannot be read; a file whose fields read but whose map does not build is summed up all the same
+    /// (choosing it says why).
     /// </summary>
-    public static MapFileSummary Read(string path, ContentCatalogs? content = null) => Peek(File.ReadAllBytes(path)) ?? Loaded(MapSerializer.Load(path), content);
+    public static MapFileSummary Read(string path, ContentCatalogs? content = null) => Of(File.ReadAllBytes(path), content);
+
+    /// <summary>The summary of a map file's bytes, as <see cref="Read"/> reads them.</summary>
+    public static MapFileSummary Of(byte[] file, ContentCatalogs? content = null)
+    {
+        try
+        {
+            if (Peek(file) is { } summary)
+            {
+                return summary;
+            }
+
+            using var text = new StreamReader(new MemoryStream(file), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+            return Loaded(MapSerializer.Deserialize(text.ReadToEnd()), content);
+        }
+        catch (JsonException e)
+        {
+            throw new FormatException($"Not a map file: {e.Message}", e);
+        }
+    }
 
     /// <summary>The summary of a map as the game loads it, for a file <see cref="Peek"/> does not read.</summary>
     internal static MapFileSummary Loaded(MapDocument document, ContentCatalogs? content)
@@ -40,7 +60,7 @@ public sealed record MapFileSummary(MapKind Kind, int Width, int Height)
             json = json[Utf8Bom.Length..];
         }
 
-        var options = JsonDefaults.Options;
+        var options = JsonDefaults.ReadOptions;
         var reader = new Utf8JsonReader(
             json, new JsonReaderOptions { AllowTrailingCommas = options.AllowTrailingCommas, CommentHandling = options.ReadCommentHandling });
         if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)

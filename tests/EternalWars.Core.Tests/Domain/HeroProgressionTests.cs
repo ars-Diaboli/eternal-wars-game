@@ -320,6 +320,16 @@ public class HeroProgressionTests
     }
 
     [Fact]
+    public void TreasuryInterest_OnAHugeTreasury_DoesNotWrapAround()
+    {
+        var hero = Hero.Create(A, Blue, default, null, HeroCatalog.Default.Get("haven.maren"));
+        hero.Skills.Set(BuiltInSkills.Treasury, SkillLevel.Master);
+
+        Assert.Equal(new ResourceSet(Gold: 3_000_000), HeroIncome.TreasuryInterest(hero, 300_000_000));
+        Assert.Equal(new ResourceSet(Gold: int.MaxValue / 100), HeroIncome.TreasuryInterest(hero, int.MaxValue));
+    }
+
+    [Fact]
     public void MapHeroes_KeepTheirRosterType_AndSkills_AndOldTacticsStillLoads()
     {
         var state = BlankScenario.Create(10, 8);

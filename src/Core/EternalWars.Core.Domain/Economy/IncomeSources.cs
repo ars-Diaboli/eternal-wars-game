@@ -29,9 +29,12 @@ public sealed class HeroIncome : IIncomeSource
     public ResourceSet DailyIncome(GameState state, PlayerId player) =>
         state.AllHeroesOf(player).Aggregate(ResourceSet.Empty, (total, hero) => total + Of(hero) + TreasuryInterest(hero, state.GetPlayer(player).Resources.Gold));
 
-    /// <summary>Treasury Expert and Master: a share of the gold on hand at the start of the day, before any income is added.</summary>
+    /// <summary>
+    /// Treasury Expert and Master: a share of the gold on hand at the start of the day, before any income is added; reckoned in 64 bits, so a
+    /// treasury of any size pays its share.
+    /// </summary>
     public static ResourceSet TreasuryInterest(Hero hero, int goldOnHand) =>
-        new(Gold: goldOnHand * SkillEffects.TreasuryInterestPermille(hero.SkillLevelOf(BuiltInSkills.Treasury)) / 1000);
+        new(Gold: (int)((long)goldOnHand * SkillEffects.TreasuryInterestPermille(hero.SkillLevelOf(BuiltInSkills.Treasury)) / 1000));
 
     public static ResourceSet Of(Hero hero) =>
         new ResourceSet(Gold: SkillEffects.TreasuryGold(hero))

@@ -128,7 +128,7 @@ public partial class CreatureCard : PanelContainer
             _body.AddChild(new HSeparator());
             _body.AddChild(new Label
             {
-                Text = $"{N(town.AvailableOf(_line.Id))} waiting · +{N(TownRules.WeeklyGrowth(_state, town, _line, date: _state.Date.NextMonday))} a week",
+                Text = $"{N(town.AvailableOf(_line.Id))} waiting · +{N(TownRules.NextWeekGrowth(_state, town, _line))} a week",
             });
             var cost = new HBoxContainer();
             cost.AddChild(new Label { Text = "Each", ThemeTypeVariation = UiTheme.QuietLabel });

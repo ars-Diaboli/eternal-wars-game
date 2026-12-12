@@ -108,18 +108,18 @@ public sealed class MapFileSummaryTests : IDisposable
     }
 
     [Theory]
-    [InlineData("""{"formatVersion": 48, "name": "x", "width": 4, "height": 2, "terrain": [""")]
-    [InlineData("""{"formatVersion": 48, "name": "x", "height": 2, "terrain": []}""")]
-    [InlineData("""{"formatVersion": 48, "name": "x", "width": "four", "height": 2, "terrain": []}""")]
-    [InlineData("""{"formatVersion": 48, "name": "x", "width": 4, "height": 2, "terrain": [], "objects": [{"kind": "nothing", "id": 1}]}""")]
-    [InlineData("""{"formatVersion": 48, "name": "x", "width": 4, "height": 2, "terrain": [], "objects": [{"id": 1}]}""")]
-    [InlineData("""{"formatVersion": 48, "name": "x", "width": 4, "height": 2, "terrain": []} {}""")]
+    [InlineData("""{"formatVersion": 49, "name": "x", "width": 4, "height": 2, "terrain": [""")]
+    [InlineData("""{"formatVersion": 49, "name": "x", "height": 2, "terrain": []}""")]
+    [InlineData("""{"formatVersion": 49, "name": "x", "width": "four", "height": 2, "terrain": []}""")]
+    [InlineData("""{"formatVersion": 49, "name": "x", "width": 4, "height": 2, "terrain": [], "objects": [{"kind": "nothing", "id": 1}]}""")]
+    [InlineData("""{"formatVersion": 49, "name": "x", "width": 4, "height": 2, "terrain": [], "objects": [{"id": 1}]}""")]
+    [InlineData("""{"formatVersion": 49, "name": "x", "width": 4, "height": 2, "terrain": []} {}""")]
     [InlineData("""[1, 2]""")]
     public void AFileThatIsNoMap_IsBroken_AsLoadingItSays(string json)
     {
         Assert.ThrowsAny<JsonException>(() => MapFileSummary.Peek(Encoding.UTF8.GetBytes(json)));
         var loading = Record.Exception(() => MapSerializer.Deserialize(json));
-        Assert.True(loading is JsonException or NotSupportedException, loading?.ToString()); // an object without its kind is not supported
+        Assert.True(loading is FormatException or NotSupportedException, loading?.ToString()); // an object without its kind is not supported
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public sealed class MapFileSummaryTests : IDisposable
     [Fact]
     public void AMapOfNoMapSize_IsBroken()
     {
-        const string json = """{"formatVersion": 48, "name": "x", "width": 0, "height": 2, "terrain": []}""";
+        const string json = """{"formatVersion": 49, "name": "x", "width": 0, "height": 2, "terrain": []}""";
 
         Assert.Throws<FormatException>(() => MapFileSummary.Peek(Encoding.UTF8.GetBytes(json)));
     }

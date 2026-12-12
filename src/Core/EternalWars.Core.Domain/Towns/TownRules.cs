@@ -88,6 +88,14 @@ public static class TownRules
         return town.Level(BuiltInBuildings.Grail) > 0 ? growth + (growth * GrailGrowthPercent / 100) : growth;
     }
 
+    /// <summary>
+    /// What the town's dwelling of <paramref name="line"/> adds next Monday, before that week's event (not known yet): <see cref="WeeklyGrowth(GameState, Town, CreatureDefinition, int, GameDate?)"/>
+    /// in next Monday's week with the owner's growth artifacts as worn now (<see cref="ArtifactGrowthPercent"/>), as Monday's growth reckons it
+    /// (<see cref="TownCalendar"/>). Every screen that shows next week's growth shows this.
+    /// </summary>
+    public static int NextWeekGrowth(GameState state, Town town, CreatureDefinition line) =>
+        WeeklyGrowth(state, town, line, ArtifactGrowthPercent(state, town), state.Date.NextMonday);
+
     /// <summary>The Grail building's extra growth (ADR-130): on the week's growth after the growth buildings, rounded down.</summary>
     public const int GrailGrowthPercent = 50;
 

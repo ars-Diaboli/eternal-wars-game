@@ -48,7 +48,7 @@
 | [439](#adr-439-code-health-phase-1-godot-overlays-on-kept-multimeshes-replaced-meshes-freed-the-pick-range-kept-hidden-levels-wait-map-view-events-while-in-the-tree-adr-308-adr-438-2026-11-30) | Code health Phase 1, Godot: overlays on kept MultiMeshes, replaced meshes freed, the pick range kept, hidden levels wait, map view events while in the tree (ADR-308, ADR-438, 2026-11-30) | implemented |
 | [440](#adr-440-code-health-phase-2-algorithms-memory-by-object-searches-kept-by-what-they-read-the-generators-flags-grid-the-lan-feed-by-dirty-pieces-views-by-parts-nothing-blocking-the-frame-adr-031-adr-223-adr-436-2026-11-30) | Code health Phase 2, algorithms: memory by object, searches kept by what they read, the generator's flags grid, the LAN feed by dirty pieces, views by parts, nothing blocking the frame (ADR-031, ADR-223, ADR-436, 2026-11-30) | implemented |
 | [442](#adr-442-code-health-phase-3-owner-changes-as-one-step-and-one-event-adr-432-2026-11-30) | Code health Phase 3: owner changes as one step and one event (ADR-432, 2026-11-30) | implemented |
-| [446](#adr-446-code-health-phase-3-the-event-bus-dispatches-on-past-a-failing-handler-the-undo-history-moves-only-on-success-adr-432-2026-11-30) | Code health Phase 3: the event bus dispatches on past a failing handler; the undo history moves only on success (ADR-432, 2026-11-30) | implemented |
+| [446](#adr-446-code-health-phase-3-the-event-bus-dispatches-on-past-a-failing-handler-the-undo-history-moves-only-on-success-adr-432-2026-11-30) | Code health Phase 3: the event bus dispatches on past a failing handler; the undo history moves only on success (ADR-432, 2026-11-30) | implemented; amended by ADR-524 |
 | [448](#adr-448-code-health-phase-3-one-spend-one-guard-one-army-event-one-fit-check-one-flood-pandoras-box-on-the-reward-helpers-2026-11-30) | Code health Phase 3: one spend, one guard, one army event, one fit check, one flood, Pandora's box on the reward helpers (2026-11-30) | implemented |
 | [451](#adr-451-code-health-phase-4-gamestate-in-parts-turn-slots-map-index-scenario-setup-and-an-explicit-acting-turn-adr-197-adr-366-2026-11-30) | Code health Phase 4: `GameState` in parts (turn slots, map index, scenario setup) and an explicit acting turn (ADR-197, ADR-366, 2026-11-30) | implemented |
 | [452](#adr-452-code-health-phase-4-the-game-apps-composers-over-gameparts-the-battles-seats-in-core-adr-195-adr-222-adr-288-2026-11-30) | Code health Phase 4: the game app's composers over `GameParts`; the battle's seats in Core (ADR-195, ADR-222, ADR-288, 2026-11-30) | implemented |
@@ -60,6 +60,11 @@
 | [472](#adr-472-code-health-plan-closed-the-games-timing-on-a-large-hot-seat-map-save-and-hot-seat-smoke-scenarios-lan-in-godot-the-complexity-ratchet-at-30-adr-226-adr-278-adr-469-2026-12-03) | Code health plan closed: the game's timing on a large hot-seat map, save and hot-seat smoke scenarios, LAN in Godot, the complexity ratchet at 30 (ADR-226, ADR-278, ADR-469, 2026-12-03) | implemented |
 | [496](#adr-496-localisation-now-keyed-text-tables-in-core-godots-translationserver-fed-from-them-a-language-setting-and-a-pseudo-language-the-menus-the-end-screen-and-the-leaderboard-moved-first-owner-adr-471-2026-12-05) | Localisation now: keyed text tables in Core, Godot's TranslationServer fed from them, a language setting and a pseudo-language; the menus, the end screen and the leaderboard moved first (owner, ADR-471, 2026-12-05) | implemented |
 | [521](#adr-521-instruments-and-guardrails-of-the-fourth-code-review-render-loads-with-budgets-in-the-timing-probes-pinned-work-counters-generation-timed-by-stage-the-size-ratchet-banned-apis-in-the-core-the-guard-script-and-its-hook-the-views-handler-times-a-reviewer-agent-adr-036-adr-469-adr-472-2026-12-11) | Instruments and guardrails of the fourth code review: render loads with budgets in the timing probes, pinned work counters, generation timed by stage, the size ratchet, banned APIs in the core, the guard script and its hook, the views' handler times, a reviewer agent (ADR-036, ADR-469, ADR-472, 2026-12-11) | implemented |
+| [522](#adr-522-an-object-id-is-given-once-in-a-scenario-a-high-water-mark-in-the-state-and-in-the-map-file-format-v49-adr-006-adr-174-2026-12-12) | An object id is given once in a scenario: a high-water mark in the state and in the map file, format v49 (ADR-006, ADR-174, 2026-12-12) | implemented |
+| [523](#adr-523-digest-version-4-a-pending-decision-is-written-whole-adr-213-adr-036-2026-12-12) | Digest version 4: a pending decision is written whole (ADR-213, ADR-036, 2026-12-12) | implemented |
+| [524](#adr-524-a-views-failure-no-longer-stops-the-rules-execute-logs-and-settles-then-throws-it-adr-036-adr-446-2026-12-12) | A view's failure no longer stops the rules: `Execute` logs and settles, then throws it (ADR-036, ADR-446, 2026-12-12) | implemented; amends ADR-446 |
+| [526](#adr-526-files-a-player-did-not-write-a-path-from-a-file-is-followed-only-inside-its-folder-every-format-read-strictly-a-damaged-file-left-out-of-its-list-adr-006-adr-174-2026-12-12) | Files a player did not write: a path from a file is followed only inside its folder, every format read strictly, a damaged file left out of its list (ADR-006, ADR-174, 2026-12-12) | implemented |
+| [528](#adr-528-phase-1-of-the-fourth-code-review-the-bugs-and-security-findings-fixed-what-was-not-a-fault-what-stays-open-adr-521-2026-12-12) | Phase 1 of the fourth code review: the bugs and security findings fixed, what was not a fault, what stays open (ADR-521, 2026-12-12) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -868,7 +873,7 @@ changes with the events (a client of another build is refused, as before).
   view hears it; the golden set (digests, battles, maps, sim self-test) identical.
 
 ### ADR-446: Code health Phase 3: the event bus dispatches on past a failing handler; the undo history moves only on success (ADR-432, 2026-11-30)
-**Status**: implemented (2026-11-30), Phase 3 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md). Supersedes ADR-432's "fail fast" choice for the bus.
+**Status**: implemented (2026-11-30), Phase 3 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md). Supersedes ADR-432's "fail fast" choice for the bus. Amended by ADR-524 for the session's views (a view's failure is thrown after the command is logged and settled).
 
 - **The bus**: a handler that throws stops neither the event's other handlers nor the queued events; when the queue is empty the outermost
   `Publish` throws: one failure as itself (its stack kept), several as one `AggregateException` in order. A handler that publishes on
@@ -1163,3 +1168,158 @@ strings to keyed tables early is far cheaper than retrofitting it later."
 - **Not taken from the plan's wording**: CA1506 (class coupling) stays off, and the generator's culture-sensitive parsing and `Math.Pow`
   are not banned yet: each needs its offenders fixed first (Phase 4). The text scans (`RulesPurityTests`, `AtomicFileTests`) stay beside the
   analyzer.
+
+### ADR-522: An object id is given once in a scenario: a high-water mark in the state and in the map file, format v49 (ADR-006, ADR-174, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 1 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md) (B7).
+Map format v49 (one optional field, no upgrade step). The digest's text, the golden games and the generated maps do not change.
+
+- **Why**: `GameState.NextObjectId` was the highest id on the map plus one, so removing the newest object freed its id. A victory
+  condition, a map event (its towns, a defeated monster, a town's owner) or a player's memory of the removed object then named whatever
+  was placed next, and the validator saw nothing wrong. The same held in a game: a month's monster could take the id of an object
+  removed before it. Each placement also scanned every object.
+- **Decision**: `GameState.HighestObjectId` is the highest id an object of the scenario has had. Every added object raises it and
+  `NextObjectId` is the one above it, in the editor and in a game alike. Only the editor's undo of a placement lowers it, back to where
+  it was (`EditorContext.RunPlacement`: Place, a monster, a paste): undo is last in, first out, so nothing still names those ids, undo
+  restores the file and the state exactly, a redo adds the same objects and the same edit made again gives the same ids.
+- **In the map file**: `highestObjectId`, written only when it is above every id on the map (`MapConverter`, read through
+  `ScenarioSetup.SetHighestObjectId`, which never lowers the mark and refuses a negative one). Left out it means the highest id on the
+  map, so older files need no upgrade. It is not in the state digest, like the caravans' high-water mark. An object id or a mark
+  above `GameState.MaxObjectId` (a thousand million) is refused, so a planted file cannot leave the scenario without ids to give.
+- **Older saves and replays**: a game gives its ids by the new rule from its first day, and ids are in the digest. A record of an
+  older build in which the newest object was removed (a pile taken, a monster beaten) before a month's monsters appeared replays
+  to other ids and is refused as other content, as after any rule change. Keeping the old rule for such records would need the
+  rule's version kept in the record and carried by a game played on from it; not taken for a fault that is the bug itself.
+- **What follows**: a cut and paste gives the pasted objects new ids; what named the cut ones dangles and the validator says so, as it
+  does for any object that is gone.
+- **Not taken**: a mark kept in the editor session only (lost on reload, so the fault comes back after save and open); never lowering
+  the mark on undo (undo would not restore the file); the old rule kept for games (the fog and event faults stay).
+- **Checked**: `EditorObjectIdTests` (a condition naming a removed town names nothing after the next placement; undo, redo and the same
+  edit again; an undone paste; save and reload; a game never gives a removed id again), `EditorFragmentTests`, the format samples and
+  `FormatShape.txt` at v49. Hero ids in the editor have the same fault (`GameState.NextHeroId`); it is in the plan's list.
+
+### ADR-523: Digest version 4: a pending decision is written whole (ADR-213, ADR-036, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 1 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md). No
+save, replay or map format change; a new record's `DigestVersion` is 4.
+
+- **Why**: the digest wrote a pending decision by its `ToString`. `LevelUpDecision` had none, so its offers came out as their list's
+  type name and two level-ups with different offers digested alike. `SphinxDecision` left out the right answer and `MapEventDecision`
+  the hint.
+- **Decision**: `GameStateDigest.FourthVersion` (now `CurrentVersion`) writes every field of a decision: a level-up's offers by id, a
+  sphinx's `Correct`, a map event's `Hint`. A record is checked with the version it was written with: versions 1–3 keep their text
+  exactly (`GameStateDigest.DecisionText` reproduces version 3's), so older saves and replays load and check as before.
+  `DecisionDigestTests` goes over every decision type by reflection and fails for a field that does not change the text or for a type
+  name in it, so a new decision cannot repeat the fault; `HeroExchangeDecision.Opened` stays out (ADR-407).
+- **Fragile by design**: version 3's text of a level-up names the runtime type of the offer list (`List<SkillId>` from
+  `SkillOffers.Generate`), pinned literally in a test; changing that list's type breaks the check of older records at a level-up.
+- **Not taken**: leaving old digests unchecked (every older save would lose its determinism check); fixing the text in place without a
+  version (every older record ending on a level-up would fail to load).
+- **Checked**: `DecisionDigestTests`; a record stopped at a level-up replays as version 4 and as its version-3 copy; the computer-game
+  pins unchanged (computers level up without a question, so their digests are the same in both versions).
+
+### ADR-524: A view's failure no longer stops the rules: `Execute` logs and settles, then throws it (ADR-036, ADR-446, 2026-12-12)
+**Status**: implemented (2026-12-12). Amends ADR-446 for the session's views. Phase 1 of the
+[fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+
+- **Why**: the session's outside bus (`GameSession.Events`) is fed by a subscriber of the rules' bus, so ADR-446 made a view's failure
+  one more failure of the rules' bus. That bus throws at the end of its outermost `Publish`, which runs inside a service, so a view's
+  bug stopped the rules half-way: a route after its first step, an ended turn before the next began, `Start` before the week roll. The
+  command was not logged and the game not settled, so a save replayed to another game. A view's `CommandRefusedException` was taken
+  for the rules' refusal of a command that had changed the game.
+- **Decision**: while a command runs (`Execute`) or the game starts (`Start`), what the outside bus's subscribers throw is kept
+  (`ViewFailures`) and never reaches the rules. The other views still hear every event and every queued event (ADR-446's bus,
+  unchanged), because the state has changed and they must stay in step with it. Once the command is logged, the game settled and
+  `CommandExecuted` published, `Execute` throws: one failure as itself with its stack, several as one `AggregateException` in order,
+  the bus's own shape, which the replay viewer and the LAN client already handle. A command a view gives from a handler leaves the
+  throw to the outermost. A refusal is only what the rules throw. A rules' own exception goes up as before, the command unlogged, and
+  the views' failures of that command are dropped so the bug keeps its type. Outside a command (a LAN client's updates) nothing changes.
+- **Callers**: the replay viewer still reloads on a view's `InvalidOperationException`; the LAN host lets it go up through `Poll`, not
+  blamed on the client, with a consistent, logged game.
+- **Not taken**: treating a failing view as a rules bug (the game diverges from its record); catching view failures in the bus itself
+  (the bus cannot tell views from rules); throwing only the first failure (the others would be hidden).
+- **Checked**: `FailingViewTests` (the command logged, the digest equal to the same command with no failing view, a save replays, the
+  failure reaches the caller, several come out as one aggregate, a real refusal changes and throws nothing, `Start` finishes);
+  `EventBusTests`, `NetLimitsTests` and `RefusalTests` unchanged.
+
+### ADR-526: Files a player did not write: a path from a file is followed only inside its folder, every format read strictly, a damaged file left out of its list (ADR-006, ADR-174, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 1 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md)
+(S2, S3, G9). No format change: every shipped map, template, sample and pinned file reads as before.
+
+- **Why**: maps, templates, campaigns and saves pass between players, and a LAN host writes the record its client saves. A campaign's
+  source and its map names went to `File` calls as they were: a UNC path makes Windows send the user's NTLMv2 hash to the named server,
+  `..` reads outside the folder. A row of `ranking.json` could name any file for deletion (four of four planted paths were deleted in
+  the test). One damaged file (a null where none is allowed, a map 999 or 0 wide, a hero off the map) threw
+  `NullReferenceException`, `ArgumentOutOfRangeException` or `JsonException` out of a whole screen: 32 kinds of failure on the first
+  run of the hostile set.
+- **Paths**: a name or path a file holds is followed only through `SafePath`: `IsFileName` (no separators, drive or stream colons,
+  wildcards, control characters, `.` and `..`, trailing dots and spaces, device names, over 255 characters), `Child(folder, name)`
+  and `In(path, folders)`. A campaign opens only from its two folders (`CampaignSerializer.LoadFrom`) and its maps only as plain
+  file names beside it (`MapPath`). A ranking row's record is followed only as `ranking/<file name>`; any other row is never read or
+  deleted.
+- **Strict reading**: every format is read with its nullable annotations and required constructor parameters respected
+  (`JsonDefaults.ReadOptions`), and a null inside a list is refused too (`NoNullElements`). A map's size, levels and hero positions
+  are checked before anything is built, its events are checked whole on load, and an object id or id mark above
+  `GameState.MaxObjectId` is refused. A damaged file is a `FormatException`, a newer map a `NotSupportedException`.
+- **One catch per file** at every folder scan and load (templates, saves, the new-game choices, replays, generation, campaigns):
+  the list leaves that file out and goes on.
+- **`HostileFileTests`** (G9): every sample under `tests/.../Data/*Samples` is mutated mechanically from its JSON tree (each property
+  left out or null, objects and arrays swapped, emptied or lengthened, numbers 0, -1, 9999 and the largest, strings empty, huge or a
+  number, the file empty or cut in half) and given to every public reader of its format; only the format's own refusals are allowed,
+  within 5 s and 256 MB a mutant. About 250 mutants a sample in a normal run, all of them with `EW_HOSTILE_FULL=1`. A test fails when
+  a format with a reader has no sample.
+- **Left lenient on purpose**: zone presets (a null list is an empty one, pinned by `ZonePresetTests`), the settings file, the
+  profile's records (a damaged one is the defaults) and the ranking (a null row is dropped). The hostile set runs over all four.
+- **Not confirmed**: older save, replay and template versions have no samples of their own (maps have one per version), so strict
+  reading is tested on them only by the records the tests write with few fields. A sample per older version would settle it.
+- **Not taken**: catching every exception at the screens (it hides real bugs); validating each format by hand (it drifts from the
+  types); refusing a campaign map name with a colon when a campaign is checked (the built-in campaign's map names have one; loading
+  from a file refuses it).
+- **Checked**: `SafePathTests`, `HostileFileTests`, `RankingFileTests`, `ContinueSaveTests`, `SaveSlotTextTests`, `EditorObjectIdTests`.
+
+### ADR-528: Phase 1 of the fourth code review: the bugs and security findings fixed, what was not a fault, what stays open (ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 1 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md); the
+plan's tables say what each finding was. The decisions with reasons of their own are ADR-522 (object ids), ADR-523 (digest version 4),
+ADR-524 (a view's failure), ADR-525 (the LAN host), ADR-526 (paths and hostile files) and ADR-527 (template limits). This entry holds
+the smaller choices. No golden game, generated map or work-count pin changed.
+
+- **Rules fixed as the plan said** (a failing test first for each): the Undead Transformer works on a copy of the army (B1); the
+  hero conditions look in garrisons too (B2); the cursor and the route's end mark decide from the player's memory (B3); the AI values
+  a town by a gatekeeper only when it sees the hero (B4); one `TownRules.NextWeekGrowth` for the three screens (B6); gold interest in
+  `long`; a tavern prospect is `Hero.Copy` joined to the game, so a map's own artifacts count on its card; the Fort window's shot text
+  from `FortDefences` and `SiegeRules`; a town's name, not its id, in the tavern's texts; the `BlindOnHit` sheet says melee blows.
+- **Older saves and replays**: each rule fix changes how a record replays where the fault had struck (troops the Transformer
+  destroyed, a game a garrisoned hero ended, a pickup met with a full backpack). Such a record is
+  refused as other content, as after any rule change; the pinned games met none of them.
+- **The chronicle (B5)**: the plan's fix (clear the slot's battle on `BattleEnded`) cannot work, because `HeroDefeated` comes after
+  `BattleEnded`. The chronicle credits only the hero the battle remembered as its loser.
+- **Mutations that said nothing now publish an event that existed**: a captured town's governor (`GovernorChanged`), a wrong sphinx
+  answer and a pickup from the next tile (`HeroMovementGained` with a negative amount), a returning caravan (`DwellingCreaturesGrew`).
+  The three paid decisions resolve before they pay (`EconomyService.CheckAfford` first), and a pickup is removed before
+  `ArtifactGained`, as [event-system.md](../../docs/technical/event-system.md) orders.
+- **Kept as it was**: `DemoScenario` draws its map from `System.Random` behind ADR-521's exception (saves and replays rebuild the
+  map from the seed).
+- **Not faults**: the AI's ranking of half-growth dwellings (640 rankings are the same by this week's number and by the average);
+  `BattleBlindingHit` (it says the blow landed; the Blind follows as `BattleSpellApplied`); `AsOneStep` keeping what was done when a
+  later edit is refused (a step is what got done, which scatter relies on; `AllOrNothing` is for an operation that must be whole).
+- **The editor's crash recovery**: an autosave offer stays until it is answered. `AutosaveFolder.BeginSession` keeps the dead session's
+  safe time while there is an offer; Restore (`OfferAnswered`), Discard (`MarkSafe`) and Later (Escape, nothing) are the answers, for
+  the map and the template alike. *(choice: Later can offer a later session's autosave after a proper close without a save; losing
+  the work was the worse fault.)*
+- **Typing kept in the Events panel (B8)**: `TypedFields` keeps what a field holds and has not applied across the panel's rebuilds,
+  by a key that names the field; a rebuild that does not make the field again drops it. The node text notes its typing as it changes,
+  since picking a node fills it without a rebuild.
+- **The Terrain tool's terrains are colour swatches** (28 px, the map's colour, the name as tooltip and beside them), so the object
+  browser keeps its rows at 1600 × 900 (`editor-first-use`).
+- **The crash at exit** was not a static reference: the logs show `GodotObject.Finalize()` freeing wrappers while the engine shuts
+  down (the .NET finalizer thread racing it). `EngineExit.FinalizeGarbage` runs the finalizers at the end of each app's `_ExitTree`
+  and holds further collections off. A finalizer frees its object on .NET's thread, and a physics server queues what another thread
+  asks of it until the main thread next gives it work; no frame follows a quit, so the helper then makes and frees one shape in each
+  physics server, which runs the queue (without it `game-hero-armies` reported 12 leaked shapes on every run). The crash was 2 starts
+  of 236, so a clean smoke suite is evidence, not proof.
+- **Smoke checks**: `expect:<words>` fails a scenario unless a visible text holds the words; `dump` prints text fields too
+  (`editor-events-typing`).
+- **The guard's hook** skips an edit inside an agent's worktree: its report reached the lead session, not the agent. An agent there
+  runs `sh tools/guard.sh` by hand. A failure's message is cut to the first errors and failed tests.
+- **Open, in the plan**: the path finder plans over the live map, so a route past a place that changed under the fog shows the change
+  (three cases of `FogInvarianceTests` are skipped for it); the map view's captions and monster figures read the live object when the
+  view is rebuilt; hero ids are reused in the editor as object ids were; S7 (the release script's downloads); the low network items
+  (ADR-525).

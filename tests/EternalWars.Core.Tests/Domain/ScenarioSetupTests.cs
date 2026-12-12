@@ -20,6 +20,7 @@ public class ScenarioSetupTests
         [nameof(ScenarioSetup.SetGrail)] = s => s.SetGrail(new MapPosition(2, 1)),
         [nameof(ScenarioSetup.SetMapEvents)] = s => s.SetMapEvents(new MapEventSet()),
         [nameof(ScenarioSetup.SetRules)] = s => s.SetRules(ScenarioRules.Default),
+        [nameof(ScenarioSetup.SetHighestObjectId)] = s => s.SetHighestObjectId(40),
     };
 
     public static TheoryData<string> Names => [.. Settings.Keys];

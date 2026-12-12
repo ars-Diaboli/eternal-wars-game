@@ -316,7 +316,8 @@ public static class ArmyArrangements
             return ArrangedArmies.Refused("A hero must keep at least one stack.");
         }
 
-        return new ArrangedArmies(theirs, own, []);
+        // A swap that changes nothing is refused, so it is not logged (ADR-525).
+        return own.SequenceEqual(theirs) ? ArrangedArmies.Refused("The two armies are the same.") : new ArrangedArmies(theirs, own, []);
     }
 
     private static ArrangedArmies Within(CreatureStack?[] own) => new(own, null, []);

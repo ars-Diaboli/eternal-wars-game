@@ -61,8 +61,11 @@ public sealed class MapEventNodeJson : IMapEventNodeText
     private static bool IsContentId(Type type) =>
         type.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(Domain.Common.IContentId<>));
 
-    /// <summary>Refuses a node with a value left out that may not be missing (a message without its text, an "if" without its condition), at any depth.</summary>
-    private static void Complete(object node, string where)
+    /// <summary>
+    /// Refuses a node with a value left out that may not be missing (a message without its text, an "if" without its condition), at any depth:
+    /// a map's whole event set is checked so too (ADR-526).
+    /// </summary>
+    internal static void Complete(object node, string where)
     {
         var type = node.GetType();
         if (type.Namespace != typeof(EventAction).Namespace && node is not Domain.Armies.CreatureStack)
@@ -71,7 +74,7 @@ public sealed class MapEventNodeJson : IMapEventNodeText
         }
 
         var nullability = new System.Reflection.NullabilityInfoContext();
-        foreach (var property in type.GetProperties().Where(p => p.GetIndexParameters().Length == 0 && p.CanRead && p.DeclaringType != typeof(object)))
+        foreach (var property in type.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance).Where(p => p.GetIndexParameters().Length == 0 && p.CanRead && p.DeclaringType != typeof(object)))
         {
             if (property.PropertyType.IsValueType)
             {

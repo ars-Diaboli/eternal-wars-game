@@ -81,7 +81,9 @@ public static class ExchangeTransferPreview
             case ArtifactTransfer.Backpack:
                 return from.Artifacts.Backpack.Count == 0 ? $"{from.Name} carries nothing." : RoomRefusal(to, from.Artifacts.Backpack.Count);
             case ArtifactTransfer.SwapWorn:
-                return !from.Artifacts.AllWorn.Any() && !to.Artifacts.AllWorn.Any() ? $"Neither {from.Name} nor {to.Name} wears an artifact." : null;
+                return !from.Artifacts.AllWorn.Any() && !to.Artifacts.AllWorn.Any() ? $"Neither {from.Name} nor {to.Name} wears an artifact."
+                    : from.Artifacts.AllWorn.SequenceEqual(to.Artifacts.AllWorn) ? $"{from.Name} and {to.Name} wear the same artifacts." // ADR-525
+                    : null;
             default:
                 return $"Unknown transfer {kind}.";
         }

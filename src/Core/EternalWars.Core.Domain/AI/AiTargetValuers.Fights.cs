@@ -67,17 +67,17 @@ internal static partial class AiTargetValuers
         /// <summary>
         /// Taking a town: worth <see cref="AiWeights.TownValue"/> (more an enemy's) and its dwellings, against its garrison behind the walls; a hero
         /// on the entrance defends it alone, behind its walls (ADR-106, ADR-112): that fight comes first, and is weighed with the town's worth; an
-        /// unseen one is not known.
+        /// unseen one is not known, and the town is valued by the garrison the AI knows of.
         /// </summary>
         private static AiTarget? Capture(TargetScan scan, Town town, MapPosition visit)
         {
             var (state, weights, owner) = (scan.State, scan.Weights, scan.Owner);
             var siege = SiegeRules.SpecOf(town);
             var worth = weights.TownValue + (town.Owner is null ? 0 : weights.EnemyTownValue) + (town.Dwellings.Count * weights.TownDwellingValue);
-            if (state.HeroAt(visit) is { } gatekeeper)
+            if (state.HeroAt(visit) is { } gatekeeper && state.CanSee(owner, gatekeeper))
             {
                 var keeper = scan.Ai.Seen(gatekeeper);
-                return state.AreEnemies(owner, gatekeeper.Owner) && state.CanSee(owner, gatekeeper) && scan.Plausible(scan.Ai.ArmyPower(keeper))
+                return state.AreEnemies(owner, gatekeeper.Owner) && scan.Plausible(scan.Ai.ArmyPower(keeper))
                     ? new AiTarget(visit, worth + weights.EnemyHeroValue + (weights.HeroArmyShare * scan.Ai.ArmyPower(keeper)), keeper, gatekeeper.Attack, gatekeeper.Defense,
                         scan.HeroFightLoss(scan.Ai.ArmyPower(keeper)), Siege: gatekeeper.Owner == town.Owner ? siege : null)
                     : null;

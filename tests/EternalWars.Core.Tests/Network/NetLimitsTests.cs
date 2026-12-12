@@ -161,6 +161,68 @@ public class NetLimitsTests
     }
 
     [Fact]
+    public void OverTcp_AHostFloodingAClient_IsCutOff_OnceTooManyMessagesWait()
+    {
+        var server = new TcpListener(IPAddress.Loopback, 0);
+        server.Start();
+        try
+        {
+            using var client = TcpConnection.Connect("127.0.0.1", ((IPEndPoint)server.LocalEndpoint).Port, TimeSpan.FromSeconds(5));
+            using var host = server.AcceptTcpClient();
+            var one = TcpConnection.Frame(new GamePaused(null));
+            var flood = new byte[one.Length * (NetLimits.MaxHostMessagesWaiting + 1)];
+            for (var at = 0; at < flood.Length; at += one.Length)
+            {
+                one.CopyTo(flood, at);
+            }
+
+            host.GetStream().Write(flood); // the client never polls
+
+            Until(() => client.IsClosed);
+            Assert.Contains($"More than {NetLimits.MaxHostMessagesWaiting} messages waiting", client.CloseReason);
+        }
+        finally
+        {
+            server.Stop();
+        }
+    }
+
+    [Fact]
+    public void OverTcp_MoreBytesWaitingToBeTakenThanTheCap_CloseTheLink()
+    {
+        var server = new TcpListener(IPAddress.Loopback, 0);
+        server.Start();
+        try
+        {
+            using var raw = new TcpClient("127.0.0.1", ((IPEndPoint)server.LocalEndpoint).Port) { NoDelay = true };
+            using var client = new TcpConnection(server.AcceptTcpClient(), maxBytesWaiting: 1000);
+            var line = TcpConnection.Frame(new ChatLine("", new string('x', 400)));
+
+            // Two fit; taken, they leave room for two more.
+            for (var round = 0; round < 2; round++)
+            {
+                raw.GetStream().Write(line);
+                raw.GetStream().Write(line);
+                var taken = 0;
+                Until(() => (taken += client.TryReceive(out _) ? 1 : 0) == 2);
+                Assert.False(client.IsClosed, client.CloseReason);
+            }
+
+            for (var i = 0; i < 3; i++)
+            {
+                raw.GetStream().Write(line);
+            }
+
+            Until(() => client.IsClosed);
+            Assert.Contains("More than 1000 bytes of messages waiting", client.CloseReason);
+        }
+        finally
+        {
+            server.Stop();
+        }
+    }
+
+    [Fact]
     public void OverTcp_AClientThatStopsReading_DoesNotHoldUpTheHostsSends_AndIsCutOff()
     {
         var server = new TcpListener(IPAddress.Loopback, 0);

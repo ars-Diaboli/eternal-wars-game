@@ -1,4 +1,5 @@
 using EternalWars.Core.Events;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Commands;
@@ -110,6 +111,40 @@ public class StewardshipTests
         session.MoveTo(A, town.VisitPosition);
         Assert.Null(town.Governor);
         Assert.False(session.Execute(new AppointGovernorCommand(Blue, town.Id, session.State.Heroes.First(h => h.Owner == Red).Id)).IsAccepted);
+    }
+
+    [Fact]
+    public void ACapturedTown_LosesItsGovernor_AndSaysSo()
+    {
+        var state = Create([.. Rows[..7], "...A......B.........", Rows[8], Rows[8]]);
+        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        state.GetHero(A).Skills.Set(BuiltInSkills.Stewardship, SkillLevel.Basic);
+        var session = Start(state);
+        session.MoveTo(A, town.VisitPosition);
+        session.MoveTo(A, new MapPosition(3, 9));
+        Assert.Equal(A, town.Governor);
+        session.EndTurn();
+        var changes = new List<GovernorChanged>();
+        session.Events.Subscribe<GovernorChanged>(changes.Add);
+
+        session.MoveTo(B, town.VisitPosition);
+
+        Assert.Equal(Red, town.Owner);
+        Assert.Null(town.Governor);
+        Assert.Equal(new GovernorChanged(town.Id, A, null), Assert.Single(changes));
+    }
+
+    [Fact]
+    public void AppointingTheTownsOwnGovernorAgain_IsRefused_AndNotLogged()
+    {
+        var (session, town) = Setup(SkillLevel.Basic);
+        session.MoveTo(A, town.VisitPosition);
+        Assert.Equal(A, town.Governor);
+        var logged = session.CommandLog.Count;
+
+        Assert.Contains("already", session.Execute(new AppointGovernorCommand(Blue, town.Id, A)).Error);
+        Assert.Contains("already", StewardshipRules.CheckAppoint(session.State, town, session.State.GetHero(A)));
+        Assert.Equal(logged, session.CommandLog.Count);
     }
 
     private static (GameSession Session, Town Town) Setup(SkillLevel stewardship)

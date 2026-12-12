@@ -54,6 +54,8 @@ public partial class Main : Node3D
     /// <summary>The empty state (ADR-259) is still to show: the editor started on a blank map and no other map was opened since.</summary>
     private bool _emptyState = LaunchArguments.MapPath is null;
 
+    public override void _ExitTree() => EngineExit.FinalizeGarbage();
+
     public override void _Ready()
     {
         UiTheme.Apply(compact: true); // the look (ADR-191) and the spacing (ADR-163) in the compact variant for a tool (ADR-250)

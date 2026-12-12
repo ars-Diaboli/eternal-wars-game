@@ -280,8 +280,8 @@ others, by cause:
 | The tavern is a window (ADR-508): the old click fell outside it | `game-info-screens` | script updated |
 | The editor's search field moved down | `editor-context-menus` | script updated |
 | An information window timed "held" by the wall clock: a slow recorded frame turned a click into a hold and closed it | `game-info-windows`, `game-hero-screen` (only with other scenarios running beside them) | `InfoWindow` counts frame time |
-| Godot crashed at exit (`csharp_lang->script_bindings.is_empty()`), passing when run again | `battle-hud-1280x720-100-bottom`, `battle-hud-2560x1440-200-bottom` | open: an engine crash at exit under load, two starts of 236 |
-| **The editor's object browser is three rows high** at 1600 × 900 with the Terrain tool on: its 21 terrain buttons fill the panel, so a newcomer never sees Towns | `editor-first-use` | **open, a real fault**: Phase 1 (the palette in a scroll of its own, or the options folded) |
+| Godot crashed at exit (`csharp_lang->script_bindings.is_empty()`), passing when run again | `battle-hud-1280x720-100-bottom`, `battle-hud-2560x1440-200-bottom` | Phase 1: .NET's finalizers run before the quit goes on (`EngineExit`) |
+| **The editor's object browser is three rows high** at 1600 × 900 with the Terrain tool on: its 21 terrain buttons fill the panel, so a newcomer never sees Towns | `editor-first-use` | Phase 1: the terrains are colour swatches |
 
 The last full run, on the final state: 236 scenarios, 230 passed; the three information-window scenarios among the six that failed
 pass since the fix (run again beside 24 others, eight at a time), which leaves `editor-first-use` and two `battle-hud-…` exit
@@ -373,15 +373,65 @@ two without (`perf-game.ps1 -Settings`), the mean of eight switches:
 - **No pipeline is compiled while a switch is drawn** (`--pipelines`: "draw 0" in every frame; 27 mesh and 10 surface pipelines in the
   background over the first three switches).
 
-### Phase 1: bugs and security (3–4 days; a failing test first for each)
-- [ ] B1 transformer, B2 garrison conditions, B3 cursor under fog, B4 unseen gatekeeper.
-- [ ] S1 turn-by-turn from a client, S2 file paths, S4 template counts, S5 peer text, S6 no-op commands.
-- [ ] S3 hostile files with G9's test set; the *reported* bugs (B5, B6, B8 and the smaller list) confirmed by a test each, then fixed.
-- [ ] B7 object ids and the `LevelUpDecision` digest: both change digests or ids, so an ADR and the golden set.
-- [ ] The failing-view path of `Execute` (rethrow after the log and the settle): an ADR, since it amends ADR-446.
+### Phase 1: bugs and security (done 2026-12-12, ADR-522 … ADR-528)
+- [x] B1 transformer, B2 garrison conditions, B3 cursor under fog, B4 unseen gatekeeper.
+- [x] S1 turn-by-turn from a client, S2 file paths, S4 template counts, S5 peer text, S6 no-op commands (ADR-525, ADR-526, ADR-527).
+- [x] S3 hostile files with G9's test set (`HostileFileTests`, ADR-526); the *reported* bugs (B5, B6, B8 and the smaller list)
+      confirmed by a test each, then fixed. Two were not faults ([below](#phase-1-what-the-tests-showed)).
+- [x] B7 object ids (ADR-522, map format v49) and the `LevelUpDecision` digest (ADR-523, digest version 4). No golden game, generated
+      map or work count changed.
+- [x] The failing-view path of `Execute` (ADR-524, amending ADR-446).
 - [x] The two owner questions into [open-questions.md](../../memory-bank/open-questions.md): CMB-14 and EVT-7.
-- [ ] From Phase 0's smoke run: the editor's object browser left three rows high by the Terrain tool's palette (`editor-first-use`);
-      the `battle-hud` scenarios' crash at exit (static C# references to a `StyleBoxEmpty` and a `ButtonGroup`).
+- [x] From Phase 0's smoke run: the editor's object browser (the Terrain tool's terrains are swatches); the `battle-hud` scenarios'
+      crash at exit (`EngineExit`).
+
+#### Phase 1: what the tests showed
+Every finding got a test that failed first, unless the test showed there was no fault. Where the plan's table was wrong:
+
+| Finding | What the test showed |
+|---|---|
+| B3, the fog | The cursor and the route's end mark are fixed. `FogInvarianceTests` makes seven changes out of a player's sight and asks the core everything the map shows; it found **two more leaks, open** (below) |
+| B5, the chronicle | The fix in the table cannot work: `HeroDefeated` comes after `BattleEnded`. The chronicle credits only the hero the battle remembered as its loser |
+| B7, object ids | The same fault in a game (a month's monster taking a removed object's id), so the mark is the state's, kept in the map file. A cut and paste now gives new ids |
+| The failing view | Worse than written: the rules stopped half-way (a route after its first step, an ended turn with no next turn, `Start` before the week roll) |
+| `LevelUpDecision` | Two more decisions digested short: a sphinx's right answer and a map event's hint. A test now goes over every decision type |
+| `DemoScenario`'s `System.Random` | Kept, as ADR-521's exception: saves and replays rebuild its map from the seed |
+| S6, no-op commands | Older builds sent and logged three of them (a deployment drop on the same cell, auto combat set to its mode, a town renamed to its name). A record written before digest version 4 passes over those refusals, so such saves still load (`OlderRecordTests`) |
+| The AI's half-growth ranking | **Not a fault**: 640 rankings are the same by this week's number and by the average. Nothing changed |
+| `BattleBlindingHit` before the blind | **Not a fault**: it says the blow landed and the Blind follows as `BattleSpellApplied`. Only its comment was reworded |
+| `AsOneStep` | **Not a fault**: a step is what got done (scatter relies on it), `AllOrNothing` is for an operation that must be whole, and no fix can be refused half-way. The comments say so |
+| The template editor's crash recovery | The fault was in the core (`AutosaveFolder.BeginSession` marked the session safe with an offer open), for the map too. An offer now stays until it is answered: Restore, Discard, or Later |
+| S2, paths | `ranking.json` deleted four of four planted files. One `SafePath` for every name a file holds |
+| S3, hostile files | 32 kinds of failure on the first run of the mutated samples; every format is now read strictly |
+| S4, templates | 200,000 mines on a 72 map did not finish in 90 s; milliseconds now, and every count and value has a ceiling |
+| The crash at exit | Not a static reference: .NET's finalizer thread freeing wrappers while the engine shuts down. The finalizers now run in `_ExitTree`, and what they leave queued in the physics servers is run (a forced collection alone left 12 leaked shapes in `game-hero-armies`). The crash was 2 starts of 236, so a clean suite is evidence, not proof |
+
+The checks on the finished phase: 4,549 tests (3 skipped, the fog's route cases); the guard; the whole smoke suite, 237 scenarios, of
+which one failed (`editor-context-menus` clicked the object search by its place, which the swatches moved; its script is updated) and
+none crashed or leaked at exit.
+
+**Open after Phase 1** (each with where it belongs):
+- **The path finder plans over the live map** (`RouteRules`: blocked cells, guarded tiles, entrances), so a route past a place that
+  changed under the fog shows the change, to a person and to the AI. Three cases of `FogInvarianceTests` are skipped for it. The fix
+  (the owner's memory under `RouteView.Owner`) changes the AI's routes, so its digests: with Phase 3's path work.
+- **The map view reads the live object for a caption and a monster's figure** when it is rebuilt (`MapObjectsView`), so a monster
+  beaten out of sight loses its figure. It needs the creature and the name in `KnownObject` (a save change): with the item above.
+- Hero ids are reused in the editor as object ids were (`GameState.NextHeroId`): a Defeat or Lose hero condition can name the next
+  hero placed.
+- Smaller, each seen once while fixing: `GrailService.Dig` zeroes movement with only `HoleDug`; `GameFlowService.Begin` tracks only
+  the heroes on the map; `ResourceSet`'s `+` adds in `int`; a new dwelling's first stock and the AI's `WeeklyGrowth` leave out the
+  artifact percent; the bans panel shows a raw town id; `ArtifactService.PutOn` can refuse after moving a swapped artifact;
+  `GameSaves.Sanitize` lets a device name through; three `NetLimitsTests` run on the real clock.
+- **Older saves** replay differently where a fixed fault had struck (the Transformer, a garrisoned hero ending a game, a full
+  backpack at a pickup, an id reused after the newest object was removed) and are refused as other content, as after any rule
+  change. Older save, replay and template versions have no samples of their own for the strict reading's tests.
+- From the invariant review: a hero that loses a battle and stays on the map keeps the chronicle's `Loser` mark until that slot's
+  next battle; a LAN host whose own view throws on a client's command does not count the command against the client's budget or
+  answer it; the cursor decides by `MapObjectKind` comparisons where a "pickup" entry in the kind table would serve it and
+  `MapObject.IsPickup`.
+- Network, low: eight idle links block joining; the listener accepts on every interface (players on an overlay network type the
+  address, so closing it is the owner's call).
+- S7 (the release script's downloads) was not in this phase: with the next release build.
 
 ### Phase 2: the frame (about 1 week; `perf-game.ps1` after each item)
 - [ ] R1 one mesh per shape; R3 and R4 particles; the looks cached per definition. Target: the atmosphere-off numbers back at
@@ -401,6 +451,8 @@ two without (`perf-game.ps1 -Settings`), the mean of eight switches:
 - [ ] The generator to its 5 s target: C1, C2, C3, the stage timings telling the order.
 - [ ] The AI: C4, C5 and the low items; the battle: C6, C7, C8. G6's allocation tests written first and failing.
 - [ ] The editor and setup: C9, C10, C11.
+- [ ] From Phase 1: routes planned over the owner's memory, with the map view's captions and figures from `KnownObject` (the three
+      skipped cases of `FogInvarianceTests` pass; the AI's digests change, so the pins are set again on purpose).
 
 ### Phase 4: the UI's allocations (about 1 week; smoke scenarios after each)
 - [ ] U1 one bevel material; U3 artifact tiles; U4 the town screen's double rebuilds; U5 one `NodeAdded` dispatcher; U7.

@@ -77,7 +77,7 @@ internal sealed class GenerateComposer(EditorParts parts)
             {
                 found.Add((file, TemplateSerializer.Load(file)));
             }
-            catch (Exception e) when (e is FormatException or NotSupportedException or IOException)
+            catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException)
             {
                 GD.PushWarning($"Skipping template {file}: {e.Message}");
             }

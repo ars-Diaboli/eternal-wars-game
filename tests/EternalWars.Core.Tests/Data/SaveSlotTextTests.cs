@@ -111,13 +111,15 @@ public sealed class SaveSlotTextTests : IDisposable
         var valid = BuiltInTemplates.All.First(t => TemplateValidator.IsValid(t));
         TemplateSerializer.Save(valid, Path.Combine(_templates, "b" + TemplateSerializer.FileExtension));
         File.WriteAllText(Path.Combine(_templates, "a" + TemplateSerializer.FileExtension), "{ not json");
+        File.WriteAllText(Path.Combine(_templates, "c" + TemplateSerializer.FileExtension), """{ "name": "No zones", "zones": null }"""); // ADR-526
         File.WriteAllText(Path.Combine(_templates, "other.txt"), "ignored");
 
         var found = TemplateFolder.LoadValid(_templates, warnings.Add);
 
         Assert.Equal([Path.Combine(_templates, "b" + TemplateSerializer.FileExtension)], found.Select(f => f.Path));
         Assert.Equal(valid.Name, found[0].Template.Name);
-        Assert.Single(warnings);
+        Assert.Equal(2, warnings.Count);
         Assert.StartsWith($"Skipping template {Path.Combine(_templates, "a" + TemplateSerializer.FileExtension)}: ", warnings[0]);
+        Assert.StartsWith($"Skipping template {Path.Combine(_templates, "c" + TemplateSerializer.FileExtension)}: ", warnings[1]);
     }
 }

@@ -10,6 +10,7 @@
 # checked; what and where on stderr.
 # One run at a time: an edit made while a run is going asks that run to go once more and returns at once.
 # It sees edits made with the Edit and Write tools; a file changed from a shell is checked by the next such edit or by running it by hand.
+# An edit inside a subagent's worktree (.claude/worktrees/) is not checked by the hook: run it by hand there.
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 
@@ -24,6 +25,9 @@ if [ ! -t 0 ]; then
                 if [ -f "$folder/EternalWars.sln" ]; then root=$(cd "$folder" && pwd); break; fi
                 folder=$(dirname "$folder")
             done
+            # A subagent's worktree: the hook's report would go to the session that started the agent, not to the agent, so the agent
+            # runs the guard by hand in its tree before it finishes.
+            case "$root" in */.claude/worktrees/*) exit 0 ;; esac
             ;;
         *) exit 0 ;;
     esac
@@ -91,7 +95,7 @@ check() {
 
         echo "guard: the build is broken" >&2
         if grep -qE 'error [A-Za-z]+[0-9]+' "$log"; then
-            grep -E 'error [A-Za-z]+[0-9]+' "$log" | sed 's/ \[[^]]*\]$//' | sort -u | head -n 30 >&2
+            grep -E 'error [A-Za-z]+[0-9]+' "$log" | sed 's/ \[[^]]*\]$//' | sort -u | head -n 12 >&2
         else
             tail -n 30 "$log" >&2
         fi
@@ -100,7 +104,7 @@ check() {
 
     if ! dotnet "$tests" -trait "Category=Guard" > "$log" 2>&1; then
         echo "guard: a project rule is broken (a test with the trait Category=Guard)" >&2
-        grep -vE '^\s*$|^xUnit\.net|^  Discover|^  Start|^  Finish' "$log" | head -n 60 >&2
+        grep -vE '^\s*$|^xUnit\.net|^  Discover|^  Start|^  Finish' "$log" | head -n 24 >&2
         return 2
     fi
 

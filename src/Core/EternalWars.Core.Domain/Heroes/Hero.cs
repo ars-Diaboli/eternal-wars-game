@@ -475,6 +475,52 @@ public sealed class Hero(
         return hero;
     }
 
+    /// <summary>
+    /// A copy of the hero as it stands, under <paramref name="id"/>: every field of it, in <paramref name="game"/> (whose artifact catalog and roster
+    /// its <see cref="Bonus"/> reads) without being one of its heroes. For a look that changes nothing, the tavern's card (ADR-500). A field added to
+    /// the hero is added here too (the tavern's test compares every property).
+    /// </summary>
+    internal Hero Copy(HeroId id, Game.GameState game)
+    {
+        var copy = new Hero(id, Name, Owner, Position, new Army(Army.Slots), Attack, Defense)
+        {
+            SpellPower = SpellPower,
+            Knowledge = Knowledge,
+            HasSpellBook = HasSpellBook,
+            WarcriesLearned = WarcriesLearned,
+            Morale = Morale,
+            Luck = Luck,
+            Definition = Definition,
+            IsPlaceholder = IsPlaceholder,
+            Biography = Biography,
+            Portrait = Portrait,
+            Class = Class,
+            PreferredCreature = PreferredCreature,
+            Specialty = Specialty,
+            Level = Level,
+            Formation = Formation,
+            WitchHutLevel = WitchHutLevel,
+            MaxMovementPoints = MaxMovementPoints,
+            MovementPoints = MovementPoints,
+            MovementBonusPercent = MovementBonusPercent,
+            MovementBonusFlat = MovementBonusFlat,
+            Experience = Experience,
+            JoinedGame = game,
+        };
+        copy._mana = _mana;
+        copy._baseScoutingRadius = _baseScoutingRadius;
+        foreach (var (spell, rank) in _spells)
+        {
+            copy._spells[spell] = rank;
+        }
+
+        copy.SetWarMachines(_warMachines);
+        copy.Skills.ReplaceWith(Skills.Levels);
+        copy.Artifacts.ReplaceWith([.. Artifacts.AllWorn.Select(w => w.Id)], Artifacts.Backpack, game.Artifacts);
+        copy._statuses.AddRange(_statuses);
+        return copy;
+    }
+
     /// <summary>The editor's spell book and spells for a map hero (ADR-120): replaces what it knows; without a book it knows nothing.</summary>
     internal void SetSpellBook(bool book, IEnumerable<Common.SpellId> spells)
     {

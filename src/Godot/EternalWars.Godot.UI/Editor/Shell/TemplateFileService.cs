@@ -32,6 +32,9 @@ public interface ITemplateFiles
     /// <summary>Nothing unsaved is left behind from before now: autosaves made until now are not offered any more.</summary>
     void MarkSafe();
 
+    /// <summary>The autosave offered at the start was restored: a proper close no longer keeps the offer.</summary>
+    void OfferAnswered();
+
     /// <summary>The editor closes properly.</summary>
     void EndSession();
 
@@ -165,8 +168,13 @@ public partial class TemplateFileService : Node
         _recoverable = null;
         WhenSafe(() => Ask("Restore the template?",
             $"The editor did not close properly last time. A template autosave from {_files.AutosaveTime(autosave):g} was found.",
-            new("Restore", () => Restore(autosave)),
-            new("Discard")));
+            new("Restore", () =>
+            {
+                _files.OfferAnswered();
+                Restore(autosave);
+            }),
+            new("Discard", MarkSafe),
+            new("Later"))); // the last answer is Escape's: it leaves the autosave to the next start
     }
 
     /// <summary>A new template (<see cref="TemplateEditorSession.Blank"/>), after the question over unsaved work.</summary>

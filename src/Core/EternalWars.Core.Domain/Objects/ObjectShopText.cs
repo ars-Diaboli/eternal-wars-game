@@ -79,7 +79,7 @@ public static class ObjectShopText
     public static string Rumour(string rumour) => $"Rumour has it: {rumour}";
 
     /// <summary>A hero the map tavern offers: its name, town and class.</summary>
-    public static string Offer(HeroDefinition offer) => $"Hire {offer.Name} ({offer.Town}, {offer.Class})";
+    public static string Offer(HeroDefinition offer) => $"Hire {offer.Name} ({BuiltInMapObjects.TownName(offer.Town)}, {offer.Class})";
 
     /// <summary>Above the hero's stacks at a garrison.</summary>
     public static string GarrisonArmy(Hero hero) => $"{hero.Name}'s army (a hero keeps one stack):";

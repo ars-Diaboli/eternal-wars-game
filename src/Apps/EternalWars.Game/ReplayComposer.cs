@@ -43,7 +43,8 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
             parts.Campaign = null; // the viewer only watches
             flow.BeginGame(player.Session, record.Map, resume: true);
         }
-        catch (Exception e) when (e is InvalidOperationException or FormatException or System.Text.Json.JsonException or IOException or KeyNotFoundException)
+        catch (Exception e) when (e is InvalidOperationException or FormatException or System.Text.Json.JsonException or NotSupportedException or IOException
+                                      or UnauthorizedAccessException or KeyNotFoundException)
         {
             var message = $"This cannot be watched: {e.Message}";
             if (screen is null)
