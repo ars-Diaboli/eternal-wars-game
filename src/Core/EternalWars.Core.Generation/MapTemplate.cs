@@ -326,7 +326,7 @@ public sealed record TemplateConnection
 public sealed record MapTemplate
 {
     /// <summary>Version of the <c>*.ewtemplate.json</c> format this model reads and writes; older files keep loading (bump on a format change).</summary>
-    public const int CurrentFormatVersion = 11;
+    public const int CurrentFormatVersion = 12;
 
     public int FormatVersion { get; init; } = CurrentFormatVersion;
 
@@ -384,6 +384,11 @@ public sealed record MapTemplate
     /// the other's. The generator makes each part the player's start zone and allows one hero a player.
     /// </summary>
     public bool Tournament { get; init; }
+
+    /// <summary>
+    /// How the maps are held to each fairness measure (format v12, ADR-550): enforced, advisory or off; an older file enforces all three.
+    /// </summary>
+    public TemplateFairness Fairness { get; init; } = new();
 
     public IReadOnlyList<TemplateZone> Zones { get; init; } = [];
 

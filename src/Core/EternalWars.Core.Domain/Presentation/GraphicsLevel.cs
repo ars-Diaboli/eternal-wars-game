@@ -17,17 +17,27 @@ namespace EternalWars.Core.Domain.Presentation;
 /// <param name="SoftShadows">Whether shadow edges are filtered soft.</param>
 /// <param name="ShadowDistance">How far from the camera the map's sun casts shadows, in metres (a tile a metre).</param>
 /// <param name="RenderScale">The 3D scenes' resolution as a share of the window's (the UI stays sharp).</param>
+/// <param name="ModelTextures">
+/// The texture set the map's scenery and object models are drawn from (<see cref="ModelTextureSets"/>, ADR-552): their pictures' largest
+/// side in pixels. Read when a map is loaded.
+/// </param>
 public sealed record GraphicsLevel(
     bool Occlusion, bool Bloom, bool VolumetricMist, float Fireflies, bool Nebula, int ShadowAtlas, int ShadowSplits, bool SoftShadows,
-    float ShadowDistance, float RenderScale)
+    float ShadowDistance, float RenderScale, int ModelTextures)
 {
-    /// <summary>The whole look (the renderer's own shadow settings, the full resolution).</summary>
+    /// <summary>The whole look (the renderer's own shadow settings, the full resolution, the models' full textures).</summary>
     public static GraphicsLevel High { get; } = new(
         Occlusion: true, Bloom: true, VolumetricMist: true, Fireflies: 1f, Nebula: true, ShadowAtlas: 4096, ShadowSplits: 4, SoftShadows: true,
-        ShadowDistance: 100f, RenderScale: 1f);
+        ShadowDistance: 100f, RenderScale: 1f, ModelTextures: ModelTextureSets.Full);
 
-    /// <summary>No ambient occlusion (about a quarter of the map's frame), the mist as height fog, half the fireflies.</summary>
-    public static GraphicsLevel Medium { get; } = High with { Occlusion = false, VolumetricMist = false, Fireflies = 0.5f };
+    /// <summary>
+    /// No ambient occlusion (about a quarter of the map's frame), the mist as height fog, half the fireflies, and the models' light textures
+    /// (a sixteenth of the full set's video memory and reading).
+    /// </summary>
+    public static GraphicsLevel Medium { get; } = High with
+    {
+        Occlusion = false, VolumetricMist = false, Fireflies = 0.5f, ModelTextures = ModelTextureSets.Light,
+    };
 
     /// <summary>Also no bloom, fireflies or nebula, smaller hard shadows nearer the camera, and the 3D drawn at three quarters of the window.</summary>
     public static GraphicsLevel Low { get; } = Medium with

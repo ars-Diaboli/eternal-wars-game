@@ -21,6 +21,8 @@
 | [475](#adr-475-balancing-the-adventure-ai-over-several-maps-dear-wins-over-enemy-heroes-sorties-a-guard-at-home-hiring-when-beaten-adr-059-adr-184-adr-189-adr-232-2026-12-04) | Balancing the adventure AI over several maps: dear wins over enemy heroes, sorties, a guard at home, hiring when beaten (ADR-059, ADR-184, ADR-189, ADR-232, 2026-12-04) | implemented |
 | [495](#adr-495-automated-ai-vs-ai-balance-sim-balance-plays-every-faction-pairing-from-both-seats-and-reports-win-rates-with-95--intervals-owner-adr-475-adr-036-2026-12-05) | Automated AI-vs-AI balance: sim balance plays every faction pairing from both seats and reports win rates with 95 % intervals (owner, ADR-475, ADR-036, 2026-12-05) | implemented |
 | [538](#adr-538-the-adventure-ais-and-the-path-finders-hot-paths-a-search-asks-a-tiles-rule-once-no-caravan-search-for-a-fetch-the-rules-refuse-adr-521-2026-12-12) | The adventure AI's and the path finder's hot paths: a search asks a tile's rule once, no caravan search for a fetch the rules refuse (ADR-521, 2026-12-12) | implemented |
+| [548](#adr-548-the-battle-ais-creature-heal-weighed-like-a-damage-spell-the-hit-points-it-surely-gives-back-against-the-casters-own-blow-or-shot-cmb-14-adr-120-adr-188-adr-517-2026-12-12) | The battle AI's creature heal weighed like a damage spell: the hit points it surely gives back against the caster's own blow or shot (CMB-14, ADR-120, ADR-188, ADR-517, 2026-12-12) | implemented |
+| [549](#adr-549-the-adventure-ais-targets-and-the-guards-it-weighs-come-from-its-players-memory-owner-ai-1-adr-125-adr-541-adr-542-2026-12-12) | The adventure AI's targets and the guards it weighs come from its player's memory (owner, AI-1, ADR-125, ADR-541, ADR-542, 2026-12-12) | implemented |
 
 
 ### ADR-059: The adventure AI
@@ -476,3 +478,72 @@ makes this easy".
   searches (ffa-8 570 to 255, duel 159 to 61 and pinned again, ffa-4 561 to 487). Allocations 7–9 % lower a game; path time a third
   lower on ffa-8 and ffa-4 (medians 5.0 to 3.4 s and 6.5 to 4.6 s, on a loaded machine). Seven of the eight allocation tests failed
   on the code before (a reverse cost map 209,248 B, a cost map 29,104 B, `Danger` 17,600 B).
+
+### ADR-548: The battle AI's creature heal weighed like a damage spell: the hit points it surely gives back against the caster's own blow or shot (CMB-14, ADR-120, ADR-188, ADR-517, 2026-12-12)
+**Status**: implemented (2026-12-12). The owner's answer to CMB-14 ("use the proposals"); found by the fourth code review.
+
+- **Why**: a creature caster casts a buff only when it has nothing to hit (ADR-120). Regrowth is the Druids' only spell (ADR-517) and
+  a buff, and a shooter with shots always has something to hit, so computer Druids almost never cast it. `sim battle` had no cast
+  count; with one, five Druid fights of 300 battles each gave 5–6 Regrowth casts (0.02 a battle; the Druid Elders, two casts, 0.14).
+- **Decision**: a heal (a buff that gives health back: Regrowth's regrowth, `BattleAi.IsHeal`) is weighed like a damage spell: the
+  Fight Value of the hit points it surely gives back (`BattleAi.HealWorth`), against the caster's own best blow or shot now
+  (`OwnBest`); with nothing to hit it is worth at least what any buff is. The hit points it surely gives back are the wound the
+  stack's top creature carries now, up to one round's regrowth at the caster's power (count / 2): regrowth heals only the top
+  creature, at the start of each round. Every other buff keeps "only when idle". The creature cast moved to `BattleAi.CreatureCasts.cs`.
+  `sim battle` prints each creature spell's casts (in all and per battle).
+- **Not taken** (both measured with `sim battle`, the same seven fights): every round's regrowth up to what the stack has lost (a
+  hit stack is wounded again) cast every Druid's Regrowth at once (1.0 a battle) and lost fights (the Druid side's wins over six fights
+  341.4 to 328.1 points; against archers and griffins 55.7 % to 37.3 %); the wound now plus half a creature's health each later round
+  (338.3); changing how a hero values Regrowth (its lasting share is ADR-188's, played out on a copy of the battle).
+- **Checked**: `sim battle`, 300 battles each, before → after (the Druid side's win rate; Regrowth casts a battle):
+  `druid:10,unicorn:4` vs `monk:10,lancer:5` 60 % → 61.3 % (0.02 → 0.5); the same with the sides changed 54.7 % → 56.7 % (0.02 →
+  0.51); `druid:10,treant:2` vs `monk:9,paladin:2` 68.3 % → 72 % (0.02 → 0.47); `druid:12,blade-dancer:20` vs `archer:25,griffin:12`
+  55.7 % → 55 % (0.02 → 0.94); `druid-elder:8,unicorn:4` vs `monk:12,lancer:5` 38.7 % → 39.3 % (0.14 → 0.66; Entangle 0.2 → 0.15);
+  the first with `--spells` 64 % → 66.7 % (0.05 → 0.49); `druid:20` vs `archer:100` 0 % both, archers lost 21.16 → 20.76 (0 → 0.23).
+  Over the six fights with a contest 341.4 → 351.0 points. `CreatureSpellChoiceTests`: Druids with shots cast Regrowth on a Unicorn
+  with 40 health off its top creature rather than shoot ten Footmen; they shoot when no one is hurt or the wound (4) is worth less
+  than the shot; `HealWorth` is the wound up to one round's regrowth, nothing for the other side.
+
+### ADR-549: The adventure AI's targets and the guards it weighs come from its player's memory (owner, AI-1, ADR-125, ADR-541, ADR-542, 2026-12-12)
+**Status**: implemented (2026-12-12). Answers AI-1 ("use the proposals").
+
+- **Why**: since ADR-542 the AI plans its routes over what its player remembers. Its target lists still read the live map: every live
+  object of a valued kind on explored ground (`TargetValuer.ListTargets`), and the monsters around a target from `GameState.GuardsOf`
+  at their live counts (`AiContext.GuardsToBeat`, `SeenMonster`). So it could choose a target it never saw (a pile or a monster that
+  appeared on explored ground out of sight), and value a guard it had not seen change (beaten or weakened by another player out of
+  sight), or one standing on ground it never explored.
+- **Decision**: a fair AI reads what a player could. A candidate is a live object of a valued kind on explored ground that the hero's
+  owner remembers (`ObjectMemory.Recollection.Remembers`): one never seen is no target, nor one seen gone. The monsters around a
+  target are the ones remembered on its eight neighbours (`Recollection.CellAt`), lowest id first. A monster in sight counts as it is;
+  one out of sight counts with the count and guard mode it was last noticed with. The memory keeps these a monster
+  (`MonsterSighting`, `Recollection.SightingOf`), set whenever the object is noticed. A monster's count changes only in a battle,
+  which re-reads it for whoever sees it, so the sighting is the count as last seen. No view reads it: players are shown a count's word
+  (ADR-125), and the AI still reckons the count through Scouting (`Seen`). So a monster beaten or weakened unseen still guards at its
+  old strength until its place is seen, and one that appeared unseen or stands on unexplored ground guards nothing. A monster that is
+  itself a target is valued at its remembered count too. "No enemy town known" (the main hero's hunting bonus) reads the flag
+  remembered on an explored town. In sight the memory is the live map, so the lists there are the live map's. Like the rest of the
+  memory, sightings are derived and are in no save and no digest.
+- **Not taken**:
+  - Reading monsters on unexplored cells from the live map to keep every game without the refog exactly as before. That keeps the
+    leak ADR-542 removed from routes (a monster on unexplored ground no longer guards explored tiles in a plan). It is the only cause
+    of the fog-off differences below: with it, those games matched again (checked).
+  - Flags from the memory: a player knows what it holds and what it lost. For the rest, a target's worth hardly depends on whose it
+    is (only a neutral town an enemy took unseen would be worth `EnemyTownValue` less).
+  - Remembered objects gone from the map as targets: a target's worth reads what it holds (a pile's amount, a bank's reward), which
+    the memory does not keep, so such an object is left out of the list.
+  - A site's own guard (a mine's, a dwelling's, a bank's), which is read as it is, as part of what the object holds.
+  - Raising `ExploreValue`: games did not grow longer (below). A trial at 1,200 (900 now) shortened duels by about nine days under
+    both fogs: a weight change for every game, its own change with `sim balance`.
+- **Checked**:
+  - `AiMemoryTests` (5): an object never seen is no target until seen; a guard that appeared unseen guards nothing; a guard beaten
+    unseen in another player's battle (fought through commands) is valued as remembered until its place is seen again; in sight (with and without the refog) the AI's
+    guards are the live map's and every valued object is remembered. The first two failed on the code before. Out of sight
+    with no sighting (a memory filled from a host's description) a monster counts as 1, Classic: nothing live is read.
+  - The two pinned games keep their digests (no fog). Only their counts moved, and they were pinned again: battle estimates (duel
+    944/107 to 867/102, ffa-4 810/83 to 754/80) and duel tiles expanded (220,162 to 223,146).
+  - Without the refog, 4 of 56 sim games played differently (duel seed 101: runs 2, 7 and 19; ffa-4 seed 1: run 2), each from a
+    monster on unexplored ground.
+  - `HotPathAllocationTests` unchanged: a tile no remembered monster guards allocates nothing. Allocation in the ffa-4 refog game is
+    5 % lower a turn (3,836 to 3,652 KB). Turn time is the same within the loaded machine's noise.
+  - Under the refog, over 48 duels of 120 days, 47 finished against 46, a mean of 65.6 days against 63.7. Of 8 ffa-4 games, 1
+    finished against 0.

@@ -138,19 +138,27 @@ public static class HeroIcons
         return flow;
     }
 
-    /// <summary>The icon of the war machine <paramref name="kind"/>, or null if it has none yet (the cannon, the glaivethrower).</summary>
-    public static Texture2D? Machine(WarMachineKind kind, int size = SkillSize) => Machine(kind, size, IconLibrary.Icons);
+    /// <summary>
+    /// The icon of the war machine <paramref name="kind"/> in colour, whatever the icons' look (ADR-553: a machine is shown coloured wherever it
+    /// appears), or null if it has none yet (the cannon, the glaivethrower).
+    /// </summary>
+    public static Texture2D? Machine(WarMachineKind kind, int size = SkillSize) => Machine(kind, size, IconStyle.Coloured);
 
     public static Texture2D? Machine(WarMachineKind kind, int size, IconStyle style) => Load(IconLibrary.Path(MachineFile(kind), style), size);
 
     /// <summary>
-    /// The icon of the machine <paramref name="hero"/> has, or would buy, in <paramref name="slot"/> (its town's offensive machine); in
-    /// <paramref name="style"/> when given (the hero screen's coloured machines, ADR-461), else in the icons' look.
+    /// The icon of the machine <paramref name="hero"/> has, or would buy, in <paramref name="slot"/> (its town's offensive machine), in colour
+    /// (ADR-553) unless <paramref name="style"/> says otherwise.
     /// </summary>
-    public static Texture2D? Machine(GameState state, Hero hero, WarMachineSlot slot, int size = SkillSize, IconStyle? style = null)
-    {
-        return Machine(WarMachines.KindOf(slot, ProgressionService.TownOf(state, hero)), size, style ?? IconLibrary.Icons);
-    }
+    public static Texture2D? Machine(GameState state, Hero hero, WarMachineSlot slot, int size = SkillSize, IconStyle style = IconStyle.Coloured) =>
+        Machine(WarMachines.KindOf(slot, ProgressionService.TownOf(state, hero)), size, style);
+
+    /// <summary>
+    /// The silver (aluminium) picture of <paramref name="slot"/>'s machine, which only draws the slot while <paramref name="hero"/> has no machine
+    /// there (ADR-553); null if it has none yet.
+    /// </summary>
+    public static Texture2D? EmptyMachineSlot(GameState state, Hero hero, WarMachineSlot slot, int size = SkillSize) =>
+        Machine(state, hero, slot, size, IconStyle.Aluminium);
 
     /// <summary>
     /// The icon of <paramref name="stat"/> in <paramref name="style"/> when given, else in the icons' look; null if its file is missing.

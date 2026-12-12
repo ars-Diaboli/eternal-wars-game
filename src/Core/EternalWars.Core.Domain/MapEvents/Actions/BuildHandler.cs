@@ -4,7 +4,9 @@ using EternalWars.Core.Domain.Towns;
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
 /// <summary>
-/// Builds a town building, or a line's dwelling, up to its level (EVT-4 a): no cost, no day's build, and every requirement built first.
+/// Builds a town building, or a line's dwelling, up to its level (EVT-4 a): no cost, no day's build, and every requirement built first. A
+/// dwelling of a line the 7-of-9 rule (ADR-030) has closed is skipped, so a town never holds more than seven lines; a second Capitol of the
+/// owner is built (ADR-547).
 /// </summary>
 internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
 {
@@ -29,6 +31,11 @@ internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
         var catalog = TownRules.Buildings(state, town);
         if (TownRules.LineOf(state, town, building) is { } line && line.Id == building)
         {
+            if (!MayRaise(state, town, line))
+            {
+                return;
+            }
+
             var dwelling = BuiltInBuildings.Dwelling(line.Tier);
             var top = Math.Min(level, line.UpgradesTo is null ? 1 : catalog.MaxLevel(dwelling));
             for (var l = town.DwellingLevel(line.Id) + 1; l <= top; l++)
@@ -42,8 +49,9 @@ internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
 
         if (BuiltInBuildings.DwellingTier(building) is { } tier)
         {
-            // A requirement on a tier ("dwelling-3"): the town's first line of that tier.
-            if (TownRules.Lines(state, town).Where(l => l.Tier == tier).OrderBy(l => l.Id).FirstOrDefault() is { } first)
+            // A requirement on a tier ("dwelling-3"): the town's best built line of that tier, else its first line the 7-of-9 rule leaves open.
+            if (TownRules.Lines(state, town).Where(l => l.Tier == tier && MayRaise(state, town, l))
+                    .OrderByDescending(l => town.DwellingLevel(l.Id)).ThenBy(l => l.Id).FirstOrDefault() is { } first)
             {
                 Build(context, town, first.Id.Value, level, depth + 1);
             }
@@ -62,6 +70,10 @@ internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
             construction.Raise(town, building, l);
         }
     }
+
+    /// <summary>Whether the line's dwelling stands or the 7-of-9 rule (ADR-030) leaves room for it (ADR-547).</summary>
+    private static bool MayRaise(GameState state, Town town, Creatures.CreatureDefinition line) =>
+        town.DwellingLevel(line.Id) > 0 || TownRules.CheckDwellingChoice(state, town, line.Id, 1) is null;
 
     private static void BuildRequirements(MapEventActionContext context, Town town, BuildingLevel level, int depth)
     {

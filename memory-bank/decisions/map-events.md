@@ -16,6 +16,7 @@
 | [131](#adr-131-map-events-campaign-variables-and-the-score-check-map-format-v34-adr-101-adr-115-evt-1-f-flow-1-2026-11-05) | Map events: campaign variables and the score check, map format v34 (ADR-101, ADR-115, EVT-1 f, FLOW-1, 2026-11-05) | implemented |
 | [132](#adr-132-map-events-the-camera-on-a-turn-start-message-adr-115-evt-2-f-2026-11-05) | Map events: the camera on a turn-start message (ADR-115, EVT-2 f, 2026-11-05) | implemented |
 | [242](#adr-242-map-events-for-stories-dialogues-the-end-of-the-game-captured-and-battle-events-map-format-v42-adr-115-adr-241-2026-11-19) | Map events for stories: dialogues, the end of the game, captured and battle events, map format v42 (ADR-115, ADR-241, 2026-11-19) | implemented |
+| [547](#adr-547-a-map-events-build-and-the-towns-building-rules-a-dwelling-of-a-closed-line-is-skipped-a-second-capitol-is-built-the-validator-warns-evt-7-adr-030-adr-070-adr-124-2026-12-12) | A map event's Build and the town's building rules: a dwelling of a closed line is skipped, a second Capitol is built, the validator warns (EVT-7, ADR-030, ADR-070, ADR-124, 2026-12-12) | implemented |
 
 
 ### ADR-096: Pandora's Box and map events (HotA-like extended events) (2026-10-29)
@@ -305,3 +306,24 @@ the owner changes them.
   fights cannot run itself.
 - **Ranking** (ADR-131): a dialogue and a lost end give nothing; a won end only people can reach favours people.
 - *(choice)* No separate "game start" trigger: a player event with "day 1" and "disable this event" does it.
+
+### ADR-547: A map event's Build and the town's building rules: a dwelling of a closed line is skipped, a second Capitol is built, the validator warns (EVT-7, ADR-030, ADR-070, ADR-124, 2026-12-12)
+**Status**: implemented (2026-12-12). The owner's answer to EVT-7 ("use the proposal"); found by the fourth code review.
+
+- **Why**: the Build action (EVT-4 a, ADR-124) raised a building or a line's dwelling with every requirement, free and outside the
+  day's build, and checked neither the 7-of-9 rule (ADR-030: at most seven of the nine dwellings, never so many that a tier could no
+  longer get one) nor the one-Capitol rule (ADR-070). An event could give a town all nine lines, which no screen, AI or town view
+  expects.
+- **Decision**: a Build of a line's dwelling that the 7-of-9 rule has closed in that town is skipped: nothing is raised and nothing
+  published, and the event goes on with its next action. A dwelling already standing is upgraded as before. A requirement on a tier
+  (`dwelling-3`) is met by the town's best built line of that tier, else its first line (by id) the rule leaves open. A second Capitol
+  of the owner is built: the map's author may give one (`TownRules.CheckCapitol` is not asked; the Capitol's six dwellings, ADR-291,
+  are not a listed requirement and stay unchecked too). The editor's validator warns about a Build that will be skipped as far as the
+  scenario tells (`MapEventChecks`, "Event problems"): in each town the event names, by the dwellings the town starts with and those the
+  event's earlier Builds raise, a Build under a condition counting as raised; a dwelling a building's requirement raises is not seen.
+  `TownRules.CheckDwellingChoice` takes the other lines' levels for that "what if", as `CheckCapitolDwellings` does.
+- **Not taken**: refusing the event or the map (the author's Build may be one of several the town's state decides); skipping a second
+  Capitol (the proposal: a map's author may want one, and a captured second Capitol still drops, ADR-070).
+- **Checked**: `MapEventBuildTests` (nine Builds give seven lines, the Griffin and the Paladin skipped with no `DwellingBuilt`; a
+  second Capitol built in two towns of one owner; the warning by the town's dwellings and the event's earlier Builds, none without
+  them).

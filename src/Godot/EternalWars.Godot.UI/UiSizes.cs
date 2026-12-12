@@ -80,6 +80,23 @@ public static class UiSizes
     /// <summary>The chat beside a LAN lobby (the host's new-game screen, a saved game's lobby).</summary>
     public static readonly Vector2 LobbyChatSize = new(300, 320);
 
+    // The adventure map's lists.
+
+    /// <summary>
+    /// The picture's height in an entry of the adventure map's town and hero lists (ADR-553): the town's view and the hero's portrait stand as
+    /// tall, the entries as tall as each other.
+    /// </summary>
+    public const int ListPictureHeight = 60;
+
+    /// <summary>A list entry's picture's margin inside the entry's rim, on each side.</summary>
+    public const int ListPictureInset = 2;
+
+    /// <summary>A town or hero list entry's height: its picture and the margin above and below.</summary>
+    public const int ListEntryHeight = ListPictureHeight + (2 * ListPictureInset);
+
+    /// <summary>A difficulty's chess piece on the new-game screen's difficulty row, the victory screen and the leaderboard (ADR-225).</summary>
+    public const int DifficultyPiece = 48;
+
     // The town and hero screens.
 
     /// <summary>A labelled row on the town screen: the governor, a caravan's dwelling or provider.</summary>

@@ -607,7 +607,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       the fog's reach, a graphics level (High, Medium, Low), the autosave a snapshot written on a task, the digest written into its
       hash, the editor's stroke redoing what it touches (1.5 → 32–42 fps), `tools/probes.ps1` and its timer
 - [ ] Left by Phase 2: a slow run in about five that holds frames at 19–24 ms (unexplained, the graphics driver suspected);
-      the editor's painting at 60 fps and the first read of large scenery models in a switch (CONT-8); the start's
+      the editor's painting at 60 fps (fewer triangles: ADR-552 showed textures are not its cost); the start's
       margin (the ground in pieces, the HUD's screens, icon scaling); terrain arrays compressed through the import; the water's
       surface in pieces; the editor's large undo, road tool and check stall; the probes' timer registered
 - [x] Phase 3, the core's hot paths (ADR-537 … ADR-542): `sim generate ffa-8 --size 256` in 2.4–3.6 s (5–9 s) with every map
@@ -617,13 +617,34 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       with "Generating the map…" and Cancel, the validator only in the Problems panel; a player's memory of an object carries
       its look (`ObjectLook`); routes planned over what the owner remembers, the walk meeting the real map (`RouteMap`), the
       one rule change: the AI no longer plans through the fog
-- [ ] Left by Phase 3: a generated map with fairness problems kept or not (MAP-39); the AI's targets from its memory, and its
-      slower play under refog (AI-1); a LAN client's bare gates and quest sites in a route; the generator without cancellation
+- [ ] Left by Phase 3: a LAN client's bare gates and quest sites in a route; the generator without cancellation
       or progress; battle estimates still about 45 % of a computer turn; the save's write on the main thread; the template
       seeds tab's kept maps
 - [ ] Phase 4, the UI's allocations: one bevel material, artifact tiles, the town screen's rebuilds; the wider source scans
 - [ ] Phase 5, structure: `TownScreenPanel`, `PlaceholderLooks`, `BattleAi` and `BattleGrid` by responsibility (both are under
       the size line since Phase 3); warnings as errors everywhere
+
+## The owner's answers and notes of 2026-12-12
+- [x] EVT-7 and CMB-14: a map event's Build skips a dwelling the 7-of-9 rule has closed, may give a second Capitol, and the
+      validator warns about a Build it will skip (ADR-547); the battle AI weighs a creature's heal like a damage spell, so computer
+      Druids cast Regrowth (0.02 → 0.5 a battle) on a wounded stack worth more than their shot, `sim battle` counting the
+      creatures' casts (ADR-548)
+- [x] AI-1 (ADR-549): the adventure AI's targets and the guards it weighs from its player's memory (an object never seen is no
+      target, a guard out of sight counts as last seen); refog games as long as before
+- [x] MAP-39 (ADR-550, ADR-551): fairness rules in the template (each measure enforced, advisory or off; template format v12; the
+      template inspector's rows; advisory notes on the new-game screen, the Generate tab, the preview and the Seeds tab; Eight
+      kingdoms' treasure advisory) and small gaps repaired before an attempt is thrown away (treasure amounts, mine swaps, guard
+      counts; generator v27): over the plan's 190 maps 1.71 attempts a map before, 1.33 after (Six Banners 3.75 to 1.55 a seed)
+- [x] CONT-8, the models' weight (ADR-552): `tools/model-textures.py` makes each textured model's light copy (`256/`, pictures at
+      most 256 px; the full set at most 1024); the graphics level's Medium and Low draw it, High the full set; the editor's Model
+      textures preference; the scenery's textures 117–125 → 8–15 MB of video memory
+- [x] The owner's UI notes (ADR-553): a shot's damage share beside the shoot cursor (`ShotFactor`), the town list's green check
+      mark for a town that built today, hero portraits as tall as the town pictures, war machines in colour (silver only for an
+      empty slot)
+- [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to
+      about 1,200 with `sim balance` (a trial shortened duels by about nine days under both fogs); a mirrored template's treasure
+      and guard gaps not repaired, Three Crowns' mine gaps rarely repairable; the shoot-weak cursor still switching at a 4/8
+      penalty and blind to Darkness (the fraction shows it); RMG-23 (resource piles at a mine's entrance) to answer
 
 ## Decided, to build
 - [ ] A map garrison that changes hands reveals the ground around it to its new owner (ADR-520, MAP-38): the reveal, a fog test, the

@@ -111,7 +111,7 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` t
   the scripts expect.
 
 ## Editor timing
-`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Sound]`
+`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-ModelTextures 1024|256] [-Sound]`
 times the map editor on a large map (ADR-278): it generates a 256 × 256 two-level map from `ffa-8` into `.perf/` (once; `-Dense` a
 192 × 192 one with every zone's obstacles dense, about 20000 scenery pieces, ADR-425; `sim generate --obstacles`; named by the generator
 version, so a new generator makes a new map; one saved with problems is timed with a warning), then runs the editor in a real window with
@@ -129,7 +129,19 @@ over what the benchmark map costs today; lower it when a change makes the frame 
 The report also has what drawing the idle frames and the stroke's frames took on the GPU and on the CPU (`idle render`, `paint render`,
 ADR-533: a GPU time near the frame time says the picture holds the frame up, not the stroke's work), the frames after the first that built
 the level not shown and the dearest of them (`built later`), and two switches of the level shown, to the other level and back
-(`level switch`), so building that level later is seen not to slow the switch.
+(`level switch`), so building that level later is seen not to slow the switch. `-ModelTextures 256` times the editor with the models'
+light texture set (its preference written into the run's folder, ADR-552).
+
+## Model texture sets
+`python tools/model-textures.py [--check]` (Python 3.10+ with Pillow) makes the scenery's and the objects' two texture sets (ADR-552):
+the full set is each model where it is, its pictures scaled down in place to at most 1024 px a side; the light set is a copy of each model
+with a picture over 256 px in its folder's `256/` (`models/scenery/256/scenery_rock_huge_deep.glb`), the same bytes when its pictures lie
+beside it (git and its large-file store keep one copy), its pictures written at most 256 px into `256/textures/`; a model with pictures
+inside the file is written again with them scaled. Normal maps are scaled as vectors and made unit length again, colour with alpha
+premultiplied, and a picture a material cuts out by alpha keeps its share of texels over the cut-off. A new light file gets its full
+file's `.import` settings; a light file no model asks for is removed; running it again changes nothing. Run it after adding or changing a
+model, then import the apps; `--check` writes nothing and exits 1 when a set is out of date, and the guard test `ModelTextureFilesTests`
+fails then too. Which set is drawn: `ModelTextureSets` (the game's graphics level, the editor's Model textures preference).
 
 ## Game timing
 `./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Settings <file>] [-GameArguments ...] [-Sound]`

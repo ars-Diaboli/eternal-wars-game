@@ -6,7 +6,8 @@ nearest family's elsewhere (`EternalWars.Godot.Shared.Map.SceneryModels`, ADR-42
 
 Each model keeps its geometry and material; its pictures were taken out of the file into `textures/` (scaled to at most 1024 px, one file
 for a picture two models share: the huge rocks of the deep, dry, fire and rock families use the large ones', the dead trees one atlas a
-family with one normal map), imported compressed with mipmaps, the normal maps as normal maps.
+family with one normal map), imported compressed with mipmaps, the normal maps as normal maps. `256/` holds the light texture set (ADR-552), made by
+`tools/model-textures.py`: each model copied as it is, its pictures in `256/textures/` at most 256 px.
 
 | Files | Row | Families |
 |---|---|---|

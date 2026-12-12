@@ -1,8 +1,10 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Events;
 using static EternalWars.Core.Tests.TestWorld;
 
 namespace EternalWars.Core.Tests.Domain;
@@ -165,5 +167,45 @@ public class BuildingTreeTests
         Assert.True(BuildingTree.IsFullyBuilt(session.State, town));
         town.LastBuilt = state.Date; // built today: the Capitol is still refused, not waiting
         Assert.True(BuildingTree.IsFullyBuilt(session.State, town));
+    }
+
+    [Fact]
+    public void TheTownListsMark_IsTheHammer_ThenTheCheckMarkOnceTheTownBuilt_UntilTheNextDay()
+    {
+        var (session, town) = Haven(Rich);
+        var built = new List<TownBuilt>();
+        session.Events.Subscribe<TownBuilt>(built.Add);
+        Assert.Equal(TownBuildMark.CanBuild, BuildingTree.MarkOf(session.State, town));
+
+        session.Execute(new BuildCommand(Blue, town.Id, BuiltInBuildings.Tavern)).ThrowIfRejected();
+
+        Assert.Single(built); // what tells the town list to look again
+        Assert.Equal(TownBuildMark.BuiltToday, BuildingTree.MarkOf(session.State, town));
+        session.Execute(new EndTurnCommand(Blue)).ThrowIfRejected();
+        session.Execute(new EndTurnCommand(Red)).ThrowIfRejected();
+        Assert.Equal(TownBuildMark.CanBuild, BuildingTree.MarkOf(session.State, town)); // a new day
+    }
+
+    [Fact]
+    public void TheTownListsMark_IsTheKeepOnceFullyBuilt_AlsoOnTheDayTheLastWentUp()
+    {
+        var (session, town) = Haven(Rich);
+        var state = session.State;
+        var catalog = TownRules.Buildings(state, town);
+        foreach (var building in catalog.TownBuildings.Where(b => b != BuiltInBuildings.Grail))
+        {
+            town.SetLevel(building, catalog.MaxLevel(building));
+        }
+
+        foreach (var line in TownRules.Lines(state, town).OrderBy(l => l.Tier).Where(l => TownRules.CheckDwellingChoice(state, town, l.Id, 1) is null))
+        {
+            while (TownRules.NextDwellingLevel(state, town, line) is { } next)
+            {
+                town.SetDwelling(line.Id, next.Level);
+            }
+        }
+
+        town.LastBuilt = state.Date;
+        Assert.Equal(TownBuildMark.FullyBuilt, BuildingTree.MarkOf(state, town));
     }
 }

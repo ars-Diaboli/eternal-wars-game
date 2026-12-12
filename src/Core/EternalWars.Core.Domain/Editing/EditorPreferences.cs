@@ -1,10 +1,11 @@
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
 
 namespace EternalWars.Core.Domain.Editing;
 
 /// <summary>
 /// What the map editor's user sets in Preferences (EDIT-1, ADR-250): the UI's scale and contrast (ADR-277), how often unsaved work is autosaved, the camera's
-/// speeds, the size of a new map and the game the Test starts (ADR-267). The values are what a new installation starts with; <see cref="Normalized"/> brings values read
+/// speeds, the size of a new map, the game the Test starts (ADR-267) and the models' texture set (ADR-552). The values are what a new installation starts with; <see cref="Normalized"/> brings values read
 /// from a file or typed into a field into their ranges.
 /// </summary>
 public sealed record EditorPreferences
@@ -53,6 +54,13 @@ public sealed record EditorPreferences
     /// </summary>
     public string GamePath { get; init; } = "";
 
+    /// <summary>
+    /// The texture set the map's scenery and object models are drawn from, their pictures' largest side in pixels (<see cref="ModelTextureSets"/>,
+    /// ADR-552): the full set by default, the light one for a weaker graphics card (the editor draws every object of the map). Shown from the next
+    /// map opened.
+    /// </summary>
+    public int ModelTextures { get; init; } = ModelTextureSets.Full;
+
     /// <summary>The same preferences with every value inside its range.</summary>
     public EditorPreferences Normalized() => this with
     {
@@ -63,5 +71,6 @@ public sealed record EditorPreferences
         CameraZoomSpeed = Math.Clamp(CameraZoomSpeed, MinZoomSpeed, MaxZoomSpeed),
         DefaultMapSize = Math.Clamp(DefaultMapSize, MinMapSize, MaxMapSize),
         GamePath = (GamePath ?? "").Trim(),
+        ModelTextures = ModelTextureSets.Normalized(ModelTextures),
     };
 }

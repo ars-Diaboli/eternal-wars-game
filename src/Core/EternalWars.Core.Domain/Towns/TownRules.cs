@@ -253,12 +253,13 @@ public static class TownRules
 
     /// <summary>
     /// The 7-of-9 rule (ADR-030): at most <see cref="MaxDwellings"/> dwellings, and never so many that a tier could no
-    /// longer get one. Checks the town as it would be with <paramref name="line"/> at <paramref name="level"/>.
+    /// longer get one. Checks the town as it would be with <paramref name="line"/> at <paramref name="level"/>;
+    /// <paramref name="dwellingLevel"/> overrides the other lines' dwelling levels, for the editor's "what if" (a map event's Builds, ADR-547).
     /// </summary>
-    public static string? CheckDwellingChoice(GameState state, Town town, Common.CreatureId line, int level)
+    public static string? CheckDwellingChoice(GameState state, Town town, Common.CreatureId line, int level, Func<CreatureDefinition, int>? dwellingLevel = null)
     {
         var lines = Lines(state, town);
-        var built = lines.Where(l => l.Id == line ? level > 0 : town.DwellingLevel(l.Id) > 0).ToList();
+        var built = lines.Where(l => l.Id == line ? level > 0 : (dwellingLevel?.Invoke(l) ?? town.DwellingLevel(l.Id)) > 0).ToList();
         if (built.Count > MaxDwellings)
         {
             return $"A town builds at most {MaxDwellings} of its {lines.Count} dwellings.";

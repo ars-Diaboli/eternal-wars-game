@@ -46,7 +46,7 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         Card = new HeroCardSection(this, Portrait);
         Skills = new HeroSkillIconsSection(this, SkillIcon);
         Gear = new HeroGearSection(this, GearTile, scrollingBackpack: true, backpackColumns: BackpackColumns) { Arrow = left ? "→" : "←" };
-        Machines = new WarMachineSlotsSection(this, vertical: true, coloured: true, GearTile);
+        Machines = new WarMachineSlotsSection(this, vertical: true, GearTile);
         _sections = [Header, Card, Skills, Gear, Machines];
         Army = new ArmyBar(bars, Key);
         Top = Layout();

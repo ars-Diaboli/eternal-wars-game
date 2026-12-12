@@ -86,15 +86,16 @@ public class GeneratorHotPathTests
     {
         // The attempts run side by side, and those after one that passed give up: the attempt picked is still the first without problems,
         // else the one with the fewest (the earliest of those).
+        // At 96 some seeds' first attempts keep a gap too large to repair (ADR-551): seeds 8 and 12 at generator version 27.
         var template = Duel();
         var kept = new List<int>();
-        foreach (var seed in Enumerable.Range(1, 10).Select(s => (ulong)s))
+        foreach (var seed in Enumerable.Range(1, 12).Select(s => (ulong)s))
         {
-            var best = MapGenerator.GenerateBest(template, 72, seed);
+            var best = MapGenerator.GenerateBest(template, 96, seed);
             var plain = new List<(int Attempt, int Count)>();
             for (var a = 0; a < MapGenerator.Attempts && (plain.Count == 0 || plain[^1].Count > 0); a++)
             {
-                plain.Add((a, MapGenerator.Generate(template, 72, MapGenerator.AttemptSeed(seed, a)).Problems.Count));
+                plain.Add((a, MapGenerator.Generate(template, 96, MapGenerator.AttemptSeed(seed, a)).Problems.Count));
             }
 
             var first = plain[^1].Count == 0 ? plain[^1] : plain.MinBy(a => a.Count);
@@ -116,7 +117,7 @@ public class GeneratorHotPathTests
         {
             GeneratedMap? map = null;
 
-            var profile = GenerationProfile.Collect(() => map = MapGenerator.Generate(template, 72, seed));
+            var profile = GenerationProfile.Collect(() => map = MapGenerator.Generate(template, 96, seed));
 
             Assert.Equal(map!.Problems, profile.Stages.SelectMany(s => s.Problems));
             Assert.All(profile.Stages.Where(s => s.Problems.Count > 0), s => Assert.NotEqual("layout", s.Stage));

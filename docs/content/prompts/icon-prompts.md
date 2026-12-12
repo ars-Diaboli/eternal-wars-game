@@ -1189,7 +1189,8 @@ four-rayed sparks beside it (in colour soft pale blue light)
 
 ## War machines
 
-The machines in the hero's army row and the blacksmith: both looks, paired sheets, tier A. Image models draw machines badly
+The machines in the hero's army row and the blacksmith: both looks, paired sheets, tier A. The coloured take shows a machine wherever it
+appears; the aluminium one draws only an empty war machine slot (ADR-553). Image models draw machines badly
 (wheels at odd angles, uneven bow arms): these sheets follow the **rules for mechanical subjects** below; generate each on its own and
 expect to roll it several times.
 

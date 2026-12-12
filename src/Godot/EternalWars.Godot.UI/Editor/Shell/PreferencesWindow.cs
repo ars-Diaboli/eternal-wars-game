@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.UI.Editor.Help;
 using Godot;
 
@@ -23,6 +24,7 @@ public static class PreferencesStore
             CameraZoomSpeed = settings.Get(Section, "camera_zoom_speed", defaults.CameraZoomSpeed).AsInt32(),
             DefaultMapSize = settings.Get(Section, "default_map_size", defaults.DefaultMapSize).AsInt32(),
             GamePath = settings.Get(Section, "game_path", defaults.GamePath).AsString(),
+            ModelTextures = settings.Get(Section, "model_textures", defaults.ModelTextures).AsInt32(),
         }.Normalized();
     }
 
@@ -36,12 +38,13 @@ public static class PreferencesStore
         settings.Set(Section, "camera_zoom_speed", preferences.CameraZoomSpeed);
         settings.Set(Section, "default_map_size", preferences.DefaultMapSize);
         settings.Set(Section, "game_path", preferences.GamePath);
+        settings.Set(Section, "model_textures", preferences.ModelTextures);
     }
 }
 
 /// <summary>
 /// The Preferences window (EDIT-1, ADR-250), a box over the whole editor. The General tab: the UI's scale and contrast (ADR-277), the autosave interval, the
-/// camera's speeds, a new map's size and the game the Test starts (ADR-267); the Shortcuts tab: every command's key (ADR-275,
+/// camera's speeds, a new map's size, the game the Test starts (ADR-267) and the models' texture set (ADR-552); the Shortcuts tab: every command's key (ADR-275,
 /// <see cref="ShortcutEditor"/>). "OK" hands the preferences and the keys to the app, which keeps and applies them, and cannot while two
 /// commands share a key; "Defaults" puts a new installation's values into the tab shown; "Cancel" or Escape closes the window with
 /// nothing changed.
@@ -59,6 +62,12 @@ public partial class PreferencesWindow : Control
     {
         Name = "GamePath", PlaceholderText = "The game project beside the editor's", CustomMinimumSize = UiSizes.Width(320),
         TooltipText = "The game Test starts: an exported game's program, or the game's Godot project (its folder or project.godot)",
+    };
+
+    private readonly OptionButton _textures = new()
+    {
+        Name = "ModelTextures",
+        TooltipText = "The scenery's and the objects' textures: full, or light for a weaker graphics card (a sixteenth of the video memory). Shown from the next map opened",
     };
 
     private readonly ShortcutEditor _shortcuts = new() { Name = "Shortcuts" };
@@ -92,6 +101,9 @@ public partial class PreferencesWindow : Control
             _scale.AddItem($"{scale} %", scale);
         }
 
+        _textures.AddItem($"Full ({ModelTextureSets.Full} px)", ModelTextureSets.Full);
+        _textures.AddItem($"Light ({ModelTextureSets.Light} px)", ModelTextureSets.Light);
+
         Row(grid, "UI scale", _scale);
         Row(grid, "Contrast", _contrast);
         Row(grid, "Autosave every (minutes)", _autosave);
@@ -100,6 +112,7 @@ public partial class PreferencesWindow : Control
         Row(grid, $"Camera zoom speed ({EditorPreferences.MinZoomSpeed} to {EditorPreferences.MaxZoomSpeed})", _zoom);
         Row(grid, "New map's size (tiles a side)", _mapSize);
         Row(grid, "Game (for Test, F5)", _game);
+        Row(grid, "Model textures", _textures);
         Show(current);
 
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
@@ -157,6 +170,7 @@ public partial class PreferencesWindow : Control
         _zoom.Value = preferences.CameraZoomSpeed;
         _mapSize.Value = preferences.DefaultMapSize;
         _game.Text = preferences.GamePath;
+        _textures.Select(_textures.GetItemIndex(ModelTextureSets.Normalized(preferences.ModelTextures)));
     }
 
     private EditorPreferences Chosen()
@@ -176,6 +190,7 @@ public partial class PreferencesWindow : Control
             CameraZoomSpeed = (int)_zoom.Value,
             DefaultMapSize = (int)_mapSize.Value,
             GamePath = _game.Text,
+            ModelTextures = _textures.GetSelectedId(),
         }.Normalized();
     }
 

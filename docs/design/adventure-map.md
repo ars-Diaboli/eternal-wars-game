@@ -53,6 +53,12 @@ a garrison flies the flag it was seen with (an own or allied one is a pass); a b
 key; a Quest Gate is judged by its quest as it stands. The player's own routes, the cursor and the computer players' routes all plan so; the
 computer's guess of where an enemy hero can go uses the map as it is.
 
+The computer players also choose their targets from what they remember (ADR-549): an object never seen is no target, nor one seen gone.
+The monsters a computer player weighs around a target are the ones it remembers there. Each counts as it is when in sight, and with the
+count it was last seen with when out of sight. So a monster beaten or weakened unseen still guards at its old strength, and one that
+appeared unseen or stands on unexplored ground guards nothing. What a target holds (a pile's amount, a dwelling's creatures) and whose flag
+it flies are read as they are: a player knows what it holds and what it lost.
+
 The hero walks the map as it is. Sight runs ahead of it, so most changes are seen before they are met; when what the player remembers changes
 on the way and the rest of the route no longer holds, the hero stops ("The way changed"), and a new route plans with what it now knows. What is
 still met unseen is the rule's: a cell blocked in truth stops the hero before it with its movement kept; a tile guarded in truth starts the
@@ -325,7 +331,7 @@ Rules: [shared object rules](#shared-object-rules).
   visiting hero is asked whether to open it; it opens once and vanishes. Gains only; an optional guard is fought (like a bank's) after "open?"
   and the box opens only on victory; optional message; gains the hero has no room for are lost. Contents hidden until opened (the AI knows
   them); an empty box is a validator error. The generator places boxes of gold, experience or creatures from a value of 5000.
-- **Map events** (ADR-096, ADR-115, ADR-124, ADR-127, ADR-128, ADR-129, ADR-131, ADR-132, ADR-242, ADR-474): HotA-like extended events, a tree of conditions and actions over map-wide whole-number
+- **Map events** (ADR-096, ADR-115, ADR-124, ADR-127, ADR-128, ADR-129, ADR-131, ADR-132, ADR-242, ADR-474, ADR-547): HotA-like extended events, a tree of conditions and actions over map-wide whole-number
   variables, stored in the map file (`events`; the node types are in `MapEvents/MapEventData.cs`).
   - **Triggers**: hero events run when a hero steps onto one of their invisible cells (every step, until the event disables or removes
     itself; routes ignore cells and stop only for a message, a question or a battle); player events at every player's turn start after
@@ -337,7 +343,8 @@ Rules: [shared object rules](#shared-object-rules).
     the player, human or computer, its faction, team and allies, a town's owner, and who beat a monster or hero an event names.
   - **Actions**: branches, stop, variables, enable or disable an event, remove the cell; messages (with reward lines, given once read) and
     questions with two or three answers; resources, creatures (a person's full army chooses what to keep, a computer keeps its strongest),
-    creatures to hire, buildings (free, with what they need), experience, primary and secondary skills (gains only), artifacts, war machines,
+    creatures to hire, buildings (free, with what they need; a dwelling of a line the 7-of-9 rule has closed is skipped, so a town
+    never holds more than seven lines, while a second Capitol of the owner is built, ADR-547), experience, primary and secondary skills (gains only), artifacts, war machines,
     spell book and spells, mana, movement, morale and luck until the next battle, a battle (won: the event goes on; lost, fled or
     surrendered: it stops), reveal an area, give a roster hero; a dialogue (lines with a speaker, read one at a time); the end of the game
     for the event's player (won: its team wins; lost: it is defeated). A computer player sees no messages or dialogues. A message may be a

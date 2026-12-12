@@ -146,7 +146,8 @@ public sealed class BattleInputController
         var action = acting && _battle.Result is null ? BattleTargeting.ActionAt(battle, cell, point.X, point.Y) : null;
         _battle.ShowIntent(action);
         _hud.ShowHover(battle, cell, action); // what a click would do, with its estimate, on the status bar (ADR-314)
-        GameCursors.Show(_battle.Result is not null ? GameCursor.Pointer : BattleCursors.For(battle, acting, _hud.ArmedSpellIsArea, action));
+        // A shot that loses damage carries the share it keeps (ADR-553).
+        GameCursors.Show(_battle.Result is not null ? GameCursor.Pointer : BattleCursors.Choice(battle, acting, _hud.ArmedSpellIsArea, action));
     }
 
     /// <summary>A pressed key, by the battle's hotkey table; true when the battle used it.</summary>

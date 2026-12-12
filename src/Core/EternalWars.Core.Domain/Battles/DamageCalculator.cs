@@ -87,6 +87,7 @@ public static class DamageCalculator
 
         if (isRanged)
         {
+            // The shot's own two penalties; ShotFactor states them as one fraction for the cursor (ADR-553).
             damage = damage * (8 - penaltyEighths) / 8;
             if (battle.Zones.Count > 0 && BattleZones.DimsShot(battle, attacker, defender))
             {

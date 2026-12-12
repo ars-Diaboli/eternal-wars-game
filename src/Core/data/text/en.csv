@@ -68,7 +68,7 @@ settings.graphics,Graphics
 settings.graphics.high,High
 settings.graphics.medium,Medium
 settings.graphics.low,Low
-settings.graphics.tip,"What the 3D scenes cost the graphics card: High draws the whole look; Medium and Low draw the same scenes more plainly, for weaker machines"
+settings.graphics.tip,"What the 3D scenes cost the graphics card: High draws the whole look; Medium and Low draw the same scenes more plainly, for weaker machines (the models' lighter textures from the next game begun or loaded)"
 settings.window,Window mode
 settings.window.windowed,Windowed
 settings.window.fullscreen,Fullscreen
@@ -170,6 +170,14 @@ generate.cancel,Cancel
 generate.cancel.tip,"Stop waiting for this map: its settings can be changed, or another started"
 generate.cancelled,The map was not made: Cancel was pressed or a setting changed.
 generate.failed,The map could not be generated: {reason}
+generate.advisory,"Advisory notes, which this template keeps maps with: {notes}"
+fairness.loose,Fairness: {rules}.
+fairness.mines.advisory,mines advisory
+fairness.mines.off,mines not checked
+fairness.treasure.advisory,treasure advisory
+fairness.treasure.off,treasure not checked
+fairness.guard-way.advisory,guard way advisory
+fairness.guard-way.off,guard way not checked
 #
 # The leaderboard (ADR-101, ADR-491)
 leaderboard.title,Leaderboard
@@ -243,3 +251,7 @@ caption.random-monster.tier,"Random monster, tier {tier}"
 caption.random-town,{name} (random town)
 caption.dwelling,{creature} dwelling
 caption.marketplace,Marketplace
+town-list.fully-built,Fully built
+town-list.built-today,Built something today
+town-list.can-build,Can build today
+town-list.governed,{state} · governor {governor}

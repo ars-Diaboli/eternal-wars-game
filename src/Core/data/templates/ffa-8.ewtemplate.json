@@ -1,5 +1,5 @@
 {
-  "formatVersion": 11,
+  "formatVersion": 12,
   "name": "Eight kingdoms",
   "description": "Eight players, four on the surface and four underground, each with a safe reserve; the reserves of a level are ringed together and lead to its hub, and a guarded gate joins the two hubs. Mirrored by a quarter turn on each level.",
   "minPlayers": 2,
@@ -11,6 +11,11 @@
   ],
   "underground": true,
   "symmetry": "QuarterTurn",
+  "fairness": {
+    "mines": "Enforced",
+    "treasure": "Advisory",
+    "guardWay": "Enforced"
+  },
   "zones": [
     {
       "id": "start-1",

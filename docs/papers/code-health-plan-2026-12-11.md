@@ -582,13 +582,15 @@ holds. LAN builds before and after refuse each other (the memory's new field cha
 
 #### Open after Phase 3
 - **Retry by severity** (C3 as planned): accepting a map with fairness problems would halve the attempts (about 380 to 190 over
-  190 runs) and change the map of about a quarter of the seeds (8 of 30 for ffa-8 at 256). The owner's to decide, with a
-  generator version: asked as MAP-39 in [open-questions.md](../../memory-bank/open-questions.md).
-- **The AI under the fog plays slower** since it plans from its memory (ADR-542): 24 refog duels finished 22 against 23, a mean of
-  59.3 days against 52.0; none of four ffa-4 games of 120 days finished (one before). Its walks stop short more often and it
-  picks a new target each time. Its target lists still read live objects and guards (`AiContext.GuardsOf`, the valuer's
-  candidates), so it can still choose a target it never saw: moving those to the memory is a change to how the AI plays, with
-  the balance sims: asked as AI-1.
+  190 runs) and change the map of about a quarter of the seeds (8 of 30 for ffa-8 at 256). The owner answered MAP-39 otherwise:
+  each measure enforced, advisory or off by the template (ADR-550) and small gaps repaired before an attempt is thrown away
+  (ADR-551, generator v27): 325 attempts for the 190 maps became 253.
+- **The AI under the fog** plans from its memory (ADR-542), and since AI-1 its targets and the monsters it weighs around them come from
+  the memory too (ADR-549): an object never seen is no target, a guard out of sight counts as last seen. Over 48 refog duels of 120
+  days, 47 finished against 46, a mean of 65.6 days against 63.7 (noise: one seed set shorter, the other longer); ffa-4 refog 1 of 8
+  against 0. Without the refog the two pinned games kept their digests; 4 of 56 sim games differ, each from a monster on unexplored
+  ground that no longer guards an explored target. Still open: `ExploreValue` 1200 (900 now) shortened duels by about nine days
+  under both fogs in a trial (48 of 48 refog duels finished, mean 58.8): a weight change for every game, with `sim balance`.
 - **A LAN client's bare stand-ins**: a gate remembered but not seen since joining has no link, a quest site no quest, so at such
   an object a client can plan another route than its host (the host's step decides).
 - The generator: no cancellation and no progress report (a map given up finishes unseen on the pool); `ReliefShaper.FromTerrain`

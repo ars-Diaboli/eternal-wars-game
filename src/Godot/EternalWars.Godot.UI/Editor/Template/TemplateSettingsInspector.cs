@@ -11,7 +11,7 @@ namespace EternalWars.Godot.UI.Editor.Template;
 
 /// <summary>
 /// The template's own settings in the inspector, shown when nothing is selected: name, description, players and teams, tournament, hero
-/// limit, underground, symmetry, the connections' guard, roads, week events and the sizes it is made for. <paramref name="refresh"/> asks for
+/// limit, underground, symmetry, the connections' guard, the fairness rules, roads, week events and the sizes it is made for. <paramref name="refresh"/> asks for
 /// the inspector and the sizes to show again at the end of the frame; <paramref name="showSizes"/> refills the top row's sizes.
 /// </summary>
 internal sealed class TemplateSettingsInspector(TemplateInspectorForm form, TemplateEditorSession session, Action refresh, Action showSizes)
@@ -42,10 +42,31 @@ internal sealed class TemplateSettingsInspector(TemplateInspectorForm form, Temp
         form.Choice("Symmetry", Enum.GetValues<TemplateSymmetry>(), t.Symmetry, v => session.UpdateTemplate(x => x with { Symmetry = v }), icon: SymmetryIcon);
         form.Choice("Connection guard", Enum.GetValues<ConnectionGuard>(), t.ConnectionGuard, v => session.UpdateTemplate(x => x with { ConnectionGuard = v }),
             icon: g => GuardIcon(g));
+        ShowFairness(t);
         ShowRoads(t);
         ShowWeekEvents(t);
         ShowSizes(t);
     }
+
+    /// <summary>
+    /// The three fairness measures (ADR-550): enforced (an attempt fails on a gap, after the small ones are repaired, ADR-551), advisory (the gap
+    /// is shown, the map kept) or off (not measured).
+    /// </summary>
+    private void ShowFairness(MapTemplate t)
+    {
+        foreach (var measure in Enum.GetValues<FairnessMeasure>())
+        {
+            form.Choice($"Fairness: {TemplateFairness.NameOf(measure)}", Enum.GetValues<FairnessRule>(), t.Fairness.Of(measure),
+                v => session.UpdateTemplate(x => x with { Fairness = x.Fairness.With(measure, v) }), RuleName);
+        }
+    }
+
+    private static string RuleName(FairnessRule rule) => rule switch
+    {
+        FairnessRule.Enforced => "Enforced (retry the map)",
+        FairnessRule.Advisory => "Advisory (keep, report)",
+        _ => "Off (not measured)",
+    };
 
     private void ShowRoads(MapTemplate t)
     {

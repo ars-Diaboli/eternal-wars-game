@@ -116,6 +116,12 @@ public static class LaunchArguments
     /// <summary>Scripted input for smoke tests (<see cref="Controls.AutoInput"/>).</summary>
     public static string? AutoInput => Value("--autoinput=");
 
+    /// <summary>
+    /// <c>--show-cursor</c>: the game draws its cursor as a picture over everything, so Movie Maker's frames, which hold no system cursor, show it
+    /// with its badge (a smoke run's check, ADR-553).
+    /// </summary>
+    public static bool ShowCursor => OS.GetCmdlineUserArgs().Contains("--show-cursor");
+
     private static string? Value(string prefix) =>
         OS.GetCmdlineUserArgs()
             .Where(a => a.StartsWith(prefix, StringComparison.Ordinal))

@@ -98,3 +98,4 @@ For the scenery, the obstacles and the props; the ground clutter's are in [its f
    nearest family's on grounds not drawn; pictures inside the file go beside it in `textures/`, at most 1024 px), `models/obstacles/`,
    `models/clutter/` and `textures/materials/` *(proposal)*, and add a line to each folder's `CREDITS.md` with the tool and its licence
    terms.
+5. Run `python tools/model-textures.py` for the light texture set (`256/`, ADR-552; [development.md](../../technical/development.md#model-texture-sets)).

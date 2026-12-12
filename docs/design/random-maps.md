@@ -43,7 +43,7 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
 - **Deterministic** from (template, size, players, seed, monster strength, generator version), so a seed shares a map; each stage has its own seed stream
   (`SeedStreams`). Output is a scenario `GameState` (ADR-064), saved as an ordinary map by `MapConverter.ToDocument`.
 
-## The template (`MapTemplate`, format v11)
+## The template (`MapTemplate`, format v12)
 - Name, description, supported sizes, player range, max humans, underground or not, **heroes per player 1–8** (default 8; written into the
   scenario's rules; `MapGenerator.Build` / `EditorMapGenerator.Generate`, the editor's Generate panel and the new-game screen may override it;
   one limit for every player).
@@ -78,6 +78,13 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
   - **chance** (RMG-13): 1–100 %, default 100, rolled from the seed; a dropped connection the zones need to stay connected is made anyway (in
     template order); the layout places zones as if it were there.
 - **Roads** (whole template): on / off, road type (default dirt), which mines get one (default lumber and ore), gates (default on).
+- **Fairness** (whole template, format v12, ADR-550): each of the three [fairness measures](#pipeline) (`mines`, `treasure`, `guardWay`) is
+  `Enforced` (a gap fails the attempt, after the [repairs](#fairness-repairs)), `Advisory` (measured and reported with the map, never a
+  reason to try again) or `Off` (not measured; its number is 0). A template that says nothing, and every older file, enforces all three.
+  Connectivity is always enforced and a tournament's separation stays as the tournament asks; the tolerance is the same for every template.
+  The shipped templates enforce everything except **Eight kingdoms**, whose treasure is advisory: it is the measure that fails most on its
+  eight mirrored starts and matters least there, since the quarter turn gives every start the same zones and the gap comes only from how
+  the shared middle's items split by distance, which no repair may change on a mirrored map.
 - **Teams** (RMG-6, ADR-070, ADR-117): an optional team per start zone (same number = allies), `teamsLocked`, `minTeams` / `maxTeams`
   (empty = any). The validator checks 2 ≤ fewest ≤ most ≤ players, fewest ≤ `minPlayers`, and that locked teams fit. Generated maps carry
   the counts; team rules: [victory-and-modes.md](victory-and-modes.md#game-options).
@@ -207,9 +214,22 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
   the nearest rival). Teams are compared (a team sums its members), only among alike zones. A number more than **±15 %** off its group's
   average *and* beyond a slack (4 tiles, 1500 gold, 300 power) is a problem. No separate richness setting (RMG-12): bands and mine minimums
   decide.
+  How each gap counts is the template's [fairness](#the-template-maptemplate-format-v12) rule; advisory notes go to `GeneratedMap.Advisories`.
+- <a id="fairness-repairs"></a>**Repairs** (ADR-551, `FairnessRepairs`): an attempt whose only problems are enforced gaps, each at most 8 % of
+  its group's average beyond the allowed band, is repaired and checked again (twice at most) before it is thrown away. A repair changes no
+  tile and draws no random number: **treasure** (templates without symmetry): the unguarded resource piles and chests of a short team's
+  start zones are worth more, a rich team's less, each by at most half, nearest its starts first, until the team is a quarter of the band
+  inside it; **mines** (any template): two working mines of one zone, both or neither on the roads' list, trade places with their guards,
+  the swap that most narrows the gaps first, two swaps at most; **guard way** (templates without symmetry): the monster guards on the team's
+  least-guarded way grow or shrink by at most a quarter of their count, within their tier's counts. A mirrored template's zones keep the
+  same content on every side, so there only the mines' swap runs: the zone keeps its mines at the same places in another order, and
+  its objects stay alike to its images', not exact images, as the obstacle fill already has them. What was changed is in
+  `GeneratedMap.Repairs`.
 - **Problems** go to `GeneratedMap.Problems`, never thrown; a zone stops looking for room for a resource's mines, its piles or a band's
   treasure at the first that finds none (each mine left out is still a problem). `MapGenerator.GenerateBest` retries with up to 15 sub-seeds (ADR-424) and keeps the first
-  clean map, else the one with the fewest problems, which the new-game screen shows. The seed and its first sub-seed are generated side
+  clean map, else the one with the fewest problems, which the new-game screen shows with the map's advisory notes. The new-game screen
+  shows a template's measures that are not enforced after its description ("Fairness: treasure advisory."); a map with advisory notes
+  and no problem starts at once. The seed and its first sub-seed are generated side
   by side, then up to four at a time (ADR-537); the map kept is the one trying them one after another would keep.
 - **Generator version** (`MapGenerator.Version`) is saved with the game record (`GenerationInfo`) and shown with the seed; another version
   warns that the seed may give another map.
@@ -231,14 +251,14 @@ and optionally a town per slot (else drawn; start zones are
 painted native to it and keep that terrain if the town is changed later, RMG-7). Players are named by colour (Blue, Red, Yellow, Green,
 Orange, Purple, Teal, Pink); start slots are human up to max humans, AI-only slots computer; template teams may be overridden (ADR-070).
 The rest is the game's scenario assembly, so the map is playable as generated; its description records template, size, seed, attempt and
-generator version, and the generator's problems and validator issues are shown. A hero may stand in its own town's entrance. The map is
+generator version, and the generator's problems, advisory notes and validator issues are shown. A hero may stand in its own town's entrance. The map is
 made on a task while the designer goes on with the open map; the question over unsaved work comes when it is ready.
 
 ## Template editor
 The map editor's **Template** tab (RMG-10, ADR-117, EDIT-3) is a HotA-like editor: a zone graph, a top row (the template's name, New,
 Open, Shipped, Save, Save as, add zones, add a zone from a preset, size, seed, Generate), beside the graph (with its tools over it) the
 Preview and Seeds tabs, an inspector for the template, a zone, several zones or a connection, and under them the validator's issues and the
-template's undo history. Core `TemplateEditorSession`: every change publishes `TemplateChanged` with the validator's issues and is one named
+template's undo history. The template's inspector has a row per fairness measure (Enforced, Advisory, Off; ADR-550). Core `TemplateEditorSession`: every change publishes `TemplateChanged` with the validator's issues and is one named
 undo step (EDIT-2, ADR-268); dragging a zone (or a selection) is one step. Ctrl+Z and Ctrl+Y undo and redo on the Template tab, and a
 click in the History list jumps.
 
@@ -291,10 +311,12 @@ editor** opens the map as a new map like the Generate panel's; opened again, the
 row's seed up, off the main thread at most half the processors at once, cancellable (`TemplateBatch.RunAsync`). Each map is checked as
 `sim maps` checks one, without the AI's play: the generator's problems, the same map twice from the seed, every player able to reach every
 rival start town, the map validator's errors; and the fairness measures of its starts (mine distance, treasure, guard power), each as how
-far apart the starts are (the largest less the smallest, in percent of their mean). The gallery shows a thumbnail per seed, in seed
-order as they come in, with its verdict, attempt and the three imbalances (the failures in its tooltip); a click puts the map in the
-preview and its seed in the top row. Over the gallery: how many passed, and the smallest, mean and largest of the attempts and of each
-imbalance over the maps.
+far apart the starts are (the largest less the smallest, in percent of their mean; "off" for a measure the template turns off). The
+gallery shows a thumbnail per seed, in seed order as they come in, with its verdict ("ok, 1 advisory" in the warning colour for a map kept
+with advisory notes, "ok, repaired" for one the repairs mended), attempt and the three imbalances (the failures, advisory notes and
+repairs in its tooltip); a click puts the map in the preview and its seed in the top row. Over the gallery: how many passed, were
+repaired and carry advisory notes, the template's measures that are not enforced, and the smallest, mean and largest of the attempts and
+of each imbalance over the maps.
 
 Each map's **density** is measured too (`MapDensity`), per zone: its tiles; the fillable ground (open ground no other object, guard or
 road takes, and on a generated map no free path, town's clearing, passage or river, as the obstacle fill counts it) in percent of them; the share of that ground under scenery; the scenery pieces; the objects other than scenery, guards and

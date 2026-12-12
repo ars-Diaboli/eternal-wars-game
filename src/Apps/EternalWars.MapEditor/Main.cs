@@ -331,7 +331,7 @@ public partial class Main : Node3D
     private void NewViewContext()
     {
         var editor = _parts.Editor;
-        _parts.Context = new MapViewContext(editor.Scenario, editor.Events) { CastsShadows = false, GroundChunkTiles = 16, BuildsHiddenLevelsLater = true, ShowGrid = _parts.ShowGrid, GroundClutter = _parts.GroundClutter, Hidden = editor.Layers.Hidden, GhostOtherLevel = _parts.GhostLevel };
+        _parts.Context = new MapViewContext(editor.Scenario, editor.Events) { CastsShadows = false, GroundChunkTiles = 16, BuildsHiddenLevelsLater = true, ModelTextures = _parts.Preferences.ModelTextures, ShowGrid = _parts.ShowGrid, GroundClutter = _parts.GroundClutter, Hidden = editor.Layers.Hidden, GhostOtherLevel = _parts.GhostLevel };
         _parts.Context.GhostOtherLevelChanged += _view.GhostChanged;
     }
 

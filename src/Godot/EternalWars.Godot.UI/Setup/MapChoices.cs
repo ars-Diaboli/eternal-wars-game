@@ -35,8 +35,14 @@ public sealed record RandomMapRequest(
     int Size, IReadOnlyList<RandomMapPlayer> Players, GameOptions Options, int? MaxHeroes = null,
     Core.Generation.MapMonsterStrength Monsters = Core.Generation.MapMonsterStrength.Normal);
 
-/// <summary>A generated game and the generator's problems when every attempt had some (the player may still play it).</summary>
-public sealed record RandomMapResult(GameState State, IReadOnlyList<string> Problems);
+/// <summary>
+/// A generated game and the generator's problems when every attempt had some (the player may still play it), and the gaps the template's
+/// fairness rules make advisory (ADR-550), which never stop the game.
+/// </summary>
+public sealed record RandomMapResult(GameState State, IReadOnlyList<string> Problems)
+{
+    public IReadOnlyList<string> Advisories { get; init; } = [];
+}
 
 /// <summary>
 /// A random map template the player can start (ADR-086): its sizes, the player count range, the start slots, a factory that generates the game
@@ -54,4 +60,8 @@ public sealed record RandomMapChoice(
     int? MinTeams = null,
     int? MaxTeams = null,
     int MaxHeroes = ScenarioRules.HeroLimit,
-    bool Tournament = false);
+    bool Tournament = false)
+{
+    /// <summary>The template's fairness measures that are not enforced, as a sentence (ADR-550); empty when every one is.</summary>
+    public string Fairness { get; init; } = "";
+}

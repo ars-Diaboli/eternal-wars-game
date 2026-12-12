@@ -247,6 +247,11 @@ public sealed class ObjectMemory
     /// <summary>Remembers the object as it is now, if that differs from what was remembered (a snapshot is made only then).</summary>
     private static void Notice(PlayerMemory memory, MapObject mapObject, ref List<MapObjectId>? changed)
     {
+        if (mapObject is MonsterGuard monster)
+        {
+            memory.Sight(monster); // its count is not a part a view draws, so it is kept even when nothing drawn changed
+        }
+
         var owner = (mapObject as IFlaggable)?.Owner;
         var orientation = (mapObject as Scenery)?.Orientation ?? default;
         if (memory.Known.TryGetValue(mapObject.Id, out var remembered) && remembered.Position == mapObject.Position && remembered.Owner == owner &&
@@ -352,6 +357,18 @@ public sealed class ObjectMemory
 
         /// <summary>How many times an object was remembered or forgotten: a route planned before a change may no longer hold.</summary>
         public long Changes { get; private protected set; }
+
+        /// <summary>Per remembered monster: its count and guard mode as the player last noticed it (ADR-549).</summary>
+        private protected Dictionary<MapObjectId, MonsterSighting> Sightings { get; } = [];
+
+        /// <summary>Whether the player remembers the object (saw it, and has not seen it gone since).</summary>
+        public abstract bool Remembers(MapObjectId id);
+
+        /// <summary>
+        /// A remembered monster's count and guard mode as the player last noticed it, which the adventure AI values a guard out of sight by
+        /// (ADR-549): no view reads it (a player is shown a count's word, ADR-125). Null for another object, and for one a LAN host described.
+        /// </summary>
+        public MonsterSighting? SightingOf(MapObjectId id) => Sightings.TryGetValue(id, out var sighting) ? sighting : null;
     }
 
     /// <summary>One player's memory: the objects, those of them gone from the map, the cells they cover, and what a route asks of them.</summary>
@@ -365,6 +382,10 @@ public sealed class ObjectMemory
         public Dictionary<MapPosition, CellObjects> Bodies { get; } = [];
 
         public Dictionary<MapPosition, CellObjects> Entrances { get; } = [];
+
+        public override bool Remembers(MapObjectId id) => Known.ContainsKey(id);
+
+        public void Sight(MonsterGuard monster) => Sightings[monster.Id] = new MonsterSighting(Math.Max(1, monster.Count ?? 1), monster.Mode);
 
         public void Remember(KnownObject known)
         {
@@ -387,6 +408,7 @@ public sealed class ObjectMemory
             }
 
             Gone.Remove(id);
+            Sightings.Remove(id);
         }
 
         private void Index(KnownObject known)
@@ -509,3 +531,6 @@ public sealed class ObjectMemory
         }
     }
 }
+
+/// <summary>A monster's count and guard mode as a player last noticed it (<see cref="ObjectMemory.Recollection.SightingOf"/>, ADR-549).</summary>
+internal readonly record struct MonsterSighting(int Count, GuardMode Mode);

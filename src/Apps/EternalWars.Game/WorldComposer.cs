@@ -29,6 +29,7 @@ internal sealed class WorldComposer(GameParts parts)
             FogLook = interfaceSettings.Fog, ShowGrid = interfaceSettings.ShowGrid, GroundClutter = interfaceSettings.GroundClutter,
             ShowHints = interfaceSettings.Hints,
             PlaysElsewhere = director.PlaysElsewhere,
+            ModelTextures = GraphicsLevel.Of(interfaceSettings.Graphics).ModelTextures, // the models' texture set, from the next game begun (ADR-552)
         };
 
         parts.World = new AdventureWorldView { Name = "World" };

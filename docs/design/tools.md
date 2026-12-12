@@ -462,7 +462,9 @@ while Ctrl is held, and on the Template tab. A shortcut pressed in the middle of
     zone is much richer than the other by what stands in it: more towns, more mines of a resource, or treasure further apart than the
     generator lets alike starts be (15 % of their mean, at least 1500 gold).
   - **Content problems**: a ban naming nothing, or something the author placed by hand; a random monster whose tier has no creatures.
-  - **Event problems**: what stops a map event loading (errors) and its warnings, such as a place an action names that is off the map.
+  - **Event problems**: what stops a map event loading (errors) and its warnings, such as a place an action names that is off the map, or
+    a Build of a dwelling the 7-of-9 rule will close by then in a town the event names (by the town's dwellings and the event's
+    earlier Builds), which the game skips (ADR-547).
 - **History**: the start, then every undo step, oldest first; the undone steps are dim. A click on a row jumps there. It keeps the last 200
   steps, fewer when they hold more than about 128 MiB (a resize keeps both maps); the oldest go first, the newest always stays.
 - **Output**: the editor's messages with their time (what was saved, opened, autosaved or generated, why an edit was refused).
@@ -485,7 +487,8 @@ differs from the saved one: undoing back to the saved step clears it); the zoom 
 - **Viewer** (Godot 2D app): a top-down debug front-end over the same core, for rule development and visual debugging of AI.
 - **Headless simulator** (`tools/EternalWars.Tools.Sim`, plain .NET, no Godot): battle statistics, scripted and AI-vs-AI games on hand-made
   or generated maps, replays, balance reports (towns, creatures, lines), template layouts and [fairness](random-maps.md#pipeline). Fast
-  enough for CI and for tuning over thousands of games; CI generates and plays every shipped template (`sim maps`).
+  enough for CI and for tuning over thousands of games; CI generates and plays every shipped template (`sim maps`). `sim battle` gives
+  the win rate, the losses and the creatures' casts by spell, each per battle (ADR-548).
 - **Faction balance** (`sim balance`, ADR-495): the adventure AI plays every faction against every other from both seats on generated
   maps, side by side; the report gives each faction's win share with its 95 % interval (marked strong or weak when it leaves out even),
   the first seat's share, a faction-against-faction table and the games' lengths. A run repeats exactly from its seeds.

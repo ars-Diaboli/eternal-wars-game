@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Visibility;
 using Godot;
 using Orientation = EternalWars.Core.Domain.Objects.Orientation;
@@ -11,9 +12,11 @@ namespace EternalWars.Godot.Shared.Map;
 /// under the piece (<see cref="SceneryFamilies"/>), or the nearest family drawn. A row with no model in any family keeps its stand-in boxes.
 /// Each model is loaded once, as its meshes; the map draws them as instances (<see cref="MapObjectsView"/>). The other objects' models
 /// (ADR-437) are <c>models/objects/object_&lt;id&gt;.glb</c>, the definition's id with its dots as underscores (<c>object_pile_gold.glb</c>),
-/// one for every ground; an object without one keeps its boxes.
+/// one for every ground; an object without one keeps its boxes. Each is read from the texture set asked for (<see cref="ModelTextureSets"/>,
+/// ADR-552): the light set's copy in the folder's <c>256/</c> where there is one, else the full file.
 /// </summary>
-internal sealed class SceneryModels
+/// <param name="textures">The texture set, its pictures' largest side in pixels (the graphics level's, or the editor's preference).</param>
+internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
 {
     public const string Folder = "res://shared/models/scenery/";
 
@@ -23,6 +26,10 @@ internal sealed class SceneryModels
     private readonly Dictionary<string, SceneryModel?> _loaded = [];
     private readonly Dictionary<(string Row, string Family), SceneryModel?> _found = [];
     private readonly HashSet<string> _requested = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IReadOnlyList<string>> _files = new(StringComparer.Ordinal);
+
+    /// <summary>The texture set the models are read from, in pixels (<see cref="ModelTextureSets.Normalized"/>).</summary>
+    public int Textures { get; } = ModelTextureSets.Normalized(textures);
 
     /// <summary>
     /// Starts loading on worker threads the files <paramref name="drawn"/> will first be drawn from (ADR-533): a scenery row's first family with
@@ -34,7 +41,7 @@ internal sealed class SceneryModels
         var all = drawn.ToList();
         foreach (var known in all.Where(k => k.Definition.Kind != MapObjectKind.Scenery))
         {
-            paths.Add($"{ObjectFolder}{ObjectModelName(known.Definition)}.glb");
+            paths.UnionWith(FilesOf(ObjectFolder, ObjectModelName(known.Definition)).Take(1));
         }
 
         // The scenery's families worked out side by side (they read the terrain only), each row and family looked for once.
@@ -43,10 +50,10 @@ internal sealed class SceneryModels
             .DistinctBy(r => (r.Definition.Id, r.Family)).ToList();
         foreach (var (definition, family) in rows)
         {
-            paths.UnionWith(SceneryFamilies.Order(family).Select(f => $"{Folder}{SceneryFamilies.ModelName(definition, f)}.glb").Where(p => ResourceLoader.Exists(p)).Take(1));
+            paths.UnionWith(SceneryFamilies.Order(family).SelectMany(f => FilesOf(Folder, SceneryFamilies.ModelName(definition, f)).Take(1)).Take(1));
         }
 
-        foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_requested.Contains(p) && ResourceLoader.Exists(p)))
+        foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_requested.Contains(p)))
         {
             if (ResourceLoader.LoadThreadedRequest(path) == Error.Ok)
             {
@@ -60,7 +67,7 @@ internal sealed class SceneryModels
     {
         if (!_found.TryGetValue((definition.Id, family), out var model))
         {
-            model = SceneryFamilies.Order(family).Select(f => Load($"{Folder}{SceneryFamilies.ModelName(definition, f)}.glb")).FirstOrDefault(m => m is not null);
+            model = SceneryFamilies.Order(family).Select(f => Load(Folder, SceneryFamilies.ModelName(definition, f))).FirstOrDefault(m => m is not null);
             _found[(definition.Id, family)] = model;
         }
 
@@ -95,10 +102,37 @@ internal sealed class SceneryModels
     }
 
     /// <summary>The model of a map object other than scenery (ADR-437), or null when its file is not there.</summary>
-    public SceneryModel? FindObject(MapObjectDefinition definition) => Load($"{ObjectFolder}{ObjectModelName(definition)}.glb");
+    public SceneryModel? FindObject(MapObjectDefinition definition) => Load(ObjectFolder, ObjectModelName(definition));
 
     /// <summary>The file name of <paramref name="definition"/>'s model without the extension: <c>object_pile_gold</c> for <c>pile.gold</c>.</summary>
     public static string ObjectModelName(MapObjectDefinition definition) => "object_" + definition.Id.Replace('.', '_');
+
+    /// <summary>The files there are of the model <paramref name="name"/> of <paramref name="folder"/>, this texture set's first; none without one.</summary>
+    private IReadOnlyList<string> FilesOf(string folder, string name)
+    {
+        var key = folder + name;
+        if (!_files.TryGetValue(key, out var paths))
+        {
+            paths = [.. ModelTextureSets.Candidates(folder, name, Textures).Where(p => ResourceLoader.Exists(p))];
+            _files[key] = paths;
+        }
+
+        return paths;
+    }
+
+    /// <summary>The model <paramref name="name"/> of <paramref name="folder"/>: its first file that loads (a light copy not imported yet gives way to the full file).</summary>
+    private SceneryModel? Load(string folder, string name)
+    {
+        foreach (var path in FilesOf(folder, name))
+        {
+            if (Load(path) is { } model)
+            {
+                return model;
+            }
+        }
+
+        return null;
+    }
 
     private SceneryModel? Load(string path)
     {
@@ -108,7 +142,7 @@ internal sealed class SceneryModels
         }
 
         // a file that fails to load (not imported in this app yet) keeps the boxes, as a missing one does
-        var file = ResourceLoader.Exists(path) ? (_requested.Remove(path) ? ResourceLoader.LoadThreadedGet(path) : ResourceLoader.Load(path)) as PackedScene : null;
+        var file = (_requested.Remove(path) ? ResourceLoader.LoadThreadedGet(path) : ResourceLoader.Load(path)) as PackedScene;
         if (file is { } loaded)
         {
             using var scene = loaded; // disposed now: the meshes are kept, not the scene (ADR-308)

@@ -227,8 +227,9 @@ public partial class NewGameScreen : PanelContainer
         _modeLine.Visible = _length.Row.Visible = false;
         if (SelectedTemplate is { } template)
         {
-            _description.Text = template.Description;
-            _description.Visible = template.Description.Length > 0;
+            // The fairness measures the template does not enforce (ADR-550) follow its description.
+            _description.Text = string.Join(" ", new[] { template.Description, template.Fairness }.Where(t => t.Length > 0));
+            _description.Visible = _description.Text.Length > 0;
             var players = template.MinPlayers == template.Slots.Count ? $"{template.MinPlayers}" : $"{template.MinPlayers} to {template.Slots.Count}";
             _summary.Text = $"{(template.Tournament ? "Random tournament map" : "Random map")} · {players} players · sizes "
                             + string.Join(", ", template.Sizes.Select(size => $"{size}×{size}")) + TeamCounts(template.MinTeams, template.MaxTeams);

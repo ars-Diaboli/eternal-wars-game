@@ -46,6 +46,7 @@ $townsMap = Join-Path $PSScriptRoot 'smoke/towns.ewmap.json'
 $roadsMap = Join-Path $PSScriptRoot 'smoke/roads.ewmap.json'
 $coastsMap = Join-Path $PSScriptRoot 'smoke/coasts.ewmap.json'
 $pickupsMap = Join-Path $PSScriptRoot 'smoke/pickups.ewmap.json'
+$sceneryMap = Join-Path $PSScriptRoot 'smoke/scenery-models.ewmap.json'
 $townExchangeMap = Join-Path $PSScriptRoot 'smoke/town-exchange.ewmap.json'
 $townLayoutsMap = Join-Path $PSScriptRoot 'smoke/town-layouts.ewmap.json'
 $townStatesMap = Join-Path $PSScriptRoot 'smoke/town-states.ewmap.json'
@@ -116,6 +117,11 @@ $scenarios = @(
     # Step next to a savage monster: the 3D battle scene opens; wait, defend, a click on the field, quick combat, leave.
     @{ Name = 'game-battle-3d'; App = 'EternalWars.Game'; Frames = 80; Map = $battleMap
        Input = '3:key:Enter;10:key:Right;30:key:W;40:key:D;48:click:960,600;58:key:Q;68:key:Enter' },
+    # A shot's penalty beside the cursor (ADR-553), the cursor drawn into the frames (--show-cursor): the step into the imps opens the battle,
+    # the footmen wait; the pointer over each imp stack in turn while the archers act shows the bow with the share of its damage the shot
+    # keeps on the cursor's badge (5/8 past the boulders, 3/8 and 1/2 with the broken arrow behind the rock).
+    @{ Name = 'game-shot-factor'; App = 'EternalWars.Game'; Frames = 70; Map = $battleMap; Args = @('--show-cursor')
+       Input = '3:key:Enter;10:key:Right;30:key:W;38:move:1190,215;44:move:1215,295;50:move:1245,380;56:move:1275,480;62:move:1300,595' },
     # What a player remembers under the fog (ADR-541): Refog chosen on the new-game screen; Orrin walks five steps east, sees the imps and walks
     # back out of their sight; Red's Sandro walks eight steps west into them, quick combat, Enter on its result; on Blue's turn the camera pans
     # east: the imps' figure and their caption "Imp" still stand there under the fog (no count), as Blue last saw them.
@@ -220,6 +226,14 @@ $scenarios = @(
     # its warm rim and the round light under it; in the editor (no fog), then zoomed in, and in the game from Orrin's start.
     @{ Name = 'editor-pickups'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $pickupsMap; Input = '10:wheel:up,4,700,420' },
     @{ Name = 'game-pickups'; App = 'EternalWars.Game'; Frames = 24; Map = $pickupsMap; Input = '3:key:Enter;12:wheel:up,3,800,420' },
+    # The models' texture sets (ADR-552): the green family's crag, boulders, deep forest and pines, the fire family's rocks on lava and the wet
+    # family's dead trees on swamp, the whole map in the editor, then at the closest zoom; once with the full textures, once with the light ones.
+    @{ Name = 'editor-scenery-models'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $sceneryMap; Input = '6:wheel:up,3,680,370;12:wheel:up,10,680,370' },
+    @{ Name = 'editor-scenery-models-light'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $sceneryMap; Preferences = 'model_textures=256'; Input = '6:wheel:up,3,680,370;12:wheel:up,10,680,370' },
+    # The same in the game from Blue's hero, at the closest zoom: High (the full textures), then Medium (the light ones).
+    @{ Name = 'game-scenery-models'; App = 'EternalWars.Game'; Frames = 24; Map = $sceneryMap; Input = '3:key:Enter;12:wheel:up,10,800,380' },
+    @{ Name = 'game-scenery-models-medium'; App = 'EternalWars.Game'; Frames = 24; Map = $sceneryMap; Settings = '{ "interface": { "graphics": "Medium" } }'
+       Input = '3:key:Enter;12:wheel:up,10,800,380' },
     # The towns' stand-in looks (ADR-497): the eight factions' towns, each filling its 7 × 7 footprint with the corners cut (walls on the outline,
     # eight towers, the gatehouse, the citadel, the landmark, the streets); the whole map in the editor, then zoomed in.
     @{ Name = 'editor-towns'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $townLayoutsMap; Input = '10:wheel:up,3,500,330' },
@@ -264,7 +278,7 @@ $scenarios = @(
        Input = '3:key:Enter;12:key:T;22:key:Bracketright;34:key:Bracketleft;46:key:Bracketright;58:key:Escape' },
     # The Hall (ADR-296) over Haven's 3D scene (ADR-308): B opens it; the Brotherhood tile (the tavern's second level) selected shows its card, Build builds it: the Hall
     # closes and the construction scene plays (ADR-304: the tavern rising through its scaffolding); B opens the Hall again, the Archer's
-    # dwelling selected shows what it needs; Escape twice leaves.
+    # dwelling selected shows what it needs; Escape twice leaves: the town list's entry has the green check mark for a town that built today (ADR-553).
     @{ Name = 'game-town-build'; App = 'EternalWars.Game'; Frames = 90; Map = $townsMap
        Input = '3:key:Enter;12:key:T;20:key:B;26:wheel:down,3,120,500;30:click:@Brotherhood;40:press:Build;60:key:B;68:click:@Archer;80:key:Escape;84:key:Escape' },
     # Recruiting (ADR-296, ADR-516): R, pick the Pikeman in the creature column and show the upgraded one (its Recruit greyed, the dwelling not
@@ -421,7 +435,8 @@ $scenarios = @(
     @{ Name = 'game-replay-play-on'; App = 'EternalWars.Game'; Frames = 40; Replay = $replayFile
        Input = '3:key:Space;6:press:Next day;9:click:296,832;12:press:Next day;16:press:Play from here;28:press:End turn;32:key:Enter' },
     # A siege (ADR-106, ADR-109): step into the neutral Castle-level town; walls, gate, moat, towers and keep. The footman defends, the
-    # ballista (Basic Ballistics) shoots the upper wall, two more defend, quick combat mid-animation (ADR-112 check), Enter on the result.
+    # ballista (Basic Ballistics; in colour in the timeline and the stack panel, ADR-553) shoots the upper wall, two more defend, quick combat
+    # mid-animation (ADR-112 check), Enter on the result.
     @{ Name = 'game-siege'; App = 'EternalWars.Game'; Frames = 150; Map = $siegeMap
        Input = '3:key:Enter;10:key:Up;62:key:D;72:click:955,280;90:key:D;100:key:D;125:key:Q;140:key:Enter' },
     # Dwellings and caravans (ADR-054, ADR-073): visit a map dwelling and recruit the week, close; T, C opens the caravan window, hire
@@ -485,6 +500,10 @@ $scenarios = @(
     # each seed's checks and fairness, and their spread over the batch.
     @{ Name = 'editor-template-batch'; App = 'EternalWars.MapEditor'; Frames = 200
        Input = '3:click:@Template;6:click:@96×96;9:choose:72×72;12:click:@Seeds;15:click:@Generate many' },
+    # Template fairness rules (ADR-550): open the shipped Eight kingdoms; with nothing selected the inspector shows its settings, the treasure
+    # measure Advisory and the others Enforced; the Seeds tab's Generate many at its smallest size counts the maps kept with advisory notes.
+    @{ Name = 'editor-template-fairness'; App = 'EternalWars.MapEditor'; Frames = 400
+       Input = '3:click:@Template;8:click:@Shipped…;11:choose:Eight kingdoms;18:click:@Seeds;22:click:@Generate many' },
     # The template graph's selection and clipboard (ADR-270, ADR-271): pan up with the middle button, a marquee round start-1 and middle, Ctrl+C,
     # a click on empty ground, Ctrl+V pastes them there (new ids, the connection between them), Ctrl+D duplicates the pasted pair beside it;
     # the History tab, Ctrl+A, Delete removes every zone as one step, Ctrl+Z brings them back.

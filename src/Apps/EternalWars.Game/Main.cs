@@ -74,6 +74,11 @@ public partial class Main : Node3D, IGameFlow
             AddChild(autoInput);
         }
 
+        if (LaunchArguments.ShowCursor)
+        {
+            AddChild(new CursorMirror()); // the cursor in Movie Maker's frames (ADR-553)
+        }
+
         // A play-test's saves and autosaves are its own: they never replace the player's (ADR-267).
         _parts.SaveFolder = LaunchArguments.SavesPath
             ?? (LaunchArguments.PlayTest.Arguments is not null ? PlayTestComposer.PlayTestSaves : ProjectSettings.GlobalizePath(SaveComposer.SavesFolder));

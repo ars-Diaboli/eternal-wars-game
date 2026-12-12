@@ -9,6 +9,30 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The owner's answers and notes of 2026-12-12 (ADR-547 … ADR-553), built by five agents side by side on Phase 3:
+  - EVT-7 (ADR-547): a map event's Build skips a line's dwelling the 7-of-9 rule has closed and builds a second Capitol; the
+    validator's "Event problems" warn about a Build it will skip (`MapEventChecks`, `MapEventBuildTests`).
+  - CMB-14 (ADR-548): the battle AI weighs a creature's heal like a damage spell, the wound of the stack's top creature up to one
+    round's regrowth against the caster's own shot (`BattleAi.CreatureCasts.cs`, `HealWorth`): computer Druids cast Regrowth 0.5
+    times a battle (0.02); `sim battle` prints the creatures' casts.
+  - AI-1 (ADR-549): the adventure AI's targets are the objects its player remembers, the monsters it weighs those remembered there,
+    out of sight at the count last seen (`Recollection.Remembers`, `MonsterSighting`); refog games as long as before; without the
+    refog the pinned digests held and 4 of 56 sim games differ (a monster on unexplored ground). `AiMemoryTests`.
+  - MAP-39 (ADR-550, ADR-551): a template holds its maps to each fairness measure as `Enforced`, `Advisory` or `Off` (template
+    format v12, `TemplateFairness`, the template inspector's rows, notes on the new-game screen, Generate tab, preview and Seeds
+    tab; Eight kingdoms' treasure advisory); gaps up to 8 % beyond the band are repaired without touching a tile before an attempt
+    is thrown away (`FairnessRepairs`: treasure amounts, mine swaps, guard counts; `GeneratedMap.Repairs`). Generator v27;
+    1.71 → 1.33 attempts a map over the plan's 190.
+  - CONT-8 (ADR-552): `tools/model-textures.py` writes each textured model's light copy into its folder's `256/` (pictures at most
+    256 px; `ModelTextureFilesTests` fails on a model added without it); High draws the full set, Medium and Low the light one, read
+    when a map loads (`ModelTextureSets`, `GraphicsLevel.ModelTextures`); the editor's "Model textures" preference. The scenery's
+    textures 117–125 → 8–15 MB of video memory; the editor's frame is triangles, not textures.
+  - The owner's UI notes (ADR-553): the shoot cursor's badge shows the share of damage a shot keeps (`ShotFactor`, `CursorBadge`;
+    `--show-cursor` for smoke shots, `game-shot-factor`); a green check mark in the town list for a town that built today
+    (`BuildingTree.MarkOf`); hero portraits as tall as town pictures (`UiSizes.ListPictureHeight`); war machines in colour, silver
+    only for an empty slot (`HeroIcons.EmptyMachineSlot`).
+  - Asked: RMG-23 (resource piles at a mine's entrance, the owner's new note). Open: the roadmap's "Left by them". Phase 4 of the
+    fourth review (ADR-543 … ADR-546) is merged after this by its own session.
 - The fourth code review's Phase 3, the core's hot paths (ADR-537 … ADR-542, 2026-12-12;
   [plan](../docs/papers/code-health-plan-2026-12-11.md), "Phase 3: what the measurements showed"): each part profiled first, and
   again most suspects were small (the road search 8.5 % of an attempt, `Explore` 3 % of a turn, the battle's reach key 0.4 %).
@@ -24,8 +48,7 @@ Detail: [roadmap.md](roadmap.md).
   `FogInvarianceTests` has no skipped case. The memory is in no save and no digest;
   LAN builds before and after refuse each other (schema hash). The one rule change: the AI plans without seeing through the
   fog, so `WorkCounts.duel.txt` and `WorkCounts.ffa-4.txt` were pinned again, and under refog it plays slower (duels a mean of
-  59 days against 52). Open: MAP-39 (keep a map with fairness problems?), AI-1 (the AI's targets from its memory), the plan's
-  "Open after Phase 3".
+  59 days against 52). MAP-39 and AI-1 answered since (ADR-549 … ADR-551); open: the plan's "Open after Phase 3".
 - The fourth code review's Phase 2, the frame (ADR-529 … ADR-536, 2026-12-12;
   [plan](../docs/papers/code-health-plan-2026-12-11.md), "Phase 2: what the measurements showed"): each part measured first, and
   the plan's suspects were mostly wrong (the frame was the terrain's shader and its shadow pass, not the objects; the editor's

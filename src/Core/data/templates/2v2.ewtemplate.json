@@ -1,5 +1,5 @@
 {
-  "formatVersion": 11,
+  "formatVersion": 12,
   "name": "Two against two",
   "description": "Two teams of two. Allies share a camp behind their starts and a guarded path between them; the camps meet at a strong front and two contested flanks.",
   "minPlayers": 4,
@@ -9,6 +9,11 @@
   "teamsLocked": true,
   "minTeams": 2,
   "maxTeams": 2,
+  "fairness": {
+    "mines": "Enforced",
+    "treasure": "Enforced",
+    "guardWay": "Enforced"
+  },
   "zones": [
     {
       "id": "start-1", "type": "PlayerStart", "owner": 0, "team": 0, "size": 3,

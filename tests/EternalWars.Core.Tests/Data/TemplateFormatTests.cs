@@ -6,7 +6,8 @@ namespace EternalWars.Core.Tests.Data;
 
 /// <summary>
 /// The template file (<c>*.ewtemplate.json</c>): a sample of each format version from v10 reads, validates and saves as pinned. Format v11
-/// (ADR-418, RMG-21) gives a treasure band a density beside the count; older files have counts and load unchanged.
+/// (ADR-418, RMG-21) gives a treasure band a density beside the count; older files have counts and load unchanged. Format v12 (ADR-550) gives
+/// the template a rule per fairness measure; older files enforce every measure.
 /// </summary>
 public class TemplateFormatTests
 {
@@ -54,6 +55,24 @@ public class TemplateFormatTests
     }
 
     [Fact]
+    public void AV11File_EnforcesEveryFairnessMeasure()
+    {
+        var template = TemplateSerializer.Load(SamplePath(11));
+
+        Assert.Equal(11, template.FormatVersion);
+        Assert.Equal(new TemplateFairness(), template.Fairness);
+        Assert.Contains("\"fairness\"", TemplateSerializer.Serialize(template), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheSample_KeepsItsFairnessRules()
+    {
+        var template = TemplateSerializer.Load(SamplePath(MapTemplate.CurrentFormatVersion));
+
+        Assert.Equal(new TemplateFairness { Treasure = FairnessRule.Advisory, GuardWay = FairnessRule.Off }, template.Fairness);
+    }
+
+    [Fact]
     public void ABand_HasExactlyOneOfACountAndADensity()
     {
         string[] Errors(TreasureBand band) => [.. TemplateValidator.Validate(Sample() with { Zones = [.. Sample().Zones.Select(z => z.Id == "middle" ? z with { Treasure = [band] } : z)] })
@@ -73,6 +92,7 @@ public class TemplateFormatTests
         Name = "Format sample",
         Description = "Two starts and a middle zone.",
         Sizes = [72, 96],
+        Fairness = new TemplateFairness { Treasure = FairnessRule.Advisory, GuardWay = FairnessRule.Off },
         Zones =
         [
             new TemplateZone

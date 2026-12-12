@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-543**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-554**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -10,17 +10,17 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 |---|---|---|
 | [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 63 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 34 |
-| [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 10 |
+| [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
 | [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 21 |
 | [artifacts.md](artifacts.md) | Artifact slots, tiers and effects, assembled relics, the exchange screen. | 10 |
 | [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 12 |
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 24 |
-| [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 15 |
+| [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 17 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 64 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 66 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 18 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 186 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 188 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 22 |
 
 ## All decisions
@@ -569,3 +569,10 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [540](random-maps-and-editor.md#adr-540-the-editors-and-the-setup-screens-waits-random-maps-made-on-a-task-the-validator-only-in-the-problems-panel-adr-532-adr-533-2026-12-12) | random-maps-and-editor | The editor's and the setup screens' waits: random maps made on a task, the validator only in the Problems panel (ADR-532, ADR-533, 2026-12-12) | implemented |
 | [541](adventure-map.md#adr-541-what-a-player-remembers-of-an-object-is-enough-to-draw-it-the-memory-carries-the-objects-look-adr-031-adr-469-adr-528-2026-12-12) | adventure-map | What a player remembers of an object is enough to draw it: the memory carries the object's look (ADR-031, ADR-469, ADR-528, 2026-12-12) | implemented |
 | [542](adventure-map.md#adr-542-routes-are-planned-over-what-the-heros-owner-remembers-the-walk-meets-the-real-map-adr-013-adr-031-adr-040-adr-070-adr-071-adr-528-adr-538-adr-541-2026-12-12) | adventure-map | Routes are planned over what the hero's owner remembers; the walk meets the real map (ADR-013, ADR-031, ADR-040, ADR-070, ADR-071, ADR-528, ADR-538, ADR-541, 2026-12-12) | implemented |
+| [547](map-events.md#adr-547-a-map-events-build-and-the-towns-building-rules-a-dwelling-of-a-closed-line-is-skipped-a-second-capitol-is-built-the-validator-warns-evt-7-adr-030-adr-070-adr-124-2026-12-12) | map-events | A map event's Build and the town's building rules: a dwelling of a closed line is skipped, a second Capitol is built, the validator warns (EVT-7, ADR-030, ADR-070, ADR-124, 2026-12-12) | implemented |
+| [548](ai.md#adr-548-the-battle-ais-creature-heal-weighed-like-a-damage-spell-the-hit-points-it-surely-gives-back-against-the-casters-own-blow-or-shot-cmb-14-adr-120-adr-188-adr-517-2026-12-12) | ai | The battle AI's creature heal weighed like a damage spell: the hit points it surely gives back against the caster's own blow or shot (CMB-14, ADR-120, ADR-188, ADR-517, 2026-12-12) | implemented |
+| [549](ai.md#adr-549-the-adventure-ais-targets-and-the-guards-it-weighs-come-from-its-players-memory-owner-ai-1-adr-125-adr-541-adr-542-2026-12-12) | ai | The adventure AI's targets and the guards it weighs come from its player's memory (owner, AI-1, ADR-125, ADR-541, ADR-542, 2026-12-12) | implemented |
+| [550](random-maps-and-editor.md#adr-550-fairness-rules-in-the-template-each-measure-enforced-advisory-or-off-eight-kingdoms-treasure-advisory-owner-map-39-adr-071-adr-117-adr-537-2026-12-12) | random-maps-and-editor | Fairness rules in the template: each measure enforced, advisory or off; Eight kingdoms' treasure advisory (owner, MAP-39, ADR-071, ADR-117, ADR-537, 2026-12-12) | implemented |
+| [551](random-maps-and-editor.md#adr-551-small-fairness-gaps-are-repaired-before-an-attempt-is-thrown-away-owner-map-39-adr-117-adr-537-adr-550-2026-12-12) | random-maps-and-editor | Small fairness gaps are repaired before an attempt is thrown away (owner, MAP-39, ADR-117, ADR-537, ADR-550, 2026-12-12) | implemented |
+| [552](presentation.md#adr-552-the-models-two-texture-sets-1024-and-256-px-drawn-by-the-graphics-level-the-editors-model-textures-preference-owner-cont-8-adr-429-adr-437-adr-530-adr-531-adr-533-2026-12-12) | presentation | The models' two texture sets, 1024 and 256 px, drawn by the graphics level; the editor's Model textures preference (owner, CONT-8, ADR-429, ADR-437, ADR-530, ADR-531, ADR-533, 2026-12-12) | implemented |
+| [553](presentation.md#adr-553-the-owners-notes-of-2026-12-12-a-shots-penalty-beside-the-cursor-a-green-check-mark-for-a-town-that-built-today-hero-portraits-as-tall-as-the-town-pictures-war-machines-in-colour-adr-204-adr-309-adr-421-adr-461-owner-2026-12-12) | presentation | The owner's notes of 2026-12-12: a shot's penalty beside the cursor, a green check mark for a town that built today, hero portraits as tall as the town pictures, war machines in colour (ADR-204, ADR-309, ADR-421, ADR-461, owner, 2026-12-12) | implemented |

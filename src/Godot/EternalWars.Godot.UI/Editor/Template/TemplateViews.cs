@@ -12,6 +12,24 @@ internal sealed record PreviewedMap(MapTemplate Template, int Size, ulong Seed, 
 {
     /// <summary>" (attempt 2)" when the generator needed more than one attempt, else nothing.</summary>
     public static string Attempt(EditorMap map) => map.Generation.Attempt == 0 ? "" : $" (attempt {map.Generation.Attempt})";
+
+    /// <summary>
+    /// The advisory gaps the template's rules keep the map with (ADR-550) and how many changes the fairness repairs made (ADR-551), each as a
+    /// sentence with a space before it; nothing when there are none.
+    /// </summary>
+    public static string Notes(EditorMap map) => GenerationNotes.Of(map);
+}
+
+/// <summary>
+/// A generated map's fairness notes for the editor's status line (ADR-550, ADR-551): the advisory gaps the template's rules keep it with and how
+/// many changes the repairs made, each a sentence with a space before it; nothing when there are none. Shared by the template preview and the
+/// Generate tab.
+/// </summary>
+public static class GenerationNotes
+{
+    public static string Of(EditorMap map) =>
+        (map.Generation.Advisories.Count == 0 ? "" : $" Advisory, kept by the template's fairness rules: {string.Join(" ", map.Generation.Advisories)}") +
+        (map.Generation.Repairs.Count == 0 ? "" : $" Fairness repairs: {map.Generation.Repairs.Count}.");
 }
 
 /// <summary>
@@ -198,7 +216,7 @@ internal sealed partial class TemplateViews : TabContainer
         }
 
         var problems = shown.Map.Problems.Count == 0 ? "" : $" Generator problems: {string.Join(" ", shown.Map.Problems)}";
-        _say($"Generated {shown.Template.Name} {shown.Size}×{shown.Size}, seed {shown.Seed}{PreviewedMap.Attempt(shown.Map)}: in the preview.{problems}");
+        _say($"Generated {shown.Template.Name} {shown.Size}×{shown.Size}, seed {shown.Seed}{PreviewedMap.Attempt(shown.Map)}: in the preview.{problems}{PreviewedMap.Notes(shown.Map)}");
     }
 
     private void ShowPreview(PreviewedMap shown, ZonePicture picture)

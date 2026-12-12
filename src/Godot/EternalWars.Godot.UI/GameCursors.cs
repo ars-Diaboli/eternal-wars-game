@@ -11,7 +11,9 @@ namespace EternalWars.Godot.UI;
 /// pixels with its hotspot from the prompts' table; while an image is missing the nearest system cursor stands in (an arrow, a hand, a cross,
 /// the forbidden sign, the busy one). Controls keep their own cursor (the arrow, with <c>cursor_ui_pointer</c> once it exists), so the HUD
 /// never shows a sword. The map's cursor goes into one spare system shape (<see cref="Slot"/>), made the viewport's default. A route of two days
-/// or more draws its days on a badge at the cursor's bottom right (<see cref="DaysBadge"/>), the image widened to the right so the hotspot stays.
+/// or more draws its days on a badge at the cursor's bottom right (<see cref="DaysBadge"/>), and a battle's shot that loses damage the share it
+/// keeps (1/2, 7/8; ADR-553), each through <see cref="CursorBadge"/>, the image widened to the right so the hotspot stays. <see cref="Changed"/>
+/// tells a <see cref="CursorMirror"/> the image shown (the smoke runs' pictures, which hold no system cursor).
 /// </summary>
 public static class GameCursors
 {
@@ -24,7 +26,7 @@ public static class GameCursors
     /// <summary>The system shape whose image the map's cursor takes: one the game uses nowhere else.</summary>
     private const Input.CursorShape Slot = Input.CursorShape.Help;
 
-    /// <summary>How far the days badge reaches back over the cursor's image, in pixels: it sits by the horse's hooves, clear of the hotspot.</summary>
+    /// <summary>How far a badge reaches back over the cursor's image, in pixels: it sits by the horse's hooves, clear of the hotspot.</summary>
     private const int BadgeOverlap = 8;
 
     private static readonly Color BadgePlate = new(0.09f, 0.09f, 0.10f, 0.92f);
@@ -32,16 +34,25 @@ public static class GameCursors
     private static readonly Color BadgeDigit = new(0.94f, 0.94f, 0.96f);
 
     private static readonly Dictionary<GameCursor, (Texture2D Image, Vector2 Hotspot)?> Cache = [];
-    private static readonly Dictionary<(GameCursor Cursor, int Days), (Texture2D Image, Vector2 Hotspot)?> Badged = [];
+    private static readonly Dictionary<(GameCursor Cursor, string Text), (Texture2D Image, Vector2 Hotspot)?> Badged = [];
     private static CursorChoice? _shown;
     private static bool _arrowSet;
 
     static GameCursors() => IconLibrary.StyleChanged += Restyle;
 
+    /// <summary>The image the pointer shows now with its hotspot; null while a system cursor stands in.</summary>
+    public static (Texture2D Image, Vector2 Hotspot)? Current { get; private set; }
+
+    /// <summary>Raised when <see cref="Current"/> changes.</summary>
+    public static event Action? Changed;
+
     /// <summary>Shows <paramref name="cursor"/> where no control is under the pointer (the map, the battlefield).</summary>
     public static void Show(GameCursor cursor) => Show(new CursorChoice(cursor));
 
-    /// <summary>Shows <paramref name="choice"/>'s cursor where no control is under the pointer, with its days from the second on (ADR-204).</summary>
+    /// <summary>
+    /// Shows <paramref name="choice"/>'s cursor where no control is under the pointer, with its badge: the days from the second on (ADR-204), a
+    /// shot's factor below one (ADR-553).
+    /// </summary>
     public static void Show(CursorChoice choice)
     {
         var cursor = choice.Cursor;
@@ -69,17 +80,24 @@ public static class GameCursors
         if (cursor is GameCursor.Pointer or GameCursor.Busy)
         {
             Input.SetDefaultCursorShape(cursor == GameCursor.Busy ? Input.CursorShape.Busy : Input.CursorShape.Arrow);
+            Shown(Image(cursor));
             return;
         }
 
-        if ((DaysBadge.Shows(choice) ? WithDays(cursor, choice.Days) : Image(cursor)) is { } shown)
+        var shown = CursorBadge.Text(choice) is { } text ? WithBadge(cursor, text) : Image(cursor);
+        if (shown is { } image)
         {
-            Input.SetCustomMouseCursor(shown.Image, Slot, shown.Hotspot);
-            Input.SetDefaultCursorShape(Slot);
-            return;
+            Input.SetCustomMouseCursor(image.Image, Slot, image.Hotspot);
         }
 
-        Input.SetDefaultCursorShape(Fallback(cursor));
+        Input.SetDefaultCursorShape(shown is null ? Fallback(cursor) : Slot);
+        Shown(shown);
+    }
+
+    private static void Shown((Texture2D Image, Vector2 Hotspot)? image)
+    {
+        Current = image;
+        Changed?.Invoke();
     }
 
     /// <summary>
@@ -103,6 +121,7 @@ public static class GameCursors
         Badged.Clear();
         _shown = null;
         _arrowSet = false;
+        Shown(null);
     }
 
     /// <summary>Drops the images and shows the cursor again, in the look just chosen.</summary>
@@ -158,12 +177,12 @@ public static class GameCursors
     };
 
     /// <summary>
-    /// <paramref name="cursor"/>'s image with the <paramref name="days"/> badge at its bottom right (<see cref="DaysBadge.Layout"/>), widened to the
-    /// right by the badge; the same hotspot. Null while the image is missing (the system cursor then shows no days).
+    /// <paramref name="cursor"/>'s image with the badge of <paramref name="text"/> at its bottom right (<see cref="CursorBadge.Layout"/>), widened to
+    /// the right by the badge; the same hotspot. Null while the image is missing (the system cursor then shows no badge).
     /// </summary>
-    private static (Texture2D Image, Vector2 Hotspot)? WithDays(GameCursor cursor, int days)
+    private static (Texture2D Image, Vector2 Hotspot)? WithBadge(GameCursor cursor, string text)
     {
-        var key = (cursor, DaysBadge.Shown(days));
+        var key = (cursor, text);
         if (Badged.TryGetValue(key, out var cached))
         {
             return cached;
@@ -174,7 +193,7 @@ public static class GameCursors
         {
             var source = plain.Image.GetImage();
             source.Convert(global::Godot.Image.Format.Rgba8);
-            var badge = DaysBadge.Layout(key.Item2);
+            var badge = CursorBadge.Layout(text);
             int badgeHeight = badge.GetLength(0), badgeWidth = badge.GetLength(1);
             var left = source.GetWidth() - BadgeOverlap;
             var top = Math.Max(0, source.GetHeight() - badgeHeight);

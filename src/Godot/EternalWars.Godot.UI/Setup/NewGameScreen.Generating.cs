@@ -104,7 +104,8 @@ public partial class NewGameScreen
 
         _generated = result;
         _start.SetLabel("Start anyway");
-        _status.Text = $"Every try of this seed left problems; the best map has: {string.Join(" ", result.Problems)} Start it anyway, or {(GameOptionsForm.ShowsSeed ? "change the seed" : "change a setting for another map")}.";
+        var advisory = result.Advisories.Count == 0 ? "" : " " + Texts.Line("generate.advisory", ("notes", string.Join(" ", result.Advisories)));
+        _status.Text = $"Every try of this seed left problems; the best map has: {string.Join(" ", result.Problems)}{advisory} Start it anyway, or {(GameOptionsForm.ShowsSeed ? "change the seed" : "change a setting for another map")}.";
     }
 
     /// <summary>Gives up the map being made, if one is: its result is dropped when it comes.</summary>

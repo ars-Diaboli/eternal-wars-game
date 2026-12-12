@@ -200,11 +200,14 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
             : _batchStopped is { } stopped ? $"{stopped} after {summary.Maps} of {count} maps"
             : $"{count} maps";
         var stale = ReferenceEquals(template, _session.Template) ? "" : " The template changed since: Generate many again.";
-        var lines = new List<string> { $"{template.Name} {size}×{size}: {state}, {summary.Passed} passed.{stale}" };
+        var mended = summary.Repaired == 0 ? "" : $" {summary.Repaired} repaired.";
+        var advised = summary.Advised == 0 ? "" : $" {summary.Advised} with advisory notes.";
+        var rules = template.Fairness.Describe() is { Length: > 0 } loose ? $" {loose}" : "";
+        var lines = new List<string> { $"{template.Name} {size}×{size}: {state}, {summary.Passed} passed.{mended}{advised}{rules}{stale}" };
         if (summary.Maps > 0)
         {
             lines.Add($"Attempts {Range(summary.Attempts, "")}. How far apart the starts are (smallest, mean, largest over the maps): " +
-                string.Join(", ", summary.Imbalance.Select(m => $"{MeasureName(m.Key)} {Range(m.Value, "%")}")) + ".");
+                string.Join(", ", summary.Imbalance.Select(m => $"{MeasureName(m.Key)} {(template.Fairness.Of(m.Key) == FairnessRule.Off ? "off" : Range(m.Value, "%"))}")) + ".");
             lines.Add(misses.Count == 0 ? "Every zone is on the density target." : $"Off the density target: {string.Join("; ", misses)}.");
         }
 
@@ -291,7 +294,8 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         {
             CustomMinimumSize = UiSizes.Size(168, 266),
             ClipContents = true,
-            TooltipText = map.Passed ? $"Seed {map.Seed}: every check passed" : $"Seed {map.Seed}:\n{string.Join("\n", map.Failures)}",
+            TooltipText = (map.Passed ? $"Seed {map.Seed}: every check passed" : $"Seed {map.Seed}:\n{string.Join("\n", map.Failures)}")
+                + string.Concat(map.Advisories.Select(a => $"\nadvisory (kept): {a}")) + string.Concat(map.Repairs.Select(r => $"\nrepaired: {r}")),
         };
         var rows = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         rows.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 4);
@@ -299,13 +303,16 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         var picture = new ZonePictureView { CustomMinimumSize = UiSizes.Square(160), Resolution = 160, MouseFilter = MouseFilterEnum.Ignore };
         rows.AddChild(picture);
         picture.Show(thumbnail);
-        var verdict = map.Passed ? "ok" : map.Failures.Count == 1 ? "1 failure" : $"{map.Failures.Count} failures";
+        var verdict = !map.Passed ? map.Failures.Count == 1 ? "1 failure" : $"{map.Failures.Count} failures"
+            : map.Advisories.Count > 0 ? $"ok, {map.Advisories.Count} advisory" : map.Repairs.Count > 0 ? "ok, repaired" : "ok";
+        var fairness = _batchOf?.Template.Fairness ?? new TemplateFairness();
         var density = MapDensity.Total(map.Density);
         card.TooltipText += $"\nScenery {density.SceneryShare:0.0}% of the fillable ground, {density.ObjectsPer100:0.00} objects and {density.GuardsPer100:0.00} guards per 100 tiles";
         var text = new Label
         {
             Text = $"Seed {map.Seed}\n{verdict}{PreviewedMap.Attempt(map.Map)}\n" +
-                string.Join("  ", Enum.GetValues<FairnessMeasure>().Select(m => $"{MeasureName(m)[0..1].ToUpperInvariant()} {map.Imbalance(m):0}%")) +
+                string.Join("  ", Enum.GetValues<FairnessMeasure>().Select(m =>
+                    $"{MeasureName(m)[0..1].ToUpperInvariant()} {(fairness.Of(m) == FairnessRule.Off ? "off" : $"{map.Imbalance(m):0}%")}")) +
                 $"\nS {density.SceneryShare:0.0}%  O {density.ObjectsPer100:0.00}  G {density.GuardsPer100:0.00}",
             MouseFilter = MouseFilterEnum.Ignore,
             HorizontalAlignment = HorizontalAlignment.Center,
@@ -315,6 +322,10 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         if (!map.Passed)
         {
             text.AddThemeColorOverride("font_color", UiTheme.IssueError);
+        }
+        else if (map.Advisories.Count > 0)
+        {
+            text.AddThemeColorOverride("font_color", UiTheme.IssueWarning);
         }
 
         rows.AddChild(text);

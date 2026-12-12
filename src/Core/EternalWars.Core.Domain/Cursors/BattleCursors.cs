@@ -36,6 +36,19 @@ public static class BattleCursors
         };
     }
 
+    /// <summary>
+    /// <see cref="For"/> with what the cursor carries: on a shot at a stack, the share of its damage the shot keeps (<see cref="ShotFactor"/>,
+    /// ADR-553), which the cursor shows beside the pointer while it is below one.
+    /// </summary>
+    public static CursorChoice Choice(BattleState battle, bool acting, bool? armedSpell, BattleAction? action)
+    {
+        var cursor = For(battle, acting, armedSpell, action);
+        return cursor is GameCursor.Shoot or GameCursor.ShootWeak && action is ShootAction shoot && battle.ActiveUnit is { } active
+               && battle.FindUnit(shoot.Target) is { } target
+            ? new CursorChoice(cursor, Shot: ShotFactor.For(battle, active, target))
+            : cursor;
+    }
+
     /// <summary>The melee cursor for a blow from <paramref name="side"/>.</summary>
     public static GameCursor Melee(CompassSide side) => side switch
     {

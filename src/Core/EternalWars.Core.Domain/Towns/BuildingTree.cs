@@ -29,6 +29,19 @@ public enum BuildingStatus
     Closed,
 }
 
+/// <summary>The mark in the bottom corner of a town's entry in the adventure map's town list (ADR-309, ADR-553).</summary>
+public enum TownBuildMark
+{
+    /// <summary>The town can still build today: a hammer.</summary>
+    CanBuild,
+
+    /// <summary>The town built something today: a green check mark.</summary>
+    BuiltToday,
+
+    /// <summary>Nothing is left to build (<see cref="BuildingTree.IsFullyBuilt"/>): a keep with a laurel wreath, also on the day the last one went up.</summary>
+    FullyBuilt,
+}
+
 /// <summary>One requirement of a building's next level and whether the town has it.</summary>
 public sealed record RequirementState(BuildingRequirement Requirement, string Name, bool Met);
 
@@ -145,6 +158,13 @@ public static class BuildingTree
         For(state, town).All(n => n.Status is BuildingStatus.Complete or BuildingStatus.Refused
             || TownRules.CheckCapitol(state, town, n.Next!) is not null) // a second Capitol, also on a day the town built
         && TownRules.Lines(state, town).All(l => DwellingStatus(state, town, l) is BuildingStatus.Complete or BuildingStatus.Closed);
+
+    /// <summary>
+    /// The town list's mark for <paramref name="town"/> (ADR-553): the keep once nothing is left to build, else the check mark on a day it has
+    /// built (<see cref="TownRules.HasBuiltToday"/>), else the hammer.
+    /// </summary>
+    public static TownBuildMark MarkOf(GameState state, Town town) =>
+        IsFullyBuilt(state, town) ? TownBuildMark.FullyBuilt : TownRules.HasBuiltToday(state, town) ? TownBuildMark.BuiltToday : TownBuildMark.CanBuild;
 
     /// <summary>
     /// For each dwelling the town has not built: the tiers that would be left without room for a dwelling if it were built now, and the lines

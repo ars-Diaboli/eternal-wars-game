@@ -93,6 +93,9 @@ public static partial class UiTheme
     /// <summary>A building that is fully built.</summary>
     public static readonly Color TextComplete = new(0.6f, 1f, 0.6f);
 
+    /// <summary>The tint that makes the aluminium check mark green: the town list's mark of a town that built today (ADR-553).</summary>
+    public static readonly Color BuiltTodayMark = new(0.3f, 1f, 0.3f);
+
     /// <summary>A building waiting on others (its requirements are not met).</summary>
     public static Color TextBlocked => HighContrast ? new(0.85f, 0.85f, 0.85f) : new(0.7f, 0.7f, 0.7f);
 

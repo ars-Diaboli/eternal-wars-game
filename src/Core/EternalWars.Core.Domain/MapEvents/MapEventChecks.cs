@@ -9,7 +9,7 @@ namespace EternalWars.Core.Domain.MapEvents;
 
 /// <summary>
 /// The editor's warnings about map events (EVT-6 c): events that run themselves, events and variables nothing uses, an event that starts disabled
-/// and that nothing enables, and quests that cannot be finished, where it can tell. The errors that stop a map loading are
+/// and that nothing enables, quests that cannot be finished and Builds that will be skipped, where it can tell. The errors that stop a map loading are
 /// <see cref="MapEventRules"/>'.
 /// </summary>
 public static class MapEventChecks
@@ -50,6 +50,8 @@ public static class MapEventChecks
             {
                 warnings.Add(new($"Event '{name}' shows a message without text.", name));
             }
+
+            warnings.AddRange(SkippedBuilds(state, definition).Select(skipped => new MapEventProblem($"Event '{name}' {skipped}", name)));
 
             for (var i = 0; i < definition.Stages.Count; i++)
             {
@@ -148,6 +150,42 @@ public static class MapEventChecks
         AnyCondition any => any.Conditions.Any(HoldsForComputers),
         _ => false,
     };
+
+    /// <summary>
+    /// The Builds of an event that will be skipped (ADR-547), as far as the scenario tells: in each town the event names, a line's dwelling the
+    /// 7-of-9 rule (ADR-030) closes, by the dwellings the town starts with and those the event's Builds before it raise. A Build under a
+    /// condition counts as raised; a dwelling a building's requirement raises is not seen.
+    /// </summary>
+    private static IEnumerable<string> SkippedBuilds(GameState state, MapEventDefinition definition)
+    {
+        var builds = MapEventTree.Actions(definition).OfType<BuildAction>().ToList();
+        if (builds.Count == 0)
+        {
+            yield break;
+        }
+
+        foreach (var town in definition.Towns.Select(id => state.FindObject(new MapObjectId(id))).OfType<Town>())
+        {
+            var raised = new HashSet<CreatureId>();
+            int Level(Creatures.CreatureDefinition line) => raised.Contains(line.Id) ? 1 : town.DwellingLevel(line.Id);
+            foreach (var build in builds)
+            {
+                if (TownRules.LineOf(state, town, build.Building) is not { } line || line.Id != build.Building || Level(line) > 0)
+                {
+                    continue;
+                }
+
+                if (TownRules.CheckDwellingChoice(state, town, line.Id, 1, Level) is null)
+                {
+                    raised.Add(line.Id);
+                }
+                else
+                {
+                    yield return $"builds the {line.Name} dwelling in {town.Name}, a line its other dwellings close (seven of nine, a tier for each): it will be skipped.";
+                }
+            }
+        }
+    }
 
     /// <summary>The way an event runs itself through "run another event" (its name first and last), or null when it does not.</summary>
     public static IReadOnlyList<string>? Cycle(MapEventSet set, string name)

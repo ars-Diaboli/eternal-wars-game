@@ -54,6 +54,8 @@ public sealed class GeneratedMap
     private readonly byte[] _passable = new byte[Enum.GetValues<TerrainType>().Length];
     private readonly List<GeneratedPassage> _passages = [];
     private readonly List<string> _problems = [];
+    private readonly List<string> _advisories = [];
+    private readonly List<string> _repairs = [];
     private readonly List<GeneratedTown> _towns = [];
     private readonly Dictionary<(int A, int B), List<MapPosition>> _walls;
     private readonly HashSet<MapPosition> _roads = [];
@@ -186,9 +188,22 @@ public sealed class GeneratedMap
     /// <summary>The wall tiles still standing between two zones (lower index first); opened tiles are taken out.</summary>
     public IReadOnlyDictionary<(int A, int B), List<MapPosition>> Walls => _walls;
 
+    /// <summary>
+    /// The whole-map check's gaps in the measures the template makes advisory (ADR-550): reported with the map, never a problem, so they fail
+    /// no attempt.
+    /// </summary>
+    public IReadOnlyList<string> Advisories => _advisories;
+
+    /// <summary>What the fairness repairs changed to mend small gaps before the attempt would have been thrown away (ADR-551); empty when none ran.</summary>
+    public IReadOnlyList<string> Repairs => _repairs;
+
     internal MapObjectId NextId() => new(_nextId++);
 
     internal void Problem(string message) => _problems.Add(message);
+
+    internal void Advise(string message) => _advisories.Add(message);
+
+    internal void Repaired(string what) => _repairs.Add(what);
 
     internal void AddPassage(GeneratedPassage passage)
     {
@@ -363,6 +378,32 @@ public sealed class GeneratedMap
     public IReadOnlyDictionary<MapObjectId, int> TreasureValues => _treasureValues;
 
     internal void RecordTreasure(MapObject item, int value) => _treasureValues[item.Id] = value;
+
+    /// <summary>
+    /// Puts <paramref name="replacement"/> in the place of <paramref name="original"/>: the same id and place and a footprint like it, so no tile
+    /// changes (a repair's new amount, guard count or mine, ADR-551). A treasure item takes its new worth, and its pile the difference.
+    /// </summary>
+    internal void Exchange(MapObject original, MapObject replacement, int? worth = null)
+    {
+        if (replacement.Id != original.Id || replacement.Position != original.Position
+            || !replacement.Footprint.OccupiedCells.SequenceEqual(original.Footprint.OccupiedCells))
+        {
+            throw new ArgumentException("A replacement keeps the object's id, place and footprint.", nameof(replacement));
+        }
+
+        _objects[_objects.IndexOf(original)] = replacement;
+        if (worth is not { } value || !_treasureValues.TryGetValue(original.Id, out var was))
+        {
+            return;
+        }
+
+        _treasureValues[original.Id] = value;
+        var at = _piles.FindIndex(p => p.Objects.Contains(original.Id));
+        if (at >= 0)
+        {
+            _piles[at] = _piles[at] with { Value = _piles[at].Value + value - was };
+        }
+    }
 
     /// <summary>The whole-map check's measures and findings (<see cref="MapFairness"/>), set by <see cref="MapGenerator.Generate"/>.</summary>
     public FairnessReport? Fairness { get; internal set; }

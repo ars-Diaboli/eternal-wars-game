@@ -10,14 +10,18 @@ namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
 /// The hero list (ADR-309): one entry per hero of the listed player, a column growing with the heroes, no heading. An entry is the hero's
-/// portrait and two thin upright bars, movement left (green) and mana (blue); the selected hero's entry is framed in the player's colour.
+/// portrait, as tall as a town's picture in the town list (<see cref="UiSizes.ListPictureHeight"/>, ADR-553), and two thin upright bars,
+/// movement left (green) and mana (blue); the selected hero's entry is framed in the player's colour.
 /// The name goes to the status bar on hover, and a card beside the list (<see cref="HeroHoverCard"/>) gives the numbers, the four stats and
 /// the army. Clicking one selects it (the app centres the map on it).
 /// </summary>
 public partial class HeroListPanel : BoxContainer
 {
-    /// <summary>The portrait's side in an entry.</summary>
-    public const int PortraitSize = 48;
+    /// <summary>The portrait's side in an entry: a town picture's height in the town list (ADR-553).</summary>
+    public const int PortraitSize = UiSizes.ListPictureHeight;
+
+    /// <summary>The portrait's margin inside the entry's rim, as the town list's picture's.</summary>
+    private const int PortraitInset = UiSizes.ListPictureInset;
 
     private const int BarWidth = 6;
 
@@ -140,20 +144,34 @@ public partial class HeroListPanel : BoxContainer
             Text = hero.Name,
             ToggleMode = true,
             FocusMode = FocusModeEnum.None,
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin, // its own width, never stretched by the column
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
+        var portrait = new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = MouseFilterEnum.Ignore,
+            AnchorBottom = 1,
+            OffsetLeft = PortraitInset,
+            OffsetTop = PortraitInset,
+            OffsetRight = PortraitInset + PortraitSize,
+            OffsetBottom = -PortraitInset,
+        };
+        button.AddChild(portrait);
         var bars = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         bars.AddThemeConstantOverride("separation", UiSpacing.Cell);
         var movement = new GaugeBar { Colour = GaugeBar.Movement, CustomMinimumSize = new Vector2(BarWidth, 0) };
         bars.AddChild(movement);
         var mana = new GaugeBar { Colour = GaugeBar.Mana, CustomMinimumSize = new Vector2(BarWidth, 0) };
         bars.AddChild(mana);
-        var entry = new ListEntry(button, UiFrames.Bevel(button, BevelKind.Slot), movement, mana);
+        var entry = new ListEntry(button, UiFrames.Bevel(button, BevelKind.Slot), portrait, movement, mana);
         button.AddChild(bars);
         bars.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide);
         bars.OffsetLeft = -((2 * BarWidth) + (2 * UiSpacing.Cell));
         bars.OffsetRight = -UiSpacing.Cell - 2;
-        bars.OffsetTop = UiIcons.IconPadding;
-        bars.OffsetBottom = -UiIcons.IconPadding;
+        bars.OffsetTop = PortraitInset + UiSpacing.Cell;
+        bars.OffsetBottom = -PortraitInset - UiSpacing.Cell;
 
         var id = hero.Id;
         button.Pressed += () =>
@@ -185,10 +203,10 @@ public partial class HeroListPanel : BoxContainer
         if (entry.Shown != (card.Portrait, hero.Name))
         {
             entry.Shown = (card.Portrait, hero.Name);
-            (button.Text, button.TooltipText) = (hero.Name, ""); // the icon takes the name as its label
-            button.WithIcon(HeroIcons.PortraitOrPlaceholder(card.Portrait, hero.Name, PortraitSize), PortraitSize);
-            button.IconAlignment = HorizontalAlignment.Left;
-            button.CustomMinimumSize = new Vector2(PortraitSize + (2 * UiIcons.IconPadding) + (2 * BarWidth) + (3 * UiSpacing.Cell), PortraitSize + (2 * UiIcons.IconPadding));
+            (button.Text, button.TooltipText) = (hero.Name, "");
+            button.WithoutText(); // the name is the label on the status bar
+            entry.Portrait.Texture = HeroIcons.PortraitOrPlaceholder(card.Portrait, hero.Name, PortraitSize);
+            button.CustomMinimumSize = UiSizes.Size(PortraitInset + PortraitSize + (2 * BarWidth) + (3 * UiSpacing.Cell), UiSizes.ListEntryHeight);
         }
 
         button.SetPressedNoSignal(hero.Id == _selected);
@@ -198,11 +216,13 @@ public partial class HeroListPanel : BoxContainer
     }
 
     /// <summary>A hero's entry and the parts a refresh changes; <see cref="Shown"/> is the portrait and name it shows.</summary>
-    private sealed class ListEntry(Button button, BevelFrame frame, GaugeBar movement, GaugeBar mana)
+    private sealed class ListEntry(Button button, BevelFrame frame, TextureRect portrait, GaugeBar movement, GaugeBar mana)
     {
         public Button Button { get; } = button;
 
         public BevelFrame Frame { get; } = frame;
+
+        public TextureRect Portrait { get; } = portrait;
 
         public GaugeBar Movement { get; } = movement;
 

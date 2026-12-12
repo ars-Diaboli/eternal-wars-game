@@ -6,6 +6,7 @@
 #
 #   ./tools/perf-editor.ps1 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
 #   ./tools/perf-editor.ps1 -Godot "..." -Dense
+#   ./tools/perf-editor.ps1 -Godot "..." -ModelTextures 256     # the models' light texture set (ADR-552)
 #
 # Runs in real time in a window (not under Movie Maker) with vsync off, so it needs a GPU and a display, and the frame times are this
 # computer's. The map and the report go to .perf/; -Runs repeats the timing and keeps every report.
@@ -29,6 +30,9 @@ param(
     [switch]$Dense,
     # How long one run may take before the editor is stopped and the run fails.
     [int]$TimeoutSeconds = 300,
+    # The models' texture set the run draws (ADR-552): 1024, the default preference, or 256, the light set.
+    [ValidateSet(1024, 256)]
+    [int]$ModelTextures = 1024,
     # Play the editor's sound. Without it the run is silent (Godot's Dummy audio driver).
     [switch]$Sound
 )
@@ -77,6 +81,9 @@ for ($run = 1; $run -le $Runs; $run++) {
     $dir = Join-Path $Out "run$run"
     Remove-Item $dir -Recurse -ErrorAction SilentlyContinue # the default settings and layout, no autosaves to offer
     New-Item -ItemType Directory -Force $dir | Out-Null
+    if ($ModelTextures -ne 1024) { # the editor's preferences beside the run's settings (its data folder)
+        Set-Content (Join-Path $dir 'editor-settings.cfg') "[preferences]`n`nmodel_textures=$ModelTextures"
+    }
     $report = Join-Path $dir 'report.txt'
     # Started as a process of its own (its arguments quoted one by one), so a run that hangs is stopped after the timeout.
     $start = [Diagnostics.ProcessStartInfo]::new($Godot)

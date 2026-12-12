@@ -14,6 +14,7 @@ public class GraphicsLevelTests
         Assert.Same(GraphicsLevel.High, level);
         Assert.True(level is { Occlusion: true, Bloom: true, VolumetricMist: true, Fireflies: 1f, Nebula: true, SoftShadows: true, RenderScale: 1f });
         Assert.Equal((4096, 4, 100f), (level.ShadowAtlas, level.ShadowSplits, level.ShadowDistance)); // the renderer's and the sun's own
+        Assert.Equal(ModelTextureSets.Full, level.ModelTextures); // the models' full textures (ADR-552)
     }
 
     [Theory]
@@ -29,7 +30,7 @@ public class GraphicsLevelTests
         Assert.True(!b.Nebula || a.Nebula);
         Assert.True(!b.SoftShadows || a.SoftShadows);
         Assert.True(b.Fireflies <= a.Fireflies && b.ShadowAtlas <= a.ShadowAtlas && b.ShadowSplits <= a.ShadowSplits);
-        Assert.True(b.ShadowDistance <= a.ShadowDistance && b.RenderScale <= a.RenderScale);
+        Assert.True(b.ShadowDistance <= a.ShadowDistance && b.RenderScale <= a.RenderScale && b.ModelTextures <= a.ModelTextures);
         Assert.NotEqual(a, b);
     }
 

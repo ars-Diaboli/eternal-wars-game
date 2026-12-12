@@ -148,7 +148,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         _narrow = IsInsideTree() && GetViewportRect().Size.X < NarrowWidth;
         var tile = GearTileSize;
         _gear = new HeroGearSection(this, tile, scrollingBackpack: true);
-        _machines = new WarMachineSlotsSection(this, vertical: true, coloured: true, tile);
+        _machines = new WarMachineSlotsSection(this, vertical: true, tile);
         var slotGap = Mathf.RoundToInt(tile * 0.2f);
         _gear.Doll.SpaceMiscSlots(slotGap);
         _machines.Row.AddThemeConstantOverride("separation", slotGap);

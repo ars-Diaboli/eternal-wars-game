@@ -49,7 +49,7 @@ public partial class AdventureWorldView : Node3D
         var levels = state.Map.Levels;
         (_grounds, _clutter, _objects) = (new AdventureMapView?[levels], new GroundClutterView?[levels], new MapObjectsView?[levels]);
         _built = new bool[levels];
-        _scenery = new SceneryModels(); // the models one level loads, the other draws too
+        _scenery = new SceneryModels(context.ModelTextures); // the models one level loads, the other draws too (ADR-552: in the set asked for)
         _scenery.Prefetch(state.Map, MapObjectsView.Drawn(context)); // read while the ground is made
         PathStrips.Prefetch(state.Map);
         var shown = Math.Clamp(context.Level, 0, levels - 1);

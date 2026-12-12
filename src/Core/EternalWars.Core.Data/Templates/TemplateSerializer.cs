@@ -25,9 +25,12 @@ public static class TemplateSerializer
             throw new FormatException($"Template file is not valid: {e.Message}", e);
         }
 
-        return template.FormatVersion > MapTemplate.CurrentFormatVersion
-            ? throw new NotSupportedException($"Template format v{template.FormatVersion} is newer than supported v{MapTemplate.CurrentFormatVersion}.")
-            : template;
+        if (template.FormatVersion > MapTemplate.CurrentFormatVersion)
+        {
+            throw new NotSupportedException($"Template format v{template.FormatVersion} is newer than supported v{MapTemplate.CurrentFormatVersion}.");
+        }
+
+        return template.Fairness.HasKnownRules() ? template : throw new FormatException("Template file has an unknown fairness rule.");
     }
 
     public static void Save(MapTemplate template, string path) => AtomicFile.WriteAllText(path, Serialize(template));

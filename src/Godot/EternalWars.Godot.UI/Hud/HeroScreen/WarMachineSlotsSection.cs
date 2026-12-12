@@ -2,7 +2,6 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
-using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -14,11 +13,11 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
 /// The new hero screen's war machines (ADR-407): one slot per machine a hero can own (ADR-056: its town's offensive machine, the healing tent and
-/// the ammo cart), each the machine's icon (its initials until drawn), dim and silver while the hero has none. On the exchange screen (<see cref="Across"/>)
-/// an owned machine the other hero lacks has a hover badge that gives it across (<see cref="GiveWarMachineCommand"/>). The slots stand in a column
-/// (<c>vertical</c>) on both screens; the hero screen shows owned machines in colour whatever the icons' look (<c>coloured</c>, ADR-461).
+/// the ammo cart), each the machine's icon (its initials until drawn): in colour while the hero has it, whatever the icons' look; the silver
+/// picture, dim, draws an empty slot (ADR-553). On the exchange screen (<see cref="Across"/>) an owned machine the other hero lacks has a hover
+/// badge that gives it across (<see cref="GiveWarMachineCommand"/>). The slots stand in a column (<c>vertical</c>) on both screens.
 /// </summary>
-internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertical = false, bool coloured = false, int slotSize = ArtifactTile.DefaultSize)
+internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertical = false, int slotSize = ArtifactTile.DefaultSize)
     : HeroSection(panel)
 {
 
@@ -38,7 +37,6 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
         {
             var name = TownRules.WarMachineName(state, hero, slot);
             var owned = hero.WarMachines.Contains(slot);
-            IconStyle? iconStyle = owned ? (coloured ? IconStyle.Coloured : null) : IconStyle.Aluminium;
             var frame = new PanelContainer
             {
                 CustomMinimumSize = UiSizes.Square(slotSize),
@@ -48,7 +46,8 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
             };
             frame.SetMeta(AutoInput.LabelMeta, owned ? name : $"{name}: —");
             frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));
-            frame.AddChild(HeroIcons.Machine(state, hero, slot, slotSize - 8, iconStyle) is { } texture
+            var picture = owned ? HeroIcons.Machine(state, hero, slot, slotSize - 8) : HeroIcons.EmptyMachineSlot(state, hero, slot, slotSize - 8);
+            frame.AddChild(picture is { } texture
                 ? new TextureRect
                 {
                     Texture = texture,

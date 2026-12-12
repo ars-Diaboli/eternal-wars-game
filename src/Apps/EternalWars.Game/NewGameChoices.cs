@@ -139,11 +139,11 @@ internal static class NewGameChoices
                 var (state, generation) = MapGenerator.Build(
                     template, request.Size, request.Options.Seed, players, request.Options, content, request.MaxHeroes, request.Monsters);
                 generated(state, GenerationInfo.Of(template.Name, request.Size, request.Options.Seed, generation.Attempt, request.Monsters));
-                return new RandomMapResult(state, generation.Problems);
+                return new RandomMapResult(state, generation.Problems) { Advisories = generation.Advisories };
             },
             template.MinTeams,
             template.MaxTeams,
             template.MaxHeroes,
-            template.Tournament);
+            template.Tournament) { Fairness = template.Fairness.Describe() };
     }
 }

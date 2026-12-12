@@ -11,11 +11,8 @@ namespace EternalWars.Godot.UI;
 /// </summary>
 public static class DifficultyIcons
 {
-    /// <summary>
-    /// A piece's side on the new-game screen's difficulty row and the victory screen: a hero portrait's in the adventure map's hero list, so
-    /// the pieces read as large as the heroes.
-    /// </summary>
-    public const int Size = Hud.HeroListPanel.PortraitSize;
+    /// <summary>A piece's side on the new-game screen's difficulty row and the victory screen.</summary>
+    public const int Size = UiSizes.DifficultyPiece;
 
     private static readonly Dictionary<(Difficulty, int), Texture2D?> Cache = [];
 

@@ -51,7 +51,9 @@
   2/8**, and so on. War machines ignore it.
 - **Ranged penalty** (ADR-072): 1. add distance and cover, 2. subtract **Marksmanship** (−2/8 / −4/8 / −6/8), 3. **above 7/8 the target
   cannot be shot**. A shot deals (8 − penalty)/8 (`BattleGrid.RangedPenaltyEighths`). Example: wall 4/8 + 4×4 creature 2/8 + small obstacle
-  1/8 = 7/8, still allowed (12.5 %); one more blocker and the shot is impossible.
+  1/8 = 7/8, still allowed (12.5 %); one more blocker and the shot is impossible. The shoot cursor shows the share of its damage the shot
+  keeps while it is below one: (8 − penalty)/8, halved again into or out of Darkness, as a fraction in lowest terms (7/8, 1/2, 7/16;
+  `ShotFactor`, ADR-553); the status bar's estimate (ADR-314) has the stacks' own numbers.
 
 ## Damage
 **HoMM3 baseline** (ADR-033): base damage (rolled per stack in the creature's min–max) × stack size; +5 % per Attack point above the target's
@@ -191,6 +193,8 @@ ADR-099, ADR-106, built ADR-109 and ADR-120 (CMB-11). Numbers are placeholders; 
   three best spells, and casting nothing, are each played out on a copy of the battle with its own random numbers, to the end of the next
   round (the hero casting nothing more there); the one that leaves the side the most Fight Value of health over the enemy's (a beaten
   side's counts as none), plus what lasting spells still hold, is cast, the best-looking on a tie. A creature caster casts when its spell
-  is worth more than its own blow or shot (a buff only when it has nothing to hit).
+  is worth more than its own blow or shot; a buff only when it has nothing to hit, but a heal (Regrowth) is weighed like a damage spell,
+  by the Fight Value of the hit points it surely gives back (the wound the stack's top creature carries, up to one round's regrowth;
+  ADR-548).
 - **Health bars** (ADR-118, ADR-145): each stack shows a bar under its count, the top creature's hit points against its full health: green
   over 50 %, yellow 21–50 %, red 20 % and below.

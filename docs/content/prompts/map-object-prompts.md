@@ -252,4 +252,5 @@ separate, two-tile object).
 3. Put the six piles side by side beside their icons: the same material and colour each.
 4. Put the files in `src/Godot/EternalWars.Godot.Assets/models/objects/` (pictures inside the file go beside it in `textures/`, at most
    1024 px) and add a line to the folder's `CREDITS.md` with the tool and its licence terms. The map draws an object as its model as
-   soon as the file is there (ADR-437); one without keeps its boxes.
+   soon as the file is there (ADR-437); one without keeps its boxes. Then run `python tools/model-textures.py`: a model with a picture over
+   256 px gets its light copy (ADR-552; [development.md](../../technical/development.md#model-texture-sets)).

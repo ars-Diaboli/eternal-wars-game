@@ -16,8 +16,54 @@ namespace EternalWars.Core.Generation;
 /// <param name="GuardPower">The least guard power a hero must beat to walk from the start town to the nearest rival start town.</param>
 public sealed record StartMeasure(int Slot, string Zone, int MineDistance, int TreasureValue, int GuardPower);
 
-/// <summary>The measures of every start and what is wrong with the map (unreachable places, starts that differ too much).</summary>
-public sealed record FairnessReport(IReadOnlyList<StartMeasure> Starts, IReadOnlyList<string> Problems);
+/// <summary>
+/// One team's measure off its alike group's average by more than the tolerance (ADR-117): enforced (a problem) or advisory (a note) by the
+/// template's <see cref="TemplateFairness"/> (ADR-550).
+/// </summary>
+/// <param name="Measure">The measure.</param>
+/// <param name="Team">The team as the message names it: "team 2" or a lone start zone's id in quotes.</param>
+/// <param name="Slots">The team's start slots.</param>
+/// <param name="Value">The team's number (its members' average distance or guard power, or their treasure added up).</param>
+/// <param name="Average">The group's average.</param>
+/// <param name="Allowed">How far off the average a number may be.</param>
+/// <param name="Advisory">Whether the template makes the measure advisory, so the gap fails nothing.</param>
+/// <param name="Teams">How many teams the group compares.</param>
+/// <param name="Failing">How many of them are off on this measure.</param>
+public sealed record FairnessGap(
+    FairnessMeasure Measure, string Team, IReadOnlyList<int> Slots, int Value, double Average, double Allowed, bool Advisory, int Teams = 2, int Failing = 1)
+{
+    /// <summary>Whether the team has less than its group.</summary>
+    public bool Low => Value < Average;
+
+    /// <summary>How far beyond the allowed band the number is.</summary>
+    public double Excess => Math.Abs(Value - Average) - Allowed;
+
+    public string Message => Measure switch
+    {
+        FairnessMeasure.MineDistance => Text("its mines are", "tiles away"),
+        FairnessMeasure.TreasureValue => Text("the treasure nearest to it is", "worth"),
+        _ => Text("the way to its nearest rival is", "guarded by"),
+    };
+
+    private string Text(string what, string unit) =>
+        $"Unfair start {Team}: {what} {unit} {Value}, the alike starts {Math.Round(Average)} on average (allowed ±{Math.Round(Allowed)}).";
+}
+
+/// <summary>
+/// The measures of every start and what is wrong with the map: <see cref="Problems"/> (unreachable places, a tournament's parts that meet,
+/// enforced measures whose starts differ too much) fail an attempt; <see cref="Advisories"/> (advisory measures' gaps, ADR-550) do not.
+/// </summary>
+public sealed record FairnessReport(IReadOnlyList<StartMeasure> Starts, IReadOnlyList<string> Problems)
+{
+    /// <summary>The gaps of the measures the template makes advisory, as messages.</summary>
+    public IReadOnlyList<string> Advisories { get; init; } = [];
+
+    /// <summary>Every gap, enforced and advisory, in the order of the messages.</summary>
+    public IReadOnlyList<FairnessGap> Gaps { get; init; } = [];
+
+    /// <summary>Whether every problem is an enforced gap (no place unreached, no tournament part met): what a repair may mend (ADR-551).</summary>
+    public bool OnlyGaps => Problems.Count == Gaps.Count(g => !g.Advisory);
+}
 
 /// <summary>
 /// The whole-map check of the generator (ADR-071, RMG-8, ADR-117), after every stage has run:
@@ -26,16 +72,17 @@ public sealed record FairnessReport(IReadOnlyList<StartMeasure> Starts, IReadOnl
 /// start town. Walking is the game's: 8 ways over passable ground around blocked object cells, through guards (they are fought), pickups, border
 /// guards and garrisons, by gates and portals; any other entrance ends a way. A tournament (ADR-366) wants the opposite between the players: neither
 /// start town can walk to the other or to anything in the other's part of the map (<see cref="MapTemplate.Reach"/>), and its starts have no
-/// rival to measure a guarded way to.</item>
+/// rival to measure a guarded way to. Always enforced.</item>
 /// <item><b>Fairness</b>: start zones the template makes alike (the same size, towns, mines, piles, treasure and monsters) are compared by
 /// <see cref="StartMeasure.MineDistance"/>, <see cref="StartMeasure.TreasureValue"/> and <see cref="StartMeasure.GuardPower"/>. Each must be within
 /// <see cref="TolerancePercent"/> of the group's average, or within a small slack of it (<see cref="DistanceSlack"/> tiles, <see cref="TreasureSlack"/>
-/// gold, <see cref="GuardSlack"/> power) so that small numbers do not fail on a tile or a pile.</item>
+/// gold, <see cref="GuardSlack"/> power) so that small numbers do not fail on a tile or a pile. The template says per measure whether a gap is a
+/// problem, an advisory note or not looked for (<see cref="MapTemplate.Fairness"/>, ADR-550); a measure turned off is not measured (0).</item>
 /// </list>
-/// Each failure is a generator problem, so <see cref="MapGenerator.GenerateBest"/> tries the next sub-seed and reports the best map when none passes.
-/// Distances count an orthogonal step as 1 and a diagonal one as 1.5.
+/// Each problem is a generator problem: <see cref="FairnessRepairs"/> mends small gaps (ADR-551), else <see cref="MapGenerator.GenerateBest"/> tries
+/// the next sub-seed and reports the best map when none passes. Distances count an orthogonal step as 1 and a diagonal one as 1.5.
 /// </summary>
-public static class MapFairness
+public static partial class MapFairness
 {
     public const int TolerancePercent = Domain.Analysis.MapAnalysis.AlikePercent;
 
@@ -47,10 +94,14 @@ public static class MapFairness
 
     private const int Unreached = int.MaxValue;
 
-    public static FairnessReport Check(MapTemplate template, GeneratedMap map)
+    public static FairnessReport Check(MapTemplate template, GeneratedMap map) => Check(template, map, out _);
+
+    /// <summary><see cref="Check(MapTemplate, GeneratedMap)"/>, giving the walks it made for a repair to read (ADR-551).</summary>
+    internal static FairnessReport Check(MapTemplate template, GeneratedMap map, out Survey survey)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(map);
+        var rules = template.Fairness;
         var creatures = map.Content.Creatures;
         var problems = new List<string>();
         var walk = new Walk(map, creatures);
@@ -60,6 +111,7 @@ public static class MapFairness
         var walked = new int[starts.Count][];
         Parallel.For(0, starts.Count, i => walked[i] = walk.Distances(starts[i].Town.VisitPosition));
         var distances = walked.ToList();
+        survey = new Survey(starts, distances, walk);
 
         // Connectivity: start to start, and everything to some start.
         for (var i = 0; i < starts.Count; i++)
@@ -102,23 +154,73 @@ public static class MapFairness
             }
         }
 
-        // The measures.
+        // The measures the template looks at (ADR-550).
+        var measures = Measure(template, map, survey);
+
+        // Teams are compared, not players: allies share what lies between them (a player without a team is a team of one). Teams compare when their
+        // start zones are alike: per team the average distance and guard power, and the treasure added up.
+        var teams = measures.GroupBy(m => template.Zone(m.Zone)!.Team is { } team ? $"team {team}" : $"'{m.Zone}'").Select(g => (
+            Name: g.Key,
+            Slots: (IReadOnlyList<int>)[.. g.Select(m => m.Slot)],
+            Signature: string.Join("+", g.Select(m => Signature(template.Zone(m.Zone)!)).Order(StringComparer.Ordinal)),
+            Mines: (int)Math.Round(g.Average(m => m.MineDistance)),
+            Treasure: g.Sum(m => m.TreasureValue),
+            Guard: (int)Math.Round(g.Average(m => m.GuardPower)))).ToList();
+        var gaps = new List<FairnessGap>();
+        foreach (var group in teams.GroupBy(t => t.Signature).Where(g => g.Count() > 1))
+        {
+            var members = group.ToList();
+            Compare(members, rules.Mines, FairnessMeasure.MineDistance, t => (t.Name, t.Slots), t => t.Mines, DistanceSlack, gaps);
+            Compare(members, rules.Treasure, FairnessMeasure.TreasureValue, t => (t.Name, t.Slots), t => t.Treasure, TreasureSlack, gaps);
+            Compare(members, rules.GuardWay, FairnessMeasure.GuardPower, t => (t.Name, t.Slots), t => t.Guard, GuardSlack, gaps);
+        }
+
+        problems.AddRange(gaps.Where(g => !g.Advisory).Select(g => g.Message));
+        return new FairnessReport(measures, problems) { Gaps = gaps, Advisories = [.. gaps.Where(g => g.Advisory).Select(g => g.Message)] };
+    }
+
+    /// <summary>The walks of a check: the start towns (one a slot, in slot order), each one's walking costs and the walk itself.</summary>
+    internal sealed record Survey(IReadOnlyList<GeneratedTown> Starts, IReadOnlyList<int[]> Distances, Walk Walk)
+    {
+        /// <summary>The cost of walking from start <paramref name="start"/> to the tile (<see cref="Unreached"/> where it cannot).</summary>
+        public int At(int start, MapPosition position) => Walk.At(Distances[start], position);
+
+        /// <summary>
+        /// The weights a treasure item at <paramref name="position"/> is split between the starts by (1 / distance², ADR-117; 0 for a start that
+        /// does not reach it) and their sum (0 where none reaches it): start i's share of a value v is v × weight / total.
+        /// </summary>
+        public (double[] Weights, double Total) Shares(MapPosition position)
+        {
+            var weights = new double[Distances.Count];
+            var total = 0.0;
+            for (var i = 0; i < weights.Length; i++)
+            {
+                var d = Walk.At(Distances[i], position);
+                weights[i] = d == Unreached ? 0 : 1.0 / Math.Pow(Math.Max(d, 2), 2);
+                total += weights[i];
+            }
+
+            return (weights, total);
+        }
+
+        /// <summary>The walking cost from start <paramref name="start"/> to the nearest of the mines (0 when none is reached).</summary>
+        public int NearestMine(int start, IEnumerable<Mine> mines) =>
+            mines.Select(m => At(start, m.VisitPosition)).Where(d => d != Unreached).DefaultIfEmpty(0).Min();
+    }
+
+    /// <summary>Each start's measures, 0 for a measure the template turns off.</summary>
+    private static List<StartMeasure> Measure(MapTemplate template, GeneratedMap map, Survey survey)
+    {
+        var rules = template.Fairness;
+        var starts = survey.Starts;
         var mines = map.Objects.OfType<Mine>().ToList();
         var resources = mines.Select(m => m.Resource).Distinct().Order().ToList();
         var treasure = new double[starts.Count];
-        foreach (var item in map.Objects.Where(o => map.TreasureValues.ContainsKey(o.Id)))
+        foreach (var item in rules.Treasure == FairnessRule.Off ? [] : map.Objects.Where(o => map.TreasureValues.ContainsKey(o.Id)))
         {
-            var near = distances.Select(d => walk.At(d, item.VisitPosition)).ToList();
-            var best = near.Min();
-            if (best == Unreached)
-            {
-                continue;
-            }
-
             // Shared by closeness (1 / distance²): an item half-way between two starts counts half for each, one in a start zone almost wholly for it.
-            var weights = near.Select(d => d == Unreached ? 0 : 1.0 / Math.Pow(Math.Max(d, 2), 2)).ToList();
-            var total = weights.Sum();
-            for (var i = 0; i < starts.Count; i++)
+            var (weights, total) = survey.Shares(item.VisitPosition);
+            for (var i = 0; i < starts.Count && total > 0; i++)
             {
                 treasure[i] += map.TreasureValues[item.Id] * weights[i] / total;
             }
@@ -126,14 +228,14 @@ public static class MapFairness
 
         // The least guard to a rival, each start's on its own (they only read the map).
         var guards = new int[starts.Count];
-        Parallel.For(0, starts.Count, i =>
+        if (rules.GuardWay != FairnessRule.Off)
         {
-            var zone = template.Zones[starts[i].Zone];
-            var rivals = template.Tournament
-                ? []
-                : starts.Where((s, j) => j != i && !Allies(template, zone, template.Zones[s.Zone])).Select(s => s.Town.VisitPosition).ToList();
-            guards[i] = rivals.Count == 0 ? 0 : walk.LeastGuard(starts[i].Town.VisitPosition, rivals);
-        });
+            Parallel.For(0, starts.Count, i =>
+            {
+                var rivals = Rivals(template, starts, i);
+                guards[i] = rivals.Count == 0 ? 0 : survey.Walk.LeastGuard(starts[i].Town.VisitPosition, rivals);
+            });
+        }
 
         var measures = new List<StartMeasure>();
         for (var i = 0; i < starts.Count; i++)
@@ -141,32 +243,43 @@ public static class MapFairness
             var slot = starts[i].Slot!.Value;
             var zone = template.Zones[starts[i].Zone];
             var mineDistance = 0L;
-            foreach (var resource in resources)
+            foreach (var resource in rules.Mines == FairnessRule.Off ? [] : resources)
             {
-                var nearest = mines.Where(m => m.Resource == resource).Select(m => walk.At(distances[i], m.VisitPosition)).Where(d => d != Unreached).DefaultIfEmpty(0).Min();
-                mineDistance += nearest;
+                mineDistance += survey.NearestMine(i, mines.Where(m => m.Resource == resource));
             }
 
             measures.Add(new StartMeasure(slot, zone.Id, (int)(mineDistance / 2), (int)Math.Round(treasure[i]), guards[i]));
         }
 
-        // Teams are compared, not players: allies share what lies between them (a player without a team is a team of one). Teams compare when their
-        // start zones are alike: per team the average distance and guard power, and the treasure added up.
-        var teams = measures.GroupBy(m => template.Zone(m.Zone)!.Team is { } team ? $"team {team}" : $"'{m.Zone}'").Select(g => (
-            Name: g.Key,
-            Signature: string.Join("+", g.Select(m => Signature(template.Zone(m.Zone)!)).Order(StringComparer.Ordinal)),
-            Mines: (int)Math.Round(g.Average(m => m.MineDistance)),
-            Treasure: g.Sum(m => m.TreasureValue),
-            Guard: (int)Math.Round(g.Average(m => m.GuardPower)))).ToList();
-        foreach (var group in teams.GroupBy(t => t.Signature).Where(g => g.Count() > 1))
-        {
-            var members = group.ToList();
-            Compare(members, t => t.Name, t => t.Mines, DistanceSlack, "its mines are", "tiles away", problems);
-            Compare(members, t => t.Name, t => t.Treasure, TreasureSlack, "the treasure nearest to it is", "worth", problems);
-            Compare(members, t => t.Name, t => t.Guard, GuardSlack, "the way to its nearest rival is", "guarded by", problems);
-        }
+        return measures;
+    }
 
-        return new FairnessReport(measures, problems);
+    /// <summary>The start towns a start's guard way may end at: the other starts' that are not its allies (none in a tournament).</summary>
+    internal static List<MapPosition> Rivals(MapTemplate template, IReadOnlyList<GeneratedTown> starts, int start)
+    {
+        var zone = template.Zones[starts[start].Zone];
+        return template.Tournament
+            ? []
+            : [.. starts.Where((s, j) => j != start && !Allies(template, zone, template.Zones[s.Zone])).Select(s => s.Town.VisitPosition)];
+    }
+
+    /// <summary>The groups of alike teams (two teams or more), each team as its starts' indices: what the check compares (ADR-117).</summary>
+    internal static List<List<int[]>> Groups(MapTemplate template, IReadOnlyList<GeneratedTown> starts) =>
+    [
+        .. Enumerable.Range(0, starts.Count)
+            .GroupBy(i => template.Zones[starts[i].Zone] is { Team: { } team } ? $"team {team}" : $"'{template.Zones[starts[i].Zone].Id}'")
+            .Select(g => (Members: g.ToArray(), Signature: string.Join("+", g.Select(i => Signature(template.Zones[starts[i].Zone])).Order(StringComparer.Ordinal))))
+            .GroupBy(t => t.Signature)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Select(t => t.Members).ToList()),
+    ];
+
+    /// <summary>How far, added up, the teams' numbers lie beyond the band the check allows around their average (0 when every one is inside).</summary>
+    internal static double Excess(IReadOnlyList<int> values, int slack)
+    {
+        var average = values.Average(v => (double)v);
+        var allowed = Math.Max(average * TolerancePercent / 100, slack);
+        return values.Sum(v => Math.Max(0, Math.Abs(v - average) - allowed));
     }
 
     private static bool Allies(MapTemplate template, TemplateZone a, TemplateZone b) => a.Team is { } team && b.Team == team;
@@ -176,238 +289,21 @@ public static class MapFairness
         $"{zone.Size}|{zone.Level}|{zone.PlayerTowns}|{zone.NeutralTowns}|{string.Join(",", zone.Mines.Where(m => m.Value > 0).OrderBy(m => m.Key).Select(m => $"{m.Key}{m.Value}"))}"
         + $"|{zone.ExtraPiles}|{string.Join(",", zone.Treasure.Select(t => $"{t.MinValue}-{t.MaxValue}x{t.Count}d{t.Density}"))}|{zone.Monsters}|{zone.Obelisks}";
 
-    private static void Compare<T>(List<T> members, Func<T, string> name, Func<T, int> measure, int slack, string what, string unit, List<string> problems)
+    private static void Compare<T>(
+        List<T> members, FairnessRule rule, FairnessMeasure measure, Func<T, (string Name, IReadOnlyList<int> Slots)> team, Func<T, int> value, int slack, List<FairnessGap> gaps)
     {
-        var average = members.Average(m => (double)measure(m));
+        if (rule == FairnessRule.Off)
+        {
+            return;
+        }
+
+        var average = members.Average(m => (double)value(m));
         var allowed = Math.Max(average * TolerancePercent / 100, slack);
-        foreach (var member in members.Where(m => Math.Abs(measure(m) - average) > allowed))
+        var failing = members.Where(m => Math.Abs(value(m) - average) > allowed).ToList();
+        foreach (var member in failing)
         {
-            problems.Add($"Unfair start {name(member)}: {what} {unit} {measure(member)}, the alike starts {Math.Round(average)} on average (allowed ±{Math.Round(allowed)}).");
+            var (name, slots) = team(member);
+            gaps.Add(new FairnessGap(measure, name, slots, value(member), average, allowed, rule == FairnessRule.Advisory, members.Count, failing.Count));
         }
-    }
-
-    /// <summary>Walking over the generated map as a hero would.</summary>
-    private sealed class Walk
-    {
-        private static readonly (int Dx, int Dy, int Cost)[] Steps =
-            [(1, 0, 2), (-1, 0, 2), (0, 1, 2), (0, -1, 2), (1, 1, 3), (1, -1, 3), (-1, 1, 3), (-1, -1, 3)];
-
-        private readonly GeneratedMap _map;
-        private readonly int _size;
-        private readonly int _levels;
-        private readonly bool[] _blocked;
-        private readonly bool[] _stops;
-        private readonly Dictionary<int, int> _teleports = [];
-        private readonly Dictionary<int, List<(int Guard, int Power)>> _guarded = [];
-
-        public Walk(GeneratedMap map, CreatureCatalog creatures)
-        {
-            _map = map;
-            _size = map.Map.Width;
-            _levels = map.Map.Levels;
-            _blocked = new bool[_size * _size * _levels];
-            _stops = new bool[_blocked.Length];
-            for (var i = 0; i < _blocked.Length; i++)
-            {
-                var p = Position(i);
-                _blocked[i] = map.Map.GetTerrain(p) == TerrainPainter.WallTerrain || !map.Terrains.IsPassable(map.Map.GetTerrain(p));
-            }
-
-            var byId = map.Objects.ToDictionary(o => o.Id);
-            foreach (var mapObject in map.Objects)
-            {
-                foreach (var (position, cell) in mapObject.OccupiedCells())
-                {
-                    if (cell == FootprintCell.Blocked && map.Map.Contains(position))
-                    {
-                        _blocked[Index(position)] = true;
-                    }
-                }
-
-                if (!mapObject.Definition.Footprint.HasVisit || !map.Map.Contains(mapObject.VisitPosition))
-                {
-                    continue;
-                }
-
-                var visit = Index(mapObject.VisitPosition);
-                if (mapObject.TeleportTarget is { } target && byId.TryGetValue(target, out var exit))
-                {
-                    _teleports[visit] = Index(exit.VisitPosition);
-                }
-                else if (mapObject is not (MonsterGuard or ResourcePile or TreasureChest or ArtifactPickup or MapGarrison) && mapObject.EndsRoute)
-                {
-                    _stops[visit] = true;
-                }
-
-                // The map analysis's strength (ADR-263); the generator always sets the count.
-                var power = (int)Math.Min(int.MaxValue, Domain.Analysis.MapAnalysis.GuardPower(mapObject, creatures));
-                if (power <= 0)
-                {
-                    continue;
-                }
-
-                var zone = mapObject is MonsterGuard monster ? monster.GuardedTiles().Append(monster.Position) : [mapObject.VisitPosition];
-                foreach (var tile in zone.Where(map.Map.Contains))
-                {
-                    if (!_guarded.TryGetValue(Index(tile), out var list))
-                    {
-                        _guarded[Index(tile)] = list = [];
-                    }
-
-                    list.Add((mapObject.Id.Value, power));
-                }
-            }
-        }
-
-        /// <summary>The cost to reach a tile, walking in or landing on it from a gate.</summary>
-        public int At(int[] distances, MapPosition position) =>
-            _map.Map.Contains(position) ? Math.Min(distances[Index(position) * 2], distances[(Index(position) * 2) + 1]) : Unreached;
-
-        /// <summary>
-        /// Walking cost (2 a straight step, 3 a diagonal one) from the start to every tile; <see cref="Unreached"/> where it cannot go. The costs
-        /// are whole numbers of at most 3 a step, so the nodes wait in four buckets by cost instead of a heap (Dial's search, ADR-537): the
-        /// least cost of every node is the one a heap gives.
-        /// </summary>
-        public int[] Distances(MapPosition from)
-        {
-            // A node is a tile and how it was entered: walked onto (even) or landed on from a gate (odd), which lets the hero walk off a gate.
-            var cost = new int[_blocked.Length * 2];
-            Array.Fill(cost, Unreached);
-            List<int>[] buckets = [[], [], [], []];
-            var start = (Index(from) * 2) + 1;
-            cost[start] = 0;
-            buckets[0].Add(start);
-            Span<(int Next, int Cost)> steps = stackalloc (int, int)[Steps.Length];
-            for (var (at, waiting) = (0, 1); waiting > 0; at++)
-            {
-                // A step costs 2 or 3, so nothing joins the bucket being emptied.
-                var bucket = buckets[at & 3];
-                waiting -= bucket.Count;
-                foreach (var current in bucket)
-                {
-                    if (cost[current] != at)
-                    {
-                        continue;
-                    }
-
-                    var count = Next(current, steps);
-                    for (var i = 0; i < count; i++)
-                    {
-                        var (next, step) = steps[i];
-                        if (at + step < cost[next])
-                        {
-                            cost[next] = at + step;
-                            buckets[(at + step) & 3].Add(next);
-                            waiting++;
-                        }
-                    }
-                }
-
-                bucket.Clear();
-            }
-
-            return cost;
-        }
-
-        /// <summary>
-        /// The least guard power on a way from the start to one of the targets (a guard counts when the way steps into the tiles it guards from
-        /// outside them), ties broken by distance.
-        /// </summary>
-        public int LeastGuard(MapPosition from, IReadOnlyList<MapPosition> targets)
-        {
-            var goals = targets.Where(_map.Map.Contains).Select(Index).ToHashSet();
-            var best = new (long Guard, int Distance)[_blocked.Length * 2];
-            Array.Fill(best, (long.MaxValue, int.MaxValue));
-            var open = new PriorityQueue<int, (long, int)>();
-            var start = (Index(from) * 2) + 1;
-            best[start] = (0, 0);
-            open.Enqueue(start, (0, 0));
-            Span<(int Next, int Cost)> steps = stackalloc (int, int)[Steps.Length];
-            while (open.TryDequeue(out var current, out var at))
-            {
-                if (at.CompareTo(best[current]) > 0)
-                {
-                    continue;
-                }
-
-                if (goals.Contains(current / 2))
-                {
-                    return (int)Math.Min(int.MaxValue, at.Item1);
-                }
-
-                var here = _guarded.GetValueOrDefault(current / 2);
-                var count = Next(current, steps);
-                for (var i = 0; i < count; i++)
-                {
-                    var (next, step) = steps[i];
-                    var entered = _guarded.TryGetValue(next / 2, out var guards) ? Entered(guards, here) : 0;
-                    var candidate = (at.Item1 + entered, at.Item2 + step);
-                    if (candidate.CompareTo(best[next]) < 0)
-                    {
-                        best[next] = candidate;
-                        open.Enqueue(next, candidate);
-                    }
-                }
-            }
-
-            return 0; // no way at all: the connectivity check reports it
-        }
-
-        /// <summary>The power of the guards of a tile stepped into from a tile guarded by <paramref name="here"/>: those not guarding both.</summary>
-        private static long Entered(List<(int Guard, int Power)> guards, List<(int Guard, int Power)>? here)
-        {
-            var power = 0L;
-            foreach (var (guard, value) in guards)
-            {
-                if (here is null || here.TrueForAll(h => h.Guard != guard))
-                {
-                    power += value;
-                }
-            }
-
-            return power;
-        }
-
-        /// <summary>
-        /// The nodes one step on, written to <paramref name="into"/> and counted: walked onto a gate, only its exit (landed on); walked onto
-        /// another entrance that ends a route, none; else the passable tiles around, in the order of <see cref="Steps"/>.
-        /// </summary>
-        private int Next(int node, Span<(int Next, int Cost)> into)
-        {
-            var (current, landed) = (node / 2, node % 2 == 1);
-            if (!landed && _teleports.TryGetValue(current, out var exit))
-            {
-                into[0] = ((exit * 2) + 1, 2);
-                return 1;
-            }
-
-            if (!landed && _stops[current])
-            {
-                return 0;
-            }
-
-            var count = 0;
-            var (px, py, level) = (current % _size, current / _size % _size, current / (_size * _size));
-            foreach (var (dx, dy, cost) in Steps)
-            {
-                var (x, y) = (px + dx, py + dy);
-                if (x < 0 || y < 0 || x >= _size || y >= _size)
-                {
-                    continue;
-                }
-
-                var next = (((level * _size) + y) * _size) + x;
-                if (!_blocked[next])
-                {
-                    into[count++] = (next * 2, cost);
-                }
-            }
-
-            return count;
-        }
-
-        private int Index(MapPosition p) => (((p.Level * _size) + p.Y) * _size) + p.X;
-
-        private MapPosition Position(int index) => new(index % _size, index / _size % _size, index / (_size * _size));
     }
 }

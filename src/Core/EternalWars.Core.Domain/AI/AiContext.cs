@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Visibility;
 
 namespace EternalWars.Core.Domain.AI;
 
@@ -17,6 +18,7 @@ namespace EternalWars.Core.Domain.AI;
 internal sealed class AiContext(GameSession session, AiWeights weights, bool controlHumanSlots)
 {
     private readonly List<string> _refusals = [];
+    private readonly List<KnownObject> _guardsAround = []; // GuardsToBeat's, reused
 
     public GameSession Session => session;
 
@@ -131,12 +133,77 @@ internal sealed class AiContext(GameSession session, AiWeights weights, bool con
 
     public Army Seen(Hero enemy) => AdventureIntel.Reckoned(AdventureIntel.ScoutHero(State, enemy, State.CurrentPlayer.Id).Stacks);
 
+    /// <summary>A monster as the player reckons it (<see cref="Seen(IEnumerable{CreatureStack}, MapPosition, PlayerId?)"/>) at the count it remembers (<see cref="RememberedCount"/>).</summary>
     public CreatureStack SeenMonster(MonsterGuard monster) =>
-        Seen([new CreatureStack(monster.Creature, Math.Max(1, monster.Count ?? 1))], monster.Position, null)[0]!;
+        Seen([new CreatureStack(monster.Creature, RememberedCount(monster))], monster.Position, null)[0]!;
 
-    /// <summary>The stacks a hero entering <paramref name="position"/> must beat: a pickup only by its Area-mode guards (ADR-065).</summary>
-    public IEnumerable<MonsterGuard> GuardsToBeat(MapPosition position, bool pickup) =>
-        State.GuardsOf(position).Where(m => !pickup || m.Mode == GuardMode.Area);
+    /// <summary>
+    /// A monster's count as the player knows it (ADR-549): in sight the live one, out of sight the one it was last noticed with
+    /// (<see cref="ObjectMemory.Recollection.SightingOf"/>), though it may have fought since; out of sight with no sighting (a memory
+    /// filled from a host's description) 1, never the live count.
+    /// </summary>
+    private int RememberedCount(MonsterGuard monster) =>
+        State.Fog.IsInSight(State.CurrentPlayer.Id, monster.Position)
+            ? Math.Max(1, monster.Count ?? 1)
+            : State.Memory.Recall(State.CurrentPlayer.Id).SightingOf(monster.Id)?.Count ?? 1;
+
+    /// <summary>
+    /// The stacks a hero entering <paramref name="position"/> must beat, as its player remembers the monsters around it (ADR-549): those on the
+    /// eight tiles around (a pickup only those guarding in Area mode, ADR-065), lowest id first, each as the player reckons it
+    /// (<see cref="Seen(IEnumerable{CreatureStack}, MapPosition, PlayerId?)"/>). A monster in sight counts as it is; one out of sight as it
+    /// was last noticed, even when it has been beaten since; one never seen guards nothing. In sight the memory is the live map, so there the
+    /// stacks are the live map's. None (an empty array, no allocation) on a tile no remembered monster guards.
+    /// </summary>
+    public CreatureStack[] GuardsToBeat(MapPosition position, bool pickup)
+    {
+        var player = State.CurrentPlayer.Id;
+        var memory = State.Memory.Recall(player);
+        if (!State.Map.Contains(position) || !memory.IsGuarded(position))
+        {
+            return [];
+        }
+
+        var around = _guardsAround;
+        around.Clear();
+        foreach (var direction in DirectionExtensions.All)
+        {
+            if (memory.CellAt(position.Step(direction)) is ({ Definition.Kind: MapObjectKind.Monster } known, _) && !around.Contains(known))
+            {
+                around.Add(known);
+            }
+        }
+
+        around.Sort(static (a, b) => a.Id.Value.CompareTo(b.Id.Value));
+        List<CreatureStack>? stacks = null;
+        foreach (var known in around)
+        {
+            if (Remembered(memory, known, pickup) is { } stack)
+            {
+                (stacks ??= []).Add(stack);
+            }
+        }
+
+        around.Clear();
+        return stacks is null ? [] : [.. stacks];
+    }
+
+    /// <summary>
+    /// A remembered monster as the player reckons it: in sight as it is, out of sight with the count and mode it was last noticed with (1 and
+    /// Classic should the memory have none, a memory filled from a host's description: nothing live is read out of sight); null when it guards
+    /// no pickup and one is asked.
+    /// </summary>
+    private CreatureStack? Remembered(ObjectMemory.Recollection memory, KnownObject known, bool pickup)
+    {
+        var live = State.FindObject(known.Id) as MonsterGuard;
+        var inSight = live is not null && State.Fog.IsInSight(State.CurrentPlayer.Id, live.Position);
+        var (count, mode) = inSight
+            ? (Math.Max(1, live!.Count ?? 1), live.Mode)
+            : memory.SightingOf(known.Id) is { } sighting ? (sighting.Count, sighting.Mode)
+            : (1, GuardMode.Classic);
+        return (known.Look.Creature ?? (inSight ? live!.Creature : (CreatureId?)null)) is not { } creature || (pickup && mode != GuardMode.Area)
+            ? null
+            : Seen([new CreatureStack(creature, count)], known.Position, null)[0];
+    }
 
     /// <summary>What may be spent at a map object: the resources less the part of the gold kept back (<see cref="AiWeights.KeptGoldPart"/>).</summary>
     public ResourceSet Spare(PlayerId player)

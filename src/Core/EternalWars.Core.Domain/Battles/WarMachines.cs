@@ -80,6 +80,22 @@ public static class WarMachines
         return definition is not null;
     }
 
+    /// <summary>A machine's kind by creature id (a casualty list's picture, ADR-553), if the id is a machine's.</summary>
+    public static bool TryKindOf(string id, out WarMachineKind kind)
+    {
+        foreach (var (machine, definition) in Definitions)
+        {
+            if (definition.Id == id)
+            {
+                kind = machine;
+                return true;
+            }
+        }
+
+        kind = default;
+        return false;
+    }
+
     /// <summary>
     /// An offensive machine's expected damage per 10 initiative (ADR-121): average damage × shots a turn × initiative / 10. The four stay within
     /// 15 % of each other; the glaivethrower trades the lowest health for the most.

@@ -1,0 +1,237 @@
+{
+  "formatVersion": 48,
+  "name": "Scenery models",
+  "description": "Smoke map: the scenery models of the green, fire and wet families side by side, for their textures at the closest zoom (ADR-552).",
+  "width": 24,
+  "height": 16,
+  "terrain": [
+    [
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "gggggggggggggggggggggggg",
+      "llllllllllllmmmmmmmmmmmm",
+      "llllllllllllmmmmmmmmmmmm",
+      "llllllllllllmmmmmmmmmmmm",
+      "llllllllllllmmmmmmmmmmmm",
+      "llllllllllllmmmmmmmmmmmm",
+      "llllllllllllmmmmmmmmmmmm",
+      "llllllllllllmmmmmmmmmmmm",
+      "llllllllllllmmmmmmmmmmmm"
+    ]
+  ],
+  "heights": [
+    [
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue hero",
+      "owner": 0,
+      "x": 11,
+      "y": 11,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Red hero",
+      "owner": 1,
+      "x": 22,
+      "y": 7,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 1,
+      "definition": "scenery.rock.huge",
+      "x": 8,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 2,
+      "definition": "scenery.rock.large",
+      "x": 11,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 3,
+      "definition": "scenery.tree.pine-1",
+      "x": 13,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 4,
+      "definition": "scenery.tree.small",
+      "x": 14,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 5,
+      "definition": "scenery.tree.pine-2",
+      "x": 13,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.rock.huge",
+      "x": 8,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.rock.large",
+      "x": 11,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 8,
+      "definition": "scenery.dead-tree.stand",
+      "x": 13,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.dead-tree.twisted",
+      "x": 15,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.dead-tree.pair",
+      "x": 15,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.forest.large",
+      "x": 15,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.rock.medium",
+      "x": 4,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.rock.small",
+      "x": 6,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.tree.pine-3",
+      "x": 5,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.tree.pine-4",
+      "x": 20,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.rock.medium",
+      "x": 5,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.rock.small",
+      "x": 9,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.dead-tree.small",
+      "x": 17,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 19,
+      "definition": "scenery.dead-tree.twisted-2",
+      "x": 20,
+      "y": 11,
+      "level": 0
+    }
+  ]
+}

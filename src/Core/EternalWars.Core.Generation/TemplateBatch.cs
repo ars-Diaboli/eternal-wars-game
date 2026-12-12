@@ -23,6 +23,12 @@ public sealed record BatchMap(
 
     public IReadOnlyList<StartMeasure> Starts => Map.Generation.Map.Fairness?.Starts ?? [];
 
+    /// <summary>The gaps in the measures the template makes advisory (ADR-550): the map passes with them.</summary>
+    public IReadOnlyList<string> Advisories => Map.Generation.Advisories;
+
+    /// <summary>What the fairness repairs changed on the map (ADR-551).</summary>
+    public IReadOnlyList<string> Repairs => Map.Generation.Repairs;
+
     /// <summary>Every check passed.</summary>
     public bool Passed => Problems.Count == 0 && SameTwice && Unreachable.Count == 0 && MapErrors.Count == 0;
 
@@ -51,14 +57,6 @@ public sealed record BatchMap(
     }
 }
 
-/// <summary>The fairness measures of a start (<see cref="StartMeasure"/>) the batch compares.</summary>
-public enum FairnessMeasure
-{
-    MineDistance,
-    TreasureValue,
-    GuardPower,
-}
-
 /// <summary>A number of the batch over its maps: the smallest, the mean and the largest.</summary>
 public readonly record struct Spread(double Min, double Mean, double Max)
 {
@@ -74,7 +72,14 @@ public readonly record struct Spread(double Min, double Mean, double Max)
 /// density (the whole map last, as <see cref="MapDensity.MapName"/>).
 /// </summary>
 public sealed record BatchSummary(
-    int Maps, int Passed, Spread Attempts, IReadOnlyDictionary<FairnessMeasure, Spread> Imbalance, IReadOnlyList<ZoneDensitySpread> Density);
+    int Maps, int Passed, Spread Attempts, IReadOnlyDictionary<FairnessMeasure, Spread> Imbalance, IReadOnlyList<ZoneDensitySpread> Density)
+{
+    /// <summary>How many maps the fairness repairs changed (ADR-551).</summary>
+    public int Repaired { get; init; }
+
+    /// <summary>How many maps carry advisory notes (ADR-550).</summary>
+    public int Advised { get; init; }
+}
 
 /// <summary>
 /// "Generate many" in the template editor (ADR-274): the template generated at one size for N seeds (<see cref="DefaultCount"/>, from a first
@@ -189,6 +194,10 @@ public static class TemplateBatch
             maps.Count(m => m.Passed),
             Spread.Of(maps.Select(m => (double)m.Attempt)),
             Enum.GetValues<FairnessMeasure>().ToDictionary(m => m, m => Spread.Of(maps.Select(b => b.Imbalance(m)))),
-            MapDensity.SpreadAndTotal([.. maps.Select(m => m.Density)]));
+            MapDensity.SpreadAndTotal([.. maps.Select(m => m.Density)]))
+        {
+            Repaired = maps.Count(m => m.Repairs.Count > 0),
+            Advised = maps.Count(m => m.Advisories.Count > 0),
+        };
     }
 }

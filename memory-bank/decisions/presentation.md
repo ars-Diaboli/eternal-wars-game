@@ -192,6 +192,8 @@
 | [529](#adr-529-the-maps-objects-are-drawn-from-one-unit-mesh-a-shape-and-their-lasting-effects-are-batch-shaders-adr-492-adr-521-2026-12-12) | The map's objects are drawn from one unit mesh a shape, and their lasting effects are batch shaders (ADR-492, ADR-521, 2026-12-12) | implemented |
 | [530](#adr-530-the-atmospheres-cost-the-fogs-reach-the-atmosphere-under-the-world-and-a-graphics-level-adr-488-adr-489-adr-521-2026-12-12) | The atmosphere's cost: the fog's reach, the atmosphere under the world, and a graphics level (ADR-488, ADR-489, ADR-521, 2026-12-12) | implemented |
 | [534](#adr-534-the-terrains-frame-and-the-games-start-steep-ground-alone-casts-the-suns-shadow-the-splat-shader-reads-22-tiles-the-layers-are-built-in-parallel-adr-521-2026-12-12) | The terrain's frame and the game's start: steep ground alone casts the sun's shadow, the splat shader reads 2×2 tiles, the layers are built in parallel (ADR-521, 2026-12-12) | implemented |
+| [552](#adr-552-the-models-two-texture-sets-1024-and-256-px-drawn-by-the-graphics-level-the-editors-model-textures-preference-owner-cont-8-adr-429-adr-437-adr-530-adr-531-adr-533-2026-12-12) | The models' two texture sets, 1024 and 256 px, drawn by the graphics level; the editor's Model textures preference (owner, CONT-8, ADR-429, ADR-437, ADR-530, ADR-531, ADR-533, 2026-12-12) | implemented |
+| [553](#adr-553-the-owners-notes-of-2026-12-12-a-shots-penalty-beside-the-cursor-a-green-check-mark-for-a-town-that-built-today-hero-portraits-as-tall-as-the-town-pictures-war-machines-in-colour-adr-204-adr-309-adr-421-adr-461-owner-2026-12-12) | The owner's notes of 2026-12-12: a shot's penalty beside the cursor, a green check mark for a town that built today, hero portraits as tall as the town pictures, war machines in colour (ADR-204, ADR-309, ADR-421, ADR-461, owner, 2026-12-12) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3289,3 +3291,89 @@ nine creatures in five rows by tier, the unbuilt ones faded but selectable, the 
   texture path there is not measured; the water mesh by reach (R8); the arrays compressed through the import.
 - **Docs**: [architecture.md](../../docs/technical/architecture.md),
   [terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md).
+
+### ADR-552: The models' two texture sets, 1024 and 256 px, drawn by the graphics level; the editor's Model textures preference (owner, CONT-8, ADR-429, ADR-437, ADR-530, ADR-531, ADR-533, 2026-12-12)
+**Status**: implemented (2026-12-12). Rendering only: no rule, save, map format or LAN change. Adds a part to ADR-530's graphics levels.
+
+- **Owner** (CONT-8): "introduce LOD/graphics quality setting, repackage glb models to 2 texture resolutions 1024 and 256 and use them
+  according to LOD/graphics setting".
+- **What the files were**: the scenery's and the objects' pictures are not inside the models but beside them (ADR-429, ADR-437): the
+  scenery's 80 pictures at 1024 × 1024, 1024 × 768 (medium rocks) and 1024 × 512 (small rocks), PNG, imported VRAM-compressed with
+  mipmaps (a 1024 normal map is 1.4 MB in video memory, a colour or ORM map 0.7 MB); the objects' 47 at 256 × 256; the clutter has none.
+  All 45 scenery models together hold 117–125 MB of textures in video memory.
+- **The tool** (`tools/model-textures.py`, Python with Pillow, re-runnable, `--check` writes nothing and exits 1 when out of date): the
+  full set is each model where it is, a picture over 1024 px scaled down in place (none today); the light set is
+  `models/<folder>/256/<name>.glb`, made for a model with a picture over 256 px: the same bytes when its pictures lie beside it (git and
+  LFS keep one object for both), its pictures written at most 256 px into `256/textures/` (aspect kept: 256 × 192, 256 × 128), PNG kept;
+  a model with its pictures inside is written again with them scaled. Normal maps are scaled as vectors and made unit length again,
+  colour with alpha premultiplied, and a `MASK` material's picture keeps its share of texels over the cut-off (the pines' and the
+  forest's leaves do not thin out). A new light file gets its full file's `.import` settings (VRAM, mipmaps, normal map); a light file no
+  model asks for is removed. Today: 44 scenery models get a light copy (the grove has no pictures), the objects none (already 256 px).
+- **Which set is drawn** (`ModelTextureSets` in Core; `GraphicsLevel.ModelTextures`): **High** the full set (the whole look, unchanged);
+  **Medium** and **Low** the light set. `SceneryModels` reads a model's light copy where there is one and the full file otherwise, or
+  when the copy does not load (not imported yet). The set is read when a map is loaded: another level shows on the models from the next
+  game begun or loaded (the menu's tooltip says so); the rest of the level applies at once, as before.
+- **The editor** (no graphics level; it draws every object of the map): a "Model textures" row in Preferences, Full (1024 px) by
+  default or Light (256 px), from the next map opened (`EditorPreferences.ModelTextures`, `model_textures` in `editor-settings.cfg`).
+  No own row in the game's Settings tab: ADR-530 chose three named levels over a switch for each effect.
+- **Levels of detail**: the importer's mesh LODs were already on for every model (ADR-429). A coarser LOD threshold was measured and not
+  taken: in the editor on the benchmark map 4,087,921 primitives at Godot's 1 px, 3,731,790 at 2 px (−9 %), 3,435,523 at 4 px (−16 %),
+  3,067,641 at 8 px (−25 %), because a model's instances are drawn per 32-tile square and a square takes one level by its nearest
+  point; above 2 px a whole square changes detail at once (pop-in), and no GPU time gain showed through the runs' noise.
+- **Measured** (the 256² benchmark map; the machine was loaded by other sessions throughout, so times varied two- to threefold between
+  runs and only counts are firm): in isolation (Godot, all 45 scenery models loaded) textures in video memory 117–125 MB → 7.6–15 MB, and
+  for five large models (three huge rocks, the forest, a large rock) the textures' reading 161–226 ms → 120–138 ms (per-file overhead
+  stays), the meshes' 80–90 ms either way. The editor's video memory 618–622 MB → 567–568 MB (−52 MB), draw calls and primitives the
+  same (2,454 / 4,087,921), its GPU frame unchanged (the models' cost is their 2.9 M triangles, not their textures). The game at Medium
+  659–682 MB → 655–657 MB at idle and 688–720 → 673–690 MB at the end (the players of a first day see few models); the hot-seat
+  switch's `MapObjectsView` the first time large models show 285–406 → 191–326 ms. Budgets kept (High is unchanged).
+- **Looks**: the light textures are not visible at the default and middle zooms; at the closest zoom they are softer (a fire rock's
+  cracks blur), nothing breaks; leaves keep their outline. Smoke scenarios `editor-scenery-models`, `editor-scenery-models-light`,
+  `game-scenery-models`, `game-scenery-models-medium` on `tools/smoke/scenery-models.ewmap.json`.
+- **Not taken**: the light set at High (softer at the closest zoom); 512 px as the proposal had it (the owner chose 1024 and 256); a
+  coarser LOD threshold (above); JPEG for opaque colour (the copies keep the full files' `textures/*.png` names so they stay byte for byte
+  the same); switching the set at once (all objects drawn again; the next map load is enough for a setting changed rarely); copies of
+  models whose pictures are 256 px already.
+- **Open**: the switch's first read of large models is still mostly per-file and mesh time (about 9 ms a texture file however small,
+  15–20 ms a model's meshes); the editor's 60 fps needs fewer triangles (smaller squares for LODs, or lighter meshes), not textures.
+- **Docs**: [presentation.md](../../docs/design/presentation.md), [architecture.md](../../docs/technical/architecture.md),
+  [development.md](../../docs/technical/development.md) (Model texture sets, Editor timing),
+  [environment-prompts.md](../../docs/content/prompts/environment-prompts.md), [map-object-prompts.md](../../docs/content/prompts/map-object-prompts.md).
+
+### ADR-553: The owner's notes of 2026-12-12: a shot's penalty beside the cursor, a green check mark for a town that built today, hero portraits as tall as the town pictures, war machines in colour (ADR-204, ADR-309, ADR-421, ADR-461, owner, 2026-12-12)
+**Status**: implemented (2026-12-12). The owner's four raw notes in ideas.md.
+
+- **Why**: four UI notes. A shooter's player could not see how much of a shot a range, a wall or a rock takes before firing. The town
+  list dimmed its hammer once a town had built, which read as "can't build" rather than "done today". The hero list's portraits
+  (48 px) stood shorter than the town list's pictures (60 px) at the other edge. And with the default aluminium Icons look a war
+  machine showed silver in battle and on the hero's machine row next to the coloured creatures, so an owned machine and an empty
+  slot looked alike.
+- **Decision, the shot's penalty**: while the battle cursor is a bow or a broken arrow over a stack it can shoot, a badge at the
+  cursor's bottom right shows the share of its damage the shot keeps, as a fraction: the ranged penalty (distance and cover, less
+  Marksmanship; ADR-070, ADR-072) as (8 − penalty)/8, times 1/2 into or out of Darkness (ADR-149). These are the two multipliers the
+  damage calculator applies to a shot alone. The stacks' own numbers (attack against defense, skills, spells, luck) stay with the status
+  bar's estimate (ADR-314). The fraction is in lowest terms (7/8, 3/4, 1/2, 7/16) with the denominator capped at 16. Today's rules make
+  nothing finer; a finer fraction would be rounded to the nearest sixteenth and never shown as nothing. A whole shot (1/1) shows no
+  badge. Core: `ShotFactor` (`For`, `FromPenalty`, `Of`), `BattleCursors.Choice`, `CursorChoice.Shot`. The badge is the days
+  badge's plate and font (ADR-204), now `CursorBadge` with a slash glyph, drawn by `GameCursors`.
+- **Decision, the town list's mark**: `BuildingTree.MarkOf` gives `TownBuildMark`. The keep with a laurel wreath once nothing is left to
+  build, also on the day the last building went up. Otherwise a green check mark on a day the town has built (`TownRules.HasBuiltToday`).
+  Otherwise the hammer. The check mark is the existing aluminium confirm icon tinted with `UiTheme.BuiltTodayMark`; no new art is needed.
+  The list already refreshes on `TownBuilt`, `DwellingBuilt` and `TurnStarted`.
+- **Decision, the hero list**: an entry's portrait is as tall as a town's picture in the town list. Both are 60 px with a 2 px inset, and
+  both entries are 64 px tall: `UiSizes.ListPictureHeight`, `ListPictureInset`, `ListEntryHeight`. The portrait is drawn as a picture
+  inside the entry, as the town's is, no longer as the button's padded icon. The difficulty pieces, which borrowed the old portrait size,
+  keep their 48 px.
+- **Decision, the war machines**: a machine is shown in colour wherever it appears, whatever the Icons setting. That covers the hero and
+  exchange screens' machine slots, the tavern's card, the blacksmith and the war machine factory, the battle's timeline and stack panel, and
+  a battle's loss row (a machine id now finds its icon, `WarMachines.TryKindOf`). The silver (aluminium) picture only
+  draws an empty war machine slot, dimmed (`HeroIcons.EmptyMachineSlot`). This widens ADR-461's coloured machines from the hero
+  screen to everywhere.
+- **For the checks**: `--show-cursor` draws the cursor as a picture over everything (`CursorMirror`, composed by the game app only with
+  the flag). Movie Maker's frames hold no system cursor, so this is the only way a smoke shot can show the badge.
+- **Not taken**: showing the full damage multiplier (attack/defense, skills, spells) on the cursor. The status bar already gives the
+  damage range, and a fraction of everything would change from stack to stack. Also not taken: changing the damage calculator's integer
+  steps to apply the fraction in one multiply, which would move pinned digests. Also not taken: a new "built today" icon prompt (the
+  tinted confirm mark reads well). And not taken: keeping a silver machine in the battle timeline under the aluminium look.
+- **Docs**: [presentation.md](../../docs/design/presentation.md) (hero list, town list, cursors, icon looks, paper doll),
+  [combat.md](../../docs/design/combat.md) (ranged penalty), [icon-prompts.md](../../docs/content/prompts/icon-prompts.md) (war machines).

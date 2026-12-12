@@ -6,8 +6,10 @@ namespace EternalWars.Tools.Sim.Commands;
 
 /// <summary>
 /// <c>sim fairness [--template T] [--seeds N] [--seed S] [--size N] [--verbose]</c>: the whole-map check (ADR-071, ADR-117) over N seeds per
-/// template and size: how many single attempts pass, how many seeds <see cref="MapGenerator.GenerateBest"/> gets a map without problems for,
-/// and which check fails most. With --verbose, each seed's map is also measured by the map analysis (ADR-263), every slot taken.
+/// template and size (a size given is measured even when the template does not list it): how many first attempts pass unrepaired, how many seeds
+/// <see cref="MapGenerator.GenerateBest"/> gets a map without problems for, the attempts a seed and its time, how many attempts the fairness
+/// repairs ran on and mended (ADR-551), the advisory notes (ADR-550), and which check fails the attempts made. With --verbose, every attempt's
+/// measures, problems, repairs and notes, and each seed's map measured by the map analysis (ADR-263), every slot taken.
 /// </summary>
 internal sealed class FairnessCommand : SimCommand
 {
@@ -26,42 +28,59 @@ internal sealed class FairnessCommand : SimCommand
         var failedSeeds = 0;
         foreach (var template in templates)
         {
-            foreach (var templateSize in template.Sizes.Where(s => onlySize is null || s == onlySize))
+            // A size given is measured even when the template does not list it (the 256² benchmark map, ADR-537).
+            foreach (var templateSize in onlySize is { } given ? [given] : template.Sizes)
             {
-                var clock = System.Diagnostics.Stopwatch.StartNew();
                 var firstTry = 0;
                 var best = 0;
                 var attempts = 0;
+                var mostAttempts = 0;
+                var times = new List<double>();
                 var reasons = new Dictionary<string, int>();
+                var (repaired, mended, advisories) = (0, 0, 0);
                 for (var i = 0; i < seeds; i++)
                 {
                     var seed = first + (ulong)i;
-                    var single = MapGenerator.Generate(template, templateSize, seed, content: sim.Content);
-                    firstTry += single.Problems.Count == 0 ? 1 : 0;
-                    foreach (var problem in single.Problems)
-                    {
-                        var key = problem.StartsWith("Unfair", StringComparison.Ordinal) ? "unfair: " + string.Concat(problem[(problem.IndexOf(':') + 2)..].TakeWhile(c => !char.IsDigit(c))).Trim()
-                            : problem.Contains("walked to", StringComparison.Ordinal) || problem.Contains("cannot walk", StringComparison.Ordinal) ? "unreachable" : "other: " + problem;
-                        reasons[key] = reasons.GetValueOrDefault(key) + 1;
-                    }
-
-                    if (verbose)
-                    {
-                        Console.WriteLine($"  seed {seed}: {string.Join(" | ", single.Fairness!.Starts.Select(s => $"{s.Zone} mines {s.MineDistance} treasure {s.TreasureValue} guard {s.GuardPower}"))}");
-                        single.Problems.ToList().ForEach(p => Console.WriteLine($"    {p}"));
-                        clock.Stop(); // the analysis is no part of a seed's generation time
-                        PrintAnalysis(sim, template, templateSize, seed);
-                        clock.Start();
-                    }
-
-                    var result = single.Problems.Count == 0 ? new GenerationResult(single, 0, seed) : MapGenerator.GenerateBest(template, templateSize, seed, content: sim.Content);
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    var result = MapGenerator.GenerateBest(template, templateSize, seed, content: sim.Content);
+                    times.Add(clock.Elapsed.TotalMilliseconds);
                     best += result.Problems.Count == 0 ? 1 : 0;
                     attempts += result.Attempt + 1;
+                    mostAttempts = Math.Max(mostAttempts, result.Attempt + 1);
                     failedSeeds += result.Problems.Count == 0 ? 0 : 1;
+
+                    // Every attempt the generator made, one after another, for what failed them (not timed).
+                    for (var attempt = 0; attempt <= result.Attempt; attempt++)
+                    {
+                        var single = attempt == result.Attempt ? result.Map : MapGenerator.Generate(template, templateSize, MapGenerator.AttemptSeed(seed, attempt), content: sim.Content);
+                        firstTry += attempt == 0 && single.Problems.Count == 0 && single.Repairs.Count == 0 ? 1 : 0;
+                        repaired += single.Repairs.Count > 0 ? 1 : 0;
+                        mended += single.Repairs.Count > 0 && single.Problems.Count == 0 ? 1 : 0;
+                        advisories += single.Advisories.Count;
+                        foreach (var problem in single.Problems)
+                        {
+                            var key = Reason(problem);
+                            reasons[key] = reasons.GetValueOrDefault(key) + 1;
+                        }
+
+                        if (verbose)
+                        {
+                            Console.WriteLine($"  seed {seed} attempt {attempt}: {string.Join(" | ", single.Fairness!.Starts.Select(s => $"{s.Zone} mines {s.MineDistance} treasure {s.TreasureValue} guard {s.GuardPower}"))}");
+                            single.Problems.ToList().ForEach(p => Console.WriteLine($"    {p}"));
+                            single.Repairs.ToList().ForEach(r => Console.WriteLine($"    repaired: {r}"));
+                            single.Advisories.ToList().ForEach(a => Console.WriteLine($"    advisory: {a}"));
+                            if (attempt == 0)
+                            {
+                                PrintAnalysis(sim, template, templateSize, seed);
+                            }
+                        }
+                    }
                 }
 
-                Console.WriteLine($"{template.Name} {templateSize}×{templateSize}: first try {firstTry}/{seeds}, with retries {best}/{seeds}, {(double)attempts / seeds:0.0} attempts a seed, {clock.ElapsedMilliseconds / seeds} ms a seed");
-                foreach (var (reason, count) in reasons.OrderByDescending(r => r.Value).Take(6))
+                times.Sort();
+                Console.WriteLine($"{template.Name} {templateSize}×{templateSize}: first try {firstTry}/{seeds}, with retries {best}/{seeds}, {(double)attempts / seeds:0.00} attempts a seed (at most {mostAttempts}), "
+                    + $"{times.Average():0} ms a seed (median {times[times.Count / 2]:0}, at most {times[^1]:0}); repairs on {repaired} attempts, {mended} mended; {advisories} advisory notes");
+                foreach (var (reason, count) in reasons.OrderByDescending(r => r.Value).ThenBy(r => r.Key, StringComparer.Ordinal).Take(8))
                 {
                     Console.WriteLine($"    {count,4} × {reason}");
                 }
@@ -70,6 +89,11 @@ internal sealed class FairnessCommand : SimCommand
 
         return failedSeeds == 0 ? 0 : 1;
     }
+
+    /// <summary>A problem's kind: the measure an unfair start failed on, unreachable, or the problem itself.</summary>
+    private static string Reason(string problem) =>
+        problem.StartsWith("Unfair", StringComparison.Ordinal) ? "unfair: " + string.Concat(problem[(problem.IndexOf(':') + 2)..].TakeWhile(c => !char.IsDigit(c))).Trim()
+        : problem.Contains("walked to", StringComparison.Ordinal) || problem.Contains("cannot walk", StringComparison.Ordinal) ? "unreachable" : "other: " + problem;
 
     /// <summary>
     /// The map analysis's numbers (EDIT-9, ADR-263) for the game of <paramref name="seed"/> with every slot taken (built as the new-game

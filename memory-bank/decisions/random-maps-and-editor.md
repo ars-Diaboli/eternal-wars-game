@@ -70,6 +70,8 @@
 | [533](#adr-533-the-editors-stroke-costs-what-it-touches-and-the-editor-opens-the-shown-level-first-adr-478-adr-483-adr-521-2026-12-12) | The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12) | implemented |
 | [537](#adr-537-the-generators-hot-paths-searches-on-flat-arrays-fairness-beside-relief-the-first-two-attempts-side-by-side-every-map-as-it-was-adr-424-adr-521-2026-12-12) | The generator's hot paths: searches on flat arrays, fairness beside relief, the first two attempts side by side, every map as it was (ADR-424, ADR-521, 2026-12-12) | implemented; amends ADR-424 |
 | [540](#adr-540-the-editors-and-the-setup-screens-waits-random-maps-made-on-a-task-the-validator-only-in-the-problems-panel-adr-532-adr-533-2026-12-12) | The editor's and the setup screens' waits: random maps made on a task, the validator only in the Problems panel (ADR-532, ADR-533, 2026-12-12) | implemented |
+| [550](#adr-550-fairness-rules-in-the-template-each-measure-enforced-advisory-or-off-eight-kingdoms-treasure-advisory-owner-map-39-adr-071-adr-117-adr-537-2026-12-12) | Fairness rules in the template: each measure enforced, advisory or off; Eight kingdoms' treasure advisory (owner, MAP-39, ADR-071, ADR-117, ADR-537, 2026-12-12) | implemented |
+| [551](#adr-551-small-fairness-gaps-are-repaired-before-an-attempt-is-thrown-away-owner-map-39-adr-117-adr-537-adr-550-2026-12-12) | Small fairness gaps are repaired before an attempt is thrown away (owner, MAP-39, ADR-117, ADR-537, ADR-550, 2026-12-12) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1731,3 +1733,80 @@ Amends ADR-424: the seed is no longer tried alone first.
   the generator pins, the work counts and digests unchanged; smoke `game-random-map-wait` and `editor-generate-wait` added, eight
   generating scenarios waiting for their map, all 61 editor scenarios and seven game ones passing; erase 100×100 386 to 121–137 ms,
   2,000 id lookups 509–714 ms to 0.3 ms.
+
+### ADR-550: Fairness rules in the template: each measure enforced, advisory or off; Eight kingdoms' treasure advisory (owner, MAP-39, ADR-071, ADR-117, ADR-537, 2026-12-12)
+**Status**: implemented (2026-12-12). Answers MAP-39 (first part). Template format **v12**.
+
+- **Why**: the generator threw an attempt away for any fairness gap (mine distance, treasure within reach, the guard way), the last
+  stage, so the whole attempt was paid for; over the plan's 190 runs almost every thrown attempt failed on fairness alone. The owner:
+  "make some fairness rules configurable in templates, so they could be forced or skipped according to configuration and not by game
+  type; but some of the shipped templates may have those settings enabled/disabled depending on the target game type".
+- **Decision**: a template has `fairness` with `mines`, `treasure` and `guardWay`, each `Enforced` (a gap is a problem and fails the
+  attempt, after ADR-551's repairs), `Advisory` (measured, compared and reported as a note with the map, never a reason to try again)
+  or `Off` (not measured: its number is 0 and nothing is compared). A template that says nothing, and every older file, enforces all
+  three (today's behaviour). Connectivity stays always enforced; a tournament's separation stays as ADR-366 has it. `TemplateFairness`,
+  `FairnessRule`; the existing `FairnessMeasure` (mine distance, treasure value, guard power) names the measures. `MapFairness.Check`
+  returns its gaps (`FairnessGap`: team, slots, value, average, allowed, advisory) and `Advisories`; `GeneratedMap.Advisories`,
+  `GenerationResult.Advisories`. A rule the format does not define (a number in the file) is refused as a broken file. The sentence players read
+  ("Fairness: treasure advisory.") is built from whole lines of the text tables (`fairness.loose`, `fairness.<measure>.advisory|off`;
+  `generate.advisory` for the new-game screen's notes, ADR-496).
+- **No per-template tolerance**: the ±15 % and the slacks are the map analysis's "alike" numbers (`MapAnalysis.AlikePercent`), which the
+  editor's Fairness panel and the template validator use too; a template's own tolerance would call one map fair in one place and unfair
+  in another, and Advisory already covers "looser".
+- **Where it shows**: the template inspector (nothing selected) has a row per measure (Enforced (retry the map), Advisory (keep, report),
+  Off (not measured)), undoable through `TemplateEditorSession.UpdateTemplate`. The new-game screen adds the template's measures that are
+  not enforced after its description ("Fairness: treasure advisory."), lists a map's advisory notes beside its problems when every try
+  left problems, and starts a map with notes only at once. The editor's Generate tab and the template preview add "Advisory, kept by the
+  template's fairness rules: …"; the Seeds tab's card says "ok, N advisory" in the warning colour (notes and repairs in its tooltip),
+  shows "off" for a measure turned off, and its summary counts the maps repaired and with notes and names the loose rules.
+- **Shipped templates** (all at format v12, each with an explicit `fairness` block): every one enforces all three measures except
+  **Eight kingdoms**, whose treasure is advisory. Measured (`sim fairness`, 30 seeds each at 256 and 144): treasure was the measure that
+  failed most on it (12 of 19 gap lines at 256, 11 of 19 at 144), and it matters least there: the quarter turn gives every start the same
+  zones, so the gap comes only from how the shared middle's items split between the starts by 1 / distance², which a repair may not
+  change on a mirrored map (ADR-551). The duels, Mirror duel, Frostheart and the Twin Vales tournaments are two-player games where
+  fairness is the point; Two against two is a team game; Three Crowns and Six Banners are unmirrored, so ADR-551's repairs take most of
+  their gaps; Free for all (its failures were the guard way, 8 lines in 2 of 20 attempts at 128, 1.10 attempts a seed) and Deep Roots
+  (mixed: treasure 5, mines 4, guard way 3 over 20 seeds at 160) fail rarely enough to keep everything.
+- **Checked**: `FairnessRulesTests` (a template that says nothing enforces all; each rule reads from the file for each measure; an
+  unknown rule refused, as a word or a number; an enforced gap a problem, an advisory one a note and no problem, a map kept with only notes; an off measure
+  neither measured nor reported); `TemplateFormatTests` (the v12 sample with treasure advisory and guard way off, the v11 sample
+  enforcing all, its upgraded form pinned).
+
+### ADR-551: Small fairness gaps are repaired before an attempt is thrown away (owner, MAP-39, ADR-117, ADR-537, ADR-550, 2026-12-12)
+**Status**: implemented (2026-12-12). Answers MAP-39 (second part). `MapGenerator.Version` **27**.
+
+- **Why**: the owner: "may generator try to fix some small/easy fairness problems instead of throwing away entire attempt". Measured
+  first (`sim fairness --verbose`, the plan's eight templates and sizes): most gaps lay within a few percent of the band (Six Banners'
+  treasure gaps a median 2.5 % of the average beyond it, mines 4.5 %; the duel's treasure 5.6–9.6 %).
+- **Decision** (`FairnessRepairs`): an attempt whose only problems are enforced gaps, each at most `SmallGapPercent` = **8 %** of its
+  group's average beyond the allowed band (about half the tolerance), and no stage problem of its own, is repaired and checked again, at
+  most `Rounds` = 2 times; what is still wrong fails the attempt as before. A repair changes no tile (connectivity, roads, paths, the
+  relief and the obstacle fill stay as they were) and draws no random number (ties by object id), so a seed still gives one map. It runs
+  after the relief (which reads the objects), and not once an earlier attempt of `GenerateBest` has passed.
+  - **Treasure** (templates without symmetry): the unguarded resource piles and chests of a short team's start zones are made worth more,
+    a rich team's less, each by at most `TreasureChangePercent` = 50 % of its worth, nearest the team's starts (largest 1 / d² share)
+    first (an item is changed only when its rounded amount differs from what it holds and moves the team the right way), until the team
+    is `MarginPercent` = 25 % of the band inside it (a team alone off its group moves by n / (n − 1) more, as the
+    average moves with it). Amounts stay whole resources, chests whole hundreds of gold; the pile's value follows.
+  - **Mines** (any template): two working mines of one zone (no abandoned mine, which is treasure), both or neither on the roads' list,
+    of one footprint trade places with their guards, the swap that most narrows the groups' total excess first, `MineSwaps` = 2 at
+    most. Each zone keeps its mines and their places, so a mirrored template's zones still hold the same on every side; their objects were
+    already alike, not exact images (the obstacle fill's rule, ADR-117), and a swap makes one zone's mines stand in another order than
+    its images'. This is the one repair on a mirrored template; the owner may rule it out (then a mirrored map's mine gaps fail the
+    attempt as before: `Mendable` would accept no gap on a mirrored template).
+  - **Guard way** (templates without symmetry): the monster guards on the team's least-guarded way (`Walk.LeastGuard` now traces the
+    way) grow (a way too weak) or shrink (too strong) by at most `GuardChangePercent` = 25 % of their count, within their tier's counts;
+    a guard changed once a round is not changed again.
+  - A mirrored template's treasure and guard gaps are not repaired: its zones and connections share their rolls (ADR-117), and a
+    per-side change would break "the same on every side".
+  What was changed is listed in `GeneratedMap.Repairs` (`GenerationResult.Repairs`), shown in the Seeds tab's tooltip and counted in the
+  preview's status line and in `sim fairness`.
+- **Not taken**: moving a mine or a pile to another tile or placing a new one (the map is full of scenery by then; a move would need
+  room, a spur to the paths and a new seal, and would change the relief); repairs on mirrored templates' treasure (a swap of two
+  unguarded pickups inside a shared zone keeps the content and could narrow such gaps; left open).
+- **Measured**: see the handoff's measurements (attempts a seed over the plan's runs, before and after, and the repairs' count).
+- **Checked**: `FairnessRulesTests` (a start a little short of treasure repaired by what its piles hold, nothing placed, moved or
+  removed, the piles' values following, every recorded worth what its object holds and every repaired object changed; a large gap and a mirrored template's treasure gap not repaired, a mirrored template's mine
+  gap repairable; a mine swap that keeps every zone's mines and gives the same map from the same seed; the least-guarded way's guards adding up to its
+  power; a guard-way repair within a quarter a round and its tier's counts, the same from the same seed); `GeneratorHotPathTests` moved to
+  the duel at 96 (at 72 no seed of 1–30 now needs a second attempt); `GeneratorPinTests` and the two work-count pins redone.

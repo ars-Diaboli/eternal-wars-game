@@ -70,12 +70,16 @@ creatures and buildings, heraldic player colours, iconic map objects).
   muted underground; each grade small). Bloom lifts only what is brighter than white: the pickups' glow, lava and spells, on the map and
   in battle. A graphics setting on this computer: **"Atmosphere"** in the F10 menu's "Settings" tab, on by default; off drops the
   occlusion, the mist, the cloud shadows, the grade, the wind and the birds (the week's light and the bloom stay).
-- **Graphics level** (ADR-530): how much the 3D scenes may cost the graphics card, a setting on this computer beside "Atmosphere":
+- **Graphics level** (ADR-530, ADR-552): how much the 3D scenes may cost the graphics card, a setting on this computer beside "Atmosphere":
   **High** (default) draws the whole look; **Medium** leaves out the ambient occlusion (with the depth pass it needs, about a quarter of
-  the map's frame), draws the mist as height fog (still thickest in the low ground) and half the fireflies; **Low**, for integrated
+  the map's frame), draws the mist as height fog (still thickest in the low ground) and half the fireflies, and draws the scenery and
+  object models from their light textures (256 px a side against the full set's 1024, a sixteenth of the video memory; softer only at the
+  closest zoom, from the next game begun or loaded, ADR-552); **Low**, for integrated
   graphics, also leaves out the bloom, the fireflies and the void's nebula (its stars stay), draws smaller hard shadows nearer the
   camera and the 3D scenes at three quarters of the window's resolution (the UI stays sharp). The level holds on the map, in battle
-  and in the town scene; the "Atmosphere" switch keeps its meaning (the mood on or off) at every level.
+  and in the town scene; the "Atmosphere" switch keeps its meaning (the mood on or off) at every level. The map editor, which draws every
+  object of the map, has the models' texture set alone as its preference ("Model textures": full by default, or light; from the next map
+  opened). The models' levels of detail are Godot's own, made on import, at the renderer's threshold at every level.
 - **No first-sight stutter** (ADR-494): as a game begins, every way the map draws something (the water, the glows, the effects, each
   kind of object) is drawn once out of sight, so the first time one comes into view does not stall a frame.
 - **A living world** (ADR-489): trees and ground clutter sway in the wind (a vertex shader, stiff pieces such as pebbles and bones not);
@@ -170,14 +174,14 @@ creatures and buildings, heraldic player colours, iconic map objects).
   (ADR-316); its longer side is 320 px, less on a low screen so that the minimap's panel takes at most a third of the screen's height
   (never under 140 px).
 - **Hero list** (ADR-309): at the edge away from the minimap, down on the bottom row (above the hero card) and growing up to the top bar, one entry per hero and growing with them, no heading:
-  the portrait (a lettered placeholder while a hero has none), then two thin upright bars, movement left (green) and mana (blue); the
+  the portrait, as tall as a town's picture in the town list (ADR-553; a lettered placeholder while a hero has none), then two thin upright bars, movement left (green) and mana (blue); the
   selected hero's entry framed in the player's colour. Hovering one puts the name on the status bar and a card beside the list, towards
   the middle: name and level, movement and mana as numbers, the four stats, the army's seven slots. A click selects the hero. More heroes than
   the edge holds scroll with the wheel. In a computer's turn the lists and the resources stay the person's, never the computer's.
 - **Town list** (ADR-309, ADR-313): its own panel on the minimap's side, the hero list's twin: down on the bottom row (above End turn
   and the actions) and growing up to the minimap's panel, one entry per town and growing with them, no heading and no text; more towns
   than the room holds scroll with the wheel. An entry is the town's picture filling it, a wide painted view of its town type, walled or, without a fort, a village (the faction's crest while a picture is missing), the governor's portrait in the top corner and the build mark in the
-  bottom one: a hammer on a stone, lit while the town can build today and dimmed once it has; a keep with a laurel wreath instead when
+  bottom one: a hammer on a stone while the town can build today, a green check mark once it has built today (ADR-553); a keep with a laurel wreath instead when
   nothing is left to build: every building at its last level and every dwelling line built out or closed by the 7-of-9 rule (ADR-030),
   the Grail building and a second Capitol not counted. The name and the build state go to the status bar on hover; a click centres the
   map on the town and opens its screen.
@@ -192,7 +196,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Cursors** (ADR-204, [cursor-prompts.md](../content/prompts/cursor-prompts.md)): the pointer shows what a click would do. An arrow on menus,
   screens and panels, an hourglass while the computer plays or a game loads; on the adventure map a horse (move, with the days from the 2nd
   on as a number on a small dark plate at its bottom right, as on every route cursor; visit; attack; exchange with a hero; enter a town), a helmet or a keep to select, a shovel to dig, a spell cursor for an adventure
-  spell's target; in battle a sword (melee), a bow or a broken arrow (a shot dealing half or less), a wand or a ring (one-target or area
+  spell's target; in battle a sword (melee), a bow or a broken arrow (a shot dealing half or less; a shot that loses damage carries the share
+  it keeps on the same small plate, as a fraction in lowest terms: 7/8, 1/2, 7/16 with Darkness; ADR-553), a wand or a ring (one-target or area
   spell), a boulder (the controlled siege engine), a boot, wing or portal (walk, fly, teleport), and a blocked sign. Over an enemy the
   pointer's place round the target's centre (eight 45° sectors) picks the side to strike from, one of eight; the sword points that way and the cells the
   attacker would stand on are highlighted; an unreachable side gives way to the nearest reachable one. Still images drawn at 64 px, shown at 43 px (the arrow, the hourglass and the
@@ -249,9 +254,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   **coloured** (painted realistically in colour). Resources, skills and magic schools, spells, artifacts and the faction crests are always
   coloured; buttons, the replay bar, the army and artifact buttons, the artifact slots' glyphs, the paper doll's figure and the small view
   icons always aluminium; the action buttons of the map and the battle, the hero's stats and condition, the battle stack panel's numbers,
-  the difficulty pieces, the map's marks, the war machines and the faction charges are drawn both ways and shown in the look of the
+  the difficulty pieces, the map's marks and the faction charges are drawn both ways and shown in the look of the
   **Icons** setting; the cursors in that of the **Cursors** setting (both aluminium by default, on the "Settings" tab, kept in
-  `settings.json`). Both takes of an icon have the same subject and shape; while one is missing, the other shows. Attack is a
+  `settings.json`). The war machines are drawn both ways too, but a machine is shown in colour wherever it appears (the hero and exchange
+  screens, the tavern, the blacksmith, the battle); the silver take only draws an empty war machine slot (ADR-553). Both takes of an icon have the same subject and shape; while one is missing, the other shows. Attack is a
   double-headed axe, damage (min–max) crossed swords. The files are in `textures/ui/icons/<common|game|editor>/<colour|alu|both/<look>>/<area>/`
   and `textures/ui/cursors/<look>/`; the map editor shows the default looks. Two faces: headings and titles in a carved
   capital face, the rest in a humanist sans, body text at least 16 px at 1080p; two pairings are proposed for the owner's pick (Cinzel with
@@ -442,8 +448,8 @@ ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/he
     icons before bars with "current/total" inside (experience out of what the next level needs). When level-ups wait, a line with Open.
     Under them the secondary skills: each group the hero has as a whole row of its three skills, large icons (80 px), each learned one's level as I … IV on the spell book's rank badge at its corner (ADR-502), packed close
     without names, a skill not learned yet half visible; the name and the group's points in the tooltip.
-  - **Paper doll** (centre): the figure with its places, the misc column on its left and the three war machines in colour in a column on
-    its right, each column as far from the figure; under it a relic it can Join (every piece worn) or Take apart, then the spell book (a window over the screen; Ctrl +
+  - **Paper doll** (centre): the figure with its places, the misc column on its left and the three war machine slots in a column on
+    its right (an owned machine in colour, an empty slot its silver picture, dim), each column as far from the figure; under it a relic it can Join (every piece worn) or Take apart, then the spell book (a window over the screen; Ctrl +
     Tab), Take off all and **Dismiss hero** (it asks first, naming what is lost; greyed with the reason when refused).
   - **Artifact tooltips**: the slot and what it gives; a relic's or set's piece adds its whole: how many pieces are worn, what the whole
     gives and each piece worn, carried or missing (ADR-501; the information window too); a carried one what putting it on would change.

@@ -33,6 +33,18 @@ public class WarMachineTests
     }
 
     [Fact]
+    public void AMachinesId_GivesItsKind_ForItsPicture()
+    {
+        foreach (var kind in Enum.GetValues<WarMachineKind>())
+        {
+            Assert.True(WarMachines.TryKindOf(WarMachines.Definition(kind).Id.Value, out var found));
+            Assert.Equal(kind, found);
+        }
+
+        Assert.False(WarMachines.TryKindOf("haven.footman", out _));
+    }
+
+    [Fact]
     public void TheFourOffensiveMachines_DealAboutTheSameDamagePerInitiative_TheGlaivethrowerWithTheLeastHealth()
     {
         WarMachineKind[] offensive = [WarMachineKind.Ballista, WarMachineKind.Cannon, WarMachineKind.Catapult, WarMachineKind.Glaivethrower];

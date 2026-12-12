@@ -85,7 +85,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
     }
 
     /// <summary>
-    /// The guards a hero entering <paramref name="position"/> must beat, as the hero's player sees them (<see cref="AiContext.GuardsToBeat"/>);
+    /// The guards a hero entering <paramref name="position"/> must beat, as the hero's player remembers them (<see cref="AiContext.GuardsToBeat"/>);
     /// worked out once for the tile and game moment, as a target's check and its value both ask.
     /// </summary>
     private CreatureStack[] Guards(MapPosition position, bool pickup)
@@ -93,7 +93,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         var key = (position, pickup, _session.ChangeStamp);
         if (_guardsFor != key)
         {
-            _guards = [.. _ai.GuardsToBeat(position, pickup).Select(_ai.SeenMonster)];
+            _guards = _ai.GuardsToBeat(position, pickup);
             _guardsFor = key;
         }
 
@@ -413,12 +413,25 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
     private static double Days(Hero hero, int cost) => cost / (double)Math.Max(1, hero.MaxMovementPoints);
 
     /// <summary>
-    /// What exploring is worth to the hero now: <see cref="AiWeights.ExploreValue"/>, more for the main hero while no enemy town is known; not in
-    /// a tournament, whose enemy is out of reach until the battle (ADR-366).
+    /// What exploring is worth to the hero now: <see cref="AiWeights.ExploreValue"/>, more for the main hero while no enemy town is known (one on
+    /// explored ground remembered with an enemy's flag, ADR-549); not in a tournament, whose enemy is out of reach until the battle (ADR-366).
     /// </summary>
     private double ExploreWorth(Hero hero) =>
-        _weights.ExploreValue + (hero.Id == _ai.Main && !_ai.Preparing && !_state.Rules.Tournament && !_state.ObjectsOf<Town>().Any(t => t.Owner is { } o && _state.AreEnemies(hero.Owner, o) && _state.Fog.IsExplored(hero.Owner, t.VisitPosition))
+        _weights.ExploreValue + (hero.Id == _ai.Main && !_ai.Preparing && !_state.Rules.Tournament && !EnemyTownKnown(hero.Owner)
             ? _weights.HuntShare * _ai.ArmyPower(hero.Army) : 0);
+
+    private bool EnemyTownKnown(PlayerId owner)
+    {
+        foreach (var town in _state.ObjectsOf<Town>())
+        {
+            if (_state.Fog.IsExplored(owner, town.VisitPosition) && _state.Memory.Get(owner, town.Id)?.Owner is { } flag && _state.AreEnemies(owner, flag))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>The hero's best candidate targets and the exploring tile as text (<see cref="AdventureAi.Explain"/>).</summary>
     public IReadOnlyList<string> Explain(HeroId id, int count)
@@ -502,16 +515,18 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
     }
 
     /// <summary>
-    /// The list itself: each explored object of a valued kind as its valuer sees it (<see cref="AiTargetValuers"/>), lowest id first; then the
-    /// Grail's spot, the main hero for a secondary one carrying an army, and the enemy heroes within reach.
+    /// The list itself: each object of a valued kind on explored ground that the hero's owner remembers (ADR-549: one it never saw is no target,
+    /// nor one it saw gone), as its valuer sees it (<see cref="AiTargetValuers"/>), lowest id first; then the Grail's spot, the main hero for a
+    /// secondary one carrying an army, and the enemy heroes within reach.
     /// </summary>
     private IEnumerable<AiTarget> ListTargets(Hero hero)
     {
         var scan = new TargetScan(this, _ai, hero);
+        var memory = _state.Memory.Recall(scan.Owner);
         foreach (var mapObject in Valued())
         {
             var visit = mapObject.VisitPosition;
-            if (_state.Fog.IsExplored(scan.Owner, visit) && AiTargetValuers.For(mapObject.Kind)!.Value(scan, mapObject, visit) is { } target)
+            if (_state.Fog.IsExplored(scan.Owner, visit) && memory.Remembers(mapObject.Id) && AiTargetValuers.For(mapObject.Kind)!.Value(scan, mapObject, visit) is { } target)
             {
                 yield return target;
             }

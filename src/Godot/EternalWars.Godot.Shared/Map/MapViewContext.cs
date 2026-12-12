@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Events;
@@ -63,6 +64,12 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// level it shows; the game builds every level before its first frame. Set before the views are made.
     /// </summary>
     public bool BuildsHiddenLevelsLater { get; init; }
+
+    /// <summary>
+    /// The texture set the scenery and object models are read from, their pictures' largest side in pixels (ADR-552): the game's graphics
+    /// level, the editor's preference. Set before the views are made; another set shows from the next map loaded.
+    /// </summary>
+    public int ModelTextures { get; init; } = ModelTextureSets.Full;
 
     /// <summary>0 = surface, 1 = underground.</summary>
     public int Level { get; private set; }

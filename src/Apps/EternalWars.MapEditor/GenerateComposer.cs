@@ -2,6 +2,7 @@ using EternalWars.Core.Data.Templates;
 using EternalWars.Core.Generation;
 using EternalWars.Godot.Shared;
 using EternalWars.Godot.UI.Editor;
+using EternalWars.Godot.UI.Editor.Template;
 using Godot;
 
 namespace EternalWars.MapEditor;
@@ -59,7 +60,7 @@ internal sealed class GenerateComposer(EditorParts parts)
         var attempt = map.Generation.Attempt == 0 ? "" : $" (attempt {map.Generation.Attempt})";
         var problems = map.Problems.Count == 0 ? "" : $" Generator problems: {string.Join(" ", map.Problems)}";
         var issues = map.Issues.Count == 0 ? "" : $" {map.Issues.Count} validator issue(s), see Problems.";
-        parts.Say($"Generated {template.Name} {size}×{size}, seed {seed}{attempt}.{problems}{issues}");
+        parts.Say($"Generated {template.Name} {size}×{size}, seed {seed}{attempt}.{problems}{GenerationNotes.Of(map)}{issues}");
     }
 
     /// <summary>The readable template files in the user's templates folder.</summary>

@@ -88,8 +88,11 @@ public enum GameCursor
     Teleport,
 }
 
-/// <summary>A cursor and, for <see cref="GameCursor.Move"/> and the like, the days the route takes (1 = this turn; the cursor shows 2 and more).</summary>
-public readonly record struct CursorChoice(GameCursor Cursor, int Days = 1)
+/// <summary>
+/// A cursor and, for <see cref="GameCursor.Move"/> and the like, the days the route takes (1 = this turn; the cursor shows 2 and more); for a
+/// battle's shot, the share of its damage the shot keeps (<see cref="Battles.ShotFactor"/>, ADR-553; the cursor shows it below one).
+/// </summary>
+public readonly record struct CursorChoice(GameCursor Cursor, int Days = 1, Battles.ShotFactor? Shot = null)
 {
     public static implicit operator CursorChoice(GameCursor cursor) => new(cursor);
 }

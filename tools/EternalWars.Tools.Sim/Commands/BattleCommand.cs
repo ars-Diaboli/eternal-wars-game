@@ -1,11 +1,15 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Battles;
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Events;
 
 namespace EternalWars.Tools.Sim.Commands;
 
 /// <summary>
 /// <c>sim battle &lt;army&gt; &lt;army&gt; [--runs N] [--seed S] [--spells] [--siege] [--trace]</c>: two computer heroes meet N times with different seeds
-/// (casting heroes, a siege: <see cref="FightSetup"/>); prints win rate and average losses, and with <c>--trace</c> every event of the first battle.
+/// (casting heroes, a siege: <see cref="FightSetup"/>); prints win rate, average losses and the creatures' casts by spell (ADR-548), and with
+/// <c>--trace</c> every event of the first battle.
 /// </summary>
 internal sealed class BattleCommand : SimCommand
 {
@@ -25,10 +29,23 @@ internal sealed class BattleCommand : SimCommand
     {
         var wins = 0;
         var rounds = 0L;
-        var losses = new Dictionary<(BattleSide, EternalWars.Core.Domain.Common.CreatureId), long>();
+        var losses = new Dictionary<(BattleSide, CreatureId), long>();
+        var casts = new Dictionary<SpellId, long>();
         for (var run = 0; run < runs; run++)
         {
-            var result = Fights.FightOnce(sim, attacker, defender, seed + (ulong)run, setup: setup, trace: trace && run == 0 ? e => Console.WriteLine($"  {e}") : null);
+            var shown = trace && run == 0;
+            var result = Fights.FightOnce(sim, attacker, defender, seed + (ulong)run, setup: setup, trace: e =>
+            {
+                if (e is BattleCreatureCast cast)
+                {
+                    casts[cast.Spell] = casts.GetValueOrDefault(cast.Spell) + 1;
+                }
+
+                if (shown)
+                {
+                    Console.WriteLine($"  {e}");
+                }
+            });
             wins += result.Ended.Winner == BattleSide.Attacker ? 1 : 0;
             rounds += result.Rounds;
             foreach (var casualty in result.Ended.Casualties)
@@ -41,6 +58,11 @@ internal sealed class BattleCommand : SimCommand
         foreach (var ((side, creature), lost) in losses.OrderBy(l => l.Key.Item1).ThenBy(l => l.Key.Item2))
         {
             Console.WriteLine($"  {side,-8} {creature,-28} lost {(double)lost / runs:0.##} per battle");
+        }
+
+        foreach (var (spell, count) in casts.OrderBy(c => c.Key))
+        {
+            Console.WriteLine($"  creature cast {spell,-21} {count} times, {(double)count / runs:0.##} per battle");
         }
 
         return 0;

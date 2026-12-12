@@ -238,6 +238,63 @@ public class CreatureSpellChoiceTests
         Assert.DoesNotContain(catalog.All, c => c.Id.Value.StartsWith("sylvan.druid", StringComparison.Ordinal) && c.SpellCasts.ContainsKey("nature.call-lightning"));
     }
 
+    /// <summary>
+    /// Ten Druids with shots (Regrowth at power 5: 22 health a round), a Unicorn with <paramref name="wound"/> health off its top creature and ten
+    /// Footmen across the field (a shot worth their 80 health).
+    /// </summary>
+    private static (TestBattle Battle, BattleUnit Druids, BattleUnit Unicorn) Druids(int wound)
+    {
+        var battle = TestBattle.Create();
+        var druids = battle.Add(Attacker, "sylvan.druid", 10, 0, 0);
+        var unicorn = battle.Add(Attacker, "sylvan.unicorn", 1, 0, 5);
+        unicorn.TopHealth -= wound;
+        battle.Add(Defender, "haven.footman", 10, 14, 5);
+        battle.StartWith(druids);
+        return (battle, druids, unicorn);
+    }
+
+    [Fact]
+    public void TheBattleAi_DruidsWithShots_CastRegrowth_WhenAnAllysWoundIsWorthMoreThanTheirShot()
+    {
+        // ADR-548: the 22 health it gives back are worth more than the shot at the Footmen.
+        var (battle, druids, unicorn) = Druids(wound: 40);
+        Assert.True(BattleGrid.CanShootNow(battle.State, druids));
+
+        BattleAi.Act(battle.State, battle.Engine);
+
+        Assert.Contains(battle.Events, e => e is BattleCreatureCast { Spell.Value: "nature.regrowth" } cast && cast.Target == unicorn.Id);
+        Assert.DoesNotContain(battle.Events, e => e is BattleUnitAttacked);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    public void TheBattleAi_DruidsWithShots_Shoot_WhenNoOneIsHurtEnough(int wound)
+    {
+        // ADR-548: nothing to give back, or 4 health worth less than the shot; a buff is still not cast while there is something to hit (ADR-120).
+        var (battle, druids, _) = Druids(wound);
+
+        BattleAi.Act(battle.State, battle.Engine);
+
+        Assert.DoesNotContain(battle.Events, e => e is BattleCreatureCast);
+        Assert.Contains(battle.Events, e => e is BattleUnitAttacked { Kind: BattleAttackKind.Ranged } shot && shot.Attacker == druids.Id);
+    }
+
+    [Fact]
+    public void AHeal_IsWorthTheWoundItGivesBack_UpToOneRoundsRegrowth()
+    {
+        var (battle, druids, unicorn) = Druids(wound: 40);
+        var known = BattleMagic.CreatureSpells(battle.State, druids).Single();
+        var worth = (long)unicorn.Creature.FightValue / unicorn.Creature.Health;
+
+        Assert.True(BattleAi.IsHeal(known.Effect!));
+        Assert.InRange(BattleAi.HealWorth(battle.State, Attacker, known, unicorn, power: 5), worth * 22, (worth + 1) * 22);
+        Assert.Equal(0, BattleAi.HealWorth(battle.State, Defender, known, unicorn, power: 5)); // not the caster's side
+        unicorn.TopHealth = unicorn.Creature.Health - 3;
+        Assert.InRange(BattleAi.HealWorth(battle.State, Attacker, known, unicorn, power: 5), worth * 3, (worth + 1) * 3);
+        Assert.False(BattleAi.IsHeal(SpellCatalog.Default.Get("light.bless").Effect!));
+    }
+
     [Fact]
     public void TheNewCapabilities_NeedAPercentage()
     {
