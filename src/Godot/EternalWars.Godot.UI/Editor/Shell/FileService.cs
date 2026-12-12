@@ -8,9 +8,10 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 
 /// <summary>
 /// What the <see cref="FileService"/> needs of the app: <paramref name="Open"/> shows a scenario as the map being edited and returns its
-/// editing session; <paramref name="Say"/> tells the user something.
+/// editing session; <paramref name="Say"/> tells the user something; <paramref name="Errors"/> gives the errors the Problems panel's last check
+/// found, or null while the map is being checked (the save's message names them; the map is not validated again for it, ADR-540).
 /// </summary>
-public sealed record FileServiceHost(Func<GameState, MapEditorSession> Open, Action<string> Say);
+public sealed record FileServiceHost(Func<GameState, MapEditorSession> Open, Action<string> Say, Func<int?>? Errors = null);
 
 /// <summary>
 /// The map files as the <see cref="FileService"/> uses them; the app implements it with the map format (the UI library does not read
@@ -329,8 +330,14 @@ public partial class FileService : Node
         _editor.MarkSaved();
         MarkSafe();
         Remember(path);
-        var errors = MapValidator.Validate(_editor.Scenario).Count(i => i.Severity == IssueSeverity.Error);
-        _host.Say(errors == 0 ? $"Saved {path}" : $"Saved {path} with {errors} error(s), see Problems");
+        // The Problems panel's last check is of this map as saved (a save changes nothing). While a check runs its count is not known yet: the
+        // message says so, and the status bar gives the count when the check lands.
+        _host.Say(_host.Errors is not { } errorsOf ? $"Saved {path}" : errorsOf() switch
+        {
+            null => $"Saved {path}; the map is still being checked: its errors show in the status bar",
+            0 => $"Saved {path}",
+            var errors => $"Saved {path} with {errors} error(s), see Problems",
+        });
         Notify();
         return true;
     }

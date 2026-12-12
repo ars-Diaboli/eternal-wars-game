@@ -267,6 +267,43 @@ public class SmokeMapTests
         Assert.DoesNotContain(MapValidator.Validate(state), i => i.Severity == IssueSeverity.Error);
     }
 
+    [Fact]
+    public void FogMemoryMap_UnderRefog_AMonsterRedBeatsOutOfBluesSight_StillStandsOnBluesMap()
+    {
+        // The game-fog-memory scenario (ADR-541): Orrin five steps east and back, Sandro eight west into the imps, quick combat, Blue's turn.
+        var state = MapConverter.ToGameState(MapSerializer.Load(SmokeMap("fog-memory.ewmap.json")), options: new GameOptions(FogMode.ShroudWithRefog));
+        var session = new GameSession(state);
+        session.Start();
+        var (blue, orrin, sandro) = (state.Players[0].Id, new HeroId(1), new HeroId(2));
+        var monster = state.ObjectsOf<MonsterGuard>().Single();
+
+        Walk(orrin, Direction.East, 5);
+        Assert.NotNull(state.Memory.Get(blue, monster.Id));
+        Walk(orrin, Direction.West, 5);
+        Assert.DoesNotContain(monster.OccupiedCells(), c => state.Fog.IsInSight(blue, c.Position));
+        session.EndTurn();
+        Walk(sandro, Direction.West, 7);
+        Assert.Equal(Core.Domain.Heroes.MoveResult.GuardEncountered, session.Step(sandro, Direction.West)); // the eighth step, beside the imps
+        Assert.Equal(BattlePhase.Fighting, state.Battle?.Phase);
+        session.AutoResolve();
+        session.TakeLevelUps();
+        Assert.Null(state.FindObject(monster.Id));
+        session.EndTurn();
+
+        Assert.Equal(blue, state.CurrentPlayer.Id);
+        var known = state.Memory.Get(blue, monster.Id)!;
+        Assert.Equal(state.Creatures.Get(monster.Creature).Name, Core.Domain.Presentation.MapCaptions.Of(known, state.Creatures));
+        Assert.Equal(monster.Creature, known.Look.Creature);
+
+        void Walk(HeroId hero, Direction direction, int steps)
+        {
+            for (var i = 0; i < steps; i++)
+            {
+                Assert.Equal(Core.Domain.Heroes.MoveResult.Moved, session.Step(hero, direction));
+            }
+        }
+    }
+
     private static string SmokeMap(string name)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

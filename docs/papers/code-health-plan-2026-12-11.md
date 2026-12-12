@@ -413,9 +413,10 @@ none crashed or leaked at exit.
 **Open after Phase 1** (each with where it belongs):
 - **The path finder plans over the live map** (`RouteRules`: blocked cells, guarded tiles, entrances), so a route past a place that
   changed under the fog shows the change, to a person and to the AI. Three cases of `FogInvarianceTests` are skipped for it. The fix
-  (the owner's memory under `RouteView.Owner`) changes the AI's routes, so its digests: with Phase 3's path work.
+  (the owner's memory under `RouteView.Owner`) changes the AI's routes, so its digests: done in Phase 3 (ADR-542).
 - **The map view reads the live object for a caption and a monster's figure** when it is rebuilt (`MapObjectsView`), so a monster
-  beaten out of sight loses its figure. It needs the creature and the name in `KnownObject` (a save change): with the item above.
+  beaten out of sight loses its figure. It needs the creature and the name in `KnownObject`: done in Phase 3 (ADR-541; no save
+  change, the memory is in no save).
 - Hero ids are reused in the editor as object ids were (`GameState.NextHeroId`): a Defeat or Lose hero condition can name the next
   hero placed.
 - Smaller, each seen once while fixing: `GrailService.Dig` zeroes movement with only `HoleDug`; `GameFlowService.Begin` tracks only
@@ -524,12 +525,99 @@ take their icon again when they are refilled (they kept the old icon style after
 finished tree and its game started into a new game with no error in its log (the first export stopped in the C# publish
 without a reason given and the second went through; the same configuration builds clean by hand).
 
-### Phase 3: the core's hot paths (about 1 week; digests and generated-map hashes must stay)
-- [ ] The generator to its 5 s target: C1, C2, C3, the stage timings telling the order.
-- [ ] The AI: C4, C5 and the low items; the battle: C6, C7, C8. G6's allocation tests written first and failing.
-- [ ] The editor and setup: C9, C10, C11.
-- [ ] From Phase 1: routes planned over the owner's memory, with the map view's captions and figures from `KnownObject` (the three
-      skipped cases of `FogInvarianceTests` pass; the AI's digests change, so the pins are set again on purpose).
+### Phase 3: the core's hot paths (done 2026-12-12; digests and generated maps stayed, but for the one rule change)
+- [x] The generator to its 5 s target (ADR-537): `sim generate ffa-8 --size 256` in 3.4–3.6 s (seed 2) and 2.4–3.2 s (seed 1),
+      every generated map byte for byte as it was. C1 and C2 done; C3 not as planned ([below](#phase-3-what-the-measurements-showed)).
+- [x] The AI and the path finder (ADR-538) and the battle, the event bus and the hero lookups (ADR-539), every digest as it was.
+      G6's allocation tests written first and failing: `HotPathAllocationTests`, `BattleAllocationTests`,
+      `EventBusAllocationTests`.
+- [x] The editor and setup (ADR-540): random maps made on a task, the validator only in the Problems panel, erasing by the
+      object index, the browser rebuilt after a pause in typing. C11's seeds tab is open.
+- [x] From Phase 1: what a player remembers of an object is enough to draw it (ADR-541), and routes are planned over what the
+      hero's owner remembers (ADR-542). `FogInvarianceTests` has no skipped case. The one rule change of the phase: the AI plans
+      without seeing through the fog, so two work-count pins were set again on purpose.
+
+#### Phase 3: what the measurements showed
+Each part began with a profile. Where the plan's table was wrong:
+
+| Suspect | What the measurement showed |
+|---|---|
+| C1, the road search is the generator's first cost | 8.5 % of an attempt. Treasure 16 % (a delegate bound to a struct method in every neighbour walk), fairness 15 %, settlements 13 %, obstacles 13 %, free paths 12 % |
+| C3, retry on blocking problems only | Almost every failed attempt fails on fairness (treasure, mines, the guard way), the last stage: no stage before it knows an attempt doomed, and accepting such maps changes which map about a quarter of the seeds yield. Instead the first two attempts run side by side and a later one gives up once an earlier one has passed |
+| C4, `Explore` floods the explored ground | 3 % of a computer turn. Battle estimates 45 %, the cost maps 24 % (the same tile's rule asked again and again within one search), towns 8 % (caravan searches for fetches the rules refuse) |
+| C5, `FromOffset` and the guard sort | About 2 %; the `Direction` array's enumerator was 38 MB a game |
+| C6, the reach key allocates | True and 0.4 % of the battle's time |
+| C7, C8: `PlacementNear`, `TryWarcry`, the engine a turn, `BattleState` copies | 0.2–1.5 % each, left alone. One LINQ call in `Siege.InMoat` made 72 % of the battle's allocated bytes; the reach search's dictionaries and line-of-sight checks took 35 % of the look-ahead and 69 % of an estimate |
+| The event bus drops its handler arrays on a subscribe | True; and every publish of every event allocated a 24-byte closure |
+| Five linear hero lookups | 0.0 % in every profile; moved to the map's index because it was free |
+| C9, the validator after a save | 141 ms, less than the save's own write (375 ms, still on the main thread); the Events tab ran it on every refresh (125–188 ms) |
+| The template graph publishes a change a mouse move | About 2.6 ms a change, left |
+| A save holds the players' memory (ADR-541 expected a format change) | It does not: the memory is rebuilt by replaying the command log, and the digest does not write it. No format or digest version |
+
+Before and after, Release, this laptop; counts are exact, times are ranges on a quiet machine unless said.
+
+| Measure | 2026-12-11 | 2026-12-12 |
+|---|---|---|
+| `sim generate ffa-8 --size 256`, seed 2 (keeps its first attempt) | 4.9–5.4 s | 3.4–3.6 s |
+| … seed 1 (keeps its second) | 8.4–9.4 s | 2.4–3.2 s |
+| … one attempt's allocations | 1.09 GB | 0.40 GB |
+| 24 computer battles: allocated | 593–613 MB | 135–138 MB |
+| … outcome hash | `5094EABD35908555` | the same |
+| `sim game` ffa-8 144, 28 days, seed 1: battle estimates, median of three (loaded machine) | 8.9 s | 4.6 s |
+| … path time, median (loaded machine) | 5.0 s | 3.4 s |
+| … caravan searches | 570 | 255 (276 in the game the AI plays since ADR-542) |
+| … a turn, mean / median, before ADR-542 | 43.8 ms / — | 34.3–35.5 / 18.5–19.5 ms |
+| … a turn, mean / median, with ADR-542 | — | 27.9–40.4 / 14.9–21.1 ms |
+| … allocated a game | 893 MB | 349 MB before ADR-542, 307 MB with it |
+| A reach query that hits, an event publish, a kept route cost, a target score | 96–1,088 B, 24–208 B, 0 B, 64 B | 0 B each, by test |
+| A cost map asked again | 29,104 B | at most 2,048 B, by test |
+| A random map on the new-game screen, the window frozen | 1.4 s (Duel) to the whole generation | 0 |
+| Erasing 100×100 in the editor (1,732 objects) | 386 ms | 121–137 ms |
+| Whole validator runs after a save / an Events tab refresh | 1 / 1 | 0 / 0 |
+
+What a player sees that is new: "Generating the map… N s" with Cancel on the new-game screen and in the editor's Generate tab; a
+remembered monster keeps its figure and caption after it is beaten out of sight, a remembered town its old name; a drawn route
+no longer shows what changed under the fog, and a walk stops (movement kept) when the hero comes to see that its route no longer
+holds. LAN builds before and after refuse each other (the memory's new field changes the schema hash).
+
+#### Open after Phase 3
+- **Retry by severity** (C3 as planned): accepting a map with fairness problems would halve the attempts (about 380 to 190 over
+  190 runs) and change the map of about a quarter of the seeds (8 of 30 for ffa-8 at 256). The owner's to decide, with a
+  generator version: asked as MAP-39 in [open-questions.md](../../memory-bank/open-questions.md).
+- **The AI under the fog plays slower** since it plans from its memory (ADR-542): 24 refog duels finished 22 against 23, a mean of
+  59.3 days against 52.0; none of four ffa-4 games of 120 days finished (one before). Its walks stop short more often and it
+  picks a new target each time. Its target lists still read live objects and guards (`AiContext.GuardsOf`, the valuer's
+  candidates), so it can still choose a target it never saw: moving those to the memory is a change to how the AI plays, with
+  the balance sims: asked as AI-1.
+- **A LAN client's bare stand-ins**: a gate remembered but not seen since joining has no link, a quest site no quest, so at such
+  an object a client can plan another route than its host (the host's step decides).
+- The generator: no cancellation and no progress report (a map given up finishes unseen on the pool); `ReliefShaper.FromTerrain`
+  5–8 % of an attempt; `LeastGuard` on a priority queue; about 1 s of a `sim` run is the process starting.
+- The AI: battle estimates are still about 45 % of a turn (the clearance map a search, `LivingUnitsOf`, `CastContext`, refusal
+  strings allocate); the staleness keys, `Explore` and the second `Sortie` question stay as they are (not provably the same
+  game); `MovementRules.TerrainCost`, `GameState.CanSee`, `TownRules.MaxAffordable` and `HeroArtifacts.Has` allocate on the
+  AI's paths; `CaravanRules.Dwellings` 4.6 % in the build order.
+- The editor: the save's write on the main thread (375 ms); the template seeds tab keeps about 4 MB a map (1 GB at 200:
+  `ZonePicture` holds the whole `GameState`); `GameState.RemoveObject` is linear a removal (most of what is left of a large
+  erase); `TemplateChanged` a mouse move.
+- From the invariant review: the AI's waiting lines are ordered by creature id with the culture's comparer
+  (`TargetValuer.Towns.cs`, as the LINQ before it), so a replay under another culture could diverge: ordinal, with a scan for
+  culture-sensitive comparers in the core, stated as a change if a digest moves. A Quest Gate in a player's route is judged by
+  the quest's live stage. A gate that appeared unseen on a tile the route takes as plain moves the hero, and the walk goes on only
+  if its next step is beside the exit. The Events tab is rebuilt twice an edit while shown (the edit, then the check landing).
+  No smoke scenario saves while a check runs, so the save's "still being checked" message is in no shot.
+
+The checks on the finished phase: 4,798 tests, none skipped (the fog's three route cases pass); the guard; the whole smoke suite,
+242 scenarios, none failed (four new: `game-random-map-wait`, `editor-generate-wait`, `game-fog-memory`, `editor-fog-memory`);
+`sim generate` and the profiled `sim game` on the finished tree (the table above); the invariant review, which found no rule
+broken and five faults, all fixed: under refog a revealed area (an Observatory, a Cartographer, View Terrain, a map event) left
+its objects out of the player's memory, so a route planned over the memory crossed that ground through scenery and past
+monsters (a reveal now records the objects it shows, as they are then: `ObjectMemory.Shown`, `RevealMemoryTests`); whether an
+entrance ends a route moved from a kind chain in `MapObject` into the registered kind table (`MapObjectKinds.EndsRoute`); the
+Events tab and the save's message say that a check is still running instead of showing the last check's result as current; the
+map captions' texts go through the text table; two doc comments sat on the wrong method. After those fixes the suite, the guard
+and ten scenarios were run again (`editor-events-typing`, `editor-files`, `editor-first-use`, `editor-bans`, `editor-fog-memory`,
+`editor-towns`, `game-fog-memory`, `game-route-and-move`, `game-ember-march` among them), not the whole smoke suite.
 
 ### Phase 4: the UI's allocations (about 1 week; smoke scenarios after each)
 - [ ] U1 one bevel material; U3 artifact tiles; U4 the town screen's double rebuilds; U5 one `NodeAdded` dispatcher; U7.
@@ -537,7 +625,7 @@ without a reason given and the second went through; the same configuration build
 
 ### Phase 5: structure (ongoing, one per change)
 - [ ] `TownScreenPanel`'s windows as sections; `PlaceholderLooks` by kind family; `BattleValuation` and `BattleAiCasting`;
-      `BattleGrid` in three. Each takes its entry off G3's allow-list.
+      `BattleGrid` in three (it and `BattleAi` left G3's list in Phase 3, each split in two). Each takes its entry off G3's allow-list.
 - [ ] One `DocumentFileService<T>`; one marketplace; one hero header; `FortOverview` and the trade limit in core.
 - [ ] The kind scan widened to `is` and `==`; new UI text through `Texts` (G8's allow-list shrinking).
 - [ ] G5 warnings as errors and the analyzers, G7 the event tests, G12 the supply chain.

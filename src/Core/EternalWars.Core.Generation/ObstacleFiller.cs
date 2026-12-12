@@ -95,12 +95,12 @@ public static class ObstacleFiller
 
         var streams = new SeedStreams(seed);
         var sources = new Dictionary<int, List<Scenery>>();
+        var taken = new SceneryCells(map);
         for (var zone = 0; zone < template.Zones.Count; zone++)
         {
             var random = streams.For("fill", zone);
             // The scenery already there (the seals of the treasure's pockets, ADR-418) counts toward the share.
-            var existing = map.Objects.OfType<Scenery>().SelectMany(s => s.OccupiedCells()).Select(c => c.Position)
-                .Where(p => map.Layout.ZoneAt(p.X, p.Y, p.Level) == zone).Distinct().ToList();
+            var existing = taken.In(zone);
             var target = Target(map, Fillable(map, zone).Concat(existing), template.Zones[zone].Obstacles);
             if (map.Layout.Symmetry != TemplateSymmetry.None && map.Layout.MirrorSteps(zone) > 0 && sources.TryGetValue(template.RollZone(zone), out var source))
             {
@@ -111,6 +111,48 @@ public static class ObstacleFiller
             }
 
             sources[zone] = Scatter(map, zone, target, existing.Count, scenery, random, largeGoal: target / 2);
+        }
+    }
+
+    /// <summary>
+    /// The tiles the map's scenery takes, each once, by zone: brought up to date with the objects added since the last call, so the whole
+    /// list of objects is read once a fill rather than once a zone (ADR-537). Only the set counts (its size, its tiles' weights).
+    /// </summary>
+    private sealed class SceneryCells(GeneratedMap map)
+    {
+        private readonly bool[] _taken = new bool[map.TileCount];
+        private readonly Dictionary<int, List<MapPosition>> _byZone = [];
+        private int _seen;
+
+        /// <summary>The tiles of the zone scenery takes now, as a list of their own.</summary>
+        public List<MapPosition> In(int zone)
+        {
+            for (; _seen < map.Objects.Count; _seen++)
+            {
+                if (map.Objects[_seen] is not Scenery scenery)
+                {
+                    continue;
+                }
+
+                foreach (var (position, _) in scenery.OccupiedCells())
+                {
+                    // Scenery stands only on free ground, so on the map.
+                    var tile = map.TileIndex(position);
+                    if (!_taken[tile])
+                    {
+                        _taken[tile] = true;
+                        var of = map.Layout.ZoneAt(position.X, position.Y, position.Level);
+                        if (!_byZone.TryGetValue(of, out var list))
+                        {
+                            _byZone[of] = list = [];
+                        }
+
+                        list.Add(position);
+                    }
+                }
+            }
+
+            return _byZone.TryGetValue(zone, out var tiles) ? [.. tiles] : [];
         }
     }
 
@@ -129,6 +171,8 @@ public static class ObstacleFiller
         var tiles = Fillable(map, zone);
         var free = tiles.ToHashSet();
         var fitting = new List<SceneryPieces.Piece>();
+        Func<MapPosition, bool> open = free.Contains;
+        Func<MapPosition, TerrainType> terrainAt = map.Map.GetTerrain;
         foreach (var large in new[] { true, false })
         {
             var goal = large ? Math.Min(target, largeGoal) : target;
@@ -155,7 +199,7 @@ public static class ObstacleFiller
                 fitting.Clear();
                 foreach (var candidate in scenery.On(terrain, large))
                 {
-                    if (candidate.Count <= target - filled && candidate.Fits(tile, free.Contains, map.Map.GetTerrain))
+                    if (candidate.Count <= target - filled && candidate.Fits(tile, open, terrainAt))
                     {
                         fitting.Add(candidate);
                     }
@@ -266,8 +310,15 @@ public static class ObstacleFiller
     private static (MapObjectDefinition Definition, Orientation Orientation, MapPosition TopLeft, List<MapPosition> Cells)? Refit(
         GeneratedMap map, IReadOnlyList<MapObjectDefinition> definitions, IReadOnlyList<MapPosition> image, HashSet<MapPosition> free, Shapes shapes)
     {
-        var wanted = image.ToHashSet();
+        // The image's cells as a grid from its corner (all on one level): how many of them a way of lying covers is counted for every way.
         var (left, top, level) = (image.Min(c => c.X), image.Min(c => c.Y), image[0].Level);
+        var (width, height) = (image.Max(c => c.X) - left + 1, image.Max(c => c.Y) - top + 1);
+        var wanted = new bool[width * height];
+        foreach (var cell in image)
+        {
+            wanted[((cell.Y - top) * width) + cell.X - left] = true;
+        }
+
         (MapObjectDefinition, Orientation, MapPosition)? best = null;
         var most = ((image.Count + 2) / 3) - 1;
         var (first, last) = (map.Map.GetTerrain(image[0]), map.Map.GetTerrain(image[^1]));
@@ -275,24 +326,25 @@ public static class ObstacleFiller
         {
             foreach (var (orientation, cells) in shapes.Of(definition))
             {
-                if (cells.Length <= most)
+                // A way of lying covers at most its own cells and at most the image's: past that bound none can win (ADR-537).
+                if (cells.Length <= most || image.Count <= most)
                 {
                     continue;
                 }
 
-                for (var oy = -RefitReach; oy <= RefitReach; oy++)
+                for (var oy = -RefitReach; oy <= RefitReach && most < image.Count; oy++)
                 {
-                    for (var ox = -RefitReach; ox <= RefitReach; ox++)
+                    for (var ox = -RefitReach; ox <= RefitReach && most < image.Count; ox++)
                     {
-                        var (x, y) = (left + ox, top + oy);
                         var on = 0;
                         foreach (var (dx, dy) in cells)
                         {
-                            on += wanted.Contains(new MapPosition(x + dx, y + dy, level)) ? 1 : 0;
+                            var (cx, cy) = (ox + dx, oy + dy);
+                            on += (uint)cx < (uint)width && (uint)cy < (uint)height && wanted[(cy * width) + cx] ? 1 : 0;
                         }
 
-                        if (on > most && cells.All(c => new MapPosition(x + c.Dx, y + c.Dy, level) is var at && free.Contains(at)
-                            && definition.Terrains.Contains(map.Map.GetTerrain(at))))
+                        var (x, y) = (left + ox, top + oy);
+                        if (on > most && Lies(map, definition, cells, x, y, level, free))
                         {
                             (best, most) = ((definition, orientation, new MapPosition(x, y, level)), on);
                         }
@@ -311,6 +363,21 @@ public static class ObstacleFiller
         var (mx, my) = (footprint.OccupiedCells.Min(c => c.Dx), footprint.OccupiedCells.Min(c => c.Dy));
         var placed = footprint.OccupiedCells.Select(c => new MapPosition(corner.X + c.Dx - mx, corner.Y + c.Dy - my, level)).ToList();
         return (found, turned, new MapPosition(corner.X - mx, corner.Y - my, level), placed);
+    }
+
+    /// <summary>Whether every cell of a piece lying from corner <paramref name="x"/>, <paramref name="y"/> is free ground of the piece's terrains.</summary>
+    private static bool Lies(GeneratedMap map, MapObjectDefinition definition, (int Dx, int Dy)[] cells, int x, int y, int level, HashSet<MapPosition> free)
+    {
+        foreach (var (dx, dy) in cells)
+        {
+            var at = new MapPosition(x + dx, y + dy, level);
+            if (!free.Contains(at) || !definition.Terrains.Contains(map.Map.GetTerrain(at)))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Each scenery piece's cells for each of the eight ways it can lie, from the corner of its cells; worked out when first asked.</summary>

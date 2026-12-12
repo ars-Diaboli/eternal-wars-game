@@ -17,7 +17,9 @@ namespace EternalWars.Godot.UI.Editor;
 /// The editor's "Events" tab (ADR-115, EVT-6): the map's events in run order (new, from a simple form, up, down, delete), the chosen event's name,
 /// whether it starts enabled, its towns or cells, and its tree. A node of the tree is edited as the text the map file writes
 /// (<see cref="IMapEventNodeText"/>); actions come from a menu of templates (<see cref="MapEventTemplates"/>). Below: the map variables and the
-/// validator's findings for the event. Every change is an undoable <see cref="MapEditorSession"/> edit. The panel is rebuilt once for a burst of
+/// validator's findings for the event, from the Problems panel's last check (<see cref="Follow"/>, ADR-540: the tab does not validate the map
+/// itself, and is built again when a check brings new findings or starts: while one runs, the tab says so and marks the findings shown as the
+/// last check's). Every change is an undoable <see cref="MapEditorSession"/> edit. The panel is rebuilt once for a burst of
 /// edits, and not while its tab is hidden (ADR-232); what is typed in it and not applied yet outlives a rebuild (<see cref="TypedFields"/>).
 /// </summary>
 public partial class EventsPanel : ScrollContainer
@@ -36,6 +38,15 @@ public partial class EventsPanel : ScrollContainer
     private IMapEventNodeText _nodeText = null!;
     private RefreshScheduler _refresh = null!;
     private IReadOnlyList<MapIssue> _issues = [];
+
+    /// <summary>Whose checks the findings come from; null until <see cref="Follow"/>.</summary>
+    private ProblemsPanel? _problems;
+
+    /// <summary>The Problems panel's list the tab was last built with.</summary>
+    private IReadOnlyList<MapIssue>? _issuesShown;
+
+    /// <summary>Whether a check was running when the tab was last built: its findings are then the last check's.</summary>
+    private bool _checkingShown;
     private string? _selected;
     private Node? _node;
     private string? _form;
@@ -69,7 +80,24 @@ public partial class EventsPanel : ScrollContainer
         this.KeepBarRoom();
         AddChild(_box);
         _refresh = new RefreshScheduler(this, Refresh).OnlyWhileShown().On<UndoHistoryChanged>(editor.Events);
-        Later(); // built when its tab first shows: it validates the map (ADR-533)
+        Later(); // built when its tab first shows (ADR-533)
+    }
+
+    /// <summary>
+    /// The findings come from <paramref name="problems"/>' checks: the tab is built again (once shown) when one starts or brings new ones.
+    /// </summary>
+    public void Follow(ProblemsPanel problems)
+    {
+        ArgumentNullException.ThrowIfNull(problems);
+        _problems = problems;
+        problems.Changed += () => // both panels go with the map's UI; a check that lands after this one is freed changes nothing
+        {
+            if (IsInstanceValid(this) && (!ReferenceEquals(problems.Issues, _issuesShown) || problems.IsChecking != _checkingShown))
+            {
+                Later();
+            }
+        };
+        Later();
     }
 
     /// <summary>Opens an event (the inspector's and the validator's links).</summary>
@@ -102,7 +130,9 @@ public partial class EventsPanel : ScrollContainer
         _nodes.Clear();
         (_text, _textError) = (null, null);
         var set = _editor.Scenario.MapEvents.Set;
-        _issues = [.. MapValidator.Validate(_editor.Scenario).Where(i => i.Event is not null)];
+        _issuesShown = _problems?.Issues;
+        _checkingShown = _problems?.IsChecking ?? false;
+        _issues = [.. (_issuesShown ?? []).Where(i => i.Event is not null)];
         if (_selected is not null && set.Find(_selected) is null)
         {
             (_selected, _node) = (null, null);
@@ -195,6 +225,18 @@ public partial class EventsPanel : ScrollContainer
             Button(row, "Down", () => _editor.MapEvents.Move(selected, 1));
             Button(row, "Delete", () => _editor.MapEvents.Remove(selected));
         }
+
+        // Beside the buttons, so the list does not move when a check starts or lands.
+        if (_checkingShown)
+        {
+            row.AddChild(new Label
+            {
+                Text = "Checking the map…",
+                TooltipText = "The problems marked here are the last check's, until this one is done.",
+                MouseFilter = MouseFilterEnum.Pass,
+                Modulate = UiTheme.DimmedText,
+            });
+        }
     }
 
     // One event -----------------------------------------------------------------------------------------------------
@@ -246,7 +288,7 @@ public partial class EventsPanel : ScrollContainer
         {
             _box.AddChild(new Label
             {
-                Text = $"{issue.Severity}: {issue.Message}",
+                Text = $"{(_checkingShown ? "Last check: " : "")}{issue.Severity}: {issue.Message}",
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 Modulate = issue.Severity == IssueSeverity.Error ? ErrorColour : WarningColour,
             });

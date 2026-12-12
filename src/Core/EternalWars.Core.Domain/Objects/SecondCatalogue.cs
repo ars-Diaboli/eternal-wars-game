@@ -52,8 +52,6 @@ public sealed class MagiEye(MapObjectId id, MapObjectDefinition definition, MapP
     internal override string DigestState() => "";
 
     public ObjectColour Colour => Definition.Colour!.Value;
-
-    public override bool EndsRoute => false;
 }
 
 /// <summary>A Keymaster's Tent (ADR-071, MAP-20): a visit gives the hero's player the key of its colour; every hero of that player holds it.</summary>
@@ -80,9 +78,6 @@ public sealed class BorderPost(MapObjectId id, MapObjectDefinition definition, M
 
     /// <summary>A gate stays after letting a key holder through; a guard leaves.</summary>
     public bool IsGate => Definition.Stays;
-
-    /// <summary>A key holder walks through without stopping.</summary>
-    public override bool EndsRoute => false;
 }
 
 /// <summary>
@@ -126,7 +121,11 @@ public sealed class MapGarrison(MapObjectId id, MapObjectDefinition definition, 
     public Army Troops { get; } = troops ?? new Army();
 
     /// <summary>Own and allied heroes walk through; anyone else stops for a fight or the flag.</summary>
-    public bool LetsThrough(GameState state, PlayerId player) => Owner is { } owner && (owner == player || state.AreAllies(owner, player));
+    public bool LetsThrough(GameState state, PlayerId player) => LetsThrough(state, Owner, player);
+
+    /// <summary>Whether a garrison flying <paramref name="owner"/>'s flag lets <paramref name="player"/>'s heroes through (a route reads a remembered flag, ADR-542).</summary>
+    public static bool LetsThrough(GameState state, PlayerId? owner, PlayerId player) =>
+        owner is { } flag && (flag == player || state.AreAllies(flag, player));
 }
 
 /// <summary>The rules of border posts and keys (ADR-071).</summary>
@@ -134,7 +133,10 @@ public static class BorderRules
 {
     /// <summary>The border post on <paramref name="position"/> that bars <paramref name="player"/> (no key of its colour), if any.</summary>
     public static BorderPost? Barring(GameState state, PlayerId player, MapPosition position) =>
-        state.ObjectCellAt(position) is { Object: BorderPost post } && !state.GetPlayer(player).Keys.Contains(post.Colour) ? post : null;
+        state.ObjectCellAt(position) is { Object: BorderPost post } && Bars(state, player, post.Colour) ? post : null;
+
+    /// <summary>Whether a border post of <paramref name="colour"/> bars <paramref name="player"/>: the player holds no key of its colour.</summary>
+    public static bool Bars(GameState state, PlayerId player, ObjectColour colour) => !state.GetPlayer(player).Keys.Contains(colour);
 }
 
 /// <summary>The map tavern's pool and the cell a hired hero appears on (ADR-070, ADR-071).</summary>

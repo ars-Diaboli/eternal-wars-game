@@ -49,6 +49,9 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
     /// <summary>How the last batch stopped early ("Cancelled", "Failed"); null while it runs or when it ran to the end.</summary>
     private string? _batchStopped;
 
+    /// <summary>Whether the numbers shown say the template changed since the batch; null before any are shown.</summary>
+    private bool? _shownStale;
+
     public TemplateSeedsTab()
     {
         Name = "Seeds";
@@ -169,6 +172,18 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         ShowBatchInfo();
     }
 
+    /// <summary>
+    /// The template changed: the numbers say so when they did not yet. A drag changes the template at every step of the pointer (one undo
+    /// step for the whole drag), and the batch's numbers stay what they were, so they are not worked out again for it (ADR-540).
+    /// </summary>
+    public void ShowStale()
+    {
+        if (_batchOf is var (template, _, _, _) && !ReferenceEquals(template, _session.Template) != _shownStale)
+        {
+            ShowBatchInfo();
+        }
+    }
+
     /// <summary>The batch's numbers so far: how many passed, and the spread of the attempts and of each measure's imbalance.</summary>
     public void ShowBatchInfo()
     {
@@ -176,6 +191,8 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         {
             return;
         }
+
+        _shownStale = !ReferenceEquals(template, _session.Template);
 
         var summary = TemplateBatch.Summarize(_batchMaps);
         var misses = ShowDensity(template, summary.Density);

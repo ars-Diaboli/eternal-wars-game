@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Events;
@@ -13,7 +14,8 @@ namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
 /// Placeholder map objects on one level. With a viewer, objects come from that player's
-/// <see cref="ObjectMemory"/> (last known state under refog, ADR-031); without one (editor) from live state.
+/// <see cref="ObjectMemory"/> (last known state under refog, ADR-031); without one (editor) from live state. Either way an object is drawn from its
+/// <see cref="KnownObject"/> alone, its caption and a monster's figure too, never from the live object (ADR-541).
 /// Objects without art are their stand-in models (<see cref="PlaceholderModel"/>), owned mines carry a flag in the owner's colour,
 /// monsters show their creature name.
 /// </summary>
@@ -335,12 +337,12 @@ public partial class MapObjectsView : Node3D
 
     /// <summary>The objects drawn on every level of <paramref name="context"/>'s map (<see cref="Known"/>).</summary>
     internal static IEnumerable<KnownObject> Drawn(MapViewContext context) =>
-        (context.Viewer is { } viewer ? context.State.Memory.Of(viewer) : context.State.Objects.Select(KnownObject.Of))
+        (context.Viewer is { } viewer ? context.State.Memory.Of(viewer) : context.State.Objects.Select(KnownObject.Live))
         .Where(k => context.Shows(MapLayers.Of(k.Definition.Kind)));
 
     /// <summary>One object as <see cref="Known"/> gives it, or null: looked up, not searched for (a dense map has tens of thousands).</summary>
     private KnownObject? Find(MapObjectId id) =>
-        (_context.Viewer is { } viewer ? _context.State.Memory.Get(viewer, id) : _context.State.FindObject(id) is { } live ? KnownObject.Of(live) : null)
+        (_context.Viewer is { } viewer ? _context.State.Memory.Get(viewer, id) : _context.State.FindObject(id) is { } live ? KnownObject.Live(live) : null)
         is { } known && known.Position.Level == _level && _context.Shows(MapLayers.Of(known.Definition.Kind)) ? known : null;
 
     /// <summary>Other kinds are hidden: the objects are drawn again only when an object layer is among them.</summary>
@@ -399,9 +401,10 @@ public partial class MapObjectsView : Node3D
             }
         }
 
-        // A monster whose creature is known stands as that creature's figure (a random one keeps its block until the game draws it).
-        var creature = model is null && _context.State.FindObject(known.Id) is MonsterGuard { RandomTier: null } guard
-            && _context.State.Creatures.TryGet(guard.Creature, out var guardian) ? guardian : null;
+        // A monster whose creature is known stands as that creature's figure, as it was seen (ADR-541); a random one keeps its block until the game
+        // draws it.
+        var creature = model is null && known.Definition.Kind == MapObjectKind.Monster && known.Look is { RandomTier: null, Creature: { } guard }
+            && _context.State.Creatures.TryGet(guard, out var guardian) ? guardian : null;
         if (creature is not null)
         {
             var ground = MapSpace.ToGround(map, known.VisitPosition());
@@ -494,12 +497,12 @@ public partial class MapObjectsView : Node3D
     }
 
     /// <summary>
-    /// The object's caption as <see cref="Caption"/> reads it now, over its entrance: a caption kept from an object that no longer has one if it
+    /// The object's caption as <see cref="MapCaptions"/> gives it from what is known of it (ADR-541), over its entrance: a caption kept from an object that no longer has one if it
     /// had none, its text set again if it reads otherwise, put away if it has none now.
     /// </summary>
     private void SetCaption(KnownObject known)
     {
-        var text = Caption(known);
+        var text = MapCaptions.Of(known, _context.State.Creatures);
         var had = _captions.TryGetValue(known.Id, out var caption);
         if (text is null)
         {
@@ -636,26 +639,6 @@ public partial class MapObjectsView : Node3D
 
         _changedBatches.Clear();
     }
-
-    /// <summary>Monsters show their creature (and, in the editor, the count), towns, dwellings and buildings their name; pickups stay unlabelled.</summary>
-    private string? Caption(KnownObject known) => _context.State.FindObject(known.Id) switch
-    {
-        MonsterGuard { RandomTier: { } tier } monster => (tier == 0 ? "Random monster" : $"Random monster, tier {tier}") + (monster.Count is { } n ? $" ×{n}" : ""),
-        MonsterGuard monster => _context.Viewer is null && monster.Count is { } count ? $"{CreatureName(monster)} ×{count}" : CreatureName(monster),
-        Core.Domain.Towns.Town { IsRandom: true } town => $"{town.Name} (random town)",
-        Core.Domain.Towns.Town town => town.Name,
-        CreatureDwelling dwelling => _context.State.Creatures.TryGet(dwelling.Creature, out var dwelt) ? $"{dwelt.Name} dwelling" : dwelling.Creature.Value,
-        Marketplace => "Marketplace",
-        ResourceProvider provider => provider.Definition.Name,
-        LootSite { Vanishes: false } site => site.Definition.Name,
-        BuffSite or TrainingSite or Observatory or HillFort or TownGate or WarMachineFactory or Prison or CreatureBank or DenOfThieves or AstrologersTower or Sanctuary
-            or Cartographer or ArtifactMerchant or RefugeeCamp or SacrificialAltar or Sphinx or WitchHut or Shrine or SkillSchool or Obelisk or CombatPlace or PandorasBox or QuestSite
-            or Deposit or MagiWindow or MagiEye or KeymasterTent or BorderPost or MapTavern or MapGarrison => _context.State.FindObject(known.Id)!.Definition.Name,
-        _ => null,
-    };
-
-    private string CreatureName(MonsterGuard monster) =>
-        _context.State.Creatures.TryGet(monster.Creature, out var creature) ? creature.Name : monster.Creature.Value;
 
     /// <summary>Where a monster's figure looks: towards the viewer, a little to the right (the figures face +X; −90° is south).</summary>
     private const float MonsterTurn = -125f;

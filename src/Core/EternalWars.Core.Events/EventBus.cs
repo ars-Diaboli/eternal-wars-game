@@ -18,14 +18,15 @@ namespace EternalWars.Core.Events;
 /// empty the outermost <see cref="Publish{TEvent}"/> throws what failed: one exception as it was thrown (its stack kept), several as one
 /// <see cref="AggregateException"/> in the order they were thrown. The bus is ready for the next event afterwards.</item>
 /// </list>
-/// Each concrete event type's handlers are worked out once and kept until a subscription is added or removed.
+/// Each concrete event type's handlers are worked out when it is first published and kept; a subscription added or removed mends the kept
+/// lists it belongs in (a new array each time: a list being walked never changes), so a publish allocates nothing (ADR-539).
 /// The bus is intentionally not thread-safe: the game simulation is turn-based and runs on one thread.
 /// </remarks>
 public sealed class EventBus : IEventBus
 {
     private readonly List<Subscription> _subscriptions = [];
     private readonly Queue<IEvent> _pending = new();
-    private readonly Dictionary<Type, Subscription[]> _byEventType = []; // concrete event type -> its subscriptions, in subscription order
+    private readonly Dictionary<Type, Handlers> _byEventType = []; // concrete event type -> its subscriptions, in subscription order
     private bool _dispatching;
 
     public void Publish<TEvent>(TEvent @event)
@@ -74,7 +75,16 @@ public sealed class EventBus : IEventBus
 
         var subscription = new Subscription(this, typeof(TEvent), e => handler.Handle((TEvent)e));
         _subscriptions.Add(subscription);
-        _byEventType.Clear();
+
+        // The newest subscription comes last in every kept list it belongs in, as it does in the subscription order.
+        foreach (var (eventType, handlers) in _byEventType)
+        {
+            if (subscription.EventType.IsAssignableFrom(eventType))
+            {
+                handlers.All = [.. handlers.All, subscription];
+            }
+        }
+
         return subscription;
     }
 
@@ -82,14 +92,10 @@ public sealed class EventBus : IEventBus
     private void Dispatch(IEvent @event, ref List<ExceptionDispatchInfo>? failures)
     {
         var eventType = @event.GetType();
-        if (!_byEventType.TryGetValue(eventType, out var subscriptions))
-        {
-            subscriptions = [.. _subscriptions.Where(s => s.EventType.IsAssignableFrom(eventType))];
-            _byEventType[eventType] = subscriptions;
-        }
+        var handlers = _byEventType.TryGetValue(eventType, out var kept) ? kept : HandlersOf(eventType);
 
         // The array is never changed (a new one replaces it), so handlers may subscribe and unsubscribe while it is walked.
-        foreach (var subscription in subscriptions)
+        foreach (var subscription in handlers.All)
         {
             if (!subscription.IsActive)
             {
@@ -116,12 +122,37 @@ public sealed class EventBus : IEventBus
         }
     }
 
+    /// <summary>
+    /// The subscriptions an event type reaches, worked out and kept the first time it is published (apart from <see cref="Dispatch"/>, so the
+    /// lambda's captured type costs nothing on the way that finds them kept).
+    /// </summary>
+    private Handlers HandlersOf(Type eventType)
+    {
+        var handlers = new Handlers { All = [.. _subscriptions.Where(s => s.EventType.IsAssignableFrom(eventType))] };
+        _byEventType[eventType] = handlers;
+        return handlers;
+    }
+
     private void Remove(Subscription subscription)
     {
-        if (_subscriptions.Remove(subscription))
+        if (!_subscriptions.Remove(subscription))
         {
-            _byEventType.Clear();
+            return;
         }
+
+        foreach (var handlers in _byEventType.Values)
+        {
+            if (Array.IndexOf(handlers.All, subscription) >= 0)
+            {
+                handlers.All = Array.FindAll(handlers.All, s => s != subscription);
+            }
+        }
+    }
+
+    /// <summary>An event type's subscriptions, in subscription order; the array is replaced, never changed.</summary>
+    private sealed class Handlers
+    {
+        public Subscription[] All { get; set; } = [];
     }
 
     private sealed class Subscription(EventBus owner, Type eventType, Action<IEvent> invoke) : IDisposable

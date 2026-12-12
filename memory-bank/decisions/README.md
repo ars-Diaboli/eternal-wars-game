@@ -2,23 +2,23 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-537**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-543**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
 | [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 63 |
-| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 32 |
+| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 34 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 10 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
 | [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 21 |
 | [artifacts.md](artifacts.md) | Artifact slots, tiers and effects, assembled relics, the exchange screen. | 10 |
 | [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 12 |
-| [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 23 |
-| [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 14 |
+| [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 24 |
+| [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 15 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 62 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 64 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 18 |
 | [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 186 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 22 |
@@ -563,3 +563,9 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [534](presentation.md#adr-534-the-terrains-frame-and-the-games-start-steep-ground-alone-casts-the-suns-shadow-the-splat-shader-reads-22-tiles-the-layers-are-built-in-parallel-adr-521-2026-12-12) | presentation | The terrain's frame and the game's start: steep ground alone casts the sun's shadow, the splat shader reads 2×2 tiles, the layers are built in parallel (ADR-521, 2026-12-12) | implemented |
 | [535](architecture.md#adr-535-scheduled-probes-the-timing-scripts-run-on-a-timer-each-run-kept-and-compared-with-the-last-adr-521-2026-12-12) | architecture | Scheduled probes: the timing scripts run on a timer, each run kept and compared with the last (ADR-521, 2026-12-12) | implemented |
 | [536](architecture.md#adr-536-the-state-digest-is-written-straight-into-its-hash-adr-213-adr-532-2026-12-12) | architecture | The state digest is written straight into its hash (ADR-213, ADR-532, 2026-12-12) | implemented |
+| [537](random-maps-and-editor.md#adr-537-the-generators-hot-paths-searches-on-flat-arrays-fairness-beside-relief-the-first-two-attempts-side-by-side-every-map-as-it-was-adr-424-adr-521-2026-12-12) | random-maps-and-editor | The generator's hot paths: searches on flat arrays, fairness beside relief, the first two attempts side by side, every map as it was (ADR-424, ADR-521, 2026-12-12) | implemented; amends ADR-424 |
+| [538](ai.md#adr-538-the-adventure-ais-and-the-path-finders-hot-paths-a-search-asks-a-tiles-rule-once-no-caravan-search-for-a-fetch-the-rules-refuse-adr-521-2026-12-12) | ai | The adventure AI's and the path finder's hot paths: a search asks a tile's rule once, no caravan search for a fetch the rules refuse (ADR-521, 2026-12-12) | implemented |
+| [539](combat.md#adr-539-the-battles-reach-on-arrays-hot-paths-that-allocate-nothing-and-an-event-bus-whose-publish-allocates-nothing-adr-446-adr-521-adr-524-2026-12-12) | combat | The battle's reach on arrays, hot paths that allocate nothing, and an event bus whose publish allocates nothing (ADR-446, ADR-521, ADR-524, 2026-12-12) | implemented |
+| [540](random-maps-and-editor.md#adr-540-the-editors-and-the-setup-screens-waits-random-maps-made-on-a-task-the-validator-only-in-the-problems-panel-adr-532-adr-533-2026-12-12) | random-maps-and-editor | The editor's and the setup screens' waits: random maps made on a task, the validator only in the Problems panel (ADR-532, ADR-533, 2026-12-12) | implemented |
+| [541](adventure-map.md#adr-541-what-a-player-remembers-of-an-object-is-enough-to-draw-it-the-memory-carries-the-objects-look-adr-031-adr-469-adr-528-2026-12-12) | adventure-map | What a player remembers of an object is enough to draw it: the memory carries the object's look (ADR-031, ADR-469, ADR-528, 2026-12-12) | implemented |
+| [542](adventure-map.md#adr-542-routes-are-planned-over-what-the-heros-owner-remembers-the-walk-meets-the-real-map-adr-013-adr-031-adr-040-adr-070-adr-071-adr-528-adr-538-adr-541-2026-12-12) | adventure-map | Routes are planned over what the hero's owner remembers; the walk meets the real map (ADR-013, ADR-031, ADR-040, ADR-070, ADR-071, ADR-528, ADR-538, ADR-541, 2026-12-12) | implemented |

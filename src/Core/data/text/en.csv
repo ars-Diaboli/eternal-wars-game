@@ -164,6 +164,13 @@ chronicle.week-short,W{week}
 chronicle.gold,Gold
 chronicle.territory,Territory
 #
+# A random map made off the main thread (ADR-540): the new-game screen and the editor's Generate tab
+generate.working,Generating the map… {seconds} s
+generate.cancel,Cancel
+generate.cancel.tip,"Stop waiting for this map: its settings can be changed, or another started"
+generate.cancelled,The map was not made: Cancel was pressed or a setting changed.
+generate.failed,The map could not be generated: {reason}
+#
 # The leaderboard (ADR-101, ADR-491)
 leaderboard.title,Leaderboard
 leaderboard.back,Back (Esc)
@@ -229,3 +236,10 @@ achievement.champion.name,Champion
 achievement.champion.description,Win ten games.
 achievement.reaper.name,Reaper
 achievement.reaper.description,"Slay 10,000 creatures over all your games."
+#
+# The captions over objects on the adventure map (ADR-541)
+caption.random-monster,Random monster
+caption.random-monster.tier,"Random monster, tier {tier}"
+caption.random-town,{name} (random town)
+caption.dwelling,{creature} dwelling
+caption.marketplace,Marketplace

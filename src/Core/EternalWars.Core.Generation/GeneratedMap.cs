@@ -234,8 +234,20 @@ public sealed class GeneratedMap
     /// Whether the object's blocked and visit cells all fall on free tiles off the passages (stage 3), the roads (stage 5), the free paths
     /// (stage 5c) and the piles' mouths (stage 6), so nothing placed later blocks a way between zones or stands on a road or path.
     /// </summary>
-    public bool Fits(MapObjectDefinition definition, MapPosition topLeft) =>
-        definition.Footprint.OccupiedCells.All(c => IsOpen(topLeft.Offset(c.Dx, c.Dy)));
+    public bool Fits(MapObjectDefinition definition, MapPosition topLeft)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        var cells = definition.Footprint.OccupiedCells;
+        for (var i = 0; i < cells.Count; i++)
+        {
+            if (!IsOpen(topLeft.Offset(cells[i].Dx, cells[i].Dy)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>Whether the tile is free (<see cref="IsFree"/>) and no passage, road, free path or pile's mouth takes it.</summary>
     internal bool IsOpen(MapPosition position) => IndexOf(position) is var i and >= 0 && (_flags[i] & Taken) == 0 && FreeGround(position, _flags[i]);

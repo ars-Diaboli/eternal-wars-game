@@ -11,7 +11,7 @@ namespace EternalWars.Tools.Sim;
 /// <summary>
 /// <c>sim game --profile</c>: how long each AI turn took, the path searches and cost maps it ran (<see cref="PathFinder.Counters"/>), the battle estimates it
 /// asked for (<see cref="BattleEstimateCounters"/>), the other work counted (<see cref="WorkCounters"/>: target lists, memory refreshes, caravan
-/// searches) and the battles in it,
+/// searches), the battles in it and the memory it allocated,
 /// for a baseline before and after performance work. Times are wall-clock on this machine; the counts are the same on every run of a seed.
 /// </summary>
 internal sealed class TurnProfile
@@ -31,6 +31,8 @@ internal sealed class TurnProfile
         public WorkCounters Work { get; set; }
         public int Battles { get; set; }
         public TimeSpan BattleTime { get; set; }
+        public long Allocated { get; set; }
+        public TimeSpan Paused { get; set; }
     }
 
     public void Attach(GameSession session)
@@ -48,7 +50,8 @@ internal sealed class TurnProfile
 
     public Turn Begin(GameState state)
     {
-        _current = new Turn(state.Date.AbsoluteDay, state.CurrentPlayer.Id) { Paths = PathFinder.Counters, Estimates = BattleEstimateCounters.Current, Work = WorkCounters.Current, Started = System.Diagnostics.Stopwatch.GetTimestamp() };
+        _current = new Turn(state.Date.AbsoluteDay, state.CurrentPlayer.Id) { Paths = PathFinder.Counters, Estimates = BattleEstimateCounters.Current, Work = WorkCounters.Current,
+            Allocated = GC.GetAllocatedBytesForCurrentThread(), Paused = GC.GetTotalPauseDuration(), Started = System.Diagnostics.Stopwatch.GetTimestamp() };
         return _current;
     }
 
@@ -58,6 +61,8 @@ internal sealed class TurnProfile
         turn.Paths = PathFinder.Counters - turn.Paths;
         turn.Estimates = BattleEstimateCounters.Current - turn.Estimates;
         turn.Work = WorkCounters.Current - turn.Work;
+        turn.Allocated = GC.GetAllocatedBytesForCurrentThread() - turn.Allocated;
+        turn.Paused = GC.GetTotalPauseDuration() - turn.Paused;
         _turns.Add(turn);
         _current = null;
     }
@@ -101,7 +106,8 @@ internal sealed class TurnProfile
             $"profile: {state.Map.Width}×{state.Map.Height}, {state.Map.Levels} level(s), {state.Objects.Count(o => o.TeleportTarget is not null)} teleporters " +
             $"(path searches {(state.Objects.Any(o => o.TeleportTarget is not null) ? "without" : "with")} the distance estimate)",
             $"  {_turns.Count} turns in {total.Time.TotalMilliseconds:0} ms ({total.Time.TotalMilliseconds / _turns.Count:0.0} ms a turn, " +
-            $"median {Median(_turns):0.0}); battles {total.Battles} in {total.BattleTime.TotalMilliseconds:0} ms",
+            $"median {Median(_turns):0.0}); battles {total.Battles} in {total.BattleTime.TotalMilliseconds:0} ms; allocated {total.Allocated / 1e6:0.0} MB " +
+            $"({total.Allocated / 1e3 / _turns.Count:0} KB a turn), the collector's pauses {total.Paused.TotalMilliseconds:0} ms",
             $"  path searches {total.Paths.Searches} ({(double)total.Paths.Searches / _turns.Count:0} a turn), {total.Paths.Found} found; " +
             $"cost maps {total.Paths.Floods} ({(double)total.Paths.Floods / _turns.Count:0} a turn); " +
             $"{total.Paths.Expanded} tiles expanded ({(total.Paths.Searches + total.Paths.Floods == 0 ? 0 : (double)total.Paths.Expanded / (total.Paths.Searches + total.Paths.Floods)):0} each), " +
@@ -142,6 +148,8 @@ internal sealed class TurnProfile
             sum.Work += t.Work;
             sum.Battles += t.Battles;
             sum.BattleTime += t.BattleTime;
+            sum.Allocated += t.Allocated;
+            sum.Paused += t.Paused;
             return sum;
         });
 

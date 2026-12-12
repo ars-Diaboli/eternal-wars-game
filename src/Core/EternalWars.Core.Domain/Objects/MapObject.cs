@@ -88,11 +88,8 @@ public abstract class MapObject
     public IEnumerable<(MapPosition Position, FootprintCell Cell)> OccupiedCells() =>
         Footprint.OccupiedCells.Select(c => (Position.Offset(c.Dx, c.Dy), c.Cell));
 
-    /// <summary>
-    /// Whether stepping onto the entrance ends a route (ADR-013: visiting is mandatory). Objects whose visit
-    /// does nothing (one-way gate exits) can be walked through.
-    /// </summary>
-    public virtual bool EndsRoute => true;
+    /// <summary>Whether stepping onto the entrance ends a route: its kind's entry says (<see cref="MapObjectKinds.EndsRoute"/>).</summary>
+    public bool EndsRoute => MapObjectKinds.EndsRoute(Kind);
 
     /// <summary>The object whose entrance a visit teleports the hero to, if this is a usable gate.</summary>
     public virtual MapObjectId? TeleportTarget => null;
@@ -435,6 +432,4 @@ public sealed class OneWayGateExit(MapObjectId id, MapObjectDefinition definitio
 {
     /// <inheritdoc/>
     internal override string DigestState() => "";
-
-    public override bool EndsRoute => false;
 }

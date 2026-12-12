@@ -37,14 +37,18 @@ public static class DamageCalculator
         return unit.IsDefending ? defense + DefendBonus(defense) : defense;
     }
 
-    public static int Damage(BattleState battle, BattleUnit attacker, BattleUnit defender, HitModifiers hit)
+    public static int Damage(BattleState battle, BattleUnit attacker, BattleUnit defender, HitModifiers hit) =>
+        HitDamage(battle, attacker, defender, hit.BaseRoll, hit.IsRanged, hit.PenaltyEighths, hit.Luck);
+
+    /// <summary><see cref="Damage(BattleState, BattleUnit, BattleUnit, HitModifiers)"/> with the hit's parts as they are (the AI's estimates make no record).</summary>
+    private static int HitDamage(BattleState battle, BattleUnit attacker, BattleUnit defender, int baseRoll, bool isRanged, int penaltyEighths, HitLuck luck)
     {
         var attackerBonus = battle.Participant(attacker.Side).Bonus;
         var defenderBonus = battle.Participant(defender.Side).Bonus;
         var attack = AttackOf(battle, attacker);
         var defense = DefenseOf(battle, defender);
 
-        long damage = (long)hit.BaseRoll * attacker.Count;
+        long damage = (long)baseRoll * attacker.Count;
         if (attack > defense)
         {
             damage = damage * (100 + Math.Min(300, 5 * (attack - defense))) / 100;
@@ -67,23 +71,23 @@ public static class DamageCalculator
         }
 
         damage = damage * (100 + bonusPercent) / 100;
-        damage = damage * (100 + (hit.IsRanged ? attackerBonus.RangedPercent : attackerBonus.MeleePercent)) / 100;
+        damage = damage * (100 + (isRanged ? attackerBonus.RangedPercent : attackerBonus.MeleePercent)) / 100;
         damage = damage * (100 - defenderBonus.DamageTakenReductionPercent) / 100;
-        if (hit.IsRanged)
+        if (isRanged)
         {
             damage = damage * (100 - defenderBonus.RangedDamageTakenReductionPercent) / 100;
         }
 
-        damage = damage * (100 + Spells(attacker.SpellModifiers, defender.SpellModifiers, hit.IsRanged)) / 100;
-        damage = damage * MoraleAndLuck.DamagePercent(hit.Luck) / 100;
+        damage = damage * (100 + Spells(attacker.SpellModifiers, defender.SpellModifiers, isRanged)) / 100;
+        damage = damage * MoraleAndLuck.DamagePercent(luck) / 100;
         if (attacker.IsMachine)
         {
             damage = damage * (100 + WarMachines.DamageBonusPercent(attackerBonus.Ballistics)) / 100;
         }
 
-        if (hit.IsRanged)
+        if (isRanged)
         {
-            damage = damage * (8 - hit.PenaltyEighths) / 8;
+            damage = damage * (8 - penaltyEighths) / 8;
             if (battle.Zones.Count > 0 && BattleZones.DimsShot(battle, attacker, defender))
             {
                 damage /= 2; // Darkness (ADR-149): a shot into or out of it
@@ -120,6 +124,6 @@ public static class DamageCalculator
     public static int Expected(BattleState battle, BattleUnit attacker, BattleUnit defender, bool isRanged, int penaltyEighths = 0)
     {
         var average = Roll(attacker, (attacker.Creature.MinDamage + attacker.Creature.MaxDamage) / 2);
-        return Damage(battle, attacker, defender, new HitModifiers(Math.Max(1, average), isRanged, penaltyEighths));
+        return HitDamage(battle, attacker, defender, Math.Max(1, average), isRanged, penaltyEighths, HitLuck.None);
     }
 }

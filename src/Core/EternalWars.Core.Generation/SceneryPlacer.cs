@@ -23,6 +23,8 @@ public static class SceneryPlacer
     {
         var left = tiles.ToHashSet();
         var fitting = new List<SceneryPieces.Piece>();
+        Func<MapPosition, bool> open = left.Contains;
+        Func<MapPosition, TerrainType> terrainAt = map.Map.GetTerrain;
         foreach (var tile in tiles.OrderBy(t => t.Level).ThenBy(t => t.Y).ThenBy(t => t.X))
         {
             if (!left.Contains(tile))
@@ -34,7 +36,7 @@ public static class SceneryPlacer
             fitting.Clear();
             foreach (var piece in scenery.On(terrain))
             {
-                if (piece.Fits(tile, left.Contains, map.Map.GetTerrain))
+                if (piece.Fits(tile, open, terrainAt))
                 {
                     fitting.Add(piece);
                 }

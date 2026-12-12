@@ -20,6 +20,7 @@
 | [450](#adr-450-code-health-phase-4-the-battle-ais-turn-as-steps-one-turn-for-play-and-look-ahead-spell-facts-on-their-handlers-typed-options-per-spell-kind-adr-219-adr-440-2026-11-30) | Code health Phase 4: the battle AI's turn as steps, one turn for play and look-ahead, spell facts on their handlers, typed options per spell kind (ADR-219, ADR-440, 2026-11-30) | implemented |
 | [475](#adr-475-balancing-the-adventure-ai-over-several-maps-dear-wins-over-enemy-heroes-sorties-a-guard-at-home-hiring-when-beaten-adr-059-adr-184-adr-189-adr-232-2026-12-04) | Balancing the adventure AI over several maps: dear wins over enemy heroes, sorties, a guard at home, hiring when beaten (ADR-059, ADR-184, ADR-189, ADR-232, 2026-12-04) | implemented |
 | [495](#adr-495-automated-ai-vs-ai-balance-sim-balance-plays-every-faction-pairing-from-both-seats-and-reports-win-rates-with-95--intervals-owner-adr-475-adr-036-2026-12-05) | Automated AI-vs-AI balance: sim balance plays every faction pairing from both seats and reports win rates with 95 % intervals (owner, ADR-475, ADR-036, 2026-12-05) | implemented |
+| [538](#adr-538-the-adventure-ais-and-the-path-finders-hot-paths-a-search-asks-a-tiles-rule-once-no-caravan-search-for-a-fetch-the-rules-refuse-adr-521-2026-12-12) | The adventure AI's and the path finder's hot paths: a search asks a tile's rule once, no caravan search for a fetch the rules refuse (ADR-521, 2026-12-12) | implemented |
 
 
 ### ADR-059: The adventure AI
@@ -446,3 +447,32 @@ makes this easy".
   *(left: why Necropolis lags, its creatures or the AI's use of Necromancy; and the second seat's edge on this template.)*
 - **Tests**: `BalanceTests` (the schedule, the interval, the report's flags and seat line, ahead, a game repeating exactly, the factions'
   names).
+
+### ADR-538: The adventure AI's and the path finder's hot paths: a search asks a tile's rule once, no caravan search for a fetch the rules refuse (ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 3 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+
+- **Why**: the plan's suspects for a computer turn were reasoned from the code (`Explore` flooding the explored ground, `FromOffset`,
+  a guard list sorted per guard). The profile of the ffa-8 144 game (28 days, seed 1) said otherwise: battle estimates 45 % of
+  `AdventureAi.PlayTurn` (ADR-539's part), the cost maps 24 %, target lists 10 %, towns 8 %, `Explore` 3 %. The cost maps asked
+  `RouteRules` for the same tile's passability and guards many times within one search, sorted each guarded tile's guards with LINQ
+  and allocated an array enumerator for every expanded tile's eight directions (38 MB a game). The towns searched the caravan's
+  reach for fetches the rules refuse anyway. The valuations allocated LINQ and closures on every call, also when the answer was kept.
+- **Decision**: a search asks a tile's rule (stands, in the way, shut) and its guards once and keeps them for the search; the game
+  does not change while a search's answers count (`ChangeStamp`). `RouteRules.GuardsOf` lists a guarded tile's guards into a buffer
+  in id order, the order the stable sort gave. `Direction.All` is an `ImmutableArray`, `FromOffset` a switch, `Opposite` the reverse
+  step. A cost map answers a question it has settled without reading the clock. `FetchResources` returns before any search when the
+  town has no caravan or no owned provider holds a fetch's worth. `ArmyPower`, `GuardPower`, `GuardArmy`, `GuardKept`, `Danger` and
+  `Buyable` are loops over spans and reused buffers, in the same order and with checked sums. `HotPathAllocationTests` (guardrail
+  G6) hold the repeated questions to zero bytes (a kept route cost, a target score, `Danger`, `FromOffset`) or to a named ceiling
+  that is the other rules they call (a cost map 2,048 B, an own town's score 3,072 B, a guarded target 256 B). `sim game --profile`
+  reports the memory allocated and the collector's pauses.
+- **Not taken**: caching across searches, or one revision for the AI's five staleness keys (the reach is kept stale across own moves
+  on purpose: not provably the same game); skipping `Explore` or the second `Sortie` question (their answers depend on when they
+  are asked and on commands cast between); the allocations inside the movement, town, artifact and magic rules the AI calls
+  (`MovementRules.TerrainCost`, `GameState.CanSee`, `TownRules.MaxAffordable`, `HeroArtifacts.Has`): listed in the plan; lowering
+  CI's `--max-ms-per-turn 250` (already about three times a slow runner's mean).
+- **Checked**: every digest as it was: three sim games (ffa-8 144 28 days `41492972DD93193A`, duel 28 days `14819426A8CB2566`,
+  ffa-4 70 days `1752B499E7AC5C9F`), `WorkCountPinTests`, the golden games, the generator pins. Counts unchanged except caravan
+  searches (ffa-8 570 to 255, duel 159 to 61 and pinned again, ffa-4 561 to 487). Allocations 7–9 % lower a game; path time a third
+  lower on ffa-8 and ffa-4 (medians 5.0 to 3.4 s and 6.5 to 4.6 s, on a loaded machine). Seven of the eight allocation tests failed
+  on the code before (a reverse cost map 209,248 B, a cost map 29,104 B, `Danger` 17,600 B).

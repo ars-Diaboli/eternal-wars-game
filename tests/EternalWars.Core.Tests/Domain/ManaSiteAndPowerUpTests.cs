@@ -110,6 +110,7 @@ public class ManaSiteAndPowerUpTests
         var (session, first) = World<TrainingSite>(BuiltInMapObjects.DreamTeacher);
         var second = Add<TrainingSite>(session.State, BuiltInMapObjects.DreamTeacher, 5, 0);
         var third = Add<TrainingSite>(session.State, BuiltInMapObjects.DreamTeacher, 5, 3);
+        LookAgain(session.State);
         var hero = session.State.GetHero(A);
 
         session.Visit(A, first);

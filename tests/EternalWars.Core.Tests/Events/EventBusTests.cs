@@ -229,6 +229,56 @@ public class EventBusTests
     }
 
     [Fact]
+    public void KeptHandlers_StayInSubscriptionOrder_ThroughEverySubscriptionChange()
+    {
+        var bus = new EventBus();
+        var log = new List<string>();
+        var a = bus.Subscribe<Ping>(e => log.Add("a"));
+        bus.Subscribe<Pong>(e => log.Add("pong"));
+        bus.Publish(new Ping(1));
+        bus.Publish(new Pong(1));
+
+        var b = bus.Subscribe<IEvent>(e => log.Add("b"));
+        bus.Subscribe<Ping>(e => log.Add("c"));
+        bus.Publish(new Ping(2));
+        bus.Publish(new Pong(2));
+        a.Dispose();
+        a.Dispose();
+        bus.Publish(new Ping(3));
+        b.Dispose();
+        bus.Subscribe<IEvent>(e => log.Add("d"));
+        bus.Publish(new Ping(4));
+        bus.Publish(new Pong(4));
+
+        Assert.Equal(["a", "pong", "a", "b", "c", "pong", "b", "b", "c", "c", "d", "pong", "d"], log);
+    }
+
+    [Fact]
+    public void UnsubscribingAnotherHandlerAndSubscribingDuringDispatch_LeaveTheEventsOtherHandlersAsTheyWere()
+    {
+        var bus = new EventBus();
+        var log = new List<string>();
+        IDisposable? later = null;
+        bus.Subscribe<Ping>(e =>
+        {
+            log.Add($"a{e.Value}");
+            if (e.Value == 1)
+            {
+                later!.Dispose();
+                bus.Subscribe<Ping>(n => log.Add($"new{n.Value}"));
+            }
+        });
+        bus.Subscribe<Ping>(e => log.Add($"b{e.Value}"));
+        later = bus.Subscribe<Ping>(e => log.Add($"c{e.Value}"));
+        bus.Publish(new Ping(0));
+
+        bus.Publish(new Ping(1));
+        bus.Publish(new Ping(2));
+
+        Assert.Equal(["a0", "b0", "c0", "a1", "b1", "a2", "b2", "new2"], log);
+    }
+
+    [Fact]
     public void SubscribingDuringDispatch_AppliesFromTheNextEvent()
     {
         var bus = new EventBus();

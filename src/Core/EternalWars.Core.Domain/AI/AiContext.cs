@@ -107,7 +107,20 @@ internal sealed class AiContext(GameSession session, AiWeights weights, bool con
 
     public long Power(CreatureStack stack) => (long)stack.Count * State.Creatures.Get(stack.Creature).FightValue;
 
-    public long ArmyPower(Army army) => army.Stacks.Sum(s => Power(s.Stack));
+    /// <summary>The army's power: <see cref="Power"/> summed over its stacks, slot by slot (a loop: every candidate target asks it).</summary>
+    public long ArmyPower(Army army)
+    {
+        long power = 0;
+        for (var slot = 0; slot < Army.SlotCount; slot++)
+        {
+            if (army[slot] is { } stack)
+            {
+                power = checked(power + Power(stack));
+            }
+        }
+
+        return power;
+    }
 
     /// <summary>
     /// What the player knows of armies it does not own (ADR-125): the counts its heroes' Scouting shows, the middle of each amount's range for

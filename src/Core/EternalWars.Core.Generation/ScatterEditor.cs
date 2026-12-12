@@ -142,7 +142,7 @@ public static class ScatterEditor
     {
         var ground = new List<MapPosition>();
         var entrances = new List<MapPosition>();
-        foreach (var next in DirectionExtensions.All.Select(cell.Step))
+        foreach (var next in Neighbours.Of(cell))
         {
             if (!state.Map.Contains(next) || blocked.Contains(next) || !state.Terrains.IsPassable(state.Map.GetTerrain(next)))
             {

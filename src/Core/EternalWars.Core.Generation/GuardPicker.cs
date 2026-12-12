@@ -51,7 +51,7 @@ public static class GuardPicker
     private static List<(CreatureDefinition Creature, int Count)> Candidates(CreatureCatalog creatures, int value) =>
         BaseCreatures(creatures).Select(c => (Creature: c, Count: Needed(value, c)))
             .Where(c => c.Count >= CountsFor(c.Creature.Tier).Min && c.Count <= CountsFor(c.Creature.Tier).Max && Error(value, c.Creature, c.Count) <= MaxError)
-            .OrderBy(c => c.Creature.Id).ToList();
+            .ToList(); // in id order, as the base creatures are
 
     /// <summary>How far (relative) a stack of this many is from the wanted power; a stack of one dragon is no guard for 3000.</summary>
     private static double Error(int value, CreatureDefinition creature, int count) => Math.Abs((double)count * creature.FightValue - value) / value;
@@ -59,13 +59,19 @@ public static class GuardPicker
     /// <summary>The largest relative difference between a guard's power and the wanted power before the creature is not considered.</summary>
     private const double MaxError = 0.2;
 
-    /// <summary>The base forms (not upgrades) of the playable towns' creatures and the neutrals, in id order.</summary>
-    internal static IEnumerable<CreatureDefinition> BaseCreatures(CreatureCatalog creatures)
-    {
-        var upgrades = creatures.All.Where(c => c.UpgradesTo is not null).Select(c => c.UpgradesTo!.Value).ToHashSet();
-        return creatures.All.Where(c => !upgrades.Contains(c.Id) && (c.Town is not { } town || Domain.Objects.BuiltInMapObjects.PlayableTowns.Contains(town)))
-            .OrderBy(c => c.Id);
-    }
+    /// <summary>
+    /// The base forms (not upgrades) of the playable towns' creatures and the neutrals, in id order; worked out once a catalog (a catalog does
+    /// not change) and kept beside it (ADR-537).
+    /// </summary>
+    internal static IReadOnlyList<CreatureDefinition> BaseCreatures(CreatureCatalog creatures) =>
+        BaseCreaturesOf.GetValue(creatures, static catalog =>
+        {
+            var upgrades = catalog.All.Where(c => c.UpgradesTo is not null).Select(c => c.UpgradesTo!.Value).ToHashSet();
+            return [.. catalog.All.Where(c => !upgrades.Contains(c.Id) && (c.Town is not { } town || Domain.Objects.BuiltInMapObjects.PlayableTowns.Contains(town)))
+                .OrderBy(c => c.Id)];
+        });
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CreatureCatalog, CreatureDefinition[]> BaseCreaturesOf = new();
 
     private static int Needed(int value, CreatureDefinition creature) => Math.Max(1, (int)Math.Round((double)value / creature.FightValue));
 

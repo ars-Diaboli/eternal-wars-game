@@ -17,8 +17,8 @@ namespace EternalWars.Godot.UI.Setup;
 /// days, then a week a step up to 12 weeks) and the two players, Human or Computer (Here, LAN player or Computer in the lobby). For a
 /// template (ADR-086): the size, the hero limit (the template's by default, ADR-068) and the players, "+" adding one and each row's "−" removing it
 /// within the template's range, each human or computer, town (a crest), hero (a portrait, ADR-433), the start town's tier-1 dwelling (a human player with a picked
-/// town, when the start zone gives none; RMG-7) and team (unless the template locks them); the map is generated on "Start" and, if it still has
-/// problems, shown so the player can start it anyway or change something. The "×" in the top-right corner (or Escape) closes the screen. Raises <see cref="Started"/> with the ready state; the app then builds the session and the world. As a LAN host's lobby
+/// town, when the start zone gives none; RMG-7) and team (unless the template locks them); the map is generated on "Start", off the main
+/// thread behind a box with Cancel (ADR-540), and, if it still has problems, shown so the player can start it anyway or change something. The "×" in the top-right corner (or Escape) closes the screen. Raises <see cref="Started"/> with the ready state; the app then builds the session and the world. As a LAN host's lobby
 /// (<see cref="Lan"/>, ADR-194) each colour a person may play is played here, by a LAN player or by the computer, and the chat sits beside it.
 /// The screen lays its parts out and starts the game (ADR-454): the <see cref="MapList"/>, the players' <see cref="PlayerTable"/> filled by a
 /// map's <see cref="ScenarioForm"/> or a template's <see cref="RandomMapForm"/>, the <see cref="TournamentLengthRow"/> and the
@@ -47,7 +47,6 @@ public partial class NewGameScreen : PanelContainer
     private readonly Label _modeLine = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, Visible = false };
 
     private RandomMapResult? _generated;
-    private bool _busy;
 
     public NewGameScreen()
     {
@@ -291,6 +290,7 @@ public partial class NewGameScreen : PanelContainer
     /// <summary>A setting changed: a map generated with the old ones (shown for its problems) is dropped, and the lobby is shown the change.</summary>
     private void Changed()
     {
+        CancelGeneration(); // a map being made with the old settings is given up
         _generated = null;
         _openConfirmed = false;
         _start.SetLabel("Start");
@@ -299,9 +299,9 @@ public partial class NewGameScreen : PanelContainer
 
     private void Start()
     {
-        if (_busy)
+        if (_generation.Running)
         {
-            return;
+            return; // one map at a time (ADR-540)
         }
 
         if (_options.Read() is not { } chosen)
@@ -357,51 +357,6 @@ public partial class NewGameScreen : PanelContainer
         catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             _status.Text = e.Message;
-        }
-    }
-
-    /// <summary>
-    /// Generates the map, a frame after showing "Generating…" (it takes a moment on large maps). A map without problems starts at once; one with
-    /// problems is shown, and "Start anyway" starts it.
-    /// </summary>
-    private async void StartRandom(RandomMapChoice template, GameOptions options)
-    {
-        if (_generated is { } shown)
-        {
-            Started?.Invoke(shown.State);
-            return;
-        }
-
-        _busy = true;
-        _status.Text = "Generating the map…";
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        try
-        {
-            var result = template.Create(_random.Request(template, options));
-            if (TournamentRules.WhyNot(result.State) is { } notATournament)
-            {
-                _status.Text = notATournament;
-                return;
-            }
-
-            if (result.Problems.Count == 0)
-            {
-                Started?.Invoke(result.State);
-                return;
-            }
-
-            _generated = result;
-            _start.SetLabel("Start anyway");
-            _status.Text = $"Every try of this seed left problems; the best map has: {string.Join(" ", result.Problems)} Start it anyway, or {(GameOptionsForm.ShowsSeed ? "change the seed" : "change a setting for another map")}.";
-        }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException)
-        {
-            _status.Text = e.Message;
-        }
-        finally
-        {
-            _busy = false;
         }
     }
 }

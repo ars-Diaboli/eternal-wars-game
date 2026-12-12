@@ -111,6 +111,7 @@ internal static class NewGameChoices
     /// <summary>
     /// The shipped templates (ADR-086), then the valid ones the editor's template editor saved (ADR-117): generated on "Start" for
     /// the players set up, the map seed being the game seed. Each map generated is handed to <paramref name="generated"/> with how it was made.
+    /// A choice's factory runs on the new-game screen's task (ADR-540): it reads only the template and the content tables, both unchanging.
     /// </summary>
     public static List<RandomMapChoice> RandomMaps(Action<GameState, GenerationInfo> generated) =>
     [
@@ -119,26 +120,30 @@ internal static class NewGameChoices
             .Select(u => RandomMap(u.Template, $"{u.Template.Name} ({Path.GetFileName(u.Path)})", generated)),
     ];
 
-    private static RandomMapChoice RandomMap(MapTemplate template, string label, Action<GameState, GenerationInfo> generated) => new(
-        label,
-        template.Description,
-        template.Sizes,
-        template.MinPlayers,
-        template.TeamsLocked,
-        StartSlots.Of(template).Select(s => new RandomMapSlot(s.Name, s.HumanAllowed, s.HumanByDefault, s.Team, s.PicksTier1Dwelling)).ToList(),
-        request =>
-        {
-            var slots = StartSlots.Of(template);
-            var players = request.Players
-                .Select(p => new PlayerSetup(p.Slot, slots[p.Slot].Name, p.IsHuman, p.Town ?? PlayerSetup.RandomTown, p.Hero is { } hero ? new HeroTypeId(hero) : (HeroTypeId?)null, p.Team, p.Tier1Dwelling))
-                .ToList();
-            var (state, generation) = MapGenerator.Build(
-                template, request.Size, request.Options.Seed, players, request.Options, GameContent.All, request.MaxHeroes, request.Monsters);
-            generated(state, GenerationInfo.Of(template.Name, request.Size, request.Options.Seed, generation.Attempt, request.Monsters));
-            return new RandomMapResult(state, generation.Problems);
-        },
-        template.MinTeams,
-        template.MaxTeams,
-        template.MaxHeroes,
-        template.Tournament);
+    private static RandomMapChoice RandomMap(MapTemplate template, string label, Action<GameState, GenerationInfo> generated)
+    {
+        var content = GameContent.All; // made here, on the main thread: the factory runs on a task
+        return new(
+            label,
+            template.Description,
+            template.Sizes,
+            template.MinPlayers,
+            template.TeamsLocked,
+            StartSlots.Of(template).Select(s => new RandomMapSlot(s.Name, s.HumanAllowed, s.HumanByDefault, s.Team, s.PicksTier1Dwelling)).ToList(),
+            request =>
+            {
+                var slots = StartSlots.Of(template);
+                var players = request.Players
+                    .Select(p => new PlayerSetup(p.Slot, slots[p.Slot].Name, p.IsHuman, p.Town ?? PlayerSetup.RandomTown, p.Hero is { } hero ? new HeroTypeId(hero) : (HeroTypeId?)null, p.Team, p.Tier1Dwelling))
+                    .ToList();
+                var (state, generation) = MapGenerator.Build(
+                    template, request.Size, request.Options.Seed, players, request.Options, content, request.MaxHeroes, request.Monsters);
+                generated(state, GenerationInfo.Of(template.Name, request.Size, request.Options.Seed, generation.Attempt, request.Monsters));
+                return new RandomMapResult(state, generation.Problems);
+            },
+            template.MinTeams,
+            template.MaxTeams,
+            template.MaxHeroes,
+            template.Tournament);
+    }
 }

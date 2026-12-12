@@ -31,7 +31,10 @@ internal sealed class ThreatMap(AiContext ai)
     /// Visible enemy heroes, their army power and the tiles each can reach in a day. Kept until the next command runs (only commands change the
     /// game), as every candidate target and flooded tile asks for it.
     /// </summary>
-    public IReadOnlyList<(Hero Enemy, long Power, IReadOnlySet<MapPosition> Reach)> Threats(PlayerId owner)
+    public IReadOnlyList<(Hero Enemy, long Power, IReadOnlySet<MapPosition> Reach)> Threats(PlayerId owner) => ThreatList(owner);
+
+    /// <summary><see cref="Threats"/> as the list it is, which the questions of every tile walk without an enumerator.</summary>
+    private List<(Hero Enemy, long Power, IReadOnlySet<MapPosition> Reach)> ThreatList(PlayerId owner)
     {
         if (_threatsAt != ai.Session.CommandLog.Count)
         {
@@ -41,14 +44,20 @@ internal sealed class ThreatMap(AiContext ai)
 
         if (!_threats.TryGetValue(owner, out var threats))
         {
-            WorkCounters.ThreatList();
-            threats = [.. _state.Heroes
-                .Where(h => _state.AreEnemies(owner, h.Owner) && _state.CanSee(owner, h) && _state.Fog.IsExplored(owner, h.Position))
-                .Select(h => (h, ai.ArmyPower(ai.Seen(h)), ReachOf(h)))];
+            threats = ListThreats(owner);
             _threats[owner] = threats;
         }
 
         return threats;
+    }
+
+    /// <summary>The list <see cref="Threats"/> keeps (a method of its own, so a question it answers from the list makes no closure).</summary>
+    private List<(Hero Enemy, long Power, IReadOnlySet<MapPosition> Reach)> ListThreats(PlayerId owner)
+    {
+        WorkCounters.ThreatList();
+        return [.. _state.Heroes
+            .Where(h => _state.AreEnemies(owner, h.Owner) && _state.CanSee(owner, h) && _state.Fog.IsExplored(owner, h.Position))
+            .Select(h => (h, ai.ArmyPower(ai.Seen(h)), ReachOf(h)))];
     }
 
     /// <summary>
@@ -90,7 +99,7 @@ internal sealed class ThreatMap(AiContext ai)
         }
 
         long? strongest = null;
-        foreach (var (enemy, power, reach) in Threats(owner))
+        foreach (var (enemy, power, reach) in ThreatList(owner))
         {
             if (enemy.Position != except && reach.Contains(position) && (strongest is not { } s || power > s))
             {
@@ -115,16 +124,35 @@ internal sealed class ThreatMap(AiContext ai)
     /// </summary>
     public (int Stacks, long Power) GuardKept(Hero hero, Armies.Army garrison)
     {
-        var powers = garrison.Stacks.Select(s => ai.Power(s.Stack)).OrderBy(p => p).ToList();
-        if (powers.Count == 0)
+        // The stacks' powers, weakest first.
+        Span<long> powers = stackalloc long[Armies.Army.SlotCount];
+        var stacks = 0;
+        long all = 0;
+        for (var slot = 0; slot < Armies.Army.SlotCount; slot++)
+        {
+            if (garrison[slot] is { } stack)
+            {
+                powers[stacks++] = ai.Power(stack);
+                all = checked(all + powers[stacks - 1]);
+            }
+        }
+
+        if (stacks == 0)
         {
             return (0, 0);
         }
 
-        var enemy = Threats(hero.Owner).Select(t => t.Power).DefaultIfEmpty(0).Max();
-        var army = ai.ArmyPower(hero.Army) + powers.Sum();
+        powers = powers[..stacks];
+        powers.Sort();
+        long enemy = 0;
+        foreach (var threat in ThreatList(hero.Owner))
+        {
+            enemy = Math.Max(enemy, threat.Power);
+        }
+
+        var army = ai.ArmyPower(hero.Army) + all;
         long kept = 0;
-        for (var count = 1; count <= powers.Count; count++)
+        for (var count = 1; count <= stacks; count++)
         {
             kept += powers[count - 1];
             if (Holds(kept, enemy))

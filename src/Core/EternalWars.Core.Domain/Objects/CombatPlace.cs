@@ -14,8 +14,6 @@ public sealed class CombatPlace(MapObjectId id, MapObjectDefinition definition, 
     /// <inheritdoc/>
     internal override string DigestState() => "";
 
-    public override bool EndsRoute => false;
-
     /// <summary>Where the attacker is put on day 2: the footprint's first blocked cell.</summary>
     public MapPosition AttackCell => Definition.Footprint.OccupiedCells.FirstOrDefault(c => c.Cell == FootprintCell.Blocked) is var (dx, dy, cell) && cell == FootprintCell.Blocked
         ? Position.Offset(dx, dy)

@@ -32,7 +32,17 @@ public static class MapGenerator
     /// </summary>
     public static GeneratedMap Generate(
         MapTemplate template, int size, ulong seed, LayoutStrategy strategy = LayoutStrategy.Voronoi, ContentCatalogs? content = null,
-        IReadOnlyDictionary<int, string>? startTowns = null, MapMonsterStrength monsters = MapMonsterStrength.Normal)
+        IReadOnlyDictionary<int, string>? startTowns = null, MapMonsterStrength monsters = MapMonsterStrength.Normal) =>
+        Make(template, size, seed, strategy, content, startTowns, monsters, stop: null)!;
+
+    /// <summary>
+    /// <see cref="Generate"/>, which gives up between two stages once <paramref name="stop"/> says so (an earlier attempt of
+    /// <see cref="GenerateBest"/> passed, so this one cannot be picked): null then. The stages and their draws are those of
+    /// <see cref="Generate"/> up to there.
+    /// </summary>
+    private static GeneratedMap? Make(
+        MapTemplate template, int size, ulong seed, LayoutStrategy strategy, ContentCatalogs? content, IReadOnlyDictionary<int, string>? startTowns,
+        MapMonsterStrength monsters, Func<bool>? stop)
     {
         ArgumentNullException.ThrowIfNull(template);
         content ??= ContentCatalogs.Default;
@@ -49,39 +59,44 @@ public static class MapGenerator
             map.Problem($"Zones {from} and {to} do not touch.");
         }
 
-        ConnectionPlacer.Place(template, map, seed);
-        clock?.Stage("connections");
-        SettlementPlacer.Place(template, map, seed, startTowns);
-        clock?.Stage("settlements");
-        RoadPlacer.Place(template, map);
-        clock?.Stage("roads");
-        RiverPlacer.Place(template, map, seed);
-        clock?.Stage("rivers");
-        ZonePaths.Lay(template, map, seed);
-        clock?.Stage("free paths");
-        TreasurePlacer.Place(template, map, seed);
-        clock?.Stage("treasure");
-        TreasurePlacer.PlaceObelisks(template, map, seed);
-        clock?.Stage("obelisks");
-        SignPlacer.Place(template, map, seed);
-        clock?.Stage("signs");
-        ZonePaths.Join(template, map);
-        clock?.Stage("path joins");
-        ObstacleFiller.Fill(template, map, seed);
-        clock?.Stage("obstacles");
-        WaterBodies.Flood(map, seed);
-        clock?.Stage("water");
+        // Each stage in turn, timed when a profile collects; false once the attempt is to stop.
+        bool Run(string stage, Action work)
+        {
+            work();
+            clock?.Stage(stage, map);
+            return stop?.Invoke() != true;
+        }
+
+        if (!(Run("connections", () => ConnectionPlacer.Place(template, map, seed))
+              && Run("settlements", () => SettlementPlacer.Place(template, map, seed, startTowns))
+              && Run("roads", () => RoadPlacer.Place(template, map))
+              && Run("rivers", () => RiverPlacer.Place(template, map, seed))
+              && Run("free paths", () => ZonePaths.Lay(template, map, seed))
+              && Run("treasure", () => TreasurePlacer.Place(template, map, seed))
+              && Run("obelisks", () => TreasurePlacer.PlaceObelisks(template, map, seed))
+              && Run("signs", () => SignPlacer.Place(template, map, seed))
+              && Run("path joins", () => ZonePaths.Join(template, map))
+              && Run("obstacles", () => ObstacleFiller.Fill(template, map, seed))
+              && Run("water", () => WaterBodies.Flood(map, seed))))
+        {
+            return null;
+        }
+
+        // The whole-map check beside the relief (ADR-537): the check reads the terrain and the objects, the relief writes only the ground's
+        // heights, which no rule reads.
+        var fairness = Task.Run(() => MapFairness.Check(template, map));
 
         // The ground's height last, from the final terrain (the passages change it), then levelled under the objects (ADR-182).
         ReliefPainter.Paint(map.Map, seed, p => layout.ZoneAt(p.X, p.Y, p.Level), map.CliffCoasts.Contains);
         ReliefShaper.Level(map.Map, map.Objects);
-        clock?.Stage("relief");
-        map.Fairness = MapFairness.Check(template, map);
-        clock?.Stage("fairness");
+        clock?.Stage("relief", map);
+        map.Fairness = fairness.GetAwaiter().GetResult();
         foreach (var problem in map.Fairness.Problems)
         {
             map.Problem(problem);
         }
+
+        clock?.Stage("fairness", map);
 
         return map;
     }
@@ -92,25 +107,49 @@ public static class MapGenerator
 
     /// <summary>
     /// The first map without problems among <see cref="Attempts"/> tries (the seed, then its sub-seeds); if every one has problems, the one with
-    /// the fewest (the earliest of those). Deterministic: the same inputs pick the same attempt. The seed is tried alone (most maps pass at
-    /// once); the later attempts are generated side by side, two, then up to four at a time (ADR-424), and looked at in their order, so the
-    /// attempt picked does not depend on how many run at once.
+    /// the fewest (the earliest of those). Deterministic: the same inputs pick the same attempt. The attempts are generated side by side in
+    /// waves, two, then up to four at a time (ADR-424, ADR-537; one at a time on a machine of two or three processors), and looked at in their
+    /// order, so the attempt picked does not depend on how many run at once. An attempt gives up between two stages once an earlier one of its
+    /// wave has passed, as it can no longer be picked.
     /// </summary>
     public static GenerationResult GenerateBest(
         MapTemplate template, int size, ulong seed, LayoutStrategy strategy = LayoutStrategy.Voronoi, ContentCatalogs? content = null,
         IReadOnlyDictionary<int, string>? startTowns = null, MapMonsterStrength monsters = MapMonsterStrength.Normal)
     {
-        GenerationResult Attempt(int attempt)
+        // The earliest attempt of the wave that passed so far.
+        var passed = int.MaxValue;
+        GenerationResult? Attempt(int attempt)
         {
             var attemptSeed = AttemptSeed(seed, attempt);
-            return new GenerationResult(Generate(template, size, attemptSeed, strategy, content, startTowns, monsters), attempt, attemptSeed);
+            if (Make(template, size, attemptSeed, strategy, content, startTowns, monsters, () => Volatile.Read(ref passed) < attempt) is not { } map)
+            {
+                return null;
+            }
+
+            if (map.Problems.Count == 0)
+            {
+                var known = Volatile.Read(ref passed);
+                while (known > attempt)
+                {
+                    var seen = Interlocked.CompareExchange(ref passed, attempt, known);
+                    if (seen == known)
+                    {
+                        break;
+                    }
+
+                    known = seen;
+                }
+            }
+
+            return new GenerationResult(map, attempt, attemptSeed);
         }
 
-        // One, then two, then up to four side by side: large maps slow each other down, so a map found at the second try costs little more,
-        // and one found late much less.
+        // Two, then up to four side by side: most maps pass at once, and the second attempt beside the first costs little on a machine with
+        // processors to spare, while it saves a whole attempt's time when the first fails (a quarter of the seeds); later waves find a late map
+        // much sooner.
         var widest = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
         GenerationResult? best = null;
-        var wave = 1;
+        var wave = Math.Min(2, widest);
         for (var next = 0; next < Attempts; wave = Math.Min(widest, wave * 2))
         {
             var count = Math.Min(wave, Attempts - next);
@@ -140,7 +179,9 @@ public static class MapGenerator
             for (var i = 0; i < count; i++)
             {
                 failures[i]?.Throw();
-                var result = results[i]!;
+
+                // Only an attempt after one that passed gives up, and that one is returned first.
+                var result = results[i] ?? throw new InvalidOperationException($"Attempt {first + i} gave up with no earlier attempt passed.");
                 if (result.Problems.Count == 0)
                 {
                     return result;

@@ -13,8 +13,8 @@ public sealed class GenerationProfile
     private readonly Lock _gate = new();
     private readonly List<StageTime> _stages = [];
 
-    /// <summary>One stage of one attempt, in the order the stages ran.</summary>
-    public sealed record StageTime(ulong AttemptSeed, string Stage, TimeSpan Time);
+    /// <summary>One stage of one attempt, in the order the stages ran, with the problems the attempt met in it.</summary>
+    public sealed record StageTime(ulong AttemptSeed, string Stage, TimeSpan Time, IReadOnlyList<string> Problems);
 
     /// <summary>Every stage timed so far, each attempt's in their order.</summary>
     public IReadOnlyList<StageTime> Stages
@@ -49,17 +49,23 @@ public sealed class GenerationProfile
     /// <summary>The clock of one attempt, or null when nothing collects.</summary>
     internal static Clock? Start(ulong attemptSeed) => Collecting.Value is { } profile ? new Clock(profile, attemptSeed) : null;
 
-    /// <summary>Times the stages of one attempt: each <see cref="Stage"/> call ends the stage that ran since the last one.</summary>
+    /// <summary>
+    /// Times the stages of one attempt: each <see cref="Stage"/> call ends the stage that ran since the last one, and takes the problems the
+    /// map listed since then.
+    /// </summary>
     internal sealed class Clock(GenerationProfile profile, ulong attemptSeed)
     {
         private long _mark = WorkClock.Now();
+        private int _problems;
 
-        public void Stage(string name)
+        public void Stage(string name, GeneratedMap? map = null)
         {
             var now = WorkClock.Now();
+            var problems = map is null ? [] : map.Problems.Skip(_problems).ToList();
+            _problems += problems.Count;
             lock (profile._gate)
             {
-                profile._stages.Add(new StageTime(attemptSeed, name, WorkClock.Between(_mark, now)));
+                profile._stages.Add(new StageTime(attemptSeed, name, WorkClock.Between(_mark, now), problems));
             }
 
             _mark = now;

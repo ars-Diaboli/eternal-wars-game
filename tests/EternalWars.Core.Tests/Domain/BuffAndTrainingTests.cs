@@ -60,6 +60,7 @@ public class BuffAndTrainingTests
         var (session, temple) = World<BuffSite>(BuiltInMapObjects.Temple);
         var ring = Add<BuffSite>(session.State, BuiltInMapObjects.FaerieRing, 5, 0);
         var spring = Add<BuffSite>(session.State, BuiltInMapObjects.MineralSpring, 5, 3);
+        LookAgain(session.State);
         var hero = Alpha(session);
 
         session.PlayUntilDay(6);

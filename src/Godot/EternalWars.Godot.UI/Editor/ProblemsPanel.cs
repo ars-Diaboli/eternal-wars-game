@@ -76,10 +76,6 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
     /// <summary>A fix ran or was refused: what to tell the user.</summary>
     public event Action<string>? FixReported;
 
-    /// <summary>
-    /// <paramref name="snapshot"/> runs on the main thread and copies the map; the work it returns validates the copy and runs on a task, so it
-    /// must not touch the live scenario.
-    /// </summary>
     /// <summary>A contrast switch (ADR-277): the rows again, in the new tones.</summary>
     public override void _Notification(int what)
     {
@@ -89,6 +85,10 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
         }
     }
 
+    /// <summary>
+    /// <paramref name="snapshot"/> runs on the main thread and copies the map; the work it returns validates the copy and runs on a task, so it
+    /// must not touch the live scenario.
+    /// </summary>
     public void Bind(MapEditorSession editor, Func<Func<IReadOnlyList<MapIssue>>> snapshot)
     {
         _snapshot = snapshot;

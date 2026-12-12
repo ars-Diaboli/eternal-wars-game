@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using EternalWars.Core.Domain.Creatures;
 
 namespace EternalWars.Core.Domain.Battles;
@@ -21,7 +19,7 @@ namespace EternalWars.Core.Domain.Battles;
 /// dictionaries handed out are shared, never changed.
 /// </para>
 /// </remarks>
-public static class BattleGrid
+public static partial class BattleGrid
 {
     /// <summary>Lengths on the battlefield are in thousandths of a cell.</summary>
     public const int Unit = 1000;
@@ -65,269 +63,6 @@ public static class BattleGrid
     public static int MoveLimit(BattleState battle, BattleUnit unit) => (battle.SpeedOf(unit) * Unit) + ReachSlack;
 
     /// <summary>
-    /// Every placement the unit can move to this turn (top-left cell → path length in <see cref="Unit"/>s), including where it stands (0).
-    /// Walkers: the shortest path at any angle (Theta*: a path may go straight on from an earlier placement when the line from there is clear).
-    /// Flyers and teleporters: the straight-line distance.
-    /// </summary>
-    public static IReadOnlyDictionary<CellPosition, int> Reachable(BattleState battle, BattleUnit unit) => Search(battle, unit).Reach;
-
-    /// <summary>
-    /// The placements the unit passes on its way to <paramref name="to"/>, from where it stands to <paramref name="to"/> (ADR-149): for a walker
-    /// every placement its top-left cell goes through along the path <see cref="Reachable"/> found; for a flyer or teleporter only the two ends.
-    /// Empty when it cannot get there.
-    /// </summary>
-    public static IReadOnlyList<CellPosition> Path(BattleState battle, BattleUnit unit, CellPosition to)
-    {
-        var (reach, parent) = Search(battle, unit);
-        if (!reach.ContainsKey(to))
-        {
-            return [];
-        }
-
-        if (unit.MovesFreely || to == unit.Position)
-        {
-            return to == unit.Position ? [to] : [unit.Position, to];
-        }
-
-        var corners = new List<CellPosition> { to };
-        while (corners[^1] != unit.Position)
-        {
-            corners.Add(parent[corners[^1]]);
-        }
-
-        corners.Reverse();
-        var path = new List<CellPosition> { unit.Position };
-        for (var i = 1; i < corners.Count; i++)
-        {
-            path.AddRange(LinePlacements(corners[i - 1], corners[i]));
-        }
-
-        return path;
-    }
-
-    /// <summary>The placements a footprint's top-left cell steps through going straight from one placement to another (not the first), as in <c>IsClearLine</c>.</summary>
-    private static IEnumerable<CellPosition> LinePlacements(CellPosition from, CellPosition to)
-    {
-        int nx = Math.Abs(to.X - from.X), ny = Math.Abs(to.Y - from.Y);
-        int sx = Math.Sign(to.X - from.X), sy = Math.Sign(to.Y - from.Y);
-        var (x, y) = (from.X, from.Y);
-        for (int ix = 0, iy = 0; ix < nx || iy < ny;)
-        {
-            var decision = ((1 + (2L * ix)) * ny) - ((1 + (2L * iy)) * nx);
-            if (decision == 0)
-            {
-                (x, y, ix, iy) = (x + sx, y + sy, ix + 1, iy + 1);
-            }
-            else if (decision < 0)
-            {
-                (x, ix) = (x + sx, ix + 1);
-            }
-            else
-            {
-                (y, iy) = (y + sy, iy + 1);
-            }
-
-            yield return new CellPosition(x, y);
-        }
-    }
-
-    /// <summary>
-    /// The battles' searched reaches and approaches, beside them (not in them: the battle is saved and sent whole); each goes with its battle, and
-    /// a look-ahead's copies share their battle's (<see cref="ShareSearches"/>).
-    /// </summary>
-    private static readonly ConditionalWeakTable<BattleState, SearchCache> Searches = [];
-
-    /// <summary>
-    /// Lets <paramref name="copy"/> (a copy of <paramref name="battle"/>, ADR-188 e) look up and keep searches in <paramref name="battle"/>'s cache:
-    /// the copies of one look-ahead start from the same field and mostly walk the same ways, and the battle then often walks them too. A search
-    /// is handed out by everything it reads (its key), never by the unit or battle that asked, and a copy keeps its battle's siege layout, so a
-    /// shared one is the search the copy would make.
-    /// </summary>
-    internal static void ShareSearches(BattleState battle, BattleState copy) =>
-        Searches.AddOrUpdate(copy, Searches.GetValue(battle, _ => new SearchCache()));
-
-    /// <summary>The unit's reach and each placement's parent on its path, from the battle's cache when a search with the same key was made.</summary>
-    private static (Dictionary<CellPosition, int> Reach, Dictionary<CellPosition, CellPosition> Parent) Search(BattleState battle, BattleUnit unit)
-    {
-        var cache = Searches.GetValue(battle, _ => new SearchCache());
-        var key = cache.Scratch;
-        key.Clear();
-        ReachKey(battle, unit, key);
-        var reaches = cache.Reaches.GetAlternateLookup<ReadOnlySpan<int>>();
-        if (reaches.TryGetValue(CollectionsMarshal.AsSpan(key), out var known) && known.Moat == battle.Siege?.Moat)
-        {
-            return (known.Reach, known.Parent);
-        }
-
-        var reach = Search(battle, unit, out var parent);
-        if (cache.Reaches.Count >= SearchCache.Limit)
-        {
-            cache.Reaches.Clear();
-        }
-
-        reaches[CollectionsMarshal.AsSpan(key)] = new ReachEntry(battle.Siege?.Moat, reach, parent);
-        return (reach, parent);
-    }
-
-    /// <summary>
-    /// Everything <see cref="Search(BattleState, BattleUnit, out Dictionary{CellPosition, CellPosition})"/> reads, as numbers: the field's
-    /// width; the unit's place, footprint, side, move limit and whether it flies, is held or stands in the field; whether the moat stops it;
-    /// the standing siege structures (the siege's layout is compared by its moat, which never changes and which its copies share); the obstacles;
-    /// the other living units' footprints; and the zones that block it. Two equal keys give the same search, whichever unit asks, so a kept one
-    /// can be handed out again.
-    /// </summary>
-    private static void ReachKey(BattleState battle, BattleUnit unit, List<int> key)
-    {
-        key.AddRange([battle.Width, unit.Position.X, unit.Position.Y, unit.Size, unit.Width, unit.Height, (int)unit.Side, MoveLimit(battle, unit)]);
-        key.Add((unit.MovesFreely ? 1 : 0) | (unit.IsFixed ? 2 : 0) | (battle.Units.Contains(unit) ? 4 : 0)
-                | (SiegeRules.FearsMoat(battle, unit.Side) && battle.Siege!.InMoat(unit.Rect) ? 8 : 0));
-        if (battle.Siege is { } siege)
-        {
-            foreach (var structure in siege.Structures)
-            {
-                key.Add(structure.IsStanding ? structure.Id : -structure.Id - 1);
-            }
-        }
-
-        key.Add(battle.Obstacles.Count);
-        foreach (var obstacle in battle.Obstacles)
-        {
-            var rect = obstacle.Rect;
-            key.AddRange([rect.X, rect.Y, rect.Width, rect.Height]);
-        }
-
-        foreach (var other in battle.Units)
-        {
-            if (other != unit && other.IsAlive)
-            {
-                key.AddRange([other.Position.X, other.Position.Y, other.Width, other.Height]);
-            }
-        }
-
-        key.Add(-1);
-        foreach (var zone in battle.Zones)
-        {
-            if (BattleZones.Blocks(zone, unit))
-            {
-                key.AddRange([zone.Rect.X, zone.Rect.Y, zone.Rect.Width, zone.Rect.Height]);
-            }
-        }
-    }
-
-    private static Dictionary<CellPosition, int> Search(BattleState battle, BattleUnit unit, out Dictionary<CellPosition, CellPosition> parent)
-    {
-        parent = new Dictionary<CellPosition, CellPosition> { [unit.Position] = unit.Position };
-        var clearance = new Clearance(battle, unit);
-        var size = unit.Size;
-        var limit = MoveLimit(battle, unit);
-        var speed = limit / Unit;
-        var start = unit.Position;
-        var result = new Dictionary<CellPosition, int> { [start] = 0 };
-        if (unit.IsFixed)
-        {
-            return result; // the keep's stack stays in the keep, rooted stacks where they were called (ADR-120)
-        }
-
-        if (unit.MovesFreely)
-        {
-            for (var y = start.Y - speed; y <= start.Y + speed; y++)
-            {
-                for (var x = start.X - speed; x <= start.X + speed; x++)
-                {
-                    var p = new CellPosition(x, y);
-                    var length = Length(x - start.X, y - start.Y);
-                    if (length <= limit && clearance.IsFree(p, size))
-                    {
-                        result.TryAdd(p, length);
-                    }
-                }
-            }
-
-            return result;
-        }
-
-        // In a siege an attacker that walks into the moat stops there (ADR-106); one already in it moves on freely.
-        var siege = battle.Siege;
-        var moatStops = SiegeRules.FearsMoat(battle, unit.Side) && !siege!.InMoat(unit.Rect);
-        bool StopsAt(CellPosition p) => moatStops && siege!.InMoat(unit.RectAt(p));
-        Func<CellPosition, bool>? stops = moatStops ? StopsAt : null;
-
-        // Every placement a walker reaches is inside the field (it must be free there), so the search keeps its state in arrays over the field's
-        // cells. The placements are handed out in the order they were first reached, as the result has always been.
-        var width = battle.Width;
-        var cells = width * BattleState.Height;
-        var lengths = new int[cells];
-        var parents = new int[cells];
-        var done = new bool[cells];
-        Array.Fill(lengths, -1);
-        var order = new List<int>();
-        int Index(CellPosition p) => (p.Y * width) + p.X;
-        CellPosition At(int index) => new(index % width, index / width);
-
-        var origin = Index(start);
-        (lengths[origin], parents[origin]) = (0, origin);
-        var frontier = new PriorityQueue<int, long>();
-        frontier.Enqueue(origin, Priority(0, start));
-        while (frontier.TryDequeue(out var currentIndex, out var priority))
-        {
-            var current = At(currentIndex);
-            if (priority >> 16 != lengths[currentIndex] || done[currentIndex] || StopsAt(current))
-            {
-                continue;
-            }
-
-            done[currentIndex] = true;
-            foreach (var (dx, dy) in Steps)
-            {
-                var next = current.Offset(dx, dy);
-                if (!clearance.IsFree(next, size) || done[Index(next)])
-                {
-                    continue;
-                }
-
-                if (dx != 0 && dy != 0 && !clearance.IsFree(current.Offset(dx, 0), size) && !clearance.IsFree(current.Offset(0, dy), size))
-                {
-                    continue;
-                }
-
-                var fromIndex = parents[currentIndex];
-                var from = At(fromIndex);
-                if (fromIndex == currentIndex || !IsClearLine(clearance, from, next, size, stops))
-                {
-                    (from, fromIndex) = (current, currentIndex);
-                }
-
-                var nextIndex = Index(next);
-                var length = lengths[fromIndex] + Length(next.X - from.X, next.Y - from.Y);
-                if (length > limit || (lengths[nextIndex] >= 0 && lengths[nextIndex] <= length))
-                {
-                    continue;
-                }
-
-                if (lengths[nextIndex] < 0)
-                {
-                    order.Add(nextIndex);
-                }
-
-                (lengths[nextIndex], parents[nextIndex]) = (length, fromIndex);
-                frontier.Enqueue(nextIndex, Priority(length, next));
-            }
-        }
-
-        foreach (var index in order)
-        {
-            var placement = At(index);
-            result[placement] = lengths[index];
-            parent[placement] = At(parents[index]);
-        }
-
-        return result;
-
-        // Shortest first, then top to bottom, left to right (a placement's cells are within the field, below 256).
-        static long Priority(int length, CellPosition p) => ((long)length << 16) | ((long)p.Y << 8) | (uint)p.X;
-    }
-
-    /// <summary>
     /// Placements from which <paramref name="unit"/> can melee <paramref name="target"/> this turn, closest first
     /// (then top-to-bottom, left-to-right, so the order is deterministic).
     /// </summary>
@@ -345,25 +80,42 @@ public static class BattleGrid
             return [];
         }
 
+        // Only a placement whose top-left cell lies in the box round the target can stand next to it: those are looked up in the reach, rather
+        // than the whole reach walked (ADR-539).
         var rect = target.Rect;
-        List<(CellPosition At, int Length)>? spots = null;
-        foreach (var (at, length) in reach)
+        var spots = t_spots ??= [];
+        spots.Clear();
+        for (var y = rect.Y - unit.Height; y <= rect.Bottom; y++)
         {
-            if (unit.RectAt(at).IsAdjacentTo(rect))
+            for (var x = rect.X - unit.Width; x <= rect.Right; x++)
             {
-                (spots ??= []).Add((at, length));
+                var at = new CellPosition(x, y);
+                if (unit.RectAt(at).IsAdjacentTo(rect) && reach.TryGetValue(at, out var length))
+                {
+                    spots.Add((at, length));
+                }
             }
         }
 
-        if (spots is null)
+        if (spots.Count == 0)
         {
             return [];
         }
 
         // Closest first, then top-to-bottom, left-to-right: placements are distinct, so the order is total.
-        spots.Sort((a, b) => a.Length != b.Length ? a.Length.CompareTo(b.Length) : a.At.Y != b.At.Y ? a.At.Y.CompareTo(b.At.Y) : a.At.X.CompareTo(b.At.X));
-        return spots.ConvertAll(s => s.At);
+        spots.Sort(static (a, b) => a.Length != b.Length ? a.Length.CompareTo(b.Length) : a.At.Y != b.At.Y ? a.At.Y.CompareTo(b.At.Y) : a.At.X.CompareTo(b.At.X));
+        var positions = new List<CellPosition>(spots.Count);
+        foreach (var (at, _) in spots)
+        {
+            positions.Add(at);
+        }
+
+        return positions;
     }
+
+    /// <summary>The placements next to a target that <see cref="AttackPositions(IReadOnlyDictionary{CellPosition, int}, BattleUnit, BattleUnit)"/> sorts, reused on each thread.</summary>
+    [ThreadStatic]
+    private static List<(CellPosition At, int Length)>? t_spots;
 
     private static bool CanMelee(BattleUnit unit, BattleUnit target) =>
         !(unit.IsMachine || target.InKeep || unit.Has(Magic.SpellStatus.NoAttack) || !CanBeAttacked(unit, target, melee: true));
@@ -388,8 +140,9 @@ public static class BattleGrid
             return false;
         }
 
-        foreach (var obstacle in battle.Obstacles)
+        for (var i = 0; i < battle.Obstacles.Count; i++)
         {
+            var obstacle = battle.Obstacles[i];
             if (Hits(obstacle.Rect, footprint))
             {
                 return false;
@@ -398,8 +151,9 @@ public static class BattleGrid
 
         if (battle.Siege is { } siege)
         {
-            foreach (var structure in siege.Structures)
+            for (var j = 0; j < siege.Structures.Count; j++)
             {
+                var structure = siege.Structures[j];
                 if (BlocksAsWall(structure, unit) && Hits(structure.Rect, footprint))
                 {
                     return false;
@@ -407,8 +161,9 @@ public static class BattleGrid
             }
         }
 
-        foreach (var other in battle.Units)
+        for (var i = 0; i < battle.Units.Count; i++)
         {
+            var other = battle.Units[i];
             if (other.IsAlive && other != unit && Hits(other.Rect, footprint))
             {
                 return false;
@@ -416,8 +171,9 @@ public static class BattleGrid
         }
 
         var own = battle.Units.Contains(unit) ? unit.Rect : default;
-        foreach (var zone in battle.Zones)
+        for (var i = 0; i < battle.Zones.Count; i++)
         {
+            var zone = battle.Zones[i];
             if (Hits(zone.Rect, footprint) && BattleZones.Blocks(zone, unit) && !Covers(own, Overlap(zone.Rect, footprint)))
             {
                 return false;
@@ -472,8 +228,9 @@ public static class BattleGrid
     /// <summary>Whether <see cref="AdjacentEnemies"/> finds any, asked without building the sequence (it sits under every shot the AI weighs).</summary>
     private static bool HasAdjacentEnemy(BattleState battle, BattleUnit unit)
     {
-        foreach (var other in battle.Units)
+        for (var i = 0; i < battle.Units.Count; i++)
         {
+            var other = battle.Units[i];
             if (other.IsAlive && IsFoe(unit, other) && other.Rect.IsAdjacentTo(unit.Rect))
             {
                 return true;
@@ -567,8 +324,9 @@ public static class BattleGrid
 
         // Stacks: the first living stack on each cell (UnitAt), but the shooter and the target, each once. A stack off the line's bounds is on
         // none of its cells, so leaving it out changes no cell's first stack.
-        foreach (var unit in battle.Units)
+        for (var i = 0; i < battle.Units.Count; i++)
         {
+            var unit = battle.Units[i];
             if (unit.IsAlive && unit.Rect.Intersects(bounds))
             {
                 candidates.Add(unit);
@@ -623,8 +381,9 @@ public static class BattleGrid
         var wall = target.InKeep;
         if (!wall && shooter.Side == BattleSide.Attacker && battle.Siege is { } siege)
         {
-            foreach (var structure in siege.Structures)
+            for (var j = 0; j < siege.Structures.Count; j++)
             {
+                var structure = siege.Structures[j];
                 if (structure.IsStanding && structure.OnField && IsOnLine(structure.Rect))
                 {
                     wall = true;
@@ -764,7 +523,7 @@ public static class BattleGrid
     /// through is free. Where the line crosses a grid corner exactly, one of the two placements beside the corner is enough (as for a diagonal
     /// step). A placement where the mover would have to stop (<paramref name="stops"/>: the moat) ends the line unless it is <paramref name="to"/>.
     /// </summary>
-    private static bool IsClearLine(Clearance clearance, CellPosition from, CellPosition to, int size, Func<CellPosition, bool>? stops = null)
+    private static bool IsClearLine(Clearance clearance, CellPosition from, CellPosition to, int size, MoatStop stops)
     {
         int nx = Math.Abs(to.X - from.X), ny = Math.Abs(to.Y - from.Y);
         int sx = Math.Sign(to.X - from.X), sy = Math.Sign(to.Y - from.Y);
@@ -804,180 +563,8 @@ public static class BattleGrid
         return true;
     }
 
-    private static bool Passable(Clearance clearance, CellPosition p, CellPosition to, int size, Func<CellPosition, bool>? stops) =>
-        clearance.IsFree(p, size) && (stops is null || p == to || !stops(p));
-
-    /// <summary>
-    /// Steps (8-way, one per placement) from each placement to the nearest one next to any of <paramref name="targets"/>, around obstacles and a
-    /// siege's walls but through units (they move): the battle AI's way to a breach (ADR-106). Placements that cannot get there are missing.
-    /// </summary>
-    public static IReadOnlyDictionary<CellPosition, int> ApproachSteps(BattleState battle, BattleUnit unit, IEnumerable<BattleUnit> targets)
-    {
-        var rects = targets.Select(t => t.Rect).ToList();
-        var cache = Searches.GetValue(battle, _ => new SearchCache());
-        var key = cache.Scratch;
-        key.Clear();
-        ApproachKey(battle, unit, rects, key);
-        var approaches = cache.Approaches.GetAlternateLookup<ReadOnlySpan<int>>();
-        if (approaches.TryGetValue(CollectionsMarshal.AsSpan(key), out var known) && known.Moat == battle.Siege?.Moat)
-        {
-            return known.Steps;
-        }
-
-        var steps = FindApproachSteps(battle, unit, rects);
-        if (cache.Approaches.Count >= SearchCache.Limit)
-        {
-            cache.Approaches.Clear();
-        }
-
-        approaches[CollectionsMarshal.AsSpan(key)] = new ApproachEntry(battle.Siege?.Moat, steps);
-        return steps;
-    }
-
-    /// <summary>
-    /// Everything <see cref="FindApproachSteps"/> reads, as numbers: the field's width; the unit's footprint
-    /// and side; the standing siege structures (the layout compared by the moat, as in <see cref="ReachKey"/>); the obstacles; the zones that block
-    /// it, each with the unit's own footprint when it stands in the field (it may step out over its own cells); and the targets' footprints.
-    /// Other units do not block the way, so where the unit and they stand is not read.
-    /// </summary>
-    private static void ApproachKey(BattleState battle, BattleUnit unit, List<CellRect> targets, List<int> key)
-    {
-        key.AddRange([battle.Width, unit.Size, unit.Width, unit.Height, (int)unit.Side]);
-        if (battle.Siege is { } siege)
-        {
-            foreach (var structure in siege.Structures)
-            {
-                key.Add(structure.IsStanding ? structure.Id : -structure.Id - 1);
-            }
-        }
-
-        key.Add(battle.Obstacles.Count);
-        foreach (var obstacle in battle.Obstacles)
-        {
-            var rect = obstacle.Rect;
-            key.AddRange([rect.X, rect.Y, rect.Width, rect.Height]);
-        }
-
-        key.Add(-1);
-        var own = battle.Units.Contains(unit) ? unit.Rect : default;
-        foreach (var zone in battle.Zones)
-        {
-            if (BattleZones.Blocks(zone, unit))
-            {
-                key.AddRange([zone.Rect.X, zone.Rect.Y, zone.Rect.Width, zone.Rect.Height, own.X, own.Y, own.Width, own.Height]);
-            }
-        }
-
-        foreach (var rect in targets)
-        {
-            key.AddRange([rect.X, rect.Y, rect.Width, rect.Height]);
-        }
-
-        key.Add(targets.Count); // read from the end, the count tells the zones from the targets
-    }
-
-    private static Dictionary<CellPosition, int> FindApproachSteps(BattleState battle, BattleUnit unit, List<CellRect> rects)
-    {
-        var clearance = new Clearance(battle, unit, ignoreUnits: true);
-        var size = unit.Size;
-        var steps = new Dictionary<CellPosition, int>();
-        var frontier = new Queue<CellPosition>();
-
-        // A free placement lies inside the field, so the steps found so far are kept in an array over its cells as well (-1: none yet).
-        var width = battle.Width;
-        var known = new int[width * BattleState.Height];
-        Array.Fill(known, -1);
-        for (var y = 0; y <= BattleState.Height - size; y++)
-        {
-            for (var x = 0; x <= width - size; x++)
-            {
-                var p = new CellPosition(x, y);
-                if (clearance.IsFree(p, size) && IsNextToAny(unit.RectAt(p), rects))
-                {
-                    steps[p] = known[(y * width) + x] = 0;
-                    frontier.Enqueue(p);
-                }
-            }
-        }
-
-        while (frontier.TryDequeue(out var current))
-        {
-            foreach (var (dx, dy) in Steps)
-            {
-                var next = current.Offset(dx, dy);
-                if (!clearance.IsFree(next, size) || known[(next.Y * width) + next.X] >= 0
-                    || (dx != 0 && dy != 0 && !clearance.IsFree(current.Offset(dx, 0), size) && !clearance.IsFree(current.Offset(0, dy), size)))
-                {
-                    continue;
-                }
-
-                steps[next] = known[(next.Y * width) + next.X] = known[(current.Y * width) + current.X] + 1;
-                frontier.Enqueue(next);
-            }
-        }
-
-        return steps;
-
-        static bool IsNextToAny(CellRect footprint, List<CellRect> rects)
-        {
-            foreach (var rect in rects)
-            {
-                if (footprint.IsAdjacentTo(rect))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// A battle's searches (and its look-ahead copies'), by their keys: reaches (<see cref="ReachKey"/>) and approaches (<see cref="ApproachKey"/>).
-    /// Each table is emptied when it holds <see cref="Limit"/> searches; a search found again is the one the key would give, so what is kept
-    /// changes only how fast an answer comes.
-    /// </summary>
-    private sealed class SearchCache
-    {
-        /// <summary>How many searches of a kind are kept at most (a round with its look-ahead makes a few hundred).</summary>
-        public const int Limit = 1024;
-
-        public Dictionary<int[], ReachEntry> Reaches { get; } = new(KeyComparer.Instance);
-
-        public Dictionary<int[], ApproachEntry> Approaches { get; } = new(KeyComparer.Instance);
-
-        /// <summary>The key being built, so a hit allocates nothing.</summary>
-        public List<int> Scratch { get; } = [];
-    }
-
-    /// <summary>A kept reach, with the moat of the siege it was searched in (null outside a siege).</summary>
-    private sealed record ReachEntry(IReadOnlyList<CellRect>? Moat, Dictionary<CellPosition, int> Reach, Dictionary<CellPosition, CellPosition> Parent);
-
-    /// <summary>Kept approach steps, with the moat of the siege they were found in (null outside a siege).</summary>
-    private sealed record ApproachEntry(IReadOnlyList<CellRect>? Moat, Dictionary<CellPosition, int> Steps);
-
-    /// <summary>Compares keys by their numbers; a key being built is looked up as a span, without copying it.</summary>
-    private sealed class KeyComparer : IEqualityComparer<int[]>, IAlternateEqualityComparer<ReadOnlySpan<int>, int[]>
-    {
-        public static KeyComparer Instance { get; } = new();
-
-        public bool Equals(int[]? x, int[]? y) => x is null || y is null ? x == y : x.AsSpan().SequenceEqual(y);
-
-        public int GetHashCode(int[] key) => Hash(key);
-
-        public bool Equals(ReadOnlySpan<int> alternate, int[] other) => alternate.SequenceEqual(other);
-
-        public int GetHashCode(ReadOnlySpan<int> alternate) => Hash(alternate);
-
-        public int[] Create(ReadOnlySpan<int> alternate) => alternate.ToArray();
-
-        private static int Hash(ReadOnlySpan<int> key)
-        {
-            var hash = default(HashCode);
-            hash.AddBytes(MemoryMarshal.AsBytes(key));
-            return hash.ToHashCode();
-        }
-    }
+    private static bool Passable(Clearance clearance, CellPosition p, CellPosition to, int size, MoatStop stops) =>
+        clearance.IsFree(p, size) && (p == to || !stops.At(p));
 
     /// <summary>
     /// Free-cell lookup for placing one unit's footprint: obstacles, a siege's standing walls (the gate only for attackers) and every other living
@@ -993,15 +580,17 @@ public static class BattleGrid
         {
             (_width, _stride) = (battle.Width, battle.Width + 1);
             var blocked = new bool[battle.Width * BattleState.Height]; // (x, y) at y * width + x
-            foreach (var obstacle in battle.Obstacles)
+            for (var i = 0; i < battle.Obstacles.Count; i++)
             {
+                var obstacle = battle.Obstacles[i];
                 Block(obstacle.Rect);
             }
 
             if (battle.Siege is { } siege)
             {
-                foreach (var structure in siege.Structures)
+                for (var j = 0; j < siege.Structures.Count; j++)
                 {
+                    var structure = siege.Structures[j];
                     if (BlocksAsWall(structure, mover))
                     {
                         Block(structure.Rect);
@@ -1011,8 +600,9 @@ public static class BattleGrid
 
             if (!ignoreUnits)
             {
-                foreach (var other in battle.Units)
+                for (var i = 0; i < battle.Units.Count; i++)
                 {
+                    var other = battle.Units[i];
                     if (other.IsAlive && other != mover)
                     {
                         Block(other.Rect);
@@ -1022,8 +612,9 @@ public static class BattleGrid
 
             // Blocking zones (ADR-149) keep walkers out, but a stack already standing in one may step out over its own cells.
             var own = battle.Units.Contains(mover) ? mover.Rect : default;
-            foreach (var zone in battle.Zones)
+            for (var i = 0; i < battle.Zones.Count; i++)
             {
+                var zone = battle.Zones[i];
                 if (BattleZones.Blocks(zone, mover))
                 {
                     Block(zone.Rect, own);

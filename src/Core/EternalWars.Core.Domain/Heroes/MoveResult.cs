@@ -23,7 +23,10 @@ public enum MoveResult
     NotEnoughMovementPoints,
     NoPath,
 
-    /// <summary>The world changed under a planned path (e.g. a gate exit got occupied).</summary>
+    /// <summary>
+    /// The world changed under a planned path, or is not as the owner remembered it (a gate exit got occupied; an entrance the route walked over
+    /// ends it, ADR-542).
+    /// </summary>
     Interrupted,
 
     /// <summary>Stepped towards an own hero: an exchange was opened; the hero did not move.</summary>
@@ -63,20 +66,16 @@ public enum HeroEncounter
 internal static class MovementRules
 {
     /// <summary>Bounds, terrain and objects (heroes are handled separately as encounters).</summary>
-    public static MoveResult CheckTile(GameState state, MapPosition target)
-    {
-        if (!state.Map.Contains(target))
-        {
-            return MoveResult.OutOfBounds;
-        }
+    public static MoveResult CheckTile(GameState state, MapPosition target) =>
+        CheckGround(state, target) is var ground && ground != MoveResult.Moved ? ground
+        : state.ObjectCellAt(target) is { Cell: FootprintCell.Blocked } ? MoveResult.Blocked
+        : MoveResult.Moved;
 
-        if (!state.Terrains.IsPassable(state.Map.GetTerrain(target)))
-        {
-            return MoveResult.Impassable;
-        }
-
-        return state.ObjectCellAt(target) is { Cell: FootprintCell.Blocked } ? MoveResult.Blocked : MoveResult.Moved;
-    }
+    /// <summary>Bounds and terrain: the ground, whatever stands on it (a route reads the objects as its view knows them, ADR-542).</summary>
+    public static MoveResult CheckGround(GameState state, MapPosition target) =>
+        !state.Map.Contains(target) ? MoveResult.OutOfBounds
+        : !state.Terrains.IsPassable(state.Map.GetTerrain(target)) ? MoveResult.Impassable
+        : MoveResult.Moved;
 
     public static HeroEncounter Classify(GameState state, PlayerId mover, Hero other) =>
         other.Owner == mover ? HeroEncounter.Own

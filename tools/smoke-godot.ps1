@@ -41,6 +41,7 @@ if (-not $NoBuild) {
 $exchangeMap = Join-Path $PSScriptRoot 'smoke/exchange.ewmap.json'
 $heroScreenMap = Join-Path $PSScriptRoot 'smoke/hero-screen.ewmap.json'
 $battleMap = Join-Path $PSScriptRoot 'smoke/battle.ewmap.json'
+$fogMemoryMap = Join-Path $PSScriptRoot 'smoke/fog-memory.ewmap.json'
 $townsMap = Join-Path $PSScriptRoot 'smoke/towns.ewmap.json'
 $roadsMap = Join-Path $PSScriptRoot 'smoke/roads.ewmap.json'
 $coastsMap = Join-Path $PSScriptRoot 'smoke/coasts.ewmap.json'
@@ -115,6 +116,15 @@ $scenarios = @(
     # Step next to a savage monster: the 3D battle scene opens; wait, defend, a click on the field, quick combat, leave.
     @{ Name = 'game-battle-3d'; App = 'EternalWars.Game'; Frames = 80; Map = $battleMap
        Input = '3:key:Enter;10:key:Right;30:key:W;40:key:D;48:click:960,600;58:key:Q;68:key:Enter' },
+    # What a player remembers under the fog (ADR-541): Refog chosen on the new-game screen; Orrin walks five steps east, sees the imps and walks
+    # back out of their sight; Red's Sandro walks eight steps west into them, quick combat, Enter on its result; on Blue's turn the camera pans
+    # east: the imps' figure and their caption "Imp" still stand there under the fog (no count), as Blue last saw them.
+    @{ Name = 'game-fog-memory'; App = 'EternalWars.Game'; Frames = 210; Map = $fogMemoryMap
+       Input = (@('3:click:@Permanent reveal', '6:choose:Refog', '10:click:@Start') + (0..4 | ForEach-Object { "$(18 + 5 * $_):key:Right" }) +
+           (0..4 | ForEach-Object { "$(44 + 5 * $_):key:Left" }) + @('70:press:End turn', '74:key:Enter') + (0..7 | ForEach-Object { "$(84 + 5 * $_):key:Left" }) +
+           @('150:key:Q', '162:key:Enter', '170:press:End turn', '174:key:Enter', '186:hold:D,8')) -join ';' },
+    # The same map in the editor, which has no viewer: the imps' figure and their caption with the count, "Imp ×9" (ADR-541).
+    @{ Name = 'editor-fog-memory'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $fogMemoryMap; Input = '10:wheel:up,2,960,450' },
     # The battle camera's zoom: the step into the monster opens the battle; the wheel zooms in to its nearest, then out to its farthest.
     @{ Name = 'game-battle-zoom'; App = 'EternalWars.Game'; Frames = 50; Map = $battleMap
        Input = '3:key:Enter;10:key:Right;28:wheel:up,6,960,600;36:wheel:down,12,960,600;44:wheel:up,2,960,600' },
@@ -338,31 +348,35 @@ $scenarios = @(
        Input = '5:click:@?;9:click:@Dungeon;13:click:@Start' },
     # A random map (ADR-086, ADR-201): the Random maps tab, Duel, Necropolis, its first hero and the Skeleton tier-1 dwelling for Blue, hero limit 7,
     # Start (Red is a computer player), K, end the turn so the computer plays its turn.
-    @{ Name = 'game-random-map'; App = 'EternalWars.Game'; Frames = 105
-       Input = '4:press:Random maps;8:click:@Duel;12:click:@?;16:click:@Necropolis;20:click:@Random;24:click:@Morthal;28:click:@Random;32:choose:Skeleton;36:click:676,651;40:click:@Start;58:key:K;68:key:Escape;74:press:End turn;78:key:Enter' },
+    @{ Name = 'game-random-map'; App = 'EternalWars.Game'; Frames = 145
+       Input = '4:press:Random maps;8:click:@Duel;12:click:@?;16:click:@Necropolis;20:click:@Random;24:click:@Morthal;28:click:@Random;32:choose:Skeleton;36:click:676,651;40:click:@Start;42:wait:Generating the map;58:key:K;68:key:Escape;74:press:End turn;78:key:Enter' },
+    # A random map made off the main thread (ADR-540): Eight kingdoms, Start; the box over the screen says the map is being made, with the
+    # seconds so far and Cancel; Cancel gives it up (said under Start); Start again, the script waits for the map, and the game starts.
+    @{ Name = 'game-random-map-wait'; App = 'EternalWars.Game'; Frames = 400
+       Input = '4:press:Random maps;8:click:@Eight kingdoms;12:click:@Start;16:expect:Generating the map;20:click:@Cancel;24:expect:The map was not made;28:click:@Start;30:wait:Generating the map;36:expect:End turn' },
     # The players of a random map (ADR-225): Free for all's four, Red removed with its "−" (Yellow and Green move up a place with their colours),
     # Blue's swatch swapped with Green's, "+" adds a fourth player in the first free colour (Red); Hard pressed, then Start: the first player plays
     # in green and is called Green.
-    @{ Name = 'game-new-game-players'; App = 'EternalWars.Game'; Frames = 60
-       Input = '4:press:Random maps;8:click:@Free for all;12:press:Remove Red;16:click:@Colour Blue;20:click:@Green;24:press:Add a player;28:click:@Hard;32:click:@Start' },
+    @{ Name = 'game-new-game-players'; App = 'EternalWars.Game'; Frames = 120
+       Input = '4:press:Random maps;8:click:@Free for all;12:press:Remove Red;16:click:@Colour Blue;20:click:@Green;24:press:Add a player;28:click:@Hard;32:click:@Start;34:wait:Generating the map' },
     # A tournament (ADR-366): the Tournaments tab, Twin Vales Small, the length a week longer (21 days, 3 weeks), then a step shorter at a
     # time down to 1 day, Start: the last day's notice, "Last day before the battle" by the date and "Hero 1/1" on the hero card.
-    @{ Name = 'game-tournament-setup'; App = 'EternalWars.Game'; Frames = 90; Seed = 1
-       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small', '14:press:Longer') + (0..13 | ForEach-Object { "$(18 + 2 * $_):press:Shorter" }) + @('50:click:@Start')) -join ';') },
+    @{ Name = 'game-tournament-setup'; App = 'EternalWars.Game'; Frames = 130; Seed = 1
+       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small', '14:press:Longer') + (0..13 | ForEach-Object { "$(18 + 2 * $_):press:Shorter" }) + @('50:click:@Start', '52:wait:Generating the map')) -join ';') },
     # A one-day tournament against the computer (ADR-366) played to the end: Blue ends its only building day, the battle opens by itself on
     # day 2 (retreat and surrender greyed out, the first prompt saying why), quick combat, the battle's result, the result screen (the
     # tournament's length, not ranked), then "Play again".
-    @{ Name = 'game-tournament'; App = 'EternalWars.Game'; Frames = 230; Seed = 1
-       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small') + (0..12 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('44:click:@Start', '100:press:End turn', '104:key:Enter', '150:key:Q', '185:key:Enter', '215:press:Play again')) -join ';') },
+    @{ Name = 'game-tournament'; App = 'EternalWars.Game'; Frames = 270; Seed = 1
+       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small') + (0..12 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('44:click:@Start', '46:wait:Generating the map', '100:press:End turn', '104:key:Enter', '150:key:Q', '185:key:Enter', '215:press:Play again')) -join ';') },
     # A hot-seat tournament (ADR-366): Red made Human, two days. Each turn opens behind the hand-over screen (Blue's taken by its button, the
     # rest by Enter), then shows only its player's zone and the countdown; each person's last day opens with the notice, the battle on day 3 is
     # the two people's (its deployment step, then quick combat), and the result screen.
-    @{ Name = 'game-tournament-hot-seat'; App = 'EternalWars.Game'; Frames = 340; Seed = 1
-       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small', '14:click:@Computer', '18:choose:Human') + (0..11 | ForEach-Object { "$(22 + 2 * $_):press:Shorter" }) + @('48:click:@Start', '70:press:Start Blue''s turn', '80:press:End turn', '84:key:Enter', '100:key:Enter', '110:press:End turn', '114:key:Enter', '130:key:Enter', '140:press:Continue', '144:press:End turn', '148:key:Enter', '165:key:Enter', '175:press:Continue', '179:press:End turn', '183:key:Enter', '245:key:Q', '285:key:Enter')) -join ';') },
+    @{ Name = 'game-tournament-hot-seat'; App = 'EternalWars.Game'; Frames = 380; Seed = 1
+       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small', '14:click:@Computer', '18:choose:Human') + (0..11 | ForEach-Object { "$(22 + 2 * $_):press:Shorter" }) + @('48:click:@Start', '50:wait:Generating the map', '70:press:Start Blue''s turn', '80:press:End turn', '84:key:Enter', '100:key:Enter', '110:press:End turn', '114:key:Enter', '130:key:Enter', '140:press:Continue', '144:press:End turn', '148:key:Enter', '165:key:Enter', '175:press:Continue', '179:press:End turn', '183:key:Enter', '245:key:Q', '285:key:Enter')) -join ';') },
     # A week's tournament against the computer (ADR-366): Blue ends seven days while the computer builds up; the computer's fights in its zone
     # are shown on no screen; on day 8 the battle with the computer's grown army, greyed retreat and surrender, the result screen.
-    @{ Name = 'game-tournament-week'; App = 'EternalWars.Game'; Frames = 400; Seed = 1
-       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small') + (0..6 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('40:click:@Start') + (0..6 | ForEach-Object { "$(80 + 30 * $_):press:End turn;$(84 + 30 * $_):key:Enter" }) + @('320:key:Q', '360:key:Enter')) -join ';') },
+    @{ Name = 'game-tournament-week'; App = 'EternalWars.Game'; Frames = 440; Seed = 1
+       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small') + (0..6 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('40:click:@Start', '42:wait:Generating the map') + (0..6 | ForEach-Object { "$(80 + 30 * $_):press:End turn;$(84 + 30 * $_):key:Enter" }) + @('320:key:Q', '360:key:Enter')) -join ';') },
     # The main menu (ADR-101, ADR-163) over its picture: Leaderboard opens, Escape returns; "Watch a replay" (ADR-164) opens the Replays and
     # Saves tabs, Saves, Escape back to the main menu; New game, Enter on Start. Pressed by name: Continue has the focus when there is a
     # save, New game when not. The only game scenario without --new-game.
@@ -452,8 +466,12 @@ $scenarios = @(
     # it; then highlands painted with Auto height on.
     # Then generate from a template (ADR-087): the Generate tab, Sylvan for Blue, Generate (Two against two at 128), then the Inspector and the
     # Generate tab again: the settings stay.
-    @{ Name = 'editor-heights'; App = 'EternalWars.MapEditor'; Frames = 110
-       Input = '3:click:@Height;5:click:183,271;7:click:183,271;9:click:196,304;10:click:196,304;11:click:196,304;12:click:196,304;13:click:196,304;14:click:196,304;17:drag:460,600,900,600;21:drag:460,620,900,620;26:click:@Raise;29:choose:Lower;33:drag:460,560,900,560;38:click:@Undo;42:click:@Terrain;45:click:@Highlands;48:click:400,400;59:click:@Generate;64:click:@Random;68:choose:sylvan;72:click:@Generate;86:click:@Inspector;90:click:@Generate' },
+    @{ Name = 'editor-heights'; App = 'EternalWars.MapEditor'; Frames = 360
+       Input = '3:click:@Height;5:click:183,271;7:click:183,271;9:click:196,304;10:click:196,304;11:click:196,304;12:click:196,304;13:click:196,304;14:click:196,304;17:drag:460,600,900,600;21:drag:460,620,900,620;26:click:@Raise;29:choose:Lower;33:drag:460,560,900,560;38:click:@Undo;42:click:@Terrain;45:click:@Highlands;48:click:400,400;59:click:@Generate;64:click:@Random;68:choose:sylvan;72:click:@Generate;74:wait:Generating the map;86:click:@Inspector;90:click:@Generate' },
+    # The Generate tab's map made off the main thread (ADR-540): Generate; the tab says the map is being made, with the seconds so far, Generate
+    # greyed and Cancel beside it; Cancel gives it up; Generate again, the script waits for the map, and it opens as a new map.
+    @{ Name = 'editor-generate-wait'; App = 'EternalWars.MapEditor'; Frames = 400
+       Input = '4:click:@Generate;8:click:@Generate;12:expect:Generating the map;14:click:@Cancel;18:expect:The map was not made;22:click:@Generate;24:wait:Generating the map;30:expect:Generated' },
     # The template editor (ADR-117) in the workspace's Template tab (EDIT-3): the tab, select the middle zone's card (its obelisk count, ADR-140),
     # add a treasure zone, drag it (on the grid, ADR-270), right-drag it onto start-1 to connect, Generate (off the main thread, ADR-274: the
     # graph stays usable while it runs).
@@ -740,8 +758,8 @@ $scenarios = @(
     # The overlays (ADR-264) on Ember March, one after another with their legend over the map: passability, owners, guard strength, reach
     # from the first start, height contours, the start zones (not a generated map). Then a map generated in the Generate tab, and its zones
     # laid out again from its description.
-    @{ Name = 'editor-overlays'; App = 'EternalWars.MapEditor'; Frames = 100; Map = $emberMap
-       Input = '3:key:Home;6:click:@Overlays;10:click:@Passability;18:click:@Owners;26:click:@Guard strength;34:click:@Reach;42:click:@Height contours;50:click:@Zones;58:click:@Generate;62:click:@Generate;80:click:@Overlays;84:click:@Zones' }
+    @{ Name = 'editor-overlays'; App = 'EternalWars.MapEditor'; Frames = 450; Map = $emberMap
+       Input = '3:key:Home;6:click:@Overlays;10:click:@Passability;18:click:@Owners;26:click:@Guard strength;34:click:@Reach;42:click:@Height contours;50:click:@Zones;58:click:@Generate;62:click:@Generate;64:wait:Generating the map;80:click:@Overlays;84:click:@Zones' }
     # The Fairness tab (EDIT-9, ADR-266) on Ember March: each start's numbers and the warnings. File > Export report writes the Markdown
     # beside the map (Enter in the file dialog), File > Export map picture the level shown top-down as a PNG.
     @{ Name = 'editor-fairness'; App = 'EternalWars.MapEditor'; Frames = 80; Map = $emberMap; Clean = @('ember report.md', 'ember.png')

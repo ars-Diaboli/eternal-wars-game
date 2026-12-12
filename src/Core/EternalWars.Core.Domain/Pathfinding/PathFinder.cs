@@ -15,8 +15,8 @@ namespace EternalWars.Core.Domain.Pathfinding;
 /// <item>8-way movement; step cost from <see cref="MovementRules.StepCost(GameState, Hero, MapPosition, MapPosition, Direction)"/> (road → road, else terrain
 /// being left; diagonal ×1.41).</item>
 /// <item>Where a route may go is <see cref="RouteRules"/>, the one passability rule (obstacles, heroes, border posts and quest objects, entrances,
-/// gates, guarded tiles); <c>respectFog</c> is its <see cref="RouteView.Owner"/> mode (only explored ground, only heroes the owner can see),
-/// without it <see cref="RouteView.Full"/>.</item>
+/// gates, guarded tiles); <c>respectFog</c> is its <see cref="RouteView.Owner"/> mode (only explored ground, the objects as the owner remembers
+/// them, only heroes the owner can see; ADR-542), without it <see cref="RouteView.Full"/>.</item>
 /// <item>A route may <b>end</b> on an own or known enemy hero (meeting or battle), or bump into a barring quest object, never pass through one.
 /// Allied heroes simply block.</item>
 /// </list>
@@ -62,7 +62,8 @@ public sealed partial class PathFinder(GameState state)
         _counters = _counters with { Searches = _counters.Searches + 1 };
         var map = state.Map;
         var origin = from ?? hero.Position;
-        if (target == origin || RouteRules.TargetKind(state, hero, target, RouteRules.ViewOf(respectFog)) is not { } kind)
+        var known = RouteMap.Of(state, hero.Owner, RouteRules.ViewOf(respectFog));
+        if (target == origin || RouteRules.TargetKind(known, hero, target) is not { } kind)
         {
             return null;
         }
@@ -75,7 +76,7 @@ public sealed partial class PathFinder(GameState state)
         search.Begin(map.Levels * map.Width * map.Height * 2);
         try
         {
-            return Search(hero, origin, target, targetIsEncounter, respectFog, search, started);
+            return Search(hero, origin, target, targetIsEncounter, known, search, started);
         }
         finally
         {
@@ -83,10 +84,9 @@ public sealed partial class PathFinder(GameState state)
         }
     }
 
-    private HeroPath? Search(Hero hero, MapPosition origin, MapPosition target, bool targetIsEncounter, bool respectFog, SearchBuffers search, long started)
+    private HeroPath? Search(Hero hero, MapPosition origin, MapPosition target, bool targetIsEncounter, RouteMap known, SearchBuffers search, long started)
     {
         var useHeuristic = !state.HasTeleporters;
-        var view = RouteRules.ViewOf(respectFog);
         var terrainCosts = search.TerrainCosts;
         var open = search.Open;
         var start = Node(origin, teleported: false);
@@ -111,12 +111,12 @@ public sealed partial class PathFinder(GameState state)
             }
 
             // The route's first tile is left freely; elsewhere the one rule says whether it goes on (RouteRules.After).
-            var (onward, gate) = current == start ? (Onward.Walk, null) : RouteRules.After(state, hero, position, teleported);
+            var (onward, gate) = current == start ? (Onward.Walk, null) : RouteRules.After(known, hero, position, teleported);
             if (onward == Onward.Guarded)
             {
                 // Entering a guarded tile starts an encounter, so a route can end there but never pass through (ADR-040), except towards the
                 // guarding monster itself: clicking a monster routes up to it (HoMM3).
-                if (RouteRules.GuardEdge(state, position, target) is { } toMonster)
+                if (RouteRules.GuardEdge(known, position, target) is { } toMonster)
                 {
                     Relax(current, Node(target, teleported: false), MovementRules.StepCost(state, hero, position, target, toMonster, terrainCosts), target);
                 }
@@ -126,7 +126,7 @@ public sealed partial class PathFinder(GameState state)
 
             if (onward == Onward.Teleport)
             {
-                if (RouteRules.TeleportExit(state, hero, gate!, view) is { } exit)
+                if (RouteRules.TeleportExit(known, hero, gate!.Value) is { } exit)
                 {
                     Relax(current, Node(exit, teleported: true), 0, exit);
                 }
@@ -152,7 +152,7 @@ public sealed partial class PathFinder(GameState state)
         Count(expanded, found: false, started);
         return null;
 
-        bool CanStandOn(MapPosition position) => RouteRules.Passable(state, hero, position, view);
+        bool CanStandOn(MapPosition position) => RouteRules.Passable(known, hero, position);
 
         void Relax(int from, int to, int stepCost, MapPosition toPosition)
         {

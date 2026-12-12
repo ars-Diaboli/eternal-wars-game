@@ -111,16 +111,40 @@ public static class BattleMagic
     /// A creature with several picks one for each cast (ADR-514).
     /// </summary>
     public static IReadOnlyList<KnownSpell> CreatureSpells(BattleState battle, BattleUnit unit) =>
-        [.. unit.CastsLeft.Where(c => c.Value > 0).OrderBy(c => c.Key, StringComparer.Ordinal)
-            .Select(c => battle.Spells.TryGet(c.Key, out var spell) ? new KnownSpell(spell, 1, 0) : null)
-            .OfType<KnownSpell>()];
+        unit.CastsLeft.Count == 0
+            ? []
+            : [.. unit.CastsLeft.Where(c => c.Value > 0).OrderBy(c => c.Key, StringComparer.Ordinal)
+                .Select(c => battle.Spells.TryGet(c.Key, out var spell) ? new KnownSpell(spell, 1, 0) : null)
+                .OfType<KnownSpell>()];
 
     /// <summary>
     /// The creature's spell <paramref name="spell"/> when it has a cast of it left, else null; with no spell named, the first of
     /// <see cref="CreatureSpells"/> (what a command naming no spell casts, ADR-514), null when it has none.
     /// </summary>
     public static KnownSpell? CreatureSpell(BattleState battle, BattleUnit unit, string? spell = null) =>
-        CreatureSpells(battle, unit).FirstOrDefault(k => spell is null || k.Spell.Id.Value == spell);
+        FirstCreatureSpell(battle, unit, spell) is { } found ? new KnownSpell(found, 1, 0) : null;
+
+    /// <summary>
+    /// Whether the creature has a spell to cast now (<see cref="CreatureSpell"/> is not null), asked with nothing allocated: the AI weighs every
+    /// stack's threat by it (ADR-539).
+    /// </summary>
+    public static bool HasCreatureSpell(BattleState battle, BattleUnit unit) => FirstCreatureSpell(battle, unit, null) is not null;
+
+    /// <summary>The spell <see cref="CreatureSpell"/> gives, found in one walk over the casts left: of those that match, the first by id.</summary>
+    private static SpellDefinition? FirstCreatureSpell(BattleState battle, BattleUnit unit, string? spell)
+    {
+        (string? Id, SpellDefinition? Spell) first = (null, null);
+        foreach (var (id, casts) in unit.MutableCastsLeft)
+        {
+            if (casts > 0 && (first.Id is null || string.CompareOrdinal(id, first.Id) < 0) && battle.Spells.TryGet(id, out var definition)
+                && (spell is null || definition.Id.Value == spell))
+            {
+                first = (id, definition);
+            }
+        }
+
+        return first.Spell;
+    }
 
     /// <summary>A creature caster's Spell Power (ADR-120, proposal): half its count, rounded down.</summary>
     public static int CreatureSpellPower(BattleUnit unit) => unit.Count / 2;

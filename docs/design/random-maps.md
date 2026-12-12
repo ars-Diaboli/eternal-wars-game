@@ -34,7 +34,10 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
 ## Goals
 - **Game and editor both generate**: the new-game screen (template, size, players, seed, options; ADR-086) and the editor's
   [Generate](#editor) tab, into an **editable** map (ADR-087). Both offer the map's **monster strength** (RMG-17, ADR-420): weak, normal or
-  strong, as in HoMM3; `sim generate --monsters` too.
+  strong, as in HoMM3; `sim generate --monsters` too. Both make the map off the main thread (ADR-540): the screen says the map is being
+  made, with the seconds so far, and offers Cancel; it starts no second map meanwhile, and a map given up (Cancel, a setting changed, the
+  screen closed) is dropped when it comes. The new-game screen's box covers the setup until the map comes; the editor stays usable, the
+  Generate button greyed.
 - **Templates** (`*.ewtemplate.json`) come from the [template editor](#template-editor), saved to `user://templates` by default; the editor lists
   shipped and valid user templates, the new-game screen only shipped ones so far.
 - **Deterministic** from (template, size, players, seed, monster strength, generator version), so a seed shares a map; each stage has its own seed stream
@@ -206,7 +209,8 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
   decide.
 - **Problems** go to `GeneratedMap.Problems`, never thrown; a zone stops looking for room for a resource's mines, its piles or a band's
   treasure at the first that finds none (each mine left out is still a problem). `MapGenerator.GenerateBest` retries with up to 15 sub-seeds (ADR-424) and keeps the first
-  clean map, else the one with the fewest problems, which the new-game screen shows.
+  clean map, else the one with the fewest problems, which the new-game screen shows. The seed and its first sub-seed are generated side
+  by side, then up to four at a time (ADR-537); the map kept is the one trying them one after another would keep.
 - **Generator version** (`MapGenerator.Version`) is saved with the game record (`GenerationInfo`) and shown with the seed; another version
   warns that the seed may give another map.
 
@@ -227,7 +231,8 @@ and optionally a town per slot (else drawn; start zones are
 painted native to it and keep that terrain if the town is changed later, RMG-7). Players are named by colour (Blue, Red, Yellow, Green,
 Orange, Purple, Teal, Pink); start slots are human up to max humans, AI-only slots computer; template teams may be overridden (ADR-070).
 The rest is the game's scenario assembly, so the map is playable as generated; its description records template, size, seed, attempt and
-generator version, and the generator's problems and validator issues are shown. A hero may stand in its own town's entrance.
+generator version, and the generator's problems and validator issues are shown. A hero may stand in its own town's entrance. The map is
+made on a task while the designer goes on with the open map; the question over unsaved work comes when it is ready.
 
 ## Template editor
 The map editor's **Template** tab (RMG-10, ADR-117, EDIT-3) is a HotA-like editor: a zone graph, a top row (the template's name, New,
@@ -280,7 +285,7 @@ the connection's images. **Break mirror** unlinks a cycle, so its zones are edit
 (`TemplateBatch.Generate`), and shows it in the Preview tab from above: the tiles as the minimap colours them, the borders between the
 generator's zones dark and each zone's id over it (`ZonePicture`), a level picker for a template with underground. The template stays
 open and editable; a newer Generate replaces one still running, and the preview says when the template changed since. **Open in map
-editor** opens the map as a new map like the Generate panel's; opened again, the same seed is generated afresh.
+editor** opens the map as a new map like the Generate panel's; opened again, the same seed is generated afresh, off the main thread.
 
 **Generate many** (ADR-274), in the Seeds tab: the template at the top row's size for N seeds (20 by default, at most 200) from the top
 row's seed up, off the main thread at most half the processors at once, cancellable (`TemplateBatch.RunAsync`). Each map is checked as

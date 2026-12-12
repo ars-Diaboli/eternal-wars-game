@@ -142,13 +142,32 @@ public static class ZonePaths
             Node(open.OrderBy(t => Math.Round(((t.X - cx) * (t.X - cx)) + ((t.Y - cy) * (t.Y - cy)), 6)).ThenBy(frame.Key).First());
         }
 
-        // The waypoints in an order drawn per tile of the first zone's frame, so a mirrored zone draws its images.
+        // The waypoints in an order drawn per tile of the first zone's frame, so a mirrored zone draws its images. A tile is taken when no node
+        // or entrance on its level is nearer than the spacing: each one marks the zone's tiles it keeps a waypoint from (ADR-537).
+        var near = new bool[tiles.Count];
+        void Keep(MapPosition n)
+        {
+            for (var dy = 1 - spacing; dy < spacing; dy++)
+            {
+                for (var dx = 1 - spacing; dx < spacing; dx++)
+                {
+                    if (grid.Local(n.Offset(dx, dy)) is var local and >= 0)
+                    {
+                        near[local] = true;
+                    }
+                }
+            }
+        }
+
+        nodes.ForEach(Keep);
+        entrances.ForEach(Keep);
         var salt = random.NextUInt64();
         foreach (var tile in open.OrderBy(t => Mix(salt, frame.Key(t))))
         {
-            if (nodes.Concat(entrances).All(n => n.Level != tile.Level || Chebyshev(n, tile) >= spacing))
+            if (!near[grid.Local(tile)])
             {
                 nodes.Add(tile);
+                Keep(tile);
             }
         }
 
@@ -336,9 +355,9 @@ public static class ZonePaths
             }
 
             var here = tiles[at];
-            foreach (var direction in DirectionExtensions.All)
+            foreach (var (dx, dy) in Neighbours.Eight)
             {
-                var next = grid.Local(here.Step(direction));
+                var next = grid.Local(here.Offset(dx, dy));
                 if (next < 0 || !walkable[next])
                 {
                     continue;
@@ -369,9 +388,9 @@ public static class ZonePaths
                 continue;
             }
 
-            foreach (var direction in DirectionExtensions.All)
+            foreach (var (dx, dy) in Neighbours.Eight)
             {
-                var v = grid.Local(tiles[u].Step(direction));
+                var v = grid.Local(tiles[u].Offset(dx, dy));
                 if (v < 0 || !walkable[v] || owner[v] < 0 || owner[v] <= owner[u])
                 {
                     continue; // each pair once, from the lower node's side
@@ -417,9 +436,9 @@ public static class ZonePaths
         from[entrance] = entrance;
         while (queue.TryDequeue(out var at))
         {
-            foreach (var direction in DirectionExtensions.All)
+            foreach (var (dx, dy) in Neighbours.Eight)
             {
-                var next = at.Step(direction);
+                var next = at.Offset(dx, dy);
                 if (grid.Local(next) < 0 || from.ContainsKey(next) || !(map.IsFree(next) || monsters.Contains(next)))
                 {
                     continue;
@@ -491,7 +510,7 @@ public static class ZonePaths
     internal static HashSet<MapPosition> MonsterCells(GeneratedMap map) =>
         map.Objects.Where(o => o.Kind == MapObjectKind.Monster).SelectMany(o => o.OccupiedCells()).Select(c => c.Position).ToHashSet();
 
-    private static IEnumerable<MapPosition> Around(MapPosition p) => DirectionExtensions.All.Select(p.Step);
+    private static IEnumerable<MapPosition> Around(MapPosition p) => Neighbours.Of(p);
 
     private static int Chebyshev(MapPosition a, MapPosition b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
 

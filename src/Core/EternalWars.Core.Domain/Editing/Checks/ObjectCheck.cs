@@ -46,7 +46,7 @@ internal sealed class ObjectCheck : IMapCheck
                     yield return new(IssueSeverity.Warning, $"{name} is not linked.", gate.Position) { Fix = PairFor(scenario, gate) };
                     break;
                 case TwoWayGate { LinkedGate: { } link } gate
-                    when scenario.Objects.FirstOrDefault(o => o.Id == link) is not TwoWayGate partner || partner.LinkedGate != gate.Id:
+                    when scenario.FindObject(link) is not TwoWayGate partner || partner.LinkedGate != gate.Id:
                     yield return new(IssueSeverity.Error, $"{name} link is not mutual.", gate.Position)
                     {
                         // The gate it points at, of its kind, is linked to nothing and pointed at by it alone: linking that one back is the clear answer.
@@ -60,7 +60,7 @@ internal sealed class ObjectCheck : IMapCheck
                     yield return new(IssueSeverity.Warning, $"{name} has no exit.", entrance.Position) { Fix = ExitFor(scenario) };
                     break;
                 case OneWayGateEntrance { Exit: { } exit } entrance
-                    when scenario.Objects.FirstOrDefault(o => o.Id == exit) is not OneWayGateExit:
+                    when scenario.FindObject(exit) is not OneWayGateExit:
                     yield return new(IssueSeverity.Error, $"{name} points at something that is not a one-way exit.", entrance.Position);
                     break;
                 case OneWayGateExit exit when !scenario.ObjectsOf<OneWayGateEntrance>().Any(e => e.Exit == exit.Id):

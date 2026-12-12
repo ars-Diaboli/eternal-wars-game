@@ -1,0 +1,17 @@
+{
+  "formatVersion": 4,
+  "name": "Fog memory test",
+  "width": 24,
+  "height": 7,
+  "terrain": [
+    [ "gggggggggggggggggggggggg", "gggggggggggggggggggggggg", "gggggggggggggggggggggggg", "gggggggggggggggggggggggg", "gggggggggggggggggggggggg", "gggggggggggggggggggggggg", "gggggggggggggggggggggggg" ]
+  ],
+  "players": [ { "name": "Blue", "isHuman": true }, { "name": "Red", "isHuman": true } ],
+  "heroes": [
+    { "id": 1, "name": "Orrin", "owner": 0, "x": 2, "y": 3, "army": [ { "slot": 0, "creature": "haven.footman", "count": 12 } ] },
+    { "id": 2, "name": "Sandro", "owner": 1, "x": 21, "y": 3, "army": [ { "slot": 0, "creature": "haven.champion", "count": 20 } ] }
+  ],
+  "objects": [
+    { "kind": "monster", "id": 1, "definition": "monster", "x": 12, "y": 3, "creature": "inferno.imp", "count": 9, "disposition": "Savage", "neverFlees": true }
+  ]
+}

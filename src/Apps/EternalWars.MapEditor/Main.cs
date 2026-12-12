@@ -87,7 +87,7 @@ public partial class Main : Node3D
         var files = _parts.Files = new FileService { Name = "Files" };
         AddChild(files);
         files.Bind(
-            new FileServiceHost(Open, _parts.Say), settings, _mapFiles = new MapFiles(EditorFolders.Maps, EditorFolders.Autosave),
+            new FileServiceHost(Open, _parts.Say, () => _problems is { IsChecking: false } problems ? problems.Errors : null), settings, _mapFiles = new MapFiles(EditorFolders.Maps, EditorFolders.Autosave),
             systemDialogs: LaunchArguments.AutoInput is null); // a scripted run sees only Godot's own dialog
         files.Changed += ShowFile;
         var templateFiles = _parts.TemplateFiles = new TemplateFileService { Name = "TemplateFiles" };
@@ -497,7 +497,7 @@ public partial class Main : Node3D
         var generate = _parts.Generate = new GeneratePanel { Name = "Generate" }; // the new-map wizard ends in it with a template
         workspace.AddTab(EditorRegion.Right, generate, UiIcon.Generate);
         _generator.Reload();
-        generate.Bind(_generator.GeneratorTemplates(), _generator.Generate, _generator.LastRequest);
+        generate.Bind(_generator.GeneratorTemplates(), _generator.Prepare, _generator.Open, _generator.LastRequest);
 
         // The empty state (ADR-259): over the blank map the editor starts with, until its first edit or another map.
         if (_emptyState)
@@ -522,6 +522,7 @@ public partial class Main : Node3D
             ShowWork();
         };
         problems.Bind(editor, ValidationOfSnapshot);
+        events.Follow(problems); // the Events tab shows the Problems panel's findings, never validating itself (ADR-540)
         problems.IssueSelected += _view.ShowIssue;
         problems.EventSelected += _view.OpenEvent;
         problems.FixReported += _parts.Say;

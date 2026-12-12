@@ -47,7 +47,7 @@ public static class MapDescriptions
             case { Live: { } live }:
                 return Of(state, viewer, live);
             case { Remembered: { } known }:
-                return new MapDescription(known.Definition.Name, known.Owner is { } then ? $"{OwnerName(state, viewer, then)} (then)" : null, null,
+                return new MapDescription(Presentation.MapCaptions.Name(known, state.Creatures), known.Owner is { } then ? $"{OwnerName(state, viewer, then)} (then)" : null, null,
                     "Last seen here; it may have changed since.");
             default:
                 var ground = MapCell(state, viewer, cell, detailed: false)!;

@@ -464,7 +464,7 @@ public sealed class MapEventService(
     }
 
     private PlayerId? OwnerOf(HeroId? hero) =>
-        hero is { } id && State.Heroes.Concat(State.GarrisonHeroes).FirstOrDefault(h => h.Id == id) is { } found ? found.Owner : null;
+        hero is { } id && State.FindHero(id) is { } found ? found.Owner : null;
 
     /// <summary>The last step of a quest stage's completion: the quest object moves on (not map data, so no map can hold it).</summary>
     internal sealed record AdvanceQuestAction(MapObjectId Site, int Stage) : EventAction;

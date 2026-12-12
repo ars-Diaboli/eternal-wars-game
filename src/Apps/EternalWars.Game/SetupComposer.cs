@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Generation;
@@ -14,8 +15,11 @@ namespace EternalWars.Game;
 internal sealed class SetupComposer(
     GameParts parts, IGameFlow flow, SettingsComposer settings, SaveComposer saves, CampaignComposer campaigns, ReplayComposer replays)
 {
-    /// <summary>The last map the new-game screen had generated and how; used when that is the state the game starts with.</summary>
-    private (GameState State, GenerationInfo Info)? _lastGenerated;
+    /// <summary>
+    /// How each map the new-game screen generated was made, kept while the map lives; told on the generator's task (ADR-540), read when the
+    /// game starts with that map.
+    /// </summary>
+    private readonly ConditionalWeakTable<GameState, GenerationInfo> _generated = [];
 
     /// <summary>The main menu; a game being played is left (its autosave stays).</summary>
     public void ShowMainMenu()
@@ -51,7 +55,7 @@ internal sealed class SetupComposer(
     public void BindNewGame(NewGameScreen setup)
     {
         setup.Bind(
-            NewGameChoices.Scenarios(), NewGameChoices.RandomMaps((state, info) => _lastGenerated = (state, info)), town => StartSlots.Heroes(GameContent.Heroes, town), town => StartSlots.Tier1Dwellings(GameContent.Creatures, town),
+            NewGameChoices.Scenarios(), NewGameChoices.RandomMaps((state, info) => _generated.AddOrUpdate(state, info)), town => StartSlots.Heroes(GameContent.Heroes, town), town => StartSlots.Tier1Dwellings(GameContent.Creatures, town),
             parts.Interface.MapList());
         setup.MapListChanged += view =>
         {
@@ -62,7 +66,7 @@ internal sealed class SetupComposer(
         setup.Started += state =>
         {
             parts.Screens.CloseSetup();
-            parts.Generated = _lastGenerated is { } last && ReferenceEquals(last.State, state) ? last.Info : null;
+            parts.Generated = _generated.TryGetValue(state, out var info) ? info : null;
             parts.Campaign = null;
             flow.StartGame(state);
         };

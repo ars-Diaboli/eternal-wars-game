@@ -3,4 +3,4 @@ commands 379, digest 14819426A8CB2566
 turns 56, battles 8
 path searches 210, found 210, cost maps 217, tiles expanded 220162
 battle estimates asked 944, played 107
-target lists 210, targets 7038, memory refreshes 0, caravan searches 159, explorations 210, explore tiles 84809, threat lists 213, enemy reaches 7, town rounds 112
+target lists 210, targets 7038, memory refreshes 0, caravan searches 61, explorations 210, explore tiles 84301, threat lists 213, enemy reaches 7, town rounds 112

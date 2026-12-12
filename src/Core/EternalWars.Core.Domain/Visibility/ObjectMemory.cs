@@ -6,20 +6,33 @@ using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Visibility;
 
-/// <summary>What a player last saw of a map object.</summary>
+/// <summary>What a player last saw of a map object: all a view needs to draw it and its caption (ADR-541).</summary>
 public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition, MapPosition Position, PlayerId? Owner)
 {
-    public static KnownObject Of(MapObject mapObject) =>
+    /// <summary><paramref name="mapObject"/> as a player sees it now: a monster's count left out (ADR-541).</summary>
+    public static KnownObject Of(MapObject mapObject) => Seen(mapObject, counts: false);
+
+    /// <summary><paramref name="mapObject"/> as a view without a viewer shows it (the editor): everything known, a monster's count too.</summary>
+    public static KnownObject Live(MapObject mapObject) => Seen(mapObject, counts: true);
+
+    private static KnownObject Seen(MapObject mapObject, bool counts) =>
         new(mapObject.Id, mapObject.Definition, mapObject.Position, (mapObject as IFlaggable)?.Owner)
         {
             Orientation = (mapObject as Scenery)?.Orientation ?? default,
+            Look = ObjectLook.Of(mapObject, counts),
         };
 
     /// <summary>How a piece of scenery lay (ADR-252); none for everything else.</summary>
     public Orientation Orientation { get; init; }
 
+    /// <summary>What the map shows of the object besides its definition, place and flag: a monster's creature, a town's name (ADR-541).</summary>
+    public ObjectLook Look { get; init; }
+
     /// <summary>The object's shape as it lay on the map.</summary>
     public Footprint Footprint => Definition.Footprint.Oriented(Orientation);
+
+    /// <summary>Where the object was entered (for scenery, its first blocked cell), as <see cref="MapObject.VisitPosition"/> says of the live one.</summary>
+    public MapPosition VisitPosition => Position.Offset(Footprint.VisitOffset.Dx, Footprint.VisitOffset.Dy);
 
     public IEnumerable<MapPosition> Cells() =>
         Footprint.OccupiedCells.Select(c => Position.Offset(c.Dx, c.Dy));
@@ -27,12 +40,14 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
 
 /// <summary>
 /// Per-player knowledge of map objects (ADR-031). An object is re-read whenever any of
-/// its cells is in the player's sight; out of sight, the player keeps seeing the last snapshot (old flag
-/// colour, a chest someone already took). In <see cref="FogMode.PermanentReveal"/> "in sight" means
+/// its cells is in the player's sight, and when a reveal shows one of its cells (<see cref="Shown"/>); out of sight, the player keeps seeing the last snapshot (old flag
+/// colour, a chest someone already took, a monster beaten since, a town's old name). In <see cref="FogMode.PermanentReveal"/> "in sight" means
 /// "explored", so memory simply tracks the live state of every explored object.
-/// Views should draw objects from <see cref="Of"/> rather than from <see cref="GameState.Objects"/>.
-/// Each player's memory also keeps which remembered objects are gone from the map (looked at when sight changes) and the cells each
-/// remembered object covers (<see cref="At"/>).
+/// Views draw objects from <see cref="Of"/> rather than from <see cref="GameState.Objects"/>, and read nothing of a remembered object but its
+/// <see cref="KnownObject"/> (ADR-541).
+/// Each player's memory also keeps which remembered objects are gone from the map (looked at when sight changes), the cells each
+/// remembered object covers (<see cref="At"/>), and what a route asks of them (<see cref="Recall"/>: the object on each cell and the tiles the
+/// remembered monsters guard), which the path finder plans a player's routes over (ADR-542).
 /// </summary>
 public sealed class ObjectMemory
 {
@@ -58,6 +73,9 @@ public sealed class ObjectMemory
         var id = Lowest(memory.Bodies, cell) ?? Lowest(memory.Entrances, cell);
         return id is { } found ? memory.Known[found] : null;
     }
+
+    /// <summary>What <paramref name="player"/> remembers of the map, as a route asks it (ADR-542): kept up to date with the memory.</summary>
+    internal Recollection Recall(PlayerId player) => MemoryOf(player);
 
     /// <summary>A LAN client (ADR-193): what the host says the player last saw of an object.</summary>
     internal void Set(PlayerId player, KnownObject known) => MemoryOf(player).Remember(known);
@@ -113,8 +131,8 @@ public sealed class ObjectMemory
     /// <summary>
     /// Updates what came into <paramref name="player"/>'s sight on <paramref name="revealed"/> and <paramref name="entered"/> tiles (a hero moved or
     /// looked around, an owner's sight changed) and re-reads <paramref name="changedObject"/> (it changed, appeared or went); returns the ids that
-    /// changed. Other objects already in sight are not looked at: whatever changes a remembered part of an object (its owner or definition, its
-    /// removal) publishes an event that re-reads that object (<see cref="VisibilityService"/>).
+    /// changed. Other objects already in sight are not looked at: whatever changes a remembered part of an object (its owner, definition or
+    /// <see cref="ObjectLook"/>, its removal) publishes an event that re-reads that object (<see cref="VisibilityService"/>).
     /// </summary>
     internal IReadOnlyList<MapObjectId> Refresh(
         GameState state, PlayerId player, IReadOnlyList<MapPosition> revealed, IReadOnlyList<MapPosition> entered, MapObjectId? changedObject = null)
@@ -160,6 +178,61 @@ public sealed class ObjectMemory
         }
     }
 
+    /// <summary>
+    /// A reveal (an Observatory, a Cartographer, View Terrain, a map event) showed <paramref name="player"/> the <paramref name="tiles"/>, which under
+    /// refog are explored and not in sight: what it shows the player has seen at that moment. Every object with a cell there is remembered as it
+    /// is now, and a remembered object gone from there is forgotten, as on tiles in sight; out of sight afterwards the snapshot stays, as anything
+    /// seen once. Returns the ids that changed.
+    /// </summary>
+    internal IReadOnlyList<MapObjectId> Shown(GameState state, PlayerId player, IEnumerable<MapPosition> tiles)
+    {
+        var shown = tiles.ToHashSet();
+        if (shown.Count == 0)
+        {
+            return [];
+        }
+
+        var memory = MemoryOf(player);
+        List<MapObjectId>? changed = null;
+        foreach (var mapObject in state.Objects)
+        {
+            if (Covers(shown, mapObject.Position, mapObject.Footprint))
+            {
+                Notice(memory, mapObject, ref changed);
+            }
+        }
+
+        List<MapObjectId>? gone = null;
+        foreach (var id in memory.Gone)
+        {
+            if (state.FindObject(id) is null && memory.Known.TryGetValue(id, out var remembered) && Covers(shown, remembered.Position, remembered.Footprint))
+            {
+                (gone ??= []).Add(id);
+            }
+        }
+
+        foreach (var id in gone ?? [])
+        {
+            memory.Forget(id);
+            (changed ??= []).Add(id);
+        }
+
+        return changed ?? [];
+    }
+
+    private static bool Covers(HashSet<MapPosition> tiles, MapPosition position, Footprint footprint)
+    {
+        foreach (var (dx, dy, _) in footprint.OccupiedCells)
+        {
+            if (tiles.Contains(position.Offset(dx, dy)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private PlayerMemory MemoryOf(PlayerId player)
     {
         if (!_players.TryGetValue(player, out var memory))
@@ -177,7 +250,8 @@ public sealed class ObjectMemory
         var owner = (mapObject as IFlaggable)?.Owner;
         var orientation = (mapObject as Scenery)?.Orientation ?? default;
         if (memory.Known.TryGetValue(mapObject.Id, out var remembered) && remembered.Position == mapObject.Position && remembered.Owner == owner &&
-            remembered.Orientation == orientation && Equals(remembered.Definition, mapObject.Definition))
+            remembered.Orientation == orientation && remembered.Look == ObjectLook.Of(mapObject, counts: false) &&
+            Equals(remembered.Definition, mapObject.Definition))
         {
             return;
         }
@@ -259,8 +333,29 @@ public sealed class ObjectMemory
         public List<MapObjectId>? More;
     }
 
-    /// <summary>One player's memory: the objects, those of them gone from the map, and the cells they cover.</summary>
-    private sealed class PlayerMemory
+    /// <summary>
+    /// What one player remembers of the map, as a route asks it (ADR-542): the remembered object on a cell and which of its cells that is, and
+    /// whether a remembered monster guards a tile, each a lookup that allocates nothing, as <see cref="GameState.ObjectCellAt"/> and
+    /// <see cref="GameState.IsGuarded"/> answer for the live map.
+    /// </summary>
+    internal abstract class Recollection
+    {
+        private protected Dictionary<MapPosition, (KnownObject Known, FootprintCell Cell)> Cells { get; } = [];
+
+        private protected Dictionary<MapPosition, int> Guards { get; } = []; // per tile: remembered monster cells on its eight neighbours
+
+        /// <summary>The remembered object on <paramref name="position"/> (of several, the lowest id) and its cell there; null when none is.</summary>
+        public (KnownObject Known, FootprintCell Cell)? CellAt(MapPosition position) => Cells.TryGetValue(position, out var cell) ? cell : null;
+
+        /// <summary>Whether a remembered monster guards <paramref name="position"/> (stands on one of its eight neighbours).</summary>
+        public bool IsGuarded(MapPosition position) => Guards.ContainsKey(position);
+
+        /// <summary>How many times an object was remembered or forgotten: a route planned before a change may no longer hold.</summary>
+        public long Changes { get; private protected set; }
+    }
+
+    /// <summary>One player's memory: the objects, those of them gone from the map, the cells they cover, and what a route asks of them.</summary>
+    private sealed class PlayerMemory : Recollection
     {
         public Dictionary<MapObjectId, KnownObject> Known { get; } = [];
 
@@ -280,6 +375,7 @@ public sealed class ObjectMemory
 
             Known[known.Id] = known;
             Index(known);
+            Changes++;
         }
 
         public void Forget(MapObjectId id)
@@ -287,6 +383,7 @@ public sealed class ObjectMemory
             if (Known.Remove(id, out var before))
             {
                 Unindex(before);
+                Changes++;
             }
 
             Gone.Remove(id);
@@ -297,13 +394,17 @@ public sealed class ObjectMemory
             var footprint = known.Footprint;
             foreach (var (dx, dy, _) in footprint.OccupiedCells)
             {
-                Add(Bodies, known.Position.Offset(dx, dy), known.Id);
+                var cell = known.Position.Offset(dx, dy);
+                Add(Bodies, cell, known.Id);
+                ResolveCell(cell);
             }
 
             if (footprint.HasVisit)
             {
                 Add(Entrances, known.Position.Offset(footprint.VisitOffset.Dx, footprint.VisitOffset.Dy), known.Id);
             }
+
+            CountGuards(known, +1);
         }
 
         private void Unindex(KnownObject known)
@@ -311,12 +412,63 @@ public sealed class ObjectMemory
             var footprint = known.Footprint;
             foreach (var (dx, dy, _) in footprint.OccupiedCells)
             {
-                Remove(Bodies, known.Position.Offset(dx, dy), known.Id);
+                var cell = known.Position.Offset(dx, dy);
+                Remove(Bodies, cell, known.Id);
+                ResolveCell(cell);
             }
 
             if (footprint.HasVisit)
             {
                 Remove(Entrances, known.Position.Offset(footprint.VisitOffset.Dx, footprint.VisitOffset.Dy), known.Id);
+            }
+
+            CountGuards(known, -1);
+        }
+
+        /// <summary>The object a route reads on <paramref name="position"/>: of those remembered there, the lowest id (as <see cref="At"/> says).</summary>
+        private void ResolveCell(MapPosition position)
+        {
+            if (Lowest(Bodies, position) is not { } id)
+            {
+                Cells.Remove(position);
+                return;
+            }
+
+            var known = Known[id];
+            foreach (var (dx, dy, cell) in known.Footprint.OccupiedCells)
+            {
+                if (known.Position.Offset(dx, dy) == position)
+                {
+                    Cells[position] = (known, cell);
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Counts a remembered monster's cells on (+1) or off (-1) the tiles around them, as the live map's index does.</summary>
+        private void CountGuards(KnownObject known, int delta)
+        {
+            if (known.Definition.Kind != MapObjectKind.Monster)
+            {
+                return;
+            }
+
+            foreach (var (dx, dy, _) in known.Footprint.OccupiedCells)
+            {
+                var cell = known.Position.Offset(dx, dy);
+                foreach (var direction in DirectionExtensions.All)
+                {
+                    var tile = cell.Step(direction);
+                    var count = Guards.GetValueOrDefault(tile) + delta;
+                    if (count > 0)
+                    {
+                        Guards[tile] = count;
+                    }
+                    else
+                    {
+                        Guards.Remove(tile);
+                    }
+                }
             }
         }
 

@@ -196,7 +196,8 @@ everything that can be put on the map. A click on an entry makes it the Object t
 - **Search**: typing lists the entries that fit, whatever their category. Every typed word must start a word of the name or one of
   the entry's search words (its category, group, resource, faction, tier as "tier3" or "t3", slot, colour, what a bank pays), or stand
   inside the name. Names that start with the word come first, entries found by a search word only come last: "gold" finds the gold
-  mine, the gold pile and the dwarven treasury. At most 60 entries show; typing more narrows the list.
+  mine, the gold pile and the dwarven treasury. At most 60 entries show; typing more narrows the list. The list follows once typing
+  pauses (0.15 s, ADR-540), so a word typed builds it once.
 - **Terrain filter**: any terrain, the terrain under the pointer on the map, or a chosen one. It hides the scenery that is not made
   for the terrain; everything else suits every terrain.
 - **★ Favourites and ⟲ Recent** stand first. Favourite in an entry's [right-click menu](#editor-context-menus), or the ★ on the card, adds the entry to the
@@ -430,7 +431,10 @@ The camera keys do nothing while a text field is being typed into, while a quest
 while Ctrl is held, and on the Template tab. A shortcut pressed in the middle of a stroke on the map is ignored.
 
 **The bottom panels**:
-- **Problems**: the validator's issues, checked a moment after every change, in the background on a copy of the map. Two buttons with
+- **Problems**: the validator's issues, checked a moment after every change, in the background on a copy of the map. Its last check is
+  the only one: the Events tab shows its findings for each event, and a save's message names its errors (ADR-540). While a check runs,
+  the Events tab says "Checking the map…" and marks the findings it shows as the last check's, and a save's message says the map is still
+  being checked, its errors following in the status bar when the check is done. Two buttons with
   the counts show and hide the errors and the warnings; a list picks one kind (heroes, objects, ground, players, rules, content,
   events). A click on a problem shows its tile and selects the hero or object there, the culprit (ADR-290), as a jump link does; a double click on an event's problem opens the event. Where the fix is clear the row
   names it (ADR-265): link an unlinked gate with its only possible partner, point a one-way entrance at the only free exit, make what

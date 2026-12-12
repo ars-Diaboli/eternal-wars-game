@@ -38,6 +38,8 @@
 | [205](#adr-205-routes-are-the-cheapest-the-ai-weighs-its-targets-with-one-cost-map-adr-013-adr-040-adr-120-2026-11-17) | Routes are the cheapest; the AI weighs its targets with one cost map (ADR-013, ADR-040, ADR-120, 2026-11-17) | implemented |
 | [465](#adr-465-hired-heroes-drawn-on-the-map-a-meeting-by-click-a-visited-screen-after-the-walk-owner-adr-153-2026-12-03) | Hired heroes drawn on the map, a meeting by click, a visited screen after the walk (owner, ADR-153, 2026-12-03) | implemented |
 | [520](#adr-520-a-map-garrison-that-changes-hands-reveals-the-ground-around-it-owner-map-38-adr-442-2026-12-11) | A map garrison that changes hands reveals the ground around it (owner, MAP-38, ADR-442, 2026-12-11) | accepted; to build |
+| [541](#adr-541-what-a-player-remembers-of-an-object-is-enough-to-draw-it-the-memory-carries-the-objects-look-adr-031-adr-469-adr-528-2026-12-12) | What a player remembers of an object is enough to draw it: the memory carries the object's look (ADR-031, ADR-469, ADR-528, 2026-12-12) | implemented |
+| [542](#adr-542-routes-are-planned-over-what-the-heros-owner-remembers-the-walk-meets-the-real-map-adr-013-adr-031-adr-040-adr-070-adr-071-adr-528-adr-538-adr-541-2026-12-12) | Routes are planned over what the hero's owner remembers; the walk meets the real map (ADR-013, ADR-031, ADR-040, ADR-070, ADR-071, ADR-528, ADR-538, ADR-541, 2026-12-12) | implemented |
 
 
 ### ADR-005: Square adventure grid; square combat grid with multi-cell units
@@ -736,3 +738,70 @@ run. Points marked *(proposal)* are the agent's choices made while building. Rul
 - **To build**: the reveal in the garrison's owner change, a `TestWorld` fog test, the sim A/B (the fog and the AI's games change), the
   golden games pinned again if their digests move, and the rule stated in [adventure-map.md](../../docs/design/adventure-map.md) once
   it is in.
+
+### ADR-541: What a player remembers of an object is enough to draw it: the memory carries the object's look (ADR-031, ADR-469, ADR-528, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 3 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md), left open by Phase 1.
+
+- **Why**: `MapObjectsView` drew a remembered object from the player's `KnownObject` but read the live object for its caption and
+  for a monster's figure. A monster beaten out of sight lost its figure and caption whenever the view rebuilt; a town renamed or a
+  dwelling changed under the fog showed the new text; a LAN client drew the host's bare stand-in for a monster it had not seen
+  since joining. A view shows what the player last saw (ADR-031). And `TownRenamed` did not reach the memory, so a rename in a
+  player's sight left that player's memory stale.
+- **Decision**: `KnownObject` carries an `ObjectLook`, a value struct worked out from the live object when it is noticed: a
+  monster's creature or a random monster's tier, a town's name and whether it is random, a dwelling's creature. A monster's count
+  is only in `KnownObject.Live`, what a view without a viewer (the editor) draws; a player's memory never holds it.
+  `ObjectMemory.Notice` compares the look; `VisibilityService` re-reads a town on `TownRenamed` (every other remembered part
+  changes through `MapObjectChanged` or at the game's start). The caption's text is `Presentation/MapCaptions.Of`, a table by
+  kind (it joins ADR-469's list) whose lines come from the text table; a remembered object's information window and hover card
+  are titled with `MapCaptions.Name`.
+  `MapObjectsView` draws an object from its `KnownObject` alone. The memory stays out of the save (it is rebuilt by replaying the
+  command log) and out of the state digest; a LAN client gets it from the host's feed, and the new field changes the schema hash
+  (ADR-218), which keeps builds before and after apart.
+- **Not taken**: the caption's text in the memory (fixed in one language and in today's creature names); the count in the memory,
+  filtered at display (players would hold, and LAN would send, a number they may not know); the memory in the digest under a new
+  digest version (every pin would move for parts derived from the state); a save format change (saves hold no memory).
+- **Checked**: `ObjectLookTests` (a rename out of sight and in sight, a dwelling changed, the count only in the editor, a random
+  monster drawn, and every definition's caption equal to the old view's caption from the live object, in the editor and the
+  game); `FogInvarianceTests`' "what the map draws" theory over eight changes out of sight, and seeing them again;
+  `SmokeMapTests` on the fog-memory map; `StateCodecTests` and `LanGameTests` with the look; the work counts, digests, generator
+  pins, format samples and `HostileFileTests` unchanged. The in-sight rename test failed first without the `TownRenamed` handler.
+
+### ADR-542: Routes are planned over what the hero's owner remembers; the walk meets the real map (ADR-013, ADR-031, ADR-040, ADR-070, ADR-071, ADR-528, ADR-538, ADR-541, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 3 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md), left open by Phase 1.
+
+- **Why**: with `RouteView.Owner` a player's route, the cursor and the AI's own routes asked `RouteRules` about the live map; the
+  fog hid only unexplored ground. A route past a place that changed out of sight showed the change: a monster beaten there opened
+  the way, a pile taken stopped ending the route, a monster that appeared blocked it, and the AI planned with knowledge it did not
+  have. Three cases of `FogInvarianceTests` were skipped for it. A LAN client, whose state is what its player knows, could not
+  plan what its host planned.
+- **Decision**: with `RouteView.Owner` every question `RouteRules` asks about a map object is answered from the owner's object
+  memory, through a `RouteMap` made a search (a `RouteCell` is a live object or a remembered one with its footprint cell). Terrain,
+  relief and the heroes the owner sees are read live; `RouteView.Full` reads the live map as before (the AI's estimate of an
+  enemy's reach, the threat map, the editor, the fairness scout). As remembered means: a garrison lets through by its remembered
+  owner; a border post bars while it is remembered standing; a quest guard bars, a quest gate bars unless the live quest is met; a
+  gate teleports by its remembered kind and its exit is judged by what is remembered around it; guard zones come from remembered
+  monsters; an object never seen is not there. The walk meets the truth step by step: a cell blocked in truth stops the hero
+  before it with its movement kept; a tile guarded in truth starts the encounter; an entrance that is there in truth is visited
+  and ends the walk; when the memory changes during the walk the rest is checked again (`RouteRules.Holds`) and the walk is
+  interrupted if it no longer holds. What can still be met unseen is what stands at a gate's exit or a stair's far end. The
+  memory keeps, a player, an index by cell, a guard count a tile and a change counter (`Recollection`), kept as the memory
+  changes; they are derived, so they are in no save and no digest. Whether an entrance ends a route is a kind's entry in the
+  registered table (`MapObjectKinds.EndsRoute`), so a remembered kind answers as the live object does. Since routes need the
+  memory to hold what the player was shown, a reveal (an Observatory, a Cartographer, View Terrain, a map event, a play test's
+  reveal) records every object on the tiles it shows, as it is then (`ObjectMemory.Shown`): under refog those tiles are
+  explored and not in sight, and the memory had left their objects out.
+- **Not taken**: a fogged copy of the map a player (the memory already holds it); the AI's target lists from the memory in the
+  same change (they still read live objects and guards: a larger change to how the AI plays, in the plan's open list); refusing a
+  move command whose planned route differs from the truth (the truth decides each step).
+- **Checked**: with a temporary switch that made Owner read the live map again, the whole suite and every digest and count were
+  as before (run twice, then removed); without it only two pins moved and were set again on purpose: `WorkCounts.duel.txt`
+  (digest unchanged, explore tiles 84,809 to 84,301: a monster on unexplored ground no longer guards explored tiles in a plan)
+  and `WorkCounts.ffa-4.txt` (digest `E7B2479A21B51C5D` to `CBE8FB204DFA0043`). `DigestStreamTests` and the generated maps
+  untouched. `FogInvarianceTests` has no skipped case. `RouteMemoryTests` (9): in sight the remembered map equals the live one, a
+  border post and a garrison changed unseen, a blocker that appeared, each outcome of the walk meeting the truth, a gate's exit
+  guarded in truth, and a LAN client planning what its host plans. The ffa-8 144 game: 813 searches, 1,042,994 tiles, a turn no
+  slower (27.9–35.1 against 34.3–35.5 ms on a quiet machine), the allocation tests unchanged. `RevealMemoryTests` (5): under
+  refog an Observatory and a Cartographer make the player remember a monster and a wall beyond its sight and the route goes
+  round both; the monster beaten unseen stays remembered until its place is seen or shown again. Under refog the AI plays slower:
+  24 duels, 22 finished against 23, mean 59.3 days against 52.0; its walks stop short more often (duel seed 11: 52 against 17)
+  and it picks a new target each time.

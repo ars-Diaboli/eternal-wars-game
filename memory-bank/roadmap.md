@@ -599,8 +599,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       under fog, object ids given once, typing kept in the Events panel), S1 … S6 (a client's host-only and no-op commands, paths
       from files, hostile files read strictly with `HostileFileTests`, template ceilings); a view's failure thrown after the log
       and the settle; digest version 4; the terrain swatches; finalizers run at quit
-- [ ] Left by Phase 1: routes planned over the live map under the fog and the map view's captions (with Phase 3); hero ids reused
-      in the editor; S7, the release script's downloads; the smaller list in the plan
+- [ ] Left by Phase 1: hero ids reused in the editor; S7, the release script's downloads; the smaller list in the plan (the
+      routes under the fog and the map view's captions were done in Phase 3)
 - [x] Phase 2, the frame (ADR-529 … ADR-536): on the 256² map 109–113 fps with the default settings (43 on 2026-12-11) and
       123–139 with the atmosphere off, a start of 5.4–7.1 s (10.8), a hot-seat switch of 222–279 ms at worst (1,840; the budget is
       400 ms); the objects from one unit mesh a shape, steep ground alone casting the sun's shadow, the splat shader's 2×2 tiles,
@@ -610,9 +610,20 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       the editor's painting at 60 fps and the first read of large scenery models in a switch (CONT-8); the start's
       margin (the ground in pieces, the HUD's screens, icon scaling); terrain arrays compressed through the import; the water's
       surface in pieces; the editor's large undo, road tool and check stall; the probes' timer registered
-- [ ] Phase 3, the core's hot paths: generation at 256² under 5 s, the AI's exploring and cost maps, the battle's reach keys
+- [x] Phase 3, the core's hot paths (ADR-537 … ADR-542): `sim generate ffa-8 --size 256` in 2.4–3.6 s (5–9 s) with every map
+      byte for byte as it was (searches on flat arrays, fairness beside the relief, the first two attempts side by side); a cost
+      map asks a tile's rule once, no caravan search for a fetch the rules refuse; the battle's reach on arrays (24 battles
+      allocate 136 MB, 600 before), an event publish that allocates nothing; G6's allocation tests; random maps made on a task
+      with "Generating the map…" and Cancel, the validator only in the Problems panel; a player's memory of an object carries
+      its look (`ObjectLook`); routes planned over what the owner remembers, the walk meeting the real map (`RouteMap`), the
+      one rule change: the AI no longer plans through the fog
+- [ ] Left by Phase 3: a generated map with fairness problems kept or not (MAP-39); the AI's targets from its memory, and its
+      slower play under refog (AI-1); a LAN client's bare gates and quest sites in a route; the generator without cancellation
+      or progress; battle estimates still about 45 % of a computer turn; the save's write on the main thread; the template
+      seeds tab's kept maps
 - [ ] Phase 4, the UI's allocations: one bevel material, artifact tiles, the town screen's rebuilds; the wider source scans
-- [ ] Phase 5, structure: `TownScreenPanel`, `PlaceholderLooks`, `BattleAi` and `BattleGrid` split; warnings as errors everywhere
+- [ ] Phase 5, structure: `TownScreenPanel`, `PlaceholderLooks`, `BattleAi` and `BattleGrid` by responsibility (both are under
+      the size line since Phase 3); warnings as errors everywhere
 
 ## Decided, to build
 - [ ] A map garrison that changes hands reveals the ground around it to its new owner (ADR-520, MAP-38): the reveal, a fog test, the

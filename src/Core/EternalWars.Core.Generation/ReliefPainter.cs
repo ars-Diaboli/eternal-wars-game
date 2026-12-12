@@ -52,6 +52,7 @@ public static class ReliefPainter
         ReliefShaper.FromTerrain(map, cliffs);
         var streams = new SeedStreams(seed);
         var dunes = new Dictionary<int, Dune>();
+        var around = new List<TerrainType>(4);
         for (var level = 0; level < map.Levels; level++)
         {
             var noise = new ValueNoise(streams.For("heights", level), map.Width + 1, map.Height + 1, NoiseSpacing);
@@ -60,7 +61,7 @@ public static class ReliefPainter
             {
                 for (var cx = 0; cx <= map.Width; cx++)
                 {
-                    var around = TilesAround(map, level, cx, cy).ToList();
+                    TilesAround(map, level, cx, cy, around);
                     var kinds = GroundKinds.Around(map, level, cx, cy);
                     if (kinds.IsRock)
                     {
@@ -69,14 +70,14 @@ public static class ReliefPainter
                         continue;
                     }
 
-                    if (kinds.HasWater || around.All(ReliefTable.IsFlat))
+                    if (kinds.HasWater || around.TrueForAll(ReliefTable.IsFlat))
                     {
                         continue;
                     }
 
                     var bend = noise.At(cx, cy);
                     var value = map.GetCorner(level, cx, cy) + (NoiseAmplitude * bend);
-                    if (around.All(t => t == TerrainType.Sand))
+                    if (around.TrueForAll(t => t == TerrainType.Sand))
                     {
                         var zone = zoneOf(new MapPosition(Math.Min(cx, map.Width - 1), Math.Min(cy, map.Height - 1), level));
                         if (!dunes.TryGetValue(zone, out var dune))
@@ -93,13 +94,15 @@ public static class ReliefPainter
         }
     }
 
-    private static IEnumerable<TerrainType> TilesAround(AdventureMap map, int level, int cx, int cy)
+    /// <summary>The terrain of the (up to four) tiles around a corner, into <paramref name="around"/> (one list for the whole pass).</summary>
+    private static void TilesAround(AdventureMap map, int level, int cx, int cy, List<TerrainType> around)
     {
+        around.Clear();
         for (var y = Math.Max(cy - 1, 0); y <= Math.Min(cy, map.Height - 1); y++)
         {
             for (var x = Math.Max(cx - 1, 0); x <= Math.Min(cx, map.Width - 1); x++)
             {
-                yield return map.GetTerrain(new(x, y, level));
+                around.Add(map.GetTerrain(new(x, y, level)));
             }
         }
     }

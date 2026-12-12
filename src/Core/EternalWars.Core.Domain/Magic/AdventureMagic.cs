@@ -227,7 +227,7 @@ internal sealed class AdventureMagicService(GameState state, IEventPublisher eve
     /// <summary>Grave Whisper is used up by the victory that raised undead.</summary>
     public void Handle(UndeadRaised @event)
     {
-        var hero = state.Heroes.Concat(state.GarrisonHeroes).FirstOrDefault(h => h.Id == @event.Hero);
+        var hero = state.FindHero(@event.Hero);
         if (hero?.RemoveStatuses(AdventureMagic.GraveWhisper, HeroStatusKind.Necromancy) is { Count: > 0 } ended)
         {
             events.Publish(new HeroStatusesExpired(hero.Id, ended));

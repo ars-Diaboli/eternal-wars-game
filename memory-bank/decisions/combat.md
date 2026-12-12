@@ -29,6 +29,7 @@
 | [514](#adr-514-a-creature-caster-with-several-spells-picks-one-for-each-cast-owner-adr-120-2026-12-06) | A creature caster with several spells picks one for each cast (owner, ADR-120, 2026-12-06) | implemented |
 | [515](#adr-515-magic-channel-and-the-blinding-attack-the-familiars-and-the-unicorns-owner-adr-042-adr-177-2026-12-06) | Magic channel and the blinding attack: the Familiars and the Unicorns (owner, ADR-042, ADR-177, 2026-12-06) | implemented |
 | [517](#adr-517-the-druids-cast-regrowth-instead-of-call-lightning-owner-adr-513-2026-12-06) | The Druids cast Regrowth instead of Call Lightning (owner, ADR-513, 2026-12-06) | implemented |
+| [539](#adr-539-the-battles-reach-on-arrays-hot-paths-that-allocate-nothing-and-an-event-bus-whose-publish-allocates-nothing-adr-446-adr-521-adr-524-2026-12-12) | The battle's reach on arrays, hot paths that allocate nothing, and an event bus whose publish allocates nothing (ADR-446, ADR-521, ADR-524, 2026-12-12) | implemented |
 
 
 ### ADR-009: Initiative orders turns, one action per round
@@ -450,3 +451,34 @@ of its spells by id with casts left.
   Lightning: the Druid once, the Druid Elder twice, keeping its Entangle (ADR-513). Call Lightning stays with the Titan, the Thunderbird,
   the Storm Elemental, the Faerie Dragon and the Thunder Thane.
 - **Data**: `creatures.csv`. Tests: `CreatureSpellChoiceTests`.
+
+### ADR-539: The battle's reach on arrays, hot paths that allocate nothing, and an event bus whose publish allocates nothing (ADR-446, ADR-521, ADR-524, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 3 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+
+- **Why**: the plan guessed at the battle's costs (the reach key, `CreatureSpells` and `PlacementNear`, `TryWarcry`, a new engine a
+  turn, `BattleState` copies, the event bus's caches, linear hero lookups). Measuring 24 computer-against-computer battles (eight
+  town pairs, with spells, a siege and plain) and the adventure AI's battle estimates showed something else: 72 % of the battle's
+  allocated bytes came from one LINQ call (`Siege.InMoat`); the reach search's dictionaries and its Theta* line-of-sight checks
+  took most of the time in the look-ahead and in the estimates (35 % and 69 %); `foreach` over read-only lists boxed enumerators,
+  `AttackPositions` scanned the whole reach, the AI's target choice ran on LINQ; and every publish of every event allocated a
+  24-byte closure, 200 bytes after an unrelated subscribe. `PlacementNear`, `TryWarcry` and the copies measured 0.2–1.5 %.
+- **Decision**: the battle's reach is a `ReachMap`: array-backed, enumerated start first and then in the order cells were first
+  reached (the dictionary's order), with parents kept for paths, searched with scratch reused a thread (`BattleGrid.Reach.cs`).
+  Theta* skips the line-of-sight trace when both candidate steps would be refused anyway. The reach key is built without
+  allocating. Once warm, `Reachable` on a cache hit, `Threat`, `TargetScore`, `InMoat` and `HasCreatureSpell` allocate nothing.
+  The AI's target choice is loops with the tie rule it had: highest score, then lowest id (`BattleAi.Targets.cs`).
+  `DamageCalculator.Expected` builds no `HitModifiers`. The event bus keeps one handler array an event type and changes it in
+  place on subscribe and unsubscribe, in subscription order; a publish allocates nothing; dispatch order, subscribing during a
+  dispatch, skipped disposed handlers and a view's failure thrown after the dispatch (ADR-446, ADR-524) are as they were. Hero
+  lookups by id go through the map's index (`GameState.FindHero`, `MapHero`). `BattleAllocationTests` and
+  `EventBusAllocationTests` hold these at exactly 0 bytes (guardrail G6). `BattleGrid.cs` and `BattleAi.cs` are under the size
+  ratchet's line and leave its list.
+- **Not taken**: `PlacementNear`, `TryWarcry`, the engine a turn, `BattleState.Copy` (not supported by the measurement); a new hero
+  index (the map's exists); any change to the order cells are searched or ties broken (it would change battles); the adventure
+  AI's estimator itself (its cost is the search this change made cheaper); what still allocates (the search's clearance map,
+  `LivingUnitsOf`, `CastContext`, refusal strings): listed in the plan.
+- **Checked**: the 24 battles' outcome hashes identical (`5094EABD35908555`); the ffa-8 144 game's digest and its estimates (3,475
+  asked, 297 played) as before; `WorkCountPinTests`, the generator pins, `DigestStreamTests`, the format samples and the golden
+  games with no pin set again. Allocated 593–613 to 135–138 MB a 24 battles; the estimates' time a game, median, 8.9 to 4.6 s
+  (45 % to 33 % of the turns); the computer's battle turns under the trace 14.9 to 9.8 s. The allocation tests failed first (a
+  reach hit 96–1,088 B, `Threat` 40–672 B, a publish 24, 200 and 208 B); two order tests of the bus pass on the old and the new.

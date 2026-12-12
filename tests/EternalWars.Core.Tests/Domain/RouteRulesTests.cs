@@ -80,7 +80,7 @@ public class RouteRulesTests
         state.GetPlayer(Blue).AddKey(ObjectColour.Green);
 
         Assert.True(RouteRules.Passable(state, hero, P(3, 0), RouteView.Owner));
-        Assert.Equal(Onward.Walk, RouteRules.After(state, hero, P(3, 0), teleported: false).Onward);
+        Assert.Equal(Onward.Walk, RouteRules.After(RouteMap.Live(state), hero, P(3, 0), teleported: false).Onward);
         Assert.True(RouteRules.WalksOver(state, hero, P(3, 0), RouteView.Owner));
     }
 
@@ -153,15 +153,15 @@ public class RouteRulesTests
         var hero = state.GetHero(A);
 
         Assert.True(RouteRules.Passable(state, hero, P(3, 0), RouteView.Owner)); // a route may end there (the encounter)
-        Assert.Equal(Onward.Guarded, RouteRules.After(state, hero, P(3, 0), teleported: false).Onward);
-        Assert.Equal(Onward.Guarded, RouteRules.After(state, hero, P(3, 0), teleported: true).Onward);
+        Assert.Equal(Onward.Guarded, RouteRules.After(RouteMap.Live(state), hero, P(3, 0), teleported: false).Onward);
+        Assert.Equal(Onward.Guarded, RouteRules.After(RouteMap.Live(state), hero, P(3, 0), teleported: true).Onward);
         Assert.False(RouteRules.WalksOver(state, hero, P(3, 0), RouteView.Owner));
-        Assert.Equal(Direction.East, RouteRules.GuardEdge(state, P(3, 0), monster.VisitPosition));
-        Assert.Null(RouteRules.GuardEdge(state, P(2, 0), monster.VisitPosition)); // not guarded by it
+        Assert.Equal(Direction.East, RouteRules.GuardEdge(RouteMap.Live(state), P(3, 0), monster.VisitPosition));
+        Assert.Null(RouteRules.GuardEdge(RouteMap.Live(state), P(2, 0), monster.VisitPosition)); // not guarded by it
 
         // The map analysis's scout judges the tile by what stands on it.
-        Assert.Equal(Onward.Visit, RouteRules.After(state, hero, monster.VisitPosition, teleported: false, pastGuards: true).Onward);
-        Assert.Equal(Onward.Walk, RouteRules.After(state, hero, P(3, 0), teleported: false, pastGuards: true).Onward);
+        Assert.Equal(Onward.Visit, RouteRules.After(RouteMap.Live(state), hero, monster.VisitPosition, teleported: false, pastGuards: true).Onward);
+        Assert.Equal(Onward.Walk, RouteRules.After(RouteMap.Live(state), hero, P(3, 0), teleported: false, pastGuards: true).Onward);
     }
 
     [Fact]
@@ -178,14 +178,14 @@ public class RouteRulesTests
         Start(state);
         var hero = state.GetHero(A);
 
-        Onward After(MapPosition tile) => RouteRules.After(state, hero, tile, teleported: false).Onward;
+        Onward After(MapPosition tile) => RouteRules.After(RouteMap.Live(state), hero, tile, teleported: false).Onward;
         Assert.Equal(Onward.Visit, After(P(1, 0)));
         Assert.Equal(Onward.Walk, After(P(2, 0)));
         Assert.Equal(Onward.Walk, After(P(3, 1)));
         Assert.Equal(Onward.Walk, After(own.VisitPosition));
         Assert.Equal(Onward.Visit, After(theirs.VisitPosition));
-        Assert.Equal(Onward.Walk, RouteRules.After(state, hero, P(1, 0), teleported: true).Onward); // landed by a jump: visited already
-        Assert.Equal(Onward.Visit, RouteRules.After(state, state.GetHero(B), own.VisitPosition, teleported: false).Onward);
+        Assert.Equal(Onward.Walk, RouteRules.After(RouteMap.Live(state), hero, P(1, 0), teleported: true).Onward); // landed by a jump: visited already
+        Assert.Equal(Onward.Visit, RouteRules.After(RouteMap.Live(state), state.GetHero(B), own.VisitPosition, teleported: false).Onward);
     }
 
     [Fact]
@@ -201,12 +201,12 @@ public class RouteRulesTests
         Start(state);
         var hero = state.GetHero(A);
 
-        Assert.Equal((Onward.Teleport, surface), RouteRules.After(state, hero, surface.VisitPosition, teleported: false));
+        Assert.Equal((Onward.Teleport, (MapObjectId?)surface.Id), RouteRules.After(RouteMap.Live(state), hero, surface.VisitPosition, teleported: false));
         Assert.False(RouteRules.WalksOver(state, hero, surface.VisitPosition, RouteView.Owner));
-        Assert.Equal(surface.VisitPosition, RouteRules.TeleportExit(state, hero, underground, RouteView.Owner)); // up a level
+        Assert.Equal(surface.VisitPosition, RouteRules.TeleportExit(RouteMap.Of(state, hero.Owner, RouteView.Owner), hero, underground.Id)); // up a level
         Assert.Equal(0, surface.VisitPosition.Level);
-        Assert.Null(RouteRules.TeleportExit(state, hero, surface, RouteView.Owner)); // C stands on the exit below
-        Assert.Null(RouteRules.TeleportExit(state, hero, unlinked, RouteView.Full)); // a dead end
+        Assert.Null(RouteRules.TeleportExit(RouteMap.Of(state, hero.Owner, RouteView.Owner), hero, surface.Id)); // C stands on the exit below
+        Assert.Null(RouteRules.TeleportExit(RouteMap.Of(state, hero.Owner, RouteView.Full), hero, unlinked.Id)); // a dead end
     }
 
     // The callers ------------------------------------------------------------------------------------------

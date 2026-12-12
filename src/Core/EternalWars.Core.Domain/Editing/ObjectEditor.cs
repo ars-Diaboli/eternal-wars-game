@@ -355,7 +355,7 @@ public sealed class ObjectEditor
     private Dictionary<MapObjectId, MapObjectId?> SnapshotLinks(params MapObjectId?[] gateIds) =>
         gateIds.OfType<MapObjectId>()
             .Distinct()
-            .Select(id => Scenario.Objects.FirstOrDefault(o => o.Id == id))
+            .Select(Scenario.FindObject) // the index, not a walk over every object: erasing many objects calls this once each
             .Where(o => o is TwoWayGate or OneWayGateEntrance)
             .ToDictionary(o => o!.Id, o => o!.TeleportTarget);
 

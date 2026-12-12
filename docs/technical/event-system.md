@@ -16,7 +16,7 @@ publish/subscribe layer.
 | `SubscriptionGroup` | disposes many subscriptions at once |
 | `node.SubscribeWhileInTree<T>(events, handler)` | Godot.Shared; subscribed while the node is in the tree (from now, or when it enters), disposed when it leaves, subscribed again if it comes back; subscribe on a node that goes away with what the handler keeps alive, not on a root that never leaves |
 
-## Semantics (guaranteed, covered by `EventBusTests`)
+## Semantics (guaranteed, covered by `EventBusTests` and `EventBusAllocationTests`)
 
 | Rule | Why |
 |---|---|
@@ -28,6 +28,7 @@ publish/subscribe layer.
 | **Dispatch goes on, then throws**: a throwing handler stops neither the event's other handlers nor the queued events; once the queue is empty the outermost `Publish` throws: one exception as thrown (its stack kept), several as one `AggregateException` in the order they were thrown (a handler that publishes on another bus and gets its `AggregateException` adds that bus's failures one by one, so several failing count as if they were its own). The bus works on afterwards. A handler throws after the state changed: an undo step whose view throws is done though the history does not count it. | The state has already changed: dropping reactions would leave views and services (memory, visibility) out of step with it, while the bug still surfaces. |
 | **Not thread-safe.** | Single-threaded simulation ([architecture §5](architecture.md#5-threading-model)). |
 | **No priorities**, on purpose. | If two handlers must be ordered, make one publish a follow-up event. |
+| **A publish allocates nothing** once an event type has been published: its handlers are kept, and a subscription added or removed mends the kept lists it belongs in (a new array, never a changed one) instead of dropping them (ADR-539, `EventBusAllocationTests`). | Events are published on every step of a battle and every hero move. |
 
 ## Conventions
 - Events are **facts in the past tense** (`HeroMoved`, `DayStarted`). Requests are commands (`GameCommand`, via
@@ -81,7 +82,7 @@ publish/subscribe layer.
 | Object gone | `MapObjectRemoved` before the event that explains it (`HeroFreed`, `BorderGuardPassed`, ...) |
 | Garrison / army | `GarrisonChanged` and `ArmyChanged` always carry all seven slots |
 | A hero's artifacts | the events that say how (`ArtifactGained`, `ArtifactEquipped`, `ArtifactLost`, `RelicAssembled`, ...), then one `HeroArtifactsChanged` per hero changed, whoever changed them: views of a hero's artifacts refresh on it alone |
-| Fog | `KnownObjectsChanged`: views re-read `GameState.Memory`; a null entry means "no longer there" |
+| Fog | `KnownObjectsChanged`: views re-read `GameState.Memory`; a null entry means "no longer there". An event that changes a remembered part of an object (its owner, definition or `ObjectLook`, ADR-541) is one `VisibilityService` handles, so whoever sees the object reads it again |
 
 ## Example
 

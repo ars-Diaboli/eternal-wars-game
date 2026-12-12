@@ -107,6 +107,18 @@ internal static class TestWorld
         return (T)mapObject;
     }
 
+    /// <summary>
+    /// Every player looks again at what it sees, as when a rule places an object (VisibilityService): objects added once the game runs are then
+    /// remembered by whoever sees them, so the players' routes know them (ADR-542).
+    /// </summary>
+    public static void LookAgain(GameState state)
+    {
+        foreach (var player in state.Players)
+        {
+            state.Memory.Refresh(state, player.Id);
+        }
+    }
+
     /// <summary>Places a town of <paramref name="townType"/> with its top-left at (x, y); its entrance is (x + 3, y + 6).</summary>
     public static Town AddTown(GameState state, string townType, int x, int y, PlayerId? owner = null)
     {

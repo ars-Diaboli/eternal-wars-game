@@ -27,26 +27,27 @@ internal sealed class GenerateComposer(EditorParts parts)
         [.. Offered.Select(t => new GeneratorTemplate(t.Name, t.Description, t.Sizes, t.MinPlayers, t.MaxHeroes, StartSlots.Of(t).Select(s => s.Name).ToList()))];
 
     /// <summary>
-    /// "Generate from template" (ADR-087): a new map like "New", from <see cref="EditorMapGenerator"/>; a message tells how it was made, the
-    /// generator's problems if every attempt had some, and how many validator issues there are. A refused request returns its reason to the panel.
+    /// "Generate from template" (ADR-087): the work that makes the request's map with <see cref="EditorMapGenerator"/>, taken here on the main
+    /// thread with the template and the content tables it reads, then run on the Generate tab's task (ADR-540). A refused request throws
+    /// <see cref="ArgumentException"/> there, with its reason.
     /// </summary>
-    public string? Generate(GenerateRequest request)
+    public Func<EditorMap> Prepare(GenerateRequest request)
     {
         var template = Offered[request.Template];
-        EditorMap map;
-        try
-        {
-            map = EditorMapGenerator.Generate(
-                template, request.Size, request.Seed, request.Players, request.Towns, GameContent.All, request.MaxHeroes, request.Humans, request.Monsters);
-        }
-        catch (ArgumentException e)
-        {
-            return e.Message;
-        }
+        var content = GameContent.All;
+        return () => EditorMapGenerator.Generate(
+            template, request.Size, request.Seed, request.Players, request.Towns, content, request.MaxHeroes, request.Humans, request.Monsters);
+    }
 
+    /// <summary>
+    /// The map made for <paramref name="request"/> as a new map like "New", after the question over unsaved work; a message tells how it was
+    /// made, the generator's problems if every attempt had some, and how many validator issues there are.
+    /// </summary>
+    public void Open(GenerateRequest request, EditorMap map)
+    {
+        var template = Offered[request.Template];
         LastRequest = request;
         parts.Files.OpenNew(map.Scenario, () => Describe(template, request.Size, request.Seed, map));
-        return null;
     }
 
     /// <summary>"Open in map editor" in the template editor's preview (ADR-274): the generated map as a new map, like the Generate tab's.</summary>

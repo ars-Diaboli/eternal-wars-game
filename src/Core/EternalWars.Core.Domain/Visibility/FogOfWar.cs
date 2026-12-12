@@ -78,6 +78,9 @@ public sealed class FogOfWar(AdventureMap map, FogMode mode)
         return revealed;
     }
 
+    /// <summary>The tiles a reveal of <paramref name="radius"/> round <paramref name="center"/> shows <paramref name="player"/>: the circle within its <see cref="Reach"/>.</summary>
+    internal IEnumerable<MapPosition> Area(PlayerId player, MapPosition center, int radius) => Circle(player, center, radius);
+
     internal IReadOnlyList<MapPosition> RevealAll(PlayerId player)
     {
         var revealed = new List<MapPosition>();

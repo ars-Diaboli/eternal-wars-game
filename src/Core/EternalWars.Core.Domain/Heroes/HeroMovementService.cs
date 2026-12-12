@@ -25,9 +25,9 @@ public sealed class HeroMovementService(
     public static bool CanAffordStep(int movementPointsLeft) => movementPointsLeft > 0;
 
     /// <summary>
-    /// Plans a route through tiles the hero's owner has explored. Null when unreachable. While the session's
-    /// <see cref="GameSession.ChangeStamp"/> stays the same, the last route planned is given again instead of searched again (the AI checks a
-    /// route before it moves along it).
+    /// Plans a route through tiles the hero's owner has explored, past the objects as the owner remembers them (ADR-542). Null when
+    /// unreachable. While the session's <see cref="GameSession.ChangeStamp"/> stays the same, the last route planned is given again instead of
+    /// searched again (the AI checks a route before it moves along it).
     /// </summary>
     public HeroPath? FindPath(HeroId heroId, MapPosition target)
     {
@@ -67,14 +67,23 @@ public sealed class HeroMovementService(
     /// boundary), when a visit or meeting opens a decision, when a battle starts, or, in refog mode, when
     /// an enemy hero comes into sight. Every step is re-validated, so stale paths are safe.
     /// </summary>
+    /// <remarks>
+    /// The route was planned over what the owner remembers (ADR-542); each step meets the map as it is (<see cref="TryStep"/>): a cell blocked in
+    /// truth stops the hero before it, a tile guarded in truth starts the encounter, an entrance there in truth is visited, and the walk stops after
+    /// visiting one the route walked over (ADR-013). When what the owner remembers changes on the way (an object came into sight, or was seen
+    /// gone), the walk stops where the rest is no longer a route (<see cref="RouteRules.Holds"/>), as for an enemy hero spotted.
+    /// </remarks>
     internal MovementOutcome MoveAlong(HeroPath path)
     {
         var hero = state.GetHero(path.Hero);
         var watchForEnemies = state.Options.FogMode == FogMode.ShroudWithRefog;
         var knownEnemies = watchForEnemies ? VisibleEnemies(hero.Owner) : [];
+        var memory = state.Memory.Recall(hero.Owner);
+        var remembered = memory.Changes;
         var steps = 0;
-        foreach (var step in path.Steps)
+        for (var index = 0; index < path.Steps.Count; index++)
         {
+            var step = path.Steps[index];
             if (step.Kind == PathStepKind.Teleport)
             {
                 // The gate visit on the previous step already moved the hero.
@@ -94,6 +103,9 @@ public sealed class HeroMovementService(
                 return Outcome(MoveResult.Interrupted);
             }
 
+            // An entrance the route walked over that ends a route in truth (a garrison that changed flags unseen) is visited, and the walk stops.
+            var visitEnds = index < path.Steps.Count - 1
+                && RouteRules.After(RouteMap.Live(state), hero, step.Position, teleported: false).Onward == Onward.Visit;
             var result = TryStep(hero.Id, direction.Value);
             if (result != MoveResult.Moved)
             {
@@ -106,15 +118,41 @@ public sealed class HeroMovementService(
                 return Outcome(MoveResult.DecisionPending);
             }
 
+            if (visitEnds)
+            {
+                return Outcome(MoveResult.Interrupted);
+            }
+
             if (watchForEnemies && !VisibleEnemies(hero.Owner).IsSubsetOf(knownEnemies))
             {
                 return Outcome(MoveResult.EnemySpotted);
+            }
+
+            if (memory.Changes != remembered)
+            {
+                remembered = memory.Changes;
+                if (!RestHolds(path, index))
+                {
+                    return Outcome(MoveResult.Interrupted);
+                }
             }
         }
 
         return Outcome(MoveResult.Moved);
 
         MovementOutcome Outcome(MoveResult reason) => new(steps, reason, hero.Position == path.Destination);
+
+        // The rest of the route from where the hero stands (past the gate's jump of this step's visit), on the map its owner remembers now.
+        bool RestHolds(HeroPath route, int done)
+        {
+            var next = done + 1;
+            if (next < route.Steps.Count && route.Steps[next].Kind == PathStepKind.Teleport && hero.Position == route.Steps[next].Position)
+            {
+                next++;
+            }
+
+            return RouteRules.Holds(RouteMap.Of(state, hero.Owner, RouteView.Owner), hero, route, next);
+        }
     }
 
     /// <summary>

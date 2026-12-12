@@ -1,5 +1,7 @@
 using EternalWars.Godot.Shared.Controls;
 using System.Globalization;
+using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Generation;
 using Godot;
@@ -20,7 +22,10 @@ public sealed record GenerateRequest(
 
 /// <summary>
 /// "Generate from template" (ADR-087, ADR-064): template, size, seed, players, a town per player, the hero limit and the monster strength. "Generate" hands the request to
-/// the app, which generates a new editable map like "New" (a new undo history) or returns why it cannot (shown here). The app passes the last
+/// the app, which gives the work that makes the map; it runs on a task (ADR-540) while the panel says so, with the seconds so far, and offers
+/// Cancel; Generate waits for it. The map that comes goes back to the app, which opens it as a new editable map like "New" (a new undo
+/// history, after the question over unsaved work); a refused request or a failure is shown here. The designer may go on editing the open map
+/// meanwhile. A map given up (Cancel, or another map opened, which rebuilds the panel) is dropped when it comes. The app passes the last
 /// request back when it rebuilds the panel, so the settings stay.
 /// </summary>
 public partial class GeneratePanel : VBoxContainer
@@ -37,20 +42,34 @@ public partial class GeneratePanel : VBoxContainer
     private readonly GridContainer _towns = new() { Columns = 2 };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.GenerateTextWidth) };
     private readonly List<OptionButton> _townChoices = [];
+    private readonly Button _button = new Button { Text = "Generate" }.WithIcon(UiIcon.Generate, keepText: true);
+    // Finished lines, not keys: the editor puts no translation in the engine.
+    private readonly Button _cancel = new Button { Text = Texts.Line("generate.cancel"), TooltipText = Texts.Line("generate.cancel.tip"), Visible = false }
+        .WithIcon(UiIcon.Close, keepText: true);
+
+    /// <summary>The map being made, and its inbox.</summary>
+    private readonly BackgroundJob<EditorMap> _job = new();
     private IReadOnlyList<GeneratorTemplate> _templates = [];
-    private Func<GenerateRequest, string?> _generate = _ => null;
+    private Func<GenerateRequest, Func<EditorMap>> _prepare = null!;
+    private Action<GenerateRequest, EditorMap> _open = null!;
+
+    /// <summary>The request whose map is being made, and when it was asked for (<see cref="Time.GetTicksMsec"/>); null when none is.</summary>
+    private (GenerateRequest Request, ulong Since)? _making;
 
     /// <summary>The players' kinds the new-map wizard chose (ADR-259), kept for the next Generate; null = the template's.</summary>
     private IReadOnlyList<bool>? _humans;
 
     /// <summary>
-    /// Binds the templates and the generate callback (it returns null when a map was generated, else the reason). <paramref name="last"/> is the
-    /// previous request, restored in the controls.
+    /// Binds the templates; <paramref name="prepare"/> runs on the main thread and returns the work that makes a request's map, which runs on a
+    /// task and must read only what it was given (it throws <see cref="ArgumentException"/> with the reason for a request it refuses);
+    /// <paramref name="open"/> gets the map made, on the main thread. <paramref name="last"/> is the previous request, restored in the controls.
     /// </summary>
-    public void Bind(IReadOnlyList<GeneratorTemplate> templates, Func<GenerateRequest, string?> generate, GenerateRequest? last = null)
+    public void Bind(
+        IReadOnlyList<GeneratorTemplate> templates, Func<GenerateRequest, Func<EditorMap>> prepare, Action<GenerateRequest, EditorMap> open,
+        GenerateRequest? last = null)
     {
         _templates = templates;
-        _generate = generate;
+        (_prepare, _open) = (prepare, open);
         AddChild(new Label { Text = "Generate a new map from a template. It replaces the open map (save it first).", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.GenerateTextWidth) });
         foreach (var template in templates)
         {
@@ -81,9 +100,12 @@ public partial class GeneratePanel : VBoxContainer
         Row("Monsters", _monsters);
         AddChild(new Label { Text = "Towns (a start zone is painted in its town's terrain):" });
         AddChild(_towns);
-        var button = new Button { Text = "Generate" }.WithIcon(UiIcon.Generate, keepText: true);
-        button.Pressed += Generate;
-        AddChild(button);
+        _button.Pressed += Generate;
+        _cancel.Pressed += Cancel;
+        var buttons = new HBoxContainer();
+        buttons.AddChild(_button);
+        buttons.AddChild(_cancel);
+        AddChild(buttons);
         AddChild(_message);
 
         if (templates.Count > 0)
@@ -207,7 +229,86 @@ public partial class GeneratePanel : VBoxContainer
             .Where(c => c.Selected > 0)
             .ToDictionary(c => c.slot, c => BuiltInMapObjects.PlayableTowns[c.Selected - 1].Value);
         var maxHeroes = (int)_maxHeroes.Value == template.MaxHeroes ? (int?)null : (int)_maxHeroes.Value;
-        _message.Text = _generate(new GenerateRequest(
-            _template.Selected, _size.GetSelectedId(), seed, (int)_players.Value, towns, maxHeroes, _humans, (MapMonsterStrength)_monsters.GetSelectedId())) ?? "";
+        var request = new GenerateRequest(
+            _template.Selected, _size.GetSelectedId(), seed, (int)_players.Value, towns, maxHeroes, _humans, (MapMonsterStrength)_monsters.GetSelectedId());
+        if (!_job.Start(_prepare(request)))
+        {
+            return; // one map at a time: the button is off while one is made
+        }
+
+        _making = (request, Time.GetTicksMsec());
+        ShowMaking();
+    }
+
+    public override void _Ready() => SetProcess(false);
+
+    /// <summary>The panel leaves with its map: a map being made is given up.</summary>
+    public override void _ExitTree()
+    {
+        _job.Cancel();
+        _making = null;
+    }
+
+    /// <summary>While a map is made: its seconds so far, and the map once it has come.</summary>
+    public override void _Process(double delta)
+    {
+        if (_making is not var (request, since) || !_job.Running)
+        {
+            _making = null;
+            ShowMaking();
+            return;
+        }
+
+        if (!_job.TryTake(out var outcome))
+        {
+            _message.Text = Texts.Line("generate.working", ("seconds", (Time.GetTicksMsec() - since) / 1000));
+            return;
+        }
+
+        _making = null;
+        ShowMaking();
+        _message.Text = outcome.Failure switch
+        {
+            null => "",
+            ArgumentException refused => refused.Message,
+            var failure => Failed(failure),
+        };
+        if (outcome.Failure is null)
+        {
+            _open(request, outcome.Result!);
+        }
+    }
+
+    /// <summary>A failure that is not a refused request: logged as the error it is, and said.</summary>
+    private static string Failed(Exception failure)
+    {
+        GD.PushError($"Generating the map failed: {failure}");
+        return Texts.Line("generate.failed", ("reason", failure.Message));
+    }
+
+    private void Cancel()
+    {
+        if (_making is null)
+        {
+            return;
+        }
+
+        _job.Cancel();
+        _making = null;
+        ShowMaking();
+        _message.Text = Texts.Line("generate.cancelled");
+    }
+
+    /// <summary>Generate off and Cancel shown while a map is made; the frames read the inbox only then.</summary>
+    private void ShowMaking()
+    {
+        var making = _making is not null;
+        _button.Disabled = making;
+        _cancel.Visible = making;
+        SetProcess(making);
+        if (making)
+        {
+            _message.Text = Texts.Line("generate.working", ("seconds", 0));
+        }
     }
 }

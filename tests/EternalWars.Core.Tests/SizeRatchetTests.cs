@@ -20,10 +20,8 @@ public class SizeRatchetTests
     {
         ["Godot/EternalWars.Godot.Shared/Map/PlaceholderLooks.cs"] = 1610,
         ["Godot/EternalWars.Godot.UI/Hud/TownScreen/TownScreenPanel.cs"] = 1380,
-        ["Core/EternalWars.Core.Domain/Battles/BattleGrid.cs"] = 1080,
-        ["Core/EternalWars.Core.Generation/TreasurePlacer.cs"] = 1050,
+        ["Core/EternalWars.Core.Generation/TreasurePlacer.cs"] = 850,
         ["Core/EternalWars.Core.Network/StateCodec.cs"] = 1010,
-        ["Core/EternalWars.Core.Domain/Battles/BattleAi.cs"] = 970,
         ["Core/EternalWars.Core.Generation/ZoneLayouter.cs"] = 950,
         ["Godot/EternalWars.Godot.UI/Battle/BattleHud.cs"] = 850,
         ["Core/EternalWars.Core.Generation/TemplateEditorSession.cs"] = 850,

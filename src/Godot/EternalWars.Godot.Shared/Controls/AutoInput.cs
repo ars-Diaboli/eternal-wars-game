@@ -18,7 +18,10 @@ namespace EternalWars.Godot.Shared.Controls;
 /// <c>rclick:@Head: —#2</c> (the second button labelled so, enabled or not, in tree order), <c>drag:@Rusted Blade&gt;@Head: —#2</c> or
 /// <c>drag:@Axe&gt;1048,456</c> (a button onto a point); a label is the one <c>dump</c> prints, line breaks as " | ", or a tab's title
 /// (<c>click:@Settings</c>). <c>choose:Slow</c> picks an item of the open drop-down list by its text. <c>expect:some words</c> is a check: an error (so a failed
-/// scenario) unless a visible label, text field or button holds those words at that frame. Points are the UI's, whatever its
+/// scenario) unless a visible label, text field or button holds those words at that frame. <c>wait:some words</c> holds the script from that
+/// frame on while a visible label, text field or button holds those words (work off the main thread, such as a random map being made, ADR-540):
+/// its frames do not count, so the entries after it keep their places after the work, however long it takes (an error after
+/// <see cref="MaxWait"/> frames). Points are the UI's, whatever its
 /// scale. Events go through Godot's normal input pipeline, so they hit the same handlers as a real mouse and keyboard. Does nothing
 /// without the argument.
 /// </summary>
@@ -27,6 +30,12 @@ public partial class AutoInput : Node
     private readonly List<(int Frame, InputEvent Event)> _script = [];
     private readonly List<(int Frame, string Kind, string Argument)> _lookups = [];
     private int _frame;
+
+    /// <summary>The most frames a <c>wait</c> holds the script before it gives up with an error.</summary>
+    private const int MaxWait = 1200;
+
+    /// <summary>The words a <c>wait</c> holds the script for, and the frames it has held so far.</summary>
+    private (string Words, int Held)? _waiting;
 
     public static AutoInput? FromLaunchArguments() =>
         LaunchArguments.AutoInput is { Length: > 0 } script ? new AutoInput(script) : null;
@@ -134,7 +143,7 @@ public partial class AutoInput : Node
                     }
 
                     break;
-                case "press" or "dump" or "choose" or "expect":
+                case "press" or "dump" or "choose" or "expect" or "wait":
                     _lookups.Add((frame, parts[1], parts.Length > 2 ? parts[2] : ""));
                     break;
                 default:
@@ -146,7 +155,11 @@ public partial class AutoInput : Node
 
     public override void _Process(double delta)
     {
-        _frame++;
+        if (!NextFrame())
+        {
+            return;
+        }
+
         foreach (var (_, kind, argument) in _lookups.Where(l => l.Frame == _frame && l.Kind is "click" or "rclick" or "dclick" or "drag" or "rdrag").ToList())
         {
             Aim(kind, argument);
@@ -457,6 +470,57 @@ public partial class AutoInput : Node
 
     /// <summary>A text as the engine shows it: a key (ADR-496) as its line in the language shown, any other text as it is.</summary>
     private static string Translated(string text) => text.Length == 0 ? text : TranslationServer.Translate(text).ToString();
+
+    /// <summary>A run that ends while a <c>wait</c> holds the script never ran the entries after it: an error, so the scenario fails.</summary>
+    public override void _ExitTree()
+    {
+        if (_waiting is var (words, held))
+        {
+            GD.PushError($"autoinput: the run ended while waiting {held} frames for '{words}' to go at frame {_frame}");
+        }
+    }
+
+    /// <summary>Counts this frame, unless a <c>wait</c> holds the script; a <c>wait</c> of the frame counted holds it from the next one.</summary>
+    private bool NextFrame()
+    {
+        if (Waits())
+        {
+            return false;
+        }
+
+        _frame++;
+        foreach (var (_, _, argument) in _lookups.Where(l => l.Frame == _frame && l.Kind == "wait").ToList())
+        {
+            _waiting = (argument, 0);
+        }
+
+        return true;
+    }
+
+    /// <summary>A <c>wait</c> holds the script this frame: its words are still shown, and it has not held too long.</summary>
+    private bool Waits()
+    {
+        if (_waiting is not var (words, held))
+        {
+            return false;
+        }
+
+        if (!VisibleTexts(GetTree().Root).Any(t => t.Contains(words, StringComparison.Ordinal)))
+        {
+            _waiting = null;
+            return false;
+        }
+
+        if (held >= MaxWait)
+        {
+            GD.PushError($"autoinput: '{words}' was still shown after {MaxWait} frames of waiting at frame {_frame}");
+            _waiting = null;
+            return false;
+        }
+
+        _waiting = (words, held + 1);
+        return true;
+    }
 
     /// <summary>What the visible labels, text fields and buttons under <paramref name="node"/> read, for <c>expect</c>.</summary>
     private static IEnumerable<string> VisibleTexts(Node node)

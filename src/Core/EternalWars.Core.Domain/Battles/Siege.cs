@@ -101,8 +101,19 @@ public sealed class SiegeState
     public bool Blocks(CellPosition cell, BattleSide side) =>
         _structures.Any(s => s.IsStanding && s.OnField && (s.Kind == SiegeStructureKind.Wall || side == BattleSide.Attacker) && s.Rect.Contains(cell));
 
-    /// <summary>Whether the footprint touches the moat.</summary>
-    public bool InMoat(CellRect rect) => Moat.Any(m => m.Intersects(rect));
+    /// <summary>Whether the footprint touches the moat (asked on every step of an attacker's search, so a plain walk, ADR-539).</summary>
+    public bool InMoat(CellRect rect)
+    {
+        for (var i = 0; i < Moat.Count; i++)
+        {
+            if (Moat[i].Intersects(rect))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// Where the offensive machine fires by itself (ADR-106): the wall sections, the gate once all four sections are down, then the keep and the

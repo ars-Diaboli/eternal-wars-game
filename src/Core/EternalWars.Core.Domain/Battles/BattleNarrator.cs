@@ -212,7 +212,7 @@ public sealed class BattleNarrator(Func<GameState> state)
 
     private static string NameOf(GameState state, BattleParticipant participant)
     {
-        if (participant.Hero is { } hero && state.Heroes.Concat(state.GarrisonHeroes).FirstOrDefault(h => h.Id == hero) is { } found)
+        if (participant.Hero is { } hero && state.FindHero(hero) is { } found)
         {
             return found.Name;
         }

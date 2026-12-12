@@ -44,6 +44,8 @@ public static class RoadPlacer
             hubs[zone] = Hub(map, zone, blocked);
         }
 
+        var search = new Search(map, blocked);
+
         foreach (var zone in Enumerable.Range(0, template.Zones.Count))
         {
             if (hubs[zone] is not { } hub)
@@ -54,7 +56,7 @@ public static class RoadPlacer
             var towns = map.Towns.Where(t => t.Zone == zone).ToList();
             foreach (var town in towns.Skip(1))
             {
-                Lay(map, roads.Type, blocked, town.Town.VisitPosition, hub, $"town in zone '{template.Zones[zone].Id}'");
+                Lay(map, roads.Type, search, town.Town.VisitPosition, hub, $"town in zone '{template.Zones[zone].Id}'");
             }
 
             if (towns.Count == 0)
@@ -66,7 +68,7 @@ public static class RoadPlacer
             {
                 foreach (var gate in map.Objects.OfType<TwoWayGate>().Where(g => ZoneOf(map, g.VisitPosition) == zone))
                 {
-                    Lay(map, roads.Type, blocked, gate.VisitPosition, hub, $"gate in zone '{template.Zones[zone].Id}'");
+                    Lay(map, roads.Type, search, gate.VisitPosition, hub, $"gate in zone '{template.Zones[zone].Id}'");
                 }
             }
 
@@ -76,7 +78,7 @@ public static class RoadPlacer
                     .OrderBy(m => Distance(m.VisitPosition, hub)).ThenBy(m => m.Id.Value).FirstOrDefault();
                 if (closest is not null)
                 {
-                    Lay(map, roads.Type, blocked, closest.VisitPosition, hub, $"{resource} mine in zone '{template.Zones[zone].Id}'");
+                    Lay(map, roads.Type, search, closest.VisitPosition, hub, $"{resource} mine in zone '{template.Zones[zone].Id}'");
                 }
             }
         }
@@ -87,7 +89,7 @@ public static class RoadPlacer
             {
                 if (hubs[zone] is { } hub)
                 {
-                    Lay(map, roads.Type, blocked, passage.Anchor, hub, $"passage of connection {passage.Connection + 1}");
+                    Lay(map, roads.Type, search, passage.Anchor, hub, $"passage of connection {passage.Connection + 1}");
                 }
             }
         }
@@ -120,9 +122,9 @@ public static class RoadPlacer
         map.Map.Contains(p) && map.Map.GetTerrain(p) != TerrainPainter.WallTerrain && map.Terrains.IsPassable(map.Map.GetTerrain(p)) && !blocked.Contains(p);
 
     /// <summary>Paints a road along the cheapest way from <paramref name="from"/> to <paramref name="to"/> (both included), or lists a problem.</summary>
-    private static void Lay(GeneratedMap map, RoadType type, HashSet<MapPosition> blocked, MapPosition from, MapPosition to, string what)
+    private static void Lay(GeneratedMap map, RoadType type, Search search, MapPosition from, MapPosition to, string what)
     {
-        if (Way(map, blocked, from, to) is not { } way)
+        if (Way(search, from, to) is not { } way)
         {
             map.Problem($"No road could reach the {what} at {from}.");
             return;
@@ -134,56 +136,154 @@ public static class RoadPlacer
         }
     }
 
-    /// <summary>Dijkstra over walkable ground on one level; diagonals cost more, road tiles less. Ties break by position, so it is deterministic.</summary>
-    private static List<MapPosition>? Way(GeneratedMap map, HashSet<MapPosition> blocked, MapPosition from, MapPosition to)
+    /// <summary>
+    /// Dijkstra over walkable ground on one level; diagonals cost more, road tiles less. Ties break by position (cost, then row, then column),
+    /// so it is deterministic. On flat arrays of the level (<see cref="Search"/>, ADR-537), the tiles waiting in buckets by cost: a step costs
+    /// 4 to 14, so nothing joins the cheapest bucket while it is emptied, and emptied in the order of its tiles' numbers (row, then column) it
+    /// settles the tiles in the order a priority queue on (cost, row, column) would, keeping the same first parent at each cost.
+    /// </summary>
+    private static List<MapPosition>? Way(Search search, MapPosition from, MapPosition to)
     {
-        if (from.Level != to.Level || !Walkable(map, blocked, from) || !Walkable(map, blocked, to))
+        if (from.Level != to.Level || !search.Walkable(from) || !search.Walkable(to))
         {
             return null;
         }
 
-        var cost = new Dictionary<MapPosition, int> { [from] = 0 };
-        var parent = new Dictionary<MapPosition, MapPosition>();
-        var queue = new PriorityQueue<MapPosition, (int Cost, int Y, int X)>();
-        queue.Enqueue(from, (0, from.Y, from.X));
-        while (queue.TryDequeue(out var current, out var priority))
+        var level = search.Begin(from.Level);
+        Counters.Searches++;
+        var (width, height, walkable, buckets) = (search.Width, search.Height, level.Walkable, search.Buckets);
+        var (start, goal) = ((from.Y * width) + from.X, (to.Y * width) + to.X);
+        level.Reach(start, 0, -1);
+        buckets[0].Add(start);
+        for (var (cost, waiting) = (0, 1); waiting > 0; cost++)
         {
-            if (priority.Cost > cost[current])
+            var bucket = buckets[cost % buckets.Length];
+            waiting -= bucket.Count;
+            bucket.Sort();
+            foreach (var current in bucket)
             {
-                continue;
-            }
-
-            if (current == to)
-            {
-                var way = new List<MapPosition> { to };
-                while (parent.TryGetValue(way[^1], out var previous))
-                {
-                    way.Add(previous);
-                }
-
-                return way;
-            }
-
-            foreach (var direction in DirectionExtensions.All)
-            {
-                var next = current.Step(direction);
-                if (!Walkable(map, blocked, next))
+                if (cost > level.CostAt(current))
                 {
                     continue;
                 }
 
-                var diagonal = next.X != current.X && next.Y != current.Y;
-                var step = map.Map.GetRoad(next) != RoadType.None ? OnRoad : diagonal ? Diagonal : Straight;
-                var total = priority.Cost + step;
-                if (!cost.TryGetValue(next, out var known) || total < known)
+                Counters.Settled++;
+                if (current == goal)
                 {
-                    cost[next] = total;
-                    parent[next] = current;
-                    queue.Enqueue(next, (total, next.Y, next.X));
+                    var way = new List<MapPosition> { to };
+                    for (var at = level.ParentAt(current); at >= 0; at = level.ParentAt(at))
+                    {
+                        way.Add(new MapPosition(at % width, at / width, from.Level));
+                    }
+
+                    return way;
+                }
+
+                var (x, y) = (current % width, current / width);
+                foreach (var (dx, dy) in Neighbours.Eight)
+                {
+                    var (nx, ny) = (x + dx, y + dy);
+                    var next = (ny * width) + nx;
+                    if ((uint)nx >= (uint)width || (uint)ny >= (uint)height || !walkable[next])
+                    {
+                        continue;
+                    }
+
+                    var step = search.Road(nx, ny, from.Level) ? OnRoad : dx != 0 && dy != 0 ? Diagonal : Straight;
+                    var total = cost + step;
+                    if (!level.Seen(next) || total < level.CostAt(next))
+                    {
+                        level.Reach(next, total, current);
+                        buckets[total % buckets.Length].Add(next);
+                        waiting++;
+                    }
                 }
             }
+
+            bucket.Clear();
         }
 
         return null;
+    }
+
+    /// <summary>The road searches run and the tiles they settled on this thread (diagnostics and tests; the roads never read them).</summary>
+    internal static class Counters
+    {
+        [ThreadStatic]
+        private static long _searches;
+
+        [ThreadStatic]
+        private static long _settled;
+
+        public static long Searches { get => _searches; set => _searches = value; }
+
+        public static long Settled { get => _settled; set => _settled = value; }
+    }
+
+    /// <summary>
+    /// The roads' search state for one map: per level which tiles a road may cross (worked out when first searched, the objects and terrain not
+    /// changing while roads are laid), each tile's best cost and parent, valid where its stamp is the current search's; and the buckets, reused.
+    /// </summary>
+    private sealed class Search(GeneratedMap map, HashSet<MapPosition> blocked)
+    {
+        private readonly Level?[] _levels = new Level?[map.Map.Levels];
+
+        public int Width { get; } = map.Map.Width;
+
+        public int Height { get; } = map.Map.Height;
+
+        /// <summary>The tiles waiting, by cost: one bucket more than the dearest step, so a bucket in use is never one a step reaches.</summary>
+        public List<int>[] Buckets { get; } = [.. Enumerable.Range(0, Diagonal + 1).Select(_ => new List<int>())];
+
+        public bool Walkable(MapPosition p) => RoadPlacer.Walkable(map, blocked, p);
+
+        public bool Road(int x, int y, int level) => map.Map.GetRoad(new MapPosition(x, y, level)) != RoadType.None;
+
+        /// <summary>Starts a search on the level: the buckets emptied, every tile unseen.</summary>
+        public Level Begin(int level)
+        {
+            Array.ForEach(Buckets, b => b.Clear());
+            var state = _levels[level] ??= new Level(this, level);
+            state.Next();
+            return state;
+        }
+
+        public sealed class Level
+        {
+            private readonly int[] _cost;
+            private readonly int[] _parent;
+            private readonly int[] _stamp;
+            private int _current;
+
+            public Level(Search search, int level)
+            {
+                var (width, height) = (search.Width, search.Height);
+                (_cost, _parent, _stamp, Walkable) = (new int[width * height], new int[width * height], new int[width * height], new bool[width * height]);
+                for (var y = 0; y < height; y++)
+                {
+                    for (var x = 0; x < width; x++)
+                    {
+                        Walkable[(y * width) + x] = search.Walkable(new MapPosition(x, y, level));
+                    }
+                }
+            }
+
+            public bool[] Walkable { get; }
+
+            public void Next() => _current++;
+
+            public bool Seen(int tile) => _stamp[tile] == _current;
+
+            public int CostAt(int tile) => _cost[tile];
+
+            public int ParentAt(int tile) => _parent[tile];
+
+            public void Reach(int tile, int cost, int parent)
+            {
+                _stamp[tile] = _current;
+                _cost[tile] = cost;
+                _parent[tile] = parent;
+            }
+        }
     }
 }

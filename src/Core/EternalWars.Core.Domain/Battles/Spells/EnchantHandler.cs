@@ -84,7 +84,7 @@ internal abstract class EnchantHandler : StackByStackHandler
             return 0;
         }
 
-        var enemyCasts = battle.Participant(side.Opponent()).Caster is not null || battle.LivingUnitsOf(side.Opponent()).Any(u => BattleMagic.CreatureSpell(battle, u) is not null);
+        var enemyCasts = battle.Participant(side.Opponent()).Caster is not null || battle.LivingUnitsOf(side.Opponent()).Any(u => BattleMagic.HasCreatureSpell(battle, u));
         var wardsOnly = m == new SpellModifiers(Status: m.Status & SpellStatus.WardMind, ImmuneLevel: m.ImmuneLevel, ShroudLevel: m.ShroudLevel);
         if (wardsOnly && !enemyCasts)
         {

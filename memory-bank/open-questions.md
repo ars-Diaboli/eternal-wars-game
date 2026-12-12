@@ -7,7 +7,7 @@ Every question has a stable id (`RMG-8`, `TOWN-4`, …) so the roadmap and ADRs 
 design area**; its lettered points (a, b, …) are parts of the same decision. **🚧** marks a question that stops a roadmap
 item; the others can wait. Each question ends with a **proposal** the agent will use if the owner agrees.
 
-**Updated 2026-12-12**: MAP-38 (a garrison's flag and sight) answered (ADR-520); CMB-14 and EVT-7 asked by the fourth code review; CONT-8 (the scenery models' weight) asked by its Phase 2.
+**Updated 2026-12-12**: MAP-38 (a garrison's flag and sight) answered (ADR-520); CMB-14 and EVT-7 asked by the fourth code review; CONT-8 (the scenery models' weight) asked by its Phase 2. MAP-39 (a generated map with fairness problems) and AI-1 (the AI's targets under the fog) asked by its Phase 3.
 
 ## 🚧 Blocking now
 
@@ -49,6 +49,33 @@ the Behemoth line; whether a non-dragon line stays Large (Behemoths, Hydras or n
 **Proposal**: no for the dwellings (a closed line is skipped, so a town never holds more than seven lines) and yes for the Capitol (a
 map's author may give a second one); the editor's validator warns about a Build that will be skipped.
 
+answer - use proposal;
+
+<a id="map-39"></a>
+**MAP-39 A generated map with fairness problems.** The generator throws an attempt away for any problem and tries the next sub-seed
+(up to 15). Over 190 runs of eight templates and sizes almost every thrown attempt failed on fairness alone (treasure within reach
+146 lines, mines 126, the guard way 62), which is the last stage, so the whole attempt is paid for
+([plan](../docs/papers/code-health-plan-2026-12-11.md#open-after-phase-3), ADR-537). Keeping such an attempt would halve the attempts
+(about 380 to 190) and change the map about a quarter of the seeds yield (8 of 30 for Eight kingdoms at 256), so it needs a
+generator version. May a map with fairness problems be kept?
+
+**Proposal**: no for tournament games and the shipped templates' default (fair starts are the point of the check, and generation is
+at 2.4–3.6 s for the largest map since ADR-537); a template may mark itself as "fairness advisory", which the new-game screen shows.
+
+answer : make some fairness rules configurable in templates, so they could be forced or skipped acording to configuration and not by game type; but some of the shipped templates may have those settings enabled/disabled in depending on the target game type;
+also - may generator try to fix some small/easy fairness problems instead of throwing away entire attempt; 
+
+<a id="ai-1"></a>
+**AI-1 The AI's targets under the fog.** The AI plans its routes over what it remembers (ADR-542), but its target lists still read
+the live map (`AiContext.GuardsOf`, the valuer's candidates): it can choose a target it never saw and value a guard it has not
+seen change. Since ADR-542 it plays slower under refog (24 duels: 22 finished against 23, a mean of 59.3 days against 52.0; none of
+four four-player games of 120 days finished, one before). Should its targets come from its memory too?
+
+**Proposal**: yes, as its own change with `sim balance` before and after (a fair AI reads what a player could), and with the
+exploring weight raised if games grow longer still; until then the lists stay live.
+
+answer - use proposals;
+
 <a id="cont-8"></a>
 **CONT-8 The scenery models' weight.** On the 256² map the scenery models are what the frame and a hot-seat switch still wait for:
 about 6 ms of the editor's 13 ms on the GPU (1,710 draw calls, 2.94 M triangles; painting stops at about 40 fps), and 134–201 ms of a
@@ -59,6 +86,7 @@ them arrive after the switch makes them pop in. May the models be made lighter?
 **Proposal**: yes: the large scenery models' textures at half size (1024 → 512, which the map camera's distance does not show) and
 the importer's levels of detail switched on for scenery, checked by shots from the closest zoom; no pop-in.
 
+Answer : introduce LOD/grafics quality setting, repackage glb models to 2 texture resolutions 1024 and 256 and use them according to LOD/graphics setting;
 ## Combat
 
 <a id="cmb-14"></a>
@@ -68,6 +96,8 @@ creature cast; found by the fourth code review). Should they?
 
 **Proposal**: count the casts in `sim battle` first; if near none, weigh a heal like a damage spell (the hit points it gives back
 against the caster's own shot) and keep "only when idle" for the other buffs; then check the win rates with `sim battle`.
+
+Answer - use proposals;
 
 ## Numbers to tune (not questions)
 Placeholders that wait for play-testing (kept as they are, ADR-118): caravan cost (ADR-054); the difficulty's starting resources (ADR-063, ADR-225);

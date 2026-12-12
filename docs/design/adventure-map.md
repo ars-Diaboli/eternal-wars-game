@@ -47,6 +47,18 @@ Cheapest route; visible heroes and object bodies block; routes may only *end* on
 unexplored tiles are never used. Every step carries a day index for day markers. Heroes the player can't see don't affect the plan; movement
 stops when it bumps into one.
 
+A route is planned over the objects **as the player remembers them** (ADR-542): what changed out of sight does not show in it. A monster
+beaten unseen still guards its tiles and a pile taken still ends the route there; a monster or anything else that appeared unseen is not there;
+a garrison flies the flag it was seen with (an own or allied one is a pass); a border guard that left unseen still bars a player without its
+key; a Quest Gate is judged by its quest as it stands. The player's own routes, the cursor and the computer players' routes all plan so; the
+computer's guess of where an enemy hero can go uses the map as it is.
+
+The hero walks the map as it is. Sight runs ahead of it, so most changes are seen before they are met; when what the player remembers changes
+on the way and the rest of the route no longer holds, the hero stops ("The way changed"), and a new route plans with what it now knows. What is
+still met unseen is the rule's: a cell blocked in truth stops the hero before it with its movement kept; a tile guarded in truth starts the
+encounter; an entrance the route walked over (a garrison that changed flags) is visited and the walk stops there. That happens beside a gate's
+exit or past a level's stairs, which need not have been in sight when the route was planned.
+
 ## Map objects
 Objects have a footprint and are entered only through their entrance tile, usually from below.
 
@@ -121,9 +133,15 @@ gates and unused exits. Templates may link zones with portals.
 ## Fog of war
 ADR-017, ADR-031. Two modes, chosen at game creation (`GameOptions.FogMode`):
 1. **Permanent reveal** (HoMM3): once explored, terrain, objects and units stay visible.
-2. **Refog**: terrain and objects stay revealed (out of sight, in their **last known state**, `ObjectMemory`); other
+2. **Refog**: terrain and objects stay revealed (out of sight, in their **last known state**, `ObjectMemory`: the flag, a monster's
+   figure and caption, a town's name, a dwelling's creature as they were seen, ADR-541; a monster beaten out of sight still stands
+   there until its place is seen again, and the player's routes plan with it, ADR-542; a monster's caption names its creature, never its
+   count, which only the editor shows); other
    players' heroes show only on tiles **in sight**: within an observer's radius, dropping out only beyond radius + **refog margin**
-   (default 2; set only by the tools, ADR-225).
+   (default 2; set only by the tools, ADR-225). **What a reveal shows, the player has seen at that moment**: an Observatory, a Magi
+   window's eye, the Ruins, a Cartographer, View Terrain or a map event's reveal explores its area without putting it in sight, and every
+   object with a cell there is remembered as it then is (one gone from there is forgotten), so the map draws it and routes plan with it;
+   what changes there afterwards stays unseen until the place is in sight or shown again.
 
 Observers: heroes radius 5; owned towns radius 10 from the town's centre cell (7 past its walls, ADR-141), an Academy with the Observatory 24 (ADR-143); owned mines, providers and map
 dwellings radius 2 from their entrance. Scouting adds 2 / 4 / 6 to a hero's radius, revealed at once when learned.

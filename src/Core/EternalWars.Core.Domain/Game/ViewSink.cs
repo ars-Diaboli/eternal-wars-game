@@ -189,7 +189,7 @@ public sealed record GameView(
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(decision);
-        return state.Heroes.Concat(state.GarrisonHeroes).FirstOrDefault(h => h.Id == decision.Hero)?.Owner ?? state.CurrentPlayer.Id;
+        return state.FindHero(decision.Hero)?.Owner ?? state.CurrentPlayer.Id;
     }
 }
 

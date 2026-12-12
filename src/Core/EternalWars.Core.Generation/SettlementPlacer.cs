@@ -216,75 +216,129 @@ public static class SettlementPlacer
         List<MapPosition> avoid, int spacing, int radius = int.MaxValue, bool margin = true, Func<MapPosition, bool>? accept = null)
     {
         var (vx, vy) = definition.Footprint.VisitOffset;
-        var candidates = new List<MapPosition>();
-        foreach (var tile in tiles)
+        bool Takes(MapPosition tile)
         {
+            // The tests only filter, so the cheap ones go first (ADR-537): the reach, the spacing, then the cells.
             var entrance = tile.Offset(vx, vy);
-            if (!map.Fits(definition, tile) || (margin && !ConnectionPlacer.Margin(map, definition, tile)))
-            {
-                continue;
-            }
-
-            if (avoid.Any(a => a.Level == entrance.Level && Math.Max(Math.Abs(a.X - entrance.X), Math.Abs(a.Y - entrance.Y)) < spacing))
-            {
-                continue;
-            }
-
-            if (near is { } n && Math.Max(Math.Abs(n.X - entrance.X), Math.Abs(n.Y - entrance.Y)) > radius)
-            {
-                continue;
-            }
-
-            if (accept is not null && !accept(tile))
-            {
-                continue;
-            }
-
-            candidates.Add(tile);
+            return (near is not { } n || Math.Max(Math.Abs(n.X - entrance.X), Math.Abs(n.Y - entrance.Y)) <= radius)
+                && !TooClose(avoid, entrance, spacing)
+                && map.Fits(definition, tile) && (!margin || ConnectionPlacer.Margin(map, definition, tile))
+                && (accept is null || accept(tile));
         }
 
-        if (candidates.Count == 0)
+        var candidates = closest && near is { } target ? Nearest(tiles, target, (vx, vy), Takes) : tiles.Where(Takes).ToList();
+        return candidates.Count == 0 ? null : candidates[random.Next(candidates.Count)];
+    }
+
+    /// <summary>
+    /// The tiles <paramref name="takes"/> takes whose entrances (<paramref name="visit"/> from them) are nearest to <paramref name="target"/>, in
+    /// their order: the places that taking every tile and keeping the nearest would leave, found by testing the tiles nearest first and
+    /// stopping at the first distance with any (ADR-537).
+    /// </summary>
+    private static List<MapPosition> Nearest(List<MapPosition> tiles, MapPosition target, (int X, int Y) visit, Func<MapPosition, bool> takes)
+    {
+        // By distance, then by place in the list: one number each, sorted.
+        var order = new long[tiles.Count];
+        for (var i = 0; i < tiles.Count; i++)
         {
-            return null;
+            order[i] = ((long)Distance(tiles[i].Offset(visit.X, visit.Y), target) * tiles.Count) + i;
         }
 
-        if (closest && near is { } target)
+        Array.Sort(order);
+        var nearest = new List<MapPosition>();
+        for (var k = 0; k < order.Length && nearest.Count == 0;)
         {
-            var best = candidates.Min(c => Distance(c.Offset(vx, vy), target));
-            candidates = candidates.Where(c => Distance(c.Offset(vx, vy), target) == best).ToList();
+            var distance = order[k] / tiles.Count;
+            for (; k < order.Length && order[k] / tiles.Count == distance; k++)
+            {
+                if (tiles[(int)(order[k] % tiles.Count)] is var tile && takes(tile))
+                {
+                    nearest.Add(tile);
+                }
+            }
         }
 
-        return candidates[random.Next(candidates.Count)];
+        return nearest;
     }
 
     private static int Distance(MapPosition a, MapPosition b) => ((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y));
 
-    /// <summary>Every entrance placed in the zone can be walked to from the others (8 ways over free ground; guards are fought, not avoided).</summary>
+    private static bool TooClose(List<MapPosition> avoid, MapPosition entrance, int spacing)
+    {
+        foreach (var a in avoid)
+        {
+            if (a.Level == entrance.Level && Math.Max(Math.Abs(a.X - entrance.X), Math.Abs(a.Y - entrance.Y)) < spacing)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Every entrance placed in the zone can be walked to from the others (8 ways over free ground; guards are fought, not avoided). The walk
+    /// from the zone's first entrance stops once it has reached every entrance (ADR-537): the tiles past them change no answer.
+    /// </summary>
     private static void CheckReachable(GeneratedMap map, TemplateZone spec, List<MapPosition> tiles)
     {
-        var inZone = tiles.ToHashSet();
-        var entrances = map.Objects.Where(o => inZone.Contains(o.Position) && o.Definition.Footprint.HasVisit).Select(o => o.VisitPosition).ToList();
+        var inZone = new bool[map.TileCount];
+        foreach (var tile in tiles)
+        {
+            inZone[map.TileIndex(tile)] = true;
+        }
+
+        var entrances = map.Objects.Where(o => map.TileIndex(o.Position) is var i and >= 0 && inZone[i] && o.Definition.Footprint.HasVisit).Select(o => o.VisitPosition).ToList();
         if (entrances.Count < 2)
         {
             return;
         }
 
-        var blocked = map.Objects.SelectMany(o => o.OccupiedCells()).Where(c => c.Cell == FootprintCell.Blocked).Select(c => c.Position).ToHashSet();
-        var seen = new HashSet<MapPosition> { entrances[0] };
-        var queue = new Queue<MapPosition>([entrances[0]]);
-        while (queue.TryDequeue(out var p))
+        // Every entrance stands on the map: placed only where it fits (GeneratedMap.Fits).
+        var blocked = new bool[map.TileCount];
+        foreach (var mapObject in map.Objects)
         {
-            foreach (var direction in DirectionExtensions.All)
+            foreach (var (position, cell) in mapObject.OccupiedCells())
             {
-                var next = p.Step(direction);
-                if (map.Map.Contains(next) && map.Map.GetTerrain(next) != TerrainPainter.WallTerrain && !blocked.Contains(next) && seen.Add(next))
+                if (cell == FootprintCell.Blocked && map.TileIndex(position) is var i and >= 0)
                 {
+                    blocked[i] = true;
+                }
+            }
+        }
+
+        var seen = new bool[map.TileCount];
+        var wanted = new bool[map.TileCount];
+        var left = 0;
+        foreach (var entrance in entrances)
+        {
+            left += wanted[map.TileIndex(entrance)] ? 0 : 1;
+            wanted[map.TileIndex(entrance)] = true;
+        }
+
+        var start = map.TileIndex(entrances[0]);
+        seen[start] = true;
+        left--;
+        var queue = new Queue<int>([start]);
+        var (width, height) = (map.Map.Width, map.Map.Height);
+        while (left > 0 && queue.TryDequeue(out var at))
+        {
+            var p = map.TileAt(at);
+            foreach (var (dx, dy) in Neighbours.Eight)
+            {
+                var (x, y) = (p.X + dx, p.Y + dy);
+                var next = at + (dy * width) + dx;
+                if ((uint)x < (uint)width && (uint)y < (uint)height && !seen[next] && !blocked[next]
+                    && map.Map.GetTerrain(new MapPosition(x, y, p.Level)) != TerrainPainter.WallTerrain)
+                {
+                    seen[next] = true;
+                    left -= wanted[next] ? 1 : 0;
                     queue.Enqueue(next);
                 }
             }
         }
 
-        foreach (var entrance in entrances.Where(e => !seen.Contains(e)))
+        foreach (var entrance in entrances.Where(e => !seen[map.TileIndex(e)]))
         {
             map.Problem($"Zone '{spec.Id}': the entrance at {entrance} cannot be reached from the zone's first object.");
         }

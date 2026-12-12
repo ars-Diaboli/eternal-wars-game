@@ -64,5 +64,5 @@ public static class SignPlacer
         }
     }
 
-    private static IEnumerable<MapPosition> Around(MapPosition p) => DirectionExtensions.All.Select(p.Step);
+    private static IEnumerable<MapPosition> Around(MapPosition p) => Neighbours.Of(p);
 }

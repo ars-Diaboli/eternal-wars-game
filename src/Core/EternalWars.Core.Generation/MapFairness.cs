@@ -56,7 +56,10 @@ public static class MapFairness
         var walk = new Walk(map, creatures);
 
         var starts = map.Towns.Where(t => t.Slot is not null).GroupBy(t => t.Slot!.Value).OrderBy(g => g.Key).Select(g => g.First()).ToList();
-        var distances = starts.Select(s => walk.Distances(s.Town.VisitPosition)).ToList();
+        // Each start's walk only reads the map, so they run side by side (ADR-537).
+        var walked = new int[starts.Count][];
+        Parallel.For(0, starts.Count, i => walked[i] = walk.Distances(starts[i].Town.VisitPosition));
+        var distances = walked.ToList();
 
         // Connectivity: start to start, and everything to some start.
         for (var i = 0; i < starts.Count; i++)
@@ -100,7 +103,8 @@ public static class MapFairness
         }
 
         // The measures.
-        var resources = map.Objects.OfType<Mine>().Select(m => m.Resource).Distinct().Order().ToList();
+        var mines = map.Objects.OfType<Mine>().ToList();
+        var resources = mines.Select(m => m.Resource).Distinct().Order().ToList();
         var treasure = new double[starts.Count];
         foreach (var item in map.Objects.Where(o => map.TreasureValues.ContainsKey(o.Id)))
         {
@@ -120,6 +124,17 @@ public static class MapFairness
             }
         }
 
+        // The least guard to a rival, each start's on its own (they only read the map).
+        var guards = new int[starts.Count];
+        Parallel.For(0, starts.Count, i =>
+        {
+            var zone = template.Zones[starts[i].Zone];
+            var rivals = template.Tournament
+                ? []
+                : starts.Where((s, j) => j != i && !Allies(template, zone, template.Zones[s.Zone])).Select(s => s.Town.VisitPosition).ToList();
+            guards[i] = rivals.Count == 0 ? 0 : walk.LeastGuard(starts[i].Town.VisitPosition, rivals);
+        });
+
         var measures = new List<StartMeasure>();
         for (var i = 0; i < starts.Count; i++)
         {
@@ -128,15 +143,11 @@ public static class MapFairness
             var mineDistance = 0L;
             foreach (var resource in resources)
             {
-                var nearest = map.Objects.OfType<Mine>().Where(m => m.Resource == resource).Select(m => walk.At(distances[i], m.VisitPosition)).Where(d => d != Unreached).DefaultIfEmpty(0).Min();
+                var nearest = mines.Where(m => m.Resource == resource).Select(m => walk.At(distances[i], m.VisitPosition)).Where(d => d != Unreached).DefaultIfEmpty(0).Min();
                 mineDistance += nearest;
             }
 
-            var rivals = template.Tournament
-                ? []
-                : starts.Where((s, j) => j != i && !Allies(template, zone, template.Zones[s.Zone])).Select(s => s.Town.VisitPosition).ToList();
-            var guard = rivals.Count == 0 ? 0 : walk.LeastGuard(starts[i].Town.VisitPosition, rivals);
-            measures.Add(new StartMeasure(slot, zone.Id, (int)(mineDistance / 2), (int)Math.Round(treasure[i]), guard));
+            measures.Add(new StartMeasure(slot, zone.Id, (int)(mineDistance / 2), (int)Math.Round(treasure[i]), guards[i]));
         }
 
         // Teams are compared, not players: allies share what lies between them (a player without a team is a team of one). Teams compare when their
@@ -252,31 +263,47 @@ public static class MapFairness
         public int At(int[] distances, MapPosition position) =>
             _map.Map.Contains(position) ? Math.Min(distances[Index(position) * 2], distances[(Index(position) * 2) + 1]) : Unreached;
 
-        /// <summary>Walking cost (2 a straight step, 3 a diagonal one) from the start to every tile; <see cref="Unreached"/> where it cannot go.</summary>
+        /// <summary>
+        /// Walking cost (2 a straight step, 3 a diagonal one) from the start to every tile; <see cref="Unreached"/> where it cannot go. The costs
+        /// are whole numbers of at most 3 a step, so the nodes wait in four buckets by cost instead of a heap (Dial's search, ADR-537): the
+        /// least cost of every node is the one a heap gives.
+        /// </summary>
         public int[] Distances(MapPosition from)
         {
             // A node is a tile and how it was entered: walked onto (even) or landed on from a gate (odd), which lets the hero walk off a gate.
             var cost = new int[_blocked.Length * 2];
             Array.Fill(cost, Unreached);
-            var open = new PriorityQueue<int, int>();
+            List<int>[] buckets = [[], [], [], []];
             var start = (Index(from) * 2) + 1;
             cost[start] = 0;
-            open.Enqueue(start, 0);
-            while (open.TryDequeue(out var current, out var at))
+            buckets[0].Add(start);
+            Span<(int Next, int Cost)> steps = stackalloc (int, int)[Steps.Length];
+            for (var (at, waiting) = (0, 1); waiting > 0; at++)
             {
-                if (at > cost[current])
+                // A step costs 2 or 3, so nothing joins the bucket being emptied.
+                var bucket = buckets[at & 3];
+                waiting -= bucket.Count;
+                foreach (var current in bucket)
                 {
-                    continue;
-                }
-
-                foreach (var (next, step) in Next(current))
-                {
-                    if (at + step < cost[next])
+                    if (cost[current] != at)
                     {
-                        cost[next] = at + step;
-                        open.Enqueue(next, at + step);
+                        continue;
+                    }
+
+                    var count = Next(current, steps);
+                    for (var i = 0; i < count; i++)
+                    {
+                        var (next, step) = steps[i];
+                        if (at + step < cost[next])
+                        {
+                            cost[next] = at + step;
+                            buckets[(at + step) & 3].Add(next);
+                            waiting++;
+                        }
                     }
                 }
+
+                bucket.Clear();
             }
 
             return cost;
@@ -295,6 +322,7 @@ public static class MapFairness
             var start = (Index(from) * 2) + 1;
             best[start] = (0, 0);
             open.Enqueue(start, (0, 0));
+            Span<(int Next, int Cost)> steps = stackalloc (int, int)[Steps.Length];
             while (open.TryDequeue(out var current, out var at))
             {
                 if (at.CompareTo(best[current]) > 0)
@@ -308,11 +336,11 @@ public static class MapFairness
                 }
 
                 var here = _guarded.GetValueOrDefault(current / 2);
-                foreach (var (next, step) in Next(current))
+                var count = Next(current, steps);
+                for (var i = 0; i < count; i++)
                 {
-                    var entered = _guarded.TryGetValue(next / 2, out var guards)
-                        ? guards.Where(g => here is null || here.All(h => h.Guard != g.Guard)).Sum(g => (long)g.Power)
-                        : 0;
+                    var (next, step) = steps[i];
+                    var entered = _guarded.TryGetValue(next / 2, out var guards) ? Entered(guards, here) : 0;
                     var candidate = (at.Item1 + entered, at.Item2 + step);
                     if (candidate.CompareTo(best[next]) < 0)
                     {
@@ -325,39 +353,57 @@ public static class MapFairness
             return 0; // no way at all: the connectivity check reports it
         }
 
+        /// <summary>The power of the guards of a tile stepped into from a tile guarded by <paramref name="here"/>: those not guarding both.</summary>
+        private static long Entered(List<(int Guard, int Power)> guards, List<(int Guard, int Power)>? here)
+        {
+            var power = 0L;
+            foreach (var (guard, value) in guards)
+            {
+                if (here is null || here.TrueForAll(h => h.Guard != guard))
+                {
+                    power += value;
+                }
+            }
+
+            return power;
+        }
+
         /// <summary>
-        /// The nodes one step on: walked onto a gate, only its exit (landed on); walked onto another entrance that ends a route, none; else the
-        /// passable tiles around.
+        /// The nodes one step on, written to <paramref name="into"/> and counted: walked onto a gate, only its exit (landed on); walked onto
+        /// another entrance that ends a route, none; else the passable tiles around, in the order of <see cref="Steps"/>.
         /// </summary>
-        private IEnumerable<(int Next, int Cost)> Next(int node)
+        private int Next(int node, Span<(int Next, int Cost)> into)
         {
             var (current, landed) = (node / 2, node % 2 == 1);
             if (!landed && _teleports.TryGetValue(current, out var exit))
             {
-                yield return ((exit * 2) + 1, 2);
-                yield break;
+                into[0] = ((exit * 2) + 1, 2);
+                return 1;
             }
 
             if (!landed && _stops[current])
             {
-                yield break;
+                return 0;
             }
 
-            var p = Position(current);
+            var count = 0;
+            var (px, py, level) = (current % _size, current / _size % _size, current / (_size * _size));
             foreach (var (dx, dy, cost) in Steps)
             {
-                var (x, y) = (p.X + dx, p.Y + dy);
+                var (x, y) = (px + dx, py + dy);
                 if (x < 0 || y < 0 || x >= _size || y >= _size)
                 {
                     continue;
                 }
 
-                var next = Index(new MapPosition(x, y, p.Level));
+                var next = (((level * _size) + y) * _size) + x;
                 if (!_blocked[next])
                 {
-                    yield return (next * 2, cost);
+                    into[count++] = (next * 2, cost);
                 }
             }
+
+            return count;
         }
 
         private int Index(MapPosition p) => (((p.Level * _size) + p.Y) * _size) + p.X;

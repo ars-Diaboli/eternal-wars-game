@@ -16,7 +16,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
     : IFogRevealer, IEventHandler<GameStarted>, IEventHandler<HeroMoved>, IEventHandler<HeroTeleported>,
       IEventHandler<ObjectOwnerChanged>, IEventHandler<MapObjectRemoved>, IEventHandler<HeroDefeated>, IEventHandler<HeroDismissed>,
       IEventHandler<HeroHired>, IEventHandler<HeroLeftGarrison>, IEventHandler<MapObjectChanged>, IEventHandler<HeroFreed>, IEventHandler<MapEventHeroGiven>,
-      IEventHandler<HeroLeveledUp>, IEventHandler<MapObjectPlaced>, IEventHandler<TownBuilt>
+      IEventHandler<HeroLeveledUp>, IEventHandler<MapObjectPlaced>, IEventHandler<TownBuilt>, IEventHandler<TownRenamed>
 {
     /// <summary>
     /// Subscribes to every event that changes what a player sees. The session calls it before any other rule subscribes, so the fog is up to date
@@ -39,6 +39,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         bus.Subscribe<MapEventHeroGiven>(this);
         bus.Subscribe<HeroLeveledUp>(this);
         bus.Subscribe<TownBuilt>(this);
+        bus.Subscribe<TownRenamed>(this);
     }
 
     public void Handle(GameStarted @event)
@@ -96,11 +97,23 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
     // An object changed in place (a cleared abandoned mine, a beaten dwelling guard): whoever sees it notices.
     public void Handle(MapObjectChanged @event) => ObjectChanged(@event.Object);
 
+    // A town's name is part of what the map shows of it (ADR-541): whoever sees the town reads the new one; the others keep the one they saw.
+    public void Handle(TownRenamed @event) => ObjectChanged(@event.Town);
+
     // An observatory, a cartographer, View Terrain or a map event shows an area for good (explored, like any revealed terrain; ADR-068, ADR-214).
+    // What it shows the player has seen at that moment: under refog its tiles are explored and not in sight, so the objects on them are noticed
+    // here (ObjectMemory.Shown) and kept as seen once; under PermanentReveal explored is in sight, and the refresh notices them.
     public void RevealArea(PlayerId player, MapPosition center, int radius)
     {
         Reveal(player, center, radius);
-        RefreshMemory(player);
+        var changed = state.Memory.Refresh(state, player);
+        if (state.Options.FogMode == FogMode.ShroudWithRefog)
+        {
+            var shown = state.Memory.Shown(state, player, state.Fog.Area(player, center, radius));
+            changed = shown.Count == 0 ? changed : [.. changed.Union(shown)];
+        }
+
+        Publish(player, changed);
     }
 
     // A freed prisoner looks around from where the prison stood.

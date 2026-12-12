@@ -9,6 +9,23 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The fourth code review's Phase 3, the core's hot paths (ADR-537 … ADR-542, 2026-12-12;
+  [plan](../docs/papers/code-health-plan-2026-12-11.md), "Phase 3: what the measurements showed"): each part profiled first, and
+  again most suspects were small (the road search 8.5 % of an attempt, `Explore` 3 % of a turn, the battle's reach key 0.4 %).
+  The generator makes the 256² ffa-8 map in 2.4–3.6 s with every map as it was (`Neighbours`, bucket searches, fairness beside
+  the relief, two attempts side by side: amends ADR-424). A path search asks a tile's rule once; the battle's reach is a
+  `ReachMap` on arrays; the event bus keeps a handler array an event type and a publish allocates nothing; hero lookups go
+  through `GameState.FindHero`. Allocation tests (G6): `HotPathAllocationTests`, `BattleAllocationTests`,
+  `EventBusAllocationTests`, with the helper `Allocations.Of`. Random maps are made in a `BackgroundJob<T>` (new-game screen,
+  the editor's Generate tab; smoke inputs have `wait:<words>`); the editor validates only in the Problems panel. A player's
+  memory carries an object's look (`ObjectLook`, `MapCaptions`; `KnownObject.Live` for the editor), and with `RouteView.Owner`
+  routes are planned over that memory through a `RouteMap`, the walk meeting the real map step by step
+  (`RouteRules.Holds`, `HeroMovementService`), and a reveal records the objects it shows (`ObjectMemory.Shown`);
+  `FogInvarianceTests` has no skipped case. The memory is in no save and no digest;
+  LAN builds before and after refuse each other (schema hash). The one rule change: the AI plans without seeing through the
+  fog, so `WorkCounts.duel.txt` and `WorkCounts.ffa-4.txt` were pinned again, and under refog it plays slower (duels a mean of
+  59 days against 52). Open: MAP-39 (keep a map with fairness problems?), AI-1 (the AI's targets from its memory), the plan's
+  "Open after Phase 3".
 - The fourth code review's Phase 2, the frame (ADR-529 … ADR-536, 2026-12-12;
   [plan](../docs/papers/code-health-plan-2026-12-11.md), "Phase 2: what the measurements showed"): each part measured first, and
   the plan's suspects were mostly wrong (the frame was the terrain's shader and its shadow pass, not the objects; the editor's

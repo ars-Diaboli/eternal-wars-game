@@ -41,7 +41,7 @@ public sealed record RandomMapResult(GameState State, IReadOnlyList<string> Prob
 /// <summary>
 /// A random map template the player can start (ADR-086): its sizes, the player count range, the start slots, a factory that generates the game
 /// and its hero limit, and whether it makes a tournament (ADR-366). Refused setups (too many humans, a hero picked twice, ...) throw
-/// <see cref="ArgumentException"/>, which the screen shows.
+/// <see cref="ArgumentException"/>, which the screen shows. The factory runs on a task (ADR-540): it may read only what does not change.
 /// </summary>
 public sealed record RandomMapChoice(
     string Name,

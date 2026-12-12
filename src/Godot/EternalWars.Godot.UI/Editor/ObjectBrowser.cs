@@ -15,7 +15,8 @@ namespace EternalWars.Godot.UI.Editor;
 /// entry under the pointer, or the chosen one: its picture, its footprint, its size and a one-line rule. An entry's picture
 /// (ADR-254) is its icon where one exists (a town's crest, a resource, the hero), else its model rendered by
 /// <see cref="ThumbnailRenderer"/> when no other entry is drawn alike, else the lettered placeholder: a picture shared by many entries
-/// (the dwellings, the mines, every monster) would not tell them apart, the letters of their names do.
+/// (the dwellings, the mines, every monster) would not tell them apart, the letters of their names do. The list follows the search once
+/// typing pauses for <see cref="TypingPause"/> (ADR-540): a word typed builds it once, not once a letter.
 /// </summary>
 public partial class ObjectBrowser : VBoxContainer
 {
@@ -34,6 +35,11 @@ public partial class ObjectBrowser : VBoxContainer
 
     /// <summary>How many found entries the list shows: more are found by typing more.</summary>
     private const int MaxFound = 60;
+
+    /// <summary>How long typing in the search must pause before the list follows it, in seconds.</summary>
+    private const double TypingPause = 0.15;
+
+    private readonly global::Godot.Timer _typing = new() { Name = "Typing", OneShot = true, WaitTime = TypingPause };
 
     private readonly LineEdit _search = new() { PlaceholderText = "Search objects…", ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly OptionButton _terrain = new() { TooltipText = "Shows only the scenery made for a terrain", SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -93,7 +99,9 @@ public partial class ObjectBrowser : VBoxContainer
         _recent = settings.Get(Section, RecentKey, System.Array.Empty<string>()).AsStringArray();
 
         AddChild(_search);
-        _search.TextChanged += _ => Rebuild();
+        AddChild(_typing);
+        _search.TextChanged += _ => _typing.Start(); // from the start again at each letter
+        _typing.Timeout += Rebuild;
         _terrain.AddItem("Any terrain");
         _terrain.AddItem("Terrain under the pointer");
         foreach (var terrain in catalog.Entries.SelectMany(e => e.Terrains).Distinct().Order())
@@ -230,6 +238,7 @@ public partial class ObjectBrowser : VBoxContainer
 
     private void Rebuild()
     {
+        _typing.Stop(); // a rebuild for another reason reads the search as it is
         _list.ClearChildren(detach: true);
         _entryButtons.Clear();
         var stamps = _stampNames();

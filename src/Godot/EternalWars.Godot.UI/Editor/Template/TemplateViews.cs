@@ -140,7 +140,7 @@ internal sealed partial class TemplateViews : TabContainer
     public void ShowStale()
     {
         ShowPreviewInfo();
-        _seeds.ShowBatchInfo();
+        _seeds.ShowStale();
     }
 
     /// <summary>Generates the template off the main thread and shows the map in the Preview tab; a newer Generate replaces one still running.</summary>
@@ -224,7 +224,10 @@ internal sealed partial class TemplateViews : TabContainer
         _previewInfo.Text = $"{shown.Template.Name} {shown.Size}×{shown.Size}, seed {shown.Seed}{PreviewedMap.Attempt(shown.Map)}{issues}.{stale}";
     }
 
-    /// <summary>The previewed map in the map editor; one handed over already is generated again (the same seed makes the same map).</summary>
+    /// <summary>
+    /// The previewed map in the map editor; one handed over already is generated again (the same seed makes the same map), off the main
+    /// thread like Generate (ADR-540), with the button off until it is open.
+    /// </summary>
     private void OpenPreview()
     {
         if (_shown is not { } shown)
@@ -232,20 +235,43 @@ internal sealed partial class TemplateViews : TabContainer
             return;
         }
 
-        var map = shown.Map;
-        if (!_handedOver.TryAdd(map, true))
+        if (_handedOver.TryAdd(shown.Map, true))
         {
-            try
-            {
-                map = TemplateBatch.Generate(shown.Template, shown.Size, shown.Seed, _host.Content);
-            }
-            catch (ArgumentException e)
-            {
-                _say(e.Message);
-                return;
-            }
+            _host.Open(shown.Template, shown.Size, shown.Seed, shown.Map);
+            return;
         }
 
-        _host.Open(shown.Template, shown.Size, shown.Seed, map);
+        var content = _host.Content;
+        _open.Disabled = true;
+        _pending++;
+        _inbox.Wake();
+        _say($"Generating {shown.Template.Name} {shown.Size}×{shown.Size}, seed {shown.Seed} again to open it…");
+        Task.Run(() =>
+        {
+            // Nothing may escape the task: the button would stay off for ever.
+            EditorMap? map = null;
+            string? failure = null;
+            try
+            {
+                map = TemplateBatch.Generate(shown.Template, shown.Size, shown.Seed, content);
+            }
+            catch (Exception e)
+            {
+                failure = e is ArgumentException ? e.Message : $"The generator failed: {e.Message}";
+            }
+
+            _inbox.Post(() =>
+            {
+                _pending--;
+                _open.Disabled = _shown is null;
+                if (failure is not null)
+                {
+                    _say(failure);
+                    return;
+                }
+
+                _host.Open(shown.Template, shown.Size, shown.Seed, map!);
+            });
+        });
     }
 }

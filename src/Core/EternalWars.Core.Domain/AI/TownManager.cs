@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.AI;
@@ -491,7 +492,13 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
     /// </summary>
     private void FetchResources(PlayerId player, Town town)
     {
+        // Without a caravan, or with nothing worth fetching anywhere, every fetch would be refused: no search of the caravan's reach for it.
         var worth = 5 * AiContext.Value(CaravanRules.ResourceCaravanCost);
+        if (town.Level(BuiltInBuildings.Caravan) < 1 || !_state.ObjectsOf<ResourceProvider>().Any(p => p.Owner == player && AiContext.Value(p.Stored) >= worth))
+        {
+            return;
+        }
+
         foreach (var provider in CaravanRules.Providers(_state, town).Where(p => AiContext.Value(p.Stored) >= worth).OrderByDescending(p => AiContext.Value(p.Stored)).ThenBy(p => p.Id.Value).ToList())
         {
             if (!_ai.Active(player))

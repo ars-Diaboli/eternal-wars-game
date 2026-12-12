@@ -23,9 +23,6 @@ public sealed class QuestSite(MapObjectId id, MapObjectDefinition definition, Ma
     public int Stage { get; internal set; }
 
     public bool IsBarrier => Kind is MapObjectKind.QuestGuard or MapObjectKind.QuestGate;
-
-    /// <summary>A gate is walked through by those who meet its quest; a guard is never entered.</summary>
-    public override bool EndsRoute => Kind != MapObjectKind.QuestGate;
 }
 
 /// <summary>The rules of the quest objects that routes and steps need (EVT-5).</summary>

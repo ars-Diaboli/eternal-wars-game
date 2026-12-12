@@ -75,7 +75,10 @@ internal sealed class GenerateCommand : SimCommand
         return generation.Problems.Count == 0 && !slow ? 0 : 1;
     }
 
-    /// <summary>A line per stage with its time in each attempt made (milliseconds), the attempts in their order; attempts side by side slow each other.</summary>
+    /// <summary>
+    /// A line per stage with its time in each attempt made (milliseconds), the attempts in their order (attempts side by side slow each other);
+    /// then each attempt's problems under the stage that met them.
+    /// </summary>
     private static List<string> Describe(GenerationProfile profile, ulong seed)
     {
         var attempts = Enumerable.Range(0, MapGenerator.Attempts)
@@ -89,6 +92,20 @@ internal sealed class GenerateCommand : SimCommand
         }
 
         lines.Add($"                {"all",-12}{string.Concat(attempts.Select(a => $"{a.Stages.Sum(s => s.Time.TotalMilliseconds),11:0}"))}");
+        foreach (var (attempt, stages) in attempts)
+        {
+            var gaveUp = stages[^1].Stage == "fairness" ? "" : $"gave up after {stages[^1].Stage}, an earlier attempt having passed";
+            if (stages.Any(s => s.Problems.Count > 0))
+            {
+                lines.Add($"  attempt {attempt}'s problems, by the stage that met them{(gaveUp.Length > 0 ? $" ({gaveUp})" : "")}:");
+                lines.AddRange(stages.SelectMany(s => s.Problems.Select(p => $"    {s.Stage}: {p}")));
+            }
+            else if (gaveUp.Length > 0)
+            {
+                lines.Add($"  attempt {attempt} {gaveUp}");
+            }
+        }
+
         return lines;
     }
 }

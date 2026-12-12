@@ -30,7 +30,7 @@ public static class RiverPlacer
 
             var walls = map.Walls.Where(w => w.Key.A == zone || w.Key.B == zone).SelectMany(w => w.Value).ToHashSet();
             var tiles = map.Layout.Tiles(zone).Select(t => new MapPosition(t.X, t.Y, t.Level)).Where(map.IsFree).ToHashSet();
-            var banks = tiles.Where(t => Around(t).Any(walls.Contains)).OrderBy(t => t.Level).ThenBy(t => t.Y).ThenBy(t => t.X).ToList();
+            var banks = tiles.Where(t => Beside(t, walls)).OrderBy(t => t.Level).ThenBy(t => t.Y).ThenBy(t => t.X).ToList();
             if (banks.Count < 2)
             {
                 continue;
@@ -80,17 +80,17 @@ public static class RiverPlacer
         return null;
     }
 
-    private static IEnumerable<MapPosition> Around(MapPosition position)
+    /// <summary>Whether a tile around <paramref name="position"/> (8 ways) is one of the <paramref name="walls"/>.</summary>
+    private static bool Beside(MapPosition position, HashSet<MapPosition> walls)
     {
-        for (var dy = -1; dy <= 1; dy++)
+        foreach (var (dx, dy) in Neighbours.Eight)
         {
-            for (var dx = -1; dx <= 1; dx++)
+            if (walls.Contains(position.Offset(dx, dy)))
             {
-                if (dx != 0 || dy != 0)
-                {
-                    yield return position.Offset(dx, dy);
-                }
+                return true;
             }
         }
+
+        return false;
     }
 }

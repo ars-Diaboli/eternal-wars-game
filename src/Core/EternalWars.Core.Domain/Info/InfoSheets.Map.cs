@@ -152,7 +152,7 @@ public static partial class InfoSheets
         return new InfoSheet(town.Name, $"Town, {Title(town.TownType.Value)}", lines);
     }
 
-    /// <summary>An object under the fog, as the player last saw it.</summary>
+    /// <summary>An object under the fog, as the player last saw it: titled as it was seen (a town's name, a monster's creature, ADR-541).</summary>
     private static InfoSheet Remembered(GameState state, KnownObject known, bool detailed)
     {
         var lines = new List<string> { "Last seen here; it may have changed since." };
@@ -166,7 +166,7 @@ public static partial class InfoSheets
             lines.Add($"Id {known.Definition.Id}");
         }
 
-        return new InfoSheet(known.Definition.Name, Title(known.Definition.Kind.ToString()), lines);
+        return new InfoSheet(Presentation.MapCaptions.Name(known, state.Creatures), Title(known.Definition.Kind.ToString()), lines);
     }
 
     private static InfoSheet Ground(GameState state, MapPosition cell)

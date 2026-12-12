@@ -68,6 +68,8 @@
 | [483](#adr-483-smooth-diagonal-shores-and-banks-cliff-coasts-the-shoreline-above-the-water-as-a-cliffs-lip-the-generator-rings-some-lakes-with-cliffs-owner-adr-478-2026-12-05) | Smooth diagonal shores and banks; cliff coasts: the shoreline above the water as a cliff's lip; the generator rings some lakes with cliffs (owner, ADR-478, 2026-12-05) | implemented |
 | [527](#adr-527-a-templates-counts-and-values-have-ceilings-and-a-zone-stops-at-its-first-mine-without-room-adr-023-adr-269-2026-12-12) | A template's counts and values have ceilings, and a zone stops at its first mine without room (ADR-023, ADR-269, 2026-12-12) | implemented |
 | [533](#adr-533-the-editors-stroke-costs-what-it-touches-and-the-editor-opens-the-shown-level-first-adr-478-adr-483-adr-521-2026-12-12) | The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12) | implemented |
+| [537](#adr-537-the-generators-hot-paths-searches-on-flat-arrays-fairness-beside-relief-the-first-two-attempts-side-by-side-every-map-as-it-was-adr-424-adr-521-2026-12-12) | The generator's hot paths: searches on flat arrays, fairness beside relief, the first two attempts side by side, every map as it was (ADR-424, ADR-521, 2026-12-12) | implemented; amends ADR-424 |
+| [540](#adr-540-the-editors-and-the-setup-screens-waits-random-maps-made-on-a-task-the-validator-only-in-the-problems-panel-adr-532-adr-533-2026-12-12) | The editor's and the setup screens' waits: random maps made on a task, the validator only in the Problems panel (ADR-532, ADR-533, 2026-12-12) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1424,7 +1426,7 @@ no generator version change (normal gives the maps of version 19).
 
 ### ADR-424: Four new templates: Three Crowns, Six Banners, Frostheart and Deep Roots (ADR-417, ADR-422, 2026-11-29)
 **Status**: implemented (2026-11-29; step 7 of the [map density plan](../../docs/papers/map-density-plan.md)). Random map generator version
-**20** (with ADR-422's maps); twelve shipped templates.
+**20** (with ADR-422's maps); twelve shipped templates. Amended by ADR-537 for how the attempts run side by side.
 
 - **Three Crowns**, **Six Banners**, **Frostheart** and **Deep Roots** in `src/Core/data/templates`, as the plan lays them out (zones,
   sizes, players, teams, towns, mines, monsters, connections; [random-maps.md](../../docs/design/random-maps.md)). The new-game screen and
@@ -1673,3 +1675,59 @@ Painting at 60 fps is not reached (39–42 fps).
   about 1,000 empty strip nodes.
 - **Docs**: [architecture.md](../../docs/technical/architecture.md), [development.md](../../docs/technical/development.md)
   (Editor timing).
+
+### ADR-537: The generator's hot paths: searches on flat arrays, fairness beside relief, the first two attempts side by side, every map as it was (ADR-424, ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 3 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+Amends ADR-424: the seed is no longer tried alone first.
+
+- **Why**: `sim generate ffa-8 --size 256` took 5 s (seed 2) and 9 s (seed 1, which keeps its second attempt) against a 5 s
+  target, and one attempt allocated 1.09 GB. The plan named the road search first; the profile put it at 8.5 %. The costs were
+  spread: treasure 16 % (a delegate bound to a struct method in every neighbour walk, boxing), fairness 15 % (an iterator and a
+  priority queue a start), settlements 13 % (the whole level flooded through a hash set for every zone, dear tests first),
+  obstacles 13 %, free paths 12 % (every earlier waypoint scanned). Retries come from fairness problems (treasure, mines, the
+  guard way), and fairness is the last stage: over 190 runs of eight templates and sizes no earlier stage knew an attempt doomed.
+- **Decision**: the generator's searches run on flat arrays. Roads settle tiles from buckets by cost, each sorted by tile index,
+  which is the heap's order (cost, row, column), so ties fall as they did. Fairness distances use Dial's buckets; its walks from
+  each start run in parallel into indexed arrays, and fairness runs beside the relief (the relief writes ground heights, fairness
+  reads terrain and objects). Neighbour walks use `Neighbours.Eight` in direction order. Placement tests run the cheap checks
+  first and the nearest places first; reachability uses masks and stops when every entrance is reached. Base creatures are kept a
+  catalog. `GenerateBest` runs a first wave of two attempts (the seed and its first sub-seed), then waves doubling up to four
+  (half the processors, at least one), examined in order; a later attempt gives up at its next stage once an earlier one has
+  passed. The kept map is the one trying the attempts one after another keeps: every generated map is byte for byte as it was.
+- **Not taken**: retry by severity, accepting a map with fairness problems (attempts over the 190 runs would fall from about 380
+  to about 190, but about a quarter of the seeds would yield another map, 8 of 30 for ffa-8 at 256: the owner's to decide, a
+  generator version if taken); stopping an attempt at the stage that dooms it (none does before the last); A* for roads (another
+  tie order, other maps); `ReliefShaper.FromTerrain` (5–8 %, the rules' side).
+- **Checked**: 190 generated maps (ffa-8 256 and 144, duel 96 and 72, deep-roots 160 and 128, three-crowns 96, six-banners 128)
+  hash the same before and after, each keeping the same attempt; `GeneratorPinTests` untouched; `GeneratorHotPathTests` (the
+  nearest-first search picks what testing every place would, the road search's work pinned at 16 searches and 12,149 tiles on
+  duel 72, the best of several attempts equal to one after another over ten seeds, the profile's problems under their stage).
+  ffa-8 at 256 on a quiet machine: seed 2 4.9–5.4 to 2.6–3.6 s, seed 1 8.4–9.4 to 2.5–3.3 s; one attempt's allocations 1.09 to
+  0.40 GB. CI's `--max-seconds` 60 to 20.
+
+### ADR-540: The editor's and the setup screens' waits: random maps made on a task, the validator only in the Problems panel (ADR-532, ADR-533, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 3 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+
+- **Why**: measured, the main thread froze while a random map was made (1.4 s for a game's Duel, 7 s for the editor's Two against
+  two at 128, more on larger maps); the whole validator ran after every save (141 ms) and on every refresh of the Events tab
+  (125–188 ms); erasing looked each object up by a scan over every object (a 100×100 erase of 1,732 objects: 386 ms); the object
+  browser was rebuilt on every key (12–63 ms). The template graph's change a mouse move measured about 2.6 ms and is left.
+- **Decision**: a random map on the New game screen and in the editor's Generate tab is made in a `BackgroundJob<T>` (core, after
+  `AutosaveWriter`, ADR-532): one job at a time, the result waiting in an inbox the node reads on its own thread, a numbered
+  request so a result that arrives late or after Cancel is dropped, a failure returned as the exception it was. The request, the
+  template and the content are captured on the main thread (`GameContent.All` fills itself on first read), so the task touches
+  nothing shared and calls the generator through its public entry; opening the map is the main thread's. While a map is made the
+  screen says so with the seconds waited, whatever would start a second map is greyed, and Cancel, a changed setting or leaving
+  the screen gives the result up. The editor runs the whole validator only in the Problems panel; the save's message and the
+  Events tab read that panel's last check, and say so while a check is still running ("Checking the map…", the findings marked
+  as the last check's; a save's message that the map is still being checked). Editor lookups by object id go through `Scenario.FindObject`. The object browser
+  rebuilds after a 0.15 s pause in typing. The seeds tab redraws its stale line only when staleness flips. The smoke scripts'
+  inputs have `wait:<words>` (later inputs held while the text shows), and a run that ends still waiting is an error.
+- **Not taken**: a progress bar and cancelling the generator itself (it reports no progress cheaply and takes no cancellation: a
+  run given up finishes unseen on the pool); saving off the main thread (the write is 375 ms); lighter kept maps in the template
+  seeds tab (about 4 MB a map, up to 1 GB at 200: `ZonePicture` keeps the whole `GameState`, the generator's side); one
+  `TemplateChanged` a drag (it would risk the one undo step a drag rule for 2.6 ms).
+- **Checked**: `BackgroundJobTests` (7, among them a map made on a task, two at once, with the digest of the map made in place);
+  the generator pins, the work counts and digests unchanged; smoke `game-random-map-wait` and `editor-generate-wait` added, eight
+  generating scenarios waiting for their map, all 61 editor scenarios and seven game ones passing; erase 100×100 386 to 121–137 ms,
+  2,000 id lookups 509–714 ms to 0.3 ms.

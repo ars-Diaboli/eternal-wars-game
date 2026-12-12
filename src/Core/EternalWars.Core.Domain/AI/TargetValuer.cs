@@ -73,7 +73,16 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
             : 0)));
 
     /// <summary>The army power of the guards a hero entering <paramref name="position"/> must beat (<see cref="Guards"/>).</summary>
-    public long GuardPower(MapPosition position, bool pickup = false) => Guards(position, pickup).Sum(_ai.Power);
+    public long GuardPower(MapPosition position, bool pickup = false)
+    {
+        long power = 0;
+        foreach (var guard in Guards(position, pickup))
+        {
+            power = checked(power + _ai.Power(guard));
+        }
+
+        return power;
+    }
 
     /// <summary>
     /// The guards a hero entering <paramref name="position"/> must beat, as the hero's player sees them (<see cref="AiContext.GuardsToBeat"/>);
@@ -93,56 +102,6 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
 
     /// <summary>An artifact to pick up, in gold: <see cref="AiWeights.ArtifactValue"/> and its score for the hero.</summary>
     public double ArtifactWorth(Hero hero, ArtifactDefinition artifact) => _weights.ArtifactValue + (_weights.ArtifactScoreValue * FindScore(hero, artifact));
-
-    /// <summary>
-    /// What going to an own town is worth to the hero (0: nothing to do there): defending it when an enemy can reach it, the garrison alone cannot
-    /// hold it, nobody of ours is in it and the hero can; else picking up the troops waiting there when they are worth the trip.
-    /// </summary>
-    public double TownNeed(Hero hero, Town own)
-    {
-        var power = _ai.ArmyPower(hero.Army);
-        var danger = _threats.Danger(hero.Owner, own.VisitPosition);
-        if (danger > 0 && !_threats.Holds(_ai.ArmyPower(own.Garrison), danger) && TownRules.VisitingHero(_state, own) is null
-            && _threats.Holds(power + _ai.ArmyPower(own.Garrison), danger))
-        {
-            return _weights.DefendTownValue + (own.Dwellings.Count * _weights.TownDwellingValue);
-        }
-
-        // The guard it would leave there is not waiting for it (ADR-475).
-        var waiting = _ai.ArmyPower(own.Garrison) - _threats.GuardKept(hero, own.Garrison).Power + Buyable(hero.Owner, own);
-        return waiting * 100 > power * _weights.TroopsTripPercent ? _weights.TroopsTripShare * Math.Min(waiting, Math.Max(power, _weights.TroopsTripFloor)) : 0;
-    }
-
-    /// <summary>
-    /// The army power of the creatures waiting in the town's dwellings that the town would buy for a hero now: only as far as the gold buys them,
-    /// or they would call the hero home every day (ADR-114), spent once over the lines, the highest tier first as the town buys, and not the gold
-    /// the town keeps back for what it saves for (ADR-475).
-    /// </summary>
-    private long Buyable(PlayerId owner, Town town)
-    {
-        var budget = _state.GetPlayer(owner).Resources - new ResourceSet(Gold: _ai.TownReserves.GetValueOrDefault(town.Id));
-        long power = 0;
-        foreach (var (id, available) in town.Available.Where(a => a.Value > 0).OrderByDescending(a => _state.Creatures.Get(a.Key).Tier).ThenBy(a => a.Key.Value))
-        {
-            var line = _state.Creatures.Get(id);
-            var cost = TownRules.CreatureCost(_state, town, line);
-            var count = TownRules.MaxAffordable(budget, cost, available);
-            budget -= cost * count;
-            power += (long)count * line.FightValue;
-        }
-
-        return power;
-    }
-
-    /// <summary>The own town a town gate should take the hero to: the one it needs most whose entrance is free; null when none is worth it.</summary>
-    public (Town Town, double Need)? GateTown(Hero hero) =>
-        _state.ObjectsOf<Town>()
-            .Where(t => t.Owner == hero.Owner && t.VisitPosition != hero.Position && _state.HeroAt(t.VisitPosition) is null)
-            .Select(t => (Town: t, Need: TownNeed(hero, t)))
-            .Where(t => t.Need > 0)
-            .OrderByDescending(t => t.Need).ThenBy(t => t.Town.Id.Value)
-            .Select(t => ((Town, double)?)t)
-            .FirstOrDefault();
 
     /// <summary>The stacks a hill fort would upgrade for the hero, strongest first, while the spare resources last (ADR-068).</summary>
     public List<(int Slot, CreatureStack Stack, ResourceSet Cost, long Gain)> HillFortUpgrades(Hero hero)
@@ -495,8 +454,8 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
     /// <summary>The neutral guards of a tile as one army, or null.</summary>
     public Army? GuardArmy(MapPosition position, bool pickup = false)
     {
-        var stacks = Guards(position, pickup).Take(Army.SlotCount).ToArray();
-        return stacks.Length == 0 ? null : Army.Of(stacks);
+        var stacks = Guards(position, pickup);
+        return stacks.Length == 0 ? null : Army.Of(stacks.Length <= Army.SlotCount ? stacks : stacks[..Army.SlotCount]);
     }
 
     /// <summary>
@@ -627,6 +586,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         var started = WorkClock.Now();
         var map = _state.Map;
         var owner = hero.Owner;
+        var known = RouteMap.Of(_state, owner, RouteView.Owner);
         var power = _ai.ArmyPower(hero.Army);
         var (seen, queue, frontier) = (_exploreSeen, _exploreQueue, _exploreFrontier);
         seen.Clear();
@@ -653,7 +613,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                 {
                     // A gate or portal: an unexplored exit is a place to explore (walking in takes the hero there), an explored one goes on
                     // when the route may land and walk on there.
-                    if (_state.TeleportDestination(entrance) is not { } exit)
+                    if (RouteRules.Destination(_state, entrance) is not { } exit)
                     {
                         continue;
                     }
@@ -669,8 +629,8 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                             }
                         }
                     }
-                    else if (RouteRules.TeleportExit(_state, hero, entrance, RouteView.Owner) is not null
-                        && RouteRules.After(_state, hero, exit, teleported: true).Onward == Onward.Walk && seen.Add(exit))
+                    else if (RouteRules.TeleportExit(known, hero, entrance) is not null
+                        && RouteRules.After(known, hero, exit, teleported: true).Onward == Onward.Walk && seen.Add(exit))
                     {
                         queue.Enqueue(exit);
                     }
@@ -718,7 +678,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         // Exploring walks only where a route walks on (RouteRules, as the hero's owner knows the map): never into a hero it knows of, an
         // object's entrance or guarded ground (those are targets with a fight check); a border post it has the key for, an own or allied
         // garrison, a Quest Gate whose quest the hero meets and what is harmless to walk over are passes (ADR-070, ADR-071, EVT-6).
-        bool Open(MapPosition position) => RouteRules.WalksOver(_state, hero, position, RouteView.Owner);
+        bool Open(MapPosition position) => RouteRules.WalksOver(known, hero, position);
 
         bool NextToUnknown(MapPosition position)
         {
@@ -734,8 +694,8 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         }
 
         // A gate's entrance the hero may step onto, unguarded.
-        MapObject? Teleport(MapPosition position) =>
-            RouteRules.Passable(_state, hero, position, RouteView.Owner) && RouteRules.After(_state, hero, position, teleported: false) is (Onward.Teleport, { } gate)
+        MapObjectId? Teleport(MapPosition position) =>
+            RouteRules.Passable(known, hero, position) && RouteRules.After(known, hero, position, teleported: false) is (Onward.Teleport, { } gate)
                 ? gate
                 : null;
     }

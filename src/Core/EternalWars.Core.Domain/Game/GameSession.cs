@@ -459,7 +459,7 @@ public sealed class GameSession
 
         if (command is IHeroCommand { Hero: var hero })
         {
-            if (State.Heroes.All(h => h.Id != hero))
+            if (State.MapHero(hero) is null)
             {
                 return $"Unknown hero {hero}.";
             }
@@ -471,7 +471,7 @@ public sealed class GameSession
         }
 
         // The stack's receiver must be on the map too; whether the two may trade is the army's rule.
-        if (command is MoveStackCommand { ToHero: var to } && State.Heroes.All(h => h.Id != to))
+        if (command is MoveStackCommand { ToHero: var to } && State.MapHero(to) is null)
         {
             return $"Unknown hero {to}.";
         }
