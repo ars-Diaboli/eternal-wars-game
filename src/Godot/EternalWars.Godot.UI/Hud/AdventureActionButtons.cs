@@ -59,18 +59,13 @@ internal sealed partial class AdventureActionButtons : GridContainer
         _digButton = buttons[AdventureAction.Dig];
         _marketButton = buttons[AdventureAction.Marketplace];
         Refresh();
-        this.SubscribeWhileInTree<TownBuilt>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
-        {
-            if (e.Kind == MapObjectKind.Town)
-            {
-                Refresh();
-            }
-        });
-        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<SpellBookBought>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroDefeated>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<HeroDismissed>(session.Events, _ => Refresh());
+        new RefreshScheduler(this, Refresh) // once at the end of the frame, however many of these a command published (ADR-546)
+            .On<TownBuilt>(session.Events)
+            .On<ObjectOwnerChanged>(session.Events, e => e.Kind == MapObjectKind.Town)
+            .On<TurnStarted>(session.Events)
+            .On<SpellBookBought>(session.Events)
+            .On<HeroDefeated>(session.Events)
+            .On<HeroDismissed>(session.Events);
 
         // Move follows the route shown on the map.
         world.PathPreview.Shown += OnRouteChanged;

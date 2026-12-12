@@ -69,6 +69,7 @@
 | [532](#adr-532-the-autosave-is-a-snapshot-taken-on-the-games-thread-serialized-and-written-on-a-task-adr-058-adr-521-2026-12-12) | The autosave is a snapshot taken on the game's thread, serialized and written on a task (ADR-058, ADR-521, 2026-12-12) | implemented |
 | [535](#adr-535-scheduled-probes-the-timing-scripts-run-on-a-timer-each-run-kept-and-compared-with-the-last-adr-521-2026-12-12) | Scheduled probes: the timing scripts run on a timer, each run kept and compared with the last (ADR-521, 2026-12-12) | implemented |
 | [536](#adr-536-the-state-digest-is-written-straight-into-its-hash-adr-213-adr-532-2026-12-12) | The state digest is written straight into its hash (ADR-213, ADR-532, 2026-12-12) | implemented |
+| [546](#adr-546-the-ui-tiers-written-rules-as-source-scans-with-allow-lists-that-only-shrink-adr-438-adr-496-adr-521-adr-540-adr-543-adr-544-2026-12-12) | The UI tier's written rules as source scans, with allow-lists that only shrink (ADR-438, ADR-496, ADR-521, ADR-540, ADR-543, ADR-544, 2026-12-12) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1435,3 +1436,43 @@ No handler above 50 ms and a start under 5.5 s are not reached.
   same. `DigestStreamTests` pins that the hash is the SHA-256 of the text in every version for five kinds of state, across the
   buffer's edges and surrogate pairs, and under four cultures; no golden game, work-count pin, format sample or older record changed.
 - **Docs**: [architecture.md](../../docs/technical/architecture.md), Saves.
+
+### ADR-546: The UI tier's written rules as source scans, with allow-lists that only shrink (ADR-438, ADR-496, ADR-521, ADR-540, ADR-543, ADR-544, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 4 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md), its guardrail G8.
+
+- **Why**: the UI tier's rules were held by review, and the one scan there was (`HeroMoved`) covered one event. Phase 4 made the
+  bevel material and the artifact tiles' styles once (ADR-543, ADR-544) and Phase 3 put the whole validator in the Problems
+  panel (ADR-540): without a check a new panel undoes them unseen. Most of the UI's English does not go through the text table,
+  and nothing told new hard-coded text from old.
+- **Decision**: `UiSourceScanTests` (trait Guard) scans the Godot tiers through `SourceTree`, which reads `src/` once a run and
+  gives each file its code with comments and literal text blanked, its literals and its members (methods, constructors, local
+  functions).
+  1. No direct `.Subscribe` on the event bus in `src/Godot` and `src/Apps` outside `SubscribeWhileInTree`.
+  2. No `Refresh…` or `Rebuild…` call in the handler (a lambda, or a method of the same file named as the handler) of a burst
+     event: `HeroMoved`, `UndoHistoryChanged`, `TemplateChanged`, `TurnStarted`, `ResourcesChanged`. Such a handler asks a
+     `RefreshScheduler`. The `HeroMoved` scan of `ArchitectureTests` is this one.
+  3. No `new ShaderMaterial` and no `new StyleBox…` in Godot.UI where it runs again: a constructor, `_Draw`, `_Process`,
+     `_PhysicsProcess`, a method named `Show…`, `Refresh…` or `Rebuild…`. A shared one is static, made on first use.
+  4. No `MapValidator.Validate` and no `ProblemsPanel.Validate` outside the panel's check, the report's export and Test play.
+  5. Literal English a player reads, counted a UI file: a literal with a word in it given to a control's text property, or a
+     phrase (two words) anywhere; not keys, patterns, paths, log lines, exceptions, attributes or node names, and not the
+     developers' own screens (the perf probes, the budget overlay, the style sample, Harness2D).
+
+  Each allow-list is a file with a count and a reason and only shrinks: over the count fails, under it asks for the count to be
+  lowered, a file with nothing left leaves the list. A message names the file, the line, the rule, the decision and what to do
+  instead. Fixed as found: `TurnPanel`, `CalendarLabel` (it refreshed on every command), `AdventureActionButtons` and
+  `GrailView` refresh through a scheduler; the editor's paste ghost follows edits through one; the spell book's buttons share
+  one empty box, and its cells' and plaque's boxes are made once instead of in every `_Draw`.
+- **What a scan cannot see** (stated in `development.md`): a refresh reached through another method, a handler in another file
+  of a partial class, a refresh under another name; a box made by a theme helper called from a repeated method, a target-typed
+  `new()`; a single English word handed to a helper, English made in the core.
+- **Not taken**: Roslyn analyzers (more exact; a project of their own and slower to change than a test); following a handler
+  into the methods it calls (more caught and more often wrong); counting single words handed to helpers (node names, keys and
+  theme names would be caught); `TurnBannerPanel`'s refresh through a scheduler (it carries whether a turn began) and the
+  template graph's (2.6 ms a change, ADR-540): both listed; moving text into the table (Phase 5; the list shrinks as it happens).
+- **Checked**: each scan run first with no allow-list and every hit read: 2 subscriptions (both `SubscribeWhileInTree` itself),
+  8 handlers (5 fixed, 3 listed), 6 styles (4 fixed, 2 listed), 4 validator calls (listed), 1,730 literal texts in 173 files
+  (listed with counts: Godot.UI 153 files and 1,561 texts, the editor app 11 and 109, the game app 8 and 59, Godot.Shared 1).
+  Each scan made to fail by a planted offence, a comment and a log line beside it not counted. Seven smoke scenarios before and
+  after the fixes (the action buttons, the tavern's book, the Grail, hot-seat, the turn timer, the editor's paste and Grail):
+  the editor's frames identical, the game's at noise level. The guard about 2 s longer (98 tests).

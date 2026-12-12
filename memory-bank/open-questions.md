@@ -7,7 +7,7 @@ Every question has a stable id (`RMG-8`, `TOWN-4`, …) so the roadmap and ADRs 
 design area**; its lettered points (a, b, …) are parts of the same decision. **🚧** marks a question that stops a roadmap
 item; the others can wait. Each question ends with a **proposal** the agent will use if the owner agrees.
 
-**Updated 2026-12-12**: EVT-7, CMB-14, AI-1, MAP-39 and CONT-8 answered (ADR-547 … ADR-552); RMG-23 (resource piles at a mine's entrance) asked from the owner's note.
+**Updated 2026-12-12**: EVT-7, CMB-14, AI-1, MAP-39 and CONT-8 answered (ADR-547 … ADR-552); RMG-23 (resource piles at a mine's entrance) asked from the owner's note. TOWN-24 (a town layout kept a faction) asked by the fourth code review's Phase 4.
 
 ## 🚧 Blocking now
 
@@ -25,6 +25,15 @@ Nothing blocking.
 faction-specific buildings does each town get (HoMM3 has 2–4 a town)?
 
 **Proposal**: open; the owner adds them here or in [ideas.md](ideas.md) (owner, 2026-12-11).
+
+<a id="town-24"></a>
+**TOWN-24 A town layout kept a faction.** The game keeps one town layout in memory (ADR-308, for video memory). In a hot-seat
+game whose players hold towns of different factions, the switch to the next player loads and dresses that player's first town's
+layout in the switch's frame: 26–55 ms to load and 30–74 ms to dress on a loaded machine (the fourth code review's Phase 4). May a
+layout be kept for each faction in play?
+
+**Proposal**: yes, up to the factions the game's players hold (eight at most), with the town scene's video-memory budget measured
+again on a game of eight factions; back to one kept layout on the Low graphics level.
 
 ## Game flow and content
 

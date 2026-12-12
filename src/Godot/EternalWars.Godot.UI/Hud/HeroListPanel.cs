@@ -56,7 +56,8 @@ public partial class HeroListPanel : BoxContainer
         _session = session;
         _listed = listed ?? (() => session.State.CurrentPlayer.Id);
         Refresh();
-        _refresh = new RefreshScheduler(this, Refresh).OnHeroDisplay(session.Events);
+        // A list not shown (the hero screen's while it is closed, the map's behind a screen) waits until it shows (ADR-545).
+        _refresh = new RefreshScheduler(this, Refresh).OnlyWhileShown().OnHeroDisplay(session.Events);
     }
 
     /// <summary>

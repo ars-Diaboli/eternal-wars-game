@@ -180,6 +180,12 @@ public partial class ArtifactTile : Button
 
     private static readonly string[] States = ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"];
 
+    /// <summary>The rims' boxes by colour and contrast (<see cref="Rim"/>).</summary>
+    private static readonly Dictionary<(Color Colour, bool HighContrast), StyleBox> Rims = [];
+
+    /// <summary>The drop rings by colour and width, shared by every tile (nothing edits a box once made).</summary>
+    private static readonly Dictionary<(Color Colour, int Width), StyleBoxFlat> Rings = [];
+
     private readonly int _size;
     private readonly ColorRect _wash = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly TextureRect _picture = new()
@@ -192,11 +198,21 @@ public partial class ArtifactTile : Button
     private readonly Label _letters = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly RarityMark _mark = new();
     private readonly Panel _ring = new() { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
-    private readonly StyleBoxFlat _takesRing = new() { BgColor = Colors.Transparent, BorderColor = UiTheme.BorderBright };
-    private readonly StyleBoxFlat _pickedRing = new() { BgColor = Colors.Transparent, BorderColor = Colors.White };
     private readonly Label _takes = new() { Text = "▼", Visible = false };
     private Control? _badge;
     private Color? _nameColour;
+
+    /// <summary>The box every state's override is now, or null while the tile has none (the theme's slot frame).</summary>
+    private StyleBox? _rim;
+
+    /// <summary>The letters' size and colour now.</summary>
+    private (int, Color) _lettersLook;
+
+    /// <summary>The tooltip's lines after the artifact's name and rarity, not yet added (<see cref="AddDetails"/>), or null.</summary>
+    private Func<string>? _details;
+
+    /// <summary>The ring's box now (<see cref="Mark"/>), null before the first mark.</summary>
+    private StyleBoxFlat? _ringShown;
 
     /// <param name="size">The tile's side in pixels.</param>
     public ArtifactTile(int size = DefaultSize)
@@ -218,15 +234,18 @@ public partial class ArtifactTile : Button
 
         AddChild(SlotOverlay.Place(_letters, LayoutPreset.FullRect, 2));
         AddChild(SlotOverlay.Place(_mark, LayoutPreset.BottomLeft, 3));
-        _takesRing.SetBorderWidthAll(2);
-        _pickedRing.SetBorderWidthAll(3);
         AddChild(_ring);
         _ring.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         SetInset(_ring, 1);
         _takes.AddThemeColorOverride("font_color", UiTheme.BorderBright);
         SlotOverlay.Outline(_takes);
         AddChild(SlotOverlay.Place(_takes, LayoutPreset.TopRight, 3));
-        MouseEntered += () => ShowBadge(true);
+        MouseEntered += () =>
+        {
+            AddDetails(); // before the status bar reads the tooltip
+            ShowBadge(true);
+        };
+        FocusEntered += AddDetails;
         MouseExited += () => ShowBadge(false);
         Show(null, null);
     }
@@ -238,10 +257,11 @@ public partial class ArtifactTile : Button
     public ArtifactDefinition? HeldBy { get; private set; }
 
     /// <summary>
-    /// Shows <paramref name="artifact"/> in a place of kind <paramref name="slot"/> (null: a backpack cell); <paramref name="details"/> follow its
-    /// name in the tooltip. An empty place blocked by an assembled relic shows <paramref name="heldBy"/> dimmed.
+    /// Shows <paramref name="artifact"/> in a place of kind <paramref name="slot"/> (null: a backpack cell); the lines <paramref name="details"/>
+    /// gives follow its name in the tooltip, worked out the first time the tooltip is asked for (the pointer or the focus comes to the tile,
+    /// ADR-544). An empty place blocked by an assembled relic shows <paramref name="heldBy"/> dimmed.
     /// </summary>
-    public void Show(ArtifactDefinition? artifact, ArtifactSlot? slot, string details = "", ArtifactDefinition? heldBy = null)
+    public void Show(ArtifactDefinition? artifact, ArtifactSlot? slot, Func<string>? details = null, ArtifactDefinition? heldBy = null)
     {
         Artifact = artifact;
         HeldBy = artifact is null ? heldBy : null;
@@ -258,12 +278,19 @@ public partial class ArtifactTile : Button
         _picture.Modulate = shown is null ? UiTheme.DimmedGlyph : artifact is null ? UiTheme.DimmedMissing : Colors.White;
         _letters.Visible = picture is null;
         _letters.Text = shown is not null ? ArtifactLook.Initials(shown.Name) : slot?.ToString() ?? "";
-        _letters.AddThemeFontSizeOverride("font_size", shown is not null ? Math.Max(12, _size * 2 / 5) : Math.Max(10, _size / 5));
-        _letters.AddThemeColorOverride("font_color", colour is { } tint ? new Color(tint, artifact is null ? 0.45f : 1f) : UiTheme.TextQuiet with { A = 0.6f });
+        var letters = (shown is not null ? Math.Max(12, _size * 2 / 5) : Math.Max(10, _size / 5),
+            colour is { } tint ? new Color(tint, artifact is null ? 0.45f : 1f) : UiTheme.TextQuiet with { A = 0.6f });
+        if (letters != _lettersLook)
+        {
+            _lettersLook = letters; // only a change restyles the letters
+            _letters.AddThemeFontSizeOverride("font_size", letters.Item1);
+            _letters.AddThemeColorOverride("font_color", letters.Item2);
+        }
 
         _nameColour = colour;
         var place = slot?.ToString() ?? "Backpack";
-        TooltipText = artifact is not null ? $"{artifact.Name}\n{ArtifactLook.Name(rarity!.Value)}{(details.Length > 0 ? "\n" + details : "")}"
+        _details = artifact is not null ? details : null;
+        TooltipText = artifact is not null ? $"{artifact.Name}\n{ArtifactLook.Name(rarity!.Value)}"
             : HeldBy is not null ? $"{HeldBy.Name}\n{place}: held by {HeldBy.Name}"
             : $"{place}: empty";
         SetMeta(AutoInput.LabelMeta, artifact?.Name ?? (HeldBy is null ? $"{place}: —" : $"{place}: (held by {HeldBy.Name})"));
@@ -277,7 +304,13 @@ public partial class ArtifactTile : Button
     public void Mark(DropMark mark)
     {
         _ring.Visible = mark is DropMark.Takes or DropMark.Picked;
-        _ring.AddThemeStyleboxOverride("panel", mark == DropMark.Picked ? _pickedRing : _takesRing);
+        var ring = mark == DropMark.Picked ? Ring(Colors.White, 3) : Ring(UiTheme.BorderBright, 2);
+        if (!ReferenceEquals(ring, _ringShown))
+        {
+            _ringShown = ring; // only a change restyles the ring
+            _ring.AddThemeStyleboxOverride("panel", ring);
+        }
+
         _takes.Visible = mark == DropMark.Takes;
         Modulate = mark == DropMark.Dimmed ? UiTheme.Dimmed : Colors.White;
     }
@@ -309,6 +342,13 @@ public partial class ArtifactTile : Button
         _badge.Visible = SlotOverlay.Hovered(this);
         AddChild(_badge);
         Callable.From(() => ShowBadge(false)).CallDeferred(); // again once a tile shown before it joined the tree is in it
+    }
+
+    /// <summary>The tooltip, its details added if they are not yet.</summary>
+    public override string _GetTooltip(Vector2 atPosition)
+    {
+        AddDetails();
+        return TooltipText;
     }
 
     /// <summary>The tooltip with the artifact's name in its rarity's colour (HXS-13), the rest as it is.</summary>
@@ -343,16 +383,71 @@ public partial class ArtifactTile : Button
     /// </summary>
     private void Style(Color? colour)
     {
+        var box = colour is { } rim ? Rim(rim) : null;
+        if (ReferenceEquals(box, _rim))
+        {
+            return; // every override is already this box: setting it again would restyle the tile and its frame for nothing
+        }
+
+        _rim = box;
+        BeginBulkThemeOverride(); // one theme change for the six states
         foreach (var state in States)
         {
-            if (colour is { } rim)
+            if (box is not null)
             {
-                AddThemeStyleboxOverride(state, UiFrames.Themed(BevelKind.Slot, 2, tint: rim, flat: UiTheme.Box(UiTheme.Face, rim, 2, 2)));
+                AddThemeStyleboxOverride(state, box);
             }
             else
             {
                 RemoveThemeStyleboxOverride(state);
             }
+        }
+
+        EndBulkThemeOverride();
+    }
+
+    /// <summary>
+    /// The box of a rim in <paramref name="colour"/>, made once for every tile and state (ADR-544): nothing changes a box once it is given, so
+    /// the tiles share it. The high contrast's flat box is another, kept apart.
+    /// </summary>
+    /// <summary>The ring of a place that takes what is moved (the theme's bright border) or of the picked artifact's own place (white).</summary>
+    private static StyleBoxFlat Ring(Color colour, int width)
+    {
+        if (!Rings.TryGetValue((colour, width), out var ring))
+        {
+            ring = new StyleBoxFlat { BgColor = Colors.Transparent, BorderColor = colour };
+            ring.SetBorderWidthAll(width);
+            Rings[(colour, width)] = ring;
+        }
+
+        return ring;
+    }
+
+    private static StyleBox Rim(Color colour)
+    {
+        var key = (colour, UiTheme.HighContrast);
+        if (!Rims.TryGetValue(key, out var box))
+        {
+            box = UiFrames.Themed(BevelKind.Slot, 2, tint: colour, flat: UiTheme.Box(UiTheme.Face, colour, 2, 2));
+            Rims[key] = box;
+        }
+
+        return box;
+    }
+
+    /// <summary>Adds the details' lines to the tooltip, once a <see cref="Show"/>.</summary>
+    private void AddDetails()
+    {
+        if (_details is not { } details)
+        {
+            return;
+        }
+
+        _details = null;
+        var lines = details();
+        if (lines.Length > 0)
+        {
+            TooltipText += "\n" + lines;
         }
     }
 

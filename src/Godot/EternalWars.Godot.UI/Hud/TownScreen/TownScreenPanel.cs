@@ -15,28 +15,6 @@ using Godot;
 
 namespace EternalWars.Godot.UI.Hud.TownScreen;
 
-/// <summary>The town screen's windows (ADR-294, ADR-296): one per hotkey, then those opened from a building or the bottom bar.</summary>
-public enum TownWindow
-{
-    Hall,
-    Recruitment,
-    Guild,
-    Tavern,
-    Marketplace,
-    Blacksmith,
-    Fort,
-    Caravan,
-
-    /// <summary>One dwelling: its large card and recruit dialog, and the upgrade (a dwelling of the building strip).</summary>
-    Dwelling,
-
-    /// <summary>The governor list (the town's portrait).</summary>
-    Governor,
-
-    /// <summary>The Undead Transformer.</summary>
-    Transformer,
-}
-
 /// <summary>
 /// The town screen (the town screen plan, ADR-246, ADR-294, ADR-296), under the resource bar, whose close button leaves it. The main area:
 /// the town's 3D scene (<see cref="Scene"/>, ADR-297) where its town type has a layout, else the faction's key painting. A click on a
@@ -112,10 +90,8 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private WindowFrame? _window;
     private CreatureId? _dwelling;
     private TownScene3D? _scene;
-    private TownSection _stripPart = null!;
-    private TownSection _growthPart = null!;
-    private TownSection _townButtons = null!;
-    private TownSection _quickRecruitPart = null!;
+    /// <summary>The bar's parts (the header and income, the strip, the buttons, the growth, the quick recruitment row, the armies), each rebuilt alone.</summary>
+    private TownSection[] _parts = [];
 
     /// <summary>The open window as a part (ADR-223): its own events while it is open; null while none is.</summary>
     private TownSection? _windowPart;
@@ -239,39 +215,36 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             }
         };
 
-        // What the screen shows at all (the town and its owner, a decision over it, the turn) and what nearly every part reads (the town's
-        // buildings, the governor's discount): the whole screen. Each part below rebuilds alone on its own events (ADR-223).
+        // What the screen shows at all (the town and its owner, a decision over it, the turn): the whole screen. Each part below rebuilds alone,
+        // once a frame, on its own events and on the town's buildings and governor, which nearly every part reads (ADR-223, ADR-545).
         var events = session.Events;
         new RefreshScheduler(this, Refresh)
             .On<ObjectOwnerChanged>(events, e => e.Object == _town)
             .On<DecisionRequested>(events)
             .On<DecisionResolved>(events)
-            .On<TurnStarted>(events)
-            .On<TownBuilt>(events, e => e.Town == _town)
-            .On<DwellingBuilt>(events, e => e.Town == _town)
-            .On<TownBuildingDowngraded>(events, e => e.Town == _town)
-            .On<GovernorChanged>(events, e => e.Town == _town);
-        _stripPart = new TownScreenPart(this, _windowGrid, town =>
+            .On<TurnStarted>(events);
+        var header = new TownScreenPart(this, _income, ShowHeader, (refresh, all) => refresh.OnBuildings(all, this));
+        var strip = new TownScreenPart(this, _windowGrid, town =>
         {
             ShowStrip(town);
             ShowQuick(town); // the Tavern button's next hire
-        }, (refresh, all) => refresh.On<HeroHired>(all).On<HeroDismissed>(all));
-        _townButtons = new TownScreenPart(this, _upgradeAll, ShowTownButtons, (refresh, all) => refresh
-            .OnHeroPresence(all, this)
-            .OnArmies(all, this)
-            .OnTreasury(all, this));
+        }, (refresh, all) => refresh.On<HeroHired>(all).On<HeroDismissed>(all).OnBuildings(all, this));
+        // Swap, Exchange, Upgrade all and Recruit all: recruitment's events (who waits, the armies' room, the visitor, the treasury).
+        var buttons = new TownScreenPart(this, _upgradeAll, ShowTownButtons, (refresh, all) => RecruitmentEvents(refresh.OnBuildings(all, this), all));
         // Growth counts the owner's heroes' artifacts (the Legion pieces, ADR-111): any hero coming, going or changing what it carries.
-        _growthPart = new TownScreenPart(this, _growth, town => ShowGrowth(TownOverview.Of(State, town)), (refresh, all) => refresh
+        var growth = new TownScreenPart(this, _growth, town => ShowGrowth(TownOverview.Of(State, town)), (refresh, all) => refresh.OnBuildings(all, this)
             .On<HeroHired>(all).On<HeroDismissed>(all).On<HeroDefeated>(all).On<HeroFreed>(all).On<MapEventHeroGiven>(all).On<HeroRemoved>(all)
             .On<HeroArtifactsChanged>(all));
-        // Who waits and whether Recruit all can recruit them: recruitment's own events (the growth, the armies' room, the visitor, the treasury).
-        _quickRecruitPart = new TownScreenPart(this, _quickRecruit, ShowQuickRecruit, RecruitmentEvents);
-        foreach (var part in new TownSection[] { _stripPart, _townButtons, _growthPart, _quickRecruitPart })
+        var waiting = new TownScreenPart(this, _quickRecruit, ShowQuickRecruit, (refresh, all) => refresh.OnWaiting(all, this).OnBuildings(all, this));
+        _parts = [header, strip, buttons, growth, waiting, _armies];
+        foreach (var part in _parts)
         {
             part.Watch(events);
         }
 
-        _armies.Watch(session.Events);
+        // A building put up here plays its construction scene, which closes the window: closed now, so it is not filled again first.
+        this.SubscribeWhileInTree<TownBuilt>(events, e => CloseForConstruction(e.Town, e.Building.Value));
+        this.SubscribeWhileInTree<DwellingBuilt>(events, e => CloseForConstruction(e.Town, TownOverview.DwellingPlot(e.Line)));
         this.SubscribeWhileInTree<SpellsLearned>(session.Events, e =>
         {
             if (e.Town == _town)
@@ -438,6 +411,15 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _windowBody = null;
         _hall = null;
         _dim.Visible = false;
+    }
+
+    /// <summary>A building of <paramref name="town"/> went up on <paramref name="plot"/>: the window closes now when the shown scene will play its construction.</summary>
+    private void CloseForConstruction(MapObjectId town, string plot)
+    {
+        if (town == CurrentTown && _scene is { IsOpen: true } scene && scene.PlaysConstruction(plot))
+        {
+            CloseWindow();
+        }
     }
 
     /// <summary>"Show in town"'s ghost goes, with its line under the bottom bar's growth.</summary>
@@ -908,34 +890,36 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             return;
         }
 
-        var state = State;
         Visible = true;
-        var overview = TownOverview.Of(state, town);
-        ShowHeader(town, overview);
         ShowScene(town);
-        ShowStrip(town);
-        ShowQuick(town);
-        _income.ClearChildren();
-        _income.AddChild(new Label { Text = "Income", ThemeTypeVariation = UiTheme.QuietLabel });
-        _income.AddChild(ResourceIcons.CostRow(overview.Income, " a day"));
-        ShowGrowth(overview);
-        ShowTownButtons(town);
-        ShowQuickRecruit(town);
-        _armies.Show(town);
+        foreach (var part in _parts)
+        {
+            part.Show(town);
+        }
+
         _windowPart?.Show(town);
     }
 
-    /// <summary>The faction's emblem and the governor's button's label.</summary>
-    private void ShowHeader(Town town, TownOverview overview)
+    /// <summary>The faction's emblem, the governor's button's label and the income.</summary>
+    private void ShowHeader(Town town)
     {
+        var overview = TownOverview.Of(State, town);
         _portrait.Texture = Heraldry.Crest(town.TownType, EmblemSize);
         _governor.SetLabel(overview.Governor is { } who ? $"Governor: {who.Name}" : "No governor");
+        _income.ClearChildren();
+        _income.AddChild(new Label { Text = "Income", ThemeTypeVariation = UiTheme.QuietLabel });
+        _income.AddChild(ResourceIcons.CostRow(overview.Income, " a day"));
     }
 
-    /// <summary>The bottom bar's Swap, Exchange and Upgrade all: what the town's heroes and armies allow, and what the owner can pay.</summary>
+    /// <summary>The bottom bar's Swap, Exchange, Upgrade all and Recruit all: what the town's heroes and armies allow, and what the owner can pay.</summary>
     private void ShowTownButtons(Town town)
     {
         var state = State;
+        var plan = TownPlans.Recruit(state, town);
+        _recruitAll.Disabled = plan.IsEmpty;
+        _recruitAll.TooltipText = plan.IsEmpty
+            ? "Nothing waits that you can pay for and find room for."
+            : $"The most of every line, top tier first: {ResourceIcons.Describe(plan.Cost)}";
         var swap = TownRules.CheckSwapHeroes(state, town);
         _swap.Disabled = swap is not null;
         _swap.TooltipText = swap ?? "The garrison hero and the visiting hero change places, each with its own troops.";
@@ -1270,11 +1254,12 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     }
 
     /// <summary>
-    /// The events that change what <paramref name="window"/> shows, beside the whole screen's (the town's buildings, its governor, the turn), each
-    /// only for this town, its heroes or its owner.
+    /// The events that change what <paramref name="window"/> shows: the town's buildings and governor, as every part's, then its kind's own (beside
+    /// the whole screen's: the town, a decision, the turn), each only for this town, its heroes or its owner.
     /// </summary>
     private void WindowEvents(TownWindow window, RefreshScheduler refresh, IEventSubscriber events)
     {
+        refresh.OnBuildings(events, this);
         switch (window)
         {
             case TownWindow.Hall:

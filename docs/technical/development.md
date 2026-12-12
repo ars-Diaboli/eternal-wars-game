@@ -223,7 +223,7 @@ What keeps the written rules true without a reviewer (ADR-469, ADR-521; the stru
 [architecture.md](architecture.md#guardrails-against-regrowth-adr-469-adr-521)):
 - **The guard**: `sh tools/guard.sh` builds the tests and runs the ones that check a written rule, marked
   `[Trait("Category", "Guard")]` (`ArchitectureTests`, `RulesPurityTests`, `SizeRatchetTests`, `AtomicFileTests`, `ThemeTokenTests`,
-  `IconPlacesTests`, `LocalisationTests`): about a minute. Give a new test of a written rule the trait. In Claude Code
+  `IconPlacesTests`, `LocalisationTests`, `UiSourceScanTests`): about a minute. Give a new test of a written rule the trait. In Claude Code
   `.claude/settings.json` runs the guard after every edit of a source or build file made with the Edit or Write tool (a file changed
   from a shell is checked by the next such edit, or by hand), in the background, one run at a time. A broken rule or build comes
   back a little later, as a message of its own with the first errors or failed tests; so does a run that could not check because
@@ -240,6 +240,23 @@ What keeps the written rules true without a reviewer (ADR-469, ADR-521; the stru
   ones above are listed in the test with the size they may not pass; one that shrinks by more than 25 lines has its allowance
   lowered, and one under the limit leaves the list (the test says which). The same class pins the complexity ratchet's ways round:
   the count of suppressions, no `CA1502` outside the `ComplexitySuppressions.cs` files, the threshold in `CodeMetricsConfig.txt`.
+- **The UI's source scans** (`UiSourceScanTests`, ADR-546): the Godot tiers' sources, read once a run (`SourceTree`, which blanks comments and
+  the text of literals, so a scan of code never matches either). Each scan's allow-list names a file, how many places it may hold and why,
+  and only shrinks: more places than the count fail, fewer ask for the count to be lowered. The scans:
+  - no `.Subscribe(` / `.Subscribe<T>(` on the event bus but in `SubscribeWhileInTree` itself;
+  - no `Refresh…` / `Rebuild…` call in the handler of `HeroMoved`, `UndoHistoryChanged`, `TemplateChanged`, `TurnStarted` or
+    `ResourcesChanged` (the lambda, or the body of the same file's method named as the handler): a `RefreshScheduler` asks instead. A
+    refresh reached through another method, or in another file of a partial class, is not seen;
+  - no `new ShaderMaterial` / `new StyleBox…` in Godot.UI inside a constructor, `_Draw`, `_Process`, `_PhysicsProcess` or a `Show…`,
+    `Refresh…`, `Rebuild…` method: shared styles are made once in a static field on first use. A helper that makes one when called from
+    there (`UiTheme.Box`), a field's initialiser, a target-typed `new()` and an expression-bodied property are not seen;
+  - no whole map validator (`MapValidator.Validate`, `ProblemsPanel.Validate`) but in the Problems panel's check, the report's export and
+    Test play (ADR-540);
+  - literal English a player reads only in the listed UI files, each with its count: a literal given to a control's text property
+    (`Text`, `TooltipText`, `PlaceholderText`, `Title`, a dialog's texts, a spin box's `Prefix` / `Suffix`) holding a word, or holding two
+    words with a space wherever it is passed; not keys, patterns, paths, log lines, exceptions, attributes or node names, and not the
+    developers' own screens (the timing probes, the budget overlay, the style sample, the 2D harness). A single word handed to a helper is
+    not seen. New text goes in the text table (`Texts.Key`, `Texts.Line`), and a file moved to it has its count lowered.
 - **Pinned work** (`WorkCountPinTests`, `Tools/WorkCounts.*.txt`): every work counter and the state's digest of two short computer
   games (a duel of four weeks, in which the two meet, and four players for two). A change that makes the AI search more, or play differently, fails with the old and new numbers. When the change is meant
   (a rule, a creature's numbers, an AI weight), rewrite the files with `EW_UPDATE_PINNED=1 dotnet test …` and read the difference

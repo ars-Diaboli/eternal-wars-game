@@ -72,7 +72,8 @@ internal sealed class TownArmiesSection : TownSection
     protected override void Subscribe(RefreshScheduler refresh, IEventSubscriber events) =>
         OnHeroPresence(refresh, events)
             .OnArmies(events, Panel)
-            .OnTreasury(events, Panel); // the upgrade badges' prices
+            .OnTreasury(events, Panel) // the upgrade badges' prices
+            .OnBuildings(events, Panel); // the upgraded dwellings and the governor's discount the badges read
 
     /// <summary>The row across from <paramref name="which"/>, which its stacks are sent to: none while no own hero visits.</summary>
     private static OtherArmy? Across(GameState state, Town town, TownArmy which)

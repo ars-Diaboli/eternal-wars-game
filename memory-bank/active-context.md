@@ -9,6 +9,21 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The fourth code review's Phase 4, the UI's allocations (ADR-543 … ADR-546, 2026-12-12;
+  [plan](../docs/papers/code-health-plan-2026-12-11.md), "Phase 4: what the measurements showed"): measured first, and the
+  plan's reasons were again partly wrong (a material a frame cost 3–15 % of a screen's draw calls; the cost was a bevel update
+  queued on every `ThemeChanged`). Every `BevelFrame` of a kind shares one material and sends its own values as instance
+  uniforms (colours as `Vector4`; at most 4,096 frames alive at Godot's default buffer, about 550 in the game); `ThemedBevels`
+  looks at a control once a frame; `TreeWatch` (Godot.Shared) is the one `NodeAdded` handler (`Add<T>` / `Remove<T>`).
+  `ArtifactTile` shares its rim and ring boxes and works its tooltip's details out on first hover or focus; `BattleTimeline`
+  builds at the frame's end when the order changed. The town screen refreshes whole only on its town and owner, a decision or
+  the turn; each part and window takes `TownScreenEvents.OnBuildings` itself, and a build closes the window at once when its
+  construction scene will play; `TownListPanel` and `HeroListPanel` wait while hidden (`OnlyWhileShown`). New Guard tests,
+  `UiSourceScanTests` over `SourceTree` (the sources read once, comments and literal text blanked): no direct `.Subscribe` in
+  the Godot tiers, no `Refresh…` / `Rebuild…` in a burst event's handler, no `new StyleBox…` / `new ShaderMaterial` where it
+  runs again, the whole validator only in its three places, and literal English counted a UI file: every allow-list is a count
+  with a reason and only shrinks, so new UI text goes through the text table or fails the guard. Smoke: `game-artifact-tooltip`,
+  `game-town-hall-open`. Nothing a player sees changed.
 - The owner's answers and notes of 2026-12-12 (ADR-547 … ADR-553), built by five agents side by side on Phase 3:
   - EVT-7 (ADR-547): a map event's Build skips a line's dwelling the 7-of-9 rule has closed and builds a second Capitol; the
     validator's "Event problems" warn about a Build it will skip (`MapEventChecks`, `MapEventBuildTests`).

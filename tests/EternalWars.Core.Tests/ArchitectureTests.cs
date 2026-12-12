@@ -90,51 +90,6 @@ public class ArchitectureTests
             + "or record why this file is a table of its own (an ADR) and add it to KindTables.");
     }
 
-    /// <summary>
-    /// A hero's step publishes several events, and the views hear every step of a walk: a view refreshes on <c>HeroMoved</c> through a
-    /// <c>RefreshScheduler</c> (<c>.On&lt;HeroMoved&gt;</c>, once at the end of the frame), never from its own handler (ADR-438, ADR-469). A
-    /// handler that moves a model, hides a card or closes a panel is fine; one that calls a <c>Refresh…</c> or <c>Rebuild…</c> method is not.
-    /// </summary>
-    [Fact]
-    public void NoView_RefreshesFromAHeroMovedHandler()
-    {
-        var direct = new List<string>();
-        foreach (var file in Sources("src/Godot").Concat(Sources("src/Apps")))
-        {
-            var text = File.ReadAllText(file);
-            foreach (Match call in Regex.Matches(text, @"SubscribeWhileInTree<HeroMoved>\("))
-            {
-                var arguments = Balanced(text, call.Index + call.Length - 1, '(', ')');
-                var handler = arguments.Split(',')[^1].Trim().TrimEnd(')').Trim();
-                var body = Regex.IsMatch(handler, @"^\w+$") && Regex.Match(text, $@"\b{handler}\s*\([^)]*\)\s*(=>[^;]*;|\{{)") is { Success: true } method
-                    ? method.Value.EndsWith('{') ? Balanced(text, method.Index + method.Length - 1, '{', '}') : method.Value
-                    : arguments;
-                if (Regex.IsMatch(body, @"\b(Refresh|Rebuild)\w*\("))
-                {
-                    direct.Add($"{Relative(file)}:{text[..call.Index].Count(c => c == '\n') + 1}");
-                }
-            }
-        }
-
-        Assert.True(direct.Count == 0, $"HeroMoved handlers that refresh directly (use a RefreshScheduler's On<HeroMoved>): {string.Join(", ", direct)}");
-    }
-
-    /// <summary>The text from the opening bracket at <paramref name="open"/> to its matching close, both included.</summary>
-    private static string Balanced(string text, int open, char opening, char closing)
-    {
-        var depth = 0;
-        for (var i = open; i < text.Length; i++)
-        {
-            depth += text[i] == opening ? 1 : text[i] == closing ? -1 : 0;
-            if (depth == 0)
-            {
-                return text[open..(i + 1)];
-            }
-        }
-
-        return text[open..];
-    }
-
     /// <summary>The C# sources under <paramref name="folder"/>, without build output and Godot's generated files.</summary>
     private static IEnumerable<string> Sources(string folder) =>
         Directory.GetFiles(Path.Combine(Root(), folder), "*.cs", SearchOption.AllDirectories)

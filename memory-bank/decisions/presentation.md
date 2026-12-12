@@ -192,6 +192,9 @@
 | [529](#adr-529-the-maps-objects-are-drawn-from-one-unit-mesh-a-shape-and-their-lasting-effects-are-batch-shaders-adr-492-adr-521-2026-12-12) | The map's objects are drawn from one unit mesh a shape, and their lasting effects are batch shaders (ADR-492, ADR-521, 2026-12-12) | implemented |
 | [530](#adr-530-the-atmospheres-cost-the-fogs-reach-the-atmosphere-under-the-world-and-a-graphics-level-adr-488-adr-489-adr-521-2026-12-12) | The atmosphere's cost: the fog's reach, the atmosphere under the world, and a graphics level (ADR-488, ADR-489, ADR-521, 2026-12-12) | implemented |
 | [534](#adr-534-the-terrains-frame-and-the-games-start-steep-ground-alone-casts-the-suns-shadow-the-splat-shader-reads-22-tiles-the-layers-are-built-in-parallel-adr-521-2026-12-12) | The terrain's frame and the game's start: steep ground alone casts the sun's shadow, the splat shader reads 2×2 tiles, the layers are built in parallel (ADR-521, 2026-12-12) | implemented |
+| [543](#adr-543-one-material-a-kind-of-bevel-a-themed-control-looked-at-once-a-frame-one-watch-on-the-trees-new-nodes-adr-310-adr-521-2026-12-12) | One material a kind of bevel, a themed control looked at once a frame, one watch on the tree's new nodes (ADR-310, ADR-521, 2026-12-12) | implemented |
+| [544](#adr-544-artifact-tiles-share-their-rim-boxes-and-build-their-tooltips-when-asked-the-battle-timeline-is-built-once-a-frame-adr-521-2026-12-12) | Artifact tiles share their rim boxes and build their tooltips when asked; the battle timeline is built once a frame (ADR-521, 2026-12-12) | implemented |
+| [545](#adr-545-the-town-screens-parts-take-the-towns-buildings-themselves-and-the-lists-wait-while-hidden-adr-308-adr-504-adr-521-2026-12-12) | The town screen's parts take the town's buildings themselves, and the lists wait while hidden (ADR-308, ADR-504, ADR-521, 2026-12-12) | implemented |
 | [552](#adr-552-the-models-two-texture-sets-1024-and-256-px-drawn-by-the-graphics-level-the-editors-model-textures-preference-owner-cont-8-adr-429-adr-437-adr-530-adr-531-adr-533-2026-12-12) | The models' two texture sets, 1024 and 256 px, drawn by the graphics level; the editor's Model textures preference (owner, CONT-8, ADR-429, ADR-437, ADR-530, ADR-531, ADR-533, 2026-12-12) | implemented |
 | [553](#adr-553-the-owners-notes-of-2026-12-12-a-shots-penalty-beside-the-cursor-a-green-check-mark-for-a-town-that-built-today-hero-portraits-as-tall-as-the-town-pictures-war-machines-in-colour-adr-204-adr-309-adr-421-adr-461-owner-2026-12-12) | The owner's notes of 2026-12-12: a shot's penalty beside the cursor, a green check mark for a town that built today, hero portraits as tall as the town pictures, war machines in colour (ADR-204, ADR-309, ADR-421, ADR-461, owner, 2026-12-12) | implemented |
 
@@ -3291,6 +3294,95 @@ nine creatures in five rows by tier, the unbuilt ones faded but selectable, the 
   texture path there is not measured; the water mesh by reach (R8); the arrays compressed through the import.
 - **Docs**: [architecture.md](../../docs/technical/architecture.md),
   [terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md).
+
+### ADR-543: One material a kind of bevel, a themed control looked at once a frame, one watch on the tree's new nodes (ADR-310, ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 4 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+
+- **Why**: the plan held that a `ShaderMaterial` a bevelled control ends canvas batching at each of them. Measured, one material
+  for every frame saves 3–15 % of a screen's canvas draw calls (text and pictures break most batches). The cost was work and
+  garbage: about 500 materials alive on a game screen; a frame's constructor 714 B and its every `Refresh` about 672 B and
+  10–18 µs (eight parameters set through new `StringName`s); and, not in the plan and the largest, `ThemedBevels` queued a
+  deferred update on every `ThemeChanged`, each running whole refreshes: opening the hero screen ran 1,633 updates and 2,781
+  refreshes (about 100 ms, 5 MB), one exchange action up to 3,426 updates (up to 529 ms, 13 MB). Four handlers on
+  `SceneTree.NodeAdded` each paid 0.5–1.5 µs a node: under 1 ms in a hot-seat switch (10–69 nodes), about 13 ms at a game's
+  start (3,600 nodes).
+- **Decision**: every bevel frame of a kind (panel, slot, button) shares one `ShaderMaterial` holding the kind's uniforms. What
+  differs a frame is an instance uniform on its canvas item (size, fills, the state's highlight, raise, rim tint, rim width and
+  glow, the wear seed), sent only when it changes, through kept `StringName`s; colours go as `Vector4` (a `Color` given to an
+  instance uniform is made linear). Instance uniforms keep canvas batching. A frame tuned by hand (the style sample) takes a
+  copy of its kind's material. `ThemedBevels` looks at a control at most once a frame, at the frame's end, passes over a control
+  whose box has not changed and replaces a frame only when its kind changes. `TreeWatch` (Godot.Shared) is the one subscriber to
+  `NodeAdded`; views register with `Add<T>` and leave with `Remove<T>` on leaving the tree, and a handler that throws is reported
+  without stopping the others (`UiSourceScanTests.OnlyTreeWatch_HandlesTheTreesNodeAdded`). `BevelFrame.Refresh` is split, so its complexity suppression
+  goes (13 left).
+- **Not taken**: one material for every kind (more instance slots for about 3 draw calls); the values through vertex colour or
+  `CUSTOM` (instance uniforms batch); looking at the box on the host's draw instead of on `ThemeChanged` (draws come more often);
+  the bevel shader in `ShaderWarmup` (it warms 3D shaders).
+- **Checked**: frames of 40 scenarios (the menu, the HUD at its sizes and scales, mirrored and at 60 % opacity, the hero screen,
+  towns, the exchange, battles, both style samples, ten editor scenarios) at noise level against the run before (a mean
+  difference of at most 1.5, at most 0.14 % of pixels over 40; the outliers differ as much between two runs of the code before).
+  Bevel materials alive 464–519 to 3; canvas draw calls 117 to 112 (HUD), 108 to 92 (town), 402 to 393 (hero screen); a frame's
+  constructor and refresh 714 B and 672 B to 0; opening the hero screen about 100 ms to 3–8 ms and the frame's allocations
+  7–10 MB to 3.9 MB; an exchange action up to 529 ms to under 10 ms, 15 MB to 2.2 MB; 4,000 nodes added 33 to 18 ms.
+- **The limit it brings**: Godot keeps a block of its global shader buffer for every canvas item with instance uniforms, 4,096
+  at the buffer's default size (`rendering/limits/global_shader_variables/buffer_size`). Counted: about 550 frames alive in the
+  game whatever screen is open (its screens are built at the start), under 50 in the editor. With 5,000 more made on purpose
+  Godot logged "Too many instances using shader instance variables" for each frame past 4,096, which fails a smoke scenario,
+  and drew those with the shader's defaults. The buffer's size is raised if the count comes near.
+
+### ADR-544: Artifact tiles share their rim boxes and build their tooltips when asked; the battle timeline is built once a frame (ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 4 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+
+- **Why**: measured on the hero and exchange screens and the battle HUD. Every `ArtifactTile.Show` set six style overrides, each
+  with a new pair of boxes, and Godot raises a theme change for every override call, an unchanged or absent one too; each change
+  queued a `ThemedBevels` update. One refresh of the hero screen (113 tiles) cost 65–72 ms in those calls and about 2,700
+  deferred bevel updates (85–135 ms, 3.7–5 MB) later in the frame. Every tile also worked out its whole tooltip at `Show`
+  (about 85 KB a carried artifact). The battle view's `Idle` comes after every step it shows, so the timeline was rebuilt many
+  times a frame (80 rebuilds in 4 frames of `game-battle-3d`, 64 in the one frame of a quick combat), most showing the same order.
+  The spell book's two boxes a cell draw measured 208 B and 0.1–0.4 ms, and a cell draws only on change: left.
+- **Decision**: a tile takes one box a rim colour and contrast, made once and shared by every tile and state (nothing edits a box
+  once given). The two drop rings are shared the same way, by colour. It sets a style, the drop ring's box or the letters' look only when it changes, the six states as one bulk theme
+  change. Its tooltip's details (what it gives, the relic or set, "Put on:") are worked out the first time the pointer or the
+  focus comes to it, or Godot asks for the tooltip; the name and rarity are set at `Show`. `BattleTimeline.Show` works out the
+  order at once (and so whether it shows) and builds the entries at the end of the frame, only when the order differs from what
+  is shown (and not at all when the timeline has left the tree by then).
+- **Not taken**: the timeline's entries updated in place (one build a changed frame is 2–10 ms); `BattleHud.Refresh` once a frame
+  (it would run after `BattleInputController`'s hover on `Idle`, and the prompt would overwrite the hover's line); shared boxes in
+  `SpellCell._Draw`; `HeroPortraitCard` updated in place (4–6 ms, 340 KB and 40 nodes a refresh: in the plan's open list).
+- **Checked**: deferred bevel updates a scenario 13,796 to 1,247 on the hero screen, 12,296 to 1,077 on the exchange, 9,577 to
+  1,055 for an artifact drag; a hero refresh's bytes 1.21 to 0.66 MB and its time on a quiet run 70–146 to 10–13 ms; tooltip
+  details built 141 to 5; timeline builds 80 to 4 (`game-battle-3d`), 65 to 2 (`game-auto-combat`), 55 to 25 (`game-ai-spells`).
+  Frames of 28 scenarios unchanged, the new `game-artifact-tooltip` among them (the tooltip and the status bar's line on hover
+  match the code before frame for frame).
+
+### ADR-545: The town screen's parts take the town's buildings themselves, and the lists wait while hidden (ADR-308, ADR-504, ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 4 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+
+- **Why**: measured, the town screen refreshed whole on the town's buildings and governor, and so did each part and the open
+  window, so one build rebuilt every part and the window twice in a frame (the Hall twice: 349 nodes and 343 KB each). At every
+  speed but instant the window was filled again and then closed by the construction scene in the same frame. The quick-recruit
+  row was rebuilt on every army move and trade (44 KB, 11 nodes) only because Recruit all lived in it. The town lists refreshed
+  on every build anywhere, and the town and hero lists of a closed screen, or behind one, refreshed in every hot-seat switch.
+- **Decision**: the whole town screen refreshes only on its town and owner, a decision over it, or the turn. The town's buildings
+  and governor (`TownScreenEvents.OnBuildings`) are in each part's and each window's own list: an event several sections read
+  goes in each one's list and never in the screen's too, so a part is rebuilt once a frame. The header with the income is a part
+  of its own. Recruit all's state belongs to the town buttons; the quick-recruit row refreshes on the dwellings and the waiting
+  creatures only (`OnWaiting`). A building put up in the shown town closes the open window at once when its construction scene
+  will play (`TownScene3D.PlaysConstruction`: not instant speed, a plot the layout has). `TownListPanel` and `HeroListPanel`
+  refresh through a `RefreshScheduler` with `OnlyWhileShown`; the town list takes builds, governors and renames of the listed
+  player's towns only.
+- **Not taken**: the Hall's affordability updated in place on a gold change (with the Hall open gold changes only by a purchase
+  on the bottom bar, and a build changes every tile; a tile's cost is its widgets'); `OnlyWhileShown` for the minimap (it is the
+  new viewer's and shown: its 2.8 MB a switch on 256² is the core layer's buffer, in the plan's open list); a town layout kept a
+  faction for the switch (against ADR-308's one layout kept for video memory: 55–130 ms of a switch to another faction's first
+  town on a loaded machine, in the plan's open list).
+- **Checked**: smoke `game-town-hall-open` (instant speed: Recruit all and a build with the Hall open, each part following) and
+  `game-town-build` (normal speed: the window closes before it is filled, the scene plays), with 23 more town, hero and hot-seat
+  scenarios; frames of 22 scenarios compared before and after with no visible change (two differ by as much between two runs of
+  the same code: the information window's place, the construction dust). A build with the Hall open at instant speed: the Hall
+  filled once, not twice; at normal speed not at all. `game-hot-seat-shared`: the hero list refreshed 6 times against 10, the
+  town list 2 against 10. A closed town screen rebuilds nothing on hero or army events (its parts stop at the shown town:
+  0 nodes, counted over the hero, exchange and artifact-drag scenarios). `TownScreenPanel.cs` 1,357 lines (1,372), its family 3,017 (3,037).
 
 ### ADR-552: The models' two texture sets, 1024 and 256 px, drawn by the graphics level; the editor's Model textures preference (owner, CONT-8, ADR-429, ADR-437, ADR-530, ADR-531, ADR-533, 2026-12-12)
 **Status**: implemented (2026-12-12). Rendering only: no rule, save, map format or LAN change. Adds a part to ADR-530's graphics levels.

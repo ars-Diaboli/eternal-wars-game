@@ -34,6 +34,14 @@ public partial class BattleTimeline : PanelContainer
     private static readonly Color Bronze = UiFrames.Accent(null);
 
     private int? _hovered;
+
+    /// <summary>The battle and the entries shown now (<see cref="Build"/>).</summary>
+    private BattleState? _shownBattle;
+
+    private List<EntryLook> _shown = [];
+
+    /// <summary>The order asked for in this frame and not built yet, or null.</summary>
+    private (BattleState Battle, List<EntryLook> Looks)? _wanted;
     private readonly HBoxContainer _row = new() { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Begin };
 
     /// <summary>
@@ -78,6 +86,79 @@ public partial class BattleTimeline : PanelContainer
     /// <summary>Shows <paramref name="battle"/>'s order: the active stack, the queue, then the waiting stacks; <paramref name="color"/> gives a side's colour.</summary>
     public void Show(BattleState battle, Func<BattleSide, Color> color)
     {
+        var looks = Looks(battle, color);
+        (BattleState? lastBattle, List<EntryLook> last) = _wanted is var (wantedBattle, wanted) ? (wantedBattle, wanted) : (_shownBattle, _shown);
+        if (!ReferenceEquals(battle, lastBattle) || !looks.SequenceEqual(last))
+        {
+            if (_wanted is null)
+            {
+                Callable.From(Build).CallDeferred();
+            }
+
+            _wanted = (battle, looks);
+        }
+
+        Visible = looks.Count > 0;
+        Fit();
+    }
+
+    /// <summary>What each entry shows, in order: the active stack, the queue, then the waiting stacks.</summary>
+    private static List<EntryLook> Looks(BattleState battle, Func<BattleSide, Color> color)
+    {
+        var looks = new List<EntryLook>();
+        if (battle.ActiveUnit is { IsAlive: true } active)
+        {
+            looks.Add(Look(active, color(active.Side), isActive: true, waiting: false));
+        }
+
+        foreach (var id in battle.Queue)
+        {
+            if (battle.GetUnit(id) is { IsAlive: true } unit && unit != battle.ActiveUnit)
+            {
+                looks.Add(Look(unit, color(unit.Side), isActive: false, waiting: false));
+            }
+        }
+
+        foreach (var id in battle.Waiting)
+        {
+            if (battle.GetUnit(id) is { IsAlive: true } unit && unit != battle.ActiveUnit)
+            {
+                looks.Add(Look(unit, color(unit.Side), isActive: false, waiting: true));
+            }
+        }
+
+        return looks;
+    }
+
+    private static EntryLook Look(BattleUnit unit, Color side, bool isActive, bool waiting) =>
+        new(unit.Id, unit.Creature.Name, unit.Count, unit.Side, side, isActive, waiting, CreatureIcons.Of(unit, PictureSize));
+
+    /// <summary>
+    /// The entries made anew for the order last asked for, at the end of the frame (before it is drawn). The battle view's idle comes after
+    /// every step it shows, many times in the frame of an action, a computer's turn or quick combat, often with the same order: the timeline
+    /// is built once a frame, and only when what it shows changed (ADR-544).
+    /// </summary>
+    private void Build()
+    {
+        if (!IsInstanceValid(this) || !IsInsideTree())
+        {
+            _wanted = null; // the deferred call outlives a timeline freed or taken out of the tree in its frame
+            return;
+        }
+
+        if (_wanted is not var (battle, looks))
+        {
+            return;
+        }
+
+        _wanted = null;
+        if (ReferenceEquals(battle, _shownBattle) && looks.SequenceEqual(_shown))
+        {
+            return; // asked for another order and back again within the frame
+        }
+
+        _shownBattle = battle;
+        _shown = looks;
         _row.ClearChildren(detach: true);
         if (_hovered is not null)
         {
@@ -86,19 +167,9 @@ public partial class BattleTimeline : PanelContainer
         }
 
         var divided = false;
-        if (battle.ActiveUnit is { IsAlive: true } active)
+        foreach (var look in looks)
         {
-            _row.AddChild(Entry(battle, active, color(active.Side), isActive: true, waiting: false));
-        }
-
-        foreach (var unit in battle.Queue.Select(battle.GetUnit).Where(u => u.IsAlive && u != battle.ActiveUnit))
-        {
-            _row.AddChild(Entry(battle, unit, color(unit.Side), isActive: false, waiting: false));
-        }
-
-        foreach (var unit in battle.Waiting.Select(battle.GetUnit).Where(u => u.IsAlive && u != battle.ActiveUnit))
-        {
-            if (!divided)
+            if (look.Waiting && !divided)
             {
                 divided = true;
                 // A groove of the bevel shader's (ADR-310) with a bronze rim.
@@ -111,10 +182,9 @@ public partial class BattleTimeline : PanelContainer
                 _row.AddChild(divider);
             }
 
-            _row.AddChild(Entry(battle, unit, color(unit.Side), isActive: false, waiting: true));
+            _row.AddChild(Entry(battle, look));
         }
 
-        Visible = _row.GetChildCount() > 0;
         Fit();
     }
 
@@ -141,8 +211,9 @@ public partial class BattleTimeline : PanelContainer
     /// <summary>A slot <paramref name="height"/> tall: 2:3, the army strip's.</summary>
     private static Vector2 Slot(float height) => new(MathF.Round(height * 2 / 3), height);
 
-    private Control Entry(BattleState battle, BattleUnit unit, Color side, bool isActive, bool waiting)
+    private Control Entry(BattleState battle, EntryLook look)
     {
+        var (isActive, waiting, side) = (look.Active, look.Waiting, look.Colour);
         var entry = new PanelContainer
         {
             CustomMinimumSize = Slot(_slotHeight),
@@ -152,16 +223,16 @@ public partial class BattleTimeline : PanelContainer
             Modulate = waiting ? UiTheme.DimmedInactive : Colors.White,
         };
         entry.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 2, tint: isActive ? side.Lightened(0.35f) : side));
-        var label = $"{unit.Creature.Name} ×{unit.Count}{(waiting ? " (waiting)" : string.Empty)}";
+        var label = $"{look.Name} ×{look.Count}{(waiting ? " (waiting)" : string.Empty)}";
         entry.SetMeta(UiIcons.StatusLabelMeta, label);
         entry.TooltipText = isActive ? "Acts now" : waiting ? "Waits: acts at the end of the round" : "Acts later this round";
-        var portrait = CreatureIcons.Of(unit, PictureSize);
+        var portrait = look.Portrait;
         if (portrait is not null)
         {
             entry.AddChild(new TextureRect
             {
                 Texture = portrait,
-                FlipH = unit.Side == BattleSide.Defender, // the portrait faces right, like the attacker
+                FlipH = look.Side == BattleSide.Defender, // the portrait faces right, like the attacker
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, // filling the slot, as on the army strip
                 MouseFilter = MouseFilterEnum.Ignore,
@@ -170,7 +241,7 @@ public partial class BattleTimeline : PanelContainer
 
         var count = new Label
         {
-            Text = portrait is null ? $"{unit.Creature.Name}\n{unit.Count}" : unit.Count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Text = portrait is null ? $"{look.Name}\n{look.Count}" : look.Count.ToString(System.Globalization.CultureInfo.InvariantCulture),
             HorizontalAlignment = portrait is null ? HorizontalAlignment.Center : HorizontalAlignment.Right,
             VerticalAlignment = portrait is null ? VerticalAlignment.Center : VerticalAlignment.Bottom,
             ClipText = true,
@@ -185,7 +256,7 @@ public partial class BattleTimeline : PanelContainer
         count.AddThemeColorOverride("font_outline_color", Colors.Black);
         entry.AddChild(count);
 
-        var id = unit.Id;
+        var id = look.Unit;
         entry.MouseEntered += () => Hovered?.Invoke(_hovered = id);
         entry.MouseExited += () =>
         {
@@ -197,4 +268,7 @@ public partial class BattleTimeline : PanelContainer
         entry.WithInfo(detailed => battle.FindUnit(id) is { IsAlive: true } shown ? InfoSheets.BattleStack(battle, shown, detailed) : null);
         return entry;
     }
+
+    /// <summary>What an entry shows: its stack, the name and count, the side (its colour, the portrait's facing), its place in the round, the portrait.</summary>
+    private readonly record struct EntryLook(int Unit, string Name, int Count, BattleSide Side, Color Colour, bool Active, bool Waiting, Texture2D? Portrait);
 }

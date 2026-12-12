@@ -48,4 +48,20 @@ internal static class TownScreenEvents
     /// <summary>The owner's resources: what a price shows as lacking, and what can be bought.</summary>
     public static RefreshScheduler OnTreasury(this RefreshScheduler refresh, IEventSubscriber events, ITownSectionHost host) =>
         refresh.On<ResourcesChanged>(events, e => host.IsOwner(e.Player));
+
+    /// <summary>
+    /// The town's buildings and its governor, which nearly every part reads (what is built, the dwellings, the governor's discount): each part
+    /// takes them with its own events, so a build refreshes each part once (ADR-545).
+    /// </summary>
+    public static RefreshScheduler OnBuildings(this RefreshScheduler refresh, IEventSubscriber events, ITownSectionHost host) =>
+        refresh.On<TownBuilt>(events, e => host.IsShown(e.Town))
+            .On<DwellingBuilt>(events, e => host.IsShown(e.Town))
+            .On<TownBuildingDowngraded>(events, e => host.IsShown(e.Town))
+            .On<GovernorChanged>(events, e => host.IsShown(e.Town));
+
+    /// <summary>The creatures waiting in the town's dwellings: grown, recruited.</summary>
+    public static RefreshScheduler OnWaiting(this RefreshScheduler refresh, IEventSubscriber events, ITownSectionHost host) =>
+        refresh.On<TownCreaturesGrew>(events, e => host.IsShown(e.Town))
+            .On<CreaturesRecruited>(events, e => host.IsShown(e.Town))
+            .On<CreaturesRecruitedMany>(events, e => host.IsShown(e.Town));
 }

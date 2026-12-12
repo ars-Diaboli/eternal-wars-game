@@ -1,3 +1,4 @@
+using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -103,76 +104,112 @@ public static partial class UiFrames
 /// <summary>
 /// Gives every control drawn with a themed box (<see cref="UiFrames.Themed"/>) its <see cref="BevelFrame"/> (ADR-310): panels, buttons, lists
 /// and text fields, as they enter the tree and whenever their theme or an override changes. The frame is an internal child, so the screens'
-/// own children and their order are untouched; a box that is no longer themed takes its frame away.
+/// own children and their order are untouched; a box that is no longer themed takes its frame away. A control's changes within a frame are
+/// looked at once, at its end, and a box looked at before is passed over (ADR-543): a screen that sets a tile's overrides again on every
+/// refresh does not pay for its frame again.
 /// </summary>
 public static class ThemedBevels
 {
-    private const string Watched = "ew_bevel_watched", Made = "ew_bevel_themed";
+    private static readonly StringName Watched = "ew_bevel_watched", NormalBox = "normal", PanelBox = "panel", KindMeta = UiFrames.BevelKindMeta,
+        OpacityMeta = UiFrames.BevelOpacityMeta, TintMeta = UiFrames.BevelTintMeta;
+
     private static bool _installed;
 
     /// <summary>Starts watching the scene tree (once; the game's theme, <see cref="UiTheme.Apply"/>).</summary>
     public static void Install()
     {
-        if (_installed || Engine.GetMainLoop() is not SceneTree tree)
+        if (_installed || Engine.GetMainLoop() is not SceneTree)
         {
             return;
         }
 
         _installed = true;
-        tree.NodeAdded += OnNodeAdded;
+        TreeWatch.Add<Control>(OnControlAdded);
     }
 
-    private static void OnNodeAdded(Node node)
+    private static void OnControlAdded(Control control)
     {
-        if (node is not (PanelContainer or Panel or Button or ItemList or Tree or LineEdit or TextEdit) || node.HasMeta(Watched))
+        if (control is not (PanelContainer or Panel or Button or ItemList or Tree or LineEdit or TextEdit) || control.HasMeta(Watched))
         {
             return;
         }
 
-        var control = (Control)node;
         control.SetMeta(Watched, true);
-        var update = Callable.From(() => Update(control));
-        control.ThemeChanged += () => update.CallDeferred(); // not while the control is busy with the notification
-        update.CallDeferred(); // after the builder has set its overrides
+        new Watch(control).Queue(); // after the builder has set its overrides
     }
 
-    private static void Update(Control control)
+    /// <summary>One watched control: its frame, the box it was last given, and whether a look at it waits for the end of the frame.</summary>
+    private sealed class Watch
     {
-        if (!GodotObject.IsInstanceValid(control))
+        private readonly Control _control;
+        private readonly Callable _update;
+        private BevelFrame? _frame;
+        private StyleBox? _box;
+        private bool _queued;
+
+        public Watch(Control control)
         {
-            return;
+            _control = control;
+            _update = Callable.From(Update);
+            control.ThemeChanged += Queue; // not while the control is busy with the notification
         }
 
-        var state = control is BaseButton or LineEdit or TextEdit ? "normal" : "panel";
-        var box = control.HasThemeStylebox(state) ? control.GetThemeStylebox(state) : null;
-        var frame = control.GetChildren(includeInternal: true).OfType<BevelFrame>().FirstOrDefault(f => f.HasMeta(Made));
-        if (box is null || !box.HasMeta(UiFrames.BevelKindMeta))
+        public void Queue()
         {
-            if (frame is not null)
+            if (!_queued)
             {
-                control.RemoveChild(frame);
-                frame.QueueFree();
+                _queued = true;
+                _update.CallDeferred();
+            }
+        }
+
+        private void Update()
+        {
+            _queued = false;
+            if (!GodotObject.IsInstanceValid(_control))
+            {
+                return;
             }
 
-            return;
+            var state = _control is BaseButton or LineEdit or TextEdit ? NormalBox : PanelBox;
+            var box = _control.HasThemeStylebox(state) ? _control.GetThemeStylebox(state) : null;
+            if (box == _box && (_frame is null || GodotObject.IsInstanceValid(_frame)))
+            {
+                return; // the same box: the frame as it is
+            }
+
+            _box = box;
+            if (box is null || !box.HasMeta(KindMeta))
+            {
+                Remove();
+                return;
+            }
+
+            var kind = (BevelKind)box.GetMeta(KindMeta).AsInt32();
+            if (_frame is not null && (!GodotObject.IsInstanceValid(_frame) || _frame.Kind != kind))
+            {
+                Remove();
+            }
+
+            if (_frame is null)
+            {
+                _frame = new BevelFrame(kind);
+                _control.AddChild(_frame, false, Node.InternalMode.Back);
+            }
+
+            _frame.OwnOpacity = box.HasMeta(OpacityMeta) ? box.GetMeta(OpacityMeta).AsSingle() : null;
+            _frame.Tint(box.HasMeta(TintMeta) ? box.GetMeta(TintMeta).AsColor() : null, 0.55f);
         }
 
-        var kind = (BevelKind)box.GetMeta(UiFrames.BevelKindMeta).AsInt32();
-        if (frame is not null && frame.Kind != kind)
+        private void Remove()
         {
-            control.RemoveChild(frame);
-            frame.QueueFree();
-            frame = null;
-        }
+            if (_frame is not null && GodotObject.IsInstanceValid(_frame))
+            {
+                _control.RemoveChild(_frame);
+                _frame.QueueFree();
+            }
 
-        if (frame is null)
-        {
-            frame = new BevelFrame(kind);
-            frame.SetMeta(Made, true);
-            control.AddChild(frame, false, Node.InternalMode.Back);
+            _frame = null;
         }
-
-        frame.OwnOpacity = box.HasMeta(UiFrames.BevelOpacityMeta) ? box.GetMeta(UiFrames.BevelOpacityMeta).AsSingle() : null;
-        frame.Tint(box.HasMeta(UiFrames.BevelTintMeta) ? box.GetMeta(UiFrames.BevelTintMeta).AsColor() : null, 0.55f);
     }
 }

@@ -620,7 +620,18 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [ ] Left by Phase 3: a LAN client's bare gates and quest sites in a route; the generator without cancellation
       or progress; battle estimates still about 45 % of a computer turn; the save's write on the main thread; the template
       seeds tab's kept maps
-- [ ] Phase 4, the UI's allocations: one bevel material, artifact tiles, the town screen's rebuilds; the wider source scans
+- [x] Phase 4, the UI's allocations (ADR-543 … ADR-546): one bevel material a kind with instance uniforms and a themed control
+      looked at once a frame (opening the hero screen about 100 ms → 3–8 ms, an exchange action up to 529 ms → under 10 ms),
+      one `NodeAdded` handler (`TreeWatch`); artifact tiles sharing their boxes with tooltips worked out when asked, the battle
+      timeline built once a frame; the town screen's parts taking the town's buildings themselves (a build with the Hall open
+      fills it once, or not at all when the construction scene plays), the town and hero lists waiting while hidden; G8's source
+      scans (`UiSourceScanTests`: direct subscriptions, refreshes in burst handlers, styles made where they run again, the whole
+      validator, literal English by file), nine offenders fixed, the rest listed
+- [ ] Left by Phase 4: the minimap's 2.8 MB a switch (the core layer's buffer); a town layout a faction against ADR-308 (the
+      owner's); the hero and exchange screens' sections rebuilt whole an action, and closed ones restyling their tiles on a
+      drag; the Hall's tiles; 1,723 literal English texts in 174 UI files (the scan's list only shrinks); the editor's painting at
+      57 fps. The game's draw-call and primitive budgets were set again for the benchmark map generator version 27 makes
+      (573 and 1,143,000; the same code on the old map takes 453 draw calls, 457 before)
 - [ ] Phase 5, structure: `TownScreenPanel`, `PlaceholderLooks`, `BattleAi` and `BattleGrid` by responsibility (both are under
       the size line since Phase 3); warnings as errors everywhere
 

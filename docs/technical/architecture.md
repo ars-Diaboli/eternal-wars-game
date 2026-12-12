@@ -48,8 +48,10 @@ references against this table); `Directory.Build.props` builds core with `TreatW
 - **Kind switches**: only the files in `ArchitectureTests.KindTables` (each a table with an arm per kind: the editor's browser catalog and
   layers, the map's colours and placeholder shapes, the generator's density count) may `switch` on `MapObjectKind`. A kind's behaviour goes on
   its object class or in a table registered by kind.
-- **Refresh on a hero's step**: a view refreshes on `HeroMoved` through a `RefreshScheduler` (`.On<HeroMoved>`, once at the end of the
-  frame), never by calling a `Refresh…` or `Rebuild…` method from its handler (`ArchitectureTests`).
+- **Refresh on a burst**: a view refreshes on `HeroMoved`, `UndoHistoryChanged`, `TemplateChanged`, `TurnStarted` or `ResourcesChanged`
+  through a `RefreshScheduler` (`.On<T>`, once at the end of the frame), never by calling a `Refresh…` or `Rebuild…` method from its
+  handler (`UiSourceScanTests`, with the few that may listed; ADR-546). The same class holds the UI tier's other scans
+  ([development.md](development.md#guardrails)).
 - **Size**: a file under `src/` holds at most 800 lines and a partial class 1,500 over its files (`SizeRatchetTests`). The ones above are
   listed in the test, each with the size it may not pass; one that shrinks has its allowance lowered, one under the limit leaves the
   list. The count of complexity suppressions is pinned there too and only goes down, with the threshold, and CA1502 is named nowhere
@@ -180,13 +182,16 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
 - **Views** subscribe with `node.SubscribeWhileInTree<T>(...)`. Code-built forms use `FormBuilder` (Godot.Shared/Controls:
   `AddRow`, `AddSpin`, `AddOptions`, `AddChoice<T>`, `AddOwnerChoice`) and empty a container with `node.ClearChildren()`. A view that rebuilds on many
   events uses a `RefreshScheduler` (Godot.Shared/Events: `.On<T>(events)`), which refreshes once at the end of the frame however many
-  asked; with `.OnlyWhileShown()` a hidden view (a tab not shown, the editor's events panel) waits and refreshes once when it shows. A large screen is made of sections (`ScreenSection<TSubject>`, ADR-223: the town screen's in `Hud/TownScreen`, the hero
+  asked; with `.OnlyWhileShown()` a hidden view (a tab not shown, the editor's events panel, the town and hero lists of a closed screen or
+  behind one) waits and refreshes once when it shows. A large screen is made of sections (`ScreenSection<TSubject>`, ADR-223: the town screen's in `Hud/TownScreen`, the hero
   screen's in `Hud/HeroScreen`), each with its own scheduler and events, rebuilding only itself; the screen rebuilds them all when it
-  opens and on the few events that change what it shows at all; the town screen's sections take an `ITownSectionHost`, so the game's
+  opens and on the few events that change what it shows at all (the town screen: its town and owner, a decision, the turn). An event
+  that several sections read is in each one's list, never in the screen's as well, so a section is rebuilt once a frame however many
+  of its events came, and twice only in a frame that also refreshes the whole screen (a week's start brings the turn and the growth) (the town's buildings and governor are every town section's and window's, `TownScreenEvents.OnBuildings`, ADR-545); the town screen's sections take an `ITownSectionHost`, so the game's
   `TownScreenPanel` and the 2D harness's `TownPanel` hold the same ones; the hero screen's take an `IHeroSectionHost`, so the game's
   `HeroScreenPanel` (ADR-407) and the exchange screen's `ExchangeHeroPanel`s, one per hero, share them. `TownScreenPanel` is one partial class over several files (ADR-296):
   the frame (the bottom bar and its grids, the town list, window host, keys) and one file per group of windows (`.Hall`, `.Recruitment`, `.Shops`, `.Defences`);
-  the open window is rebuilt whole on the screen's events. Its main area shows the town's `TownScene3D` (Godot.Shared/Towns, ADR-297)
+  the open window is rebuilt whole on its kind's events and the town's buildings, and closed at once by a build whose construction scene will play. Its main area shows the town's `TownScene3D` (Godot.Shared/Towns, ADR-297)
   where the town type has a layout, the key painting elsewhere and in the harness: the screen hands the scene the pointer (`Hover`,
   `Pick`) and opens a window on its `BuildingPicked`; the game app hides the adventure world, its light, its camera and the HUD's map
   parts on the scene's `Opened` (`GameScreens.ShowTown`). The numbers they show come from core read models: `TownOverview` (income, each
@@ -198,7 +203,10 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
   buttons), `ConfirmDialog`, `CreatureCard`, `BuildingTile`, `WindowFrame` and `FocusOrder`; for the hero and exchange screens
   (ADR-407) `ArtifactTile` (an artifact with its rarity's tint, rim and `RarityMark`, the colours `ArtifactLook`'s from `UiTheme`'s
   tokens), `PaperDoll`, `BackpackGrid` (the view through `ArtifactOrder`) and `HeroPortraitCard` (the numbers' sources from
-  `HeroStatSources`), whose tiles stay from one `Show` to the next so a screen binds their clicks once and reads a tile's place with `PlaceOf`. The editor's inspector has one `InspectorSection<T>` per map object
+  `HeroStatSources`), whose tiles stay from one `Show` to the next so a screen binds their clicks once and reads a tile's place with `PlaceOf`;
+  a tile takes one shared box per rim colour, sets a style only when it changes, and works out its tooltip's details (what it gives, the
+  compare line) the first time the pointer or the focus comes to it (ADR-544). The battle's timeline is built at most once a frame, and only
+  when its order changed, however many steps the battle view shows in the frame (ADR-544). The editor's inspector has one `InspectorSection<T>` per map object
   type in the `InspectorSections` registry (`Editor/Inspector`). The map editor's actions are commands in a `CommandRegistry` (`Editor/Shell`), from which its menus and toolbar are built and which
   runs the shortcuts. Its tools are classes (`IEditorTool`, `Editor/Tools`): the app routes
   the pointer to the one in use, and the tool edits through the session. The editor's
@@ -548,6 +556,16 @@ into Core.Domain; `data/templates` into Core.Data. Apps use the embedded copy (`
   (ADR-277) switches a running UI through `UiTheme.Apply`: editor panels take their frames and quiet text from the theme's variations
   (`RegionPanel`, `DialogPanel`, `CardPanel`, `TilePanel`, `PagePanel`, `QuietLabel`), never from stylebox or colour overrides, so they
   follow the switch.
+- **Frames** (ADR-310, ADR-543): a `BevelFrame` draws the bevel behind its control with `shaders/ui_bevel.gdshader`. Every frame of a kind
+  (panel, slot, button) shares one material; a frame's size, fill, state and seed are the shader's instance uniforms, set on its canvas
+  item only when they change, so a redraw that changes nothing sets nothing. Godot keeps a block of its
+  global shader buffer for every canvas item with instance uniforms: 4,096 frames alive at the buffer's default size
+  (`rendering/limits/global_shader_variables/buffer_size`; the game holds about 550, the editor under 50), and past that it logs an
+  error, which fails a smoke scenario, and draws the frame with the shader's defaults. `ThemedBevels` gives the controls drawn with a themed box
+  their frames: it looks at a control once at the end of a frame however often its theme changed in it, and passes over a control whose box
+  has not changed. A part that looks at every node entering the tree registers with `TreeWatch` (Godot.Shared) for the type it wants, and
+  leaves it on leaving the tree, instead of handling the tree's `node_added` itself (`UiSourceScanTests` holds it to that): the bevels, the click under every button and the
+  status bar's short tooltips.
 
 ## 5. Threading model
 Single-threaded on Godot's main thread; `EventBus` is deliberately not thread-safe. Heavy work may later run on a

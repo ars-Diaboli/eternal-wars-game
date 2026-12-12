@@ -18,6 +18,9 @@ public enum BevelKind
 /// held, dim when disabled, lit with a bright rim and glow while the keyboard or the controller has its focus, and a toggle button that is on
 /// takes the <see cref="SelectedTint"/> (rim and glow). Every frame's fill is as
 /// opaque as <see cref="Opacity"/> (the interface setting), a button's never under <see cref="ButtonMinOpacity"/>.
+/// Every frame of a kind shares one material; its own size, fill, state and seed are the shader's instance uniforms, set on its canvas item
+/// only when they change (ADR-543). A frame tuned by hand (<see cref="SetParameter"/>, <see cref="SetFill"/>: the style sample) takes a
+/// material of its own.
 /// </summary>
 public partial class BevelFrame : Node2D
 {
@@ -26,14 +29,22 @@ public partial class BevelFrame : Node2D
     /// <summary>A button's least opacity, so its icon keeps its ground over the map.</summary>
     public const float ButtonMinOpacity = 0.55f;
 
+    // The shader's instance uniforms, named once (a string passed for a StringName makes a new one at every call).
+    private static readonly StringName SizeName = "size", SeedName = "seed", FillTopName = "fill_top", FillBottomName = "fill_bottom",
+        HighlightName = "highlight", RaisedName = "raised", RimTintName = "rim_tint", RimWidthName = "rim_width", GlowColorName = "glow_color",
+        GlowSizeName = "glow_size";
+
+    private static readonly ShaderMaterial?[] KindMaterials = new ShaderMaterial?[3];
     private static Shader? _shader;
     private static float _opacity = 1f;
 
-    private readonly ShaderMaterial _material;
     private Control? _host;
     private float _margin;
 
-    // The parameters the room round the frame follows (a shader parameter left at its default reads back as null).
+    /// <summary>The material of a frame tuned by hand; null while it shares its kind's.</summary>
+    private ShaderMaterial? _own;
+
+    // The parameters the room round the frame follows.
     private float _shadow = 14f;
     private Vector2 _shadowOffset = new(0, 4);
     private float _glow;
@@ -46,18 +57,24 @@ public partial class BevelFrame : Node2D
     private Color? _tint;
     private float _tintAmount;
 
+    // What the canvas item was last given (null: not yet), so a redraw that changes nothing sets nothing.
+    private Vector2? _sentSize;
+    private Color? _sentFillTop, _sentFillBottom, _sentRimTint, _sentGlowColor;
+    private float? _sentHighlight, _sentRaised, _sentRimWidth;
+    private readonly float _seed;
+
     public BevelFrame() : this(BevelKind.Panel)
     {
     }
 
     public BevelFrame(BevelKind kind)
     {
-        _shader ??= GD.Load<Shader>(ShaderPath);
-        _material = new ShaderMaterial { Shader = _shader };
-        Material = _material;
-        ShowBehindParent = true;
         Kind = kind;
+        Material = MaterialOf(kind);
+        ShowBehindParent = true;
         Apply(kind);
+        _seed = (float)GD.RandRange(0.0, 100.0);
+        SetInstanceShaderParameter(SeedName, _seed);
     }
 
     /// <summary>The frames' opacity changed (<see cref="Opacity"/>).</summary>
@@ -91,6 +108,11 @@ public partial class BevelFrame : Node2D
         get => _ownOpacity;
         set
         {
+            if (_ownOpacity == value)
+            {
+                return;
+            }
+
             _ownOpacity = value;
             Refresh();
         }
@@ -125,42 +147,47 @@ public partial class BevelFrame : Node2D
     /// <summary>The rim in <paramref name="colour"/> (<paramref name="amount"/> of it), keeping its light and shade: a town's owner, the turn's player.</summary>
     public void Tint(Color? colour, float amount = 0.7f)
     {
+        if (_tint == colour && _tintAmount == amount)
+        {
+            return;
+        }
+
         _tint = colour;
         _tintAmount = amount;
         Refresh();
     }
 
-    /// <summary>Sets one of the shader's parameters (the style sample's sliders).</summary>
+    /// <summary>Sets one of the shader's parameters on this frame alone (the style sample's sliders).</summary>
     public void SetParameter(string name, Variant value)
     {
-        _material.SetShaderParameter(name, value);
         switch (name)
         {
-            case "shadow_size":
-                _shadow = value.AsSingle();
-                break;
-            case "shadow_offset":
-                _shadowOffset = value.AsVector2();
-                break;
-            case "glow_size":
-                _glow = value.AsSingle();
-                break;
             case "highlight":
                 _highlight = value.AsSingle();
                 break;
             case "rim_width":
                 _rimWidth = value.AsSingle();
                 break;
+            case "glow_size":
+                _glow = value.AsSingle();
+                SetInstanceShaderParameter(GlowSizeName, _glow);
+                break;
+            default:
+                Own().SetShaderParameter(name, value);
+                _shadow = name == "shadow_size" ? value.AsSingle() : _shadow;
+                _shadowOffset = name == "shadow_offset" ? value.AsVector2() : _shadowOffset;
+                break;
         }
 
         UpdateMargin();
+        Refresh();
     }
 
     /// <summary>A uniform fill in place of the kind's gradient and grain (the style sample's variants).</summary>
     public void SetFill(Color fill)
     {
         _fillTop = _fillBottom = fill;
-        _material.SetShaderParameter("grain", 0f);
+        Own().SetShaderParameter("grain", 0f);
         Refresh();
     }
 
@@ -205,11 +232,66 @@ public partial class BevelFrame : Node2D
         DrawRect(new Rect2(-_margin, -_margin, size.X + (2 * _margin), size.Y + (2 * _margin)), Colors.White);
     }
 
+    /// <summary>The material every frame of <paramref name="kind"/> shares: the kind's shadow, corners, bevel and rim light.</summary>
+    private static ShaderMaterial MaterialOf(BevelKind kind)
+    {
+        if (KindMaterials[(int)kind] is { } made)
+        {
+            return made;
+        }
+
+        _shader ??= GD.Load<Shader>(ShaderPath);
+        var material = new ShaderMaterial { Shader = _shader };
+        material.SetShaderParameter("radius", 6f);
+        switch (kind)
+        {
+            case BevelKind.Button:
+                material.SetShaderParameter("shadow_size", 7f);
+                material.SetShaderParameter("shadow_offset", new Vector2(0, 2));
+                material.SetShaderParameter("corner_falloff", 30f);
+                material.SetShaderParameter("bevel_width", 4f);
+                material.SetShaderParameter("bevel_strength", 0.04f);
+                break;
+            case BevelKind.Slot:
+                material.SetShaderParameter("rim_lit", new Color(0.55f, 0.55f, 0.58f));
+                material.SetShaderParameter("inner_shadow_strength", 0.6f);
+                material.SetShaderParameter("shadow_size", 0f);
+                material.SetShaderParameter("shadow_color", new Color(0, 0, 0, 0));
+                material.SetShaderParameter("corner_falloff", 40f);
+                break;
+        }
+
+        return KindMaterials[(int)kind] = material;
+    }
+
+    /// <summary>This frame's own material, a copy of its kind's, made at the first parameter set by hand.</summary>
+    private ShaderMaterial Own()
+    {
+        if (_own is null)
+        {
+            _own = (ShaderMaterial)MaterialOf(Kind).Duplicate();
+            Material = _own;
+            // The instance uniforms again, for the new material.
+            (_sentSize, _sentFillTop, _sentFillBottom, _sentRimTint, _sentGlowColor) = (null, null, null, null, null);
+            (_sentHighlight, _sentRaised, _sentRimWidth) = (null, null, null);
+            SetInstanceShaderParameter(SeedName, _seed);
+            if (_glow > 0)
+            {
+                SetInstanceShaderParameter(GlowSizeName, _glow);
+            }
+
+            OnResized();
+        }
+
+        return _own;
+    }
+
     private void OnResized()
     {
-        if (_host is not null)
+        if (_host is not null && _sentSize != _host.Size)
         {
-            _material.SetShaderParameter("size", _host.Size);
+            _sentSize = _host.Size;
+            SetInstanceShaderParameter(SizeName, _host.Size);
         }
 
         QueueRedraw();
@@ -228,34 +310,55 @@ public partial class BevelFrame : Node2D
 
         var opacity = Kind == BevelKind.Button ? Math.Max(_opacity, ButtonMinOpacity) : _opacity;
         var lift = hover ? 0.035f : 0f;
-        _material.SetShaderParameter("fill_top", Lighter(_fillTop, lift, _ownOpacity ?? (_fillTop.A * opacity)));
-        _material.SetShaderParameter("fill_bottom", Lighter(_fillBottom, lift, _ownOpacity ?? (_fillBottom.A * opacity)));
-        _material.SetShaderParameter("highlight", _highlight * (disabled ? 0.55f : hover ? 1.4f : 1f));
-        _material.SetShaderParameter("raised", Kind == BevelKind.Slot || held ? -1f : 1f);
+        Send(FillTopName, ref _sentFillTop, Lighter(_fillTop, lift, _ownOpacity ?? (_fillTop.A * opacity)));
+        Send(FillBottomName, ref _sentFillBottom, Lighter(_fillBottom, lift, _ownOpacity ?? (_fillBottom.A * opacity)));
+        Send(HighlightName, ref _sentHighlight, _highlight * (disabled ? 0.55f : hover ? 1.4f : 1f));
+        Send(RaisedName, ref _sentRaised, Kind == BevelKind.Slot || held ? -1f : 1f);
+        RefreshRim(selected: (on || _selected) && SelectedTint is not null);
+    }
 
-        var selected = (on || _selected) && SelectedTint is not null;
+    /// <summary>The rim's tint and width and the glow: the <see cref="SelectedTint"/> when <paramref name="selected"/>, else the focus's, else the frame's own tint.</summary>
+    private void RefreshRim(bool selected)
+    {
         // The focus the keyboard or the controller moved here (not a click's, which Godot hides): a bright rim and a soft glow, so the place is
         // seen on a slot or an artifact tile too, whose own boxes draw no focus (ADR-460).
         var focused = !selected && _host is { } owner && owner.HasFocus(ignoreHiddenFocus: true);
         var tint = selected ? SelectedTint : focused ? UiTheme.RimBright : _tint;
-        _material.SetShaderParameter("rim_tint", tint is { } t ? t with { A = selected || focused ? 1f : _tintAmount } : new Color(0, 0, 0, 0));
-        _material.SetShaderParameter("rim_width", selected || focused ? Math.Max(_rimWidth, 2.2f) : _rimWidth);
-        _material.SetShaderParameter("glow_color", selected ? SelectedTint!.Value with { A = 0.75f } : focused ? UiTheme.RimBright with { A = 0.6f } : new Color(0, 0, 0, 0));
+        Send(RimTintName, ref _sentRimTint, tint is { } t ? t with { A = selected || focused ? 1f : _tintAmount } : new Color(0, 0, 0, 0));
+        Send(RimWidthName, ref _sentRimWidth, selected || focused ? Math.Max(_rimWidth, 2.2f) : _rimWidth);
+        Send(GlowColorName, ref _sentGlowColor, selected ? SelectedTint!.Value with { A = 0.75f } : focused ? UiTheme.RimBright with { A = 0.6f } : new Color(0, 0, 0, 0));
         if ((selected || focused) && _glow < 12f)
         {
             _glow = 12f;
-            _material.SetShaderParameter("glow_size", _glow);
+            SetInstanceShaderParameter(GlowSizeName, _glow);
             UpdateMargin();
+        }
+    }
+
+    /// <summary>A colour as a plain vector: an instance uniform given a <see cref="Color"/> takes it as sRGB and makes it linear.</summary>
+    private void Send(StringName name, ref Color? sent, Color value)
+    {
+        if (sent != value)
+        {
+            sent = value;
+            SetInstanceShaderParameter(name, new Vector4(value.R, value.G, value.B, value.A));
+        }
+    }
+
+    private void Send(StringName name, ref float? sent, float value)
+    {
+        if (sent != value)
+        {
+            sent = value;
+            SetInstanceShaderParameter(name, value);
         }
     }
 
     private static Color Lighter(Color colour, float lift, float alpha) => new(colour.R + lift, colour.G + lift, colour.B + lift, alpha);
 
+    /// <summary>The kind's rim width, fill and the room its shadow takes (its material holds the rest, <see cref="MaterialOf"/>).</summary>
     private void Apply(BevelKind kind)
     {
-        var m = _material;
-        m.SetShaderParameter("seed", (float)GD.RandRange(0.0, 100.0));
-        m.SetShaderParameter("radius", 6f);
         switch (kind)
         {
             case BevelKind.Panel:
@@ -265,21 +368,14 @@ public partial class BevelFrame : Node2D
                 _rimWidth = 1.3f;
                 _fillTop = new Color(0.085f, 0.088f, 0.096f, 0.97f);
                 _fillBottom = new Color(0.066f, 0.068f, 0.075f, 0.97f);
-                SetParameter("shadow_size", 7f);
-                SetParameter("shadow_offset", new Vector2(0, 2));
-                m.SetShaderParameter("corner_falloff", 30f);
-                m.SetShaderParameter("bevel_width", 4f);
-                m.SetShaderParameter("bevel_strength", 0.04f);
+                _shadow = 7f;
+                _shadowOffset = new Vector2(0, 2);
                 break;
             case BevelKind.Slot:
                 _rimWidth = 1.2f;
                 _fillTop = new Color(0.038f, 0.04f, 0.045f, 0.92f);
                 _fillBottom = new Color(0.05f, 0.052f, 0.058f, 0.92f);
-                m.SetShaderParameter("rim_lit", new Color(0.55f, 0.55f, 0.58f));
-                m.SetShaderParameter("inner_shadow_strength", 0.6f);
-                SetParameter("shadow_size", 0f);
-                m.SetShaderParameter("shadow_color", new Color(0, 0, 0, 0));
-                m.SetShaderParameter("corner_falloff", 40f);
+                _shadow = 0f;
                 break;
         }
 

@@ -104,7 +104,7 @@ public partial class PaperDoll : Control
             var blocked = hero.Artifacts.AllBlocked.Where(b => b.Slot == place.Slot).Select(b => b.Relic).ToList();
             var artifact = place.Index < worn.Count ? state.Artifacts.Get(worn[place.Index]) : null;
             var held = artifact is null && place.Index - worn.Count < blocked.Count ? state.Artifacts.Get(blocked[place.Index - worn.Count]) : null;
-            tile.Show(artifact, place.Slot, artifact is null ? "" : details?.Invoke(artifact) ?? "", held);
+            tile.Show(artifact, place.Slot, artifact is null || details is null ? null : () => details(artifact), held);
         }
 
         Mark(_mark);

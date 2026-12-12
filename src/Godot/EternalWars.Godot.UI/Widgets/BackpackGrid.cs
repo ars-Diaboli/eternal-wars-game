@@ -268,7 +268,7 @@ public partial class BackpackGrid : VBoxContainer
                 var index = order[at];
                 var artifact = _state.Artifacts.Get(backpack[index]);
                 _places[i] = new BackpackPlace(index, artifact.Id);
-                _tiles[i].Show(artifact, null, _details?.Invoke(artifact) ?? "");
+                _tiles[i].Show(artifact, null, _details is { } details ? () => details(artifact) : null);
             }
             else
             {

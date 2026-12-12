@@ -21,7 +21,7 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 public partial class TownScreenPanel
 {
     /// <summary>
-    /// Recruitment's and a dwelling's events beside the whole screen's (the dwellings built, the governor's discount): who waits, the room in the
+    /// Recruitment's and a dwelling's events beside every window's (the dwellings built, the governor's discount): who waits, the room in the
     /// garrison and the visiting hero's army, and what the owner can pay.
     /// </summary>
     private void RecruitmentEvents(RefreshScheduler refresh, IEventSubscriber events) =>
@@ -61,8 +61,8 @@ public partial class TownScreenPanel
 
     /// <summary>
     /// The bottom bar's quick recruitment row, as an army row of <see cref="QuickCells"/> cells: a built line's creature (the upgraded one once
-    /// the dwelling is) with how many wait, a click opening its dwelling window to recruit them; the cells after the built lines empty. Then
-    /// whether Recruit all has anything to recruit.
+    /// the dwelling is) with how many wait, a click opening its dwelling window to recruit them; the cells after the built lines empty. It
+    /// changes with the dwellings and who waits only (Recruit all's state is the town buttons', ADR-545).
     /// </summary>
     private void ShowQuickRecruit(Town town)
     {
@@ -106,11 +106,6 @@ public partial class TownScreenPanel
         }
 
         FitQuickRecruit();
-        var plan = TownPlans.Recruit(state, town);
-        _recruitAll.Disabled = plan.IsEmpty;
-        _recruitAll.TooltipText = plan.IsEmpty
-            ? "Nothing waits that you can pay for and find room for."
-            : $"The most of every line, top tier first: {ResourceIcons.Describe(plan.Cost)}";
     }
 
     /// <summary>The recruitment window's large picture of the picked creature, as the portraits are painted (ADR-516).</summary>

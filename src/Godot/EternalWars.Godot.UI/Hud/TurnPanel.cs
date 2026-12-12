@@ -78,12 +78,13 @@ public partial class TurnPanel : BoxContainer
         _endTurn.AddChild(_dots); // over the button, round its hourglass
         _dots.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Refresh();
-        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<DayStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<SimultaneousDayStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<SimultaneousDaysEnded>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<PlayerHandedToComputer>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<PlayerHandedToPerson>(session.Events, _ => Refresh());
+        new RefreshScheduler(this, Refresh) // once a switch, which starts a turn and maybe a day (ADR-546)
+            .On<TurnStarted>(session.Events)
+            .On<DayStarted>(session.Events)
+            .On<SimultaneousDayStarted>(session.Events)
+            .On<SimultaneousDaysEnded>(session.Events)
+            .On<PlayerHandedToComputer>(session.Events)
+            .On<PlayerHandedToPerson>(session.Events);
     }
 
     /// <summary>Ends the current player's turn.</summary>

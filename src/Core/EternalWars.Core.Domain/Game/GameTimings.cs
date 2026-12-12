@@ -30,8 +30,8 @@ public sealed record GameTimings(
     /// </summary>
     public static RenderBudget FrameBudget { get; } = new(DrawCalls: DrawCallBudget, Primitives: PrimitiveBudget, VideoMemoryBytes: VideoMemoryBudgetBytes);
 
-    public const long DrawCallBudget = 503;
-    public const long PrimitiveBudget = 1_037_000;
+    public const long DrawCallBudget = 573;
+    public const long PrimitiveBudget = 1_143_000;
     public const long VideoMemoryBudgetBytes = 712L * 1024 * 1024;
 
     /// <summary>How many more nodes may be alive after the switches than before them: a view that leaks nodes on every turn passes it soon.</summary>

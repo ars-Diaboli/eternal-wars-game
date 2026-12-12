@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -174,14 +175,14 @@ public partial class StatusBar : PanelContainer
     public override void _EnterTree()
     {
         GetViewport().SizeChanged += Place; // not _Ready: the adventure HUD moves the bar to another layer (ADR-204)
-        GetTree().NodeAdded += HideShortTip;
+        TreeWatch.Add<PopupPanel>(HideShortTip);
         Place();
     }
 
     public override void _ExitTree()
     {
         GetViewport().SizeChanged -= Place;
-        GetTree().NodeAdded -= HideShortTip;
+        TreeWatch.Remove<PopupPanel>(HideShortTip);
     }
 
     /// <summary>A control's label (an icon-only button's, ADR-204) and tooltip go to the status line as the pointer comes over it.</summary>
@@ -219,9 +220,9 @@ public partial class StatusBar : PanelContainer
     /// Hides the popup of a short tooltip while the bar shows: the bar's line says it already. The tooltip itself stays as it is; a long one,
     /// and an artifact's (its name in its rarity's colour), keep their popups.
     /// </summary>
-    private void HideShortTip(Node node)
+    private void HideShortTip(PopupPanel popup)
     {
-        if (node is not PopupPanel popup || popup.ThemeTypeVariation != TooltipPanelType || node.GetParent() is not Control owner || owner is ArtifactTile
+        if (popup.ThemeTypeVariation != TooltipPanelType || popup.GetParent() is not Control owner || owner is ArtifactTile
             || !IsVisibleInTree() || !IsShort(owner.TooltipText))
         {
             return;

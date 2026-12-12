@@ -24,10 +24,11 @@ public partial class CalendarLabel : Label
     public void Bind(GameSession session)
     {
         Refresh(session);
-        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Refresh(session));
-        this.SubscribeWhileInTree<DayStarted>(session.Events, _ => Refresh(session)); // an arena's day 2 starts no turn (ADR-097)
-        this.SubscribeWhileInTree<SimultaneousDayStarted>(session.Events, _ => Refresh(session));
-        this.SubscribeWhileInTree<CommandExecuted>(session.Events, _ => Refresh(session));
+        new RefreshScheduler(this, () => Refresh(session)) // once a frame however many commands ran (ADR-546)
+            .On<TurnStarted>(session.Events)
+            .On<DayStarted>(session.Events) // an arena's day 2 starts no turn (ADR-097)
+            .On<SimultaneousDayStarted>(session.Events)
+            .On<CommandExecuted>(session.Events);
     }
 
     /// <summary>"Month 1, Week 2, Day 3: week of the Griffin" (or without the event in an ordinary week), with a tournament's countdown after it.</summary>

@@ -30,10 +30,11 @@ public partial class GrailView : Node3D
                 context.ViewerChanged -= Rebuild;
                 context.LevelChanged -= Rebuild;
             });
-        this.SubscribeWhileInTree<HoleDug>(context.Events, _ => Rebuild());
-        this.SubscribeWhileInTree<GrailMoved>(context.Events, _ => Rebuild());
-        this.SubscribeWhileInTree<TurnStarted>(context.Events, _ => Rebuild());
-        this.SubscribeWhileInTree<GroundHeightsChanged>(context.Events, _ => Rebuild());
+        new RefreshScheduler(this, Rebuild) // once at the end of the frame, however many of these came (ADR-546)
+            .On<HoleDug>(context.Events)
+            .On<GrailMoved>(context.Events)
+            .On<TurnStarted>(context.Events)
+            .On<GroundHeightsChanged>(context.Events);
         Rebuild();
     }
 

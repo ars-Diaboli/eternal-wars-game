@@ -312,11 +312,8 @@ public partial class Main : Node3D
         BuildUi();
         _parts.OverlayPanel.Attach(_parts.Context, _overlayView);
         // On the session's own UI, freed with it on the next Open; the root stays in the tree and would keep every old session alive.
-        _ui!.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ =>
-        {
-            _parts.Commands.NotifyStateChanged();
-            _parts.Tools.Tool.Refresh(); // a paste's ghost follows the map
-        });
+        _ui!.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => _parts.Commands.NotifyStateChanged());
+        new RefreshScheduler(_ui!, () => _parts.Tools.Tool.Refresh()).On<UndoHistoryChanged>(editor.Events); // a paste's ghost follows the map, once a frame (ADR-546)
         _ui!.SubscribeWhileInTree<MapResized>(editor.Events, _ => ShowResizedMap());
         _ui!.SubscribeWhileInTree<SelectionChanged>(editor.Events, _ => _parts.Commands.NotifyStateChanged());
         _ui!.SubscribeWhileInTree<UndoHistoryChanged>(_parts.Templates.Events, _ => _parts.Commands.NotifyStateChanged()); // the template's Undo and Redo

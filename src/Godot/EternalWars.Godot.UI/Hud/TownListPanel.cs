@@ -49,20 +49,20 @@ public partial class TownListPanel : BoxContainer
         _session = session;
         _listed = listed ?? (() => session.State.CurrentPlayer.Id);
         Refresh();
-        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
-        {
-            if (e.Kind == MapObjectKind.Town)
-            {
-                Refresh();
-            }
-        });
-        this.SubscribeWhileInTree<GovernorChanged>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<TownBuilt>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<TownBuildingDowngraded>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<DwellingBuilt>(session.Events, _ => Refresh());
-        this.SubscribeWhileInTree<TownRenamed>(session.Events, _ => Refresh());
+        // Once a frame, on a change to a listed town, and only while the list shows: the adventure map's behind the town screen and the town
+        // screen's own while it is closed wait until they show (ADR-545).
+        var events = session.Events;
+        new RefreshScheduler(this, Refresh).OnlyWhileShown()
+            .On<TurnStarted>(events)
+            .On<ObjectOwnerChanged>(events, e => e.Kind == MapObjectKind.Town)
+            .On<GovernorChanged>(events, e => IsListed(e.Town))
+            .On<TownBuilt>(events, e => IsListed(e.Town))
+            .On<TownBuildingDowngraded>(events, e => IsListed(e.Town))
+            .On<DwellingBuilt>(events, e => IsListed(e.Town))
+            .On<TownRenamed>(events, e => IsListed(e.Town));
     }
+
+    private bool IsListed(MapObjectId town) => _session.State.FindObject(town) is Town { Owner: { } owner } && owner == _listed();
 
     /// <summary>A player's towns in map order, for the list and the town hotkey.</summary>
     public static IReadOnlyList<Town> TownsOf(GameState state, PlayerId player) =>

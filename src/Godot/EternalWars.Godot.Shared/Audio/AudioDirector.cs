@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
+using EternalWars.Godot.Shared.Events;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Audio;
@@ -158,12 +159,14 @@ public partial class AudioDirector : Node
     /// <summary>Every button in the tree, now and from now on, clicks as it is pressed (ADR-486).</summary>
     public void ListenToButtons()
     {
-        GetTree().NodeAdded += Hook;
+        TreeWatch.Add<BaseButton>(Hook);
         foreach (var node in GetTree().Root.FindChildren("*", nameof(BaseButton), recursive: true, owned: false))
         {
-            Hook(node);
+            Hook((BaseButton)node);
         }
     }
+
+    public override void _ExitTree() => TreeWatch.Remove<BaseButton>(Hook);
 
     public override void _Process(double delta)
     {
@@ -243,9 +246,9 @@ public partial class AudioDirector : Node
         }
     }
 
-    private void Hook(Node node)
+    private void Hook(BaseButton button)
     {
-        if (node is BaseButton button && !button.HasMeta(HookedMeta))
+        if (!button.HasMeta(HookedMeta))
         {
             button.SetMeta(HookedMeta, true);
             button.Pressed += () => Play(SoundCue.Click);

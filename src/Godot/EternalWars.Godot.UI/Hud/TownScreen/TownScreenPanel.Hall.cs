@@ -29,7 +29,7 @@ public partial class TownScreenPanel
     private HallView? _hall;
 
     /// <summary>
-    /// The Hall's events beside the whole screen's (the buildings, the governor's discount, the day's building): the owner's resources, what
+    /// The Hall's events beside every window's (the buildings, the governor's discount, the day's building): the owner's resources, what
     /// each tile and the card show as lacking.
     /// </summary>
     private void HallEvents(RefreshScheduler refresh, IEventSubscriber events) => refresh.OnTreasury(events, this);

@@ -101,6 +101,13 @@ public partial class TownScene3D : Node3D
     /// <summary>A construction scene is playing.</summary>
     public bool IsConstructing => _construction is not null;
 
+    /// <summary>
+    /// Whether a building put up on the plot <paramref name="plotId"/> (a building's or a line's) of the town shown plays its construction scene:
+    /// at every speed but instant, on a plot the layout has. Asked as the building goes up, before the plots show it;
+    /// <see cref="StartConstruction"/> asks again once they do (the plot shown, with its info), which holds for a building the town has.
+    /// </summary>
+    public bool PlaysConstruction(string plotId) => SpeedSettings.Seconds(Speed(), ConstructionSeconds) > 0 && _layout?.Plot(plotId) is not null;
+
     /// <summary>A ghost of a building shows on its plot ("Show in town", <see cref="ShowGhost"/>).</summary>
     public bool HasGhost => _hover.Pinned is not null;
 

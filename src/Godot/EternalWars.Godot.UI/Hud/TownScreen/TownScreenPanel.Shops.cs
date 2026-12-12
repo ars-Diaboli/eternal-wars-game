@@ -34,7 +34,7 @@ public partial class TownScreenPanel
 
     // The mage guild --------------------------------------------------------------------------------------
 
-    /// <summary>The guild's events beside the whole screen's: the visiting hero, the spells and warcries it learned here, its spell book.</summary>
+    /// <summary>The guild's events beside every window's: the visiting hero, the spells and warcries it learned here, its spell book.</summary>
     private void GuildEvents(RefreshScheduler refresh, IEventSubscriber events) =>
         refresh.OnHeroPresence(events, this)
             .On<SpellsLearned>(events, e => this.IsShown(e.Town))
@@ -191,7 +191,7 @@ public partial class TownScreenPanel
     // The tavern ------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The tavern's events beside the whole screen's (the week's pool comes with the turn): a hero hired or dismissed anywhere (the offers), the
+    /// The tavern's events beside every window's (the week's pool comes with the turn): a hero hired or dismissed anywhere (the offers), the
     /// town's entrance taken or freed, and what the owner can pay.
     /// </summary>
     private void TavernEvents(RefreshScheduler refresh, IEventSubscriber events) =>
@@ -258,7 +258,7 @@ public partial class TownScreenPanel
     // The marketplace -------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The marketplace's events beside the whole screen's: the owner's resources, and the marketplaces the player owns anywhere, which set the
+    /// The marketplace's events beside every window's: the owner's resources, and the marketplaces the player owns anywhere, which set the
     /// rates.
     /// </summary>
     private void MarketplaceEvents(RefreshScheduler refresh, IEventSubscriber events) =>
@@ -438,7 +438,7 @@ public partial class TownScreenPanel
 
     // The blacksmith --------------------------------------------------------------------------------------
 
-    /// <summary>The blacksmith's events beside the whole screen's: the visiting hero, the machines bought here, and what the owner can pay.</summary>
+    /// <summary>The blacksmith's events beside every window's: the visiting hero, the machines bought here, and what the owner can pay.</summary>
     private void BlacksmithEvents(RefreshScheduler refresh, IEventSubscriber events) =>
         refresh.OnHeroPresence(events, this)
             .On<WarMachineBought>(events, e => this.IsShown(e.Seller))

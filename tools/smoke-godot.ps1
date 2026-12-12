@@ -281,6 +281,13 @@ $scenarios = @(
     # dwelling selected shows what it needs; Escape twice leaves: the town list's entry has the green check mark for a town that built today (ADR-553).
     @{ Name = 'game-town-build'; App = 'EternalWars.Game'; Frames = 90; Map = $townsMap
        Input = '3:key:Enter;12:key:T;20:key:B;26:wheel:down,3,120,500;30:click:@Brotherhood;40:press:Build;60:key:B;68:click:@Archer;80:key:Escape;84:key:Escape' },
+    # The Hall kept open (ADR-545), at instant speed, where no construction scene closes it: B, the Archer's dwelling selected; Recruit all from
+    # the bottom bar spends gold while the Hall is open (the footmen and pikemen join the garrison, the quick recruitment row shows none
+    # waiting, the Hall's prices and card follow the purse); Build then puts up the Archer's dwelling with the Hall still open: every tile
+    # "built today", the card's dwelling built, and on the bottom bar the growth 10 more, the archers' cell with 10 waiting and Recruit all
+    # able again; Escape twice.
+    @{ Name = 'game-town-hall-open'; App = 'EternalWars.Game'; Frames = 76; Map = $townsMap; Settings = '{ "speed": { "ownHeroes": "instant" } }'
+       Input = '3:key:Enter;12:key:T;20:key:B;26:click:@Archer;34:press:Recruit all;42:press:Recruit;52:press:Build;66:key:Escape;70:key:Escape' },
     # Recruiting (ADR-296, ADR-516): R, pick the Pikeman in the creature column and show the upgraded one (its Recruit greyed, the dwelling not
     # upgraded), the Griffin (not built: faded, its card shown, Recruit greyed), back to the Footman, Recruit Footman with its destination, Max, Recruit; Recruit all shows its summary, Recruit; then the
     # Pikeman's dwelling window from the bottom bar's quick recruitment row (its slot shows how many wait); Escape twice leaves.
@@ -301,6 +308,10 @@ $scenarios = @(
     # Elodie is the first Haven hero of week 1's tavern pool, so the tavern's native slot is hers once she is off the map.
     @{ Name = 'game-hero-screen'; App = 'EternalWars.Game'; Frames = 180; Map = $heroScreenMap; Seed = 405099357
        Input = '3:key:Enter;10:key:H;16:click:@Cape of Conjuring;20:click:@Cloak: —;26:click:@Join;32:dclick:@Boots of Speed;40:drag:@Plate of the Faithful>@Body: —;48:click:@Shield: —;52:click:@Shield: —;56:click:@Sort: Slot;58:choose:Sort: Tier;64:click:@Iron Band;68:key:Escape;70:move:1016,756;82:rclick:@Helm of Chaos;86:key:Escape;88:click:@Tight;90:click:@Spell book;94:key:Escape;100:click:@Valeska#2;104:key:Bracketleft;108:key:Ctrl+Tab;110:key:Ctrl+Tab;112:key:H;116:key:H;120:key:Tab;124:click:@Hearth Charm;128:key:Escape;130:key:Enter;132:click:@10 | Footman;134:press:One;136:click:@Dismiss hero;142:key:Right;146:key:Enter;154:key:T;162:key:V' },
+    # Artifact tooltips (ADR-407, ADR-544): on Elodie's hero screen the pointer rests on her first carried artifact (its name in its rarity's
+    # colour, what it gives, "Put on:" with what it would change; the status bar's line the same), then on the second, then on her worn helm.
+    @{ Name = 'game-artifact-tooltip'; App = 'EternalWars.Game'; Frames = 60; Map = $heroScreenMap; Seed = 405099357
+       Input = '3:key:Enter;10:key:H;16:move:1100,150;17:move:1104,154;32:move:1176,150;33:move:1180,154;46:move:742,84;47:move:746,88' },
     # The hero screen on the controller (ADR-407, ADR-460): her footmen clicked (focused), X lists the action strip's buttons, the d-pad goes
     # to One and A splits one off; the Cape of Conjuring clicked, X and A put it on; Y opens its information beside it and Y closes it; B
     # drops the pick and closes the screen.

@@ -8,11 +8,13 @@ namespace EternalWars.Godot.UI.Books;
 /// <summary>A button that draws itself: no theme box in any state, the pointing hand over it, its label for the scripted input and the status bar.</summary>
 internal abstract partial class BookButton : Button
 {
+    private static StyleBoxEmpty? _noBox;
+
     protected BookButton(string label, string tip)
     {
         foreach (var state in new[] { "normal", "hover", "pressed", "disabled", "focus", "hover_pressed" })
         {
-            AddThemeStyleboxOverride(state, new StyleBoxEmpty());
+            AddThemeStyleboxOverride(state, NoBox);
         }
 
         SetMeta(AutoInput.LabelMeta, label);
@@ -28,6 +30,9 @@ internal abstract partial class BookButton : Button
 
     /// <summary>Under the pointer or holding the focus.</summary>
     protected bool Lit => !Disabled && (IsHovered() || HasFocus());
+
+    /// <summary>The one empty box every state of every book button shows, made once (ADR-546).</summary>
+    private static StyleBoxEmpty NoBox => _noBox ??= new StyleBoxEmpty();
 }
 
 /// <summary>
@@ -44,6 +49,9 @@ internal sealed partial class SpellCell : BookButton
     /// <summary>How far the painted medallion reaches past the frame: its opening (74 % of it) still shows the picture to within 2 px of its edge.</summary>
     private const float MedallionRim = 12;
     private static readonly Vector2 FrameAt = new((224 - Frame) / 2, 4);
+
+    // The frame's shadow and its gilded rim (dark on a greyed cell), drawn by every cell: made once (ADR-546).
+    private static StyleBoxFlat? _shadow, _rim, _rimDisabled;
 
     private readonly SpellBookEntry _entry;
     private readonly Color _glow;
@@ -115,9 +123,7 @@ internal sealed partial class SpellCell : BookButton
         }
 
         // The frame's shadow on the page, the picture up to the gilded rim, the rim over its edge (its rounded corners hide the picture's).
-        var shadow = new StyleBoxFlat { BgColor = new Color(0.25f, 0.15f, 0.06f, 0.35f) };
-        shadow.SetCornerRadiusAll(10);
-        shadow.Draw(GetCanvasItem(), new Rect2(frame.Position + new Vector2(2, 4), frame.Size));
+        Shadow.Draw(GetCanvasItem(), new Rect2(frame.Position + new Vector2(2, 4), frame.Size));
         var picture = frame.Grow(-3);
         var tint = Disabled ? new Color(0.62f, 0.56f, 0.5f) : Colors.White;
         if (_entry.Icon is { } icon)
@@ -134,15 +140,7 @@ internal sealed partial class SpellCell : BookButton
             }
         }
 
-        var rim = new StyleBoxFlat
-        {
-            BgColor = Colors.Transparent,
-            BorderColor = Disabled ? SpellBookArt.GoldDark : SpellBookArt.Gold,
-            DrawCenter = false,
-        };
-        rim.SetCornerRadiusAll(9);
-        rim.SetBorderWidthAll(3);
-        rim.Draw(GetCanvasItem(), frame);
+        (Disabled ? RimDisabled : Rim).Draw(GetCanvasItem(), frame);
 
         // A highlight on the rim's upper edge, as on a raised gilt frame.
         DrawLine(frame.Position + new Vector2(9, 1.5f), frame.Position + new Vector2(Frame - 9, 1.5f), new Color(1f, 0.92f, 0.7f, Disabled ? 0.2f : 0.55f), 1.2f);
@@ -155,6 +153,21 @@ internal sealed partial class SpellCell : BookButton
         {
             RankBadge(frame.End - new Vector2(7, 7), _entry.Rank);
         }
+    }
+
+    private static StyleBoxFlat Shadow => _shadow ??= Rounded(new StyleBoxFlat { BgColor = new Color(0.25f, 0.15f, 0.06f, 0.35f) }, 10, 0);
+
+    private static StyleBoxFlat Rim => _rim ??= Gilded(SpellBookArt.Gold);
+
+    private static StyleBoxFlat RimDisabled => _rimDisabled ??= Gilded(SpellBookArt.GoldDark);
+
+    private static StyleBoxFlat Gilded(Color gold) => Rounded(new StyleBoxFlat { BgColor = Colors.Transparent, BorderColor = gold, DrawCenter = false }, 9, 3);
+
+    private static StyleBoxFlat Rounded(StyleBoxFlat box, int radius, int border)
+    {
+        box.SetCornerRadiusAll(radius);
+        box.SetBorderWidthAll(border);
+        return box;
     }
 
     /// <summary>A rank's badge (rank III brighter).</summary>
@@ -387,6 +400,8 @@ internal sealed partial class ManaPlaque : Control
 {
     public static readonly Vector2 PlaqueSize = new(168, 52);
 
+    private static StyleBoxFlat? _plate;
+
     private readonly Label _text = SpellBookArt.Text("", UiFonts.Heading, UiFonts.EmphasisSize, SpellBookArt.Gold);
 
     public ManaPlaque()
@@ -414,17 +429,7 @@ internal sealed partial class ManaPlaque : Control
         }
         else
         {
-            var plate = new StyleBoxFlat
-            {
-                BgColor = SpellBookArt.Leather,
-                BorderColor = SpellBookArt.GoldDark,
-                ShadowColor = new Color(0, 0, 0, 0.5f),
-                ShadowSize = 8,
-                ShadowOffset = new Vector2(0, 3),
-            };
-            plate.SetCornerRadiusAll(10);
-            plate.SetBorderWidthAll(3);
-            plate.Draw(GetCanvasItem(), rect);
+            Plate.Draw(GetCanvasItem(), rect);
             DrawRect(rect.Grow(-6), new Color(SpellBookArt.Gold, 0.45f), false, 1f);
             foreach (var x in new[] { 12f, PlaqueSize.X - 12 })
             {
@@ -447,6 +452,29 @@ internal sealed partial class ManaPlaque : Control
             var c = crystal.GetCenter();
             DrawColoredPolygon([c + new Vector2(0, -15), c + new Vector2(10, 0), c + new Vector2(0, 15), c + new Vector2(-10, 0)], new Color(0.25f, 0.45f, 0.95f));
             DrawColoredPolygon([c + new Vector2(0, -15), c + new Vector2(10, 0), c + new Vector2(0, 0)], new Color(0.6f, 0.75f, 1f));
+        }
+    }
+
+    /// <summary>The leather plate drawn where the painted plaque is missing, made once (ADR-546).</summary>
+    private static StyleBoxFlat Plate
+    {
+        get
+        {
+            if (_plate is null)
+            {
+                _plate = new StyleBoxFlat
+                {
+                    BgColor = SpellBookArt.Leather,
+                    BorderColor = SpellBookArt.GoldDark,
+                    ShadowColor = new Color(0, 0, 0, 0.5f),
+                    ShadowSize = 8,
+                    ShadowOffset = new Vector2(0, 3),
+                };
+                _plate.SetCornerRadiusAll(10);
+                _plate.SetBorderWidthAll(3);
+            }
+
+            return _plate;
         }
     }
 }

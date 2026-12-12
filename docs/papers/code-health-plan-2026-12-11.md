@@ -621,9 +621,100 @@ map captions' texts go through the text table; two doc comments sat on the wrong
 and ten scenarios were run again (`editor-events-typing`, `editor-files`, `editor-first-use`, `editor-bans`, `editor-fog-memory`,
 `editor-towns`, `game-fog-memory`, `game-route-and-move`, `game-ember-march` among them), not the whole smoke suite.
 
-### Phase 4: the UI's allocations (about 1 week; smoke scenarios after each)
-- [ ] U1 one bevel material; U3 artifact tiles; U4 the town screen's double rebuilds; U5 one `NodeAdded` dispatcher; U7.
-- [ ] G8's scans, each added with the offenders it finds fixed or listed.
+### Phase 4: the UI's allocations (done 2026-12-12, ADR-543 … ADR-546)
+- [x] U1 one bevel material a kind and U5 one `NodeAdded` dispatcher (ADR-543); U3 artifact tiles and U7 the battle timeline
+      (ADR-544); U4 the town screen's double rebuilds, with U2's lists and U6's hidden hero list (ADR-545).
+- [x] G8's scans, each added with the offenders it finds fixed or listed (ADR-546).
+
+#### Phase 4: what the measurements showed
+Each part began with a probe in the smoke scenarios that open its screens. Where the plan's table was wrong:
+
+| Suspect | What the measurement showed |
+|---|---|
+| U1, a material a control ends canvas batching | One material for every frame saves 3–15 % of a screen's canvas draw calls: text and pictures break most batches. The cost was the work: about 500 materials alive, 672 B and 10–18 µs a refresh, and, not in the plan and the largest, a deferred bevel update queued on every `ThemeChanged` (opening the hero screen: 1,633 updates, about 100 ms and 5 MB; an exchange action up to 529 ms and 13 MB) |
+| U3, twelve boxes and six theme changes a tile | True, and the boxes were the small part: Godot raises a theme change for every override call, an unchanged one too, and each queued a bevel update (a hero refresh: 65–72 ms in the calls, about 2,700 updates after them). A tooltip built at `Show` was about 85 KB a carried artifact |
+| U4, a build rebuilds the open window twice | True at instant speed (the Hall twice: 349 nodes and 343 KB each). At every other speed the Hall was filled once and then closed by the construction scene in the same frame. The quick-recruit row was rebuilt on every army move and trade |
+| U4, any gold change rebuilds the Hall's tiles | True and rare (with the Hall open gold changes only by a purchase on the bottom bar): left |
+| U5, four `NodeAdded` handlers | 0.5–1.5 µs a node each: under 1 ms in a switch (10–69 nodes), about 13 ms at a game's start (3,600 nodes) |
+| U6, the minimap a switch | 2.83 MB and 9–15 ms a switch on 256², but it is the new viewer's and shown: `OnlyWhileShown` saves nothing, the buffer is the core layer's. Left |
+| U6, a layout kept a faction | 26–55 ms to load and 30–74 ms to dress in a switch to another faction's first town (loaded machine); keeping one a faction is against ADR-308. The owner's |
+| U7, the timeline rebuilt after every action | Many times a frame: 80 builds in 4 frames of a battle, 64 in the one frame of a quick combat, most showing the same order |
+| U7, two boxes a spell cell draw | 208 B and 0.1–0.4 ms, and a cell draws only on change: left |
+| "Under the town screen" theme changes on a hero screen action | The node named `TownScreen` is the layer that holds every full-screen panel. A closed town screen rebuilds nothing (0 nodes); the signals are the shown hero and exchange screens' own sections |
+
+Before and after; counts and bytes are exact, times are ranges (the machine ran other work).
+
+| Measure | Before | After |
+|---|---|---|
+| Bevel materials alive on a game screen | 464–519 | 3 |
+| Canvas draw calls: HUD / town / hero screen | 117 / 108 / 402 | 112 / 92 / 393 |
+| A bevel frame's constructor and refresh | 714 B and 672 B | 0 |
+| Opening the hero screen | about 100 ms, 7–10 MB in the frame | 3–8 ms, 3.9 MB |
+| An exchange action | up to 529 ms, 15 MB | under 10 ms, 2.2 MB |
+| 4,000 nodes added | 33 ms | 18 ms |
+| Deferred bevel updates a scenario: hero screen / exchange / artifact drag (the tiles' part alone) | 13,796 / 12,296 / 9,577 | 1,247 / 1,077 / 1,055 |
+| A hero refresh | 1.21 MB, 70–146 ms | 0.66 MB, 10–13 ms |
+| Tooltip details built in the hero screen scenario | 141 | 5 |
+| Timeline builds: `game-battle-3d` / `game-auto-combat` / `game-ai-spells` | 80 / 65 / 55 | 4 / 2 / 25 |
+| A build with the Hall open, instant speed | the Hall filled twice (343 + 343 KB, 349 + 349 nodes) | once (389 KB, 365 nodes) |
+| … normal speed | filled and closed (343 KB, 349 nodes) and a whole-screen refresh (156 KB, 48 nodes) | closed, no fill |
+| An army move, trade or arrival in the shown town: the quick-recruit row | 44 KB, 11 nodes | 0 |
+| A hot-seat switch: the hidden hero list and the closed town screen's town list | 14 KB and 5 nodes; 27–31 KB and 4 nodes | 0; 0 |
+| `game-hot-seat-shared`: hero list / town list refreshes | 10 / 10 | 6 / 2 |
+| A spell book button's empty boxes; a spell cell's boxes a draw | 6; 2 | 0 (shared); 0 |
+
+G8's scans (`UiSourceScanTests`, ADR-546), each run first with no allow-list and every hit read:
+
+| Scan | Found | Fixed | Listed |
+|---|---|---|---|
+| A direct `.Subscribe` on the event bus in the Godot tiers | 2, both `SubscribeWhileInTree` itself | 0 | 1 file |
+| `Refresh…` / `Rebuild…` in the handler of a burst event (`HeroMoved`, `UndoHistoryChanged`, `TemplateChanged`, `TurnStarted`, `ResourcesChanged`) | 8 handlers | 5 (`TurnPanel`, `CalendarLabel`, `AdventureActionButtons`, `GrailView`, the editor's paste ghost) | 3 (`MinimapPanel`: the widget's own scheduler; `TemplateEditorPanel`: ADR-540; `TurnBannerPanel`: its refresh carries the turn's start) |
+| `new ShaderMaterial` / `new StyleBox…` where it runs again (Godot.UI) | 6 in 3 files | 4 (the spell book) | 2 (a material a book; the banner's margins, made once) |
+| The whole validator outside the Problems panel | 4 | 0 | 4 (the panel, its check on a task, the report's export, Test play) |
+| Literal English a player reads | 1,730 texts in 173 files | 0 | 173 files with their counts (Godot.UI 153 files and 1,561 texts, the editor app 11 and 109, the game app 8 and 59) |
+
+What a scan cannot see is written beside it in [development.md](../technical/development.md): a refresh reached through another
+method or under another name, a box made by a theme helper, a single English word handed to a helper.
+
+What a player sees that is new: nothing. The frames of the scenarios that show the changed screens were compared before and
+after each part (40, 28, 22 and 7 scenarios): differences at the level of two runs of the same code.
+
+#### Open after Phase 4
+- **The minimap a switch**: 2.83 MB and 9–15 ms on 256² (`MinimapLayer`'s buffer, in the core).
+- **A town layout a faction**: a switch to a player whose first town is of another faction loads and dresses a layout in the
+  switch's frame (26–55 ms and 30–74 ms on a loaded machine); keeping one a faction is against ADR-308's one kept layout. The
+  owner's to decide.
+- **Closed hero and exchange screens restyle their artifact tiles** on a drag's begin and end (63 theme changes a paper doll:
+  `HeroGearSection.DragChanged` reaches `ArtifactTile.Mark` while the screen is hidden).
+- **The shown hero and exchange screens rebuild their sections whole on each action**: `HeroGearSection` 1.9 MB a refresh
+  (16.9 MB over the 12 of `game-exchange`), `HeroCardSection` 370–460 KB and 37 nodes, `HeroSkillIconsSection` 117 KB and 21
+  nodes; `HeroPortraitCard` 340 KB and 40 nodes a refresh.
+- **The Hall's tiles**: a fill is about 80 ms on a loaded machine, most of it the `BuildingTile` widgets; affordability is not
+  updated in place (a purchase with the Hall open fills it again: 406 KB, 363 nodes).
+- `AdventureActionButtons` refreshes at once on the route preview's changes (not measured).
+- **Literal English**: 1,730 texts in 173 UI files wait for the text table (Phase 5; the allow-list's counts only fall).
+- **The bevel frames' count**: Godot keeps a block of its global shader buffer for every canvas item with instance uniforms,
+  4,096 at the default size; the game holds about 550 frames, the editor under 50. Past the limit Godot logs an error (a smoke
+  scenario fails) and draws the frame with the shader's defaults: the buffer's size is raised if the count comes near (ADR-543).
+- A town screen part with events of its own is rebuilt twice in a frame that also refreshes the whole screen (a week's start).
+- The editor's painting ran at 57.1 fps in the phase's timing run, under its 60 (32–42 after Phase 2).
+
+The game's timing run on a quiet machine after the phase (`tools/perf-game.ps1`, five runs): idle 108.5–111.9 fps, panning
+96.9–97.3, a start of 5.4–5.7 s, a hot-seat switch of 94–108 ms at the mean and 203–216 ms at worst. On the benchmark map of
+Phase 2 (generator version 26) the idle frame takes 453 draw calls (457 after Phase 2) and the same 942,371 primitives. The
+generator's version 27 (ADR-550, ADR-551) makes another map from the same template and seed, whose idle frame takes 513 draw
+calls and whose panning peak 521 and 1,038,903 primitives, over the budgets set from the old map: the two budgets are set again
+a tenth over the new map's cost, 573 draw calls and 1,143,000 primitives (`GameTimings`); video memory stays at 712 MB
+(693–710).
+
+The checks on the finished phase, on the tree with the owner's answers of 2026-12-12 (ADR-547 … ADR-553) under it: 4,874
+tests, none failed or skipped; the guard (102 Guard tests); the whole smoke suite, 250 scenarios, none
+failed (two new: `game-artifact-tooltip`, `game-town-hall-open`); the invariant review, which found no rule broken and six
+faults, all fixed: the timeline's build at the frame's end ran on a timeline that had left the tree; the audio director stayed
+in `TreeWatch` after leaving the tree; `PlaysConstruction` and the scene's own test said two things without saying why; the
+`node_added` scan read raw text apart from the other scans; a doc sentence said `ThemedBevels` passes over a box it has seen,
+when it passes over a control whose box has not changed; a date stood in a comment. Found by the same review and settled: an
+artifact tile made two ring boxes of its own (shared), and the shader's instance uniforms have a limit (counted, above).
 
 ### Phase 5: structure (ongoing, one per change)
 - [ ] `TownScreenPanel`'s windows as sections; `PlaceholderLooks` by kind family; `BattleValuation` and `BattleAiCasting`;
