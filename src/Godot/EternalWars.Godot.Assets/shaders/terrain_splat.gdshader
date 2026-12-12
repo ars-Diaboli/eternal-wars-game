@@ -13,6 +13,9 @@
 // One terrain's picture repeats every 8 tiles; to hide the repeat the ground is cut into cells `variation_cell` tiles wide (along the same
 // wandering lines), each showing the picture shifted by its own random amount, and neighbouring cells meet with the same height blend over
 // the same band, so no straight seam and no regular pattern shows.
+// The cost (ADR-534): the band is under half a tile, so a pixel reads its own tile and the three toward its nearest corner, not a 3 × 3
+// square, and a pixel wholly inside one terrain and one cell reads one picture; the steps are written out without arrays indexed in loops,
+// which the GPU cannot keep in registers.
 // Steep ground (cliffs) is textured from the side as well (triplanar), and past `cliff_start` it turns to the cliff picture (ADR-478: a
 // layer of its own, `cliff_layer`, with its detail `cliff_detail`), read from all three sides with its normal map turned to each side, and
 // mixed with the ground's by height, so rock breaks through the grass on a steep bank before it covers it.
@@ -161,16 +164,6 @@ float ramp(float x, float width) {
 	return smoothstep(-width, width, x);
 }
 
-// Along one axis, the shares of the tiles at -1, 0 and +1 from the nearest one; d is how far the pixel is from that tile's centre
-// (-0.5 to 0.5). Each tile's share is the part of the band round the pixel that lies on it, so the shares add up to 1 and a tile's share
-// is already 0 when it enters or leaves the three: no seam anywhere.
-vec3 coverage(float d) {
-	return vec3(
-		ramp(d + 1.5, blend_width) - ramp(d + 0.5, blend_width),
-		ramp(d + 0.5, blend_width) - ramp(d - 0.5, blend_width),
-		ramp(d - 0.5, blend_width) - ramp(d - 1.5, blend_width));
-}
-
 // A terrain's colour (RGB) and height (A) at p (texture space), from above and, where the ground is steep, from the sides; its detail
 // from above only, flat on the sides. The gradients are passed in because this runs inside branches.
 vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 detail, out vec3 glow) {
@@ -196,46 +189,51 @@ vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 
 // The terrain's picture with the repeat hidden: the variation cells round `cell` (the read place in cells) each shift the picture by their
 // own random amount, and where two or four meet they mix by height over the border's band, as two terrains do. RGB = colour, A = height;
 // the detail mixes alike.
+// Well inside a cell (most pixels) only that cell's shift is read.
 vec4 varied_sample(int terrain, vec3 p, vec2 cell, vec3 sides, vec3 dx, vec3 dy, out vec4 detail, out vec3 glow) {
 	ivec2 first = ivec2(floor(cell - 0.5));
 	vec2 past = cell - vec2(first + 1); // how far past the line between the first cells and the next, -0.5 to 0.5
 	vec2 next = vec2(ramp(past.x, blend_width / variation_cell), ramp(past.y, blend_width / variation_cell));
+	float salt = float(layer_of[terrain]) * 17.31;
+	// The cell the pixel is in, and the ones across the nearer lines when it is within their band.
+	ivec2 own = ivec2(past.x > 0.0 ? 1 : 0, past.y > 0.0 ? 1 : 0);
+	vec2 own_share = vec2(own.x == 1 ? next.x : 1.0 - next.x, own.y == 1 ? next.y : 1.0 - next.y);
+	vec4 result = terrain_sample(terrain, p + hash32(vec2(first + own) + salt), sides, dx, dy, detail, glow);
+	if (own_share.x >= 1.0 && own_share.y >= 1.0) {
+		return result;
+	}
 
-	vec4 texels[4];
-	vec4 details[4];
-	vec3 glows[4];
-	float heights[4];
-	float top = -1.0;
-	for (int i = 0; i < 4; i++) {
-		ivec2 offset = ivec2(i % 2, i / 2);
-		float share = (offset.x == 1 ? next.x : 1.0 - next.x) * (offset.y == 1 ? next.y : 1.0 - next.y);
-		heights[i] = -1.0;
-		texels[i] = vec4(0.0);
-		details[i] = FLAT_DETAIL;
-		glows[i] = vec3(0.0);
-		if (share > 0.0) {
-			vec3 shift = hash32(vec2(first + offset) + float(layer_of[terrain]) * 17.31);
-			texels[i] = terrain_sample(terrain, p + shift, sides, dx, dy, details[i], glows[i]);
-			heights[i] = share + texels[i].a * height_relief;
-			top = max(top, heights[i]);
-		}
+	ivec2 across = ivec2(1) - own;
+	float top = own_share.x * own_share.y + result.a * height_relief;
+	float h0 = top;
+	vec4 t1 = vec4(0.0); vec4 d1 = FLAT_DETAIL; vec3 g1 = vec3(0.0); float h1 = -1.0;
+	vec4 t2 = vec4(0.0); vec4 d2 = FLAT_DETAIL; vec3 g2 = vec3(0.0); float h2 = -1.0;
+	vec4 t3 = vec4(0.0); vec4 d3 = FLAT_DETAIL; vec3 g3 = vec3(0.0); float h3 = -1.0;
+	float s1 = (1.0 - own_share.x) * own_share.y;
+	float s2 = own_share.x * (1.0 - own_share.y);
+	float s3 = (1.0 - own_share.x) * (1.0 - own_share.y);
+	if (s1 > 0.0) {
+		t1 = terrain_sample(terrain, p + hash32(vec2(first + ivec2(across.x, own.y)) + salt), sides, dx, dy, d1, g1);
+		h1 = s1 + t1.a * height_relief;
+		top = max(top, h1);
+	}
+	if (s2 > 0.0) {
+		t2 = terrain_sample(terrain, p + hash32(vec2(first + ivec2(own.x, across.y)) + salt), sides, dx, dy, d2, g2);
+		h2 = s2 + t2.a * height_relief;
+		top = max(top, h2);
+	}
+	if (s3 > 0.0) {
+		t3 = terrain_sample(terrain, p + hash32(vec2(first + across) + salt), sides, dx, dy, d3, g3);
+		h3 = s3 + t3.a * height_relief;
+		top = max(top, h3);
 	}
 
 	float line = top - blend_depth;
-	vec4 result = vec4(0.0);
-	detail = vec4(0.0);
-	glow = vec3(0.0);
-	float total = 0.0;
-	for (int i = 0; i < 4; i++) {
-		float share = max(heights[i] - line, 0.0);
-		result += texels[i] * share;
-		detail += details[i] * share;
-		glow += glows[i] * share;
-		total += share;
-	}
-	detail /= total;
-	glow /= total;
-	return result / total;
+	vec4 w = max(vec4(h0, h1, h2, h3) - line, 0.0);
+	float total = w.x + w.y + w.z + w.w;
+	detail = (detail * w.x + d1 * w.y + d2 * w.z + d3 * w.w) / total;
+	glow = (glow * w.x + g1 * w.y + g2 * w.z + g3 * w.w) / total;
+	return (result * w.x + t1 * w.y + t2 * w.z + t3 * w.w) / total;
 }
 
 void fragment() {
@@ -250,45 +248,36 @@ void fragment() {
 	vec2 read_at = at + (bend * 2.0 + wobble * 0.5) * edge_noise;
 	vec2 cell = read_at / variation_cell + vec2(0.37, 0.61); // the cells' borders off the tile edges
 
+	// A border's band is narrower than half a tile, so only the nearest tile and the ones across its nearer edges (2 × 2) have a share.
+	// Along each axis the nearest tile's share is the part of the band round the pixel (d from its centre, -0.5 to 0.5) that lies on it,
+	// the rest the neighbour's: the shares add up to 1 and fall to 0 as a tile leaves the four, so no seam shows anywhere.
 	ivec2 nearest = ivec2(floor(read_at + 0.5));
 	vec2 d = read_at - vec2(nearest);
-	vec3 kx = coverage(d.x);
-	vec3 ky = coverage(d.y);
+	ivec2 toward = ivec2(d.x < 0.0 ? -1 : 1, d.y < 0.0 ? -1 : 1);
+	vec2 own = vec2(ramp(d.x + 0.5, blend_width) - ramp(d.x - 0.5, blend_width), ramp(d.y + 0.5, blend_width) - ramp(d.y - 0.5, blend_width));
+	vec2 other = 1.0 - own;
 
-	// Each terrain's influence: the 3 × 3 tiles' shares, the same terrain on several tiles added up in its first slot.
-	int terrains[9];
-	float influence[9];
-	float strongest = 0.0;
-	for (int i = 0; i < 9; i++) {
-		ivec2 offset = ivec2(i % 3, i / 3);
-		terrains[i] = terrain_at(nearest + offset - 1);
-		influence[i] = kx[offset.x] * ky[offset.y];
-		for (int j = 0; j < i; j++) {
-			if (terrains[j] == terrains[i] && influence[j] > 0.0) {
-				influence[j] += influence[i];
-				influence[i] = 0.0;
-				break;
-			}
-		}
-	}
-	// At the waterline: above it the land's terrains, under it the water's bed, where both are among the nine (ADR-478).
-	float wet = 0.0;
-	float dry = 0.0;
-	for (int i = 0; i < 9; i++) {
-		bool water = terrains[i] == water_terrains.x || terrains[i] == water_terrains.y;
-		wet += water ? influence[i] : 0.0;
-		dry += water ? 0.0 : influence[i];
-	}
+	// Each terrain's influence: the four tiles' shares, the same terrain on several tiles added up in its first slot.
+	ivec4 terrains = ivec4(terrain_at(nearest), terrain_at(nearest + ivec2(toward.x, 0)), terrain_at(nearest + ivec2(0, toward.y)), terrain_at(nearest + toward));
+	vec4 influence = vec4(own.x * own.y, other.x * own.y, own.x * other.y, other.x * other.y);
+	if (terrains.y == terrains.x) { influence.x += influence.y; influence.y = 0.0; }
+	if (terrains.z == terrains.x) { influence.x += influence.z; influence.z = 0.0; }
+	else if (terrains.z == terrains.y && influence.y > 0.0) { influence.y += influence.z; influence.z = 0.0; }
+	if (terrains.w == terrains.x) { influence.x += influence.w; influence.w = 0.0; }
+	else if (terrains.w == terrains.y && influence.y > 0.0) { influence.y += influence.w; influence.w = 0.0; }
+	else if (terrains.w == terrains.z && influence.z > 0.0) { influence.z += influence.w; influence.w = 0.0; }
+	// At the waterline: above it the land's terrains, under it the water's bed, where both are among the four (ADR-478).
+	bvec4 water = bvec4(
+		terrains.x == water_terrains.x || terrains.x == water_terrains.y, terrains.y == water_terrains.x || terrains.y == water_terrains.y,
+		terrains.z == water_terrains.x || terrains.z == water_terrains.y, terrains.w == water_terrains.x || terrains.w == water_terrains.y);
+	vec4 wet_share = vec4(water);
+	float wet = dot(influence, wet_share);
+	float dry = dot(influence, 1.0 - wet_share);
 	if (wet > 0.0 && dry > 0.0) {
 		float above = smoothstep(sea_y - shore_band, sea_y + shore_band, local_position.y);
-		for (int i = 0; i < 9; i++) {
-			bool water = terrains[i] == water_terrains.x || terrains[i] == water_terrains.y;
-			influence[i] *= water ? 1.0 - above : above;
-		}
+		influence *= mix(vec4(above), vec4(1.0 - above), wet_share);
 	}
-	for (int i = 0; i < 9; i++) {
-		strongest = max(strongest, influence[i]);
-	}
+	float strongest = max(max(influence.x, influence.y), max(influence.z, influence.w));
 
 	// Sides only where the ground is steep: gentle slopes keep the plain top-down picture.
 	vec3 sides = pow(max(abs(normalize(local_normal)) - 0.45, 0.0), vec3(2.0));
@@ -297,42 +286,45 @@ void fragment() {
 	// Height-based blend: a terrain stands at its influence plus its ground's height there; the ones within blend_depth of the highest show,
 	// each by how far it rises above that line. The strongest terrain stands at least at its influence, so one that cannot rise to within
 	// blend_depth of that even at its highest is not read at all: well inside a terrain that is every other one.
-	vec3 colors[9];
-	vec4 details[9];
-	vec3 glows[9];
-	float heights[9];
-	float top = 0.0;
-	for (int i = 0; i < 9; i++) {
-		colors[i] = vec3(0.0);
-		details[i] = FLAT_DETAIL;
-		glows[i] = vec3(0.0);
-		heights[i] = -1.0;
-		if (influence[i] > 0.0 && influence[i] + height_relief + blend_depth > strongest) {
-			vec4 texel = varied_sample(terrains[i], p, cell, sides, dx, dy, details[i], glows[i]);
-			colors[i] = texel.rgb;
-			heights[i] = influence[i] + texel.a * height_relief;
-			top = max(top, heights[i]);
-		}
-	}
-
-	float line = top - blend_depth;
+	float reach = height_relief + blend_depth;
 	vec3 color = vec3(0.0);
-	vec4 detail = vec4(0.0);
+	vec4 detail = FLAT_DETAIL;
 	vec3 glow = vec3(0.0);
 	float ground_height = 0.0;
-	float total = 0.0;
-	for (int i = 0; i < 9; i++) {
-		float share = max(heights[i] - line, 0.0);
-		color += colors[i] * share;
-		detail += details[i] * share;
-		glow += glows[i] * share;
-		ground_height += (heights[i] - influence[i]) * share;
-		total += share;
+	if (influence.x >= 1.0) {
+		// Well inside a tile of one terrain (most pixels): that terrain alone.
+		vec4 texel = varied_sample(terrains.x, p, cell, sides, dx, dy, detail, glow);
+		color = texel.rgb;
+		ground_height = texel.a * height_relief;
+	} else {
+		vec4 c0 = vec4(0.0); vec4 c1 = vec4(0.0); vec4 c2 = vec4(0.0); vec4 c3 = vec4(0.0);
+		vec4 d0 = FLAT_DETAIL; vec4 d1 = FLAT_DETAIL; vec4 d2 = FLAT_DETAIL; vec4 d3 = FLAT_DETAIL;
+		vec3 g0 = vec3(0.0); vec3 g1 = vec3(0.0); vec3 g2 = vec3(0.0); vec3 g3 = vec3(0.0);
+		vec4 heights = vec4(-1.0);
+		if (influence.x > 0.0 && influence.x + reach > strongest) {
+			c0 = varied_sample(terrains.x, p, cell, sides, dx, dy, d0, g0);
+			heights.x = influence.x + c0.a * height_relief;
+		}
+		if (influence.y > 0.0 && influence.y + reach > strongest) {
+			c1 = varied_sample(terrains.y, p, cell, sides, dx, dy, d1, g1);
+			heights.y = influence.y + c1.a * height_relief;
+		}
+		if (influence.z > 0.0 && influence.z + reach > strongest) {
+			c2 = varied_sample(terrains.z, p, cell, sides, dx, dy, d2, g2);
+			heights.z = influence.z + c2.a * height_relief;
+		}
+		if (influence.w > 0.0 && influence.w + reach > strongest) {
+			c3 = varied_sample(terrains.w, p, cell, sides, dx, dy, d3, g3);
+			heights.w = influence.w + c3.a * height_relief;
+		}
+		float top = max(max(max(heights.x, heights.y), max(heights.z, heights.w)), 0.0);
+		vec4 share = max(heights - (top - blend_depth), 0.0);
+		float total = share.x + share.y + share.z + share.w;
+		color = (c0.rgb * share.x + c1.rgb * share.y + c2.rgb * share.z + c3.rgb * share.w) / total;
+		detail = (d0 * share.x + d1 * share.y + d2 * share.z + d3 * share.w) / total;
+		glow = (g0 * share.x + g1 * share.y + g2 * share.z + g3 * share.w) / total;
+		ground_height = dot(heights - influence, share) / total;
 	}
-	color /= total;
-	detail /= total;
-	glow /= total;
-	ground_height /= total;
 
 	// The normal map read from above: its X along the map's x, its Y (up the picture) along -z.
 	vec2 bend_xy = (detail.xy * 2.0 - 1.0) * normal_strength;

@@ -25,7 +25,7 @@ public class GameTimingsTests
     [InlineData(7001, 10, 10, 120, "starting took 7001 ms, over 7000 ms")]
     [InlineData(3000, 17, 10, 120, "idle frames ran at 58.8 fps, under 60")]
     [InlineData(3000, 10, 17, 120, "panning ran at 58.8 fps, under 60")]
-    [InlineData(3000, 10, 10, 501, "a switch took 501 ms, over 500 ms")]
+    [InlineData(3000, 10, 10, 401, "a switch took 401 ms, over 400 ms")]
     public void EachBudget_IsReportedWhenMissed(double startMs, double idleMs, double panMs, double switchMs, string miss)
     {
         var timings = Timings(startMs, FrameStats.Of([idleMs]), FrameStats.Of([panMs]), FrameStats.Of([40, switchMs]));

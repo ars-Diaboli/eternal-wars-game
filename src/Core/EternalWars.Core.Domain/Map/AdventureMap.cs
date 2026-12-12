@@ -116,6 +116,9 @@ public sealed class AdventureMap
     /// </summary>
     public ReadOnlySpan<sbyte> Corners(int level) => _ground[level];
 
+    /// <summary>The terrain of every tile of a level, row by row (<see cref="Width"/> to a row): for what is worked out from it to find what changed.</summary>
+    public ReadOnlySpan<TerrainType> Terrains(int level) => _terrain[level];
+
     /// <summary>Whether any corner is off 0; a map whose ground was never shaped has none.</summary>
     public bool HasGroundHeights => _ground.Any(level => level.Any(h => h != 0));
 

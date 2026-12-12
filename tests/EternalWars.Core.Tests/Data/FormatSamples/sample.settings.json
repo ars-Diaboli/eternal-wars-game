@@ -22,7 +22,8 @@
     "groundClutter": true,
     "hints": true,
     "atmosphere": true,
-    "language": "en"
+    "language": "en",
+    "graphics": "High"
   },
   "layout": {
     "initiativeBar": "Bottom",

@@ -548,5 +548,7 @@ so the texture must also hold up close:
    on the surface), that it looks even (no waves, streaks or big blotches), the colour and value range, and that the light parts match
    the height map's raised parts.
 4. Downsize the picture and its maps to 1024 px (edges wrapped, normal maps renormalised, the 16-bit height cut to 8 bits), put them in
-   `src/Godot/EternalWars.Godot.Assets/textures/terrain/` (adventure-only pictures in `textures/terrain/adventure/`, ADR-240), add a line to `CREDITS.md` with the tool and its licence terms, and look at them in the `game-weeks` and `game-battle-3d`
+   `src/Godot/EternalWars.Godot.Assets/textures/terrain/` (adventure-only pictures in `textures/terrain/adventure/`, ADR-240), imported
+   lossless without mipmaps like the others (the map reads that imported file straight, ADR-534; another import is read through video
+   memory, slower), add a line to `CREDITS.md` with the tool and its licence terms, and look at them in the `game-weeks` and `game-battle-3d`
    smoke scenarios. If the map then looks too loud, tone it down in the game's light and grading, not in the texture.

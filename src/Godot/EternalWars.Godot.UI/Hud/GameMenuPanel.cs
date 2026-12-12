@@ -42,6 +42,8 @@ public partial class GameMenuPanel : CenterContainer
         Text = Texts.Key("settings.atmosphere"),
         TooltipText = Texts.Key("settings.atmosphere.tip"),
     };
+    private readonly OptionButton _graphics = WithTooltip(
+        Choices(Texts.Key("settings.graphics.high"), Texts.Key("settings.graphics.medium"), Texts.Key("settings.graphics.low")), Texts.Key("settings.graphics.tip"));
     private readonly Dictionary<string, (HSlider Slider, Label Value)> _volumes = [];
     private readonly CheckBox _mute = new() { Text = Texts.Key("sound.mute") };
     private AudioSettings _audio = AudioSettings.Default;
@@ -182,6 +184,8 @@ public partial class GameMenuPanel : CenterContainer
         _clutter.Toggled += on => ChangeInterface(_interface with { GroundClutter = on });
         settings.AddChild(_atmosphere); // a graphics setting (ADR-488)
         _atmosphere.Toggled += on => ChangeInterface(_interface with { Atmosphere = on });
+        settings.AddRow(Texts.Key("settings.graphics"), _graphics, 180); // the graphics level (ADR-530), in the order of GraphicsQuality
+        _graphics.ItemSelected += index => ChangeInterface(_interface with { Graphics = (GraphicsQuality)index });
         settings.AddRow(Texts.Key("settings.window"), _window, 180);
         _window.ItemSelected += index => ChangeInterface(_interface with { Window = (WindowMode)index });
         settings.AddRow(Texts.Key("settings.icons"), _icons, 180);
@@ -316,6 +320,7 @@ public partial class GameMenuPanel : CenterContainer
         _grid.SetPressedNoSignal(settings.ShowGrid);
         _clutter.SetPressedNoSignal(settings.GroundClutter);
         _atmosphere.SetPressedNoSignal(settings.Atmosphere);
+        _graphics.Selected = (int)settings.Normalized().Graphics;
         _window.Selected = (int)settings.Window;
         _icons.Selected = (int)settings.Icons;
         _cursors.Selected = (int)settings.Cursors;

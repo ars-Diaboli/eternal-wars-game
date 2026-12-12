@@ -38,7 +38,7 @@ internal sealed class GameParts
     /// <summary>The rendering budget overlay (ADR-308), F3, for the whole run.</summary>
     public BudgetOverlay Budget { get; } = new();
 
-    /// <summary>Writes the autosaves in the order they were taken, off the game's thread (P27).</summary>
+    /// <summary>Serializes and writes the autosaves in the order they were taken, off the game's thread (ADR-532).</summary>
     public AutosaveWriter Autosaves { get; } = new();
 
     public string SaveFolder { get; set; } = "";

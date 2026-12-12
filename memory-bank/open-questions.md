@@ -7,7 +7,7 @@ Every question has a stable id (`RMG-8`, `TOWN-4`, …) so the roadmap and ADRs 
 design area**; its lettered points (a, b, …) are parts of the same decision. **🚧** marks a question that stops a roadmap
 item; the others can wait. Each question ends with a **proposal** the agent will use if the owner agrees.
 
-**Updated 2026-12-11**: MAP-38 (a garrison's flag and sight) answered (ADR-520); CMB-14 and EVT-7 asked by the fourth code review.
+**Updated 2026-12-12**: MAP-38 (a garrison's flag and sight) answered (ADR-520); CMB-14 and EVT-7 asked by the fourth code review; CONT-8 (the scenery models' weight) asked by its Phase 2.
 
 ## 🚧 Blocking now
 
@@ -48,6 +48,16 @@ the Behemoth line; whether a non-dragon line stays Large (Behemoths, Hydras or n
 
 **Proposal**: no for the dwellings (a closed line is skipped, so a town never holds more than seven lines) and yes for the Capitol (a
 map's author may give a second one); the editor's validator warns about a Build that will be skipped.
+
+<a id="cont-8"></a>
+**CONT-8 The scenery models' weight.** On the 256² map the scenery models are what the frame and a hot-seat switch still wait for:
+about 6 ms of the editor's 13 ms on the GPU (1,710 draw calls, 2.94 M triangles; painting stops at about 40 fps), and 134–201 ms of a
+switch the first time a player sees the large ones (`scenery_forest_large_green`, the `rock_huge_*` set: textures of about 4.7 MB each;
+[plan](../docs/papers/code-health-plan-2026-12-11.md#open-after-phase-2)). Reading them ahead costs video memory and hitches; letting
+them arrive after the switch makes them pop in. May the models be made lighter?
+
+**Proposal**: yes: the large scenery models' textures at half size (1024 → 512, which the map camera's distance does not show) and
+the importer's levels of detail switched on for scenery, checked by shots from the closest zoom; no pop-in.
 
 ## Combat
 

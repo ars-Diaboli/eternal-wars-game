@@ -37,6 +37,27 @@ public class RenderLoadTests
             new RenderLoad(1234, 2_000_000, 512 * Megabyte, 9000, 3, 400).Text());
 
     [Fact]
+    public void TheShadowPasses_WhenRead_AreTheLastNumbers_AndTheirPeakIsKept()
+    {
+        var one = new RenderLoad(1234, 2_000_000, 512 * Megabyte, 9000, 3, 400) { ShadowDrawCalls = 800, ShadowPrimitives = 1_500_000 };
+
+        Assert.Equal(
+            "  1,234 draw calls    2,000,000 primitives      512 MB video     9,000 nodes (3 orphans)      400 batches   (shadows 800 / 1,500,000)",
+            one.Text());
+        var peak = one.Max(one with { ShadowDrawCalls = 900, ShadowPrimitives = 10 });
+        Assert.Equal((900L, 1_500_000L), (peak.ShadowDrawCalls, peak.ShadowPrimitives));
+    }
+
+    [Fact]
+    public void TheGame_WithItsIdleRenderTimes_ReportsTheGpuAndTheCpu()
+    {
+        var timings = Game() with { IdleRender = (FrameStats.Of([15, 15, 16]), FrameStats.Of([2, 2, 3])) };
+
+        Assert.Contains("idle render GPU mean   15.3 ms   p95   16.0 ms;   CPU mean    2.3 ms   p95    3.0 ms", timings.Text(), StringComparison.Ordinal);
+        Assert.DoesNotContain("idle render", Game().Text(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ABudget_NamesEachNumberOverIt()
     {
         var budget = new RenderBudget(DrawCalls: 1000, Primitives: 50_000, VideoMemoryBytes: 256 * Megabyte);

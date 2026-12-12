@@ -1,8 +1,10 @@
 using EternalWars.Core.Data.Settings;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Art;
+using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.UI;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -47,6 +49,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         // "Detailed tooltips" (ADR-154): the information windows' formulas and numbers, kept with the speeds.
         parts.Interface = SettingsFile.LoadInterface(parts.SettingsPath);
         WindowModes.Apply(parts.Interface.Window); // the window mode (ADR-186), at start and whenever it changes
+        GraphicsLevels.ApplyToRenderer(parts.Root.GetViewport(), GraphicsLevel.Of(parts.Interface.Graphics)); // the graphics level (ADR-530), too
         ApplyUiScale();
         EternalWars.Godot.UI.Widgets.BevelFrame.Opacity = parts.Interface.PanelOpacityPercent / 100f; // the HUD's panels (ADR-310)
         // A smaller window may need a smaller scale. Setting the factor fires the signal once more; the size is the same, so is the factor.
@@ -151,14 +154,22 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
             context.ShowHints = settings.Hints;
         }
 
+        var graphics = GraphicsLevel.Of(settings.Graphics); // ADR-530: the renderer, the map, the battle and the town scene
+        GraphicsLevels.ApplyToRenderer(parts.Root.GetViewport(), graphics);
         if (GodotObject.IsInstanceValid(parts.Atmosphere))
         {
             parts.Atmosphere.Enabled = settings.Atmosphere; // ADR-488
+            parts.Atmosphere.Graphics = graphics;
+        }
+
+        if (GodotObject.IsInstanceValid(parts.Hud) && parts.Hud.TownScreen.Scene is { } town && GodotObject.IsInstanceValid(town))
+        {
+            town.Graphics = graphics;
         }
 
         if (GodotObject.IsInstanceValid(parts.Battle))
         {
-            parts.Battle.CameraEnvironment = AtmosphereView.BattleEnvironment(settings.Atmosphere);
+            parts.Battle.CameraEnvironment = AtmosphereView.BattleEnvironment(settings.Atmosphere, graphics);
             parts.Battle.ShowGrid = settings.BattleGrid;
             parts.Battle.ShowReach = settings.BattleReach;
         }

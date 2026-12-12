@@ -1,5 +1,4 @@
-using System.Security.Cryptography;
-using System.Text;
+using System.Buffers;
 
 namespace EternalWars.Core.Domain.Game;
 
@@ -34,40 +33,103 @@ public static class GameStateDigest
     public const int CurrentVersion = FourthVersion;
 
     /// <summary>The digest of <paramref name="state"/> in <paramref name="version"/> (<see cref="CurrentVersion"/> when left out).</summary>
-    public static string Compute(GameState state, int version = CurrentVersion) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Describe(state, version))))[..16];
+    public static string Compute(GameState state, int version = CurrentVersion)
+    {
+        // The text goes into the hash as it is written, never built whole (ADR-536).
+        using var hash = new DigestHash();
+        Write(state, version, hash);
+        return hash.Finish();
+    }
 
-    /// <summary>The canonical text the digest is computed from (handy when two digests differ).</summary>
+    /// <summary>The canonical text the digest is computed from (handy when two digests differ): the digest is its UTF-8 bytes' SHA-256.</summary>
     public static string Describe(GameState state, int version = CurrentVersion)
+    {
+        using var text = new DigestText();
+        Write(state, version, text);
+        return text.ToString();
+    }
+
+    /// <summary>
+    /// Writes the canonical text, the one path of <see cref="Compute"/> and <see cref="Describe"/>. A line's holes are formatted in the invariant
+    /// culture (<see cref="DigestLine"/>); a hole that is a string made by an interpolation of its own keeps that interpolation's culture, as each
+    /// version's text was written.
+    /// </summary>
+    private static void Write(GameState state, int version, DigestWriter w)
     {
         if (version is < FirstVersion or > CurrentVersion)
         {
             throw new ArgumentOutOfRangeException(nameof(version), version, $"Digest versions are {FirstVersion} to {CurrentVersion}.");
         }
 
-        var text = new StringBuilder();
+        Calendar(state, version, w);
+        People(state, w);
+        Objects(state, w);
+        Extras(state, w);
+
+        // Map events (ADR-115) only on maps that have them, so older replays keep their digests.
+        // From version 3 the running events are the shared slot's (a person's are in its slot's line); before it the one slot's, whichever turn's.
+        var slots = state.TurnSlots.Busy.ToList();
+        var shown = version >= 3 || slots.Count == 0 ? state.TurnSlots.Shared : slots[0].Slot;
+        if (state.MapEvents.Describe(shown.Events) is { Length: > 0 } mapEvents)
+        {
+            w.Line($"events {mapEvents}");
+        }
+
+        // The deciding battle of an arena or a tournament (ADR-097, ADR-366) only once it is chosen, so older replays keep their digests; the
+        // line keeps its "arena" label for both, so arena replays keep theirs.
+        if (state.DecidingBattle is { } arena)
+        {
+            w.Line($"arena {arena.CombatPlace?.Value} {arena.Attacker?.Value}:{arena.AttackerHero?.Value} {arena.Defender?.Value}:{arena.DefenderHero?.Value} {arena.Result} {arena.Winner?.Value}");
+        }
+
+        // The scenario tracking (ADR-213) from version 2 on, once the game has started (a scenario not started tracks nothing, so the generator's
+        // and the editor's pinned texts hold).
+        if (version >= SecondVersion && state.IsStarted)
+        {
+            w.Line($"{state.Tracking.Describe()}");
+        }
+
+        w.Line($"outcome {state.Outcome?.Winners.Count} {state.Outcome?.Date}");
+
+        // The shared slot as ever (on a day played turn by turn it is the only one); before version 3 there was one slot, whichever turn's.
+        Slot(shown, version, w);
+        if (version >= 3)
+        {
+            foreach (var (player, slot) in slots.Where(s => s.Player is not null))
+            {
+                w.Line($"slot {player!.Value.Value}{slot.Events.Describe()}");
+                Slot(slot, version, w);
+            }
+        }
+    }
+
+    private static void Calendar(GameState state, int version, DigestWriter w)
+    {
         // From version 3 a simultaneous day's current player is its host's turn, whichever open turn a view watches (GameSession.Watch, ADR-366);
         // before it, the turn the game was in (ADR-451).
         var current = version >= 3 && state.IsSimultaneous ? state.IndexOf(state.TurnSlots.HostTurn(state.Options.HostPlayer)) : state.CurrentPlayerPlace;
-        Line($"date {state.Date} player {current} rng {state.RandomState} started {state.IsStarted}");
+        w.Line($"date {state.Date} player {current} rng {state.RandomState} started {state.IsStarted}");
 
         // The simultaneous days (ADR-197) only when they are on, so older replays keep their digests.
         if (state.IsSimultaneous || state.SimultaneousEnded || state.SimultaneousConflict is not null)
         {
-            Line($"open {string.Join(',', state.OpenTurns.Select(p => p.Value))} ended {state.SimultaneousEnded} conflict {state.SimultaneousConflict}");
+            w.Line($"open {string.Join(',', state.OpenTurns.Select(p => p.Value))} ended {state.SimultaneousEnded} conflict {state.SimultaneousConflict}");
         }
         if (state.WeekEvent.Kind != Turns.WeekEventKind.None || state.NextWeekEvent.Kind != Turns.WeekEventKind.None)
         {
-            Line($"week {state.WeekEvent.Kind} {state.WeekEvent.Creature} next {state.NextWeekEvent.Kind} {state.NextWeekEvent.Creature}");
+            w.Line($"week {state.WeekEvent.Kind} {state.WeekEvent.Creature} next {state.NextWeekEvent.Kind} {state.NextWeekEvent.Creature}");
         }
+    }
 
+    private static void People(GameState state, DigestWriter w)
+    {
         foreach (var player in state.Players)
         {
             // Keys (ADR-071) only when there are any, so older replays keep their digests.
             var keys = player.Keys.Count == 0 ? "" : $" keys {string.Join(',', player.Keys)}";
             // Likewise auto combat (ADR-090) only when it is on.
             var auto = player.AutoCombat == Battles.AutoCombatMode.Off ? "" : $" auto {player.AutoCombat}";
-            Line($"player {player.Id.Value} team {player.Team.Value} {player.Resources} defeated {player.IsDefeated} townless {player.TownlessSince?.AbsoluteDay}{keys}{auto}");
+            w.Line($"player {player.Id.Value} team {player.Team.Value} {player.Resources} defeated {player.IsDefeated} townless {player.TownlessSince?.AbsoluteDay}{keys}{auto}");
         }
 
         // Garrison heroes (ADR-112) after the map's, marked, so older replays keep their digests.
@@ -78,118 +140,103 @@ public static class GameStateDigest
             var statuses = hero.Statuses.Count == 0 ? "" : $" statuses {string.Join(',', hero.Statuses)}";
             var book = hero.HasSpellBook ? $" book {string.Join(',', hero.Spells.Select(s => $"{s.Key}:{s.Value}"))}" : "";
             book += hero.WarcriesLearned > 0 ? $" warcries {hero.WarcriesLearned}" : "";
-            Line($"{kind} {hero.Id.Value} owner {hero.Owner.Value} at {hero.Position} mp {hero.MovementPoints}/{hero.MaxMovementPoints} mana {hero.Mana} xp {hero.Experience} stats {hero.Attack}/{hero.Defense}/{hero.SpellPower}/{hero.Knowledge} level {hero.Level}{(hero.WitchHutLevel is { } hut ? $" hut {hut}" : "")} skills {hero.Skills} machines {string.Join(',', hero.WarMachines.Order())} artifacts {hero.Artifacts} army {army}{statuses}{book}");
+            w.Line($"{kind} {hero.Id.Value} owner {hero.Owner.Value} at {hero.Position} mp {hero.MovementPoints}/{hero.MaxMovementPoints} mana {hero.Mana} xp {hero.Experience} stats {hero.Attack}/{hero.Defense}/{hero.SpellPower}/{hero.Knowledge} level {hero.Level}{(hero.WitchHutLevel is { } hut ? $" hut {hut}" : "")} skills {hero.Skills} machines {string.Join(',', hero.WarMachines.Order())} artifacts {hero.Artifacts} army {army}{statuses}{book}");
         }
 
         foreach (var hero in state.RetiredHeroes)
         {
-            Line($"retired {hero.Id.Value} {hero.Definition} owner {hero.Owner.Value} xp {hero.Experience} level {hero.Level} skills {hero.Skills} artifacts {hero.Artifacts} army {Slots(hero.Army)}");
+            w.Line($"retired {hero.Id.Value} {hero.Definition} owner {hero.Owner.Value} xp {hero.Experience} level {hero.Level} skills {hero.Skills} artifacts {hero.Artifacts} army {Slots(hero.Army)}");
         }
+    }
 
-        foreach (var mapObject in state.Objects.OrderBy(o => o.Id.Value))
+    /// <summary>
+    /// The objects in id order, objects of one id in the list's order: each sorted by its id and its place in the list together, in a pooled
+    /// array.
+    /// </summary>
+    private static void Objects(GameState state, DigestWriter w)
+    {
+        var objects = state.Objects;
+        var order = ArrayPool<long>.Shared.Rent(objects.Count);
+        try
         {
-            var detail = mapObject.DigestState();
-            var visits = mapObject.Visits.IsSpent ? $" visits {mapObject.Visits}" : "";
-            Line($"object {mapObject.Id.Value} {mapObject.Definition.Id} at {mapObject.Position} {detail}{visits}");
-        }
+            for (var i = 0; i < objects.Count; i++)
+            {
+                order[i] = ((long)objects[i].Id.Value << 32) | (uint)i;
+            }
 
+            Array.Sort(order, 0, objects.Count);
+            for (var i = 0; i < objects.Count; i++)
+            {
+                var mapObject = objects[(int)(order[i] & uint.MaxValue)];
+                var visits = mapObject.Visits.IsSpent ? $" visits {mapObject.Visits}" : "";
+                w.Line($"object {mapObject.Id.Value} {mapObject.Definition.Id} at {mapObject.Position} {mapObject.DigestState()}{visits}");
+            }
+        }
+        finally
+        {
+            ArrayPool<long>.Shared.Return(order);
+        }
+    }
+
+    private static void Extras(GameState state, DigestWriter w)
+    {
         if (state.DrawnRelics.Count > 0)
         {
-            Line($"relics drawn {string.Join(',', state.DrawnRelics)}");
+            w.Line($"relics drawn {string.Join(',', state.DrawnRelics)}");
         }
 
         foreach (var (zone, relics) in state.ZoneDrawnRelics.Where(z => z.Value.Count > 0))
         {
-            Line($"relics drawn zone {zone} {string.Join(',', relics)}");
+            w.Line($"relics drawn zone {zone} {string.Join(',', relics)}");
         }
 
         foreach (var caravan in state.Caravans)
         {
-            Line($"caravan {caravan.Id} owner {caravan.Owner.Value} {caravan.Source}->{caravan.Destination} {caravan.Creature}x{caravan.Count} days {caravan.DaysLeft} paid {caravan.Paid}{(caravan.Cargo is { } cargo ? $" cargo {cargo}" : "")}");
+            w.Line($"caravan {caravan.Id} owner {caravan.Owner.Value} {caravan.Source}->{caravan.Destination} {caravan.Creature}x{caravan.Count} days {caravan.DaysLeft} paid {caravan.Paid}{(caravan.Cargo is { } cargo ? $" cargo {cargo}" : "")}");
         }
 
         // The Grail (ADR-140) only on maps that have one or holes, so older replays keep their digests; a tournament's per zone (ADR-366).
         if (state.Grail.Position is not null || state.Grail.Holes.Count > 0 || state.Grail.Zones.Any())
         {
-            Line($"grail {state.Grail.Position} found {state.Grail.IsFound} holes {string.Join(',', state.Grail.Holes.OrderBy(h => h.Level).ThenBy(h => h.Y).ThenBy(h => h.X))} puzzle {state.Grail.PuzzleOrigin}");
+            w.Line($"grail {state.Grail.Position} found {state.Grail.IsFound} holes {string.Join(',', state.Grail.Holes.OrderBy(h => h.Level).ThenBy(h => h.Y).ThenBy(h => h.X))} puzzle {state.Grail.PuzzleOrigin}");
             foreach (var (zone, site) in state.Grail.Zones)
             {
-                Line($"grail zone {zone.Value} {site.Position} found {site.IsFound} puzzle {site.PuzzleOrigin}");
+                w.Line($"grail zone {zone.Value} {site.Position} found {site.IsFound} puzzle {site.PuzzleOrigin}");
             }
 
             foreach (var (player, pieces) in state.Grail.AllPieces)
             {
-                Line($"puzzle {player.Value} {string.Join(',', pieces)}");
+                w.Line($"puzzle {player.Value} {string.Join(',', pieces)}");
             }
         }
+    }
 
-        // Map events (ADR-115) only on maps that have them, so older replays keep their digests.
-        // From version 3 the running events are the shared slot's (a person's are in its slot's line); before it the one slot's, whichever turn's.
-        var slots = state.TurnSlots.Busy.ToList();
-        var shown = version >= 3 || slots.Count == 0 ? state.TurnSlots.Shared : slots[0].Slot;
-        if (state.MapEvents.Describe(shown.Events) is { Length: > 0 } mapEvents)
+    private static void Slot(TurnSlot slot, int version, DigestWriter w)
+    {
+        w.Line($"decision {DecisionText(slot.Decision, version)}");
+        if (slot.Battle is { } battle)
         {
-            Line($"events {mapEvents}");
+            Battle(battle, w);
+        }
+    }
+
+    private static void Battle(Battles.BattleState battle, DigestWriter w)
+    {
+        w.Line($"battle {battle.Phase} width {battle.Width} round {battle.Round} active {battle.ActiveUnit?.Id}");
+        foreach (var (side, mana) in battle.ManaLeft.OrderBy(m => m.Key))
+        {
+            w.Line($"mana {side} {mana} cast {battle.CastRounds.GetValueOrDefault(side)}");
         }
 
-        // The deciding battle of an arena or a tournament (ADR-097, ADR-366) only once it is chosen, so older replays keep their digests; the
-        // line keeps its "arena" label for both, so arena replays keep theirs.
-        if (state.DecidingBattle is { } arena)
+        foreach (var unit in battle.Units)
         {
-            Line($"arena {arena.CombatPlace?.Value} {arena.Attacker?.Value}:{arena.AttackerHero?.Value} {arena.Defender?.Value}:{arena.DefenderHero?.Value} {arena.Result} {arena.Winner?.Value}");
+            var spells = unit.Spells.Count == 0 ? "" : $" spells {string.Join(',', unit.Spells.Select(s => $"{s.Spell}:{s.UntilRound}"))}";
+            w.Line($"unit {unit.Id} {unit.Side} {unit.Creature.Id} {unit.Count}/{unit.TopHealth} at {unit.Position} shots {unit.ShotsLeft}{spells}");
         }
 
-        // The scenario tracking (ADR-213) from version 2 on, once the game has started (a scenario not started tracks nothing, so the generator's
-        // and the editor's pinned texts hold).
-        if (version >= SecondVersion && state.IsStarted)
+        foreach (var structure in battle.Siege?.Structures ?? [])
         {
-            Line($"{state.Tracking.Describe()}");
-        }
-
-        Line($"outcome {state.Outcome?.Winners.Count} {state.Outcome?.Date}");
-
-        // The shared slot as ever (on a day played turn by turn it is the only one); before version 3 there was one slot, whichever turn's.
-        Slot(shown);
-        if (version >= 3)
-        {
-            foreach (var (player, slot) in slots.Where(s => s.Player is not null))
-            {
-                Line($"slot {player!.Value.Value}{slot.Events.Describe()}");
-                Slot(slot);
-            }
-        }
-
-        return text.ToString();
-
-        void Line(FormattableString line) => text.Append(FormattableString.Invariant(line)).Append('\n');
-
-        void Slot(TurnSlot slot)
-        {
-            Line($"decision {DecisionText(slot.Decision, version)}");
-            if (slot.Battle is { } battle)
-            {
-                Battle(battle);
-            }
-        }
-
-        void Battle(Battles.BattleState battle)
-        {
-            Line($"battle {battle.Phase} width {battle.Width} round {battle.Round} active {battle.ActiveUnit?.Id}");
-            foreach (var (side, mana) in battle.ManaLeft.OrderBy(m => m.Key))
-            {
-                Line($"mana {side} {mana} cast {battle.CastRounds.GetValueOrDefault(side)}");
-            }
-
-            foreach (var unit in battle.Units)
-            {
-                var spells = unit.Spells.Count == 0 ? "" : $" spells {string.Join(',', unit.Spells.Select(s => $"{s.Spell}:{s.UntilRound}"))}";
-                Line($"unit {unit.Id} {unit.Side} {unit.Creature.Id} {unit.Count}/{unit.TopHealth} at {unit.Position} shots {unit.ShotsLeft}{spells}");
-            }
-
-            foreach (var structure in battle.Siege?.Structures ?? [])
-            {
-                Line($"siege {structure.Id} {structure.Kind} {structure.Health}/{structure.MaxHealth}");
-            }
+            w.Line($"siege {structure.Id} {structure.Kind} {structure.Health}/{structure.MaxHealth}");
         }
     }
 

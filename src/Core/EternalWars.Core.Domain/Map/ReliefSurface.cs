@@ -153,7 +153,15 @@ public static class ReliefSurface
     /// <paramref name="top"/>) and the next <paramref name="step"/> on (tile units); indexed [column, row]. Each corner row's cubic along x is
     /// worked out once a column, so a mesh's worth of points costs about one cubic each.
     /// </summary>
-    public static float[,] Grid(AdventureMap map, int level, float left, float top, float step, int columns, int rows)
+    public static float[,] Grid(AdventureMap map, int level, float left, float top, float step, int columns, int rows) =>
+        Grid(map, level, left, top, step, 0, 0, columns, rows);
+
+    /// <summary>
+    /// Part of a <see cref="Grid(AdventureMap, int, float, float, float, int, int)"/>: its points from column <paramref name="firstColumn"/> and row
+    /// <paramref name="firstRow"/> on, each exactly as the whole grid works it out (its place is <paramref name="left"/> + column × step), so a
+    /// part worked out again after an edit matches the whole (ADR-533). Indexed [column − first, row − first].
+    /// </summary>
+    public static float[,] Grid(AdventureMap map, int level, float left, float top, float step, int firstColumn, int firstRow, int columns, int rows)
     {
         // Where each point falls: its tile's first corner and how far across it.
         static (int Corner, float Fraction) Place(float at, int size)
@@ -166,48 +174,70 @@ public static class ReliefSurface
         var across = new (int Corner, float Fraction)[columns];
         for (var i = 0; i < columns; i++)
         {
-            across[i] = Place(left + (i * step), map.Width);
+            across[i] = Place(left + ((firstColumn + i) * step), map.Width);
         }
 
         var down = new (int Corner, float Fraction)[rows];
         for (var j = 0; j < rows; j++)
         {
-            down[j] = Place(top + (j * step), map.Height);
+            down[j] = Place(top + ((firstRow + j) * step), map.Height);
         }
 
         // The corner rows the points read: one before the first point's tile to two past the last's, within the map.
-        var firstRow = Math.Max(down.Min(d => d.Corner) - 1, 0);
-        var lastRow = Math.Min(down.Max(d => d.Corner) + 2, map.Height);
+        var topCorner = Math.Max(down.Min(d => d.Corner) - 1, 0);
+        var bottomCorner = Math.Min(down.Max(d => d.Corner) + 2, map.Height);
         var corners = ShownRelief.Corners(map, level);
         var stride = map.Width + 1;
-        var alongX = new float[columns, lastRow - firstRow + 1];
-        for (var row = firstRow; row <= lastRow; row++)
+        var alongX = new float[columns, bottomCorner - topCorner + 1];
+        for (var row = topCorner; row <= bottomCorner; row++)
         {
             for (var i = 0; i < columns; i++)
             {
                 var (cx, fx) = across[i];
                 float At(int dx) => corners[(row * stride) + Math.Clamp(cx + dx, 0, map.Width)];
-                alongX[i, row - firstRow] = Monotone(At(-1), At(0), At(1), At(2), fx);
+                alongX[i, row - topCorner] = Monotone(At(-1), At(0), At(1), At(2), fx);
             }
         }
 
         var heights = new float[columns, rows];
         var coast = ShownRelief.Coast(map, level);
+        var rock = RockNear(map, level, left + (firstColumn * step), top + (firstRow * step), left + ((firstColumn + columns - 1) * step), top + ((firstRow + rows - 1) * step));
         for (var j = 0; j < rows; j++)
         {
             var (cy, fy) = down[j];
-            var (r0, r1, r2, r3) = (Math.Max(cy - 1, 0) - firstRow, cy - firstRow, cy + 1 - firstRow, Math.Min(cy + 2, map.Height) - firstRow);
+            var (r0, r1, r2, r3) = (Math.Max(cy - 1, 0) - topCorner, cy - topCorner, cy + 1 - topCorner, Math.Min(cy + 2, map.Height) - topCorner);
             for (var i = 0; i < columns; i++)
             {
-                var (x, y) = (left + (i * step), top + (j * step));
+                var (x, y) = (left + ((firstColumn + i) * step), top + ((firstRow + j) * step));
                 var shown = coast is not null && OnCoast(coast, map, x, y)
                     ? CoastAt(coast, map, x, y)
                     : Monotone(alongX[i, r0], alongX[i, r1], alongX[i, r2], alongX[i, r3], fy);
-                heights[i, j] = (shown / ReliefLimits.StepsPerCell) + Lift(map, level, x, y);
+                heights[i, j] = (shown / ReliefLimits.StepsPerCell) + (rock ? Lift(map, level, x, y) : 0f);
             }
         }
 
         return heights;
+    }
+
+    /// <summary>
+    /// Whether a tile <see cref="Lift"/> reads for a point from (<paramref name="left"/>, <paramref name="top"/>) to (<paramref name="right"/>,
+    /// <paramref name="bottom"/>) is rock: without one, rock lifts none of them (ADR-533).
+    /// </summary>
+    private static bool RockNear(AdventureMap map, int level, float left, float top, float right, float bottom)
+    {
+        static int Tile(float at, int size) => Math.Clamp((int)MathF.Round(Math.Clamp(at, -0.5f, size - 0.5f)), 0, size - 1);
+        var (x0, x1) = (Math.Max(Tile(left, map.Width) - 1, 0), Math.Min(Tile(right, map.Width) + 1, map.Width - 1));
+        var (y0, y1) = (Math.Max(Tile(top, map.Height) - 1, 0), Math.Min(Tile(bottom, map.Height) + 1, map.Height - 1));
+        var terrain = map.Terrains(level);
+        for (var y = y0; y <= y1; y++)
+        {
+            if (terrain.Slice((y * map.Width) + x0, x1 - x0 + 1).Contains(TerrainType.Rock))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

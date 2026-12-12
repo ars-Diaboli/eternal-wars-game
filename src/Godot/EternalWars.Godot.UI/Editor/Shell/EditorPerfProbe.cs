@@ -16,6 +16,8 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 /// <param name="Snapshot">The validation's two parts: the copy on the main thread, returning the check that runs on a task.</param>
 /// <param name="Contents">What the map holds, for the report: its objects, the scenery among them and the ground clutter drawn (ADR-425).</param>
 /// <param name="Batches">How many batches the map's object views draw with, every level summed.</param>
+/// <param name="BuildingLater">Whether the map view is still building the levels not shown (ADR-533).</param>
+/// <param name="ShowLevel">Shows a level of the map, as the level switch does.</param>
 public sealed record EditorPerfHost(
     Action<string> Open,
     Func<double> ReadMs,
@@ -25,7 +27,9 @@ public sealed record EditorPerfHost(
     Func<ProblemsPanel> Problems,
     Func<Func<IReadOnlyList<MapIssue>>> Snapshot,
     Func<string> Contents,
-    Func<int> Batches);
+    Func<int> Batches,
+    Func<bool> BuildingLater,
+    Action<int> ShowLevel);
 
 /// <summary>
 /// Times the editor on a large map (ADR-278, <c>tools/perf-editor.ps1</c>): opens it, lets it settle, times idle frames, paints the terrain with
@@ -41,9 +45,15 @@ public partial class EditorPerfProbe : Node
     private const double SettleTimeoutMs = 60_000;
 
     private readonly List<double> _idle = [];
+    private readonly List<double> _idleGpu = [];
+    private readonly List<double> _idleCpu = [];
+    private readonly List<double> _paintGpu = [];
+    private readonly List<double> _paintCpu = [];
     private RenderLoad? _idleLoad;
     private readonly List<double> _painting = [];
     private readonly List<double> _validating = [];
+    private readonly List<double> _later = [];
+    private readonly List<double> _switches = [];
     private readonly Stopwatch _clock = new();
     private EditorPerfHost _host = null!;
     private string _map = "";
@@ -56,6 +66,7 @@ public partial class EditorPerfProbe : Node
     private double _readMs;
     private double _phaseStarted;
     private bool _checked;
+    private bool _firstSettle = true;
     private bool _waitingForFrame;
     private Vector2 _pointer;
     private AdventureMap? _startMap;
@@ -68,6 +79,7 @@ public partial class EditorPerfProbe : Node
         Idle,
         Painting,
         Validating,
+        Switching,
         Done,
     }
 
@@ -91,6 +103,7 @@ public partial class EditorPerfProbe : Node
         switch (_phase)
         {
             case Phase.Start when _frame >= StartFrames:
+                RenderLoads.MeasureRenderTimes(GetViewport()); // the idle and the stroke's frames' drawing timed on the GPU and the CPU
                 _openStarted = _clock.Elapsed.TotalMilliseconds;
                 _startMap = _host.Map();
                 _phase = Phase.Opening;
@@ -117,20 +130,34 @@ public partial class EditorPerfProbe : Node
             case Phase.Opening when Now - _openStarted > SettleTimeoutMs:
                 Fail("no frame was drawn after opening the map");
                 break;
-            case Phase.Settling when !_host.Problems().IsChecking || Now - _phaseStarted > SettleTimeoutMs:
-                Enter(Phase.Idle);
+            case Phase.Settling:
+                if (_firstSettle)
+                {
+                    _firstSettle = false; // the frame that opened the map
+                }
+                else if (_host.BuildingLater())
+                {
+                    _later.Add(frameMs); // the levels not shown being built after the first frame
+                }
+                else if (!_host.Problems().IsChecking || Now - _phaseStarted > SettleTimeoutMs)
+                {
+                    Enter(Phase.Idle);
+                }
+
                 break;
             case Phase.Idle:
                 _idle.Add(frameMs);
+                Measure(_idleGpu, _idleCpu);
                 if (_idle.Count >= IdleFrames)
                 {
-                    _idleLoad = RenderLoads.Sample(_host.Batches());
+                    _idleLoad = RenderLoads.Sample(_host.Batches(), GetViewport());
                     StartStroke();
                 }
 
                 break;
             case Phase.Painting:
                 _painting.Add(frameMs);
+                Measure(_paintGpu, _paintCpu);
                 if (_painting.Count >= PaintFrames)
                 {
                     EndStroke();
@@ -145,14 +172,25 @@ public partial class EditorPerfProbe : Node
                 _validating.Add(frameMs);
                 if ((_checked && !_host.Problems().IsChecking) || Now - _phaseStarted > SettleTimeoutMs)
                 {
-                    Finish();
+                    Switch();
                 }
 
+                break;
+            case Phase.Switching:
+                _switches.Add(frameMs);
+                Switch();
                 break;
         }
     }
 
     private double Now => _clock.Elapsed.TotalMilliseconds;
+
+    private void Measure(List<double> gpu, List<double> cpu)
+    {
+        var (gpuMs, cpuMs) = RenderLoads.RenderTimes(GetViewport());
+        gpu.Add(gpuMs);
+        cpu.Add(cpuMs);
+    }
 
     /// <summary>The first frame that shows the opened map is drawn: the opening is over.</summary>
     private void Opened()
@@ -252,6 +290,20 @@ public partial class EditorPerfProbe : Node
         GetTree().Quit(4);
     }
 
+    /// <summary>The other level shown and then the first again, a frame each, as the level switch shows them; then the report.</summary>
+    private void Switch()
+    {
+        if (_host.Map().Levels < 2 || _switches.Count >= 2)
+        {
+            _host.ShowLevel(0);
+            Finish();
+            return;
+        }
+
+        _phase = Phase.Switching;
+        _host.ShowLevel(_switches.Count == 0 ? 1 : 0);
+    }
+
     /// <summary>The validation's parts on their own, then the report written and the editor closed.</summary>
     private void Finish()
     {
@@ -280,7 +332,9 @@ public partial class EditorPerfProbe : Node
             $"{Path.GetFileName(_map)}, {map.Width} × {map.Height}, {map.Levels} level(s), {_host.Contents()}", _openMs, _readMs,
             FrameStats.Of(_idle), FrameStats.Of(_painting), FrameStats.Of(_validating), snapshotMs, validateMs, _checked)
         {
-            IdleLoad = _idleLoad, EndLoad = RenderLoads.Sample(_host.Batches()),
+            IdleLoad = _idleLoad, EndLoad = RenderLoads.Sample(_host.Batches(), GetViewport()),
+            IdleRender = (FrameStats.Of(_idleGpu), FrameStats.Of(_idleCpu)), PaintRender = (FrameStats.Of(_paintGpu), FrameStats.Of(_paintCpu)),
+            BuiltLater = FrameStats.Of(_later), LevelSwitch = FrameStats.Of(_switches),
         };
         var text = timings.Text();
         File.WriteAllText(_report, text + "\n");

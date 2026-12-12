@@ -61,6 +61,10 @@ internal sealed class AudioComposer(GameParts parts)
         };
         audio.Surroundings = Surroundings;
         audio.Mood = parts.Battle.IsOpen ? MusicMood.Battle : MapMood();
+        if (session.State.Map.Levels > 1)
+        {
+            audio.Prepare(MapMood() == MusicMood.Adventure ? MusicMood.Underground : MusicMood.Adventure); // the other level's, read before it is shown (ADR-531)
+        }
         game.TreeExiting += () =>
         {
             if (parts.Game is { } current && current != game)

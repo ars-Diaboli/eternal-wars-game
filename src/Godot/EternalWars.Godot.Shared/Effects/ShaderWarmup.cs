@@ -51,9 +51,15 @@ public partial class ShaderWarmup : SubViewport
         return warmup;
     }
 
-    /// <summary>One of each effect <see cref="Vfx"/> makes, for <paramref name="extras"/>: their materials exist only once they play.</summary>
+    /// <summary>
+    /// One of each effect <see cref="Vfx"/> makes, for <paramref name="extras"/>: their materials exist only once they play; and one of each batch
+    /// the map's objects draw their pieces, sparkles and smoke with (ADR-529), which exist only once an object the person knows has them.
+    /// </summary>
     public static IEnumerable<Node3D> Effects() =>
-        [Vfx.Dust(Colors.Tan), Vfx.Sparkles(), Vfx.Smoke(), Vfx.Burst(Colors.Orange), Vfx.Aura(Colors.Green), Vfx.Fireflies(Vector3.One)];
+        [
+            Vfx.Dust(Colors.Tan), Vfx.Burst(Colors.Orange), Vfx.Aura(Colors.Green), Vfx.Fireflies(Vector3.One), .. Map.PieceMeshes.Samples(),
+            .. Map.LastingEffects.Samples(),
+        ];
 
     public override void _Process(double delta)
     {

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
@@ -42,11 +43,12 @@ internal sealed class WorldComposer(GameParts parts)
         // A game begun from inside another ("Play again", a load) would otherwise keep the old game's camera, freed at the end of the frame.
         parts.Camera.MakeCurrent();
 
-        // The week's light, the bloom and, with the setting, the atmosphere (ADR-488, ADR-489), drawn through the strategy camera.
+        // The week's light, the bloom and, with the setting, the atmosphere (ADR-488, ADR-489), drawn through the strategy camera; under the world,
+        // so a town scene or a battle in its place hides it and stops its work with the map's (ADR-530).
         parts.Atmosphere = new AtmosphereView();
-        game.AddChild(parts.Atmosphere);
+        parts.World.AddChild(parts.Atmosphere);
         var camera = parts.Camera;
-        parts.Atmosphere.Bind(parts.Context, sun, camera, () => camera.Target, interfaceSettings.Atmosphere);
+        parts.Atmosphere.Bind(parts.Context, sun, camera, () => camera.Target, interfaceSettings.Atmosphere, GraphicsLevel.Of(interfaceSettings.Graphics));
         return sun;
     }
 

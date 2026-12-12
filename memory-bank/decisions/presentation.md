@@ -189,6 +189,9 @@
 | [508](#adr-508-the-taverns-card-has-no-portrait-no-morale-luck-or-scouting-and-no-bars-experience-mana-and-movement-as-stats-the-tiles-under-them-owner-adr-500-2026-12-06) | The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06) | implemented |
 | [512](#adr-512-the-taverns-sheet-keeps-its-boxes-in-place-the-skills-beside-the-card-scrolling-up-and-down-under-them-the-army-under-it-the-artifacts-as-large-as-the-skills-scrolling-sideways-the-window-as-wide-as-its-content-owner-adr-508-2026-12-06) | The tavern's sheet keeps its boxes in place: the skills beside the card scrolling up and down, under them the army, under it the artifacts as large as the skills scrolling sideways; the window as wide as its content (owner, ADR-508, 2026-12-06) | implemented |
 | [516](#adr-516-the-recruitment-window-as-three-columns-the-towns-creatures-by-tier-the-picked-ones-card-with-recruit-and-recruit-all-and-its-portrait-large-on-its-factions-backdrop-owner-adr-296-2026-12-06) | The recruitment window as three columns: the town's creatures by tier, the picked one's card with Recruit and Recruit all, and its portrait large on its faction's backdrop (owner, ADR-296, 2026-12-06) | implemented |
+| [529](#adr-529-the-maps-objects-are-drawn-from-one-unit-mesh-a-shape-and-their-lasting-effects-are-batch-shaders-adr-492-adr-521-2026-12-12) | The map's objects are drawn from one unit mesh a shape, and their lasting effects are batch shaders (ADR-492, ADR-521, 2026-12-12) | implemented |
+| [530](#adr-530-the-atmospheres-cost-the-fogs-reach-the-atmosphere-under-the-world-and-a-graphics-level-adr-488-adr-489-adr-521-2026-12-12) | The atmosphere's cost: the fog's reach, the atmosphere under the world, and a graphics level (ADR-488, ADR-489, ADR-521, 2026-12-12) | implemented |
+| [534](#adr-534-the-terrains-frame-and-the-games-start-steep-ground-alone-casts-the-suns-shadow-the-splat-shader-reads-22-tiles-the-layers-are-built-in-parallel-adr-521-2026-12-12) | The terrain's frame and the game's start: steep ground alone casts the sun's shadow, the splat shader reads 2×2 tiles, the layers are built in parallel (ADR-521, 2026-12-12) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3184,3 +3187,105 @@ nine creatures in five rows by tier, the unbuilt ones faded but selectable, the 
 - **Window**: as wide as its three columns (as the tavern, ADR-512), as tall as the other windows.
 - Smoke `game-town-recruit`: pick the Pikeman, show the upgraded one (Recruit greyed), the unbuilt Griffin, back to the Footman, then recruit and Recruit all
   as before.
+
+### ADR-529: The map's objects are drawn from one unit mesh a shape, and their lasting effects are batch shaders (ADR-492, ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md)
+(R1, R3, R4).
+
+- **Why**: on the 256² benchmark map the objects cost 1,150 draw calls in the game (147 batches at the start of a run, 1,499 at its
+  end, 8,245–9,604 nodes) and 3,889 draw calls in the editor (16,725 batches, 29,953 nodes). Every size of every piece was a mesh
+  and a batch of its own, every sparkle and chimney a `GpuParticles3D` node with a pre-run, each editor level loaded the scenery
+  models again, and the effects made a new material on every call.
+- **Decision**: every placeholder piece and figure part is drawn from one unit mesh a shape (`PieceMeshes`), its size in the
+  instance's transform. Only a proportion that changes a shape's geometry (a sphere's height, the top of a cone, cylinder or
+  pyramid, a figure's capsule, torus and cylinder ratios) makes another unit, so the figures' shapes (ADR-492) are exact. The pieces
+  share one shader (`map_pieces`) that matches the vertex-colour standard material and turns normals by the inverse transpose, so
+  a scaled piece is lit as a sized mesh was. Sparkles and chimney smoke are stateless billboards moved in the vertex shader
+  (`LastingEffects`: `map_sparkles`, `map_smoke`), one batch a look and region, with no particles and no shadow; they loop on the
+  shader's clock, so nothing bursts when an object comes into view. `MapObjectsView` keeps no node but the captions, caches each
+  definition's looks by orientation, and both levels share one `SceneryModels`. `Vfx` keeps its materials by effect and colour.
+  The timing reports show the shadow pass's share and the idle frame's GPU and CPU render time.
+- **Not taken**: dropping the shadows of small pieces (0.19 ms of GPU at most); one scaled capsule or torus for every figure (it
+  changes ADR-492's shapes); multimesh particles with a process material (they keep state for each instance and need the pre-run);
+  one batch a figure for the whole map in the editor (left to the editor's own pass).
+- **Measured** (counts, the same on every run): the game's draw calls 1,150 → 477 idle (1,329 → 493 at the end of a run), batches
+  147 → 15 (1,499 → 227), nodes 8,245 → 8,104 (9,604 → 8,323); the editor's draw calls 3,889 → 2,444, batches 16,725 → 4,462,
+  nodes 29,953 → 11,018, video memory 857 → 592 MB, opening 10–16 s → about 5.7 s (the objects of a level about 4 s → 1.3 s).
+  Primitives are what they were. The ten looks scenarios differ from before only in where a smoke puff or a sparkle is. Budgets
+  lowered: the game 530 draw calls and 712 MB, the editor 2,710 and 652 MB.
+- **What it did not buy**: the game's idle frame. Its GPU time stayed about 15 ms with the atmosphere off, because the objects
+  were never what filled it: hiding them all changes nothing, the terrain's shader takes about 9.5 ms and its shadow pass 1.5 ms
+  (3.18 M of the shadow pass's 3.46 M primitives are terrain), the sun's shadows 2.3 ms. The game's start is the terrain's texture
+  arrays (5.6 s + 0.9 s for the two levels) and the HUD (about 2 s); the objects take 8 ms.
+- **Docs**: [architecture.md](../../docs/technical/architecture.md), [development.md](../../docs/technical/development.md) (Game
+  timing), [presentation.md](../../docs/design/presentation.md).
+
+### ADR-530: The atmosphere's cost: the fog's reach, the atmosphere under the world, and a graphics level (ADR-488, ADR-489, ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md)
+(R2, R5, R6, R10). The default level is the look of ADR-488 and ADR-489, unchanged.
+
+- **Why**: after the terrain's frame (ADR-534) the 256² benchmark map took the GPU 9.3 ms a frame with the default settings.
+  Measured by render pass: the fog-of-war shader cost about 2.1 ms on a hidden map and on an explored one alike (its blur, sway,
+  shoreline and starfield ran on every pixel, clear ground too, before the pixel was thrown away); ambient occlusion about 2 ms,
+  most of it the depth pass with normals it forces, not its own pass; the volumetric mist the plan blamed about 0.25 ms. The
+  atmosphere kept processing and drawing behind the town scene and battles, and a weaker computer had no way to trade the look
+  for the frame.
+- **Decision, the fog's reach**: `FogReach` (Core.Domain, engine-free) gives each tile one byte, what the blurred mask can be
+  within 3 tiles of it: clear, hidden, veiled or mixed. `FogView` works it out again for the changed region and uploads it beside
+  the mask. The shader discards a clear tile of the map at once, draws only the sky on a hidden one and only the veil on a veiled
+  one; only a mixed tile runs the blur, the sway and the shoreline. The starfield runs where stars show, skips a star past its
+  halo and stops the nebula's octaves once they cannot show. The picture is the same pixel for pixel; the blur's reach must stay
+  within `FogReach.Radius`.
+- **Decision, under the world**: the atmosphere is a child of the world node, so it hides with the world behind the town scene
+  and a battle and stops processing while hidden; it processes after the camera.
+- **Decision, a graphics level** for each computer (`InterfaceSettings.Graphics`, beside Atmosphere in the menu's Settings tab;
+  `GraphicsLevel` lists what each draws): **High**, the default, is the whole look. **Medium** leaves out ambient occlusion and
+  its depth pass, draws the mist as height fog and halves the fireflies. **Low** also leaves out bloom, the fireflies and the
+  void's nebula, takes a 2048 shadow atlas with two hard cascades out to 60 m, and draws the 3D at 0.75 scale with the interface
+  at full size. The level holds on the map, in battle and in the town scene (a layout's authored occlusion and glow come back
+  when the level rises). The Atmosphere switch keeps its meaning at every level; a file without the field, or with a number that is no level, reads as
+  High (a name that is no level makes the file a damaged one, as for every other setting).
+- **Not taken**: the mist without volumetric fog at the default (it is cheap); a lower render scale at the default (the scene is
+  bound by geometry); changing the fireflies (their cost did not show again); a switch for each effect (three named levels are
+  easier to choose); ambient occlusion at a lower quality (the depth pass, the real cost, stays); the reach worked out in a
+  shader pass (a pass and a texture against a few milliseconds on a viewer change).
+- **Measured** (the benchmark map, this laptop): with the default settings the GPU 9.3 → 8.2–8.3 ms, idle 98 → 109–113 fps,
+  panning 78–91 → 103–104 fps; the fog pass about 2.1 → 1.07 ms over hidden ground and 0.1 ms over explored ground. Medium 6.4 ms
+  and 133 fps; Low 3.5 ms and 210 fps (330 draw calls, 691,021 primitives, 601 MB). Counts at the default as before, but 18
+  nodes more (the menu's new row) and 0.13 MB for the reach. `FogView`'s work on a viewer change 1.1–1.6 → 3.5–8.4 ms (the reach
+  of the whole map again; keeping each viewer's would cut it).
+- **Docs**: [presentation.md](../../docs/design/presentation.md), [architecture.md](../../docs/technical/architecture.md),
+  [development.md](../../docs/technical/development.md).
+
+### ADR-534: The terrain's frame and the game's start: steep ground alone casts the sun's shadow, the splat shader reads 2×2 tiles, the layers are built in parallel (ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md)
+(R7 in part).
+
+- **Why**: on the 256² benchmark map the frame was bound by the GPU at about 15 ms with the atmosphere off (61 fps against about
+  120 on 3 December), and the game took 10 s or more to start. Measured, not reasoned: nothing capped the frame (no vsync, no frame
+  limit; with the world hidden the game ran at 196 fps); 3.46 M of the frame's 3.95 M primitives were the terrain drawn into the
+  sun's four shadow splits (2.1–2.6 ms); the splat shader took 7.6 ms, on loops over nine slots that index arrays, not on its
+  texture reads; the texture layers took 4 s to build, each picture loaded, uploaded and read back one after another.
+- **Decision, the shadow**: the ground's shown pieces cast no shadow. Each has a child mesh that only casts, holding the
+  triangles steeper than the week's lowest sun less 5° (19°), drawn from both sides: a ray to the sun meets the ground only
+  across a slope steeper than the sun is high, whichever way that slope faces, so flat ground's shadow fell on nothing.
+- **Decision, the shader**: a pixel reads 2×2 tiles (the blend band is under half a tile), a pixel inside one terrain and one
+  variation cell reads one picture, and no array is indexed in a loop. The picture is the same by the arithmetic.
+- **Decision, the start**: the layers are planned on the main thread and built in parallel, each picture decoded straight from
+  its imported file (the terrain pictures stay imported lossless, without mipmaps; a file that does not read that way goes through
+  video memory as before). The water bed, the road and river strips and the apron are worked out in parallel, the clutter models
+  load on the loading threads, and `ShownRelief` is read without a lock once a level is worked out.
+- **Not taken**: compressing the arrays at run time (`Image.Compress` is not in the export template); compressing them through
+  the import (a baking step and import changes on about 110 files; it would save about 200 MB of the arrays' 275 MB and the 0.6 s
+  of building them, proposed for later); a coarse caster mesh (shadow acne, and the cliffs' shadow outlines moved); a shorter
+  shadow distance or two splits (a different picture); a disk cache of the layers (about 230 MB); a quality setting (ADR-530).
+- **Measured** (counts the same on every run): primitives 3,951,857 → 942,371, the shadow pass 3,460,564 → 451,030, draw calls
+  477 → 457; idle with the atmosphere off 61 fps → 123–128 fps (GPU 15.2 → 7.1 ms), with the default settings 43 → 98 fps (GPU
+  22.5 → 9.3 ms); the shadow pass 2.1–2.6 → 0.22 ms; the start 10.3–14.1 s → 6.2–6.8 s on a quiet machine (8–14 s when other work
+  loads it, every stage slower alike). Eleven looks scenarios against their shots before: only the dusk's open flat ground a shade
+  lighter, the faint shadow flat ground cast on itself under the low sun being gone. Budgets lowered: 503 draw calls and
+  1,037,000 primitives in the game.
+- **Open**: an exported game starts and shows the ground, but whether it decodes the pictures straight or falls back to the
+  texture path there is not measured; the water mesh by reach (R8); the arrays compressed through the import.
+- **Docs**: [architecture.md](../../docs/technical/architecture.md),
+  [terrain-texture-prompts.md](../../docs/content/prompts/terrain-texture-prompts.md).

@@ -219,6 +219,11 @@ $scenarios = @(
     # chimneys smoke. The hero walks two tiles east (eased, dust under it) and the camera glides back to it with Tab (ADR-485).
     @{ Name = 'game-day'; App = 'EternalWars.Game'; Frames = 60; Map = $townsMap; Args = @('--light-day=4'); Input = '3:key:Enter;14:key:Right;16:key:Right;30:hold:D,10;44:key:Tab' },
     @{ Name = 'game-dusk'; App = 'EternalWars.Game'; Frames = 40; Map = $townsMap; Args = @('--light-day=7'); Input = '3:key:Enter;20:wheel:up,2,800,420' },
+    # The graphics level (ADR-530) on the same map at dusk: the whole look (High) first; the Settings tab sets Medium (no ambient occlusion, the
+    # mist as height fog, half the fireflies), then Low (no bloom, fireflies or nebula, hard shadows, the 3D at three quarters of the window),
+    # the map shown after each, the camera where it was.
+    @{ Name = 'game-graphics'; App = 'EternalWars.Game'; Frames = 72; Map = $townsMap; Args = @('--light-day=7')
+       Input = '3:key:Enter;8:wheel:up,2,800,420;22:key:F10;24:click:@Settings;27:click:@High;30:choose:Medium;33:key:Escape;46:key:F10;48:click:@Settings;51:click:@Medium;54:choose:Low;57:key:Escape' },
     # The town's 3D scene (ADR-297): T opens Castlebridge (Haven's layout behind the bars, the map put away); a click on the tavern opens the
     # Tavern window, one on the keep the Hall; a right click on the Footman's dwelling (a greybox block) its information; Escape leaves, and
     # the map is back.

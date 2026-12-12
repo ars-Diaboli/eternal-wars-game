@@ -124,7 +124,8 @@ public partial class Main : Node3D
         probe.Bind(
             new EditorPerfHost(
                 path => _parts.Files.Open(path), () => _mapFiles.LastLoadMs, () => _parts.Editor.Scenario.Map, () => _parts.Workspace.MapView.GetGlobalRect(),
-                () => _parts.Commands.Run("tool.terrain"), () => _problems, ValidationOfSnapshot, PerfContents, () => _parts.World?.ObjectBatches ?? 0),
+                () => _parts.Commands.Run("tool.terrain"), () => _problems, ValidationOfSnapshot, PerfContents, () => _parts.World?.ObjectBatches ?? 0,
+                () => _parts.World?.BuildingLater ?? false, level => _parts.Context.SetLevel(level)),
             Path.GetFullPath(map), Path.GetFullPath(report));
     }
 
@@ -330,7 +331,7 @@ public partial class Main : Node3D
     private void NewViewContext()
     {
         var editor = _parts.Editor;
-        _parts.Context = new MapViewContext(editor.Scenario, editor.Events) { ShowGrid = _parts.ShowGrid, GroundClutter = _parts.GroundClutter, Hidden = editor.Layers.Hidden, GhostOtherLevel = _parts.GhostLevel };
+        _parts.Context = new MapViewContext(editor.Scenario, editor.Events) { CastsShadows = false, GroundChunkTiles = 16, BuildsHiddenLevelsLater = true, ShowGrid = _parts.ShowGrid, GroundClutter = _parts.GroundClutter, Hidden = editor.Layers.Hidden, GhostOtherLevel = _parts.GhostLevel };
         _parts.Context.GhostOtherLevelChanged += _view.GhostChanged;
     }
 

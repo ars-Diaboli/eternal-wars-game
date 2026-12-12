@@ -46,7 +46,10 @@ public partial class AudioDirector : Node
     /// </summary>
     public Func<(TerrainMix Mix, float Dusk)?>? Surroundings { get; set; }
 
-    /// <summary>The music playing: set it to change it (it crossfades); null fades the music out.</summary>
+    /// <summary>
+    /// The music playing: set it to change it (it crossfades); null fades the music out. The music before fades out at once; the mood's starts
+    /// when its piece has arrived (<see cref="SoundLibrary.TryMusic"/>, off the main thread, ADR-531) and fades in from there.
+    /// </summary>
     public MusicMood? Mood
     {
         get => _mood;
@@ -59,16 +62,31 @@ public partial class AudioDirector : Node
 
             _mood = value;
             (_music, _fading) = (_fading, _music);
-            if (value is { } mood)
-            {
-                var pieces = Library.Music(mood);
-                var piece = _nextPiece.GetValueOrDefault(mood) % pieces.Count;
-                _nextPiece[mood] = piece + 1;
-                _music.Stream = pieces[piece];
-                _music.VolumeDb = Silent;
-                _music.Play();
-            }
+            _musicWaiting = value is not null;
+            StartMusic();
         }
+    }
+
+    /// <summary>Whether the mood's music is still on its way, to start once it arrives.</summary>
+    private bool _musicWaiting;
+
+    /// <summary>Starts reading <paramref name="mood"/>'s music off the main thread, so setting <see cref="Mood"/> to it later finds it there.</summary>
+    public void Prepare(MusicMood mood) => Library.Prepare(mood);
+
+    /// <summary>The mood's next piece, from silence, if it has arrived.</summary>
+    private void StartMusic()
+    {
+        if (!_musicWaiting || _mood is not { } mood || !Library.TryMusic(mood, out var pieces))
+        {
+            return;
+        }
+
+        _musicWaiting = false;
+        var piece = _nextPiece.GetValueOrDefault(mood) % pieces.Count;
+        _nextPiece[mood] = piece + 1;
+        _music.Stream = pieces[piece];
+        _music.VolumeDb = Silent;
+        _music.Play();
     }
 
     public override void _Ready()
@@ -150,7 +168,8 @@ public partial class AudioDirector : Node
     public override void _Process(double delta)
     {
         var dt = (float)delta;
-        Fade(_music, _mood is null ? Silent : 0f, dt);
+        StartMusic();
+        Fade(_music, _mood is null || _musicWaiting ? Silent : 0f, dt); // while the mood's piece is on its way, what played before fades out
         Fade(_fading, Silent, dt);
         _surroundingsTimer -= dt;
         if (_surroundingsTimer <= 0f)
@@ -167,9 +186,9 @@ public partial class AudioDirector : Node
         foreach (var (bed, player) in _beds)
         {
             var target = _bedTargets[bed];
-            if (target > 0.02f && !player.Playing)
+            if (target > 0.02f && !player.Playing && Library.TryAmbience(bed, out var loop))
             {
-                player.Stream = Library.Ambience(bed);
+                player.Stream = loop;
                 player.VolumeDb = Silent;
                 player.Play(GD.Randf() * 4f); // loops sharing a start would sound alike
             }

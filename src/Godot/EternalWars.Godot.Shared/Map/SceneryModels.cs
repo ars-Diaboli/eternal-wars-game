@@ -22,6 +22,38 @@ internal sealed class SceneryModels
 
     private readonly Dictionary<string, SceneryModel?> _loaded = [];
     private readonly Dictionary<(string Row, string Family), SceneryModel?> _found = [];
+    private readonly HashSet<string> _requested = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Starts loading on worker threads the files <paramref name="drawn"/> will first be drawn from (ADR-533): a scenery row's first family with
+    /// a file, an object's own file. <see cref="Load"/> then takes each when it is ready instead of reading the files one after another.
+    /// </summary>
+    public void Prefetch(AdventureMap map, IEnumerable<KnownObject> drawn)
+    {
+        var paths = new HashSet<string>(StringComparer.Ordinal);
+        var all = drawn.ToList();
+        foreach (var known in all.Where(k => k.Definition.Kind != MapObjectKind.Scenery))
+        {
+            paths.Add($"{ObjectFolder}{ObjectModelName(known.Definition)}.glb");
+        }
+
+        // The scenery's families worked out side by side (they read the terrain only), each row and family looked for once.
+        var rows = all.Where(k => k.Definition.Kind == MapObjectKind.Scenery).AsParallel()
+            .Select(k => (Definition: k.Definition, Family: SceneryFamilies.Of(map, k.Position, k.Footprint)))
+            .DistinctBy(r => (r.Definition.Id, r.Family)).ToList();
+        foreach (var (definition, family) in rows)
+        {
+            paths.UnionWith(SceneryFamilies.Order(family).Select(f => $"{Folder}{SceneryFamilies.ModelName(definition, f)}.glb").Where(p => ResourceLoader.Exists(p)).Take(1));
+        }
+
+        foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_requested.Contains(p) && ResourceLoader.Exists(p)))
+        {
+            if (ResourceLoader.LoadThreadedRequest(path) == Error.Ok)
+            {
+                _requested.Add(path);
+            }
+        }
+    }
 
     /// <summary>The model of <paramref name="definition"/>'s row for a piece on <paramref name="family"/>'s ground, or null when none is drawn.</summary>
     public SceneryModel? Find(MapObjectDefinition definition, string family)
@@ -76,7 +108,8 @@ internal sealed class SceneryModels
         }
 
         // a file that fails to load (not imported in this app yet) keeps the boxes, as a missing one does
-        if (ResourceLoader.Exists(path) && ResourceLoader.Load<PackedScene>(path) is { } loaded)
+        var file = ResourceLoader.Exists(path) ? (_requested.Remove(path) ? ResourceLoader.LoadThreadedGet(path) : ResourceLoader.Load(path)) as PackedScene : null;
+        if (file is { } loaded)
         {
             using var scene = loaded; // disposed now: the meshes are kept, not the scene (ADR-308)
             var root = scene.Instantiate<Node3D>();

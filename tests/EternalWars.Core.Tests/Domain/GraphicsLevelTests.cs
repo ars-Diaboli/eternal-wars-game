@@ -1,0 +1,38 @@
+using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
+
+namespace EternalWars.Core.Tests.Domain;
+
+/// <summary>The graphics levels (ADR-530): the default draws the whole look, and each lower level draws nothing a higher one does not.</summary>
+public class GraphicsLevelTests
+{
+    [Fact]
+    public void TheDefaultLevel_DrawsTheWholeLook()
+    {
+        var level = GraphicsLevel.Of(InterfaceSettings.Default.Graphics);
+
+        Assert.Same(GraphicsLevel.High, level);
+        Assert.True(level is { Occlusion: true, Bloom: true, VolumetricMist: true, Fireflies: 1f, Nebula: true, SoftShadows: true, RenderScale: 1f });
+        Assert.Equal((4096, 4, 100f), (level.ShadowAtlas, level.ShadowSplits, level.ShadowDistance)); // the renderer's and the sun's own
+    }
+
+    [Theory]
+    [InlineData(GraphicsQuality.High, GraphicsQuality.Medium)]
+    [InlineData(GraphicsQuality.Medium, GraphicsQuality.Low)]
+    public void ALowerLevel_DrawsNothingTheHigherOneDoesNot_AndLeavesSomethingOut(GraphicsQuality higher, GraphicsQuality lower)
+    {
+        var (a, b) = (GraphicsLevel.Of(higher), GraphicsLevel.Of(lower));
+
+        Assert.True(!b.Occlusion || a.Occlusion);
+        Assert.True(!b.Bloom || a.Bloom);
+        Assert.True(!b.VolumetricMist || a.VolumetricMist);
+        Assert.True(!b.Nebula || a.Nebula);
+        Assert.True(!b.SoftShadows || a.SoftShadows);
+        Assert.True(b.Fireflies <= a.Fireflies && b.ShadowAtlas <= a.ShadowAtlas && b.ShadowSplits <= a.ShadowSplits);
+        Assert.True(b.ShadowDistance <= a.ShadowDistance && b.RenderScale <= a.RenderScale);
+        Assert.NotEqual(a, b);
+    }
+
+    [Fact]
+    public void ALevelTheGameDoesNotKnow_DrawsTheWholeLook() => Assert.Same(GraphicsLevel.High, GraphicsLevel.Of((GraphicsQuality)7));
+}

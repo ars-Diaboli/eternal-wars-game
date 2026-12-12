@@ -70,11 +70,18 @@ creatures and buildings, heraldic player colours, iconic map objects).
   muted underground; each grade small). Bloom lifts only what is brighter than white: the pickups' glow, lava and spells, on the map and
   in battle. A graphics setting on this computer: **"Atmosphere"** in the F10 menu's "Settings" tab, on by default; off drops the
   occlusion, the mist, the cloud shadows, the grade, the wind and the birds (the week's light and the bloom stay).
+- **Graphics level** (ADR-530): how much the 3D scenes may cost the graphics card, a setting on this computer beside "Atmosphere":
+  **High** (default) draws the whole look; **Medium** leaves out the ambient occlusion (with the depth pass it needs, about a quarter of
+  the map's frame), draws the mist as height fog (still thickest in the low ground) and half the fireflies; **Low**, for integrated
+  graphics, also leaves out the bloom, the fireflies and the void's nebula (its stars stay), draws smaller hard shadows nearer the
+  camera and the 3D scenes at three quarters of the window's resolution (the UI stays sharp). The level holds on the map, in battle
+  and in the town scene; the "Atmosphere" switch keeps its meaning (the mood on or off) at every level.
 - **No first-sight stutter** (ADR-494): as a game begins, every way the map draws something (the water, the glows, the effects, each
   kind of object) is drawn once out of sight, so the first time one comes into view does not stall a frame.
 - **A living world** (ADR-489): trees and ground clutter sway in the wind (a vertex shader, stiff pieces such as pebbles and bones not);
   water laps on the beaches (bands of foam running up the shore and back); a few birds circle near the camera, on the surface;
-  an owned mine, dwelling, town or provider flies its owner's banner on a pole, flapping; towns' chimneys smoke.
+  an owned mine, dwelling, town or provider flies its owner's banner on a pole, flapping; towns' chimneys smoke (a thin grey column
+  drifting with the wind, drawn by a shader, as the pickups' sparkles are, ADR-529).
 - **Effects** (ADR-487) *(placeholder particles)*: dust puffs under a walking hero's feet in the ground's colour; golden sparkles rising
   over every pickup; in battle each spell bursts in its school's colour on its target (fire orange, water blue, air pale cyan, earth
   ochre, others violet), a spell on an area at its centre and on each stack it hurts; a lasting spell, healing (green) or a revival
@@ -101,7 +108,7 @@ creatures and buildings, heraldic player colours, iconic map objects).
   the top corner, which takes the clicks on it, and the town list in its own panel below; the hero list at the other edge; the bottom row above the
   status bar; the resources on the top bar and the calendar (date, week's event; a tournament's countdown, "Battle in 5 days", ADR-366) on
   the status bar's right end (ADR-225, ADR-309);
-  full-screen town and hero screens. The F10 menu has four tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the ground clutter, the atmosphere, the window mode, the icons, the cursors, the language), "Sound" (below) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
+  full-screen town and hero screens. The F10 menu has four tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the ground clutter, the atmosphere, the graphics level, the window mode, the icons, the cursors, the language), "Sound" (below) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
   opacity).
 - **Bottom row** (ADR-309): above the status bar, framed panels of one height: from the edge away from the minimap the selected hero's
   card and its army strip, from the minimap's edge End turn and the action buttons (mirrored with the layout). With no own hero selected

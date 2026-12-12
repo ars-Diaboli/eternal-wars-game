@@ -6,8 +6,8 @@ using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Events;
-using EternalWars.Godot.Shared.Effects;
 using Godot;
+using Orientation = EternalWars.Core.Domain.Objects.Orientation;
 
 namespace EternalWars.Godot.Shared.Map;
 
@@ -18,14 +18,17 @@ namespace EternalWars.Godot.Shared.Map;
 /// monsters show their creature name.
 /// </summary>
 /// <remarks>
-/// The pieces, plates and flags of the level's objects are instances of one <see cref="MultiMesh"/> per shape, size and square of
+/// The pieces, plates and flags of the level's objects are instances of one <see cref="MultiMesh"/> per shape and square of
 /// <see cref="RegionTiles"/> tiles, coloured per instance (ADR-425): a dense map's tens of thousands of scenery boxes are a few draw calls,
-/// and the squares out of the camera's view (or a shadow's) are left out whole. A batch's instances are written into an array of its own and
-/// go up whole, once a frame, when they changed. A new viewer (hot-seat) or other kinds shown draw again only the objects drawn otherwise
-/// now; the rest keep their instances, nodes and captions (a caption's text is set again if it reads otherwise). A caption no object uses
-/// any more is hidden and kept for the next one. Every piece of a placeholder look is a batch instance (ADR-492); only the captions and the
-/// pickups' sparkles and towns' smoke (ADR-487) are nodes of their own, and an object without them has none. Scenery whose row has a model (<see cref="SceneryModels"/>, ADR-429), and any other
-/// object with a model of its own (a resource pile, ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. Things a hero
+/// and the squares out of the camera's view (or a shadow's) are left out whole. A piece is its shape's unit mesh sized by its instance's
+/// transform (<see cref="PieceMeshes"/>, ADR-529), so the sizes the looks give their pieces add no batches; a definition's look is worked
+/// out once for each way it lies. A batch's instances are written into an array of its own and go up whole, once a frame, when they changed.
+/// A new viewer (hot-seat) or other kinds shown draw again only the objects drawn otherwise now; the rest keep their instances and captions
+/// (a caption's text is set again if it reads otherwise). A caption no object uses
+/// any more is hidden and kept for the next one. Every piece of a placeholder look is a batch instance (ADR-492), and so are the pickups'
+/// sparkles and the towns' smoke (<see cref="LastingEffects"/>, ADR-487, ADR-529): only the captions are nodes of their own. Scenery whose row
+/// has a model (<see cref="SceneryModels"/>, ADR-429, shared by the levels), and any other object with a model of its own (a resource pile,
+/// ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. Things a hero
 /// picks up (<see cref="IsCollectable"/>) glow a little (ADR-484): their models' batches carry a warm rim as their material overlay, and a soft
 /// round light lies on the ground under each (<c>shaders/pickup_glow.gdshader</c>), a few golden sparkles rising over it (ADR-487). A town's
 /// chimneys smoke (ADR-487); an owned object's flag is a banner on a pole flapping in the wind (<c>shaders/banner.gdshader</c>, ADR-489). A
@@ -37,8 +40,10 @@ public partial class MapObjectsView : Node3D
     /// <summary>How far from the camera captions show (world units; the camera is 6 to 40 from what it looks at, 16 at first).</summary>
     public const float CaptionRange = 20f;
 
-    /// <summary>The side of the square of tiles whose boxes of one size share a <see cref="MultiMesh"/>.</summary>
+    /// <summary>The side of the square of tiles whose pieces of one shape share a <see cref="MultiMesh"/>.</summary>
     public const int RegionTiles = 32;
+
+    private const int BucketShift = 3; // squares of 8 tiles
 
     private const string GlowShaderPath = "res://shared/shaders/pickup_glow.gdshader";
 
@@ -54,18 +59,26 @@ public partial class MapObjectsView : Node3D
     /// <summary>The key of the banners' batches.</summary>
     private static readonly object BannerLook = new();
 
+    /// <summary>The keys of the pickups' sparkles' and the chimneys' smoke's batches.</summary>
+    private static readonly object SparkleLook = new();
+    private static readonly object SmokeLook = new();
+
+    /// <summary>Where a town's chimneys smoke, from the middle of its footprint.</summary>
+    private static readonly Vector3[] Chimneys = [new(-0.55f, 1.25f, -0.35f), new(0.6f, 1.05f, 0.1f)];
+
     private const string BannerShaderPath = "res://shared/shaders/banner.gdshader";
 
     /// <summary>The colour of a banner's pole.</summary>
     private static readonly Color PoleColour = new(0.36f, 0.3f, 0.24f);
 
     private Mesh? _banner;
+    private Mesh? _sparkles;
+    private Mesh? _smoke;
 
     private ShaderMaterial? _glow;
     private Mesh? _halo;
 
     private readonly Dictionary<MapObjectId, KnownObject> _drawn = [];
-    private readonly Dictionary<MapObjectId, Node3D> _nodes = [];
     private readonly Dictionary<MapObjectId, List<(CellBatch Batch, int Slot)>> _cells = [];
     private readonly Dictionary<MapObjectId, (Label3D Label, string Text)> _captions = [];
     private readonly Stack<Label3D> _spareCaptions = new();
@@ -74,9 +87,14 @@ public partial class MapObjectsView : Node3D
     private bool _uploadPending;
     private readonly Dictionary<MapPosition, MapObjectId> _objectAt = [];
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
+
+    /// <summary>The objects with a tile drawn in each square of 8 tiles, to find those a reshape reaches (ADR-533).</summary>
+    private readonly Dictionary<(int X, int Y), HashSet<MapObjectId>> _inBucket = [];
     private readonly Dictionary<(object Look, int X, int Y), CellBatch> _batches = [];
-    private readonly SceneryModels _scenery = new();
-    private readonly StandardMaterial3D _cellMaterial = new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true };
+    private readonly Dictionary<object, Mesh> _units = [];
+    private readonly Dictionary<MapObjectDefinition, Dictionary<Orientation, IReadOnlyList<ModelPart>>> _looks = new(ReferenceEqualityComparer.Instance);
+    private readonly ShaderMaterial _pieceMaterial = PieceMeshes.Material();
+    private SceneryModels _scenery = null!;
     private MapViewContext _context = null!;
     private int _level;
     private Label3D? _pointedCaption;
@@ -90,13 +108,48 @@ public partial class MapObjectsView : Node3D
     /// <summary>How many objects the last <see cref="RebuildAll"/> drew again, and how many it kept as they were (for timing and tests).</summary>
     public (int Redrawn, int Kept) LastRebuild { get; private set; }
 
-    public void Bind(MapViewContext context, int level)
+    /// <summary>Draws <paramref name="level"/> of <paramref name="context"/>'s map, its models from <paramref name="scenery"/> (one for every level).</summary>
+    internal void Bind(MapViewContext context, int level, SceneryModels scenery)
+    {
+        foreach (var _ in BindInSteps(context, level, scenery, slice: null))
+        {
+        }
+    }
+
+    /// <summary>
+    /// <see cref="Bind"/>, drawing <paramref name="slice"/> objects a step (a level drawn while hidden, ADR-533; null: all at once). The view
+    /// follows the events from the first step, so an object an edit changes meanwhile is drawn as it is; the last step draws again, as a new
+    /// viewer does, whatever no longer matches.
+    /// </summary>
+    internal IEnumerable<int> BindInSteps(MapViewContext context, int level, SceneryModels scenery, int? slice)
     {
         _context = context;
+        _scenery = scenery;
         _level = level;
         _hiddenObjects = context.Hidden & MapLayers.ObjectLayers;
-        RebuildAll();
+        Follow(context);
+        if (slice is { } count)
+        {
+            var ids = Known().Select(k => k.Id).ToList();
+            for (var i = 0; i < ids.Count; i++)
+            {
+                if (!_drawn.ContainsKey(ids[i]) && Find(ids[i]) is { } known)
+                {
+                    Add(known);
+                }
 
+                if ((i + 1) % count == 0)
+                {
+                    yield return i;
+                }
+            }
+        }
+
+        RebuildAll();
+    }
+
+    private void Follow(MapViewContext context)
+    {
         this.WhileInTree(
             () =>
             {
@@ -115,6 +168,11 @@ public partial class MapObjectsView : Node3D
         {
             if (e.Player == _context.Viewer)
             {
+                if (e.Objects.Count > 1)
+                {
+                    _scenery.Prefetch(_context.State.Map, e.Objects.Select(Find).OfType<KnownObject>()); // their files read side by side (ADR-531)
+                }
+
                 e.Objects.ToList().ForEach(Rebuild);
             }
         });
@@ -139,10 +197,34 @@ public partial class MapObjectsView : Node3D
             if (e.Level == _level)
             {
                 var reach = ReliefSurface.Reach(e.Area);
-                _tilesOf.Where(t => t.Value.Any(reach.Touches)).Select(t => t.Key).ToList().ForEach(Rebuild);
+                Reached(reach).ForEach(Rebuild);
             }
         });
     }
+
+    /// <summary>The objects with a tile drawn that <paramref name="reach"/> touches, looked up by square, not searched for among every one drawn.</summary>
+    private List<MapObjectId> Reached(CornerArea reach)
+    {
+        var found = new List<MapObjectId>();
+        var seen = new HashSet<MapObjectId>();
+        for (var by = Bucket(reach.Top - 1); by <= Bucket(reach.Bottom); by++)
+        {
+            for (var bx = Bucket(reach.Left - 1); bx <= Bucket(reach.Right); bx++)
+            {
+                foreach (var id in _inBucket.GetValueOrDefault((bx, by)) ?? [])
+                {
+                    if (seen.Add(id) && _tilesOf[id].Any(reach.Touches))
+                    {
+                        found.Add(id);
+                    }
+                }
+            }
+        }
+
+        return found;
+    }
+
+    private static int Bucket(int tile) => tile >> BucketShift; // rounded down, below 0 too
 
     private void RebuildLive(MapObjectId id)
     {
@@ -161,6 +243,7 @@ public partial class MapObjectsView : Node3D
         var (redrawn, kept) = (0, 0);
         var known = new HashSet<MapObjectId>();
         var order = new List<MapObjectId>();
+        var redraw = new List<KnownObject>();
         foreach (var one in Known())
         {
             known.Add(one.Id);
@@ -172,10 +255,20 @@ public partial class MapObjectsView : Node3D
             }
             else
             {
-                Remove(one.Id);
-                Add(one);
-                redrawn++;
+                redraw.Add(one);
             }
+        }
+
+        if (redraw.Count > 1)
+        {
+            _scenery.Prefetch(_context.State.Map, redraw); // their files read side by side (ADR-531)
+        }
+
+        foreach (var one in redraw)
+        {
+            Remove(one.Id);
+            Add(one);
+            redrawn++;
         }
 
         foreach (var id in _drawn.Keys.Where(id => !known.Contains(id)).ToList())
@@ -210,11 +303,6 @@ public partial class MapObjectsView : Node3D
     private void Remove(MapObjectId id)
     {
         _drawn.Remove(id);
-        if (_nodes.Remove(id, out var old))
-        {
-            old.QueueFree();
-        }
-
         if (_cells.Remove(id, out var cells))
         {
             foreach (var (batch, slot) in cells)
@@ -234,13 +322,21 @@ public partial class MapObjectsView : Node3D
             {
                 _objectAt.Remove(tile);
             }
+
+            if (_inBucket.TryGetValue((Bucket(tile.X), Bucket(tile.Y)), out var bucket))
+            {
+                bucket.Remove(id);
+            }
         }
     }
 
     /// <summary>The objects drawn on this level: those the viewer knows (all without one), of the kinds not hidden (ADR-262).</summary>
-    private IEnumerable<KnownObject> Known() =>
-        (_context.Viewer is { } viewer ? _context.State.Memory.Of(viewer) : _context.State.Objects.Select(KnownObject.Of))
-        .Where(k => k.Position.Level == _level && _context.Shows(MapLayers.Of(k.Definition.Kind)));
+    private IEnumerable<KnownObject> Known() => Drawn(_context).Where(k => k.Position.Level == _level);
+
+    /// <summary>The objects drawn on every level of <paramref name="context"/>'s map (<see cref="Known"/>).</summary>
+    internal static IEnumerable<KnownObject> Drawn(MapViewContext context) =>
+        (context.Viewer is { } viewer ? context.State.Memory.Of(viewer) : context.State.Objects.Select(KnownObject.Of))
+        .Where(k => context.Shows(MapLayers.Of(k.Definition.Kind)));
 
     /// <summary>One object as <see cref="Known"/> gives it, or null: looked up, not searched for (a dense map has tens of thousands).</summary>
     private KnownObject? Find(MapObjectId id) =>
@@ -263,18 +359,22 @@ public partial class MapObjectsView : Node3D
         var map = _context.State.Map;
         var cells = new List<(CellBatch Batch, int Slot)>();
         var tiles = new List<MapPosition>();
-        void Cell(Vector3 size, Vector3 position, Color tint) => cells.Add(Box(size, position).Add(new Transform3D(Basis.Identity, position), tint));
         foreach (var (dx, dy, cell) in known.Footprint.OccupiedCells)
         {
             var tile = known.Position.Offset(dx, dy);
             _objectAt[tile] = known.Id;
             tiles.Add(tile);
+            var square = (Bucket(tile.X), Bucket(tile.Y));
+            if (!_inBucket.TryGetValue(square, out var bucket))
+            {
+                _inBucket[square] = bucket = [];
+            }
+
+            bucket.Add(known.Id);
         }
 
         // The model (PlaceholderModel): every piece is one of a batch; a piece on a tile of the footprint stands on that tile's ground, the rest
         // over the ground of the top-left tile.
-        Node3D? node = null;
-        Node3D Root() => node ??= new Node3D { Name = $"Object_{known.Id.Value}" }; // made only for an object with parts of its own
         var origin = MapSpace.ToGround(map, known.Position);
         var model = known.Definition.Kind == MapObjectKind.Scenery
             ? _scenery.Find(known.Definition, SceneryFamilies.Of(map, known.Position, known.Footprint))
@@ -294,9 +394,8 @@ public partial class MapObjectsView : Node3D
                 var ground = MapSpace.ToGround(map, tile);
                 var lift = MapSpace.GroundNormal(map, tile) * 0.03f;
                 cells.Add(Batch(HaloLook, Halo, ground).Add(new Transform3D(MapSpace.OnSlope(map, tile), ground + lift), Colors.White));
-                var sparkles = Vfx.Sparkles();
-                sparkles.Position = ground + new Vector3(0, 0.35f, 0);
-                Root().AddChild(sparkles);
+                var sparkles = ground + new Vector3(0, 0.35f, 0);
+                cells.Add(Effect(SparkleLook, () => _sparkles ??= LastingEffects.SparkleMesh(), sparkles).Add(new Transform3D(Basis.Identity, sparkles), Colors.White));
             }
         }
 
@@ -311,18 +410,18 @@ public partial class MapObjectsView : Node3D
             var colour = PlaceholderFigure.ColourOf(creature.Id.Value);
             foreach (var part in PlaceholderFigure.Of(creature))
             {
-                var key = (part.Shape, part.Size);
-                cells.Add(Batch(key, () => FigureMesh(part.Shape, part.Size), ground).Add(place * part.Transform, PlaceholderFigure.Colour(part.Paint, colour, Palette.Neutral)));
+                var (unit, scale) = PieceMeshes.Of(part.Shape, part.Size);
+                var sized = place * part.Transform * new Transform3D(Basis.FromScale(scale), Vector3.Zero);
+                cells.Add(Unit((part.Shape, unit), () => PlaceholderFigure.Mesh(part.Shape, unit), ground).Add(sized, PlaceholderFigure.Colour(part.Paint, colour, Palette.Neutral)));
             }
         }
 
-        foreach (var part in model is not null || creature is not null ? [] : PlaceholderModel.Of(known.Definition, known.Footprint))
+        foreach (var part in model is not null || creature is not null ? [] : Looks(known))
         {
             var ground = part.Cell is var (dx, dy)
                 ? MapSpace.ToGround(map, known.Position.Offset(dx, dy)) - (new Vector3(dx, 0, dy) * MapSpace.TileSize)
                 : origin;
-            var at = ground + part.Position;
-            cells.Add(Batch((part.Shape, part.Size), () => PieceMesh(part.Shape, part.Size), at).Add(new Transform3D(PlaceholderModel.BasisOf(part), at), part.Color));
+            cells.Add(Piece(part.Shape, part.Size, PlaceholderModel.BasisOf(part), ground + part.Position, part.Color));
         }
 
         var top = MapSpace.ToGround(map, known.Position) + new Vector3((known.Footprint.Width - 1) / 2f, 0.9f, 0);
@@ -330,7 +429,7 @@ public partial class MapObjectsView : Node3D
         {
             // The owner's banner on its pole (ADR-489), flapping; the cloth runs from the pole along +X.
             var colour = known.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral;
-            Cell(new Vector3(0.03f, 0.55f, 0.03f), top + new Vector3(-0.16f, -0.12f, 0), PoleColour);
+            cells.Add(Piece(ModelShape.Box, new Vector3(0.03f, 0.55f, 0.03f), Basis.Identity, top + new Vector3(-0.16f, -0.12f, 0), PoleColour));
             cells.Add(Batch(BannerLook, Banner, top).Add(new Transform3D(Basis.Identity, top + new Vector3(0, 0.04f, 0)), colour));
         }
 
@@ -338,11 +437,9 @@ public partial class MapObjectsView : Node3D
         {
             // Smoke from its chimneys (ADR-487), over the middle of its footprint.
             var middle = MapSpace.ToGround(map, known.Position) + new Vector3((known.Footprint.Width - 1) / 2f, 0, (known.Footprint.Height - 1) / 2f);
-            foreach (var chimney in new[] { new Vector3(-0.55f, 1.25f, -0.35f), new Vector3(0.6f, 1.05f, 0.1f) })
+            foreach (var chimney in Chimneys)
             {
-                var smoke = Vfx.Smoke();
-                smoke.Position = middle + chimney;
-                Root().AddChild(smoke);
+                cells.Add(Effect(SmokeLook, () => _smoke ??= LastingEffects.SmokeMesh(), middle + chimney).Add(new Transform3D(Basis.Identity, middle + chimney), Colors.White));
             }
         }
 
@@ -350,11 +447,50 @@ public partial class MapObjectsView : Node3D
         _tilesOf[known.Id] = tiles;
         _drawn[known.Id] = known;
         SetCaption(known);
-        if (node is not null)
+    }
+
+    /// <summary>The pieces of <paramref name="known"/>'s placeholder look, made once for each definition and the way it lies (ADR-529).</summary>
+    private IReadOnlyList<ModelPart> Looks(KnownObject known)
+    {
+        if (!_looks.TryGetValue(known.Definition, out var lyings))
         {
-            AddChild(node);
-            _nodes[known.Id] = node;
+            _looks[known.Definition] = lyings = [];
         }
+
+        if (!lyings.TryGetValue(known.Orientation, out var parts))
+        {
+            lyings[known.Orientation] = parts = PlaceholderModel.Of(known.Definition, known.Footprint);
+        }
+
+        return parts;
+    }
+
+    /// <summary>A piece of <paramref name="shape"/> and <paramref name="size"/>, turned by <paramref name="basis"/>, at <paramref name="at"/>: its shape's unit mesh, sized by the instance.</summary>
+    private (CellBatch Batch, int Slot) Piece(ModelShape shape, Vector3 size, Basis basis, Vector3 at, Color colour)
+    {
+        var (unit, scale) = PieceMeshes.Of(shape, size);
+        return Unit((shape, unit), () => PlaceholderModel.Mesh(shape, unit), at).Add(new Transform3D(basis * Basis.FromScale(scale), at), colour);
+    }
+
+    /// <summary>The batch in the square <paramref name="at"/> lies in of the unit mesh <paramref name="look"/> names, the mesh made once for every square.</summary>
+    private CellBatch Unit(object look, Func<PrimitiveMesh> mesh, Vector3 at) => Batch(look, () =>
+    {
+        if (!_units.TryGetValue(look, out var made))
+        {
+            var unit = mesh();
+            unit.Material = _pieceMaterial;
+            _units[look] = made = unit;
+        }
+
+        return made;
+    }, at);
+
+    /// <summary>The batch of a lasting effect's mesh in the square <paramref name="at"/> lies in: it casts no shadow.</summary>
+    private CellBatch Effect(object look, Func<Mesh> mesh, Vector3 at)
+    {
+        var batch = Batch(look, mesh, at);
+        batch.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        return batch;
     }
 
     /// <summary>
@@ -450,11 +586,8 @@ public partial class MapObjectsView : Node3D
         }
     }
 
-    /// <summary>The batch of boxes of <paramref name="size"/> in the square of tiles <paramref name="at"/> lies in.</summary>
-    private CellBatch Box(Vector3 size, Vector3 at) => Batch(size, () => new BoxMesh { Size = size, Material = _cellMaterial }, at);
-
     /// <summary>
-    /// The batch of <paramref name="look"/> (a box's size or a model's mesh) in the square of tiles <paramref name="at"/> lies in; one made now
+    /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
     /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
     /// </summary>
     private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at, Material? overlay = null)
@@ -580,116 +713,4 @@ public partial class MapObjectsView : Node3D
 
         return _halo;
     }
-
-    /// <summary>A figure piece's mesh for its batch, coloured by each instance.</summary>
-    private Mesh FigureMesh(FigureShape shape, Vector3 size)
-    {
-        var mesh = PlaceholderFigure.Mesh(shape, size);
-        mesh.Material = _cellMaterial;
-        return mesh;
-    }
-
-    /// <summary>A placeholder model's piece mesh for its batch, coloured by each instance.</summary>
-    private Mesh PieceMesh(ModelShape shape, Vector3 size)
-    {
-        var mesh = PlaceholderModel.Mesh(shape, size);
-        mesh.Material = _cellMaterial;
-        return mesh;
-    }
-}
-
-/// <summary>
-/// Boxes of one size (or one scenery model's mesh) as instances of one <see cref="MultiMesh"/>, each with its place and colour, within fixed bounds the renderer culls by.
-/// A freed instance is hidden (scaled to nothing) and given to the next box. The instances are written into an array (a transform's 12 floats
-/// and the colour's 4 each) and go up whole in one call (<see cref="Upload"/>); when they are all taken the instances are doubled.
-/// </summary>
-internal sealed class CellBatch
-{
-    private const int Stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
-
-    private readonly MultiMesh _multi;
-    private readonly Action<CellBatch> _changed;
-    private readonly Stack<int> _free = new();
-    private float[] _buffer = new float[64 * Stride];
-    private int _count;
-    private bool _dirty;
-
-    /// <param name="changed">Told when the instances first change after an upload.</param>
-    public CellBatch(Mesh mesh, Aabb bounds, Action<CellBatch> changed)
-    {
-        _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, CustomAabb = bounds };
-        Node = new MultiMeshInstance3D { Multimesh = _multi, Name = "Cells" };
-        _changed = changed;
-    }
-
-    public MultiMeshInstance3D Node { get; }
-
-    public (CellBatch Batch, int Slot) Add(Transform3D place, Color color)
-    {
-        if (!_free.TryPop(out var slot))
-        {
-            slot = _count++;
-            if (_buffer.Length < _count * Stride)
-            {
-                Array.Resize(ref _buffer, _buffer.Length * 2);
-            }
-        }
-
-        var at = _buffer.AsSpan(slot * Stride, Stride);
-        var (basis, origin) = (place.Basis, place.Origin);
-        (at[0], at[1], at[2], at[3]) = (basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X);
-        (at[4], at[5], at[6], at[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y);
-        (at[8], at[9], at[10], at[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z);
-        (at[12], at[13], at[14], at[15]) = (color.R, color.G, color.B, color.A);
-        Change();
-        return (this, slot);
-    }
-
-    /// <summary>The instance is hidden: all zeros, a transform that scales to nothing.</summary>
-    public void Remove(int slot)
-    {
-        _buffer.AsSpan(slot * Stride, Stride).Clear();
-        _free.Push(slot);
-        Change();
-    }
-
-    /// <summary>The instances as written, in one call; the instance count doubles (from 64) when they no longer fit.</summary>
-    public void Upload()
-    {
-        _dirty = false;
-        if (_count > _multi.InstanceCount)
-        {
-            var instances = Math.Max(64, _multi.InstanceCount);
-            while (instances < _count)
-            {
-                instances *= 2;
-            }
-
-            _multi.InstanceCount = instances;
-        }
-
-        var size = _multi.InstanceCount * Stride;
-        if (_buffer.Length < size)
-        {
-            Array.Resize(ref _buffer, size);
-        }
-
-        RenderingServer.MultimeshSetBuffer(_multi.GetRid(), _buffer.AsSpan(0, size));
-        _multi.VisibleInstanceCount = _count;
-    }
-
-    private void Change()
-    {
-        if (!_dirty)
-        {
-            _dirty = true;
-            _changed(this);
-        }
-    }
-}
-
-internal static class KnownObjectExtensions
-{
-    public static MapPosition VisitPosition(this KnownObject known) =>
-        known.Position.Offset(known.Footprint.VisitOffset.Dx, known.Footprint.VisitOffset.Dy);
 }

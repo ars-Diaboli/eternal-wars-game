@@ -32,6 +32,15 @@ public partial class WaterView : Node3D
     private ShaderMaterial _material = null!;
     private Image _bedImage = null!;
     private ImageTexture _bedTexture = null!;
+    private byte[] _bedBytes = [];
+    private int _bedDensity;
+
+    /// <summary>Which tiles are deep or shallow water, as the surface was last built over them, and how many.</summary>
+    private bool[] _water = [];
+    private int _waterTiles;
+
+    /// <summary>The side, in tiles, of the blocks the bed is worked out in at first.</summary>
+    private const int BedBlock = 8;
 
     /// <summary>Builds the surface for <paramref name="level"/> of <paramref name="map"/>; <see cref="Refresh"/> after its terrain or heights change.</summary>
     public void Bind(AdventureMap map, int level)
@@ -65,20 +74,87 @@ public partial class WaterView : Node3D
         set => _apron.Visible = value;
     }
 
-    /// <summary>Builds the surface and the bed's heights again: the level's terrain or heights changed.</summary>
+    /// <summary>Builds the surface and the bed's heights again, for the whole level.</summary>
     public void Refresh()
     {
         var (width, height) = (_map.Width, _map.Height);
-        var water = new bool[width * height];
-        var any = false;
-        foreach (var position in _map.Positions(_level))
+        _water = new bool[width * height];
+        _waterTiles = 0;
+        var terrain = _map.Terrains(_level);
+        for (var i = 0; i < _water.Length; i++)
         {
-            if (_map.GetTerrain(position) is TerrainType.Water or TerrainType.ShallowWater)
+            if (terrain[i] is TerrainType.Water or TerrainType.ShallowWater)
             {
-                water[(position.Y * width) + position.X] = any = true;
+                _water[i] = true;
+                _waterTiles++;
             }
         }
 
+        WholeBed();
+        BuildSurface();
+    }
+
+    /// <summary>
+    /// The shown ground moved over <paramref name="changed"/> (<see cref="ReliefSurface.Reach"/> or <see cref="ReliefSurface.ReachOfPaint"/>
+    /// of an edit), its terrain too: the bed's heights there are worked out again, and the surface built again when the tiles it covers changed
+    /// (ADR-533).
+    /// </summary>
+    public void Refresh(CornerArea changed)
+    {
+        var (width, height) = (_map.Width, _map.Height);
+        if (_water.Length != width * height)
+        {
+            Refresh();
+            return;
+        }
+
+        // The tiles touching the area: x from Left - 1 to Right, y from Top - 1 to Bottom.
+        var (left, top) = (Math.Max(changed.Left - 1, 0), Math.Max(changed.Top - 1, 0));
+        var (right, bottom) = (Math.Min(changed.Right, width - 1), Math.Min(changed.Bottom, height - 1));
+        var covered = false;
+        var terrain = _map.Terrains(_level);
+        for (var y = top; y <= bottom; y++)
+        {
+            for (var x = left; x <= right; x++)
+            {
+                var i = (y * width) + x;
+                var water = terrain[i] is TerrainType.Water or TerrainType.ShallowWater;
+                if (water != _water[i])
+                {
+                    (_water[i], covered) = (water, true);
+                    _waterTiles += water ? 1 : -1;
+                }
+            }
+        }
+
+        if (_bedDensity != (_waterTiles > 0 ? BedDensity : 1))
+        {
+            Refresh(); // the level's first water, or its last gone: the bed's texture changes its size
+            return;
+        }
+
+        // The samples are read only under the surface (the water and a tile round it): with no water within three tiles, those over the area
+        // stay as they are.
+        if (_waterTiles > 0 && WaterWithin(left - 3, top - 3, right + 3, bottom + 3))
+        {
+            // The samples over those tiles and a tile round them (a sample on a tile's edge is read from both sides).
+            var (columns, rows) = (_bedImage.GetWidth(), _bedImage.GetHeight());
+            var (i0, j0) = (Math.Max((left - 1) * BedDensity, 0), Math.Max((top - 1) * BedDensity, 0));
+            var (i1, j1) = (Math.Min((right + 2) * BedDensity, columns - 1), Math.Min((bottom + 2) * BedDensity, rows - 1));
+            BedSamples(i0, j0, i1, j1);
+            UploadBed();
+        }
+
+        if (covered)
+        {
+            BuildSurface();
+        }
+    }
+
+    /// <summary>The surface over the water and the tiles round it, on the map and past its edge.</summary>
+    private void BuildSurface()
+    {
+        var (width, height) = (_map.Width, _map.Height);
         bool Covered(int x, int y)
         {
             for (var dy = -1; dy <= 1; dy++)
@@ -86,7 +162,7 @@ public partial class WaterView : Node3D
                 for (var dx = -1; dx <= 1; dx++)
                 {
                     var (nx, ny) = (Math.Clamp(x + dx, 0, width - 1), Math.Clamp(y + dy, 0, height - 1));
-                    if (water[(ny * width) + nx])
+                    if (_water[(ny * width) + nx])
                     {
                         return true;
                     }
@@ -96,10 +172,9 @@ public partial class WaterView : Node3D
             return false;
         }
 
-        UpdateBed(any);
         var inside = new List<Vector3>();
         var outside = new List<Vector3>();
-        if (any)
+        if (_waterTiles > 0)
         {
             var apron = AdventureMapView.ApronTiles;
             for (var y = -apron; y < height + apron; y++)
@@ -121,23 +196,39 @@ public partial class WaterView : Node3D
 
     /// <summary>
     /// The shown ground's height in cells (the shader's <c>bed_heights</c>), <see cref="BedDensity"/> texels a tile from the map's first corner to
-    /// its last; a texel alone (no depth anywhere) while the level has no water.
+    /// its last; a texel alone (no depth anywhere) while the level has no water. The shader reads it only under the surface (the water and the
+    /// tiles round it), so only the blocks of samples near water are worked out; the others stay 0 until an edit's reach works them out.
     /// </summary>
-    private void UpdateBed(bool water)
+    private void WholeBed()
     {
-        var density = water ? BedDensity : 1;
-        var (columns, rows) = water ? ((_map.Width * density) + 1, (_map.Height * density) + 1) : (1, 1);
-        var heights = water ? ReliefSurface.Grid(_map, _level, -0.5f, -0.5f, 1f / density, columns, rows) : new float[1, 1];
-        var bytes = new byte[columns * rows * 4];
-        for (var j = 0; j < rows; j++)
+        _bedDensity = _waterTiles > 0 ? BedDensity : 1;
+        var (columns, rows) = _waterTiles > 0 ? ((_map.Width * BedDensity) + 1, (_map.Height * BedDensity) + 1) : (1, 1);
+        _bedBytes = new byte[columns * rows * 4];
+        if (_waterTiles > 0)
         {
-            for (var i = 0; i < columns; i++)
+            // Blocks of BedBlock × BedBlock tiles with water within two tiles of them, side by side on the thread pool.
+            var near = Near(2);
+            var blocks = new List<(int X, int Y)>();
+            for (var by = 0; by * BedBlock < _map.Height; by++)
             {
-                BitConverter.TryWriteBytes(bytes.AsSpan(((j * columns) + i) * 4), heights[i, j]);
+                for (var bx = 0; bx * BedBlock < _map.Width; bx++)
+                {
+                    if (AnyNear(near, bx * BedBlock, by * BedBlock))
+                    {
+                        blocks.Add((bx, by));
+                    }
+                }
             }
+
+            var side = BedBlock * BedDensity;
+            Parallel.For(0, blocks.Count, b =>
+            {
+                var (bx, by) = blocks[b];
+                BedSamples(bx * side, by * side, Math.Min((bx + 1) * side, columns - 1), Math.Min((by + 1) * side, rows - 1));
+            });
         }
 
-        var image = Image.CreateFromData(columns, rows, false, Image.Format.Rf, bytes);
+        var image = Image.CreateFromData(columns, rows, false, Image.Format.Rf, _bedBytes);
         if (_bedTexture is not null && _bedImage.GetWidth() == columns && _bedImage.GetHeight() == rows)
         {
             _bedImage = image;
@@ -151,7 +242,92 @@ public partial class WaterView : Node3D
         }
 
         _material.SetShaderParameter("corner_count", new Vector2(columns, rows));
-        _material.SetShaderParameter("bed_density", (float)density);
+        _material.SetShaderParameter("bed_density", (float)_bedDensity);
+    }
+
+    /// <summary>The bed's samples from (<paramref name="i0"/>, <paramref name="j0"/>) to (<paramref name="i1"/>, <paramref name="j1"/>) worked out.</summary>
+    private void BedSamples(int i0, int j0, int i1, int j1)
+    {
+        // The step is a power of two, so a sample's place is the same whatever block it is worked out in.
+        var (columns, count, rowCount) = ((_map.Width * BedDensity) + 1, i1 - i0 + 1, j1 - j0 + 1);
+        var heights = ReliefSurface.Grid(_map, _level, -0.5f + (i0 / (float)BedDensity), -0.5f + (j0 / (float)BedDensity), 1f / BedDensity, count, rowCount);
+        for (var j = 0; j < rowCount; j++)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                BitConverter.TryWriteBytes(_bedBytes.AsSpan((((j0 + j) * columns) + i0 + i) * 4), heights[i, j]);
+            }
+        }
+    }
+
+    private void UploadBed()
+    {
+        _bedImage.SetData(_bedImage.GetWidth(), _bedImage.GetHeight(), false, Image.Format.Rf, _bedBytes);
+        _bedTexture.Update(_bedImage);
+    }
+
+    /// <summary>Whether a tile from (<paramref name="left"/>, <paramref name="top"/>) to (<paramref name="right"/>, <paramref name="bottom"/>) on the map has water.</summary>
+    private bool WaterWithin(int left, int top, int right, int bottom)
+    {
+        var width = _map.Width;
+        for (var y = Math.Max(top, 0); y <= Math.Min(bottom, _map.Height - 1); y++)
+        {
+            if (_water.AsSpan((y * width) + Math.Max(left, 0), Math.Max(Math.Min(right, width - 1) - Math.Max(left, 0) + 1, 0)).Contains(true))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Each tile with water within <paramref name="reach"/> tiles of it (the map's edge tiles going on past it).</summary>
+    private bool[] Near(int reach)
+    {
+        var (width, height) = (_map.Width, _map.Height);
+        var across = new bool[_water.Length];
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                for (var dx = -reach; dx <= reach && !across[(y * width) + x]; dx++)
+                {
+                    across[(y * width) + x] = _water[(y * width) + Math.Clamp(x + dx, 0, width - 1)];
+                }
+            }
+        }
+
+        var near = new bool[_water.Length];
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                for (var dy = -reach; dy <= reach && !near[(y * width) + x]; dy++)
+                {
+                    near[(y * width) + x] = across[(Math.Clamp(y + dy, 0, height - 1) * width) + x];
+                }
+            }
+        }
+
+        return near;
+    }
+
+    /// <summary>Whether a tile of the block from (<paramref name="x0"/>, <paramref name="y0"/>), or of the row and the column past it, is near water.</summary>
+    private bool AnyNear(bool[] near, int x0, int y0)
+    {
+        var (width, height) = (_map.Width, _map.Height);
+        for (var y = y0; y <= Math.Min(y0 + BedBlock, height - 1); y++)
+        {
+            for (var x = x0; x <= Math.Min(x0 + BedBlock, width - 1); x++)
+            {
+                if (near[(y * width) + x])
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>A tile's square of surface, two triangles clockwise seen from above (Godot's front faces).</summary>

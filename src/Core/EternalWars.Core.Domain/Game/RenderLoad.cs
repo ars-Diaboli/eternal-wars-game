@@ -15,19 +15,29 @@ namespace EternalWars.Core.Domain.Game;
 /// <param name="Batches">Batches the map's object views draw their scenery and objects with, every level summed.</param>
 public sealed record RenderLoad(long DrawCalls, long Primitives, long VideoMemoryBytes, long Nodes, long OrphanNodes, long Batches)
 {
+    /// <summary>Of <see cref="DrawCalls"/>, those of the shadow passes (the sun's cascades); 0 when not read (ADR-529).</summary>
+    public long ShadowDrawCalls { get; init; }
+
+    /// <summary>Of <see cref="Primitives"/>, those of the shadow passes; 0 when not read.</summary>
+    public long ShadowPrimitives { get; init; }
+
     /// <summary>The larger of each number: the peak over the frames sampled.</summary>
     public RenderLoad Max(RenderLoad other)
     {
         ArgumentNullException.ThrowIfNull(other);
         return new(
             Math.Max(DrawCalls, other.DrawCalls), Math.Max(Primitives, other.Primitives), Math.Max(VideoMemoryBytes, other.VideoMemoryBytes),
-            Math.Max(Nodes, other.Nodes), Math.Max(OrphanNodes, other.OrphanNodes), Math.Max(Batches, other.Batches));
+            Math.Max(Nodes, other.Nodes), Math.Max(OrphanNodes, other.OrphanNodes), Math.Max(Batches, other.Batches))
+        {
+            ShadowDrawCalls = Math.Max(ShadowDrawCalls, other.ShadowDrawCalls), ShadowPrimitives = Math.Max(ShadowPrimitives, other.ShadowPrimitives),
+        };
     }
 
-    /// <summary>The numbers on one line of a report.</summary>
+    /// <summary>The numbers on one line of a report, the shadow passes' share last when it was read.</summary>
     public string Text() => string.Create(
         CultureInfo.InvariantCulture,
-        $"{DrawCalls,7:N0} draw calls   {Primitives,10:N0} primitives   {VideoMemoryBytes / (1024.0 * 1024.0),6:N0} MB video   {Nodes,7:N0} nodes ({OrphanNodes:N0} orphans)   {Batches,6:N0} batches");
+        $"{DrawCalls,7:N0} draw calls   {Primitives,10:N0} primitives   {VideoMemoryBytes / (1024.0 * 1024.0),6:N0} MB video   {Nodes,7:N0} nodes ({OrphanNodes:N0} orphans)   {Batches,6:N0} batches")
+        + (ShadowDrawCalls > 0 ? string.Create(CultureInfo.InvariantCulture, $"   (shadows {ShadowDrawCalls:N0} / {ShadowPrimitives:N0})") : "");
 }
 
 /// <summary>The most a frame of a timed map may cost (ADR-521): set from a recorded run with a margin, and lowered when the work gets cheaper.</summary>

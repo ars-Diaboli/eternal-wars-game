@@ -390,4 +390,25 @@ public class SettingsFileTests
             Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
         }
     }
+
+    [Fact]
+    public void TheGraphicsLevel_IsKeptWithTheInterfaceSettings_TheWholeLookWhenTheFileHasNoneOrOneUnknown()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);
+        try
+        {
+            SettingsFile.Save(path, SpeedSettings.Default, new InterfaceSettings(Graphics: GraphicsQuality.Low));
+
+            Assert.Equal(GraphicsQuality.Low, SettingsFile.LoadInterface(path).Graphics);
+            Assert.Contains("\"graphics\": \"Low\"", File.ReadAllText(path), StringComparison.Ordinal);
+            Assert.Equal(GraphicsQuality.High, InterfaceSettings.Default.Graphics);
+            Assert.Equal(GraphicsQuality.High, SettingsFile.ReadInterface("{\"interface\": {\"atmosphere\": false}}").Graphics); // an older file
+            Assert.Equal(GraphicsQuality.Medium, SettingsFile.ReadInterface("{\"interface\": {\"graphics\": \"Medium\"}}").Graphics);
+            Assert.Equal(GraphicsQuality.High, SettingsFile.ReadInterface("{\"interface\": {\"graphics\": 7}}").Graphics);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+    }
 }

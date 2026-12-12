@@ -433,19 +433,96 @@ none crashed or leaked at exit.
   address, so closing it is the owner's call).
 - S7 (the release script's downloads) was not in this phase: with the next release build.
 
-### Phase 2: the frame (about 1 week; `perf-game.ps1` after each item)
-- [ ] R1 one mesh per shape; R3 and R4 particles; the looks cached per definition. Target: the atmosphere-off numbers back at
-      3 December's (about 120 fps, start under 7 s).
-- [ ] R2 the mist without volumetric fog, SSAO and bloom (R5) under a quality setting; R6 the fog shader's early out. Target: 60 fps on
-      the benchmark map with the default settings on this laptop.
-- [ ] The switch, by [Phase 0's shares](#phase-0-the-switch-by-handler): the objects kept across a viewer change and the level not shown
-      left alone (`MapObjectsView`, `FogView`); the autosave out of End turn (a snapshot taken there, written on a task); the composer's
-      turn handler; the hero list and the minimap (U6) once and in place; the music's track loaded off the main thread; U2 town lists.
-      Target: under 500 ms at worst.
-- [ ] The editor: painting back to 60 fps and opening under 3 s on the benchmark map (1.5 fps and 10–16 s today): bisect from
-      3 December with `perf-editor.ps1`; its 16,725 batches against the game's 147 are the first suspect.
-- [ ] R7 compressed terrain arrays; R10 the atmosphere under the world; R8 the water by reach, with `perf-editor.ps1`.
-- [ ] G11: the scheduled run, so the next week's work is measured without anyone remembering to.
+### Phase 2: the frame (done 2026-12-12, ADR-529 … ADR-536)
+- [x] R1 one mesh per shape; R3 and R4 particles; the looks cached per definition (ADR-529). The counts fell (the game's draw
+      calls 1,150 → 477, the editor's batches 16,725 → 4,462); the frame did not: the objects were not what filled it.
+- [x] The terrain's frame, which the measurements put in R1's place (ADR-534): steep ground alone casts the sun's shadow, the splat
+      shader reads 2×2 tiles, the layers are built in parallel. The atmosphere-off numbers are back at 3 December's: 123–139 fps
+      idle, a start of 6.2–6.8 s on a quiet machine.
+- [x] R6 the fog shader by the fog's reach, R10 the atmosphere under the world, SSAO, bloom and the mist (R2, R5) under a graphics
+      level whose default is the whole look (ADR-530): 109–113 fps with the default settings.
+- [x] The switch (ADR-531, ADR-532, ADR-536): the autosave a snapshot written on a task, the digest written into its hash, the
+      HUD's pictures read ahead, music off the main thread, the hidden level's fog when it shows. The worst switch of a run
+      222–279 ms; the budget is 400 ms.
+- [x] The editor (ADR-533): a stroke redoes what it touches, the shown level is built first. Painting 39–42 fps and opening
+      2.8–2.9 s on a quiet machine: **60 fps is not reached** ([below](#phase-2-what-the-measurements-showed)).
+- [x] G11: `tools/probes.ps1` and `tools/schedule-probes.ps1` (ADR-535). The timer itself is the owner's to register.
+- [ ] R7 compressed terrain arrays: not at run time (the export template has no `Image.Compress`); through the import it is a
+      baking step, open. R8: the water's bed is refreshed by reach; its surface is still one mesh.
+
+#### Phase 2: what the measurements showed
+Each part began by measuring, with one thing switched off at a time. Where the plan's table was wrong:
+
+| Suspect | What the measurement showed |
+|---|---|
+| R1, the scenery's draw calls and primitives fill the frame | Hiding every object changed nothing on the GPU. 3.46 M of the frame's 3.95 M primitives were the terrain in the sun's four shadow splits, and the splat shader took 7.6 ms of 15 on loops over indexed arrays |
+| "Another 8 ms arrived with the atmosphere off" | The terrain's shader and its shadow pass: 15.2 → 7.1 ms of GPU once fixed. Nothing capped the frame |
+| R2, the mist and SSAO cost 7 ms | The volumetric mist costs 0.25 ms. SSAO costs about 2 ms, most of it the depth pass it forces; the fog-of-war shader 2.1 ms on every pixel, clear ground too |
+| The start is the objects and the effects | The objects take 8 ms. The texture layers took 4 s (each picture loaded, uploaded and read back), the two levels' ground 2.3 s, the HUD 1.1 s |
+| The autosave is written inside End turn | The write was already on a task; the record serialized to bytes (8–75 ms, 8 MB) and the digest (8–50 ms, 10 MB) were not |
+| The switch redraws what both players know | Eight players on a first day know no object in common. The time was first reads: model files one after another, icons and portraits scaled, the underground's music made on the main thread |
+| The editor's 16,725 batches are why it paints at 1.5 fps | They cost about 1 ms a frame. Since the shown relief (ADR-478) and the coast (ADR-483) a stroke worked the whole level's relief and water bed out twice a frame |
+
+Before and after, on the benchmark map (256², 16,252 objects), this laptop. Counts are the same on every run; times are the range
+of the runs on a quiet machine, and one loaded run can be twice as slow.
+
+| Measure | 2026-12-11 | 2026-12-12 | Budget |
+|---|---|---|---|
+| Game, default settings: idle / panning | 43 / 42 fps | 109–113 / 102–104 fps | 60 fps |
+| … with the atmosphere off | 62 / 61 fps | 123–139 / 85–137 fps | 60 fps |
+| … the idle frame on the GPU, default / off | 22.5 / 15.2 ms | 8.2–8.3 / 6.2–7.2 ms | — |
+| … start | 10.8 s | 5.4–7.1 s | 7 s |
+| … hot-seat switch, mean / worst | 904 / 1,840 ms | 97–148 / 222–279 ms | 400 ms (was 500) |
+| … draw calls / primitives at idle | 1,151 / 3,951,905 | 457 / 942,371 | 503 / 1,037,000 |
+| … batches at idle / at the end of a run | 147 / 1,499 | 15 / 227 | — |
+| … video memory | 650 MB | 676–709 MB | 712 MB |
+| Game at the Medium / Low graphics level: idle | — | 133 / 210 fps | — |
+| Editor: painting | 1.5 fps | 32–42 fps | 60 fps |
+| … opening | 9.7–15.7 s | 2.8–4.8 s | 3 s |
+| … draw calls / batches / nodes | 3,899 / 16,725 / 29,952 | 2,454 / 4,462 / 12,142 | 2,710 draw calls |
+| … primitives / video memory | 4,184,575 / 857 MB | 4,087,801 / 606–633 MB | 4,525,000 / 652 MB |
+| An autosave on the game's thread (256²) | 18–92 ms, 18 MB | 8–13 ms, 1 MB | — |
+
+What a player sees is the same, by frames compared before and after in each part, with two exceptions: open flat ground at dusk is
+a shade lighter (the faint shadow flat ground cast on itself is gone), and a level's music starts when it is ready, which can be
+a moment after the level shows.
+
+#### Open after Phase 2
+- **A slow run of the same build.** About one run in five holds every frame at 19–24 ms (51–53 fps in the game with the default
+  settings, 41–44 in the editor) while the GPU works for 10 ms and the scripts for 2: the frame waits about 13 ms inside the
+  rendering server. The same build's next run is fast again. Not explained (the laptop's two graphics cards and their driver
+  are the suspect; nothing in the game caps a frame), so the 60 fps budget fails in such a run.
+- **The editor at 60 fps.** Drawing the picture takes the GPU about 13 ms, the scenery models about 6 ms of it (1,710 draw calls,
+  2.94 M primitives: the editor draws every object of the map). The same models are what a hot-seat switch still waits for
+  (134–201 ms the first time a viewer sees the large ones, textures of about 4.7 MB each). Cheaper models (smaller textures,
+  levels of detail) are an asset decision: asked as CONT-8 in [open-questions.md](../../memory-bank/open-questions.md).
+- **The start's budget is met by a small margin** (5.4–7.1 s over the last runs, 8–14 s on a loaded machine). Left in it: the two
+  levels' ground (about 1.7 s; the hidden level built after the first frame gives 5.4 s but a frame of 400 ms, until the ground is
+  built in pieces), the HUD's screens (1.1 s; the town, hero and exchange screens take 151–333 ms each, too long to build on
+  first open), scaling icons (about 0.6 s, 4–8 ms an icon in `UiIcons.LoadScaled`, a read back from video memory).
+- **The editor's opening** is 2.8–2.9 s on a quiet machine and 3.5–4.8 s otherwise; the hidden level is built over the next
+  64 frames (the worst 0.2–0.3 s).
+- The editor: undo and redo of a large stroke about 0.5 s (8,408 objects added again); the road tool lays the level's roads
+  again (about 44 ms); the check's stall on the main thread 30–120 ms against 50; about 1,000 empty strip nodes.
+- The terrain arrays compressed through the import (about 200 MB of video memory, 0.6 s of the start); the water's surface in
+  pieces (R8).
+- An autosave's digest is 8–9 ms; each object kind writing its own state into the writer would take another 1.5 ms and 0.9 MB.
+- `FogView` works the whole map's reach out again on a viewer change (3.5–8.4 ms); the shader's taps and `FogReach.Radius` are
+  tied by a comment, not a test.
+- The probes' timer is not registered, and the smoke suite's frames (about 6 GB) are not kept by a run.
+- From the invariant review: `ShownRelief`'s levels are unchanging by convention (`Corners()` hands out the live array) and it
+  holds its lock through a `Parallel.For`; the reach of a partial height grid and of the water bed's refresh is trusted, not
+  tested from the outside; nothing checks that `SceneryModels.Prefetch` asks for the file `Load` later takes; `ClutterModels`
+  drops a failed request's result.
+
+The checks on the finished phase: 4,580 tests (3 skipped, the fog's route cases); the guard; the whole smoke suite, 238
+scenarios, none failed, run by `tools/probes.ps1` with the game's and the editor's timings (its first line in
+`.perf/history/index.csv`); the invariant review, which found no rule broken and two faults, both fixed: the ground's shadow
+casters are drawn from both sides (a cliff facing away from the sun cast nothing on the ground behind it; no smoke scenario has
+such ground in a game, so this rests on the argument and on fourteen scenarios staying as they were), and the hero card's badges
+take their icon again when they are refilled (they kept the old icon style after a change). The release script exported the
+finished tree and its game started into a new game with no error in its log (the first export stopped in the C# publish
+without a reason given and the second went through; the same configuration builds clean by hand).
 
 ### Phase 3: the core's hot paths (about 1 week; digests and generated-map hashes must stay)
 - [ ] The generator to its 5 s target: C1, C2, C3, the stage timings telling the order.

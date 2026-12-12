@@ -22,7 +22,7 @@ public partial class TurnBannerPanel : PanelContainer
     /// <summary>Where the banner's bottom edge is: the timer's pill goes under it.</summary>
     public const float Bottom = UiSpacing.ScreenEdge + Height;
 
-    private const int CrestSize = 28;
+    internal const int CrestSize = 28;
 
     private readonly TextureRect _crest = new()
     {

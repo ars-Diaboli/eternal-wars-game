@@ -42,6 +42,8 @@ public partial class GamePerfProbe : Node
     private readonly List<double> _panning = [];
     private readonly List<double> _switches = [];
     private readonly List<double> _after = [];
+    private readonly List<double> _idleGpu = [];
+    private readonly List<double> _idleCpu = [];
     private readonly Stopwatch _clock = new();
     private GamePerfHost _host = null!;
     private string _report = "";
@@ -92,6 +94,7 @@ public partial class GamePerfProbe : Node
         switch (_phase)
         {
             case Phase.Start when _frame >= StartFrames:
+                RenderLoads.MeasureRenderTimes(GetViewport()); // the idle frames' drawing timed on the GPU and the CPU
                 Enter(Phase.Starting);
                 _startedAt = Now;
                 try
@@ -114,16 +117,19 @@ public partial class GamePerfProbe : Node
                 break;
             case Phase.Idle:
                 _idle.Add(frameMs);
+                var (gpuMs, cpuMs) = RenderLoads.RenderTimes(GetViewport());
+                _idleGpu.Add(gpuMs);
+                _idleCpu.Add(cpuMs);
                 if (_idle.Count >= IdleFrames)
                 {
-                    _idleLoad = RenderLoads.Sample(_host.Batches());
+                    _idleLoad = RenderLoads.Sample(_host.Batches(), GetViewport());
                     Enter(Phase.Panning);
                 }
 
                 break;
             case Phase.Panning:
                 _panning.Add(frameMs);
-                var load = RenderLoads.Sample(_host.Batches());
+                var load = RenderLoads.Sample(_host.Batches(), GetViewport());
                 _panningPeak = _panningPeak?.Max(load) ?? load;
                 _host.Look(PanPoint(_panning.Count));
                 if (_panning.Count >= PanFrames)
@@ -142,7 +148,7 @@ public partial class GamePerfProbe : Node
                 {
                     if (_switches.Count >= Switches)
                     {
-                        _endLoad = RenderLoads.Sample(_host.Batches());
+                        _endLoad = RenderLoads.Sample(_host.Batches(), GetViewport());
                         Finish();
                     }
                     else
@@ -267,7 +273,7 @@ public partial class GamePerfProbe : Node
             var timings = new GameTimings(
                 _host.Contents(), _startMs, FrameStats.Of(_idle), FrameStats.Of(_panning), FrameStats.Of(_switches), FrameStats.Of(_after), _kept, _redrawn)
             {
-                IdleLoad = _idleLoad, PanningPeak = _panningPeak, EndLoad = _endLoad,
+                IdleLoad = _idleLoad, PanningPeak = _panningPeak, EndLoad = _endLoad, IdleRender = (FrameStats.Of(_idleGpu), FrameStats.Of(_idleCpu)),
             };
             var text = timings.Text();
             File.WriteAllText(_report, text + "\n");

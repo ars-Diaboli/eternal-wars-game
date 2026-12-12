@@ -2,8 +2,10 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -53,6 +55,7 @@ public partial class TownScene3D : Node3D
     private TownLayout? _layout;
     private MapObjectId? _town;
     private ConstructionScene? _construction;
+    private GraphicsLevel _graphics = GraphicsLevel.High;
 
     public TownScene3D() => _hover = new TownHover(_camera, () => _layout?.Plots.Values ?? [], info => BuildingHovered?.Invoke(info));
 
@@ -80,6 +83,20 @@ public partial class TownScene3D : Node3D
 
     /// <summary>How fast the construction scene plays (ADR-090): the own heroes' speed, set by the app.</summary>
     public Func<AnimationSpeed> Speed { get; set; } = () => AnimationSpeed.Normal;
+
+    /// <summary>What the graphics level draws (ADR-530): the layout's own ambient occlusion and bloom only where it draws them; set by the app.</summary>
+    public GraphicsLevel Graphics
+    {
+        get => _graphics;
+        set
+        {
+            _graphics = value;
+            if (IsOpen)
+            {
+                ApplyGraphics();
+            }
+        }
+    }
 
     /// <summary>A construction scene is playing.</summary>
     public bool IsConstructing => _construction is not null;
@@ -189,6 +206,8 @@ public partial class TownScene3D : Node3D
             AddChild(layout.Root);
         }
 
+        ApplyGraphics();
+
         if (another)
         {
             FinishConstruction();
@@ -230,6 +249,22 @@ public partial class TownScene3D : Node3D
         if (!IsOpen && _session.State.FindObject(town) is Town prepared)
         {
             _loads.Prepare(prepared.TownType.Value, town, _layout?.Type);
+        }
+    }
+
+    /// <summary>The graphics level on the shown layout's environment (as authored where the level draws it).</summary>
+    private void ApplyGraphics()
+    {
+        foreach (var node in _layout!.Root.FindChildren("*", nameof(WorldEnvironment), recursive: false, owned: false))
+        {
+            if (node is WorldEnvironment world)
+            {
+                using var environment = world.Environment; // the wrapper goes; the layout keeps what it wraps (ADR-308)
+                if (environment is not null)
+                {
+                    GraphicsLevels.ApplyToAuthored(environment, _graphics);
+                }
+            }
         }
     }
 

@@ -28,6 +28,8 @@ public partial class SelectedHeroCard : HBoxContainer
     private readonly Label _name = new() { MouseFilter = MouseFilterEnum.Pass, ClipText = true };
     private readonly HBoxContainer _stats = new();
     private readonly HBoxContainer _spirits = new();
+    private readonly Control?[] _badges = new Control?[7];
+    private Label? _limit;
     private HeroId? _hero;
 
     public SelectedHeroCard()
@@ -99,25 +101,39 @@ public partial class SelectedHeroCard : HBoxContainer
         _experience.TooltipText = "Experience to the next level";
         _name.Text = $"Lv {card.Level} | {card.Name}";
 
-        foreach (var child in _stats.GetChildren().Concat(_spirits.GetChildren()))
+        // The badges are made once and given each hero's numbers (ADR-531).
+        Badge(0, _stats, HeroStatIcon.Attack, "Attack", card.Attack.ToString());
+        Badge(1, _stats, HeroStatIcon.Defense, "Defence", card.Defense.ToString());
+        Badge(2, _stats, HeroStatIcon.SpellPower, "Spell power", card.SpellPower.ToString());
+        Badge(3, _stats, HeroStatIcon.Knowledge, "Knowledge", card.Knowledge.ToString());
+        Badge(4, _spirits, HeroStatIcon.Morale, "Morale", HeroCard.Signed(card.Morale));
+        Badge(5, _spirits, HeroStatIcon.Luck, "Luck", HeroCard.Signed(card.Luck));
+        Badge(6, _spirits, HeroStatIcon.Mana, "Mana", card.Mana.Value.ToString()).TooltipText = $"Mana {card.Mana.Value} / {card.Mana.Max}";
+        if (limit is not null && _limit is null)
         {
-            child.GetParent().RemoveChild(child);
-            child.QueueFree();
+            _limit = new Label { MouseFilter = MouseFilterEnum.Pass, Modulate = UiTheme.DimmedNote }; // made the first time a hero has a limit
+            _spirits.AddChild(_limit);
         }
 
-        _stats.AddChild(HeroIcons.StatBadge(HeroStatIcon.Attack, "Attack", card.Attack.ToString()));
-        _stats.AddChild(HeroIcons.StatBadge(HeroStatIcon.Defense, "Defence", card.Defense.ToString()));
-        _stats.AddChild(HeroIcons.StatBadge(HeroStatIcon.SpellPower, "Spell power", card.SpellPower.ToString()));
-        _stats.AddChild(HeroIcons.StatBadge(HeroStatIcon.Knowledge, "Knowledge", card.Knowledge.ToString()));
-        _spirits.AddChild(HeroIcons.StatBadge(HeroStatIcon.Morale, "Morale", HeroCard.Signed(card.Morale)));
-        _spirits.AddChild(HeroIcons.StatBadge(HeroStatIcon.Luck, "Luck", HeroCard.Signed(card.Luck)));
-        var mana = HeroIcons.StatBadge(HeroStatIcon.Mana, "Mana", card.Mana.Value.ToString());
-        mana.TooltipText = $"Mana {card.Mana.Value} / {card.Mana.Max}";
-        _spirits.AddChild(mana);
-        if (limit is var (text, why))
+        if (_limit is not null)
         {
-            _spirits.AddChild(new Label { Text = text, TooltipText = why, MouseFilter = MouseFilterEnum.Pass, Modulate = UiTheme.DimmedNote });
+            _limit.Visible = limit is not null;
+            (_limit.Text, _limit.TooltipText) = limit is var (text, why) ? (text, why) : ("", "");
         }
+    }
+
+    /// <summary>The badge in <paramref name="slot"/>, made in <paramref name="row"/> the first time, showing <paramref name="value"/>.</summary>
+    private Control Badge(int slot, HBoxContainer row, HeroStatIcon stat, string name, string value)
+    {
+        if (_badges[slot] is not { } badge)
+        {
+            _badges[slot] = badge = HeroIcons.StatBadge(stat, name, value);
+            row.AddChild(badge);
+            return badge;
+        }
+
+        HeroIcons.SetStatBadge(badge, stat, name, value);
+        return badge;
     }
 
     /// <summary>No hero: the card is hidden by the HUD.</summary>

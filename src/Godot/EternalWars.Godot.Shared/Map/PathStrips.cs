@@ -11,8 +11,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// too wide for curves that turn inside a tile: from each tile's centre a piece of its strip runs out to every neighbour it links to
 /// (<see cref="PathLinks"/>), its picture along a line fixed in the world for each of the four directions, so a straight stretch shows it
 /// unbroken; at a bend, a fork, an end or a lone tile the pieces reach on past the centre and the joint covers the middle.
-/// The pieces lie on the ground's surface. The meshes are built per <see cref="AdventureMapView.ChunkTiles"/> square, and a change rebuilds
-/// only the squares it reaches. Without a kind's texture the strip is its flat <see cref="Palette"/> colour.
+/// The pieces lie on the ground's surface. The meshes are built per square of the ground's chunks (<see cref="MapViewContext.GroundChunkTiles"/>),
+/// and a change rebuilds only the squares it reaches. Without a kind's texture the strip is its flat <see cref="Palette"/> colour.
 /// </summary>
 internal sealed class PathStrips
 {
@@ -20,6 +20,9 @@ internal sealed class PathStrips
 
     /// <summary>How many pieces a strip's half is split into along and across, to follow the ground.</summary>
     private const int Steps = 2;
+
+    /// <summary>The pictures <see cref="Prefetch"/> asked for and no strip has taken yet.</summary>
+    private static readonly HashSet<string> Requested = new(StringComparer.Ordinal);
 
     private readonly Dictionary<int, Look?> _looks = [];
     private readonly Dictionary<int, StandardMaterial3D> _flats = [];
@@ -30,6 +33,7 @@ internal sealed class PathStrips
     private readonly float _width;
     private readonly float _lift;
     private readonly int _priority;
+    private readonly int _size;
     private readonly MeshInstance3D[,] _chunks;
 
     /// <summary>The roads' curves and nodes by drawing square, and what each square was last built from (all null for rivers).</summary>
@@ -39,14 +43,15 @@ internal sealed class PathStrips
 
     /// <summary>
     /// The strips under <paramref name="parent"/>: <paramref name="width"/> the strip's whole width in tiles, <paramref name="lift"/> its
-    /// height over the ground, <paramref name="priority"/> its order among the transparent things (the joints draw one later).
+    /// height over the ground, <paramref name="priority"/> its order among the transparent things (the joints draw one later),
+    /// <paramref name="size"/> the side of a square, in tiles.
     /// </summary>
-    public PathStrips(Node3D parent, AdventureMap map, int level, bool rivers, float width, float lift, int priority)
+    public PathStrips(Node3D parent, AdventureMap map, int level, bool rivers, float width, float lift, int priority, int size)
     {
-        (_map, _level, _rivers, _width, _lift, _priority) = (map, level, rivers, width, lift, priority);
-        var size = AdventureMapView.ChunkTiles;
+        (_map, _level, _rivers, _width, _lift, _priority, _size) = (map, level, rivers, width, lift, priority, size);
         _chunks = new MeshInstance3D[(map.Width + size - 1) / size, (map.Height + size - 1) / size];
         Lay();
+        var all = new List<(int, int)>();
         for (var cy = 0; cy < _chunks.GetLength(1); cy++)
         {
             for (var cx = 0; cx < _chunks.GetLength(0); cx++)
@@ -56,9 +61,11 @@ internal sealed class PathStrips
                     Name = $"Strips{cx}_{cy}",
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 });
-                Build(cx, cy);
+                all.Add((cx, cy));
             }
         }
+
+        Build(all);
     }
 
     /// <summary>
@@ -67,7 +74,6 @@ internal sealed class PathStrips
     /// </summary>
     public void Refresh(IEnumerable<MapPosition> positions)
     {
-        var size = AdventureMapView.ChunkTiles;
         var chunks = new HashSet<(int, int)>();
         if (_curves is not null)
         {
@@ -84,6 +90,27 @@ internal sealed class PathStrips
             }
         }
 
+        AddSquaresOf(positions, chunks);
+        Build([.. chunks]);
+    }
+
+    /// <summary>
+    /// The ground moved under <paramref name="positions"/> (their roads and rivers stay as they are): the squares holding them or a neighbour of
+    /// one are laid on it again, the curves kept (ADR-533).
+    /// </summary>
+    public void Reground(IEnumerable<MapPosition> positions)
+    {
+        var chunks = new HashSet<(int, int)>();
+        AddSquaresOf(positions, chunks);
+        Build([.. chunks.Where(HasStrips)]);
+    }
+
+    /// <summary>Whether a square holds any piece of strip: one without has no mesh or an empty one, and keeps it while the paths stay.</summary>
+    private bool HasStrips((int X, int Y) chunk) => _chunks[chunk.X, chunk.Y].Mesh is { } mesh && mesh.GetSurfaceCount() > 0;
+
+    private void AddSquaresOf(IEnumerable<MapPosition> positions, HashSet<(int, int)> chunks)
+    {
+        var size = _size;
         foreach (var p in positions.Where(p => p.Level == _level))
         {
             for (var dy = -1; dy <= 1; dy++)
@@ -98,11 +125,6 @@ internal sealed class PathStrips
                 }
             }
         }
-
-        foreach (var (cx, cy) in chunks)
-        {
-            Build(cx, cy);
-        }
     }
 
     /// <summary>The roads' curves, sorted into their drawing squares by the tile each half belongs to.</summary>
@@ -113,7 +135,7 @@ internal sealed class PathStrips
             return;
         }
 
-        var size = AdventureMapView.ChunkTiles;
+        var size = _size;
         var layout = PathCurves.Roads(_map, _level);
         _curves = [];
         _nodes = [];
@@ -156,21 +178,87 @@ internal sealed class PathStrips
 
     private int KindAt(MapPosition p) => _rivers ? (int)_map.GetRiver(p) : (int)_map.GetRoad(p);
 
-    private string FileName(int kind) => _rivers
+    private string FileName(int kind) => FileName(_rivers, kind);
+
+    private static string FileName(bool rivers, int kind) => rivers
         ? $"river_{((RiverType)kind).ToString().ToLowerInvariant()}"
         : $"road_{((RoadType)kind).ToString().ToLowerInvariant()}";
 
+    /// <summary>
+    /// Starts loading on worker threads the pictures of the roads and rivers on <paramref name="map"/> (ADR-533), so the strips find them read
+    /// instead of reading them one after another.
+    /// </summary>
+    public static void Prefetch(AdventureMap map)
+    {
+        var kinds = new HashSet<(bool Rivers, int Kind)>();
+        for (var level = 0; level < map.Levels; level++)
+        {
+            foreach (var position in map.Positions(level))
+            {
+                kinds.Add((false, (int)map.GetRoad(position)));
+                kinds.Add((true, (int)map.GetRiver(position)));
+            }
+        }
+
+        foreach (var (rivers, kind) in kinds.Where(k => k.Kind != 0))
+        {
+            foreach (var path in (string[])[$"{Folder}{FileName(rivers, kind)}.png", $"{Folder}{FileName(rivers, kind)}_joint.png"])
+            {
+                if (!Requested.Contains(path) && ResourceLoader.Exists(path) && ResourceLoader.LoadThreadedRequest(path) == Error.Ok)
+                {
+                    Requested.Add(path);
+                }
+            }
+        }
+    }
+
+    /// <summary>A picture, taken from <see cref="Prefetch"/>'s loading when it asked for it.</summary>
+    private static Texture2D Picture(string path) =>
+        Requested.Remove(path) && ResourceLoader.LoadThreadedGet(path) is Texture2D read ? read : GD.Load<Texture2D>(path);
+
     private Color FlatColour(int kind) => _rivers ? Palette.ForRiver((RiverType)kind) : Palette.ForRoad((RoadType)kind);
 
-    private void Build(int cx, int cy)
+    /// <summary>
+    /// Builds the squares <paramref name="chunks"/>: the kinds' looks loaded first, on the main thread, then the squares' strips worked out
+    /// side by side on the thread pool (they read the map and the ground only), and their meshes made on the main thread.
+    /// </summary>
+    private void Build(IReadOnlyList<(int X, int Y)> chunks)
     {
-        var size = AdventureMapView.ChunkTiles;
+        var size = _size;
+        LookOf(0);
+        foreach (var (cx, cy) in chunks)
+        {
+            for (var y = cy * size; y < Math.Min((cy + 1) * size, _map.Height); y++)
+            {
+                for (var x = cx * size; x < Math.Min((cx + 1) * size, _map.Width); x++)
+                {
+                    LookOf(KindAt(new MapPosition(x, y, _level)));
+                }
+            }
+        }
+
+        var built = new SortedDictionary<(int Kind, bool Joint), Surface>[chunks.Count];
+        Parallel.For(0, chunks.Count, i => built[i] = Surfaces(chunks[i].X, chunks[i].Y));
+        for (var i = 0; i < chunks.Count; i++)
+        {
+            if (_curves is not null)
+            {
+                _signatures[chunks[i]] = Signature(chunks[i].X, chunks[i].Y);
+            }
+
+            Finish(chunks[i].X, chunks[i].Y, built[i]);
+        }
+    }
+
+    /// <summary>A square's strips by kind (and joint), every look already loaded (<see cref="Build"/>).</summary>
+    private SortedDictionary<(int Kind, bool Joint), Surface> Surfaces(int cx, int cy)
+    {
+        var size = _size;
         var surfaces = new SortedDictionary<(int Kind, bool Joint), Surface>();
         if (_curves is not null)
         {
             BuildRoads(cx, cy, surfaces);
-            Finish(cx, cy, surfaces);
-            return;
+            return surfaces;
         }
 
         for (var y = cy * size; y < Math.Min((cy + 1) * size, _map.Height); y++)
@@ -211,13 +299,12 @@ internal sealed class PathStrips
             }
         }
 
-        Finish(cx, cy, surfaces);
+        return surfaces;
     }
 
     /// <summary>A square's roads: each half curve as a strip along it, and the joint over each node.</summary>
     private void BuildRoads(int cx, int cy, SortedDictionary<(int Kind, bool Joint), Surface> surfaces)
     {
-        _signatures[(cx, cy)] = Signature(cx, cy);
         foreach (var piece in _curves!.GetValueOrDefault((cx, cy)) ?? [])
         {
             var position = new MapPosition(piece.X, piece.Y, _level);
@@ -274,6 +361,11 @@ internal sealed class PathStrips
 
     private void Finish(int cx, int cy, SortedDictionary<(int Kind, bool Joint), Surface> surfaces)
     {
+        if (_chunks[cx, cy].Mesh is null && surfaces.Values.All(s => s.Indices.Count == 0))
+        {
+            return; // a square that never held a strip keeps no mesh (ADR-533)
+        }
+
         var mesh = new ArrayMesh();
         foreach (var ((kind, joint), surface) in surfaces)
         {
@@ -393,12 +485,12 @@ internal sealed class PathStrips
             return _looks[kind] = null;
         }
 
-        var texture = GD.Load<Texture2D>(path);
+        var texture = Picture(path);
         var jointPath = $"{Folder}{name}_joint.png";
         var glow = _rivers && kind == (int)RiverType.Lava;
         return _looks[kind] = new Look(
             Material(texture, glow, _priority),
-            ResourceLoader.Exists(jointPath) ? Material(GD.Load<Texture2D>(jointPath), glow, _priority + 1) : null,
+            ResourceLoader.Exists(jointPath) ? Material(Picture(jointPath), glow, _priority + 1) : null,
             _width * texture.GetHeight() / texture.GetWidth());
     }
 

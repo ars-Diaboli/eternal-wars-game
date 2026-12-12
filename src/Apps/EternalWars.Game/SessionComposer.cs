@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Achievements;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Network;
 using EternalWars.Godot.Shared;
 using EternalWars.Godot.Shared.Effects;
@@ -52,6 +53,7 @@ internal sealed class SessionComposer(
     public void BeginGame(GameSession session, MapDocument initialMap, bool resume)
     {
         network.StopNetwork(keep: session); // a load or a replay leaves a LAN game
+        parts.Autosaves.WaitForWrites(); // the game before's autosaves are on disk before this one's begin (ADR-532)
         parts.Game?.QueueFree();
         var game = parts.Game = new Node3D { Name = "Game" };
         parts.Root.AddChild(game);
@@ -74,7 +76,7 @@ internal sealed class SessionComposer(
         hud.BuildHud();
         network.BuildChat();
         battle.Build(director);
-        parts.Battle.CameraEnvironment = AtmosphereView.BattleEnvironment(parts.Interface.Atmosphere); // the spells' bloom (ADR-488)
+        parts.Battle.CameraEnvironment = AtmosphereView.BattleEnvironment(parts.Interface.Atmosphere, GraphicsLevel.Of(parts.Interface.Graphics)); // the spells' bloom (ADR-488)
         town.Build(sun);
         if (playing)
         {

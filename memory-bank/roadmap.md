@@ -601,8 +601,15 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       and the settle; digest version 4; the terrain swatches; finalizers run at quit
 - [ ] Left by Phase 1: routes planned over the live map under the fog and the map view's captions (with Phase 3); hero ids reused
       in the editor; S7, the release script's downloads; the smaller list in the plan
-- [ ] Phase 2, the frame: the 256² map back to 60 fps with the default settings, start under 7 s, a hot-seat switch under 500 ms
-      (43 fps, 10.8 s and 904 ms on 2026-12-11); the editor's painting back to 60 fps (1.5 fps on 2026-12-11); the probes on a schedule
+- [x] Phase 2, the frame (ADR-529 … ADR-536): on the 256² map 109–113 fps with the default settings (43 on 2026-12-11) and
+      123–139 with the atmosphere off, a start of 5.4–7.1 s (10.8), a hot-seat switch of 222–279 ms at worst (1,840; the budget is
+      400 ms); the objects from one unit mesh a shape, steep ground alone casting the sun's shadow, the splat shader's 2×2 tiles,
+      the fog's reach, a graphics level (High, Medium, Low), the autosave a snapshot written on a task, the digest written into its
+      hash, the editor's stroke redoing what it touches (1.5 → 32–42 fps), `tools/probes.ps1` and its timer
+- [ ] Left by Phase 2: a slow run in about five that holds frames at 19–24 ms (unexplained, the graphics driver suspected);
+      the editor's painting at 60 fps and the first read of large scenery models in a switch (CONT-8); the start's
+      margin (the ground in pieces, the HUD's screens, icon scaling); terrain arrays compressed through the import; the water's
+      surface in pieces; the editor's large undo, road tool and check stall; the probes' timer registered
 - [ ] Phase 3, the core's hot paths: generation at 256² under 5 s, the AI's exploring and cost maps, the battle's reach keys
 - [ ] Phase 4, the UI's allocations: one bevel material, artifact tiles, the town screen's rebuilds; the wider source scans
 - [ ] Phase 5, structure: `TownScreenPanel`, `PlaceholderLooks`, `BattleAi` and `BattleGrid` split; warnings as errors everywhere

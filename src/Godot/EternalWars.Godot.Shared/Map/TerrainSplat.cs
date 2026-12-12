@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Map;
+using EternalWars.Godot.Shared.Art;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -97,22 +98,15 @@ internal static class TerrainSplat
 
     /// <summary>
     /// Layer 0 is plain white: a terrain without a picture is its palette colour on it. A picture shared by several terrains (shallow water
-    /// borrows water's) is one layer; the terrains differ by their tint.
+    /// borrows water's) is one layer; the terrains differ by their tint. The pictures are read, and the layers made from them, side by side on
+    /// the thread pool (ADR-534: one after another, through textures read back from video memory, they were a large share of the game's start).
     /// </summary>
     private static Layers BuildLayers()
     {
-        var white = Image.CreateEmpty(LayerSize, LayerSize, false, Image.Format.Rgba8);
-        white.Fill(new Color(1f, 1f, 1f, 0.5f));
-        white.GenerateMipmaps();
-        var images = new global::Godot.Collections.Array<Image> { white };
-        var flat = Image.CreateEmpty(LayerSize, LayerSize, false, Image.Format.Rgba8);
-        flat.Fill(FlatDetail);
-        flat.GenerateMipmaps();
-        var details = new global::Godot.Collections.Array<Image> { flat };
-        var black = Image.CreateEmpty(LayerSize, LayerSize, false, Image.Format.Rgba8);
-        black.Fill(Colors.Black);
-        black.GenerateMipmaps();
-        var glows = new global::Godot.Collections.Array<Image> { black };
+        var images = new List<Image> { Filled(new Color(1f, 1f, 1f, 0.5f)) };
+        var details = new List<Image> { Filled(FlatDetail) };
+        var glows = new List<Image> { Filled(Colors.Black) };
+        var work = new List<Action>();
         var layerOfPath = new Dictionary<string, (int Layer, int Detail, int Glow)>(StringComparer.Ordinal);
         var layerOf = new int[MaxTerrains];
         var detailOf = new int[MaxTerrains];
@@ -122,24 +116,30 @@ internal static class TerrainSplat
         {
             if (!layerOfPath.TryGetValue(path, out var layer))
             {
-                layer = (images.Count, 0, 0);
-                images.Add(LayerImage(path));
-                if (DetailImage(path) is { } detail)
+                layer = (Slot(images, () => LayerImage(path)), 0, 0);
+                if (DetailMaps.Any(map => ResourceLoader.Exists(Suffixed(path, map))))
                 {
-                    layer.Detail = details.Count;
-                    details.Add(detail);
+                    layer.Detail = Slot(details, () => DetailImage(path));
                 }
 
-                if (GlowImage(path) is { } glow)
+                if (ResourceLoader.Exists(Suffixed(path, "emissive")))
                 {
-                    layer.Glow = glows.Count;
-                    glows.Add(glow);
+                    layer.Glow = Slot(glows, () => GlowImage(path));
                 }
 
                 layerOfPath[path] = layer;
             }
 
             return layer;
+        }
+
+        // A place for an image made later, by the work list.
+        int Slot(List<Image> list, Func<Image> make)
+        {
+            var at = list.Count;
+            list.Add(null!);
+            work.Add(() => list[at] = make());
+            return at;
         }
 
         foreach (var terrain in Enum.GetValues<TerrainType>())
@@ -161,16 +161,20 @@ internal static class TerrainSplat
         var cliffPath = ResourceLoader.Exists(CliffPath) ? CliffPath : AdventureMapView.TexturePath(TerrainType.Rock);
         var cliff = ResourceLoader.Exists(cliffPath) ? Add(cliffPath) : (Layer: 0, Detail: 0, Glow: 0);
 
-        var textures = new Texture2DArray();
-        var error = textures.CreateFromImages(images);
-        var detailTextures = new Texture2DArray();
-        if (detailTextures.CreateFromImages(details) is var detailError && detailError != Error.Ok)
+        var pictures = ReadPictures(layerOfPath.Keys
+            .SelectMany(path => (string[])[path, HeightPath(path), .. DetailMaps.Select(map => Suffixed(path, map)), Suffixed(path, "emissive")])
+            .Where(path => ResourceLoader.Exists(path)));
+        _pictures = pictures;
+        Parallel.ForEach(work, make => make());
+        _pictures = null;
+
+        var error = Array(images, out var textures);
+        if (Array(details, out var detailTextures) is var detailError && detailError != Error.Ok)
         {
             error = detailError;
         }
 
-        var glowTextures = new Texture2DArray();
-        if (glowTextures.CreateFromImages(glows) is var glowError && glowError != Error.Ok)
+        if (Array(glows, out var glowTextures) is var glowError && glowError != Error.Ok)
         {
             error = glowError;
         }
@@ -183,12 +187,55 @@ internal static class TerrainSplat
         return new Layers(textures, layerOf, tintOf, detailTextures, detailOf, glowTextures, glowOf, (cliff.Layer, cliff.Detail));
     }
 
+    /// <summary>The maps beside a picture that make a layer of the detail array.</summary>
+    private static readonly string[] DetailMaps = ["normal", "roughness", "ao"];
+
+    /// <summary>The pictures the layers are made from while they are made, by path.</summary>
+    private static Dictionary<string, Image>? _pictures;
+
+    /// <summary>
+    /// Reads <paramref name="paths"/>: each imported picture's own file decoded side by side on the thread pool (<see cref="ImportedPictures"/>),
+    /// and any it cannot read loaded as a texture on Godot's loading threads and taken back from it, which goes through video memory.
+    /// </summary>
+    private static Dictionary<string, Image> ReadPictures(IEnumerable<string> paths)
+    {
+        var all = paths.Distinct(StringComparer.Ordinal).ToList();
+        var read = new Image?[all.Count];
+        Parallel.For(0, all.Count, i => read[i] = ImportedPictures.Read(all[i], out _));
+        var unread = Enumerable.Range(0, all.Count).Where(i => read[i] is null).ToList();
+        foreach (var i in unread)
+        {
+            ResourceLoader.LoadThreadedRequest(all[i]);
+        }
+
+        foreach (var i in unread)
+        {
+            using var texture = (Texture2D)ResourceLoader.LoadThreadedGet(all[i]);
+            read[i] = texture.GetImage(); // the texture let go at once, so it does not wait in video memory for the collector
+        }
+
+        return Enumerable.Range(0, all.Count).ToDictionary(i => all[i], i => read[i]!, StringComparer.Ordinal);
+    }
+
+    private static Image Filled(Color colour)
+    {
+        var image = Image.CreateEmpty(LayerSize, LayerSize, false, Image.Format.Rgba8);
+        image.Fill(colour);
+        image.GenerateMipmaps();
+        return image;
+    }
+
+    private static Error Array(List<Image> images, out Texture2DArray texture)
+    {
+        texture = new Texture2DArray();
+        return texture.CreateFromImages([.. images]);
+    }
+
     /// <summary>The picture in RGB and its height in A.</summary>
     private static Image LayerImage(string path)
     {
-        var albedo = LoadSquare(path).GetData();
-        var heightPath = HeightPath(path);
-        var height = ResourceLoader.Exists(heightPath) ? Grey(LoadSquare(heightPath).GetData()) : Grey(albedo);
+        var albedo = Square(Picture(path)!).GetData();
+        var height = Picture(HeightPath(path)) is { } heightPicture ? Grey(Square(heightPicture).GetData()) : Grey(albedo);
         Stretch(height);
 
         var rgba = new byte[LayerSize * LayerSize * 4];
@@ -207,18 +254,13 @@ internal static class TerrainSplat
 
     /// <summary>
     /// Normal XY in RG, roughness in B, ambient occlusion in A, from <c>&lt;picture&gt;_normal</c>, <c>_roughness</c> and <c>_ao</c>; a missing
-    /// one is flat, 0.95 and none. Null when the picture has none of them.
+    /// one is flat, 0.95 and none (made only for a picture with at least one of them).
     /// </summary>
-    private static Image? DetailImage(string path)
+    private static Image DetailImage(string path)
     {
         var normal = Load(Suffixed(path, "normal"));
         var roughness = Load(Suffixed(path, "roughness"));
         var occlusion = Load(Suffixed(path, "ao"));
-        if (normal is null && roughness is null && occlusion is null)
-        {
-            return null;
-        }
-
         var rgba = new byte[LayerSize * LayerSize * 4];
         for (var i = 0; i < LayerSize * LayerSize; i++)
         {
@@ -232,19 +274,13 @@ internal static class TerrainSplat
         image.GenerateMipmaps();
         return image;
 
-        static byte[]? Load(string path) => ResourceLoader.Exists(path) ? LoadSquare(path).GetData() : null;
+        static byte[]? Load(string path) => Picture(path) is { } picture ? Square(picture).GetData() : null;
     }
 
-    /// <summary>The light a ground gives off, from <c>&lt;picture&gt;_emissive</c>; null when it has none.</summary>
-    private static Image? GlowImage(string path)
+    /// <summary>The light a ground gives off, from <c>&lt;picture&gt;_emissive</c> (made only for a picture with one).</summary>
+    private static Image GlowImage(string path)
     {
-        var glowPath = Suffixed(path, "emissive");
-        if (!ResourceLoader.Exists(glowPath))
-        {
-            return null;
-        }
-
-        var image = LoadSquare(glowPath);
+        var image = Square(Picture(Suffixed(path, "emissive"))!);
         image.Convert(Image.Format.Rgba8);
         image.GenerateMipmaps();
         return image;
@@ -266,9 +302,12 @@ internal static class TerrainSplat
     /// <summary><c>textures/terrain/sand.png</c> and <c>normal</c> → <c>textures/terrain/sand_normal.png</c>.</summary>
     internal static string Suffixed(string albedoPath, string map) => $"{albedoPath[..^".png".Length]}_{map}.png";
 
-    private static Image LoadSquare(string path)
+    /// <summary>A picture read for the layers being made, or null when there is no such file.</summary>
+    private static Image? Picture(string path) => _pictures!.GetValueOrDefault(path);
+
+    /// <summary><paramref name="image"/> (one read picture, changed in place) as RGB8 at the layers' size.</summary>
+    private static Image Square(Image image)
     {
-        var image = GD.Load<Texture2D>(path).GetImage();
         if (image.IsCompressed())
         {
             image.Decompress();

@@ -21,7 +21,7 @@ public sealed record GameTimings(
 {
     public const double StartBudgetMs = 7000;
     public const double FrameFps = 60;
-    public const double SwitchBudgetMs = 500;
+    public const double SwitchBudgetMs = 400; // ADR-531
 
     /// <summary>
     /// The most a frame of the timed map may cost the renderer (ADR-521). Counts, not times: they do not depend on the machine's speed (the memory a little on its driver) for the benchmark map
@@ -30,9 +30,9 @@ public sealed record GameTimings(
     /// </summary>
     public static RenderBudget FrameBudget { get; } = new(DrawCalls: DrawCallBudget, Primitives: PrimitiveBudget, VideoMemoryBytes: VideoMemoryBudgetBytes);
 
-    public const long DrawCallBudget = 1_270;
-    public const long PrimitiveBudget = 4_830_000;
-    public const long VideoMemoryBudgetBytes = 715L * 1024 * 1024;
+    public const long DrawCallBudget = 503;
+    public const long PrimitiveBudget = 1_037_000;
+    public const long VideoMemoryBudgetBytes = 712L * 1024 * 1024;
 
     /// <summary>How many more nodes may be alive after the switches than before them: a view that leaks nodes on every turn passes it soon.</summary>
     public const long NodeGrowthBudget = 1_500;
@@ -45,6 +45,12 @@ public sealed record GameTimings(
 
     /// <summary>The numbers on the last frame after the last switch; null when not sampled.</summary>
     public RenderLoad? EndLoad { get; init; }
+
+    /// <summary>
+    /// What drawing the idle frames took on the GPU and on the CPU (ADR-529): which of the two holds the frame up, the GPU's time near the
+    /// frame's when it is the GPU; null when not measured.
+    /// </summary>
+    public (FrameStats Gpu, FrameStats Cpu)? IdleRender { get; init; }
 
     /// <summary>The budgets missed, in words; empty when every one is met.</summary>
     public IReadOnlyList<string> Misses()
@@ -123,6 +129,11 @@ public sealed record GameTimings(
             {
                 lines.Add($"{name,-12}{load.Text()}");
             }
+        }
+
+        if (IdleRender is var (gpu, cpu))
+        {
+            lines.Add(Invariant($"idle render GPU mean {gpu.MeanMs,6:0.0} ms   p95 {gpu.P95Ms,6:0.0} ms;   CPU mean {cpu.MeanMs,6:0.0} ms   p95 {cpu.P95Ms,6:0.0} ms"));
         }
 
         if (IdleLoad is not null)

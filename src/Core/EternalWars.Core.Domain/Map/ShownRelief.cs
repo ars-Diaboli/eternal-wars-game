@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace EternalWars.Core.Domain.Map;
 
@@ -23,8 +24,11 @@ namespace EternalWars.Core.Domain.Map;
 /// Rock keeps its stored heights. Rendering only: no rule reads it.
 /// </summary>
 /// <remarks>
-/// Worked out for a whole level when first asked after the map changed (<see cref="AdventureMap.Revision"/>), and kept with the map; safe to read
-/// from several threads at once (the ground's chunks are worked out side by side).
+/// Worked out for a whole level when first asked, and kept with the map. Asked after the map changed (<see cref="AdventureMap.Revision"/>), it
+/// finds the tiles and corners that changed by comparing the level with what it was worked out from, and works out again only the corners they
+/// reach (ADR-533): an editor's stroke costs what it touches, and the result is exactly what working out the whole level gives. Safe to read
+/// from several threads at once without a lock (the ground's chunks are worked out side by side): a level once worked out never changes, a
+/// change of the map makes a new one.
 /// </remarks>
 public static class ShownRelief
 {
@@ -64,22 +68,40 @@ public static class ShownRelief
     /// <summary>The level's cliff coasts as the surface draws them (ADR-483); null when it has none.</summary>
     public static CliffCoast? Coast(AdventureMap map, int level) => Shown(map, level).Coast;
 
+    /// <summary>
+    /// The level's shown heights: read without a lock while the map has not changed (the ground's chunks and strips ask for every point, side
+    /// by side on the thread pool), brought up to date under the map's lock the first time after a change.
+    /// </summary>
     private static Level Shown(AdventureMap map, int level)
     {
         var kept = KeptLevels.GetOrCreateValue(map);
+        if (Volatile.Read(ref kept.Levels) is var levels && levels.Length == map.Levels && Volatile.Read(ref levels[level]) is { } done
+            && done.Revision == map.Revision)
+        {
+            return done;
+        }
+
         lock (kept)
         {
-            if (kept.Revision != map.Revision || kept.Levels.Length != map.Levels)
+            levels = kept.Levels;
+            if (levels.Length != map.Levels)
             {
-                kept.Revision = map.Revision;
-                kept.Levels = new Level?[map.Levels];
+                Volatile.Write(ref kept.Levels, levels = new Level?[map.Levels]);
             }
 
-            return kept.Levels[level] ??= Work(map, level);
+            var before = levels[level];
+            if (before is not null && before.Revision == map.Revision)
+            {
+                return before;
+            }
+
+            var shown = before is not null && before.Width == map.Width && before.Height == map.Height ? Update(map, level, before) : Work(map, level);
+            Volatile.Write(ref levels[level], shown);
+            return shown;
         }
     }
 
-    private enum Kind
+    private enum Kind : byte
     {
         Other,
         Dry,
@@ -88,15 +110,137 @@ public static class ShownRelief
         Water,
     }
 
+    /// <summary>The whole level worked out.</summary>
     private static Level Work(AdventureMap map, int level)
     {
-        var (stride, rows) = (map.Width + 1, map.Height + 1);
-        var stored = map.Corners(level);
+        var revision = map.Revision;
+        var stored = map.Corners(level).ToArray();
         var kinds = new Kind[stored.Length];
-        var shown = new float[stored.Length];
-        for (var cy = 0; cy < rows; cy++)
+        var first = new float[stored.Length];
+        var corners = new float[stored.Length];
+        var all = CornerArea.Whole(map);
+        Classify(map, level, stored, kinds, first, all);
+        Even(map, stored, kinds, first, corners, all);
+        var cliffs = Count(map, kinds, all, Kind.Cliff);
+        var (coast, lips) = cliffs > 0 ? CoastOf(map, level, kinds, corners) : (null, null);
+        return new Level(revision, map.Width, map.Height, map.Terrains(level).ToArray(), stored, kinds, first, corners, cliffs, coast, lips);
+    }
+
+    /// <summary>
+    /// The level worked out again where it changed since <paramref name="before"/>, on copies of its arrays: the corners a changed tile or corner
+    /// reaches (the kinds and the shores one corner past it, the evening <see cref="Radius"/> more, the coast's two grounds one more, and the
+    /// tiles round those corners).
+    /// </summary>
+    private static Level Update(AdventureMap map, int level, Level before)
+    {
+        var revision = map.Revision;
+        var terrain = map.Terrains(level);
+        var stored = map.Corners(level);
+        if (Changed(map, before, terrain, stored) is not { } changed)
         {
-            for (var cx = 0; cx < stride; cx++)
+            return before with { Revision = revision };
+        }
+
+        var classified = changed.Grow(1).Clip(map);
+        var evened = classified.Grow(Radius).Clip(map);
+        if ((long)(evened.Right - evened.Left + 1) * (evened.Bottom - evened.Top + 1) * 2 > (long)(map.Width + 1) * (map.Height + 1))
+        {
+            return Work(map, level); // most of the level: copying it first gains nothing
+        }
+
+        var storedNow = stored.ToArray();
+        var (kinds, first, corners) = ((Kind[])before.Kinds.Clone(), (float[])before.First.Clone(), (float[])before.Corners.Clone());
+        var cliffs = before.Cliffs - Count(map, kinds, classified, Kind.Cliff);
+        Classify(map, level, storedNow, kinds, first, classified);
+        cliffs += Count(map, kinds, classified, Kind.Cliff);
+        Even(map, storedNow, kinds, first, corners, evened);
+
+        var (coast, lips) = (default(CliffCoast), default(bool[]));
+        if (cliffs > 0 && before is { Coast: { } was, Lips: { } wasLips })
+        {
+            coast = new CliffCoast((float[])was.Upper.Clone(), (float[])was.Lower.Clone(), (float[])was.Share.Clone(), (bool[])was.Tiles.Clone());
+            lips = (bool[])wasLips.Clone();
+            CoastCorners(map, level, kinds, corners, coast, evened.Grow(1).Clip(map));
+            Lips(map, kinds, lips, classified.Grow(1) with { Right = classified.Right, Bottom = classified.Bottom });
+            Grown(map, lips, coast.Tiles, classified.Grow(2) with { Right = classified.Right + 1, Bottom = classified.Bottom + 1 });
+        }
+        else if (cliffs > 0)
+        {
+            (coast, lips) = CoastOf(map, level, kinds, corners);
+        }
+
+        return new Level(revision, map.Width, map.Height, terrain.ToArray(), storedNow, kinds, first, corners, cliffs, coast, lips);
+    }
+
+    /// <summary>
+    /// The corners whose own inputs changed since <paramref name="before"/> was worked out, as one area: the corners of every tile whose terrain
+    /// changed and every corner whose stored height did; null when nothing changed.
+    /// </summary>
+    private static CornerArea? Changed(AdventureMap map, Level before, ReadOnlySpan<TerrainType> terrain, ReadOnlySpan<sbyte> stored)
+    {
+        var (left, top, right, bottom) = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
+        var (width, stride) = (map.Width, map.Width + 1);
+        for (var y = 0; y < map.Height; y++)
+        {
+            var now = MemoryMarshal.AsBytes(terrain.Slice(y * width, width));
+            var was = MemoryMarshal.AsBytes(before.Terrain.AsSpan(y * width, width));
+            if (Differ(now, was, Unsafe.SizeOf<TerrainType>()) is var (from, to))
+            {
+                (left, right, top, bottom) = (Math.Min(left, from), Math.Max(right, to + 1), Math.Min(top, y), Math.Max(bottom, y + 1));
+            }
+        }
+
+        for (var cy = 0; cy <= map.Height; cy++)
+        {
+            var now = MemoryMarshal.AsBytes(stored.Slice(cy * stride, stride));
+            var was = MemoryMarshal.AsBytes(before.Stored.AsSpan(cy * stride, stride));
+            if (Differ(now, was, sizeof(sbyte)) is var (from, to))
+            {
+                (left, right, top, bottom) = (Math.Min(left, from), Math.Max(right, to), Math.Min(top, cy), Math.Max(bottom, cy));
+            }
+        }
+
+        return left == int.MaxValue ? null : new CornerArea(left, top, right, bottom);
+    }
+
+    /// <summary>The first and the last element (of <paramref name="size"/> bytes) at which two rows differ; null when they are the same.</summary>
+    private static (int From, int To)? Differ(ReadOnlySpan<byte> now, ReadOnlySpan<byte> was, int size)
+    {
+        if (now.SequenceEqual(was))
+        {
+            return null;
+        }
+
+        var last = now.Length - 1;
+        while (now[last] == was[last])
+        {
+            last--;
+        }
+
+        return (now.CommonPrefixLength(was) / size, last / size);
+    }
+
+    private static int Count(AdventureMap map, Kind[] kinds, CornerArea area, Kind kind)
+    {
+        var (stride, count) = (map.Width + 1, 0);
+        for (var cy = area.Top; cy <= area.Bottom; cy++)
+        {
+            foreach (var k in kinds.AsSpan((cy * stride) + area.Left, area.Right - area.Left + 1))
+            {
+                count += k == kind ? 1 : 0;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>Each corner's kind of ground in <paramref name="area"/>, and its height before the evening (a beach's shore corner moved).</summary>
+    private static void Classify(AdventureMap map, int level, sbyte[] stored, Kind[] kinds, float[] first, CornerArea area)
+    {
+        var stride = map.Width + 1;
+        Parallel.For(area.Top, area.Bottom + 1, cy => // each corner from the map and the arrays read only (ADR-533)
+        {
+            for (var cx = area.Left; cx <= area.Right; cx++)
             {
                 var i = (cy * stride) + cx;
                 var around = GroundKinds.Around(map, level, cx, cy);
@@ -108,22 +252,30 @@ public static class ShownRelief
                     { HasWater: true } => Kind.Cliff,
                     _ => Kind.Other,
                 };
-                shown[i] = kinds[i] switch
+                first[i] = kinds[i] switch
                 {
                     Kind.Beach => ReliefLimits.SeaLevel + (ShoreSlope * (0.5f - WaterShare(map, level, cx, cy))),
                     _ => stored[i],
                 };
             }
-        }
+        });
+    }
 
-        var result = (float[])shown.Clone();
-        for (var cy = 0; cy < rows; cy++)
+    /// <summary>
+    /// Each corner's shown height in <paramref name="area"/>: a dry or water corner the weighted mean of its neighbours' heights before the
+    /// evening (<paramref name="first"/>), the others those heights.
+    /// </summary>
+    private static void Even(AdventureMap map, sbyte[] stored, Kind[] kinds, float[] first, float[] shown, CornerArea area)
+    {
+        var (stride, rows) = (map.Width + 1, map.Height + 1);
+        Parallel.For(area.Top, area.Bottom + 1, cy => // each corner from the map and the arrays read only (ADR-533)
         {
-            for (var cx = 0; cx < stride; cx++)
+            for (var cx = area.Left; cx <= area.Right; cx++)
             {
                 var i = (cy * stride) + cx;
                 if (kinds[i] is not (Kind.Dry or Kind.Water))
                 {
+                    shown[i] = first[i];
                     continue;
                 }
 
@@ -156,7 +308,7 @@ public static class ShownRelief
                         if (counts)
                         {
                             var weight = Weights[dx + Radius] * Weights[dy + Radius];
-                            sum += weight * shown[n];
+                            sum += weight * first[n];
                             total += weight;
                         }
                     }
@@ -164,26 +316,35 @@ public static class ShownRelief
 
                 // Dry ground stays out of the water, at least where it was; water's bed stays under the surface.
                 var mean = sum / total;
-                result[i] = water ? Math.Min(mean, Under) : Math.Max(mean, Math.Min(own, ReliefLimits.SeaLevel + 0.5f));
+                shown[i] = water ? Math.Min(mean, Under) : Math.Max(mean, Math.Min(own, ReliefLimits.SeaLevel + 0.5f));
             }
-        }
+        });
+    }
 
-        return new Level(result, kinds.Contains(Kind.Cliff) ? CoastOf(map, level, kinds, result) : null);
+    /// <summary>The whole level's cliff coasts, and the tiles round a lip (without the ring past them that <see cref="CliffCoast.Tiles"/> adds).</summary>
+    private static (CliffCoast Coast, bool[] Lips) CoastOf(AdventureMap map, int level, Kind[] kinds, float[] shown)
+    {
+        var tiles = new CornerArea(0, 0, map.Width - 1, map.Height - 1);
+        var coast = new CliffCoast(new float[shown.Length], new float[shown.Length], new float[shown.Length], new bool[map.Width * map.Height]);
+        var lips = new bool[map.Width * map.Height];
+        CoastCorners(map, level, kinds, shown, coast, CornerArea.Whole(map));
+        Lips(map, kinds, lips, tiles);
+        Grown(map, lips, coast.Tiles, tiles);
+        return (coast, lips);
     }
 
     /// <summary>
-    /// The cliff coasts' two grounds and the share of water: above, the lips and dry ground, the water corners next to a lip taking the lips'
-    /// mean (the land running on over the water); below, the bed, the lips and dry corners taking the mean of the water corners next to them
-    /// (or <see cref="CliffFoot"/>).
+    /// The cliff coasts' two grounds and the share of water at the corners of <paramref name="area"/>: above, the lips and dry ground, the water
+    /// corners next to a lip taking the lips' mean (the land running on over the water); below, the bed, the lips and dry corners taking the mean
+    /// of the water corners next to them (or <see cref="CliffFoot"/>).
     /// </summary>
-    private static CliffCoast CoastOf(AdventureMap map, int level, Kind[] kinds, float[] shown)
+    private static void CoastCorners(AdventureMap map, int level, Kind[] kinds, float[] shown, CliffCoast coast, CornerArea area)
     {
         var (stride, rows) = (map.Width + 1, map.Height + 1);
-        var (upper, lower, share) = ((float[])shown.Clone(), (float[])shown.Clone(), new float[shown.Length]);
-        var tiles = new bool[map.Width * map.Height];
-        for (var cy = 0; cy < rows; cy++)
+        var (upper, lower, share) = (coast.Upper, coast.Lower, coast.Share);
+        for (var cy = area.Top; cy <= area.Bottom; cy++)
         {
-            for (var cx = 0; cx < stride; cx++)
+            for (var cx = area.Left; cx <= area.Right; cx++)
             {
                 var i = (cy * stride) + cx;
                 share[i] = WaterShare(map, level, cx, cy);
@@ -210,6 +371,7 @@ public static class ShownRelief
                     }
                 }
 
+                (upper[i], lower[i]) = (shown[i], shown[i]);
                 if (kinds[i] == Kind.Water && lipCount > 0)
                 {
                     upper[i] = lips / lipCount;
@@ -218,43 +380,47 @@ public static class ShownRelief
                 {
                     lower[i] = Math.Min(bedCount > 0 ? beds / bedCount : CliffFoot, CliffFoot);
                 }
-
-                // The tiles round a lip take the coast's surface.
-                if (kinds[i] == Kind.Cliff)
-                {
-                    for (var y = Math.Max(cy - 1, 0); y <= Math.Min(cy, map.Height - 1); y++)
-                    {
-                        for (var x = Math.Max(cx - 1, 0); x <= Math.Min(cx, map.Width - 1); x++)
-                        {
-                            tiles[(y * map.Width) + x] = true;
-                        }
-                    }
-                }
             }
         }
+    }
 
-        // And the tiles next to those, so where the coast's surface meets the plain one neither reads a lip.
-        var grown = (bool[])tiles.Clone();
-        for (var y = 0; y < map.Height; y++)
+    /// <summary>The tiles of <paramref name="area"/> (in tiles, held to the map) round a lip: those with a lip among their four corners.</summary>
+    private static void Lips(AdventureMap map, Kind[] kinds, bool[] lips, CornerArea area)
+    {
+        var stride = map.Width + 1;
+        for (var y = Math.Max(area.Top, 0); y <= Math.Min(area.Bottom, map.Height - 1); y++)
         {
-            for (var x = 0; x < map.Width; x++)
+            for (var x = Math.Max(area.Left, 0); x <= Math.Min(area.Right, map.Width - 1); x++)
             {
-                if (!tiles[(y * map.Width) + x])
-                {
-                    continue;
-                }
-
-                for (var ny = Math.Max(y - 1, 0); ny <= Math.Min(y + 1, map.Height - 1); ny++)
-                {
-                    for (var nx = Math.Max(x - 1, 0); nx <= Math.Min(x + 1, map.Width - 1); nx++)
-                    {
-                        grown[(ny * map.Width) + nx] = true;
-                    }
-                }
+                var i = (y * stride) + x;
+                lips[(y * map.Width) + x] = kinds[i] == Kind.Cliff || kinds[i + 1] == Kind.Cliff || kinds[i + stride] == Kind.Cliff
+                    || kinds[i + stride + 1] == Kind.Cliff;
             }
         }
+    }
 
-        return new CliffCoast(upper, lower, share, grown);
+    /// <summary>
+    /// The tiles of <paramref name="area"/> (in tiles, held to the map) that take the coast's surface: round a lip or next to such a tile, so where
+    /// the coast's surface meets the plain one neither reads a lip (<see cref="CliffCoast.Tiles"/>).
+    /// </summary>
+    private static void Grown(AdventureMap map, bool[] lips, bool[] grown, CornerArea area)
+    {
+        for (var y = Math.Max(area.Top, 0); y <= Math.Min(area.Bottom, map.Height - 1); y++)
+        {
+            for (var x = Math.Max(area.Left, 0); x <= Math.Min(area.Right, map.Width - 1); x++)
+            {
+                var near = false;
+                for (var ny = Math.Max(y - 1, 0); ny <= Math.Min(y + 1, map.Height - 1) && !near; ny++)
+                {
+                    for (var nx = Math.Max(x - 1, 0); nx <= Math.Min(x + 1, map.Width - 1) && !near; nx++)
+                    {
+                        near = lips[(ny * map.Width) + nx];
+                    }
+                }
+
+                grown[(y * map.Width) + x] = near;
+            }
+        }
     }
 
     /// <summary>
@@ -292,13 +458,18 @@ public static class ShownRelief
         return (float)water / total;
     }
 
-    private sealed record Level(float[] Corners, CliffCoast? Coast);
+    /// <summary>
+    /// A level worked out at <see cref="Revision"/> of the map: what it was worked out from (the tiles' terrain and the stored corners), its
+    /// steps (the corners' kinds and their heights before the evening, the count of lips, the tiles round a lip) and its results, so a change
+    /// works out only what it reaches. Never changed once made.
+    /// </summary>
+    private sealed record Level(
+        int Revision, int Width, int Height, TerrainType[] Terrain, sbyte[] Stored, Kind[] Kinds, float[] First, float[] Corners, int Cliffs,
+        CliffCoast? Coast, bool[]? Lips);
 
     private sealed class Kept
     {
-        public int Revision { get; set; } = -1;
-
-        public Level?[] Levels { get; set; } = [];
+        public Level?[] Levels = []; // a field: read and written with Volatile
     }
 }
 

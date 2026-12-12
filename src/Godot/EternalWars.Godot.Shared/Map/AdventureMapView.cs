@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -10,7 +11,7 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
-/// Renders one level of an <see cref="AdventureMap"/>: the ground as meshes of <see cref="ChunkTiles"/> × <see cref="ChunkTiles"/> tiles (a
+/// Renders one level of an <see cref="AdventureMap"/>: the ground as square meshes of <see cref="MapViewContext.GroundChunkTiles"/> tiles a side (a
 /// change of heights rebuilds only the chunks it reaches; the camera skips those out of view), shaped by the map's relief (ADR-182) as the smooth <see cref="ReliefSurface"/> shows it (ADR-209): every tile is
 /// <see cref="Subdivisions"/> × <see cref="Subdivisions"/> squares of four triangles each, on the surface where <see cref="MapSpace.ToGround"/>
 /// puts things, so neighbouring tiles always meet. The mesh is splat-shaded (ADR-183,
@@ -44,16 +45,43 @@ public partial class AdventureMapView : Node3D
     /// <summary>How far the ground goes on past the map's edge, in tiles: past the fog's farthest shoreline.</summary>
     public const int ApronTiles = 4;
 
-    /// <summary>The side of a ground chunk, in tiles.</summary>
+    /// <summary>The side of a ground chunk in the game, in tiles (<see cref="MapViewContext.GroundChunkTiles"/>).</summary>
     public const int ChunkTiles = 32;
+
+    /// <summary>The side of this level's ground chunks, in tiles (<see cref="MapViewContext.GroundChunkTiles"/>).</summary>
+    private int _chunkTiles = ChunkTiles;
 
     /// <summary>How many squares of the ground mesh a tile's side is split into.</summary>
     public const int Subdivisions = 3;
 
-    private readonly MeshInstance3D _apron = new() { Name = "Apron" };
+    /// <summary>
+    /// The ground casts the sun's shadow with its steep triangles only (ADR-534): a ray from a point of the ground (or of anything on it) to the
+    /// sun meets the ground only by crossing a slope steeper than the sun is high, so the gentler ones (nineteen in twenty on a large map) can
+    /// shadow nothing. The shown pieces cast none; each has a child that casts for it and is shown and hidden with it. The bound is the lowest
+    /// the week's sun goes (ADR-489), less a margin, so no change of day calls for new casters.
+    /// </summary>
+    private static readonly float CasterSlopeCos =
+        Mathf.Cos(Mathf.DegToRad(Enumerable.Range(1, GameDate.DaysPerWeek).Min(day => WeekLight.OfDay(day).SunElevation) - CasterSlopeMargin));
+
+    /// <summary>How much gentler than the lowest sun a slope may be and still cast, in degrees.</summary>
+    private const float CasterSlopeMargin = 5f;
+
+    /// <summary>
+    /// The casters' material, drawn from both sides: a ray to the sun crosses a steep slope that may face away from the sun (the far side
+    /// of a ramp that ends in a cliff), and that face casts the shadow on the ground behind it.
+    /// </summary>
+    private static readonly StandardMaterial3D CasterMaterial = new() { CullMode = BaseMaterial3D.CullModeEnum.Disabled };
+
+    private readonly MeshInstance3D _apron = new() { Name = "Apron", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     private readonly WaterView _water = new() { Name = "Water" };
     private MeshInstance3D[,] _chunks = new MeshInstance3D[0, 0];
+
+    /// <summary>Each chunk's surface heights as last worked out (<see cref="Heights"/>).</summary>
+    private float[,][,] _heights = new float[0, 0][,];
     private AdventureMap? _map;
+
+    /// <summary>Whether the ground builds its shadow casters: the scene's sun casts shadows (<see cref="MapViewContext.CastsShadows"/>).</summary>
+    private bool _casts = true;
     private int _level;
     private byte[] _terrainBytes = [];
     private Image _terrainImage = null!;
@@ -62,33 +90,59 @@ public partial class AdventureMapView : Node3D
     private PathStrips? _roads;
     private PathStrips? _rivers;
 
-    public void Bind(MapViewContext context, int level = 0)
+    /// <summary>The corners whose shown ground moved this frame, shaped again at its end; null when none did.</summary>
+    private CornerArea? _pending;
+
+    /// <summary>The chunks <see cref="Bind"/> left for <see cref="BuildChunks"/>; empty once every chunk is built.</summary>
+    private readonly HashSet<(int X, int Y)> _unbuilt = [];
+
+    /// <summary>
+    /// Draws <paramref name="level"/> of <paramref name="context"/>'s map; <paramref name="chunksLater"/> leaves the ground's chunks to
+    /// <see cref="BuildChunks"/> (a level built while hidden, ADR-533), an edit meanwhile building those it reaches.
+    /// </summary>
+    public void Bind(MapViewContext context, int level = 0, bool chunksLater = false)
     {
         var map = context.State.Map;
         var events = context.Events;
         _map = map;
         _level = level;
+        _casts = context.CastsShadows;
+        _chunkTiles = context.GroundChunkTiles;
         MapSpace.ForgetGroundRange(map, level); // views made again for a resized or shifted map: its ground is another
         _terrainBytes = TerrainSplat.TerrainMap(map, level);
         _terrainImage = Image.CreateFromData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
         _terrainTexture = ImageTexture.CreateFromImage(_terrainImage);
         var seaY = MapSpace.ToWorld(new MapPosition(0, 0, level)).Y + (ReliefLimits.SeaLevel * MapSpace.TileSize / ReliefLimits.StepsPerCell);
         _material = TerrainSplat.Material(_terrainTexture, map.Width, map.Height, TilesPerTextureRepeat * MapSpace.TileSize, seaY);
-        _chunks = new MeshInstance3D[(map.Width + ChunkTiles - 1) / ChunkTiles, (map.Height + ChunkTiles - 1) / ChunkTiles];
+        _chunks = new MeshInstance3D[(map.Width + _chunkTiles - 1) / _chunkTiles, (map.Height + _chunkTiles - 1) / _chunkTiles];
+        _heights = new float[_chunks.GetLength(0), _chunks.GetLength(1)][,];
         var all = new List<(int X, int Y)>();
         for (var cy = 0; cy < _chunks.GetLength(1); cy++)
         {
             for (var cx = 0; cx < _chunks.GetLength(0); cx++)
             {
-                AddChild(_chunks[cx, cy] = new MeshInstance3D { Name = $"Ground{cx}_{cy}" });
+                AddChild(_chunks[cx, cy] = Piece($"Ground{cx}_{cy}"));
                 all.Add((cx, cy));
             }
         }
 
-        RebuildChunks(all);
+        var apron = Task.Run(ApronSurfaces); // beside the chunks'
+        if (chunksLater)
+        {
+            _unbuilt.UnionWith(all);
+        }
+        else
+        {
+            RebuildChunks(all);
+        }
+
+        if (_casts)
+        {
+            _apron.AddChild(Caster());
+        }
 
         AddChild(_apron);
-        RebuildApron();
+        Replace(_apron, apron.Result);
         AddChild(_water);
         _water.Bind(map, level);
         void ShowApron() => _apron.Visible = _water.ApronVisible = context.Viewer is not null; // no fog (the editor, the whole map in a replay): the map's own edge
@@ -102,8 +156,8 @@ public partial class AdventureMapView : Node3D
         var rivers = new Node3D { Name = "Rivers" };
         AddChild(roads);
         AddChild(rivers);
-        _roads = new PathStrips(roads, map, level, rivers: false, RoadWidth, RoadLift, RoadPriority);
-        _rivers = new PathStrips(rivers, map, level, rivers: true, RiverWidth, RiverLift, RiverPriority);
+        _roads = new PathStrips(roads, map, level, rivers: false, RoadWidth, RoadLift, RoadPriority, _chunkTiles);
+        _rivers = new PathStrips(rivers, map, level, rivers: true, RiverWidth, RiverLift, RiverPriority, _chunkTiles);
 
         // The editor's layers (ADR-262): the ground, the roads and the rivers each hide.
         void ShowLayers()
@@ -123,7 +177,8 @@ public partial class AdventureMapView : Node3D
         this.WhileInTree(() => context.HiddenChanged += ShowLayers, () => context.HiddenChanged -= ShowLayers);
 
         // Painting changes texels of the terrain map (the painted tiles' bytes; the texture is uploaded whole, Godot has no partial update),
-        // the shown ground round the painted tiles (ADR-478) and the water.
+        // the shown ground round the painted tiles (ADR-478) and the water. The ground and the water are shaped again once a frame, over
+        // every change of the frame (a stroke paints and then levels the heights in one command: ADR-533).
         this.SubscribeWhileInTree<TerrainPainted>(events, e =>
         {
             var painted = new List<MapPosition>();
@@ -141,8 +196,7 @@ public partial class AdventureMapView : Node3D
                 _terrainImage.SetData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
                 _terrainTexture.Update(_terrainImage);
                 MapSpace.ForgetGroundRange(map, _level);
-                Reshape(ReliefSurface.ReachOfPaint(painted));
-                _water.Refresh();
+                ReshapeLater(ReliefSurface.ReachOfPaint(painted));
             }
         });
         this.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>
@@ -150,11 +204,9 @@ public partial class AdventureMapView : Node3D
             if (e.Level == _level)
             {
                 MapSpace.ForgetGroundRange(map, _level); // picking reads the level's height range again
-
                 if (!e.Area.IsEmpty)
                 {
-                    Reshape(ReliefSurface.Reach(e.Area));
-                    _water.Refresh();
+                    ReshapeLater(ReliefSurface.Reach(e.Area));
                 }
             }
         });
@@ -277,6 +329,34 @@ public partial class AdventureMapView : Node3D
     public static string FileName(TerrainType terrain) =>
         string.Concat(terrain.ToString().Select((c, i) => i > 0 && char.IsUpper(c) ? $"_{char.ToLowerInvariant(c)}" : $"{char.ToLowerInvariant(c)}"));
 
+    /// <summary>The shown surface moved over <paramref name="changed"/>: the ground and the water are shaped again at the end of the frame, once.</summary>
+    private void ReshapeLater(CornerArea changed)
+    {
+        if (_pending is { } pending)
+        {
+            _pending = new CornerArea(
+                Math.Min(pending.Left, changed.Left), Math.Min(pending.Top, changed.Top), Math.Max(pending.Right, changed.Right),
+                Math.Max(pending.Bottom, changed.Bottom));
+            return;
+        }
+
+        _pending = changed;
+        Callable.From(ReshapePending).CallDeferred();
+    }
+
+    private void ReshapePending()
+    {
+        var pending = _pending;
+        _pending = null;
+        if (pending is not { } changed || !IsInstanceValid(this) || !IsInsideTree())
+        {
+            return; // left the tree meanwhile (a resized map's views are made again)
+        }
+
+        Reshape(changed);
+        _water.Refresh(changed);
+    }
+
     /// <summary>
     /// The ground where the shown surface moved (<paramref name="changed"/>: <see cref="ReliefSurface.Reach"/> or
     /// <see cref="ReliefSurface.ReachOfPaint"/> of a change): a vertex's normal reads the surface just beside it, so the tiles with a corner
@@ -291,15 +371,15 @@ public partial class AdventureMapView : Node3D
         var (left, top) = (Math.Max(reach.Left - 1, 0), Math.Max(reach.Top - 1, 0));
         var (right, bottom) = (Math.Min(reach.Right, map.Width - 1), Math.Min(reach.Bottom, map.Height - 1));
         var chunks = new List<(int X, int Y)>();
-        for (var cy = top / ChunkTiles; cy <= bottom / ChunkTiles; cy++)
+        for (var cy = top / _chunkTiles; cy <= bottom / _chunkTiles; cy++)
         {
-            for (var cx = left / ChunkTiles; cx <= right / ChunkTiles; cx++)
+            for (var cx = left / _chunkTiles; cx <= right / _chunkTiles; cx++)
             {
                 chunks.Add((cx, cy));
             }
         }
 
-        RebuildChunks(chunks);
+        RebuildChunks(chunks, (left, top, right, bottom));
 
         if (reach.Left <= 0 || reach.Top <= 0 || reach.Right >= map.Width || reach.Bottom >= map.Height)
         {
@@ -316,28 +396,80 @@ public partial class AdventureMapView : Node3D
             }
         }
 
-        _roads!.Refresh(tiles);
-        _rivers!.Refresh(tiles);
+        _roads!.Reground(tiles);
+        _rivers!.Reground(tiles);
+    }
+
+    /// <summary>Builds up to <paramref name="count"/> of the chunks <see cref="Bind"/> left for later; false once none is left.</summary>
+    public bool BuildChunks(int count)
+    {
+        RebuildChunks([.. _unbuilt.Take(count)]);
+        return _unbuilt.Count > 0;
     }
 
     /// <summary>
     /// Chunks of the ground (<see cref="Surface"/>): their surfaces worked out side by side on the thread pool, the meshes made on the main
     /// thread (ADR-278: a large map opens, and a reshape across chunks redraws, in a fraction of the time one after another takes).
     /// </summary>
-    private void RebuildChunks(IReadOnlyList<(int X, int Y)> chunks)
+    private void RebuildChunks(IReadOnlyList<(int X, int Y)> chunks, (int Left, int Top, int Right, int Bottom)? moved = null)
     {
         var map = _map!;
-        var surfaces = new GroundSurface[chunks.Count];
+        var surfaces = new (GroundSurface Shown, GroundSurface? Caster)[chunks.Count];
         Parallel.For(0, chunks.Count, i =>
         {
-            var (x0, y0) = (chunks[i].X * ChunkTiles, chunks[i].Y * ChunkTiles);
-            surfaces[i] = Surface([(x0, y0, Math.Min(ChunkTiles, map.Width - x0), Math.Min(ChunkTiles, map.Height - y0))]);
+            var (x0, y0) = (chunks[i].X * _chunkTiles, chunks[i].Y * _chunkTiles);
+            (int, int, int, int)[] rectangle = [(x0, y0, Math.Min(_chunkTiles, map.Width - x0), Math.Min(_chunkTiles, map.Height - y0))];
+            var shown = Surface(rectangle, Heights(chunks[i].X, chunks[i].Y, moved));
+            surfaces[i] = (shown, _casts ? Steep(shown) : null);
         });
         for (var i = 0; i < chunks.Count; i++)
         {
-            Replace(_chunks[chunks[i].X, chunks[i].Y], ToMesh(surfaces[i]));
+            Replace(_chunks[chunks[i].X, chunks[i].Y], surfaces[i]);
+            _unbuilt.Remove(chunks[i]);
         }
     }
+
+    /// <summary>
+    /// A chunk's surface heights on its grid of samples (<see cref="Surface"/>), kept from one rebuild to the next: worked out whole the first
+    /// time, then only over the tiles whose shown ground <paramref name="moved"/> (from left, top to right, bottom), two tiles more on every
+    /// side; each sample is worked out exactly as the whole grid works it out (ADR-533).
+    /// </summary>
+    private float[,] Heights(int cx, int cy, (int Left, int Top, int Right, int Bottom)? moved)
+    {
+        const int steps = Subdivisions * 2;
+        const float step = MapSpace.TileSize / steps;
+        var map = _map!;
+        var (x0, y0) = (cx * _chunkTiles, cy * _chunkTiles);
+        var (columns, rows) = ((Math.Min(_chunkTiles, map.Width - x0) * steps) + 3, (Math.Min(_chunkTiles, map.Height - y0) * steps) + 3);
+        var (left, top) = ((((x0 - 0.5f) * MapSpace.TileSize) - step) / MapSpace.TileSize, (((y0 - 0.5f) * MapSpace.TileSize) - step) / MapSpace.TileSize);
+        var kept = _heights[cx, cy];
+        if (kept is null || moved is not { } tiles || kept.GetLength(0) != columns || kept.GetLength(1) != rows)
+        {
+            return _heights[cx, cy] = ReliefSurface.Grid(map, _level, left, top, step / MapSpace.TileSize, columns, rows);
+        }
+
+        // Sample i lies at x0 - 1/2 - 1/6 + i/6 tiles: tile t's samples are 6 (t - x0) + 1 to 6 (t - x0 + 1) + 1, one more each way here.
+        var (i0, j0) = (Math.Max(steps * (tiles.Left - MovedMargin - x0), 0), Math.Max(steps * (tiles.Top - MovedMargin - y0), 0));
+        var (i1, j1) = (Math.Min((steps * (tiles.Right + MovedMargin - x0 + 1)) + 2, columns - 1), Math.Min((steps * (tiles.Bottom + MovedMargin - y0 + 1)) + 2, rows - 1));
+        if (i0 > i1 || j0 > j1)
+        {
+            return kept;
+        }
+
+        var part = ReliefSurface.Grid(map, _level, left, top, step / MapSpace.TileSize, i0, j0, i1 - i0 + 1, j1 - j0 + 1);
+        for (var i = i0; i <= i1; i++)
+        {
+            for (var j = j0; j <= j1; j++)
+            {
+                kept[i, j] = part[i - i0, j - j0];
+            }
+        }
+
+        return kept;
+    }
+
+    /// <summary>How many tiles past those whose shown ground moved a chunk's heights are worked out again.</summary>
+    private const int MovedMargin = 2;
 
     /// <summary>
     /// Puts <paramref name="mesh"/> on <paramref name="node"/> and disposes the mesh it had (only that node held it): left to the garbage
@@ -350,16 +482,47 @@ public partial class AdventureMapView : Node3D
         old?.Dispose();
     }
 
+    /// <summary>A piece of the ground and its shadow caster (<see cref="CasterSlopeCos"/>) made again from their surfaces.</summary>
+    private void Replace(MeshInstance3D piece, (GroundSurface Shown, GroundSurface? Caster) surfaces)
+    {
+        if (surfaces.Caster is { } caster)
+        {
+            Replace(piece.GetChild<MeshInstance3D>(0), ToMesh(caster, CasterMaterial));
+        }
+
+        Replace(piece, ToMesh(surfaces.Shown, _material));
+    }
+
+    /// <summary>A piece of the ground: it casts no shadow itself, its one child casts it for it (when the sun casts shadows).</summary>
+    private MeshInstance3D Piece(string name)
+    {
+        var piece = new MeshInstance3D { Name = name, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        if (_casts)
+        {
+            piece.AddChild(Caster());
+        }
+
+        return piece;
+    }
+
+    private static MeshInstance3D Caster() => new() { Name = "Shadow", CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly };
+
     /// <summary>
     /// The ground past the map's edge: <see cref="ApronTiles"/> rings of tiles around it, as four strips (top and bottom the full width, the
     /// sides between them). The surface takes the nearest edge corners' heights there, and the shader the nearest edge tile's terrain.
     /// </summary>
-    private void RebuildApron()
+    private void RebuildApron() => Replace(_apron, ApronSurfaces());
+
+    private (GroundSurface Shown, GroundSurface? Caster) ApronSurfaces()
     {
         var (width, height) = (_map!.Width, _map.Height);
-        Replace(_apron, ToMesh(Surface([
+        (int, int, int, int)[] strips =
+        [
             (-ApronTiles, -ApronTiles, width + (2 * ApronTiles), ApronTiles), (-ApronTiles, height, width + (2 * ApronTiles), ApronTiles),
-            (-ApronTiles, 0, ApronTiles, height), (width, 0, ApronTiles, height)])));
+            (-ApronTiles, 0, ApronTiles, height), (width, 0, ApronTiles, height),
+        ];
+        var shown = Surface(strips);
+        return (shown, _casts ? Steep(shown) : null);
     }
 
     /// <summary>
@@ -369,7 +532,7 @@ public partial class AdventureMapView : Node3D
     /// come from the surface's heights half a square either way, so light runs smoothly over the slopes and a vertex on a chunk's edge is
     /// worked out the same in both chunks: they meet without a seam.
     /// </summary>
-    private GroundSurface Surface((int Left, int Top, int Width, int Height)[] rectangles)
+    private GroundSurface Surface((int Left, int Top, int Width, int Height)[] rectangles, float[,]? given = null)
     {
         const int steps = Subdivisions * 2; // samples per tile: the squares' corners and centres
         const float step = MapSpace.TileSize / steps;
@@ -392,8 +555,17 @@ public partial class AdventureMapView : Node3D
             // The surface on a grid of samples, one more on every side for the normals.
             var (columns, rows) = ((width * steps) + 3, (height * steps) + 3);
             var (firstX, firstZ) = (((left - 0.5f) * MapSpace.TileSize) - step, ((top - 0.5f) * MapSpace.TileSize) - step);
-            var heights = ReliefSurface.Grid(_map!, _level, firstX / MapSpace.TileSize, firstZ / MapSpace.TileSize, step / MapSpace.TileSize, columns, rows);
-            float Y(int i, int j) => floor + (heights[i, j] * MapSpace.TileSize);
+            var heights = given ?? ReliefSurface.Grid(_map!, _level, firstX / MapSpace.TileSize, firstZ / MapSpace.TileSize, step / MapSpace.TileSize, columns, rows);
+            var ys = new float[columns * rows]; // each sample's world height worked out once, not once for every vertex that reads it
+            for (var j = 0; j < rows; j++)
+            {
+                for (var i = 0; i < columns; i++)
+                {
+                    ys[(j * columns) + i] = floor + (heights[i, j] * MapSpace.TileSize);
+                }
+            }
+
+            float Y(int i, int j) => ys[(j * columns) + i];
 
             int Add(int i, int j)
             {
@@ -432,21 +604,69 @@ public partial class AdventureMapView : Node3D
         return new GroundSurface(vertices, normals, used, indices, next);
     }
 
-    /// <summary>A piece of the ground as a mesh with the terrain's material (on the main thread).</summary>
-    private ArrayMesh ToMesh(GroundSurface surface)
+    /// <summary>
+    /// The triangles of <paramref name="surface"/> steeper than <see cref="CasterSlopeCos"/> allows, with only the vertices they use: the
+    /// ground's shadow caster.
+    /// </summary>
+    private static GroundSurface Steep(GroundSurface surface)
     {
+        var vertices = ArrayPool<Vector3>.Shared.Rent(Math.Max(surface.VertexCount, 1));
+        var normals = ArrayPool<Vector3>.Shared.Rent(vertices.Length);
+        var indices = ArrayPool<int>.Shared.Rent(Math.Max(surface.IndexCount, 1));
+        var moved = ArrayPool<int>.Shared.Rent(Math.Max(surface.VertexCount, 1));
+        Array.Fill(moved, -1, 0, surface.VertexCount);
+        var (used, next) = (0, 0);
+        for (var t = 0; t < surface.IndexCount; t += 3)
+        {
+            var (a, b, c) = (surface.Indices[t], surface.Indices[t + 1], surface.Indices[t + 2]);
+            var normal = (surface.Vertices[b] - surface.Vertices[a]).Cross(surface.Vertices[c] - surface.Vertices[a]);
+            if (Math.Abs(normal.Y) >= CasterSlopeCos * normal.Length())
+            {
+                continue;
+            }
+
+            foreach (var index in (ReadOnlySpan<int>)[a, b, c])
+            {
+                if (moved[index] < 0)
+                {
+                    (vertices[used], normals[used], moved[index]) = (surface.Vertices[index], surface.Normals[index], used);
+                    used++;
+                }
+
+                indices[next++] = moved[index];
+            }
+        }
+
+        ArrayPool<int>.Shared.Return(moved);
+        return new GroundSurface(vertices, normals, used, indices, next);
+    }
+
+    /// <summary>A piece of the ground as a mesh with <paramref name="material"/>, on the main thread; no surface when it has no triangles.</summary>
+    private static ArrayMesh ToMesh(GroundSurface surface, Material material)
+    {
+        var mesh = new ArrayMesh();
+        if (surface.IndexCount == 0)
+        {
+            Return(surface);
+            return mesh;
+        }
+
         var arrays = new global::Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = Variant.CreateFrom(surface.Vertices.AsSpan(0, surface.VertexCount));
         arrays[(int)Mesh.ArrayType.Normal] = Variant.CreateFrom(surface.Normals.AsSpan(0, surface.VertexCount));
         arrays[(int)Mesh.ArrayType.Index] = Variant.CreateFrom(surface.Indices.AsSpan(0, surface.IndexCount));
-        var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        mesh.SurfaceSetMaterial(0, _material);
+        mesh.SurfaceSetMaterial(0, material);
+        Return(surface);
+        return mesh;
+    }
+
+    private static void Return(GroundSurface surface)
+    {
         ArrayPool<Vector3>.Shared.Return(surface.Vertices);
         ArrayPool<Vector3>.Shared.Return(surface.Normals);
         ArrayPool<int>.Shared.Return(surface.Indices);
-        return mesh;
     }
 
     /// <summary>The vertices, normals and triangles of a piece of the ground, before it is a mesh: the first counts of pooled arrays.</summary>

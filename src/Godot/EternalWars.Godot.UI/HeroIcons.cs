@@ -212,6 +212,27 @@ public static class HeroIcons
         return row;
     }
 
+    /// <summary>
+    /// A badge <see cref="StatBadge"/> made for <paramref name="stat"/>, showing <paramref name="value"/> now, its icon in the icons' style
+    /// of the moment (ADR-421).
+    /// </summary>
+    public static void SetStatBadge(Control badge, HeroStatIcon stat, string name, string value)
+    {
+        ArgumentNullException.ThrowIfNull(badge);
+        if (badge is Label text)
+        {
+            text.Text = $"{name} {value}";
+            return;
+        }
+
+        if (Stat(stat) is { } texture)
+        {
+            badge.GetChild<TextureRect>(0).Texture = texture;
+        }
+
+        badge.GetChild<Label>(1).Text = value;
+    }
+
     /// <summary><paramref name="control"/> after the skill's icon in a row; the control alone if the skill has no icon.</summary>
     public static Control WithSkillIcon(SkillId skillId, Control control, int size = SkillSize)
     {

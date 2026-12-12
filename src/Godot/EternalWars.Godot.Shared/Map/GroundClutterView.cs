@@ -141,14 +141,7 @@ public partial class GroundClutterView : Node3D
             _chunks = new MultiMeshInstance3D?[(_map.Width + ChunkTiles - 1) / ChunkTiles, (_map.Height + ChunkTiles - 1) / ChunkTiles, count];
             _built = true;
             _dirty.Clear();
-            for (var cy = 0; cy < _chunks.GetLength(1); cy++)
-            {
-                for (var cx = 0; cx < _chunks.GetLength(0); cx++)
-                {
-                    BuildChunk(cx, cy);
-                }
-            }
-
+            BuildAll();
             CountPieces();
         }
     }
@@ -258,12 +251,43 @@ public partial class GroundClutterView : Node3D
         }
     }
 
+    /// <summary>
+    /// Every square: their pieces worked out side by side on the thread pool (they read the map, the ground and the tiles taken only), each in
+    /// arrays of its own, then their nodes made on the main thread (ADR-533).
+    /// </summary>
+    private void BuildAll()
+    {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var (width, height, count) = (_chunks.GetLength(0), _chunks.GetLength(1), Models.Value.Count);
+        var built = new (float[][] Buffers, int[] Counts)[width * height];
+        Parallel.For(0, built.Length, i =>
+        {
+            (float[][], int[]) square = ([.. Enumerable.Range(0, count).Select(_ => Array.Empty<float>())], new int[count]);
+            Pieces(i % width, i / width, square.Item1, square.Item2);
+            built[i] = square;
+        });
+        for (var i = 0; i < built.Length; i++)
+        {
+            Show(i % width, i / width, built[i].Buffers, built[i].Counts);
+        }
+
+        BuildMs += System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+    }
+
     /// <summary>The square's pieces, by model, each standing on the ground where it is, turned about the up axis and sized.</summary>
     private void BuildChunk(int cx, int cy)
     {
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        Pieces(cx, cy, _buffers, _counts);
+        Show(cx, cy, _buffers, _counts);
+        BuildMs += System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+    }
+
+    /// <summary>The square's pieces written into <paramref name="buffers"/> (grown as needed), by model, and how many into <paramref name="counts"/>.</summary>
+    private void Pieces(int cx, int cy, float[][] buffers, int[] counts)
+    {
         var models = Models.Value;
-        Array.Clear(_counts);
+        Array.Clear(counts);
         for (var y = cy * ChunkTiles; y < Math.Min(_map.Height, (cy + 1) * ChunkTiles); y++)
         {
             for (var x = cx * ChunkTiles; x < Math.Min(_map.Width, (cx + 1) * ChunkTiles); x++)
@@ -284,13 +308,13 @@ public partial class GroundClutterView : Node3D
                     var basis = Basis.FromEuler(new Vector3(0, piece.Turn * Mathf.Tau, 0)).Scaled(Vector3.One * piece.Scale);
                     var origin = new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + (model.Lift * piece.Scale), wz);
                     var colour = model.Tint ? Palette.ForClutter(piece.Kind, terrain, piece.Shade) : Colors.White;
-                    var at = _counts[k]++ * Stride;
-                    if (_buffers[k].Length < at + Stride)
+                    var at = counts[k]++ * Stride;
+                    if (buffers[k].Length < at + Stride)
                     {
-                        Array.Resize(ref _buffers[k], Math.Max(_buffers[k].Length * 2, 64 * Stride));
+                        Array.Resize(ref buffers[k], Math.Max(buffers[k].Length * 2, 64 * Stride));
                     }
 
-                    var buffer = _buffers[k].AsSpan(at, Stride);
+                    var buffer = buffers[k].AsSpan(at, Stride);
                     (buffer[0], buffer[1], buffer[2], buffer[3]) = (basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X);
                     (buffer[4], buffer[5], buffer[6], buffer[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y);
                     (buffer[8], buffer[9], buffer[10], buffer[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z);
@@ -299,13 +323,19 @@ public partial class GroundClutterView : Node3D
             }
         }
 
+    }
+
+    /// <summary>The square's nodes, one a model with pieces, given the pieces <see cref="Pieces"/> wrote.</summary>
+    private void Show(int cx, int cy, float[][] buffers, int[] counts)
+    {
+        var models = Models.Value;
         for (var k = 0; k < models.Count; k++)
         {
-            var count = _counts[k];
+            var count = counts[k];
             var node = _chunks[cx, cy, k];
             if (count == 0)
             {
-                if (node is not null)
+                if (node is not null && node.Multimesh.InstanceCount != 0)
                 {
                     node.Multimesh.InstanceCount = 0;
                 }
@@ -331,11 +361,13 @@ public partial class GroundClutterView : Node3D
             }
 
             var multimesh = node.Multimesh;
-            multimesh.InstanceCount = count;
-            RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), _buffers[k].AsSpan(0, count * Stride)); // no array of its own per square
-        }
+            if (multimesh.InstanceCount != count)
+            {
+                multimesh.InstanceCount = count; // a new count makes the buffer again; the same count keeps it (ADR-533)
+            }
 
-        BuildMs += System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+            RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), buffers[k].AsSpan(0, count * Stride)); // no array of its own per square
+        }
     }
 
     private void CountPieces()

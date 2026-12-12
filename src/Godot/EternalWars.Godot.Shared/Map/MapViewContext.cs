@@ -46,6 +46,24 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// </summary>
     public bool PlaysHere(PlayerId player) => State.GetPlayer(player).IsHuman && !PlaysElsewhere(player);
 
+    /// <summary>
+    /// Whether the scene's sun casts shadows, so the ground builds its shadow casters (ADR-534); the editor's sun casts none, and its ground
+    /// builds none (ADR-533). Set before the views are made.
+    /// </summary>
+    public bool CastsShadows { get; init; } = true;
+
+    /// <summary>
+    /// The side of a ground chunk, in tiles: a reshape rebuilds the chunks it reaches whole, so the editor, whose brushes reshape the ground
+    /// while it is shown, cuts it finer than the game's <see cref="AdventureMapView.ChunkTiles"/> (ADR-533). Set before the views are made.
+    /// </summary>
+    public int GroundChunkTiles { get; init; } = AdventureMapView.ChunkTiles;
+
+    /// <summary>
+    /// Whether the levels not shown are built after the first frame (<see cref="AdventureWorldView"/>, ADR-533): the editor opens a map on the
+    /// level it shows; the game builds every level before its first frame. Set before the views are made.
+    /// </summary>
+    public bool BuildsHiddenLevelsLater { get; init; }
+
     /// <summary>0 = surface, 1 = underground.</summary>
     public int Level { get; private set; }
 

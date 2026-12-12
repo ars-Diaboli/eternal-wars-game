@@ -20,6 +20,12 @@ public partial class StartZonesView : Node3D
     /// <summary>Each plate's instance in <see cref="_plates"/>, by tile.</summary>
     private readonly Dictionary<MapPosition, int> _plateOf = [];
 
+    /// <summary>
+    /// Each tile's plate as last laid, on any level: a redraw lays again only the tiles without one, a change of the ground forgets those it
+    /// reaches (ADR-533).
+    /// </summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<MapPosition, Transform3D> _laid = new();
+
     public void Bind(MapViewContext context)
     {
         _context = context;
@@ -36,8 +42,16 @@ public partial class StartZonesView : Node3D
             });
         ShowLayer();
         this.SubscribeWhileInTree<StartZonesPainted>(context.Events, _ => Rebuild());
+        this.SubscribeWhileInTree<TerrainPainted>(context.Events, e =>
+        {
+            foreach (var level in e.Positions.GroupBy(p => p.Level))
+            {
+                Forget(level.Key, ReliefSurface.ReachOfPaint(level)); // rock lays no plate, and the shown ground moves round painted tiles
+            }
+        });
         this.SubscribeWhileInTree<GroundHeightsChanged>(context.Events, e =>
         {
+            Forget(e.Level, ReliefSurface.Reach(e.Area));
             if (e.Level == _context.Level)
             {
                 Relay(ReliefSurface.Reach(e.Area));
@@ -82,13 +96,27 @@ public partial class StartZonesView : Node3D
             },
             InstanceCount = tiles.Count,
         };
-        for (var i = 0; i < tiles.Count; i++)
+        // The plates worked out side by side on the thread pool (they read the map and the ground only), written into one array (a
+        // transform's 12 floats, row by row with the origin last in each, then the colour's 4) and sent in one call (ADR-533).
+        var buffer = new float[tiles.Count * 16];
+        Parallel.For(0, tiles.Count, i =>
         {
             var tile = tiles[i];
-            multi.SetInstanceTransform(i, Plate(tile));
-            multi.SetInstanceColor(i, Palette.ForSlot(map.GetStartZone(tile)!.Value) with { A = 0.35f });
-            _plateOf[tile] = i;
+            var plate = _laid.GetOrAdd(tile, Plate);
+            var (basis, origin) = (plate.Basis, plate.Origin);
+            var colour = Palette.ForSlot(map.GetStartZone(tile)!.Value) with { A = 0.35f };
+            var at = buffer.AsSpan(i * 16, 16);
+            (at[0], at[1], at[2], at[3]) = (basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X);
+            (at[4], at[5], at[6], at[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y);
+            (at[8], at[9], at[10], at[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z);
+            (at[12], at[13], at[14], at[15]) = (colour.R, colour.G, colour.B, colour.A);
+        });
+        for (var i = 0; i < tiles.Count; i++)
+        {
+            _plateOf[tiles[i]] = i;
         }
+
+        RenderingServer.MultimeshSetBuffer(multi.GetRid(), buffer);
 
         _plates = new MultiMeshInstance3D { Multimesh = multi };
         AddChild(_plates);
@@ -110,8 +138,20 @@ public partial class StartZonesView : Node3D
                 var tile = new MapPosition(x, y, _context.Level);
                 if (_plateOf.TryGetValue(tile, out var plate))
                 {
-                    multi.SetInstanceTransform(plate, Plate(tile));
+                    multi.SetInstanceTransform(plate, _laid.GetOrAdd(tile, Plate));
                 }
+            }
+        }
+    }
+
+    /// <summary>The plates laid on the tiles of <paramref name="level"/> with a corner in <paramref name="area"/> forgotten.</summary>
+    private void Forget(int level, CornerArea area)
+    {
+        for (var y = area.Top - 1; y <= area.Bottom; y++)
+        {
+            for (var x = area.Left - 1; x <= area.Right; x++)
+            {
+                _laid.TryRemove(new MapPosition(x, y, level), out _);
             }
         }
     }
@@ -125,6 +165,7 @@ public partial class StartZonesView : Node3D
             return new Transform3D(new Basis(Vector3.Zero, Vector3.Zero, Vector3.Zero), MapSpace.ToGround(map, tile));
         }
 
-        return new Transform3D(MapSpace.OnSlope(map, tile), MapSpace.ToGround(map, tile) + (MapSpace.GroundNormal(map, tile) * 0.03f));
+        var normal = MapSpace.GroundNormal(map, tile); // the slope's, worked out once for the turn and the lift
+        return new Transform3D(new Basis(new Quaternion(Vector3.Up, normal)), MapSpace.ToGround(map, tile) + (normal * 0.03f));
     }
 }

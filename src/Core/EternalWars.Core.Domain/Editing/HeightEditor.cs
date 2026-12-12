@@ -138,7 +138,11 @@ public sealed class HeightEditor
             .ToList();
         if (touched.Count > 0)
         {
-            ReliefShaper.Level(Map, touched, _context.Scenario.Objects.Except(touched));
+            // The others' footprints matter only where the touched objects' rings reach (ADR-533): those of the rest are not gathered.
+            var rings = touched.Select(ReliefShaper.Reach).ToList();
+            var others = new HashSet<MapObject>(touched);
+            ReliefShaper.Level(Map, touched, _context.Scenario.Objects
+                .Where(o => o.Position.Level == level && ReliefShaper.IsLevelled(o) && !others.Contains(o) && rings.Any(ReliefShaper.Reach(o).Overlaps)));
         }
     }
 

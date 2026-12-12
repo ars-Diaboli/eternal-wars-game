@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 # The game's timing (ADR-472): a 256 x 256 two-level map generated from the shipped eight-player template, started with every colour played by a
 # person here (hot-seat), against the budgets: start within 7 s, idle and panning frames at 60 fps, a turn's hand-over to the next person within
-# 500 ms. The probe times idle frames, a pan of the camera round the map, then eight turns ended one after another (each switch to the end of the
+# 400 ms. The probe times idle frames, a pan of the camera round the map, then eight turns ended one after another (each switch to the end of the
 # frame that shows the next person's map, and the frames after it) and reports how many objects the switches kept and drew again. Fails when a
 # budget is missed. -Dense times a 192 x 192 map of the same template with every zone's obstacles dense instead (ADR-425); -Template and
 # -Obstacles pick another.

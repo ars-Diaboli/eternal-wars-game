@@ -14,27 +14,33 @@ internal sealed class ClutterModels
     public ClutterModels(IReadOnlyDictionary<ClutterKind, (Mesh Mesh, float Lift)> standIns)
     {
         var files = ResourceLoader.ListDirectory(Folder).Order(StringComparer.Ordinal).ToArray();
-        foreach (var (kind, fallback) in standIns)
-        {
-            var file = kind switch
-            {
-                ClutterKind.Tuft => "tufts",
-                ClutterKind.Flower => "flowers",
-                ClutterKind.Reed => "reeds",
-                ClutterKind.Bone => "bones",
-                _ => "pebbles",
-            };
-            _generic[kind] = _models.Count;
-            _models.Add(Load($"clutter_{file}.glb", tint: true) ?? new Model(fallback.Mesh, fallback.Lift, Tint: true));
-        }
-
-        foreach (var terrain in Enum.GetValues<TerrainType>())
+        var generic = standIns.Select(s => (Kind: s.Key, Fallback: s.Value, File: $"clutter_{GenericName(s.Key)}.glb")).ToList();
+        var terrains = Enum.GetValues<TerrainType>().Select(terrain =>
         {
             var prefix = $"clutter_{AdventureMapView.FileName(terrain).Replace('_', '-')}_";
+            return (Terrain: terrain, Files: files.Where(f => f.StartsWith(prefix, StringComparison.Ordinal) && f.EndsWith(".glb", StringComparison.Ordinal)).ToList());
+        }).ToList();
+
+        // Every model is read on Godot's loading threads side by side first (read one after another, they were most of the clutter's start).
+        var requested = generic.Select(g => g.File).Concat(terrains.SelectMany(t => t.Files)).Select(file => Folder + file)
+            .Where(path => ResourceLoader.Exists(path)).ToHashSet(StringComparer.Ordinal);
+        foreach (var path in requested)
+        {
+            ResourceLoader.LoadThreadedRequest(path);
+        }
+
+        foreach (var (kind, fallback, file) in generic)
+        {
+            _generic[kind] = _models.Count;
+            _models.Add(Load(file, tint: true, requested) ?? new Model(fallback.Mesh, fallback.Lift, Tint: true));
+        }
+
+        foreach (var (terrain, terrainFiles) in terrains)
+        {
             var variants = new List<int>();
-            foreach (var file in files.Where(f => f.StartsWith(prefix, StringComparison.Ordinal) && f.EndsWith(".glb", StringComparison.Ordinal)))
+            foreach (var file in terrainFiles)
             {
-                if (Load(file, tint: false) is { } model)
+                if (Load(file, tint: false, requested) is { } model)
                 {
                     variants.Add(_models.Count);
                     _models.Add(model);
@@ -44,6 +50,15 @@ internal sealed class ClutterModels
             _variants[terrain] = [.. variants];
         }
     }
+
+    private static string GenericName(ClutterKind kind) => kind switch
+    {
+        ClutterKind.Tuft => "tufts",
+        ClutterKind.Flower => "flowers",
+        ClutterKind.Reed => "reeds",
+        ClutterKind.Bone => "bones",
+        _ => "pebbles",
+    };
 
     public int Count => _models.Count;
 
@@ -58,10 +73,11 @@ internal sealed class ClutterModels
         return choice < variants.Length ? variants[choice] : _generic[piece.Kind];
     }
 
-    private static Model? Load(string file, bool tint)
+    /// <summary>A model read on the loading threads (<paramref name="requested"/>), or null when there is no such file or it holds no mesh.</summary>
+    private static Model? Load(string file, bool tint, HashSet<string> requested)
     {
         var path = Folder + file;
-        if (!ResourceLoader.Exists(path) || ResourceLoader.Load<PackedScene>(path) is not { } scene)
+        if (!requested.Contains(path) || ResourceLoader.LoadThreadedGet(path) is not PackedScene scene)
         {
             return null;
         }

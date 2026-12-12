@@ -20,7 +20,7 @@ public partial class ArmyStrip : HBoxContainer
     public const int SlotSize = 56;
 
     /// <summary>The size a creature's picture is loaded at.</summary>
-    private const int PictureSize = 128;
+    internal const int PictureSize = 128;
 
     /// <summary>The picture's inset from the slot's edge, inside its rim.</summary>
     private const int Inset = 2;

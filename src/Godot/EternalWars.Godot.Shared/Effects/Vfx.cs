@@ -3,206 +3,125 @@ using Godot;
 namespace EternalWars.Godot.Shared.Effects;
 
 /// <summary>
-/// The game's particle effects (ADR-487), made in code from a soft round dot and a spark, no art files: dust under a walking hero, sparkles
-/// over things to pick up, smoke from a town's chimneys, a spell's burst in its element's colour, fireflies at dusk. Each is a
-/// <see cref="GpuParticles3D"/> placed by its caller; a one-shot effect frees itself when it has played. Their materials and meshes are made
-/// once and shared. The adventure map's lasting effects (smoke, sparkles) are drawn under the fog of war, whatever their distance to the camera
-/// (<see cref="UnderFogPriority"/>), so a remembered town or pickup out of sight does not smoke or sparkle through it.
+/// The game's particle effects (ADR-487), made in code from a soft round dot and a spark, no art files: dust under a walking hero, a spell's
+/// burst in its element's colour, a column of light round a stack a spell touched, fireflies at dusk. Each is a <see cref="GpuParticles3D"/>
+/// placed by its caller; a one-shot effect frees itself when it has played. Their materials and meshes are made once and shared, an effect's
+/// process material once for each colour (and size) it is asked in (ADR-529), so a hero's walk or a battle's spells make none after the first.
+/// The adventure map's lasting effects, a pickup's sparkles and a town's smoke, are batch instances of the map's own (<c>LastingEffects</c>).
 /// </summary>
 public static class Vfx
 {
-    /// <summary>
-    /// The map effects' place among transparent things: before the fog (<see cref="Map.FogView"/>, at the default 0), which otherwise draws
-    /// under those nearer the camera than its own anchor.
-    /// </summary>
-    private const int UnderFogPriority = -1;
-
+    private static readonly Dictionary<Color, ParticleProcessMaterial> Dusts = [];
+    private static readonly Dictionary<(Color, float), ParticleProcessMaterial> Bursts = [];
+    private static readonly Dictionary<Color, ParticleProcessMaterial> Auras = [];
+    private static readonly Dictionary<Vector3, ParticleProcessMaterial> Swarms = [];
+    private static readonly Dictionary<(Mesh, float), Mesh> Sized = [];
     private static StandardMaterial3D? _soft;
     private static StandardMaterial3D? _glowing;
-    private static StandardMaterial3D? _softUnderFog;
-    private static StandardMaterial3D? _glowingUnderFog;
     private static QuadMesh? _dot;
     private static QuadMesh? _spark;
 
     /// <summary>A puff of dust where a hero's step lands, in the ground's colour.</summary>
-    public static GpuParticles3D Dust(Color ground)
+    public static GpuParticles3D Dust(Color ground) =>
+        OneShot(Made(Dusts, ground, () => DustProcess(ground)), Dot(), Soft(), amount: 7, lifetime: 0.7f, size: 0.22f);
+
+    private static ParticleProcessMaterial DustProcess(Color ground) => new()
     {
-        var process = new ParticleProcessMaterial
-        {
-            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
-            EmissionRingRadius = 0.18f,
-            EmissionRingInnerRadius = 0.05f,
-            EmissionRingHeight = 0.02f,
-            EmissionRingAxis = Vector3.Up,
-            Direction = Vector3.Up,
-            Spread = 70f,
-            InitialVelocityMin = 0.25f,
-            InitialVelocityMax = 0.55f,
-            Gravity = new Vector3(0, -0.4f, 0),
-            DampingMin = 1.5f,
-            DampingMax = 2.5f,
-            ScaleMin = 0.6f,
-            ScaleMax = 1.1f,
-            ScaleCurve = Grow(0.5f, 1.4f),
-            ColorRamp = Fade(ground.Lightened(0.15f) with { A = 0.5f }),
-        };
-
-        return OneShot(process, Dot(), Soft(), amount: 7, lifetime: 0.7f, size: 0.22f);
-    }
-
-    /// <summary>A few slow golden sparkles rising over a thing to pick up, all the time.</summary>
-    public static GpuParticles3D Sparkles()
-    {
-        var process = new ParticleProcessMaterial
-        {
-            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
-            EmissionBoxExtents = new Vector3(0.32f, 0.15f, 0.32f),
-            Direction = Vector3.Up,
-            Spread = 15f,
-            InitialVelocityMin = 0.08f,
-            InitialVelocityMax = 0.2f,
-            Gravity = Vector3.Zero,
-            ScaleMin = 0.5f,
-            ScaleMax = 1f,
-            ScaleCurve = Twinkle(),
-            ColorRamp = Fade(new Color(1f, 0.9f, 0.55f, 1f), fadeIn: true),
-        };
-
-        var sparkles = new GpuParticles3D
-        {
-            Name = "Sparkles",
-            ProcessMaterial = process,
-            DrawPass1 = Spark(),
-            MaterialOverride = _glowingUnderFog ??= UnderFog(Glowing()),
-            Amount = 4,
-            Lifetime = 1.6f,
-            Preprocess = 1.6f,
-            Randomness = 0.6f,
-            Position = new Vector3(0, 0.35f, 0),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            VisibilityAabb = new Aabb(new Vector3(-0.6f, -0.3f, -0.6f), new Vector3(1.2f, 1.2f, 1.2f)),
-        };
-        return sparkles;
-    }
-
-    /// <summary>A thin column of grey smoke drifting with the wind, from a chimney.</summary>
-    public static GpuParticles3D Smoke()
-    {
-        var process = new ParticleProcessMaterial
-        {
-            Direction = Vector3.Up,
-            Spread = 8f,
-            InitialVelocityMin = 0.22f,
-            InitialVelocityMax = 0.32f,
-            Gravity = new Vector3(0.12f, 0.02f, 0.05f), // the wind takes it
-            DampingMin = 0.05f,
-            DampingMax = 0.1f,
-            ScaleMin = 0.7f,
-            ScaleMax = 1f,
-            ScaleCurve = Grow(0.4f, 2.6f),
-            ColorRamp = Fade(new Color(0.72f, 0.7f, 0.68f, 0.38f), fadeIn: true),
-            AngleMin = 0f,
-            AngleMax = 360f,
-        };
-
-        return new GpuParticles3D
-        {
-            Name = "Smoke",
-            ProcessMaterial = process,
-            DrawPass1 = Dot(),
-            MaterialOverride = _softUnderFog ??= UnderFog(Soft()),
-            Amount = 10,
-            Lifetime = 3.2f,
-            Preprocess = 3.2f,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            VisibilityAabb = new Aabb(new Vector3(-1f, -0.2f, -1f), new Vector3(3f, 2.4f, 3f)),
-        };
-    }
+        EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
+        EmissionRingRadius = 0.18f,
+        EmissionRingInnerRadius = 0.05f,
+        EmissionRingHeight = 0.02f,
+        EmissionRingAxis = Vector3.Up,
+        Direction = Vector3.Up,
+        Spread = 70f,
+        InitialVelocityMin = 0.25f,
+        InitialVelocityMax = 0.55f,
+        Gravity = new Vector3(0, -0.4f, 0),
+        DampingMin = 1.5f,
+        DampingMax = 2.5f,
+        ScaleMin = 0.6f,
+        ScaleMax = 1.1f,
+        ScaleCurve = Grow(0.5f, 1.4f),
+        ColorRamp = Fade(ground.Lightened(0.15f) with { A = 0.5f }),
+    };
 
     /// <summary>A spell's burst in <paramref name="colour"/>: sparks thrown out and a flash, once.</summary>
-    public static GpuParticles3D Burst(Color colour, float radius = 0.45f)
-    {
-        var process = new ParticleProcessMaterial
-        {
-            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
-            EmissionSphereRadius = radius * 0.4f,
-            Direction = Vector3.Up,
-            Spread = 180f,
-            InitialVelocityMin = 0.8f,
-            InitialVelocityMax = 2.2f,
-            Gravity = new Vector3(0, -1.5f, 0),
-            DampingMin = 2f,
-            DampingMax = 3f,
-            ScaleMin = 0.6f,
-            ScaleMax = 1.3f,
-            ScaleCurve = Grow(1f, 0.1f),
-            ColorRamp = Fade(colour.Lightened(0.3f), fadeIn: false),
-        };
+    public static GpuParticles3D Burst(Color colour, float radius = 0.45f) =>
+        OneShot(Made(Bursts, (colour, radius), () => BurstProcess(colour, radius)), Spark(), Glowing(), amount: 28, lifetime: 0.75f, size: 0.16f);
 
-        return OneShot(process, Spark(), Glowing(), amount: 28, lifetime: 0.75f, size: 0.16f);
-    }
+    private static ParticleProcessMaterial BurstProcess(Color colour, float radius) => new()
+    {
+        EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
+        EmissionSphereRadius = radius * 0.4f,
+        Direction = Vector3.Up,
+        Spread = 180f,
+        InitialVelocityMin = 0.8f,
+        InitialVelocityMax = 2.2f,
+        Gravity = new Vector3(0, -1.5f, 0),
+        DampingMin = 2f,
+        DampingMax = 3f,
+        ScaleMin = 0.6f,
+        ScaleMax = 1.3f,
+        ScaleCurve = Grow(1f, 0.1f),
+        ColorRamp = Fade(colour.Lightened(0.3f), fadeIn: false),
+    };
 
     /// <summary>A slow column of light rising round a stack a spell touched (a blessing, a curse, healing), once.</summary>
-    public static GpuParticles3D Aura(Color colour)
-    {
-        var process = new ParticleProcessMaterial
-        {
-            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
-            EmissionRingRadius = 0.42f,
-            EmissionRingInnerRadius = 0.32f,
-            EmissionRingHeight = 0.05f,
-            EmissionRingAxis = Vector3.Up,
-            Direction = Vector3.Up,
-            Spread = 5f,
-            InitialVelocityMin = 0.6f,
-            InitialVelocityMax = 1.1f,
-            Gravity = Vector3.Zero,
-            ScaleMin = 0.6f,
-            ScaleMax = 1f,
-            ScaleCurve = Grow(1f, 0.2f),
-            ColorRamp = Fade(colour, fadeIn: true),
-        };
+    public static GpuParticles3D Aura(Color colour) =>
+        OneShot(Made(Auras, colour, () => AuraProcess(colour)), Spark(), Glowing(), amount: 20, lifetime: 0.9f, size: 0.12f);
 
-        return OneShot(process, Spark(), Glowing(), amount: 20, lifetime: 0.9f, size: 0.12f);
-    }
+    private static ParticleProcessMaterial AuraProcess(Color colour) => new()
+    {
+        EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
+        EmissionRingRadius = 0.42f,
+        EmissionRingInnerRadius = 0.32f,
+        EmissionRingHeight = 0.05f,
+        EmissionRingAxis = Vector3.Up,
+        Direction = Vector3.Up,
+        Spread = 5f,
+        InitialVelocityMin = 0.6f,
+        InitialVelocityMax = 1.1f,
+        Gravity = Vector3.Zero,
+        ScaleMin = 0.6f,
+        ScaleMax = 1f,
+        ScaleCurve = Grow(1f, 0.2f),
+        ColorRamp = Fade(colour, fadeIn: true),
+    };
 
     /// <summary>Fireflies drifting low over a box of <paramref name="extents"/> round where it is placed (dusk, ADR-489).</summary>
-    public static GpuParticles3D Fireflies(Vector3 extents)
+    public static GpuParticles3D Fireflies(Vector3 extents) => new()
     {
-        var process = new ParticleProcessMaterial
-        {
-            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
-            EmissionBoxExtents = extents,
-            Direction = Vector3.Up,
-            Spread = 180f,
-            InitialVelocityMin = 0.05f,
-            InitialVelocityMax = 0.2f,
-            Gravity = Vector3.Zero,
-            TurbulenceEnabled = true,
-            TurbulenceNoiseStrength = 0.6f,
-            TurbulenceNoiseScale = 2.5f,
-            TurbulenceInfluenceMin = 0.05f,
-            TurbulenceInfluenceMax = 0.12f,
-            ScaleMin = 0.6f,
-            ScaleMax = 1f,
-            ScaleCurve = Twinkle(),
-            ColorRamp = Fade(new Color(0.85f, 1f, 0.45f, 1f), fadeIn: true),
-        };
+        Name = "Fireflies",
+        ProcessMaterial = Made(Swarms, extents, () => FirefliesProcess(extents)),
+        DrawPass1 = Spark(),
+        MaterialOverride = Glowing(),
+        Amount = 60,
+        Lifetime = 4f,
+        Preprocess = 4f,
+        Randomness = 0.8f,
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        VisibilityAabb = new Aabb(-extents * 1.5f, extents * 3f),
+    };
 
-        return new GpuParticles3D
-        {
-            Name = "Fireflies",
-            ProcessMaterial = process,
-            DrawPass1 = Spark(),
-            MaterialOverride = Glowing(),
-            Amount = 60,
-            Lifetime = 4f,
-            Preprocess = 4f,
-            Randomness = 0.8f,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            VisibilityAabb = new Aabb(-extents * 1.5f, extents * 3f),
-        };
-    }
+    private static ParticleProcessMaterial FirefliesProcess(Vector3 extents) => new()
+    {
+        EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
+        EmissionBoxExtents = extents,
+        Direction = Vector3.Up,
+        Spread = 180f,
+        InitialVelocityMin = 0.05f,
+        InitialVelocityMax = 0.2f,
+        Gravity = Vector3.Zero,
+        TurbulenceEnabled = true,
+        TurbulenceNoiseStrength = 0.6f,
+        TurbulenceNoiseScale = 2.5f,
+        TurbulenceInfluenceMin = 0.05f,
+        TurbulenceInfluenceMax = 0.12f,
+        ScaleMin = 0.6f,
+        ScaleMax = 1f,
+        ScaleCurve = Twinkle(),
+        ColorRamp = Fade(new Color(0.85f, 1f, 0.45f, 1f), fadeIn: true),
+    };
 
     /// <summary>The colour of a spell's element (ADR-487): fire orange, water blue, air pale cyan, earth amber; others violet.</summary>
     public static Color ElementColour(Core.Domain.Magic.SpellElement element) => element switch
@@ -226,9 +145,7 @@ public static class Vfx
     {
         if (mesh is QuadMesh quad)
         {
-            quad = (QuadMesh)quad.Duplicate();
-            quad.Size = new Vector2(size, size);
-            mesh = quad;
+            mesh = Made(Sized, (quad, size), () => new QuadMesh { Size = new Vector2(size, size) });
         }
 
         var effect = new GpuParticles3D
@@ -248,12 +165,16 @@ public static class Vfx
         return effect;
     }
 
-    /// <summary>A copy of <paramref name="material"/> drawn under the fog of war.</summary>
-    private static StandardMaterial3D UnderFog(StandardMaterial3D material)
+    /// <summary>What <paramref name="cache"/> holds for <paramref name="key"/>, made the first time it is asked.</summary>
+    private static TValue Made<TKey, TValue>(Dictionary<TKey, TValue> cache, TKey key, Func<TValue> make)
+        where TKey : notnull
     {
-        var copy = (StandardMaterial3D)material.Duplicate();
-        copy.RenderPriority = UnderFogPriority;
-        return copy;
+        if (!cache.TryGetValue(key, out var value))
+        {
+            cache[key] = value = make();
+        }
+
+        return value;
     }
 
     /// <summary>A soft round dot: smoke, dust and mist.</summary>

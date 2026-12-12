@@ -181,6 +181,9 @@ public partial class AdventureHud : CanvasLayer
             Banner = new TurnBannerPanel();
             _layout.AddChild(Banner);
             Banner.Bind(session);
+            var warmup = new PictureWarmup(); // the next people's pictures read before their turns (ADR-531)
+            AddChild(warmup);
+            warmup.Bind(session.State, context);
         }
 
         BuildSideParts(playing);

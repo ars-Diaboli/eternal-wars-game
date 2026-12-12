@@ -1,5 +1,7 @@
+using EternalWars.Core.Data.Templates;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Generation;
 
 namespace EternalWars.Core.Tests.Domain;
 
@@ -168,6 +170,86 @@ public class ShownReliefTests
         map.SetCorner(0, 2, 2, 24);
 
         Assert.Equal(24f, ShownRelief.At(map, 0, 2, 2));
+    }
+
+    /// <summary>
+    /// What a change works out again (ADR-533) is exactly what working out the whole level gives: random strokes of terrain (water, shallows,
+    /// rock, beach, dry ground) and of heights (round the sea level too, so cliff coasts come and go) on a generated map of two levels, each
+    /// level's shown corners and coast compared bit for bit, after every stroke, with a copy of the map worked out from nothing.
+    /// </summary>
+    [Fact]
+    public void RandomStrokes_AreShownExactlyAsTheWholeLevelWorkedOutAgain()
+    {
+        var map = MapGenerator.Generate(BuiltInTemplates.Find("duel")!, 48, seed: 5).Map;
+        var random = new Random(7);
+        TerrainType[] paints = [TerrainType.Water, TerrainType.ShallowWater, TerrainType.Rock, TerrainType.Beach, TerrainType.Grass, TerrainType.Sand];
+        for (var level = 0; level < map.Levels; level++)
+        {
+            AssertSameAsWhole(map, level); // worked out whole first: every stroke after it is worked out in part
+        }
+
+        for (var stroke = 0; stroke < 120; stroke++)
+        {
+            var level = random.Next(map.Levels);
+            var (x, y, radius) = (random.Next(map.Width), random.Next(map.Height), random.Next(4));
+            var terrain = paints[random.Next(paints.Length)];
+            var heights = random.Next(3); // 0 terrain, 1 heights, 2 both
+            for (var dy = -radius; dy <= radius; dy++)
+            {
+                for (var dx = -radius; dx <= radius; dx++)
+                {
+                    var tile = new MapPosition(x + dx, y + dy, level);
+                    if (heights != 1 && map.Contains(tile))
+                    {
+                        map.SetTerrain(tile, terrain);
+                    }
+
+                    if (heights != 0 && map.ContainsCorner(level, tile.X, tile.Y))
+                    {
+                        map.SetCorner(level, tile.X, tile.Y, ReliefLimits.SeaLevel + random.Next(-6, 12));
+                    }
+                }
+            }
+
+            AssertSameAsWhole(map, level);
+            AssertSameAsWhole(map, (level + 1) % map.Levels); // the other level, unchanged at a later revision
+        }
+    }
+
+    [Fact]
+    public void TheLastCliffGoing_AndANewOne_AreShownAsTheWholeLevelWorkedOutAgain()
+    {
+        var map = Sketch("....~~~~", "....~~~~", "....~~~~", "....~~~~");
+        ReliefShaper.FromTerrain(map);
+        map.SetCorner(0, 4, 2, ReliefLimits.SeaLevel + 8); // a lip: a cliff coast
+        Assert.NotNull(ShownRelief.Coast(map, 0));
+        AssertSameAsWhole(map, 0);
+
+        map.SetCorner(0, 4, 2, ReliefLimits.SeaLevel); // a beach again: no cliff left
+        AssertSameAsWhole(map, 0);
+        Assert.Null(ShownRelief.Coast(map, 0));
+
+        map.SetCorner(0, 4, 1, ReliefLimits.SeaLevel + 8);
+        AssertSameAsWhole(map, 0);
+        Assert.NotNull(ShownRelief.Coast(map, 0));
+    }
+
+    /// <summary>The level's shown corners and coast as kept with <paramref name="map"/> are, bit for bit, those of a fresh copy of it.</summary>
+    private static void AssertSameAsWhole(AdventureMap map, int level)
+    {
+        var fresh = map.Reframed(map.Width, map.Height, 0, 0);
+        Assert.Equal(Bits(ShownRelief.Corners(fresh, level)), Bits(ShownRelief.Corners(map, level)));
+        var (expected, actual) = (ShownRelief.Coast(fresh, level), ShownRelief.Coast(map, level));
+        Assert.Equal(expected is null, actual is null);
+        if (expected is not null && actual is not null)
+        {
+            Assert.Equal(Bits(expected.Upper), Bits(actual.Upper));
+            Assert.Equal(Bits(expected.Lower), Bits(actual.Lower));
+            Assert.Equal(Bits(expected.Share), Bits(actual.Share));
+            Assert.Equal(expected.Tiles, actual.Tiles);
+        }
+
+        static int[] Bits(float[] values) => [.. values.Select(BitConverter.SingleToInt32Bits)];
     }
 
     private static AdventureMap Sketch(params string[] rows)

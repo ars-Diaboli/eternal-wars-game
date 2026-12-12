@@ -1,5 +1,7 @@
+using EternalWars.Core.Data.Templates;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Generation;
 
 namespace EternalWars.Core.Tests.Domain;
 
@@ -158,6 +160,35 @@ public class ReliefSurfaceTests
             for (var i = 0; i < columns; i++)
             {
                 Assert.Equal(ReliefSurface.HeightAt(map, 0, left + (i * step), top + (j * step)), grid[i, j], 5);
+            }
+        }
+    }
+
+    [Fact]
+    public void APartOfTheGrid_IsTheWholeGridThere_BitForBit()
+    {
+        // A generated map has rock, water, beaches and cliffs: parts with and without rock near them (ADR-533).
+        var map = MapGenerator.Generate(BuiltInTemplates.Find("duel")!, 48, seed: 5).Map;
+        const float step = 1f / 6;
+        var (left, top, columns, rows) = (-0.5f - step, -0.5f - step, (48 * 6) + 3, (48 * 6) + 3);
+        for (var level = 0; level < map.Levels; level++)
+        {
+            var whole = ReliefSurface.Grid(map, level, left, top, step, columns, rows);
+            var random = new Random(level);
+            for (var part = 0; part < 40; part++)
+            {
+                var (firstColumn, firstRow) = (random.Next(columns), random.Next(rows));
+                var (width, height) = (random.Next(1, Math.Min(40, columns - firstColumn) + 1), random.Next(1, Math.Min(40, rows - firstRow) + 1));
+                var grid = ReliefSurface.Grid(map, level, left, top, step, firstColumn, firstRow, width, height);
+                for (var j = 0; j < height; j++)
+                {
+                    for (var i = 0; i < width; i++)
+                    {
+                        Assert.Equal(BitConverter.SingleToInt32Bits(whole[firstColumn + i, firstRow + j]), BitConverter.SingleToInt32Bits(grid[i, j]));
+                        var (x, y) = (left + ((firstColumn + i) * step), top + ((firstRow + j) * step));
+                        Assert.Equal(ReliefSurface.HeightAt(map, level, x, y), grid[i, j], 4); // rock lifted where it stands, as a point alone is
+                    }
+                }
             }
         }
     }

@@ -67,6 +67,7 @@
 | [478](#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented |
 | [483](#adr-483-smooth-diagonal-shores-and-banks-cliff-coasts-the-shoreline-above-the-water-as-a-cliffs-lip-the-generator-rings-some-lakes-with-cliffs-owner-adr-478-2026-12-05) | Smooth diagonal shores and banks; cliff coasts: the shoreline above the water as a cliff's lip; the generator rings some lakes with cliffs (owner, ADR-478, 2026-12-05) | implemented |
 | [527](#adr-527-a-templates-counts-and-values-have-ceilings-and-a-zone-stops-at-its-first-mine-without-room-adr-023-adr-269-2026-12-12) | A template's counts and values have ceilings, and a zone stops at its first mine without room (ADR-023, ADR-269, 2026-12-12) | implemented |
+| [533](#adr-533-the-editors-stroke-costs-what-it-touches-and-the-editor-opens-the-shown-level-first-adr-478-adr-483-adr-521-2026-12-12) | The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1633,3 +1634,42 @@ No generator version change: the generated maps are the same.
   (quadratic work for piles on the largest map).
 - **Checked**: `TemplateTests` (the ceilings; the shipped templates under them), `SettlementPlacerTests` (200,000 mines in
   milliseconds, each reported), the Generation tests and the generated-map pins.
+
+### ADR-533: The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+Painting at 60 fps is not reached (39–42 fps).
+
+- **Why**: on the 256² benchmark map (16,252 objects, two levels) the editor painted at 4.4 fps (72–81 fps on 3 December) and
+  opened in 5.2 s. Since the shown relief (ADR-478) and the coast (ADR-483) a Terrain stroke worked the whole level's relief and
+  the whole level's water bed out twice a frame, once for `TerrainPainted` and once for the `GroundHeightsChanged` that follows
+  it. Behind that: ground pieces of 32 tiles rebuilt whole for a small brush, shadow casters the editor never draws, every
+  levelled object gathered on each reshape, the clutter's buffers made again, the roads laid again whole. The object batches the
+  plan suspected cost about 1 ms a frame. Opening read the scenery models one after another, built the hidden level and checked
+  the map for the Events panel.
+- **Decision, the relief**: `ShownRelief` keeps each level as an unchanging snapshot read without a lock; when the map's
+  revision changes it compares terrain and stored corners with what it was worked out from and works out again only the corners
+  they reach. The result is exactly a whole recompute's (tests compare random strokes cell for cell), and `ReliefSurface.Grid` has
+  a part of the grid that is bit for bit the whole grid there.
+- **Decision, a reshape**: the map view gathers a frame's reshapes into one and keeps heights by ground piece; roads and rivers
+  are set on the moved ground rather than laid again; the water bed is refreshed over the change's reach and only when water is
+  within three tiles; the clutter keeps a buffer whose count does not change; start-zone plates are kept by tile and forgotten
+  over a change's reach; levelling gathers the objects whose reach overlaps the touched ones.
+- **Decision, the editor's own settings** (`MapViewContext`; the game keeps the defaults): no shadow casters (its sun casts none),
+  ground pieces of 16 tiles, and the levels that are not shown built after the first frame, 6 ms a frame, finished at once when
+  one is shown or ghosted. Scenery models and strip pictures are asked of the loader's threads before the views are made; the
+  Events panel is built when its tab first opens.
+- **Not taken**: building the hidden level when it is first shown (the switch would take seconds); coarser scenery models in the
+  editor (another picture); the water's surface in pieces (it is rebuilt only when the covered tiles change); moving the objects'
+  instances in place on a reshape (open: it is what a large undo costs); raising a budget.
+- **Measured**: painting 4.4 → 39–42 fps (a stroke frame 225 → 24–25 ms: 9 ms of edit and reshape, 14 ms of drawing); opening
+  5.0–5.4 → 2.8–2.9 s on a quiet machine (3.5–4.8 s under load), the hidden level built over about 64 frames after the first
+  (the worst about 0.2 s); a level switch 64–94 ms; idle counts 2,454 draw calls, 4,087,801 primitives, 4,462 batches, 12,142
+  nodes. The game's counts are unchanged. 60 editor scenarios pass and their frames match the ones from before. The primitive
+  budget is lowered to 4,525,000.
+- **Why not 60 fps**: drawing the picture takes the GPU about 13 ms on this machine, the scenery models about 6 ms of it (1,710
+  draw calls, 2.94 M primitives: the editor draws every object of the map). Under 16 ms a frame needs those drawn cheaper.
+- **Open**: undo and redo of a large stroke about 0.5 s (8,408 objects added again); the road tool lays the level's roads again
+  on `RoadsPainted` (about 44 ms); the minimap 45 ms on an undo; the check's stall on the main thread (30–120 ms against 50);
+  about 1,000 empty strip nodes.
+- **Docs**: [architecture.md](../../docs/technical/architecture.md), [development.md](../../docs/technical/development.md)
+  (Editor timing).

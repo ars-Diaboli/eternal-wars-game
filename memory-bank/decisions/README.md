@@ -2,13 +2,13 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-529**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-537**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
-| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 59 |
+| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 63 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 32 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 10 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
@@ -18,9 +18,9 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 23 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 14 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 61 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 62 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 18 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 180 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 186 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 22 |
 
 ## All decisions
@@ -555,3 +555,11 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [526](architecture.md#adr-526-files-a-player-did-not-write-a-path-from-a-file-is-followed-only-inside-its-folder-every-format-read-strictly-a-damaged-file-left-out-of-its-list-adr-006-adr-174-2026-12-12) | architecture | Files a player did not write: a path from a file is followed only inside its folder, every format read strictly, a damaged file left out of its list (ADR-006, ADR-174, 2026-12-12) | implemented |
 | [527](random-maps-and-editor.md#adr-527-a-templates-counts-and-values-have-ceilings-and-a-zone-stops-at-its-first-mine-without-room-adr-023-adr-269-2026-12-12) | random-maps-and-editor | A template's counts and values have ceilings, and a zone stops at its first mine without room (ADR-023, ADR-269, 2026-12-12) | implemented |
 | [528](architecture.md#adr-528-phase-1-of-the-fourth-code-review-the-bugs-and-security-findings-fixed-what-was-not-a-fault-what-stays-open-adr-521-2026-12-12) | architecture | Phase 1 of the fourth code review: the bugs and security findings fixed, what was not a fault, what stays open (ADR-521, 2026-12-12) | implemented |
+| [529](presentation.md#adr-529-the-maps-objects-are-drawn-from-one-unit-mesh-a-shape-and-their-lasting-effects-are-batch-shaders-adr-492-adr-521-2026-12-12) | presentation | The map's objects are drawn from one unit mesh a shape, and their lasting effects are batch shaders (ADR-492, ADR-521, 2026-12-12) | implemented |
+| [530](presentation.md#adr-530-the-atmospheres-cost-the-fogs-reach-the-atmosphere-under-the-world-and-a-graphics-level-adr-488-adr-489-adr-521-2026-12-12) | presentation | The atmosphere's cost: the fog's reach, the atmosphere under the world, and a graphics level (ADR-488, ADR-489, ADR-521, 2026-12-12) | implemented |
+| [531](architecture.md#adr-531-the-hot-seat-switch-reads-nothing-it-could-have-read-before-and-its-budget-is-400-ms-adr-521-2026-12-12) | architecture | The hot-seat switch reads nothing it could have read before, and its budget is 400 ms (ADR-521, 2026-12-12) | implemented |
+| [532](architecture.md#adr-532-the-autosave-is-a-snapshot-taken-on-the-games-thread-serialized-and-written-on-a-task-adr-058-adr-521-2026-12-12) | architecture | The autosave is a snapshot taken on the game's thread, serialized and written on a task (ADR-058, ADR-521, 2026-12-12) | implemented |
+| [533](random-maps-and-editor.md#adr-533-the-editors-stroke-costs-what-it-touches-and-the-editor-opens-the-shown-level-first-adr-478-adr-483-adr-521-2026-12-12) | random-maps-and-editor | The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12) | implemented |
+| [534](presentation.md#adr-534-the-terrains-frame-and-the-games-start-steep-ground-alone-casts-the-suns-shadow-the-splat-shader-reads-22-tiles-the-layers-are-built-in-parallel-adr-521-2026-12-12) | presentation | The terrain's frame and the game's start: steep ground alone casts the sun's shadow, the splat shader reads 2×2 tiles, the layers are built in parallel (ADR-521, 2026-12-12) | implemented |
+| [535](architecture.md#adr-535-scheduled-probes-the-timing-scripts-run-on-a-timer-each-run-kept-and-compared-with-the-last-adr-521-2026-12-12) | architecture | Scheduled probes: the timing scripts run on a timer, each run kept and compared with the last (ADR-521, 2026-12-12) | implemented |
+| [536](architecture.md#adr-536-the-state-digest-is-written-straight-into-its-hash-adr-213-adr-532-2026-12-12) | architecture | The state digest is written straight into its hash (ADR-213, ADR-532, 2026-12-12) | implemented |

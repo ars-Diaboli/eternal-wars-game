@@ -38,8 +38,8 @@ public class SizeRatchetTests
     /// <summary>A listed file or class this far under its allowance has the allowance lowered, so what was won is kept.</summary>
     private const int Slack = 25;
 
-    /// <summary>The methods suppressed in the <c>ComplexitySuppressions.cs</c> files on 2026-12-11 (ADR-472).</summary>
-    private const int ComplexitySuppressions = 15;
+    /// <summary>The methods suppressed in the <c>ComplexitySuppressions.cs</c> files (ADR-472); it only goes down.</summary>
+    private const int ComplexitySuppressions = 14;
 
     /// <summary>The complexity a method may have (<c>CodeMetricsConfig.txt</c>, ADR-472): it only goes down.</summary>
     private const int ComplexityThreshold = 30;

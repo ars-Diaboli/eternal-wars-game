@@ -69,7 +69,7 @@ public partial class EventsPanel : ScrollContainer
         this.KeepBarRoom();
         AddChild(_box);
         _refresh = new RefreshScheduler(this, Refresh).OnlyWhileShown().On<UndoHistoryChanged>(editor.Events);
-        Refresh();
+        Later(); // built when its tab first shows: it validates the map (ADR-533)
     }
 
     /// <summary>Opens an event (the inspector's and the validator's links).</summary>

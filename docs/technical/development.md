@@ -124,6 +124,10 @@ the end: draw calls, primitives, video memory, nodes alive (and outside the tree
 These are counts: they do not depend on how fast the machine is (the draw calls and primitives are the same on every run; the video
 memory moves by a few per cent). The idle frame and the frame after the stroke have a budget (`EditorTimings.FrameBudget`: a tenth
 over what the benchmark map costs today; lower it when a change makes the frame cheaper, never raise it without an ADR).
+The report also has what drawing the idle frames and the stroke's frames took on the GPU and on the CPU (`idle render`, `paint render`,
+ADR-533: a GPU time near the frame time says the picture holds the frame up, not the stroke's work), the frames after the first that built
+the level not shown and the dearest of them (`built later`), and two switches of the level shown, to the other level and back
+(`level switch`), so building that level later is seen not to slow the switch.
 
 ## Game timing
 `./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Settings <file>] [-GameArguments ...] [-Sound]`
@@ -134,15 +138,46 @@ turns ended one after another: each switch from End turn to the end of the frame
 `GameTimings` goes to `.perf/game-run<N>/report.txt`, with how many objects the switches kept and drew again (the map view's
 `LastRebuild`); `godot.log` (and the script's output) has a line a switch with the part spent in End turn and its events, and under it
 what the views' handlers took of it, the eight dearest by view class and what each heard (`HandlerTimes`, ADR-521): a slow switch names
-its handlers. The budgets: start within 7 s, idle and panning frames at a mean of 60 fps, no switch over 500 ms. The report also has the
-renderer's load (`RenderLoad`) on the last idle frame, the dearest frame of the pan and at the end. The idle frame and the pan's are
+its handlers. The budgets: start within 7 s, idle and panning frames at a mean of 60 fps, no switch over 400 ms. The report also has the
+renderer's load (`RenderLoad`) on the last idle frame, the dearest frame of the pan and at the end, the shadow passes' share of the
+draw calls and primitives last (`shadows N / M`), and what drawing the idle frames took on the GPU and on the CPU (`idle render`,
+ADR-529): a GPU time near the frame time says the GPU holds the frame up, and then the counts say which pass. The idle frame and the pan's are
 held to `GameTimings.FrameBudget` (counts, a tenth over what the benchmark map costs today); the end's is not (after eight switches
 the frame draws every person's view of the objects, which Phase 2 of the code health plan removes), but the run fails when more than
 1,500 more nodes are alive after the switches than before, or any more outside the tree. `-Map tools/smoke/quests.ewmap.json` times a map whose two people know the same objects, so the
 switches keep them. `-Settings <file>` starts every run from that settings file (`{"interface":{"atmosphere":false}}` to time the map
-without its mood), `-GameArguments '--pipelines'` passes the game more arguments (the pipelines each frame compiled are printed with
+without its mood, `{"interface":{"graphics":"Low"}}` at the cheapest graphics level, ADR-530), `-GameArguments '--pipelines'` passes the game more arguments (the pipelines each frame compiled are printed with
 the switches). The times are this computer's and vary with its state (a laptop's switches by several times from run to run): compare
 runs made one after another on one machine, and trust the counts and the handlers' shares before the milliseconds.
+
+## Scheduled probes
+`./tools/probes.ps1 -Godot <Godot .NET console exe> [-Smoke] [-SmokeOnly <wildcards>] [-SmokeJobs N] [-SkipAtmosphereOff] [-NoBuild] [-NoRestore] [-TimeMarginPercent 100] [-VideoMarginPercent 5] [-NodeSlack 2] [-DryRun]`
+(ADR-535) builds the solution once, then runs `perf-game.ps1` on the benchmark map, again with the atmosphere off, `perf-editor.ps1`
+and with `-Smoke` the whole smoke suite: one after another, silent, a failing probe not stopping the next; one run at a time (a
+lock in the history folder). `-DryRun` (or `-WhatIf`) prints the commands without running them.
+- **The history**: each run in `.perf/history/<yyyy-MM-dd_HHmm>_<short commit>[-dirty]/` (git-ignored): `run.txt` (machine, user, graphics
+  cards, on mains power at the start and the end, the commit and the tree's changes, Godot processes already running), `build.txt`,
+  a folder a probe (`game`, `noatm`, `editor`, `smoke`) with the report, `godot.log`, the script's `output.txt` and `exit.txt`, and
+  `probes.txt` with the comparison. The apps' saves and caches are deleted; the smoke frames stay in `.shots/`, and only the failed
+  scenarios' logs are copied.
+- **The index**: `.perf/history/index.csv`, a line a run: `date`, `machine`, `commit`, `dirty`, `on_mains`, `map` (the generated map's
+  name, with the generator version), then a status column a probe (`build`, `game`, `noatm`, `editor`, `smoke`: `ok`, `missed` a
+  budget, `failed`, `skipped`, or empty when not run) followed by its numbers: the game's start in seconds, idle and pan fps, the
+  switch's mean and worst ms, and its idle frame's draw calls, primitives, video MB, nodes, orphan nodes and batches with the nodes and
+  batches after the switches (`game_end_*`); the same times and two counts with the atmosphere off (`noatm_*`); the editor's open
+  seconds, idle and paint fps, the paint's worst frame and its idle frame's counts; the smoke scenarios passed and failed; the run's
+  folder. `-ParseOnly <report>` prints the numbers it reads from one report; `-CompareOnly` compares the last two lines again.
+- **A regression** is a count that grew against the previous line of the same machine: draw calls, primitives, batches, orphan nodes
+  and failed smoke scenarios exactly, nodes by more than `-NodeSlack`, video memory by more than `-VideoMarginPercent`. A time worse by
+  more than `-TimeMarginPercent` (100 %: twice as slow) is listed as slower and fails nothing. Counts and times are not compared when the
+  map changed, times not when the power source did. Exit 1 when the build or a probe failed, a probe missed a budget, or a count
+  regressed. A count that is meant to grow (more on the map, on purpose) is a regression once: the next run compares with it.
+- **The timer**: `./tools/schedule-probes.ps1 -Register -At HH:mm -Godot <exe> [-DaysOfWeek Monday,Thursday] [-Smoke] [-ProbeArguments ...] [-TimeLimitHours 4] [-Force]`
+  creates the current user's scheduled task `EternalWars probes`: it runs only while the user is logged on (the probes open real windows
+  on the GPU) and on mains power, never wakes the computer, skips a missed time, runs at normal priority and stops after the time
+  limit. It says what it will create and asks first (`-WhatIf` only says it). `-Status` (the default) shows the task, its last and next
+  run, the index's last line and its comparison; `-Unregister` removes the task and keeps the history. The times are the machine's own:
+  read a column down the index on one machine, never across machines.
 
 ## Town scene budget
 F3 in the game shows the rendering budget overlay (ADR-308) on every screen: the frame's triangles, draw calls (the shadow passes'

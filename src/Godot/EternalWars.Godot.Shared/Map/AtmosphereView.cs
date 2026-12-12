@@ -12,12 +12,14 @@ namespace EternalWars.Godot.Shared.Map;
 /// <list type="bullet">
 ///   <item>The week's light (<see cref="WeekLight"/>): dawn on day 1, full day on days 2–5, a golden afternoon on day 6, dusk on day 7, eased over
 ///   a few seconds when a day starts; the underground keeps a steady light.</item>
-///   <item>Always: a bloom tuned so the pickups' glow, sparkles and spells bloom softly, nothing else.</item>
+///   <item>A bloom tuned so the pickups' glow, sparkles and spells bloom softly, nothing else.</item>
 ///   <item>With the atmosphere on (<see cref="Enabled"/>, a graphics setting): ambient occlusion so objects sit on the ground; a low mist in the
 ///   valleys (a volume of fog thickest at the bottom, thicker at dawn and dusk); a colour grade by the ground the camera looks at
 ///   (<see cref="ColourGrade"/>, a lookup table eased towards the new ground); cloud shadows drifting over the ground and water; the wind in the
 ///   trees, grass and banners; a few birds circling near the camera; fireflies over grass, forest and marsh at dusk.</item>
 /// </list>
+/// The graphics level (<see cref="Graphics"/>, ADR-530) decides how: the occlusion and the bloom only where it draws them, the mist as a volume of
+/// fog or as the environment's height fog (which leaves the low ground mistiest too), the share of the fireflies, and the sun's shadows.
 /// Looks only: it reads the state, the view context and the camera, and changes nothing.
 /// </summary>
 public partial class AtmosphereView : Node3D
@@ -54,6 +56,7 @@ public partial class AtmosphereView : Node3D
     private float _gradeTimer;
     private float _fertile;
     private bool _enabled = true;
+    private GraphicsLevel _level = GraphicsLevel.High;
 
     /// <summary>The environment the strategy camera draws through.</summary>
     public global::Godot.Environment Environment => _environment;
@@ -69,21 +72,35 @@ public partial class AtmosphereView : Node3D
         }
     }
 
+    /// <summary>What the graphics level draws (ADR-530).</summary>
+    public GraphicsLevel Graphics
+    {
+        get => _level;
+        set
+        {
+            _level = value;
+            Apply();
+        }
+    }
+
     /// <summary>The light now (the week's, eased), for the sounds' dusk and the tests of the look.</summary>
     public WeekLight Light => _light;
 
     /// <summary>
     /// Draws the map of <paramref name="context"/> through <paramref name="camera"/> with <paramref name="sun"/>; <paramref name="focus"/> is the
-    /// ground point the camera looks at (asked every frame).
+    /// ground point the camera looks at (asked every frame); <paramref name="enabled"/> is the atmosphere setting, <paramref name="level"/> the
+    /// graphics level.
     /// </summary>
-    public void Bind(MapViewContext context, DirectionalLight3D sun, Camera3D camera, Func<Vector3> focus, bool enabled)
+    public void Bind(MapViewContext context, DirectionalLight3D sun, Camera3D camera, Func<Vector3> focus, bool enabled, GraphicsLevel level)
     {
         _shown = this;
         _context = context;
         _sun = sun;
         _focus = focus;
         _enabled = enabled;
+        _level = level;
         Name = "Atmosphere";
+        ProcessPriority = 1; // after the camera has moved this frame, wherever the view stands in the tree: the grade reads where it looks
         Build();
         camera.Environment = _environment;
         _light = _to = _from = LightNow();
@@ -96,15 +113,16 @@ public partial class AtmosphereView : Node3D
     }
 
     /// <summary>
-    /// The environment of the battle's camera (ADR-488): the same bloom (spells glow) and, with the atmosphere on, ambient occlusion; the battle
-    /// keeps its own plain light otherwise.
+    /// The environment of the battle's camera (ADR-488): the same bloom (spells glow) and, with the atmosphere on, ambient occlusion, each where the
+    /// graphics level draws it (ADR-530); the battle keeps its own plain light otherwise.
     /// </summary>
-    public static global::Godot.Environment BattleEnvironment(bool atmosphere)
+    public static global::Godot.Environment BattleEnvironment(bool atmosphere, GraphicsLevel level)
     {
         var environment = new global::Godot.Environment { BackgroundMode = global::Godot.Environment.BGMode.ClearColor };
         Ambient(environment, new Rgb(0.62f, 0.68f, 0.78f), 1f);
         Bloom(environment);
-        Occlusion(environment, atmosphere);
+        environment.GlowEnabled = level.Bloom;
+        Occlusion(environment, atmosphere && level.Occlusion);
         return environment;
     }
 
@@ -121,6 +139,15 @@ public partial class AtmosphereView : Node3D
         _shown = null;
         RenderingServer.GlobalShaderParameterSet("cloud_shadow", 0f);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, 0.6f);
+    }
+
+    /// <summary>Hidden with the map (a town scene or a battle in its place, ADR-530): nothing of it moves until the map shows again.</summary>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationVisibilityChanged)
+        {
+            SetProcess(IsVisibleInTree());
+        }
     }
 
     public override void _Process(double delta)
@@ -156,10 +183,11 @@ public partial class AtmosphereView : Node3D
 
         var ground = new Vector3(focus.X, MapSpace.GroundY(_context.State.Map, _context.Level, focus.X, focus.Z), focus.Z);
         _fireflies.Position = ground + new Vector3(0, 0.7f, 0);
-        var fireflies = _enabled && _context.Level == 0 ? Math.Clamp((_light.Dusk - 0.5f) * 2f * _fertile * 1.4f, 0f, 1f) : 0f; // evening only
+        var fireflies = _enabled && _context.Level == 0 ? Math.Clamp((_light.Dusk - 0.5f) * 2f * _fertile * 1.4f, 0f, 1f) * _level.Fireflies : 0f; // evening only
         _fireflies.AmountRatio = fireflies;
         _fireflies.Emitting = fireflies > 0.05f;
         _mistMaterial.Density = 0.035f + (0.18f * _light.Mist);
+        _environment.FogHeightDensity = _mistMaterial.Density; // the height fog as thick, where the level draws the mist as that
         if (_birds.Visible)
         {
             foreach (var flock in _flocks)
@@ -180,6 +208,15 @@ public partial class AtmosphereView : Node3D
         _environment.VolumetricFogDetailSpread = 2f;
         _environment.VolumetricFogTemporalReprojectionEnabled = true;
         _environment.VolumetricFogAmbientInject = 0.6f;
+
+        // The mist as height fog, where the graphics level has no volume of fog (ADR-530): no fog over distance, only under the mist's top, the
+        // thicker the lower the ground.
+        _environment.FogMode = global::Godot.Environment.FogModeEnum.Exponential;
+        _environment.FogDensity = 0f;
+        _environment.FogLightColor = new Color(0.9f, 0.92f, 0.96f);
+        _environment.FogSunScatter = 0f;
+        _environment.FogAerialPerspective = 0f;
+        _environment.FogSkyAffect = 0f;
 
         var map = _context.State.Map;
         _mistMaterial = new FogMaterial { Density = 0.05f, Albedo = new Color(0.9f, 0.92f, 0.96f), HeightFalloff = 2.2f, EdgeFade = 0.2f };
@@ -214,9 +251,13 @@ public partial class AtmosphereView : Node3D
         }
 
         var surface = _context.Level == 0;
-        Occlusion(_environment, _enabled);
-        _environment.VolumetricFogEnabled = _enabled;
-        _mist.Visible = _enabled;
+        Occlusion(_environment, _enabled && _level.Occlusion);
+        _environment.GlowEnabled = _level.Bloom;
+        var volume = _enabled && _level.VolumetricMist;
+        _environment.VolumetricFogEnabled = volume;
+        _mist.Visible = volume;
+        _environment.FogEnabled = _enabled && !volume;
+        GraphicsLevels.ApplyToSun(_sun, _level);
         _birds.Visible = _enabled && surface;
         RenderingServer.GlobalShaderParameterSet("cloud_shadow", _enabled && surface ? CloudShadow : 0f);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, _enabled ? 1f : 0f);
@@ -251,6 +292,7 @@ public partial class AtmosphereView : Node3D
     {
         var map = _context.State.Map;
         _mist.Position = new Vector3((map.Width - 1) / 2f, (-_context.Level * MapSpace.LevelSpacing) + 0.3f, (map.Height - 1) / 2f) * MapSpace.TileSize;
+        _environment.FogHeight = _mist.Position.Y + (_mist.Size.Y / 2f); // the height fog's top is the volume's
     }
 
     /// <summary>The sun and the sky's light of <paramref name="light"/>.</summary>

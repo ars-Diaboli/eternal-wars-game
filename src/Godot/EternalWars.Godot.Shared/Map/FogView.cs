@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -15,8 +16,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// <remarks>
 /// The mask fades instead of switching: a tile the viewer's hero reveals starts opening when the hero's step starts to play (the core reveals it at
 /// once, the views show the walk later), so the fog rolls back as the hero walks. A large reveal (a captured town, a Crypt, a spell) opens as a
-/// wave from its middle. A new viewer or level snaps the mask without fading. The fades of a level not shown go on, but its mask is uploaded
-/// only when it shows again. Rules keep their cell-by-cell visibility; this is drawing only.
+/// wave from its middle. A new viewer or level snaps the mask without fading; a level not shown snaps when it shows again (ADR-531). The fades
+/// of a level not shown go on, but its mask is uploaded only when it shows again. Rules keep their cell-by-cell visibility; this is drawing only.
 /// </remarks>
 public partial class FogView : Node3D
 {
@@ -40,6 +41,17 @@ public partial class FogView : Node3D
     private ShaderMaterial _material = null!;
     private MeshInstance3D _screen = null!;
 
+    // What the blurred mask can be near each tile (ADR-530), uploaded with the mask: the shader skips its blur and its sky where it is known.
+    private FogReach _reach = null!;
+    private Image _reachImage = null!;
+    private ImageTexture _reachTexture = null!;
+
+    // The texels written since the last upload (inclusive; none when the right is left of the left): their reach is worked out again.
+    private int _dirtyLeft = int.MaxValue;
+    private int _dirtyTop = int.MaxValue;
+    private int _dirtyRight = -1;
+    private int _dirtyBottom = -1;
+
     // Per texel of the mask (map size plus a hidden border of one): shown and wanted amounts, and when a fade may start.
     private byte[] _bytes = [];
     private float[] _hidden = [];
@@ -52,6 +64,9 @@ public partial class FogView : Node3D
 
     /// <summary>Whether the mask changed while the level was hidden and is not uploaded yet.</summary>
     private bool _stale;
+
+    /// <summary>Whether the viewer changed while the level was hidden: its mask is worked out whole once it shows.</summary>
+    private bool _snapPending;
 
     public void Bind(MapViewContext context, int level)
     {
@@ -72,9 +87,13 @@ public partial class FogView : Node3D
         WriteAll();
         _image = Image.CreateFromData(_width, _height, false, Image.Format.Rg8, _bytes);
         _texture = ImageTexture.CreateFromImage(_image);
+        _reach = new FogReach(_width, _height); // every tile mixed until the first upload works it out
+        _reachImage = Image.CreateFromData(_width, _height, false, Image.Format.R8, _reach.Bytes);
+        _reachTexture = ImageTexture.CreateFromImage(_reachImage);
 
         _material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) };
         _material.SetShaderParameter("fog_mask", _texture);
+        _material.SetShaderParameter("fog_reach", _reachTexture);
         _material.SetShaderParameter("mask_size", new Vector2(_width, _height));
         _material.SetShaderParameter("ground_y", MapSpace.ToWorld(new MapPosition(0, 0, level)).Y);
         SetTop();
@@ -133,6 +152,11 @@ public partial class FogView : Node3D
 
     public override void _Process(double delta)
     {
+        if (_snapPending && IsVisibleInTree())
+        {
+            SnapNow();
+        }
+
         if (_fading.Count == 0)
         {
             if (_stale && IsVisibleInTree())
@@ -176,7 +200,11 @@ public partial class FogView : Node3D
     /// <summary>Shown again (its level): a mask that changed while hidden is uploaded before the frame is drawn.</summary>
     public override void _Notification(int what)
     {
-        if (what == NotificationVisibilityChanged && _stale && IsVisibleInTree())
+        if (what == NotificationVisibilityChanged && _snapPending && IsVisibleInTree())
+        {
+            SnapNow();
+        }
+        else if (what == NotificationVisibilityChanged && _stale && IsVisibleInTree())
         {
             Upload();
         }
@@ -202,29 +230,69 @@ public partial class FogView : Node3D
     private void Snap()
     {
         _fading.Clear();
-        foreach (var position in _context.State.Map.Positions(_level))
-        {
-            var index = IndexOf(position);
-            SetTargets(position, index);
-            _hidden[index] = _hiddenTarget[index];
-            _unseen[index] = _unseenTarget[index];
-            Write(index);
-        }
-
         if (IsInsideTree() && !IsVisibleInTree())
         {
-            _stale = true;
+            _snapPending = true; // another level's fog: worked out once it shows (ADR-531)
+            return;
+        }
+
+        SnapNow();
+    }
+
+    /// <summary>
+    /// <see cref="Snap"/> worked out: with a viewer every tile hidden first, then the tiles it has explored read one by one (a few hundred on
+    /// the first days, not the level's tens of thousands); without one every tile read.
+    /// </summary>
+    private void SnapNow()
+    {
+        _snapPending = false;
+        var map = _context.State.Map;
+        if (_context.Viewer is { } viewer)
+        {
+            for (var y = 0; y < map.Height; y++)
+            {
+                var index = IndexOf(new MapPosition(0, y, _level));
+                for (var x = 0; x < map.Width; x++, index++)
+                {
+                    (_hidden[index], _hiddenTarget[index], _unseen[index], _unseenTarget[index]) = (1f, 1f, 0f, 0f);
+                    (_bytes[index * 2], _bytes[(index * 2) + 1]) = (255, 0);
+                }
+            }
+
+            (_dirtyLeft, _dirtyTop, _dirtyRight, _dirtyBottom) = (0, 0, _width - 1, _height - 1);
+
+            foreach (var position in _context.State.Fog.ExploredOf(viewer))
+            {
+                if (position.Level == _level)
+                {
+                    SnapTile(position);
+                }
+            }
         }
         else
         {
-            Upload();
+            foreach (var position in map.Positions(_level))
+            {
+                SnapTile(position);
+            }
         }
+
+        Upload();
+    }
+
+    private void SnapTile(MapPosition position)
+    {
+        var index = IndexOf(position);
+        SetTargets(position, index);
+        _hidden[index] = _hiddenTarget[index];
+        _unseen[index] = _unseenTarget[index];
+        Write(index);
     }
 
     private void Reveal(IReadOnlyList<MapPosition> positions)
     {
         var onLevel = positions.Where(p => p.Level == _level).ToList();
-        if (onLevel.Count == 0)
+        if (onLevel.Count == 0 || _snapPending) // a pending snap reads every tile anyway
         {
             return;
         }
@@ -242,6 +310,11 @@ public partial class FogView : Node3D
 
     private void FadeSight(IEnumerable<MapPosition> positions)
     {
+        if (_snapPending)
+        {
+            return; // a pending snap reads every tile anyway
+        }
+
         var start = Math.Max(_context.Now, _context.LastStepStart);
         foreach (var position in positions.Where(p => p.Level == _level))
         {
@@ -273,6 +346,9 @@ public partial class FogView : Node3D
     {
         _bytes[index * 2] = (byte)Math.Round(_hidden[index] * 255);
         _bytes[(index * 2) + 1] = (byte)Math.Round(_unseen[index] * 255);
+        var (y, x) = Math.DivRem(index, _width);
+        (_dirtyLeft, _dirtyRight) = (Math.Min(_dirtyLeft, x), Math.Max(_dirtyRight, x));
+        (_dirtyTop, _dirtyBottom) = (Math.Min(_dirtyTop, y), Math.Max(_dirtyBottom, y));
     }
 
     private void WriteAll()
@@ -288,5 +364,12 @@ public partial class FogView : Node3D
         _stale = false;
         _image.SetData(_width, _height, false, Image.Format.Rg8, _bytes);
         _texture.Update(_image);
+        if (_dirtyRight >= _dirtyLeft)
+        {
+            _reach.Update(_bytes, _dirtyLeft, _dirtyTop, _dirtyRight, _dirtyBottom);
+            (_dirtyLeft, _dirtyTop, _dirtyRight, _dirtyBottom) = (int.MaxValue, int.MaxValue, -1, -1);
+            _reachImage.SetData(_width, _height, false, Image.Format.R8, _reach.Bytes);
+            _reachTexture.Update(_reachImage);
+        }
     }
 }

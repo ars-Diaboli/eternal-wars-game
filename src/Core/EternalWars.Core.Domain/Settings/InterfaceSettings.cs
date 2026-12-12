@@ -16,7 +16,9 @@ namespace EternalWars.Core.Domain.Settings;
 /// pebbles, flowers, reeds and bones over the map's open ground (ADR-425; on by default), a graphics setting. <see cref="Hints"/> shows the
 /// map events' hints, the prologue's lessons (ADR-474; on by default); off, the game answers them unseen. <see cref="Atmosphere"/> draws the
 /// adventure map's atmosphere (ADR-488, ADR-489; on by default), a graphics setting: ambient occlusion, the valley mist, cloud shadows, the
-/// colour grade, the wind in the trees, the birds and the fireflies; off, the map is drawn plainly in the day's light. <see cref="Language"/> is the
+/// colour grade, the wind in the trees, the birds and the fireflies; off, the map is drawn plainly in the day's light. <see cref="Graphics"/> is how
+/// much the 3D scenes may cost the graphics card (ADR-530; <see cref="GraphicsQuality.High"/>, the whole look, by default): the lower levels
+/// draw the same scenes more cheaply for weaker machines (<c>GraphicsLevel</c>). <see cref="Language"/> is the
 /// screens' language, a text table's tag (ADR-496; English by default). Kept per computer in the settings file, like <see cref="SpeedSettings"/>; it changes no rule.
 /// </summary>
 public sealed record InterfaceSettings(
@@ -36,7 +38,8 @@ public sealed record InterfaceSettings(
     bool GroundClutter = true,
     bool Hints = true,
     bool Atmosphere = true,
-    string Language = "en")
+    string Language = "en",
+    GraphicsQuality Graphics = GraphicsQuality.High)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;
@@ -65,7 +68,8 @@ public sealed record InterfaceSettings(
 
     /// <summary>
     /// The same settings with the UI scale inside its range, as the map editor's preferences are, then on the nearest scale offered (the
-    /// smaller of two as near); the panel opacity on the nearest one offered (the smaller of two as near).
+    /// smaller of two as near); the panel opacity on the nearest one offered (the smaller of two as near); a graphics level the game does not
+    /// know, the whole look.
     /// </summary>
     public InterfaceSettings Normalized()
     {
@@ -75,6 +79,7 @@ public sealed record InterfaceSettings(
             UiScalePercent = UiScales.MinBy(s => Math.Abs(s - scale)),
             PanelOpacityPercent = PanelOpacities.MinBy(o => Math.Abs(o - PanelOpacityPercent)),
             Language = string.IsNullOrWhiteSpace(Language) ? "en" : Language.Trim(),
+            Graphics = Enum.IsDefined(Graphics) ? Graphics : GraphicsQuality.High,
         };
     }
 
@@ -101,6 +106,19 @@ public enum IconStyle
 
     /// <summary>Painted in colour.</summary>
     Coloured,
+}
+
+/// <summary>How much the 3D scenes may cost the graphics card (ADR-530), in the order the settings list them; what each level draws is its <c>GraphicsLevel</c>.</summary>
+public enum GraphicsQuality
+{
+    /// <summary>The whole look.</summary>
+    High,
+
+    /// <summary>The same look a little plainer, for a modest graphics card.</summary>
+    Medium,
+
+    /// <summary>As cheap as the map stays readable, for integrated graphics.</summary>
+    Low,
 }
 
 /// <summary>How the game's window shows (ADR-186).</summary>

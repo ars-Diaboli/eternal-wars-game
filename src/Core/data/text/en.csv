@@ -64,6 +64,11 @@ settings.grid,Show the tile grid on the map
 settings.clutter,"Ground clutter (grass, pebbles, flowers on the map)"
 settings.atmosphere,"Atmosphere (mist, cloud shadows, wind, birds, fireflies, the day's light)"
 settings.atmosphere.tip,"Ambient occlusion, the valley mist, cloud shadows, the colour grade, the wind in the trees, birds and fireflies; off draws the map plainly"
+settings.graphics,Graphics
+settings.graphics.high,High
+settings.graphics.medium,Medium
+settings.graphics.low,Low
+settings.graphics.tip,"What the 3D scenes cost the graphics card: High draws the whole look; Medium and Low draw the same scenes more plainly, for weaker machines"
 settings.window,Window mode
 settings.window.windowed,Windowed
 settings.window.fullscreen,Fullscreen

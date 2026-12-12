@@ -9,6 +9,15 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The fourth code review's Phase 2, the frame (ADR-529 … ADR-536, 2026-12-12;
+  [plan](../docs/papers/code-health-plan-2026-12-11.md), "Phase 2: what the measurements showed"): each part measured first, and
+  the plan's suspects were mostly wrong (the frame was the terrain's shader and its shadow pass, not the objects; the editor's
+  stroke redid the whole level twice a frame). On the 256² map the game runs at 109–113 fps with the default settings and starts
+  in 5.4–7.1 s, a hot-seat switch takes 222–279 ms at worst (`GameTimings.SwitchBudgetMs` 400), the editor paints at 32–42 fps.
+  New: `PieceMeshes` and `LastingEffects` (map objects), the ground's shadow casters, `FogReach`, `GraphicsLevel` with the menu's
+  Graphics setting, `AutosaveSnapshot`, `DigestWriter`, the incremental `ShownRelief`, `PictureWarmup`, `tools/probes.ps1`.
+  Open: about one run in five holds frames at 19–24 ms for a reason not found; the editor at 60 fps and the scenery models'
+  weight (CONT-8), the start's margin, the probes' timer (the owner's to register).
 - The fourth code review's Phase 1, bugs and security (ADR-522 … ADR-528, 2026-12-12;
   [plan](../docs/papers/code-health-plan-2026-12-11.md), "Phase 1: what the tests showed"): an object id is given once
   (`GameState.HighestObjectId`, map format v49); digest version 4 writes a pending decision whole (older records check by their own

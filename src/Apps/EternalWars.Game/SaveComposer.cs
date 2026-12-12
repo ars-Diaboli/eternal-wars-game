@@ -31,11 +31,11 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     private GameSession? _rankedSession;
 
     /// <summary>
-    /// The start of a turn goes into the two autosave slots, this turn's and the previous turn's, when <see cref="AutosaveSchedule"/> says. The
-    /// game is read here, on the game's thread; the file is written on a task (P27), and a write that failed is said once a frame
-    /// (<see cref="ReportAutosaveFailures"/>).
+    /// The start of a turn goes into the two autosave slots, this turn's and the previous turn's, when <see cref="AutosaveSchedule"/> says. Only
+    /// the snapshot is taken here, on the game's thread; it is serialized and written on a task (ADR-532), and a write that failed is said once a
+    /// frame (<see cref="ReportAutosaveFailures"/>).
     /// </summary>
-    public void Autosave() => parts.Autosaves.Write(parts.SaveFolder, GameSaves.AutosaveSnapshot(parts.InitialMap, parts.Session, parts.Generated, parts.Campaign?.Record));
+    public void Autosave() => parts.Autosaves.Write(parts.SaveFolder, AutosaveSnapshot.Take(parts.InitialMap, parts.Session, parts.Generated, parts.Campaign?.Record));
 
     /// <summary>Once a frame: an autosave whose file could not be written is said on the status line, as when it was written in the frame.</summary>
     public void ReportAutosaveFailures()

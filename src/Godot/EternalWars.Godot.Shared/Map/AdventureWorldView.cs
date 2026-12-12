@@ -9,16 +9,36 @@ namespace EternalWars.Godot.Shared.Map;
 /// The whole adventure map as seen through a <see cref="MapViewContext"/>: terrain + roads, ground clutter, objects and fog per
 /// level (only the context's level is shown, with the other level's terrain faintly through its ground while the context ghosts it),
 /// hero markers, and the path preview. Used by the game and the
-/// editor; heroes appearing or leaving (editor placement, undo, defeat) get or lose their view automatically.
+/// editor; heroes appearing or leaving (editor placement, undo, defeat) get or lose their view automatically. With
+/// <see cref="MapViewContext.BuildsHiddenLevelsLater"/> (the editor) only the shown level is drawn before the first frame; the others are built
+/// in the frames after it, a few milliseconds' work a frame, and at once when one is shown or ghosted first (ADR-533).
 /// </summary>
 public partial class AdventureWorldView : Node3D
 {
     private readonly Dictionary<HeroId, HeroView> _heroes = [];
+    /// <summary>The work a frame on the levels built later, in microseconds: a step may run past it.</summary>
+    private const ulong LaterBudget = 6000;
+
+    /// <summary>The chunks of ground a step builds, and the objects a step draws, on a level built later.</summary>
+    private const int ChunksAStep = 6;
+
+    private const int ObjectsAStep = 400;
+
     private readonly List<Node3D> _levels = [];
-    private readonly List<AdventureMapView> _grounds = [];
-    private readonly List<GroundClutterView> _clutter = [];
-    private readonly List<MapObjectsView> _objects = [];
+    private AdventureMapView?[] _grounds = [];
+    private GroundClutterView?[] _clutter = [];
+    private MapObjectsView?[] _objects = [];
     private MapViewContext _context = null!;
+    private SceneryModels _scenery = null!;
+
+    /// <summary>Whether each level's views are all made and bound.</summary>
+    private bool[] _built = [];
+
+    /// <summary>The steps building the levels left for later; null once they are built (or none was).</summary>
+    private IEnumerator<int>? _later;
+
+    /// <summary>The frame of <see cref="Bind"/>: the levels left for later are built from the frame after the first one drawn.</summary>
+    private ulong _boundFrame;
 
     public PathPreview PathPreview { get; } = new() { Name = "Path" };
 
@@ -26,31 +46,30 @@ public partial class AdventureWorldView : Node3D
     {
         _context = context;
         var state = context.State;
-        for (var level = 0; level < state.Map.Levels; level++)
+        var levels = state.Map.Levels;
+        (_grounds, _clutter, _objects) = (new AdventureMapView?[levels], new GroundClutterView?[levels], new MapObjectsView?[levels]);
+        _built = new bool[levels];
+        _scenery = new SceneryModels(); // the models one level loads, the other draws too
+        _scenery.Prefetch(state.Map, MapObjectsView.Drawn(context)); // read while the ground is made
+        PathStrips.Prefetch(state.Map);
+        var shown = Math.Clamp(context.Level, 0, levels - 1);
+        for (var level = 0; level < levels; level++)
         {
-            var root = new Node3D { Name = $"Level{level}" };
+            var root = new Node3D { Name = $"Level{level}", Visible = level == shown || !context.BuildsHiddenLevelsLater }; // none half built on screen
             AddChild(root);
             _levels.Add(root);
-
-            var map = new AdventureMapView { Name = "Terrain" };
-            root.AddChild(map);
-            map.Bind(context, level);
-            _grounds.Add(map);
-
-            var clutter = new GroundClutterView { Name = "Clutter" };
-            root.AddChild(clutter);
-            clutter.Bind(context, level);
-            _clutter.Add(clutter);
-
-            var objects = new MapObjectsView { Name = "Objects" };
-            root.AddChild(objects);
-            objects.Bind(context, level);
-            _objects.Add(objects);
-
-            var fog = new FogView { Name = "Fog" };
-            root.AddChild(fog);
-            fog.Bind(context, level);
         }
+
+        var now = Enumerable.Range(0, levels).Where(level => !context.BuildsHiddenLevelsLater || level == shown);
+        foreach (var level in now)
+        {
+            Build(level, later: false);
+        }
+
+        _later = context.BuildsHiddenLevelsLater && levels > 1
+            ? Enumerable.Range(0, levels).Where(level => level != shown).SelectMany(level => BuildSteps(level)).GetEnumerator()
+            : null;
+        _boundFrame = Engine.GetProcessFrames();
 
         var grail = new GrailView { Name = "Grail" }; // the holes (and in the editor the buried Grail) on the shown level
         AddChild(grail);
@@ -86,26 +105,106 @@ public partial class AdventureWorldView : Node3D
         ShowLevel();
     }
 
-    /// <summary>The context's clock runs on the frame time, like the hero views' tweens.</summary>
-    public override void _Process(double delta) => _context?.Advance(delta);
+    /// <summary>The context's clock runs on the frame time, like the hero views' tweens; the levels left for later are built on.</summary>
+    public override void _Process(double delta)
+    {
+        _context?.Advance(delta);
+        if (_later is not null && Engine.GetProcessFrames() > _boundFrame + 1)
+        {
+            var until = Time.GetTicksUsec() + LaterBudget;
+            do
+            {
+                if (!_later.MoveNext())
+                {
+                    FinishLater();
+                    return;
+                }
+            }
+            while (Time.GetTicksUsec() < until);
+        }
+    }
+
+    /// <summary>Whether a level is still being built after the first frame (<see cref="MapViewContext.BuildsHiddenLevelsLater"/>).</summary>
+    public bool BuildingLater => _later is not null;
+
+    /// <summary>Every level drawn whole, the views of each in turn.</summary>
+    private void Build(int level, bool later)
+    {
+        foreach (var _ in BuildSteps(level, later))
+        {
+        }
+    }
+
+    /// <summary>
+    /// A level's views, made and bound one after another (each follows the events once bound, and draws the map as it is then); built later,
+    /// the ground's chunks and the objects come a few at a time.
+    /// </summary>
+    private IEnumerable<int> BuildSteps(int level, bool later = true)
+    {
+        var root = _levels[level];
+        var map = new AdventureMapView { Name = "Terrain" };
+        root.AddChild(map);
+        map.Bind(_context, level, chunksLater: later);
+        _grounds[level] = map;
+        yield return level;
+        while (later && map.BuildChunks(ChunksAStep))
+        {
+            yield return level;
+        }
+
+        var clutter = new GroundClutterView { Name = "Clutter" };
+        root.AddChild(clutter);
+        clutter.Bind(_context, level);
+        _clutter[level] = clutter;
+        yield return level;
+
+        var objects = new MapObjectsView { Name = "Objects" };
+        root.AddChild(objects);
+        _objects[level] = objects;
+        foreach (var step in objects.BindInSteps(_context, level, _scenery, later ? ObjectsAStep : null))
+        {
+            yield return step;
+        }
+
+        var fog = new FogView { Name = "Fog" };
+        root.AddChild(fog);
+        fog.Bind(_context, level);
+        _built[level] = true;
+        yield return level;
+    }
+
+    /// <summary>The levels left for later built to the end now (one is shown or ghosted before they are).</summary>
+    private void FinishLater()
+    {
+        if (_later is { } later)
+        {
+            _later = null; // first: ShowLevel below must not come back here
+            while (later.MoveNext())
+            {
+            }
+
+            later.Dispose();
+            ShowLevel();
+        }
+    }
 
     public HeroView? HeroViewOf(HeroId hero) => _heroes.GetValueOrDefault(hero);
 
     /// <summary>How many pieces of ground clutter are drawn on every level (for the editor's timing).</summary>
-    public int ClutterPieces => _clutter.Sum(c => c.PieceCount);
+    public int ClutterPieces => _clutter.OfType<GroundClutterView>().Sum(c => c.PieceCount);
 
     /// <summary>How long building the ground clutter has taken on every level in all, in milliseconds (for the editor's timing).</summary>
-    public double ClutterBuildMs => _clutter.Sum(c => c.BuildMs);
+    public double ClutterBuildMs => _clutter.OfType<GroundClutterView>().Sum(c => c.BuildMs);
 
     /// <summary>
     /// How many objects the levels' object views drew again and kept as they were at their last change of viewer, summed (for the game's timing,
     /// ADR-472).
     /// </summary>
     public (int Redrawn, int Kept) LastObjectRebuild =>
-        (_objects.Sum(o => o.LastRebuild.Redrawn), _objects.Sum(o => o.LastRebuild.Kept));
+        (_objects.OfType<MapObjectsView>().Sum(o => o.LastRebuild.Redrawn), _objects.OfType<MapObjectsView>().Sum(o => o.LastRebuild.Kept));
 
     /// <summary>How many batches the levels' object views draw with, summed (for the timing reports, ADR-521).</summary>
-    public int ObjectBatches => _objects.Sum(o => o.BatchCount);
+    public int ObjectBatches => _objects.OfType<MapObjectsView>().Sum(o => o.BatchCount);
 
     /// <summary>Highlights one hero (or none).</summary>
     public void Select(HeroId? hero)
@@ -139,10 +238,17 @@ public partial class AdventureWorldView : Node3D
 
     private void ShowLevel()
     {
+        if (_later is not null && (!_built.ElementAtOrDefault(_context.Level)
+            || (_context.GhostLevel is { } other && _grounds.ElementAtOrDefault(other) is null)))
+        {
+            FinishLater(); // shows the levels again when done
+            return;
+        }
+
         for (var level = 0; level < _levels.Count; level++)
         {
             _levels[level].Visible = level == _context.Level;
-            _grounds[level].Ghost(level == _context.Level && _context.GhostLevel is { } ghost ? _grounds[ghost].TerrainTexture : null);
+            _grounds[level]?.Ghost(level == _context.Level && _context.GhostLevel is { } ghost ? _grounds[ghost]!.TerrainTexture : null);
         }
     }
 }

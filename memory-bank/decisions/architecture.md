@@ -65,6 +65,10 @@
 | [524](#adr-524-a-views-failure-no-longer-stops-the-rules-execute-logs-and-settles-then-throws-it-adr-036-adr-446-2026-12-12) | A view's failure no longer stops the rules: `Execute` logs and settles, then throws it (ADR-036, ADR-446, 2026-12-12) | implemented; amends ADR-446 |
 | [526](#adr-526-files-a-player-did-not-write-a-path-from-a-file-is-followed-only-inside-its-folder-every-format-read-strictly-a-damaged-file-left-out-of-its-list-adr-006-adr-174-2026-12-12) | Files a player did not write: a path from a file is followed only inside its folder, every format read strictly, a damaged file left out of its list (ADR-006, ADR-174, 2026-12-12) | implemented |
 | [528](#adr-528-phase-1-of-the-fourth-code-review-the-bugs-and-security-findings-fixed-what-was-not-a-fault-what-stays-open-adr-521-2026-12-12) | Phase 1 of the fourth code review: the bugs and security findings fixed, what was not a fault, what stays open (ADR-521, 2026-12-12) | implemented |
+| [531](#adr-531-the-hot-seat-switch-reads-nothing-it-could-have-read-before-and-its-budget-is-400-ms-adr-521-2026-12-12) | The hot-seat switch reads nothing it could have read before, and its budget is 400 ms (ADR-521, 2026-12-12) | implemented |
+| [532](#adr-532-the-autosave-is-a-snapshot-taken-on-the-games-thread-serialized-and-written-on-a-task-adr-058-adr-521-2026-12-12) | The autosave is a snapshot taken on the game's thread, serialized and written on a task (ADR-058, ADR-521, 2026-12-12) | implemented |
+| [535](#adr-535-scheduled-probes-the-timing-scripts-run-on-a-timer-each-run-kept-and-compared-with-the-last-adr-521-2026-12-12) | Scheduled probes: the timing scripts run on a timer, each run kept and compared with the last (ADR-521, 2026-12-12) | implemented |
+| [536](#adr-536-the-state-digest-is-written-straight-into-its-hash-adr-213-adr-532-2026-12-12) | The state digest is written straight into its hash (ADR-213, ADR-532, 2026-12-12) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1323,3 +1327,111 @@ the smaller choices. No golden game, generated map or work-count pin changed.
   (three cases of `FogInvarianceTests` are skipped for it); the map view's captions and monster figures read the live object when the
   view is rebuilt; hero ids are reused in the editor as object ids were; S7 (the release script's downloads); the low network items
   (ADR-525).
+
+### ADR-531: The hot-seat switch reads nothing it could have read before, and its budget is 400 ms (ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+No handler above 50 ms and a start under 5.5 s are not reached.
+
+- **Why**: on the 256² benchmark map the worst switch of a run still took 427–503 ms after the autosave left End turn (ADR-532).
+  The handlers' table showed first-use reads, not drawing: scenery model files read one after another the first time a viewer sees
+  them (`MapObjectsView`, about 200 ms; the plan's "keep what both viewers know" does not apply, the eight players of a first
+  day know no object in common); creature icons, portraits and crests scaled on first use and the hero card's 21 badges made
+  again (`SessionComposer` on `TurnStarted` 90–105 ms, the hero list 15–30, the turn banner 8); the underground's music made on
+  the main thread (95–108 ms); the hidden level's fog mask worked out whole (17 ms).
+- **Decision**: `PictureWarmup` reads and keeps the HUD's pictures of every person at this screen from the frame after the first,
+  4 ms a frame, then frees itself. The hero card's badges are made once and refilled. `SoundLibrary` reads or makes music and
+  ambience off the main thread; a mood starts when its music is ready, and a two-level game prepares the other level's mood when
+  it begins. A fog mask of a level that is not shown is worked out when the level shows, before it is drawn, and a snap with a
+  viewer reads only the tiles that viewer has explored. The model files a viewer change or a reveal draws for the first time are
+  asked of the loader's threads together. `GameTimings.SwitchBudgetMs` is 400.
+- **Not taken**: reading the next person's models ahead (video memory over its budget, 60–66 fps after a switch, hitches of
+  about 190 ms); models arriving after the switch (they would pop in); the game's hidden level built after the first frame (the
+  start would be 5.4 s, but a frame of 392–414 ms follows: the ground's water, apron and strips are built in one step); the town,
+  hero and exchange screens built when first opened (151–333 ms, over the 100 ms a first open may take); a hand-over screen in a
+  plain hot-seat game.
+- **Measured** (quiet machine, default settings): the worst switch 427–503 → 222–279 ms, the mean 229–253 → 105–132 ms; the
+  start 7.0–7.2 → 6.1–6.6 s; by handler, the worst of a run: the audio 95–108 → 0–3 ms, `SessionComposer` on `TurnStarted`
+  90–105 → 0–3, the hero list 18–30 → 5–7, the fog 17–18 → 2–3, the turn banner 8–9 → 0; `MapObjectsView` 194–210 → 134–201
+  (the first read of large models, textures of about 4.7 MB each). Counts unchanged; video memory 7–16 MB more (the pictures
+  kept), 699–708 MB against 712. Sixteen scenarios compared frame by frame: nothing differs but panel edges over the moving sky.
+- **Open**: the first read of large scenery models in a switch (cheaper textures, or a decision on pop-in); the start under
+  5.5 s needs the ground built in pieces; scaling an icon costs 4–8 ms (about 600 ms of the start, likely a read back from video
+  memory in `UiIcons.LoadScaled`).
+- **Docs**: [architecture.md](../../docs/technical/architecture.md), [development.md](../../docs/technical/development.md)
+  (Game timing).
+
+### ADR-532: The autosave is a snapshot taken on the game's thread, serialized and written on a task (ADR-058, ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+
+- **Why**: Phase 0 measured `SessionComposer`'s `CommandExecuted` handler at 14–16 % of a hot-seat switch. The file write was
+  already on a task, but the whole record, the 256² start map included, was still serialized to bytes inside End turn: 8–75 ms with
+  spikes to 210 ms and about 8 MB of large objects a turn, on top of the digest's 8–50 ms.
+- **Decision**: the game's thread takes only an `AutosaveSnapshot`: the record with its commands copied, the digest and the label,
+  nothing of which changes afterwards. `AutosaveWriter` (Core.Data) serializes it straight into the slot's temporary file and
+  writes it with `AtomicFile`, the slots turned as before, one write at a time in the order taken.
+- **A worker that falls behind**: of the snapshots waiting for one folder the newest two are kept; they are what the two slots
+  would hold had every one been written.
+- **Nothing lost**: a failed write is queued and reported on the status line once a frame, and the writes after it still run.
+  `WaitForWrites` waits for every write handed, and writes them itself when the worker has not begun: before the save folder is
+  read, listed or deleted from, before a load, at the start of every game (`BeginGame`) and at quit. The worker's start and the
+  write are injected, so the tests run the worker by hand and none sleeps.
+- **Stays on the game's thread**: manual saves, the end screen's replay, the ranking's record and a LAN client's save; the player
+  waits for them.
+- **Not taken**: autosaves without a digest (they would lose the content-changed check on load, ADR-058); copying the game state
+  to digest it on the worker (the copy costs more than the digest); one waiting snapshot a folder (the previous slot would skip a
+  turn); asynchronous manual saves.
+- **Measured** (ffa-8 256², recorded AI games of 14 and 56 days, the Debug core): the main thread's part of an autosave from
+  18–92 ms to 8–52 ms, what is left being the digest (85–90 % of it building its text); the worker 26–550 ms, mostly the file's
+  flush. The files are byte for byte what they were.
+- **Follow-up**: hash the digest's lines straight into an incremental SHA-256 (the same bytes, so every digest stays, the golden
+  games proving it) to cut the rest.
+- **Docs**: [architecture.md](../../docs/technical/architecture.md), Saves.
+
+### ADR-535: Scheduled probes: the timing scripts run on a timer, each run kept and compared with the last (ADR-521, 2026-12-12)
+**Status**: implemented (2026-12-12); the timer itself is registered by the owner. Guardrail G11 of the
+[fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+
+- **Why**: the game's frame rate fell by two thirds in a week and the editor's paint rate from 72–81 fps to 1.5, and nobody saw
+  it, because `perf-game.ps1` and `perf-editor.ps1` run only when someone starts them and nobody had since 3 December. The budgets
+  (ADR-521) fail only a run that is made.
+- **Decision**: `tools/probes.ps1` builds once, then runs the game's timing with the default settings and with the atmosphere
+  off, the editor's timing and, with `-Smoke`, the smoke suite: one after another, silent, each in its own process so one failure
+  does not stop the rest, under a lock file. A run is kept under `.perf/history/<date>_<commit>[-dirty]/` (outside git) with the
+  machine, the power source, the commit and the tree's state, and adds one line to `.perf/history/index.csv`.
+- **What a regression is**: each line is compared with the previous line from the same machine. A count that grew fails the run:
+  draw calls, primitives, batches, nodes outside the tree and failed scenarios exactly, node counts within 2, video memory within
+  5 % (both move that much between two runs of one build). A time or frame rate worse by more than a wide margin (100 % by
+  default) is listed and fails nothing, because a laptop's times vary several-fold. Nothing is compared across a change of the
+  benchmark map, and times are not compared across a change of power source.
+- **The timer**: `tools/schedule-probes.ps1 -Register` creates a Windows task for the current user, only after the owner confirms
+  it: while logged on, on mains, at normal priority (Task Scheduler's default is below normal and would slow what it times), never
+  waking the computer, a missed time skipped. `-Status` shows the task and the last comparison; `-Unregister` removes the task and
+  keeps the history.
+- **Not taken**: a self-hosted CI runner (it needs a logged-on session with a graphics card and a machine kept for it); failing on
+  times; comparing with a fixed baseline instead of the previous run (the budgets do that already, and the previous run shows the
+  day a count moved); keeping the smoke suite's frames (about 6 GB a run); catching up a missed run or waking the computer (it
+  would time a machine in use or on battery); running the probes side by side (they would time each other).
+- **Docs**: [development.md](../../docs/technical/development.md), Scheduled probes.
+
+### ADR-536: The state digest is written straight into its hash (ADR-213, ADR-532, 2026-12-12)
+**Status**: implemented (2026-12-12). Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+
+- **Why**: the digest (ADR-213, ADR-523) is what an autosave still costs on the game's thread (ADR-532), and every replay check,
+  record and template batch computes it too. On a 256² ffa-8 game at day 57 (15,901 objects) it first built a text of 0.86 million
+  characters: one `FormattableString` a line, a state string, a position string and boxed numbers for each object, and a LINQ sort.
+  That was 10.4 MB allocated and 15–47 ms a digest in Release on a busy machine, inside a hot-seat switch whose budget is 500 ms.
+- **Decision**: one writer (`DigestWriter`) writes the canonical text into a pooled buffer and hands it on in chunks: to an
+  incremental SHA-256 through a UTF-8 encoder (`Compute`), or to a string builder (`Describe`). Both come from one `Write`, so the
+  digest is always the hash of `Describe`'s text. Each line's holes are formatted as `FormattableString.Invariant` formatted them;
+  strings, nested interpolations included, go in unchanged; whole numbers and map positions are written without allocating. The
+  objects are ordered by sorting a pooled array of id and list place together, the order the stable sort gave. Every version's text
+  stays byte for byte as it was, and the method, split by section, needs no complexity suppression.
+- **Not taken**: changing the text or adding a digest version (older records must keep checking); hashing a cheaper binary form (a
+  new version, and a text could no longer show the first line that differs); each object kind writing its `DigestState` into the
+  writer (about 45 overrides in the object files; the next step, 0.86 MB and about 1.5 ms of what is left); skipping the sort when
+  the list is in id order (a played game's list is not, quite).
+- **Measured** (that game, 9 runs after 2 warm-ups, four rounds): allocation a digest from 10.36 MB to 0.99 MB; Release medians
+  from 15–47 ms to 8–9 ms, Debug from 13–62 ms to 11–13 ms. The digests (versions 1, 3, 4) and the whole text of the game are the
+  same. `DigestStreamTests` pins that the hash is the SHA-256 of the text in every version for five kinds of state, across the
+  buffer's edges and surrogate pairs, and under four cultures; no golden game, work-count pin, format sample or older record changed.
+- **Docs**: [architecture.md](../../docs/technical/architecture.md), Saves.

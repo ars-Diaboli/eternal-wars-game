@@ -56,15 +56,27 @@ public sealed record EditorTimings(
     /// </summary>
     public static RenderBudget FrameBudget { get; } = new(DrawCalls: DrawCallBudget, Primitives: PrimitiveBudget, VideoMemoryBytes: VideoMemoryBudgetBytes);
 
-    public const long DrawCallBudget = 4_310;
-    public const long PrimitiveBudget = 4_625_000;
-    public const long VideoMemoryBudgetBytes = 945L * 1024 * 1024;
+    public const long DrawCallBudget = 2_710;
+    public const long PrimitiveBudget = 4_525_000;
+    public const long VideoMemoryBudgetBytes = 652L * 1024 * 1024;
 
     /// <summary>The renderer's and the tree's numbers on the last idle frame; null when not sampled.</summary>
     public RenderLoad? IdleLoad { get; init; }
 
     /// <summary>The numbers once the stroke is painted and checked; null when not sampled.</summary>
     public RenderLoad? EndLoad { get; init; }
+
+    /// <summary>What drawing the idle frames took on the GPU and on the CPU (ADR-533); null when not measured.</summary>
+    public (FrameStats Gpu, FrameStats Cpu)? IdleRender { get; init; }
+
+    /// <summary>What drawing the stroke's frames took on the GPU and on the CPU; null when not measured.</summary>
+    public (FrameStats Gpu, FrameStats Cpu)? PaintRender { get; init; }
+
+    /// <summary>The frames after the first while the levels not shown are built (ADR-533); none when every level was built before it.</summary>
+    public FrameStats BuiltLater { get; init; } = FrameStats.None;
+
+    /// <summary>The frames that show the other level and then the first again, once the map is built.</summary>
+    public FrameStats LevelSwitch { get; init; } = FrameStats.None;
 
     /// <summary>The budgets missed, in words; empty when every one is met.</summary>
     public IReadOnlyList<string> Misses()
@@ -118,11 +130,29 @@ public sealed record EditorTimings(
             Frames("validating", Validating),
             Invariant($"validation  {SnapshotMs,8:0.0} ms copying on the main thread, {ValidateMs:0} ms checking on a task (stall budget {StallMs:0} ms)"),
         };
+        if (BuiltLater.Frames > 0)
+        {
+            lines.Add(Invariant($"built later {BuiltLater.MeanMs * BuiltLater.Frames,8:0} ms over {BuiltLater.Frames} frames after the first, worst {BuiltLater.WorstMs:0} ms"));
+        }
+
+        if (LevelSwitch.Frames > 0)
+        {
+            lines.Add(Invariant($"level switch{LevelSwitch.MeanMs,7:0.0} ms mean, worst {LevelSwitch.WorstMs:0.0} ms ({LevelSwitch.Frames} frames)"));
+        }
+
         foreach (var (name, load) in new[] { ("idle frame", IdleLoad), ("at the end", EndLoad) })
         {
             if (load is not null)
             {
                 lines.Add($"{name,-12}{load.Text()}");
+            }
+        }
+
+        foreach (var (name, render) in new[] { ("idle render", IdleRender), ("paint render", PaintRender) })
+        {
+            if (render is var (gpu, cpu))
+            {
+                lines.Add(Invariant($"{name,-13}GPU mean {gpu.MeanMs,6:0.0} ms   p95 {gpu.P95Ms,6:0.0} ms;   CPU mean {cpu.MeanMs,6:0.0} ms   p95 {cpu.P95Ms,6:0.0} ms"));
             }
         }
 
