@@ -33,14 +33,28 @@ public enum SceneryFacing
     Front,
 }
 
+/// <summary>How a model stands on its tile (ADR-561).</summary>
+public enum ScenerySeat
+{
+    /// <summary>Its lowest point on the ground (on water, where a wading thing stands).</summary>
+    Ground,
+
+    /// <summary>
+    /// Its origin at the water's surface, what lies under it below the waterline (roots, stones, posts): made for shallow water. On dry ground
+    /// its origin is on the ground, the rest hidden in it.
+    /// </summary>
+    Waterline,
+}
+
 /// <summary>
 /// One model of the nature catalog (<c>src/Core/data/scenery-models.csv</c>, ADR-554): its file (<see cref="Model"/>, without the extension, in
 /// <see cref="Folder"/>), its <see cref="Role"/>, the scenery row it is the model of (<see cref="Row"/>, an obstacle's), what it may stand for
 /// in the pieces it does not own (<see cref="Dresses"/>: <c>tree</c>, <c>pine</c>, <c>dead-tree</c>, <c>bush</c>, <c>undergrowth</c>,
-/// <c>accent</c>, <c>dead-accent</c>, <c>mushrooms</c>, <c>bones</c>, and the clutter's <c>tuft</c>, <c>flower</c>, <c>reed</c>, <c>litter</c>),
+/// <c>accent</c>, <c>dead-accent</c>, <c>mushrooms</c>, <c>bones</c>, and the clutter's <c>tuft</c>, <c>flower</c>, <c>reed</c>, <c>litter</c>,
+/// <c>pebbles</c>),
 /// the grounds it suits (<see cref="Terrains"/>, always two or more; a row's model takes its row's), how it may be turned, how often it is
-/// chosen among the models that fit (<see cref="Weight"/>) and, for a model drawn at a size of its own, how many tiles a metre of it is
-/// (<see cref="Scale"/>: a large obstacle's footprint is its outline at that size; null: its role's size).
+/// chosen among the models that fit (<see cref="Weight"/>), for a model drawn at a size of its own, how many tiles a metre of it is
+/// (<see cref="Scale"/>: a large obstacle's footprint is its outline at that size; null: its role's size), and how it stands (<see cref="Seat"/>).
 /// </summary>
 public sealed record SceneryArtModel(
     string Model,
@@ -51,21 +65,22 @@ public sealed record SceneryArtModel(
     SceneryFacing Facing,
     int Weight,
     string Notes,
-    float? Scale = null)
+    float? Scale = null,
+    ScenerySeat Seat = ScenerySeat.Ground)
 {
     /// <summary>The models folder it is in: <c>clutter</c> for the clutter, <c>nature</c> for the rest.</summary>
     public string Folder => Role == SceneryRole.Clutter ? "clutter" : "nature";
 
-    /// <summary>Whether it bends in the wind (ADR-489): trees, shrubs and plants; not rocks, relics, logs or litter.</summary>
+    /// <summary>Whether it bends in the wind (ADR-489): trees, shrubs and plants; not rocks, relics, logs, litter or stony clutter.</summary>
     public bool Sways => Role is SceneryRole.Tree or SceneryRole.Shrub
-        || (Role == SceneryRole.Clutter && !Dresses.Contains(SceneryArt.Litter));
+        || (Role == SceneryRole.Clutter && !Dresses.Contains(SceneryArt.Litter) && !Dresses.Contains(SceneryArt.Pebbles));
 
     public bool Suits(TerrainType terrain) => Terrains.Contains(terrain);
 }
 
 /// <summary>
 /// The nature catalog (<c>src/Core/data/scenery-models.csv</c>, ADR-554) in the <see cref="CsvTable"/> conventions:
-/// <c>model, role, row, dresses, terrains, facing, weight, scale, notes</c>. Every model is listed with the grounds it suits, never one ground alone, so
+/// <c>model, role, row, dresses, terrains, facing, weight, scale, seat, notes</c>. Every model is listed with the grounds it suits, never one ground alone, so
 /// the map editor and the generator's maps draw each ground from a mix. Drawing only: nothing a rule, the AI or a save reads.
 /// </summary>
 public sealed class SceneryArt
@@ -78,6 +93,7 @@ public sealed class SceneryArt
     public const string FacingColumn = "facing";
     public const string WeightColumn = "weight";
     public const string ScaleColumn = "scale";
+    public const string SeatColumn = "seat";
     public const string NotesColumn = "notes";
 
     /// <summary>What a living tree stands for.</summary>
@@ -111,15 +127,18 @@ public sealed class SceneryArt
     /// <summary>Ground clutter that lies still in the wind (leaves, twigs, logs, cones).</summary>
     public const string Litter = "litter";
 
+    /// <summary>Ground clutter standing for a <see cref="ClutterKind.Pebbles"/>: stones of the grounds it suits (ADR-561).</summary>
+    public const string Pebbles = "pebbles";
+
     /// <summary>The words a model may dress (a misspelt one would make a pool nobody asks for).</summary>
     public static IReadOnlySet<string> DressWords { get; } = new HashSet<string>(
-        [Tree, Pine, DeadTree, Bush, Undergrowth, Accent, DeadAccent, Mushrooms, Bones, Tuft, Flower, Reed, Litter], StringComparer.Ordinal);
+        [Tree, Pine, DeadTree, Bush, Undergrowth, Accent, DeadAccent, Mushrooms, Bones, Tuft, Flower, Reed, Litter, Pebbles], StringComparer.Ordinal);
 
     public const string ResourceName = "EternalWars.SceneryModels.csv";
 
     /// <summary>The columns of the shipped table, in order.</summary>
     public static IReadOnlyList<string> Columns { get; } =
-        [ModelColumn, RoleColumn, RowColumn, DressesColumn, TerrainsColumn, FacingColumn, WeightColumn, ScaleColumn, NotesColumn];
+        [ModelColumn, RoleColumn, RowColumn, DressesColumn, TerrainsColumn, FacingColumn, WeightColumn, ScaleColumn, SeatColumn, NotesColumn];
 
     private static readonly Lazy<SceneryArt> Shipped = new(() => Parse(EmbeddedTable(), MapObjectCatalog.Default.OfKind(MapObjectKind.Scenery)));
 
@@ -242,15 +261,27 @@ public sealed class SceneryArt
                 : throw row.Error(ScaleColumn, $"'{scaleText}' is not a size above 0");
         }
 
+        var seat = row.Optional(SeatColumn) switch
+        {
+            null or "ground" => ScenerySeat.Ground,
+            "waterline" => ScenerySeat.Waterline,
+            var other => throw row.Error(SeatColumn, $"'{other}' is not a seat (ground, waterline)"),
+        };
+
         var dresses = row.List(DressesColumn).ToHashSet(StringComparer.Ordinal);
         if (dresses.FirstOrDefault(d => !DressWords.Contains(d)) is { } unknown)
         {
             throw row.Error(DressesColumn, $"'{unknown}' is not a dress word ({string.Join(", ", DressWords)})");
         }
 
-        if (role == SceneryRole.Clutter && !dresses.Overlaps([Tuft, Flower, Reed, Litter]))
+        if (role == SceneryRole.Clutter && !dresses.Overlaps([Tuft, Flower, Reed, Litter, Pebbles]))
         {
-            throw row.Error(DressesColumn, "a clutter model dresses tuft, flower, reed or litter");
+            throw row.Error(DressesColumn, "a clutter model dresses tuft, flower, reed, litter or pebbles");
+        }
+
+        if (role == SceneryRole.Clutter && seat != ScenerySeat.Ground)
+        {
+            throw row.Error(SeatColumn, "a clutter model stands on the ground");
         }
 
         return new SceneryArtModel(
@@ -262,6 +293,7 @@ public sealed class SceneryArt
             facing,
             weight,
             row.Optional(NotesColumn) ?? "",
-            scale);
+            scale,
+            seat);
     }
 }

@@ -154,8 +154,8 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
     as `SceneryPlacer` picks (a kind by weight among those that fit there and suit the ground, trees and rocks most, the terrain's own
     kind far more; then that kind's largest fitting piece, ADR-157), a single rock where nothing else fits. Like grows by like (ADR-555):
     a kind is drawn four times as often within 2 tiles of a piece of its kind and twice as often by one of its group (woods: trees,
-    forests, bushes, thickets, mushrooms, flowers; stone: rocks, outcrops, mountains, pillars, fissures, mounds, volcanoes, craters, ice
-    ridges; the dead: dead trees, deadwood, bones, skeletons; the wet: marsh, ponds, lakes, mires; the desert: cacti, dunes; the village:
+    forests, bushes, thickets, treeline stands, mushrooms, flowers; stone: rocks, outcrops, tors, mountains, pillars, fissures, mounds,
+    volcanoes, craters, ice ridges; the dead: dead trees, deadwood, bones, skeletons; the wet: marsh, backwater, ponds, lakes, mires; the desert: cacti, dunes; the village:
     hamlet buildings, farmyard props). A fill lays at most one giant skeleton, three hamlet buildings and three farmyard props; a zone's
     treasure seals are one fill. The editor's scatter does the same.
   - **Mirrored zones** (ADR-117, ADR-425): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned

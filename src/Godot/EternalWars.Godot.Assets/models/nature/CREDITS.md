@@ -13,6 +13,7 @@ two models share), imported compressed with mipmaps, normal maps as normal maps.
 | `obstacle_*.glb` (one cell, and the fallen tree) | Desert Obstacles I–II, Stone Obstacles I–IV, Wetland Obstacles I–II, Woodland Obstacles I–II |
 | `obstacle_*.glb` (skulls and small skeletons) | Creature Remains |
 | `obstacle_*.glb` (giant skeletons) | Giant Skeletons |
+| `obstacle_*.glb` (backwater, tors, the treeline and two deadwood pieces; their `shallow_water_` / `tundra_` prefixes dropped, Tundra Outcrops' basalt pipes named `obstacle_basalt_stack`) | Drowned Reaches, Shallow Backwater I–II, Tundra Fells, Tundra Outcrops, Tundra Treeline |
 | `building_*.glb` | Medieval Hamlet, Medieval Hamlet II–IV |
 | `rural_*.glb` (farmyard props) | Rural Equipment I–II |
 

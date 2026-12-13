@@ -7,8 +7,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// Ground-centred, single-mesh clutter models, shared by every map level. A tuft, flower or reed is one of the nature catalog's plants made for
 /// the tile's ground (<see cref="SceneryArt"/>, ADR-554), a square of clutter drawing at most a few of them (<see cref="TuftsPerSquare"/>…), so
-/// the ground grows in patches; pebbles and bones are the stony pieces made for the ground (<c>clutter_&lt;terrain&gt;_*.glb</c>) or the generic
-/// ones, tinted by the map's palette; a kind with no model keeps its stand-in. Each is read from the texture set asked for (ADR-552), its light copy
+/// the ground grows in patches; pebbles and bones are the stony pieces made for the ground (<c>clutter_&lt;terrain&gt;_*.glb</c>, and for pebbles
+/// the catalog's that dress <c>pebbles</c> on it, at most <see cref="PebblesPerSquare"/> a square, ADR-561) or the generic ones, tinted by the map's palette; a kind with no model keeps its stand-in. Each is read from the texture set asked for (ADR-552), its light copy
 /// in <c>256/</c> when it has one.
 /// </summary>
 internal sealed class ClutterModels
@@ -20,10 +20,15 @@ internal sealed class ClutterModels
 
     public const int ReedsPerSquare = 2;
 
+    /// <summary>The most stony models one square draws for pebbles on one ground (its own, the catalog's and the generic one), so a cold ground's
+    /// many stones (ADR-561) cost a square few batches.</summary>
+    public const int PebblesPerSquare = 3;
+
     private const string Folder = SceneryModels.ClutterFolder;
     private readonly List<Model> _models = [];
     private readonly Dictionary<ClutterKind, int> _generic = [];
     private readonly Dictionary<TerrainType, int[]> _variants = [];
+    private readonly Dictionary<TerrainType, int[]> _pebbles = [];
     private readonly Dictionary<(TerrainType Terrain, ClutterKind Kind), int[]> _plants = [];
 
     private readonly int _textures;
@@ -31,14 +36,16 @@ internal sealed class ClutterModels
     public ClutterModels(IReadOnlyDictionary<ClutterKind, (Mesh Mesh, float Lift)> standIns, int textures)
     {
         _textures = textures;
-        var files = ResourceLoader.ListDirectory(Folder).Order(StringComparer.Ordinal).ToArray();
+        var plants = SceneryArt.Default.Models.Where(m => m.Role == SceneryRole.Clutter).ToList();
+        // A ground's own stony pieces are its clutter_<terrain>_ files the catalog does not list (a catalog model serves the grounds it lists, ADR-561).
+        var catalog = plants.Select(p => $"{p.Model}.glb").ToHashSet(StringComparer.Ordinal);
+        var files = ResourceLoader.ListDirectory(Folder).Where(f => !catalog.Contains(f)).Order(StringComparer.Ordinal).ToArray();
         var generic = standIns.Select(s => (Kind: s.Key, Fallback: s.Value, File: $"clutter_{GenericName(s.Key)}.glb")).ToList();
         var terrains = Enum.GetValues<TerrainType>().Select(terrain =>
         {
             var prefix = $"clutter_{AdventureMapView.FileName(terrain).Replace('_', '-')}_";
             return (Terrain: terrain, Files: files.Where(f => f.StartsWith(prefix, StringComparison.Ordinal) && f.EndsWith(".glb", StringComparison.Ordinal)).ToList());
         }).ToList();
-        var plants = SceneryArt.Default.Models.Where(m => m.Role == SceneryRole.Clutter).ToList();
 
         // Every model is read on Godot's loading threads side by side first (read one after another, they were most of the clutter's start).
         var requested = generic.Select(g => g.File).Concat(terrains.SelectMany(t => t.Files)).Concat(plants.Select(p => $"{p.Model}.glb"))
@@ -85,6 +92,11 @@ internal sealed class ClutterModels
             {
                 _plants[(terrain, kind)] = [.. SceneryArt.Default.Dressing(dress, terrain).Where(loaded.ContainsKey).Select(p => loaded[p])];
             }
+
+            // The catalog's stones for the ground join its own and the generic one (ADR-561): a pack's stones serve every ground they suit, not
+            // one by their name.
+            _pebbles[terrain] = [.. _variants[terrain], .. SceneryArt.Default.Dressing(SceneryArt.Pebbles, terrain).Where(loaded.ContainsKey).Select(p => loaded[p]),
+                _generic[ClutterKind.Pebbles]];
         }
     }
 
@@ -102,18 +114,23 @@ internal sealed class ClutterModels
     public Model this[int index] => _models[index];
 
     /// <summary>
-    /// The model of a piece on <paramref name="terrain"/> in square (<paramref name="cx"/>, <paramref name="cy"/>): a tuft, flower or reed one
-    /// of the square's few plants of that kind for the ground; anything else one of the ground's own pieces or the generic one of its kind.
+    /// The model of a piece on <paramref name="terrain"/> in square (<paramref name="cx"/>, <paramref name="cy"/>): a tuft, flower, reed or pebbles
+    /// one of the square's few models of that kind for the ground; anything else one of the ground's own pieces or the generic one of its kind.
     /// </summary>
     public int Select(TerrainType terrain, ClutterPiece piece, int cx, int cy)
     {
         var roll = (piece.Shade + piece.Turn) % 1f;
-        if (_plants.TryGetValue((terrain, piece.Kind), out var plants) && plants.Length > 0)
+        var few = piece.Kind == ClutterKind.Pebbles ? _pebbles[terrain]
+            : _plants.TryGetValue((terrain, piece.Kind), out var plants) && plants.Length > 0 ? plants : null;
+        if (few is not null)
         {
-            var most = piece.Kind switch { ClutterKind.Tuft => TuftsPerSquare, ClutterKind.Flower => FlowersPerSquare, _ => ReedsPerSquare };
-            var count = Math.Min(most, plants.Length);
+            var most = piece.Kind switch
+            {
+                ClutterKind.Tuft => TuftsPerSquare, ClutterKind.Flower => FlowersPerSquare, ClutterKind.Pebbles => PebblesPerSquare, _ => ReedsPerSquare,
+            };
+            var count = Math.Min(most, few.Length);
             var pick = (int)(roll * count) % count;
-            return plants[SquareChoice(plants.Length, count, pick, cx, cy, (int)terrain * 8 + (int)piece.Kind)];
+            return few[SquareChoice(few.Length, count, pick, cx, cy, (int)terrain * 8 + (int)piece.Kind)];
         }
 
         var variants = _variants[terrain];

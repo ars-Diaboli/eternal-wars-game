@@ -82,9 +82,9 @@ public class ObjectToolOptionsTests
         var tile = new MapPosition(10, 10);
         var probe = Editor();
 
-        // A scenery entry and a variant of it that does not suit lava, with a cell of the first that the second does not take.
+        // A scenery entry and a variant of it that suits the blank map's grass but not lava, with a cell of the first that the second does not take.
         var (picked, other, cell) = Browser.Of(BrowserCategory.Scenery)
-            .SelectMany(p => Browser.VariantsOf(p).Skip(1).Where(o => !o.Suits(TerrainType.Lava)).Select(o => (p, o)))
+            .SelectMany(p => Browser.VariantsOf(p).Skip(1).Where(o => !o.Suits(TerrainType.Lava) && o.Suits(TerrainType.Grass)).Select(o => (p, o)))
             .Select(pair => (pair.p, pair.o, Cells: Cells(probe, pair.p, tile).Except(Cells(probe, pair.o, tile)).ToList()))
             .Where(t => t.Cells.Count > 0)
             .Select(t => (t.p, t.o, t.Cells[0]))

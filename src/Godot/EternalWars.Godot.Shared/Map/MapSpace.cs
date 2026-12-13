@@ -37,6 +37,9 @@ public static class MapSpace
     public static Vector3 ToGround(AdventureMap map, MapPosition position) =>
         ToWorld(position) + (Vector3.Up * Math.Max(ReliefSurface.HeightAt(map, position.Level, position.X, position.Y), StandHeight) * TileSize);
 
+    /// <summary>The water's surface on <paramref name="level"/>, in world height (the sea level, ADR-478).</summary>
+    public static float WaterY(int level) => (-level * LevelSpacing) + ((float)ReliefLimits.SeaLevel / ReliefLimits.StepsPerCell * TileSize);
+
     /// <summary>The ground's world height on <paramref name="level"/> below the world point (<paramref name="x"/>, <paramref name="z"/>).</summary>
     public static float GroundY(AdventureMap map, int level, float x, float z) =>
         (-level * LevelSpacing) + (Math.Max(ReliefSurface.HeightAt(map, level, x / TileSize, z / TileSize), StandHeight) * TileSize);

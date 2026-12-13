@@ -79,6 +79,11 @@ public static class SceneryPlacer
         "thicket" => terrain is TerrainType.ForestFloor ? 6 : 3,
         "deadwood" => terrain is TerrainType.Wasteland or TerrainType.CursedLands or TerrainType.Swamp ? 3 : 2,
         "relic" => 1,
+        // Set pieces of one cell to four (ADR-561): drowned trees, reeds and ruins in shallow water; tors and treeline stands on the tundra.
+        "backwater" => terrain is TerrainType.ShallowWater ? 9 : 3,
+        "tor" => terrain is TerrainType.Tundra ? 8 : terrain is TerrainType.Snow or TerrainType.Highlands or TerrainType.RockyGround or TerrainType.StoneCircles
+            or TerrainType.Ice ? 4 : 2,
+        "treeline" => terrain is TerrainType.Tundra ? 8 : terrain is TerrainType.Snow or TerrainType.Highlands ? 4 : 2,
         // Giant skeletons on barren ground, and now and then a farmstead (ADR-555) with its farmyard's carts, wells and ricks (ADR-560).
         "skeleton" => terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland or TerrainType.CursedLands ? 2 : 1,
         "hamlet" or "farmyard" => 1,
@@ -108,16 +113,17 @@ public static class SceneryPlacer
     public const int GroupAffinity = 2;
 
     /// <summary>
-    /// The group a kind grows with (ADR-555): the woods (trees, forests, bushes, thickets, mushrooms, flowers), stone (rocks, outcrops,
-    /// mountains, pillars, fissures, mounds, craters, ridges), the dead (dead trees, deadwood, bones, skeletons), the wet (marsh plants, ponds, lakes, mires),
+    /// The group a kind grows with (ADR-555): the woods (trees, forests, bushes, thickets, mushrooms, flowers, treeline stands), stone (rocks,
+    /// outcrops, tors, mountains, pillars, fissures, mounds, craters, ridges), the dead (dead trees, deadwood, bones, skeletons), the wet (marsh
+    /// plants, backwater pieces, ponds, lakes, mires),
     /// the desert (cacti, dunes) and the village (hamlet buildings and their farmyards, ADR-560); any other kind is a group of its own.
     /// </summary>
     public static string GroupOf(string kind) => kind switch
     {
-        "tree" or "forest" or "bush" or "thicket" or "mushrooms" or "flowers" => "woods",
-        "rock" or "outcrop" or "mountain" or "pillars" or "fissure" or "mound" or "volcano" or "crater" or "ice-ridge" => "stone",
+        "tree" or "forest" or "bush" or "thicket" or "mushrooms" or "flowers" or "treeline" => "woods",
+        "rock" or "outcrop" or "tor" or "mountain" or "pillars" or "fissure" or "mound" or "volcano" or "crater" or "ice-ridge" => "stone",
         "dead-tree" or "deadwood" or "bones" or "skeleton" => "dead",
-        "marsh" or "pond" or "lake" or "mire" => "wet",
+        "marsh" or "backwater" or "pond" or "lake" or "mire" => "wet",
         "cactus" or "dune" => "desert",
         "hamlet" or "farmyard" => "village",
         _ => kind,

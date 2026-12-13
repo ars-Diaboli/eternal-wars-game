@@ -143,7 +143,11 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
             var ground = MapSpace.GroundY(map, known.Position.Level, x, z);
             var basis = new Basis(Vector3.Up, -Mathf.Tau * piece.Turn) // clockwise seen from above (y grows south)
                 * Basis.FromScale(new Vector3(piece.Mirrored ? -scale : scale, scale, scale));
-            var origin = new Vector3(x, ground - (model.Bounds.Position.Y * scale) - (Sink * MapSpace.TileSize), z);
+            // A waterline model's origin is its waterline: at the water's surface over water, on the ground elsewhere (ADR-561).
+            var y = piece.Model.Seat == ScenerySeat.Waterline
+                ? Math.Max(ground, MapSpace.WaterY(known.Position.Level))
+                : ground - (model.Bounds.Position.Y * scale) - (Sink * MapSpace.TileSize);
+            var origin = new Vector3(x, y, z);
             placed.Add((model, new Transform3D(basis, origin)));
         }
 

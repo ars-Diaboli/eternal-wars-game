@@ -333,7 +333,12 @@ Rules: [shared object rules](#shared-object-rules).
   tree of two. The **giant skeletons** (a whale, a mammoth, a dragon's skull, a coiled wyrm, horned and plated giants) and the **hamlet**
   (cottages, longhouses, barns, a mill, a windmill, a chapel, an inn, granaries, huts, ruins: 24 buildings) block their outline, from 2 to
   12 cells; the **farmyard** (carts and wagons, a hay rick, a cider press, a well, a loom, beehives, a mill stone, hurdles, a net boat, a
-  kiln) of one cell to four goes with them.
+  kiln) of one cell to four goes with them. The **backwater** (mangroves, cypresses, willows, snags and root rafts, reed and lotus beds, a weir, a
+  sunken arcade, a ruined landing: 28 pieces for shallow water and swamp) stands at the water's surface over water; the **tors** (riven,
+  capped and twin tors, scree, erratics, a basalt stack, a sea window) and the **treeline** (wind-cut pine, larch, spruce, fir and birch
+  stands on rock) of 13 pieces each belong to the tundra and go with the
+  snow, highlands and rocky ground (ADR-561). The tundra, highlands, rough, rocky ground, snow, stone circles and forest floor draw stones
+  made with the packs among their ground clutter, a few kinds a square.
 - **Rivers** (MAP-26): a tile overlay, four looks (clear, icy, muddy, lava). **Leaving a river tile costs 25 % more** (Pathfinding does
   not cut it); a road-to-road step is a bridge and ignores it. Caravans ignore rivers.
 

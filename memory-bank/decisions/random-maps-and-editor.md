@@ -75,6 +75,7 @@
 | [555](#adr-555-like-grows-by-like-in-the-obstacle-fill-landmark-kinds-a-few-a-fill-generator-version-28-owner-adr-157-adr-416-adr-425-adr-554-2026-12-13) | Like grows by like in the obstacle fill; landmark kinds a few a fill; generator version 28 (owner, ADR-157, ADR-416, ADR-425, ADR-554, 2026-12-13) | implemented |
 | [557](#adr-557-resource-piles-at-a-mines-entrance-template-format-v13-generator-version-29-owner-rmg-23-adr-034-adr-117-adr-418-adr-550-adr-551-2026-12-13) | Resource piles at a mine's entrance; template format v13; generator version 29 (owner, RMG-23, ADR-034, ADR-117, ADR-418, ADR-550, ADR-551, 2026-12-13) | implemented |
 | [560](#adr-560-the-village-models-medieval-hamlet-iiiv-and-rural-equipment-iii-the-farmyard-kind-the-village-group-landmarks-capped-across-a-mirrored-zone-and-a-zones-seals-generator-version-30-owner-adr-117-adr-425-adr-427-adr-554-adr-555-2026-12-13) | The village models: Medieval Hamlet II–IV and Rural Equipment I–II, the farmyard kind, the village group; landmarks capped across a mirrored zone and a zone's seals; generator version 30 (owner, ADR-117, ADR-425, ADR-427, ADR-554, ADR-555, 2026-12-13) | implemented |
+| [561](#adr-561-the-fells-and-backwater-models-drowned-reaches-shallow-backwater-iii-and-the-five-tundra-packs-the-backwater-tor-and-treeline-kinds-a-waterline-seat-stony-clutter-from-the-catalog-generator-version-31-owner-adr-554-adr-555-adr-560-2026-12-13) | The fells and backwater models: Drowned Reaches, Shallow Backwater I–II and the five tundra packs; the backwater, tor and treeline kinds, a waterline seat, stony clutter from the catalog; generator version 31 (owner, ADR-554, ADR-555, ADR-560, 2026-12-13) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1919,3 +1920,44 @@ size and seed give another map.
 - **Docs**: [random-maps.md](../../docs/design/random-maps.md) (obstacle fill, mirrored zones),
   [adventure-map.md](../../docs/design/adventure-map.md) (nature models), [development.md](../../docs/technical/development.md) (the
   intake's prefixes).
+
+### ADR-561: The fells and backwater models: Drowned Reaches, Shallow Backwater I–II and the five tundra packs; the backwater, tor and treeline kinds, a waterline seat, stony clutter from the catalog; generator version 31 (owner, ADR-554, ADR-555, ADR-560, 2026-12-13)
+**Status**: implemented (2026-12-13). Generator version 30 → **31**: the same template, size and seed give another map. Partly
+supersedes ADR-554 (its stony clutter: pebbles kept the low-poly pieces alone).
+
+- **Owner**: "this folder has more model packs - add them" (eight more ChatGPT-made Godot packs, ADR-554), and "update environment gaps
+  doc after completion".
+- **Intake** (`tools/nature-models.py`, ADR-554's way): Drowned Reaches, Shallow Backwater I and II, Tundra Fells, Tundra Outcrops and
+  Tundra Treeline (56 obstacles, `obstacle_*`, in `models/nature/`), Tundra Heath and Tundra Stones (16 clutter pieces, `clutter_*`, in
+  `models/clutter/`); the catalog 316 → 388 models. A pack's ground in a name (`shallow_water_`, `tundra_`) is dropped, since the catalog
+  lists the grounds and a `clutter_<terrain>_` file is that ground's earlier stony piece; Tundra Outcrops' basalt pipes became
+  `obstacle_basalt_stack` beside the Stone Obstacles' `obstacle_basalt_pipes`. Each obstacle has a row of its own in `scenery.csv`, its
+  footprint the pack's outline (1 to 4 cells), on two grounds or more; four made to be seen from the front.
+- **Kinds** (`SceneryPlacer.Weight`, `GroupOf`): the **backwater** (28: mangroves, cypresses, willows, snags, reed and lotus beds, a weir,
+  ruins) on shallow water and swamp, weight 9 on shallow water and 3 elsewhere, in the wet group; the **tor** (13 rocks) and the
+  **treeline** (13 wooded rock stands) weight 8 on tundra, 4 on snow and highlands (tors also rocky ground, stone circles and ice) and 2
+  elsewhere, in the stone and woods groups. Two pieces of dead wood (an uprooted giant, silver snags) join the deadwood kind. No caps:
+  none is a landmark.
+- **Waterline seat**: the backwater models have their origin at the water's line, so the catalog's new `seat` column says `waterline`
+  (`ScenerySeat`): the view sets such a model at the water's surface over water and on the ground elsewhere
+  (`SceneryModels.Dress`, `MapSpace.WaterY`); a ground model still stands on its lowest point. Clutter stands on the ground: the catalog
+  refuses a clutter model's waterline.
+- **Stony clutter from the catalog**: a clutter model may dress `pebbles` (it does not sway); a ground's stony pieces are its earlier
+  `clutter_<terrain>_` models (a file the catalog lists is not one of them, whatever its name), the catalog's pebbles for that ground and
+  the generic one, a square drawing at most three of them (`ClutterModels.PebblesPerSquare`, like the plants, ADR-554), so a ground with
+  eleven costs a square three batches; tundra, highlands, rough, rocky ground, snow, stone circles and forest floor draw the Tundra
+  Stones. The six heath plants dress tuft, flower or litter like the earlier plants.
+- **Pinned**: `GeneratorPinTests` and the two work counts redone (the duel at 72, seed 1 plays 343 commands and 5 battles, was 334 and 6;
+  ffa-4 at 96 371 and 10, was 398 and 12). The AI's other counts move with the maps (the duel's battle estimates 844 to 926, ffa-4's
+  801 to 802 and tiles expanded 137,481 to 126,405).
+- **Tests**: `SceneryArtTests` (a seat read and refused, a clutter model's waterline refused, pebbles still, every backwater model at its waterline and suiting shallow
+  water, tundra's stones), `SceneryTests` and `ScatterEditorTests` with the new kinds; `ObjectToolOptionsTests` says the grass its blank
+  map is made of, since the backwater now sorts first. Smoke: `editor-fells`, `game-fells` (`tools/smoke/fells.ewmap.json`).
+- **Budgets** (unchanged): on the map generator 31 makes (Eight kingdoms at 256, seed 1) the game draws 549 calls idle and 556 at the
+  pan's peak (573), 1.17 to 1.26 M primitives (1.348 M) and 766 MB of video memory (800). The editor holds its budgets on generator
+  28's benchmark map (3,198 draw calls, 6.43 M primitives, 883–887 MB); on generator 31's it draws 3,236 calls and 7.05 M primitives
+  (3,550 and 7.1 M) but holds 1,051 MB, 6 MB over its 1,045: the tors', treeline's and backwater's own textures where the map lays
+  them. Left open for the owner (roadmap): a budget a tenth over the new map, or the editor's light texture set by default.
+- **Docs**: [environment-gaps.md](../../docs/content/environment-gaps.md) (shallow water and tundra filled, the stony clutter),
+  [random-maps.md](../../docs/design/random-maps.md) (the groups), [adventure-map.md](../../docs/design/adventure-map.md) (nature
+  models), [development.md](../../docs/technical/development.md) (the seat, pebbles, the dropped prefixes), the two `CREDITS.md`.

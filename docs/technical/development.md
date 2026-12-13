@@ -141,7 +141,9 @@ clutter), under this project's names (`tree_<species>`, `deadtree_<name>`, `shru
 `rural_<name>`, `clutter_<name>`; its `PACKS` table maps a pack's folder to its prefix, `RENAMED` tells apart a name two packs share). It leaves out the
 packs' collision hulls, takes the embedded pictures out into the folder's `textures/` (a picture with the same bytes written once) and
 gives each a `.import`. Then list each model in `src/Core/data/scenery-models.csv` (its role, the grounds it suits, two or more, what it
-stands for, its facing and weight; an obstacle its own row in `scenery.csv`, a large one its `scale` and its outline as the footprint),
+stands for, its facing and weight; an obstacle its own row in `scenery.csv`, a large one its `scale` and its outline as the footprint, a
+model made for shallow water its `seat` `waterline`; stony clutter dresses `pebbles`). A pack's ground in a name (`clutter_tundra_`,
+`obstacle_shallow_water_`…) is dropped: the catalog lists the grounds, and a `clutter_<terrain>_` file is that ground's earlier stony piece.
 run `tools/model-textures.py` and import the apps (ADR-554). Running it again changes nothing; `--check` writes nothing and exits 1 when a
 model or picture would change.
 

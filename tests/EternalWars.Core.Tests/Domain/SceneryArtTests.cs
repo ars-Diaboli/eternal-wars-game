@@ -124,13 +124,36 @@ public class SceneryArtTests
         var header = string.Join(",", SceneryArt.Columns);
         var scenery = MapObjectCatalog.Default.OfKind(MapObjectKind.Scenery);
 
-        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\ntree_x,tree,,tree,grass,,10,,\n", scenery));
-        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\nobstacle_x,obstacle,scenery.rock.nothing,,,,10,,\n", scenery));
-        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\ntree_x,tree,,tree,grass; dirt,,10,,\ntree_x,tree,,tree,grass; dirt,,10,,\n", scenery));
-        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\ntree_x,tree,,tree,grass; dirt,,10,-1,\n", scenery));
-        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\ntree_x,tree,,tre,grass; dirt,,10,,\n", scenery));
-        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\nclutter_x,clutter,,bones,grass; dirt,,10,,\n", scenery));
-        Assert.Equal(0.5f, SceneryArt.Parse($"{header}\ntree_x,tree,,tree,grass; dirt,,10,0.5,\n", scenery).Models[0].Scale);
+        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\ntree_x,tree,,tree,grass,,10,,,\n", scenery));
+        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\nobstacle_x,obstacle,scenery.rock.nothing,,,,10,,,\n", scenery));
+        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\ntree_x,tree,,tree,grass; dirt,,10,,,\ntree_x,tree,,tree,grass; dirt,,10,,,\n", scenery));
+        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\ntree_x,tree,,tree,grass; dirt,,10,-1,,\n", scenery));
+        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\ntree_x,tree,,tre,grass; dirt,,10,,,\n", scenery));
+        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\nclutter_x,clutter,,bones,grass; dirt,,10,,,\n", scenery));
+        Assert.Equal(0.5f, SceneryArt.Parse($"{header}\ntree_x,tree,,tree,grass; dirt,,10,0.5,,\n", scenery).Models[0].Scale);
+    }
+
+    /// <summary>
+    /// A model of shallow water stands by its waterline (ADR-561), and the catalog's stones are clutter of every ground they suit that stays
+    /// still in the wind; a seat the table does not know is refused.
+    /// </summary>
+    [Fact]
+    public void TheCatalog_ReadsASeat_AndStonyClutter_ItsWaterPiecesStandByTheirWaterline()
+    {
+        var header = string.Join(",", SceneryArt.Columns);
+        var scenery = MapObjectCatalog.Default.OfKind(MapObjectKind.Scenery);
+
+        Assert.Equal(ScenerySeat.Waterline, SceneryArt.Parse($"{header}\ntree_x,tree,,tree,swamp; shallow-water,,10,,waterline,\n", scenery).Models[0].Seat);
+        Assert.Equal(ScenerySeat.Ground, SceneryArt.Parse($"{header}\ntree_x,tree,,tree,swamp; shallow-water,,10,,,\n", scenery).Models[0].Seat);
+        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\ntree_x,tree,,tree,swamp; shallow-water,,10,,afloat,\n", scenery));
+        Assert.Throws<FormatException>(() => SceneryArt.Parse($"{header}\nclutter_x,clutter,,reed,swamp; shallow-water,,10,,waterline,\n", scenery));
+        Assert.False(SceneryArt.Parse($"{header}\nclutter_x,clutter,,pebbles,tundra; snow,,10,,,\n", scenery).Models[0].Sways);
+
+        var water = Art.Models.Where(m => m.Row?.StartsWith("scenery.backwater.", StringComparison.Ordinal) == true).ToList();
+        Assert.NotEmpty(water);
+        Assert.All(water, m => Assert.Equal(ScenerySeat.Waterline, m.Seat));
+        Assert.All(Art.Models.Where(m => m.Seat == ScenerySeat.Waterline), m => Assert.Contains(TerrainType.ShallowWater, m.Terrains));
+        Assert.True(Art.Dressing(SceneryArt.Pebbles, TerrainType.Tundra).Count >= 8);
     }
 
     /// <summary>How far apart two turns are, either way round, in turns.</summary>

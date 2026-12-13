@@ -9,7 +9,8 @@ Each pack's GLB is written to `models/nature/` (trees, dead trees, shrubs, obsta
 (walkable clutter):
 
 - named by what it is: `tree_<species>`, `deadtree_<name>` (the packs' `dead_` / `dead2_` dropped), `shrub_<species>`, `obstacle_<name>`,
-  `building_<name>`, `rural_<name>`, `clutter_<name>` (the wetland pack's `swamp_` / `shallow-water_` dropped; its terrains are in `scenery-models.csv`, not the name);
+  `building_<name>`, `rural_<name>`, `clutter_<name>` (a ground in the packs' names dropped: `swamp_`, `shallow-water_`, `shallow_water_`, `tundra_`;
+  the grounds are in `scenery-models.csv`, not the name);
 - its embedded pictures taken out into the folder's `textures/` as PNG, named after the model, its material and the picture's use
   (`tree_european_beech_leaves_albedo.png`); a picture with the same bytes as one written already is shared, not written twice;
 - the obstacles' collision hull (`Block-convcolonly`) left out: the map blocks by tiles, not by shapes;
@@ -66,17 +67,26 @@ PACKS: dict[str, tuple[Path, str]] = {
     "medieval_hamlet_iv": (NATURE, ""),
     "rural_equipment": (NATURE, ""),
     "rural_equipment_ii": (NATURE, ""),
+    "drowned_reaches": (NATURE, ""),
+    "shallow_backwater": (NATURE, ""),
+    "shallow_backwater_ii": (NATURE, ""),
+    "tundra_fells": (NATURE, ""),
+    "tundra_outcrops": (NATURE, ""),
+    "tundra_treeline": (NATURE, ""),
     "walkable_clutter": (CLUTTER, ""),
     "walkable_clutter_02": (CLUTTER, ""),
     "swamp": (CLUTTER, ""),
     "shallow_water": (CLUTTER, ""),
     "woodland_clutter": (CLUTTER, ""),
     "woodland_clutter_ii": (CLUTTER, ""),
+    "tundra_heath": (CLUTTER, ""),
+    "tundra_stones": (CLUTTER, ""),
 }
 
 # Names two packs share, told apart: (pack folder, source name) -> name.
 RENAMED = {
     ("woodland_clutter_ii", "clutter_wood_sorrel"): "clutter_sorrel_litter",
+    ("tundra_outcrops", "obstacle_tundra_basalt_pipes"): "obstacle_basalt_stack",
 }
 
 GLB_MAGIC = b"glTF"
@@ -152,10 +162,10 @@ def target_name(pack: str, source: str) -> str:
     for dropped in ("dead2_", "dead_"):
         if prefix == "deadtree_" and name.startswith(dropped):
             name = name[len(dropped) :]
-    if folder == CLUTTER:
-        for dropped in ("clutter_swamp_", "clutter_shallow-water_"):
-            if name.startswith(dropped):
-                name = "clutter_" + name[len(dropped) :]
+    # A ground in the name would tie the model to it (a clutter_<terrain>_ file is that ground's stony piece): the catalog lists its grounds.
+    for dropped in ("clutter_swamp_", "clutter_shallow-water_", "clutter_tundra_") if folder == CLUTTER else ("obstacle_shallow_water_", "obstacle_tundra_"):
+        if name.startswith(dropped):
+            name = dropped[: dropped.index("_") + 1] + name[len(dropped) :]
     return prefix + name
 
 

@@ -112,7 +112,7 @@ public partial class AdventureMapView : Node3D
         _terrainBytes = TerrainSplat.TerrainMap(map, level);
         _terrainImage = Image.CreateFromData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
         _terrainTexture = ImageTexture.CreateFromImage(_terrainImage);
-        var seaY = MapSpace.ToWorld(new MapPosition(0, 0, level)).Y + (ReliefLimits.SeaLevel * MapSpace.TileSize / ReliefLimits.StepsPerCell);
+        var seaY = MapSpace.WaterY(level);
         _material = TerrainSplat.Material(_terrainTexture, map.Width, map.Height, TilesPerTextureRepeat * MapSpace.TileSize, seaY);
         _chunks = new MeshInstance3D[(map.Width + _chunkTiles - 1) / _chunkTiles, (map.Height + _chunkTiles - 1) / _chunkTiles];
         _heights = new float[_chunks.GetLength(0), _chunks.GetLength(1)][,];

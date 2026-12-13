@@ -1,317 +1,389 @@
-model,role,row,dresses,terrains,facing,weight,scale,notes
-tree_pedunculate_oak,tree,,tree,grass; dirt; forest-floor; highlands,,10,,Pedunculate oak; 15 m
-tree_silver_birch,tree,,tree,grass; forest-floor; highlands; tundra; snow,,10,,Silver birch; 16 m
-tree_eurasian_aspen,tree,,tree,grass; forest-floor; highlands; tundra,,10,,Eurasian aspen; 18 m
-tree_norway_maple,tree,,tree,grass; dirt; forest-floor,,10,,Norway maple; 14 m
-tree_white_willow,tree,,tree,grass; swamp; forest-floor; dirt,,8,,White willow; 12 m
-tree_rowan,tree,,tree,grass; forest-floor; highlands; tundra,,8,,Rowan; 10 m
-tree_norway_spruce,tree,,tree; pine,forest-floor; highlands; snow; tundra,,10,,Norway spruce; 16 m
-tree_scots_pine,tree,,tree; pine,forest-floor; highlands; dirt; rough; snow; sand,,10,,Scots pine; 17 m
-tree_italian_cypress,tree,,tree; pine,grass; dirt; rough; sand,,4,,Italian cypress; 13 m
-tree_blue_spruce,tree,,tree; pine,snow; highlands; tundra; forest-floor,,8,,Blue spruce; 12 m
-tree_european_larch,tree,,tree; pine,highlands; forest-floor; tundra; snow,,8,,European larch; 16 m
-tree_windswept_pine,tree,,tree; pine,highlands; rough; rocky-ground; snow,,6,,Windswept pine; 9 m; leans to +X
-tree_black_spruce,tree,,tree; pine,snow; tundra; swamp; forest-floor,,8,,Black spruce; 15 m
-tree_engelmann_spruce,tree,,tree; pine,snow; highlands; tundra,,8,,Engelmann spruce; 16 m
-tree_red_pine,tree,,tree; pine,forest-floor; highlands; dirt; grass,,8,,Red pine; 17 m
-tree_eastern_white_pine,tree,,tree; pine,forest-floor; grass; highlands,,8,,Eastern white pine; 14 m
-tree_italian_stone_pine,tree,,tree; pine,grass; dirt; rough; sand; beach,,5,,Italian stone pine; 13 m
-tree_european_beech,tree,,tree,forest-floor; grass; highlands,,10,,European beech; 16 m
-tree_silver_fir,tree,,tree; pine,forest-floor; highlands; snow,,8,,European silver fir; 19 m
-tree_american_sweetgum,tree,,tree,forest-floor; grass; dirt; tundra,,5,,American sweetgum; autumn; 15 m
-tree_western_redcedar,tree,,tree; pine,forest-floor; swamp; highlands,,6,,Western redcedar; 18 m
-tree_small_leaved_linden,tree,,tree,grass; forest-floor; dirt,,8,,Small-leaved linden; 14 m
-tree_eastern_hemlock,tree,,tree; pine,forest-floor; highlands; swamp; snow,,6,,Eastern hemlock; 17 m
-tree_swiss_stone_pine,tree,,tree; pine,highlands; snow; rocky-ground; tundra,,8,,Swiss stone pine; 12 m
-tree_subalpine_fir,tree,,tree; pine,highlands; snow; tundra,,8,,Subalpine fir; 16 m
-tree_mountain_birch,tree,,tree,highlands; tundra; snow; rough,,8,,Mountain birch; 9 m
-tree_alpine_larch,tree,,tree; pine,highlands; rocky-ground; tundra; snow,,6,,Alpine larch; autumn; 14 m
-tree_bristlecone_pine,tree,,tree; pine,highlands; rocky-ground; rough; wasteland,,6,,Bristlecone pine; 8 m
-tree_mountain_hemlock,tree,,tree; pine,highlands; snow; rocky-ground,,6,,Mountain hemlock; 11 m; leans to +X
-tree_honey_mesquite,tree,,tree,sand; rough; wasteland; dirt,,8,,Honey mesquite; 9 m
-tree_date_palm,tree,,tree,sand; beach,,8,,Date palm; 14 m: oases
-tree_blue_palo_verde,tree,,tree,sand; rough; wasteland,,6,,Blue palo verde; in bloom; 8 m
-tree_joshua_tree,tree,,tree,sand; wasteland; rough,,8,,Joshua tree; 6 m
-tree_wild_olive,tree,,tree,rough; dirt; rocky-ground; highlands,,8,,Wild olive; 7 m: rocky slopes
-tree_desert_willow,tree,,tree,sand; dirt; rough,,6,,Desert willow; in bloom; 6 m
-tree_kapok,tree,,tree,swamp; grass,,2,,Kapok; 23 m
-tree_coconut_palm,tree,,tree,beach; sand,,8,,Coconut palm; 17 m; leans to +X
-tree_red_mangrove,tree,,tree,swamp; beach; shallow-water,,8,,Red mangrove; 10 m
-tree_banyan,tree,,tree,swamp; grass,,2,,Banyan; 14 m; wide
-tree_african_oil_palm,tree,,tree,beach; swamp; sand,,5,,African oil palm; 12 m
-tree_royal_poinciana,tree,,tree,grass; sand; beach,,2,,Royal poinciana; in flower; 12 m
-tree_meranti,tree,,tree,swamp; forest-floor,,3,,Meranti; 23 m
-tree_betel_nut_palm,tree,,tree,beach; swamp,,5,,Betel nut palm; 16 m
-tree_teak,tree,,tree,forest-floor; grass; dirt,,4,,Teak; 16 m
-tree_tropical_almond,tree,,tree,beach; sand; grass,,4,,Tropical almond; 12 m
-tree_coastal_pandanus,tree,,tree,beach; sand; swamp,,6,,Coastal pandanus; 7 m
-tree_durian,tree,,tree,swamp; forest-floor,,3,,Durian; 17 m
-tree_african_baobab,tree,,tree,sand; wasteland; rough; dirt,,5,,African baobab; 14 m
-tree_chinese_fan_palm,tree,,tree,beach; sand; swamp,,5,,Chinese fan palm; 13 m
-tree_blue_jacaranda,tree,,tree,grass; dirt,,2,,Blue jacaranda; violet; 12 m
-tree_canary_dragon_tree,tree,,tree,rocky-ground; rough; sand; lava,,5,,Canary Island dragon tree; 8 m: rocky slopes
-tree_mango,tree,,tree,grass; swamp; beach,,3,,Mango; 11 m
-tree_umbrella_thorn,tree,,tree,sand; wasteland; rough; dirt,,6,,Umbrella thorn; 10 m; wide
-tree_bald_cypress,tree,,tree; pine,swamp; shallow-water; forest-floor,,8,,Bald cypress; 19 m: marsh and river margins
-tree_travellers_tree,tree,,tree,beach; swamp; sand,front,3,,Traveller's tree; 12 m: its fan faces the camera
-tree_ginkgo,tree,,tree,grass; highlands; forest-floor,,3,,Ginkgo; autumn; 15 m
-tree_queensland_bottle_tree,tree,,tree,sand; wasteland; rough; dirt,,4,,Queensland bottle tree; 10 m
-tree_rainbow_eucalyptus,tree,,tree,swamp; forest-floor; grass,,2,,Rainbow eucalyptus; 24 m
-tree_monkey_puzzle,tree,,tree; pine,highlands; rocky-ground; rough; snow,,4,,Monkey puzzle; 16 m
-deadtree_bleached_snag,deadtree,,dead-tree,wasteland; sand; cursed-lands; snow; beach,,8,,Bleached snag; 14 m
-deadtree_charred_oak,deadtree,,dead-tree,lava; cursed-lands; wasteland,,10,,Charred oak; 9 m
-deadtree_dry_spruce,deadtree,,dead-tree,snow; tundra; highlands; cursed-lands,,8,,Dry spruce; 16 m
-deadtree_gnarled_oak,deadtree,,dead-tree,cursed-lands; swamp; wasteland; rough,,10,,Gnarled oak; 11 m
-deadtree_marsh_willow,deadtree,,dead-tree,swamp; cursed-lands; shallow-water,,10,,Marsh willow; 9 m
-deadtree_twin_birch,deadtree,,dead-tree,snow; tundra; swamp; cursed-lands,,8,,Twin birch; 13 m
-deadtree_windswept_pine,deadtree,,dead-tree,rough; highlands; snow; wasteland,,6,,Windswept pine; 10 m; leans to +X
-deadtree_winter_elm,deadtree,,dead-tree,snow; tundra; cursed-lands; dirt,,8,,Winter elm; 14 m
-deadtree_burnt_cedar,deadtree,,dead-tree,lava; cursed-lands; wasteland,,10,,Burnt cedar; 13 m
-deadtree_crooked_juniper,deadtree,,dead-tree,rough; wasteland; sand; rocky-ground,,8,,Crooked juniper; 8 m
-deadtree_dry_thorn,deadtree,,dead-tree,sand; wasteland; rough,,8,,Dry thorn; 9 m
-deadtree_hanging_crown,deadtree,,dead-tree,cursed-lands; swamp; wasteland,,8,,Hanging crown; 9 m
-deadtree_shattered_chestnut,deadtree,,dead-tree,cursed-lands; wasteland; rough; dirt,,6,,Shattered chestnut; 6 m
-deadtree_silver_poplar,deadtree,,dead-tree,snow; tundra; swamp; cursed-lands,,6,,Silver poplar; 14 m
-deadtree_split_ash,deadtree,,dead-tree,cursed-lands; wasteland; rough; lava,,8,,Split ash; 12 m
-deadtree_storm_pine,deadtree,,dead-tree,snow; highlands; cursed-lands; rough,,8,,Storm pine; 15 m
-deadtree_windthrow,deadtree,scenery.deadwood.windthrow,,,,10,,Windthrow: a fallen tree 19 m long; its own row
-shrub_green_alder,shrub,,bush; undergrowth,forest-floor; swamp; tundra; grass,,10,,Green alder; 3.2 m
-shrub_common_juniper,shrub,,bush; undergrowth,highlands; rough; tundra; rocky-ground; snow,,10,,Common juniper; 2.4 m
-shrub_dwarf_birch,shrub,,bush; undergrowth,tundra; snow; highlands; swamp,,10,,Dwarf birch; 0.9 m
-shrub_mountain_pine,shrub,,bush; undergrowth,highlands; rocky-ground; snow; tundra,,10,,Mountain pine; 1.7 m
-shrub_downy_willow,shrub,,bush; undergrowth,tundra; swamp; snow,,10,,Downy willow; 1.35 m
-shrub_red_currant,shrub,,bush; undergrowth,forest-floor; grass; dirt,,10,,Red currant; 1.2 m
-shrub_common_hazel,shrub,,bush; undergrowth,forest-floor; grass; dirt,,10,,Common hazel; 2.6 m
-shrub_dog_rose,shrub,,bush; undergrowth,grass; dirt; forest-floor; rough,,10,,Dog rose; in bloom; 1.45 m
-shrub_common_box,shrub,,bush; undergrowth,grass; highlands; rough; rocky-ground,,10,,Common box; 1.15 m
-shrub_black_elder,shrub,,bush; undergrowth,forest-floor; grass; dirt; swamp,,10,,Black elder; in bloom; 2.35 m
-shrub_scotch_broom,shrub,,bush; undergrowth,rough; sand; highlands; dirt; wasteland,,10,,Scotch broom; in bloom; 1.65 m
-shrub_common_barberry,shrub,,bush; undergrowth,rough; dirt; highlands; grass,,10,,Common barberry; in fruit; 1.35 m
-obstacle_granite_erratic,obstacle,scenery.outcrop.granite-erratic,accent,,,10,,
-obstacle_basalt_pipes,obstacle,scenery.outcrop.basalt-pipes,,,,10,,
-obstacle_sandstone_steps,obstacle,scenery.outcrop.sandstone-steps,,,,10,,
-obstacle_river_shingle,obstacle,scenery.outcrop.river-shingle,,,,10,,
-obstacle_moss_twins,obstacle,scenery.outcrop.moss-twins,accent,,,10,,
-obstacle_tilted_slate,obstacle,scenery.outcrop.tilted-slate,,,,10,,
-obstacle_ivy_crag,obstacle,scenery.outcrop.ivy-crag,accent,,,10,,
-obstacle_chalk_scree,obstacle,scenery.outcrop.chalk-scree,,,,10,,
-obstacle_balanced_cairn,obstacle,scenery.outcrop.balanced-cairn,,,,10,,
-obstacle_split_quartzite,obstacle,scenery.outcrop.split-quartzite,,,,10,,
-obstacle_volcanic_teeth,obstacle,scenery.outcrop.volcanic-teeth,,,,10,,
-obstacle_fern_ledge,obstacle,scenery.outcrop.fern-ledge,accent,,,10,,
-obstacle_tidal_arch,obstacle,scenery.outcrop.tidal-arch,,,front,10,,
-obstacle_ochre_hoodoos,obstacle,scenery.outcrop.ochre-hoodoos,,,,10,,
-obstacle_iron_nodules,obstacle,scenery.outcrop.iron-nodules,,,,10,,
-obstacle_obsidian_scree,obstacle,scenery.outcrop.obsidian-scree,,,,10,,
-obstacle_ivy_dolmen,obstacle,scenery.relic.ivy-dolmen,,,,10,,
-obstacle_folded_gneiss,obstacle,scenery.outcrop.folded-gneiss,,,,10,,
-obstacle_heather_circle,obstacle,scenery.outcrop.heather-circle,,,,10,,
-obstacle_amethyst_pocket,obstacle,scenery.outcrop.amethyst-pocket,,,,10,,
-obstacle_wind_pedestal,obstacle,scenery.outcrop.wind-pedestal,,,,10,,
-obstacle_crimson_creeper,obstacle,scenery.outcrop.crimson-creeper,accent,,,10,,
-obstacle_moss_basin,obstacle,scenery.outcrop.moss-basin,,,,10,,
-obstacle_gypsum_rose,obstacle,scenery.outcrop.gypsum-rose,,,,10,,
-obstacle_ammonite_slab,obstacle,scenery.outcrop.ammonite-slab,,,,10,,
-obstacle_karst_needles,obstacle,scenery.outcrop.karst-needles,,,,10,,
-obstacle_ivy_column,obstacle,scenery.relic.ivy-column,,,,10,,
-obstacle_sea_cobbles,obstacle,scenery.outcrop.sea-cobbles,,,,10,,
-obstacle_pine_cleft,obstacle,scenery.outcrop.pine-cleft,,,,10,,
-obstacle_malachite_vein,obstacle,scenery.outcrop.malachite-vein,,,,10,,
-obstacle_sandstone_wave,obstacle,scenery.outcrop.sandstone-wave,,,,10,,
-obstacle_milky_quartz,obstacle,scenery.outcrop.milky-quartz,,,,10,,
-obstacle_lichen_wall,obstacle,scenery.outcrop.lichen-wall,,,front,10,,
-obstacle_old_millstone,obstacle,scenery.relic.old-millstone,,,,10,,
-obstacle_roped_lava,obstacle,scenery.outcrop.roped-lava,,,,10,,
-obstacle_snow_tor,obstacle,scenery.outcrop.snow-tor,,,,10,,
-obstacle_agate_core,obstacle,scenery.outcrop.agate-core,,,,10,,
-obstacle_barnacle_reef,obstacle,scenery.outcrop.barnacle-reef,,,,10,,
-obstacle_basalt_fall,obstacle,scenery.outcrop.basalt-fall,,,,10,,
-obstacle_ivy_stairs,obstacle,scenery.relic.ivy-stairs,,,front,10,,
-obstacle_tufa_vents,obstacle,scenery.outcrop.tufa-vents,,,,10,,
-obstacle_reed_shingle,obstacle,scenery.marsh.reed-shingle,,,,10,,
-obstacle_saguaro_fork,obstacle,scenery.cactus.saguaro-fork,,,,10,,
-obstacle_blue_agave,obstacle,scenery.cactus.blue-agave,,,,10,,
-obstacle_prickly_pear,obstacle,scenery.cactus.prickly-pear,,,,10,,
-obstacle_bleached_ribs,obstacle,scenery.relic.bleached-ribs,bones,,,10,,
-obstacle_termite_spire,obstacle,scenery.cactus.termite-spire,,,,10,,
-obstacle_thorn_relic,obstacle,scenery.cactus.thorn-relic,,,,10,,
-obstacle_dry_well,obstacle,scenery.relic.dry-well,,,,10,,
-obstacle_buried_amphorae,obstacle,scenery.relic.buried-amphorae,,,,10,,
-obstacle_sun_pylon,obstacle,scenery.relic.sun-pylon,,,,10,,
-obstacle_date_palm,obstacle,scenery.cactus.date-palm,,,,10,,
-obstacle_barrel_colony,obstacle,scenery.cactus.barrel-colony,,,,10,,
-obstacle_ocotillo,obstacle,scenery.cactus.ocotillo,,,,10,,
-obstacle_wind_arch,obstacle,scenery.outcrop.wind-arch,,,front,10,,
-obstacle_desert_rose,obstacle,scenery.outcrop.desert-rose,,,,10,,
-obstacle_caprock,obstacle,scenery.outcrop.caprock,,,,10,,
-obstacle_caravan_cart,obstacle,scenery.relic.caravan-cart,,,front,10,,
-obstacle_cliff_tomb,obstacle,scenery.relic.cliff-tomb,,,front,10,,
-obstacle_striped_shelter,obstacle,scenery.relic.striped-shelter,,,front,10,,
-obstacle_grounded_skiff,obstacle,scenery.relic.grounded-skiff,,,,10,,
-obstacle_lily_shoal,obstacle,scenery.marsh.lily-shoal,,,,10,,
-obstacle_broken_jetty,obstacle,scenery.relic.broken-jetty,,,front,10,,
-obstacle_cotton_hummock,obstacle,scenery.marsh.cotton-hummock,,,,10,,
-obstacle_pitcher_bog,obstacle,scenery.marsh.pitcher-bog,,,,10,,
-obstacle_bog_snag,obstacle,scenery.marsh.bog-snag,dead-accent,,,10,,
-obstacle_cypress_knees,obstacle,scenery.marsh.cypress-knees,,,,10,,
-obstacle_fungus_raft,obstacle,scenery.marsh.fungus-raft,dead-accent,,,10,,
-obstacle_mangrove_islet,obstacle,scenery.marsh.mangrove-islet,,,,10,,
-obstacle_stranded_wheel,obstacle,scenery.relic.stranded-wheel,,,front,10,,
-obstacle_yellow_flag,obstacle,scenery.marsh.yellow-flag,,,,10,,
-obstacle_willow_creels,obstacle,scenery.relic.willow-creels,,,,10,,
-obstacle_peat_bluff,obstacle,scenery.marsh.peat-bluff,,,front,10,,
-obstacle_antler_mire,obstacle,scenery.marsh.antler-mire,bones,,,10,,
-obstacle_cranberry_mat,obstacle,scenery.marsh.cranberry-mat,,,,10,,
-obstacle_flooded_arch,obstacle,scenery.relic.flooded-arch,,,front,10,,
-obstacle_weeping_willow,obstacle,scenery.marsh.weeping-willow,,,,10,,
-obstacle_swamp_arum,obstacle,scenery.marsh.swamp-arum,,,,10,,
-obstacle_autumn_mound,obstacle,scenery.thicket.autumn-mound,accent,,,10,,
-obstacle_branch_tangle,obstacle,scenery.thicket.branch-tangle,dead-accent,,,10,,
-obstacle_timber_stack,obstacle,scenery.relic.timber-stack,,,front,10,,
-obstacle_uprooted_fir,obstacle,scenery.thicket.uprooted-fir,accent; dead-accent,,,10,,
-obstacle_split_stump,obstacle,scenery.thicket.split-stump,accent; dead-accent,,,10,,
-obstacle_hollow_elder,obstacle,scenery.thicket.hollow-elder,accent; dead-accent,,,10,,
-obstacle_ivy_boulder,obstacle,scenery.thicket.ivy-boulder,accent,,,10,,
-obstacle_strangler_roots,obstacle,scenery.thicket.strangler-roots,accent,,,10,,
-obstacle_fungal_bloom,obstacle,scenery.thicket.fungal-bloom,mushrooms,,,10,,
-obstacle_thorn_brake,obstacle,scenery.thicket.thorn-brake,dead-accent,,,10,,
-obstacle_snapped_birch,obstacle,scenery.thicket.snapped-birch,accent; dead-accent,,,10,,
-obstacle_nurse_log,obstacle,scenery.thicket.nurse-log,accent,,,10,,
-obstacle_leaf_fence,obstacle,scenery.relic.leaf-fence,,,front,10,,
-obstacle_beaver_dam,obstacle,scenery.marsh.beaver-dam,,,front,10,,
-obstacle_chopping_block,obstacle,scenery.relic.chopping-block,,,,10,,
-obstacle_charred_fork,obstacle,scenery.thicket.charred-fork,dead-accent,,,10,,
-obstacle_puffball_bank,obstacle,scenery.thicket.puffball-bank,mushrooms,,,10,,
-obstacle_vine_spire,obstacle,scenery.thicket.vine-spire,,,,10,,
-obstacle_hollow_sentinel,obstacle,scenery.thicket.hollow-sentinel,dead-accent,,,10,,
-obstacle_fallen_spruce_crown,obstacle,scenery.thicket.fallen-spruce-crown,accent,,,10,,
-obstacle_earth_root_plate,obstacle,scenery.thicket.earth-root-plate,dead-accent,,front,10,,
-obstacle_bramble_wall,obstacle,scenery.thicket.bramble-wall,,,front,10,,
-obstacle_scarlet_caps,obstacle,scenery.thicket.scarlet-caps,mushrooms,,,10,,
-obstacle_abandoned_nest,obstacle,scenery.thicket.abandoned-nest,,,,10,,
-clutter_meadow_grass,clutter,,tuft,grass; dirt; highlands; forest-floor,,10,,
-clutter_blue_fescue,clutter,,tuft,highlands; rough; rocky-ground; sand,,10,,
-clutter_dry_grass,clutter,,tuft,dirt; rough; sand; wasteland; tundra; beach,,10,,
-clutter_sedge,clutter,,tuft; reed,swamp; grass; forest-floor; shallow-water,,10,,
-clutter_seed_grass,clutter,,tuft,grass; dirt; highlands,,10,,
-clutter_white_clover,clutter,,flower,grass; dirt,,10,,
-clutter_plantain,clutter,,tuft,grass; dirt; rough,,10,,
-clutter_wood_fern,clutter,,tuft,forest-floor; swamp; highlands,,10,,
-clutter_bilberry,clutter,,tuft,forest-floor; highlands; tundra,,10,,
-clutter_heather,clutter,,flower,highlands; tundra; rough; stone-circles,,10,,
-clutter_wild_thyme,clutter,,flower,highlands; rough; rocky-ground; grass,,10,,
-clutter_bearberry,clutter,,tuft,tundra; highlands; snow; rocky-ground,,10,,
-clutter_daisies,clutter,,flower,grass; highlands; dirt,,10,,
-clutter_buttercups,clutter,,flower,grass; swamp; dirt,,10,,
-clutter_bluebells,clutter,,flower,forest-floor; grass,,10,,
-clutter_wild_strawberry,clutter,,flower,forest-floor; grass,,10,,
-clutter_soft_rush,clutter,,reed,swamp; shallow-water; grass,,10,,
-clutter_quaking_grass,clutter,,tuft,grass; highlands; dirt,,10,,
-clutter_sweet_flag,clutter,,reed,swamp; shallow-water; beach,,10,,
-clutter_cottongrass,clutter,,tuft; reed,swamp; tundra; highlands,,10,,
-clutter_trailing_ivy,clutter,,tuft,forest-floor; grass; rocky-ground,,10,,
-clutter_wood_sorrel,clutter,,tuft,forest-floor; swamp,,10,,
-clutter_horsetail,clutter,,reed,swamp; forest-floor; dirt,,10,,
-clutter_stonecrop,clutter,,tuft,rocky-ground; rough; highlands; stone-circles; sand,,10,,
-clutter_wild_mint,clutter,,tuft,grass; swamp; dirt,,10,,
-clutter_yarrow,clutter,,flower,grass; dirt; rough; highlands,,10,,
-clutter_creeping_juniper,clutter,,tuft,highlands; tundra; rocky-ground; snow,,10,,
-clutter_crowberry,clutter,,tuft,tundra; highlands; snow; stone-circles,,10,,
-clutter_field_poppy,clutter,,flower,grass; dirt; rough,,10,,
-clutter_cornflower,clutter,,flower,grass; dirt,,10,,
-clutter_primrose,clutter,,flower,forest-floor; grass; highlands,,10,,
-clutter_sweet_violet,clutter,,flower,forest-floor; grass,,10,,
-clutter_cattails,clutter,,reed,swamp; shallow-water,,10,,
-clutter_tussock,clutter,,tuft,swamp; tundra; grass,,10,,
-clutter_bog_arum,clutter,,reed,swamp; forest-floor,,10,,
-clutter_marsh_marigold,clutter,,flower,swamp; shallow-water; grass,,10,,
-clutter_bogbean,clutter,,reed,swamp; shallow-water,,10,,
-clutter_sundew,clutter,,tuft,swamp; tundra,,10,,
-clutter_sphagnum,clutter,,tuft,swamp; tundra; forest-floor,,10,,
-clutter_bog_rosemary,clutter,,flower,swamp; tundra,,10,,
-clutter_arrowhead,clutter,,reed,shallow-water; swamp,,10,,
-clutter_yellow_iris,clutter,,reed,shallow-water; swamp,,10,,
-clutter_flowering_rush,clutter,,reed,shallow-water; swamp,,10,,
-clutter_water_plantain,clutter,,reed,shallow-water; swamp; beach,,10,,
-clutter_duckweed,clutter,,reed,shallow-water; swamp,,10,,
-clutter_frogbit,clutter,,reed,shallow-water; swamp,,10,,
-clutter_white_water_lily,clutter,,reed,shallow-water; swamp,,10,,
-clutter_water_crowfoot,clutter,,reed,shallow-water; swamp,,10,,
-clutter_oak_litter,clutter,,tuft; litter,forest-floor; grass; dirt,,10,,
-clutter_golden_leaves,clutter,,tuft; litter,forest-floor; tundra; grass,,10,,
-clutter_twig_scatter,clutter,,tuft; litter,forest-floor; dirt; rough; wasteland; cursed-lands,,10,,
-clutter_mossy_fork,clutter,,tuft; litter,forest-floor; swamp,,10,,
-clutter_sawn_logs,clutter,,tuft; litter,forest-floor; dirt,,10,,
-clutter_cut_stump,clutter,,tuft; litter,forest-floor; dirt; grass,,10,,
-clutter_wood_chips,clutter,,tuft; litter,forest-floor; dirt,,10,,
-clutter_pine_cones,clutter,,tuft; litter,forest-floor; highlands; snow; tundra,,10,,
-clutter_honey_caps,clutter,,flower; litter,forest-floor; subterranean; swamp,,10,,
-clutter_red_caps,clutter,,flower; litter,forest-floor; subterranean; cursed-lands,,10,,
-clutter_creeping_ivy,clutter,,tuft,forest-floor; cursed-lands; rocky-ground,,10,,
-clutter_bramble_runner,clutter,,tuft,forest-floor; cursed-lands; wasteland; rough,,10,,
-clutter_maple_drift,clutter,,tuft; litter,forest-floor; grass; tundra,,10,,
-clutter_dry_fronds,clutter,,tuft; litter,forest-floor; wasteland; cursed-lands,,10,,
-clutter_spruce_tip,clutter,,tuft; litter,forest-floor; snow; highlands,,10,,
-clutter_fallen_acorns,clutter,,tuft; litter,forest-floor; grass,,10,,
-clutter_broken_birch,clutter,,tuft; litter,forest-floor; snow; tundra,,10,,
-clutter_split_firewood,clutter,,tuft; litter,dirt; forest-floor,,10,,
-clutter_sawn_rounds,clutter,,tuft; litter,dirt; forest-floor,,10,,
-clutter_exposed_roots,clutter,,tuft; litter,forest-floor; rough; cursed-lands; wasteland,,10,,
-clutter_chanterelles,clutter,,flower; litter,forest-floor; subterranean,,10,,
-clutter_shelf_fungi,clutter,,flower; litter,forest-floor; subterranean; swamp,,10,,
-clutter_sorrel_litter,clutter,,tuft; litter,forest-floor; grass,,10,,
-clutter_grapevine,clutter,,tuft,grass; dirt; rough,,10,,
-obstacle_aurochs,obstacle,,bones,grass; dirt; rough; wasteland; sand,,10,0.4,
-obstacle_mammoth,obstacle,,bones,tundra; snow; highlands; rough,,10,0.4,
-obstacle_ram,obstacle,,bones,highlands; rough; rocky-ground; snow; tundra,,10,0.4,
-obstacle_stag,obstacle,,bones,forest-floor; grass; highlands; tundra; snow,,10,0.4,
-obstacle_boar,obstacle,,bones,forest-floor; dirt; swamp; grass,,10,0.4,
-obstacle_crocodile,obstacle,,bones,swamp; beach; sand; shallow-water,,10,0.4,
-obstacle_drake,obstacle,,bones,wasteland; cursed-lands; lava; rocky-ground; subterranean,,10,0.4,
-obstacle_scorpion,obstacle,,bones,sand; wasteland; lava; rough,,10,0.4,
-obstacle_crab,obstacle,,bones,beach; sand; shallow-water; swamp,,10,0.4,
-obstacle_leviathan,obstacle,scenery.skeleton.leviathan,,,,10,0.36,
-obstacle_whale_ribs,obstacle,scenery.skeleton.whale-ribs,,,,10,0.36,
-obstacle_mammoth_fall,obstacle,scenery.skeleton.mammoth-fall,,,,10,0.36,
-obstacle_ivory_bed,obstacle,scenery.skeleton.ivory-bed,,,,10,0.36,
-obstacle_elder_dragon,obstacle,scenery.skeleton.elder-dragon,,,,10,0.36,
-obstacle_coilwyrm,obstacle,scenery.skeleton.coilwyrm,,,,10,0.36,
-obstacle_triceratops,obstacle,scenery.skeleton.triceratops,,,,10,0.36,
-obstacle_stegosaurus,obstacle,scenery.skeleton.stegosaurus,,,,10,0.36,
-obstacle_tyrannosaur,obstacle,scenery.skeleton.tyrannosaur,,,,10,0.36,
-building_hearth_cottage,obstacle,scenery.hamlet.hearth-cottage,,,front,10,0.32,
-building_weaver_house,obstacle,scenery.hamlet.weaver-house,,,front,10,0.32,
-building_hay_barn,obstacle,scenery.hamlet.hay-barn,,,front,10,0.32,
-building_charcoal_hut,obstacle,scenery.hamlet.charcoal-hut,,,front,10,0.32,
-building_derelict_croft,obstacle,scenery.hamlet.derelict-croft,,,front,10,0.32,
-building_burned_byre,obstacle,scenery.hamlet.burned-byre,,,,10,0.32,
-building_turf_longhouse,obstacle,scenery.hamlet.turf-longhouse,,,front,10,0.32,
-building_reed_farmstead,obstacle,scenery.hamlet.reed-farmstead,,,front,10,0.32,
-building_raised_granary,obstacle,scenery.hamlet.raised-granary,,,front,10,0.32,
-building_woodcutter_lodge,obstacle,scenery.hamlet.woodcutter-lodge,,,front,10,0.32,
-building_ivy_shell,obstacle,scenery.hamlet.ivy-shell,,,,10,0.32,
-building_open_hayloft,obstacle,scenery.hamlet.open-hayloft,,,front,10,0.32,
-building_brook_mill,obstacle,scenery.hamlet.brook-mill,,,front,10,0.32,
-building_alpine_home,obstacle,scenery.hamlet.alpine-home,,,front,10,0.32,
-building_clay_house,obstacle,scenery.hamlet.clay-house,,,front,10,0.32,
-building_bell_chapel,obstacle,scenery.hamlet.bell-chapel,,,front,10,0.32,
-building_village_oven,obstacle,scenery.hamlet.village-oven,,,front,10,0.32,
-building_ruined_dovecote,obstacle,scenery.hamlet.ruined-dovecote,,,front,10,0.32,
-building_post_windmill,obstacle,scenery.hamlet.post-windmill,,,front,10,0.32,
-building_oak_longhall,obstacle,scenery.hamlet.oak-longhall,,,front,10,0.32,
-building_fisher_stilts,obstacle,scenery.hamlet.fisher-stilts,,,front,10,0.32,
-building_corbel_huts,obstacle,scenery.hamlet.corbel-huts,,,front,10,0.32,
-building_dyer_cottage,obstacle,scenery.hamlet.dyer-cottage,,,front,10,0.32,
-building_fire_damaged_inn,obstacle,scenery.hamlet.fire-damaged-inn,,,front,10,0.32,
-rural_hoop_wagon,obstacle,scenery.farmyard.hoop-wagon,,,,10,0.32,
-rural_straw_rick,obstacle,scenery.farmyard.straw-rick,,,,10,0.32,
-rural_apple_press,obstacle,scenery.farmyard.apple-press,,,,10,0.32,
-rural_broken_cart,obstacle,scenery.farmyard.broken-cart,,,,10,0.32,
-rural_well_sweep,obstacle,scenery.farmyard.well-sweep,,,,10,0.32,
-rural_warp_loom,obstacle,scenery.farmyard.warp-loom,,,front,10,0.32,
-rural_timber_wagon,obstacle,scenery.farmyard.timber-wagon,,,,10,0.32,
-rural_skep_shelter,obstacle,scenery.farmyard.skep-shelter,,,front,10,0.32,
-rural_edge_runner,obstacle,scenery.farmyard.edge-runner,,,,10,0.32,
-rural_hay_hurdle,obstacle,scenery.farmyard.hay-hurdle,,,,10,0.32,
-rural_net_boat,obstacle,scenery.farmyard.net-boat,,,,10,0.32,
-rural_kiln_ruin,obstacle,scenery.farmyard.kiln-ruin,,,front,10,0.32,
+model,role,row,dresses,terrains,facing,weight,scale,seat,notes
+tree_pedunculate_oak,tree,,tree,grass; dirt; forest-floor; highlands,,10,,,Pedunculate oak; 15 m
+tree_silver_birch,tree,,tree,grass; forest-floor; highlands; tundra; snow,,10,,,Silver birch; 16 m
+tree_eurasian_aspen,tree,,tree,grass; forest-floor; highlands; tundra,,10,,,Eurasian aspen; 18 m
+tree_norway_maple,tree,,tree,grass; dirt; forest-floor,,10,,,Norway maple; 14 m
+tree_white_willow,tree,,tree,grass; swamp; forest-floor; dirt,,8,,,White willow; 12 m
+tree_rowan,tree,,tree,grass; forest-floor; highlands; tundra,,8,,,Rowan; 10 m
+tree_norway_spruce,tree,,tree; pine,forest-floor; highlands; snow; tundra,,10,,,Norway spruce; 16 m
+tree_scots_pine,tree,,tree; pine,forest-floor; highlands; dirt; rough; snow; sand,,10,,,Scots pine; 17 m
+tree_italian_cypress,tree,,tree; pine,grass; dirt; rough; sand,,4,,,Italian cypress; 13 m
+tree_blue_spruce,tree,,tree; pine,snow; highlands; tundra; forest-floor,,8,,,Blue spruce; 12 m
+tree_european_larch,tree,,tree; pine,highlands; forest-floor; tundra; snow,,8,,,European larch; 16 m
+tree_windswept_pine,tree,,tree; pine,highlands; rough; rocky-ground; snow,,6,,,Windswept pine; 9 m; leans to +X
+tree_black_spruce,tree,,tree; pine,snow; tundra; swamp; forest-floor,,8,,,Black spruce; 15 m
+tree_engelmann_spruce,tree,,tree; pine,snow; highlands; tundra,,8,,,Engelmann spruce; 16 m
+tree_red_pine,tree,,tree; pine,forest-floor; highlands; dirt; grass,,8,,,Red pine; 17 m
+tree_eastern_white_pine,tree,,tree; pine,forest-floor; grass; highlands,,8,,,Eastern white pine; 14 m
+tree_italian_stone_pine,tree,,tree; pine,grass; dirt; rough; sand; beach,,5,,,Italian stone pine; 13 m
+tree_european_beech,tree,,tree,forest-floor; grass; highlands,,10,,,European beech; 16 m
+tree_silver_fir,tree,,tree; pine,forest-floor; highlands; snow,,8,,,European silver fir; 19 m
+tree_american_sweetgum,tree,,tree,forest-floor; grass; dirt; tundra,,5,,,American sweetgum; autumn; 15 m
+tree_western_redcedar,tree,,tree; pine,forest-floor; swamp; highlands,,6,,,Western redcedar; 18 m
+tree_small_leaved_linden,tree,,tree,grass; forest-floor; dirt,,8,,,Small-leaved linden; 14 m
+tree_eastern_hemlock,tree,,tree; pine,forest-floor; highlands; swamp; snow,,6,,,Eastern hemlock; 17 m
+tree_swiss_stone_pine,tree,,tree; pine,highlands; snow; rocky-ground; tundra,,8,,,Swiss stone pine; 12 m
+tree_subalpine_fir,tree,,tree; pine,highlands; snow; tundra,,8,,,Subalpine fir; 16 m
+tree_mountain_birch,tree,,tree,highlands; tundra; snow; rough,,8,,,Mountain birch; 9 m
+tree_alpine_larch,tree,,tree; pine,highlands; rocky-ground; tundra; snow,,6,,,Alpine larch; autumn; 14 m
+tree_bristlecone_pine,tree,,tree; pine,highlands; rocky-ground; rough; wasteland,,6,,,Bristlecone pine; 8 m
+tree_mountain_hemlock,tree,,tree; pine,highlands; snow; rocky-ground,,6,,,Mountain hemlock; 11 m; leans to +X
+tree_honey_mesquite,tree,,tree,sand; rough; wasteland; dirt,,8,,,Honey mesquite; 9 m
+tree_date_palm,tree,,tree,sand; beach,,8,,,Date palm; 14 m: oases
+tree_blue_palo_verde,tree,,tree,sand; rough; wasteland,,6,,,Blue palo verde; in bloom; 8 m
+tree_joshua_tree,tree,,tree,sand; wasteland; rough,,8,,,Joshua tree; 6 m
+tree_wild_olive,tree,,tree,rough; dirt; rocky-ground; highlands,,8,,,Wild olive; 7 m: rocky slopes
+tree_desert_willow,tree,,tree,sand; dirt; rough,,6,,,Desert willow; in bloom; 6 m
+tree_kapok,tree,,tree,swamp; grass,,2,,,Kapok; 23 m
+tree_coconut_palm,tree,,tree,beach; sand,,8,,,Coconut palm; 17 m; leans to +X
+tree_red_mangrove,tree,,tree,swamp; beach; shallow-water,,8,,,Red mangrove; 10 m
+tree_banyan,tree,,tree,swamp; grass,,2,,,Banyan; 14 m; wide
+tree_african_oil_palm,tree,,tree,beach; swamp; sand,,5,,,African oil palm; 12 m
+tree_royal_poinciana,tree,,tree,grass; sand; beach,,2,,,Royal poinciana; in flower; 12 m
+tree_meranti,tree,,tree,swamp; forest-floor,,3,,,Meranti; 23 m
+tree_betel_nut_palm,tree,,tree,beach; swamp,,5,,,Betel nut palm; 16 m
+tree_teak,tree,,tree,forest-floor; grass; dirt,,4,,,Teak; 16 m
+tree_tropical_almond,tree,,tree,beach; sand; grass,,4,,,Tropical almond; 12 m
+tree_coastal_pandanus,tree,,tree,beach; sand; swamp,,6,,,Coastal pandanus; 7 m
+tree_durian,tree,,tree,swamp; forest-floor,,3,,,Durian; 17 m
+tree_african_baobab,tree,,tree,sand; wasteland; rough; dirt,,5,,,African baobab; 14 m
+tree_chinese_fan_palm,tree,,tree,beach; sand; swamp,,5,,,Chinese fan palm; 13 m
+tree_blue_jacaranda,tree,,tree,grass; dirt,,2,,,Blue jacaranda; violet; 12 m
+tree_canary_dragon_tree,tree,,tree,rocky-ground; rough; sand; lava,,5,,,Canary Island dragon tree; 8 m: rocky slopes
+tree_mango,tree,,tree,grass; swamp; beach,,3,,,Mango; 11 m
+tree_umbrella_thorn,tree,,tree,sand; wasteland; rough; dirt,,6,,,Umbrella thorn; 10 m; wide
+tree_bald_cypress,tree,,tree; pine,swamp; shallow-water; forest-floor,,8,,,Bald cypress; 19 m: marsh and river margins
+tree_travellers_tree,tree,,tree,beach; swamp; sand,front,3,,,Traveller's tree; 12 m: its fan faces the camera
+tree_ginkgo,tree,,tree,grass; highlands; forest-floor,,3,,,Ginkgo; autumn; 15 m
+tree_queensland_bottle_tree,tree,,tree,sand; wasteland; rough; dirt,,4,,,Queensland bottle tree; 10 m
+tree_rainbow_eucalyptus,tree,,tree,swamp; forest-floor; grass,,2,,,Rainbow eucalyptus; 24 m
+tree_monkey_puzzle,tree,,tree; pine,highlands; rocky-ground; rough; snow,,4,,,Monkey puzzle; 16 m
+deadtree_bleached_snag,deadtree,,dead-tree,wasteland; sand; cursed-lands; snow; beach,,8,,,Bleached snag; 14 m
+deadtree_charred_oak,deadtree,,dead-tree,lava; cursed-lands; wasteland,,10,,,Charred oak; 9 m
+deadtree_dry_spruce,deadtree,,dead-tree,snow; tundra; highlands; cursed-lands,,8,,,Dry spruce; 16 m
+deadtree_gnarled_oak,deadtree,,dead-tree,cursed-lands; swamp; wasteland; rough,,10,,,Gnarled oak; 11 m
+deadtree_marsh_willow,deadtree,,dead-tree,swamp; cursed-lands; shallow-water,,10,,,Marsh willow; 9 m
+deadtree_twin_birch,deadtree,,dead-tree,snow; tundra; swamp; cursed-lands,,8,,,Twin birch; 13 m
+deadtree_windswept_pine,deadtree,,dead-tree,rough; highlands; snow; wasteland,,6,,,Windswept pine; 10 m; leans to +X
+deadtree_winter_elm,deadtree,,dead-tree,snow; tundra; cursed-lands; dirt,,8,,,Winter elm; 14 m
+deadtree_burnt_cedar,deadtree,,dead-tree,lava; cursed-lands; wasteland,,10,,,Burnt cedar; 13 m
+deadtree_crooked_juniper,deadtree,,dead-tree,rough; wasteland; sand; rocky-ground,,8,,,Crooked juniper; 8 m
+deadtree_dry_thorn,deadtree,,dead-tree,sand; wasteland; rough,,8,,,Dry thorn; 9 m
+deadtree_hanging_crown,deadtree,,dead-tree,cursed-lands; swamp; wasteland,,8,,,Hanging crown; 9 m
+deadtree_shattered_chestnut,deadtree,,dead-tree,cursed-lands; wasteland; rough; dirt,,6,,,Shattered chestnut; 6 m
+deadtree_silver_poplar,deadtree,,dead-tree,snow; tundra; swamp; cursed-lands,,6,,,Silver poplar; 14 m
+deadtree_split_ash,deadtree,,dead-tree,cursed-lands; wasteland; rough; lava,,8,,,Split ash; 12 m
+deadtree_storm_pine,deadtree,,dead-tree,snow; highlands; cursed-lands; rough,,8,,,Storm pine; 15 m
+deadtree_windthrow,deadtree,scenery.deadwood.windthrow,,,,10,,,Windthrow: a fallen tree 19 m long; its own row
+shrub_green_alder,shrub,,bush; undergrowth,forest-floor; swamp; tundra; grass,,10,,,Green alder; 3.2 m
+shrub_common_juniper,shrub,,bush; undergrowth,highlands; rough; tundra; rocky-ground; snow,,10,,,Common juniper; 2.4 m
+shrub_dwarf_birch,shrub,,bush; undergrowth,tundra; snow; highlands; swamp,,10,,,Dwarf birch; 0.9 m
+shrub_mountain_pine,shrub,,bush; undergrowth,highlands; rocky-ground; snow; tundra,,10,,,Mountain pine; 1.7 m
+shrub_downy_willow,shrub,,bush; undergrowth,tundra; swamp; snow,,10,,,Downy willow; 1.35 m
+shrub_red_currant,shrub,,bush; undergrowth,forest-floor; grass; dirt,,10,,,Red currant; 1.2 m
+shrub_common_hazel,shrub,,bush; undergrowth,forest-floor; grass; dirt,,10,,,Common hazel; 2.6 m
+shrub_dog_rose,shrub,,bush; undergrowth,grass; dirt; forest-floor; rough,,10,,,Dog rose; in bloom; 1.45 m
+shrub_common_box,shrub,,bush; undergrowth,grass; highlands; rough; rocky-ground,,10,,,Common box; 1.15 m
+shrub_black_elder,shrub,,bush; undergrowth,forest-floor; grass; dirt; swamp,,10,,,Black elder; in bloom; 2.35 m
+shrub_scotch_broom,shrub,,bush; undergrowth,rough; sand; highlands; dirt; wasteland,,10,,,Scotch broom; in bloom; 1.65 m
+shrub_common_barberry,shrub,,bush; undergrowth,rough; dirt; highlands; grass,,10,,,Common barberry; in fruit; 1.35 m
+obstacle_granite_erratic,obstacle,scenery.outcrop.granite-erratic,accent,,,10,,,
+obstacle_basalt_pipes,obstacle,scenery.outcrop.basalt-pipes,,,,10,,,
+obstacle_sandstone_steps,obstacle,scenery.outcrop.sandstone-steps,,,,10,,,
+obstacle_river_shingle,obstacle,scenery.outcrop.river-shingle,,,,10,,,
+obstacle_moss_twins,obstacle,scenery.outcrop.moss-twins,accent,,,10,,,
+obstacle_tilted_slate,obstacle,scenery.outcrop.tilted-slate,,,,10,,,
+obstacle_ivy_crag,obstacle,scenery.outcrop.ivy-crag,accent,,,10,,,
+obstacle_chalk_scree,obstacle,scenery.outcrop.chalk-scree,,,,10,,,
+obstacle_balanced_cairn,obstacle,scenery.outcrop.balanced-cairn,,,,10,,,
+obstacle_split_quartzite,obstacle,scenery.outcrop.split-quartzite,,,,10,,,
+obstacle_volcanic_teeth,obstacle,scenery.outcrop.volcanic-teeth,,,,10,,,
+obstacle_fern_ledge,obstacle,scenery.outcrop.fern-ledge,accent,,,10,,,
+obstacle_tidal_arch,obstacle,scenery.outcrop.tidal-arch,,,front,10,,,
+obstacle_ochre_hoodoos,obstacle,scenery.outcrop.ochre-hoodoos,,,,10,,,
+obstacle_iron_nodules,obstacle,scenery.outcrop.iron-nodules,,,,10,,,
+obstacle_obsidian_scree,obstacle,scenery.outcrop.obsidian-scree,,,,10,,,
+obstacle_ivy_dolmen,obstacle,scenery.relic.ivy-dolmen,,,,10,,,
+obstacle_folded_gneiss,obstacle,scenery.outcrop.folded-gneiss,,,,10,,,
+obstacle_heather_circle,obstacle,scenery.outcrop.heather-circle,,,,10,,,
+obstacle_amethyst_pocket,obstacle,scenery.outcrop.amethyst-pocket,,,,10,,,
+obstacle_wind_pedestal,obstacle,scenery.outcrop.wind-pedestal,,,,10,,,
+obstacle_crimson_creeper,obstacle,scenery.outcrop.crimson-creeper,accent,,,10,,,
+obstacle_moss_basin,obstacle,scenery.outcrop.moss-basin,,,,10,,,
+obstacle_gypsum_rose,obstacle,scenery.outcrop.gypsum-rose,,,,10,,,
+obstacle_ammonite_slab,obstacle,scenery.outcrop.ammonite-slab,,,,10,,,
+obstacle_karst_needles,obstacle,scenery.outcrop.karst-needles,,,,10,,,
+obstacle_ivy_column,obstacle,scenery.relic.ivy-column,,,,10,,,
+obstacle_sea_cobbles,obstacle,scenery.outcrop.sea-cobbles,,,,10,,,
+obstacle_pine_cleft,obstacle,scenery.outcrop.pine-cleft,,,,10,,,
+obstacle_malachite_vein,obstacle,scenery.outcrop.malachite-vein,,,,10,,,
+obstacle_sandstone_wave,obstacle,scenery.outcrop.sandstone-wave,,,,10,,,
+obstacle_milky_quartz,obstacle,scenery.outcrop.milky-quartz,,,,10,,,
+obstacle_lichen_wall,obstacle,scenery.outcrop.lichen-wall,,,front,10,,,
+obstacle_old_millstone,obstacle,scenery.relic.old-millstone,,,,10,,,
+obstacle_roped_lava,obstacle,scenery.outcrop.roped-lava,,,,10,,,
+obstacle_snow_tor,obstacle,scenery.outcrop.snow-tor,,,,10,,,
+obstacle_agate_core,obstacle,scenery.outcrop.agate-core,,,,10,,,
+obstacle_barnacle_reef,obstacle,scenery.outcrop.barnacle-reef,,,,10,,,
+obstacle_basalt_fall,obstacle,scenery.outcrop.basalt-fall,,,,10,,,
+obstacle_ivy_stairs,obstacle,scenery.relic.ivy-stairs,,,front,10,,,
+obstacle_tufa_vents,obstacle,scenery.outcrop.tufa-vents,,,,10,,,
+obstacle_reed_shingle,obstacle,scenery.marsh.reed-shingle,,,,10,,,
+obstacle_saguaro_fork,obstacle,scenery.cactus.saguaro-fork,,,,10,,,
+obstacle_blue_agave,obstacle,scenery.cactus.blue-agave,,,,10,,,
+obstacle_prickly_pear,obstacle,scenery.cactus.prickly-pear,,,,10,,,
+obstacle_bleached_ribs,obstacle,scenery.relic.bleached-ribs,bones,,,10,,,
+obstacle_termite_spire,obstacle,scenery.cactus.termite-spire,,,,10,,,
+obstacle_thorn_relic,obstacle,scenery.cactus.thorn-relic,,,,10,,,
+obstacle_dry_well,obstacle,scenery.relic.dry-well,,,,10,,,
+obstacle_buried_amphorae,obstacle,scenery.relic.buried-amphorae,,,,10,,,
+obstacle_sun_pylon,obstacle,scenery.relic.sun-pylon,,,,10,,,
+obstacle_date_palm,obstacle,scenery.cactus.date-palm,,,,10,,,
+obstacle_barrel_colony,obstacle,scenery.cactus.barrel-colony,,,,10,,,
+obstacle_ocotillo,obstacle,scenery.cactus.ocotillo,,,,10,,,
+obstacle_wind_arch,obstacle,scenery.outcrop.wind-arch,,,front,10,,,
+obstacle_desert_rose,obstacle,scenery.outcrop.desert-rose,,,,10,,,
+obstacle_caprock,obstacle,scenery.outcrop.caprock,,,,10,,,
+obstacle_caravan_cart,obstacle,scenery.relic.caravan-cart,,,front,10,,,
+obstacle_cliff_tomb,obstacle,scenery.relic.cliff-tomb,,,front,10,,,
+obstacle_striped_shelter,obstacle,scenery.relic.striped-shelter,,,front,10,,,
+obstacle_grounded_skiff,obstacle,scenery.relic.grounded-skiff,,,,10,,,
+obstacle_lily_shoal,obstacle,scenery.marsh.lily-shoal,,,,10,,,
+obstacle_broken_jetty,obstacle,scenery.relic.broken-jetty,,,front,10,,,
+obstacle_cotton_hummock,obstacle,scenery.marsh.cotton-hummock,,,,10,,,
+obstacle_pitcher_bog,obstacle,scenery.marsh.pitcher-bog,,,,10,,,
+obstacle_bog_snag,obstacle,scenery.marsh.bog-snag,dead-accent,,,10,,,
+obstacle_cypress_knees,obstacle,scenery.marsh.cypress-knees,,,,10,,,
+obstacle_fungus_raft,obstacle,scenery.marsh.fungus-raft,dead-accent,,,10,,,
+obstacle_mangrove_islet,obstacle,scenery.marsh.mangrove-islet,,,,10,,,
+obstacle_stranded_wheel,obstacle,scenery.relic.stranded-wheel,,,front,10,,,
+obstacle_yellow_flag,obstacle,scenery.marsh.yellow-flag,,,,10,,,
+obstacle_willow_creels,obstacle,scenery.relic.willow-creels,,,,10,,,
+obstacle_peat_bluff,obstacle,scenery.marsh.peat-bluff,,,front,10,,,
+obstacle_antler_mire,obstacle,scenery.marsh.antler-mire,bones,,,10,,,
+obstacle_cranberry_mat,obstacle,scenery.marsh.cranberry-mat,,,,10,,,
+obstacle_flooded_arch,obstacle,scenery.relic.flooded-arch,,,front,10,,,
+obstacle_weeping_willow,obstacle,scenery.marsh.weeping-willow,,,,10,,,
+obstacle_swamp_arum,obstacle,scenery.marsh.swamp-arum,,,,10,,,
+obstacle_autumn_mound,obstacle,scenery.thicket.autumn-mound,accent,,,10,,,
+obstacle_branch_tangle,obstacle,scenery.thicket.branch-tangle,dead-accent,,,10,,,
+obstacle_timber_stack,obstacle,scenery.relic.timber-stack,,,front,10,,,
+obstacle_uprooted_fir,obstacle,scenery.thicket.uprooted-fir,accent; dead-accent,,,10,,,
+obstacle_split_stump,obstacle,scenery.thicket.split-stump,accent; dead-accent,,,10,,,
+obstacle_hollow_elder,obstacle,scenery.thicket.hollow-elder,accent; dead-accent,,,10,,,
+obstacle_ivy_boulder,obstacle,scenery.thicket.ivy-boulder,accent,,,10,,,
+obstacle_strangler_roots,obstacle,scenery.thicket.strangler-roots,accent,,,10,,,
+obstacle_fungal_bloom,obstacle,scenery.thicket.fungal-bloom,mushrooms,,,10,,,
+obstacle_thorn_brake,obstacle,scenery.thicket.thorn-brake,dead-accent,,,10,,,
+obstacle_snapped_birch,obstacle,scenery.thicket.snapped-birch,accent; dead-accent,,,10,,,
+obstacle_nurse_log,obstacle,scenery.thicket.nurse-log,accent,,,10,,,
+obstacle_leaf_fence,obstacle,scenery.relic.leaf-fence,,,front,10,,,
+obstacle_beaver_dam,obstacle,scenery.marsh.beaver-dam,,,front,10,,,
+obstacle_chopping_block,obstacle,scenery.relic.chopping-block,,,,10,,,
+obstacle_charred_fork,obstacle,scenery.thicket.charred-fork,dead-accent,,,10,,,
+obstacle_puffball_bank,obstacle,scenery.thicket.puffball-bank,mushrooms,,,10,,,
+obstacle_vine_spire,obstacle,scenery.thicket.vine-spire,,,,10,,,
+obstacle_hollow_sentinel,obstacle,scenery.thicket.hollow-sentinel,dead-accent,,,10,,,
+obstacle_fallen_spruce_crown,obstacle,scenery.thicket.fallen-spruce-crown,accent,,,10,,,
+obstacle_earth_root_plate,obstacle,scenery.thicket.earth-root-plate,dead-accent,,front,10,,,
+obstacle_bramble_wall,obstacle,scenery.thicket.bramble-wall,,,front,10,,,
+obstacle_scarlet_caps,obstacle,scenery.thicket.scarlet-caps,mushrooms,,,10,,,
+obstacle_abandoned_nest,obstacle,scenery.thicket.abandoned-nest,,,,10,,,
+clutter_meadow_grass,clutter,,tuft,grass; dirt; highlands; forest-floor,,10,,,
+clutter_blue_fescue,clutter,,tuft,highlands; rough; rocky-ground; sand,,10,,,
+clutter_dry_grass,clutter,,tuft,dirt; rough; sand; wasteland; tundra; beach,,10,,,
+clutter_sedge,clutter,,tuft; reed,swamp; grass; forest-floor; shallow-water,,10,,,
+clutter_seed_grass,clutter,,tuft,grass; dirt; highlands,,10,,,
+clutter_white_clover,clutter,,flower,grass; dirt,,10,,,
+clutter_plantain,clutter,,tuft,grass; dirt; rough,,10,,,
+clutter_wood_fern,clutter,,tuft,forest-floor; swamp; highlands,,10,,,
+clutter_bilberry,clutter,,tuft,forest-floor; highlands; tundra,,10,,,
+clutter_heather,clutter,,flower,highlands; tundra; rough; stone-circles,,10,,,
+clutter_wild_thyme,clutter,,flower,highlands; rough; rocky-ground; grass,,10,,,
+clutter_bearberry,clutter,,tuft,tundra; highlands; snow; rocky-ground,,10,,,
+clutter_daisies,clutter,,flower,grass; highlands; dirt,,10,,,
+clutter_buttercups,clutter,,flower,grass; swamp; dirt,,10,,,
+clutter_bluebells,clutter,,flower,forest-floor; grass,,10,,,
+clutter_wild_strawberry,clutter,,flower,forest-floor; grass,,10,,,
+clutter_soft_rush,clutter,,reed,swamp; shallow-water; grass,,10,,,
+clutter_quaking_grass,clutter,,tuft,grass; highlands; dirt,,10,,,
+clutter_sweet_flag,clutter,,reed,swamp; shallow-water; beach,,10,,,
+clutter_cottongrass,clutter,,tuft; reed,swamp; tundra; highlands,,10,,,
+clutter_trailing_ivy,clutter,,tuft,forest-floor; grass; rocky-ground,,10,,,
+clutter_wood_sorrel,clutter,,tuft,forest-floor; swamp,,10,,,
+clutter_horsetail,clutter,,reed,swamp; forest-floor; dirt,,10,,,
+clutter_stonecrop,clutter,,tuft,rocky-ground; rough; highlands; stone-circles; sand,,10,,,
+clutter_wild_mint,clutter,,tuft,grass; swamp; dirt,,10,,,
+clutter_yarrow,clutter,,flower,grass; dirt; rough; highlands,,10,,,
+clutter_creeping_juniper,clutter,,tuft,highlands; tundra; rocky-ground; snow,,10,,,
+clutter_crowberry,clutter,,tuft,tundra; highlands; snow; stone-circles,,10,,,
+clutter_field_poppy,clutter,,flower,grass; dirt; rough,,10,,,
+clutter_cornflower,clutter,,flower,grass; dirt,,10,,,
+clutter_primrose,clutter,,flower,forest-floor; grass; highlands,,10,,,
+clutter_sweet_violet,clutter,,flower,forest-floor; grass,,10,,,
+clutter_cattails,clutter,,reed,swamp; shallow-water,,10,,,
+clutter_tussock,clutter,,tuft,swamp; tundra; grass,,10,,,
+clutter_bog_arum,clutter,,reed,swamp; forest-floor,,10,,,
+clutter_marsh_marigold,clutter,,flower,swamp; shallow-water; grass,,10,,,
+clutter_bogbean,clutter,,reed,swamp; shallow-water,,10,,,
+clutter_sundew,clutter,,tuft,swamp; tundra,,10,,,
+clutter_sphagnum,clutter,,tuft,swamp; tundra; forest-floor,,10,,,
+clutter_bog_rosemary,clutter,,flower,swamp; tundra,,10,,,
+clutter_arrowhead,clutter,,reed,shallow-water; swamp,,10,,,
+clutter_yellow_iris,clutter,,reed,shallow-water; swamp,,10,,,
+clutter_flowering_rush,clutter,,reed,shallow-water; swamp,,10,,,
+clutter_water_plantain,clutter,,reed,shallow-water; swamp; beach,,10,,,
+clutter_duckweed,clutter,,reed,shallow-water; swamp,,10,,,
+clutter_frogbit,clutter,,reed,shallow-water; swamp,,10,,,
+clutter_white_water_lily,clutter,,reed,shallow-water; swamp,,10,,,
+clutter_water_crowfoot,clutter,,reed,shallow-water; swamp,,10,,,
+clutter_oak_litter,clutter,,tuft; litter,forest-floor; grass; dirt,,10,,,
+clutter_golden_leaves,clutter,,tuft; litter,forest-floor; tundra; grass,,10,,,
+clutter_twig_scatter,clutter,,tuft; litter,forest-floor; dirt; rough; wasteland; cursed-lands,,10,,,
+clutter_mossy_fork,clutter,,tuft; litter,forest-floor; swamp,,10,,,
+clutter_sawn_logs,clutter,,tuft; litter,forest-floor; dirt,,10,,,
+clutter_cut_stump,clutter,,tuft; litter,forest-floor; dirt; grass,,10,,,
+clutter_wood_chips,clutter,,tuft; litter,forest-floor; dirt,,10,,,
+clutter_pine_cones,clutter,,tuft; litter,forest-floor; highlands; snow; tundra,,10,,,
+clutter_honey_caps,clutter,,flower; litter,forest-floor; subterranean; swamp,,10,,,
+clutter_red_caps,clutter,,flower; litter,forest-floor; subterranean; cursed-lands,,10,,,
+clutter_creeping_ivy,clutter,,tuft,forest-floor; cursed-lands; rocky-ground,,10,,,
+clutter_bramble_runner,clutter,,tuft,forest-floor; cursed-lands; wasteland; rough,,10,,,
+clutter_maple_drift,clutter,,tuft; litter,forest-floor; grass; tundra,,10,,,
+clutter_dry_fronds,clutter,,tuft; litter,forest-floor; wasteland; cursed-lands,,10,,,
+clutter_spruce_tip,clutter,,tuft; litter,forest-floor; snow; highlands,,10,,,
+clutter_fallen_acorns,clutter,,tuft; litter,forest-floor; grass,,10,,,
+clutter_broken_birch,clutter,,tuft; litter,forest-floor; snow; tundra,,10,,,
+clutter_split_firewood,clutter,,tuft; litter,dirt; forest-floor,,10,,,
+clutter_sawn_rounds,clutter,,tuft; litter,dirt; forest-floor,,10,,,
+clutter_exposed_roots,clutter,,tuft; litter,forest-floor; rough; cursed-lands; wasteland,,10,,,
+clutter_chanterelles,clutter,,flower; litter,forest-floor; subterranean,,10,,,
+clutter_shelf_fungi,clutter,,flower; litter,forest-floor; subterranean; swamp,,10,,,
+clutter_sorrel_litter,clutter,,tuft; litter,forest-floor; grass,,10,,,
+clutter_grapevine,clutter,,tuft,grass; dirt; rough,,10,,,
+obstacle_aurochs,obstacle,,bones,grass; dirt; rough; wasteland; sand,,10,0.4,,
+obstacle_mammoth,obstacle,,bones,tundra; snow; highlands; rough,,10,0.4,,
+obstacle_ram,obstacle,,bones,highlands; rough; rocky-ground; snow; tundra,,10,0.4,,
+obstacle_stag,obstacle,,bones,forest-floor; grass; highlands; tundra; snow,,10,0.4,,
+obstacle_boar,obstacle,,bones,forest-floor; dirt; swamp; grass,,10,0.4,,
+obstacle_crocodile,obstacle,,bones,swamp; beach; sand; shallow-water,,10,0.4,,
+obstacle_drake,obstacle,,bones,wasteland; cursed-lands; lava; rocky-ground; subterranean,,10,0.4,,
+obstacle_scorpion,obstacle,,bones,sand; wasteland; lava; rough,,10,0.4,,
+obstacle_crab,obstacle,,bones,beach; sand; shallow-water; swamp,,10,0.4,,
+obstacle_leviathan,obstacle,scenery.skeleton.leviathan,,,,10,0.36,,
+obstacle_whale_ribs,obstacle,scenery.skeleton.whale-ribs,,,,10,0.36,,
+obstacle_mammoth_fall,obstacle,scenery.skeleton.mammoth-fall,,,,10,0.36,,
+obstacle_ivory_bed,obstacle,scenery.skeleton.ivory-bed,,,,10,0.36,,
+obstacle_elder_dragon,obstacle,scenery.skeleton.elder-dragon,,,,10,0.36,,
+obstacle_coilwyrm,obstacle,scenery.skeleton.coilwyrm,,,,10,0.36,,
+obstacle_triceratops,obstacle,scenery.skeleton.triceratops,,,,10,0.36,,
+obstacle_stegosaurus,obstacle,scenery.skeleton.stegosaurus,,,,10,0.36,,
+obstacle_tyrannosaur,obstacle,scenery.skeleton.tyrannosaur,,,,10,0.36,,
+building_hearth_cottage,obstacle,scenery.hamlet.hearth-cottage,,,front,10,0.32,,
+building_weaver_house,obstacle,scenery.hamlet.weaver-house,,,front,10,0.32,,
+building_hay_barn,obstacle,scenery.hamlet.hay-barn,,,front,10,0.32,,
+building_charcoal_hut,obstacle,scenery.hamlet.charcoal-hut,,,front,10,0.32,,
+building_derelict_croft,obstacle,scenery.hamlet.derelict-croft,,,front,10,0.32,,
+building_burned_byre,obstacle,scenery.hamlet.burned-byre,,,,10,0.32,,
+building_turf_longhouse,obstacle,scenery.hamlet.turf-longhouse,,,front,10,0.32,,
+building_reed_farmstead,obstacle,scenery.hamlet.reed-farmstead,,,front,10,0.32,,
+building_raised_granary,obstacle,scenery.hamlet.raised-granary,,,front,10,0.32,,
+building_woodcutter_lodge,obstacle,scenery.hamlet.woodcutter-lodge,,,front,10,0.32,,
+building_ivy_shell,obstacle,scenery.hamlet.ivy-shell,,,,10,0.32,,
+building_open_hayloft,obstacle,scenery.hamlet.open-hayloft,,,front,10,0.32,,
+building_brook_mill,obstacle,scenery.hamlet.brook-mill,,,front,10,0.32,,
+building_alpine_home,obstacle,scenery.hamlet.alpine-home,,,front,10,0.32,,
+building_clay_house,obstacle,scenery.hamlet.clay-house,,,front,10,0.32,,
+building_bell_chapel,obstacle,scenery.hamlet.bell-chapel,,,front,10,0.32,,
+building_village_oven,obstacle,scenery.hamlet.village-oven,,,front,10,0.32,,
+building_ruined_dovecote,obstacle,scenery.hamlet.ruined-dovecote,,,front,10,0.32,,
+building_post_windmill,obstacle,scenery.hamlet.post-windmill,,,front,10,0.32,,
+building_oak_longhall,obstacle,scenery.hamlet.oak-longhall,,,front,10,0.32,,
+building_fisher_stilts,obstacle,scenery.hamlet.fisher-stilts,,,front,10,0.32,,
+building_corbel_huts,obstacle,scenery.hamlet.corbel-huts,,,front,10,0.32,,
+building_dyer_cottage,obstacle,scenery.hamlet.dyer-cottage,,,front,10,0.32,,
+building_fire_damaged_inn,obstacle,scenery.hamlet.fire-damaged-inn,,,front,10,0.32,,
+rural_hoop_wagon,obstacle,scenery.farmyard.hoop-wagon,,,,10,0.32,,
+rural_straw_rick,obstacle,scenery.farmyard.straw-rick,,,,10,0.32,,
+rural_apple_press,obstacle,scenery.farmyard.apple-press,,,,10,0.32,,
+rural_broken_cart,obstacle,scenery.farmyard.broken-cart,,,,10,0.32,,
+rural_well_sweep,obstacle,scenery.farmyard.well-sweep,,,,10,0.32,,
+rural_warp_loom,obstacle,scenery.farmyard.warp-loom,,,front,10,0.32,,
+rural_timber_wagon,obstacle,scenery.farmyard.timber-wagon,,,,10,0.32,,
+rural_skep_shelter,obstacle,scenery.farmyard.skep-shelter,,,front,10,0.32,,
+rural_edge_runner,obstacle,scenery.farmyard.edge-runner,,,,10,0.32,,
+rural_hay_hurdle,obstacle,scenery.farmyard.hay-hurdle,,,,10,0.32,,
+rural_net_boat,obstacle,scenery.farmyard.net-boat,,,,10,0.32,,
+rural_kiln_ruin,obstacle,scenery.farmyard.kiln-ruin,,,front,10,0.32,,
+obstacle_stilt_thicket,obstacle,scenery.backwater.stilt-thicket,,,,10,0.24,waterline,
+obstacle_moss_matriarch,obstacle,scenery.backwater.moss-matriarch,,,,10,0.24,waterline,
+obstacle_curtain_willow,obstacle,scenery.backwater.curtain-willow,,,,10,0.24,waterline,
+obstacle_river_oracle,obstacle,scenery.backwater.river-oracle,,,front,10,0.24,waterline,
+obstacle_rush_spit,obstacle,scenery.backwater.rush-spit,,,,10,0.24,waterline,
+obstacle_lotus_steps,obstacle,scenery.backwater.lotus-steps,,,,10,0.24,waterline,
+obstacle_fern_cairn,obstacle,scenery.backwater.fern-cairn,,,,10,0.24,waterline,
+obstacle_fungal_hollow,obstacle,scenery.backwater.fungal-hollow,,,,10,0.24,waterline,
+obstacle_flood_weir,obstacle,scenery.backwater.flood-weir,,,,10,0.24,waterline,
+obstacle_lost_landing,obstacle,scenery.backwater.lost-landing,,,front,10,0.24,waterline,
+obstacle_sunken_arcade,obstacle,scenery.backwater.sunken-arcade,,,front,10,0.24,waterline,
+obstacle_fallen_flutes,obstacle,scenery.backwater.fallen-flutes,,,,10,0.24,waterline,
+obstacle_red_mangrove,obstacle,scenery.backwater.red-mangrove,,,,10,0.24,waterline,
+obstacle_bald_cypress,obstacle,scenery.backwater.bald-cypress,,,,10,0.24,waterline,
+obstacle_tide_arch,obstacle,scenery.backwater.tide-arch,,,,10,0.24,waterline,
+obstacle_moss_shoal,obstacle,scenery.backwater.moss-shoal,,,,10,0.24,waterline,
+obstacle_snag_jam,obstacle,scenery.backwater.snag-jam,,,,10,0.24,waterline,
+obstacle_hollow_stools,obstacle,scenery.backwater.hollow-stools,,,,10,0.24,waterline,
+obstacle_reed_crescent,obstacle,scenery.backwater.reed-crescent,,,,10,0.24,waterline,
+obstacle_papyrus_bar,obstacle,scenery.backwater.papyrus-bar,,,,10,0.24,waterline,
+obstacle_rockbound_mangrove,obstacle,scenery.backwater.rockbound-mangrove,,,,10,0.24,waterline,
+obstacle_copper_cypress,obstacle,scenery.backwater.copper-cypress,,,,10,0.24,waterline,
+obstacle_nest_snag,obstacle,scenery.backwater.nest-snag,,,,10,0.24,waterline,
+obstacle_lotus_spine,obstacle,scenery.backwater.lotus-spine,,,,10,0.24,waterline,
+obstacle_root_raft,obstacle,scenery.backwater.root-raft,,,,10,0.24,waterline,
+obstacle_willow_stool,obstacle,scenery.backwater.willow-stool,,,,10,0.24,waterline,
+obstacle_pickerel_marsh,obstacle,scenery.backwater.pickerel-marsh,,,,10,0.24,waterline,
+obstacle_windrush,obstacle,scenery.backwater.windrush,,,,10,0.24,waterline,
+obstacle_riven_tor,obstacle,scenery.tor.riven-tor,,,,10,0.32,,
+obstacle_shale_steps,obstacle,scenery.tor.shale-steps,,,,10,0.32,,
+obstacle_glacial_erratic,obstacle,scenery.tor.glacial-erratic,,,,10,0.32,,
+obstacle_basalt_stack,obstacle,scenery.tor.basalt-stack,,,,10,0.32,,
+obstacle_ironstone_spine,obstacle,scenery.tor.ironstone-spine,,,,10,0.32,,
+obstacle_quartz_breach,obstacle,scenery.tor.quartz-breach,,,,10,0.32,,
+obstacle_capstone,obstacle,scenery.tor.capstone,,,,10,0.32,,
+obstacle_moraine,obstacle,scenery.tor.moraine,,,,10,0.32,,
+obstacle_sea_window,obstacle,scenery.tor.sea-window,,,front,10,0.32,,
+obstacle_blue_fissure,obstacle,scenery.tor.blue-fissure,,,,10,0.32,,
+obstacle_twin_tors,obstacle,scenery.tor.twin-tors,,,,10,0.32,,
+obstacle_snow_scree,obstacle,scenery.tor.snow-scree,,,,10,0.32,,
+obstacle_lichen_crown,obstacle,scenery.tor.lichen-crown,,,,10,0.32,,
+obstacle_larch_hollow,obstacle,scenery.treeline.larch-hollow,,,,10,0.24,,
+obstacle_pine_scour,obstacle,scenery.treeline.pine-scour,,,,10,0.24,,
+obstacle_ember_copse,obstacle,scenery.treeline.ember-copse,,,,10,0.24,,
+obstacle_spruce_bowl,obstacle,scenery.treeline.spruce-bowl,,,,10,0.24,,
+obstacle_tarn_rim,obstacle,scenery.treeline.tarn-rim,,,,10,0.24,,
+obstacle_wind_cut,obstacle,scenery.treeline.wind-cut,,,,10,0.24,,
+obstacle_amber_rift,obstacle,scenery.treeline.amber-rift,,,,10,0.24,,
+obstacle_fir_saddle,obstacle,scenery.treeline.fir-saddle,,,,10,0.24,,
+obstacle_birch_fan,obstacle,scenery.treeline.birch-fan,,,,10,0.24,,
+obstacle_old_root,obstacle,scenery.treeline.old-root,,,,10,0.24,,
+obstacle_stormfall,obstacle,scenery.treeline.stormfall,,,,10,0.24,,
+obstacle_black_comb,obstacle,scenery.treeline.black-comb,,,,10,0.24,,
+obstacle_pine_gate,obstacle,scenery.treeline.pine-gate,,,,10,0.24,,
+obstacle_root_plate,obstacle,scenery.deadwood.root-plate,,,,10,0.24,,
+obstacle_white_snags,obstacle,scenery.deadwood.white-snags,,,,10,0.24,,
+clutter_cotton_shingle,clutter,,tuft,tundra; swamp; highlands,,10,,,
+clutter_frost_rosette,clutter,,pebbles,tundra; snow; highlands; rocky-ground,,10,,,
+clutter_berry_shelf,clutter,,flower; litter,tundra; forest-floor; highlands,,10,,,
+clutter_bolete_bank,clutter,,flower; litter,tundra; forest-floor; highlands,,10,,,
+clutter_birch_drift,clutter,,tuft; litter,tundra; highlands; snow,,10,,,
+clutter_willow_grit,clutter,,tuft,tundra; highlands; rough,,10,,,
+clutter_silver_lichen,clutter,,tuft,tundra; snow; rocky-ground; highlands,,10,,,
+clutter_moss_talus,clutter,,pebbles,tundra; highlands; rocky-ground; forest-floor,,10,,,
+clutter_split_granite,clutter,,pebbles,tundra; highlands; rocky-ground; stone-circles,,10,,,
+clutter_shale_fan,clutter,,pebbles,tundra; rough; rocky-ground; highlands,,10,,,
+clutter_quartz_scatter,clutter,,pebbles,tundra; rocky-ground; snow; stone-circles,,10,,,
+clutter_frost_ridge,clutter,,pebbles,tundra; snow; rocky-ground,,10,,,
+clutter_lichen_plates,clutter,,pebbles,tundra; highlands; stone-circles; rocky-ground,,10,,,
+clutter_pebble_crescent,clutter,,pebbles,tundra; rough; highlands,,10,,,
+clutter_slate_teeth,clutter,,pebbles,tundra; rocky-ground; stone-circles; rough,,10,,,
+clutter_rubble_heath,clutter,,pebbles,tundra; highlands; rough; rocky-ground,,10,,,

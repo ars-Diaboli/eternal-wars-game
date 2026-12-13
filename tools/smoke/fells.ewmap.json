@@ -1,0 +1,553 @@
+{
+  "formatVersion": 48,
+  "name": "Fells and backwater",
+  "description": "Smoke map: the set pieces of Drowned Reaches and Shallow Backwater I and II in a shallow lake ringed by swamp, and of Tundra Fells, Outcrops and Treeline on tundra with its heath and stones (ADR-561).",
+  "width": 44,
+  "height": 26,
+  "terrain": [
+    [
+      "wwwwwwwwwwwwwwwwwwwwwwtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "w====================wtttttttttttttttttttttt",
+      "wwwwwwwwwwwwwwwwwwwwwwtttttttttttttttttttttt",
+      "wwwwwwwwwwwwwwwwwwwwwwtttttttttttttttttttttt",
+      "wwwwwwwwwwwwwwwwwwwwwwhhhhhhhhhhhhnnnnnnnnnn",
+      "wwwwwwwwwwwwwwwwwwwwwwhhhhhhhhhhhhnnnnnnnnnn",
+      "wwwwwwwwwwwwwwwwwwwwwwhhhhhhhhhhhhnnnnnnnnnn"
+    ]
+  ],
+  "heights": [
+    [
+      "888888888888888888888888888888888888888888888",
+      "800000000000000000000088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "80===================088888888888888888888888",
+      "800000000000000000000088888888888888888888888",
+      "888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue hero",
+      "owner": 0,
+      "x": 30,
+      "y": 21,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Red hero",
+      "owner": 1,
+      "x": 10,
+      "y": 23,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 1,
+      "definition": "scenery.backwater.bald-cypress",
+      "x": 2,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 2,
+      "definition": "scenery.backwater.copper-cypress",
+      "x": 5,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 3,
+      "definition": "scenery.backwater.curtain-willow",
+      "x": 8,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 4,
+      "definition": "scenery.backwater.fallen-flutes",
+      "x": 10,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 5,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 13,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 15,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.backwater.fungal-hollow",
+      "x": 2,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 8,
+      "definition": "scenery.backwater.hollow-stools",
+      "x": 5,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.backwater.lost-landing",
+      "x": 8,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.backwater.lotus-spine",
+      "x": 11,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.backwater.lotus-steps",
+      "x": 14,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.backwater.moss-matriarch",
+      "x": 17,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.backwater.moss-shoal",
+      "x": 2,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.backwater.nest-snag",
+      "x": 5,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.backwater.papyrus-bar",
+      "x": 8,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.backwater.pickerel-marsh",
+      "x": 11,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.backwater.red-mangrove",
+      "x": 14,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.backwater.reed-crescent",
+      "x": 16,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 19,
+      "definition": "scenery.backwater.river-oracle",
+      "x": 19,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 20,
+      "definition": "scenery.backwater.rockbound-mangrove",
+      "x": 2,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 21,
+      "definition": "scenery.backwater.root-raft",
+      "x": 5,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 22,
+      "definition": "scenery.backwater.rush-spit",
+      "x": 8,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 23,
+      "definition": "scenery.backwater.snag-jam",
+      "x": 11,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 24,
+      "definition": "scenery.backwater.stilt-thicket",
+      "x": 14,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 25,
+      "definition": "scenery.backwater.sunken-arcade",
+      "x": 17,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 26,
+      "definition": "scenery.backwater.tide-arch",
+      "x": 2,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 27,
+      "definition": "scenery.backwater.willow-stool",
+      "x": 5,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 28,
+      "definition": "scenery.backwater.windrush",
+      "x": 8,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 29,
+      "definition": "scenery.deadwood.root-plate",
+      "x": 23,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 30,
+      "definition": "scenery.deadwood.white-snags",
+      "x": 26,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 31,
+      "definition": "scenery.tor.basalt-stack",
+      "x": 29,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 32,
+      "definition": "scenery.tor.blue-fissure",
+      "x": 31,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 33,
+      "definition": "scenery.tor.capstone",
+      "x": 34,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 34,
+      "definition": "scenery.tor.glacial-erratic",
+      "x": 36,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 35,
+      "definition": "scenery.tor.ironstone-spine",
+      "x": 38,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 36,
+      "definition": "scenery.tor.lichen-crown",
+      "x": 41,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 37,
+      "definition": "scenery.tor.moraine",
+      "x": 23,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 38,
+      "definition": "scenery.tor.quartz-breach",
+      "x": 26,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 39,
+      "definition": "scenery.tor.riven-tor",
+      "x": 28,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 40,
+      "definition": "scenery.tor.sea-window",
+      "x": 30,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 41,
+      "definition": "scenery.tor.shale-steps",
+      "x": 33,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 42,
+      "definition": "scenery.tor.snow-scree",
+      "x": 36,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 43,
+      "definition": "scenery.tor.twin-tors",
+      "x": 39,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 44,
+      "definition": "scenery.treeline.amber-rift",
+      "x": 42,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 45,
+      "definition": "scenery.treeline.birch-fan",
+      "x": 23,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 46,
+      "definition": "scenery.treeline.black-comb",
+      "x": 25,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 47,
+      "definition": "scenery.treeline.ember-copse",
+      "x": 28,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 48,
+      "definition": "scenery.treeline.fir-saddle",
+      "x": 31,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 49,
+      "definition": "scenery.treeline.larch-hollow",
+      "x": 34,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 50,
+      "definition": "scenery.treeline.old-root",
+      "x": 37,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 51,
+      "definition": "scenery.treeline.pine-gate",
+      "x": 39,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 52,
+      "definition": "scenery.treeline.pine-scour",
+      "x": 42,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 53,
+      "definition": "scenery.treeline.spruce-bowl",
+      "x": 23,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 54,
+      "definition": "scenery.treeline.stormfall",
+      "x": 26,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 55,
+      "definition": "scenery.treeline.tarn-rim",
+      "x": 29,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 56,
+      "definition": "scenery.treeline.wind-cut",
+      "x": 32,
+      "y": 9,
+      "level": 0
+    }
+  ]
+}

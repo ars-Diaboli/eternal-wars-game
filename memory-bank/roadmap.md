@@ -667,11 +667,16 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] The village models (ADR-560): Medieval Hamlet II–IV (18 buildings) and Rural Equipment I–II (12 farmyard props), the catalog
       316 models; the farmyard kind (3 a fill) grows by the hamlet (the village group); a mirrored zone's copy and fill one fill for the
       landmark caps and a zone's seals another (a swamp start had 26 buildings); generator v30
+- [x] The fells and backwater models (ADR-561): eight packs, 56 obstacles (the backwater, tor and treeline kinds) and 16 clutter
+      pieces, the catalog 388 models; backwater models seated at the water's surface; the Tundra Stones as stony clutter of seven
+      grounds; generator v31
+- [ ] Left by them: the editor on generator 31's 256 map holds 1,051 MB of video memory, over its 1,045 MB budget set on generator
+      28's map (each pack's textures cost where drawn): raise the budget a tenth over the new map, or default to the light textures
 - [ ] Left by them: the mines' piles unguarded (a mine's guard is its own stack) and a rare mine's day one unit; the 25–60 MB of video
       memory a town type opened held until .NET collects; no total video memory figure (Auto uses a fixed 1 GB); the town budget on the
       reference PC and the Deck in both memory modes
 - [ ] Left by the nature packs: the grounds in [environment-gaps.md](../docs/content/environment-gaps.md) (ice, lava, subterranean,
-      coal mine and stone circles almost bare; the stony clutter everywhere); palm leaves without alpha; a few hulls taller than their art
+      coal mine and stone circles almost bare; the stony clutter of the warm and dark grounds); palm leaves without alpha; a few hulls taller than their art
 - [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to
       about 1,200 with `sim balance` (a trial shortened duels by about nine days under both fogs); a mirrored template's treasure
       and guard gaps not repaired, Three Crowns' mine gaps rarely repairable; the shoot-weak cursor still switching at a 4/8

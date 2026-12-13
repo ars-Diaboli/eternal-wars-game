@@ -9,6 +9,11 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The fells and backwater models (ADR-561, 2026-12-13): eight more packs (72 models). The backwater (28 pieces) on shallow water and
+  swamp, seated at the water's surface by the catalog's new `seat` column; tors and treeline stands (13 each) for the tundra and the
+  cold grounds; the Tundra Stones and two heath stones as stony clutter (`pebbles`) of tundra, highlands, rough, rocky ground, snow,
+  stone circles and forest floor, three kinds a square at most; six heath plants. Generator v31; work counts pinned again (duel 334 → 343 commands, 6 → 5 battles; ffa-4 398 → 371,
+  12 → 10). [environment-gaps.md](../docs/content/environment-gaps.md) updated. Smoke `editor-fells`, `game-fells`.
 - The village models (ADR-560, 2026-12-13): Medieval Hamlet II–IV and Rural Equipment I–II taken in like the nature packs (30 models:
   18 `building_*` in the hamlet, 12 `rural_*` in a new farmyard kind, 3 a fill, drawn twice as often by a building). A mirrored zone on
   other ground had swapped its first zone's rocks and craters for buildings (26 in a swamp start of Deep Roots); a piece now gives way
