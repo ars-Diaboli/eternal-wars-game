@@ -7,6 +7,7 @@ Build, test and asset-link commands are in the root `CLAUDE.md`.
 - NuGet packages and the vulnerability audit come from nuget.org alone (`nuget.config`, `RestoreSources` in
   `Directory.Build.props`), whatever feeds the machine's own NuGet settings add.
 - Godot 4.7.2 **.NET edition** (https://godotengine.org/download/windows/), needed only to run the apps.
+- gltfpack (meshoptimizer's, `npm install -g gltfpack`), needed only to simplify new models (`tools/simplify-models.py`).
 - Binary assets (`*.png`, `*.glb`, `*.wav`, fonts, ...) go through **Git LFS** (`.gitattributes`; `git lfs install`
   once); `*.import` sidecars stay text.
 
@@ -127,7 +128,8 @@ computer's: compare runs on one machine. The report also has the renderer's load
 the end: draw calls, primitives, video memory, nodes alive (and outside the tree) and the batches the map's objects are drawn with.
 These are counts: they do not depend on how fast the machine is (the draw calls and primitives are the same on every run; the video
 memory moves by a few per cent). The idle frame and the frame after the stroke have a budget (`EditorTimings.FrameBudget`: a tenth
-over what the benchmark map costs today; lower it when a change makes the frame cheaper, never raise it without an ADR).
+over what the benchmark map cost, its primitives and video memory since set by the owner with room for the nature packs, ADR-563; lower it
+when a change makes the frame cheaper, never raise it without an ADR).
 The report also has what drawing the idle frames and the stroke's frames took on the GPU and on the CPU (`idle render`, `paint render`,
 ADR-533: a GPU time near the frame time says the picture holds the frame up, not the stroke's work), the frames after the first that built
 the level not shown and the dearest of them (`built later`), and two switches of the level shown, to the other level and back
@@ -142,10 +144,26 @@ clutter), under this project's names (`tree_<species>`, `deadtree_<name>`, `shru
 packs' collision hulls, takes the embedded pictures out into the folder's `textures/` (a picture with the same bytes written once) and
 gives each a `.import`. Then list each model in `src/Core/data/scenery-models.csv` (its role, the grounds it suits, two or more, what it
 stands for, its facing and weight; an obstacle its own row in `scenery.csv`, a large one its `scale` and its outline as the footprint, a
-model made for shallow water its `seat` `waterline`; stony clutter dresses `pebbles`). A pack's ground in a name (`clutter_tundra_`,
-`obstacle_shallow_water_`…) is dropped: the catalog lists the grounds, and a `clutter_<terrain>_` file is that ground's earlier stony piece.
-run `tools/model-textures.py` and import the apps (ADR-554). Running it again changes nothing; `--check` writes nothing and exits 1 when a
-model or picture would change.
+model made for shallow water its `seat` `waterline`, one a pack made at another size than the rest its own `scale`; stony clutter dresses
+`pebbles`, and each ground a clutter piece lists must draw its kind, `GroundClutter.Look`). A pack's ground in a name (`clutter_tundra_`,
+`obstacle_cursed-lands_`, `clutter_shallows_`…) is dropped: the catalog lists the grounds, and a `clutter_<terrain>_` file it does not list
+is that ground's earlier stony piece. A name an earlier pack's model already has is refused: add the new one to `RENAMED` (`--replace` lets
+a changed pack replace its own file). Then run `tools/simplify-models.py`, `tools/model-textures.py` and import the apps (ADR-554). Running
+it again changes nothing (a model the simplifier made from the pack's file counts as the pack's own); `--check` writes nothing and exits 1
+when a model or picture would change.
+
+## Model simplification
+`python tools/simplify-models.py [--check] [--report] [model…]` (Python 3.10+, gltfpack on the PATH) simplifies, in place, each nature,
+clutter and map-object model with more triangles than its size on the map calls for (ADR-563): a goal by what it is (`target`: an
+obstacle 8,000 triangles on one cell, 10,000 on two, 12,000 up to four, 16,000 up to nine, 20,000 beyond; a dead tree 8,000, a tree
+10,000, a shrub 6,000, a catalog clutter piece 2,000, a map object 8,000), with gltfpack's simplifier held to an error of half a percent
+of the model's size (normals, colours and texture coordinates weighed too), so a model whose shape would suffer stops short of its goal
+and keeps more. A mesh whose triangles share almost no vertices is tried again across its seams, at the same limit, unless it is clutter.
+Left alone: a model with a cut-out (alpha) material, whose leaf cards make a coarser crown when fewer, and the models in `KEPT`. The
+limits were set by rendering each model beside its original; check a new pack's models the same way before trusting them. A simplified
+model keeps in its `asset.extras.simplifiedFrom` the hash of the file it was made from: running it again changes nothing, and
+`nature-models.py` takes it for its pack's own. Run it after the intake and before `model-textures.py`; `--check` exits 1 when a model would
+change, `--report` also names the models it kept.
 
 ## Model texture sets
 `python tools/model-textures.py [--check]` (Python 3.10+ with Pillow) makes the scenery's and the objects' two texture sets (ADR-552):
@@ -156,7 +174,8 @@ inside the file is written again with them scaled. Normal maps are scaled as vec
 premultiplied, and a picture a material cuts out by alpha keeps its share of texels over the cut-off. A new light file gets its full
 file's `.import` settings; a light file no model asks for is removed; running it again changes nothing. Run it after adding or changing a
 model, then import the apps; `--check` writes nothing and exits 1 when a set is out of date, and the guard test `ModelTextureFilesTests`
-fails then too. Which set is drawn: `ModelTextureSets` (the game's graphics level, the editor's Model textures preference).
+fails then too. Which set is drawn: `ModelTextureSets` (the game's graphics level, the editor's Model textures preference); the ground clutter
+always draws the light set (ADR-562).
 
 ## Game timing
 `./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-GameArguments ...] [-Sound]`
@@ -171,7 +190,8 @@ its handlers. The budgets: start within 7 s, idle and panning frames at a mean o
 renderer's load (`RenderLoad`) on the last idle frame, the dearest frame of the pan and at the end, the shadow passes' share of the
 draw calls and primitives last (`shadows N / M`), and what drawing the idle frames took on the GPU and on the CPU (`idle render`,
 ADR-529): a GPU time near the frame time says the GPU holds the frame up, and then the counts say which pass. The idle frame and the pan's are
-held to `GameTimings.FrameBudget` (counts, a tenth over what the benchmark map costs today); the end's is not (after eight switches
+held to `GameTimings.FrameBudget` (counts, a tenth over what the benchmark map cost, its draw calls and primitives since set by the owner,
+ADR-563); the end's is not (after eight switches
 the frame draws every person's view of the objects, which Phase 2 of the code health plan removes), but the run fails when more than
 1,500 more nodes are alive after the switches than before, or any more outside the tree. `-Map tools/smoke/quests.ewmap.json` times a map whose two people know the same objects, so the
 switches keep them. `-Settings <file>` starts every run from that settings file (`{"interface":{"atmosphere":false}}` to time the map

@@ -8,7 +8,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// Ground-centred, single-mesh clutter models, shared by every map level. A tuft, flower or reed is one of the nature catalog's plants made for
 /// the tile's ground (<see cref="SceneryArt"/>, ADR-554), a square of clutter drawing at most a few of them (<see cref="TuftsPerSquare"/>…), so
 /// the ground grows in patches; pebbles and bones are the stony pieces made for the ground (<c>clutter_&lt;terrain&gt;_*.glb</c>, and for pebbles
-/// the catalog's that dress <c>pebbles</c> on it, at most <see cref="PebblesPerSquare"/> a square, ADR-561) or the generic ones, tinted by the map's palette; a kind with no model keeps its stand-in. Each is read from the texture set asked for (ADR-552), its light copy
+/// the catalog's that dress <c>pebbles</c> on it, at most <see cref="PebblesPerSquare"/> a square, ADR-561) or the generic ones, tinted by the map's palette; a kind with no model keeps its stand-in. Each is read from the texture set asked for (ADR-552; the view always asks for the light one, ADR-562), its light copy
 /// in <c>256/</c> when it has one.
 /// </summary>
 internal sealed class ClutterModels
@@ -48,8 +48,9 @@ internal sealed class ClutterModels
         }).ToList();
 
         // Every model is read on Godot's loading threads side by side first (read one after another, they were most of the clutter's start).
+        // Only the file each model is drawn from: a light copy's full file asked for too would be read and kept as well.
         var requested = generic.Select(g => g.File).Concat(terrains.SelectMany(t => t.Files)).Concat(plants.Select(p => $"{p.Model}.glb"))
-            .SelectMany(PathsOf).Where(path => ResourceLoader.Exists(path)).ToHashSet(StringComparer.Ordinal);
+            .Select(file => PathsOf(file).FirstOrDefault(path => ResourceLoader.Exists(path))).OfType<string>().ToHashSet(StringComparer.Ordinal);
         foreach (var path in requested)
         {
             ResourceLoader.LoadThreadedRequest(path);

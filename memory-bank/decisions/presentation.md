@@ -195,10 +195,11 @@
 | [543](#adr-543-one-material-a-kind-of-bevel-a-themed-control-looked-at-once-a-frame-one-watch-on-the-trees-new-nodes-adr-310-adr-521-2026-12-12) | One material a kind of bevel, a themed control looked at once a frame, one watch on the tree's new nodes (ADR-310, ADR-521, 2026-12-12) | implemented |
 | [544](#adr-544-artifact-tiles-share-their-rim-boxes-and-build-their-tooltips-when-asked-the-battle-timeline-is-built-once-a-frame-adr-521-2026-12-12) | Artifact tiles share their rim boxes and build their tooltips when asked; the battle timeline is built once a frame (ADR-521, 2026-12-12) | implemented |
 | [545](#adr-545-the-town-screens-parts-take-the-towns-buildings-themselves-and-the-lists-wait-while-hidden-adr-308-adr-504-adr-521-2026-12-12) | The town screen's parts take the town's buildings themselves, and the lists wait while hidden (ADR-308, ADR-504, ADR-521, 2026-12-12) | implemented |
-| [552](#adr-552-the-models-two-texture-sets-1024-and-256-px-drawn-by-the-graphics-level-the-editors-model-textures-preference-owner-cont-8-adr-429-adr-437-adr-530-adr-531-adr-533-2026-12-12) | The models' two texture sets, 1024 and 256 px, drawn by the graphics level; the editor's Model textures preference (owner, CONT-8, ADR-429, ADR-437, ADR-530, ADR-531, ADR-533, 2026-12-12) | implemented |
+| [552](#adr-552-the-models-two-texture-sets-1024-and-256-px-drawn-by-the-graphics-level-the-editors-model-textures-preference-owner-cont-8-adr-429-adr-437-adr-530-adr-531-adr-533-2026-12-12) | The models' two texture sets, 1024 and 256 px, drawn by the graphics level; the editor's Model textures preference (owner, CONT-8, ADR-429, ADR-437, ADR-530, ADR-531, ADR-533, 2026-12-12) | implemented; the ground clutter's set superseded by ADR-562 |
 | [553](#adr-553-the-owners-notes-of-2026-12-12-a-shots-penalty-beside-the-cursor-a-green-check-mark-for-a-town-that-built-today-hero-portraits-as-tall-as-the-town-pictures-war-machines-in-colour-adr-204-adr-309-adr-421-adr-461-owner-2026-12-12) | The owner's notes of 2026-12-12: a shot's penalty beside the cursor, a green check mark for a town that built today, hero portraits as tall as the town pictures, war machines in colour (ADR-204, ADR-309, ADR-421, ADR-461, owner, 2026-12-12) | implemented |
 | [554](#adr-554-the-nature-models-trees-shrubs-obstacles-remains-a-hamlet-and-ground-plants-from-the-owners-packs-each-for-several-grounds-drawn-turned-and-sized-from-the-tiles-owner-adr-157-adr-425-adr-429-adr-489-adr-552-2026-12-13) | The nature models: trees, shrubs, obstacles, remains, a hamlet and ground plants from the owner's packs, each for several grounds, drawn turned and sized from the tiles (owner, ADR-157, ADR-425, ADR-429, ADR-489, ADR-552, 2026-12-13) | implemented; stony clutter partly superseded by ADR-561 |
 | [558](#adr-558-the-memory-setting-town-layouts-kept-a-faction-where-the-machine-has-room-a-loading-panel-where-it-has-not-owner-town-24-adr-306-adr-308-adr-530-adr-545-2026-12-13) | The memory setting: town layouts kept a faction where the machine has room, a loading panel where it has not (owner, TOWN-24, ADR-306, ADR-308, ADR-530, ADR-545, 2026-12-13) | implemented |
+| [563](#adr-563-the-models-simplified-where-their-size-on-the-map-does-not-call-for-their-triangles-within-half-a-percent-of-their-shape-the-owners-frame-budgets-for-the-nature-packs-owner-adr-521-adr-552-adr-554-adr-562-2026-12-13) | The models simplified where their size on the map does not call for their triangles, within half a percent of their shape; the owner's frame budgets for the nature packs (owner, ADR-521, ADR-552, ADR-554, ADR-562, 2026-12-13) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3387,7 +3388,7 @@ nine creatures in five rows by tier, the unbuilt ones faded but selectable, the 
   0 nodes, counted over the hero, exchange and artifact-drag scenarios). `TownScreenPanel.cs` 1,357 lines (1,372), its family 3,017 (3,037).
 
 ### ADR-552: The models' two texture sets, 1024 and 256 px, drawn by the graphics level; the editor's Model textures preference (owner, CONT-8, ADR-429, ADR-437, ADR-530, ADR-531, ADR-533, 2026-12-12)
-**Status**: implemented (2026-12-12). Rendering only: no rule, save, map format or LAN change. Adds a part to ADR-530's graphics levels.
+**Status**: implemented (2026-12-12); the ground clutter's set superseded by ADR-562 (always the light set). Rendering only: no rule, save, map format or LAN change. Adds a part to ADR-530's graphics levels.
 
 - **Owner** (CONT-8): "introduce LOD/graphics quality setting, repackage glb models to 2 texture resolutions 1024 and 256 and use them
   according to LOD/graphics setting".
@@ -3622,3 +3623,43 @@ models (ADR-429) and the vegetation pieces of the ground clutter (ADR-425, ADR-4
 - **Open**: the video memory still climbs 25–60 MB per town type opened until .NET collects (Keep less from 719 to 955 MB over 16
   switches; the same before this change, 688–899 MB in `game-town-budget`): some wrappers keep their resources until a collection, not
   freed at once as ADR-308 means; the budget measured on the reference PC and the Deck (ADR-308's open item) now for both modes.
+
+### ADR-563: The models simplified where their size on the map does not call for their triangles, within half a percent of their shape; the owner's frame budgets for the nature packs (owner, ADR-521, ADR-552, ADR-554, ADR-562, 2026-12-13)
+**Status**: implemented (2026-12-13). Rendering and tools only: no rule, save, map format or LAN change. Settles ADR-562's missed
+budgets.
+
+- **Owner**: "lets go both ways: increase budgets - Game, primitives (still / panning) to 2M; Game, draw calls while panning to 1k;
+  Editor, primitives to 11M; Editor, video memory to 1.9Gb; Simplify the new packs - for both new big meshes, bring them down to be below
+  10k if possible without sacrificing quality; also go through other/existing meshes - compare amount of geometry to their size on map,
+  if they stand out too much then try optimising them as well, especially clutter models", then "do not treat 10k triangle limit as
+  strict, if model quality goes down too much, amount of geometry can exceed 10k budget".
+- **Budgets** (`GameTimings`, `EditorTimings`): the game's draw calls 573 → **1,000** and primitives 1,348,000 → **2,000,000** (its video
+  memory stays 800 MB); the editor's primitives 7,100,000 → **11,000,000** and video memory 1,045 → **1,900 MB** (its draw calls stay
+  3,550). They no longer sit a tenth over the benchmark map: the owner's room for more nature packs.
+- **What stood out**: the 574 models' triangles against their size on the map (`scenery.csv`'s footprint, the catalog's role): obstacles
+  a median 9.7 k but 140 over 10 k (set 4's one-cell pieces a median 15.3 k, the spruce bowl 32.9 k on two cells); catalog clutter a
+  median 1.3 k but 42 over 2.5 k (up to 7.6 k for a piece half a tile wide); map objects up to 30 k on one tile (Pandora's box, the
+  loot corpse). Trees (median 6.5 k), shrubs and the scenery rocks are in line with their size.
+- **The tool** (`tools/simplify-models.py`, gltfpack 1.3 from npm): a goal by role and footprint (an obstacle 8 k on one cell, 10 k on
+  two, 12 k up to four, 16 k up to nine, 20 k beyond; a dead tree 8 k, a tree 10 k, a shrub 6 k, catalog clutter 2 k, a map object 8 k),
+  simplified with normals, colours and texture coordinates weighed in, never past an error of **0.5 %** of the model's size: a goal, not
+  a cap. A mesh of hard edges and seams everywhere is tried again across its seams (`-sp`), except clutter. The pictures stay beside the
+  model (`-tr`), the attributes plain (`-noq`). The result carries `asset.extras.simplifiedFrom`, the hash of its source: running again
+  changes nothing, and `nature-models.py` takes it for its pack's own (all five pack folders check with no change).
+- **How the limits were set**: each candidate rendered beside its original in a scratch Godot project, close up and orthographic. At 1 %
+  the shapes held but small separate parts went (a prickly pear's spines, a turf roof's tufts, seed heads); across seams at 1 % grass
+  blades folded into shards and grass tufts vanished; leaf cards (alpha cut-out, the treeline and backwater packs' crowns) came out
+  coarser even within seams. Hence 0.5 % throughout, clutter never across seams, a model with a cut-out material left alone (19, 0.41 M
+  triangles), and `KEPT` for two stony clutter pieces whose one-triangle grass blades shorten at any useful limit (rubble heath, pebble
+  crescent). At 0.5 % the spot checks match their originals, and the smoke maps at play distance cannot be told apart.
+- **Result**: 115 models simplified, 1,645,945 → 1,240,485 triangles (49 across seams): set 4's 58 obstacles 986 k → 741 k, 33
+  earlier obstacles and buildings 529 k → 394 k, 22 clutter pieces 85 k → 64 k, the loot corpse and the traveller's wagon 46 k → 41 k;
+  49 others stop within a tenth of their source at the limit and stay as they were (Pandora's box among them). Many keep more than 10 k,
+  as the owner allowed. Their light copies made again (`model-textures.py`).
+- **Measured** on generator 32's map (Eight kingdoms at 256, seed 1): the game 561 draw calls idle and 574 at the pan's peak (1,000),
+  1.34 M primitives idle and 1.46 M at the peak (2 M; 1.42 M and 1.54 M before), 757 MB (800); the editor 3,341 draw calls (3,550), 8.25 M
+  primitives (11 M; 8.68 M before) and 1,264 MB (1,900; 1,288 before), with the graveyard's weight at 3 (ADR-562). Godot's own levels of detail already thin the far models, so
+  the saving shows most close up and in the editor. The times on this laptop vary by run (the same build idled at 83 and 56 fps; a start
+  of 6.0 to 7.1 s against 7 s).
+- **Docs**: [development.md](../../docs/technical/development.md) (the toolchain's gltfpack, the intake's order, the tool, the budgets'
+  origin), [environment-gaps.md](../../docs/content/environment-gaps.md) (the triangle counts new models should come in at).

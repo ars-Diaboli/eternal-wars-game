@@ -9,6 +9,17 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- Models simplified, budgets raised (ADR-563, 2026-12-13): the owner's budgets (game 1,000 draw calls and 2 M primitives; editor
+  11 M primitives and 1.9 GB) and `tools/simplify-models.py` (gltfpack, `npm install -g gltfpack`): 115 heavy models, set 4's
+  obstacles first, 1.65 M → 1.24 M triangles within 0.5 % of their shape, checked by rendering each beside its original; leaf-card
+  crowns and two grassy clutter pieces left as made. Generator 32's map now within every count budget (game 1.46 M primitives at the
+  pan's peak, editor 8.25 M and 1,264 MB).
+- The thin grounds' models (ADR-562, 2026-12-13): twelve more packs (122 models). The scrub (15) on sand, beach and wasteland, the
+  shore (7) on the beach, the blight (21) and graveyard (22, weight 3) on the cursed lands, eight outcrops and a fallen wyrm; 48 clutter pieces of
+  stones, shells, bones, driftwood, fungi and plants. Every ground now draws the clutter kinds its catalog pieces dress (flowers on
+  twelve more grounds); the clutter always reads the light texture set, one file a model. Generator v32; work counts pinned again
+  (duel 343 → 370 commands, 5 → 6 battles; ffa-4 371 → 404, 10 → 9). Its budgets settled by ADR-563.
+  [environment-gaps.md](../docs/content/environment-gaps.md) updated. Smoke `editor-shores`, `game-shores`.
 - The fells and backwater models (ADR-561, 2026-12-13): eight more packs (72 models). The backwater (28 pieces) on shallow water and
   swamp, seated at the water's surface by the catalog's new `seat` column; tors and treeline stands (13 each) for the tundra and the
   cold grounds; the Tundra Stones and two heath stones as stony clutter (`pebbles`) of tundra, highlands, rough, rocky ground, snow,

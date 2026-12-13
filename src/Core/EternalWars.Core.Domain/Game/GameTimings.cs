@@ -25,13 +25,13 @@ public sealed record GameTimings(
 
     /// <summary>
     /// The most a frame of the timed map may cost the renderer (ADR-521). Counts, not times: they do not depend on the machine's speed (the memory a little on its driver) for the benchmark map
-    /// (256 × 256, two levels, from <c>ffa-8</c>) at the project's window size. Set a tenth over what that map costs today, so the
-    /// frame cannot get dearer unseen; lowered as the plan's rendering work lands.
+    /// (256 × 256, two levels, from <c>ffa-8</c>) at the project's window size. Set a tenth over what that map cost, so the frame
+    /// cannot get dearer unseen; the draw calls and primitives since raised by the owner to leave room for the nature packs (ADR-563).
     /// </summary>
     public static RenderBudget FrameBudget { get; } = new(DrawCalls: DrawCallBudget, Primitives: PrimitiveBudget, VideoMemoryBytes: VideoMemoryBudgetBytes);
 
-    public const long DrawCallBudget = 573;
-    public const long PrimitiveBudget = 1_348_000; // the nature models (ADR-554): 1,225,737 at the panning peak on generator 28's map
+    public const long DrawCallBudget = 1_000; // the owner's (ADR-563): 574 at the panning peak on generator 32's map
+    public const long PrimitiveBudget = 2_000_000; // the owner's (ADR-563): 1,542,182 at the panning peak on generator 32's map before ADR-563's simplification
     public const long VideoMemoryBudgetBytes = 800L * 1024 * 1024; // the nature models' full textures (ADR-554): 706–726 MB
 
     /// <summary>How many more nodes may be alive after the switches than before them: a view that leaks nodes on every turn passes it soon.</summary>

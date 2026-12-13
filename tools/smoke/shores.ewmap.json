@@ -1,0 +1,705 @@
+{
+  "formatVersion": 48,
+  "name": "Shores and cursed lands",
+  "description": "Smoke map: the pieces of Blackbriar Vale, Knell Fen, Pall Wood, Thornfall and Vesper Moor on cursed lands, Amber Wadi's on sand, Brine Cove's and Salt Reach's on a beach above shallow water, with the clutter of Ashen Hollow, Sirocco, Tide Line and Riffle and Fen (ADR-562).",
+  "width": 50,
+  "height": 30,
+  "terrain": [
+    [
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccsssssssssssssssssssssssss",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "ccccccccccccccccccccccccc=========================",
+      "ccccccccccccccccccccccccc=========================",
+      "ccccccccccccccccccccccccc=========================",
+      "ccccccccccccccccccccccccc=========================",
+      "ccccccccccccccccccccccccc========================="
+    ]
+  ],
+  "heights": [
+    [
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888888888888888888888888888888",
+      "888888888888888888888888800000000000000000000000000",
+      "88888888888888888888888880=========================",
+      "88888888888888888888888880=========================",
+      "88888888888888888888888880=========================",
+      "88888888888888888888888880=========================",
+      "88888888888888888888888880========================="
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue hero",
+      "owner": 0,
+      "x": 37,
+      "y": 18,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Red hero",
+      "owner": 1,
+      "x": 12,
+      "y": 28,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 1,
+      "definition": "scenery.blight.ash-swept",
+      "x": 1,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 2,
+      "definition": "scenery.blight.blighted-elder",
+      "x": 4,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 3,
+      "definition": "scenery.blight.bloodbriar-vault",
+      "x": 7,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 4,
+      "definition": "scenery.blight.bracket-fall",
+      "x": 9,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 5,
+      "definition": "scenery.blight.briar-maw",
+      "x": 12,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.blight.coiled-bracken",
+      "x": 14,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.blight.crook-locust",
+      "x": 16,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 8,
+      "definition": "scenery.blight.dust-sallow",
+      "x": 18,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.blight.hookthorn",
+      "x": 20,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.blight.knuckle-hornbeam",
+      "x": 22,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.blight.mourning-broom",
+      "x": 1,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.blight.pallid-bush",
+      "x": 4,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.blight.plague-cardoon",
+      "x": 6,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.blight.rust-sumac",
+      "x": 8,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.blight.shroud-larch",
+      "x": 10,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.blight.silver-hedge",
+      "x": 12,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.blight.spore-bank",
+      "x": 14,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.blight.strangler-fig",
+      "x": 16,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 19,
+      "definition": "scenery.blight.wheel-tangle",
+      "x": 18,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 20,
+      "definition": "scenery.blight.widow-oak",
+      "x": 20,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 21,
+      "definition": "scenery.blight.witch-aspen",
+      "x": 23,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 22,
+      "definition": "scenery.graveyard.bier-cart",
+      "x": 1,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 23,
+      "definition": "scenery.graveyard.bound-menhir",
+      "x": 3,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 24,
+      "definition": "scenery.graveyard.bramble-well",
+      "x": 5,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 25,
+      "definition": "scenery.graveyard.broken-rails",
+      "x": 7,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 26,
+      "definition": "scenery.graveyard.chain-spire",
+      "x": 10,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 27,
+      "definition": "scenery.graveyard.cross-barrow",
+      "x": 12,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 28,
+      "definition": "scenery.graveyard.dead-pales",
+      "x": 14,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 29,
+      "definition": "scenery.graveyard.eclipse-grave",
+      "x": 17,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 30,
+      "definition": "scenery.graveyard.graveyard-gate",
+      "x": 19,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 31,
+      "definition": "scenery.graveyard.hart-pyre",
+      "x": 21,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 32,
+      "definition": "scenery.graveyard.hillside-vault",
+      "x": 1,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 33,
+      "definition": "scenery.graveyard.leaning-graves",
+      "x": 4,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 34,
+      "definition": "scenery.graveyard.lost-stair",
+      "x": 6,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 35,
+      "definition": "scenery.graveyard.ram-cairn",
+      "x": 9,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 36,
+      "definition": "scenery.graveyard.rib-hollow",
+      "x": 11,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 37,
+      "definition": "scenery.graveyard.riven-tomb",
+      "x": 14,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 38,
+      "definition": "scenery.graveyard.rose-tracery",
+      "x": 16,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 39,
+      "definition": "scenery.graveyard.soul-font",
+      "x": 18,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 40,
+      "definition": "scenery.graveyard.thorn-span",
+      "x": 21,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 41,
+      "definition": "scenery.graveyard.toll-ruin",
+      "x": 1,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 42,
+      "definition": "scenery.graveyard.watch-fire",
+      "x": 3,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 43,
+      "definition": "scenery.graveyard.wattle-fold",
+      "x": 6,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 44,
+      "definition": "scenery.outcrop.basalt-fangs",
+      "x": 9,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 45,
+      "definition": "scenery.outcrop.basalt-steps",
+      "x": 26,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 46,
+      "definition": "scenery.outcrop.mussel-outcrop",
+      "x": 28,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 47,
+      "definition": "scenery.outcrop.rift-circle",
+      "x": 11,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 48,
+      "definition": "scenery.outcrop.slate-break",
+      "x": 14,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 49,
+      "definition": "scenery.outcrop.varnish-reef",
+      "x": 26,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 50,
+      "definition": "scenery.outcrop.wave-arch",
+      "x": 30,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 51,
+      "definition": "scenery.outcrop.wind-fins",
+      "x": 28,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 52,
+      "definition": "scenery.scrub.buckthorn",
+      "x": 33,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 53,
+      "definition": "scenery.scrub.creosote",
+      "x": 31,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 54,
+      "definition": "scenery.scrub.desert-sage",
+      "x": 33,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 55,
+      "definition": "scenery.scrub.dry-bunchgrass",
+      "x": 35,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 56,
+      "definition": "scenery.scrub.dune-rose",
+      "x": 35,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 57,
+      "definition": "scenery.scrub.holly-chalk",
+      "x": 37,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 58,
+      "definition": "scenery.scrub.oat-hummock",
+      "x": 39,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 59,
+      "definition": "scenery.scrub.rye-scarp",
+      "x": 41,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 60,
+      "definition": "scenery.scrub.salt-tamarisk",
+      "x": 43,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 61,
+      "definition": "scenery.scrub.sea-holly",
+      "x": 46,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 62,
+      "definition": "scenery.scrub.silver-saltbush",
+      "x": 37,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 63,
+      "definition": "scenery.scrub.striped-agave",
+      "x": 39,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 64,
+      "definition": "scenery.scrub.tumble-snare",
+      "x": 41,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 65,
+      "definition": "scenery.scrub.wind-juniper",
+      "x": 48,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 66,
+      "definition": "scenery.scrub.yucca-bells",
+      "x": 43,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 67,
+      "definition": "scenery.shore.clinker-wreck",
+      "x": 26,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 68,
+      "definition": "scenery.shore.kelp-pool",
+      "x": 29,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 69,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 31,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 70,
+      "definition": "scenery.shore.log-jam",
+      "x": 33,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 71,
+      "definition": "scenery.shore.root-sail",
+      "x": 36,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 72,
+      "definition": "scenery.shore.split-groyne",
+      "x": 39,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 73,
+      "definition": "scenery.shore.tide-stump",
+      "x": 42,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 74,
+      "definition": "scenery.skeleton.wyrm-fall",
+      "x": 17,
+      "y": 12,
+      "level": 0
+    }
+  ]
+}

@@ -50,6 +50,7 @@ $sceneryMap = Join-Path $PSScriptRoot 'smoke/scenery-models.ewmap.json'
 $natureMap = Join-Path $PSScriptRoot 'smoke/nature.ewmap.json'
 $villageMap = Join-Path $PSScriptRoot 'smoke/village.ewmap.json'
 $fellsMap = Join-Path $PSScriptRoot 'smoke/fells.ewmap.json'
+$shoresMap = Join-Path $PSScriptRoot 'smoke/shores.ewmap.json'
 $townExchangeMap = Join-Path $PSScriptRoot 'smoke/town-exchange.ewmap.json'
 $townLayoutsMap = Join-Path $PSScriptRoot 'smoke/town-layouts.ewmap.json'
 $townStatesMap = Join-Path $PSScriptRoot 'smoke/town-states.ewmap.json'
@@ -263,6 +264,10 @@ $scenarios = @(
     # the editor, then closer over the water and over the tundra; in the game from Blue's hero on the tundra at a middle zoom.
     @{ Name = 'editor-fells'; App = 'EternalWars.MapEditor'; Frames = 30; Map = $fellsMap; Input = '4:wheel:down,4,680,370;12:wheel:up,6,520,330;22:hold:D,6' },
     @{ Name = 'game-fells'; App = 'EternalWars.Game'; Frames = 24; Map = $fellsMap; Input = '3:key:Enter;12:wheel:up,3,800,300' },
+    # The thin grounds (ADR-562): the cursed lands' thorns, blighted trees and graves, the desert scrub and the shore's wrecks and driftwood
+    # with their clutter; the editor shows the whole map, the game the beach and its shallows by the blue hero.
+    @{ Name = 'editor-shores'; App = 'EternalWars.MapEditor'; Frames = 30; Map = $shoresMap; Input = '4:wheel:down,4,680,370;12:wheel:up,6,520,330;22:hold:A,6' },
+    @{ Name = 'game-shores'; App = 'EternalWars.Game'; Frames = 24; Map = $shoresMap; Input = '3:key:Enter;12:wheel:up,3,800,300' },
     # The towns' stand-in looks (ADR-497): the eight factions' towns, each filling its 7 × 7 footprint with the corners cut (walls on the outline,
     # eight towers, the gatehouse, the citadel, the landmark, the streets); the whole map in the editor, then zoomed in.
     @{ Name = 'editor-towns'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $townLayoutsMap; Input = '10:wheel:up,3,500,330' },

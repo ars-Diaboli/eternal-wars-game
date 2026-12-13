@@ -156,6 +156,27 @@ public class SceneryArtTests
         Assert.True(Art.Dressing(SceneryArt.Pebbles, TerrainType.Tundra).Count >= 8);
     }
 
+    /// <summary>
+    /// A catalog clutter piece is drawn as its ground's tufts, flowers, reeds or stones (ADR-561, ADR-562), so each ground it lists draws one of
+    /// those kinds: a desert poppy or a corpse fungus listed for ground without flowers would never show.
+    /// </summary>
+    [Fact]
+    public void EveryCatalogClutterPiece_IsDrawnOnEachGroundItLists()
+    {
+        var kinds = new Dictionary<string, ClutterKind>
+        {
+            [SceneryArt.Tuft] = ClutterKind.Tuft, [SceneryArt.Flower] = ClutterKind.Flower, [SceneryArt.Reed] = ClutterKind.Reed,
+            [SceneryArt.Pebbles] = ClutterKind.Pebbles,
+        };
+        var missing = Art.Models.Where(m => m.Role == SceneryRole.Clutter)
+            .SelectMany(m => m.Terrains.Where(t =>
+                GroundClutter.Look(t) is not { } look || !m.Dresses.Any(d => kinds.TryGetValue(d, out var k) && look.Kinds.Any(c => c.Kind == k)))
+                .Select(t => $"{m.Model} on {t}"))
+            .ToList();
+
+        Assert.True(missing.Count == 0, string.Join(", ", missing));
+    }
+
     /// <summary>How far apart two turns are, either way round, in turns.</summary>
     private static float Off(float turn, float from)
     {

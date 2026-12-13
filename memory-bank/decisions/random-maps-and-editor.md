@@ -76,6 +76,7 @@
 | [557](#adr-557-resource-piles-at-a-mines-entrance-template-format-v13-generator-version-29-owner-rmg-23-adr-034-adr-117-adr-418-adr-550-adr-551-2026-12-13) | Resource piles at a mine's entrance; template format v13; generator version 29 (owner, RMG-23, ADR-034, ADR-117, ADR-418, ADR-550, ADR-551, 2026-12-13) | implemented |
 | [560](#adr-560-the-village-models-medieval-hamlet-iiiv-and-rural-equipment-iii-the-farmyard-kind-the-village-group-landmarks-capped-across-a-mirrored-zone-and-a-zones-seals-generator-version-30-owner-adr-117-adr-425-adr-427-adr-554-adr-555-2026-12-13) | The village models: Medieval Hamlet II–IV and Rural Equipment I–II, the farmyard kind, the village group; landmarks capped across a mirrored zone and a zone's seals; generator version 30 (owner, ADR-117, ADR-425, ADR-427, ADR-554, ADR-555, 2026-12-13) | implemented |
 | [561](#adr-561-the-fells-and-backwater-models-drowned-reaches-shallow-backwater-iii-and-the-five-tundra-packs-the-backwater-tor-and-treeline-kinds-a-waterline-seat-stony-clutter-from-the-catalog-generator-version-31-owner-adr-554-adr-555-adr-560-2026-12-13) | The fells and backwater models: Drowned Reaches, Shallow Backwater I–II and the five tundra packs; the backwater, tor and treeline kinds, a waterline seat, stony clutter from the catalog; generator version 31 (owner, ADR-554, ADR-555, ADR-560, 2026-12-13) | implemented |
+| [562](#adr-562-the-thin-grounds-models-twelve-packs-for-sand-beach-wasteland-and-the-cursed-lands-the-scrub-shore-blight-and-graveyard-kinds-flowers-on-more-grounds-the-clutter-on-the-light-texture-set-generator-version-32-owner-adr-552-adr-554-adr-555-adr-561-2026-12-13) | The thin grounds' models: twelve packs for sand, beach, wasteland and the cursed lands; the scrub, shore, blight and graveyard kinds, flowers on more grounds, the clutter on the light texture set; generator version 32 (owner, ADR-552, ADR-554, ADR-555, ADR-561, 2026-12-13) | implemented; budgets settled by ADR-563 |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1961,3 +1962,50 @@ supersedes ADR-554 (its stony clutter: pebbles kept the low-poly pieces alone).
 - **Docs**: [environment-gaps.md](../../docs/content/environment-gaps.md) (shallow water and tundra filled, the stony clutter),
   [random-maps.md](../../docs/design/random-maps.md) (the groups), [adventure-map.md](../../docs/design/adventure-map.md) (nature
   models), [development.md](../../docs/technical/development.md) (the seat, pebbles, the dropped prefixes), the two `CREDITS.md`.
+
+### ADR-562: The thin grounds' models: twelve packs for sand, beach, wasteland and the cursed lands; the scrub, shore, blight and graveyard kinds, flowers on more grounds, the clutter on the light texture set; generator version 32 (owner, ADR-552, ADR-554, ADR-555, ADR-561, 2026-12-13)
+**Status**: implemented (2026-12-13); the budgets it missed settled by ADR-563 (the owner's budgets, the models simplified). Generator version 31 → **32**: the same
+template, size and seed give another map. Partly supersedes ADR-552 (the ground clutter followed the graphics level's texture set).
+
+- **Owner**: "this folder has more model packs - add them" (twelve more ChatGPT-made Godot packs, ADR-554), the environment gaps doc
+  updated after as for the sets before.
+- **Intake** (`tools/nature-models.py`, ADR-554's way): Amber Wadi, Blackbriar Vale, Brine Cove, Knell Fen, Pall Wood, Salt Reach,
+  Thornfall and Vesper Moor (74 obstacles, `obstacle_*`, in `models/nature/`), Ashen Hollow, Riffle and Fen, Sirocco and Tide Line (48
+  clutter pieces, `clutter_*`, in `models/clutter/`); the catalog 388 → 510 models. More of a pack's ground dropped from its names
+  (`cursed-lands_`, `sand_`, `beach_`, and for clutter `swamp_`, `shallow-water_`, `shallows_`). Three names would have written over
+  earlier models (Blackbriar's dry well and hollow elder, Brine Cove's willow creels): they became `obstacle_bramble_well`,
+  `obstacle_blighted_elder` and `obstacle_lobster_creels`, and the tool now refuses a file that exists with other bytes unless run with
+  `--replace`. Each obstacle has a row of its own in `scenery.csv` on two grounds or more, its footprint the pack's blocked outline (1 to 4
+  cells; a piece whose outline covers under 40 % of every cell blocks its whole rectangle), sized by its pack (0.32 for Amber Wadi, Brine
+  Cove, Salt Reach and Blackbriar Vale, 0.2 for Knell Fen, Thornfall and Vesper Moor, 0.14 for Pall Wood); eight made to be seen from
+  the front. Blackbriar's spore bank is the "Spore mound", since the editor's search for banks found it.
+- **Kinds** (`SceneryPlacer.Weight`, `GroupOf`): the **scrub** (15 desert and dune shrubs, weight 2 on sand, beach and wasteland, 1
+  elsewhere, the desert group), the **shore** (7 wrecks, driftwood and creels, 2 on the beach, the wet group), the **blight** (21 thorns,
+  blighted trees and spore mounds, 4 on the cursed lands) and the **graveyard** (22 graves, gates, vaults and ruins, 3 on the cursed
+  lands), both in the dead group; eight outcrops join the rocks and a fallen wyrm the skeletons. Accents, not the grounds' bulk: their
+  models average 14–19 k triangles (scrub 19.3 k, blight 16.6 k, graveyard 13.8 k) against about 5 k for the rocks and thickets, and
+  the first weights (6 to 8) had the game draw 1.53 M primitives. Among the light weights tried, 3 on the scrub and shore, or the
+  graveyard at 2, left ffa-4's start-4 with 11 large pieces against its first zone's 15, under `ObstacleFillerTests`' three quarters (the
+  random streams move with any weight); the test is unchanged and the weights are ones it passes at.
+- **Clutter on each ground it lists** (`GroundClutter.Look`): a ground draws every kind the catalog has pieces of for it, so flowers
+  take 5–10 % on swamp, dirt, rough, wasteland, the cursed lands, sand, beach, subterranean, rocky ground, shallow water, tundra and
+  stone circles; horsetails also dress tufts, the soft rush left grass and the bog arum the forest floor. The packs' bones, wood and
+  shells dress `pebbles` (ADR-561), their fungi flowers and litter. A test checks each catalog clutter piece against its grounds' kinds.
+- **The clutter on the light set**: every catalog clutter piece is loaded whether a map uses it or not, and drawn about half a tile
+  wide, so `GroundClutterView` reads one `ClutterModels` for every level from the light texture set, whatever the graphics level or the
+  editor's preference; and `ClutterModels` asks for the one file a model is drawn from (it read a light copy's full file too). On
+  generator 31's map the game held 830 MB with the new pieces and 767 MB after (766 before these packs).
+- **Pinned**: `GeneratorPinTests` and the two work counts redone (the duel at 72, seed 1 plays 370 commands and 6 battles, was 343 and
+  5; ffa-4 at 96 404 and 9, was 371 and 10).
+- **Tests**: `SceneryArtTests` (`EveryCatalogClutterPiece_IsDrawnOnEachGroundItLists`), `SceneryTests` and `ScatterEditorTests` (37
+  kinds) with the new kinds. Smoke: `editor-shores`, `game-shores` (`tools/smoke/shores.ewmap.json`, all 74 pieces on cursed lands, sand,
+  beach and shallow water).
+- **Budgets** (settled by ADR-563): before the models were simplified and with the graveyard at 2, on the map generator 32 makes (Eight kingdoms at 256, seed 1) the game draws 561 calls idle
+  and 574 at the pan's peak (573), 1.42 M primitives idle and 1.54 M at the peak (1.348 M), and holds 770 MB (800); the editor draws
+  3,346 calls (3,550) and 8.68 M primitives (7.1 M) and holds 1,288 MB (1,045). On generator 28's benchmark map the editor holds its
+  budgets (about 3,205 calls, 6.44 M primitives, 922 MB). The owner chose both higher budgets and simplified meshes (ADR-563).
+- **Docs**: [environment-gaps.md](../../docs/content/environment-gaps.md) (the cursed lands, beach, sand and wasteland no longer thin;
+  lava, subterranean, stone circles and rocky ground with their new pieces; the stony clutter),
+  [random-maps.md](../../docs/design/random-maps.md) (the groups), [adventure-map.md](../../docs/design/adventure-map.md) (nature
+  models), [presentation.md](../../docs/design/presentation.md) (the clutter), [development.md](../../docs/technical/development.md)
+  (scales, prefixes, renames, `--replace`, the clutter's set), the two `CREDITS.md`.

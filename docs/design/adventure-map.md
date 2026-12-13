@@ -337,8 +337,13 @@ Rules: [shared object rules](#shared-object-rules).
   sunken arcade, a ruined landing: 28 pieces for shallow water and swamp) stands at the water's surface over water; the **tors** (riven,
   capped and twin tors, scree, erratics, a basalt stack, a sea window) and the **treeline** (wind-cut pine, larch, spruce, fir and birch
   stands on rock) of 13 pieces each belong to the tundra and go with the
-  snow, highlands and rocky ground (ADR-561). The tundra, highlands, rough, rocky ground, snow, stone circles and forest floor draw stones
-  made with the packs among their ground clutter, a few kinds a square.
+  snow, highlands and rocky ground (ADR-561). The thin grounds have their own (ADR-562): the **scrub** (creosote, saltbush, agave, yucca,
+  sage, bunchgrass, tumbleweeds; dune grass, sea holly, tamarisk, juniper, buckthorn, a dune rose: 15) on sand, beach and wasteland; the
+  **shore** (a stranded hull, a driftwood jam, an upturned root, a broken groyne, creels, a tide stump, a kelp basin) on the beach; the
+  **blight** (thorn thickets, ashen bushes, a bramble wheel, blighted trees from a crooked locust to a shrouded larch: 21) and the
+  **graveyard** (graves, tombs, a gate, a memorial, a font, a belfry, a pyre, a hearse, a vault: 22) on the cursed lands and wasteland,
+  with sandstone, basalt and slate outcrops and a fallen wyrm among the giant skeletons. Most grounds draw stones, shells, small bones
+  or driftwood made with the packs among their ground clutter, a few kinds a square.
 - **Rivers** (MAP-26): a tile overlay, four looks (clear, icy, muddy, lava). **Leaving a river tile costs 25 % more** (Pathfinding does
   not cut it); a road-to-road step is a bridge and ignores it. Caravans ignore rivers.
 

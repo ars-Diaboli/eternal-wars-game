@@ -84,6 +84,12 @@ public static class SceneryPlacer
         "tor" => terrain is TerrainType.Tundra ? 8 : terrain is TerrainType.Snow or TerrainType.Highlands or TerrainType.RockyGround or TerrainType.StoneCircles
             or TerrainType.Ice ? 4 : 2,
         "treeline" => terrain is TerrainType.Tundra ? 8 : terrain is TerrainType.Snow or TerrainType.Highlands ? 4 : 2,
+        // The thin grounds' own (ADR-562): desert and dune scrub, the shore's wrecks and driftwood, the cursed lands' thorns and graves. Accents
+        // among the cheaper rocks, thickets and dead trees: their models are about three times as heavy.
+        "scrub" => terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland ? 2 : 1,
+        "shore" => terrain is TerrainType.Beach ? 2 : 1,
+        "blight" => terrain is TerrainType.CursedLands ? 4 : 1,
+        "graveyard" => terrain is TerrainType.CursedLands ? 3 : 1,
         // Giant skeletons on barren ground, and now and then a farmstead (ADR-555) with its farmyard's carts, wells and ricks (ADR-560).
         "skeleton" => terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland or TerrainType.CursedLands ? 2 : 1,
         "hamlet" or "farmyard" => 1,
@@ -114,17 +120,17 @@ public static class SceneryPlacer
 
     /// <summary>
     /// The group a kind grows with (ADR-555): the woods (trees, forests, bushes, thickets, mushrooms, flowers, treeline stands), stone (rocks,
-    /// outcrops, tors, mountains, pillars, fissures, mounds, craters, ridges), the dead (dead trees, deadwood, bones, skeletons), the wet (marsh
-    /// plants, backwater pieces, ponds, lakes, mires),
-    /// the desert (cacti, dunes) and the village (hamlet buildings and their farmyards, ADR-560); any other kind is a group of its own.
+    /// outcrops, tors, mountains, pillars, fissures, mounds, craters, ridges), the dead (dead trees, deadwood, bones, skeletons, blighted
+    /// thorns and trees, graves), the wet (marsh plants, backwater and shore pieces, ponds, lakes, mires),
+    /// the desert (cacti, scrub, dunes) and the village (hamlet buildings and their farmyards, ADR-560); any other kind is a group of its own.
     /// </summary>
     public static string GroupOf(string kind) => kind switch
     {
         "tree" or "forest" or "bush" or "thicket" or "mushrooms" or "flowers" or "treeline" => "woods",
         "rock" or "outcrop" or "tor" or "mountain" or "pillars" or "fissure" or "mound" or "volcano" or "crater" or "ice-ridge" => "stone",
-        "dead-tree" or "deadwood" or "bones" or "skeleton" => "dead",
-        "marsh" or "backwater" or "pond" or "lake" or "mire" => "wet",
-        "cactus" or "dune" => "desert",
+        "dead-tree" or "deadwood" or "bones" or "skeleton" or "blight" or "graveyard" => "dead",
+        "marsh" or "backwater" or "shore" or "pond" or "lake" or "mire" => "wet",
+        "cactus" or "scrub" or "dune" => "desert",
         "hamlet" or "farmyard" => "village",
         _ => kind,
     };

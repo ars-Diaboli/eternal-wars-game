@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -32,8 +33,14 @@ public partial class GroundClutterView : Node3D
 
     private const int Stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
 
-    /// <summary>The clutter models by texture set (ADR-552), each read the first time a level draws in it.</summary>
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, Lazy<ClutterModels>> ModelSets = new();
+    /// <summary>
+    /// The clutter models, read the first time a level draws: always from the light texture set (ADR-552), whatever the graphics level or the
+    /// editor's preference, since a piece is drawn about half a tile wide and every catalog piece is loaded whether a map uses it or not
+    /// (ADR-562).
+    /// </summary>
+    private static ClutterModels? SharedModels;
+
+    private static object? SharedModelsLock;
 
     private ClutterModels? _models;
 
@@ -138,7 +145,7 @@ public partial class GroundClutterView : Node3D
         Visible = shown;
         if (shown && !_built)
         {
-            _models = ModelSets.GetOrAdd(_context.ModelTextures, textures => new Lazy<ClutterModels>(() => new ClutterModels(BuildMeshes(), textures))).Value;
+            _models = LazyInitializer.EnsureInitialized(ref SharedModels, ref SharedModelsLock, () => new ClutterModels(BuildMeshes(), ModelTextureSets.Light));
             var count = _models.Count;
             _buffers = [.. Enumerable.Range(0, count).Select(_ => Array.Empty<float>())];
             _counts = new int[count];

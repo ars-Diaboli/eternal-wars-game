@@ -4,7 +4,8 @@ glTF models generated for this project by the owner (2026-11-30) from the prompt
 per object definition and the same on every ground: `object_<id>.glb`, the id's dots as underscores. The map draws an object as its model
 when the file is here (`EternalWars.Godot.Shared.Map.SceneryModels.FindObject`, ADR-437); an object without one keeps its stand-in boxes.
 
-Each model keeps its geometry and material; its pictures were taken out of the file into `textures/` as `object_<material>.png` (256 px,
+Each model keeps its geometry and material (the corpse and the wagon simplified by `tools/simplify-models.py`, ADR-563);
+its pictures were taken out of the file into `textures/` as `object_<material>.png` (256 px,
 one file for a picture several models share: 47 pictures for the 16 models), imported compressed with mipmaps.
 
 | File | Object | Triangles |
@@ -23,5 +24,5 @@ one file for a picture several models share: 47 pictures for the 16 models), imp
 | object_artifact_relic.glb | `artifact.relic` (Relic) | 17,248 |
 | object_loot_campfire.glb | `loot.campfire` (Campfire) | 7,714 |
 | object_loot_supply-crates.glb | `loot.supply-crates` (Supply crates) | 9,196 |
-| object_loot_travelers-wagon.glb | `loot.travelers-wagon` (Traveler's wagon) | 16,136 |
-| object_loot_corpse.glb | `loot.corpse` (Corpse) | 29,756 |
+| object_loot_travelers-wagon.glb | `loot.travelers-wagon` (Traveler's wagon) | 14,202 (simplified from 16,136, ADR-563) |
+| object_loot_corpse.glb | `loot.corpse` (Corpse) | 26,752 (simplified from 29,756, ADR-563) |

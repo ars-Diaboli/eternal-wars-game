@@ -9,14 +9,16 @@ Each pack's GLB is written to `models/nature/` (trees, dead trees, shrubs, obsta
 (walkable clutter):
 
 - named by what it is: `tree_<species>`, `deadtree_<name>` (the packs' `dead_` / `dead2_` dropped), `shrub_<species>`, `obstacle_<name>`,
-  `building_<name>`, `rural_<name>`, `clutter_<name>` (a ground in the packs' names dropped: `swamp_`, `shallow-water_`, `shallow_water_`, `tundra_`;
+  `building_<name>`, `rural_<name>`, `clutter_<name>` (a ground in the packs' names dropped: `swamp_`, `shallow-water_`, `shallow_water_`, `shallows_`, `tundra_`,
+  `cursed-lands_`, `sand_`, `beach_`;
   the grounds are in `scenery-models.csv`, not the name);
 - its embedded pictures taken out into the folder's `textures/` as PNG, named after the model, its material and the picture's use
   (`tree_european_beech_leaves_albedo.png`); a picture with the same bytes as one written already is shared, not written twice;
 - the obstacles' collision hull (`Block-convcolonly`) left out: the map blocks by tiles, not by shapes;
 - each new picture given a `.import` (compressed for the GPU with mipmaps; a normal map as a normal map) that Godot completes on import.
 
-`tools/model-textures.py` then scales pictures over 1024 px and makes the light set. Running this again changes nothing. Needs Python 3.10+.
+`tools/simplify-models.py` then simplifies the models heavier than their size on the map calls for (a model it simplified from this
+pack's file counts as unchanged here), and `tools/model-textures.py` scales pictures over 1024 px and makes the light set. Running this again changes nothing. Needs Python 3.10+.
 """
 
 from __future__ import annotations
@@ -73,6 +75,14 @@ PACKS: dict[str, tuple[Path, str]] = {
     "tundra_fells": (NATURE, ""),
     "tundra_outcrops": (NATURE, ""),
     "tundra_treeline": (NATURE, ""),
+    "amber_wadi": (NATURE, ""),
+    "blackbriar_vale": (NATURE, ""),
+    "brine_cove": (NATURE, ""),
+    "knell_fen": (NATURE, ""),
+    "pall_wood": (NATURE, ""),
+    "salt_reach": (NATURE, ""),
+    "thornfall": (NATURE, ""),
+    "vesper_moor": (NATURE, ""),
     "walkable_clutter": (CLUTTER, ""),
     "walkable_clutter_02": (CLUTTER, ""),
     "swamp": (CLUTTER, ""),
@@ -81,12 +91,19 @@ PACKS: dict[str, tuple[Path, str]] = {
     "woodland_clutter_ii": (CLUTTER, ""),
     "tundra_heath": (CLUTTER, ""),
     "tundra_stones": (CLUTTER, ""),
+    "ashen_hollow": (CLUTTER, ""),
+    "riffle_and_fen": (CLUTTER, ""),
+    "sirocco": (CLUTTER, ""),
+    "tide_line": (CLUTTER, ""),
 }
 
 # Names two packs share, told apart: (pack folder, source name) -> name.
 RENAMED = {
     ("woodland_clutter_ii", "clutter_wood_sorrel"): "clutter_sorrel_litter",
     ("tundra_outcrops", "obstacle_tundra_basalt_pipes"): "obstacle_basalt_stack",
+    ("blackbriar_vale", "obstacle_cursed-lands_dry_well"): "obstacle_bramble_well",
+    ("blackbriar_vale", "obstacle_cursed-lands_hollow_elder"): "obstacle_blighted_elder",
+    ("brine_cove", "obstacle_beach_willow_creels"): "obstacle_lobster_creels",
 }
 
 GLB_MAGIC = b"glTF"
@@ -144,6 +161,12 @@ def read_glb(data: bytes) -> tuple[dict, bytes]:
     return document, binary
 
 
+def simplified_from(data: bytes) -> str | None:
+    """The hash of the file a model simplified by `tools/simplify-models.py` was made from, or None for one not simplified."""
+    document, _ = read_glb(data)
+    return document.get("asset", {}).get("extras", {}).get("simplifiedFrom")
+
+
 def write_glb(document: dict, binary: bytes) -> bytes:
     text = json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     text += b" " * (-len(text) % 4)
@@ -163,7 +186,9 @@ def target_name(pack: str, source: str) -> str:
         if prefix == "deadtree_" and name.startswith(dropped):
             name = name[len(dropped) :]
     # A ground in the name would tie the model to it (a clutter_<terrain>_ file is that ground's stony piece): the catalog lists its grounds.
-    for dropped in ("clutter_swamp_", "clutter_shallow-water_", "clutter_tundra_") if folder == CLUTTER else ("obstacle_shallow_water_", "obstacle_tundra_"):
+    grounds = ("swamp_", "shallow-water_", "shallows_", "tundra_", "cursed-lands_", "sand_", "beach_") if folder == CLUTTER else (
+        "shallow_water_", "tundra_", "cursed-lands_", "sand_", "beach_")
+    for dropped in (f"{prefix or name.split('_')[0] + '_'}{ground}" for ground in grounds):
         if name.startswith(dropped):
             name = dropped[: dropped.index("_") + 1] + name[len(dropped) :]
     return prefix + name
@@ -227,8 +252,9 @@ def picture_uses(document: dict) -> dict[int, tuple[str, str]]:
 
 
 class Run:
-    def __init__(self, check: bool) -> None:
+    def __init__(self, check: bool, replace: bool = False) -> None:
         self.check = check
+        self.replace = replace
         self.changes: list[str] = []
         self.by_hash: dict[str, Path] = {}  # a picture's bytes -> the file written for them
         self.models: set[Path] = set()
@@ -236,6 +262,9 @@ class Run:
     def put(self, path: Path, data: bytes) -> None:
         if path.exists() and path.read_bytes() == data:
             return
+        if path.exists() and not self.replace:
+            # Another pack's model (or its picture) already has this name: two packs must not share one file.
+            raise ValueError(f"{path.relative_to(ROOT)} exists with other bytes: add the model to RENAMED, or pass --replace for a changed pack")
         self.changes.append(f"write  {path.relative_to(ROOT)}")
         if not self.check:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -303,15 +332,19 @@ class Run:
                 accessor["bufferView"] = renumber[accessor["bufferView"]]
         if document.get("buffers"):
             document["buffers"][0]["byteLength"] = len(out)
-        self.put(target, write_glb(document, bytes(out)))
+        model = write_glb(document, bytes(out))
+        if target.exists() and simplified_from(target.read_bytes()) == hashlib.sha1(model).hexdigest():
+            return  # simplified from exactly this (tools/simplify-models.py, ADR-563): already the pack's model
+        self.put(target, model)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("packs", type=Path, help="the folder the packs were unzipped into")
     parser.add_argument("--check", action="store_true", help="write nothing; exit 1 when something would change")
+    parser.add_argument("--replace", action="store_true", help="let a pack's changed model replace the file it wrote before")
     arguments = parser.parse_args()
-    run = Run(arguments.check)
+    run = Run(arguments.check, arguments.replace)
     found = 0
     for source in sorted(arguments.packs.rglob("*.glb")):
         pack = source.parent.name

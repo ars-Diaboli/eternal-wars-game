@@ -1,6 +1,6 @@
-duel at 72, seed 1, 28 days, generator v31
-commands 343, digest DEA44A8B87E50AE2
-turns 56, battles 5
-path searches 193, found 193, cost maps 221, tiles expanded 224226
-battle estimates asked 926, played 43
-target lists 195, targets 8563, memory refreshes 0, caravan searches 44, explorations 193, explore tiles 64347, threat lists 196, enemy reaches 28, town rounds 112
+duel at 72, seed 1, 28 days, generator v32
+commands 370, digest 7D5C6F7A78055014
+turns 56, battles 6
+path searches 217, found 217, cost maps 242, tiles expanded 283227
+battle estimates asked 1045, played 58
+target lists 218, targets 10328, memory refreshes 0, caravan searches 42, explorations 217, explore tiles 63686, threat lists 218, enemy reaches 25, town rounds 112
