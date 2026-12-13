@@ -4,6 +4,8 @@ Build, test and asset-link commands are in the root `CLAUDE.md`.
 
 ## Toolchain
 - .NET SDK 10 (pinned in `global.json`, `rollForward: latestFeature`).
+- NuGet packages and the vulnerability audit come from nuget.org alone (`nuget.config`, `RestoreSources` in
+  `Directory.Build.props`), whatever feeds the machine's own NuGet settings add.
 - Godot 4.7.2 **.NET edition** (https://godotengine.org/download/windows/), needed only to run the apps.
 - Binary assets (`*.png`, `*.glb`, `*.wav`, fonts, ...) go through **Git LFS** (`.gitattributes`; `git lfs install`
   once); `*.import` sidecars stay text.

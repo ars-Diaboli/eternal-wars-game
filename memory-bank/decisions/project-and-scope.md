@@ -694,8 +694,8 @@ Thirteen new smoke scenarios in `tools/smoke-godot.ps1` (run in Godot 4.7.2; fra
   .NET assemblies beside the `.pck`), starts the exported game into a new game under Movie Maker and fails on an error in its log, then
   zips `build/release/EternalWars-windows-x64-<sha>/`. `-Smoke` runs the smoke suite on the commit too.
 - **Why the details**: Godot's .NET export needs `<assembly name>.sln` beside `project.godot`, so the script makes one in the worktree
-  (the repo keeps its one solution at the root). Godot exits 0 when the C# publish fails, so the export log decides. An unreachable
-  private NuGet feed on a machine turns the restore's audit warning (NU1900) into an error, so the script sets `NuGetAudit=false`.
+  (the repo keeps its one solution at the root). Godot exits 0 when the C# publish fails, so the export log decides. The restore and
+  its vulnerability audit stay on: packages come from nuget.org alone (`nuget.config`, `RestoreSources`), whatever feeds a machine adds.
   The export templates must match the editor's version exactly; `-InstallTemplates` downloads the official ones (~1.2 GB).
 - **Not yet**: Linux and macOS presets, an icon, version numbers in the executable, signing, a CI job (CI has no Godot).
 

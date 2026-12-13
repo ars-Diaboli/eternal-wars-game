@@ -36,10 +36,6 @@ if (-not $Godot -or -not (Test-Path $Godot)) {
 
 function Step([string]$what) { Write-Host "`n== $what" -ForegroundColor Cyan }
 
-# An unreachable private NuGet feed on the machine turns the restore's vulnerability audit (NU1900) into an error in the
-# projects that treat warnings as errors; the release does not depend on it. Inherited by the dotnet Godot starts.
-$env:NuGetAudit = 'false'
-
 # Windows' bsdtar reads and writes zip; a GNU tar earlier on the PATH (Git Bash's) takes "C:" for a remote host.
 $tar = Join-Path $env:SystemRoot 'System32/tar.exe'
 

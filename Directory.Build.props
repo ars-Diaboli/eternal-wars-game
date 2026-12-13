@@ -8,6 +8,8 @@
     <RootNamespace>$(MSBuildProjectName)</RootNamespace>
     <Deterministic>true</Deterministic>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- nuget.org only (as nuget.config), also when an IDE's restore would add the machine's other feeds. -->
+    <RestoreSources>https://api.nuget.org/v3/index.json</RestoreSources>
   </PropertyGroup>
 
   <!-- Tier 1 (core) must stay engine-agnostic and warning-free. -->
