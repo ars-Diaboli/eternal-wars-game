@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-12-13.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-12-14.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,16 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The model tools in the repository (ADR-565, 2026-12-14): the packs' notes kept in `tools/model-packs/` (66 packs) by the intake;
+  `tools/scenery-rows.py` appends catalog rows from a spec, footprints from the packs' outlines; `simplify-models.py --keep` and
+  `tools/compare-models.py` render each simplified model beside its original; development.md's "Outside the repository" and
+  "Working with agents".
+- The ridges and red-rock models (ADR-564, 2026-12-14): ten more packs (96 models) for the wasteland, rocky ground, sand and the
+  cursed lands: 22 scrub, 17 blight and graveyard pieces, 7 treeline stands, 11 outcrops, 7 deadwood, cacti and skeletons, a
+  new kind, the butte (8 red-rock formations, weight 1, so a wasteland zone stays mostly dead trees and craters), and 24 clutter pieces; rocky ground's plant gap
+  filled. 31 models simplified (334 k → 267 k triangles). Generator v33; work counts pinned again (duel 370 → 339 commands, 6 → 5
+  battles; ffa-4 404 → 397, 9 → 13); generator 33's map within every count budget (game 1.46 M primitives at the pan's peak, editor
+  8.18 M and 1,345 MB). Smoke `editor-ridges`, `game-ridges`.
 - Models simplified, budgets raised (ADR-563, 2026-12-13): the owner's budgets (game 1,000 draw calls and 2 M primitives; editor
   11 M primitives and 1.9 GB) and `tools/simplify-models.py` (gltfpack, `npm install -g gltfpack`): 115 heavy models, set 4's
   obstacles first, 1.65 M → 1.24 M triangles within 0.5 % of their shape, checked by rendering each beside its original; leaf-card

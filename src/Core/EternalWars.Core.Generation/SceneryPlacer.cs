@@ -90,6 +90,9 @@ public static class SceneryPlacer
         "shore" => terrain is TerrainType.Beach ? 2 : 1,
         "blight" => terrain is TerrainType.CursedLands ? 4 : 1,
         "graveyard" => terrain is TerrainType.CursedLands ? 3 : 1,
+        // The desert's red-rock formations (ADR-564): arches, mesas, fins and monoliths of two cells to six, drawn rarely: as outcrops they
+        // were the kind's largest pieces and outweighed a wasteland's dead trees and craters.
+        "butte" => 1,
         // Giant skeletons on barren ground, and now and then a farmstead (ADR-555) with its farmyard's carts, wells and ricks (ADR-560).
         "skeleton" => terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland or TerrainType.CursedLands ? 2 : 1,
         "hamlet" or "farmyard" => 1,
@@ -120,14 +123,14 @@ public static class SceneryPlacer
 
     /// <summary>
     /// The group a kind grows with (ADR-555): the woods (trees, forests, bushes, thickets, mushrooms, flowers, treeline stands), stone (rocks,
-    /// outcrops, tors, mountains, pillars, fissures, mounds, craters, ridges), the dead (dead trees, deadwood, bones, skeletons, blighted
+    /// outcrops, tors, buttes, mountains, pillars, fissures, mounds, craters, ridges), the dead (dead trees, deadwood, bones, skeletons, blighted
     /// thorns and trees, graves), the wet (marsh plants, backwater and shore pieces, ponds, lakes, mires),
     /// the desert (cacti, scrub, dunes) and the village (hamlet buildings and their farmyards, ADR-560); any other kind is a group of its own.
     /// </summary>
     public static string GroupOf(string kind) => kind switch
     {
         "tree" or "forest" or "bush" or "thicket" or "mushrooms" or "flowers" or "treeline" => "woods",
-        "rock" or "outcrop" or "tor" or "mountain" or "pillars" or "fissure" or "mound" or "volcano" or "crater" or "ice-ridge" => "stone",
+        "rock" or "outcrop" or "tor" or "butte" or "mountain" or "pillars" or "fissure" or "mound" or "volcano" or "crater" or "ice-ridge" => "stone",
         "dead-tree" or "deadwood" or "bones" or "skeleton" or "blight" or "graveyard" => "dead",
         "marsh" or "backwater" or "shore" or "pond" or "lake" or "mire" => "wet",
         "cactus" or "scrub" or "dune" => "desert",

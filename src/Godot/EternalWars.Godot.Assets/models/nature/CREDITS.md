@@ -16,6 +16,7 @@ simplified by `tools/simplify-models.py` (gltfpack, within half a percent of the
 | `obstacle_*.glb` (giant skeletons) | Giant Skeletons |
 | `obstacle_*.glb` (backwater, tors, the treeline and two deadwood pieces; their `shallow_water_` / `tundra_` prefixes dropped, Tundra Outcrops' basalt pipes named `obstacle_basalt_stack`) | Drowned Reaches, Shallow Backwater I–II, Tundra Fells, Tundra Outcrops, Tundra Treeline |
 | `obstacle_*.glb` (scrub, shore, blight, graveyard, sandstone, basalt and slate outcrops and a fallen wyrm; their `sand_` / `beach_` / `cursed-lands_` prefixes dropped, three named apart from earlier models: `obstacle_bramble_well`, `obstacle_blighted_elder`, `obstacle_lobster_creels`) | Amber Wadi, Blackbriar Vale, Brine Cove, Knell Fen, Pall Wood, Salt Reach, Thornfall, Vesper Moor |
+| `obstacle_*.glb` (wasteland and sand scrub, buttes, rocky ground's outcrops and treeline stands, webbed blight and graveyard pieces; their `wasteland_` / `rocky-ground_` / `sand_` / `blight_` prefixes dropped, Red Scarp's hookthorn named `obstacle_hookthorn_brake`) | Ash Divide, Dry Arroyo, Frost Cirque, Grey Arete, Red Scarp, Silk Hollow, Sunstone, Widow Vale (supplied 2026-12-14) |
 | `building_*.glb` | Medieval Hamlet, Medieval Hamlet II–IV |
 | `rural_*.glb` (farmyard props) | Rural Equipment I–II |
 

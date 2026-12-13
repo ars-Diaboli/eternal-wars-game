@@ -14,3 +14,5 @@
 *.ttf filter=lfs diff=lfs merge=lfs -text
 *.otf filter=lfs diff=lfs merge=lfs -text
 *.res filter=lfs diff=lfs merge=lfs -text
+# The model packs' notes are kept byte for byte, so nature-models.py --check finds them unchanged (ADR-565).
+tools/model-packs/*/** -text

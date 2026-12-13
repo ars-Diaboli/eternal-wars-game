@@ -1,0 +1,9 @@
+File,Item,Width X (m),Depth Z (m),Above water (m),Submerged (m),Triangles
+obstacle_shallow_water_red_mangrove.glb,Red mangrove,7.0851,7.2000,5.7000,0.7226,9164
+obstacle_shallow_water_bald_cypress.glb,Bald cypress,5.7501,6.1000,8.6000,0.5835,12344
+obstacle_shallow_water_tide_arch.glb,Tidal root arch,8.4000,5.3222,4.7000,0.6859,17084
+obstacle_shallow_water_moss_shoal.glb,Mossy shoal,6.5000,4.3622,2.4000,0.8048,6640
+obstacle_shallow_water_snag_jam.glb,Sunken logjam,8.7000,4.9790,2.1500,0.6185,4913
+obstacle_shallow_water_hollow_stools.glb,Hollow stumps,5.4000,4.4709,2.6500,0.6390,9803
+obstacle_shallow_water_reed_crescent.glb,Cattail crescent,6.3000,4.3385,2.5300,0.5676,11888
+obstacle_shallow_water_papyrus_bar.glb,Papyrus bar,6.8000,3.5489,3.3700,0.6666,9016

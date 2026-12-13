@@ -77,6 +77,7 @@
 | [560](#adr-560-the-village-models-medieval-hamlet-iiiv-and-rural-equipment-iii-the-farmyard-kind-the-village-group-landmarks-capped-across-a-mirrored-zone-and-a-zones-seals-generator-version-30-owner-adr-117-adr-425-adr-427-adr-554-adr-555-2026-12-13) | The village models: Medieval Hamlet II–IV and Rural Equipment I–II, the farmyard kind, the village group; landmarks capped across a mirrored zone and a zone's seals; generator version 30 (owner, ADR-117, ADR-425, ADR-427, ADR-554, ADR-555, 2026-12-13) | implemented |
 | [561](#adr-561-the-fells-and-backwater-models-drowned-reaches-shallow-backwater-iii-and-the-five-tundra-packs-the-backwater-tor-and-treeline-kinds-a-waterline-seat-stony-clutter-from-the-catalog-generator-version-31-owner-adr-554-adr-555-adr-560-2026-12-13) | The fells and backwater models: Drowned Reaches, Shallow Backwater I–II and the five tundra packs; the backwater, tor and treeline kinds, a waterline seat, stony clutter from the catalog; generator version 31 (owner, ADR-554, ADR-555, ADR-560, 2026-12-13) | implemented |
 | [562](#adr-562-the-thin-grounds-models-twelve-packs-for-sand-beach-wasteland-and-the-cursed-lands-the-scrub-shore-blight-and-graveyard-kinds-flowers-on-more-grounds-the-clutter-on-the-light-texture-set-generator-version-32-owner-adr-552-adr-554-adr-555-adr-561-2026-12-13) | The thin grounds' models: twelve packs for sand, beach, wasteland and the cursed lands; the scrub, shore, blight and graveyard kinds, flowers on more grounds, the clutter on the light texture set; generator version 32 (owner, ADR-552, ADR-554, ADR-555, ADR-561, 2026-12-13) | implemented; budgets settled by ADR-563 |
+| [564](#adr-564-the-ridges-and-red-rock-models-ten-packs-for-the-wasteland-rocky-ground-sand-and-the-cursed-lands-the-butte-kind-generator-version-33-owner-adr-554-adr-561-adr-562-adr-563-2026-12-14) | The ridges and red-rock models: ten packs for the wasteland, rocky ground, sand and the cursed lands; the butte kind; generator version 33 (owner, ADR-554, ADR-561, ADR-562, ADR-563, 2026-12-14) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -2009,3 +2010,49 @@ template, size and seed give another map. Partly supersedes ADR-552 (the ground 
   [random-maps.md](../../docs/design/random-maps.md) (the groups), [adventure-map.md](../../docs/design/adventure-map.md) (nature
   models), [presentation.md](../../docs/design/presentation.md) (the clutter), [development.md](../../docs/technical/development.md)
   (scales, prefixes, renames, `--replace`, the clutter's set), the two `CREDITS.md`.
+
+### ADR-564: The ridges and red-rock models: ten packs for the wasteland, rocky ground, sand and the cursed lands; the butte kind; generator version 33 (owner, ADR-554, ADR-561, ADR-562, ADR-563, 2026-12-14)
+**Status**: implemented (2026-12-14). Generator version 32 → **33**: the same template, size and seed give another map.
+
+- **Owner**: "another set of 3d models - use them" (ten more ChatGPT-made Godot packs, ADR-554).
+- **Intake** (`tools/nature-models.py`, ADR-554's way): Ash Divide, Red Scarp and Dry Arroyo (the wasteland), Frost Cirque and Grey Arete
+  (rocky ground), Sunstone (sand), Silk Hollow and Widow Vale (the cursed lands): 72 obstacles in `models/nature/`; High Tarn (rocky
+  ground) and Red Gully (the wasteland): 24 clutter pieces in `models/clutter/`; the catalog 510 → 606 models. The packs' `wasteland_`,
+  `rocky-ground_` and an obstacle's `blight_` are dropped from the names like the grounds before them. Four names would have written over
+  earlier models: Red Scarp's hookthorn became `obstacle_hookthorn_brake`, High Tarn's blue fescue, creeping juniper and stonecrop
+  `clutter_alpine_fescue`, `clutter_juniper_mat` and `clutter_goldmoss`. Each obstacle has a row of its own in `scenery.csv` on two
+  grounds or more, its footprint the pack's blocked outline (1 to 6 cells), sized by its pack: 0.2 for the four packs of 8 to 14 m
+  pieces (like Vesper Moor), 0.32 for the four of 2 to 5 m (like Amber Wadi); three made to be seen from the front. Red Scarp's
+  plumegrass bank is the "Plumegrass drift", since the editor's search for banks found it (as ADR-562's spore bank).
+- **Kinds**: 22 scrub (thornbushes, sage, tumbleweed dams, tussocks, a flat-top acacia, a fan palm, chuparosa), 9 graveyard pieces and 8
+  blight (webbed trees, nests and dens, an ossuary wall, an urn, a cage, a fallen chapel roof), 7 treeline stands (junipers, mountain
+  pines, a birch, a larch and a rowan growing from rock), 11 outcrops (granite, schist, limestone, gneiss and basalt set pieces of rocky
+  ground; a salt ridge and an ammonite scree), 3 deadwood (petrified timber, a lightning snag, an avalanche tangle), 2 cacti (a Joshua
+  tree, a foxtail agave), 2 skeletons (a ribbed wash, a shed carapace). No weight changes for them.
+- **The butte** (`SceneryPlacer.Weight`, `GroupOf`): a new kind for the desert's red-rock formations of 2 to 6 cells (a rust arch, a
+  fortress mesa, caprock twins, ironstone fins, a split monolith, banded clay spires, honeycomb sandstone, gypsum rosettes), weight 1
+  everywhere, in the stone group. As outcrops they were the kind's largest pieces, which the placer takes first: a wasteland zone's
+  outcrop cells went 75 → 339, over its dead trees (298) and craters (290), and sand's 88 → 241, against ADR-416's rule that a zone is
+  mostly its ground's own small or large kind (`SceneryTests`' wasteland case failed). As buttes the wasteland zone holds craters 371,
+  dead trees 281, buttes 126, outcrops 58; sand dunes 332, buttes 83, outcrops 78. Drawing the large packs at 0.17 instead still left
+  fortress mesa at 6 cells and outcrops on top. Rocky ground keeps its six-cell outcrops (rocks 786 cells, outcrops 338, mountains 205).
+- **Clutter**: High Tarn's cushion plants, saxifrage, stonecrop, gentian, fescue, ferns, dwarf willow and juniper mats dress rocky
+  ground, highlands and tundra (flowers and tufts), its granite pebbles, scree, shield lichen and quartz slabs `pebbles`; Red Gully's
+  stubble, tussocks, thistles, thorns, bark and rosettes dress the wasteland (tufts, litter), its gravel, shale, ironstone, salt crust
+  and fossil bed `pebbles`. Saxifrage left snow and burnt stubble lava, which draw no flowers or tufts (`SceneryArtTests`).
+- **Simplified** (`tools/simplify-models.py`, ADR-563): 31 models, 333,579 → 266,689 triangles, each checked rendered beside its
+  original (no visible change); left as made: 24 with cut-out materials (the webs, leaf cards and plumes), 6 thorny or tangled
+  obstacles (11–15 k triangles) and 15 clutter pieces the half percent error allows no tenth off (3.4–9.6 k triangles: gravel, salt
+  crust and ironstone nodules the heaviest), and 20 already within their goals.
+- **Measured** on generator 33's map (Eight kingdoms at 256, seed 1): the game 574 draw calls idle and 584 at the pan's peak (1,000),
+  1.36 M primitives idle and 1.46 M at the peak (2 M), 753 MB (800); the editor 3,343 calls (3,550), 8.18 M primitives (11 M), 1,345 MB
+  (1,900; 1,264 on generator 32's map). The start, the pan, the editor's opening, painting and validation miss their times on this
+  laptop as before.
+- **Pinned**: `GeneratorPinTests` and the two work counts redone (the duel at 72, seed 1 plays 339 commands and 5 battles, was 370 and
+  6; ffa-4 at 96 397 and 13, was 404 and 9).
+- **Tests**: `SceneryTests` (the butte among the kinds), `ScatterEditorTests` (38 kinds). Smoke: `editor-ridges`, `game-ridges`
+  (`tools/smoke/ridges.ewmap.json`, all 72 pieces on the wasteland, rocky ground, sand and cursed lands).
+- **Docs**: [environment-gaps.md](../../docs/content/environment-gaps.md) (rocky ground no longer thin; lava, subterranean and stone
+  circles with their new pieces; the stony clutter), [adventure-map.md](../../docs/design/adventure-map.md) (the kinds' counts, the
+  butte), [random-maps.md](../../docs/design/random-maps.md) (the stone group), [development.md](../../docs/technical/development.md)
+  (the prefixes), the two `CREDITS.md`.

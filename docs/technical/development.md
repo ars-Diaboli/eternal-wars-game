@@ -8,6 +8,9 @@ Build, test and asset-link commands are in the root `CLAUDE.md`.
   `Directory.Build.props`), whatever feeds the machine's own NuGet settings add.
 - Godot 4.7.2 **.NET edition** (https://godotengine.org/download/windows/), needed only to run the apps.
 - gltfpack (meshoptimizer's, `npm install -g gltfpack`), needed only to simplify new models (`tools/simplify-models.py`).
+- Python 3.10+ with Pillow (`pip install Pillow`), for the model tools (`tools/*-models.py`, `tools/model-textures.py`,
+  `tools/scenery-rows.py`). What these need that the repository does not hold is listed under
+  [Outside the repository](#outside-the-repository).
 - Binary assets (`*.png`, `*.glb`, `*.wav`, fonts, ...) go through **Git LFS** (`.gitattributes`; `git lfs install`
   once); `*.import` sidecars stay text.
 
@@ -19,7 +22,10 @@ may be committed), or:
 godot --path src/Apps/EternalWars.Game [-- --map=<file.ewmap.json>]
 ```
 In a fresh clone, import assets once per app (`<Godot console exe> --headless --path src/Apps/<App> --import`) or
-every texture load fails.
+every texture load fails. Run later, to give a new resource its `.uid` (a smoke run does not make one), the import also rewrites
+hundreds of tracked `.import` files (line endings only; `models/objects/textures/object_antique.png.import` uncompressed with a new uid each
+time) and makes `.import` files for pictures another session left untracked: note `git status --porcelain` before, then restore the
+files it newly changed (`git checkout -- <files>`) and keep only the new `.uid` and your own pictures' `.import`.
 
 App arguments (after `--`): `--map=`, `--new-game` (game opens on the new-game screen, not the main menu), `--replay=<file>` (the
 replay viewer on a replay or save),
@@ -142,14 +148,20 @@ under `<folder>`, into `models/nature/` (trees, dead trees, shrubs, obstacles, r
 clutter), under this project's names (`tree_<species>`, `deadtree_<name>`, `shrub_<species>`, `obstacle_<name>`, `building_<name>`,
 `rural_<name>`, `clutter_<name>`; its `PACKS` table maps a pack's folder to its prefix, `RENAMED` tells apart a name two packs share). It leaves out the
 packs' collision hulls, takes the embedded pictures out into the folder's `textures/` (a picture with the same bytes written once) and
-gives each a `.import`. Then list each model in `src/Core/data/scenery-models.csv` (its role, the grounds it suits, two or more, what it
+gives each a `.import`; it also keeps each pack's notes (its footprint and bounds JSON, its index CSV, its readme) in
+`tools/model-packs/<pack>/` (ADR-565). Then list each model in `src/Core/data/scenery-models.csv` (its role, the grounds it suits, two or more, what it
 stands for, its facing and weight; an obstacle its own row in `scenery.csv`, a large one its `scale` and its outline as the footprint, a
 model made for shallow water its `seat` `waterline`, one a pack made at another size than the rest its own `scale`; stony clutter dresses
-`pebbles`, and each ground a clutter piece lists must draw its kind, `GroundClutter.Look`). A pack's ground in a name (`clutter_tundra_`,
-`obstacle_cursed-lands_`, `clutter_shallows_`…) is dropped: the catalog lists the grounds, and a `clutter_<terrain>_` file it does not list
+`pebbles`, and each ground a clutter piece lists must draw its kind, `GroundClutter.Look`). A pack's ground or theme in a name (`clutter_tundra_`,
+`obstacle_cursed-lands_`, `clutter_shallows_`, `obstacle_wasteland_`, `obstacle_blight_`…) is dropped: the catalog lists the grounds, and a `clutter_<terrain>_` file it does not list
 is that ground's earlier stony piece. A name an earlier pack's model already has is refused: add the new one to `RENAMED` (`--replace` lets
-a changed pack replace its own file). Then run `tools/simplify-models.py`, `tools/model-textures.py` and import the apps (ADR-554). Running
-it again changes nothing (a model the simplifier made from the pack's file counts as the pack's own); `--check` writes nothing and exits 1
+a changed pack replace its own file). `python tools/scenery-rows.py <spec.csv> [--check]` writes those rows from a spec (`model,kind,name,terrains,facing,scale,seat,dresses,footprint`,
+one line a model): an obstacle's footprint is worked out from its pack's outline at its scale (the cells the outline covers two fifths
+of, drawn at the scale times `SceneryModels.LargeGrowth`), or given; it refuses a model already listed, one without its GLB, a row id in
+use and fewer than two grounds. `--footprints <pack> --scale 0.2` prints a pack's footprints at a scale, to choose one: about 0.32 for
+pieces of 2–5 m, 0.2 for 8–14 m; a piece of six cells or more joins the large pieces the filler draws first (ADR-416), so a kind of
+big set pieces may need a rarer kind of its own (the butte, ADR-564). Then run `tools/simplify-models.py`, `tools/model-textures.py`
+and import the apps (ADR-554). Running it again changes nothing (a model the simplifier made from the pack's file counts as the pack's own); `--check` writes nothing and exits 1
 when a model or picture would change.
 
 ## Model simplification
@@ -160,7 +172,12 @@ obstacle 8,000 triangles on one cell, 10,000 on two, 12,000 up to four, 16,000 u
 of the model's size (normals, colours and texture coordinates weighed too), so a model whose shape would suffer stops short of its goal
 and keeps more. A mesh whose triangles share almost no vertices is tried again across its seams, at the same limit, unless it is clutter.
 Left alone: a model with a cut-out (alpha) material, whose leaf cards make a coarser crown when fewer, and the models in `KEPT`. The
-limits were set by rendering each model beside its original; check a new pack's models the same way before trusting them. A simplified
+limits were set by rendering each model beside its original; check a new pack's models the same way before trusting them: run it with
+`--keep .compare/originals` from the repository root (each model it changes is copied there first), then `python tools/compare-models.py --godot <Godot .NET
+console exe> [model…]`, which renders each original (left) beside its model (right) close up, in a bare Godot project copied from
+`tools/model-compare/`, to `.compare/shots/` and eight to a page to `.compare/sheets/` with their triangle counts. Play-distance smoke
+shots hide the losses; thin grass blades, leaf cards, cactus spines, roof tufts and seed heads are the first to go. The goals are soft:
+a model whose look suffers keeps its triangles (the owner, ADR-563). A simplified
 model keeps in its `asset.extras.simplifiedFrom` the hash of the file it was made from: running it again changes nothing, and
 `nature-models.py` takes it for its pack's own. Run it after the intake and before `model-textures.py`; `--check` exits 1 when a model would
 change, `--report` also names the models it kept.
@@ -306,6 +323,38 @@ What keeps the written rules true without a reviewer (ADR-469, ADR-521; the stru
 - **The reviewer**: the Claude Code agent `invariant-reviewer` (`.claude/agents/`) reads a finished change against the written rules,
   runs the guard and the area's tests, and reports what breaks a rule, what weakens a guardrail and what no test enforces. Run it on a
   change of any size before committing it.
+
+## Outside the repository
+What a machine needs beyond a clone, and what only the owner holds:
+- **The model packs**: the owner's ChatGPT-made Godot packs, as zips grouped in sets (their machine, `Downloads/New folder/3d models
+  set <n>`). The repository holds what was made of them (the models and pictures in `models/nature/` and `models/clutter/`) and each
+  pack's notes in `tools/model-packs/<pack>/`, enough to work out footprints again; `nature-models.py --check` and a re-intake need the
+  unzipped packs. The other art (icons, portraits, terrain, scenery) came the same way, as zips in that folder.
+- **Tools to install**: Godot 4.7.2 .NET, gltfpack, Python 3.10+ with Pillow ([Toolchain](#toolchain)). The scripts take the Godot
+  console executable as `-Godot` (or the `GODOT` variable) and `--godot`.
+- **Local output** git ignores: `.shots/` (smoke frames), `.perf/` (the timing probes' maps; delete the generated one when the generator
+  changes), `.compare/` (model comparisons), `.claude/worktrees/` (agents' worktrees, about 0.7 GB each; removing them is the owner's call).
+
+## Working with agents
+Notes for a Claude Code session or its agents:
+- **Fan-out agents** (an audit, parallel reviewers) run with `model: opus`: larger models use up the session's limit before the
+  agents finish. Keep the count and the briefs tight.
+- **Agents' worktrees** leave their changes uncommitted; bring each in as a patch: in the worktree `git add -A` and
+  `git diff --cached HEAD --binary > agent.patch`; in the main tree `git add -A`, then `git apply --3way --whitespace=nowarn agent.patch`
+  (unmerged files: `git diff --name-only --diff-filter=U`; `git reset -q` after if nothing is to be committed). Give each agent its ADR
+  number in advance; use `git -C <worktree>` rather than `cd` into one; give each agent a scratch folder of its own. Under the parallel
+  load three or four network timing tests (`LobbyTests`, `NetLimitsTests`, `LanGameTests`) can fail; they pass alone.
+- **Long runs**: the whole smoke suite takes about 40 minutes at `-Jobs 8`, prints nothing until the end and wants no Godot build while
+  it runs (count the new `.shots/*/godot.log` for progress); about 25 scenarios take 5–6 minutes. Scripts run Godot silent
+  ([Godot smoke tests](#godot-smoke-tests)).
+- **A LAN check in Godot** is two Movie Maker processes (`-- --host=<port>` and `-- --join=127.0.0.1:<port>`, each its own
+  `--settings=`, `--saves=`, `--autoinput=`, the same `--seed=`). Movie Maker runs about twice real time and ignores `--max-fps`, so the
+  two drift: start the client about 300 ms after the host and press the host's Start late (about frame 300); repeat each step a few
+  times 40 frames apart; the client trails by about 65 frames, more after battles. Never send a bare Enter on a LAN map (it focuses the
+  chat line): answer End turn's question with `press:End the turn`. Q (quick combat) works only against the computer; a guard offering
+  to join wants `press:Fight`. A "forcibly closed" on the client is usually the host having quit.
+- **Flat bright grass** in shots is the painted grass texture (ADR-473: `textures/terrain/grass.png` is nearly one green), not a
+  rendering fault; compare with shots made after it.
 
 ## Conventions
 - Rules from `CLAUDE.md` apply (Tier 1 if it compiles without `using Godot;`, `partial` nodes, `Bind(...)`,

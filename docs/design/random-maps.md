@@ -154,7 +154,7 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
     as `SceneryPlacer` picks (a kind by weight among those that fit there and suit the ground, trees and rocks most, the terrain's own
     kind far more; then that kind's largest fitting piece, ADR-157), a single rock where nothing else fits. Like grows by like (ADR-555):
     a kind is drawn four times as often within 2 tiles of a piece of its kind and twice as often by one of its group (woods: trees,
-    forests, bushes, thickets, treeline stands, mushrooms, flowers; stone: rocks, outcrops, tors, mountains, pillars, fissures, mounds,
+    forests, bushes, thickets, treeline stands, mushrooms, flowers; stone: rocks, outcrops, tors, buttes, mountains, pillars, fissures, mounds,
     volcanoes, craters, ice ridges; the dead: dead trees, deadwood, bones, skeletons, blighted thorns and trees, graves; the wet: marsh,
     backwater, shore wrecks and driftwood, ponds, lakes, mires; the desert: cacti, scrub, dunes; the village:
     hamlet buildings, farmyard props). A fill lays at most one giant skeleton, three hamlet buildings and three farmyard props; a zone's

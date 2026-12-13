@@ -329,19 +329,23 @@ Rules: [shared object rules](#shared-object-rules).
   has a shrub or a stone at its foot. Every model is turned at random and sized within a tenth of its size. One made to be seen from the
   front turns at most 45° off the way its piece lies; one larger than a tile lies along its footprint (end for end, a square one any
   quarter). The look comes from the tiles alone: nothing is saved, and the same piece looks the same in the editor and in every game.
-  The **obstacles** are one model a row, each with its own row: outcrops, cacti, marsh plants, thickets and relics of one cell, a fallen
-  tree of two. The **giant skeletons** (a whale, a mammoth, a dragon's skull, a coiled wyrm, horned and plated giants) and the **hamlet**
+  The **obstacles** are one model a row, each with its own row: cacti, marsh plants, thickets and relics of one cell, outcrops and
+  deadwood from one cell to their model's outline (up to six), a fallen tree of two. The **giant skeletons** (a whale, a mammoth, a dragon's skull, a coiled wyrm, horned and plated giants) and the **hamlet**
   (cottages, longhouses, barns, a mill, a windmill, a chapel, an inn, granaries, huts, ruins: 24 buildings) block their outline, from 2 to
   12 cells; the **farmyard** (carts and wagons, a hay rick, a cider press, a well, a loom, beehives, a mill stone, hurdles, a net boat, a
   kiln) of one cell to four goes with them. The **backwater** (mangroves, cypresses, willows, snags and root rafts, reed and lotus beds, a weir, a
   sunken arcade, a ruined landing: 28 pieces for shallow water and swamp) stands at the water's surface over water; the **tors** (riven,
-  capped and twin tors, scree, erratics, a basalt stack, a sea window) and the **treeline** (wind-cut pine, larch, spruce, fir and birch
-  stands on rock) of 13 pieces each belong to the tundra and go with the
-  snow, highlands and rocky ground (ADR-561). The thin grounds have their own (ADR-562): the **scrub** (creosote, saltbush, agave, yucca,
-  sage, bunchgrass, tumbleweeds; dune grass, sea holly, tamarisk, juniper, buckthorn, a dune rose: 15) on sand, beach and wasteland; the
+  capped and twin tors, scree, erratics, a basalt stack, a sea window: 13) and the **treeline** (wind-cut pine, larch, spruce, fir,
+  birch, juniper and rowan stands on rock: 20) belong to the tundra and go with the snow, highlands and rocky ground (ADR-561, ADR-564),
+  where granite, schist, limestone, gneiss and basalt set pieces of up to six cells join the outcrops. The thin grounds have their own (ADR-562): the **scrub** (creosote, saltbush, agave, yucca,
+  sage, bunchgrass, tumbleweeds, thornbushes, a flat-top acacia, a fan palm; dune grass, sea holly, tamarisk, juniper, buckthorn, a dune
+  rose: 37) on sand, beach and wasteland, and the **buttes** (a rust arch, a fortress mesa, caprock twins, ironstone fins, a split
+  monolith, banded spires, honeycomb sandstone, gypsum rosettes: 8, of two cells to six) as rare red-rock formations on sand, wasteland,
+  rough and rocky ground; the
   **shore** (a stranded hull, a driftwood jam, an upturned root, a broken groyne, creels, a tide stump, a kelp basin) on the beach; the
-  **blight** (thorn thickets, ashen bushes, a bramble wheel, blighted trees from a crooked locust to a shrouded larch: 21) and the
-  **graveyard** (graves, tombs, a gate, a memorial, a font, a belfry, a pyre, a hearse, a vault: 22) on the cursed lands and wasteland,
+  **blight** (thorn thickets, ashen bushes, a bramble wheel, blighted trees from a crooked locust to a shrouded larch, webbed trees,
+  nests and dens: 29) and the **graveyard** (graves, tombs, a gate, a memorial, a font, a belfry, a pyre, a hearse, a vault, an ossuary
+  wall, an urn, a cage, chapel ruins: 31) on the cursed lands and wasteland,
   with sandstone, basalt and slate outcrops and a fallen wyrm among the giant skeletons. Most grounds draw stones, shells, small bones
   or driftwood made with the packs among their ground clutter, a few kinds a square.
 - **Rivers** (MAP-26): a tile overlay, four looks (clear, icy, muddy, lava). **Leaving a river tile costs 25 % more** (Pathfinding does

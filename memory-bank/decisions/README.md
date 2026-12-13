@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-564**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-566**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -18,9 +18,9 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 25 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 17 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 71 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 72 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 18 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 194 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 195 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -590,3 +590,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [561](random-maps-and-editor.md#adr-561-the-fells-and-backwater-models-drowned-reaches-shallow-backwater-iii-and-the-five-tundra-packs-the-backwater-tor-and-treeline-kinds-a-waterline-seat-stony-clutter-from-the-catalog-generator-version-31-owner-adr-554-adr-555-adr-560-2026-12-13) | random-maps-and-editor | The fells and backwater models: Drowned Reaches, Shallow Backwater I–II and the five tundra packs; the backwater, tor and treeline kinds, a waterline seat, stony clutter from the catalog; generator version 31 (owner, ADR-554, ADR-555, ADR-560, 2026-12-13) | implemented |
 | [562](random-maps-and-editor.md#adr-562-the-thin-grounds-models-twelve-packs-for-sand-beach-wasteland-and-the-cursed-lands-the-scrub-shore-blight-and-graveyard-kinds-flowers-on-more-grounds-the-clutter-on-the-light-texture-set-generator-version-32-owner-adr-552-adr-554-adr-555-adr-561-2026-12-13) | random-maps-and-editor | The thin grounds' models: twelve packs for sand, beach, wasteland and the cursed lands; the scrub, shore, blight and graveyard kinds, flowers on more grounds, the clutter on the light texture set; generator version 32 (owner, ADR-552, ADR-554, ADR-555, ADR-561, 2026-12-13) | implemented; budgets settled by ADR-563 |
 | [563](presentation.md#adr-563-the-models-simplified-where-their-size-on-the-map-does-not-call-for-their-triangles-within-half-a-percent-of-their-shape-the-owners-frame-budgets-for-the-nature-packs-owner-adr-521-adr-552-adr-554-adr-562-2026-12-13) | presentation | The models simplified where their size on the map does not call for their triangles, within half a percent of their shape; the owner's frame budgets for the nature packs (owner, ADR-521, ADR-552, ADR-554, ADR-562, 2026-12-13) | implemented |
+| [564](random-maps-and-editor.md#adr-564-the-ridges-and-red-rock-models-ten-packs-for-the-wasteland-rocky-ground-sand-and-the-cursed-lands-the-butte-kind-generator-version-33-owner-adr-554-adr-561-adr-562-adr-563-2026-12-14) | random-maps-and-editor | The ridges and red-rock models: ten packs for the wasteland, rocky ground, sand and the cursed lands; the butte kind; generator version 33 (owner, ADR-554, ADR-561, ADR-562, ADR-563, 2026-12-14) | implemented |
+| [565](presentation.md#adr-565-the-model-tools-in-the-repository-the-packs-notes-kept-catalog-rows-from-a-spec-originals-kept-and-compared-by-eye-what-lies-outside-the-repository-written-down-owner-adr-554-adr-563-adr-564-2026-12-14) | presentation | The model tools in the repository: the packs' notes kept, catalog rows from a spec, originals kept and compared by eye; what lies outside the repository written down (owner, ADR-554, ADR-563, ADR-564, 2026-12-14) | implemented |

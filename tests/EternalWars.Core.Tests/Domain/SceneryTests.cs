@@ -25,12 +25,13 @@ public class SceneryTests
             "rock", "tree", "dead-tree", "pond", "bush", "mushrooms", "flowers", "fissure", "mound", "ruins", "bones", "wall",
             "mountain", "forest", "lake", "crater", "volcano", "ice-ridge", "dune", "pillars", "mire", // the large kinds (ADR-416)
         ];
-        // The nature obstacles (ADR-554): each row is one model of its own, one cell (the fallen tree two), so these kinds come in one size; the
-        // giant skeletons, the hamlet's buildings and the set pieces of shallow water and the tundra (ADR-561) and of the thin grounds (ADR-562) are their outlines, in several.
+        // The nature obstacles (ADR-554): each row is one model of its own, its footprint one cell (the fallen tree two) or its model's outline:
+        // the giant skeletons, the hamlet's buildings, the set pieces of shallow water and the tundra (ADR-561), of the thin grounds (ADR-562)
+        // and of the ridges and red rock (ADR-564), from one cell to twelve.
         string[] obstacles =
         [
             "outcrop", "cactus", "marsh", "thicket", "relic", "deadwood", "skeleton", "hamlet", "farmyard", "backwater", "tor", "treeline",
-            "scrub", "shore", "blight", "graveyard",
+            "scrub", "shore", "blight", "graveyard", "butte",
         ];
         Assert.Equal(kinds.Concat(obstacles).Order(StringComparer.Ordinal), All.Select(KindOf).Distinct().Order(StringComparer.Ordinal));
         Assert.All(kinds, kind => Assert.True(All.Where(d => KindOf(d) == kind).Select(d => d.Footprint.OccupiedCells.Count).Distinct().Count() >= 2, kind));

@@ -10,12 +10,14 @@ Each pack's GLB is written to `models/nature/` (trees, dead trees, shrubs, obsta
 
 - named by what it is: `tree_<species>`, `deadtree_<name>` (the packs' `dead_` / `dead2_` dropped), `shrub_<species>`, `obstacle_<name>`,
   `building_<name>`, `rural_<name>`, `clutter_<name>` (a ground in the packs' names dropped: `swamp_`, `shallow-water_`, `shallow_water_`, `shallows_`, `tundra_`,
-  `cursed-lands_`, `sand_`, `beach_`;
+  `cursed-lands_`, `sand_`, `beach_`, `wasteland_`, `rocky-ground_`, and in the nature folder the theme `blight_`;
   the grounds are in `scenery-models.csv`, not the name);
 - its embedded pictures taken out into the folder's `textures/` as PNG, named after the model, its material and the picture's use
   (`tree_european_beech_leaves_albedo.png`); a picture with the same bytes as one written already is shared, not written twice;
 - the obstacles' collision hull (`Block-convcolonly`) left out: the map blocks by tiles, not by shapes;
-- each new picture given a `.import` (compressed for the GPU with mipmaps; a normal map as a normal map) that Godot completes on import.
+- each new picture given a `.import` (compressed for the GPU with mipmaps; a normal map as a normal map) that Godot completes on import;
+- the pack's notes (its footprint and bounds JSON, its index CSV, its readme) kept in `tools/model-packs/<pack>/`, where
+  `tools/scenery-rows.py` reads the outlines (ADR-565).
 
 `tools/simplify-models.py` then simplifies the models heavier than their size on the map calls for (a model it simplified from this
 pack's file counts as unchanged here), and `tools/model-textures.py` scales pictures over 1024 px and makes the light set. Running this again changes nothing. Needs Python 3.10+.
@@ -31,6 +33,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "src" / "Godot" / "EternalWars.Godot.Assets" / "models"
+PACK_DATA = Path(__file__).resolve().parent / "model-packs"
+# A pack's own notes, kept for later (ADR-565): its outlines and bounds, its index of sizes and triangles, its readme.
+PACK_NOTES = ("*.json", "*_index.csv", "README*.txt")
 NATURE = ROOT / "nature"
 CLUTTER = ROOT / "clutter"
 HULL = "Block-convcolonly"
@@ -83,6 +88,14 @@ PACKS: dict[str, tuple[Path, str]] = {
     "salt_reach": (NATURE, ""),
     "thornfall": (NATURE, ""),
     "vesper_moor": (NATURE, ""),
+    "ash_divide": (NATURE, ""),
+    "dry_arroyo": (NATURE, ""),
+    "frost_cirque": (NATURE, ""),
+    "grey_arete": (NATURE, ""),
+    "red_scarp": (NATURE, ""),
+    "silk_hollow": (NATURE, ""),
+    "sunstone": (NATURE, ""),
+    "widow_vale": (NATURE, ""),
     "walkable_clutter": (CLUTTER, ""),
     "walkable_clutter_02": (CLUTTER, ""),
     "swamp": (CLUTTER, ""),
@@ -95,6 +108,8 @@ PACKS: dict[str, tuple[Path, str]] = {
     "riffle_and_fen": (CLUTTER, ""),
     "sirocco": (CLUTTER, ""),
     "tide_line": (CLUTTER, ""),
+    "high_tarn": (CLUTTER, ""),
+    "red_gully": (CLUTTER, ""),
 }
 
 # Names two packs share, told apart: (pack folder, source name) -> name.
@@ -104,6 +119,10 @@ RENAMED = {
     ("blackbriar_vale", "obstacle_cursed-lands_dry_well"): "obstacle_bramble_well",
     ("blackbriar_vale", "obstacle_cursed-lands_hollow_elder"): "obstacle_blighted_elder",
     ("brine_cove", "obstacle_beach_willow_creels"): "obstacle_lobster_creels",
+    ("red_scarp", "obstacle_wasteland_hookthorn"): "obstacle_hookthorn_brake",
+    ("high_tarn", "clutter_rocky-ground_blue_fescue"): "clutter_alpine_fescue",
+    ("high_tarn", "clutter_rocky-ground_creeping_juniper"): "clutter_juniper_mat",
+    ("high_tarn", "clutter_rocky-ground_stonecrop"): "clutter_goldmoss",
 }
 
 GLB_MAGIC = b"glTF"
@@ -185,9 +204,10 @@ def target_name(pack: str, source: str) -> str:
     for dropped in ("dead2_", "dead_"):
         if prefix == "deadtree_" and name.startswith(dropped):
             name = name[len(dropped) :]
-    # A ground in the name would tie the model to it (a clutter_<terrain>_ file is that ground's stony piece): the catalog lists its grounds.
-    grounds = ("swamp_", "shallow-water_", "shallows_", "tundra_", "cursed-lands_", "sand_", "beach_") if folder == CLUTTER else (
-        "shallow_water_", "tundra_", "cursed-lands_", "sand_", "beach_")
+    # A ground (or a theme such as blight) in the name would tie the model to it (a clutter_<terrain>_ file is that ground's stony piece): the
+    # catalog lists its grounds and its kind.
+    grounds = ("swamp_", "shallow-water_", "shallows_", "tundra_", "cursed-lands_", "sand_", "beach_", "wasteland_", "rocky-ground_") if (
+        folder == CLUTTER) else ("shallow_water_", "tundra_", "cursed-lands_", "sand_", "beach_", "wasteland_", "rocky-ground_", "blight_")
     for dropped in (f"{prefix or name.split('_')[0] + '_'}{ground}" for ground in grounds):
         if name.startswith(dropped):
             name = dropped[: dropped.index("_") + 1] + name[len(dropped) :]
@@ -277,6 +297,19 @@ class Run:
         if not self.check:
             path.write_text(text, encoding="utf-8", newline="\n")
 
+    def notes(self, pack: str, folder: Path) -> None:
+        """Keeps the pack's notes beside the folder of its models in tools/model-packs/<pack>/ (the packs themselves stay with the owner)."""
+        for pattern in PACK_NOTES:
+            for note in sorted(folder.glob(pattern)):
+                target = PACK_DATA / pack / note.name
+                data = note.read_bytes()
+                if target.exists() and target.read_bytes() == data:
+                    continue
+                self.changes.append(f"write  {target.relative_to(PACK_DATA.parent.parent).as_posix()}")
+                if not self.check:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(data)
+
     def model(self, pack: str, source: Path) -> None:
         folder, _ = PACKS[pack]
         name = target_name(pack, source.stem)
@@ -346,13 +379,17 @@ def main() -> int:
     arguments = parser.parse_args()
     run = Run(arguments.check, arguments.replace)
     found = 0
+    packs: dict[str, Path] = {}
     for source in sorted(arguments.packs.rglob("*.glb")):
         pack = source.parent.name
         if pack not in PACKS:
             print(f"skip   {source} (not a known pack folder)", file=sys.stderr)
             continue
         run.model(pack, source)
+        packs.setdefault(pack, source.parent.parent)
         found += 1
+    for pack, folder in sorted(packs.items()):
+        run.notes(pack, folder)
     for line in run.changes:
         print(line)
     print(f"{found} models, {len(run.by_hash)} pictures, {len(run.changes)} changes")

@@ -1,0 +1,13 @@
+File,Item,Width X (m),Depth Z (m),Height Y (m),Triangles
+obstacle_leaf_fence.glb,Leaf drift and fence,1.5400,0.8301,0.8900,5085
+obstacle_beaver_dam.glb,Beaver dam,1.7600,0.8135,0.7100,3336
+obstacle_chopping_block.glb,Chopping block,1.1800,1.0829,0.7600,672
+obstacle_charred_fork.glb,Charred fork,1.3500,1.1910,1.5200,2650
+obstacle_puffball_bank.glb,Puffball bank,1.0519,1.1200,0.6200,8459
+obstacle_vine_spire.glb,Vine-wrapped spire,1.0700,1.0001,1.4200,3685
+obstacle_hollow_sentinel.glb,Hollow sentinel,1.2200,1.1934,1.1600,4742
+obstacle_fallen_spruce_crown.glb,Fallen spruce crown,1.7300,1.3457,0.8100,6855
+obstacle_earth_root_plate.glb,Torn root plate,1.4700,0.9655,1.1800,6031
+obstacle_bramble_wall.glb,Bramble wall,1.6200,0.6684,0.8700,4401
+obstacle_scarlet_caps.glb,Scarlet toadstools,1.2100,1.1995,0.9400,5508
+obstacle_abandoned_nest.glb,Abandoned nest,1.2900,1.2815,0.7800,5147

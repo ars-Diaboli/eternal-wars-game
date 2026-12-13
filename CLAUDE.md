@@ -11,6 +11,8 @@ HoMM3-like 3D turn-based strategy. Godot 4.7.2 .NET, C# on .NET 10. Read `docs/t
 - Guard: `sh tools/guard.sh` builds and runs the tests of the written rules (about a minute; a hook runs it after an agent's edits).
   Before a commit, run the `invariant-reviewer` agent on the finished change (`docs/technical/development.md`, Guardrails).
 - Release build (tests, Windows export, launch check, zip): `./tools/build-release.ps1 -Godot <console exe>` (skill `release-build`)
+- Model packs, catalog rows and simplified-model checks (`tools/nature-models.py`, `tools/scenery-rows.py`, `tools/simplify-models.py`,
+  `tools/compare-models.py`), what lies outside the repository and notes for agents: `docs/technical/development.md`.
 
 ## Rules
 - `src/Core/**` must never use Godot (build fails if it does). Put any logic that can be engine-free there.

@@ -1,0 +1,10 @@
+File,Item,Width X (m),Depth Z (m),Height Y (m),Triangles
+obstacle_ammonite_slab.glb,Ammonite slab,1.8100,1.4103,0.8900,8244
+obstacle_karst_needles.glb,Karst pinnacles,1.6500,1.3312,1.8100,3414
+obstacle_ivy_column.glb,Ivy and fallen column,2.1800,1.8190,0.9400,3720
+obstacle_sea_cobbles.glb,Striped beach cobbles,1.3700,1.3037,0.4600,6528
+obstacle_pine_cleft.glb,Cleft pine,1.9500,1.3825,1.6200,7064
+obstacle_malachite_vein.glb,Malachite seam,1.4700,1.2422,1.0900,5640
+obstacle_sandstone_wave.glb,Sandstone wave,2.1100,1.6676,1.3700,3956
+obstacle_milky_quartz.glb,Milky quartz,1.3900,1.2632,1.2100,2122
+obstacle_lichen_wall.glb,Lichen wall,2.2100,1.6105,0.9300,8128

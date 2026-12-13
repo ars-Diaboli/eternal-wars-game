@@ -1,0 +1,10 @@
+File,Item,Width X (m),Depth Z (m),Height Y (m),Triangles
+obstacle_grounded_skiff.glb,Grounded skiff,2.2100,1.9456,0.7400,2816
+obstacle_lily_shoal.glb,Water lily shoal,1.8600,1.7109,0.6500,3431
+obstacle_broken_jetty.glb,Broken jetty,2.0800,1.4383,1.1400,3278
+obstacle_cotton_hummock.glb,Cotton grass hummock,1.5900,1.4706,0.8600,7683
+obstacle_pitcher_bog.glb,Pitcher plant bog,1.4700,1.2114,1.0800,6837
+obstacle_bog_snag.glb,Bog snag,1.6300,1.4127,1.7100,6026
+obstacle_cypress_knees.glb,Cypress knees,1.9200,1.7803,1.2600,3136
+obstacle_fungus_raft.glb,Fungal deadwood,2.2300,1.5641,0.9100,5804
+obstacle_mangrove_islet.glb,Mangrove islet,1.9400,1.9304,1.7700,6606

@@ -20,24 +20,23 @@ New models follow the nature packs' conventions:
 | Ground | What it has | What it should get |
 |---|---|---|
 | **Ice** (pale cyan lake ice) | 2 rock outcrops, 2 tors (a blue fissure, a snowbound scree); 3 low-quality stony clutter pieces (shards, snow dust, hoarfrost) | Ice boulders and seracs, pressure-ridge slabs, frozen-in dead trunks and branches, frost-rimed dwarf shrubs at the shore; clutter: ice chips, wind-blown snow drifts, frozen reeds, cracked ice plates. |
-| **Lava** (black basalt with glowing cracks) | 1 tree, 3 dead trees, 8 outcrops; 2 stony pieces (ash, split basalt) and 3 low-quality ones (cinders, obsidian, slag) | Charred and still-smouldering trees, ash-grey fire-hardy scrub, basalt columns, cooled lava tongues, steam vents and fumaroles, sulphur-crusted rocks; clutter: glowing cinders, obsidian shards, sulphur crust, ash tufts, scorched twigs. |
-| **Subterranean** (wet blue-grey flowstone) | 11 outcrops, a spore mound and a strangler fig; 5 fungus and litter plants | Giant cave mushrooms as its trees (several shapes and colours), fungus shrubs and shelf-fungus clusters, stalagmites and flowstone columns, crystal clusters, cave pools' rims; clutter: small glowing fungi, cave moss, mineral crystals, wet pebbles, roots from above. |
+| **Lava** (black basalt with glowing cracks) | 1 tree, 3 dead trees, 9 outcrops (a basalt organ among them); 3 stony pieces (ash, split basalt, grey gravel) and 3 low-quality ones (cinders, obsidian, slag) | Charred and still-smouldering trees, ash-grey fire-hardy scrub, basalt columns, cooled lava tongues, steam vents and fumaroles, sulphur-crusted rocks; clutter: glowing cinders, obsidian shards, sulphur crust, ash tufts, scorched twigs. |
+| **Subterranean** (wet blue-grey flowstone) | 11 outcrops; a spore mound, a strangler fig, a funnel den, a brood nest and silk-hung crags; a shed carapace; 5 fungus and litter plants and a quartz-veined slab | Giant cave mushrooms as its trees (several shapes and colours), fungus shrubs and shelf-fungus clusters, stalagmites and flowstone columns, crystal clusters, cave pools' rims; clutter: small glowing fungi, cave moss, mineral crystals, wet pebbles, roots from above. |
 | **Coal mine** (coal dust and slack) | 9 outcrops; nothing else | Coal heaps and spoil tips, abandoned mine carts and rails, timber pit props and collapsed headframes, blackened dead trees, soot-grey scrub; clutter: coal lumps, slack, broken timber, rusted iron bits, sooty grass. |
-| **Stone circles** (frost-sorted rings of stones) | 5 outcrops, 4 tors, 1 relic, a chained menhir; 3 clutter plants, 4 stony pieces; no trees or shrubs | Dwarf birch and willow, crowberry and heather cushions, lichen-covered standing stones; clutter: sorted gravel rings, moss cushions. |
+| **Stone circles** (frost-sorted rings of stones) | 6 outcrops, 4 tors, 1 relic, a chained menhir, a sundial; 3 clutter plants, 4 stony pieces; no trees or shrubs | Dwarf birch and willow, crowberry and heather cushions, lichen-covered standing stones; clutter: sorted gravel rings, moss cushions. |
 
 ## Grounds thin in one part
 
 | Ground | What it lacks | What it should get |
 |---|---|---|
 | **Snow** | Ground plants (8) | Snow-laden bushes, grass tips through snow, frozen twigs and cones, small frozen berries. |
-| **Rocky ground** | Ground plants (9), shrubs (3) and a wind-bent juniper | Alpine cushion plants, saxifrage and stonecrop, wind-bent juniper, lichen patches. |
 
 ## Every ground
 
-- **Stony clutter**: the stones, shells, bones and driftwood of the Tundra Stones, Tundra Heath, Ashen Hollow, Sirocco, Tide Line and
-  Riffle and Fen packs (ADR-561, ADR-562) are drawn beside the earlier pieces on tundra, highlands, rough, rocky ground, snow, stone
-  circles, forest floor, cursed lands, wasteland, sand, beach, shallow water, swamp, lava and dirt (2 to 10 kinds a ground). Grass, ice,
-  subterranean and coal mine still have only the earlier low-detail models, which look clearly weaker than the plants beside them; each
+- **Stony clutter**: the stones, shells, bones and driftwood of the Tundra Stones, Tundra Heath, Ashen Hollow, Sirocco, Tide Line,
+  Riffle and Fen, High Tarn and Red Gully packs (ADR-561, ADR-562, ADR-564) are drawn beside the earlier pieces on tundra, highlands, rough, rocky ground, snow, stone
+  circles, forest floor, cursed lands, wasteland, sand, beach, shallow water, swamp, lava, dirt and subterranean (1 to 16 kinds a
+  ground; subterranean only a quartz-veined slab). Grass, ice and coal mine still have only the earlier low-detail models, which look clearly weaker than the plants beside them; each
   needs a set at the packs' quality in its own stone (wet grey flowstone, ice chips, coal lumps, field pebbles).
 - **Scenery rows with no model yet**: these are drawn as placeholder shapes over their footprint:
   - the large kinds (mountains, lakes, craters, volcanoes, ice ridges, dunes, cave pillars, mires);

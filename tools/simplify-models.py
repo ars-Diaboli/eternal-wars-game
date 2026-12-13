@@ -5,6 +5,7 @@ simplified with gltfpack (meshoptimizer), within an error limit, so its shape ke
     python tools/simplify-models.py            # simplifies the models over their targets in place
     python tools/simplify-models.py --check    # writes nothing; exits 1 when a model would change
     python tools/simplify-models.py --report   # also lists each model looked at, kept or not
+    python tools/simplify-models.py --keep .compare/originals   # copies each model it changes there first, to check it after
 
 Needs Python 3.10+ and gltfpack on the PATH (`npm install -g gltfpack`). A model's target (`target`) is by what it is and, for an obstacle,
 by the cells its scenery row blocks (`scenery.csv`); a target is a goal, not a cap: the simplifier stops at the error limit (half a
@@ -160,6 +161,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="write nothing; exit 1 when a model would change")
     parser.add_argument("--report", action="store_true", help="list every model looked at")
+    parser.add_argument("--keep", type=Path, metavar="DIR", help="copy each model it changes to DIR/<folder>/ first (for tools/compare-models.py)")
     parser.add_argument("models", nargs="*", help="only these models (file names without .glb)")
     arguments = parser.parse_args()
     if shutil.which("gltfpack") is None:
@@ -204,6 +206,9 @@ def main() -> int:
             print(f"{'would ' if arguments.check else ''}write  {folder}/{path.name}: {triangles:,} -> {after:,} triangles "
                   f"(goal {goal:,}{', across seams' if permissive else ''})")
             if not arguments.check:
+                if arguments.keep:
+                    (arguments.keep / folder).mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(path, arguments.keep / folder / path.name)
                 path.write_bytes(out)
     print(f"{changes} models simplified, {before_total:,} -> {after_total:,} triangles")
     return 1 if arguments.check and changes else 0

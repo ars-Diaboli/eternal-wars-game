@@ -676,11 +676,16 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Models simplified and the owner's budgets (ADR-563): `tools/simplify-models.py` (gltfpack, 0.5 % error, goals by role and
       footprint) took 115 models from 1.65 M to 1.24 M triangles; leaf cards and two grassy clutter pieces left as made; the game 1,000
       draw calls and 2 M primitives, the editor 11 M primitives and 1.9 GB; generator 32's map within all of them
+- [x] The ridges and red-rock models (ADR-564): ten packs, 72 obstacles and 24 clutter pieces for the wasteland, rocky ground, sand
+      and the cursed lands, the catalog 606 models; the butte kind for the desert's red-rock formations; generator v33, its map within
+      the budgets
+- [x] The model tools in the repository (ADR-565): the packs' notes in `tools/model-packs/`, `tools/scenery-rows.py`,
+      `simplify-models.py --keep` and `tools/compare-models.py`; what lies outside the repository and the agents' notes in development.md
 - [ ] Left by them: the mines' piles unguarded (a mine's guard is its own stack) and a rare mine's day one unit; the 25–60 MB of video
       memory a town type opened held until .NET collects; no total video memory figure (Auto uses a fixed 1 GB); the town budget on the
       reference PC and the Deck in both memory modes
 - [ ] Left by the nature packs: the grounds in [environment-gaps.md](../docs/content/environment-gaps.md) (ice, lava, subterranean,
-      coal mine and stone circles almost bare, snow's and rocky ground's plants; the stony clutter of grass, ice, subterranean and coal mine); palm leaves without alpha; a few hulls taller than their art
+      coal mine and stone circles almost bare, snow's plants; the stony clutter of grass, ice and coal mine, subterranean's one piece); palm leaves without alpha; a few hulls taller than their art
 - [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to
       about 1,200 with `sim balance` (a trial shortened duels by about nine days under both fogs); a mirrored template's treasure
       and guard gaps not repaired, Three Crowns' mine gaps rarely repairable; the shoot-weak cursor still switching at a 4/8

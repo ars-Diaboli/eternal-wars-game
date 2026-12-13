@@ -200,6 +200,7 @@
 | [554](#adr-554-the-nature-models-trees-shrubs-obstacles-remains-a-hamlet-and-ground-plants-from-the-owners-packs-each-for-several-grounds-drawn-turned-and-sized-from-the-tiles-owner-adr-157-adr-425-adr-429-adr-489-adr-552-2026-12-13) | The nature models: trees, shrubs, obstacles, remains, a hamlet and ground plants from the owner's packs, each for several grounds, drawn turned and sized from the tiles (owner, ADR-157, ADR-425, ADR-429, ADR-489, ADR-552, 2026-12-13) | implemented; stony clutter partly superseded by ADR-561 |
 | [558](#adr-558-the-memory-setting-town-layouts-kept-a-faction-where-the-machine-has-room-a-loading-panel-where-it-has-not-owner-town-24-adr-306-adr-308-adr-530-adr-545-2026-12-13) | The memory setting: town layouts kept a faction where the machine has room, a loading panel where it has not (owner, TOWN-24, ADR-306, ADR-308, ADR-530, ADR-545, 2026-12-13) | implemented |
 | [563](#adr-563-the-models-simplified-where-their-size-on-the-map-does-not-call-for-their-triangles-within-half-a-percent-of-their-shape-the-owners-frame-budgets-for-the-nature-packs-owner-adr-521-adr-552-adr-554-adr-562-2026-12-13) | The models simplified where their size on the map does not call for their triangles, within half a percent of their shape; the owner's frame budgets for the nature packs (owner, ADR-521, ADR-552, ADR-554, ADR-562, 2026-12-13) | implemented |
+| [565](#adr-565-the-model-tools-in-the-repository-the-packs-notes-kept-catalog-rows-from-a-spec-originals-kept-and-compared-by-eye-what-lies-outside-the-repository-written-down-owner-adr-554-adr-563-adr-564-2026-12-14) | The model tools in the repository: the packs' notes kept, catalog rows from a spec, originals kept and compared by eye; what lies outside the repository written down (owner, ADR-554, ADR-563, ADR-564, 2026-12-14) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3663,3 +3664,25 @@ budgets.
   of 6.0 to 7.1 s against 7 s).
 - **Docs**: [development.md](../../docs/technical/development.md) (the toolchain's gltfpack, the intake's order, the tool, the budgets'
   origin), [environment-gaps.md](../../docs/content/environment-gaps.md) (the triangle counts new models should come in at).
+
+### ADR-565: The model tools in the repository: the packs' notes kept, catalog rows from a spec, originals kept and compared by eye; what lies outside the repository written down (owner, ADR-554, ADR-563, ADR-564, 2026-12-14)
+**Status**: implemented (2026-12-14). Tools and docs only: no rule, map, save or generator change.
+
+- **Owner**: "move stuff that can be lost by whipeout or is unavaliable on other machine but useful for progressing the solution
+  further; also document them if needed - so that agent on other machine could pick it up quickly". Until now the catalog rows of each
+  model set were written by a scratch generator that held every set's table and read the unzipped packs' outlines, the simplified
+  models were checked in a scratch Godot project, and some working knowledge lived only in one machine's agent memory.
+- **The packs' notes** (`tools/model-packs/<pack>/`, 66 packs, about 1 MB): each pack's footprint or bounds JSON, index CSV and readme,
+  as supplied; `tools/nature-models.py` keeps them on every intake. The packs themselves (about 300 MB a set) stay with the owner.
+- **Catalog rows from a spec** (`tools/scenery-rows.py`): one CSV line a model (kind, name, grounds, facing, scale, seat, dresses, or a
+  footprint given), appended to `scenery-models.csv` and `scenery.csv` with each obstacle's footprint worked out from its pack's outline
+  (the scratch generator's rule, now centred on the model's origin as the game draws it: it gives back all 247 footprints the catalog has
+  from an outline); `--footprints <pack> --scale` to choose a scale. The catalog files stay the one source: the tool only appends, and
+  refuses a model or row already there, a missing GLB and fewer than two grounds. The scratch generator's tables are not kept.
+- **Originals kept and compared** (`tools/simplify-models.py --keep <dir>`, `tools/compare-models.py`, `tools/model-compare/`): each
+  model the simplifier changes is copied first; the comparison renders each original beside its model close up, tinted by its vertex
+  colours as `SceneryModels.TintByVertices` does, and makes contact sheets with the triangle counts, in `.compare/` (git ignores it).
+- **Written down** ([development.md](../../docs/technical/development.md)): the toolchain's Python and Pillow; the import's churn of
+  tracked `.import` files; "Outside the repository" (the packs, the tools to install, the local output folders); "Working with agents"
+  (fan-out agents on Opus, merging agents' worktrees, the smoke suite's length, a LAN check in Godot, the flat grass texture), moved from
+  one machine's agent memory; a pointer in `CLAUDE.md`'s commands.
