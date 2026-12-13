@@ -331,7 +331,9 @@ Rules: [shared object rules](#shared-object-rules).
   quarter). The look comes from the tiles alone: nothing is saved, and the same piece looks the same in the editor and in every game.
   The **obstacles** are one model a row, each with its own row: outcrops, cacti, marsh plants, thickets and relics of one cell, a fallen
   tree of two. The **giant skeletons** (a whale, a mammoth, a dragon's skull, a coiled wyrm, horned and plated giants) and the **hamlet**
-  (cottages, a barn, a charcoal burner's hut, an abandoned croft, a burned byre) block their outline, from 2 to 13 cells.
+  (cottages, longhouses, barns, a mill, a windmill, a chapel, an inn, granaries, huts, ruins: 24 buildings) block their outline, from 2 to
+  12 cells; the **farmyard** (carts and wagons, a hay rick, a cider press, a well, a loom, beehives, a mill stone, hurdles, a net boat, a
+  kiln) of one cell to four goes with them.
 - **Rivers** (MAP-26): a tile overlay, four looks (clear, icy, muddy, lava). **Leaving a river tile costs 25 % more** (Pathfinding does
   not cut it); a road-to-road step is a bridge and ignores it. Caravans ignore rivers.
 

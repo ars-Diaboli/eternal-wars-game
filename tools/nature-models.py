@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""The nature models' intake (ADR-554): the trees, dead trees, shrubs, obstacles, remains, hamlet buildings and walkable clutter of the
+"""The nature models' intake (ADR-554): the trees, dead trees, shrubs, obstacles, remains, hamlet buildings, farmyard props and walkable clutter of the
 supplied Godot packs into the shared models folders, under this project's names, their pictures beside them.
 
     python tools/nature-models.py <folder>            # <folder> holds the packs unzipped (each Godot_<Pack>.zip into a folder of its own)
     python tools/nature-models.py <folder> --check    # writes nothing; exits 1 when a model or picture would change
 
-Each pack's GLB is written to `models/nature/` (trees, dead trees, shrubs, obstacles, remains, buildings) or `models/clutter/` (walkable clutter):
+Each pack's GLB is written to `models/nature/` (trees, dead trees, shrubs, obstacles, remains, buildings, farmyard props) or `models/clutter/`
+(walkable clutter):
 
 - named by what it is: `tree_<species>`, `deadtree_<name>` (the packs' `dead_` / `dead2_` dropped), `shrub_<species>`, `obstacle_<name>`,
-  `building_<name>`, `clutter_<name>` (the wetland pack's `swamp_` / `shallow-water_` dropped; its terrains are in `scenery-models.csv`, not the name);
+  `building_<name>`, `rural_<name>`, `clutter_<name>` (the wetland pack's `swamp_` / `shallow-water_` dropped; its terrains are in `scenery-models.csv`, not the name);
 - its embedded pictures taken out into the folder's `textures/` as PNG, named after the model, its material and the picture's use
   (`tree_european_beech_leaves_albedo.png`); a picture with the same bytes as one written already is shared, not written twice;
 - the obstacles' collision hull (`Block-convcolonly`) left out: the map blocks by tiles, not by shapes;
@@ -60,6 +61,11 @@ PACKS: dict[str, tuple[Path, str]] = {
     "creature_remains": (NATURE, ""),
     "giant_skeletons": (NATURE, ""),
     "medieval_hamlet": (NATURE, ""),
+    "medieval_hamlet_ii": (NATURE, ""),
+    "medieval_hamlet_iii": (NATURE, ""),
+    "medieval_hamlet_iv": (NATURE, ""),
+    "rural_equipment": (NATURE, ""),
+    "rural_equipment_ii": (NATURE, ""),
     "walkable_clutter": (CLUTTER, ""),
     "walkable_clutter_02": (CLUTTER, ""),
     "swamp": (CLUTTER, ""),

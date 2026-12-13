@@ -19,7 +19,8 @@ namespace EternalWars.Core.Generation;
 /// so where a piece's image is not all fillable there, the same piece lies as near it as it fits (any way round, moved up to
 /// <see cref="RefitReach"/> tiles, on at least half its image) and only the image cells it leaves are covered with what fits; a zone's
 /// landmarks so stand in each of its images (ADR-425). Large pieces that lie nowhere in the image are laid as large pieces by the image's
-/// own fill, which then fills what the image still lacks of its share as above.</item>
+/// own fill, which then fills what the image still lacks of its share as above. On other ground a piece gives way to one of its own kind first;
+/// the copy, its cover and the top-up are one fill, so a hamlet or a giant skeleton stands in no more often than a fill lays them (ADR-560).</item>
 /// </list>
 /// </summary>
 public static class ObstacleFiller
@@ -104,9 +105,11 @@ public static class ObstacleFiller
             var target = Target(map, Fillable(map, zone).Concat(existing), template.Zones[zone].Obstacles);
             if (map.Layout.Symmetry != TemplateSymmetry.None && map.Layout.MirrorSteps(zone) > 0 && sources.TryGetValue(template.RollZone(zone), out var source))
             {
-                var (copied, lostLarge) = Copy(map, zone, source, scenery, random);
+                // One neighbourhood for the copy and the image's own fill, so the image lays no more landmarks than a fill does (ADR-560).
+                var near = new SceneryNeighbourhood();
+                var (copied, lostLarge) = Copy(map, zone, source, scenery, random, near);
                 var filled = existing.Count + copied;
-                Scatter(map, zone, target, filled, scenery, random, largeGoal: filled + lostLarge);
+                Scatter(map, zone, target, filled, scenery, random, largeGoal: filled + lostLarge, near);
                 continue;
             }
 
@@ -160,7 +163,8 @@ public static class ObstacleFiller
     /// Fills the zone's fillable ground with pieces drawn on random tiles until <paramref name="target"/> tiles are filled: large pieces until
     /// <paramref name="largeGoal"/> tiles are (half the share; in a mirror image, as many more as the copy lost of its large pieces), then any.
     /// </summary>
-    private static List<Scenery> Scatter(GeneratedMap map, int zone, int target, int filled, SceneryPieces scenery, GameRandom random, int largeGoal)
+    private static List<Scenery> Scatter(GeneratedMap map, int zone, int target, int filled, SceneryPieces scenery, GameRandom random, int largeGoal,
+        SceneryNeighbourhood? near = null)
     {
         var pieces = new List<Scenery>();
         if (filled >= target)
@@ -173,7 +177,7 @@ public static class ObstacleFiller
         var fitting = new List<SceneryPieces.Piece>();
         Func<MapPosition, bool> open = free.Contains;
         Func<MapPosition, TerrainType> terrainAt = map.Map.GetTerrain;
-        var near = new SceneryNeighbourhood(); // like grows by like (ADR-555)
+        near ??= new SceneryNeighbourhood(); // like grows by like (ADR-555)
         Func<string, int> affinity = near.Affinity;
         foreach (var large in new[] { true, false })
         {
@@ -235,9 +239,9 @@ public static class ObstacleFiller
     /// the tiles filled, and the tiles of large pieces
     /// that lie nowhere in the image (for <see cref="Scatter"/> to lay large pieces of its own on).
     /// </summary>
-    private static (int Filled, int LostLarge) Copy(GeneratedMap map, int zone, List<Scenery> source, SceneryPieces pieces, GameRandom random)
+    private static (int Filled, int LostLarge) Copy(GeneratedMap map, int zone, List<Scenery> source, SceneryPieces pieces, GameRandom random,
+        SceneryNeighbourhood near)
     {
-        var scenery = pieces.Definitions;
         var filled = 0;
         var lostLarge = 0;
         var shapes = new Shapes();
@@ -245,19 +249,30 @@ public static class ObstacleFiller
         var steps = layout.MirrorSteps(zone);
         var free = Fillable(map, zone).ToHashSet();
         var rest = new List<MapPosition>();
+        // The landmarks of the first zone still to come: a stand-in of their kind leaves room for them, so the copy keeps to the cap (ADR-560).
+        var ahead = source.Select(p => pieces.Of(p.Definition).Kind).Where(k => SceneryPlacer.MostOf(k) != int.MaxValue)
+            .GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
         foreach (var piece in source)
         {
+            var own = pieces.Of(piece.Definition).Kind;
+            if (ahead.TryGetValue(own, out var left))
+            {
+                ahead[own] = left - 1;
+            }
+
             var cells = piece.OccupiedCells().Select(c => Image(layout, c.Position, steps)).ToList();
-            if (cells.All(free.Contains) && Standing(map, piece.Definition, cells, scenery) is var (definition, orientation, topLeft))
+            if (cells.All(free.Contains) && Standing(map, piece.Definition, cells, Substitutes(piece.Definition, pieces, near, ahead)) is var (definition, orientation, topLeft))
             {
                 map.Add(new Scenery(map.NextId(), definition, topLeft, orientation));
+                near.Add(SceneryPlacer.KindOf(definition), cells);
                 filled += cells.Count;
             }
-            else if (Refit(map, [piece.Definition, .. cells.Count >= LargePiece ? scenery.Where(d => d != piece.Definition && d.Footprint.OccupiedCells.Count >= LargePiece) : []],
-                cells, free, shapes) is var (refitted, turned, near, placed))
+            else if (Refit(map, [piece.Definition, .. cells.Count >= LargePiece ? Substitutes(piece.Definition, pieces, near, ahead).Where(d => d.Footprint.OccupiedCells.Count >= LargePiece) : []],
+                cells, free, shapes) is var (refitted, turned, topLeftNear, placed))
             {
                 // The image cells it leaves stay open ground: the zone's own fill tops up its share.
-                map.Add(new Scenery(map.NextId(), refitted, near, turned));
+                map.Add(new Scenery(map.NextId(), refitted, topLeftNear, turned));
+                near.Add(SceneryPlacer.KindOf(refitted), placed);
                 filled += placed.Count;
                 free.ExceptWith(placed);
                 continue;
@@ -271,7 +286,7 @@ public static class ObstacleFiller
             free.ExceptWith(cells);
         }
 
-        SceneryPlacer.Cover(map, rest, pieces, random);
+        SceneryPlacer.Cover(map, rest, pieces, random, near);
         return (filled + rest.Distinct().Count(), lostLarge);
     }
 
@@ -287,13 +302,28 @@ public static class ObstacleFiller
     }
 
     /// <summary>
-    /// What lies exactly on <paramref name="cells"/> in an image: the piece itself, else the first piece of <paramref name="scenery"/> of the same
-    /// shape made for the image's ground (a start zone's terrain is its town's); null when neither does.
+    /// What may stand in for <paramref name="piece"/> in an image whose ground it does not suit: the pieces of its own kind first, then the others
+    /// whose kind the image may still lay with room left for the first zone's pieces of that kind still <paramref name="ahead"/>
+    /// (<see cref="SceneryNeighbourhood.Allows(string, int)"/>), so the pieces of a landmark kind (giant skeletons, hamlets, farmyards) lie in the image no
+    /// more often than a fill lays them (ADR-560). Lazy: a piece that stands as itself reads none of it.
+    /// </summary>
+    private static IEnumerable<MapObjectDefinition> Substitutes(MapObjectDefinition piece, SceneryPieces pieces, SceneryNeighbourhood near,
+        Dictionary<string, int> ahead)
+    {
+        var kind = pieces.Of(piece).Kind;
+        var others = pieces.Definitions.Where(d => d != piece);
+        return others.Where(d => pieces.Of(d).Kind == kind)
+            .Concat(others.Where(d => pieces.Of(d).Kind is var other && other != kind && near.Allows(other, ahead.GetValueOrDefault(other))));
+    }
+
+    /// <summary>
+    /// What lies exactly on <paramref name="cells"/> in an image: the piece itself, else the first of <paramref name="substitutes"/> of the same
+    /// shape made for the image's ground (a start zone's terrain is its town's); null when none does.
     /// </summary>
     private static (MapObjectDefinition Definition, Orientation Orientation, MapPosition TopLeft)? Standing(
-        GeneratedMap map, MapObjectDefinition piece, IReadOnlyList<MapPosition> cells, IEnumerable<MapObjectDefinition> scenery)
+        GeneratedMap map, MapObjectDefinition piece, IReadOnlyList<MapPosition> cells, IEnumerable<MapObjectDefinition> substitutes)
     {
-        foreach (var definition in scenery.Where(d => d != piece).Prepend(piece))
+        foreach (var definition in substitutes.Prepend(piece))
         {
             if (definition.Footprint.OccupiedCells.Count == cells.Count && cells.All(c => definition.Terrains.Contains(map.Map.GetTerrain(c)))
                 && Lying(definition, cells) is var (orientation, topLeft))

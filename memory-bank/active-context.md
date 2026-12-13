@@ -9,6 +9,12 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The village models (ADR-560, 2026-12-13): Medieval Hamlet II–IV and Rural Equipment I–II taken in like the nature packs (30 models:
+  18 `building_*` in the hamlet, 12 `rural_*` in a new farmyard kind, 3 a fill, drawn twice as often by a building). A mirrored zone on
+  other ground had swapped its first zone's rocks and craters for buildings (26 in a swamp start of Deep Roots); a piece now gives way
+  to its own kind first, and a zone's copy, cover and fill count toward one cap and its seals toward another (`ObstacleFiller.Substitutes`,
+  `TreasurePlacer.ZoneContext.Seals`). Generator v30; work counts pinned again (duel 384 → 334 commands, 9 → 6 battles; ffa-4 356 →
+  398, 11 → 12). Smoke `editor-village`, `game-village`.
 - The owner's answers of 2026-12-13 (ADR-556 … ADR-559), three built by agents side by side:
   - CONT-2 (ADR-556): the Behemoth and Ancient Behemoth Medium (3×3); Large only for the five great Dragon Utopia dragons and the
     Bone, Ghost and Lich Dragon (8 of 189). `sim towns`: Stronghold 56 % to 51 % overall.

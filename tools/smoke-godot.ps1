@@ -48,6 +48,7 @@ $coastsMap = Join-Path $PSScriptRoot 'smoke/coasts.ewmap.json'
 $pickupsMap = Join-Path $PSScriptRoot 'smoke/pickups.ewmap.json'
 $sceneryMap = Join-Path $PSScriptRoot 'smoke/scenery-models.ewmap.json'
 $natureMap = Join-Path $PSScriptRoot 'smoke/nature.ewmap.json'
+$villageMap = Join-Path $PSScriptRoot 'smoke/village.ewmap.json'
 $townExchangeMap = Join-Path $PSScriptRoot 'smoke/town-exchange.ewmap.json'
 $townLayoutsMap = Join-Path $PSScriptRoot 'smoke/town-layouts.ewmap.json'
 $townStatesMap = Join-Path $PSScriptRoot 'smoke/town-states.ewmap.json'
@@ -252,6 +253,10 @@ $scenarios = @(
     @{ Name = 'game-nature'; App = 'EternalWars.Game'; Frames = 24; Map = $natureMap; Input = '3:key:Enter;12:wheel:up,4,800,380' },
     # The same map's last band: giant skeletons on beach, tundra and cursed lands, a creature's bones, and the hamlet's buildings on grass.
     @{ Name = 'editor-nature-remains'; App = 'EternalWars.MapEditor'; Frames = 30; Map = $natureMap; Input = '4:hold:S,9;16:hold:D,5' },
+    # The village models (ADR-560): Medieval Hamlet II to IV's eighteen buildings and Rural Equipment I and II's twelve farmyard props on dirt,
+    # highlands and swamp; the whole map in the editor, then closer; in the game from Blue's hero at a middle zoom.
+    @{ Name = 'editor-village'; App = 'EternalWars.MapEditor'; Frames = 24; Map = $villageMap; Input = '4:wheel:down,4,680,370;14:wheel:up,6,560,300' },
+    @{ Name = 'game-village'; App = 'EternalWars.Game'; Frames = 24; Map = $villageMap; Input = '3:key:Enter;12:wheel:up,3,800,300' },
     # The towns' stand-in looks (ADR-497): the eight factions' towns, each filling its 7 × 7 footprint with the corners cut (walls on the outline,
     # eight towers, the gatehouse, the citadel, the landmark, the streets); the whole map in the editor, then zoomed in.
     @{ Name = 'editor-towns'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $townLayoutsMap; Input = '10:wheel:up,3,500,330' },

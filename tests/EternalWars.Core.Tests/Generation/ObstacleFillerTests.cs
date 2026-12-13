@@ -290,8 +290,10 @@ public class ObstacleFillerTests
             .Concat(WaterBodiesOf(map.Map).Select(body => (Zone: ZoneOf(map, body[0]), Cells: body.Count))).ToList();
         int Large(int zone) => pieces.Count(p => p.Zone == zone && p.Cells >= ObstacleFiller.LargePiece);
         int All(int zone) => pieces.Count(p => p.Zone == zone);
-        // Some grounds have no large kind (dirt, for one): a start of such a town's terrain has small pieces where its first zone's landmarks are.
-        var large = map.Content.Objects.OfKind(MapObjectKind.Scenery).Where(d => d.Footprint.OccupiedCells.Count >= ObstacleFiller.LargePiece).ToList();
+        // Some grounds have no large kind (dirt, for one), or only one a fill lays a few of (shallow water's fisher stilts, ADR-560): a start of
+        // such a town's terrain has small pieces where its first zone's landmarks are.
+        var large = map.Content.Objects.OfKind(MapObjectKind.Scenery).Where(d => d.Footprint.OccupiedCells.Count >= ObstacleFiller.LargePiece
+            && SceneryPlacer.MostOf(SceneryPlacer.KindOf(d)) == int.MaxValue).ToList();
         bool HasLargeKinds(int zone) => map.Layout.Tiles(zone).GroupBy(t => map.Map.GetTerrain(new MapPosition(t.X, t.Y, t.Level)))
             .MaxBy(g => g.Count()) is { } main && large.Any(d => d.Terrains.Contains(main.Key));
 

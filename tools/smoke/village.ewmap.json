@@ -1,0 +1,341 @@
+{
+  "formatVersion": 48,
+  "name": "Village models",
+  "description": "Smoke map: the hamlet buildings and farmyard props of Medieval Hamlet II to IV and Rural Equipment I and II, on dirt, highlands and swamp (ADR-560).",
+  "width": 40,
+  "height": 24,
+  "terrain": [
+    [
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddhhhhhhhhhh",
+      "ddddddddddddddddddddddddddddddwwwwwwwwww",
+      "ddddddddddddddddddddddddddddddwwwwwwwwww",
+      "ddddddddddddddddddddddddddddddwwwwwwwwww",
+      "ddddddddddddddddddddddddddddddwwwwwwwwww",
+      "ddddddddddddddddddddddddddddddwwwwwwwwww",
+      "ddddddddddddddddddddddddddddddwwwwwwwwww",
+      "ddddddddddddddddddddddddddddddwwwwwwwwww",
+      "ddddddddddddddddddddddddddddddwwwwwwwwww",
+      "ddddddddddddddddddddddddddddddwwwwwwwwww",
+      "ddddddddddddddddddddddddddddddwwwwwwwwww",
+      "gggggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggggg"
+    ]
+  ],
+  "heights": [
+    [
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888",
+      "88888888888888888888888888888888888888888"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue hero",
+      "owner": 0,
+      "x": 14,
+      "y": 13,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Red hero",
+      "owner": 1,
+      "x": 36,
+      "y": 22,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 1,
+      "definition": "scenery.hamlet.turf-longhouse",
+      "x": 0,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 2,
+      "definition": "scenery.hamlet.reed-farmstead",
+      "x": 4,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 3,
+      "definition": "scenery.hamlet.raised-granary",
+      "x": 8,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 4,
+      "definition": "scenery.hamlet.woodcutter-lodge",
+      "x": 30,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 5,
+      "definition": "scenery.hamlet.ivy-shell",
+      "x": 11,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.hamlet.open-hayloft",
+      "x": 15,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.hamlet.brook-mill",
+      "x": 20,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 8,
+      "definition": "scenery.hamlet.alpine-home",
+      "x": 33,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.hamlet.clay-house",
+      "x": 25,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.hamlet.bell-chapel",
+      "x": 0,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.hamlet.village-oven",
+      "x": 3,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.hamlet.ruined-dovecote",
+      "x": 7,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.hamlet.post-windmill",
+      "x": 10,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.hamlet.oak-longhall",
+      "x": 37,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.hamlet.fisher-stilts",
+      "x": 30,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.hamlet.corbel-huts",
+      "x": 30,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.hamlet.dyer-cottage",
+      "x": 15,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.hamlet.fire-damaged-inn",
+      "x": 19,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 19,
+      "definition": "scenery.farmyard.hoop-wagon",
+      "x": 24,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 20,
+      "definition": "scenery.farmyard.straw-rick",
+      "x": 27,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 21,
+      "definition": "scenery.farmyard.apple-press",
+      "x": 0,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 22,
+      "definition": "scenery.farmyard.broken-cart",
+      "x": 2,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 23,
+      "definition": "scenery.farmyard.well-sweep",
+      "x": 5,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 24,
+      "definition": "scenery.farmyard.warp-loom",
+      "x": 8,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 25,
+      "definition": "scenery.farmyard.timber-wagon",
+      "x": 10,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 26,
+      "definition": "scenery.farmyard.skep-shelter",
+      "x": 13,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 27,
+      "definition": "scenery.farmyard.edge-runner",
+      "x": 16,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 28,
+      "definition": "scenery.farmyard.hay-hurdle",
+      "x": 19,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 29,
+      "definition": "scenery.farmyard.net-boat",
+      "x": 33,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 30,
+      "definition": "scenery.farmyard.kiln-ruin",
+      "x": 22,
+      "y": 8,
+      "level": 0
+    }
+  ]
+}

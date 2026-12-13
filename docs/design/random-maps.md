@@ -155,11 +155,13 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
     kind far more; then that kind's largest fitting piece, ADR-157), a single rock where nothing else fits. Like grows by like (ADR-555):
     a kind is drawn four times as often within 2 tiles of a piece of its kind and twice as often by one of its group (woods: trees,
     forests, bushes, thickets, mushrooms, flowers; stone: rocks, outcrops, mountains, pillars, fissures, mounds, volcanoes, craters, ice
-    ridges; the dead: dead trees, deadwood, bones, skeletons; the wet: marsh, ponds, lakes, mires; the desert: cacti, dunes). A fill lays
-    at most one giant skeleton and three hamlet buildings. The editor's scatter does the same.
+    ridges; the dead: dead trees, deadwood, bones, skeletons; the wet: marsh, ponds, lakes, mires; the desert: cacti, dunes; the village:
+    hamlet buildings, farmyard props). A fill lays at most one giant skeleton, three hamlet buildings and three farmyard props; a zone's
+    treasure seals are one fill. The editor's scatter does the same.
   - **Mirrored zones** (ADR-117, ADR-425): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned
     to lie as the image, or a piece of the same shape made for the image's ground where the terrain differs (a start zone's terrain is its
-    town's). An image's paths, objects and rivers are alike but not exact images (footprints are not mirrored), so a piece whose image is
+    town's), one of its own kind first; the copy and the image's own fill are one fill, so landmarks stand in no more often than a fill lays
+    them (ADR-560). An image's paths, objects and rivers are alike but not exact images (footprints are not mirrored), so a piece whose image is
     not all fillable lies as near it as it fits (any way round, up to 4 tiles off, on at least a third of its image; a large piece may be
     another large kind made for the ground), else its fillable image cells are covered with what fits; large pieces that lie nowhere are
     laid elsewhere in the image as large pieces, and the image is topped up to its own share. The paths choose by the first zone's frame

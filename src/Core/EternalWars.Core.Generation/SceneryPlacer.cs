@@ -17,15 +17,16 @@ public static class SceneryPlacer
     /// <summary>
     /// Covers exactly <paramref name="tiles"/> with scenery made for their ground: tile by tile in reading order, a piece drawn by
     /// <see cref="Pick(List{MapObjectDefinition}, TerrainType, GameRandom, Func{string, int})"/> among those whose every cell is one of the tiles left and suits
-    /// that cell's terrain, else <see cref="Fallback"/>. The caller checked that the tiles are free.
+    /// that cell's terrain, else <see cref="Fallback"/>. The caller checked that the tiles are free. <paramref name="near"/> is the fill's
+    /// neighbourhood when the cover is part of a larger one (a mirrored zone's), so its landmarks count toward the same caps.
     /// </summary>
-    internal static void Cover(GeneratedMap map, IReadOnlyCollection<MapPosition> tiles, SceneryPieces scenery, GameRandom random)
+    internal static void Cover(GeneratedMap map, IReadOnlyCollection<MapPosition> tiles, SceneryPieces scenery, GameRandom random, SceneryNeighbourhood? near = null)
     {
         var left = tiles.ToHashSet();
         var fitting = new List<SceneryPieces.Piece>();
         Func<MapPosition, bool> open = left.Contains;
         Func<MapPosition, TerrainType> terrainAt = map.Map.GetTerrain;
-        var near = new SceneryNeighbourhood(); // like grows by like (ADR-555)
+        near ??= new SceneryNeighbourhood(); // like grows by like (ADR-555)
         Func<string, int> affinity = near.Affinity;
         foreach (var tile in tiles.OrderBy(t => t.Level).ThenBy(t => t.Y).ThenBy(t => t.X))
         {
@@ -78,9 +79,9 @@ public static class SceneryPlacer
         "thicket" => terrain is TerrainType.ForestFloor ? 6 : 3,
         "deadwood" => terrain is TerrainType.Wasteland or TerrainType.CursedLands or TerrainType.Swamp ? 3 : 2,
         "relic" => 1,
-        // Giant skeletons on barren ground, and now and then a lone farmstead, mostly abandoned (ADR-555).
+        // Giant skeletons on barren ground, and now and then a farmstead (ADR-555) with its farmyard's carts, wells and ricks (ADR-560).
         "skeleton" => terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland or TerrainType.CursedLands ? 2 : 1,
-        "hamlet" => 1,
+        "hamlet" or "farmyard" => 1,
         // The large kinds (ADR-416): the filler draws them first, among the pieces of six cells or more.
         "mountain" => terrain is TerrainType.Rough or TerrainType.Highlands or TerrainType.RockyGround or TerrainType.Lava or TerrainType.Subterranean ? 10 : 6,
         "forest" => terrain is TerrainType.ForestFloor ? 16 : 8,
@@ -91,12 +92,12 @@ public static class SceneryPlacer
 
     /// <summary>
     /// The most pieces of a kind one fill lays (a zone's, a cover's, an editor scatter's; ADR-555): a giant skeleton is a landmark, one a fill;
-    /// a hamlet a few buildings together; any other kind as many as fit.
+    /// a hamlet a few buildings together, and a few farmyard pieces (ADR-560); any other kind as many as fit.
     /// </summary>
     public static int MostOf(string kind) => kind switch
     {
         "skeleton" => 1,
-        "hamlet" => 3,
+        "hamlet" or "farmyard" => 3,
         _ => int.MaxValue,
     };
 
@@ -108,8 +109,8 @@ public static class SceneryPlacer
 
     /// <summary>
     /// The group a kind grows with (ADR-555): the woods (trees, forests, bushes, thickets, mushrooms, flowers), stone (rocks, outcrops,
-    /// mountains, pillars, fissures, mounds, craters, ridges), the dead (dead trees, deadwood, bones, skeletons), the wet (marsh plants, ponds, lakes, mires)
-    /// and the desert (cacti, dunes); any other kind is a group of its own.
+    /// mountains, pillars, fissures, mounds, craters, ridges), the dead (dead trees, deadwood, bones, skeletons), the wet (marsh plants, ponds, lakes, mires),
+    /// the desert (cacti, dunes) and the village (hamlet buildings and their farmyards, ADR-560); any other kind is a group of its own.
     /// </summary>
     public static string GroupOf(string kind) => kind switch
     {
@@ -118,6 +119,7 @@ public static class SceneryPlacer
         "dead-tree" or "deadwood" or "bones" or "skeleton" => "dead",
         "marsh" or "pond" or "lake" or "mire" => "wet",
         "cactus" or "dune" => "desert",
+        "hamlet" or "farmyard" => "village",
         _ => kind,
     };
 
@@ -187,7 +189,10 @@ internal sealed class SceneryNeighbourhood
     }
 
     /// <summary>Whether another piece of <paramref name="kind"/> may be laid: fewer than its <see cref="SceneryPlacer.MostOf"/> lie already.</summary>
-    public bool Allows(string kind) => _counts.GetValueOrDefault(kind) < SceneryPlacer.MostOf(kind);
+    public bool Allows(string kind) => Allows(kind, 0);
+
+    /// <summary>Whether another piece of <paramref name="kind"/> may be laid with room kept for <paramref name="reserved"/> more of it.</summary>
+    public bool Allows(string kind, int reserved) => _counts.GetValueOrDefault(kind) < SceneryPlacer.MostOf(kind) - reserved;
 
     /// <summary>Gathers what lies near <paramref name="tile"/>: <see cref="Affinity"/> then answers for it.</summary>
     public void Look(MapPosition tile)

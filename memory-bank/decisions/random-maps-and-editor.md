@@ -62,7 +62,7 @@
 | [422](#adr-422-the-shipped-templates-by-density-the-guard-thresholds-and-the-density-target-adr-417-adr-418-2026-11-29) | The shipped templates by density, the guard thresholds and the density target (ADR-417, ADR-418, 2026-11-29) | implemented |
 | [424](#adr-424-four-new-templates-three-crowns-six-banners-frostheart-and-deep-roots-adr-417-adr-422-2026-11-29) | Four new templates: Three Crowns, Six Banners, Frostheart and Deep Roots (ADR-417, ADR-422, 2026-11-29) | implemented |
 | [425](#adr-425-the-dense-maps-view-scenery-culled-by-square-ground-clutter-with-its-setting-the-editors-timing-on-a-dense-192-map-rmg-20-adr-417-2026-11-29) | The dense map's view: scenery culled by square, ground clutter with its setting, the editor's timing on a dense 192 map (RMG-20, ADR-417, 2026-11-29) | implemented |
-| [427](#adr-427-mirrored-zones-keep-their-landmarks-the-step-8-reviews-fixes-adr-425-2026-11-29) | Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29) | implemented |
+| [427](#adr-427-mirrored-zones-keep-their-landmarks-the-step-8-reviews-fixes-adr-425-2026-11-29) | Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29) | implemented; stand-in partly superseded by ADR-560 |
 | [434](#adr-434-ground-clutter-at-40--of-its-first-density-owner-adr-425-2026-11-29) | Ground clutter at 40 % of its first density (owner, ADR-425, 2026-11-29) | implemented |
 | [478](#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented |
 | [483](#adr-483-smooth-diagonal-shores-and-banks-cliff-coasts-the-shoreline-above-the-water-as-a-cliffs-lip-the-generator-rings-some-lakes-with-cliffs-owner-adr-478-2026-12-05) | Smooth diagonal shores and banks; cliff coasts: the shoreline above the water as a cliff's lip; the generator rings some lakes with cliffs (owner, ADR-478, 2026-12-05) | implemented |
@@ -74,6 +74,7 @@
 | [551](#adr-551-small-fairness-gaps-are-repaired-before-an-attempt-is-thrown-away-owner-map-39-adr-117-adr-537-adr-550-2026-12-12) | Small fairness gaps are repaired before an attempt is thrown away (owner, MAP-39, ADR-117, ADR-537, ADR-550, 2026-12-12) | implemented |
 | [555](#adr-555-like-grows-by-like-in-the-obstacle-fill-landmark-kinds-a-few-a-fill-generator-version-28-owner-adr-157-adr-416-adr-425-adr-554-2026-12-13) | Like grows by like in the obstacle fill; landmark kinds a few a fill; generator version 28 (owner, ADR-157, ADR-416, ADR-425, ADR-554, 2026-12-13) | implemented |
 | [557](#adr-557-resource-piles-at-a-mines-entrance-template-format-v13-generator-version-29-owner-rmg-23-adr-034-adr-117-adr-418-adr-550-adr-551-2026-12-13) | Resource piles at a mine's entrance; template format v13; generator version 29 (owner, RMG-23, ADR-034, ADR-117, ADR-418, ADR-550, ADR-551, 2026-12-13) | implemented |
+| [560](#adr-560-the-village-models-medieval-hamlet-iiiv-and-rural-equipment-iii-the-farmyard-kind-the-village-group-landmarks-capped-across-a-mirrored-zone-and-a-zones-seals-generator-version-30-owner-adr-117-adr-425-adr-427-adr-554-adr-555-2026-12-13) | The village models: Medieval Hamlet II–IV and Rural Equipment I–II, the farmyard kind, the village group; landmarks capped across a mirrored zone and a zone's seals; generator version 30 (owner, ADR-117, ADR-425, ADR-427, ADR-554, ADR-555, 2026-12-13) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1508,7 +1509,7 @@ rule, map file or save changes.
   rivers or objects, a repaint keeps the places).
 
 ### ADR-427: Mirrored zones keep their landmarks; the step 8 review's fixes (ADR-425, 2026-11-29)
-**Status**: implemented (2026-11-29; after step 8 of the [map density plan](../../docs/papers/map-density-plan.md)). Random map generator
+**Status**: implemented (2026-11-29; after step 8 of the [map density plan](../../docs/papers/map-density-plan.md)); the image's stand-in piece partly superseded by ADR-560 (its own kind first, landmarks within the cap). Random map generator
 version **21**.
 
 - **Mirrored zones keep their landmarks.** An image's paths, objects and rivers are alike but not exact images of its first zone's, and a
@@ -1886,3 +1887,35 @@ size and seed give another map.
   the two work counts redone.
 - **Docs**: [random-maps.md](../../docs/design/random-maps.md) (the template's switch, stage 4, piles by mines, the repairs, the
   template inspector).
+
+### ADR-560: The village models: Medieval Hamlet II–IV and Rural Equipment I–II, the farmyard kind, the village group; landmarks capped across a mirrored zone and a zone's seals; generator version 30 (owner, ADR-117, ADR-425, ADR-427, ADR-554, ADR-555, 2026-12-13)
+**Status**: implemented (2026-12-13). Generator version 29 → **30**: the same template, size and seed give another map.
+
+- **Owner**: "this folder has more model packs - add them" (five more ChatGPT-made Godot packs beside the earlier ones, ADR-554).
+- **Intake** (`tools/nature-models.py`, ADR-554's way): Medieval Hamlet II, III and IV (18 buildings, `building_*`) and Rural Equipment I
+  and II (12 farmyard props, `rural_*`) under `models/nature/`, their pictures in `textures/` and the light set in `256/`
+  (`tools/model-textures.py`); the catalog 286 → 316 models. Each has a row of its own in `scenery.csv`, a full rectangle of cells over
+  the outline the pack gives (Hamlet II a collision outline; III, IV and the props a bounding rectangle that takes in their loose items:
+  a cart's sacks, a well's bucket), on two grounds or more; 20 of them made to be seen from the front (ADR-554: turned at most 45°).
+- **Kinds**: the buildings join the hamlet (24 buildings, 4 to 12 cells); the props are a new kind, the **farmyard** (1 to 4 cells), weight
+  1, at most 3 a fill like the hamlet (`SceneryPlacer.MostOf`), and both are the **village** group (`GroupOf`), so a cart or a rick is
+  drawn twice as often by a building.
+- **Landmarks across a zone**: a mirrored image on other ground than its first zone swapped a piece that does not suit it for the first
+  piece of its shape made for that ground (ADR-427, whose stand-in rule this replaces). With the new shapes those were often buildings:
+  a swamp start of Deep Roots at 128, seed 1 had 26 buildings and 16 props where its first zone had 3 and 2, and 261 pieces against 169. Now a piece gives way to one of its own kind
+  first, then to a kind the image may still lay with room kept for the first zone's pieces of that kind still to be copied
+  (`ObstacleFiller.Substitutes`, `SceneryNeighbourhood.Allows(kind, reserved)`), and the copy, its cover and the image's own fill share
+  one `SceneryNeighbourhood`, so they count toward one cap; a zone's treasure seals share another (`TreasurePlacer.ZoneContext.Seals`),
+  where each seal laid its own giant skeleton before (5 in one zone of the same map). A zone so lays each landmark kind at most its cap
+  in its fill and as often again in its seals. `TreasurePlacer.cs` grows by three lines within its size cap (850): the seals'
+  neighbourhood belongs with the zone's other treasure state, and nothing in it splits off on its own.
+- **Pinned**: `GeneratorPinTests` and the two work counts redone (the duel at 72, seed 1 plays 334 commands and 6 battles, was 384 and 9;
+  ffa-4 at 96 398 and 12, was 356 and 11). The AI's other counts move with the maps, not from any change to it (ffa-4's battle estimates
+  540 to 801 and tiles expanded 119,257 to 137,481; the duel's estimates 678 to 844).
+- **Tests**: `SceneryNeighbourhoodTests` (a farmyard by a hamlet and capped; each landmark kind within its cap in a zone's fill and
+  in its seals, over Deep Roots, Eight kingdoms and the duel at several sizes and seeds), `ObstacleFillerTests`
+  (a mirrored zone's large pieces compared only where its ground has a large kind a fill lays freely), `SceneryTests` and
+  `ScatterEditorTests` with the new kind. Smoke: `editor-village`, `game-village` (`tools/smoke/village.ewmap.json`).
+- **Docs**: [random-maps.md](../../docs/design/random-maps.md) (obstacle fill, mirrored zones),
+  [adventure-map.md](../../docs/design/adventure-map.md) (nature models), [development.md](../../docs/technical/development.md) (the
+  intake's prefixes).

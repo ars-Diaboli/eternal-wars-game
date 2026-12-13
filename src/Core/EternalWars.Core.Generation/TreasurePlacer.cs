@@ -380,6 +380,9 @@ public static partial class TreasurePlacer
         HashSet<Domain.Common.ArtifactId> Relics, SceneryPieces Scenery, ZonePaths.Frame Frame, GameRandom PlaceRandom, GameRandom SealRandom,
         int? HutTarget, List<(MapObjectId Hut, SeerQuest Quest)> Quests)
     {
+        /// <summary>The zone's seals as one fill: their landmarks (a giant skeleton, a hamlet's buildings) count toward one cap (ADR-560).</summary>
+        public SceneryNeighbourhood Seals { get; } = new();
+
         // The tiles nearer than Spacing to a mouth placed (Chebyshev, on its level), one entry per tile of the map; made with the first mouth.
         private bool[]? _nearMouth;
         private int _width;
@@ -579,7 +582,7 @@ public static partial class TreasurePlacer
 
             context.Sealed.AddRange(pocket.Seal);
             context.SealedWeight += pocket.Seal.Sum(t => (long)SceneryDensity.FillOf(map.Map.GetTerrain(t)));
-            SceneryPlacer.Cover(map, pocket.Seal, context.Scenery, context.SealRandom);
+            SceneryPlacer.Cover(map, pocket.Seal, context.Scenery, context.SealRandom, context.Seals);
             pocket.Way.ForEach(map.AddPath);
             var pile = new GeneratedPile(context.Zone, value, pocket.Mouth, ids, guardId, pocket.Seal);
             map.AddPile(pile);

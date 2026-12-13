@@ -664,6 +664,9 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       the factions at this screen kept by free memory and the 1 GB video budget; a loading panel for a layout not kept
 - [x] CONT-4 (ADR-559): departures.md compares every system with HoMM5 and Olden Era instead of departing from HoMM3, with ten open
       twists for the owner
+- [x] The village models (ADR-560): Medieval Hamlet II–IV (18 buildings) and Rural Equipment I–II (12 farmyard props), the catalog
+      316 models; the farmyard kind (3 a fill) grows by the hamlet (the village group); a mirrored zone's copy and fill one fill for the
+      landmark caps and a zone's seals another (a swamp start had 26 buildings); generator v30
 - [ ] Left by them: the mines' piles unguarded (a mine's guard is its own stack) and a rare mine's day one unit; the 25–60 MB of video
       memory a town type opened held until .NET collects; no total video memory figure (Auto uses a fixed 1 GB); the town budget on the
       reference PC and the Deck in both memory modes

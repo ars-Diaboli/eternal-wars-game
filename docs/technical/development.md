@@ -136,9 +136,9 @@ light texture set (its preference written into the run's folder, ADR-552).
 
 ## Nature models
 `python tools/nature-models.py <folder> [--check]` (Python 3.10+) takes the supplied Godot packs, unzipped each into a folder of its own
-under `<folder>`, into `models/nature/` (trees, dead trees, shrubs, obstacles, remains, buildings) and `models/clutter/` (walkable
+under `<folder>`, into `models/nature/` (trees, dead trees, shrubs, obstacles, remains, buildings, farmyard props) and `models/clutter/` (walkable
 clutter), under this project's names (`tree_<species>`, `deadtree_<name>`, `shrub_<species>`, `obstacle_<name>`, `building_<name>`,
-`clutter_<name>`; its `PACKS` table maps a pack's folder to its prefix, `RENAMED` tells apart a name two packs share). It leaves out the
+`rural_<name>`, `clutter_<name>`; its `PACKS` table maps a pack's folder to its prefix, `RENAMED` tells apart a name two packs share). It leaves out the
 packs' collision hulls, takes the embedded pictures out into the folder's `textures/` (a picture with the same bytes written once) and
 gives each a `.import`. Then list each model in `src/Core/data/scenery-models.csv` (its role, the grounds it suits, two or more, what it
 stands for, its facing and weight; an obstacle its own row in `scenery.csv`, a large one its `scale` and its outline as the footprint),

@@ -13,7 +13,8 @@ two models share), imported compressed with mipmaps, normal maps as normal maps.
 | `obstacle_*.glb` (one cell, and the fallen tree) | Desert Obstacles I–II, Stone Obstacles I–IV, Wetland Obstacles I–II, Woodland Obstacles I–II |
 | `obstacle_*.glb` (skulls and small skeletons) | Creature Remains |
 | `obstacle_*.glb` (giant skeletons) | Giant Skeletons |
-| `building_*.glb` | Medieval Hamlet |
+| `building_*.glb` | Medieval Hamlet, Medieval Hamlet II–IV |
+| `rural_*.glb` (farmyard props) | Rural Equipment I–II |
 
 Trees and shrubs have two materials (bark opaque; leaves cut out by alpha, both sides drawn); obstacles, remains and buildings one, with
 colour, normal and roughness maps tinted by vertex colours, which the game keeps (the import leaves them off).
