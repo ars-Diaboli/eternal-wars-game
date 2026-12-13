@@ -11,7 +11,7 @@ namespace EternalWars.Core.Generation;
 /// which are never filled, so every object stays reachable.
 /// <list type="bullet">
 /// <item><b>Order</b>: first pieces of <see cref="LargePiece"/> cells or more, until half the share is filled, then any piece. Each time a
-/// fillable tile is drawn and <see cref="SceneryPlacer.Pick(List{MapObjectDefinition}, TerrainType, GameRandom)"/> chooses among the pieces
+/// fillable tile is drawn and <see cref="SceneryPlacer.Pick(List{MapObjectDefinition}, TerrainType, GameRandom, Func{string, int})"/> chooses among the pieces
 /// whose every cell fits there and suits its terrain; the last pass falls back to <see cref="SceneryPlacer.Fallback"/>. Streams: <c>fill</c>
 /// per zone.</item>
 /// <item><b>Mirrored zones</b> (ADR-117): the first zone of a mirror cycle is filled, its images get its pieces through the symmetry, the
@@ -173,6 +173,8 @@ public static class ObstacleFiller
         var fitting = new List<SceneryPieces.Piece>();
         Func<MapPosition, bool> open = free.Contains;
         Func<MapPosition, TerrainType> terrainAt = map.Map.GetTerrain;
+        var near = new SceneryNeighbourhood(); // like grows by like (ADR-555)
+        Func<string, int> affinity = near.Affinity;
         foreach (var large in new[] { true, false })
         {
             var goal = large ? Math.Min(target, largeGoal) : target;
@@ -199,7 +201,7 @@ public static class ObstacleFiller
                 fitting.Clear();
                 foreach (var candidate in scenery.On(terrain, large))
                 {
-                    if (candidate.Count <= target - filled && candidate.Fits(tile, open, terrainAt))
+                    if (candidate.Count <= target - filled && near.Allows(candidate.Kind) && candidate.Fits(tile, open, terrainAt))
                     {
                         fitting.Add(candidate);
                     }
@@ -210,9 +212,11 @@ public static class ObstacleFiller
                     continue;
                 }
 
-                var chosen = fitting.Count == 0 ? scenery.Of(map.Definition(SceneryPlacer.Fallback)) : SceneryPlacer.Pick(fitting, terrain, random);
+                near.Look(tile);
+                var chosen = fitting.Count == 0 ? scenery.Of(map.Definition(SceneryPlacer.Fallback)) : SceneryPlacer.Pick(fitting, terrain, random, affinity);
                 var piece = map.Add((Scenery)MapObject.Create(map.NextId(), chosen.Definition, chosen.TopLeft(tile)));
                 var cells = piece.OccupiedCells().Select(c => c.Position).ToList();
+                near.Add(chosen.Kind, cells);
                 free.ExceptWith(cells);
                 filled += cells.Count;
                 pieces.Add(piece);

@@ -147,7 +147,7 @@
 | [423](#adr-423-icon-sheets-of-four-an-icon-drawn-both-ways-on-one-paired-sheet-one-detail-rule-per-icon-group-owner-adr-421-2026-11-29) | Icon sheets of four; an icon drawn both ways on one paired sheet; one detail rule per icon group (owner, ADR-421, 2026-11-29) | accepted |
 | [426](#adr-426-road-river-and-environment-prompts-as-one-ready-block-a-strip-a-model-or-a-material-owner-adr-249-2026-11-29) | Road, river and environment prompts as one ready block a strip, a model or a material (owner, ADR-249, 2026-11-29) | accepted |
 | [428](#adr-428-roads-and-rivers-as-textured-strips-along-their-links-with-an-optional-round-joint-over-bends-forks-and-ends-owner-adr-245-adr-426-2026-11-29) | Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29) | implemented |
-| [429](#adr-429-scenery-drawn-as-its-models-one-per-row-and-ground-family-the-nearest-family-standing-in-owner-adr-416-adr-425-adr-426-2026-11-29) | Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29) | implemented |
+| [429](#adr-429-scenery-drawn-as-its-models-one-per-row-and-ground-family-the-nearest-family-standing-in-owner-adr-416-adr-425-adr-426-2026-11-29) | Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29) | implemented; trees superseded by ADR-554 |
 | [430](#adr-430-each-ground-tile-is-drawn-as-3--3-squares-owner-adr-209-2026-11-29) | Each ground tile is drawn as 3 × 3 squares (owner, ADR-209, 2026-11-29) | implemented |
 | [433](#adr-433-heroes-shown-by-their-portraits-a-table-of-the-towns-heroes-on-the-new-game-screen-the-army-rows-frames-the-town-bar-two-rows-tall-owner-adr-225-adr-294-adr-407-2026-11-29) | Heroes shown by their portraits: a table of the town's heroes on the new-game screen, the army rows' frames, the town bar two rows tall (owner, ADR-225, ADR-294, ADR-407, 2026-11-29) | implemented |
 | [435](#adr-435-stats-shown-as-their-icons-the-towns-quick-buttons-greyed-until-their-building-stands-owner-adr-154-adr-294-adr-314-2026-11-29) | Stats shown as their icons; the town's quick buttons greyed until their building stands (owner, ADR-154, ADR-294, ADR-314, 2026-11-29) | implemented |
@@ -197,6 +197,7 @@
 | [545](#adr-545-the-town-screens-parts-take-the-towns-buildings-themselves-and-the-lists-wait-while-hidden-adr-308-adr-504-adr-521-2026-12-12) | The town screen's parts take the town's buildings themselves, and the lists wait while hidden (ADR-308, ADR-504, ADR-521, 2026-12-12) | implemented |
 | [552](#adr-552-the-models-two-texture-sets-1024-and-256-px-drawn-by-the-graphics-level-the-editors-model-textures-preference-owner-cont-8-adr-429-adr-437-adr-530-adr-531-adr-533-2026-12-12) | The models' two texture sets, 1024 and 256 px, drawn by the graphics level; the editor's Model textures preference (owner, CONT-8, ADR-429, ADR-437, ADR-530, ADR-531, ADR-533, 2026-12-12) | implemented |
 | [553](#adr-553-the-owners-notes-of-2026-12-12-a-shots-penalty-beside-the-cursor-a-green-check-mark-for-a-town-that-built-today-hero-portraits-as-tall-as-the-town-pictures-war-machines-in-colour-adr-204-adr-309-adr-421-adr-461-owner-2026-12-12) | The owner's notes of 2026-12-12: a shot's penalty beside the cursor, a green check mark for a town that built today, hero portraits as tall as the town pictures, war machines in colour (ADR-204, ADR-309, ADR-421, ADR-461, owner, 2026-12-12) | implemented |
+| [554](#adr-554-the-nature-models-trees-shrubs-obstacles-remains-a-hamlet-and-ground-plants-from-the-owners-packs-each-for-several-grounds-drawn-turned-and-sized-from-the-tiles-owner-adr-157-adr-425-adr-429-adr-489-adr-552-2026-12-13) | The nature models: trees, shrubs, obstacles, remains, a hamlet and ground plants from the owner's packs, each for several grounds, drawn turned and sized from the tiles (owner, ADR-157, ADR-425, ADR-429, ADR-489, ADR-552, 2026-12-13) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -2381,7 +2382,7 @@ bridges are prompts only.
   fork textures are needed beyond that.
 
 ### ADR-429: Scenery drawn as its models, one per row and ground family, the nearest family standing in (owner, ADR-416, ADR-425, ADR-426, 2026-11-29)
-**Status**: implemented (2026-11-29). The owner's 24 rock models in `models/scenery/` (small: every family but fire; medium and large:
+**Status**: implemented (2026-11-29); its trees, forests and dead trees superseded by ADR-554 (the rocks stay). The owner's 24 rock models in `models/scenery/` (small: every family but fire; medium and large:
 green, cold, dry, fire, deep, rock; huge: green, dry, fire, deep, rock) and 8 dead trees (pair and stand: cold, dry, wet, dead); the
 other rows keep their boxes. With the dead trees (4,500–19,000 triangles a piece, over the prompts' budget) and the ground at 3 × 3
 (ADR-430) the dense map's editor runs near its budgets: idle 115–117 fps, painting 58–64 fps, opening 2.6–3.3 s.
@@ -2471,7 +2472,7 @@ other rows keep their boxes. With the dead trees (4,500–19,000 triangles a pie
 
 ### ADR-441: Environment prompts one file a category; walkable ground clutter prompts per terrain (owner, ADR-425, ADR-426, 2026-11-30)
 **Status**: accepted (2026-11-30); changes ADR-426 for the ground clutter. Built: the prompt files. The terrain pieces are prompts only:
-the view still places ADR-425's five kinds as placeholder shapes.
+the view still places ADR-425's five kinds as placeholder shapes. Its vegetation pieces superseded by ADR-554 (the nature packs' plants).
 
 - **Owner**: prompts for walkable terrain clutter; the scenery prompts split by category, the one file having grown too large (2450
   lines, 220 blocks).
@@ -3469,3 +3470,74 @@ nine creatures in five rows by tier, the unbuilt ones faded but selectable, the 
   tinted confirm mark reads well). And not taken: keeping a silver machine in the battle timeline under the aluminium look.
 - **Docs**: [presentation.md](../../docs/design/presentation.md) (hero list, town list, cursors, icon looks, paper doll),
   [combat.md](../../docs/design/combat.md) (ranged penalty), [icon-prompts.md](../../docs/content/prompts/icon-prompts.md) (war machines).
+
+### ADR-554: The nature models: trees, shrubs, obstacles, remains, a hamlet and ground plants from the owner's packs, each for several grounds, drawn turned and sized from the tiles (owner, ADR-157, ADR-425, ADR-429, ADR-489, ADR-552, 2026-12-13)
+**Status**: implemented (2026-12-13). Rendering and data: the obstacles, skeletons and hamlet are new scenery rows (`scenery.csv`), so the
+generator gives other maps (ADR-555); no rule, save format, map format or LAN change. Replaces the scenery's tree, forest and dead-tree
+models (ADR-429) and the vegetation pieces of the ground clutter (ADR-425, ADR-441).
+
+- **Owner**: "zip archives in this directory hold 3d glb models mostly for trees, bushes and walkable clutter … use them in the project;
+  in map editor and during map generation categorise all models by terrain landscape … do not reserve single model for single terrain …
+  each tree … variate each model by +/-10% size, also rotate randomly … some non tree type objects may only be suitable/built to be
+  observed from one direction - rotate them +/-45 degrees … drop existing trees and ground clutter that has noticeably lower visual
+  quality … update Ember March and few other maps … if something is off with 3d model quality - notify me". Then: "make large trees and
+  other big objects … 15-20% bigger on average", and three more packs (creature remains, giant skeletons, a medieval hamlet).
+- **Intake** (`tools/nature-models.py`, re-runnable, `--check`): 31 packs the owner generated with ChatGPT, 286 models into `models/nature/` and `models/clutter/` under
+  this project's names, the packs' collision hulls left out (the map blocks by tiles), embedded pictures taken out beside the models
+  (deduplicated; `ModelTextureFilesTests` checks only pictures beside a model) and given `.import`s; the light set by
+  `tools/model-textures.py` (ADR-552).
+- **The catalog** (`src/Core/data/scenery-models.csv`, `SceneryArt` in Core.Domain, embedded): each model's role (tree 59, dead tree 17,
+  shrub 12, obstacle 126, clutter 72), the scenery row it is the model of (an obstacle's), what it may stand for elsewhere (`tree`,
+  `pine`, `dead-tree`, `bush`, `undergrowth`, `accent`, `dead-accent`, `mushrooms`, `bones`, `tuft`, `flower`, `reed`, `litter`), the grounds
+  it suits (two or more, refused otherwise; a row's model takes its row's), its facing (`front`: made to be seen from +Z, 22 models), a
+  weight and, for a large piece, its size in tiles a metre. Drawing only: nothing a rule, the AI or a save reads.
+- **New rows**: 102 one-cell obstacles of their own (kinds `outcrop`, `cactus`, `marsh`, `thicket`, `relic`) and the fallen tree
+  (`deadwood`, 2 cells); 9 giant skeletons (`skeleton`) and 6 hamlet buildings (`hamlet`), their footprints the cells their collision
+  outline covers two fifths of at the drawn size (2–13 cells). The 9 small remains dress the bones rows.
+- **The look** (`SceneryDressing` in Core.Domain): a tree, forest, dead-tree, bush, mushroom, bones or flower row is drawn from the
+  catalog, a model a blocked cell made for that cell's ground; a pine row prefers conifers, else any tree. A 7 × 7 stand picks one species
+  for 55 % of its trees and another for 25 %, the rest by weight, so woods read as woods of their ground. Groups of four cells or more get
+  a smaller tree where four cells meet (55 %) and shrubs (a third of the open sides) or a log or stone (a tenth) along their edge; a lone
+  tree a shrub (a fifth) or a stone (a tenth) at its foot; a dead tree a snag or tangle (a fifth). Every model is sized 1 ± 0.1 and turned
+  at random; a `front` model within ±45° of its piece's orientation; a model larger than a tile within ±7° of its footprint's way (end for
+  end when it may face any way, any quarter when square). All of it is hashed from the tile, so nothing is saved, the editor and every
+  game draw the same piece alike, and maps made before look the same.
+- **Sizes** (`SceneryModels.BaseScale`): trees a tenth of a tile a metre, at most 1.9 tiles tall and 1.5 across; shrubs a third, at most
+  0.95 across; obstacles half, at most their footprint; then trees, dead trees and obstacles 1.18 times that (the owner's 15–20 %), so
+  crowns and edges reach a little over their tiles; skeletons 0.36 and the hamlet 0.32 tiles a metre before it; ground plants 1.6 times
+  their size.
+- **Ground clutter**: tufts, flowers and reeds are the catalog's plants for the tile's ground, a 16 × 16 square drawing at most three
+  tuft models, two flowers and two reeds (so the ground grows in patches, and the batches stay few); litter (leaves, twigs, cones, logs,
+  fungi) does not sway. Pebbles and bones keep the stony low-poly pieces (no pack has mineral clutter).
+- **Materials**: obstacles, remains and buildings tint grey detail pictures and shared atlases by vertex colour, which Godot's glTF import
+  leaves off; the views turn it on for every nature model's surface with colours (the packs' readmes ask to keep it). The swaying shader
+  (ADR-489) now carries a model's normal map, roughness map and channel, and lets light through cut-out leaves (`backlight` 0.25).
+- **Dropped**: the 21 tree, forest and dead-tree models of `models/scenery/` and their 18 pictures (low-detail cards beside the new
+  trees), and 35 vegetation clutter models (vertex-coloured tufts, flowers, reeds and the like, 5–11 KB each). The rocks stay (they match).
+- **Quality notes** (the owner asked to be told): the woodland obstacles are more stylised than the stone and desert ones; a few tropical
+  trees are very tall or wide (kapok, meranti and rainbow eucalyptus 23–24 m, banyan and poinciana about 20 m across: they reach the
+  1.9-tile cap and are drawn smaller than their neighbours look); some palms' leaf pictures have no alpha (their blades are geometry, so
+  they draw right); a few collision hulls stand taller than the art (river shingle, chalk scree; unused); two packs both had a
+  `clutter_wood_sorrel` (one renamed); nothing broken.
+- **Built-in maps**: Ember March, Two Towns, Frostfang Pass and Four Banners got woods, stones and remains (Ember March a dragon's skull
+  and a coiled wyrm on its lava), each on its own ground, closing no way (`BuiltInSceneryTests`).
+- **Prompts dropped**: the prompts of the removed models (`plants.md`, the forests of `large-scenery.md`, the vegetation pieces of
+  `ground-clutter.md`); the stony clutter's stay.
+- **Cost**: the repository grows by about 500 MB of models and pictures in the large-file store (the light copies are the same bytes).
+- **Measured** (the benchmark map, generator 28, `tools/probes.ps1`): the game 549 draw calls idle and 561 panning (the budget 573
+  holds), 1,169,708 and 1,225,737 primitives (700,582 of them shadows), 706–726 MB of video memory; the idle frame's GPU time 7.9–8.5 ms
+  (8.3 before). The scenery's shadows, the ground clutter and the swaying shader each cost at most 0.3 ms of it. The editor 3,198 draw
+  calls, 6,426,339 primitives, 931–950 MB (2,454, 4,087,801 and 606 before): each dressed piece is several models of 4–6 k triangles,
+  their full textures (the editor's default set, ADR-552). Budgets set a tenth over (`GameTimings`: 1,348,000 primitives, 800 MB;
+  `EditorTimings`: 3,550 draw calls, 7,100,000 primitives, 1,045 MB). Frame rates on the test laptop came at 110, 64 or 32 fps from run
+  to run with the same GPU time (presentation locked to 60 or 30 Hz; ADR-536's slow runs), so they say nothing of this change. Medium and
+  Low draw the light textures (ADR-552), the clutter plants too.
+- **Not taken**: one model reserved for one ground (the owner); saving each model's choice, turn and size (the tiles decide them, so old
+  maps and the editor agree without a format change); the packs' collision hulls (the map blocks by tiles); generic tufts as a fallback
+  (every ground with tufts, flowers or reeds has catalog plants).
+- **Tests**: `SceneryArtTests` (two grounds or more and the file there; each dressed row drawn on each of its grounds; the same piece
+  alike; ±10 %; ±45° for a front model; a large one along its footprint; stands; pines; the catalog's refusals), `BuiltInSceneryTests`.
+  Smoke scenarios `editor-nature`, `editor-nature-remains`, `game-nature` on `tools/smoke/nature.ewmap.json`.
+- **Docs**: [adventure-map.md](../../docs/design/adventure-map.md) (nature models), [presentation.md](../../docs/design/presentation.md)
+  (ground clutter, a living world), [development.md](../../docs/technical/development.md) (nature models),
+  [architecture.md](../../docs/technical/architecture.md) (the map views).

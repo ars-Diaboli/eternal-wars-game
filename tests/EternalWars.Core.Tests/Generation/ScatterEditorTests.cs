@@ -94,7 +94,7 @@ public class ScatterEditorTests
         Assert.All(editor.Scenario.Objects.OfType<Scenery>(), s => Assert.Contains(SceneryPlacer.KindOf(s.Definition), kinds));
         Assert.Contains("tree", ScatterEditor.Kinds(editor.Catalog));
         Assert.Equal(ScatterEditor.Kinds(editor.Catalog).Order(StringComparer.Ordinal), ScatterEditor.Kinds(editor.Catalog));
-        Assert.Equal(21, ScatterEditor.Kinds(editor.Catalog).Count); // the twelve small kinds and the nine large ones (ADR-416)
+        Assert.Equal(29, ScatterEditor.Kinds(editor.Catalog).Count); // the twelve small kinds, the nine large ones (ADR-416) and the eight of the nature models (ADR-554)
 
         // No such kind, or none of the kind made for the terrain: no piece, no undo step, and the random numbers stay where they were.
         var other = Editor();

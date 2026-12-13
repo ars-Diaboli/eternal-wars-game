@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""The nature models' intake (ADR-554): the trees, dead trees, shrubs, obstacles, remains, hamlet buildings and walkable clutter of the
+supplied Godot packs into the shared models folders, under this project's names, their pictures beside them.
+
+    python tools/nature-models.py <folder>            # <folder> holds the packs unzipped (each Godot_<Pack>.zip into a folder of its own)
+    python tools/nature-models.py <folder> --check    # writes nothing; exits 1 when a model or picture would change
+
+Each pack's GLB is written to `models/nature/` (trees, dead trees, shrubs, obstacles, remains, buildings) or `models/clutter/` (walkable clutter):
+
+- named by what it is: `tree_<species>`, `deadtree_<name>` (the packs' `dead_` / `dead2_` dropped), `shrub_<species>`, `obstacle_<name>`,
+  `building_<name>`, `clutter_<name>` (the wetland pack's `swamp_` / `shallow-water_` dropped; its terrains are in `scenery-models.csv`, not the name);
+- its embedded pictures taken out into the folder's `textures/` as PNG, named after the model, its material and the picture's use
+  (`tree_european_beech_leaves_albedo.png`); a picture with the same bytes as one written already is shared, not written twice;
+- the obstacles' collision hull (`Block-convcolonly`) left out: the map blocks by tiles, not by shapes;
+- each new picture given a `.import` (compressed for the GPU with mipmaps; a normal map as a normal map) that Godot completes on import.
+
+`tools/model-textures.py` then scales pictures over 1024 px and makes the light set. Running this again changes nothing. Needs Python 3.10+.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent / "src" / "Godot" / "EternalWars.Godot.Assets" / "models"
+NATURE = ROOT / "nature"
+CLUTTER = ROOT / "clutter"
+HULL = "Block-convcolonly"
+
+# The packs' model folders: where their models go and the prefix their names take.
+PACKS: dict[str, tuple[Path, str]] = {
+    "broadleaf_01": (NATURE, "tree_"),
+    "conifers": (NATURE, "tree_"),
+    "conifers_02": (NATURE, "tree_"),
+    "woodland": (NATURE, "tree_"),
+    "highlands": (NATURE, "tree_"),
+    "dryland_trees": (NATURE, "tree_"),
+    "equatorial_trees": (NATURE, "tree_"),
+    "southeast_asia_trees": (NATURE, "tree_"),
+    "tropical_trees": (NATURE, "tree_"),
+    "world_trees": (NATURE, "tree_"),
+    "deadwood": (NATURE, "deadtree_"),
+    "deadwood_ii": (NATURE, "deadtree_"),
+    "northern_understory": (NATURE, "shrub_"),
+    "temperate_understory": (NATURE, "shrub_"),
+    "desert_obstacles": (NATURE, ""),
+    "desert_obstacles_ii": (NATURE, ""),
+    "stone_obstacles": (NATURE, ""),
+    "stone_obstacles_ii": (NATURE, ""),
+    "stone_obstacles_iii": (NATURE, ""),
+    "stone_obstacles_iv": (NATURE, ""),
+    "wetland_obstacles": (NATURE, ""),
+    "wetland_obstacles_ii": (NATURE, ""),
+    "woodland_obstacles": (NATURE, ""),
+    "woodland_obstacles_ii": (NATURE, ""),
+    "creature_remains": (NATURE, ""),
+    "giant_skeletons": (NATURE, ""),
+    "medieval_hamlet": (NATURE, ""),
+    "walkable_clutter": (CLUTTER, ""),
+    "walkable_clutter_02": (CLUTTER, ""),
+    "swamp": (CLUTTER, ""),
+    "shallow_water": (CLUTTER, ""),
+    "woodland_clutter": (CLUTTER, ""),
+    "woodland_clutter_ii": (CLUTTER, ""),
+}
+
+# Names two packs share, told apart: (pack folder, source name) -> name.
+RENAMED = {
+    ("woodland_clutter_ii", "clutter_wood_sorrel"): "clutter_sorrel_litter",
+}
+
+GLB_MAGIC = b"glTF"
+JSON_CHUNK = 0x4E4F534A
+BIN_CHUNK = 0x004E4942
+
+ALBEDO_IMPORT = """[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map={normal}
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0
+"""
+
+
+def read_glb(data: bytes) -> tuple[dict, bytes]:
+    magic, version, _ = struct.unpack_from("<4sII", data, 0)
+    if magic != GLB_MAGIC or version != 2:
+        raise ValueError("not a glTF 2 binary")
+    offset, document, binary = 12, None, b""
+    while offset < len(data):
+        length, kind = struct.unpack_from("<II", data, offset)
+        chunk = data[offset + 8 : offset + 8 + length]
+        offset += 8 + length
+        if kind == JSON_CHUNK:
+            document = json.loads(chunk)
+        elif kind == BIN_CHUNK:
+            binary = chunk
+    if document is None:
+        raise ValueError("no JSON chunk")
+    return document, binary
+
+
+def write_glb(document: dict, binary: bytes) -> bytes:
+    text = json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    text += b" " * (-len(text) % 4)
+    body = binary + b"\0" * (-len(binary) % 4)
+    chunks = struct.pack("<II", len(text), JSON_CHUNK) + text
+    if body:
+        chunks += struct.pack("<II", len(body), BIN_CHUNK) + body
+    return struct.pack("<4sII", GLB_MAGIC, 2, 12 + len(chunks)) + chunks
+
+
+def target_name(pack: str, source: str) -> str:
+    folder, prefix = PACKS[pack]
+    if (pack, source) in RENAMED:
+        return RENAMED[(pack, source)]
+    name = source
+    for dropped in ("dead2_", "dead_"):
+        if prefix == "deadtree_" and name.startswith(dropped):
+            name = name[len(dropped) :]
+    if folder == CLUTTER:
+        for dropped in ("clutter_swamp_", "clutter_shallow-water_"):
+            if name.startswith(dropped):
+                name = "clutter_" + name[len(dropped) :]
+    return prefix + name
+
+
+def without_hull(document: dict) -> dict:
+    """The document without the collision hull's node (and its mesh, if no other node draws it)."""
+    nodes = document.get("nodes", [])
+    hulls = {i for i, node in enumerate(nodes) if node.get("name") == HULL}
+    if not hulls:
+        return document
+    keep = [i for i in range(len(nodes)) if i not in hulls]
+    renumber = {old: new for new, old in enumerate(keep)}
+    hull_meshes = {nodes[i]["mesh"] for i in hulls if "mesh" in nodes[i]}
+    kept_meshes = {nodes[i]["mesh"] for i in keep if "mesh" in nodes[i]}
+    document["nodes"] = [nodes[i] for i in keep]
+    for node in document["nodes"]:
+        if "children" in node:
+            node["children"] = [renumber[c] for c in node["children"] if c in renumber]
+            if not node["children"]:
+                del node["children"]
+    for scene in document.get("scenes", []):
+        scene["nodes"] = [renumber[n] for n in scene.get("nodes", []) if n in renumber]
+    dropped = sorted(hull_meshes - kept_meshes)
+    if dropped:
+        mesh_renumber = {}
+        meshes = []
+        for index, mesh in enumerate(document["meshes"]):
+            if index not in dropped:
+                mesh_renumber[index] = len(meshes)
+                meshes.append(mesh)
+        document["meshes"] = meshes
+        for node in document["nodes"]:
+            if "mesh" in node:
+                node["mesh"] = mesh_renumber[node["mesh"]]
+    return document
+
+
+def picture_uses(document: dict) -> dict[int, tuple[str, str]]:
+    """For each image: the material's last word (bark, leaves, rock…) and the picture's use (albedo, normal, orm, emissive, occlusion)."""
+    textures = document.get("textures", [])
+    uses: dict[int, tuple[str, str]] = {}
+
+    def mark(reference: dict | None, material: dict, use: str) -> None:
+        if reference is None:
+            return
+        source = textures[reference["index"]].get("source")
+        if source is not None and source not in uses:
+            name = material.get("name", "")
+            part = name.rsplit("_", 1)[-1].lower() if "_" in name else name.lower()
+            uses[source] = (part or "mat", use)
+
+    for material in document.get("materials", []):
+        pbr = material.get("pbrMetallicRoughness", {})
+        mark(pbr.get("baseColorTexture"), material, "albedo")
+        mark(material.get("normalTexture"), material, "normal")
+        mark(pbr.get("metallicRoughnessTexture"), material, "orm")
+        mark(material.get("occlusionTexture"), material, "occlusion")
+        mark(material.get("emissiveTexture"), material, "emissive")
+    return uses
+
+
+class Run:
+    def __init__(self, check: bool) -> None:
+        self.check = check
+        self.changes: list[str] = []
+        self.by_hash: dict[str, Path] = {}  # a picture's bytes -> the file written for them
+        self.models: set[Path] = set()
+
+    def put(self, path: Path, data: bytes) -> None:
+        if path.exists() and path.read_bytes() == data:
+            return
+        self.changes.append(f"write  {path.relative_to(ROOT)}")
+        if not self.check:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
+    def put_text(self, path: Path, text: str) -> None:
+        if path.exists():
+            return  # Godot completes an import file (its id and paths); it is not written again
+        self.changes.append(f"write  {path.relative_to(ROOT)}")
+        if not self.check:
+            path.write_text(text, encoding="utf-8", newline="\n")
+
+    def model(self, pack: str, source: Path) -> None:
+        folder, _ = PACKS[pack]
+        name = target_name(pack, source.stem)
+        target = folder / f"{name}.glb"
+        if target in self.models:
+            raise ValueError(f"two models named {target.name}: add one to RENAMED")
+        self.models.add(target)
+
+        document, binary = read_glb(source.read_bytes())
+        document = without_hull(document)
+        uses = picture_uses(document)
+        images = document.get("images", [])
+        views_out: dict[int, None] = {}
+        for index, image in enumerate(images):
+            if "bufferView" not in image:
+                raise ValueError(f"{source.name}: picture {index} is not inside the file")
+            view = document["bufferViews"][image["bufferView"]]
+            start = view.get("byteOffset", 0)
+            data = binary[start : start + view["byteLength"]]
+            if image.get("mimeType") != "image/png":
+                raise ValueError(f"{source.name}: picture {index} is {image.get('mimeType')}, not PNG")
+            part, use = uses.get(index, ("mat", "albedo"))
+            digest = hashlib.sha1(data).hexdigest()
+            picture = self.by_hash.get(digest)
+            if picture is None:
+                picture = folder / "textures" / f"{name}_{part}_{use}.png"
+                self.by_hash[digest] = picture
+                self.put(picture, data)
+                self.put_text(picture.with_name(picture.name + ".import"), ALBEDO_IMPORT.format(normal=1 if use == "normal" else 0))
+            views_out[image["bufferView"]] = None
+            image.pop("bufferView")
+            image.pop("mimeType", None)
+            image["uri"] = f"textures/{picture.name}"
+            image.setdefault("name", picture.stem)
+
+        # The binary without the pictures' views; the other views moved down to close the gaps.
+        out = bytearray()
+        renumber: dict[int, int] = {}
+        views = []
+        for number, view in enumerate(document.get("bufferViews", [])):
+            if number in views_out:
+                continue
+            start = view.get("byteOffset", 0)
+            chunk = binary[start : start + view["byteLength"]]
+            out += b"\0" * (-len(out) % 4)
+            view["byteOffset"] = len(out)
+            out += chunk
+            renumber[number] = len(views)
+            views.append(view)
+        document["bufferViews"] = views
+        for accessor in document.get("accessors", []):
+            if "bufferView" in accessor:
+                accessor["bufferView"] = renumber[accessor["bufferView"]]
+        if document.get("buffers"):
+            document["buffers"][0]["byteLength"] = len(out)
+        self.put(target, write_glb(document, bytes(out)))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("packs", type=Path, help="the folder the packs were unzipped into")
+    parser.add_argument("--check", action="store_true", help="write nothing; exit 1 when something would change")
+    arguments = parser.parse_args()
+    run = Run(arguments.check)
+    found = 0
+    for source in sorted(arguments.packs.rglob("*.glb")):
+        pack = source.parent.name
+        if pack not in PACKS:
+            print(f"skip   {source} (not a known pack folder)", file=sys.stderr)
+            continue
+        run.model(pack, source)
+        found += 1
+    for line in run.changes:
+        print(line)
+    print(f"{found} models, {len(run.by_hash)} pictures, {len(run.changes)} changes")
+    return 1 if arguments.check and run.changes else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

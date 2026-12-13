@@ -49,6 +49,29 @@ internal static class Foliage
                 ? Math.Max(plain.AlphaScissorThreshold, 0.3f) : 0f);
             material.SetShaderParameter("uv_scale", plain.Uv1Scale);
             material.SetShaderParameter("uv_offset", plain.Uv1Offset);
+            if (plain.NormalEnabled && plain.NormalTexture is { } normal)
+            {
+                material.SetShaderParameter("use_normal_map", true);
+                material.SetShaderParameter("normal_texture", normal);
+                material.SetShaderParameter("normal_scale", plain.NormalScale);
+            }
+
+            if (plain.RoughnessTexture is { } rough)
+            {
+                material.SetShaderParameter("use_roughness_texture", true);
+                material.SetShaderParameter("roughness_texture", rough);
+                material.SetShaderParameter("roughness_channel", plain.RoughnessTextureChannel switch
+                {
+                    BaseMaterial3D.TextureChannel.Red => new Vector4(1, 0, 0, 0),
+                    BaseMaterial3D.TextureChannel.Blue => new Vector4(0, 0, 1, 0),
+                    BaseMaterial3D.TextureChannel.Alpha => new Vector4(0, 0, 0, 1),
+                    BaseMaterial3D.TextureChannel.Grayscale => new Vector4(0.333f, 0.333f, 0.334f, 0),
+                    _ => new Vector4(0, 1, 0, 0),
+                });
+            }
+
+            // A cut-out leaf lets a little light through (ADR-554).
+            material.SetShaderParameter("backlight", plain.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? 0.25f : 0f);
             material.SetShaderParameter("sway_base", baseY);
             material.SetShaderParameter("sway_height", Math.Max(height, 0.01f));
             material.SetShaderParameter("sway", sway);

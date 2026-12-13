@@ -72,6 +72,7 @@
 | [540](#adr-540-the-editors-and-the-setup-screens-waits-random-maps-made-on-a-task-the-validator-only-in-the-problems-panel-adr-532-adr-533-2026-12-12) | The editor's and the setup screens' waits: random maps made on a task, the validator only in the Problems panel (ADR-532, ADR-533, 2026-12-12) | implemented |
 | [550](#adr-550-fairness-rules-in-the-template-each-measure-enforced-advisory-or-off-eight-kingdoms-treasure-advisory-owner-map-39-adr-071-adr-117-adr-537-2026-12-12) | Fairness rules in the template: each measure enforced, advisory or off; Eight kingdoms' treasure advisory (owner, MAP-39, ADR-071, ADR-117, ADR-537, 2026-12-12) | implemented |
 | [551](#adr-551-small-fairness-gaps-are-repaired-before-an-attempt-is-thrown-away-owner-map-39-adr-117-adr-537-adr-550-2026-12-12) | Small fairness gaps are repaired before an attempt is thrown away (owner, MAP-39, ADR-117, ADR-537, ADR-550, 2026-12-12) | implemented |
+| [555](#adr-555-like-grows-by-like-in-the-obstacle-fill-landmark-kinds-a-few-a-fill-generator-version-28-owner-adr-157-adr-416-adr-425-adr-554-2026-12-13) | Like grows by like in the obstacle fill; landmark kinds a few a fill; generator version 28 (owner, ADR-157, ADR-416, ADR-425, ADR-554, 2026-12-13) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1810,3 +1811,29 @@ Amends ADR-424: the seed is no longer tried alone first.
   gap repairable; a mine swap that keeps every zone's mines and gives the same map from the same seed; the least-guarded way's guards adding up to its
   power; a guard-way repair within a quarter a round and its tier's counts, the same from the same seed); `GeneratorHotPathTests` moved to
   the duel at 96 (at 72 no seed of 1–30 now needs a second attempt); `GeneratorPinTests` and the two work-count pins redone.
+
+### ADR-555: Like grows by like in the obstacle fill; landmark kinds a few a fill; generator version 28 (owner, ADR-157, ADR-416, ADR-425, ADR-554, 2026-12-13)
+**Status**: implemented (2026-12-13). Generator version 27 → 28: the same template, size and seed give another map.
+
+- **Owner**: "explore options how to improve visual fidelity and realism of output of map generator - better combining of various
+  environment object like trees, stones and smaller doodads together".
+- **Options weighed**: (1) a kind drawn more beside its own kind and group (taken); (2) a stand's species (taken in the look, ADR-554: it
+  needs no rule change); (3) accents at a wood's edge and a tree's foot (taken in the look); (4) a "biome" pass painting clusters before
+  the fill (not taken: the fill's shares and the fairness measures, ADR-550, would need redoing); (5) a noise field deciding kinds (not
+  taken: less control than the weights, and the neighbourhood already groups like with like).
+- **Like by like** (`SceneryNeighbourhood`): a kind's weight is times 4 when a piece of the same kind lies within 2 tiles, times 2 when
+  one of its group does (woods, stone, the dead, the wet, the desert; `SceneryPlacer.GroupOf`). In the zone fill, the cover of a mirrored
+  image's left cells and the editor's scatter alike. Only the choice of kind changes; the shares filled do not.
+- **New kinds' weights** (`SceneryPlacer.Weight`): outcrops 6 on broken ground, 3 elsewhere; cacti 9 on sand and wasteland; marsh 9 in
+  swamps; thickets 6 on forest floor; deadwood 3 on blighted ground; relics 1; skeletons 2 on sand, beach, wasteland and cursed lands, 1
+  elsewhere; the hamlet 1 (each 3 where it is not its ground's).
+- **Landmarks** (`SceneryPlacer.MostOf`): a fill lays at most one giant skeleton and three hamlet buildings. The fill takes a kind's
+  largest fitting piece, so without a cap the whale filled wastelands (an all-wasteland duel at 96: 384 cells of skeletons, 54 with it).
+- **Mirrored zones**: an image's share of scenery stays within 5 points of its first zone's. The test held 2 for its two seeds; over
+  seeds 2–9 of both templates the gap was up to 3.8 before this change and 4.0 after (a start zone's image has its town's terrain and so
+  its own share). `ObstacleFillerTests.MirroredZones_AreFilledAlike` holds 5, a point over the worst seen.
+- **Pinned**: `GeneratorPinTests` and the two work counts redone (other maps: the duel at 72, seed 1 plays 403 commands and 10 battles,
+  was 379 and 8; ffa-4 at 96 359 and 3, was 374 and 10).
+- **Tests**: `SceneryNeighbourhoodTests` (the affinities, the caps, a wasteland's skeletons), `SceneryTests` and `ScatterEditorTests` with
+  the new kinds.
+- **Docs**: [random-maps.md](../../docs/design/random-maps.md) (obstacle fill).

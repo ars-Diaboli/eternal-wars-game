@@ -16,7 +16,7 @@ public static class SceneryPlacer
 
     /// <summary>
     /// Covers exactly <paramref name="tiles"/> with scenery made for their ground: tile by tile in reading order, a piece drawn by
-    /// <see cref="Pick(List{MapObjectDefinition}, TerrainType, GameRandom)"/> among those whose every cell is one of the tiles left and suits
+    /// <see cref="Pick(List{MapObjectDefinition}, TerrainType, GameRandom, Func{string, int})"/> among those whose every cell is one of the tiles left and suits
     /// that cell's terrain, else <see cref="Fallback"/>. The caller checked that the tiles are free.
     /// </summary>
     internal static void Cover(GeneratedMap map, IReadOnlyCollection<MapPosition> tiles, SceneryPieces scenery, GameRandom random)
@@ -25,6 +25,8 @@ public static class SceneryPlacer
         var fitting = new List<SceneryPieces.Piece>();
         Func<MapPosition, bool> open = left.Contains;
         Func<MapPosition, TerrainType> terrainAt = map.Map.GetTerrain;
+        var near = new SceneryNeighbourhood(); // like grows by like (ADR-555)
+        Func<string, int> affinity = near.Affinity;
         foreach (var tile in tiles.OrderBy(t => t.Level).ThenBy(t => t.Y).ThenBy(t => t.X))
         {
             if (!left.Contains(tile))
@@ -36,16 +38,19 @@ public static class SceneryPlacer
             fitting.Clear();
             foreach (var piece in scenery.On(terrain))
             {
-                if (piece.Fits(tile, open, terrainAt))
+                if (near.Allows(piece.Kind) && piece.Fits(tile, open, terrainAt))
                 {
                     fitting.Add(piece);
                 }
             }
 
-            var chosen = fitting.Count == 0 ? scenery.Of(map.Definition(Fallback)) : Pick(fitting, terrain, random);
+            near.Look(tile);
+            var chosen = fitting.Count == 0 ? scenery.Of(map.Definition(Fallback)) : Pick(fitting, terrain, random, affinity);
             var topLeft = chosen.TopLeft(tile);
             map.Add(MapObject.Create(map.NextId(), chosen.Definition, topLeft));
-            left.ExceptWith(Cells(chosen.Definition, topLeft));
+            var cells = Cells(chosen.Definition, topLeft).ToList();
+            near.Add(chosen.Kind, cells);
+            left.ExceptWith(cells);
         }
     }
 
@@ -65,6 +70,17 @@ public static class SceneryPlacer
         "mushrooms" => terrain is TerrainType.Subterranean or TerrainType.Swamp ? 6 : 2,
         "bush" or "mound" => 3,
         "wall" or "ruins" => 1,
+        // The nature obstacles (ADR-554, ADR-555): each its own row; the ground's own kind more.
+        "outcrop" => terrain is TerrainType.Rough or TerrainType.Highlands or TerrainType.RockyGround or TerrainType.Lava or TerrainType.Subterranean
+            or TerrainType.Snow or TerrainType.Ice or TerrainType.StoneCircles or TerrainType.CoalMine ? 6 : 3,
+        "cactus" => terrain is TerrainType.Sand or TerrainType.Wasteland ? 9 : 3,
+        "marsh" => terrain is TerrainType.Swamp ? 9 : 3,
+        "thicket" => terrain is TerrainType.ForestFloor ? 6 : 3,
+        "deadwood" => terrain is TerrainType.Wasteland or TerrainType.CursedLands or TerrainType.Swamp ? 3 : 2,
+        "relic" => 1,
+        // Giant skeletons on barren ground, and now and then a lone farmstead, mostly abandoned (ADR-555).
+        "skeleton" => terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland or TerrainType.CursedLands ? 2 : 1,
+        "hamlet" => 1,
         // The large kinds (ADR-416): the filler draws them first, among the pieces of six cells or more.
         "mountain" => terrain is TerrainType.Rough or TerrainType.Highlands or TerrainType.RockyGround or TerrainType.Lava or TerrainType.Subterranean ? 10 : 6,
         "forest" => terrain is TerrainType.ForestFloor ? 16 : 8,
@@ -73,17 +89,50 @@ public static class SceneryPlacer
         _ => 2,
     };
 
-    /// <summary>A kind drawn by <see cref="Weight"/> among those with a piece that fits, then that kind's largest fitting piece.</summary>
-    internal static MapObjectDefinition Pick(List<MapObjectDefinition> fitting, TerrainType terrain, GameRandom random) =>
-        Pick(fitting, KindOf, d => d.Footprint.OccupiedCells.Count, terrain, random);
-
-    /// <inheritdoc cref="Pick(List{MapObjectDefinition}, TerrainType, GameRandom)"/>
-    internal static SceneryPieces.Piece Pick(List<SceneryPieces.Piece> fitting, TerrainType terrain, GameRandom random) =>
-        Pick(fitting, p => p.Kind, p => p.Count, terrain, random);
-
-    private static T Pick<T>(List<T> fitting, Func<T, string> kindOf, Func<T, int> size, TerrainType terrain, GameRandom random)
+    /// <summary>
+    /// The most pieces of a kind one fill lays (a zone's, a cover's, an editor scatter's; ADR-555): a giant skeleton is a landmark, one a fill;
+    /// a hamlet a few buildings together; any other kind as many as fit.
+    /// </summary>
+    public static int MostOf(string kind) => kind switch
     {
-        // The kinds in name order, each drawn by its weight; then the kind's largest pieces, in the order they fit.
+        "skeleton" => 1,
+        "hamlet" => 3,
+        _ => int.MaxValue,
+    };
+
+    /// <summary>How much more often a kind is drawn beside a piece of its own kind (ADR-555): woods grow as woods, rocks lie in fields.</summary>
+    public const int SameKindAffinity = 4;
+
+    /// <summary>How much more often a kind is drawn beside a piece of its group (<see cref="GroupOf"/>): shrubs and logs by trees, outcrops by rocks.</summary>
+    public const int GroupAffinity = 2;
+
+    /// <summary>
+    /// The group a kind grows with (ADR-555): the woods (trees, forests, bushes, thickets, mushrooms, flowers), stone (rocks, outcrops,
+    /// mountains, pillars, fissures, mounds, craters, ridges), the dead (dead trees, deadwood, bones, skeletons), the wet (marsh plants, ponds, lakes, mires)
+    /// and the desert (cacti, dunes); any other kind is a group of its own.
+    /// </summary>
+    public static string GroupOf(string kind) => kind switch
+    {
+        "tree" or "forest" or "bush" or "thicket" or "mushrooms" or "flowers" => "woods",
+        "rock" or "outcrop" or "mountain" or "pillars" or "fissure" or "mound" or "volcano" or "crater" or "ice-ridge" => "stone",
+        "dead-tree" or "deadwood" or "bones" or "skeleton" => "dead",
+        "marsh" or "pond" or "lake" or "mire" => "wet",
+        "cactus" or "dune" => "desert",
+        _ => kind,
+    };
+
+    /// <summary>A kind drawn by <see cref="Weight"/> among those with a piece that fits, then that kind's largest fitting piece.</summary>
+    internal static MapObjectDefinition Pick(List<MapObjectDefinition> fitting, TerrainType terrain, GameRandom random, Func<string, int>? affinity = null) =>
+        Pick(fitting, KindOf, d => d.Footprint.OccupiedCells.Count, terrain, random, affinity);
+
+    /// <inheritdoc cref="Pick(List{MapObjectDefinition}, TerrainType, GameRandom, Func{string, int})"/>
+    internal static SceneryPieces.Piece Pick(List<SceneryPieces.Piece> fitting, TerrainType terrain, GameRandom random, Func<string, int>? affinity = null) =>
+        Pick(fitting, p => p.Kind, p => p.Count, terrain, random, affinity);
+
+    private static T Pick<T>(List<T> fitting, Func<T, string> kindOf, Func<T, int> size, TerrainType terrain, GameRandom random, Func<string, int>? affinity)
+    {
+        // The kinds in name order, each drawn by its weight (times its affinity to what lies near, ADR-555); then the kind's largest pieces, in
+        // the order they fit.
         var kinds = new List<string>();
         foreach (var candidate in fitting)
         {
@@ -94,8 +143,9 @@ public static class SceneryPlacer
         }
 
         kinds.Sort(StringComparer.Ordinal);
-        var roll = random.Next(kinds.Sum(k => Weight(k, terrain)));
-        var kind = kinds.First(k => (roll -= Weight(k, terrain)) < 0);
+        int WeightOf(string k) => Weight(k, terrain) * (affinity?.Invoke(k) ?? 1);
+        var roll = random.Next(kinds.Sum(WeightOf));
+        var kind = kinds.First(k => (roll -= WeightOf(k)) < 0);
         var largest = fitting.Where(c => kindOf(c) == kind).Max(size);
         var choices = fitting.Where(c => kindOf(c) == kind && size(c) == largest).ToList();
         return choices[random.Next(choices.Count)];
@@ -110,6 +160,55 @@ public static class SceneryPlacer
 
     internal static IEnumerable<MapPosition> Cells(MapObjectDefinition definition, MapPosition topLeft) =>
         definition.Footprint.OccupiedCells.Select(c => topLeft.Offset(c.Dx, c.Dy));
+}
+
+/// <summary>
+/// The kinds of the scenery placed so far, by tile (ADR-555): how much more a kind is drawn on a tile when its kind
+/// (<see cref="SceneryPlacer.SameKindAffinity"/>) or its group (<see cref="SceneryPlacer.GroupAffinity"/>) lies within <see cref="Reach"/> tiles.
+/// </summary>
+internal sealed class SceneryNeighbourhood
+{
+    /// <summary>How far a placed piece draws its kind, in tiles either way.</summary>
+    public const int Reach = 2;
+
+    private readonly Dictionary<MapPosition, string> _kinds = [];
+    private readonly Dictionary<string, int> _counts = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _near = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _nearGroups = new(StringComparer.Ordinal);
+
+    /// <summary>A piece of <paramref name="kind"/> now lies on <paramref name="cells"/>.</summary>
+    public void Add(string kind, IEnumerable<MapPosition> cells)
+    {
+        _counts[kind] = _counts.GetValueOrDefault(kind) + 1;
+        foreach (var cell in cells)
+        {
+            _kinds[cell] = kind;
+        }
+    }
+
+    /// <summary>Whether another piece of <paramref name="kind"/> may be laid: fewer than its <see cref="SceneryPlacer.MostOf"/> lie already.</summary>
+    public bool Allows(string kind) => _counts.GetValueOrDefault(kind) < SceneryPlacer.MostOf(kind);
+
+    /// <summary>Gathers what lies near <paramref name="tile"/>: <see cref="Affinity"/> then answers for it.</summary>
+    public void Look(MapPosition tile)
+    {
+        _near.Clear();
+        _nearGroups.Clear();
+        for (var dy = -Reach; dy <= Reach; dy++)
+        {
+            for (var dx = -Reach; dx <= Reach; dx++)
+            {
+                if (_kinds.TryGetValue(tile.Offset(dx, dy), out var kind) && _near.Add(kind))
+                {
+                    _nearGroups.Add(SceneryPlacer.GroupOf(kind));
+                }
+            }
+        }
+    }
+
+    /// <summary>How much more <paramref name="kind"/> is drawn on the tile last looked at.</summary>
+    public int Affinity(string kind) =>
+        _near.Contains(kind) ? SceneryPlacer.SameKindAffinity : _nearGroups.Contains(SceneryPlacer.GroupOf(kind)) ? SceneryPlacer.GroupAffinity : 1;
 }
 
 /// <summary>

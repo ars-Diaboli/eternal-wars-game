@@ -1,6 +1,6 @@
 # Environment prompts (for a 3D- or material-generating model)
 
-Prompts for the **static environment**: the adventure map's scenery (rocks, trees, ponds, ruins, ... from `scenery.csv`), the
+Prompts for the **static environment**: the adventure map's scenery (rocks, ponds, ruins, ... from `scenery.csv`; trees, shrubs, plants and the nature obstacles are the owner's nature packs, ADR-554), the
 battlefield's obstacles, the clutter scattered over walkable ground, small props, and the shared materials they are textured with. For
 a text-to-3D or image-to-3D model (or a concept-art pass first), and a text-to-material model for the materials. The designs are
 original.
@@ -12,12 +12,11 @@ This file holds what every environment prompt shares; the prompt blocks are in o
 | File | Holds | Negative |
 |---|---|---|
 | [rocks.md](environment/rocks.md) | `scenery.rock.*`: boulder clusters, small to huge; the cliffs' foot and rim rocks | `ENV-NEG` |
-| [plants.md](environment/plants.md) | `scenery.tree.*`, `dead-tree.*`, `bush.*`, `mushrooms.*`, `flowers.*` | `ENV-NEG` |
 | [water-and-ground.md](environment/water-and-ground.md) | `scenery.pond.*`, `fissure.*`, `mound.*` | `ENV-NEG` |
 | [ruins-and-bones.md](environment/ruins-and-bones.md) | `scenery.ruins.*`, `bones.*`, `wall.*` | `ENV-NEG` |
-| [large-scenery.md](environment/large-scenery.md) | the nine large kinds (mountains, forests, lakes, craters, volcanoes, ice ridges, dunes, cave pillars, mires), for the owner's review | `ENV-NEG` |
+| [large-scenery.md](environment/large-scenery.md) | the large kinds (mountains, lakes, craters, volcanoes, ice ridges, dunes, cave pillars, mires), for the owner's review | `ENV-NEG` |
 | [battle-obstacles.md](environment/battle-obstacles.md) | the battlefield's small and big obstacles, cliffs and craters | `ENV-NEG` |
-| [ground-clutter.md](environment/ground-clutter.md) | the walkable ground's clutter: the five shared pieces and each terrain's own | `CLUTTER-NEG` (in the file) |
+| [ground-clutter.md](environment/ground-clutter.md) | the walkable ground's stony clutter: pebbles, bones and each terrain's own | `CLUTTER-NEG` (in the file) |
 | [scatter-props.md](environment/scatter-props.md) | props for free tiles and the battlefield's edge (logs, carts, barrels, ...) | `ENV-NEG` |
 | [materials.md](environment/materials.md) | the shared tileable materials | `MAT-NEG` |
 
@@ -82,7 +81,7 @@ For the scenery, the obstacles and the props; the ground clutter's are in [its f
   shape at 30 px a tile.
 - **Model**: glTF binary, PBR metal-roughness, **500–3000 triangles** for 1 tile, up to 8000 for 9 tiles *(proposal)*; one 1024 px
   texture set (albedo, normal, ORM), or the shared materials. No animation (the game sways trees and ripples water itself).
-- **Names**: `scenery_<kind>_<size>_<family>.glb` (`scenery_rock_small_green.glb`, `scenery_tree_grove_cold.glb`), with `<kind>` and
+- **Names**: `scenery_<kind>_<size>_<family>.glb` (`scenery_rock_small_green.glb`), with `<kind>` and
   `<size>` from the scenery id (`scenery.rock.small` → `rock_small`); `obstacle_<kind>_<family>.glb`; `scatter_<id>.glb`;
   `cliff_<piece>.glb`; `clutter_<id>.glb` and `clutter_<terrain>_<piece>.glb`; `mat_<id>.png` and its maps (`mat_<id>_normal.png`,
   `..._roughness.png`, `..._ao.png`, `..._height.png`).

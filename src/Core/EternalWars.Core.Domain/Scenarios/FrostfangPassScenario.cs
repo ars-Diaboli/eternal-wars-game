@@ -91,6 +91,15 @@ public static class FrostfangPassScenario
             sketch.Place(BuiltInMapObjects.ArtifactId(ArtifactTier.Minor), 13, 3);
             sketch.Monster("neutral.troll", 7, 2, 11);
             sketch.Place(BuiltInMapObjects.ArtifactId(ArtifactTier.Major), 1, 12);
+
+            // Scenery (ADR-554): firs and boulders on the snow; dead trees, a giant's jaws and bones on the waste.
+            var snow = hero == 1;
+            sketch.Place(snow ? "scenery.tree.grove" : "scenery.dead-tree.stand", 8, 0);
+            sketch.Place(snow ? "scenery.tree.pine-3" : "scenery.dead-tree.twisted", 15, 0);
+            sketch.Place("scenery.rock.small", 0, 5);
+            sketch.Place(snow ? "scenery.rock.medium" : "scenery.skeleton.tyrannosaur", 20, 7);
+            sketch.Place("scenery.dead-tree.small", 21, 10);
+            sketch.Place(snow ? "scenery.tree.small" : "scenery.bones.small", 8, 12);
         }
     }
 }

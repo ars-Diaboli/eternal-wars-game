@@ -378,8 +378,19 @@ public partial class MapObjectsView : Node3D
         // The model (PlaceholderModel): every piece is one of a batch; a piece on a tile of the footprint stands on that tile's ground, the rest
         // over the ground of the top-left tile.
         var origin = MapSpace.ToGround(map, known.Position);
-        var model = known.Definition.Kind == MapObjectKind.Scenery
-            ? _scenery.Find(known.Definition, SceneryFamilies.Of(map, known.Position, known.Footprint))
+
+        // Trees, woods, bushes and the nature obstacles: the catalog's models, each placed, turned and sized on its own (ADR-554).
+        var dressed = _scenery.Dress(map, known);
+        foreach (var (art, place) in dressed ?? [])
+        {
+            foreach (var (mesh, part) in art.Parts)
+            {
+                cells.Add(Batch(mesh, () => mesh, place.Origin).Add(place * part, Colors.White));
+            }
+        }
+
+        var model = dressed is not null ? null
+            : known.Definition.Kind == MapObjectKind.Scenery ? _scenery.Find(known.Definition, SceneryFamilies.Of(map, known.Position, known.Footprint))
             : _scenery.FindObject(known.Definition); // a pile's model and the like (ADR-437)
         if (model is not null)
         {
@@ -419,7 +430,7 @@ public partial class MapObjectsView : Node3D
             }
         }
 
-        foreach (var part in model is not null || creature is not null ? [] : Looks(known))
+        foreach (var part in model is not null || creature is not null || dressed is not null ? [] : Looks(known))
         {
             var ground = part.Cell is var (dx, dy)
                 ? MapSpace.ToGround(map, known.Position.Offset(dx, dy)) - (new Vector3(dx, 0, dy) * MapSpace.TileSize)

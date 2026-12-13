@@ -1,0 +1,587 @@
+{
+  "formatVersion": 48,
+  "name": "Nature models",
+  "description": "Smoke map: the nature catalog's trees, shrubs, obstacles, remains, hamlet and ground clutter on twelve grounds (ADR-554).",
+  "width": 32,
+  "height": 27,
+  "terrain": [
+    [
+      "ggggggggffffffffwwwwwwwwnnnnnnnn",
+      "ggggggggffffffffwwwwwwwwnnnnnnnn",
+      "ggggggggffffffffwwwwwwwwnnnnnnnn",
+      "ggggggggffffffffwwwwwwwwnnnnnnnn",
+      "ggggggggffffffffwwwwwwwwnnnnnnnn",
+      "ggggggggffffffffwwwwwwwwnnnnnnnn",
+      "ggggggggffffffffwwwwwwwwnnnnnnnn",
+      "ggggggggffffffffwwwwwwwwnnnnnnnn",
+      "ggggggggffffffffwwwwwwwwnnnnnnnn",
+      "ggggggggffffffffwwwwwwwwnnnnnnnn",
+      "sssssssshhhhhhhhxxxxxxxxdddddddd",
+      "sssssssshhhhhhhhxxxxxxxxdddddddd",
+      "sssssssshhhhhhhhxxxxxxxxdddddddd",
+      "sssssssshhhhhhhhxxxxxxxxdddddddd",
+      "sssssssshhhhhhhhxxxxxxxxdddddddd",
+      "sssssssshhhhhhhhxxxxxxxxdddddddd",
+      "sssssssshhhhhhhhxxxxxxxxdddddddd",
+      "sssssssshhhhhhhhxxxxxxxxdddddddd",
+      "sssssssshhhhhhhhxxxxxxxxdddddddd",
+      "sssssssshhhhhhhhxxxxxxxxdddddddd",
+      "bbbbbbbbttttttttccccccccgggggggg",
+      "bbbbbbbbttttttttccccccccgggggggg",
+      "bbbbbbbbttttttttccccccccgggggggg",
+      "bbbbbbbbttttttttccccccccgggggggg",
+      "bbbbbbbbttttttttccccccccgggggggg",
+      "bbbbbbbbttttttttccccccccgggggggg",
+      "bbbbbbbbttttttttccccccccgggggggg"
+    ]
+  ],
+  "heights": [
+    [
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue hero",
+      "owner": 0,
+      "x": 12,
+      "y": 9,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Red hero",
+      "owner": 1,
+      "x": 28,
+      "y": 19,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 1,
+      "definition": "scenery.forest.medium",
+      "x": 1,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 2,
+      "definition": "scenery.tree.grove",
+      "x": 5,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 3,
+      "definition": "scenery.tree.pair",
+      "x": 1,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 4,
+      "definition": "scenery.tree.small",
+      "x": 4,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 5,
+      "definition": "scenery.tree.pine-1",
+      "x": 6,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.bush.row",
+      "x": 4,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.forest.large",
+      "x": 9,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 8,
+      "definition": "scenery.tree.pair",
+      "x": 13,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.tree.wood",
+      "x": 9,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.mushrooms.ring",
+      "x": 12,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.tree.pine-2",
+      "x": 14,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.bush.small",
+      "x": 12,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.forest.medium",
+      "x": 17,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.dead-tree.stand",
+      "x": 21,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.tree.pair",
+      "x": 17,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 20,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.marsh.lily-shoal",
+      "x": 22,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.marsh.reed-shingle",
+      "x": 20,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 19,
+      "definition": "scenery.forest.medium",
+      "x": 25,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 20,
+      "definition": "scenery.tree.grove",
+      "x": 29,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 21,
+      "definition": "scenery.dead-tree.pair",
+      "x": 25,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 22,
+      "definition": "scenery.outcrop.snow-tor",
+      "x": 28,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 23,
+      "definition": "scenery.tree.pine-3",
+      "x": 30,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 24,
+      "definition": "scenery.outcrop.balanced-cairn",
+      "x": 28,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 25,
+      "definition": "scenery.cactus.saguaro-fork",
+      "x": 1,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 26,
+      "definition": "scenery.cactus.date-palm",
+      "x": 5,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 27,
+      "definition": "scenery.cactus.prickly-pear",
+      "x": 1,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 28,
+      "definition": "scenery.outcrop.ochre-hoodoos",
+      "x": 4,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 29,
+      "definition": "scenery.relic.dry-well",
+      "x": 6,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 30,
+      "definition": "scenery.bones.large",
+      "x": 4,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 31,
+      "definition": "scenery.tree.wood",
+      "x": 9,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 32,
+      "definition": "scenery.tree.grove",
+      "x": 13,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 33,
+      "definition": "scenery.flowers.bed",
+      "x": 9,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 34,
+      "definition": "scenery.outcrop.tilted-slate",
+      "x": 12,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 35,
+      "definition": "scenery.tree.pine-4",
+      "x": 14,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 36,
+      "definition": "scenery.relic.ivy-dolmen",
+      "x": 12,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 37,
+      "definition": "scenery.dead-tree.stand",
+      "x": 17,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 38,
+      "definition": "scenery.dead-tree.twisted",
+      "x": 21,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 39,
+      "definition": "scenery.dead-tree.pair",
+      "x": 17,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 40,
+      "definition": "scenery.thicket.thorn-brake",
+      "x": 20,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 41,
+      "definition": "scenery.relic.sun-pylon",
+      "x": 22,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 42,
+      "definition": "scenery.bones.small",
+      "x": 20,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 43,
+      "definition": "scenery.tree.wood",
+      "x": 25,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 44,
+      "definition": "scenery.bush.row",
+      "x": 29,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 45,
+      "definition": "scenery.tree.pair",
+      "x": 25,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 46,
+      "definition": "scenery.relic.old-millstone",
+      "x": 28,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 47,
+      "definition": "scenery.tree.small",
+      "x": 30,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 48,
+      "definition": "scenery.relic.chopping-block",
+      "x": 28,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 49,
+      "definition": "scenery.skeleton.leviathan",
+      "x": 1,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 50,
+      "definition": "scenery.skeleton.whale-ribs",
+      "x": 2,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 51,
+      "definition": "scenery.skeleton.mammoth-fall",
+      "x": 9,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 52,
+      "definition": "scenery.skeleton.ivory-bed",
+      "x": 13,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 53,
+      "definition": "scenery.bones.large",
+      "x": 10,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 54,
+      "definition": "scenery.skeleton.coilwyrm",
+      "x": 17,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 55,
+      "definition": "scenery.skeleton.elder-dragon",
+      "x": 21,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 56,
+      "definition": "scenery.hamlet.burned-byre",
+      "x": 20,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 57,
+      "definition": "scenery.hamlet.hearth-cottage",
+      "x": 25,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 58,
+      "definition": "scenery.hamlet.hay-barn",
+      "x": 29,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 59,
+      "definition": "scenery.hamlet.weaver-house",
+      "x": 25,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 60,
+      "definition": "scenery.tree.pair",
+      "x": 28,
+      "y": 25,
+      "level": 0
+    }
+  ]
+}

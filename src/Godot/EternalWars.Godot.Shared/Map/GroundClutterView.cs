@@ -32,7 +32,10 @@ public partial class GroundClutterView : Node3D
 
     private const int Stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
 
-    private static readonly Lazy<ClutterModels> Models = new(() => new ClutterModels(BuildMeshes()));
+    /// <summary>The clutter models by texture set (ADR-552), each read the first time a level draws in it.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, Lazy<ClutterModels>> ModelSets = new();
+
+    private ClutterModels? _models;
 
     private readonly Dictionary<MapPosition, int> _occupied = [];
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
@@ -135,7 +138,8 @@ public partial class GroundClutterView : Node3D
         Visible = shown;
         if (shown && !_built)
         {
-            var count = Models.Value.Count;
+            _models = ModelSets.GetOrAdd(_context.ModelTextures, textures => new Lazy<ClutterModels>(() => new ClutterModels(BuildMeshes(), textures))).Value;
+            var count = _models.Count;
             _buffers = [.. Enumerable.Range(0, count).Select(_ => Array.Empty<float>())];
             _counts = new int[count];
             _chunks = new MultiMeshInstance3D?[(_map.Width + ChunkTiles - 1) / ChunkTiles, (_map.Height + ChunkTiles - 1) / ChunkTiles, count];
@@ -258,7 +262,7 @@ public partial class GroundClutterView : Node3D
     private void BuildAll()
     {
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
-        var (width, height, count) = (_chunks.GetLength(0), _chunks.GetLength(1), Models.Value.Count);
+        var (width, height, count) = (_chunks.GetLength(0), _chunks.GetLength(1), _models!.Count);
         var built = new (float[][] Buffers, int[] Counts)[width * height];
         Parallel.For(0, built.Length, i =>
         {
@@ -286,7 +290,7 @@ public partial class GroundClutterView : Node3D
     /// <summary>The square's pieces written into <paramref name="buffers"/> (grown as needed), by model, and how many into <paramref name="counts"/>.</summary>
     private void Pieces(int cx, int cy, float[][] buffers, int[] counts)
     {
-        var models = Models.Value;
+        var models = _models!;
         Array.Clear(counts);
         for (var y = cy * ChunkTiles; y < Math.Min(_map.Height, (cy + 1) * ChunkTiles); y++)
         {
@@ -303,10 +307,11 @@ public partial class GroundClutterView : Node3D
                 foreach (var piece in pieces)
                 {
                     var (wx, wz) = ((x + piece.X) * MapSpace.TileSize, (y + piece.Y) * MapSpace.TileSize);
-                    var k = models.Select(terrain, piece);
+                    var k = models.Select(terrain, piece, cx, cy);
                     var model = models[k];
-                    var basis = Basis.FromEuler(new Vector3(0, piece.Turn * Mathf.Tau, 0)).Scaled(Vector3.One * piece.Scale);
-                    var origin = new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + (model.Lift * piece.Scale), wz);
+                    var size = piece.Scale * model.Scale;
+                    var basis = Basis.FromEuler(new Vector3(0, piece.Turn * Mathf.Tau, 0)).Scaled(Vector3.One * size);
+                    var origin = new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + (model.Lift * size), wz);
                     var colour = model.Tint ? Palette.ForClutter(piece.Kind, terrain, piece.Shade) : Colors.White;
                     var at = counts[k]++ * Stride;
                     if (buffers[k].Length < at + Stride)
@@ -328,7 +333,7 @@ public partial class GroundClutterView : Node3D
     /// <summary>The square's nodes, one a model with pieces, given the pieces <see cref="Pieces"/> wrote.</summary>
     private void Show(int cx, int cy, float[][] buffers, int[] counts)
     {
-        var models = Models.Value;
+        var models = _models!;
         for (var k = 0; k < models.Count; k++)
         {
             var count = counts[k];

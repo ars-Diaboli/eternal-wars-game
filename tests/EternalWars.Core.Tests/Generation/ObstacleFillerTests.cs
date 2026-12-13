@@ -263,8 +263,9 @@ public class ObstacleFillerTests
             }).ToList();
             // The objects of a mirrored zone need not be exact images (their footprints are not mirrored), so the paths and the
             // fillable ground differ a little: the share filled is the same, and many pieces are the source's, copied (fewer as the zones
-            // fill with piles by density, ADR-422: over two fifths of the cells).
-            Assert.InRange(density[zone].SceneryShare, density[source].SceneryShare - 2, density[source].SceneryShare + 2);
+            // fill with piles by density, ADR-422: over two fifths of the cells). A start zone's image has its own town's terrain, whose share
+            // differs (ADR-555: at most 4.0 points over seeds 2–9 of both templates, before the nature rows 3.8; a point's margin).
+            Assert.InRange(density[zone].SceneryShare, density[source].SceneryShare - 5, density[source].SceneryShare + 5);
             Assert.True(images.Count(scenery.Contains) * 5 >= mine.Count * 2, $"{template.Zones[zone].Id}: {images.Count(scenery.Contains)} of {mine.Count} cells mirrored");
         }
     }

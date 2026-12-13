@@ -132,6 +132,17 @@ the level not shown and the dearest of them (`built later`), and two switches of
 (`level switch`), so building that level later is seen not to slow the switch. `-ModelTextures 256` times the editor with the models'
 light texture set (its preference written into the run's folder, ADR-552).
 
+## Nature models
+`python tools/nature-models.py <folder> [--check]` (Python 3.10+) takes the supplied Godot packs, unzipped each into a folder of its own
+under `<folder>`, into `models/nature/` (trees, dead trees, shrubs, obstacles, remains, buildings) and `models/clutter/` (walkable
+clutter), under this project's names (`tree_<species>`, `deadtree_<name>`, `shrub_<species>`, `obstacle_<name>`, `building_<name>`,
+`clutter_<name>`; its `PACKS` table maps a pack's folder to its prefix, `RENAMED` tells apart a name two packs share). It leaves out the
+packs' collision hulls, takes the embedded pictures out into the folder's `textures/` (a picture with the same bytes written once) and
+gives each a `.import`. Then list each model in `src/Core/data/scenery-models.csv` (its role, the grounds it suits, two or more, what it
+stands for, its facing and weight; an obstacle its own row in `scenery.csv`, a large one its `scale` and its outline as the footprint),
+run `tools/model-textures.py` and import the apps (ADR-554). Running it again changes nothing; `--check` writes nothing and exits 1 when a
+model or picture would change.
+
 ## Model texture sets
 `python tools/model-textures.py [--check]` (Python 3.10+ with Pillow) makes the scenery's and the objects' two texture sets (ADR-552):
 the full set is each model where it is, its pictures scaled down in place to at most 1024 px a side; the light set is a copy of each model

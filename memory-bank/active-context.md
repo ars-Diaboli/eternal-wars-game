@@ -1,6 +1,6 @@
 # Active context
 
-**As of 2026-12-12.** Refresh this file at the end of every piece of work: replace, do not append.
+**As of 2026-12-13.** Refresh this file at the end of every piece of work: replace, do not append.
 
 ## Where the project is
 Phases 0–4 are done and closed out (ADR-114, ADR-117). Phase 5 (content and polish) is in progress: magic, sieges, relics, map events,
@@ -9,6 +9,21 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The nature packs (ADR-554, ADR-555, 2026-12-13): the owner's model packs, generated with ChatGPT (set 1: woodland, conifers, tropical, desert,
+  wetland, winter, wasteland and others; set 2: creature remains, giant skeletons, a medieval hamlet) imported by
+  `tools/nature-models.py` into `models/nature/` and new `models/clutter/` plants, 286 models catalogued in
+  `src/Core/data/scenery-models.csv` (role, scenery row or clutter kind, several terrains each, facing, weight, scale).
+  `SceneryArt` / `SceneryDressing` (Core.Domain) dress each scenery piece from its tile's hash, nothing saved: sized ±10 %,
+  turned freely (front-facing models ±45°, large ones along their footprint); `SceneryModels` draws trees and obstacles 18 %
+  larger and turns on the vertex colours the packs rely on (`TintByVertices`). `ClutterModels` picks each square's grasses,
+  flowers and reeds per terrain. The old trees, forests, dead trees and plant clutter are gone; rocks and the mineral clutter
+  stay. The generator keeps like with like (`SceneryNeighbourhood`) and caps skeletons at 1 and hamlet buildings at 3 a fill
+  (`SceneryPlacer.MostOf`); generator v28, `GeneratedMaps.txt` and both `WorkCounts` pinned again; `MirroredZones_AreFilledAlike`
+  allows ±4. Ember March, Towns, Frostfang Pass and Four Banners carry the new scenery (`BuiltInSceneryTests`: terrains, no
+  validator errors, the same entrances reachable). Smoke: `editor-nature`, `editor-nature-remains`, `game-nature` on
+  `tools/smoke/nature.ewmap.json`. The benchmark map costs more primitives and video memory (the game 1.23 M and about 720 MB, the
+  editor 6.45 M and about 940 MB) at the same GPU time; budgets set a tenth over (`GameTimings`, `EditorTimings`; ADR-554's
+  "Measured"). Open: the roadmap's "Left by the nature packs".
 - The fourth code review's Phase 4, the UI's allocations (ADR-543 … ADR-546, 2026-12-12;
   [plan](../docs/papers/code-health-plan-2026-12-11.md), "Phase 4: what the measurements showed"): measured first, and the
   plan's reasons were again partly wrong (a material a frame cost 3–15 % of a screen's draw calls; the cost was a bevel update

@@ -47,6 +47,7 @@ $roadsMap = Join-Path $PSScriptRoot 'smoke/roads.ewmap.json'
 $coastsMap = Join-Path $PSScriptRoot 'smoke/coasts.ewmap.json'
 $pickupsMap = Join-Path $PSScriptRoot 'smoke/pickups.ewmap.json'
 $sceneryMap = Join-Path $PSScriptRoot 'smoke/scenery-models.ewmap.json'
+$natureMap = Join-Path $PSScriptRoot 'smoke/nature.ewmap.json'
 $townExchangeMap = Join-Path $PSScriptRoot 'smoke/town-exchange.ewmap.json'
 $townLayoutsMap = Join-Path $PSScriptRoot 'smoke/town-layouts.ewmap.json'
 $townStatesMap = Join-Path $PSScriptRoot 'smoke/town-states.ewmap.json'
@@ -226,14 +227,22 @@ $scenarios = @(
     # its warm rim and the round light under it; in the editor (no fog), then zoomed in, and in the game from Orrin's start.
     @{ Name = 'editor-pickups'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $pickupsMap; Input = '10:wheel:up,4,700,420' },
     @{ Name = 'game-pickups'; App = 'EternalWars.Game'; Frames = 24; Map = $pickupsMap; Input = '3:key:Enter;12:wheel:up,3,800,420' },
-    # The models' texture sets (ADR-552): the green family's crag, boulders, deep forest and pines, the fire family's rocks on lava and the wet
-    # family's dead trees on swamp, the whole map in the editor, then at the closest zoom; once with the full textures, once with the light ones.
+    # The models' texture sets (ADR-552): the green family's crag and boulders with a deep forest and pines, the fire family's rocks on lava and
+    # dead trees on swamp (the trees the nature models, ADR-554), the whole map in the editor, then at the closest zoom; once with the full
+    # textures, once with the light ones.
     @{ Name = 'editor-scenery-models'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $sceneryMap; Input = '6:wheel:up,3,680,370;12:wheel:up,10,680,370' },
     @{ Name = 'editor-scenery-models-light'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $sceneryMap; Preferences = 'model_textures=256'; Input = '6:wheel:up,3,680,370;12:wheel:up,10,680,370' },
     # The same in the game from Blue's hero, at the closest zoom: High (the full textures), then Medium (the light ones).
     @{ Name = 'game-scenery-models'; App = 'EternalWars.Game'; Frames = 24; Map = $sceneryMap; Input = '3:key:Enter;12:wheel:up,10,800,380' },
     @{ Name = 'game-scenery-models-medium'; App = 'EternalWars.Game'; Frames = 24; Map = $sceneryMap; Settings = '{ "interface": { "graphics": "Medium" } }'
        Input = '3:key:Enter;12:wheel:up,10,800,380' },
+    # The nature catalog (ADR-554): woods, groves, dead stands, bushes, flower beds and obstacles on grass, forest floor, swamp, snow, sand,
+    # highlands, wasteland and dirt, each piece's trees of its ground and stand, turned and sized at random, and the ground clutter's plants; the
+    # whole map in the editor, then closer over the forest floor and the swamp; in the game from Blue's hero at a middle zoom.
+    @{ Name = 'editor-nature'; App = 'EternalWars.MapEditor'; Frames = 24; Map = $natureMap; Input = '4:wheel:down,4,680,370;14:wheel:up,7,600,330' },
+    @{ Name = 'game-nature'; App = 'EternalWars.Game'; Frames = 24; Map = $natureMap; Input = '3:key:Enter;12:wheel:up,4,800,380' },
+    # The same map's last band: giant skeletons on beach, tundra and cursed lands, a creature's bones, and the hamlet's buildings on grass.
+    @{ Name = 'editor-nature-remains'; App = 'EternalWars.MapEditor'; Frames = 30; Map = $natureMap; Input = '4:hold:S,9;16:hold:D,5' },
     # The towns' stand-in looks (ADR-497): the eight factions' towns, each filling its 7 × 7 footprint with the corners cut (walls on the outline,
     # eight towers, the gatehouse, the citadel, the landmark, the streets); the whole map in the editor, then zoomed in.
     @{ Name = 'editor-towns'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $townLayoutsMap; Input = '10:wheel:up,3,500,330' },

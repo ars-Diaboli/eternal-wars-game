@@ -33,10 +33,13 @@ creatures and buildings, heraldic player colours, iconic map objects).
   kind (peaks, water with a shore, trees, walls, ruins, dunes, rocks).
 - **Tile grid** (ADR-183): an overlay of thin lines on the tile edges, a setting on this computer: "Show the tile grid on the map" in the
   F10 menu's "Settings" tab, off by default; the map editor has its own "Grid" box, on by default.
-- **Ground clutter** (RMG-20, ADR-425, ADR-434, HoMM5's look) *(placeholder shapes)*: grass tufts, pebbles, flowers, reeds and bones scattered over
+- **Ground clutter** (RMG-20, ADR-425, ADR-434, ADR-554, HoMM5's look): grass tufts, pebbles, flowers, reeds and bones scattered over
   the open ground, by the tile's terrain (flowers on grass, reeds in swamps, bones on cursed lands and wasteland, pebbles on rock and
   snow; none on water or rock), sparse (about one piece in two tiles on grass, fewer on dry and cold ground), up to three a tile, the same pieces on a tile every time (drawn from its position), each turned, sized and
-  shaded on its own. Tiles with a road, a river or an object stay bare. A look only: nothing in the map file or the game, it never blocks,
+  shaded on its own. Tufts, flowers and reeds are the nature catalog's plants and litter made for the ground (grasses, ferns, berries,
+  flowers, rushes, leaves, twigs, cones, fungi); each 16 × 16 square draws at most three tuft plants, two flowers and two reeds of them, so
+  the ground grows in patches. Pebbles and bones are the stony pieces made for the ground (cinders on lava, shards on ice, shells on the
+  beach…), tinted by the map's palette. Tiles with a road, a river or an object stay bare. A look only: nothing in the map file or the game, it never blocks,
   hand-made maps get it too, and it shows only near the camera. A graphics setting on this computer: "Ground clutter" in the F10 menu's
   "Settings" tab, on by default; the map editor has its own "Ground clutter" toggle in the View menu, on by default.
 - **Relief** (ADR-075, ADR-181, ADR-182, ADR-478, ADR-483, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the
@@ -82,7 +85,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   opened). The models' levels of detail are Godot's own, made on import, at the renderer's threshold at every level.
 - **No first-sight stutter** (ADR-494): as a game begins, every way the map draws something (the water, the glows, the effects, each
   kind of object) is drawn once out of sight, so the first time one comes into view does not stall a frame.
-- **A living world** (ADR-489): trees and ground clutter sway in the wind (a vertex shader, stiff pieces such as pebbles and bones not);
+- **A living world** (ADR-489): trees, shrubs and ground plants sway in the wind (a vertex shader; stiff pieces such as pebbles, bones,
+  leaf litter and logs not, and the nature models keep their normal and roughness maps and let light through their leaves);
   water laps on the beaches (bands of foam running up the shore and back); a few birds circle near the camera, on the surface;
   an owned mine, dwelling, town or provider flies its owner's banner on a pole, flapping; towns' chimneys smoke (a thin grey column
   drifting with the wind, drawn by a shader, as the pickups' sparkles are, ADR-529).

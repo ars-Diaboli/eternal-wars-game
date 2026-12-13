@@ -56,9 +56,10 @@ public sealed record EditorTimings(
     /// </summary>
     public static RenderBudget FrameBudget { get; } = new(DrawCalls: DrawCallBudget, Primitives: PrimitiveBudget, VideoMemoryBytes: VideoMemoryBudgetBytes);
 
-    public const long DrawCallBudget = 2_710;
-    public const long PrimitiveBudget = 4_525_000;
-    public const long VideoMemoryBudgetBytes = 652L * 1024 * 1024;
+    // The nature models (ADR-554), on generator 28's map: 3,226 draw calls, 6,452,011 primitives and 931–950 MB after the stroke.
+    public const long DrawCallBudget = 3_550;
+    public const long PrimitiveBudget = 7_100_000;
+    public const long VideoMemoryBudgetBytes = 1_045L * 1024 * 1024;
 
     /// <summary>The renderer's and the tree's numbers on the last idle frame; null when not sampled.</summary>
     public RenderLoad? IdleLoad { get; init; }

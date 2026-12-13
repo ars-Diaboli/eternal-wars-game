@@ -31,8 +31,8 @@ public sealed record GameTimings(
     public static RenderBudget FrameBudget { get; } = new(DrawCalls: DrawCallBudget, Primitives: PrimitiveBudget, VideoMemoryBytes: VideoMemoryBudgetBytes);
 
     public const long DrawCallBudget = 573;
-    public const long PrimitiveBudget = 1_143_000;
-    public const long VideoMemoryBudgetBytes = 712L * 1024 * 1024;
+    public const long PrimitiveBudget = 1_348_000; // the nature models (ADR-554): 1,225,737 at the panning peak on generator 28's map
+    public const long VideoMemoryBudgetBytes = 800L * 1024 * 1024; // the nature models' full textures (ADR-554): 706–726 MB
 
     /// <summary>How many more nodes may be alive after the switches than before them: a view that leaks nodes on every turn passes it soon.</summary>
     public const long NodeGrowthBudget = 1_500;

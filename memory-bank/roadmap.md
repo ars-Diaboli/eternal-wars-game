@@ -264,8 +264,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Scenery drawn as its models by ground family, the nearest family standing in; the owner's 24 rocks and 8 dead trees in (ADR-429)
 - [x] Environment prompts one file a category in `environment/`; walkable ground clutter prompts, the five shared pieces and three or
       four of each terrain's own (ADR-441)
-- [ ] The ground clutter's models in the view: the five shared pieces in place of the placeholder shapes, each terrain's own pieces
-      among its kinds in `GroundClutter.Look` (ADR-441's proposal, once the models are generated)
+- [x] The ground clutter's models in the view: the nature packs' grasses, flowers and reeds chosen per terrain and square, the
+      pebbles and bones from the earlier models and the packs' remains (ADR-554)
 - [ ] The rest of that art: the Bestiary's 20 hero portraits, the bridges, the scenery but the rocks and dead trees, obstacles, debris and materials
       (ADR-245, ADR-426, ADR-428, ADR-429); then the views that use them, and views for the art already drawn: the creature
       backdrops and the screen backgrounds (hero, kingdom, tavern, marketplace, loading, victory, defeat, battle result)
@@ -652,6 +652,13 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] The owner's UI notes (ADR-553): a shot's damage share beside the shoot cursor (`ShotFactor`), the town list's green check
       mark for a town that built today, hero portraits as tall as the town pictures, war machines in colour (silver only for an
       empty slot)
+- [x] The nature packs (ADR-554, ADR-555): 286 models the owner generated with ChatGPT (trees, dead trees, shrubs, obstacles, plants, remains, giant
+      skeletons, hamlet buildings) catalogued by terrain in `scenery-models.csv`, each on several terrains; every piece turned and
+      sized ±10 % from its tile (front-facing ones ±45°), large ones 18 % larger; the old trees and plant clutter dropped; the
+      generator's like-by-like scenery and caps a fill (skeletons 1, hamlet buildings 3; generator v28); Ember March, Towns,
+      Frostfang Pass and Four Banners dressed with them
+- [ ] Left by the nature packs: the grounds in [environment-gaps.md](../docs/content/environment-gaps.md) (ice, lava, subterranean,
+      coal mine and stone circles almost bare; the stony clutter everywhere); palm leaves without alpha; a few hulls taller than their art
 - [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to
       about 1,200 with `sim balance` (a trial shortened duels by about nine days under both fogs); a mirrored template's treasure
       and guard gaps not repaired, Three Crowns' mine gaps rarely repairable; the shoot-weak cursor still switching at a 4/8

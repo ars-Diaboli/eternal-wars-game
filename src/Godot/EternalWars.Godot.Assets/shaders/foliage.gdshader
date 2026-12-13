@@ -14,6 +14,14 @@ uniform float metallic = 0.0;
 uniform float alpha_scissor = 0.0; // 0: opaque
 uniform vec3 uv_scale = vec3(1.0, 1.0, 1.0);
 uniform vec3 uv_offset = vec3(0.0);
+// The plain material's normal map and roughness map, when it has them (the nature models', ADR-554); a leaf lets some light through.
+uniform bool use_normal_map = false;
+uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float normal_scale = 1.0;
+uniform bool use_roughness_texture = false;
+uniform sampler2D roughness_texture : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec4 roughness_channel = vec4(0.0, 1.0, 0.0, 0.0);
+uniform float backlight = 0.0;
 
 // The height in the mesh where the sway starts and how tall the piece is, in the mesh's own units; how far its top moves, in its heights.
 uniform float sway_base = 0.0;
@@ -42,6 +50,13 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = colour.rgb;
-	ROUGHNESS = roughness;
+	ROUGHNESS = use_roughness_texture ? roughness * dot(texture(roughness_texture, UV), roughness_channel) : roughness;
 	METALLIC = metallic;
+	if (use_normal_map) {
+		NORMAL_MAP = texture(normal_texture, UV).rgb;
+		NORMAL_MAP_DEPTH = normal_scale;
+	}
+	if (backlight > 0.0) {
+		BACKLIGHT = colour.rgb * backlight;
+	}
 }

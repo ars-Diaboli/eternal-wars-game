@@ -141,7 +141,11 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
     pile's mouth takes; the seals of the treasure's pockets count toward the share. Its share by the obstacle density (above) is filled,
     never past it: pieces of 6 cells or more until half of it, then any piece, each on a drawn tile
     as `SceneryPlacer` picks (a kind by weight among those that fit there and suit the ground, trees and rocks most, the terrain's own
-    kind far more; then that kind's largest fitting piece, ADR-157), a single rock where nothing else fits.
+    kind far more; then that kind's largest fitting piece, ADR-157), a single rock where nothing else fits. Like grows by like (ADR-555):
+    a kind is drawn four times as often within 2 tiles of a piece of its kind and twice as often by one of its group (woods: trees,
+    forests, bushes, thickets, mushrooms, flowers; stone: rocks, outcrops, mountains, pillars, fissures, mounds, volcanoes, craters, ice
+    ridges; the dead: dead trees, deadwood, bones, skeletons; the wet: marsh, ponds, lakes, mires; the desert: cacti, dunes). A fill lays
+    at most one giant skeleton and three hamlet buildings. The editor's scatter does the same.
   - **Mirrored zones** (ADR-117, ADR-425): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned
     to lie as the image, or a piece of the same shape made for the image's ground where the terrain differs (a start zone's terrain is its
     town's). An image's paths, objects and rivers are alike but not exact images (footprints are not mirrored), so a piece whose image is

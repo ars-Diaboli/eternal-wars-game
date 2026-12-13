@@ -23,6 +23,38 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
     /// <summary>The folder of the other objects' models (ADR-437).</summary>
     public const string ObjectFolder = "res://shared/models/objects/";
 
+    /// <summary>The folders of the nature catalog's models (ADR-554): trees, shrubs and obstacles; the clutter.</summary>
+    public const string NatureFolder = "res://shared/models/nature/";
+
+    public const string ClutterFolder = "res://shared/models/clutter/";
+
+    /// <summary>How large a tree is drawn: a tenth of a tile a metre, at most <see cref="TreeHeight"/> tall and <see cref="TreeWidth"/> across.</summary>
+    public const float TreeScale = 0.1f;
+
+    public const float TreeHeight = 1.9f;
+
+    public const float TreeWidth = 1.5f;
+
+    /// <summary>How large a shrub is drawn: about a third of a tile a metre, at most <see cref="ShrubWidth"/> across.</summary>
+    public const float ShrubScale = 0.32f;
+
+    public const float ShrubWidth = 0.95f;
+
+    /// <summary>How large an obstacle is drawn: half a tile a metre, at most a little over its footprint across.</summary>
+    public const float ObstacleScale = 0.5f;
+
+    /// <summary>
+    /// How much larger than their fit the large models are drawn, trees, dead trees and obstacles (the owner's note of 2026-12-13): their crowns
+    /// and edges reach a little over their tiles, as woods and rocks do; shrubs and plants keep their size.
+    /// </summary>
+    public const float LargeGrowth = 1.18f;
+
+    /// <summary>How large a piece of the catalog's clutter is drawn, in tiles a metre (a plant a few hands across is about 0.4 tiles).</summary>
+    public const float ClutterScale = 1.6f;
+
+    /// <summary>How far a dressed model is sunk into the ground, in tiles, so its foot does not float on a slope.</summary>
+    private const float Sink = 0.03f;
+
     private readonly Dictionary<string, SceneryModel?> _loaded = [];
     private readonly Dictionary<(string Row, string Family), SceneryModel?> _found = [];
     private readonly HashSet<string> _requested = new(StringComparer.Ordinal);
@@ -44,13 +76,23 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
             paths.UnionWith(FilesOf(ObjectFolder, ObjectModelName(known.Definition)).Take(1));
         }
 
-        // The scenery's families worked out side by side (they read the terrain only), each row and family looked for once.
-        var rows = all.Where(k => k.Definition.Kind == MapObjectKind.Scenery).AsParallel()
+        // The scenery's families worked out side by side (they read the terrain only), each row and family looked for once; a dressed piece's
+        // nature models (ADR-554) likewise.
+        var scenery = all.Where(k => k.Definition.Kind == MapObjectKind.Scenery).ToList();
+        var rows = scenery.Where(k => !SceneryDressing.Dresses(k.Definition)).AsParallel()
             .Select(k => (Definition: k.Definition, Family: SceneryFamilies.Of(map, k.Position, k.Footprint)))
             .DistinctBy(r => (r.Definition.Id, r.Family)).ToList();
         foreach (var (definition, family) in rows)
         {
             paths.UnionWith(SceneryFamilies.Order(family).SelectMany(f => FilesOf(Folder, SceneryFamilies.ModelName(definition, f)).Take(1)).Take(1));
+        }
+
+        var dressed = scenery.Where(k => SceneryDressing.Dresses(k.Definition)).AsParallel()
+            .SelectMany(k => SceneryDressing.Of(map, k.Definition, k.Position, k.Footprint, k.Orientation).Select(d => d.Model))
+            .Distinct().ToList();
+        foreach (var art in dressed)
+        {
+            paths.UnionWith(FilesOf(FolderOf(art), art.Model).Take(1));
         }
 
         foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_requested.Contains(p)))
@@ -75,15 +117,93 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
     }
 
     /// <summary>
+    /// The nature models <paramref name="known"/> is drawn with (ADR-554), each placed: <see cref="SceneryDressing"/>'s models, sized by their
+    /// role (<see cref="BaseScale"/>) and their own share, turned, standing on the ground where they are. Null for a row that is not dressed,
+    /// and for one none of whose models is imported yet (it keeps its family model or boxes).
+    /// </summary>
+    public IReadOnlyList<(SceneryModel Model, Transform3D Place)>? Dress(AdventureMap map, KnownObject known)
+    {
+        if (known.Definition.Kind != MapObjectKind.Scenery || !SceneryDressing.Dresses(known.Definition))
+        {
+            return null;
+        }
+
+        var placed = new List<(SceneryModel, Transform3D)>();
+        var corner = MapSpace.ToWorld(known.Position);
+        var longest = Math.Max(known.Footprint.Width, known.Footprint.Height);
+        foreach (var piece in SceneryDressing.Of(map, known.Definition, known.Position, known.Footprint, known.Orientation))
+        {
+            if (FindArt(piece.Model) is not { } model)
+            {
+                continue;
+            }
+
+            var scale = BaseScale(piece.Model, model.Bounds, longest) * piece.Size;
+            var (x, z) = (corner.X + (piece.X * MapSpace.TileSize), corner.Z + (piece.Y * MapSpace.TileSize));
+            var ground = MapSpace.GroundY(map, known.Position.Level, x, z);
+            var basis = new Basis(Vector3.Up, -Mathf.Tau * piece.Turn) // clockwise seen from above (y grows south)
+                * Basis.FromScale(new Vector3(piece.Mirrored ? -scale : scale, scale, scale));
+            var origin = new Vector3(x, ground - (model.Bounds.Position.Y * scale) - (Sink * MapSpace.TileSize), z);
+            placed.Add((model, new Transform3D(basis, origin)));
+        }
+
+        return placed.Count > 0 ? placed : null;
+    }
+
+    /// <summary>
+    /// How large a nature model is drawn, in tiles a model unit, before its piece's own share: a tree a tenth of a tile a metre (no taller than
+    /// <see cref="TreeHeight"/> and no wider than <see cref="TreeWidth"/>, or than its own row's footprint), a shrub about a third, an obstacle
+    /// half (no wider than a little over its footprint), the clutter <see cref="ClutterScale"/>.
+    /// </summary>
+    public static float BaseScale(SceneryArtModel art, Aabb bounds, int footprintTiles)
+    {
+        var size = bounds.Size;
+        var (height, width) = (Math.Max(size.Y, 0.01f), Math.Max(Math.Max(size.X, size.Z), 0.01f));
+        if (art.Scale is { } own)
+        {
+            return own * (art.Role is SceneryRole.Shrub or SceneryRole.Clutter ? 1f : LargeGrowth);
+        }
+
+        return art.Role switch
+        {
+            SceneryRole.Tree or SceneryRole.DeadTree => LargeGrowth * Math.Min(TreeScale, Math.Min(TreeHeight / height,
+                (art.Row is null ? TreeWidth : footprintTiles * 0.95f) / width)),
+            SceneryRole.Shrub => Math.Min(ShrubScale, ShrubWidth / width),
+            SceneryRole.Obstacle => LargeGrowth * Math.Min(ObstacleScale, footprintTiles * 1.05f / width),
+            _ => ClutterScale,
+        };
+    }
+
+    /// <summary>The nature model <paramref name="art"/> names, or null when its file is not there (or not imported yet).</summary>
+    public SceneryModel? FindArt(SceneryArtModel art) => Load(FolderOf(art), art.Model, SwayOf(art));
+
+    /// <summary>The folder a nature model is in.</summary>
+    public static string FolderOf(SceneryArtModel art) => art.Role == SceneryRole.Clutter ? ClutterFolder : NatureFolder;
+
+    /// <summary>How far a nature model's top moves in the wind, in its heights (ADR-489): trees a twentieth, dead trees and shrubs less, plants more.</summary>
+    private static float SwayOf(SceneryArtModel art) => !art.Sways ? 0f : art.Role switch
+    {
+        SceneryRole.Tree => 0.05f,
+        SceneryRole.DeadTree => 0.03f,
+        SceneryRole.Shrub => 0.06f,
+        _ => 0.12f,
+    };
+
+    /// <summary>
     /// A tree's meshes sway in the wind (ADR-489), from the model's foot up, its top moving a twentieth of its height (a forest's less, it is
     /// wide); rocks and the other objects stand still.
     /// </summary>
-    private static List<(Mesh Mesh, Transform3D Place)> Sway(string path, List<(Mesh Mesh, Transform3D Place)> parts)
+    private static float SwayOf(string path)
     {
         var name = path.GetFile();
-        var sway = name.Contains("_forest_", StringComparison.Ordinal) ? 0.025f
+        return name.Contains("_forest_", StringComparison.Ordinal) ? 0.025f
             : name.Contains("_tree_", StringComparison.Ordinal) || name.Contains("_dead-tree_", StringComparison.Ordinal) ? 0.05f
             : 0f;
+    }
+
+    /// <summary>The meshes made to sway <paramref name="sway"/> of the model's height, from its foot up; as they are for 0.</summary>
+    private static List<(Mesh Mesh, Transform3D Place)> Sway(float sway, List<(Mesh Mesh, Transform3D Place)> parts)
+    {
         if (sway == 0f)
         {
             return parts;
@@ -120,12 +240,15 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
         return paths;
     }
 
-    /// <summary>The model <paramref name="name"/> of <paramref name="folder"/>: its first file that loads (a light copy not imported yet gives way to the full file).</summary>
-    private SceneryModel? Load(string folder, string name)
+    /// <summary>
+    /// The model <paramref name="name"/> of <paramref name="folder"/>: its first file that loads (a light copy not imported yet gives way to the full
+    /// file), its meshes made to sway <paramref name="sway"/> (null: as its file name says, the family models').
+    /// </summary>
+    private SceneryModel? Load(string folder, string name, float? sway = null)
     {
         foreach (var path in FilesOf(folder, name))
         {
-            if (Load(path) is { } model)
+            if (Load(path, sway ?? SwayOf(path)) is { } model)
             {
                 return model;
             }
@@ -134,7 +257,27 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
         return null;
     }
 
-    private SceneryModel? Load(string path)
+    /// <summary>
+    /// The nature models' colours: their pictures are grey detail or shared atlases the vertex colours tint (as their makers say to keep), which
+    /// Godot's glTF import leaves off.
+    /// </summary>
+    internal static void TintByVertices(Mesh mesh)
+    {
+        if (mesh is not ArrayMesh arrays)
+        {
+            return;
+        }
+
+        for (var surface = 0; surface < arrays.GetSurfaceCount(); surface++)
+        {
+            if ((arrays.SurfaceGetFormat(surface) & Mesh.ArrayFormat.FormatColor) != 0 && arrays.SurfaceGetMaterial(surface) is BaseMaterial3D material)
+            {
+                material.VertexColorUseAsAlbedo = true;
+            }
+        }
+    }
+
+    private SceneryModel? Load(string path, float sway)
     {
         if (_loaded.TryGetValue(path, out var model))
         {
@@ -152,6 +295,11 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
             {
                 if (instance.Mesh is { } mesh)
                 {
+                    if (path.StartsWith(NatureFolder, StringComparison.Ordinal) || path.StartsWith(ClutterFolder, StringComparison.Ordinal))
+                    {
+                        TintByVertices(mesh);
+                    }
+
                     var place = Transform3D.Identity;
                     for (Node? node = instance; node is Node3D spatial && node != root; node = node.GetParent())
                     {
@@ -163,7 +311,7 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
             }
 
             root.Free();
-            model = parts.Count > 0 ? new SceneryModel(Sway(path, parts)) : null;
+            model = parts.Count > 0 ? new SceneryModel(Sway(sway, parts)) : null;
         }
 
         _loaded[path] = model;

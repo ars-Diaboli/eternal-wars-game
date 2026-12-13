@@ -101,6 +101,18 @@ public static class FourBannersScenario
             sketch.Place(BuiltInMapObjects.ArtifactId(ArtifactTier.Minor), 8, 4);
             sketch.Monster("neutral.troll", 8, 16, 23);
             sketch.Place(BuiltInMapObjects.ArtifactId(ArtifactTier.Major), 17, 23);
+
+            // Scenery (ADR-554): woods along the north edge and the west, a meadow by the arena, stones on the rough by the wall.
+            sketch.Place("scenery.tree.wood", 15, 0);
+            sketch.Place("scenery.tree.pair", 8, 0);
+            sketch.Place("scenery.tree.small", 0, 0);
+            sketch.Place("scenery.tree.grove", 0, 12);
+            sketch.Place("scenery.bush.row", 0, 14);
+            sketch.Place("scenery.flowers.bed", 5, 13);
+            sketch.Place("scenery.rock.medium", 16, 4);
+            sketch.Place("scenery.rock.small", 17, 19);
+            sketch.Place("scenery.tree.pine-2", 11, 23);
+            sketch.Place("scenery.tree.pine-1", 7, 23);
         }
     }
 }

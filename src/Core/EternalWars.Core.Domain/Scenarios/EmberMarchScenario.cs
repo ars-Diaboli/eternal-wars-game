@@ -28,6 +28,26 @@ public static class EmberMarchScenario
     /// <summary>The middle and northern gaps in the ridge (columns <see cref="RidgeLeft"/> and <see cref="RidgeLeft"/> + 1).</summary>
     public const int RidgeLeft = 17;
 
+    /// <summary>The map's scenery: row and top-left tile (ADR-554).</summary>
+    private static readonly (string Id, int X, int Y)[] Scenery =
+    [
+        // The west: woods along the edges, a grove by the lumber mill, a flower meadow.
+        ("scenery.tree.wood", 7, 0), ("scenery.tree.grove", 10, 0), ("scenery.tree.pair", 0, 0), ("scenery.tree.small", 0, 3),
+        ("scenery.tree.pine-2", 0, 6), ("scenery.forest.medium", 0, 9), ("scenery.flowers.bed", 8, 17), ("scenery.bush.small", 1, 16),
+        ("scenery.forest.large", 7, 25), ("scenery.tree.grove", 0, 27), ("scenery.tree.small", 3, 28), ("scenery.rock.medium", 11, 28),
+        ("scenery.bush.row", 7, 21), ("scenery.tree.pine-1", 12, 9), ("scenery.relic.ivy-dolmen", 0, 20),
+
+        // The dirt between: stones and brush, an old millstone.
+        ("scenery.rock.medium", 13, 0), ("scenery.rock.small", 15, 1), ("scenery.relic.old-millstone", 16, 9), ("scenery.tree.small", 13, 18),
+        ("scenery.bush.small", 16, 24), ("scenery.outcrop.chalk-scree", 19, 28), ("scenery.rock.small", 20, 24), ("scenery.bush.small", 22, 1),
+
+        // The east: black rock, scree and charred wood on the lava, the bones of things that died in it.
+        ("scenery.skeleton.elder-dragon", 33, 0), ("scenery.outcrop.volcanic-teeth", 29, 0), ("scenery.outcrop.obsidian-scree", 25, 1),
+        ("scenery.outcrop.roped-lava", 35, 6), ("scenery.outcrop.basalt-pipes", 35, 10), ("scenery.skeleton.coilwyrm", 30, 19),
+        ("scenery.rock.large", 34, 21), ("scenery.bones.small", 26, 23), ("scenery.thicket.charred-fork", 29, 27),
+        ("scenery.outcrop.basalt-fall", 28, 17), ("scenery.outcrop.volcanic-teeth", 35, 28),
+    ];
+
     public static GameState Create(ContentCatalogs? content = null)
     {
         content ??= ContentCatalogs.Default;
@@ -142,6 +162,13 @@ public static class EmberMarchScenario
         sphinx.Riddle = new Riddle("I burn without fire and fall without wings. What am I?", "A falling star", "A torch", "A hawk");
         Place(BuiltInMapObjects.LearningStone, new MapPosition(14, 26));
         Place(BuiltInMapObjects.LearningStone, new MapPosition(21, 26));
+
+        // Scenery (ADR-554), off the roads, the passes and every entrance: Haven's woods and meadows in the west, scattered stones and brush on
+        // the dirt between, and on the burning east black outcrops, a dragon's skull and a coiled wyrm's bones.
+        foreach (var (id, x, y) in Scenery)
+        {
+            Place(id, new MapPosition(x, y));
+        }
 
         ReliefShaper.Shape(map, objects);
         return new GameState(map, players, heroes, objects, content: content);

@@ -75,6 +75,7 @@ public static class ScatterEditor
         var placed = 0;
         session.AsOneStep("Scatter scenery", random =>
         {
+            var near = new SceneryNeighbourhood(); // like grows by like, as on a random map (ADR-555)
             var wanted = free.Where(_ => random.Next(100) < options.Density).ToHashSet();
             foreach (var tile in free)
             {
@@ -86,6 +87,7 @@ public static class ScatterEditor
                 var terrain = state.Map.GetTerrain(tile);
                 var fitting = scenery
                     .Where(d => d.Terrains.Contains(terrain)
+                        && near.Allows(SceneryPlacer.KindOf(d))
                         && SceneryPlacer.Cells(d, SceneryPlacer.Anchor(d, tile)).ToList() is var cells
                         && cells.All(wanted.Contains)
                         && (!options.KeepPathsOpen || KeepsPathsOpen(state, cells)))
@@ -96,11 +98,14 @@ public static class ScatterEditor
                     continue;
                 }
 
-                var definition = SceneryPlacer.Pick(fitting, terrain, random);
+                near.Look(tile);
+                var definition = SceneryPlacer.Pick(fitting, terrain, random, near.Affinity);
                 var topLeft = SceneryPlacer.Anchor(definition, tile);
                 if (session.Objects.Place(definition.Id, topLeft, out _) == EditResult.Ok)
                 {
-                    wanted.ExceptWith(SceneryPlacer.Cells(definition, topLeft));
+                    var cells = SceneryPlacer.Cells(definition, topLeft).ToList();
+                    near.Add(SceneryPlacer.KindOf(definition), cells);
+                    wanted.ExceptWith(cells);
                     placed++;
                 }
             }

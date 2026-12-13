@@ -75,6 +75,17 @@ public static class TownsScenario
         var wolves = (MonsterGuard)Place(BuiltInMapObjects.Monster, new MapPosition(Width / 2, 6));
         (wolves.Creature, wolves.Count, wolves.Disposition) = (BuiltInCreatures.Wolf, 15, GuardDisposition.Aggressive);
 
+        // Scenery (ADR-554): a wood north of the wolves, groves and stones around the edges, a meadow by the middle town.
+        foreach (var (id, x, y) in new (string, int, int)[]
+                 {
+                     ("scenery.forest.medium", 12, 0), ("scenery.tree.grove", 0, 18), ("scenery.tree.wood", 29, 19), ("scenery.tree.pair", 5, 20),
+                     ("scenery.bush.row", 9, 16), ("scenery.flowers.bed", 22, 15), ("scenery.rock.medium", 26, 17), ("scenery.tree.small", 8, 13),
+                     ("scenery.tree.pine-1", 24, 12),
+                 })
+        {
+            Place(id, new MapPosition(x, y));
+        }
+
         ReliefShaper.Shape(map, objects);
         return new GameState(map, players, heroes, objects, content: content);
 
