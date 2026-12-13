@@ -20,6 +20,9 @@ Detail: [roadmap.md](roadmap.md).
   to its own kind first, and a zone's copy, cover and fill count toward one cap and its seals toward another (`ObstacleFiller.Substitutes`,
   `TreasurePlacer.ZoneContext.Seals`). Generator v30; work counts pinned again (duel 384 → 334 commands, 9 → 6 battles; ffa-4 356 →
   398, 11 → 12). Smoke `editor-village`, `game-village`.
+- Mine prompts (2026-12-13): [mine-prompts.md](../docs/content/prompts/mine-prompts.md), the mines' 3D rules (3 × 2, the entrance low,
+  the back-middle spot left for the game's banner) and ready blocks for the ore mine, the abandoned ore mine and the ore deposit
+  (`object_mine_ore.glb` and so on); the other five mines still to write.
 - The owner's answers of 2026-12-13 (ADR-556 … ADR-559), three built by agents side by side:
   - CONT-2 (ADR-556): the Behemoth and Ancient Behemoth Medium (3×3); Large only for the five great Dragon Utopia dragons and the
     Bone, Ghost and Lich Dragon (8 of 189). `sim towns`: Stronghold 56 % to 51 % overall.

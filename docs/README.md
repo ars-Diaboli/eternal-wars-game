@@ -51,6 +51,7 @@ The game design document, split by mechanic. Start at the overview.
 | [road-river-prompts.md](content/prompts/road-river-prompts.md) | Texture prompts for roads and rivers, and 3D prompts for the bridges |
 | [environment-prompts.md](content/prompts/environment-prompts.md) | 3D and material prompts for map scenery, battle obstacles, walkable ground clutter, scatter props and their shared materials, one file a category in `environment/` |
 | [map-object-prompts.md](content/prompts/map-object-prompts.md) | 3D prompts for the map's pickups: resource piles, chests, Pandora's box, artifacts by tier, campfire, crates, wagon, corpse |
+| [mine-prompts.md](content/prompts/mine-prompts.md) | 3D prompts for the map's mines on their 3 × 2 footprint: the ore mine, its abandoned form and its deposit so far |
 
 ## Technical: how the code works (`technical/`)
 
