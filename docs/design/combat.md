@@ -14,8 +14,9 @@
   | Medium | 3×3 | cavalry, griffins, golems |
   | Large | 4×4 | mostly dragons |
 
-  **Size policy** (ADR-070): about 95 % Small or Medium; Large only for the five Dragon Utopia dragons, the Bone and Ghost Dragon and the
-  Behemoth line (9 of 182; 80 Small, 93 Medium). `sim towns` keeps a similar spread.
+  **Size policy** (ADR-070, ADR-556): about 95 % Small or Medium; Large (4×4) only for dragons: the five great Dragon Utopia dragons
+  (red, green, azure, gold, black), the Bone, Ghost and Lich Dragon (8 of 189; 85 Small, 96 Medium). The Behemoths, the Hydras, the
+  Dragonyte and the Faerie Dragon are Medium (3×3). `sim towns` keeps a similar spread.
 - **Movement is a circle** (ADR-089, CMB-9): a stack reaches any placement whose path, at any angle, is at most **Speed + 0.25 cells**; around
   obstacles the way round. A diagonal step needs one of the two orthogonal placements free. Flyers and teleporters land on any free placement
   within the same straight-line distance (ADR-038).

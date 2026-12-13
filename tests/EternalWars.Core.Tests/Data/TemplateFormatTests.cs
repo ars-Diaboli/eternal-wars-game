@@ -7,7 +7,8 @@ namespace EternalWars.Core.Tests.Data;
 /// <summary>
 /// The template file (<c>*.ewtemplate.json</c>): a sample of each format version from v10 reads, validates and saves as pinned. Format v11
 /// (ADR-418, RMG-21) gives a treasure band a density beside the count; older files have counts and load unchanged. Format v12 (ADR-550) gives
-/// the template a rule per fairness measure; older files enforce every measure.
+/// the template a rule per fairness measure; older files enforce every measure. Format v13 (ADR-557, RMG-23) gives the template a switch for
+/// the piles beside the mines; older files have them.
 /// </summary>
 public class TemplateFormatTests
 {
@@ -65,11 +66,22 @@ public class TemplateFormatTests
     }
 
     [Fact]
-    public void TheSample_KeepsItsFairnessRules()
+    public void TheSample_KeepsItsFairnessRules_AndItsMinePiles()
     {
         var template = TemplateSerializer.Load(SamplePath(MapTemplate.CurrentFormatVersion));
 
         Assert.Equal(new TemplateFairness { Treasure = FairnessRule.Advisory, GuardWay = FairnessRule.Off }, template.Fairness);
+        Assert.False(template.MinePiles);
+    }
+
+    [Fact]
+    public void AV12File_LaysPilesBesideItsMines()
+    {
+        var template = TemplateSerializer.Load(SamplePath(12));
+
+        Assert.Equal(12, template.FormatVersion);
+        Assert.True(template.MinePiles);
+        Assert.Contains("\"minePiles\": true", TemplateSerializer.Serialize(template), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -93,6 +105,7 @@ public class TemplateFormatTests
         Description = "Two starts and a middle zone.",
         Sizes = [72, 96],
         Fairness = new TemplateFairness { Treasure = FairnessRule.Advisory, GuardWay = FairnessRule.Off },
+        MinePiles = false,
         Zones =
         [
             new TemplateZone

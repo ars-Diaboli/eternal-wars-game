@@ -18,7 +18,7 @@
 | [tools.md](tools.md) | Map editor, 2D harness, simulator |
 | [random-maps.md](random-maps.md) | Templates and the generator |
 | [presentation.md](presentation.md) | Art, camera, UI, audio, speed settings |
-| [departures.md](departures.md) | Deliberate departures from HoMM3 |
+| [departures.md](departures.md) | Eternal Wars beside HoMM5 and Olden Era: where we differ on purpose, and why |
 | [missing-mechanics.md](missing-mechanics.md) | What HoMM3 + HotA and HoMM5 have and we do not |
 
 ## 1. Vision

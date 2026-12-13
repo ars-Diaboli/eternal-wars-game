@@ -9,6 +9,10 @@
 #   ./tools/perf-game.ps1 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
 #   ./tools/perf-game.ps1 -Godot "..." -Dense
 #   ./tools/perf-game.ps1 -Godot "..." -Settings no-atmosphere.json   # the same run with these settings, to compare (the mood off, say)
+#   ./tools/perf-game.ps1 -Godot "..." -Memory KeepMore -Switches 16  # the town layouts kept (ADR-558): a second round of switches finds them built
+#
+# The budgets are checked with the memory setting's Keep less (ADR-558, -Memory): one town layout kept, so the video memory is the map's and a
+# switch loads the next person's layout as it would on a machine with little memory. A -Settings file without a memory setting gets it too.
 #
 # Runs in real time in a window (not under Movie Maker) with vsync off, so it needs a GPU and a display, and the frame times are this
 # computer's. The map and the report go to .perf/ (the maps are perf-editor.ps1's); -Runs repeats the timing and keeps every report.
@@ -34,6 +38,11 @@ param(
     [int]$TimeoutSeconds = 300,
     # A settings file each run starts from instead of the defaults (a copy of it: the run's own changes stay in its folder).
     [string]$Settings,
+    # The memory setting the runs play with (ADR-558): Keep less by default, so the budgets hold the map's own cost and the slowest switch.
+    [ValidateSet('KeepLess', 'Auto', 'KeepMore')]
+    [string]$Memory = 'KeepLess',
+    # How many turns are handed over (8, a round of the eight people; 16 a second round as well).
+    [int]$Switches = 8,
     # More arguments for the game (--pipelines logs the render pipelines each frame compiled).
     [string[]]$GameArguments = @(),
     # Play the game's sound. Without it the run is silent (Godot's Dummy audio driver).
@@ -85,12 +94,16 @@ for ($run = 1; $run -le $Runs; $run++) {
     Remove-Item $dir -Recurse -ErrorAction SilentlyContinue # the default settings, no saves of an earlier run
     New-Item -ItemType Directory -Force $dir | Out-Null
     $report = Join-Path $dir 'report.txt'
-    if ($Settings) { Copy-Item $Settings (Join-Path $dir 'settings.json') }
+    # The memory setting (ADR-558) put into the run's settings, unless the file given sets one.
+    $document = if ($Settings) { Get-Content $Settings -Raw | ConvertFrom-Json -AsHashtable } else { @{} }
+    if (-not $document.ContainsKey('interface')) { $document['interface'] = @{} }
+    if (-not $document['interface'].ContainsKey('memory')) { $document['interface']['memory'] = $Memory }
+    $document | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $dir 'settings.json')
     # Started as a process of its own (its arguments quoted one by one), so a run that hangs is stopped after the timeout.
     $start = [Diagnostics.ProcessStartInfo]::new($Godot)
     $audio = if ($Sound) { @() } else { @('--audio-driver', 'Dummy') }
     foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.Game'), '--disable-vsync') + $audio + @('--',
-            "--settings=$(Join-Path $dir 'settings.json')", "--saves=$(Join-Path $dir 'saves')", "--map=$Map", "--seed=$Seed", "--perf=$report") + $GameArguments) {
+            "--settings=$(Join-Path $dir 'settings.json')", "--saves=$(Join-Path $dir 'saves')", "--map=$Map", "--seed=$Seed", "--perf=$report", "--perf-switches=$Switches") + $GameArguments) {
         $start.ArgumentList.Add($argument)
     }
     $start.RedirectStandardOutput = $true
@@ -116,7 +129,7 @@ for ($run = 1; $run -le $Runs; $run++) {
 
     Get-Content $report | ForEach-Object { Write-Host "  $_" }
     # Each switch and what the views' handlers took of it (HandlerTimes, ADR-521).
-    $log -split "`n" | Where-Object { $_ -match "^switch \d+:|^  views' handlers|^pipelines:" } | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
+    $log -split "`n" | Where-Object { $_ -match "^switch \d+:|^  views' handlers|^pipelines:|^Memory \(|^Town layout " } | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
     # Case matters: a warning's backtrace has frames named ..._error.
     $errors = @($log -split "`n" | Where-Object { $_ -cmatch 'ERROR|SCRIPT ERROR|Unhandled exception|Exception:' })
     $errors | ForEach-Object { Write-Host "  $_" }

@@ -1,5 +1,5 @@
 {
-  "formatVersion": 12,
+  "formatVersion": 13,
   "name": "Format sample",
   "description": "Two starts and a middle zone.",
   "minPlayers": 2,
@@ -23,6 +23,7 @@
     "treasure": "Enforced",
     "guardWay": "Enforced"
   },
+  "minePiles": true,
   "zones": [
     {
       "id": "start-1",

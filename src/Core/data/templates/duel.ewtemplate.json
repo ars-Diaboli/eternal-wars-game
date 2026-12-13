@@ -1,5 +1,5 @@
 {
-  "formatVersion": 12,
+  "formatVersion": 13,
   "name": "Duel",
   "description": "Two players, one rich centre. Each start zone has a safe treasure zone behind it and both fight for the junction.",
   "minPlayers": 2,
@@ -11,6 +11,7 @@
     "treasure": "Enforced",
     "guardWay": "Enforced"
   },
+  "minePiles": true,
   "zones": [
     {
       "id": "start-1", "type": "PlayerStart", "owner": 0, "size": 3,

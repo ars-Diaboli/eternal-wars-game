@@ -69,6 +69,12 @@ settings.graphics.high,High
 settings.graphics.medium,Medium
 settings.graphics.low,Low
 settings.graphics.tip,"What the 3D scenes cost the graphics card: High draws the whole look; Medium and Low draw the same scenes more plainly, for weaker machines (the models' lighter textures from the next game begun or loaded)"
+settings.memory,Memory
+settings.memory.auto,Auto
+settings.memory.keep-more,Keep more
+settings.memory.keep-less,Keep less
+settings.memory.tip,"What the game keeps loaded to spare a wait: Auto keeps the town scenes of the factions the people at this screen hold when the computer has memory to spare (one on the Low graphics level); Keep more always keeps them; Keep less keeps one, and a town of another faction opens after a moment's wait behind its loading notice"
+town.loading,Loading the town…
 settings.window,Window mode
 settings.window.windowed,Windowed
 settings.window.fullscreen,Fullscreen
@@ -178,6 +184,8 @@ fairness.treasure.advisory,treasure advisory
 fairness.treasure.off,treasure not checked
 fairness.guard-way.advisory,guard way advisory
 fairness.guard-way.off,guard way not checked
+template.mine-piles,Piles by mines
+template.mine-piles.tip,"Up to three piles of a mine's own resource beside its entrance, each a day of its output (none 20 %, one 40 %, two 30 %, three 10 %)"
 #
 # The leaderboard (ADR-101, ADR-491)
 leaderboard.title,Leaderboard

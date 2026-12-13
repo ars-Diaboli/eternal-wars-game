@@ -72,12 +72,35 @@ public partial class TownArrival : CanvasLayer
         }
     }
 
-    /// <summary>At the turn's start of a player at this screen: the town T opens loads in the background.</summary>
+    /// <summary>
+    /// At the turn's start of a player at this screen: the town T opens loads in the background. While the scene keeps more than one layout
+    /// (ADR-558), the layouts of the other towns of every person at this screen are queued after it, each person's towns in their list's order,
+    /// as many as are kept: a switch to another person, or a town of another faction opened, finds its layout built.
+    /// </summary>
     private void PrepareFirstTown(Core.Domain.Common.PlayerId player)
     {
-        if (IsInstanceValid(_scene) && _context.PlaysHere(player) && TownListPanel.TownsOf(_session.State, player) is [var first, ..])
+        if (!IsInstanceValid(_scene))
+        {
+            return;
+        }
+
+        var state = _session.State;
+        if (_context.PlaysHere(player) && TownListPanel.TownsOf(state, player) is [var first, ..])
         {
             _scene.Prepare(first.Id);
+        }
+
+        if (_scene.KeptLayouts <= 1)
+        {
+            return;
+        }
+
+        foreach (var person in state.Players.Select(p => p.Id).Where(_context.PlaysHere).OrderBy(p => p != player))
+        {
+            foreach (var town in TownListPanel.TownsOf(state, person))
+            {
+                _scene.PrepareLater(town.Id);
+            }
         }
     }
 

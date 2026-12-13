@@ -46,8 +46,8 @@
 | [301](#adr-301-town-screen-step-3-task-3-plot-states-walls-as-the-siege-has-them-streets-by-the-town-hall-banners-and-the-garrison-heros-banner-town-15-town-19-town-22-adr-291-2026-11-22) | Town screen step 3, task 3: plot states, walls as the siege has them, streets by the town hall, banners and the garrison hero's banner (TOWN-15, TOWN-19, TOWN-22, ADR-291, 2026-11-22) | implemented |
 | [302](#adr-302-town-screen-step-3-task-4-the-town-camera-turned-25-round-the-town-and-zoomed-in-two-steps-by-the-lens-easing-toward-a-building-behind-its-window-town-14-adr-292-2026-11-22) | Town screen step 3, task 4: the town camera, turned ±25° round the town and zoomed in two steps by the lens, easing toward a building behind its window (TOWN-14, ADR-292, 2026-11-22) | implemented |
 | [304](#adr-304-town-screen-step-3-tasks-5-and-6-the-bronze-outline-picking-unused-land-the-ring-of-plots-show-in-town-and-the-construction-scene-town-14-town-15-adr-090-adr-292-2026-11-23) | Town screen step 3, tasks 5 and 6: the bronze outline, picking unused land, the ring of plots, "Show in town" and the construction scene (TOWN-14, TOWN-15, ADR-090, ADR-292, 2026-11-23) | implemented |
-| [306](#adr-306-town-screen-step-3-task-7-the-fade-through-black-into-the-hero-shot-and-the-layout-loaded-ahead-town-23-adr-090-adr-292-2026-11-23) | Town screen step 3, task 7: the fade through black into the hero shot and the layout loaded ahead (TOWN-23, ADR-090, ADR-292, 2026-11-23) | implemented |
-| [308](#adr-308-town-screen-step-3-task-8-the-budget-overlay-the-town-scenes-budget-set-and-a-layouts-resources-let-go-town-23-adr-294-adr-306-2026-11-23) | Town screen step 3, task 8: the budget overlay, the town scene's budget set and a layout's resources let go (TOWN-23, ADR-294, ADR-306, 2026-11-23) | implemented |
+| [306](#adr-306-town-screen-step-3-task-7-the-fade-through-black-into-the-hero-shot-and-the-layout-loaded-ahead-town-23-adr-090-adr-292-2026-11-23) | Town screen step 3, task 7: the fade through black into the hero shot and the layout loaded ahead (TOWN-23, ADR-090, ADR-292, 2026-11-23) | implemented; partly superseded by ADR-558 |
+| [308](#adr-308-town-screen-step-3-task-8-the-budget-overlay-the-town-scenes-budget-set-and-a-layouts-resources-let-go-town-23-adr-294-adr-306-2026-11-23) | Town screen step 3, task 8: the budget overlay, the town scene's budget set and a layout's resources let go (TOWN-23, ADR-294, ADR-306, 2026-11-23) | implemented; partly superseded by ADR-558 |
 | [309](#adr-309-the-adventure-hud-redesign-one-arrangement-mirrored-parts-along-the-edges-and-a-bottom-row-of-equal-panels-icon-only-buttons-in-a-2--5-grid-adr-156-adr-186-adr-191-adr-204-adr-210-owners-mockups-2026-11-24) | The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24) | accepted |
 | [310](#adr-310-the-adventure-huds-frames-drawn-by-a-shader-a-bevelled-dark-panel-with-a-lit-worn-grey-rim-slots-sunk-in-the-panel-opacity-a-setting-adr-191-adr-294-adr-309-owner-2026-11-24) | The adventure HUD's frames drawn by a shader: a bevelled dark panel with a lit, worn grey rim; slots sunk in; the panel opacity a setting (ADR-191, ADR-294, ADR-309, owner, 2026-11-24) | implemented |
 | [311](#adr-311-every-frame-of-the-game-drawn-by-the-shader-windows-dialogs-tooltips-cards-buttons-the-rest-of-the-theme-in-its-grey-adr-191-adr-294-adr-310-owner-2026-11-24) | Every frame of the game drawn by the shader: windows, dialogs, tooltips, cards, buttons; the rest of the theme in its grey (ADR-191, ADR-294, ADR-310, owner, 2026-11-24) | implemented |
@@ -198,6 +198,7 @@
 | [552](#adr-552-the-models-two-texture-sets-1024-and-256-px-drawn-by-the-graphics-level-the-editors-model-textures-preference-owner-cont-8-adr-429-adr-437-adr-530-adr-531-adr-533-2026-12-12) | The models' two texture sets, 1024 and 256 px, drawn by the graphics level; the editor's Model textures preference (owner, CONT-8, ADR-429, ADR-437, ADR-530, ADR-531, ADR-533, 2026-12-12) | implemented |
 | [553](#adr-553-the-owners-notes-of-2026-12-12-a-shots-penalty-beside-the-cursor-a-green-check-mark-for-a-town-that-built-today-hero-portraits-as-tall-as-the-town-pictures-war-machines-in-colour-adr-204-adr-309-adr-421-adr-461-owner-2026-12-12) | The owner's notes of 2026-12-12: a shot's penalty beside the cursor, a green check mark for a town that built today, hero portraits as tall as the town pictures, war machines in colour (ADR-204, ADR-309, ADR-421, ADR-461, owner, 2026-12-12) | implemented |
 | [554](#adr-554-the-nature-models-trees-shrubs-obstacles-remains-a-hamlet-and-ground-plants-from-the-owners-packs-each-for-several-grounds-drawn-turned-and-sized-from-the-tiles-owner-adr-157-adr-425-adr-429-adr-489-adr-552-2026-12-13) | The nature models: trees, shrubs, obstacles, remains, a hamlet and ground plants from the owner's packs, each for several grounds, drawn turned and sized from the tiles (owner, ADR-157, ADR-425, ADR-429, ADR-489, ADR-552, 2026-12-13) | implemented |
+| [558](#adr-558-the-memory-setting-town-layouts-kept-a-faction-where-the-machine-has-room-a-loading-panel-where-it-has-not-owner-town-24-adr-306-adr-308-adr-530-adr-545-2026-12-13) | The memory setting: town layouts kept a faction where the machine has room, a loading panel where it has not (owner, TOWN-24, ADR-306, ADR-308, ADR-530, ADR-545, 2026-12-13) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1067,7 +1068,7 @@ TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](.
   before reopening the Hall.
 
 ### ADR-306: Town screen step 3, task 7: the fade through black into the hero shot and the layout loaded ahead (TOWN-23, ADR-090, ADR-292, 2026-11-23)
-**Status**: implemented. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 7.
+**Status**: implemented; the loader's "latest town wins" amended by ADR-558 (layouts kept as memory allows). The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 7.
 
 - **The fade**: when the 3D scene opens from the map, the map's last frame darkens to black and the town's hero shot comes up out of it,
   0.5 s in all at normal speed, scaled by the own heroes' speed setting as the construction scene is (ADR-090: slow 1 s, fast 0.25 s, none
@@ -1091,7 +1092,7 @@ TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](.
   (a route to Mosswatch loads Sylvan's layout in place of Haven's; the walk in opens it loaded).
 
 ### ADR-308: Town screen step 3, task 8: the budget overlay, the town scene's budget set and a layout's resources let go (TOWN-23, ADR-294, ADR-306, 2026-11-23)
-**Status**: implemented; the measurement on the reference PC and on the Deck waits for those machines. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 8.
+**Status**: implemented; its one kept layout amended by ADR-558 (layouts kept as memory allows); the measurement on the reference PC and on the Deck waits for those machines. The [town screen plan](../../docs/papers/town-screen-plan.md#implementation-plan)'s step 3, task 8.
 
 - **The overlay**: `BudgetOverlay`, a canvas layer over every screen in the game app, shows the frame's triangles, draw calls (with the shadow
   passes' share), the game's video memory and the frame time (the slower of the processor's and the graphics card's, each shown) against
@@ -3541,3 +3542,83 @@ models (ADR-429) and the vegetation pieces of the ground clutter (ADR-425, ADR-4
 - **Docs**: [adventure-map.md](../../docs/design/adventure-map.md) (nature models), [presentation.md](../../docs/design/presentation.md)
   (ground clutter, a living world), [development.md](../../docs/technical/development.md) (nature models),
   [architecture.md](../../docs/technical/architecture.md) (the map views).
+
+### ADR-558: The memory setting: town layouts kept a faction where the machine has room, a loading panel where it has not (owner, TOWN-24, ADR-306, ADR-308, ADR-530, ADR-545, 2026-12-13)
+**Status**: implemented (2026-12-13). Presentation only: no rule, save, map format or LAN change. One more field in the settings file
+(`interface.memory`, Auto when missing or unknown). Amends ADR-308's one kept layout (now the Keep less mode, and Auto's floor).
+
+- **Owner** (TOWN-24): "possibly we could introduce internal settings/mode - for low memory hardware : to load factions that are owned
+  by all players if there is enough memory otherwise - show loading bar; could also be applied to other memory consuming things;"
+- **The setting**: `InterfaceSettings.Memory` (`MemoryMode`: Auto, the default; Keep more; Keep less), in the game menu's settings
+  beside the graphics level (F10, `settings.memory*` in the text table). Saved as `"memory": "Auto" | "KeepMore" | "KeepLess"`; an older
+  file without it, or a number the game does not know, reads as Auto (an unknown name, as for the graphics level, leaves the file unread
+  and every setting at its default).
+- **The policy** (`MemoryPolicy`, Core.Domain/Presentation, engine-free): a view names what it keeps as a `MemoryUse` (its log name,
+  main memory each, video memory each, the most worth keeping) and asks the policy built from the setting, the graphics level and
+  what the machine reports (`MachineMemory`: Godot's `OS.get_memory_info()` "free" and "physical", read by `MemoryPolicies` in
+  Godot.Shared/Effects when a game begins and when the memory setting or the graphics level changes).
+  - `Keeps(use)`: Keep more the most; Keep less one; Auto one on the Low graphics level (weak machines) and on a machine reporting
+    nothing, else `1 + (free − 2 GB) / bytes each`, between one and the most.
+  - `HasVideoRoom(use, used)`: whether one more may be loaded to keep: always (Keep more), never (Keep less), Auto while the video memory
+    in use plus two more (the one kept and one a screen may still have to load) stays within `TownSceneBudget.VideoMemoryBytes`
+    (1 GB, ADR-308): up to 832 MB for town layouts.
+  - `IsOverVideoBudget(use, used)`: Auto only, no room left for one more to load (over 928 MB for town layouts): one kept thing goes.
+    Loading only with room and letting go only when over leaves what is kept between the two alone (with no gap Auto rebuilt a layout
+    on every switch). The margin of one is needed because Godot counts video memory let go a frame late and some only after a .NET
+    collection: with the ceiling at the 1 GB itself, `game-town-budget-kept` reached 1,044 MB.
+  - The game's log says what the policy keeps (`Memory (Auto, graphics High, 27.5 GB free): keeps 8 town layouts`).
+- **Town layouts** (`MemoryUses.TownLayouts`: 128 MB main memory, 96 MB video memory, at most 8 — a faction for each of eight players):
+  `TownScene3D.Memory` takes the policy; `KeptTownLayouts` keeps the layouts besides the one used last, built and dressed out of the
+  tree, the one used last first; the one used longest ago goes first, past the count, before a new layout loads without video room,
+  and once a use finds the video memory over the budget. A kept layout freed takes its meshes and pictures at once (ADR-308's rule).
+  - Which factions: those of the towns of the persons at this screen (`TownArrival`, the current player first), after the current
+    player's first town (ADR-306's `Prepare`); `PrepareLater` queues them on the loader (`TownLayoutLoader.Many`) while fewer than the
+    count are built or waiting and the video memory has room. The computer's players' towns are never opened on this screen, so their
+    factions are not loaded ("owned by all players" read as all the players at this screen).
+  - A layout prepared in the background is built in one frame and its plots dressed in the next (two frames of 7–90 ms, not one).
+- **The loading panel** (owner: "otherwise - show loading bar"): a town whose layout is neither built nor in from the loader
+  (`TownScene3D.Open` returns `TownSceneShow.Loading`) shows the screen's backdrop with a bevelled panel "Loading the town…"
+  (`TownLoadingPanel`, `town.loading`) for one frame, then the layout is loaded and built on the game thread and the scene raises
+  `LayoutLoaded`, on which the screen shows the town. A town shown before stays open under the panel, so the map does not come back for a
+  frame. No progress bar: the load is one synchronous step after the panel is drawn, with nothing to count. The open's time on the
+  budget overlay (`LastOpenMilliseconds`) includes the wait.
+- **Measured** (`tools/perf-game.ps1`, the benchmark map Eight kingdoms 256² generator v28, 8 persons, 4 town types held, 16 switches;
+  `-Memory` and `-Switches` added; the GPU and CPU times and counts trusted over fps, which jumps 110/64/32 on the laptop):
+  - A layout: 32–75 MB of video memory (the four held: +54, +75, +32, +63 MB) and 5–10 MB of static memory. Built from files in
+    23–118 ms on a loaded machine (9–16 ms quiet), dressed in 27–95 ms the first time; a kept layout dressed again in 1–18 ms.
+  - Quiet machine: Keep less idle 747 MB video memory, 856 MB at the end, every GameTimings budget met; Keep more idle 906 MB, 1,008 MB at
+    the end. The switches' times are the same (second round 54–102 ms against 59–94 ms, mean about 77 ms both): the layout is built and
+    dressed in the frames after a switch, not in it (ADR-306 already). Idle GPU 8.6 against 9.3 ms. Orphan nodes 615 against 2,073
+    (the kept layouts out of the tree).
+  - Auto on the same machine (27.5 GB free: 8 kept by count) keeps the four layouts after the first round and builds none again (only the
+    dressing, 1–18 ms), idle 883 MB; Keep less builds a layout again in nearly every switch (23–118 ms plus 27–95 ms of dressing).
+  - Opening a town of a faction not kept (`game-town-budget`, Keep less, ] through eight types): 40–370 ms under Movie Maker on a quiet
+    machine, 0.3–5.2 s on one loaded by other work (frames of 150–870 ms GPU time), against 10–250 ms before with the layout loaded in
+    the open's frame: the open's time now counts the panel's frame and the build's, which the player sees as the panel rather than a
+    frozen map. A town kept opens in 11–15 ms quiet. Video memory with Keep less 677–961 MB over 16 opens (the 1 GB held).
+  - Godot's threaded load finishes a layout's many resources a frame at a time: 1.3–6.6 s under Movie Maker. Hence the synchronous
+    build after the panel's frame for an open; the loader's threads stay for the background `Prepare`.
+- **Budgets**: GameTimings stays as it was (800 MB video memory, 400 ms a switch); `perf-game.ps1` checks with Keep less by default, so
+  the map's video memory budget keeps measuring the map with one layout. With Auto or Keep more the idle video memory is over 800 MB by
+  the layouts kept, which is the point; the town scene's 1 GB (ADR-308) is what Auto holds to. Smoke `game-town-budget` runs Keep less
+  (the town scene's budget as before), `game-town-budget-kept` Auto (three to five layouts kept, at most 993 MB).
+- **Tests**: `MemoryPolicyTests` (the default, each mode, Auto by free memory 0 / 2 / 2.25 / 2.75 / 4 GB, Low graphics, unknown memory,
+  the town layouts' numbers, `Of` normalizing, the video room and the over-budget gap); `SettingsFileTests` (the mode kept, Auto from an
+  older file and from an unknown value); `LocalisationTests` and the size ratchet as they were (`TownScreenPanel` 1,357 to 1,377 lines of its 1,380 for the loading panel's wiring, its family 3,037 of 3,040: the next town-screen change moves the panel's wiring into a class of its own; `TownScene3D` 787 of 800 after `KeptTownLayouts` and `TownSceneShow` moved out) (`KeptTownLayouts` and `TownSceneShow`
+  their own files, `TownScene3D.cs` 787 lines). Smoke: `game-town-loading` (Keep less: the panel drawn over the backdrop, the town in
+  the next frame), `game-town-budget` (Keep less, 677–961 MB), `game-town-budget-kept` (Auto, at most 993 MB), with `game-town-open`,
+  `-arrival`, `-route`, `-build`, `-hall-open`, `-layouts`, `game-hot-seat-shared` and `game-graphics`.
+- **Docs**: design/presentation.md (the Memory setting, the F10 list, the town screen's loading panel), technical/architecture.md
+  (`MemoryPolicy`, the town scene), technical/development.md (perf-game's `-Memory` and `-Switches`, the two budget smokes).
+- **Other memory users the policy can take** (not applied yet; each a `MemoryUse` and a view asking `Keeps`): the scenery models of
+  both graphics levels' texture sets (ADR-552) kept on a level change; the battle fields' scenes and the siege layouts kept between
+  battles; music and ambient streams kept decoded; the minimap's layer buffers (2.8 MB a switch, ADR-545's open list) kept per person;
+  the hero and town portraits warmed at a game's start; the other level's adventure chunks kept built after a level switch.
+- **Not taken**: a progress bar (nothing to count in one synchronous build; a panel says the same); the open waiting for the loader's
+  threads (seconds, above); instantiating the layout on a thread (Godot's scene instancing belongs on the main thread for a tree that
+  joins it); `GC.Collect` after a layout goes (the wrappers' lag is below); the video card's total memory in the policy (Godot has no
+  API for it; the used count and the fixed 1 GB stand in); the free memory read again every turn (read at a game's start and on a
+  setting change).
+- **Open**: the video memory still climbs 25–60 MB per town type opened until .NET collects (Keep less from 719 to 955 MB over 16
+  switches; the same before this change, 688–899 MB in `game-town-budget`): some wrappers keep their resources until a collection, not
+  freed at once as ADR-308 means; the budget measured on the reference PC and the Deck (ADR-308's open item) now for both modes.

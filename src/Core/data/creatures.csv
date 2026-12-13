@@ -123,8 +123,8 @@ stronghold.roc,Roc,stronghold,4,Medium,stronghold.thunderbird,A,13,11,22,30,121,
 stronghold.thunderbird,Thunderbird,stronghold,4,Medium,,A,14,12,23,31,122,24,10,14,,,,3103,2.5,1740,,beast,Flying; Caster nature.call-lightning 1,tier 4 as in the sandbox
 stronghold.cyclops,Cyclops,stronghold,4,Medium,stronghold.cyclops-king,B,17,14,14,19,93,11,5,11,12,,,2934,2.5,1320,,giant,,not flying (sandbox flag was copy-paste)
 stronghold.cyclops-king,Cyclops King,stronghold,4,Medium,,B,19,16,14,20,100,12,6,12,16,,,3456,2.5,1740,,giant,RangedRetaliation,
-stronghold.behemoth,Behemoth,stronghold,5,Large,stronghold.ancient-behemoth,,25,20,42,62,250,18,9,13,,,,21125,1,3300,crystal 1,beast,,not flying (sandbox flag was copy-paste)
-stronghold.ancient-behemoth,Ancient Behemoth,stronghold,5,Large,,,28,23,44,69,276,20,10,14,,,,27679,1,4300,crystal 2,beast,Relentless 15,
+stronghold.behemoth,Behemoth,stronghold,5,Medium,stronghold.ancient-behemoth,,25,20,42,62,250,18,9,13,,,,21125,1,3300,crystal 1,beast,,not flying (sandbox flag was copy-paste)
+stronghold.ancient-behemoth,Ancient Behemoth,stronghold,5,Medium,,,28,23,44,69,276,20,10,14,,,,27679,1,4300,crystal 2,beast,Relentless 15,
 swamp-bestiary.lizardman,Lizardman,swamp-bestiary,1,Small,swamp-bestiary.lizard-warrior,A,5,5,2,3,11,11,5,10,4,,,31,16,60,,reptile,,sandbox listed the name only; stats are new
 swamp-bestiary.lizard-warrior,Lizard Warrior,swamp-bestiary,1,Small,,A,6,6,2,3,11,12,5,11,4,,,36,16,80,,reptile,FirstStrike,sandbox listed the name only; stats are new
 swamp-bestiary.kappa,Kappa,swamp-bestiary,1,Small,swamp-bestiary.kappa-shaman,B,6,4,2,4,9,13,6,13,,,,31,15,65,,fey,Relentless 10,sandbox listed the name only; stats are new

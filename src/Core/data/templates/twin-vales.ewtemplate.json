@@ -1,5 +1,5 @@
 {
-  "formatVersion": 12,
+  "formatVersion": 13,
   "name": "Twin Vales",
   "description": "A tournament for two: each player builds up in a valley of its own, cut off from the other's and the same as it. A start, a vale with a town behind it and strongly held heights at the far end, enough for a month.",
   "tournament": true,
@@ -16,6 +16,7 @@
     "treasure": "Enforced",
     "guardWay": "Enforced"
   },
+  "minePiles": true,
   "zones": [
     {
       "id": "start-1", "type": "PlayerStart", "owner": 0, "size": 3, "mirror": "start-2",

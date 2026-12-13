@@ -168,7 +168,7 @@ public class SettlementPlacerTests
         var template = Duel() with { Zones = [.. Duel().Zones.Select(z => z with { ExtraPiles = 20 })] };
 
         var map = Generate(template);
-        var piles = map.Objects.OfType<ResourcePile>().ToList();
+        var piles = map.Objects.OfType<ResourcePile>().Where(p => !map.MinePiles.ContainsKey(p.Id)).ToList(); // the mines' own piles aside (ADR-557)
 
         Assert.Equal(20 * template.Zones.Count, piles.Count);
         Assert.True(piles.Count(p => p.Resource == ResourceType.Gold) > piles.Count(p => p.Resource == ResourceType.Crystal));

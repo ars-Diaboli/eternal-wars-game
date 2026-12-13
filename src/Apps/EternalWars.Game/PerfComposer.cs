@@ -21,7 +21,10 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
         var probe = new GamePerfProbe { Name = "PerfProbe" };
         parts.Root.AddChild(probe);
         probe.Bind(
-            new GamePerfHost(() => Start(Path.GetFullPath(map)), Contents, Look, EndTurn, () => parts.World.LastObjectRebuild, () => parts.World.ObjectBatches),
+            new GamePerfHost(
+                () => Start(Path.GetFullPath(map)), Contents, Look, EndTurn, () => parts.World.LastObjectRebuild, () => parts.World.ObjectBatches,
+                () => GodotObject.IsInstanceValid(parts.Hud) && parts.Hud.TownScreen.Scene is { } town && GodotObject.IsInstanceValid(town) && town.IsPreparing,
+                LaunchArguments.PerfSwitches ?? 8),
             Path.GetFullPath(report));
     }
 

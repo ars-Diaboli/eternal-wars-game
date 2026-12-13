@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
+using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.Shared.Towns;
 using EternalWars.Godot.UI.Hud;
 using Godot;
@@ -21,6 +22,9 @@ internal sealed class TownComposer(GameParts parts)
         town.Bind(parts.Session);
         town.Speed = () => parts.Context?.Speeds.OwnHeroes ?? AnimationSpeed.Normal; // the construction scene's speed (ADR-090, ADR-304)
         town.Graphics = GraphicsLevel.Of(parts.Interface.Graphics); // the layout's occlusion and bloom by the graphics level (ADR-530)
+        var memory = MemoryPolicies.Of(parts.Interface); // the layouts kept, by the memory setting on this machine as the game begins (ADR-558)
+        town.Memory = memory;
+        GD.Print(memory.Describe(MemoryUses.TownLayouts));
         hud.TownScreen.Scene = town;
         hud.TownScreen.Hovered += (name, state) => parts.Hud.StatusBar.ShowSubject(name, state);
         parts.Screens.ShowTown(town, parts.World, parts.Camera, sun);

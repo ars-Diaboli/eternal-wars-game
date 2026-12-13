@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Turns;
@@ -11,7 +12,7 @@ namespace EternalWars.Godot.UI.Editor.Template;
 
 /// <summary>
 /// The template's own settings in the inspector, shown when nothing is selected: name, description, players and teams, tournament, hero
-/// limit, underground, symmetry, the connections' guard, the fairness rules, roads, week events and the sizes it is made for. <paramref name="refresh"/> asks for
+/// limit, underground, symmetry, the connections' guard, the fairness rules, the piles beside mines, roads, week events and the sizes it is made for. <paramref name="refresh"/> asks for
 /// the inspector and the sizes to show again at the end of the frame; <paramref name="showSizes"/> refills the top row's sizes.
 /// </summary>
 internal sealed class TemplateSettingsInspector(TemplateInspectorForm form, TemplateEditorSession session, Action refresh, Action showSizes)
@@ -43,6 +44,7 @@ internal sealed class TemplateSettingsInspector(TemplateInspectorForm form, Temp
         form.Choice("Connection guard", Enum.GetValues<ConnectionGuard>(), t.ConnectionGuard, v => session.UpdateTemplate(x => x with { ConnectionGuard = v }),
             icon: g => GuardIcon(g));
         ShowFairness(t);
+        form.Check(Texts.Line("template.mine-piles"), t.MinePiles, v => session.UpdateTemplate(x => x with { MinePiles = v }), Texts.Line("template.mine-piles.tip"));
         ShowRoads(t);
         ShowWeekEvents(t);
         ShowSizes(t);

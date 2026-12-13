@@ -657,6 +657,16 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       sized ±10 % from its tile (front-facing ones ±45°), large ones 18 % larger; the old trees and plant clutter dropped; the
       generator's like-by-like scenery and caps a fill (skeletons 1, hamlet buildings 3; generator v28); Ember March, Towns,
       Frostfang Pass and Four Banners dressed with them
+- [x] CONT-2 (ADR-556): the Behemoth line Medium (3×3); Large (4×4) only for the great dragons and the Bone, Ghost and Lich Dragon
+- [x] RMG-23, piles by mines (ADR-557): 0–3 piles of a mine's own resource beside its entrance (20 / 40 / 30 / 10 %), each a day of
+      its output, treasure but no band's pile; the template's "Piles by mines" switch (format v13); generator v29
+- [x] A town layout kept a faction (TOWN-24, ADR-558): the memory setting (Auto, Keep more, Keep less) and `MemoryPolicy`; layouts of
+      the factions at this screen kept by free memory and the 1 GB video budget; a loading panel for a layout not kept
+- [x] CONT-4 (ADR-559): departures.md compares every system with HoMM5 and Olden Era instead of departing from HoMM3, with ten open
+      twists for the owner
+- [ ] Left by them: the mines' piles unguarded (a mine's guard is its own stack) and a rare mine's day one unit; the 25–60 MB of video
+      memory a town type opened held until .NET collects; no total video memory figure (Auto uses a fixed 1 GB); the town budget on the
+      reference PC and the Deck in both memory modes
 - [ ] Left by the nature packs: the grounds in [environment-gaps.md](../docs/content/environment-gaps.md) (ice, lava, subterranean,
       coal mine and stone circles almost bare; the stony clutter everywhere); palm leaves without alpha; a few hulls taller than their art
 - [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to

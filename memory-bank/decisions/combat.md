@@ -30,6 +30,7 @@
 | [515](#adr-515-magic-channel-and-the-blinding-attack-the-familiars-and-the-unicorns-owner-adr-042-adr-177-2026-12-06) | Magic channel and the blinding attack: the Familiars and the Unicorns (owner, ADR-042, ADR-177, 2026-12-06) | implemented |
 | [517](#adr-517-the-druids-cast-regrowth-instead-of-call-lightning-owner-adr-513-2026-12-06) | The Druids cast Regrowth instead of Call Lightning (owner, ADR-513, 2026-12-06) | implemented |
 | [539](#adr-539-the-battles-reach-on-arrays-hot-paths-that-allocate-nothing-and-an-event-bus-whose-publish-allocates-nothing-adr-446-adr-521-adr-524-2026-12-12) | The battle's reach on arrays, hot paths that allocate nothing, and an event bus whose publish allocates nothing (ADR-446, ADR-521, ADR-524, 2026-12-12) | implemented |
+| [556](#adr-556-the-creatures-battle-sizes-settled-the-great-dragons-44-the-behemoths-hydras-dragonyte-and-faerie-dragon-33-owner-cont-2-adr-070-adr-074-2026-12-13) | The creatures' battle sizes settled: the great dragons 4×4, the Behemoths, Hydras, Dragonyte and Faerie Dragon 3×3 (owner, CONT-2, ADR-070, ADR-074, 2026-12-13) | implemented |
 
 
 ### ADR-009: Initiative orders turns, one action per round
@@ -482,3 +483,19 @@ of its spells by id with casts left.
   games with no pin set again. Allocated 593–613 to 135–138 MB a 24 battles; the estimates' time a game, median, 8.9 to 4.6 s
   (45 % to 33 % of the turns); the computer's battle turns under the trace 14.9 to 9.8 s. The allocation tests failed first (a
   reach hit 96–1,088 B, `Threat` 40–672 B, a publish 24, 200 and 208 B); two order tests of the bus pass on the old and the new.
+
+### ADR-556: The creatures' battle sizes settled: the great dragons 4×4, the Behemoths, Hydras, Dragonyte and Faerie Dragon 3×3 (owner, CONT-2, ADR-070, ADR-074, 2026-12-13)
+**Status**: implemented (2026-12-13). Answers CONT-2's size question (ADR-074 left it to the visuals); the rest of the roster review stays open. Data only: no rule, format or LAN
+change.
+
+- **Owner**: "behemoth, hydra - 3x3 cells; black, green, red, azure, gold dragons - 4x4; dragonite, faerie dragon 3x3".
+- **Decision**: a size is the side of the stack's square footprint (Small 2, Medium 3, Large 4; ADR-005, ADR-021). The Behemoth and the
+  Ancient Behemoth go from Large to Medium; the five great Dragon Utopia dragons stay Large, the Hydra, Chaos Hydra, Dragonyte and Faerie
+  Dragon stay Medium. The Bone, Ghost and Lich Dragon, which the answer does not name, stay Large. 8 of 189 creatures are Large (85 Small,
+  96 Medium).
+- **Effect**: a Medium Behemoth takes 9 cells instead of 16, gives the shot cover of a Medium stack (one eighth instead of two, ADR-035)
+  and fits gaps a Large one did not. `sim towns` (32 battles a side, base one-week armies): Stronghold's total win rate 56 % to 51 %
+  (against Haven 12 to 6 %, Sylvan 23 to 32, Academy 65 to 67, Necropolis 85 to 82, Inferno 71 to 28, Dungeon 60 to 76, Swamp 73 to
+  67; 32 battles swing a match-up by several points). The numbers stay placeholders (ADR-118).
+- **Tests**: the whole suite unchanged (no pin holds a Behemoth's size).
+- **Docs**: [combat.md](../../docs/design/combat.md) (the size policy).

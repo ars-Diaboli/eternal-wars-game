@@ -9,6 +9,24 @@ ADR-242). The November refactoring plan is closed (ADR-226; the plan is in [docs
 Detail: [roadmap.md](roadmap.md).
 
 ## Last work
+- The owner's answers of 2026-12-13 (ADR-556 … ADR-559), three built by agents side by side:
+  - CONT-2 (ADR-556): the Behemoth and Ancient Behemoth Medium (3×3); Large only for the five great Dragon Utopia dragons and the
+    Bone, Ghost and Lich Dragon (8 of 189). `sim towns`: Stronghold 56 % to 51 % overall.
+  - RMG-23 (ADR-557): each mine rolls none, one, two or three piles of its own resource (20 / 40 / 30 / 10 %, mirrored zones alike)
+    beside its entrance, each a day of its output, the way in kept open; treasure for the fairness check, no pile of a band, left at
+    their day by the treasure repair and following a mine swap (`SettlementPlacer`, `GeneratedMap.MinePiles`, `FairnessRepairs`); the
+    template's `minePiles` switch (format v13, on by default; the inspector's "Piles by mines"). Generator v29; attempts a map 1.37
+    against 1.39 without the piles over 240 seeds; work counts pinned again (duel 403 → 384 commands, 10 → 9 battles; ffa-4 359 → 356,
+    3 → 11).
+  - TOWN-24 (ADR-558): `InterfaceSettings.Memory` (Auto, Keep more, Keep less) and the engine-free `MemoryPolicy` / `MemoryUse`
+    (Core.Domain/Presentation; `MemoryPolicies` reads the machine). The town scene keeps the layouts of the factions at this screen
+    (`KeptTownLayouts`, `PrepareLater`), up to 8 by free memory, loading one more only within 1 GB of video memory; a layout not kept
+    opens behind "Loading the town…" (`TownLoadingPanel`). perf-game `-Memory` / `-Switches`; smoke `game-town-loading`,
+    `game-town-budget-kept`.
+  - CONT-4 (ADR-559): [departures.md](../docs/design/departures.md) is "Eternal Wars beside HoMM5 and Olden Era": ten areas, each a
+    table and why we differ, Olden Era as of its Early Access (patch 0.82) with † on facts no official source confirms, and ten open
+    twists that can become open questions.
+  - Open: the roadmap's "Left by them" under these lines.
 - The nature packs (ADR-554, ADR-555, 2026-12-13): the owner's model packs, generated with ChatGPT (set 1: woodland, conifers, tropical, desert,
   wetland, winter, wasteland and others; set 2: creature remains, giant skeletons, a medieval hamlet) imported by
   `tools/nature-models.py` into `models/nature/` and new `models/clutter/` plants, 286 models catalogued in

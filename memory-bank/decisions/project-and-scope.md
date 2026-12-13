@@ -28,6 +28,7 @@
 | [226](#adr-226-closing-the-refactoring-plan-adr-202--adr-224-2026-11-19) | Closing the refactoring plan (ADR-202 … ADR-224, 2026-11-19) | implemented |
 | [235](#adr-235-the-godot-check-of-what-adr-148-had-not-seen-resurrection-the-intel-spells-the-ais-battle-magic-a-hand-set-guild-spell-a-dug-hole-meteor-showers-rubble-adr-148-adr-177-2026-11-19) | The Godot check of what ADR-148 had not seen: Resurrection, the intel spells, the AI's battle magic, a hand-set guild spell, a dug hole, Meteor Shower's rubble (ADR-148, ADR-177, 2026-11-19) | done |
 | [498](#adr-498-release-builds-a-commit-exported-for-windows-x64-in-a-worktree-of-its-own-after-the-tests-with-a-launch-check-2026-12-05) | Release builds: a commit exported for Windows x64 in a worktree of its own, after the tests, with a launch check (2026-12-05) | implemented |
+| [559](#adr-559-the-design-comparison-is-with-homm5-and-olden-era-not-homm3-departuresmd-sets-each-system-beside-both-and-keeps-open-twists-owner-cont-4-adr-008-adr-116-2026-12-13) | The design comparison is with HoMM5 and Olden Era, not HoMM3: departures.md sets each system beside both and keeps open twists (owner, CONT-4, ADR-008, ADR-116, 2026-12-13) | accepted |
 
 
 ### ADR-034: Scope: slice towns, platforms, modding, tooling, random-map features
@@ -699,3 +700,38 @@ Thirteen new smoke scenarios in `tools/smoke-godot.ps1` (run in Godot 4.7.2; fra
   The export templates must match the editor's version exactly; `-InstallTemplates` downloads the official ones (~1.2 GB).
 - **Not yet**: Linux and macOS presets, an icon, version numbers in the executable, signing, a CI job (CI has no Godot).
 
+### ADR-559: The design comparison is with HoMM5 and Olden Era, not HoMM3: departures.md sets each system beside both and keeps open twists (owner, CONT-4, ADR-008, ADR-116, 2026-12-13)
+**Status**: accepted (2026-12-13); the document is written. No rule change. The owner's answer to CONT-4 ("More twists: which other
+systems should depart from HoMM3?") in `open-questions.md`: "revise that doc, drop homm3, add comparison to olden era and homm5".
+
+- **What the doc now holds**: [departures.md](../../docs/design/departures.md), "Eternal Wars beside HoMM5 and Olden Era", no longer
+  lists departures from HoMM3. For ten areas (adventure map and movement, towns and economy, creatures and growth, heroes and skills,
+  magic, combat, AI, random maps and the editor, multiplayer and modes, presentation) a table sets Eternal Wars' current rules beside
+  HoMM5 (with Hammers of Fate and Tribes of the East) and Olden Era, then says where we differ on purpose and why, citing the ADRs. The
+  rules are the design docs'; the page restates them only as short cells with links. It ends with ten **open twists** for the owner
+  (below) and a source list.
+- **Olden Era's state**: in Early Access on PC since 30 April 2026 (Unfrozen; Ubisoft with Hooded Horse), patch 0.82 in November 2026,
+  no 1.0 date; six factions (Temple, Necropolis, Grove, Dungeon, Hive, Schism). Its rules still change, so the page may need a look when
+  it reaches 1.0.
+- **Sources**: Olden Era from official sources first: Unfrozen's devlogs on Steam (#1, #2, #5, #6, #10, #11, #14), the Steam FAQ posts of
+  2024, the Early Access, alliances, damage formula and patch posts of 2026, the Steam page, Unfrozen's news and roadmap, Ubisoft's
+  Gamescom reveal. Facts only community sources give (the Hooded Horse wiki, heroes3wog.net, guides, Wikipedia) carry a † on the page:
+  seven resources with alchemical dust for sulfur, regions held through their town, 7 tiers a faction, might and magic classes, rounds
+  ordered by Initiative with Speed for ties, movement now from the hero, a breath hitting the hex behind, a choice of bonus at town hall
+  and fort levels. Not found at all: the combat grid's size, large creatures, war machines, the AI. HoMM5 from the game, its manual and
+  Wikipedia; its combat field is a square grid with 2×2 large creatures and an initiative timeline (ATB).
+- **The main differences recorded**: the creature choice in the dwelling (7 of 9) where both put it in the upgrade; 2×2 to 4×4
+  footprints on a 30 × 24 square field against HoMM5's 1 or 2×2 cells and Olden Era's hexes; one action a round (Olden Era's rounds are
+  close, HoMM5's timeline is not); six schools tied to towns against four schools plus Olden Era's neutral travel magic; skill groups
+  against HoMM5's skill wheel and Olden Era's subskills and subclasses; no faction-wide progression against Olden Era's Faction Laws;
+  virtual caravans; refog; LAN only with a simultaneous first week against online ranked play and simultaneous turns until contact;
+  Arena and Tournament against Olden Era's drafted Arena and Single Hero mode; the generator's templates and measured fairness; dark,
+  realistic light.
+- **Open twists** (candidates, none accepted; each would become an open question): a kingdom's progression (a faction tree, or a choice
+  of bonus at town hall and fort levels); spell research in the guild; abilities charged during a battle; hero subclasses for a pair of
+  groups at Expert; caravans that walk the map and can be caught; simultaneous turns until contact in every LAN game and a chess clock;
+  single-hero games outside the tournament; artifact sets whose bonus grows with each piece; travel magic for every hero by level;
+  converting a captured town.
+- **Not taken**: no rule of either game is adopted by this ADR; the page names them only as reference points, and every design stays our
+  own. [missing-mechanics.md](../../docs/design/missing-mechanics.md) stays the list of what other games have and we lack (it still
+  speaks of HoMM3 with HotA and HoMM5); the overview's and `docs/README.md`'s line for departures.md follows the new title.

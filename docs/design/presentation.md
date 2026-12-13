@@ -83,6 +83,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
   and in the town scene; the "Atmosphere" switch keeps its meaning (the mood on or off) at every level. The map editor, which draws every
   object of the map, has the models' texture set alone as its preference ("Model textures": full by default, or light; from the next map
   opened). The models' levels of detail are Godot's own, made on import, at the renderer's threshold at every level.
+- **Memory** (ADR-558): how much the game keeps loaded to spare a wait, a setting on this computer below "Graphics": **Auto** (default)
+  keeps the town scenes of the factions the people at this screen hold (their towns', each person's in the town list's order, at most
+  eight) while the computer's free memory leaves 2 GB over and the game's video memory leaves room under the town scene's 1 GB for one
+  more and for one to open after it; one goes when no room is left to open one; on the Low graphics level it keeps one. **Keep more** keeps one a faction whatever the computer reports; **Keep less** keeps one.
+  A kept town scene opens at once and a hot-seat switch to its owner builds nothing; a scene not kept is built when its town opens,
+  behind a "Loading the town…" panel for that frame. Only the town scenes follow the setting today.
 - **No first-sight stutter** (ADR-494): as a game begins, every way the map draws something (the water, the glows, the effects, each
   kind of object) is drawn once out of sight, so the first time one comes into view does not stall a frame.
 - **A living world** (ADR-489): trees, shrubs and ground plants sway in the wind (a vertex shader; stiff pieces such as pebbles, bones,
@@ -116,7 +122,7 @@ creatures and buildings, heraldic player colours, iconic map objects).
   the top corner, which takes the clicks on it, and the town list in its own panel below; the hero list at the other edge; the bottom row above the
   status bar; the resources on the top bar and the calendar (date, week's event; a tournament's countdown, "Battle in 5 days", ADR-366) on
   the status bar's right end (ADR-225, ADR-309);
-  full-screen town and hero screens. The F10 menu has four tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the ground clutter, the atmosphere, the graphics level, the window mode, the icons, the cursors, the language), "Sound" (below) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
+  full-screen town and hero screens. The F10 menu has four tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the ground clutter, the atmosphere, the graphics level, the memory setting, the window mode, the icons, the cursors, the language), "Sound" (below) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
   opacity).
 - **Bottom row** (ADR-309): above the status bar, framed panels of one height: from the edge away from the minimap the selected hero's
   card and its army strip, from the minimap's edge End turn and the action buttons (mirrored with the layout). With no own hero selected
@@ -380,7 +386,8 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
 ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504; the plan and its 3D scene: [town-screen-plan.md](../papers/town-screen-plan.md).
 - **Main screen**: under the resource bar, whose small close button leaves the town; the player's towns float in the main area's
   top-right corner as the adventure map's town list (a click opens one; [ and ] step through them). The main area is the town's 3D scene where its town type
-  has a layout (every playable town type has one), else the faction's key painting. In the scene each built building stands on its plot (a greybox block with
+  has a layout (every playable town type has one), else the faction's key painting; a layout the memory setting did not keep (ADR-558) is
+  built when its town opens, the main area showing "Loading the town…" over its backdrop for that frame. In the scene each built building stands on its plot (a greybox block with
   a roof and its name on a sign until it has a model), in scaffolding on the day it goes up, and unbuilt plots are bare land; once the
   town has the Capitol its two closed dwelling plots hold citizens' homes. Streets and houses fill the town in three steps by the town
   hall's level (village, town, city); walls rise with the fort as the siege has them (the wall and gate, then the moat, then towers);

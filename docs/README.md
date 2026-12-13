@@ -19,7 +19,7 @@ The game design document, split by mechanic. Start at the overview.
 | [random-maps.md](design/random-maps.md) | Templates and the random map generator |
 | [tools.md](design/tools.md) | Map editor, 2D harness, headless simulator |
 | [presentation.md](design/presentation.md) | Art direction, camera, UI, audio |
-| [departures.md](design/departures.md) | Deliberate departures from HoMM3 |
+| [departures.md](design/departures.md) | Eternal Wars beside HoMM5 and Olden Era: where we differ on purpose, and why |
 | [missing-mechanics.md](design/missing-mechanics.md) | HoMM3/HotA and HoMM5 mechanics we lack, with status and next candidates |
 
 ## Content: catalogs, lore and asset prompts (`content/`, `content/prompts/`)

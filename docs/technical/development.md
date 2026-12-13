@@ -157,11 +157,11 @@ model, then import the apps; `--check` writes nothing and exits 1 when a set is 
 fails then too. Which set is drawn: `ModelTextureSets` (the game's graphics level, the editor's Model textures preference).
 
 ## Game timing
-`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Settings <file>] [-GameArguments ...] [-Sound]`
+`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-GameArguments ...] [-Sound]`
 times the game on a large map played hot-seat (ADR-472), on the same generated maps as `perf-editor.ps1` (`.perf/`). It runs the game in a
 real window with vsync off and `--map=<file> --perf=<report>`: `PerfComposer` starts the map with every colour played by a person here, and
-`GamePerfProbe` times the start (to the first frame that shows the map), idle frames, a slow pan of the camera round the map, then eight
-turns ended one after another: each switch from End turn to the end of the frame that shows the next person's map, and the frames after it.
+`GamePerfProbe` times the start (to the first frame that shows the map), idle frames once the town layouts asked for are built, a slow pan
+of the camera round the map, then eight turns ended one after another (`-Switches 16`, `--perf-switches=16`, a second round): each switch from End turn to the end of the frame that shows the next person's map, and the frames after it.
 `GameTimings` goes to `.perf/game-run<N>/report.txt`, with how many objects the switches kept and drew again (the map view's
 `LastRebuild`); `godot.log` (and the script's output) has a line a switch with the part spent in End turn and its events, and under it
 what the views' handlers took of it, the eight dearest by view class and what each heard (`HandlerTimes`, ADR-521): a slow switch names
@@ -173,7 +173,10 @@ held to `GameTimings.FrameBudget` (counts, a tenth over what the benchmark map c
 the frame draws every person's view of the objects, which Phase 2 of the code health plan removes), but the run fails when more than
 1,500 more nodes are alive after the switches than before, or any more outside the tree. `-Map tools/smoke/quests.ewmap.json` times a map whose two people know the same objects, so the
 switches keep them. `-Settings <file>` starts every run from that settings file (`{"interface":{"atmosphere":false}}` to time the map
-without its mood, `{"interface":{"graphics":"Low"}}` at the cheapest graphics level, ADR-530), `-GameArguments '--pipelines'` passes the game more arguments (the pipelines each frame compiled are printed with
+without its mood, `{"interface":{"graphics":"Low"}}` at the cheapest graphics level, ADR-530). `-Memory` is the memory setting the runs play with
+(ADR-558), Keep less by default (also put into a `-Settings` file that has none): one town layout kept, so the budgets hold the map's own
+video memory and a switch that builds the next person's layout; `-Memory KeepMore -Switches 16` times the switches with every person's
+layout kept (the log has a line for each layout built, with the video memory then). `-GameArguments '--pipelines'` passes the game more arguments (the pipelines each frame compiled are printed with
 the switches). The times are this computer's and vary with its state (a laptop's switches by several times from run to run): compare
 runs made one after another on one machine, and trust the counts and the handlers' shares before the milliseconds.
 
@@ -214,7 +217,9 @@ scene's opening time (a second). `--budget` starts with it shown and logs a `Bud
 error the first time a scene (the map, a battle, a town) is over the triangles, the draw calls or the video memory, which fails a smoke
 scenario (ADR-521);
 `--budget=2560x1440` also renders the 3D that wide whatever the window. `./tools/smoke-godot.ps1 -Only game-town-budget` goes round the
-eight fully built greybox towns twice that way: read the numbers in its `godot.log`. `game-map-budget` does the same for the adventure map with its HUD (Ember
+eight fully built greybox towns twice that way with the memory setting's Keep less (one layout kept), `game-town-budget-kept` with Auto
+(the layouts kept while the video memory leaves room, ADR-558; a `Town layout built in … ms` line for each layout built): read the numbers in
+its `godot.log`. `game-map-budget` does the same for the adventure map with its HUD (Ember
 March at 2560×1440), `game-battle-budget` for a siege battle (`Budget [battle]`); Godot's draw call count is the 3D scene's, the 2D HUD's canvas is not in it. The times are the machine's own.
 
 ## Release build

@@ -14,17 +14,21 @@ namespace EternalWars.Godot.UI.Hud;
 /// <param name="EndTurn">Ends the current person's turn, as End turn does once answered; false when the game refused it.</param>
 /// <param name="LastRebuild">How many objects the map view drew again and kept at its last change of viewer, every level summed.</param>
 /// <param name="Batches">How many batches the map's object views draw with, every level summed.</param>
+/// <param name="Busy">Whether the game still prepares in the background what it keeps (the town layouts, ADR-558): the settling waits for it.</param>
+/// <param name="Switches">How many turns to hand over.</param>
 public sealed record GamePerfHost(
     Action Start,
     Func<string> Contents,
     Action<Vector2> Look,
     Func<bool> EndTurn,
     Func<(int Redrawn, int Kept)> LastRebuild,
-    Func<int> Batches);
+    Func<int> Batches,
+    Func<bool> Busy,
+    int Switches = 8);
 
 /// <summary>
 /// Times the game on a large map played hot-seat (ADR-472, <c>tools/perf-game.ps1</c>): starts it, lets it settle, times idle frames, glides the
-/// camera over the map, then ends <see cref="Switches"/> turns one after another, timing each hand-over to the end of the frame that shows the next
+/// camera over the map, then ends <see cref="GamePerfHost.Switches"/> turns one after another, timing each hand-over to the end of the frame that shows the next
 /// person's map and the frames after it. Writes <see cref="GameTimings"/> to the report file and quits.
 /// </summary>
 public partial class GamePerfProbe : Node
@@ -33,7 +37,6 @@ public partial class GamePerfProbe : Node
     private const int SettleFrames = 60;
     private const int IdleFrames = 120;
     private const int PanFrames = 300;
-    private const int Switches = 8;
     private const int AfterFrames = 30;
     private const int HandlersShown = 8; // the dearest handlers named on a switch's log line
     private const double DrawTimeoutMs = 60_000;
@@ -112,7 +115,7 @@ public partial class GamePerfProbe : Node
             case Phase.Starting or Phase.Switching when Now - (_phase == Phase.Starting ? _startedAt : _switchedAt) > DrawTimeoutMs:
                 Fail("no frame was drawn after starting the game or ending a turn");
                 break;
-            case Phase.Settling when _inPhase >= SettleFrames:
+            case Phase.Settling when _inPhase >= SettleFrames && !_host.Busy():
                 Enter(Phase.Idle);
                 break;
             case Phase.Idle:
@@ -146,7 +149,7 @@ public partial class GamePerfProbe : Node
 
                 if (_inPhase >= AfterFrames)
                 {
-                    if (_switches.Count >= Switches)
+                    if (_switches.Count >= _host.Switches)
                     {
                         _endLoad = RenderLoads.Sample(_host.Batches(), GetViewport());
                         Finish();

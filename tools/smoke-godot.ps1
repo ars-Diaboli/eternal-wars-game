@@ -211,9 +211,18 @@ $scenarios = @(
        Input = '3:key:Enter;12:key:T;20:move:1537,725;32:move:1325,725;44:move:841,727;56:key:Escape' },
     # The town scene's budget (ADR-308): the overlay shown from the start and the 3D rendered 2560 wide, as at 1440p (--budget=2560x1440: its
     # numbers in the log every ten frames, each line naming the town type); T opens the first of the layouts map's towns, all fully built, ]
-    # goes through the other seven, a while at each, then round them all again (the video memory stays level: one layout kept); Escape leaves.
+    # goes through the other seven, a while at each, then round them all again; Escape leaves. With the memory setting's Keep less (ADR-558) one
+    # layout is kept and the video memory stays level, each town of another type loading behind the loading panel; with Auto (the default) the
+    # layouts are kept while the game's video memory leaves room for one more under the scene's 1 GB, the ones used longest ago going past it.
     @{ Name = 'game-town-budget'; App = 'EternalWars.Game'; Frames = 300; Map = $townLayoutsMap; Args = @('--budget=2560x1440')
+       Settings = '{ "interface": { "memory": "KeepLess" } }'
        Input = '3:key:Enter;12:key:T;34:key:Bracketright;56:key:Bracketright;78:key:Bracketright;100:key:Bracketright;122:key:Bracketright;144:key:Bracketright;166:key:Bracketright;188:key:Bracketright;200:key:Bracketright;212:key:Bracketright;224:key:Bracketright;236:key:Bracketright;248:key:Bracketright;260:key:Bracketright;272:key:Bracketright;290:key:Escape' },
+    @{ Name = 'game-town-budget-kept'; App = 'EternalWars.Game'; Frames = 300; Map = $townLayoutsMap; Args = @('--budget=2560x1440')
+       Input = '3:key:Enter;12:key:T;34:key:Bracketright;56:key:Bracketright;78:key:Bracketright;100:key:Bracketright;122:key:Bracketright;144:key:Bracketright;166:key:Bracketright;188:key:Bracketright;200:key:Bracketright;212:key:Bracketright;224:key:Bracketright;236:key:Bracketright;248:key:Bracketright;260:key:Bracketright;272:key:Bracketright;290:key:Escape' },
+    # The loading panel (ADR-558): with Keep less, T opens the first town (its layout loaded at the turn's start), ] the next, of another type,
+    # whose layout is neither kept nor loaded: "Loading the town…" over the screen's backdrop for a frame, then its scene; Escape.
+    @{ Name = 'game-town-loading'; App = 'EternalWars.Game'; Frames = 60; Map = $townLayoutsMap; Settings = '{ "interface": { "memory": "KeepLess" } }'
+       Input = '3:key:Enter;12:key:T;30:key:Bracketright;54:key:Escape' },
     # Roads as smooth curves (ADR-482): dirt bending at right angles, a fork, a diagonal staircase, a cobblestone loop and a long gravel run
     # with a diagonal turn; looked at from the start, then zoomed in on the bends (the hero's sight shows part of them).
     @{ Name = 'game-roads'; App = 'EternalWars.Game'; Frames = 30; Map = $roadsMap

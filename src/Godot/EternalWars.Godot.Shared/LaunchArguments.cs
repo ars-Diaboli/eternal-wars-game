@@ -71,6 +71,12 @@ public static class LaunchArguments
     /// </summary>
     public static string? PerfReport => Value("--perf=");
 
+    /// <summary>
+    /// <c>--perf-switches=N</c>: how many turns the game's timing hands over (8 without it; 16 times a second round of eight people, whose towns'
+    /// layouts a kept layout spares, ADR-558).
+    /// </summary>
+    public static int? PerfSwitches => int.TryParse(Value("--perf-switches="), out var switches) && switches > 0 ? switches : null;
+
     /// <summary><c>--fonts=b</c>: the UI in the second font pairing the plan proposes (ADR-294), for the owner's choice; the first otherwise.</summary>
     public static string? Fonts => Value("--fonts=");
 

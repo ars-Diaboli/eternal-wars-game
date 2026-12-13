@@ -12,9 +12,9 @@ namespace EternalWars.Core.Generation;
 /// <list type="bullet">
 /// <item><b>Treasure</b> (<see cref="Treasure"/>): the unguarded resource piles and chests in a short team's start zones are made worth more, in a
 /// rich team's less, each by at most <see cref="TreasureChangePercent"/> % of its worth, nearest the team's starts first, until the team's
-/// number is inside the band by <see cref="MarginPercent"/> % of it.</item>
+/// number is inside the band by <see cref="MarginPercent"/> % of it; the piles beside the mines keep their day of output (ADR-557).</item>
 /// <item><b>Mines</b> (<see cref="Mines"/>): two working mines of one zone trade places (each keeping its guard), both or neither on the roads' list,
-/// the swap that most narrows the groups' gaps first, up to <see cref="MineSwaps"/> swaps.</item>
+/// the swap that most narrows the groups' gaps first, up to <see cref="MineSwaps"/> swaps; the piles beside a place become the new mine's.</item>
 /// <item><b>Guard way</b> (<see cref="GuardWay"/>): the monster guards on a team's least-guarded way to a rival are made stronger (a way too weak) or
 /// weaker (too strong), each by at most <see cref="GuardChangePercent"/> % of its count and within its tier's counts.</item>
 /// </list>
@@ -122,7 +122,8 @@ public static class FairnessRepairs
         var zones = members.Select(i => survey.Starts[i].Zone).ToHashSet();
         var guarded = map.Piles.Where(p => p.Guard is not null).SelectMany(p => p.Objects).ToHashSet();
         var items = map.Objects
-            .Where(o => o is ResourcePile or TreasureChest && map.TreasureValues.ContainsKey(o.Id) && !guarded.Contains(o.Id) && map.Map.Contains(o.VisitPosition)
+            .Where(o => o is ResourcePile or TreasureChest && map.TreasureValues.ContainsKey(o.Id) && !guarded.Contains(o.Id) && !map.MinePiles.ContainsKey(o.Id)
+                        && map.Map.Contains(o.VisitPosition)
                         && zones.Contains(map.Layout.ZoneAt(o.VisitPosition.X, o.VisitPosition.Y, o.VisitPosition.Level)))
             .Select(o =>
             {
@@ -196,8 +197,23 @@ public static class FairnessRepairs
     }
 
     /// <summary>
-    /// Swaps mines of one zone (both or neither on the roads' list, each keeping its guard) while a swap narrows the groups' gaps in mine distance;
-    /// the number of mines changed.
+    /// The piles beside the mine at <paramref name="here"/>'s place (ADR-557) become piles of the mine that took the place,
+    /// <paramref name="moved"/>: its resource, a day of its output, treasure of that worth. They stay where they are.
+    /// </summary>
+    private static void MinePilesOf(GeneratedMap map, Mine here, Mine moved)
+    {
+        var piles = map.Objects.OfType<ResourcePile>().Where(p => map.MinePiles.TryGetValue(p.Id, out var mine) && mine == here.Id).ToList();
+        var definition = map.Definition(BuiltInMapObjects.PileId(moved.Resource));
+        var amount = SettlementPlacer.MinePileAmount(moved.Definition);
+        foreach (var pile in piles.Where(p => p.Footprint.OccupiedCells.SequenceEqual(definition.Footprint.OccupiedCells)))
+        {
+            map.Exchange(pile, new ResourcePile(pile.Id, definition, pile.Position, amount), amount * TreasurePlacer.GoldValue(moved.Resource));
+        }
+    }
+
+    /// <summary>
+    /// Swaps mines of one zone (both or neither on the roads' list, each keeping its guard) while a swap narrows the groups' gaps in mine distance,
+    /// each mine's piles taking the resource of the mine that took its place (ADR-557); the number of mines changed.
     /// </summary>
     private static int Mines(MapTemplate template, GeneratedMap map, MapFairness.Survey survey)
     {
@@ -289,6 +305,7 @@ public static class FairnessRepairs
             var (here, moved) = (mines[place], mines[at[place]]);
             map.Exchange(here, new Mine(here.Id, moved.Definition, here.Position, moved.Owner, moved.Guard));
             changed++;
+            MinePilesOf(map, here, moved);
         }
 
         foreach (var line in swaps)

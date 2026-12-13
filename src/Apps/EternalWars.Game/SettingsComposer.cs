@@ -135,6 +135,8 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
     /// <summary>The interface settings changed, in the menu, the battle's combat settings or by Alt+Enter: applied at once and kept.</summary>
     public void ChangeInterface(InterfaceSettings settings)
     {
+        var memoryChanged = settings.Normalized() is var now && parts.Interface.Normalized() is var before
+            && (now.Memory != before.Memory || now.Graphics != before.Graphics);
         if (settings.Normalized().Language != parts.Interface.Normalized().Language)
         {
             TextTranslation.Use(settings.Normalized().Language, parts.Root.GetTree()); // the open screens' keyed texts redraw (ADR-496)
@@ -165,6 +167,10 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         if (GodotObject.IsInstanceValid(parts.Hud) && parts.Hud.TownScreen.Scene is { } town && GodotObject.IsInstanceValid(town))
         {
             town.Graphics = graphics;
+            if (memoryChanged)
+            {
+                town.Memory = MemoryPolicies.Of(settings); // the memory setting (ADR-558): fewer kept go at once
+            }
         }
 
         if (GodotObject.IsInstanceValid(parts.Battle))

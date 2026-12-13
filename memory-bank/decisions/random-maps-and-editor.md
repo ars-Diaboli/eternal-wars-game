@@ -73,6 +73,7 @@
 | [550](#adr-550-fairness-rules-in-the-template-each-measure-enforced-advisory-or-off-eight-kingdoms-treasure-advisory-owner-map-39-adr-071-adr-117-adr-537-2026-12-12) | Fairness rules in the template: each measure enforced, advisory or off; Eight kingdoms' treasure advisory (owner, MAP-39, ADR-071, ADR-117, ADR-537, 2026-12-12) | implemented |
 | [551](#adr-551-small-fairness-gaps-are-repaired-before-an-attempt-is-thrown-away-owner-map-39-adr-117-adr-537-adr-550-2026-12-12) | Small fairness gaps are repaired before an attempt is thrown away (owner, MAP-39, ADR-117, ADR-537, ADR-550, 2026-12-12) | implemented |
 | [555](#adr-555-like-grows-by-like-in-the-obstacle-fill-landmark-kinds-a-few-a-fill-generator-version-28-owner-adr-157-adr-416-adr-425-adr-554-2026-12-13) | Like grows by like in the obstacle fill; landmark kinds a few a fill; generator version 28 (owner, ADR-157, ADR-416, ADR-425, ADR-554, 2026-12-13) | implemented |
+| [557](#adr-557-resource-piles-at-a-mines-entrance-template-format-v13-generator-version-29-owner-rmg-23-adr-034-adr-117-adr-418-adr-550-adr-551-2026-12-13) | Resource piles at a mine's entrance; template format v13; generator version 29 (owner, RMG-23, ADR-034, ADR-117, ADR-418, ADR-550, ADR-551, 2026-12-13) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1837,3 +1838,51 @@ Amends ADR-424: the seed is no longer tried alone first.
 - **Tests**: `SceneryNeighbourhoodTests` (the affinities, the caps, a wasteland's skeletons), `SceneryTests` and `ScatterEditorTests` with
   the new kinds.
 - **Docs**: [random-maps.md](../../docs/design/random-maps.md) (obstacle fill).
+
+### ADR-557: Resource piles at a mine's entrance; template format v13; generator version 29 (owner, RMG-23, ADR-034, ADR-117, ADR-418, ADR-550, ADR-551, 2026-12-13)
+**Status**: implemented (2026-12-13). Answers RMG-23. Template format 12 → **13**, `MapGenerator.Version` 28 → **29**: the same template,
+size and seed give another map.
+
+- **Owner**: the note "generator can place 0-2 resource piles near mine entrance - similar to homm3/4"; the answer to the question: "a
+  seeded roll a mine: none, one or two, one most often - no piles-20%, 1 pile-40%, 2 piles-30%, 3 piles-10%; use proposals for the rest".
+- **Decision** (`SettlementPlacer`, stage 4, after a zone's mines and before its extra piles):
+  - **How many**: each mine of the zone's minimums rolls 0, 1, 2 or 3 piles at 20 / 40 / 30 / 10 % (`MinePileChances`,
+    `MinePileCount`). The counts are rolled first, one a mine in the mines' order, from a stream of their own (`mine-piles` by the zone
+    whose rolls a zone uses), so mirrored zones get the same counts (ADR-117); the places draw from another (`mine-pile-places`). Nothing
+    else's draws move: with the switch off a map's mines and towns stand where they did.
+  - **What**: piles of the mine's own resource, each a day of its output (`MinePileAmount`: gold 1000, lumber and ore 2, a rare resource
+    1; placeholders to tune), fixed by the generator.
+  - **Where** (`MinePileTiles`): free open tiles of the mine's zone within 2 of its entrance, nearest first (for the mines' 3×2 footprint
+    the two tiles beside the doorstep, then the mine's flanks and the corners below them), drawn among the nearest left; never the
+    doorstep (the tile in front of the entrance) nor the three in front of it, never behind the mine, never in front of another object's
+    entrance, and only where the mine's entrance and each of its piles keep a way out over free ground (`WayOut`: by a wall the tiles beside
+    the doorstep can be its only way in, which the first build shut in a sparse duel). A mine without room gets fewer, with no problem.
+  - **Guard**: "inside its guard's reach, so they are taken with the mine" cannot hold as proposed: a mine's guard is its own stack, fought
+    at its entrance (ADR-034), with no reach over the tiles around it. The piles stand right by the entrance, unguarded, so the hero who
+    takes the mine finds them there; guarding them would need a monster on the map beside every guarded mine (not taken: it changes the
+    guard power on the ways and the density's guard count).
+  - **Treasure**: each pile is treasure of its worth (`GeneratedMap.RecordTreasure`), so it counts in its zone's treasure and in the
+    fairness check's treasure value (1 / d² between the starts); it is no pile of a band (`GeneratedMap.Piles`): the bands' counts and
+    densities leave it out. `GeneratedMap.MinePiles` names each pile's mine.
+  - **Repairs** (ADR-551): the treasure repair leaves the piles by mines at their day of output (it changes the other unguarded piles and
+    chests); a mine swap gives the piles beside each place to the mine that took it (its resource, a day of its output, the treasure worth
+    following), so a pile is always the resource of the mine it stands by.
+  - **Switch**: the template's `minePiles` (format v13), on by default, so every older file and the shipped templates have them; the
+    template inspector's tick "Piles by mines" (text table `template.mine-piles`). Older files load unchanged (the default fills the
+    missing field); the v12 sample's upgraded form is pinned.
+- **Measured**: `sim fairness --seeds 8` over every shipped template and size (240 seeds), with the piles and with a copy of each template
+  that turns them off: first attempts clean 169 / 240 against 167, every seed clean after retries in both, 1.37 attempts a seed against
+  1.39, repairs on 63 attempts (38 mended) against 69 (35). A duel at 72–96 gets 18–20 piles by mines, ffa-4 at 96 27, Six Banners at 128
+  40–47. `sim density all` (20 maps a template) keeps every shipped template's zones on the density target (ADR-422) with the piles
+  counted as objects. Work counts (other maps): the duel at 72, seed 1, 28 days, plays 384 commands and 9 battles
+  (was 403 and 10); ffa-4 at 96, seed 1, 14 days, 356 commands and 11 battles (was 359 and 3).
+- **Tests**: `MinePileTests` (the roll's shares over 20,000 rolls; the places beside the entrance, nearest first, the way in kept; on the
+  duel, ffa-4 and Three Crowns every mine's piles of its resource, a day of its output, among its places, in its zone, recorded as
+  treasure, nothing in front of an entrance; none, one, two and three about as often as rolled over six ffa-4 maps; the switch leaving
+  them out and every mine and town where it was; mirrored zones of Mirror duel and Eight kingdoms rolling the same counts; on a finished
+  map every pile standing, of its mine's resource, treasure of no band, reached; a mine swap of the duel at 72, seed 7 giving the piles
+  beside both places to the mines that took them); `TemplateFormatTests` (the v13 sample keeps `minePiles: false`, a v12 file gets them,
+  the v10–v12 samples' upgraded forms); `SettlementPlacerTests` (the extra piles counted without the mines' own); `GeneratorPinTests` and
+  the two work counts redone.
+- **Docs**: [random-maps.md](../../docs/design/random-maps.md) (the template's switch, stage 4, piles by mines, the repairs, the
+  template inspector).

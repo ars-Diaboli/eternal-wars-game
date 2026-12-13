@@ -1,5 +1,5 @@
 {
-  "formatVersion": 12,
+  "formatVersion": 13,
   "name": "Mirror duel",
   "description": "Two players on a map that is the same on both sides of an axis drawn from the seed: a start, a guarded treasure zone each, and a strong middle between them.",
   "minPlayers": 2,
@@ -14,6 +14,7 @@
     "treasure": "Enforced",
     "guardWay": "Enforced"
   },
+  "minePiles": true,
   "zones": [
     {
       "id": "start-1", "type": "PlayerStart", "owner": 0, "size": 3, "mirror": "start-2",

@@ -1,5 +1,5 @@
 {
-  "formatVersion": 12,
+  "formatVersion": 13,
   "name": "Free for all",
   "description": "Four players, each with a safe treasure zone; the reserves are ringed together and all lead to a rich hub. Mirrored by a quarter turn: every start is the same.",
   "minPlayers": 2,
@@ -12,6 +12,7 @@
     "treasure": "Enforced",
     "guardWay": "Enforced"
   },
+  "minePiles": true,
   "zones": [
     {
       "id": "start-1", "type": "PlayerStart", "owner": 0, "size": 3, "mirror": "start-2",

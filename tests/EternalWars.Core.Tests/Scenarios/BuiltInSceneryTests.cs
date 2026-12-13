@@ -32,7 +32,7 @@ public class BuiltInSceneryTests
 
         Assert.True(scenery.Count >= 9, $"{name}: {scenery.Count} pieces");
         Assert.All(scenery, s => Assert.All(s.OccupiedCells(), c => Assert.Contains(state.Map.GetTerrain(c.Position), s.Definition.Terrains)));
-        Assert.Empty(MapValidator.Validate(state).Where(i => i.Severity != IssueSeverity.Warning));
+        Assert.DoesNotContain(MapValidator.Validate(state), i => i.Severity != IssueSeverity.Warning);
 
         var others = state.Objects.Where(o => o is not Scenery).ToList();
         Assert.Equal(Reached(state, others), Reached(state, state.Objects));

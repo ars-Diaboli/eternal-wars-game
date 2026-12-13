@@ -411,4 +411,24 @@ public class SettingsFileTests
             Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
         }
     }
+
+    [Fact]
+    public void TheMemoryMode_IsKeptWithTheInterfaceSettings_AutoWhenTheFileHasNoneOrOneUnknown()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);
+        try
+        {
+            SettingsFile.Save(path, SpeedSettings.Default, new InterfaceSettings(Memory: MemoryMode.KeepLess));
+
+            Assert.Equal(MemoryMode.KeepLess, SettingsFile.LoadInterface(path).Memory);
+            Assert.Contains("\"memory\": \"KeepLess\"", File.ReadAllText(path), StringComparison.Ordinal);
+            Assert.Equal(MemoryMode.Auto, SettingsFile.ReadInterface("{\"interface\": {\"graphics\": \"Low\"}}").Memory); // an older file
+            Assert.Equal(MemoryMode.KeepMore, SettingsFile.ReadInterface("{\"interface\": {\"memory\": \"KeepMore\"}}").Memory);
+            Assert.Equal(MemoryMode.Auto, SettingsFile.ReadInterface("{\"interface\": {\"memory\": 7}}").Memory);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+    }
 }

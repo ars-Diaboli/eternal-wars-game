@@ -55,6 +55,9 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
         MouseFilter = MouseFilterEnum.Ignore,
     };
+
+    /// <summary>Over the painting while the town's layout loads (ADR-558).</summary>
+    private readonly TownLoadingPanel _loading = new();
     private readonly TextureRect _portrait = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = UiSizes.Square(EmblemSize) };
     private readonly Button _governor = new() { TooltipText = "The governor: a hero with Stewardship makes building and recruiting cheaper here" };
     /// <summary>The windows' quick buttons, the governor's, then the built buildings without a quick button, <see cref="GridRows"/> high.</summary>
@@ -152,6 +155,13 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
                 value.BuildingPicked += OpenPlot;
                 value.HighlightColour = UiTheme.BorderBright;
                 value.ConstructionStarted += _ => CloseWindow(); // the new building rises in sight
+                value.LayoutLoaded += () =>
+                {
+                    if (Visible && Current is { } town)
+                    {
+                        ShowScene(town); // the layout the town waited for is in (ADR-558)
+                    }
+                };
             }
         }
     }
@@ -212,6 +222,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             if (!Visible)
             {
                 _scene?.Close();
+                _loading.Visible = false;
             }
         };
 
@@ -671,6 +682,10 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _backdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         area.AddChild(_painting);
         _painting.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        area.AddChild(_loading);
+        _loading.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
+        _loading.GrowHorizontal = GrowDirection.Both;
+        _loading.GrowVertical = GrowDirection.Both;
 
         // The 3D scene shows through where the backdrop and the painting are hidden; the stage hands it the pointer.
         area.AddChild(_stage);
@@ -933,13 +948,18 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             : $"Upgrade {upgrades.Orders.Count} stack(s) for {ResourceIcons.Describe(upgrades.Cost)}";
     }
 
-    /// <summary>The 3D scene where the town type has a layout (the backdrop and the painting hidden so it shows through), else the painting.</summary>
+    /// <summary>
+    /// The 3D scene where the town type has a layout (the backdrop and the painting hidden so it shows through), else the painting; while the layout
+    /// loads, the backdrop with the loading panel over it (ADR-558).
+    /// </summary>
     private void ShowScene(Town town)
     {
-        var inScene = _scene?.Open(town.Id) == true;
+        var shown = _scene?.Open(town.Id) ?? TownSceneShow.None;
+        var inScene = shown == TownSceneShow.Shown;
+        _loading.Visible = shown == TownSceneShow.Loading;
         _backdrop.Visible = !inScene;
-        _painting.Visible = !inScene;
-        _painting.Texture = inScene ? null : Painting(town.TownType);
+        _painting.Visible = shown == TownSceneShow.None;
+        _painting.Texture = shown == TownSceneShow.None ? Painting(town.TownType) : null; // not while loading: a painting is a picture more to load
         _stage.MouseFilter = inScene ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
         if (!inScene)
         {

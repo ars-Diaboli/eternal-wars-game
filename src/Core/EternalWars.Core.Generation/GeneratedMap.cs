@@ -380,6 +380,16 @@ public sealed class GeneratedMap
     internal void RecordTreasure(MapObject item, int value) => _treasureValues[item.Id] = value;
 
     /// <summary>
+    /// The resource piles beside the mines' entrances (RMG-23, ADR-557), each with the mine it belongs to: treasure (in
+    /// <see cref="TreasureValues"/>), but no pile of a band (<see cref="Piles"/>).
+    /// </summary>
+    public IReadOnlyDictionary<MapObjectId, MapObjectId> MinePiles => _minePiles;
+
+    private readonly Dictionary<MapObjectId, MapObjectId> _minePiles = [];
+
+    internal void AddMinePile(MapObjectId pile, MapObjectId mine) => _minePiles[pile] = mine;
+
+    /// <summary>
     /// Puts <paramref name="replacement"/> in the place of <paramref name="original"/>: the same id and place and a footprint like it, so no tile
     /// changes (a repair's new amount, guard count or mine, ADR-551). A treasure item takes its new worth, and its pile the difference.
     /// </summary>

@@ -326,7 +326,7 @@ public sealed record TemplateConnection
 public sealed record MapTemplate
 {
     /// <summary>Version of the <c>*.ewtemplate.json</c> format this model reads and writes; older files keep loading (bump on a format change).</summary>
-    public const int CurrentFormatVersion = 12;
+    public const int CurrentFormatVersion = 13;
 
     public int FormatVersion { get; init; } = CurrentFormatVersion;
 
@@ -389,6 +389,12 @@ public sealed record MapTemplate
     /// How the maps are held to each fairness measure (format v12, ADR-550): enforced, advisory or off; an older file enforces all three.
     /// </summary>
     public TemplateFairness Fairness { get; init; } = new();
+
+    /// <summary>
+    /// Whether the generator lays resource piles beside the mines' entrances (format v13, RMG-23, ADR-557: <see cref="SettlementPlacer.MinePileCount"/>);
+    /// on by default, so an older file gets them.
+    /// </summary>
+    public bool MinePiles { get; init; } = true;
 
     public IReadOnlyList<TemplateZone> Zones { get; init; } = [];
 

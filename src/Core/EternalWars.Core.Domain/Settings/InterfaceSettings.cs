@@ -18,7 +18,9 @@ namespace EternalWars.Core.Domain.Settings;
 /// adventure map's atmosphere (ADR-488, ADR-489; on by default), a graphics setting: ambient occlusion, the valley mist, cloud shadows, the
 /// colour grade, the wind in the trees, the birds and the fireflies; off, the map is drawn plainly in the day's light. <see cref="Graphics"/> is how
 /// much the 3D scenes may cost the graphics card (ADR-530; <see cref="GraphicsQuality.High"/>, the whole look, by default): the lower levels
-/// draw the same scenes more cheaply for weaker machines (<c>GraphicsLevel</c>). <see cref="Language"/> is the
+/// draw the same scenes more cheaply for weaker machines (<c>GraphicsLevel</c>). <see cref="Memory"/> is how much the game keeps loaded to spare
+/// a later wait (ADR-558; <see cref="MemoryMode.Auto"/>, by the machine's free memory and the graphics level, by default; <c>MemoryPolicy</c>).
+/// <see cref="Language"/> is the
 /// screens' language, a text table's tag (ADR-496; English by default). Kept per computer in the settings file, like <see cref="SpeedSettings"/>; it changes no rule.
 /// </summary>
 public sealed record InterfaceSettings(
@@ -39,7 +41,8 @@ public sealed record InterfaceSettings(
     bool Hints = true,
     bool Atmosphere = true,
     string Language = "en",
-    GraphicsQuality Graphics = GraphicsQuality.High)
+    GraphicsQuality Graphics = GraphicsQuality.High,
+    MemoryMode Memory = MemoryMode.Auto)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;
@@ -69,7 +72,7 @@ public sealed record InterfaceSettings(
     /// <summary>
     /// The same settings with the UI scale inside its range, as the map editor's preferences are, then on the nearest scale offered (the
     /// smaller of two as near); the panel opacity on the nearest one offered (the smaller of two as near); a graphics level the game does not
-    /// know, the whole look.
+    /// know, the whole look; a memory mode it does not know, <see cref="MemoryMode.Auto"/>.
     /// </summary>
     public InterfaceSettings Normalized()
     {
@@ -80,6 +83,7 @@ public sealed record InterfaceSettings(
             PanelOpacityPercent = PanelOpacities.MinBy(o => Math.Abs(o - PanelOpacityPercent)),
             Language = string.IsNullOrWhiteSpace(Language) ? "en" : Language.Trim(),
             Graphics = Enum.IsDefined(Graphics) ? Graphics : GraphicsQuality.High,
+            Memory = Enum.IsDefined(Memory) ? Memory : MemoryMode.Auto,
         };
     }
 
@@ -119,6 +123,22 @@ public enum GraphicsQuality
 
     /// <summary>As cheap as the map stays readable, for integrated graphics.</summary>
     Low,
+}
+
+/// <summary>
+/// How much the game keeps loaded to spare a later wait (ADR-558), in the order the settings list them; how many of a kind of thing each keeps
+/// is its <c>MemoryPolicy</c>.
+/// </summary>
+public enum MemoryMode
+{
+    /// <summary>As much as the machine's free memory allows, one of each on the Low graphics level.</summary>
+    Auto,
+
+    /// <summary>As much as the game ever keeps, whatever the machine reports.</summary>
+    KeepMore,
+
+    /// <summary>One of each: the least memory, a wait (behind "Loading the town…") where another is needed.</summary>
+    KeepLess,
 }
 
 /// <summary>How the game's window shows (ADR-186).</summary>

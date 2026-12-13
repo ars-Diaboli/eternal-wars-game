@@ -18,8 +18,10 @@ namespace EternalWars.Godot.Shared.Towns;
 /// adventure world meanwhile, as it does for a battle (<see cref="Opened"/>, <see cref="Closed"/>). The layout's <c>Marker3D</c> plots are named after
 /// <see cref="TownOverview.PlotNode"/>; each shows its building as the town's <see cref="TownOverview"/> has it (<see cref="TownPlot"/>). Input is mapped
 /// by the screen that holds it: <see cref="Hover"/> raises <see cref="BuildingHovered"/>, <see cref="Pick"/> raises <see cref="BuildingPicked"/>. The
-/// plots follow <see cref="TownBuilt"/>, <see cref="DwellingBuilt"/>, <see cref="TownBuildingDowngraded"/> and the new day while it is open. One layout
-/// stays loaded, out of the tree while the scene is closed. A layout missing a plot for one of the town type's buildings or lines reports an error
+/// plots follow <see cref="TownBuilt"/>, <see cref="DwellingBuilt"/>, <see cref="TownBuildingDowngraded"/> and the new day while it is open. The layouts
+/// the memory setting keeps (<see cref="KeptLayouts"/>, ADR-558; one by ADR-308) stay built, out of the tree while not shown, the one used last first.
+/// A town whose layout is neither built nor loaded opens once its layout is in (<see cref="Open"/> says <see cref="TownSceneShow.Loading"/>, the
+/// screen shows a loading panel, <see cref="LayoutLoaded"/>). A layout missing a plot for one of the town type's buildings or lines reports an error
 /// when it loads (smoke <c>game-town-layouts</c>). Besides the plots the layout shows the town's <see cref="TownScenery"/> (<see cref="TownDressing"/>,
 /// ADR-301): streets and houses by the town hall's level, the walls as the siege has them, banners in the owner's colour and the garrison hero's
 /// banner on the keep; they follow the owner and the garrison hero too.
@@ -31,7 +33,8 @@ namespace EternalWars.Godot.Shared.Towns;
 /// (<see cref="ConstructionScene"/>, ADR-304): on <see cref="TownBuilt"/> or <see cref="DwellingBuilt"/> for the town shown, the camera eases to the
 /// plot while the new building rises, then eases back: 1.5 s at normal speed, shorter or longer by <see cref="Speed"/> (ADR-090), none at instant
 /// speed; a click cuts it short (<see cref="FinishConstruction"/>). Loading (<see cref="TownLayoutLoader"/>, TOWN-23, ADR-306): <see cref="Prepare"/>
-/// loads a town's layout in the background while the scene is closed, so it opens at once. The sky (<see cref="TownSky"/>).
+/// loads a town's layout in the background while the scene is closed, so it opens at once; <see cref="PrepareLater"/> queues another to keep
+/// (ADR-558). The sky (<see cref="TownSky"/>).
 /// </summary>
 public partial class TownScene3D : Node3D
 {
@@ -51,13 +54,31 @@ public partial class TownScene3D : Node3D
     private readonly TownLayoutLoader _loads = new();
     private readonly TownHover _hover;
     private readonly List<string> _builds = [];
+    private readonly KeptTownLayouts _kept;
     private GameSession _session = null!;
     private TownLayout? _layout;
     private MapObjectId? _town;
+
+    /// <summary>
+    /// A town asked to open whose layout is not built (ADR-558), when it was asked (<see cref="Time.GetTicksUsec"/>), and how many of the scene's
+    /// frames have passed since.
+    /// </summary>
+    private (MapObjectId Town, string Type, ulong Since, int Frames)? _opening;
+
+    /// <summary>The town whose layout <see cref="LayoutLoaded"/> says is built, while the event is raised, and when it was asked to open.</summary>
+    private (MapObjectId Town, ulong Since)? _loaded;
+
+    /// <summary>A layout built in the background whose plots are dressed in the next frame, not in the frame it was built in (ADR-558).</summary>
+    private (TownLayout Layout, MapObjectId Town)? _undressed;
+
     private ConstructionScene? _construction;
     private GraphicsLevel _graphics = GraphicsLevel.High;
 
-    public TownScene3D() => _hover = new TownHover(_camera, () => _layout?.Plots.Values ?? [], info => BuildingHovered?.Invoke(info));
+    public TownScene3D()
+    {
+        _hover = new TownHover(_camera, () => _layout?.Plots.Values ?? [], info => BuildingHovered?.Invoke(info));
+        _kept = new KeptTownLayouts(gone => _undressed = _undressed is var (layout, _) && layout == gone ? null : _undressed);
+    }
 
     /// <summary>The scene was shown (the app hides the adventure world, its light and its camera).</summary>
     public event Action? Opened;
@@ -73,6 +94,40 @@ public partial class TownScene3D : Node3D
 
     /// <summary>The construction scene of a new building began (the screen closes the window over it).</summary>
     public event Action<PlotInfo>? ConstructionStarted;
+
+    /// <summary>
+    /// The layout of the town <see cref="Open"/> waits for is built and dressed (or it failed to load in the background): the screen opens the
+    /// town again.
+    /// </summary>
+    public event Action? LayoutLoaded;
+
+    /// <summary>
+    /// The memory setting's policy (ADR-558), set by the app when a game begins and when the setting or the graphics level changes: how many
+    /// layouts stay built (<see cref="KeptLayouts"/>, <c>MemoryUses.TownLayouts</c>), and the video memory checks a layout is loaded to keep and
+    /// let go by. Lowered, the layouts used longest ago go at once.
+    /// </summary>
+    public MemoryPolicy Memory
+    {
+        get => _kept.Policy;
+        set
+        {
+            _kept.Set(value);
+            _loads.Many = _kept.Most > 1;
+            _kept.Trim(_layout is not null);
+        }
+    }
+
+    /// <summary>How many layouts stay built at most: one keeps only the layout used last (ADR-308).</summary>
+    public int KeptLayouts => _kept.Most;
+
+    /// <summary>The town types whose layouts are built: the one used last, then those kept, the one used last first.</summary>
+    public IReadOnlyList<string> BuiltTypes => _layout is null ? [.. _kept.Types] : [_layout.Type, .. _kept.Types];
+
+    /// <summary>A town waits for its layout to load (<see cref="Open"/> said <see cref="TownSceneShow.Loading"/>).</summary>
+    public bool IsLoading => _opening is not null;
+
+    /// <summary>Whether layouts wait to load or to be dressed in the background (the game's timing waits for them before it times idle frames).</summary>
+    public bool IsPreparing => _loads.Waiting > 0 || _undressed is not null;
 
     /// <summary>The colour of the outline round the building under the pointer: the UI's bronze, set by the screen.</summary>
     public Color HighlightColour
@@ -116,7 +171,7 @@ public partial class TownScene3D : Node3D
     /// <summary>The town shown, while open.</summary>
     public MapObjectId? Town => _town;
 
-    /// <summary>The town type whose layout is loaded (shown, or kept out of the tree while closed), if any.</summary>
+    /// <summary>The town type whose layout was used last (shown, or out of the tree while closed), if any.</summary>
     public string? LoadedType => _layout?.Type;
 
     /// <summary>The town type whose layout is loading in the background (<see cref="Prepare"/>), if any.</summary>
@@ -183,23 +238,47 @@ public partial class TownScene3D : Node3D
     }
 
     /// <summary>
-    /// Shows <paramref name="town"/> (or brings its plots up to date when it is shown already). False, and closed, when the town is gone or its
-    /// type has no layout.
+    /// Shows <paramref name="town"/> (or brings its plots up to date when it is shown already): <see cref="TownSceneShow.Shown"/>. When the town
+    /// type's layout is neither built nor in from the loader, <see cref="TownSceneShow.Loading"/>: the screen draws its loading panel, the layout is
+    /// built in the scene's next frame but one, then <see cref="LayoutLoaded"/> (ADR-558). <see cref="TownSceneShow.None"/>, and closed,
+    /// when the town is gone or its type has no layout.
     /// </summary>
-    public bool Open(MapObjectId town)
+    public TownSceneShow Open(MapObjectId town)
     {
         if (_session.State.FindObject(town) is not Town shown || !HasLayout(shown.TownType.Value))
         {
             Close();
-            return false;
+            return TownSceneShow.None;
         }
 
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        var wasOpen = IsOpen;
-        var another = _town != town; // opened from the map, or switched to with [ or ] (another type's layout loads then)
-        if (_layout?.Type != shown.TownType.Value)
+        var type = shown.TownType.Value;
+        var since = _loaded is var (loaded, at) && loaded == town ? at
+            : _opening is var (waiting, _, asked, _) && waiting == town ? asked : Time.GetTicksUsec();
+        if (Built(type) is null && !TownLayoutLoader.IsIn(type))
         {
-            Load(shown.TownType.Value);
+            // The screen shows its backdrop and the loading panel until the layout is built; a town shown stays open under it, so the map does not
+            // come back for the frame.
+            FinishConstruction();
+            HideGhost();
+            _hover.Set(null);
+            _opening = (town, type, since, 0);
+            return TownSceneShow.Loading;
+        }
+
+        _opening = null;
+        var wasOpen = IsOpen;
+        var another = _town != town; // opened from the map, or switched to with [ or ] (another type's layout shows then)
+        if (another)
+        {
+            FinishConstruction();
+            HideGhost();
+            _builds.Clear();
+            _hover.Set(null);
+        }
+
+        if (_layout?.Type != type)
+        {
+            Use(type);
         }
 
         var layout = _layout!;
@@ -217,10 +296,6 @@ public partial class TownScene3D : Node3D
 
         if (another)
         {
-            FinishConstruction();
-            HideGhost();
-            _builds.Clear();
-            _hover.Set(null);
             _camera.Reset();
         }
 
@@ -230,7 +305,7 @@ public partial class TownScene3D : Node3D
         _camera.MakeCurrent();
         if (another)
         {
-            LastOpenMilliseconds = clock.Elapsed.TotalMilliseconds; // shown on the budget overlay (ADR-308)
+            LastOpenMilliseconds = (Time.GetTicksUsec() - since) / 1000.0; // shown on the budget overlay (ADR-308), with the wait for a load (ADR-558)
             if (LastOpenMilliseconds > 1000)
             {
                 GD.PushWarning($"Town scene: {shown.TownType} took {LastOpenMilliseconds:0} ms to open (TOWN-23 allows a second)");
@@ -242,20 +317,44 @@ public partial class TownScene3D : Node3D
             Opened?.Invoke();
         }
 
-        return true;
+        return TownSceneShow.Shown;
     }
 
     /// <summary>
     /// Loads the layout of <paramref name="town"/>'s type in the background (TOWN-23, ADR-306) so that its town screen opens at once: the scene and
-    /// its sky painting on loader threads, then, once they are in and the scene is still closed, the layout built out of the tree in place of the
-    /// one kept (one layout is kept), its plots showing the town as it is. Nothing happens while the scene is open, for a town whose type is loaded
-    /// already, or for a type without a layout.
+    /// its sky painting on loader threads, then, once they are in and the scene is still closed, the layout built out of the tree as the one used
+    /// last (the one used longest ago going when <see cref="KeptLayouts"/> are built), and in the next frame its plots dressed as the town has them.
+    /// A layout built already becomes the one used last and has its plots dressed in the next frame. Nothing happens while the scene is open or a
+    /// town waits for its layout, or for a type without a layout.
     /// </summary>
     public void Prepare(MapObjectId town)
     {
-        if (!IsOpen && _session.State.FindObject(town) is Town prepared)
+        if (IsOpen || _opening is not null || _session.State.FindObject(town) is not Town prepared)
         {
-            _loads.Prepare(prepared.TownType.Value, town, _layout?.Type);
+            return;
+        }
+
+        var type = prepared.TownType.Value;
+        _loads.Prepare(type, town, held: Built(type) is not null);
+        if (Built(type) is not null)
+        {
+            Use(type);
+            _undressed = (_layout!, town);
+        }
+    }
+
+    /// <summary>
+    /// <see cref="Prepare"/> queued after the loads asked for before (ADR-558), and built in its turn the same way: the towns of each person at
+    /// this screen, so that a switch to them finds their layouts built. Only while more than one layout is kept, not past <see cref="KeptLayouts"/>
+    /// and while the video memory leaves room for one more (<c>MemoryPolicy.HasVideoRoom</c>); nothing for a type built already.
+    /// </summary>
+    public void PrepareLater(MapObjectId town)
+    {
+        if (_kept.Most > 1 && !IsOpen && _opening is null && _session.State.FindObject(town) is Town prepared
+            && Built(prepared.TownType.Value) is null && !_loads.IsWanted(prepared.TownType.Value)
+            && BuiltTypes.Count + _loads.Waiting < _kept.Most && _kept.RoomForAnother)
+        {
+            _loads.Prepare(prepared.TownType.Value, town, held: false, later: true);
         }
     }
 
@@ -277,6 +376,7 @@ public partial class TownScene3D : Node3D
 
     public void Close()
     {
+        _opening = null; // a town waiting for its layout opens no more, and its layout is not built for it
         if (!IsOpen)
         {
             return;
@@ -299,9 +399,11 @@ public partial class TownScene3D : Node3D
     public override void _ExitTree()
     {
         _loads.Release(); // the game is leaving: nothing stays with the loader
+        _undressed = null;
+        _kept.Clear(); // the kept layouts are out of the tree: they go with the scene
         if (_layout is not null && _layout.Root.GetParent() is null)
         {
-            _layout.Root.Free(); // the kept layout is out of the tree while closed: it goes with the scene (nothing is freed in a queue at exit)
+            _layout.Root.Free(); // so is the one used last while the scene is closed
             _layout = null;
         }
     }
@@ -432,6 +534,11 @@ public partial class TownScene3D : Node3D
 
     public override void _Process(double delta)
     {
+        if (_opening is not null && BuildOpening())
+        {
+            return;
+        }
+
         if (!IsOpen)
         {
             BuildPrepared();
@@ -454,16 +561,74 @@ public partial class TownScene3D : Node3D
         }
     }
 
-    /// <summary>A layout loading in the background (<see cref="Prepare"/>): once its files are in, it is built while the scene is still closed.</summary>
+    /// <summary>
+    /// The town waiting for its layout (<see cref="Open"/> said <see cref="TownSceneShow.Loading"/>, ADR-558): in the scene's first frame after the
+    /// request nothing (the screen draws its loading panel), in the next the layout is loaded and built on this thread, taken from the loader where
+    /// it loads it already (the loader's threads finish a layout's many resources a frame at a time, several times slower), and
+    /// <see cref="LayoutLoaded"/> is raised. True when it did that frame's work.
+    /// </summary>
+    private bool BuildOpening()
+    {
+        var (town, type, since, frames) = _opening!.Value;
+        if (frames < 1 && Built(type) is null)
+        {
+            _opening = (town, type, since, frames + 1);
+            return false;
+        }
+
+        if (Built(type) is null)
+        {
+            var started = Time.GetTicksUsec();
+            Use(type); // a town shown meanwhile leaves the tree; the screen opens the one waiting in its place
+            AfterBuild(started);
+        }
+
+        _opening = null;
+        _loaded = (town, since);
+        LayoutLoaded?.Invoke();
+        _loaded = null;
+        return true;
+    }
+
+    /// <summary>
+    /// A layout loading in the background (<see cref="Prepare"/>): once its files are in, it is built while the scene is still closed, and its plots
+    /// are dressed in the next frame (the two halves of the work in frames of their own, ADR-558).
+    /// </summary>
     private void BuildPrepared()
     {
-        if (_loads.Poll() is var (type, town) && type != _layout?.Type)
+        if (_undressed is var (layout, town))
         {
-            Load(type); // built out of the tree; Open adds it
-            if (_session.State.FindObject(town) is Town prepared && prepared.TownType == type)
+            _undressed = null;
+            if (_session.State.FindObject(town) is Town prepared && prepared.TownType.Value == layout.Type)
             {
-                Dress(prepared); // the plots' models made now, not when the town opens
+                var started = Time.GetTicksUsec();
+                Dress(layout, prepared); // the plots' models made now, not when the town opens
+                if (LaunchArguments.Budget || LaunchArguments.PerfReport is not null)
+                {
+                    GD.Print(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Town layout {layout.Type} dressed in {(Time.GetTicksUsec() - started) / 1000.0:0.0} ms"));
+                }
             }
+
+            return;
+        }
+
+        if (_loads.Poll() is var (type, wanted))
+        {
+            var started = Time.GetTicksUsec();
+            Use(type); // built out of the tree as the one used last (Open adds it), the one used longest ago going past those kept
+            _undressed = (_layout!, wanted);
+            AfterBuild(started);
+        }
+    }
+
+    /// <summary>A layout was built from <paramref name="started"/> on: under <c>--budget</c> or <c>--perf</c> the log says how long it took, what is built and what the game holds.</summary>
+    private void AfterBuild(ulong started)
+    {
+        if (LaunchArguments.Budget || LaunchArguments.PerfReport is not null)
+        {
+            GD.Print(string.Create(
+                System.Globalization.CultureInfo.InvariantCulture,
+                $"Town layout built in {(Time.GetTicksUsec() - started) / 1000.0:0.0} ms; built: {string.Join(", ", BuiltTypes)}; video memory {KeptTownLayouts.VideoUsed() / 1048576.0:0} MB, static memory {OS.GetStaticMemoryUsage() / 1048576.0:0} MB"));
         }
     }
 
@@ -515,7 +680,7 @@ public partial class TownScene3D : Node3D
             return;
         }
 
-        Dress(town);
+        Dress(_layout!, town);
         if (_hover.Pinned is var (pinned, level) && pinned.Info is { } info && info.Level >= level)
         {
             HideGhost(); // what the ghost showed stands now
@@ -539,10 +704,9 @@ public partial class TownScene3D : Node3D
         }
     }
 
-    /// <summary>The plots and the scenery of the layout loaded as <paramref name="town"/> has them (in the tree or not).</summary>
-    private void Dress(Town town)
+    /// <summary>The plots and the scenery of <paramref name="layout"/> as <paramref name="town"/> has them (in the tree or not).</summary>
+    private void Dress(TownLayout layout, Town town)
     {
-        var layout = _layout!;
         var catalog = TownRules.Buildings(_session.State, town);
         foreach (var info in TownOverview.PlotsOf(_session.State, town))
         {
@@ -557,34 +721,57 @@ public partial class TownScene3D : Node3D
         layout.Dressing.Show(TownScenery.Of(_session.State, town), colour, layout.Plot(BuiltInBuildings.TownHall));
     }
 
+    /// <summary>The built layout of <paramref name="townType"/> (the one used last or one kept), if any.</summary>
+    private TownLayout? Built(string townType) => _layout?.Type == townType ? _layout : _kept.Find(townType);
+
     /// <summary>
-    /// Loads the layout of <paramref name="townType"/> in place of the one loaded, out of the tree (<see cref="Open"/> adds it); its camera becomes
-    /// the hero shot.
+    /// Makes the layout of <paramref name="townType"/> the one used last (<see cref="Open"/> adds it to the tree): a built one taken, else loaded now
+    /// (from the loader when it is in) and built. The one used before is kept out of the tree, first, or goes when no more are kept (ADR-308,
+    /// ADR-558); the camera's hero shot becomes the layout's.
     /// </summary>
-    private void Load(string townType)
+    private void Use(string townType)
     {
-        _loads.Take(townType);
-        if (_layout is { Root: var old })
+        if (Built(townType) is null && _kept.Count > 0 && !_kept.RoomForAnother)
         {
-            if (old.GetParent() == this)
+            _kept.DropOldest(); // no video memory left for the layout about to load: the one used longest ago goes first (ADR-558)
+        }
+
+        var layout = Built(townType) ?? Build(townType);
+        if (layout == _layout)
+        {
+            return;
+        }
+
+        _kept.Take(layout);
+        if (_layout is { } before)
+        {
+            if (before.Root.GetParent() == this)
             {
-                RemoveChild(old);
+                RemoveChild(before.Root); // its environment and lights leave with it
             }
 
-            old.QueueFree();
+            _kept.Keep(before);
         }
 
         _hover.Set(null); // the old layout's building leaves the status bar and the cursor
-        _layout = null;
+        _layout = layout;
+        _kept.Trim(withLast: true);
+        _camera.Frame(layout.Shot, layout.ShotFov, layout.Clip, layout.Pivot);
+    }
+
+    /// <summary>Loads and builds the layout of <paramref name="townType"/>, out of the tree and in no list yet.</summary>
+    private TownLayout Build(string townType)
+    {
+        _loads.Take(townType);
         Node3D root;
         using (var packed = TownLayoutLoader.Fetch<PackedScene>(LayoutPath(townType)))
         {
-            root = packed.Instantiate<Node3D>(); // the packed scene's wrapper goes now: the next type's layout replaces this one's resources (ADR-308)
+            root = packed.Instantiate<Node3D>(); // the packed scene's wrapper goes now: a layout let go takes its resources with it (ADR-308)
         }
 
-        _layout = new TownLayout(townType, root);
-        _camera.Frame(_layout.Shot, _layout.ShotFov, _layout.Clip, _layout.Pivot);
+        var layout = new TownLayout(townType, root);
         TownLayoutLoader.Drop(SkyPath(townType)); // a painting loaded for a layout without a sky: the loader lets it go
+        return layout;
     }
 
     /// <summary>Reports the town type's buildings and lines the layout has no plot for (the core test checks the layouts against a default town).</summary>

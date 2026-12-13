@@ -21,7 +21,7 @@
 | [062](#adr-062-treasury-interest-and-prospecting-piles-2026-10-17) | Treasury interest and Prospecting piles (2026-10-17) | accepted; partly superseded |
 | [066](#adr-066-what-the-fort-does-2026-10-17) | What the fort does (2026-10-17) | accepted |
 | [067](#adr-067-marketplace-rates-leadership-a-defense-initiative-skill-the-primal-fury-group-2026-10-18) | Marketplace rates, Leadership, a defense initiative skill, the Primal Fury group (2026-10-18) | accepted; partly superseded |
-| [074](#adr-074-size-pass-per-town-building-rows-and-the-capitol-implementation-2026-10-23) | Size pass, per-town building rows and the Capitol (implementation, 2026-10-23) | implemented |
+| [074](#adr-074-size-pass-per-town-building-rows-and-the-capitol-implementation-2026-10-23) | Size pass, per-town building rows and the Capitol (implementation, 2026-10-23) | implemented; size partly superseded by ADR-556 |
 | [112](#adr-112-growth-buildings-the-war-lodge-banks-per-faction-garrison-heroes-template-connection-options-adr-064-adr-068-adr-070-adr-071-adr-106-2026-11-02) | Growth buildings, the war lodge, banks per faction, garrison heroes, template connection options (ADR-064, ADR-068, ADR-070, ADR-071, ADR-106, 2026-11-02) | accepted |
 | [130](#adr-130-the-grail-buildings-more-unique-buildings-stay-open-town-12-adr-126-2026-11-05) | The Grail buildings; more unique buildings stay open (TOWN-12, ADR-126, 2026-11-05) | accepted |
 | [135](#adr-135-roster-revision-renames-two-swaps-classes-a-and-b-necromancy-by-class-cont-2-adr-072-2026-11-05) | Roster revision: renames, two swaps, classes A and B, Necromancy by class (CONT-2, ADR-072, 2026-11-05) | implemented |
@@ -346,7 +346,7 @@ and the third Offense and Defense skills of HERO-1 (numbers are placeholders for
   - Not built: Adrenaline, a luck skill, AI trading.
 
 ### ADR-074: Size pass, per-town building rows and the Capitol (implementation, 2026-10-23)
-**Status**: implemented (2026-10-23). Carries out parts of ADR-070 (size policy, TOWN-3) and ADR-073 (City Hall); choices the earlier ADRs left
+**Status**: implemented (2026-10-23); the Behemoth line's size superseded by ADR-556. Carries out parts of ADR-070 (size policy, TOWN-3) and ADR-073 (City Hall); choices the earlier ADRs left
 open are recorded here.
 
 - **Size pass**: 9 of 182 creatures stay Large: the five Dragon Utopia dragons, the Bone and Ghost Dragon, and Behemoth / Ancient Behemoth; the other

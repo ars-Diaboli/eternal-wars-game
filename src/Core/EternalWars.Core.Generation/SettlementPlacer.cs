@@ -18,11 +18,15 @@ namespace EternalWars.Core.Generation;
 /// garrisoned with two stacks of the zone's monster strength (<see cref="ZoneGuards.TownGarrisonValue"/>).</item>
 /// <item><b>Mines</b>: the zone's minimum of each resource, anywhere in the zone, guarded by the monster strength of the zone
 /// (<see cref="ZoneGuards.MineGuardValue"/>) unless <see cref="TemplateZone.MineGuards"/> says otherwise or it is a start zone.</item>
+/// <item><b>Mine piles</b> (RMG-23, ADR-557; unless the template's <see cref="MapTemplate.MinePiles"/> is off): each mine gets
+/// <see cref="MinePileCount"/> piles of its own resource, each a day of its output, on free tiles beside its entrance
+/// (<see cref="MinePileTiles"/>); treasure, but no pile of a band.</item>
 /// <item><b>Piles</b>: <see cref="TemplateZone.ExtraPiles"/> resource piles (mostly gold, then lumber and ore, rarely the rare resources), unguarded; their amounts are rolled when the game starts.</item>
 /// </list>
 /// Every town gets a <b>clearing</b> (ADR-416): the zone's tiles within <see cref="ClearingWidth"/> of its cells, which scenery never fills.
 /// Everything stands on free ground with a free tile all around it, so it cannot block a way; a zone's objects must all be reachable from each other
-/// (a problem is listed otherwise). What cannot be placed is listed in <see cref="GeneratedMap.Problems"/>. Streams: <c>towns</c>, <c>mines</c>, <c>piles</c> per zone.
+/// (a problem is listed otherwise). What cannot be placed is listed in <see cref="GeneratedMap.Problems"/>. Streams: <c>towns</c>, <c>mines</c>,
+/// <c>mine-piles</c>, <c>mine-pile-places</c>, <c>piles</c> per zone.
 /// </summary>
 public static class SettlementPlacer
 {
@@ -59,7 +63,12 @@ public static class SettlementPlacer
             }
 
             NeutralTowns(map, spec, zone, tiles, townVisits, streams.For("towns", template.RollZone(zone) + 1000), creatures);
-            Mines(map, spec, zone, tiles, isStart && townVisits.Count > 0 ? townVisits[0] : null, streams.For("mines", template.RollZone(zone)), creatures);
+            var mines = Mines(map, spec, zone, tiles, isStart && townVisits.Count > 0 ? townVisits[0] : null, streams.For("mines", template.RollZone(zone)), creatures);
+            if (template.MinePiles)
+            {
+                MinePiles(map, zone, mines, streams.For("mine-piles", template.RollZone(zone)), streams.For("mine-pile-places", template.RollZone(zone)));
+            }
+
             Piles(map, spec, zone, tiles, streams.For("piles", template.RollZone(zone)));
             CheckReachable(map, spec, tiles);
         }
@@ -133,7 +142,8 @@ public static class SettlementPlacer
 
     // Mines and piles -------------------------------------------------------------------------
 
-    private static void Mines(GeneratedMap map, TemplateZone spec, int zone, List<MapPosition> tiles, MapPosition? townVisit, GameRandom random, CreatureCatalog creatures)
+    /// <summary>Places the zone's mines; the mines placed, in their order.</summary>
+    private static List<Mine> Mines(GeneratedMap map, TemplateZone spec, int zone, List<MapPosition> tiles, MapPosition? townVisit, GameRandom random, CreatureCatalog creatures)
     {
         var isStart = spec.Type is ZoneType.PlayerStart or ZoneType.AiStart;
         var guarded = spec.MineGuards switch
@@ -144,6 +154,7 @@ public static class SettlementPlacer
         };
         var radius = Math.Min(StartMineRadius, Math.Max(8, (int)Math.Sqrt(tiles.Count) / 3));
         var placed = new List<MapPosition>();
+        var mines = new List<Mine>();
         foreach (var resource in Enum.GetValues<ResourceType>())
         {
             var wanted = spec.Mines.GetValueOrDefault(resource);
@@ -175,8 +186,149 @@ public static class SettlementPlacer
 
                 var mine = map.Add(new Mine(map.NextId(), definition, position, guard: guard));
                 placed.Add(mine.VisitPosition);
+                mines.Add(mine);
             }
         }
+
+        return mines;
+    }
+
+    /// <summary>The chances in percent that a mine gets none, one, two or three piles beside its entrance (RMG-23, ADR-557: the owner's).</summary>
+    public static IReadOnlyList<int> MinePileChances { get; } = [20, 40, 30, 10];
+
+    /// <summary>How many piles a mine gets beside its entrance: one roll of <see cref="MinePileChances"/>.</summary>
+    public static int MinePileCount(GameRandom random)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+        var roll = random.Next(100);
+        for (var count = 0; count < MinePileChances.Count; count++)
+        {
+            if ((roll -= MinePileChances[count]) < 0)
+            {
+                return count;
+            }
+        }
+
+        return MinePileChances.Count - 1;
+    }
+
+    /// <summary>What a pile beside a mine holds (ADR-557): a day of the mine's output (gold 1000, lumber and ore 2, a rare resource 1), at least 1.</summary>
+    public static int MinePileAmount(MapObjectDefinition mine)
+    {
+        ArgumentNullException.ThrowIfNull(mine);
+        return Math.Max(1, mine.DailyYield);
+    }
+
+    /// <summary>
+    /// The tiles a mine's piles may stand on (ADR-557), nearest its entrance first: within 2 of the entrance (Chebyshev), from the mine's top row
+    /// down to two rows below the entrance, off the mine's cells; never the tile in front of the entrance nor the three in front of that, so the
+    /// way in stays open. For the mines' 3×2 footprint: the two tiles beside the doorstep, then the mine's flanks. Not checked against the map.
+    /// </summary>
+    public static IReadOnlyList<MapPosition> MinePileTiles(MapObjectDefinition mine, MapPosition topLeft)
+    {
+        ArgumentNullException.ThrowIfNull(mine);
+        var footprint = mine.Footprint;
+        var (vx, vy) = footprint.VisitOffset;
+        var entrance = topLeft.Offset(vx, vy);
+        var cells = footprint.OccupiedCells.Select(c => topLeft.Offset(c.Dx, c.Dy)).ToHashSet();
+        var tiles = new List<(MapPosition Tile, int Distance)>();
+        for (var y = Math.Min(topLeft.Y, entrance.Y - 2); y <= entrance.Y + 2; y++)
+        {
+            for (var x = entrance.X - 2; x <= entrance.X + 2; x++)
+            {
+                var tile = new MapPosition(x, y, entrance.Level);
+                var (dx, dy) = (x - entrance.X, y - entrance.Y);
+                var front = (dx == 0 && dy == 1) || (dy == 2 && Math.Abs(dx) <= 1);
+                var behind = y < topLeft.Y;
+                if (Chebyshev(tile, entrance) is >= 1 and <= 2 && !front && !behind && !cells.Contains(tile))
+                {
+                    tiles.Add((tile, Chebyshev(tile, entrance)));
+                }
+            }
+        }
+
+        return [.. tiles.OrderBy(t => t.Distance).Select(t => t.Tile)];
+    }
+
+    /// <summary>
+    /// The mines' piles (RMG-23, ADR-557): first a count for each mine (<see cref="MinePileCount"/>, from <paramref name="counts"/>, so mirrored
+    /// zones get the same), then each pile on a tile drawn (from <paramref name="places"/>) among the nearest of <see cref="MinePileTiles"/> still
+    /// free: open ground of the zone, not in front of another object's entrance, leaving the mine's entrance and each of its piles a way out
+    /// over free ground (<see cref="WayOut"/>: by a wall the tiles beside the doorstep may be its only way in). A mine without room gets fewer,
+    /// with no problem. A pile holds
+    /// <see cref="MinePileAmount"/> of the mine's resource and is treasure of that worth.
+    /// </summary>
+    private static void MinePiles(GeneratedMap map, int zone, List<Mine> mines, GameRandom counts, GameRandom places)
+    {
+        var wanted = mines.Select(_ => MinePileCount(counts)).ToList();
+        if (wanted.All(w => w == 0))
+        {
+            return;
+        }
+
+        // The tile in front of every entrance but a pickup's stays open.
+        var doorsteps = map.Objects.Where(o => o.Definition.Footprint.HasVisit && !o.IsPickup).Select(o => o.VisitPosition.Offset(0, 1)).ToHashSet();
+        for (var m = 0; m < mines.Count; m++)
+        {
+            var mine = mines[m];
+            var pile = map.Definition(BuiltInMapObjects.PileId(mine.Resource));
+            var amount = MinePileAmount(mine.Definition);
+            var entrance = mine.VisitPosition;
+            var free = MinePileTiles(mine.Definition, mine.Position)
+                .Where(t => map.Fits(pile, t) && map.Layout.ZoneAt(t.X, t.Y, t.Level) == zone && !doorsteps.Contains(t)).ToList();
+            var entrances = new List<MapPosition> { entrance };
+            for (var i = 0; i < wanted[m]; i++)
+            {
+                // A pile never shuts the mine's entrance or another pile in: each keeps a way out over free ground.
+                var fitting = free.Where(t => entrances.All(e => WayOut(map, entrance, e, t)) && WayOut(map, entrance, t, t)).ToList();
+                if (fitting.Count == 0)
+                {
+                    break;
+                }
+
+                // Among the nearest tiles left: beside the doorstep first, then the flanks.
+                var reach = Chebyshev(fitting[0], entrance);
+                var at = fitting[places.Next(fitting.Count(t => Chebyshev(t, entrance) == reach))];
+                free.Remove(at);
+                entrances.Add(at);
+                var item = map.Add(new ResourcePile(map.NextId(), pile, at, amount));
+                map.RecordTreasure(item, amount * TreasurePlacer.GoldValue(mine.Resource));
+                map.AddMinePile(item.Id, mine.Id);
+            }
+        }
+    }
+
+    private static int Chebyshev(MapPosition a, MapPosition b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
+
+    /// <summary>
+    /// Whether a walk from the entrance <paramref name="from"/> over free ground, <paramref name="taken"/> left out, gets 3 tiles from the mine's
+    /// <paramref name="entrance"/>, past every tile its piles may take (ADR-557).
+    /// </summary>
+    private static bool WayOut(GeneratedMap map, MapPosition entrance, MapPosition from, MapPosition taken)
+    {
+        const int Out = 3;
+        var seen = new HashSet<MapPosition> { from };
+        var queue = new Queue<MapPosition>([from]);
+        while (queue.TryDequeue(out var at))
+        {
+            foreach (var (dx, dy) in Neighbours.Eight)
+            {
+                var next = at.Offset(dx, dy);
+                if (Chebyshev(next, entrance) > Out || next == taken || !map.IsFree(next) || !seen.Add(next))
+                {
+                    continue;
+                }
+
+                if (Chebyshev(next, entrance) == Out)
+                {
+                    return true;
+                }
+
+                queue.Enqueue(next);
+            }
+        }
+
+        return false;
     }
 
     private static readonly (ResourceType Resource, int Weight)[] PileWeights =
