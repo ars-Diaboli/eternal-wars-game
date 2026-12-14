@@ -7,6 +7,6 @@
     "runner": "Microsoft.Testing.Platform"
   },
   "msbuild-sdks": {
-    "Godot.NET.Sdk": "4.7.2"
+    "Godot.NET.Sdk": "4.8.0"
   }
 }
