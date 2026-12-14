@@ -28,6 +28,17 @@ public class MarketplaceTests
         "...................B",
     ];
 
+    [Fact]
+    public void TradeLimit_IsTheLastAffordableAmountInEachDirection()
+    {
+        var have = new ResourceSet(Gold: 4999, Ore: 301);
+        static MarketRate Rate(ResourceType resource) => MarketplaceRules.RateAtHalves(resource, 2);
+        Assert.Equal(1, MarketplaceRules.TradeLimit(have, ResourceType.Gold, ResourceType.Ore, Rate));
+        Assert.Equal(301, MarketplaceRules.TradeLimit(have, ResourceType.Ore, ResourceType.Gold, Rate));
+        Assert.Equal(1, MarketplaceRules.TradeLimit(have, ResourceType.Ore, ResourceType.Crystal, Rate));
+        Assert.Equal(0, MarketplaceRules.TradeLimit(have, ResourceType.Ore, ResourceType.Ore, Rate));
+    }
+
     [Theory]
     [InlineData(ResourceType.Lumber, 2, 2500, 25)] // X = 1
     [InlineData(ResourceType.Ore, 4, 1667, 37)] // X = 2: 5000 / 3 rounded up, 12.5 * 3 = 37.5
@@ -38,7 +49,10 @@ public class MarketplaceTests
     [InlineData(ResourceType.Lumber, 40, 500, 125)] // more towns do not help beyond 9
     public void Rates_FollowTheFormula(ResourceType resource, int halves, int buy, int sell)
     {
-        Assert.Equal(new MarketRate(buy, sell), MarketplaceRules.RateAtHalves(resource, halves));
+        var rate = MarketplaceRules.RateAtHalves(resource, halves);
+        Assert.Equal(new MarketRate(buy, sell), rate);
+        Assert.Equal((long)buy * int.MaxValue, rate.GoldTotal(TradeDirection.Buy, int.MaxValue));
+        Assert.Equal((long)sell * int.MaxValue, rate.GoldTotal(TradeDirection.Sell, int.MaxValue));
     }
 
     [Fact]

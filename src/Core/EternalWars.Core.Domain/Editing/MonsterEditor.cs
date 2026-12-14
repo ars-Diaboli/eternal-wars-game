@@ -107,7 +107,7 @@ public sealed class MonsterEditor
             return EditResult.InvalidValue;
         }
 
-        var shown = tier is > 0 and var t ? Game.PlaceholderRules.MonsterCandidates(Scenario.Creatures, t).FirstOrDefault()?.Id ?? monster.Creature : monster.Creature;
+        var shown = tier is > 0 and var t ? (Game.PlaceholderRules.MonsterCandidates(Scenario.Creatures, t) is [var first, ..] ? first : null)?.Id ?? monster.Creature : monster.Creature;
         _context.Edit<(int?, Common.CreatureId)>(tier is null ? "Make the monster fixed" : "Make the monster random", () => (monster.RandomTier, monster.Creature), value =>
         {
             (monster.RandomTier, monster.Creature) = value;

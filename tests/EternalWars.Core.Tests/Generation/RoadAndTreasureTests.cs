@@ -138,7 +138,7 @@ public class RoadAndTreasureTests
         var (map, treasure) = WithTreasure(template);
 
         Assert.Empty(map.Problems);
-        Assert.Equal(template.Zones.Select((z, i) => z.Treasure.Sum(b => b.Piles(map.Layout.Tiles(template.RollZone(i)).Count()))).Sum(), map.Piles.Count);
+        Assert.Equal(template.Zones.Select((z, i) => z.Treasure.Sum(b => b.Piles(map.Layout.Tiles(template.RollZone(i)).Count))).Sum(), map.Piles.Count);
         Assert.Equal(treasure.Select(t => t.Id.Value).Order(), map.Piles.SelectMany(p => p.Objects).Select(id => id.Value).Order());
         var centre = template.Zones.Select((z, i) => (z, i)).Single(p => p.z.Id == "centre").i;
         var piles = map.Piles.Where(p => p.Zone == centre).OrderBy(p => p.Value).ToList();
@@ -170,7 +170,7 @@ public class RoadAndTreasureTests
 
         var (map, _) = WithTreasure(template);
 
-        var tiles = map.Layout.Tiles(centre).Count();
+        var tiles = map.Layout.Tiles(centre).Count;
         Assert.Equal((int)Math.Round(tiles * 6.0 / TreasurePlacer.DensityArea, MidpointRounding.AwayFromZero), map.Piles.Count(p => p.Zone == centre));
         Assert.Equal(12, new TreasureBand(1, 2, Density: 6).Piles(1000));
         Assert.Equal(3, new TreasureBand(1, 2, Density: 1).Piles(1250)); // 2.5 rounds up

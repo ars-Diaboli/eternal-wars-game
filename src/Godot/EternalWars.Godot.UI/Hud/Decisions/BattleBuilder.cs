@@ -28,7 +28,7 @@ internal sealed class BattleBuilder(GameSession session, Func<PlayerId, bool> pl
             card.Prompt = DecisionText.BattleWidth;
             foreach (var width in battle.WidthOptions)
             {
-                card.Button(width.ToString(), new ChooseBattleWidthCommand(chooser, width));
+                card.Button(width.ToString(System.Globalization.CultureInfo.InvariantCulture), new ChooseBattleWidthCommand(chooser, width));
             }
         }
         else if (seats.People is { Count: > 0 } people && !people.Any(seats.Here))

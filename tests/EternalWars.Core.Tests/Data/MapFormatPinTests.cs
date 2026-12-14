@@ -150,14 +150,14 @@ public class MapFormatPinTests
                     {
                         foreach (var derived in polymorphism.DerivedTypes.OrderBy(d => d.TypeDiscriminator?.ToString(), StringComparer.Ordinal))
                         {
-                            block.Append($"  {polymorphism.TypeDiscriminatorPropertyName}={derived.TypeDiscriminator} -> {Name(derived.DerivedType)}\n");
+                            block.Append(System.Globalization.CultureInfo.InvariantCulture, $"  {polymorphism.TypeDiscriminatorPropertyName}={derived.TypeDiscriminator} -> {Name(derived.DerivedType)}\n");
                             pending.Enqueue(derived.DerivedType);
                         }
                     }
 
                     foreach (var property in info.Properties.OrderBy(p => p.Name, StringComparer.Ordinal))
                     {
-                        block.Append($"  {property.Name}: {Name(property.PropertyType)}{(property.IsRequired ? " (required)" : "")}\n");
+                        block.Append(System.Globalization.CultureInfo.InvariantCulture, $"  {property.Name}: {Name(property.PropertyType)}{(property.IsRequired ? " (required)" : "")}\n");
                         pending.Enqueue(property.PropertyType);
                     }
 

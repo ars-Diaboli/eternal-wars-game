@@ -197,7 +197,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
             yield return (false, BuiltInBuildings.Fort); // every dwelling needs it (ADR-066)
         }
 
-        foreach (var tier in new[] { 1, 2, 3, 4, 5 }.Where(t => !TierBuilt(t)))
+        foreach (var tier in Enumerable.Range(1, 5).Where(t => !TierBuilt(t)))
         {
             if (Best(tier).FirstOrDefault() is { } line)
             {

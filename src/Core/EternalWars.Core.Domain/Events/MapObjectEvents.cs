@@ -162,7 +162,7 @@ public sealed record DepositBought(MapObjectId Mine, HeroId Hero, PlayerId Owner
 [SeenBy(Audience.Owner)]
 public sealed record KeyReceived(MapObjectId Tent, HeroId Hero, PlayerId Owner, Objects.ObjectColour Colour) : IEvent;
 
-/// <summary>A key holder passed a border guard, which left the map (ADR-071); <see cref="MapObjectRemoved"/> follows.</summary>
+/// <summary>A key holder passed a border guard, which left the map (ADR-071); <see cref="MapObjectRemoved"/> came first.</summary>
 [SeenBy(Audience.Witnesses)]
 public sealed record BorderGuardPassed(MapObjectId Guard, HeroId Hero) : IEvent;
 

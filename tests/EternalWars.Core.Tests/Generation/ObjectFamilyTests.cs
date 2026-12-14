@@ -95,7 +95,7 @@ public class ObjectFamilyTests
             Assert.Equal(TreasurePlacer.QuestName(hut.Id), quest.Name);
             Assert.Equal(MapEventKind.Quest, quest.Kind);
             var stage = Assert.Single(quest.Stages);
-            var reward = stage.Actions.Last();
+            var reward = stage.Actions[^1];
             var amount = reward switch
             {
                 ResourceAction { Resource: EternalWars.Core.Domain.Economy.ResourceType.Gold, Amount: NumberExpr gold } => gold.Value,

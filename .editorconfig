@@ -1,0 +1,22 @@
+root = true
+
+[*.cs]
+dotnet_diagnostic.CA1506.severity = warning
+dotnet_diagnostic.CA1826.severity = warning
+dotnet_diagnostic.CA1827.severity = warning
+dotnet_diagnostic.CA1829.severity = warning
+dotnet_diagnostic.CA1851.severity = warning
+dotnet_diagnostic.CA1860.severity = warning
+dotnet_diagnostic.CA1861.severity = warning
+dotnet_diagnostic.CA1868.severity = warning
+dotnet_diagnostic.CA1305.severity = warning
+dotnet_diagnostic.CA2000.severity = warning
+
+# Godot's scene tree and resource references own native lifetimes.
+[src/{Godot,Apps}/**/*.cs]
+dotnet_diagnostic.CA2000.severity = suggestion
+
+# Fixtures transfer ownership to the runner and use inline expected arrays.
+[tests/**/*.cs]
+dotnet_diagnostic.CA2000.severity = suggestion
+dotnet_diagnostic.CA1861.severity = suggestion

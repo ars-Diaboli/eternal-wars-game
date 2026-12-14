@@ -29,7 +29,8 @@ public class DepositTests
         var vein = Add<Deposit>(state, DepositRules.Id(ResourceType.Crystal), 2, 0); // entrance (3, 1)
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 5000, Ore: 8);
         var session = Start(state);
-        var bought = Record<DepositBought>(session);
+        var events = new List<IEvent>();
+        session.Events.Subscribe<IEvent>(events.Add);
 
         session.Step(A, Direction.North);
         Assert.Equal(new DepositDecision(A, vein.Id, new ResourceSet(Gold: 3000, Ore: 5)), state.PendingDecision);
@@ -38,7 +39,12 @@ public class DepositTests
         var mine = Assert.IsType<Mine>(state.GetObject(vein.Id));
         Assert.Equal((BuiltInMapObjects.MineId(ResourceType.Crystal), Blue), (mine.Definition.Id, mine.Owner));
         Assert.Equal(new ResourceSet(Gold: 2000, Ore: 3), state.GetPlayer(Blue).Resources);
-        Assert.Single(bought);
+        Assert.Equal(
+            [typeof(MapObjectVisited), typeof(DecisionRequested), typeof(CommandExecuted), typeof(DecisionResolved),
+                typeof(DepositBought), typeof(MapObjectChanged), typeof(ObjectOwnerChanged), typeof(CommandExecuted)],
+            events.Where(e => e is MapObjectVisited or DecisionRequested or DecisionResolved or DepositBought
+                or MapObjectChanged or ObjectOwnerChanged or CommandExecuted).Select(e => e.GetType()));
+        Assert.IsType<CommandExecuted>(events[^1]);
     }
 
     [Fact]

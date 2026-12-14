@@ -68,5 +68,5 @@ public static class QuestForms
         new(new QuantityExpr(quantity, id), CompareOp.GreaterOrEqual, new NumberExpr(value));
 
     private static EventCondition All(IEnumerable<EventCondition> conditions) =>
-        conditions.ToList() is [var one] ? one : new AllCondition(conditions.ToList());
+        conditions.ToList() switch { [var one] => one, var all => new AllCondition(all) };
 }

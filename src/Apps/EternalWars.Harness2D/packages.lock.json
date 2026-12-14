@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Godot.SourceGenerators": {
+        "type": "Direct",
+        "requested": "[4.7.2, )",
+        "resolved": "4.7.2",
+        "contentHash": "PeYESFlRxlmeClrPhlMINhVvt2HiKnx2Ux/FYA10rimDevHljji3/jmRZOMo9XDNQsZzPH4uQmDyPgQgzTFvAg=="
+      },
+      "GodotSharp": {
+        "type": "Direct",
+        "requested": "[4.7.2, )",
+        "resolved": "4.7.2",
+        "contentHash": "EPvfayB7b7MrBNdASvy86jRS5AbM9dprkVivcRD80g+ngn2M8KAIrBQH4NhyQL+pwxni0xVnuqhD9AFpZeNQpw=="
+      },
+      "GodotSharpEditor": {
+        "type": "Direct",
+        "requested": "[4.7.2, )",
+        "resolved": "4.7.2",
+        "contentHash": "Fuf2rNvajla9N8Z+ksxsSIt326wsjpB2F2uZCtxkdfWIsApabCHy5fsE2EKxOlQ4NaINGdgMIv62D0n583qe1A==",
+        "dependencies": {
+          "GodotSharp": "4.7.2"
+        }
+      },
+      "eternalwars.core.data": {
+        "type": "Project",
+        "dependencies": {
+          "EternalWars.Core.Domain": "[1.0.0, )",
+          "EternalWars.Core.Generation": "[1.0.0, )"
+        }
+      },
+      "eternalwars.core.domain": {
+        "type": "Project",
+        "dependencies": {
+          "EternalWars.Core.Events": "[1.0.0, )"
+        }
+      },
+      "eternalwars.core.events": {
+        "type": "Project"
+      },
+      "eternalwars.core.generation": {
+        "type": "Project",
+        "dependencies": {
+          "EternalWars.Core.Domain": "[1.0.0, )"
+        }
+      },
+      "eternalwars.godot.shared": {
+        "type": "Project",
+        "dependencies": {
+          "EternalWars.Core.Domain": "[1.0.0, )",
+          "GodotSharp": "[4.7.2, )",
+          "GodotSharpEditor": "[4.7.2, )"
+        }
+      },
+      "eternalwars.godot.ui": {
+        "type": "Project",
+        "dependencies": {
+          "EternalWars.Core.Generation": "[1.0.0, )",
+          "EternalWars.Godot.Shared": "[1.0.0, )",
+          "GodotSharp": "[4.7.2, )",
+          "GodotSharpEditor": "[4.7.2, )"
+        }
+      }
+    }
+  }
+}

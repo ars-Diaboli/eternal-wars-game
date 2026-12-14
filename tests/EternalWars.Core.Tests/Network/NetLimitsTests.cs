@@ -581,6 +581,24 @@ public class NetLimitsTests
     }
 
     [Fact]
+    public void DisposingTheListener_ClosesPendingLinks_ButLeavesHandedOffLinksOpen()
+    {
+        using var listener = new TcpGameListener(port: 0, loopbackOnly: true, maxPending: 1);
+        using var host = TcpConnection.Connect("127.0.0.1", listener.Port, TimeSpan.FromSeconds(5));
+        using var accepted = Accept(listener);
+        using var first = TcpConnection.Connect("127.0.0.1", listener.Port, TimeSpan.FromSeconds(5));
+        using var second = TcpConnection.Connect("127.0.0.1", listener.Port, TimeSpan.FromSeconds(5));
+        Until(() => first.IsClosed || second.IsClosed); // the refusal proves the other link is queued
+
+        listener.Dispose();
+
+        Until(() => first.IsClosed && second.IsClosed);
+        Assert.False(listener.TryAccept(out _));
+        Assert.False(accepted.IsClosed);
+        Assert.False(host.IsClosed);
+    }
+
+    [Fact]
     public void OverTcp_LinksBeyondThePendingCap_AreTurnedAwayAtOnce_UntilTheHostTakesTheOthers()
     {
         using var listener = new TcpGameListener(port: 0, loopbackOnly: true, maxPending: 2);

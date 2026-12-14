@@ -95,6 +95,8 @@ public static class RankingFile
 
     public static string Write(Ranking ranking) => JsonSerializer.Serialize(ranking, JsonDefaults.Options);
 
+    private static readonly string[] MapTables = ["randomMaps", "maps"];
+
     /// <summary>
     /// The ranking in <paramref name="json"/>; an unreadable text is an empty ranking. A file before format 2 has its rows' difficulty names moved
     /// up one (ADR-225).
@@ -111,7 +113,7 @@ public static class RankingFile
 
             if (root["formatVersion"] is null)
             {
-                foreach (var row in new[] { "randomMaps", "maps" }.SelectMany(t => root[t] as System.Text.Json.Nodes.JsonArray ?? [])
+                foreach (var row in MapTables.SelectMany(t => root[t] as System.Text.Json.Nodes.JsonArray ?? [])
                     .OfType<System.Text.Json.Nodes.JsonObject>())
                 {
                     DifficultyNames.Upgrade(row, "difficulty");

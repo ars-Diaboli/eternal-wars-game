@@ -68,10 +68,10 @@ public partial class HeroHoverCard : PanelContainer
 
         var stats = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         stats.AddThemeConstantOverride("separation", UiSpacing.Section);
-        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Attack, "Attack", card.Attack.ToString())));
-        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Defense, "Defence", card.Defense.ToString())));
-        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.SpellPower, "Spell power", card.SpellPower.ToString())));
-        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Knowledge, "Knowledge", card.Knowledge.ToString())));
+        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Attack, "Attack", card.Attack.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Defense, "Defence", card.Defense.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.SpellPower, "Spell power", card.SpellPower.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Knowledge, "Knowledge", card.Knowledge.ToString(System.Globalization.CultureInfo.InvariantCulture))));
         _rows.AddChild(stats);
 
         var army = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -102,7 +102,7 @@ public partial class HeroHoverCard : PanelContainer
 
         var count = new Label
         {
-            Text = stack.Count.ToString(),
+            Text = stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture),
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Bottom,
             MouseFilter = MouseFilterEnum.Ignore,

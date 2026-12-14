@@ -102,13 +102,13 @@ public partial class SelectedHeroCard : HBoxContainer
         _name.Text = $"Lv {card.Level} | {card.Name}";
 
         // The badges are made once and given each hero's numbers (ADR-531).
-        Badge(0, _stats, HeroStatIcon.Attack, "Attack", card.Attack.ToString());
-        Badge(1, _stats, HeroStatIcon.Defense, "Defence", card.Defense.ToString());
-        Badge(2, _stats, HeroStatIcon.SpellPower, "Spell power", card.SpellPower.ToString());
-        Badge(3, _stats, HeroStatIcon.Knowledge, "Knowledge", card.Knowledge.ToString());
+        Badge(0, _stats, HeroStatIcon.Attack, "Attack", card.Attack.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Badge(1, _stats, HeroStatIcon.Defense, "Defence", card.Defense.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Badge(2, _stats, HeroStatIcon.SpellPower, "Spell power", card.SpellPower.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Badge(3, _stats, HeroStatIcon.Knowledge, "Knowledge", card.Knowledge.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Badge(4, _spirits, HeroStatIcon.Morale, "Morale", HeroCard.Signed(card.Morale));
         Badge(5, _spirits, HeroStatIcon.Luck, "Luck", HeroCard.Signed(card.Luck));
-        Badge(6, _spirits, HeroStatIcon.Mana, "Mana", card.Mana.Value.ToString()).TooltipText = $"Mana {card.Mana.Value} / {card.Mana.Max}";
+        Badge(6, _spirits, HeroStatIcon.Mana, "Mana", card.Mana.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)).TooltipText = $"Mana {card.Mana.Value} / {card.Mana.Max}";
         if (limit is not null && _limit is null)
         {
             _limit = new Label { MouseFilter = MouseFilterEnum.Pass, Modulate = UiTheme.DimmedNote }; // made the first time a hero has a limit

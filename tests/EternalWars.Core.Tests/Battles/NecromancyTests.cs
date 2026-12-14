@@ -110,8 +110,12 @@ public class NecromancyTests
         Assert.NotEmpty(raised.Raised);
         var army = state.GetHero(A).Army;
         Assert.All(raised.Raised, r => Assert.Equal(r.Count, army.Stacks.Single(s => s.Stack.Creature == r.Creature).Stack.Count));
-        Assert.True(events.FindIndex(e => e is BattleEnded) < events.IndexOf(raised));
-        Assert.True(events.IndexOf(raised) < events.FindIndex(e => e is HeroExperienceGained));
+        var ended = events.FindIndex(e => e is BattleEnded);
+        var experience = events.FindIndex(e => e is HeroExperienceGained);
+        Assert.True(ended >= 0);
+        Assert.InRange(events.FindIndex(ended, e => e is ArmyChanged), ended + 1, events.IndexOf(raised) - 1);
+        Assert.InRange(experience, events.IndexOf(raised) + 1, events.FindIndex(e => e is DecisionResolved
+            { Decision: Core.Domain.Decisions.BattleDecision }) - 1);
     }
 
     [Fact]

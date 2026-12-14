@@ -587,7 +587,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] The complexity ratchet lowered to 30 once Phase 4 was done; the 14 methods above it suppressed by name, split when next changed
       (ADR-472). The plan is closed: `InfoSheets` as structured lines goes with the localisation after 1.0 (ADR-471)
 
-## Code health, fourth review ([plan](../docs/papers/code-health-plan-2026-12-11.md); Phases 0–4 done)
+## Code health, fourth review ([plan](../docs/papers/code-health-plan-2026-12-11.md); Phases 0–5 done)
 - [x] Phase 0, instruments (ADR-521): the exit leaks that failed the smoke suite; draw calls, memory and node counts in the perf
       reports with budgets; the simulator's counts pinned; the size ratchet, banned APIs in core, the guard and the agent's hook; the
       switch profiled by handler; the baselines in the plan
@@ -628,8 +628,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       drag; the Hall's tiles; 1,723 literal English texts in 174 UI files (the scan's list only shrinks); the editor's painting at
       57 fps. The game's draw-call and primitive budgets were set again for the benchmark map generator version 27 makes
       (573 and 1,143,000; the same code on the old map takes 453 draw calls, 457 before)
-- [ ] Phase 5, structure: `TownScreenPanel`, `PlaceholderLooks`, `BattleAi` and `BattleGrid` by responsibility (both are under
-      the size line since Phase 3); warnings as errors everywhere
+- [x] Phase 5, structure (ADR-567). Town windows, placeholders and battles split by responsibility. Shared editor and screen
+      components, core read models, stricter scans, event contracts, analyzers and locked CI restores.
 
 ## The owner's answers and notes of 2026-12-12
 - [x] EVT-7 and CMB-14: a map event's Build skips a dwelling the 7-of-9 rule has closed, may give a second Capitol, and the

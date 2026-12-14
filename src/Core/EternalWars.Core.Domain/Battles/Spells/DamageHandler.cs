@@ -106,7 +106,7 @@ internal sealed class DamageHandler : SpellEffectHandler
 
     public override long Value(CastContext cast) =>
         BattleMagic.DamagePlan(cast.Battle, cast.Side, cast.Known, cast.Target, cast.Cell, cast.CreaturePower)
-            .Sum(h => (h.Unit.Side == cast.Side ? -1 : 1) * (BattleAi.Worth(h.Unit, h.Damage) + EnchantHandler.LastingValue(cast.Battle, cast.Side, cast.Known, h.Unit)));
+            .Sum(h => (h.Unit.Side == cast.Side ? -1 : 1) * (BattleValuation.Worth(h.Unit, h.Damage) + EnchantHandler.LastingValue(cast.Battle, cast.Side, cast.Known, h.Unit)));
 
     /// <summary>A drain (ADR-151) gives the own stack its share of the damage: its top creature's wounds, and with <c>drain-revive</c> its dead, for good.</summary>
     private static void Drain(CastContext cast, BattleSpellResolver resolver, BattleUnit unit, int health)

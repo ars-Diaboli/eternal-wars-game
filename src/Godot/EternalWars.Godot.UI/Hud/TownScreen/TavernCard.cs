@@ -141,7 +141,9 @@ internal static class TavernCard
         box.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
 
         var card = new HeroPortraitCard(prospect: true); // no portrait: the offers show it (ADR-508)
-        card.Header!.AddChild(Identity(offer, hero));
+        var identity = new HeroIdentity();
+        identity.Show(hero, offer.Town);
+        card.Header!.AddChild(identity.Build());
         card.Show(state, hero);
         box.AddChild(card);
         if (returning is not null)
@@ -261,37 +263,6 @@ internal static class TavernCard
         var bar = new ArmyBar(group, hero.Id) { ShowsHero = false, ReadOnly = true, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
         bar.Show(session.State, hero.Army, hero);
         return bar;
-    }
-
-    /// <summary>The hero screen's header (ADR-481): the faction's crest (the faction in its tooltip), beside it the name and "Level 1 Mage".</summary>
-    private static HBoxContainer Identity(HeroDefinition offer, Hero hero)
-    {
-        var identity = new HBoxContainer();
-        identity.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        var faction = BuiltInMapObjects.TownName(offer.Town);
-        if (Heraldry.Crest(offer.Town, Heraldry.TitleSize) is { } crest)
-        {
-            identity.AddChild(new TextureRect
-            {
-                Texture = crest,
-                StretchMode = TextureRect.StretchModeEnum.KeepCentered,
-                CustomMinimumSize = new Vector2(Heraldry.TitleSize, Heraldry.TitleSize),
-                MouseFilter = Control.MouseFilterEnum.Pass,
-                TooltipText = faction,
-            });
-        }
-
-        var lines = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
-        lines.AddThemeConstantOverride("separation", 0);
-        var name = new Label { Text = hero.Name, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        name.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
-        name.AddThemeColorOverride("font_color", UiTheme.TextHeroName);
-        lines.AddChild(name);
-        var level = new Label { Text = $"Level {hero.Level} {hero.Class}" };
-        level.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
-        lines.AddChild(level);
-        identity.AddChild(lines);
-        return identity;
     }
 
     /// <summary>An artifact's or machine's tile as the hero screen frames them: the icon (its initials until drawn), the name in the tooltip.</summary>

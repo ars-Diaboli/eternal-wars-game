@@ -1,4 +1,4 @@
-using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
@@ -10,17 +10,13 @@ using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
-/// <summary>
-/// Trading gold against resources (ADR-067). Opened for the player's marketplace towns (a HUD button or the town screen), or for a map
-/// marketplace an own hero stands on, where the rate is fixed. Shows the price of one unit of each resource, buying and selling the
-/// amount in the spin box with no cap. Closes with Escape or "Close"; a map marketplace also closes when the hero leaves it.
-/// </summary>
+/// <summary>Trade at the player's towns or at the fixed rate of a map market until the visitor leaves.</summary>
 public partial class MarketplacePanel : PanelContainer
 {
     private readonly Label _title = new();
     private readonly Label _info = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
-    private readonly GridContainer _rows = new() { Columns = 5 };
-    private readonly SpinBox _amount = new() { MinValue = 1, MaxValue = 1_000_000, Value = 1, Step = 1, Rounded = true };
+    private readonly VBoxContainer _rows = new();
+    private readonly MarketplaceView _market = new();
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
     private GameSession _session = null!;
     private bool _isOpen;
@@ -41,10 +37,6 @@ public partial class MarketplacePanel : PanelContainer
         header.AddChild(_title);
         header.AddCloseButton(Close);
         box.AddChild(_info);
-        var amount = new HBoxContainer();
-        box.AddChild(amount);
-        amount.AddChild(new Label { Text = "Amount:" });
-        amount.AddChild(_amount);
         box.AddChild(_rows);
         box.AddChild(_status);
         Visible = false;
@@ -122,42 +114,15 @@ public partial class MarketplacePanel : PanelContainer
             : $"A fixed rate, as if you had {MarketplaceRules.MapMarketplaceTowns} marketplace towns. {player.Name} has {gold} gold.";
 
         _rows.ClearChildren();
-
-        foreach (var text in new[] { "Resource", "You have", "Buy 1 for", "", "Sell 1 for" })
+        _market.Fill(_rows, state, _mapMarketplace, command =>
         {
-            _rows.AddChild(new Label { Text = text });
-        }
-
-        foreach (var resource in Enum.GetValues<ResourceType>().Where(MarketplaceRules.IsTradable))
-        {
-            var rate = _mapMarketplace is not null ? MarketplaceRules.MapRate(resource) : MarketplaceRules.TownRate(state, player.Id, resource)!.Value;
-            var name = new HBoxContainer();
-            name.AddThemeConstantOverride("separation", UiSpacing.Cell);
-            name.AddChild(ResourceIcons.Badge(resource));
-            name.AddChild(new Label { Text = resource.ToString() });
-            _rows.AddChild(name);
-            _rows.AddChild(ResourceIcons.AmountLabel(resource, player.Resources[resource]));
-            _rows.AddChild(new Widgets.CostLabel(ResourceSet.Of(ResourceType.Gold, rate.BuyPrice), player.Resources)); // red when the gold falls short
-            _rows.AddChild(TradeButton("Buy", resource, TradeDirection.Buy).WithResourceIcon(resource));
-            var sell = TradeButton($"Sell ({rate.SellPrice} gold)", resource, TradeDirection.Sell).WithResourceIcon(ResourceType.Gold);
-            _rows.AddChild(sell);
-        }
+            var result = _session.Execute(command);
+            _status.Text = result.IsAccepted ? Texts.Line("market.done") : result.Error ?? "";
+        }, Refresh);
     }
 
     private bool CanTrade(GameState state, PlayerId player) =>
         _mapMarketplace is { } id
             ? state.FindObject(id) is Marketplace market && state.HeroAt(market.VisitPosition) is { } hero && hero.Owner == player
             : MarketplaceRules.CanTrade(state, player);
-
-    private Button TradeButton(string text, ResourceType resource, TradeDirection direction)
-    {
-        var button = new Button { Text = text };
-        button.Pressed += () =>
-        {
-            var amount = (int)_amount.Value;
-            var result = _session.Execute(new TradeResourceCommand(_session.State.CurrentPlayer.Id, resource, direction, amount, _mapMarketplace));
-            _status.Text = result.IsAccepted ? $"{(direction == TradeDirection.Buy ? "Bought" : "Sold")} {amount} {resource}." : $"Refused: {result.Error}";
-        };
-        return button;
-    }
 }

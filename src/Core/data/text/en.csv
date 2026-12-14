@@ -263,3 +263,28 @@ town-list.fully-built,Fully built
 town-list.built-today,Built something today
 town-list.can-build,Can build today
 town-list.governed,{state} · governor {governor}
+
+market.give,You give
+market.get,You get
+market.max,Max
+market.trade,Trade
+market.done,Trade completed.
+market.sell,1 {give} sells for {price} gold
+market.none,You have no {give} to sell.
+market.buy,1 {get} costs {price} {give}
+market.short,Not enough {give} for one {get}.
+market.amount,{count} {resource} for {cost} {payment}
+
+document.unsaved,Unsaved changes
+document.changes,{name} has changes that are not saved.
+document.save,Save
+document.discard,Don't save
+document.cancel,Cancel
+document.open-failed,Cannot open {path}: {error}
+document.opened,Opened {path}
+document.save-failed,Could not save {path}: {error}
+document.autosaved,Autosaved {time}
+document.autosave-failed,Autosave failed: {error}
+
+hero.info,The hero's information (or a right click)
+hero.level-class,Level {level} {class}

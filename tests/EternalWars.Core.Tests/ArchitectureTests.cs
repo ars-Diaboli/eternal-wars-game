@@ -25,13 +25,13 @@ public class ArchitectureTests
     };
 
     public static TheoryData<string> Projects =>
-        [.. Directory.GetFiles(Path.Combine(Root(), "src"), "*.csproj", SearchOption.AllDirectories).Select(p => Path.GetFileNameWithoutExtension(p)).Order(StringComparer.Ordinal)];
+        [.. Directory.GetFiles(Path.Combine(SourceTree.Root, "src"), "*.csproj", SearchOption.AllDirectories).Select(p => Path.GetFileNameWithoutExtension(p)).Order(StringComparer.Ordinal)];
 
     [Theory]
     [MemberData(nameof(Projects))]
     public void AProject_ReferencesOnlyWhatItsTierMay(string project)
     {
-        var path = Directory.GetFiles(Path.Combine(Root(), "src"), project + ".csproj", SearchOption.AllDirectories).Single();
+        var path = Directory.GetFiles(Path.Combine(SourceTree.Root, "src"), project + ".csproj", SearchOption.AllDirectories).Single();
         var references = XDocument.Load(path).Descendants("ProjectReference")
             .Select(r => Path.GetFileNameWithoutExtension(r.Attribute("Include")!.Value.Replace('\\', '/')))
             .ToList();
@@ -49,7 +49,7 @@ public class ArchitectureTests
     [Fact]
     public void TheMapView_RedrawsAFlag_OnEveryOwnerEventOfAMapObject()
     {
-        var view = File.ReadAllText(Path.Combine(Root(), "src", "Godot", "EternalWars.Godot.Shared", "Map", "MapObjectsView.cs"));
+        var view = File.ReadAllText(Path.Combine(SourceTree.Root, "src", "Godot", "EternalWars.Godot.Shared", "Map", "MapObjectsView.cs"));
         var ownerEvents = typeof(EternalWars.Core.Domain.Events.ObjectOwnerChanged).Assembly.GetTypes()
             .Where(t => typeof(EternalWars.Core.Events.IEvent).IsAssignableFrom(t) && t.Name.EndsWith("OwnerChanged", StringComparison.Ordinal)
                         && t.GetConstructors().Single().GetParameters() is [{ ParameterType: var first }, ..] && first == typeof(EternalWars.Core.Domain.Common.MapObjectId))
@@ -79,32 +79,81 @@ public class ArchitectureTests
     /// <summary>A <c>case MapObjectKind.X</c> or a switch expression's <c>MapObjectKind.X =&gt;</c> arm.</summary>
     private static readonly Regex KindArm = new(@"case\s+MapObjectKind\.\w+|MapObjectKind\.\w+\s*=>", RegexOptions.Compiled);
 
+    // Existing predicates include ownership and display filters. Pin their counts separately from the dispatch tables.
+    private static readonly Regex KindComparison = new(@"(?:==|!=|\b(?:is|or|and)\s+(?:not\s+)?)\s*\(*\s*MapObjectKind\.\w+|\bMapObjectKind\.\w+\s*(?:==|!=)", RegexOptions.Compiled);
+    private static readonly Dictionary<string, int> KindComparisons = new(StringComparer.Ordinal)
+    {
+        ["Apps/EternalWars.Game/PerfComposer.cs"] = 1,
+        ["Apps/EternalWars.Harness2D/Main.cs"] = 2,
+        ["Apps/EternalWars.MapEditor/Main.cs"] = 1,
+        ["Core/EternalWars.Core.Data/Content/MapObjectDefinitionSerializer.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/AI/TargetValuer.Events.cs"] = 2,
+        ["Core/EternalWars.Core.Domain/Cursors/AdventureCursors.cs"] = 6,
+        ["Core/EternalWars.Core.Domain/Editing/BrowserCatalog.cs"] = 42,
+        ["Core/EternalWars.Core.Domain/Editing/PlacementRules.cs"] = 2,
+        ["Core/EternalWars.Core.Domain/Game/GameChronicle.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/MapEvents/Actions/AdvanceQuestHandler.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/MapEvents/MapEventRules.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/MapEvents/MapEventService.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Objects/Grail.cs"] = 8,
+        ["Core/EternalWars.Core.Domain/Objects/GuardService.cs"] = 8,
+        ["Core/EternalWars.Core.Domain/Objects/MapObjectDefinition.cs"] = 19,
+        ["Core/EternalWars.Core.Domain/Objects/QuestSite.cs"] = 6,
+        ["Core/EternalWars.Core.Domain/Pathfinding/RouteRules.cs"] = 5,
+        ["Core/EternalWars.Core.Domain/Visibility/MinimapLayer.cs"] = 2,
+        ["Core/EternalWars.Core.Domain/Visibility/ObjectMemory.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Visibility/VisibilityService.cs"] = 1,
+        ["Core/EternalWars.Core.Generation/MapDensity.cs"] = 1,
+        ["Core/EternalWars.Core.Generation/MapFairness.cs"] = 2,
+        ["Core/EternalWars.Core.Generation/WaterBodies.cs"] = 1,
+        ["Core/EternalWars.Core.Generation/ZonePaths.cs"] = 3,
+        ["Core/EternalWars.Core.Network/PlayerViewFeed.cs"] = 1,
+        ["Godot/EternalWars.Godot.Shared/Map/MapObjectsView.cs"] = 12,
+        ["Godot/EternalWars.Godot.Shared/Map/Palette.cs"] = 3,
+        ["Godot/EternalWars.Godot.Shared/Map/PlaceholderLooks.cs"] = 3,
+        ["Godot/EternalWars.Godot.Shared/Map/PlaceholderModel.cs"] = 5,
+        ["Godot/EternalWars.Godot.Shared/Map/SceneryModels.cs"] = 4,
+        ["Godot/EternalWars.Godot.Shared/Towns/TownScene3D.cs"] = 1,
+        ["Godot/EternalWars.Godot.UI/Hud/AdventureActionButtons.cs"] = 1,
+        ["Godot/EternalWars.Godot.UI/Hud/DwellingPanel.cs"] = 1,
+        ["Godot/EternalWars.Godot.UI/Hud/HeroScreen/HeroDismissSection.cs"] = 1,
+        ["Godot/EternalWars.Godot.UI/Hud/MarketplacePanel.cs"] = 1,
+        ["Godot/EternalWars.Godot.UI/Hud/TownListPanel.cs"] = 1,
+        ["Godot/EternalWars.Godot.UI/Hud/TownPanel.cs"] = 1,
+        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/CaravanSection.cs"] = 2,
+        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/DefencesWindowSection.cs"] = 2,
+        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/DwellingsSection.cs"] = 1,
+        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/ShopsWindowSection.cs"] = 1,
+    };
+
+    [Theory]
+    [InlineData("kind is MapObjectKind.Town or MapObjectKind.Mine", 2)]
+    [InlineData("kind is not (MapObjectKind.Town or MapObjectKind.Mine)", 2)]
+    [InlineData("kind == MapObjectKind.Town", 1)]
+    [InlineData("MapObjectKind.Town != kind", 1)]
+    [InlineData("table[MapObjectKind.Town]", 0)]
+    public void KindPredicates_AreCounted(string code, int count) => Assert.Equal(count, KindComparison.Count(code));
+
+    [Fact]
+    public void KindComparisons_OnlyShrink()
+    {
+        var found = SourceTree.Under("Core", "Godot", "Apps")
+            .Select(f => (f.Path, Count: KindComparison.Count(f.Code)))
+            .Where(f => f.Count > 0).ToDictionary(f => f.Path, f => f.Count);
+        var differences = KindComparisons.Keys.Union(found.Keys)
+            .Where(path => found.GetValueOrDefault(path) != KindComparisons.GetValueOrDefault(path))
+            .Select(path => $"{path} now {found.GetValueOrDefault(path)}, allowed {KindComparisons.GetValueOrDefault(path)}").ToArray();
+        Assert.True(differences.Length == 0, "Use a kind table or lower the allowance. " + string.Join(", ", differences));
+    }
+
     [Fact]
     public void OnlyTheRegisteredTables_SwitchOnAMapObjectsKind()
     {
-        var switching = Sources("src").Where(f => KindArm.IsMatch(File.ReadAllText(f))).Select(Relative).Order(StringComparer.Ordinal).ToList();
+        var switching = SourceTree.Under("Core", "Godot", "Apps").Where(f => KindArm.IsMatch(f.Code)).Select(f => f.Path).Order(StringComparer.Ordinal).ToList();
 
         Assert.True(
             switching.SequenceEqual(KindTables),
             $"Files that switch on MapObjectKind: {string.Join(", ", switching)}. Put the kind's behaviour on its object or in a table by kind, "
             + "or record why this file is a table of its own (an ADR) and add it to KindTables.");
-    }
-
-    /// <summary>The C# sources under <paramref name="folder"/>, without build output and Godot's generated files.</summary>
-    private static IEnumerable<string> Sources(string folder) =>
-        Directory.GetFiles(Path.Combine(Root(), folder), "*.cs", SearchOption.AllDirectories)
-            .Where(f => !Regex.IsMatch(f.Replace('\\', '/'), "/(obj|bin|\\.godot)/"));
-
-    private static string Relative(string file) => Path.GetRelativePath(Path.Combine(Root(), "src"), file).Replace('\\', '/');
-
-    private static string Root()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "EternalWars.sln")))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName ?? throw new InvalidOperationException("EternalWars.sln not found above the test output.");
     }
 }

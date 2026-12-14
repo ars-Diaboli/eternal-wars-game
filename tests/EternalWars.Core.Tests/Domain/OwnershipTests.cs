@@ -43,6 +43,7 @@ public class OwnershipTests
         state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.TimeLimit(2, Red)]));
         var session = Start(state);
         var events = new List<IEvent>();
+        session.Events.Subscribe<HeroDefeated>(events.Add);
         session.Events.Subscribe<ObjectOwnerChanged>(events.Add);
         session.Events.Subscribe<PlayerDefeated>(events.Add);
 
@@ -54,7 +55,7 @@ public class OwnershipTests
         Assert.True(state.GetPlayer(Red).IsDefeated);
         Assert.All(owned, o => Assert.Null(((IFlaggable)o).Owner));
         Assert.Equal(
-            [.. owned.Select(o => (IEvent)new ObjectOwnerChanged(o.Id, o.Kind, Red, null)), events[^1]],
+            [new HeroDefeated(B, Red, false), .. owned.Select(o => (IEvent)new ObjectOwnerChanged(o.Id, o.Kind, Red, null)), events[^1]],
             events);
         Assert.IsType<PlayerDefeated>(events[^1]);
         Assert.False(((MapGarrison)owned[^1]).Troops.IsEmpty); // a garrison keeps its troops (ADR-082)

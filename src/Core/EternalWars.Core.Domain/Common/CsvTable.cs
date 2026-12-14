@@ -42,7 +42,7 @@ public sealed class CsvTable
 
         var data = rows.Skip(1)
             .Select(r => new Row(header, r.Cells, r.Line))
-            .Where(r => r.Cells.FirstOrDefault()?.TrimStart().StartsWith('#') != true)
+            .Where(r => (r.Cells is [var first, ..] ? first : null)?.TrimStart().StartsWith('#') != true)
             .ToList();
         return new CsvTable(header, data);
     }
@@ -79,6 +79,8 @@ public sealed class CsvTable
     private static string Quote(string cell) =>
         cell.IndexOfAny([',', '"', '\n', '\r']) >= 0 ? $"\"{cell.Replace("\"", "\"\"", StringComparison.Ordinal)}\"" : cell;
 
+    private static readonly char[] Delimiters = [',', ';', '\t'];
+
     /// <summary>Splits the text into rows of cells, keeping each row's 1-based line number for error messages.</summary>
     private static List<(int Line, List<string> Cells)> ReadRows(string text)
     {
@@ -92,7 +94,7 @@ public sealed class CsvTable
         }
 
         var headerLine = start < lines.Length ? lines[start] : "";
-        var delimiter = hinted ?? new[] { ',', ';', '\t' }.MaxBy(c => headerLine.Count(h => h == c));
+        var delimiter = hinted ?? Delimiters.MaxBy(c => headerLine.Count(h => h == c));
 
         var rows = new List<(int, List<string>)>();
         var cells = new List<string>();

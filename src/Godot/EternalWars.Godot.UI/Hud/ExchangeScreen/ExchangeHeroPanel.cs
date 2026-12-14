@@ -136,7 +136,7 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         top.AddThemeConstantOverride("separation", UiSpacing.Gap);
 
         // The portrait card: the crest beside the name and, under it, the level and class (ADR-481), then the skills' table under the bars.
-        Card.Card.Header!.AddChild(Identity());
+        Card.Card.Header!.AddChild(Header.Build());
         var skills = HeroScreenPanel.Scrolled("SecondarySkills", Skills.Rows);
         skills.CustomMinimumSize = UiSizes.Height(Skills.TableHeight);
         skills.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
@@ -177,35 +177,6 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         var frame = HeroScreenPanel.Frame(army);
         frame.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         return frame;
-    }
-
-    /// <summary>The hero screen's header: the crest beside the name in gold (its information on a click or a right click) over the level and class.</summary>
-    private HBoxContainer Identity()
-    {
-        var identity = new HBoxContainer();
-        identity.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        identity.AddChild(Header.Crest);
-        var title = Header.Title;
-        title.MouseFilter = Control.MouseFilterEnum.Stop;
-        title.TooltipText = "The hero's information (or a right click)";
-        title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
-        title.AddThemeColorOverride("font_color", UiTheme.TextHeroName);
-        title.GuiInput += e =>
-        {
-            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && InfoWindow.Current is { } window && Shown is { } hero)
-            {
-                window.Open(InfoSheets.Hero(_screen.Session.State, hero, _screen.Session.State.CurrentPlayer.Id, window.Detailed));
-                title.AcceptEvent();
-            }
-        };
-        title.WithInfo(detailed => Shown is { } hero ? InfoSheets.Hero(_screen.Session.State, hero, _screen.Session.State.CurrentPlayer.Id, detailed) : null);
-        var lines = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
-        lines.AddThemeConstantOverride("separation", 0);
-        lines.AddChild(title);
-        Header.LevelAndClass.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
-        lines.AddChild(Header.LevelAndClass);
-        identity.AddChild(lines);
-        return identity;
     }
 
     /// <summary>Adds the parts outside in: left to right on the left-hand side, right to left on the other.</summary>

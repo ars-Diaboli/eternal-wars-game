@@ -31,7 +31,7 @@ internal abstract class EnchantHandler : StackByStackHandler
             ? -LastingValue(cast.Battle, cast.Side, cast.Known, u)
             : LastingValue(cast.Battle, cast.Side, cast.Known, u))
             + (cast.Effect.Kind == SpellEffectKind.Curse && cast.Effect.Amount > 0
-                ? (u.Side == cast.Side ? -1 : 1) * BattleAi.Worth(u, BattleMagic.Damage(cast.Battle, cast.Side, cast.Known, u, cast.CreaturePower))
+                ? (u.Side == cast.Side ? -1 : 1) * BattleValuation.Worth(u, BattleMagic.Damage(cast.Battle, cast.Side, cast.Known, u, cast.CreaturePower))
                 : 0));
 
     /// <summary>
@@ -94,26 +94,26 @@ internal abstract class EnchantHandler : StackByStackHandler
         // A spell that lasts turns counts a round for each turn (ADR-150).
         var rounds = (effect.Turns ?? effect.Rounds) switch
         {
-            null => BattleAi.MaxValuedRounds,
+            null => BattleValuation.MaxValuedRounds,
             0 => 1,
-            var r => Math.Min(BattleAi.MaxValuedRounds, r.Value),
+            var r => Math.Min(BattleValuation.MaxValuedRounds, r.Value),
         };
-        var percent = m.Has(SpellStatus.Controlled) ? BattleAi.TakenPercentPerRound
-            : m.Has(SpellStatus.Blind | SpellStatus.Stasis | SpellStatus.Confused | SpellStatus.Frenzied) ? BattleAi.ControlPercentPerRound
-            : BattleAi.EnchantPercentPerRound;
+        var percent = m.Has(SpellStatus.Controlled) ? BattleValuation.TakenPercentPerRound
+            : m.Has(SpellStatus.Blind | SpellStatus.Stasis | SpellStatus.Confused | SpellStatus.Frenzied) ? BattleValuation.ControlPercentPerRound
+            : BattleValuation.EnchantPercentPerRound;
         var taken = effect.Split && unit.TotalHealth > BattleMagic.HealthLimit(battle, side, known)
             ? Math.Min(unit.Count, BattleMagic.SplitCount(battle, side, known, unit))
             : unit.Count;
         var value = (long)taken * unit.Creature.FightValue * percent * rounds / 100;
         if (m.Burn > 0)
         {
-            value += BattleAi.Worth(unit, m.Burn * rounds);
+            value += BattleValuation.Worth(unit, m.Burn * rounds);
         }
 
         if (m.DecayPercent > 0)
         {
             // Plague hurts the enemy; Pact of Ash's losses are the price on an own stack.
-            value += (unit.Side == side ? -1 : 1) * BattleAi.StackValue(unit) * m.DecayPercent * rounds / 100;
+            value += (unit.Side == side ? -1 : 1) * BattleValuation.StackValue(unit) * m.DecayPercent * rounds / 100;
         }
 
         return value;

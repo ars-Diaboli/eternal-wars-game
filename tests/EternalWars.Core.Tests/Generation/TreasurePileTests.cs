@@ -82,7 +82,7 @@ public class TreasurePileTests
         });
         foreach (var zone in map.Piles.GroupBy(p => p.Zone))
         {
-            var spacing = TreasurePlacer.PileSpacing(TreasurePlacer.TotalDensity(template.Zones[zone.Key], map.Layout.Tiles(template.RollZone(zone.Key)).Count()));
+            var spacing = TreasurePlacer.PileSpacing(TreasurePlacer.TotalDensity(template.Zones[zone.Key], map.Layout.Tiles(template.RollZone(zone.Key)).Count));
             var mouths = zone.Select(p => p.Mouth).ToList();
             Assert.All(mouths.SelectMany((a, i) => mouths.Skip(i + 1).Select(b => (a, b))).Where(m => m.a.Level == m.b.Level),
                 m => Assert.True(Chebyshev(m.a, m.b) >= spacing, $"{key}: mouths {m.a} and {m.b} closer than {spacing}"));
@@ -181,7 +181,7 @@ public class TreasurePileTests
 
         var map = MapGenerator.Generate(template, 96, 2);
 
-        var tiles = map.Layout.Tiles(centre).Count();
+        var tiles = map.Layout.Tiles(centre).Count;
         Assert.Equal(2, TreasurePlacer.PileSpacing(TreasurePlacer.TotalDensity(template.Zones[centre], tiles)));
         Assert.Equal(template.Zones[centre].Treasure.Sum(b => b.Piles(tiles)), map.Piles.Count(p => p.Zone == centre));
         Assert.DoesNotContain(map.Problems, p => p.Contains("treasure", StringComparison.Ordinal));

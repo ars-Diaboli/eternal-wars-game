@@ -38,7 +38,7 @@ tools/EternalWars.Tools.Sim    headless console app over Tier 1 (see development
 
 Core.Events depends on nothing; apps never reference each other. Enforced by `Directory.Build.targets` (build fails if a
 `src/Core` project uses `Godot.NET.Sdk` or references `GodotSharp` or a `*Godot*` project) and by `ArchitectureTests` (every project's
-references against this table); `Directory.Build.props` builds core with `TreatWarningsAsErrors`.
+references against this table); `Directory.Build.props` sets `TreatWarningsAsErrors` for every project.
 
 ### Guardrails against regrowth (ADR-469, ADR-521)
 - **Complexity**: every project under `src/` runs CA1502 as an error with the threshold in `CodeMetricsConfig.txt` (30, ADR-472), through
@@ -189,9 +189,10 @@ Godot views ◄──subscribe── session.Events (EventBus) ◄────�
   that several sections read is in each one's list, never in the screen's as well, so a section is rebuilt once a frame however many
   of its events came, and twice only in a frame that also refreshes the whole screen (a week's start brings the turn and the growth) (the town's buildings and governor are every town section's and window's, `TownScreenEvents.OnBuildings`, ADR-545); the town screen's sections take an `ITownSectionHost`, so the game's
   `TownScreenPanel` and the 2D harness's `TownPanel` hold the same ones; the hero screen's take an `IHeroSectionHost`, so the game's
-  `HeroScreenPanel` (ADR-407) and the exchange screen's `ExchangeHeroPanel`s, one per hero, share them. `TownScreenPanel` is one partial class over several files (ADR-296):
-  the frame (the bottom bar and its grids, the town list, window host, keys) and one file per group of windows (`.Hall`, `.Recruitment`, `.Shops`, `.Defences`);
-  the open window is rebuilt whole on its kind's events and the town's buildings, and closed at once by a build whose construction scene will play. Its main area shows the town's `TownScene3D` (Godot.Shared/Towns, ADR-297)
+  `HeroScreenPanel` (ADR-407) and the exchange screen's `ExchangeHeroPanel`s, one per hero, share them. `TownScreenPanel` owns the frame and routes each window to a section
+  for the Hall, recruitment, shops or defences (ADR-567). The shops and HUD share `MarketplaceView`. The hero, exchange and tavern
+  screens share `HeroIdentity`. The town windows use `FortOverview` for defence gains and `MarketplaceRules.TradeLimit` for trade amounts.
+  The open window is rebuilt whole on its kind's events and the town's buildings, and closed at once by a build whose construction scene will play. Its main area shows the town's `TownScene3D` (Godot.Shared/Towns, ADR-297)
   where the town type has a layout, the key painting elsewhere and in the harness: the screen hands the scene the pointer (`Hover`,
   `Pick`) and opens a window on its `BuildingPicked`; the game app hides the adventure world, its light, its camera and the HUD's map
   parts on the scene's `Opened` (`GameScreens.ShowTown`). The numbers they show come from core read models: `TownOverview` (income, each
@@ -260,10 +261,10 @@ battle, makes it look at every piece. `StateCodec` writes those pieces field by 
 
 ### Battles
 - `BattleState` (`GameState.Battle`): field (width × 24 cells), units with footprints, obstacles, round, queue, own
-  forked RNG. `BattleGrid`: pure geometry (reach, adjacency, line of fire, cover); a unit's reach (`BattleGrid.Reach.cs`) is kept beside its battle and handed out again until something the search reads changes, as a `ReachMap` over the field's cells (no hashing; a kept reach, a stack's threat, a blow's expected damage and the moat test allocate nothing, `BattleAllocationTests`, ADR-539). `BattleEngine`: rules for the active
+  forked RNG. `BattleGrid`: pure geometry, split into placement, reach and shooting (line of fire and cover); a unit's reach (`BattleGrid.Reach.cs`) is kept beside its battle and handed out again until something the search reads changes, as a `ReachMap` over the field's cells (no hashing; a kept reach, a stack's threat, a blow's expected damage and the moat test allocate nothing, `BattleAllocationTests`, ADR-539). `BattleEngine`: rules for the active
   unit's actions and blows; it builds one `BattleWounds` (damage, deaths, healing, Martyrdom shares, blind wake-ups; shared per action),
   `BattleSpellResolver` (casting; each effect kind's handler does the rest) and `BattleRounds` (turn order, round start, end of battle) per instance. `BattleAi`: computer
-  sides. `BattleAi.TakeTurn` plays one computer turn for the game (`BattleFlow.PlayComputer`) and the cast look-ahead's copies alike (a
+  sides. `BattleValuation` scores stacks and lasting effects. `BattleAiCasting` selects hero and creature spells. `BattleAi.TakeTurn` plays one computer turn for the game (`BattleFlow.PlayComputer`) and the cast look-ahead's copies alike (a
   frenzied or confused stack, a lost battle's retreat, else `Act`); `Act` is an ordered list of turn steps (siege engine, warcry, cast,
   creature cast, shoot, melee, gather, break the gate, wait for the enemy, block a way in, advance; the first that acts ends the turn, else
   the unit defends), each checking its own `BattleAiLevel`; every "walk closer" picks its placement with `ClosestPlacement`. `BattleService`: the session's facade for map ↔ battle, composed of `BattleStarter` (sides, battlefield, siege, width choice),
@@ -424,7 +425,7 @@ battle, makes it look at every piece. `StateCodec` writes those pieces field by 
 `MapEditorSession` (`Editing/`) wraps a scenario `GameState` that never starts. Every edit is an `IEditorCommand`
 (execute/undo) in `UndoHistory` (its steps' descriptions oldest first, and the position: how many are applied; `UndoTo(step)` jumps
 there by single undos or redos; `UndoHistoryChanged` follows every record, undo, redo and jump; the history remembers the step the front-end saved at, `MarkSaved`,
-so `IsDirty` is exact and `UnsavedWorkChanged` tells when it flips; the editor's `FileService` (Godot.UI) owns the map's file, the
+so `IsDirty` is exact and `UnsavedWorkChanged` tells when it flips; `FileService` and `TemplateFileService` share `DocumentFileService<T>` (Godot.UI) for dialogs, recent files, save and autosave. `FileService` owns the map's file, the
 dialogs, the recent files (`RecentFiles`, kept in `EditorSettingsFile`), the questions over unsaved work (`QuestionBox`), the autosave
 timer and the recovery offer, and reads and writes through the app's `IMapFiles` (the map format, and `MapAutosaves` in Core.Data:
 the autosave folder and its session marker); `CommandPalette` searches the `CommandRegistry` with `CommandSearch`; the user's
@@ -468,7 +469,7 @@ pyramids and gable roofs, each turned and standing on a tile of the footprint) t
 unit mesh sized by its instance's transform, `PieceMeshes`, lit by `shaders/map_pieces.gdshader`, ADR-529; the look worked out once for a
 definition and the way it lies) and
 `ThumbnailRenderer` (Godot.UI) renders for the browser in hidden `SubViewport`s, kept as PNG files under the parts' hash. The look of each
-kind (a walled town, a mine's hill and adit, the buildings, the scenery kinds) is built by `PlaceholderLooks` (ADR-492); a town's pieces
+kind (a walled town, a mine's hill and adit, the buildings, the scenery kinds) is dispatched by `PlaceholderLooks` to `TownLooks`, `SiteLooks` and `SceneryLooks` (ADR-492); a town's pieces
 are scaled to 93 % about its middle (`Kit.ScaleAbout`, ADR-497) so they stay on its footprint.
 A creature's or hero's stand-in is `PlaceholderFigure` (Godot.Shared/Art, ADR-466): `FigurePart`s by the creature's tags and role, built
 as nodes by `BattleUnitView` and `HeroView` and batched by `MapObjectsView` for a monster with a known creature (a unit mesh per shape

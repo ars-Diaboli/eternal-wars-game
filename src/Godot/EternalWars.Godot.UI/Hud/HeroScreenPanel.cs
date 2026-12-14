@@ -453,32 +453,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
 
-        var identity = new HBoxContainer();
-        identity.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        identity.AddChild(_header.Crest);
-        var title = _header.Title;
-        title.MouseFilter = MouseFilterEnum.Stop;
-        title.TooltipText = "The hero's information (or a right click)";
-        title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
-        title.AddThemeColorOverride("font_color", UiTheme.TextHeroName);
-        title.GuiInput += e =>
-        {
-            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && InfoWindow.Current is { } window && Shown is { } hero)
-            {
-                window.Open(InfoSheets.Hero(_session.State, hero, _session.State.CurrentPlayer.Id, window.Detailed));
-                title.AcceptEvent();
-            }
-        };
-        title.WithInfo(detailed => Shown is { } hero ? InfoSheets.Hero(_session.State, hero, _session.State.CurrentPlayer.Id, detailed) : null);
-        // The name and, under it from the same edge, the level and class, both beside the crest (ADR-481).
-        var lines = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
-        lines.AddThemeConstantOverride("separation", 0);
-        lines.AddChild(title);
-        _header.LevelAndClass.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
-        lines.AddChild(_header.LevelAndClass);
-        identity.AddChild(lines);
-        var header = _card.Card.Header!;
-        header.AddChild(identity);
+        _card.Card.Header!.AddChild(_header.Build());
 
         var skills = Scrolled("SecondarySkills", _skills.Rows);
         skills.CustomMinimumSize = UiSizes.Height(_skills.TableHeight);

@@ -61,7 +61,7 @@ public static partial class Rumours
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         string Best(ThievesGuildRow row, out long value)
         {
-            var best = ThievesGuild.Closed(state) is null ? ThievesGuild.Rank(state, row).FirstOrDefault() : null; // a tournament ranks nobody
+            var best = ThievesGuild.Closed(state) is null ? (ThievesGuild.Rank(state, row) is [var first, ..] ? first : null) : null; // a tournament ranks nobody
             value = best?.Value ?? 0;
             return best is null || best.Value <= 0 ? "" : state.GetPlayer(best.Player).Name;
         }

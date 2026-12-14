@@ -2,13 +2,13 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-567**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-568**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
-| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 65 |
+| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 66 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 34 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
@@ -593,3 +593,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [564](random-maps-and-editor.md#adr-564-the-ridges-and-red-rock-models-ten-packs-for-the-wasteland-rocky-ground-sand-and-the-cursed-lands-the-butte-kind-generator-version-33-owner-adr-554-adr-561-adr-562-adr-563-2026-12-14) | random-maps-and-editor | The ridges and red-rock models: ten packs for the wasteland, rocky ground, sand and the cursed lands; the butte kind; generator version 33 (owner, ADR-554, ADR-561, ADR-562, ADR-563, 2026-12-14) | implemented |
 | [565](presentation.md#adr-565-the-model-tools-in-the-repository-the-packs-notes-kept-catalog-rows-from-a-spec-originals-kept-and-compared-by-eye-what-lies-outside-the-repository-written-down-owner-adr-554-adr-563-adr-564-2026-12-14) | presentation | The model tools in the repository: the packs' notes kept, catalog rows from a spec, originals kept and compared by eye; what lies outside the repository written down (owner, ADR-554, ADR-563, ADR-564, 2026-12-14) | implemented |
 | [566](architecture.md#adr-566-game-loading-and-shutdown-in-parallel-smoke-runs-2026-12-14) | architecture | Game loading and shutdown in parallel smoke runs (2026-12-14) | implemented |
+| [567](architecture.md#adr-567-phase-5-structure-and-build-checks-2026-12-14) | architecture | Phase 5 structure and build checks (2026-12-14) | implemented |

@@ -36,5 +36,5 @@ internal abstract class SpellEffectHandler : ISpellEffectHandler
     public abstract long Value(CastContext cast);
 
     public virtual IEnumerable<(int? Target, CellPosition? Cell)> Aims(BattleState battle, BattleSide side, SpellEffect effect) =>
-        BattleAi.Aims(battle, side, effect);
+        BattleAiCasting.Aims(battle, side, effect);
 }

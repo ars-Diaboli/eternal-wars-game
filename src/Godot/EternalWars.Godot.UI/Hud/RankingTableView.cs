@@ -49,7 +49,7 @@ public partial class RankingTableView : VBoxContainer
 
         foreach (var row in view.Rows)
         {
-            var cells = new[] { row.Rank.ToString(), row.Player, row.Faction, row.Map, row.Difficulty, row.Days.ToString(), row.Score.ToString(), row.Title, row.Date };
+            var cells = new[] { row.Rank.ToString(System.Globalization.CultureInfo.InvariantCulture), row.Player, row.Faction, row.Map, row.Difficulty, row.Days.ToString(System.Globalization.CultureInfo.InvariantCulture), row.Score.ToString(System.Globalization.CultureInfo.InvariantCulture), row.Title, row.Date };
             for (var i = 0; i < cells.Length; i++)
             {
                 var cell = cells[i];

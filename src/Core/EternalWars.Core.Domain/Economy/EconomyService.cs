@@ -128,7 +128,7 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
         }
 
         var player = state.GetPlayer(playerId);
-        var gold = (long)amount * (direction == TradeDirection.Buy ? rate.BuyPrice : rate.SellPrice);
+        var gold = rate.GoldTotal(direction, amount);
         if (gold > int.MaxValue)
         {
             throw new CommandRefusedException("That trade is too large.");

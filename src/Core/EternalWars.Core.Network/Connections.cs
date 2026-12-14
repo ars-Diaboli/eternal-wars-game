@@ -97,7 +97,9 @@ public sealed class TcpConnection : INetConnection
     /// Connects to a host, waiting for it (<see cref="ConnectAsync(string, int, TimeSpan, CancellationToken)"/>); throws <see cref="SocketException"/> or <see cref="TimeoutException"/>
     /// when no host answers.
     /// </summary>
+#pragma warning disable CA2000 // The completed task returns its connection to the caller.
     public static TcpConnection Connect(string host, int port, TimeSpan timeout) => ConnectAsync(host, port, timeout).GetAwaiter().GetResult();
+#pragma warning restore CA2000
 
     /// <summary>
     /// Connects to a host without holding up the caller's thread (the game's frames go on, P27). The task fails with <see cref="SocketException"/>,
@@ -293,6 +295,8 @@ public sealed class TcpGameListener : IDisposable
     private readonly TcpListener _listener;
     private readonly ConcurrentQueue<INetConnection> _accepted = new();
     private readonly int _maxPending;
+    private readonly Lock _lifetime = new();
+    private bool _stopped;
 
     /// <param name="port">The port; 0 takes any free one (<see cref="Port"/> says which).</param>
     /// <param name="loopbackOnly">Only this computer may connect (tests).</param>
@@ -310,7 +314,20 @@ public sealed class TcpGameListener : IDisposable
 
     public bool TryAccept(out INetConnection connection) => _accepted.TryDequeue(out connection!);
 
-    public void Dispose() => _listener.Stop();
+    public void Dispose()
+    {
+        lock (_lifetime)
+        {
+            _stopped = true;
+            _listener.Stop();
+        }
+
+        // Links the host already took are its responsibility. The listener still owns the rest.
+        while (_accepted.TryDequeue(out var pending))
+        {
+            pending.Dispose();
+        }
+    }
 
     private async Task AcceptAsync()
     {
@@ -325,7 +342,18 @@ public sealed class TcpGameListener : IDisposable
                     continue;
                 }
 
-                _accepted.Enqueue(new TcpConnection(client, NetLimits.MaxClientMessageBytes, NetLimits.MaxClientMessagesWaiting, fromClient: true));
+                lock (_lifetime)
+                {
+                    if (_stopped)
+                    {
+                        client.Dispose();
+                        return;
+                    }
+
+#pragma warning disable CA2000 // The accept queue owns the connection until dequeued or drained on disposal.
+                    _accepted.Enqueue(new TcpConnection(client, NetLimits.MaxClientMessageBytes, NetLimits.MaxClientMessagesWaiting, fromClient: true));
+#pragma warning restore CA2000
+                }
             }
         }
         catch (Exception e) when (e is SocketException or ObjectDisposedException or InvalidOperationException)

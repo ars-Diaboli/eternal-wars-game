@@ -7,6 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>$(MSBuildProjectName)</RootNamespace>
     <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- nuget.org only (as nuget.config), also when an IDE's restore would add the machine's other feeds. -->
     <RestoreSources>https://api.nuget.org/v3/index.json</RestoreSources>
@@ -14,7 +16,6 @@
 
   <!-- Tier 1 (core) must stay engine-agnostic and warning-free. -->
   <PropertyGroup Condition="$(MSBuildProjectDirectory.Contains('src$([System.IO.Path]::DirectorySeparatorChar)Core'))">
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
@@ -22,6 +23,8 @@
   <!-- The complexity ratchet (ADR-469): every project under src/ runs CA1502 against CodeMetricsConfig.txt's threshold. -->
   <ItemGroup Condition="$(MSBuildProjectDirectory.Contains('$([System.IO.Path]::DirectorySeparatorChar)src$([System.IO.Path]::DirectorySeparatorChar)'))">
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)complexity.globalconfig" />
+  </ItemGroup>
+  <ItemGroup>
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" />
   </ItemGroup>
 

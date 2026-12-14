@@ -125,7 +125,7 @@ public class BattleAiTests
         Assert.Null(battle.Engine.Attack(target.Id, hitter.Position));
 
         var struckBack = battle.Events.OfType<BattleUnitAttacked>().Where(e => e.Attacker == target.Id && e.Kind == BattleAttackKind.Retaliation).Sum(e => e.Damage);
-        Assert.Equal(BattleAi.Worth(hitter, struckBack), estimate);
+        Assert.Equal(BattleValuation.Worth(hitter, struckBack), estimate);
         Assert.Equal(curse is null ? 10 : curse.Contains("no-retaliation", StringComparison.Ordinal) ? 0 : 5, struckBack);
     }
 
@@ -239,7 +239,7 @@ public class BattleAiTests
         var walker = battle.Add(Attacker, TestBattle.Fixed("walker", 1, speed: 1) with { FightValue = 100 }, 8, 0, 10);
         battle.Add(Defender, TestBattle.Fixed("target", 1, speed: 1) with { FightValue = 20 }, 10, 28, 10);
         battle.StartWith(walker);
-        var options = BattleAi.CastOptions(battle.State, Attacker);
+        var options = BattleAiCasting.CastOptions(battle.State, Attacker);
         Assert.Equal("light.bless", options[0].Spell);
         Assert.Contains(options, o => o.Spell == "arcana.magic-arrow");
 
@@ -278,14 +278,14 @@ public class BattleAiTests
         var own = battle.Add(Attacker, TestBattle.Fixed("own", 1) with { FightValue = 30 }, 10, 0, 10);
         var enemy = battle.Add(Defender, TestBattle.Fixed("enemy", 1) with { FightValue = 20 }, 5, 20, 10);
         battle.StartWith(own);
-        Assert.Equal((10 * 30) - (5 * 20), BattleAi.Standing(battle.State, Attacker));
-        Assert.Equal((5 * 20) - (10 * 30), BattleAi.Standing(battle.State, Defender));
+        Assert.Equal((10 * 30) - (5 * 20), BattleValuation.Standing(battle.State, Attacker));
+        Assert.Equal((5 * 20) - (10 * 30), BattleValuation.Standing(battle.State, Defender));
 
         // A buff with two rounds left (this one and the next) on the own stack, a curse of the attacker's on the enemy with one.
         own.MutableSpells.Add(new ActiveSpell("buff", Attacker, new EternalWars.Core.Domain.Magic.SpellModifiers(Attack: 2), battle.State.Round + 1));
         enemy.MutableSpells.Add(new ActiveSpell("curse", Attacker, new EternalWars.Core.Domain.Magic.SpellModifiers(Defense: -2), battle.State.Round));
-        var lasting = (10 * 30 * BattleAi.EnchantPercentPerRound * 2 / 100) + (5 * 20 * BattleAi.EnchantPercentPerRound / 100);
-        Assert.Equal((10 * 30) - (5 * 20) + lasting, BattleAi.Standing(battle.State, Attacker));
+        var lasting = (10 * 30 * BattleValuation.EnchantPercentPerRound * 2 / 100) + (5 * 20 * BattleValuation.EnchantPercentPerRound / 100);
+        Assert.Equal((10 * 30) - (5 * 20) + lasting, BattleValuation.Standing(battle.State, Attacker));
     }
 
     [Fact]

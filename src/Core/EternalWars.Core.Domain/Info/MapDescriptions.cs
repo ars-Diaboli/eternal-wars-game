@@ -51,7 +51,7 @@ public static class MapDescriptions
                     "Last seen here; it may have changed since.");
             default:
                 var ground = MapCell(state, viewer, cell, detailed: false)!;
-                return new MapDescription(ground.Title, null, null, ground.Lines.FirstOrDefault(), IsGround: true);
+                return new MapDescription(ground.Title, null, null, (ground.Lines is [var first, ..] ? first : null), IsGround: true);
         }
     }
 
@@ -63,7 +63,7 @@ public static class MapDescriptions
         if (mapObject is not IFlaggable flaggable)
         {
             var sheet = MapObject(state, viewer, mapObject, detailed: false);
-            return new MapDescription(sheet.Title, null, null, sheet.Lines.FirstOrDefault());
+            return new MapDescription(sheet.Title, null, null, (sheet.Lines is [var first, ..] ? first : null));
         }
 
         var name = mapObject is Town town ? town.Name : mapObject.Definition.Name;

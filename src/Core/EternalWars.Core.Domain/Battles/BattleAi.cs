@@ -2,6 +2,8 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Battles.Spells;
 using EternalWars.Core.Events;
+using static EternalWars.Core.Domain.Battles.BattleValuation;
+using static EternalWars.Core.Domain.Battles.BattleAiCasting;
 
 namespace EternalWars.Core.Domain.Battles;
 
@@ -104,7 +106,7 @@ internal static partial class BattleAi
     /// The active unit's turn: the first of <see cref="TurnSteps"/> that acts, else it defends. Its hero casts first only with
     /// <paramref name="mayCast"/>, and weighs its spells a round ahead only with <paramref name="mayLookAhead"/> (not inside a look-ahead's own copy).
     /// </summary>
-    private static void Act(BattleState battle, BattleEngine engine, BattleAiLevel level, bool mayCast, bool mayLookAhead)
+    internal static void Act(BattleState battle, BattleEngine engine, BattleAiLevel level, bool mayCast, bool mayLookAhead)
     {
         var unit = battle.ActiveUnit ?? throw new InvalidOperationException("No unit is active.");
         var turn = new Turn(battle, engine, unit, level, mayCast, mayLookAhead);
@@ -123,7 +125,7 @@ internal static partial class BattleAi
     /// One unit's turn as its steps see it: the battle, the engine, the unit, its level, what it may do, and the enemy stacks living as the turn
     /// starts. The biggest enemy threat is worked out when a step first asks (it reads nothing a step before it changes without acting).
     /// </summary>
-    private sealed class Turn(BattleState battle, BattleEngine engine, BattleUnit unit, BattleAiLevel level, bool mayCast, bool mayLookAhead)
+    internal sealed class Turn(BattleState battle, BattleEngine engine, BattleUnit unit, BattleAiLevel level, bool mayCast, bool mayLookAhead)
     {
         private long? _biggestThreat;
 
@@ -184,21 +186,6 @@ internal static partial class BattleAi
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// When the turn lets it, a hero with a spell book casts the spell worth most, once a round (ADR-110, <see cref="Cast"/>); the unit still acts,
-    /// unless the spell ended its turn.
-    /// </summary>
-    private static bool TryCast(Turn turn)
-    {
-        if (!turn.MayCast)
-        {
-            return false;
-        }
-
-        Cast(turn.Battle, turn.Engine, turn.Unit, turn.Level, turn.MayLookAhead);
-        return turn.Battle.ActiveUnit != turn.Unit;
     }
 
     /// <summary>ADR-188 (c), from <see cref="BattleAiLevel.HoldBack"/> on: with nothing to hit yet, the unit lets the enemy come first, once a round.</summary>
@@ -367,167 +354,6 @@ internal static partial class BattleAi
     }
 
     /// <summary>
-    /// The hero's cast for the turn: the spell and aim worth most (<see cref="CastOptions"/>); nothing is cast when no aim is worth anything. From
-    /// <see cref="BattleAiLevel.CastAhead"/> on (ADR-188 e), on its side's first turn of the round, the best aims of the
-    /// <see cref="LookAheadSpells"/> best spells and casting nothing are each played out on a copy of the battle (<see cref="Outlook"/>), and
-    /// the one that leaves the side best off is chosen (on a tie, the one that looked best); the hero then casts on no other turn of that round.
-    /// </summary>
-    private static void Cast(BattleState battle, BattleEngine engine, BattleUnit unit, BattleAiLevel level, bool mayLookAhead)
-    {
-        var side = unit.Side;
-        if (battle.Participant(side).Caster is null || battle.HasCastThisRound(side))
-        {
-            return;
-        }
-
-        var lookAhead = level >= BattleAiLevel.CastAhead && mayLookAhead;
-        if (lookAhead && !IsFirstTurnOfRound(battle, unit))
-        {
-            return; // the round's cast was weighed on the side's first turn (asked first: weighing the casts draws nothing and changes nothing)
-        }
-
-        var options = CastOptions(battle, side);
-        if (options.Count == 0)
-        {
-            return;
-        }
-
-        var pick = options[0];
-        if (lookAhead)
-        {
-            // The best-looking cast wins a tie with the others and with casting nothing: the look-ahead overrules it only when it sees better.
-            var best = long.MinValue;
-            foreach (var option in options.DistinctBy(o => o.Spell).Take(LookAheadSpells))
-            {
-                var outlook = Outlook(battle, unit, option, level);
-                if (outlook > best)
-                {
-                    (best, pick) = (outlook, option);
-                }
-            }
-
-            if (Outlook(battle, unit, null, level) > best)
-            {
-                return;
-            }
-        }
-
-        engine.Cast(side, pick.Spell, pick.Target, pick.Cell, pick.Second);
-    }
-
-    /// <summary>A hero's cast the AI weighs: the spell, its aim and second aim, and what it is worth by the spell's own measure.</summary>
-    internal readonly record struct CastOption(long Value, Common.SpellId Spell, int? Target, CellPosition? Cell, int? Second);
-
-    /// <summary>
-    /// Every cast of the hero's spells it has the mana for, with what it is worth (the creature value of the hit points it takes off enemy stacks,
-    /// less that of own stacks it hits; a lasting effect's share), best first; only those worth something.
-    /// </summary>
-    internal static List<CastOption> CastOptions(BattleState battle, BattleSide side)
-    {
-        var caster = battle.Participant(side).Caster!;
-        var options = new List<CastOption>();
-        foreach (var known in caster.Spells.Where(s => s.Effect is not null).OrderBy(s => s.Spell.Id))
-        {
-            if (battle.ManaOf(side) < BattleMagic.Cost(battle, side, known))
-            {
-                continue;
-            }
-
-            var effect = known.Effect!;
-            var handler = SpellEffectHandlers.For(effect.Kind);
-            foreach (var (target, cell) in handler.Aims(battle, side, effect))
-            {
-                var second = handler.ChooseSecond(battle, side, known, target);
-                if (BattleMagic.CastRefusal(battle, side, known.Spell.Id, target, cell, second?.Id) is not null)
-                {
-                    continue;
-                }
-
-                var value = handler.Value(new CastContext(battle, side, known, target, cell, second?.Id)) + (second?.Worth ?? 0);
-                if (value > 0)
-                {
-                    options.Add(new CastOption(value, known.Spell.Id, target, cell, second?.Id));
-                }
-            }
-        }
-
-        // A stable sort: of aims worth the same, the first found stays first, as the AI has always picked.
-        return [.. options.OrderByDescending(o => o.Value)];
-    }
-
-    /// <summary>How many of the hero's spells (each at its best aim) the look-ahead plays out, besides casting nothing (ADR-188 e, proposal).</summary>
-    public const int LookAheadSpells = 3;
-
-    /// <summary>A bound on the turns one look-ahead plays (a round has at most a few dozen).</summary>
-    private const int LookAheadTurns = 200;
-
-    /// <summary>Mixed into the battle's generator state for the look-ahead's own, so that it neither foresees nor draws this battle's rolls.</summary>
-    private const ulong LookAheadSeed = 0x5EED_A11E_AD00_0188;
-
-    /// <summary>
-    /// Whether this is the side's first turn of the round (ADR-188 e): the unit has not waited, and every other own stack but a war machine is still
-    /// to act. The look-ahead is tried then only, so that it costs a few plays a round.
-    /// </summary>
-    private static bool IsFirstTurnOfRound(BattleState battle, BattleUnit unit) =>
-        !battle.WaitedThisRound.Contains(unit.Id)
-        && battle.LivingUnitsOf(unit.Side).All(u => u == unit || u.IsMachine || battle.Queue.Contains(u.Id));
-
-    /// <summary>
-    /// What the side has at the end of the next round if the hero casts <paramref name="option"/> now, or nothing (null): a copy of the battle with
-    /// a generator of its own, the cast made, then every turn played by this AI for both sides (<see cref="TakeTurn"/>, as the game plays a turn,
-    /// but nobody retreats), the side's hero casting nothing more (so each option is one cast against none) and the enemy's casting as usual,
-    /// without looking ahead; <see cref="Standing"/> of the copy then. The copies share the battle's kept searches (<see cref="BattleGrid.ShareSearches"/>), so the ways the others walked are not searched again.
-    /// </summary>
-    private static long Outlook(BattleState battle, BattleUnit unit, CastOption? option, BattleAiLevel level)
-    {
-        var copy = battle.Copy(new GameRandom(battle.Random.State ^ LookAheadSeed));
-        BattleGrid.ShareSearches(battle, copy);
-        var unheard = new EventBus();
-        if (option is { } cast && new BattleEngine(copy, unheard).Cast(unit.Side, cast.Spell, cast.Target, cast.Cell, cast.Second) is not null)
-        {
-            return long.MinValue;
-        }
-
-        var until = battle.Round + 1;
-        for (var turn = 0; turn < LookAheadTurns && copy.Phase == BattlePhase.Fighting && copy.Round <= until && copy.ActiveUnit is { } active; turn++)
-        {
-            TakeTurn(copy, new BattleEngine(copy, unheard), level, mayRetreat: false, mayCast: active.Side != unit.Side, mayLookAhead: false);
-        }
-
-        return Standing(copy, unit.Side);
-    }
-
-    /// <summary>
-    /// How well <paramref name="side"/> stands (ADR-188 e): the creature value of the health of its stacks less the enemy's (copies left out; a
-    /// beaten side's count for nothing, its army is lost), plus what the lasting spells on them are still worth, at the usual share a round for
-    /// the rounds or turns they have left, for the side that cast them and against the other.
-    /// </summary>
-    internal static long Standing(BattleState battle, BattleSide side)
-    {
-        long standing = 0;
-        foreach (var unit in battle.LivingUnits.Where(u => !u.IsCopy && (battle.Winner is not { } winner || u.Side == winner)))
-        {
-            standing += (unit.Side == side ? 1 : -1) * Worth(unit, unit.TotalHealth);
-            foreach (var spell in unit.Spells.Where(s => !s.IsMartyr && !s.Modifiers.IsEmpty))
-            {
-                var left = Math.Min(MaxValuedRounds, spell.TurnsLeft ?? (spell.UntilRound - battle.Round + 1));
-                if (left <= 0)
-                {
-                    continue;
-                }
-
-                var m = spell.Modifiers;
-                var percent = m.Has(Magic.SpellStatus.Controlled) ? TakenPercentPerRound
-                    : m.Has(Magic.SpellStatus.Blind | Magic.SpellStatus.Stasis | Magic.SpellStatus.Confused | Magic.SpellStatus.Frenzied) ? ControlPercentPerRound
-                    : EnchantPercentPerRound;
-                standing += (spell.Caster == side ? 1 : -1) * StackValue(unit) * percent * left / 100;
-            }
-        }
-
-        return standing;
-    }
-
-    /// <summary>
     /// Where a siege engine the hero aims fires (ADR-188 f, proposal): the gate while it stands (one hit breaks it and opens the bridged way in,
     /// with no moat), then the keep and the towers (they shoot every round), then the wall sections, those beside the gate first.
     /// </summary>
@@ -633,24 +459,6 @@ internal static partial class BattleAi
         var best = ClosestPlacement(BattleGrid.Reachable(battle, unit), p => p.X >= SiegeRules.WallX ? unit.RectAt(p).GapTo(gap) : null, below: unit.Rect.GapTo(gap));
         return best is { } to && turn.Engine.Move(to) is null;
     }
-
-    /// <summary>What a buff or curse is worth a round, in percent of the stack's creature value (ADR-123, proposal).</summary>
-    public const int EnchantPercentPerRound = 4;
-
-    /// <summary>The same for a spell that takes a stack's turns away or makes it act at random (Blind, Stasis, Confusion, Frenzy; proposal).</summary>
-    public const int ControlPercentPerRound = 10;
-
-    /// <summary>The same for a spell that makes the stack fight for the caster (Hypnotize, Puppet Master; ADR-150, proposal): its turns lost and won.</summary>
-    public const int TakenPercentPerRound = 20;
-
-    /// <summary>The most rounds a lasting spell is counted for (a spell for the battle counts this many).</summary>
-    public const int MaxValuedRounds = 5;
-
-    /// <summary>A stack's creature value.</summary>
-    internal static long StackValue(BattleUnit unit) => (long)unit.Count * unit.Creature.FightValue;
-
-    /// <summary>The creature value of the hit points (up to the stack's health) a blow or spell takes off or gives back.</summary>
-    internal static long Worth(BattleUnit unit, int damage) => (long)Math.Min(damage, unit.TotalHealth) * unit.Creature.FightValue / unit.Creature.Health;
 
     /// <summary>
     /// The reachable placement closest to the nearest enemy, if it is closer than standing still; from <see cref="BattleAiLevel.ProtectShooters"/>

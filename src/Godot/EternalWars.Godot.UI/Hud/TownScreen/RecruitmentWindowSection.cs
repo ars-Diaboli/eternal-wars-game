@@ -18,17 +18,17 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// the recruit dialog with its destination, and Recruit all with its summary before paying. The dwelling window shows one line's card large
 /// with its building, the recruit buttons and Upgrade the dwelling.
 /// </summary>
-public partial class TownScreenPanel
+internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
 {
     /// <summary>
     /// Recruitment's and a dwelling's events beside every window's (the dwellings built, the governor's discount): who waits, the room in the
     /// garrison and the visiting hero's army, and what the owner can pay.
     /// </summary>
-    private void RecruitmentEvents(RefreshScheduler refresh, IEventSubscriber events) =>
-        refresh.On<TownCreaturesGrew>(events, e => this.IsShown(e.Town))
-            .OnArmies(events, this)
-            .OnHeroPresence(events, this)
-            .OnTreasury(events, this);
+    internal void RecruitmentEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.On<TownCreaturesGrew>(events, e => panel.IsShown(e.Town))
+            .OnArmies(events, panel)
+            .OnHeroPresence(events, panel)
+            .OnTreasury(events, panel);
 
     /// <summary>The cells of the quick recruitment row, as an army's slots: the built lines from the left, the rest empty.</summary>
     private const int QuickCells = 7;
@@ -40,23 +40,23 @@ public partial class TownScreenPanel
     /// The row as large as its frame lets it be: the cells share the frame's width, square, no taller than the frame and no larger than an
     /// army slot (<see cref="ArmyBar.SlotSize"/>), at the frame's bottom.
     /// </summary>
-    private void FitQuickRecruit()
+    internal void FitQuickRecruit()
     {
-        var count = _quickRecruit.GetChildCount();
+        var count = panel.QuickRecruit.GetChildCount();
         if (count == 0)
         {
             return;
         }
 
-        var frame = _quickRecruitFrame.Size;
+        var frame = panel.QuickRecruitFrame.Size;
         var side = Mathf.Clamp(Mathf.Min(Mathf.Floor((frame.X - ((count - 1) * UiSpacing.Cell)) / count), frame.Y), 16, ArmyBar.SlotSize.Y);
-        foreach (var slot in _quickRecruit.GetChildren().OfType<Control>())
+        foreach (var slot in panel.QuickRecruit.GetChildren().OfType<Control>())
         {
             slot.CustomMinimumSize = new Vector2(side, side);
         }
 
-        _quickRecruit.Size = Vector2.Zero; // shrinks to the cells
-        _quickRecruit.Position = new Vector2(0, frame.Y - side);
+        panel.QuickRecruit.Size = Vector2.Zero; // shrinks to the cells
+        panel.QuickRecruit.Position = new Vector2(0, frame.Y - side);
     }
 
     /// <summary>
@@ -64,11 +64,11 @@ public partial class TownScreenPanel
     /// the dwelling is) with how many wait, a click opening its dwelling window to recruit them; the cells after the built lines empty. It
     /// changes with the dwellings and who waits only (Recruit all's state is the town buttons', ADR-545).
     /// </summary>
-    private void ShowQuickRecruit(Town town)
+    internal void ShowQuickRecruit(Town town)
     {
-        var state = State;
-        _quickRecruit.ClearChildren(detach: true); // the old cells out now, or FitQuickRecruit counts them too and halves the new ones
-        _quickRecruit.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        var state = panel.State;
+        panel.QuickRecruit.ClearChildren(detach: true); // the old cells out now, or FitQuickRecruit counts them too and halves the new ones
+        panel.QuickRecruit.AddThemeConstantOverride("separation", UiSpacing.Cell);
         var built = TownRules.Lines(state, town).Where(l => town.DwellingLevel(l.Id) > 0).ToList();
         foreach (var line in built)
         {
@@ -91,18 +91,18 @@ public partial class TownScreenPanel
             }
 
             SlotOverlay.Outline(count);
-            slot.AddChild(SlotOverlay.Place(count, LayoutPreset.BottomRight));
+            slot.AddChild(SlotOverlay.Place(count, Control.LayoutPreset.BottomRight));
             var dwelling = line;
-            slot.WithInfo(detailed => InfoSheets.Dwelling(_session.State, town, dwelling, detailed));
-            slot.Pressed += () => ShowDwelling(dwelling.Id);
-            _quickRecruit.AddChild(slot);
+            slot.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, dwelling, detailed));
+            slot.Pressed += () => panel.ShowDwelling(dwelling.Id);
+            panel.QuickRecruit.AddChild(slot);
         }
 
         for (var empty = built.Count; empty < QuickCells; empty++)
         {
-            var slot = new Button { ThemeTypeVariation = UiTheme.SlotButton, Disabled = true, FocusMode = FocusModeEnum.None };
+            var slot = new Button { ThemeTypeVariation = UiTheme.SlotButton, Disabled = true, FocusMode = Control.FocusModeEnum.None };
             slot.SetMeta(AutoInput.LabelMeta, "—");
-            _quickRecruit.AddChild(slot);
+            panel.QuickRecruit.AddChild(slot);
         }
 
         FitQuickRecruit();
@@ -126,17 +126,17 @@ public partial class TownScreenPanel
     /// Beside them the picked creature's card (base or upgraded) with Recruit and Recruit all; on the right its portrait large on its faction's
     /// backdrop.
     /// </summary>
-    private void FillRecruitment(Town town, VBoxContainer body)
+    internal void FillRecruitment(Town town, VBoxContainer body)
     {
-        var state = State;
+        var state = panel.State;
         var lines = TownRules.Lines(state, town);
         if (lines.Count == 0)
         {
-            body.AddChild(Note("This town has no dwellings."));
+            body.AddChild(TownScreenPanel.Note("This town has no dwellings."));
             return;
         }
 
-        var row = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+        var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         row.AddThemeConstantOverride("separation", UiSpacing.Section);
         body.AddChild(row);
         var details = new VBoxContainer { CustomMinimumSize = UiSizes.Width(CreatureCard.Width + 40) };
@@ -147,25 +147,25 @@ public partial class TownScreenPanel
             CustomMinimumSize = UiSizes.Square(RecruitPictureSize),
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            SizeFlagsVertical = SizeFlags.ShrinkBegin,
+            SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
         };
         var portrait = new TextureRect
         {
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            MouseFilter = MouseFilterEnum.Ignore,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
         };
-        portrait.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        portrait.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         picture.AddChild(portrait);
         row.AddChild(picture);
 
         // The column the window's height gives: a row per tier, its cells sized when the column is (FitRecruitTiers).
         var tiers = lines.GroupBy(l => l.Tier).OrderBy(g => g.Key).ToList();
-        var column = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        var column = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", UiSpacing.Cell);
         column.AddChild(rows);
-        _window?.Side = column;
+        panel.Window?.Side = column;
 
         var shown = lines.FirstOrDefault(l => l.Id == _recruitPick) ?? lines.FirstOrDefault(l => town.DwellingLevel(l.Id) > 0) ?? lines[0];
         var group = new ButtonGroup { AllowUnpress = false };
@@ -216,7 +216,7 @@ public partial class TownScreenPanel
     /// </summary>
     private Button RecruitSlot(Town town, CreatureDefinition line, ButtonGroup group, bool picked)
     {
-        var state = State;
+        var state = panel.State;
         var level = town.DwellingLevel(line.Id);
         var face = level >= 2 && line.UpgradesTo is { } up ? state.Creatures.Get(up) : line;
         var waiting = town.AvailableOf(line.Id);
@@ -248,10 +248,10 @@ public partial class TownScreenPanel
             }
 
             SlotOverlay.Outline(count);
-            slot.AddChild(SlotOverlay.Place(count, LayoutPreset.BottomRight));
+            slot.AddChild(SlotOverlay.Place(count, Control.LayoutPreset.BottomRight));
         }
 
-        UiFrames.Bevel(slot, BevelKind.Slot).SelectedTint = Palette.ForPlayer(state, Player); // the picked line's rim, in the player's colour
+        UiFrames.Bevel(slot, BevelKind.Slot).SelectedTint = Palette.ForPlayer(state, panel.Player); // the picked line's rim, in the player's colour
         slot.SetPressedNoSignal(picked);
         return slot;
     }
@@ -268,11 +268,11 @@ public partial class TownScreenPanel
             child.QueueFree();
         }
 
-        var state = State;
+        var state = panel.State;
         var level = town.DwellingLevel(line.Id);
-        var card = new CreatureCard(state, line, town, Treasury, _recruitUpgraded ?? level >= 2, portrait: false, tier: false);
+        var card = new CreatureCard(state, line, town, panel.Treasury, _recruitUpgraded ?? level >= 2, portrait: false, tier: false);
         details.AddChild(card);
-        details.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
+        details.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
 
         var recruit = new VBoxContainer();
         recruit.AddThemeConstantOverride("separation", UiSpacing.Gap);
@@ -320,18 +320,18 @@ public partial class TownScreenPanel
     }
 
     /// <summary>The dwelling window: the line's card, its building, recruiting base or upgraded, and the dwelling's next level.</summary>
-    private void FillDwelling(Town town, VBoxContainer body)
+    internal void FillDwelling(Town town, VBoxContainer body)
     {
-        var state = State;
-        if (_dwelling is not { } id || TownRules.Lines(state, town).FirstOrDefault(l => l.Id == id) is not { } line)
+        var state = panel.State;
+        if (panel.Dwelling is not { } id || TownRules.Lines(state, town).FirstOrDefault(l => l.Id == id) is not { } line)
         {
-            body.AddChild(Note("This town has no such dwelling."));
+            body.AddChild(TownScreenPanel.Note("This town has no such dwelling."));
             return;
         }
 
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
-        var card = new CreatureCard(state, line, town, Treasury) { CustomMinimumSize = new Vector2(CreatureCard.Width + 80, 0) };
+        var card = new CreatureCard(state, line, town, panel.Treasury) { CustomMinimumSize = new Vector2(CreatureCard.Width + 80, 0) };
         row.AddChild(card);
         var side = new VBoxContainer();
         var level = town.DwellingLevel(line.Id);
@@ -339,8 +339,8 @@ public partial class TownScreenPanel
         var next = TownRules.NextDwellingLevel(state, town, line);
         var refusal = TownRules.CheckDwelling(state, town, line.Id);
         var tile = new BuildingTile($"{line.Name} dwelling", next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
-            next is null ? null : TownRules.BuildCost(state, town, next), Treasury, TileTooltip(status, refusal));
-        tile.WithInfo(detailed => InfoSheets.Dwelling(_session.State, town, line, detailed));
+            next is null ? null : TownRules.BuildCost(state, town, next), panel.Treasury, HallWindowSection.TileTooltip(status, refusal));
+        tile.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, line, detailed));
         side.AddChild(tile);
         if (level > 0)
         {
@@ -359,8 +359,8 @@ public partial class TownScreenPanel
                 Text = level == 0 ? "Build the dwelling" : "Upgrade the dwelling",
                 Disabled = refusal is not null,
                 TooltipText = refusal ?? "",
-            }.WithCost(TownRules.BuildCost(state, town, next), treasury: Treasury);
-            build.Pressed += () => Run(new BuildDwellingCommand(Player, town.Id, line.Id));
+            }.WithCost(TownRules.BuildCost(state, town, next), treasury: panel.Treasury);
+            build.Pressed += () => panel.Run(new BuildDwellingCommand(panel.Player, town.Id, line.Id));
             side.AddChild(build);
         }
 
@@ -372,7 +372,7 @@ public partial class TownScreenPanel
     private Button RecruitButton(Town town, CreatureDefinition line, Func<CreatureDefinition> creature, string text)
     {
         var waiting = town.AvailableOf(line.Id);
-        var hero = TownRules.VisitingHero(State, town);
+        var hero = TownRules.VisitingHero(panel.State, town);
         var room = town.Garrison.CanAccept(creature().Id) || hero?.Army.CanAccept(creature().Id) == true;
         var button = new Button
         {
@@ -390,7 +390,7 @@ public partial class TownScreenPanel
     /// </summary>
     private void Recruit(Town town, CreatureDefinition line, CreatureDefinition creature)
     {
-        var state = State;
+        var state = panel.State;
         var available = town.AvailableOf(line.Id);
         if (available == 0)
         {
@@ -402,7 +402,7 @@ public partial class TownScreenPanel
         var garrisonFits = town.Garrison.CanAccept(creature.Id);
         var heroFits = hero?.Army.CanAccept(creature.Id) == true;
         var request = new SliderRequest(
-            $"Recruit {creature.Name}", 1, available, Math.Max(1, TownRules.MaxAffordable(Treasury, cost, available)), "Recruit", cost, Treasury, n => $"{n} of {available}")
+            $"Recruit {creature.Name}", 1, available, Math.Max(1, TownRules.MaxAffordable(panel.Treasury, cost, available)), "Recruit", cost, panel.Treasury, n => $"{n} of {available}")
         {
             ChoiceCaption = "Into",
             Choices =
@@ -412,18 +412,18 @@ public partial class TownScreenPanel
             ],
             Choice = garrisonFits || !heroFits ? 0 : 1,
         };
-        SliderDialog.Open(this, request, (count, into) =>
-            Run(new RecruitCommand(Player, town.Id, creature.Id, count, into == 1 ? hero?.Id : null)));
+        SliderDialog.Open(panel, request, (count, into) =>
+            panel.Run(new RecruitCommand(panel.Player, town.Id, creature.Id, count, into == 1 ? hero?.Id : null)));
     }
 
     /// <summary>Recruit all (ADR-296): the plan's lines and total, then <see cref="RecruitManyCommand"/>.</summary>
-    private void RecruitAll(Town town)
+    internal void RecruitAll(Town town)
     {
-        var state = State;
+        var state = panel.State;
         var plan = TownPlans.Recruit(state, town);
         if (plan.IsEmpty)
         {
-            _status.Text = "Nothing waits that you can pay for and find room for.";
+            panel.Status.Text = "Nothing waits that you can pay for and find room for.";
             return;
         }
 
@@ -437,8 +437,8 @@ public partial class TownScreenPanel
 
         var total = new HBoxContainer();
         total.AddChild(new Label { Text = "Total", ThemeTypeVariation = UiTheme.QuietLabel });
-        total.AddChild(new CostLabel(plan.Cost, Treasury));
+        total.AddChild(new CostLabel(plan.Cost, panel.Treasury));
         body.AddChild(total);
-        ConfirmDialog.Open(this, "Recruit all", body, "Recruit", () => Run(new RecruitManyCommand(Player, town.Id, plan.Orders)));
+        ConfirmDialog.Open(panel, "Recruit all", body, "Recruit", () => panel.Run(new RecruitManyCommand(panel.Player, town.Id, plan.Orders)));
     }
 }

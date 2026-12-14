@@ -18,7 +18,7 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// draws them crossed through, with the warning on the card. "Show in town" closes the Hall and shows a ghost of the selected level on its plot of the
 /// 3D scene (ADR-304).
 /// </summary>
-public partial class TownScreenPanel
+internal sealed class HallWindowSection(TownScreenPanel panel)
 {
     private static readonly Vector2 HallTileSize = new(140, 150);
 
@@ -28,15 +28,19 @@ public partial class TownScreenPanel
     /// <summary>The open Hall's tiles, so a selection changes in place; null while the Hall is not open.</summary>
     private HallView? _hall;
 
+    internal void Select(string? plot) => _hallSelected = plot;
+
+    internal void Close() => _hall = null;
+
     /// <summary>
     /// The Hall's events beside every window's (the buildings, the governor's discount, the day's building): the owner's resources, what
     /// each tile and the card show as lacking.
     /// </summary>
-    private void HallEvents(RefreshScheduler refresh, IEventSubscriber events) => refresh.OnTreasury(events, this);
+    internal void HallEvents(RefreshScheduler refresh, IEventSubscriber events) => refresh.OnTreasury(events, panel);
 
-    private void FillHall(Town town, VBoxContainer body, VBoxContainer footer)
+    internal void FillHall(Town town, VBoxContainer body, VBoxContainer footer)
     {
-        var state = State;
+        var state = panel.State;
         var catalog = TownRules.Buildings(state, town);
         var nodes = BuildingTree.For(state, town).ToDictionary(n => n.Building.Value);
         var hall = new HallView(footer, nodes);
@@ -50,12 +54,12 @@ public partial class TownScreenPanel
 
         BuildingTile Tile(BuildingNode node)
         {
-            var tile = new BuildingTile(node.Name, node.Next is null ? node.Level : node.Level + 1, node.MaxLevel, node.Status, node.Cost, Treasury, TileTooltip(node.Status, node.Refusal))
+            var tile = new BuildingTile(node.Name, node.Next is null ? node.Level : node.Level + 1, node.MaxLevel, node.Status, node.Cost, panel.Treasury, TileTooltip(node.Status, node.Refusal))
             {
                 CustomMinimumSize = HallTileSize,
             };
             var id = node.Building;
-            tile.WithInfo(detailed => InfoSheets.Building(_session.State, town, id, detailed));
+            tile.WithInfo(detailed => InfoSheets.Building(panel.Session.State, town, id, detailed));
             return Track(tile, id.Value);
         }
 
@@ -166,7 +170,7 @@ public partial class TownScreenPanel
     /// </summary>
     private void SelectHall(string? key)
     {
-        if (_hall is not { } hall || _window is null || Current is not { } town)
+        if (_hall is not { } hall || panel.Window is null || panel.Current is not { } town)
         {
             return;
         }
@@ -202,19 +206,19 @@ public partial class TownScreenPanel
         var index = hall.Card?.GetIndex() ?? hall.Footer.GetChildCount();
         if (hall.Card is not null)
         {
-            Discard(hall.Card);
+            TownScreenPanel.Discard(hall.Card);
         }
 
         hall.Card = DetailCard(town, hall.Nodes, choice);
         hall.Footer.AddChild(hall.Card);
         hall.Footer.MoveChild(hall.Card, index);
-        FocusOrder.Chain(FocusOrder.Focusable(_window));
+        FocusOrder.Chain(FocusOrder.Focusable(panel.Window));
     }
 
     /// <summary>The 7-of-9 choice the selected tile makes, when it is a dwelling: the lines building it would close.</summary>
     private DwellingChoice? HallChoice(Town town, string? key) =>
-        key is { } chosen && TownRules.Lines(State, town).FirstOrDefault(l => TownOverview.DwellingPlot(l.Id) == chosen) is { } line
-            ? BuildingTree.DwellingChoices(State, town).FirstOrDefault(c => c.Line == line)
+        key is { } chosen && TownRules.Lines(panel.State, town).FirstOrDefault(l => TownOverview.DwellingPlot(l.Id) == chosen) is { } line
+            ? BuildingTree.DwellingChoices(panel.State, town).FirstOrDefault(c => c.Line == line)
             : null;
 
     private static HashSet<string> Closing(DwellingChoice? choice) =>
@@ -245,7 +249,7 @@ public partial class TownScreenPanel
     /// <summary>The 7-of-9 block: a column per tier with its two dwellings one above the other (the tier-5 line alone).</summary>
     private Control DwellingBlock(Town town, Func<BuildingTile, string, BuildingTile> track)
     {
-        var state = State;
+        var state = panel.State;
         var tiers = TownRules.Lines(state, town).GroupBy(l => l.Tier).OrderBy(g => g.Key).Select(g => g.ToList()).ToList();
         var block = new GridContainer { Columns = Math.Max(1, tiers.Count) };
         foreach (var tier in tiers)
@@ -270,9 +274,9 @@ public partial class TownScreenPanel
                 var key = TownOverview.DwellingPlot(line.Id);
                 var tooltip = TileTooltip(status, TownRules.CheckDwelling(state, town, line.Id));
                 var tile = new BuildingTile(line.Name, next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
-                    next is null ? null : TownRules.BuildCost(state, town, next), Treasury, tooltip) { CustomMinimumSize = HallTileSize };
+                    next is null ? null : TownRules.BuildCost(state, town, next), panel.Treasury, tooltip) { CustomMinimumSize = HallTileSize };
                 var dwelling = line;
-                tile.WithInfo(detailed => InfoSheets.Dwelling(_session.State, town, dwelling, detailed));
+                tile.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, dwelling, detailed));
                 block.AddChild(track(tile, key));
             }
         }
@@ -289,24 +293,24 @@ public partial class TownScreenPanel
             Text = "╳",
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            MouseFilter = MouseFilterEnum.Ignore,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
         };
         cross.AddThemeFontSizeOverride("font_size", UiFonts.TileCrossSize);
         cross.AddThemeColorOverride("font_color", new Color(0.9f, 0.2f, 0.2f, 0.8f));
         tile.AddChild(cross);
-        cross.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        cross.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         return cross;
     }
 
     /// <summary>The detail card of the selected tile: the next level, its cost, requirements, what it gives, the refusal and Build.</summary>
     private Control DetailCard(Town town, IReadOnlyDictionary<string, BuildingNode> nodes, DwellingChoice? choice)
     {
-        var state = State;
+        var state = panel.State;
         var card = new HBoxContainer();
         card.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
         if (_hallSelected is null)
         {
-            card.AddChild(Note("Select a building to see what it costs, needs and gives. Right-click any tile for its information."));
+            card.AddChild(TownScreenPanel.Note("Select a building to see what it costs, needs and gives. Right-click any tile for its information."));
             return card;
         }
 
@@ -321,7 +325,7 @@ public partial class TownScreenPanel
         var next = line is null ? node!.Next : TownRules.NextDwellingLevel(state, town, line);
         var refusal = line is null ? node!.Refusal : TownRules.CheckDwelling(state, town, line.Id);
         var sheet = line is null ? InfoSheets.Building(state, town, node!.Building, false) : InfoSheets.Dwelling(state, town, line, false);
-        var text = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         var title = line is null
             ? next is null ? $"{node!.Name}: fully built" : $"{next.Name} ({node!.Name.Split(' ')[0]} {next.Level} of {node.MaxLevel})"
             : next is null ? $"{line.Name} dwelling: fully built" : next.Level == 1 ? $"{line.Name} dwelling" : $"{line.Name} dwelling upgrade";
@@ -330,11 +334,11 @@ public partial class TownScreenPanel
         {
             var cost = new HBoxContainer();
             cost.AddChild(new Label { Text = "Cost", ThemeTypeVariation = UiTheme.QuietLabel });
-            var price = new CostLabel(TownRules.BuildCost(state, town, next), Treasury);
+            var price = new CostLabel(TownRules.BuildCost(state, town, next), panel.Treasury);
             cost.AddChild(price);
             if (!price.Lacking.IsEmpty)
             {
-                cost.AddChild(Note($"(you lack {ResourceIcons.Describe(price.Lacking)})", UiTheme.TextRefusal));
+                cost.AddChild(TownScreenPanel.Note($"(you lack {ResourceIcons.Describe(price.Lacking)})", UiTheme.TextRefusal));
             }
 
             text.AddChild(cost);
@@ -361,22 +365,22 @@ public partial class TownScreenPanel
 
         foreach (var info in sheet.Lines.Take(4))
         {
-            text.AddChild(Note(info));
+            text.AddChild(TownScreenPanel.Note(info));
         }
 
         if (choice is { ClosedLines.Count: > 0 })
         {
-            text.AddChild(Note($"Building it closes for good: {string.Join(", ", choice.ClosedLines.Select(l => l.Name))} (7 of 9 dwellings).", UiTheme.TextCaution));
+            text.AddChild(TownScreenPanel.Note($"Building it closes for good: {string.Join(", ", choice.ClosedLines.Select(l => l.Name))} (7 of 9 dwellings).", UiTheme.TextCaution));
         }
 
         if (refusal is not null && next is not null)
         {
-            text.AddChild(Note(refusal, UiTheme.TextRefusal));
+            text.AddChild(TownScreenPanel.Note(refusal, UiTheme.TextRefusal));
         }
 
         card.AddChild(text);
         var plot = line is null ? node!.Building.Value : TownOverview.DwellingPlot(line.Id);
-        if (next is not null && _scene is { IsOpen: true } scene
+        if (next is not null && panel.Scene is { IsOpen: true } scene
             && scene.Plots.FirstOrDefault(p => p.Id == plot) is { } shown && (shown.Buildable || shown.State is PlotState.Built or PlotState.BuiltToday))
         {
             // "Show in town" (ADR-304): the Hall closes and a ghost of the next level stands on its plot (not on land that can never take it).
@@ -384,10 +388,10 @@ public partial class TownScreenPanel
             var show = new Button { Text = "Show in town", TooltipText = "Close the Hall and see where it would stand; Escape or a click puts it away" };
             show.Pressed += () =>
             {
-                CloseWindow();
+                panel.CloseWindow();
                 if (scene.ShowGhost(plot, level))
                 {
-                    _status.Text = $"{title}: where it would stand. Escape or a click puts it away.";
+                    panel.Status.Text = $"{title}: where it would stand. Escape or a click puts it away.";
                 }
             };
             card.AddChild(show);
@@ -396,8 +400,8 @@ public partial class TownScreenPanel
         if (next is not null)
         {
             var build = new Button { Text = next.Level > 1 && line is not null ? "Upgrade" : "Build", Disabled = refusal is not null, TooltipText = refusal ?? "" };
-            var player = Player;
-            build.Pressed += () => Run(line is null ? new BuildCommand(player, town.Id, node!.Building) : new BuildDwellingCommand(player, town.Id, line.Id));
+            var player = panel.Player;
+            build.Pressed += () => panel.Run(line is null ? new BuildCommand(player, town.Id, node!.Building) : new BuildDwellingCommand(player, town.Id, line.Id));
             card.AddChild(build);
         }
 
@@ -407,7 +411,7 @@ public partial class TownScreenPanel
     /// <summary>The requirements a tile's links show: its next level's, or the last level's once fully built.</summary>
     private IReadOnlyList<BuildingRequirement> Requirements(Town town, string key)
     {
-        var state = State;
+        var state = panel.State;
         if (TownRules.Lines(state, town).FirstOrDefault(l => TownOverview.DwellingPlot(l.Id) == key) is { } line)
         {
             var building = BuiltInBuildings.Dwelling(line.Tier);
@@ -423,10 +427,10 @@ public partial class TownScreenPanel
     /// <summary>The Hall's tile keys a requirement points to: the building, or every line of a dwelling requirement's tier.</summary>
     private IEnumerable<string> KeysOf(Town town, string building) =>
         BuiltInBuildings.DwellingTier(building) is { } tier
-            ? TownRules.Lines(State, town).Where(l => l.Tier == tier).Select(l => TownOverview.DwellingPlot(l.Id))
+            ? TownRules.Lines(panel.State, town).Where(l => l.Tier == tier).Select(l => TownOverview.DwellingPlot(l.Id))
             : [building];
 
-    private static string TileTooltip(BuildingStatus status, string? refusal) => status switch
+    internal static string TileTooltip(BuildingStatus status, string? refusal) => status switch
     {
         BuildingStatus.Available => "Select it, then Build.",
         BuildingStatus.Complete => "Fully built.",
@@ -475,7 +479,7 @@ internal sealed class HallView(VBoxContainer footer, IReadOnlyDictionary<string,
 /// <summary>The Hall's requirement links (ADR-296): a line from each required tile to the tile needing it, drawn behind the tiles; a lit chain in bright bronze.</summary>
 internal sealed partial class HallLinks : Control
 {
-    public HallLinks() => MouseFilter = MouseFilterEnum.Ignore;
+    public HallLinks() => MouseFilter = Control.MouseFilterEnum.Ignore;
 
     private int _settling;
     private IReadOnlyList<(Control From, Control To)> _links = [];

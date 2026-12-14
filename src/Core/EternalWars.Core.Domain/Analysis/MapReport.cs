@@ -56,7 +56,7 @@ public static class MapReport
         var map = state.Map;
         var text = new StringBuilder();
         text.Append(CultureInfo.InvariantCulture, $"# Map report: {Line(map.Name)}\n\n");
-        text.Append(CultureInfo.InvariantCulture, $"{map.Width} × {map.Height} tiles, {(map.Levels > 1 ? $"{map.Levels} levels" : "1 level")}, {state.Players.Count()} player(s).\n\n");
+        text.Append(CultureInfo.InvariantCulture, $"{map.Width} × {map.Height} tiles, {(map.Levels > 1 ? $"{map.Levels} levels" : "1 level")}, {state.Players.Count} player(s).\n\n");
 
         var errors = issues.Count(i => i.Severity == IssueSeverity.Error);
         text.Append("## Problems\n\n");

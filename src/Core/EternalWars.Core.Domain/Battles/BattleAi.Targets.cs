@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Battles.Spells;
 using EternalWars.Core.Domain.Creatures;
+using static EternalWars.Core.Domain.Battles.BattleValuation;
 
 namespace EternalWars.Core.Domain.Battles;
 
@@ -212,22 +213,6 @@ internal static partial class BattleAi
 
         return best;
     }
-
-    /// <summary>
-    /// Where a spell may be aimed: each enemy stack for a hostile stack spell, each own stack for a friendly one (and each own stack destroyed in the
-    /// battle for a revive that brings them back), every stack for one aimed at either side; the centre of each enemy stack for an area; nowhere for
-    /// a side or the field.
-    /// </summary>
-    internal static IEnumerable<(int? Target, CellPosition? Cell)> Aims(BattleState battle, BattleSide side, Magic.SpellEffect effect) => effect.Reach switch
-    {
-        Magic.SpellReach.Stack when SpellEffectHandlers.For(effect.Kind) is var handler => battle.Units
-            .Where(u => handler.EitherSide(effect) || (u.Side != side) == handler.IsHostile(effect))
-            .Where(u => u.IsAlive || BattleMagic.IsFallen(battle, side, effect, u))
-            .OrderBy(u => u.Id).Select(u => ((int?)u.Id, (CellPosition?)null)),
-        Magic.SpellReach.Area => battle.LivingUnitsOf(side.Opponent()).OrderBy(u => u.Id)
-            .Select(u => ((int?)null, (CellPosition?)new CellPosition(u.Position.X + (u.Width / 2), u.Position.Y + (u.Height / 2)))),
-        _ => [(null, null)],
-    };
 
     /// <summary>The enemy shooters <see cref="BestStand"/> weighs, with their threat, reused on each thread.</summary>
     [ThreadStatic]

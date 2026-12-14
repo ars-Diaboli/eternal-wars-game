@@ -166,7 +166,11 @@ public class SiegeTests
         var keep = siege.Structures.Single(s => s.Kind == SiegeStructureKind.Keep);
         var tower = siege.Structures.First(s => s.Kind == SiegeStructureKind.Tower);
 
-        var castle = string.Join('\n', FortDefences.Lines(town, 3));
+        var overview = FortOverview.For(state, town);
+        Assert.True(overview.FullyBuilt);
+        Assert.Empty(overview.Gains);
+        Assert.Equal(0, overview.Strength);
+        var castle = string.Join('\n', overview.Defences);
         var citadel = string.Join('\n', FortDefences.Lines(town, 2));
 
         Assert.Contains($"The keep's shot deals 2 × (10 + 2 per building): {siege.ShotDamage(keep)} now", castle, StringComparison.Ordinal);

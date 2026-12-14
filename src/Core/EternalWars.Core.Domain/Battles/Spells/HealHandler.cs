@@ -38,7 +38,7 @@ internal sealed class HealHandler : StackByStackHandler
         var amount = BattleMagic.Amount(cast.Battle, cast.Side, cast.Known, cast.CreaturePower);
         var wounds = wounded.Creature.Health - wounded.TopHealth;
         var cured = cast.Effect.Cures ? DispelHandler.RemovalValue(cast, wounded, Cured(cast, wounded)) : 0;
-        return BattleAi.Worth(wounded, Math.Min(amount, wounds) + Revives(cast.Effect, wounded, amount - wounds)) + cured;
+        return BattleValuation.Worth(wounded, Math.Min(amount, wounds) + Revives(cast.Effect, wounded, amount - wounds)) + cured;
     }
 
     /// <summary>The enemy's spells on the stack, which a curing heal takes off.</summary>

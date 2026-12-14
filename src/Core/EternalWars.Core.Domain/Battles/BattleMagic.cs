@@ -564,7 +564,7 @@ public static class BattleMagic
     {
         var effect = known.Effect!;
         var summoned = battle.Units.Where(u => u.Side == side && u.IsSummoned && !u.IsCopy).Select(u => u.Creature.Id).ToHashSet();
-        var id = effect.Summons.FirstOrDefault(c => !summoned.Contains(c)) ?? effect.Summons.FirstOrDefault();
+        var id = effect.Summons.FirstOrDefault(c => !summoned.Contains(c)) ?? (effect.Summons is [var first, ..] ? first : null);
         if (id is null || !battle.Creatures.TryGet(id, out var creature))
         {
             return null;

@@ -158,7 +158,7 @@ public class MapContentTests
         Assert.Equal(EditResult.InvalidValue, editor.Towns.SetName(town, "42"));
         Assert.Equal(EditResult.InvalidValue, editor.Towns.SetName(town, tooLong));
         Assert.Equal(EditResult.Ok, editor.Objects.SetName(sign, "Gate 42"));
-        Assert.Equal(EditResult.InvalidValue, editor.Heroes.SetName(editor.Scenario.Heroes.First().Id, "7"));
+        Assert.Equal(EditResult.InvalidValue, editor.Heroes.SetName(editor.Scenario.Heroes[0].Id, "7"));
 
         var document = MapConverter.ToDocument(editor.Scenario);
         var named = document.Objects.Select(o => o.Id == sign.Value ? o with { Name = tooLong } : o).ToList();
@@ -222,7 +222,7 @@ public class MapContentTests
         Assert.Equal(EditResult.Ok, editor.Objects.SetName(more, "the pack"));
         Assert.Null(ObjectNames.Find(scenario, "The pack")); // two share it
 
-        var hero = scenario.Heroes.First();
+        var hero = scenario.Heroes[0];
         Assert.Equal(hero.Id, ObjectNames.FindHero(scenario, hero.Name.ToUpperInvariant())!.Id);
         Assert.Equal(hero.Id, ObjectNames.FindHero(scenario, hero.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))!.Id);
     }
@@ -249,7 +249,7 @@ public class MapContentTests
     public void AHerosNameBiographyPortraitAndSkills_AreEditedSavedAndLoaded()
     {
         var editor = Editor();
-        var id = editor.Scenario.Heroes.First().Id;
+        var id = editor.Scenario.Heroes[0].Id;
 
         Assert.Equal(EditResult.Ok, editor.Heroes.SetName(id, "  Mira the Bold "));
         Assert.Equal(EditResult.InvalidValue, editor.Heroes.SetName(id, " "));
@@ -279,7 +279,7 @@ public class MapContentTests
     public void AHerosSkills_KeepToTheGroupLimit()
     {
         var editor = Editor();
-        var id = editor.Scenario.Heroes.First().Id;
+        var id = editor.Scenario.Heroes[0].Id;
         var groups = BuiltInSkills.All.GroupBy(s => s.Group).Select(g => g.First().Id).ToList();
         foreach (var skill in groups.Take(HeroSkills.MaxGroups))
         {

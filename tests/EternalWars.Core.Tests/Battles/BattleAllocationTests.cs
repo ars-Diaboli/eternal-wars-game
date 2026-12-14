@@ -98,7 +98,7 @@ public class BattleAllocationTests
             {
                 var spells = BattleMagic.CreatureSpells(battle.State, unit);
                 Assert.Equal(spells.Count > 0, BattleMagic.HasCreatureSpell(battle.State, unit));
-                Assert.Equal(spells.FirstOrDefault()?.Spell, BattleMagic.CreatureSpell(battle.State, unit)?.Spell);
+                Assert.Equal((spells is [var first, ..] ? first : null)?.Spell, BattleMagic.CreatureSpell(battle.State, unit)?.Spell);
                 foreach (var id in unit.CastsLeft.Keys)
                 {
                     Assert.Equal(spells.FirstOrDefault(k => k.Spell.Id.Value == id)?.Spell, BattleMagic.CreatureSpell(battle.State, unit, id)?.Spell);

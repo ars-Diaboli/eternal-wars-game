@@ -107,7 +107,7 @@ public class MapBanAndPlaceholderTests
         }
 
         var skills = BuiltInSkills.All.Select(s => s.Id.Value).ToList();
-        var first = BuiltInSkills.All.First();
+        var first = BuiltInSkills.All[0];
         var second = BuiltInSkills.All.First(s => s.Group != first.Group);
         var skillBans = BanAllBut(MapBanKind.Skill, skills, first.Id.Value, second.Id.Value);
         for (var i = 0; i < 20; i++)
@@ -126,7 +126,7 @@ public class MapBanAndPlaceholderTests
     [Fact]
     public void Bans_RoundTripThroughTheMapFormat_AndAnOlderMapHasNone()
     {
-        var bans = new MapBans { Heroes = [HeroCatalog.Default.All.First().Id.Value], Skills = [BuiltInSkills.All.First().Id.Value] };
+        var bans = new MapBans { Heroes = [HeroCatalog.Default.All.First().Id.Value], Skills = [BuiltInSkills.All[0].Id.Value] };
         var state = World(bans);
 
         var json = TestFormat.Save(state);

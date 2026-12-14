@@ -43,7 +43,7 @@ internal sealed class CreaturesCommand : SimCommand
         {
             var upgrade = creature.UpgradesTo is { } id ? catalog.Get(id) : null;
             Console.WriteLine($"{creature.Town ?? "neutral",-15} {creature.Tier} {creature.Name,-18} {creature.FightValue,6} {creature.GrowthText,4} {Week(creature),7:0} " +
-                              $"{Week(creature) / medians[creature.Tier],5:0.00}  {upgrade?.Name ?? "",-18} {upgrade?.FightValue.ToString() ?? "",6} " +
+                              $"{Week(creature) / medians[creature.Tier],5:0.00}  {upgrade?.Name ?? "",-18} {upgrade?.FightValue.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "",6} " +
                               $"{(upgrade is null ? "" : $"{(double)upgrade.FightValue / creature.FightValue:0.00}"),5} {(double)creature.Cost.Gold / creature.FightValue,8:0.00}");
         }
 

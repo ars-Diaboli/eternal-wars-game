@@ -59,7 +59,7 @@ internal sealed class DispelHandler : StackByStackHandler
     }
 
     public override long Value(CastContext cast) =>
-        cast.Affected().Sum(u => RemovalValue(cast, u, BattleMagic.Dispelled(cast.Side, cast.Effect, u)) + BattleAi.Worth(u, Heals(cast, u)));
+        cast.Affected().Sum(u => RemovalValue(cast, u, BattleMagic.Dispelled(cast.Side, cast.Effect, u)) + BattleValuation.Worth(u, Heals(cast, u)));
 
     /// <summary>Takes the spells off the stack, reporting each, and lets the stack go back to its side when a control spell came off.</summary>
     public static void TakeOff(BattleSpellResolver resolver, BattleUnit unit, IReadOnlyList<ActiveSpell> spells, string by)
@@ -76,8 +76,8 @@ internal sealed class DispelHandler : StackByStackHandler
 
     /// <summary>What taking the spells off the stack is worth to the caster: the enemy's count for it, its own side's against it.</summary>
     public static long RemovalValue(CastContext cast, BattleUnit unit, IEnumerable<ActiveSpell> spells) =>
-        spells.Sum(s => (s.Caster == cast.Side ? -1 : 1) * BattleAi.StackValue(unit) * BattleAi.EnchantPercentPerRound
-                        * Math.Clamp(s.UntilRound - cast.Battle.Round + 1, 1, BattleAi.MaxValuedRounds) / 100);
+        spells.Sum(s => (s.Caster == cast.Side ? -1 : 1) * BattleValuation.StackValue(unit) * BattleValuation.EnchantPercentPerRound
+                        * Math.Clamp(s.UntilRound - cast.Battle.Round + 1, 1, BattleValuation.MaxValuedRounds) / 100);
 
     /// <summary>The health a healing dispel gives an own creature stack (Purge II): its amount, up to the top creature's wounds.</summary>
     private static int Heals(CastContext cast, BattleUnit unit) =>

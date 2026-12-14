@@ -267,7 +267,7 @@ public partial class SpellBookView : Control
             return;
         }
 
-        var titles = new[] { "All" }.Concat(content.Categories.Select(SpellCategories.Title)).ToList();
+        var titles = content.Categories.Select(SpellCategories.Title).Prepend("All").ToList();
         var left = (BookSize.X - (titles.Count * TabStep) + (TabStep - TabWidth)) / 2;
         for (var i = 0; i < titles.Count; i++)
         {

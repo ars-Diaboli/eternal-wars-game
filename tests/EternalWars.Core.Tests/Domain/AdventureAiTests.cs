@@ -165,7 +165,7 @@ public class AdventureAiTests
             town.Garrison.Set(slot, new CreatureStack(others[slot].Id, 1));
         }
 
-        var line = state.Creatures.BaseCreaturesOf(TownIds.Haven).First();
+        var line = state.Creatures.BaseCreaturesOf(TownIds.Haven)[0];
         town.SetDwelling(line.Id, 1);
         town.SetAvailable(line.Id, 10);
         var session = Start(state);

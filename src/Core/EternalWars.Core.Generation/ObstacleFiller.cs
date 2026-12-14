@@ -414,6 +414,8 @@ public static class ObstacleFiller
         return true;
     }
 
+    private static readonly bool[] Reflections = [false, true];
+
     /// <summary>Each scenery piece's cells for each of the eight ways it can lie, from the corner of its cells; worked out when first asked.</summary>
     private sealed class Shapes
     {
@@ -423,7 +425,7 @@ public static class ObstacleFiller
         {
             if (!_known.TryGetValue(definition, out var shapes))
             {
-                shapes = [.. new[] { false, true }.SelectMany(mirrored => Enumerable.Range(0, 4).Select(turns =>
+                shapes = [.. Reflections.SelectMany(mirrored => Enumerable.Range(0, 4).Select(turns =>
                 {
                     var orientation = new Orientation(turns, mirrored);
                     var footprint = definition.Footprint.Oriented(orientation);

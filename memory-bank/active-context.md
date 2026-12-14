@@ -19,8 +19,8 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 - [Decided, to build](roadmap.md#decided-to-build) lists garrison visibility on capture (MAP-38, ADR-520).
   Check fog, compare simulator runs and inspect golden games.
-- The [fourth code review](../docs/papers/code-health-plan-2026-12-11.md) has completed phases 0–4.
-  Structure remains open. Check the roadmap for unresolved frame-time spikes, editor performance and LAN routes.
+- The [fourth code review](../docs/papers/code-health-plan-2026-12-11.md) has completed phases 0–5 (ADR-567).
+  Keep dependency locks current and lower the source scan counts as code moves into shared components. Check the roadmap for unresolved frame-time spikes, editor performance and LAN routes.
 - Balance needs measurements for tier 5 and ability upgrades (ADR-507, `sim worth`). On prologue seed 1 the
   main armies can stall at 1.2 to 1. Border Watch's story is provisional.
 - Human checks remain for a full Ember March game, the prologue lessons and balance (ADR-474), and the

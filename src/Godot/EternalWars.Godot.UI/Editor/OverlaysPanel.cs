@@ -204,10 +204,10 @@ public partial class OverlaysPanel : VBoxContainer
     {
         if (FromTile is { } tile && _editor.Scenario.Map.Contains(tile) && _editor.Scenario.Players.Any())
         {
-            return new MapStart(_editor.Scenario.Players.First().Id, tile, null);
+            return new MapStart(_editor.Scenario.Players[0].Id, tile, null);
         }
 
-        var start = starts.FirstOrDefault(s => s.Player == _fromPlayer) ?? starts.FirstOrDefault();
+        var start = starts.FirstOrDefault(s => s.Player == _fromPlayer) ?? (starts is [var first, ..] ? first : null);
         _fromPlayer = start?.Player;
         return start;
     }
@@ -236,7 +236,7 @@ public partial class OverlaysPanel : VBoxContainer
             AddFrom($"{name}'s start ({start.Tile.X}, {start.Tile.Y})", start.Player == _fromPlayer && FromTile is null, () => (_fromPlayer, FromTile) = (start.Player, null));
         }
 
-        var selected = _editor.Selection.Cells(state).FirstOrDefault();
+        var selected = _editor.Selection.Cells(state) is [var first, ..] ? first : default;
         var tileText = FromTile is { } tile && _fromPlayer is null ? $"The chosen cell ({tile.X}, {tile.Y})" : "The selected cell";
         AddFrom(tileText, _fromPlayer is null && FromTile is not null, () =>
         {

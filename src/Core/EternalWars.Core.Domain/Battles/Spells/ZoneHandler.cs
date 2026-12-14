@@ -42,10 +42,10 @@ internal sealed class ZoneHandler : SpellEffectHandler
             var amount = inside ? zone.Amounts.Start + zone.Amounts.Leave : unit.Rect.IsAdjacentTo(zone.Rect) ? zone.Amounts.Beside : 0;
             if (amount > 0 && BattleZones.Hurts(battle, zone, unit))
             {
-                value += (unit.Side == side ? -1 : 1) * BattleAi.Worth(unit, BattleZones.Damage(battle, zone, unit, amount));
+                value += (unit.Side == side ? -1 : 1) * BattleValuation.Worth(unit, BattleZones.Damage(battle, zone, unit, amount));
             }
 
-            value += BattleAi.Worth(unit, BattleZones.Healing(zone, unit));
+            value += BattleValuation.Worth(unit, BattleZones.Healing(zone, unit));
         }
 
         return value;

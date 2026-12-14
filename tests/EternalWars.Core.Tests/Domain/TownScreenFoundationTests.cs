@@ -67,7 +67,7 @@ public class TownScreenFoundationTests
         session.Events.Subscribe<HeroEnteredGarrison>(e => events.Add((e, town.GarrisonHero == visiting)));
         session.Events.Subscribe<HeroLeftGarrison>(e => events.Add((e, state.HeroAt(town.VisitPosition) == inside)));
         session.Events.Subscribe<GarrisonChanged>(e => events.Add((e, town.Garrison[1]?.Creature == BuiltInCreatures.Archer)));
-        session.Events.Subscribe<ArmyChanged>(e => events.Add((e.Hero, true)));
+        session.Events.Subscribe<ArmyChanged>(e => events.Add((e.Hero, e.Slots.Count == Army.SlotCount)));
 
         session.Execute(new SwapTownHeroesCommand(Blue, town.Id)).ThrowIfRejected();
 
@@ -82,7 +82,7 @@ public class TownScreenFoundationTests
         Assert.Equal(
             [(new HeroEnteredGarrison(town.Id, visiting.Id), true), (new HeroLeftGarrison(town.Id, inside.Id, town.VisitPosition), true)],
             events.Take(2));
-        Assert.IsType<GarrisonChanged>(events[2].Item1);
+        Assert.Equal(Army.SlotCount, Assert.IsType<GarrisonChanged>(events[2].Item1).Slots.Count);
         Assert.True(events[2].Item2);
         Assert.Equal([(visiting.Id, true), (inside.Id, true)], events.Skip(3));
         Assert.Equal(MovementAllowance.Daily(state, inside), inside.MaxMovementPoints);

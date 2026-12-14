@@ -41,6 +41,6 @@ internal sealed class CopyHandler : SpellEffectHandler
     // A copy fights like the stack for its rounds, or until hit (ADR-152, proposal): the control share of its value a round.
     public override long Value(CastContext cast) =>
         cast.Target is { } copied && cast.Battle.FindUnit(copied) is { } original
-            ? BattleAi.StackValue(original) * BattleAi.ControlPercentPerRound * Math.Min(BattleAi.MaxValuedRounds, cast.Effect.Rounds ?? BattleAi.MaxValuedRounds) / 100
+            ? BattleValuation.StackValue(original) * BattleValuation.ControlPercentPerRound * Math.Min(BattleValuation.MaxValuedRounds, cast.Effect.Rounds ?? BattleValuation.MaxValuedRounds) / 100
             : 0;
 }

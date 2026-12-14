@@ -53,7 +53,7 @@ public partial class PlayTestWindow : Control
             _players.Add((box, player.Id));
         }
 
-        var chosen = last is { } l && state.HasPlayer(l.PlayerId) ? l.PlayerId : state.Players.FirstOrDefault()?.Id;
+        var chosen = last is { } l && state.HasPlayer(l.PlayerId) ? l.PlayerId : (state.Players is [var first, ..] ? first : null)?.Id;
         _players.FirstOrDefault(p => p.Player == chosen).Box?.SetPressedNoSignal(true);
         rows.AddChild(_othersOff);
 
@@ -66,7 +66,7 @@ public partial class PlayTestWindow : Control
             AddStart(rows, starts, $"At the selected hero, {hero.Name} {hero.Position}", hero.Position, hero.Owner, "PlayTestStartHero");
         }
 
-        if (editor.Selection.Cells(state).FirstOrDefault() is var cell && editor.Selection.Tiles.Count > 0)
+        if (editor.Selection.Cells(state) is [var cell, ..] && editor.Selection.Tiles.Count > 0)
         {
             AddStart(rows, starts, $"On the selected cell {cell}", cell, null, "PlayTestStartCell");
         }

@@ -203,12 +203,15 @@ public class UtilityObjectTests
         prison.Hero = roster.Id;
         prison.Level = 10;
         var session = Start(state);
-        var freed = new List<HeroFreed>();
-        session.Events.Subscribe<HeroFreed>(freed.Add);
+        var events = new List<IEvent>();
+        session.Events.Subscribe<MapObjectRemoved>(events.Add);
+        session.Events.Subscribe<HeroFreed>(events.Add);
 
         session.Step(A, Direction.North);
 
-        var e = Assert.Single(freed);
+        Assert.Equal(2, events.Count);
+        Assert.Equal(prison.Id, Assert.IsType<MapObjectRemoved>(events[0]).Object);
+        var e = Assert.IsType<HeroFreed>(events[1]);
         var hero = state.GetHero(e.Hero);
         Assert.Equal(roster.Id, hero.Definition);
         Assert.Equal(Blue, hero.Owner);

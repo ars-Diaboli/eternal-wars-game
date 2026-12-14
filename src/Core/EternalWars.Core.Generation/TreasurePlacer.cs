@@ -187,7 +187,7 @@ public static partial class TreasurePlacer
             var random = streams.For("treasure", template.RollZone(zone));
             var tiles = map.Layout.Tiles(zone).Select(t => new MapPosition(t.X, t.Y, t.Level)).ToList();
             // Counts and spacing by the first zone's area: mirrored zones may differ by a tile, which must not change their piles (ADR-117).
-            var area = map.Layout.Tiles(template.RollZone(zone)).Count();
+            var area = map.Layout.Tiles(template.RollZone(zone)).Count;
             var counts = spec.Treasure.Select(b => b.Piles(area)).ToList();
             // The values come first, from their own stream, so mirrored zones get the same ones whatever their places cost in draws (ADR-117).
             var valueRandom = streams.For("treasure-values", template.RollZone(zone));

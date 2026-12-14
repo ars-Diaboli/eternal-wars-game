@@ -348,6 +348,11 @@ What keeps the written rules true without a reviewer (ADR-469, ADR-521; the stru
   ones above are listed in the test with the size they may not pass; one that shrinks by more than 25 lines has its allowance
   lowered, and one under the limit leaves the list (the test says which). The same class pins the complexity ratchet's ways round:
   the count of suppressions, no `CA1502` outside the `ComplexitySuppressions.cs` files, the threshold in `CodeMetricsConfig.txt`.
+- **Analyzers and contracts** (ADR-567). `CodeMetricsConfig.txt` caps CA1506 coupling by symbol kind. The root `.editorconfig`
+  enforces performance, formatting and disposal checks. CA2000 is advisory where the Godot tree or a test fixture owns disposal,
+  as is CA1861 for inline test data. `ArchitectureTests` pins existing kind comparisons per file, including `is` patterns
+  and equality in either direction. `EventContractTests` checks sealed records and payload types. Scenario tests exercise
+  the [event order](event-system.md) through commands.
 - **The UI's source scans** (`UiSourceScanTests`, ADR-546): the Godot tiers' sources, read once a run (`SourceTree`, which blanks comments and
   the text of literals, so a scan of code never matches either). Each scan's allow-list names a file, how many places it may hold and why,
   and only shrinks: more places than the count fail, fewer ask for the count to be lowered. The scans:
@@ -411,7 +416,9 @@ Notes for a Claude Code session or its agents:
 - Rules from `CLAUDE.md` apply (Tier 1 if it compiles without `using Godot;`, `partial` nodes, `Bind(...)`,
   commands only, `GameState.Random`). Events: [event-system.md](event-system.md).
 - Namespaces follow folders (`EternalWars.Core.Domain.Heroes`).
-- Core builds with warnings as errors; keep Godot projects warning-free too.
+- All projects build with warnings as errors. After changing dependencies, run `dotnet restore EternalWars.sln` and include
+  the changed `packages.lock.json` files. CI runs `dotnet restore EternalWars.sln --locked-mode -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror`
+  before building. Dependabot checks NuGet packages and pinned GitHub Actions weekly.
 - The core writes a file whole or not at all: through `AtomicFile` (a part file beside the target, moved over it), never
   `File.WriteAll*` in place (`AtomicFileTests` checks).
 - Tests: `MethodUnderTest_Scenario[_Expected]`. Adventure-map tests use `TestWorld` ASCII maps (legend in its doc

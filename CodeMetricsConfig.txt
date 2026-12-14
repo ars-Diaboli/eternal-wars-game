@@ -1,2 +1,7 @@
 # The complexity ratchet (ADR-469): CA1502 fails a method of src/ whose cyclomatic complexity is above this. Lower it as offenders go.
 CA1502: 30
+# Maximum distinct type references. Lower as the converters and composition roots shrink.
+CA1506(Type): 205
+CA1506(Method): 104
+CA1506(Field): 76
+CA1506(Property): 127

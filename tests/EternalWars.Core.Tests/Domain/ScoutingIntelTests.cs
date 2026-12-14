@@ -204,7 +204,7 @@ public class ScoutingIntelTests
             new string('.', 20), new string('.', 20), new string('.', 20), "A..................B");
         var town = AddTown(state, TownIds.Haven, 4, 0, Red); // entrance (7, 6)
         town.Garrison.Set(0, new CreatureStack(BuiltInCreatures.Footman, 60));
-        var line = state.Creatures.BaseCreaturesOf(TownIds.Haven).First();
+        var line = state.Creatures.BaseCreaturesOf(TownIds.Haven)[0];
         town.SetAvailable(line.Id, 12);
         state.GetHero(A).Position = new MapPosition(5, 8);
 

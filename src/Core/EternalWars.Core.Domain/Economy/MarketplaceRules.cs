@@ -14,7 +14,12 @@ public enum TradeDirection
 }
 
 /// <summary>Gold for one unit of a resource when buying it or selling it.</summary>
-public readonly record struct MarketRate(int BuyPrice, int SellPrice);
+public readonly record struct MarketRate(int BuyPrice, int SellPrice)
+{
+    /// <summary>Gold paid or received, before checking that the amount fits the treasury.</summary>
+    public long GoldTotal(TradeDirection direction, int amount) =>
+        (long)amount * (direction == TradeDirection.Buy ? BuyPrice : SellPrice);
+}
 
 /// <summary>
 /// Marketplace trading (ADR-067, draft numbers). Gold is traded against one resource at a time. X is the number of the
@@ -80,6 +85,22 @@ public static class MarketplaceRules
     /// <summary>The most units of the resource rated <paramref name="get"/> that <paramref name="have"/> units of the one rated <paramref name="give"/> pay for.</summary>
     public static int MaxExchange(MarketRate give, MarketRate get, int have) =>
         get.BuyPrice <= 0 ? 0 : (int)Math.Min(int.MaxValue, (long)have * give.SellPrice / get.BuyPrice);
+
+    /// <summary>Affordable units bought or exchanged, or units sold when receiving gold.</summary>
+    public static int TradeLimit(ResourceSet have, ResourceType give, ResourceType get, Func<ResourceType, MarketRate> rate)
+    {
+        if (give == get)
+        {
+            return 0;
+        }
+
+        if (give == ResourceType.Gold)
+        {
+            return have.Gold / rate(get).BuyPrice;
+        }
+
+        return get == ResourceType.Gold ? have[give] : MaxExchange(rate(give), rate(get), have[give]);
+    }
 
     /// <summary>The rate with X given in half towns.</summary>
     public static MarketRate RateAtHalves(ResourceType resource, int halves)

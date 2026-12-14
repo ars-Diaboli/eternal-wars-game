@@ -716,12 +716,12 @@ in `TreeWatch` after leaving the tree; `PlaysConstruction` and the scene's own t
 when it passes over a control whose box has not changed; a date stood in a comment. Found by the same review and settled: an
 artifact tile made two ring boxes of its own (shared), and the shader's instance uniforms have a limit (counted, above).
 
-### Phase 5: structure (ongoing, one per change)
-- [ ] `TownScreenPanel`'s windows as sections; `PlaceholderLooks` by kind family; `BattleValuation` and `BattleAiCasting`;
+### Phase 5: structure (ADR-567)
+- [x] `TownScreenPanel`'s windows as sections; `PlaceholderLooks` by kind family; `BattleValuation` and `BattleAiCasting`;
       `BattleGrid` in three (it and `BattleAi` left G3's list in Phase 3, each split in two). Each takes its entry off G3's allow-list.
-- [ ] One `DocumentFileService<T>`; one marketplace; one hero header; `FortOverview` and the trade limit in core.
-- [ ] The kind scan widened to `is` and `==`; new UI text through `Texts` (G8's allow-list shrinking).
-- [ ] G5 warnings as errors and the analyzers, G7 the event tests, G12 the supply chain.
+- [x] One `DocumentFileService<T>`; one marketplace; one hero header; `FortOverview` and the trade limit in core.
+- [x] The kind scan widened to `is` and `==`; new UI text through `Texts` (G8's allow-list shrinking).
+- [x] G5 warnings as errors and the analyzers, G7 the event tests, G12 the supply chain.
 
 ## What to watch
 - **Digests and hashes.** Phases 2–4 must change no digest and no generated map. B7, the level-up's `ToString` and any A* in the road

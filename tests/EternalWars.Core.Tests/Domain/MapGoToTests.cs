@@ -63,8 +63,8 @@ public class MapGoToTests
         Assert.Equal((new MapPosition(7, 5), (MapObjectId?)null), (chests[0].Position, chests[0].Object));
         Assert.Equal(chest, chests[1].Object);
 
-        Assert.Equal(town, MapGoTo.Find(scenario, townName.ToUpperInvariant(), level: 0).First().Object);
-        Assert.Equal(hero.Id, MapGoTo.Find(scenario, hero.Name, level: 0).First().Hero);
+        Assert.Equal(town, MapGoTo.Find(scenario, townName.ToUpperInvariant(), level: 0)[0].Object);
+        Assert.Equal(hero.Id, MapGoTo.Find(scenario, hero.Name, level: 0)[0].Hero);
 
         var all = MapGoTo.Find(scenario, "", level: 0);
         Assert.Equal(scenario.Heroes.Count + 2 + 1, all.Count); // the heroes, the town and the named chest, the event with a cell

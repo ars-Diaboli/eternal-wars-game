@@ -73,7 +73,7 @@ public static partial class InfoSheets
                 return Town(state, viewer, town, detailed);
             case MonsterGuard monster:
                 var shown = AdventureIntel.ScoutMonster(state, monster, viewer);
-                var stack = shown.Stacks.FirstOrDefault();
+                var stack = (shown.Stacks is [var first, ..] ? first : null);
                 if (stack is not null)
                 {
                     var sheet = Creature(state, stack.Creature, detailed, stack);

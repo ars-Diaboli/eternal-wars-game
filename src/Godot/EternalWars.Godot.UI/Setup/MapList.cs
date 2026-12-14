@@ -215,7 +215,7 @@ internal sealed class MapList
         List.ClearChildren(detach: true);
         var group = new ButtonGroup();
         var entries = Shown(tab);
-        var chosen = _lastSelected.GetValueOrDefault(tab) is { } last && entries.Contains(last) ? last : entries.FirstOrDefault();
+        var chosen = _lastSelected.GetValueOrDefault(tab) is { } last && entries.Contains(last) ? last : (entries is [var first, ..] ? first : null);
         foreach (var entry in entries)
         {
             var button = new Button

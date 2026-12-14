@@ -56,7 +56,7 @@ public class HotPathAllocationTests
         Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Ore), 12, 2);
         Link(Add<TwoWayGate>(state, BuiltInMapObjects.SubterraneanGate, 17, 0), Add<TwoWayGate>(state, BuiltInMapObjects.SubterraneanGate, 1, 8));
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
-        var line = state.Creatures.BaseCreaturesOf(TownIds.Haven).First();
+        var line = state.Creatures.BaseCreaturesOf(TownIds.Haven)[0];
         town.SetDwelling(line.Id, 1);
         town.SetAvailable(line.Id, 10);
         state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Footman, 30));

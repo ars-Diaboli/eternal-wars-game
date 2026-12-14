@@ -134,7 +134,7 @@ internal sealed partial class PicturePicker : Button
             _items = items;
         }
 
-        Show(_value is { } value && items.Any(i => i.Key == value) ? value : items.FirstOrDefault()?.Key ?? "");
+        Show(_value is { } value && items.Any(i => i.Key == value) ? value : (items is [var first, ..] ? first : null)?.Key ?? "");
     }
 
     /// <summary>Picks the item with <paramref name="key"/> if it is offered, without <see cref="Picked"/>.</summary>

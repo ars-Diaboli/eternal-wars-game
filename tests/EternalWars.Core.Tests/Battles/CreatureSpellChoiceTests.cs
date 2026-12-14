@@ -287,12 +287,12 @@ public class CreatureSpellChoiceTests
         var known = BattleMagic.CreatureSpells(battle.State, druids).Single();
         var worth = (long)unicorn.Creature.FightValue / unicorn.Creature.Health;
 
-        Assert.True(BattleAi.IsHeal(known.Effect!));
-        Assert.InRange(BattleAi.HealWorth(battle.State, Attacker, known, unicorn, power: 5), worth * 22, (worth + 1) * 22);
-        Assert.Equal(0, BattleAi.HealWorth(battle.State, Defender, known, unicorn, power: 5)); // not the caster's side
+        Assert.True(BattleAiCasting.IsHeal(known.Effect!));
+        Assert.InRange(BattleAiCasting.HealWorth(battle.State, Attacker, known, unicorn, power: 5), worth * 22, (worth + 1) * 22);
+        Assert.Equal(0, BattleAiCasting.HealWorth(battle.State, Defender, known, unicorn, power: 5)); // not the caster's side
         unicorn.TopHealth = unicorn.Creature.Health - 3;
-        Assert.InRange(BattleAi.HealWorth(battle.State, Attacker, known, unicorn, power: 5), worth * 3, (worth + 1) * 3);
-        Assert.False(BattleAi.IsHeal(SpellCatalog.Default.Get("light.bless").Effect!));
+        Assert.InRange(BattleAiCasting.HealWorth(battle.State, Attacker, known, unicorn, power: 5), worth * 3, (worth + 1) * 3);
+        Assert.False(BattleAiCasting.IsHeal(SpellCatalog.Default.Get("light.bless").Effect!));
     }
 
     [Fact]

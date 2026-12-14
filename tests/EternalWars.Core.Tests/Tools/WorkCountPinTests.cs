@@ -33,8 +33,8 @@ public class WorkCountPinTests
 
         var (session, _) = SimGames.PlayAiGame(sim, game, days, turns: turns);
 
-        var text = new StringBuilder($"{templateKey} at {size}, seed {seed}, {days} days, generator v{MapGenerator.Version}\n")
-            .Append($"commands {session.CommandLog.Count}, digest {GameStateDigest.Compute(session.State)}\n");
+        var text = new StringBuilder().Append(System.Globalization.CultureInfo.InvariantCulture, $"{templateKey} at {size}, seed {seed}, {days} days, generator v{MapGenerator.Version}\n")
+            .Append(System.Globalization.CultureInfo.InvariantCulture, $"commands {session.CommandLog.Count}, digest {GameStateDigest.Compute(session.State)}\n");
         turns.Counts().ForEach(line => text.Append(line).Append('\n'));
         Pinned.Check(
             Path.Combine(Pinned.Folder(), $"WorkCounts.{templateKey}.txt"),

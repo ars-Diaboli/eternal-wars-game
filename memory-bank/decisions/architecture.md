@@ -71,6 +71,7 @@
 | [536](#adr-536-the-state-digest-is-written-straight-into-its-hash-adr-213-adr-532-2026-12-12) | The state digest is written straight into its hash (ADR-213, ADR-532, 2026-12-12) | implemented |
 | [546](#adr-546-the-ui-tiers-written-rules-as-source-scans-with-allow-lists-that-only-shrink-adr-438-adr-496-adr-521-adr-540-adr-543-adr-544-2026-12-12) | The UI tier's written rules as source scans, with allow-lists that only shrink (ADR-438, ADR-496, ADR-521, ADR-540, ADR-543, ADR-544, 2026-12-12) | implemented |
 | [566](#adr-566-game-loading-and-shutdown-in-parallel-smoke-runs-2026-12-14) | Game loading and shutdown in parallel smoke runs (2026-12-14) | implemented |
+| [567](#adr-567-phase-5-structure-and-build-checks-2026-12-14) | Phase 5 structure and build checks (2026-12-14) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1495,3 +1496,18 @@ No handler above 50 ms and a start under 5.5 s are not reached.
 - **Checks**. Repeat the two ridges scenarios, harness guard battle, graphics changes, town armies,
   exchange gestures, replay play-on and save/load together with eight workers. Inspect the save name and
   restored turn. The [smoke guide](../../docs/technical/development.md#godot-smoke-tests) covers the full suite.
+
+### ADR-567: Phase 5 structure and build checks (2026-12-14)
+
+**Status**: implemented
+
+The fourth review found repeated screens and file lifecycles, and classes too large for the size limits.
+Keep window state in town sections and share the resource picker, hero identity and document lifecycle.
+The town picker supports direct exchanges, so the HUD uses it too, with the map market passed through to the commands.
+Keep format, recovery and session transitions in each editor adapter. Core supplies fort projections and affordable trade amounts.
+Separate placeholder families, shooting geometry, valuation and casting without changing battle step order or random draws.
+
+Enforce warnings and locked, audited CI restores across projects. Set initial coupling ceilings by symbol kind to fit existing
+composition roots and registries. Godot nodes transfer ownership to the scene tree and fixtures to the test runner, so disposal
+diagnostics there are advisory. Keep leak detection in smoke. Count existing kind comparisons separately from switch tables,
+and test event payloads by reflection and publication order through real command scenarios.

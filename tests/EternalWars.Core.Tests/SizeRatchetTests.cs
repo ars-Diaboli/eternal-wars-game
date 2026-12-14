@@ -18,8 +18,6 @@ public class SizeRatchetTests
     /// <summary>The files above <see cref="FileLimit"/> on 2026-12-11, with the lines each may have at most.</summary>
     private static readonly Dictionary<string, int> LargeFiles = new(StringComparer.Ordinal)
     {
-        ["Godot/EternalWars.Godot.Shared/Map/PlaceholderLooks.cs"] = 1610,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/TownScreenPanel.cs"] = 1380,
         ["Core/EternalWars.Core.Generation/TreasurePlacer.cs"] = 850,
         ["Core/EternalWars.Core.Network/StateCodec.cs"] = 1010,
         ["Core/EternalWars.Core.Generation/ZoneLayouter.cs"] = 950,
@@ -30,7 +28,6 @@ public class SizeRatchetTests
     /// <summary>The partial classes above <see cref="FamilyLimit"/> lines over their files on 2026-12-11 (project folder and class), with their limit.</summary>
     private static readonly Dictionary<string, int> LargeFamilies = new(StringComparer.Ordinal)
     {
-        ["Godot/EternalWars.Godot.UI: TownScreenPanel"] = 3040,
     };
 
     /// <summary>A listed file or class this far under its allowance has the allowance lowered, so what was won is kept.</summary>

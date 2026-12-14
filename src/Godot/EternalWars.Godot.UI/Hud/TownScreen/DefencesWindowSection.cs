@@ -17,19 +17,19 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// the siege bonus of the unique buildings and the Grail building); the caravan (<see cref="CaravanSection"/>); the governor list from the
 /// town's portrait, each hero with the discount it would give; the Undead Transformer (<see cref="TransformerSection"/>).
 /// </summary>
-public partial class TownScreenPanel
+internal sealed class DefencesWindowSection(TownScreenPanel panel)
 {
     /// <summary>The defences' events beside every window's (the fort and the unique buildings): the garrison and its hero, and the fort's price.</summary>
-    private void FortEvents(RefreshScheduler refresh, IEventSubscriber events) =>
-        refresh.OnArmies(events, this)
-            .OnHeroPresence(events, this)
-            .OnTreasury(events, this);
+    internal void FortEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.OnArmies(events, panel)
+            .OnHeroPresence(events, panel)
+            .OnTreasury(events, panel);
 
     /// <summary>
     /// The caravan's events beside every window's: the caravans, the map dwellings and providers it reaches, the garrison it sends from,
     /// and what the owner can pay.
     /// </summary>
-    private void CaravanEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+    internal void CaravanEvents(RefreshScheduler refresh, IEventSubscriber events) =>
         refresh.On<CaravanDispatched>(events)
             .On<CaravanArrived>(events)
             .On<CaravanReturned>(events)
@@ -37,72 +37,68 @@ public partial class TownScreenPanel
             .On<DwellingCreaturesGrew>(events)
             .On<ObjectOwnerChanged>(events, e => e.Kind is MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
             .On<ProviderStockChanged>(events)
-            .On<GarrisonChanged>(events, e => this.IsShown(e.Town))
-            .OnTreasury(events, this);
+            .On<GarrisonChanged>(events, e => panel.IsShown(e.Town))
+            .OnTreasury(events, panel);
 
     /// <summary>The governor list's events beside every window's: who governs which town, and the owner's heroes hired or dismissed.</summary>
-    private void GovernorEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+    internal void GovernorEvents(RefreshScheduler refresh, IEventSubscriber events) =>
         refresh.On<GovernorChanged>(events)
             .On<HeroHired>(events)
-            .On<HeroDismissed>(events, e => this.IsOwner(e.Owner));
+            .On<HeroDismissed>(events, e => panel.IsOwner(e.Owner));
 
     /// <summary>The transformer's events beside every window's: the stacks of the garrison and the visiting hero.</summary>
-    private void TransformerEvents(RefreshScheduler refresh, IEventSubscriber events) =>
-        refresh.OnArmies(events, this)
-            .OnHeroPresence(events, this);
+    internal void TransformerEvents(RefreshScheduler refresh, IEventSubscriber events) =>
+        refresh.OnArmies(events, panel)
+            .OnHeroPresence(events, panel);
 
-    private void FillFort(Town town, VBoxContainer body)
+    internal void FillFort(Town town, VBoxContainer body)
     {
-        var state = State;
-        var fort = town.Level(BuiltInBuildings.Fort);
-        var catalog = TownRules.Buildings(state, town);
-        body.AddHeading(fort == 0 ? "No fort: the town is not besieged, its garrison fights in the open" : BuildingName(town, BuiltInBuildings.Fort));
-        foreach (var line in Defences(town, fort))
+        var state = panel.State;
+        var fort = FortOverview.For(state, town);
+        body.AddHeading(fort.Level == 0 ? "No fort: the town is not besieged, its garrison fights in the open" : panel.BuildingName(town, BuiltInBuildings.Fort));
+        foreach (var line in fort.Defences)
         {
             body.AddChild(new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart });
         }
 
-        if (TownRules.NextLevel(state, town, BuiltInBuildings.Fort) is { } next)
+        if (fort.Next is { } next)
         {
             body.AddChild(new HSeparator());
             body.AddHeading($"Next: {next.Name}");
-            foreach (var gain in Defences(town, next.Level).Except(Defences(town, fort)))
+            foreach (var gain in fort.Gains)
             {
-                body.AddChild(Note($"+ {gain}"));
+                body.AddChild(TownScreenPanel.Note($"+ {gain}"));
             }
 
-            if (TownRules.GrowthBonusPercent(next.Level) is var then && then > TownRules.GrowthBonusPercent(town))
+            if (fort.NextGrowth > fort.Growth)
             {
-                body.AddChild(Note($"+ dwellings grow {then} % more a week (now {TownRules.GrowthBonusPercent(town)} %)"));
+                body.AddChild(TownScreenPanel.Note($"+ dwellings grow {fort.NextGrowth} % more a week (now {fort.Growth} %)"));
             }
 
             var refusal = TownRules.CheckBuild(state, town, BuiltInBuildings.Fort);
             var build = new Button { Text = $"Build {next.Name}", Disabled = refusal is not null, TooltipText = refusal ?? "" }
-                .WithCost(TownRules.BuildCost(state, town, next), treasury: Treasury);
-            build.Pressed += () => Run(new BuildCommand(Player, town.Id, BuiltInBuildings.Fort));
+                .WithCost(TownRules.BuildCost(state, town, next), treasury: panel.Treasury);
+            build.Pressed += () => panel.Run(new BuildCommand(panel.Player, town.Id, BuiltInBuildings.Fort));
             body.AddChild(build);
         }
-        else if (catalog.MaxLevel(BuiltInBuildings.Fort) > 0)
+        else if (fort.FullyBuilt)
         {
-            body.AddChild(Note("The fort is fully built.", UiTheme.TextComplete));
+            body.AddChild(TownScreenPanel.Note("The fort is fully built.", UiTheme.TextComplete));
         }
 
         body.AddChild(new HSeparator());
-        var strength = town.Garrison.Stacks.Sum(s => (long)s.Stack.Count * state.Creatures.Get(s.Stack.Creature).FightValue);
+        var strength = fort.Strength;
         body.AddChild(new Label
         {
             Text = $"Garrison strength: {strength}" + (town.GarrisonHero is { } inside ? $", led by {inside.Name} (level {inside.Level})" : ", without a hero"),
         });
-        var siege = UniqueBuildings.SiegeOf(town);
+        var siege = fort.Siege;
         body.AddChild(new Label
         {
             Text = siege.IsNone ? "No building of the town adds to its defender in a siege." : $"A defending hero gets: {DescribeSiege(siege)}",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
     }
-
-    /// <summary>The fortifications of a fort level, as the siege builds them (<see cref="FortDefences"/>).</summary>
-    private static IReadOnlyList<string> Defences(Town town, int fort) => FortDefences.Lines(town, fort);
 
     private static string DescribeSiege(SiegeBonus bonus)
     {
@@ -125,23 +121,23 @@ public partial class TownScreenPanel
         return string.Join(", ", parts);
     }
 
-    private void FillCaravan(Town town, VBoxContainer body)
+    internal void FillCaravan(Town town, VBoxContainer body)
     {
         if (town.Level(BuiltInBuildings.Caravan) < 1)
         {
-            body.AddChild(NotBuilt(town, BuiltInBuildings.Caravan));
+            body.AddChild(panel.NotBuilt(town, BuiltInBuildings.Caravan));
             return;
         }
 
-        body.AddChild(Note("Pick a garrison stack in the bottom bar to send it to another town."));
-        _caravan.Show(town);
-        Adopt(_caravan.Rows, body);
+        body.AddChild(TownScreenPanel.Note("Pick a garrison stack in the bottom bar to send it to another town."));
+        panel.Caravan.Show(town);
+        TownScreenPanel.Adopt(panel.Caravan.Rows, body);
     }
 
     /// <summary>The governor list (ADR-063): the governor with Dismiss, then every own hero with Stewardship and the discounts it would give.</summary>
-    private void FillGovernor(Town town, VBoxContainer body)
+    internal void FillGovernor(Town town, VBoxContainer body)
     {
-        var state = State;
+        var state = panel.State;
         var governor = StewardshipRules.GovernorOf(state, town);
         body.AddChild(new Label
         {
@@ -151,16 +147,16 @@ public partial class TownScreenPanel
         });
         if (governor is not null)
         {
-            var dismiss = new Button { Text = "Dismiss governor", SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
-            dismiss.Pressed += () => Run(new DismissGovernorCommand(Player, town.Id));
+            var dismiss = new Button { Text = "Dismiss governor", SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+            dismiss.Pressed += () => panel.Run(new DismissGovernorCommand(panel.Player, town.Id));
             body.AddChild(dismiss);
         }
 
         body.AddChild(new HSeparator());
-        var candidates = state.AllHeroesOf(Player).Where(h => h.SkillLevelOf(BuiltInSkills.Stewardship) > SkillLevel.None && h != governor).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
+        var candidates = state.AllHeroesOf(panel.Player).Where(h => h.SkillLevelOf(BuiltInSkills.Stewardship) > SkillLevel.None && h != governor).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
         if (candidates.Count == 0)
         {
-            body.AddChild(Note("None of your heroes has Stewardship."));
+            body.AddChild(TownScreenPanel.Note("None of your heroes has Stewardship."));
         }
 
         foreach (var hero in candidates)
@@ -177,22 +173,22 @@ public partial class TownScreenPanel
             var refusal = StewardshipRules.CheckAppoint(state, town, hero);
             var appoint = new Button { Text = $"Appoint {hero.Name}", Disabled = refusal is not null, TooltipText = refusal ?? "" };
             var id = hero.Id;
-            appoint.Pressed += () => Run(new AppointGovernorCommand(Player, town.Id, id));
+            appoint.Pressed += () => panel.Run(new AppointGovernorCommand(panel.Player, town.Id, id));
             row.AddChild(appoint);
-            row.WithInfo(detailed => InfoSheets.Hero(_session.State, hero, _session.State.CurrentPlayer.Id, detailed));
+            row.WithInfo(detailed => InfoSheets.Hero(panel.Session.State, hero, panel.Session.State.CurrentPlayer.Id, detailed));
             body.AddChild(row);
         }
     }
 
-    private void FillTransformer(Town town, VBoxContainer body)
+    internal void FillTransformer(Town town, VBoxContainer body)
     {
         if (UndeadTransformer.CheckTown(town) is { } refusal)
         {
-            body.AddChild(Note(refusal));
+            body.AddChild(TownScreenPanel.Note(refusal));
             return;
         }
 
-        _transformer.Show(town);
-        Adopt(_transformer.Row, body);
+        panel.Transformer.Show(town);
+        TownScreenPanel.Adopt(panel.Transformer.Row, body);
     }
 }
