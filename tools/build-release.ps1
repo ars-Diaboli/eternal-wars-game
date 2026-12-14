@@ -2,7 +2,7 @@
 # Release build of the game: runs the tests, exports EternalWars.Game for Windows x64 with the "Windows Desktop" preset
 # (src/Apps/EternalWars.Game/export_presets.cfg), checks that the exported game starts a new game, and zips it.
 #
-#   ./tools/build-release.ps1 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
+#   ./tools/build-release.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #
 # Builds a commit, never the working tree: the commit (-Ref, HEAD by default) is checked out into a temporary git worktree, so
 # uncommitted changes stay out of the release and the checkout's .import files are not rewritten. Output goes to
@@ -45,8 +45,14 @@ $name = "EternalWars-windows-x64-$sha"
 $target = Join-Path $Out $name
 $logs = Join-Path $Out "$name-logs"
 
-# --- Export templates of the editor's exact version (4.7.2.stable.mono.official.<hash> -> 4.7.2.stable.mono).
-$version = ((& $Godot --version | Select-Object -Last 1).Trim().Split('.')[0..4]) -join '.'
+# Godot omits a zero patch number (4.8.stable.mono.official.<hash>).
+$build = (& $Godot --version | Select-Object -Last 1).Trim()
+if ($build -notmatch '^(?<number>\d+\.\d+(?:\.\d+)?)\.(?<status>[a-zA-Z0-9]+)\.mono(?:\.|$)') {
+    throw "Expected a Godot .NET build, got $build."
+}
+$number = $Matches.number
+$status = $Matches.status
+$version = "$number.$status.mono"
 $templates = Join-Path $env:APPDATA "Godot/export_templates/$version"
 if (-not (Test-Path (Join-Path $templates 'windows_release_x86_64.exe'))) {
     if (-not $InstallTemplates) {
@@ -54,14 +60,22 @@ if (-not (Test-Path (Join-Path $templates 'windows_release_x86_64.exe'))) {
     }
 
     Step "Downloading the $version export templates"
-    $number = $version.Split('.')[0..2] -join '.'
-    $status = $version.Split('.')[3]
-    $url = "https://github.com/godotengine/godot/releases/download/$number-$status/Godot_v$number-${status}_mono_export_templates.tpz"
-    $download = Join-Path ([IO.Path]::GetTempPath()) "ew-templates-$version"
+    $archive = "Godot_v$number-${status}_mono_export_templates.tpz"
+    $url = "https://github.com/godotengine/godot/releases/download/$number-$status/$archive"
+    # Pin the official SHA512-SUMS.txt entry in source, independently of the archive download.
+    $expected = @{
+        'Godot_v4.8-stable_mono_export_templates.tpz' = '50110c0834c8a5bd183aba85842d6836798084f22f25874d8289f2a4605e2192b732aba35d9298deb46314765f36f8461526fa655f0660fc58495535b130992c'
+        'Godot_v4.7.2-stable_mono_export_templates.tpz' = 'bb5c41d72370ed743660361f6228006f808ab04ca33abdc545d740b044f3fe057f32ae8cb7873a1bc86ddcd82ae683b9f6dfdfe4179852f2c0f1acde2ff6bd5a'
+    }[$archive]
+    if (-not $expected) { throw "No reviewed SHA-512 for $archive. Check the release's SHA512-SUMS.txt." }
+    $download = Join-Path ([IO.Path]::GetTempPath()) "ew-templates-$([guid]::NewGuid())"
     New-Item -ItemType Directory -Force $download | Out-Null
     $tpz = Join-Path $download 'templates.tpz'
     curl.exe -sSL --fail -o $tpz $url
     if ($LASTEXITCODE -ne 0) { throw "Download failed: $url" }
+    if ((Get-FileHash -LiteralPath $tpz -Algorithm SHA512).Hash -ne $expected) {
+        throw "SHA-512 mismatch for $archive. The archive was not extracted."
+    }
     & $tar -x -f $tpz -C $download # a .tpz is a zip, which Expand-Archive refuses by its extension
     if ($LASTEXITCODE -ne 0) { throw "Could not unpack $tpz." }
     New-Item -ItemType Directory -Force $templates | Out-Null
@@ -85,6 +99,9 @@ $work = (Get-Item $work).FullName
 $app = Join-Path $work 'src/Apps/EternalWars.Game'
 
 try {
+    Step "Restoring and auditing dependencies"
+    dotnet restore (Join-Path $work 'EternalWars.sln') --locked-mode -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror
+    if ($LASTEXITCODE -ne 0) { throw 'Locked restore or dependency audit failed.' }
     if (-not $SkipTests) {
         Step 'Running the tests'
         dotnet test --solution (Join-Path $work 'EternalWars.sln')

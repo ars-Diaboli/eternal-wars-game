@@ -30,7 +30,7 @@ public sealed class HeroEditor
 
         var hero = new Hero(Scenario.NextHeroId(), name, owner, position);
         id = hero.Id;
-        _context.Run($"Place hero {name}", () => _context.AddHero(hero), () => _context.RemoveHero(hero));
+        _context.RunPlacement($"Place hero {name}", () => _context.AddHero(hero), () => _context.RemoveHero(hero));
         return EditResult.Ok;
     }
 
@@ -40,6 +40,11 @@ public sealed class HeroEditor
         if (!Scenario.HasPlayer(owner))
         {
             return EditResult.UnknownPlayer;
+        }
+
+        if (Scenario.HighestHeroId >= Game.GameState.MaxHeroId)
+        {
+            return EditResult.HeroLimit;
         }
 
         return PlacementRules.FitsHero(Scenario, position, owner) is var fits and not EditResult.Ok ? fits

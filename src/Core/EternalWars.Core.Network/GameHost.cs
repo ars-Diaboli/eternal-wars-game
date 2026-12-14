@@ -498,6 +498,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
         }
 
         CommandResult result;
+        var logged = _session.CommandLog.Count;
         _runningRemote = true;
         _executingClientCommand = true;
         try
@@ -508,13 +509,16 @@ public sealed class GameHost : ICommandRoute, IDisposable
         {
             _runningRemote = false;
             _executingClientCommand = false;
+
+            // A view can throw after acceptance (ADR-524). Count the committed command even then.
+            // The next poll sends the pending view as usual. Refusals never enter the log.
+            if (_session.CommandLog.Count > logged)
+            {
+                allowance.Took(now);
+            }
         }
 
-        if (result.IsAccepted)
-        {
-            allowance.Took(now);
-        }
-        else
+        if (!result.IsAccepted)
         {
             peer.Connection.Send(new CommandRefused(send.Sequence, result.Error ?? "Refused."));
         }

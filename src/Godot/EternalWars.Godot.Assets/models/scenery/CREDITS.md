@@ -16,3 +16,10 @@ for a picture two models share: the huge rocks of the deep, dry, fire and rock f
 | scenery_rock_huge_*.glb | `scenery.rock.huge` (Crag, 3 × 3 less two corners) | green, dry, fire, deep, rock |
 
 The trees, forests and dead trees are drawn from the nature models (`../nature/`, ADR-554).
+
+## Landscape variants
+
+The models listed in `src/Core/data/scenery-variants.csv` are original work from `tools/landscapes.py`.
+They share three 256 px `setpiece_stone_*` maps in `textures/` with vertex colours. Every model uses
+the corresponding base footprint. Some walls have gaps so diagonal segments leave open cells clear.
+No external art is required. The script uses NumPy for generation.

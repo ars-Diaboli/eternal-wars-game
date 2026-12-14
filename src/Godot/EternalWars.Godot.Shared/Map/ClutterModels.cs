@@ -60,7 +60,7 @@ internal sealed class ClutterModels
             var variants = new List<int>();
             foreach (var file in terrainFiles)
             {
-                if (Load(file, tint: false) is { } model)
+                if (Load(file, tint: false, sway: 0f) is { } model)
                 {
                     variants.Add(_models.Count);
                     _models.Add(model);

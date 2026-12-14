@@ -88,6 +88,10 @@ public static class TownRules
         return town.Level(BuiltInBuildings.Grail) > 0 ? growth + (growth * GrailGrowthPercent / 100) : growth;
     }
 
+    /// <summary>The first stock of a new dwelling, including the owner's growth artifacts, before any week event.</summary>
+    public static int FirstStock(GameState state, Town town, CreatureDefinition line) =>
+        WeeklyGrowth(state, town, line, ArtifactGrowthPercent(state, town));
+
     /// <summary>
     /// What the town's dwelling of <paramref name="line"/> adds next Monday, before that week's event (not known yet): <see cref="WeeklyGrowth(GameState, Town, CreatureDefinition, int, GameDate?)"/>
     /// in next Monday's week with the owner's growth artifacts as worn now (<see cref="ArtifactGrowthPercent"/>), as Monday's growth reckons it

@@ -1,5 +1,7 @@
 # Road and river prompts (for an image- or 3D-generating model)
 
+Road PNGs are reference art. The game draws roads procedurally (ADR-572). River strips and joints remain in use.
+
 Prompts for the **roads** (dirt, gravel, cobblestone) and **rivers** (clear, icy, muddy, lava) of the adventure map, and the **bridges**
 where a road crosses a river. The game bends a road's strip along a smooth line through its tiles, round at each turn and wavering a
 little on straight stretches (ADR-482), and puts the road's round **joint** over every fork and end; a river's strip runs straight from

@@ -159,13 +159,14 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
     public void Run(string description, Action execute, Action undo, Func<long>? bytes = null) => Run(new DelegateCommand(description, execute, undo, bytes));
 
     /// <summary>
-    /// <see cref="Run(string, Action, Action, Func{long}?)"/> for an edit that adds objects new to the scenario, their ids taken from
-    /// <see cref="GameState.NextObjectId"/> before it runs: its undo gives those ids back (ADR-522), so the scenario's highest id is where it was,
+    /// <see cref="Run(string, Action, Action, Func{long}?)"/> for an edit that adds objects or heroes new to the scenario, their ids taken from
+    /// <see cref="GameState.NextObjectId"/> or <see cref="GameState.NextHeroId"/> before it runs: its undo gives those ids back (ADR-522), so the scenario's highest id is where it was,
     /// a redo adds the same objects again and the same edit made again gives the same ids.
     /// </summary>
     public void RunPlacement(string description, Action execute, Action undo, Func<long>? bytes = null)
     {
         var highest = Scenario.HighestObjectId;
+        var highestHero = Scenario.HighestHeroId;
         Run(
             description,
             execute,
@@ -173,6 +174,7 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
             {
                 undo();
                 Scenario.HighestObjectId = highest;
+                Scenario.HighestHeroId = highestHero;
             },
             bytes);
     }

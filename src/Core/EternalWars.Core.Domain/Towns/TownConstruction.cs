@@ -32,7 +32,7 @@ internal sealed class TownConstruction(GameState state, IEventPublisher events, 
         town.SetDwelling(line.Id, level);
         if (level == 1)
         {
-            town.SetAvailable(line.Id, town.AvailableOf(line.Id) + TownRules.WeeklyGrowth(state, town, line));
+            town.SetAvailable(line.Id, town.AvailableOf(line.Id) + TownRules.FirstStock(state, town, line));
         }
 
         events.Publish(new DwellingBuilt(town.Id, line.Id, level, town.AvailableOf(line.Id)));

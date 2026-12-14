@@ -87,6 +87,6 @@ internal sealed partial class TargetValuer
         _waiting[at] = line;
 
         static bool Before((CreatureId Id, int Available, int Tier) a, (CreatureId Id, int Available, int Tier) b) =>
-            a.Tier != b.Tier ? a.Tier > b.Tier : Comparer<string>.Default.Compare(a.Id.Value, b.Id.Value) < 0;
+            a.Tier != b.Tier ? a.Tier > b.Tier : string.CompareOrdinal(a.Id.Value, b.Id.Value) < 0;
     }
 }

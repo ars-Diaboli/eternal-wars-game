@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
@@ -23,7 +24,7 @@ public partial class GeneralSettingsPanel : VBoxContainer
     private readonly LineEdit _name = new();
     private readonly TextEdit _description = new() { CustomMinimumSize = UiSizes.Height(90), WrapMode = TextEdit.LineWrappingMode.Boundary };
     private readonly OptionButton _difficulty = new() { TooltipText = "What a game with \"Map default\" complexity counts as in the ranking" };
-    private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = ScenarioRules.HeroLimit, Step = 1, Prefix = "at most", Suffix = "heroes per player" };
+    private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = ScenarioRules.HeroLimit, Step = 1, Format = Texts.Line("number.heroes", ("value", "%d")) };
 
     private readonly CheckBox _arena = new()
     {

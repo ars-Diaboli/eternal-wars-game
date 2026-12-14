@@ -244,8 +244,9 @@ internal sealed class SceneryPieces
 
     public SceneryPieces(IReadOnlyList<MapObjectDefinition> scenery)
     {
-        Definitions = scenery;
-        _pieces = [.. scenery.Select(d => new Piece(d))];
+        // Named art variants share the base piece's footprint. Do not multiply its generation weight.
+        Definitions = [.. scenery.Where(d => !SceneryVariants.IsNamed(d.Id))];
+        _pieces = [.. Definitions.Select(d => new Piece(d))];
     }
 
     /// <summary>The table, in its order.</summary>

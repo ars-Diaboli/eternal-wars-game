@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
@@ -16,7 +17,7 @@ namespace EternalWars.Godot.UI.Editor;
 public partial class WeekEventsPanel : VBoxContainer
 {
     private readonly CheckBox _enabled = new() { Text = "Week and month events" };
-    private readonly SpinBox _skipWeeks = new() { MinValue = 0, MaxValue = WeekEventSettings.MaxSkipWeeks, Step = 1, Suffix = "week(s) without events at the start" };
+    private readonly SpinBox _skipWeeks = new() { MinValue = 0, MaxValue = WeekEventSettings.MaxSkipWeeks, Step = 1, Format = Texts.Line("number.weeks", ("value", "%d")) };
     private readonly HFlowContainer _weeklyFactions = new();
     private readonly HFlowContainer _monthlyFactions = new();
     private readonly Label _status = new();

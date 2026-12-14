@@ -93,7 +93,7 @@ internal sealed partial class TownManager
             var spend = build;
             if (next.Level == 1)
             {
-                var growth = TownRules.WeeklyGrowth(_state, town, line);
+                var growth = TownRules.FirstStock(_state, town, line);
                 var each = TownRules.CreatureCost(_state, town, line);
                 var count = TownRules.MaxAffordable(have - build + coming, each, growth);
                 if (count == 0 || count * 2 < growth)
@@ -163,7 +163,7 @@ internal sealed partial class TownManager
             var lines = TownRules.Lines(_state, town).Where(l => l.Tier == tier);
             var line = level == 1
                 ? lines.Where(l => TownRules.CheckDwellingChoice(_state, town, l.Id, 1) is null)
-                    .OrderByDescending(l => (long)l.FightValue * TownRules.WeeklyGrowth(_state, town, l)).ThenBy(l => l.Id).FirstOrDefault()
+                    .OrderByDescending(l => (long)l.FightValue * TownRules.FirstStock(_state, town, l)).ThenBy(l => l.Id).FirstOrDefault()
                 : lines.Where(l => town.DwellingLevel(l.Id) == level - 1 && l.UpgradesTo is not null).OrderByDescending(l => l.FightValue).ThenBy(l => l.Id).FirstOrDefault();
             return line is not null && TownRules.NextDwellingLevel(_state, town, line) is { } next && next.Level == level ? new ArenaStep(true, line.Id.Value, tier, next) : null;
         }

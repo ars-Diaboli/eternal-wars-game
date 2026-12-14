@@ -16,7 +16,7 @@ public sealed class HeroRecruitment(GameState state, ProgressionService progress
     /// </summary>
     internal Hero Join(PlayerId owner, MapPosition position, HeroDefinition definition, int experience = 0, bool hired = false, bool movesToday = false)
     {
-        var hero = Hero.Create(state.NextUnusedHeroId(), owner, position, null, definition);
+        var hero = Hero.Create(state.NextHeroId(), owner, position, null, definition);
         hero.Experience = experience;
         return Enlist(hero, definition, hired, movesToday, levelUp: true);
     }

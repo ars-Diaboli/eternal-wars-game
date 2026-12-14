@@ -10,6 +10,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Events;
 using EternalWars.Core.Data.Templates;
@@ -30,6 +31,35 @@ public class LanGameTests
     private const string Wide = "A..................B";
 
     private static readonly GameOptions Refog = new(FogMode.ShroudWithRefog);
+
+    [Theory]
+    [InlineData(14, true)]
+    [InlineData(30, false)]
+    public void JoiningAfterRefog_RoutesThroughRememberedGatesOnlyToExploredExits(int exitX, bool explored)
+    {
+        var row = new string('.', 35);
+        var state = Create(Refog, row, "A..........B.......................", row, row);
+        var gate = Add<TwoWayGate>(state, BuiltInMapObjects.TwoWayMonolith, 8, 2);
+        var exit = Add<TwoWayGate>(state, BuiltInMapObjects.TwoWayMonolith, exitX, 2);
+        Link(gate, exit);
+        var session = Start(state, revealAll: false);
+        session.EndTurn();
+        for (var i = 0; i < 8; i++)
+        {
+            session.Step(B, Direction.East);
+        }
+
+        Assert.NotNull(state.Memory.Get(Red, gate.Id));
+        Assert.False(state.Fog.IsInSight(Red, gate.VisitPosition));
+        using var host = new GameHost(session, [Red]);
+        var view = Join(host).Session!.State;
+        MapPosition? Destination(GameState world) =>
+            RouteRules.TeleportExit(RouteMap.Of(world, Red, RouteView.Owner), world.GetHero(B), gate.Id);
+
+        Assert.Equal(explored ? exit.VisitPosition : (MapPosition?)null, Destination(state));
+        Assert.Equal(Destination(state), Destination(view));
+        Assert.Equal(explored, view.FindObject(exit.Id) is not null);
+    }
 
     [Fact]
     public void AClientJoins_WithItsOwnHeroesAndResources_AndNothingUnderItsFog()

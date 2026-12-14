@@ -11,7 +11,9 @@ namespace EternalWars.Godot.UI.Editor.Template;
 internal sealed record PreviewedMap(MapTemplate Template, int Size, ulong Seed, EditorMap Map)
 {
     /// <summary>" (attempt 2)" when the generator needed more than one attempt, else nothing.</summary>
-    public static string Attempt(EditorMap map) => map.Generation.Attempt == 0 ? "" : $" (attempt {map.Generation.Attempt})";
+    public static string Attempt(EditorMap map) => Attempt(map.Generation.Attempt);
+
+    public static string Attempt(int attempt) => attempt == 0 ? "" : $" (attempt {attempt})";
 
     /// <summary>
     /// The advisory gaps the template's rules keep the map with (ADR-550) and how many changes the fairness repairs made (ADR-551), each as a
@@ -131,9 +133,9 @@ internal sealed partial class TemplateViews : TabContainer
         preview.AddChild(_preview);
 
         AddChild(_seeds);
-        _seeds.Bind(session, host, request, say, _inbox, showSeed, (map, picture) =>
+        _seeds.Bind(session, host, request, say, _inbox, showSeed, (template, size, seed) =>
         {
-            ShowPreview(map, picture);
+            Generate(template, size, seed);
             CurrentTab = PreviewTab;
         });
 
@@ -169,6 +171,11 @@ internal sealed partial class TemplateViews : TabContainer
             return;
         }
 
+        Generate(template, size, seed);
+    }
+
+    private void Generate(MapTemplate template, int size, ulong seed)
+    {
         var run = ++_generation;
         var content = _host.Content;
         _pending++;

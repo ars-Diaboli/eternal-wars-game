@@ -12,7 +12,7 @@ namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
 /// Renders one level of an <see cref="AdventureMap"/>: the ground as square meshes of <see cref="MapViewContext.GroundChunkTiles"/> tiles a side (a
-/// change of heights rebuilds only the chunks it reaches; the camera skips those out of view), shaped by the map's relief (ADR-182) as the smooth <see cref="ReliefSurface"/> shows it (ADR-209): every tile is
+/// change of heights rebuilds only the chunks it reaches; the camera skips those out of view), shaped by the map's relief (ADR-182) as the rolling <see cref="LandscapeSurface"/> shows it (ADR-209): every tile is
 /// <see cref="Subdivisions"/> × <see cref="Subdivisions"/> squares of four triangles each, on the surface where <see cref="MapSpace.ToGround"/>
 /// puts things, so neighbouring tiles always meet. The mesh is splat-shaded (ADR-183,
 /// <see cref="TerrainSplat"/>): the terrains' textures from <c>res://shared/textures/terrain/</c> run into each other where biomes meet;
@@ -247,7 +247,7 @@ public partial class AdventureMapView : Node3D
         var material = new StandardMaterial3D
         {
             AlbedoTexture = GD.Load<Texture2D>(path),
-            AlbedoColor = Tint(terrain),
+            AlbedoColor = terrain == TerrainType.Grass ? new Color(0.94f, 0.84f, 0.97f) : Tint(terrain),
             Uv1Triplanar = true,
             Uv1WorldTriplanar = true,
             Uv1Scale = Vector3.One / worldUnitsPerRepeat,
@@ -445,7 +445,7 @@ public partial class AdventureMapView : Node3D
         var kept = _heights[cx, cy];
         if (kept is null || moved is not { } tiles || kept.GetLength(0) != columns || kept.GetLength(1) != rows)
         {
-            return _heights[cx, cy] = ReliefSurface.Grid(map, _level, left, top, step / MapSpace.TileSize, columns, rows);
+            return _heights[cx, cy] = LandscapeSurface.Grid(map, _level, left, top, step / MapSpace.TileSize, columns, rows);
         }
 
         // Sample i lies at x0 - 1/2 - 1/6 + i/6 tiles: tile t's samples are 6 (t - x0) + 1 to 6 (t - x0 + 1) + 1, one more each way here.
@@ -456,7 +456,7 @@ public partial class AdventureMapView : Node3D
             return kept;
         }
 
-        var part = ReliefSurface.Grid(map, _level, left, top, step / MapSpace.TileSize, i0, j0, i1 - i0 + 1, j1 - j0 + 1);
+        var part = LandscapeSurface.Grid(map, _level, left, top, step / MapSpace.TileSize, i0, j0, i1 - i0 + 1, j1 - j0 + 1);
         for (var i = i0; i <= i1; i++)
         {
             for (var j = j0; j <= j1; j++)
@@ -555,7 +555,7 @@ public partial class AdventureMapView : Node3D
             // The surface on a grid of samples, one more on every side for the normals.
             var (columns, rows) = ((width * steps) + 3, (height * steps) + 3);
             var (firstX, firstZ) = (((left - 0.5f) * MapSpace.TileSize) - step, ((top - 0.5f) * MapSpace.TileSize) - step);
-            var heights = given ?? ReliefSurface.Grid(_map!, _level, firstX / MapSpace.TileSize, firstZ / MapSpace.TileSize, step / MapSpace.TileSize, columns, rows);
+            var heights = given ?? LandscapeSurface.Grid(_map!, _level, firstX / MapSpace.TileSize, firstZ / MapSpace.TileSize, step / MapSpace.TileSize, columns, rows);
             var ys = new float[columns * rows]; // each sample's world height worked out once, not once for every vertex that reads it
             for (var j = 0; j < rows; j++)
             {

@@ -256,7 +256,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] The art from the new prompt files that is in, with its views: the 36 spell icons, the creature portraits, the hero portraits but
       Bestiary's, the town icons walled and as villages, the town skies (ADR-245)
 - [x] Road, river and environment prompts as one ready block a strip, a model or a material (ADR-426)
-- [x] The roads and rivers as textured strips along their links, the owner's seven strips and seven joints in (ADR-428)
+- [x] Rolling terrain, meadow colours, blended ground boundaries and wet shorelines (ADR-573)
+- [x] Painted river strips and joints (ADR-428), procedural dirt, gravel and cobblestone on curved roads (ADR-572)
 - [x] Scenery drawn as its models by ground family, the nearest family standing in; the owner's 24 rocks and 8 dead trees in (ADR-429)
 - [x] Environment prompts one file a category in `environment/`; walkable ground clutter prompts, the five shared pieces and three or
       four of each terrain's own (ADR-441)
@@ -587,7 +588,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] The complexity ratchet lowered to 30 once Phase 4 was done; the 14 methods above it suppressed by name, split when next changed
       (ADR-472). The plan is closed: `InfoSheets` as structured lines goes with the localisation after 1.0 (ADR-471)
 
-## Code health, fourth review ([plan](../docs/papers/code-health-plan-2026-12-11.md); Phases 0–5 done)
+## Code health, fourth review ([plan](../docs/papers/code-health-plan-2026-12-11.md); six phases delivered, follow-ups below)
 - [x] Phase 0, instruments (ADR-521): the exit leaks that failed the smoke suite; draw calls, memory and node counts in the perf
       reports with budgets; the simulator's counts pinned; the size ratchet, banned APIs in core, the guard and the agent's hook; the
       switch profiled by handler; the baselines in the plan
@@ -595,17 +596,11 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       under fog, object ids given once, typing kept in the Events panel), S1 … S6 (a client's host-only and no-op commands, paths
       from files, hostile files read strictly with `HostileFileTests`, template ceilings); a view's failure thrown after the log
       and the settle; digest version 4; the terrain swatches; finalizers run at quit
-- [ ] Left by Phase 1: hero ids reused in the editor; S7, the release script's downloads; the smaller list in the plan (the
-      routes under the fog and the map view's captions were done in Phase 3)
 - [x] Phase 2, the frame (ADR-529 … ADR-536): on the 256² map 109–113 fps with the default settings (43 on 2026-12-11) and
       123–139 with the atmosphere off, a start of 5.4–7.1 s (10.8), a hot-seat switch of 222–279 ms at worst (1,840; the budget is
       400 ms); the objects from one unit mesh a shape, steep ground alone casting the sun's shadow, the splat shader's 2×2 tiles,
       the fog's reach, a graphics level (High, Medium, Low), the autosave a snapshot written on a task, the digest written into its
       hash, the editor's stroke redoing what it touches (1.5 → 32–42 fps), `tools/probes.ps1` and its timer
-- [ ] Left by Phase 2: a slow run in about five that holds frames at 19–24 ms (unexplained, the graphics driver suspected);
-      the editor's painting at 60 fps (fewer triangles: ADR-552 showed textures are not its cost); the start's
-      margin (the ground in pieces, the HUD's screens, icon scaling); terrain arrays compressed through the import; the water's
-      surface in pieces; the editor's large undo, road tool and check stall; the probes' timer registered
 - [x] Phase 3, the core's hot paths (ADR-537 … ADR-542): `sim generate ffa-8 --size 256` in 2.4–3.6 s (5–9 s) with every map
       byte for byte as it was (searches on flat arrays, fairness beside the relief, the first two attempts side by side); a cost
       map asks a tile's rule once, no caravan search for a fetch the rules refuse; the battle's reach on arrays (24 battles
@@ -613,9 +608,6 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       with "Generating the map…" and Cancel, the validator only in the Problems panel; a player's memory of an object carries
       its look (`ObjectLook`); routes planned over what the owner remembers, the walk meeting the real map (`RouteMap`), the
       one rule change: the AI no longer plans through the fog
-- [ ] Left by Phase 3: a LAN client's bare gates and quest sites in a route; the generator without cancellation
-      or progress; battle estimates still about 45 % of a computer turn; the save's write on the main thread; the template
-      seeds tab's kept maps
 - [x] Phase 4, the UI's allocations (ADR-543 … ADR-546): one bevel material a kind with instance uniforms and a themed control
       looked at once a frame (opening the hero screen about 100 ms → 3–8 ms, an exchange action up to 529 ms → under 10 ms),
       one `NodeAdded` handler (`TreeWatch`); artifact tiles sharing their boxes with tooltips worked out when asked, the battle
@@ -623,13 +615,17 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       fills it once, or not at all when the construction scene plays), the town and hero lists waiting while hidden; G8's source
       scans (`UiSourceScanTests`: direct subscriptions, refreshes in burst handlers, styles made where they run again, the whole
       validator, literal English by file), nine offenders fixed, the rest listed
-- [ ] Left by Phase 4: the minimap's 2.8 MB a switch (the core layer's buffer); a town layout a faction against ADR-308 (the
-      owner's); the hero and exchange screens' sections rebuilt whole an action, and closed ones restyling their tiles on a
-      drag; the Hall's tiles; 1,723 literal English texts in 174 UI files (the scan's list only shrinks); the editor's painting at
-      57 fps. The game's draw-call and primitive budgets were set again for the benchmark map generator version 27 makes
-      (573 and 1,143,000; the same code on the old map takes 453 draw calls, 457 before)
 - [x] Phase 5, structure (ADR-567). Town windows, placeholders and battles split by responsibility. Shared editor and screen
       components, core read models, stricter scans, event contracts, analyzers and locked CI restores.
+- [x] Review follow-ups (ADR-568). Hero ids in map format 50, initial garrison tracking, dig movement, save names,
+      release archive checks, ordinal AI ties, numeric bans, compact seed gallery, reusable minimap and hidden drag handling.
+- [x] Godot 4.8 .NET and SDK 4.8.0 across the three apps and shared libraries (ADR-569).
+- [x] Correct resource overflow, Legion first stock and host command accounting (ADR-570). Verify backpack refusal and chronicle loss handling.
+- [x] Preserve remembered gate links on LAN join and verify unseen exits remain hidden (ADR-570).
+- [ ] Verify quest routes and stages under fog. See the [review register](../docs/papers/code-health-plan-2026-12-11.md#remaining-work).
+- [ ] Measure rendering and editor follow-ups on the new engine. Decide whether terrain baking, water chunks and a different
+      town layout cache justify their cost. Keep the existing budgets until then.
+- [ ] Continue the UI text ratchet, editor cancellation and long-operation work. Probe scheduling remains an owner choice.
 
 ## The owner's answers and notes of 2026-12-12
 - [x] EVT-7 and CMB-14: a map event's Build skips a dwelling the 7-of-9 rule has closed, may give a second Capitol, and the
@@ -680,8 +676,10 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [ ] Left by them: the mines' piles unguarded (a mine's guard is its own stack) and a rare mine's day one unit; the 25–60 MB of video
       memory a town type opened held until .NET collects; no total video memory figure (Auto uses a fixed 1 GB); the town budget on the
       reference PC and the Deck in both memory modes
-- [ ] Left by the nature packs: the grounds in [environment-gaps.md](../docs/content/environment-gaps.md) (ice, lava, subterranean,
-      coal mine and stone circles almost bare, snow's plants; the stony clutter of grass, ice and coal mine, subterranean's one piece); palm leaves without alpha; a few hulls taller than their art
+- [x] Large scenery and mine models (ADR-571). Terrain variants, mine and deposit families, obelisk, ground scatter
+      and darker grass. Smoke maps exercise the landmark models in the game and editor.
+- [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha
+      and hulls taller than their art.
 - [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to
       about 1,200 with `sim balance` (a trial shortened duels by about nine days under both fogs); a mirrored template's treasure
       and guard gaps not repaired, Three Crowns' mine gaps rarely repairable; the shoot-weak cursor still switching at a 4/8

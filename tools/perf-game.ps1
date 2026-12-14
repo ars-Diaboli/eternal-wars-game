@@ -6,7 +6,7 @@
 # budget is missed. -Dense times a 192 x 192 map of the same template with every zone's obstacles dense instead (ADR-425); -Template and
 # -Obstacles pick another.
 #
-#   ./tools/perf-game.ps1 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
+#   ./tools/perf-game.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/perf-game.ps1 -Godot "..." -Dense
 #   ./tools/perf-game.ps1 -Godot "..." -Settings no-atmosphere.json   # the same run with these settings, to compare (the mood off, say)
 #   ./tools/perf-game.ps1 -Godot "..." -Memory KeepMore -Switches 16  # the town layouts kept (ADR-558): a second round of switches finds them built

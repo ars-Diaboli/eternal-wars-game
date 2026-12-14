@@ -7,7 +7,7 @@ public static class LanAddress
     public static (string Host, int Port) Parse(string address)
     {
         var colon = address.LastIndexOf(':');
-        return colon > 0 && int.TryParse(address[(colon + 1)..], out var port)
+        return colon > 0 && int.TryParse(address[(colon + 1)..], System.Globalization.CultureInfo.InvariantCulture, out var port)
             ? (address[..colon], port)
             : (address, TcpGameListener.DefaultPort);
     }

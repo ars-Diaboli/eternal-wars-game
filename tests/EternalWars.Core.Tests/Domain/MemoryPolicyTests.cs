@@ -78,6 +78,8 @@ public class MemoryPolicyTests
 
         Assert.Equal(TownSceneBudget.VideoMemoryBytes, MemoryPolicy.VideoBudgetBytes); // the town scene's budget (ADR-308)
         Assert.True(auto.HasVideoRoom(use, 800L * 1024 * 1024));
+        Assert.False(auto.HasVideoRoom(MemoryUses.TownLayouts, 817L * 1024 * 1024)); // preserve space for a 4.8 switch
+        Assert.True(auto.IsOverVideoBudget(MemoryUses.TownLayouts, 917L * 1024 * 1024));
         Assert.True(auto.HasVideoRoom(use, MemoryPolicy.VideoBudgetBytes - (2 * use.VideoBytesEach)));
         Assert.False(auto.HasVideoRoom(use, MemoryPolicy.VideoBudgetBytes - (2 * use.VideoBytesEach) + 1));
         Assert.False(auto.HasVideoRoom(use, 900L * 1024 * 1024));

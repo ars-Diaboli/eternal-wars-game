@@ -29,6 +29,31 @@ public class MinimapLayerTests
         public MinimapCell[] Drawn { get; set; } = Minimap.Build(state, viewer, 0);
     }
 
+    [Fact]
+    public void ViewerSwitch_ReusesStorage_AndReplacesThePreviousPlayersKnowledge()
+    {
+        var state = Create(Field());
+        Start(state, revealAll: false);
+        var layer = new MinimapLayer(state, Blue, 0);
+        var cells = layer.Cells;
+        var pixels = cells.ToArray();
+        foreach (var viewer in new PlayerId?[] { Red, null, Blue })
+        {
+            var changed = new List<int>();
+            Assert.True(layer.TryRebuild(state, viewer, 0, changed));
+            Assert.Same(cells, layer.Cells);
+            foreach (var index in changed)
+            {
+                pixels[index] = cells[index];
+            }
+
+            Assert.Equal(Minimap.Build(state, viewer, 0), pixels);
+            Assert.Equal(Minimap.Pictograms(state, viewer, 0), layer.Pictograms);
+        }
+
+        Assert.False(layer.TryRebuild(Create(Field()), Blue, 0, new List<int>()));
+    }
+
     [Theory]
     [InlineData(FogMode.PermanentReveal)]
     [InlineData(FogMode.ShroudWithRefog)]

@@ -34,7 +34,7 @@ public sealed class ScatterTool(EditorToolContext context) : TileBrushTool(conte
     {
         var density = new SpinBox
         {
-            MinValue = 1, MaxValue = 100, Value = _density, Suffix = "%",
+            MinValue = 1, MaxValue = 100, Value = _density, Format = "%d %%",
             TooltipText = "How many of the free tiles under the brush get scenery",
         };
         density.ValueChanged += v => _density = (int)v;

@@ -333,7 +333,7 @@ rival start town, the map validator's errors; and the fairness measures of its s
 far apart the starts are (the largest less the smallest, in percent of their mean; "off" for a measure the template turns off). The
 gallery shows a thumbnail per seed, in seed order as they come in, with its verdict ("ok, 1 advisory" in the warning colour for a map kept
 with advisory notes, "ok, repaired" for one the repairs mended), attempt and the three imbalances (the failures, advisory notes and
-repairs in its tooltip); a click puts the map in the preview and its seed in the top row. Over the gallery: how many passed, were
+repairs in its tooltip); a click puts the seed in the top row and regenerates the preview from the batch's template. Over the gallery: how many passed, were
 repaired and carry advisory notes, the template's measures that are not enforced, and the smallest, mean and largest of the attempts and
 of each imbalance over the maps.
 

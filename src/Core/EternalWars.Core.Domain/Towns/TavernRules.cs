@@ -142,12 +142,12 @@ public static class TavernRules
         if (Returning(state, player, offer.Id) is { } back)
         {
             // A copy, so the retired hero is left as it is.
-            hero = back.Copy(state.NextUnusedHeroId(), state);
+            hero = back.Copy(state.NextHeroId(), state);
             hero.Position = town.VisitPosition;
         }
         else
         {
-            hero = Hero.Create(state.NextUnusedHeroId(), player, town.VisitPosition, null, offer);
+            hero = Hero.Create(state.NextHeroId(), player, town.VisitPosition, null, offer);
             hero.JoinedGame = state;
         }
 

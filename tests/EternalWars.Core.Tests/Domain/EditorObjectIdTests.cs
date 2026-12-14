@@ -115,6 +115,39 @@ public class EditorObjectIdTests
         Assert.Equal(pile.Id.Value + 1, state.NextObjectId().Value);
     }
 
+    [Fact]
+    public void RemovedHero_StaysMissingAfterSaveReloadAndPlacement_ButUndoReturnsAnUnusedId()
+    {
+        var editor = TestEditor.Blank(30, 20);
+        var owner = editor.Scenario.Players[0].Id;
+        var tile = new MapPosition(2, 2);
+        Assert.Equal(EditResult.Ok, editor.Heroes.Place(owner, tile, "First", out var first));
+        Assert.Null(MapConverter.ToDocument(editor.Scenario).HighestHeroId);
+        Assert.Equal(EditResult.Ok, editor.Map.SetRules(new ScenarioRules([], [ScenarioCondition.LoseHero(first, owner)])));
+        Assert.Equal(EditResult.Ok, editor.Heroes.Remove(first));
+        Assert.True(editor.Scenario.NextHeroId().Value > first.Value);
+
+        var document = MapSerializer.Deserialize(MapSerializer.Serialize(MapConverter.ToDocument(editor.Scenario)));
+        var loaded = new MapEditorSession(MapConverter.ToGameState(document, checkEvents: false));
+        Assert.Equal(first.Value, document.HighestHeroId);
+        Assert.Equal(EditResult.Ok, loaded.Heroes.Place(owner, tile, "Next", out var next));
+        Assert.True(next.Value > first.Value);
+        Assert.Null(loaded.Scenario.FindHero(first));
+        Assert.True(loaded.Undo());
+        Assert.Equal(next, loaded.Scenario.NextHeroId());
+        Assert.True(loaded.Redo());
+        Assert.Equal("Next", loaded.Scenario.GetHero(next).Name);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(int.MaxValue)]
+    public void InvalidHeroCounter_IsRejected(int highest)
+    {
+        var document = MapConverter.ToDocument(TestEditor.Blank(30, 20).Scenario) with { HighestHeroId = highest };
+        Assert.Throws<FormatException>(() => MapConverter.ToGameState(document, checkEvents: false));
+    }
+
     private static MapObjectId Place(MapEditorSession editor, string definition, int x, int y)
     {
         Assert.Equal(EditResult.Ok, editor.Objects.Place(definition, new MapPosition(x, y), out var id));

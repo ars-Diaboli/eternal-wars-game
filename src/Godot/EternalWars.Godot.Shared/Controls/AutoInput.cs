@@ -30,6 +30,7 @@ public partial class AutoInput : Node
     private readonly List<(int Frame, InputEvent Event)> _script = [];
     private readonly List<(int Frame, string Kind, string Argument)> _lookups = [];
     private int _frame;
+    private Vector2? _lastMove;
 
     /// <summary>The most frames a <c>wait</c> holds the script before it gives up with an error.</summary>
     private const int MaxWait = 1200;
@@ -242,17 +243,7 @@ public partial class AutoInput : Node
             var window = GetViewport().GetFinalTransform();
             if (@event is InputEventMouse pointer)
             {
-                // A real mouse event carries the modifiers held at the time: a hold:Shift before a click is a Shift + click to every handler,
-                // those that read the event's flags (a hover badge) as well as those that ask Input.
-                pointer.ShiftPressed |= Input.IsKeyPressed(Key.Shift);
-                pointer.CtrlPressed |= Input.IsKeyPressed(Key.Ctrl);
-                pointer.AltPressed |= Input.IsKeyPressed(Key.Alt);
-                GetViewport().WarpMouse(pointer.Position);
-                pointer.Position = pointer.GlobalPosition = window * pointer.Position;
-                if (pointer is InputEventMouseMotion motion)
-                {
-                    motion.Relative = window.BasisXform(motion.Relative);
-                }
+                PreparePointer(pointer, window);
             }
             else if (@event is InputEventScreenTouch touch)
             {
@@ -260,6 +251,47 @@ public partial class AutoInput : Node
             }
 
             Input.ParseInputEvent(@event);
+        }
+    }
+
+    private void PreparePointer(InputEventMouse pointer, Transform2D window)
+    {
+        // A real mouse event carries the modifiers held at the time: a hold:Shift before a click is a Shift + click to every handler,
+        // those that read the event's flags (a hover badge) as well as those that ask Input.
+        pointer.ShiftPressed |= Input.IsKeyPressed(Key.Shift);
+        pointer.CtrlPressed |= Input.IsKeyPressed(Key.Ctrl);
+        pointer.AltPressed |= Input.IsKeyPressed(Key.Alt);
+        if (pointer is InputEventMouseMotion motion)
+        {
+            // Explicit moves drive hover controls which query the viewport cursor between events.
+            _lastMove = pointer.Position;
+            motion.Relative = window.BasisXform(motion.Relative);
+        }
+
+        // Preserve the explicit hover sequence through its click. Another motion at the badge
+        // can send a mouse exit to the slot that owns it before the press reaches the badge.
+        var positioned = _lastMove == pointer.Position;
+        if (positioned)
+        {
+            GetViewport().WarpMouse(pointer.Position);
+        }
+        else
+        {
+            _lastMove = null;
+        }
+
+        pointer.Position = pointer.GlobalPosition = window * pointer.Position;
+        // Movie Maker windows share one desktop cursor. Prime hover locally before pressing,
+        // so a different worker cannot move the real pointer between our press and release.
+        if (!positioned && pointer is InputEventMouseButton { Pressed: true })
+        {
+            using var hover = new InputEventMouseMotion
+            {
+                Position = pointer.Position, GlobalPosition = pointer.Position,
+                ShiftPressed = pointer.ShiftPressed, AltPressed = pointer.AltPressed, CtrlPressed = pointer.CtrlPressed,
+            };
+            Input.ParseInputEvent(hover);
+            Input.FlushBufferedEvents();
         }
     }
 

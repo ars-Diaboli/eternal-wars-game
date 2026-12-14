@@ -33,14 +33,14 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
     };
 
     private readonly HFlowContainer _gallery = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly List<BatchMap> _batchMaps = [];
+    private readonly List<SeedReport> _batchMaps = [];
     private TemplateEditorSession _session = null!;
     private TemplateEditorHost _host = null!;
     private Func<(MapTemplate Template, int Size, ulong Seed)?> _request = null!;
     private Action<string> _say = null!;
     private WorkerInbox _inbox = null!;
     private Action<ulong> _showSeed = null!;
-    private Action<PreviewedMap, ZonePicture> _preview = null!;
+    private Action<MapTemplate, int, ulong> _preview = null!;
     private Button _runBatch = null!;
     private Button _cancelBatch = null!;
     private CancellationTokenSource? _batch;
@@ -66,7 +66,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
     /// </summary>
     public void Bind(
         TemplateEditorSession session, TemplateEditorHost host, Func<(MapTemplate Template, int Size, ulong Seed)?> request, Action<string> say,
-        WorkerInbox inbox, Action<ulong> showSeed, Action<PreviewedMap, ZonePicture> preview)
+        WorkerInbox inbox, Action<ulong> showSeed, Action<MapTemplate, int, ulong> preview)
     {
         (_session, _host, _request, _say, _inbox, _showSeed, _preview) = (session, host, request, say, inbox, showSeed, preview);
         var top = new HBoxContainer();
@@ -137,15 +137,17 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         });
         _inbox.Wake();
 
-        var run = TemplateBatch.RunAsync(template, size, seed, count, _host.Content, done: map =>
+        var run = TemplateBatch.SelectAsync(template, size, seed, count, _host.Content, parallel: null, select: map =>
         {
             var picture = ZonePicture.Of(map.Map); // off the main thread, like the map
-            Later(() => Checked(map, picture));
+            var report = map.Report();
+            Later(() => Checked(report, picture));
+            return report;
         }, cancel: cancel.Token);
         run.ContinueWith(task => Later(() => BatchEnded(task)), TaskScheduler.Default);
     }
 
-    private void Checked(BatchMap map, ZonePicture picture)
+    private void Checked(SeedReport map, ZonePicture picture)
     {
         // In seed order, which counts up from the first seed and may wrap past the largest.
         var first = _batchOf!.Value.First;
@@ -157,7 +159,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         ShowBatchInfo();
     }
 
-    private void BatchEnded(Task<IReadOnlyList<BatchMap>> task)
+    private void BatchEnded(Task<IReadOnlyList<SeedReport>> task)
     {
         _batch?.Dispose();
         _batch = null;
@@ -288,7 +290,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
     };
 
     /// <summary>A seed's thumbnail and numbers; pressed, the map goes to the preview and its seed to the top row.</summary>
-    private Button Card(BatchMap map, ZonePicture thumbnail)
+    private Button Card(SeedReport map, ZonePicture thumbnail)
     {
         var card = new Button
         {
@@ -302,7 +304,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         card.AddChild(rows);
         var picture = new ZonePictureView { CustomMinimumSize = UiSizes.Square(160), Resolution = 160, MouseFilter = MouseFilterEnum.Ignore };
         rows.AddChild(picture);
-        picture.Show(thumbnail);
+        picture.ShowThumbnail(thumbnail);
         var verdict = !map.Passed ? map.Failures.Count == 1 ? "1 failure" : $"{map.Failures.Count} failures"
             : map.Advisories.Count > 0 ? $"ok, {map.Advisories.Count} advisory" : map.Repairs.Count > 0 ? "ok, repaired" : "ok";
         var fairness = _batchOf?.Template.Fairness ?? new TemplateFairness();
@@ -310,7 +312,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         card.TooltipText += $"\nScenery {density.SceneryShare:0.0}% of the fillable ground, {density.ObjectsPer100:0.00} objects and {density.GuardsPer100:0.00} guards per 100 tiles";
         var text = new Label
         {
-            Text = $"Seed {map.Seed}\n{verdict}{PreviewedMap.Attempt(map.Map)}\n" +
+            Text = $"Seed {map.Seed}\n{verdict}{PreviewedMap.Attempt(map.Attempt)}\n" +
                 string.Join("  ", Enum.GetValues<FairnessMeasure>().Select(m =>
                     $"{MeasureName(m)[0..1].ToUpperInvariant()} {(fairness.Of(m) == FairnessRule.Off ? "off" : $"{map.Imbalance(m):0}%")}")) +
                 $"\nS {density.SceneryShare:0.0}%  O {density.ObjectsPer100:0.00}  G {density.GuardsPer100:0.00}",
@@ -334,8 +336,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
             _showSeed(map.Seed);
             if (_batchOf is var (template, size, _, _))
             {
-                _preview(new PreviewedMap(template, size, map.Seed, map.Map), thumbnail);
-                _say($"Seed {map.Seed} in the preview");
+                _preview(template, size, map.Seed);
             }
         };
         return card;

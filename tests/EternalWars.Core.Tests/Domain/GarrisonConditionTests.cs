@@ -30,6 +30,19 @@ public class GarrisonConditionTests
     }
 
     [Fact]
+    public void TheInitialRoster_IncludesAHeroAlreadyInAGarrison()
+    {
+        var (state, town) = TownMap(new ScenarioRules([], [ScenarioCondition.LoseHero(A, Blue)]));
+        var hero = state.GetHero(A);
+        state.RemoveHero(hero);
+        town.GarrisonHero = hero;
+
+        Start(state);
+
+        Assert.Equal(hero.Name, state.Tracking.Heroes[A].Name);
+    }
+
+    [Fact]
     public void LoseHero_DoesNotDefeat_WhenTheHeroEntersAGarrison()
     {
         var (state, town) = TownMap(new ScenarioRules([], [ScenarioCondition.LoseHero(A, Blue)]));

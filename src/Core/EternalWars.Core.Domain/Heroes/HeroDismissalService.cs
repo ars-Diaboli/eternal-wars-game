@@ -14,7 +14,7 @@ internal sealed class HeroDismissalService(GameState state, IEventPublisher even
     /// The player's hero, on the map or in a garrison, leaves the game with everything it has; a garrison hero leaves the garrison's troops in
     /// the town. It is not kept in the taverns as a retreating hero is (ADR-081): the pools offer a roster hero again once it is off the map
     /// (<see cref="TavernRules.Taken"/>), as a new hire. It stops governing (ADR-063). Its id is never given to another hero, as no
-    /// removed hero's is (<see cref="GameState.NextUnusedHeroId"/>).
+    /// removed hero's is (<see cref="GameState.NextHeroId"/>).
     /// </summary>
     internal void Dismiss(PlayerId player, HeroId heroId)
     {

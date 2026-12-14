@@ -179,7 +179,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
     {
         var lines = TownRules.Lines(_state, town);
         IEnumerable<CreatureDefinition> Best(int tier) =>
-            lines.Where(l => l.Tier == tier).OrderByDescending(l => (long)l.FightValue * TownRules.WeeklyGrowth(_state, town, l)).ThenBy(l => l.Id);
+            lines.Where(l => l.Tier == tier).OrderByDescending(l => (long)l.FightValue * TownRules.FirstStock(_state, town, l)).ThenBy(l => l.Id);
         bool TierBuilt(int tier) => lines.Any(l => l.Tier == tier && town.DwellingLevel(l.Id) > 0);
 
         if (town.Level(BuiltInBuildings.Tavern) < 1 && town.Owner is { } owner && !_state.HeroesOf(owner).Any())

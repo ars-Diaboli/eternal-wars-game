@@ -20,6 +20,7 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
         {
             Orientation = (mapObject as Scenery)?.Orientation ?? default,
             Look = ObjectLook.Of(mapObject, counts),
+            TeleportTarget = mapObject.TeleportTarget,
         };
 
     /// <summary>How a piece of scenery lay (ADR-252); none for everything else.</summary>
@@ -27,6 +28,31 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
 
     /// <summary>What the map shows of the object besides its definition, place and flag: a monster's creature, a town's name (ADR-541).</summary>
     public ObjectLook Look { get; init; }
+
+    /// <summary>The link last seen on a gate. The exit's position still requires separate knowledge of that object.</summary>
+    public MapObjectId? TeleportTarget { get; init; }
+
+    /// <summary>Reconstructs the remembered geometry and link for a joining client without reading the live map.</summary>
+    public MapObject CreatePlaceholder()
+    {
+        if (!Orientation.IsNone)
+        {
+            return new Scenery(Id, Definition, Position, Orientation);
+        }
+
+        var placeholder = MapObject.Create(Id, Definition, Position);
+        switch (placeholder)
+        {
+            case TwoWayGate gate:
+                gate.LinkedGate = TeleportTarget;
+                break;
+            case OneWayGateEntrance entrance:
+                entrance.Exit = TeleportTarget;
+                break;
+        }
+
+        return placeholder;
+    }
 
     /// <summary>The object's shape as it lay on the map.</summary>
     public Footprint Footprint => Definition.Footprint.Oriented(Orientation);

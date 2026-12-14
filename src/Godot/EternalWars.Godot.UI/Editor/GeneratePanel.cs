@@ -37,7 +37,7 @@ public partial class GeneratePanel : VBoxContainer
     private readonly OptionButton _size = new();
     private readonly LineEdit _seed = new() { CustomMinimumSize = UiSizes.Width(UiSizes.SeedFieldWidth) };
     private readonly SpinBox _players = new() { MinValue = 1, MaxValue = 8, Step = 1 };
-    private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = 8, Step = 1, Prefix = "at most", Suffix = "heroes per player", CustomMinimumSize = UiSizes.Width(260) };
+    private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = 8, Step = 1, Format = Texts.Line("number.heroes", ("value", "%d")), CustomMinimumSize = UiSizes.Width(260) };
     private readonly OptionButton _monsters = new() { TooltipText = "The map's monster strength (as in HoMM3): weak halves every guard, strong makes it half as strong again." };
     private readonly GridContainer _towns = new() { Columns = 2 };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.GenerateTextWidth) };

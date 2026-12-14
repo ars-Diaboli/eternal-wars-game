@@ -1,0 +1,313 @@
+{
+  "formatVersion": 48,
+  "name": "Landmarks",
+  "description": "Mines, deposits, obelisk and terrain variants.",
+  "width": 26,
+  "height": 22,
+  "terrain": [
+    [
+      "ggggggnnnnnnnsssssslllllll",
+      "ggggggnnnnnnnsssssslllllll",
+      "ggggggnnnnnnnsssssslllllll",
+      "ggggggnnnnnnnsssssslllllll",
+      "ggggggnnnnnnnsssssslllllll",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "gggggggddddddddddddggggggg",
+      "wwwwwwkkkkkkkttttttccccccc",
+      "wwwwwwkkkkkkkttttttccccccc",
+      "wwwwwwkkkkkkkttttttccccccc",
+      "wwwwwwkkkkkkkttttttccccccc",
+      "wwwwwwkkkkkkkttttttccccccc"
+    ]
+  ],
+  "heights": [
+    [
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue hero",
+      "owner": 0,
+      "x": 12,
+      "y": 10,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Red hero",
+      "owner": 1,
+      "x": 25,
+      "y": 20,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "mine",
+      "id": 1,
+      "definition": "mine.gold",
+      "x": 0,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 2,
+      "definition": "mine.abandoned.gold",
+      "x": 0,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "deposit",
+      "id": 3,
+      "definition": "deposit.gold",
+      "x": 0,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 4,
+      "definition": "mine.ore",
+      "x": 4,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 5,
+      "definition": "mine.abandoned.ore",
+      "x": 4,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "deposit",
+      "id": 6,
+      "definition": "deposit.ore",
+      "x": 4,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 7,
+      "definition": "mine.lumber",
+      "x": 8,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 8,
+      "definition": "mine.abandoned.lumber",
+      "x": 8,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "deposit",
+      "id": 9,
+      "definition": "deposit.lumber",
+      "x": 8,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 10,
+      "definition": "mine.mercury",
+      "x": 15,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 11,
+      "definition": "mine.abandoned.mercury",
+      "x": 15,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "deposit",
+      "id": 12,
+      "definition": "deposit.mercury",
+      "x": 15,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 13,
+      "definition": "mine.sulfur",
+      "x": 19,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 14,
+      "definition": "mine.abandoned.sulfur",
+      "x": 19,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "deposit",
+      "id": 15,
+      "definition": "deposit.sulfur",
+      "x": 19,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 16,
+      "definition": "mine.crystal",
+      "x": 23,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 17,
+      "definition": "mine.abandoned.crystal",
+      "x": 23,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "deposit",
+      "id": 18,
+      "definition": "deposit.crystal",
+      "x": 23,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "obelisk",
+      "id": 19,
+      "definition": "obelisk",
+      "x": 12,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 20,
+      "definition": "scenery.mountain.art-mountain-large-green",
+      "x": 0,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 21,
+      "definition": "scenery.ice-ridge.art-ice-ridge-large-cold",
+      "x": 6,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 22,
+      "definition": "scenery.ruins.art-ruins-large-dry",
+      "x": 13,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 23,
+      "definition": "scenery.volcano.art-volcano-large-fire",
+      "x": 19,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 24,
+      "definition": "scenery.mire.art-mire-large-wet",
+      "x": 0,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 25,
+      "definition": "scenery.pillars.art-pillars-large-deep",
+      "x": 6,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 26,
+      "definition": "scenery.lake.art-lake-large-moor",
+      "x": 13,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 27,
+      "definition": "scenery.crater.art-crater-large-dead",
+      "x": 19,
+      "y": 17,
+      "level": 0
+    }
+  ]
+}

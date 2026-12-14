@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Battles;
+using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
@@ -70,6 +71,21 @@ public class ArtifactEffectTests
         Assert.Equal(
             line.WeeklyGrowth + (line.WeeklyGrowth * (TownRules.GrowthBonusPercent(town) + 10) / 100),
             TownRules.WeeklyGrowth(state, town, line, TownRules.ArtifactGrowthPercent(state, town)));
+    }
+
+    [Fact]
+    public void ANewDwelling_IncludesTheOwnersGrowthArtifactsInItsFirstStock()
+    {
+        var state = Create([.. Enumerable.Repeat("....................", 8), "A..................B"]);
+        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        Outfit(state, A, "head-of-legion", "torso-of-legion");
+        var session = Start(state);
+        state.GetPlayer(Blue).Resources = new(Gold: 100000, Lumber: 100, Ore: 100, Crystal: 100, Mercury: 100, Sulfur: 100);
+        var line = state.Creatures.Get(BuiltInCreatures.Footman);
+
+        session.Execute(new BuildDwellingCommand(Blue, town.Id, line.Id)).ThrowIfRejected();
+
+        Assert.Equal(TownRules.WeeklyGrowth(state, town, line, 10), town.AvailableOf(line.Id));
     }
 
     [Fact]

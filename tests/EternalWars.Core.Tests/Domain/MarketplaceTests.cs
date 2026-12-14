@@ -29,6 +29,36 @@ public class MarketplaceTests
     ];
 
     [Fact]
+    public void ResourceAddition_CapsEachBalanceWithoutWrapping()
+    {
+        var rich = new ResourceSet(Gold: int.MaxValue, Ore: int.MaxValue - 1);
+        Assert.Equal(new ResourceSet(Gold: int.MaxValue, Ore: int.MaxValue, Lumber: 3),
+            rich + new ResourceSet(Gold: 1, Ore: 2, Lumber: 3));
+    }
+
+    [Fact]
+    public void AFullTreasury_RefusesTradesAndGiftsBeforeChargingTheSender()
+    {
+        var (session, _) = Setup();
+        var blue = session.State.GetPlayer(Blue);
+        var red = session.State.GetPlayer(Red);
+        red.Team = blue.Team;
+        var full = new ResourceSet(Gold: int.MaxValue, Ore: int.MaxValue, Lumber: 200);
+        blue.Resources = red.Resources = full;
+        static MarketRate Rate(ResourceType resource) => MarketplaceRules.RateAtHalves(resource, 2);
+
+        Assert.False(session.Execute(Buy(ResourceType.Ore, 1)).IsAccepted);
+        Assert.False(session.Execute(Sell(ResourceType.Lumber, 1)).IsAccepted);
+        Assert.False(session.Execute(new ExchangeResourcesCommand(Blue, ResourceType.Lumber, ResourceType.Ore, 1)).IsAccepted);
+        Assert.False(session.Execute(new SendResourcesCommand(Blue, Red, new ResourceSet(Gold: 1))).IsAccepted);
+        Assert.Equal(full, blue.Resources);
+        Assert.Equal(full, red.Resources);
+        Assert.Equal(0, MarketplaceRules.TradeLimit(full, ResourceType.Gold, ResourceType.Ore, Rate));
+        Assert.Equal(0, MarketplaceRules.TradeLimit(full, ResourceType.Lumber, ResourceType.Gold, Rate));
+        Assert.Equal(0, MarketplaceRules.TradeLimit(full, ResourceType.Lumber, ResourceType.Ore, Rate));
+    }
+
+    [Fact]
     public void TradeLimit_IsTheLastAffordableAmountInEachDirection()
     {
         var have = new ResourceSet(Gold: 4999, Ore: 301);

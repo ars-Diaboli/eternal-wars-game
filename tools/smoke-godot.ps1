@@ -2,7 +2,7 @@
 # Smoke test of the Godot apps: runs each app with scripted input (AutoInput) under Godot's Movie Maker,
 # saves the frames as pictures for a visual check and fails if Godot or C# reports an error.
 #
-#   ./tools/smoke-godot.ps1 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
+#   ./tools/smoke-godot.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #
 # Needs a GPU/display (Movie Maker renders for real). Builds the solution first. Frames go to .shots/<scenario>/:
 # frame.avi and its frames as frame00000000.jpg, …; with -Png lossless frame00000000.png, … instead.
@@ -255,6 +255,10 @@ $scenarios = @(
     # The nature catalog (ADR-554): woods, groves, dead stands, bushes, flower beds and obstacles on grass, forest floor, swamp, snow, sand,
     # highlands, wasteland and dirt, each piece's trees of its ground and stand, turned and sized at random, and the ground clutter's plants; the
     # whole map in the editor, then closer over the forest floor and the swamp; in the game from Blue's hero at a middle zoom.
+    @{ Name = 'editor-landmarks'; App = 'EternalWars.MapEditor'; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')
+       Input = '5:wheel:down,5,700,400;18:wheel:up,7,700,400' },
+    @{ Name = 'game-landmarks'; App = 'EternalWars.Game'; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')
+       Input = '3:key:Enter;16:wheel:up,4,800,400' },
     @{ Name = 'editor-nature'; App = 'EternalWars.MapEditor'; Frames = 24; Map = $natureMap; Input = '4:wheel:down,4,680,370;14:wheel:up,7,600,330' },
     @{ Name = 'game-nature'; App = 'EternalWars.Game'; Frames = 24; Map = $natureMap; Input = '3:key:Enter;12:wheel:up,4,800,380' },
     # The same map's last band: giant skeletons on beach, tundra and cursed lands, a creature's bones, and the hamlet's buildings on grass.
@@ -1053,7 +1057,14 @@ $results = foreach ($group in $selected | Group-Object { "$($_.Resolution)" }) {
         }
     }
 
-    try { $group.Group | ForEach-Object -ThrottleLimit ([Math]::Max(1, $Jobs)) -Parallel $run }
+    try {
+        # Explicit hover steps warp the shared desktop cursor. They can interrupt another window
+        # between a button press and release (e.g. the editor Tools toggle). Give each its own turn.
+        $group.Group | Where-Object { $_.Input -notmatch ':move:' } |
+            ForEach-Object -ThrottleLimit ([Math]::Max(1, $Jobs)) -Parallel $run
+        $group.Group | Where-Object { $_.Input -match ':move:' } |
+            ForEach-Object -ThrottleLimit 1 -Parallel $run
+    }
     finally { $overrides | Remove-Item -ErrorAction SilentlyContinue }
 }
 

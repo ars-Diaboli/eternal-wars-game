@@ -1,0 +1,2 @@
+M:System.Math.Pow(System.Double,System.Double);Use deterministic arithmetic in the map generator (ADR-568).
+M:System.MathF.Pow(System.Single,System.Single);Use deterministic arithmetic in the map generator (ADR-568).

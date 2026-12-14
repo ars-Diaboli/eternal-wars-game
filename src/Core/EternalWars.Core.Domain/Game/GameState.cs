@@ -25,7 +25,6 @@ public sealed class GameState
     private readonly List<Player> _players;
     private readonly List<Hero> _heroes = [];
     private readonly List<Hero> _retiredHeroes = [];
-    private int _highestHeroId;
     private readonly List<MapObject> _objects = [];
     private readonly List<Towns.Caravan> _caravans = [];
     private int _highestCaravanId;
@@ -472,10 +471,13 @@ public sealed class GameState
     /// <summary>The object occupying <paramref name="position"/> (blocked or visit cell), if any.</summary>
     public (MapObject Object, FootprintCell Cell)? ObjectCellAt(MapPosition position) => _index.CellAt(position);
 
-    /// <summary>An id never used before in this game, also not by a hero that has since left it (hired heroes).</summary>
-    internal HeroId NextUnusedHeroId() => new(Math.Max(_highestHeroId, _heroes.Count == 0 ? 0 : _heroes.Max(h => h.Id.Value)) + 1);
+    /// <summary>Highest assigned hero id, including removed heroes (ADR-568).</summary>
+    public int HighestHeroId { get; internal set; }
 
-    public HeroId NextHeroId() => new(_heroes.Count == 0 ? 1 : _heroes.Max(h => h.Id.Value) + 1);
+    /// <summary>Reserve room for recruitment even on maps with authored ids.</summary>
+    public const int MaxHeroId = 1_000_000_000;
+
+    public HeroId NextHeroId() => new(HighestHeroId + 1);
 
     /// <summary>
     /// The highest id an object of this scenario has had (ADR-522), on the map or removed since: <see cref="NextObjectId"/> gives the one above it,
@@ -517,7 +519,7 @@ public sealed class GameState
         _heroes.Insert(index ?? _heroes.Count, hero);
         hero.MoveCounter = HeroMoves;
         hero.JoinedGame = this;
-        _highestHeroId = Math.Max(_highestHeroId, hero.Id.Value);
+        HighestHeroId = Math.Max(HighestHeroId, hero.Id.Value);
     }
 
     /// <summary>

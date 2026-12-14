@@ -68,6 +68,7 @@ internal static class TerrainSplat
         material.SetShaderParameter("albedo_layers", layers.Textures);
         material.SetShaderParameter("layer_of", layers.LayerOf);
         material.SetShaderParameter("tint_of", layers.TintOf);
+        material.SetShaderParameter("grass_id", (int)TerrainType.Grass);
         material.SetShaderParameter("detail_layers", layers.Details);
         material.SetShaderParameter("detail_of", layers.DetailOf);
         material.SetShaderParameter("glow_layers", layers.Glows);

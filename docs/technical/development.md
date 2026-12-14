@@ -18,7 +18,7 @@ Rebuild after edits. Finish builds before launching Godot and wait for it to exi
 | Art or packaging | Check [external inputs](#outside-the-repository) before the [model pipeline](#nature-models). For a [release](#release-build), the `release-build` skill packages a committed ref. |
 
 For a quick check of all three apps, set `$env:GODOT` to the .NET console executable in the current PowerShell session.
-On Windows, check `$HOME/Desktop/Godot_v4.7.2-stable_mono_win64/` if it is unset. Follow [Running the apps](#running-the-apps)
+On Windows, check `$HOME/Desktop/Godot_v4.8-stable_mono_win64/` if it is unset. Follow [Running the apps](#running-the-apps)
 for the initial import. Use a fresh output directory to keep earlier captures.
 
 ```powershell
@@ -34,7 +34,7 @@ affected apps one at a time because they share the same source assets and import
 - .NET SDK 10 (pinned in `global.json`, `rollForward: latestFeature`).
 - NuGet packages and the vulnerability audit come from nuget.org alone (`nuget.config`, `RestoreSources` in
   `Directory.Build.props`), whatever feeds the machine's own NuGet settings add.
-- Godot 4.7.2 **.NET edition** (https://godotengine.org/download/windows/), needed only to run the apps.
+- Godot 4.8 **.NET edition** (https://godotengine.org/download/windows/), needed only to run the apps.
 - gltfpack (meshoptimizer's, `npm install -g gltfpack`), needed only to simplify new models (`tools/simplify-models.py`).
 - Python 3.10+ with Pillow (`pip install Pillow`), for the model tools (`tools/*-models.py`, `tools/model-textures.py`,
   `tools/scenery-rows.py`). What these need that the repository does not hold is listed under
@@ -62,7 +62,9 @@ foreach ($app in 'Game', 'MapEditor', 'Harness2D') {
 git status --porcelain
 ```
 
-Inspect import logs for errors even on exit 0. Import assigns new resources their `.uid` files. A smoke run does not.
+Keep the 4.8 importer defaults in tracked sidecars. Removing them forces a bulk reimport. If a bulk import
+logs `get_multiple_md5` failures, compare changed UIDs, compression and mipmaps against the original settings.
+Restore unexpected changes and rerun each import until clean. Inspect import logs for errors even on exit 0. Import assigns new resources their `.uid` files. A smoke run does not.
 Compare status before and after. Godot can rewrite hundreds of tracked `.import` files for line endings, change
 `models/objects/textures/object_antique.png.import` to uncompressed with a new UID, and create sidecars for
 another session's untracked pictures. Preserve pre-existing changes and intended metadata. Revert only verified import noise.
@@ -145,7 +147,8 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` t
   is its own Godot process with its own settings file and save folder (`--settings=`, `--saves=`) in its `.shots` folder, next to
   its `godot.log`. Under Movie Maker the apps' windows take no focus (`window/size/no_focus.movie` in each `project.godot`): a
   window taking the focus closes the other windows' drop-down lists and loses their clicks.
-  The windows share the one mouse pointer, so hover highlights can differ between runs; `-Jobs 1` when a frame must be exact.
+  Explicit `move` scenarios run individually after the parallel group at each resolution. They reposition the shared
+  desktop pointer, which can interrupt another window's click. Use `-Jobs 1` when a frame must be exact.
 - A scenario runs at 10 frames a second; `Fps = <n>` in its entry changes that (the turn timer runs at 2, so its minute is 120 frames).
 - `Settings = '<json>'` starts a game scenario from that settings file (a UI scale, the mirror). `Resolution = '<w>x<h>'` records it at
   that window size: Movie Maker ignores `--resolution`, so such scenarios run in groups of one size with an `override.cfg` beside the app's
@@ -194,6 +197,23 @@ the level not shown and the dearest of them (`built later`), and two switches of
 light texture set (its preference written into the run's folder, ADR-552).
 
 ## Nature models
+
+For original procedural packs use Python 3.11+ with NumPy. Generate in staging first.
+
+```powershell
+python tools/landscapes.py .shots/landscapes
+python tools/mine-models.py .shots/mines/objects
+python tools/ground-scatter.py .shots/scatter
+```
+
+Copy the landscape GLBs and textures into `models/scenery/` and its `terrain.csv` to
+`src/Core/data/scenery-variants.csv`. The mine pack goes in `models/objects/`. The scatter GLBs go
+in `models/clutter/` and its six rows belong in `scenery-models.csv` once. Preserve existing sidecars.
+Use compressed mipmapped textures with normal-map import for normals. The 256 px sets need no smaller
+copy. Run the per-app imports, the scenery tests and both `*-landmarks` smoke scenarios. Check entrance
+clearance, wall gaps, rotations and the light graphics setting. The editor offers named models directly.
+The generator chooses the base rows only, preserving their weights. See ADR-571.
+
 `python tools/nature-models.py <folder> [--check]` (Python 3.10+) takes the supplied Godot packs, unzipped each into a folder of its own
 under `<folder>`, into `models/nature/` (trees, dead trees, shrubs, obstacles, remains, buildings, farmyard props) and `models/clutter/` (walkable
 clutter), under this project's names (`tree_<species>`, `deadtree_<name>`, `shrub_<species>`, `obstacle_<name>`, `building_<name>`,
@@ -321,7 +341,8 @@ and zips it: `build/release/EternalWars-windows-x64-<sha>/` and `.zip`, the logs
 deletes the earlier releases there, so only the latest is left (`-KeepOld` keeps them; a failed build deletes nothing). Ship
 `EternalWars.exe`, `EternalWars.pck` and the `data_EternalWars.Game_windows_x86_64` folder together. The Godot .NET export templates
 of the editor's exact version must be installed (`%APPDATA%\Godot\export_templates\<version>.stable.mono\`); `-InstallTemplates`
-downloads them (about 1.2 GB). In Claude Code the `release-build` skill runs it.
+downloads them (about 1.2 GB) and verifies the archive against the reviewed SHA-512 before extraction.
+The `release-build` skill uses this script. Release builds require the same locked restore and dependency audit as CI.
 
 CI (`.github/workflows/ci.yml`) runs build + test + `sim selftest`, two wide speed limits (a computer turn on `ffa-8` at 144 under
 250 ms, the 256 × 256 map generated within 60 s; ADR-521), and a parallel `generated-maps` job; no Godot.
@@ -386,7 +407,7 @@ What a machine needs beyond a clone, and what only the owner holds:
   set <n>`). The repository holds what was made of them (the models and pictures in `models/nature/` and `models/clutter/`) and each
   pack's notes in `tools/model-packs/<pack>/`, enough to work out footprints again; `nature-models.py --check` and a re-intake need the
   unzipped packs. The other art (icons, portraits, terrain, scenery) came the same way, as zips in that folder.
-- **Tools to install**: Godot 4.7.2 .NET, gltfpack, Python 3.10+ with Pillow ([Toolchain](#toolchain)). The scripts take the Godot
+- **Tools to install**: Godot 4.8 .NET, gltfpack, Python 3.10+ with Pillow ([Toolchain](#toolchain)). The scripts take the Godot
   console executable as `-Godot` (or the `GODOT` variable) and `--godot`.
 - **Local output** git ignores: `.shots/` (smoke frames), `.perf/` (the timing probes' maps; delete the generated one when the generator
   changes), `.compare/` (model comparisons), `.claude/worktrees/` (agents' worktrees, about 0.7 GB each; removing them is the owner's call).

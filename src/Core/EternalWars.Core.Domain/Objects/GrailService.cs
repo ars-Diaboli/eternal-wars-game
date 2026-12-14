@@ -123,7 +123,9 @@ public sealed class GrailService(ObjectInteractionContext context, ArtifactServi
         var hero = state.GetHero(heroId);
         CommandGuard.Refuse(CheckDig(state, hero));
 
+        var spent = hero.MovementPoints;
         hero.MovementPoints = 0;
+        context.Events.Publish(new HeroMovementGained(hero.Id, -spent, 0));
         var position = hero.Position;
         Common.ArtifactId? found = null;
         if (SiteOf(state, hero.Owner) is { IsFound: false } site && site.Position == position && state.Artifacts.Grail is { } grail)

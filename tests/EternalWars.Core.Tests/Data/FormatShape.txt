@@ -1,4 +1,4 @@
-# Map files (*.ewmap.json), format v49
+# Map files (*.ewmap.json), format v50
 object AllCondition
   conditions: IReadOnlyList<EventCondition>
 object AllyCondition
@@ -339,6 +339,7 @@ object MapDocument
   height: Int32 (required)
   heights: IReadOnlyList<IReadOnlyList<String>>
   heroes: IReadOnlyList<HeroPlacementDocument>
+  highestHeroId: Int32?
   highestObjectId: Int32?
   maxTeams: Int32?
   minTeams: Int32?
@@ -1464,6 +1465,7 @@ object MapDocument
   height: Int32 (required)
   heights: IReadOnlyList<IReadOnlyList<String>>
   heroes: IReadOnlyList<HeroPlacementDocument>
+  highestHeroId: Int32?
   highestObjectId: Int32?
   maxTeams: Int32?
   minTeams: Int32?

@@ -5,7 +5,9 @@ using System.Net.Sockets;
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Events;
 using EternalWars.Core.Network;
 using EternalWars.Core.Tests.Domain;
 using static EternalWars.Core.Tests.TestWorld;
@@ -74,8 +76,10 @@ public class LanClientCommandTests
         }
     }
 
-    [Fact]
-    public void AClient_GrowsTheHostsLog_ByABoundedNumberOfCommands_EachWindow()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AClient_GrowsTheHostsLog_ByABoundedNumberOfCommands_EachWindow(bool firstViewFails)
     {
         var (session, host) = HostGame(Create("A...B"), remote: [Red]);
         var time = new ManualTime();
@@ -89,6 +93,13 @@ public class LanClientCommandTests
         for (var i = 0; i < NetLimits.Commands + 5; i++)
         {
             link.Send(new SendCommand(i, new SetAutoCombatCommand(Red, i % 2 == 0 ? AutoCombatMode.Ask : AutoCombatMode.Off)));
+        }
+
+        if (firstViewFails)
+        {
+            using var broken = session.Events.Subscribe<AutoCombatChanged>(_ => throw new InvalidOperationException("host view"));
+            Assert.Equal("host view", Assert.Throws<InvalidOperationException>(host.Poll).Message);
+            Assert.Equal(logged + 1, session.CommandLog.Count);
         }
 
         for (var i = 0; i < 20; i++)

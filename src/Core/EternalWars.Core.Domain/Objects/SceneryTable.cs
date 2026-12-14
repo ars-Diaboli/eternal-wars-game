@@ -64,7 +64,7 @@ public static class SceneryTable
         };
     }
 
-    private static TerrainType ParseTerrain(CsvTable.Row row, string text) =>
+    internal static TerrainType ParseTerrain(CsvTable.Row row, string text) =>
         Enum.TryParse<TerrainType>(text.Replace("-", "", StringComparison.Ordinal), ignoreCase: true, out var terrain)
             ? terrain
             : throw row.Error(Terrains, $"'{text}' is not a terrain");

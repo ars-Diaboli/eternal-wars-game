@@ -57,12 +57,12 @@ namespace EternalWars.Core.Data.Maps;
 /// <c>biography</c> and <c>portrait</c> (ADR-257). 45 = + the tournament switch (<c>rules.tournament</c>; omitted = off; ADR-366). 46 = + terrain codes t (tundra), o (stone circles),
 /// m (coal mine) (ADR-473). 47 = + a map event message's <c>hint</c> (ADR-474; false in older maps). 48 = shallow water's bed under the water's surface: an older map's corners
 /// round shallow water move below the sea level (ADR-478; an upgrade step). 49 = + the highest object id the map has given (<c>highestObjectId</c>,
-/// when a removed object had it; omitted = the highest id on the map; ADR-522). Older versions still
+/// when a removed object had it; omitted = the highest id on the map; ADR-522). 50 = the same for heroes (<c>highestHeroId</c>, ADR-568). Older versions still
 /// load: <see cref="MapSerializer"/> upgrades their JSON first (<see cref="MapMigrations"/>, ADR-174), so this record is the current format only.
 /// </remarks>
 public sealed record MapDocument
 {
-    public const int CurrentFormatVersion = 49;
+    public const int CurrentFormatVersion = 50;
 
     /// <summary>The format the document is in; a file read through <see cref="MapSerializer"/> has been upgraded to the current one.</summary>
     public int FormatVersion { get; init; } = CurrentFormatVersion;
@@ -126,6 +126,9 @@ public sealed record MapDocument
     /// was removed), so a new object never takes a removed one's id after a reload; omitted = the highest id in <see cref="Objects"/>.
     /// </summary>
     public int? HighestObjectId { get; init; }
+
+    /// <summary>The highest id assigned to a hero when the hero holding that id has been removed.</summary>
+    public int? HighestHeroId { get; init; }
 }
 
 /// <summary>A cell of the map (v37): column, row and level.</summary>

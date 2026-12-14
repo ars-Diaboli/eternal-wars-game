@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Players;
@@ -29,8 +30,8 @@ public partial class NewMapWizard : Control
     private readonly Button _back = new() { Text = "Back", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
     private readonly Button _next = new() { Text = "Next", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
     private readonly Button _finish = new() { CustomMinimumSize = UiSizes.Width(150) };
-    private readonly SpinBox _width = new() { MinValue = MapSizes.MinDimension, MaxValue = MapSizes.MaxDimension, Prefix = "width", CustomMinimumSize = UiSizes.Width(UiSizes.MapSideFieldWidth) };
-    private readonly SpinBox _height = new() { MinValue = MapSizes.MinDimension, MaxValue = MapSizes.MaxDimension, Prefix = "height", CustomMinimumSize = UiSizes.Width(UiSizes.MapSideFieldWidth) };
+    private readonly SpinBox _width = new() { MinValue = MapSizes.MinDimension, MaxValue = MapSizes.MaxDimension, Format = Texts.Line("number.width", ("value", "%d")), CustomMinimumSize = UiSizes.Width(UiSizes.MapSideFieldWidth) };
+    private readonly SpinBox _height = new() { MinValue = MapSizes.MinDimension, MaxValue = MapSizes.MaxDimension, Format = Texts.Line("number.height", ("value", "%d")), CustomMinimumSize = UiSizes.Width(UiSizes.MapSideFieldWidth) };
     private readonly HBoxContainer _otherSize = new();
     private readonly SpinBox _players = new() { MinValue = 1, MaxValue = GameState.MaxPlayers, Step = 1 };
     private readonly VBoxContainer _kinds = new();

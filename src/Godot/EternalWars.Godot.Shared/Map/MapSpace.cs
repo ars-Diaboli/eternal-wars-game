@@ -35,24 +35,27 @@ public static class MapSpace
 
     /// <summary>The ground at the tile's centre.</summary>
     public static Vector3 ToGround(AdventureMap map, MapPosition position) =>
-        ToWorld(position) + (Vector3.Up * Math.Max(ReliefSurface.HeightAt(map, position.Level, position.X, position.Y), StandHeight) * TileSize);
+        ToWorld(position) + (Vector3.Up * Math.Max(LandscapeSurface.HeightAt(map, position.Level, position.X, position.Y), StandHeight) * TileSize);
 
     /// <summary>The water's surface on <paramref name="level"/>, in world height (the sea level, ADR-478).</summary>
     public static float WaterY(int level) => (-level * LevelSpacing) + ((float)ReliefLimits.SeaLevel / ReliefLimits.StepsPerCell * TileSize);
 
     /// <summary>The ground's world height on <paramref name="level"/> below the world point (<paramref name="x"/>, <paramref name="z"/>).</summary>
     public static float GroundY(AdventureMap map, int level, float x, float z) =>
-        (-level * LevelSpacing) + (Math.Max(ReliefSurface.HeightAt(map, level, x / TileSize, z / TileSize), StandHeight) * TileSize);
+        (-level * LevelSpacing) + (Math.Max(LandscapeSurface.HeightAt(map, level, x / TileSize, z / TileSize), StandHeight) * TileSize);
 
     /// <summary>The ground's slope at a tile's centre, as its up direction: from the heights half a tile either way.</summary>
-    public static Vector3 GroundNormal(AdventureMap map, MapPosition position)
+    public static Vector3 GroundNormal(AdventureMap map, MapPosition position) =>
+        GroundNormal(map, position.Level, position.X * TileSize, position.Y * TileSize);
+
+    /// <summary>Also sampled between tiles by the moving selection ring.</summary>
+    internal static Vector3 GroundNormal(AdventureMap map, int level, float x, float z)
     {
-        var (x, z) = (position.X * TileSize, position.Y * TileSize);
         var half = TileSize / 2;
         return new Vector3(
-            GroundY(map, position.Level, x - half, z) - GroundY(map, position.Level, x + half, z),
+            GroundY(map, level, x - half, z) - GroundY(map, level, x + half, z),
             TileSize,
-            GroundY(map, position.Level, x, z - half) - GroundY(map, position.Level, x, z + half)).Normalized();
+            GroundY(map, level, x, z - half) - GroundY(map, level, x, z + half)).Normalized();
     }
 
     /// <summary>Turns a flat thing (a plate, a marker) to lie on the ground's slope at a tile's centre.</summary>
@@ -73,8 +76,8 @@ public static class MapSpace
 
         // Things stand no lower than the water's surface, and rock rises up to its lift above its corners (ADR-478).
         var floor = -level * LevelSpacing;
-        var range = (floor + (Math.Max(low / (float)ReliefLimits.StepsPerCell, StandHeight) * TileSize),
-            floor + (((high / (float)ReliefLimits.StepsPerCell) + ReliefSurface.MostLift) * TileSize));
+        var range = (floor + (Math.Max((low / (float)ReliefLimits.StepsPerCell) - LandscapeSurface.Amplitude, StandHeight) * TileSize),
+            floor + (((high / (float)ReliefLimits.StepsPerCell) + ReliefSurface.MostLift + LandscapeSurface.Amplitude) * TileSize));
         KeptRanges.GetOrCreateValue(map).Levels[level] = (map.Width, map.Height, range);
         return range;
     }

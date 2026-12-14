@@ -129,7 +129,9 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
 
         var player = state.GetPlayer(playerId);
         var gold = rate.GoldTotal(direction, amount);
-        if (gold > int.MaxValue)
+        if (gold > int.MaxValue || (direction == TradeDirection.Buy
+            ? amount > player.Resources.RoomFor(resource)
+            : gold > player.Resources.RoomFor(ResourceType.Gold)))
         {
             throw new CommandRefusedException("That trade is too large.");
         }
@@ -170,6 +172,11 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
         var (giveRate, getRate) = mapMarketplace is { } id ? (MapRateFor(playerId, id, give), MarketplaceRules.MapRate(get)) : (TownRateFor(playerId, give), TownRateFor(playerId, get));
         var cost = MarketplaceRules.ExchangeCost(giveRate, getRate, amount);
         var player = state.GetPlayer(playerId);
+        if (amount > player.Resources.RoomFor(get))
+        {
+            throw new CommandRefusedException("That trade is too large.");
+        }
+
         if (cost > player.Resources[give])
         {
             throw new CommandRefusedException($"Not enough {give}.");
@@ -207,6 +214,12 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
         if (!MarketplaceRules.CanTrade(state, from))
         {
             throw new CommandRefusedException("Sending resources needs a town with a marketplace.");
+        }
+
+        var recipient = state.GetPlayer(to);
+        if (Enum.GetValues<ResourceType>().Any(t => amount[t] > recipient.Resources.RoomFor(t)))
+        {
+            throw new CommandRefusedException("That gift is too large.");
         }
 
         Spend(from, amount);

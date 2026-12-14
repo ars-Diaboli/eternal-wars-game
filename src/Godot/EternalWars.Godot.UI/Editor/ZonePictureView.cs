@@ -29,6 +29,13 @@ public partial class ZonePictureView : Control
 
     public int Level => _level;
 
+    /// <summary>Keep just the rendered surface in the gallery, releasing the scenario after upload.</summary>
+    public void ShowThumbnail(ZonePicture picture)
+    {
+        Show(picture);
+        _picture = null;
+    }
+
     /// <summary>Shows <paramref name="picture"/>'s level <paramref name="level"/> (nothing for null).</summary>
     public void Show(ZonePicture? picture, int level = 0)
     {
@@ -96,14 +103,14 @@ public partial class ZonePictureView : Control
 
     public override void _Draw()
     {
-        if (_picture is null || _texture is null)
+        if (_texture is null)
         {
             return;
         }
 
         var rect = MapRect();
         DrawTextureRect(_texture, rect, tile: false);
-        if (!ShowLabels)
+        if (!ShowLabels || _picture is null)
         {
             return;
         }

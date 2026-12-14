@@ -51,9 +51,23 @@ public sealed class MinimapLayer
         BuildWhole(null);
     }
 
-    public PlayerId? Viewer { get; }
+    public PlayerId? Viewer { get; private set; }
 
-    public int Level { get; }
+    public int Level { get; private set; }
+
+    /// <summary>Reuse this map's buffers on a viewer or level switch. Report every pixel the caller must rewrite.</summary>
+    public bool TryRebuild(GameState state, PlayerId? viewer, int level, ICollection<int> changed)
+    {
+        if (state != _state || _width != state.Map.Width || _ground.Length != _width * state.Map.Height)
+        {
+            return false;
+        }
+
+        Viewer = viewer;
+        Level = level;
+        BuildWhole(changed);
+        return true;
+    }
 
     /// <summary>Row-major (<c>y * width + x</c>), as <see cref="Minimap.Build"/> gives them.</summary>
     public IReadOnlyList<MinimapCell> Cells => _cells;

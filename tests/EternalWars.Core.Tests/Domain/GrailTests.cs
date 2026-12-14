@@ -159,10 +159,14 @@ public class GrailTests
         var obelisk = Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 10, 0);
         var session = Start(state);
         var hero = state.GetHero(A);
+        var spent = hero.MovementPoints;
+        var movement = new List<HeroMovementGained>();
+        session.Events.Subscribe<HeroMovementGained>(movement.Add);
         var dug = new List<HoleDug>();
         session.Events.Subscribe<HoleDug>(dug.Add);
 
         session.Execute(new DigCommand(Blue, A)).ThrowIfRejected();
+        Assert.Equal(new HeroMovementGained(A, -spent, 0), Assert.Single(movement));
         Assert.Equal(0, hero.MovementPoints);
         Assert.Equal(new HoleDug(A, new MapPosition(3, 2), null), Assert.Single(dug));
         Assert.True(state.Grail.HasHole(new MapPosition(3, 2)));

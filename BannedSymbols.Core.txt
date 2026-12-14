@@ -4,3 +4,21 @@ M:System.IO.File.WriteAllText(System.String,System.String,System.Text.Encoding);
 M:System.IO.File.WriteAllBytes(System.String,System.Byte[]);Use AtomicFile: a file is written whole or not at all (ADR-431).
 M:System.IO.File.WriteAllLines(System.String,System.Collections.Generic.IEnumerable{System.String});Use AtomicFile.WriteAllText: a file is written whole or not at all (ADR-431).
 M:System.IO.File.AppendAllText(System.String,System.String);Use AtomicFile.WriteAllText: a file is written whole or not at all (ADR-431).
+M:System.Int32.Parse(System.String);Parse numbers with an explicit culture (ADR-568).
+M:System.Int32.TryParse(System.String,System.Int32@);Parse numbers with an explicit culture (ADR-568).
+M:System.UInt32.Parse(System.String);Parse numbers with an explicit culture (ADR-568).
+M:System.UInt32.TryParse(System.String,System.UInt32@);Parse numbers with an explicit culture (ADR-568).
+M:System.Int64.Parse(System.String);Parse numbers with an explicit culture (ADR-568).
+M:System.Int64.TryParse(System.String,System.Int64@);Parse numbers with an explicit culture (ADR-568).
+M:System.UInt64.Parse(System.String);Parse numbers with an explicit culture (ADR-568).
+M:System.UInt64.TryParse(System.String,System.UInt64@);Parse numbers with an explicit culture (ADR-568).
+M:System.Double.Parse(System.String);Parse numbers with an explicit culture (ADR-568).
+M:System.Double.TryParse(System.String,System.Double@);Parse numbers with an explicit culture (ADR-568).
+M:System.Single.Parse(System.String);Parse numbers with an explicit culture (ADR-568).
+M:System.Single.TryParse(System.String,System.Single@);Parse numbers with an explicit culture (ADR-568).
+M:System.Decimal.Parse(System.String);Parse numbers with an explicit culture (ADR-568).
+M:System.Decimal.TryParse(System.String,System.Decimal@);Parse numbers with an explicit culture (ADR-568).
+M:System.Int16.Parse(System.String);Parse numbers with an explicit culture (ADR-568).
+M:System.Int16.TryParse(System.String,System.Int16@);Parse numbers with an explicit culture (ADR-568).
+M:System.Byte.Parse(System.String);Parse numbers with an explicit culture (ADR-568).
+M:System.Byte.TryParse(System.String,System.Byte@);Parse numbers with an explicit culture (ADR-568).

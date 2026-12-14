@@ -3,7 +3,7 @@
 # settings and again with the atmosphere off, the editor's timing (perf-editor.ps1) and, with -Smoke, the whole smoke suite (smoke-godot.ps1),
 # one after another (never two Godot jobs at once) and always silent. A probe that fails does not stop the others.
 #
-#   ./tools/probes.ps1 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
+#   ./tools/probes.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/probes.ps1 -Godot "..." -Smoke                      # the smoke suite too (its frames stay in .shots/, only its output is kept)
 #   ./tools/probes.ps1 -DryRun                                  # what would run, without running it (-WhatIf does the same)
 #   ./tools/probes.ps1 -ParseOnly .perf/game-run1/report.txt    # the index's numbers read from one report

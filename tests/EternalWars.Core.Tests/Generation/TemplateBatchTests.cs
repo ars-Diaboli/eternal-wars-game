@@ -28,6 +28,19 @@ public sealed class TemplateBatchTests
     }
 
     [Fact]
+    public async Task GalleryReports_KeepStatisticsInSeedOrder_WithoutRetainingMaps()
+    {
+        var reports = await TemplateBatch.SelectAsync(Template, 72, 7, 2, null, 2, map => map.Report(), TestContext.Current.CancellationToken);
+        Assert.Equal([7UL, 8UL], reports.Select(r => r.Seed));
+        Assert.All(reports, report => Assert.IsType<SeedReport>(report));
+        var single = TemplateBatch.Check(Template, 72, 7);
+        Assert.Equal(single.Density, reports[0].Density);
+        Assert.Equal(single.Starts, reports[0].Starts);
+        Assert.Equal(single.Failures, reports[0].Failures);
+        Assert.Equal(2, TemplateBatch.Summarize(reports).Maps);
+    }
+
+    [Fact]
     public void Check_GeneratesEverySlotAsAPlayer_AndPassesAFairTemplate()
     {
         var map = TemplateBatch.Check(Template, 72, 7);

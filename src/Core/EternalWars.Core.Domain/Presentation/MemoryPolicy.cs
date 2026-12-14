@@ -32,10 +32,10 @@ public static class MemoryUses
     /// <summary>
     /// The town scene's layouts, one a town type (ADR-308, ADR-558): kept built out of the tree, so a switch to a person, or a town of another
     /// faction opened, finds its layout built. At most eight, a faction for each of eight players. Measured on the benchmark map and the layouts
-    /// map's fully built towns, a layout holds 32–75 MB of video memory and 5–10 MB of the main memory as Godot counts it (the video memory comes
-    /// out of the main memory on shared-memory graphics): set at 96 MB of video memory and 128 MB of main memory.
+    /// map's fully built towns, switching layouts on Godot 4.8 can cost 119 MiB transiently before the previous frame is released.
+    /// Reserve 128 MiB of video memory for the switch. On shared graphics this comes from main memory too.
     /// </summary>
-    public static MemoryUse TownLayouts { get; } = new("town layouts", BytesEach: 128 * Megabyte, Most: 8, VideoBytesEach: 96 * Megabyte);
+    public static MemoryUse TownLayouts { get; } = new("town layouts", BytesEach: 128 * Megabyte, Most: 8, VideoBytesEach: 128 * Megabyte);
 }
 
 /// <summary>

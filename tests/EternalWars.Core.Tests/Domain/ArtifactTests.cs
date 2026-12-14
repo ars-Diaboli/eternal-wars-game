@@ -407,6 +407,7 @@ public class ArtifactTests
         Assert.Equal(["centaurs-ax"], state.GetHero(C).Artifacts.Worn(ArtifactSlot.Weapon));
 
         Assert.False(session.Execute(new GiveArtifactCommand(Blue, A, "rusted-blade", C, Wear: true)).IsAccepted); // the axe has nowhere to go
+        Assert.Equal(full, state.GetHero(C).Artifacts.Backpack);
         Assert.Equal(["rusted-blade"], state.GetHero(A).Artifacts.Backpack);
         Assert.Equal(["centaurs-ax"], state.GetHero(C).Artifacts.Worn(ArtifactSlot.Weapon));
     }

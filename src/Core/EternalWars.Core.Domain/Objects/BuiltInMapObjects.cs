@@ -296,6 +296,7 @@ public static class BuiltInMapObjects
 
         // Scenery comes from data (scenery.csv, ADR-079).
         .. SceneryTable.Parse(SceneryTable.EmbeddedTable()),
+        .. SceneryVariants.All.Select(v => v.Definition),
     ];
 
     /// <summary>Definition id of a town type's town: <c>town.haven</c>.</summary>

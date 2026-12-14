@@ -4,7 +4,7 @@
 # is logged on (the probes need a real window and the GPU), only on mains power, never wakes the computer, skips a time the computer was off
 # or asleep, runs at normal priority (a task's default is below normal, which would slow what it times) and is stopped after -TimeLimitHours.
 #
-#   ./tools/schedule-probes.ps1 -Register -At 03:00 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
+#   ./tools/schedule-probes.ps1 -Register -At 03:00 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/schedule-probes.ps1 -Register -At 12:30 -DaysOfWeek Monday,Thursday -Smoke -Godot "..."
 #   ./tools/schedule-probes.ps1 -Status            # the task, its last and next run, and the index's last line compared (the default)
 #   ./tools/schedule-probes.ps1 -Unregister

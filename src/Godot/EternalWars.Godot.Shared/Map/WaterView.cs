@@ -250,7 +250,7 @@ public partial class WaterView : Node3D
     {
         // The step is a power of two, so a sample's place is the same whatever block it is worked out in.
         var (columns, count, rowCount) = ((_map.Width * BedDensity) + 1, i1 - i0 + 1, j1 - j0 + 1);
-        var heights = ReliefSurface.Grid(_map, _level, -0.5f + (i0 / (float)BedDensity), -0.5f + (j0 / (float)BedDensity), 1f / BedDensity, count, rowCount);
+        var heights = LandscapeSurface.Grid(_map, _level, -0.5f + (i0 / (float)BedDensity), -0.5f + (j0 / (float)BedDensity), 1f / BedDensity, count, rowCount);
         for (var j = 0; j < rowCount; j++)
         {
             for (var i = 0; i < count; i++)

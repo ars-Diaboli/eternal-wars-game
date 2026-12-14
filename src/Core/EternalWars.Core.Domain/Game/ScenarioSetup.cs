@@ -117,6 +117,15 @@ public sealed class ScenarioSetup
         _state.HighestObjectId = Math.Max(_state.HighestObjectId, highest);
     }
 
+    /// <summary>Restore the hero id counter without letting a missing or stale field lower it.</summary>
+    public void SetHighestHeroId(int highest)
+    {
+        Unstarted("The highest hero id can only be set");
+        ArgumentOutOfRangeException.ThrowIfNegative(highest);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(highest, GameState.MaxHeroId);
+        _state.HighestHeroId = Math.Max(_state.HighestHeroId, highest);
+    }
+
     /// <summary>Buries the Grail at <paramref name="position"/> (the map's author, ADR-140), or takes it away (null). A position off the map is refused.</summary>
     public void SetGrail(MapPosition? position)
     {

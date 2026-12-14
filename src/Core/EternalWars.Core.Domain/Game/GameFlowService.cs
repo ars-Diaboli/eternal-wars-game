@@ -95,7 +95,7 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
         }
 
         var heroes = ScenarioTracking.EmptyHeroes.ToBuilder();
-        foreach (var hero in state.Heroes)
+        foreach (var hero in state.Heroes.Concat(state.GarrisonHeroes))
         {
             heroes[hero.Id] = new TrackedHero(hero.Owner, hero.Name);
         }

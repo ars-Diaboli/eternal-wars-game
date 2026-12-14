@@ -288,3 +288,13 @@ document.autosave-failed,Autosave failed: {error}
 
 hero.info,The hero's information (or a right click)
 hero.level-class,Level {level} {class}
+
+number.amount,x {value}
+number.day,day {value}
+number.deadline,by day {value} (0 = no deadline)
+number.height,height {value}
+number.heroes,at most {value} heroes per player
+number.minutes,{value} min
+number.town-grace,{value} days without a town (0 = no countdown)
+number.weeks,{value} week(s) without events at the start
+number.width,width {value}

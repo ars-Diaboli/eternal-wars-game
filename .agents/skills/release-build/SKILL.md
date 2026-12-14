@@ -21,12 +21,12 @@ name one.
 
 ## 2. Find Godot
 
-The script needs the Godot .NET **console** executable of the version in `project.godot`/the csproj SDK (4.7.2): `-Godot <path>`
+The script needs the Godot .NET **console** executable of the version in `project.godot`/the csproj SDK (Godot 4.8, SDK 4.8.0): `-Godot <path>`
 or `$env:GODOT`. If neither is known, look in your memory notes for the editor's folder; ask the user only if it isn't there.
 
 The export templates for that exact version must be in `%APPDATA%\Godot\export_templates\<version>.stable.mono\`. If they
 are missing the script stops and says so. Rerun it with `-InstallTemplates`, which downloads the official templates (about 1.2 GB,
-a few minutes) and installs the Windows ones. Mention the download size to the user when you do this.
+a few minutes) and verifies the pinned SHA-512 before installing the Windows ones. Mention the download size to the user when you do this.
 
 ## 3. Run it
 
@@ -52,8 +52,7 @@ Options:
   run alone (`dotnet test --solution EternalWars.sln --filter-class *LobbyTests*`). Check this before calling it a real failure;
   if it is the flake, rerun the build. Do not "fix" a real failure just to get a release out: report it.
 - **Export fails.** Read `export.log` in `build/release/<name>-logs/`. Godot exits 0 even when the C# publish fails, which is why
-  the script reads the log. A NuGet restore error mentioning an unreachable feed is handled by `NuGetAudit=false`; anything else
-  is usually a compile error in the commit.
+  the script reads the log. Restore requires the locked dependencies and a reachable NuGet audit feed. Check the feed and retry if it is unavailable.
 - **Launch check fails.** Read `launch/run.log` there, and look at the last `launch/frame*.png`.
 
 ## 5. Report

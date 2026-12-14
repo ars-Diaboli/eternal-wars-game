@@ -50,6 +50,7 @@ public static partial class MapConverter
             Objects = state.Objects.Select(ToDocument).ToList(),
             Events = state.MapEvents.Set.IsEmpty ? null : state.MapEvents.Set,
             Grail = state.Grail.Position is { } grail ? new CellDocument(grail.X, grail.Y, grail.Level) : null,
+            HighestHeroId = state.HighestHeroId > 0 && state.Heroes.All(h => h.Id.Value < state.HighestHeroId) ? state.HighestHeroId : null,
             HighestObjectId = state.HighestObjectId > 0 && state.Objects.All(o => o.Id.Value < state.HighestObjectId) ? state.HighestObjectId : null,
         };
 
@@ -141,6 +142,11 @@ public static partial class MapConverter
 
         var players = document.Players.Select((p, i) =>
             new Player(new PlayerId(i), p.Name, p.IsHuman, p.Team is { } team ? new TeamId(team) : null));
+        if (document.Heroes.Any(hero => hero.Id > GameState.MaxHeroId))
+        {
+            throw new FormatException("Hero id exceeds the maximum map hero id.");
+        }
+
         var heroes = document.Heroes.Select(h => ToHero(h, creatures, content.Heroes, artifacts)).ToList();
         var objects = document.Objects.Select(o => ToObject(o, catalog, creatures, spells));
         try
@@ -150,6 +156,7 @@ public static partial class MapConverter
             state.Setup.SetTeamCounts(document.MinTeams, document.MaxTeams);
             state.Setup.SetRules(ToRules(document.Rules));
             state.Setup.SetGrail(document.Grail is { } grail ? new MapPosition(grail.X, grail.Y, grail.Level) : null);
+            state.Setup.SetHighestHeroId(document.HighestHeroId ?? 0);
             state.Setup.SetHighestObjectId(document.HighestObjectId ?? 0);
             // Quest objects and Pandora's Boxes name their events, so a map with them is checked even without events (EVT-5, MAP-35).
             if (document.Events is { } mapEvents)

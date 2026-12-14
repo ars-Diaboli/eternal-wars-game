@@ -1,7 +1,7 @@
 # Eternal Wars
 
 A turn-based fantasy strategy game in the spirit of *Heroes of Might and Magic III*, in 3D.
-Built with **Godot 4.7.2 (.NET)** and **C# / .NET 10**.
+Built with **Godot 4.8 (.NET)** and **C# / .NET 10**.
 
 ## Solution at a glance
 
@@ -19,7 +19,7 @@ dotnet build EternalWars.sln
 dotnet test --solution EternalWars.sln
 dotnet run --project tools/EternalWars.Tools.Sim -- selftest
 ```
-Then open `src/Apps/<App>/project.godot` in the Godot 4.7.2 .NET editor and press F5.
+Then open `src/Apps/<App>/project.godot` in the Godot 4.8 .NET editor and press F5.
 With Godot installed, `./tools/smoke-godot.ps1 -Godot <path to the console exe>` runs scripted smoke scenarios
 of every app and saves screenshots to `.shots/`.
 

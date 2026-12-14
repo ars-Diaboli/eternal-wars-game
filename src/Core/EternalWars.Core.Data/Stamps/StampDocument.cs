@@ -191,7 +191,7 @@ public static class StampSerializer
     {
         if (JsonNode.Parse(json, new JsonNodeOptions { PropertyNameCaseInsensitive = true }) is not JsonObject stamp
             || stamp["mapFormat"] is not JsonValue value
-            || !(value.TryGetValue<int>(out var mapFormat) || (value.TryGetValue<string>(out var text) && int.TryParse(text, out mapFormat)))
+            || !(value.TryGetValue<int>(out var mapFormat) || (value.TryGetValue<string>(out var text) && int.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, out mapFormat)))
             || mapFormat >= MapDocument.CurrentFormatVersion)
         {
             return null;

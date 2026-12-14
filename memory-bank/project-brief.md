@@ -6,7 +6,7 @@ clone (ADR-008): heroes on an adventure map, towns with weekly growth, tactical 
 internet play. Vision and pillars: [docs/design/overview.md](../docs/design/overview.md).
 
 ## Stack
-- Godot 4.7.2 .NET, C# on .NET 10 (ADR-001); xUnit v3 on Microsoft.Testing.Platform.
+- Godot 4.8 .NET, C# on .NET 10 (ADR-001, ADR-569); xUnit v3 on Microsoft.Testing.Platform.
 - Build `dotnet build EternalWars.sln`; test `dotnet test --solution EternalWars.sln`; Godot smoke runs `tools/smoke-godot.ps1 -Godot <console exe>`.
 - Toolchain, commands, the simulator and conventions: [docs/technical/development.md](../docs/technical/development.md).
 

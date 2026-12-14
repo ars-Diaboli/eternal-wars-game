@@ -26,3 +26,9 @@ one file for a picture several models share: 47 pictures for the 16 models), imp
 | object_loot_supply-crates.glb | `loot.supply-crates` (Supply crates) | 9,196 |
 | object_loot_travelers-wagon.glb | `loot.travelers-wagon` (Traveler's wagon) | 14,202 (simplified from 16,136, ADR-563) |
 | object_loot_corpse.glb | `loot.corpse` (Corpse) | 26,752 (simplified from 29,756, ADR-563) |
+
+## Resource sites and obelisk
+
+The six working mines, six abandoned mines, six deposits and obelisk are original models from
+`tools/mine-models.py`. The models share three 256 px `object_quarry_*` textures in `textures/`.
+No external art is required. The script uses NumPy for generation.

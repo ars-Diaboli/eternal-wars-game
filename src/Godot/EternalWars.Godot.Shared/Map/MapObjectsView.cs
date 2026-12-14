@@ -390,7 +390,7 @@ public partial class MapObjectsView : Node3D
         }
 
         var model = dressed is not null ? null
-            : known.Definition.Kind == MapObjectKind.Scenery ? _scenery.Find(known.Definition, SceneryFamilies.Of(map, known.Position, known.Footprint))
+            : known.Definition.Kind == MapObjectKind.Scenery ? _scenery.Find(map, known)
             : _scenery.FindObject(known.Definition); // a pile's model and the like (ADR-437)
         if (model is not null)
         {

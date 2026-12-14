@@ -6,7 +6,7 @@
 
 | ADR | Title | Status |
 |---|---|---|
-| [001](#adr-001-godot-472-net--c-on-net-10) | Godot 4.7.2 (.NET) + C# on .NET 10 | accepted |
+| [001](#adr-001-godot-472-net--c-on-net-10) | Godot 4.7.2 (.NET) + C# on .NET 10 | version superseded by ADR-569 |
 | [002](#adr-002-three-tiers-engine-free-core) | Three tiers, engine-free core | accepted |
 | [003](#adr-003-custom-synchronous-pubsub-instead-of-a-library-mediatr-rx-godot-signals) | Custom synchronous pub/sub instead of a library (MediatR, Rx, Godot signals) | accepted |
 | [004](#adr-004-separate-godot-projects-per-app-assets-shared-via-links) | Separate Godot projects per app, assets shared via links | accepted |
@@ -72,10 +72,13 @@
 | [546](#adr-546-the-ui-tiers-written-rules-as-source-scans-with-allow-lists-that-only-shrink-adr-438-adr-496-adr-521-adr-540-adr-543-adr-544-2026-12-12) | The UI tier's written rules as source scans, with allow-lists that only shrink (ADR-438, ADR-496, ADR-521, ADR-540, ADR-543, ADR-544, 2026-12-12) | implemented |
 | [566](#adr-566-game-loading-and-shutdown-in-parallel-smoke-runs-2026-12-14) | Game loading and shutdown in parallel smoke runs (2026-12-14) | implemented |
 | [567](#adr-567-phase-5-structure-and-build-checks-2026-12-14) | Phase 5 structure and build checks (2026-12-14) | implemented |
+| [568](#adr-568-hero-ids-and-fourth-review-follow-ups-2026-12-14) | Hero ids and fourth review follow-ups (2026-12-14) | implemented |
+| [569](#adr-569-godot-48-and-the-net-sdk-2026-12-14) | Godot 4.8 and the .NET SDK (2026-12-14) | implemented |
+| [570](#adr-570-treasury-limits-dwelling-stock-and-remote-commands-2026-12-14) | Treasury limits, dwelling stock and remote commands (2026-12-14) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
-**Status**: accepted (2026-10-15)
+**Status**: accepted (2026-10-15), engine version superseded by ADR-569
 Latest stable Godot with C# support. `Godot.NET.Sdk` 4.7.2 builds against `net10.0`, so one runtime
 is used across core, tests and apps. Upgrade to 4.8 once it ships stable.
 
@@ -1511,3 +1514,51 @@ Enforce warnings and locked, audited CI restores across projects. Set initial co
 composition roots and registries. Godot nodes transfer ownership to the scene tree and fixtures to the test runner, so disposal
 diagnostics there are advisory. Keep leak detection in smoke. Count existing kind comparisons separately from switch tables,
 and test event payloads by reflection and publication order through real command scenarios.
+
+### ADR-568: Hero ids and fourth review follow-ups (2026-12-14)
+
+**Status**: implemented
+
+Hero placement and recruitment share one high-water mark. Format 50 adds an optional highestHeroId after deletion,
+mirroring object ids (ADR-522). Old files start from the largest hero id still on the map. No transformation is required.
+Undo of placement restores both counters. Deletion keeps the number reserved, including across a save. Older maps
+cannot recover deletions they never recorded. Garrison heroes enter the initial scenario roster.
+
+The editor's Seeds gallery keeps reports and uploaded thumbnails. Selecting a card generates the original template
+and seed on a worker, trading selection latency for avoiding hundreds of retained game states. The minimap reuses
+its buffers while rebuilding from the current viewer's knowledge, with a fresh layer for a different map.
+Only visible artifact panels respond to drag changes.
+
+The release script verifies the reviewed SHA-512 before extracting a download and requires audited locked restore.
+Save names use the existing device-name rules. The generator squares a distance directly and AI ties compare ids
+ordinally. Replay and work-count baselines are unchanged.
+
+### ADR-569: Godot 4.8 and the .NET SDK (2026-12-14)
+
+**Status**: implemented
+
+Use the stable 4.8 .NET editor with Godot.NET.Sdk 4.8.0 for all three apps and the shared Godot libraries.
+This supersedes the editor and SDK versions in ADR-001. Keep .NET 10 and the engine-free core. Pin NuGet
+resolutions alongside the SDK. Match release templates to the editor's exact version, including releases with
+no patch component. Use SpinBox.Format with catalog strings for translated units and labels.
+
+On 4.8 a rapid town switch used up to 119 MiB transiently. Auto reserves 128 MiB per switch under
+the same 1 GiB ceiling. Movie Maker workers prime button hover with their own input events. Only explicit
+moves and clicks at the same point position the desktop pointer for controls that read its location.
+
+### ADR-570: Treasury limits, dwelling stock and remote commands (2026-12-14)
+
+**Status**: implemented
+
+Keep the existing signed 32-bit resource fields. Add in 64 bits and saturate each sum so automatic grants
+cannot turn a full treasury negative. Refuse voluntary trades and gifts that would lose resources before
+debiting the sender. Limit the trade controls to what the receiving balance can hold.
+
+The first stock of a newly built dwelling includes growth artifacts worn by the owner's heroes. AI construction
+estimates use that same amount. This can change old replays in games that reached either corrected rule.
+
+A host view exception still propagates under ADR-524. A remote command already in the log counts against
+the client's window even in that case. The next poll sends pending updates. Refusals remain uncharged.
+
+A joining client reconstructs a remembered gate from its last observed link id. Resolving the link requires
+knowledge of the destination object. This does not transmit the exit position or inspect the host's live gate.

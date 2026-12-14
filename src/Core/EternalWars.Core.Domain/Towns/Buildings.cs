@@ -174,7 +174,7 @@ public static class BuildingTable
         };
 
     private static BuildingKind ParseKind(CsvTable.Row row, string text) =>
-        Enum.TryParse<BuildingKind>(text, ignoreCase: true, out var kind) && Enum.IsDefined(kind) && !int.TryParse(text, out _)
+        Enum.TryParse<BuildingKind>(text, ignoreCase: true, out var kind) && Enum.IsDefined(kind) && !int.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, out _)
             ? kind
             : throw row.Error(Kind, $"'{text}' is not one of core, military, magic, dwelling, unique");
 

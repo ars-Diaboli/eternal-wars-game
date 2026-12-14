@@ -50,8 +50,13 @@ public readonly record struct ResourceSet(
         Crystal >= cost.Crystal && Mercury >= cost.Mercury && Sulfur >= cost.Sulfur;
 
     public static ResourceSet operator +(ResourceSet a, ResourceSet b) => new(
-        a.Gold + b.Gold, a.Lumber + b.Lumber, a.Ore + b.Ore,
-        a.Crystal + b.Crystal, a.Mercury + b.Mercury, a.Sulfur + b.Sulfur);
+        Add(a.Gold, b.Gold), Add(a.Lumber, b.Lumber), Add(a.Ore, b.Ore),
+        Add(a.Crystal, b.Crystal), Add(a.Mercury, b.Mercury), Add(a.Sulfur, b.Sulfur));
+
+    // Automatic income cannot be refused. Voluntary transfers check capacity before spending.
+    private static int Add(int a, int b) => (int)Math.Clamp((long)a + b, int.MinValue, int.MaxValue);
+
+    public long RoomFor(ResourceType resource) => (long)int.MaxValue - this[resource];
 
     public static ResourceSet operator -(ResourceSet a, ResourceSet b) => new(
         a.Gold - b.Gold, a.Lumber - b.Lumber, a.Ore - b.Ore,

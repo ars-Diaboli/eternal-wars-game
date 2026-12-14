@@ -382,7 +382,7 @@ public class TavernTests
         state.AddHero(Hero.Create(new HeroId(hired.Id.Value + 1), Blue, new MapPosition(5, 5), null, null, new HeroSetup { Name = "Later" }));
         state.RemoveHero(state.GetHero(new HeroId(hired.Id.Value + 1)));
 
-        Assert.Equal(hired.Id.Value + 2, state.NextUnusedHeroId().Value);
+        Assert.Equal(hired.Id.Value + 2, state.NextHeroId().Value);
     }
 
     [Fact]

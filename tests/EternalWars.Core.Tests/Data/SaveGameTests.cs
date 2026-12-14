@@ -215,6 +215,10 @@ public sealed class SaveGameTests : IDisposable
 
     [Theory]
     [InlineData("My game", "My game")]
+    [InlineData("CON", "_CON")]
+    [InlineData("nul.sav", "_nul.sav")]
+    [InlineData("Lpt1 .txt", "_Lpt1 .txt")]
+    [InlineData("COM10", "COM10")]
     [InlineData("a/b:c", "a_b_c")]
     [InlineData("  ", "save")]
     [InlineData("..", "save")]

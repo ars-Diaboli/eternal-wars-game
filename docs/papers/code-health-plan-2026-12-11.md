@@ -14,6 +14,56 @@ should be confirmed with a failing test before it is fixed. Each reviewer lists 
 review changed no game code; the smoke and perf scripts now run silent by default (`-Sound` turns sound on). Phase 0 of the plan is
 done (ADR-521): its results are under [the plan](#phase-0-instruments-and-a-green-baseline-done-2026-12-11-adr-521).
 
+## Review status (2026-12-14)
+
+All six implementation phases have landed. The original measurements, hypotheses and “open after” notes below
+are dated evidence. Use this register for current status. The review remains open for the correctness checks and
+rendering decision below. A proposal in the original findings table alone does not establish a defect.
+
+| Phase | Current disposition |
+|---|---|
+| 0 | G1–G4 and G10 are in place. ADR-567 added coupling checks. ADR-568 bans common culture-dependent numeric string overloads in core and powers in generation. The demo remains a compatibility exception. |
+| 1 | B1–B8 and S1–S6 were addressed or tested in ADR-522–528. ADR-547–549 resolved the owner questions and the AI fog follow-up. ADR-568 covers S7 downloads, reserved save names, initial garrison tracking, dig movement and hero ids across undo and save/load. |
+| 2 | R1–R6 and R10 have measured interventions. R7 remains a proposal. R8 updates the bed locally. R9 has no separate measured acceptance result. G11 scripts exist, installation is optional. CONT-8 led to ADR-552 and later asset work. |
+| 3 | C1–C10 have implementation or measurement notes below. C3 follows MAP-39 (ADR-550/551). C11 now retains reports and textures in the gallery, regenerating the selected seed on demand. AI waiting lines use ordinal id order. |
+| 4 | U1–U7 have targeted improvements. Switching viewers reuses minimap storage and recomputes knowledge. Hidden equipment screens skip drag restyling. Whole-section rebuilds remain measurable candidates. |
+| 5 | ADR-567 covers the splits, common UI, read models, G5, G7, G8 and G12. Disposal checks remain advisory for Godot and fixtures. Event payload checks inspect direct properties and collection elements, not the contents of every nested record. |
+
+### Phase 1 verification
+
+- A player joining after refog lost the route through a remembered gate. The client now rebuilds the last seen
+  link. The LAN regression covers both a known exit and a never-explored exit, which remains hidden.
+- Resource addition wrapped at the signed 32-bit limit. Each component now saturates. Purchases, sales, exchanges
+  and gifts that exceed the receiving balance are refused before spending. The trade slider uses the same limit.
+- The Legion regression produced 18 Footmen instead of 19. Construction and AI estimates now use `TownRules.FirstStock`.
+- A failing host view allowed 101 commands in a window of 100. The host now charges logged commands even when a
+  subscriber throws. The exception still reaches the host. Normal view delivery resumes on the next poll.
+- `Giving_ToWear_NeedsBackpackRoomOnlyForTheSwappedOne` verifies that the full receiver keeps the original
+  weapon and pack and the giver retains the offered weapon. `Fit` checks slot capacity before `PutOn`.
+- No surviving battle loser was found. `BattleAftermath` removes the losing hero, including a garrison hero,
+  and publishes `HeroDefeated` even for retreat and surrender. The chronicle consumes its mark there.
+
+## Remaining work
+
+- **Correctness before closure.** Compare client and host routes across remembered quest sites after a stage
+  changes under refog. Check which quest conditions a client can evaluate without exposing hidden script or state. Close each with a failing-then-passing
+  regression or a documented negative result. Do not refresh replay pins to hide a difference.
+- **Rendering decision.** Profile the same scene on the upgraded engine. For R7 compare imported arrays against current
+  video memory, cold startup, export support and visual parity. For R8 and R9 measure large water edits and battle figures
+  before adding chunks or caches. Keep or reject each proposal based on those results. Repeat editor painting against 60 fps,
+  watch slow runs and record startup, switch, check, road and undo spikes separately. The older laptop figures are not a new baseline.
+- **Separate work.** The detailed historical lists preserve the remaining profiling leads, including fog reach, terrain invalidation,
+  prefetch, generator progress and cancellation, editor save latency, battle estimates, Hall affordability and duplicate refreshes.
+  Continue shrinking literal text and guard exceptions. Older file samples, clock-controlled network tests, coverage and a quick
+  test category are useful follow-ups. Track them independently of correctness. The areas under [Not covered](#not-covered)
+  are candidates for the next review.
+- **Owner choices.** Keep ADR-308's layout policy, existing balance weights, LAN interface policy and idle-link limits pending
+  a decision. No recurring GPU job has been installed by this review. A scheduled run needs a chosen machine and time.
+
+Verification before the engine change covered 4,965 passing tests including legacy format samples and unchanged game pins,
+plus eight focused scenarios across all three apps on 4.7.2. The checksum was compared with the official manifest.
+The export itself and a peak-memory comparison at 200 seeds were not run.
+
 ## Verdict
 
 **What is solid and should be kept:**
@@ -448,7 +498,7 @@ none crashed or leaked at exit.
 - [x] The editor (ADR-533): a stroke redoes what it touches, the shown level is built first. Painting 39–42 fps and opening
       2.8–2.9 s on a quiet machine: **60 fps is not reached** ([below](#phase-2-what-the-measurements-showed)).
 - [x] G11: `tools/probes.ps1` and `tools/schedule-probes.ps1` (ADR-535). The timer itself is the owner's to register.
-- [ ] R7 compressed terrain arrays: not at run time (the export template has no `Image.Compress`); through the import it is a
+- [ ] R7 compressed terrain arrays (see [remaining work](#remaining-work)): not at run time (the export template has no `Image.Compress`); through the import it is a
       baking step, open. R8: the water's bed is refreshed by reach; its surface is still one mesh.
 
 #### Phase 2: what the measurements showed
@@ -532,7 +582,7 @@ without a reason given and the second went through; the same configuration build
       G6's allocation tests written first and failing: `HotPathAllocationTests`, `BattleAllocationTests`,
       `EventBusAllocationTests`.
 - [x] The editor and setup (ADR-540): random maps made on a task, the validator only in the Problems panel, erasing by the
-      object index, the browser rebuilt after a pause in typing. C11's seeds tab is open.
+      object index, the browser rebuilt after a pause in typing. C11's seeds tab was addressed later (ADR-568).
 - [x] From Phase 1: what a player remembers of an object is enough to draw it (ADR-541), and routes are planned over what the
       hero's owner remembers (ADR-542). `FogInvarianceTests` has no skipped case. The one rule change of the phase: the AI plans
       without seeing through the fog, so two work-count pins were set again on purpose.

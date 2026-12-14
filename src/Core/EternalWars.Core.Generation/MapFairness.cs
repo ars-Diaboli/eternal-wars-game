@@ -196,7 +196,8 @@ public static partial class MapFairness
             for (var i = 0; i < weights.Length; i++)
             {
                 var d = Walk.At(Distances[i], position);
-                weights[i] = d == Unreached ? 0 : 1.0 / Math.Pow(Math.Max(d, 2), 2);
+                var distance = (double)Math.Max(d, 2);
+                weights[i] = d == Unreached ? 0 : 1.0 / (distance * distance);
                 total += weights[i];
             }
 

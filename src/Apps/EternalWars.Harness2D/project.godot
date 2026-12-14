@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Eternal Wars 2D Harness"
 run/main_scene="res://Main.tscn"
-config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
+config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 
 [display]
 

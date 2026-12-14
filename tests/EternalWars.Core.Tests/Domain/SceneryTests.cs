@@ -45,6 +45,38 @@ public class SceneryTests
     }
 
     [Fact]
+    public void NamedVariants_KeepTheBaseFootprintAndCoverEachWalkableGround()
+    {
+        var rows = All.ToDictionary(d => d.Id, StringComparer.Ordinal);
+        var map = Create("A......B").Map;
+        var at = new MapPosition(1, 0, 0);
+        foreach (var variant in SceneryVariants.All)
+        {
+            var named = rows[variant.Definition.Id];
+            Assert.Equal(rows[variant.Row].Footprint.Rows, named.Footprint.Rows);
+            Assert.Equal(variant.Model, SceneryVariants.Select(map, named, at, named.Footprint));
+            Assert.False(string.IsNullOrWhiteSpace(named.Name));
+        }
+
+        foreach (var terrain in Enum.GetValues<TerrainType>().Where(t => TerrainCatalog.Default.IsPassable(t)))
+        {
+            var pieces = SceneryVariants.All.Where(v => v.Definition.Terrains.Contains(terrain) && KindOf(v.Definition) != "wall");
+            Assert.True(pieces.Select(v => v.Model).Distinct().Count() >= 25, terrain.ToString());
+        }
+    }
+
+    [Fact]
+    public void ExistingScenery_UsesStableLocalArtWithoutChangingTheRow()
+    {
+        var map = Create("A......B", "........", "........").Map;
+        var ruin = All.Single(d => d.Id == "scenery.ruins.small");
+        var at = new MapPosition(2, 0, 0);
+        var model = SceneryVariants.Select(map, ruin, at, ruin.Footprint);
+        Assert.Contains(SceneryVariants.All, v => v.Model == model && v.Row == ruin.Id && v.Definition.Terrains.Contains(TerrainType.Grass));
+        Assert.Equal(model, SceneryVariants.Select(map, ruin, at, ruin.Footprint));
+    }
+
+    [Fact]
     public void TheLargeKinds_AreShapesNotBoxes_LargeEnoughForTheFillersFirstPass()
     {
         string[] large = ["mountain", "forest", "lake", "crater", "volcano", "ice-ridge", "dune", "pillars", "mire"];

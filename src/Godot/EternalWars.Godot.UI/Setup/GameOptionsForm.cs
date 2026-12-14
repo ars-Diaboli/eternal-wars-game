@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using System.Globalization;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Turns;
@@ -18,7 +19,7 @@ internal sealed class GameOptionsForm
     private readonly OptionButton _fog = new();
     private readonly DifficultyRow _difficulty = new();
     private readonly CheckBox _timerOn = new() { Text = "Turn timer", FocusMode = Control.FocusModeEnum.None };
-    private readonly SpinBox _timerMinutes = new() { MinValue = 1, MaxValue = TurnTimer.MaxMinutes, Step = 1, Value = FirstTimerMinutes, Suffix = "min", Visible = false };
+    private readonly SpinBox _timerMinutes = new() { MinValue = 1, MaxValue = TurnTimer.MaxMinutes, Step = 1, Value = FirstTimerMinutes, Format = Texts.Line("number.minutes", ("value", "%d")), Visible = false };
     private readonly LineEdit _seed = new() { CustomMinimumSize = UiSizes.Width(UiSizes.SeedFieldWidth) };
 
     /// <summary>The seed is shown, and may be typed, only in a debug build (ADR-225); a release build draws one for every game.</summary>

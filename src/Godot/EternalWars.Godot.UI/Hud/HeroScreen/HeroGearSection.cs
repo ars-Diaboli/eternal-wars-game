@@ -187,7 +187,14 @@ internal sealed class HeroGearSection : HeroSection
     }
 
     /// <summary>A drag began (the artifact dragged) or ended (null): the places that take it are marked, then the pick's again.</summary>
-    public void DragChanged(ArtifactInHand? dragged) => ShowMarks(dragged ?? PickedItem);
+    public void DragChanged(ArtifactInHand? dragged)
+    {
+        // Show reapplies the current marks when this screen opens.
+        if (Doll.IsVisibleInTree())
+        {
+            ShowMarks(dragged ?? PickedItem);
+        }
+    }
 
     protected override void Subscribe(RefreshScheduler refresh, IEventSubscriber events) => OnArtifacts(refresh, events);
 

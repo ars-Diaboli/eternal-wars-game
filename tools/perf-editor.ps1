@@ -4,7 +4,7 @@
 # while the map is validated). Fails when a budget is missed. -Dense times a 192 x 192 map of the same template with every zone's obstacles
 # dense instead (thousands of scenery pieces and the ground clutter, ADR-425); -Template and -Obstacles pick another.
 #
-#   ./tools/perf-editor.ps1 -Godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe"
+#   ./tools/perf-editor.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/perf-editor.ps1 -Godot "..." -Dense
 #   ./tools/perf-editor.ps1 -Godot "..." -ModelTextures 256     # the models' light texture set (ADR-552)
 #

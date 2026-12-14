@@ -80,11 +80,13 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
         // nature models (ADR-554) likewise.
         var scenery = all.Where(k => k.Definition.Kind == MapObjectKind.Scenery).ToList();
         var rows = scenery.Where(k => !SceneryDressing.Dresses(k.Definition)).AsParallel()
-            .Select(k => (Definition: k.Definition, Family: SceneryFamilies.Of(map, k.Position, k.Footprint)))
-            .DistinctBy(r => (r.Definition.Id, r.Family)).ToList();
-        foreach (var (definition, family) in rows)
+            .Select(k => (k.Definition, Family: SceneryFamilies.Of(map, k.Position, k.Footprint),
+                Variant: SceneryVariants.Select(map, k.Definition, k.Position, k.Footprint)))
+            .DistinctBy(r => (r.Definition.Id, r.Family, r.Variant)).ToList();
+        foreach (var (definition, family, variant) in rows)
         {
-            paths.UnionWith(SceneryFamilies.Order(family).SelectMany(f => FilesOf(Folder, SceneryFamilies.ModelName(definition, f)).Take(1)).Take(1));
+            paths.UnionWith(variant is not null ? FilesOf(Folder, variant).Take(1)
+                : SceneryFamilies.Order(family).SelectMany(f => FilesOf(Folder, SceneryFamilies.ModelName(definition, f)).Take(1)).Take(1));
         }
 
         var dressed = scenery.Where(k => SceneryDressing.Dresses(k.Definition)).AsParallel()
@@ -104,9 +106,16 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
         }
     }
 
-    /// <summary>The model of <paramref name="definition"/>'s row for a piece on <paramref name="family"/>'s ground, or null when none is drawn.</summary>
-    public SceneryModel? Find(MapObjectDefinition definition, string family)
+    /// <summary>Named set piece, terrain variant, then the original family models.</summary>
+    public SceneryModel? Find(AdventureMap map, KnownObject known)
     {
+        var definition = known.Definition;
+        if (SceneryVariants.Select(map, definition, known.Position, known.Footprint) is { } variant && Load(Folder, variant, 0f) is { } selected)
+        {
+            return selected;
+        }
+
+        var family = SceneryFamilies.Of(map, known.Position, known.Footprint);
         if (!_found.TryGetValue((definition.Id, family), out var model))
         {
             model = SceneryFamilies.Order(family).Select(f => Load(Folder, SceneryFamilies.ModelName(definition, f))).FirstOrDefault(m => m is not null);

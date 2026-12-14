@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-HoMM3-like 3D turn-based strategy. Godot 4.7.2 .NET, C# on .NET 10. Read `docs/technical/architecture.md` and
+HoMM3-like 3D turn-based strategy. Godot 4.8 .NET, C# on .NET 10. Read `docs/technical/architecture.md` and
 `docs/technical/event-system.md` before changing structure or events.
 
 ## Commands

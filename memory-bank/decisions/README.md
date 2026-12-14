@@ -2,13 +2,13 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-568**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-574**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
-| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 66 |
+| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 69 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 34 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
@@ -20,14 +20,14 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 72 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 18 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 195 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 198 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
 
 | ADR | Category | Title | Status |
 |---|---|---|---|
-| [001](architecture.md#adr-001-godot-472-net--c-on-net-10) | architecture | Godot 4.7.2 (.NET) + C# on .NET 10 | accepted |
+| [001](architecture.md#adr-001-godot-472-net--c-on-net-10) | architecture | Godot 4.7.2 (.NET) + C# on .NET 10 | version superseded by ADR-569 |
 | [002](architecture.md#adr-002-three-tiers-engine-free-core) | architecture | Three tiers, engine-free core | accepted |
 | [003](architecture.md#adr-003-custom-synchronous-pubsub-instead-of-a-library-mediatr-rx-godot-signals) | architecture | Custom synchronous pub/sub instead of a library (MediatR, Rx, Godot signals) | accepted |
 | [004](architecture.md#adr-004-separate-godot-projects-per-app-assets-shared-via-links) | architecture | Separate Godot projects per app, assets shared via links | accepted |
@@ -594,3 +594,9 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [565](presentation.md#adr-565-the-model-tools-in-the-repository-the-packs-notes-kept-catalog-rows-from-a-spec-originals-kept-and-compared-by-eye-what-lies-outside-the-repository-written-down-owner-adr-554-adr-563-adr-564-2026-12-14) | presentation | The model tools in the repository: the packs' notes kept, catalog rows from a spec, originals kept and compared by eye; what lies outside the repository written down (owner, ADR-554, ADR-563, ADR-564, 2026-12-14) | implemented |
 | [566](architecture.md#adr-566-game-loading-and-shutdown-in-parallel-smoke-runs-2026-12-14) | architecture | Game loading and shutdown in parallel smoke runs (2026-12-14) | implemented |
 | [567](architecture.md#adr-567-phase-5-structure-and-build-checks-2026-12-14) | architecture | Phase 5 structure and build checks (2026-12-14) | implemented |
+| [568](architecture.md#adr-568-hero-ids-and-fourth-review-follow-ups-2026-12-14) | architecture | Hero ids and fourth review follow-ups (2026-12-14) | implemented |
+| [569](architecture.md#adr-569-godot-48-and-the-net-sdk-2026-12-14) | architecture | Godot 4.8 and the .NET SDK (2026-12-14) | implemented |
+| [570](architecture.md#adr-570-treasury-limits-dwelling-stock-and-remote-commands-2026-12-14) | architecture | Treasury limits, dwelling stock and remote commands (2026-12-14) | implemented |
+| [571](presentation.md#adr-571-landscape-variants-resource-sites-and-grass-2026-12-14) | presentation | Landscape variants, resource sites and grass (2026-12-14) | implemented |
+| [572](presentation.md#adr-572-road-surfaces-and-map-startup-2026-12-14) | presentation | Road surfaces and map startup (2026-12-14) | implemented |
+| [573](presentation.md#adr-573-rolling-ground-and-shorelines-2026-12-14) | presentation | Rolling ground and shorelines (2026-12-14) | implemented |

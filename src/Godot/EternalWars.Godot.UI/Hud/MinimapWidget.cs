@@ -392,24 +392,37 @@ public partial class MinimapWidget : Control
     {
         _whole = false;
         var map = _context.State.Map;
-        var (old, oldGhost) = (_layer, _ghostLayer);
-        _layer = new MinimapLayer(_context.State, _context.Viewer, _context.Level);
-        _ghostLayer = _ghost && map.Levels > 1 ? new MinimapLayer(_context.State, _context.Viewer, _context.Level == 0 ? 1 : 0) : null;
-        var (cells, ghost) = (_layer.Cells, _ghostLayer?.Cells);
+        _changed.Clear();
+        var ghost = _ghost && map.Levels > 1;
+        var fresh = _image is null || _image.GetWidth() != map.Width || _image.GetHeight() != map.Height
+            || ghost != (_ghostLayer is not null);
+        _layer = Layer(_layer, _context.Level);
+        _ghostLayer = ghost ? Layer(_ghostLayer, _context.Level == 0 ? 1 : 0) : null;
 
-        // A ghosted pixel is its cell and the other level's: written again when either changed, and all of them when the ghost comes or goes.
-        var fresh = _image is null || _image.GetWidth() != map.Width || _image.GetHeight() != map.Height || old is null || cells.Count != old.Cells.Count
-            || (ghost is null) != (oldGhost is null);
+        MinimapLayer Layer(MinimapLayer? previous, int level)
+        {
+            if (previous is not null && previous.TryRebuild(_context.State, _context.Viewer, level, _changed))
+            {
+                return previous;
+            }
+
+            fresh = true;
+            return new MinimapLayer(_context.State, _context.Viewer, level);
+        }
+
         if (fresh)
         {
             _image = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rgba8);
-        }
-
-        for (var i = 0; i < cells.Count; i++)
-        {
-            if (fresh || cells[i] != old!.Cells[i] || (ghost is not null && ghost[i] != oldGhost!.Cells[i]))
+            for (var i = 0; i < _layer.Cells.Count; i++)
             {
                 WritePixel(i, map.Width);
+            }
+        }
+        else
+        {
+            foreach (var index in _changed)
+            {
+                WritePixel(index, map.Width);
             }
         }
 

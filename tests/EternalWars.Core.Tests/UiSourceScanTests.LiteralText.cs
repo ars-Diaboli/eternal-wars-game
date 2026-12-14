@@ -7,7 +7,7 @@ public sealed partial class UiSourceScanTests
 {
     /// <summary>A control's text property given a literal: <c>Text = "…"</c>, <c>TooltipText = "…"</c> and the like.</summary>
     private static readonly Regex TextProperty = new(
-        @"\b(?:Text|TooltipText|PlaceholderText|Title|DialogText|OkButtonText|CancelButtonText|Prefix|Suffix)\s*=\s*[$@]*$", RegexOptions.Compiled);
+        @"\b(?:Text|TooltipText|PlaceholderText|Title|DialogText|OkButtonText|CancelButtonText|Prefix|Suffix|Format)\s*=\s*[$@]*$", RegexOptions.Compiled);
 
     /// <summary>A word: two letters or more.</summary>
     private static readonly Regex Word = new("[A-Za-z]{2,}", RegexOptions.Compiled);
@@ -65,12 +65,12 @@ public sealed partial class UiSourceScanTests
         ["Godot/EternalWars.Godot.UI/Books/SpellBookParts.cs"] = 6,
         ["Godot/EternalWars.Godot.UI/Books/SpellBookView.cs"] = 7,
         ["Godot/EternalWars.Godot.UI/Editor/BansPanel.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/ConditionsPanel.cs"] = 26,
+        ["Godot/EternalWars.Godot.UI/Editor/ConditionsPanel.cs"] = 22,
         ["Godot/EternalWars.Godot.UI/Editor/EventsPanel.Forms.cs"] = 33,
         ["Godot/EternalWars.Godot.UI/Editor/EventsPanel.cs"] = 39,
         ["Godot/EternalWars.Godot.UI/Editor/FairnessPanel.cs"] = 8,
-        ["Godot/EternalWars.Godot.UI/Editor/GeneralSettingsPanel.cs"] = 15,
-        ["Godot/EternalWars.Godot.UI/Editor/GeneratePanel.cs"] = 10,
+        ["Godot/EternalWars.Godot.UI/Editor/GeneralSettingsPanel.cs"] = 13,
+        ["Godot/EternalWars.Godot.UI/Editor/GeneratePanel.cs"] = 8,
         ["Godot/EternalWars.Godot.UI/Editor/Help/EditorHelp.cs"] = 3,
         ["Godot/EternalWars.Godot.UI/Editor/Help/HelpWindow.cs"] = 4,
         ["Godot/EternalWars.Godot.UI/Editor/HistoryPanel.cs"] = 2,
@@ -99,7 +99,7 @@ public sealed partial class UiSourceScanTests
         ["Godot/EternalWars.Godot.UI/Editor/Shell/GoToBox.cs"] = 5,
         ["Godot/EternalWars.Godot.UI/Editor/Shell/MapSettingsWindow.cs"] = 7,
         ["Godot/EternalWars.Godot.UI/Editor/Shell/NameBox.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/NewMapWizard.cs"] = 24,
+        ["Godot/EternalWars.Godot.UI/Editor/Shell/NewMapWizard.cs"] = 22,
         ["Godot/EternalWars.Godot.UI/Editor/Shell/PreferencesWindow.cs"] = 16,
         ["Godot/EternalWars.Godot.UI/Editor/Shell/ResizeWindow.cs"] = 29,
         ["Godot/EternalWars.Godot.UI/Editor/Shell/ShortcutEditor.cs"] = 12,
@@ -109,7 +109,7 @@ public sealed partial class UiSourceScanTests
         ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateGraphEdits.cs"] = 13,
         ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateGraphTools.cs"] = 11,
         ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateInspector.cs"] = 8,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateSeedsTab.cs"] = 34,
+        ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateSeedsTab.cs"] = 33,
         ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateSettingsInspector.cs"] = 23,
         ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateTopRow.cs"] = 6,
         ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateViews.cs"] = 13,
@@ -126,7 +126,7 @@ public sealed partial class UiSourceScanTests
         ["Godot/EternalWars.Godot.UI/Editor/Tools/MeasureTool.cs"] = 7,
         ["Godot/EternalWars.Godot.UI/Editor/Tools/ScatterTool.cs"] = 18,
         ["Godot/EternalWars.Godot.UI/Editor/Tools/SelectTools.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/WeekEventsPanel.cs"] = 4,
+        ["Godot/EternalWars.Godot.UI/Editor/WeekEventsPanel.cs"] = 3,
         ["Godot/EternalWars.Godot.UI/HeroIcons.cs"] = 1,
         ["Godot/EternalWars.Godot.UI/Hud/AdventureActionButtons.cs"] = 14,
         ["Godot/EternalWars.Godot.UI/Hud/AdventureHud.cs"] = 4,
@@ -180,7 +180,7 @@ public sealed partial class UiSourceScanTests
         ["Godot/EternalWars.Godot.UI/ResourceIcons.cs"] = 3,
         ["Godot/EternalWars.Godot.UI/Setup/CampaignScreen.cs"] = 7,
         ["Godot/EternalWars.Godot.UI/Setup/ChatPanel.cs"] = 1,
-        ["Godot/EternalWars.Godot.UI/Setup/GameOptionsForm.cs"] = 11,
+        ["Godot/EternalWars.Godot.UI/Setup/GameOptionsForm.cs"] = 10,
         ["Godot/EternalWars.Godot.UI/Setup/LobbyScreen.cs"] = 5,
         ["Godot/EternalWars.Godot.UI/Setup/MapList.cs"] = 26,
         ["Godot/EternalWars.Godot.UI/Setup/MultiplayerScreen.cs"] = 11,
@@ -211,7 +211,7 @@ public sealed partial class UiSourceScanTests
     /// <summary>
     /// What the scan counts, a file at a time in the Godot tiers: a string literal (plain, verbatim or interpolated, the holes left out) that is
     /// handed to a control's text property (<c>Text</c>, <c>TooltipText</c>, <c>PlaceholderText</c>, <c>Title</c>, a dialog's texts, a spin box's
-    /// <c>Prefix</c> / <c>Suffix</c>) and holds a word, or that holds a phrase (two words with a space) wherever it is passed: a label's helper, a
+    /// <c>Format</c>) and holds a word, or that holds a phrase (two words with a space) wherever it is passed: a label's helper, a
     /// status line, a menu, a refusal. It leaves out keys, patterns and paths, and a literal whose statement is a log line, an exception, an
     /// attribute, a pattern, a node's name or shader code. What it cannot see: a single word handed to a helper (<c>Row("Team", …)</c>), English
     /// made in the core (<c>InfoSheets</c>, refusals, which ADR-496 moves on its own), and a phrase built from single words.

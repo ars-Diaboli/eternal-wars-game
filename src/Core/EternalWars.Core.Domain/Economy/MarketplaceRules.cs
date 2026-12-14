@@ -94,12 +94,15 @@ public static class MarketplaceRules
             return 0;
         }
 
-        if (give == ResourceType.Gold)
+        if (get == ResourceType.Gold)
         {
-            return have.Gold / rate(get).BuyPrice;
+            return (int)Math.Min(have[give], have.RoomFor(get) / rate(give).SellPrice);
         }
 
-        return get == ResourceType.Gold ? have[give] : MaxExchange(rate(give), rate(get), have[give]);
+        var affordable = give == ResourceType.Gold
+            ? have.Gold / rate(get).BuyPrice
+            : MaxExchange(rate(give), rate(get), have[give]);
+        return (int)Math.Min(affordable, have.RoomFor(get));
     }
 
     /// <summary>The rate with X given in half towns.</summary>

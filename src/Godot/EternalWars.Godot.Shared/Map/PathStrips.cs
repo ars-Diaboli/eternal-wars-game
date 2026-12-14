@@ -5,9 +5,9 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
-/// The roads or the rivers of one level as textured strips (ADR-428). A road follows its smooth centre line (<see cref="PathCurves"/>,
-/// ADR-482): the strip bends with it, its picture laid along the line's length so it runs on unbroken through the bends, and the kind's
-/// joint (a round patch, <c>&lt;strip&gt;_joint.png</c>), when there is one, covers each end, fork and lone tile. A river, a tile wide, is
+/// The roads and rivers of one level (ADR-428, ADR-572). Roads use world-space materials on the
+/// smooth centre line (ADR-482). Their joints and ribbons use the same bend and stone pattern.
+/// A river, a tile wide, is
 /// too wide for curves that turn inside a tile: from each tile's centre a piece of its strip runs out to every neighbour it links to
 /// (<see cref="PathLinks"/>), its picture along a line fixed in the world for each of the four directions, so a straight stretch shows it
 /// unbroken; at a bend, a fork, an end or a lone tile the pieces reach on past the centre and the joint covers the middle.
@@ -20,9 +20,6 @@ internal sealed class PathStrips
 
     /// <summary>How many pieces a strip's half is split into along and across, to follow the ground.</summary>
     private const int Steps = 2;
-
-    /// <summary>The pictures <see cref="Prefetch"/> asked for and no strip has taken yet.</summary>
-    private static readonly HashSet<string> Requested = new(StringComparer.Ordinal);
 
     private readonly Dictionary<int, Look?> _looks = [];
     private readonly Dictionary<int, StandardMaterial3D> _flats = [];
@@ -178,43 +175,13 @@ internal sealed class PathStrips
 
     private int KindAt(MapPosition p) => _rivers ? (int)_map.GetRiver(p) : (int)_map.GetRoad(p);
 
-    private string FileName(int kind) => FileName(_rivers, kind);
-
-    private static string FileName(bool rivers, int kind) => rivers
-        ? $"river_{((RiverType)kind).ToString().ToLowerInvariant()}"
-        : $"road_{((RoadType)kind).ToString().ToLowerInvariant()}";
-
-    /// <summary>
-    /// Starts loading on worker threads the pictures of the roads and rivers on <paramref name="map"/> (ADR-533), so the strips find them read
-    /// instead of reading them one after another.
-    /// </summary>
-    public static void Prefetch(AdventureMap map)
+    // A small displacement in map coordinates keeps adjoining ribbons and their joint together.
+    // Apply it before sampling height so a road hugs slopes. The movement grid stays unchanged.
+    private static Vector2 Bend(Vector2 point)
     {
-        var kinds = new HashSet<(bool Rivers, int Kind)>();
-        for (var level = 0; level < map.Levels; level++)
-        {
-            foreach (var position in map.Positions(level))
-            {
-                kinds.Add((false, (int)map.GetRoad(position)));
-                kinds.Add((true, (int)map.GetRiver(position)));
-            }
-        }
-
-        foreach (var (rivers, kind) in kinds.Where(k => k.Kind != 0))
-        {
-            foreach (var path in (string[])[$"{Folder}{FileName(rivers, kind)}.png", $"{Folder}{FileName(rivers, kind)}_joint.png"])
-            {
-                if (!Requested.Contains(path) && ResourceLoader.Exists(path) && ResourceLoader.LoadThreadedRequest(path) == Error.Ok)
-                {
-                    Requested.Add(path);
-                }
-            }
-        }
+        var phase = (point.X * 1.24f) + (point.Y * 0.74f);
+        return point + new Vector2(0.13f * Mathf.Sin(phase + 2.4f), 0.16f * Mathf.Sin(phase));
     }
-
-    /// <summary>A picture, taken from <see cref="Prefetch"/>'s loading when it asked for it.</summary>
-    private static Texture2D Picture(string path) =>
-        Requested.Remove(path) && ResourceLoader.LoadThreadedGet(path) is Texture2D read ? read : GD.Load<Texture2D>(path);
 
     private Color FlatColour(int kind) => _rivers ? Palette.ForRiver((RiverType)kind) : Palette.ForRoad((RoadType)kind);
 
@@ -349,7 +316,7 @@ internal sealed class PathStrips
             var across = new Vector2(-piece.Tangents[j].Y, piece.Tangents[j].X);
             for (var k = 0; k <= Steps; k++)
             {
-                var at = (point + (across * _width * (((float)k / Steps) - 0.5f))) * MapSpace.TileSize;
+                var at = Bend(point + (across * _width * (((float)k / Steps) - 0.5f))) * MapSpace.TileSize;
                 surface.Vertices.Add(new Vector3(at.X, MapSpace.GroundY(_map, _level, at.X, at.Y) + _lift, at.Y));
                 surface.Normals.Add(normal);
                 surface.Uvs.Add(new Vector2((float)k / Steps, length / repeat));
@@ -443,7 +410,9 @@ internal sealed class PathStrips
             for (var k = 0; k <= Steps; k++)
             {
                 var (u, v) = ((float)k / Steps, (float)j / Steps);
-                var (wx, wz) = ((x + ((u - 0.5f) * _width)) * MapSpace.TileSize, (y + ((v - 0.5f) * _width)) * MapSpace.TileSize);
+                var at = new Vector2(x + ((u - 0.5f) * _width), y + ((v - 0.5f) * _width));
+                var world = (_rivers ? at : Bend(at)) * MapSpace.TileSize;
+                var (wx, wz) = (world.X, world.Y);
                 surface.Vertices.Add(new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + _lift + 0.004f, wz));
                 surface.Normals.Add(normal);
                 surface.Uvs.Add(new Vector2(u, v));
@@ -478,20 +447,39 @@ internal sealed class PathStrips
             return look;
         }
 
-        var name = FileName(kind);
+        if (kind == 0)
+        {
+            return _looks[kind] = null;
+        }
+
+        if (!_rivers)
+        {
+            var shader = GD.Load<Shader>("res://shared/shaders/road.gdshader");
+            return _looks[kind] = new Look(Road(shader, kind, false), Road(shader, kind, true), _width * 2);
+        }
+
+        var name = $"river_{((RiverType)kind).ToString().ToLowerInvariant()}";
         var path = $"{Folder}{name}.png";
         if (!ResourceLoader.Exists(path))
         {
             return _looks[kind] = null;
         }
 
-        var texture = Picture(path);
+        var texture = GD.Load<Texture2D>(path);
         var jointPath = $"{Folder}{name}_joint.png";
         var glow = _rivers && kind == (int)RiverType.Lava;
         return _looks[kind] = new Look(
             Material(texture, glow, _priority),
-            ResourceLoader.Exists(jointPath) ? Material(Picture(jointPath), glow, _priority + 1) : null,
+            ResourceLoader.Exists(jointPath) ? Material(GD.Load<Texture2D>(jointPath), glow, _priority + 1) : null,
             _width * texture.GetHeight() / texture.GetWidth());
+    }
+
+    private ShaderMaterial Road(Shader shader, int kind, bool joint)
+    {
+        var material = new ShaderMaterial { Shader = shader, RenderPriority = _priority + (joint ? 1 : 0) };
+        material.SetShaderParameter("joint", joint);
+        material.SetShaderParameter("kind", kind);
+        return material;
     }
 
     private static StandardMaterial3D Material(Texture2D texture, bool glow, int priority)
@@ -527,7 +515,7 @@ internal sealed class PathStrips
     }
 
     /// <summary>A kind's materials, and how many tiles one repeat of its strip's picture runs along.</summary>
-    private sealed record Look(StandardMaterial3D Strip, StandardMaterial3D? Joint, float Repeat);
+    private sealed record Look(global::Godot.Material Strip, global::Godot.Material? Joint, float Repeat);
 
     private sealed class Surface
     {

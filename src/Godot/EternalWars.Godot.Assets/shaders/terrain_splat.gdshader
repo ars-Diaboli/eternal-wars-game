@@ -1,9 +1,9 @@
-// The adventure map's ground (ADR-011, ADR-183, ADR-212): one mesh a level, splat-shaded.
+// The adventure map's ground (ADR-011, ADR-183, ADR-212, ADR-573): one mesh a level, splat-shaded.
 //
 // Which terrain a tile has comes from a map-sized texture (one texel a tile, the terrain's number); the terrains' pictures are the layers
 // of one texture array. Biomes run into each other along wandering lines that do not follow the tile grid:
 //  - each terrain's "influence" at a pixel is the share of its tiles in a small square round the pixel, so it rises from 0 to 1 over a
-//    band `blend_width` tiles to each side of a tile edge (a third of a tile: the border blends over two thirds of one) and a pixel
+//    band `blend_width` tiles to each side of a tile edge (nearly half a tile on each side) and a pixel
 //    further inside a tile is that tile's terrain alone;
 //  - the place the picture is read at is pushed about by a slow noise, so the lines wander;
 //  - where influences are close the terrains mix by height (height-based splat blending): each layer's alpha is its ground's height
@@ -22,7 +22,7 @@
 // A terrain with detail maps (a layer of `detail_layers`: normal XY, roughness, ambient occlusion) bends the light by its normal map, read
 // from above only (the sides stay flat), and gives its roughness and occlusion; the others are flat, 0.95 rough and unoccluded.
 // A terrain with a glow map (a layer of `glow_layers`, lava's cracks) gives off that light, from above only, mixed as its detail is.
-// The pictures are shown as painted (ADR-473): no tint on a terrain's own picture, the maps at their own strength, the broad patches faint.
+// Grass receives meadow variation and low banks near water receive a wet shingle band (ADR-573).
 // The waterline (ADR-478) is where the ground meets the water's surface (`sea_y`), not a tile's edge: above it the water terrains' bed gives
 // way to the land round it, and under it the land gives way to the bed, wherever both are near.
 // The tile grid is an overlay drawn here: thin anti-aliased lines along the tile edges, on when `grid` is.
@@ -42,6 +42,7 @@ uniform sampler2DArray albedo_layers : source_color, filter_linear_mipmap_anisot
 // Per terrain number: its layer and the colour multiplied into it.
 uniform int layer_of[MAX_TERRAINS];
 uniform vec4 tint_of[MAX_TERRAINS] : source_color;
+uniform int grass_id;
 // RG = the normal map's XY (OpenGL: green is up the picture), B = roughness, A = ambient occlusion. Layer 0 is unused (flat).
 uniform sampler2DArray detail_layers : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 // Per terrain number: its detail layer, 0 for none.
@@ -64,11 +65,14 @@ uniform float patch_strength : hint_range(0.0, 0.3) = 0.06;
 uniform float uv_scale = 0.125;
 
 // How far a border's blend reaches to each side of it, in tiles (at most 0.5).
-uniform float blend_width : hint_range(0.02, 0.5) = 0.33;
+uniform float blend_width : hint_range(0.02, 0.5) = 0.49;
+// Keep the narrower seam for shifted copies of the same picture and the original cliff blend.
+const float CELL_BLEND = 0.33;
+const float MATERIAL_DEPTH = 0.2;
 // How much a ground's relief counts against its influence (0 to 1): the wider, the further one ground's high parts reach into the other.
 uniform float height_relief : hint_range(0.0, 1.0) = 1.0;
 // How soft the line between the grounds is, in the same units: small = crisp outlines around each stone, large = a cross-fade.
-uniform float blend_depth : hint_range(0.01, 0.5) = 0.2;
+uniform float blend_depth : hint_range(0.01, 0.5) = 0.45;
 // How far the noise moves the borders, in tiles.
 uniform float edge_noise : hint_range(0.0, 0.5) = 0.3;
 // The side of a cell showing one shift of a picture, in tiles.
@@ -183,6 +187,15 @@ vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 
 	if (glow_of[terrain] > 0) {
 		glow = sides.y * textureGrad(glow_layers, vec3(p.xz, float(glow_of[terrain])), dx.xz, dy.xz).rgb;
 	}
+	if (terrain == grass_id && layer_of[terrain] > 0) {
+		// Dark moss in the hollows, warmer dry blades at the tips. Keep the PBR detail and blend height.
+		float light = dot(texel.rgb, vec3(0.2126, 0.7152, 0.0722));
+		vec3 moss = mix(vec3(0.30, 0.46, 0.26), vec3(0.55, 0.59, 0.24), smoothstep(0.22, 0.84, texel.a));
+		vec3 muted = mix(texel.rgb * vec3(0.85, 0.41, 0.89), light * moss, 0.68);
+		// Halfway in perceived brightness rather than linear energy.
+		vec3 midpoint = 0.5 * (sqrt(texel.rgb) + sqrt(muted));
+		texel.rgb = midpoint * midpoint;
+	}
 	return vec4(texel.rgb * tint_of[terrain].rgb, texel.a);
 }
 
@@ -193,7 +206,7 @@ vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 
 vec4 varied_sample(int terrain, vec3 p, vec2 cell, vec3 sides, vec3 dx, vec3 dy, out vec4 detail, out vec3 glow) {
 	ivec2 first = ivec2(floor(cell - 0.5));
 	vec2 past = cell - vec2(first + 1); // how far past the line between the first cells and the next, -0.5 to 0.5
-	vec2 next = vec2(ramp(past.x, blend_width / variation_cell), ramp(past.y, blend_width / variation_cell));
+	vec2 next = vec2(ramp(past.x, CELL_BLEND / variation_cell), ramp(past.y, CELL_BLEND / variation_cell));
 	float salt = float(layer_of[terrain]) * 17.31;
 	// The cell the pixel is in, and the ones across the nearer lines when it is within their band.
 	ivec2 own = ivec2(past.x > 0.0 ? 1 : 0, past.y > 0.0 ? 1 : 0);
@@ -228,12 +241,29 @@ vec4 varied_sample(int terrain, vec3 p, vec2 cell, vec3 sides, vec3 dx, vec3 dy,
 		top = max(top, h3);
 	}
 
-	float line = top - blend_depth;
+	float line = top - MATERIAL_DEPTH;
 	vec4 w = max(vec4(h0, h1, h2, h3) - line, 0.0);
 	float total = w.x + w.y + w.z + w.w;
 	detail = (detail * w.x + d1 * w.y + d2 * w.z + d3 * w.w) / total;
 	glow = (glow * w.x + g1 * w.y + g2 * w.z + g3 * w.w) / total;
 	return (result * w.x + t1 * w.y + t2 * w.z + t3 * w.w) / total;
+}
+
+// Only low banks need these reads. The weight reaches zero before a neighbour leaves the search.
+float shore_proximity(vec2 at) {
+	ivec2 center = ivec2(floor(at + 0.5));
+	float nearest_sq = 2.25;
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			ivec2 tile = center + ivec2(i, j);
+			int id = terrain_at(tile);
+			if (id == water_terrains.x || id == water_terrains.y) {
+				vec2 offset = at - vec2(tile);
+				nearest_sq = min(nearest_sq, dot(offset, offset));
+			}
+		}
+	}
+	return 1.0 - smoothstep(0.81, 2.25, nearest_sq);
 }
 
 void fragment() {
@@ -245,7 +275,8 @@ void fragment() {
 	vec2 at = local_position.xz / tile_size;
 	vec2 bend = vec2(soft_noise(at * 0.8), soft_noise(at * 0.8 + vec2(37.2, 17.9))) - 0.5;
 	vec2 wobble = vec2(value_noise(at * 3.3 + 5.5), value_noise(at * 3.3 + vec2(71.1, 9.4))) - 0.5;
-	vec2 read_at = at + (bend * 2.0 + wobble * 0.5) * edge_noise;
+	vec2 flecks = vec2(value_noise(at * 10.0), value_noise(at * 9.5 + 17.0)) - 0.5;
+	vec2 read_at = at + (bend * 2.2 + wobble * 1.24 + flecks * 0.64) * edge_noise;
 	vec2 cell = read_at / variation_cell + vec2(0.37, 0.61); // the cells' borders off the tile edges
 
 	// A border's band is narrower than half a tile, so only the nearest tile and the ones across its nearer edges (2 × 2) have a share.
@@ -291,6 +322,7 @@ void fragment() {
 	vec4 detail = FLAT_DETAIL;
 	vec3 glow = vec3(0.0);
 	float ground_height = 0.0;
+	float grass = float(terrains.x == grass_id);
 	if (influence.x >= 1.0) {
 		// Well inside a tile of one terrain (most pixels): that terrain alone.
 		vec4 texel = varied_sample(terrains.x, p, cell, sides, dx, dy, detail, glow);
@@ -324,6 +356,7 @@ void fragment() {
 		detail = (d0 * share.x + d1 * share.y + d2 * share.z + d3 * share.w) / total;
 		glow = (g0 * share.x + g1 * share.y + g2 * share.z + g3 * share.w) / total;
 		ground_height = dot(heights - influence, share) / total;
+		grass = dot(vec4(equal(terrains, ivec4(grass_id))), share) / total;
 	}
 
 	// The normal map read from above: its X along the map's x, its Y (up the picture) along -z.
@@ -365,19 +398,42 @@ void fragment() {
 		rock.rgb *= 1.0 - cliff_shade * steep;
 		float ground_stands = (1.0 - steep) + ground_height;
 		float rock_stands = steep + rock.a * height_relief;
-		float cliff_line = max(ground_stands, rock_stands) - blend_depth;
+		float cliff_line = max(ground_stands, rock_stands) - MATERIAL_DEPTH;
 		float ground_share = max(ground_stands - cliff_line, 0.0);
 		float rock_share = max(rock_stands - cliff_line, 0.0);
 		float shares = ground_share + rock_share;
 		color = (color * ground_share + rock.rgb * rock_share) / shares;
 		detail = (detail * ground_share + rock_detail * rock_share) / shares;
 		glow *= ground_share / shares;
+		grass *= ground_share / shares;
 		light_bend = (light_bend * ground_share + rock_bend * rock_share) / shares;
 	}
 
 	// Broad patches a little lighter and darker, so a wide plain of one texture does not read as a tiled picture; faint, so the pictures'
 	// own colours stay (the textures carry their own even variation, ADR-458).
 	color *= 1.0 + patch_strength * (2.0 * soft_noise(at * 0.13 + 5.0) - 1.0);
+
+	// Follow the actual grass contribution through splat transitions, including patches under rock.
+	if (grass > 0.0) {
+		float heath = soft_noise(at * 0.52 + vec2(23.5, 17.1)) * 0.57
+			+ value_noise(at * 1.72) * 0.28 + value_noise(at * 6.4) * 0.15;
+		float meadow = smoothstep(0.026, 0.12, color.g - color.r * 0.77) * grass;
+		vec3 palette = mix(vec3(0.36, 0.63, 0.98), vec3(1.65, 1.22, 0.82), smoothstep(0.33, 0.63, heath));
+		color = mix(color, color * palette, meadow);
+	}
+
+	float elevation = local_position.y - sea_y;
+	if (elevation > -0.2 && elevation < 0.84 && up_normal.y > 0.35) {
+		float beach = shore_proximity(at) * smoothstep(-0.2, 0.0, elevation) * smoothstep(0.35, 0.82, up_normal.y);
+		float bank = elevation + (value_noise(at * 4.2) - 0.5) * 0.18 + (value_noise(at * 16.0) - 0.5) * 0.1;
+		float sand = (1.0 - smoothstep(0.28, 0.69, bank)) * beach;
+		float soaked = (1.0 - smoothstep(0.09, 0.33, bank)) * beach;
+		vec3 shingle = vec3(0.29, 0.217, 0.148) * (0.52 + detail.w *
+			(0.6 * value_noise(at * 22.0) + 0.87 * value_noise(at * 69.0)));
+		color = mix(color, shingle, sand * 0.78);
+		color *= 1.0 - 0.65 * soaked;
+		detail.z = mix(detail.z, 0.45, soaked * smoothstep(-0.06, 0.04, bank));
+	}
 
 	vec2 edge = at + 0.5; // tile edges lie on whole numbers
 	// Only on the map's own tiles, not on the ground that continues past its edge under the fog.

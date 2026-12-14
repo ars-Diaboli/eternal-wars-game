@@ -11,6 +11,54 @@ namespace EternalWars.Core.Tests.Domain;
 /// </summary>
 public class ReliefSurfaceTests
 {
+    [Fact]
+    public void RollingGround_IsBoundedAndContinuousAcrossPartialMeshUpdates()
+    {
+        var map = new AdventureMap(8, 8);
+        for (var y = 0; y <= 8; y++)
+        {
+            for (var x = 0; x <= 8; x++)
+            {
+                map.SetCorner(0, x, y, 8);
+            }
+        }
+
+        var grid = LandscapeSurface.Grid(map, 0, -0.5f, -0.5f, 0.25f, 33, 33);
+        var part = LandscapeSurface.Grid(map, 0, -0.5f, -0.5f, 0.25f, 5, 6, 12, 15);
+        for (var i = 0; i < 12; i++)
+        {
+            for (var j = 0; j < 15; j++)
+            {
+                var x = ((i + 5) * 0.25f) - 0.5f;
+                var y = ((j + 6) * 0.25f) - 0.5f;
+                Assert.Equal(grid[i + 5, j + 6], part[i, j]);
+                Assert.Equal(LandscapeSurface.HeightAt(map, 0, x, y), part[i, j], 5);
+                Assert.InRange(Math.Abs(part[i, j] - ReliefSurface.HeightAt(map, 0, x, y)), 0f, LandscapeSurface.Amplitude);
+            }
+        }
+
+        Assert.NotEqual(grid[6, 8], grid[9, 8]);
+        Assert.Equal(LandscapeSurface.HeightAt(map, 0, -0.5f, 1), LandscapeSurface.HeightAt(map, 0, -3, 1));
+    }
+
+    [Fact]
+    public void RollingGround_LeavesWaterAndLowBanksAlone()
+    {
+        var map = new AdventureMap(8, 8);
+        for (var y = 0; y <= 8; y++)
+        {
+            for (var x = 0; x <= 8; x++)
+            {
+                map.SetCorner(0, x, y, x - 6);
+            }
+        }
+
+        for (var x = 0; x < 8; x++)
+        {
+            Assert.Equal(ReliefSurface.HeightAt(map, 0, x, 3), LandscapeSurface.HeightAt(map, 0, x, 3));
+        }
+    }
+
     private static AdventureMap RandomMap(int seed, int size = 8)
     {
         var random = new GameRandom((ulong)seed);

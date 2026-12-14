@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
@@ -42,17 +43,17 @@ public partial class ConditionsPanel : VBoxContainer
     private readonly Button _add = new() { Text = "Add condition" };
     private readonly CheckBox _standard = new() { Text = "Last team standing wins (defeat every enemy)" };
     private readonly CheckBox _elimination = new() { Text = "No towns and no heroes means defeat" };
-    private readonly SpinBox _grace = new() { MinValue = 0, MaxValue = 99, Step = 1, Suffix = "days without a town (0 = no countdown)" };
+    private readonly SpinBox _grace = new() { MinValue = 0, MaxValue = 99, Step = 1, Format = Texts.Line("number.town-grace", ("value", "%d")) };
     private readonly VBoxContainer _list = new();
     private readonly OptionButton _kind = new();
     private readonly OptionButton _player = new();
     private readonly OptionButton _town = new();
     private readonly OptionButton _resource = new();
-    private readonly SpinBox _amount = new() { MinValue = 1, MaxValue = 1_000_000, Step = 1, Value = 1000, Prefix = "x " };
-    private readonly SpinBox _day = new() { MinValue = 1, MaxValue = 1000, Step = 1, Value = 30, Prefix = "day " };
+    private readonly SpinBox _amount = new() { MinValue = 1, MaxValue = 1_000_000, Step = 1, Value = 1000, Format = Texts.Line("number.amount", ("value", "%d")) };
+    private readonly SpinBox _day = new() { MinValue = 1, MaxValue = 1000, Step = 1, Value = 30, Format = Texts.Line("number.day", ("value", "%d")) };
     private readonly OptionButton _object = new();
     private readonly OptionButton _prison = new();
-    private readonly SpinBox _deadline = new() { MinValue = 0, MaxValue = 1000, Step = 1, Prefix = "by day", Suffix = "(0 = no deadline)" };
+    private readonly SpinBox _deadline = new() { MinValue = 0, MaxValue = 1000, Step = 1, Format = Texts.Line("number.deadline", ("value", "%d")) };
     private readonly Label _status = new();
     private PicturePicker _hero = null!;
     private PicturePicker _artifact = null!;

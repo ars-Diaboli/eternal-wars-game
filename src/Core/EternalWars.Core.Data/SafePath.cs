@@ -28,7 +28,11 @@ public static class SafePath
         && name.IndexOfAny(Forbidden) < 0
         && name is not ("." or "..")
         && !name.EndsWith('.') && !name.EndsWith(' ') && !name.StartsWith(' ')
-        && !Devices.Contains(name.Split('.')[0].TrimEnd());
+        && !IsDevice(name);
+
+    internal static bool IsDevice(string name) => Devices.Contains(name.Split('.')[0].TrimEnd());
+
+    internal static string CleanName(string name) => new(name.Select(c => Forbidden.Contains(c) ? '_' : c).ToArray());
 
     /// <summary>The full path of the file <paramref name="name"/> in <paramref name="folder"/>; null when the name is not a plain file name.</summary>
     public static string? Child(string folder, string? name)

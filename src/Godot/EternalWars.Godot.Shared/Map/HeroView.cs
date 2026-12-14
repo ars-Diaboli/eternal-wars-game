@@ -79,7 +79,7 @@ public partial class HeroView : Node3D
         _shownPosition = hero.Position;
         _queuedPosition = hero.Position;
         Name = $"Hero_{hero.Id.Value}";
-        Position = OnGround(hero.Position);
+        Place(OnGround(hero.Position), hero.Position.Level);
         var color = Palette.ForPlayer(context.State, hero.Owner);
         var materials = new Dictionary<FigurePaint, Material>();
         _body = PlaceholderFigure.Build(PlaceholderFigure.Hero(hero.Class), FigureScale, paint =>
@@ -94,7 +94,6 @@ public partial class HeroView : Node3D
             // The selection ring in its owner's colour (ADR-309): the colour of the player whose HUD selected it.
             Material = new StandardMaterial3D { AlbedoColor = Palette.ForPlayer(context.State, hero.Owner), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
         };
-        _ring.Position = new Vector3(0, 0.05f, 0);
         AddChild(_ring);
 
         this.SubscribeWhileInTree<HeroMoved>(events, e =>
@@ -137,7 +136,7 @@ public partial class HeroView : Node3D
             {
                 if (e.Level == _shownPosition.Level && ReliefSurface.Reach(e.Area).Touches(_shownPosition))
                 {
-                    Position = OnGround(_shownPosition);
+                    Place(OnGround(_shownPosition), _shownPosition.Level);
                 }
             }
         });
@@ -223,7 +222,7 @@ public partial class HeroView : Node3D
             var turning = Math.Min(TurnSeconds, seconds / 2) / seconds;
             _queue.TweenMethod(Callable.From<float>(t =>
             {
-                Position = Between(from, to, StepEasing.Along(t, walk.First, walk.Last));
+                Place(Between(from, to, StepEasing.Along(t, walk.First, walk.Last)), to.Level);
                 var lean = walk.First && !walk.Last ? 1f - t : !walk.First && walk.Last ? -t : 0f;
                 _body.Position = new Vector3(0, BodyHeight + (HopHeight * StepEasing.Bob(t)), 0);
                 _body.RotationDegrees = new Vector3(0, StepEasing.Turn(walk.TurnFrom, walk.TurnTo, StepEasing.Smooth(t / turning)), lean * -LeanDegrees);
@@ -233,7 +232,7 @@ public partial class HeroView : Node3D
         else
         {
             _walking = false;
-            _queue.TweenCallback(Callable.From(() => Position = OnGround(to)));
+            _queue.TweenCallback(Callable.From(() => Place(OnGround(to), to.Level)));
         }
 
         _queue.TweenCallback(Callable.From(() =>
@@ -257,6 +256,14 @@ public partial class HeroView : Node3D
 
     private void UpdateVisibility() =>
         Visible = _context is null || (_shownPosition.Level == _context.Level && _context.CanSee(_hero) && _context.Shows(MapLayer.Heroes));
+
+    // Keep the rider upright while the selection ring follows the rolling surface (ADR-573).
+    private void Place(Vector3 at, int level)
+    {
+        Position = at;
+        var normal = MapSpace.GroundNormal(_context!.State.Map, level, at.X, at.Z);
+        _ring.Transform = new Transform3D(new Basis(new Quaternion(Vector3.Up, normal)), normal * 0.065f);
+    }
 
     private Vector3 OnGround(MapPosition position) => MapSpace.ToGround(_context!.State.Map, position);
 

@@ -201,6 +201,9 @@
 | [558](#adr-558-the-memory-setting-town-layouts-kept-a-faction-where-the-machine-has-room-a-loading-panel-where-it-has-not-owner-town-24-adr-306-adr-308-adr-530-adr-545-2026-12-13) | The memory setting: town layouts kept a faction where the machine has room, a loading panel where it has not (owner, TOWN-24, ADR-306, ADR-308, ADR-530, ADR-545, 2026-12-13) | implemented |
 | [563](#adr-563-the-models-simplified-where-their-size-on-the-map-does-not-call-for-their-triangles-within-half-a-percent-of-their-shape-the-owners-frame-budgets-for-the-nature-packs-owner-adr-521-adr-552-adr-554-adr-562-2026-12-13) | The models simplified where their size on the map does not call for their triangles, within half a percent of their shape; the owner's frame budgets for the nature packs (owner, ADR-521, ADR-552, ADR-554, ADR-562, 2026-12-13) | implemented |
 | [565](#adr-565-the-model-tools-in-the-repository-the-packs-notes-kept-catalog-rows-from-a-spec-originals-kept-and-compared-by-eye-what-lies-outside-the-repository-written-down-owner-adr-554-adr-563-adr-564-2026-12-14) | The model tools in the repository: the packs' notes kept, catalog rows from a spec, originals kept and compared by eye; what lies outside the repository written down (owner, ADR-554, ADR-563, ADR-564, 2026-12-14) | implemented |
+| [571](#adr-571-landscape-variants-resource-sites-and-grass-2026-12-14) | Landscape variants, resource sites and grass (2026-12-14) | implemented |
+| [572](#adr-572-road-surfaces-and-map-startup-2026-12-14) | Road surfaces and map startup (2026-12-14) | implemented |
+| [573](#adr-573-rolling-ground-and-shorelines-2026-12-14) | Rolling ground and shorelines (2026-12-14) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3687,3 +3690,45 @@ budgets.
   tracked `.import` files; "Outside the repository" (the packs, the tools to install, the local output folders); "Working with agents"
   (fan-out agents on Opus, merging agents' worktrees, the smoke suite's length, a LAN check in Godot, the flat grass texture), moved from
   one machine's agent memory; a pointer in `CLAUDE.md`'s commands.
+
+### ADR-571: Landscape variants, resource sites and grass (2026-12-14)
+
+**Status**: implemented
+
+The landscape catalog maps named editor objects to the existing blocking footprints. The generator samples
+only the base rows so art additions do not alter its weights, work counts or replay results. Existing rows
+select art by the majority terrain and position, independent of the gameplay random stream. Explicitly
+placed variants keep their chosen art. Geometry uses the original footprint centre and map orientation.
+
+The six resources have working mines, abandoned mines and deposits. The obelisk uses the same source
+pack. Shared 256 px PBR textures and vertex colours keep these models available at either texture setting.
+Terrain-specific stone scatter stays rigid. The grass shader maps the original albedo to moss and olive
+using height while retaining the owner's detail maps. The final grass colour is halfway between that
+grade and the original in approximate perceptual space.
+
+### ADR-572: Road surfaces and map startup (2026-12-14)
+
+**Status**: implemented
+
+The three road materials supersede the painted road strips in ADR-428. Dirt has worn tracks, gravel has
+fine aggregate and cobblestone uses small irregular fieldstones. The shader samples in world space so the
+same pattern runs across forks and chunk boundaries. Bend the ribbon and joint vertices together before
+sampling ground height. The links, movement costs, river art and saved maps are unchanged.
+
+Parallel Godot 4.8 editor runs stalled while setting the terrain shader and collecting threaded strip loads.
+Load path resources on demand and defer scenery loading until after terrain setup. This trades startup
+parallelism for predictable ordering. Later bulk scenery redraws can still prefetch (ADR-531).
+
+### ADR-573: Rolling ground and shorelines (2026-12-14)
+
+**Status**: implemented
+
+Keep authored heights, movement rules and existing cliff materials. Apply deterministic low swells to the
+render surface, limited to 0.28 tile above or below the base to keep roads and model bases close to the
+ground. Fade them out at low elevations to preserve the waterline. Mesh updates use the same coordinates
+as point samples for picking and placement, including the moving selection ring.
+
+Vary grass colour using the grass layer's contribution. Soften boundaries between terrains while retaining
+the narrower blend for shifted copies of one texture. Low banks near water receive granular sand with a
+darker, smoother wet edge. Limit the extra tile reads to low, gently sloping ground. Use the existing
+water surface and atmosphere.

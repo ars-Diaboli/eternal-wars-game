@@ -16,19 +16,26 @@ public sealed record BatchMap(
     IReadOnlyList<string> Unreachable,
     IReadOnlyList<string> MapErrors,
     IReadOnlyList<ZoneDensity> Density)
+    : SeedReport(Seed, Map.Generation.Attempt, SameTwice, Unreachable, MapErrors, Density, Map.Problems,
+        Map.Generation.Map.Fairness?.Starts ?? [], Map.Generation.Advisories, Map.Generation.Repairs)
 {
-    public int Attempt => Map.Generation.Attempt;
+    /// <summary>Copy only the numbers and messages. A gallery must not retain this map through a base reference.</summary>
+    public SeedReport Report() => new(Seed, Attempt, SameTwice, Unreachable, MapErrors, Density, Problems, Starts, Advisories, Repairs);
+}
 
-    public IReadOnlyList<string> Problems => Map.Problems;
-
-    public IReadOnlyList<StartMeasure> Starts => Map.Generation.Map.Fairness?.Starts ?? [];
-
-    /// <summary>The gaps in the measures the template makes advisory (ADR-550): the map passes with them.</summary>
-    public IReadOnlyList<string> Advisories => Map.Generation.Advisories;
-
-    /// <summary>What the fairness repairs changed on the map (ADR-551).</summary>
-    public IReadOnlyList<string> Repairs => Map.Generation.Repairs;
-
+/// <summary>One seed's checks without the generated map or its scenario.</summary>
+public record SeedReport(
+    ulong Seed,
+    int Attempt,
+    bool SameTwice,
+    IReadOnlyList<string> Unreachable,
+    IReadOnlyList<string> MapErrors,
+    IReadOnlyList<ZoneDensity> Density,
+    IReadOnlyList<string> Problems,
+    IReadOnlyList<StartMeasure> Starts,
+    IReadOnlyList<string> Advisories,
+    IReadOnlyList<string> Repairs)
+{
     /// <summary>Every check passed.</summary>
     public bool Passed => Problems.Count == 0 && SameTwice && Unreachable.Count == 0 && MapErrors.Count == 0;
 
@@ -133,7 +140,7 @@ public static class TemplateBatch
     /// each map as it is checked, on a worker thread, in any order. Cancelling stops starting maps and throws
     /// <see cref="OperationCanceledException"/>. Refuses a template with errors or a size it does not have up front (<see cref="ArgumentException"/>).
     /// </summary>
-    public static async Task<IReadOnlyList<BatchMap>> RunAsync(
+    public static Task<IReadOnlyList<BatchMap>> RunAsync(
         MapTemplate template,
         int size,
         ulong first,
@@ -141,9 +148,20 @@ public static class TemplateBatch
         ContentCatalogs? content = null,
         int? parallel = null,
         Action<BatchMap>? done = null,
-        CancellationToken cancel = default)
+        CancellationToken cancel = default) =>
+        SelectAsync(template, size, first, count, content, parallel, map =>
+        {
+            done?.Invoke(map);
+            return map;
+        }, cancel);
+
+    /// <summary>Project each map on its worker. Only the selected results accumulate over a large batch.</summary>
+    public static async Task<IReadOnlyList<T>> SelectAsync<T>(
+        MapTemplate template, int size, ulong first, int count, ContentCatalogs? content, int? parallel,
+        Func<BatchMap, T> select, CancellationToken cancel)
     {
         ArgumentNullException.ThrowIfNull(template);
+        ArgumentNullException.ThrowIfNull(select);
         ArgumentOutOfRangeException.ThrowIfLessThan(count, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(count, MaxCount);
         var workers = parallel ?? DefaultParallel;
@@ -160,13 +178,12 @@ public static class TemplateBatch
         }
 
         var seeds = Seeds(first, count);
-        var maps = new BatchMap[count];
+        var maps = new T[count];
         var options = new ParallelOptions { MaxDegreeOfParallelism = workers, CancellationToken = cancel };
         await Parallel.ForEachAsync(Enumerable.Range(0, count), options, (i, token) =>
         {
             token.ThrowIfCancellationRequested();
-            maps[i] = Check(template, size, seeds[i], content);
-            done?.Invoke(maps[i]);
+            maps[i] = select(Check(template, size, seeds[i], content));
             return ValueTask.CompletedTask;
         }).ConfigureAwait(false);
         return maps;
@@ -186,7 +203,7 @@ public static class TemplateBatch
     }
 
     /// <summary>The batch's numbers over the maps checked so far.</summary>
-    public static BatchSummary Summarize(IReadOnlyCollection<BatchMap> maps)
+    public static BatchSummary Summarize(IReadOnlyCollection<SeedReport> maps)
     {
         ArgumentNullException.ThrowIfNull(maps);
         return new BatchSummary(

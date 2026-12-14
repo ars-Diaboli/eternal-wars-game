@@ -6,11 +6,16 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+- Terrain mesh and placement share `LandscapeSurface` (ADR-573). Preserve the waterline and partial redraws.
+- Roads use world-space materials and shared bends. For map startup order see ADR-572.
+
+- All apps use Godot 4.8 .NET (ADR-569). Import each app separately after upgrading. Check the logs even on exit 0.
+
 - Phases 0–4 are closed in code. Phase 5 covers content and polish. Phase 6 has started with campaigns and
   story events (ADR-241, ADR-242). LAN, arena and tournament play are implemented.
-- Recent work covers scenery through generator v33 (ADR-564), rendering budgets (ADR-563) and the
-  [model pipeline](../docs/technical/development.md#nature-models) (ADR-565). For remaining art needs see
-  [environment gaps](../docs/content/environment-gaps.md) and [mine prompts](../docs/content/prompts/mine-prompts.md).
+- [Landscape variants](../src/Core/data/scenery-variants.csv), resource sites, obelisk, scatter and moss grass
+  are in place (ADR-571). See [environment gaps](../docs/content/environment-gaps.md) for remaining needs and
+  [the model pipeline](../docs/technical/development.md#nature-models) for rebuilding. Generator weights are unchanged.
 - Parallel smoke checks now fail on timeouts and resource leaks (ADR-566). Clutter loads once on the calling thread.
   Check startup cost when changing model loading. See [Choosing checks](../docs/technical/development.md#choosing-checks)
   and the gameplay, playtesting, asset and release skills in `.agents/skills/`.
@@ -19,8 +24,8 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 - [Decided, to build](roadmap.md#decided-to-build) lists garrison visibility on capture (MAP-38, ADR-520).
   Check fog, compare simulator runs and inspect golden games.
-- The [fourth code review](../docs/papers/code-health-plan-2026-12-11.md) has completed phases 0–5 (ADR-567).
-  Keep dependency locks current and lower the source scan counts as code moves into shared components. Check the roadmap for unresolved frame-time spikes, editor performance and LAN routes.
+- The [fourth code review](../docs/papers/code-health-plan-2026-12-11.md) has delivered phases 0–5 (ADR-567, ADR-568).
+  Check its [remaining work](../docs/papers/code-health-plan-2026-12-11.md#remaining-work) before closing the review. Map format 50 tracks removed hero ids.
 - Balance needs measurements for tier 5 and ability upgrades (ADR-507, `sim worth`). On prologue seed 1 the
   main armies can stall at 1.2 to 1. Border Watch's story is provisional.
 - Human checks remain for a full Ember March game, the prologue lessons and balance (ADR-474), and the

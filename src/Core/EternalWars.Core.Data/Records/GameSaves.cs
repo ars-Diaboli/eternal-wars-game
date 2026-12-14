@@ -80,9 +80,13 @@ public static class GameSaves
     /// <summary>A file name made of the player's text: characters a file name cannot hold become underscores.</summary>
     public static string Sanitize(string name)
     {
-        var invalid = Path.GetInvalidFileNameChars();
-        var cleaned = new string(name.Trim().Select(c => invalid.Contains(c) ? '_' : c).ToArray()).Trim('.', ' ');
-        return cleaned.Length == 0 ? "save" : cleaned;
+        var cleaned = SafePath.CleanName(name.Trim()).Trim('.', ' ');
+        if (cleaned.Length == 0)
+        {
+            return "save";
+        }
+
+        return SafePath.IsDevice(cleaned) ? "_" + cleaned : cleaned;
     }
 
     public static string PathFor(string folder, string name) => Path.Combine(folder, Sanitize(name) + GameRecordSerializer.SaveExtension);
