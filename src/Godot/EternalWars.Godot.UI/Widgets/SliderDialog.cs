@@ -55,8 +55,8 @@ public partial class SliderDialog : CanvasLayer
     private readonly HSlider _slider = new() { CustomMinimumSize = UiSizes.Width(320), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Step = 1 };
     private readonly Label _count = new() { CustomMinimumSize = UiSizes.Width(120), HorizontalAlignment = HorizontalAlignment.Center };
     private readonly SpinBox _typed = new() { Step = 1, Rounded = true, SelectAllOnFocus = true, TooltipText = "Type a number" };
-    private readonly CostLabel _total = new();
-    private readonly HBoxContainer _after = new();
+    private CostLabel? _total;
+    private HBoxContainer? _after;
     private Button? _confirm;
     private bool _done;
 
@@ -197,6 +197,8 @@ public partial class SliderDialog : CanvasLayer
 
         if (_request.CostOfOne is { } one)
         {
+            _total = new CostLabel();
+            _after = new HBoxContainer();
             frame.Content.AddChild(Line("Cost of one", new CostLabel(one, null)));
             frame.Content.AddChild(Line("Total", _total));
             frame.Content.AddChild(Line("After paying", _after));
@@ -267,7 +269,7 @@ public partial class SliderDialog : CanvasLayer
         var value = Value;
         _typed.SetValueNoSignal(value);
         _count.Text = _request.Describe?.Invoke(value) ?? $"{value} of {_request.Max}";
-        if (_request.CostOfOne is not { } one)
+        if (_request.CostOfOne is not { } one || _total is null || _after is null)
         {
             return;
         }

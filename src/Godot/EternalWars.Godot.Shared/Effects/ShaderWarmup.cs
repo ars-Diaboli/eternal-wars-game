@@ -47,6 +47,8 @@ public partial class ShaderWarmup : SubViewport
             RenderTargetUpdateMode = UpdateMode.Disabled, _roots = roots, _sun = sun, _environment = environment, _delay = delayFrames,
             _extras = extras ?? (() => []),
         };
+        // A replay seek can discard the viewport during the delay, before Build runs.
+        warmup.AddChild(warmup._stage);
         host.AddChild(warmup);
         return warmup;
     }
@@ -88,7 +90,6 @@ public partial class ShaderWarmup : SubViewport
 
     private void Build()
     {
-        AddChild(_stage);
         var camera = new Camera3D { Name = "Camera", Position = new Vector3(0, 1.2f, 3f), Far = 100f, Environment = _environment };
         AddChild(camera);
         camera.LookAt(Vector3.Zero);

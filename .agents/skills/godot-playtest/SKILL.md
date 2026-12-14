@@ -1,0 +1,13 @@
+---
+name: godot-playtest
+description: Run or troubleshoot Eternal Wars Godot playtests, scripted smoke scenarios, UI and input regressions, stalls, leaks and frame or memory budgets. Use for rendered app checks, not release packaging.
+---
+# Godot playtesting and profiling
+
+Use docs/technical/development.md sections Choosing checks, Running the apps and Godot smoke tests. Build before launch. Verify LFS, shared links and per-app imports when resources fail. Finish builds and imports before concurrent playtests.
+
+1. Choose a reproducible action and expected screen. Look up scenario names and AutoInput in tools/smoke-godot.ps1. Use a fresh -Out path under .shots, -Jobs 1 for isolation, and -NoBuild only on a current build. Check the selected count. For the full suite omit -Only and use parallel workers after a small concurrent run.
+2. Inspect frames before and after input. Verify the intended state changed, including focus, readable text, overlaps, controller or keyboard navigation where applicable. Test a second resolution or UI scale for layout changes. Check for unexpected fog reveals. Review godot.log even on exit 0.
+3. For a stall, record scenario, seed, frame and worker count. Capture thread stacks of the affected test process before stopping it. Compare serial and parallel runs. For leaks, repeat with Godot --verbose and identify orphan nodes, reference cycles and pending jobs. Fix ownership or synchronization at the source. Preserve errors and verify repeated entry and exit.
+4. For performance, compare identical maps, graphics settings, resolution and hardware without competing jobs. Use tools/perf-game.ps1 or tools/perf-editor.ps1 and separate first-run shader costs from steady-state frames. Record frame times, draws, primitives and memory against the existing budgets. Use tools/probes.ps1 -DryRun to inspect the combined plan.
+5. Report pass and failure counts, warnings, frames inspected and any untested interactions. Keep captures out of source control.

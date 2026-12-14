@@ -2,15 +2,11 @@
 
 Each phase ends with something **playable or usable** and a green test suite. Items are small enough to land in one
 change each; `❓` marks items that wait for a design answer in [open-questions.md](open-questions.md). Core items come
-with tests (CLAUDE.md); UI items are checked with `tools/smoke-godot.ps1` where a smoke scenario exists.
+with tests (AGENTS.md and CLAUDE.md); UI items are checked with `tools/smoke-godot.ps1` where a smoke scenario exists.
 
 Done items are summarised with their ADR numbers; the detail is in [the decision index](decisions/README.md) and the design docs.
 
-**Where we are (2026-11-12)**: Phases 0–2 are done; Phase 3 (ADR-114) and Phase 4 (ADR-117) are closed out in core, the apps and the
-editor, and the AI plays generated maps to the end (ADR-119). Phase 5 is in progress: magic is built (ADR-110, ADR-120, ADR-122, ADR-123)
-and every battle spell is in at all three ranks (ADR-149 to ADR-152, ADR-177); sieges, relics and war machine tuning are in (ADR-109, ADR-120, ADR-121); map events are complete: core, the game app (with the turn-start camera), quests, loops and run events, the editor's "Events" tab, the AI, campaign variables and the score check (ADR-124, ADR-127, ADR-128, ADR-129, ADR-131, ADR-132); map bans and random monsters, towns and hero placeholders are in (ADR-133). The views built but never run were seen in Godot (ADR-148).
-**Next**: (1) a person's full game on Ember March (the Phase 3 exit's last check); (2) the remaining Phase 5 items: presentation (the
-adventure map's relief and its splat-shaded ground are in, ADR-182, ADR-183); the few views not yet seen (below) when those spells or a game bring them up.
+See [active context](active-context.md) for the current focus and next steps.
 
 ## Open checks in Godot
 - [x] Godot run of (built and tested in core, the Godot part not run yet), seen with 13 new smoke scenarios (ADR-148):
@@ -591,7 +587,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] The complexity ratchet lowered to 30 once Phase 4 was done; the 14 methods above it suppressed by name, split when next changed
       (ADR-472). The plan is closed: `InfoSheets` as structured lines goes with the localisation after 1.0 (ADR-471)
 
-## Code health, fourth review ([plan](../docs/papers/code-health-plan-2026-12-11.md); Phases 0 and 1 done)
+## Code health, fourth review ([plan](../docs/papers/code-health-plan-2026-12-11.md); Phases 0–4 done)
 - [x] Phase 0, instruments (ADR-521): the exit leaks that failed the smoke suite; draw calls, memory and node counts in the perf
       reports with budgets; the simulator's counts pinned; the size ratchet, banned APIs in core, the guard and the agent's hook; the
       switch profiled by handler; the baselines in the plan
@@ -689,7 +685,12 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to
       about 1,200 with `sim balance` (a trial shortened duels by about nine days under both fogs); a mirrored template's treasure
       and guard gaps not repaired, Three Crowns' mine gaps rarely repairable; the shoot-weak cursor still switching at a 4/8
-      penalty and blind to Darkness (the fraction shows it); RMG-23 (resource piles at a mine's entrance) to answer
+      penalty and blind to Darkness (the fraction shows it)
+
+## Development tools
+- [x] Project skills for gameplay and balance, Godot playtests and asset intake alongside release packaging
+- [x] Parallel smoke runs with bounded execution, isolated engine data on Windows and Linux, loader and shutdown fixes,
+      resource leak checks and a named save/load check (ADR-566)
 
 ## Decided, to build
 - [ ] A map garrison that changes hands reveals the ground around it to its new owner (ADR-520, MAP-38): the reveal, a fog test, the

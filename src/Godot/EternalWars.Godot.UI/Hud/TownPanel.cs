@@ -105,6 +105,7 @@ public partial class TownPanel : PanelContainer, ITownScreen, ITownSectionHost
         box.AddHeading("Governor (Stewardship)");
         box.AddChild(_governor.Row);
         box.AddChild(_armies.Rows);
+        box.AddChild(_armies.HeroButton);
         box.AddChild(_caravan.Rows);
         box.AddChild(_transformer.Row);
         box.AddChild(_blacksmith.Row);

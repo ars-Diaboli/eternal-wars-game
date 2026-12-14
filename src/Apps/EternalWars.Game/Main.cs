@@ -90,6 +90,8 @@ public partial class Main : Node3D, IGameFlow
         _saves.BindMenu();
         _settings.Load();
         _audio.Start(); // the sound (ADR-486), once the volumes are loaded
+        GetTree().AutoAcceptQuit = false;
+        GetWindow().CloseRequested += () => _parts.Audio.Quit();
         _settings.AudioChanged += _audio.Apply;
         if (LaunchArguments.UiSample)
         {

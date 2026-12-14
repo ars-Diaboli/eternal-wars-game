@@ -16,6 +16,9 @@ param(
     [string]$Only = '*',
     # How many scenarios run at the same time (each is its own Godot process with its own settings and saves).
     [int]$Jobs = [Math]::Max(1, [Math]::Min(8, [int]([Environment]::ProcessorCount / 2))),
+    # A stalled Movie Maker must not hold its worker and the resolution group's override.cfg forever.
+    [ValidateRange(1, 2147483)]
+    [int]$TimeoutSeconds = 300,
     # Skip the build (the solution is built already).
     [switch]$NoBuild,
     # Lossless PNG frames instead of JPEG ones: several times slower (compressing the PNGs takes most of a run), for comparing frames exactly.
@@ -515,7 +518,7 @@ $scenarios = @(
     # saved-game screen, Start; Main menu again, Load opens the save list over the main menu (no message left from the game), "smoke" picked and
     # loaded: the saved-game screen with both colours played here, Start: Blue's day 1 with the hero before the dwelling.
     @{ Name = 'game-save-load'; App = 'EternalWars.Game'; Frames = 170; Map = $caravanMap
-       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:667,377;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,192;142:click:@Load#1;154:press:Start' },
+       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:667,338;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,154;140:expect:smoke;142:click:@Load#1;154:press:Start' },
     # Ember March (ADR-114): start, end the turn (the computer plays Red; its battle with the cavern guard shows, Enter on its result), open
     # the town screen with its building tree, close it.
     @{ Name = 'game-ember-march'; App = 'EternalWars.Game'; Frames = 90; Map = $emberMap
@@ -954,6 +957,10 @@ $run = {
     if ($scenario.App -eq 'EternalWars.Game' -and -not $scenario.MainMenu -and -not $scenario.Scene) { $userArgs += '--new-game' }
     $fps = if ($scenario.Fps) { $scenario.Fps } else { 10 }
 
+    # --settings and --saves isolate the game, but Godot also writes its own log and Vulkan pipeline cache under user://.
+    # Give each child a private data root without changing the environment of the other runspaces or the desktop.
+    $data = Join-Path $dir 'engine-data'
+    New-Item -ItemType Directory -Force $data | Out-Null
     $movie = Join-Path $dir ($using:Png ? 'frame.png' : 'frame.avi')
     # With many Godot processes starting at once, one now and then dies at start without a word (seen about once in 400 starts): that
     # one is started again, once, and its line says so. A run that reports an error is never repeated.
@@ -963,12 +970,37 @@ $run = {
         # A scenario with a Scene runs that scene instead of the app's main one (a style frame, ADR-294).
         $scene = if ($scenario.Scene) { @("--scene", $scenario.Scene) } else { @() }
         $audio = if ($using:Sound) { @() } else { @('--audio-driver', 'Dummy') }
-        $log = & $using:Godot --path (Join-Path $using:root "src/Apps/$($scenario.App)") @audio --write-movie $movie `
-            --fixed-fps $fps --quit-after $scenario.Frames @scene -- @userArgs 2>&1 | Out-String
-        $exit = $LASTEXITCODE
+        $start = [Diagnostics.ProcessStartInfo]::new($using:Godot)
+        $start.CreateNoWindow = $true
+        $start.UseShellExecute = $false
+        if ($IsWindows) { $start.Environment['APPDATA'] = $data }
+        elseif ($IsLinux) { $start.Environment['XDG_DATA_HOME'] = $data }
+        $start.RedirectStandardOutput = $true
+        $start.RedirectStandardError = $true
+        foreach ($arg in @('--path', (Join-Path $using:root "src/Apps/$($scenario.App)")) + $audio +
+                @('--write-movie', $movie, '--fixed-fps', $fps, '--quit-after', $scenario.Frames) + $scene + @('--') + $userArgs) {
+            $start.ArgumentList.Add($arg)
+        }
+        $process = [Diagnostics.Process]::Start($start)
+        try {
+            # Drain both pipes concurrently. A full stderr pipe can otherwise block Godot while the parent waits for stdout.
+            $stdout = $process.StandardOutput.ReadToEndAsync()
+            $stderr = $process.StandardError.ReadToEndAsync()
+            $timedOut = -not $process.WaitForExit($using:TimeoutSeconds * 1000)
+            if ($timedOut) {
+                $process.Kill($true)
+                $process.WaitForExit()
+            }
+            $exit = $process.ExitCode
+            $log = $stdout.Result + $stderr.Result
+            if ($timedOut) {
+                $log += "`nERROR: $($scenario.Name) exceeded $using:TimeoutSeconds seconds (seed $($scenario.Seed))."
+            }
+        }
+        finally { $process.Dispose() }
     } while ($tries -lt 2 -and $exit -ne 0 -and -not $log.Trim())
     Set-Content (Join-Path $dir 'godot.log') $log
-    if (-not $using:Png -and (Test-Path $movie)) {
+    if (-not $timedOut -and -not $using:Png -and (Test-Path $movie)) {
         # The film is Motion JPEG: every video chunk of its "movi" list is one frame's JPEG file, written out as it is.
         $bytes = [IO.File]::ReadAllBytes($movie)
         $at = 12
@@ -992,7 +1024,7 @@ $run = {
     }
 
     # By case: a warning's backtrace has frames such as godot_variant_call_error, which are not errors.
-    $errors = @($log -split "`n" | Where-Object { $_ -cmatch 'ERROR|Unhandled exception|Exception:' })
+    $errors = @($log -split "`n" | Where-Object { $_ -cmatch 'ERROR|Unhandled exception|Exception:|WARNING: .* (?:was|were) leaked\b' })
     $ok = $exit -eq 0 -and -not $errors
     $seconds = '{0,5:N1}s' -f $started.Elapsed.TotalSeconds
     if ($tries -gt 1) { $seconds += ' (second start)' }

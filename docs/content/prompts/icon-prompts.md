@@ -39,6 +39,7 @@ whichever sheet they come from.
 | [Buttons](#buttons) | aluminium | C · plain | BTN-1 … BTN-6 | buttons, the replay bar |
 | [Army and artifact buttons](#army-and-artifact-buttons) | aluminium | C · plain | ARM-1 … ARM-4 | the town, hero and exchange screens |
 
+<a id="detail-tiers"></a>
 The tiers set the style: **A** small objects in three-quarter view, **B** bold symbols seen flat from the front, **C** the plainest
 aluminium symbols, which the theme tints.
 

@@ -38,6 +38,9 @@ public partial class AudioDirector : Node
     private MusicMood? _mood;
     private float _surroundingsTimer;
     private AudioSettings _settings = AudioSettings.Default;
+    private bool _stopping;
+    private bool _quitting;
+    private ulong _stopAt = ulong.MaxValue;
 
     public SoundLibrary Library { get; } = new();
 
@@ -56,7 +59,8 @@ public partial class AudioDirector : Node
         get => _mood;
         set
         {
-            if (value == _mood)
+            // A departing map normally starts the menu music, including when the whole tree is exiting.
+            if (_stopping || value == _mood)
             {
                 return;
             }
@@ -92,6 +96,12 @@ public partial class AudioDirector : Node
 
     public override void _Ready()
     {
+        // Leave the mixer a complete frame before Godot tears down a fixed-length recording.
+        if (LaunchArguments.FrameLimit() is { } frames)
+        {
+            _stopAt = frames > 2 ? frames - 2 : 0;
+        }
+
         EnsureBuses();
         for (var i = 0; i < Voices; i++)
         {
@@ -133,7 +143,7 @@ public partial class AudioDirector : Node
     /// </summary>
     public void Play(SoundCue cue, float volumeDb = 0f)
     {
-        if (!IsInsideTree() || _voices.Count == 0)
+        if (_stopping || !IsInsideTree() || _voices.Count == 0)
         {
             return;
         }
@@ -168,8 +178,42 @@ public partial class AudioDirector : Node
 
     public override void _ExitTree() => TreeWatch.Remove<BaseButton>(Hook);
 
+    /// <summary>Give the mixer time to retire the playbacks while the scene tree still runs.</summary>
+    public void Quit(int exitCode = 0)
+    {
+        if (_quitting)
+        {
+            return;
+        }
+
+        _quitting = true;
+        StopPlayback();
+        var tree = GetTree();
+        tree.CreateTimer(0.1, ignoreTimeScale: true).Timeout += () => tree.Quit(exitCode);
+    }
+
+    private void StopPlayback()
+    {
+        _stopping = true;
+        SetProcess(false);
+        foreach (var child in GetChildren())
+        {
+            if (child is AudioStreamPlayer player)
+            {
+                player.Stop();
+                player.Stream = null;
+            }
+        }
+    }
+
     public override void _Process(double delta)
     {
+        if (Engine.GetProcessFrames() >= _stopAt)
+        {
+            StopPlayback();
+            return;
+        }
+
         var dt = (float)delta;
         StartMusic();
         Fade(_music, _mood is null || _musicWaiting ? Silent : 0f, dt); // while the mood's piece is on its way, what played before fades out

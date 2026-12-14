@@ -47,19 +47,12 @@ internal sealed class ClutterModels
             return (Terrain: terrain, Files: files.Where(f => f.StartsWith(prefix, StringComparison.Ordinal) && f.EndsWith(".glb", StringComparison.Ordinal)).ToList());
         }).ToList();
 
-        // Every model is read on Godot's loading threads side by side first (read one after another, they were most of the clutter's start).
-        // Only the file each model is drawn from: a light copy's full file asked for too would be read and kept as well.
-        var requested = generic.Select(g => g.File).Concat(terrains.SelectMany(t => t.Files)).Concat(plants.Select(p => $"{p.Model}.glb"))
-            .Select(file => PathsOf(file).FirstOrDefault(path => ResourceLoader.Exists(path))).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        foreach (var path in requested)
-        {
-            ResourceLoader.LoadThreadedRequest(path);
-        }
-
+        // Clutter is loaded once per process. Concurrent scene requests for this large set can deadlock
+        // Godot workers even before the first mesh is duplicated (ADR-566). Keep this batch on the calling thread.
         foreach (var (kind, fallback, file) in generic)
         {
             _generic[kind] = _models.Count;
-            _models.Add(Load(file, tint: true, requested) ?? new Model(fallback.Mesh, fallback.Lift, Tint: true));
+            _models.Add(Load(file, tint: true) ?? new Model(fallback.Mesh, fallback.Lift, Tint: true));
         }
 
         foreach (var (terrain, terrainFiles) in terrains)
@@ -67,7 +60,7 @@ internal sealed class ClutterModels
             var variants = new List<int>();
             foreach (var file in terrainFiles)
             {
-                if (Load(file, tint: false, requested) is { } model)
+                if (Load(file, tint: false) is { } model)
                 {
                     variants.Add(_models.Count);
                     _models.Add(model);
@@ -80,7 +73,7 @@ internal sealed class ClutterModels
         var loaded = new Dictionary<SceneryArtModel, int>();
         foreach (var plant in plants)
         {
-            if (Load($"{plant.Model}.glb", tint: false, requested, plant.Sways ? 0.12f : 0f, SceneryModels.ClutterScale) is { } model)
+            if (Load($"{plant.Model}.glb", tint: false, plant.Sways ? 0.12f : 0f, SceneryModels.ClutterScale) is { } model)
             {
                 loaded[plant] = _models.Count;
                 _models.Add(model);
@@ -167,15 +160,15 @@ internal sealed class ClutterModels
     private static int Gcd(int a, int b) => b == 0 ? a : Gcd(b, a % b);
 
     /// <summary>
-    /// A model read on the loading threads (<paramref name="requested"/>), or null when there is no such file or it holds no mesh: swaying
+    /// A model from the selected texture set, or null when there is no such file or it holds no mesh: swaying
     /// <paramref name="sway"/> of its height (null: grass and flowers do, stones and bones not, by its file name), drawn
     /// <paramref name="scale"/> times its size.
     /// </summary>
-    private Model? Load(string file, bool tint, HashSet<string> requested, float? sway = null, float scale = 1f)
+    private Model? Load(string file, bool tint, float? sway = null, float scale = 1f)
     {
         foreach (var path in PathsOf(file))
         {
-            if (requested.Contains(path) && ResourceLoader.LoadThreadedGet(path) is PackedScene scene && Load(scene, file, tint, sway, scale) is { } model)
+            if (ResourceLoader.Exists(path) && ResourceLoader.Load(path) is PackedScene scene && Load(scene, file, tint, sway, scale) is { } model)
             {
                 return model;
             }

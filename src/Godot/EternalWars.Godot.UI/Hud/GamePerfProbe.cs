@@ -16,6 +16,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// <param name="Batches">How many batches the map's object views draw with, every level summed.</param>
 /// <param name="Busy">Whether the game still prepares in the background what it keeps (the town layouts, ADR-558): the settling waits for it.</param>
 /// <param name="Switches">How many turns to hand over.</param>
+/// <param name="Quit">Shut down the game with the probe's exit code.</param>
 public sealed record GamePerfHost(
     Action Start,
     Func<string> Contents,
@@ -24,6 +25,7 @@ public sealed record GamePerfHost(
     Func<(int Redrawn, int Kept)> LastRebuild,
     Func<int> Batches,
     Func<bool> Busy,
+    Action<int> Quit,
     int Switches = 8);
 
 /// <summary>
@@ -265,7 +267,7 @@ public partial class GamePerfProbe : Node
             GD.PrintErr($"Could not write {_report}: {e.Message}");
         }
 
-        GetTree().Quit(4);
+        _host.Quit(4);
     }
 
     private void Finish()
@@ -281,7 +283,7 @@ public partial class GamePerfProbe : Node
             var text = timings.Text();
             File.WriteAllText(_report, text + "\n");
             GD.Print(text);
-            GetTree().Quit(timings.Misses().Count == 0 ? 0 : 3);
+            _host.Quit(timings.Misses().Count == 0 ? 0 : 3);
         }
         catch (Exception e)
         {

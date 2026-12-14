@@ -1,6 +1,34 @@
 # Development guide
 
-Build, test and asset-link commands are in the root `CLAUDE.md`.
+Start with the root `AGENTS.md` (Codex) or `CLAUDE.md` (Claude Code).
+
+## Choosing checks
+
+Run from the repository root. Build once with `dotnet build EternalWars.sln` before using the Debug shortcuts below.
+Rebuild after edits. Finish builds before launching Godot and wait for it to exit before rebuilding.
+
+| Change | Check |
+|---|---|
+| Source or build files | Run [the guard](#guardrails) manually outside Claude Code. In PowerShell with Git for Windows and no `sh` on PATH, use `& "$env:ProgramFiles/Git/bin/sh.exe" tools/guard.sh`. Confirm a nonzero test count in `tests/EternalWars.Core.Tests/obj/guard.log`. |
+| One rule or event | For example, `dotnet test --solution EternalWars.sln --no-build --filter-class "*EventBusTests"`. Replace the class pattern and verify tests were selected. Run the full suite for rule changes or broad edits with `dotnet test --solution EternalWars.sln`. |
+| Commands, AI, saves or replays | `dotnet run --project tools/EternalWars.Tools.Sim --no-build -- selftest`. Use [record and replay](#headless-simulator) to reproduce a particular game. Investigate changed pins before regenerating any baseline. |
+| Generator or templates | Start with `maps --template duel --seed 1 --maps 1 --days 14` in the simulator. Use the Release commands in [CI](../../.github/workflows/ci.yml) for all templates and speed limits. |
+| UI, input or assets | Pick affected [smoke scenarios](#godot-smoke-tests) by name in `tools/smoke-godot.ps1`. The 2D harness exercises the shared rules without the 3D map. See the example below. |
+| Frame time or memory | Use [game timing](#game-timing), [editor timing](#editor-timing) or [probes](#scheduled-probes) on an idle machine. |
+| Art or packaging | Check [external inputs](#outside-the-repository) before the [model pipeline](#nature-models). For a [release](#release-build), the `release-build` skill packages a committed ref. |
+
+For a quick check of all three apps, set `$env:GODOT` to the .NET console executable in the current PowerShell session.
+On Windows, check `$HOME/Desktop/Godot_v4.7.2-stable_mono_win64/` if it is unset. Follow [Running the apps](#running-the-apps)
+for the initial import. Use a fresh output directory to keep earlier captures.
+
+```powershell
+$out = Join-Path $PWD ".shots/check-$(Get-Date -Format yyyyMMdd-HHmmss)"
+./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only 'game-ridges,editor-ridges,harness-guard-battle' -Out $out
+```
+
+Check each `godot.log` and inspect the map, editor and battle frames. Missing `res://.godot/imported/` files
+can mean that only some apps have imported recent assets. Check LFS files and the shared links, then import the
+affected apps one at a time because they share the same source assets and import metadata.
 
 ## Toolchain
 - .NET SDK 10 (pinned in `global.json`, `rollForward: latestFeature`).
@@ -21,11 +49,23 @@ may be committed), or:
 ```powershell
 godot --path src/Apps/EternalWars.Game [-- --map=<file.ewmap.json>]
 ```
-In a fresh clone, import assets once per app (`<Godot console exe> --headless --path src/Apps/<App> --import`) or
-every texture load fails. Run later, to give a new resource its `.uid` (a smoke run does not make one), the import also rewrites
-hundreds of tracked `.import` files (line endings only; `models/objects/textures/object_antique.png.import` uncompressed with a new uid each
-time) and makes `.import` files for pictures another session left untracked: note `git status --porcelain` before, then restore the
-files it newly changed (`git checkout -- <files>`) and keep only the new `.uid` and your own pictures' `.import`.
+On a fresh clone, fetch Git LFS assets, build the solution and populate each app's own cache. Repeat the import
+for affected apps after an asset update. Set `$env:GODOT` first as described in [Choosing checks](#choosing-checks).
+
+```powershell
+git status --porcelain
+./tools/link-shared-assets.ps1
+foreach ($app in 'Game', 'MapEditor', 'Harness2D') {
+    & $env:GODOT --headless --audio-driver Dummy --path "src/Apps/EternalWars.$app" --import
+    if ($LASTEXITCODE -ne 0) { throw "Import failed for $app" }
+}
+git status --porcelain
+```
+
+Inspect import logs for errors even on exit 0. Import assigns new resources their `.uid` files. A smoke run does not.
+Compare status before and after. Godot can rewrite hundreds of tracked `.import` files for line endings, change
+`models/objects/textures/object_antique.png.import` to uncompressed with a new UID, and create sidecars for
+another session's untracked pictures. Preserve pre-existing changes and intended metadata. Revert only verified import noise.
 
 App arguments (after `--`): `--map=`, `--new-game` (game opens on the new-game screen, not the main menu), `--replay=<file>` (the
 replay viewer on a replay or save),
@@ -60,11 +100,12 @@ missing or bad value, an option given twice or a missing argument is `error: ...
 | Command | Does |
 |---|---|
 | `battle haven.pikeman:20,haven.archer:10 inferno.hell-hound:12 [--runs N] [--seed S]` | battle statistics |
+| `ai [--runs N] [--level L] [--upgraded] [--spells] [--siege]` | compare the battle AI with the preceding level from both sides of each town matchup |
 | `record <file> [--days N] [--seed S] [--computer]` / `replay <file>` | record a game (`--computer`: Red is a computer player, its battles fought within one command) / verify a replay and print how long reading and replaying it took (what loading it costs) |
 | `selftest` | determinism + replay check (CI) |
 | `game --map towns [--days N] [--runs N] [--record f]` | AI plays every slot; prints fights won/lost by kind, what is left on the map, garrison hero moves |
 | `game --template duel [--size N] [--players N]` | same on a new generated map per run (as the new-game screen would) |
-| `game ... --weight Name=value` | overrides one `AiWeights` number for the adventure AI (repeatable; only `game`, `maps`, `selftest`); an unknown name, a bad value or a negative one is an error listing the names |
+| `game ... --weight Name=value` | overrides one `AiWeights` number for the adventure AI (repeatable; only `game`, `maps`, `balance`, `selftest`); an unknown name, a bad value or a negative one is an error listing the names |
 | `game ... --fog refog` | plays with shroud and refog instead of permanent reveal (the AI then sees only what is in sight) |
 | `game ... --length L` | a tournament map lasts L days (its default, 14, otherwise; an error on any other map), and `--days` defaults to past its battle; every run that reaches the battle prints the champions' levels and army values, and the runs together the least, median and most |
 | `game ... --profile` | also the time of each AI turn, its path searches and cost maps (count, routes found, tiles expanded, time; `PathFinder.Counters`), its battle estimates (asked, played, time; `BattleEstimateCounters`), its target lists, memory refreshes, caravan searches, explorations and their tiles, threat lists, enemy reaches and town rounds (`WorkCounters`, with the time spent exploring, on enemy reaches and in the towns) and battles, per player, per week and for the slowest turns, with the memory the turns allocated and the collector's pauses in them. Counts are the same on every run of a seed, times vary by about 10 %; `WorkCountPinTests` pins the counts of two short games ([below](#guardrails)). Run a Release build (`-c Release`) for timings; the latest baseline is in `docs/papers/code-health-plan-2026-12-11.md` (Phase 0) |
@@ -77,15 +118,25 @@ missing or bad value, an option given twice or a missing argument is `error: ...
 | `layout <template> [--size N] [--seed S] [--rects] [--terrain] [--seeds N]` | zone layout as text; `--terrain` the generated map; `--seeds N` batch-checks N seeds with timing |
 | `generate <template> --out <file> [--profile] [--max-seconds N]` / `export towns\|demo\|ember --out <file>` | write a generated / built-in map; `--profile` prints each attempt's time by stage (`GenerationProfile`: layout, terrain, connections, settlements, roads, rivers, free paths, treasure, obelisks, signs, path joins, obstacles, water, relief, fairness; the fairness check runs beside the relief, so its line is the time it took past the relief), then each attempt's problems under the stage that met them, `--max-seconds` exits 1 when generating took longer |
 | `towns [--runs N] [--upgraded]`, `lines [...]`, `creatures [--write f.csv]` | town-army round robin; creature lines vs their tier; weekly power table |
-| `worth [--tiers 1,2,3,4] [--seeds 32] [--yardstick id,...]` | each playable creature line's worth as ADR-507 measures it ([below](#creature-worth)) |
+| `worth [--tiers 1,2,3,4] [--seeds 32] [--yardstick id,...]` | each playable creature line's worth across at least two seeds as ADR-507 measures it ([below](#creature-worth)) |
+
+For a quick reproduction, `maps --template duel --seed 1 --maps 1 --density 0` skips the separate density batch.
+Keep that batch for validation. The `density` command exits 1 if any zone mean misses its target.
+Use the default 20 seeds to assess the distribution. A single seed can fall outside the band.
 
 Templates are named by name (`"Two against two"`), file key (`2v2`, `duel`, `ffa-4`) or path.
 Debug env vars: `EW_SIM_EXPLAIN=10,25` (on those days, each hero's best targets as the AI sees them,
 `AdventureAi.Explain`), `EW_SIM_GUARDS=1` (every monster stack, explored or not), `EW_SIM_TRACE=1` (battles, defeated heroes, adventure spells cast, and after each turn where every hero stands with its army power and mana).
 
 ## Godot smoke tests
-`./tools/smoke-godot.ps1 -Godot <Godot .NET console exe> [-Only 'game-*,editor-minimap'] [-Jobs 8] [-NoBuild] [-Png] [-Seed <n>] [-Sound]` runs the scenarios listed in
-the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` takes one wildcard or several separated by commas). **A pass only means no errors: look at the frames.**
+`./tools/smoke-godot.ps1 -Godot <Godot .NET console exe> [-Only 'game-*,editor-minimap'] [-Jobs 8] [-TimeoutSeconds 300] [-NoBuild] [-Png] [-Seed <n>] [-Sound]` runs the scenarios listed in
+the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` takes one wildcard or several separated by commas). **Check the frames even on a pass.**
+- Each launch has its own timeout. A timeout stops that process tree, records the seed in `godot.log` and fails the scenario.
+  Engine errors, unhandled exceptions, nonzero exits and leaked-object or RID warnings also fail the run (ADR-566).
+  On Windows and Linux each scenario keeps Godot's user data, including the Vulkan cache, in its own `engine-data/`.
+  For intermittent loading problems repeat the same mix with the original worker count and capture stacks before the timeout.
+- The game stops playback before a fixed frame limit so the audio mixer can release its streams. For sound checks
+  allow two extra frames at the end. Interactive quit and game timing probes give the mixer a short interval before exiting.
 - The scenarios run silent (Godot's `--audio-driver Dummy`), as do `perf-editor.ps1`, `perf-game.ps1` and the release script's launch
   check; `-Sound` on the three scripts plays the apps' sound, for checking audio.
 - Frames are `frame00000000.jpg`, … (zero-based), cut out of the scenario's `frame.avi` (Motion JPEG). `-Png` writes lossless

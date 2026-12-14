@@ -8,6 +8,10 @@ restates them.
 1. [project-brief.md](project-brief.md): what the game is, the code layout, the rules every change follows (one screen).
 2. [active-context.md](active-context.md): what was done last, what is next, known problems.
 3. Then only what the task needs:
+   - [documentation index](../docs/README.md) for design, catalogs, art prompts and plans;
+   - [architecture](../docs/technical/architecture.md) for dependencies and feature locations,
+     [events](../docs/technical/event-system.md) for ordering, [choosing checks](../docs/technical/development.md#choosing-checks)
+     for tests, simulation and app verification;
    - the design doc of the area (`docs/design/*.md`) for the rules as they are now;
    - [decisions/README.md](decisions/README.md) for an ADR by number or category, then that one entry, not the whole file;
    - [roadmap.md](roadmap.md) for an item's checkbox, [open-questions.md](open-questions.md) for an unanswered design point.
@@ -27,7 +31,10 @@ restates them.
 - **A decision** gets the next free ADR number (in [decisions/README.md](decisions/README.md)), goes at the bottom of its category
   file with a row in that file's table and in the index, and the matching design doc states the new rule. Accepted ADRs are never
   rewritten; a later one supersedes them and the old one's status says so.
-- **A finished piece of work** ticks its roadmap item (with the ADR number) and refreshes [active-context.md](active-context.md).
+- **A finished piece of work** ticks its roadmap item (with the ADR number when applicable) and refreshes [active-context.md](active-context.md).
+  Keep the handoff to about one screen. Replace old summaries with current work, actionable next steps and unresolved risks.
+  Link to ADRs and the roadmap for details. Keep local paths, run logs and past measurements out of the handoff.
 - **An answered question** leaves [open-questions.md](open-questions.md) with one line under its "Answered" list.
+  Move its anchor with the answer so existing links from decisions and papers still resolve.
 - Code refers to decisions by number only (`ADR-024`), never by file, so ADRs can move between files.
 - No change history in the design docs or here outside the ADRs; git and the ADRs keep it.

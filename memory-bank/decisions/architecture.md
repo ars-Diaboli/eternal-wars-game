@@ -70,6 +70,7 @@
 | [535](#adr-535-scheduled-probes-the-timing-scripts-run-on-a-timer-each-run-kept-and-compared-with-the-last-adr-521-2026-12-12) | Scheduled probes: the timing scripts run on a timer, each run kept and compared with the last (ADR-521, 2026-12-12) | implemented |
 | [536](#adr-536-the-state-digest-is-written-straight-into-its-hash-adr-213-adr-532-2026-12-12) | The state digest is written straight into its hash (ADR-213, ADR-532, 2026-12-12) | implemented |
 | [546](#adr-546-the-ui-tiers-written-rules-as-source-scans-with-allow-lists-that-only-shrink-adr-438-adr-496-adr-521-adr-540-adr-543-adr-544-2026-12-12) | The UI tier's written rules as source scans, with allow-lists that only shrink (ADR-438, ADR-496, ADR-521, ADR-540, ADR-543, ADR-544, 2026-12-12) | implemented |
+| [566](#adr-566-game-loading-and-shutdown-in-parallel-smoke-runs-2026-12-14) | Game loading and shutdown in parallel smoke runs (2026-12-14) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1476,3 +1477,21 @@ No handler above 50 ms and a start under 5.5 s are not reached.
   Each scan made to fail by a planted offence, a comment and a log line beside it not counted. Seven smoke scenarios before and
   after the fixes (the action buttons, the tavern's book, the Grail, hot-seat, the turn timer, the editor's paste and Grail):
   the editor's frames identical, the game's at noise level. The guard about 2 s longer (98 tests).
+
+### ADR-566: Game loading and shutdown in parallel smoke runs (2026-12-14)
+**Status**: implemented (2026-12-14).
+
+- **Evidence**. Two parallel smoke processes blocked in `Foliage.Swaying` at `Resource.Duplicate` during
+  `ClutterModels` construction. Waiting for the entire threaded batch before duplicating still hung in
+  `LoadThreadedGet`. Native stacks showed the loader workers waiting. A separate graphics run stalled on
+  shutdown after its final frame. Its native stack did not establish the same cause.
+- **Decision**. Load the shared ground clutter synchronously once per process. Keep the texture fallback order,
+  scenery prefetch and parallel smoke workers. Accept possible extra startup cost to avoid the loader stall.
+  Each smoke process has a private data directory on Windows and Linux, drains both output streams concurrently
+  and fails on timeout or a reported object or RID leak. A timeout is a failed check even if a recording exists.
+- **Ownership**. Stop playback while mixing can still run and prevent map exit from restarting menu music.
+  Parent the harness garrison control and the warm-up stage immediately. Allocate price controls only for priced
+  dialogs. A replay seek can remove a warm-up before its first draw.
+- **Checks**. Repeat the two ridges scenarios, harness guard battle, graphics changes, town armies,
+  exchange gestures, replay play-on and save/load together with eight workers. Inspect the save name and
+  restored turn. The [smoke guide](../../docs/technical/development.md#godot-smoke-tests) covers the full suite.

@@ -3,9 +3,18 @@ using Godot;
 
 namespace EternalWars.Godot.Shared;
 
-/// <summary>User command-line arguments, i.e. those after <c>--</c>: <c>godot --path . -- --map=foo.ewmap.json</c>.</summary>
+/// <summary>App arguments after <c>--</c> and the engine's frame limit for scripted runs.</summary>
 public static class LaunchArguments
 {
+    /// <summary>Godot consumes --quit-after before OS.GetCmdlineArgs. Ignore app arguments after the separator.</summary>
+    internal static ulong? FrameLimit()
+    {
+        var args = System.Environment.GetCommandLineArgs().TakeWhile(arg => arg != "--").ToArray();
+        var limit = Array.IndexOf(args, "--quit-after");
+        return limit >= 0 && limit + 1 < args.Length && ulong.TryParse(args[limit + 1], out var frames) && frames > 0
+            ? frames : null;
+    }
+
     public static string? MapPath => Value("--map=");
 
     /// <summary>A settings file to use instead of the one in the user data folder (smoke tests start from the defaults).</summary>

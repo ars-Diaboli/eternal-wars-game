@@ -19,7 +19,7 @@ internet play. Vision and pillars: [docs/design/overview.md](../docs/design/over
 | 3 Apps | `src/Apps/EternalWars.{Game,MapEditor,Harness2D}` | Composition and input mapping only |
 | Tests and tools | `tests/EternalWars.Core.Tests`, `tools/EternalWars.Tools.Sim`, `tools/*.ps1` | Tests cover Tier 1; the sim runs games headless |
 
-## Hard rules (also in CLAUDE.md)
+## Hard rules (see AGENTS.md and CLAUDE.md)
 - State changes only in Domain services, which publish past-tense `sealed record` events after mutating; views subscribe with
   `SubscribeWhileInTree<T>` and never poll ([event-system.md](../docs/technical/event-system.md)).
 - A running game changes only through `session.Execute(command)` (ADR-036); rules draw randomness only from `GameState.Random`.

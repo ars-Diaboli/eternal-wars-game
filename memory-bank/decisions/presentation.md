@@ -2451,6 +2451,7 @@ other rows keep their boxes. With the dead trees (4,500–19,000 triangles a pie
   cannot build one); their key shows the reason on the status line. The Hall and Recruitment always open; a building is still built from
   the Hall.
 
+<a id="adr-437-map-objects-drawn-as-their-own-models-objectidglb-one-for-every-ground-the-owners-16-pickups-in-owner-adr-429-2026-11-30"></a>
 ### ADR-437: Map objects drawn as their own models, object_<id>.glb, one for every ground; the owner's 16 pickups in (owner, ADR-429, 2026-11-30)
 **Status**: implemented (2026-11-30). View only: no rule, save, map format or LAN change.
 
