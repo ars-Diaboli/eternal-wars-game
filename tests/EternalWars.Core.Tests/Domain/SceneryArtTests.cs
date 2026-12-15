@@ -22,6 +22,200 @@ public class SceneryArtTests
         return SceneryDressing.Of(map, definition, new MapPosition(x, y), definition.Footprint.Oriented(orientation), orientation);
     }
 
+    [Theory]
+    [InlineData("scenery_landmark_cold_spring")]
+    [InlineData("scenery_landmark_frost_hollow")]
+    [InlineData("scenery_landmark_bearberry_bank")]
+    [InlineData("scenery_landmark_sootthorn_brake")]
+    [InlineData("scenery_landmark_burial_gate")]
+    [InlineData("obstacle_cotton_hummock")]
+    [InlineData("scenery_landmark_blister_field")]
+    [InlineData("scenery_landmark_cave_pearls")]
+    [InlineData("scenery_landmark_cinderwood_stump")]
+    [InlineData("scenery_landmark_crows_nest")]
+    [InlineData("scenery_landmark_hoarfrost_thicket")]
+    [InlineData("scenery_landmark_red_winterberries")]
+    [InlineData("obstacle_roped_lava")]
+    [InlineData("obstacle_sea_cobbles")]
+    [InlineData("scenery_landmark_blue_crystal_spray")]
+    [InlineData("clutter_frost_rosette")]
+    [InlineData("clutter_rubble_heath")]
+    [InlineData("clutter_clay_scales")]
+    [InlineData("clutter_halite_crust")]
+    [InlineData("clutter_split_shale")]
+    [InlineData("scenery_landmark_cairn_of_the_north")]
+    [InlineData("scenery_landmark_three_sisters")]
+    [InlineData("scenery_volcano_large_fire_caldera")]
+    public void ReviewedOriginalsUseTheirOwnMeshes(string model)
+    {
+        Assert.Null(TerrainArt.For(model));
+        Assert.Null(ScreeArt.For(model));
+        var folder = model.Split('_')[0] switch { "scenery" => "scenery", "clutter" => "clutter", _ => "nature" };
+        var path = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models", folder);
+        Assert.True(File.Exists(Path.Combine(path, model + ".glb")));
+        if (folder != "scenery")
+            Assert.True(File.Exists(Path.Combine(path, "256", model + ".glb")));
+    }
+
+    [Theory]
+    [InlineData("obstacle_lichen_crown", "obstacle_riven_tor", "nature")]
+    [InlineData("obstacle_moss_matriarch", "obstacle_bald_cypress", "nature")]
+    [InlineData("clutter_ochre_gravel", "scenery_shingle", "scenery")]
+    [InlineData("scenery_landmark_slack_mountain", "scenery_erratics", "scenery")]
+    public void SharedModelsKeepTheirOwnFitAndFinish(string key, string mesh, string folder)
+    {
+        var art = Assert.IsType<ScreeArt>(ScreeArt.For(key));
+        Assert.Equal(mesh, art.Mesh);
+        Assert.True(art.Width > 0 && art.Height > 0 && art.Depth > 0);
+        var path = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models", folder);
+        Assert.True(File.Exists(Path.Combine(path, art.Mesh + ".glb")));
+        var albedo = folder == "scenery" ? art.Texture : "textures/" + art.Texture + "_albedo.png";
+        Assert.True(File.Exists(Path.Combine(path, albedo)));
+    }
+
+    [Fact]
+    public void FittedFamiliesKeepDistinctFinishesAtBothResolutions()
+    {
+        var root = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models");
+        var models = Art.Models.Select(m => m.Model).Concat(SceneryVariants.All.Select(v => v.Model)).Distinct();
+        var fitted = models.Select(ScreeArt.For).OfType<ScreeArt>()
+            .Where(a => a.Texture.EndsWith("_albedo.png", StringComparison.Ordinal)).GroupBy(a => a.Mesh);
+        foreach (var group in fitted)
+        {
+            if (group.Key is not ("scenery_knolls" or "scenery_hummock"))
+                Assert.True(group.Count() > 1, group.Key);
+            Assert.Equal(group.Count(), group.Select(a => a.Texture).Distinct().Count());
+            var folder = group.Key.StartsWith("tree_", StringComparison.Ordinal) ? "nature" : "scenery";
+            foreach (var tier in new[] { "", "256" })
+            {
+                Assert.True(File.Exists(Path.Combine(root, folder, tier, group.Key + ".glb")), group.Key);
+                foreach (var art in group)
+                {
+                    Assert.True(File.Exists(Path.Combine(root, "scenery", tier, art.Texture)), art.Texture);
+                    Assert.True(art.Width > 0 && art.Height > 0 && art.Depth > 0);
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("scenery_landmark_glass_fault", "outcrop_deep")]
+    [InlineData("scenery_landmark_ore_loading_dock", "adit_slate")]
+    [InlineData("scenery_landmark_timber_crib", "adit_rust")]
+    [InlineData("scenery_landmark_blighted_cleft_boulders", "blighted_cleft_boulders_albedo")]
+    [InlineData("scenery_ruins_small_fire", "outcrop_fire")]
+    [InlineData("scenery_fissure_short_dry", "rift_dry")]
+    public void SharedFinishesMatchTheMeshTextureLayout(string name, string finish)
+    {
+        Assert.Equal($"textures/{finish}.png", TerrainArt.For(name)?.Texture);
+    }
+
+    [Fact]
+    public void SharedLandmarks_KeepTheirFootprintsAndUseTerrainFinishes()
+    {
+        var folder = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models/scenery");
+        var groups = SceneryVariants.All.Where(v => TerrainArt.For(v.Model) is not null)
+            .GroupBy(v => TerrainArt.For(v.Model)!.Mesh).ToDictionary(g => g.Key, g => g.ToArray());
+        Assert.Equal(10, groups["scenery_tor"].Length);
+        Assert.Equal(8, groups["scenery_arch"].Length);
+        Assert.Equal(8, groups["scenery_talus"].Length);
+        Assert.Equal(9, groups["scenery_pillars_large_cold"].Length);
+        Assert.Equal(5, groups["scenery_mire_medium_wet"].Length);
+        Assert.Equal(5, groups["scenery_mire_large_wet"].Length);
+        Assert.Equal(5, groups["scenery_pond_large_wet"].Length);
+        Assert.Equal(4, groups["scenery_double_arch"].Length);
+        Assert.Equal(8, groups["scenery_fins"].Length);
+        Assert.Equal(2, groups["scenery_column_ring"].Length);
+        Assert.Equal(4, groups["scenery_wave"].Length);
+        Assert.Equal(5, groups["scenery_terrace"].Length);
+        Assert.Equal(5, groups["scenery_ledges"].Length);
+        Assert.Equal(4, groups["scenery_boulder"].Length);
+        Assert.Equal(7, groups["scenery_cleft"].Length);
+        Assert.Equal(2, groups["scenery_ore_crib"].Length);
+        Assert.Equal(2, groups["scenery_dolmen"].Length);
+        Assert.Equal(2, groups["scenery_windfall"].Length);
+        Assert.Equal(5, groups["scenery_erratics"].Length);
+        Assert.Equal(3, groups["scenery_river_stones"].Length);
+        Assert.Equal(3, groups["scenery_river_sedge"].Length);
+        Assert.Equal(10, groups["scenery_crater_medium_dead"].Length);
+        Assert.Equal(10, groups["scenery_crater_large_dead"].Length);
+        Assert.Equal(7, groups["scenery_ruins_small_cold"].Length);
+        Assert.Equal(8, groups["scenery_ruins_medium_fire"].Length);
+        Assert.Equal(8, groups["scenery_ruins_large_cold"].Length);
+        Assert.Equal(7, groups["scenery_mound_large_cold"].Length);
+        Assert.Equal(5, groups["scenery_lake_medium_wet"].Length);
+        Assert.Equal(4, groups["scenery_fissure_down_fire"].Length);
+        Assert.Equal(5, groups["scenery_mountain_medium_deep"].Length);
+        Assert.Equal(4, groups["scenery_mountain_large_dry"].Length);
+        Assert.Equal(3, groups["scenery_ruins_large_dry_tower"].Length);
+        Assert.Equal(5, groups["scenery_fissure_short_fire"].Length);
+        Assert.Equal(4, groups["scenery_pressure_ridge"].Length);
+        Assert.Equal(6, groups["scenery_paired_stones"].Length);
+        Assert.Single(groups["scenery_mineral_spring"]);
+        Assert.Equal(3, groups["scenery_mine_portal"].Length);
+        Assert.Equal(3, groups["scenery_erosion_arch"].Length);
+        Assert.Single(groups["scenery_slab_cairn"]);
+        Assert.Equal(4, groups["scenery_glacial_erratic"].Length);
+        Assert.Equal(3, groups["scenery_shelf_rock"].Length);
+        Assert.Equal(2, groups["scenery_ice_ravine"].Length);
+        Assert.Single(groups["scenery_quartz_fan"]);
+        Assert.Equal(3, groups["scenery_fungus_ring"].Length);
+        Assert.Single(groups["scenery_stone_trio"]);
+        Assert.Equal(3, groups["scenery_spring_basin"].Length);
+        Assert.Equal(3, groups["scenery_spire_grove"].Length);
+        Assert.Equal(3, groups["scenery_fault"].Length);
+        Assert.Equal(5, groups["scenery_lake_large_wet"].Length);
+        Assert.Equal(3, groups["scenery_mountain_medium_dry"].Length);
+        Assert.Equal(3, groups["scenery_ruins_small_dry_tower"].Length);
+        Assert.Equal(3, groups["scenery_ruins_medium_dry_tower"].Length);
+        Assert.Equal(4, groups["scenery_mountain_large_fire"].Length);
+        Assert.Equal(6, groups["scenery_mountain_small_dry"].Length);
+        Assert.Equal(8, groups["scenery_fissure_long_fire"].Length);
+        Assert.True(File.Exists(Path.Combine(folder, "textures/rift_emission.png")));
+        foreach (var (mesh, variants) in groups)
+        {
+            Assert.True(File.Exists(Path.Combine(folder, mesh + ".glb")), mesh);
+            var mask = variants[0].Definition.Footprint.Rows;
+            var finishes = new HashSet<string>();
+            foreach (var variant in variants)
+            {
+                var art = TerrainArt.For(variant.Model)!;
+                Assert.True(File.Exists(Path.Combine(folder, art.Texture)), art.Texture);
+                var footprint = variant.Definition.Footprint;
+                Assert.Equal(mask, footprint.Rows);
+                Assert.Equal(mask, footprint.Oriented(new Orientation(art.Degrees / 90, art.Mirror)).Rows);
+                finishes.Add(art.Texture);
+            }
+
+            if (variants.Length > 1)
+                Assert.True(finishes.Count > 1, mesh);
+        }
+    }
+
+    [Fact]
+    public void WallVariants_ShareOneSegmentAlignedWithEveryBlockedCell()
+    {
+        var folder = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models/scenery");
+        var walls = SceneryVariants.All.Where(v => v.Row.StartsWith("scenery.wall.", StringComparison.Ordinal)).ToList();
+        Assert.Equal(80, walls.Count);
+        Assert.True(File.Exists(Path.Combine(folder, WallArt.Segment + ".glb")));
+        var textures = new HashSet<string>();
+        foreach (var variant in walls)
+        {
+            var wall = Assert.IsType<WallArt>(WallArt.For(variant.Model));
+            Assert.True(File.Exists(Path.Combine(folder, wall.Texture)), wall.Texture);
+            textures.Add(wall.Texture);
+            Assert.Equal(variant.Definition.Footprint.OccupiedCells.Select(c => (c.Dx, c.Dy)), wall.Cells);
+            foreach (var (a, b) in wall.Cells.Zip(wall.Cells.Skip(1)))
+            {
+                Assert.Equal(b.X - a.X, (int)MathF.Round(MathF.Cos(wall.Angle)));
+                Assert.Equal(b.Z - a.Z, (int)MathF.Round(MathF.Sin(wall.Angle)));
+            }
+        }
+
+        Assert.Equal(8, textures.Count);
+    }
+
     [Fact]
     public void EveryModel_SuitsTwoGroundsOrMore_AndItsFileIsThere()
     {
@@ -30,7 +224,9 @@ public class SceneryArtTests
         Assert.All(Art.Models, m =>
         {
             Assert.True(m.Terrains.Count >= 2, $"{m.Model} suits {m.Terrains.Count} ground");
-            Assert.True(File.Exists(Path.Combine(root, "src/Godot/EternalWars.Godot.Assets/models", m.Folder, m.Model + ".glb")), $"{m.Model}.glb is missing");
+            var mesh = ScreeArt.For(m.Model)?.Mesh ?? m.Model;
+            var folder = mesh.StartsWith("scenery_", StringComparison.Ordinal) ? "scenery" : m.Folder;
+            Assert.True(File.Exists(Path.Combine(root, "src/Godot/EternalWars.Godot.Assets/models", folder, mesh + ".glb")), $"{mesh}.glb is missing");
         });
     }
 

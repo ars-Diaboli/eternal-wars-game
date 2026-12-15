@@ -1,10 +1,15 @@
 # Active context
 
-**2026-12-15** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
+**2026-12-16** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
 The [roadmap](roadmap.md) tracks progress, the [decision index](decisions/README.md) records why,
 and [open questions](open-questions.md) tracks owner decisions. No design question currently blocks work.
 
 ## Current work
+
+- The [asset pipeline](../docs/technical/development.md) keeps the 23 reviewed originals on their own meshes. See `ReviewedOriginalsUseTheirOwnMeshes` for their IDs. Keep the 1024 px finishes, placement masks and canopy wind bindings intact when changing `TerrainArt` or `ScreeArt`.
+
+- Generator v34 and the shared adventure map view use [water by shoreline](../docs/design/presentation.md) (ADR-580). Check `editor-coasts` and `game-shores` for waves and shoreline transitions.
+
 
 - [Environment gaps](../docs/content/environment-gaps.md) distinguishes named landscape variants from nature pack coverage. Use the regional-landmarks smoke fixture for the six priority grounds.
 

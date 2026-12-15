@@ -31,6 +31,54 @@ BIOMES = {
 }
 NAMES = dict(zip(BIOMES, 'Briar Heather Amber Rime Fen Ash Ember Slate'.split()))
 
+# Keep both catalog rows. TerrainArt selects the stone texture and rotation for each.
+SHARED_STONE = {'scenery_ruins_small_moor': 'scenery_ruins_small_cold'}
+SHARED_STONE.update({f'scenery_fissure_down_{family}': 'scenery_fissure_down_fire'
+                     for family in ('cold', 'dry', 'green',)})
+SHARED_STONE.update({f'scenery_mountain_medium_{family}': 'scenery_mountain_medium_deep'
+                     for family in ('fire_spires', 'dead_spires', 'cold', 'moor',)})
+SHARED_STONE.update({f'scenery_ruins_small_{family}': 'scenery_ruins_small_cold'
+                     for family in ('deep', 'green', 'dry', 'dead', 'fire')})
+SHARED_STONE.update({f'scenery_pillars_large_{family}': 'scenery_pillars_large_cold'
+                     for family in ('fire','green','moor','dead','wet','deep','fire_crystals','deep_crystals')})
+SHARED_STONE.update({f'scenery_mire_medium_{family}': 'scenery_mire_medium_wet'
+                     for family in ('green','moor','dead','deep')})
+SHARED_STONE.update({f'scenery_mire_large_{family}': 'scenery_mire_large_wet'
+                     for family in ('green','moor','dead','deep')})
+SHARED_STONE.update({f'scenery_pond_large_{family}': 'scenery_pond_large_wet'
+                     for family in ('dry','green','deep','wet_spring')})
+SHARED_STONE.update({f'scenery_mountain_large_{family}': 'scenery_mountain_large_dry'
+                     for family in ('moor', 'deep', 'green',)})
+SHARED_STONE.update({f'scenery_fissure_short_{family}': 'scenery_fissure_short_fire'
+                     for family in ('deep', 'cold', 'wet', 'dry')})
+SHARED_STONE.update({f'scenery_lake_large_{family}': 'scenery_lake_large_wet'
+                     for family in ('moor', 'deep', 'dry', 'green')})
+SHARED_STONE.update({f'scenery_mountain_medium_{family}': 'scenery_mountain_medium_dry'
+                     for family in ('wet', 'dead',)})
+SHARED_STONE.update({f'scenery_ruins_small_{family}_tower': 'scenery_ruins_small_dry_tower'
+                     for family in ('fire', 'moor',)})
+SHARED_STONE.update({f'scenery_ruins_medium_{family}_tower': 'scenery_ruins_medium_dry_tower'
+                     for family in ('fire', 'moor',)})
+SHARED_STONE.update({f'scenery_mountain_large_{family}': 'scenery_mountain_large_fire'
+                     for family in ('dead', 'green_spires', 'wet')})
+SHARED_STONE.update({f'scenery_mountain_small_{family}': 'scenery_mountain_small_dry'
+                     for family in ('moor', 'fire', 'dead', 'deep', 'wet')})
+LAKES = ('wet', 'green', 'cold', 'dead', 'dry')
+SHARED_STONE.update({f'scenery_lake_medium_{family}': 'scenery_lake_medium_wet'
+                     for family in LAKES if family != 'wet'})
+SHARED_STONE.update({f'scenery_mound_large_{family}': 'scenery_mound_large_cold'
+                     for family in BIOMES if family not in ('wet', 'cold')})
+SHARED_STONE.update({f'scenery_ruins_large_{family}_tower': 'scenery_ruins_large_dry_tower'
+                     for family in ('fire', 'moor')})
+for shape, base in [('crater_large', 'dead'), ('crater_medium', 'dead'), ('ruins_large', 'cold'),
+                    ('ruins_medium', 'fire'), ('fissure_long', 'fire')]:
+    finishes = list(BIOMES)
+    if shape.startswith('crater'):
+        finishes.extend(['deep_sinkhole', 'fire_sinkhole'])
+    for finish in finishes:
+        if finish != base:
+            SHARED_STONE[f'scenery_{shape}_{finish}'] = f'scenery_{shape}_{base}'
+
 
 def rgb(code):
     return tuple(int(code[i:i+2], 16) for i in (0, 2, 4))
@@ -53,7 +101,7 @@ def png(path, pixels):
     path.write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR', header)+chunk(b'IDAT', zlib.compress(raw))+chunk(b'IEND', b''))
 
 
-def textures(out):
+def textures(out, *, walls=False):
     """Tileable mineral grain, broken bedding planes and small faults."""
     out.mkdir(exist_ok=True)
     rng = np.random.default_rng(12801)
@@ -75,9 +123,47 @@ def textures(out):
     png(out/'setpiece_stone_albedo.png', np.stack((tone, tone, tone+body*6), -1))
     png(out/'setpiece_stone_normal.png', 127.5*(1+normal))
     png(out/'setpiece_stone_orm.png', np.stack((247-65*vein, 207+body*18, np.zeros_like(y)), -1))
+    if walls:
+        # Mineral faces and weathering vary independently of the shared mortar and bevels.
+        for i, (biome, (_, palette)) in enumerate(BIOMES.items()):
+            dark, mid, light, growth, *_ = (np.array(rgb(c)) for c in palette.split())
+            strata = np.sin(tau*((i%4+1)*x+(i+2)*y)+body*2.7)
+            weather = noise(5+i) + .35*noise(37)
+            face = mid + (light-mid)*np.clip(.46+.26*body+.11*strata, 0, 1)[...,None]
+            deposits = growth if biome in ('wet', 'green', 'moor') else light
+            cover = np.clip(weather-(.12 if biome == 'cold' else .65), 0, 1)[...,None]
+            face = face*(1-cover)+deposits*cover
+            # Keep masonry and rock relief clear of directional bands.
+            stone = mid + (light-mid)*.34
+            patina = cover*.55 if biome in ('wet','green','moor','cold') else 0
+            mineral = stone+(deposits-stone)*patina+(body*9+grit*8)[...,None]
+            png(out/f'wall_{biome}.png', mineral)
+            if biome != 'fire':
+                # The shared fissures reserve the first 24 rows for the channel.
+                floor = dark*.75 + mid*.25
+                png(out/f'rift_{biome}.png', np.where((y<.094)[...,None], floor+grit[...,None]*5, mineral))
+            if biome in LAKES or biome in ('moor', 'deep'):
+                # Top half is the bank, lower half the water, with a shallower rim.
+                depth, rim = (np.array(rgb(c)) for c in palette.split()[-2:])
+                distance = np.hypot((x-.5)*2, (y-.75)*4)
+                edge = np.clip(distance**3 + body*.07, 0, 1)[...,None]
+                water = depth + (rim-depth)*edge + body[...,None]*7
+                if biome == 'cold':
+                    water = water*.36 + light*.64 + vein[...,None]*26
+                png(out/f'lake_{biome}.png', np.where((y<.5)[...,None], face, water))
+                if biome == 'wet':
+                    spring = water + np.array([14, 53, 65]) + 27*vein[...,None]
+                    png(out/'lake_spring.png', np.where((y<.5)[...,None], face, spring))
+            if biome in ('fire', 'deep'):
+                png(out/f'{biome}_sinkhole.png', face*.68 + (light-dark)*vein[...,None]*1.3)
+            if biome == 'fire':
+                png(out/'rift_fire.png', mineral)
+                emission = np.zeros_like(face)
+                emission[:24] = [255, 115, 18]
+                png(out/'rift_emission.png', emission)
 
 
-def export(path, points, faces):
+def export(path, points, faces, *, regions=None, detail=None):
     """One indexed surface per material. Vertex colours store local mineral bands and occlusion."""
     blob = bytearray()
     accessors, views, primitives, mats = [], [], [], []
@@ -94,6 +180,24 @@ def export(path, points, faces):
         accessors.append(acc)
         return len(accessors)-1
 
+    if path.stem in ('scenery_mire_medium_wet','scenery_mire_large_wet','scenery_pond_large_wet'):
+        # Merge the sedges into the bank surface, preserving their back faces when the batch sets a single finish.
+        for a,b,c in faces.pop('leaves', []):
+            faces['stone'].append((a,b,c))
+            faces['stone'].append(tuple(range(len(points), len(points)+3)))
+            points.extend([points[c],points[b],points[a]])
+    deposit_start = len(points)
+    for tri in faces.pop('deposit', []):
+        faces['stone'].append(tuple(range(len(points), len(points)+3)))
+        points.extend([points[i] for i in tri])
+    seam_start = len(points)
+    lake = path.stem in ('scenery_mineral_spring', 'scenery_lake_medium_wet', 'scenery_lake_large_wet', 'scenery_mire_medium_wet',
+                         'scenery_mire_large_wet', 'scenery_pond_large_wet')
+    if path.stem in ('scenery_fissure_long_fire', 'scenery_fissure_down_fire', 'scenery_fissure_short_fire') or lake:
+        # Isolate the fissure floor's UVs so only the lava material glows there.
+        for tri in faces.pop('water' if lake else 'magma'):
+            faces['stone'].append(tuple(range(len(points), len(points)+3)))
+            points.extend([points[i] for i in tri])
     pts = np.array(points)
     for name, tris in faces.items():
         ids, idx = np.unique(np.array(tris).ravel(), return_inverse=True)
@@ -110,6 +214,28 @@ def export(path, points, faces):
         colors = np.round(np.clip(pts[ids, 3:]/255, 0, 1)**2.2*255).astype('u1')
         colors = np.column_stack((colors, np.full(len(colors), 255, dtype='u1')))
         uv = p[:, [0, 2]] + p[:, 1:2]*np.array([.38, .77])
+        if detail is not None:
+            nn, uv = detail[0][ids], detail[1][ids]
+        elif regions is not None:
+            # Facets have independent corners. Drop the dominant normal axis so a steep
+            # face gets as much texture space as a horizontal one. Leave a mip gutter.
+            axis = np.argmax(abs(nn), axis=1)
+            uv[:, 0] = np.where(axis == 0, p[:, 2], p[:, 0])
+            uv[:, 1] = np.where(axis == 1, p[:, 2], p[:, 1])
+            uv = .25 + .215*uv/np.maximum(np.max(abs(p)), 1)
+            region = regions[ids]
+            uv += .5*np.column_stack((region % 2, region // 2))
+        elif lake:
+            width, height = {'scenery_mineral_spring': (3,3), 'scenery_lake_large_wet': (5,4), 'scenery_mire_large_wet': (5,3),
+                             'scenery_pond_large_wet': (3,2)}.get(path.stem, (4,3))
+            uv[:, 0] = .5 + p[:, 0]*(.96/width)
+            uv[:, 1] = np.where(ids >= seam_start, .75, .25) + p[:, 2]*(.441/height)
+            if path.stem == 'scenery_mineral_spring':
+                uv[:, 1] = np.where(ids >= seam_start, .76 + .14*p[:, 2], .23 + .14*p[:, 2])
+                deposits = (ids >= deposit_start) & (ids < seam_start)
+                uv[deposits, 1] = .51
+        elif len(points) > seam_start:
+            uv[:, 1] = np.where(ids >= seam_start, .046, .54 + .58*p[:, 2])
         attr = dict(POSITION=store(p.astype('<f4'), 'VEC3', 5126, True),
                     NORMAL=store(nn.astype('<f4'), 'VEC3', 5126),
                     COLOR_0=store(colors, 'VEC4', 5121),
@@ -128,6 +254,8 @@ def export(path, points, faces):
                scenes=[dict(nodes=[0])], nodes=[dict(mesh=0, name=path.stem)], meshes=[dict(primitives=primitives)],
                materials=mats, images=[dict(uri='textures/setpiece_stone_'+s+'.png') for s in ('albedo', 'normal', 'orm')],
                textures=[dict(source=i) for i in range(3)], accessors=accessors, bufferViews=views, buffers=[dict(byteLength=len(blob))])
+    if detail is not None:
+        doc['images'] = [dict(uri=f'textures/{key}.png') for key in detail[2]]
     data = json.dumps(doc, separators=(',', ':')).encode()
     data += b' '*(-len(data) % 4)
     path.write_bytes(struct.pack('<4sIII4s', b'glTF', 2, 28+len(data)+len(blob), len(data), b'JSON') +
@@ -403,24 +531,23 @@ class Land:
                     if self.biome == 'cold' and row == courses-missing-1:
                         tint = self.top
                     self.solid(a, b, row*.17-.035, size*.501, width*.53, .178, tint, angle, 'brick')
-            for k in range(int(length)+1):
-                along = .16+(length-.32)*k/int(length) if length >= 1 else .25
+            for k in range(1 if intact else int(length)+1):
+                along = .22 if intact else .16+(length-.32)*k/int(length) if length >= 1 else .25
                 a, b = x+c*along, z+s*along
                 for m in range(3 if not intact else 4):
                     self.solid(a, b, m*.21-.04, .18-m*.012, .235-m*.018, .22,
                                shade(self.mid, u(.74, 1.24)), angle, 'block')
 
         phase = u(0,tau)
-        if wall and w > 1 and h > 1:
-            # Diagonal cells touch only at a point. Use a broken curtain and rubble in the breaches.
-            angle = pi/4 if self.cells[0][0] == 0 else 3*pi/4
-            for i,j in self.cells:
-                run(i+.5-.492*cos(angle), j+.5-.492*sin(angle), angle, .984, 6, True)
-        elif wall:
-            ax, az = self.cells[0]
-            bx, bz = self.cells[-1]
-            angle = atan2(bz-az, bx-ax)
-            run(ax+.5-.27*cos(angle), az+.5-.27*sin(angle), angle, hypot(bx-ax,bz-az)+.54, 6, True)
+        if wall:
+            # One tile, with a buttress on one end. Keep debris inside the tile even at 45 degrees.
+            self.dark, self.mid, self.top = [(v,)*3 for v in (147, 226, 249)]
+            run(0, .5, 0, 1, 6, True)
+            for _ in range(6):
+                size = u(.035, .085)
+                self.solid(u(.25, .75), .5+self.rng.choice((-1, 1))*u(.21, .29), -.03,
+                           size, size*.74, size*1.35, self.mid, u(0,tau), 'chip', 5)
+            return
         else:
             run(.24, .29, 0, w-.48, 7 if not variant else 5)
             run(.37, .39, pi/2, h-.68, 5 if not variant else 7)
@@ -437,10 +564,12 @@ class Land:
                                    .14, .10, .181, mix(self.mid, self.top, u(0,.64)), a+pi/2, 'brick')
             else:
                 # Broken rafters across the exposed court.
+                start = len(self.pts)
                 for k in range(4):
                     self.solid(w*.51, h*u(.36,.74), .024*k, w*.29, .065, .11, self.dark, u(-.4,.4), 'brick')
+                self.rafters = slice(start, len(self.pts))
         for i,j in self.cells:
-            for k in range(9 if wall else 12):
+            for k in range(12):
                 x, z = i+u(.18,.82), j+u(.18,.82)
                 size = u(.045,.133)
                 self.solid(x, z, -.03, size, size*.74, size*1.35, self.mid, u(0,tau), 'chip', 5)
@@ -489,9 +618,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path)
     parser.add_argument('--only', help='Only export files with this substring for preview')
+    parser.add_argument('--shared', action='store_true', help='Only build shared stone shapes and finishes')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    textures(args.out/'textures')
+    walls = not args.only or 'wall' in args.only
+    textures(args.out/'textures', walls=walls or any(args.only in key for key in (*SHARED_STONE, *SHARED_STONE.values())))
+    if walls:
+        segment = Land('scenery_wall_segment', 'B', 'dry')
+        segment.masonry(True, 0)
+        export(args.out/'scenery_wall_segment.glb', segment.pts, segment.faces)
     with (ROOT/'src/Core/data/scenery.csv').open(encoding='utf-8-sig') as source:
         rows = list(csv.DictReader(source))
     with (args.out/'terrain.csv').open('w', encoding='utf-8', newline='') as manifest:
@@ -512,12 +647,25 @@ def main():
                         name += '_'+suffix
                     if args.only and args.only not in name:
                         continue
-                    scene = Land(name, row['footprint'], biome)
-                    if kind in ('ruins', 'wall'):
-                        scene.masonry(kind == 'wall', variant)
-                    else:
-                        scene.landscape(kind, variant)
-                    export(args.out/(name+'.glb'), scene.pts, scene.faces)
+                    if args.shared and name not in SHARED_STONE.values():
+                        continue
+                    shared_volcano = kind == 'volcano' and name != 'scenery_volcano_large_fire_caldera'
+                    if kind != 'wall' and not shared_volcano and (name not in SHARED_STONE or args.only):
+                        mesh = SHARED_STONE.get(name, name)
+                        scene = Land(mesh, row['footprint'], mesh.removesuffix('_tower').split('_')[-1] if mesh != name else biome)
+                        if kind == 'ruins':
+                            scene.masonry(False, variant)
+                        else:
+                            scene.landscape(kind, variant if name == mesh else 0)
+                        if mesh in SHARED_STONE.values():
+                            # Leave relief and occlusion in the vertex paint, hue in the material.
+                            scene.pts = [(x,y,z, *([min(255, 118 + .72*max(r,g,b))]*3))
+                                         for x,y,z,r,g,b in scene.pts]
+                        regions = None
+                        if kind == 'ruins' and not variant and mesh in SHARED_STONE.values():
+                            regions = np.ones(len(scene.pts), dtype=np.uint8)
+                            regions[scene.rafters] = 3
+                        export(args.out/(mesh+'.glb'), scene.pts, scene.faces, regions=regions)
                     label = display_name(biome, kind, size, suffix)
                     writer.writerow([name, row['id'], '; '.join(grounds.split()), row['footprint'], label])
                     total += 1

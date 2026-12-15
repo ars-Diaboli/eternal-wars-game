@@ -246,6 +246,8 @@ $scenarios = @(
     # The models' texture sets (ADR-552): the green family's crag and boulders with a deep forest and pines, the fire family's rocks on lava and
     # dead trees on swamp (the trees the nature models, ADR-554), the whole map in the editor, then at the closest zoom; once with the full
     # textures, once with the light ones.
+    @{ Name = 'editor-shared-scenery'; App = 'EternalWars.MapEditor'; Frames = 20; Map = (Join-Path $PSScriptRoot 'smoke/shared-scenery.ewmap.json')
+       Input = '10:wheel:down,3,720,430' },
     @{ Name = 'editor-scenery-models'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $sceneryMap; Input = '6:wheel:up,3,680,370;12:wheel:up,10,680,370' },
     @{ Name = 'editor-scenery-models-light'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $sceneryMap; Preferences = 'model_textures=256'; Input = '6:wheel:up,3,680,370;12:wheel:up,10,680,370' },
     # The same in the game from Blue's hero, at the closest zoom: High (the full textures), then Medium (the light ones).

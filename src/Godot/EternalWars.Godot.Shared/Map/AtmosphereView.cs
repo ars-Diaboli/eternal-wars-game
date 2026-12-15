@@ -39,6 +39,8 @@ public partial class AtmosphereView : Node3D
     private readonly global::Godot.Environment _environment = new();
     private readonly List<Flock> _flocks = [];
     private ImageTexture3D? _lut;
+    private readonly ShaderMaterial _gradeMaterial = new() { RenderPriority = -128 };
+    private MeshInstance3D _gradePass = null!;
     private MapViewContext _context = null!;
     private DirectionalLight3D _sun = null!;
     private Func<Vector3> _focus = () => Vector3.Zero;
@@ -221,7 +223,18 @@ public partial class AtmosphereView : Node3D
     {
         _environment.BackgroundMode = global::Godot.Environment.BGMode.ClearColor;
         Bloom(_environment);
-        _environment.AdjustmentEnabled = true;
+        // Grade the opaque map before transparent effects and fog of war. An Environment
+        // adjustment would also tint the stars and clouds covering unexplored tiles.
+        _gradeMaterial.Shader = GD.Load<Shader>("res://shared/shaders/map_grade.gdshader");
+        _gradePass = new MeshInstance3D
+        {
+            Name = "MapGrade",
+            Mesh = new QuadMesh { Size = new Vector2(2, 2) },
+            MaterialOverride = _gradeMaterial,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            ExtraCullMargin = 16384f,
+        };
+        AddChild(_gradePass);
         _environment.VolumetricFogDensity = 0f; // only the mist's volume
         _environment.VolumetricFogAlbedo = new Color(0.92f, 0.94f, 0.98f);
         _environment.VolumetricFogLength = 56f;
@@ -278,6 +291,7 @@ public partial class AtmosphereView : Node3D
         var volume = _enabled && _level.VolumetricMist;
         _environment.VolumetricFogEnabled = volume;
         _mist.Visible = volume;
+        _gradePass.Visible = _enabled;
         _environment.FogEnabled = _enabled && !volume;
         _context.AtmosphereEnabled = _enabled;
         if (!_editor)
@@ -381,7 +395,7 @@ public partial class AtmosphereView : Node3D
         {
             _lut = new ImageTexture3D();
             _lut.Create(Image.Format.Rgb8, LutSize, LutSize, LutSize, false, images);
-            _environment.AdjustmentColorCorrection = _lut;
+            _gradeMaterial.SetShaderParameter("grade", _lut);
         }
         else
         {

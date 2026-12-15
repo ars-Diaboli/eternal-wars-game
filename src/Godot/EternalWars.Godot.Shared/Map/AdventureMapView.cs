@@ -147,7 +147,7 @@ public partial class AdventureMapView : Node3D
         AddChild(_apron);
         Replace(_apron, apron.Result);
         AddChild(_water);
-        _water.Bind(map, level);
+        _water.Bind(context, level);
         void ShowApron() => _apron.Visible = _water.ApronVisible = context.Viewer is not null; // no fog (the editor, the whole map in a replay): the map's own edge
         ShowApron();
         this.WhileInTree(() => context.ViewerChanged += ShowApron, () => context.ViewerChanged -= ShowApron);

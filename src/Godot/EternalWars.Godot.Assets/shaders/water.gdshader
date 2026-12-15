@@ -1,19 +1,8 @@
 // The adventure map's water (ADR-478): one flat surface a level at the sea level, over its deep and shallow water and a tile round them.
-//
-// The ground (the bed) lies under it; how deep the water is at a pixel comes from `bed_heights`, the shown ground's height in cells
-// (`bed_density` texels a tile from the map's first corner, read bilinearly), so the colour follows the bed and not the tiles:
-//  - the light's path through the water (the depth over how steeply the eye looks down) is absorbed towards `deep_color`, and the water is
-//    clearer (less opaque) where it is shallow, so the bed shows through near the shore and fades out in the deep;
-//  - at the waterline (where the bed rises to the surface: dry ground or a cliff) the water fades out over `edge_depth` and foam gathers
-//    within `foam_depth`, broken by a drifting noise and the waves' rhythm; on a gentle beach the water laps (ADR-489): the waterline creeps
-//    up the sand and back, and bands of foam roll in towards it over `lap_depth`;
-//  - the surface's normal is two drifting reads of `wave_normal` (the water picture's normal map), so the sun's highlight glitters; at a
-//    grazing look the sky's colour is reflected more (Fresnel).
-// The surface writes no depth: the fog drawn after it covers it as it covers the ground.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, specular_schlick_ggx;
 
-// R = the shown ground's height in cells; `bed_density` texels a tile, (width × density + 1) × (height × density + 1).
+// R = the shown ground's height in cells; `bed_density` texels a tile, (width * density + 1) by (height * density + 1).
 uniform sampler2D bed_heights : filter_linear, repeat_disable;
 uniform vec2 corner_count = vec2(2.0);
 uniform float bed_density = 1.0;
@@ -23,28 +12,11 @@ uniform float floor_y = 0.0;
 
 uniform sampler2D wave_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D surface_picture : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform vec4 shallow_color : source_color = vec4(0.16, 0.40, 0.38, 1.0);
-uniform vec4 deep_color : source_color = vec4(0.015, 0.075, 0.12, 1.0);
-uniform vec4 sky_color : source_color = vec4(0.50, 0.60, 0.68, 1.0);
-uniform vec4 foam_color : source_color = vec4(0.90, 0.94, 0.93, 1.0);
-// How quickly light is absorbed, per cell of path through the water.
-uniform float murk : hint_range(0.1, 8.0) = 2.6;
-// How opaque the water is where it is shallowest and where it is deepest.
-uniform float clear_alpha : hint_range(0.0, 1.0) = 0.35;
-uniform float deep_alpha : hint_range(0.0, 1.0) = 0.94;
-// Over how much depth (cells) the water fades in at the waterline, and within how much foam gathers.
-uniform float edge_depth : hint_range(0.0, 0.2) = 0.02;
-uniform float foam_depth : hint_range(0.0, 0.5) = 0.14;
-uniform float foam_amount : hint_range(0.0, 1.0) = 0.75;
-// The waves: how many repeats of the normal map a tile, how fast they drift (tiles a second), how strongly they bend the light.
-uniform float wave_scale = 0.3;
-uniform vec2 wave_drift = vec2(0.035, 0.022);
-uniform float wave_strength : hint_range(0.0, 2.0) = 0.45;
-// How much of the water picture's own colour shows on the surface.
-uniform float picture_share : hint_range(0.0, 1.0) = 0.25;
-// The lapping (ADR-489): over how much depth (cells) the bands of foam roll in, and how strong they are.
-uniform float lap_depth : hint_range(0.0, 1.0) = 0.3;
-uniform float lap_amount : hint_range(0.0, 1.0) = 0.55;
+uniform int kind : hint_enum("Temperate", "Lava", "Acid", "Subterranean", "Cursed lands", "Peat swamp", "Tropical", "Dark pond") = 0;
+uniform float phase = -1.0; // A fixed phase allows reproducible captures. Negative follows the clock.
+// The game supplies one style per tile. Standalone previews use the uniform above.
+uniform sampler2D surface_styles : filter_nearest, repeat_disable;
+uniform vec2 map_size = vec2(0.0);
 
 varying vec3 world;
 
@@ -69,23 +41,10 @@ float value_noise(vec2 p) {
 // the atmosphere off) is how dark the darkest patch is.
 global uniform float cloud_shadow;
 
-float cloud_hash(vec2 p) {
-	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-	p3 += dot(p3, p3.yzx + 33.33);
-	return fract((p3.x + p3.y) * p3.z);
-}
-
-float cloud_value(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(cloud_hash(i), cloud_hash(i + vec2(1.0, 0.0)), u.x), mix(cloud_hash(i + vec2(0.0, 1.0)), cloud_hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-
 // 0 in the sun, 1 under the thickest cloud, at a point of the ground (in tiles).
 float clouds_at(vec2 xz) {
 	vec2 p = xz * 0.045 + TIME * vec2(0.011, 0.004);
-	float n = cloud_value(p) * 0.55 + cloud_value(p * 2.1 + 3.7) * 0.3 + cloud_value(p * 4.3 + 9.1) * 0.15;
+	float n = value_noise(p) * 0.55 + value_noise(p * 2.1 + 3.7) * 0.3 + value_noise(p * 4.3 + 9.1) * 0.15;
 	return smoothstep(0.48, 0.72, n);
 }
 
@@ -95,53 +54,204 @@ float bed_at(vec2 xz) {
 	return texture(bed_heights, (corner + 0.5) / corner_count).r;
 }
 
-void fragment() {
-	float surface = (world.y - floor_y) / tile_size;
-	float depth = max(surface - bed_at(world.xz), 0.0);
-	vec3 eye = normalize(CAMERA_POSITION_WORLD - world);
+float field(vec2 p) {
+	return 0.57 * value_noise(p) + 0.28 * value_noise(p * 2.15 + 1.3) + 0.15 * value_noise(p * 5.7);
+}
 
-	// The light's path down to the bed and back up, about: the depth over how steeply the eye looks down.
-	float path = depth / max(eye.y, 0.25);
-	float absorbed = 1.0 - exp(-path * murk);
-	vec3 color = mix(shallow_color.rgb, deep_color.rgb, absorbed);
-	vec2 at = world.xz / tile_size;
-	vec3 picture = texture(surface_picture, at * wave_scale * 0.5 + TIME * wave_drift * 0.5).rgb;
-	color = mix(color, color * picture * 2.0, picture_share);
-
-	// Waves: two reads of the normal map drifting apart.
-	vec3 n1 = texture(wave_normal, at * wave_scale + TIME * wave_drift).rgb;
-	vec3 n2 = texture(wave_normal, at * wave_scale * 1.73 - TIME * wave_drift.yx * 1.31 + vec2(0.37, 0.11)).rgb;
-	vec2 bend = ((n1.xy + n2.xy) - 1.0) * wave_strength;
-	vec3 normal_world = normalize(vec3(bend.x, 1.0, -bend.y));
-	NORMAL = normalize((VIEW_MATRIX * vec4(normal_world, 0.0)).xyz);
-
-	// The sky reflected more at a grazing look (Schlick's Fresnel).
-	float fresnel = pow(1.0 - clamp(dot(normal_world, eye), 0.0, 1.0), 5.0);
-	color = mix(color, sky_color.rgb, fresnel * 0.35);
-
-	// Foam along the waterline, broken by a drifting noise and pulsing with the waves.
-	float near_shore = 1.0 - smoothstep(0.0, foam_depth, depth);
-	float broken = value_noise(at * 5.0 + TIME * wave_drift * 6.0) * 0.6 + value_noise(at * 11.0 - TIME * 0.21) * 0.4;
-	float pulse = 0.5 + 0.5 * sin(TIME * 1.3 - depth * 45.0 + broken * 3.0);
-	float foam = near_shore * smoothstep(0.45, 0.8, broken * 0.7 + pulse * 0.45) * foam_amount;
-
-	// Lapping: bands of foam rolling in towards the waterline over the shallows; a steep (cliff) shore has no shallows to roll over.
-	float shallows = 1.0 - smoothstep(foam_depth * 0.5, lap_depth, depth);
-	float band = smoothstep(0.82, 0.98, sin(depth * 38.0 + TIME * 1.7 + broken * 2.5));
-	foam = max(foam, band * shallows * lap_amount * (0.6 + 0.4 * broken));
-
-	if (cloud_shadow > 0.0) {
-		color *= 1.0 - cloud_shadow * 0.8 * clouds_at(at);
+// Only molten crust uses cell edges. Gas rings and glints use distance to the centre.
+vec2 cells(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	float a = 9.0;
+	float b = 9.0;
+	for (int x = -1; x <= 1; x++) {
+		for (int y = -1; y <= 1; y++) {
+			vec2 o = vec2(float(x), float(y));
+			vec2 q = o + 0.12 + 0.76 * vec2(hash12(i + o), hash12(i + o + 7.13)) - f;
+			float h = dot(q, q);
+			b = min(b, max(a, h));
+			a = min(a, h);
+		}
 	}
+	return vec2(sqrt(a), sqrt(b) - sqrt(a));
+}
 
-	ALBEDO = mix(color, foam_color.rgb, foam);
-	float alpha = mix(clear_alpha, deep_alpha, absorbed);
-	alpha = mix(alpha, 1.0, fresnel * 0.4);
-	alpha = max(alpha, foam);
-	// The waterline creeps up the sand and back with the swell (a wider edge where the water is shallow longer).
-	float swash = edge_depth * (1.0 + 1.6 * (0.5 + 0.5 * sin(TIME * 0.9 + broken * 2.0)));
-	ALPHA = alpha * smoothstep(0.0, swash, depth);
-	ROUGHNESS = mix(0.06, 0.6, foam);
-	SPECULAR = 0.5;
-	METALLIC = 0.0;
+void fragment() {
+	vec2 p = world.xz / tile_size;
+	int style = kind;
+	if (map_size.x > 0.0) {
+		style = int(round(texture(surface_styles, (p + 0.5) / map_size).r * 255.0));
+	}
+	// Linear colours. Settings are absorption, wave strength, reflection and foam.
+	vec3 shelf, basin, crest;
+	vec4 settings;
+	if (style == 0) { // Temperate
+		shelf = vec3(0.000000, 0.088656, 0.097587);
+		basin = vec3(0.000000, 0.007499, 0.026241);
+		crest = vec3(0.084376, 0.313989, 0.417885);
+		settings = vec4(3.55, 0.68, 0.14, 0.76);
+	}
+	else if (style == 1) { // Lava
+		shelf = vec3(1.000000, 0.138432, 0.002125);
+		basin = vec3(0.162029, 0.009134, 0.009721);
+		crest = vec3(1.000000, 0.913099, 0.250158);
+		settings = vec4(4.00, 0.23, 0.00, 0.00);
+	}
+	else if (style == 2) { // Acid
+		shelf = vec3(0.127438, 0.205079, 0.021219);
+		basin = vec3(0.031896, 0.063010, 0.006995);
+		crest = vec3(0.304987, 0.412543, 0.084376);
+		settings = vec4(3.00, 0.39, 0.12, 0.30);
+	}
+	else if (style == 3) { // Subterranean
+		shelf = vec3(0.017642, 0.130136, 0.496933);
+		basin = vec3(0.005605, 0.004025, 0.039546);
+		crest = vec3(0.215861, 0.955973, 1.000000);
+		settings = vec4(3.00, 0.44, 0.37, 0.31);
+	}
+	else if (style == 4) { // Cursed lands
+		shelf = vec3(0.215861, 0.007499, 0.011612);
+		basin = vec3(0.036889, 0.002732, 0.005182);
+		crest = vec3(0.723055, 0.162029, 0.111932);
+		settings = vec4(3.70, 0.36, 0.15, 0.25);
+	}
+	else if (style == 5) { // Peat swamp
+		shelf = vec3(0.116971, 0.064803, 0.015209);
+		basin = vec3(0.003677, 0.010330, 0.006995);
+		crest = vec3(0.313989, 0.467784, 0.056128);
+		settings = vec4(4.10, 0.23, 0.09, 0.04);
+	}
+	else if (style == 6) { // Tropical
+		shelf = vec3(0.000000, 0.491021, 0.439657);
+		basin = vec3(0.000000, 0.031896, 0.341914);
+		crest = vec3(0.162029, 0.693872, 0.715694);
+		settings = vec4(3.15, 0.74, 0.22, 1.00);
+	}
+	else { // Dark pond
+		shelf = vec3(0.016807, 0.095307, 0.046665);
+		basin = vec3(0.000000, 0.006512, 0.003677);
+		crest = vec3(0.082283, 0.242281, 0.104616);
+		settings = vec4(4.05, 0.26, 0.18, 0.04);
+	}
+	float depth = max(0.0, (world.y - floor_y) / tile_size - bed_at(world.xz));
+	float clock = phase < 0.0 ? TIME * (TAU / 5.12) : phase;
+	vec2 t = vec2(cos(clock), sin(clock)), s = vec2(cos(2.0 * clock), -sin(2.0 * clock));
+	vec2 w = p * vec2(0.23, 0.44);
+	vec2 n = texture(wave_normal, w + t * 0.057).xy - 0.5;
+	n += 0.57 * (texture(wave_normal, vec2(w.y, -w.x) * 1.87 + s * 0.043).xy - 0.5);
+	n += 0.25 * (texture(wave_normal, w * 4.4 - t * 0.15).xy - 0.5);
+	vec2 warp = vec2(field(p * 1.1 + t * 0.15), field(p * 1.3 + 4.3 - s * 0.08)) - 0.5;
+	float cloud = field(p * 0.52 + warp * 0.45 + 0.15 * t);
+	float grain = field(p * 6.0 + warp * 2.0 + t * 0.21);
+	float h = max(0.0, depth * (0.8 + cloud * 0.4) + 0.022 * (grain - 0.5));
+	float clear = exp(-h * settings.x);
+	vec3 col = mix(basin.rgb, shelf.rgb, clear);
+	vec3 emit = vec3(0);
+	float foam = 0.0;
+	float alpha = mix(0.985, 0.50, clear);
+	float rough = 0.23;
+	vec2 slope = n * settings.y + 0.14 * warp;
+	float wind = field(p * vec2(2.4, 11.0) + warp * 1.52 + t * 0.48) - 0.5;
+	float ripple = dot(n, vec2(0.83, -0.6)) + wind * 0.84;
+	float sky = smoothstep(0.22, 0.85, cloud + ripple * 0.42);
+	float sparkle = smoothstep(0.24, 0.43, ripple + warp.x * 0.23);
+	if (style == 1) {
+		vec2 lava = cells(p * 1.36 + warp * 0.87 + 0.065 * t);
+		float heat = 1.0 - smoothstep(0.012, 0.14, lava.y + (0.52 - grain) * 0.27);
+		float crust = field(p * 3.0 + warp * 1.6 + t * 0.14);
+		heat = max(heat, smoothstep(0.5, 0.8, crust + warp.y * 0.27));
+		heat = max(heat, 1.0 - smoothstep(0.02, 0.13, h + grain * 0.08));
+		col = mix(vec3(0.012, 0.005, 0.009), vec3(0.121, 0.014, 0.009), grain);
+		emit = vec3(1.0, 0.013, 0.0004) * pow(heat, 1.72) * 1.85 + vec3(1.0, 0.137, 0.003) * pow(heat, 6.0) * (0.42 + cloud);
+		alpha = 1.0;
+		rough = 0.84;
+	} else {
+		float edge = h + 0.042 * warp.x + 0.024 * (grain - 0.5);
+		float breakline = 0.5 + 0.5 * cos(edge * 47.0 + clock * 2.0 + warp.y * 4.0);
+		float lace = smoothstep(0.37, 0.73, grain + 0.25 * breakline);
+		foam = settings.w * lace * (0.72 * (1.0 - smoothstep(0.015, 0.095, edge)) + 0.44 * smoothstep(0.76, 1.0, breakline) * (1.0 - smoothstep(0.02, 0.29, h)));
+		col *= 0.74 + cloud * 0.45 + wind * 0.65;
+		col += crest.rgb * (settings.z * (0.012 + 0.085 * sky * sky + 1.4 * sparkle));
+		col += shelf.rgb * 0.11 * texture(surface_picture, p * 0.21 + t * 0.03).rgb;
+		if (style == 2 || style == 3 || style == 4) {
+			vec2 pool = cells(3.3 * p + warp * 1.4 + n * 0.26 + t * 0.13);
+			float filament = 1.0 - smoothstep(0.005, 0.09, abs(field(p * 1.6 + warp * 2.0 + t * 0.22) - 0.51));
+			emit += shelf.rgb * (0.04 + 0.34 * filament * filament) * (0.36 + grain) * (0.42 + clear);
+			float star = 1.0 - smoothstep(0.014, 0.062, pool.x);
+			emit += crest.rgb * star * smoothstep(0.45, 0.7, grain) * 2.1;
+			if (style == 2) {
+				float bubble = 1.0 - smoothstep(0.009, 0.032, abs(pool.x - 0.11 - 0.048 * t.y));
+				emit += crest.rgb * bubble * smoothstep(0.58, 0.73, grain) * 0.74;
+				emit *= 0.39;
+			}
+			alpha = mix(0.99, 0.78, clear);
+		}
+		if (style == 6) {
+			col *= vec3(0.045, 0.94, 1.24);
+			alpha = mix(0.995, 0.87, clear);
+		}
+		if (style == 0) {
+			col *= vec3(0.40, 1.16, 0.94);
+			alpha = max(alpha, 0.89);
+		}
+		// Open water only. Two travelling swells drive the normals and short, broken crests.
+		if (style == 0 || style == 6) {
+			float swell = dot(p, vec2(3.1, 13.8)) - clock * 2.0 + warp.x * 6.0 + cloud * 5.0;
+			float chop = dot(p, vec2(-7.3, 25.0)) - clock * 3.0 + warp.y * 9.0 + 1.5 * grain;
+			float wave = sin(swell) + 0.38 * sin(chop);
+			float lift = smoothstep(0.01, 0.14, depth);
+			slope += lift * settings.y * (vec2(0.035, 0.16) * cos(swell) + vec2(-0.026, 0.092) * cos(chop));
+			float whitecap = smoothstep(0.88, 1.34, wave) * smoothstep(0.49, 0.76, grain + wind * 0.48);
+			col *= 1.0 + 0.085 * lift * wave;
+			foam += settings.w * lift * whitecap * 0.16;
+			// Lap toward the shore and fade out before deep water (ADR-489).
+			float wash = smoothstep(0.88, 0.995, breakline) * smoothstep(0.32, 0.68, grain);
+			foam += settings.w * wash * (1.0 - smoothstep(0.03, 0.24, h)) * 0.28;
+		}
+		if (style == 5) {
+			float mat = field(p * 1.13 + warp * 2.7 + t * 0.055);
+			float cover = smoothstep(0.48, 0.62, mat + 0.18 * clear + 0.12 * (grain - 0.5));
+			float leaf = smoothstep(0.45, 0.67, value_noise(p * 49.0 + t * 0.4));
+			float stain = field(p * 0.67 + warp * 2.1 + t * 0.13);
+			col = mix(col, vec3(0.034, 0.019, 0.005), smoothstep(0.41, 0.78, stain) * 0.75);
+			col *= 0.61;
+			vec3 moss = mix(vec3(0.032, 0.050, 0.008), crest.rgb, (0.22 + 0.66 * leaf) * (0.42 + 0.58 * cloud));
+			col = mix(col, moss, cover * (0.65 + 0.35 * leaf));
+			alpha = max(alpha, 0.96);
+			rough += cover * 0.45;
+		}
+		if (style == 7) {
+			col *= vec3(0.42, 0.65, 0.47);
+			alpha = max(alpha, 0.94);
+			float algae = smoothstep(0.65, 0.76, grain * 0.47 + cloud * 0.53 + 0.20 * clear);
+			col = mix(col, crest.rgb * (0.33 + 0.46 * grain), algae * 0.83);
+			rough += algae * 0.45;
+		}
+	}
+	vec3 normal_world = normalize(vec3(slope.x, 1.0, -slope.y));
+	float shoreline = smoothstep(0.0, 0.019, h) * smoothstep(0.0, 0.01, depth);
+	if (style == 0 || style == 6) {
+		vec3 eye = normalize(CAMERA_POSITION_WORLD - world);
+		float grazing = 1.0 - smoothstep(0.0, 0.4, dot(normal_world, eye));
+		col = mix(col, vec3(0.214, 0.319, 0.420), 0.35 * grazing * grazing);
+
+		// Restore the original absorption and swash in the shallows (ADR-489).
+		// Use true depth so wave noise cannot move the transparency boundary.
+		float path = depth / max(eye.y, 0.25);
+		float shallow_alpha = mix(0.35, 0.94, 1.0 - exp(-2.6 * path));
+		float fresnel = pow(1.0 - clamp(dot(normal_world, eye), 0.0, 1.0), 5.0);
+		shallow_alpha = max(foam, mix(shallow_alpha, 1.0, fresnel * 0.4));
+		alpha = mix(min(shallow_alpha, 1.0), alpha, smoothstep(0.055, 0.26, depth));
+		float swash = 0.02 * (1.8 + 0.8 * sin(clock + grain * 2.0));
+		shoreline = smoothstep(0.0, swash, depth);
+	}
+	if (cloud_shadow > 0.0) {
+		col *= 1.0 - cloud_shadow * 0.8 * clouds_at(p);
+	}
+	ALBEDO = mix(col, crest.rgb, min(foam, 1.0));
+	EMISSION = emit;
+	ALPHA = alpha * shoreline;
+	NORMAL = normalize((VIEW_MATRIX * vec4(normal_world, 0.0)).xyz);
+	ROUGHNESS = rough + foam * 0.36;
+	SPECULAR = 0.32;
 }

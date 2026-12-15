@@ -1,11 +1,119 @@
 """Additional large landscape variants. Stage with python tools/landmarks.py .shots/landmarks."""
 import argparse
 import csv
+import re
 from concurrent.futures import ProcessPoolExecutor
 from math import cos, sin, tau, pi, hypot
 from pathlib import Path
 
-from landscapes import ROOT, BIOMES, Land, export, mix, rgb, shade, textures
+import numpy as np
+
+import habitats
+import conifers
+from landscapes import ROOT, BIOMES, Land, export, mix, png, rgb, shade, textures
+
+WAVES = {
+    'scenery_landmark_glass_tide': ('ice', '47799f a2dafa f5fbff'),
+    'scenery_landmark_molten_riverbed': ('molten', '281c25 944025 ffac32'),
+    'scenery_landmark_cooled_lava_tongues': ('cooled', '191922 534951 b37d68'),
+}
+
+
+def wave_textures(folder):
+    """Seamless flow bands with seams of frost, molten rock or oxidised crust."""
+    y,x=np.indices((256,256))*tau/256
+    drift=.45*np.sin(2*x+np.sin(3*y))+.16*np.cos(5*y-3*x)+.04*np.sin(13*y+7*x)
+    grit=np.random.default_rng(535).normal(size=(256,256))
+    for i,(name,palette) in enumerate(WAVES.values()):
+        dark,mid,bright=(np.array(rgb(code)) for code in palette.split())
+        flow=y*4+x*(i+1)+drift*4
+        shade=(.53+.22*np.cos(flow)+.13*np.sin(3*flow+.21*grit)+.1*grit)[...,None]
+        base=dark+(mid-dark)*shade
+        seams=np.exp(-abs(np.sin(flow+.09*grit))*(7 if name=='molten' else 14))
+        png(folder/f'wave_{name}.png',base+(bright-base)*seams[...,None])
+    roots=np.exp(-19*abs(np.sin(3*x+2*y+drift*3+.07*grit)))
+    stone=np.array([90,78,87])*(1+.4*drift+.09*grit)[...,None]
+    png(folder/'tor_root.png',stone+(np.array([182,122,77])-stone)*roots[...,None])
+    for kind,base,deposit in [('sulphur','716052','f5c737'),('deepwater','453e59','45b5ba'),('coal','302f39','8d9297')]:
+        bed=np.array(rgb(base))*(1+.4*drift+.15*grit)[...,None]
+        vein=np.clip(np.sin(5*x+3*y+4*drift)+.54*np.cos(7*y-3*x)+.16*grit-.71,0,1)
+        png(folder/f'terrace_{kind}.png',bed+(np.array(rgb(deposit))-bed)*vein[...,None])
+
+
+# Shared rock meshes pack ground, exposed stone, small inclusions and timber
+# into four quadrants so the map can draw the entire object with one finish.
+OUTCROPS = {'scenery_'+name for name in (
+    'pressure_ridge paired_stones mine_portal fault ore_crib dolmen windfall '
+    'erratics fins arch boulder river_stones ledges column_ring').split()}
+
+ROCK_PALETTES = {
+    'outcrop_dead':  '554952 927d80 af6558 63453c',
+    'outcrop_dry':   'c17c45 e3ab66 c9ac60 815133',
+    'outcrop_deep':  '544e70 8983ad a48ae5 584043',
+    'outcrop_cold':  '7ca3c4 c3e1f4 ecfaff 845537',
+    'outcrop_green': '77715e b7ae94 9eae52 795339',
+    'outcrop_wet':   '5c5941 8b8964 969f49 634630',
+    'outcrop_moor':  '736c69 aaa498 c88654 765036',
+    'outcrop_fire':  '463842 715c59 c78c69 493127',
+    'adit_coal':     '46434c 565463 b7afa4 684932',
+    'adit_slate':    '494554 414051 bdb6ab 79543a',
+    'adit_rust':     '504845 48424a b59170 644535',
+}
+
+
+def mineral_textures(folder):
+    y,x=np.indices((256,256))/256
+    grit=np.random.default_rng(882).normal(size=x.shape)
+    # Irregular stone grain at several scales, without repeating bands.
+    rng=np.random.default_rng(883)
+    grain=.065*grit
+    for size,weight in [(5,.045),(13,.038),(31,.03),(79,.023)]:
+        grid=rng.normal(size=(size,size))
+        i,j=(x*size).astype(int),(y*size).astype(int)
+        u,v=x*size-i,y*size-j
+        u,v=u*u*(3-2*u),v*v*(3-2*v)
+        grain+=.6*weight*sum(grid[(j+b)%size,(i+a)%size]*abs(1-a-u)*abs(1-b-v)
+                         for a in range(2) for b in range(2))
+    quadrant=(x>=.5).astype(int)+2*(y>=.5)
+    for name,palette in ROCK_PALETTES.items():
+        tones=np.array([rgb(c) for c in palette.split()])
+        png(folder/f'{name}.png',tones[quadrant]*(1+grain[...,None]))
+    # Separate bands for the bank, mineral deposits and pool, in the single batch material.
+    for key,rock,deposit,water in [('fire','594851','ffcf35','ff9021'),
+                                   ('moor','aaa79c','d395bc','94d5e0'),
+                                   ('cold','bad5f1','edfbff','bcfaff')]:
+        bed=np.array(rgb(rock))*(1+grain[...,None])
+        bed=np.where((y>.47)[...,None],np.array(rgb(deposit))*(1+grain[...,None]),bed)
+        png(folder/f'spring_{key}.png',np.where((y>.56)[...,None],np.array(rgb(water)),bed))
+
+
+def shared_models():
+    # Keep the preview and generator in step with the map's rotations and texture bindings.
+    code=(ROOT/'src/Core/EternalWars.Core.Domain/Presentation/TerrainArt.cs').read_text(encoding='utf-8')
+    pattern=r'"(scenery_landmark_\w+)" => new\("(\w+)", "([^"]+)"(?:, (\d+))?(?:, (true|false))?\)'
+    return {key:(mesh,texture,int(angle or 0),int(mirror=='true'))
+            for key,mesh,texture,angle,mirror in re.findall(pattern,code)}
+
+
+SHAPES = {'scenery_wave': ('BBB/BBB','wave5'), 'scenery_tor': ('BB/BB','stack5'),
+          'scenery_pressure_ridge': ('BBB/BBB','ridge6'),
+          'scenery_paired_stones': ('BB','twins1'),
+          'scenery_mineral_spring': ('BBB/BBB/BBB','pool1'),
+          'scenery_mine_portal': ('BBB/BBB','portal1 rails2'),
+          'scenery_fault': ('BB/BB','split3'),
+          'scenery_ore_crib': ('BB/BB','crib1'),
+          'scenery_dolmen': ('BBB/BBB/BBB','dolmen1'),
+          'scenery_windfall': ('BBB/BBB','log5'),
+          'scenery_fins': ('BB/BB','ridge5'),
+          'scenery_column_ring': ('BBB/BBB/BBB','circle11 pipes9'),
+          'scenery_double_arch': ('BBB/BBB','arch2'),
+          'scenery_erratics': ('BB/BB','stone8'),
+          'scenery_terrace': ('BBB/BBB','terrace5'),
+          'scenery_ledges': ('BB/BB','terrace5'),
+          'scenery_boulder': ('B','boulder1'),
+          'scenery_river_stones': ('B','pebble1'),
+          'scenery_river_sedge': ('B','pebble1'),
+          'scenery_arch': ('BB/BB','arch1'), 'scenery_talus': ('BB','scree1')}
 
 # Each line describes a composition, from the dominant silhouette to the surrounding features.
 # Numeric suffixes control cluster sizes and the silhouettes of individual elements.
@@ -187,10 +295,13 @@ class Landmark(Land):
             self.mid,self.growth=rgb('b1c6d6'),rgb('295452')
         if ground=='stone-circles':
             self.growth=rgb('848844')
+        self.timber=set()
         self.wood=shade(WOOD,.48 if biome=='fire' else .88)
 
     def branch(self,a,b,r,end,col,material='stone',n=8):
         # Local ring axes orthogonal to the line from a to b (x, z, height).
+        if col==self.wood:
+            self.timber.update(range(len(self.pts),len(self.pts)+3*n))
         x,z,y=a
         dx,dz,dy=(q-p for p,q in zip(a,b))
         d=hypot(dx,dz) or 1e-8
@@ -244,6 +355,7 @@ class Landmark(Land):
         for x,z in self.scatter(54 if self.h==1 else 99,.97):
             r=self.u(.026,.139)
             self.solid(x,z,-.038,r*1.35,r,r*.94+.063,mix(self.dark,self.mid,self.u(.3,1)),self.u(0,tau),'chip')
+        self.inclusions=len(self.pts)
         for x,z in self.scatter(26):
             if self.biome not in ('fire','cold','deep'):
                 self.sedge(x,z,.035,self.u(.08,.27))
@@ -546,50 +658,111 @@ def entries():
             yield family,grounds,prefix+' '+label,shape+'1',row
 
 
+SHAPES.update({'scenery_'+key:(spec[0],key) for key,spec in habitats.FAMILIES.items()})
+
+
 def build(job):
     folder,model,pattern,family,grounds,recipe=job
+    if recipe in habitats.FAMILIES:
+        return habitats.build(folder,recipe)
     scene=Landmark(model,pattern,family,grounds)
+    if model in SHAPES:
+        scene.dark,scene.mid,scene.top=[(v,)*3 for v in (155,230,255)]
+    if model=='scenery_mineral_spring':
+        scene.rim=(255,)*3
+    if model in OUTCROPS:
+        scene.wood=(235,)*3
     scene.bed()
+    bed_end=len(scene.pts)
     for element in recipe.split():
         scene.compose(element)
+    if model=='scenery_mineral_spring':
+        bank=len(scene.faces["stone"])
+        for i in range(7):
+            a=tau*i/7
+            for j in range(3):
+                x,z=scene.cx+.89*cos(a)+.11*cos(j*2),scene.cz+.89*sin(a)+.11*sin(j*2)
+                scene.solid(x,z,.03,.105,.093,scene.u(.16,.33),scene.top,style='chip')
+        scene.faces['deposit']=scene.faces['stone'][bank:]
+        del scene.faces['stone'][bank:]
+    if model=='scenery_river_sedge':
+        # A terrain batch shares a single material. Bake the two sides of each sedge into that surface.
+        for a,b,c in scene.faces.pop('leaves'):
+            scene.faces['stone'].extend([(a,b,c),(c,b,a)])
     # Split sharp lithic facets while retaining the existing material and vertex paint.
+    regions=None
+    if model in OUTCROPS:
+        regions=np.ones(len(scene.pts)+3*len(scene.faces['stone']),dtype=np.uint8)
+        regions[:scene.inclusions]=0
+        regions[scene.inclusions:bed_end]=2
+        regions[list(scene.timber)]=3
     sharp=[]
     for face in scene.faces['stone']:
         ring=[]
         for vertex in face:
             ring.append(len(scene.pts))
-            scene.pts.append(scene.pts[vertex])
+            point=scene.pts[vertex]
+            if regions is not None:
+                regions[len(scene.pts)]=regions[vertex]
+                if regions[vertex]==1:
+                    # Preserve the light cap and shaded foot instead of clipping the upper rings.
+                    point=(*point[:3],*(v*.82 for v in point[3:]))
+            scene.pts.append(point)
         sharp.append(tuple(ring))
+    if regions is not None:
+        # Never stretch a triangle between unrelated atlas quadrants.
+        assert not np.ptp(regions[np.asarray(sharp)],axis=1).any(),model
     scene.faces['stone']=sharp
-    return export(folder/(model+'.glb'),scene.pts,scene.faces)
+    return export(folder/(model+'.glb'),scene.pts,scene.faces,regions=regions)
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out',type=Path)
-    folder=parser.parse_args().out
+    parser.add_argument('--shared',action='store_true',help='Only build the shared landmarks and their textures')
+    args=parser.parse_args()
+    folder=args.out
     folder.mkdir(exist_ok=True,parents=True)
     textures(folder/'textures')
+    wave_textures(folder/'textures')
+    mineral_textures(folder/'textures')
+    conifers.needles(folder/'textures')
     data=ROOT/'src/Core/data'
     with (data/'scenery.csv').open(encoding='utf-8-sig') as source:
         shapes={r['id']:r['footprint'] for r in csv.DictReader(source)}
-    jobs=[]
+    shared=shared_models()
+    assert set(SHAPES)=={v[0] for v in shared.values()} | {'scenery_'+key for key in habitats.FAMILIES}
+    for key,(mesh,texture,*_) in shared.items():
+        assert (mesh in OUTCROPS)==(Path(texture).stem in ROCK_PALETTES),key
+    scree=(ROOT/'src/Core/EternalWars.Core.Domain/Presentation/ScreeArt.cs').read_text(encoding='utf-8')
+    source=re.search(r'const string Shared = "(\w+)"',scree).group(1)
+    pattern=r'"(scenery_landmark_\w+)" => new\("([^"]+)", (\d+), ([.\d]+)f, ([.\d]+)f, ([.\d]+)f\)'
+    for key,texture,angle,w,h,d in re.findall(pattern,scree):
+        override=re.search(r'"'+key+r'" => .*?Mesh = "(\w+)"',scree)
+        shared[key]=(override[1] if override else '../nature/'+source,texture,angle,0,w,h,d)
+    with (folder/'landmark-materials.csv').open('w',encoding='utf-8',newline='') as target:
+        csv.writer(target,lineterminator='\n').writerows((key,*art) for key,art in shared.items())
+    jobs=[(folder,mesh,pattern,'wet' if mesh=='scenery_river_sedge' else 'cold','ice',recipe)
+          for mesh,(pattern,recipe) in SHAPES.items()]
     with (folder/'landmarks.csv').open('w',encoding='utf-8',newline='') as target:
         writer=csv.writer(target,lineterminator='\n')
-        # Retain the original rock shapes in the variation pool for these footprints.
-        for path in sorted((ROOT/'src/Godot/EternalWars.Godot.Assets/models/scenery').glob('scenery_rock_*.glb')):
-            _,_,size,family=path.stem.split('_')
+        # Rock variants share a mesh per size. Their material names remain the catalog keys.
+        for path in sorted((ROOT/'src/Godot/EternalWars.Godot.Assets/models/scenery/textures').glob('scenery_rock_*_albedo.png')):
+            name=path.stem.removesuffix('_albedo')
+            _,_,size,family=name.split('_')
             if size=='huge':
                 continue
             row='scenery.rock.'+size
             grounds=BIOMES[family][0] if family in BIOMES else 'rocky-ground highlands rough'
-            writer.writerow([path.stem,row,'; '.join(grounds.split()),shapes[row],f'{family.title()} rock ({size})'])
+            writer.writerow([name,row,'; '.join(grounds.split()),shapes[row],f'{family.title()} rock ({size})'])
         for family,grounds,label,recipe,row in entries():
             model='scenery_landmark_'+label.lower().replace(' ','_').replace('-','_')
             row='scenery.'+row
             pattern=shapes[row]
             label=label.replace('scree bank','talus').replace('Bearberry bank','Bearberry slope').replace('Snowbank','Snowdrift')
             writer.writerow([model,row,'; '.join(grounds.split()),pattern,label])
+            if model in shared or args.shared:
+                continue
             jobs.append((folder,model,pattern,family,grounds,recipe))
     assert len(set(j[1] for j in jobs))==len(jobs)
     with ProcessPoolExecutor(max_workers=5) as pool:

@@ -101,19 +101,22 @@ public static class ObstacleFiller
         {
             var random = streams.For("fill", zone);
             // The scenery already there (the seals of the treasure's pockets, ADR-418) counts toward the share.
+            taken.Update();
             var existing = taken.In(zone);
-            var target = Target(map, Fillable(map, zone).Concat(existing), template.Zones[zone].Obstacles);
+            var density = template.Zones[zone].Obstacles;
+            var target = Target(map, Fillable(map, zone).Concat(existing), density);
             if (map.Layout.Symmetry != TemplateSymmetry.None && map.Layout.MirrorSteps(zone) > 0 && sources.TryGetValue(template.RollZone(zone), out var source))
             {
                 // One neighbourhood for the copy and the image's own fill, so the image lays no more landmarks than a fill does (ADR-560).
                 var near = new SceneryNeighbourhood();
                 var (copied, lostLarge) = Copy(map, zone, source, scenery, random, near);
                 var filled = existing.Count + copied;
-                Scatter(map, zone, target, filled, scenery, random, largeGoal: filled + lostLarge, near);
+                taken.Update();
+                Scatter(map, zone, target, filled, scenery, random, density, taken.Flooded(zone), largeGoal: filled + lostLarge, near);
                 continue;
             }
 
-            sources[zone] = Scatter(map, zone, target, existing.Count, scenery, random, largeGoal: target / 2);
+            sources[zone] = Scatter(map, zone, target, existing.Count, scenery, random, density, taken.Flooded(zone), largeGoal: target / 2);
         }
     }
 
@@ -125,10 +128,14 @@ public static class ObstacleFiller
     {
         private readonly bool[] _taken = new bool[map.TileCount];
         private readonly Dictionary<int, List<MapPosition>> _byZone = [];
+        private readonly Dictionary<int, int> _flooded = [];
         private int _seen;
 
-        /// <summary>The tiles of the zone scenery takes now, as a list of their own.</summary>
-        public List<MapPosition> In(int zone)
+        public int Flooded(int zone) => _flooded.GetValueOrDefault(zone);
+
+        public IReadOnlyList<MapPosition> In(int zone) => _byZone.TryGetValue(zone, out var tiles) ? tiles : [];
+
+        public void Update()
         {
             for (; _seen < map.Objects.Count; _seen++)
             {
@@ -137,6 +144,8 @@ public static class ObstacleFiller
                     continue;
                 }
 
+                var floods = WaterBodies.IsWater(scenery.Definition)
+                    && !scenery.OccupiedCells().Any(c => map.Map.GetTerrain(c.Position) == TerrainType.Snow);
                 foreach (var (position, _) in scenery.OccupiedCells())
                 {
                     // Scenery stands only on free ground, so on the map.
@@ -151,11 +160,13 @@ public static class ObstacleFiller
                         }
 
                         list.Add(position);
+                        if (floods)
+                        {
+                            _flooded[of] = Flooded(of) + 1;
+                        }
                     }
                 }
             }
-
-            return _byZone.TryGetValue(zone, out var tiles) ? [.. tiles] : [];
         }
     }
 
@@ -163,7 +174,8 @@ public static class ObstacleFiller
     /// Fills the zone's fillable ground with pieces drawn on random tiles until <paramref name="target"/> tiles are filled: large pieces until
     /// <paramref name="largeGoal"/> tiles are (half the share; in a mirror image, as many more as the copy lost of its large pieces), then any.
     /// </summary>
-    private static List<Scenery> Scatter(GeneratedMap map, int zone, int target, int filled, SceneryPieces scenery, GameRandom random, int largeGoal,
+    private static List<Scenery> Scatter(GeneratedMap map, int zone, int target, int filled, SceneryPieces scenery, GameRandom random,
+        ObstacleDensity density, int flooded, int largeGoal,
         SceneryNeighbourhood? near = null)
     {
         var pieces = new List<Scenery>();
@@ -173,6 +185,10 @@ public static class ObstacleFiller
         }
 
         var tiles = Fillable(map, zone);
+        // Flooding removes the same cells from scenery and fillable land. Keep
+        // (target - water) / (land - water) at or above the zone's minimum (ADR-580).
+        var minimum = (int)(DensityTarget.Scenery(density)?.Min ?? 0);
+        var waterBudget = ((100 * target) - (minimum * (tiles.Count + filled))) / (100 - minimum) - flooded;
         var free = tiles.ToHashSet();
         var fitting = new List<SceneryPieces.Piece>();
         Func<MapPosition, bool> open = free.Contains;
@@ -205,6 +221,11 @@ public static class ObstacleFiller
                 fitting.Clear();
                 foreach (var candidate in scenery.On(terrain, large))
                 {
+                    if (candidate.Kind is "pond" or "lake" && terrain != TerrainType.Snow && candidate.Count > waterBudget)
+                    {
+                        continue;
+                    }
+
                     if (candidate.Count <= target - filled && near.Allows(candidate.Kind) && candidate.Fits(tile, open, terrainAt))
                     {
                         fitting.Add(candidate);
@@ -223,6 +244,11 @@ public static class ObstacleFiller
                 near.Add(chosen.Kind, cells);
                 free.ExceptWith(cells);
                 filled += cells.Count;
+                if (chosen.Kind is "pond" or "lake" && terrain != TerrainType.Snow)
+                {
+                    waterBudget -= cells.Count;
+                }
+
                 pieces.Add(piece);
             }
         }

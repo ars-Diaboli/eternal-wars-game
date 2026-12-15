@@ -35,7 +35,7 @@ New models follow the nature packs' conventions:
 ## Large scenery and ground detail
 
 The [landscape catalog](../../src/Core/data/scenery-variants.csv) covers mountains, lakes, craters, volcanoes,
-ice ridges, dunes, cave pillars, mires, ponds, fissures, mounds, ruins and walls. Its 534 models share 41 base
+ice ridges, dunes, cave pillars, mires, ponds, fissures, mounds, ruins and walls. Its 534 named choices share 41 base
 rows. Every walkable ground has at least 25 non-wall choices and ten wall pieces. A model can suit
 several related surfaces. Active volcanoes are placed only on lava. Generated ponds and lakes still become
 water under ADR-478. See [the intake guide](../technical/development.md#nature-models) for reproduction.

@@ -339,6 +339,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
             the side panel follows it) and the UI scale (`InterfaceSettings.UiScalePercent`)
       - [x] The hero card (`HeroCard`) and the descriptions by ownership (`MapDescriptions`)
       - [x] Route days (`RouteDays`), the hotkey table (`AdventureHotkeys`) and End turn's question (`EndTurnCheck`)
+- [x] Share scenery geometry across terrain finishes and wall lengths (ADR-579). Keep fog of war independent of the map colour grade.
 - [x] Step 3: the HUD rebuilt on the flat theme (the town list's build mark, the route end's mark, the replay bar's icons and the level
       icons on Switch level already in)
       - [x] The top resource bar (`ResourceTopBar`) and the status bar's subject and detail
@@ -467,6 +468,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       water on random maps, the walkable ground shown smooth; map format v48, generator version 23
 - [x] The cliff picture (`cliff.png` and its maps, ADR-478)
 - [x] The lake bed picture (`lake_bed.png`) and the water surface's waves (`water_normal.png`, ADR-478)
+- [x] Eight water shader presets, with travelling crests and broken shoreline foam on temperate and tropical water
+- [x] Generator v34 and the shared game and editor view select water by shoreline terrain and scenery (ADR-580)
 - [ ] PBR models for heroes, creatures, towns and map objects; fog/volumetrics
 - [x] UI theme (ADR-191): dark slate and bronze; the HoMM-style side panel (minimap, lists, actions) on the right or left, or off; the
       status bar (ADR-186)
@@ -718,6 +721,10 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Adventure guards and neutral creatures use painted meshes with idle motion (ADR-578).
 - [x] Large scenery and mine models (ADR-571). Terrain variants, mine and deposit families, obelisk, ground scatter
       and darker grass. Smoke maps exercise the landmark models in the game and editor.
+- [x] Ten shared landmark meshes with 5,186–8,710 triangles and 28 individual 1024 px finishes (ADR-579).
+- [x] Share nine terrain and clutter meshes and three conifer profiles across 46 variants with individual 1024 px finishes (ADR-579).
+- [x] Restore the 23 owner-selected terrain and clutter originals and preserve the other mesh bindings.
+- [x] Shared terrain and nature meshes for ruins, stone formations, springs, rifts, mine scenery, cypresses and gravel retain their catalog footprints (ADR-579).
 - [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha
       and hulls taller than their art.
 - [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to

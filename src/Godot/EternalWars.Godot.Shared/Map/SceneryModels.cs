@@ -16,7 +16,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// ADR-552): the light set's copy in the folder's <c>256/</c> where there is one, else the full file.
 /// </summary>
 /// <param name="textures">The texture set, its pictures' largest side in pixels (the graphics level's, or the editor's preference).</param>
-internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
+internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full)
 {
     public const string Folder = "res://shared/models/scenery/";
 
@@ -96,8 +96,9 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
             .DistinctBy(r => (r.Definition.Id, r.Family, r.Variant)).ToList();
         foreach (var (definition, family, variant) in rows)
         {
-            paths.UnionWith(variant is not null ? FilesOf(Folder, variant).Take(1)
-                : SceneryFamilies.Order(family).SelectMany(f => FilesOf(Folder, SceneryFamilies.ModelName(definition, f)).Take(1)).Take(1));
+            paths.UnionWith(variant is not null && ScreeArt.For(variant) is { } scree ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1)
+                : variant is not null ? FilesOf(Folder, VariantMesh(variant)).Take(1)
+                : SceneryFamilies.Order(family).SelectMany(f => FilesOf(Folder, RockMeshName(SceneryFamilies.ModelName(definition, f))).Take(1)).Take(1));
         }
 
         var dressed = scenery.Where(k => SceneryDressing.Dresses(k.Definition)).AsParallel()
@@ -105,7 +106,8 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
             .Distinct().ToList();
         foreach (var art in dressed)
         {
-            paths.UnionWith(FilesOf(FolderOf(art), art.Model).Take(1));
+            paths.UnionWith(ScreeArt.For(art.Model) is { } scree
+                ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1) : FilesOf(FolderOf(art), art.Model).Take(1));
         }
 
         foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_requested.Contains(p)))
@@ -121,7 +123,7 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
     public SceneryModel? Find(AdventureMap map, KnownObject known)
     {
         var definition = known.Definition;
-        if (SceneryVariants.Select(map, definition, known.Position, known.Footprint) is { } variant && Load(Folder, variant, 0f) is { } selected)
+        if (SceneryVariants.Select(map, definition, known.Position, known.Footprint) is { } variant && LoadVariant(variant) is { } selected)
         {
             return selected;
         }
@@ -129,7 +131,7 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
         var family = SceneryFamilies.Of(map, known.Position, known.Footprint);
         if (!_found.TryGetValue((definition.Id, family), out var model))
         {
-            model = SceneryFamilies.Order(family).Select(f => Load(Folder, SceneryFamilies.ModelName(definition, f))).FirstOrDefault(m => m is not null);
+            model = SceneryFamilies.Order(family).Select(f => LoadRockOrModel(SceneryFamilies.ModelName(definition, f), null)).FirstOrDefault(m => m is not null);
             _found[(definition.Id, family)] = model;
         }
 
@@ -199,7 +201,8 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
     }
 
     /// <summary>The nature model <paramref name="art"/> names, or null when its file is not there (or not imported yet).</summary>
-    public SceneryModel? FindArt(SceneryArtModel art) => Load(FolderOf(art), art.Model, SwayOf(art));
+    public SceneryModel? FindArt(SceneryArtModel art) => ScreeArt.For(art.Model) is not null
+        ? LoadVariant(art.Model) : Load(FolderOf(art), art.Model, SwayOf(art));
 
     /// <summary>The folder a nature model is in.</summary>
     public static string FolderOf(SceneryArtModel art) => art.Role == SceneryRole.Clutter ? ClutterFolder : NatureFolder;
@@ -350,8 +353,10 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
 }
 
 /// <summary>A scenery model's meshes, each with its place in the model.</summary>
-internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)> parts)
+internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)> parts, Material? material = null)
 {
+    public Material? Material { get; } = material;
+
     public IReadOnlyList<(Mesh Mesh, Transform3D Place)> Parts { get; } = parts;
 
     /// <summary>The box around the whole model, in its own space.</summary>

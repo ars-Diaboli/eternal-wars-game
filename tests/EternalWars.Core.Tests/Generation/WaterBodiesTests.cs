@@ -2,6 +2,7 @@ using EternalWars.Core.Data.Templates;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Generation;
 
 namespace EternalWars.Core.Tests.Generation;
@@ -12,6 +13,30 @@ namespace EternalWars.Core.Tests.Generation;
 /// </summary>
 public class WaterBodiesTests
 {
+    [Fact]
+    public void GeneratedWaterVariesByRegionAndIgnoresSceneryOrder()
+    {
+        var styles = new HashSet<byte>();
+        foreach (var key in new[] { "ffa-4", "deep-roots", "twin-vales" })
+        {
+            var template = BuiltInTemplates.Find(key)!;
+            var generated = MapGenerator.Generate(template, template.Sizes.Min(), 1);
+            var map = generated.Map;
+            var scenery = generated.Objects.OfType<Scenery>();
+            for (var level = 0; level < map.Levels; level++)
+            {
+                var result = WaterSurfaces.ForLevel(map, level, scenery);
+                Assert.Equal(result, WaterSurfaces.ForLevel(map, level, scenery.Reverse()));
+                foreach (var p in map.Positions(level).Where(p => map.GetTerrain(p) == TerrainType.Water))
+                {
+                    styles.Add(result[(p.Y * map.Width) + p.X]);
+                }
+            }
+        }
+
+        Assert.True(styles.Count >= 3, $"Only {styles.Count} styles on three templates");
+    }
+
     [Theory]
     [InlineData("duel", 72, 4UL)]
     [InlineData("frostheart", 96, 3UL)]

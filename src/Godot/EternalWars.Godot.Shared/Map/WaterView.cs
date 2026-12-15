@@ -1,5 +1,9 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
+using EternalWars.Godot.Shared.Events;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -34,6 +38,8 @@ public partial class WaterView : Node3D
     private ImageTexture _bedTexture = null!;
     private byte[] _bedBytes = [];
     private int _bedDensity;
+    private ImageTexture? _styles;
+    private bool _stylesPending;
 
     /// <summary>Which tiles are deep or shallow water, as the surface was last built over them, and how many.</summary>
     private bool[] _water = [];
@@ -43,8 +49,9 @@ public partial class WaterView : Node3D
     private const int BedBlock = 8;
 
     /// <summary>Builds the surface for <paramref name="level"/> of <paramref name="map"/>; <see cref="Refresh"/> after its terrain or heights change.</summary>
-    public void Bind(AdventureMap map, int level)
+    public void Bind(MapViewContext context, int level)
     {
+        var map = context.State.Map;
         _map = map;
         _level = level;
         _material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath), RenderPriority = Priority };
@@ -65,6 +72,84 @@ public partial class WaterView : Node3D
         AddChild(_apron);
         _surface.CastShadow = _apron.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         Refresh();
+
+        // A single painted channel can join two whole lakes. Coalesce changes from the same
+        // editor stroke and refresh the small style texture independently of the relief mesh.
+        var sceneryIds = new HashSet<MapObjectId>();
+        void UpdateStyles()
+        {
+            if (_stylesPending && (!IsInstanceValid(this) || !IsInsideTree()))
+            {
+                return;
+            }
+
+            _stylesPending = false;
+            sceneryIds.Clear();
+            var scenery = context.State.ObjectsOf<Scenery>().Where(s => s.Position.Level == level).ToList();
+            foreach (var piece in scenery)
+            {
+                sceneryIds.Add(piece.Id);
+            }
+
+            var bytes = WaterSurfaces.ForLevel(map, level, scenery);
+            using var image = Image.CreateFromData(map.Width, map.Height, false, Image.Format.R8, bytes);
+            if (_styles is null)
+            {
+                _styles = ImageTexture.CreateFromImage(image);
+                _material.SetShaderParameter("surface_styles", _styles);
+                _material.SetShaderParameter("map_size", new Vector2(map.Width, map.Height));
+            }
+            else
+            {
+                _styles.Update(image);
+            }
+        }
+
+        void ScheduleStyles()
+        {
+            if (!_stylesPending)
+            {
+                _stylesPending = true;
+                Callable.From(UpdateStyles).CallDeferred();
+            }
+        }
+
+        UpdateStyles();
+        this.SubscribeWhileInTree<TerrainPainted>(context.Events, e =>
+        {
+            if (e.Positions.Any(p => p.Level == level))
+            {
+                ScheduleStyles();
+            }
+        });
+        this.SubscribeWhileInTree<MapObjectPlaced>(context.Events, e =>
+        {
+            if (e.Position.Level == level && context.State.FindObject(e.Object) is Scenery)
+            {
+                ScheduleStyles();
+            }
+        });
+        this.SubscribeWhileInTree<MapObjectMoved>(context.Events, e =>
+        {
+            if ((e.From.Level == level || e.To.Level == level) && context.State.FindObject(e.Object) is Scenery)
+            {
+                ScheduleStyles();
+            }
+        });
+        this.SubscribeWhileInTree<MapObjectRemoved>(context.Events, e =>
+        {
+            if (sceneryIds.Contains(e.Object))
+            {
+                ScheduleStyles();
+            }
+        });
+        this.SubscribeWhileInTree<MapObjectChanged>(context.Events, e =>
+        {
+            if (sceneryIds.Contains(e.Object))
+            {
+                ScheduleStyles();
+            }
+        });
     }
 
     /// <summary>Whether the surface past the map's edge shows (with the ground's apron, while there is fog).</summary>

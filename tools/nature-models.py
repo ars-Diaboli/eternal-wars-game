@@ -345,6 +345,24 @@ class Run:
             image["uri"] = f"textures/{picture.name}"
             image.setdefault("name", picture.stem)
 
+        # These catalog entries bind their own textures to the shared meshes.
+        if name in {"clutter_ochre_gravel",
+                    "clutter_ash_gravel",
+                    "clutter_flint_shingle",
+                    "clutter_fossil_bed",
+                    "clutter_sandstone_flakes",
+                    "obstacle_iron_nodules",
+                    "tree_blue_spruce",
+                    "tree_black_spruce",
+                    "tree_european_larch",
+                    "tree_western_redcedar",
+                    "tree_norway_spruce",
+                    "tree_silver_fir"}:
+            return
+        if name in {"obstacle_river_shingle", "obstacle_salt_ridge",
+                    "obstacle_moss_matriarch", "obstacle_lichen_crown"}:
+            return
+
         # The binary without the pictures' views; the other views moved down to close the gaps.
         out = bytearray()
         renumber: dict[int, int] = {}

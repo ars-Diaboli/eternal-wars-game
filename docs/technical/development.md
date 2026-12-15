@@ -198,7 +198,7 @@ light texture set (its preference written into the run's folder, ADR-552).
 
 ## Nature models
 
-For original procedural packs use Python 3.11+ with NumPy. Generate in staging first.
+For original procedural packs use Python 3.11+ with NumPy. The landmark generator also needs SciPy for rock fractures and Pillow to sample the terrain textures. Generate in staging first.
 
 ```powershell
 python tools/landscapes.py .shots/landscapes
@@ -209,6 +209,21 @@ python tools/ground-scatter.py .shots/scatter
 
 Copy the landscape and landmark GLBs and their shared textures into `models/scenery/`. Concatenate
 `terrain.csv` followed by the headerless `landmarks.csv` to make `src/Core/data/scenery-variants.csv`.
+Keep variant keys even when several rows use the same GLB. `WallArt` places one wall segment on each
+blocked cell. `TerrainArt` selects a mesh, finish and orientation for shared landmarks. The landmark
+generator reads those bindings into the staging file `landmark-materials.csv` for the preview.
+`ScreeArt` fits shared meshes to different original bounds, including the tor, cypress and gravel pairs.
+Keep their separate texture sets in both resolutions. Generate both procedural packs together.
+The landmark generator calls `habitats.py` for compact natural formations, mushroom colonies and wells.
+These meshes share a normal and roughness map per family, with separate albedos per variant.
+All three maps use 1024 × 1024 pixels with mipmaps. Run `tools/model-textures.py` to refresh their 256 px light copies.
+Their four atlas regions hold ground, structure, secondary material and accents. Use the per-family budgets in
+`habitats.py` (5,186–8,710 triangles). The generator refines exposed edges and bakes sky visibility into vertex colours.
+The terrain and clutter families use the same generator and atlas layout. Keep the models covered by `ReviewedOriginalsUseTheirOwnMeshes` as standalone GLBs when regenerating packs. Some families have a single remaining variant after review. `conifers.py` generates species-specific needle albedos for three retained conifer meshes. Keep the original bark, cutout coverage and wind shader. The canopy overrides live with the scenery textures in both resolutions.
+The outcrop and adit textures store ground, rock, mineral inclusions and wood in four quadrants.
+Shared ruins also sample the wood quadrant for rafters. Fissure textures reserve the top 24 rows
+for the channel. The cypress uses backwater, bark and foliage
+surfaces in that order and retains the waterline origin.
 After Game import run Godot with `--path src/Apps/EternalWars.Game --script "$PWD/tools/landmark-preview.gd" --resolution 1200x1200 -- "$PWD/.shots/landmarks"`
 to verify imported bounds and triangle counts and render the contact sheets.
 The mine pack goes in `models/objects/`. The scatter GLBs go

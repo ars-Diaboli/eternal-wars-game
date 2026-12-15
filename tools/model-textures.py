@@ -283,6 +283,33 @@ class Run:
             self.put(light, data)  # the full file's bytes: its pictures are found beside it, in the light folder
         self.import_file(path, light)
 
+    def rock_materials(self, folder: Path) -> None:
+        """The runtime also binds the family maps that aren't referenced in the four shared rock GLBs."""
+        patterns = ["scenery_rock_*.png", "*_albedo.png"] if folder.name == "scenery" else [
+            "obstacle_salt_ridge_badlands_*.png", "obstacle_lichen_crown_tundra_*.png",
+            "obstacle_moss_matriarch_*.png", "clutter_ochre_gravel_sand_*.png",
+            *(f"obstacle_{name}_rock_*.png" for name in ("river_shingle", "sea_cobbles", "roped_lava"))]
+        for source in sorted({p for pattern in patterns for p in (folder / "textures").glob(pattern)}):
+            # TerrainArt swaps albedos at runtime, so the GLB only references the first finish.
+            if folder.name == "scenery" and not source.name.startswith("scenery_rock_"):
+                with Image.open(source) as image:
+                    if max(image.size) <= LIGHT:
+                        continue
+            target = folder / LIGHT_FOLDER / "textures" / source.name
+            if target in self.wanted_light:
+                continue
+            channel = source.stem.rsplit("_", 1)[1]
+            role = {"normal": "normal", "orm": "data"}.get(channel, "colour")
+            if source.name.startswith("tree_"):
+                self.put(target, self.resized_picture(source, LIGHT, {"cutout"}, 0.39) or source.read_bytes())
+                self.import_file(source, target)
+                continue
+            full = self.resized_picture(source, FULL, {role}, 0.5)
+            if full is not None:
+                self.put_full(source, full)
+            self.put(target, self.resized_picture(source, LIGHT, {role}, 0.5) or source.read_bytes())
+            self.import_file(source, target)
+
     def put_full(self, path: Path, data: bytes) -> None:
         if path.read_bytes() == data:
             return
@@ -333,6 +360,8 @@ def main() -> int:
     for folder in folders:
         for model in sorted(folder.glob("*.glb")):
             run.model(model)
+        if folder.name in ("scenery", "nature", "clutter"):
+            run.rock_materials(folder)
         run.remove_stale(folder)
     for line in run.changes:
         print(line)

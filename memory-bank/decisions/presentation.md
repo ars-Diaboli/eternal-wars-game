@@ -209,6 +209,8 @@
 | [576](#adr-576-shared-game-interface-rules-2026-12-14) | Shared game interface rules (2026-12-14) | accepted |
 | [577](#adr-577-main-menu-priorities-2026-12-14) | Main menu priorities (2026-12-14) | accepted |
 | [578](#adr-578-adventure-guard-models-2026-12-15) | Adventure guard models (2026-12-15) | implemented |
+| [579](#adr-579-shared-scenery-geometry-2026-12-15) | Shared scenery geometry (2026-12-15) | implemented |
+| [580](#adr-580-water-by-shoreline-2026-12-15) | Water by shoreline (2026-12-15) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3788,3 +3790,25 @@ for the adventure camera. Keeping the painted pose and materials preserves the i
 The map uses the creature remembered by the viewer (ADR-541), with the old figure as a missing-asset fallback.
 Idle motion runs on batched meshes with a phase per tile. The inferred back shares the front painting,
 so these models are specific to the limited adventure camera and do not replace battle figures.
+
+### ADR-579: Shared scenery geometry (2026-12-15)
+
+**Status**: implemented
+
+The terrain comparison found repeated shapes across biomes. Keep named editor choices, saved identifiers and occupied
+cells stable while sharing the mesh. Use the [asset pipeline](../../docs/technical/development.md) to generate surface
+finishes. Allow only transformations compatible with the footprint. A wall repeats a single section at the blocked
+cells, including diagonals. Count catalog choices separately from physical model files when assessing coverage.
+
+### ADR-580: Water by shoreline (2026-12-15)
+
+**Status**: implemented
+
+Derive one of eight approved water surfaces for each connected body from its banks and scenery. This keeps
+the editor, generated maps and saved scenarios consistent without storing a second terrain layer or drawing
+random numbers. Upload the choices in a separate single-channel texture so repainting a shore can change
+an entire lake without rebuilding its geometry. See [presentation](../../docs/design/presentation.md).
+
+Generator v34 admits ponds and lakes on more terrain. Limit new flooded footprints by the zone's remaining
+scenery density margin because flooding removes each tile from both scenery and fillable land. Keep frozen
+snow models and the existing rules for movement and coast heights.

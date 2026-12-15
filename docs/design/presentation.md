@@ -54,15 +54,22 @@ creatures and buildings, heraldic player colours, iconic map objects).
   3.25; rocky ground 3.5; shallow water's bed −0.25 (flat); deep water's bed sinks 0.5 a corner from the shore, down to −1.5.
   **Cliffs**: impassable rock rises from the walkable ground at its foot, 2.5 cell widths at its edge and 0.75 more each corner further
   in, broken by crags; the 3D view lifts rock up to 1.5 more by how much rock surrounds a point, so a rock wall one tile wide stands up
-  and its corners are rounded. **Water**: one flat, transparent surface at height 0 over deep and shallow water, darker and more opaque
-  the deeper it is (the bed shows near the shore), with drifting waves, the sky's reflection at a grazing look and foam along the
-  waterline; the ground swaps to the water's bed at the waterline, not at a tile's edge. The view evens out the eighths' small terraces
+  and its corners are rounded. **Water** lies at height 0 over deep and shallow water. Temperate and tropical water show the bed near
+  shore, turn opaque with depth and have travelling crests and broken foam. The ground changes to the bed at the waterline.
+  The view evens out the eighths' small terraces
   on walkable ground (a corner with walkable ground round it is drawn as a mean of its near neighbours within 2 eighths of it, and of the
   beach's corners near it, so a bank slopes evenly down to the water), evens out the bed, and rounds the waterline, so a diagonal shore
   runs straight instead of in tile steps; a cliff coast's edge follows the coast's line the same way; larger steps are drawn as stored.
   Objects stand on ground levelled to their entrance's height; heroes walk over the slopes; roads, rivers and route markers lie on the
   ground; a click picks the tile under the cursor on any slope. Underground has the same limits and no
   drawn ceiling. Older maps get their terrains' heights, blended, when loaded.
+- **Water by shoreline** (ADR-580). Water tiles touching at an edge or corner share one surface per level. Each distinct bank tile
+  except impassable rock casts two votes. Lava favours molten crust, wasteland favours acid, cursed lands favour maroon water,
+  underground and coal mines favour subterranean water, swamp favours peat water and sand or beach favours tropical water.
+  Grass and forest floor favour green ponds for bodies of up to six tiles. Other banks favour temperate water. Nearby palms,
+  marsh plants, mires, backwater scenery, volcanoes and woodland contribute one vote per occupied tile. Ties and empty shores
+  use temperate water above ground and subterranean water below. Walkable shallows exclude lava and acid. Surface choice
+  affects appearance only and is recalculated when the editor changes the banks or scenery.
 - **Pickups** (ADR-437, ADR-484): what a hero picks up (resource piles, treasure chests, artifacts, loot, Pandora's Boxes) glows a little
   in warm gold, pulsing slowly: a rim on the model and a soft round light on the ground under it, so it reads among the scenery. A
   resource pile stands turned 30–45° off the tile grid, so the camera sees it from a corner.
@@ -72,7 +79,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Atmosphere** (ADR-488): the map is drawn with screen-space ambient occlusion, a thin mist lying in the low ground (a volume of fog
   thickest at the bottom, thicker at dawn and dusk), cloud shadows drifting over the ground and the water, and a colour grade by the
   ground the camera looks at, eased as it moves (warmer over sand and lava, cooler over snow, drained over cursed lands, a little
-  muted underground; each grade small). Bloom lifts only what is brighter than white: the pickups' glow, lava and spells, on the map and
+  muted underground). The opaque scene receives this grade before the fog of war, so stars and clouds keep their colours.
+  Bloom lifts only what is brighter than white: the pickups' glow, lava and spells, on the map and
   in battle. A graphics setting on this computer: **"Atmosphere"** in the F10 menu's "Settings" tab, on by default; off drops the
   occlusion, the mist, the cloud shadows, the grade, the wind and the birds (the week's light and the bloom stay).
 - **Zone atmospheres** (ADR-574). Use the map editor's Atmosphere tool to paint a region or Fill a connected

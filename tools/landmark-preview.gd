@@ -7,6 +7,12 @@ func _initialize():
 func render():
     var out = OS.get_cmdline_user_args()[0]
     var table = FileAccess.open(out+"/landmarks.csv",FileAccess.READ)
+    var finishes = {}
+    var materials = FileAccess.open(out+"/landmark-materials.csv",FileAccess.READ)
+    while not materials.eof_reached():
+        var binding = materials.get_csv_line()
+        if binding.size() in [5,8]:
+            finishes[binding[0]] = binding
     var world = WorldEnvironment.new()
     var env = Environment.new()
     env.background_mode = Environment.BG_COLOR
@@ -35,14 +41,39 @@ func render():
         var row=table.get_csv_line()
         if not row[0].begins_with("scenery_landmark_"):
             continue
-        var model=load("res://shared/models/scenery/"+row[0]+".glb").instantiate()
+        var art = finishes.get(row[0])
+        var folder = "res://shared/models/scenery/"
+        var model=load((folder+(art[1] if art else row[0])+".glb").simplify_path()).instantiate()
+        var scree = art != null and art.size()==8
+        if art:
+            model.rotation_degrees.y = float(art[3])
+            if art[4]=="1":
+                model.scale.x = -1
         var triangles=0
         var parts=model.find_children("*","MeshInstance3D")
         if model is MeshInstance3D:
             parts.append(model)
         for part in parts:
+            if art:
+                var finish = part.mesh.surface_get_material(0).duplicate()
+                finish.albedo_texture = load(folder+art[2])
+                finish.vertex_color_use_as_albedo = not scree or art[1].begins_with("scenery_")
+                part.material_override = finish
             triangles+=part.mesh.get_faces().size()/3
             var box=part.mesh.get_aabb()
+            if scree:
+                # Fit the shared mesh to the original bounds after rotation.
+                var placed = model.transform if part==model else model.transform*part.transform
+                var bounds = placed*box
+                var size = Vector3(float(art[5]),float(art[6]),float(art[7]))
+                var ratio = size/bounds.size
+                var offset = Vector3.ZERO if art[1].begins_with("scenery_") else Vector3.UP*size.y*.5-bounds.get_center()*ratio
+                var fit = Transform3D(Basis.from_scale(ratio), offset)
+                var pivot = Node3D.new()
+                pivot.add_child(model)
+                model.transform = fit*model.transform
+                model = pivot
+                box = fit*bounds
             var cells=row[3].split("/")
             if box.size.x>cells[0].length()+.005 or box.size.z>cells.size()+.005:
                 push_error(row[0]+" outside footprint")

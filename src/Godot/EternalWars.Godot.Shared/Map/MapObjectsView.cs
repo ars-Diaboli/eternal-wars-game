@@ -385,7 +385,8 @@ public partial class MapObjectsView : Node3D
         {
             foreach (var (mesh, part) in art.Parts)
             {
-                cells.Add(Batch(mesh, () => mesh, place.Origin).Add(place * part, Colors.White));
+                var look = MeshLook(mesh, art.Material);
+                cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material).Add(place * part, Colors.White));
             }
         }
 
@@ -398,7 +399,9 @@ public partial class MapObjectsView : Node3D
             var collectable = IsCollectable(known.Definition.Kind);
             foreach (var (mesh, part) in model.Parts)
             {
-                cells.Add(Batch(mesh, () => mesh, place.Origin, collectable ? Glow() : null).Add(place * part, Colors.White));
+                var look = MeshLook(mesh, model.Material);
+                var batch = Batch(look, () => mesh, place.Origin, collectable ? Glow() : null, model.Material);
+                cells.Add(batch.Add(place * part, Colors.White));
             }
 
             if (collectable)
@@ -612,11 +615,13 @@ public partial class MapObjectsView : Node3D
         }
     }
 
+    private static object MeshLook(Mesh mesh, Material? finish) => finish is null ? mesh : (mesh, finish);
+
     /// <summary>
     /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
     /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
     /// </summary>
-    private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at, Material? overlay = null)
+    private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at, Material? overlay = null, Material? finish = null)
     {
         var side = RegionTiles * MapSpace.TileSize;
         var key = (look, (int)Mathf.Floor((at.X + (MapSpace.TileSize / 2)) / side), (int)Mathf.Floor((at.Z + (MapSpace.TileSize / 2)) / side));
@@ -629,6 +634,7 @@ public partial class MapObjectsView : Node3D
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
             batch = new CellBatch(mesh(), bounds, Changed);
             batch.Node.MaterialOverlay = overlay;
+            batch.Node.MaterialOverride = finish;
             AddChild(batch.Node);
             _batches[key] = batch;
         }

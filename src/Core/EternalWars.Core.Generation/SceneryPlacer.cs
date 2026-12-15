@@ -100,6 +100,10 @@ public static class SceneryPlacer
         "mountain" => terrain is TerrainType.Rough or TerrainType.Highlands or TerrainType.RockyGround or TerrainType.Lava or TerrainType.Subterranean ? 10 : 6,
         "forest" => terrain is TerrainType.ForestFloor ? 16 : 8,
         "volcano" or "dune" or "ice-ridge" or "pillars" or "mire" => 6,
+        // Keep pools occasional outside the original green, wet and frozen regions.
+        // Adjacent water pieces already attract each other through the wet group.
+        "pond" or "lake" when terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland
+            or TerrainType.CursedLands or TerrainType.Lava or TerrainType.Subterranean => 1,
         "lake" or "crater" => 4,
         _ => 2,
     };

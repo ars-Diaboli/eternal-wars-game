@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
 using Xunit;
 
 namespace EternalWars.Core.Tests.Domain;
@@ -9,6 +10,48 @@ namespace EternalWars.Core.Tests.Domain;
 public class SceneryFamiliesTests
 {
     private static MapObjectDefinition Piece(string id, params string[] rows) => new(id, "Rock", MapObjectKind.Scenery, Footprint.Obstacle(rows));
+
+    [Fact]
+    public void ScreeAndLandmarksKeepSeparateFinishesAndFootprints()
+    {
+        string[] names = ["obstacle_obsidian_scree", "obstacle_river_shingle",
+            "scenery_landmark_sulphur_throat", "scenery_landmark_broken_caldera", "scenery_landmark_ochre_erratic_field"];
+        var finishes = names.Select(name => Assert.IsType<ScreeArt>(ScreeArt.For(name))).ToList();
+        Assert.Equal(ScreeArt.Shared, Assert.Single(finishes.Select(v => v.Mesh).Distinct()));
+        Assert.Equal(names.Length, finishes.Select(v => v.Texture).Distinct().Count());
+        Assert.Equal(names.Length, finishes.Select(v => v.Degrees).Distinct().Count());
+        foreach (var name in names.Skip(2))
+        {
+            var footprint = SceneryVariants.All.Single(v => v.Model == name).Definition.Footprint;
+            var art = ScreeArt.For(name)!;
+            Assert.Equal((float)footprint.Width, art.Width);
+            Assert.InRange(art.Depth, footprint.Height - 0.1f, (float)footprint.Height);
+        }
+    }
+
+    [Theory]
+    [InlineData("small", 7)]
+    [InlineData("medium", 6)]
+    [InlineData("large", 6)]
+    [InlineData("huge", 5)]
+    public void RockFamiliesShareOneMeshPerSize(string size, int count)
+    {
+        var variants = SceneryFamilies.All.Select(f => RockArt.For($"scenery_rock_{size}_{f}")).OfType<RockArt>().ToArray();
+        Assert.Equal(count, variants.Length);
+        Assert.Equal($"scenery_rock_{size}_rock", Assert.Single(variants.Select(v => v.Mesh).Distinct()));
+        Assert.Equal(count, variants.Select(v => v.Texture).Distinct().Count());
+        if (size == "huge")
+        {
+            Assert.All(variants, v => Assert.Equal(0, v.Degrees));
+            Assert.Contains(variants, v => v.Mirror);
+        }
+        else
+        {
+            Assert.Equal(count, variants.Select(v => v.Degrees).Distinct().Count());
+            Assert.All(SceneryVariants.All.Where(v => v.Model.StartsWith($"scenery_rock_{size}_", StringComparison.Ordinal)),
+                v => Assert.NotNull(RockArt.For(v.Model)));
+        }
+    }
 
     [Fact]
     public void EveryGround_HasAFamily_AsThePromptsGroupThem()

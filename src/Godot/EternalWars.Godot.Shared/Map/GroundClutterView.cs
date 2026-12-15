@@ -319,6 +319,12 @@ public partial class GroundClutterView : Node3D
                     var size = piece.Scale * model.Scale;
                     var basis = Basis.FromEuler(new Vector3(0, piece.Turn * Mathf.Tau, 0)).Scaled(Vector3.One * size);
                     var origin = new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + (model.Lift * size), wz);
+                    if (model.Place is { } local)
+                    {
+                        origin += basis * local.Origin;
+                        basis *= local.Basis;
+                    }
+
                     var colour = model.Tint ? Palette.ForClutter(piece.Kind, terrain, piece.Shade) : Colors.White;
                     var at = counts[k]++ * Stride;
                     if (buffers[k].Length < at + Stride)
@@ -360,6 +366,7 @@ public partial class GroundClutterView : Node3D
                 node = new MultiMeshInstance3D
                 {
                     Name = $"Clutter{cx}_{cy}_{k}",
+                    MaterialOverride = models[k].Finish,
                     Multimesh = new MultiMesh
                     {
                         TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = models[k].Mesh,

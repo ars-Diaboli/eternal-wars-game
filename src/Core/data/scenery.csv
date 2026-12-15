@@ -20,7 +20,7 @@ scenery.dead-tree.twisted-4,Twisted tree 4,B,wasteland; cursed-lands; swamp; rou
 scenery.dead-tree.pair,Dead trees,B/B,wasteland; cursed-lands; swamp; snow,
 scenery.dead-tree.stand,Dead stand,BB/BB,wasteland; cursed-lands; swamp,
 scenery.pond.small,Pond,BB,grass; dirt; forest-floor; highlands; swamp; snow,
-scenery.pond.medium,Pond,BB/BB,grass; forest-floor; highlands; swamp,
+scenery.pond.medium,Pond,BB/BB,grass; forest-floor; highlands; swamp; lava; wasteland; cursed-lands; subterranean; sand; beach,
 scenery.pond.large,Lake,BBB/BBB,grass; forest-floor; swamp,
 scenery.bush.small,Bush,B,grass; dirt; forest-floor; highlands; rough; sand,
 scenery.bush.row,Bushes,BB,grass; dirt; forest-floor; highlands; sand,
@@ -53,7 +53,7 @@ scenery.mountain.medium,Mountains,..BB./BBBBB/BBBB.,rough; highlands; rocky-grou
 scenery.mountain.large,Mountain range,..BB../.BBBB./BBBBBB/BBBB..,rough; highlands; rocky-ground; lava; snow; subterranean,
 scenery.forest.medium,Forest,BBB./BBBB/.BBB,grass; forest-floor; highlands; snow; swamp,
 scenery.forest.large,Deep forest,.BBB./BBBBB/BBBBB/.BB..,grass; forest-floor; highlands; snow; swamp,
-scenery.lake.medium,Lake,.BB./BBBB/.BB.,grass; forest-floor; swamp; snow,frozen on snow
+scenery.lake.medium,Lake,.BB./BBBB/.BB.,grass; forest-floor; swamp; snow; lava; wasteland; cursed-lands; subterranean; sand; beach,frozen on snow
 scenery.lake.large,Great lake,.BBB./BBBBB/BBBBB/.BBB.,grass; forest-floor; swamp; snow,
 scenery.crater.medium,Crater,BB./BBB/.BB,wasteland; lava; cursed-lands; sand,
 scenery.crater.large,Great crater,.BB./BBBB/BBBB/.BB.,wasteland; lava; cursed-lands; sand,

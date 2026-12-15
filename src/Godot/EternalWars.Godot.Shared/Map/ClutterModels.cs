@@ -71,9 +71,27 @@ internal sealed class ClutterModels
         }
 
         var loaded = new Dictionary<SceneryArtModel, int>();
+        var shared = new SceneryModels(textures);
+        var sharedMeshes = plants.Select(p => ScreeArt.For(p.Model)?.Mesh).OfType<string>().ToHashSet(StringComparer.Ordinal);
         foreach (var plant in plants)
         {
-            if (Load($"{plant.Model}.glb", tint: false, plant.Sways ? 0.12f : 0f, SceneryModels.ClutterScale) is { } model)
+            Model? model;
+            if (sharedMeshes.Contains(plant.Model) || ScreeArt.For(plant.Model) is not null)
+            {
+                if (shared.FindArt(plant) is not { } source)
+                {
+                    continue;
+                }
+
+                var (mesh, place) = source.Parts.Single();
+                model = new Model(mesh, -source.Bounds.Position.Y, false, SceneryModels.ClutterScale, source.Material, place);
+            }
+            else
+            {
+                model = Load($"{plant.Model}.glb", tint: false, plant.Sways ? 0.12f : 0f, SceneryModels.ClutterScale);
+            }
+
+            if (model is not null)
             {
                 loaded[plant] = _models.Count;
                 _models.Add(model);
@@ -212,5 +230,5 @@ internal sealed class ClutterModels
     }
 
     /// <summary>A clutter model: its mesh, how far its middle stands above its foot, whether the palette tints it, and how many times its size it is drawn.</summary>
-    public sealed record Model(Mesh Mesh, float Lift, bool Tint, float Scale = 1f);
+    public sealed record Model(Mesh Mesh, float Lift, bool Tint, float Scale = 1f, Material? Finish = null, Transform3D? Place = null);
 }
