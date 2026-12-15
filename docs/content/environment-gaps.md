@@ -35,11 +35,20 @@ New models follow the nature packs' conventions:
 ## Large scenery and ground detail
 
 The [landscape catalog](../../src/Core/data/scenery-variants.csv) covers mountains, lakes, craters, volcanoes,
-ice ridges, dunes, cave pillars, mires, ponds, fissures, mounds, ruins and walls. Its 285 models share 38 base
-footprints. Every walkable ground has at least 25 non-wall choices and ten wall pieces. A model can suit
+ice ridges, dunes, cave pillars, mires, ponds, fissures, mounds, ruins and walls. Its 534 models share 41 base
+rows. Every walkable ground has at least 25 non-wall choices and ten wall pieces. A model can suit
 several related surfaces. Active volcanoes are placed only on lava. Generated ponds and lakes still become
 water under ADR-478. See [the intake guide](../technical/development.md#nature-models) for reproduction.
 
 The ground scatter set includes ice, shells, bones, driftwood and stones. Grass has field flint, moss cobbles
 and chalk chips. Coal mine ground has anthracite, pit spoil and split coal. Further work should focus on
-plants and distinct local landmarks in the thin grounds above.
+individual plants and small ground clutter in the thin grounds above.
+
+The six grounds above each have 25 dedicated, named landmarks covering four to nine tiles.
+Ice includes seracs and frozen timber, lava has vents and charred groves, and the underground set
+includes mushroom colonies and flowstone. Coal country has hoists, carts and abandoned tunnels.
+Stone circles have dolmens and dwarf woodland. Snow has firs, red berries and windfalls.
+Eight regional stone sets each supply ten rock formations ranging from one to four tiles.
+The editor can place any named variant on its listed terrain. Random maps can draw a variant only
+where the generator already places its base row. Coal country in particular relies on manual placement
+for its large mining landmarks.

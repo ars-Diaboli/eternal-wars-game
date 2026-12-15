@@ -8,6 +8,7 @@ using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.TownScreen;
@@ -55,30 +56,55 @@ internal sealed class DefencesWindowSection(TownScreenPanel panel)
     {
         var state = panel.State;
         var fort = FortOverview.For(state, town);
-        body.AddHeading(fort.Level == 0 ? "No fort: the town is not besieged, its garrison fights in the open" : panel.BuildingName(town, BuiltInBuildings.Fort));
-        foreach (var line in fort.Defences)
+        var comparison = new HBoxContainer();
+        comparison.AddThemeConstantOverride("separation", UiSpacing.Section);
+        body.AddChild(comparison);
+        var current = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        comparison.AddChild(current);
+        void Benefit(VBoxContainer side, UiIcon icon, string text)
         {
-            body.AddChild(new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+            var row = new HBoxContainer();
+            if (UiIcons.Get(icon, 28) is { } picture)
+            {
+                row.AddChild(new TextureRect { Texture = picture, StretchMode = TextureRect.StretchModeEnum.KeepCentered });
+            }
+
+            row.AddChild(new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
+            side.AddChild(row);
         }
 
+        current.AddHeading(fort.Level == 0 ? "No fort: the town is not besieged, its garrison fights in the open" : panel.BuildingName(town, BuiltInBuildings.Fort));
+        foreach (var line in fort.Defences)
+        {
+            Benefit(current, line == fort.Defences[0] ? UiIcon.TownFort : UiIcon.TownHall, line);
+        }
+
+        Benefit(current, UiIcon.Recruit, Texts.Line("fort.growth", ("percent", fort.Growth)));
         if (fort.Next is { } next)
         {
-            body.AddChild(new HSeparator());
-            body.AddHeading($"Next: {next.Name}");
+            comparison.AddChild(new VSeparator());
+            var upgrade = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            comparison.AddChild(upgrade);
+            upgrade.AddHeading($"Next: {next.Name}");
             foreach (var gain in fort.Gains)
             {
-                body.AddChild(TownScreenPanel.Note($"+ {gain}"));
+                Benefit(upgrade, gain == fort.Gains[0] ? UiIcon.TownFort : UiIcon.TownHall, gain);
             }
 
             if (fort.NextGrowth > fort.Growth)
             {
-                body.AddChild(TownScreenPanel.Note($"+ dwellings grow {fort.NextGrowth} % more a week (now {fort.Growth} %)"));
+                Benefit(upgrade, UiIcon.Recruit, Texts.Line("fort.growth", ("percent", fort.NextGrowth)));
             }
 
             var refusal = TownRules.CheckBuild(state, town, BuiltInBuildings.Fort);
             var build = new Button { Text = $"Build {next.Name}", Disabled = refusal is not null, TooltipText = refusal ?? "" }
                 .WithCost(TownRules.BuildCost(state, town, next), treasury: panel.Treasury);
             build.Pressed += () => panel.Run(new BuildCommand(panel.Player, town.Id, BuiltInBuildings.Fort));
+            if (refusal is not null)
+            {
+                body.AddChild(TownScreenPanel.Note(refusal, UiTheme.TextRefusal));
+            }
+
             body.AddChild(build);
         }
         else if (fort.FullyBuilt)

@@ -196,10 +196,10 @@ public partial class BattleHud : Control
         _actions.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
         _actions.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         _actions.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        actionsFrame.AddChild(_actions);
+        actionsFrame.AddChild(BattleHudLayout.ActionGroups(_actions, _retreat, _surrender));
         // Hidden children take no cell, so the grid's second row lines up whatever the number of the caster's spells.
         foreach (var control in new Control[] { _wait, _defend, _quick, _settings }.Concat(_creature)
-                     .Concat([_retreat, _surrender, _book, _menu]).Concat(_creatureSpacer))
+                     .Concat([_book, _menu]).Concat(_creatureSpacer))
         {
             _actions.AddChild(control);
         }

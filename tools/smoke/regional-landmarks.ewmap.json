@@ -1,0 +1,289 @@
+{
+  "formatVersion": 48,
+  "name": "Regional landmarks",
+  "description": "Large scenery from six environments.",
+  "width": 26,
+  "height": 22,
+  "terrain": [
+    [
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "iiiiiiiinnnnnnnnnooooooooo",
+      "llllllllmmmmmmmmmuuuuuuuuu",
+      "llllllllmmmmmmmmmuuuuuuuuu",
+      "llllllllmmmmmmmmmuuuuuuuuu",
+      "llllllllmmmmmmmmmuuuuuuuuu",
+      "llllllllmmmmmmmmmuuuuuuuuu",
+      "llllllllmmmmmmmmmuuuuuuuuu",
+      "llllllllmmmmmmmmmuuuuuuuuu",
+      "llllllllmmmmmmmmmuuuuuuuuu",
+      "llllllllmmmmmmmmmuuuuuuuuu",
+      "llllllllmmmmmmmmmuuuuuuuuu",
+      "llllllllmmmmmmmmmuuuuuuuuu"
+    ]
+  ],
+  "heights": [
+    [
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888",
+      "888888888888888888888888888"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue hero",
+      "owner": 0,
+      "x": 12,
+      "y": 10,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Red hero",
+      "owner": 1,
+      "x": 25,
+      "y": 20,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 1,
+      "definition": "scenery.rock.art-landmark-calving-cathedral",
+      "x": 1,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 2,
+      "definition": "scenery.ruins.art-landmark-frost-gate",
+      "x": 5,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 3,
+      "definition": "scenery.rock.art-landmark-rime-needles",
+      "x": 1,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 4,
+      "definition": "scenery.ruins.art-landmark-glacier-teeth",
+      "x": 5,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 5,
+      "definition": "scenery.ruins.art-landmark-snowbound-fir",
+      "x": 9,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.mound.art-landmark-frozen-rootball",
+      "x": 13,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.ruins.art-landmark-white-antlers",
+      "x": 9,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 8,
+      "definition": "scenery.ruins.art-landmark-evergreen-circle",
+      "x": 13,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.rock.art-landmark-runestone-twins",
+      "x": 18,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.ruins.art-landmark-crown-of-stones",
+      "x": 22,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.ruins.art-landmark-tumbled-henge",
+      "x": 18,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.rock.art-landmark-tall-watch",
+      "x": 22,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.ruins.art-landmark-black-organ",
+      "x": 1,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.ruins.art-landmark-burnt-orchard",
+      "x": 5,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.ruins.art-landmark-brimstone-spring",
+      "x": 1,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.ruins.art-landmark-basalt-bridge",
+      "x": 5,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.ruins.art-landmark-abandoned-drift",
+      "x": 9,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.ruins.art-landmark-broken-winch",
+      "x": 13,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 19,
+      "definition": "scenery.ruins.art-landmark-twin-wagons",
+      "x": 9,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 20,
+      "definition": "scenery.ruins.art-landmark-flooded-pit",
+      "x": 13,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 21,
+      "definition": "scenery.ruins.art-landmark-amethyst-grotto",
+      "x": 18,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 22,
+      "definition": "scenery.ruins.art-landmark-lantern-caps",
+      "x": 22,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 23,
+      "definition": "scenery.rock.art-landmark-veiled-columns",
+      "x": 18,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 24,
+      "definition": "scenery.ruins.art-landmark-blind-grove",
+      "x": 22,
+      "y": 17,
+      "level": 0
+    }
+  ]
+}

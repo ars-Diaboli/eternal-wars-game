@@ -20,6 +20,12 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
 {
     public const string Folder = "res://shared/models/scenery/";
 
+    private const string GuardFolder = "res://shared/models/creatures/";
+
+    private static string GuardName(string id) => "guard_" + id.Replace('.', '_');
+
+    public SceneryModel? FindGuard(string id) => Load(GuardFolder, GuardName(id), 0f);
+
     /// <summary>The folder of the other objects' models (ADR-437).</summary>
     public const string ObjectFolder = "res://shared/models/objects/";
 
@@ -73,6 +79,11 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
         var all = drawn.ToList();
         foreach (var known in all.Where(k => k.Definition.Kind != MapObjectKind.Scenery))
         {
+            if (MapObjectsView.GuardOf(known) is { } guard)
+            {
+                paths.UnionWith(FilesOf(GuardFolder, GuardName(guard.Value)).Take(1));
+            }
+
             paths.UnionWith(FilesOf(ObjectFolder, ObjectModelName(known.Definition)).Take(1));
         }
 
@@ -311,6 +322,12 @@ internal sealed class SceneryModels(int textures = ModelTextureSets.Full)
                     if (path.StartsWith(NatureFolder, StringComparison.Ordinal) || path.StartsWith(ClutterFolder, StringComparison.Ordinal))
                     {
                         TintByVertices(mesh);
+                    }
+                    else if (path.StartsWith(GuardFolder, StringComparison.Ordinal) && mesh.SurfaceGetMaterial(0) is BaseMaterial3D { AlbedoTexture: { } paint })
+                    {
+                        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/guard_idle.gdshader") };
+                        material.SetShaderParameter("paint", paint);
+                        mesh.SurfaceSetMaterial(0, material);
                     }
 
                     var place = Transform3D.Identity;

@@ -18,22 +18,29 @@ internal sealed class MarketplaceView
     public void Fill(VBoxContainer body, GameState state, MapObjectId? map, Action<GameCommand> run, Action refresh)
     {
         var have = state.CurrentPlayer.Resources;
-        var columns = new HBoxContainer();
-        columns.AddThemeConstantOverride("separation", UiSpacing.Gap * 3);
-        columns.AddChild(ResourceColumn(Texts.Line("market.give"), true, have, refresh));
-        var middle = new VBoxContainer { CustomMinimumSize = UiSizes.Width(360) };
+        var columns = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        columns.AddChild(ResourcePicker(Texts.Line("market.give"), true, have, refresh));
+        var middle = new VBoxContainer { CustomMinimumSize = UiSizes.Width(268), Alignment = BoxContainer.AlignmentMode.Center };
         columns.AddChild(middle);
-        columns.AddChild(ResourceColumn(Texts.Line("market.get"), false, have, refresh));
+        columns.AddChild(ResourcePicker(Texts.Line("market.get"), false, have, refresh));
         body.AddChild(columns);
 
         var trade = Trade(state, map);
+        middle.AddChild(new Label { Text = $"{_give}  →  {_get}", ThemeTypeVariation = UiTheme.HeadingLabel, HorizontalAlignment = HorizontalAlignment.Center });
         middle.AddChild(new Label { Text = trade.Rate, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center });
         if (trade.Max > 0)
         {
             _amount = Math.Clamp(_amount, 1, trade.Max);
-            var slider = new HSlider { MinValue = 1, MaxValue = trade.Max, Step = 1, Value = _amount, CustomMinimumSize = UiSizes.Width(240) };
+            var slider = new HSlider { MinValue = 1, MaxValue = trade.Max, Step = 1, Value = _amount, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             var amounts = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-            void Show() => amounts.Text = trade.Describe(_amount);
+            var balances = new Label { HorizontalAlignment = HorizontalAlignment.Center, Modulate = UiTheme.TextHeroName };
+            void Show()
+            {
+                var (paid, received) = trade.Totals(_amount);
+                amounts.Text = $"{paid} {_give}  →  {received} {_get}";
+                balances.Text = $"{_give}   {have[_give]} → {have[_give] - paid}\n{_get}   {have[_get]} → {have[_get] + received}";
+            }
             slider.ValueChanged += v =>
             {
                 _amount = (int)v;
@@ -42,10 +49,21 @@ internal sealed class MarketplaceView
             var max = new Button { Text = Texts.Key("market.max") };
             max.Pressed += () => slider.Value = trade.Max;
             var row = new HBoxContainer();
+            Button Step(string text, Action change)
+            {
+                var button = new Button { Text = text, CustomMinimumSize = UiSizes.Size(36, 36) };
+                button.Pressed += change;
+                return button;
+            }
+
+            row.AddChild(Step("−", () => slider.Value--));
             row.AddChild(slider);
+            row.AddChild(Step("+", () => slider.Value++));
+            row.AddChild(Step(Texts.Key("market.half"), () => slider.Value = Math.Max(1, trade.Max / 2)));
             row.AddChild(max);
             middle.AddChild(row);
             middle.AddChild(amounts);
+            middle.AddChild(balances);
             Show();
             var go = new Button { Text = Texts.Key("market.trade") };
             go.Pressed += () => run(trade.Command(_amount));
@@ -53,28 +71,43 @@ internal sealed class MarketplaceView
         }
         else
         {
-            middle.AddChild(new Label { Text = trade.Refusal ?? "", Modulate = UiTheme.TextRefusal });
+            middle.AddChild(new Label { Text = trade.Refusal ?? "", AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = UiTheme.TextRefusal });
         }
     }
 
-    /// <summary>A column of the six resources; the picked one is pressed. Gold may be given or got, never both sides at once.</summary>
-    private Control ResourceColumn(string title, bool give, ResourceSet have, Action refresh)
+    /// <summary>Two rows of three resources; the picked one is pressed. Gold may be given or got, never both sides at once.</summary>
+    private Control ResourcePicker(string title, bool give, ResourceSet have, Action refresh)
     {
         var column = new VBoxContainer();
-        column.AddHeading(title);
+        column.AddChild(new Label { Text = title, ThemeTypeVariation = UiTheme.HeadingLabel, HorizontalAlignment = HorizontalAlignment.Center });
+        var grid = new GridContainer { Columns = 3 };
+        grid.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+        grid.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
+        column.AddChild(grid);
         var group = new ButtonGroup();
         foreach (var resource in Enum.GetValues<ResourceType>())
         {
             var picked = give ? _give : _get;
             var button = new Button
             {
-                Text = $"{resource} ({ResourceAmountText.Short(resource, have[resource])})",
+                Text = $"{resource}  {ResourceAmountText.Short(resource, have[resource])}",
+                CustomMinimumSize = UiSizes.Size(136, 166),
+                Icon = ResourceIcons.Get(resource, 128),
+                IconAlignment = HorizontalAlignment.Center,
+                VerticalIconAlignment = VerticalAlignment.Top,
+                TooltipText = $"{resource}  {have[resource]}",
                 ToggleMode = true,
                 ButtonGroup = group,
                 ButtonPressed = resource == picked,
-                Alignment = HorizontalAlignment.Left,
+                Alignment = HorizontalAlignment.Center,
                 Disabled = resource == (give ? _get : _give),
-            }.WithResourceIcon(resource);
+            };
+            button.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
+            if (resource == picked)
+            {
+                button.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.ButtonFace, UiTheme.BorderBright, 3, 2));
+                button.AddThemeStyleboxOverride("hover_pressed", UiTheme.Box(UiTheme.ButtonFace, UiTheme.BorderBright, 3, 2));
+            }
             var chosen = resource;
             button.Pressed += () =>
             {
@@ -90,14 +123,14 @@ internal sealed class MarketplaceView
                 _amount = 1;
                 refresh();
             };
-            column.AddChild(button);
+            grid.AddChild(button);
         }
 
         return column;
     }
 
     /// <summary>The trade the two columns make: buying with gold, selling for gold, or one resource for another (ADR-296).</summary>
-    private (string Rate, int Max, string? Refusal, Func<int, string> Describe, Func<int, GameCommand> Command) Trade(GameState state, MapObjectId? map)
+    private (string Rate, int Max, string? Refusal, Func<int, (long Paid, long Received)> Totals, Func<int, GameCommand> Command) Trade(GameState state, MapObjectId? map)
     {
         var player = state.CurrentPlayer.Id;
         MarketRate Rate(ResourceType resource) => map is null ? MarketplaceRules.TownRate(state, player, resource)!.Value : MarketplaceRules.MapRate(resource);
@@ -108,7 +141,7 @@ internal sealed class MarketplaceView
         {
             var sale = Rate(give);
             return (Texts.Line("market.sell", ("give", give), ("price", sale.SellPrice)), max, Texts.Line("market.none", ("give", give)),
-                n => Texts.Line("market.amount", ("count", n), ("resource", give), ("cost", sale.GoldTotal(TradeDirection.Sell, n)), ("payment", get)),
+                n => (n, sale.GoldTotal(TradeDirection.Sell, n)),
                 n => new TradeResourceCommand(player, give, TradeDirection.Sell, n, map));
         }
 
@@ -117,7 +150,7 @@ internal sealed class MarketplaceView
         long Cost(int n) => give == ResourceType.Gold ? buy.GoldTotal(TradeDirection.Buy, n) : MarketplaceRules.ExchangeCost(sell, buy, n);
         return (Texts.Line("market.buy", ("get", get), ("price", Cost(1)), ("give", give)), max,
             Texts.Line("market.short", ("give", give), ("get", get)),
-            n => Texts.Line("market.amount", ("count", n), ("resource", get), ("cost", Cost(n)), ("payment", give)),
+            n => (Cost(n), n),
             n => give == ResourceType.Gold ? new TradeResourceCommand(player, get, TradeDirection.Buy, n, map)
                 : new ExchangeResourcesCommand(player, give, get, n, map));
     }

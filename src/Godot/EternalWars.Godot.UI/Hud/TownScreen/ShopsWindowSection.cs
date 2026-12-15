@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Settings;
@@ -74,8 +75,7 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
             row.AddChild(new Label { Text = $"Level {level}", CustomMinimumSize = UiSizes.Width(UiSizes.TownLevelLabelWidth), VerticalAlignment = VerticalAlignment.Center });
             if (level > guild)
             {
-                shelf.Modulate = UiTheme.DimmedLocked;
-                row.AddChild(TownScreenPanel.Note($"A dark shelf: needs {catalog.Get(BuiltInBuildings.MageGuild, level).Name}."));
+                row.AddChild(TownScreenPanel.Note(Texts.Line("guild.locked", ("building", catalog.Get(BuiltInBuildings.MageGuild, level).Name))));
             }
             else
             {
@@ -300,15 +300,15 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
         }
 
         body.AddChild(new HSeparator());
-        body.AddHeading("Send to an ally");
+        body.AddHeading(Texts.Key("market.recipient"));
         var to = new OptionButton();
         foreach (var ally in allies)
         {
             to.AddItem(ally.Name);
         }
 
-        var row = new HBoxContainer();
-        row.AddChild(to);
+        body.AddChild(to);
+        var row = new HFlowContainer();
         var amounts = new Dictionary<ResourceType, SpinBox>();
         foreach (var resource in Enum.GetValues<ResourceType>())
         {
@@ -318,7 +318,7 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
             row.AddChild(spin);
         }
 
-        var send = new Button { Text = "Send" };
+        var send = new Button { Text = Texts.Key("market.send") };
         send.Pressed += () =>
         {
             var amount = amounts.Aggregate(ResourceSet.Empty, (total, a) => total + ResourceSet.Of(a.Key, (int)a.Value.Value));

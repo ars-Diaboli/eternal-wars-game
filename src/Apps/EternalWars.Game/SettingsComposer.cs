@@ -39,6 +39,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
     public void Load()
     {
         var menu = parts.Menu;
+        menu.ApplyRequested += SavePreferences;
 
         // The speed settings (ADR-090, UI-1) live in the settings file, not in the game.
         parts.SettingsPath = SettingsPath;
@@ -91,6 +92,15 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
     }
 
     public void KeepSettings()
+    {
+        // Changes preview immediately. Apply or leaving the menu saves the preview.
+        if (!parts.Menu.Visible)
+        {
+            SavePreferences();
+        }
+    }
+
+    private void SavePreferences()
     {
         try
         {

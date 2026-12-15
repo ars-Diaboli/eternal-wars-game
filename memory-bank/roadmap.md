@@ -256,6 +256,44 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] The art from the new prompt files that is in, with its views: the 36 spell icons, the creature portraits, the hero portraits but
       Bestiary's, the town icons walled and as villages, the town skies (ADR-245)
 - [x] Road, river and environment prompts as one ready block a strip, a model or a material (ADR-426)
+- [x] Apply the 128 approved creature portraits from the [portrait review](../docs/content/art/creature-portrait-review-2026-12-15.csv).
+- [x] Apply the 26 new approvals from the [second portrait review](../docs/content/art/creature-portrait-review-2026-12-15-round2.csv).
+- [x] Apply the final 58 changes and verify all 173 [approved creature portraits](../docs/content/art/creature-portrait-review-2026-12-15-round3.csv).
+- [x] Main menu priorities and conditional Continue (ADR-577).
+- [ ] New game and scenario browser with one searchable list, map preview and setup summary.
+- [ ] Random map and player setup with labeled player rows, separate generation settings, seed and advanced rules under Details, and settings preserved after a failed roll.
+- [ ] Arena and tournament setup shares the player rows from Random Map. Show match length, win condition and allowed choices beside them. Group tournament-only restrictions separately.
+- [ ] Campaign, prologue and story choices. Add illustrated chapter headers, summarize objectives, show returning heroes and rewards, distinguish Resume from Restart and keep story lines short enough to read comfortably.
+- [ ] Multiplayer browser, LAN lobby, chat and pause. Group connection status, host, seats and readiness. Keep the local seat marked, show who is waiting and why, preserve chat while joining and separate Leave from Ready.
+- [ ] Load, save and replay selection. Show map, player, day, time and compatibility in compact rows. Preview the selected entry and name it when asking for confirmation before overwriting or deleting it.
+- [ ] Replay controls and takeover. Use one scrub bar with day markers, playback speed and previous and next event controls. Separate takeover from playback and explain how it creates a new branch.
+- [ ] Leaderboard, records, victory and defeat. Lead with the result, player and decisive metric. Place graphs, turns and statistics below, with distinct line markers and player names. Offer replay, next scenario or return as appropriate.
+- [ ] Adventure HUD. Keep the map central. Group hero portrait, movement, mana and army. Group minimap navigation controls. Retain the status bar for labels, short tooltips and the calendar. Place remaining actions and a labeled End Turn beside the date. Remove the permanent shortcut sentences.
+- [ ] Hero and town lists, resource bar, turn timer. Preserve the existing structure of the hero and town lists. Show income on resource focus. Keep the turn timer legible without covering selected units.
+- [ ] Route preview, turn start, handover and end-turn prompt. Show travel days and movement remaining near the destination. Let players jump directly to each hero with unused movement from a list. Hide the map and resource information during handover.
+- [ ] Hero details, equipment, skills and backpack. Group the hero’s name, level, class, attributes and status bars in a clear visual hierarchy. Visually connect equipment slots to the figure. Add an item comparison pane and inventory search. Keep army actions near the selected stack.
+- [ ] Hero exchange and garrison transfer. Keep mirrored inventories. Replace the arrow column with a labeled transfer direction and the selected item or stack. Preview the outcome on both sides. Keep Transfer All, Split, Undo and Done distinct. Preserve dragging and modifier shortcuts.
+- [ ] Hero formation, skills, war machines and dismissal. Preview the formation beside the army. Show skill names and levels on focus and war machine availability beside gear. Keep Dismiss separate from inventory actions. Name the hero and list the losses in the confirmation.
+- [ ] Spellbook and spell details. Keep the book layout with separate school and tier filters. Show spell costs, mark unavailable spells and explain why each is unavailable. Use the free page or an anchored card for details so the panel never covers both pages.
+- [ ] Kingdom, intelligence and thieves’ guild. Use sortable tables with row names, units, totals and visible column headers. Distinguish unknown values from zero. Show the source and last-seen day for scouting reports where available.
+- [ ] Quest log, adventure intelligence and puzzle map. Group quests by active, completed and failed status. Show the selected objective’s requirements, reward and a map jump that respects fog of war. Show obelisk progress without revealing the solution.
+- [ ] Decisions, pickups, site visits and notices. Use a shared illustrated card with one clear question and labeled consequences. Distinguish passive notices from mandatory choices. Keep consequences visible until the player confirms.
+- [ ] Campaign rewards, level-up and encounter decisions. Show the affected hero, actual stat changes and remaining choices together. Give mutually exclusive options equal prominence until the player selects one. Explain any permanent loss before confirmation.
+- [ ] Game menu, preferences, sound and layout. Organize settings by category with readable rows. Preview UI scale, mirroring and atmospheric effects. Keep Apply, Reset category and Resume in consistent positions across categories.
+- [x] Town view, town switching and loading. Only show the town name while loading.
+- [ ] Hall, build tree and upgrades. Keep prerequisites visible for the selected building. Show a short unlock path, cost, resource shortfall and effect in a side panel. Distinguish built, available, blocked and already built today.
+- [ ] Fort, defenses and unique buildings. Compare current and next-level benefits in a compact panel with an upgrade action. Use icons for walls, towers and growth.
+- [x] Mage guild and tavern. Use a compact spell shelf in the Mage Guild and explain why each locked tier is unavailable. Leave the tavern unchanged.
+- [x] Marketplace and gifts. Use a compact Give → Receive layout with equal resource pickers (128 × 128 icons in two rows of three on each side), a central exchange rate and amount, and live balances before and after the trade. Show the recipient above the gift controls.
+- [ ] Recruitment, external dwellings and caravans. Preserve the recruitment illustration and reuse its stack and quantity controls. Show available stock, next growth, destination, arrival time and total cost before hiring or dispatching.
+- [ ] Blacksmith, governor and undead transformer. Show machine ownership and prices consistently. Compare the current governor’s benefits with the candidate’s before appointment. Preview input and output stacks with owner labels and require confirmation before irreversible conversion.
+- [ ] Town armies, splits and artifact services. Show source and destination counts beside the slider. Preview restrictions on moving the last stack. Compare artifact effects before confirming a purchase or sacrifice.
+- [ ] Battle deployment, field and siege. Keep the initiative display, active stack and action group in consistent positions. Lighten reachable cell highlights so terrain stays readable. Use distinct outlines and symbols for attack, move, retaliation, gate and blocked cells.
+- [x] Battle stack details, spells and combat controls. Only move Retreat and Surrender away from routine combat actions.
+- [ ] Auto-combat, battle report and combat settings. Align both armies’ losses in rows and show rewards and the next action. Explain when players can resume manual control. Keep battle speed and animation controls separate from strategic settings.
+- [ ] Tooltips, context menus and information windows. Show short tooltips in the status bar. Anchor larger information windows beside the control. Use one consistent inspection gesture and offer a way to keep details open.
+- [ ] Apply the accepted game interface art directions and shared rules (ADR-575, ADR-576) as the screen proposals are approved.
+- [x] Zone atmospheres, seeded template choices, painting and live preview (ADR-574)
 - [x] Rolling terrain, meadow colours, blended ground boundaries and wet shorelines (ADR-573)
 - [x] Painted river strips and joints (ADR-428), procedural dirt, gravel and cobblestone on curved roads (ADR-572)
 - [x] Scenery drawn as its models by ground family, the nearest family standing in; the owner's 24 rocks and 8 dead trees in (ADR-429)
@@ -676,6 +714,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [ ] Left by them: the mines' piles unguarded (a mine's guard is its own stack) and a rare mine's day one unit; the 25–60 MB of video
       memory a town type opened held until .NET collects; no total video memory figure (Auto uses a fixed 1 GB); the town budget on the
       reference PC and the Deck in both memory modes
+- [x] Regional landmarks and stone formations for all passable grounds (ADR-571). See Environment gaps for coverage.
+- [x] Adventure guards and neutral creatures use painted meshes with idle motion (ADR-578).
 - [x] Large scenery and mine models (ADR-571). Terrain variants, mine and deposit families, obelisk, ground scatter
       and darker grass. Smoke maps exercise the landmark models in the game and editor.
 - [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha

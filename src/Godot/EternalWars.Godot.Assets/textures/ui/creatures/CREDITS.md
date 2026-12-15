@@ -3,8 +3,16 @@
 Painted creature portraits with transparency (512 × 512, facing right) and one opaque painted backdrop a faction (1024 × 1024), generated
 for this project by the owner (2026-11-21: Academy, Conflux, Dragon Utopia, Dungeon, Haven, Inferno, Necropolis, neutral; 2026-11-26: Sylvan, redone
 from the ADR-293 prompts, and neutral sheet X1 from the ADR-289 prompt; 2026-11-27: Academy, Haven, Sylvan, Dungeon, Necropolis and Inferno redone from the paired sheets of ADR-360; 2026-11-28: Stronghold and the Bestiary, the first portraits of both, from the same paired sheets) as portrait sheets and cut into one file per creature (prompts in
-`docs/content/prompts/creature-icon-prompts.md` and its faction files). Shown in the battle's initiative bar; the army slots and the creature
-windows still use the lettered placeholders.
+`docs/content/prompts/creature-icon-prompts.md` and its faction files). Used in army slots, creature cards and the battle initiative bar.
+
+The 2026-12-15 review applied 128 approved portraits. Of these, 114 use the existing paintings with revised framing.
+OpenAI image generation adapted the project's paintings for the other 14 portraits. The approved crops and decisions are in
+`docs/content/art/creature-portrait-review-2026-12-15.csv`. The second review approved 116 versions, including 90 already in
+use. The 26 updates include OpenAI image generation adaptations of the Monk, Priest, both Troglodytes, Minotaur Guard,
+Orc Berserker, both Wolf Riders, Mantis and both Haspids. See `docs/content/art/creature-portrait-review-2026-12-15-round2.csv`
+for the decisions and applied file hashes. The final pass includes OpenAI image generation adaptations of both Nagas,
+the Greater Basilisk and the Royal Haspid without gems. The [final record](../../../../../../docs/content/art/creature-portrait-review-2026-12-15-round3.csv)
+lists all 173 approved portraits and their applied file hashes.
 
 | File | Used for |
 |---|---|

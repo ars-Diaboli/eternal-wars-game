@@ -196,7 +196,7 @@ public static partial class InfoSheets
             lines.Add($"Experience {N(hero.Experience)}/{N(ExperienceTable.For(hero.Level + 1))}   Scouting radius {N(hero.ScoutingRadius)}");
         }
 
-        return new InfoSheet(hero.Name, $"Level {N(hero.Level)} {hero.Class}, {owner}", lines);
+        return new InfoSheet(hero.Name, $"Level {N(hero.Level)} {hero.Class.DisplayName()}, {owner}", lines);
     }
 
     /// <summary>

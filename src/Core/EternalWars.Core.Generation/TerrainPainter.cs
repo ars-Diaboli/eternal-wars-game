@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
 
 namespace EternalWars.Core.Generation;
 
@@ -91,7 +92,7 @@ public static class TerrainPainter
             var rock = new bool[size * size];
             foreach (var (zone, zoneTiles) in tiles.Where(t => t.Value.Count > 0))
             {
-                PaintZone(map, layout, template.Zones[zone], zoneTiles, level, streams.For("terrain", template.RollZone(zone)), StartTown(template.Zones[zone], startTowns), terrains);
+                PaintZone(map, layout, template.Zones[zone], zoneTiles, level, streams.For("terrain", template.RollZone(zone)), streams.For("atmosphere", template.RollZone(zone)), StartTown(template.Zones[zone], startTowns), terrains);
             }
 
             RaiseWalls(map, layout, level, rock, walls);
@@ -107,7 +108,7 @@ public static class TerrainPainter
     private static string? StartTown(TemplateZone zone, IReadOnlyDictionary<int, string>? startTowns) =>
         zone.Type is ZoneType.PlayerStart or ZoneType.AiStart && zone.Owner is { } slot && startTowns is not null && startTowns.TryGetValue(slot, out var town) ? town : null;
 
-    private static void PaintZone(AdventureMap map, ZoneLayout layout, TemplateZone zone, List<int> tiles, int level, GameRandom random, string? startTown, TerrainCatalog terrains)
+    private static void PaintZone(AdventureMap map, ZoneLayout layout, TemplateZone zone, List<int> tiles, int level, GameRandom random, GameRandom weather, string? startTown, TerrainCatalog terrains)
     {
         var size = layout.Size;
         var allowed = zone.Terrains is { Count: > 0 } list ? list : DefaultPool(level);
@@ -118,9 +119,21 @@ public static class TerrainPainter
         }
 
         var main = allowed[random.Next(allowed.Count)];
+        var settings = zone.Atmosphere;
+        if (zone.RandomAtmosphere == true)
+        {
+            var choices = Atmospheres.Palette(main);
+            settings = (settings ?? new ZoneAtmosphere()) with { Preset = choices[weather.Next(choices.Count)] };
+        }
+
         foreach (var tile in tiles)
         {
-            map.SetTerrain(new MapPosition(tile % size, tile / size, level), main);
+            var at = new MapPosition(tile % size, tile / size, level);
+            map.SetTerrain(at, main);
+            if (settings is not null)
+            {
+                map.SetAtmosphere(at, settings);
+            }
         }
 
         var patches = zone.Terrains is { Count: > 0 } || natives.Count > 0 ? allowed.Where(t => t != main).ToList() : [.. PatchPool(level, main)];

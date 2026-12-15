@@ -101,7 +101,7 @@ internal static class HeroSpellBook
             detailed => InfoSheets.Spell(state, id, rank, detailed, hero),
             Emblem(spell.School, IconSize),
             Glow(spell.School),
-            rank);
+            rank, spell.Level);
     }
 
     /// <summary>A warcry's line, in the warcries' chapter under its category (<see cref="SpellCategories.Of(Warcry)"/>).</summary>
@@ -114,7 +114,8 @@ internal static class HeroSpellBook
         refusal,
         $"{warcry}: {PrimalFury.Describe(warcry)} Cried at once, for the whole army; one warcry a round.",
         picked,
-        null);
+        null,
+        Tier: PrimalFury.LevelOf(warcry));
 
     /// <summary>The book's chapters: the six schools in their order (empty ones too), each in the order its lines came, then the warcries.</summary>
     public static IReadOnlyList<SpellBookChapter> Chapters(IEnumerable<(TownTypeId? School, SpellBookEntry Entry)> entries)
@@ -167,5 +168,5 @@ internal static class HeroSpellBook
         null,
         Emblem(spell.School, IconSize),
         Glow(spell.School),
-        3);
+        3, spell.Level);
 }

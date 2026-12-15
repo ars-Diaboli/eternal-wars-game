@@ -4,6 +4,8 @@ using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Generation;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.UI.Editor.Tools;
 using Godot;
 using static EternalWars.Godot.UI.Editor.Template.TemplateEditorControls;
 
@@ -25,6 +27,7 @@ internal sealed class ZoneInspector(
         form.Heading($"Zone '{z.Id}'");
         ShowIdentity(id, z);
         ShowSettings(id, z);
+        ShowAtmosphere(id, z);
         ShowMirror(id, z);
         ShowMines(id, z);
         ShowTreasure(id, z);
@@ -75,6 +78,33 @@ internal sealed class ZoneInspector(
             form.Spin("Player towns from", z.PlayerTowns.Min, 1, 4, v => Zone(id, x => x with { PlayerTowns = new CountRange(v, Math.Max(v, x.PlayerTowns.Max)) }));
             form.Spin("Player towns to", z.PlayerTowns.Max, 1, 4, v => Zone(id, x => x with { PlayerTowns = new CountRange(Math.Min(v, x.PlayerTowns.Min), v) }));
         }
+    }
+
+    private void ShowAtmosphere(string id, TemplateZone z)
+    {
+        var air = z.Atmosphere ?? new ZoneAtmosphere();
+        void Change(Func<ZoneAtmosphere, ZoneAtmosphere> edit) =>
+            Zone(id, x => x with { Atmosphere = edit(x.Atmosphere ?? new ZoneAtmosphere()) });
+
+        form.Heading(Texts.Line("air.tool"));
+        form.Check(Texts.Line("air.random"), z.RandomAtmosphere == true, v =>
+        {
+            Zone(id, x => x with { RandomAtmosphere = v ? true : null });
+            showInspector();
+        });
+        if (z.RandomAtmosphere != true)
+        {
+            form.Choice(Texts.Line("air.preset"), Enum.GetValues<AtmospherePreset>(), air.Preset,
+                v => Change(a => a with { Preset = v }), AtmosphereTool.Caption);
+        }
+
+        form.Spin(Texts.Line("air.intensity"), air.Intensity, 0, 100, v => Change(a => a with { Intensity = v }));
+        form.Spin(Texts.Line("air.blend"), air.Blend, 1, 12, v => Change(a => a with { Blend = v }));
+        form.Spin(Texts.Line("air.variation"), air.Variation, 0, 100, v => Change(a => a with { Variation = v }));
+        form.Spin(Texts.Line("air.wind"), air.Wind, 0, 100, v => Change(a => a with { Wind = v }));
+        form.Check(Texts.Line("air.week"), air.FollowWeek, v => Change(a => a with { FollowWeek = v }));
+        form.Check(Texts.Line("air.particles"), air.Particles, v => Change(a => a with { Particles = v }));
+        form.Check(Texts.Line("air.sound"), air.Sound, v => Change(a => a with { Sound = v }));
     }
 
     private void ShowSettings(string id, TemplateZone z)

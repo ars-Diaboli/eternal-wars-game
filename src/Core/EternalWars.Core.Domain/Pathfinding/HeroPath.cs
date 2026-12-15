@@ -18,6 +18,9 @@ public sealed record PathStep(MapPosition Position, PathStepKind Kind, int Cost,
 
 public sealed record HeroPath(HeroId Hero, IReadOnlyList<PathStep> Steps)
 {
+    /// <summary>Movement left on arrival, when the route was planned with a hero's movement budget.</summary>
+    public int? MovementOnArrival { get; init; }
+
     public MapPosition Destination => Steps[^1].Position;
 
     public int TotalCost => Steps[^1].TotalCost;

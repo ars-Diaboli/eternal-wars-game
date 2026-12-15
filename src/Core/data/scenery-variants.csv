@@ -284,3 +284,252 @@ scenery_pillars_large_deep,scenery.pillars.large,subterranean; rocky-ground,B.BB
 scenery_pillars_large_deep_crystals,scenery.pillars.large,subterranean; rocky-ground,B.BB/BBBB/BB.B,Slate crystals (large)
 scenery_mire_medium_deep,scenery.mire.medium,subterranean; rocky-ground,.BBB/BBBB/BB..,Slate mire (medium)
 scenery_mire_large_deep,scenery.mire.large,subterranean; rocky-ground,.BBB./BBBBB/BB.BB,Slate mire (large)
+scenery_rock_large_cold,scenery.rock.large,snow; ice,BB/BB,Cold rock (large)
+scenery_rock_large_deep,scenery.rock.large,subterranean; rocky-ground,BB/BB,Deep rock (large)
+scenery_rock_large_dry,scenery.rock.large,sand; beach; rough,BB/BB,Dry rock (large)
+scenery_rock_large_fire,scenery.rock.large,lava; coal-mine,BB/BB,Fire rock (large)
+scenery_rock_large_green,scenery.rock.large,grass; dirt; forest-floor; highlands,BB/BB,Green rock (large)
+scenery_rock_large_rock,scenery.rock.large,rocky-ground; highlands; rough,BB/BB,Rock rock (large)
+scenery_rock_medium_cold,scenery.rock.medium,snow; ice,BB,Cold rock (medium)
+scenery_rock_medium_deep,scenery.rock.medium,subterranean; rocky-ground,BB,Deep rock (medium)
+scenery_rock_medium_dry,scenery.rock.medium,sand; beach; rough,BB,Dry rock (medium)
+scenery_rock_medium_fire,scenery.rock.medium,lava; coal-mine,BB,Fire rock (medium)
+scenery_rock_medium_green,scenery.rock.medium,grass; dirt; forest-floor; highlands,BB,Green rock (medium)
+scenery_rock_medium_rock,scenery.rock.medium,rocky-ground; highlands; rough,BB,Rock rock (medium)
+scenery_rock_small_cold,scenery.rock.small,snow; ice,B,Cold rock (small)
+scenery_rock_small_dead,scenery.rock.small,wasteland; cursed-lands,B,Dead rock (small)
+scenery_rock_small_deep,scenery.rock.small,subterranean; rocky-ground,B,Deep rock (small)
+scenery_rock_small_dry,scenery.rock.small,sand; beach; rough,B,Dry rock (small)
+scenery_rock_small_green,scenery.rock.small,grass; dirt; forest-floor; highlands,B,Green rock (small)
+scenery_rock_small_rock,scenery.rock.small,rocky-ground; highlands; rough,B,Rock rock (small)
+scenery_rock_small_wet,scenery.rock.small,swamp; shallow-water,B,Wet rock (small)
+scenery_landmark_calving_cathedral,scenery.rock.large,ice,BB/BB,Calving cathedral
+scenery_landmark_shattered_shelf,scenery.rock.large,ice,BB/BB,Shattered shelf
+scenery_landmark_blue_pressure_wall,scenery.ruins.medium,ice,BBB/BBB,Blue pressure wall
+scenery_landmark_driftwood_prison,scenery.ruins.large,ice,BBB/BBB/BBB,Driftwood prison
+scenery_landmark_glass_tide,scenery.ruins.medium,ice,BBB/BBB,Glass tide
+scenery_landmark_frost_gate,scenery.ruins.medium,ice,BBB/BBB,Frost gate
+scenery_landmark_hollow_berg,scenery.ruins.medium,ice,BBB/BBB,Hollow berg
+scenery_landmark_icebound_willow,scenery.ruins.large,ice,BBB/BBB/BBB,Icebound willow
+scenery_landmark_rime_needles,scenery.rock.large,ice,BB/BB,Rime needles
+scenery_landmark_winter_jaws,scenery.ruins.large,ice,BBB/BBB/BBB,Winter jaws
+scenery_landmark_polar_crown,scenery.ruins.large,ice,BBB/BBB/BBB,Polar crown
+scenery_landmark_floes_at_anchor,scenery.rock.large,ice,BB/BB,Floes at anchor
+scenery_landmark_frozen_cascade,scenery.ruins.medium,ice,BBB/BBB,Frozen cascade
+scenery_landmark_brash_ice_field,scenery.rock.large,ice,BB/BB,Brash ice field
+scenery_landmark_whitewater_breach,scenery.rock.large,ice,BB/BB,Whitewater breach
+scenery_landmark_glacier_teeth,scenery.ruins.medium,ice,BBB/BBB,Glacier teeth
+scenery_landmark_sealed_spring,scenery.ruins.large,ice,BBB/BBB/BBB,Sealed spring
+scenery_landmark_hoarfrost_thicket,scenery.mound.large,ice,BB/BB,Hoarfrost thicket
+scenery_landmark_sunken_copse,scenery.ruins.large,ice,BBB/BBB/BBB,Sunken copse
+scenery_landmark_frozen_rookery,scenery.rock.large,ice,BB/BB,Frozen rookery
+scenery_landmark_blue_archipelago,scenery.rock.large,ice,BB/BB,Blue archipelago
+scenery_landmark_glacial_saddle,scenery.rock.large,ice,BB/BB,Glacial saddle
+scenery_landmark_wind_cut_obelisk,scenery.rock.large,ice,BB/BB,Wind-cut obelisk
+scenery_landmark_stranded_firs,scenery.ruins.large,ice,BBB/BBB/BBB,Stranded firs
+scenery_landmark_rimefall_hollow,scenery.ruins.large,ice,BBB/BBB/BBB,Rimefall hollow
+scenery_landmark_black_organ,scenery.ruins.large,lava,BBB/BBB/BBB,Black organ
+scenery_landmark_ember_chapel,scenery.ruins.medium,lava,BBB/BBB,Ember chapel
+scenery_landmark_sulphur_throat,scenery.mound.large,lava,BB/BB,Sulphur throat
+scenery_landmark_blister_field,scenery.mound.large,lava,BB/BB,Blister field
+scenery_landmark_burnt_orchard,scenery.ruins.large,lava,BBB/BBB/BBB,Burnt orchard
+scenery_landmark_cinderwood_stump,scenery.mound.large,lava,BB/BB,Cinderwood stump
+scenery_landmark_molten_riverbed,scenery.ruins.medium,lava,BBB/BBB,Molten riverbed
+scenery_landmark_basalt_causeway,scenery.ruins.medium,lava,BBB/BBB,Basalt causeway
+scenery_landmark_obsidian_bloom,scenery.rock.large,lava,BB/BB,Obsidian bloom
+scenery_landmark_ashen_chimneys,scenery.rock.large,lava,BB/BB,Ashen chimneys
+scenery_landmark_brimstone_spring,scenery.ruins.large,lava,BBB/BBB/BBB,Brimstone spring
+scenery_landmark_broken_caldera,scenery.ruins.large,lava,BBB/BBB/BBB,Broken caldera
+scenery_landmark_scoria_fins,scenery.ruins.medium,lava,BBB/BBB,Scoria fins
+scenery_landmark_furnace_crown,scenery.rock.large,lava,BB/BB,Furnace crown
+scenery_landmark_petrified_grove,scenery.ruins.large,lava,BBB/BBB/BBB,Petrified grove
+scenery_landmark_charcoal_windfall,scenery.ruins.medium,lava,BBB/BBB,Charcoal windfall
+scenery_landmark_glass_jaws,scenery.rock.large,lava,BB/BB,Glass jaws
+scenery_landmark_sootthorn_brake,scenery.mound.large,lava,BB/BB,Sootthorn brake
+scenery_landmark_cooled_lava_tongues,scenery.ruins.medium,lava,BBB/BBB,Cooled lava tongues
+scenery_landmark_black_slag_heap,scenery.ruins.large,lava,BBB/BBB/BBB,Black slag heap
+scenery_landmark_basalt_bridge,scenery.ruins.medium,lava,BBB/BBB,Basalt bridge
+scenery_landmark_riven_forge,scenery.rock.large,lava,BB/BB,Riven forge
+scenery_landmark_sulphur_staircase,scenery.ruins.medium,lava,BBB/BBB,Sulphur staircase
+scenery_landmark_pyre_of_roots,scenery.mound.large,lava,BB/BB,Pyre of roots
+scenery_landmark_vitrified_pinnacle,scenery.rock.large,lava,BB/BB,Vitrified pinnacle
+scenery_landmark_amethyst_grotto,scenery.ruins.medium,subterranean,BBB/BBB,Amethyst grotto
+scenery_landmark_lantern_caps,scenery.ruins.large,subterranean,BBB/BBB/BBB,Lantern caps
+scenery_landmark_violet_parasols,scenery.ruins.large,subterranean,BBB/BBB/BBB,Violet parasols
+scenery_landmark_sulphur_shelves,scenery.rock.large,subterranean,BB/BB,Sulphur shelves
+scenery_landmark_hanging_roots,scenery.ruins.medium,subterranean,BBB/BBB,Hanging roots
+scenery_landmark_giant_puffballs,scenery.mound.large,subterranean,BB/BB,Giant puffballs
+scenery_landmark_blue_crystal_spray,scenery.rock.large,subterranean,BB/BB,Blue crystal spray
+scenery_landmark_dripstone_organ,scenery.ruins.large,subterranean,BBB/BBB/BBB,Dripstone organ
+scenery_landmark_opal_well,scenery.ruins.large,subterranean,BBB/BBB/BBB,Opal well
+scenery_landmark_cave_pearls,scenery.ruins.large,subterranean,BBB/BBB/BBB,Cave pearls
+scenery_landmark_stone_forest,scenery.rock.large,subterranean,BB/BB,Stone forest
+scenery_landmark_veiled_columns,scenery.rock.large,subterranean,BB/BB,Veiled columns
+scenery_landmark_glowcap_court,scenery.ruins.large,subterranean,BBB/BBB/BBB,Glowcap court
+scenery_landmark_mycelium_throne,scenery.mound.large,subterranean,BB/BB,Mycelium throne
+scenery_landmark_deepwater_lip,scenery.ruins.medium,subterranean,BBB/BBB,Deepwater lip
+scenery_landmark_glass_fault,scenery.rock.large,subterranean,BB/BB,Glass fault
+scenery_landmark_blind_grove,scenery.ruins.large,subterranean,BBB/BBB/BBB,Blind grove
+scenery_landmark_fungal_nursery,scenery.mound.large,subterranean,BB/BB,Fungal nursery
+scenery_landmark_quartz_sanctuary,scenery.ruins.large,subterranean,BBB/BBB/BBB,Quartz sanctuary
+scenery_landmark_flowstone_cataract,scenery.ruins.medium,subterranean,BBB/BBB,Flowstone cataract
+scenery_landmark_toadstool_bridge,scenery.ruins.medium,subterranean,BBB/BBB,Toadstool bridge
+scenery_landmark_spore_chimney,scenery.rock.large,subterranean,BB/BB,Spore chimney
+scenery_landmark_chalice_colony,scenery.ruins.large,subterranean,BBB/BBB/BBB,Chalice colony
+scenery_landmark_geode_cluster,scenery.rock.large,subterranean,BB/BB,Geode cluster
+scenery_landmark_rootbound_cairn,scenery.rock.large,subterranean,BB/BB,Rootbound cairn
+scenery_landmark_abandoned_drift,scenery.ruins.medium,coal-mine,BBB/BBB,Abandoned drift
+scenery_landmark_broken_winch,scenery.ruins.medium,coal-mine,BBB/BBB,Broken winch
+scenery_landmark_lost_ore_tram,scenery.ruins.medium,coal-mine,BBB/BBB,Lost ore tram
+scenery_landmark_black_seam,scenery.rock.large,coal-mine,BB/BB,Black seam
+scenery_landmark_pithead_gallows,scenery.ruins.medium,coal-mine,BBB/BBB,Pithead gallows
+scenery_landmark_slack_mountain,scenery.ruins.large,coal-mine,BBB/BBB/BBB,Slack mountain
+scenery_landmark_timber_crib,scenery.mound.large,coal-mine,BB/BB,Timber crib
+scenery_landmark_buried_rails,scenery.ruins.medium,coal-mine,BBB/BBB,Buried rails
+scenery_landmark_braced_tunnel,scenery.ruins.medium,coal-mine,BBB/BBB,Braced tunnel
+scenery_landmark_collapse_at_the_adit,scenery.ruins.medium,coal-mine,BBB/BBB,Collapse at the adit
+scenery_landmark_coalwood_skeletons,scenery.ruins.large,coal-mine,BBB/BBB/BBB,Coalwood skeletons
+scenery_landmark_charred_coppice,scenery.mound.large,coal-mine,BB/BB,Charred coppice
+scenery_landmark_broken_incline,scenery.ruins.medium,coal-mine,BBB/BBB,Broken incline
+scenery_landmark_ore_loading_dock,scenery.mound.large,coal-mine,BB/BB,Ore loading dock
+scenery_landmark_derelict_trestle,scenery.ruins.medium,coal-mine,BBB/BBB,Derelict trestle
+scenery_landmark_flooded_pit,scenery.ruins.large,coal-mine,BBB/BBB/BBB,Flooded pit
+scenery_landmark_mine_tailings,scenery.ruins.medium,coal-mine,BBB/BBB,Mine tailings
+scenery_landmark_smothered_hearth,scenery.rock.large,coal-mine,BB/BB,Smothered hearth
+scenery_landmark_anthracite_fins,scenery.ruins.medium,coal-mine,BBB/BBB,Anthracite fins
+scenery_landmark_pit_pond,scenery.ruins.large,coal-mine,BBB/BBB/BBB,Pit pond
+scenery_landmark_sootbriar,scenery.mound.large,coal-mine,BB/BB,Sootbriar
+scenery_landmark_twin_wagons,scenery.ruins.medium,coal-mine,BBB/BBB,Twin wagons
+scenery_landmark_blackstone_span,scenery.ruins.medium,coal-mine,BBB/BBB,Blackstone span
+scenery_landmark_pit_props_stockpile,scenery.ruins.medium,coal-mine,BBB/BBB,Pit props stockpile
+scenery_landmark_ruined_hoist,scenery.ruins.medium,coal-mine,BBB/BBB,Ruined hoist
+scenery_landmark_old_council,scenery.ruins.large,stone-circles,BBB/BBB/BBB,Old council
+scenery_landmark_willow_ring,scenery.ruins.large,stone-circles,BBB/BBB/BBB,Willow ring
+scenery_landmark_runestone_twins,scenery.rock.large,stone-circles,BB/BB,Runestone twins
+scenery_landmark_cairn_of_the_north,scenery.rock.large,stone-circles,BB/BB,Cairn of the north
+scenery_landmark_heather_court,scenery.mound.large,stone-circles,BB/BB,Heather court
+scenery_landmark_dwarf_birch_grove,scenery.ruins.large,stone-circles,BBB/BBB/BBB,Dwarf birch grove
+scenery_landmark_windbent_willows,scenery.ruins.large,stone-circles,BBB/BBB/BBB,Windbent willows
+scenery_landmark_lichen_teeth,scenery.ruins.medium,stone-circles,BBB/BBB,Lichen teeth
+scenery_landmark_tumbled_henge,scenery.ruins.large,stone-circles,BBB/BBB/BBB,Tumbled henge
+scenery_landmark_burial_gate,scenery.ruins.medium,stone-circles,BBB/BBB,Burial gate
+scenery_landmark_crows_nest,scenery.mound.large,stone-circles,BB/BB,Crows nest
+scenery_landmark_crown_of_stones,scenery.ruins.large,stone-circles,BBB/BBB/BBB,Crown of stones
+scenery_landmark_first_dolmen,scenery.ruins.large,stone-circles,BBB/BBB/BBB,First dolmen
+scenery_landmark_three_sisters,scenery.rock.large,stone-circles,BB/BB,Three sisters
+scenery_landmark_broken_causeway,scenery.ruins.medium,stone-circles,BBB/BBB,Broken causeway
+scenery_landmark_bearberry_bank,scenery.mound.large,stone-circles,BB/BB,Bearberry slope
+scenery_landmark_rime_shrine,scenery.ruins.large,stone-circles,BBB/BBB/BBB,Rime shrine
+scenery_landmark_frost_heave,scenery.rock.large,stone-circles,BB/BB,Frost heave
+scenery_landmark_tall_watch,scenery.rock.large,stone-circles,BB/BB,Tall watch
+scenery_landmark_windthrow_hollow,scenery.ruins.medium,stone-circles,BBB/BBB,Windthrow hollow
+scenery_landmark_cold_spring,scenery.ruins.large,stone-circles,BBB/BBB/BBB,Cold spring
+scenery_landmark_lichen_arch,scenery.ruins.medium,stone-circles,BBB/BBB,Lichen arch
+scenery_landmark_fallen_giants,scenery.rock.large,stone-circles,BB/BB,Fallen giants
+scenery_landmark_crowberry_verge,scenery.ruins.large,stone-circles,BBB/BBB/BBB,Crowberry verge
+scenery_landmark_moorland_steps,scenery.rock.large,stone-circles,BB/BB,Moorland steps
+scenery_landmark_snowbound_fir,scenery.ruins.large,snow,BBB/BBB/BBB,Snowbound fir
+scenery_landmark_whitewood_stand,scenery.ruins.large,snow,BBB/BBB/BBB,Whitewood stand
+scenery_landmark_avalanche_scar,scenery.ruins.medium,snow,BBB/BBB,Avalanche scar
+scenery_landmark_red_winterberries,scenery.mound.large,snow,BB/BB,Red winterberries
+scenery_landmark_rime_birches,scenery.ruins.large,snow,BBB/BBB/BBB,Rime birches
+scenery_landmark_frost_hollow,scenery.ruins.large,snow,BBB/BBB/BBB,Frost hollow
+scenery_landmark_pinecone_field,scenery.mound.large,snow,BB/BB,Pinecone field
+scenery_landmark_snowshoe_thicket,scenery.mound.large,snow,BB/BB,Snowshoe thicket
+scenery_landmark_pale_sentinels,scenery.rock.large,snow,BB/BB,Pale sentinels
+scenery_landmark_frozen_rootball,scenery.mound.large,snow,BB/BB,Frozen rootball
+scenery_landmark_powder_drifts,scenery.ruins.medium,snow,BBB/BBB,Powder drifts
+scenery_landmark_sheltered_copse,scenery.ruins.large,snow,BBB/BBB/BBB,Sheltered copse
+scenery_landmark_glittering_escarpment,scenery.ruins.medium,snow,BBB/BBB,Glittering escarpment
+scenery_landmark_white_antlers,scenery.ruins.large,snow,BBB/BBB/BBB,White antlers
+scenery_landmark_snow_bridge,scenery.ruins.medium,snow,BBB/BBB,Snow bridge
+scenery_landmark_pine_nursery,scenery.ruins.large,snow,BBB/BBB/BBB,Pine nursery
+scenery_landmark_buried_dolmen,scenery.ruins.large,snow,BBB/BBB/BBB,Buried dolmen
+scenery_landmark_winter_nest,scenery.mound.large,snow,BB/BB,Winter nest
+scenery_landmark_frosted_spruce_ridge,scenery.ruins.medium,snow,BBB/BBB,Frosted spruce ridge
+scenery_landmark_snowbank_willows,scenery.ruins.large,snow,BBB/BBB/BBB,Snowdrift willows
+scenery_landmark_hoary_cairn,scenery.rock.large,snow,BB/BB,Hoary cairn
+scenery_landmark_snow_squall,scenery.rock.large,snow,BB/BB,Snow squall
+scenery_landmark_evergreen_circle,scenery.ruins.large,snow,BBB/BBB/BBB,Evergreen circle
+scenery_landmark_scarlet_hollow,scenery.ruins.large,snow,BBB/BBB/BBB,Scarlet hollow
+scenery_landmark_winter_chasm,scenery.rock.large,snow,BB/BB,Winter chasm
+scenery_landmark_bramble_cleft_boulders,scenery.rock.large,grass; dirt; forest-floor; highlands,BB/BB,Bramble cleft boulders
+scenery_landmark_bramble_balancing_tor,scenery.rock.large,grass; dirt; forest-floor; highlands,BB/BB,Bramble balancing tor
+scenery_landmark_bramble_stone_fins,scenery.rock.large,grass; dirt; forest-floor; highlands,BB/BB,Bramble stone fins
+scenery_landmark_bramble_stepped_ledges,scenery.rock.large,grass; dirt; forest-floor; highlands,BB/BB,Bramble stepped ledges
+scenery_landmark_bramble_erratic_field,scenery.rock.large,grass; dirt; forest-floor; highlands,BB/BB,Bramble erratic field
+scenery_landmark_bramble_stone_arch,scenery.rock.large,grass; dirt; forest-floor; highlands,BB/BB,Bramble stone arch
+scenery_landmark_bramble_river_stones,scenery.rock.small,grass; dirt; forest-floor; highlands,B,Bramble river stones
+scenery_landmark_bramble_lone_boulder,scenery.rock.small,grass; dirt; forest-floor; highlands,B,Bramble lone boulder
+scenery_landmark_bramble_scree_bank,scenery.rock.medium,grass; dirt; forest-floor; highlands,BB,Bramble talus
+scenery_landmark_bramble_paired_stones,scenery.rock.medium,grass; dirt; forest-floor; highlands,BB,Bramble paired stones
+scenery_landmark_windswept_cleft_boulders,scenery.rock.large,stone-circles; tundra,BB/BB,Windswept cleft boulders
+scenery_landmark_windswept_balancing_tor,scenery.rock.large,stone-circles; tundra,BB/BB,Windswept balancing tor
+scenery_landmark_windswept_stone_fins,scenery.rock.large,stone-circles; tundra,BB/BB,Windswept stone fins
+scenery_landmark_windswept_stepped_ledges,scenery.rock.large,stone-circles; tundra,BB/BB,Windswept stepped ledges
+scenery_landmark_windswept_erratic_field,scenery.rock.large,stone-circles; tundra,BB/BB,Windswept erratic field
+scenery_landmark_windswept_stone_arch,scenery.rock.large,stone-circles; tundra,BB/BB,Windswept stone arch
+scenery_landmark_windswept_river_stones,scenery.rock.small,stone-circles; tundra,B,Windswept river stones
+scenery_landmark_windswept_lone_boulder,scenery.rock.small,stone-circles; tundra,B,Windswept lone boulder
+scenery_landmark_windswept_scree_bank,scenery.rock.medium,stone-circles; tundra,BB,Windswept talus
+scenery_landmark_windswept_paired_stones,scenery.rock.medium,stone-circles; tundra,BB,Windswept paired stones
+scenery_landmark_ochre_cleft_boulders,scenery.rock.large,sand; beach; rough,BB/BB,Ochre cleft boulders
+scenery_landmark_ochre_balancing_tor,scenery.rock.large,sand; beach; rough,BB/BB,Ochre balancing tor
+scenery_landmark_ochre_stone_fins,scenery.rock.large,sand; beach; rough,BB/BB,Ochre stone fins
+scenery_landmark_ochre_stepped_ledges,scenery.rock.large,sand; beach; rough,BB/BB,Ochre stepped ledges
+scenery_landmark_ochre_erratic_field,scenery.rock.large,sand; beach; rough,BB/BB,Ochre erratic field
+scenery_landmark_ochre_stone_arch,scenery.rock.large,sand; beach; rough,BB/BB,Ochre stone arch
+scenery_landmark_ochre_river_stones,scenery.rock.small,sand; beach; rough,B,Ochre river stones
+scenery_landmark_ochre_lone_boulder,scenery.rock.small,sand; beach; rough,B,Ochre lone boulder
+scenery_landmark_ochre_scree_bank,scenery.rock.medium,sand; beach; rough,BB,Ochre talus
+scenery_landmark_ochre_paired_stones,scenery.rock.medium,sand; beach; rough,BB,Ochre paired stones
+scenery_landmark_glacial_cleft_boulders,scenery.rock.large,snow; ice,BB/BB,Glacial cleft boulders
+scenery_landmark_glacial_balancing_tor,scenery.rock.large,snow; ice,BB/BB,Glacial balancing tor
+scenery_landmark_glacial_stone_fins,scenery.rock.large,snow; ice,BB/BB,Glacial stone fins
+scenery_landmark_glacial_stepped_ledges,scenery.rock.large,snow; ice,BB/BB,Glacial stepped ledges
+scenery_landmark_glacial_erratic_field,scenery.rock.large,snow; ice,BB/BB,Glacial erratic field
+scenery_landmark_glacial_stone_arch,scenery.rock.large,snow; ice,BB/BB,Glacial stone arch
+scenery_landmark_glacial_river_stones,scenery.rock.small,snow; ice,B,Glacial river stones
+scenery_landmark_glacial_lone_boulder,scenery.rock.small,snow; ice,B,Glacial lone boulder
+scenery_landmark_glacial_scree_bank,scenery.rock.medium,snow; ice,BB,Glacial talus
+scenery_landmark_glacial_paired_stones,scenery.rock.medium,snow; ice,BB,Glacial paired stones
+scenery_landmark_reed_cleft_boulders,scenery.rock.large,swamp; shallow-water,BB/BB,Reed cleft boulders
+scenery_landmark_reed_balancing_tor,scenery.rock.large,swamp; shallow-water,BB/BB,Reed balancing tor
+scenery_landmark_reed_stone_fins,scenery.rock.large,swamp; shallow-water,BB/BB,Reed stone fins
+scenery_landmark_reed_stepped_ledges,scenery.rock.large,swamp; shallow-water,BB/BB,Reed stepped ledges
+scenery_landmark_reed_erratic_field,scenery.rock.large,swamp; shallow-water,BB/BB,Reed erratic field
+scenery_landmark_reed_stone_arch,scenery.rock.large,swamp; shallow-water,BB/BB,Reed stone arch
+scenery_landmark_reed_river_stones,scenery.rock.small,swamp; shallow-water,B,Reed river stones
+scenery_landmark_reed_lone_boulder,scenery.rock.small,swamp; shallow-water,B,Reed lone boulder
+scenery_landmark_reed_scree_bank,scenery.rock.medium,swamp; shallow-water,BB,Reed talus
+scenery_landmark_reed_paired_stones,scenery.rock.medium,swamp; shallow-water,BB,Reed paired stones
+scenery_landmark_blighted_cleft_boulders,scenery.rock.large,wasteland; cursed-lands,BB/BB,Blighted cleft boulders
+scenery_landmark_blighted_balancing_tor,scenery.rock.large,wasteland; cursed-lands,BB/BB,Blighted balancing tor
+scenery_landmark_blighted_stone_fins,scenery.rock.large,wasteland; cursed-lands,BB/BB,Blighted stone fins
+scenery_landmark_blighted_stepped_ledges,scenery.rock.large,wasteland; cursed-lands,BB/BB,Blighted stepped ledges
+scenery_landmark_blighted_erratic_field,scenery.rock.large,wasteland; cursed-lands,BB/BB,Blighted erratic field
+scenery_landmark_blighted_stone_arch,scenery.rock.large,wasteland; cursed-lands,BB/BB,Blighted stone arch
+scenery_landmark_blighted_river_stones,scenery.rock.small,wasteland; cursed-lands,B,Blighted river stones
+scenery_landmark_blighted_lone_boulder,scenery.rock.small,wasteland; cursed-lands,B,Blighted lone boulder
+scenery_landmark_blighted_scree_bank,scenery.rock.medium,wasteland; cursed-lands,BB,Blighted talus
+scenery_landmark_blighted_paired_stones,scenery.rock.medium,wasteland; cursed-lands,BB,Blighted paired stones
+scenery_landmark_smoky_cleft_boulders,scenery.rock.large,lava; coal-mine,BB/BB,Smoky cleft boulders
+scenery_landmark_smoky_balancing_tor,scenery.rock.large,lava; coal-mine,BB/BB,Smoky balancing tor
+scenery_landmark_smoky_stone_fins,scenery.rock.large,lava; coal-mine,BB/BB,Smoky stone fins
+scenery_landmark_smoky_stepped_ledges,scenery.rock.large,lava; coal-mine,BB/BB,Smoky stepped ledges
+scenery_landmark_smoky_erratic_field,scenery.rock.large,lava; coal-mine,BB/BB,Smoky erratic field
+scenery_landmark_smoky_stone_arch,scenery.rock.large,lava; coal-mine,BB/BB,Smoky stone arch
+scenery_landmark_smoky_river_stones,scenery.rock.small,lava; coal-mine,B,Smoky river stones
+scenery_landmark_smoky_lone_boulder,scenery.rock.small,lava; coal-mine,B,Smoky lone boulder
+scenery_landmark_smoky_scree_bank,scenery.rock.medium,lava; coal-mine,BB,Smoky talus
+scenery_landmark_smoky_paired_stones,scenery.rock.medium,lava; coal-mine,BB,Smoky paired stones
+scenery_landmark_veined_cleft_boulders,scenery.rock.large,subterranean; rocky-ground,BB/BB,Veined cleft boulders
+scenery_landmark_veined_balancing_tor,scenery.rock.large,subterranean; rocky-ground,BB/BB,Veined balancing tor
+scenery_landmark_veined_stone_fins,scenery.rock.large,subterranean; rocky-ground,BB/BB,Veined stone fins
+scenery_landmark_veined_stepped_ledges,scenery.rock.large,subterranean; rocky-ground,BB/BB,Veined stepped ledges
+scenery_landmark_veined_erratic_field,scenery.rock.large,subterranean; rocky-ground,BB/BB,Veined erratic field
+scenery_landmark_veined_stone_arch,scenery.rock.large,subterranean; rocky-ground,BB/BB,Veined stone arch
+scenery_landmark_veined_river_stones,scenery.rock.small,subterranean; rocky-ground,B,Veined river stones
+scenery_landmark_veined_lone_boulder,scenery.rock.small,subterranean; rocky-ground,B,Veined lone boulder
+scenery_landmark_veined_scree_bank,scenery.rock.medium,subterranean; rocky-ground,BB,Veined talus
+scenery_landmark_veined_paired_stones,scenery.rock.medium,subterranean; rocky-ground,BB,Veined paired stones

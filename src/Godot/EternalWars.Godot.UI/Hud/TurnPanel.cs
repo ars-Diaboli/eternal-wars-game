@@ -5,12 +5,13 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
-/// End turn (ADR-204, ADR-309, ADR-310): an hourglass with no label (its name and key, "End turn [Z]", on the status bar) and no frame of its
+/// End turn (ADR-204, ADR-309, ADR-310): a labeled hourglass (its name and key, "End turn [Z]", on the status bar) and no frame of its
 /// own (the tile's frame is the button's), a square as tall as the bottom row, ringed by seven dots for the days of the week, the first at the
 /// top and on clockwise: the days gone by in the colour of the player whose HUD it is, today's in it with a soft glow, the days to come grey. The hourglass brightens under the pointer and greys while it is not this screen's player's turn.
 /// The adventure HUD asks first when a hero can still move (<see cref="EndTurnPressed"/>); without a listener it ends the turn at once.
@@ -74,7 +75,15 @@ public partial class TurnPanel : BoxContainer
                 EndTurnNow();
             }
         };
+        Vertical = true;
         AddChild(_endTurn);
+        var caption = new Label
+        {
+            Text = Texts.Key("turn.end"), HorizontalAlignment = HorizontalAlignment.Center,
+            Visible = endTurn, MouseFilter = MouseFilterEnum.Ignore,
+        };
+        caption.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
+        AddChild(caption);
         _endTurn.AddChild(_dots); // over the button, round its hourglass
         _dots.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Refresh();

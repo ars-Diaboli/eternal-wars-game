@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -24,7 +25,16 @@ public partial class ResourceBar : HBoxContainer
         AddThemeConstantOverride("separation", UiSpacing.Section);
         foreach (var type in Enum.GetValues<ResourceType>())
         {
-            var item = new HBoxContainer { TooltipText = type.ToString() };
+            var item = new HBoxContainer { TooltipText = type.ToString(), FocusMode = FocusModeEnum.All };
+            void Describe()
+            {
+                var income = KingdomOverviews.For(session.State, _shown).DailyTotal[type];
+                item.TooltipText = Texts.Line("resource.income", ("resource", type),
+                    ("amount", ResourceAmountText.Full(session.State.GetPlayer(_shown).Resources[type])), ("income", income));
+            }
+
+            item.MouseEntered += Describe;
+            item.FocusEntered += Describe;
             item.AddThemeConstantOverride("separation", UiSpacing.Cell);
             var icon = ResourceIcons.Get(type);
             if (icon is not null)

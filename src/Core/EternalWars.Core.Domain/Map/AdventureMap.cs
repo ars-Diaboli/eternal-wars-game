@@ -22,6 +22,21 @@ public sealed class AdventureMap
 
     /// <summary>Each tile's start zone: the player's number, or -1 for none (MP-4).</summary>
     private sbyte[][] _startZones;
+    private ZoneAtmosphere?[][] _atmospheres;
+
+    public ZoneAtmosphere? GetAtmosphere(MapPosition tile) => _atmospheres[tile.Level][Index(tile)];
+
+    public void SetAtmosphere(MapPosition tile, ZoneAtmosphere? atmosphere)
+    {
+        if (atmosphere is not null && !atmosphere.Valid())
+        {
+            throw new ArgumentOutOfRangeException(nameof(atmosphere));
+        }
+
+        _atmospheres[tile.Level][Index(tile)] = atmosphere;
+    }
+
+    public bool HasAtmospheres => _atmospheres.Any(row => row.Any(a => a is not null));
 
     /// <summary><see cref="StartZoneOwners"/>, worked out once until a start zone changes.</summary>
     private IReadOnlyList<PlayerId>? _startZoneOwners;
@@ -43,11 +58,13 @@ public sealed class AdventureMap
         _rivers = new RiverType[levels][];
         _ground = new sbyte[levels][];
         _startZones = new sbyte[levels][];
+        _atmospheres = new ZoneAtmosphere?[levels][];
         for (var level = 0; level < levels; level++)
         {
             _terrain[level] = Enumerable.Repeat(fill, width * height).ToArray();
             _roads[level] = new RoadType[width * height];
             _rivers[level] = new RiverType[width * height];
+            _atmospheres[level] = new ZoneAtmosphere?[width * height];
             _ground[level] = new sbyte[(width + 1) * (height + 1)];
             _startZones[level] = Enumerable.Repeat((sbyte)-1, width * height).ToArray();
         }
@@ -211,6 +228,7 @@ public sealed class AdventureMap
                     result._terrain[level][to] = _terrain[level][from];
                     result._roads[level][to] = _roads[level][from];
                     result._rivers[level][to] = _rivers[level][from];
+                    result._atmospheres[level][to] = _atmospheres[level][from];
                     result._startZones[level][to] = _startZones[level][from];
                 }
             }
@@ -243,6 +261,7 @@ public sealed class AdventureMap
         _roads = [.. other._roads.Select(l => (RoadType[])l.Clone())];
         _rivers = [.. other._rivers.Select(l => (RiverType[])l.Clone())];
         _ground = [.. other._ground.Select(l => (sbyte[])l.Clone())];
+        _atmospheres = [.. other._atmospheres.Select(l => (ZoneAtmosphere?[])l.Clone())];
         _startZones = [.. other._startZones.Select(l => (sbyte[])l.Clone())];
         _startZoneOwners = null;
         Revision++;

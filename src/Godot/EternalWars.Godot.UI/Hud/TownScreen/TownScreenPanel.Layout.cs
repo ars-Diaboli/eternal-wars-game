@@ -74,6 +74,11 @@ public partial class TownScreenPanel
         };
         area.AddChild(_windowHost);
         _windowHost.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        // The bottom army strip can make the town page wider than the viewport.
+        // Centre service windows within the visible part of that page.
+        void FitHost() => _windowHost.OffsetRight = Math.Min(0, Size.X - area.Size.X);
+        area.Resized += FitHost;
+        Resized += FitHost;
         return area;
     }
 
@@ -301,6 +306,11 @@ public partial class TownScreenPanel
     {
         var shown = _scene?.Open(town.Id) ?? TownSceneShow.None;
         var inScene = shown == TownSceneShow.Shown;
+        if (shown == TownSceneShow.Loading)
+        {
+            _loading.SetTown(town.Name);
+        }
+
         _loading.Visible = shown == TownSceneShow.Loading;
         _backdrop.Visible = !inScene;
         _painting.Visible = shown == TownSceneShow.None;

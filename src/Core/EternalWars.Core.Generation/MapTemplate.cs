@@ -176,6 +176,11 @@ public sealed record TreasureBand(int MinValue, int MaxValue, int? Count = null,
 /// </summary>
 public sealed record TemplateZone
 {
+    /// <summary>Optional per-zone atmosphere (v14). A seeded choice uses the zone's biome palette.</summary>
+    public ZoneAtmosphere? Atmosphere { get; init; }
+
+    public bool? RandomAtmosphere { get; init; }
+
     public required string Id { get; init; }
 
     public ZoneType Type { get; init; } = ZoneType.Treasure;
@@ -326,7 +331,7 @@ public sealed record TemplateConnection
 public sealed record MapTemplate
 {
     /// <summary>Version of the <c>*.ewtemplate.json</c> format this model reads and writes; older files keep loading (bump on a format change).</summary>
-    public const int CurrentFormatVersion = 13;
+    public const int CurrentFormatVersion = 14;
 
     public int FormatVersion { get; init; } = CurrentFormatVersion;
 

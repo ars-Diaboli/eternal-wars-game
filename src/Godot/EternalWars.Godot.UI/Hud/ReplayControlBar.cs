@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Settings;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -15,7 +16,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// </param>
 /// <param name="AtEnd">The record has been played to its last command.</param>
 /// <param name="FromTheStart">The battle shown is one only the computer fought: taking it over plays it again from its start (ADR-233).</param>
-public sealed record ReplayBarState(bool Playing, string Status, int Day, int LastDay, bool InBattle, bool CanTakeOver, bool AtEnd, bool FromTheStart = false);
+public sealed record ReplayBarState(bool Playing, string Status, int Day, int LastDay, bool InBattle, bool CanTakeOver, bool AtEnd, bool FromTheStart = false, int Position = 0);
 
 /// <summary>
 /// The replay viewer's controls along the bottom of the screen (ADR-101, ADR-164, ADR-309): the one Play/Pause toggle (Space), the four speeds,
@@ -30,6 +31,8 @@ public partial class ReplayControlBar : PanelContainer
 
     private readonly Button _play = new() { Text = "Play (Space)" };
     private readonly OptionButton _speed = new() { TooltipText = "How fast heroes walk and battles play" };
+    private readonly Button _previous = new() { Text = Texts.Key("replay.previous-event") };
+    private readonly Button _next = new() { Text = Texts.Key("replay.next-event") };
     private readonly Button _nextTurn = new() { Text = "Next turn", TooltipText = "Jump to the start of the next turn" };
     private readonly Button _nextDay = new() { Text = "Next day", TooltipText = "Jump to the start of the next day" };
     private readonly HSlider _day = new()
@@ -51,6 +54,8 @@ public partial class ReplayControlBar : PanelContainer
     public event Action? PlayToggled;
 
     public event Action<AnimationSpeed>? SpeedChanged;
+
+    public event Action<int>? StepRequested;
 
     public event Action? NextTurnRequested;
 
@@ -117,11 +122,13 @@ public partial class ReplayControlBar : PanelContainer
 
         _viewer.Selected = Math.Clamp(viewer, 0, players.Count);
         _play.WithIcon(UiIcon.Play, UiIcons.WindowSize);
+        _previous.WithIcon(UiIcon.ArrowLeft, UiIcons.WindowSize);
+        _next.WithIcon(UiIcon.ArrowRight, UiIcons.WindowSize);
         _nextTurn.WithIcon(UiIcon.NextTurn, UiIcons.WindowSize);
         _nextDay.WithIcon(UiIcon.NextDay, UiIcons.WindowSize);
         _skip.WithIcon(UiIcon.SkipToResult, UiIcons.WindowSize);
         _takeOver.WithIcon(UiIcon.TakeOver, UiIcons.WindowSize);
-        foreach (var control in new Control[] { _play, _speed, _nextTurn, _nextDay, _day, _dayText, _viewer, _skip, _takeOver, _leave })
+        foreach (var control in new Control[] { _play, _speed, _nextTurn, _nextDay, _day, _dayText, _previous, _next, _viewer, _skip, new VSeparator(), _takeOver, _leave })
         {
             control.FocusMode = FocusModeEnum.None; // Space and Enter stay the viewer's keys
             _controls.AddChild(control);
@@ -129,6 +136,8 @@ public partial class ReplayControlBar : PanelContainer
 
         _play.Pressed += () => PlayToggled?.Invoke();
         _speed.ItemSelected += index => SpeedChanged?.Invoke((AnimationSpeed)index);
+        _previous.Pressed += () => StepRequested?.Invoke(-1);
+        _next.Pressed += () => StepRequested?.Invoke(1);
         _nextTurn.Pressed += () => NextTurnRequested?.Invoke();
         _nextDay.Pressed += () => NextDayRequested?.Invoke();
         // A click or a drag goes to its day when the button is let go (a seek builds the views, this bar too, again); the day shown follows
@@ -168,6 +177,8 @@ public partial class ReplayControlBar : PanelContainer
             _play.Icon = icon; // the one toggle shows what pressing it does
         }
 
+        _previous.Disabled = state.Position == 0;
+        _next.Disabled = state.AtEnd;
         _play.Disabled = state.AtEnd;
         _nextTurn.Disabled = _nextDay.Disabled = state.AtEnd;
         _day.MaxValue = Math.Max(1, state.LastDay);
@@ -201,7 +212,7 @@ public partial class ReplayControlBar : PanelContainer
 
     private void ShowDay(int day) => _dayText.Text = $"Day {day} / {Math.Max(1, (int)_day.MaxValue)}";
 
-    /// <summary>A mark under the slider at each week's first day (days 1, 8, 15, ...).</summary>
+    /// <summary>Day ticks when there is room, with longer marks on the first day of each week.</summary>
     private void DrawWeekMarks()
     {
         var last = (int)_day.MaxValue;
@@ -213,10 +224,11 @@ public partial class ReplayControlBar : PanelContainer
         var size = _day.Size;
         var grabber = _day.GetThemeIcon("grabber").GetWidth();
         var colour = UiTheme.DimmedMark;
-        for (var day = 1; day <= last; day += 7)
+        var step = size.X / last >= 4 ? 1 : 7;
+        for (var day = 1; day <= last; day += step)
         {
             var x = (grabber / 2) + ((size.X - grabber) * (day - 1) / (last - 1));
-            _day.DrawLine(new Vector2(x, size.Y - 5), new Vector2(x, size.Y), colour, 1);
+            _day.DrawLine(new Vector2(x, size.Y - ((day - 1) % 7 == 0 ? 6 : 3)), new Vector2(x, size.Y), colour, 1);
         }
     }
 

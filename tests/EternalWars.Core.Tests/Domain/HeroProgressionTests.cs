@@ -19,6 +19,15 @@ namespace EternalWars.Core.Tests.Domain;
 
 public class HeroProgressionTests
 {
+    [Theory]
+    [InlineData(HeroClass.Mage, "Magic", "Mage")]
+    [InlineData(HeroClass.Warrior, "Might", "Warrior")]
+    public void HeroTypeHasAPlayerLabelAndStableDataName(HeroClass type, string label, string data)
+    {
+        Assert.Equal(label, type.DisplayName());
+        Assert.Equal(data, type.ToString());
+    }
+
     [Fact]
     public void SkillGroups_HaveThreeSkills_WorthTenPoints_AndASchoolPerPlayableTown()
     {

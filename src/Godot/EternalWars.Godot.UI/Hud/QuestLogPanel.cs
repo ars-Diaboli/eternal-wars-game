@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -103,8 +104,15 @@ public partial class QuestLogPanel : PanelContainer
             return;
         }
 
+        bool? completed = null;
         foreach (var entry in log)
         {
+            if (completed != entry.Done)
+            {
+                completed = entry.Done;
+                _list.AddHeading(Texts.Key(entry.Done ? "quests.completed" : "quests.active"));
+            }
+
             var (heading, text) = Describe(state, entry);
             var row = new HBoxContainer();
             _list.AddChild(row);

@@ -19,7 +19,8 @@ The trees, forests and dead trees are drawn from the nature models (`../nature/`
 
 ## Landscape variants
 
-The models listed in `src/Core/data/scenery-variants.csv` are original work from `tools/landscapes.py`.
+The landscape and regional landmark sets are original work from `tools/landscapes.py` and `tools/landmarks.py`.
+The catalog also includes the existing family rock models.
 They share three 256 px `setpiece_stone_*` maps in `textures/` with vertex colours. Every model uses
 the corresponding base footprint. Some walls have gaps so diagonal segments leave open cells clear.
 No external art is required. The script uses NumPy for generation.

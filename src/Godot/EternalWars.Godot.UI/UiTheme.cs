@@ -230,6 +230,16 @@ public static partial class UiTheme
         theme.SetColor("font_color", QuietLabel, TextQuiet);
         if (!compact)
         {
+            if (!HighContrast)
+            {
+                foreach (var type in new[] { "Label", "Button", "OptionButton", "MenuButton", "CheckBox", "LineEdit", "ItemList" })
+                {
+                    theme.SetColor("font_color", type, new Color("efe6d4"));
+                    theme.SetColor("font_disabled_color", type, new Color("b4aca0"));
+                    theme.SetColor("font_pressed_color", type, TextHeroName);
+                }
+            }
+
             AddControlStyles(theme); // the game's controls (ADR-294); the editor keeps its compact look (ADR-250, ADR-277)
         }
         if (HighContrast)
@@ -248,8 +258,8 @@ public static partial class UiTheme
             theme.SetStylebox("pressed", type, ButtonBox(ButtonFace.Darkened(0.3f), BorderBright));
             theme.SetStylebox("hover_pressed", type, ButtonBox(ButtonFace.Darkened(0.2f), BorderBright));
             theme.SetStylebox("disabled", type, ButtonBox(ButtonFace.Darkened(0.35f), BorderDim.Darkened(0.4f)));
-            var focus = new StyleBoxFlat { DrawCenter = false, BorderColor = compact ? BorderBright : RimBright };
-            focus.SetBorderWidthAll(HighContrast ? 2 : 1);
+            var focus = new StyleBoxFlat { DrawCenter = false, BorderColor = BorderBright };
+            focus.SetBorderWidthAll(compact && !HighContrast ? 1 : 2);
             focus.SetCornerRadiusAll(compact ? 0 : 6);
             theme.SetStylebox("focus", type, focus);
         }

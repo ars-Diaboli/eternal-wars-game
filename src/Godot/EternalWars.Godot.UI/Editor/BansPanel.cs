@@ -65,7 +65,7 @@ public partial class BansPanel : VBoxContainer
         var scenario = _editor.Scenario;
         return Kind switch
         {
-            MapBanKind.Hero => scenario.HeroRoster.All.Select(h => (h.Id.Value, $"{h.Name} ({h.Town}, {h.Class})")),
+            MapBanKind.Hero => scenario.HeroRoster.All.Select(h => (h.Id.Value, $"{h.Name} ({h.Town}, {h.Class.DisplayName()})")),
             MapBanKind.Artifact => scenario.Artifacts.All.Select(a => (a.Id.Value, $"{a.Name} ({a.Slot}, {a.Tier})")),
             MapBanKind.Spell => scenario.Spells.All.Select(s => (s.Id.Value, $"{s.Name} (level {s.Level}, {s.School})")),
             _ => BuiltInSkills.All.Select(s => (s.Id.Value, $"{s.Name} ({s.Group})")),

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Widgets;
@@ -21,6 +22,7 @@ public partial class BackpackGrid : VBoxContainer
     private static readonly ArtifactSlot[] Kinds = [.. ArtifactSlots.All];
 
     private readonly Label _count = new();
+    private readonly LineEdit _search = new() { PlaceholderText = Texts.Key("inventory.search"), ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly OptionButton _sort = new() { TooltipText = "Sort the view: the backpack keeps its own order" };
     private readonly OptionButton _filter = new() { TooltipText = "Show only one slot's artifacts" };
     private readonly Button _previous = new Button { Text = "Previous page", TooltipText = "Previous page (wheel up)" }.WithIcon(UiIcon.ArrowLeft, UiIcons.ButtonSize);
@@ -50,7 +52,10 @@ public partial class BackpackGrid : VBoxContainer
         var spacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         if (scrolling)
         {
-            AddChild(_count);
+            var heading = new HBoxContainer();
+            heading.AddChild(_count);
+            heading.AddChild(_search);
+            AddChild(heading);
         }
         else
         {
@@ -105,6 +110,21 @@ public partial class BackpackGrid : VBoxContainer
         header.AddChild(_next);
         _previous.Visible = _page.Visible = _next.Visible = !scrolling;
         AddChild(header);
+        if (!scrolling)
+        {
+            AddChild(_search);
+        }
+
+        _search.TextChanged += _ =>
+        {
+            _pageIndex = 0;
+            if (_scroll is not null)
+            {
+                _scroll.ScrollVertical = 0;
+            }
+
+            Refresh();
+        };
 
         _grid.Columns = columns;
         _grid.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
@@ -194,7 +214,7 @@ public partial class BackpackGrid : VBoxContainer
     public IReadOnlyList<ArtifactTile> Tiles => _tiles;
 
     /// <summary>The sort, filter and page buttons, for a window's focus order.</summary>
-    public IReadOnlyList<Control> Controls => [_sort, _filter, _previous, _next];
+    public IReadOnlyList<Control> Controls => [_search, _sort, _filter, _previous, _next];
 
     /// <summary>
     /// Shows <paramref name="hero"/>'s backpack in the view's order; <paramref name="details"/> gives an artifact's tooltip lines after its name
@@ -208,6 +228,12 @@ public partial class BackpackGrid : VBoxContainer
         {
             _scroll.ScrollVertical = 0;
         }
+        if (_hero?.Id != hero.Id)
+        {
+            _search.Text = "";
+            _pageIndex = 0;
+        }
+
         _hero = hero;
         _details = details;
         Refresh();
@@ -254,6 +280,11 @@ public partial class BackpackGrid : VBoxContainer
 
         var backpack = _hero.Artifacts.Backpack;
         var order = ArtifactOrder.Of(_state.Artifacts, backpack, Sort, Filter);
+        if (_search.Text.Trim() is { Length: > 0 } query)
+        {
+            order = [.. order.Where(index => _state.Artifacts.Get(backpack[index]).Name.Contains(query, StringComparison.OrdinalIgnoreCase))];
+        }
+
         var pages = PageCount(order.Count);
         _pageIndex = Math.Clamp(_pageIndex, 0, pages - 1);
         _count.Text = $"Backpack {backpack.Count}/{ArtifactSlots.BackpackSize}" + (Filter is { } kind ? $" · {order.Count} {kind}" : "");

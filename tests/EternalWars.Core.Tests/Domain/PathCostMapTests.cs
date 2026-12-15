@@ -125,6 +125,7 @@ public class PathCostMapTests
                 var path = finder.FindPath(id, tile, respectFog: false);
                 if (path is { } firstDay && firstDay.Steps[^1].Day == 0)
                 {
+                    Assert.Equal(Math.Max(0, budget - firstDay.TotalCost), firstDay.MovementOnArrival);
                     Assert.Contains(tile, reach);
                 }
                 else if (reach.Contains(tile))

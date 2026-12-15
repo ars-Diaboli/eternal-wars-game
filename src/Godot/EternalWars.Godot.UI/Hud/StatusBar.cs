@@ -175,6 +175,7 @@ public partial class StatusBar : PanelContainer
     public override void _EnterTree()
     {
         GetViewport().SizeChanged += Place; // not _Ready: the adventure HUD moves the bar to another layer (ADR-204)
+        GetViewport().GuiFocusChanged += DescribeControl;
         TreeWatch.Add<PopupPanel>(HideShortTip);
         Place();
     }
@@ -182,6 +183,7 @@ public partial class StatusBar : PanelContainer
     public override void _ExitTree()
     {
         GetViewport().SizeChanged -= Place;
+        GetViewport().GuiFocusChanged -= DescribeControl;
         TreeWatch.Remove<PopupPanel>(HideShortTip);
     }
 
@@ -189,6 +191,16 @@ public partial class StatusBar : PanelContainer
     public override void _Input(InputEvent @event)
     {
         if (!IsVisibleInTree() || @event is not InputEventMouseMotion || GetViewport().GuiGetHoveredControl() is not { } control)
+        {
+            return;
+        }
+
+        DescribeControl(control);
+    }
+
+    private void DescribeControl(Control control)
+    {
+        if (!IsVisibleInTree())
         {
             return;
         }

@@ -90,7 +90,7 @@ public static partial class UiTheme
         {
             var field = Field(BorderDim);
             theme.SetStylebox("normal", type, UiFrames.Themed(BevelKind.Slot, (int)field.ContentMarginTop, (int)field.ContentMarginLeft, flat: field));
-            theme.SetStylebox("focus", type, HighContrast ? Field(BorderBright) : Rounded(new StyleBoxFlat { DrawCenter = false, BorderColor = RimBright }, width: 1));
+            theme.SetStylebox("focus", type, HighContrast ? Field(BorderBright) : Rounded(new StyleBoxFlat { DrawCenter = false, BorderColor = BorderBright }, width: 1));
             theme.SetStylebox("read_only", type, Field(BorderDim.Darkened(0.4f)));
         }
 
@@ -196,7 +196,7 @@ public static partial class UiTheme
     private static StyleBoxFlat Focus()
     {
         var focus = new StyleBoxFlat { DrawCenter = false, BorderColor = RimBright };
-        focus.SetBorderWidthAll(HighContrast ? 2 : 1);
+        focus.SetBorderWidthAll(2);
         return focus;
     }
 }

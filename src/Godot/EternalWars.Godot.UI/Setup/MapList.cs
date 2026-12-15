@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
@@ -32,6 +33,7 @@ internal sealed class MapList
     private readonly Button _sortByName = new() { ToggleMode = true, FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
     private readonly Button _sortBySize = new() { ToggleMode = true, FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
     private readonly OptionButton _sizeFilter = new() { FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+    private readonly LineEdit _search = new() { PlaceholderText = Texts.Key("maps.search"), ClearButtonEnabled = true };
     private MapListView _view = MapListView.Default;
     private MapTab _tab;
 
@@ -131,6 +133,12 @@ internal sealed class MapList
         filter.AddChild(new Label { Text = "Size" });
         filter.AddChild(_sizeFilter);
         box.AddChild(filter);
+        box.AddChild(_search);
+        _search.TextChanged += _ =>
+        {
+            ShowTabCounts();
+            ShowTab(_tab);
+        };
         ShowListControls();
         return box;
     }
@@ -179,7 +187,8 @@ internal sealed class MapList
     }
 
     /// <summary>A tab's maps that pass the size filter, in the chosen order (ADR-204).</summary>
-    private IReadOnlyList<MapEntry> Shown(MapTab tab) => _view.Arrange(_entries[tab], e => e.Name, e => e.Sizes);
+    private IReadOnlyList<MapEntry> Shown(MapTab tab) => _view.Arrange(_entries[tab], e => e.Name, e => e.Sizes)
+        .Where(e => e.Name.Contains(_search.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
 
     /// <summary>The sort buttons and the size filter as the view is: the active sort pressed, with its direction.</summary>
     private void ShowListControls()
@@ -247,7 +256,7 @@ internal sealed class MapList
         Selected = null;
         NoneShown?.Invoke(
             TabName(tab),
-            _entries[tab].Count == 0 ? EmptyTab(tab) : $"No map on this tab is {_view.Size}×{_view.Size}. Choose another size, or All sizes.");
+            _entries[tab].Count == 0 ? EmptyTab(tab) : !string.IsNullOrWhiteSpace(_search.Text) ? Texts.Line("maps.no-match") : $"No map on this tab is {_view.Size}×{_view.Size}. Choose another size, or All sizes.");
     }
 
     private void Select(MapEntry entry)

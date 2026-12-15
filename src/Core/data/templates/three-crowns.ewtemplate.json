@@ -1,5 +1,5 @@
 {
-  "formatVersion": 13,
+  "formatVersion": 14,
   "name": "Three Crowns",
   "description": "Three players in a triangle. Each start has a private larder behind it, each pair of starts shares a march, and the strong crown in the middle is reached from every march.",
   "minPlayers": 2,

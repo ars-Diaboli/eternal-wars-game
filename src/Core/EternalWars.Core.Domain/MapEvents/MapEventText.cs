@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -24,7 +25,7 @@ public static class MapEventText
         NotCondition not => $"not {Grouped(not.Condition, state)}",
         CompareCondition compare => $"{Describe(compare.Left)} {Symbol(compare.Op)} {Describe(compare.Right)}",
         HeroIsCondition hero => $"the hero is {(state is not null && state.HeroRoster.Contains(hero.Hero) ? state.HeroRoster.Get(hero.Hero).Name : hero.Hero)}",
-        HeroClassCondition kind => $"the hero is a {kind.Class}{(kind.Town is null ? "" : $" of {kind.Town}")}",
+        HeroClassCondition kind => $"the hero is a {kind.Class.DisplayName()} hero{(kind.Town is null ? "" : $" of {kind.Town}")}",
         PlayerIsCondition player => $"the player is player {player.Player + 1}",
         PlayerIsHumanCondition => "the player is a person",
         FactionCondition faction => $"the player started as {faction.Town}",

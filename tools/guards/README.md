@@ -1,0 +1,35 @@
+# Adventure guard meshes
+
+Each creature in `src/Core/data/creatures.csv` has a guard GLB and a row in `motion.txt`.
+The original portrait provides the outline and texture. A local [Depth Anything V2 Small](https://huggingface.co/onnx-community/depth-anything-v2-small)
+estimate supplies depth across the visible surface. The generator rounds the cross section, closes the rim with a
+second surface, tapers cropped edges and projects the same painting onto both sides. A full rotation exposes
+the repeated texture and the compressed depth of overlapping parts. Cropped details cannot be recovered exactly.
+
+UV is the portrait coordinate. UV2 contains wing influence plus the flight flag, then tail or cloth influence.
+The adventure shader partially compensates for the high camera angle and animates the mesh from world position
+and time. A GLB viewer shows the rest pose. A dedicated rig would be needed for articulated battle animation.
+
+## Regenerate
+
+Run from the repository root in an isolated Python environment. Install NumPy, Pillow, SciPy and ONNX Runtime.
+The generation run used Python 3.13, NumPy 2.3.4, Pillow 13.0.0, SciPy 1.18.1 and ONNX Runtime 1.32.0.
+Download the [pinned ONNX file](https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/4472b7362082ad9968fee890ca0f1e5aca36b93d/onnx/model.onnx) to `.shots/depth.onnx`.
+The depth script verifies its SHA-256 and caches results by portrait content under `.shots/guard-depth`.
+
+```powershell
+python tools/guards/depth.py
+python tools/guards/generate.py
+```
+
+The two stages use parallel workers. The generator calls the repository texture pipeline for the light set.
+Import Game, MapEditor and Harness2D after regeneration. For a rendered check, set $godot to the Godot console
+executable and run the following in PowerShell.
+
+```powershell
+New-Item .shots/guards -ItemType Directory -Force | Out-Null
+& $godot --path src/Apps/EternalWars.Game --script "$PWD/tools/guards/preview.gd" --resolution 1440x720 --fixed-fps 30 -- "$PWD/.shots/guards"
+```
+
+Append `light` to validate the 256 px set or `idle` to capture a rotated view and a 96-frame Sylvan sequence.
+The check requires a single textured mesh and fewer than 25,000 triangles for each of the 189 current units.

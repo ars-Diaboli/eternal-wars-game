@@ -96,6 +96,10 @@ internal sealed class GameOptionsForm
                 Changed?.Invoke();
             };
             seedRow.AddChild(draw);
+            var details = new Button { Text = Texts.Key("setup.details"), ToggleMode = true };
+            timerRow.AddChild(details);
+            seedRow.Visible = false;
+            details.Toggled += visible => seedRow.Visible = visible;
         }
 
         return grid;

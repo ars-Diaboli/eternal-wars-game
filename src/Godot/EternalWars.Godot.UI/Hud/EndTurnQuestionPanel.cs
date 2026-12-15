@@ -1,3 +1,7 @@
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.Shared.Controls;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -8,6 +12,9 @@ namespace EternalWars.Godot.UI.Hud;
 /// </summary>
 internal sealed partial class EndTurnQuestionPanel : PanelContainer
 {
+    private readonly HFlowContainer _heroes = new();
+    public event Action<HeroId>? HeroSelected;
+
     private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
 
     public EndTurnQuestionPanel()
@@ -19,6 +26,7 @@ internal sealed partial class EndTurnQuestionPanel : PanelContainer
         box.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(box);
         box.AddChild(_text);
+        box.AddChild(_heroes);
         var confirm = new Button { Text = "End the turn" }.WithIcon(UiIcon.EndTurn, keepText: true);
         confirm.Pressed += () =>
         {
@@ -27,15 +35,27 @@ internal sealed partial class EndTurnQuestionPanel : PanelContainer
         };
         var cancel = new Button { Text = "Cancel" }.WithIcon(UiIcon.Close, keepText: true);
         cancel.Pressed += () => Visible = false;
-        box.AddChild(Screens.ButtonRow(confirm, cancel));
+        box.AddChild(Screens.ButtonRow(cancel, confirm));
     }
 
     /// <summary>End the turn was pressed (the question is hidden by then).</summary>
     public event Action? Confirmed;
 
     /// <summary>Shows the question.</summary>
-    public void Ask(string question)
+    public void Ask(string question, IReadOnlyList<Hero> heroes)
     {
+        _heroes.ClearChildren();
+        foreach (var hero in heroes)
+        {
+            var jump = new Button { Text = Texts.Line("turn.jump", ("hero", hero.Name), ("points", hero.MovementPoints)) };
+            jump.Pressed += () =>
+            {
+                Visible = false;
+                HeroSelected?.Invoke(hero.Id);
+            };
+            _heroes.AddChild(jump);
+        }
+
         _text.Text = question;
         Visible = true;
     }

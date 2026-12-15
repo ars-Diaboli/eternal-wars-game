@@ -93,7 +93,7 @@ public static partial class InfoSheets
             lines.Add($"Id {offer.Id}   Rank {N(TavernRules.RankOf(offer.Town, offer) + 1)} of {N(TavernRules.RankCount(offer.Town))} in its faction's pool");
         }
 
-        return new InfoSheet(offer.Name, $"{offer.Class}, {Title(offer.Town.Value)}{(offer.Town == town.TownType ? " (native)" : "")}, for hire", lines);
+        return new InfoSheet(offer.Name, $"{offer.Class.DisplayName()}, {Title(offer.Town.Value)}{(offer.Town == town.TownType ? " (native)" : "")}, for hire", lines);
     }
 
     // Decision prompts --------------------------------------------------------------------------------------------------------

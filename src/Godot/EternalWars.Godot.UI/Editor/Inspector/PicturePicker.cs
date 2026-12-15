@@ -36,7 +36,7 @@ internal static class PickerItems
 
     /// <summary>The roster's heroes by town.</summary>
     public static List<PickerItem> Heroes(GameState scenario) =>
-        [.. scenario.HeroRoster.All.OrderBy(h => h.Town.Value).ThenBy(h => h.Name).Select(h => PickerItem.Of(h.Id.Value, h.Name, $"{Capital(h.Town.Value)}, {h.Class}"))];
+        [.. scenario.HeroRoster.All.OrderBy(h => h.Town.Value).ThenBy(h => h.Name).Select(h => PickerItem.Of(h.Id.Value, h.Name, $"{Capital(h.Town.Value)}, {h.Class.DisplayName()}"))];
 
     /// <summary>The artifacts by slot, else by tier.</summary>
     public static List<PickerItem> Artifacts(GameState scenario, bool bySlot = false) =>

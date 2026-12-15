@@ -259,9 +259,7 @@ public partial class AdventureHud : CanvasLayer
         TopBar = new ResourceTopBar();
         AddChild(TopBar);
         TopBar.Bind(_session, () => _context.ListedPlayer);
-        Status.Text = playing
-            ? "Click: route, click again: go. Tab: next hero  H: hero  C: spell book  L: level  K: kingdom  Q: quests  P: puzzle  G: dig  WASD/QE/wheel: camera"
-            : "Watching. Space: play or pause  L: level  right click: information  WASD/QE/wheel: camera";
+        Status.Text = "";
     }
 
     /// <summary>
@@ -367,6 +365,7 @@ public partial class AdventureHud : CanvasLayer
         _layout.SetBottom(HudPart.Actions, Framed("ActionsFrame", _actions));
 
         _endTurnQuestion = new EndTurnQuestionPanel();
+        _endTurnQuestion.HeroSelected += id => HeroSelected?.Invoke(id);
         _endTurnQuestion.Confirmed += () => EndTurnTile?.EndTurnNow();
         popUps.AddChild(_endTurnQuestion);
         _endTurnQuestion.VisibilityChanged += RefreshDim;
@@ -474,7 +473,7 @@ public partial class AdventureHud : CanvasLayer
             return;
         }
 
-        _endTurnQuestion.Ask(question);
+        _endTurnQuestion.Ask(question, EndTurnCheck.HeroesThatCanMove(_session.State, _session.State.CurrentPlayer.Id));
     }
 
     /// <summary>Enter answers End turn's question while it shows, before a focused button takes the key.</summary>

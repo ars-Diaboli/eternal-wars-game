@@ -7,6 +7,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
@@ -64,7 +65,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill, ThemeTypeVariation = UiTheme.QuietLabel,
     };
 
-    private readonly List<(Button Button, Control Glyph, SpineMove Move, bool Right)> _spine = [];
+    private readonly List<(Button Button, Label Caption, SpineMove Move, bool Right)> _spine = [];
     private readonly Button _revert = new Button { Text = "Revert" }.WithIcon(UiIcon.Undo, keepText: true);
     private GameSession _session = null!;
     private ArmyBarGroup _bars = null!;
@@ -448,10 +449,10 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     {
         var spine = new VBoxContainer { CustomMinimumSize = UiSizes.Width(76), Alignment = BoxContainer.AlignmentMode.Center };
         spine.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        Band(spine, "All", (SpineMove.GiveAll, true), (SpineMove.GiveAll, false));
-        Band(spine, "Army", (SpineMove.GiveArmy, true), (SpineMove.SwapArmies, true), (SpineMove.GiveArmy, false));
-        Band(spine, "Machines", (SpineMove.GiveMachines, true), (SpineMove.GiveMachines, false));
-        Band(spine, "Artifacts", (SpineMove.GiveArtifacts, true), (SpineMove.SwapWorn, true), (SpineMove.GiveArtifacts, false));
+        Band(spine, Texts.Key("exchange.all"), (SpineMove.GiveAll, true), (SpineMove.GiveAll, false));
+        Band(spine, Texts.Key("exchange.army"), (SpineMove.GiveArmy, true), (SpineMove.SwapArmies, true), (SpineMove.GiveArmy, false));
+        Band(spine, Texts.Key("exchange.machines"), (SpineMove.GiveMachines, true), (SpineMove.GiveMachines, false));
+        Band(spine, Texts.Key("exchange.artifacts"), (SpineMove.GiveArtifacts, true), (SpineMove.SwapWorn, true), (SpineMove.GiveArtifacts, false));
         return spine;
     }
 
@@ -463,35 +464,36 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         }
 
         spine.AddChild(new Label { Text = name, ThemeTypeVariation = UiTheme.QuietLabel, HorizontalAlignment = HorizontalAlignment.Center });
-        foreach (var (move, right) in moves)
+        foreach (var (move, right) in moves.OrderBy(m => m.Right))
         {
-            // The arrow or swap icon is drawn over the button, whose name is its label (the status bar's, and the smoke scripts' to press it by).
-            // The give buttons keep the arrows, which show the way the things go.
-            var button = new Button { CustomMinimumSize = UiSizes.Size(52, 36), SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
-            var swap = move is SpineMove.SwapArmies or SpineMove.SwapWorn;
-            Control shown;
-            if (UiIcons.Get(swap ? UiIcon.Swap : right ? UiIcon.ArrowRight : UiIcon.ArrowLeft, 24) is { } arrow)
+            var button = new Button
             {
-                shown = new TextureRect { Texture = arrow, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Ignore };
-            }
-            else
+                CustomMinimumSize = UiSizes.Size(0, 38),
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            };
+            var caption = new Label
             {
-                var text = new Label
-                {
-                    Text = swap ? "⇄" : right ? "→" : "←", HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore,
-                };
-                text.AddThemeFontSizeOverride("font_size", UiFonts.ButtonGlyphSize);
-                shown = text;
-            }
-
-            button.AddChild(shown);
-            shown.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                MouseFilter = MouseFilterEnum.Ignore, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+            };
+            caption.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
+            button.AddChild(caption);
+            caption.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             var label = Label(move, right);
             button.SetMeta(UiIcons.StatusLabelMeta, KeyOf(move, right) is { } key ? $"{label} ({ExchangeScreenKeys.KeyName(key)})" : label);
             button.SetMeta(AutoInput.LabelMeta, label);
             button.Pressed += () => Act(move, right);
-            _spine.Add((button, shown, move, right));
+            void Preview()
+            {
+                if (Plan(move, right) is { } preview)
+                {
+                    ShowStatus(preview.Refusal ?? $"{preview.What} {preview.Note}".TrimEnd());
+                }
+            }
+
+            button.MouseEntered += Preview;
+            button.FocusEntered += Preview;
+            _spine.Add((button, caption, move, right));
             spine.AddChild(button);
         }
     }
@@ -522,11 +524,15 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     /// <summary>Each spine button greyed with the rules' refusal, else saying what it does.</summary>
     private void RefreshSpine()
     {
-        foreach (var (button, glyph, move, right) in _spine)
+        foreach (var (button, caption, move, right) in _spine)
         {
             var plan = Plan(move, right);
             button.Disabled = plan is not { Refusal: null };
-            glyph.Modulate = button.Disabled ? UiTheme.DimmedGlyph : Colors.White;
+            var target = right ? _right.Shown : _left.Shown;
+            caption.Modulate = button.Disabled ? UiTheme.DimmedDisabled : Colors.White;
+            caption.Text = move is SpineMove.SwapArmies or SpineMove.SwapWorn
+                ? Texts.Key("exchange.swap")
+                : Texts.Line("exchange.to", ("hero", target?.Name));
             button.TooltipText = plan?.Refusal ?? plan?.What ?? "";
         }
 
@@ -628,7 +634,8 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         _revert.SetMeta(UiIcons.StatusLabelMeta, ExchangeScreenKeys.Hint(ExchangeKey.Revert));
         _revert.Pressed += Revert;
         row.AddChild(_revert);
-        var close = Screens.CloseButton(Close, "End the exchange");
+        var close = new Button { Text = Texts.Key("exchange.done") };
+        close.Pressed += Close;
         close.SetMeta(UiIcons.StatusLabelMeta, $"End the exchange ({ExchangeScreenKeys.KeyName(ExchangeKey.Back)})");
         row.AddChild(close);
         return row;

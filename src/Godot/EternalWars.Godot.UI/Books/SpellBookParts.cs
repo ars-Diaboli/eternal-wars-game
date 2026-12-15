@@ -102,7 +102,7 @@ internal sealed partial class SpellCell : BookButton
         }
         else if (_entry.Info is { } info && InfoWindow.Current is { } window && info(window.Detailed) is { } sheet)
         {
-            window.Open(sheet);
+            window.OpenBeside(sheet, this);
         }
     }
 

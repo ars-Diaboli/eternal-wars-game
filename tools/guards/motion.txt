@@ -1,0 +1,189 @@
+haven.footman
+haven.crusader
+haven.pikeman
+haven.guardian
+haven.zealot
+haven.inquisitor
+haven.archer
+haven.marksman
+haven.monk robe
+haven.priest robe cape
+haven.griffin animal wings
+haven.royal-griffin animal wings
+haven.lancer animal
+haven.champion animal
+haven.paladin
+haven.sacred-warrior cape
+haven.radiant-spirit wings robe
+haven.seraph wings robe
+sylvan.pixie wings
+sylvan.sprite wings
+sylvan.satyr
+sylvan.satyr-warrior cape
+sylvan.blade-dancer
+sylvan.war-dancer cape
+sylvan.hunter cape
+sylvan.arcane-archer cape
+sylvan.druid robe
+sylvan.druid-elder robe cape
+sylvan.pegasus animal wings
+sylvan.silver-pegasus animal wings
+sylvan.moon-doe animal
+sylvan.unicorn animal
+sylvan.treant
+sylvan.ancient-treant
+sylvan.fire-bird animal wings
+sylvan.phoenix animal wings
+academy.gremlin
+academy.gremlin-master
+academy.dwarf
+academy.dwarf-defender
+academy.gargoyle bat
+academy.obsidian-gargoyle bat
+academy.iron-golem
+academy.animated-armor
+academy.snow-maiden robe
+academy.enchantress robe
+academy.sorcerer robe cape
+academy.mage robe cape
+academy.djinn djinn
+academy.djinn-sultan djinn
+academy.naga snake
+academy.naga-queen snake
+academy.colossus
+academy.titan
+necropolis.skeleton
+necropolis.skeleton-warrior
+necropolis.zombie
+necropolis.flesh-golem
+necropolis.ghoul
+necropolis.alghoul
+necropolis.death-weaver
+necropolis.fate-weaver
+necropolis.vampire cape
+necropolis.vampire-lord cape
+necropolis.wight robe djinn
+necropolis.wraith robe djinn
+necropolis.dark-knight animal cape
+necropolis.death-knight animal cape
+necropolis.lich robe
+necropolis.arch-lich robe cape
+necropolis.bone-dragon animal bat
+necropolis.ghost-dragon animal bat
+inferno.imp bat
+inferno.familiar bat
+inferno.horned-demon
+inferno.horned-overseer
+inferno.hell-hound animal
+inferno.cerberus animal
+inferno.tormentor
+inferno.lacerator
+inferno.succubus bat
+inferno.succubus-mistress bat
+inferno.hell-charger animal
+inferno.nightmare animal
+inferno.pit-fiend bat
+inferno.pit-lord bat
+inferno.juggernaut
+inferno.ravager
+inferno.devil bat robe
+inferno.arch-devil bat robe
+dungeon.troglodyte
+dungeon.deep-troglodyte
+dungeon.scout cape
+dungeon.stalker cape
+dungeon.medusa snake
+dungeon.putrid-medusa snake
+dungeon.minotaur
+dungeon.minotaur-guard
+dungeon.dark-raider animal
+dungeon.grim-raider animal
+dungeon.shadow-mistress robe
+dungeon.shadow-matriarch robe cape
+dungeon.manticore animal bat
+dungeon.scorpicore animal bat
+dungeon.spectator eye
+dungeon.beholder eye
+dungeon.shadow-horror djinn
+dungeon.shadow-reaper djinn
+stronghold.goblin
+stronghold.hobgoblin
+stronghold.harpy wings
+stronghold.fury wings
+stronghold.orc
+stronghold.orc-berserker
+stronghold.wolf-rider animal
+stronghold.wolf-raider animal
+stronghold.ogre
+stronghold.ogre-mage
+stronghold.centaur animal
+stronghold.centaur-warchief animal cape
+stronghold.roc animal wings
+stronghold.thunderbird animal wings
+stronghold.cyclops
+stronghold.cyclops-king
+stronghold.behemoth
+stronghold.ancient-behemoth
+swamp-bestiary.lizardman
+swamp-bestiary.lizard-warrior
+swamp-bestiary.kappa animal
+swamp-bestiary.kappa-shaman animal
+swamp-bestiary.shaman robe
+swamp-bestiary.witch-doctor robe
+swamp-bestiary.mantis wings
+swamp-bestiary.serpent-fly animal wings
+swamp-bestiary.basilisk animal
+swamp-bestiary.greater-basilisk animal
+swamp-bestiary.owlbear animal
+swamp-bestiary.elder-owlbear animal
+swamp-bestiary.gorgon animal
+swamp-bestiary.mighty-gorgon animal
+swamp-bestiary.wyvern animal bat
+swamp-bestiary.wyvern-monarch animal bat
+swamp-bestiary.hydra animal
+swamp-bestiary.chaos-hydra animal
+conflux.wisp
+conflux.worldwatcher eye
+conflux.air-spirit vortex
+conflux.storm-elemental vortex
+conflux.water-spirit djinn
+conflux.ice-elemental
+conflux.earth-spirit djinn
+conflux.earth-elemental
+conflux.fire-spirit djinn
+conflux.fire-elemental
+conflux.psychic-elemental robe cape
+conflux.magic-elemental robe cape
+conflux.void-elemental
+conflux.energy-elemental
+dragon-utopia.haspid cobra
+dragon-utopia.royal-haspid cobra
+neutral.wolf animal
+neutral.dire-wolf animal
+neutral.specter robe
+neutral.banshee robe cape
+neutral.thane
+neutral.thunder-thane
+neutral.gog
+neutral.magog
+neutral.jungle-horror animal
+neutral.jungle-terror animal
+neutral.breeder
+neutral.fel-breeder
+neutral.halfling
+neutral.mammoth animal
+neutral.bandit
+neutral.peasant
+neutral.efreet djinn
+neutral.gnoll
+neutral.mummy
+neutral.golden-golem
+neutral.lich-dragon animal bat
+neutral.troll
+dragon-utopia.dragonyte bat
+dragon-utopia.green-dragon animal bat
+dragon-utopia.red-dragon animal bat
+dragon-utopia.black-dragon animal bat
+dragon-utopia.gold-dragon animal bat
+dragon-utopia.azure-dragon animal bat
+dragon-utopia.faerie-dragon animal wings

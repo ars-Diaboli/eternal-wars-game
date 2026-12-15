@@ -76,7 +76,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
             tile.MouseExited += () =>
             {
                 hall.Hovered = null;
-                hall.Light(null);
+                hall.Light(_hallSelected);
             };
             if (key == _hallSelected)
             {
@@ -132,7 +132,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
             var chain = new HashSet<string>(StringComparer.Ordinal);
             void Walk(string k)
             {
-                if (chain.Add(k))
+                if (chain.Add(k) && requires.ContainsKey(k))
                 {
                     requires[k].ForEach(Walk);
                 }
@@ -162,6 +162,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         hall.Card = DetailCard(town, nodes, choice);
         footer.AddChild(hall.Card);
         _hall = hall;
+        hall.Light(_hallSelected);
     }
 
     /// <summary>
@@ -202,7 +203,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         }
 
         hall.Closing = closing;
-        hall.Light(hall.Hovered);
+        hall.Light(hall.Hovered ?? _hallSelected);
         var index = hall.Card?.GetIndex() ?? hall.Footer.GetChildCount();
         if (hall.Card is not null)
         {

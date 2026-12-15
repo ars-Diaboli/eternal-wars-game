@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-574**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-579**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 72 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 18 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 198 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 202 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -600,3 +600,8 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [571](presentation.md#adr-571-landscape-variants-resource-sites-and-grass-2026-12-14) | presentation | Landscape variants, resource sites and grass (2026-12-14) | implemented |
 | [572](presentation.md#adr-572-road-surfaces-and-map-startup-2026-12-14) | presentation | Road surfaces and map startup (2026-12-14) | implemented |
 | [573](presentation.md#adr-573-rolling-ground-and-shorelines-2026-12-14) | presentation | Rolling ground and shorelines (2026-12-14) | implemented |
+| [574](presentation.md#adr-574-zone-atmospheres-2026-12-14) | presentation | Zone atmospheres (2026-12-14) | implemented |
+| [575](presentation.md#adr-575-game-interface-art-direction-2026-12-14) | presentation | Game interface art direction (2026-12-14) | accepted |
+| [576](presentation.md#adr-576-shared-game-interface-rules-2026-12-14) | presentation | Shared game interface rules (2026-12-14) | accepted |
+| [577](presentation.md#adr-577-main-menu-priorities-2026-12-14) | presentation | Main menu priorities (2026-12-14) | accepted |
+| [578](presentation.md#adr-578-adventure-guard-models-2026-12-15) | presentation | Adventure guard models (2026-12-15) | implemented |

@@ -40,7 +40,7 @@ internal sealed class PlayerTable
         Grid.Columns = headings.Count + (blank ? 1 : 0);
         foreach (var heading in headings)
         {
-            Grid.AddChild(new Label { Text = heading });
+            Grid.AddChild(new Label { Text = heading, ThemeTypeVariation = UiTheme.HeadingLabel });
         }
 
         if (blank)

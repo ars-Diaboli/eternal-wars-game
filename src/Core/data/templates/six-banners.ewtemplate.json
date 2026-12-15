@@ -1,5 +1,5 @@
 {
-  "formatVersion": 13,
+  "formatVersion": 14,
   "name": "Six Banners",
   "description": "Six players in a ring. A border zone between each pair of neighbours holds two rare mines, so every start has each rare resource next door; the hub in the middle has two towns. Teams of two or three fit.",
   "minPlayers": 2,

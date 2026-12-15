@@ -48,7 +48,7 @@ public partial class AudioDirector : Node
     /// What the camera looks at now, asked a few times a second: the terrains round it and how much dusk the day has; null when no map is shown
     /// (the loops fade out). The app sets it while a game's map is shown.
     /// </summary>
-    public Func<(TerrainMix Mix, float Dusk)?>? Surroundings { get; set; }
+    public Func<(TerrainMix Mix, float Dusk, AirMix Air)?>? Surroundings { get; set; }
 
     /// <summary>
     /// The music playing: set it to change it (it crossfades); null fades the music out. The music before fades out at once; the mood's starts
@@ -223,7 +223,7 @@ public partial class AudioDirector : Node
         {
             _surroundingsTimer = SurroundingsEvery;
             var around = Surroundings?.Invoke();
-            var mix = around is { } a ? Core.Domain.Presentation.Ambience.Mix(a.Mix, a.Dusk) : null;
+            var mix = around is { } a ? Core.Domain.Presentation.Ambience.Mix(a.Mix, a.Dusk, a.Air) : null;
             foreach (var bed in _bedTargets.Keys.ToList())
             {
                 _bedTargets[bed] = mix?.GetValueOrDefault(bed) ?? 0f;

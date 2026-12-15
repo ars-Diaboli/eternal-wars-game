@@ -17,6 +17,23 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
 {
     private FogLook _fogLook = FogLook.Dark;
     private bool _showGrid;
+    private bool _atmosphere;
+
+    public event Action? AtmosphereChanged;
+
+    public bool AtmosphereEnabled
+    {
+        get => _atmosphere;
+        set
+        {
+            if (_atmosphere != value)
+            {
+                _atmosphere = value;
+                AtmosphereChanged?.Invoke();
+            }
+        }
+    }
+
     private bool _groundClutter = true;
     private bool _ghostOtherLevel;
     private MapLayer _hidden;

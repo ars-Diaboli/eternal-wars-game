@@ -296,10 +296,10 @@ public partial class HeroPicker : Button
         set => Show(_heroes.FirstOrDefault(h => h.Id.Value == value));
     }
 
-    /// <summary>The chosen hero in words: "Nymara (mage)", or "random hero".</summary>
+    /// <summary>The chosen hero in words: "Nymara (Magic)", or "random hero".</summary>
     public string Description => _hero is { } hero ? $"{hero.Name} ({ClassName(hero)})" : "random hero";
 
-    private static string ClassName(HeroDefinition hero) => hero.Class.ToString().ToLowerInvariant();
+    private static string ClassName(HeroDefinition hero) => hero.Class.DisplayName();
 
     private void Show(HeroDefinition? hero)
     {
@@ -315,8 +315,9 @@ public partial class HeroPicker : Button
     {
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        foreach (var (heroClass, title) in new[] { (HeroClass.Mage, "Mages"), (HeroClass.Warrior, "Warriors") })
+        foreach (var heroClass in new[] { HeroClass.Mage, HeroClass.Warrior })
         {
+            var title = heroClass.DisplayName();
             var heroes = _heroes.Where(h => h.Class == heroClass).ToList();
             if (heroes.Count == 0)
             {

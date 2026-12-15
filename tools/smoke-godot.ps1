@@ -255,9 +255,19 @@ $scenarios = @(
     # The nature catalog (ADR-554): woods, groves, dead stands, bushes, flower beds and obstacles on grass, forest floor, swamp, snow, sand,
     # highlands, wasteland and dirt, each piece's trees of its ground and stand, turned and sized at random, and the ground clutter's plants; the
     # whole map in the editor, then closer over the forest floor and the swamp; in the game from Blue's hero at a middle zoom.
+    @{ Name = 'editor-atmosphere'; App = 'EternalWars.MapEditor'; Frames = 48; Map = (Join-Path $PSScriptRoot 'smoke/atmosphere.ewmap.json')
+       Input = '8:press:Atmosphere;20:wheel:up,2,810,450;28:click:710,400;39:key:Ctrl+Z' },
+    @{ Name = 'editor-atmosphere-small'; App = 'EternalWars.MapEditor'; Frames = 30; Resolution = '1280x720'; Map = (Join-Path $PSScriptRoot 'smoke/atmosphere.ewmap.json')
+       Input = '8:press:Atmosphere;17:press:Fill;22:click:550,320;27:key:Ctrl+Z' },
+    @{ Name = 'game-atmosphere'; App = 'EternalWars.Game'; Frames = 78; Map = (Join-Path $PSScriptRoot 'smoke/atmosphere.ewmap.json')
+       Input = '3:key:Enter;10:wheel:up,5,800,400;12:move:40,60;16:hold:D,9;46:hold:A,12' },
     @{ Name = 'editor-landmarks'; App = 'EternalWars.MapEditor'; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')
        Input = '5:wheel:down,5,700,400;18:wheel:up,7,700,400' },
     @{ Name = 'game-landmarks'; App = 'EternalWars.Game'; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')
+       Input = '3:key:Enter;16:wheel:up,4,800,400' },
+    @{ Name = 'editor-regional-landmarks'; App = 'EternalWars.MapEditor'; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/regional-landmarks.ewmap.json')
+       Input = '6:wheel:down,5,700,400;18:wheel:up,7,700,400' },
+    @{ Name = 'game-regional-landmarks'; App = 'EternalWars.Game'; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/regional-landmarks.ewmap.json')
        Input = '3:key:Enter;16:wheel:up,4,800,400' },
     @{ Name = 'editor-nature'; App = 'EternalWars.MapEditor'; Frames = 24; Map = $natureMap; Input = '4:wheel:down,4,680,370;14:wheel:up,7,600,330' },
     @{ Name = 'game-nature'; App = 'EternalWars.Game'; Frames = 24; Map = $natureMap; Input = '3:key:Enter;12:wheel:up,4,800,380' },
@@ -293,7 +303,7 @@ $scenarios = @(
     # mist as height fog, half the fireflies), then Low (no bloom, fireflies or nebula, hard shadows, the 3D at three quarters of the window),
     # the map shown after each, the camera where it was.
     @{ Name = 'game-graphics'; App = 'EternalWars.Game'; Frames = 72; Map = $townsMap; Args = @('--light-day=7')
-       Input = '3:key:Enter;8:wheel:up,2,800,420;22:key:F10;24:click:@Settings;27:click:@High;30:choose:Medium;33:key:Escape;46:key:F10;48:click:@Settings;51:click:@Medium;54:choose:Low;57:key:Escape' },
+       Input = '3:key:Enter;8:wheel:up,2,800,420;22:key:F10;24:click:@Graphics;27:click:@High;30:choose:Medium;33:key:Escape;46:key:F10;48:click:@Graphics;51:click:@Medium;54:choose:Low;57:key:Escape' },
     # The town's 3D scene (ADR-297): T opens Castlebridge (Haven's layout behind the bars, the map put away); a click on the tavern opens the
     # Tavern window, one on the keep the Hall; a right click on the Footman's dwelling (a greybox block) its information; Escape leaves, and
     # the map is back.
@@ -341,6 +351,8 @@ $scenarios = @(
        Input = '3:key:Enter;12:key:T;20:key:R;26:press:Pikeman;30:press:Upgraded;34:press:Griffin;38:press:Footman;42:press:Recruit Footman;50:press:Max;56:press:Recruit;64:press:Recruit all;74:press:Recruit;82:key:Escape;86:press:Pikeman dwelling;96:key:Escape;100:key:Escape' },
     # The other windows (ADR-296) in a town with them all: G the mage guild's shelves, V the tavern, M the marketplace (gold for ore, Trade),
     # S the blacksmith's cards, F the defences, C the caravan; Escape twice leaves.
+    @{ Name = 'game-market-small'; App = 'EternalWars.Game'; Frames = 46; Map = $caravanMap; Resolution = '1280x720'
+       Input = '3:key:Enter;12:key:T;20:key:M;27:press:Max;33:press:Trade;41:key:Escape' },
     @{ Name = 'game-town-windows'; App = 'EternalWars.Game'; Frames = 100; Map = $caravanMap
        Input = '3:key:Enter;12:key:T;20:key:G;30:key:V;40:key:M;50:press:Trade;58:key:S;68:key:F;78:key:C;88:key:Escape;94:key:Escape' },
     # The hero screen (ADR-407) on Elodie Marsh: pick the Cape of Conjuring (the cloak slot is ringed) and click the slot,
@@ -522,7 +534,7 @@ $scenarios = @(
     # saved-game screen, Start; Main menu again, Load opens the save list over the main menu (no message left from the game), "smoke" picked and
     # loaded: the saved-game screen with both colours played here, Start: Blue's day 1 with the hero before the dwelling.
     @{ Name = 'game-save-load'; App = 'EternalWars.Game'; Frames = 170; Map = $caravanMap
-       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:667,338;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,154;140:expect:smoke;142:click:@Load#1;154:press:Start' },
+       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:600,540;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,296;140:expect:smoke;142:click:@Load#1;154:press:Start' },
     # Ember March (ADR-114): start, end the turn (the computer plays Red; its battle with the cavern guard shows, Enter on its result), open
     # the town screen with its building tree, close it.
     @{ Name = 'game-ember-march'; App = 'EternalWars.Game'; Frames = 90; Map = $emberMap
@@ -593,7 +605,7 @@ $scenarios = @(
     # Bans and placeholders (ADR-126) on the placeholders map: the map settings window's Bans tab, ban the first hero, undo it, close; Select,
     # the Inspector, the random town.
     @{ Name = 'editor-bans'; App = 'EternalWars.MapEditor'; Frames = 36; Map = $placeholdersMap
-       Input = '3:key:F7;6:click:@Bans;10:click:@Agathe Sorrel (haven, Mage);14:click:@Undo;17:key:Escape;21:click:@Select;27:click:420,300' },
+       Input = '3:key:F7;6:click:@Bans;10:click:@Agathe Sorrel (haven, Magic);14:click:@Undo;17:key:Escape;21:click:@Select;27:click:420,300' },
     # The arena switch (ARN-2) on the arena map: the map settings window's Victory and loss tab (the arena note, the victory rows off), the
     # General tab, untick the switch, close: Problems, in the bottom region, says the combat place now does nothing.
     @{ Name = 'editor-arena'; App = 'EternalWars.MapEditor'; Frames = 26; Map = $arenaMap
@@ -603,7 +615,7 @@ $scenarios = @(
     # transforms them; Ilya enters the Sylvan town (Elder Grove: a notice and a level-up). Stables and the Marketplace screen (ADR-067):
     # Gareth enters the Haven town (Stables: a notice), then the HUD's Marketplace button.
     @{ Name = 'game-unique-buildings'; App = 'EternalWars.Game'; Frames = 100; Map = $uniqueMap
-       Input = '3:key:Enter;10:key:Up;17:press:Undead Transformer;20:press:Garrison: 12 Pikeman;24:press:Hero: 20 Footman;30:press:Transform;34:key:Escape;37:key:Escape;40:press:Ilya;44:key:Up;56:press:→ Basic;60:key:Escape;64:press:Continue;68:key:Escape;74:press:Gareth;78:key:Up;90:key:Escape;92:key:Escape;94:press:Marketplace' },
+       Input = '3:key:Enter;10:key:Up;17:press:Undead Transformer;20:press:Garrison: 12 Pikeman;24:press:Hero: 20 Footman;30:press:Transform;32:key:Right;33:key:Enter;35:key:Escape;37:key:Escape;40:press:Ilya;44:key:Up;56:press:→ Basic;60:key:Escape;64:press:Continue;68:key:Escape;74:press:Gareth;78:key:Up;90:key:Escape;92:key:Escape;94:press:Marketplace' },
     # Map sites (ADR-079, ADR-080, ADR-082, ADR-105, ADR-139): each hero steps north onto its site: the University's lessons, the War
     # Academy's, the Arena's choice, Pandora's Box, the Witch Hut, the Sphinx (the map's riddle, answered wrong: a right answer's 5000 experience would bring level-ups), the Sacrificial Altar, the Artifact Merchant.
     # At the Witch Hut, information windows on a decision prompt (ADR-178), in the middle of the screen (ADR-186): right-click the prompt

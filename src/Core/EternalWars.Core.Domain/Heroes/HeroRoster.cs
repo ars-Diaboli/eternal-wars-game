@@ -5,11 +5,18 @@ using EternalWars.Core.Domain.Economy;
 
 namespace EternalWars.Core.Domain.Heroes;
 
-/// <summary>Every town has mages and warriors (ADR-048).</summary>
+/// <summary>Stable roster and event identifiers for the Might and Magic hero types (ADR-048).</summary>
 public enum HeroClass
 {
     Warrior,
     Mage,
+}
+
+public static class HeroClassNames
+{
+    /// <summary>Keep the original file identifiers independent of the hero type shown to players.</summary>
+    public static string DisplayName(this HeroClass type) =>
+        Localisation.Texts.Line(type == HeroClass.Warrior ? "hero.type.might" : "hero.type.magic");
 }
 
 public enum SpecialtyKind

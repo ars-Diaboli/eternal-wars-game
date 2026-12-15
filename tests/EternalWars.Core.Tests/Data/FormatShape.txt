@@ -1,4 +1,4 @@
-# Map files (*.ewmap.json), format v50
+# Map files (*.ewmap.json), format v51
 object AllCondition
   conditions: IReadOnlyList<EventCondition>
 object AllyCondition
@@ -39,6 +39,13 @@ object AstrologersTowerDocument
   name: String
   x: Int32 (required)
   y: Int32 (required)
+enum AtmospherePreset: Automatic, Weekly, Dawn, Morning, Midday, Overcast, GoldenHour, Dusk, ApproachingStorm, GothicGloom, VolcanicTwilight, Ashfall, Eruption, CrystalDaylight, SilentSnowfall, PolarTwilight, SpectralMist, BloodTwilight, EternalEclipse, ColdCavern, Bioluminescence, DeepDarkness, IndustrialHaze, BlackDust, SmolderingDepths, PoisonousHaze, MistyMarsh, WillOWisps, ScorchingSun, Sandstorm, CopperSunset, AutumnChill, FrozenWinds, NorthernLights, SunlitCanopy, AncientWoodland, EnchantedTwilight, ClearCoast, SeaMist, StormySea
+object AtmosphereRun
+  length: Int32
+  level: Int32
+  settings: ZoneAtmosphere
+  x: Int32
+  y: Int32
 object AvailableCreaturesAction
   count: EventExpr
   line: String
@@ -332,6 +339,7 @@ object MagiWindowDocument
 object ManaAction
   amount: EventExpr
 object MapDocument
+  atmospheres: IReadOnlyList<AtmosphereRun>
   description: String
   events: MapEventSet
   formatVersion: Int32
@@ -754,6 +762,15 @@ object WitchHutDocument
   skills: IReadOnlyList<String>
   x: Int32 (required)
   y: Int32 (required)
+object ZoneAtmosphere
+  blend: Int32
+  followWeek: Boolean
+  intensity: Int32
+  particles: Boolean
+  preset: AtmospherePreset
+  sound: Boolean
+  variation: Int32
+  wind: Int32
 
 # Saves and replays (*.ewsave.json, *.ewreplay.json), format v8
 object AllCondition
@@ -833,6 +850,13 @@ object AstrologersTowerDocument
   name: String
   x: Int32 (required)
   y: Int32 (required)
+enum AtmospherePreset: Automatic, Weekly, Dawn, Morning, Midday, Overcast, GoldenHour, Dusk, ApproachingStorm, GothicGloom, VolcanicTwilight, Ashfall, Eruption, CrystalDaylight, SilentSnowfall, PolarTwilight, SpectralMist, BloodTwilight, EternalEclipse, ColdCavern, Bioluminescence, DeepDarkness, IndustrialHaze, BlackDust, SmolderingDepths, PoisonousHaze, MistyMarsh, WillOWisps, ScorchingSun, Sandstorm, CopperSunset, AutumnChill, FrozenWinds, NorthernLights, SunlitCanopy, AncientWoodland, EnchantedTwilight, ClearCoast, SeaMist, StormySea
+object AtmosphereRun
+  length: Int32
+  level: Int32
+  settings: ZoneAtmosphere
+  x: Int32
+  y: Int32
 enum AutoCombatMode: Off, Ask, Always
 object AutoResolveBattleCommand
   player: PlayerId
@@ -1458,6 +1482,7 @@ object MagiWindowDocument
 object ManaAction
   amount: EventExpr
 object MapDocument
+  atmospheres: IReadOnlyList<AtmosphereRun>
   description: String
   events: MapEventSet
   formatVersion: Int32
@@ -2057,3 +2082,12 @@ object WitchHutDocument
   skills: IReadOnlyList<String>
   x: Int32 (required)
   y: Int32 (required)
+object ZoneAtmosphere
+  blend: Int32
+  followWeek: Boolean
+  intensity: Int32
+  particles: Boolean
+  preset: AtmospherePreset
+  sound: Boolean
+  variation: Int32
+  wind: Int32

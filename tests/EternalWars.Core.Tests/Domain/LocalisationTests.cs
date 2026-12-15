@@ -4,6 +4,8 @@ using EternalWars.Core.Data.Settings;
 using EternalWars.Core.Domain.Achievements;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 
 namespace EternalWars.Core.Tests.Domain;
@@ -47,6 +49,7 @@ public sealed partial class LocalisationTests
             Assert.True(English.Has(a.NameKey), a.NameKey);
             Assert.True(English.Has(a.DescriptionKey), a.DescriptionKey);
         });
+        Assert.All(Enum.GetValues<AtmospherePreset>(), a => Assert.True(English.Has(Atmospheres.CaptionKey(a)), a.ToString()));
         Assert.All(Enum.GetValues<ChronicleMetric>(), m => Assert.True(English.Has(ChronicleSeries.TitleKey(m)), m.ToString()));
         Assert.Equal("Victor", AchievementCatalog.Find("victor")!.Name);
         Assert.Equal("Army strength", ChronicleSeries.Title(ChronicleMetric.Army));

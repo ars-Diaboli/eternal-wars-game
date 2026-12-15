@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Info;
@@ -43,7 +44,7 @@ internal sealed class TavernSection(ITownSectionHost panel) : TownSection(panel)
             var refusal = TavernRules.CheckHire(state, town, offer.Id);
             var returning = TavernRules.Returning(state, state.CurrentPlayer.Id, offer.Id);
             var details = returning is null
-                ? $"{offer.Class}, {BuiltInMapObjects.TownName(offer.Town)}"
+                ? $"{offer.Class.DisplayName()}, {BuiltInMapObjects.TownName(offer.Town)}"
                 : $"returns: level {returning.Level}{(returning.Army.IsEmpty ? "" : ", with its army")}"; // ADR-081
             var hire = new Button
             {

@@ -4,7 +4,7 @@ using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Domain.Editing;
 
-/// <summary>Paints the map's tile layers (terrain, roads, rivers, start zones) on sets of tiles: under a brush (<see cref="Brush"/>), along a line, or as a flood fill.</summary>
+/// <summary>Paints the map's tile layers (terrain, roads, rivers, start zones, atmospheres) on sets of tiles: under a brush (<see cref="Brush"/>), along a line, or as a flood fill.</summary>
 public sealed class TerrainEditor
 {
     private readonly PaintLayer<TerrainType, TerrainPainted> _terrain;
@@ -13,6 +13,10 @@ public sealed class TerrainEditor
     private readonly PaintLayer<PlayerId?, StartZonesPainted> _startZones;
 
     private readonly AdventureMap _map;
+    private readonly PaintLayer<ZoneAtmosphere?, AtmospherePainted> _atmospheres;
+
+    public int PaintAtmosphere(IEnumerable<MapPosition> tiles, ZoneAtmosphere? settings) =>
+        _atmospheres.Paint(tiles, settings, settings is null ? "Erase atmosphere" : $"Paint {settings.Preset}");
 
     internal TerrainEditor(EditorContext context, HeightEditor heights)
     {
@@ -20,6 +24,7 @@ public sealed class TerrainEditor
         _terrain = new(context, map.GetTerrain, map.SetTerrain, (positions, terrain) => new TerrainPainted(positions, terrain), heights.AfterPaint);
         _roads = new(context, map.GetRoad, map.SetRoad, (positions, road) => new RoadsPainted(positions, road));
         _rivers = new(context, map.GetRiver, map.SetRiver, (positions, river) => new RiversPainted(positions, river));
+        _atmospheres = new(context, map.GetAtmosphere, map.SetAtmosphere, (tiles, settings) => new AtmospherePainted(tiles, settings));
         _startZones = new(context, map.GetStartZone, map.SetStartZone, (positions, owner) => new StartZonesPainted(positions, owner));
     }
 
@@ -48,6 +53,14 @@ public sealed class TerrainEditor
             return 0;
         }
 
+        return _terrain.Paint(Connected(start), terrain, $"Fill {terrain}");
+    }
+
+    public int FillAtmosphere(MapPosition start, ZoneAtmosphere? settings) =>
+        _map.Contains(start) ? PaintAtmosphere(Connected(start), settings) : 0;
+
+    private MapFlood Connected(MapPosition start)
+    {
         var old = _map.GetTerrain(start);
         var area = new MapFlood(_map);
         area.Add(start);
@@ -62,7 +75,7 @@ public sealed class TerrainEditor
             }
         }
 
-        return _terrain.Paint(area, terrain, $"Fill {terrain}");
+        return area;
     }
 
     /// <summary>Paints (or, with <see cref="RoadType.None"/>, erases) roads under a square brush. Returns tiles changed.</summary>

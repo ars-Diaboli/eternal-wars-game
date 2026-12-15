@@ -1,0 +1,174 @@
+creature,decision,feedback,reviewed_height_percent,reviewed_art,source_width,left_edge,right_edge,center_x,baseline_y,body_height,applied_sha256
+haven.footman,Accept,"",84,icon_creature_haven.footman.png,512,0,512,286,470,424,958206d452193f704d57c4bf46de66c8adea345d58bec957af24cb86f0df19cc
+haven.crusader,Accept,"",84,icon_creature_haven.crusader.png,512,0,512,277,460,397,245ef3d73a429ff6f272809e8fc5eb65eec4ee0f4acba6ff75796520ede6c4dc
+haven.pikeman,Accept,"",85,pike.png,1774,0,887,461,855,790,c4ed3720c175405593981bd7675e2624595a54a9d235e434ec0955c477db7b58
+haven.guardian,Accept,"",85,pike.png,1774,887,1774,1292,855,790,b7aac0a1a68cc7d94865ece11ab652e9374e10afa36d574e147a0a4615066168
+haven.zealot,Accept,"",84,icon_creature_haven.zealot.png,512,0,512,305,468,422,3122dc34447fd88af4e77189c5b22902f378a75eb194b7c6759c0192791153d6
+haven.inquisitor,Accept,"",84,icon_creature_haven.inquisitor.png,512,0,512,276,440,367,bbff15308e1ada6752788f0e02deabee16e61b57759c027c2c6d1dbcfe2b62b9
+haven.archer,Accept,"",84,archerC.png,1024,0,1024,507,1504,1157,048819b947cc2a11749c2a2ba01f0bb4ca575c8768298ff1fb9a6a932dbbb167
+haven.marksman,Accept,"",84,haven2.png,1254,628,1254,940,1193,778,5d0478d5b4a53f78c89a5ff4c920ae41d674ef9d5440496c223e70c7d07358c3
+haven.monk,Accept,"",84,icon_creature_haven.monk.png,512,0,512,256,497,339,4e19b11643b6a603dcc1ef7515d8aea9f03d7805653a419e7347542830e63b15
+haven.priest,Accept,"",84,icon_creature_haven.priest.png,512,0,512,255,497,341,965de8b7e33f48c7742ef1d11a6eff7fa449ecf0444d7290e217a2eac2a50884
+haven.griffin,Accept,"",78,icon_creature_haven.griffin.png,512,0,512,249,498,403,32ac91e079278cf4c40d95e6104d201e188d3f73c538b46a7b43b34feef1da9b
+haven.royal-griffin,Accept,"",78,icon_creature_haven.royal-griffin.png,512,0,512,238,507,452,f21a5b8acc50e3eddd0b9d340a8110869e373625a60c0b1294af124d31205c4b
+haven.lancer,Accept,"",81,icon_creature_haven.lancer.png,512,0,512,256,496,454,d1671c173e52aef8b073af205aa4fa76ee826dcbd87b0f8f2056884c45e6cdd6
+haven.champion,Accept,"",81,icon_creature_haven.champion.png,512,0,512,242,497,455,65519271b15bdb2593a7277b139e9974effd6179dbf2184c0e7ce9c20e95ff77
+haven.paladin,Accept,"",88.2,knightsA.png,1254,0,580,314,1192,873,34c97add56a0568d1af74458e5509f2beccaa9cbca76c1ec489db1645c697601
+haven.sacred-warrior,Accept,"",88.2,knightsA.png,1254,580,1254,909,1192,873,214f37504b79ea08b2a2df34a9d5cb3cbaa4be3589f82874e1135663a66727df
+haven.radiant-spirit,Accept,"",68,icon_creature_haven.radiant-spirit.png,512,0,512,275,434,291,51646b9fd355eda7c8faa312d6695f503fe0ea70b119a9bfda1fe4948db16ca9
+haven.seraph,Accept,"",68,icon_creature_haven.seraph.png,512,0,512,269,410,241,7cfc1b275f97bf6369330fb68c9bf6a2637865e0f7405ff19b46421745a1da63
+sylvan.pixie,Accept,"",55,icon_creature_sylvan.pixie.png,512,0,512,301,453,269,57f472bd62efeca18d91d526a6a9aa286e4b9e93ac5633c7f8f375e44a643d5f
+sylvan.sprite,Accept,"",55,icon_creature_sylvan.sprite.png,512,0,512,277,426,245,7650f16cd4aa07e7c529e6f54ba820a93e893e5b4527bde56fee112062d82e68
+sylvan.satyr,Accept,"",77,icon_creature_sylvan.satyr.png,512,0,512,290,475,393,4ac468e168332f59396077498b5cc0d782f116f4a304dd060445a5c1622e7cd2
+sylvan.satyr-warrior,Accept,"",77,icon_creature_sylvan.satyr-warrior.png,512,0,512,290,426,340,e53024b1c292961220c3633880f3ddb7465c11634a4adb872e093a79b99842f3
+sylvan.blade-dancer,Accept,"",84,icon_creature_sylvan.blade-dancer.png,512,0,512,286,447,384,b93f21fe0f115e0c4c05414dfb9909b1cce8e7acb4c34fb8d59114442ed1ab5a
+sylvan.war-dancer,Accept,"",84,icon_creature_sylvan.war-dancer.png,512,0,512,297,415,316,618bddce25e468ac69c756e0b85a404f2ec7c201fa9fea80b2d35d4917627acf
+sylvan.hunter,Accept,"",84,sylvanF.png,1254,0,1254,305,1201,863,6aed9daf99b3b1141f4dcd3bd0bcc7bc12ca80e7584ff5342cf79fe345fc6b4a
+sylvan.arcane-archer,Accept,"",84,sylvanF.png,1254,0,1254,897,1201,884,adcaf07a87b5b8e38648e105db188d4dd601f8f7806a516e284d5ede6c8dafcd
+sylvan.druid,Accept,"",79,icon_creature_sylvan.druid.png,512,0,512,287,470,387,8d145ce6897467f57fdd6abd70505b5b4866e565018f778fcd452a965a5117a4
+sylvan.druid-elder,Accept,"",79,icon_creature_sylvan.druid-elder.png,512,0,512,285,435,324,a4e88a546fa03b27c693df940f43821d625c4ef2179a6cb6af7ebf29c9a36ffe
+sylvan.pegasus,Accept,"",74,icon_creature_sylvan.pegasus.png,512,0,512,248,495,415,54a8ccd58f025565db406a4de5e2f0f54818e4733d0d5655013e3199f20b1720
+sylvan.silver-pegasus,Accept,"",74,icon_creature_sylvan.silver-pegasus.png,512,0,512,254,496,412,908f59bda4a3f6452388f42000bf5878c37b9d9957fa9c5bef85d4bdf383b288
+sylvan.moon-doe,Accept,"",75,icon_creature_sylvan.moon-doe.png,512,0,512,260,494,404,3b2a8b63dc7f7f697daa5adb0778a6177cacfa01ec5b518369ddc846438c4b05
+sylvan.unicorn,Accept,"",75,icon_creature_sylvan.unicorn.png,512,0,512,269,497,421,48cf8c2c5a71b5b677cc2eed864ac4e42d6d657c3e4869dfaab4c69c96e7c8a9
+sylvan.treant,Accept,"",88,icon_creature_sylvan.treant.png,512,0,512,256,495,393,638603fc654e056c4b85a8b43e64c653820790c245d78cc47aace44f11ea3fa6
+sylvan.ancient-treant,Accept,"",88,icon_creature_sylvan.ancient-treant.png,512,0,512,229,495,465,dc778b08846efbe9129804c5de9c951139b32b2c22150def22dbf09f81c037b7
+sylvan.fire-bird,Accept,"",89,icon_creature_sylvan.fire-bird.png,512,0,512,256,511,442,89db102b44da0ed5030f58b6ea1e3058f53c5f6eb31b1cf7037889842561102d
+sylvan.phoenix,Accept,"",89,icon_creature_sylvan.phoenix.png,512,0,512,246,511,511,bb1f8cce83efd98cd02df9e4bf8d2503f0f753ece960fc0e2ef7348e0a69a76f
+academy.gremlin,Accept,"",54,icon_creature_academy.gremlin.png,512,0,512,256,390,270,f684517162cd477d8bf630aa2f81aaa30e5a8544a2e03a644b024a1e4ab2b841
+academy.gremlin-master,Accept,"",54,icon_creature_academy.gremlin-master.png,512,0,512,256,414,283,ecd5aab8972769d489fb71bf59084fe47ef01ac9e77048ed7ceeb526d7c6d3c2
+academy.dwarf,Accept,"",65,dwarfA.png,1254,0,1254,626,1120,988,6985108059766a8541b5d228d72024f01292700702cc7ebadacfbb63b8717861
+academy.dwarf-defender,Accept,"",65,defenderC.png,1254,0,1254,627,1133,1024,43bd192ef0cff3b8d14b5244cc2411dc3a27bd65d18642c603743df02901ca07
+academy.gargoyle,Accept,"",77,icon_creature_academy.gargoyle.png,512,0,512,256,456,380,13966064b25d2aa5dcdf19be356d22c502defdcd2a0f5d41739e76d6b9e0c1d1
+academy.obsidian-gargoyle,Accept,"",77,icon_creature_academy.obsidian-gargoyle.png,512,0,512,256,413,300,6e36ff92fdad57c9b4d706e0a9834bfdf2b6c1e34cd80f644ac9e0390b1826e9
+academy.iron-golem,Accept,"",84,icon_creature_academy.iron-golem.png,512,0,512,256,438,365,9bdaed66aa5fa24cbde57985f0433022ce2bd1365ef1502ebaa0e5b1fef1cce5
+academy.animated-armor,Accept,"",84,icon_creature_academy.animated-armor.png,512,0,512,255,448,385,c7686c9dbc6bee93bd11e20c1624eb9383542c26aa0d7756b42936dd21133cc0
+academy.snow-maiden,Accept,"",80,icon_creature_academy.snow-maiden.png,512,0,512,256,459,397,b692945361bab5c7daf74f41cd34b446f606b61556a9b8cec01220a7319ff803
+academy.enchantress,Accept,"",80,icon_creature_academy.enchantress.png,512,0,512,295,464,380,9fccee575656d52095db8befe86cb9b056b2169670288fe53b40a6d6ecc9d83b
+academy.sorcerer,Accept,"",84,icon_creature_academy.sorcerer.png,512,0,512,256,451,390,f573d58048d9a725e1eb6ccfb9204ae189998da79ee95967ddc0824afff3e35c
+academy.mage,Accept,"",84,icon_creature_academy.mage.png,512,0,512,255,462,399,70d00c21854d9aece30cf53a7434298e63e192c4d80dec70f524cf0dc0c50056
+academy.djinn,Accept,"",82,icon_creature_academy.djinn.png,512,0,512,255,455,401,4281c7aeed575200e5044ff395429c3c588cea67bef3efb2f461426caecf4e8f
+academy.djinn-sultan,Accept,"",82,icon_creature_academy.djinn-sultan.png,512,0,512,256,477,412,5e579f09134a7e0900a8a3275fa7f7dab782e4f7717a039c17c586ea20d94564
+academy.naga,Pending,"",79,nagasB.png,1774,0,887,471,881,715,
+academy.naga-queen,Pending,"",79,nagasB.png,1774,887,1774,1285,881,715,
+academy.colossus,Accept,"",77,icon_creature_academy.colossus.png,512,0,512,256,444,377,32a476ab0f1cc59d806b7842429dc267ba1b7236087c7f58cb1f211b90b1c968
+academy.titan,Accept,"",77,icon_creature_academy.titan.png,512,0,512,250,479,382,06981f97331c10f20e995bb2cd6bb854f4ddd4309f1359e9dd91d082fe8caf0d
+necropolis.skeleton,Accept,"",84,icon_creature_necropolis.skeleton.png,512,0,512,255,495,323,b913fd349d6efea0afa70ecb2061a0f47bbacb6e7c84457aae92f6c547431d9a
+necropolis.skeleton-warrior,Accept,"",84,icon_creature_necropolis.skeleton-warrior.png,512,0,512,256,493,350,172e0d70b43b841ed6f68888d8c6b7c22bbaa524d8d846716912ae16543bd465
+necropolis.zombie,Accept,"",83,icon_creature_necropolis.zombie.png,512,0,512,256,494,317,d090f6cf8f6728f7d83c88de844b9ff397dac9a1faef00127d7137c91eb7a8ef
+necropolis.flesh-golem,Accept,"",83,icon_creature_necropolis.flesh-golem.png,512,0,512,258,494,350,0b44ac065037a8ac984fac70c2b6ccfcbc7e19d79ca4a05a38bfa4354ef0e9e4
+necropolis.ghoul,Accept,"",73,icon_creature_necropolis.ghoul.png,512,0,512,256,502,296,3b7c79b6c7ebc2100d78eef410e3268cfdf05ce2355c61758ae566d188cc6841
+necropolis.alghoul,Accept,"",73,icon_creature_necropolis.alghoul.png,512,0,512,252,496,380,e73b87e4f1ac3af8ffe5cab78a390c163089d70872feb75bf13f497fd1a5cc87
+necropolis.death-weaver,Accept,"",81,icon_creature_necropolis.death-weaver.png,512,0,512,255,496,370,bc365a2dd7d0f9eb3e9d87721ec34ab3b190c6293d2dc15698a9ead8c0bc929a
+necropolis.fate-weaver,Accept,"",81,icon_creature_necropolis.fate-weaver.png,512,0,512,250,498,482,2677f93d214f9c29906406ba77d3f64d4169ad3bb10f6367f1ad3d86cdff8893
+necropolis.vampire,Accept,"",84,icon_creature_necropolis.vampire.png,512,0,512,255,497,342,1654122dd4d544a3e4fe1142de3ffb5d1e7e53bcb1f82195bbaa797a0ed6d00e
+necropolis.vampire-lord,Accept,"",84,icon_creature_necropolis.vampire-lord.png,512,0,512,256,496,345,cfb7843d11e95a31f79486e8945c7d690df91ec62b9998bceccab595481e908c
+necropolis.wight,Accept,"",80,icon_creature_necropolis.wight.png,512,0,512,255,511,325,964ff1633a0889b299f15bea851a348386a6738b98835bd187ce071eaf8d89f0
+necropolis.wraith,Accept,"",80,icon_creature_necropolis.wraith.png,512,0,512,256,497,371,9675dc08978416aacc1fcab9ade4300d66514c064c0e2b495e745a65c1d89067
+necropolis.dark-knight,Accept,"",79,icon_creature_necropolis.dark-knight.png,512,0,512,256,497,416,dc337698bcaf44192fb7388da4ddf44593be23a6c4fc58c5aa3c04af7eda7024
+necropolis.death-knight,Accept,"",79,icon_creature_necropolis.death-knight.png,512,0,512,251,497,411,42f6b170faff1ed2895e469fe34cc745841d1b330320f2403e099362d085fc06
+necropolis.lich,Accept,"",83,icon_creature_necropolis.lich.png,512,0,512,256,498,359,8d4c22b83fe9c15dc68d9e10785e94db3cebaab70f32141ffb73acaf75082b25
+necropolis.arch-lich,Accept,"",83,icon_creature_necropolis.arch-lich.png,512,0,512,260,497,351,8a56417be713298326de10f73a3109c7fbaa79b9a737f71b61e97928a4214668
+necropolis.bone-dragon,Accept,"",89,icon_creature_necropolis.bone-dragon.png,512,0,512,247,509,509,d8dfb9a5cc1d5c28ce5dcabaffeec79b02dbb7d7084aca311fd860048cebb69e
+necropolis.ghost-dragon,Accept,"",89,icon_creature_necropolis.ghost-dragon.png,512,0,512,222,511,511,9363f68d4ec985127a734cc4d642235e73c82194814acf656a124914ee9abef3
+inferno.imp,Accept,"",60,icon_creature_inferno.imp.png,512,0,512,255,466,285,9c12fbdcbd6b91120112155e7a02e0acd8cbd0cf2e7eba47896d6514231cfde3
+inferno.familiar,Accept,"",60,icon_creature_inferno.familiar.png,512,0,512,256,466,284,e8d729b1f9df14030f156371cdf79146f0b2de51bdfbd8193d3dcf0de2d7006d
+inferno.horned-demon,Accept,"",81,icon_creature_inferno.horned-demon.png,512,0,512,256,402,292,334233e79e82d15ca2854a380ce51b15280e040f2f6b88f7364ae79d6d82cd2b
+inferno.horned-overseer,Accept,"",81,icon_creature_inferno.horned-overseer.png,512,0,512,257,415,320,344226efb1c73615df48d1dfd81a24c29c15685f161e60f3e6afa9d7da835bb7
+inferno.hell-hound,Accept,"",72,icon_creature_inferno.hell-hound.png,512,0,512,242,497,334,fd14559c9f475401a992f898c2244e287f9e8ac986d6b348edbe1e6a9e92c3bf
+inferno.cerberus,Accept,"",72,icon_creature_inferno.cerberus.png,512,0,512,228,502,502,4d02788d02b1f8b02059ea60656bb29d4c9044aebcb5527e79fc8948f3b235cc
+inferno.tormentor,Accept,"",77,icon_creature_inferno.tormentor.png,512,0,512,255,421,332,64a3ddc6b2218f31082bba4c0d8b7fc6c67621cacbb0748a28b65791ab9f2a2c
+inferno.lacerator,Accept,"",77,icon_creature_inferno.lacerator.png,512,0,512,256,444,378,82b1864f905fd519256745a0dc9aba61c3e0945c58cd1d4d17ae2ad75260a16e
+inferno.succubus,Accept,"",83,icon_creature_inferno.succubus.png,512,0,512,256,499,355,9c67c208055006d4c21c1f5acd0d6fa220430d246fbe06fab35ea2a6065d585c
+inferno.succubus-mistress,Accept,"",83,icon_creature_inferno.succubus-mistress.png,512,0,512,256,499,355,ddf50a5c778f05264cfc94bf88e7ebd52764f13486f518a83d22079b7f9b753b
+inferno.hell-charger,Accept,"",89,icon_creature_inferno.hell-charger.png,512,0,512,256,398,285,4f170cf0d7fc5f928be56012c72a866221706c7604d1dd254f5757de614a5797
+inferno.nightmare,Accept,"",89,icon_creature_inferno.nightmare.png,512,0,512,245,411,311,c35a634e5b6d086648a7751f1c3153a508df7af0bf29cb341848e164f5861e83
+inferno.pit-fiend,Accept,"",83,icon_creature_inferno.pit-fiend.png,512,0,512,256,450,389,99ace9548b3520af2426a0fb2461a6408e6f8c374fa573dd4ffe3106e74446aa
+inferno.pit-lord,Accept,"",83,icon_creature_inferno.pit-lord.png,512,0,512,256,465,420,63644683c2185859681b32c1fd7dad5cb7c52bfeb5443505f5d49c163d400e40
+inferno.juggernaut,Accept,"",86,icon_creature_inferno.juggernaut.png,512,0,512,256,495,422,6d7e4b38bdccea0cc05200474eb9b12fe6e6ebd0452ea2e5c5a67d2795b2043e
+inferno.ravager,Accept,"",86,icon_creature_inferno.ravager.png,512,0,512,246,498,483,499ce9f82827c47d54b9c1419a164c0d3f9bcbdf3399e2a4d5bcf30b4ef41b08
+inferno.devil,Accept,"",74,icon_creature_inferno.devil.png,512,0,512,256,422,318,cdcf457597fe5bff9ceff5b31eda2189b6b6038356705f334cddd5ab84f6c2bf
+inferno.arch-devil,Accept,"",74,icon_creature_inferno.arch-devil.png,512,0,512,257,454,328,9c5ff961e10042c69ffac5aaac5368f3e392cf126e50b061dc0d8010e6bdf54e
+dungeon.troglodyte,Pending,"",68,trogsA.png,1774,0,887,500,820,716,
+dungeon.deep-troglodyte,Pending,"",68,trogsA.png,1774,887,1774,1305,820,716,
+dungeon.scout,Accept,"",84,icon_creature_dungeon.scout.png,512,0,512,245,496,330,6c8592a06079b4c13e0010ae6a5fef33eb6f1b2dfd02fc5b77b06742a756d98b
+dungeon.stalker,Accept,"",84,icon_creature_dungeon.stalker.png,512,0,512,247,495,345,06e139f0830c4daf065967ee62617d357b8a1bdaabab31caaa7473d7c5e93276
+dungeon.medusa,Accept,"",84,med.png,1536,0,768,397,972,852,776da69abecca7c175d80f1d680c7d61d74f424bb5de2dc1ae83c8d10e532fef
+dungeon.putrid-medusa,Accept,"",84,medB.png,1536,768,1536,1121,972,842,df699d129190296a6da410167e5293bc78ba32fc115917ef6fa6f26ebe8d53d6
+dungeon.minotaur,Pending,"",84,icon_creature_dungeon.minotaur.png,512,0,512,286,427,355,
+dungeon.minotaur-guard,Pending,"",84,minotaurB.png,1254,0,1254,674,1170,1117,
+dungeon.dark-raider,Pending,"",81,raidersC.png,1774,0,887,488,874,781,
+dungeon.grim-raider,Pending,"",81,raidersC.png,1774,887,1774,1350,874,781,
+dungeon.shadow-mistress,Accept,"",82,icon_creature_dungeon.shadow-mistress.png,512,0,512,282,467,400,fad05ce2e1d821742bf5a4a507e866701a86d4568d6935fe1dac1cf25b771daa
+dungeon.shadow-matriarch,Accept,"",82,icon_creature_dungeon.shadow-matriarch.png,512,0,512,268,425,326,20a38af56daaf294e766a84ac98029090fb91217dc5a0a192e0f3ea2a064a9e5
+dungeon.manticore,Accept,"",89,icon_creature_dungeon.manticore.png,512,0,512,209,498,495,913c4faf7684e8c191ea96363f72c7b439e3760c9be3c91c0c32ae689d6aaec8
+dungeon.scorpicore,Accept,"",89,icon_creature_dungeon.scorpicore.png,512,0,512,219,497,497,d597cc4c28974d11f449d35a9c4f7b349a4d95d6aba4fbcb7a9d8e74698bb03f
+dungeon.spectator,Accept,"",72,icon_creature_dungeon.spectator.png,512,0,512,279,430,339,e0f9c3403e8bcaf5000c1100e1fcefc709314a0a205b0e51e34484f8f1ce51df
+dungeon.beholder,Accept,"",72,icon_creature_dungeon.beholder.png,512,0,512,291,419,342,ffd6908e1ebf0dcac397f5964fbb850a88cb2df0d5d66c1d425d6448ecd56fed
+dungeon.shadow-horror,Revise,"make them  85% of height",76,icon_creature_dungeon.shadow-horror.png,512,0,512,275,438,362,
+dungeon.shadow-reaper,Revise,"make them  86% of height",76,icon_creature_dungeon.shadow-reaper.png,512,0,512,317,407,299,
+stronghold.goblin,Accept,"",61,icon_creature_stronghold.goblin.png,512,0,512,256,398,249,45e7ec415173f173dd44409e9af2a0bdc54297c7b95f57861c09453bf738b68d
+stronghold.hobgoblin,Accept,"",61,icon_creature_stronghold.hobgoblin.png,512,0,512,256,395,254,3c68637cc8cf602860a298f2e27cad9d8c018609fb363c6e99c484db3efdc37a
+stronghold.harpy,Revise,"74% height",84,icon_creature_stronghold.harpy.png,512,0,512,256,480,449,
+stronghold.fury,Revise,"74% height",84,icon_creature_stronghold.fury.png,512,0,512,255,499,486,
+stronghold.orc,Pending,"",83,icon_creature_stronghold.orc.png,512,0,512,256,421,331,
+stronghold.orc-berserker,Pending,"",83,orcA.png,1254,0,1254,595,1043,833,
+stronghold.wolf-rider,Pending,"",76,wolfE.png,1254,0,1254,640,1217,1133,
+stronghold.wolf-raider,Pending,"",76,wolfRaiderA.png,1254,0,1254,640,1247,1161,
+stronghold.ogre,Accept,"",82,icon_creature_stronghold.ogre.png,512,0,512,255,496,442,20e544719218c8c4593488a288bcaa36d36ddcb671c2643a1d6c82f6e7182a08
+stronghold.ogre-mage,Accept,"",82,icon_creature_stronghold.ogre-mage.png,512,0,512,255,497,457,f03620dab68f2cd18831f9388018130b8af0706ae8065fd411a862de456a18b1
+stronghold.centaur,Accept,"",88,cent.png,1536,0,768,365,990,898,5d3e18a92fea8579d4980d4747a26f5a58dfc78afa0eab5774046ce6af395e6c
+stronghold.centaur-warchief,Accept,"",88,centB.png,1536,752,1536,1140,990,920,41bd2f7b49118693a2655fd4159645fddfa2cde6d71a4126777ef93dcf5d6ae5
+stronghold.roc,Revise,"99% height",83,icon_creature_stronghold.roc.png,512,0,512,256,453,395,
+stronghold.thunderbird,Revise,"99% height",83,icon_creature_stronghold.thunderbird.png,512,0,512,256,485,459,
+stronghold.cyclops,Revise,"85% height",65,icon_creature_stronghold.cyclops.png,512,0,512,256,449,342,
+stronghold.cyclops-king,Revise,"85% height",65,icon_creature_stronghold.cyclops-king.png,512,0,512,255,504,361,
+stronghold.behemoth,Revise,"93% height",87,icon_creature_stronghold.behemoth.png,512,0,512,255,406,300,
+stronghold.ancient-behemoth,Revise,"93% height",87,icon_creature_stronghold.ancient-behemoth.png,512,0,512,256,429,347,
+swamp-bestiary.lizardman,Accept,"",76,icon_creature_swamp-bestiary.lizardman.png,512,0,512,256,495,349,0d3b9f416e1c39e4699de0c55ad7ca4744ffd7b1ccca5875c510b501346ce237
+swamp-bestiary.lizard-warrior,Accept,"",76,icon_creature_swamp-bestiary.lizard-warrior.png,512,0,512,252,494,349,cac7e81260c253de69be4d34154abbdcc5347f52d8115f0d97f6642c94de80e1
+swamp-bestiary.kappa,Accept,"",77,icon_creature_swamp-bestiary.kappa.png,512,0,512,256,502,285,a25973499fd6dea26662661d45459319287fec872b24692bbabff23c8480546d
+swamp-bestiary.kappa-shaman,Accept,"",77,icon_creature_swamp-bestiary.kappa-shaman.png,512,0,512,230,497,396,7bbd2527ed56c2a3bf114e9395475dc2d6bb0ac783c52a1d2215af6c46ac853e
+swamp-bestiary.shaman,Accept,"",75,icon_creature_swamp-bestiary.shaman.png,512,0,512,255,420,281,e43007e1248ccf33fe297bf3c8c68ed1da3795ff774f9fa42dfd7b44ec93b8e4
+swamp-bestiary.witch-doctor,Accept,"",75,icon_creature_swamp-bestiary.witch-doctor.png,512,0,512,255,427,287,529da4d1f7e6f7bf707bbe1a4d72c0bf8fd8cf100e73508b64c83ca39a59bde1
+swamp-bestiary.mantis,Revise,"has 3 legs, should 4",75,icon_creature_swamp-bestiary.mantis.png,512,0,512,256,496,344,
+swamp-bestiary.serpent-fly,Accept,"",75,icon_creature_swamp-bestiary.serpent-fly.png,512,0,512,255,495,347,1491b4d81a949b965778a5a23928c40d86a71a1f99eb111adba2e8a5ac394142
+swamp-bestiary.basilisk,Pending,"",78,icon_creature_swamp-bestiary.basilisk.png,512,0,512,209,494,361,
+swamp-bestiary.greater-basilisk,Revise,"88% height",78,icon_creature_swamp-bestiary.greater-basilisk.png,512,0,512,213,495,495,
+swamp-bestiary.owlbear,Accept,"",86,icon_creature_swamp-bestiary.owlbear.png,512,0,512,256,495,384,9cf83b82ab0690666a797d43b971abcffcf03ef0174ecfdcbc9dda8eaab6de2e
+swamp-bestiary.elder-owlbear,Revise,"90% height",86,icon_creature_swamp-bestiary.elder-owlbear.png,512,0,512,250,494,472,
+swamp-bestiary.gorgon,Accept,"",84,icon_creature_swamp-bestiary.gorgon.png,512,0,512,241,498,399,7389542acf43e86dde55857d9b65fee583a1c742ab918ee7d08f13dd0a5c110e
+swamp-bestiary.mighty-gorgon,Accept,"",84,icon_creature_swamp-bestiary.mighty-gorgon.png,512,0,512,219,500,467,034028956d79448fc544241312a5e04ff4b1ff8822383857b093f5178de3c9c2
+swamp-bestiary.wyvern,Revise,"95% height",84,icon_creature_swamp-bestiary.wyvern.png,512,0,512,255,443,375,
+swamp-bestiary.wyvern-monarch,Revise,"95% height",84,icon_creature_swamp-bestiary.wyvern-monarch.png,512,0,512,256,461,411,
+swamp-bestiary.hydra,Revise,"95% height",85,icon_creature_swamp-bestiary.hydra.png,512,0,512,256,446,381,
+swamp-bestiary.chaos-hydra,Revise,"95% height",85,icon_creature_swamp-bestiary.chaos-hydra.png,512,0,512,256,454,397,
+conflux.wisp,Pending,"",65,icon_creature_conflux.wisp.png,512,0,512,257,495,195,
+conflux.worldwatcher,Revise,"80% height",65,icon_creature_conflux.worldwatcher.png,512,0,512,254,498,496,
+conflux.air-spirit,Pending,"",79,icon_creature_conflux.air-spirit.png,512,0,512,256,419,330,
+conflux.storm-elemental,Revise,"90% height",79,icon_creature_conflux.storm-elemental.png,512,0,512,255,480,452,
+conflux.water-spirit,Accept,"",84,icon_creature_conflux.water-spirit.png,512,0,512,256,495,382,e78548f6a14803312870cb18d842026bd3c40c764f0ab849210b2bd17fc6411e
+conflux.ice-elemental,Revise,"90% height",84,icon_creature_conflux.ice-elemental.png,512,0,512,256,495,495,
+conflux.earth-spirit,Accept,"",84,icon_creature_conflux.earth-spirit.png,512,0,512,256,441,371,1b3d0fee6d8b46491066f38644f301468bd5d09ed6335941b6fe4fe1e9cbe615
+conflux.earth-elemental,Revise,"90% height",84,icon_creature_conflux.earth-elemental.png,512,0,512,256,470,430,
+conflux.fire-spirit,Accept,"",86,icon_creature_conflux.fire-spirit.png,512,0,512,256,470,427,f79a67584b9cd11adda6cdbd0505cf69a6d609a481be469e482d402e4ba83b35
+conflux.fire-elemental,Revise,"90% height",86,icon_creature_conflux.fire-elemental.png,512,0,512,255,496,480,
+conflux.psychic-elemental,Accept,"",86,icon_creature_conflux.psychic-elemental.png,512,0,512,256,492,474,05d5acd1209f50912bf2024cbbc3ad1f574cafa68dfc341c106e60613f7fdc44
+conflux.magic-elemental,Accept,"",86,icon_creature_conflux.magic-elemental.png,512,0,512,256,498,485,ceda128286f8eae9f79a95474efb20651be38d60add0f162c87ae5f71c334834
+conflux.void-elemental,Revise,"90% height",85,icon_creature_conflux.void-elemental.png,512,0,512,256,473,435,
+conflux.energy-elemental,Revise,"90% height",85,icon_creature_conflux.energy-elemental.png,512,0,512,256,502,494,
+dragon-utopia.haspid,Revise,"portrait looks cut",84,icon_creature_dragon-utopia.haspid.png,512,0,512,255,465,419,
+dragon-utopia.royal-haspid,Revise,"portrait looks cut",84,icon_creature_dragon-utopia.royal-haspid.png,512,0,512,255,502,492,
+neutral.wolf,Accept,"",67,icon_creature_neutral.wolf.png,512,0,512,268,394,233,07d6ebceaff87e508fe342863523d3fd13e903b579ff53f052963de2dbc3daeb
+neutral.dire-wolf,Accept,"",67,icon_creature_neutral.dire-wolf.png,512,0,512,283,386,268,e9ae7c7311a474cb12e172ec464bb48b06edac7fa1c09d64f81d28faaeb0b6f4
+neutral.specter,Accept,"",78,icon_creature_neutral.specter.png,512,0,512,257,498,336,1bc7f780d78c3587f399791d4e79788dea162aa343b2086d2ced09e08ee9527b
+neutral.banshee,Accept,"",78,icon_creature_neutral.banshee.png,512,0,512,256,496,371,093e3848a0a1a6e30cda3c8cc76f2fb558bf81c79205ddc9caad97ddba201360
+neutral.thane,Revise,"88% height",81,icon_creature_neutral.thane.png,512,0,512,256,465,419,
+neutral.thunder-thane,Revise,"88% height",81,icon_creature_neutral.thunder-thane.png,512,0,512,255,482,423,
+neutral.gog,Accept,"",84,icon_creature_neutral.gog.png,512,0,512,256,473,434,d3f184660ca3e402794318ccc5f3c8d388b895bfd35172bf1131f31f22336b74
+neutral.magog,Accept,"",84,icon_creature_neutral.magog.png,512,0,512,255,504,497,9828c584356d3876987cb175abd9248ac745416a5c6eab913cc485f26f54acce
+neutral.jungle-horror,Note,"70% height",60,icon_creature_neutral.jungle-horror.png,512,0,512,254,349,187,
+neutral.jungle-terror,Note,"70% height",60,icon_creature_neutral.jungle-terror.png,512,0,512,253,383,255,
+neutral.breeder,Accept,"",78,icon_creature_neutral.breeder.png,512,0,512,256,414,318,2f79baf739dba978676cce46a2636cf7c002c93f9f93140db3a0aeec7e1ca6e6
+neutral.fel-breeder,Accept,"",78,icon_creature_neutral.fel-breeder.png,512,0,512,255,434,358,e53cae29dcc7ed34e150576a71de76ad563cdb486d21469813de25a94b9f5a8c
+neutral.halfling,Accept,"",47,icon_creature_neutral.halfling.png,512,0,512,254,496,252,6afd76a9a5f80a5ff16acb7fba13435cb84333f7b050792b158412dfcba8d5d7

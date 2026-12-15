@@ -9,6 +9,8 @@ using EternalWars.Godot.Shared;
 using EternalWars.Godot.UI;
 using EternalWars.Godot.UI.Hud;
 using EternalWars.Godot.UI.Setup;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.UI.Widgets;
 using Godot;
 
 namespace EternalWars.Game;
@@ -62,7 +64,21 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
             parts.Autosaves.WaitForWrites();
             GameSaves.Delete(path);
         });
-        parts.Menu.SaveRequested += name => Save(name);
+        parts.Menu.SaveRequested += name =>
+        {
+            if (File.Exists(GameSaves.PathFor(parts.SaveFolder, name)))
+            {
+                ConfirmDialog.Open(parts.Menu, Texts.Key("game-menu.save"),
+                    ConfirmDialog.Lines(Texts.Line("save.overwrite", ("name", name))), Texts.Key("save.replace"), () =>
+                    {
+                        Save(name);
+                        parts.Menu.SavesChanged();
+                    }, cancelFirst: true);
+                return;
+            }
+
+            Save(name);
+        };
         parts.Menu.LoadRequested += Load;
         parts.Menu.MainMenuRequested += flow.ShowMainMenu;
         parts.Menu.Opened += () => parts.Menu.ShowAutoCombat(

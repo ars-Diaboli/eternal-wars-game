@@ -43,7 +43,12 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
 - **Deterministic** from (template, size, players, seed, monster strength, generator version), so a seed shares a map; each stage has its own seed stream
   (`SeedStreams`). Output is a scenario `GameState` (ADR-064), saved as an ordinary map by `MapConverter.ToDocument`.
 
-## The template (`MapTemplate`, format v13)
+## The template (`MapTemplate`, format v14)
+
+Each zone offers an optional **Atmosphere** section (ADR-574). Pick a look or enable **Seeded biome choice**.
+The latter selects from the primary terrain's palette on its own stream. The generated map keeps the result
+even after terrain patches and roads have been added. Unset zones follow each tile's biome. See
+[presentation](presentation.md) for the controls.
 - Name, description, supported sizes, player range, max humans, underground or not, **heroes per player 1–8** (default 8; written into the
   scenario's rules; `MapGenerator.Build` / `EditorMapGenerator.Generate`, the editor's Generate panel and the new-game screen may override it;
   one limit for every player).

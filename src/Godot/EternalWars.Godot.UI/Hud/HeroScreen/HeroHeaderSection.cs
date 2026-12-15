@@ -75,7 +75,7 @@ internal sealed class HeroIdentity
     {
         var factionName = faction is { } town ? EternalWars.Core.Domain.Objects.BuiltInMapObjects.TownName(town) : null;
         Title.Text = hero.Name;
-        LevelAndClass.Text = Texts.Line("hero.level-class", ("level", hero.Level), ("class", hero.Class));
+        LevelAndClass.Text = Texts.Line("hero.level-class", ("level", hero.Level), ("class", hero.Class.DisplayName()));
         Crest.Texture = Heraldry.Crest(faction, Heraldry.TitleSize);
         Crest.TooltipText = factionName ?? "";
         Crest.Visible = Crest.Texture is not null;

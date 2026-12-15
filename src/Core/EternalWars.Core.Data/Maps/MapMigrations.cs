@@ -204,7 +204,7 @@ internal static class MapMigrations
             }
 
             ReliefShaper.FromTerrain(ground);
-            map["heights"] = new JsonArray([.. MapConverter.WriteHeights(ground).Select(l => (JsonNode)new JsonArray([.. l.Select(r => (JsonNode)JsonValue.Create(r))]))]);
+            map["heights"] = new JsonArray([.. GroundDocument.WriteHeights(ground).Select(l => (JsonNode)new JsonArray([.. l.Select(r => (JsonNode)JsonValue.Create(r))]))]);
         }
     }
 

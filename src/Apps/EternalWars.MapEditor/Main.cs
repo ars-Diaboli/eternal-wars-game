@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Scenarios;
 using EternalWars.Core.Generation;
 using EternalWars.Godot.Shared;
@@ -33,6 +34,8 @@ namespace EternalWars.MapEditor;
 /// </summary>
 public partial class Main : Node3D
 {
+    private DirectionalLight3D _sun = null!;
+    private AtmosphereView? _preview;
     private readonly EditorParts _parts = new();
     private FileComposer _file = null!;
     private EditComposer _edit = null!;
@@ -80,7 +83,7 @@ public partial class Main : Node3D
         var camera = _parts.Camera = new EditorCamera { Name = "Camera" };
         AddChild(camera);
         camera.Zoomed += () => _parts.StatusBar.ShowZoom(camera.ZoomPercent);
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-55, -35, 0) });
+        AddChild(_sun = new DirectionalLight3D { RotationDegrees = new Vector3(-55, -35, 0) });
         AddChild(_parts.Overlays);
         var settings = _parts.Settings = new EditorSettingsFile(Path.Combine(EditorFolders.Data, EditorSettingsFile.FileName));
         _parts.Preferences = PreferencesStore.Read(settings);
@@ -332,6 +335,20 @@ public partial class Main : Node3D
         _parts.Context.GhostOtherLevelChanged += _view.GhostChanged;
     }
 
+    private void PreviewAtmosphere(bool enabled)
+    {
+        if (_preview is null)
+        {
+            _preview = new AtmosphereView();
+            _parts.World!.AddChild(_preview);
+            _preview.Bind(_parts.Context, _sun, _parts.Camera, () => _parts.Camera.Target, enabled, GraphicsLevel.Medium, editor: true);
+        }
+        else
+        {
+            _preview.Enabled = enabled;
+        }
+    }
+
     /// <summary>The views of the map in the 3D scene, made from the scenario as it is now.</summary>
     private void BuildWorld()
     {
@@ -340,6 +357,16 @@ public partial class Main : Node3D
         _parts.World = world;
         AddChild(world);
         world.Bind(context);
+        _preview = null;
+        _parts.Camera.Environment = null;
+        _sun.LightEnergy = 1f;
+        _sun.LightColor = Colors.White;
+        _sun.RotationDegrees = new Vector3(-55, -35, 0);
+        if (context.State.Map.HasAtmospheres)
+        {
+            PreviewAtmosphere(true);
+        }
+
         _eventCells = new EventCellsView { Name = "EventCells" };
         world.AddChild(_eventCells);
         _eventCells.Bind(context);
@@ -463,6 +490,7 @@ public partial class Main : Node3D
         workspace.AddTab(EditorRegion.Right, inspector, UiIcon.Inspector);
         inspector.Bind(editor, settings);
         var toolContext = _parts.ToolContext = new EditorToolContext(editor, inspector, _parts.Say) {
+            PreviewAtmosphere = PreviewAtmosphere,
             Marks = _parts.SelectionView, Route = _parts.World!.PathPreview, VisibleArea = _view.VisibleTiles, Clipboard = _parts.Clipboard, Choice = _parts.Choice,
         };
         tools.Bind(EditorTools.All(toolContext));

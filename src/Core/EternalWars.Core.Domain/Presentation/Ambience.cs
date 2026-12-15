@@ -36,6 +36,19 @@ public enum AmbienceBed
 /// </summary>
 public static class Ambience
 {
+    public static IReadOnlyDictionary<AmbienceBed, float> Mix(TerrainMix mix, float dusk, AirMix air)
+    {
+        var beds = Mix(mix, dusk).ToDictionary();
+        beds[AmbienceBed.Wind] = Math.Max(beds.GetValueOrDefault(AmbienceBed.Wind), Math.Max(0f, air.Wind - 1f) * 0.42f);
+        beds[AmbienceBed.Embers] = Math.Max(beds.GetValueOrDefault(AmbienceBed.Embers), air.Fire * 0.7f);
+        foreach (var bed in beds.Keys.ToArray())
+        {
+            beds[bed] = Math.Clamp(beds[bed] * air.Sound, 0f, 1f);
+        }
+
+        return beds;
+    }
+
     /// <summary>The loudness of every loop for <paramref name="mix"/> at <paramref name="dusk"/> (0 day … 1 evening).</summary>
     public static IReadOnlyDictionary<AmbienceBed, float> Mix(TerrainMix mix, float dusk)
     {

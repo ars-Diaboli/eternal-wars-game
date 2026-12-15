@@ -25,7 +25,8 @@ public sealed record SpellBookEntry(
     Func<bool, InfoSheet?>? Info,
     Texture2D? Emblem = null,
     Color? Glow = null,
-    int Rank = 0);
+    int Rank = 0,
+    int Tier = 0);
 
 /// <summary>
 /// A chapter of the book, behind its bookmark: a school's spells (in the school's colour, with its emblem), or the warcries. <see cref="Spells"/>:

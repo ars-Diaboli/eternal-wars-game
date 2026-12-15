@@ -4,6 +4,10 @@ using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Events;
 
+/// <summary>Published after painting the atmosphere, once per restored value on undo (ADR-574).</summary>
+[SeenBy(Audience.Nobody)]
+public sealed record AtmospherePainted(IReadOnlyList<MapPosition> Positions, ZoneAtmosphere? Settings) : IEvent;
+
 [SeenBy(Audience.Nobody)]
 public sealed record TerrainPainted(IReadOnlyList<MapPosition> Positions, TerrainType Terrain) : IEvent;
 

@@ -264,8 +264,47 @@ town-list.built-today,Built something today
 town-list.can-build,Can build today
 town-list.governed,{state} · governor {governor}
 
-market.give,You give
-market.get,You get
+replay.previous-event,Previous event
+replay.next-event,Next event
+fort.growth,Weekly growth bonus · {percent} %
+book.all-tiers,All tiers
+book.tier,Tier {tier}
+quests.active,Active
+quests.completed,Completed
+setup.details,Details
+maps.search,Search maps
+maps.no-match,No matching maps. Change the search or size filter.
+route.arrival,Travel days {days} · {points} MP left
+inventory.search,Search items
+transform.title,Undead transformation
+transform.warning,This conversion is permanent. The original stacks will be lost.
+transform.confirm,Convert
+save.delete,Delete “{name}” permanently?
+game-menu.delete-confirm,Delete save
+save.overwrite,Replace “{name}” with the current game?
+save.replace,Overwrite
+turn.jump,{hero} · {points} MP
+turn.end,End turn
+resource.income,{resource} · {amount} · {income} per day
+market.give,Give
+market.get,Receive
+market.half,Half
+market.recipient,Send to an ally
+market.send,Send
+guild.locked,Locked · Requires {building}
+game-menu.video,Graphics
+game-menu.combat,Battle
+game-menu.resume,Resume (Esc)
+game-menu.reset,Reset category
+game-menu.apply,Apply
+exchange.done,Done
+exchange.all,Transfer all
+exchange.army,Army
+exchange.machines,Machines
+exchange.artifacts,Artifacts
+exchange.swap,Swap
+exchange.to,To {hero}
+town.loading-name,Loading {town}…
 market.max,Max
 market.trade,Trade
 market.done,Trade completed.
@@ -287,7 +326,9 @@ document.autosaved,Autosaved {time}
 document.autosave-failed,Autosave failed: {error}
 
 hero.info,The hero's information (or a right click)
-hero.level-class,Level {level} {class}
+hero.type.might,Might
+hero.type.magic,Magic
+hero.level-class,Level {level} · {class}
 
 number.amount,x {value}
 number.day,day {value}
@@ -298,3 +339,58 @@ number.minutes,{value} min
 number.town-grace,{value} days without a town (0 = no countdown)
 number.weeks,{value} week(s) without events at the start
 number.width,width {value}
+air.tool,Atmosphere
+air.paint,Paint atmosphere
+air.hint,Paint the sky and weather. Fill follows connected terrain.
+air.preset,Preset
+air.intensity,Intensity %
+air.blend,Blend tiles
+air.variation,Weather %
+air.wind,Wind %
+air.particles,Particles
+air.sound,Sound
+air.week,Weekly light
+air.erase,Erase
+air.fill,Fill
+air.random,Seeded biome choice
+air.preview,Preview
+air.look.automatic,Automatic
+air.look.weekly,Weekly
+air.look.dawn,Dawn
+air.look.morning,Morning
+air.look.midday,Midday
+air.look.overcast,Overcast
+air.look.goldenhour,Golden hour
+air.look.dusk,Dusk
+air.look.approachingstorm,Approaching storm
+air.look.gothicgloom,Gothic gloom
+air.look.volcanictwilight,Volcanic twilight
+air.look.ashfall,Ashfall
+air.look.eruption,Eruption
+air.look.crystaldaylight,Crystal daylight
+air.look.silentsnowfall,Silent snowfall
+air.look.polartwilight,Polar twilight
+air.look.spectralmist,Spectral mist
+air.look.bloodtwilight,Blood twilight
+air.look.eternaleclipse,Eternal eclipse
+air.look.coldcavern,Cold cavern
+air.look.bioluminescence,Bioluminescence
+air.look.deepdarkness,Deep darkness
+air.look.industrialhaze,Industrial haze
+air.look.blackdust,Black dust
+air.look.smolderingdepths,Smoldering depths
+air.look.poisonoushaze,Poisonous haze
+air.look.mistymarsh,Misty marsh
+air.look.willowisps,Will-o’-wisps
+air.look.scorchingsun,Scorching sun
+air.look.sandstorm,Sandstorm
+air.look.coppersunset,Copper sunset
+air.look.autumnchill,Autumn chill
+air.look.frozenwinds,Frozen winds
+air.look.northernlights,Northern lights
+air.look.sunlitcanopy,Sunlit canopy
+air.look.ancientwoodland,Ancient woodland
+air.look.enchantedtwilight,Enchanted twilight
+air.look.clearcoast,Clear coast
+air.look.seamist,Sea mist
+air.look.stormysea,Stormy sea

@@ -6,6 +6,8 @@ using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.UI.Widgets;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.TownScreen;
@@ -46,6 +48,7 @@ internal sealed class TransformerSection(ITownSectionHost panel) : TownSection(p
             _chosen.Remove(key);
         }
 
+        var preview = new List<string>();
         foreach (var (army, slots) in armies)
         {
             foreach (var (slot, stack) in slots.Stacks)
@@ -66,6 +69,11 @@ internal sealed class TransformerSection(ITownSectionHost panel) : TownSection(p
                         ToggleMode = true,
                         ButtonPressed = _chosen.TryGetValue(key, out var chosen) && chosen == line,
                     };
+                    if (toggle.ButtonPressed)
+                    {
+                        preview.Add(toggle.Text);
+                    }
+
                     toggle.Toggled += on =>
                     {
                         if (on)
@@ -88,8 +96,12 @@ internal sealed class TransformerSection(ITownSectionHost panel) : TownSection(p
         run.Pressed += () =>
         {
             var orders = _chosen.Select(o => new TransformOrder(o.Key.Army, o.Key.Slot, o.Value)).ToList();
-            _chosen.Clear();
-            Run(new TransformCreaturesCommand(state.CurrentPlayer.Id, town.Id, orders));
+            ConfirmDialog.Open(run, Texts.Key("transform.title"),
+                ConfirmDialog.Lines([.. preview, Texts.Line("transform.warning")]), Texts.Key("transform.confirm"), () =>
+                {
+                    _chosen.Clear();
+                    Run(new TransformCreaturesCommand(state.CurrentPlayer.Id, town.Id, orders));
+                }, cancelFirst: true);
         };
         Row.AddChild(run);
     }

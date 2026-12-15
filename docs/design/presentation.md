@@ -75,6 +75,18 @@ creatures and buildings, heraldic player colours, iconic map objects).
   muted underground; each grade small). Bloom lifts only what is brighter than white: the pickups' glow, lava and spells, on the map and
   in battle. A graphics setting on this computer: **"Atmosphere"** in the F10 menu's "Settings" tab, on by default; off drops the
   occlusion, the mist, the cloud shadows, the grade, the wind and the birds (the week's light and the bloom stay).
+- **Zone atmospheres** (ADR-574). Use the map editor's Atmosphere tool to paint a region or Fill a connected
+  patch of the same terrain. Erase restores the automatic biome. Preview shows the result in the editor with
+  medium effects and no sun shadows. Templates offer the same parameters and a seeded choice per zone.
+  Automatic follows the week on ordinary land and picks a characteristic look on special terrain. Weekly
+  uses the normal day light. The 38 named looks include eight general presets and three each for volcanic,
+  frozen, cursed, underground, coal, marsh, desert, tundra, forest and coastal regions.
+  Intensity blends the look with the ordinary week. Blend tiles (1–12, default 6) controls camera adaptation
+  across the border. Weekly light lets the time of week modify the look. The sun's direction is shared.
+  Weather controls gentle variations in light and gusts. Wind sets their base strength. Particles and Sound
+  enable local effects and ambience. Only explored cells contribute. A filtered terrain tint and sheen mark
+  local differences while the camera adapts to a new region in about three seconds. Low graphics omits
+  weather particles. These settings never change movement, encounters or battle rules.
 - **Graphics level** (ADR-530, ADR-552): how much the 3D scenes may cost the graphics card, a setting on this computer beside "Atmosphere":
   **High** (default) draws the whole look; **Medium** leaves out the ambient occlusion (with the depth pass it needs, about a quarter of
   the map's frame), draws the mist as height fog (still thickest in the low ground) and half the fireflies, and draws the scenery and

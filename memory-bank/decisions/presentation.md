@@ -204,6 +204,11 @@
 | [571](#adr-571-landscape-variants-resource-sites-and-grass-2026-12-14) | Landscape variants, resource sites and grass (2026-12-14) | implemented |
 | [572](#adr-572-road-surfaces-and-map-startup-2026-12-14) | Road surfaces and map startup (2026-12-14) | implemented |
 | [573](#adr-573-rolling-ground-and-shorelines-2026-12-14) | Rolling ground and shorelines (2026-12-14) | implemented |
+| [574](#adr-574-zone-atmospheres-2026-12-14) | Zone atmospheres (2026-12-14) | implemented |
+| [575](#adr-575-game-interface-art-direction-2026-12-14) | Game interface art direction (2026-12-14) | accepted |
+| [576](#adr-576-shared-game-interface-rules-2026-12-14) | Shared game interface rules (2026-12-14) | accepted |
+| [577](#adr-577-main-menu-priorities-2026-12-14) | Main menu priorities (2026-12-14) | accepted |
+| [578](#adr-578-adventure-guard-models-2026-12-15) | Adventure guard models (2026-12-15) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3732,3 +3737,54 @@ Vary grass colour using the grass layer's contribution. Soften boundaries betwee
 the narrower blend for shifted copies of one texture. Low banks near water receive granular sand with a
 darker, smoother wet edge. Limit the extra tile reads to low, gently sloping ground. Use the existing
 water surface and atmosphere.
+
+### ADR-574: Zone atmospheres (2026-12-14)
+
+**Status**: implemented
+
+Use an optional, independent map layer so a designer can give two regions of the same terrain different
+looks without repurposing start zones. Template v14 can choose a preset on a separate seeded stream. Map
+v51 stores the resolved cells as horizontal runs. Both fields are optional. Older maps get automatic
+biome selection. Explicit Weekly keeps the traditional light on a region. Gameplay ignores the layer.
+
+Keep one sun direction for consistent shadows. The ground samples a filtered tint and wetness map while
+the camera blends light, mist, wind, particles and ambience over explored tiles. Do not mix the previous
+viewer's environment into a new player's. Use the same presentation code for an editor preview without
+enabling the editor's sun shadows. See [presentation](../../docs/design/presentation.md) for the controls.
+
+### ADR-575: Game interface art direction (2026-12-14)
+
+**Status**: accepted
+
+Use Dark Court for shared game controls, Illuminated Manuscript for narrative and reading surfaces,
+and Compact Command for data-heavy views. The three directions can coexist within a screen. Keep a
+common meaning for selected items, focus and primary actions. The owner accepted the art directions.
+Individual layouts, shared interaction proposals and rollout order remain under review in the
+[game UI review](../../docs/papers/game-ui-review-2026-12-14.md).
+
+### ADR-576: Shared game interface rules (2026-12-14)
+
+**Status**: accepted
+
+Adopt the seven [shared rules](../../docs/papers/game-ui-review-2026-12-14.md#accepted-shared-rules)
+for window sizing, navigation, readability, interaction, economy, information and responsive layout.
+Use the numeric readability targets for design and testing. This resolves the pending shared rules
+in ADR-575. Individual screen layouts and implementation order remain under review.
+
+### ADR-577: Main menu priorities (2026-12-14)
+
+**Status**: accepted
+
+Use the [approved main menu layout](../../docs/papers/game-ui-review-2026-12-14.md#screen-proposals).
+Give a valid save a prominent Continue action, keep primary play options together and retain direct access
+to secondary activities. Keep Quit separate to reduce accidental exits.
+
+### ADR-578: Adventure guard models (2026-12-15)
+
+**Status**: implemented
+
+Use the [guard pipeline](../../tools/guards/README.md) to turn each portrait into a textured relief mesh
+for the adventure camera. Keeping the painted pose and materials preserves the identity of each upgrade.
+The map uses the creature remembered by the viewer (ADR-541), with the old figure as a missing-asset fallback.
+Idle motion runs on batched meshes with a phase per tile. The inferred back shares the front painting,
+so these models are specific to the limited adventure camera and do not replace battle figures.

@@ -25,7 +25,7 @@ public class MapFormatPinTests
 
     /// <summary>The versions with a sample: the first (no version field), the one before each upgrade step, v49 before hero ids were tracked, and the current one.</summary>
     private static IReadOnlyList<int> Versions =>
-        [.. MapMigrations.Steps.Select(s => s.Version - 1).Prepend(MapMigrations.UnversionedFormatVersion).Append(49).Append(MapDocument.CurrentFormatVersion).Distinct().Order()];
+        [.. MapMigrations.Steps.Select(s => s.Version - 1).Prepend(MapMigrations.UnversionedFormatVersion).Append(49).Append(50).Append(MapDocument.CurrentFormatVersion).Distinct().Order()];
 
     public static TheoryData<int> SampleVersions => [.. Versions];
 

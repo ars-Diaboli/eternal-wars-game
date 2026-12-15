@@ -144,6 +144,11 @@ public static class TemplateValidator
         var terrains = content.Terrains;
         var name = $"Zone '{zone.Id}'";
         var isStart = zone.Type is ZoneType.PlayerStart or ZoneType.AiStart;
+        if (zone.Atmosphere is { } air && !air.Valid())
+        {
+            error($"{name} has invalid atmosphere settings.");
+        }
+
         if (zone.Size < 1)
         {
             error($"{name} needs a size of at least 1.");

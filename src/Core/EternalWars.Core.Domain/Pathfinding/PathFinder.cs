@@ -219,7 +219,7 @@ public sealed partial class PathFinder(GameState state)
             steps.Add(new PathStep(position, teleported ? PathStepKind.Teleport : PathStepKind.Walk, stepCost, cost, day));
         }
 
-        return new HeroPath(hero.Id, steps);
+        return new HeroPath(hero.Id, steps) { MovementOnArrival = movementLeft };
     }
 
     private int Node(MapPosition position, bool teleported) =>

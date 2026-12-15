@@ -21,5 +21,6 @@ public static class EditorTools
         new PasteTool(context),
         new GrailTool(context),
         new MeasureTool(context),
+        new AtmosphereTool(context),
     ];
 }

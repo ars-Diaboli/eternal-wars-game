@@ -34,6 +34,11 @@ public partial class ChronicleChart : Control
         QueueRedraw();
     }
 
+    internal static string Marker(int player) => (Math.Abs(player % 8)) switch
+    {
+        0 => "●", 1 => "◆", 2 => "■", 3 => "▲", 4 => "▼", 5 => "✦", 6 => "✚", _ => "○",
+    };
+
     public override void _Draw()
     {
         if (_series is not { } series)
@@ -84,7 +89,9 @@ public partial class ChronicleChart : Control
 
             foreach (var point in points)
             {
-                DrawCircle(point, 3f, colour);
+                var symbol = Marker(line.Player.Value);
+                var offset = new Vector2(-font.GetStringSize(symbol, fontSize: UiFonts.CompactBodySize).X / 2, 5);
+                DrawString(font, point + offset, symbol, fontSize: UiFonts.CompactBodySize, modulate: colour);
             }
         }
     }

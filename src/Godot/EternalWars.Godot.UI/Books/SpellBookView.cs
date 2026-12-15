@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Books;
@@ -45,6 +46,7 @@ public partial class SpellBookView : Control
 
     private readonly ColorRect _backdrop = new() { Color = UiTheme.WindowDim, MouseFilter = MouseFilterEnum.Stop };
     private readonly Control _canvas = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly OptionButton _tier = new();
     private readonly Control _tabs = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly ColorRect _cover = new() { MouseFilter = MouseFilterEnum.Stop };
     private readonly Control _pages = new() { MouseFilter = MouseFilterEnum.Ignore };
@@ -122,6 +124,15 @@ public partial class SpellBookView : Control
         _canvas.AddChild(_bookmarks);
         _canvas.AddChild(_plaque);
         _plaque.Position = BookAt + new Vector2((BookSize.X - ManaPlaque.PlaqueSize.X) / 2, BookSize.Y - 30);
+        _canvas.AddChild(_tier);
+        _tier.Position = BookAt + new Vector2(158, BookSize.Y - 36);
+        _tier.CustomMinimumSize = UiSizes.Size(148, 36);
+        _tier.ItemSelected += _ =>
+        {
+            _spread = 0;
+            BuildBookmarks();
+            BuildPages();
+        };
         _canvas.AddChild(_seal);
         _seal.Position = BookAt + new Vector2(BookSize.X - BookSeal.SealSize.X + 14, -24);
         _seal.Pressed += () => CloseRequested?.Invoke();
@@ -162,11 +173,22 @@ public partial class SpellBookView : Control
         {
             // A new owner's book opens at every spell, or at the first chapter with anything (a hero of Primal Fury's warcries).
             _tab = 0;
+            _tier.Clear();
             _chapter = Math.Max(0, _chapterList.ToList().FindIndex(c => c.Entries.Count > 0));
             _spread = 0;
             _message.Text = "";
         }
 
+        var chosenTier = _tier.GetSelectedId();
+        _tier.Clear();
+        _tier.AddItem(Texts.Key("book.all-tiers"), 0);
+        foreach (var level in _chapterList.SelectMany(c => c.Entries).Select(e => e.Tier).Where(t => t > 0).Distinct().Order())
+        {
+            _tier.AddItem(Texts.Line("book.tier", ("tier", level)), level);
+        }
+
+        _tier.Select(Math.Max(0, _tier.GetItemIndex(chosenTier)));
+        _tier.Visible = _tier.ItemCount > 1;
         _tab = Math.Clamp(_tab, 0, content.Categories.Count);
         _plaque.Show(content.Mana, content.Note);
         Rebuild();
@@ -250,7 +272,8 @@ public partial class SpellBookView : Control
 
     /// <summary>A chapter's lines under the open tab.</summary>
     private List<SpellBookEntry> Entries(SpellBookChapter? chapter) =>
-        chapter is null ? [] : [.. chapter.Entries.Where(e => Category is not { } category || e.Category == category)];
+        chapter is null ? [] : [.. chapter.Entries.Where(e => (_tier.GetSelectedId() <= 0 || e.Tier == _tier.GetSelectedId())
+            && (Category is not { } category || e.Category == category))];
 
     private void Rebuild()
     {

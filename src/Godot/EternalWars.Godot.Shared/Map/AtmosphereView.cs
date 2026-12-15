@@ -55,6 +55,13 @@ public partial class AtmosphereView : Node3D
     private ColourGrade _gradeTarget = ColourGrade.Neutral;
     private float _gradeTimer;
     private float _fertile;
+    private bool _editor;
+    private float _elapsed;
+    private AirMix _air = Atmospheres.Neutral;
+    private AirMix _target = Atmospheres.Neutral;
+    private WeekLight _lit = WeekLight.Day;
+    private readonly WeatherParticles _weather = new();
+
     private bool _enabled = true;
     private GraphicsLevel _level = GraphicsLevel.High;
 
@@ -84,15 +91,18 @@ public partial class AtmosphereView : Node3D
     }
 
     /// <summary>The light now (the week's, eased), for the sounds' dusk and the tests of the look.</summary>
-    public WeekLight Light => _light;
+    public WeekLight Light => _lit;
+
+    public AirMix Air => _air;
 
     /// <summary>
     /// Draws the map of <paramref name="context"/> through <paramref name="camera"/> with <paramref name="sun"/>; <paramref name="focus"/> is the
     /// ground point the camera looks at (asked every frame); <paramref name="enabled"/> is the atmosphere setting, <paramref name="level"/> the
     /// graphics level.
     /// </summary>
-    public void Bind(MapViewContext context, DirectionalLight3D sun, Camera3D camera, Func<Vector3> focus, bool enabled, GraphicsLevel level)
+    public void Bind(MapViewContext context, DirectionalLight3D sun, Camera3D camera, Func<Vector3> focus, bool enabled, GraphicsLevel level, bool editor = false)
     {
+        _editor = editor;
         _shown = this;
         _context = context;
         _sun = sun;
@@ -104,9 +114,11 @@ public partial class AtmosphereView : Node3D
         Build();
         camera.Environment = _environment;
         _light = _to = _from = LightNow();
+        _air = _target = SampleAir(_focus());
         ShowLight(_light);
         _gradeTarget = _gradeShown = _grade = GradeNow();
         UpdateLut(_grade);
+        this.WhileInTree(() => context.ViewerChanged += ViewerChanged, () => context.ViewerChanged -= ViewerChanged);
         this.SubscribeWhileInTree<DayStarted>(context.Events, _ => ChangeLight());
         this.WhileInTree(() => context.LevelChanged += LevelChanged, () => context.LevelChanged -= LevelChanged);
         Apply();
@@ -162,7 +174,6 @@ public partial class AtmosphereView : Node3D
         {
             _change = Math.Min(1f, _change + (dt / DayChangeSeconds));
             _light = _from.Towards(_to, StepEasing.Smooth(_change));
-            ShowLight(_light);
         }
 
         var focus = _focus();
@@ -170,11 +181,15 @@ public partial class AtmosphereView : Node3D
         if (_gradeTimer <= 0f)
         {
             _gradeTimer = GradeEvery;
+            _target = SampleAir(focus);
             var mix = Mix(focus);
             _gradeTarget = _enabled ? ColourGrade.For(mix) : ColourGrade.Neutral;
             _fertile = mix[TerrainType.Grass] + mix[TerrainType.ForestFloor] + mix[TerrainType.Swamp] + mix[TerrainType.Dirt];
         }
 
+        _elapsed += dt;
+        _air = _enabled ? _air.Towards(_target, 1f - MathF.Exp(-dt * 1.15f)) : Atmospheres.Neutral;
+        ShowLight(_light);
         _grade = _grade.Towards(_gradeTarget, Math.Min(1f, dt * 1.5f));
         if (!_grade.Near(_gradeShown))
         {
@@ -182,11 +197,16 @@ public partial class AtmosphereView : Node3D
         }
 
         var ground = new Vector3(focus.X, MapSpace.GroundY(_context.State.Map, _context.Level, focus.X, focus.Z), focus.Z);
+        _weather.ShowAt(ground, _air, _enabled ? _level.Fireflies : 0f);
         _fireflies.Position = ground + new Vector3(0, 0.7f, 0);
-        var fireflies = _enabled && _context.Level == 0 ? Math.Clamp((_light.Dusk - 0.5f) * 2f * _fertile * 1.4f, 0f, 1f) * _level.Fireflies : 0f; // evening only
+        var fireflies = _enabled && _context.Level == 0 ? Math.Clamp((_lit.Dusk - 0.5f) * 2f * _fertile * 1.4f, 0f, 1f) * _level.Fireflies * _air.Particles : 0f; // evening only
         _fireflies.AmountRatio = fireflies;
         _fireflies.Emitting = fireflies > 0.05f;
-        _mistMaterial.Density = 0.035f + (0.18f * _light.Mist);
+        var levelY = -_context.Level * MapSpace.LevelSpacing;
+        var mistY = levelY + 0.3f + (_air.Mist * _air.Strength * 0.92f);
+        _mist.Position = _mist.Position with { Y = mistY };
+        _environment.FogHeight = mistY + (_mist.Size.Y / 2f);
+        _mistMaterial.Density = 0.035f + (0.24f * _lit.Mist);
         _environment.FogHeightDensity = _mistMaterial.Density; // the height fog as thick, where the level draws the mist as that
         if (_birds.Visible)
         {
@@ -231,6 +251,8 @@ public partial class AtmosphereView : Node3D
         _fireflies = Vfx.Fireflies(new Vector3(7f, 0.5f, 6f));
         _fireflies.Emitting = false;
         AddChild(_fireflies);
+        AddChild(_weather);
+        _weather.Build();
 
         _birds = new Node3D { Name = "Birds" };
         AddChild(_birds);
@@ -257,17 +279,31 @@ public partial class AtmosphereView : Node3D
         _environment.VolumetricFogEnabled = volume;
         _mist.Visible = volume;
         _environment.FogEnabled = _enabled && !volume;
-        GraphicsLevels.ApplyToSun(_sun, _level);
+        _context.AtmosphereEnabled = _enabled;
+        if (!_editor)
+        {
+            GraphicsLevels.ApplyToSun(_sun, _level);
+        }
         _birds.Visible = _enabled && surface;
         RenderingServer.GlobalShaderParameterSet("cloud_shadow", _enabled && surface ? CloudShadow : 0f);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, _enabled ? 1f : 0f);
         _gradeTimer = 0f;
     }
 
+    private void ViewerChanged()
+    {
+        _air = _target = SampleAir(_focus());
+        _gradeTarget = _gradeShown = _grade = GradeNow();
+        _gradeTimer = 0f;
+        UpdateLut(_grade);
+        _weather.Clear();
+    }
+
     private void LevelChanged()
     {
         _light = _from = _to = LightNow();
         _change = 1f;
+        ViewerChanged();
         ShowLight(_light);
         PlaceMist();
         Apply();
@@ -282,6 +318,10 @@ public partial class AtmosphereView : Node3D
 
     private WeekLight LightNow() =>
         _context.Level > 0 ? WeekLight.Underground : LaunchArguments.LightDay is { } day ? WeekLight.OfDay(day) : WeekLight.Of(_context.State.Date);
+
+    private AirMix SampleAir(Vector3 focus) => _enabled
+        ? Atmospheres.Around(_context.State.Map, _context.Level, focus.X / MapSpace.TileSize, focus.Z / MapSpace.TileSize, _context.IsExplored)
+        : Atmospheres.Neutral;
 
     private ColourGrade GradeNow() => _enabled ? ColourGrade.For(Mix(_focus())) : ColourGrade.Neutral;
 
@@ -298,6 +338,16 @@ public partial class AtmosphereView : Node3D
     /// <summary>The sun and the sky's light of <paramref name="light"/>.</summary>
     private void ShowLight(WeekLight light)
     {
+        var breeze = (MathF.Sin(_elapsed * 0.41f) + MathF.Sin(_elapsed * 0.17f)) * 0.5f;
+        var air = _enabled ? _air : Atmospheres.Neutral;
+        light = _lit = air.Illuminate(light, breeze);
+        var tint = new Color(air.Tint.R, air.Tint.G, air.Tint.B);
+        var mist = new Color(0.9f, 0.92f, 0.96f).Lerp(tint, air.Strength * 0.68f);
+        _mistMaterial.Albedo = mist;
+        _environment.FogLightColor = mist;
+        var gust = 1f + (0.35f * air.Variation * breeze);
+        RenderingServer.GlobalShaderParameterSet(Foliage.Wind, _enabled ? air.Wind * gust : 0f);
+        RenderingServer.GlobalShaderParameterSet("cloud_shadow", _enabled && _context.Level == 0 ? air.Clouds * gust : 0f);
         _sun.RotationDegrees = new Vector3(-light.SunElevation, light.SunAzimuth, 0);
         _sun.LightColor = new Color(light.Sun.R, light.Sun.G, light.Sun.B);
         _sun.LightEnergy = light.SunEnergy;

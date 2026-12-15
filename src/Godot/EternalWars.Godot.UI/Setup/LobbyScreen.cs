@@ -41,15 +41,17 @@ public partial class LobbyScreen : PanelContainer
         var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(480) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(rows);
-        rows.AddChild(new Label { Text = "LAN game", HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = "LAN game", ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
         rows.AddChild(_message);
         rows.AddChild(_game);
         rows.AddChild(_settings);
         _seats.AddThemeConstantOverride("h_separation", UiSpacing.Gap * 2);
+        rows.AddChild(new HSeparator());
         rows.AddChild(_seats);
         rows.AddChild(_waiting);
         var leave = new Button { Text = "Leave (Esc)" }.WithIcon(UiIcon.ArrowLeft, keepText: true);
         leave.Pressed += () => BackRequested?.Invoke();
+        rows.AddChild(new HSeparator());
         rows.AddChild(Screens.ButtonRow(leave));
 
         Chat.CustomMinimumSize = UiSizes.Size(320, 360);
@@ -75,7 +77,7 @@ public partial class LobbyScreen : PanelContainer
         _seats.ClearChildren(detach: true);
         foreach (var seat in lobby.Seats)
         {
-            var colour = new Label { Text = seat.Colour };
+            var colour = new Label { Text = seat.IsYours ? $"◆ {seat.Colour}" : seat.Colour };
             colour.AddThemeColorOverride("font_color", Palette.ForSlot(seat.Id).Lightened(0.3f));
             _seats.AddChild(colour);
             _seats.AddChild(new Label { Text = seat.IsYours ? $"{seat.Who} (you)" : seat.Who });

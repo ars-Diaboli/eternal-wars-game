@@ -74,6 +74,7 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
             (parts.ReplaySpeed, replay.Speed) = (speed, speed);
             settings.ApplySpeeds();
         };
+        bar.StepRequested += delta => SeekReplay(Math.Clamp(replay.Player.Position + delta, 0, replay.Player.Count));
         bar.NextTurnRequested += () => SeekReplay(replay.Player.NextTurnPosition());
         bar.NextDayRequested += () => SeekReplay(replay.Player.NextDayPosition());
         bar.DayRequested += day => SeekReplay(replay.Player.DayPosition(day));
@@ -206,7 +207,7 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
             battle.IsOpen,
             replay.CanPlayFromHere(battle.IsOpen),
             replay.Player.IsAtEnd,
-            battle.IsOpen && replay.Player.TakesOverFromTheStart));
+            battle.IsOpen && replay.Player.TakesOverFromTheStart, replay.Player.Position));
     }
 
     /// <summary>Jumps to <paramref name="position"/> (a turn's or day's start), back or forward: the views are built again on a session put there.</summary>

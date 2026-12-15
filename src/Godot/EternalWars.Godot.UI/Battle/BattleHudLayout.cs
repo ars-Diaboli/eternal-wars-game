@@ -43,6 +43,20 @@ public enum BattleHudPart
 /// </summary>
 public partial class BattleHudLayout : Container
 {
+    internal static HBoxContainer ActionGroups(GridContainer routine, Button retreat, Button surrender)
+    {
+        var groups = new HBoxContainer();
+        groups.AddChild(routine);
+        var exits = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        var divider = new VSeparator();
+        groups.AddChild(divider);
+        groups.AddChild(exits);
+        exits.AddChild(retreat);
+        exits.AddChild(surrender);
+        retreat.VisibilityChanged += () => divider.Visible = retreat.Visible;
+        return groups;
+    }
+
     /// <summary>The gap to the screen edge and between parts.</summary>
     public const float Margin = UiSpacing.ScreenEdge;
 

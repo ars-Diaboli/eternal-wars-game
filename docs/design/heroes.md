@@ -5,7 +5,7 @@
 > level). Open items ❓: [open-questions.md](../../memory-bank/open-questions.md).
 
 ## Roster
-ADR-048. **16 heroes per playable town**: a **mage** and a **warrior** for each of its eight tier 1–4 creature lines.
+ADR-048. **16 heroes per playable town**: a **Magic** hero and a **Might** hero for each of its eight tier 1–4 creature lines.
 - That line is the hero's **preferred creature**: +2 Attack, +2 Defense and +1 battlefield speed for its base and upgraded form; hired
   heroes start with a stack of it ([tavern](towns-and-economy.md#tavern)).
 - **Specialty**: a skill (+5 % of the skill's effect per hero level, ADR-083, ADR-114), a spell (+3 % per level, [magic.md](magic.md#casting-in-battle))
@@ -14,7 +14,7 @@ ADR-048. **16 heroes per playable town**: a **mage** and a **warrior** for each 
 
 ## Primary stats
 ADR-055. Attack and Defense (added to every stack in battle), Spell Power and Knowledge ([magic.md](magic.md#mana)). Every level raises one
-by 1, odds by class: warriors 35 / 45 / 10 / 10 % (A / D / SP / K) up to level 9, then 30 / 30 / 20 / 20; mages 10 / 10 / 40 / 40, then 20 /
+by 1, odds by class: Might heroes 35 / 45 / 10 / 10 % (A / D / SP / K) up to level 9, then 30 / 30 / 20 / 20; Magic heroes 10 / 10 / 40 / 40, then 20 /
 20 / 30 / 30. The level-up prompt shows it with the skill choice. Roster heroes start with 5 points.
 
 ## Skills and levels
@@ -24,9 +24,9 @@ HoMM4-like (ADR-048, reworked ADR-069, built ADR-078).
 - **Groups**: Offense (Melee, Archery, Marksmanship), Defense (Armor, Spell resistance, Leadership), Estates (Treasury, Prospecting,
   Stewardship), Pathfinding (Pathfinding, Logistics, Scouting), Tactics (War Tempo, Tactics, Alertness), War machines (Ballistics, Healing,
   Ammo supply), the six magic schools (Magic, Attunement, Mastery) and Primal Fury (Blood Rage, Warcry, Interference; Stronghold and the
-  Bestiary heroes only: their mages start with it, their warriors are offered it often).
-- **Levels**: HoMM3 experience table; each level gives one skill point, spent on one of **three offered skills**. Mages are offered their
-  own school more often, warriors the general groups; the arch-rival's school (across the ring) only in **5 %** of level-ups (ADR-072).
+  Bestiary heroes only: their Magic heroes start with it, their Might heroes are offered it often).
+- **Levels**: HoMM3 experience table; each level gives one skill point, spent on one of **three offered skills**. Magic heroes are offered their
+  own school more often, Might heroes the general groups; the arch-rival's school (across the ring) only in **5 %** of level-ups (ADR-072).
 
 ## Army, machines and artifacts
 - **Army** of up to 7 stacks. A hero without creatures cannot attack.

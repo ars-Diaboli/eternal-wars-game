@@ -202,12 +202,16 @@ For original procedural packs use Python 3.11+ with NumPy. Generate in staging f
 
 ```powershell
 python tools/landscapes.py .shots/landscapes
+python tools/landmarks.py .shots/landmarks
 python tools/mine-models.py .shots/mines/objects
 python tools/ground-scatter.py .shots/scatter
 ```
 
-Copy the landscape GLBs and textures into `models/scenery/` and its `terrain.csv` to
-`src/Core/data/scenery-variants.csv`. The mine pack goes in `models/objects/`. The scatter GLBs go
+Copy the landscape and landmark GLBs and their shared textures into `models/scenery/`. Concatenate
+`terrain.csv` followed by the headerless `landmarks.csv` to make `src/Core/data/scenery-variants.csv`.
+After Game import run Godot with `--path src/Apps/EternalWars.Game --script "$PWD/tools/landmark-preview.gd" --resolution 1200x1200 -- "$PWD/.shots/landmarks"`
+to verify imported bounds and triangle counts and render the contact sheets.
+The mine pack goes in `models/objects/`. The scatter GLBs go
 in `models/clutter/` and its six rows belong in `scenery-models.csv` once. Preserve existing sidecars.
 Use compressed mipmapped textures with normal-map import for normals. The 256 px sets need no smaller
 copy. Run the per-app imports, the scenery tests and both `*-landmarks` smoke scenarios. Check entrance

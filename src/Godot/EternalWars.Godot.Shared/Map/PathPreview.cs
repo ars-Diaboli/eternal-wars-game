@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -61,6 +62,11 @@ public partial class PathPreview : Node3D
         {
             foreach (var tag in RouteDays.Tags(path, date))
             {
+                if (tag.Step == path.Steps.Count - 1 && path.MovementOnArrival.HasValue)
+                {
+                    continue;
+                }
+
                 var at = path.Steps[tag.Step].Position;
                 AddChild(new Label3D
                 {
@@ -75,6 +81,19 @@ public partial class PathPreview : Node3D
                     Position = (_map is null ? MapSpace.ToWorld(at) : MapSpace.ToGround(_map, at)) + (Vector3.Up * TagHeight),
                 });
             }
+        }
+
+        if (today is not null && path.MovementOnArrival is { } remaining)
+        {
+            var end = path.Destination;
+            var ground = _map is null ? MapSpace.ToWorld(end) : MapSpace.ToGround(_map, end);
+            AddChild(new Label3D
+            {
+                Text = Texts.Line("route.arrival", ("days", path.Turns), ("points", remaining)),
+                FontSize = 46, OutlineSize = 12, NoDepthTest = true,
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                Position = ground + (Vector3.Up * (EndMarkHeight + 0.9f)),
+            });
         }
 
         if (endMark is not null)

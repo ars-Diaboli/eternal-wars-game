@@ -1,0 +1,701 @@
+{
+  "formatVersion": 51,
+  "name": "Boundary",
+  "description": "A meadow crossing from golden hour into gothic gloom.",
+  "width": 32,
+  "height": 22,
+  "terrain": [
+    [
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggg"
+    ]
+  ],
+  "roads": [
+    [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "..........ccccc.................",
+      "cccccccccc...c.c................",
+      ".............c..c...............",
+      ".............c...ccccccccccccccc",
+      "............c...................",
+      "...........c....................",
+      "..........c.....................",
+      "...ccccccc......................",
+      "........c.......................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "................................"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Orrin",
+      "owner": 0,
+      "x": 11,
+      "y": 9,
+      "level": 0,
+      "attack": 2,
+      "defense": 1,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.pikeman",
+          "count": 20
+        },
+        {
+          "slot": 1,
+          "creature": "haven.archer",
+          "count": 10
+        }
+      ],
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Sandro",
+      "owner": 1,
+      "x": 30,
+      "y": 2,
+      "level": 0,
+      "attack": 1,
+      "defense": 2,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "inferno.horned-demon",
+          "count": 22
+        },
+        {
+          "slot": 1,
+          "creature": "inferno.hell-hound",
+          "count": 8
+        }
+      ],
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 1,
+      "definition": "scenery.tree.small",
+      "x": 7,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 2,
+      "definition": "scenery.tree.pine-2",
+      "x": 8,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 3,
+      "definition": "scenery.tree.pine-1",
+      "x": 9,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 4,
+      "definition": "scenery.rock.medium",
+      "x": 11,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 5,
+      "definition": "scenery.tree.small",
+      "x": 14,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.tree.pine-3",
+      "x": 15,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.tree.pine-2",
+      "x": 16,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 8,
+      "definition": "scenery.tree.pine-2",
+      "x": 6,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.tree.small",
+      "x": 7,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.rock.small",
+      "x": 8,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.tree.pine-3",
+      "x": 9,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.tree.small",
+      "x": 14,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.tree.pine-3",
+      "x": 15,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.tree.pine-4",
+      "x": 16,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.rock.medium",
+      "x": 7,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.rock.small",
+      "x": 10,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.rock.small",
+      "x": 12,
+      "y": 10,
+      "level": 0
+    }
+  ],
+  "heights": [
+    [
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888",
+      "888888888888888888888888888888888"
+    ]
+  ],
+  "atmospheres": [
+    {
+      "level": 0,
+      "x": 0,
+      "y": 3,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 3,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 4,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 4,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 5,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 5,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 6,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 6,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 7,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 7,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 8,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 8,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 9,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 9,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 10,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 10,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 11,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 11,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 12,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 12,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 13,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 13,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 14,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 14,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 15,
+      "length": 12,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 12,
+      "y": 15,
+      "length": 20,
+      "settings": {
+        "preset": "GothicGloom",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    }
+  ]
+}

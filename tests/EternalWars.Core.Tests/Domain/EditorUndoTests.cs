@@ -174,6 +174,12 @@ public class EditorUndoTests
 
     private static IReadOnlyList<string> HavenSpells(int level) => [.. SpellCatalog.Default.Of(TownIds.Haven, level).Select(s => s.Id.Value)];
 
+    private static bool PaintAtmosphere(Fixture f) =>
+        f.Editor.Terrain.PaintAtmosphere([new MapPosition(30, 22)], new ZoneAtmosphere(AtmospherePreset.Overcast)) > 0;
+
+    private static bool FillAtmosphere(Fixture f) =>
+        f.Editor.Terrain.FillAtmosphere(new MapPosition(30, 22), new ZoneAtmosphere(AtmospherePreset.GothicGloom)) > 0;
+
     private static bool Ok(EditResult result) => result == EditResult.Ok;
 
     /// <summary>Each case runs one operation on a fresh fixture and says whether it was accepted. The name before any space is "Type.Method".</summary>
@@ -185,6 +191,8 @@ public class EditorUndoTests
         ["TerrainEditor.Fill"] = f => f.Editor.Terrain.Fill(new MapPosition(30, 22), TerrainType.Snow) > 0,
         ["TerrainEditor.PaintRoad (erase)"] = f => f.Editor.Terrain.PaintRoad(new MapPosition(30, 24), RoadType.None) > 0,
         ["TerrainEditor.PaintRiver"] = f => f.Editor.Terrain.PaintRiver(new MapPosition(26, 22), RiverType.Clear, radius: 1) > 0,
+        ["TerrainEditor.PaintAtmosphere"] = PaintAtmosphere,
+        ["TerrainEditor.FillAtmosphere"] = FillAtmosphere,
         ["TerrainEditor.PaintStartZone"] = f => f.Editor.Terrain.PaintStartZone(new MapPosition(26, 22), new PlayerId(0), radius: 1) > 0,
         ["MapEditorSession.BeginStroke (stroke of several paints)"] = f =>
         {

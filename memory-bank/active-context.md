@@ -1,10 +1,18 @@
 # Active context
 
-**2026-12-14** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
+**2026-12-15** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
 The [roadmap](roadmap.md) tracks progress, the [decision index](decisions/README.md) records why,
 and [open questions](open-questions.md) tracks owner decisions. No design question currently blocks work.
 
 ## Current work
+
+- [Environment gaps](../docs/content/environment-gaps.md) distinguishes named landscape variants from nature pack coverage. Use the regional-landmarks smoke fixture for the six priority grounds.
+
+- Adventure guards use the [portrait mesh pipeline](../tools/guards/README.md) (ADR-578). Regenerate both texture sets after changes to creature art.
+
+- Zone atmospheres use map v51 and template v14 (ADR-574). The [game UI review](../docs/papers/game-ui-review-2026-12-14.md) has accepted visual directions and shared rules (ADR-575, ADR-576). Follow the screen exceptions in ADR-577. The roadmap distinguishes finished screens from partial work. Setup, campaigns, lobby, hero comparisons, intelligence, town services and combat still need work.
+- Hero type labels use Might and Magic through HeroClass.DisplayName(). Keep Warrior and Mage as stable data identifiers.
+- All 173 [reviewed creature portraits](../docs/content/art/creature-portrait-review-2026-12-15-round3.csv) are approved and applied. The remaining 16 creatures retain their original art. The local review is in `.shots/portraits/review.html`.
 
 - Terrain mesh and placement share `LandscapeSurface` (ADR-573). Preserve the waterline and partial redraws.
 - Roads use world-space materials and shared bends. For map startup order see ADR-572.

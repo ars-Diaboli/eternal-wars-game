@@ -295,7 +295,7 @@ public partial class GameResultPanel : CenterContainer
         _legend.ClearChildren();
         foreach (var player in state.Players)
         {
-            var swatch = new ColorRect { Color = Palette.ForPlayer(state, player.Id), CustomMinimumSize = UiSizes.Square(12) };
+            var swatch = new Label { Text = ChronicleChart.Marker(player.Id.Value), Modulate = Palette.ForPlayer(state, player.Id) };
             swatch.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             _legend.AddChild(swatch);
             _legend.AddChild(new Label { Text = player.Name });

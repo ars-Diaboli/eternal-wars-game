@@ -106,7 +106,7 @@ internal static class HeroInspector
 
         if (hero.Definition is not null)
         {
-            panel.AddChild(new Label { Text = $"{hero.Class}; prefers {hero.PreferredCreature}; specialty {hero.Specialty}; skills {hero.Skills}" });
+            panel.AddChild(new Label { Text = $"{hero.Class.DisplayName()}; prefers {hero.PreferredCreature}; specialty {hero.Specialty}; skills {hero.Skills}" });
         }
 
         var stats = new HBoxContainer();

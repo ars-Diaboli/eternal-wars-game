@@ -32,7 +32,7 @@ public partial class BattleView3D : Node3D
     private const float MinZoom = 0.55f;
     private const float MaxZoom = 1.6f;
 
-    private static readonly Color ReachColor = new(1, 1, 1, 0.14f);
+    private static readonly Color ReachColor = new(1, 1, 1, 0.085f);
     private static readonly Color MoveColor = new(0.30f, 0.90f, 0.30f, 0.45f);
     private static readonly Color AttackColor = new(0.95f, 0.25f, 0.20f, 0.50f);
     private static readonly Color ShootColor = new(0.95f, 0.60f, 0.15f, 0.50f);

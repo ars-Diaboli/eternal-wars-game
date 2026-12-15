@@ -58,7 +58,7 @@ public static class UiFonts
     /// A window's or a screen's title, and every heading of a screen's size (ADR-470): the new-game screen's, the battle result's, the chosen item's
     /// name shown large beside a list (a campaign's).
     /// </summary>
-    public const int TitleSize = 28;
+    public const int TitleSize = 26;
 
     /// <summary>The title of the game's end (victory or defeat).</summary>
     public const int ResultTitleSize = 32;

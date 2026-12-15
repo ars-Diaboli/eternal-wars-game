@@ -414,19 +414,31 @@ public partial class MapObjectsView : Node3D
 
         // A monster whose creature is known stands as that creature's figure, as it was seen (ADR-541); a random one keeps its block until the game
         // draws it.
-        var creature = model is null && known.Definition.Kind == MapObjectKind.Monster && known.Look is { RandomTier: null, Creature: { } guard }
+        var creature = model is null && GuardOf(known) is { } guard
             && _context.State.Creatures.TryGet(guard, out var guardian) ? guardian : null;
         if (creature is not null)
         {
             var ground = MapSpace.ToGround(map, known.VisitPosition());
             var look = MonsterLook(creature);
-            var place = new Transform3D(Basis.FromEuler(new Vector3(0, Mathf.DegToRad(MonsterTurn), 0)).Scaled(Vector3.One * look.Scale), ground + (Vector3.Up * look.Hover));
-            var colour = PlaceholderFigure.ColourOf(creature.Id.Value);
-            foreach (var part in PlaceholderFigure.Of(creature))
+            var figure = _scenery.FindGuard(creature.Id.Value);
+            var turn = figure is null ? MonsterTurn : 0f; // Guard GLBs face +Z.
+            var place = new Transform3D(Basis.FromEuler(new Vector3(0, Mathf.DegToRad(turn), 0)).Scaled(Vector3.One * look.Scale), ground + (Vector3.Up * look.Hover));
+            if (figure is not null)
             {
-                var (unit, scale) = PieceMeshes.Of(part.Shape, part.Size);
-                var sized = place * part.Transform * new Transform3D(Basis.FromScale(scale), Vector3.Zero);
-                cells.Add(Unit((part.Shape, unit), () => PlaceholderFigure.Mesh(part.Shape, unit), ground).Add(sized, PlaceholderFigure.Colour(part.Paint, colour, Palette.Neutral)));
+                foreach (var (mesh, part) in figure.Parts)
+                {
+                    cells.Add(Batch(mesh, () => mesh, ground).Add(place * part, Colors.White));
+                }
+            }
+            else
+            {
+                var colour = PlaceholderFigure.ColourOf(creature.Id.Value);
+                foreach (var part in PlaceholderFigure.Of(creature))
+                {
+                    var (unit, scale) = PieceMeshes.Of(part.Shape, part.Size);
+                    var sized = place * part.Transform * new Transform3D(Basis.FromScale(scale), Vector3.Zero);
+                    cells.Add(Unit((part.Shape, unit), () => PlaceholderFigure.Mesh(part.Shape, unit), ground).Add(sized, PlaceholderFigure.Colour(part.Paint, colour, Palette.Neutral)));
+                }
             }
         }
 
@@ -650,6 +662,9 @@ public partial class MapObjectsView : Node3D
 
         _changedBatches.Clear();
     }
+
+    internal static CreatureId? GuardOf(KnownObject known) =>
+        known.Definition.Kind == MapObjectKind.Monster && known.Look is { RandomTier: null, Creature: { } guard } ? guard : (CreatureId?)null;
 
     /// <summary>Where a monster's figure looks: towards the viewer, a little to the right (the figures face +X; −90° is south).</summary>
     private const float MonsterTurn = -125f;

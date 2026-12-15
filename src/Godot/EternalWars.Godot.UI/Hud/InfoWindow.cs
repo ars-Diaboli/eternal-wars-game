@@ -87,6 +87,13 @@ public partial class InfoWindow : CanvasLayer
         Callable.From(() => Place(pointer)).CallDeferred(); // the wrapped labels know their height a frame later
     }
 
+    internal void OpenBeside(InfoSheet sheet, Control control)
+    {
+        var rect = control.GetGlobalRect();
+        var side = rect.GetCenter().X < control.GetViewportRect().Size.X / 2 ? rect.End.X : rect.Position.X;
+        Open(sheet, new Vector2(side, rect.GetCenter().Y));
+    }
+
     public void Close()
     {
         Shown = null;
@@ -123,8 +130,7 @@ public partial class InfoWindow : CanvasLayer
             }
             else if (GetViewport().GuiGetFocusOwner() is { } focused && InfoWindowExtensions.SheetOf(focused, Detailed) is { } sheet)
             {
-                var rect = focused.GetGlobalRect();
-                Open(sheet, new Vector2(rect.End.X, rect.GetCenter().Y)); // beside the control, as no pointer points at it
+                OpenBeside(sheet, focused);
                 GetViewport().SetInputAsHandled();
             }
 
@@ -203,7 +209,7 @@ public static class InfoWindowExtensions
         {
             if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } && InfoWindow.Current is { } window && sheet(window.Detailed) is { } shown)
             {
-                window.Open(shown);
+                window.OpenBeside(shown, control);
                 control.AcceptEvent();
             }
         };

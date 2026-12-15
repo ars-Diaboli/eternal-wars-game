@@ -135,7 +135,7 @@ internal sealed class AudioComposer(GameParts parts)
     }
 
     /// <summary>The ground under the camera and the day's dusk, while the map is shown (not under a battle or a town).</summary>
-    private (TerrainMix Mix, float Dusk)? Surroundings()
+    private (TerrainMix Mix, float Dusk, AirMix Air)? Surroundings()
     {
         if (!GodotObject.IsInstanceValid(parts.Camera) || parts.Battle.IsOpen || parts.Hud.TownScreen.Visible)
         {
@@ -144,7 +144,6 @@ internal sealed class AudioComposer(GameParts parts)
 
         var focus = parts.Camera.Target / MapSpace.TileSize;
         var mix = TerrainMix.Around(parts.Session.State.Map, parts.Context.Level, focus.X, focus.Z, known: parts.Context.IsExplored);
-        var dusk = parts.Context.Level > 0 ? 0f : WeekLight.Of(parts.Session.State.Date).Dusk;
-        return (mix, dusk);
+        return (mix, parts.Atmosphere.Light.Dusk, parts.Atmosphere.Air);
     }
 }

@@ -66,6 +66,26 @@ public class SceneryTests
     }
 
     [Fact]
+    public void RegionalLandmarks_CoverTheSixGroundsAndEveryPassableGroundHasStones()
+    {
+        var landmarks = SceneryVariants.All.Where(v => v.Model.StartsWith("scenery_landmark_", StringComparison.Ordinal)).ToList();
+        foreach (var ground in new[] { TerrainType.Ice, TerrainType.Lava, TerrainType.Subterranean, TerrainType.CoalMine, TerrainType.StoneCircles, TerrainType.Snow })
+        {
+            var local = landmarks.Where(v => v.Definition.Terrains.Count == 1 && v.Definition.Terrains.Contains(ground)
+                && v.Definition.Footprint.OccupiedCells.Count >= 4);
+            Assert.True(local.Select(v => v.Model).Distinct().Count() >= 25, ground.ToString());
+        }
+
+        foreach (var ground in Enum.GetValues<TerrainType>().Where(t => TerrainCatalog.Default.IsPassable(t)))
+        {
+            foreach (var size in new[] { "small", "medium", "large" })
+            {
+                Assert.Contains(landmarks, v => v.Row == $"scenery.rock.{size}" && v.Definition.Terrains.Contains(ground));
+            }
+        }
+    }
+
+    [Fact]
     public void ExistingScenery_UsesStableLocalArtWithoutChangingTheRow()
     {
         var map = Create("A......B", "........", "........").Map;

@@ -56,11 +56,12 @@ public partial class MainMenuScreen : PanelContainer
         rows.AddChild(Item(_newGame, () => NewGameRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.load") }, () => LoadRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.multiplayer"), TooltipText = Texts.Key("menu.multiplayer.tip") }, () => MultiplayerRequested?.Invoke()));
+        rows.AddChild(new HSeparator());
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.prologue"), TooltipText = Texts.Key("menu.prologue.tip") }, () => PrologueRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.campaign"), TooltipText = Texts.Key("menu.campaign.tip") }, () => CampaignRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.watch"), TooltipText = Texts.Key("menu.watch.tip") }, () => WatchRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.leaderboard") }, () => LeaderboardRequested?.Invoke()));
-        rows.AddChild(UiSpacing.Space(UiSpacing.Gap));
+        rows.AddChild(UiSpacing.Space(UiSpacing.Section));
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.quit") }, () => QuitRequested?.Invoke()));
         _newGame.CallDeferred(Control.MethodName.GrabFocus);
     }
@@ -68,6 +69,9 @@ public partial class MainMenuScreen : PanelContainer
     /// <summary>Offers Continue for the newest save, described by <paramref name="latest"/> (its name, map and date); null leaves it disabled.</summary>
     public void ShowContinue(string? latest)
     {
+        _continue.Visible = latest is not null;
+        _continue.AddThemeColorOverride("font_color", UiTheme.TextHeroName);
+        _continue.CustomMinimumSize = UiSizes.Size(0, 48);
         _continue.Disabled = latest is null;
         _continue.FocusMode = latest is null ? FocusModeEnum.None : FocusModeEnum.All;
         _continue.TooltipText = latest is null ? Texts.Key("menu.continue.none") : Texts.Line("menu.continue.newest", ("save", latest));
@@ -83,6 +87,7 @@ public partial class MainMenuScreen : PanelContainer
 
     private static Button Item(Button button, Action pressed)
     {
+        button.CustomMinimumSize = UiSizes.Size(0, 38);
         button.Pressed += pressed;
         return button;
     }

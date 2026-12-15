@@ -11,12 +11,16 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// </summary>
 public partial class TownLoadingPanel : PanelContainer
 {
+    private readonly Label _label = new() { HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+
+    internal void SetTown(string name) => _label.Text = Texts.Line("town.loading-name", ("town", name));
+
     public TownLoadingPanel()
     {
         Name = "TownLoading";
         MouseFilter = MouseFilterEnum.Ignore;
         Visible = false;
         UiFrames.Bevel(this, BevelKind.Panel, padding: UiSpacing.Padding);
-        AddChild(new Label { Text = Texts.Key("town.loading"), HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore });
+        AddChild(_label);
     }
 }

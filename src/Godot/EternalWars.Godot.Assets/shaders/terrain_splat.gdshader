@@ -34,6 +34,8 @@ const int MAX_TERRAINS = 32;
 
 // R = the tile's terrain number / 255. One texel a tile.
 uniform sampler2D terrain_map : filter_nearest, repeat_disable;
+uniform bool has_air = false;
+uniform sampler2D air_map : filter_linear_mipmap, repeat_disable;
 uniform vec2 map_size = vec2(1.0);
 uniform float tile_size = 1.0;
 
@@ -438,6 +440,14 @@ void fragment() {
 	vec2 edge = at + 0.5; // tile edges lie on whole numbers
 	// Only on the map's own tiles, not on the ground that continues past its edge under the fog.
 	float on_map = step(0.0, min(min(edge.x, edge.y), min(map_size.x - edge.x, map_size.y - edge.y)));
+
+	// A soft local response remains visible on both sides of a boundary while the eye adapts.
+	if (has_air) {
+		vec4 air = textureLod(air_map, edge / map_size, 1.3);
+		color *= air.rgb * (255.0 / 200.0);
+		detail.z = mix(detail.z, min(detail.z, 0.32), air.a * (1.0 - steep));
+		glow *= 1.0 + max(0.0, air.r - air.b) * 2.0;
+	}
 
 	if (ghost > 0.0) {
 		ivec2 tile = clamp(ivec2(floor(edge)), ivec2(0), ivec2(map_size) - 1);

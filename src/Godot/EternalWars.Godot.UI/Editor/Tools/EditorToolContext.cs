@@ -51,6 +51,8 @@ public readonly record struct PointerPress(bool Add = false, bool Remove = false
 /// </summary>
 public sealed class EditorToolContext(MapEditorSession editor, InspectorPanel inspector, Action<string> status)
 {
+    public Action<bool> PreviewAtmosphere { get; init; } = _ => { };
+
     public MapEditorSession Editor { get; } = editor;
 
     /// <summary>The view that shows the selection, for the marquee and the ghost of a move; null: nothing shows them.</summary>
