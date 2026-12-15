@@ -4,7 +4,6 @@ using EternalWars.Core.Domain.Cursors;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
-using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Map;
@@ -268,7 +267,7 @@ public sealed class AdventureInputController(
 
         if (session.Movement.FindPath(hero, tile) is { } path)
         {
-            world.PathPreview.Show(path, RouteEndMark(path), session.State.Date);
+            world.PathPreview.Show(path, session.State.Date);
             hud.Status.Text = MoveOutcomeText.Route(path);
         }
         else
@@ -302,21 +301,6 @@ public sealed class AdventureInputController(
         }
     }
 
-    /// <summary>The mark over a route's end: what the hero does there, as the cursor says (none for a plain move).</summary>
-    private Texture2D? RouteEndMark(HeroPath path) =>
-        AdventureCursors.RouteEndOf(session.State, session.State.CurrentPlayer.Id, path) switch
-        {
-            RouteEnd.Attack => UiIcons.Get(UiIcon.RouteAttack, RouteEndMarkSize),
-            RouteEnd.Visit => UiIcons.Get(UiIcon.RouteVisit, RouteEndMarkSize),
-            RouteEnd.PickUp => UiIcons.Get(UiIcon.RoutePickUp, RouteEndMarkSize),
-            RouteEnd.EnterTown => UiIcons.Get(UiIcon.RouteEnterTown, RouteEndMarkSize),
-            RouteEnd.MeetHero => UiIcons.Get(UiIcon.RouteMeetHero, RouteEndMarkSize),
-            _ => null,
-        };
-
-    /// <summary>The route end mark's texture size, in pixels.</summary>
-    private const int RouteEndMarkSize = 96;
-
     /// <summary>
     /// The hotkey table (ADR-309) by Godot key. Each name is parsed when the controller's type first loads, so a name that is not a
     /// <see cref="Key"/> fails at start rather than leaving its key dead.
@@ -339,6 +323,9 @@ public sealed class AdventureInputController(
     private void Report(CommandResult result)
     {
         RefreshCursor();
+        // The pointer can stay still while the object beneath it is collected.
+        _hovered = null;
+        hud.ShowHover(null, Vector2.Zero);
         hud.Status.Text = MoveOutcomeText.Of(result);
     }
 }

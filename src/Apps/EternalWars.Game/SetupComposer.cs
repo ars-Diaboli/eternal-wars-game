@@ -37,6 +37,11 @@ internal sealed class SetupComposer(
         menu.PrologueRequested += campaigns.StartPrologue;
         menu.WatchRequested += replays.ShowReplays;
         menu.LeaderboardRequested += ShowLeaderboard;
+        menu.SettingsRequested += () =>
+        {
+            menu.Hide();
+            parts.Menu.OpenPreferences(menu.ReturnFromSettings);
+        };
         menu.QuitRequested += () => parts.Audio.Quit();
     }
 

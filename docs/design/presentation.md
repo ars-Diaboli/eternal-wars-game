@@ -219,16 +219,15 @@ creatures and buildings, heraldic player colours, iconic map objects).
   map on the town and opens its screen.
 - **Route** (ADR-309): the route's markers are coloured by the day each step is reached (placeholders until the art pass: today's warm
   gold, the later days alternating pale steel blue and pale silver), with a "Day N" tag (the day counted from the game's start) at the
-  start of the route's first two days and its last; the selected hero stands in a ring of its owner's colour. Over the last marker floats the mark of what the
-  hero does there, as the cursor decides it: crossed swords (attack), an open hand (visit), a hand reaching for a coin (pick up a pile, a
-  chest or an artifact), a town gate (enter an own town), a handshake (meet an own hero); a plain move shows none.
+  start of the route's first two days and its last; the selected hero stands in a ring of its owner's colour. The destination has a larger marker with travel days and movement left on arrival.
+  A collected pile stays on the map until the walking hero reaches it.
 - **Heraldry** (ADR-211): each town type has a crest (its figure on a painted shield). It stands before the faction's name wherever the
   UI names one: the town list, the town and hero screens' titles, the kingdom overview, the tavern's sheet, the new-game screen's
   factions, the leaderboard and the map editor's faction choices.
-- **Cursors** (ADR-204, [cursor-prompts.md](../content/prompts/cursor-prompts.md)): the pointer shows what a click would do. An arrow on menus,
-  screens and panels, an hourglass while the computer plays or a game loads; on the adventure map a horse (move, with the days from the 2nd
-  on as a number on a small dark plate at its bottom right, as on every route cursor; visit; attack; exchange with a hero; enter a town), a helmet or a keep to select, a shovel to dig, a spell cursor for an adventure
-  spell's target; in battle a sword (melee), a bow or a broken arrow (a shot dealing half or less; a shot that loses damage carries the share
+- **Cursors** (ADR-204, [cursor-prompts.md](../content/prompts/cursor-prompts.md)). Menus and panels use an arrow. On the adventure map
+  the horse shows a reachable destination, with a day badge for longer journeys. Selection, visits, exchange, attacks, towns, spells
+  and blocked cells have contextual cursors. The destination marker has no extra floating action icon.
+  In battle, a sword (melee), a bow or a broken arrow (a shot dealing half or less; a shot that loses damage carries the share
   it keeps on the same small plate, as a fraction in lowest terms: 7/8, 1/2, 7/16 with Darkness; ADR-553), a wand or a ring (one-target or area
   spell), a boulder (the controlled siege engine), a boot, wing or portal (walk, fly, teleport), and a blocked sign. Over an enemy the
   pointer's place round the target's centre (eight 45° sectors) picks the side to strike from, one of eight; the sword points that way and the cells the
@@ -326,7 +325,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   above a section's heading (Army, Worn artifacts, Buildings, ...), 8 inside a panel, 16 inside a screen or window over the map, 8 from
   the window's edge to the HUD parts and between them.
 - **Before a game** (ADR-163): the main menu, the new-game screen and the leaderboard stand on a full-window picture (cropped to fit, never
-  stretched, a little darkened), in dark panels that let some of it through; the main menu is a column on its left. The game's "Menu [F10]"
+  stretched, a little darkened), in dark panels that let some of it through. The main menu is a column on its left.
+  Settings between Leaderboard and Quit opens graphics and sound without requiring a map. The game's "Menu [F10]"
   button shows only in a game (F10 still opens the menu). The F10 menu and the result screen are opaque, so the map does not show through.
 - **Audio** (ADR-486) *(placeholder sounds)*: driven by the game's events, never polled. **Effects**: a step, gold and pickups, chests,
   artifacts, flagging, building, recruiting, a level up, learning, digging, teleports, adventure spells, visits, hiring, the day, week and
@@ -337,7 +337,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   turn. **Ambience**: looping beds mixed by the ground round the camera (meadow birds, forest, wind on high and cold ground, surf by
   the water, marsh, embers by lava, the cave underground), the birds giving way to crickets at dusk. **Interface**: a click on every
   button. Five volumes on this computer, in the F10 menu's **"Sound"** tab: master, music, effects, ambience and interface (5 % steps),
-  and "Mute", kept in `settings.json`. Until the real sounds come, each is a short stand-in made in code; a file in `audio/` replaces
+  and "Mute", kept in `settings.json`. Debug builds use a separate `settings.debug.json` and start muted until the player enables sound.
+  An explicit settings path takes precedence. Until the real sounds come, each is a short stand-in made in code; a file in `audio/` replaces
   it by name (`audio/README.md`).
 
 <a id="battle-screen"></a>

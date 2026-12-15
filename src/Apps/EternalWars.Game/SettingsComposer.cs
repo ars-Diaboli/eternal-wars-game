@@ -23,7 +23,8 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
 
     /// <summary>The settings file: the launch argument's, else the user folder's.</summary>
     public static string SettingsPath =>
-        LaunchArguments.SettingsPath ?? Path.Combine(ProjectSettings.GlobalizePath("user://"), SettingsFile.FileName);
+        LaunchArguments.SettingsPath ?? Path.Combine(ProjectSettings.GlobalizePath("user://"),
+            OS.IsDebugBuild() ? "settings.debug.json" : SettingsFile.FileName);
 
     /// <summary>
     /// The looks of the icons drawn both ways and of the cursors (ADR-421). The cursors change at once; screens built before keep the icons they
@@ -61,7 +62,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         menu.InterfaceChanged += ChangeInterface;
 
         // The volumes (ADR-486): applied at once, kept with the other settings.
-        parts.AudioSettings = SettingsFile.LoadAudio(parts.SettingsPath);
+        parts.AudioSettings = SettingsFile.LoadAudio(parts.SettingsPath, AudioSettings.Default with { Muted = OS.IsDebugBuild() });
         menu.ShowAudio(parts.AudioSettings);
         menu.AudioChanged += audio =>
         {

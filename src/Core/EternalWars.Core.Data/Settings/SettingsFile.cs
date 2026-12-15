@@ -20,7 +20,7 @@ public static class SettingsFile
     public static LayoutSettings LoadLayout(string path) => LayoutOf(Document(path));
 
     /// <summary>The audio settings (ADR-486) in the file at <paramref name="path"/>; the defaults when it has none.</summary>
-    public static AudioSettings LoadAudio(string path) => AudioOf(Document(path));
+    public static AudioSettings LoadAudio(string path, AudioSettings? defaults = null) => AudioOf(Document(path), defaults);
 
     public static void Save(string path, SpeedSettings speed, InterfaceSettings? ui = null, LayoutSettings? layout = null, AudioSettings? audio = null)
     {
@@ -49,7 +49,8 @@ public static class SettingsFile
 
     private static LayoutSettings LayoutOf(SettingsDocument document) => document.Layout?.ToSettings() ?? LayoutSettings.Default;
 
-    private static AudioSettings AudioOf(SettingsDocument document) => (document.Audio ?? AudioSettings.Default).Normalized();
+    private static AudioSettings AudioOf(SettingsDocument document, AudioSettings? defaults = null) =>
+        (document.Audio ?? defaults ?? AudioSettings.Default).Normalized();
 
     private static SettingsDocument Document(string path)
     {

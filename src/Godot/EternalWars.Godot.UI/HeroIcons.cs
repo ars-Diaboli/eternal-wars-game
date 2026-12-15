@@ -140,7 +140,7 @@ public static class HeroIcons
 
     /// <summary>
     /// The icon of the war machine <paramref name="kind"/> in colour, whatever the icons' look (ADR-553: a machine is shown coloured wherever it
-    /// appears), or null if it has none yet (the cannon, the glaivethrower).
+    /// appears), or null if the asset is unavailable.
     /// </summary>
     public static Texture2D? Machine(WarMachineKind kind, int size = SkillSize) => Machine(kind, size, IconStyle.Coloured);
 

@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Events;
+using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
 
@@ -225,6 +226,22 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     public bool IsShowingComputer => Now < ComputerPlaybackEnd;
 
     private readonly List<Action> _afterPlayback = [];
+
+    // A visit is resolved synchronously just after HeroMoved. Attach its visual effect to that
+    // step before the next step (possibly another hero's) is appended to the tween.
+    internal Tween? LatestWalk { get; set; }
+
+    internal void OnArrival(Action action)
+    {
+        if (LatestWalk is { } walk && walk.IsValid() && walk.IsRunning())
+        {
+            walk.TweenCallback(Callable.From(action));
+        }
+        else
+        {
+            action();
+        }
+    }
 
     /// <summary>Moves the views' clock on by a frame's time; once every booked step has played, runs what waited for it (<see cref="AfterPlayback"/>).</summary>
     public void Advance(double seconds)

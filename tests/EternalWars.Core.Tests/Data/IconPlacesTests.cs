@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using EternalWars.Core.Domain.Battles;
 
 namespace EternalWars.Core.Tests.Data;
 
@@ -32,6 +33,18 @@ public class IconPlacesTests
             .ToList();
 
         Assert.True(wrong.Count == 0, $"IconPlaces lines without their icon: {string.Join(", ", wrong)}");
+    }
+
+    [Fact]
+    public void EveryWarMachineHasBothSlotIcons()
+    {
+        var files = Files().ToHashSet();
+        foreach (var kind in Enum.GetValues<WarMachineKind>())
+        {
+            var name = Regex.Replace(kind.ToString(), "(?<!^)[A-Z]", "_$0").ToLowerInvariant();
+            Assert.Contains((name, "game/both/colour/machines"), files);
+            Assert.Contains((name, "game/both/alu/machines"), files);
+        }
     }
 
     private static Dictionary<string, string> Lines() =>

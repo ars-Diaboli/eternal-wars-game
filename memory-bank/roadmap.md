@@ -339,8 +339,9 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
             the side panel follows it) and the UI scale (`InterfaceSettings.UiScalePercent`)
       - [x] The hero card (`HeroCard`) and the descriptions by ownership (`MapDescriptions`)
       - [x] Route days (`RouteDays`), the hotkey table (`AdventureHotkeys`) and End turn's question (`EndTurnCheck`)
+- [x] Startup graphics and sound settings, muted debug defaults, complete war machine icons, contextual cursors and pickups timed to arrival.
 - [x] Share scenery geometry across terrain finishes and wall lengths (ADR-579). Keep fog of war independent of the map colour grade.
-- [x] Step 3: the HUD rebuilt on the flat theme (the town list's build mark, the route end's mark, the replay bar's icons and the level
+- [x] Step 3: the HUD rebuilt on the flat theme (the town list's build mark, the replay bar's icons and the level
       icons on Switch level already in)
       - [x] The top resource bar (`ResourceTopBar`) and the status bar's subject and detail
       - [x] The turn banner and timer pill, the minimap's caption, zoom buttons, frame and pictograms, the hero and town lists

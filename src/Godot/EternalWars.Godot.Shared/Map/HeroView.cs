@@ -197,6 +197,7 @@ public partial class HeroView : Node3D
         _queuedPosition = to;
         if (_context is { } context)
         {
+            context.LatestWalk = _queue;
             _queue.TweenCallback(Callable.From(() => context.ShowStep(_hero, to)));
         }
 

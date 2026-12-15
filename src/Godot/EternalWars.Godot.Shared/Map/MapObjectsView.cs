@@ -175,7 +175,7 @@ public partial class MapObjectsView : Node3D
                     _scenery.Prefetch(_context.State.Map, e.Objects.Select(Find).OfType<KnownObject>()); // their files read side by side (ADR-531)
                 }
 
-                e.Objects.ToList().ForEach(Rebuild);
+                e.Objects.ToList().ForEach(RefreshObject);
             }
         });
 
@@ -232,8 +232,25 @@ public partial class MapObjectsView : Node3D
     {
         if (_context.Viewer is null)
         {
-            Rebuild(id);
+            RefreshObject(id);
         }
+    }
+
+    private void RefreshObject(MapObjectId id)
+    {
+        if (_drawn.TryGetValue(id, out var drawn) && IsCollectable(drawn.Definition.Kind) && Find(id) is null)
+        {
+            _context.OnArrival(() =>
+            {
+                if (IsInsideTree() && _drawn.GetValueOrDefault(id) == drawn)
+                {
+                    Rebuild(id);
+                }
+            });
+            return;
+        }
+
+        Rebuild(id);
     }
 
     /// <summary>

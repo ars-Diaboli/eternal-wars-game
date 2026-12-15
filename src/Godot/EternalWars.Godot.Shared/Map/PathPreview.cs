@@ -9,16 +9,11 @@ namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
 /// HoMM-style route preview (ADR-309): one marker per step coloured by the day it is reached (<see cref="Palette.ForPathDay"/>), a bigger one
-/// at the end, over the end a mark of what the hero does there (attack, visit, pick up, enter a town, meet a hero) when the caller gives
-/// one, and a "Day N" tag at the start of the route's first two days and its last when the caller gives today's date.
+/// at the end, and a "Day N" tag at the start of the route's first two days and its last when the caller gives today's date.
 /// </summary>
 public partial class PathPreview : Node3D
 {
-    /// <summary>How wide the end's mark is, in map units (a cell is one).</summary>
-    private const float EndMarkWidth = 1.2f;
-
-    /// <summary>How high the end's mark floats over the ground, to its middle.</summary>
-    private const float EndMarkHeight = 1.0f;
+    private const float ArrivalHeight = 1.9f;
 
     /// <summary>How high a day's tag floats over its step.</summary>
     private const float TagHeight = 0.45f;
@@ -38,10 +33,9 @@ public partial class PathPreview : Node3D
     public void Bind(AdventureMap map) => _map = map;
 
     /// <summary>
-    /// Shows <paramref name="path"/>, with <paramref name="endMark"/> (null: none) floating over its last step and, given
-    /// <paramref name="today"/>, the days' tags.
+    /// Shows the route and, given the date, its day tags and arrival information.
     /// </summary>
-    public void Show(HeroPath path, Texture2D? endMark = null, GameDate? today = null)
+    public void Show(HeroPath path, GameDate? today = null)
     {
         Clear();
         Path = path;
@@ -92,23 +86,7 @@ public partial class PathPreview : Node3D
                 Text = Texts.Line("route.arrival", ("days", path.Turns), ("points", remaining)),
                 FontSize = 46, OutlineSize = 12, NoDepthTest = true,
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                Position = ground + (Vector3.Up * (EndMarkHeight + 0.9f)),
-            });
-        }
-
-        if (endMark is not null)
-        {
-            var end = path.Steps[^1].Position;
-            var ground = _map is null ? MapSpace.ToWorld(end) : MapSpace.ToGround(_map, end);
-            AddChild(new Sprite3D
-            {
-                Texture = endMark,
-                PixelSize = EndMarkWidth / endMark.GetWidth(),
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                Shaded = false,
-                NoDepthTest = true, // over the monster, the hero or the object standing there
-                TextureFilter = BaseMaterial3D.TextureFilterEnum.Linear,
-                Position = ground + (Vector3.Up * EndMarkHeight),
+                Position = ground + (Vector3.Up * ArrivalHeight),
             });
         }
 

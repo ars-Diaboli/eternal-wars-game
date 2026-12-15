@@ -18,6 +18,7 @@ public partial class MainMenuScreen : PanelContainer
 
     private readonly Button _continue = new() { Text = Texts.Key("menu.continue"), Disabled = true, FocusMode = FocusModeEnum.None, TooltipText = Texts.Key("menu.continue.none") };
     private readonly Button _newGame = new() { Text = Texts.Key("menu.new-game") };
+    private readonly Button _settings = new() { Text = Texts.Key("game-menu.tab.settings") };
 
     public event Action? ContinueRequested;
 
@@ -38,6 +39,8 @@ public partial class MainMenuScreen : PanelContainer
     public event Action? WatchRequested;
 
     public event Action? LeaderboardRequested;
+
+    public event Action? SettingsRequested;
 
     public event Action? QuitRequested;
 
@@ -61,9 +64,16 @@ public partial class MainMenuScreen : PanelContainer
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.campaign"), TooltipText = Texts.Key("menu.campaign.tip") }, () => CampaignRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.watch"), TooltipText = Texts.Key("menu.watch.tip") }, () => WatchRequested?.Invoke()));
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.leaderboard") }, () => LeaderboardRequested?.Invoke()));
+        rows.AddChild(Item(_settings, () => SettingsRequested?.Invoke()));
         rows.AddChild(UiSpacing.Space(UiSpacing.Section));
         rows.AddChild(Item(new Button { Text = Texts.Key("menu.quit") }, () => QuitRequested?.Invoke()));
         _newGame.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    public void ReturnFromSettings()
+    {
+        Show();
+        _settings.GrabFocus();
     }
 
     /// <summary>Offers Continue for the newest save, described by <paramref name="latest"/> (its name, map and date); null leaves it disabled.</summary>

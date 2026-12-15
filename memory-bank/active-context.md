@@ -10,6 +10,7 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 - Generator v34 and the shared adventure map view use [water by shoreline](../docs/design/presentation.md) (ADR-580). Check `editor-coasts` and `game-shores` for waves and shoreline transitions.
 
+- Check startup graphics and sound with `game-start-settings`, contextual cursors and pickup timing with `game-pickup-arrival`, and shared scenery with `editor-shared-scenery`. Check shared gravel, cypresses and tors in the scenery-models fixtures at both texture sizes. See [presentation](../docs/design/presentation.md) and [asset intake](../docs/technical/development.md).
 
 - [Environment gaps](../docs/content/environment-gaps.md) distinguishes named landscape variants from nature pack coverage. Use the regional-landmarks smoke fixture for the six priority grounds.
 

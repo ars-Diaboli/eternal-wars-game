@@ -57,9 +57,9 @@ machine without a file shows its name alone.
 
 | File | Used for |
 |---|---|
-| ballista.png / catapult.png / healing_tent.png / ammo_cart.png | the hero screen's war machines; the blacksmith, the war machine factory and the hero exchange buttons |
+| ballista.png / cannon.png / catapult.png / glaivethrower.png / healing_tent.png / ammo_cart.png | the hero screen's war machines, the blacksmith, the war machine factory and the hero exchange buttons |
 
-Not drawn yet: `cannon.png`, `glaivethrower.png` (the offensive machines of the towns that field them).
+OpenAI image generation produced the colour and aluminium cannon and glaivethrower icons using the project's ballista icons as style references.
 
 ## Spell icons
 

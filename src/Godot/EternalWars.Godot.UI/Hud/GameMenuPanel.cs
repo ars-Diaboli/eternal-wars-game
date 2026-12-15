@@ -72,6 +72,10 @@ public partial class GameMenuPanel : CenterContainer
     private Func<IReadOnlyList<SaveItem>> _listSaves = null!;
     private Action<string> _deleteSave = null!;
     private bool _canSave;
+    private readonly Button _close = new Button { Text = Texts.Key("game-menu.resume") }.WithIcon(UiIcon.Close, keepText: true);
+    private int _graphicsTab;
+    private int _soundTab;
+    private Action? _returnFromPreferences;
 
     /// <summary>The player asked to save under this name.</summary>
     public event Action<string>? SaveRequested;
@@ -136,6 +140,8 @@ public partial class GameMenuPanel : CenterContainer
         var sound = Tab(Texts.Key("game-menu.tab.sound"));
         var layout = Tab(Texts.Key("game-menu.tab.layout"));
         var video = Tab(Texts.Key("game-menu.video"));
+        _graphicsTab = video.GetIndex();
+        _soundTab = sound.GetIndex();
         var battle = Tab(Texts.Key("game-menu.combat"));
         _list.SizeFlagsVertical = SizeFlags.ExpandFill;
         rows.AddChild(_list);
@@ -152,8 +158,7 @@ public partial class GameMenuPanel : CenterContainer
         // Below the tabs, whichever is shown: the messages and leaving the menu.
         outer.AddChild(_message);
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End }; // along the bottom, at the right (ADR-204)
-        var close = new Button { Text = Texts.Key("game-menu.resume") }.WithIcon(UiIcon.Close, keepText: true);
-        close.Pressed += Close;
+        _close.Pressed += Close;
         _mainMenu.Pressed += () => MainMenuRequested?.Invoke();
         actions.AddChild(_mainMenu);
         actions.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
@@ -201,7 +206,7 @@ public partial class GameMenuPanel : CenterContainer
         PreferencesPending += pending => apply.Disabled = !pending;
         actions.AddChild(reset);
         actions.AddChild(apply);
-        actions.AddChild(close);
+        actions.AddChild(_close);
         outer.AddChild(actions);
 
         _autoCombat.AddItem(Texts.Key("settings.auto-combat.off"));
@@ -333,6 +338,22 @@ public partial class GameMenuPanel : CenterContainer
         {
             Open();
         }
+    }
+
+    /// <summary>Before a game, expose only Graphics and Sound and skip save discovery and player settings.</summary>
+    public void OpenPreferences(Action back)
+    {
+        _returnFromPreferences = back;
+        _message.Text = string.Empty;
+        _close.Text = Texts.Key("game-menu.close");
+        _tabs.CurrentTab = _graphicsTab;
+        for (var index = 0; index < _tabs.GetTabCount(); index++)
+        {
+            _tabs.SetTabHidden(index, index != _graphicsTab && index != _soundTab);
+        }
+
+        Show();
+        _graphics.GrabFocus();
     }
 
     /// <summary>Opens the menu with no message: one left from an earlier opening (a save, a quick save) would read as this one's.</summary>
@@ -482,6 +503,18 @@ public partial class GameMenuPanel : CenterContainer
         {
             ApplyPreferences();
             Visible = false;
+            if (_returnFromPreferences is { } back)
+            {
+                _returnFromPreferences = null;
+                for (var index = 0; index < _tabs.GetTabCount(); index++)
+                {
+                    _tabs.SetTabHidden(index, false);
+                }
+
+                _tabs.CurrentTab = 0;
+                _close.Text = Texts.Key("game-menu.resume");
+                back();
+            }
         }
     }
 

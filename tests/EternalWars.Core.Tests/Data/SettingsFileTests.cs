@@ -375,6 +375,10 @@ public class SettingsFileTests
         var audio = new AudioSettings(MasterPercent: 50, MusicPercent: 0, Muted: true);
         try
         {
+            Assert.Equal(audio, SettingsFile.LoadAudio(path, audio));
+            Assert.Equal(AudioSettings.Default, SettingsFile.LoadAudio(path));
+            SettingsFile.Save(path, SpeedSettings.Default, audio: AudioSettings.Default);
+            Assert.Equal(AudioSettings.Default, SettingsFile.LoadAudio(path, audio));
             SettingsFile.Save(path, SpeedSettings.Default, new InterfaceSettings(Atmosphere: false), audio: audio);
 
             Assert.Equal(audio, SettingsFile.LoadAudio(path));

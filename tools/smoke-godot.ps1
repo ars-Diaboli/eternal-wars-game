@@ -243,6 +243,9 @@ $scenarios = @(
     # its warm rim and the round light under it; in the editor (no fog), then zoomed in, and in the game from Orrin's start.
     @{ Name = 'editor-pickups'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $pickupsMap; Input = '10:wheel:up,4,700,420' },
     @{ Name = 'game-pickups'; App = 'EternalWars.Game'; Frames = 24; Map = $pickupsMap; Input = '3:key:Enter;12:wheel:up,3,800,420' },
+    # Orrin previews gold without a floating action icon (20), rides towards the still visible pile (24), then collects it (30).
+    @{ Name = 'game-pickup-arrival'; App = 'EternalWars.Game'; Frames = 32; Map = $pickupsMap; Args = @('--show-cursor')
+       Input = '3:key:Enter;8:key:Tab;17:move:680,463;18:click:680,463;23:click:680,463' },
     # The models' texture sets (ADR-552): the green family's crag and boulders with a deep forest and pines, the fire family's rocks on lava and
     # dead trees on swamp (the trees the nature models, ADR-554), the whole map in the editor, then at the closest zoom; once with the full
     # textures, once with the light ones.
@@ -462,9 +465,12 @@ $scenarios = @(
     # are shown on no screen; on day 8 the battle with the computer's grown army, greyed retreat and surrender, the result screen.
     @{ Name = 'game-tournament-week'; App = 'EternalWars.Game'; Frames = 440; Seed = 1
        Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small') + (0..6 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('40:click:@Start', '42:wait:Generating the map') + (0..6 | ForEach-Object { "$(80 + 30 * $_):press:End turn;$(84 + 30 * $_):key:Enter" }) + @('320:key:Q', '360:key:Enter')) -join ';') },
+    # Startup settings persist across Escape and reopening. Load still opens the saves tab.
+    @{ Name = 'game-start-settings'; App = 'EternalWars.Game'; Frames = 61; MainMenu = $true
+       Input = '8:click:@Settings;14:click:@Sound;19:click:@Mute all sound;24:press:Apply;29:key:Escape;35:click:@Settings;40:click:@Sound;47:press:Close (Esc);53:press:Load' },
     # The main menu (ADR-101, ADR-163) over its picture: Leaderboard opens, Escape returns; "Watch a replay" (ADR-164) opens the Replays and
     # Saves tabs, Saves, Escape back to the main menu; New game, Enter on Start. Pressed by name: Continue has the focus when there is a
-    # save, New game when not. The only game scenario without --new-game.
+    # save, New game when not.
     @{ Name = 'game-main-menu'; App = 'EternalWars.Game'; Frames = 69; MainMenu = $true
        Input = '3:press:Leaderboard;12:key:Escape;18:press:Watch a replay;25:click:@Saves;31:key:Escape;37:press:New game;47:key:Enter' },
     # The person's records (ADR-491) under Leaderboard: the achievements (none earned in a fresh run: its records are its own, beside its
