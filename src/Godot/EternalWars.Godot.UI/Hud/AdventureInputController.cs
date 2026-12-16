@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Cursors;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Map;
@@ -267,12 +268,14 @@ public sealed class AdventureInputController(
 
         if (session.Movement.FindPath(hero, tile) is { } path)
         {
-            world.PathPreview.Show(path, session.State.Date);
-            hud.Status.Text = MoveOutcomeText.Route(path);
+            world.PathPreview.Show(path, path.Steps.Count == 0 ? RouteEnd.None : AdventureCursors.RouteEndOf(state, player, path));
+            hud.Status.Text = path.MovementOnArrival is { } remaining
+                ? Texts.Line("route.arrival", ("days", path.Turns), ("points", remaining))
+                : MoveOutcomeText.Route(path);
         }
         else
         {
-            world.PathPreview.Clear();
+            world.PathPreview.ShowBlocked(tile);
             hud.Status.Text = "No route there.";
         }
     }

@@ -211,6 +211,7 @@
 | [578](#adr-578-adventure-guard-models-2026-12-15) | Adventure guard models (2026-12-15) | implemented |
 | [579](#adr-579-shared-scenery-geometry-2026-12-15) | Shared scenery geometry (2026-12-15) | implemented |
 | [580](#adr-580-water-by-shoreline-2026-12-15) | Water by shoreline (2026-12-15) | implemented |
+| [581](#adr-581-hero-route-wisps-and-floating-signs-2026-12-16) | Hero route wisps and floating signs (2026-12-16) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1139,7 +1140,7 @@ TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](.
 
 ### ADR-309: The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24)
 **Status**: accepted (2026-11-24); building by the [adventure HUD plan](../../docs/papers/adventure-hud-plan.md#plan); superseded in part
-by ADR-315 (the narrow screen's bottom row) and ADR-316 (the minimap's size, the grid's buttons); its open points 9.1 and 9.2 settled by ADR-317. Supersedes in part ADR-156, ADR-186, ADR-191, ADR-204 and ADR-210, as said below. No rule, save or map format change; the settings file's layout shrinks
+by ADR-581 (route markers), ADR-315 (the narrow screen's bottom row) and ADR-316 (the minimap's size, the grid's buttons); its open points 9.1 and 9.2 settled by ADR-317. Supersedes in part ADR-156, ADR-186, ADR-191, ADR-204 and ADR-210, as said below. No rule, save or map format change; the settings file's layout shrinks
 (the plan's step 2). The guide to every part is the [paper's guide](../../docs/papers/adventure-hud-plan.md#guide); the owner's decisions,
 row by row, are in the Claude doc it cites. Built so far: the town list's build mark and the "fully built" rule
 (`BuildingTree.IsFullyBuilt`), the mark over a route's end (`AdventureCursors.RouteEndOf`, `RouteEnd`), the replay bar's icons, and the
@@ -3812,3 +3813,12 @@ an entire lake without rebuilding its geometry. See [presentation](../../docs/de
 Generator v34 admits ponds and lakes on more terrain. Limit new flooded footprints by the zone's remaining
 scenery density margin because flooding removes each tile from both scenery and fillable land. Keep frozen
 snow models and the existing rules for movement and coast heights.
+
+### ADR-581: Hero route wisps and floating signs (2026-12-16)
+
+**Status**: implemented
+
+The owner selected D1 rising wisps and V2 floating signs. This supersedes the route colours and map labels in ADR-309.
+The selected style keeps the map clear of text while the status bar retains arrival information. Use the existing
+viewer-aware route action to avoid revealing changes under fog. Keep markers on their actual cells and rotate
+the arcs in the terrain plane so camera angle and relief preserve the sense of depth.

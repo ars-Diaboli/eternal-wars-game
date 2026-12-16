@@ -217,9 +217,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   nothing is left to build: every building at its last level and every dwelling line built out or closed by the 7-of-9 rule (ADR-030),
   the Grail building and a second Capitol not counted. The name and the build state go to the status bar on hover; a click centres the
   map on the town and opens its screen.
-- **Route** (ADR-309): the route's markers are coloured by the day each step is reached (placeholders until the art pass: today's warm
-  gold, the later days alternating pale steel blue and pale silver), with a "Day N" tag (the day counted from the game's start) at the
-  start of the route's first two days and its last; the selected hero stands in a ring of its owner's colour. The destination has a larger marker with travel days and movement left on arrival.
+- **Route** (ADR-581) uses rising green wisps for today. Later days alternate dimmer red and ivory, starting with red tomorrow.
+  A larger wisp marks a plain destination. A red cross marks an explored blocked tile, an amber exclamation mark an attack,
+  and a turquoise star a visit, pickup, town entry or friendly meeting. The arcs rotate parallel to the terrain.
+  The status bar shows travel days and movement left on arrival. The selected hero stands in a ring of its owner's colour.
   A collected pile stays on the map until the walking hero reaches it.
 - **Heraldry** (ADR-211): each town type has a crest (its figure on a painted shield). It stands before the faction's name wherever the
   UI names one: the town list, the town and hero screens' titles, the kingdom overview, the tavern's sheet, the new-game screen's

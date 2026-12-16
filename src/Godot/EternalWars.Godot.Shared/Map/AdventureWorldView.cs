@@ -75,7 +75,7 @@ public partial class AdventureWorldView : Node3D
         AddChild(grail);
         grail.Bind(context);
         AddChild(PathPreview);
-        PathPreview.Bind(state.Map);
+        PathPreview.Bind(context);
         foreach (var hero in state.Heroes)
         {
             AddHero(hero.Id);
@@ -238,6 +238,7 @@ public partial class AdventureWorldView : Node3D
 
     private void ShowLevel()
     {
+        PathPreview.ShowLevel(_context.Level);
         if (_later is not null && (!_built.ElementAtOrDefault(_context.Level)
             || (_context.GhostLevel is { } other && _grounds.ElementAtOrDefault(other) is null)))
         {

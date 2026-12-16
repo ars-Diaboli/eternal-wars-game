@@ -188,13 +188,12 @@ public static class Palette
         t < 0.5f ? new Color(0.25f, 0.85f, 0.30f).Lerp(new Color(0.95f, 0.85f, 0.20f), t * 2) : new Color(0.95f, 0.85f, 0.20f).Lerp(new Color(0.90f, 0.20f, 0.20f), (t - 0.5f) * 2);
 
     /// <summary>
-    /// Route markers by the day they are reached (ADR-309, placeholders until the art pass): today's warm gold (the frames' bronze highlight),
-    /// the later days alternating pale steel blue and pale silver.
+    /// Route colours alternate after today so successive days stay distinct (ADR-581).
     /// </summary>
     public static Color ForPathDay(int day) => RouteDays.ShadeOf(day) switch
     {
-        RouteShade.Today => Color.Color8(217, 173, 92),
-        RouteShade.LaterOdd => Color.Color8(140, 170, 200),
-        _ => Color.Color8(200, 200, 205),
+        RouteShade.Today => new Color("00f52e"),
+        RouteShade.LaterOdd => new Color("ff2416"),
+        _ => new Color("fff7da"),
     };
 }

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-581**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-582**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -607,3 +607,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [578](presentation.md#adr-578-adventure-guard-models-2026-12-15) | presentation | Adventure guard models (2026-12-15) | implemented |
 | [579](presentation.md#adr-579-shared-scenery-geometry-2026-12-15) | presentation | Shared scenery geometry (2026-12-15) | implemented |
 | [580](presentation.md#adr-580-water-by-shoreline-2026-12-15) | presentation | Water by shoreline (2026-12-15) | implemented |
+| [581](presentation.md#adr-581-hero-route-wisps-and-floating-signs-2026-12-16) | presentation | Hero route wisps and floating signs (2026-12-16) | implemented |

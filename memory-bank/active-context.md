@@ -6,6 +6,8 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+- Adventure routes use D1 wisps and V2 signs (ADR-581). See [presentation](../docs/design/presentation.md) and the game-route-and-move and game-town-route smoke checks.
+
 - The [asset pipeline](../docs/technical/development.md) keeps the 23 reviewed originals on their own meshes. See `ReviewedOriginalsUseTheirOwnMeshes` for their IDs. Keep the 1024 px finishes, placement masks and canopy wind bindings intact when changing `TerrainArt` or `ScreeArt`.
 
 - Generator v34 and the shared adventure map view use [water by shoreline](../docs/design/presentation.md) (ADR-580). Check `editor-coasts` and `game-shores` for waves and shoreline transitions.

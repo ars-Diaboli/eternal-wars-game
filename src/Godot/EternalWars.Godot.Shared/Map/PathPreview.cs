@@ -1,25 +1,17 @@
 using EternalWars.Core.Domain.Common;
-using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Cursors;
 using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Godot.Shared.Controls;
-using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
 
-/// <summary>
-/// HoMM-style route preview (ADR-309): one marker per step coloured by the day it is reached (<see cref="Palette.ForPathDay"/>), a bigger one
-/// at the end, and a "Day N" tag at the start of the route's first two days and its last when the caller gives today's date.
-/// </summary>
+/// <summary>D1 route wisps and V2 interaction signs (ADR-581). A blocked sign never arms the Move action.</summary>
 public partial class PathPreview : Node3D
 {
-    private const float ArrivalHeight = 1.9f;
-
-    /// <summary>How high a day's tag floats over its step.</summary>
-    private const float TagHeight = 0.45f;
-
-    private readonly MeshCache _meshes = new();
-    private AdventureMap? _map;
+    private MapViewContext _context = null!;
+    private readonly Dictionary<int, Node3D> _levels = [];
+    private readonly RouteMarkers _markers = new();
 
     public HeroPath? Path { get; private set; }
 
@@ -29,74 +21,97 @@ public partial class PathPreview : Node3D
     /// <summary>The route was taken away (the Move button greys).</summary>
     public event Action? Cleared;
 
-    /// <summary>The map whose ground the markers sit on.</summary>
-    public void Bind(AdventureMap map) => _map = map;
+    public void Bind(MapViewContext context) => _context = context;
 
-    /// <summary>
-    /// Shows the route and, given the date, its day tags and arrival information.
-    /// </summary>
-    public void Show(HeroPath path, GameDate? today = null)
+    internal void ShowLevel(int level)
+    {
+        foreach (var (index, root) in _levels)
+        {
+            root.Visible = level == index;
+        }
+    }
+
+    private Node3D Layer(int level)
+    {
+        if (!_levels.TryGetValue(level, out var root))
+        {
+            root = new Node3D { Visible = _context.Level == level };
+            _levels.Add(level, root);
+            AddChild(root);
+        }
+
+        return root;
+    }
+
+    public void Show(HeroPath path, RouteEnd end = RouteEnd.None)
     {
         Clear();
         Path = path;
-        foreach (var step in path.Steps)
+        var last = path.Steps.Count - 1;
+        var map = _context.State.Map;
+        var lights = new List<RouteMarkers.Light>();
+        for (var i = 0; i <= last; i++)
         {
-            var last = step == path.Steps[^1];
-            var size = last ? 0.35f : 0.16f;
-            AddChild(new MeshInstance3D
+            var step = path.Steps[i];
+            var tile = step.Position;
+            var ground = MapSpace.ToGround(map, tile);
+            var colour = Palette.ForPathDay(step.Day);
+            var kind = RouteMarkers.Kind.Wisp;
+            if (i == last)
             {
-                Mesh = _meshes.Cylinder(size, size, 0.04f, Palette.ForPathDay(step.Day), unshaded: true), // one per size and day colour
-                Transform = _map is null
-                    ? new Transform3D(Basis.Identity, MapSpace.ToWorld(step.Position) + (Vector3.Up * 0.05f))
-                    : new Transform3D(MapSpace.OnSlope(_map, step.Position), MapSpace.ToGround(_map, step.Position) + (MapSpace.GroundNormal(_map, step.Position) * 0.05f)),
-            });
-        }
-
-        if (today is { } date)
-        {
-            foreach (var tag in RouteDays.Tags(path, date))
-            {
-                if (tag.Step == path.Steps.Count - 1 && path.MovementOnArrival.HasValue)
+                if (end != RouteEnd.None)
                 {
-                    continue;
+                    colour = end == RouteEnd.Attack ? new Color("ffab32") : new Color("49f5d6");
+                    kind = end == RouteEnd.Attack ? RouteMarkers.Kind.Encounter : RouteMarkers.Kind.Visit;
+                    AddSign(tile, kind, colour);
                 }
-
-                var at = path.Steps[tag.Step].Position;
-                AddChild(new Label3D
+                else
                 {
-                    Text = tag.Text,
-                    FontSize = 64,
-                    OutlineSize = 14,
-                    PixelSize = 0.008f,
-                    Modulate = Palette.ForPathDay(tag.Day),
-                    OutlineModulate = new Color(0, 0, 0, 0.85f),
-                    Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                    NoDepthTest = true,
-                    Position = (_map is null ? MapSpace.ToWorld(at) : MapSpace.ToGround(_map, at)) + (Vector3.Up * TagHeight),
-                });
+                    kind = RouteMarkers.Kind.Destination;
+                }
             }
+
+            lights.Add(new(tile.Level, ground, colour, i + 1, step.Day > 0, kind));
         }
 
-        if (today is not null && path.MovementOnArrival is { } remaining)
-        {
-            var end = path.Destination;
-            var ground = _map is null ? MapSpace.ToWorld(end) : MapSpace.ToGround(_map, end);
-            AddChild(new Label3D
-            {
-                Text = Texts.Line("route.arrival", ("days", path.Turns), ("points", remaining)),
-                FontSize = 46, OutlineSize = 12, NoDepthTest = true,
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                Position = ground + (Vector3.Up * ArrivalHeight),
-            });
-        }
-
+        DrawLights(lights);
         Shown?.Invoke(path);
+    }
+
+    public void ShowBlocked(MapPosition tile)
+    {
+        Clear();
+        if (!_context.State.Map.Contains(tile) || !_context.IsExplored(tile))
+        {
+            return;
+        }
+
+        var colour = new Color("ff5147");
+        AddSign(tile, RouteMarkers.Kind.Blocked, colour);
+        DrawLights([new(tile.Level, MapSpace.ToGround(_context.State.Map, tile), colour, 0, false, RouteMarkers.Kind.Blocked)]);
+    }
+
+    private void DrawLights(IEnumerable<RouteMarkers.Light> lights)
+    {
+        foreach (var group in lights.GroupBy(light => light.Level))
+        {
+            Layer(group.Key).AddChild(_markers.Wisps(group.ToArray()));
+        }
+    }
+
+    private void AddSign(MapPosition tile, RouteMarkers.Kind kind, Color colour)
+    {
+        var map = _context.State.Map;
+        var sign = _markers.Sign(kind, colour);
+        sign.Transform = new Transform3D(MapSpace.OnSlope(map, tile), MapSpace.ToGround(map, tile));
+        Layer(tile.Level).AddChild(sign);
     }
 
     public void Clear()
     {
         var had = Path is not null;
         Path = null;
+        _levels.Clear();
         this.ClearChildren();
         if (had)
         {
