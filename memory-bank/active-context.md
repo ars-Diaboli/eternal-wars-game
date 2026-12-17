@@ -6,6 +6,8 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Game debug builds show a live FPS counter below the resource bar. F3 still controls the detailed budget panel independently.
+
 [Snow on fixed objects](decisions/presentation.md#adr-606-snow-on-fixed-map-objects-2026-12-17) covers towns, mines and landmarks. Check roof colour, exposed resource seams and nearby pickups in winter scenes.
 
 [Winter scenery](decisions/presentation.md#adr-604-snow-on-nature-models-2026-12-17) uses terrain-driven snow cover and conifers. Generator v38 favours treeline stands on snow.

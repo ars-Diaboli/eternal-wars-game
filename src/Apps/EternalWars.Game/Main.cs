@@ -6,6 +6,7 @@ using EternalWars.Godot.Shared;
 using EternalWars.Godot.Shared.Battle;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI;
+using EternalWars.Godot.UI.Debugging;
 using EternalWars.Godot.UI.Hud;
 using EternalWars.Godot.UI.Hud.ExchangeScreen;
 using EternalWars.Godot.UI.Hud.HeroScreen;
@@ -64,6 +65,8 @@ public partial class Main : Node3D, IGameFlow
         budget.Visible = budget.LogNumbers = LaunchArguments.Budget; // the rendering budget, F3 (ADR-308)
         budget.Showing = _parts.BattleShown; // the budget log names the battle scene
         AddChild(budget);
+        if (OS.IsDebugBuild())
+            AddChild(new FpsOverlay());
         if (LaunchArguments.BudgetSize is var (width, _))
         {
             budget.RenderAt(width); // the 3D at the budget's 1440p in a smoke's 1600 × 900 window
