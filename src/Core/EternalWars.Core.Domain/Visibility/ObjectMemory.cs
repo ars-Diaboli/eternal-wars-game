@@ -43,6 +43,9 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
         var placeholder = MapObject.Create(Id, Definition, Position);
         switch (placeholder)
         {
+            case ArtifactPickup pickup:
+                pickup.Artifact = Look.Artifact;
+                break;
             case TwoWayGate gate:
                 gate.LinkedGate = TeleportTarget;
                 break;

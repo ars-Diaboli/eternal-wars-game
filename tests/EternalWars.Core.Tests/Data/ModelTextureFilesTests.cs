@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
+using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Presentation;
 
 namespace EternalWars.Core.Tests.Data;
@@ -14,6 +15,28 @@ namespace EternalWars.Core.Tests.Data;
 public class ModelTextureFilesTests
 {
     private const string Models = "src/Godot/EternalWars.Godot.Assets/models";
+
+    [Fact]
+    public void EveryArtifactHasItsOwnMapMeshAndMatchingPaint()
+    {
+        var root = Path.Combine(Root(), Models);
+        foreach (var artifact in ArtifactCatalog.Default.All)
+        {
+            var id = artifact.Id.Value;
+            var path = Path.Combine(root, "objects", $"object_artifact_{id}.glb");
+            var paint = Path.Combine(root, "../textures/ui/icons/game/colour/artifacts", $"icon_artifact_{id}.png");
+            Assert.True(File.Exists(paint), paint);
+            Assert.True(File.Exists(path), path);
+            using var model = Json(path);
+            if (model is null) continue; // Git LFS pointer
+            var glb = model.RootElement;
+            var mesh = Assert.Single(glb.GetProperty("meshes").EnumerateArray());
+            var surface = Assert.Single(mesh.GetProperty("primitives").EnumerateArray());
+            Assert.True(surface.GetProperty("attributes").TryGetProperty("TEXCOORD_0", out _), id);
+            var material = glb.GetProperty("materials")[surface.GetProperty("material").GetInt32()];
+            Assert.Equal("Artifact_" + id, material.GetProperty("name").GetString());
+        }
+    }
 
     [Fact]
     public void DeclaredVariantsHaveOneMeshAndBothFinishTiers()

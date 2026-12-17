@@ -6,10 +6,20 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
-The [adventure map palette](../docs/design/presentation.md#art-direction) uses terrain-specific patches
-(ADR-589). Check game-ridges for desert transitions and editor-coasts for the waterline.
+[Artifact tiers](../docs/content/artifacts.md#how-artifacts-work) include Treasure below Minor.
+Generator v35 uses the four strength tiers. Set pieces stay green (ADR-596).
 
-The [map pickups](decisions/presentation.md#adr-587-modeled-pickups-2026-12-17) use 16 models from `tools/pickup-models.py`. Artifact models represent tiers. Individual artifact appearances remain open.
+[Hero selection](../docs/design/presentation.md#camera-and-ui) uses five animated effects (ADR-595).
+Check selection against the route in game-route-and-move and terrain in game-ridges.
+
+The [adventure map palette](../docs/design/presentation.md#art-direction) uses terrain-specific patches
+(ADR-589, ADR-591). Check game-ridges for desert transitions and editor-coasts for the waterline.
+The [material probe](../docs/technical/development.md#deadwood-finish) covers mirrored scenery (ADR-594)
+and checks shutdown for leaks in both apps.
+
+The [map pickups](decisions/presentation.md#adr-587-modeled-pickups-2026-12-17) include 16 base models from `tools/pickup-models.py`.
+[All 117 catalog artifacts](decisions/presentation.md#adr-592-named-artifact-models-and-shared-rarity-colours-2026-12-17)
+use individual models from `tools/artifact-models.py` and the inventory rarity colours.
 
 - The [master material library](../docs/papers/material-closeout.md) covers 19 models and 20 finishes (ADR-584 through ADR-586, ADR-593). Follow the [pipeline](../docs/technical/development.md#deadwood-finish) for new users. [Scenery variation and culling](../docs/papers/material-range.md) preserve gameplay inputs. Benchmark editor hardware separately (ADR-590).
 

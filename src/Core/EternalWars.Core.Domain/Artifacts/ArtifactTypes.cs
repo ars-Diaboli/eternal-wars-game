@@ -39,6 +39,8 @@ public static class ArtifactSlots
 /// <summary>How rare an artifact is, which decides what drops it (map pickups roll by tier).</summary>
 public enum ArtifactTier
 {
+    // Keep existing serialized values and strength ordering (ADR-596).
+    Treasure = -1,
     Minor,
     Major,
 

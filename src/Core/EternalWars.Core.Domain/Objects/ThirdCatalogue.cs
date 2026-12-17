@@ -65,6 +65,7 @@ public static class ArtifactMerchantRules
     /// <summary>What an artifact of a tier is worth in gold (ADR-079 drafts, shared with the Sacrificial Altar's experience).</summary>
     public static int Value(ArtifactTier tier) => tier switch
     {
+        ArtifactTier.Treasure => 1000,
         ArtifactTier.Minor => 2000,
         ArtifactTier.Major => 5000,
         _ => 10000,

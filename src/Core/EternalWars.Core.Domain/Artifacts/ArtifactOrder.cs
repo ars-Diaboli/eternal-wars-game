@@ -6,7 +6,7 @@ public enum BackpackSort
     /// <summary>By slot in paper-doll order, then rarity, then name.</summary>
     Slot,
 
-    /// <summary>By rarity (relics, set pieces, major, minor), then value, then name; it groups the backpack by colour.</summary>
+    /// <summary>By rarity (relics, set pieces, major, minor, treasure), then value, then name.</summary>
     Tier,
 
     /// <summary>Most valuable first (<see cref="ArtifactValue"/>), then name.</summary>

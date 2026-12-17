@@ -5,6 +5,8 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
+using EternalWars.Core.Domain.Visibility;
+using EternalWars.Godot.Shared.Art;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -21,13 +23,12 @@ public static class Palette
     };
 
     // Linear accents for the rim and glints. Ordinary loot keeps its own materials.
-    internal static Color ArtifactLight(ArtifactTier tier) => tier switch
+    internal static Color ArtifactLight(ArtifactCatalog catalog, ObjectLook look, ArtifactTier tier)
     {
-        ArtifactTier.Minor => new Color(0.65f, 0.72f, 0.84f),
-        ArtifactTier.Major => new Color(0.12f, 0.46f, 1f),
-        ArtifactTier.Relic => new Color(1f, 0.51f, 0.09f),
-        _ => throw new ArgumentOutOfRangeException(nameof(tier)),
-    };
+        var rarity = look.Artifact is { } id && catalog.TryGet(id, out var item)
+            ? ArtifactRarities.Of(item) : ArtifactRarities.Of(tier);
+        return ArtifactColours.Of(rarity).SrgbToLinear();
+    }
 
     private static readonly Color[] PlayerColors =
     [

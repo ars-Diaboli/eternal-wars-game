@@ -12,5 +12,5 @@ void vertex() {
 void fragment() {
 	float pulse = 0.83 + 0.17 * sin(TIME * 2.2 + phase);
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
-	ALBEDO = accent.rgb * (0.10 + 2.8 * rim) * pulse;
+	ALBEDO = accent.rgb * (0.035 + 1.2 * rim) * pulse;
 }

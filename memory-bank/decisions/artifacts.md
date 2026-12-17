@@ -16,6 +16,7 @@
 | [414](#adr-414-the-angelic-alliance-of-five-pieces-a-helm-and-a-breastplate-owner-adr-108-adr-121-2026-11-29) | The Angelic Alliance of five pieces: a helm and a breastplate (owner, ADR-108, ADR-121, 2026-11-29) | implemented |
 | [444](#adr-444-code-health-phase-3-every-change-of-a-heros-artifacts-ends-in-one-heroartifactschanged-adr-061-adr-432-2026-11-30) | Code health Phase 3: every change of a hero's artifacts ends in one HeroArtifactsChanged (ADR-061, ADR-432, 2026-11-30) | implemented |
 | [445](#adr-445-code-health-phase-3-a-heros-artifact-bonus-worked-out-when-read-kept-by-the-artifacts-version-adr-061-2026-11-30) | Code health Phase 3: a hero's artifact bonus worked out when read, kept by the artifacts' version (ADR-061, 2026-11-30) | implemented |
+| [596](#adr-596-treasure-tier-and-set-colour-2026-12-17) | Treasure tier and set colour (2026-12-17) | implemented |
 
 
 ### ADR-061: Artifacts
@@ -238,3 +239,13 @@ changes.
 - Editor: setting a hero's type now updates its own town for the Crown's tie (it was refreshed only on the next artifact change).
 - **Checked**: the bonus equals a fresh computation after every path of ADR-444's test, after direct artifact changes, `Hero.Create`, an
   identity change and a loaded save; the kept bonus never reaches the LAN JSON; the golden set identical.
+
+### ADR-596: Treasure tier and set colour (2026-12-17)
+
+The owner chose four strength tiers and a fifth visual class for sets. Treasure sits below Minor
+and uses a silver-white glow and square corner mark. A green set piece still rolls and sells by
+its own tier. Rate pieces by their own effects and assembled relics by the full combination.
+The inventory and map share the same palette. The four scroll levels follow the four tiers.
+
+Treasure is worth half a Minor on the map and at the altar. Generator v35 admits Treasure hoards
+from 2,000 gold. Explicit reward tiers, item effects, IDs and the existing enum values stay stable.

@@ -130,7 +130,9 @@ Keep both chests half open and Pandora’s Box sealed.
 
 ## Artifacts on the map
 
-These models represent artifact tiers. The renderer adds silver, blue and gold light respectively. Keep the ground clear.
+These are fallback shapes for items without individual models. Match named items to their inventory
+art. The renderer applies the hero screen palette of treasure silver-white, minor blue, major yellow, relic orange and set
+piece green. Keep the ground clear.
 
 **`object_artifact_minor.glb`** · `artifact.minor`
 

@@ -1,8 +1,11 @@
+using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Visibility;
+using EternalWars.Godot.Shared.Art;
+using EternalWars.Core.Domain.Settings;
 using Godot;
 using Orientation = EternalWars.Core.Domain.Objects.Orientation;
 
@@ -85,7 +88,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 paths.UnionWith(FilesOf(GuardFolder, GuardName(guard.Value)).Take(1));
             }
 
-            paths.UnionWith(FilesOf(ObjectFolder, ObjectModelName(known.Definition)).Take(1));
+            paths.UnionWith(FilesOf(ObjectFolder, ObjectModelName(known)).Take(1));
         }
 
         // The scenery's families worked out side by side (they read the terrain only), each row and family looked for once; a dressed piece's
@@ -274,10 +277,28 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     }
 
     /// <summary>The model of a map object other than scenery (ADR-437), or null when its file is not there.</summary>
-    public SceneryModel? FindObject(MapObjectDefinition definition) => Load(ObjectFolder, ObjectModelName(definition));
+    public SceneryModel? FindObject(KnownObject known)
+    {
+        var name = ObjectModelName(known);
+        var model = Load(ObjectFolder, name);
+        return model is null && name != ObjectModelName(known.Definition)
+            ? Load(ObjectFolder, ObjectModelName(known.Definition)) : model;
+    }
+
+    // Only catalogued art can select a resource path. Unresolved pickups retain their tier shape.
+    private static string ObjectModelName(KnownObject known)
+    {
+        if (known.Look.Artifact is { } id && ArtifactCatalog.Default.Contains(id))
+        {
+            return "object_artifact_" + ArtifactCatalog.BaseOf(id).Value;
+        }
+
+        return ObjectModelName(known.Definition);
+    }
 
     /// <summary>The file name of <paramref name="definition"/>'s model without the extension: <c>object_pile_gold</c> for <c>pile.gold</c>.</summary>
-    public static string ObjectModelName(MapObjectDefinition definition) => "object_" + definition.Id.Replace('.', '_');
+    public static string ObjectModelName(MapObjectDefinition definition) =>
+        definition.ArtifactTier == ArtifactTier.Treasure ? "object_artifact_minor" : "object_" + definition.Id.Replace('.', '_');
 
     /// <summary>The files there are of the model <paramref name="name"/> of <paramref name="folder"/>, this texture set's first; none without one.</summary>
     private IReadOnlyList<string> FilesOf(string folder, string name)
@@ -369,6 +390,20 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                         }
                     }
                     else if (path.StartsWith(ObjectFolder, StringComparison.Ordinal) &&
+                             mesh.SurfaceGetMaterial(0)?.ResourceName is { } name && name.StartsWith("Artifact_", StringComparison.Ordinal))
+                    {
+                        var icon = IconLibrary.Path("icon_artifact_" + name["Artifact_".Length..], IconStyle.Coloured);
+                        if (icon is null || GD.Load<Texture2D>(icon) is not { } paint)
+                        {
+                            root.Free();
+                            return null;
+                        }
+
+                        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/artifact.gdshader") };
+                        material.SetShaderParameter("paint", paint);
+                        mesh.SurfaceSetMaterial(0, material);
+                    }
+                    else if (path.StartsWith(ObjectFolder, StringComparison.Ordinal) &&
                              mesh.SurfaceGetMaterial(0)?.ResourceName.StartsWith("Pickup_", StringComparison.Ordinal) == true)
                     {
                         TintByVertices(mesh);
@@ -430,6 +465,8 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     public const float PileSlantMax = 45f;
 
     private static readonly string GoldPileId = BuiltInMapObjects.PileId(ResourceType.Gold);
+
+    public const float ArtifactScale = 0.7f;
     private static readonly string LumberPileId = BuiltInMapObjects.PileId(ResourceType.Lumber);
 
     /// <summary>
@@ -450,6 +487,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         // Visual scale only. Centre pickups on their original visit cell (ADR-587).
         scale *= known.Definition.Id switch
         {
+            _ when known.Definition.ArtifactTier.HasValue => ArtifactScale,
             BuiltInMapObjects.TravelersWagon => 1.5f,
             BuiltInMapObjects.PandorasBox or BuiltInMapObjects.SupplyCrates => 1.2f,
             var id when id == GoldPileId => 1.3f,

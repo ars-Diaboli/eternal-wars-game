@@ -10,7 +10,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Palette**: desaturated earth tones on screen; player colours and interactive objects stay saturated so the map reads in a dark
   scene. The ground textures themselves are saturated, each terrain with its own colour and structure, and the light, fog and grading
   make the mood (ADR-244). On the adventure map, irregular light and dark patches follow each land surface
-  across tile boundaries. Desert sand keeps the bright highlights of beach sand with 40% of its darkening.
+  across tile boundaries. Dune crests, tide marks, snow drifts, dappled forest light and fractured stone
+  give the terrain patches distinct shapes that blend at biome borders (ADR-591).
+  Desert sand keeps the bright highlights of beach sand with 40% of its darkening.
   The patches leave water, cliff faces and the glow of lava cracks alone (ADR-589).
 - **Faction looks** (ADR-284): the owner's key paintings, one or more a town, set each faction's setting, light, landmark, buildings and
   colours; every faction asset follows them ([faction-art.md](../content/faction-art.md)). Shared: painterly realism from one camera,
@@ -35,7 +37,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Stronghold's great hut and totem, Sylvan's great tree, the swamp's hall on stilts), streets of houses and a market square, highest at the
   back, in its faction's colours and wall tops (merlons, stakes or rounded); a mine's rocky hill with a timbered adit and its
   resource heaped in front (the sawmill, alchemist's lab and sulfur dune their own); each other building a shape of its own; scenery by its
-  kind (peaks, water with a shore, trees, walls, ruins, dunes, rocks).
+  kind (peaks, water with a shore, trees, walls, ruins, dunes, rocks). Mirrored scenery keeps its intended
+  silhouette and outward-facing surfaces through terrain changes and editor flips (ADR-594).
 - **Tile grid** (ADR-183): an overlay of thin lines on the tile edges, a setting on this computer: "Show the tile grid on the map" in the
   F10 menu's "Settings" tab, off by default; the map editor has its own "Grid" box, on by default.
 - **Ground clutter** (RMG-20, ADR-425, ADR-434, ADR-554, ADR-562, HoMM5's look): grass tufts, pebbles, flowers, reeds and bones scattered
@@ -80,7 +83,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Campfire flames rise between the logs, with drifting sparks and coals inside the stone ring.
   Treasure and mage chests show their contents. One loose lid bridges three square supply crates.
   Sealed Pandora’s Box and the fallen adventurer have inspection names without floating captions.
-  Artifacts float with silver, blue or gold rim light for minor, major or relic respectively.
+  Artifacts float at 70% of model scale. Their rim, glints and soft light spilling onto the ground
+  match the hero screen's rarity colours, including green for set pieces. Each catalog entry
+  has its own model. Inscribed scrolls use the model for their spell level. Unresolved random
+  pickups retain their tier shapes (ADR-592).
 - **The week's light** (ADR-489): the adventure map is lit by the day of the week, a look only: day 1 dawn (a low rose sun in the east,
   mist in the valleys), day 2 morning, days 3–5 full day, day 6 a golden afternoon, day 7 dusk (a low orange sun in the west, a violet
   sky, fireflies over grass, forest and marsh). A new day's light eases in over 3 s. The underground keeps one steady light.
@@ -269,7 +275,10 @@ rendering and map UI (ADR-582).
   A larger wisp marks a plain destination. A red cross marks an explored blocked tile, an amber exclamation mark an attack,
   and a turquoise star a visit, pickup, town entry or friendly meeting. The arcs rotate parallel to the terrain.
   The status bar shows travel days and movement left on arrival. The selected rider stays lit in shadow and
-  stands in a ring of its owner's colour with a pale outer edge (ADR-583).
+  shows an animated effect in its owner's colour (ADR-595). The hero's home town determines the shape.
+  Haven and Necropolis share rising light reeds, Sylvan and Dungeon share branching ley lines, Academy
+  and Inferno share ghost embers, Stronghold and Bestiary share drifting frost breath, and Conflux
+  and Dragon Utopia share starfall. Heroes without a recognised town use light reeds.
   A collected pile stays on the map until the walking hero reaches it.
 - **Heraldry** (ADR-211): each town type has a crest (its figure on a painted shield). It stands before the faction's name wherever the
   UI names one: the town list, the town and hero screens' titles, the kingdom overview, the tavern's sheet, the new-game screen's
@@ -363,9 +372,9 @@ rendering and map UI (ADR-582).
   the cost of one, the total and the treasury after paying, short amounts in red (recruiting, splitting a stack). The split dialog also
   has quick buttons: 1, Half, All but one and Even (the spread instead of the move), with both sides' counts shown ("18 · 6"). A cost
   shows what the player lacks in red, and its tooltip names the shortfall.
-- **Artifacts** (ADR-407, HXS-13): every artifact takes its rarity's colour, as in Diablo II: minor blue, major yellow, relic orange (the
+- **Artifacts** (ADR-596) use silver-white for Treasure, blue for Minor, yellow for Major and orange for Relic (the
   tier, an assembled relic, the Grail), a set's piece green whatever its tier. An artifact tile has a face washed in that colour, a rim of
-  it and the rarity's corner mark (a dot, a diamond, a star, three leaves), so the colour is never the only cue; its tooltip names the
+  it and the rarity's corner mark (a square, a dot, a diamond, a star, three leaves), so the colour is never the only cue; its tooltip names the
   artifact in the colour. Until the icons are drawn a tile shows the name's initials, and an empty place its slot's name; a place an
   assembled relic blocks shows the relic dimmed. While an artifact is moved, the places that take it are ringed and marked and the rest
   dim. The paper doll is a dark, neutral figure with the twelve places on it and the four misc places in a column on its left; the

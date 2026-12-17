@@ -34,6 +34,20 @@ public class ArtifactTests
     // The catalog ------------------------------------------------------------------------------------------
 
     [Fact]
+    public void TreasureRollsBelowMinorAndSetMembershipOverridesOnlyTheColour()
+    {
+        var catalog = ArtifactCatalog.Default;
+        var pool = catalog.OfTier(ArtifactTier.Treasure).ToList();
+        Assert.Contains(pool, a => a.Id.Value == "rusted-blade");
+        Assert.Contains(pool, a => a.Id.Value == "hearth-charm");
+        Assert.All(pool, a => Assert.Equal(a.Set is null ? ArtifactRarity.Treasure : ArtifactRarity.SetPiece, ArtifactRarities.Of(a)));
+        Assert.Equal(ArtifactRarity.Treasure, ArtifactRarities.Of(ArtifactTier.Treasure));
+        Assert.Equal(1000, ArtifactMerchantRules.Value(ArtifactTier.Treasure));
+        Assert.Equal(2000, EternalWars.Core.Domain.Analysis.MapAnalysis.ArtifactValue(ArtifactTier.Treasure));
+        Assert.True(ArtifactTier.Treasure < ArtifactTier.Minor);
+    }
+
+    [Fact]
     public void TheShippedCatalog_HasEveryTierAndSlot_AndCompleteSets()
     {
         var catalog = ArtifactCatalog.Default;

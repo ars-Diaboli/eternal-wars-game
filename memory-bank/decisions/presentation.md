@@ -221,7 +221,11 @@
 | [588](#adr-588-scenery-variation-and-shadow-range-2026-12-17) | Scenery variation and shadow range (2026-12-17) | implemented |
 | [589](#adr-589-land-colour-patches-2026-12-17) | Land colour patches (2026-12-17) | implemented |
 | [590](#adr-590-editor-hardware-and-material-review-2026-12-17) | Editor hardware and material review (2026-12-17) | accepted |
+| [591](#adr-591-land-patterns-2026-12-17) | Land patterns (2026-12-17) | implemented |
+| [592](#adr-592-named-artifact-models-and-shared-rarity-colours-2026-12-17) | Named artifact models and shared rarity colours (2026-12-17) | implemented |
 | [593](#adr-593-production-deadwood-and-sun-coverage-2026-12-17) | Production deadwood and sun coverage (2026-12-17) | implemented |
+| [594](#adr-594-mirrored-scenery-2026-12-17) | Mirrored scenery (2026-12-17) | implemented |
+| [595](#adr-595-hero-selection-by-faction-2026-12-17) | Hero selection by faction (2026-12-17) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3846,7 +3850,7 @@ overlays, fading or visual profile data separately if a recurring problem warran
 
 ### ADR-583: Adventure map contrast and silhouettes (2026-12-17)
 
-**Status**: implemented. Pickup treatment superseded by ADR-587.
+**Status**: implemented. Pickup treatment superseded by ADR-587. Hero ring superseded by ADR-595.
 
 The ADR-582 review showed a rider under the town name, small guards resembling props, blocking grass
 resembling scatter, pickups sharing a gold finish and roads disappearing into similar ground. At far zoom
@@ -3897,7 +3901,7 @@ of the backed-up first conversion. Retain dedicated paths for landmarks and spec
 
 ### ADR-587: Modeled pickups (2026-12-17)
 
-**Status**: implemented
+**Status**: implemented. Artifact presentation extended by ADR-592.
 
 The shared glow and violet diamond competed with the objects themselves. Sixteen meshes
 carry their identity through silhouettes and materials. Chests show their contents, Pandora stays
@@ -3942,6 +3946,28 @@ need not stop material work when a matched control shows no reproducible regress
 [batch criteria](../../docs/papers/master-material-library-plan.md#acceptance-and-reporting)
 without changing game budgets or editor correctness and responsiveness checks.
 
+### ADR-591: Land patterns (2026-12-17)
+
+**Status**: implemented
+
+Keep the palettes of ADR-589 and give the 18 non-grass land surfaces distinct patterns.
+Use tile coordinates so shapes stay anchored as the camera moves. Directional noise follows
+wind and strata. Distances to irregular cell centres and edges form clusters, rings and plates.
+Evaluate each contributing terrain separately so a pattern never jumps at a biome boundary.
+Keep meadow variation on grass and leave the water beds, cliff material and emission maps alone.
+
+### ADR-592: Named artifact models and shared rarity colours (2026-12-17)
+
+**Status**: implemented
+
+The player can inspect a visible pickup's identity. Carry that identity in its last observed
+`ObjectLook` (ADR-541) so fog and network views can select the same mesh without looking up a live
+object. An unresolved pickup or missing model retains its tier mesh. The first three neck pieces
+use relief meshes with their coloured inventory art. Their hovering motion runs on the GPU.
+
+The inventory and map share the same rarity palette (ADR-407), including high contrast and the
+green set-piece override. Colour the edge and glints, leaving the ground clear.
+
 ### ADR-593: Production deadwood and sun coverage (2026-12-17)
 
 **Status**: implemented
@@ -3955,3 +3981,23 @@ The [production comparison](../../docs/papers/material-closeout.md) found a dens
 the primitive budget at the ADR-588 trial range. Set the four-cascade distance to twice the
 camera focus distance, bounded by 24 m and the quality cap. Retain the two-cascade and editor
 lights and the existing game budgets.
+
+### ADR-594: Mirrored scenery (2026-12-17)
+
+**Status**: implemented
+
+A reflection reverses triangle winding. Godot chooses the front face for a whole MultiMesh, so a
+reflected instance can show its interior or shade the visible side as a back face. Use the determinant
+of the final part transform to select a cached copy with reversed triangle indices for each surface,
+LOD and shadow mesh. The batch key already distinguishes meshes. This keeps placement, materials,
+vertex data and the shared source mesh intact even when two reflections cancel.
+
+### ADR-595: Hero selection by faction (2026-12-17)
+
+**Status**: implemented
+
+The [selection effects](../../docs/design/presentation.md#camera-and-ui) pair the six arch-rivals,
+the two Wild towns and the two Primordial towns. Shape conveys the pair while colour stays available
+for ownership when players recruit outside their faction. Use the same town lookup as progression.
+The hero view carries one mesh on the ground tangent through each step. Its shader animates the
+ground and expands light sprites in camera space so they remain visible over slopes.

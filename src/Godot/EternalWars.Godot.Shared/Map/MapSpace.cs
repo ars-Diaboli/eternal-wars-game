@@ -48,7 +48,7 @@ public static class MapSpace
     public static Vector3 GroundNormal(AdventureMap map, MapPosition position) =>
         GroundNormal(map, position.Level, position.X * TileSize, position.Y * TileSize);
 
-    /// <summary>Also sampled between tiles by the moving selection ring.</summary>
+    /// <summary>Also sampled between tiles by the moving selection effect.</summary>
     internal static Vector3 GroundNormal(AdventureMap map, int level, float x, float z)
     {
         var half = TileSize / 2;

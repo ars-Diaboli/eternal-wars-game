@@ -25,6 +25,14 @@ plus individual size adjustments. The campfire's four flame sheets need the shad
 | object_loot_travelers-wagon.glb | `loot.travelers-wagon` (Traveler's wagon) | 3,856 |
 | object_loot_corpse.glb | `loot.corpse` (Corpse) | 6,530 |
 
+## Named artifact pickups
+
+`tools/artifact-models.py` (NumPy and Pillow) builds the closed relief meshes from the project's
+coloured inventory icons. The Godot shader binds the same icon at runtime and adds motion and rim light.
+
+Each of the 117 rows in `src/Core/data/artifacts.csv` has an `object_artifact_<id>.glb`
+(7,448–13,816 triangles). Inscribed scrolls share the model for their spell level.
+
 ## Resource sites and obelisk
 
 The six working mines, six abandoned mines, six deposits and obelisk are original models from

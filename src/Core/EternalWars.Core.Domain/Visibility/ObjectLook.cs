@@ -18,12 +18,16 @@ namespace EternalWars.Core.Domain.Visibility;
 /// <param name="IsRandom">A random town, whose type only shows it until the game draws one.</param>
 public readonly record struct ObjectLook(CreatureId? Creature, int? RandomTier, int? Count, string? Name, bool IsRandom)
 {
+    /// <summary>The artifact last seen on this tile. Unresolved random pickups have only a tier.</summary>
+    public ArtifactId? Artifact { get; init; }
+
     /// <summary>What the map shows of <paramref name="mapObject"/> now; a monster's count only when <paramref name="counts"/>.</summary>
     internal static ObjectLook Of(MapObject mapObject, bool counts) => mapObject switch
     {
         MonsterGuard { RandomTier: { } tier } monster => new(null, tier, counts ? monster.Count : null, null, false),
         MonsterGuard monster => new(monster.Creature, null, counts ? monster.Count : null, null, false),
         Town town => new(null, null, null, town.Name, town.IsRandom),
+        ArtifactPickup pickup => new() { Artifact = pickup.Artifact },
         CreatureDwelling dwelling => new(dwelling.Creature, null, null, null, false),
         _ => default,
     };

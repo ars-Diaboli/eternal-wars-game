@@ -9,6 +9,7 @@ $inject = @'
         {
             global::Godot.Callable.From(() =>
             {
+                var exitCode = 0;
                 try
                 {
                     global::EternalWars.Godot.Shared.Map.MaterialProbe.Run();
@@ -16,8 +17,9 @@ $inject = @'
                 catch (System.Exception ex)
                 {
                     global::Godot.GD.PrintErr(ex.ToString());
-                    GetTree().Quit(1);
+                    exitCode = 1;
                 }
+                PROBE_QUIT(exitCode);
             }).CallDeferred();
         }
 '@
@@ -28,7 +30,9 @@ try {
         $path = "$CopyRoot/src/Apps/EternalWars.$app/Main.cs"
         $originals[$path] = [IO.File]::ReadAllBytes($path)
         $before = [IO.File]::ReadAllText($path)
-        $after = $before -replace 'public override void _Ready\(\)\s*\{', ('$&' + [Environment]::NewLine + $inject)
+        # Even the Dummy driver needs mixer time to retire the game's menu playback.
+        $quit = if ($app -eq 'Game') { '_parts.Audio.Quit' } else { 'GetTree().Quit' }
+        $after = $before -replace 'public override void _Ready\(\)\s*\{', ('$&' + [Environment]::NewLine + $inject.Replace('PROBE_QUIT', $quit))
         if ($after -eq $before) { throw "Missing entry point in $app" }
         [IO.File]::WriteAllText($path,$after)
     }
@@ -36,9 +40,11 @@ try {
     if ($LASTEXITCODE) { throw 'Build failed' }
     foreach ($app in 'Game','MapEditor') {
         $display = if ($Rendered) { @("--resolution", "1280x720", "--windowed") } else { @("--headless", "--verbose") }
-        $log = & $Godot @display --audio-driver Dummy --path "$CopyRoot/src/Apps/EternalWars.$app" --quit-after 10 -- --material-probe 2>&1
-        $log | Select-String 'Material probe|ERROR:|WARNING:|Leaked instance|Exception'
-        if ($LASTEXITCODE -or ($log | Select-String 'ERROR:') -or @($log | Select-String 'Material probe passed').Count -ne 6) { throw "$app probe failed" }
+        # The probe requests shutdown on success and failure. The frame limit only guards a missing callback.
+        $log = & $Godot @display --audio-driver Dummy --path "$CopyRoot/src/Apps/EternalWars.$app" --quit-after 3600 -- --material-probe 2>&1
+        $log | Select-String 'Material probe|reflected variants|ERROR:|WARNING:|Leaked instance|Exception'
+        $errors = $log | Select-String 'ERROR:|WARNING: .* (?:was|were) leaked\b|^Leaked instance:'
+        if ($LASTEXITCODE -or $errors -or @($log | Select-String 'Material probe passed').Count -ne 6) { throw "$app probe failed" }
     }
 } finally {
     foreach ($path in $originals.Keys) { [IO.File]::WriteAllBytes($path,$originals[$path]) }

@@ -1,3 +1,5 @@
+using EternalWars.Core.Domain.Artifacts;
+using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -117,17 +119,19 @@ public static partial class UiTheme
     // Artifact rarity (HXS-13, ADR-407), as in Diablo II: a tile's wash, rim and mark, and the artifact's name; light enough to read on the
     // near-black faces, lighter still in high contrast.
 
+    public static Color RarityTreasure => ArtifactColours.Of(ArtifactRarity.Treasure);
+
     /// <summary>A minor artifact: blue.</summary>
-    public static Color RarityMinor => HighContrast ? new(0.62f, 0.76f, 1f) : new(0.42f, 0.6f, 1f);
+    public static Color RarityMinor => ArtifactColours.Of(ArtifactRarity.Minor);
 
     /// <summary>A major artifact: yellow.</summary>
-    public static Color RarityMajor => HighContrast ? new(1f, 0.95f, 0.52f) : new(0.98f, 0.86f, 0.32f);
+    public static Color RarityMajor => ArtifactColours.Of(ArtifactRarity.Major);
 
     /// <summary>A relic (the tier, an assembled relic, the Grail): orange.</summary>
-    public static Color RarityRelic => HighContrast ? new(1f, 0.74f, 0.4f) : new(1f, 0.58f, 0.18f);
+    public static Color RarityRelic => ArtifactColours.Of(ArtifactRarity.Relic);
 
     /// <summary>A set's piece, whatever its tier: green.</summary>
-    public static Color RaritySetPiece => HighContrast ? new(0.62f, 1f, 0.62f) : new(0.38f, 0.86f, 0.4f);
+    public static Color RaritySetPiece => ArtifactColours.Of(ArtifactRarity.SetPiece);
 
     // The chat in a LAN game (ADR-194): by the map's town list (ADR-309); over a battle, at the bottom left above the battle's log.
 
@@ -295,6 +299,7 @@ public static partial class UiTheme
         }
 
         HighContrast = highContrast;
+        ArtifactColours.HighContrast = highContrast;
         Compact = compact;
         theme.MergeWith(CreateTheme(compact));
         if (!compact)

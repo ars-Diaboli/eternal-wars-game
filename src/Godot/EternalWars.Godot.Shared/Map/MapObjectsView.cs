@@ -150,12 +150,14 @@ public partial class MapObjectsView : Node3D
                 context.ViewerChanged += RebuildAll;
                 context.HiddenChanged += ShowLayers;
                 context.PointedChanged += ShowPointedCaption;
+                ArtifactColours.Changed += RefreshArtifacts;
             },
             () =>
             {
                 context.ViewerChanged -= RebuildAll;
                 context.HiddenChanged -= ShowLayers;
                 context.PointedChanged -= ShowPointedCaption;
+                ArtifactColours.Changed -= RefreshArtifacts;
             });
         var events = context.Events;
         this.SubscribeWhileInTree<KnownObjectsChanged>(events, e =>
@@ -300,6 +302,14 @@ public partial class MapObjectsView : Node3D
         ShowPointedCaption();
     }
 
+    private void RefreshArtifacts()
+    {
+        foreach (var id in _drawn.Values.Where(o => o.Definition.ArtifactTier.HasValue).Select(o => o.Id).ToArray())
+        {
+            Rebuild(id);
+        }
+    }
+
     private void Rebuild(MapObjectId id)
     {
         Remove(id);
@@ -370,21 +380,33 @@ public partial class MapObjectsView : Node3D
         var map = _context.State.Map;
         var tier = known.Definition.ArtifactTier;
         var place = model.Place(map, known);
-        var glow = tier is { } quality ? Glow(Palette.ArtifactLight(quality)) : null;
-        foreach (var (mesh, part) in model.Parts)
+        var light = tier is { } quality ? Palette.ArtifactLight(_context.State.Artifacts, known.Look, quality) : Colors.White;
+        foreach (var (source, part) in model.Parts)
         {
+            var transform = place * part;
+            var mesh = isScenery ? _scenery.ForInstance(source, transform) : source;
             var look = MeshLook(mesh, model.Material);
+            var sculpted = tier.HasValue && mesh.SurfaceGetMaterial(0) is ShaderMaterial;
+            var glow = tier.HasValue && !sculpted ? Glow(light) : null;
+            // A set piece can share its fallback mesh with a regular artifact of the same tier.
+            if (glow is not null)
+            {
+                look = (look, glow);
+            }
+
             var batch = Batch(look, () => mesh, place.Origin, glow, model.Material, fit: isScenery);
-            cells.Add(batch.Add(place * part, Colors.White));
+            cells.Add(batch.Add(transform, sculpted ? light : Colors.White));
         }
 
-        if (tier is { } artifact)
+        if (tier.HasValue)
         {
             var tile = known.VisitPosition();
-            cells.Add(Contact(tile, 0.66f));
-            var sparkles = MapSpace.ToGround(map, tile) + (Vector3.Up * 0.43f);
+            cells.Add(Contact(tile, 0.66f * SceneryModel.ArtifactScale));
+            var sparkles = place * model.Bounds.GetCenter();
+            // The light volume needs the height above its tile, including the model's hover.
+            var glowData = light with { A = sparkles.Y - MapSpace.ToGround(map, tile).Y };
             cells.Add(Effect(SparkleLook, () => _sparkles ??= LastingEffects.SparkleMesh(), sparkles)
-                .Add(new Transform3D(Basis.Identity, sparkles), Palette.ArtifactLight(artifact)));
+                .Add(new Transform3D(Basis.FromScale(Vector3.One * SceneryModel.ArtifactScale), sparkles), glowData));
         }
     }
 
@@ -441,17 +463,19 @@ public partial class MapObjectsView : Node3D
         foreach (var (art, place, brightness) in dressed ?? [])
         {
             var tint = new Color(brightness, brightness, brightness);
-            foreach (var (mesh, part) in art.Parts)
+            foreach (var (source, part) in art.Parts)
             {
+                var transform = place * part;
+                var mesh = _scenery.ForInstance(source, transform);
                 var look = MeshLook(mesh, art.Material);
-                cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fit: true).Add(place * part, tint));
+                cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fit: true).Add(transform, tint));
             }
         }
 
         var isScenery = known.Definition.Kind == MapObjectKind.Scenery;
         var model = dressed is not null ? null
             : isScenery ? _scenery.Find(map, known)
-            : _scenery.FindObject(known.Definition); // a pile's model and the like (ADR-437)
+            : _scenery.FindObject(known); // a pile's model and the like (ADR-437)
         if (model is not null)
         {
             AddModel(known, model, cells, isScenery);

@@ -98,6 +98,7 @@ public sealed class MapAnalysis(GameState state)
     /// <summary>What an artifact of a tier is worth in gold for treasure.</summary>
     public static int ArtifactValue(ArtifactTier tier) => tier switch
     {
+        ArtifactTier.Treasure => 2000,
         ArtifactTier.Minor => 4000,
         ArtifactTier.Major => 8000,
         _ => 15000,

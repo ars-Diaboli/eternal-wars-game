@@ -21,8 +21,8 @@ internal static class LastingEffects
     /// <summary>Before the fog (<see cref="FogView"/>, at the default 0), as the other effects on the map (<c>Vfx</c>).</summary>
     private const int UnderFogPriority = -1;
 
-    /// <summary>A pickup's sparkles: <see cref="Sparkles"/> quads, made once.</summary>
-    public static Mesh SparkleMesh() => Quads(Sparkles, "res://shared/shaders/map_sparkles.gdshader");
+    /// <summary>The last quad carries the depth-tested light volume and terrain spill in the same draw call.</summary>
+    public static Mesh SparkleMesh() => Quads(Sparkles + 1, "res://shared/shaders/map_sparkles.gdshader");
 
     /// <summary>A chimney's smoke: <see cref="Puffs"/> quads, made once.</summary>
     public static Mesh SmokeMesh() => Quads(Puffs, "res://shared/shaders/map_smoke.gdshader");

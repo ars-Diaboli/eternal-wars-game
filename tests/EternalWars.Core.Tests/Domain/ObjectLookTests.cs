@@ -31,6 +31,24 @@ public class ObjectLookTests
     private static readonly MapPosition Near = new(5, 4);
     private static readonly MapPosition Home = new(0, 4);
 
+    [Theory]
+    [InlineData("artifact.minor", "badge-of-courage")]
+    [InlineData("artifact.major", "pendant-of-courage")]
+    [InlineData("artifact.relic", "eye-of-the-swamp")]
+    [InlineData("artifact.minor", null)]
+    public void ArtifactLookRetainsOnlyTheResolvedIdentity(string definition, string? identity)
+    {
+        var pickup = new ArtifactPickup(new MapObjectId(500), MapObjectCatalog.Default.All.Single(d => d.Id == definition),
+            Near, identity is null ? (ArtifactId?)null : new ArtifactId(identity));
+        var memory = KnownObject.Of(pickup);
+        Assert.Equal(identity, memory.Look.Artifact?.Value);
+        Assert.Equal(memory.Look, KnownObject.Live(pickup).Look);
+        pickup.Artifact = null;
+        Assert.Equal(identity, memory.Look.Artifact?.Value);
+        Assert.Equal(identity, Assert.IsType<ArtifactPickup>(memory.CreatePlaceholder()).Artifact?.Value);
+        Assert.Null(KnownObject.Live(pickup).Look.Artifact);
+    }
+
     [Fact]
     public void ATownRenamed_OutOfSight_KeepsTheNameItWasSeenWith_AndShowsTheNewOneOnceSeenAgain()
     {

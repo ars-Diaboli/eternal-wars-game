@@ -193,7 +193,7 @@ even after terrain patches and roads have been added. Unset zones follow each ti
     there are others; mirrored huts' zones are each other's images; only a zone whose mirror cycle fits the hut's, its length dividing the
     hut zone's, so a zone that is its own image sends to such zones only), else in the hut's zone; the reward is the value as gold or four fifths
     of it as experience. If no zone has room for the artifact, the hut asks for a hero level (the value / 1000, 5–15) instead.
-  - Otherwise one roll of four (`TreasurePiles`): from 4000 two give a **hoard** (the best artifact the value reaches: Minor 4000, Major
+  - Otherwise one roll of four (`TreasurePiles`): from 2000 two give a **hoard** (the best artifact the value reaches: Treasure 2000, Minor 4000, Major
     8000, Relic 15000, a Relic once per map and only in a zone that is its own mirror image; the rest in up to three resource piles), from
     2000 one a **spell scroll** (level by two thirds
     of the value at 1500 a level, up to 3; the rest in up to two resource piles), from 1500 one **two or three chests**; the others **two

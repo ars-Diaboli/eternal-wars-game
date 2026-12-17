@@ -127,7 +127,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
 
     /// <summary>
     /// Draws an artifact of a tier for a map reward (ADR-068): the tier's scroll in <see cref="ArtifactRolls.ScrollPercent"/> of the draws, with its
-    /// spell written (ADR-136). Minor and Major artifacts may repeat. Relics come from a pool: neither one drawn
+    /// spell written (ADR-136). Treasure, Minor and Major artifacts may repeat. Relics come from a pool: neither one drawn
     /// before nor one lying on the map or carried by a hero; when none is left, the pool is refilled and the draw starts anew, so a hero may end
     /// up with two of one relic. Null only when the catalog has no artifact of the tier. In a tournament (ADR-366) each player draws relics from a pool of
     /// its own (<paramref name="finder"/>'s): only what lies in its zone or its heroes carry is left out.

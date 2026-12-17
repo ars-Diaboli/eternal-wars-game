@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-594**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-597**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -617,4 +617,9 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [588](presentation.md#adr-588-scenery-variation-and-shadow-range-2026-12-17) | presentation | Scenery variation and shadow range (2026-12-17) | implemented |
 | [589](presentation.md#adr-589-land-colour-patches-2026-12-17) | presentation | Land colour patches (2026-12-17) | implemented |
 | [590](presentation.md#adr-590-editor-hardware-and-material-review-2026-12-17) | presentation | Editor hardware and material review (2026-12-17) | accepted |
+| [591](presentation.md#adr-591-land-patterns-2026-12-17) | presentation | Land patterns (2026-12-17) | implemented |
+| [592](presentation.md#adr-592-named-artifact-models-and-shared-rarity-colours-2026-12-17) | presentation | Named artifact models and shared rarity colours (2026-12-17) | implemented |
 | [593](presentation.md#adr-593-production-deadwood-and-sun-coverage-2026-12-17) | presentation | Production deadwood and sun coverage (2026-12-17) | implemented |
+| [594](presentation.md#adr-594-mirrored-scenery-2026-12-17) | presentation | Mirrored scenery (2026-12-17) | implemented |
+| [595](presentation.md#adr-595-hero-selection-by-faction-2026-12-17) | presentation | Hero selection by faction (2026-12-17) | implemented |
+| [596](artifacts.md#adr-596-treasure-tier-and-set-colour-2026-12-17) | artifacts | Treasure tier and set colour (2026-12-17) | implemented |

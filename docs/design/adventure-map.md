@@ -80,7 +80,8 @@ Objects have a footprint and are entered only through their entrance tile, usual
 Objects from the owner's lists ADR-068, ADR-069 (built ADR-082, ADR-120) and ADR-077 (built ADR-079, ADR-080, ADR-084); questions `MAP-n`.
 The generator places them as treasure by value ([random-maps.md](random-maps.md#pipeline)).
 
-- **Artifact tiers** (MAP-1): **Minor**, **Major**, **Relic** as in `artifacts.csv`. Assembled relics never drop; their pieces do (ADR-121).
+- **Artifact tiers** progress from **Treasure** through **Minor** and **Major** to **Relic** (ADR-596).
+  Assembled relics enter play through their pieces (ADR-121).
   Relics are drawn from a pool without repeats, refilled when empty, so a hero may hold two copies.
 - **Visit scopes** (data of the object definition, state in the map format): *weekly* (a per-object counter reset on Monday: one reward a
   week unless someone took it; an emptied object says so), *once per hero* (visited-by set), *first visitor* (spent after one visit),

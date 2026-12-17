@@ -46,7 +46,7 @@ public class SpellScrollTests
         var catalog = ArtifactCatalog.Default;
 
         Assert.Equal([Scroll(1), Scroll(2), Scroll(3), Scroll(4)], catalog.Scrolls.Select(s => s.Id));
-        Assert.Equal([ArtifactTier.Minor, ArtifactTier.Major, ArtifactTier.Relic, ArtifactTier.Relic], catalog.Scrolls.Select(s => s.Tier));
+        Assert.Equal([ArtifactTier.Treasure, ArtifactTier.Minor, ArtifactTier.Major, ArtifactTier.Relic], catalog.Scrolls.Select(s => s.Tier));
         Assert.All(catalog.Scrolls, s => Assert.Equal(ArtifactSlot.Misc, s.Slot));
         Assert.All(catalog.Scrolls, s => Assert.Null(s.Spell));
         Assert.Equal([1, 2, 3, 4], catalog.Scrolls.Select(s => s.ScrollLevel!.Value));
@@ -147,7 +147,7 @@ public class SpellScrollTests
         state.Setup.SetRules(state.Rules with { Bans = levelOne.Skip(1).Aggregate(MapBans.None, (b, id) => b.With(MapBanKind.Spell, id.Value, banned: true)) });
         var session = Start(state);
 
-        var drawn = Enumerable.Range(0, 2000).Select(_ => session.Artifacts.Draw(ArtifactTier.Minor)!.Value).ToList();
+        var drawn = Enumerable.Range(0, 2000).Select(_ => session.Artifacts.Draw(ArtifactTier.Treasure)!.Value).ToList();
         var scrolls = drawn.Where(id => state.Artifacts.Get(id).IsScroll).ToList();
 
         Assert.InRange(scrolls.Count, 60, 140); // 5 % of 2000

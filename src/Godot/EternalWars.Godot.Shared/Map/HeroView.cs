@@ -44,7 +44,7 @@ public partial class HeroView : Node3D
     /// <summary>How far the rider leans into its walk as it speeds up or slows down, in degrees.</summary>
     private const float LeanDegrees = 6f;
 
-    private readonly MeshInstance3D _ring = new() { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+    private readonly Node3D _selection = new() { Visible = false };
     private readonly Dictionary<FigurePaint, StandardMaterial3D> _paints = [];
     private Node3D _body = null!;
     private Hero _hero = null!;
@@ -68,10 +68,10 @@ public partial class HeroView : Node3D
 
     public bool Selected
     {
-        get => _ring.Visible;
+        get => _selection.Visible;
         set
         {
-            _ring.Visible = value;
+            _selection.Visible = value;
             foreach (var (paint, material) in _paints)
             {
                 if (paint is not (FigurePaint.Glow or FigurePaint.Side))
@@ -108,24 +108,8 @@ public partial class HeroView : Node3D
         _body.Position = new Vector3(0, BodyHeight, 0);
         _body.RotationDegrees = new Vector3(0, RestingTurn, 0);
         AddChild(_body);
-        _ring.Mesh = new TorusMesh
-        {
-            InnerRadius = 0.41f,
-            OuterRadius = 0.55f,
-            // The selection ring in its owner's colour (ADR-309): the colour of the player whose HUD selected it.
-            Material = new StandardMaterial3D { AlbedoColor = Palette.ForPlayer(context.State, hero.Owner), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
-        };
-        _ring.AddChild(new MeshInstance3D
-        {
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            Mesh = new TorusMesh
-            {
-                InnerRadius = 0.54f,
-                OuterRadius = 0.585f,
-                Material = new StandardMaterial3D { AlbedoColor = new Color("ffe6ac"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
-            },
-        });
-        AddChild(_ring);
+        _selection.AddChild(HeroSelection.Create(ProgressionService.TownOf(context.State, hero), color));
+        AddChild(_selection);
 
         this.SubscribeWhileInTree<HeroMoved>(events, e =>
         {
@@ -289,12 +273,12 @@ public partial class HeroView : Node3D
     private void UpdateVisibility() =>
         Visible = _context is null || (_shownPosition.Level == _context.Level && _context.CanSee(_hero) && _context.Shows(MapLayer.Heroes));
 
-    // Keep the rider upright while the selection ring follows the rolling surface (ADR-573).
+    // Keep the rider upright while the selection effect follows the rolling surface (ADR-573).
     private void Place(Vector3 at, int level)
     {
         Position = at;
         var normal = MapSpace.GroundNormal(_context!.State.Map, level, at.X, at.Z);
-        _ring.Transform = new Transform3D(new Basis(new Quaternion(Vector3.Up, normal)), normal * 0.065f);
+        _selection.Transform = new Transform3D(new Basis(new Quaternion(Vector3.Up, normal)), normal * 0.065f);
     }
 
     private Vector3 OnGround(MapPosition position) => MapSpace.ToGround(_context!.State.Map, position);

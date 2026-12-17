@@ -18,8 +18,7 @@ public enum DropMark
 }
 
 /// <summary>
-/// The look artifacts share on every screen (HXS-13, ADR-407): each rarity's colour (minor blue, major yellow, relic orange, a set's piece green,
-/// <see cref="UiTheme"/>'s tokens), the icons once they are drawn, and the text buttons' tint until the tiles replace them.
+/// Shared artifact icons and rarity colours for inventory and other UI screens (ADR-596).
 /// </summary>
 public static class ArtifactLook
 {
@@ -28,6 +27,7 @@ public static class ArtifactLook
     /// <summary>The colour of <paramref name="rarity"/>.</summary>
     public static Color Colour(ArtifactRarity rarity) => rarity switch
     {
+        ArtifactRarity.Treasure => UiTheme.RarityTreasure,
         ArtifactRarity.Major => UiTheme.RarityMajor,
         ArtifactRarity.Relic => UiTheme.RarityRelic,
         ArtifactRarity.SetPiece => UiTheme.RaritySetPiece,
@@ -37,7 +37,7 @@ public static class ArtifactLook
     /// <summary>The colour of <paramref name="artifact"/>'s rarity.</summary>
     public static Color Colour(ArtifactDefinition artifact) => Colour(ArtifactRarities.Of(artifact));
 
-    /// <summary>The rarity's name in a tooltip: "Minor", "Major", "Relic", "Set piece".</summary>
+    /// <summary>The rarity's display name in a tooltip.</summary>
     public static string Name(ArtifactRarity rarity) => rarity == ArtifactRarity.SetPiece ? "Set piece" : rarity.ToString();
 
     /// <summary>The artifact's drawn icon (<c>icon_artifact_&lt;id&gt;.png</c>) at <paramref name="size"/> pixels, or null while it has none.</summary>
@@ -89,7 +89,7 @@ public static class ArtifactLook
 }
 
 /// <summary>
-/// A rarity's corner mark (HXS-13, ADR-407), so the colour is never the only cue: a dot for minor, a diamond for major, a star for a relic, three
+/// A rarity's corner mark (ADR-596): a square for treasure, a dot for minor, a diamond for major, a star for a relic, three
 /// leaves for a set's piece, in the rarity's colour outlined in black. Drawn in code until the marks are drawn as art.
 /// </summary>
 public partial class RarityMark : Control
@@ -127,6 +127,9 @@ public partial class RarityMark : Control
         {
             switch (rarity)
             {
+                case ArtifactRarity.Treasure:
+                    DrawColoredPolygon(Shape(centre, radius + grow, 4, 1f, MathF.PI / 4), paint);
+                    break;
                 case ArtifactRarity.Minor:
                     DrawCircle(centre, radius * 0.6f + grow, paint);
                     break;

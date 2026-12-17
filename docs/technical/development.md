@@ -317,7 +317,10 @@ and reimport. Restoration refuses to overwrite subsequent edits.
 
 Build and import Game and MapEditor sequentially. In a separate linked and imported copy, run
 `./tools/material-probe/run.ps1 -CopyRoot $copy -Godot $godot` to exercise both orders, wind,
-preview reuse and light/full/light transitions. It temporarily instruments the copy. Rebuild before
+preview reuse and light/full/light transitions. The probe also checks mirrored scenery, including
+double reflections, shadow meshes and levels of detail. The game exits through its audio director
+so the mixer can release playback even with the Dummy driver. ObjectDB and RID leak warnings
+fail the probe. It temporarily instruments the copy. Rebuild before
 exporting. Launch the standalone release from its output directory with `--verbose --log-file <file>`
 at High and Low on each fixture below. Use a fresh process for each. Check the pack against the
 current audit with `python tools/material-export.py $pack --audit $audit` and the log flags below.

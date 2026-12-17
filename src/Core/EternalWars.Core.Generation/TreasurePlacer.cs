@@ -42,7 +42,7 @@ public static partial class TreasurePlacer
     /// <summary>A band's density is piles per this many tiles of the zone (HoMM3's; ADR-418, placeholder for step 6's tuning).</summary>
     public const int DensityArea = 500;
 
-    public const int ArtifactThreshold = 4000;
+    public const int ArtifactThreshold = 2000;
 
     /// <summary>A map marketplace (ADR-067) can be a pile only where the draw is worth this much (placeholder).</summary>
     public const int MarketplaceThreshold = 4000;
@@ -809,7 +809,7 @@ public static partial class TreasurePlacer
     /// </summary>
     private static ArtifactDefinition? PickArtifact(ArtifactCatalog artifacts, int value, GameRandom random, HashSet<Domain.Common.ArtifactId> relics, bool relic)
     {
-        foreach (var tier in new[] { ArtifactTier.Relic, ArtifactTier.Major, ArtifactTier.Minor }.Where(t => ArtifactValue(t) <= value && (relic || t != ArtifactTier.Relic)))
+        foreach (var tier in new[] { ArtifactTier.Relic, ArtifactTier.Major, ArtifactTier.Minor, ArtifactTier.Treasure }.Where(t => ArtifactValue(t) <= value && (relic || t != ArtifactTier.Relic)))
         {
             var choices = artifacts.OfTier(tier).Where(a => tier != ArtifactTier.Relic || !relics.Contains(a.Id)).OrderBy(a => a.Id).ToList();
             if (choices.Count > 0)

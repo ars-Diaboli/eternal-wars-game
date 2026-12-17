@@ -197,10 +197,9 @@ public class HeroReadoutTests
         var (state, hero) = Dressed(backpack: Backpack);
         var catalog = state.Artifacts;
 
-        Assert.Equal([4, 3, 1, 0, 2], ArtifactOrder.Of(catalog, hero.Artifacts.Backpack, BackpackSort.Slot)); // head (major first), ring (relic first), boots
+        Assert.Equal([4, 3, 1, 0, 2], ArtifactOrder.Of(catalog, hero.Artifacts.Backpack, BackpackSort.Slot)); // head (minor first), ring (relic first), boots
         var tier = ArtifactOrder.Of(catalog, hero.Artifacts.Backpack, BackpackSort.Tier);
-        Assert.Equal([1, 2, 4], tier.Take(3)); // relic, set piece, major
-        Assert.Equal([0, 3], tier.Skip(3).Order());
+        Assert.Equal([1, 2, 4, 0, 3], tier); // relic, set piece, minor, then two treasures by value
         var values = ArtifactOrder.Of(catalog, hero.Artifacts.Backpack, BackpackSort.Value).Select(i => ArtifactValue.Of(catalog, catalog.Get(Backpack[i]))).ToList();
         Assert.Equal(values.OrderDescending(), values);
         Assert.Equal([4, 3, 2, 1, 0], ArtifactOrder.Of(catalog, hero.Artifacts.Backpack, BackpackSort.Newest));
@@ -219,14 +218,15 @@ public class HeroReadoutTests
     // Rarity --------------------------------------------------------------------------------------------------------
 
     [Theory]
-    [InlineData("iron-band", ArtifactRarity.Minor)]
-    [InlineData("helm-of-chaos", ArtifactRarity.Major)]
-    [InlineData("dawn-banner", ArtifactRarity.Relic)]
+    [InlineData("iron-band", ArtifactRarity.Treasure)]
+    [InlineData("helm-of-chaos", ArtifactRarity.Minor)]
+    [InlineData("dawn-banner", ArtifactRarity.Major)]
+    [InlineData("gilded-hourglass", ArtifactRarity.Relic)]
     [InlineData("ring-of-the-magi", ArtifactRarity.Relic)] // an assembled relic
     [InlineData("grail", ArtifactRarity.Relic)]
     [InlineData("pilgrims-boots", ArtifactRarity.SetPiece)] // a minor piece
-    [InlineData("hunters-mark", ArtifactRarity.SetPiece)] // a major piece
-    [InlineData("spell-scroll-2", ArtifactRarity.Major)] // a scroll takes its tier's
+    [InlineData("hearth-charm", ArtifactRarity.SetPiece)] // a treasure piece
+    [InlineData("spell-scroll-2", ArtifactRarity.Minor)] // a scroll takes its tier's
     public void EachArtifact_HasItsRarity(string artifact, ArtifactRarity rarity) =>
         Assert.Equal(rarity, ArtifactRarities.Of(ArtifactCatalog.Default, artifact));
 
@@ -236,6 +236,6 @@ public class HeroReadoutTests
         var catalog = ArtifactCatalog.Default;
         Assert.Equal(Enum.GetValues<ArtifactRarity>(), catalog.All.Select(ArtifactRarities.Of).Distinct().Order());
         var spell = catalog.ScrollSpells(1)[0];
-        Assert.Equal(ArtifactRarity.Minor, ArtifactRarities.Of(catalog, ArtifactCatalog.WithSpell("spell-scroll-1", spell)));
+        Assert.Equal(ArtifactRarity.Treasure, ArtifactRarities.Of(catalog, ArtifactCatalog.WithSpell("spell-scroll-1", spell)));
     }
 }

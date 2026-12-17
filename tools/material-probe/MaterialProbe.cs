@@ -1,4 +1,5 @@
 // Compile only in an isolated smoke-test copy of Shared/Map.
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 using Godot;
 
@@ -29,6 +30,7 @@ public static class MaterialProbe
             }
 
             loadedFull |= size == 1024;
+            SceneryModels.CheckReflections(size);
         }
     }
 
@@ -87,6 +89,80 @@ public static class MaterialProbe
 
 internal sealed partial class SceneryModels
 {
+    internal static void CheckReflections(int size)
+    {
+        var models = new SceneryModels(size);
+        var names = SceneryVariants.All.Select(v => v.Model).Where(name => TerrainArt.For(name)?.Mirror == true)
+            .Concat(["scenery_rock_huge_green", "scenery_rock_huge_fire"]);
+        var count = 0;
+        foreach (var name in names)
+        {
+            CheckModel(name, models.LoadVariant(name), Transform3D.Identity);
+        }
+
+        foreach (var art in SceneryArt.Default.Models.Where(m => m.Facing == SceneryFacing.Front))
+        {
+            CheckModel(art.Model, models.FindArt(art), Transform3D.FlipX);
+        }
+
+        GD.Print($"Checked {count} reflected variants at {size}");
+
+        void CheckModel(string name, SceneryModel? model, Transform3D orientation)
+        {
+            if (model is null) throw new InvalidDataException(name);
+            foreach (var (mesh, part) in model.Parts)
+            {
+                var place = orientation * part;
+                var reflected = models.ForInstance(mesh, place);
+                if (reflected == mesh || reflected != models.ForInstance(mesh, place) ||
+                    mesh != models.ForInstance(mesh, Transform3D.FlipX * place))
+                {
+                    throw new InvalidDataException($"Reflection cache or double reflection: {name}");
+                }
+
+                CheckWinding((ArrayMesh)mesh, (ArrayMesh)reflected);
+            }
+            count++;
+        }
+    }
+
+    private static void CheckWinding(ArrayMesh source, ArrayMesh reflected)
+    {
+        if (source.GetSurfaceCount() != reflected.GetSurfaceCount() || source.GetAabb() != reflected.GetAabb())
+            throw new InvalidDataException("Reflection changed surface count or bounds");
+
+        for (var i = 0; i < source.GetSurfaceCount(); i++)
+        {
+            var before = source.SurfaceGetArrays(i);
+            var after = reflected.SurfaceGetArrays(i);
+            if (source.SurfaceGetMaterial(i) != reflected.SurfaceGetMaterial(i) ||
+                !before[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(after[(int)Mesh.ArrayType.Vertex].AsVector3Array()))
+                throw new InvalidDataException("Reflection changed material or vertices");
+
+            var expected = before[(int)Mesh.ArrayType.Index].AsInt32Array();
+            for (var j = 0; j < expected.Length; j += 3)
+                (expected[j], expected[j + 1]) = (expected[j + 1], expected[j]);
+            if (!expected.SequenceEqual(after[(int)Mesh.ArrayType.Index].AsInt32Array()))
+                throw new InvalidDataException("Incorrect triangle winding");
+
+            var original = source.Get("_surfaces").AsGodotArray()[i].AsGodotDictionary();
+            var copy = reflected.Get("_surfaces").AsGodotArray()[i].AsGodotDictionary();
+            if (!original.TryGetValue("lods", out var levels)) continue;
+            var lods = levels.AsGodotArray();
+            var reversed = copy["lods"].AsGodotArray();
+            if (lods.Count != reversed.Count) throw new InvalidDataException("Missing LOD");
+            for (var j = 0; j < lods.Count; j += 2)
+            {
+                if (lods[j].AsDouble() != reversed[j].AsDouble() ||
+                    lods[j + 1].AsByteArray().SequenceEqual(reversed[j + 1].AsByteArray()))
+                    throw new InvalidDataException("LOD distance changed or indices unchanged");
+            }
+        }
+
+        if (source.ShadowMesh is { } shadow)
+            CheckWinding(shadow, reflected.ShadowMesh ?? throw new InvalidDataException("Missing shadow mesh"));
+    }
+
     internal static void Probe(int size)
     {
         static void Check(bool ok)

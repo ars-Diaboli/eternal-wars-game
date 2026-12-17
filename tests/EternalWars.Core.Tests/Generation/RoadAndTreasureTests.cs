@@ -135,9 +135,11 @@ public class RoadAndTreasureTests
             Zones = [.. Duel().Zones.Select(z => z.Id == "centre" ? z with { Treasure = [new TreasureBand(500, 3000, 9), new TreasureBand(10000, 15000, 2)] } : z)],
         };
 
-        var (map, treasure) = WithTreasure(template);
+        // Use a seed without extra Seer's Hut quest piles when counting the bands alone.
+        var (map, treasure) = WithTreasure(template, seed: 1);
 
         Assert.Empty(map.Problems);
+        Assert.Empty(treasure.OfType<QuestSite>());
         Assert.Equal(template.Zones.Select((z, i) => z.Treasure.Sum(b => b.Piles(map.Layout.Tiles(template.RollZone(i)).Count))).Sum(), map.Piles.Count);
         Assert.Equal(treasure.Select(t => t.Id.Value).Order(), map.Piles.SelectMany(p => p.Objects).Select(id => id.Value).Order());
         var centre = template.Zones.Select((z, i) => (z, i)).Single(p => p.z.Id == "centre").i;
@@ -168,7 +170,8 @@ public class RoadAndTreasureTests
         var centre = Duel().Zones.Select((z, i) => (z, i)).Single(p => p.z.Id == "centre").i;
         var template = Duel() with { Zones = [.. Duel().Zones.Select(z => z.Id == "centre" ? z with { Treasure = [new TreasureBand(500, 1500, Density: 6)] } : z)] };
 
-        var (map, _) = WithTreasure(template);
+        var (map, treasure) = WithTreasure(template, seed: 1);
+        Assert.Empty(treasure.OfType<QuestSite>());
 
         var tiles = map.Layout.Tiles(centre).Count;
         Assert.Equal((int)Math.Round(tiles * 6.0 / TreasurePlacer.DensityArea, MidpointRounding.AwayFromZero), map.Piles.Count(p => p.Zone == centre));
@@ -216,8 +219,9 @@ public class RoadAndTreasureTests
         var relics = valuable.OfType<ArtifactPickup>().Where(a => a.Tier == ArtifactTier.Relic).Select(a => ArtifactCatalog.BaseOf(a.Artifact!.Value)).ToList();
         Assert.NotEmpty(valuable.OfType<ArtifactPickup>());
         Assert.Equal(relics.Count, relics.Distinct().Count());
-        // Below a hoard's value only spell scrolls of the first level (a pile from 2000).
-        Assert.All(cheap.OfType<ArtifactPickup>(), a => Assert.Equal(1, ArtifactCatalog.Default.Get(a.Artifact!.Value).ScrollLevel));
+        Assert.Equal(2000, TreasurePiles.HoardFrom);
+        Assert.Contains(cheap.OfType<ArtifactPickup>(), a => !ArtifactCatalog.Default.Get(a.Artifact!.Value).IsScroll);
+        Assert.All(cheap.OfType<ArtifactPickup>(), a => Assert.Equal(ArtifactTier.Treasure, ArtifactCatalog.Default.Get(a.Artifact!.Value).Tier));
         Assert.True(cheap.OfType<ResourcePile>().Count() > cheap.OfType<TreasureChest>().Count());
     }
 

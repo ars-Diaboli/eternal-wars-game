@@ -252,6 +252,101 @@ vec4 varied_sample(int terrain, vec3 p, vec2 cell, vec3 sides, vec3 dx, vec3 dy,
 	return (result * w.x + t1 * w.y + t2 * w.z + t3 * w.w) / total;
 }
 
+// TerrainType values from the terrain map (ADR-591).
+const int DIRT = 1;
+const int ROUGH = 2;
+const int HIGHLANDS = 3;
+const int FOREST_FLOOR = 4;
+const int WASTELAND = 5;
+const int SNOW = 6;
+const int LAVA = 7;
+const int SUBTERRANEAN = 8;
+const int SAND = 9;
+const int SWAMP = 10;
+const int ROCK = 12;
+const int BEACH = 13;
+const int ICE = 14;
+const int CURSED_LANDS = 16;
+const int ROCKY_GROUND = 17;
+const int TUNDRA = 18;
+const int STONE_CIRCLES = 19;
+const int COAL_MINE = 20;
+
+// Distances to the closest two jittered centres. Their difference falls to zero at a plate edge.
+vec2 patch_cells(vec2 p) {
+	vec2 nearest = vec2(9.0);
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 k = vec2(float(i), float(j));
+			vec2 v = k + 0.12 + 0.76 * hash32(floor(p) + k).xy - fract(p);
+			float d = dot(v, v);
+			nearest = vec2(min(nearest.x, d), min(nearest.y, max(nearest.x, d)));
+		}
+	}
+	return sqrt(nearest);
+}
+
+// Positions are in tiles, independent of texture shifts and camera zoom.
+float ground_pattern(vec2 p, int id) {
+	// Two prevailing directions for wind and strata.
+	vec2 a = vec2(0.86 * p.x + 0.51 * p.y, 0.86 * p.y - 0.51 * p.x);
+	vec2 b = vec2(0.94 * p.x - 0.34 * p.y, 0.94 * p.y + 0.34 * p.x);
+	vec2 warp = vec2(soft_noise(p * 0.49), soft_noise(p * 0.54 + 11.2)) - 0.5;
+	float grain = value_noise(p * 4.3) - 0.5;
+	float mottle = soft_noise(p * 1.5 + 3.4) - 0.5;
+	float n = 0.5;
+	if (id == SAND) {
+		// dune crests
+		float phase = 2.7 * b.y + 3.8 * soft_noise(b * vec2(0.31, 0.26)) + 0.55 * sin(b.x * 1.3);
+		n = 0.49 + 0.136 * sin(phase) + 0.045 * sin(phase * 2.0) + 0.15 * warp.x;
+	} else if (id == BEACH) {
+		float h = soft_noise(vec2(p.x * 0.15, p.y * 1.26 + warp.x * 0.88));
+		n = 0.51 + 0.85 * (h - 0.5) + 0.26 * mottle;
+	} else if (id == DIRT) {
+		n = 0.50 + 0.83 * (soft_noise((p + warp) * 0.84 + 7.3) - 0.5) + 0.28 * mottle;
+	} else if (id == ROUGH) {
+		vec2 c = patch_cells(p * 1.35 + warp * 1.12);
+		n = 0.40 + 0.19 * (1.0 - smoothstep(0.10, 0.52, c.x)) + 0.46 * mottle + 0.44 * warp.x;
+	} else if (id == WASTELAND) {
+		vec2 c = patch_cells(p * 0.43 + warp * 0.39);
+		n = 0.54 - 0.18 * (1.0 - smoothstep(0.0, 0.14, c.y - c.x)) * smoothstep(-0.25, 0.16, mottle + 0.08) + 0.44 * warp.y + 0.16 * mottle;
+	} else if (id == HIGHLANDS) {
+		n = 0.49 + 0.89 * (soft_noise(a * vec2(0.18, 0.85) + warp * 0.6) - 0.5) + 0.24 * mottle;
+	} else if (id == FOREST_FLOOR) {
+		vec2 c = patch_cells(p * 0.98 + warp * 0.88);
+		n = 0.44 + 0.21 * (1.0 - smoothstep(0.07, 0.46, c.x)) + 0.56 * warp.y + 0.29 * mottle;
+	} else if (id == SWAMP) {
+		float h = soft_noise((p + 1.4 * warp) * 0.45 + 17.0);
+		n = 0.34 + 0.26 * smoothstep(0.025, 0.145, abs(h - 0.5)) + 0.21 * mottle;
+	} else if (id == TUNDRA) {
+		n = 0.5 + 0.87 * (soft_noise(b * vec2(1.2, 0.48) + warp * 0.95) - 0.5) + 0.32 * warp.x;
+	} else if (id == SNOW) {
+		n = 0.5 + 0.82 * (soft_noise(a * vec2(0.14, 1.22) + warp * 0.48 + 4.8) - 0.5) + 0.12 * mottle;
+	} else if (id == ICE) {
+		vec2 c = patch_cells(b * 0.58 + warp * 0.24);
+		n = 0.46 + 0.22 * (1.0 - smoothstep(0.01, 0.095, c.y - c.x)) + 0.62 * warp.x;
+	} else if (id == STONE_CIRCLES) {
+		vec2 c = patch_cells(p * 0.62 + warp * 0.39);
+		n = 0.55 - 0.21 * (1.0 - smoothstep(0.01, 0.12, abs(c.x - 0.33))) + 0.33 * mottle + 0.24 * warp.y;
+	} else if (id == ROCKY_GROUND) {
+		vec2 c = patch_cells(a * vec2(0.52, 1.02) + warp * 0.13);
+		n = 0.39 + 0.24 * smoothstep(0.0, 0.29, c.y - c.x) + 0.38 * mottle;
+	} else if (id == ROCK) {
+		n = 0.50 + 0.84 * (soft_noise(b * vec2(1.78, 0.23) + warp * 0.39) - 0.5) + 0.28 * mottle;
+	} else if (id == SUBTERRANEAN) {
+		n = 0.51 + 0.13 * sin(21.0 * soft_noise(p * 0.34 + warp * 0.6)) + 0.21 * mottle;
+	} else if (id == CURSED_LANDS) {
+		float h = soft_noise(p * 0.54 + 1.12 * warp);
+		n = 0.55 - 0.23 * (1.0 - smoothstep(0.0, 0.053, abs(h - 0.46))) * smoothstep(-0.36, 0.08, warp.y) + 0.37 * mottle;
+	} else if (id == COAL_MINE) {
+		n = 0.5 + 0.98 * (soft_noise(a * vec2(0.22, 2.4) + warp * 0.8) - 0.5) + 0.29 * warp.y;
+	} else if (id == LAVA) {
+		vec2 c = patch_cells(p * 0.72 + warp * 0.77);
+		n = 0.41 + 0.23 * smoothstep(0.09, 0.49, c.x) + 0.23 * mottle;
+	}
+	return smoothstep(0.33, 0.66, n + 0.09 * grain);
+}
+
 // Tint each contributing ground before the height blend so patches follow the material at borders.
 vec3 patch_tint(int terrain, float t) {
 	int palette = patch_palette[terrain];
@@ -346,13 +441,18 @@ void fragment() {
 	vec3 glow = vec3(0.0);
 	float ground_height = 0.0;
 	float grass = float(terrains.x == grass_id);
-	float heath = soft_noise(at * 0.52 + vec2(23.5, 17.1)) * 0.57
-		+ value_noise(at * 1.72) * 0.28 + value_noise(at * 6.4) * 0.15;
-	float patch_t = smoothstep(0.33, 0.66, heath);
+	// Most pixels need one pattern. Only evaluate additional patterns inside the blend band.
+	vec4 patch_t = vec4(0.0);
+	int count = influence.x >= 1.0 ? 1 : 4;
+	for (int i = 0; i < count; i++) {
+		if (influence[i] > 0.0 && influence[i] + reach > strongest && patch_palette[terrains[i]] != 0) {
+			patch_t[i] = ground_pattern(at, terrains[i]);
+		}
+	}
 	if (influence.x >= 1.0) {
 		// Well inside a tile of one terrain (most pixels): that terrain alone.
 		vec4 texel = varied_sample(terrains.x, p, cell, sides, dx, dy, detail, glow);
-		color = texel.rgb * patch_tint(terrains.x, patch_t);
+		color = texel.rgb * patch_tint(terrains.x, patch_t.x);
 		ground_height = texel.a * height_relief;
 	} else {
 		vec4 c0 = vec4(0.0); vec4 c1 = vec4(0.0); vec4 c2 = vec4(0.0); vec4 c3 = vec4(0.0);
@@ -361,22 +461,22 @@ void fragment() {
 		vec4 heights = vec4(-1.0);
 		if (influence.x > 0.0 && influence.x + reach > strongest) {
 			c0 = varied_sample(terrains.x, p, cell, sides, dx, dy, d0, g0);
-			c0.rgb *= patch_tint(terrains.x, patch_t);
+			c0.rgb *= patch_tint(terrains.x, patch_t.x);
 			heights.x = influence.x + c0.a * height_relief;
 		}
 		if (influence.y > 0.0 && influence.y + reach > strongest) {
 			c1 = varied_sample(terrains.y, p, cell, sides, dx, dy, d1, g1);
-			c1.rgb *= patch_tint(terrains.y, patch_t);
+			c1.rgb *= patch_tint(terrains.y, patch_t.y);
 			heights.y = influence.y + c1.a * height_relief;
 		}
 		if (influence.z > 0.0 && influence.z + reach > strongest) {
 			c2 = varied_sample(terrains.z, p, cell, sides, dx, dy, d2, g2);
-			c2.rgb *= patch_tint(terrains.z, patch_t);
+			c2.rgb *= patch_tint(terrains.z, patch_t.z);
 			heights.z = influence.z + c2.a * height_relief;
 		}
 		if (influence.w > 0.0 && influence.w + reach > strongest) {
 			c3 = varied_sample(terrains.w, p, cell, sides, dx, dy, d3, g3);
-			c3.rgb *= patch_tint(terrains.w, patch_t);
+			c3.rgb *= patch_tint(terrains.w, patch_t.w);
 			heights.w = influence.w + c3.a * height_relief;
 		}
 		float top = max(max(max(heights.x, heights.y), max(heights.z, heights.w)), 0.0);
@@ -445,6 +545,8 @@ void fragment() {
 
 	// Follow the actual grass contribution through splat transitions, including patches under rock.
 	if (grass > 0.0) {
+		float heath = soft_noise(at * 0.52 + vec2(23.5, 17.1)) * 0.57
+			+ value_noise(at * 1.72) * 0.28 + value_noise(at * 6.4) * 0.15;
 		float meadow = smoothstep(0.026, 0.12, color.g - color.r * 0.77) * grass;
 		vec3 palette = mix(vec3(0.36, 0.63, 0.98), vec3(1.65, 1.22, 0.82), smoothstep(0.33, 0.63, heath));
 		color = mix(color, color * palette, meadow);
