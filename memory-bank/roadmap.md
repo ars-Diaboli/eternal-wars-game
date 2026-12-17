@@ -50,7 +50,10 @@ minimap, editor UI, 2D harness.
 - [x] Blend fixed sites and scenery into terrain, keep collectables on natural ground and dress hamlet yards in game and editor (ADR-605).
 - [x] Winter cover follows fixed buildings, mines, deposits and landmarks while leaving pickups and guards clear (ADR-606).
 - [x] Snow and ice dress nature models in snow, with conifers and denser treeline stands on snowy maps (ADR-604).
-- [x] Working mines, abandoned mines and deposits have full 3×2 models, passable outside entrances and optional neutral guards (ADR-599).
+- [x] Working mines, abandoned mines and deposits have compact 3×2 workshops, ruins and exposed seams with passable outside entrances and optional neutral guards (ADR-599, ADR-603).
+- [x] The sawmill has a moving frame saw, occasional sawdust, drying racks, a log ramp and a stationary ruined counterpart (ADR-607).
+- [x] Animate the other five working mines, abandoned sites and deposits. Hide smoke behind fog of war (ADR-611).
+- [x] Working and abandoned mines and deposits expose more stock at both 15 degree viewing angles, with polished gold on coins and seams (ADR-608).
 
 ## Phase 2: Armies and combat ✅
 - [x] Built: command pipeline and replays (ADR-036), `sim` tool, chest tiers (ADR-039), creature data and stacks (ADR-037), tactical

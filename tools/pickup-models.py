@@ -550,31 +550,7 @@ def export(folder, name, width):
         attrs=dict(POSITION=attr(v[:,:3],"VEC3"),NORMAL=attr(v[:,3:6],"VEC3"),
                    TEXCOORD_0=attr(v[:,6:8],"VEC2"),COLOR_0=attr(v[:,8:],"VEC4",5121))
         doc["meshes"][0]["primitives"].append(dict(attributes=attrs,indices=attr(ind.ravel(),"SCALAR",5123),material=len(doc["materials"])))
-        pbr=dict(metallicFactor=.56 if finish=="metal" else .02,roughnessFactor=.87 if finish=="matte" else .29)
-        mat=dict(name="Pickup_"+finish,pbrMetallicRoughness=pbr)
-        if name == "object_pile_gold":
-            mat["name"] = "Pickup_coins"
-            pbr.update(metallicFactor=.96, roughnessFactor=.21)
-        elif name == "object_pile_crystal" and finish == ruby:
-            mat["name"] = "Pickup_crystal"
-            pbr.update(roughnessFactor=.13)
-        if finish=="timber":
-            pbr.update(baseColorTexture=dict(index=3))
-            mat["normalTexture"]=dict(index=1,scale=.35)
-        elif finish in ("metal","matte"):
-            pbr.update(baseColorTexture=dict(index=0),metallicRoughnessTexture=dict(index=2))
-            mat["normalTexture"]=dict(index=1,scale=.24 if finish=="metal" else .44)
-            if name == "object_pile_sulfur":
-                # A warm bounce on the unlit faces keeps the mineral yellow at dawn.
-                mat["emissiveFactor"] = [.076, .045, .0003]
-        elif finish=="coal":
-            mat["emissiveFactor"] = [.92,.065,.002]
-        elif finish=="glass":
-            mat.update(alphaMode="BLEND",doubleSided=True)
-            pbr.update(baseColorFactor=[1,1,1,.34],roughnessFactor=.13)
-        else:
-            mat["emissiveFactor"]=[.9,.13,.01] if finish=="fire" else (color(finish)*.085).tolist()
-        doc["materials"].append(mat)
+        doc["materials"].append(lib["pickup_material"](name, finish))
     if not 200 <= total <= 16000 or max(span*scale)>1:
         raise ValueError((name,total,span*scale))
     if "timber" not in groups:

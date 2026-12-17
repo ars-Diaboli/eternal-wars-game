@@ -1,25 +1,35 @@
-// A broad sky reflection and a narrow highlight keep polished coins legible
-// even on maps with no reflection probe. Stamped recesses retain their bronze tint.
+// Gold in the rock, washing pans and stamped coins shares the same reflected sky.
+// Keep a dark horizon between the sky and ground so facets still read without a probe.
 shader_type spatial;
+#include "mine_cycles.gdshaderinc"
+
+varying float phase;
 
 varying vec3 local;
 
 void vertex() {
 	local = VERTEX;
+	phase = site_time(TIME, MODEL_MATRIX[3].xz);
+	if (round(UV2.x) == float(BUCKET)) VERTEX.y += shaft_lift(phase);
 }
 
 void fragment() {
-	vec3 gold = vec3(0.94, 0.475, 0.044);
-	float luster = smoothstep(0.13, 0.58, COLOR.g);
-	vec3 metal = mix(vec3(0.51, 0.197, 0.019), gold, luster);
+	float luster = smoothstep(0.10, 0.53, COLOR.g);
+	vec3 metal = mix(vec3(0.61, 0.245, 0.02), vec3(1.0, 0.567, 0.051), luster);
 	ALBEDO = metal;
-	METALLIC = 0.96;
-	ROUGHNESS = mix(0.48, 0.385, luster);
+	METALLIC = 1.0;
+	ROUGHNESS = mix(0.37, 0.205, luster);
 	vec3 r = reflect(-VIEW, NORMAL);
-	float sky = smoothstep(-0.4, 0.85, r.y);
-	float band = r.x + 0.46 * r.y + dot(local, vec3(2.7, 0.35, -1.6));
-	float shine = 1.0 - smoothstep(0.0, 0.16, abs(band - 0.36));
-	float bevel = pow(max(0.0, dot(r, normalize(vec3(-0.7, 0.6, 0.4)))), 14.0);
-	EMISSION = metal * (0.065 + 0.15 * sky + 0.28 * shine)
-		+ vec3(1.0, 0.55, 0.12) * (0.32 * bevel + shine * shine * 0.14);
+	float sky = smoothstep(-0.16, 0.38, r.y);
+	float ground = 1.0 - smoothstep(-0.78, -0.24, r.y);
+	float band = r.x + 0.42 * r.y + dot(local, vec3(2.7, 0.35, -1.6));
+	float glint = 1.0 - smoothstep(0.02, 0.18, abs(fract(band * 0.53) - 0.5));
+	// Only sites carry a part number. Loose piles keep their static finish.
+	float sweep = mod(phase, 6.0) * 0.94 - 2.4;
+	float focus = abs(local.x + local.z * 0.43 + 0.21 * r.y - sweep);
+	float flash = step(0.5, UV2.x) * (1.0 - smoothstep(0.0, 0.097, focus));
+	float sun = pow(max(0.0, dot(r, normalize(vec3(-0.65, 0.63, 0.42)))), 24.0);
+	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+	EMISSION = metal * (0.105 + 0.34 * sky + 0.13 * ground + 0.14 * glint)
+		+ vec3(1.0, 0.78, 0.33) * (flash * (0.25 + 1.24 * glint) + 1.38 * sun + 0.48 * glint * glint + 0.3 * edge) * luster;
 }

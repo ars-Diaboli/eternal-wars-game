@@ -38,6 +38,10 @@ public partial class FogView : Node3D
     private int _height;
     private Image _image = null!;
     private ImageTexture _texture = null!;
+
+    /// <summary>This level's fading hidden and out-of-sight channels, including the hidden border.</summary>
+    internal Texture2D Mask => _texture;
+
     private ShaderMaterial _material = null!;
     private MeshInstance3D _screen = null!;
 

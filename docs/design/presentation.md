@@ -36,8 +36,20 @@ creatures and buildings, heraldic player colours, iconic map objects).
   landmark (Haven's cathedral, Academy's dome and minaret, Necropolis' obelisk, Inferno's spires and fire pit, Dungeon's crystals,
   Stronghold's great hut and totem, Sylvan's great tree, the swamp's hall on stilts), streets of houses and a market square, highest at the
   back, in its faction's colours and wall tops (merlons, stakes or rounded). Mines use all six tiles for equipment and stock,
-  leaving the south approach clear (ADR-599). Lumber has a saw and waterwheel, ore a loaded cart, gold washing pans, crystal a
-  hoist, mercury a still and sulfur drying beds. Abandoned sites have broken equipment and deposits show the raw resource.
+  leaving the south approach clear (ADR-599). The six workshops (ADR-603) have a frame saw and log ramp, a timbered
+  iron adit with rails, a gold headframe and winding house, a derrick over stepped crystal ledges, a whitewashed mercury
+  works with brick retorts and a domed kiln beside the sulfur cut. The banner flies above the fitted roofline.
+  The sawmill (ADR-607) stacks fresh planks between its saw and ramp. The blades move vertically and scatter
+  a little sawdust on every fourth downstroke. The abandoned saw is jammed and silent.
+  The ore cart pauses at the end of its rails, the gold winch raises a bucket and the crystal crane swings its load
+  (ADR-611). Warm retorts and chimney smoke mark working mercury sites. Sparks and heat rise from the sulfur kiln.
+  Smoke and vapor fade with visibility at their source and along their path. Ruins have still machinery, loose ropes
+  and occasional falling debris. Deposits keep mineral reflections and natural sulfur vents. Seams, fragments and stock share
+  the loose pile's material. The gold reflection and crystal glow stay on the exposed product. Timber frames, walls and
+  machinery retain their own finishes. A shallow footing supports each yard on rolling ground.
+  Resource sites turn 15 degrees left or right by tile (ADR-608). The yard fits inside its blocked tiles at either angle.
+  The turn stays fixed when a deposit becomes a mine or a ruined mine reopens. Gold shares the coins' polished
+  finish, with warm shadows, reflected sky and bright edges.
   Each other building has a shape of its own. Scenery follows its
   kind (peaks, water with a shore, trees, walls, ruins, dunes, rocks). Mirrored scenery keeps its intended
   silhouette and outward-facing surfaces through terrain changes and editor flips (ADR-594).

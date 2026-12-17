@@ -1,11 +1,19 @@
 // Simulate trapped light within each facet. Opaque depth keeps the overlapping
 // shards stable in the instanced map batch and avoids transparent sorting seams.
 shader_type spatial;
+#include "mine_cycles.gdshaderinc"
+
+varying float phase;
 
 varying vec3 local;
 
 void vertex() {
 	local = VERTEX;
+	phase = site_time(TIME, MODEL_MATRIX[3].xz);
+	if (round(UV2.x) == float(BASKET)) {
+		VERTEX = crane_position(VERTEX, BASKET, phase);
+		NORMAL.xz = turn(crane_angle(mod(phase, 15.0))) * NORMAL.xz;
+	}
 }
 
 void fragment() {
@@ -13,6 +21,7 @@ void fragment() {
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	vec3 ray = refract(-VIEW, NORMAL, 0.66);
 	float fold = dot(local, vec3(7.5, 6.0, -4.0)) + dot(ray, vec3(2.4, -3.1, 0.9));
+	fold += step(0.5, UV2.x) * (0.81 * sin(phase * 0.93 + local.x * 2.7) + 0.48 * sin(phase * 1.21 - local.z * 3.1));
 	float inner = pow(0.5 + 0.5 * sin(fold), 4.0);
 	float fracture = abs(fract(fold * 0.46 + dot(local, vec3(1.0, -4.0, 3.0))) - 0.5);
 	float caustic = 1.0 - smoothstep(0.0, max(0.022, fwidth(fold)), fracture);

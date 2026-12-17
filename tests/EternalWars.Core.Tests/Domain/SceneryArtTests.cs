@@ -16,6 +16,26 @@ public class SceneryArtTests
 
     private static MapObjectDefinition Row(string id) => MapObjectCatalog.Default.Get(id);
 
+    [Fact]
+    public void ResourceSitesTurnBothWaysAndStayClearOfTheApproach()
+    {
+        var turns = Enumerable.Range(0, 20).Select(x => ResourceModelLayout.SiteDegrees(new MapPosition(x, 6))).ToHashSet();
+        Assert.True(turns.SetEquals([-15f, 15f]));
+        var body = BuiltInMapObjects.MineFootprint;
+        foreach (var turn in turns)
+        {
+            var (sin, cos) = MathF.SinCos(turn * MathF.PI / 180f);
+            foreach (var x in new[] { -ResourceModelLayout.YardWidth / 2, ResourceModelLayout.YardWidth / 2 })
+            {
+                foreach (var z in new[] { -ResourceModelLayout.YardDepth / 2, ResourceModelLayout.YardDepth / 2 })
+                {
+                    Assert.True(MathF.Abs((x * cos) - (z * sin)) <= body.Width / 2f);
+                    Assert.True(MathF.Abs((x * sin) + (z * cos)) <= (body.Height - 1) / 2f);
+                }
+            }
+        }
+    }
+
     private static IReadOnlyList<DressedModel> Dress(AdventureMap map, string id, int x, int y, Orientation orientation = default)
     {
         var definition = Row(id);

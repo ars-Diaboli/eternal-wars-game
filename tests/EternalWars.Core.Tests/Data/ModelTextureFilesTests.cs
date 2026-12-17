@@ -39,6 +39,110 @@ public class ModelTextureFilesTests
     }
 
     [Fact]
+    public void MineModelsKeepEquipmentInsideTheBodyAndTheFootingBelowTheFloor()
+    {
+        var root = Path.Combine(Root(), Models, "objects");
+        foreach (var prefix in new[] { "mine", "mine_abandoned", "deposit" })
+        {
+            foreach (var resource in new[] { "lumber", "ore", "gold", "crystal", "mercury", "sulfur" })
+            {
+                using var site = Json(Path.Combine(root, $"object_{prefix}_{resource}.glb"));
+                if (site is null) continue;
+                var glb = site.RootElement;
+                var surfaces = Assert.Single(glb.GetProperty("meshes").EnumerateArray()).GetProperty("primitives").EnumerateArray().ToArray();
+                var saw = surfaces.Where(p => glb.GetProperty("materials")[p.GetProperty("material").GetInt32()]
+                    .GetProperty("name").GetString() == "MillSaw");
+                if (prefix == "mine" && resource == "lumber")
+                {
+                    var attributes = Assert.Single(saw).GetProperty("attributes");
+                    Assert.True(attributes.TryGetProperty("TEXCOORD_0", out _));
+                    Assert.True(attributes.TryGetProperty("COLOR_0", out _));
+                }
+                else
+                {
+                    Assert.Empty(saw);
+                }
+
+                var accessors = glb.GetProperty("accessors");
+                var positions = surfaces.Select(p => accessors[p.GetProperty("attributes").GetProperty("POSITION").GetInt32()]).ToList();
+                float Low(int axis) => positions.Min(p => p.GetProperty("min")[axis].GetSingle());
+                float High(int axis) => positions.Max(p => p.GetProperty("max")[axis].GetSingle());
+                Assert.InRange(High(0) - Low(0), 0f, 3f);
+                Assert.InRange(High(2) - Low(2), 0f, 2f);
+                Assert.InRange(High(1), 0f, 1.6f);
+                Assert.True(Low(1) < 0);
+                Assert.InRange(surfaces.Sum(p => accessors[p.GetProperty("indices").GetInt32()].GetProperty("count").GetInt32()) / 3, 4000, 10000);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("ore", "Pickup_metal")]
+    [InlineData("gold", "Pickup_coins")]
+    [InlineData("crystal", "Pickup_crystal")]
+    [InlineData("mercury", "Pickup_metal")]
+    [InlineData("sulfur", "MineAir")]
+    public void MineAnimationSurfacesHavePartNumbersAndMatchTheSiteState(string resource, string mineral)
+    {
+        foreach (var prefix in new[] { "mine", "mine_abandoned", "deposit" })
+        {
+            using var site = Json(Path.Combine(Root(), Models, "objects", $"object_{prefix}_{resource}.glb"));
+            if (site is null) continue;
+            var glb = site.RootElement;
+            var surfaces = Assert.Single(glb.GetProperty("meshes").EnumerateArray()).GetProperty("primitives").EnumerateArray()
+                .ToDictionary(p => glb.GetProperty("materials")[p.GetProperty("material").GetInt32()].GetProperty("name").GetString()!,
+                              p => p.GetProperty("attributes"), StringComparer.Ordinal);
+            var active = prefix == "mine";
+            Assert.Equal(prefix != "deposit", surfaces.ContainsKey("MineMotion"));
+            Assert.Equal(resource == "sulfur" || (active && resource is "ore" or "mercury"), surfaces.ContainsKey("MineAir"));
+            Assert.Equal(active && resource == "sulfur", surfaces.ContainsKey("MineHeat"));
+            Assert.Contains(mineral, surfaces.Keys);
+            foreach (var (name, attributes) in surfaces.Where(pair => pair.Key == mineral || pair.Key.StartsWith("Mine", StringComparison.Ordinal)))
+            {
+                Assert.True(attributes.TryGetProperty("TEXCOORD_1", out var tag), $"{prefix}_{resource} / {name}");
+                var accessors = glb.GetProperty("accessors");
+                var tags = accessors[tag.GetInt32()];
+                Assert.Equal("VEC2", tags.GetProperty("type").GetString());
+                Assert.Equal(accessors[attributes.GetProperty("POSITION").GetInt32()].GetProperty("count").GetInt32(), tags.GetProperty("count").GetInt32());
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("gold", "Pickup_coins")]
+    [InlineData("crystal", "Pickup_crystal")]
+    [InlineData("sulfur", "Pickup_matte")]
+    [InlineData("ore", "Pickup_metal")]
+    [InlineData("mercury", "Pickup_metal")]
+    [InlineData("lumber", "Pickup_timber")]
+    public void ResourceFragmentsUsePileMaterialsOnlyOnProductSurfaces(string resource, string signature)
+    {
+        var root = Path.Combine(Root(), Models, "objects");
+        using var pile = Json(Path.Combine(root, $"object_pile_{resource}.glb"));
+        if (pile is null) return; // Git LFS pointer
+        var finishes = pile.RootElement.GetProperty("materials").EnumerateArray()
+            .ToDictionary(m => m.GetProperty("name").GetString()!, StringComparer.Ordinal);
+        foreach (var prefix in new[] { "mine", "mine_abandoned", "deposit" })
+        {
+            using var site = Json(Path.Combine(root, $"object_{prefix}_{resource}.glb"));
+            if (site is null) continue;
+            var glb = site.RootElement;
+            var surfaces = Assert.Single(glb.GetProperty("meshes").EnumerateArray()).GetProperty("primitives").EnumerateArray()
+                .Select(p => glb.GetProperty("materials")[p.GetProperty("material").GetInt32()]).ToList();
+            Assert.Contains(surfaces, m => m.GetProperty("name").GetString() == signature);
+            Assert.Contains(surfaces, m => m.GetProperty("name").GetString() == "Weathered");
+            foreach (var material in surfaces)
+            {
+                var name = material.GetProperty("name").GetString()!;
+                if (name.StartsWith("Pickup_", StringComparison.Ordinal))
+                {
+                    Assert.True(JsonElement.DeepEquals(finishes[name], material), $"{prefix}_{resource} / {name}");
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void DeclaredVariantsHaveOneMeshAndBothFinishTiers()
     {
         var root = Path.Combine(Root(), Models);

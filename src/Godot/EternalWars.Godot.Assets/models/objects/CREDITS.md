@@ -36,5 +36,9 @@ Each of the 117 rows in `src/Core/data/artifacts.csv` has an `object_artifact_<i
 ## Resource sites and obelisk
 
 The six working mines, six abandoned mines, six deposits and obelisk are original models from
-`tools/mine-models.py`. The models share three 256 px `object_quarry_*` textures in `textures/`.
+`tools/mine-models.py`. The workshops use the owner's architectural reference (ADR-603). All four shared
+256 px `object_quarry_*` textures come from the mine and pickup generators. Timber uses the pickup grain.
+Mine fragments and the matching adventure pickups share material recipes. Gold and crystal surfaces use the game's
+`coin_gold` and `red_crystal` shaders. The working lumbermill uses `mill_saw` on its sash and shavings (ADR-607).
+The other sites use the second UV set to drive their equipment, mineral highlights and airborne effects (ADR-611).
 No external art is required. The script uses NumPy for generation.

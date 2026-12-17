@@ -230,10 +230,14 @@
 | [600](#adr-600-shaped-roadbeds-and-regional-wear-2026-12-17) | Shaped roadbeds and regional wear (2026-12-17) | implemented |
 | [601](#adr-601-reuse-prepared-ground-plants-2026-12-17) | Reuse prepared ground plants (2026-12-17) | implemented |
 | [602](#adr-602-optional-labels-at-explored-entrances-2026-12-17) | Optional labels at explored entrances (2026-12-17) | implemented |
+| [603](#adr-603-compact-mine-architecture-2026-12-17) | Compact mine architecture (2026-12-17) | implemented |
 | [604](#adr-604-snow-on-nature-models-2026-12-17) | Snow on nature models (2026-12-17) | implemented |
 | [605](#adr-605-object-surroundings-on-the-drawn-map-2026-12-17) | Object surroundings on the drawn map (2026-12-17) | implemented |
 | [606](#adr-606-snow-on-fixed-map-objects-2026-12-17) | Snow on fixed map objects (2026-12-17) | implemented |
+| [607](#adr-607-dry-land-sawmill-2026-12-17) | Dry-land sawmill (2026-12-17) | implemented |
+| [608](#adr-608-resource-visibility-and-site-angles-2026-12-18) | Resource visibility and site angles (2026-12-18) | implemented |
 | [609](#adr-609-terrain-relief-and-rock-formations-2026-12-18) | Terrain relief and rock formations (2026-12-18) | implemented |
+| [611](#adr-611-mine-motion-and-smoke-visibility-2026-12-18) | Mine motion and smoke visibility (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4043,6 +4047,24 @@ caption on exploration of the entrance, even on hover. Refresh captions on tile 
 the remembered object can stay unchanged. Store the preference locally, off by default. Keep editor
 annotations and information cards independent of the preference.
 
+### ADR-603: Compact mine architecture (2026-12-17)
+**Status**: implemented (owner, ADR-599)
+
+The owner's six workshop references use timber and masonry structures built around the extraction process.
+Group equipment, stock and the structure into a single compact 3×2 yard. Retain the separate, walkable south
+entrance. The mill race, adit, shaft headframe, stepped crystal face, retort house and sulfur kiln give the six
+sites their silhouettes. Broken roofs and boarded openings identify abandoned sites. Exposed seams and timber
+stockpiles mark deposits. All three states use weathered stone and timber with baked sky exposure.
+
+Allow the full rear roofline. Place the flag above the highest point of the fitted mine and extend its mast to
+the ground, including on compact older maps. Each site keeps the existing shared 256 px quarry maps and stays
+within 10,000 triangles. A buried footing lets the low stock stay visible over the map's cosmetic relief.
+The GLBs are original geometry built by `tools/mine-models.py`.
+
+Share material recipes between the pickup and site generators. On a mixed mesh the runtime binds the pickup
+shaders by surface name, regardless of surface order. Only resource fragments carry these names. Test all three
+states of each resource against the materials in the corresponding loose pile.
+
 ### ADR-604: Snow on nature models (2026-12-17)
 **Status**: implemented
 
@@ -4077,6 +4099,30 @@ Batch the procedural pieces of towns and other sites separately by finish, prese
 scaled roofs, the colours of steep sides and the visibility of banners. This is a presentation choice
 for the game and editor, with no change to generation, saved objects or simulation.
 
+### ADR-607: Dry-land sawmill (2026-12-17)
+**Status**: implemented (owner, refines ADR-603)
+
+The sawmill can stand far from water. Use the owner's eighth design with a covered frame saw at the
+left, a drying rack in the middle and a short log ramp at the right. Keep all three within the yard.
+The abandoned mill has a jammed sash, stripped racks and a broken ramp.
+
+The working model groups the moving sash and loose shavings on one surface. Its shader offsets the
+stroke by site and scatters the shavings on every fourth downstroke. This keeps the ordinary map
+batches, needs no update loop per mill and leaves the abandoned building and timber deposit still.
+
+### ADR-608: Resource visibility and site angles (2026-12-18)
+**Status**: implemented (owner, refines ADR-603)
+
+Use the site's tile to choose a 15 degree turn in either direction. A change of state keeps the same
+perspective. Fit the yard in plan before turning it so roofs keep their height and the outside approach
+stays clear. This is purely visual and consumes no simulation randomness.
+
+Aim for about half again as much visible product from the adventure camera. Expose ore along the upper
+ledges, load the carts and crates, enlarge the flasks and keep the timber stacks outside the shed.
+Broken structures keep some recognisable stock. The timber deposit already fills most of its silhouette,
+so increase the number of logs there. Gold seams and loose coins share a polished finish with a dark
+horizon and bright sky reflections.
+
 ### ADR-609: Terrain relief and rock formations (2026-12-18)
 **Status**: implemented (owner, refines ADR-573)
 
@@ -4088,3 +4134,16 @@ partial mesh redraws, picking, paths and objects agree. Refit nearby scenery aft
 Draw shelves and loose stone with the known obstacle's regional instances. This keeps them together
 through fog changes, edits and layer toggles. Keep the centre of a stone arch open. Use the visible
 road's coverage to show gravel under the water at fords.
+
+### ADR-611: Mine motion and smoke visibility (2026-12-18)
+**Status**: implemented (owner, extends ADR-603 and ADR-607)
+
+Use the working equipment to identify an active mine. The iron cart, gold hoist and crystal derrick
+each carry their own load. Mercury works smoke and sulfur kilns burn. In ruins only loose ropes,
+falling debris and exposed minerals move. Veins show mineral reflections or sulfur vapor.
+
+Keep a single instanced mesh per site. The second UV set marks moving parts, loads and local effects.
+Shaders share motion by site position and time without advancing gameplay or adding update loops.
+Draw airborne effects before the fog pass. Use the level's fog texture at the source, the drifting puff
+and the ground behind it so neither a remembered chimney nor an overlapping plume shows through fog.
+Town smoke follows the same rule.

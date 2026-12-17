@@ -4,6 +4,7 @@ Run python tools/mine-models.py .shots/mines53/objects and inspect the output be
 into models/objects. Coordinates are glTF Y-up, +Z front. One unit per tile. The mine occupies 3 by 2 tiles. Its entrance lies one row beyond its front (ADR-599).
 """
 import argparse
+from contextlib import contextmanager
 import json
 import random
 import struct
@@ -60,6 +61,29 @@ ore = {"ore": "c56a38", "gold": "ffca42", "sulfur": "ffeb45", "crystal": "ff4172
 rng = random.Random()
 rand = rng.uniform
 faces = []
+# UV2 is constant across a triangle: part number (see mine_cycles.gdshaderinc)
+# and, for individual puffs, ropes and stones, a phase or an anchor height.
+motion = {}
+parts = dict(stock=1, cart=2, wheel=3, pulley=4, drum=5, bucket=6, cable=7,
+             boom=8, basket=9, sling=10, loose=11, stone=12, liquid=13, ember=14,
+             wick=15, winding=16, dust=20, smoke=21, vapor=22, trace=23,
+             lantern=24, fire=25, spark=26, heat=27)
+
+
+@contextmanager
+def moving(part, parameter=0):
+    first = len(faces)
+    yield
+    if part:
+        for i in range(first, len(faces)):
+            motion.setdefault(i, (parts[part], parameter))
+
+
+def air(part, x, y, z, count=1, offset=0):
+    # Horizontal marker quads. The shader expands them in view space.
+    for i in range(count):
+        with moving(part, offset+i/count):
+            face([(x+u*.07, y, z+v*.07) for u, v in ((-1,-1), (1,-1), (1,1), (-1,1))], "ffffff")
 
 
 def strip(a, b, finish, profile, n=8, twist=0, rough=0, aspect=1):
@@ -121,13 +145,51 @@ slate = ("707782", "8f9290", "858783", "77818a", "969287")
 tile = ("b17856", "b6825c", "8c5944", "9d6146")
 brick = ("98573a", "af6a47", "c38159", "a66349")
 moss = ("787b40", "65673e", "999451")
-ochre = ("dfb542", "fad661", "ffe684", "ce9a38")
-rust = ("b96838", "9a5636", "de8854", "634e43", "89919a")
-gilt = ("e5b24a", "ffd269", "ffde86")
-ruby = ("d32e4a", "a81f39", "f55769")
-cinnabar = ("bf4b36", "dd6848", "a53424")
+ochre = ("ffd712", "ffe21e", "ffdf40", "f0b20b")
+rust = ("566178", "834930", "959ead", "596273", "645757")
+gilt = ("e5b24a", "ffca51", "ffde86")
+ruby = ("b70e31", "b4123b", "ff4560")
+# Break the red host rock with the same silver as the mercury flask, including the upper seams.
+silver = "a4b9d1"
+cinnabar = (silver, "dbe6f8", "a53424")
 minerals = dict(gold=gilt, ore=rust, sulfur=ochre, crystal=ruby, mercury=cinnabar)
 pick = rng.choice
+
+
+def pickup_material(name, finish):
+    """The same PBR recipes and Godot material names for loose piles and mine fragments."""
+    pbr = dict(metallicFactor=.56 if finish == "metal" else .02, roughnessFactor=.87 if finish == "matte" else .29)
+    mat = dict(name="Pickup_"+finish, pbrMetallicRoughness=pbr)
+    if name == "object_pile_gold":
+        mat["name"] = "Pickup_coins"
+        pbr.update(metallicFactor=.96, roughnessFactor=.21)
+    elif name == "object_pile_crystal" and finish == "b70e31":
+        mat["name"] = "Pickup_crystal"
+        pbr.update(roughnessFactor=.13)
+    if finish == "timber":
+        pbr.update(baseColorTexture=dict(index=3))
+        mat["normalTexture"] = dict(index=1, scale=.35)
+    elif finish in ("metal", "matte"):
+        pbr.update(baseColorTexture=dict(index=0), metallicRoughnessTexture=dict(index=2))
+        mat["normalTexture"] = dict(index=1, scale=.24 if finish == "metal" else .44)
+        if name == "object_pile_sulfur":
+            mat["emissiveFactor"] = [.076, .045, .0003]
+    elif finish == "coal":
+        mat["emissiveFactor"] = [.92, .065, .002]
+    elif finish == "glass":
+        mat.update(alphaMode="BLEND", doubleSided=True)
+        pbr.update(baseColorFactor=[1, 1, 1, .34], roughnessFactor=.13)
+    else:
+        mat["emissiveFactor"] = [.9, .13, .01] if finish == "fire" else (color(finish)*.085).tolist()
+    return mat
+
+
+# Separate the product from the structure, even when both contain wood or metal.
+log_tints = ("593325", "edb970", "ae7043", "64422a", "854122")
+dark_shards = ("873f48", "98454c")
+product = {**dict.fromkeys(log_tints, "timber"), **dict.fromkeys(rust+ochre, "matte"),
+           **dict.fromkeys(ruby+dark_shards, "b70e31"), **dict.fromkeys(gilt, "metal"),
+           **dict.fromkeys(cinnabar, "metal"), "596273": "metal", "c18239": "metal", "cde9f4": "glass"}
 
 
 def face(points, c, light=1):
@@ -145,7 +207,7 @@ def box(x, y, z, w, h, d, c, rough=0):
 def rubble(x, y, z, r, h, c, depth=.8):
     """A split stone, with an inclined irregular cap and a wider foot."""
     t = rand(0, tau)
-    profile = [(0, r), (.76, r*.89), (1, r*.64)] if r > .063 else [(0, r), (1, r*.55)]
+    profile = [(0, r), (.76, r*.89), (1, r*.64)] if r > .063 and c not in product else [(0, r), (1, r*.55)]
     strip((x, y, z), (x+rand(-.15, .15)*r, y+h, z), c, profile, 5, t, .19, depth)
 
 
@@ -176,18 +238,31 @@ def yard(kind, abandoned):
             ring.append((x+(1.46-j*.35)*a*extent, .002, z+(.97-j*.32)*b*extent))
         for i in range(n):
             face([ring[i], ring[i-1], (x, .06+j*.008, z)], "9f896d" if not j else "b09c7f", rand(.91, 1.04))
+        if not j:
+            # The renderer seats the work floor at y=0. Only the downhill edge of this footing is exposed.
+            rim = np.array(ring)
+            lip = rim * [1.01, 1, 1.01] - [0, .062, 0]
+            toe = rim * [1.016, 1, 1.016] - [0, .392, 0]
+            for i in range(n):
+                face([rim[i-1], rim[i], lip[i], lip[i-1]], "978770", 1-i%4*.048)
+                face([lip[i-1], lip[i], toe[i], toe[i-1]], granite[i%len(granite)], .73)
     for i in range(74):
         x, z = rand(-1.39, 1.39), rand(-.91, .92)
         r = rand(.015, .068)
         strip((x, .003, z), (x, rand(.045, .095), z), pick(granite+moss[:1]),
               [(0, r), (1, r*.56)], 4, rand(0, 1), .23)
     # Low tufts and fallen stone at the margins.
-    for i in range(19 if abandoned else 9):
+    for i in range(23 if abandoned else 15):
         x, z = pick([-1, 1])*rand(1.17, 1.38), rand(-.82, .83)
         for k in range(5):
             a = x+rand(-.059, .059)
             face([(a-.018, .013, z), (a+.019, .01, z),
                   (a+rand(-.05, .05), rand(.073, .16), z+rand(-.06, .06))], pick(moss))
+    # Break the apron edge into gravel instead of a continuous plinth.
+    for i in range(23):
+        x = rand(-1.35, 1.35)
+        strip((x, .001, .888), (x, rand(.023, .06), .906), pick(granite+("9f896d",)),
+              [(0, rand(.038, .081)), (1, .027)], 4, rand(0, 2), .18)
     if kind == "lumber":
         return
     for i in range(16):
@@ -299,88 +374,199 @@ def crate(x, z, w, d, kind, y=.05, ruin=False):
             box(x+sign*w*.47, y, z+t*d*.52, .032, .244, .035, post)
     if not ruin:
         box(x, y+.075, z, w-.04, .114, d-.035, shale)
-        load(x, y+.175, z, w-.05, d-.045, limestone if kind == "gold" else minerals[kind], 14, .064)
+        load(x, y+.175, z, w-.035, d-.031, limestone if kind == "gold" else minerals[kind], 14, .076 if kind == "gold" else .09)
         if kind == "gold":
-            load(x, y+.221, z, w*.83, d*.85, gilt, 10, .032)
+            load(x, y+.248, z, w*.87, d*.85, gilt, 10, .052)
 
 
 def cords(a, b, r=.011):
     rod(a, b, r, "ad9365", 5)
 
 
-def wheel_rim(x, y, z, r, axis, depth, spokes, buckets=False):
-    """Two felloes enclosing paddles on the mill, one rim on a hoist or cart."""
+def wheel_rim(x, y, z, r, axis, depth, spokes):
     def pt(t, f=1, shift=0):
         u, v = r*f*cos(t), r*f*sin(t)
         return (x+shift, y+v, z+u) if axis else (x+u, y+v, z+shift)
-    n = 22 if buckets else 16
+    n = 16
     for i in range(n):
         t = i*tau/n
-        for offset in ((-depth*.46, depth*.46) if buckets else (0,)):
-            beam(pt(t, 1, offset), pt(t+tau/n, 1, offset), r*.122, post if buckets else timber)
-        if buckets:
-            beam(pt(t, .93, -depth/2), pt(t, .93, depth/2), .096, pick((timber, plank, post)))
+        beam(pt(t), pt(t+tau/n), r*.122, timber)
     for i in range(spokes):
         t = i*tau/spokes
-        for shift in ((-depth*.46, depth*.46) if buckets else (0,)):
-            beam(pt(t, 0, shift), pt(t, 1, shift), r*.087, timber)
+        beam(pt(t, 0), pt(t), r*.087, timber)
     rod(pt(0, 0, -depth*.71), pt(0, 0, depth*.71), r*.157, iron, 9)
 
 
-def log_pile(x, z, rows, length, radius, rotten=False):
-    for j in range(rows):
-        for i in range(rows-j):
+def log_pile(x, z, rows, length, radius, rotten=False, tiers=None):
+    """Free piles taper. Retained stacks interlock in alternating courses."""
+    for j in range(tiers or rows):
+        count = rows-(j%2 if tiers else j)
+        for i in range(count):
             y = .042+radius*(1+j*1.72)
-            a = x+(2*i-rows+j+1)*radius
+            a = x+(2*i-count+1)*radius
             b = z+length/2+rand(-.038, .038)
-            rod((a, y, z-length/2), (a, y, b), radius, char if rotten else post, 9)
-            rod((a, y, b), (a, y, b+.008), radius*.858, timber if rotten else heart, 9)
+            rod((a, y, z-length/2), (a, y, b), radius, log_tints[3] if rotten else log_tints[0], 9)
+            for k, scale in enumerate((.858, .604, .513, .241)):
+                ring = [(a+radius*scale*cos(t*tau/9), y+radius*scale*sin(t*tau/9), b+.011+k*.002)
+                        for t in range(9)]
+                face(ring, log_tints[1 if not rotten and k % 2 == 0 else 2])
+            if tiers and j+1 < tiers and 0 < i < count-1:
+                continue
+            for s in (-1, 1):
+                rod((a+s*radius*.52, y+radius*.825, z-length/2),
+                    (a+s*radius*.51, y+radius*.83, b), radius*.087, log_tints[4], 4)
 
 
 def boards(x, z, rows, w, d):
     for j in range(rows):
         for i in range(3):
             box(x+rand(-.054, .049), .036+j*.055, z+(i-1)*d/3, w, .05, d*.31,
-                pick((plank, heart, heart)))
+                pick((log_tints[2], log_tints[1], log_tints[1])))
         if j in (0, 2):
             for s in (-1, 1):
                 box(x+s*w*.34, .083+j*.055, z, .045, .023, d, post)
 
 
+# Only the working mill emits these colours. The sash and loose flakes share one surface.
+blade, bevel, sash, band, shaving = "b9c9d2", "f7f5eb", "c49255", "4b4540", "ffd993"
+saw_parts = {blade, bevel, sash, band, shaving}
+
+
+def saw_bench(ruin):
+    """West bay. Keep the eave behind the blade so the cut is visible from above."""
+    x = -1.006
+    roof(x, -.289, .918, 1.073, 1.098, .203, roof_oak, ruin, lean=True)
+    for s in (-1, 1):
+        a = x+s*.358
+        for z in (-.731, .43):
+            box(a, .013, z, .165, .16, .174, pick(granite), .061)
+            box(a, .165, z, .102, (1.11 if z < 0 else .981), .111, timber)
+        beam((a, 1.249, -.731), (a, 1.058, .462), .074, post)
+        beam((a, .747, .43), (a, 1.103, .052), .073, plank)
+        # Iron guides, log carriage rails and feet.
+        box(a-s*.072, .201, .434, .041, .857, .065, iron)
+        box(x+s*.211, .107, .254, .063, .095, .89, post)
+        for z in (.119, .602):
+            box(x+s*.216, .061, z, .089, .153, .087, timber)
+    box(x, 1.044, .43, .856, .095, .131, timber)
+    for s in (-1, 1):
+        a = x+s*.358
+        box(a, 1.048, .504, .086, .086, .03, iron)
+        rod((a, 1.093, .518), (a, 1.093, .541), .024, brass, 6)
+    box(x, .203, .454, .58, .057, .404, post)
+    for z in (.343, .587):
+        box(x, .251, z, .577, .066, .052, timber)
+    if ruin:
+        # The sash has come off one guide and jammed at the bottom of the stroke.
+        beam((x-.288, .841, .509), (x+.274, .604, .508), .087, post)
+        beam((x-.167, .785, .497), (x-.093, .239, .518), .053, "825643")
+        beam((x+.116, .664, .486), (x+.204, .428, .499), .058, "764431")
+        beam((x-.392, .359, .55), (x+.309, .87, .55), .094, timber)
+        return
+    # The cutters and their crosshead travel as a single sash in the guides.
+    box(x, .802, .469, .581, .087, .108, sash)
+    box(x, .877, .472, .55, .022, .107, band)
+    for s in (-1, 1):
+        a = x+s*.122
+        box(a, .21, .465, .081, .609, .023, blade)
+        box(a+s*.031, .21, .478, .017, .607, .006, bevel)
+        box(a, .788, .527, .109, .104, .022, band)
+        rod((a, .84, .536), (a, .84, .564), .024, bevel, 6)
+        for j in range(13):
+            h = .317+j*.037
+            tooth = [(a-s*.038, h, .474), (a-s*.071, h-.009, .474), (a-s*.038, h+.033, .474)]
+            face(tooth, bevel)
+            face(tooth[::-1], bevel)
+    cut_log(x, .376, .509, .566, .118)
+    # A shallow bed of shavings and loose flakes that the shader throws from the cut.
+    for i in range(42):
+        a, b = rand(-.238, .239), rand(.661, .886)
+        height = .065 - .148*abs(a)
+        rubble(x+a, .042, b, rand(.024, .061), height, pick((heart, "dcab67")))
+    for i in range(72):
+        a, b = x+rand(-.393, .401), rand(.687, .947)
+        r = rand(.01, .025)
+        chip = [(a-r, .094, b-r), (a+r, .096, b), (a, .112, b+r)]
+        face(chip, shaving)
+        face(chip[::-1], shaving)
+
+
+def cut_log(x, y, z, length, radius):
+    """A crosswise billet with pale end grain and strips of bark."""
+    end = length/2
+    rod((x-end, y, z), (x+end, y, z), radius, log_tints[0], 10)
+    for s in (-1, 1):
+        a = x+s*end
+        rod((a, y, z), (a+.007*s, y, z), radius*.85, log_tints[1], 10)
+        rod((a+.007*s, y, z), (a+.01*s, y, z), radius*.51, log_tints[2], 8)
+    for j in range(6):
+        t = j*.68-.42
+        h, b = y+radius*.965*sin(t), z+radius*.965*cos(t)
+        rod((x-end, h, b), (x+end, h, b), .009, log_tints[4], 4)
+
+
+def timber_rack(ruin):
+    # Three tiers with open air between pale board edges.
+    for s in (-1, 1):
+        a = -.071+s*.352
+        for z in (.042, .478):
+            box(a, .048, z, .044, .738, .058, post)
+    for j in range(3):
+        h = .145+j*.22
+        for s in (-1, 1):
+            box(-.071+s*.348, h-.045, .399, .06, .052, .763, plank)
+        if ruin and j:
+            continue
+        for k in range(2):
+            for i in range(3):
+                box(-.082+rand(-.026, .026), h+k*.072, .324+i*.173, rand(.855, .891),
+                    .068, .168, log_tints[2] if ruin else log_tints[1])
+    if ruin:
+        beam((-.48, .76, .542), (.28, .162, .604), .093, timber)
+        beam((-.458, .22, .553), (.308, .686, .56), .08, post)
+    else:
+        boards(-.074, .855, 3, .864, .204)
+
+
+def log_ramp(ruin):
+    # A pair of skids drops from the mill deck toward the road.
+    for s in (-1, 1):
+        a = .566+s*.138
+        box(a, .049, .073, .082, .408, .08, timber)
+        if ruin and s == 1:
+            beam((a, .462, .019), (a, .313, .344), .083, post)
+            beam((a, .125, .426), (a+.089, .067, .817), .086, post)
+        else:
+            beam((a, .47, .019), (a, .071, .908), .086, timber)
+            beam((a, .17, .086), (a, .231, .549), .045, plank)
+    for b in (.127, .481, .803):
+        box(.566, .391-.45*b, b, .315, .062, .047, post)
+    if ruin:
+        rod((.493, .129, .604), (1.072, .109, .882), .081, log_tints[3])
+    else:
+        for b in (.134, .448, .758):
+            cut_log(.566, .646-.45*b, b, .391, .117)
+            for s in (-1, 1):
+                box(.566+s*.14, .448-.45*b, b+.085, .064, .139, .051, iron)
+
+
 def sawmill(ruin):
-    # A mill race along the west gable, with an overhead wooden launder feeding the paddles.
-    x = -1.074
-    for side in (-1, 1):
-        wall(x+side*.328, -.949, 1.86, 2, True, ruin=ruin)
-    for i in range(19):
-        box(x, .052, -.902+i*.097, .536, rand(.044, .07), .098,
-            pick(("56736e", "668581", "79918b", "738d84") if not ruin else granite))
-    for j in range(2 if not ruin else 1):
-        z = -.822+.44*j
-        for side in (-1, 1):
-            box(x+.176*side, 0, z, .06, 1.068, .059, post)
-        box(x, 1.013, z, .473, .074, .079, post)
-    if not ruin:
-        box(x, 1.08, -.595, .298, .049, .748, timber)
-        for side in (-1, 1):
-            box(x+side*.15, 1.079, -.595, .037, .119, .747, timber)
-        box(x, 1.127, -.596, .269, .045, .729, "678580")
-    wheel_rim(x, .552 if not ruin else .422, .19, .45, True, .337, 10, True)
-    rod((-1.385, .55, .19), (-.33, .55, .19), .049, post)
-    # Large timber roof, dry end of the yard and a slab on the log carriage.
-    trestle(.304, -.325, 1.84, .96, .786, .455, roof_oak, ruin, 3)
-    for i in range(17):
-        box(-.593+i*.111, .049, -.209, .108, .067, 1.124, post)
-    for i in range(4):
-        box(.39, .142+i*.115, -.767, 1.62, .106, .048, timber)
-    table(.032, .245, 1.153, .323, .292)
-    rod((-.523, .401, .259), (.69, .401, .259), .092, post, 10)
-    if not ruin:
-        rod((.684, .401, .259), (.696, .401, .259), .079, heart, 10)
-        rod((-.008, .323, .349), (.023, .323, .349), .164, "939897", 15)
-        boards(-.103, .694, 4, .976, .37)
-    log_pile(1.015, .467, 5, .797, .081, ruin)
-    barrel(-.583, .531)
+    # Keep the timber bunk in daylight outside the final roof truss.
+    trestle(.104, -.353, 1.216, .969, .924, .447, roof_oak, ruin)
+    for i in range(11):
+        box(-.464+i*.111, .049, -.229, .108, .067, 1.124, post)
+    for i in range(5):
+        box(.109, .142+i*.115, -.767, 1.156, .106, .048, timber)
+    saw_bench(ruin)
+    timber_rack(ruin)
+    log_ramp(ruin)
+    if ruin:
+        log_pile(1.121, .304, 4, 1.131, .088, rotten=True, tiers=2)
+    else:
+        log_pile(1.121, .017, 4, 1.776, .091, tiers=6)
+    for z in (-.523, .657):
+        for x in (.761, 1.462):
+            box(x, .033, z, .04, .41 if ruin else .801, .066, post)
 
 
 def cliff(x0, x1, rear, front, base, height, palette, count, mineral=None, phase=0):
@@ -389,45 +575,49 @@ def cliff(x0, x1, rear, front, base, height, palette, count, mineral=None, phase
             for i in range(count+1)]
     for i in range(count):
         a, b = cuts[i], cuts[i+1]
-        z = front+rand(-.071, .054)+.055*cos(5*a+phase)
+        z = front+rand(-.071, .054)+.071*cos(5*a+phase)
         h = height*rand(.926, 1.095)
         back = rear+rand(-.017, .045)
         r = min((b-a)*.185, .052)
         outline = [(a, back+r), (a-.012, z-r), (a+r, z), (b-r, z+.012),
                    (b+.014, z-r), (b, back+r), (b-r, back), (a+r, back)]
         rings = []
-        seam = rand(.29, .55)
-        for f, inset in [(0, -.024), (seam, -.007), (seam+.115, -.01), (.868, .006), (1, r)]:
+        seam = rand(.26, .583)
+        for f, inset in [(0, -.027), (seam, -.012), (seam+.171, -.026), (.868, .006), (1, r)]:
             rings.append([(u+np.sign((a+b)*.5-u)*inset+rand(-.021, .021),
                            max(0, base+h*f+rand(-.052, .052)*h),
                            v+np.sign((back+z)*.5-v)*inset+rand(-.023, .023)) for u, v in outline])
         c = pick(palette)
         for j, (lo, hi) in enumerate(zip(rings, rings[1:])):
             for k in range(8):
-                exposed = mineral and j == 1 and k in (1, 2, 3, 4) and i%4 != 2
+                exposed = mineral and j == 1 and k in (2, 3, 4) and i%4 != 2
                 tint = pick(mineral) if exposed else c
                 light = (.81, .87, .96, 1.16)[j]*rand(.87, 1.14)
                 face([lo[k-1], lo[k], hi[k], hi[k-1]], tint, light)
         face(rings[-1], c, 1.12)
         if mineral and i%4 != 2:
             for j in range(4):
-                size = rand(.021, .055)
-                rubble(rand(a+r, b-r), base+h*(seam-.012), z, size, size*1.58, pick(mineral))
+                size = rand(.045, .081)
+                rubble(rand(a+r, b-r), base+h*(seam-.012), z+.014, size, size*1.72, pick(mineral))
         for j in range(3):
             rubble(rand(a+r, b-r), base+h*.90, rand(back+r, z-r), rand(.043, .092), rand(.057, .123), pick(palette))
 
 
 def wagon(x, z, kind, ruin):
-    rod((x-.3, .174, z), (x+.3, .174, z), .035, iron, 6)
-    for sign in (-1, 1):
-        wheel_rim(x+.242*sign, .175, z, .143, True, .091, 7)
-        box(x+sign*.169, .157, z, .044, .043, .573, char)
-    crate(x, z, .398, .496, kind, y=.19, ruin=ruin)
+    rolling = kind == "ore" and not ruin
+    lift = .104 if rolling else 0
+    with moving("cart" if rolling else None):
+        rod((x-.3, .174+lift, z), (x+.3, .174+lift, z), .035, iron, 6)
+        for sign in (-1, 1):
+            with moving("wheel" if rolling else None):
+                wheel_rim(x+.242*sign, .175+lift, z, .143, True, .091, 7)
+            box(x+sign*.169, .157+lift, z, .044, .043, .573, char)
+        crate(x, z, .398, .496, kind, y=.19+lift, ruin=ruin)
 
 
 def iron_mine(ruin):
     # A recessed black portal, with successive sets of pit props visible inside.
-    cliff(-1.424, -.41, -.932, -.25, 0, .865, granite, 4, rust)
+    cliff(-1.391, -.41, -.914, -.25, 0, .865, granite, 4, rust)
     cliff(.41, 1.40, -.908, -.071, 0, .851, granite, 4, rust)
     cliff(-.872, .984, -.91, -.32, .783, .386, granite, 6, rust)
     for i in range(24):
@@ -446,20 +636,41 @@ def iron_mine(ruin):
     for j in range(12):
         box(0, .057, -.667+.141*j, .573, .039, .074, post)
     for side in (-1, 1):
-        box(.165*side, .093, .107, .026, .035, 1.672, "969496")
-        beam((side*.159, .109, -.12), (.765+side*.16, .109, .83), .029, iron)
+        box(.242*side, .093, .107, .026, .035, 1.672, "969496")
+        if ruin:
+            beam((side*.242, .109, -.12), (.733+side*.21, .109, .427), .029, iron)
+            box(.733+side*.21, .094, .621, .026, .035, .421, iron)
     if ruin:
         for i in range(5):
             beam((-.405, .156+i*.105, -.068), (.437, .23+i*.11, -.033), .067, post)
-    wagon(.747, .516, "ore", ruin)
+        wagon(.747, .516, "ore", True)
+    else:
+        wagon(0, .535, "ore", False)
+        cords((-.32, .785, -.058), (-.32, .658, -.058))
+        for h in (.511, .642):
+            box(-.32, h, -.058, .123, .024, .128, iron)
+        with moving("wick"):
+            box(-.32, .535, -.058, .091, .111, .093, "ffba57")
+        air("lantern", -.32, .61, .027)
+        for s in (-1, 1):
+            air("dust", .242*s, .159, .584, 4, .11*s)
     wall(1.304, -.064, .911, 4, True, ruin=ruin)
     wall(-1.324, -.083, .931, 2, True, ruin=ruin)
     for i in (-1, 1):
         box(-.921+i*.307, 0, .393, .064, .566, .071, timber)
     table(-.941, .193, .658, .445)
+    for i in range(5):
+        a = -1.215+i*.125
+        box(a, .29, -.081, .119, .34, .031, post)
+    beam((-.976, .318, .186), (-.736, .329, .377), .024, plank)
+    box(-.744, .319, .384, .112, .039, .048, iron)
     roof(-.923, .082, .857, .776, .539, .213, slate, ruin, lean=True)
     barrel(-.809, .694)
-    load(1.016, .071, .015, .506, .308, rust, 15, .076)
+    load(1.016, .144, .018, .525, .379, rust, 15, .115)
+    load(1.024, .152, .74, .419, .354, rust, 12, .102)
+    load(-.243, 1.15, -.514, .789, .433, rust, 17, .096)
+    if ruin:
+        load(.717, .294, .499, .344, .452, rust, 10, .053)
 
 
 def gold_mine(ruin):
@@ -472,7 +683,8 @@ def gold_mine(ruin):
             box(a, .013, b, .221, .117, .214, rock, .04)
             box(a, .13, b, .19, .12, .176, "ad9f89", .029)
             beam((a, .204, b), (x+s*.255, 1.253, z+t*.229), .105, timber)
-            beam((a, .247, b), (x-s*.279, .955, z+t*.294), .064, plank)
+            if t < 0 or ruin:
+                beam((a, .247, b), (x-s*.279, .955, z+t*.294), .064, plank)
             beam((a, .263, b), (x+s*.29, .987, z-t*.293), .056, post)
         box(x, .947, z+s*.286, .744, .082, .094, timber)
         box(x+s*.291, .966, z, .082, .076, .681, post)
@@ -480,29 +692,60 @@ def gold_mine(ruin):
         wall(x+s*.521, z-.476, .961, 2, True, ruin=ruin)
     roof(x, z, .974, .81, 1.251, .282, slate, ruin)
     if not ruin:
-        wheel_rim(x, .989, z+.457, .244, False, .121, 8)
+        with moving("pulley"):
+            wheel_rim(x, .989, z+.457, .244, False, .121, 8)
         rod((x, .989, z-.274), (x, .989, z+.556), .044, iron)
-        cords((x-.21, .19, z+.432), (x-.21, 1.126, z+.432))
-        cords((x+.155, 1.177, z+.437), (.813, .481, .073), .015)
+        with moving("winding"):
+            cords((x+.12, 1.203, z+.457), (.813, .55, .136), .019)
+        # A bridle runs through the open front of the headframe.
+        with moving("cable"):
+            cords((x-.244, .989, z+.457), (x-.19, .681, .012), .016)
+        u = x-.19
+        with moving("bucket"):
+            strip((u, .338, .012), (u, .534, .012), plank, [(0, .114), (1, .147)], 10)
+            for h, r in ((.365, .126), (.502, .15)):
+                rod((u, h, .012), (u, h+.026, .012), r, iron, 10)
+            for s in (-1, 1):
+                cords((u, .681, .012), (u+s*.145, .518, .012))
+            load(u, .534, .012, .202, .211, gilt, 9, .049)
+    else:
+        with moving("loose", .986):
+            cords((x, .986, .04), (x+.076, .397, .07), .018)
     trestle(.813, -.437, .883, .624, .737, .246, roof_oak, ruin)
     for s in (-1, 1):
         box(.813+s*.31, .035, .028, .083, .45, .123, post)
         beam((.813+s*.31, .452, .028), (.813+s*.431, .641, -.163), .062, timber)
-    rod((.406, .421, .028), (1.284, .421, .028), .114, iron, 12)
-    for i in range(11):
-        a = .593+.042*i
-        rod((a, .421, .028), (a+.039, .421, .028), .174, heart, 10)
-    for a in (.536, 1.033):
-        rod((a, .421, .028), (a+.056, .421, .028), .21, post, 12)
+    with moving("drum" if not ruin else None):
+        rod((.406, .421, .028), (1.284, .421, .028), .114, iron, 12)
+        for i in range(11):
+            a = .593+.042*i
+            rod((a, .421, .028), (a+.039, .421, .028), .174, heart, 10)
+        for a in (.536, 1.033):
+            rod((a, .421, .028), (a+.056, .421, .028), .21, post, 12)
+        if not ruin:
+            for j in range(3):
+                angle = tau*j/3
+                rod((.564, .421+.17*cos(angle), .028+.17*sin(angle)),
+                    (1.038, .421+.17*cos(angle), .028+.17*sin(angle)), .019, brass, 6)
     table(-.226, .651, .807, .465)
     if not ruin:
         for a in (-.406, -.055):
             strip((a, .303, .643), (a, .387, .643), iron, [(0, .108), (1, .16), (.99, .128), (.6, .11)], 12)
-            load(a, .362, .643, .199, .186, gilt, 12, .034)
+            load(a, .362, .643, .232, .219, gilt, 12, .042)
     for i in range(2):
         crate(.532+i*.535, .542+.074*i, .453, .52, "gold", ruin=ruin)
     barrel(-.911, .532, .143)
+    # Planking frames the pit without filling the shaft.
+    for i in range(6):
+        box(.137, .035, -.711+i*.144, .443, .082, .136, post)
+    wall(.367, -.833, .931, 3, ruin=ruin)
     wall(-1.392, .842, .689, 2, ruin=ruin)
+    if ruin:
+        # The split box has spilled nuggets through the rotten planks.
+        load(.756, .162, .717, .717, .392, gilt, 18, .055)
+    else:
+        for x in (.524, 1.056):
+            load(x, .32, .575, .343, .398, gilt, 12, .074)
 
 
 def shards(x, y, z, size, dead=False):
@@ -511,7 +754,7 @@ def shards(x, y, z, size, dead=False):
         r = size*.38
         p = x+r*cos(a), y, z+r*sin(a)
         q = x+2.03*r*cos(a), y+rand(.66, 1.78)*size, z+1.57*r*sin(a)
-        strip(p, q, pick(("873f48", "98454c") if dead else ruby),
+        strip(p, q, pick(dark_shards if dead else ruby),
               [(0, .208*size), (.72, .259*size), (1, .023*size)], 5, a)
 
 
@@ -521,7 +764,7 @@ def quarry(ruin):
     cliff(-1.38, -.612, .026, .66, 0, .283, limestone, 3, ruby)
     for x, y, z in [(-.947, .491, -.149), (-.36, .511, -.212), (.254, .049, .253),
                     (-.424, .058, .297), (-1.145, .286, .473)]:
-        shards(x, y, z, rand(.122, .192), ruin)
+        shards(x, y, z, rand(.176, .267) if ruin else rand(.227, .344), ruin)
     # The derrick stands on its own masonry pad. A suspended stone basket sits between the benches.
     x, z = 1.032, .036
     box(x, .02, z, .705, .276, .691, rock, .034)
@@ -533,18 +776,25 @@ def quarry(ruin):
         box(x, .561, z, .167, .042, .161, iron)
     if not ruin:
         tip = (-.115, 1.417, .46)
-        beam((1.121, 1.199, .06), tip, .084, timber)
-        beam((x, .66, z), (.16, 1.348, .358), .066, plank)
-        rod((-.119, 1.39, .404), (-.119, 1.39, .532), .068, iron)
-        cords(tip, (-.114, .893, .461))
-        cords(tip, (1.097, 1.344, .03))
-        for t in (-1, 1):
-            cords((-.114, .893, .461), (-.114+t*.17, .664, .461))
-        crate(-.114, .461, .324, .303, "ore", y=.459)
+        with moving("boom"):
+            beam((1.121, 1.199, .06), tip, .084, timber)
+            beam((x, .66, z), (.16, 1.348, .358), .066, plank)
+            rod((-.119, 1.39, .404), (-.119, 1.39, .532), .068, iron)
+            cords(tip, (1.097, 1.344, .03))
+        with moving("sling"):
+            cords(tip, (-.114, .893, .461), .016)
+        with moving("basket"):
+            for t in (-1, 1):
+                cords((-.114, .893, .461), (-.114+t*.17, .664, .461))
+            crate(-.114, .461, .324, .303, "crystal", y=.459)
+    else:
+        beam((x, .706, z), (.637, .791, .248), .067, post)
+        with moving("loose", .79):
+            cords((.637, .79, .248), (.609, .221, .253), .017)
     table(-.852, .761, .729, .335)
     if not ruin:
         for i in range(3):
-            shards(-1.068+i*.211, .302, .734, .103)
+            shards(-1.068+i*.211, .302, .734, .145)
         crate(.609, .636, .416, .394, "crystal")
     barrel(1.142, .643)
     wall(1.282, -.335, .98, 2, True, ruin=ruin)
@@ -558,9 +808,21 @@ def arch(x, y, z, r, count, palette, thickness):
         beam((x+r*cos(a), y+r*sin(a), z), (x+r*cos(b), y+r*sin(b), z), thickness, pick(palette), 1.33)
 
 
+def flask(x, y, z, r, working=True):
+    # The silver bulb, clear glass neck and brass bands of the loose mercury pickup.
+    with moving("liquid" if working else None, y+.9*r):
+        strip((x, y, z), (x, y+1.85*r, z), silver,
+          [(0, .48*r), (.25, .87*r), (.51, r), (.81, .748*r), (1, .301*r)], 10)
+    strip((x, y+.88*r, z), (x, y+2.28*r, z), "cde9f4",
+          [(0, 1.03*r), (.38, .92*r), (.75, .337*r), (1, .36*r)], 10)
+    for h, width in ((.89, 1.037), (1.93, .401)):
+        rod((x, y+h*r, z), (x, y+(h+.108)*r, z), width*r, "c18239", 10)
+    rod((x, y+2.16*r, z), (x, y+2.43*r, z), .294*r, log_tints[2], 7)
+
+
 def mercury(ruin):
     # Limewashed stone hall with quoined corners and a lower battery of brick retorts.
-    box(-.281, .012, -.365, 1.947, 1.013, .926, "e3d4b8" if not ruin else "aca18d")
+    box(-.281, .012, -.365, 1.947, 1.013, .926, "f2e3c9" if not ruin else "aca18d")
     for x in (-1.23, .674):
         for j in range(8):
             box(x, .011+j*.124, .085, .132 if j%2 else .21, .119, .151, pick(limestone), .03)
@@ -589,20 +851,23 @@ def mercury(ruin):
     table(-1.038, .558, .707, .438)
     if not ruin:
         for j in range(3):
-            x = -1.244+j*.196
-            strip((x, .301, .647), (x, .509, .647), "b7d7da",
-                  [(0, .063), (.34, .079), (.64, .035), (.91, .023), (1, .034)], 9)
+            flask(-1.263+j*.218, .301, .753, .103)
+        flask(-.43, .074, .739, .207)
+    else:
+        flask(-1.118, .302, .735, .105, working=False)
+        load(-.782, .081, .818, .665, .253, (silver, "596273"), 9, .062)
     # Brick chimney, projecting courses and a dark open flue.
     for j in range(15 if not ruin else 9):
         w = (.384-.009*j)+(.077 if j in (5, 12, 14) else 0)
         box(1.111, .102*j, -.467, w, .102, w, pick(brick))
     if not ruin:
         box(1.111, 1.53, -.467, .211, .007, .208, coal)
+        air("smoke", 1.111, 1.54, -.467, 11)
     wall(.045, .78, 1.262, 2, base=.015, ruin=ruin)
     box(.724, .158, .354, 1.247, .388, .769, pick(brick))
-    for j in range(9):
-        a = tau*.5*j/9
-        b = tau*.5*(j+1)/9
+    for j in range(12):
+        a = tau*.5*j/12
+        b = tau*.5*(j+1)/12
         for k in range(8):
             if ruin and j > 4 and k < 4:
                 continue
@@ -612,14 +877,18 @@ def mercury(ruin):
                 return x+u, .517+(.284+r)*sin(angle), .362+(.425+r)*cos(angle)
             c = pick(tile)
             face([corner(0, a, 0), corner(.158, a, 0), corner(.158, b, 0), corner(0, b, 0)], c)
-            face([corner(0, a, -.028), corner(.158, a, -.028), corner(.158, a, 0), corner(0, a, 0)], c, .7)
+            face([corner(0, a, .002), corner(.158, a, .002), corner(.158, a+.014, .002), corner(0, a+.014, .002)], c, .43)
+            face([corner(0, a, .002), corner(.008, a, .002), corner(.008, b, .002), corner(0, b, .002)], c, .55)
             if k in (0, 7):
                 edge = 0 if not k else .158
                 panel = [corner(edge, a, 0), corner(edge, b, 0), corner(edge, b, -.046), corner(edge, a, -.046)]
                 face(panel if k else panel[::-1], c, .78)
     for i in range(4):
         x = .258+i*.298
-        box(x, .231, .743, .203, .216, .034, coal)
+        with moving("ember" if not ruin else None, i*.25):
+            box(x, .231, .743, .203, .216, .034, coal)
+        if not ruin:
+            air("fire", x, .414, .844, offset=i*.25)
         arch(x, .404, .773, .126, 7, brick, .052)
         if not ruin:
             strip((x, .221, .836), (x, .461, .836), pick(("bb7654", "d59764", "ab6643")),
@@ -647,16 +916,21 @@ def kiln(x, z, ruin):
         rod((x, .849, z), (x, .989, z), .148, shale, 12)
         rod((x, .982, z), (x, 1.046, z), .175, rock, 12)
         rod((x, 1.042, z), (x, 1.054, z), .116, coal, 12)
-        load(x, .054, z+.449, .248, .165, ("ff8027", "fc4b17", "c23312"), 11, .041)
+        air("fire", x, .185, z+.578, offset=1)
+        air("spark", x, .128, z+.57, 6)
+        air("heat", x, .417, z+.59)
+        with moving("ember"):
+            load(x, .054, z+.449, .248, .165, ("ff8027", "fc4b17", "c23312"), 11, .041)
 
 
 def sulfur(ruin):
     cliff(-1.41, 1.344, -.916, -.608, .436, .466, limestone, 9, ochre, 2)
     cliff(-1.413, .312, -.89, -.118, .152, .376, limestone, 6, ochre)
     cliff(-1.402, -.393, -.421, .228, 0, .264, granite, 4, ochre, 1)
-    for j in range(29):
-        x = rand(-1.332, .223)
-        rubble(x, .529, rand(-.484, -.246), rand(.031, .092), rand(.048, .113), pick(ochre))
+    for j in range(25):
+        x = rand(-1.257, .158)
+        rubble(x, .514, rand(-.521, -.186), rand(.097, .169), rand(.143, .223), pick(ochre))
+    load(-.526, .291, .088, .711, .291, ochre, 10, .094)
     kiln(.803, -.177, ruin)
     wagon(-.776, .604, "sulfur", ruin)
     for i in range(2):
@@ -666,47 +940,56 @@ def sulfur(ruin):
             y = .085+j*.059
             rod((x, y, z), (x, y+.018, z), .131+j*.007, post, 10)
         if not ruin:
-            load(x, .287, z, .234, .221, ochre, 13, .049)
+            load(x, .287, z, .244, .239, ochre, 11, .061)
     wall(1.316, .063, .828, 3, True, ruin=ruin)
     wall(.928, .84, .445, 2, ruin=ruin)
 
 
 def deposit(kind):
     if kind == "lumber":
-        log_pile(-.923, -.216, 5, 1.24, .093)
-        log_pile(.711, -.283, 6, 1.157, .092)
-        log_pile(-.017, -.414, 4, .978, .079)
-        boards(.053, .533, 4, 1.476, .474)
-        for i in range(5):
-            rod((-1.281, .133+i*.109, .612), (-.331, .133+i*.109, .613), .063, post)
-        for s in (-1, 1):
-            box(-.816+s*.331, 0, .709, .065, .605, .071, post)
+        # Two high timber stacks, cut ends to the road. Shorter stock sits in front.
+        log_pile(-.717, -.293, 5, 1.231, .139, tiers=5)
+        log_pile(.714, -.338, 5, 1.124, .139, tiers=6)
+        log_pile(-.885, .633, 6, .482, .092, tiers=4)
+        boards(.516, .608, 8, 1.57, .604)
         return
     seam = minerals[kind]
     palette = dict(ore=granite, gold=("73645a", "736962", "5f5956"), crystal=granite,
                    sulfur=limestone, mercury=("ccc2af", "b3ab9e", "c2b9ae"))[kind]
     # A stepped seam in situ, with a diagonal break and a fan of scree. No buildings.
     offset = {"mercury": -.44, "ore": .34, "sulfur": -.25, "gold": .068, "crystal": -.14}[kind]
-    cliff(-1.353, 1.363, -.893, -.076, .039, .594, palette, 10, seam, 1)
-    cliff(-.864+offset, .891+offset, -.922, -.448, .549, .389, palette, 6, seam)
+    count, crest, high = dict(ore=(9, .451, .486), gold=(8, .257, .292), crystal=(9, .336, .396),
+                              mercury=(8, .369, .449), sulfur=(8, .296, .305))[kind]
+    cliff(-1.353, 1.363, -.893, -.076, .014, .604, palette, count, seam, 1)
+    cliff(-.864+offset, .891+offset, -.91, -.448, .49, crest, palette, 6, seam)
     cliff(-1.371, -.048+offset, -.197, .518, .02, .309, palette, 5, seam, 2)
-    cliff(.069+offset, 1.313, -.192, .32, .012, .395, palette, 4, seam, 3)
+    cliff(.069+offset, 1.313, -.192, .32, .012, high, palette, 4, seam, 3)
+    # Expose part of the upper vein on the horizontal shelf, visible at map zoom.
+    if kind != "crystal":
+        for i in range(9):
+            x = offset-.691+.171*i
+            rubble(x, .475+crest, -.67+.069*sin(i*1.6), rand(.084, .132), rand(.08, .141), pick(seam))
     for j in range(27):
         x, z = rand(-1.22, 1.23), rand(.413, .761)
         r = rand(.047, .162)
         rubble(x, .034, z, r, r*1.22, pick(palette+seam))
+    chunk = {"ore": .124, "sulfur": .094}.get(kind, .117)
     for i in range(8):
-        x, y, z = (-1.049+i*.284, .567, -.288) if i < 4 else (i*.352-1.397, .339, .15)
+        x, y, z = (-1.049+i*.284, .567, -.288) if i < 4 else (i*.352-1.397, high*.916, .15)
         if kind == "crystal":
-            shards(x, y-.065, z, rand(.129, .205))
+            shards(x, y-.065, z, rand(.186, .269))
         else:
-            load(x, y-.01, z, .333, .284, seam, 10, .061)
+            load(x, y+.063, z, .419, .367, seam, 10, chunk)
+    if kind == "mercury":
+        for i in range(14):
+            a = rand(-1.03, 1.081)
+            rubble(a, .129, rand(.42, .797), .054, rand(.051, .098), silver)
     for i in range(6):
         x = -.984+i*.417
         if kind == "crystal":
-            shards(x, .062, .64, .162)
+            shards(x, .062, .64, .226)
         else:
-            load(x, .101, .656, .247, .219, seam, 6, .055)
+            load(x, .142, .656, .373, .329, seam, 6, chunk)
 
 
 def wreck():
@@ -719,7 +1002,7 @@ def wreck():
         x, z = rand(-1.312, 1.322), rand(.456, .823)
         rubble(x, .046, z, rand(.04, .129), rand(.079, .148), pick(moss+granite))
     for _, tint, c in faces:
-        if c not in moss:
+        if c not in moss and c not in product:
             tint[:] = .48*tint+.19*tint.mean()
 
 
@@ -735,6 +1018,18 @@ def mine(kind, stage):
         build[kind](ruined)
         if ruined:
             wreck()
+            if kind != "lumber":
+                x = dict(ore=.41, gold=-.71, crystal=-.48, mercury=-.24, sulfur=-.35)[kind]
+                for i in range(4):
+                    with moving("stone", i/4):
+                        rubble(x+.094*i, .088, .59+.042*i, .046, .078, pick(granite))
+    if kind == "sulfur":
+        if stage == "deposit":
+            vents = [(-.73, .68, -.31), (.54, .42, .12)]
+        else:
+            vents = [(-.67, .67, -.38), (-.21, .34, .09)]
+        for i, vent in enumerate(vents):
+            air("vapor" if stage == "active" else "trace", *vent, count=6, offset=i)
 
 
 def obelisk():
@@ -800,12 +1095,14 @@ def occlusion(p, normals):
 
 def export(folder, name):
     # Split the corners where the normal or the planar UV projection changes.
-    triangles, colors, finishes = [], [], []
-    for poly, tint, finish in faces:
+    triangles, colors, finishes, tags = [], [], [], []
+    for index, (poly, tint, finish) in enumerate(faces):
         for i in range(1, len(poly)-1):
             triangles.append((poly[0], poly[i], poly[i+1]))
             colors.append(tint)
-            finishes.append(2 if finish in woods else int(finish in {iron, brass, "d9f6ff", ore["gold"], "939897", "b7d7da"}))
+            tags.append(motion.get(index, (0, 0)))
+            finishes.append(finish if finish in saw_parts else product.get(finish, "Timber" if finish in woods else
+                                         "Alloy" if finish in {iron, brass, "d9f6ff", ore["gold"], "939897"} else "Weathered"))
     p = np.array(triangles)
     ns = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])
     valid = np.linalg.norm(ns, axis=1) > 1e-8
@@ -813,15 +1110,22 @@ def export(folder, name):
     # Reproduce the renderer's centring and reject invalid geometry before writing it.
     span = np.ptp(p, axis=(0, 1))
     monument = name == "object_obelisk"
+    if not monument:
+        span[1] = p[:, :, 1].max()  # height above the work floor, excluding the buried footing
     if np.any(span > ([1, 2.1, 2] if monument else [3, 1.6, 2])):
-        print("OVERSIZE", name, span, p.min(axis=(0, 1)), p.max(axis=(0, 1)))
+        raise ValueError(f"{name}: footprint exceeded {span}")
     mid = p.min(axis=(0, 1)) + span / 2
     centre = p[np.abs(p[:, :, 0] - mid[0]) < .5]
     if monument and centre[centre[:, 2] > mid[2], 1].max(initial=0) > .15:
         raise ValueError(f"{name}: entrance obstructed")
     if not monument and not 4000 <= len(p) <= 10000:
-        print("CHECK TRIS", name, len(p))
+        raise ValueError(f"{name}: triangle budget exceeded ({len(p)})")
     ns /= np.linalg.norm(ns, axis=1, keepdims=True)
+    # Product in shadow still needs to read against the dark cut and the shed.
+    if not name.endswith("_gold"):
+        colors[finishes == "metal"] *= 1.36
+    if name.endswith("_ore"):
+        colors[finishes == "matte"] *= 1.48
     colors *= (.81 + .19*ns[:, 1, None])
     colors = colors[:, None, :] * np.clip(.63+2*p[:, :, 1, None], .52, 1.15)
     axis = np.argmax(abs(ns), axis=1)
@@ -829,8 +1133,13 @@ def export(folder, name):
     uv *= 1.6
     pictures = ["stone", "normal", "orm"]
     if not monument:
-        colors *= occlusion(p, ns)
-        wood_mask = finishes == 2
+        # Keep pickup highlights readable in recessed yards. Only the structure receives full contact shading.
+        structure = np.isin(finishes, ("Weathered", "Timber", "Alloy"))
+        shade = occlusion(p, ns)
+        colors *= np.where(structure[:, None, None], shade, np.maximum(shade, 1.03))
+        crystal_mask = finishes == "b70e31"
+        colors[crystal_mask] *= np.clip(.55 + ns[crystal_mask, 0]*.32 + ns[crystal_mask, 1]*.42, .16, 1)[:, None, None]
+        wood_mask = (finishes == "Timber") | (finishes == "timber")
         if wood_mask.any():
             pictures.append("grain")
             # Project the grain along the longest non-diagonal edge of each timber face.
@@ -842,6 +1151,7 @@ def export(folder, name):
             v = np.cross(u, ns[wood_mask])
             uv[wood_mask] = np.stack([(points * direction[:, None, :]).sum(2) for direction in (u, v)], axis=2)
             colors[wood_mask] *= 1.28
+            colors[finishes == "timber"] *= 1.52
     doc = dict(asset={"version": "2.0", "generator": "Eternal Wars mine-models"}, nodes=[dict(mesh=0, name=name)],
                scenes=[dict(nodes=[0])], scene=0, accessors=[], bufferViews=[], materials=[], meshes=[dict(primitives=[])],
                textures=[dict(source=i) for i in range(len(pictures))],
@@ -863,8 +1173,31 @@ def export(folder, name):
         doc["accessors"].append(accessor)
         return index
 
-    for slot in range(3):
-        metallic = slot == 1
+    # The shader reads U=0 for the sash, U=1 for steel and the landing point
+    # (negative X, Z) for each double-sided shaving. Keep both faces together.
+    if name == "object_mine_lumber":
+        uv[np.isin(finishes, (sash, band))] = 0
+        uv[np.isin(finishes, (blade, bevel))] = 1
+        chips = finishes == shaving
+        uv[chips] = p[chips].mean(axis=1)[:, None, [0, 2]]
+        finishes[np.isin(finishes, list(saw_parts))] = "MillSaw"
+
+    tags = np.asarray(tags, dtype=float)[valid]
+    if not monument and not name.endswith("_lumber"):
+        mineral = np.isin(finishes, ("metal", "b70e31"))
+        tags[mineral & (tags[:, 0] == 0), 0] = parts["stock"]
+        air_mask = tags[:, 0] >= parts["dust"]
+        finishes = finishes.astype("U12")
+        finishes[(tags[:, 0] > 0) & ~mineral & ~air_mask] = "MineMotion"
+        finishes[air_mask] = "MineAir"
+        finishes[tags[:, 0] == parts["heat"]] = "MineHeat"
+        # Two triangles per marker, in face() winding order.
+        uv[air_mask] = np.tile([[[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 1], [0, 1]]],
+                               (air_mask.sum()//2, 1, 1))
+
+    for slot in ("Weathered", "Alloy", "Timber", "MillSaw", "metal", "matte", "timber", "glass", "b70e31",
+                 "MineMotion", "MineAir", "MineHeat"):
+        metallic = slot == "Alloy"
         mask = finishes == slot
         if not mask.any():
             continue
@@ -872,16 +1205,30 @@ def export(folder, name):
         normal = np.repeat(ns[mask], 3, 0)
         rgba = np.column_stack([np.clip(colors[mask].reshape(-1, 3)*255, 0, 255), np.full(len(coords), 255)])
         values = np.column_stack([coords, normal, uv[mask].reshape(-1, 2), rgba])
+        if tags[mask].any():
+            values = np.column_stack([values, np.repeat(tags[mask], 3, 0)])
         v, ind = np.unique(values.round(6), axis=0, return_inverse=True)
         if len(v) > 65535:
             raise ValueError(f'{name}: exceeds 16-bit index range')
         attrs = dict(POSITION=attr(v[:, :3], "VEC3"), NORMAL=attr(v[:, 3:6], "VEC3"),
-                     TEXCOORD_0=attr(v[:, 6:8], "VEC2"), COLOR_0=attr(v[:, 8:], "VEC4", 5121))
+                     TEXCOORD_0=attr(v[:, 6:8], "VEC2"), COLOR_0=attr(v[:, 8:12], "VEC4", 5121))
+        if v.shape[1] > 12:
+            attrs["TEXCOORD_1"] = attr(v[:, 12:14], "VEC2")
         prim = dict(attributes=attrs, indices=attr(ind.ravel(), "SCALAR", 5123), material=len(doc["materials"]))
         doc["meshes"][0]["primitives"].append(prim)
-        pbr = dict(baseColorTexture=dict(index=3 if slot == 2 else 0), metallicRoughnessTexture=dict(index=2),
+        if slot in ("MineAir", "MineHeat"):
+            doc["materials"].append(dict(name=slot, alphaMode="BLEND",
+                                         pbrMetallicRoughness=dict(baseColorFactor=[1, 1, 1, 0])))
+            continue
+        if slot in ("MillSaw", "MineMotion"):
+            doc["materials"].append(dict(name=slot, pbrMetallicRoughness=dict(metallicFactor=.27, roughnessFactor=.46)))
+            continue
+        if slot not in ("Weathered", "Alloy", "Timber"):
+            doc["materials"].append(pickup_material("object_pile_"+name.split("_")[-1], slot))
+            continue
+        pbr = dict(baseColorTexture=dict(index=3 if slot == "Timber" else 0), metallicRoughnessTexture=dict(index=2),
                    metallicFactor=.57 if metallic else .01, roughnessFactor=.48 if metallic else .94)
-        doc["materials"].append(dict(name=("Weathered", "Alloy", "Timber")[slot], pbrMetallicRoughness=pbr,
+        doc["materials"].append(dict(name=slot, pbrMetallicRoughness=pbr,
                                      normalTexture=dict(index=1, scale=.51), occlusionTexture=dict(index=2)))
     while len(data) % 4:
         data.append(0)
@@ -890,8 +1237,9 @@ def export(folder, name):
     js += b" "*(-len(js) % 4)
     content = struct.pack("<I4s", len(js), b"JSON")+js+struct.pack("<I4s", len(data), b"BIN\0")+data
     (folder/(name+".glb")).write_bytes(struct.pack("<4sII", b"glTF", 2, 12+len(content))+content)
-    print(name, len(p), np.ptp(p, axis=(0, 1)).round(2))
+    print(name, len(p), span.round(2))
     faces.clear()
+    motion.clear()
 
 
 if __name__ == "__main__":

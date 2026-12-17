@@ -380,6 +380,51 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         }
     }
 
+    // A mine can have structure, moving machinery and pickup materials in one mesh (ADR-603).
+    private static void ApplyObjectMaterials(Mesh mesh)
+    {
+        for (var i = 0; i < mesh.GetSurfaceCount(); i++)
+        {
+            if (mesh.SurfaceGetMaterial(i) is not BaseMaterial3D material)
+            {
+                continue;
+            }
+
+            var shader = material.ResourceName switch
+            {
+                "MillSaw" => "mill_saw",
+                "MineMotion" => "mine_motion",
+                "MineAir" => "mine_air",
+                "MineHeat" => "mine_heat",
+                "Pickup_metal" when mesh is ArrayMesh tagged &&
+                    (tagged.SurfaceGetFormat(i) & Mesh.ArrayFormat.FormatTexUV2) != 0 => "mine_mineral",
+                "Pickup_fire" => "campfire",
+                "Pickup_coins" => "coin_gold",
+                "Pickup_crystal" => "red_crystal",
+                _ => null,
+            };
+            if (shader is not null)
+            {
+                var effect = new ShaderMaterial
+                {
+                    ResourceName = material.ResourceName,
+                    Shader = GD.Load<Shader>($"res://shared/shaders/{shader}.gdshader"),
+                };
+                if (shader == "mine_mineral")
+                {
+                    effect.SetShaderParameter("stone", material.AlbedoTexture);
+                    effect.SetShaderParameter("relief", material.NormalTexture);
+                }
+                mesh.SurfaceSetMaterial(i, effect);
+            }
+            else if (material.ResourceName.StartsWith("Pickup_", StringComparison.Ordinal) &&
+                     mesh is ArrayMesh array && (array.SurfaceGetFormat(i) & Mesh.ArrayFormat.FormatColor) != 0)
+            {
+                material.VertexColorUseAsAlbedo = true;
+            }
+        }
+    }
+
     private SceneryModel? LoadSource(string path, bool converted)
     {
         if (_loaded.TryGetValue(path, out var model))
@@ -426,24 +471,9 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                         material.SetShaderParameter("paint", paint);
                         mesh.SurfaceSetMaterial(0, material);
                     }
-                    else if (path.StartsWith(ObjectFolder, StringComparison.Ordinal) &&
-                             mesh.SurfaceGetMaterial(0)?.ResourceName.StartsWith("Pickup_", StringComparison.Ordinal) == true)
+                    else if (path.StartsWith(ObjectFolder, StringComparison.Ordinal))
                     {
-                        TintByVertices(mesh);
-                        for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
-                        {
-                            var shader = mesh.SurfaceGetMaterial(surface)?.ResourceName switch
-                            {
-                                "Pickup_fire" => "campfire",
-                                "Pickup_coins" => "coin_gold",
-                                "Pickup_crystal" => "red_crystal",
-                                _ => null,
-                            };
-                            if (shader is not null)
-                            {
-                                mesh.SurfaceSetMaterial(surface, new ShaderMaterial { Shader = GD.Load<Shader>($"res://shared/shaders/{shader}.gdshader") });
-                            }
-                        }
+                        ApplyObjectMaterials(mesh);
                     }
                     else if (path.StartsWith(GuardFolder, StringComparison.Ordinal) && mesh.SurfaceGetMaterial(0) is BaseMaterial3D { AlbedoTexture: { } paint })
                     {
@@ -481,12 +511,6 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     /// <summary>The box around the whole model, in its own space.</summary>
     public Aabb Bounds { get; } = parts.Select(p => p.Place * p.Mesh.GetAabb()).Aggregate((a, b) => a.Merge(b));
 
-    /// <summary>The least and the most a resource pile is turned off the tile grid, in degrees (ADR-484).</summary>
-    public const float PileSlantMin = 30f;
-
-    /// <summary>The most a resource pile is turned off the tile grid, in degrees.</summary>
-    public const float PileSlantMax = 45f;
-
     private static readonly string GoldPileId = BuiltInMapObjects.PileId(ResourceType.Gold);
 
     public const float ArtifactScale = 0.7f;
@@ -495,16 +519,23 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     /// <summary>
     /// Where the model of <paramref name="known"/> stands: centred on its footprint's box, on the lowest ground of its blocked cells, made no
     /// larger than the footprint before pickup scale, turned and mirrored as the piece lies. A footprint that looks the same turned a quarter (or a half)
-    /// is turned further by its tile, so the same rock does not stand alike everywhere. A resource pile is also turned
-    /// <see cref="PileSlantMin"/>–<see cref="PileSlantMax"/>° off the grid by its tile (ADR-484), so the camera sees it from a corner, in depth,
-    /// not face on; it is made small enough to stay inside its tile turned.
+    /// is turned further by its tile, so the same rock does not stand alike everywhere.
+    /// A pile turns 30–45° and a resource site turns 15° either way. Both fit inside their drawn tiles.
     /// </summary>
     public Transform3D Place(AdventureMap map, KnownObject known)
     {
         var drawn = known.Definition.Footprint;
-        var slant = known.Definition.Kind == MapObjectKind.ResourcePile ? Mathf.DegToRad(Slant(known)) : 0f;
+        var outside = drawn == BuiltInMapObjects.MineFootprint || drawn == BuiltInMapObjects.CompactMineFootprint;
+        var slant = Mathf.DegToRad(outside ? ResourceModelLayout.SiteDegrees(known.Position)
+            : known.Definition.Kind == MapObjectKind.ResourcePile
+                ? ResourceModelLayout.PileDegrees(known.Position, known.Definition.Id == LumberPileId)
+                : 0f);
         var (cos, sin) = (MathF.Abs(MathF.Cos(slant)), MathF.Abs(MathF.Sin(slant)));
-        var plan = Vector3.One;
+        // Pack the rows closer together while retaining roof height and the depth of the footing.
+        var plan = outside
+            ? new Vector3(ResourceModelLayout.YardWidth / Math.Max(ResourceModelLayout.YardWidth, Bounds.Size.X), 1,
+                ResourceModelLayout.YardDepth / Math.Max(ResourceModelLayout.YardDepth, Bounds.Size.Z))
+            : Vector3.One;
         if (known.Definition.Id.StartsWith("scenery.mountain.", StringComparison.Ordinal) &&
             SnowCover.Applies(map, known.Definition, known.Position, known.Footprint))
         {
@@ -515,7 +546,6 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         var size = Bounds.Size * plan;
         var (across, deep) = ((size.X * cos) + (size.Z * sin), (size.X * sin) + (size.Z * cos)); // the turned model's box
         // The last row of a mine is the approach, including a possible independent guard (ADR-599).
-        var outside = drawn == BuiltInMapObjects.MineFootprint || drawn == BuiltInMapObjects.CompactMineFootprint;
         var depth = outside ? drawn.Height - 1 : drawn.Height;
         var scale = Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(across, 0.01f), depth * MapSpace.TileSize / Math.Max(deep, 0.01f)));
         // Visual scale only. Centre pickups on their original visit cell (ADR-587).
@@ -558,6 +588,14 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             corner.X + ((lying.Width - 1) * MapSpace.TileSize / 2),
             ground == float.MaxValue ? corner.Y : ground,
             corner.Z + (((outside ? depth : lying.Height) - 1) * MapSpace.TileSize / 2));
+        if (outside && Bounds.Position.Y < 0 && highest != float.MinValue)
+        {
+            // Resource sites have a buried footing below local y=0 (ADR-603). Seat the work floor
+            // on the high side of the rolling ground while keeping the foot sunk on the low side.
+            var footing = -Bounds.Position.Y * scale;
+            origin.Y = Math.Min(highest - footing, ground - 0.04f);
+        }
+
         // A lake's very shallow bed disappears if seated like a building on the lowest
         // corner of a dune. Seat it partway up the bank, limiting the lift on cliffs.
         if (known.Definition.Id.StartsWith("scenery.lake.", StringComparison.Ordinal) ||
@@ -572,16 +610,6 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         }
 
         return new Transform3D(basis, origin) * fit;
-    }
-
-    /// <summary>A pile's turn off the grid by its tile, from <see cref="PileSlantMin"/> to <see cref="PileSlantMax"/> degrees.</summary>
-    private static float Slant(KnownObject known)
-    {
-        var hash = unchecked(((uint)known.Position.X * 2654435761u) ^ ((uint)known.Position.Y * 40503u) ^ ((uint)known.Position.Level * 97u));
-        hash ^= hash >> 15;
-        var degrees = PileSlantMin + ((PileSlantMax - PileSlantMin) * (hash % 1000) / 999f);
-        // Show the lit flank of the logs beside the cut ends in the morning sun.
-        return known.Definition.Id == LumberPileId ? -degrees : degrees;
     }
 
     /// <summary>The quarter turns a piece may take beyond its own, by its tile: any for a shape a quarter turn keeps, 0 or 2 for one a half turn keeps.</summary>

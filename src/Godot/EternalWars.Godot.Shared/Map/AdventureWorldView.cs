@@ -158,7 +158,10 @@ public partial class AdventureWorldView : Node3D
         _clutter[level] = clutter;
         yield return level;
 
-        var objects = new MapObjectsView { Name = "Objects", Ground = map.ObjectGround };
+        var fog = new FogView { Name = "Fog" };
+        root.AddChild(fog);
+        fog.Bind(_context, level);
+        var objects = new MapObjectsView { Name = "Objects", Ground = map.ObjectGround, FogMask = fog.Mask };
         root.AddChild(objects);
         _objects[level] = objects;
         foreach (var step in objects.BindInSteps(_context, level, _scenery, later ? ObjectsAStep : null))
@@ -166,9 +169,6 @@ public partial class AdventureWorldView : Node3D
             yield return step;
         }
 
-        var fog = new FogView { Name = "Fog" };
-        root.AddChild(fog);
-        fog.Bind(_context, level);
         _built[level] = true;
         yield return level;
     }

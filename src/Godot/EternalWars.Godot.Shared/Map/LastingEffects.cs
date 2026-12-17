@@ -25,7 +25,41 @@ internal static class LastingEffects
     public static Mesh SparkleMesh() => Quads(Sparkles + 1, "res://shared/shaders/map_sparkles.gdshader");
 
     /// <summary>A chimney's smoke: <see cref="Puffs"/> quads, made once.</summary>
-    public static Mesh SmokeMesh() => Quads(Puffs, "res://shared/shaders/map_smoke.gdshader");
+    public static Mesh SmokeMesh(Texture2D? mask = null)
+    {
+        var mesh = Quads(Puffs, "res://shared/shaders/map_smoke.gdshader");
+        if (mask is not null)
+        {
+            ((ShaderMaterial)mesh.SurfaceGetMaterial(0)).SetShaderParameter("fog_mask", mask);
+        }
+
+        return mesh;
+    }
+
+    /// <summary>Draw airborne effects underneath the fog and suppress their sources when out of sight.</summary>
+    public static Mesh WithFogMask(Mesh source, Texture2D? mask)
+    {
+        Mesh? copy = null;
+        for (var i = 0; i < source.GetSurfaceCount(); i++)
+        {
+            if (source.SurfaceGetMaterial(i) is not ShaderMaterial { ResourceName: "MineAir" or "MineHeat" } material)
+            {
+                continue;
+            }
+
+            copy ??= (Mesh)source.Duplicate();
+            var effect = (ShaderMaterial)material.Duplicate();
+            effect.RenderPriority = material.ResourceName == "MineHeat" ? UnderFogPriority - 1 : UnderFogPriority;
+            if (mask is not null)
+            {
+                effect.SetShaderParameter("fog_mask", mask);
+            }
+
+            copy.SurfaceSetMaterial(i, effect);
+        }
+
+        return copy ?? source;
+    }
 
     /// <summary>One of each, for the shader warm-up (ADR-494): their pipelines exist only once a batch draws them.</summary>
     public static IEnumerable<Node3D> Samples() => [PieceMeshes.Sample(SparkleMesh()), PieceMeshes.Sample(SmokeMesh())];

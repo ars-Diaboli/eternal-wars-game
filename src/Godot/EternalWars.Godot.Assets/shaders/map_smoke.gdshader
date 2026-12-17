@@ -29,6 +29,8 @@ float next(inout uint state) {
 	return float(state & 0xffffffu) / 16777216.0;
 }
 
+#include "smoke_visibility.gdshaderinc"
+
 void vertex() {
 	vec3 origin = MODEL_MATRIX[3].xyz;
 	uint place = uint(int(floor(origin.x * 4.0)) * 73856093) ^ uint(int(floor(origin.z * 4.0)) * 19349663) ^ uint(int(floor(origin.y * 4.0)) * 83492791);
@@ -51,6 +53,7 @@ void vertex() {
 	float t = age * LIFETIME;
 	float slowing = min(t, speed / damping); // the damping stops the rise, then only the wind carries it
 	vec3 at = heading * (speed * slowing - 0.5 * damping * slowing * slowing) + 0.5 * WIND * t * t;
+	fade *= clear_air(origin.xz) * clear_air(origin.xz + at.xz);
 	vec2 corner = (UV - 0.5) * SIZE * scale;
 	corner = vec2(corner.x * cos(angle) - corner.y * sin(angle), corner.x * sin(angle) + corner.y * cos(angle));
 	VERTEX = (MODELVIEW_MATRIX * vec4(at, 1.0)).xyz + vec3(corner, 0.0);
@@ -59,5 +62,5 @@ void vertex() {
 void fragment() {
 	float r = length(UV - 0.5) * 2.0;
 	ALBEDO = COLOUR;
-	ALPHA = (1.0 - clamp(r, 0.0, 1.0)) * fade;
+	ALPHA = (1.0 - clamp(r, 0.0, 1.0)) * fade * clear_background(SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 }

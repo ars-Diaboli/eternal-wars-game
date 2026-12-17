@@ -20,7 +20,7 @@ Game debug builds show a live FPS counter below the resource bar. F3 still contr
 
 [Scenery loading](decisions/presentation.md#adr-601-reuse-prepared-ground-plants-2026-12-17) reuses the ground catalog's prepared plant meshes on map reveal.
 
-[Mines and deposits](decisions/adventure-map.md#adr-599-outside-mine-entrances-2026-12-17) have 18 rebuilt models and a passable outside entrance that can hold one neutral guard. Maps use format 52 and generator version 38.
+[Mines and deposits](decisions/adventure-map.md#adr-599-outside-mine-entrances-2026-12-17) have 18 [compact architectural models](decisions/presentation.md#adr-603-compact-mine-architecture-2026-12-17) and a passable outside entrance that can hold one neutral guard. Resource fragments share the loose pile finishes. [Site angles](decisions/presentation.md#adr-608-resource-visibility-and-site-angles-2026-12-18) follow the tile across state changes. The [sawmill](decisions/presentation.md#adr-607-dry-land-sawmill-2026-12-17) moves its frame saw and sheds shavings only while working. [Mine animations](decisions/presentation.md#adr-611-mine-motion-and-smoke-visibility-2026-12-18) distinguish working sites, ruins and veins. Smoke follows the fog mask. Maps use format 52.
 
 [Road rendering](decisions/presentation.md#adr-600-shaped-roadbeds-and-regional-wear-2026-12-17) uses terrain cuts, regional surface wear, linked wheel tracks and roadside vegetation.
 

@@ -82,6 +82,8 @@ public partial class MapObjectsView : Node3D
     private readonly DrawnObjectTiles _objectsAt = new();
     internal ObjectGround? Ground { get; init; }
 
+    internal Texture2D? FogMask { get; init; }
+    private readonly Dictionary<Mesh, Mesh> _siteMeshes = [];
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
 
     /// <summary>The objects with a tile drawn in each square of 8 tiles, to find those a reshape reaches (ADR-533).</summary>
@@ -396,6 +398,11 @@ public partial class MapObjectsView : Node3D
         {
             var transform = place * part;
             var mesh = isScenery ? _scenery.ForInstance(source, transform) : source;
+            if (MapObjectKinds.Get(known.Definition.Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite)
+            {
+                mesh = SiteMesh(mesh);
+            }
+
             var look = MeshLook(mesh, model.Material);
             var sculpted = tier.HasValue && mesh.SurfaceGetMaterial(0) is ShaderMaterial;
             var glow = tier.HasValue && !sculpted ? Glow(light) : null;
@@ -575,13 +582,26 @@ public partial class MapObjectsView : Node3D
         SetCaption(known);
     }
 
+    // The catalog is shared across levels. Only the surfaces with airborne effects need
+    // level-specific materials, and all instances of a site on this level share the copy.
+    private Mesh SiteMesh(Mesh source)
+    {
+        if (!_siteMeshes.TryGetValue(source, out var mesh))
+        {
+            mesh = LastingEffects.WithFogMask(source, FogMask);
+            _siteMeshes.Add(source, mesh);
+        }
+
+        return mesh;
+    }
+
     private void AddSmoke(KnownObject known, Vector3 origin, List<(CellBatch Batch, int Slot)> cells)
     {
         // Smoke from its chimneys (ADR-487), over the middle of its footprint.
         var middle = origin + new Vector3((known.Footprint.Width - 1) / 2f, 0, (known.Footprint.Height - 1) / 2f);
         foreach (var chimney in Chimneys)
         {
-            cells.Add(Effect(SmokeLook, () => _smoke ??= LastingEffects.SmokeMesh(), middle + chimney).Add(new Transform3D(Basis.Identity, middle + chimney), Colors.White));
+            cells.Add(Effect(SmokeLook, () => _smoke ??= LastingEffects.SmokeMesh(FogMask), middle + chimney).Add(new Transform3D(Basis.Identity, middle + chimney), Colors.White));
         }
     }
 
