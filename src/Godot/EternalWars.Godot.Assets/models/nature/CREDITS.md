@@ -10,6 +10,11 @@ The [Phase 4 conversion](../../../../../docs/papers/material-waves.md) uses the 
 The ten named models retain their original texture maps. Their single GLBs carry ordered slots for the
 two external finish tiers. The conversion adjusts vertex colours and tapers selected broadleaf tips.
 
+The [production batch](../../../../../docs/papers/material-closeout.md) also uses Deadwood and Deadwood II.
+Winter elm and windthrow share the winter elm finish. Hanging crown uses marsh willow detail and
+silver poplar uses dry spruce detail. Each of these last two pairs keeps both original albedos.
+All six retain their original mesh and vertex data.
+
 | Files | Packs |
 |---|---|
 | `tree_*.glb` | Broadleaf 01, Conifers, Conifers 02, Woodland, Highlands, Drylands Trees, Equatorial Trees, Southeast Asia Trees, Tropical Trees, World Trees |

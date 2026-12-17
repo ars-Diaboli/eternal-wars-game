@@ -32,15 +32,29 @@ RANGE = [
 ]
 
 
-def build(before, after, out, distance=False):
+DEADWOOD = [
+    ("01", "Road bend", 10, (535, 216, 520, 430),
+     "Check the wood against grass, snow and ash. Follow the road from the west to the entrance."),
+    ("02", "Standing and fallen wood", 21, (520, 172, 605, 483),
+     "Compare the thin crowns left of the rider and the fallen trunk above the chest. Check the roots and shadows."),
+    ("03", "Rotated view", 28, (480, 145, 625, 553),
+     "Follow the forks across the road and the pale branches below it. The guard and the chest should remain distinct."),
+]
+
+
+def build(before, after, out, distance=False, deadwood=False):
     pictures = []
     sections = []
-    views = RANGE if distance else WAVES
-    title = "Scenery variation and distance" if distance else "Environment finishes"
-    phase = "Phase 5 · Seed 1 · Game camera" if distance else "Phase 4 · Seed 1 · Game camera · Frame 21"
+    if deadwood:
+        views, title, fixture = DEADWOOD, "Deadwood finishes", "deadwood"
+    elif distance:
+        views, title, fixture = RANGE, "Scenery variation and distance", "grove"
+    else:
+        views, title, fixture = WAVES, "Environment finishes", None
+    phase = "Seed 1 · Game camera" + ("" if fixture else " · Frame 21")
     for tier, suffix in (("High", ""), ("Low", "-light")):
         for scene in dict.fromkeys(view[2] for view in views):
-            name, frame = ("grove", scene) if distance else (scene, 21)
+            name, frame = (fixture, scene) if fixture else (scene, 21)
             for side, root in (("before", before), ("after", after)):
                 path = root / ("game-material-" + name + suffix) / f"frame{frame:08d}.png"
                 data = base64.b64encode(path.read_bytes()).decode()
@@ -57,7 +71,7 @@ def build(before, after, out, distance=False):
         return result + "</div>"
 
     for number, name, scene, box, note in views:
-        if distance:
+        if fixture:
             name += f" · Frame {scene}"
         sections.append(f'<section><h2><small>{number}</small> {name}</h2><p>{note}</p>{pair(scene, box)}'
                         f'<details><summary>Game camera</summary>{pair(scene, (390, 105, 820, 690))}</details></section>')
@@ -84,6 +98,8 @@ if __name__ == "__main__":
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--range", action="store_true", help="Compare the grove at five camera poses instead of the finish pairs")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--range", action="store_true", help="Compare the grove at five camera poses")
+    mode.add_argument("--deadwood", action="store_true", help="Compare the six production dead trees at three camera poses")
     args = parser.parse_args()
-    build(args.before, args.after, args.out, args.range)
+    build(args.before, args.after, args.out, args.range, args.deadwood)

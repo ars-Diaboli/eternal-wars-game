@@ -4,8 +4,8 @@
 
 **Decision** — Keep the fitted scenery bounds, smaller instance buffers, zoom-dependent sun range
 and subtle variation. The game passed all eight runs. The editor opening slowdown did not repeat
-against the restored control. The next batch can proceed under the
-[material review criteria](master-material-library-plan.md#acceptance-and-reporting).
+against the restored control. These measurements cover the 36 m trial. The
+[production comparison](material-closeout.md) covers the selected 32 m range at default zoom.
 
 ## What changes in play
 
@@ -19,7 +19,7 @@ against the restored control. The next batch can proceed under the
   covers maximum gust displacement at the placed height. Recheck this bound if wind presets or the
   bend formula change. Other objects and moving effects retain region bounds. Buffers grow from one
   slot by doubling. Empty batches submit zero visible instances.
-- On the strategy camera, the four shadow cascades cover 2.25 times focus distance with a 24 m floor
+- In this trial, the four strategy camera shadow cascades covered 2.25 times focus distance with a 24 m floor
   and the preset ceiling. That gives 24, 36 and 90 m at the 6, 16 and 40 m views. Reapply on zoom
   and graphics changes. Low keeps its two cascades and the editor keeps its own light.
 

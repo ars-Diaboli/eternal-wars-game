@@ -221,6 +221,7 @@
 | [588](#adr-588-scenery-variation-and-shadow-range-2026-12-17) | Scenery variation and shadow range (2026-12-17) | implemented |
 | [589](#adr-589-land-colour-patches-2026-12-17) | Land colour patches (2026-12-17) | implemented |
 | [590](#adr-590-editor-hardware-and-material-review-2026-12-17) | Editor hardware and material review (2026-12-17) | accepted |
+| [593](#adr-593-production-deadwood-and-sun-coverage-2026-12-17) | Production deadwood and sun coverage (2026-12-17) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3940,3 +3941,17 @@ Keep ADR-278's three-second map-open target and the probe's failure reporting. A
 need not stop material work when a matched control shows no reproducible regression. Apply the
 [batch criteria](../../docs/papers/master-material-library-plan.md#acceptance-and-reporting)
 without changing game budgets or editor correctness and responsiveness checks.
+
+### ADR-593: Production deadwood and sun coverage (2026-12-17)
+
+**Status**: implemented
+
+Use the ADR-585 wood recipe for six further dead trees. Keep separate albedos when their colour
+helps identify the tree and share the complete winter elm finish with windthrow. Check actual
+UV area on the indexed mesh as well as accessor bounds. A valid range alone can hide a line of
+collinear coordinates. Keep wind on a declared conifer override without modifying its shared finish.
+
+The [production comparison](../../docs/papers/material-closeout.md) found a dense view above
+the primitive budget at the ADR-588 trial range. Set the four-cascade distance to twice the
+camera focus distance, bounded by 24 m and the quality cap. Retain the two-cascade and editor
+lights and the existing game budgets.

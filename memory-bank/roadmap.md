@@ -737,7 +737,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Staged conversion, ordered bindings and verified full and light export dependencies (ADR-585).
 - [x] [Five paired finish trials](../docs/papers/material-waves.md) for broadleaves, stone, understory, timber and masonry, and moss (ADR-586).
 - [x] [Stable plant variation, fitted scenery bounds and zoom-dependent shadow range](../docs/papers/material-range.md) in the two map views (ADR-588).
-- [ ] Review the next 5–10 models under the [material batch criteria](../docs/papers/master-material-library-plan.md#acceptance-and-reporting) (ADR-590).
+- [x] [Production batch and material library closeout](../docs/papers/material-closeout.md) with six dead trees, tiered export checks and dense-map shadow bounds (ADR-593).
 - [ ] Measure large-map opening and editing on representative editor hardware independently of the game's minimum specifications.
 - [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha
       and hulls taller than their art.

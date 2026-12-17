@@ -31,6 +31,7 @@ public static class MaterialProbe
             loadedFull |= size == 1024;
         }
     }
+
     private static void CheckBatch()
     {
         static void Require(bool ok, string detail)
@@ -121,6 +122,14 @@ internal sealed partial class SceneryModels
                     Check(ReferenceEquals(normal.Parts[0].Mesh.SurfaceGetMaterial(i), models.MaterialFor(binding.Slots[i].Finish)));
                 }
                 Check(!ReferenceEquals(normal, models.Prepare(path, raw, binding, 0.1f)));
+                if (name.StartsWith("tree_", StringComparison.Ordinal))
+                {
+                    var windy = models.Prepare(path, raw, reversed ? other : binding, 0.05f);
+                    var alternate = models.Prepare(path, raw, reversed ? binding : other, 0.05f);
+                    Check(!ReferenceEquals(windy, alternate));
+                    Check(Foliage.WindReach(windy.Parts[0].Mesh) > 0 && Foliage.WindReach(alternate.Parts[0].Mesh) > 0);
+                    Check(ReferenceEquals(windy, models.Prepare(path, raw, reversed ? other : binding, 0.05f)));
+                }
                 var art = SceneryArt.Default.Models.Single(m => m.Model == name);
                 var preview = models.FindArt(art)!;
                 Check(ReferenceEquals(preview, models.FindArt(art)));

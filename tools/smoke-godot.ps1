@@ -257,6 +257,15 @@ $scenarios = @(
     @{ Name = 'editor-materials-light'; App = 'EternalWars.MapEditor'; Seed = 1; Frames = 23; Map = $materialsMap; Preferences = 'model_textures=256'; Input = '12:wheel:up,3,680,370;14:move:500,200' },
     @{ Name = 'game-materials'; App = 'EternalWars.Game'; Seed = 1; Frames = 23; Map = $materialsMap; Settings = '{"interface":{"graphics":"High"}}'; Input = '3:key:Enter;12:wheel:up,3,800,380;14:move:1100,650' },
     @{ Name = 'game-materials-light'; App = 'EternalWars.Game'; Seed = 1; Frames = 23; Map = $materialsMap; Settings = '{"interface":{"graphics":"Medium"}}'; Input = '3:key:Enter;12:wheel:up,3,800,380;14:move:1100,650' },
+    # Production deadwood pairs and controls. Keep the fixture on the real terrain and stand selection path.
+    @{ Name = 'game-material-deadwood'; App = 'EternalWars.Game'; Seed = 1; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/material-deadwood.ewmap.json')
+       Settings = '{"interface":{"graphics":"High"}}'; Input = '3:key:Enter;12:wheel:up,4,800,380;14:move:1100,650;22:hold:Q,6,camera' },
+    @{ Name = 'game-material-deadwood-light'; App = 'EternalWars.Game'; Seed = 1; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/material-deadwood.ewmap.json')
+       Settings = '{"interface":{"graphics":"Low"}}'; Input = '3:key:Enter;12:wheel:up,4,800,380;14:move:1100,650;22:hold:Q,6,camera' },
+    @{ Name = 'editor-material-deadwood'; App = 'EternalWars.MapEditor'; Seed = 1; Frames = 23; Map = (Join-Path $PSScriptRoot 'smoke/material-deadwood.ewmap.json')
+       Preferences = 'model_textures=1024'; Input = '12:wheel:up,3,680,370;14:move:500,200' },
+    @{ Name = 'editor-material-deadwood-light'; App = 'EternalWars.MapEditor'; Seed = 1; Frames = 23; Map = (Join-Path $PSScriptRoot 'smoke/material-deadwood.ewmap.json')
+       Preferences = 'model_textures=256'; Input = '12:wheel:up,3,680,370;14:move:500,200' },
     # With wind and mist disabled, walk through every zoom step from the nearest stop to the farthest, then pan.
     @{ Name = 'game-material-range'; App = 'EternalWars.Game'; Seed = 1; Frames = 68; Map = (Join-Path $PSScriptRoot 'smoke/material-grove.ewmap.json')
        Settings = '{"interface":{"graphics":"High","atmosphere":false}}'

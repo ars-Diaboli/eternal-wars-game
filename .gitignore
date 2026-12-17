@@ -76,6 +76,7 @@ src/Apps/*/shared
 src/Apps/*/override.cfg
 .perf/
 .compare/
+*.import~RF*.TMP
 .claude/worktrees/
 
 # Python bytecode from tools/*.py

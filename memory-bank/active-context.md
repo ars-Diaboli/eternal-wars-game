@@ -11,7 +11,7 @@ The [adventure map palette](../docs/design/presentation.md#art-direction) uses t
 
 The [map pickups](decisions/presentation.md#adr-587-modeled-pickups-2026-12-17) use 16 models from `tools/pickup-models.py`. Artifact models represent tiers. Individual artifact appearances remain open.
 
-- [Five paired finish trials](../docs/papers/material-waves.md) use the shared catalog (ADR-586). [Scenery variation and culling](../docs/papers/material-range.md) bring the dense game view under budget (ADR-588). The [next batch](../docs/papers/master-material-library-plan.md#acceptance-and-reporting) can proceed while editor hardware is evaluated separately (ADR-590). The [pipeline](../docs/technical/development.md#deadwood-finish) covers repeat generation, recovery and release checks.
+- The [master material library](../docs/papers/material-closeout.md) covers 19 models and 20 finishes (ADR-584 through ADR-586, ADR-593). Follow the [pipeline](../docs/technical/development.md#deadwood-finish) for new users. [Scenery variation and culling](../docs/papers/material-range.md) preserve gameplay inputs. Benchmark editor hardware separately (ADR-590).
 
 - Apply the [adventure map readability guidelines](../docs/design/presentation.md#adventure-map-readability) (ADR-582).
   For ADR-583 use game-random-map, game-map-camera, game-auto-combat, game-ridges, game-pickup-arrival and game-roads.
