@@ -469,6 +469,7 @@ void fragment() {
 	vec3 glow = vec3(0.0);
 	float ground_height = 0.0;
 	float grass = float(terrains.x == grass_id);
+	float woodland = float(terrains.x == FOREST_FLOOR);
 	// Most pixels need one pattern. Only evaluate additional patterns inside the blend band.
 	vec4 patch_t = vec4(0.0);
 	int count = influence.x >= 1.0 ? 1 : 4;
@@ -515,6 +516,7 @@ void fragment() {
 		glow = (g0 * share.x + g1 * share.y + g2 * share.z + g3 * share.w) / total;
 		ground_height = dot(heights - influence, share) / total;
 		grass = dot(vec4(equal(terrains, ivec4(grass_id))), share) / total;
+		woodland = dot(vec4(equal(terrains, ivec4(FOREST_FLOOR))), share) / total;
 	}
 
 	// The normal map read from above: its X along the map's x, its Y (up the picture) along -z.
@@ -585,6 +587,7 @@ void fragment() {
 		detail = (detail * ground_share + rock_detail * rock_share) / shares;
 		glow *= ground_share / shares;
 		grass *= ground_share / shares;
+		woodland *= ground_share / shares;
 		light_bend = (light_bend * ground_share + rock_bend * rock_share) / shares;
 	}
 
@@ -592,6 +595,29 @@ void fragment() {
 	// own colours stay (the textures carry their own even variation, ADR-458).
 	color *= 1.0 + patch_strength * (2.0 * soft_noise(at * 0.13 + 5.0) - 1.0);
 
+	// Leaf litter gathers in drifts. Moss shows through the lower, cooler gaps
+	// with a ragged edge that follows the height of the actual leaves.
+	if (woodland > 0.0) {
+		float cover_depth = 0.55 * bend.y + 0.40 * wobble.x + 0.23 * flecks.y + 0.38 * (0.5 - ground_height);
+		float moss = smoothstep(0.02, 0.29, cover_depth) * woodland;
+		vec3 bed = textureGrad(albedo_layers, vec3(p.xz * 0.74, float(layer_of[grass_id])), dx.xz * 0.74, dy.xz * 0.74).rgb;
+		color = mix(color, bed * vec3(1.43, 0.45, 0.68), moss * 0.69);
+	}
+	// Break the uniform turf with exposed loam between the blade patches. The
+	// same swathes as GroundCover.Grass continue into the distance. Keep the
+	// meadow dominant even without geometry and leave road and yard masks on top.
+	if (grass > 0.0) {
+		float sweep = value_noise(vec2(dot(at, vec2(0.63, 0.26)), dot(at, vec2(-0.35, 0.96))) + vec2(11.37, 7.19));
+		float clump = value_noise(vec2(dot(at, vec2(1.72, -0.93)), dot(at, vec2(0.51, 2.32))) + vec2(17.2, 15.7));
+		float growth = 1.55 * sweep + 1.02 * clump - 0.90;
+		float gaps = 1.0 - smoothstep(-0.49, 0.04, growth + 0.56 * flecks.y + 0.67 * (ground_height - 0.5));
+		float roots = smoothstep(0.41, 1.16, growth + flecks.x * 0.41);
+		color *= mix(vec3(1.0), vec3(0.62, 0.79, 0.74), grass * roots);
+		if (gaps > 0.0) {
+			vec3 earth = textureGrad(albedo_layers, vec3(p.xz * 1.67, float(layer_of[dirt_id])), dx.xz * 1.67, dy.xz * 1.67).rgb;
+			color = mix(color, earth * vec3(1.03, 1.15, 0.73), gaps * grass * 0.43);
+		}
+	}
 	// Follow the actual grass contribution through splat transitions, including patches under rock.
 	if (grass > 0.0) {
 		float heath = soft_noise(at * 0.52 + vec2(23.5, 17.1)) * 0.57

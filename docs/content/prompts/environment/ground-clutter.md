@@ -20,36 +20,36 @@ tool, another game's design
 
 Every clutter prompt opens with the same style sentences ("Game-ready 3D model of one tiny piece of ground clutter…") and closes with
 one of four size sentences ("Tiny, within a 0.3 by 0.3 unit square and at most 0.08 / 0.2 / 0.3 / 0.5 units tall."); the shared pieces
-add the tint sentence ("Light neutral colours…"). They are repeated verbatim so each block is ready to paste; a change to one is made
+add the colour sentence ("Light neutral colours…"). They are repeated verbatim so each block is ready to paste; a change to one is made
 in every block that has it (search for its first words).
 
 ## Output
 
 - **Size**: within **0.3 × 0.3 units** (a tile is 1 unit) and at most the height its size sentence gives: 0.08 for what lies
   flat, 0.2 or 0.3 for low plants, 0.5 only for reeds, rushes and cattails. `GroundClutter` puts a piece up to 0.3 tiles from its
-  tile's centre and sizes it 0.7–1.3, so a 0.3-unit piece at its largest stays on its tile.
+  tile's centre and sizes it 0.45–1.65 times its model scale. The view fits the rotated footprint inside the tile.
 - **Origin** at the centre of its base on the ground, Y up. The game turns every piece at random about Y: no front, right from every
   side.
-- **Model**: glTF binary, **50–300 triangles**, one material; one 256 px texture set (albedo, normal, ORM) or vertex colours. Blades,
-  petals, fronds and needles may be a few alpha-cut cards. No animation.
+- **Model** — glTF binary, **50–300 triangles**, one opaque material and vertex colours, optionally with a 256 px
+  albedo. Keep thin parts in the mesh. No animation. See the [runtime bake](../../../technical/development.md#walkable-ground-cover).
 - **Drawn** tens of thousands a map, only near the camera and **without shadows**: occlusion baked in, nothing that needs a cast
   shadow to read.
 - **Readability**: at 30 px a tile a piece is 5–10 px, a fleck of colour and texture, so its look from above carries it. It must
   never read as a map object: nothing shiny, golden or gem-like (resources and treasure are objects), nothing tall or solid enough to
   look like it blocks.
-- **Colour**: the shared pieces in light neutral colours (the game tints them to the ground, `Palette.ForClutter`); a terrain's own
+- **Colour** — the shared pieces in light neutral colours and a terrain's own
   pieces in their natural colour, a shade apart from the ground (lighter or darker, never its tone) and never brighter or more
   saturated than the map objects. The game varies each piece's brightness a little.
 - **Stones** only on grounds whose texture has them (rough, highlands, beach, shallow water's bottom, rocky ground; see
   [Tell them apart](../terrain-texture-prompts.md#tell-them-apart)): elsewhere the pieces are plants, litter, ash, shells and the like.
 - **Names**: the shared pieces `clutter_<id>.glb` (`clutter_tufts.glb`); a terrain's own `clutter_<terrain>_<piece>.glb`, the
   terrain id with hyphens (`clutter_forest-floor_fern.glb`, `clutter_shallow-water_rushes.glb`). Files go in
-  `src/Godot/EternalWars.Godot.Assets/models/clutter/` *(proposal)*, with a line in its `CREDITS.md`.
+  `src/Godot/EternalWars.Godot.Assets/models/clutter/` with a line in its `CREDITS.md`. List single-habitat pieces in `GroundCover`.
 
 ## Shared pieces
 
 The stony kinds `GroundClutter` places where a ground has no piece of its own: `pebbles` and `bones`, one model each, the same on every
-ground, tinted by the game. The plants (tufts, flowers, reeds and litter) are the nature packs' models, chosen by ground from the
+ground, shaded by the game. The plants (tufts, flowers, reeds and litter) are the nature packs' models, chosen by ground from the
 nature catalog (ADR-554; [development.md](../../../technical/development.md#nature-models)), and have no prompt here.
 
 **`clutter_pebbles.glb`**
@@ -59,7 +59,7 @@ Game-ready 3D model of one tiny piece of ground clutter for a turn-based strateg
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
 ground plane, no base slab, no characters, no lights. A small loose cluster of pebbles and two flat stones. Tiny, within a 0.3 by 0.3
-unit square and at most 0.08 units tall. Light neutral colours: the game tints it to the ground it lies on.
+unit square and at most 0.08 units tall. Light neutral colours with muted highlights.
 ```
 
 **`clutter_bones.glb`**
@@ -69,14 +69,13 @@ Game-ready 3D model of one tiny piece of ground clutter for a turn-based strateg
 dark fantasy, realistic PBR materials, rich natural colour. Low and loose with a soft irregular outline from above, it lies on open
 walkable ground and reads as part of the ground, never as an obstacle or an item to pick up; flat bottom sitting on the ground, no
 ground plane, no base slab, no characters, no lights. A single long bleached bone and a few small bone splinters lying flat. Tiny,
-within a 0.3 by 0.3 unit square and at most 0.08 units tall. Light neutral colours: the game tints it to the ground it lies on.
+within a 0.3 by 0.3 unit square and at most 0.08 units tall. Light neutral colours with muted highlights.
 ```
 
 ## Pieces by terrain
 
-The stony and mineral pieces of each ground that has them, made for that ground's look ([terrain-texture-
-prompts.md](../terrain-texture-prompts.md)); the view draws them among the ground's pebbles. Grass, forest floor and swamp have only
-plants. Water and rock have no clutter.
+These mineral pieces follow the [terrain textures](../terrain-texture-prompts.md). The view draws them
+alongside the catalogue's stones and plants. Deep water and impassable rock have no clutter.
 
 | Terrain | Pieces |
 |---|---|
@@ -89,8 +88,7 @@ plants. Water and rock have no clutter.
 | [Ice](#ice) | `shards`, `snow-dust`, `hoarfrost` |
 | [Lava](#lava) | `cinders`, `obsidian`, `slag` |
 | [Subterranean](#subterranean) | `silt` |
-| [Sand](#sand) | `shells` |
-| [Beach](#beach) | `driftwood`, `shells`, `shingle` |
+| [Beach](#beach) | `driftwood`, `shells`, `sand_shells`, `shingle` |
 | [Shallow water](#shallow-water) | `stone` |
 | [Rocky ground](#rocky-ground) | `grit` |
 
@@ -292,11 +290,11 @@ ground plane, no base slab, no characters, no lights. A flat fan of pale grey ca
 Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
 
-### Sand
+### Beach
 
-Almost nothing else on the sand: sparse pieces, no stones and no grass carpet.
+A northern shore with wrack, driftwood, shell fragments and shingle.
 
-**`clutter_sand_shells.glb`** · golden wind-rippled desert sand
+**`clutter_sand_shells.glb`** · sand on a beach, only used on the shore
 
 ```text
 Game-ready 3D model of one tiny piece of ground clutter for a turn-based strategy game's map, seen from above at a steep angle, grim
@@ -305,10 +303,6 @@ walkable ground and reads as part of the ground, never as an obstacle or an item
 ground plane, no base slab, no characters, no lights. A few tiny pale shell fragments and one spiral snail shell half buried in sand.
 Tiny, within a 0.3 by 0.3 unit square and at most 0.08 units tall.
 ```
-
-### Beach
-
-A northern shore, never tropical: wrack, driftwood, shells and its own shingle.
 
 **`clutter_beach_driftwood.glb`** · pale grey shingle and wet slate sand
 

@@ -36,6 +36,10 @@ internal static class TerrainSplat
     /// <summary>Every layer has this size (a texture array needs one size); other pictures are resized.</summary>
     private const int LayerSize = 1024;
 
+    // Filter the packed lighting channels to 80 samples per tile before mipmapping.
+    // Keep the full colour and height resolution for close views and biome edges.
+    private const int DetailSize = 640;
+
     /// <summary>The shader's table size (<c>MAX_TERRAINS</c>).</summary>
     private const int MaxTerrains = 32;
 
@@ -118,7 +122,7 @@ internal static class TerrainSplat
     private static Layers BuildLayers()
     {
         var images = new List<Image> { Filled(new Color(1f, 1f, 1f, 0.5f)) };
-        var details = new List<Image> { Filled(FlatDetail) };
+        var details = new List<Image> { Filled(FlatDetail, DetailSize) };
         var glows = new List<Image> { Filled(Colors.Black) };
         var work = new List<Action>();
         var layerOfPath = new Dictionary<string, (int Layer, int Detail, int Glow)>(StringComparer.Ordinal);
@@ -231,9 +235,9 @@ internal static class TerrainSplat
         return Enumerable.Range(0, all.Count).ToDictionary(i => all[i], i => read[i]!, StringComparer.Ordinal);
     }
 
-    private static Image Filled(Color colour)
+    private static Image Filled(Color colour, int size = LayerSize)
     {
-        var image = Image.CreateEmpty(LayerSize, LayerSize, false, Image.Format.Rgba8);
+        var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
         image.Fill(colour);
         image.GenerateMipmaps();
         return image;
@@ -285,6 +289,7 @@ internal static class TerrainSplat
         }
 
         var image = Image.CreateFromData(LayerSize, LayerSize, false, Image.Format.Rgba8, rgba);
+        image.Resize(DetailSize, DetailSize, Image.Interpolation.Cubic);
         image.GenerateMipmaps();
         return image;
 

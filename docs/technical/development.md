@@ -254,6 +254,16 @@ big set pieces may need a rarer kind of its own (the butte, ADR-564). Then run `
 and import the apps (ADR-554). Running it again changes nothing (a model the simplifier made from the pack's file counts as the pack's own); `--check` writes nothing and exits 1
 when a model or picture would change.
 
+### Walkable ground cover
+
+After changing a clutter source, its albedo or a shared gravel binding in `ScreeArt`, run
+`python tools/ground-cover.py` with NumPy and Pillow. Check in `models/ground_cover.glb` and import the apps.
+The game and editor share these named meshes, including plants in flower beds. Each source supplies a single opaque
+mesh with vertex colours. The baker samples the albedo, thins small disconnected parts and collapses short edges
+within each remaining part. `python tools/ground-cover.py --check --report` checks the catalogue, reports source
+and runtime triangles, enforces fewer than 1,000 per mesh and verifies the pack byte for byte (ADR-623).
+Check the result at play distance in `game-nature` and `editor-nature`.
+
 ## Model simplification
 `python tools/simplify-models.py [--check] [--report] [model…]` (Python 3.10+, gltfpack on the PATH) simplifies, in place, each nature,
 clutter and map-object model with more triangles than its size on the map calls for (ADR-563): a goal by what it is (`target`: an

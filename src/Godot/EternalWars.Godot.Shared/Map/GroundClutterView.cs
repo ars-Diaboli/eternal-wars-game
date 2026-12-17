@@ -33,15 +33,6 @@ public partial class GroundClutterView : Node3D
 
     private const int Stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
 
-    /// <summary>
-    /// The clutter models, read the first time a level draws: always from the light texture set (ADR-552), whatever the graphics level or the
-    /// editor's preference, since a piece is drawn about half a tile wide and every catalog piece is loaded whether a map uses it or not
-    /// (ADR-562).
-    /// </summary>
-    private static ClutterModels? SharedModels;
-
-    private static object? SharedModelsLock;
-
     private ClutterModels? _models;
 
     private readonly Dictionary<MapPosition, int> _occupied = [];
@@ -152,7 +143,7 @@ public partial class GroundClutterView : Node3D
         Visible = shown;
         if (shown && !_built)
         {
-            _models = LazyInitializer.EnsureInitialized(ref SharedModels, ref SharedModelsLock, () => new ClutterModels(BuildMeshes(), ModelTextureSets.Light));
+            _models = ClutterModels.Instance;
             var count = _models.Count;
             _buffers = [.. Enumerable.Range(0, count).Select(_ => Array.Empty<float>())];
             _counts = new int[count];
@@ -194,7 +185,7 @@ public partial class GroundClutterView : Node3D
         }
     }
 
-    /// <summary>A new viewer: only the tiles taken or freed by what it knows otherwise are marked (a tile's clutter depends on nothing else).</summary>
+    /// <summary>A new viewer: mark the changed occupied cells and any runners that can reach them.</summary>
     private void Reoccupy()
     {
         var before = new HashSet<MapPosition>(_occupied.Keys);
@@ -252,13 +243,18 @@ public partial class GroundClutterView : Node3D
         {
             if (tile.Level == _level && _map.Contains(tile))
             {
-                _dirty.Add((tile.X / ChunkTiles, tile.Y / ChunkTiles));
+                MarkTiles(tile.X, tile.Y, tile.X, tile.Y);
             }
         }
     }
 
     private void MarkTiles(int left, int top, int right, int bottom)
     {
+        // A runner belongs to its root's chunk even where its leaves reach into the next one.
+        left -= GroundCover.Reach;
+        top -= GroundCover.Reach;
+        right += GroundCover.Reach;
+        bottom += GroundCover.Reach;
         var (width, height) = (_chunks.GetLength(0), _chunks.GetLength(1));
         for (var cy = Math.Max(0, top / ChunkTiles); cy <= Math.Min(height - 1, Math.Max(0, bottom) / ChunkTiles); cy++)
         {
@@ -306,48 +302,98 @@ public partial class GroundClutterView : Node3D
     {
         var models = _models!;
         Array.Clear(counts);
+        Span<GrassPatch> patches = stackalloc GrassPatch[GroundCover.MaxGrass];
+        Span<System.Numerics.Vector2> vine = stackalloc System.Numerics.Vector2[GroundCover.MaxPoints];
         for (var y = cy * ChunkTiles; y < Math.Min(_map.Height, (cy + 1) * ChunkTiles); y++)
         {
             for (var x = cx * ChunkTiles; x < Math.Min(_map.Width, (cx + 1) * ChunkTiles); x++)
             {
                 var tile = new MapPosition(x, y, _level);
-                var pieces = GroundClutter.On(_map, tile, _occupied.ContainsKey(tile));
-                if (pieces.Count == 0)
+                if (_occupied.ContainsKey(tile))
                 {
                     continue;
                 }
 
                 var terrain = _map.GetTerrain(tile);
-                foreach (var piece in pieces)
+                foreach (var piece in GroundClutter.On(_map, tile))
                 {
-                    var (wx, wz) = ((x + piece.X) * MapSpace.TileSize, (y + piece.Y) * MapSpace.TileSize);
                     var k = models.Select(terrain, piece, cx, cy);
-                    var model = models[k];
-                    var size = piece.Scale * model.Scale;
-                    var basis = Basis.FromEuler(new Vector3(0, piece.Turn * Mathf.Tau, 0)).Scaled(Vector3.One * size);
-                    var origin = new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + (model.Lift * size), wz);
-                    if (model.Place is { } local)
-                    {
-                        origin += basis * local.Origin;
-                        basis *= local.Basis;
-                    }
+                    var transform = Place(tile, terrain, models[k], piece);
+                    var shade = 0.73f + (0.34f * piece.Shade);
+                    Write(k, transform.Basis, transform.Origin, new Color(shade, shade, shade));
+                }
 
-                    var colour = model.Tint ? Palette.ForClutter(piece.Kind, terrain, piece.Shade) : Colors.White;
-                    var at = counts[k]++ * Stride;
-                    if (buffers[k].Length < at + Stride)
-                    {
-                        Array.Resize(ref buffers[k], Math.Max(buffers[k].Length * 2, 64 * Stride));
-                    }
+                var count = GroundCover.Grass(_map, tile, false, patches);
+                foreach (var patch in patches[..count])
+                {
+                    var origin = Ground(patch.X, patch.Y);
+                    var basis = new Basis(Vector3.Up, patch.Turn).Scaled(Vector3.One * patch.Size);
+                    Write(models.Grass, basis, origin, Palette.GrassBlades(terrain, patch.Shade));
+                }
 
-                    var buffer = buffers[k].AsSpan(at, Stride);
-                    (buffer[0], buffer[1], buffer[2], buffer[3]) = (basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X);
-                    (buffer[4], buffer[5], buffer[6], buffer[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y);
-                    (buffer[8], buffer[9], buffer[10], buffer[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z);
-                    (buffer[12], buffer[13], buffer[14], buffer[15]) = (colour.R, colour.G, colour.B, colour.A);
+                var points = GroundCover.Vine(_map, tile, _occupied, vine);
+                if (points > 0)
+                {
+                    var start = Joint(vine[0]);
+                    for (var i = 1; i < points; i++)
+                    {
+                        var end = Joint(vine[i]);
+                        var along = end - start;
+                        var width = along.Cross(Vector3.Up).Normalized();
+                        var taper = 1f - (0.54f * i / points) - (0.10f * MathF.Sin(i * 2.6f));
+                        var basis = new Basis(along, width.Cross(along).Normalized() * taper, width * taper);
+                        var tint = new Color(0.048f, 0.19f, 0.059f).Lerp(new Color(0.42f, 0.57f, 0.092f), 1f - taper);
+                        Write(models.Vine, basis, start, tint);
+                        start = end;
+                    }
                 }
             }
         }
 
+        Vector3 Joint(System.Numerics.Vector2 p) => Ground(p.X, p.Y) + (Vector3.Up * 0.016f);
+
+        void Write(int k, Basis basis, Vector3 origin, Color colour)
+        {
+            var at = counts[k]++ * Stride;
+            if (buffers[k].Length < at + Stride)
+            {
+                Array.Resize(ref buffers[k], Math.Max(buffers[k].Length * 2, 8 * Stride));
+            }
+
+            var buffer = buffers[k].AsSpan(at, Stride);
+            (buffer[0], buffer[1], buffer[2], buffer[3]) = (basis.Row0.X, basis.Row0.Y, basis.Row0.Z, origin.X);
+            (buffer[4], buffer[5], buffer[6], buffer[7]) = (basis.Row1.X, basis.Row1.Y, basis.Row1.Z, origin.Y);
+            (buffer[8], buffer[9], buffer[10], buffer[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z);
+            (buffer[12], buffer[13], buffer[14], buffer[15]) = (colour.R, colour.G, colour.B, colour.A);
+        }
+    }
+
+    private Vector3 Ground(float x, float y)
+    {
+        var (wx, wz) = (x * MapSpace.TileSize, y * MapSpace.TileSize);
+        return new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz), wz);
+    }
+
+    private Transform3D Place(MapPosition tile, TerrainType terrain, ClutterModels.Model model, ClutterPiece piece)
+    {
+        // Keep the rotated footprint inside the open tile, even for the widest litter on a ridge.
+        var span = new Vector2(model.Size.X, model.Size.Z).Length();
+        var scale = Math.Min(piece.Scale * model.Scale, 0.88f / Math.Max(0.01f, span));
+        var freedom = Math.Min(GroundClutter.Spread, 0.49f - (0.5f * span * scale)) / GroundClutter.Spread;
+        var origin = Ground(tile.X + (freedom * piece.X), tile.Y + (freedom * piece.Y));
+        var basis = new Basis(Vector3.Up, piece.Turn * Mathf.Tau).Scaled(Vector3.One * scale);
+        if (terrain == TerrainType.ShallowWater)
+        {
+            origin.Y = Math.Max(origin.Y, MapSpace.WaterY(_level) - 0.003f);
+        }
+        else
+        {
+            var normal = MapSpace.GroundNormal(_map, _level, origin.X, origin.Z);
+            basis = new Basis(new Quaternion(Vector3.Up, normal)) * basis;
+            origin.Y -= Math.Min(0.012f, model.Size.Y * scale * 0.13f);
+        }
+
+        return new Transform3D(basis, origin);
     }
 
     /// <summary>The square's nodes, one a model with pieces, given the pieces <see cref="Pieces"/> wrote.</summary>
@@ -373,13 +419,12 @@ public partial class GroundClutterView : Node3D
                 node = new MultiMeshInstance3D
                 {
                     Name = $"Clutter{cx}_{cy}_{k}",
-                    MaterialOverride = models[k].Finish,
                     Multimesh = new MultiMesh
                     {
                         TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = models[k].Mesh,
                     },
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                    VisibilityRangeEnd = RangeEnd,
+                    VisibilityRangeEnd = k == models.Grass ? 26f : RangeEnd,
                     VisibilityRangeEndMargin = 2f,
                 };
                 AddChild(node);
@@ -405,19 +450,5 @@ public partial class GroundClutterView : Node3D
         }
 
         PieceCount = count;
-    }
-
-    /// <summary>The stand-in pieces, low and small (a tile is 1 unit): their mesh and how far its middle stands above the ground.</summary>
-    private static Dictionary<ClutterKind, (Mesh Mesh, float Lift)> BuildMeshes()
-    {
-        var material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, Roughness = 0.9f };
-        return new Dictionary<ClutterKind, (Mesh, float)>
-        {
-            [ClutterKind.Tuft] = (new CylinderMesh { TopRadius = 0, BottomRadius = 0.11f, Height = 0.3f, RadialSegments = 4, Rings = 0, Material = material }, 0.15f),
-            [ClutterKind.Pebbles] = (new SphereMesh { Radius = 0.1f, Height = 0.08f, RadialSegments = 6, Rings = 2, Material = material }, 0.02f),
-            [ClutterKind.Flower] = (new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.01f, Height = 0.18f, RadialSegments = 5, Rings = 0, Material = material }, 0.09f),
-            [ClutterKind.Reed] = (new CylinderMesh { TopRadius = 0.01f, BottomRadius = 0.025f, Height = 0.5f, RadialSegments = 4, Rings = 0, Material = material }, 0.25f),
-            [ClutterKind.Bone] = (new BoxMesh { Size = new Vector3(0.28f, 0.045f, 0.055f), Material = material }, 0.015f),
-        };
     }
 }

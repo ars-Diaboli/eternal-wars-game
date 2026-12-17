@@ -250,6 +250,7 @@
 | [620](#adr-620-foreground-cliff-wisps-2026-12-18) | Foreground cliff wisps (2026-12-18) | implemented |
 | [621](#adr-621-skylight-and-aerial-perspective-2026-12-18) | Skylight and aerial perspective (2026-12-18) | implemented |
 | [622](#adr-622-weathered-cliff-faces-2026-12-18) | Weathered cliff faces (2026-12-18) | implemented |
+| [623](#adr-623-walkable-ground-cover-2026-12-18) | Walkable ground cover (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4273,3 +4274,15 @@ edges as repeated teeth. Carry the continuous water share and the lip height int
 material. Give steep ground projecting shelves in the same mesh and shadow caster, so each chunk
 owns its detail and gentle ground keeps its triangle count. Leave the authored relief, picking
 surface and movement grid intact.
+
+### ADR-623: Walkable ground cover (2026-12-18)
+**Status**: implemented. Extends ADR-425, ADR-562 and ADR-601.
+
+The owner wanted natural grass, longer shapes and suitable local litter, with fewer than 1,000 triangles for a
+single-cell piece. A blade patch costs 48 triangles. Meadow shading and root density sample the same two scales of
+noise so patches keep their shape at a distance. A vine belongs to its root's batch, so edits or a change in what
+the viewer knows invalidate nearby roots across batch boundaries. Movement, map data and game randomness stay intact.
+
+Keep the source models for art work and bake their albedo and simplified geometry into a single named mesh pack.
+It supplies both scatter and flower beds at all texture settings. Preserve the full 1,024 px terrain colour and
+height layers. Filter the packed lighting channels to 640 px to keep the dense map within its video memory budget.

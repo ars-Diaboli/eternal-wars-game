@@ -24,7 +24,7 @@ public enum ClutterKind
 /// <summary>
 /// One piece of ground clutter on a tile: its kind, where on the tile it stands (<paramref name="X"/>, <paramref name="Y"/> from the tile's
 /// centre, in tiles, within ±<see cref="GroundClutter.Spread"/>), how far it is turned (<paramref name="Turn"/>, in turns, 0–1), its size
-/// (<paramref name="Scale"/>, 0.7–1.3) and a shade (<paramref name="Shade"/>, 0–1) the view varies its colour by.
+/// (<paramref name="Scale"/>, 0.45–1.65) and a shade (<paramref name="Shade"/>, 0–1) the view varies its colour by.
 /// </summary>
 public readonly record struct ClutterPiece(ClutterKind Kind, float X, float Y, float Turn, float Scale, float Shade);
 
@@ -39,7 +39,7 @@ public static class GroundClutter
     /// <summary>The most pieces one tile holds.</summary>
     public const int MaxPerTile = 3;
 
-    /// <summary>How far from the tile's centre a piece stands, in tiles, either way: the largest piece, at its largest, stays on its tile.</summary>
+    /// <summary>How far from the tile's centre a piece stands, in tiles, before the view fits its rotated bounds.</summary>
     public const float Spread = 0.3f;
 
     /// <summary>
@@ -48,7 +48,7 @@ public static class GroundClutter
     /// </summary>
     public static IReadOnlyList<ClutterPiece> On(AdventureMap map, MapPosition position, bool occupied = false)
     {
-        if (occupied || !map.Contains(position) || map.GetRoad(position) != RoadType.None || map.GetRiver(position) != RiverType.None)
+        if (!Open(map, position, occupied))
         {
             return [];
         }
@@ -61,7 +61,7 @@ public static class GroundClutter
 
         var total = kinds.Sum(k => k.Weight);
         var pieces = new List<ClutterPiece>(MaxPerTile);
-        var seed = Mix(((ulong)(uint)position.X << 32) ^ ((ulong)(uint)position.Y << 8) ^ (ulong)(uint)position.Level ^ 0x6A09E667F3BCC909UL);
+        var seed = Seed(position);
         for (var slot = 0; slot < MaxPerTile; slot++)
         {
             var draw = Mix(seed + (ulong)slot * 0x9E3779B97F4A7C15UL);
@@ -84,7 +84,7 @@ public static class GroundClutter
             }
 
             pieces.Add(new ClutterPiece(kind, (Unit(draw, 2) * 2 - 1) * Spread, (Unit(draw, 3) * 2 - 1) * Spread, Unit(draw, 4),
-                0.7f + (Unit(draw, 5) * 0.6f), Unit(draw, 6)));
+                0.45f + (Unit(draw, 5) * 1.2f), Unit(draw, 6)));
         }
 
         return pieces;
@@ -93,7 +93,7 @@ public static class GroundClutter
     /// <summary>
     /// How many pieces a tile of <paramref name="terrain"/> holds on average (0 to <see cref="MaxPerTile"/>) and the kinds, by weight; null for
     /// terrain without clutter (water, rock). The averages are 40 % of the first ones (owner, ADR-434): the open ground reads calmer. Each
-    /// ground draws every kind the nature catalog's plants and stones for it dress (ADR-562): a few flowers on the dry and dark grounds, stones in the shallows.
+    /// ground draws every kind the nature catalog's plants and stones for it dress (ADR-562): only plants native to the ground and stones in the shallows.
     /// </summary>
     public static (float PerTile, (ClutterKind Kind, int Weight)[] Kinds)? Look(TerrainType terrain) => terrain switch
     {
@@ -101,15 +101,15 @@ public static class GroundClutter
         TerrainType.ForestFloor => (0.56f, [(ClutterKind.Tuft, 55), (ClutterKind.Flower, 20), (ClutterKind.Pebbles, 25)]),
         TerrainType.Highlands => (0.48f, [(ClutterKind.Tuft, 55), (ClutterKind.Pebbles, 35), (ClutterKind.Flower, 10)]),
         TerrainType.Swamp => (0.52f, [(ClutterKind.Reed, 55), (ClutterKind.Tuft, 27), (ClutterKind.Pebbles, 10), (ClutterKind.Flower, 8)]),
-        TerrainType.Dirt => (0.4f, [(ClutterKind.Pebbles, 45), (ClutterKind.Tuft, 37), (ClutterKind.Bone, 10), (ClutterKind.Flower, 8)]),
+        TerrainType.Dirt => (0.4f, [(ClutterKind.Pebbles, 50), (ClutterKind.Tuft, 42), (ClutterKind.Flower, 8)]),
         TerrainType.Rough => (0.36f, [(ClutterKind.Pebbles, 65), (ClutterKind.Tuft, 20), (ClutterKind.Bone, 8), (ClutterKind.Flower, 7)]),
-        TerrainType.Wasteland => (0.32f, [(ClutterKind.Pebbles, 52), (ClutterKind.Bone, 28), (ClutterKind.Tuft, 15), (ClutterKind.Flower, 5)]),
+        TerrainType.Wasteland => (0.32f, [(ClutterKind.Pebbles, 52), (ClutterKind.Bone, 28), (ClutterKind.Tuft, 20)]),
         TerrainType.CursedLands => (0.36f, [(ClutterKind.Bone, 46), (ClutterKind.Pebbles, 37), (ClutterKind.Tuft, 10), (ClutterKind.Flower, 7)]),
         TerrainType.Sand => (0.24f, [(ClutterKind.Pebbles, 45), (ClutterKind.Bone, 22), (ClutterKind.Tuft, 25), (ClutterKind.Flower, 8)]),
-        TerrainType.Beach => (0.24f, [(ClutterKind.Pebbles, 55), (ClutterKind.Reed, 17), (ClutterKind.Tuft, 20), (ClutterKind.Flower, 8)]),
+        TerrainType.Beach => (0.24f, [(ClutterKind.Pebbles, 64), (ClutterKind.Tuft, 28), (ClutterKind.Flower, 8)]),
         TerrainType.Snow => (0.2f, [(ClutterKind.Pebbles, 80), (ClutterKind.Tuft, 20)]),
         TerrainType.Ice => (0.12f, [(ClutterKind.Pebbles, 100)]),
-        TerrainType.Lava => (0.24f, [(ClutterKind.Pebbles, 75), (ClutterKind.Bone, 25)]),
+        TerrainType.Lava => (0.24f, [(ClutterKind.Pebbles, 100)]),
         TerrainType.Subterranean => (0.28f, [(ClutterKind.Pebbles, 78), (ClutterKind.Bone, 14), (ClutterKind.Flower, 8)]),
         TerrainType.RockyGround => (0.32f, [(ClutterKind.Pebbles, 78), (ClutterKind.Tuft, 15), (ClutterKind.Flower, 7)]),
         TerrainType.ShallowWater => (0.2f, [(ClutterKind.Reed, 67), (ClutterKind.Pebbles, 20), (ClutterKind.Tuft, 8), (ClutterKind.Flower, 5)]),
@@ -119,11 +119,17 @@ public static class GroundClutter
         _ => null,
     };
 
+    internal static bool Open(AdventureMap map, MapPosition position, bool occupied) =>
+        !occupied && map.Contains(position) && map.GetRoad(position) == RoadType.None && map.GetRiver(position) == RiverType.None;
+
+    internal static ulong Seed(MapPosition position) =>
+        Mix(((ulong)(uint)position.X << 32) ^ ((ulong)(uint)position.Y << 8) ^ (ulong)(uint)position.Level ^ 0x6A09E667F3BCC909UL);
+
     /// <summary>A number in [0, 1) from the bits of <paramref name="draw"/> mixed with <paramref name="part"/>.</summary>
-    private static float Unit(ulong draw, int part) => (Mix(draw ^ ((ulong)(part + 1) * 0xBF58476D1CE4E5B9UL)) >> 40) / (float)(1 << 24);
+    internal static float Unit(ulong draw, int part) => (Mix(draw ^ ((ulong)(part + 1) * 0xBF58476D1CE4E5B9UL)) >> 40) / (float)(1 << 24);
 
     /// <summary>SplitMix64's finaliser.</summary>
-    private static ulong Mix(ulong z)
+    internal static ulong Mix(ulong z)
     {
         z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
         z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;

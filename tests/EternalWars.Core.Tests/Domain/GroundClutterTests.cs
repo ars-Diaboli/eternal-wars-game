@@ -21,7 +21,7 @@ public class GroundClutterTests
                 Assert.InRange(p.X, -GroundClutter.Spread, GroundClutter.Spread);
                 Assert.InRange(p.Y, -GroundClutter.Spread, GroundClutter.Spread);
                 Assert.InRange(p.Turn, 0f, 1f);
-                Assert.InRange(p.Scale, 0.7f, 1.3f);
+                Assert.InRange(p.Scale, 0.45f, 1.65f);
                 Assert.InRange(p.Shade, 0f, 1f);
             });
         }

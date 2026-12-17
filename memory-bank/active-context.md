@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+[Walkable ground cover](decisions/presentation.md#adr-623-walkable-ground-cover-2026-12-18) shares a
+[mesh bake](../docs/technical/development.md#walkable-ground-cover) across the game and editor.
+Check the grasses, vines and local litter in `game-nature` and `editor-nature` and watch the route in `game-route-and-move`.
+
 [Skylight and aerial perspective](decisions/presentation.md#adr-621-skylight-and-aerial-perspective-2026-12-18) follow the explored air. Compare the same town in `game-day`, `game-dusk` and `game-graphics`. Check [weathered cliff faces](decisions/presentation.md#adr-622-weathered-cliff-faces-2026-12-18) on the diagonal shore in `editor-coasts`.
 
 [Working hamlets](decisions/presentation.md#adr-618-working-hamlets-2026-12-18) use the existing yard batches. Check mill motion with the river layer on and off, smoke under fog and cloth at the weaver and dyer.

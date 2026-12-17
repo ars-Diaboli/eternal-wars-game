@@ -20,8 +20,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// ADR-552): the light set's copy in the folder's <c>256/</c> where there is one, else the full file.
 /// </summary>
 /// <param name="textures">The texture set, its pictures' largest side in pixels (the graphics level's, or the editor's preference).</param>
-/// <param name="groundCatalog">Only the process-wide ground clutter catalog publishes prepared plants.</param>
-internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full, bool groundCatalog = false)
+internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full)
 {
     public const string Folder = "res://shared/models/scenery/";
 
@@ -65,11 +64,6 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
     /// <summary>How far a dressed model is sunk into the ground, in tiles, so its foot does not float on a slope.</summary>
     private const float Sink = 0.03f;
-
-    // The light clutter catalog already owns these prepared meshes for the life of the process.
-    // Reopening their GLBs during reveal can reacquire a material while its C# handle is being
-    // released. Share only exact file and wind matches, never a light copy for a full-size file.
-    private static readonly Dictionary<string, (float Wind, SceneryModel Model)> GroundPlants = new(StringComparer.Ordinal);
 
     private readonly Dictionary<string, SceneryModel?> _loaded = [];
     private readonly Dictionary<(string Row, string Family), SceneryModel?> _found = [];
@@ -119,14 +113,14 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         var dressed = scenery.Where(k => SceneryDressing.Dresses(k.Definition)).AsParallel()
             .SelectMany(k => SceneryDressing.Of(map, k.Definition, k.Position, k.Footprint, k.Orientation).Select(d => d.Model))
             .Distinct().ToList();
-        foreach (var art in dressed)
+        foreach (var art in dressed.Where(a => a.Role != SceneryRole.Clutter))
         {
             PrefetchFinishes(art.Model);
             paths.UnionWith(ScreeArt.For(art.Model) is { } scree
                 ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1) : FilesOf(FolderOf(art), art.Model).Take(1));
         }
 
-        foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_requested.Contains(p) && !GroundPlants.ContainsKey(p)))
+        foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_requested.Contains(p)))
         {
             if (ResourceLoader.LoadThreadedRequest(path) == Error.Ok)
             {
@@ -240,7 +234,8 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     }
 
     /// <summary>The nature model <paramref name="art"/> names, or null when its file is not there (or not imported yet).</summary>
-    public SceneryModel? FindArt(SceneryArtModel art) => ScreeArt.For(art.Model) is not null
+    public SceneryModel? FindArt(SceneryArtModel art) => art.Role == SceneryRole.Clutter
+        ? ClutterModels.Instance.Plant(art.Model) : ScreeArt.For(art.Model) is not null
         ? LoadVariant(art.Model) : Load(FolderOf(art), art.Model, SwayOf(art));
 
     /// <summary>The folder a nature model is in.</summary>
@@ -340,20 +335,9 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         foreach (var path in FilesOf(folder, name))
         {
             var wind = sway ?? SwayOf(path);
-            if (folder == ClutterFolder && GroundPlants.TryGetValue(path, out var plant) && plant.Wind == wind)
-            {
-                return plant.Model;
-            }
-
             if (LoadSource(path, binding is not null) is { } model)
             {
-                var ready = Prepare(path, model, binding, wind);
-                if (groundCatalog && folder == ClutterFolder)
-                {
-                    GroundPlants[path] = (wind, ready);
-                }
-
-                return ready;
+                return Prepare(path, model, binding, wind);
             }
         }
 

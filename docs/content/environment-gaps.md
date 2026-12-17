@@ -8,8 +8,8 @@ excluding the separate [landscape variants](../../src/Core/data/scenery-variants
 
 New models follow the nature packs' conventions:
 - static GLB, PBR, vertex colours kept, 2–8 k triangles for a tree or an obstacle on one cell (10–20 k for a set piece of several
-  cells) and 200–2,000 for a clutter piece; `tools/simplify-models.py` brings a heavier model down only as far as its shape allows, and
-  leaves leaf cards and thin grass blades as they are (ADR-563), so those should come in within these counts;
+  cells). Keep single-cell clutter below 1,000 triangles. The [ground cover bake](../technical/development.md#walkable-ground-cover)
+  makes the runtime meshes from the source models listed here (ADR-623).
 - each model listed in the catalog with **two grounds or more**;
 - the facing is `front` only for models made to be seen from one side;
 - a model made for shallow water has its origin at the waterline and its seat `waterline`;
