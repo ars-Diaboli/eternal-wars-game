@@ -39,6 +39,18 @@ internal static class TerrainSplat
     /// <summary>The shader's table size (<c>MAX_TERRAINS</c>).</summary>
     private const int MaxTerrains = 32;
 
+    // Indices into the shader's patch palettes (ADR-589). Grass has its own meadow treatment.
+    private static readonly int[] PatchPalettes = [.. Enumerable.Range(0, MaxTerrains)
+        .Select(i => (TerrainType)i switch
+        {
+            TerrainType.Grass or TerrainType.Water or TerrainType.ShallowWater => 0,
+            TerrainType.Snow or TerrainType.Ice => 1,
+            TerrainType.Highlands or TerrainType.ForestFloor or TerrainType.Swamp => 2,
+            TerrainType.Beach => 3,
+            TerrainType.Sand => 4,
+            _ => 5,
+        })];
+
     /// <summary>How strongly the normal maps bend the light, here and on the battlefield: 1 is as painted (ADR-473).</summary>
     public const float NormalStrength = 1f;
 
@@ -69,6 +81,7 @@ internal static class TerrainSplat
         material.SetShaderParameter("layer_of", layers.LayerOf);
         material.SetShaderParameter("tint_of", layers.TintOf);
         material.SetShaderParameter("grass_id", (int)TerrainType.Grass);
+        material.SetShaderParameter("patch_palette", PatchPalettes);
         material.SetShaderParameter("detail_layers", layers.Details);
         material.SetShaderParameter("detail_of", layers.DetailOf);
         material.SetShaderParameter("glow_layers", layers.Glows);

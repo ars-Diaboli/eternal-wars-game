@@ -50,6 +50,7 @@ public class SceneryArtTests
     {
         Assert.Null(TerrainArt.For(model));
         Assert.Null(ScreeArt.For(model));
+        Assert.Null(MaterialCatalog.Default.For(model));
         var folder = model.Split('_')[0] switch { "scenery" => "scenery", "clutter" => "clutter", _ => "nature" };
         var path = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models", folder);
         Assert.True(File.Exists(Path.Combine(path, model + ".glb")));
@@ -257,8 +258,38 @@ public class SceneryArtTests
 
         var mushrooms = Enumerable.Range(0, 40).SelectMany(i => Dress(map, "scenery.mushrooms.small", i % 20, i / 20)).ToList();
         Assert.All(mushrooms, m => Assert.InRange(m.Size, 1 - SceneryDressing.SizeJitter, 1 + SceneryDressing.SizeJitter));
+        Assert.All(mushrooms, m => Assert.Equal(1f, m.Brightness));
         Assert.True(mushrooms.Select(m => m.Size).Distinct().Count() > 20);
         Assert.True(mushrooms.Select(m => (int)(m.Turn * 8)).Distinct().Count() >= 6, "turned every way");
+    }
+
+    [Fact]
+    public void TheGroveFixture_HasStableContrastingTreeValues()
+    {
+        var map = new AdventureMap(24, 20, fill: TerrainType.Grass);
+        float Tree(int x, int y) => Dress(map, "scenery.tree.small", x, y).First(m => m.Model.Role == SceneryRole.Tree).Brightness;
+        Assert.Equal(0.951016f, Tree(7, 9), 5);
+        Assert.Equal(1.041619f, Tree(12, 11), 5);
+    }
+
+    [Theory]
+    [InlineData("scenery.tree.small", SceneryRole.Tree)]
+    [InlineData("scenery.bush.small", SceneryRole.Shrub)]
+    [InlineData("scenery.dead-tree.small", SceneryRole.DeadTree)]
+    public void WoodyScenery_HasBoundedPerPlacementBrightness_InEitherLoadOrder(string row, SceneryRole role)
+    {
+        var map = new AdventureMap(20, 20, fill: TerrainType.ForestFloor);
+        float Brightness(int i) => Dress(map, row, i % 20, i / 20).First(m => m.Model.Role == role).Brightness;
+
+        var values = Enumerable.Range(0, 400).Select(Brightness).ToArray();
+        for (var i = values.Length - 1; i >= 0; i--)
+        {
+            Assert.Equal(values[i], Brightness(i));
+        }
+
+        Assert.All(values, value => Assert.InRange(value, 0.95f, 1.05f));
+        Assert.Contains(values, value => value < 0.955f);
+        Assert.Contains(values, value => value > 1.045f);
     }
 
     [Fact]
@@ -271,6 +302,7 @@ public class SceneryArtTests
         {
             var drawn = Enumerable.Range(0, 60).Select(i => Assert.Single(Dress(map, front.Row!, i % 30, i / 30, new Orientation(turns)))).ToList();
             Assert.All(drawn, d => Assert.True(Off(d.Turn, turns / 4f) <= SceneryDressing.FrontJitter + 1e-4f, $"{d.Turn} for {turns}"));
+            Assert.All(drawn, d => Assert.Equal(1f, d.Brightness));
             Assert.True(drawn.Max(d => Off(d.Turn, turns / 4f)) > SceneryDressing.FrontJitter / 2, "not all the same way");
         }
     }

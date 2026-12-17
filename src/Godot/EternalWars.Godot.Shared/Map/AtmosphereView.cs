@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -43,6 +44,7 @@ public partial class AtmosphereView : Node3D
     private MeshInstance3D _gradePass = null!;
     private MapViewContext _context = null!;
     private DirectionalLight3D _sun = null!;
+    private StrategyCamera? _strategy;
     private Func<Vector3> _focus = () => Vector3.Zero;
     private FogVolume _mist = null!;
     private FogMaterial _mistMaterial = null!;
@@ -108,6 +110,12 @@ public partial class AtmosphereView : Node3D
         _shown = this;
         _context = context;
         _sun = sun;
+        if (!editor && camera is StrategyCamera strategy)
+        {
+            _strategy = strategy;
+            this.WhileInTree(() => strategy.Zoomed += ApplySun, () => strategy.Zoomed -= ApplySun);
+        }
+
         _focus = focus;
         _enabled = enabled;
         _level = level;
@@ -296,13 +304,15 @@ public partial class AtmosphereView : Node3D
         _context.AtmosphereEnabled = _enabled;
         if (!_editor)
         {
-            GraphicsLevels.ApplyToSun(_sun, _level);
+            ApplySun();
         }
         _birds.Visible = _enabled && surface;
         RenderingServer.GlobalShaderParameterSet("cloud_shadow", _enabled && surface ? CloudShadow : 0f);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, _enabled ? 1f : 0f);
         _gradeTimer = 0f;
     }
+
+    private void ApplySun() => GraphicsLevels.ApplyToSun(_sun, _level, _strategy?.FocusDistance);
 
     private void ViewerChanged()
     {

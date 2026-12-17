@@ -186,6 +186,8 @@ def main() -> int:
             if goal is None or simplified_from(data) is not None:
                 continue
             document, _ = read_glb(data)
+            if "convertedFrom" in document.get("asset", {}).get("extras", {}):
+                continue  # Simplified at intake before slot conversion. Never simplify the bound output.
             triangles, _ = counts(document)
             if triangles <= goal * WORTH:
                 continue

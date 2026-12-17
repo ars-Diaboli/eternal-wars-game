@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Analysis;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
@@ -11,6 +12,23 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>Placeholder colours until real terrain materials and hero models exist.</summary>
 public static class Palette
 {
+    // Keep captions clear of the rider at a gate and of the guard's face (ADR-583).
+    internal static Vector3 CaptionOffset(MapObjectKind kind) => kind switch
+    {
+        MapObjectKind.Town => new Vector3(0, 2.4f, -0.95f),
+        MapObjectKind.Monster => new Vector3(0, 0.3f, 0.43f),
+        _ => Vector3.Up * 0.8f,
+    };
+
+    // Linear accents for the rim and glints. Ordinary loot keeps its own materials.
+    internal static Color ArtifactLight(ArtifactTier tier) => tier switch
+    {
+        ArtifactTier.Minor => new Color(0.65f, 0.72f, 0.84f),
+        ArtifactTier.Major => new Color(0.12f, 0.46f, 1f),
+        ArtifactTier.Relic => new Color(1f, 0.51f, 0.09f),
+        _ => throw new ArgumentOutOfRangeException(nameof(tier)),
+    };
+
     private static readonly Color[] PlayerColors =
     [
         new(0.20f, 0.40f, 0.95f),

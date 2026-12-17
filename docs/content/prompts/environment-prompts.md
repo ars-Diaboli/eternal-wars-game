@@ -71,6 +71,18 @@ The ground families and the look their prompts give a piece (the words after the
 
 ## Output
 
+For the [converted deadwood family](../../technical/development.md#deadwood-finish), request one static
+mesh part with the exact source material name in `material-bindings.csv`, ordered opaque triangles,
+untransformed UV0 wrapping along the grain, normals and vertex colour. Preserve the silhouette and
+author a neutral tint without baked lighting. Supply embedded PNGs for pack intake. The converter writes
+the `ew_` slots and strips the pictures. Keep high-resolution masters outside the shipping folders.
+
+For [living crowns and shrubs](../../papers/material-waves.md), keep the opaque bark and masked leaves
+in separate ordered slots. Preserve the uncoloured trunk, vertex-shaded leaf clusters and the mapped
+cutout. Keep quiet gaps between clusters and clear ground at the trunk. For stone and relics, preserve
+Y-up geometry, authored colour masks and existing UV scale. Supply matching albedo, normal and ORM
+maps only where the registered recipe uses them. Keep dedicated regional silhouettes and effects.
+
 For the scenery, the obstacles and the props; the ground clutter's are in [its file](environment/ground-clutter.md#output).
 
 - **Scenery blocks**: every scenery cell blocks the map. Sizes are in map tiles, 1 tile = 1 Godot unit, about 2 m.

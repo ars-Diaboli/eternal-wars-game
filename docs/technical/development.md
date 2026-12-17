@@ -284,6 +284,61 @@ model, then import the apps; `--check` writes nothing and exits 1 when a set is 
 fails then too. Which set is drawn: `ModelTextureSets` (the game's graphics level, the editor's Model textures preference); the ground clutter
 always draws the light set (ADR-562).
 
+### Deadwood finish
+
+Gnarled oak, split ash and shattered chestnut each have one geometry-only GLB (ADR-584, ADR-585).
+`src/Core/data/material-bindings.csv` lists art variant, resolved mesh, ordered source material,
+slot and finish. The imported name is `ew_<slot>`. A variant can change the finish while keeping the
+source layout. `material-finishes.csv` lists the map stems, including any used only by overrides.
+Use one static opaque part with UV0, normals and vertex colours. Keep green roughness, blue metallic,
+normal strength 0.84 and vertex tint. The original does not use red for ambient occlusion.
+
+Use Python 3.10+ with Pillow and gltfpack on PATH for over-budget inputs. Use fresh staging directories.
+Keep proposed table edits in a separate directory and pass `--catalog <directory>` to stage and apply
+so the backup captures the previous tables. Omit it to reproduce the checked-in catalog.
+
+```powershell
+python tools/material-build.py --packs $packs --stage .perf/review
+python tools/material-build.py --packs $packs --stage .perf/publish --apply .perf/prior
+python tools/material-build.py --packs $packs --stage .perf/repeat --check
+python tools/nature-models.py $packs --check
+python tools/model-textures.py --check
+python tools/test_material_pipeline.py
+```
+
+Intake normalizes embedded PNGs, applies the usual simplification budget and checks the ordered
+surfaces before conversion. GLB extras retain the normalized SHA-1 and the SHA-256 of the input to
+conversion. Keep the simplifier's source SHA-1 when present. Generate both finishes and light images
+in staging before publication. Review any stale paired GLB separately. The second build must report
+zero differences. Restore with `python tools/material-build.py --restore .perf/prior`, then rebuild
+and reimport. Restoration refuses to overwrite subsequent edits.
+
+Build and import Game and MapEditor sequentially. In a separate linked and imported copy, run
+`./tools/material-probe/run.ps1 -CopyRoot $copy -Godot $godot` to exercise both orders, wind,
+preview reuse and light/full/light transitions. It temporarily instruments the copy. Rebuild before
+exporting. Launch the standalone release from its output directory with `--verbose --log-file <file>`
+at High and Medium on the pilot. Use a fresh process for each. Check the pack against the current audit
+with `python tools/material-export.py $pack --audit $audit --full-log $high --light-log $medium`.
+The logs must cover all declared finishes once per tier. Include new variants in the fixture as needed.
+
+For the [paired environment trials](../papers/material-waves.md) use the same commands with all converted packs.
+Each recipe in `material-finishes.csv` defines the source layout. A dash in both detail columns means
+albedo only. Bark keeps its original uncoloured vertices. Canopy and understory require two-sided
+masked cards and a 0.39 cutoff in both tiers. The converter works from original packs each time.
+Keep the editor closed on the publication tree so it cannot recreate invalid sidecars between writes.
+An identical light pair for a newly enrolled model is included in rollback. Verify removal of both
+the light GLB and its sidecar. A divergent light model stops publication.
+
+Run `*-material-grove*,*-material-quarry*` in addition to the deadwood cases. The optional
+`hold:Q,6,camera` event keeps the camera key down without opening the quest log. Feed the three
+standalone logs per tier to repeated `--full-log` and `--light-log` flags. Generate the visual review
+with `python tools/material-sheets.py $before $after .shots/review.html` using the two smoke directories.
+
+After reimport, run the `*-materials*` smoke cases at seed 1 and compare frames 10 and 21. For a slot-only
+intake test, generate `python tools/deadwood-stump.py .shots/stump.glb`. In a disposable copy replace
+the split ash GLB with this file, reimport both apps sequentially and repeat the cases. Keep staging files
+out of the shipping folders. See the [pilot comparison](../papers/master-material-library-plan.md#2-prove-the-binding-path-with-deadwood).
+
 ## Game timing
 `./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-GameArguments ...] [-Sound]`
 times the game on a large map played hot-seat (ADR-472), on the same generated maps as `perf-editor.ps1` (`.perf/`). It runs the game in a

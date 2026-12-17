@@ -212,6 +212,15 @@
 | [579](#adr-579-shared-scenery-geometry-2026-12-15) | Shared scenery geometry (2026-12-15) | implemented |
 | [580](#adr-580-water-by-shoreline-2026-12-15) | Water by shoreline (2026-12-15) | implemented |
 | [581](#adr-581-hero-route-wisps-and-floating-signs-2026-12-16) | Hero route wisps and floating signs (2026-12-16) | implemented |
+| [582](#adr-582-adventure-map-readability-2026-12-16) | Adventure map readability (2026-12-16) | accepted |
+| [583](#adr-583-adventure-map-contrast-and-silhouettes-2026-12-17) | Adventure map contrast and silhouettes (2026-12-17) | implemented |
+| [584](#adr-584-shared-deadwood-finish-2026-12-17) | Shared deadwood finish (2026-12-17) | implemented |
+| [585](#adr-585-ordered-material-bindings-2026-12-17) | Ordered material bindings (2026-12-17) | implemented |
+| [586](#adr-586-environment-finish-recipes-2026-12-17) | Environment finish recipes (2026-12-17) | implemented |
+| [587](#adr-587-modeled-pickups-2026-12-17) | Modeled pickups (2026-12-17) | implemented |
+| [588](#adr-588-scenery-variation-and-shadow-range-2026-12-17) | Scenery variation and shadow range (2026-12-17) | implemented |
+| [589](#adr-589-land-colour-patches-2026-12-17) | Land colour patches (2026-12-17) | implemented |
+| [590](#adr-590-editor-hardware-and-material-review-2026-12-17) | Editor hardware and material review (2026-12-17) | accepted |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -2844,7 +2853,7 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
   of bends, forks, a diagonal, a loop and the three kinds.
 
 ### ADR-484: Resource piles turned 30–45° off the grid; pickups glow a little: a warm rim and a round light under them (owner, ADR-437, 2026-12-05)
-**Status**: implemented (2026-12-05). Drawing only: no rule, save, LAN or map format change.
+**Status**: implemented (2026-12-05). Pickup light colours and shapes superseded by ADR-583. Drawing only: no rule, save, LAN or map format change.
 
 - **Owner**: rotate the resource piles 30–45 degrees to improve their perspective; add a slight glow to collectable items on the map for its
   readability.
@@ -2902,7 +2911,7 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
 - **Not done**: real recordings and music (the owner's to produce), positional 3D sound, faction town themes.
 
 ### ADR-487: Visual effects: spell bursts by school, pickup sparkles, walking dust, chimney smoke, dusk fireflies (owner, ADR-484, 2026-12-05)
-**Status**: implemented (2026-12-05). Drawing only *(placeholder particles)*.
+**Status**: implemented (2026-12-05). Pickup sparkle colours superseded by ADR-583. Drawing only *(placeholder particles)*.
 
 - **Owner**: particle bursts for spell schools, pickup sparkles (on top of the new glow), dust under moving heroes, smoke from town
   chimneys, fireflies and mist at dusk.
@@ -3822,3 +3831,112 @@ The owner selected D1 rising wisps and V2 floating signs. This supersedes the ro
 The selected style keeps the map clear of text while the status bar retains arrival information. Use the existing
 viewer-aware route action to avoid revealing changes under fog. Keep markers on their actual cells and rotate
 the arcs in the terrain plane so camera angle and relief preserve the sense of depth.
+
+### ADR-582: Adventure map readability (2026-12-16)
+
+**Status**: accepted
+
+Use the [readability guidelines](../../docs/design/presentation.md#adventure-map-readability) from the art brief
+through rendered review. A model can fit its tile and still hide a reward one tile behind it. The game camera
+(ADR-022), neighbouring objects, weekly lighting and graphics settings determine what the player sees.
+Judge the result in context. The proposed size, saturation, timing and recognition targets lack measurements
+in our game. Keep them out of acceptance criteria. Retain the route language of ADR-581 and evaluate new
+overlays, fading or visual profile data separately if a recurring problem warrants them.
+
+### ADR-583: Adventure map contrast and silhouettes (2026-12-17)
+
+**Status**: implemented. Pickup treatment superseded by ADR-587.
+
+The ADR-582 review showed a rider under the town name, small guards resembling props, blocking grass
+resembling scatter, pickups sharing a gold finish and roads disappearing into similar ground. At far zoom
+the selection also blended into the roofs. Keep the fixes local to the shared renderer. Anchor names clear
+of figures regardless of occupancy, so a moving or unseen hero cannot change a town caption. Use the existing
+instance colours for pickup accents and pair them with shape cues. This supersedes the shared gold treatment
+in ADR-484 and ADR-487. Preserve map footprints, viewer knowledge, route signs and generation.
+
+### ADR-584: Shared deadwood finish (2026-12-17)
+
+**Status**: implemented
+
+Use the imported material name as a finish key for geometry-only nature meshes. The three pilot trees have
+compatible wrapped grain, vertex shading and identical PBR parameters. One geometry file can therefore serve
+both tiers of ADR-552. Bind the tier's shared resource on a mesh copy to prevent one view recolouring another.
+Keep the charred oak's distinct finish and keep the original intake path for other models. The
+[pilot](../../docs/papers/master-material-library-plan.md#2-prove-the-binding-path-with-deadwood) preserved
+the fixtures' draw counts and cut exported bytes. Broader adoption still requires per-family review.
+
+### ADR-585: Ordered material bindings (2026-12-17)
+
+**Status**: implemented
+
+The name of an imported surface alone cannot express a variant that uses another finish on the same
+geometry. Extend ADR-584 by resolving an ordered slot list through the selected art ID. Two Core tables
+drive intake, prefetch, binding and checks. Each converted static model has one mesh part and one GLB
+across both texture sizes. Copy the part before binding and reuse the result only for the same source,
+ordered finish IDs, size and wind. Keep the paired layout elsewhere.
+
+Publish the tables, converted files and tier resources together after validation. A broken declared slot
+or missing tier fails instead of substituting an imported material or a full texture. The
+[workflow](../../docs/technical/development.md#deadwood-finish) includes recovery and export checks.
+
+### ADR-586: Environment finish recipes (2026-12-17)
+
+**Status**: implemented
+
+The [five paired trials](../../docs/papers/material-waves.md) share the ADR-585 binding path.
+The recipe defines how to interpret the surface, including vertex tint, sidedness, leaf cutout,
+optional detail maps and normal strength. Overrides keep the source recipe. Preserve distinct maps
+where the grain, atlas or species differs. Reuse the wind shader and bind the selected tier before
+creating its swaying copy. No new runtime passes or random choices.
+
+Apply the reviewed colour adjustments to the original vertex data during conversion. Only the two
+approved broadleaf crowns use the six-vertex card taper. Reject incompatible source layouts. Keep
+the footprint, branch anchors and authored outer bounds. Only retire identical light pairs as part
+of the backed-up first conversion. Retain dedicated paths for landmarks and special effects.
+
+### ADR-587: Modeled pickups (2026-12-17)
+
+**Status**: implemented
+
+The shared glow and violet diamond competed with the objects themselves. Sixteen meshes
+carry their identity through silhouettes and materials. Chests show their contents, Pandora stays
+sealed, and only artifacts float with a tier rim and glints. The three artifact shapes represent
+tiers until the map can identify individual items from player knowledge. Keep modeled fronts visible.
+Enlarge the wagon 50%, gold 30%, and crates and Pandora 20% after fitting to the tile. The visit
+cell stays fixed. Omit captions on Pandora and the fallen adventurer while retaining inspection names.
+
+### ADR-588: Scenery variation and shadow range (2026-12-17)
+
+**Status**: implemented
+
+The [camera trials](../../docs/papers/material-range.md) identified submissions from broad region
+bounds and repeated shadow passes as the largest avoidable costs. Keep the 32-tile batch keys.
+Fit a scenery batch to its live parts on upload, including the maximum wind displacement.
+Use the same placement hash as ADR-554 with an independent sample for woody plant brightness.
+The existing colour floats carry it to vertex-tinted surfaces. All parts retain their authored alpha.
+
+On the strategy camera, fit the four sun cascades to zoom within the ADR-530 quality cap.
+Leave the two-cascade preset, editor light, imported mesh LODs and caster silhouettes alone.
+The grove trials did not justify extra meshes, impostors, a new instance channel or smaller batches.
+
+### ADR-589: Land colour patches (2026-12-17)
+
+**Status**: implemented
+
+Reuse the meadow noise from ADR-573 once per fragment so patches keep the same scale across biomes.
+TerrainSplat selects a palette by terrain. Tint each land sample before the height blend to avoid
+colour jumps at tile borders. Grass keeps its green-sensitive treatment. The approved desert variant
+reduces darkening by 60% while preserving the highlights and the underlying dune pattern.
+
+### ADR-590: Editor hardware and material review (2026-12-17)
+
+**Status**: accepted
+
+The editor can require more capable hardware than the game. Evaluate their minimum specifications
+independently. The [large-map comparisons](../../docs/papers/material-range.md) showed variable
+opening times in both builds and no repeatable slowdown from the renderer changes.
+
+Keep ADR-278's three-second map-open target and the probe's failure reporting. A timing miss alone
+need not stop material work when a matched control shows no reproducible regression. Apply the
+[batch criteria](../../docs/papers/master-material-library-plan.md#acceptance-and-reporting)
+without changing game budgets or editor correctness and responsiveness checks.

@@ -22,6 +22,8 @@
     <EmbeddedResource Include="..\data\scenery-variants.csv" Link="Objects\scenery-variants.csv" LogicalName="EternalWars.SceneryVariants.csv" />
     <EmbeddedResource Include="..\data\scenery.csv" Link="Objects\scenery.csv" LogicalName="EternalWars.Scenery.csv" />
     <EmbeddedResource Include="..\data\scenery-models.csv" Link="Presentation\scenery-models.csv" LogicalName="EternalWars.SceneryModels.csv" />
+    <EmbeddedResource Include="..\data\material-finishes.csv" LogicalName="EternalWars.MaterialFinishes.csv" />
+    <EmbeddedResource Include="..\data\material-bindings.csv" LogicalName="EternalWars.MaterialBindings.csv" />
     <EmbeddedResource Include="..\data\riddles.csv" Link="Objects\riddles.csv" LogicalName="EternalWars.Riddles.csv" />
     <EmbeddedResource Include="..\data\rumours.csv" Link="Towns\rumours.csv" LogicalName="EternalWars.Rumours.csv" />
     <EmbeddedResource Include="..\data\spells.csv" Link="Magic\spells.csv" LogicalName="EternalWars.Spells.csv" />

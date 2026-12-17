@@ -36,7 +36,8 @@ void vertex() {
 void fragment() {
     vec3 pigment = texture(paint, UV).rgb;
     ALBEDO = pigment * 0.74;
-    EMISSION = pigment * 0.29;
+    float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+    EMISSION = pigment * 0.54 + vec3(0.18, 0.14, 0.10) * edge;
     ROUGHNESS = 0.88;
     SPECULAR = 0.12;
 }

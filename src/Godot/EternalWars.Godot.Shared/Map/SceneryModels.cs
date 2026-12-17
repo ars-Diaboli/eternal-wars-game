@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
@@ -96,6 +97,11 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
             .DistinctBy(r => (r.Definition.Id, r.Family, r.Variant)).ToList();
         foreach (var (definition, family, variant) in rows)
         {
+            if (variant is not null)
+            {
+                PrefetchFinishes(variant);
+            }
+
             paths.UnionWith(variant is not null && ScreeArt.For(variant) is { } scree ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1)
                 : variant is not null ? FilesOf(Folder, VariantMesh(variant)).Take(1)
                 : SceneryFamilies.Order(family).SelectMany(f => FilesOf(Folder, RockMeshName(SceneryFamilies.ModelName(definition, f))).Take(1)).Take(1));
@@ -106,6 +112,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
             .Distinct().ToList();
         foreach (var art in dressed)
         {
+            PrefetchFinishes(art.Model);
             paths.UnionWith(ScreeArt.For(art.Model) is { } scree
                 ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1) : FilesOf(FolderOf(art), art.Model).Take(1));
         }
@@ -143,14 +150,14 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     /// role (<see cref="BaseScale"/>) and their own share, turned, standing on the ground where they are. Null for a row that is not dressed,
     /// and for one none of whose models is imported yet (it keeps its family model or boxes).
     /// </summary>
-    public IReadOnlyList<(SceneryModel Model, Transform3D Place)>? Dress(AdventureMap map, KnownObject known)
+    public IReadOnlyList<(SceneryModel Model, Transform3D Place, float Brightness)>? Dress(AdventureMap map, KnownObject known)
     {
         if (known.Definition.Kind != MapObjectKind.Scenery || !SceneryDressing.Dresses(known.Definition))
         {
             return null;
         }
 
-        var placed = new List<(SceneryModel, Transform3D)>();
+        var placed = new List<(SceneryModel, Transform3D, float)>();
         var corner = MapSpace.ToWorld(known.Position);
         var longest = Math.Max(known.Footprint.Width, known.Footprint.Height);
         foreach (var piece in SceneryDressing.Of(map, known.Definition, known.Position, known.Footprint, known.Orientation))
@@ -161,6 +168,14 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
             }
 
             var scale = BaseScale(piece.Model, model.Bounds, longest) * piece.Size;
+            // Sparse single-cell grass obstacles need a dense root clump. Keep the
+            // second tuft in the same mesh batch and inside the outer blades.
+            var tussock = IsTussock(known);
+            if (tussock)
+            {
+                var span = Math.Max(model.Bounds.Size.X, model.Bounds.Size.Z);
+                scale = Math.Max(scale, 0.99f / Math.Max(span, 0.01f));
+            }
             var (x, z) = (corner.X + (piece.X * MapSpace.TileSize), corner.Z + (piece.Y * MapSpace.TileSize));
             var ground = MapSpace.GroundY(map, known.Position.Level, x, z);
             var basis = new Basis(Vector3.Up, -Mathf.Tau * piece.Turn) // clockwise seen from above (y grows south)
@@ -170,11 +185,21 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 ? Math.Max(ground, MapSpace.WaterY(known.Position.Level))
                 : ground - (model.Bounds.Position.Y * scale) - (Sink * MapSpace.TileSize);
             var origin = new Vector3(x, y, z);
-            placed.Add((model, new Transform3D(basis, origin)));
+            placed.Add((model, new Transform3D(basis, origin), piece.Brightness));
+            if (tussock)
+            {
+                var roots = basis.Rotated(Vector3.Up, 2.4f).Scaled(new Vector3(0.82f, 0.72f, 0.82f));
+                var rootY = ground - (model.Bounds.Position.Y * scale * 0.72f) - (Sink * MapSpace.TileSize);
+                placed.Add((model, new Transform3D(roots, new Vector3(x, rootY, z)), piece.Brightness));
+            }
         }
 
         return placed.Count > 0 ? placed : null;
     }
+
+    internal static bool IsTussock(KnownObject known) => known.Definition.Id is
+        "scenery.scrub.grass-pedestal" or "scenery.scrub.dry-bunchgrass" or "scenery.scrub.straw-skirt"
+        or "scenery.scrub.oat-hummock" or "scenery.scrub.rye-scarp" or "scenery.scrub.snagged-weed";
 
     /// <summary>
     /// How large a nature model is drawn, in tiles a model unit, before its piece's own share: a tree a tenth of a tile a metre (no taller than
@@ -271,17 +296,24 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     /// The model <paramref name="name"/> of <paramref name="folder"/>: its first file that loads (a light copy not imported yet gives way to the full
     /// file), its meshes made to sway <paramref name="sway"/> (null: as its file name says, the family models').
     /// </summary>
-    private SceneryModel? Load(string folder, string name, float? sway = null)
+    private SceneryModel? Load(string folder, string name, float? sway = null, string? variant = null)
     {
+        var binding = MaterialCatalog.Default.For(variant ?? name);
+        if (binding is not null && (binding.Mesh != name || folder != NatureFolder) ||
+            binding is null && MaterialCatalog.Default.For(name) is not null)
+        {
+            throw new InvalidDataException($"Inconsistent material assignment for {variant ?? name}");
+        }
+
         foreach (var path in FilesOf(folder, name))
         {
-            if (Load(path, sway ?? SwayOf(path)) is { } model)
+            if (LoadSource(path, binding is not null) is { } model)
             {
-                return model;
+                return Prepare(path, model, binding, sway ?? SwayOf(path));
             }
         }
 
-        return null;
+        return binding is null ? null : throw new InvalidDataException($"Missing converted geometry {name}");
     }
 
     /// <summary>
@@ -304,7 +336,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         }
     }
 
-    private SceneryModel? Load(string path, float sway)
+    private SceneryModel? LoadSource(string path, bool converted)
     {
         if (_loaded.TryGetValue(path, out var model))
         {
@@ -324,7 +356,36 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 {
                     if (path.StartsWith(NatureFolder, StringComparison.Ordinal) || path.StartsWith(ClutterFolder, StringComparison.Ordinal))
                     {
+                        if (!converted)
+                        {
+                            if (Enumerable.Range(0, mesh.GetSurfaceCount()).Any(i =>
+                                    mesh.SurfaceGetMaterial(i)?.ResourceName.StartsWith("ew_", StringComparison.Ordinal) == true))
+                            {
+                                root.Free();
+                                throw new InvalidDataException($"Undeclared converted mesh {path}");
+                            }
+
+                            TintByVertices(mesh);
+                        }
+                    }
+                    else if (path.StartsWith(ObjectFolder, StringComparison.Ordinal) &&
+                             mesh.SurfaceGetMaterial(0)?.ResourceName.StartsWith("Pickup_", StringComparison.Ordinal) == true)
+                    {
                         TintByVertices(mesh);
+                        for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
+                        {
+                            var shader = mesh.SurfaceGetMaterial(surface)?.ResourceName switch
+                            {
+                                "Pickup_fire" => "campfire",
+                                "Pickup_coins" => "coin_gold",
+                                "Pickup_crystal" => "red_crystal",
+                                _ => null,
+                            };
+                            if (shader is not null)
+                            {
+                                mesh.SurfaceSetMaterial(surface, new ShaderMaterial { Shader = GD.Load<Shader>($"res://shared/shaders/{shader}.gdshader") });
+                            }
+                        }
                     }
                     else if (path.StartsWith(GuardFolder, StringComparison.Ordinal) && mesh.SurfaceGetMaterial(0) is BaseMaterial3D { AlbedoTexture: { } paint })
                     {
@@ -344,7 +405,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
             }
 
             root.Free();
-            model = parts.Count > 0 ? new SceneryModel(Sway(sway, parts)) : null;
+            model = parts.Count > 0 ? new SceneryModel(parts) : null;
         }
 
         _loaded[path] = model;
@@ -368,9 +429,12 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     /// <summary>The most a resource pile is turned off the tile grid, in degrees.</summary>
     public const float PileSlantMax = 45f;
 
+    private static readonly string GoldPileId = BuiltInMapObjects.PileId(ResourceType.Gold);
+    private static readonly string LumberPileId = BuiltInMapObjects.PileId(ResourceType.Lumber);
+
     /// <summary>
     /// Where the model of <paramref name="known"/> stands: centred on its footprint's box, on the lowest ground of its blocked cells, made no
-    /// larger than the footprint as drawn, turned and mirrored as the piece lies. A footprint that looks the same turned a quarter (or a half)
+    /// larger than the footprint before pickup scale, turned and mirrored as the piece lies. A footprint that looks the same turned a quarter (or a half)
     /// is turned further by its tile, so the same rock does not stand alike everywhere. A resource pile is also turned
     /// <see cref="PileSlantMin"/>–<see cref="PileSlantMax"/>° off the grid by its tile (ADR-484), so the camera sees it from a corner, in depth,
     /// not face on; it is made small enough to stay inside its tile turned.
@@ -383,11 +447,20 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         var size = Bounds.Size;
         var (across, deep) = ((size.X * cos) + (size.Z * sin), (size.X * sin) + (size.Z * cos)); // the turned model's box
         var scale = Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(across, 0.01f), drawn.Height * MapSpace.TileSize / Math.Max(deep, 0.01f)));
+        // Visual scale only. Centre pickups on their original visit cell (ADR-587).
+        scale *= known.Definition.Id switch
+        {
+            BuiltInMapObjects.TravelersWagon => 1.5f,
+            BuiltInMapObjects.PandorasBox or BuiltInMapObjects.SupplyCrates => 1.2f,
+            var id when id == GoldPileId => 1.3f,
+            _ => 1f,
+        };
         var centre = Bounds.GetCenter();
-        var fit = new Transform3D(Basis.Identity.Scaled(Vector3.One * scale), new Vector3(-centre.X, -Bounds.Position.Y, -centre.Z) * scale);
+        var fit = new Transform3D(Basis.FromScale(Vector3.One * scale), new Vector3(-centre.X, -Bounds.Position.Y, -centre.Z) * scale);
 
         var orientation = known.Orientation;
-        var turns = orientation.Turns + Spare(drawn, known);
+        // The fronts of open chests and winged artifacts must face the camera (ADR-587).
+        var turns = orientation.Turns + (MapObjectsView.IsCollectable(known.Definition.Kind) ? 0 : Spare(drawn, known));
         var mirror = orientation.Mirrored && !Same(drawn, drawn.Oriented(new Orientation(0, mirrored: true)))
             ? Basis.Identity.Scaled(new Vector3(-1, 1, 1))
             : Basis.Identity;
@@ -410,6 +483,11 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             corner.X + ((lying.Width - 1) * MapSpace.TileSize / 2),
             ground == float.MaxValue ? corner.Y : ground,
             corner.Z + ((lying.Height - 1) * MapSpace.TileSize / 2));
+        if (known.Definition.ArtifactTier.HasValue)
+        {
+            origin.Y += 0.13f;
+        }
+
         return new Transform3D(basis, origin) * fit;
     }
 
@@ -418,7 +496,9 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     {
         var hash = unchecked(((uint)known.Position.X * 2654435761u) ^ ((uint)known.Position.Y * 40503u) ^ ((uint)known.Position.Level * 97u));
         hash ^= hash >> 15;
-        return PileSlantMin + ((PileSlantMax - PileSlantMin) * (hash % 1000) / 999f);
+        var degrees = PileSlantMin + ((PileSlantMax - PileSlantMin) * (hash % 1000) / 999f);
+        // Show the lit flank of the logs beside the cut ends in the morning sun.
+        return known.Definition.Id == LumberPileId ? -degrees : degrees;
     }
 
     /// <summary>The quarter turns a piece may take beyond its own, by its tile: any for a shape a quarter turn keeps, 0 or 2 for one a half turn keeps.</summary>

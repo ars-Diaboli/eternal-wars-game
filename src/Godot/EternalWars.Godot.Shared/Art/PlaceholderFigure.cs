@@ -167,7 +167,8 @@ public static class PlaceholderFigure
 
         // The banner on the rider's back.
         sketch.Rod(0.014f, 0.014f, 0.8f, new Vector3(-0.2f, 1.15f, -0.06f), FigurePaint.Wood);
-        sketch.Box(new Vector3(0.3f, 0.22f, 0.02f), new Vector3(-0.36f, 1.42f, -0.06f), FigurePaint.Side);
+        // Sweep the free end back so the flag still has a face from directly above.
+        sketch.Box(new Vector3(0.43f, 0.3f, 0.025f), new Vector3(-0.42f, 1.42f, -0.06f), FigurePaint.Side, new Vector3(-35, 0, 0));
         return sketch.Parts;
     }
 

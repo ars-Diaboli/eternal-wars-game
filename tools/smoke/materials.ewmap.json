@@ -1,0 +1,190 @@
+{
+  "formatVersion": 48,
+  "name": "Deadwood material baseline",
+  "description": "Fixed grove on wasteland and cursed lands. Isolated split ash north of the bend.",
+  "width": 24,
+  "height": 20,
+  "terrain": [
+    [
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc",
+      "xxxxxxxxxxxxcccccccccccc"
+    ]
+  ],
+  "heights": [
+    [
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888"
+    ]
+  ],
+  "roads": [
+    [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "..............c.........",
+      "ccccccccccccccc.........",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "rules": { "graceDays": 0 },
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue",
+      "owner": 0,
+      "army": [ { "slot": 0, "creature": "haven.footman", "count": 12 } ],
+      "x": 11,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "id": 2,
+      "name": "Red",
+      "owner": 1,
+      "army": [ { "slot": 0, "creature": "inferno.imp", "count": 15 } ],
+      "x": 22,
+      "y": 19,
+      "level": 0
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 1,
+      "definition": "scenery.dead-tree.small",
+      "x": 10,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 2,
+      "definition": "scenery.dead-tree.small",
+      "x": 10,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 3,
+      "definition": "scenery.dead-tree.small",
+      "x": 11,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 4,
+      "definition": "scenery.dead-tree.small",
+      "x": 12,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 5,
+      "definition": "scenery.dead-tree.small",
+      "x": 12,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.dead-tree.small",
+      "x": 12,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 7,
+      "definition": "mine.gold",
+      "x": 13,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "id": 8,
+      "definition": "monster",
+      "x": 13,
+      "y": 11,
+      "level": 0,
+      "creature": "inferno.imp",
+      "count": 9,
+      "disposition": "Savage",
+      "neverFlees": true
+    },
+    {
+      "kind": "chest",
+      "id": 9,
+      "definition": "chest",
+      "x": 11,
+      "y": 13,
+      "level": 0
+    }
+  ]
+}

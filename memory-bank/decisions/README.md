@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-582**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-591**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 72 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 18 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 203 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 204 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -608,3 +608,12 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [579](presentation.md#adr-579-shared-scenery-geometry-2026-12-15) | presentation | Shared scenery geometry (2026-12-15) | implemented |
 | [580](presentation.md#adr-580-water-by-shoreline-2026-12-15) | presentation | Water by shoreline (2026-12-15) | implemented |
 | [581](presentation.md#adr-581-hero-route-wisps-and-floating-signs-2026-12-16) | presentation | Hero route wisps and floating signs (2026-12-16) | implemented |
+| [582](presentation.md#adr-582-adventure-map-readability-2026-12-16) | presentation | Adventure map readability (2026-12-16) | accepted |
+| [583](presentation.md#adr-583-adventure-map-contrast-and-silhouettes-2026-12-17) | presentation | Adventure map contrast and silhouettes (2026-12-17) | implemented |
+| [584](presentation.md#adr-584-shared-deadwood-finish-2026-12-17) | presentation | Shared deadwood finish (2026-12-17) | implemented |
+| [585](presentation.md#adr-585-ordered-material-bindings-2026-12-17) | presentation | Ordered material bindings (2026-12-17) | implemented |
+| [586](presentation.md#adr-586-environment-finish-recipes-2026-12-17) | presentation | Environment finish recipes (2026-12-17) | implemented |
+| [587](presentation.md#adr-587-modeled-pickups-2026-12-17) | presentation | Modeled pickups (2026-12-17) | implemented |
+| [588](presentation.md#adr-588-scenery-variation-and-shadow-range-2026-12-17) | presentation | Scenery variation and shadow range (2026-12-17) | implemented |
+| [589](presentation.md#adr-589-land-colour-patches-2026-12-17) | presentation | Land colour patches (2026-12-17) | implemented |
+| [590](presentation.md#adr-590-editor-hardware-and-material-review-2026-12-17) | presentation | Editor hardware and material review (2026-12-17) | accepted |

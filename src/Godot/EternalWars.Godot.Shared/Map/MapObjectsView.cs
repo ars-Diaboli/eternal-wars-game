@@ -30,9 +30,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// any more is hidden and kept for the next one. Every piece of a placeholder look is a batch instance (ADR-492), and so are the pickups'
 /// sparkles and the towns' smoke (<see cref="LastingEffects"/>, ADR-487, ADR-529): only the captions are nodes of their own. Scenery whose row
 /// has a model (<see cref="SceneryModels"/>, ADR-429, shared by the levels), and any other object with a model of its own (a resource pile,
-/// ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. Things a hero
-/// picks up (<see cref="IsCollectable"/>) glow a little (ADR-484): their models' batches carry a warm rim as their material overlay, and a soft
-/// round light lies on the ground under each (<c>shaders/pickup_glow.gdshader</c>), a few golden sparkles rising over it (ADR-487). A town's
+/// ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. Artifacts carry a tier-specific rim and glints (ADR-587). A town's
 /// chimneys smoke (ADR-487); an owned object's flag is a banner on a pole flapping in the wind (<c>shaders/banner.gdshader</c>, ADR-489). A
 /// caption shows within
 /// <see cref="CaptionRange"/> of the camera, and on the object under the pointer (<see cref="MapViewContext.Pointed"/>) from any distance.
@@ -51,12 +49,6 @@ public partial class MapObjectsView : Node3D
 
     /// <summary>The glow's place among transparent things: over the roads' strips, under the fog.</summary>
     private const int GlowPriority = -1;
-
-    /// <summary>The side of the round light under a pickup, in tiles.</summary>
-    private const float HaloSize = 1.2f;
-
-    /// <summary>The key of the halos' batches (no model's mesh or box size).</summary>
-    private static readonly object HaloLook = new();
 
     /// <summary>The key of the banners' batches.</summary>
     private static readonly object BannerLook = new();
@@ -77,8 +69,8 @@ public partial class MapObjectsView : Node3D
     private Mesh? _sparkles;
     private Mesh? _smoke;
 
-    private ShaderMaterial? _glow;
-    private Mesh? _halo;
+    private readonly Dictionary<Color, ShaderMaterial> _glows = [];
+    private Mesh? _contact;
 
     private readonly Dictionary<MapObjectId, KnownObject> _drawn = [];
     private readonly Dictionary<MapObjectId, List<(CellBatch Batch, int Slot)>> _cells = [];
@@ -373,6 +365,50 @@ public partial class MapObjectsView : Node3D
         }
     }
 
+    private void AddModel(KnownObject known, SceneryModel model, List<(CellBatch Batch, int Slot)> cells, bool isScenery)
+    {
+        var map = _context.State.Map;
+        var tier = known.Definition.ArtifactTier;
+        var place = model.Place(map, known);
+        var glow = tier is { } quality ? Glow(Palette.ArtifactLight(quality)) : null;
+        foreach (var (mesh, part) in model.Parts)
+        {
+            var look = MeshLook(mesh, model.Material);
+            var batch = Batch(look, () => mesh, place.Origin, glow, model.Material, fit: isScenery);
+            cells.Add(batch.Add(place * part, Colors.White));
+        }
+
+        if (tier is { } artifact)
+        {
+            var tile = known.VisitPosition();
+            cells.Add(Contact(tile, 0.66f));
+            var sparkles = MapSpace.ToGround(map, tile) + (Vector3.Up * 0.43f);
+            cells.Add(Effect(SparkleLook, () => _sparkles ??= LastingEffects.SparkleMesh(), sparkles)
+                .Add(new Transform3D(Basis.Identity, sparkles), Palette.ArtifactLight(artifact)));
+        }
+    }
+
+    // Soft contact under feet and roots, including when Low drops the sun shadow.
+    private (CellBatch Batch, int Slot) Contact(MapPosition tile, float width)
+    {
+        _contact ??= new PlaneMesh
+        {
+            Size = Vector2.One,
+            Material = new StandardMaterial3D
+            {
+                AlbedoTexture = Effects.Vfx.RoundTexture(0.25f),
+                AlbedoColor = new Color(0.025f, 0.016f, 0.01f, 0.65f),
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                RenderPriority = GlowPriority,
+            },
+        };
+        var map = _context.State.Map;
+        var at = MapSpace.ToGround(map, tile) + (MapSpace.GroundNormal(map, tile) * 0.025f);
+        var basis = MapSpace.OnSlope(map, tile) * Basis.FromScale(new Vector3(width, 1, width * 0.8f));
+        return Effect(_contact, () => _contact, at).Add(new Transform3D(basis, at), Colors.White);
+    }
+
     private void Add(KnownObject known)
     {
         var map = _context.State.Map;
@@ -398,38 +434,27 @@ public partial class MapObjectsView : Node3D
 
         // Trees, woods, bushes and the nature obstacles: the catalog's models, each placed, turned and sized on its own (ADR-554).
         var dressed = _scenery.Dress(map, known);
-        foreach (var (art, place) in dressed ?? [])
+        if (dressed is not null && SceneryModels.IsTussock(known))
         {
+            cells.Add(Contact(known.Position, 0.98f));
+        }
+        foreach (var (art, place, brightness) in dressed ?? [])
+        {
+            var tint = new Color(brightness, brightness, brightness);
             foreach (var (mesh, part) in art.Parts)
             {
                 var look = MeshLook(mesh, art.Material);
-                cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material).Add(place * part, Colors.White));
+                cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fit: true).Add(place * part, tint));
             }
         }
 
+        var isScenery = known.Definition.Kind == MapObjectKind.Scenery;
         var model = dressed is not null ? null
-            : known.Definition.Kind == MapObjectKind.Scenery ? _scenery.Find(map, known)
+            : isScenery ? _scenery.Find(map, known)
             : _scenery.FindObject(known.Definition); // a pile's model and the like (ADR-437)
         if (model is not null)
         {
-            var place = model.Place(map, known);
-            var collectable = IsCollectable(known.Definition.Kind);
-            foreach (var (mesh, part) in model.Parts)
-            {
-                var look = MeshLook(mesh, model.Material);
-                var batch = Batch(look, () => mesh, place.Origin, collectable ? Glow() : null, model.Material);
-                cells.Add(batch.Add(place * part, Colors.White));
-            }
-
-            if (collectable)
-            {
-                var tile = known.VisitPosition();
-                var ground = MapSpace.ToGround(map, tile);
-                var lift = MapSpace.GroundNormal(map, tile) * 0.03f;
-                cells.Add(Batch(HaloLook, Halo, ground).Add(new Transform3D(MapSpace.OnSlope(map, tile), ground + lift), Colors.White));
-                var sparkles = ground + new Vector3(0, 0.35f, 0);
-                cells.Add(Effect(SparkleLook, () => _sparkles ??= LastingEffects.SparkleMesh(), sparkles).Add(new Transform3D(Basis.Identity, sparkles), Colors.White));
-            }
+            AddModel(known, model, cells, isScenery);
         }
 
         // A monster whose creature is known stands as that creature's figure, as it was seen (ADR-541); a random one keeps its block until the game
@@ -440,9 +465,17 @@ public partial class MapObjectsView : Node3D
         {
             var ground = MapSpace.ToGround(map, known.VisitPosition());
             var look = MonsterLook(creature);
+            cells.Add(Contact(known.VisitPosition(), 0.76f * look.Scale));
             var figure = _scenery.FindGuard(creature.Id.Value);
             var turn = figure is null ? MonsterTurn : 0f; // Guard GLBs face +Z.
-            var place = new Transform3D(Basis.FromEuler(new Vector3(0, Mathf.DegToRad(turn), 0)).Scaled(Vector3.One * look.Scale), ground + (Vector3.Up * look.Hover));
+            // Recover half the height shortfall so small guards still look small beside a rider.
+            var figureScale = look.Scale;
+            if (figure is not null)
+            {
+                var target = Mathf.Clamp(1.04f / Math.Max(0.01f, figure.Bounds.Size.Y), look.Scale, 1.36f);
+                figureScale = Mathf.Lerp(look.Scale, target, 0.5f);
+            }
+            var place = new Transform3D(Basis.FromEuler(new Vector3(0, Mathf.DegToRad(turn), 0)).Scaled(Vector3.One * figureScale), ground + (Vector3.Up * look.Hover));
             if (figure is not null)
             {
                 foreach (var (mesh, part) in figure.Parts)
@@ -569,7 +602,7 @@ public partial class MapObjectsView : Node3D
             return;
         }
 
-        var position = MapSpace.ToGround(_context.State.Map, known.VisitPosition()) + (Vector3.Up * 0.8f);
+        var position = MapSpace.ToGround(_context.State.Map, known.VisitPosition()) + Palette.CaptionOffset(known.Definition.Kind);
         if (_spareCaptions.TryPop(out var label))
         {
             label.Text = text;
@@ -638,7 +671,7 @@ public partial class MapObjectsView : Node3D
     /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
     /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
     /// </summary>
-    private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at, Material? overlay = null, Material? finish = null)
+    private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at, Material? overlay = null, Material? finish = null, bool fit = false)
     {
         var side = RegionTiles * MapSpace.TileSize;
         var key = (look, (int)Mathf.Floor((at.X + (MapSpace.TileSize / 2)) / side), (int)Mathf.Floor((at.Z + (MapSpace.TileSize / 2)) / side));
@@ -649,7 +682,7 @@ public partial class MapObjectsView : Node3D
             var floor = -_level * MapSpace.LevelSpacing;
             var corner = new Vector3((key.Item2 * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Item3 * side) - (MapSpace.TileSize * 1.5f));
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
-            batch = new CellBatch(mesh(), bounds, Changed);
+            batch = new CellBatch(mesh(), fit ? null : bounds, Changed);
             batch.Node.MaterialOverlay = overlay;
             batch.Node.MaterialOverride = finish;
             AddChild(batch.Node);
@@ -702,7 +735,7 @@ public partial class MapObjectsView : Node3D
         }, creature.IsFlying ? 0.15f : 0);
 
     /// <summary>
-    /// Whether a hero picks the object up, so it glows (ADR-484): resource piles, treasure chests, artifacts, loot and Pandora's Boxes — what
+    /// Whether a hero picks the object up: resource piles, treasure chests, artifacts, loot and Pandora's Boxes — what
     /// the puzzle map leaves out as gone once visited, monsters, prisons and quest guards aside.
     /// </summary>
     public static bool IsCollectable(MapObjectKind kind) =>
@@ -720,29 +753,15 @@ public partial class MapObjectsView : Node3D
         return _banner;
     }
 
-    /// <summary>The rim on a pickup's model, made once.</summary>
-    private ShaderMaterial Glow()
+    private ShaderMaterial Glow(Color accent)
     {
-        if (_glow is null)
+        if (!_glows.TryGetValue(accent, out var glow))
         {
-            _glow = new ShaderMaterial { Shader = GD.Load<Shader>(GlowShaderPath), RenderPriority = GlowPriority };
-            _glow.SetShaderParameter("strength", 0.8f);
+            glow = new ShaderMaterial { Shader = GD.Load<Shader>(GlowShaderPath), RenderPriority = GlowPriority };
+            glow.SetShaderParameter("accent", accent);
+            _glows.Add(accent, glow);
         }
 
-        return _glow;
-    }
-
-    /// <summary>The round light under a pickup: a flat square on the ground, made once.</summary>
-    private Mesh Halo()
-    {
-        if (_halo is null)
-        {
-            var material = new ShaderMaterial { Shader = GD.Load<Shader>(GlowShaderPath), RenderPriority = GlowPriority };
-            material.SetShaderParameter("halo", true);
-            material.SetShaderParameter("strength", 0.55f);
-            _halo = new PlaneMesh { Size = new Vector2(HaloSize, HaloSize) * MapSpace.TileSize, Material = material };
-        }
-
-        return _halo;
+        return glow;
     }
 }

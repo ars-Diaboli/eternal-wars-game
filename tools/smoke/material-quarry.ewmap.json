@@ -1,0 +1,220 @@
+{
+  "formatVersion": 48,
+  "name": "Finish study - quarry",
+  "description": "Material comparison at the gold mine. Stable positions for tier and camera checks.",
+  "width": 24,
+  "height": 20,
+  "terrain": [
+    [
+      "hhhhhhhhhhhhdddddddddddd",
+      "hhhhhhhhhhhhdddddddddddd",
+      "hhhhhhhhhhhhdddddddddddd",
+      "hhhhhhhhhhhhdddddddddddd",
+      "hhhhhhhhhhhhdddddddddddd",
+      "hhhhhhhhhhhhdddddddddddd",
+      "hhhhhhhhhhhhdddddddddddd",
+      "hhhhhhhhhhhhdddddddddddd",
+      "hhhhhhhhhhhhdddddddddddd",
+      "hhhhhhhhhhhhdddddddddddd",
+      "rrrrrrrrrrrrdddddddddddd",
+      "rrrrrrrrrrrrdddddddddddd",
+      "rrrrrrrrrrrrdddddddddddd",
+      "rrrrrrrrrrrrdddddddddddd",
+      "rrrrrrrrrrrrdddddddddddd",
+      "rrrrrrrrrrrrdddddddddddd",
+      "rrrrrrrrrrrrdddddddddddd",
+      "rrrrrrrrrrrrdddddddddddd",
+      "rrrrrrrrrrrrdddddddddddd",
+      "rrrrrrrrrrrrdddddddddddd"
+    ]
+  ],
+  "heights": [
+    [
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888"
+    ]
+  ],
+  "roads": [
+    [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "..............c.........",
+      "ccccccccccccccc.........",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "rules": {
+    "graceDays": 0
+  },
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue",
+      "owner": 0,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.footman",
+          "count": 12
+        }
+      ],
+      "x": 11,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "id": 2,
+      "name": "Red",
+      "owner": 1,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "inferno.imp",
+          "count": 15
+        }
+      ],
+      "x": 22,
+      "y": 19,
+      "level": 0
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.outcrop.granite-erratic",
+      "x": 10,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.outcrop.basalt-fall",
+      "x": 10,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.outcrop.tilted-slate",
+      "x": 12,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.relic.dry-well",
+      "x": 12,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.relic.caravan-cart",
+      "x": 12,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.relic.old-millstone",
+      "x": 10,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.outcrop.chalk-scree",
+      "x": 9,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.outcrop.snow-tor",
+      "x": 9,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 7,
+      "definition": "mine.gold",
+      "x": 13,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "id": 8,
+      "definition": "monster",
+      "x": 13,
+      "y": 11,
+      "level": 0,
+      "creature": "inferno.imp",
+      "count": 9,
+      "disposition": "Savage",
+      "neverFlees": true
+    },
+    {
+      "kind": "chest",
+      "id": 9,
+      "definition": "chest",
+      "x": 11,
+      "y": 13,
+      "level": 0
+    }
+  ]
+}

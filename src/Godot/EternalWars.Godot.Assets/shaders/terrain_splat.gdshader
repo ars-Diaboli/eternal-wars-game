@@ -22,7 +22,7 @@
 // A terrain with detail maps (a layer of `detail_layers`: normal XY, roughness, ambient occlusion) bends the light by its normal map, read
 // from above only (the sides stay flat), and gives its roughness and occlusion; the others are flat, 0.95 rough and unoccluded.
 // A terrain with a glow map (a layer of `glow_layers`, lava's cracks) gives off that light, from above only, mixed as its detail is.
-// Grass receives meadow variation and low banks near water receive a wet shingle band (ADR-573).
+// Land has terrain-specific colour patches (ADR-589). Low banks near water receive a wet shingle band (ADR-573).
 // The waterline (ADR-478) is where the ground meets the water's surface (`sea_y`), not a tile's edge: above it the water terrains' bed gives
 // way to the land round it, and under it the land gives way to the bed, wherever both are near.
 // The tile grid is an overlay drawn here: thin anti-aliased lines along the tile edges, on when `grid` is.
@@ -45,6 +45,7 @@ uniform sampler2DArray albedo_layers : source_color, filter_linear_mipmap_anisot
 uniform int layer_of[MAX_TERRAINS];
 uniform vec4 tint_of[MAX_TERRAINS] : source_color;
 uniform int grass_id;
+uniform int patch_palette[MAX_TERRAINS];
 // RG = the normal map's XY (OpenGL: green is up the picture), B = roughness, A = ambient occlusion. Layer 0 is unused (flat).
 uniform sampler2DArray detail_layers : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 // Per terrain number: its detail layer, 0 for none.
@@ -251,6 +252,26 @@ vec4 varied_sample(int terrain, vec3 p, vec2 cell, vec3 sides, vec3 dx, vec3 dy,
 	return (result * w.x + t1 * w.y + t2 * w.z + t3 * w.w) / total;
 }
 
+// Tint each contributing ground before the height blend so patches follow the material at borders.
+vec3 patch_tint(int terrain, float t) {
+	int palette = patch_palette[terrain];
+	if (palette == 0) {
+		return vec3(1.0);
+	}
+	if (palette == 1) {
+		return mix(vec3(0.60, 0.72, 0.87), vec3(1.25, 1.19, 1.12), t);
+	}
+	if (palette == 2) {
+		return mix(vec3(0.40, 0.61, 0.76), vec3(1.53, 1.30, 1.04), t);
+	}
+	if (palette == 3 || palette == 4) {
+		vec3 tone = mix(vec3(0.72, 0.60, 0.52), vec3(1.27, 1.30, 1.33), t);
+		// Desert sand keeps the beach highlights and only 40% of its darkening.
+		return palette == 4 ? tone + 0.60 * max(vec3(1.0) - tone, vec3(0.0)) : tone;
+	}
+	return mix(vec3(0.56, 0.61, 0.70), vec3(1.38, 1.30, 1.18), t);
+}
+
 // Only low banks need these reads. The weight reaches zero before a neighbour leaves the search.
 float shore_proximity(vec2 at) {
 	ivec2 center = ivec2(floor(at + 0.5));
@@ -325,10 +346,13 @@ void fragment() {
 	vec3 glow = vec3(0.0);
 	float ground_height = 0.0;
 	float grass = float(terrains.x == grass_id);
+	float heath = soft_noise(at * 0.52 + vec2(23.5, 17.1)) * 0.57
+		+ value_noise(at * 1.72) * 0.28 + value_noise(at * 6.4) * 0.15;
+	float patch_t = smoothstep(0.33, 0.66, heath);
 	if (influence.x >= 1.0) {
 		// Well inside a tile of one terrain (most pixels): that terrain alone.
 		vec4 texel = varied_sample(terrains.x, p, cell, sides, dx, dy, detail, glow);
-		color = texel.rgb;
+		color = texel.rgb * patch_tint(terrains.x, patch_t);
 		ground_height = texel.a * height_relief;
 	} else {
 		vec4 c0 = vec4(0.0); vec4 c1 = vec4(0.0); vec4 c2 = vec4(0.0); vec4 c3 = vec4(0.0);
@@ -337,18 +361,22 @@ void fragment() {
 		vec4 heights = vec4(-1.0);
 		if (influence.x > 0.0 && influence.x + reach > strongest) {
 			c0 = varied_sample(terrains.x, p, cell, sides, dx, dy, d0, g0);
+			c0.rgb *= patch_tint(terrains.x, patch_t);
 			heights.x = influence.x + c0.a * height_relief;
 		}
 		if (influence.y > 0.0 && influence.y + reach > strongest) {
 			c1 = varied_sample(terrains.y, p, cell, sides, dx, dy, d1, g1);
+			c1.rgb *= patch_tint(terrains.y, patch_t);
 			heights.y = influence.y + c1.a * height_relief;
 		}
 		if (influence.z > 0.0 && influence.z + reach > strongest) {
 			c2 = varied_sample(terrains.z, p, cell, sides, dx, dy, d2, g2);
+			c2.rgb *= patch_tint(terrains.z, patch_t);
 			heights.z = influence.z + c2.a * height_relief;
 		}
 		if (influence.w > 0.0 && influence.w + reach > strongest) {
 			c3 = varied_sample(terrains.w, p, cell, sides, dx, dy, d3, g3);
+			c3.rgb *= patch_tint(terrains.w, patch_t);
 			heights.w = influence.w + c3.a * height_relief;
 		}
 		float top = max(max(max(heights.x, heights.y), max(heights.z, heights.w)), 0.0);
@@ -417,8 +445,6 @@ void fragment() {
 
 	// Follow the actual grass contribution through splat transitions, including patches under rock.
 	if (grass > 0.0) {
-		float heath = soft_noise(at * 0.52 + vec2(23.5, 17.1)) * 0.57
-			+ value_noise(at * 1.72) * 0.28 + value_noise(at * 6.4) * 0.15;
 		float meadow = smoothstep(0.026, 0.12, color.g - color.r * 0.77) * grass;
 		vec3 palette = mix(vec3(0.36, 0.63, 0.98), vec3(1.65, 1.22, 0.82), smoothstep(0.33, 0.63, heath));
 		color = mix(color, color * palette, meadow);

@@ -98,6 +98,13 @@ void fragment() {
 		colour *= 1.04;
 	}
 	float pebble = smoothstep(0.72, 0.88, grain(p * 28.0)) * smoothstep(0.2, 0.34, rim);
+	// A worn light track against a darker verge survives similar-coloured ground.
+	// Leave junction patches open so a ring never cuts across the crossing.
+	if (!joint) {
+		float verge = smoothstep(0.19, 0.29, rim);
+		colour *= mix(1.16, 0.48, verge);
+		opacity = max(opacity, verge * (1.0 - smoothstep(0.29, 0.415, rim)) * 0.86);
+	}
 	ALBEDO = mix(colour, vec3(0.33, 0.295, 0.22), pebble);
 	ALPHA = clamp((opacity + pebble * 0.76) * (1.0 - smoothstep(0.421, 0.499, r)), 0.0, 1.0);
 	ROUGHNESS = 0.94;

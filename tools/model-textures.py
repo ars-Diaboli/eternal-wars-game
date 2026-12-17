@@ -180,13 +180,15 @@ def resized_bytes(data: bytes, limit: int, role: set[str], alpha_cut: float) -> 
 class Run:
     def __init__(self, check: bool) -> None:
         self.check = check
+        self.root = ROOT
+        self.catalog = None
         self.changes: dict[str, None] = {}  # in order, each once (a shared picture is asked for by several models)
         self.wanted_light: set[Path] = set()
-        self.pictures: dict[tuple[Path, int], bytes | None] = {}
+        self.pictures: dict[tuple[Path, int, frozenset[str], float], bytes | None] = {}
 
     def resized_picture(self, picture: Path, limit: int, role: set[str], cut: float) -> bytes | None:
         """`resized_bytes` of a picture beside the models, worked out once for the pictures several models share."""
-        key = (picture, limit)
+        key = (picture, limit, frozenset(role), cut)
         if key not in self.pictures:
             self.pictures[key] = resized_bytes(picture.read_bytes(), limit, role, cut)
         return self.pictures[key]
@@ -198,7 +200,7 @@ class Run:
         self.wanted_light.add(path)
         if path.exists() and path.read_bytes() == data:
             return
-        self.change(f"write  {path.relative_to(ROOT)}")
+        self.change(f"write  {path.relative_to(self.root)}")
         if not self.check:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
@@ -212,13 +214,19 @@ class Run:
         lines = theirs.read_text(encoding="utf-8").splitlines()
         head = [line for line in lines if line.startswith(("importer=", "type="))]
         params = lines[lines.index("[params]") :] if "[params]" in lines else []
-        self.change(f"write  {own.relative_to(ROOT)}")
+        self.change(f"write  {own.relative_to(self.root)}")
         if not self.check:
             own.write_text("\n".join(["[remap]", "", *head, "", *params]) + "\n", encoding="utf-8", newline="\n")
 
     def model(self, path: Path) -> None:
         data = path.read_bytes()
         document, binary = read_glb(data)
+        if any(m.get("name", "").startswith("ew_") for m in document.get("materials", [])):
+            import material_library as library
+            if self.catalog is None:
+                self.catalog = library.Catalog()
+            if path.parent.name != "nature" or path.stem not in self.catalog.meshes:
+                raise ValueError(f"Undeclared converted mesh {path}")
         images = document.get("images", [])
         if not images:
             return
@@ -283,6 +291,47 @@ class Run:
             self.put(light, data)  # the full file's bytes: its pictures are found beside it, in the light folder
         self.import_file(path, light)
 
+    def finishes(self, folder: Path, catalog=None) -> None:
+        """Register all finish dependencies before light cleanup, including variant-only maps."""
+        import material_library as library
+
+        catalog = catalog or self.catalog or library.Catalog()
+        root = folder.parent
+        for name in sorted(catalog.meshes):
+            document, binary = read_glb((folder / (name + ".glb")).read_bytes())
+            library.validate(document, binary, catalog.bindings[name], True)
+            if (folder / LIGHT_FOLDER / (name + ".glb")).exists():
+                raise ValueError(f"{name}: converted trees must use a single GLB")
+        for tier in ("", LIGHT_FOLDER + "/"):
+            directory = root / "materials" / tier / "finishes"
+            unknown = {f.stem for f in directory.glob("*.tres")} - catalog.finishes.keys()
+            if unknown:
+                raise ValueError(f"Undeclared finishes: {sorted(unknown)}")
+            for name, row in catalog.finishes.items():
+                path = library.finish_file(root, tier, name)
+                text = library.resource(tier, row)
+                if not path.exists() or path.read_text(encoding="utf-8") != text:
+                    self.put(path, text.encode("utf-8"))
+        for filename in sorted(catalog.maps):
+            source = folder / "textures" / filename
+            target = folder / LIGHT_FOLDER / "textures" / filename
+            channel = source.stem.rsplit("_", 1)[1]
+            role = {"normal": "normal", "orm": "data", "albedo": "colour"}[channel]
+            if filename in catalog.cutouts:
+                role = "cutout"
+            for image in (source, target):
+                sidecar = Path(str(image) + ".import")
+                if image == target and not sidecar.exists():
+                    continue
+                params = sidecar.read_text(encoding="utf-8").splitlines()
+                if f"compress/normal_map={int(role == 'normal')}" not in params or "mipmaps/generate=true" not in params:
+                    raise ValueError(f"Wrong normal or mipmap settings on {image}")
+            with Image.open(source) as image:
+                if max(image.size) > FULL:
+                    raise ValueError(f"Oversize finish map {source}")
+            self.put(target, self.resized_picture(source, LIGHT, {role}, 0.39 if role == "cutout" else 0.5) or source.read_bytes())
+            self.import_file(source, target)
+
     def rock_materials(self, folder: Path) -> None:
         """The runtime also binds the family maps that aren't referenced in the four shared rock GLBs."""
         patterns = ["scenery_rock_*.png", "*_albedo.png"] if folder.name == "scenery" else [
@@ -300,6 +349,12 @@ class Run:
                 continue
             channel = source.stem.rsplit("_", 1)[1]
             role = {"normal": "normal", "orm": "data"}.get(channel, "colour")
+            if source.name == "obstacle_moss_matriarch_foliage_albedo.png":
+                # ScreeArt swaps only the albedo on bald cypress. Match its cutout coverage.
+                model, _ = read_glb((folder / "obstacle_bald_cypress.glb").read_bytes())
+                self.put(target, self.resized_picture(source, LIGHT, {"cutout"}, cutoff(model)) or source.read_bytes())
+                self.import_file(source, target)
+                continue
             if source.name.startswith("tree_"):
                 self.put(target, self.resized_picture(source, LIGHT, {"cutout"}, 0.39) or source.read_bytes())
                 self.import_file(source, target)
@@ -313,7 +368,7 @@ class Run:
     def put_full(self, path: Path, data: bytes) -> None:
         if path.read_bytes() == data:
             return
-        self.change(f"scale  {path.relative_to(ROOT)} (over {FULL} px)")
+        self.change(f"scale  {path.relative_to(self.root)} (over {FULL} px)")
         if not self.check:
             path.write_bytes(data)
 
@@ -323,7 +378,7 @@ class Run:
             return
         for file in sorted(light.rglob("*"), reverse=True):
             if file.is_file() and file not in self.wanted_light:
-                self.change(f"remove {file.relative_to(ROOT)}")
+                self.change(f"remove {file.relative_to(self.root)}")
                 if not self.check:
                     file.unlink()
             elif file.is_dir() and not self.check and not any(file.iterdir()):
@@ -360,6 +415,8 @@ def main() -> int:
     for folder in folders:
         for model in sorted(folder.glob("*.glb")):
             run.model(model)
+        if folder.name == "nature":
+            run.finishes(folder)
         if folder.name in ("scenery", "nature", "clutter"):
             run.rock_materials(folder)
         run.remove_stale(folder)

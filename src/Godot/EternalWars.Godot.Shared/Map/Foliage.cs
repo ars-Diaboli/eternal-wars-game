@@ -16,6 +16,24 @@ internal static class Foliage
 
     private static Shader? _shader;
 
+    // foliage.gdshader moves in world XZ by at most sway * height * length(basis.Y) * wind_strength.
+    // The strongest preset is bounded by 200, wind by 100 and AtmosphereView's gust by 1.35.
+    public static float WindReach(Mesh mesh)
+    {
+        const float peak = 200f * 100f / 5000f * 1.35f;
+        var reach = 0f;
+        for (var i = 0; _shader is not null && i < mesh.GetSurfaceCount(); i++)
+        {
+            if (mesh.SurfaceGetMaterial(i) is ShaderMaterial material && material.Shader == _shader)
+            {
+                reach = Math.Max(reach, material.GetShaderParameter("sway_height").AsSingle()
+                    * Math.Abs(material.GetShaderParameter("sway").AsSingle()) * peak);
+            }
+        }
+
+        return reach;
+    }
+
     /// <summary>
     /// A copy of <paramref name="mesh"/> that sways from <paramref name="baseY"/> up (mesh units), <paramref name="height"/> tall, its top moving
     /// <paramref name="sway"/> of its height; the mesh itself when it has no plain material to carry over.

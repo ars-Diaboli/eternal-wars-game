@@ -6,7 +6,7 @@ namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
 /// One mesh (a unit piece of a shape, one scenery model's mesh, a halo, a banner, a pickup's sparkles) as instances of one
-/// <see cref="MultiMesh"/>, each with its place and colour, within fixed bounds the renderer culls by. A freed instance is hidden (scaled to
+/// <see cref="MultiMesh"/>, each with its place and colour, culled as a group. A freed instance is hidden (scaled to
 /// nothing) and given to the next one. The instances are written into an array (a transform's 12 floats and the colour's 4 each) and go up
 /// whole in one call (<see cref="Upload"/>); when they are all taken the instances are doubled.
 /// </summary>
@@ -17,14 +17,22 @@ internal sealed class CellBatch
     private readonly MultiMesh _multi;
     private readonly Action<CellBatch> _changed;
     private readonly Stack<int> _free = new();
-    private float[] _buffer = new float[64 * Stride];
+    private readonly Aabb? _part;
+    private readonly float _wind;
+    private float[] _buffer = new float[Stride];
     private int _count;
     private bool _dirty;
 
     /// <param name="changed">Told when the instances first change after an upload.</param>
-    public CellBatch(Mesh mesh, Aabb bounds, Action<CellBatch> changed)
+    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed)
     {
-        _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, CustomAabb = bounds };
+        _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, CustomAabb = bounds ?? default };
+        if (bounds is null)
+        {
+            _part = mesh.GetAabb();
+            _wind = Foliage.WindReach(mesh);
+        }
+
         Node = new MultiMeshInstance3D { Multimesh = _multi, Name = "Cells" };
         _changed = changed;
     }
@@ -60,29 +68,50 @@ internal sealed class CellBatch
         Change();
     }
 
-    /// <summary>The instances as written, in one call; the instance count doubles (from 64) when they no longer fit.</summary>
+    /// <summary>The instances as written, in one call; the instance count doubles when they no longer fit.</summary>
     public void Upload()
     {
         _dirty = false;
-        if (_count > _multi.InstanceCount)
+        var capacity = _buffer.Length / Stride;
+        if (_multi.InstanceCount != capacity)
         {
-            var instances = Math.Max(64, _multi.InstanceCount);
-            while (instances < _count)
+            _multi.InstanceCount = capacity;
+        }
+
+        var empty = _free.Count == _count;
+        if (!empty && _part is { } part)
+        {
+            _multi.CustomAabb = Bounds(part);
+        }
+
+        RenderingServer.MultimeshSetBuffer(_multi.GetRid(), _buffer);
+        _multi.VisibleInstanceCount = empty ? 0 : _count;
+    }
+
+    // Fit only on a dirty upload. A hidden slot at (0,0,0) must never extend the whole batch to the map origin.
+    private Aabb Bounds(Aabb part)
+    {
+        Aabb? bounds = null;
+        for (var slot = 0; slot < _count; slot++)
+        {
+            var at = _buffer.AsSpan(slot * Stride, Stride);
+            var basis = new Basis(new(at[0], at[4], at[8]), new(at[1], at[5], at[9]), new(at[2], at[6], at[10]));
+            if (basis == default)
             {
-                instances *= 2;
+                continue;
             }
 
-            _multi.InstanceCount = instances;
+            var box = new Transform3D(basis, new(at[3], at[7], at[11])) * part;
+            if (_wind > 0)
+            {
+                var margin = new Vector3(1, 0, 1) * (_wind * Math.Max(basis.Y.Length(), 0.0001f));
+                box = new Aabb(box.Position - margin, box.Size + margin * 2);
+            }
+
+            bounds = bounds?.Merge(box) ?? box;
         }
 
-        var size = _multi.InstanceCount * Stride;
-        if (_buffer.Length < size)
-        {
-            Array.Resize(ref _buffer, size);
-        }
-
-        RenderingServer.MultimeshSetBuffer(_multi.GetRid(), _buffer.AsSpan(0, size));
-        _multi.VisibleInstanceCount = _count;
+        return bounds ?? default;
     }
 
     private void Change()

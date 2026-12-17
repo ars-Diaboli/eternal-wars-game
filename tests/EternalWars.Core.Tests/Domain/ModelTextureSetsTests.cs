@@ -7,6 +7,52 @@ namespace EternalWars.Core.Tests.Domain;
 /// <summary>The models' two texture sets (ADR-552): which file a model is read from at each set, and who asks for which set.</summary>
 public class ModelTextureSetsTests
 {
+    [Fact]
+    public void ConvertedTreesHaveOneCandidateAndTierSpecificMaterials()
+    {
+        const string folder = "res://shared/models/nature/";
+        foreach (var name in new[] { "deadtree_split_ash", "deadtree_gnarled_oak", "deadtree_shattered_chestnut" })
+        {
+            var binding = Assert.IsType<MaterialBinding>(MaterialCatalog.Default.For(name));
+            var finish = Assert.Single(binding.Slots).Finish;
+            Assert.Equal("materials/256/finishes/bark_dead.tres", finish.PathFor(256));
+            Assert.Equal("materials/finishes/bark_dead.tres", finish.PathFor(1024));
+            foreach (var tier in ModelTextureSets.Sizes)
+            {
+                Assert.Equal([folder + name + ".glb"], ModelTextureSets.Candidates(folder, name, tier));
+            }
+        }
+    }
+
+    [Fact]
+    public void OverridesPreserveSlotOrderAndReferenceRegisteredFinishes()
+    {
+        const string finishes = "id,albedo,normal,orm,recipe\na,a_albedo,a_normal,a_orm,wood\nb,b_albedo,b_normal,b_orm,wood\n";
+        const string slots = "variant,mesh,source,slot,finish\nt,t,wood,trunk,a\nt,t,end,rings,b\n";
+        const string alternate = "v,t,wood,trunk,b\nv,t,end,rings,a\n";
+        var catalog = new MaterialCatalog(finishes, slots + alternate);
+        var original = catalog.For("t")!;
+        var variant = catalog.For("v")!;
+        Assert.Equal("a|b", original.FinishKey);
+        Assert.Equal("b|a", variant.FinishKey);
+        Assert.Same(original.Slots[0].Finish, variant.Slots[1].Finish);
+        variant.ValidateSlots(["ew_trunk", "ew_rings"]);
+        Assert.Throws<InvalidDataException>(() => variant.ValidateSlots(["ew_rings", "ew_trunk"]));
+        Assert.Throws<InvalidDataException>(() => variant.ValidateSlots(["ew_trunk"]));
+        Assert.Throws<FormatException>(() => new MaterialCatalog(finishes, slots + "v,t,wood,trunk,b\n"));
+        Assert.Throws<FormatException>(() => new MaterialCatalog(finishes, slots + "v,t,wood,trunk,unknown\n"));
+        Assert.Throws<FormatException>(() => new MaterialCatalog(finishes.Replace("a_orm", "a_normal", StringComparison.Ordinal), slots));
+    }
+
+    [Fact]
+    public void TheFirstDeadwoodBackupStillLoads()
+    {
+        const string finishes = "id,albedo,normal,orm\nbark_dead,d_albedo,d_normal,d_orm\n";
+        const string slots = "variant,mesh,source,slot,finish\nt,t,wood,trunk,bark_dead\n";
+        var catalog = new MaterialCatalog(finishes, slots);
+        Assert.Equal("wood", Assert.Single(catalog.For("t")!.Slots).Finish.Recipe);
+    }
+
     private const string Folder = "res://shared/models/scenery/";
 
     [Fact]

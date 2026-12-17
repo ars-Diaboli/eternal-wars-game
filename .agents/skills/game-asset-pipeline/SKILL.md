@@ -4,6 +4,9 @@ description: Prepare and verify Eternal Wars 3D models, map scenery, textures, i
 ---
 # Game asset pipeline
 
+For adventure map art, apply the [map readability guidelines](../../../docs/design/presentation.md#adventure-map-readability)
+when writing the brief and when reviewing the asset in its surroundings.
+
 Start at docs/README.md for the matching content brief and prompts, then docs/technical/development.md under Outside the repository and Nature models. Check the asset folder's credits and existing naming conventions.
 
 - Inspect source scale, axes, pivot, bounds, footprint, entrances and camera angle. For UI sheets check cell padding, transparency, silhouette at actual display size and cursor hotspots. Verify rights and keep originals available.

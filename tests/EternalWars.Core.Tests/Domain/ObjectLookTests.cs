@@ -155,6 +155,18 @@ public class ObjectLookTests
         var state = Create(Field);
         var definition = MapObjectCatalog.Default.All.Single(d => d.Id == definitionId);
         var mapObject = MapObjectKinds.Get(definition.Kind).Create(new MapObjectId(500), definition, new MapPosition(9, 1));
+        // ADR-587 removes these captions in both views while preserving the inspection title.
+        if (definitionId is BuiltInMapObjects.Corpse or BuiltInMapObjects.PandorasBox)
+        {
+            foreach (var known in new[] { KnownObject.Live(mapObject), KnownObject.Of(mapObject) })
+            {
+                Assert.Null(MapCaptions.Of(known, state.Creatures));
+                Assert.Equal(definition.Name, MapCaptions.Name(known, state.Creatures));
+            }
+
+            return;
+        }
+
         switch (mapObject)
         {
             case MonsterGuard monster:

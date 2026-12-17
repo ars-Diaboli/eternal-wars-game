@@ -9,7 +9,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   be decided by a perf spike. The adventure map's light follows the week (below).
 - **Palette**: desaturated earth tones on screen; player colours and interactive objects stay saturated so the map reads in a dark
   scene. The ground textures themselves are saturated, each terrain with its own colour and structure, and the light, fog and grading
-  make the mood (ADR-244).
+  make the mood (ADR-244). On the adventure map, irregular light and dark patches follow each land surface
+  across tile boundaries. Desert sand keeps the bright highlights of beach sand with 40% of its darkening.
+  The patches leave water, cliff faces and the glow of lava cracks alone (ADR-589).
 - **Faction looks** (ADR-284): the owner's key paintings, one or more a town, set each faction's setting, light, landmark, buildings and
   colours; every faction asset follows them ([faction-art.md](../content/faction-art.md)). Shared: painterly realism from one camera,
   a low calm foreground, readable separate buildings, one focal point, warm light against cool shadow, magic glow only in small accents.
@@ -21,7 +23,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   (rock's picture until the cliff's own comes, ADR-478). Visual height must not contradict core tile data (cliffs = rock tiles).
 - **Units** (ADR-466) *(placeholders until the models)*: creatures and heroes are figures of primitives that show their kind: a
   humanoid with its weapon, a beast on four legs, a rider, a dragon, a construct, an elemental; flyers winged, holy creatures haloed,
-  demons horned. Heroes on the map ride with a banner in their owner's colour and face where they walk.
+  demons horned. Heroes on the map ride with a tilted banner in their owner's colour and face where they walk.
+  Town names sit above the gatehouse, clear of the rider. Known guards use portrait meshes where available
+  (ADR-578, ADR-583). Small figures get a size boost, with a soft shadow at their feet and their caption below.
+  Sparse grass blockers have a second, lower tuft and a contact shadow. Walkable grass keeps its loose profile.
 - **Map objects** (ADR-492, ADR-497) *(placeholders until the models)*: an object without its model is built of simple shapes that tell it apart:
   a town fills its 7 × 7 footprint with the corners cut, drawn 7 % inside its outline so it never reaches a free cell: a curtain wall on
   the cut-cornered outline with eight towers and a square tower on each side, a gatehouse set back between two great towers (the hero stands
@@ -70,9 +75,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
   marsh plants, mires, backwater scenery, volcanoes and woodland contribute one vote per occupied tile. Ties and empty shores
   use temperate water above ground and subterranean water below. Walkable shallows exclude lava and acid. Surface choice
   affects appearance only and is recalculated when the editor changes the banks or scenery.
-- **Pickups** (ADR-437, ADR-484): what a hero picks up (resource piles, treasure chests, artifacts, loot, Pandora's Boxes) glows a little
-  in warm gold, pulsing slowly: a rim on the model and a soft round light on the ground under it, so it reads among the scenery. A
-  resource pile stands turned 30–45° off the tile grid, so the camera sees it from a corner.
+- **Pickups** (ADR-437, ADR-484, ADR-587) read by shape and material. Piles turn 30–45° off the grid.
+  Gold reflects light along the coin rims. Red crystals show a faint inner glow and sulfur has broad yellow faces.
+  Campfire flames rise between the logs, with drifting sparks and coals inside the stone ring.
+  Treasure and mage chests show their contents. One loose lid bridges three square supply crates.
+  Sealed Pandora’s Box and the fallen adventurer have inspection names without floating captions.
+  Artifacts float with silver, blue or gold rim light for minor, major or relic respectively.
 - **The week's light** (ADR-489): the adventure map is lit by the day of the week, a look only: day 1 dawn (a low rose sun in the east,
   mist in the valleys), day 2 morning, days 3–5 full day, day 6 a golden afternoon, day 7 dusk (a low orange sun in the west, a violet
   sky, fireflies over grass, forest and marsh). A new day's light eases in over 3 s. The underground keeps one steady light.
@@ -118,15 +126,16 @@ creatures and buildings, heraldic player colours, iconic map objects).
   water laps on the beaches (bands of foam running up the shore and back); a few birds circle near the camera, on the surface;
   an owned mine, dwelling, town or provider flies its owner's banner on a pole, flapping; towns' chimneys smoke (a thin grey column
   drifting with the wind, drawn by a shader, as the pickups' sparkles are, ADR-529).
-- **Effects** (ADR-487) *(placeholder particles)*: dust puffs under a walking hero's feet in the ground's colour; golden sparkles rising
-  over every pickup; in battle each spell bursts in its school's colour on its target (fire orange, water blue, air pale cyan, earth
+- **Effects** (ADR-487, ADR-587) *(placeholder particles)* include dust under a walking hero's feet in the ground's colour
+  and glints rising over artifacts. In battle each spell bursts in its school's colour on its target (fire orange, water blue, air pale cyan, earth
   ochre, others violet), a spell on an area at its centre and on each stack it hurts; a lasting spell, healing (green) or a revival
   (gold) rises round the stack as a glow. Effects play with the battle's
   animations (not in quick combat or at instant speed).
 - **Roads and rivers** (ADR-428, ADR-482): painted strips laid along the paths. A road follows a smooth line through its tiles: round
   at each turn, inside the corner tile, and wavering a little on straight stretches as HoMM3's hand-drawn roads do (each tile's point
   pushed up to 0.12 of a tile sideways, fixed by its place); its picture runs on unbroken along the line, and a round patch covers each
-  fork, end and lone tile. A river, a tile wide, runs straight from tile to tile, with its patch over each bend, fork and end.
+  fork, end and lone tile. A darker verge frames the worn track and leaves junction patches clear (ADR-583).
+  A river, a tile wide, runs straight from tile to tile, with its patch over each bend, fork and end.
 - **Fog of war** (ADR-099, ADR-176, ADR-179): a smooth fade from visible to hidden over about two tiles, never a hard cell edge, so a revealed
   circle reads as a round clearing; a partly explored object shows its explored part.
   Two looks, a setting on this computer: **Dark** (default), a starry void (sparse stars, mostly white with orange to blue accents) with drifting nebulae under the map, in 3D parallax; **Clouds**,
@@ -135,6 +144,45 @@ creatures and buildings, heraldic player colours, iconic map objects).
   swallows that ground along a wandering shoreline between about a third of a tile and two tiles out; the map's own tiles stay clear.
   Where nothing is drawn, only the fog shows. Without fog (the map editor, the replay's whole-map view) the map ends at its own edge, with the void (or clouds) around it.
   Rendering only: the rules keep cell-by-cell visibility.
+
+## Adventure map readability
+
+At normal play zoom, players should see who can act, where they can travel and what is worth approaching
+before they hover or turn on the grid. Apply these rules to art briefs, hand-built and generated maps,
+rendering and map UI (ADR-582).
+
+- **Give the current action first claim on attention.** The selected hero, route and destination lead.
+  Heroes, guards and towns stand out across the scene. Sites and pickups stand out locally. A chest beside
+  an oak should catch the eye before the oak. Keep terrain types distinct and group detail into patches
+  with quiet ground between them.
+- **Design for the view from above.** Give each role a stable silhouette across biomes and reinforce it
+  with light against dark, material or clear space. Enlarge the identifying feature where needed, such as
+  a roof, gate, banner or creature's wings. Keep the rider distinct from a guard and the guard's stance
+  clear against similar scenery. Show stacked cut ends on collectable wood and irregular branches on debris.
+- **Make movement legible.** Keep walkable scatter low and broken up. Give blockers solid mass and clear
+  ground contact. Trace roads through bends, junctions and terrain changes. Where a road serves a building,
+  lead the eye to its actual entry tile. Keep the guard's position and the approach it threatens clear.
+  Check the route preview before implying a safe bypass.
+- **Protect the view beyond the footprint.** Check where crowns, roofs, cliffs and shadows fall on screen,
+  including neighbouring tiles. Leave quiet space around pickups, feet, entrances and signs. If scenery
+  hides an actionable object or breaks the route, adjust its shape, placement or contrast while preserving
+  the playable footprint.
+- **Use accents consistently.** Preserve the [camera and UI](#camera-and-ui) conventions for player colours,
+  selection and route signs. Back up colour with shape, pattern or contextual text for ownership, danger
+  and availability. Keep ambient motion, glints, mist and glow quieter than actions. Identity must survive
+  a still frame with atmosphere off. Use hover and selection for detail and respect the viewer's
+  [knowledge under fog](adventure-map.md#fog-of-war) in every cue.
+
+### Reviewing a change
+
+1. Inspect a representative game frame at normal zoom with nearby scenery and no hover help. In a quick
+   five-second look, find the hero, threat, reward and way through where present. Then preview a route
+   and check its end tile and action. For shared art, compare the editor view too.
+2. Stress the likely failure. Try the most similar ground colour and a contrasting terrain for new art,
+   both rotation limits for tall scenery, and far zoom for small objects and road continuity. Check close
+   zoom for ground contact. For lighting or detail changes compare High and Low, including deep shadow.
+3. If something disappears, check a greyscale frame for weak contrast or reduce the image to judge
+   silhouettes. Record the scene or seed, views checked and any remaining ambiguity.
 
 ## Camera and UI
 - **Camera** (ADR-022): tilted **15–30° from vertical** (more tilted zoomed in), **rotatable ±45°**, zoom, pan. It glides (ADR-485),
@@ -220,7 +268,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Route** (ADR-581) uses rising green wisps for today. Later days alternate dimmer red and ivory, starting with red tomorrow.
   A larger wisp marks a plain destination. A red cross marks an explored blocked tile, an amber exclamation mark an attack,
   and a turquoise star a visit, pickup, town entry or friendly meeting. The arcs rotate parallel to the terrain.
-  The status bar shows travel days and movement left on arrival. The selected hero stands in a ring of its owner's colour.
+  The status bar shows travel days and movement left on arrival. The selected rider stays lit in shadow and
+  stands in a ring of its owner's colour with a pale outer edge (ADR-583).
   A collected pile stays on the map until the walking hero reaches it.
 - **Heraldry** (ADR-211): each town type has a crest (its figure on a painted shield). It stands before the faction's name wherever the
   UI names one: the town list, the town and hero screens' titles, the kingdom overview, the tavern's sheet, the new-game screen's

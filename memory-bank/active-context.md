@@ -1,10 +1,20 @@
 # Active context
 
-**2026-12-16** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
+**2026-12-17** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
 The [roadmap](roadmap.md) tracks progress, the [decision index](decisions/README.md) records why,
 and [open questions](open-questions.md) tracks owner decisions. No design question currently blocks work.
 
 ## Current work
+
+The [adventure map palette](../docs/design/presentation.md#art-direction) uses terrain-specific patches
+(ADR-589). Check game-ridges for desert transitions and editor-coasts for the waterline.
+
+The [map pickups](decisions/presentation.md#adr-587-modeled-pickups-2026-12-17) use 16 models from `tools/pickup-models.py`. Artifact models represent tiers. Individual artifact appearances remain open.
+
+- [Five paired finish trials](../docs/papers/material-waves.md) use the shared catalog (ADR-586). [Scenery variation and culling](../docs/papers/material-range.md) bring the dense game view under budget (ADR-588). The [next batch](../docs/papers/master-material-library-plan.md#acceptance-and-reporting) can proceed while editor hardware is evaluated separately (ADR-590). The [pipeline](../docs/technical/development.md#deadwood-finish) covers repeat generation, recovery and release checks.
+
+- Apply the [adventure map readability guidelines](../docs/design/presentation.md#adventure-map-readability) (ADR-582).
+  For ADR-583 use game-random-map, game-map-camera, game-auto-combat, game-ridges, game-pickup-arrival and game-roads.
 
 - Adventure routes use D1 wisps and V2 signs (ADR-581). See [presentation](../docs/design/presentation.md) and the game-route-and-move and game-town-route smoke checks.
 

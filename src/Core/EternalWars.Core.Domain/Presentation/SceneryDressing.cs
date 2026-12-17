@@ -10,7 +10,11 @@ namespace EternalWars.Core.Domain.Presentation;
 /// the model's own drawn size (<paramref name="Size"/>: 1 ± <see cref="SceneryDressing.SizeJitter"/>, times the part's own share) and whether
 /// it is mirrored.
 /// </summary>
-public readonly record struct DressedModel(SceneryArtModel Model, float X, float Y, float Turn, float Size, bool Mirrored);
+public readonly record struct DressedModel(SceneryArtModel Model, float X, float Y, float Turn, float Size, bool Mirrored)
+{
+    /// <summary>Linear multiplier for vertex-tinted surfaces. Independent of order and simulation draws.</summary>
+    public float Brightness { get; init; } = 1f;
+}
 
 /// <summary>
 /// Which nature models draw a scenery piece, and where (ADR-554). A look only, worked out from the piece and its tiles alone, so the same piece
@@ -276,7 +280,12 @@ public static class SceneryDressing
             var turn = front ? (_orientation.Turns / 4f) + Spread(draw, 4, FrontJitter) : Unit(draw, 4);
             turn -= MathF.Floor(turn);
             var jitter = 1f + Spread(draw, 5, SizeJitter);
-            Pieces.Add(new DressedModel(model, x, y, turn, size * jitter, front && _orientation.Mirrored));
+            Pieces.Add(new DressedModel(model, x, y, turn, size * jitter, front && _orientation.Mirrored)
+            {
+                // Use a separate part of the existing tile/level/slot draw. Leave directed and special art alone.
+                Brightness = !front && model.Role is SceneryRole.Tree or SceneryRole.DeadTree or SceneryRole.Shrub
+                    ? 1f + Spread(draw, 13, 0.05f) : 1f,
+            });
         }
 
         /// <summary>

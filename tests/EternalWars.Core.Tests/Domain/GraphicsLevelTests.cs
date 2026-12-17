@@ -34,6 +34,18 @@ public class GraphicsLevelTests
         Assert.NotEqual(a, b);
     }
 
+    [Theory]
+    [InlineData(6f, 24f)]
+    [InlineData(16f, 36f)]
+    [InlineData(40f, 90f)]
+    [InlineData(50f, 100f)]
+    public void FourShadowCascades_FollowTheStrategyZoom_WithinTheQualityLimit(float distance, float range)
+    {
+        Assert.Equal(range, GraphicsLevel.High.MapShadowRange(distance));
+        Assert.Equal(range, GraphicsLevel.Medium.MapShadowRange(distance));
+        Assert.Equal(60f, GraphicsLevel.Low.MapShadowRange(distance));
+    }
+
     [Fact]
     public void ALevelTheGameDoesNotKnow_DrawsTheWholeLook() => Assert.Same(GraphicsLevel.High, GraphicsLevel.Of((GraphicsQuality)7));
 }

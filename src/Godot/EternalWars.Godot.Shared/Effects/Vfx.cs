@@ -208,7 +208,7 @@ public static class Vfx
     };
 
     /// <summary>A white dot fading out to its rim; <paramref name="core"/> of its radius stays whole.</summary>
-    private static GradientTexture2D RoundTexture(float core)
+    internal static GradientTexture2D RoundTexture(float core)
     {
         var gradient = new Gradient();
         gradient.SetColor(0, Colors.White);

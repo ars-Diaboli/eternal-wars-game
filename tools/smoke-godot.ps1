@@ -50,6 +50,7 @@ $roadsMap = Join-Path $PSScriptRoot 'smoke/roads.ewmap.json'
 $coastsMap = Join-Path $PSScriptRoot 'smoke/coasts.ewmap.json'
 $pickupsMap = Join-Path $PSScriptRoot 'smoke/pickups.ewmap.json'
 $sceneryMap = Join-Path $PSScriptRoot 'smoke/scenery-models.ewmap.json'
+$materialsMap = Join-Path $PSScriptRoot 'smoke/materials.ewmap.json'
 $natureMap = Join-Path $PSScriptRoot 'smoke/nature.ewmap.json'
 $villageMap = Join-Path $PSScriptRoot 'smoke/village.ewmap.json'
 $fellsMap = Join-Path $PSScriptRoot 'smoke/fells.ewmap.json'
@@ -134,7 +135,7 @@ $scenarios = @(
     # back out of their sight; Red's Sandro walks eight steps west into them, quick combat, Enter on its result; on Blue's turn the camera pans
     # east: the imps' figure and their caption "Imp" still stand there under the fog (no count), as Blue last saw them.
     @{ Name = 'game-fog-memory'; App = 'EternalWars.Game'; Frames = 210; Map = $fogMemoryMap
-       Input = (@('3:click:@Permanent reveal', '6:choose:Refog', '10:click:@Start') + (0..4 | ForEach-Object { "$(18 + 5 * $_):key:Right" }) +
+       Input = (@('3:click:@Permanent reveal', '6:choose:Refog', '9:move:1384,744', '10:press:Start', '16:expect:End turn') + (0..4 | ForEach-Object { "$(18 + 5 * $_):key:Right" }) +
            (0..4 | ForEach-Object { "$(44 + 5 * $_):key:Left" }) + @('70:press:End turn', '74:key:Enter') + (0..7 | ForEach-Object { "$(84 + 5 * $_):key:Left" }) +
            @('150:key:Q', '162:key:Enter', '170:press:End turn', '174:key:Enter', '186:hold:D,8')) -join ';' },
     # The same map in the editor, which has no viewer: the imps' figure and their caption with the count, "Imp ×9" (ADR-541).
@@ -251,6 +252,32 @@ $scenarios = @(
     # textures, once with the light ones.
     @{ Name = 'editor-shared-scenery'; App = 'EternalWars.MapEditor'; Frames = 20; Map = (Join-Path $PSScriptRoot 'smoke/shared-scenery.ewmap.json')
        Input = '10:wheel:down,3,720,430' },
+    # Fixed deadwood comparison. Inspect frame 10 before zoom and 21 after zoom.
+    @{ Name = 'editor-materials'; App = 'EternalWars.MapEditor'; Seed = 1; Frames = 23; Map = $materialsMap; Preferences = 'model_textures=1024'; Input = '12:wheel:up,3,680,370;14:move:500,200' },
+    @{ Name = 'editor-materials-light'; App = 'EternalWars.MapEditor'; Seed = 1; Frames = 23; Map = $materialsMap; Preferences = 'model_textures=256'; Input = '12:wheel:up,3,680,370;14:move:500,200' },
+    @{ Name = 'game-materials'; App = 'EternalWars.Game'; Seed = 1; Frames = 23; Map = $materialsMap; Settings = '{"interface":{"graphics":"High"}}'; Input = '3:key:Enter;12:wheel:up,3,800,380;14:move:1100,650' },
+    @{ Name = 'game-materials-light'; App = 'EternalWars.Game'; Seed = 1; Frames = 23; Map = $materialsMap; Settings = '{"interface":{"graphics":"Medium"}}'; Input = '3:key:Enter;12:wheel:up,3,800,380;14:move:1100,650' },
+    # With wind and mist disabled, walk through every zoom step from the nearest stop to the farthest, then pan.
+    @{ Name = 'game-material-range'; App = 'EternalWars.Game'; Seed = 1; Frames = 68; Map = (Join-Path $PSScriptRoot 'smoke/material-grove.ewmap.json')
+       Settings = '{"interface":{"graphics":"High","atmosphere":false}}'
+       Input = '3:key:Enter;10:wheel:up,7,800,380;12:move:1100,650;' +
+         ((0..22 | ForEach-Object { "$((14 + $_ * 2)):wheel:down,1,800,380" }) -join ';') + ';60:hold:D,4' },
+    @{ Name = 'game-material-grove'; App = 'EternalWars.Game'; Seed = 1; Frames = 55; Map = (Join-Path $PSScriptRoot 'smoke/material-grove.ewmap.json')
+       Settings = '{"interface":{"graphics":"High"}}'; Input = '3:key:Enter;12:wheel:up,4,800,380;14:move:1100,650;22:hold:Q,6,camera;29:hold:E,12;42:hold:Q,5,camera;48:wheel:down,8,800,380;49:hold:D,4' },
+    @{ Name = 'game-material-grove-light'; App = 'EternalWars.Game'; Seed = 1; Frames = 55; Map = (Join-Path $PSScriptRoot 'smoke/material-grove.ewmap.json')
+       Settings = '{"interface":{"graphics":"Low"}}'; Input = '3:key:Enter;12:wheel:up,4,800,380;14:move:1100,650;22:hold:Q,6,camera;29:hold:E,12;42:hold:Q,5,camera;48:wheel:down,8,800,380;49:hold:D,4' },
+    @{ Name = 'editor-material-grove'; App = 'EternalWars.MapEditor'; Seed = 1; Frames = 23; Map = (Join-Path $PSScriptRoot 'smoke/material-grove.ewmap.json')
+       Preferences = 'model_textures=1024'; Input = '12:wheel:up,4,680,370;14:move:500,200' },
+    @{ Name = 'editor-material-grove-light'; App = 'EternalWars.MapEditor'; Seed = 1; Frames = 23; Map = (Join-Path $PSScriptRoot 'smoke/material-grove.ewmap.json')
+       Preferences = 'model_textures=256'; Input = '12:wheel:up,4,680,370;14:move:500,200' },
+    @{ Name = 'game-material-quarry'; App = 'EternalWars.Game'; Seed = 1; Frames = 55; Map = (Join-Path $PSScriptRoot 'smoke/material-quarry.ewmap.json')
+       Settings = '{"interface":{"graphics":"High"}}'; Input = '3:key:Enter;12:wheel:up,4,800,380;14:move:1100,650;22:hold:Q,6,camera;29:hold:E,12;42:hold:Q,5,camera;48:wheel:down,8,800,380;49:hold:D,4' },
+    @{ Name = 'game-material-quarry-light'; App = 'EternalWars.Game'; Seed = 1; Frames = 55; Map = (Join-Path $PSScriptRoot 'smoke/material-quarry.ewmap.json')
+       Settings = '{"interface":{"graphics":"Low"}}'; Input = '3:key:Enter;12:wheel:up,4,800,380;14:move:1100,650;22:hold:Q,6,camera;29:hold:E,12;42:hold:Q,5,camera;48:wheel:down,8,800,380;49:hold:D,4' },
+    @{ Name = 'editor-material-quarry'; App = 'EternalWars.MapEditor'; Seed = 1; Frames = 23; Map = (Join-Path $PSScriptRoot 'smoke/material-quarry.ewmap.json')
+       Preferences = 'model_textures=1024'; Input = '12:wheel:up,4,680,370;14:move:500,200' },
+    @{ Name = 'editor-material-quarry-light'; App = 'EternalWars.MapEditor'; Seed = 1; Frames = 23; Map = (Join-Path $PSScriptRoot 'smoke/material-quarry.ewmap.json')
+       Preferences = 'model_textures=256'; Input = '12:wheel:up,4,680,370;14:move:500,200' },
     @{ Name = 'editor-scenery-models'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $sceneryMap; Input = '6:wheel:up,3,680,370;12:wheel:up,10,680,370' },
     @{ Name = 'editor-scenery-models-light'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $sceneryMap; Preferences = 'model_textures=256'; Input = '6:wheel:up,3,680,370;12:wheel:up,10,680,370' },
     # The same in the game from Blue's hero, at the closest zoom: High (the full textures), then Medium (the light ones).

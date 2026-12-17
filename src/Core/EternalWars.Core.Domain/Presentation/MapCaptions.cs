@@ -21,7 +21,7 @@ public static class MapCaptions
         MapObjectKind.TownGate, MapObjectKind.WarMachineFactory, MapObjectKind.Prison, MapObjectKind.CreatureBank, MapObjectKind.DenOfThieves,
         MapObjectKind.AstrologersTower, MapObjectKind.Sanctuary, MapObjectKind.Cartographer, MapObjectKind.ArtifactMerchant,
         MapObjectKind.RefugeeCamp, MapObjectKind.SacrificialAltar, MapObjectKind.Sphinx, MapObjectKind.WitchHut, MapObjectKind.Shrine,
-        MapObjectKind.SkillSchool, MapObjectKind.Obelisk, MapObjectKind.CombatPlace, MapObjectKind.PandorasBox, MapObjectKind.SeerHut,
+        MapObjectKind.SkillSchool, MapObjectKind.Obelisk, MapObjectKind.CombatPlace, MapObjectKind.SeerHut,
         MapObjectKind.QuestGuard, MapObjectKind.QuestGate, MapObjectKind.Deposit, MapObjectKind.MagiWindow, MapObjectKind.MagiEye,
         MapObjectKind.KeymasterTent, MapObjectKind.BorderPost, MapObjectKind.MapTavern, MapObjectKind.Garrison,
     ];
@@ -42,7 +42,7 @@ public static class MapCaptions
             MapObjectKind.Dwelling when look.Creature is { } creature =>
                 creatures.TryGet(creature, out var dwelt) ? Texts.Line("caption.dwelling", ("creature", dwelt.Name)) : creature.Value,
             MapObjectKind.Marketplace => Texts.Line("caption.marketplace"),
-            MapObjectKind.Loot => definition.Loot is { } rule && LootRules.Vanishes(rule) ? null : definition.Name,
+            MapObjectKind.Loot => definition.Loot is { } rule && (rule == LootRule.Corpse || LootRules.Vanishes(rule)) ? null : definition.Name,
             var kind when Named.Contains(kind) => definition.Name,
             _ => null,
         };

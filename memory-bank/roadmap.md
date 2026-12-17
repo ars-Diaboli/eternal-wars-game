@@ -295,6 +295,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [ ] Apply the accepted game interface art directions and shared rules (ADR-575, ADR-576) as the screen proposals are approved.
 - [x] Zone atmospheres, seeded template choices, painting and live preview (ADR-574)
 - [x] Rolling terrain, meadow colours, blended ground boundaries and wet shorelines (ADR-573)
+- [x] Terrain-specific light and dark patches on adventure land (ADR-589)
 - [x] Painted river strips and joints (ADR-428), procedural dirt, gravel and cobblestone on curved roads (ADR-572)
 - [x] Scenery drawn as its models by ground family, the nearest family standing in; the owner's 24 rocks and 8 dead trees in (ADR-429)
 - [x] Environment prompts one file a category in `environment/`; walkable ground clutter prompts, the five shared pieces and three or
@@ -347,6 +348,10 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       - [x] The turn banner and timer pill, the minimap's caption, zoom buttons, frame and pictograms, the hero and town lists
       - [x] The bottom row (hero card, army strip, 2×5 action grid, End turn's hourglass and question), the route's day colours and arrival status
       - [x] D1 route wisps and terrain-aligned V2 action markers (ADR-581)
+      - [x] Adventure map readability guidelines and rendered review checklist (ADR-582)
+      - [x] Hero and guard visibility, grass blockers, pickup silhouettes and road contrast (ADR-583)
+      - [x] Sixteen pickup models, artifact tier effects and caption cleanup (ADR-587)
+      - [x] Animated campfire, faceted sulfur, polished coins and glassy crystal pickups
       - [x] The map's hover card, the question card with its picture, notices with Continue, the dim behind questions and the pause card, the chat by the town list
       - [x] The replay bar's day slider; the army strip cut with a fade on narrow screens; the UI scale on the Layout tab, applied
 - [x] Step 4: checked at every target size, UI scale and mirror (the scale lowered on small windows; under ~1,000 px of UI width the
@@ -727,6 +732,13 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Share nine terrain and clutter meshes and three conifer profiles across 46 variants with individual 1024 px finishes (ADR-579).
 - [x] Restore the 23 owner-selected terrain and clutter originals and preserve the other mesh bindings.
 - [x] Shared terrain and nature meshes for ruins, stone formations, springs, rifts, mine scenery, cypresses and gravel retain their catalog footprints (ADR-579).
+- [x] [Static environment asset audit](../docs/papers/material-audit.md) and fixed deadwood comparison in Game and MapEditor.
+- [x] Shared deadwood finish and geometry-only stump trial in both apps and tiers (ADR-584).
+- [x] Staged conversion, ordered bindings and verified full and light export dependencies (ADR-585).
+- [x] [Five paired finish trials](../docs/papers/material-waves.md) for broadleaves, stone, understory, timber and masonry, and moss (ADR-586).
+- [x] [Stable plant variation, fitted scenery bounds and zoom-dependent shadow range](../docs/papers/material-range.md) in the two map views (ADR-588).
+- [ ] Review the next 5–10 models under the [material batch criteria](../docs/papers/master-material-library-plan.md#acceptance-and-reporting) (ADR-590).
+- [ ] Measure large-map opening and editing on representative editor hardware independently of the game's minimum specifications.
 - [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha
       and hulls taller than their art.
 - [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to

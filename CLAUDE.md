@@ -15,6 +15,9 @@ HoMM3-like 3D turn-based strategy. Godot 4.8 .NET, C# on .NET 10. Read `docs/tec
   `tools/compare-models.py`), what lies outside the repository and notes for agents: `docs/technical/development.md`.
 
 ## Rules
+- For adventure map visuals, from art prompts and placement through lighting, effects and UI, follow the
+  [map readability guidelines](docs/design/presentation.md#adventure-map-readability). For changes visible in play,
+  inspect the affected scene from the game camera and report what you checked.
 - `src/Core/**` must never use Godot (build fails if it does). Put any logic that can be engine-free there.
 - State changes happen only in Domain services, which publish past-tense `sealed record` events *after*
   mutating. Views subscribe via `node.SubscribeWhileInTree<T>(...)`; they never poll.

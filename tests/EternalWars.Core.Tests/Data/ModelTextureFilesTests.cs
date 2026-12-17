@@ -16,6 +16,62 @@ public class ModelTextureFilesTests
     private const string Models = "src/Godot/EternalWars.Godot.Assets/models";
 
     [Fact]
+    public void DeclaredVariantsHaveOneMeshAndBothFinishTiers()
+    {
+        var root = Path.Combine(Root(), Models);
+        var catalog = MaterialCatalog.Default;
+        foreach (var (variant, binding) in catalog.Bindings)
+        {
+            Assert.Contains(SceneryArt.Default.Models, m => m.Model == variant);
+            Assert.Equal(ScreeArt.For(variant)?.Mesh ?? variant, binding.Mesh);
+            var file = binding.Mesh + ".glb";
+            using var model = Json(Path.Combine(root, "nature", file));
+            Assert.NotNull(model);
+            var glb = model.RootElement;
+            Assert.False(glb.TryGetProperty("images", out _));
+            Assert.False(glb.TryGetProperty("textures", out _));
+            var extras = glb.GetProperty("asset").GetProperty("extras");
+            Assert.Matches("^[a-f0-9]{40}$", extras.GetProperty("normalizedFrom").GetString());
+            Assert.Matches("^[a-f0-9]{64}$", extras.GetProperty("convertedFrom").GetString());
+            var mesh = Assert.Single(glb.GetProperty("meshes").EnumerateArray());
+            var surfaces = mesh.GetProperty("primitives").EnumerateArray().ToArray();
+            binding.ValidateSlots(surfaces.Select(p => glb.GetProperty("materials")[p.GetProperty("material").GetInt32()]
+                .GetProperty("name").GetString()!));
+            foreach (var (surface, slot) in surfaces.Zip(binding.Slots))
+            {
+                Assert.True(surface.GetProperty("attributes").TryGetProperty("TEXCOORD_0", out _));
+                Assert.Equal(slot.Finish.VertexTint, surface.GetProperty("attributes").TryGetProperty("COLOR_0", out _));
+            }
+
+            Assert.False(File.Exists(Path.Combine(root, "nature", "256", file)));
+        }
+
+        foreach (var tier in ModelTextureSets.Sizes)
+        {
+            foreach (var material in catalog.Finishes.Values)
+            {
+                var finish = File.ReadAllText(Path.Combine(root, material.PathFor(tier)));
+                Assert.Equal(material.Detailed ? 3 : 1, finish.Split("[ext_resource", StringSplitOptions.None).Length - 1);
+                Assert.Equal(material.Detailed, finish.Contains("metallic_texture_channel = 2", StringComparison.Ordinal));
+                Assert.Equal(material.Detailed, finish.Contains("roughness_texture_channel = 1", StringComparison.Ordinal));
+                Assert.Equal(material.Cutout, finish.Contains("alpha_scissor_threshold = 0.39", StringComparison.Ordinal));
+                Assert.Equal(material.DoubleSided, finish.Contains("cull_mode = 2", StringComparison.Ordinal));
+                foreach (var (stem, id) in new[] { (material.Albedo, "1_color"), (material.Normal, "3_normal"), (material.Orm, "2_data") })
+                {
+                    if (stem == "-")
+                    {
+                        continue;
+                    }
+
+                    var path = MaterialFinish.MapPath(stem, tier);
+                    Assert.Contains($"res://shared/models/{path}\" id=\"{id}\"", finish, StringComparison.Ordinal);
+                    Assert.InRange(Longest(Path.Combine(root, path)), 1, tier);
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void EveryFullModel_HasPicturesOfAtMost1024Px()
     {
         var over = FullModels().SelectMany(m => m.Pictures.Where(p => Longest(p) > ModelTextureSets.Full).Select(p => $"{m.Path} → {p}")).ToList();

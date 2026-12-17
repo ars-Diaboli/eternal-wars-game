@@ -11,6 +11,9 @@ public partial class StrategyCamera : MapCamera
 {
     public StrategyCamera() => (MinDistance, MaxDistance) = (6f, 40f);
 
+    /// <summary>Distance to the ground focus in metres, including during a glide.</summary>
+    public float FocusDistance => Distance;
+
     /// <summary>How far one notch of the wheel moves the camera towards the map or away from it.</summary>
     public float ZoomStep { get; set; } = 1.5f;
 

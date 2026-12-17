@@ -27,6 +27,7 @@ namespace EternalWars.Godot.Shared.Controls;
 /// </summary>
 public partial class AutoInput : Node
 {
+    private readonly HashSet<InputEvent> _cameraKeys = [];
     private readonly List<(int Frame, InputEvent Event)> _script = [];
     private readonly List<(int Frame, string Kind, string Argument)> _lookups = [];
     private int _frame;
@@ -95,7 +96,7 @@ public partial class AutoInput : Node
                     _script.Add((frame + touchFrames, new InputEventScreenTouch { Index = 0, Pressed = false, Position = finger }));
                     break;
                 case "key" or "hold":
-                    // hold:Key,frames keeps the key down that many frames (camera panning reads the held keys).
+                    // hold:Key,frames,camera simulates an already-held camera key without opening a single-press screen (Q).
                     var keyParts = parts[2].Split(',');
                     // key:Ctrl+Shift+P presses the key with those modifiers (Ctrl, Shift, Alt) held.
                     var chord = keyParts[0].Split('+');
@@ -110,6 +111,10 @@ public partial class AutoInput : Node
                             Keycode = key, PhysicalKeycode = key, Pressed = pressed,
                             CtrlPressed = With("Ctrl"), ShiftPressed = With("Shift"), AltPressed = With("Alt"),
                         }));
+                        if (parts[1] == "hold" && keyParts is [_, _, "camera"])
+                        {
+                            _cameraKeys.Add(_script[^1].Event);
+                        }
                     }
 
                     break;
@@ -151,6 +156,15 @@ public partial class AutoInput : Node
                     GD.PushWarning($"autoinput: unknown kind '{parts[1]}' in '{entry}'");
                     break;
             }
+        }
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        // Keep the held state available to MapCamera without triggering a HUD shortcut for the same key.
+        if (_cameraKeys.Remove(@event))
+        {
+            GetViewport().SetInputAsHandled();
         }
     }
 

@@ -21,7 +21,7 @@ internal sealed partial class SceneryModels
 
     private SceneryModel? LoadScree(string name, ScreeArt art)
     {
-        var source = Load(ScreeFolder(art), art.Mesh, 0f);
+        var source = Load(ScreeFolder(art), art.Mesh, 0f, name);
         if (source is null || name == art.Mesh && art.Mesh == ScreeArt.Shared)
         {
             return source;
@@ -30,7 +30,11 @@ internal sealed partial class SceneryModels
         var (mesh, local) = source.Parts.Single();
         BaseMaterial3D? material;
         var conifer = art.Mesh.StartsWith("tree_", StringComparison.Ordinal);
-        if (conifer)
+        if (MaterialCatalog.Default.For(name) is not null)
+        {
+            material = null;
+        }
+        else if (conifer)
         {
             // Keep the bark, cutout and wind shader on separate surfaces.
             var boundsY = mesh.GetAabb();

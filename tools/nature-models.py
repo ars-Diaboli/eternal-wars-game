@@ -32,6 +32,8 @@ import struct
 import sys
 from pathlib import Path
 
+import material_library as library
+
 ROOT = Path(__file__).resolve().parent.parent / "src" / "Godot" / "EternalWars.Godot.Assets" / "models"
 PACK_DATA = Path(__file__).resolve().parent / "model-packs"
 # A pack's own notes, kept for later (ADR-565): its outlines and bounds, its index of sizes and triangles, its readme.
@@ -272,7 +274,9 @@ def picture_uses(document: dict) -> dict[int, tuple[str, str]]:
 
 
 class Run:
-    def __init__(self, check: bool, replace: bool = False) -> None:
+    def __init__(self, check: bool, replace: bool = False, catalog=None, stage=None) -> None:
+        self.catalog = catalog or library.Catalog()
+        self.stage = stage
         self.check = check
         self.replace = replace
         self.changes: list[str] = []
@@ -280,20 +284,28 @@ class Run:
         self.models: set[Path] = set()
 
     def put(self, path: Path, data: bytes) -> None:
+        if self.stage is not None:
+            path = self.stage / path.relative_to(ROOT)
         if path.exists() and path.read_bytes() == data:
             return
         if path.exists() and not self.replace:
             # Another pack's model (or its picture) already has this name: two packs must not share one file.
             raise ValueError(f"{path.relative_to(ROOT)} exists with other bytes: add the model to RENAMED, or pass --replace for a changed pack")
-        self.changes.append(f"write  {path.relative_to(ROOT)}")
+        self.changes.append(f"write  {path.relative_to(self.stage or ROOT)}")
         if not self.check:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
 
     def put_text(self, path: Path, text: str) -> None:
+        if self.stage is not None:
+            # Preserve stable import IDs and settings when staging an existing resource.
+            if path.exists():
+                self.put(path, path.read_bytes())
+                return
+            path = self.stage / path.relative_to(ROOT)
         if path.exists():
             return  # Godot completes an import file (its id and paths); it is not written again
-        self.changes.append(f"write  {path.relative_to(ROOT)}")
+        self.changes.append(f"write  {path.relative_to(self.stage or ROOT)}")
         if not self.check:
             path.write_text(text, encoding="utf-8", newline="\n")
 
@@ -333,17 +345,23 @@ class Run:
                 raise ValueError(f"{source.name}: picture {index} is {image.get('mimeType')}, not PNG")
             part, use = uses.get(index, ("mat", "albedo"))
             digest = hashlib.sha1(data).hexdigest()
-            picture = self.by_hash.get(digest)
+            canonical = f"{name}_{part}_{use}.png"
+            converted = name in self.catalog.meshes
+            # Pack traversal order must not change the normalized hash or a declared finish path.
+            picture = None if converted else self.by_hash.get(digest)
             if picture is None:
-                picture = folder / "textures" / f"{name}_{part}_{use}.png"
-                self.by_hash[digest] = picture
-                self.put(picture, data)
-                self.put_text(picture.with_name(picture.name + ".import"), ALBEDO_IMPORT.format(normal=1 if use == "normal" else 0))
+                picture = folder / "textures" / canonical
+                if not converted or canonical in self.catalog.maps:
+                    self.by_hash[digest] = picture
+                    if converted and not self.check and self.stage is None and (not picture.exists() or picture.read_bytes() != data):
+                        raise ValueError(f"Stage changed map {canonical} with material-build.py")
+                    self.put(picture, data)
+                    self.put_text(picture.with_name(picture.name + ".import"), ALBEDO_IMPORT.format(normal=1 if use == "normal" else 0))
             views_out[image["bufferView"]] = None
             image.pop("bufferView")
             image.pop("mimeType", None)
             image["uri"] = f"textures/{picture.name}"
-            image.setdefault("name", picture.stem)
+            image["name"] = picture.stem if converted else image.get("name", picture.stem)
 
         # These catalog entries bind their own textures to the shared meshes.
         if name in {"clutter_ochre_gravel",
@@ -384,6 +402,12 @@ class Run:
         if document.get("buffers"):
             document["buffers"][0]["byteLength"] = len(out)
         model = write_glb(document, bytes(out))
+        if name in self.catalog.meshes:
+            output = library.convert(name, model, self.catalog)
+            if not self.check and self.stage is None and (not target.exists() or target.read_bytes() != output):
+                raise ValueError(f"Stage changed converted mesh {name} with material-build.py")
+            self.put(target, output)
+            return
         if target.exists() and simplified_from(target.read_bytes()) == hashlib.sha1(model).hexdigest():
             return  # simplified from exactly this (tools/simplify-models.py, ADR-563): already the pack's model
         self.put(target, model)

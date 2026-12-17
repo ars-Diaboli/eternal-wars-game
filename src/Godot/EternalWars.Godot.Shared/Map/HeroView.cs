@@ -44,7 +44,8 @@ public partial class HeroView : Node3D
     /// <summary>How far the rider leans into its walk as it speeds up or slows down, in degrees.</summary>
     private const float LeanDegrees = 6f;
 
-    private readonly MeshInstance3D _ring = new() { Visible = false };
+    private readonly MeshInstance3D _ring = new() { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+    private readonly Dictionary<FigurePaint, StandardMaterial3D> _paints = [];
     private Node3D _body = null!;
     private Hero _hero = null!;
     private MapViewContext? _context;
@@ -68,7 +69,17 @@ public partial class HeroView : Node3D
     public bool Selected
     {
         get => _ring.Visible;
-        set => _ring.Visible = value;
+        set
+        {
+            _ring.Visible = value;
+            foreach (var (paint, material) in _paints)
+            {
+                if (paint is not (FigurePaint.Glow or FigurePaint.Side))
+                {
+                    material.EmissionEnergyMultiplier = value ? 0.38f : 0f;
+                }
+            }
+        }
     }
 
     public void Bind(Hero hero, MapViewContext context)
@@ -81,19 +92,39 @@ public partial class HeroView : Node3D
         Name = $"Hero_{hero.Id.Value}";
         Place(OnGround(hero.Position), hero.Position.Level);
         var color = Palette.ForPlayer(context.State, hero.Owner);
-        var materials = new Dictionary<FigurePaint, Material>();
         _body = PlaceholderFigure.Build(PlaceholderFigure.Hero(hero.Class), FigureScale, paint =>
-            materials.TryGetValue(paint, out var made) ? made : materials[paint] = PlaceholderFigure.Material(paint, color, color.Lightened(0.25f)));
+            _paints.TryGetValue(paint, out var made) ? made : _paints[paint] = PlaceholderFigure.Material(paint, color, color.Lightened(0.25f)));
+        // Keep the rider legible in a gate's shadow without changing the map light.
+        foreach (var (paint, material) in _paints)
+        {
+            if (paint != FigurePaint.Glow)
+            {
+                material.EmissionEnabled = true;
+                material.Emission = material.AlbedoColor;
+                material.EmissionEnergyMultiplier = paint == FigurePaint.Side ? 0.85f : 0f;
+            }
+        }
+
         _body.Position = new Vector3(0, BodyHeight, 0);
         _body.RotationDegrees = new Vector3(0, RestingTurn, 0);
         AddChild(_body);
         _ring.Mesh = new TorusMesh
         {
-            InnerRadius = 0.44f,
-            OuterRadius = 0.54f,
+            InnerRadius = 0.41f,
+            OuterRadius = 0.55f,
             // The selection ring in its owner's colour (ADR-309): the colour of the player whose HUD selected it.
             Material = new StandardMaterial3D { AlbedoColor = Palette.ForPlayer(context.State, hero.Owner), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
         };
+        _ring.AddChild(new MeshInstance3D
+        {
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Mesh = new TorusMesh
+            {
+                InnerRadius = 0.54f,
+                OuterRadius = 0.585f,
+                Material = new StandardMaterial3D { AlbedoColor = new Color("ffe6ac"), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+            },
+        });
         AddChild(_ring);
 
         this.SubscribeWhileInTree<HeroMoved>(events, e =>

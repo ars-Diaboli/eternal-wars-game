@@ -25,5 +25,6 @@ public static class ModelTextureSets
     /// in a slash) at <paramref name="size"/>: the light copy first when the light set is asked for, then the full file.
     /// </summary>
     public static IReadOnlyList<string> Candidates(string folder, string name, int size) =>
-        Normalized(size) == Full ? [$"{folder}{name}.glb"] : [$"{folder}{Light}/{name}.glb", $"{folder}{name}.glb"];
+        Normalized(size) == Full || MaterialCatalog.Default.For(name) is not null
+            ? [$"{folder}{name}.glb"] : [$"{folder}{Light}/{name}.glb", $"{folder}{name}.glb"];
 }

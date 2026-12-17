@@ -6,6 +6,10 @@ prompt with every block.
 
 Shared tileable materials for the models, so pieces of one family match; 2048 px, saved as `mat_<id>.png` and its maps.
 
+Treat the 2048 px images as authoring masters. For [converted deadwood](../../../technical/development.md#deadwood-finish)
+provide matching albedo, normal and packed ORM maps with the registered stems. Ship at most 1024 px and
+generate the 256 px set. Preserve green roughness, blue metallic and the original vertex tint.
+
 **`mat_bark-oak.png`**
 
 ```text

@@ -1,4 +1,4 @@
-// A few slow golden sparkles rising over a thing to pick up on the adventure map, all the time (ADR-487, ADR-529). One batch instance per
+// Slow sparkles in the artifact tier's accent colour (ADR-587). One batch instance per
 // pickup, at the middle of the box the sparkles rise from; its mesh is SPARKLES quads with every corner at the origin, a corner's UV where it
 // lies on its quad and its UV2's x the quad's number. Each sparkle lives LIFETIME seconds, again and again, from the time and the instance's
 // place: born in the box, rising slowly within 15° of straight up, swelling and shrinking twice, fading in and out; drawn as a glowing dot
@@ -10,7 +10,6 @@ const int SPARKLES = 4;
 const float LIFETIME = 1.6;
 const float SIZE = 0.07;
 const vec3 EXTENTS = vec3(0.32, 0.15, 0.32);
-const vec3 COLOUR = vec3(1.0, 0.9, 0.55);
 const float ENERGY = 2.947; // the glowing effects' albedo of 1.6 (sRGB), as light
 const float SPREAD = 0.2618; // 15° in radians
 const float JITTER = 0.6; // how far a sparkle's birth strays from its even share of the life
@@ -65,6 +64,6 @@ void vertex() {
 void fragment() {
 	float r = length(UV - 0.5) * 2.0;
 	float disc = 1.0 - clamp((r - 0.25) / 0.75, 0.0, 1.0); // whole to a quarter of the radius, then fading to the rim
-	ALBEDO = COLOUR * ENERGY;
+	ALBEDO = COLOR.rgb * ENERGY;
 	ALPHA = disc * fade;
 }

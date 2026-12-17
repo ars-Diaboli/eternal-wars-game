@@ -6,10 +6,14 @@ two models share), imported compressed with mipmaps, normal maps as normal maps;
 simplified by `tools/simplify-models.py` (gltfpack, within half a percent of their shape, ADR-563). `256/` holds the light texture set (ADR-552), made by
 `tools/model-textures.py`. Which grounds each model suits, what it stands for and how it is drawn: `src/Core/data/scenery-models.csv`.
 
+The [Phase 4 conversion](../../../../../docs/papers/material-waves.md) uses the same owner-supplied packs.
+The ten named models retain their original texture maps. Their single GLBs carry ordered slots for the
+two external finish tiers. The conversion adjusts vertex colours and tapers selected broadleaf tips.
+
 | Files | Packs |
 |---|---|
 | `tree_*.glb` | Broadleaf 01, Conifers, Conifers 02, Woodland, Highlands, Drylands Trees, Equatorial Trees, Southeast Asia Trees, Tropical Trees, World Trees |
-| `deadtree_*.glb` | Deadwood, Deadwood II |
+| `deadtree_*.glb` | Deadwood, Deadwood II. Gnarled oak, split ash and shattered chestnut share Deadwood's gnarled oak maps through the external bark finish (ADR-584). |
 | `shrub_*.glb` | Northern Understory, Temperate Understory |
 | `obstacle_*.glb` (one cell, and the fallen tree) | Desert Obstacles I–II, Stone Obstacles I–IV, Wetland Obstacles I–II, Woodland Obstacles I–II |
 | `obstacle_*.glb` (skulls and small skeletons) | Creature Remains |
