@@ -72,21 +72,36 @@ void fragment() {
         ALBEDO = mix(mix(bed * 0.55, shore, crust), shore, edge);
         EMISSION = molten * (1.0 - crust) * (1.0 - edge) * (0.19 + 0.52 * wave + 0.24 * ripple);
     } else {
+        // Moving ribbons in the channel, slow eddies at the margins. The shelf and the
+        // gravel stay fixed while the refracted highlights pass over them.
+        float current = noise_at(vec2(32.0 * (p.x + 0.032 * swirl), 3.2 * (p.y - t * 0.67)));
+        float thread = smoothstep(0.62, 0.91, current) * smoothstep(0.31, 0.76, ripple);
+        float wash = 1.0 - smoothstep(0.005, 0.079, abs(inland + 0.018 + 0.024 * swirl));
+        float pocket = smoothstep(0.38, 0.72, broken * 0.52 + reach * 0.48);
+        float wake = COLOR.g * smoothstep(0.22, 0.72, current + 0.24 * ripple);
+        shore *= 1.0 - 0.32 * wash;
+        if (ice) {
+            // Fractured, pale ice lips over darker water.
+            shore = mix(shore, vec3(0.64, 0.77, 0.85), wash * (0.32 + 0.66 * pocket));
+        }
         vec3 deep = mud ? vec3(0.096, 0.054, 0.022) :
-            (ice ? vec3(0.025, 0.091, 0.15) : vec3(0.009, 0.072, 0.105));
+            (ice ? vec3(0.021, 0.109, 0.205) : vec3(0.006, 0.098, 0.125));
         vec3 shallow = mud ? vec3(0.22, 0.145, 0.063) :
-            (ice ? vec3(0.14, 0.27, 0.33) : vec3(0.072, 0.185, 0.175));
+            (ice ? vec3(0.12, 0.34, 0.45) : vec3(0.056, 0.272, 0.229));
         vec3 water = mix(shallow, deep, depth * 0.77 + 0.22 * reach);
         water = mix(water, bed, 0.09) * (0.66 + 0.67 * crest);
+        water = mix(water, gravel * shallow * 2.1, wash * (0.27 + 0.32 * pocket));
         water = mix(water, gravel, ford * (0.34 + 0.43 * smoothstep(0.44, 0.78, stone)));
         float glint = smoothstep(0.54, 0.85, crest) * (0.088 + 0.15 * shallows);
         glint += smoothstep(0.73, 0.92, ripple) * (0.043 + 0.19 * shallows * broken);
         glint *= 0.58 + 0.62 * rapid;
         float foam = rapid * smoothstep(0.32, 0.72, crest + 0.2 * (grit - 0.5));
-        glint += foam * (mud ? 0.22 : 0.48);
+        float fringe = wash * smoothstep(0.48, 0.78, ripple + 0.27 * grit) * (0.16 + 0.5 * pocket);
+        glint += (foam * 0.77 + wake + fringe) * (mud ? 0.23 : 0.53);
+        glint += thread * (0.08 + 0.28 * depth) * (mud ? 0.38 : 1.0);
         vec3 sky = mud ? vec3(0.86, 0.77, 0.56) : vec3(0.72, 0.88, 1.0);
         ALBEDO = mix(water + sky * glint, shore, edge);
-        EMISSION = (water * 0.22 + sky * glint * 0.51) * (1.0 - edge);
+        EMISSION = (water * 0.26 + sky * glint * 0.51) * (1.0 - edge);
     }
     ROUGHNESS = mix(0.39, 0.95, edge);
     float boundary = joint ? max(abs(p.x), abs(p.y)) : abs(p.x);

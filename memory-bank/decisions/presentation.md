@@ -238,6 +238,7 @@
 | [608](#adr-608-resource-visibility-and-site-angles-2026-12-18) | Resource visibility and site angles (2026-12-18) | implemented |
 | [609](#adr-609-terrain-relief-and-rock-formations-2026-12-18) | Terrain relief and rock formations (2026-12-18) | implemented |
 | [611](#adr-611-mine-motion-and-smoke-visibility-2026-12-18) | Mine motion and smoke visibility (2026-12-18) | implemented |
+| [614](#adr-614-water-detail-and-sparse-bridges-2026-12-18) | Water detail and sparse bridges (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4147,3 +4148,16 @@ Shaders share motion by site position and time without advancing gameplay or add
 Draw airborne effects before the fog pass. Use the level's fog texture at the source, the drifting puff
 and the ground behind it so neither a remembered chimney nor an overlapping plume shows through fog.
 Town smoke follows the same rule.
+
+### ADR-614: Water detail and sparse bridges (2026-12-18)
+**Status**: implemented (owner, refines ADR-598 and ADR-609).
+
+Keep most river crossings open so a bridge can serve as an occasional landmark. A location hash
+admits about a quarter of straight, perpendicular crossings. The lowest score within four tiles
+wins, subject to the actual curve angles and bank slopes. This local choice survives camera moves,
+loads and editor redraws without storing bridge objects or drawing simulation randomness.
+Fit one low deck about a tile long to the road in its existing scenery mesh. Traversal stays unchanged.
+
+Bake wakes into the river strip using the same stones that appear in the channel. Animate foam
+and shallow light in the water materials so the banks and flow remain legible at map scale
+without individual effect nodes.

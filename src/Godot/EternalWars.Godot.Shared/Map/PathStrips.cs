@@ -272,9 +272,10 @@ internal sealed class PathStrips
         if (_rivers)
         {
             var distance = _bed.Distance(tile);
-            surface.Profile.Add(new Vector2(distance, Math.Max(spring, _bed.Foam(tile))));
-            // Gravel shows through where a visible road actually crosses the channel.
-            surface.Regions.Add(new Color(_roadBed.Coverage(tile), 0, 0));
+            var foam = _bed.Foam(tile, _roadBed, out var wake);
+            var ford = _roadBed.Coverage(tile);
+            surface.Profile.Add(new Vector2(distance, Math.Max(spring, foam * (1 - ford))));
+            surface.Regions.Add(new Color(ford, wake * (1 - ford), 0));
             y -= 0.088f * (1 - Mathf.SmoothStep(0.245f, 0.48f, distance)) * MapSpace.TileSize;
         }
         else

@@ -6,6 +6,8 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+[Water detail and sparse bridges](decisions/presentation.md#adr-614-water-detail-and-sparse-bridges-2026-12-18) share the game and editor path layers. Check bridge spacing and fit in `BridgeSitesTests`, waterlines in `game-shores` and `editor-coasts`, and path visibility in `editor-layers`.
+
 [Terrain relief and rock formations](decisions/presentation.md#adr-609-terrain-relief-and-rock-formations-2026-12-18) share the adventure surface in game and editor. Check ridges, waterlines, roads and brush edits in `game-ridges`, `editor-coasts` and `editor-heights`.
 
 Game debug builds show a live FPS counter below the resource bar. F3 still controls the detailed budget panel independently.

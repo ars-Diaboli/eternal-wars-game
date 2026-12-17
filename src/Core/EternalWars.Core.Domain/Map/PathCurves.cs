@@ -17,6 +17,13 @@ public static class PathCurves
     /// <summary>How far, in tiles, a straight stretch's control point may be pushed sideways.</summary>
     public const float Twist = 0.12f;
 
+    /// <summary>The final lateral bend shared by the road surface, roadbed and bridge deck.</summary>
+    public static Vector2 BendRoad(Vector2 point)
+    {
+        var phase = (point.X * 1.24f) + (point.Y * 0.74f);
+        return point + new Vector2(0.13f * MathF.Sin(phase + 2.4f), 0.16f * MathF.Sin(phase));
+    }
+
     /// <summary>Samples along a curve a tile long; a diagonal one has more. Even, so the middle is a sample.</summary>
     private const int SamplesPerTile = 8;
 

@@ -5,7 +5,7 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>One opaque scenery surface per path layer and chunk. Only map coordinates seed its cosmetic variation.</summary>
-internal sealed class PathScenery(AdventureMap map, int level, RiverBed bed, RoadBed roads)
+internal sealed partial class PathScenery(AdventureMap map, int level, RiverBed bed, RoadBed roads)
 {
     private readonly HashSet<(int, int)> _seen = [];
     private readonly List<Vector3> _points = [];
@@ -50,6 +50,13 @@ internal sealed class PathScenery(AdventureMap map, int level, RiverBed bed, Roa
         }
 
         var tile = new MapPosition(piece.X, piece.Y, level);
+        if (bed.Visible && roads.Visible && bed.Course(tile.X, tile.Y) is { } river &&
+            BridgeSites.Fit(map, tile, piece, river) is { } span)
+        {
+            Bridge(span, tile);
+            return;
+        }
+
         Region(tile);
         var terrain = map.GetTerrain(tile);
         var j = piece.Points.Count / 2;
@@ -99,12 +106,12 @@ internal sealed class PathScenery(AdventureMap map, int level, RiverBed bed, Roa
         var centre = new Vector2(piece.Points[j].X, piece.Points[j].Y);
         var along = new Vector2(piece.Tangents[j].X, piece.Tangents[j].Y);
         var side = new Vector2(-along.Y, along.X) * (Next() < 0.5f ? -1 : 1);
-        if (bed.Rock(tile.X, tile.Y, out var rock))
+        if (bed.ExposedRock(tile.X, tile.Y, roads, out var rock))
         {
-            Stone(rock, 0.086f, 0.11f);
+            Stone(rock.Point, 0.086f, 0.11f);
         }
 
-        if (map.GetRoad(tile) != RoadType.None)
+        if (roads.Visible && map.GetRoad(tile) != RoadType.None)
         {
             return;
         }

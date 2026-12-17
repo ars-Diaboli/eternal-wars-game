@@ -17,8 +17,8 @@ internal sealed class RoadBed
 
     public static Vector2 Bend(Vector2 point)
     {
-        var phase = (point.X * 1.24f) + (point.Y * 0.74f);
-        return point + new Vector2(0.13f * Mathf.Sin(phase + 2.4f), 0.16f * Mathf.Sin(phase));
+        var bent = PathCurves.BendRoad(new(point.X, point.Y));
+        return new Vector2(bent.X, bent.Y);
     }
 
     public void Lay(AdventureMap map, int level)

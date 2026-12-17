@@ -111,6 +111,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   marsh plants, mires, backwater scenery, volcanoes and woodland contribute one vote per occupied tile. Ties and empty shores
   use temperate water above ground and subterranean water below. Walkable shallows exclude lava and acid. Surface choice
   affects appearance only and is recalculated when the editor changes the banks or scenery.
+  Shore foam follows the waterline. Sunlit ripples play across the shallows of temperate and tropical water
+  and green ponds, fading into the deeper water colour (ADR-614).
 - **Pickups** (ADR-437, ADR-484, ADR-587) read by shape and material. Piles turn 30–45° off the grid.
   Gold reflects light along the coin rims. Red crystals show a faint inner glow and sulfur has broad yellow faces.
   Campfire flames rise between the logs, with drifting sparks and coals inside the stone ring.
@@ -178,8 +180,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Loose stone and small weeds break up the eroded verge while the main route stays legible (ADR-583, ADR-600).
   Rivers meander more than roads. A recessed bed widens into pools, with rock clusters around springs.
   Gravel and stones follow the region, with reeds and exposed roots on vegetated banks. Clear, icy and muddy currents
-  break into foam at springs, rocks and narrow reaches. Lava moves more slowly under patches of cooling crust.
-  At a crossing the road dips out of sight and the channel stays continuous. The road-to-road movement bonus still applies (ADR-598).
+  break into foam at springs and narrow reaches, with wakes trailing downstream from rocks.
+  Lava moves more slowly under patches of cooling crust. Most roads ford the river over wet gravel.
+  An occasional straight crossing has a low timber bridge or a stone deck on cobbled roads. Spans are
+  about one tile long and less than half a tile wide, with no other bridge within four tiles.
+  The road-to-road movement bonus applies at both fords and bridges (ADR-598, ADR-614).
 - **Fog of war** (ADR-099, ADR-176, ADR-179): a smooth fade from visible to hidden over about two tiles, never a hard cell edge, so a revealed
   circle reads as a round clearing; a partly explored object shows its explored part.
   Two looks, a setting on this computer: **Dark** (default), a starry void (sparse stars, mostly white with orange to blue accents) with drifting nebulae under the map, in 3D parallax; **Clouds**,

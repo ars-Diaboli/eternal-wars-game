@@ -8,7 +8,8 @@ namespace EternalWars.Godot.Shared.Map;
 internal sealed class RiverBed
 {
     private readonly PathDistances _samples = new();
-    private readonly Dictionary<(int, int), Vector2> _rocks = [];
+    private readonly Dictionary<(int, int), (Vector2 Point, Vector2 Flow)> _rocks = [];
+    private readonly Dictionary<(int, int), PathCurves.Piece> _course = [];
 
     private readonly HashSet<(int, int)> _starts = [];
 
@@ -21,6 +22,7 @@ internal sealed class RiverBed
         Layout = PathCurves.Rivers(map, level);
         _samples.Clear();
         _rocks.Clear();
+        _course.Clear();
         _starts.Clear();
         foreach (var piece in Layout.Pieces)
         {
@@ -30,6 +32,7 @@ internal sealed class RiverBed
             }
 
             var key = (piece.X, piece.Y);
+            _course.TryAdd(key, piece);
             if (piece.StartLength == 0)
             {
                 _starts.Add(key);
@@ -40,7 +43,8 @@ internal sealed class RiverBed
                 var j = piece.Points.Count / 2;
                 var point = piece.Points[j];
                 var tangent = piece.Tangents[j];
-                _rocks.TryAdd(key, new Vector2(point.X, point.Y) + (new Vector2(-tangent.Y, tangent.X) * 0.105f));
+                var rock = new Vector2(point.X, point.Y) + (new Vector2(-tangent.Y, tangent.X) * 0.105f);
+                _rocks.TryAdd(key, (rock, new Vector2(tangent.X, tangent.Y)));
             }
         }
 
@@ -60,18 +64,33 @@ internal sealed class RiverBed
 
     public bool Spring(int x, int y) => _starts.Contains((x, y));
 
-    public bool Rock(int x, int y, out Vector2 position) => _rocks.TryGetValue((x, y), out position);
+    public PathCurves.Piece? Course(int x, int y) => _course.GetValueOrDefault((x, y));
 
-    public float Foam(Vector2 at)
+    // A visible ford clears the stone and its whole downstream wake together.
+    public bool ExposedRock(int x, int y, RoadBed roads, out (Vector2 Point, Vector2 Flow) rock) =>
+        _rocks.TryGetValue((x, y), out rock) && (!roads.Visible || roads.Distance(rock.Point) > 0.31f);
+
+    // Narrow V-shaped trails open downstream of exposed rocks. Store their strength on the
+    // strip vertices so the shader can move foam through each wake without a per-pixel search.
+    public float Foam(Vector2 at, RoadBed roads, out float wake)
     {
         var nearest = 1f;
+        wake = 0;
         for (var y = Mathf.RoundToInt(at.Y) - 1; y <= Mathf.RoundToInt(at.Y) + 1; y++)
         {
             for (var x = Mathf.RoundToInt(at.X) - 1; x <= Mathf.RoundToInt(at.X) + 1; x++)
             {
-                if (Rock(x, y, out var rock))
+                if (ExposedRock(x, y, roads, out var rock))
                 {
-                    nearest = Math.Min(nearest, at.DistanceSquaredTo(rock));
+                    var delta = at - rock.Point;
+                    nearest = Math.Min(nearest, delta.LengthSquared());
+                    var run = delta.Dot(rock.Flow);
+                    if (run > 0 && run < 0.64f)
+                    {
+                        var line = Math.Abs(delta.Cross(rock.Flow)) - (0.044f + (run * 0.23f));
+                        var trail = (1 - Mathf.SmoothStep(0.012f, 0.095f, Math.Abs(line))) * (1 - (run / 0.64f));
+                        wake = Math.Max(wake, trail);
+                    }
                 }
             }
         }

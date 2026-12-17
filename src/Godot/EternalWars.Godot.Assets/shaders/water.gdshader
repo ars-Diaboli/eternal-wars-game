@@ -192,6 +192,10 @@ void fragment() {
 		}
 		if (style == 0) {
 			col *= vec3(0.40, 1.16, 0.94);
+			// A scattering layer between the turquoise shelf and the deep blue basin.
+			float scatter = exp(-1.75 * depth);
+			col += mix(vec3(0.002, 0.034, 0.079), vec3(0.012, 0.122, 0.135), scatter)
+				* (0.50 + 0.74 * cloud + 0.36 * wind);
 			alpha = max(alpha, 0.89);
 		}
 		// Open water only. Two travelling swells drive the normals and short, broken crests.
@@ -202,6 +206,11 @@ void fragment() {
 			float lift = smoothstep(0.01, 0.14, depth);
 			slope += lift * settings.y * (vec2(0.035, 0.16) * cos(swell) + vec2(-0.026, 0.092) * cos(chop));
 			float whitecap = smoothstep(0.88, 1.34, wave) * smoothstep(0.49, 0.76, grain + wind * 0.48);
+			float glimmer = smoothstep(0.87, 1.20, wave + ripple * 0.64)
+				* smoothstep(0.48, 0.81, grain + 0.23 * sky);
+			vec3 reflected = mix(vec3(0.013, 0.046, 0.101), vec3(0.093, 0.24, 0.34), sky);
+			col += lift * settings.z * (reflected + vec3(0.73, 0.91, 1.0) * glimmer * 0.85);
+			emit += lift * reflected * 0.075;
 			col *= 1.0 + 0.085 * lift * wave;
 			foam += settings.w * lift * whitecap * 0.16;
 			// Lap toward the shore and fade out before deep water (ADR-489).
@@ -230,6 +239,18 @@ void fragment() {
 	}
 	vec3 normal_world = normalize(vec3(slope.x, 1.0, -slope.y));
 	float shoreline = smoothstep(0.0, 0.019, h) * smoothstep(0.0, 0.01, depth);
+	// Shallow shelves reveal stone and sand under shifting patches of refracted light.
+	// Only natural water transmits the pattern. The deep channel keeps its own colour.
+	if ((style == 0 || style == 6 || style == 7) && depth < 0.67) {
+		float lit_bed = smoothstep(0.015, 0.095, depth) * (1.0 - smoothstep(0.19, 0.67, depth));
+		vec2 sun = p * 3.4 + warp * 1.62 + n * 0.26 + s * 0.083;
+		float ray = cells(sun).y;
+		float caustic = 1.0 - smoothstep(0.01, 0.11, ray);
+		vec3 bed_light = style == 7 ? vec3(0.09, 0.15, 0.043) :
+			(style == 6 ? vec3(0.17, 0.60, 0.47) : vec3(0.042, 0.225, 0.218));
+		col += bed_light * lit_bed * (0.16 + grain * 0.22 + caustic * (0.12 + 0.28 * sky));
+		alpha = mix(alpha, min(alpha, 0.70 + 0.18 * grain), lit_bed * (1.0 - clamp(foam, 0.0, 1.0)));
+	}
 	if (style == 0 || style == 6) {
 		vec3 eye = normalize(CAMERA_POSITION_WORLD - world);
 		float grazing = 1.0 - smoothstep(0.0, 0.4, dot(normal_world, eye));
@@ -244,6 +265,13 @@ void fragment() {
 		alpha = mix(min(shallow_alpha, 1.0), alpha, smoothstep(0.055, 0.26, depth));
 		float swash = 0.02 * (1.8 + 0.8 * sin(clock + grain * 2.0));
 		shoreline = smoothstep(0.0, swash, depth);
+		// Broken wavelets follow the actual bed contour even at a diagonal cove.
+		float curl = 0.085 + 0.028 * sin(clock * 2.0 + warp.x * 5.0 + cloud * 3.0);
+		float fringe = 1.0 - smoothstep(0.009, 0.054, abs(depth - curl + 0.05 * (grain - 0.5)));
+		float froth = fringe * smoothstep(0.31, 0.66, grain + wind * 0.41);
+		crest = mix(crest, vec3(0.70, 0.89, 0.89), 0.65 * fringe);
+		foam += 0.54 * settings.w * froth;
+		alpha = max(alpha, 0.86 * froth);
 	}
 	if (cloud_shadow > 0.0) {
 		col *= 1.0 - cloud_shadow * 0.8 * clouds_at(p);
