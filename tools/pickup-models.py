@@ -263,11 +263,16 @@ def chest():
     box(0,.292,0,.79,.027,.505,dark)
     box(0,.295,.258,.825,.039,.037,gold)
     rotate(lid,-.69,0,(0,.29,-.25))
+    treasure = len(faces)
     for j in range(5):
         for i in range(9):
             coin((i-4)*.078+rand(-.01,.01),rand(.277,.34),.18-j*.081,.059)
     for i in range(8):
         ball(rand(-.33,.33),.358,rand(.037,.193),.042,rng.choice([ruby,blue,"23cb78"]),n=6)
+    # Keep the moving reflections inside the chest, off the fittings and spilled coins.
+    for i in range(treasure, len(faces)):
+        points, tint, c = faces[i]
+        faces[i] = (points, tint, "coins" if c == gold else "jewels")
     for i in range(13):
         ball(-.17+.015*sin(i),.34-i*.025,.234+.064*sin(min(i,4)*.4),.017,gold,n=5)
     for i in range(5):
@@ -498,7 +503,8 @@ def export(folder, name, width):
             c = ruby
         finish = ("timber" if c in {bark,oak,honey,"70331c","854122","64422a","47342b"} else
                   "metal" if c in {bronze,silver,gold,iron,"a4b9d1","665755","b68950"} else
-                  "glass" if c=="cde9f4" else "fire" if c==flame else "coal" if c=="e64108" else c if c in {blue,ruby} else "matte")
+                  "glass" if c=="cde9f4" else "fire" if c==flame else "coal" if c=="e64108" else
+                  c if c in {blue,ruby,"coins","jewels"} else "matte")
         for i in range(1,len(pts)-1):
             groups.setdefault(finish,[]).append(([pts[0],pts[i],pts[i+1]],tint))
     points=np.vstack([p for p,_,_ in faces])

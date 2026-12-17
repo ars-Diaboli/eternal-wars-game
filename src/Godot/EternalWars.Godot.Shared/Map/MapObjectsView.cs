@@ -576,6 +576,7 @@ public partial class MapObjectsView : Node3D
             AddSmoke(known, origin, cells);
         }
 
+        AddCollectableEffects(known, cells);
         _cells[known.Id] = cells;
         _tilesOf[known.Id] = tiles;
         _drawn[known.Id] = known;

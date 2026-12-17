@@ -369,6 +369,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       - [x] Sixteen pickup models, artifact tier effects and caption cleanup (ADR-587)
       - [x] Optional object labels at explored entrances, including on hover (ADR-602)
       - [x] Animated campfire, faceted sulfur, polished coins and glassy crystal pickups
+      - [x] Resource piles share mine animations and collectables glow softly under the fog mask (ADR-615)
       - [x] Individual map models for all 117 catalog artifacts with shared inventory colours (ADR-592)
       - [x] Four strength tiers including Treasure and a separate green set colour (ADR-596)
       - [x] The map's hover card, the question card with its picture, notices with Continue, the dim behind questions and the pause card, the chat by the town list

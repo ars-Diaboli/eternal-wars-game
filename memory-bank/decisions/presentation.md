@@ -239,6 +239,7 @@
 | [609](#adr-609-terrain-relief-and-rock-formations-2026-12-18) | Terrain relief and rock formations (2026-12-18) | implemented |
 | [611](#adr-611-mine-motion-and-smoke-visibility-2026-12-18) | Mine motion and smoke visibility (2026-12-18) | implemented |
 | [614](#adr-614-water-detail-and-sparse-bridges-2026-12-18) | Water detail and sparse bridges (2026-12-18) | implemented |
+| [615](#adr-615-resource-pile-animation-and-pickup-light-2026-12-18) | Resource pile animation and pickup light (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4161,3 +4162,19 @@ Fit one low deck about a tile long to the road in its existing scenery mesh. Tra
 Bake wakes into the river strip using the same stones that appear in the channel. Animate foam
 and shallow light in the water materials so the banks and flow remain legible at map scale
 without individual effect nodes.
+
+### ADR-615: Resource pile animation and pickup light (2026-12-18)
+**Status**: implemented (owner, extends ADR-587 and ADR-611)
+
+Loose gold, ore, crystals and mercury share the moving reflections of the material at its mine.
+A sulfur heap releases a small trace of vapor. Wind lifts a few grains of sawdust from a lumber pile.
+Each pile stays in place and the tile offsets the timing. Loose lumber and its sawdust use 80% scale.
+Keep the standard pile light radius. Timber deposits and sawmills keep their original size.
+In an open treasure chest, separate the coins and jewels from the hardware and spilled coins.
+Use the gold pile's moving reflection on the coins inside and brief highlights on the coloured facets.
+
+Give ordinary pickups a subdued light behind the silhouette in the resource colour or warm amber.
+Reserve the stronger glow, rarity colours and floating sparkles for artifacts. Use the same rule
+as the game for which loot disappears. A permanent site must still look like a landmark after a visit.
+The level batches the effects with the remembered objects, masks them with fog and removes them
+when the hero reaches the pickup.

@@ -3,8 +3,9 @@
 shader_type spatial;
 #include "mine_cycles.gdshaderinc"
 
-varying float phase;
+uniform bool under_lid = false;
 
+varying float phase;
 varying vec3 local;
 
 void vertex() {
@@ -24,12 +25,19 @@ void fragment() {
 	float ground = 1.0 - smoothstep(-0.78, -0.24, r.y);
 	float band = r.x + 0.42 * r.y + dot(local, vec3(2.7, 0.35, -1.6));
 	float glint = 1.0 - smoothstep(0.02, 0.18, abs(fract(band * 0.53) - 0.5));
-	// Only sites carry a part number. Loose piles keep their static finish.
+	// The same narrow reflection travels across loose coins and mine stock.
 	float sweep = mod(phase, 6.0) * 0.94 - 2.4;
 	float focus = abs(local.x + local.z * 0.43 + 0.21 * r.y - sweep);
-	float flash = step(0.5, UV2.x) * (1.0 - smoothstep(0.0, 0.097, focus));
+	float flash = 1.0 - smoothstep(0.0, 0.097, focus);
 	float sun = pow(max(0.0, dot(r, normalize(vec3(-0.65, 0.63, 0.42)))), 24.0);
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	EMISSION = metal * (0.105 + 0.34 * sky + 0.13 * ground + 0.14 * glint)
 		+ vec3(1.0, 0.78, 0.33) * (flash * (0.25 + 1.24 * glint) + 1.38 * sun + 0.48 * glint * glint + 0.3 * edge) * luster;
+	// The raised lid shades most of the sky, leaving a narrow travelling highlight.
+	if (under_lid) {
+		ALBEDO *= 0.36;
+		ROUGHNESS = 0.42;
+		EMISSION = metal * (0.22 + 0.11 * glint) * luster
+			+ vec3(1.0, 0.77, 0.32) * flash * (0.28 + 0.91 * glint);
+	}
 }

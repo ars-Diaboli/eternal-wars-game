@@ -3,12 +3,9 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
-/// The adventure map's lasting effects (ADR-487) as batch instances (ADR-529): the golden sparkles rising over a thing to pick up and the smoke
-/// from a town's chimney. Each is one instance of a mesh of a few quads, which its shader (<c>shaders/map_sparkles.gdshader</c>,
-/// <c>shaders/map_smoke.gdshader</c>) moves, sizes and fades over the effect's life from the time and the instance's place, as the particle
-/// systems they stand for did; so they need no node, no simulation and no warm-up of their own, and a square's pickups sparkle in one draw.
-/// Both are drawn before the fog of war (<see cref="UnderFogPriority"/>), so a remembered pickup or town out of sight does not sparkle or smoke
-/// through it.
+/// Batched light, sparkles, dust and smoke on the adventure map (ADR-529).
+/// Each effect uses a shared quad mesh. Its shader derives the motion from time
+/// and position, and the level's fog pass draws over the result.
 /// </summary>
 internal static class LastingEffects
 {
@@ -24,17 +21,19 @@ internal static class LastingEffects
     /// <summary>The last quad carries the depth-tested light volume and terrain spill in the same draw call.</summary>
     public static Mesh SparkleMesh() => Quads(Sparkles + 1, "res://shared/shaders/map_sparkles.gdshader");
 
-    /// <summary>A chimney's smoke: <see cref="Puffs"/> quads, made once.</summary>
-    public static Mesh SmokeMesh(Texture2D? mask = null)
-    {
-        var mesh = Quads(Puffs, "res://shared/shaders/map_smoke.gdshader");
-        if (mask is not null)
-        {
-            ((ShaderMaterial)mesh.SurfaceGetMaterial(0)).SetShaderParameter("fog_mask", mask);
-        }
+    /// <summary>One soft backlight per ordinary pickup, without the artifact sparkles.</summary>
+    public static Mesh CollectableMesh(Texture2D? mask) => Quads(1, "res://shared/shaders/collectable_light.gdshader", mask);
 
+    /// <summary>Loose materials use the same drifting puffs and fog mask as the corresponding sites.</summary>
+    public static Mesh PileAir(Texture2D? mask, bool sulfur)
+    {
+        var mesh = Quads(5, "res://shared/shaders/mine_air.gdshader", mask);
+        ((ShaderMaterial)mesh.SurfaceGetMaterial(0)).SetShaderParameter(sulfur ? "sulfur_pile" : "lumber_pile", true);
         return mesh;
     }
+
+    /// <summary>A chimney's smoke: <see cref="Puffs"/> quads, made once.</summary>
+    public static Mesh SmokeMesh(Texture2D? mask = null) => Quads(Puffs, "res://shared/shaders/map_smoke.gdshader", mask);
 
     /// <summary>Draw airborne effects underneath the fog and suppress their sources when out of sight.</summary>
     public static Mesh WithFogMask(Mesh source, Texture2D? mask)
@@ -62,13 +61,15 @@ internal static class LastingEffects
     }
 
     /// <summary>One of each, for the shader warm-up (ADR-494): their pipelines exist only once a batch draws them.</summary>
-    public static IEnumerable<Node3D> Samples() => [PieceMeshes.Sample(SparkleMesh()), PieceMeshes.Sample(SmokeMesh())];
+    public static IEnumerable<Node3D> Samples() =>
+        [PieceMeshes.Sample(SparkleMesh()), PieceMeshes.Sample(SmokeMesh()), PieceMeshes.Sample(CollectableMesh(null)),
+         PieceMeshes.Sample(PileAir(null, sulfur: true))];
 
     /// <summary>
     /// <paramref name="count"/> quads, every corner at the instance's origin (the shader places them): a corner's UV is where it lies on its quad,
-    /// its UV2's x the quad's number. Its bounds are left to the batch's (<see cref="CellBatch"/>).
+    /// its UV2 the quad index and fractional phase. Its bounds are left to the batch's (<see cref="CellBatch"/>).
     /// </summary>
-    private static ArrayMesh Quads(int count, string shader)
+    private static ArrayMesh Quads(int count, string shader, Texture2D? mask = null)
     {
         var vertices = new Vector3[count * 4];
         var uvs = new Vector2[count * 4];
@@ -80,7 +81,7 @@ internal static class LastingEffects
             for (var c = 0; c < 4; c++)
             {
                 uvs[(i * 4) + c] = corners[c];
-                numbers[(i * 4) + c] = new Vector2(i, 0);
+                numbers[(i * 4) + c] = new Vector2(i, (float)i / count);
             }
 
             int[] quad = [0, 1, 2, 0, 2, 3];
@@ -98,7 +99,13 @@ internal static class LastingEffects
         arrays[(int)Mesh.ArrayType.Index] = indices;
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        mesh.SurfaceSetMaterial(0, new ShaderMaterial { Shader = GD.Load<Shader>(shader), RenderPriority = UnderFogPriority });
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>(shader), RenderPriority = UnderFogPriority };
+        if (mask is not null)
+        {
+            material.SetShaderParameter("fog_mask", mask);
+        }
+
+        mesh.SurfaceSetMaterial(0, material);
         return mesh;
     }
 }

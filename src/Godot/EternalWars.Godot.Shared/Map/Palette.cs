@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Analysis;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Artifacts;
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
@@ -22,7 +23,19 @@ public static class Palette
         _ => Vector3.Up * 0.8f,
     };
 
-    // Linear accents for the rim and glints. Ordinary loot keeps its own materials.
+    // A soft spill in the material's hue. The artifact tier palette remains exclusive to artifacts.
+    internal static Color CollectableLight(ResourceType? resource) => resource switch
+    {
+        ResourceType.Gold => new Color(1f, 0.64f, 0.16f),
+        ResourceType.Ore => new Color(0.54f, 0.69f, 0.86f),
+        ResourceType.Crystal => new Color(1f, 0.14f, 0.16f),
+        ResourceType.Mercury => new Color(0.64f, 0.84f, 1f),
+        ResourceType.Sulfur => new Color(0.95f, 0.81f, 0.19f),
+        ResourceType.Lumber => new Color(0.93f, 0.5f, 0.22f),
+        _ => new Color(1f, 0.74f, 0.43f),
+    };
+
+    // Linear accents for the rim and glints.
     internal static Color ArtifactLight(ArtifactCatalog catalog, ObjectLook look, ArtifactTier tier)
     {
         var rarity = look.Artifact is { } id && catalog.TryGet(id, out var item)

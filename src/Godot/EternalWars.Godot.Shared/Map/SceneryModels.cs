@@ -381,7 +381,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     }
 
     // A mine can have structure, moving machinery and pickup materials in one mesh (ADR-603).
-    private static void ApplyObjectMaterials(Mesh mesh)
+    private static void ApplyObjectMaterials(Mesh mesh, string file)
     {
         for (var i = 0; i < mesh.GetSurfaceCount(); i++)
         {
@@ -396,10 +396,13 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 "MineMotion" => "mine_motion",
                 "MineAir" => "mine_air",
                 "MineHeat" => "mine_heat",
+                "Pickup_matte" or "Pickup_metal" when file == "object_pile_ore.glb" => "mine_mineral",
+                "Pickup_metal" when file == "object_pile_mercury.glb" => "mine_mineral",
                 "Pickup_metal" when mesh is ArrayMesh tagged &&
                     (tagged.SurfaceGetFormat(i) & Mesh.ArrayFormat.FormatTexUV2) != 0 => "mine_mineral",
                 "Pickup_fire" => "campfire",
                 "Pickup_coins" => "coin_gold",
+                "Pickup_jewels" => "chest_jewels",
                 "Pickup_crystal" => "red_crystal",
                 _ => null,
             };
@@ -410,10 +413,16 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                     ResourceName = material.ResourceName,
                     Shader = GD.Load<Shader>($"res://shared/shaders/{shader}.gdshader"),
                 };
-                if (shader == "mine_mineral")
+                if (shader == "coin_gold" && file == "object_chest.glb")
+                {
+                    effect.SetShaderParameter("under_lid", true);
+                }
+                else if (shader == "mine_mineral")
                 {
                     effect.SetShaderParameter("stone", material.AlbedoTexture);
                     effect.SetShaderParameter("relief", material.NormalTexture);
+                    effect.SetShaderParameter("loose_flask", file == "object_pile_mercury.glb");
+                    effect.SetShaderParameter("ore_matrix", material.ResourceName == "Pickup_matte");
                 }
                 mesh.SurfaceSetMaterial(i, effect);
             }
@@ -473,7 +482,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                     }
                     else if (path.StartsWith(ObjectFolder, StringComparison.Ordinal))
                     {
-                        ApplyObjectMaterials(mesh);
+                        ApplyObjectMaterials(mesh, path.GetFile());
                     }
                     else if (path.StartsWith(GuardFolder, StringComparison.Ordinal) && mesh.SurfaceGetMaterial(0) is BaseMaterial3D { AlbedoTexture: { } paint })
                     {
@@ -514,6 +523,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     private static readonly string GoldPileId = BuiltInMapObjects.PileId(ResourceType.Gold);
 
     public const float ArtifactScale = 0.7f;
+    public const float LumberPileScale = 0.8f;
     private static readonly string LumberPileId = BuiltInMapObjects.PileId(ResourceType.Lumber);
 
     /// <summary>
@@ -555,6 +565,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             BuiltInMapObjects.TravelersWagon => 1.5f,
             BuiltInMapObjects.PandorasBox or BuiltInMapObjects.SupplyCrates => 1.2f,
             var id when id == GoldPileId => 1.3f,
+            var id when id == LumberPileId => LumberPileScale,
             _ => 1f,
         };
         var centre = Bounds.GetCenter();

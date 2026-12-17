@@ -108,6 +108,27 @@ public class ModelTextureFilesTests
         }
     }
 
+    [Fact]
+    public void ChestReflectionsAreSeparateFromTheFittingsAndSpilledCoins()
+    {
+        using var chest = Json(Path.Combine(Root(), Models, "objects", "object_chest.glb"));
+        if (chest is null) return; // Git LFS pointer
+        var glb = chest.RootElement;
+        var surfaces = Assert.Single(glb.GetProperty("meshes").EnumerateArray()).GetProperty("primitives").EnumerateArray()
+            .ToDictionary(p => glb.GetProperty("materials")[p.GetProperty("material").GetInt32()].GetProperty("name").GetString()!);
+        JsonElement Positions(string name) =>
+            glb.GetProperty("accessors")[surfaces[name].GetProperty("attributes").GetProperty("POSITION").GetInt32()];
+
+        var metal = Positions("Pickup_metal");
+        foreach (var name in new[] { "Pickup_coins", "Pickup_jewels" })
+        {
+            var contents = Positions(name);
+            Assert.True(contents.GetProperty("min")[1].GetSingle() > metal.GetProperty("min")[1].GetSingle());
+            Assert.True(contents.GetProperty("max")[1].GetSingle() < metal.GetProperty("max")[1].GetSingle());
+            Assert.True(surfaces[name].GetProperty("attributes").TryGetProperty("COLOR_0", out _));
+        }
+    }
+
     [Theory]
     [InlineData("gold", "Pickup_coins")]
     [InlineData("crystal", "Pickup_crystal")]

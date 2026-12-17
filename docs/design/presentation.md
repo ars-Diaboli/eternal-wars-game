@@ -114,7 +114,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Shore foam follows the waterline. Sunlit ripples play across the shallows of temperate and tropical water
   and green ponds, fading into the deeper water colour (ADR-614).
 - **Pickups** (ADR-437, ADR-484, ADR-587) read by shape and material. Piles turn 30–45° off the grid.
-  Gold reflects light along the coin rims. Red crystals show a faint inner glow and sulfur has broad yellow faces.
+  Loose piles share their mines' moving reflections (ADR-615). Light travels along coin rims, catches iron facets
+  and shifts inside red crystals and mercury flasks. Small wisps rise from sulfur. Wind lifts sawdust from cut logs.
+  Loose lumber and its sawdust use 80% scale. The light spans the same area as for other resources.
+  Coins in an open treasure chest catch the same moving light as loose gold. Small flashes pick out individual gems.
+  A soft light picks out the silhouette of a resource pile in its own colour. Chests, Pandora's Box and loot
+  that disappears on collection have a warm glow. It fades under fog and stays quieter than artifact light.
   Campfire flames rise between the logs, with drifting sparks and coals inside the stone ring.
   Treasure and mage chests show their contents. One loose lid bridges three square supply crates.
   Sealed Pandora’s Box and the fallen adventurer have inspection names without floating captions.

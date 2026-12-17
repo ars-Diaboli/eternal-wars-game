@@ -3,6 +3,9 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 #include "mine_cycles.gdshaderinc"
 
+uniform bool sulfur_pile = false;
+uniform bool lumber_pile = false;
+
 const int DUST = 20;
 const int SMOKE = 21;
 const int VAPOR = 22;
@@ -17,17 +20,28 @@ varying float curl;
 #include "smoke_visibility.gdshaderinc"
 
 void vertex() {
-	int part = int(round(UV2.x));
+	int part = sulfur_pile ? TRACE : int(round(UV2.x));
 	float seed = UV2.y;
 	float noise = fract(17.37 * seed + 0.172);
 	float clock = site_time(TIME, MODEL_MATRIX[3].xz);
 	vec2 corner = UV - 0.5;
 	vec3 center = VERTEX - vec3(corner.x, 0.0, corner.y) * 0.14;
+	if (sulfur_pile || lumber_pile) {
+		// Loose piles have no marker geometry. Their quads start at the tile origin.
+		center = vec3(0.0, 0.44, 0.0);
+	}
 	float visible = clear_air((MODEL_MATRIX * vec4(center, 1.0)).xz);
 	float size = 0.0;
 	curl = 0.0;
 	tint = vec4(0.0);
-	if (part == SMOKE || part == VAPOR || part == TRACE) {
+	if (lumber_pile) {
+		// One gust lifts a few loose specks off the stack, then lets them settle.
+		float t = clamp((mod(clock, 7.2) - 0.86 * seed) / 1.72, 0.0, 1.0);
+		center += vec3(0.24 - 0.43 * t - 0.17 * seed, 0.19 * sin(PI * t) - 0.36 * t,
+				0.19 + 0.28 * noise + 0.056 * sin(6.0 * t + 3.1 * seed));
+		size = (0.038 + 0.021 * noise) * length(MODEL_MATRIX[0].xyz);
+		tint = vec4(1.0, 0.68, 0.29, 0.78 * sin(PI * t));
+	} else if (part == SMOKE || part == VAPOR || part == TRACE) {
 		bool smoke = part == SMOKE;
 		float t = fract(clock / (smoke ? 3.2 : 2.4) + seed);
 		float phase = mod(clock + floor(seed + 0.001) * 3.6, 7.2);
@@ -39,6 +53,9 @@ void vertex() {
 		center += t * vec3(drift - t * 0.73, 1.14, -0.26 + 0.14 * cos(clock + seed * 31.0))
 				* (smoke ? 1.0 : 0.63);
 		size = (smoke ? 0.24 : 0.18) + t * (0.62 + noise * 0.31);
+		if (sulfur_pile) {
+			size *= 0.67;
+		}
 		curl = 2.0 * clock + seed * 31.0;
 	} else if (part == DUST) {
 		float t = clamp((mod(clock, 10.0) - 4.77 - 0.31 * noise) / 1.08, 0.0, 1.0);
@@ -57,13 +74,14 @@ void vertex() {
 	}
 	tint.a *= visible * clear_air((MODEL_MATRIX * vec4(center, 1.0)).xz);
 	vec4 point = MODELVIEW_MATRIX * vec4(center, 1.0);
-	point.xy += corner * size * step(0.003, tint.a);
+	// Removed batch slots have a zero transform. Never emit a puff at the map origin.
+	point.xy += corner * size * step(0.003, tint.a) * step(0.001, length(MODEL_MATRIX[0].xyz));
 	POSITION = PROJECTION_MATRIX * point;
 }
 
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
-	if (UV2.x < 23.5) {
+	if (!lumber_pile && UV2.x < 23.5) {
 		p += 0.125 * sin(6.5 * p.yx + curl) + 0.058 * sin(13.0 * p + curl * 1.46);
 	}
 	float falloff = max(0.0, 1.0 - dot(p, p));

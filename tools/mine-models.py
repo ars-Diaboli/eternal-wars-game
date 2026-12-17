@@ -160,12 +160,14 @@ def pickup_material(name, finish):
     """The same PBR recipes and Godot material names for loose piles and mine fragments."""
     pbr = dict(metallicFactor=.56 if finish == "metal" else .02, roughnessFactor=.87 if finish == "matte" else .29)
     mat = dict(name="Pickup_"+finish, pbrMetallicRoughness=pbr)
-    if name == "object_pile_gold":
+    if name == "object_pile_gold" or finish == "coins":
         mat["name"] = "Pickup_coins"
         pbr.update(metallicFactor=.96, roughnessFactor=.21)
     elif name == "object_pile_crystal" and finish == "b70e31":
         mat["name"] = "Pickup_crystal"
         pbr.update(roughnessFactor=.13)
+    if finish in ("coins", "jewels"):
+        return mat
     if finish == "timber":
         pbr.update(baseColorTexture=dict(index=3))
         mat["normalTexture"] = dict(index=1, scale=.35)
