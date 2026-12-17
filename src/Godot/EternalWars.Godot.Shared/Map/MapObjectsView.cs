@@ -495,14 +495,9 @@ public partial class MapObjectsView : Node3D
 
         // Trees, woods, bushes and the nature obstacles: the catalog's models, each placed, turned and sized on its own (ADR-554).
         var dressed = _scenery.Dress(map, known);
-        RegisterYard(known, dressed);
-        if (dressed is not null && SceneryModels.IsTussock(known))
+        if (dressed is not null)
         {
-            cells.Add(Contact(known.Position, 0.98f));
-        }
-        foreach (var (art, place, brightness) in dressed ?? [])
-        {
-            AddArt(art, place, new Color(brightness, brightness, brightness), cells);
+            AddDressedArt(known, dressed, cells);
         }
 
         var isScenery = known.Definition.Kind == MapObjectKind.Scenery;

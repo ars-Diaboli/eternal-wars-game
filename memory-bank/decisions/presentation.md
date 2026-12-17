@@ -245,8 +245,11 @@
 | [615](#adr-615-resource-pile-animation-and-pickup-light-2026-12-18) | Resource pile animation and pickup light (2026-12-18) | implemented |
 | [616](#adr-616-volumetric-edge-mist-2026-12-18) | Volumetric edge mist (2026-12-18) | implemented |
 | [617](#adr-617-rolling-clouds-and-fractured-cliffs-2026-12-18) | Rolling clouds and fractured cliffs (2026-12-18) | implemented |
+| [618](#adr-618-working-hamlets-2026-12-18) | Working hamlets (2026-12-18) | implemented |
 | [619](#adr-619-cloud-heights-and-edge-falloff-2026-12-18) | Cloud heights and edge falloff (2026-12-18) | implemented |
 | [620](#adr-620-foreground-cliff-wisps-2026-12-18) | Foreground cliff wisps (2026-12-18) | implemented |
+| [621](#adr-621-skylight-and-aerial-perspective-2026-12-18) | Skylight and aerial perspective (2026-12-18) | implemented |
+| [622](#adr-622-weathered-cliff-faces-2026-12-18) | Weathered cliff faces (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4227,6 +4230,16 @@ blocks along the brink and shelves of the single face. Keep those blocks in one 
 their count adds no scene nodes. Check the lit caps and rusty seams against the darker fractures
 from both ends of the camera sweep.
 
+### ADR-618: Working hamlets (2026-12-18)
+**Status**: implemented (owner, extends ADR-605 and ADR-611).
+
+Convey daily activity with mechanisms, smoke and cloth. No additional inhabitants or animals.
+Turn the existing mill geometry about its own axles and shorten the sail radius to clear the
+ground for the whole revolution. Use the same explored bank check for the wheel and channel
+so the wheel stays still at a dry or hidden bank. Place chimney plumes at the transformed model
+caps and use the level's smoke mask. Keep cloth pinned to the rack and let the loose edge catch
+the wind. Yard batches and shader time carry the motion without simulation state or per-site updates.
+
 ### ADR-619: Cloud heights and edge falloff (2026-12-18)
 **Status**: implemented. Extends ADR-617 and supersedes the sample limit in ADR-616. Sample range extended by ADR-620.
 
@@ -4243,3 +4256,20 @@ The low cloud bank left the upper rock faces exposed throughout the drift. Exten
 to 21 half-tile intervals and add two independently moving wisps near the wall. Stop at
 scene depth so projecting rocks can hide the cloud behind them. Fade both wisps before
 they reach playable tiles.
+
+### ADR-621: Skylight and aerial perspective (2026-12-18)
+**Status**: implemented. Extends ADR-488, ADR-489 and ADR-574.
+
+Dark eaves and long tree shadows swallowed details at low sun. Derive a cooler sky fill, sun softness
+and airborne light from the same eased week and explored weather as the map. Reuse the opaque colour
+pass for depth so the view stays clear near the hero and the fog of war, route signs and HUD keep
+their own colours. Keep the underground light steady and preserve the plain atmosphere-off view.
+
+### ADR-622: Weathered cliff faces (2026-12-18)
+**Status**: implemented. Extends ADR-483 and ADR-609.
+
+A single ground triangle could span the height of a coastal cliff. A slope threshold traced its
+edges as repeated teeth. Carry the continuous water share and the lip height into the ground
+material. Give steep ground projecting shelves in the same mesh and shadow caster, so each chunk
+owns its detail and gentle ground keeps its triangle count. Leave the authored relief, picking
+surface and movement grid intact.

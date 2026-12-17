@@ -48,6 +48,9 @@ minimap, editor UI, 2D harness.
 
 - [x] Shape meadows, dunes and snowdrifts, layer cliff faces and add rock shelves, scree and shallow fords (ADR-609).
 - [x] Show wakes and shallows, with occasional low timber and stone bridges on existing roads (ADR-614).
+- [x] Animate mill sails, waterwheels, millraces, chimney smoke and cloth in hamlet yards (ADR-618).
+- [x] Soften cast shadows and separate distant terrain with skylight and aerial perspective (ADR-621).
+- [x] Blend cliff rims along the shoreline and break steep faces into weathered ledges (ADR-622).
 - [x] Choose cliffs and mist or an ornamental frame at the explored map boundary (ADR-610).
 - [x] Give the map boundary three-dimensional rock faces and drifting mist below the lip (ADR-612).
 - [x] Shape a single deep cliff with attached rock outcrops (ADR-613).

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-621**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-623**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 72 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 18 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 241 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 244 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -644,5 +644,8 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [615](presentation.md#adr-615-resource-pile-animation-and-pickup-light-2026-12-18) | presentation | Resource pile animation and pickup light (2026-12-18) | implemented |
 | [616](presentation.md#adr-616-volumetric-edge-mist-2026-12-18) | presentation | Volumetric edge mist (2026-12-18) | implemented |
 | [617](presentation.md#adr-617-rolling-clouds-and-fractured-cliffs-2026-12-18) | presentation | Rolling clouds and fractured cliffs (2026-12-18) | implemented |
+| [618](presentation.md#adr-618-working-hamlets-2026-12-18) | presentation | Working hamlets (2026-12-18) | implemented |
 | [619](presentation.md#adr-619-cloud-heights-and-edge-falloff-2026-12-18) | presentation | Cloud heights and edge falloff (2026-12-18) | implemented |
 | [620](presentation.md#adr-620-foreground-cliff-wisps-2026-12-18) | presentation | Foreground cliff wisps (2026-12-18) | implemented |
+| [621](presentation.md#adr-621-skylight-and-aerial-perspective-2026-12-18) | presentation | Skylight and aerial perspective (2026-12-18) | implemented |
+| [622](presentation.md#adr-622-weathered-cliff-faces-2026-12-18) | presentation | Weathered cliff faces (2026-12-18) | implemented |

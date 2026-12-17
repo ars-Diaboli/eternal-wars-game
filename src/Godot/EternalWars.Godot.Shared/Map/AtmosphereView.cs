@@ -37,6 +37,9 @@ public partial class AtmosphereView : Node3D
     /// <summary>How dark the darkest cloud's shadow is (a share of the light taken).</summary>
     private const float CloudShadow = 0.2f;
 
+    private static readonly StringName CloudShadowParameter = "cloud_shadow";
+    private static readonly StringName AerialLightParameter = "aerial_light";
+
     private readonly global::Godot.Environment _environment = new();
     private readonly List<Flock> _flocks = [];
     private ImageTexture3D? _lut;
@@ -159,7 +162,7 @@ public partial class AtmosphereView : Node3D
         }
 
         _shown = null;
-        RenderingServer.GlobalShaderParameterSet("cloud_shadow", 0f);
+        RenderingServer.GlobalShaderParameterSet(CloudShadowParameter, 0f);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, 0.6f);
     }
 
@@ -216,7 +219,7 @@ public partial class AtmosphereView : Node3D
         var mistY = levelY + 0.3f + (_air.Mist * _air.Strength * 0.92f);
         _mist.Position = _mist.Position with { Y = mistY };
         _environment.FogHeight = mistY + (_mist.Size.Y / 2f);
-        _mistMaterial.Density = 0.035f + (0.24f * _lit.Mist);
+        _mistMaterial.Density = _context.Level == 0 ? 0.018f + (0.13f * _lit.Mist) : 0.035f + (0.24f * _lit.Mist);
         _environment.FogHeightDensity = _mistMaterial.Density; // the height fog as thick, where the level draws the mist as that
         if (_birds.Visible)
         {
@@ -307,7 +310,7 @@ public partial class AtmosphereView : Node3D
             ApplySun();
         }
         _birds.Visible = _enabled && surface;
-        RenderingServer.GlobalShaderParameterSet("cloud_shadow", _enabled && surface ? CloudShadow : 0f);
+        RenderingServer.GlobalShaderParameterSet(CloudShadowParameter, _enabled && surface ? CloudShadow : 0f);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, _enabled ? 1f : 0f);
         _gradeTimer = 0f;
     }
@@ -365,17 +368,25 @@ public partial class AtmosphereView : Node3D
         var breeze = (MathF.Sin(_elapsed * 0.41f) + MathF.Sin(_elapsed * 0.17f)) * 0.5f;
         var air = _enabled ? _air : Atmospheres.Neutral;
         light = _lit = air.Illuminate(light, breeze);
+        var lighting = MapLighting.For(light, air, _enabled && _context.Level == 0);
+        var haze = lighting.Haze;
+        _gradeMaterial.SetShaderParameter(AerialLightParameter, new Vector4(haze.R, haze.G, haze.B, lighting.HazeStrength));
         var tint = new Color(air.Tint.R, air.Tint.G, air.Tint.B);
         var mist = new Color(0.9f, 0.92f, 0.96f).Lerp(tint, air.Strength * 0.68f);
+        if (lighting.HazeStrength > 0f)
+        {
+            mist = mist.Lerp(new Color(haze.R, haze.G, haze.B), 0.42f);
+        }
         _mistMaterial.Albedo = mist;
         _environment.FogLightColor = mist;
         var gust = 1f + (0.35f * air.Variation * breeze);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, _enabled ? air.Wind * gust : 0f);
-        RenderingServer.GlobalShaderParameterSet("cloud_shadow", _enabled && _context.Level == 0 ? air.Clouds * gust : 0f);
+        RenderingServer.GlobalShaderParameterSet(CloudShadowParameter, _enabled && _context.Level == 0 ? air.Clouds * gust : 0f);
         _sun.RotationDegrees = new Vector3(-light.SunElevation, light.SunAzimuth, 0);
-        _sun.LightColor = new Color(light.Sun.R, light.Sun.G, light.Sun.B);
-        _sun.LightEnergy = light.SunEnergy;
-        Ambient(_environment, light.Ambient, light.AmbientEnergy);
+        _sun.LightColor = new Color(lighting.Sun.R, lighting.Sun.G, lighting.Sun.B);
+        _sun.LightEnergy = lighting.SunEnergy;
+        _sun.LightAngularDistance = !_editor && _level.SoftShadows ? lighting.SunDiameter : 0f;
+        Ambient(_environment, lighting.Sky, lighting.SkyEnergy);
     }
 
     /// <summary>The colour grade's lookup table: each colour as the grade makes it (<see cref="ColourGrade.Apply"/>).</summary>

@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+[Skylight and aerial perspective](decisions/presentation.md#adr-621-skylight-and-aerial-perspective-2026-12-18) follow the explored air. Compare the same town in `game-day`, `game-dusk` and `game-graphics`. Check [weathered cliff faces](decisions/presentation.md#adr-622-weathered-cliff-faces-2026-12-18) on the diagonal shore in `editor-coasts`.
+
+[Working hamlets](decisions/presentation.md#adr-618-working-hamlets-2026-12-18) use the existing yard batches. Check mill motion with the river layer on and off, smoke under fog and cloth at the weaver and dyer.
+
 [Resource piles and collectables](decisions/presentation.md#adr-615-resource-pile-animation-and-pickup-light-2026-12-18) share the mines' effects and a softer pickup light. Check against artifacts in `game-pickups` and removal in `game-pickup-arrival`.
 
 [Water detail and sparse bridges](decisions/presentation.md#adr-614-water-detail-and-sparse-bridges-2026-12-18) share the game and editor path layers. Check bridge spacing and fit in `BridgeSitesTests`, waterlines in `game-shores` and `editor-coasts`, and path visibility in `editor-layers`.

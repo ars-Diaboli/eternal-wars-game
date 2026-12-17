@@ -1,6 +1,6 @@
 // The depth buffer places these faces under the same exploration mask as the land.
 shader_type spatial;
-render_mode unshaded, cull_disabled, fog_disabled;
+render_mode cull_disabled, fog_disabled;
 
 uniform sampler2D rock : source_color, filter_linear_mipmap, repeat_enable;
 varying vec3 world;
@@ -25,9 +25,13 @@ void fragment() {
 	vec3 basalt = mix(vec3(0.019, 0.021, 0.031), vec3(0.129, 0.134, 0.15), grain);
 	vec3 face = mix(basalt, vec3(0.24, 0.096, 0.026), iron);
 	face *= (0.53 + 1.55 * fissure) * (1.0 - 0.76 * joint);
-	float sun = max(dot(n, normalize(vec3(-0.45, 0.8, 0.37))), 0.0);
+	// Light the fractured perimeter from the same moving sun as the adjoining terrain.
+	vec3 chipped = normalize(n + vec3(0.35 * (grain - 0.5), 0.68 * (fissure - 0.2), -0.36 * joint));
+	NORMAL = (VIEW_MATRIX * vec4(chipped, 0.0)).xyz;
+	ROUGHNESS = 0.89;
+	SPECULAR = 0.16;
 	float occlusion = smoothstep(0.035, 0.25, fissure) * 0.58 + 0.42;
-	float shade = (0.20 + 1.06 * sun) * (0.32 + UV.y) * occlusion;
+	float shade = (0.50 + UV.y) * occlusion;
 	float cap = (1.0 - smoothstep(0.04, 0.24, depth)) * w.y;
 	ALBEDO = (face * shade + vec3(0.048, 0.038, 0.029) * cap) * (1.0 - 0.93 * smoothstep(0.45, 5.2, depth));
 }

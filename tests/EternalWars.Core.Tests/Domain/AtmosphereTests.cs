@@ -13,6 +13,44 @@ namespace EternalWars.Core.Tests.Domain;
 public class AtmosphereTests
 {
     [Fact]
+    public void SurfaceLight_FillsLongShadowsAndKeepsThePlainAndUndergroundViews()
+    {
+        var day = MapLighting.For(WeekLight.Day, Atmospheres.Neutral, true);
+        foreach (var light in new[] { WeekLight.OfDay(1), WeekLight.OfDay(7) })
+        {
+            var sky = MapLighting.For(light, Atmospheres.Neutral, true);
+            Assert.True(sky.Sky.B > sky.Sky.R && sky.Sun.R > sky.Sun.B);
+            Assert.True(sky.SkyEnergy > day.SkyEnergy);
+            Assert.True(sky.HazeStrength > day.HazeStrength);
+            Assert.True(sky.SunDiameter > day.SunDiameter);
+        }
+
+        foreach (var light in new[] { WeekLight.Underground, WeekLight.OfDay(7) })
+        {
+            Assert.Equal(new MapLighting(light.Sun, light.SunEnergy, light.Ambient, light.AmbientEnergy, 0, default, 0),
+                MapLighting.For(light, Atmospheres.Neutral, false));
+        }
+    }
+
+    [Fact]
+    public void SurfaceLight_RespectsFixedWeatherAndBoundsTheHazeAcrossAllPresets()
+    {
+        foreach (var preset in Enum.GetValues<AtmospherePreset>())
+        {
+            var air = Atmospheres.For(TerrainType.Grass, new ZoneAtmosphere(preset, FollowWeek: false));
+            MapLighting Fixed(int day) => MapLighting.For(air.Illuminate(WeekLight.OfDay(day), 0), air, true);
+            Assert.Equal(Fixed(4), Fixed(7));
+            var weekly = air with { Weekly = 1f };
+            foreach (var day in Enumerable.Range(1, 7))
+            {
+                var lighting = MapLighting.For(weekly.Illuminate(WeekLight.OfDay(day), 0), weekly, true);
+                Assert.InRange(lighting.HazeStrength, 0f, 0.05f);
+                Assert.InRange(lighting.SunDiameter, 0.5f, 3f);
+            }
+        }
+    }
+
+    [Fact]
     public void Fill_RespectsTerrainAndUndoAndReframesWithTheMap()
     {
         var editor = new MapEditorSession(TestWorld.Create("A.....B", "......."));

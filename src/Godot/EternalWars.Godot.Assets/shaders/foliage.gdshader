@@ -4,7 +4,7 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
-global uniform float wind_strength;
+#include "meadow_wind.gdshaderinc"
 
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
@@ -29,8 +29,17 @@ uniform float sway_height = 1.0;
 uniform float sway = 0.05;
 
 uniform bool snow_covered = false;
+uniform int mill = 0;
 varying vec3 snow_position;
 varying float exposure;
+
+// Model-space axles of the two single-mesh hamlet mills. Rotate the tangent frame with the
+// timber. Use the same coordinates on the light models, in the shadow pass and after mirroring.
+mat2 turn(float a) {
+	float c = cos(a);
+	float s = sin(a);
+	return mat2(vec2(c, s), vec2(-s, c));
+}
 
 void vertex() {
 	float h = clamp((VERTEX.y - sway_base) / max(sway_height, 0.001), 0.0, 1.0);
@@ -41,12 +50,39 @@ void vertex() {
 	}
 	vec3 place = MODEL_MATRIX[3].xyz;
 	float phase = place.x * 0.73 + place.z * 0.91;
-	float gust = 0.55 + 0.45 * sin(TIME * 0.31 + place.x * 0.05 + place.z * 0.03);
-	float bend = (sin(TIME * 1.7 + phase) * 0.7 + sin(TIME * 2.9 + phase * 1.31) * 0.3) * gust;
-	vec3 world_offset = normalize(vec3(1.0, 0.0, 0.45)) * bend * sway * h * h * wind_strength;
-	mat3 basis = mat3(MODEL_MATRIX);
-	float scale = max(length(basis[1]), 0.0001);
-	VERTEX += inverse(basis) * (world_offset * sway_height * scale);
+	if (mill == 1) {
+		// The sails lie between the front posts and the projecting axle cap.
+		if (VERTEX.z > 3.96 && VERTEX.z < 4.42 && VERTEX.y > 0.75) {
+			float angle = wind_strength > 0.001 ? -TIME * 0.60 + 0.15 * sin(TIME * 0.73 + phase) : 0.0;
+			mat2 rotation = turn(angle + phase);
+			vec2 hub = vec2(0.0, 5.691);
+			// The original diagonal sails would cut into the ground in a vertical pose.
+			VERTEX.xy = hub + rotation * ((VERTEX.xy - hub) * 0.76);
+			NORMAL.xy = rotation * NORMAL.xy;
+			TANGENT.xy = rotation * TANGENT.xy;
+			BINORMAL.xy = rotation * BINORMAL.xy;
+		}
+	} else if (mill == 2) {
+		// The inner row of bolts projects behind the rim, under the slates.
+		vec2 hub = vec2(2.046, -0.191);
+		float lateral = abs(VERTEX.z - hub.y);
+		bool roof = VERTEX.x < 2.93 && VERTEX.y > 3.41 && VERTEX.y < 3.60 && abs(lateral - 0.76) > 0.06;
+		bool shoe = VERTEX.y < 0.242 && lateral > 0.96;
+		if (VERTEX.x > 2.85 && VERTEX.x < 4.39 && !roof && !shoe) {
+			mat2 rotation = turn(-TIME * 0.48 + phase);
+			VERTEX.yz = hub + rotation * (VERTEX.yz - hub);
+			NORMAL.yz = rotation * NORMAL.yz;
+			TANGENT.yz = rotation * TANGENT.yz;
+			BINORMAL.yz = rotation * BINORMAL.yz;
+		}
+	} else if (sway != 0.0) {
+		float gust = 0.24 + 0.76 * gust_at(place.xz, TIME);
+		float bend = (sin(TIME * 1.7 + phase) * 0.7 + sin(TIME * 2.9 + phase * 1.31) * 0.3) * gust;
+		vec3 world_offset = vec3(BREEZE.x, 0.0, BREEZE.y) * bend * sway * h * h * wind_strength;
+		mat3 basis = mat3(MODEL_MATRIX);
+		float scale = max(length(basis[1]), 0.0001);
+		VERTEX += inverse(basis) * (world_offset * sway_height * scale);
+	}
 	UV = UV * uv_scale.xy + uv_offset.xy;
 }
 

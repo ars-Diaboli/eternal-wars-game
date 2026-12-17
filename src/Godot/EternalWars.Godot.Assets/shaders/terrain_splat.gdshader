@@ -112,6 +112,7 @@ const vec4 FLAT_DETAIL = vec4(0.5, 0.5, 0.95, 1.0);
 // Cloud shadows (ADR-488): a slow drifting noise of soft patches darkening the ground; `cloud_shadow` (a global the atmosphere sets, 0 with
 // the atmosphere off) is how dark the darkest patch is.
 global uniform float cloud_shadow;
+#include "meadow_wind.gdshaderinc"
 
 float cloud_hash(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -443,6 +444,19 @@ void fragment() {
 
 	// Sides only where the ground is steep: gentle slopes keep the plain top-down picture.
 	vec3 up_normal = normalize(local_normal);
+	// UV carries the water share and the height of the dry lip. Follow that
+	// continuous contour across the coarse triangles of a cliff coast (ADR-622).
+	// A negative lip marks the separate stone shelves projecting from the wall.
+	bool shelf = UV.y < -0.5;
+	float coast = smoothstep(0.10, 0.38, UV.y) * smoothstep(0.11, 0.25, UV.x);
+	float erosion = bend.y * 0.067 + wobble.y * 0.051 + flecks.x * 0.032;
+	float drop = 1.0 - clamp((local_position.y - sea_y) / max(UV.y, 0.13), 0.0, 1.0);
+	float rim = smoothstep(0.22, 0.45, 0.92 * UV.x + drop * 0.08 + erosion);
+	if (coast > 0.0) {
+		vec3 wall = normalize(vec3(up_normal.x, 0.13, up_normal.z));
+		vec3 bank = mix(vec3(0.0, 1.0, 0.0), wall, smoothstep(0.14, 0.95, rim));
+		up_normal = normalize(mix(up_normal, bank, coast * 0.88));
+	}
 	vec3 sides = pow(max(abs(up_normal) - 0.45, 0.0), vec3(2.0));
 	sides /= sides.x + sides.y + sides.z;
 
@@ -508,14 +522,16 @@ void fragment() {
 	vec3 light_bend = vec3(bend_xy.x, 0.0, -bend_xy.y);
 
 	// Cliffs (ADR-478): past cliff_start the cliff picture rises through the ground's by height, all cliff by cliff_full.
-	float steep = 1.0 - smoothstep(cliff_full, cliff_start, up_normal.y);
+	float steep = 1.0 - smoothstep(cliff_full - 0.08, cliff_start + 0.05, up_normal.y - erosion);
+	steep = shelf ? 1.0 : mix(steep, rim, coast);
 	if (steep > 0.0 && cliff_layer > 0) {
 		vec3 faces = pow(abs(up_normal), vec3(4.0));
 		faces /= faces.x + faces.y + faces.z;
 		float cl = float(cliff_layer);
 		// The sides are read upright: the picture's v runs down it, so against the height (its top at the cliff's top, its green up).
-		vec2 side_x = vec2(p.z, -p.y);
-		vec2 side_z = vec2(p.x, -p.y);
+		float bedding = -p.y + uv_scale * (0.17 * bend.x + 0.08 * wobble.y + 0.03 * flecks.y);
+		vec2 side_x = vec2(p.z, bedding);
+		vec2 side_z = vec2(p.x, bedding);
 		vec2 dx_x = vec2(dx.z, -dx.y);
 		vec2 dy_x = vec2(dy.z, -dy.y);
 		vec2 dx_z = vec2(dx.x, -dx.y);
@@ -544,10 +560,24 @@ void fragment() {
 		float seam = sin(bed * 18.0 + 1.35 * sin(bed * 6.4));
 		float close = 1.0 - smoothstep(0.035, 0.14, max(abs(dx.y), abs(dy.y)) / uv_scale);
 		float strata = 0.10 * sin(bed * 7.0) - 0.21 * smoothstep(0.57, 0.97, seam);
-		rock.rgb *= (1.0 + strata * close) * (1.0 - cliff_shade * steep);
+		// Split the beds along uneven, inclined joints. Their recessed sides stay
+		// dark and the exposed facets catch the actual sun from either direction.
+		vec2 fault_at = at * 2.45 + vec2(0.58, -0.37) * bed + 0.25 * wobble;
+		float fault = value_noise(fault_at) - 0.51;
+		float crack = 1.0 - smoothstep(0.012, 0.092, abs(fault));
+		float split = smoothstep(-0.035, 0.045, fault) - 0.5;
+		float stone = shelf ? 0.69 + 0.64 * UV.x : 1.0;
+		float wet_foot = 1.0 - smoothstep(0.03, 0.30, (local_position.y - sea_y) / tile_size + erosion);
+		rock.rgb *= stone * (1.0 - cliff_shade * steep) * (1.0 - 0.43 * wet_foot);
+		rock.rgb *= 1.0 + close * (strata + 0.28 * split - 0.47 * crack + 0.20 * wobble.x);
+		float ledge = smoothstep(0.58, 0.96, up_normal.y) * smoothstep(0.0, 0.24, local_position.y - sea_y);
+		float moss = smoothstep(0.46, 0.75, bend.x + wobble.y * 0.48 + 0.45);
+		rock.rgb *= mix(vec3(1.0), vec3(0.72, 1.07, 0.55), grass * moss * ledge);
+		rock_bend += close * (vec3(-up_normal.z, 0.0, up_normal.x) * (0.32 * split + 0.22 * wobble.x)
+			+ vec3(0.0, 0.14 * seam, 0.0));
 		float ground_stands = (1.0 - steep) + ground_height;
 		float rock_stands = steep + rock.a * height_relief;
-		float cliff_line = max(ground_stands, rock_stands) - MATERIAL_DEPTH;
+		float cliff_line = max(ground_stands, rock_stands) - mix(MATERIAL_DEPTH, 0.47, coast);
 		float ground_share = max(ground_stands - cliff_line, 0.0);
 		float rock_share = max(rock_stands - cliff_line, 0.0);
 		float shares = ground_share + rock_share;
@@ -569,6 +599,12 @@ void fragment() {
 		float meadow = smoothstep(0.026, 0.12, color.g - color.r * 0.77) * grass;
 		vec3 palette = mix(vec3(0.36, 0.63, 0.98), vec3(1.65, 1.22, 0.82), smoothstep(0.33, 0.63, heath));
 		color = mix(color, color * palette, meadow);
+		// The tilted tips pick up a little more sunlight as the gust passes.
+		if (wind_strength > 0.0) {
+			float gust = gust_at(at + flecks * 0.28, TIME);
+			float tips = meadow * smoothstep(0.27, 0.62, heath) * min(wind_strength, 1.0);
+			color *= 1.0 + vec3(0.13, 0.092, 0.045) * tips * (gust - 0.35);
+		}
 	}
 
 	float elevation = local_position.y - sea_y;

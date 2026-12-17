@@ -99,7 +99,7 @@ public partial class ShaderWarmup : SubViewport
             AddChild(new DirectionalLight3D
             {
                 Name = "Sun", Rotation = _sun.GlobalRotation, ShadowEnabled = _sun.ShadowEnabled, LightColor = _sun.LightColor,
-                DirectionalShadowMode = _sun.DirectionalShadowMode, ShadowBlur = _sun.ShadowBlur,
+                DirectionalShadowMode = _sun.DirectionalShadowMode, ShadowBlur = _sun.ShadowBlur, LightAngularDistance = _sun.LightAngularDistance,
             });
         }
 

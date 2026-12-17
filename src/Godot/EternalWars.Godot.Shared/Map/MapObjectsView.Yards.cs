@@ -17,6 +17,7 @@ public partial class MapObjectsView
     private sealed record Yard(KnownObject Owner, Transform3D Place, CornerArea Area)
     {
         public List<(CellBatch Batch, int Slot)> Pieces { get; } = [];
+        public (SceneryModel Model, float Brightness)? Mill { get; init; }
 
         public void Clear()
         {
@@ -32,17 +33,34 @@ public partial class MapObjectsView
     private readonly Dictionary<MapObjectId, Yard> _yards = [];
     private CornerArea _yardChanges = new(0, 0, -1, -1);
 
-    private void RegisterYard(KnownObject known, IReadOnlyList<(SceneryModel Model, Transform3D Place, float Brightness)>? dressed)
+    private void AddDressedArt(KnownObject known, IReadOnlyList<(SceneryModel Model, Transform3D Place, float Brightness)> dressed,
+        List<(CellBatch Batch, int Slot)> cells)
     {
-        if (dressed is not { Count: > 0 } || !HamletYard.Supports(known.Definition.Id))
+        if (SceneryModels.IsTussock(known))
         {
-            return;
+            cells.Add(Contact(known.Position, 0.98f));
         }
 
-        var at = known.Position;
-        var area = new CornerArea(at.X, at.Y, at.X + known.Footprint.Width, at.Y + known.Footprint.Height).Grow(3);
-        _yards[known.Id] = new Yard(known, dressed[0].Place, area);
-        MarkYard(at);
+        if (dressed.Count > 0 && HamletYard.Supports(known.Definition.Id))
+        {
+            var mill = dressed.Count == 1 && known.Definition.Id is HamletYard.Wind or HamletYard.Brook;
+            var at = known.Position;
+            var area = new CornerArea(at.X, at.Y, at.X + known.Footprint.Width, at.Y + known.Footprint.Height).Grow(3);
+            _yards[known.Id] = new Yard(known, dressed[0].Place, area)
+            {
+                Mill = mill ? (dressed[0].Model, dressed[0].Brightness) : null,
+            };
+            MarkYard(at);
+            if (mill)
+            {
+                return;
+            }
+        }
+
+        foreach (var (art, place, brightness) in dressed)
+        {
+            AddArt(art, place, new Color(brightness, brightness, brightness), cells);
+        }
     }
 
     private void RemoveYard(MapObjectId id)
@@ -126,6 +144,7 @@ public partial class MapObjectsView
                 yard.Pieces.Add(Piece(part.Shape, part.Size, part.Basis, part.At, part.Colour, snow));
             }
 
+            AddYardMotion(yard, layout);
             if (layout.Cart is { } cart)
             {
                 YardArt(yard, "scenery.relic.caravan-cart", cart, 0.84f, Colors.White);
@@ -138,6 +157,81 @@ public partial class MapObjectsView
         }
 
         _yardChanges = new CornerArea(0, 0, -1, -1);
+    }
+
+    private readonly Dictionary<SceneryModel, SceneryModel> _workingMills = [];
+    private Mesh? _linen;
+    private Mesh? _race;
+
+    // The static and working versions share the same source, scale and finish. Only an
+    // explored millrace starts the waterwheel. Painting or hiding the river stops it.
+    private SceneryModel WorkingMill(SceneryModel model, bool wind)
+    {
+        if (!_workingMills.TryGetValue(model, out var moving))
+        {
+            moving = new SceneryModel([.. model.Parts.Select(part =>
+            {
+                var bounds = part.Mesh.GetAabb();
+                var mesh = Foliage.Swaying(part.Mesh, bounds.Position.Y, bounds.Size.Y, 0f, finish: model.Material, mill: wind ? 1 : 2);
+                return (mesh, part.Place);
+            })]);
+            _workingMills[model] = moving;
+        }
+
+        return moving;
+    }
+
+    private void AddYardMotion(Yard yard, HamletYard layout)
+    {
+        if (yard.Mill is { } mill)
+        {
+            var wind = yard.Owner.Definition.Id == HamletYard.Wind;
+            var art = wind || layout.Channel.Count > 0 ? WorkingMill(mill.Model, wind) : mill.Model;
+            var light = mill.Brightness;
+            AddArt(art, yard.Place, new Color(light, light, light), yard.Pieces);
+        }
+
+        foreach (var segment in layout.Channel)
+        {
+            _race ??= new BoxMesh
+            {
+                Size = new Vector3(0.24f, 0.075f, 0.39f),
+                Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/millrace.gdshader") },
+            };
+            yard.Pieces.Add(Effect(_race, () => _race, segment.Origin).Add(segment, Colors.White));
+        }
+
+        if (layout.Chimney is { } top)
+        {
+            var smoke = Effect(SmokeLook, () => _smoke ??= LastingEffects.SmokeMesh(FogMask), top);
+            yard.Pieces.Add(smoke.Add(new Transform3D(Basis.Identity, top), Colors.White));
+        }
+
+        if (layout.Line is { } line)
+        {
+            DryCloth(yard, line);
+        }
+    }
+
+    private void DryCloth(Yard yard, Transform3D line)
+    {
+        _linen ??= new QuadMesh
+        {
+            Size = new Vector2(0.355f, 0.45f),
+            CenterOffset = new Vector3(0, -0.212f, 0),
+            SubdivideWidth = 9,
+            SubdivideDepth = 6,
+            Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/yard_linen.gdshader") },
+        };
+        var cloth = Batch(_linen, () => _linen, line.Origin);
+        var dyed = yard.Owner.Definition.Id == "scenery.hamlet.dyer-cottage";
+        for (var i = -1; i <= 1; i++)
+        {
+            var length = i == 0 ? 1.09f : i < 0 ? 0.77f : 0.9f;
+            var at = line * new Transform3D(Basis.FromScale(new Vector3(1, length, 1)), new Vector3(i * 0.423f, 0, 0));
+            var tint = i == 0 ? "f2dbac" : i < 0 ? dyed ? "b54732" : "7893a9" : dyed ? "515085" : "c4a172";
+            yard.Pieces.Add(cloth.Add(at, new Color(tint)));
+        }
     }
 
     private void YardArt(Yard yard, string row, Vector3 p, float width, Color tint)

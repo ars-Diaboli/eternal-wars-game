@@ -24,6 +24,22 @@ public class CliffCoastTests
     }
 
     [Fact]
+    public void TheCliffMaterial_FollowsWaterShareAcrossTheFaceAndStopsAtTheBeach()
+    {
+        var map = Lake();
+        ReliefShaper.FromTerrain(map, p => p.Y < 3 && map.GetTerrain(p) == TerrainType.Water);
+        var coast = Assert.IsType<CliffCoast>(ShownRelief.Coast(map, 0));
+        var lip = ReliefSurface.CoastProfile(coast, map, 7.5f, 0.5f);
+        Assert.Equal(0.5f, lip.Water, 4);
+        Assert.Equal(ShownRelief.At(map, 0, 8, 1) / ReliefLimits.StepsPerCell, lip.Lip, 4);
+        Assert.True(lip.Lip > 0);
+        Assert.True(ReliefSurface.CoastProfile(coast, map, 7.33f, 0.5f).Water < lip.Water);
+        Assert.True(ReliefSurface.CoastProfile(coast, map, 7.67f, 0.5f).Water > lip.Water);
+        Assert.Equal(0, ReliefSurface.CoastProfile(coast, map, 7.5f, 5).Lip);
+        Assert.Equal(default, ReliefSurface.CoastProfile(coast, map, 1, 1));
+    }
+
+    [Fact]
     public void TheShoreline_MayRiseAboveTheWater_BesideDryGround_NotBesideOnlyRock()
     {
         var map = Lake();

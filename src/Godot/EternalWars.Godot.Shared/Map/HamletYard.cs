@@ -12,14 +12,26 @@ internal sealed class HamletYard(MapViewContext context, DrawnObjectTiles tiles,
 {
     internal readonly record struct Part(ModelShape Shape, Vector3 Size, Basis Basis, Vector3 At, Color Colour);
 
-    private const string Brook = "scenery.hamlet.brook-mill";
-    private const string Wind = "scenery.hamlet.post-windmill";
+    internal const string Brook = "scenery.hamlet.brook-mill";
+    internal const string Wind = "scenery.hamlet.post-windmill";
     private readonly List<Part> _parts = [];
     private readonly AdventureMap _map = context.State.Map;
     private readonly Basis _axes = place.Basis.Orthonormalized();
     private readonly int _level = owner.Position.Level;
     internal List<Vector3> Grain { get; } = [];
     internal Vector3? Cart { get; private set; }
+    internal Transform3D? Line { get; private set; }
+    internal List<Transform3D> Channel { get; } = [];
+
+    // The top centre of the chimney cap in each building's model coordinates.
+    internal Vector3? Chimney => owner.Definition.Id switch
+    {
+        "scenery.hamlet.hearth-cottage" => place * new Vector3(-2.149f, 5.62f, -0.52f),
+        "scenery.hamlet.alpine-home" => place * new Vector3(2.004f, 6.53f, -1.472f),
+        "scenery.hamlet.reed-farmstead" => place * new Vector3(2.07f, 5.63f, -1.58f),
+        "scenery.hamlet.dyer-cottage" => place * new Vector3(2.726f, 5.76f, -1.764f),
+        _ => null,
+    };
 
     public static bool Supports(string id) => id is Brook or Wind or "scenery.hamlet.hearth-cottage"
         or "scenery.hamlet.weaver-house" or "scenery.hamlet.woodcutter-lodge" or "scenery.hamlet.alpine-home"
@@ -50,6 +62,11 @@ internal sealed class HamletYard(MapViewContext context, DrawnObjectTiles tiles,
                 var front = owner.Definition.Footprint.Height * 0.5f;
                 Plot(-edge - 0.35f, 0.21f, grain: false);
                 Logs(edge - 0.46f, front + 0.02f);
+                if (owner.Definition.Id is "scenery.hamlet.weaver-house" or "scenery.hamlet.dyer-cottage")
+                {
+                    DryingLine(edge + 0.25f, front + 0.32f);
+                }
+
                 break;
         }
 
@@ -217,13 +234,55 @@ internal sealed class HamletYard(MapViewContext context, DrawnObjectTiles tiles,
         Add(ModelShape.Box, rail, z, 0.16f, new(0.049f, 0.063f, 0.98f), "a17348");
     }
 
+    // Keep the entire rack on open ground. A level crossbar joins two posts set at their own ground heights.
+    private void DryingLine(float x, float z)
+    {
+        var low = float.MaxValue;
+        var high = float.MinValue;
+        for (var i = -3; i <= 3; i++)
+        {
+            var a = x + (i * 0.22f);
+            if (!Free(Tile(a, z)) || !Free(Tile(a, z + 0.14f)))
+            {
+                return;
+            }
+
+            var foot = Point(a, z);
+            var height = MapSpace.GroundY(_map, _level, foot.X, foot.Z);
+            low = Math.Min(low, height);
+            high = Math.Max(high, height);
+        }
+
+        if (high - low > 0.24f)
+        {
+            return;
+        }
+
+        var top = high + 0.69f;
+        for (var i = -1; i <= 1; i += 2)
+        {
+            var a = x + (i * 0.66f);
+            var foot = Point(a, z);
+            var h = top - MapSpace.GroundY(_map, _level, foot.X, foot.Z);
+            Add(ModelShape.Box, a, z, h / 2, new(0.048f, h + 0.12f, 0.048f), "714124");
+        }
+
+        var centre = Point(x, z);
+        centre.Y = top;
+        var basis = new Basis(Vector3.Up, Mathf.Atan2(_axes.Z.X, _axes.Z.Z));
+        _parts.Add(new Part(ModelShape.Box, new(1.41f, 0.031f, 0.035f), basis, centre, new Color("ad8051")));
+        Line = new Transform3D(basis, centre);
+    }
+
+    private bool OpenBank(MapPosition tile) =>
+        _map.Contains(tile) && context.IsExplored(tile) && _map.GetRiver(tile) is RiverType.Clear or RiverType.Muddy
+        && _map.GetRoad(tile) == RoadType.None && tiles.At(tile) is null;
+
     private void Millrace()
     {
         // Only connect a wheel with an explored fresh-water bank on its own side.
         var bank = Tile(2.35f, 0);
-        if (!context.Shows(MapLayer.Rivers) || !_map.Contains(bank) || !context.IsExplored(bank)
-            || _map.GetRiver(bank) is not (RiverType.Clear or RiverType.Muddy)
-            || _map.GetRoad(bank) != RoadType.None || tiles.At(bank) is not null || !Free(Tile(1.63f, 0)))
+        if (!context.Shows(MapLayer.Rivers) || !OpenBank(bank) || !Free(Tile(1.63f, 0)))
         {
             return;
         }
@@ -235,7 +294,8 @@ internal sealed class HamletYard(MapViewContext context, DrawnObjectTiles tiles,
             for (var side = -1; side <= 1; side++)
             {
                 var tile = Tile(x, side * 0.25f);
-                if (tile != bank && !Free(tile))
+                // A mill centred between two rows can meet both river tiles at the mouth.
+                if (!Free(tile) && tile != bank && !(i >= 3 && OpenBank(tile)))
                 {
                     return;
                 }
@@ -246,8 +306,9 @@ internal sealed class HamletYard(MapViewContext context, DrawnObjectTiles tiles,
         {
             var x = 1.31f + (i * 0.22f);
             var drop = i * i * 0.0045f;
-            Add(ModelShape.Box, x, 0, 0.012f - drop, new(0.25f, 0.05f, 0.39f), "7db6bd");
-            Add(ModelShape.Sphere, x, 0.1f * Mathf.Cos(i * 3f), 0.04f - drop, new(0.077f, 0.019f, 0), "c3e6e5");
+            var p = Point(x, 0);
+            p.Y = MapSpace.GroundY(_map, _level, p.X, p.Z) + 0.043f - drop;
+            Channel.Add(new Transform3D(_axes, p));
             foreach (var side in new[] { -0.25f, 0.25f })
             {
                 Add(ModelShape.Box, x, side, 0.06f - drop, new(0.214f, 0.21f, 0.145f), i % 2 == 0 ? "a6987b" : "c4b79e");

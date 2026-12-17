@@ -38,7 +38,7 @@ internal static class Foliage
     /// A copy of <paramref name="mesh"/> that sways from <paramref name="baseY"/> up (mesh units), <paramref name="height"/> tall, its top moving
     /// <paramref name="sway"/> of its height; the mesh itself when it has no plain material to carry over.
     /// </summary>
-    public static Mesh Swaying(Mesh mesh, float baseY, float height, float sway, bool snow = false, Material? finish = null)
+    public static Mesh Swaying(Mesh mesh, float baseY, float height, float sway, bool snow = false, Material? finish = null, int mill = 0)
     {
         if (mesh is not ArrayMesh source || (_shader ??= ResourceLoader.Exists(ShaderPath) ? GD.Load<Shader>(ShaderPath) : null) is not { } shader)
         {
@@ -49,11 +49,20 @@ internal static class Foliage
         for (var surface = 0; surface < copy.GetSurfaceCount(); surface++)
         {
             var original = finish ?? copy.SurfaceGetMaterial(surface);
-            if (snow && original is ShaderMaterial swaying && swaying.Shader == shader)
+            if (original is ShaderMaterial swaying && swaying.Shader == shader)
             {
-                var winter = (ShaderMaterial)swaying.Duplicate();
-                winter.SetShaderParameter("snow_covered", true);
-                copy.SurfaceSetMaterial(surface, winter);
+                var dressed = (ShaderMaterial)swaying.Duplicate();
+                if (snow)
+                {
+                    dressed.SetShaderParameter("snow_covered", true);
+                }
+
+                if (mill != 0)
+                {
+                    dressed.SetShaderParameter("mill", mill);
+                }
+
+                copy.SurfaceSetMaterial(surface, dressed);
                 continue;
             }
 
@@ -105,6 +114,11 @@ internal static class Foliage
             material.SetShaderParameter("sway_height", Math.Max(height, 0.01f));
             material.SetShaderParameter("sway", sway);
             material.SetShaderParameter("snow_covered", snow);
+            if (mill != 0)
+            {
+                material.SetShaderParameter("mill", mill);
+            }
+
             copy.SurfaceSetMaterial(surface, material);
         }
 

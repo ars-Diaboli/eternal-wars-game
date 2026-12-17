@@ -78,6 +78,18 @@ public static class ReliefSurface
         return coast.Tiles[(ty * map.Width) + tx];
     }
 
+    /// <summary>Carry the continuous shore position and dry lip into the cliff material (ADR-622).
+    /// A triangle can span the whole drop, so its slope alone cannot place the rim.</summary>
+    public static (float Water, float Lip) CoastProfile(CliffCoast coast, AdventureMap map, float x, float y)
+    {
+        if (!OnCoast(coast, map, x, y))
+        {
+            return default;
+        }
+
+        return (Surface(coast.Share, map, x, y), Math.Max(0, Surface(coast.Upper, map, x, y) - ReliefLimits.SeaLevel) / ReliefLimits.StepsPerCell);
+    }
+
     /// <summary>A cliff coast's surface at a point, in eighths: the ground above where little water lies round it, the bed where much does.</summary>
     private static float CoastAt(CliffCoast coast, AdventureMap map, float x, float y)
     {

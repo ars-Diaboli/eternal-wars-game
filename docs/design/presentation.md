@@ -59,6 +59,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   nearby roads across clear, explored ground without changing movement costs. Crops require clear growing ground,
   and a brook mill needs an explored clear or muddy river beside its wheel to show a channel.
   These details have no collision or interaction of their own.
+- **Working hamlets** (ADR-618). Wind turns the post mill's sails and stirs the cloth drying outside
+  weavers' and dyers' houses where the yard is clear. Water flows through the millrace and turns the
+  brook mill's wheel only while its connection is visible. Cottage, farmhouse and mountain home chimneys
+  trail smoke in the breeze. The same gust passes through treetops and catches the light on grass tips.
+  Fog hides the plumes. This activity adds no units or creatures.
 - **Winter scenery** (ADR-604) uses conifers on snow where available. Snow collects on the exposed upper
   surfaces of nature models. Each tree and its undergrowth follow their tile. Autumn tundra stays bare.
   Towns, mines, deposits and other fixed sites collect snow on roofs and ledges (ADR-606). A structure or
@@ -104,6 +109,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   snowdrifts. The forms blend across terrain boundaries and fade out at the waterline. Cliff faces show
   inclined strata. Existing rock obstacles carry broken shelves and loose stones, with moss on grass,
   red sandstone in the desert and snow-capped slate in alpine passes. Gravel shows through shallow fords.
+- **Cliff faces** (ADR-622). Rock shelves project from steep slopes, with broken seams across the beds.
+  At a cliff coast the ground cover follows the curve of the lip and exposed stone darkens at the waterline.
 - **Water by shoreline** (ADR-580). Water tiles touching at an edge or corner share one surface per level. Each distinct bank tile
   except impassable rock casts two votes. Lava favours molten crust, wasteland favours acid, cursed lands favour maroon water,
   underground and coal mines favour subterranean water, swamp favours peat water and sand or beach favours tropical water.
@@ -130,6 +137,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **The week's light** (ADR-489): the adventure map is lit by the day of the week, a look only: day 1 dawn (a low rose sun in the east,
   mist in the valleys), day 2 morning, days 3–5 full day, day 6 a golden afternoon, day 7 dusk (a low orange sun in the west, a violet
   sky, fireflies over grass, forest and marsh). A new day's light eases in over 3 s. The underground keeps one steady light.
+- **Surface lighting** (ADR-621). With Atmosphere on, cool skylight fills the shade under roofs and trees.
+  Shadows stay sharp at contact and soften with distance on High and Medium. Cloudy weather diffuses the sun.
+  A faint haze starts beyond the camera focus, strongest in low places at dawn and dusk. It fades in deep shadows.
 - **Atmosphere** (ADR-488): the map is drawn with screen-space ambient occlusion, a thin mist lying in the low ground (a volume of fog
   thickest at the bottom, thicker at dawn and dusk), cloud shadows drifting over the ground and the water, and a colour grade by the
   ground the camera looks at, eased as it moves (warmer over sand and lava, cooler over snow, drained over cursed lands, a little

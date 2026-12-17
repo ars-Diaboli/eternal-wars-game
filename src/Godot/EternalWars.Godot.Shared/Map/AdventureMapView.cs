@@ -469,7 +469,7 @@ public partial class AdventureMapView : Node3D
         {
             var (x0, y0) = (chunks[i].X * _chunkTiles, chunks[i].Y * _chunkTiles);
             (int, int, int, int)[] rectangle = [(x0, y0, Math.Min(_chunkTiles, map.Width - x0), Math.Min(_chunkTiles, map.Height - y0))];
-            var shown = Surface(rectangle, Heights(chunks[i].X, chunks[i].Y, moved));
+            var shown = CliffLedges(Surface(rectangle, Heights(chunks[i].X, chunks[i].Y, moved)), MapSpace.WaterY(_level));
             surfaces[i] = (shown, _casts ? Steep(shown) : null);
         });
         for (var i = 0; i < chunks.Count; i++)
@@ -615,6 +615,8 @@ public partial class AdventureMapView : Node3D
         var vertices = ArrayPool<Vector3>.Shared.Rent(squares + (count * (Subdivisions + 1) * (Subdivisions + 1))); // an overestimate of the shared corners
         var normals = ArrayPool<Vector3>.Shared.Rent(vertices.Length);
         var indices = ArrayPool<int>.Shared.Rent(squares * 12);
+        var coast = ShownRelief.Coast(_map!, _level);
+        var profile = coast is null ? null : ArrayPool<Vector2>.Shared.Rent(vertices.Length);
         var (used, next) = (0, 0);
         var floor = MapSpace.ToWorld(new MapPosition(0, 0, _level)).Y;
         foreach (var (left, top, width, height) in rectangles)
@@ -640,6 +642,12 @@ public partial class AdventureMapView : Node3D
             {
                 vertices[used] = new Vector3(firstX + (i * step), Y(i, j), firstZ + (j * step));
                 normals[used] = new Vector3(Y(i - 1, j) - Y(i + 1, j), 2 * step, Y(i, j - 1) - Y(i, j + 1)).Normalized();
+                if (coast is not null)
+                {
+                    var point = vertices[used] / MapSpace.TileSize;
+                    var (water, lip) = ReliefSurface.CoastProfile(coast, _map!, point.X, point.Z);
+                    profile![used] = new Vector2(water, lip);
+                }
                 return used++;
             }
 
@@ -670,7 +678,7 @@ public partial class AdventureMapView : Node3D
             }
         }
 
-        return new GroundSurface(vertices, normals, used, indices, next);
+        return new GroundSurface(vertices, normals, used, indices, next, profile);
     }
 
     /// <summary>
@@ -724,6 +732,10 @@ public partial class AdventureMapView : Node3D
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = Variant.CreateFrom(surface.Vertices.AsSpan(0, surface.VertexCount));
         arrays[(int)Mesh.ArrayType.Normal] = Variant.CreateFrom(surface.Normals.AsSpan(0, surface.VertexCount));
+        if (surface.Profile is { } profile)
+        {
+            arrays[(int)Mesh.ArrayType.TexUV] = Variant.CreateFrom(profile.AsSpan(0, surface.VertexCount));
+        }
         arrays[(int)Mesh.ArrayType.Index] = Variant.CreateFrom(surface.Indices.AsSpan(0, surface.IndexCount));
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(0, material);
@@ -735,9 +747,13 @@ public partial class AdventureMapView : Node3D
     {
         ArrayPool<Vector3>.Shared.Return(surface.Vertices);
         ArrayPool<Vector3>.Shared.Return(surface.Normals);
+        if (surface.Profile is { } profile)
+        {
+            ArrayPool<Vector2>.Shared.Return(profile);
+        }
         ArrayPool<int>.Shared.Return(surface.Indices);
     }
 
     /// <summary>The vertices, normals and triangles of a piece of the ground, before it is a mesh: the first counts of pooled arrays.</summary>
-    private sealed record GroundSurface(Vector3[] Vertices, Vector3[] Normals, int VertexCount, int[] Indices, int IndexCount);
+    private sealed record GroundSurface(Vector3[] Vertices, Vector3[] Normals, int VertexCount, int[] Indices, int IndexCount, Vector2[]? Profile = null);
 }

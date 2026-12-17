@@ -345,7 +345,8 @@ vec4 cliff_mist(vec3 origin, vec3 dir, float surface_y, float time) {
 		float density = cloud.x * 1.78 + wisp;
 		vec3 silver = vec3(0.22, 0.30, 0.42) * (1.0 + curl * 0.55);
 		tint = mix(tint, silver, wisp / max(density, 0.0001));
-		float opacity = 1.0 - exp(-density * span * length(travel));
+		// Thin decorative cliff mist independently of the exploration mask.
+		float opacity = 1.0 - exp(-0.68 * density * span * length(travel));
 		mist += (1.0 - mist.a) * opacity * vec4(tint, 1.0);
 	}
 	return mist;

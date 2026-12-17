@@ -11,8 +11,9 @@ const float LIFETIME = 3.2;
 const float SIZE = 0.3;
 const vec3 COLOUR = vec3(0.72, 0.7, 0.68);
 const float OPACITY = 0.38;
-const vec3 WIND = vec3(0.12, 0.02, 0.05);
 const float SPREAD = 0.1396; // 8° in radians
+
+#include "meadow_wind.gdshaderinc"
 
 varying float fade;
 
@@ -52,7 +53,11 @@ void vertex() {
 
 	float t = age * LIFETIME;
 	float slowing = min(t, speed / damping); // the damping stops the rise, then only the wind carries it
-	vec3 at = heading * (speed * slowing - 0.5 * damping * slowing * slowing) + 0.5 * WIND * t * t;
+	float gust = 0.74 + 0.42 * gust_at(origin.xz, TIME - t);
+	vec2 drift = BREEZE * min(1.6, wind_strength) * gust;
+	vec3 at = heading * (speed * slowing - 0.5 * damping * slowing * slowing);
+	at.y += 0.09 * t;
+	at.xz += drift * t * (0.13 + 0.095 * t);
 	fade *= clear_air(origin.xz) * clear_air(origin.xz + at.xz);
 	vec2 corner = (UV - 0.5) * SIZE * scale;
 	corner = vec2(corner.x * cos(angle) - corner.y * sin(angle), corner.x * sin(angle) + corner.y * cos(angle));
