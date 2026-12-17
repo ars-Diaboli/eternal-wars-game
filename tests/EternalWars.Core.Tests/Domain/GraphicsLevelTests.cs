@@ -36,8 +36,8 @@ public class GraphicsLevelTests
 
     [Theory]
     [InlineData(6f, 24f)]
-    [InlineData(16f, 36f)]
-    [InlineData(40f, 90f)]
+    [InlineData(16f, 32f)]
+    [InlineData(40f, 80f)]
     [InlineData(50f, 100f)]
     public void FourShadowCascades_FollowTheStrategyZoom_WithinTheQualityLimit(float distance, float range)
     {

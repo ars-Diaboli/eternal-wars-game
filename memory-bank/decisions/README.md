@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-591**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-594**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -617,3 +617,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [588](presentation.md#adr-588-scenery-variation-and-shadow-range-2026-12-17) | presentation | Scenery variation and shadow range (2026-12-17) | implemented |
 | [589](presentation.md#adr-589-land-colour-patches-2026-12-17) | presentation | Land colour patches (2026-12-17) | implemented |
 | [590](presentation.md#adr-590-editor-hardware-and-material-review-2026-12-17) | presentation | Editor hardware and material review (2026-12-17) | accepted |
+| [593](presentation.md#adr-593-production-deadwood-and-sun-coverage-2026-12-17) | presentation | Production deadwood and sun coverage (2026-12-17) | implemented |

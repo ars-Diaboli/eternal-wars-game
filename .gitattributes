@@ -16,3 +16,6 @@
 *.res filter=lfs diff=lfs merge=lfs -text
 # The model packs' notes are kept byte for byte, so nature-models.py --check finds them unchanged (ADR-565).
 tools/model-packs/*/** -text
+# The material generator compares the serialized finish resources byte for byte.
+src/Godot/EternalWars.Godot.Assets/models/materials/**/finishes/*.tres text eol=lf
+src/Core/data/material-*.csv text eol=lf

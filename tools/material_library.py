@@ -1,13 +1,12 @@
 """Shared finish catalog and post-simplification slot conversion (ADR-585)."""
 import csv
 import hashlib
-import math
 from pathlib import Path
 import re
 import runpy
 import struct
 
-from material_relief import grade
+from material_relief import element_offsets, entry, grade, vectors
 
 CUTOUT = {"canopy", "understory"}
 NORMAL_SCALE = {"wood": 0.84, "bark": 0.84, "understory": 0.55, "granite": 0.62,
@@ -70,10 +69,45 @@ class Catalog:
             raise ValueError("An albedo cannot mix masked and opaque filtering")
 
 
+def validate_geometry(doc, binary, part):
+    attrs = part["attributes"]
+    accessors = doc["accessors"]
+    _, coords = vectors(doc, binary, attrs["TEXCOORD_0"], 2)
+    count = len(coords)
+    # Validate untouched attributes too, including wood, which skips the colour pass.
+    dimensions = {"POSITION": 3, "NORMAL": 3, "COLOR_0": 3, "TANGENT": 4, "TEXCOORD_1": 2}
+    for name, index in attrs.items():
+        if name == "TEXCOORD_0":
+            continue
+        if name not in dimensions or entry(accessors, index)["count"] != count:
+            raise ValueError(f"Invalid vertex layout for {name}")
+        vectors(doc, binary, index, dimensions[name])
+
+    indices = range(count)
+    if "indices" in part:
+        accessor = entry(accessors, part["indices"])
+        code = {5121: "B", 5123: "H", 5125: "I"}.get(accessor["componentType"])
+        if not code or accessor["type"] != "SCALAR" or accessor.get("normalized", False):
+            raise ValueError("Invalid triangle indices")
+        width = struct.calcsize(code)
+        offsets = element_offsets(doc, binary, accessor, width, width)
+        if offsets.step != width:
+            raise ValueError("Interleaved triangle indices")
+        indices = [struct.unpack_from("<" + code, binary, offset)[0] for offset in offsets]
+    if len(indices) % 3 or any(index >= count for index in indices):
+        raise ValueError("Invalid triangle indices")
+    # Some seams and caps collapse in UV space. Reject a surface when no face can sample a 2D map.
+    for i in range(0, len(indices), 3):
+        (u, v), (x, y), (a, b) = (coords[j] for j in indices[i:i+3])
+        if (x-u)*(b-v) != (a-u)*(y-v):
+            return
+    raise ValueError("Surface has collapsed UV0")
+
+
 def validate(doc, binary, slots, converted):
     if doc.get("animations") or doc.get("skins"):
         raise ValueError("Animated geometry cannot use the static finish path")
-    if len(doc["meshes"]) != 1 or sum("mesh" in n for n in doc["nodes"]) != 1:
+    if len(doc["meshes"]) != 1 or [n["mesh"] for n in doc["nodes"] if "mesh" in n] != [0]:
         raise ValueError("Expected one static mesh part")
     parts = doc["meshes"][0]["primitives"]
     materials = doc["materials"]
@@ -83,9 +117,9 @@ def validate(doc, binary, slots, converted):
         raise ValueError("Converted GLB still binds images")
     for p, slot in zip(parts, slots):
         expected = "ew_" + slot["slot"] if converted else slot["source"]
-        if p.get("mode", 4) != 4 or p.get("material", -1) not in range(len(materials)):
+        if p.get("mode", 4) != 4 or "material" not in p:
             raise ValueError(f"Missing material or invalid topology on {expected}")
-        mat = materials[p["material"]]
+        mat = entry(materials, p["material"])
         role = slot.get("recipe", "wood")
         masked = not converted and role in CUTOUT
         if (mat["name"] != expected or mat.get("alphaMode", "OPAQUE") != ("MASK" if masked else "OPAQUE")
@@ -94,20 +128,7 @@ def validate(doc, binary, slots, converted):
         attrs = p["attributes"]
         if not {"POSITION", "NORMAL", "TEXCOORD_0"} <= attrs.keys() or ("COLOR_0" in attrs) != (role != "bark"):
             raise ValueError(f"Missing attributes on {expected}")
-        uv = doc["accessors"][attrs["TEXCOORD_0"]]
-        if (uv["type"] != "VEC2" or uv["componentType"] != 5126 or "sparse" in uv
-                or uv["count"] != doc["accessors"][attrs["POSITION"]]["count"]):
-            raise ValueError("Invalid UV0 layout")
-        view = doc["bufferViews"][uv["bufferView"]]
-        offset = uv.get("byteOffset", 0)
-        stride = view.get("byteStride", 8)
-        if stride < 8 or stride % 4 or offset < 0 or offset % 4 or offset + (uv["count"]-1)*stride + 8 > view["byteLength"]:
-            raise ValueError("UV0 exceeds its buffer view")
-        start = view.get("byteOffset", 0) + offset
-        coords = [struct.unpack_from("<ff", binary, start + i*stride) for i in range(uv["count"])]
-        if len(coords) < 3 or any(not all(map(math.isfinite, axis)) or min(axis) == max(axis)
-                                  for axis in zip(*coords)):
-            raise ValueError("Nonfinite or collapsed UV0")
+        validate_geometry(doc, binary, p)
         for field in (mat, mat.get("pbrMetallicRoughness", {})):
             if any(isinstance(v, dict) and (v.get("texCoord", 0) or v.get("extensions"))
                    for k, v in field.items() if k.endswith("Texture")):

@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 import runpy
 import shutil
+import struct
 import tempfile
 import unittest
 
@@ -55,6 +56,55 @@ class PipelineTests(unittest.TestCase):
         del attrs["TEXCOORD_0"]
         with self.assertRaises(ValueError):
             library.validate(self.doc, self.binary, self.slots, True)
+
+    def test_uv_must_have_a_face_with_area(self):
+        part = self.doc["meshes"][0]["primitives"][0]
+        uv = self.doc["accessors"][part["attributes"]["TEXCOORD_0"]]
+        data = bytearray(self.binary)
+        for i, offset in enumerate(library.element_offsets(self.doc, data, uv, 8, 4)):
+            struct.pack_into("<ff", data, offset, i, i)
+        with self.assertRaisesRegex(ValueError, "collapsed"):
+            library.validate(self.doc, data, self.slots, True)
+
+    def test_negative_references_and_out_of_buffer_views(self):
+        part = self.doc["meshes"][0]["primitives"][0]
+        attrs = part["attributes"]
+        uv = self.doc["accessors"][attrs["TEXCOORD_0"]]
+        view = self.doc["bufferViews"][uv["bufferView"]]
+        for table, field, value in ((attrs, "TEXCOORD_0", -1), (attrs, "POSITION", -1),
+                                    (part, "indices", -1), (uv, "bufferView", -1),
+                                    (view, "byteOffset", -4), (view, "byteLength", len(self.binary)+4)):
+            saved = dict(table)
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                table[field] = value
+                try:
+                    library.validate(self.doc, self.binary, self.slots, True)
+                finally:
+                    table.clear()
+                    table.update(saved)
+
+    def test_wood_checks_unmodified_vectors(self):
+        attrs = self.doc["meshes"][0]["primitives"][0]["attributes"]
+        self.doc["materials"][0]["name"] = self.slots[0]["source"]
+        for name in ("POSITION", "NORMAL", "COLOR_0"):
+            accessor = self.doc["accessors"][attrs[name]]
+            original = dict(accessor)
+            for key, value in (("byteOffset", -12), ("componentType", 5123), ("normalized", True)):
+                with self.subTest(attribute=name, field=key), self.assertRaises(ValueError):
+                    accessor[key] = value
+                    try:
+                        library.convert(NAME, TOOLS["write_glb"](self.doc, self.binary), self.catalog)
+                    finally:
+                        accessor.clear()
+                        accessor.update(original)
+
+    def test_registered_mesh_layouts(self):
+        for name in self.catalog.meshes:
+            with self.subTest(mesh=name):
+                path = ROOT / "nature" / (name + ".glb")
+                doc, binary = TOOLS["read_glb"](path.read_bytes())
+                library.validate(doc, binary, self.catalog.bindings[name], True)
+                self.assertFalse((path.parent / "256" / path.name).exists())
 
     def test_merged_and_reordered(self):
         slots = self.slots + [dict(slot="end")]

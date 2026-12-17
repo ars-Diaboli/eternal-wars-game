@@ -65,7 +65,10 @@ The game design document, split by mechanic. Start at the overview.
 
 | Document | What it covers |
 |---|---|
-| [master-material-library-plan.md](papers/master-material-library-plan.md) | Proposed shared environment materials, measured nature inventory, deadwood pilot, visual review and migration gates |
+| [master-material-library-plan.md](papers/master-material-library-plan.md) | Shared environment materials, deadwood pilot, art contract and batch criteria |
+| [material-waves.md](papers/material-waves.md) | Five paired finish trials and their visual and storage costs |
+| [material-range.md](papers/material-range.md) | Scenery variation, culling and camera trials |
+| [material-closeout.md](papers/material-closeout.md) | Production deadwood, visual checks, exported resources and benchmark results |
 | [material-audit.md](papers/material-audit.md) | Static model inventory, texture reuse candidates, fixed deadwood fixture, export and performance baseline |
 | [adventure-hud-plan.md](papers/adventure-hud-plan.md) | The adventure HUD redesign: the guide to every part as decided from the mockups, the open points, a six-step plan and the prompts for the next adventure and battle HUD mockups |
 | [battle-hud-plan.md](papers/battle-hud-plan.md) | The battle HUD restyle in the adventure HUD's look: the guide from the round-1 mockups' recommendations, pending the owner's decisions, and a five-step plan |

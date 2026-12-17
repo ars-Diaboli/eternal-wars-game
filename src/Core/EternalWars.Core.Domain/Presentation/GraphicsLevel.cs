@@ -48,7 +48,7 @@ public sealed record GraphicsLevel(
 
     /// <summary>Fit the four sun cascades to the strategy camera, allowing for relief at its closest zoom (ADR-588).</summary>
     public float MapShadowRange(float distance) => ShadowSplits == 4
-        ? Math.Min(ShadowDistance, Math.Max(24f, distance * 2.25f)) : ShadowDistance;
+        ? Math.Min(ShadowDistance, Math.Max(24f, distance * 2f)) : ShadowDistance;
 
     /// <summary>What <paramref name="quality"/> draws (one the game does not know draws the whole look).</summary>
     public static GraphicsLevel Of(GraphicsQuality quality) => quality switch

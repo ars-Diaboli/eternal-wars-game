@@ -286,12 +286,14 @@ always draws the light set (ADR-562).
 
 ### Deadwood finish
 
-Gnarled oak, split ash and shattered chestnut each have one geometry-only GLB (ADR-584, ADR-585).
+The [deadwood models](../papers/material-closeout.md) each have one geometry-only GLB (ADR-584, ADR-585).
 `src/Core/data/material-bindings.csv` lists art variant, resolved mesh, ordered source material,
 slot and finish. The imported name is `ew_<slot>`. A variant can change the finish while keeping the
 source layout. `material-finishes.csv` lists the map stems, including any used only by overrides.
 Use one static opaque part with UV0, normals and vertex colours. Keep green roughness, blue metallic,
 normal strength 0.84 and vertex tint. The original does not use red for ambient occlusion.
+The converter checks accessor ranges and actual UV coordinates. Each surface needs at least one
+triangle with UV area. Inspect grain direction and local stretches in the rendered model as well.
 
 Use Python 3.10+ with Pillow and gltfpack on PATH for over-budget inputs. Use fresh staging directories.
 Keep proposed table edits in a separate directory and pass `--catalog <directory>` to stage and apply
@@ -317,9 +319,9 @@ Build and import Game and MapEditor sequentially. In a separate linked and impor
 `./tools/material-probe/run.ps1 -CopyRoot $copy -Godot $godot` to exercise both orders, wind,
 preview reuse and light/full/light transitions. It temporarily instruments the copy. Rebuild before
 exporting. Launch the standalone release from its output directory with `--verbose --log-file <file>`
-at High and Medium on the pilot. Use a fresh process for each. Check the pack against the current audit
-with `python tools/material-export.py $pack --audit $audit --full-log $high --light-log $medium`.
-The logs must cover all declared finishes once per tier. Include new variants in the fixture as needed.
+at High and Low on each fixture below. Use a fresh process for each. Check the pack against the
+current audit with `python tools/material-export.py $pack --audit $audit` and the log flags below.
+Each declared finish must load in its own tier, at most once per process. Cover new variants in a fixture.
 
 For the [paired environment trials](../papers/material-waves.md) use the same commands with all converted packs.
 Each recipe in `material-finishes.csv` defines the source layout. A dash in both detail columns means
@@ -329,10 +331,17 @@ Keep the editor closed on the publication tree so it cannot recreate invalid sid
 An identical light pair for a newly enrolled model is included in rollback. Verify removal of both
 the light GLB and its sidecar. A divergent light model stops publication.
 
-Run `*-material-grove*,*-material-quarry*` in addition to the deadwood cases. The optional
-`hold:Q,6,camera` event keeps the camera key down without opening the quest log. Feed the three
-standalone logs per tier to repeated `--full-log` and `--light-log` flags. Generate the visual review
-with `python tools/material-sheets.py $before $after .shots/review.html` using the two smoke directories.
+After both imports, rerun `python tools/test_material_pipeline.py` and the texture check.
+Compare any changed import settings with the reviewed sidecars, especially normal compression,
+mipmaps and UIDs. An incremental scan may still reference retired textures. Reimport affected
+scenes in the disposable copy and require clean scans and resource logs before release.
+
+Run `*-materials*,*-material-grove*,*-material-quarry*,*-material-deadwood*` at seed 1. The optional
+`hold:Q,6,camera` event keeps the camera key down without opening the quest log. For each of
+`materials`, `material-grove`, `material-quarry` and `material-deadwood`, append one
+`--full-log $high --light-log $low` pair to the export check. Generate the paired review with
+`python tools/material-sheets.py $before $after .shots/review.html` using the two smoke directories.
+Add `--deadwood` for the six production trees or `--range` for the five grove camera positions.
 
 After reimport, run the `*-materials*` smoke cases at seed 1 and compare frames 10 and 21. For a slot-only
 intake test, generate `python tools/deadwood-stump.py .shots/stump.glb`. In a disposable copy replace

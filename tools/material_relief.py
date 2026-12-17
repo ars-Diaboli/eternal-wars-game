@@ -5,18 +5,35 @@ import math
 import struct
 
 
-def vectors(doc, binary, index):
-    accessor = doc["accessors"][index]
-    if accessor["type"] != "VEC3" or accessor["componentType"] != 5126 or "sparse" in accessor:
-        raise ValueError("Expected float3 authoring data")
-    view = doc["bufferViews"][accessor["bufferView"]]
-    start = accessor.get("byteOffset", 0)
-    stride = view.get("byteStride", 12)
-    if start < 0 or stride < 12 or start + (accessor["count"] - 1) * stride + 12 > view["byteLength"]:
-        raise ValueError("Invalid vertex range")
-    start += view.get("byteOffset", 0)
-    offsets = range(start, start + accessor["count"] * stride, stride)
-    values = [struct.unpack_from("<fff", binary, offset) for offset in offsets]
+def entry(table, index):
+    if type(index) is not int or not 0 <= index < len(table):
+        raise ValueError("Invalid glTF table index")
+    return table[index]
+
+
+def element_offsets(doc, binary, accessor, width, alignment):
+    """Bound each element to its view and that view to the declared GLB buffer and actual bytes."""
+    view = entry(doc["bufferViews"], accessor.get("bufferView"))
+    base, length = view.get("byteOffset", 0), view.get("byteLength")
+    start, count = accessor.get("byteOffset", 0), accessor.get("count")
+    stride = view.get("byteStride", width)
+    size = doc["buffers"][0].get("byteLength")
+    if (view.get("buffer") != 0 or "sparse" in accessor
+            or any(type(v) is not int or v < 0 for v in (base, length, start, count, stride, size))
+            or not count or stride < width or stride % alignment or start % alignment or base % alignment
+            or base + length > size or size > len(binary) or start + (count - 1) * stride + width > length):
+        raise ValueError("Invalid GLB element range")
+    return range(base + start, base + start + count * stride, stride)
+
+
+def vectors(doc, binary, index, dimensions=3):
+    accessor = entry(doc["accessors"], index)
+    if (accessor["type"] != f"VEC{dimensions}" or accessor["componentType"] != 5126
+            or accessor.get("normalized", False)):
+        raise ValueError(f"Expected float{dimensions} authoring data")
+    vector = struct.Struct("<" + "f" * dimensions)
+    offsets = element_offsets(doc, binary, accessor, vector.size, 4)
+    values = [vector.unpack_from(binary, offset) for offset in offsets]
     if not all(math.isfinite(v) for point in values for v in point):
         raise ValueError("Nonfinite vertex")
     return offsets, values
@@ -25,10 +42,10 @@ def vectors(doc, binary, index):
 def lobes(doc, binary, part, positions, height):
     """The two broadleaves use bent six-vertex fans. Taper tips in valleys between crown lobes."""
     offsets, points = positions
-    accessor = doc["accessors"][part["indices"]]
-    view = doc["bufferViews"][accessor["bufferView"]]
-    start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
-    code = {5123: "H", 5125: "I"}[accessor["componentType"]]
+    accessor = entry(doc["accessors"], part.get("indices"))
+    code = {5121: "B", 5123: "H", 5125: "I"}[accessor["componentType"]]
+    width = struct.calcsize(code)
+    start = element_offsets(doc, binary, accessor, width, width).start
     if len(points) % 6 or accessor["count"] != 2 * len(points):
         raise ValueError("Unexpected broadleaf fan topology")
     limits = [(min(axis), max(axis)) for axis in zip(*points)]

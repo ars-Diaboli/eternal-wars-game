@@ -1,0 +1,220 @@
+{
+  "formatVersion": 48,
+  "name": "Deadwood finish pairs",
+  "description": "Marsh willow and hanging crown, winter elm and fallen tree, dry spruce and silver poplar. Twin birch and charred oak are controls.",
+  "width": 24,
+  "height": 20,
+  "terrain": [
+    [
+      "wwwwwwwwwtttnnnnnnnnnnnn",
+      "wwwwwwwwwtttnnnnnnnnnnnn",
+      "wwwwwwwwwtttnnnnnnnnnnnn",
+      "wwwwwwwwwtttnnnnnnnnnnnn",
+      "wwwwwwwwwtttnnnnnnnnnnnn",
+      "wwwwwwwwwtttnnnnnnnnnnnn",
+      "wwwwwwwwwtttnnnnnnnnnnnn",
+      "wwwwwwwwwtttnnnnnnnnnnnn",
+      "wwwwwwwwwtttnnnnnnnnnnnn",
+      "xxxxxxxxxxtttnnnnnnnnnnn",
+      "xxxxxxxxxxtttnnnnnnnnnnn",
+      "wwwwwwwwwwwccccccccccccc",
+      "wwwwwwwwwwwccccccccccccc",
+      "wwwwwwwwwwwccccccccccccc",
+      "wwwwwwwwwwwccccccccccccc",
+      "wwwwwwwwwwwccccccccccccc",
+      "wwwwwwwwwwwccccccccccccc",
+      "wwwwwwwwwwwccccccccccccc",
+      "wwwwwwwwwwwccccccccccccc",
+      "wwwwwwwwwwwccccccccccccc"
+    ]
+  ],
+  "heights": [
+    [
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888",
+      "8888888888888888888888888"
+    ]
+  ],
+  "roads": [
+    [
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "..............c.........",
+      "ccccccccccccccc.........",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................",
+      "........................"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "rules": {
+    "graceDays": 0
+  },
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue",
+      "owner": 0,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.footman",
+          "count": 12
+        }
+      ],
+      "x": 11,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "id": 2,
+      "name": "Red",
+      "owner": 1,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "inferno.imp",
+          "count": 15
+        }
+      ],
+      "x": 22,
+      "y": 19,
+      "level": 0
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.dead-tree.small",
+      "x": 8,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.dead-tree.small",
+      "x": 9,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.dead-tree.small",
+      "x": 10,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.deadwood.windthrow",
+      "x": 11,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.dead-tree.small",
+      "x": 13,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.dead-tree.small",
+      "x": 9,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.dead-tree.small",
+      "x": 8,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.dead-tree.small",
+      "x": 13,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "id": 7,
+      "definition": "mine.gold",
+      "x": 13,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "id": 8,
+      "definition": "monster",
+      "x": 13,
+      "y": 11,
+      "level": 0,
+      "creature": "inferno.imp",
+      "count": 9,
+      "disposition": "Savage",
+      "neverFlees": true
+    },
+    {
+      "kind": "chest",
+      "id": 9,
+      "definition": "chest",
+      "x": 11,
+      "y": 13,
+      "level": 0
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 # Master material library and environment rework
 
-**Proposal · 17 December 2026 · Static environment art**
-Start with three dead trees and a charred control. Prove that the same wood reads well on different shapes, that a new model can use it without another texture set, and that both apps ship the intended resources. Then test a living tree and a stone family before committing to broad conversion.
+**Completed · 17 December 2026 · Static environment art**
+The [closeout review](material-closeout.md) covers the production batch, export and performance checks. The shared catalog supplies 19 models with 20 named finishes. Further conversions follow the same review criteria when there is a specific benefit.
 
 The visual goal is a landscape that looks coherent at play distance while players can still tell species, terrain, blockers and rewards apart. The production goal is to make adding a convincing new silhouette cheap. Success includes rejecting a reuse opportunity when it erases identity.
 
-## What we have
+## Starting inventory
 
 A working-tree count under `src/Godot/EternalWars.Godot.Assets/models/nature/`, excluding import sidecars, other folders and Godot caches. Sizes are logical file lengths divided by 1,048,576, rounded to one decimal.
 
@@ -25,7 +25,7 @@ Reading the JSON chunk of each full GLB and counting each `images[].uri` once pe
 
 Treat a **master** as a small shading recipe, a **finish** as a named set of maps and defaults, and a **binding** as the assignment of that finish to a model surface. Many meshes can use one finish. Several finishes can use one master. One bark colour change should require a parameter or a small mask, never a cloned shader.
 
-| Proposed master | First finishes and consumers | Art and cost controls |
+| Design options | Possible finishes and consumers | Art and cost controls |
 |---|---|---|
 | Opaque tileable | `bark-dead`, `bark-oak`, `bark-pine`, aged timber, masonry, grey rock, ochre, slate and basalt | Standard lit material first. Set physical repeat size, roughness, normal strength and restrained tint per finish. Keep grain aligned and stone faces broad. |
 | Cutout foliage | Oak clusters, conifer needles, alpine shrubs, dry thorn, reeds | Extend existing canopy wind. Specify cutout, sidedness, root anchoring, shadow and mip coverage per family. Keep bark opaque. |
@@ -36,16 +36,17 @@ Start from the [material briefs](../content/prompts/environment/materials.md). B
 
 ### Files and ownership
 
-Proposed layout relative to the shared assets root, plus tooling in the repository. Names below illustrate the contract.
+The CSV files are authoritative. Paths starting with `models/` are relative to the shared assets root.
 
 ```text
-tools/materials/finishes.csv             authored finish definitions
-tools/materials/bindings.csv             authored per-model assignments
-models/materials/masters/                shared resources for common shading behavior
-models/materials/textures/               full maps, one canonical path per image
-models/materials/256/textures/           generated light maps
-models/materials/finishes/bark-dead.tres
-models/materials/256/finishes/bark-dead.tres
+src/Core/data/material-finishes.csv      finish IDs, map stems and recipes
+src/Core/data/material-bindings.csv      variants, source surfaces, ordered slots and finishes
+tools/material_library.py                recipe validation and resource generation
+tools/material_relief.py                 geometry and vertex colour treatments
+models/nature/textures/                  full maps
+models/nature/256/textures/              generated light maps
+models/materials/finishes/bark_dead.tres
+models/materials/256/finishes/bark_dead.tres
 models/nature/deadtree_gnarled_oak.glb
 ```
 
@@ -54,7 +55,7 @@ models/nature/deadtree_gnarled_oak.glb
 - **Rendering** owns lookup, caching, preload and fallback in the shared Godot library. Game and MapEditor select the same finishes. Core stays engine-free. Keep existing catalog mappings authoritative for which variant is selected.
 - **Review** owns the approved before/after sheet, exception reason and measured costs. A master edit lists every dependent finish and affected model. Recheck representative users of every layout and both tiers before merging.
 
-| Record | Required data |
+| Review record | Check across catalog, recipes, source files and art notes |
 |---|---|
 | Finish | Stable ID, recipe and layout version, map paths or scalar defaults, colour space, physical tile size or atlas regions, normal convention, channel use, cutoff, culling, wind and shadow policy, allowed tint range, source/credit |
 | Binding | Catalog variant if needed, GLB path, node/mesh and unique slot name, expected surface and UV layout, finish ID, permitted overrides, vertex channel meaning, protected/legacy flag |
@@ -129,14 +130,14 @@ The four scenarios passed at each of four stages (before, parity, reuse, stump).
 pilot packs reproduced all three GLBs with zero second-run differences. None exceeded the simplification
 threshold, so a fixture exercised the simplified hash chain. Both apps passed the two binding orders,
 preview reuse and a light/full/light cycle. The standalone Windows pack had two distinct finish targets.
-High and Medium logs each showed one load per finish and map, all from the requested tier. The scope
-remains the three ADR-584 trees. Raw artist packs still need a comparison when available.
+High and Medium logs each showed one load per finish and map, all from the requested tier. This initial check covered
+the three ADR-584 trees. The [production check](material-closeout.md) covers all enrolled meshes.
 
 ### 4. Prove visual range, then migrate in waves
 
-**First batch implemented** — The [review and measured deltas](material-waves.md) cover ten models,
-two per work package, with unchanged neighbours. The next 5–10 model batch can proceed under the
-[acceptance criteria](#acceptance-and-reporting) below.
+The [paired trials](material-waves.md) cover ten models, two per work package, with unchanged neighbours.
+The [production review](material-closeout.md) covers six more dead trees. The table sets art direction
+for prospective users as well as the reviewed models. Enrollment is selective.
 
 | Order | Work package | Art direction and acceptance |
 |---|---|---|
@@ -177,4 +178,4 @@ machine for each app. Establish minimum specifications separately through repres
 
 **Batch report** — Record revision, affected IDs, master version, settings, fixtures, views inspected, defects corrected, before/after metrics, test failures or missing coverage, decision and rollback files. Compare the first two waves' actual hours per conversion class and bytes retired per family before estimating the rest. Stop a wave if its second consumer needs extensive exceptions, if gameplay becomes less clear or if cost grows without an approved visual benefit.
 
-**First implementation milestone** — Deliver the read-only inventory, fixed deadwood scene and parity renders together. The first bulk conversion decision follows the independent chestnut test, living canopy and stone reviews, and a clean export.
+For further art intake, follow the [generation and restoration workflow](../technical/development.md#deadwood-finish). Keep a satisfactory bespoke surface when neither appearance nor measured cost improves.
