@@ -20,7 +20,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// ADR-552): the light set's copy in the folder's <c>256/</c> where there is one, else the full file.
 /// </summary>
 /// <param name="textures">The texture set, its pictures' largest side in pixels (the graphics level's, or the editor's preference).</param>
-internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full)
+/// <param name="groundCatalog">Only the process-wide ground clutter catalog publishes prepared plants.</param>
+internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full, bool groundCatalog = false)
 {
     public const string Folder = "res://shared/models/scenery/";
 
@@ -64,6 +65,11 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
     /// <summary>How far a dressed model is sunk into the ground, in tiles, so its foot does not float on a slope.</summary>
     private const float Sink = 0.03f;
+
+    // The light clutter catalog already owns these prepared meshes for the life of the process.
+    // Reopening their GLBs during reveal can reacquire a material while its C# handle is being
+    // released. Share only exact file and wind matches, never a light copy for a full-size file.
+    private static readonly Dictionary<string, (float Wind, SceneryModel Model)> GroundPlants = new(StringComparer.Ordinal);
 
     private readonly Dictionary<string, SceneryModel?> _loaded = [];
     private readonly Dictionary<(string Row, string Family), SceneryModel?> _found = [];
@@ -120,7 +126,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1) : FilesOf(FolderOf(art), art.Model).Take(1));
         }
 
-        foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_requested.Contains(p)))
+        foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_requested.Contains(p) && !GroundPlants.ContainsKey(p)))
         {
             if (ResourceLoader.LoadThreadedRequest(path) == Error.Ok)
             {
@@ -328,9 +334,21 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
         foreach (var path in FilesOf(folder, name))
         {
+            var wind = sway ?? SwayOf(path);
+            if (folder == ClutterFolder && GroundPlants.TryGetValue(path, out var plant) && plant.Wind == wind)
+            {
+                return plant.Model;
+            }
+
             if (LoadSource(path, binding is not null) is { } model)
             {
-                return Prepare(path, model, binding, sway ?? SwayOf(path));
+                var ready = Prepare(path, model, binding, wind);
+                if (groundCatalog && folder == ClutterFolder)
+                {
+                    GroundPlants[path] = (wind, ready);
+                }
+
+                return ready;
             }
         }
 
@@ -483,7 +501,10 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         var (cos, sin) = (MathF.Abs(MathF.Cos(slant)), MathF.Abs(MathF.Sin(slant)));
         var size = Bounds.Size;
         var (across, deep) = ((size.X * cos) + (size.Z * sin), (size.X * sin) + (size.Z * cos)); // the turned model's box
-        var scale = Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(across, 0.01f), drawn.Height * MapSpace.TileSize / Math.Max(deep, 0.01f)));
+        // The last row of a mine is the approach, including a possible independent guard (ADR-599).
+        var outside = drawn == BuiltInMapObjects.MineFootprint || drawn == BuiltInMapObjects.CompactMineFootprint;
+        var depth = outside ? drawn.Height - 1 : drawn.Height;
+        var scale = Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(across, 0.01f), depth * MapSpace.TileSize / Math.Max(deep, 0.01f)));
         // Visual scale only. Centre pickups on their original visit cell (ADR-587).
         scale *= known.Definition.Id switch
         {
@@ -520,7 +541,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         var origin = new Vector3(
             corner.X + ((lying.Width - 1) * MapSpace.TileSize / 2),
             ground == float.MaxValue ? corner.Y : ground,
-            corner.Z + ((lying.Height - 1) * MapSpace.TileSize / 2));
+            corner.Z + (((outside ? depth : lying.Height) - 1) * MapSpace.TileSize / 2));
         if (known.Definition.ArtifactTier.HasValue)
         {
             origin.Y += 0.13f;

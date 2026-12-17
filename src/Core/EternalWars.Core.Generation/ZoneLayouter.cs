@@ -10,7 +10,7 @@ public enum LayoutStrategy
 {
     /// <summary>
     /// Organic: zone centres are placed with a spring model (zones that are joined pull together, all repel), then every tile goes
-    /// to the nearest centre, weighted so each zone gets its share of the map.
+    /// to the nearest centre on a gently bent plane, weighted so each zone gets its share of the map.
     /// </summary>
     Voronoi,
 
@@ -21,7 +21,7 @@ public enum LayoutStrategy
 /// <summary>
 /// Stage 1 of the generator (ADR-064): divides the map into zones in proportion to their weights, so that zones the template
 /// joins touch, every zone is one piece, and every level is covered. Deterministic from (template, size, seed, strategy);
-/// draws only from the <c>layout</c> stream of <see cref="SeedStreams"/>, one per level, and uses only exact arithmetic
+/// draws only from the <c>layout</c> and <c>contours</c> streams of <see cref="SeedStreams"/>, one per level, and uses only exact arithmetic
 /// (<c>+ − × ÷ √</c> on doubles), so the same seed gives the same layout on every platform.
 /// </summary>
 public static class ZoneLayouter
@@ -87,6 +87,8 @@ public static class ZoneLayouter
             // Voronoi searches on a small map (cheap) and paints the winner at full size, where the contacts scale up with it.
             var grid = new int[size * size];
             var mirror = symmetry == TemplateSymmetry.None ? null : new Mirror(symmetry, template.MirrorOf());
+            var contours = strategy == LayoutStrategy.Voronoi
+                ? ZoneContours.Create(size, members.Count, symmetry, streams.For("contours", level)) : null;
             var bestOpen = int.MaxValue;
             var bestCoarse = int.MaxValue;
             var coarse = Math.Min(size, CoarseSize);
@@ -96,14 +98,15 @@ public static class ZoneLayouter
                 if (strategy == LayoutStrategy.Voronoi)
                 {
                     var (solution, coarseOpen) = Refine(coarse, members, levelEdges, weights, Solve(coarse, zones.Count, members, weights, levelEdges, random, layered: attempt % 2 == 0, mirror), random, mirror);
-                    if (coarseOpen >= bestCoarse && bestOpen != int.MaxValue)
+                    // Equally good coarse layouts can have very different widths at a curved pass.
+                    if (coarseOpen > bestCoarse)
                     {
-                        continue; // not worth painting at full size unless it is better than what the small map gave before
+                        continue;
                     }
 
                     bestCoarse = Math.Min(bestCoarse, coarseOpen);
 
-                    Paint(tried, size, members, weights, solution, (double)size / coarse, balance: size > coarse ? 6 : 0, mirror);
+                    Paint(tried, size, members, weights, solution, (double)size / coarse, mirror, contours);
                 }
                 else
                 {
@@ -235,14 +238,14 @@ public static class ZoneLayouter
     }
 
     /// <summary>A few rounds of: paint, then grow the weight of zones below their share and (by <paramref name="drift"/>) move centres towards the middle of their cells.</summary>
-    private static void Balance(int[] grid, int size, List<int> members, double[] x, double[] y, double[] power, double[] target, int rounds, double drift, Mirror? mirror = null)
+    private static void Balance(int[] grid, int size, List<int> members, double[] x, double[] y, double[] power, double[] target, int rounds, double drift, Mirror? mirror = null, (double X, double Y)[]? contours = null)
     {
         var count = new int[x.Length];
         var sumX = new double[x.Length];
         var sumY = new double[x.Length];
         for (var round = 0; round < rounds; round++)
         {
-            Assign(grid, size, members, x, y, power);
+            Assign(grid, size, members, x, y, power, contours);
             Array.Clear(count);
             Array.Clear(sumX);
             Array.Clear(sumY);
@@ -335,23 +338,22 @@ public static class ZoneLayouter
     }
 
     /// <summary>
-    /// Paints the power diagram of a solution (scaled to another map size, and re-balanced there by <paramref name="balance"/> rounds
-    /// so every zone gets its share of the bigger map) into the grid; a zone that lost every tile gets the one nearest its centre.
+    /// Scale the solution and rebalance on the curved plane. A zone that lost every tile gets the one nearest its centre.
     /// </summary>
-    private static void Paint(int[] grid, int size, List<int> members, double[] weights, VoronoiSolution solution, double scale, int balance, Mirror? mirror = null)
+    private static void Paint(int[] grid, int size, List<int> members, double[] weights, VoronoiSolution solution, double scale, Mirror? mirror, (double X, double Y)[]? contours)
     {
         var x = solution.X.Select(v => v * scale).ToArray();
         var y = solution.Y.Select(v => v * scale).ToArray();
         var power = solution.Power.Select(v => v * scale * scale).ToArray();
-        if (balance > 0)
+        if (members.Count > 1)
         {
             var total = members.Sum(m => weights[m]);
             var target = new double[weights.Length];
             members.ForEach(m => target[m] = (double)size * size * weights[m] / total);
-            Balance(grid, size, members, x, y, power, target, balance, 0, mirror);
+            Balance(grid, size, members, x, y, power, target, 12, 0, mirror, contours);
         }
 
-        Assign(grid, size, members, x, y, power);
+        Assign(grid, size, members, x, y, power, contours);
         mirror?.Grid(grid, size);
         foreach (var m in members.Where(m => !grid.Contains(m)))
         {
@@ -421,12 +423,11 @@ public static class ZoneLayouter
         };
     }
 
-    private static void Assign(int[] grid, int size, List<int> members, double[] x, double[] y, double[] power)
+    private static void Assign(int[] grid, int size, List<int> members, double[] x, double[] y, double[] power, (double X, double Y)[]? contours = null)
     {
         for (var i = 0; i < grid.Length; i++)
         {
-            var px = (i % size) + 0.5;
-            var py = (i / size) + 0.5;
+            var (px, py) = contours?[i] ?? ((i % size) + 0.5, (i / size) + 0.5);
             var best = members[0];
             var bestCost = double.MaxValue;
             foreach (var m in members)
@@ -489,14 +490,7 @@ public static class ZoneLayouter
         private int Tile(int index, int size)
         {
             var (x, y) = (index % size, index / size);
-            var (nx, ny) = symmetry switch
-            {
-                TemplateSymmetry.Vertical => (size - 1 - x, y),
-                TemplateSymmetry.Horizontal => (x, size - 1 - y),
-                TemplateSymmetry.Diagonal => (y, x),
-                TemplateSymmetry.HalfTurn => (size - 1 - x, size - 1 - y),
-                _ => (size - 1 - y, x),
-            };
+            var (nx, ny) = ZoneLayout.Image(symmetry, x, y, size);
             return (ny * size) + nx;
         }
 

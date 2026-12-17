@@ -175,6 +175,14 @@ public static class ConnectionPlacer
 
         bool CanOpen(MapPosition tile)
         {
+            // A curved border can fold a third zone's wall into the mouth of a wide pass.
+            // Its ground may be out of sight, but opening the tip would bypass its own guard.
+            var owner = map.Layout.ZoneAt(tile.X, tile.Y, level);
+            if (strict && owner != a && owner != b)
+            {
+                return false;
+            }
+
             for (var dy = -1; dy <= 1; dy++)
             {
                 for (var dx = -1; dx <= 1; dx++)
@@ -413,7 +421,8 @@ public static class ConnectionPlacer
 
         if (radius > 0)
         {
-            foreach (var tile in inWall.Where(t => map.Map.GetTerrain(t) == TerrainPainter.WallTerrain).ToList())
+            foreach (var tile in inWall.Where(t => map.Map.GetTerrain(t) == TerrainPainter.WallTerrain &&
+                map.Layout.ZoneAt(t.X, t.Y, level) is var zone && (zone == a || zone == b)).ToList())
             {
                 foreach (var w in way)
                 {

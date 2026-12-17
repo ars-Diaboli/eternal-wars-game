@@ -2,7 +2,17 @@
 
 Prompts for the adventure map's **mines**: the worked mine, its abandoned form and the deposit it is built from. All three use the
 mine's footprint from `BuiltInMapObjects`. For a text-to-3D or image-to-3D model (or a concept-art pass first). The designs are original.
-This file has the **ore mine** for now. The other five mines follow the same rules and the same opening sentences.
+The ore example below describes the art direction. The 18 models in the game are built by `tools/mine-models.py`.
+Each working mine has equipment specific to its trade. Keep the key resource visible in all three states.
+
+| Resource | Working site | Abandoned site | Deposit |
+|---|---|---|---|
+| Lumber | Waterwheel, saw bench and stacked logs | Stripped wheel and collapsed roof | Timber stockpile |
+| Ore | Braced tunnel, rails and loaded cart | Boarded shaft and spilled ore | Rust-orange seam |
+| Gold | Lift, sluice and washing pans | Torn decking and a fallen wheel | Gold streaks through dark rock |
+| Crystal | Timber hoist and cut stone steps | Broken hoist and dull shards | Jagged crimson crystals |
+| Mercury | Brick chimney, copper still and receivers | Broken furnace and roof | Cinnabar in pale rock |
+| Sulfur | Drying beds, kiln and baskets | Cracked kiln and broken racks | Yellow vent and mineral crust |
 
 ## Use a prompt
 
@@ -29,11 +39,10 @@ another game's design
 
 ## Output
 
-- **Footprint**: **3 tiles wide and 2 deep** (`BBB` / `BVB`; 1 tile = 1 Godot unit, about 2 m). The **entrance** is the front-middle
-  tile, where a hero steps to flag the mine. The front faces **+Z**, Y is up and the bottom is flat at Y = 0. The game centres the
-  model's bounding box on the footprint and shrinks it to fit, so it should fill the 3 × 2 box. A thin base of the mine's own ground
-  (packed earth, gravel, spoil) inside the footprint is fine.
-- **Entrance tile**: kept low and open, at most 0.15 units high: rails, gravel, a trodden path. The adit or gate faces it.
+- The **3 × 2 body** fills the two blocked rows (`BBB` / `BBB`). One tile is one Godot unit. The front faces **+Z**, Y is up
+  and the bottom sits at Y = 0. Packed earth, gravel and spoil stay inside the body. The front centre can hold equipment.
+- The **entrance** is one cell beyond the front edge (`.V.`, ADR-599). Face the gate or work yard towards it. Keep the entire
+  third row clear for a hero, guard, road and adjacent objects.
 - **Height**: the tallest part (headframe, chimney) at most **1.6 units**, kept to the **back-left or back-right**. Everything else stays
   under 0.8 units so heroes behind the mine stay in sight.
 - **Banner**: the game plants the owner's banner on a pole over the **back-middle tile**, from about 0.5 to 1.1 units high. Keep that spot
@@ -53,8 +62,8 @@ another game's design
 ## Ore mine
 
 **The look in brief.** A working iron mine cut into a low hill of **dark grey stone stained rust-brown**. A **timber-framed adit** (a
-tunnel mouth propped with heavy beams) sits at the middle of the back row and opens toward the entrance. Rails run out of the adit across
-the entrance tile. A **timber headframe** with a big hoist wheel stands at the back-left. The front-left holds a squat **stone roasting
+tunnel mouth propped with heavy beams) sits at the middle of the back row and opens toward the entrance. Rails run from the adit across
+the work yard and stop at its edge. A **timber headframe** with a big hoist wheel stands at the back-left. The front-left holds a squat **stone roasting
 kiln** with a small ember glow. The front-right holds timber **ore bins** heaped with fist-sized rust-streaked ore, and a loaded cart.
 The palette is dark grey stone, rust-brown and ochre, dark timber and black iron, with metal flecks glinting in the ore. There is no gold
 and no crystal, so it cannot be mistaken for the gold mine or the crystal pond. Its name in the game is "Ore pit" (`mine.ore`; +2 ore a day).
@@ -74,7 +83,7 @@ iron rails running out of it to the front edge; at the back left a tall timber h
 going down a shaft; at the front left a squat round stone kiln for roasting ore, a faint orange ember glow at its mouth in the emissive
 map; at the front right two timber bins heaped with fist-sized lumps of dark grey iron ore with rust streaks and glinting metal flecks,
 and a wooden mine cart full of the same ore on the rails; a pick and a shovel leaning on the bins. Fits inside a 3 by 2 tile rectangle,
-3 units wide and 2 deep, the front middle kept low and open, the headframe up to 1.6 units tall, everything else under 0.8.
+3 units wide and 2 deep, all parts inside the front edge, the headframe up to 1.6 units tall, everything else under 0.8.
 ```
 
 **`object_mine_abandoned_ore.glb`** · `mine.abandoned.ore`
@@ -87,7 +96,7 @@ stone stained with rust-brown streaks: in the middle of the hill the old tunnel 
 curtain of stitched hides hung across it, crude bone charms and claw marks on the beams; at the back left the timber headframe fallen
 over, its hoist wheel broken and lying on its side; at the front left the stone kiln cold and cracked; at the front right the timber
 bins split open and the spilled ore overgrown with pale cave fungus, a mine cart tipped over off twisted rails; dark wet stains and a
-few gnawed bones. Fits inside a 3 by 2 tile rectangle, 3 units wide and 2 deep, the front middle kept low and open, the fallen headframe
+few gnawed bones. Fits inside a 3 by 2 tile rectangle, 3 units wide and 2 deep, all parts inside the front edge, the fallen headframe
 under 1.0 unit tall, everything else under 0.8.
 ```
 
@@ -99,18 +108,17 @@ fantasy, realistic PBR materials, worn and hard-working, chunky readable shapes 
 ground, no characters, no flags. An untouched iron ore deposit, the site of a future mine: a low hill of dark grey stone stained with
 rust-brown streaks, a broad rust-red seam of iron ore with glinting metal flecks breaking out of its front face in the middle, loose
 lumps of ore at its foot; three wooden surveyor's stakes with faded red rags marking the spot, a single pickaxe driven into the seam.
-Fits inside a 3 by 2 tile rectangle, 3 units wide and 2 deep, the front middle kept low and open, the hill up to 0.8 units tall.
+Fits inside a 3 by 2 tile rectangle, 3 units wide and 2 deep, all parts inside the front edge, the hill up to 0.8 units tall.
 ```
 
 **Avoid** on the ore mine: shiny gold or coloured crystals in the ore, a castle-like stone keep, a working mine that looks ruined, an
-abandoned mine with Troglodytes in it, a deposit that already has buildings. The three forms must not differ in outline: the same hill,
-tunnel in the same place.
+abandoned mine with Troglodytes in it, a deposit that already has buildings. Keep the same geology and enough of the original silhouette to recognise the site after a change of state.
 
 ## After generating
 
 1. Look at each model from above at the map's angle, about 90 px wide, on grass, snow, sand, lava and subterranean ground: one clear
    shape, its resource read at a glance, the entrance plain.
-2. Check the 3 × 2 box, the low entrance tile, the clear back-middle spot for the banner, the height and the triangle budget, and that the
+2. Check the 3 × 2 box, the clear outside entrance, the clear back-middle spot for the banner, the height and the triangle budget, and that the
    glow is small.
 3. Put the ore mine beside `object_pile_ore.glb`: the same ore. Put the three forms side by side: the same place in three states.
 4. Put the files in `src/Godot/EternalWars.Godot.Assets/models/objects/` (pictures inside the file go beside it in `textures/`, at most

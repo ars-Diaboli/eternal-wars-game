@@ -468,7 +468,12 @@ public sealed class GameState
     public IReadOnlyList<T> ObjectsById<T>()
         where T : MapObject => _index.OfTypeById<T>();
 
-    /// <summary>The object occupying <paramref name="position"/> (blocked or visit cell), if any.</summary>
+    internal MapObject? CoveredSiteAt(MapPosition position) => _index.CoveredAt(position);
+
+    internal bool ObjectFits(MapPosition at, MapObjectKind kind, FootprintCell cell, IReadOnlySet<MapObject>? moving) =>
+        _index.Fits(at, kind, cell, moving);
+
+    /// <summary>The object on a blocked or visit cell. A neutral guard takes priority over the site at its feet.</summary>
     public (MapObject Object, FootprintCell Cell)? ObjectCellAt(MapPosition position) => _index.CellAt(position);
 
     /// <summary>Highest assigned hero id, including removed heroes (ADR-568).</summary>

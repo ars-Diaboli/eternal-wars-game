@@ -32,7 +32,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// has a model (<see cref="SceneryModels"/>, ADR-429, shared by the levels), and any other object with a model of its own (a resource pile,
 /// ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. Artifacts carry a tier-specific rim and glints (ADR-587). A town's
 /// chimneys smoke (ADR-487); an owned object's flag is a banner on a pole flapping in the wind (<c>shaders/banner.gdshader</c>, ADR-489). A
-/// caption shows within
+/// caption, when enabled and its entrance explored, shows within
 /// <see cref="CaptionRange"/> of the camera, and on the object under the pointer (<see cref="MapViewContext.Pointed"/>) from any distance.
 /// </remarks>
 public partial class MapObjectsView : Node3D
@@ -79,7 +79,7 @@ public partial class MapObjectsView : Node3D
     private readonly HashSet<CellBatch> _changedBatches = [];
     private readonly Callable _upload;
     private bool _uploadPending;
-    private readonly Dictionary<MapPosition, MapObjectId> _objectAt = [];
+    private readonly DrawnObjectTiles _objectsAt = new();
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
 
     /// <summary>The objects with a tile drawn in each square of 8 tiles, to find those a reshape reaches (ADR-533).</summary>
@@ -150,6 +150,7 @@ public partial class MapObjectsView : Node3D
                 context.ViewerChanged += RebuildAll;
                 context.HiddenChanged += ShowLayers;
                 context.PointedChanged += ShowPointedCaption;
+                context.ObjectLabelsChanged += RefreshCaptions;
                 ArtifactColours.Changed += RefreshArtifacts;
             },
             () =>
@@ -157,9 +158,11 @@ public partial class MapObjectsView : Node3D
                 context.ViewerChanged -= RebuildAll;
                 context.HiddenChanged -= ShowLayers;
                 context.PointedChanged -= ShowPointedCaption;
+                context.ObjectLabelsChanged -= RefreshCaptions;
                 ArtifactColours.Changed -= RefreshArtifacts;
             });
         var events = context.Events;
+        this.SubscribeWhileInTree<TilesRevealed>(events, EntrancesRevealed);
         this.SubscribeWhileInTree<KnownObjectsChanged>(events, e =>
         {
             if (e.Player == _context.Viewer)
@@ -182,7 +185,7 @@ public partial class MapObjectsView : Node3D
         // The editor painted the ground: what stands there may now be drawn in another family's model (ADR-429).
         this.SubscribeWhileInTree<TerrainPainted>(events, e => e.Positions
             .Where(p => p.Level == _level)
-            .Select(p => _objectAt.TryGetValue(p, out var id) ? id : (MapObjectId?)null)
+            .Select(_objectsAt.At)
             .OfType<MapObjectId>()
             .Distinct()
             .ToList()
@@ -294,7 +297,7 @@ public partial class MapObjectsView : Node3D
         {
             foreach (var tile in _tilesOf.GetValueOrDefault(id) ?? [])
             {
-                _objectAt[tile] = id;
+                _objectsAt.Add(tile, _drawn[id]);
             }
         }
 
@@ -339,11 +342,7 @@ public partial class MapObjectsView : Node3D
 
         foreach (var tile in _tilesOf.Remove(id, out var tiles) ? tiles : [])
         {
-            if (_objectAt.GetValueOrDefault(tile) == id)
-            {
-                _objectAt.Remove(tile);
-            }
-
+            _objectsAt.Remove(tile, id);
             if (_inBucket.TryGetValue((Bucket(tile.X), Bucket(tile.Y)), out var bucket))
             {
                 bucket.Remove(id);
@@ -439,7 +438,7 @@ public partial class MapObjectsView : Node3D
         foreach (var (dx, dy, cell) in known.Footprint.OccupiedCells)
         {
             var tile = known.Position.Offset(dx, dy);
-            _objectAt[tile] = known.Id;
+            _objectsAt.Add(tile, known);
             tiles.Add(tile);
             var square = (Bucket(tile.X), Bucket(tile.Y));
             if (!_inBucket.TryGetValue(square, out var bucket))
@@ -527,12 +526,22 @@ public partial class MapObjectsView : Node3D
             cells.Add(Piece(part.Shape, part.Size, PlaceholderModel.BasisOf(part), ground + part.Position, part.Color));
         }
 
-        var top = MapSpace.ToGround(map, known.Position) + new Vector3((known.Footprint.Width - 1) / 2f, 0.9f, 0);
         if (known.Definition.Kind is MapObjectKind.Mine or MapObjectKind.Town or MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
         {
-            // The owner's banner on its pole (ADR-489), flapping; the cloth runs from the pole along +X.
+            var top = origin + new Vector3((known.Footprint.Width - 1) / 2f, 0.9f, 0);
+            var length = 0.55f;
+            if (model is not null && MapObjectKinds.Get(known.Definition.Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite)
+            {
+                // Keep the flag above the roof and the mast planted even in an open shaft yard.
+                var bounds = model.Place(map, known) * model.Bounds;
+                top.Y = Math.Max(top.Y, bounds.End.Y + 0.16f);
+                length = top.Y - bounds.Position.Y + 0.155f;
+            }
+
+            // The owner's banner on its pole (ADR-489), flapping. The cloth runs from the pole along +X.
             var colour = known.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral;
-            cells.Add(Piece(ModelShape.Box, new Vector3(0.03f, 0.55f, 0.03f), Basis.Identity, top + new Vector3(-0.16f, -0.12f, 0), PoleColour));
+            var pole = top + new Vector3(-0.16f, 0.155f - (length / 2), 0);
+            cells.Add(Piece(ModelShape.Box, new Vector3(0.03f, length, 0.03f), Basis.Identity, pole, PoleColour));
             cells.Add(Batch(BannerLook, Banner, top).Add(new Transform3D(Basis.Identity, top + new Vector3(0, 0.04f, 0)), colour));
         }
 
@@ -594,99 +603,6 @@ public partial class MapObjectsView : Node3D
         var batch = Batch(look, mesh, at);
         batch.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         return batch;
-    }
-
-    /// <summary>
-    /// The object's caption as <see cref="MapCaptions"/> gives it from what is known of it (ADR-541), over its entrance: a caption kept from an object that no longer has one if it
-    /// had none, its text set again if it reads otherwise, put away if it has none now.
-    /// </summary>
-    private void SetCaption(KnownObject known)
-    {
-        var text = MapCaptions.Of(known, _context.State.Creatures);
-        var had = _captions.TryGetValue(known.Id, out var caption);
-        if (text is null)
-        {
-            if (had)
-            {
-                _captions.Remove(known.Id);
-                Spare(caption.Label);
-            }
-
-            return;
-        }
-
-        if (had)
-        {
-            if (caption.Text != text)
-            {
-                caption.Label.Text = text;
-                _captions[known.Id] = (caption.Label, text);
-            }
-
-            return;
-        }
-
-        var position = MapSpace.ToGround(_context.State.Map, known.VisitPosition()) + Palette.CaptionOffset(known.Definition.Kind);
-        if (_spareCaptions.TryPop(out var label))
-        {
-            label.Text = text;
-            label.Position = position;
-            label.Visible = true;
-        }
-        else
-        {
-            label = new Label3D
-            {
-                Text = text,
-                Position = position,
-                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                PixelSize = 0.006f,
-                Modulate = Colors.White,
-                OutlineSize = 8,
-                VisibilityRangeEnd = CaptionRange,
-                VisibilityRangeEndMargin = 2f,
-                VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self,
-            };
-            AddChild(label);
-        }
-
-        _captions[known.Id] = (label, text);
-    }
-
-    /// <summary>A caption no object uses: hidden, showing only nearby again, kept for the next object that has one.</summary>
-    private void Spare(Label3D label)
-    {
-        if (label == _pointedCaption)
-        {
-            label.VisibilityRangeEnd = CaptionRange;
-            _pointedCaption = null;
-        }
-
-        label.Visible = false;
-        _spareCaptions.Push(label);
-    }
-
-    /// <summary>The caption of the object under the pointer shows from any distance; the one that was there goes back to showing only nearby.</summary>
-    private void ShowPointedCaption()
-    {
-        var pointed = _context.Pointed is { } tile && tile.Level == _level && _objectAt.TryGetValue(tile, out var id) && _captions.TryGetValue(id, out var caption)
-            ? caption.Label
-            : null;
-        if (pointed == _pointedCaption)
-        {
-            return;
-        }
-
-        if (_pointedCaption is not null && IsInstanceValid(_pointedCaption))
-        {
-            _pointedCaption.VisibilityRangeEnd = CaptionRange;
-        }
-
-        _pointedCaption = pointed;
-        if (pointed is not null)
-        {
-            pointed.VisibilityRangeEnd = 0; // no limit
-        }
     }
 
     private static object MeshLook(Mesh mesh, Material? finish) => finish is null ? mesh : (mesh, finish);

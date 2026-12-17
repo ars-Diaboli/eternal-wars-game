@@ -36,6 +36,22 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     }
 
     private bool _groundClutter = true;
+    private bool _showObjectLabels = viewer is null; // Editor annotations stay on. The game applies its saved preference.
+
+    public event Action? ObjectLabelsChanged;
+
+    public bool ShowObjectLabels
+    {
+        get => _showObjectLabels;
+        set
+        {
+            if (_showObjectLabels != value)
+            {
+                _showObjectLabels = value;
+                ObjectLabelsChanged?.Invoke();
+            }
+        }
+    }
     private bool _ghostOtherLevel;
     private MapLayer _hidden;
 

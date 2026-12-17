@@ -164,6 +164,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
             context.FogLook = settings.Fog;
             context.ShowGrid = settings.ShowGrid;
             context.GroundClutter = settings.GroundClutter;
+            context.ShowObjectLabels = settings.ShowObjectLabels;
             context.ShowHints = settings.Hints;
         }
 

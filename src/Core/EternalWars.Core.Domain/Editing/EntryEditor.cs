@@ -59,7 +59,7 @@ public sealed class EntryEditor
         var fits = EditResult.Ok; // the first cell's refusal: what placing gives (ObjectEditor.CanPlace)
         foreach (var (position, cell) in MapObject.Create(default, definition, tile).OccupiedCells())
         {
-            var check = PlacementRules.Fits(Scenario, position, cell);
+            var check = PlacementRules.Fits(Scenario, position, cell, placing: definition.Kind);
             cells.Add(new MoveCell(position, check == EditResult.Ok));
             fits = fits != EditResult.Ok ? fits : check;
         }

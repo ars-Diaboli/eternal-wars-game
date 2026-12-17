@@ -175,6 +175,37 @@ public class ZoneLayoutTests
     }
 
     [Fact]
+    public void CurvedBordersCanBendBackIntoTheSameZoneWithoutCuttingItInTwo()
+    {
+        var template = Duel();
+        var layout = ZoneLayouter.Layout(template, 96, 1);
+        // A straight Voronoi boundary cannot leave a zone and re-enter it on the same scan line.
+        // Require a substantial inlet, not just a single jagged tile.
+        bool Inlet(IEnumerable<int> line)
+        {
+            var runs = line.ToArray();
+            return Enumerable.Range(4, runs.Length - 8).Any(i =>
+                runs[i - 4] == runs[i + 4] && runs[i - 4] != runs[i] &&
+                runs[i - 1] == runs[i] && runs[i + 1] == runs[i]);
+        }
+
+        var axis = Enumerable.Range(0, layout.Size).ToArray();
+        Assert.Contains(axis, y => Inlet(axis.Select(x => layout.ZoneAt(x, y, 0))) ||
+            Inlet(axis.Select(x => layout.ZoneAt(y, x, 0))));
+        Assert.All(Enumerable.Range(0, template.Zones.Count), i => Assert.True(IsOnePiece(layout, i, 0)));
+        AssertAllTouch(template, layout, 1);
+    }
+
+    [Fact]
+    public void CurvedPassesPreserveTheTeamMapsRequiredContacts()
+    {
+        var template = BuiltInTemplates.Find("2v2")!;
+        var layout = ZoneLayouter.Layout(template, 96, 1);
+        Assert.Empty(layout.UnmetConnections);
+        AssertAllTouch(template, layout, 1);
+    }
+
+    [Fact]
     public void AnInvalidTemplate_OrSize_IsRefused()
     {
         Assert.Throws<ArgumentException>(() => ZoneLayouter.Layout(Duel() with { Name = "" }, 72, 1));

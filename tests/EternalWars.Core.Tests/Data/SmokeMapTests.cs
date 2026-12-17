@@ -95,7 +95,8 @@ public class SmokeMapTests
         var template = TemplateSerializer.Load(SmokeMap("connections.ewtemplate.json"));
         Assert.DoesNotContain(TemplateValidator.Validate(template), i => i.Severity == IssueSeverity.Error);
 
-        var map = MapGenerator.Generate(template, 72, 1);
+        // Check the map selected for the smoke run, including its normal fairness retries.
+        var map = MapGenerator.GenerateBest(template, 72, 1).Map;
 
         Assert.Empty(map.Problems);
         Assert.Single(map.Objects.OfType<MapGarrison>());

@@ -35,9 +35,9 @@ public class NativeTerrainTests
     [Fact]
     public void TheBattlefieldTerrain_DecidesWhoIsNative_SoTroglodytesAreAtHomeInAnAbandonedGoldMine()
     {
-        var state = Create(".........", ".........", "...A.....", ".........", "C.......B");
+        var state = Create(".........", ".........", ".........", "...A.....", "C.......B");
         state.GetHero(A).Army.Set(0, new CreatureStack("haven.footman", 20));
-        state.Map.SetTerrain(new MapPosition(3, 1), TerrainType.Grass);
+        state.Map.SetTerrain(new MapPosition(3, 2), TerrainType.Grass);
         Add<Mine>(state, BuiltInMapObjects.AbandonedMineId(ResourceType.Gold), 2, 0);
         var session = Start(state);
 

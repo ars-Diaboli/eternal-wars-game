@@ -43,8 +43,9 @@ HoMM3 rules. No sea travel: water and rock are impassable on foot (ADR-051).
   flat artifact bonus. Recomputed at the owner's turn start; 1500 without an army.
 
 ## Pathfinding
-Cheapest route; visible heroes and object bodies block; routes may only *end* on an object's entrance (gates continue on the other side);
-unexplored tiles are never used. Every step carries a day index for day markers. Heroes the player can't see don't affect the plan; movement
+Routes take the cheapest explored path around visible heroes and blocked object cells. Most entrances end the route.
+Gates continue on the other side. Unguarded mine and deposit entrances cost the normal road or terrain movement and allow
+the route to continue (ADR-599). Every step carries a day index for day markers. Heroes the player can't see don't affect the plan; movement
 stops when it bumps into one.
 
 A route is planned over the objects **as the player remembers them** (ADR-542): what changed out of sight does not show in it. A monster
@@ -72,8 +73,15 @@ Objects have a footprint and are entered only through their entrance tile, usual
   enemy or neutral town fights its garrison, if any, and captures it; an own hero on the entrance is the town's visiting hero.
 - **Marketplace**: opens the trading screen for the hero's owner at a fixed rate ([rates](towns-and-economy.md#marketplace)); not flaggable,
   any number of visits.
-- **Mines may be guarded** (editor or generator): the guard must be beaten before the first flagging; after that any hero re-flags by
-  visiting. Mine guards always fight.
+- **Mines and deposits** occupy six blocked tiles. The entrance is one tile below the front centre (`BBB`, `BBB`, `.V.`).
+  A passing hero flags a working mine. Stopping at a deposit prompts the hero to buy it. A mine's own defenders always fight
+  before the first flagging. One neutral stack can stand on the entrance and takes priority until it leaves. Other map objects
+  cannot share that tile. A route uses the guards the player remembers.
+- **Other entrances outside the body** sit below two-way portals, both ends of a one-way portal, town gates, obelisks and vertical
+  combat places. Lean-tos, signs, prisons and horizontal combat places have their entrance on the right. These objects keep
+  their individual visit rules. The lower middle tile is inside the 3×2 footprint for subterranean gates, creature dwellings,
+  marketplaces, hill forts, war machine factories, sanctuaries, artifact merchants, sphinxes, universities, war academies,
+  taverns and creature banks.
 
 <a id="planned-objects-adr-068"></a><a id="second-object-catalogue-adr-069"></a><a id="third-object-catalogue-adr-077"></a>
 ## Shared object rules

@@ -15,10 +15,10 @@ namespace EternalWars.Core.Tests.Domain;
 /// <summary>Abandoned mines and the guards of map dwellings (ADR-068).</summary>
 public class AbandonedMineAndDwellingGuardTests
 {
-    // A 3×2 object at (2, 0) has its entrance at (3, 1); hero A starts below it with an army that wins.
+    // The mine at (2, 0) and the dwelling at (2, 1) both have their entrance at (3, 2).
     private static GameState World(ulong seed = 1)
     {
-        var state = Create(new GameOptions(Seed: seed), ".........", ".........", "...A.....", ".........", "C.......B");
+        var state = Create(new GameOptions(Seed: seed), ".........", ".........", ".........", "...A.....", ".........", "C.......B");
         state.GetHero(A).Army.Set(0, new CreatureStack("dragon-utopia.black-dragon", 40));
         return state;
     }
@@ -28,7 +28,7 @@ public class AbandonedMineAndDwellingGuardTests
 
     private static CreatureDwelling Dwelling(GameState state, string creature, PlayerId? owner = null)
     {
-        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 2, 0);
+        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 2, 1);
         dwelling.Creature = creature;
         dwelling.Owner = owner;
         return dwelling;
@@ -69,7 +69,7 @@ public class AbandonedMineAndDwellingGuardTests
     public void TheGoldMineIsFoughtUnderground_AndBecomesANormalMineForTheWinner()
     {
         var state = World();
-        state.Map.SetTerrain(new MapPosition(3, 1), TerrainType.Grass);
+        state.Map.SetTerrain(new MapPosition(3, 2), TerrainType.Grass);
         var mine = AbandonedMine(state, ResourceType.Gold);
         var session = Start(state);
         var changed = new List<MapObjectChanged>();
@@ -97,7 +97,7 @@ public class AbandonedMineAndDwellingGuardTests
 
         session.Step(A, Direction.North);
 
-        Assert.Equal(state.Map.GetTerrain(new MapPosition(3, 1)), state.Battle!.Terrain);
+        Assert.Equal(state.Map.GetTerrain(new MapPosition(3, 2)), state.Battle!.Terrain);
     }
 
     [Fact]

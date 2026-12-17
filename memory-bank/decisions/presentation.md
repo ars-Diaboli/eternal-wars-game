@@ -226,6 +226,10 @@
 | [593](#adr-593-production-deadwood-and-sun-coverage-2026-12-17) | Production deadwood and sun coverage (2026-12-17) | implemented |
 | [594](#adr-594-mirrored-scenery-2026-12-17) | Mirrored scenery (2026-12-17) | implemented |
 | [595](#adr-595-hero-selection-by-faction-2026-12-17) | Hero selection by faction (2026-12-17) | implemented |
+| [598](#adr-598-curved-rivers-and-visible-currents-2026-12-17) | Curved rivers and visible currents (2026-12-17) | implemented |
+| [600](#adr-600-shaped-roadbeds-and-regional-wear-2026-12-17) | Shaped roadbeds and regional wear (2026-12-17) | implemented |
+| [601](#adr-601-reuse-prepared-ground-plants-2026-12-17) | Reuse prepared ground plants (2026-12-17) | implemented |
+| [602](#adr-602-optional-labels-at-explored-entrances-2026-12-17) | Optional labels at explored entrances (2026-12-17) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4001,3 +4005,36 @@ the two Wild towns and the two Primordial towns. Shape conveys the pair while co
 for ownership when players recruit outside their faction. Use the same town lookup as progression.
 The hero view carries one mesh on the ground tangent through each step. Its shader animates the
 ground and expands light sprites in camera space so they remain visible over slopes.
+
+### ADR-598 Curved rivers and visible currents (2026-12-17)
+
+**Implemented.** Repeated joints exposed the grid at each bend. Use the road spline layout with
+broader lateral drift for rivers, keeping endpoints and forks anchored. Reserve joint patches for
+those nodes and isolated tiles. Accumulated distance along each chain carries the moving highlights
+across tile boundaries while the irregular shoreline stays still. A shared distance field cuts the
+displayed terrain and drops road surfaces below the water at crossings. The river layer owns regional
+bank geometry, springs, pools and the positions of rocks that drive local foam. Flow follows chain
+traversal. The cut affects rendering only and leaves movement, ground picking and saved heights intact.
+
+### ADR-600 Shaped roadbeds and regional wear (2026-12-17)
+
+**Implemented.** Use the displaced centreline for both terrain excavation and road surfaces.
+At crossings take the deeper cut and lower the paving beneath the current. Adjacent materials
+share one height at their seam. Actual road links orient wheel marks on widened junctions.
+Interpolate terrain weights across the mesh for deposits and batch verge scenery per chunk.
+Keep these details in the road layer so they leave movement, picking and map data unchanged.
+
+### ADR-601 Reuse prepared ground plants (2026-12-17)
+
+**Implemented.** Revealing scenery could reopen a plant already loaded for ground clutter and hit
+an uninitialized Godot handle when reading its material. Let the process-wide ground catalog publish
+its prepared plant meshes. Skip duplicate prefetches and reuse a model only when the resolved file
+and wind strength match. Distinct full-size files still load separately. Retain the prepared model
+without extending the lifetime of the packed scene or its temporary nodes.
+
+### ADR-602 Optional labels at explored entrances (2026-12-17)
+
+**Implemented.** A building can enter memory when a player sees just one corner. Gate its floating
+caption on exploration of the entrance, even on hover. Refresh captions on tile reveals because
+the remembered object can stay unchanged. Store the preference locally, off by default. Keep editor
+annotations and information cards independent of the preference.

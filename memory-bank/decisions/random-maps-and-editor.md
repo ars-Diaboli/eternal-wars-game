@@ -78,6 +78,7 @@
 | [561](#adr-561-the-fells-and-backwater-models-drowned-reaches-shallow-backwater-iii-and-the-five-tundra-packs-the-backwater-tor-and-treeline-kinds-a-waterline-seat-stony-clutter-from-the-catalog-generator-version-31-owner-adr-554-adr-555-adr-560-2026-12-13) | The fells and backwater models: Drowned Reaches, Shallow Backwater I–II and the five tundra packs; the backwater, tor and treeline kinds, a waterline seat, stony clutter from the catalog; generator version 31 (owner, ADR-554, ADR-555, ADR-560, 2026-12-13) | implemented |
 | [562](#adr-562-the-thin-grounds-models-twelve-packs-for-sand-beach-wasteland-and-the-cursed-lands-the-scrub-shore-blight-and-graveyard-kinds-flowers-on-more-grounds-the-clutter-on-the-light-texture-set-generator-version-32-owner-adr-552-adr-554-adr-555-adr-561-2026-12-13) | The thin grounds' models: twelve packs for sand, beach, wasteland and the cursed lands; the scrub, shore, blight and graveyard kinds, flowers on more grounds, the clutter on the light texture set; generator version 32 (owner, ADR-552, ADR-554, ADR-555, ADR-561, 2026-12-13) | implemented; budgets settled by ADR-563 |
 | [564](#adr-564-the-ridges-and-red-rock-models-ten-packs-for-the-wasteland-rocky-ground-sand-and-the-cursed-lands-the-butte-kind-generator-version-33-owner-adr-554-adr-561-adr-562-adr-563-2026-12-14) | The ridges and red-rock models: ten packs for the wasteland, rocky ground, sand and the cursed lands; the butte kind; generator version 33 (owner, ADR-554, ADR-561, ADR-562, ADR-563, 2026-12-14) | implemented |
+| [597](#adr-597-curved-zone-borders-2026-12-17) | Curved zone borders (2026-12-17) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -2056,3 +2057,16 @@ template, size and seed give another map. Partly supersedes ADR-552 (the ground 
   circles with their new pieces; the stony clutter), [adventure-map.md](../../docs/design/adventure-map.md) (the kinds' counts, the
   butte), [random-maps.md](../../docs/design/random-maps.md) (the stone group), [development.md](../../docs/technical/development.md)
   (the prefixes), the two `CREDITS.md`.
+
+### ADR-597: Curved zone borders (2026-12-17)
+
+The owner wants more varied shapes than straight zone boundaries. Generator v36 keeps the
+coarse graph search and bends the full-size sampling plane with two scales of smooth noise.
+Both neighbours use the same coordinates, so a bay on one side fits the other side. The
+`contours` stream is separate for each level. Reflect or rotate displacement vectors with
+the template, then rebalance the areas on that plane before cutting passages.
+
+Try tied coarse solutions when full-size borders lack room for a crossing. At a three-zone
+junction, widening a pass into a neighbouring wall could leave a route around its guard.
+Keep that extra width within the two connected zones. Explicit rectangular layouts keep
+their straight cuts. Existing map files need no conversion.

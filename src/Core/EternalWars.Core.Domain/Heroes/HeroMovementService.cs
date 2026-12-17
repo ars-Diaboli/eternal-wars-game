@@ -106,7 +106,7 @@ public sealed class HeroMovementService(
             // An entrance the route walked over that ends a route in truth (a garrison that changed flags unseen) is visited, and the walk stops.
             var visitEnds = index < path.Steps.Count - 1
                 && RouteRules.After(RouteMap.Live(state), hero, step.Position, teleported: false).Onward == Onward.Visit;
-            var result = TryStep(hero.Id, direction.Value);
+            var result = TryStep(hero.Id, direction.Value, passing: index < path.Steps.Count - 1);
             if (result != MoveResult.Moved)
             {
                 return Outcome(result);
@@ -160,7 +160,7 @@ public sealed class HeroMovementService(
     /// (<see cref="MoveResult.Met"/>), enemy → battle (<see cref="MoveResult.BattleStarted"/>, an ambush if
     /// the enemy was unseen), ally → <see cref="MoveResult.Occupied"/>.
     /// </summary>
-    internal MoveResult TryStep(HeroId heroId, Direction direction)
+    internal MoveResult TryStep(HeroId heroId, Direction direction, bool passing = false)
     {
         var hero = state.GetHero(heroId);
         var refusal = CheckCanAct(hero);
@@ -271,7 +271,11 @@ public sealed class HeroMovementService(
 
         if (state.ObjectCellAt(target) is { Cell: FootprintCell.Visit } visit)
         {
-            interactions.Visit(hero, visit.Object);
+            // Only a deliberate stop on a deposit asks the player to buy it (ADR-599).
+            if (!passing || visit.Object is not Deposit)
+            {
+                interactions.Visit(hero, visit.Object);
+            }
         }
         else
         {

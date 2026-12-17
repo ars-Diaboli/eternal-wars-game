@@ -27,6 +27,34 @@ public class PathCurvesTests
     private static float Turn(Vector2 a, Vector2 b) => MathF.Acos(Math.Clamp(Vector2.Dot(Vector2.Normalize(a), Vector2.Normalize(b)), -1, 1));
 
     [Fact]
+    public void RiverMeandersMoreThanARoadAndStaysInsideItsTiles()
+    {
+        var river = PathCurves.Of((x, y) => y == 1 && x is >= 0 and < 24, 24, 3, river: true);
+        var points = Chain(river).SelectMany(p => p.Points).ToArray();
+        Assert.All(points, p => Assert.InRange(p.Y, 0.5f, 1.5f));
+        Assert.Contains(points, p => p.Y > 1 + PathCurves.Twist * 2);
+        Assert.Contains(points, p => p.Y < 1 - PathCurves.Twist * 2);
+        Assert.Equal(new Vector2(0, 1), points[0]);
+        Assert.Equal(new Vector2(23, 1), points[^1]);
+    }
+
+    [Fact]
+    public void RiverStaircaseHasContinuousBanksAndFlowThroughTheBends()
+    {
+        string[] rows = ["###....", "..###..", "....###"];
+        var river = PathCurves.Of((x, y) => x is >= 0 and < 7 && y is >= 0 and < 3 && rows[y][x] == '#', 7, 3, river: true);
+        Assert.Equal(2, river.Nodes.Count);
+        var pieces = Chain(river);
+        Assert.Equal(16, pieces.Count);
+        foreach (var (a, b) in pieces.Zip(pieces.Skip(1)))
+        {
+            Assert.True(Vector2.Distance(a.Points[^1], b.Points[0]) < 0.0001f);
+            Assert.True(Vector2.Distance(a.Tangents[^1], b.Tangents[0]) < 0.0001f);
+            Assert.Equal(a.StartLength + a.Points.Zip(a.Points.Skip(1), Vector2.Distance).Sum(), b.StartLength, 3);
+        }
+    }
+
+    [Fact]
     public void AStraightRoad_EndsOnItsEndTiles_AndTwistsALittleBetween()
     {
         var layout = Of(".........", ".#######.", ".........");

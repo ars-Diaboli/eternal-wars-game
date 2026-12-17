@@ -36,12 +36,7 @@ public static partial class MapConverter
     [
         Codec<ResourcePile, ResourcePileDocument>(
             "pile", (pile, d) => d with { Amount = pile.Amount }, (d, c) => new ResourcePile(c.Id, c.Definition, c.Position, d.Amount)),
-        Codec<Mine, MineDocument>(
-            "mine",
-            (mine, d) => d with { Owner = mine.Owner?.Value, Guard = mine.Guard is { } guard ? new GuardDocument(guard.Creature, guard.Count) : null },
-            (d, c) => new Mine(
-                c.Id, c.Definition, c.Position, d.Owner is { } owner ? new PlayerId(owner) : null,
-                d.Guard is { } guard ? new GuardStack(guard.Creature, guard.Count) : null)),
+        MineCodec(),
         Codec<TreasureChest, TreasureChestDocument>(
             "chest",
             (chest, d) => d with { Gold = chest.FixedValues?.Gold, Experience = chest.FixedValues?.Experience },
@@ -152,7 +147,7 @@ public static partial class MapConverter
         Codec<SkillSchool, SkillSchoolDocument>("skillSchool", (_, d) => d, (_, c) => new SkillSchool(c.Id, c.Definition, c.Position)),
         Codec<Obelisk, ObeliskDocument>("obelisk", (_, d) => d, (_, c) => new Obelisk(c.Id, c.Definition, c.Position)),
         Codec<CombatPlace, CombatPlaceDocument>("combatPlace", (_, d) => d, (_, c) => new CombatPlace(c.Id, c.Definition, c.Position)),
-        Codec<Deposit, DepositDocument>("deposit", (_, d) => d, (_, c) => new Deposit(c.Id, c.Definition, c.Position)),
+        Codec<Deposit, DepositDocument>("deposit", (site, d) => d with { Compact = Compact(site) }, (_, c) => new Deposit(c.Id, c.Definition, c.Position)),
         Codec<MagiWindow, MagiWindowDocument>("magiWindow", (_, d) => d, (_, c) => new MagiWindow(c.Id, c.Definition, c.Position)),
         Codec<MagiEye, MagiEyeDocument>("magiEye", (_, d) => d, (_, c) => new MagiEye(c.Id, c.Definition, c.Position)),
         Codec<KeymasterTent, KeymasterDocument>("keymaster", (_, d) => d, (_, c) => new KeymasterTent(c.Id, c.Definition, c.Position)),
@@ -204,6 +199,16 @@ public static partial class MapConverter
         where TDocument : MapObjectDocument =>
         new(name, typeof(TObject), typeof(TDocument), (o, d) => save((TObject)o, (TDocument)d), (d, c) => load((TDocument)d, c));
 
+    private static ObjectCodec MineCodec() =>
+        Codec<Mine, MineDocument>(
+            "mine",
+            (mine, d) => d with { Compact = Compact(mine), Owner = mine.Owner?.Value, Guard = mine.Guard is { } guard ? new GuardDocument(guard.Creature, guard.Count) : null },
+            (d, c) => new Mine(
+                c.Id, c.Definition, c.Position, d.Owner is { } owner ? new PlayerId(owner) : null,
+                d.Guard is { } guard ? new GuardStack(guard.Creature, guard.Count) : null));
+
+    private static bool? Compact(MapObject site) => site.Footprint == BuiltInMapObjects.CompactMineFootprint ? true : null;
+
     private static MapObjectDocument ToDocument(MapObject mapObject)
     {
         var codec = CodecsByObject.GetValueOrDefault(mapObject.GetType())
@@ -224,6 +229,12 @@ public static partial class MapConverter
         if (!catalog.TryGet(document.Definition, out var definition))
         {
             throw new FormatException($"Object {document.Id} uses unknown definition '{document.Definition}'.");
+        }
+
+        if (document is MineDocument { Compact: true } or DepositDocument { Compact: true }
+            && definition.Footprint == BuiltInMapObjects.MineFootprint)
+        {
+            definition = definition with { Footprint = BuiltInMapObjects.CompactMineFootprint };
         }
 
         var codec = CodecsByDocument.GetValueOrDefault(document.GetType())

@@ -4,7 +4,7 @@ using EternalWars.Core.Domain.Common;
 namespace EternalWars.Core.Domain.Map;
 
 /// <summary>
-/// The roads of one level as smooth centre lines (ADR-482), for drawing only: the rules read the tiles. Each link between two tiles
+/// Roads and rivers as smooth centre lines (ADR-482, ADR-598), for drawing only. The rules read the tiles. Each link between two tiles
 /// (<see cref="PathLinks"/>) is a piece of a uniform cubic B-spline whose control points are the tiles' centres, so a road turns in a curve
 /// inside its corner tile instead of meeting itself at the centre. A tile that is a node (an end, a fork, a lone tile: not two links) keeps
 /// its centre and its curves end there, each straight toward its neighbour; a straight stretch twists a little, each tile's control point
@@ -30,6 +30,11 @@ public static class PathCurves
     /// <summary>The level's half curves, and its nodes (ends, forks and lone tiles, where a joint covers the meeting).</summary>
     public sealed record Layout(IReadOnlyList<Piece> Pieces, IReadOnlyList<(int X, int Y)> Nodes);
 
+    /// <summary>One continuous layout across changes of water type. The renderer chooses the material per half link.</summary>
+    public static Layout Rivers(AdventureMap map, int level) =>
+        Of((x, y) => map.Contains(new MapPosition(x, y, level)) && map.GetRiver(new MapPosition(x, y, level)) != RiverType.None,
+            map.Width, map.Height, level, river: true);
+
     /// <summary>The roads of <paramref name="level"/> of <paramref name="map"/>.</summary>
     public static Layout Roads(AdventureMap map, int level) =>
         Of((x, y) => map.Contains(new MapPosition(x, y, level)) && map.GetRoad(new MapPosition(x, y, level)) != RoadType.None, map.Width, map.Height,
@@ -39,7 +44,7 @@ public static class PathCurves
     /// The curves of a <paramref name="width"/> × <paramref name="height"/> level where <paramref name="has"/> tells which tiles have a path;
     /// <paramref name="salt"/> varies the twist (the level).
     /// </summary>
-    public static Layout Of(Func<int, int, bool> has, int width, int height, int salt = 0)
+    public static Layout Of(Func<int, int, bool> has, int width, int height, int salt = 0, bool river = false)
     {
         var links = new int[width, height];
         for (var y = 0; y < height; y++)
@@ -50,7 +55,7 @@ public static class PathCurves
             }
         }
 
-        var builder = new Builder(links, has, salt);
+        var builder = new Builder(links, has, salt, river);
         return builder.Build();
     }
 
@@ -68,7 +73,7 @@ public static class PathCurves
         return ((before * (-3 * (1 - t) * (1 - t))) + (a * ((9 * t2) - (12 * t))) + (b * ((-9 * t2) + (6 * t) + 3)) + (after * (3 * t2))) / 6;
     }
 
-    private sealed class Builder(int[,] links, Func<int, int, bool> has, int salt)
+    private sealed class Builder(int[,] links, Func<int, int, bool> has, int salt, bool river)
     {
         private readonly HashSet<(int, int, int, int)> _done = [];
         private readonly List<Piece> _pieces = [];
@@ -201,6 +206,11 @@ public static class PathCurves
         private Vector2 Point(int x, int y)
         {
             var centre = new Vector2(x, y);
+            if (river)
+            {
+                return RiverPoint(x, y, centre);
+            }
+
             if (!PathLinks.IsStraight(links[x, y]))
             {
                 return centre;
@@ -219,6 +229,34 @@ public static class PathCurves
             var (ax, ay) = PathLinks.Directions[directions[0]];
             var across = Vector2.Normalize(new Vector2(-ay, ax));
             return centre + (across * Twist * Noise(x, y));
+        }
+
+        // A river is wider than a road. Round off staircase controls before fitting the spline so
+        // the inside bank doesn't fold at every elbow. Keep junctions fixed and bends within the tile.
+        private Vector2 RiverPoint(int x, int y, Vector2 centre)
+        {
+            if (Degree(x, y) != 2)
+            {
+                return centre;
+            }
+
+            var directions = Directions(x, y).ToArray();
+            var (ax, ay) = PathLinks.Directions[directions[0]];
+            var (bx, by) = PathLinks.Directions[directions[1]];
+            if (!PathLinks.IsStraight(links[x, y]))
+            {
+                return centre + (new Vector2(ax + bx, ay + by) * 0.245f);
+            }
+
+            if (!PathLinks.IsStraight(links[x + ax, y + ay]) || !PathLinks.IsStraight(links[x + bx, y + by]))
+            {
+                return centre;
+            }
+
+            // Correlated offsets give long sweeps even on ruler-straight channels.
+            var phase = (x * 0.79f) + (y * 1.07f) + (salt * 2.4f);
+            var drift = (0.32f * MathF.Sin(phase)) + (0.09f * MathF.Sin((x * 1.23f) - (y * 0.55f)));
+            return centre + (Vector2.Normalize(new Vector2(-ay, ax)) * drift);
         }
 
         /// <summary>A fixed number from −1 to 1 for the tile (splitmix64 of its place and the salt).</summary>

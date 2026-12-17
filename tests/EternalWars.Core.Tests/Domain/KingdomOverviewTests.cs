@@ -18,7 +18,7 @@ public class KingdomOverviewTests
         var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 8, 0);
         mine.Owner = Blue;
         Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 8, 3).Owner = Red;
-        var wheel = Add<ResourceProvider>(state, BuiltInMapObjects.WaterWheel, 8, 5);
+        var wheel = Add<ResourceProvider>(state, BuiltInMapObjects.WaterWheel, 8, 6);
         wheel.Owner = Blue;
         var hero = state.GetHero(A);
         hero.Skills.Set(BuiltInSkills.Treasury, SkillLevel.Basic);

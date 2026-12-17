@@ -138,7 +138,7 @@ internal sealed class BattleGuardService(
             return mine;
         }
 
-        var cleared = new Mine(mine.Id, normal, mine.Position, mine.Owner);
+        var cleared = new Mine(mine.Id, BuiltInMapObjects.MineAtSite(mine.Definition, normal), mine.Position, mine.Owner);
         state.RemoveObject(mine);
         state.AddObject(cleared);
         events.Publish(new MapObjectChanged(cleared.Id));

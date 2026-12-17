@@ -32,11 +32,11 @@ public partial class AdventureMapView : Node3D
     private const float RiverLift = 0.02f;
 
     /// <summary>
-    /// The strips' order among transparent things: rivers under roads (a road over a river reads as a bridge), each kind's joints over its
+    /// The strips' order among transparent things: rivers above roads at fords, each kind's joints over its
     /// strips, all before the fog and the overlays (priority 0).
     /// </summary>
-    private const int RiverPriority = -4;
-    private const int RoadPriority = -2;
+    private const int RiverPriority = -2;
+    private const int RoadPriority = -4;
     private const string TextureFolder = "res://shared/textures/terrain/";
 
     /// <summary>How many tiles one texture repeat covers, whatever the mesh's squares (the shader reads world space; it hides the repeat, ADR-212, ADR-415).</summary>
@@ -87,6 +87,8 @@ public partial class AdventureMapView : Node3D
     private Image _terrainImage = null!;
     private ImageTexture _terrainTexture = null!;
     private ShaderMaterial _material = null!;
+    private readonly RoadBed _roadBed = new();
+    private readonly RiverBed _bed = new();
     private PathStrips? _roads;
     private PathStrips? _rivers;
 
@@ -108,6 +110,10 @@ public partial class AdventureMapView : Node3D
         _level = level;
         _casts = context.CastsShadows;
         _chunkTiles = context.GroundChunkTiles;
+        _roadBed.Visible = context.Shows(MapLayer.Roads);
+        _roadBed.Lay(map, level);
+        _bed.Visible = context.Shows(MapLayer.Rivers);
+        _bed.Lay(map, level);
         MapSpace.ForgetGroundRange(map, level); // views made again for a resized or shifted map: its ground is another
         _terrainBytes = TerrainSplat.TerrainMap(map, level);
         _terrainImage = Image.CreateFromData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
@@ -159,8 +165,8 @@ public partial class AdventureMapView : Node3D
         var rivers = new Node3D { Name = "Rivers" };
         AddChild(roads);
         AddChild(rivers);
-        _roads = new PathStrips(roads, map, level, rivers: false, RoadWidth, RoadLift, RoadPriority, _chunkTiles);
-        _rivers = new PathStrips(rivers, map, level, rivers: true, RiverWidth, RiverLift, RiverPriority, _chunkTiles);
+        _roads = new PathStrips(roads, map, level, rivers: false, RoadWidth, RoadLift, RoadPriority, _chunkTiles, _bed, _roadBed);
+        _rivers = new PathStrips(rivers, map, level, rivers: true, RiverWidth, RiverLift, RiverPriority, _chunkTiles, _bed, _roadBed);
 
         // The editor's layers (ADR-262): the ground, the roads and the rivers each hide.
         void ShowLayers()
@@ -174,6 +180,12 @@ public partial class AdventureMapView : Node3D
 
             GetNode<Node3D>("Roads").Visible = context.Shows(MapLayer.Roads);
             GetNode<Node3D>("Rivers").Visible = context.Shows(MapLayer.Rivers);
+            if (_roadBed.Visible != context.Shows(MapLayer.Roads) || _bed.Visible != context.Shows(MapLayer.Rivers))
+            {
+                _roadBed.Visible = context.Shows(MapLayer.Roads);
+                _bed.Visible = context.Shows(MapLayer.Rivers);
+                ReshapeLater(CornerArea.Whole(map));
+            }
         }
 
         ShowLayers();
@@ -213,8 +225,26 @@ public partial class AdventureMapView : Node3D
                 }
             }
         });
-        this.SubscribeWhileInTree<RoadsPainted>(events, e => _roads!.Refresh(e.Positions));
-        this.SubscribeWhileInTree<RiversPainted>(events, e => _rivers!.Refresh(e.Positions));
+        this.SubscribeWhileInTree<RoadsPainted>(events, e =>
+        {
+            var area = CornerArea.Of(e.Positions.Where(p => p.Level == level));
+            if (!area.IsEmpty)
+            {
+                _roadBed.Lay(map, level);
+                _roads!.Refresh(e.Positions);
+                ReshapeLater(area.Grow(4).Clip(map));
+            }
+        });
+        this.SubscribeWhileInTree<RiversPainted>(events, e =>
+        {
+            var area = CornerArea.Of(e.Positions.Where(p => p.Level == level));
+            if (!area.IsEmpty)
+            {
+                _bed.Lay(map, level);
+                _rivers!.Refresh(e.Positions);
+                ReshapeLater(area.Grow(4).Clip(map));
+            }
+        });
     }
 
     /// <summary>The map-sized texture of this level's terrains (one texel a tile), kept up to date as tiles are painted.</summary>
@@ -564,7 +594,9 @@ public partial class AdventureMapView : Node3D
             {
                 for (var i = 0; i < columns; i++)
                 {
-                    ys[(j * columns) + i] = floor + (heights[i, j] * MapSpace.TileSize);
+                    var at = new Vector2(firstX + (i * step), firstZ + (j * step)) / MapSpace.TileSize;
+                    var cut = Math.Max(_bed.Cut(at), _roadBed.Cut(at));
+                    ys[(j * columns) + i] = floor + ((heights[i, j] - cut) * MapSpace.TileSize);
                 }
             }
 

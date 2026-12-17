@@ -61,6 +61,7 @@ settings.fog,Fog of war
 settings.fog.dark,Dark (starry void)
 settings.fog.clouds,Clouds
 settings.grid,Show the tile grid on the map
+settings.object-labels,Show adventure map object labels
 settings.clutter,"Ground clutter (grass, pebbles, flowers on the map)"
 settings.atmosphere,"Atmosphere (mist, cloud shadows, wind, birds, fireflies, the day's light)"
 settings.atmosphere.tip,"Ambient occlusion, the valley mist, cloud shadows, the colour grade, the wind in the trees, birds and fireflies; off draws the map plainly"

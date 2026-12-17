@@ -42,7 +42,8 @@ public sealed record InterfaceSettings(
     bool Atmosphere = true,
     string Language = "en",
     GraphicsQuality Graphics = GraphicsQuality.High,
-    MemoryMode Memory = MemoryMode.Auto)
+    MemoryMode Memory = MemoryMode.Auto,
+    bool ShowObjectLabels = false)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;

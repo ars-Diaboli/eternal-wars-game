@@ -29,6 +29,22 @@ public class MapFormatPinTests
 
     public static TheoryData<int> SampleVersions => [.. Versions];
 
+    [Theory]
+    [InlineData(0, 4, 0, 2)]
+    [InlineData(1, 3, 0, 2)]
+    [InlineData(0, 2, 0, 1)]
+    public void OlderMines_ExpandSouthThenNorthOrKeepATightSite(int y, int height, int buildingRow, int visitRow)
+    {
+        var map = JsonNode.Parse(MapSerializer.Serialize(MapConverter.ToDocument(BlankScenario.Create(8, height))))!.AsObject();
+        map["formatVersion"] = 51;
+        map["objects"] = new JsonArray(new JsonObject { ["kind"] = "mine", ["id"] = 1, ["definition"] = "mine.gold", ["x"] = 2, ["y"] = y });
+        var upgraded = MapConverter.ToGameState(MapSerializer.Deserialize(map.ToJsonString()));
+        var loaded = MapConverter.ToGameState(MapSerializer.Deserialize(MapSerializer.Serialize(MapConverter.ToDocument(upgraded))));
+        var mine = Assert.Single(loaded.ObjectsOf<Mine>());
+        Assert.Equal(buildingRow, mine.Position.Y);
+        Assert.Equal(visitRow, mine.VisitPosition.Y);
+    }
+
     [Fact]
     public void TheSteps_AreInVersionOrder_AndNoneIsNewerThanTheFormat()
     {

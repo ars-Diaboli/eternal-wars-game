@@ -6,8 +6,21 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+[Adventure map labels](decisions/presentation.md#adr-602-optional-labels-at-explored-entrances-2026-12-17) are opt-in and follow entrance exploration for each player.
+
+[Scenery loading](decisions/presentation.md#adr-601-reuse-prepared-ground-plants-2026-12-17) reuses the ground catalog's prepared plant meshes on map reveal.
+
+[Mines and deposits](decisions/adventure-map.md#adr-599-outside-mine-entrances-2026-12-17) have 18 rebuilt models and a passable outside entrance that can hold one neutral guard. Maps use format 52 and generator version 37.
+
+[Road rendering](decisions/presentation.md#adr-600-shaped-roadbeds-and-regional-wear-2026-12-17) uses terrain cuts, regional surface wear, linked wheel tracks and roadside vegetation.
+
+[River rendering](decisions/presentation.md#adr-598-curved-rivers-and-visible-currents-2026-12-17) includes recessed beds, regional banks, springs, pools and uninterrupted currents at road crossings.
+
 [Artifact tiers](../docs/content/artifacts.md#how-artifacts-work) include Treasure below Minor.
-Generator v35 uses the four strength tiers. Set pieces stay green (ADR-596).
+Set pieces stay green (ADR-596).
+
+[Random maps](../docs/design/random-maps.md#pipeline) use curved zone borders in generator v36 (ADR-597).
+Check Duel for broad bends, Free for All for mirrored curves and 2v2 for short crossings.
 
 [Hero selection](../docs/design/presentation.md#camera-and-ui) uses five animated effects (ADR-595).
 Check selection against the route in game-route-and-move and terrain in game-ridges.

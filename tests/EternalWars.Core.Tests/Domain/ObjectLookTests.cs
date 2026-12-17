@@ -31,6 +31,25 @@ public class ObjectLookTests
     private static readonly MapPosition Near = new(5, 4);
     private static readonly MapPosition Home = new(0, 4);
 
+    [Fact]
+    public void MapLabels_RequireAnExploredEntranceEvenForAKnownTown()
+    {
+        var state = Create(Refog, Field);
+        var town = AddTown(state, TownIds.Haven, 9, 1, Red);
+        var known = KnownObject.Of(town);
+        var edge = town.Position.Offset(1, 3);
+        state.Fog.MarkExplored(Blue, [edge]);
+        Assert.False(state.Fog.IsExplored(Blue, known.VisitPosition));
+        Assert.Null(MapCaptions.ForMap(known, state, Blue, enabled: true));
+        Assert.Equal(town.Name, MapCaptions.ForMap(known, state, null, enabled: true));
+
+        state.Fog.MarkExplored(Blue, [known.VisitPosition]);
+        Assert.False(state.Fog.IsInSight(Blue, known.VisitPosition));
+        Assert.Equal(town.Name, MapCaptions.ForMap(known, state, Blue, enabled: true));
+        Assert.Null(MapCaptions.ForMap(known, state, Red, enabled: true));
+        Assert.Null(MapCaptions.ForMap(known, state, Blue, enabled: false));
+    }
+
     [Theory]
     [InlineData("artifact.minor", "badge-of-courage")]
     [InlineData("artifact.major", "pendant-of-courage")]

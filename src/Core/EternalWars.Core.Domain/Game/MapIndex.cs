@@ -20,6 +20,8 @@ internal sealed class MapIndex
     private readonly Dictionary<HeroId, Hero> _heroById = [];
     private readonly Dictionary<MapObjectId, MapObject> _objectById = [];
     private readonly Dictionary<MapPosition, (MapObject Object, FootprintCell Cell)> _cells = [];
+    // A neutral stack takes priority at a mine's outside entrance until the stack leaves (ADR-599).
+    private readonly Dictionary<MapPosition, MapObject> _covered = [];
     private readonly Dictionary<MapPosition, Hero> _heroAt = [];
     private long _heroAtMoves = -1; // _heroMoves.Count when _heroAt was built; -1 = rebuild
     private int[] _guards; // per tile: monster cells on its eight neighbours
@@ -94,17 +96,23 @@ internal sealed class MapIndex
     /// <summary>The object occupying <paramref name="position"/> (blocked or visit cell), if any.</summary>
     public (MapObject Object, FootprintCell Cell)? CellAt(MapPosition position) => _cells.TryGetValue(position, out var cell) ? cell : null;
 
+    internal MapObject? CoveredAt(MapPosition at) => _covered.GetValueOrDefault(at);
+
+    internal bool Fits(MapPosition at, MapObjectKind kind, FootprintCell cell, IReadOnlySet<MapObject>? moving = null) =>
+        (!_cells.TryGetValue(at, out var top) || moving?.Contains(top.Object) == true || ObjectCellClaims.CanShare(kind, cell, top.Object.Kind, top.Cell))
+        && (!_covered.TryGetValue(at, out var site) || moving?.Contains(site) == true || ObjectCellClaims.CanShare(kind, cell, site.Kind, FootprintCell.Visit));
+
     /// <summary>Refuses an object whose cells would be off the map or on another object's.</summary>
     public void CheckFits(MapObject mapObject)
     {
-        foreach (var (position, _) in mapObject.OccupiedCells())
+        foreach (var (position, cell) in mapObject.OccupiedCells())
         {
             if (!_map.Contains(position))
             {
                 throw new ArgumentException($"{mapObject} does not fit on the map.", nameof(mapObject));
             }
 
-            if (_cells.ContainsKey(position))
+            if (!Fits(position, mapObject.Kind, cell))
             {
                 throw new ArgumentException($"{mapObject} overlaps another object at {position}.", nameof(mapObject));
             }
@@ -135,7 +143,7 @@ internal sealed class MapIndex
     public void Move(IReadOnlyCollection<ObjectMove> moves)
     {
         var moving = moves.Select(m => m.Object).ToHashSet();
-        var taken = new HashSet<MapPosition>();
+        var taken = new ObjectCellClaims();
         foreach (var move in moves)
         {
             if (!_objectById.TryGetValue(move.Object.Id, out var indexed) || !ReferenceEquals(indexed, move.Object))
@@ -143,14 +151,14 @@ internal sealed class MapIndex
                 throw new ArgumentException($"{move.Object} is not on the map.", nameof(moves));
             }
 
-            foreach (var position in move.Cells())
+            foreach (var (position, cell) in move.Cells())
             {
                 if (!_map.Contains(position))
                 {
                     throw new ArgumentException($"{move.Object} does not fit on the map at {move.To}.", nameof(moves));
                 }
 
-                if (!taken.Add(position) || (_cells.TryGetValue(position, out var there) && !moving.Contains(there.Object)))
+                if (!Fits(position, move.Object.Kind, cell, moving) || !taken.TryAdd(position, move.Object.Kind, cell))
                 {
                     throw new ArgumentException($"{move.Object} would overlap another object at {position}.", nameof(moves));
                 }
@@ -177,6 +185,7 @@ internal sealed class MapIndex
     {
         _guards = new int[_map.Levels * _map.Width * _map.Height];
         _cells.Clear();
+        _covered.Clear();
         foreach (var mapObject in _objects)
         {
             mapObject.Relocate(mapObject.Position.Offset(dx, dy), null, this);
@@ -236,6 +245,17 @@ internal sealed class MapIndex
     {
         foreach (var (position, cell) in mapObject.OccupiedCells())
         {
+            if (_cells.TryGetValue(position, out var other))
+            {
+                if (other.Object is MonsterGuard)
+                {
+                    _covered.Add(position, mapObject);
+                    continue;
+                }
+
+                _covered.Add(position, other.Object);
+            }
+
             _cells[position] = (mapObject, cell);
         }
 
@@ -247,7 +267,14 @@ internal sealed class MapIndex
     {
         foreach (var (position, _) in mapObject.OccupiedCells())
         {
-            _cells.Remove(position);
+            if (!_covered.Remove(position, out var site))
+            {
+                _cells.Remove(position);
+            }
+            else if (mapObject is MonsterGuard)
+            {
+                _cells[position] = (site, FootprintCell.Visit);
+            }
         }
 
         CountGuards(mapObject, -1);
@@ -297,10 +324,10 @@ internal sealed class MapIndex
 internal readonly record struct ObjectMove(MapObject Object, MapPosition To, Orientation? Orientation = null)
 {
     /// <summary>The cells the object takes after the move.</summary>
-    public IEnumerable<MapPosition> Cells()
+    public IEnumerable<(MapPosition Position, FootprintCell Cell)> Cells()
     {
         var footprint = Orientation is { } turn && Object is Scenery ? Object.Definition.Footprint.Oriented(turn) : Object.Footprint;
         var to = To;
-        return footprint.OccupiedCells.Select(c => to.Offset(c.Dx, c.Dy));
+        return footprint.OccupiedCells.Select(c => (to.Offset(c.Dx, c.Dy), c.Cell));
     }
 }

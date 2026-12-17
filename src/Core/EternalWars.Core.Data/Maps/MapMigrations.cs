@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Data.Maps;
 
@@ -26,7 +27,7 @@ internal static class MapMigrations
     public const int UnversionedFormatVersion = 1;
 
     /// <summary>The steps, oldest first.</summary>
-    public static IReadOnlyList<IMapMigration> Steps { get; } = [new SkillsReplaceTactics(), new GuardModePerMonster(), new RuinsAreTheCrypt(), new HeightsFromTerrain(), new DifficultyNamedHoMM3sWay(), new OlderSceneryIsNotTurned(), new ShallowWaterUnderTheSurface()];
+    public static IReadOnlyList<IMapMigration> Steps { get; } = [new SkillsReplaceTactics(), new GuardModePerMonster(), new RuinsAreTheCrypt(), new HeightsFromTerrain(), new DifficultyNamedHoMM3sWay(), new OlderSceneryIsNotTurned(), new ShallowWaterUnderTheSurface(), new OutsideMineEntrances()];
 
     private static readonly JsonNodeOptions NodeOptions = new() { PropertyNameCaseInsensitive = true };
 
@@ -104,6 +105,79 @@ internal static class MapMigrations
     private static IEnumerable<JsonObject> Items(JsonObject map, string name) => (map[name] as JsonArray ?? []).OfType<JsonObject>();
 
     private static bool IsKind(JsonObject mapObject, string kind) => mapObject["kind"] is JsonValue value && value.TryGetValue<string>(out var name) && name == kind;
+
+    /// <summary>v52 (ADR-599). Preserve a tight site's original six cells if its new entrance is unavailable.</summary>
+    private sealed class OutsideMineEntrances : IMapMigration
+    {
+        public int Version => 52;
+
+        public void Apply(JsonObject map)
+        {
+            if (map["terrain"] is not JsonArray levels || !Items(map, "objects").Any(o => IsKind(o, "mine") || IsKind(o, "deposit")))
+            {
+                return;
+            }
+
+            var occupied = new HashSet<MapPosition>();
+            var sites = new List<(JsonObject Site, MapPosition Origin)>();
+            var heroes = Items(map, "heroes").Select(Position).ToHashSet();
+            foreach (var item in Items(map, "objects"))
+            {
+                if (item["definition"] is not JsonValue id || !id.TryGetValue<string>(out var name)
+                    || !MapObjectCatalog.Default.TryGet(name, out var definition))
+                {
+                    continue;
+                }
+
+                var origin = Position(item);
+                var shape = definition.Footprint;
+                if (shape == BuiltInMapObjects.MineFootprint)
+                {
+                    sites.Add((item, origin));
+                    shape = BuiltInMapObjects.CompactMineFootprint;
+                }
+                else if (IsKind(item, "scenery") && Number(item, "turns") is >= 0 and <= 3)
+                {
+                    shape = shape.Oriented(new Orientation(Number(item, "turns"), item["mirrored"] is JsonValue mirror && mirror.TryGetValue<bool>(out var on) && on));
+                }
+
+                foreach (var (x, y, _) in shape.OccupiedCells)
+                {
+                    occupied.Add(origin.Offset(x, y));
+                }
+            }
+
+            foreach (var (site, origin) in sites)
+            {
+                var visit = origin.Offset(1, 2);
+                if (!heroes.Contains(origin.Offset(1, 1)) && !heroes.Contains(visit) && !occupied.Contains(visit)
+                    && (uint)visit.Level < levels.Count && levels[visit.Level] is JsonArray rows && (uint)visit.Y < rows.Count
+                    && rows[visit.Y] is JsonValue row && row.TryGetValue<string>(out var line) && (uint)visit.X < line.Length
+                    && TerrainCodes.TryFromCode(line[visit.X], out var terrain) && TerrainCatalog.Default.IsPassable(terrain))
+                {
+                    occupied.Add(visit);
+                    continue;
+                }
+
+                // Keep the old entrance by extending the building one row north where there is room.
+                var back = new[] { origin.Offset(0, -1), origin.Offset(1, -1), origin.Offset(2, -1) };
+                if (origin.Y > 0 && back.All(p => !occupied.Contains(p) && !heroes.Contains(p)))
+                {
+                    site["y"] = origin.Y - 1;
+                    occupied.UnionWith(back);
+                }
+                else
+                {
+                    site["compact"] = true;
+                }
+            }
+        }
+
+        private static int Number(JsonObject item, string key) =>
+            item[key] is JsonValue value && value.TryGetValue<int>(out var n) ? n : 0;
+
+        private static MapPosition Position(JsonObject item) => new(Number(item, "x"), Number(item, "y"), Number(item, "level"));
+    }
 
     /// <summary>v5 (ADR-048): a hero's skill levels (<c>skills</c>) replace v4's <c>tactics</c>, which becomes its Tactics level.</summary>
     private sealed class SkillsReplaceTactics : IMapMigration

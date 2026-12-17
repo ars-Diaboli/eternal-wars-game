@@ -18,6 +18,9 @@ namespace EternalWars.Core.Domain.Visibility;
 /// <param name="IsRandom">A random town, whose type only shows it until the game draws one.</param>
 public readonly record struct ObjectLook(CreatureId? Creature, int? RandomTier, int? Count, string? Name, bool IsRandom)
 {
+    /// <summary>Whether the mine had defenders when last seen, for route planning (ADR-599).</summary>
+    public bool MineGuarded { get; init; }
+
     /// <summary>The artifact last seen on this tile. Unresolved random pickups have only a tier.</summary>
     public ArtifactId? Artifact { get; init; }
 
@@ -26,6 +29,7 @@ public readonly record struct ObjectLook(CreatureId? Creature, int? RandomTier, 
     {
         MonsterGuard { RandomTier: { } tier } monster => new(null, tier, counts ? monster.Count : null, null, false),
         MonsterGuard monster => new(monster.Creature, null, counts ? monster.Count : null, null, false),
+        Mine { Guard: not null } => new() { MineGuarded = true },
         Town town => new(null, null, null, town.Name, town.IsRandom),
         ArtifactPickup pickup => new() { Artifact = pickup.Artifact },
         CreatureDwelling dwelling => new(dwelling.Creature, null, null, null, false),

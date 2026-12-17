@@ -90,7 +90,7 @@ public sealed class ObjectMemory
 
     /// <summary>
     /// The remembered object <paramref name="player"/> has at <paramref name="cell"/>: one whose body covers the cell, else one entered from it;
-    /// of several (a stale memory beside a newer one), the lowest id. Null when the player remembers nothing there.
+    /// a guard before its site, otherwise the lowest id. Null when the player remembers nothing there.
     /// </summary>
     public KnownObject? At(PlayerId player, MapPosition cell)
     {
@@ -99,7 +99,7 @@ public sealed class ObjectMemory
             return null;
         }
 
-        var id = Lowest(memory.Bodies, cell) ?? Lowest(memory.Entrances, cell);
+        var id = memory.CellAt(cell)?.Known.Id ?? Lowest(memory.Entrances, cell);
         return id is { } found ? memory.Known[found] : null;
     }
 
@@ -198,10 +198,17 @@ public sealed class ObjectMemory
         {
             foreach (var tile in tiles)
             {
-                if (state.ObjectCellAt(tile) is { Object: var mapObject } && state.Fog.IsInSight(player, tile) &&
-                    (changed is null || !changed.Contains(mapObject.Id)))
+                if (state.ObjectCellAt(tile) is { Object: var mapObject } && state.Fog.IsInSight(player, tile))
                 {
-                    Notice(memory, mapObject, ref changed);
+                    if (changed is null || !changed.Contains(mapObject.Id))
+                    {
+                        Notice(memory, mapObject, ref changed);
+                    }
+
+                    if (mapObject is MonsterGuard && state.CoveredSiteAt(tile) is { } site && (changed is null || !changed.Contains(site.Id)))
+                    {
+                        Notice(memory, site, ref changed);
+                    }
                 }
             }
         }
@@ -378,7 +385,7 @@ public sealed class ObjectMemory
 
         private protected Dictionary<MapPosition, int> Guards { get; } = []; // per tile: remembered monster cells on its eight neighbours
 
-        /// <summary>The remembered object on <paramref name="position"/> (of several, the lowest id) and its cell there; null when none is.</summary>
+        /// <summary>The remembered object on <paramref name="position"/> (guard first, otherwise the lowest id) and its cell there; null when none is.</summary>
         public (KnownObject Known, FootprintCell Cell)? CellAt(MapPosition position) => Cells.TryGetValue(position, out var cell) ? cell : null;
 
         /// <summary>Whether a remembered monster guards <paramref name="position"/> (stands on one of its eight neighbours).</summary>
@@ -476,7 +483,7 @@ public sealed class ObjectMemory
             CountGuards(known, -1);
         }
 
-        /// <summary>The object a route reads on <paramref name="position"/>: of those remembered there, the lowest id (as <see cref="At"/> says).</summary>
+        /// <summary>The object a route reads on <paramref name="position"/>: of those remembered there, a guard before its site, otherwise lowest id.</summary>
         private void ResolveCell(MapPosition position)
         {
             if (Lowest(Bodies, position) is not { } id)
@@ -486,6 +493,19 @@ public sealed class ObjectMemory
             }
 
             var known = Known[id];
+            if (Bodies[position] is { More: { } others } at && known.VisitPosition == position
+                && MapObjectKinds.Get(known.Definition.Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite)
+            {
+                foreach (var candidate in others.Prepend(at.First))
+                {
+                    if (MapObjectKinds.Get(Known[candidate].Definition.Kind).Entrance == MapObjectKinds.EntranceRole.Guard)
+                    {
+                        known = Known[candidate];
+                        break;
+                    }
+                }
+            }
+
             foreach (var (dx, dy, cell) in known.Footprint.OccupiedCells)
             {
                 if (known.Position.Offset(dx, dy) == position)

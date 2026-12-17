@@ -46,6 +46,8 @@ Pathfinding with day markers, click-to-move, data-driven map objects, resources 
 gates (ADR-026), roads (ADR-024), terrain catalogue; Godot: 3D world view, new-game screen, exchange, decision prompts, hero / town lists,
 minimap, editor UI, 2D harness.
 
+- [x] Working mines, abandoned mines and deposits have full 3×2 models, passable outside entrances and optional neutral guards (ADR-599).
+
 ## Phase 2: Armies and combat ✅
 - [x] Built: command pipeline and replays (ADR-036), `sim` tool, chest tiers (ADR-039), creature data and stacks (ADR-037), tactical
       battle (ADR-035, ADR-038), battle AI and quick combat, neutral guards and dispositions (ADR-040, ADR-065), all eight rosters and
@@ -129,6 +131,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [ ] Haven against Inferno played to the end by a person in the game app (the first turns are seen in Godot, `game-ember-march`)
 
 ## Phase 4: Random map generation (closed out, ADR-117)
+- [x] Curved zone borders with mirrored contours, area balancing and guarded crossings (ADR-597)
 - [x] Built: `EternalWars.Core.Generation`, templates and their validator, the generator pipeline (layout, terrain, scenery, rivers,
       connections, towns, mines, roads, treasure, assembly; ADR-064, ADR-079, RMG-1 … RMG-7, ADR-112), whole-map fairness, teams 2–8,
       mirrored templates, the template editor and starter templates (ADR-117); `sim maps` in CI; editor generation (ADR-087) and the
@@ -299,7 +302,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Distinct patch shapes for each adventure land surface (ADR-591)
 - [x] Correct lighting on mirrored scenery in the game and editor (ADR-594)
 - [x] Animated hero selection by faction pair in the owner's colour (ADR-595)
-- [x] Painted river strips and joints (ADR-428), procedural dirt, gravel and cobblestone on curved roads (ADR-572)
+- [x] Meandering rivers with recessed beds, shoreline scenery, whitewater, springs, pools and fords (ADR-598)
+- [x] Curved roads with shaped beds, regional shoulders, ruts, worn paving and wider junctions (ADR-572, ADR-600)
 - [x] Scenery drawn as its models by ground family, the nearest family standing in; the owner's 24 rocks and 8 dead trees in (ADR-429)
 - [x] Environment prompts one file a category in `environment/`; walkable ground clutter prompts, the five shared pieces and three or
       four of each terrain's own (ADR-441)
@@ -354,6 +358,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       - [x] Adventure map readability guidelines and rendered review checklist (ADR-582)
       - [x] Hero and guard visibility, grass blockers, pickup silhouettes and road contrast (ADR-583)
       - [x] Sixteen pickup models, artifact tier effects and caption cleanup (ADR-587)
+      - [x] Optional object labels at explored entrances, including on hover (ADR-602)
       - [x] Animated campfire, faceted sulfur, polished coins and glassy crystal pickups
       - [x] Individual map models for all 117 catalog artifacts with shared inventory colours (ADR-592)
       - [x] Four strength tiers including Treasure and a separate green set colour (ADR-596)
@@ -736,6 +741,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Ten shared landmark meshes with 5,186–8,710 triangles and 28 individual 1024 px finishes (ADR-579).
 - [x] Share nine terrain and clutter meshes and three conifer profiles across 46 variants with individual 1024 px finishes (ADR-579).
 - [x] Restore the 23 owner-selected terrain and clutter originals and preserve the other mesh bindings.
+- [x] Reuse prepared ground plants during scenery reveal for matching files and wind settings (ADR-601).
 - [x] Shared terrain and nature meshes for ruins, stone formations, springs, rifts, mine scenery, cypresses and gravel retain their catalog footprints (ADR-579).
 - [x] [Static environment asset audit](../docs/papers/material-audit.md) and fixed deadwood comparison in Game and MapEditor.
 - [x] Shared deadwood finish and geometry-only stump trial in both apps and tiers (ADR-584).

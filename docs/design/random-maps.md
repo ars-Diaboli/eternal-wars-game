@@ -117,7 +117,7 @@ even after terrain patches and roads have been added. Unset zones follow each ti
 ## Pipeline
 | Stage | Class | Does |
 |---|---|---|
-| 1 | `ZoneLayouter` | Places zones from the connection graph (Voronoi with area balancing, or rectangles) |
+| 1 | `ZoneLayouter` | Places zones from the connection graph and balances their areas on curved Voronoi borders, or cuts rectangles |
 | 2 | `TerrainPainter` | Terrain per zone, walls between zones |
 | 3 | `ConnectionPlacer` | Passages, their guards (`GuardPicker`), gates and portals |
 | 4 | `SettlementPlacer` | Player towns, neutral towns with garrisons, mines with guards and the piles beside them, resource piles; each town's clearing |
@@ -133,12 +133,15 @@ even after terrain patches and roads have been added. Unset zones follow each ti
 - <a id="mine-piles"></a>**Piles by mines** (RMG-23, ADR-557; unless the template turns them off): after a zone's mines, each mine rolls
   how many piles of its own resource lie beside its entrance: none 20 %, one 40 %, two 30 %, three 10 % (the rolls first, from a stream of
   their own, so mirrored zones get the same counts; the places from another). Each pile holds a day of the mine's output (gold 1000, lumber
-  and ore 2, a rare resource 1). Its tile is drawn among the free open tiles of the zone within 2 of the entrance, nearest first (for a
-  mine: the two beside the tile in front of the entrance, then the mine's flanks), never that tile nor the three in front of it, never
-  behind the mine, nor in front of another object's entrance, and only where the mine's entrance and each of its piles keep a way out
-  over free ground (by a wall the tiles beside the doorstep may be its only way in); a mine without room gets fewer, with no problem. The piles are not guarded:
-  a mine's guard is its own stack, fought at the entrance. They are treasure (what the fairness check's treasure value counts), but no
-  pile of a band: the bands' counts and densities leave them out.
+  and ore 2, a rare resource 1). The generator chooses among free open tiles of the zone within 2 of the outside entrance, nearest
+  first. The two sides and two forward diagonals are closest. The tile straight ahead and the three beyond it stay clear.
+  Piles never go behind the mine or in front of another entrance. Each pile and the entrance must keep a way out over free
+  ground. A mine without room gets fewer piles. Generated mine guards defend the mine alone. These piles count towards
+  treasure value for fairness and are excluded from treasure band counts and densities.
+- **Zone borders** (ADR-597) follow broad bends and smaller inlets. The map seed gives each level
+  its own curves, scaled to its typical zone width. Adjacent zones share a contour, and mirrored
+  zones share the same bends. The generator balances areas on the curved layout before placing
+  walls and crossings. A wide pass can widen only within the two zones it connects.
 - **No free-roaming monsters** (RMG-3): monsters guard passages and gates (Classic), mines (their own guard) and treasure (Area, ADR-065).
 - **Roads** (RMG-4): each zone's hub is its first town or its middle; the cheapest way over walkable ground, merging with roads already laid.
   Later objects keep off roads, passages and free paths.

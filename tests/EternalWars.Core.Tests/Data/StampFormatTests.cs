@@ -3,6 +3,7 @@ using EternalWars.Core.Data.Stamps;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Scenarios;
@@ -21,7 +22,7 @@ public class StampFormatTests
     private static string SamplePath(int version, int mapFormat) => Path.Combine(Samples, $"v{version:00}-map{mapFormat}{StampSerializer.FileExtension}");
 
     /// <summary>The map formats, older than the current one, that stamp samples were written in.</summary>
-    private static readonly (int Version, int MapFormat)[] OlderMapFormats = [(1, 42)];
+    private static readonly (int Version, int MapFormat)[] OlderMapFormats = [(1, 42), (1, 51)];
 
     [Fact]
     public void TheFormat_WritesTheSampleFragmentAsPinned()
@@ -74,6 +75,33 @@ public class StampFormatTests
         Assert.Equal((StampDocument.CurrentFormatVersion, MapDocument.CurrentFormatVersion), (document.FormatVersion, document.MapFormat));
         var gates = fromFile.Scenario.ObjectsOf<TwoWayGate>().ToList();
         Assert.Equal(gates[1].Id, gates[0].LinkedGate); // the link inside the stamp came through the file
+    }
+
+    [Fact]
+    public void AStampKeepsTheGuardOnTheEntrance()
+    {
+        var editor = Editor();
+        Ok(editor.Objects.Place(BuiltInMapObjects.MineId(ResourceType.Gold), new MapPosition(10, 10), out var mine));
+        Ok(editor.Monsters.Place(new MapPosition(11, 12), BuiltInCreatures.Wolf, 12, GuardDisposition.Hostile, true, out var guard));
+        editor.Selecting.Set(new SelectionItems([], [mine, guard], [], []));
+        var original = editor.Fragments.Copy()!;
+        var file = StampSerializer.Serialize(StampSerializer.ToDocument(original, "Entrance"));
+        var fragment = StampSerializer.ToFragment(StampSerializer.Deserialize(file), editor.Scenario);
+        Assert.Equal(EditResult.Ok, editor.Fragments.Paste(fragment, new MapPosition(5, 5)));
+        Assert.IsType<MonsterGuard>(editor.Scenario.ObjectCellAt(new MapPosition(6, 7))!.Value.Object);
+        Assert.Contains(editor.Scenario.ObjectsOf<Mine>(), m => m.VisitPosition == new MapPosition(6, 7));
+    }
+
+    [Fact]
+    public void AStampFromBeforeOutsideEntrances_StillFitsItsOriginalBox()
+    {
+        var editor = Editor();
+        Ok(editor.Objects.Place(BuiltInMapObjects.MineId(ResourceType.Ore), new MapPosition(10, 10), out var mine));
+        editor.Selecting.Set(new SelectionItems([], [mine], [], []));
+        var original = new MapFragment(3, 2, [], [], editor.Fragments.Copy()!.Objects);
+        var file = StampSerializer.Serialize(StampSerializer.ToDocument(original, "Compact") with { MapFormat = 51 });
+        var fragment = StampSerializer.ToFragment(StampSerializer.Deserialize(file), editor.Scenario);
+        Assert.Equal(new MapPosition(1, 1), Assert.Single(fragment.Objects).VisitPosition);
     }
 
     [Fact]

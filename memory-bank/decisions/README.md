@@ -2,14 +2,14 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-597**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-603**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
 | [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 69 |
-| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 34 |
+| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 35 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
 | [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 21 |
@@ -623,3 +623,9 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [594](presentation.md#adr-594-mirrored-scenery-2026-12-17) | presentation | Mirrored scenery (2026-12-17) | implemented |
 | [595](presentation.md#adr-595-hero-selection-by-faction-2026-12-17) | presentation | Hero selection by faction (2026-12-17) | implemented |
 | [596](artifacts.md#adr-596-treasure-tier-and-set-colour-2026-12-17) | artifacts | Treasure tier and set colour (2026-12-17) | implemented |
+| [597](random-maps-and-editor.md#adr-597-curved-zone-borders-2026-12-17) | random-maps-and-editor | Curved zone borders (2026-12-17) | implemented |
+| [598](presentation.md#adr-598-curved-rivers-and-visible-currents-2026-12-17) | presentation | Curved rivers and visible currents (2026-12-17) | implemented |
+| [599](adventure-map.md#adr-599-outside-mine-entrances-2026-12-17) | adventure-map | Outside mine entrances (2026-12-17) | implemented |
+| [600](presentation.md#adr-600-shaped-roadbeds-and-regional-wear-2026-12-17) | presentation | Shaped roadbeds and regional wear (2026-12-17) | implemented |
+| [601](presentation.md#adr-601-reuse-prepared-ground-plants-2026-12-17) | presentation | Reuse prepared ground plants (2026-12-17) | implemented |
+| [602](presentation.md#adr-602-optional-labels-at-explored-entrances-2026-12-17) | presentation | Optional labels at explored entrances (2026-12-17) | implemented |

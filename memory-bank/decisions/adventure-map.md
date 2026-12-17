@@ -40,6 +40,7 @@
 | [520](#adr-520-a-map-garrison-that-changes-hands-reveals-the-ground-around-it-owner-map-38-adr-442-2026-12-11) | A map garrison that changes hands reveals the ground around it (owner, MAP-38, ADR-442, 2026-12-11) | accepted; to build |
 | [541](#adr-541-what-a-player-remembers-of-an-object-is-enough-to-draw-it-the-memory-carries-the-objects-look-adr-031-adr-469-adr-528-2026-12-12) | What a player remembers of an object is enough to draw it: the memory carries the object's look (ADR-031, ADR-469, ADR-528, 2026-12-12) | implemented |
 | [542](#adr-542-routes-are-planned-over-what-the-heros-owner-remembers-the-walk-meets-the-real-map-adr-013-adr-031-adr-040-adr-070-adr-071-adr-528-adr-538-adr-541-2026-12-12) | Routes are planned over what the hero's owner remembers; the walk meets the real map (ADR-013, ADR-031, ADR-040, ADR-070, ADR-071, ADR-528, ADR-538, ADR-541, 2026-12-12) | implemented |
+| [599](#adr-599-outside-mine-entrances-2026-12-17) | Outside mine entrances (2026-12-17) | implemented |
 
 
 ### ADR-005: Square adventure grid; square combat grid with multi-cell units
@@ -63,7 +64,7 @@ from JSON, which keeps the door open for modding. Behaviour is selected by `MapO
 `MapObjectInteractionService`. A plugin/behaviour registry is deferred until there are many kinds.
 
 ### ADR-013: Visiting is mandatory; routes end at entrances
-**Status**: accepted (2026-10-15)
+**Status**: accepted (2026-10-15), amended for mines and deposits by ADR-599
 Stepping onto an entrance always visits the object, so the pathfinder never routes *through* one.
 Gates are the exception: the route continues from the partner gate. Pathfinding state is
 (tile, arrived-by-teleport) so a gate exit can be walked away from without bouncing back.
@@ -805,3 +806,19 @@ run. Points marked *(proposal)* are the agent's choices made while building. Rul
   round both; the monster beaten unseen stays remembered until its place is seen or shown again. Under refog the AI plays slower:
   24 duels, 22 finished against 23, mean 59.3 days against 52.0; its walks stop short more often (duel seed 11: 52 against 17)
   and it picks a new target each time.
+
+### ADR-599: Outside mine entrances (2026-12-17)
+**Status**: implemented (owner, amends ADR-013)
+
+The mine needs its whole work yard and a visible place for the visitor. Working and abandoned mines and raw deposits occupy
+three columns and two rows. The cell just south of the middle is the entrance. The model fits the six blocked cells. The two
+tiles beside the entrance remain free. Other buildings keep their own shapes.
+
+An unguarded entrance costs the underlying road or terrain movement. A crossing hero flags a working mine and walks on.
+Only a stop on a deposit offers construction. A mine's defenders still bar passage. The owner remembers their presence for
+route planning under refog (ADR-542). One independent neutral stack may stand on the entrance. It takes precedence for
+targeting and combat. Its removal exposes the site again. Placement, moving, undo, map loading and stamps use the same exception.
+
+Generator version 37 takes roads and piles to the outside entrance and levels touching foundations together. Map format 52
+expands older sites south when clear. If that would displace an object or a visiting hero, the building extends north to retain
+the old visit. Where neither fits, a compact site keeps the old footprint through a sale, clearance, save and reload.

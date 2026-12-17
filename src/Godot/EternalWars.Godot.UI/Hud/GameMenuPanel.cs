@@ -36,6 +36,7 @@ public partial class GameMenuPanel : CenterContainer
     private readonly CheckBox _detailed = new() { Text = Texts.Key("settings.detailed-tooltips") };
     private readonly OptionButton _fog = Choices(Texts.Key("settings.fog.dark"), Texts.Key("settings.fog.clouds"));
     private readonly CheckBox _grid = new() { Text = Texts.Key("settings.grid") };
+    private readonly CheckBox _labels = new() { Text = Texts.Key("settings.object-labels") };
     private readonly CheckBox _clutter = new() { Text = Texts.Key("settings.clutter") };
     private readonly CheckBox _hints = new() { Text = Texts.Key("settings.hints") };
     private readonly CheckBox _atmosphere = new()
@@ -174,7 +175,7 @@ public partial class GameMenuPanel : CenterContainer
                 ChangeInterface(_interface with
                 {
                     DetailedTooltips = defaults.DetailedTooltips, Hints = defaults.Hints,
-                    Fog = defaults.Fog, ShowGrid = defaults.ShowGrid, Language = defaults.Language,
+                    Fog = defaults.Fog, ShowGrid = defaults.ShowGrid, ShowObjectLabels = defaults.ShowObjectLabels, Language = defaults.Language,
                 });
             }
             else if (_tabs.GetCurrentTabControl() == video)
@@ -236,6 +237,8 @@ public partial class GameMenuPanel : CenterContainer
         _fog.ItemSelected += index => ChangeInterface(_interface with { Fog = (FogLook)index });
         settings.AddChild(_grid);
         _grid.Toggled += on => ChangeInterface(_interface with { ShowGrid = on });
+        settings.AddChild(_labels);
+        _labels.Toggled += on => ChangeInterface(_interface with { ShowObjectLabels = on });
         video.AddChild(_clutter); // a graphics setting (ADR-425)
         _clutter.Toggled += on => ChangeInterface(_interface with { GroundClutter = on });
         video.AddChild(_atmosphere); // a graphics setting (ADR-488)
@@ -393,6 +396,7 @@ public partial class GameMenuPanel : CenterContainer
         _hints.SetPressedNoSignal(settings.Hints);
         _fog.Selected = (int)settings.Fog;
         _grid.SetPressedNoSignal(settings.ShowGrid);
+        _labels.SetPressedNoSignal(settings.ShowObjectLabels);
         _clutter.SetPressedNoSignal(settings.GroundClutter);
         _atmosphere.SetPressedNoSignal(settings.Atmosphere);
         _graphics.Selected = (int)settings.Normalized().Graphics;

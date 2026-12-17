@@ -78,7 +78,7 @@ public class GeneratorHotPathTests
 
         MapGenerator.Generate(template, 72, 1);
 
-        Assert.Equal((16L, 12_149L), (RoadPlacer.Counters.Searches - searches, RoadPlacer.Counters.Settled - settled));
+        Assert.Equal((16L, 8_990L), (RoadPlacer.Counters.Searches - searches, RoadPlacer.Counters.Settled - settled));
     }
 
     [Fact]
@@ -86,16 +86,16 @@ public class GeneratorHotPathTests
     {
         // The attempts run side by side, and those after one that passed give up: the attempt picked is still the first without problems,
         // else the one with the fewest (the earliest of those).
-        // At 96 some seeds' first attempts keep a gap too large to repair (ADR-551): seeds 8 and 12 at generator version 27.
+        // The small Duel also exercises a gap too large to repair (ADR-551).
         var template = Duel();
         var kept = new List<int>();
-        foreach (var seed in Enumerable.Range(1, 12).Select(s => (ulong)s))
+        foreach (var (size, seed) in ProfileCases())
         {
-            var best = MapGenerator.GenerateBest(template, 96, seed);
+            var best = MapGenerator.GenerateBest(template, size, seed);
             var plain = new List<(int Attempt, int Count)>();
             for (var a = 0; a < MapGenerator.Attempts && (plain.Count == 0 || plain[^1].Count > 0); a++)
             {
-                plain.Add((a, MapGenerator.Generate(template, 96, MapGenerator.AttemptSeed(seed, a)).Problems.Count));
+                plain.Add((a, MapGenerator.Generate(template, size, MapGenerator.AttemptSeed(seed, a)).Problems.Count));
             }
 
             var first = plain[^1].Count == 0 ? plain[^1] : plain.MinBy(a => a.Count);
@@ -108,16 +108,19 @@ public class GeneratorHotPathTests
         Assert.Contains(kept, a => a > 0);
     }
 
+    private static IEnumerable<(int Size, ulong Seed)> ProfileCases() =>
+        Enumerable.Range(1, 12).Select(s => (96, (ulong)s)).Append((72, 3UL));
+
     [Fact]
     public void TheProfile_ListsEachAttemptsProblems_UnderTheStageThatMetThem()
     {
         var template = Duel();
         var withProblems = 0;
-        foreach (var seed in Enumerable.Range(1, 12).Select(s => (ulong)s))
+        foreach (var (size, seed) in ProfileCases())
         {
             GeneratedMap? map = null;
 
-            var profile = GenerationProfile.Collect(() => map = MapGenerator.Generate(template, 96, seed));
+            var profile = GenerationProfile.Collect(() => map = MapGenerator.Generate(template, size, seed));
 
             Assert.Equal(map!.Problems, profile.Stages.SelectMany(s => s.Problems));
             Assert.All(profile.Stages.Where(s => s.Problems.Count > 0), s => Assert.NotEqual("layout", s.Stage));

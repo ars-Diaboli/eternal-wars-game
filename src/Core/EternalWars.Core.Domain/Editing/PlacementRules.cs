@@ -8,7 +8,7 @@ namespace EternalWars.Core.Domain.Editing;
 
 /// <summary>
 /// Where the editor lets things lie (ADR-250), asked by placing, moving and pasting and by the ghosts before a click: every cell on the map,
-/// no cell on another object or hero (a hero may stand on its own town's entrance), an object's entrance and a hero's tile on passable terrain;
+/// no overlaps except a neutral stack on a mine or deposit entrance, or a hero on its own town entrance. Entrances and heroes need passable terrain,
 /// and the map's limits of some objects (ADR-070, ADR-140). A refusal is the first one met, in the order the cells are asked.
 /// </summary>
 public static class PlacementRules
@@ -24,7 +24,8 @@ public static class PlacementRules
         FootprintCell cell,
         IReadOnlySet<MapObject>? moving = null,
         IReadOnlySet<Hero>? movingHeroes = null,
-        IReadOnlyDictionary<MapPosition, TerrainType>? painted = null)
+        IReadOnlyDictionary<MapPosition, TerrainType>? painted = null,
+        MapObjectKind? placing = null)
     {
         ArgumentNullException.ThrowIfNull(scenario);
         if (!scenario.Map.Contains(position))
@@ -32,7 +33,7 @@ public static class PlacementRules
             return EditResult.OutOfBounds;
         }
 
-        if ((scenario.ObjectCellAt(position) is { } other && !(moving?.Contains(other.Object) ?? false))
+        if (!scenario.ObjectFits(position, placing ?? MapObjectKind.Scenery, cell, moving)
             || (scenario.HeroAt(position) is { } hero && !(movingHeroes?.Contains(hero) ?? false)))
         {
             return EditResult.Overlaps;
@@ -53,7 +54,7 @@ public static class PlacementRules
         ArgumentNullException.ThrowIfNull(definition);
         foreach (var (position, cell) in MapObject.Create(default, definition, topLeft).OccupiedCells())
         {
-            if (Fits(scenario, position, cell) is var fits and not EditResult.Ok)
+            if (Fits(scenario, position, cell, placing: definition.Kind) is var fits and not EditResult.Ok)
             {
                 return fits;
             }

@@ -62,6 +62,8 @@ internal readonly struct RouteCell(MapObject? live, KnownObject? known, Footprin
     /// <summary>The flag it flies, or was seen flying.</summary>
     public PlayerId? Owner => live is not null ? (live as IFlaggable)?.Owner : known!.Owner;
 
+    public bool MineGuarded => live is not null ? live is Mine { Guard: not null } : known!.Look.MineGuarded;
+
     public MapPosition VisitPosition => live?.VisitPosition ?? known!.VisitPosition;
 
     /// <summary>The object with this id on the map now, if any: for what it is (a gate's link, a quest's stage), never for what stands where.</summary>

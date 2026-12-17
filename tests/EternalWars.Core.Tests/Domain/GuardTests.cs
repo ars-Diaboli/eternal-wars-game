@@ -19,6 +19,30 @@ namespace EternalWars.Core.Tests.Domain;
 /// <summary>Neutral monsters, guarded mines, dispositions and the two guard modes (ADR-040).</summary>
 public class GuardTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void NeutralStack_OnOutsideEntrance_IsFoughtBeforeTheMine(bool guardFirst)
+    {
+        var state = Create(".......", ".......", ".......", "...A..B");
+        state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Seraph, 8));
+        MonsterGuard PlaceGuard() => Monster(state, 3, 2, BuiltInCreatures.Wolf, 2, GuardDisposition.Savage);
+        var guard = guardFirst ? PlaceGuard() : null;
+        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 2, 0);
+        guard ??= PlaceGuard();
+        guard.NeverFlees = true;
+        var session = Start(state);
+        Assert.Same(guard, state.ObjectCellAt(mine.VisitPosition)!.Value.Object);
+        Assert.Equal(guard.Id, state.Memory.At(Blue, mine.VisitPosition)!.Id);
+        Assert.Equal(MoveResult.GuardEncountered, session.Step(A, Direction.North));
+        session.AutoResolve();
+        Assert.Null(mine.Owner);
+        Assert.Same(mine, state.ObjectCellAt(guard.Position)!.Value.Object);
+        Assert.Equal(mine.Id, state.Memory.At(Blue, guard.Position)!.Id);
+        session.Step(A, Direction.North);
+        Assert.Equal(Blue, mine.Owner);
+    }
+
     [Fact]
     public void SteppingOntoTheMonster_StartsTheEncounterWithoutMoving()
     {
@@ -309,6 +333,8 @@ public class GuardTests
         mine.Guard = new GuardStack(BuiltInCreatures.Wolf, 10);
         var session = Start(state);
         var events = Record(session);
+        var beyond = new MapPosition(5, 2);
+        Assert.Null(session.Movement.FindPath(A, beyond));
 
         session.MoveTo(A, mine.VisitPosition);
 
@@ -320,6 +346,8 @@ public class GuardTests
         Assert.Null(mine.Guard);
         Assert.Equal(Blue, mine.Owner);
         Assert.Contains(new MineGuardDefeated(mine.Id), events);
+        Assert.False(state.Memory.At(Blue, mine.VisitPosition)!.Look.MineGuarded);
+        Assert.NotNull(session.Movement.FindPath(A, beyond));
     }
 
     [Fact]
@@ -329,7 +357,7 @@ public class GuardTests
         {
             var state = Create(new GameOptions(Seed: seed), "A......", ".......", "......B");
             var monster = Monster(state, 6, 0, BuiltInCreatures.Troll, null, GuardDisposition.Hostile);
-            var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 1, 1);
+            var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 1, 0);
             mine.Guard = new GuardStack(BuiltInCreatures.RedDragon);
             Start(state);
             return (monster.Count, mine.Guard.Count);

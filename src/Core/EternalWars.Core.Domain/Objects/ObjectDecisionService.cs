@@ -204,7 +204,7 @@ public sealed class ObjectDecisionService(
         // The mine is made and the price checked before anything changes, so a refusal leaves the decision pending and spends nothing.
         var hero = State.GetHero(decision.Hero);
         var deposit = (Deposit)State.GetObject(decision.Deposit);
-        var mine = buy ? new Mine(deposit.Id, State.ObjectCatalog.Get(deposit.Definition.Becomes!), deposit.Position, hero.Owner) : null;
+        var mine = buy ? new Mine(deposit.Id, BuiltInMapObjects.MineAtSite(deposit.Definition, State.ObjectCatalog.Get(deposit.Definition.Becomes!)), deposit.Position, hero.Owner) : null;
         if (buy)
         {
             context.Economy.CheckAfford(hero.Owner, decision.Price);

@@ -35,10 +35,15 @@ creatures and buildings, heraldic player colours, iconic map objects).
   in its mouth), a citadel at the back (the keep with turrets under the faction's roof, a great tower, the great hall), the faction's
   landmark (Haven's cathedral, Academy's dome and minaret, Necropolis' obelisk, Inferno's spires and fire pit, Dungeon's crystals,
   Stronghold's great hut and totem, Sylvan's great tree, the swamp's hall on stilts), streets of houses and a market square, highest at the
-  back, in its faction's colours and wall tops (merlons, stakes or rounded); a mine's rocky hill with a timbered adit and its
-  resource heaped in front (the sawmill, alchemist's lab and sulfur dune their own); each other building a shape of its own; scenery by its
+  back, in its faction's colours and wall tops (merlons, stakes or rounded). Mines use all six tiles for equipment and stock,
+  leaving the south approach clear (ADR-599). Lumber has a saw and waterwheel, ore a loaded cart, gold washing pans, crystal a
+  hoist, mercury a still and sulfur drying beds. Abandoned sites have broken equipment and deposits show the raw resource.
+  Each other building has a shape of its own. Scenery follows its
   kind (peaks, water with a shore, trees, walls, ruins, dunes, rocks). Mirrored scenery keeps its intended
   silhouette and outward-facing surfaces through terrain changes and editor flips (ADR-594).
+- **Object labels** (ADR-602) are off by default. Enable “Show adventure map object labels” under F10 → Settings.
+  A caption appears only once the player has explored the entrance. Hover extends the viewing range of eligible captions.
+  The editor keeps its labels independently.
 - **Tile grid** (ADR-183): an overlay of thin lines on the tile edges, a setting on this computer: "Show the tile grid on the map" in the
   F10 menu's "Settings" tab, off by default; the map editor has its own "Grid" box, on by default.
 - **Ground clutter** (RMG-20, ADR-425, ADR-434, ADR-554, ADR-562, HoMM5's look): grass tufts, pebbles, flowers, reeds and bones scattered
@@ -139,9 +144,14 @@ creatures and buildings, heraldic player colours, iconic map objects).
   animations (not in quick combat or at instant speed).
 - **Roads and rivers** (ADR-428, ADR-482): painted strips laid along the paths. A road follows a smooth line through its tiles: round
   at each turn, inside the corner tile, and wavering a little on straight stretches as HoMM3's hand-drawn roads do (each tile's point
-  pushed up to 0.12 of a tile sideways, fixed by its place); its picture runs on unbroken along the line, and a round patch covers each
-  fork, end and lone tile. A darker verge frames the worn track and leaves junction patches clear (ADR-583).
-  A river, a tile wide, runs straight from tile to tile, with its patch over each bend, fork and end.
+  pushed up to 0.12 of a tile sideways, fixed by its place). Dirt tracks sink into wagon ruts with occasional mud,
+  gravel crowns rise above the shoulders and uneven cobbles crack or give way to exposed foundation.
+  At wider junctions wheel tracks overlap along the connecting roads. Sand, snow, ash and swamp mud blend across regions.
+  Loose stone and small weeds break up the eroded verge while the main route stays legible (ADR-583, ADR-600).
+  Rivers meander more than roads. A recessed bed widens into pools, with rock clusters around springs.
+  Gravel and stones follow the region, with reeds and exposed roots on vegetated banks. Clear, icy and muddy currents
+  break into foam at springs, rocks and narrow reaches. Lava moves more slowly under patches of cooling crust.
+  At a crossing the road dips out of sight and the channel stays continuous. The road-to-road movement bonus still applies (ADR-598).
 - **Fog of war** (ADR-099, ADR-176, ADR-179): a smooth fade from visible to hidden over about two tiles, never a hard cell edge, so a revealed
   circle reads as a round clearing; a partly explored object shows its explored part.
   Two looks, a setting on this computer: **Dark** (default), a starry void (sparse stars, mostly white with orange to blue accents) with drifting nebulae under the map, in 3D parallax; **Clouds**,

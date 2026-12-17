@@ -64,6 +64,15 @@ public class SettingsFileTests
     }
 
     [Fact]
+    public void AdventureMapLabels_AreOptInAndPersisted()
+    {
+        Assert.False(InterfaceSettings.Default.ShowObjectLabels);
+        Assert.False(SettingsFile.ReadInterface("{\"interface\":{\"showGrid\":true}}").ShowObjectLabels);
+        var json = SettingsFile.Write(SpeedSettings.Default, new InterfaceSettings(ShowObjectLabels: true));
+        Assert.True(SettingsFile.ReadInterface(json).ShowObjectLabels);
+    }
+
+    [Fact]
     public void TheGrid_IsKeptWithTheInterfaceSettings_AndOffWhenTheFileHasNone()
     {
         var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);

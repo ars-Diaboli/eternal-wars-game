@@ -148,8 +148,16 @@ public static class BuiltInMapObjects
     /// <summary>Definition id of the pickup that rolls an artifact of a tier: <c>artifact.minor</c>.</summary>
     public static string ArtifactId(Artifacts.ArtifactTier tier) => $"artifact.{tier.ToString().ToLowerInvariant()}";
 
-    private static readonly Footprint MineFootprint = new(["BBB", "BVB"]);
-    private static readonly Footprint GateFootprint = new(["BBB", "BVB"]);
+    /// <summary>Six blocked cells and the outside entrance for mines and deposits (ADR-599).</summary>
+    public static Footprint MineFootprint { get; } = new(["BBB", "BBB", ".V."]);
+
+    /// <summary>Only for old sites that cannot expand without disturbing an existing map.</summary>
+    public static Footprint CompactMineFootprint { get; } = new(["BBB", "BVB"]);
+
+    internal static MapObjectDefinition MineAtSite(MapObjectDefinition site, MapObjectDefinition normal) =>
+        site.Footprint == CompactMineFootprint ? normal with { Footprint = CompactMineFootprint } : normal;
+
+    private static readonly Footprint BuildingFootprint = new(["BBB", "BVB"]);
     private static readonly Footprint MonolithFootprint = new(["B", "V"]);
     private static readonly Footprint ProviderFootprint = new(["BB", "BV"]);
 
@@ -183,14 +191,14 @@ public static class BuiltInMapObjects
         AbandonedMine(ResourceType.Sulfur, "Abandoned sulfur dune", 1, 100, 245, underground: false),
 
         new(TreasureChest, "Treasure chest", MapObjectKind.TreasureChest, Footprint.Single),
-        new(SubterraneanGate, "Subterranean gate", MapObjectKind.TwoWayGate, GateFootprint),
+        new(SubterraneanGate, "Subterranean gate", MapObjectKind.TwoWayGate, BuildingFootprint),
         // Called portals since ADR-070 (MAP-18); the ids keep the old monolith names so older maps load.
         new(TwoWayMonolith, "Portal", MapObjectKind.TwoWayGate, MonolithFootprint),
         new(OneWayMonolithEntrance, "One-way portal", MapObjectKind.OneWayGateEntrance, MonolithFootprint),
         new(OneWayMonolithExit, "One-way portal exit", MapObjectKind.OneWayGateExit, MonolithFootprint),
         new(Monster, "Monster", MapObjectKind.Monster, Footprint.Single),
-        new(Dwelling, "Creature dwelling", MapObjectKind.Dwelling, MineFootprint),
-        new(Marketplace, "Marketplace", MapObjectKind.Marketplace, MineFootprint),
+        new(Dwelling, "Creature dwelling", MapObjectKind.Dwelling, BuildingFootprint),
+        new(Marketplace, "Marketplace", MapObjectKind.Marketplace, BuildingFootprint),
 
         Provider(WaterWheel, "Water wheel", ProviderRule.WaterWheel),
         Provider(Windmill, "Windmill", ProviderRule.Windmill),
@@ -237,21 +245,21 @@ public static class BuiltInMapObjects
 
         new(Sign, "Sign", MapObjectKind.Sign, new(["BV"])),
         new(Observatory, "Observatory", MapObjectKind.Observatory, ProviderFootprint) { VisitScope = VisitScope.OncePerHero },
-        new(HillFort, "Hill fort", MapObjectKind.HillFort, MineFootprint),
+        new(HillFort, "Hill fort", MapObjectKind.HillFort, BuildingFootprint),
         new(TownGate, "Town gate", MapObjectKind.TownGate, MonolithFootprint),
-        new(WarMachineFactory, "War machine factory", MapObjectKind.WarMachineFactory, MineFootprint),
+        new(WarMachineFactory, "War machine factory", MapObjectKind.WarMachineFactory, BuildingFootprint),
         new(Prison, "Prison", MapObjectKind.Prison, new(["BV"])),
         new(DenOfThieves, "Den of thieves", MapObjectKind.DenOfThieves, ProviderFootprint),
-        new(Sanctuary, "Sanctuary", MapObjectKind.Sanctuary, MineFootprint),
+        new(Sanctuary, "Sanctuary", MapObjectKind.Sanctuary, BuildingFootprint),
         new(SurfaceCartographer, "Cartographer", MapObjectKind.Cartographer, ProviderFootprint),
         new(UndergroundCartographer, "Cartographer of the deep", MapObjectKind.Cartographer, ProviderFootprint) { RevealsLevel = 1 },
-        new(ArtifactMerchant, "Artifact merchant", MapObjectKind.ArtifactMerchant, MineFootprint),
+        new(ArtifactMerchant, "Artifact merchant", MapObjectKind.ArtifactMerchant, BuildingFootprint),
         new(RefugeeCamp, "Refugee camp", MapObjectKind.RefugeeCamp, ProviderFootprint),
         new(SacrificialAltar, "Sacrificial altar", MapObjectKind.SacrificialAltar, ProviderFootprint),
-        new(Sphinx, "Sphinx", MapObjectKind.Sphinx, MineFootprint) { VisitScope = VisitScope.OncePerHero },
+        new(Sphinx, "Sphinx", MapObjectKind.Sphinx, BuildingFootprint) { VisitScope = VisitScope.OncePerHero },
         new(WitchHut, "Witch hut", MapObjectKind.WitchHut, ProviderFootprint),
-        new(University, "University", MapObjectKind.SkillSchool, MineFootprint),
-        new(WarAcademy, "War academy", MapObjectKind.SkillSchool, MineFootprint),
+        new(University, "University", MapObjectKind.SkillSchool, BuildingFootprint),
+        new(WarAcademy, "War academy", MapObjectKind.SkillSchool, BuildingFootprint),
         new(Obelisk, "Obelisk", MapObjectKind.Obelisk, MonolithFootprint),
         new(CombatPlace, "Combat place", MapObjectKind.CombatPlace, new(["BV"])),
         new(VerticalCombatPlace, "Combat place (vertical)", MapObjectKind.CombatPlace, new(["B", "V"])),
@@ -264,7 +272,7 @@ public static class BuiltInMapObjects
 
         // The second catalogue (ADR-069 … ADR-071).
         .. new[] { ResourceType.Lumber, ResourceType.Ore, ResourceType.Gold, ResourceType.Crystal, ResourceType.Mercury, ResourceType.Sulfur }.Select(Deposit),
-        new(MapTavern, "Tavern", MapObjectKind.MapTavern, MineFootprint),
+        new(MapTavern, "Tavern", MapObjectKind.MapTavern, BuildingFootprint),
         new(Garrison, "Garrison", MapObjectKind.Garrison, new(["BVB"])),
         new(VerticalGarrison, "Garrison (vertical)", MapObjectKind.Garrison, new(["B", "V", "B"])),
         .. Enum.GetValues<ObjectColour>().SelectMany(c => new MapObjectDefinition[]
@@ -359,7 +367,7 @@ public static class BuiltInMapObjects
         Provider(WarehouseId(resource), $"Warehouse of {resource.ToString().ToLowerInvariant()}", ProviderRule.Warehouse) with { Resource = resource, Amount = amount };
 
     private static MapObjectDefinition Bank(string id, string name, BankRule rule) =>
-        new(id, name, MapObjectKind.CreatureBank, MineFootprint) { Bank = rule };
+        new(id, name, MapObjectKind.CreatureBank, BuildingFootprint) { Bank = rule };
 
     private static MapObjectDefinition Buff(string id, string name, BuffRule rule, VisitScope scope) =>
         new(id, name, MapObjectKind.Buff, ProviderFootprint) { Buff = rule, VisitScope = scope };

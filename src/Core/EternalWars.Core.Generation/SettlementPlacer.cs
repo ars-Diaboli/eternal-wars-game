@@ -222,7 +222,7 @@ public static class SettlementPlacer
     /// <summary>
     /// The tiles a mine's piles may stand on (ADR-557), nearest its entrance first: within 2 of the entrance (Chebyshev), from the mine's top row
     /// down to two rows below the entrance, off the mine's cells; never the tile in front of the entrance nor the three in front of that, so the
-    /// way in stays open. For the mines' 3×2 footprint: the two tiles beside the doorstep, then the mine's flanks. Not checked against the map.
+    /// way in stays open. Beside the entrance, then its front diagonals and the mine's flanks. Not checked against the map.
     /// </summary>
     public static IReadOnlyList<MapPosition> MinePileTiles(MapObjectDefinition mine, MapPosition topLeft)
     {

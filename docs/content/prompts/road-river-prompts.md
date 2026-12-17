@@ -4,8 +4,8 @@ Road PNGs are reference art. The game draws roads procedurally (ADR-572). River 
 
 Prompts for the **roads** (dirt, gravel, cobblestone) and **rivers** (clear, icy, muddy, lava) of the adventure map, and the **bridges**
 where a road crosses a river. The game bends a road's strip along a smooth line through its tiles, round at each turn and wavering a
-little on straight stretches (ADR-482), and puts the road's round **joint** over every fork and end; a river's strip runs straight from
-tile to tile with its joint over every bend, fork and end (ADR-428). So a strip is drawn straight: the game does the bending. Each road and river reads at a glance from the map's
+little on straight stretches (ADR-482). Rivers take wider curves and the shader animates their current (ADR-598).
+Draw each strip straight and keep reflections subtle. Each road and river reads at a glance from the map's
 camera, and sits on any terrain ([terrain-texture-prompts.md](terrain-texture-prompts.md)) without fighting it.
 
 ## Use a prompt
@@ -183,7 +183,7 @@ with darker cooling crusts drifting on it, banks of black ropy basalt crust with
 
 ## Joints
 
-A round patch a kind, drawn over the tile's centre wherever its road or river bends, forks, ends or stands alone; a straight stretch
+A round patch per kind, centred where a road or river forks, ends or stands alone. A bend or straight stretch
 shows the strip alone. Optional: without its joint a kind's pieces simply overlap at the corner, and an end is cut square.
 
 **`road_dirt_joint.png`** · Dirt road

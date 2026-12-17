@@ -27,6 +27,7 @@ internal sealed class WorldComposer(GameParts parts)
         parts.Context = new MapViewContext(state, parts.Session.Events, parts.Playing ? director.Viewer() : parts.Replay!.Viewer(state))
         {
             FogLook = interfaceSettings.Fog, ShowGrid = interfaceSettings.ShowGrid, GroundClutter = interfaceSettings.GroundClutter,
+            ShowObjectLabels = interfaceSettings.ShowObjectLabels,
             ShowHints = interfaceSettings.Hints,
             PlaysElsewhere = director.PlaysElsewhere,
             ModelTextures = GraphicsLevel.Of(interfaceSettings.Graphics).ModelTextures, // the models' texture set, from the next game begun (ADR-552)

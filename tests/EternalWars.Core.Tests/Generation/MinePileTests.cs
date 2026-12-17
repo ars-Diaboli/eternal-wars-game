@@ -67,8 +67,8 @@ public class MinePileTests
         var tiles = SettlementPlacer.MinePileTiles(mine, topLeft);
 
         // The two tiles beside the doorstep first, then the mine's flanks and the corners below them.
-        Assert.Equal([entrance.Offset(-1, 1), entrance.Offset(1, 1)], tiles.Take(2).OrderBy(t => t.X));
-        Assert.Equal(10, tiles.Count);
+        Assert.Equal([entrance.Offset(-1, 0), entrance.Offset(1, 0)], tiles.Take(2).OrderBy(t => t.X));
+        Assert.Equal(14, tiles.Count);
         Assert.Equal(tiles.Count, tiles.Distinct().Count());
         Assert.All(tiles, t => Assert.InRange(Math.Max(Math.Abs(t.X - entrance.X), Math.Abs(t.Y - entrance.Y)), 1, 2));
         Assert.All(tiles, t => Assert.True(t.Y >= topLeft.Y, $"{t} is behind the mine"));
@@ -171,7 +171,7 @@ public class MinePileTests
     [Fact]
     public void AMineSwap_GivesThePilesBesideAPlace_ToTheMineThatTookIt()
     {
-        var map = MapGenerator.Generate(Shipped("duel"), 72, 7);
+        var map = MapGenerator.Generate(Shipped("duel"), 72, 17); // v37 swaps mines with piles
         var swaps = map.Repairs.Where(r => r.StartsWith("Mines:", StringComparison.Ordinal)).ToList();
         Assert.NotEmpty(swaps);
         var swapped = map.Objects.OfType<Mine>().Where(m => swaps.Any(s => s.Contains($" at {m.VisitPosition} ", StringComparison.Ordinal))).ToList();

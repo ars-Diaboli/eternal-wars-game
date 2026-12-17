@@ -25,8 +25,8 @@ public class DepositTests
     [Fact]
     public void ADeposit_BecomesItsMine_ForThePlayerWhoPays()
     {
-        var state = Create(".......", ".......", "...A...", "......B");
-        var vein = Add<Deposit>(state, DepositRules.Id(ResourceType.Crystal), 2, 0); // entrance (3, 1)
+        var state = Create(".......", ".......", ".......", "...A...", "......B");
+        var vein = Add<Deposit>(state, DepositRules.Id(ResourceType.Crystal), 2, 0); // entrance (3, 2)
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 5000, Ore: 8);
         var session = Start(state);
         var events = new List<IEvent>();
@@ -50,7 +50,7 @@ public class DepositTests
     [Fact]
     public void ADeposit_MayBeLeft_AndIsRefusedWithoutThePrice()
     {
-        var state = Create(".......", ".......", "...A...", "......B");
+        var state = Create(".......", ".......", ".......", "...A...", "......B");
         var vein = Add<Deposit>(state, DepositRules.Id(ResourceType.Gold), 2, 0);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 5000, Ore: 10);
         var session = Start(state);
@@ -70,7 +70,7 @@ public class DepositTests
     [Fact]
     public void TheComputer_BuysADepositItCanAfford()
     {
-        var state = Create(".......", ".......", "...A...", "......B");
+        var state = Create(".......", ".......", ".......", "...A...", "......B");
         var vein = Add<Deposit>(state, DepositRules.Id(ResourceType.Lumber), 2, 0);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 20_000, Ore: 20);
         state.GetPlayer(Blue).IsHuman = false;

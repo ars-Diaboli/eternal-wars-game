@@ -131,7 +131,7 @@ public sealed class FragmentEditor
             foreach (var (from, kind) in mapObject.OccupiedCells())
             {
                 var to = origin.Offset(from.X, from.Y);
-                var check = PlacementRules.Fits(Scenario, to, kind, painted: terrain);
+                var check = PlacementRules.Fits(Scenario, to, kind, painted: terrain, placing: mapObject.Kind);
                 cells[to] = check == EditResult.Ok;
                 result = result == EditResult.Ok ? check : result;
             }

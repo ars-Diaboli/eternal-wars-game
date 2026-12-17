@@ -7,10 +7,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// The roads and rivers of one level (ADR-428, ADR-572). Roads use world-space materials on the
 /// smooth centre line (ADR-482). Their joints and ribbons use the same bend and stone pattern.
-/// A river, a tile wide, is
-/// too wide for curves that turn inside a tile: from each tile's centre a piece of its strip runs out to every neighbour it links to
-/// (<see cref="PathLinks"/>), its picture along a line fixed in the world for each of the four directions, so a straight stretch shows it
-/// unbroken; at a bend, a fork, an end or a lone tile the pieces reach on past the centre and the joint covers the middle.
+/// Rivers use the same spline ribbons with a broader meander and flowing materials (ADR-598).
 /// The pieces lie on the ground's surface. The meshes are built per square of the ground's chunks (<see cref="MapViewContext.GroundChunkTiles"/>),
 /// and a change rebuilds only the squares it reaches. Without a kind's texture the strip is its flat <see cref="Palette"/> colour.
 /// </summary>
@@ -24,6 +21,9 @@ internal sealed class PathStrips
     private readonly Dictionary<int, Look?> _looks = [];
     private readonly Dictionary<int, StandardMaterial3D> _flats = [];
 
+    private readonly RoadBed _roadBed;
+    private readonly RiverBed _bed;
+    private readonly StandardMaterial3D _scenery;
     private readonly AdventureMap _map;
     private readonly int _level;
     private readonly bool _rivers;
@@ -33,9 +33,9 @@ internal sealed class PathStrips
     private readonly int _size;
     private readonly MeshInstance3D[,] _chunks;
 
-    /// <summary>The roads' curves and nodes by drawing square, and what each square was last built from (all null for rivers).</summary>
-    private Dictionary<(int, int), List<PathCurves.Piece>>? _curves;
-    private Dictionary<(int, int), List<(int X, int Y)>>? _nodes;
+    /// <summary>Curves and nodes by drawing square, and what each square was last built from.</summary>
+    private Dictionary<(int, int), List<PathCurves.Piece>> _curves = [];
+    private Dictionary<(int, int), List<(int X, int Y)>> _nodes = [];
     private readonly Dictionary<(int, int), int> _signatures = [];
 
     /// <summary>
@@ -43,9 +43,12 @@ internal sealed class PathStrips
     /// height over the ground, <paramref name="priority"/> its order among the transparent things (the joints draw one later),
     /// <paramref name="size"/> the side of a square, in tiles.
     /// </summary>
-    public PathStrips(Node3D parent, AdventureMap map, int level, bool rivers, float width, float lift, int priority, int size)
+    public PathStrips(Node3D parent, AdventureMap map, int level, bool rivers, float width, float lift, int priority, int size, RiverBed bed, RoadBed roadBed)
     {
         (_map, _level, _rivers, _width, _lift, _priority, _size) = (map, level, rivers, width, lift, priority, size);
+        _bed = bed;
+        _roadBed = roadBed;
+        _scenery = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
         _chunks = new MeshInstance3D[(map.Width + size - 1) / size, (map.Height + size - 1) / size];
         Lay();
         var all = new List<(int, int)>();
@@ -66,23 +69,20 @@ internal sealed class PathStrips
     }
 
     /// <summary>
-    /// Rebuilds the squares holding <paramref name="positions"/> or a neighbour of one (whose links they change), and for roads every square
+    /// Rebuilds the squares holding <paramref name="positions"/> or a neighbour of one (whose links they change), and every square
     /// whose curves changed (a road's new bend or length moves its curves and their pictures further along).
     /// </summary>
     public void Refresh(IEnumerable<MapPosition> positions)
     {
         var chunks = new HashSet<(int, int)>();
-        if (_curves is not null)
+        Lay();
+        for (var cy = 0; cy < _chunks.GetLength(1); cy++)
         {
-            Lay();
-            for (var cy = 0; cy < _chunks.GetLength(1); cy++)
+            for (var cx = 0; cx < _chunks.GetLength(0); cx++)
             {
-                for (var cx = 0; cx < _chunks.GetLength(0); cx++)
+                if (_signatures.GetValueOrDefault((cx, cy)) != Signature(cx, cy))
                 {
-                    if (_signatures.GetValueOrDefault((cx, cy)) != Signature(cx, cy))
-                    {
-                        chunks.Add((cx, cy));
-                    }
+                    chunks.Add((cx, cy));
                 }
             }
         }
@@ -124,16 +124,11 @@ internal sealed class PathStrips
         }
     }
 
-    /// <summary>The roads' curves, sorted into their drawing squares by the tile each half belongs to.</summary>
+    /// <summary>The curves, sorted into their drawing squares by the tile each half belongs to.</summary>
     private void Lay()
     {
-        if (_rivers)
-        {
-            return;
-        }
-
         var size = _size;
-        var layout = PathCurves.Roads(_map, _level);
+        var layout = _rivers ? _bed.Layout : _roadBed.Layout;
         _curves = [];
         _nodes = [];
         foreach (var piece in layout.Pieces)
@@ -149,11 +144,11 @@ internal sealed class PathStrips
         }
     }
 
-    /// <summary>What a square's roads are built from: its curves' places and lengths, its nodes, and the kinds of their tiles.</summary>
+    /// <summary>What a square's strips are built from: its curves' places and lengths, its nodes, and the kinds of their tiles.</summary>
     private int Signature(int cx, int cy)
     {
         var hash = new HashCode();
-        foreach (var piece in _curves!.GetValueOrDefault((cx, cy)) ?? [])
+        foreach (var piece in _curves.GetValueOrDefault((cx, cy)) ?? [])
         {
             hash.Add(piece.X);
             hash.Add(piece.Y);
@@ -163,7 +158,7 @@ internal sealed class PathStrips
             hash.Add(piece.Points[^1]);
         }
 
-        foreach (var (x, y) in _nodes!.GetValueOrDefault((cx, cy)) ?? [])
+        foreach (var (x, y) in _nodes.GetValueOrDefault((cx, cy)) ?? [])
         {
             hash.Add(x);
             hash.Add(y);
@@ -174,14 +169,6 @@ internal sealed class PathStrips
     }
 
     private int KindAt(MapPosition p) => _rivers ? (int)_map.GetRiver(p) : (int)_map.GetRoad(p);
-
-    // A small displacement in map coordinates keeps adjoining ribbons and their joint together.
-    // Apply it before sampling height so a road hugs slopes. The movement grid stays unchanged.
-    private static Vector2 Bend(Vector2 point)
-    {
-        var phase = (point.X * 1.24f) + (point.Y * 0.74f);
-        return point + new Vector2(0.13f * Mathf.Sin(phase + 2.4f), 0.16f * Mathf.Sin(phase));
-    }
 
     private Color FlatColour(int kind) => _rivers ? Palette.ForRiver((RiverType)kind) : Palette.ForRoad((RoadType)kind);
 
@@ -208,10 +195,7 @@ internal sealed class PathStrips
         Parallel.For(0, chunks.Count, i => built[i] = Surfaces(chunks[i].X, chunks[i].Y));
         for (var i = 0; i < chunks.Count; i++)
         {
-            if (_curves is not null)
-            {
-                _signatures[chunks[i]] = Signature(chunks[i].X, chunks[i].Y);
-            }
+            _signatures[chunks[i]] = Signature(chunks[i].X, chunks[i].Y);
 
             Finish(chunks[i].X, chunks[i].Y, built[i]);
         }
@@ -220,66 +204,15 @@ internal sealed class PathStrips
     /// <summary>A square's strips by kind (and joint), every look already loaded (<see cref="Build"/>).</summary>
     private SortedDictionary<(int Kind, bool Joint), Surface> Surfaces(int cx, int cy)
     {
-        var size = _size;
         var surfaces = new SortedDictionary<(int Kind, bool Joint), Surface>();
-        if (_curves is not null)
-        {
-            BuildRoads(cx, cy, surfaces);
-            return surfaces;
-        }
-
-        for (var y = cy * size; y < Math.Min((cy + 1) * size, _map.Height); y++)
-        {
-            for (var x = cx * size; x < Math.Min((cx + 1) * size, _map.Width); x++)
-            {
-                var position = new MapPosition(x, y, _level);
-                var kind = KindAt(position);
-                if (kind == 0)
-                {
-                    continue;
-                }
-
-                var look = LookOf(kind);
-                var links = _rivers ? PathLinks.Rivers(_map, position) : PathLinks.Roads(_map, position);
-                var straight = PathLinks.IsStraight(links);
-                var strip = Get(surfaces, (kind, false));
-                var normal = MapSpace.GroundNormal(_map, position);
-                if (links == 0)
-                {
-                    Piece(strip, look, x, y, 0, -_width / 2, _width / 2, normal); // a lone tile: a short stretch north–south
-                }
-
-                for (var i = 0; i < 8; i++)
-                {
-                    if ((links & (1 << i)) != 0)
-                    {
-                        var (dx, dy) = PathLinks.Directions[i];
-                        var reach = dx != 0 && dy != 0 ? MathF.Sqrt(0.5f) : 0.5f; // to the tile's edge, or to its corner
-                        Piece(strip, look, x, y, i, straight ? 0 : -_width / 2, reach, normal);
-                    }
-                }
-
-                if (!straight && look?.Joint is not null)
-                {
-                    Joint(Get(surfaces, (kind, true)), x, y, normal);
-                }
-            }
-        }
-
-        return surfaces;
-    }
-
-    /// <summary>A square's roads: each half curve as a strip along it, and the joint over each node.</summary>
-    private void BuildRoads(int cx, int cy, SortedDictionary<(int Kind, bool Joint), Surface> surfaces)
-    {
-        foreach (var piece in _curves!.GetValueOrDefault((cx, cy)) ?? [])
+        foreach (var piece in _curves.GetValueOrDefault((cx, cy)) ?? [])
         {
             var position = new MapPosition(piece.X, piece.Y, _level);
             var kind = KindAt(position);
             Ribbon(Get(surfaces, (kind, false)), LookOf(kind), piece, MapSpace.GroundNormal(_map, position));
         }
 
-        foreach (var (x, y) in _nodes!.GetValueOrDefault((cx, cy)) ?? [])
+        foreach (var (x, y) in _nodes.GetValueOrDefault((cx, cy)) ?? [])
         {
             var position = new MapPosition(x, y, _level);
             var kind = KindAt(position);
@@ -289,11 +222,13 @@ internal sealed class PathStrips
             {
                 Joint(Get(surfaces, (kind, true)), x, y, normal);
             }
-            else if (PathLinks.Roads(_map, position) == 0)
+            else if ((_rivers ? PathLinks.Rivers(_map, position) : PathLinks.Roads(_map, position)) == 0)
             {
                 Piece(Get(surfaces, (kind, false)), look, x, y, 0, -_width / 2, _width / 2, normal); // a lone tile: a short stretch north–south
             }
         }
+
+        return surfaces;
     }
 
     /// <summary>
@@ -303,8 +238,10 @@ internal sealed class PathStrips
     private void Ribbon(Surface surface, Look? look, PathCurves.Piece piece, Vector3 normal)
     {
         var repeat = look?.Repeat ?? _width * 2;
+        const int columns = 8;
         var first = surface.Vertices.Count;
         var length = piece.StartLength;
+        var road = _rivers ? RoadType.None : _map.GetRoad(new MapPosition(piece.X, piece.Y, _level));
         for (var j = 0; j < piece.Points.Count; j++)
         {
             var point = new Vector2(piece.Points[j].X, piece.Points[j].Y);
@@ -313,17 +250,43 @@ internal sealed class PathStrips
                 length += point.DistanceTo(new Vector2(piece.Points[j - 1].X, piece.Points[j - 1].Y));
             }
 
+            var profile = _rivers ? RoadType.None : _roadBed.Profile(piece, j, road);
             var across = new Vector2(-piece.Tangents[j].Y, piece.Tangents[j].X);
-            for (var k = 0; k <= Steps; k++)
+            for (var k = 0; k <= columns; k++)
             {
-                var at = Bend(point + (across * _width * (((float)k / Steps) - 0.5f))) * MapSpace.TileSize;
-                surface.Vertices.Add(new Vector3(at.X, MapSpace.GroundY(_map, _level, at.X, at.Y) + _lift, at.Y));
+                var offset = point + (across * _width * (((float)k / columns) - 0.5f));
+                var at = (_rivers ? offset : RoadBed.Bend(offset)) * MapSpace.TileSize;
+                Vertex(surface, at, road: profile, radius: Math.Abs(((float)k / columns) - 0.5f) * _width);
                 surface.Normals.Add(normal);
-                surface.Uvs.Add(new Vector2((float)k / Steps, length / repeat));
+                surface.Uvs.Add(new Vector2((float)k / columns, length / repeat));
             }
         }
 
-        Grid(surface, first, flip: true, rows: piece.Points.Count - 1);
+        Grid(surface, first, flip: true, rows: piece.Points.Count - 1, columns: columns);
+    }
+
+    private void Vertex(Surface surface, Vector2 at, float spring = 0, RoadType road = RoadType.None, float radius = 0, int links = 0)
+    {
+        var tile = at / MapSpace.TileSize;
+        var y = MapSpace.GroundY(_map, _level, at.X, at.Y) + _lift;
+        if (_rivers)
+        {
+            var distance = _bed.Distance(tile);
+            surface.Profile.Add(new Vector2(distance, Math.Max(spring, _bed.Foam(tile))));
+            y -= 0.088f * (1 - Mathf.SmoothStep(0.245f, 0.48f, distance)) * MapSpace.TileSize;
+        }
+        else
+        {
+            var region = RoadBed.Region(_map, _level, tile);
+            var relief = RoadBed.Surface(road, tile, radius, region.A, out var mud);
+            var river = _bed.Cut(tile);
+            var height = (0.017f + relief) * (1 - Mathf.SmoothStep(0, 0.11f, river));
+            y += (height - Math.Max(river, _roadBed.Cut(tile))) * MapSpace.TileSize;
+            surface.Profile.Add(new Vector2(links, mud));
+            surface.Regions.Add(region);
+        }
+
+        surface.Vertices.Add(new Vector3(at.X, y, at.Y));
     }
 
     private void Finish(int cx, int cy, SortedDictionary<(int Kind, bool Joint), Surface> surfaces)
@@ -341,17 +304,45 @@ internal sealed class PathStrips
                 continue;
             }
 
-            var arrays = new global::Godot.Collections.Array();
+            using var arrays = new global::Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
             arrays[(int)Mesh.ArrayType.Vertex] = surface.Vertices.ToArray();
             arrays[(int)Mesh.ArrayType.Normal] = surface.Normals.ToArray();
             arrays[(int)Mesh.ArrayType.TexUV] = surface.Uvs.ToArray();
+            arrays[(int)Mesh.ArrayType.TexUV2] = surface.Profile.ToArray();
+            if (!_rivers)
+            {
+                arrays[(int)Mesh.ArrayType.Color] = surface.Regions.ToArray();
+            }
+
             arrays[(int)Mesh.ArrayType.Index] = surface.Indices.ToArray();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
             var look = LookOf(kind);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, joint ? look!.Joint! : look?.Strip ?? Flat(kind));
         }
 
+        var scenery = new PathScenery(_map, _level, _bed, _roadBed);
+        foreach (var piece in _curves.GetValueOrDefault((cx, cy)) ?? [])
+        {
+            if (_rivers)
+            {
+                scenery.Bank(piece);
+            }
+            else
+            {
+                scenery.Shoulder(piece);
+            }
+        }
+
+        if (_rivers)
+        {
+            foreach (var (x, y) in _nodes.GetValueOrDefault((cx, cy)) ?? [])
+            {
+                scenery.Basin(x, y);
+            }
+        }
+
+        scenery.Append(mesh, _scenery);
         AdventureMapView.Replace(_chunks[cx, cy], mesh);
     }
 
@@ -392,7 +383,7 @@ internal sealed class PathStrips
             {
                 var s = _width * ((float)k / Steps - 0.5f);
                 var at = centre + (((along * t) + (new Vector2(-along.Y, along.X) * s)) * MapSpace.TileSize);
-                surface.Vertices.Add(new Vector3(at.X, MapSpace.GroundY(_map, _level, at.X, at.Y) + _lift, at.Y));
+                Vertex(surface, at);
                 surface.Normals.Add(normal);
                 surface.Uvs.Add(new Vector2(0.5f + ((at - centre).Dot(side) / (_width * MapSpace.TileSize)), at.Dot(axis) / (repeat * MapSpace.TileSize)));
             }
@@ -404,36 +395,40 @@ internal sealed class PathStrips
     /// <summary>The kind's joint over the tile's centre: a square as wide as the strip, a little above it.</summary>
     private void Joint(Surface surface, int x, int y, Vector3 normal)
     {
+        var tile = new MapPosition(x, y, _level);
+        var links = _rivers ? 0 : PathLinks.Roads(_map, tile);
+        var width = RoadBed.Junction(links) ? _width * 1.56f : _width;
+        const int columns = 10;
         var first = surface.Vertices.Count;
-        for (var j = 0; j <= Steps; j++)
+        for (var j = 0; j <= columns; j++)
         {
-            for (var k = 0; k <= Steps; k++)
+            for (var k = 0; k <= columns; k++)
             {
-                var (u, v) = ((float)k / Steps, (float)j / Steps);
-                var at = new Vector2(x + ((u - 0.5f) * _width), y + ((v - 0.5f) * _width));
-                var world = (_rivers ? at : Bend(at)) * MapSpace.TileSize;
-                var (wx, wz) = (world.X, world.Y);
-                surface.Vertices.Add(new Vector3(wx, MapSpace.GroundY(_map, _level, wx, wz) + _lift + 0.004f, wz));
+                var (u, v) = ((float)k / columns, (float)j / columns);
+                var at = new Vector2(x + ((u - 0.5f) * width), y + ((v - 0.5f) * width));
+                var world = (_rivers ? at : RoadBed.Bend(at)) * MapSpace.TileSize;
+                Vertex(surface, world, _rivers && _bed.Spring(x, y) ? 1f - Mathf.SmoothStep(0.06f, 0.31f, at.DistanceTo(new Vector2(x, y))) : 0,
+                    (RoadType)KindAt(tile), at.DistanceTo(new Vector2(x, y)), links);
                 surface.Normals.Add(normal);
                 surface.Uvs.Add(new Vector2(u, v));
             }
         }
 
-        Grid(surface, first, flip: false);
+        Grid(surface, first, flip: false, rows: columns, columns: columns);
     }
 
     /// <summary>
     /// The triangles of a (<see cref="Steps"/> + 1)² grid of vertices starting at <paramref name="first"/>, clockwise seen from above (Godot's
     /// front faces, lit from above); <paramref name="flip"/> when the grid's rows turn the other way.
     /// </summary>
-    private static void Grid(Surface surface, int first, bool flip, int rows = Steps)
+    private static void Grid(Surface surface, int first, bool flip, int rows = Steps, int columns = Steps)
     {
         for (var j = 0; j < rows; j++)
         {
-            for (var k = 0; k < Steps; k++)
+            for (var k = 0; k < columns; k++)
             {
-                var a = first + (j * (Steps + 1)) + k;
-                var (b, c, d) = (a + 1, a + Steps + 1, a + Steps + 2);
+                var a = first + (j * (columns + 1)) + k;
+                var (b, c, d) = (a + 1, a + columns + 1, a + columns + 2);
                 surface.Indices.AddRange(flip ? [a, c, b, b, c, d] : [a, b, c, b, d, c]);
             }
         }
@@ -467,11 +462,19 @@ internal sealed class PathStrips
 
         var texture = GD.Load<Texture2D>(path);
         var jointPath = $"{Folder}{name}_joint.png";
-        var glow = _rivers && kind == (int)RiverType.Lava;
         return _looks[kind] = new Look(
-            Material(texture, glow, _priority),
-            ResourceLoader.Exists(jointPath) ? Material(GD.Load<Texture2D>(jointPath), glow, _priority + 1) : null,
+            River(texture, kind, false),
+            ResourceLoader.Exists(jointPath) ? River(GD.Load<Texture2D>(jointPath), kind, true) : null,
             _width * texture.GetHeight() / texture.GetWidth());
+    }
+
+    private ShaderMaterial River(Texture2D texture, int kind, bool joint)
+    {
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/river.gdshader"), RenderPriority = _priority + (joint ? 1 : 0) };
+        material.SetShaderParameter("joint", joint);
+        material.SetShaderParameter("channel", texture);
+        material.SetShaderParameter("kind", kind);
+        return material;
     }
 
     private ShaderMaterial Road(Shader shader, int kind, bool joint)
@@ -479,28 +482,6 @@ internal sealed class PathStrips
         var material = new ShaderMaterial { Shader = shader, RenderPriority = _priority + (joint ? 1 : 0) };
         material.SetShaderParameter("joint", joint);
         material.SetShaderParameter("kind", kind);
-        return material;
-    }
-
-    private static StandardMaterial3D Material(Texture2D texture, bool glow, int priority)
-    {
-        var material = new StandardMaterial3D
-        {
-            AlbedoTexture = texture,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-            Roughness = 0.9f,
-            TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
-            RenderPriority = priority,
-        };
-        if (glow)
-        {
-            material.EmissionEnabled = true;
-            material.EmissionTexture = texture;
-            material.Emission = Colors.White;
-            material.EmissionEnergyMultiplier = 0.3f;
-        }
-
         return material;
     }
 
@@ -521,6 +502,8 @@ internal sealed class PathStrips
     {
         public List<Vector3> Vertices { get; } = [];
         public List<Vector3> Normals { get; } = [];
+        public List<Color> Regions { get; } = [];
+        public List<Vector2> Profile { get; } = [];
         public List<Vector2> Uvs { get; } = [];
         public List<int> Indices { get; } = [];
     }

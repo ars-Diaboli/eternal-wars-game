@@ -9,21 +9,24 @@ namespace EternalWars.Core.Domain.Objects;
 /// </summary>
 public static class MapObjectKinds
 {
+    /// <summary>The only allowed overlap is a neutral stack on the visit cell of a resource site (ADR-599).</summary>
+    public enum EntranceRole { Exclusive, ResourceSite, Guard }
+
     /// <summary>
     /// A kind, its instance type, a factory for an instance with default per-instance values, and whether stepping onto its entrance ends a route
     /// (<see cref="EndsRoute"/>).
     /// </summary>
-    public sealed record Entry(MapObjectKind Kind, Type Type, Func<MapObjectId, MapObjectDefinition, MapPosition, MapObject> Create, bool EndsRoute = true);
+    public sealed record Entry(MapObjectKind Kind, Type Type, Func<MapObjectId, MapObjectDefinition, MapPosition, MapObject> Create, bool EndsRoute = true, EntranceRole Entrance = EntranceRole.Exclusive);
 
     private static readonly Dictionary<MapObjectKind, Entry> Entries = new Entry[]
     {
         Of(MapObjectKind.ResourcePile, (id, d, p) => new ResourcePile(id, d, p)),
-        Of(MapObjectKind.Mine, (id, d, p) => new Mine(id, d, p)),
+        Of(MapObjectKind.Mine, (id, d, p) => new Mine(id, d, p), endsRoute: false, entrance: EntranceRole.ResourceSite),
         Of(MapObjectKind.TreasureChest, (id, d, p) => new TreasureChest(id, d, p)),
         Of(MapObjectKind.TwoWayGate, (id, d, p) => new TwoWayGate(id, d, p)),
         Of(MapObjectKind.OneWayGateEntrance, (id, d, p) => new OneWayGateEntrance(id, d, p)),
         Of(MapObjectKind.OneWayGateExit, (id, d, p) => new OneWayGateExit(id, d, p), endsRoute: false),
-        Of(MapObjectKind.Monster, (id, d, p) => new MonsterGuard(id, d, p)),
+        Of(MapObjectKind.Monster, (id, d, p) => new MonsterGuard(id, d, p), entrance: EntranceRole.Guard),
         Of(MapObjectKind.Town, (id, d, p) => new Towns.Town(id, d, p)),
         Of(MapObjectKind.Artifact, (id, d, p) => new ArtifactPickup(id, d, p)),
         Of(MapObjectKind.Dwelling, (id, d, p) => new CreatureDwelling(id, d, p)),
@@ -53,7 +56,7 @@ public static class MapObjectKinds
         Of(MapObjectKind.SkillSchool, (id, d, p) => new SkillSchool(id, d, p)),
         Of(MapObjectKind.Obelisk, (id, d, p) => new Obelisk(id, d, p)),
         Of(MapObjectKind.CombatPlace, (id, d, p) => new CombatPlace(id, d, p), endsRoute: false),
-        Of(MapObjectKind.Deposit, (id, d, p) => new Deposit(id, d, p)),
+        Of(MapObjectKind.Deposit, (id, d, p) => new Deposit(id, d, p), endsRoute: false, entrance: EntranceRole.ResourceSite),
         Of(MapObjectKind.MagiWindow, (id, d, p) => new MagiWindow(id, d, p)),
         Of(MapObjectKind.MagiEye, (id, d, p) => new MagiEye(id, d, p), endsRoute: false),
         Of(MapObjectKind.KeymasterTent, (id, d, p) => new KeymasterTent(id, d, p)),
@@ -97,6 +100,6 @@ public static class MapObjectKinds
         return ends;
     }
 
-    private static Entry Of<T>(MapObjectKind kind, Func<MapObjectId, MapObjectDefinition, MapPosition, T> create, bool endsRoute = true)
-        where T : MapObject => new(kind, typeof(T), create, endsRoute);
+    private static Entry Of<T>(MapObjectKind kind, Func<MapObjectId, MapObjectDefinition, MapPosition, T> create, bool endsRoute = true, EntranceRole entrance = EntranceRole.Exclusive)
+        where T : MapObject => new(kind, typeof(T), create, endsRoute, entrance);
 }

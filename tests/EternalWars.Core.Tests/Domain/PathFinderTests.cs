@@ -123,13 +123,40 @@ public class PathFinderTests
             "......",
             "......",
             "A.....");
-        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 1, 0); // BBB / BVB, entrance (2,1)
+        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 1, 0); // BBB / BBB / .V., entrance (2,2)
         var session = Start(state);
 
         Assert.Null(session.Movement.FindPath(A, new MapPosition(2, 0)));
         var path = session.Movement.FindPath(A, mine.VisitPosition)!;
         Assert.Equal(mine.VisitPosition, path.Destination);
-        Assert.Equal(2, path.Steps[^2].Position.Y); // approached from the row below
+        Assert.Equal(new MapPosition(2, 2), mine.VisitPosition);
+        Assert.Null(session.Movement.FindPath(A, new MapPosition(2, 1)));
+        Assert.NotNull(session.Movement.FindPath(A, new MapPosition(1, 2)));
+        Assert.NotNull(session.Movement.FindPath(A, new MapPosition(3, 2)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheOnlyWayAcross_CanPassThroughAnOutsideEntrance(bool deposit)
+    {
+        var state = Create(".......", ".......", "A......", "~~~~~~B");
+        MapObject site = deposit
+            ? Add<Deposit>(state, DepositRules.Id(ResourceType.Ore), 2, 0)
+            : Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 2, 0);
+        state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 30000, Lumber: 20, Ore: 20);
+        var session = Start(state);
+        var destination = new MapPosition(5, 2);
+        var path = session.Movement.FindPath(A, destination);
+        Assert.NotNull(path);
+        Assert.Contains(path.Steps, step => step.Position == site.VisitPosition);
+        session.MoveTo(A, destination);
+        Assert.Equal(destination, state.GetHero(A).Position);
+        Assert.Null(state.PendingDecision);
+        if (site is Mine mine)
+        {
+            Assert.Equal(Blue, mine.Owner);
+        }
     }
 
     [Fact]

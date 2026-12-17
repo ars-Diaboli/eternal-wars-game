@@ -32,7 +32,7 @@ public sealed class MapObjectKindsTests
     {
         // ADR-013: visiting is mandatory, so an entrance ends a route; what a visit does nothing to stop can be walked over.
         MapObjectKind[] walkOver =
-            [MapObjectKind.OneWayGateExit, MapObjectKind.MagiEye, MapObjectKind.BorderPost, MapObjectKind.CombatPlace, MapObjectKind.QuestGate];
+            [MapObjectKind.Mine, MapObjectKind.Deposit, MapObjectKind.OneWayGateExit, MapObjectKind.MagiEye, MapObjectKind.BorderPost, MapObjectKind.CombatPlace, MapObjectKind.QuestGate];
 
         Assert.Equal(walkOver.Order(), Enum.GetValues<MapObjectKind>().Where(k => !MapObjectKinds.EndsRoute(k)).Order());
         Assert.All(MapObjectKinds.All, e => Assert.Equal(e.EndsRoute, MapObjectKinds.EndsRoute(e.Kind)));

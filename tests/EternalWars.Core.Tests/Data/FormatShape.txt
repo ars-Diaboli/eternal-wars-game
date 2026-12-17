@@ -1,4 +1,4 @@
-# Map files (*.ewmap.json), format v51
+# Map files (*.ewmap.json), format v52
 object AllCondition
   conditions: IReadOnlyList<EventCondition>
 object AllyCondition
@@ -129,6 +129,7 @@ object DenOfThievesDocument
   x: Int32 (required)
   y: Int32 (required)
 object DepositDocument
+  compact: Boolean?
   definition: String (required)
   id: Int32 (required)
   level: Int32
@@ -451,6 +452,7 @@ object MessageAction
   rewards: IReadOnlyList<EventAction>
   text: String
 object MineDocument
+  compact: Boolean?
   definition: String (required)
   guard: GuardDocument
   id: Int32 (required)
@@ -1081,6 +1083,7 @@ object DenOfThievesDocument
   x: Int32 (required)
   y: Int32 (required)
 object DepositDocument
+  compact: Boolean?
   definition: String (required)
   id: Int32 (required)
   level: Int32
@@ -1596,6 +1599,7 @@ object MessageAction
   rewards: IReadOnlyList<EventAction>
   text: String
 object MineDocument
+  compact: Boolean?
   definition: String (required)
   guard: GuardDocument
   id: Int32 (required)

@@ -34,7 +34,7 @@ public sealed record MapObjectDefinitionDocument(
     bool Stays = false);
 
 /// <summary>
-/// Loads and saves map object definitions, e.g. <c>[{ "id": "mine.gold", "kind": "Mine", "footprint": ["BBB","BVB"], ... }]</c>.
+/// Loads and saves map object definitions, e.g. <c>[{ "id": "mine.gold", "kind": "Mine", "footprint": ["BBB","BBB",".V."], ... }]</c>.
 /// Combine with <see cref="MapObjectCatalog.With"/> to extend or override the built-in catalog.
 /// </summary>
 public static class MapObjectDefinitionSerializer

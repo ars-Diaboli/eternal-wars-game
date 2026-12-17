@@ -1,5 +1,7 @@
 using System.Globalization;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Visibility;
@@ -25,6 +27,11 @@ public static class MapCaptions
         MapObjectKind.QuestGuard, MapObjectKind.QuestGate, MapObjectKind.Deposit, MapObjectKind.MagiWindow, MapObjectKind.MagiEye,
         MapObjectKind.KeymasterTent, MapObjectKind.BorderPost, MapObjectKind.MapTavern, MapObjectKind.Garrison,
     ];
+
+    /// <summary>Seeing the edge of a building can reveal it before its entrance. Hover only changes range.</summary>
+    public static string? ForMap(KnownObject known, GameState state, PlayerId? viewer, bool enabled) =>
+        enabled && (viewer is null || state.Fog.IsExplored(viewer.Value, known.VisitPosition))
+            ? Of(known, state.Creatures) : null;
 
     /// <summary>The caption over <paramref name="known"/>, its creatures named from <paramref name="creatures"/>; null for an object without one.</summary>
     public static string? Of(KnownObject known, CreatureCatalog creatures)

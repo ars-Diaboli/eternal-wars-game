@@ -132,7 +132,7 @@ public class ScatterEditorTests
         Assert.Equal(objects + placed, editor.Scenario.Objects.Count);
         Assert.All(new[] { road, river, water, cell, hero.Position }, t => Assert.Null(editor.Scenario.ObjectCellAt(t)));
         Assert.All(editor.Scenario.GetObject(mine).OccupiedCells(), c => Assert.Equal(mine, editor.Scenario.ObjectCellAt(c.Position)!.Value.Object.Id));
-        var freeTiles = area.Tiles().Count() - 5 - 6;
+        var freeTiles = area.Tiles().Count() - 5 - 7;
         Assert.Equal(freeTiles, area.Tiles().Count(t => editor.Scenario.ObjectCellAt(t)?.Object is Scenery));
     }
 

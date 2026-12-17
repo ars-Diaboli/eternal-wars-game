@@ -48,7 +48,7 @@ internal sealed class MapMover(EditorContext context)
             foreach (var (from, kind) in mapObject.OccupiedCells())
             {
                 var to = from.Offset(dx, dy);
-                Cell(to, PlacementRules.Fits(Scenario, to, kind, moving, movingHeroes));
+                Cell(to, PlacementRules.Fits(Scenario, to, kind, moving, movingHeroes, placing: mapObject.Kind));
             }
         }
 

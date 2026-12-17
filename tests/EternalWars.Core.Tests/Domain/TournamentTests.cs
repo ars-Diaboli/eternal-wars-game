@@ -220,7 +220,7 @@ public class TournamentTests
         Assert.Contains(Errors(town), i => i.Message.Contains("start zones are joined", StringComparison.Ordinal));
 
         var guarded = Valleys(); // a guard or a mine in the way stops nobody; only a blocked cell does
-        Add<Mine>(guarded, BuiltInMapObjects.MineId(ResourceType.Gold), 7, 2); // its entrance (8, 3) on the gap
+        Add<Mine>(guarded, BuiltInMapObjects.MineId(ResourceType.Gold), 7, 1); // its entrance (8, 3) on the gap
         guarded.Map.SetTerrain(new MapPosition(8, 3), TerrainType.Grass);
         Assert.Contains(Errors(guarded), i => i.Message.Contains("start zones are joined", StringComparison.Ordinal));
         guarded.Map.SetTerrain(new MapPosition(8, 3), TerrainType.Rock);
@@ -234,7 +234,7 @@ public class TournamentTests
         var state = Valleys();
         AddTown(state, TownIds.Haven, 0, 0, Blue);
         Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 0, 7);
-        Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 10, 2);
+        Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 10, 1);
         Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 10, 4);
         Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Gold), 12, 6).Amount = 3000;
 

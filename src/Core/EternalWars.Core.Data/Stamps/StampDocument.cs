@@ -4,6 +4,7 @@ using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Data.Stamps;
 
@@ -156,9 +157,9 @@ public static class StampSerializer
             throw new FormatException("Two objects of the stamp have the same id.");
         }
 
-        var cells = objects.SelectMany(o => o.OccupiedCells().Select(c => c.Position)).ToList();
-        if (cells.Distinct().Count() != cells.Count
-            || cells.Any(c => c.X < 0 || c.Y < 0 || c.X >= document.Width || c.Y >= document.Height || c.Level != 0))
+        var cells = new ObjectCellClaims();
+        if (objects.Any(o => o.OccupiedCells().Any(c => c.Position.X < 0 || c.Position.Y < 0 || c.Position.X >= document.Width
+            || c.Position.Y >= document.Height || c.Position.Level != 0 || !cells.TryAdd(c.Position, o.Kind, c.Cell))))
         {
             throw new FormatException("An object of the stamp lies outside it or on another object.");
         }
@@ -199,7 +200,8 @@ public static class StampSerializer
 
         var objects = stamp["objects"];
         stamp.Remove("objects");
-        var map = new JsonObject { ["objects"] = objects };
+        // The mine migration checks whether there is space for the visit tile within this stamp.
+        var map = new JsonObject { ["objects"] = objects, ["terrain"] = new JsonArray(stamp["terrain"]?.DeepClone()) };
         MapMigrations.Upgrade(map, mapFormat);
         objects = map["objects"];
         map.Remove("objects");

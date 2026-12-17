@@ -164,6 +164,12 @@ internal static class RouteRules
             return (Onward.Teleport, entered.Id);
         }
 
+        // A mine's own defenders still stop the route. An independent stack is already the top cell.
+        if (!pastGuards && entered.MineGuarded)
+        {
+            return (Onward.Visit, null);
+        }
+
         // Own and allied garrisons are passes (ADR-070), by the flag the route knows.
         return MapObjectKinds.EndsRoute(entered.Kind)
             && !(entered.Kind == MapObjectKind.Garrison && MapGarrison.LetsThrough(map.State, entered.Owner, hero.Owner))

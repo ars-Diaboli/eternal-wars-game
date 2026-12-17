@@ -58,12 +58,13 @@ namespace EternalWars.Core.Data.Maps;
 /// <c>biography</c> and <c>portrait</c> (ADR-257). 45 = + the tournament switch (<c>rules.tournament</c>; omitted = off; ADR-366). 46 = + terrain codes t (tundra), o (stone circles),
 /// m (coal mine) (ADR-473). 47 = + a map event message's <c>hint</c> (ADR-474; false in older maps). 48 = shallow water's bed under the water's surface: an older map's corners
 /// round shallow water move below the sea level (ADR-478; an upgrade step). 49 = + the highest object id the map has given (<c>highestObjectId</c>,
-/// when a removed object had it; omitted = the highest id on the map; ADR-522). 50 = the same for heroes (<c>highestHeroId</c>, ADR-568). 51 = optional atmosphere runs (ADR-574). Older versions still
+/// when a removed object had it; omitted = the highest id on the map; ADR-522). 50 = the same for heroes (<c>highestHeroId</c>, ADR-568). 51 = optional atmosphere runs (ADR-574).
+/// 52 = outside mine entrances with compact sites for tight older maps (ADR-599). Older versions still
 /// load: <see cref="MapSerializer"/> upgrades their JSON first (<see cref="MapMigrations"/>, ADR-174), so this record is the current format only.
 /// </remarks>
 public sealed record MapDocument
 {
-    public const int CurrentFormatVersion = 51;
+    public const int CurrentFormatVersion = 52;
 
     /// <summary>The format the document is in; a file read through <see cref="MapSerializer"/> has been upgraded to the current one.</summary>
     public int FormatVersion { get; init; } = CurrentFormatVersion;
@@ -305,7 +306,10 @@ public sealed record SignDocument : MapObjectDocument
 public sealed record CreatureBankDocument : MapObjectDocument;
 
 /// <summary>A deposit (v23, ADR-070): which mine it becomes and its price come from its definition.</summary>
-public sealed record DepositDocument : MapObjectDocument;
+public sealed record DepositDocument : MapObjectDocument
+{
+    public bool? Compact { get; init; }
+}
 
 /// <summary>A Window of the Magi (v23, ADR-070); the colour comes from its definition.</summary>
 public sealed record MagiWindowDocument : MapObjectDocument;
@@ -475,6 +479,8 @@ public sealed record ResourcePileDocument : MapObjectDocument
 
 public sealed record MineDocument : MapObjectDocument
 {
+    public bool? Compact { get; init; }
+
     public int? Owner { get; init; }
 
     public GuardDocument? Guard { get; init; }

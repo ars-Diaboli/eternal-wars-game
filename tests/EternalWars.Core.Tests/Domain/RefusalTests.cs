@@ -40,8 +40,8 @@ public class RefusalTests
     [Fact]
     public void ADepositBought_WithoutThePrice_OrOnceItIsGone_IsRefused_AndNothingIsSpent()
     {
-        var state = Create(".......", ".......", "...A...", "......B");
-        var vein = Add<Deposit>(state, DepositRules.Id(ResourceType.Crystal), 2, 0); // entrance (3, 1)
+        var state = Create(".......", ".......", ".......", "...A...", "......B");
+        var vein = Add<Deposit>(state, DepositRules.Id(ResourceType.Crystal), 2, 0); // entrance (3, 2)
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 5000, Ore: 8);
         var session = Start(state);
         session.Step(A, Direction.North);

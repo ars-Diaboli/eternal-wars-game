@@ -14,7 +14,7 @@ public enum FootprintCell
 
 /// <summary>
 /// Shape of a map object, relative to its top-left tile. Written as rows of characters:
-/// <c>B</c> blocked, <c>V</c> visit (entrance), <c>.</c> free. Example mine: <c>["BBB", "BVB"]</c>. Scenery (<see cref="Obstacle"/>) has no
+/// <c>B</c> blocked, <c>V</c> visit (entrance), <c>.</c> free. Example mine: <c>["BBB", "BBB", ".V."]</c>. Scenery (<see cref="Obstacle"/>) has no
 /// entrance at all (ADR-079).
 /// </summary>
 public sealed class Footprint

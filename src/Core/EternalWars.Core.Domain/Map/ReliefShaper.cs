@@ -204,7 +204,46 @@ public static class ReliefShaper
     /// one-tile objects and scenery follow the ground. Each takes the height the ground had before any was levelled, and one object's ring never
     /// moves another's footprint.
     /// </summary>
-    public static void Level(AdventureMap map, IEnumerable<MapObject> objects) => Level(map, objects, []);
+    public static void Level(AdventureMap map, IEnumerable<MapObject> objects)
+    {
+        var plans = objects.Where(IsLevelled).Select(o => Plan(map, Footprint(o), o.VisitPosition)).ToArray();
+        // Adjacent sites can share corners. Use one target per connected foundation so the last
+        // building drawn cannot tilt an earlier one (including the outside mine entrance).
+        var owners = new Dictionary<(int Floor, int X, int Y), int>();
+        var parent = Enumerable.Range(0, plans.Length).ToArray();
+        for (var i = 0; i < plans.Length; i++)
+        {
+            foreach (var (x, y) in plans[i].Corners)
+            {
+                var key = (plans[i].Floor, x, y);
+                if (!owners.TryAdd(key, i))
+                {
+                    parent[Root(owners[key])] = i;
+                }
+            }
+        }
+
+        for (var i = 0; i < plans.Length; i++)
+        {
+            var root = Root(i);
+            if (root != i)
+            {
+                plans[i] = plans[i] with { Target = plans[root].Target };
+            }
+        }
+
+        Level(map, plans);
+
+        int Root(int i)
+        {
+            while (parent[i] != i)
+            {
+                i = parent[i] = parent[parent[i]];
+            }
+
+            return i;
+        }
+    }
 
     /// <summary>
     /// <see cref="Level(AdventureMap, IEnumerable{MapObject})"/> for some objects of a map (the editor: one placed object, or those near

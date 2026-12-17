@@ -71,31 +71,17 @@ internal sealed class ClutterModels
         }
 
         var loaded = new Dictionary<SceneryArtModel, int>();
-        var shared = new SceneryModels(textures);
-        var sharedMeshes = plants.Select(p => ScreeArt.For(p.Model)?.Mesh).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var shared = new SceneryModels(textures, groundCatalog: true);
         foreach (var plant in plants)
         {
-            Model? model;
-            if (sharedMeshes.Contains(plant.Model) || ScreeArt.For(plant.Model) is not null)
+            if (shared.FindArt(plant) is not { } source)
             {
-                if (shared.FindArt(plant) is not { } source)
-                {
-                    continue;
-                }
-
-                var (mesh, place) = source.Parts.Single();
-                model = new Model(mesh, -source.Bounds.Position.Y, false, SceneryModels.ClutterScale, source.Material, place);
-            }
-            else
-            {
-                model = Load($"{plant.Model}.glb", tint: false, plant.Sways ? 0.12f : 0f, SceneryModels.ClutterScale);
+                continue;
             }
 
-            if (model is not null)
-            {
-                loaded[plant] = _models.Count;
-                _models.Add(model);
-            }
+            var (mesh, place) = source.Parts.Single();
+            loaded[plant] = _models.Count;
+            _models.Add(new Model(mesh, -source.Bounds.Position.Y, false, SceneryModels.ClutterScale, source.Material, place));
         }
 
         foreach (var terrain in Enum.GetValues<TerrainType>())
@@ -179,14 +165,13 @@ internal sealed class ClutterModels
 
     /// <summary>
     /// A model from the selected texture set, or null when there is no such file or it holds no mesh: swaying
-    /// <paramref name="sway"/> of its height (null: grass and flowers do, stones and bones not, by its file name), drawn
-    /// <paramref name="scale"/> times its size.
+    /// <paramref name="sway"/> of its height (null: grass and flowers do, stones and bones not, by its file name).
     /// </summary>
-    private Model? Load(string file, bool tint, float? sway = null, float scale = 1f)
+    private Model? Load(string file, bool tint, float? sway = null)
     {
         foreach (var path in PathsOf(file))
         {
-            if (ResourceLoader.Exists(path) && ResourceLoader.Load(path) is PackedScene scene && Load(scene, file, tint, sway, scale) is { } model)
+            if (ResourceLoader.Exists(path) && ResourceLoader.Load(path) is PackedScene scene && Load(scene, file, tint, sway) is { } model)
             {
                 return model;
             }
@@ -198,9 +183,8 @@ internal sealed class ClutterModels
     /// <summary>The files of <paramref name="file"/> to look for in this texture set, its light copy first when the light set is asked for.</summary>
     private IReadOnlyList<string> PathsOf(string file) => ModelTextureSets.Candidates(Folder, file[..^".glb".Length], _textures);
 
-    private static Model? Load(PackedScene scene, string file, bool tint, float? sway, float scale)
+    private static Model? Load(PackedScene scene, string file, bool tint, float? sway)
     {
-
         using (scene)
         {
             var root = scene.Instantiate();
@@ -220,7 +204,7 @@ internal sealed class ClutterModels
                     || file.Contains("clods", StringComparison.Ordinal) || file.Contains("molehill", StringComparison.Ordinal);
                 var bend = sway ?? (stiff ? 0f : 0.12f);
                 var swaying = bend == 0f ? mesh : Foliage.Swaying(mesh, box.Position.Y, box.Size.Y, bend); // grass and flowers bend in the wind (ADR-489)
-                return new Model(swaying, -box.Position.Y, tint, scale);
+                return new Model(swaying, -box.Position.Y, tint);
             }
             finally
             {
