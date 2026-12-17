@@ -336,6 +336,24 @@ public class SceneryArtTests
     }
 
     [Fact]
+    public void SnowFollowsEachTreeAcrossTheEdgeOfAWood()
+    {
+        var map = new AdventureMap(10, 10, fill: TerrainType.Grass);
+        map.SetTerrain(new MapPosition(3, 3), TerrainType.Snow);
+        var trees = Dress(map, "scenery.tree.pair", 3, 3).Where(m => m.Model.Role == SceneryRole.Tree).OrderBy(m => m.X).ToArray();
+        Assert.True(trees[0].SnowCovered);
+        Assert.Contains(SceneryArt.Pine, trees[0].Model.Dresses);
+        Assert.False(trees[1].SnowCovered);
+        map.SetTerrain(new MapPosition(3, 3), TerrainType.Ice);
+        var ice = Dress(map, "scenery.tree.small", 3, 3)[0];
+        Assert.True(ice.SnowCovered);
+        Assert.Contains(ice.Model, Art.Dressing(SceneryArt.Pine, TerrainType.Snow));
+        Assert.True(Assert.Single(Dress(map, "scenery.treeline.pine-scour", 3, 3)).SnowCovered);
+        map.SetTerrain(new MapPosition(3, 3), TerrainType.Tundra);
+        Assert.False(Assert.Single(Dress(map, "scenery.treeline.pine-scour", 3, 3)).SnowCovered);
+    }
+
+    [Fact]
     public void APineRow_DrawsConifersWhereThereAreAny_ElseOtherTrees()
     {
         foreach (var terrain in Row("scenery.tree.pine-1").Terrains)

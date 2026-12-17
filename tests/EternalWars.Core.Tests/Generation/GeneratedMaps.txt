@@ -1,13 +1,13 @@
-generator v37
-2v2 size 96 seed 1: 5AE79E9007CAED0B
-deep-roots size 128 seed 1: 6D7303BC435C5AAA
-duel size 72 seed 1: C39E45ED063B3FF2
-ffa-4 size 96 seed 1: C2936170A5704B1C
-ffa-8 size 128 seed 1: 2994D36D19AB3E9A
-frostheart size 96 seed 1: FE1216D278A0186F
-mirror-duel size 72 seed 1: CCDFB77C1867B1A9
-six-banners size 128 seed 1: 93C54B788B563F19
-three-crowns size 96 seed 1: 0CA21A8C2E650341
-twin-vales-large size 128 seed 1: A5042251678F01BF
-twin-vales-small size 72 seed 1: CE8F96967F106026
-twin-vales size 96 seed 1: 1671B5FFE409C13F
+generator v38
+2v2 size 96 seed 1: 7A7CD01985D69A67
+deep-roots size 128 seed 1: F545F6A125F25186
+duel size 72 seed 1: A0BA40BAEF833A69
+ffa-4 size 96 seed 1: 3A2BA68E96C1DCD3
+ffa-8 size 128 seed 1: A91AE485D92C50D9
+frostheart size 96 seed 1: 18043ACBCF387AD1
+mirror-duel size 72 seed 1: 85061DF86E0F01B1
+six-banners size 128 seed 1: B545927672650807
+three-crowns size 96 seed 1: DAECCBC05FB13B85
+twin-vales-large size 128 seed 1: AB1150E9999F5E60
+twin-vales-small size 72 seed 1: F4502914B5415C1A
+twin-vales size 96 seed 1: 15E0D4AE90B70635

@@ -41,6 +41,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Each other building has a shape of its own. Scenery follows its
   kind (peaks, water with a shore, trees, walls, ruins, dunes, rocks). Mirrored scenery keeps its intended
   silhouette and outward-facing surfaces through terrain changes and editor flips (ADR-594).
+- **Winter scenery** (ADR-604) uses conifers on snow where available. Snow collects on the exposed upper
+  surfaces of nature models. Each tree and its undergrowth follow their tile. Autumn tundra stays bare.
+  Towns, mines, deposits and other fixed sites collect snow on roofs and ledges (ADR-606). A structure or
+  single scenery model takes snow when a majority of its blocked cells are snow or ice. Only sites without
+  blocked cells use the entrance tile. Walls retain their colour, mine resources stay identifiable and
+  loose pickups, guards, flags, water and volcanic effects keep their own materials.
 - **Object labels** (ADR-602) are off by default. Enable “Show adventure map object labels” under F10 → Settings.
   A caption appears only once the player has explored the entrance. Hover extends the viewing range of eligible captions.
   The editor keeps its labels independently.

@@ -230,6 +230,8 @@
 | [600](#adr-600-shaped-roadbeds-and-regional-wear-2026-12-17) | Shaped roadbeds and regional wear (2026-12-17) | implemented |
 | [601](#adr-601-reuse-prepared-ground-plants-2026-12-17) | Reuse prepared ground plants (2026-12-17) | implemented |
 | [602](#adr-602-optional-labels-at-explored-entrances-2026-12-17) | Optional labels at explored entrances (2026-12-17) | implemented |
+| [604](#adr-604-snow-on-nature-models-2026-12-17) | Snow on nature models (2026-12-17) | implemented |
+| [606](#adr-606-snow-on-fixed-map-objects-2026-12-17) | Snow on fixed map objects (2026-12-17) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4038,3 +4040,26 @@ without extending the lifetime of the packed scene or its temporary nodes.
 caption on exploration of the entrance, even on hover. Refresh captions on tile reveals because
 the remembered object can stay unchanged. Store the preference locally, off by default. Keep editor
 annotations and information cards independent of the preference.
+
+### ADR-604: Snow on nature models (2026-12-17)
+**Status**: implemented
+
+The same species can grow on both sides of a snow line. Derive cover from the ground while dressing
+each piece so existing maps and editor previews share the result. Cache a winter copy after resolving
+shared geometry and finishes. Preserve wind, leaf cutouts and the dry material for other tiles.
+
+Use the local conifer pool on snow and remove the orange autumn larch from that pool. Give treeline
+stands the same weight on snow as on tundra. This changes seeded placement, so generator v38 has new
+map pins. No snow state is saved.
+
+### ADR-606: Snow on fixed map objects (2026-12-17)
+**Status**: implemented
+
+Use the visible object's oriented footprint to decide cover. Exclude outside entrances from the vote so
+a road at the gate cannot change the whole roof. Keep disappearing loot, boxes, artifacts, resource
+piles and guards clear. Permanent loot sites such as tombs follow the ground.
+
+Reuse the cached snow finish for imported structures. Leave distinctive mineral surfaces exposed.
+Batch the procedural pieces of towns and other sites separately by finish, preserving the slope of
+scaled roofs, the colours of steep sides and the visibility of banners. This is a presentation choice
+for the game and editor, with no change to generation, saved objects or simulation.

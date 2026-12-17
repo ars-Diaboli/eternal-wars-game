@@ -1,4 +1,4 @@
-ffa-4 at 96, seed 1, 14 days, generator v37
+ffa-4 at 96, seed 1, 14 days, generator v38
 commands 351, digest DF6C5DF4F50B0C0D
 turns 56, battles 5
 path searches 183, found 183, cost maps 200, tiles expanded 114749

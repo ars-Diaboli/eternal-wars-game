@@ -1,4 +1,4 @@
-duel at 72, seed 1, 28 days, generator v37
+duel at 72, seed 1, 28 days, generator v38
 commands 453, digest 499E70D3BC63B44C
 turns 56, battles 12
 path searches 241, found 241, cost maps 250, tiles expanded 285306

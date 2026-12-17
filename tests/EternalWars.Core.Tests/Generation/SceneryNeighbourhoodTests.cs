@@ -13,6 +13,13 @@ namespace EternalWars.Core.Tests.Generation;
 public class SceneryNeighbourhoodTests
 {
     [Fact]
+    public void SnowFavoursTreelineStandsOverOrdinaryThickets()
+    {
+        Assert.True(SceneryPlacer.Weight("treeline", TerrainType.Snow) > SceneryPlacer.Weight("thicket", TerrainType.Snow));
+        Assert.True(SceneryPlacer.Weight("treeline", TerrainType.Snow) > SceneryPlacer.Weight("treeline", TerrainType.Highlands));
+    }
+
+    [Fact]
     public void AKind_IsDrawnMoreBesideItsOwnKind_AndItsGroup_AndNotFarAway()
     {
         var near = new SceneryNeighbourhood();

@@ -38,7 +38,7 @@ internal static class Foliage
     /// A copy of <paramref name="mesh"/> that sways from <paramref name="baseY"/> up (mesh units), <paramref name="height"/> tall, its top moving
     /// <paramref name="sway"/> of its height; the mesh itself when it has no plain material to carry over.
     /// </summary>
-    public static Mesh Swaying(Mesh mesh, float baseY, float height, float sway)
+    public static Mesh Swaying(Mesh mesh, float baseY, float height, float sway, bool snow = false, Material? finish = null)
     {
         if (mesh is not ArrayMesh source || (_shader ??= ResourceLoader.Exists(ShaderPath) ? GD.Load<Shader>(ShaderPath) : null) is not { } shader)
         {
@@ -48,7 +48,18 @@ internal static class Foliage
         var copy = (ArrayMesh)source.Duplicate();
         for (var surface = 0; surface < copy.GetSurfaceCount(); surface++)
         {
-            if (copy.SurfaceGetMaterial(surface) is not BaseMaterial3D plain)
+            var original = finish ?? copy.SurfaceGetMaterial(surface);
+            if (snow && original is ShaderMaterial swaying && swaying.Shader == shader)
+            {
+                var winter = (ShaderMaterial)swaying.Duplicate();
+                winter.SetShaderParameter("snow_covered", true);
+                copy.SurfaceSetMaterial(surface, winter);
+                continue;
+            }
+
+            // Leave mineral surfaces exposed. Timber still catches snow on its upper faces.
+            if (original is not BaseMaterial3D plain || snow && plain.ResourceName != "Pickup_timber"
+                && plain.ResourceName.StartsWith("Pickup_", StringComparison.Ordinal))
             {
                 continue;
             }
@@ -93,6 +104,7 @@ internal static class Foliage
             material.SetShaderParameter("sway_base", baseY);
             material.SetShaderParameter("sway_height", Math.Max(height, 0.01f));
             material.SetShaderParameter("sway", sway);
+            material.SetShaderParameter("snow_covered", snow);
             copy.SurfaceSetMaterial(surface, material);
         }
 

@@ -25,7 +25,7 @@ tree_eastern_hemlock,tree,,tree; pine,forest-floor; highlands; swamp; snow,,6,,,
 tree_swiss_stone_pine,tree,,tree; pine,highlands; snow; rocky-ground; tundra,,8,,,Swiss stone pine; 12 m
 tree_subalpine_fir,tree,,tree; pine,highlands; snow; tundra,,8,,,Subalpine fir; 16 m
 tree_mountain_birch,tree,,tree,highlands; tundra; snow; rough,,8,,,Mountain birch; 9 m
-tree_alpine_larch,tree,,tree; pine,highlands; rocky-ground; tundra; snow,,6,,,Alpine larch; autumn; 14 m
+tree_alpine_larch,tree,,tree; pine,highlands; rocky-ground; tundra,,6,,,Alpine larch; autumn; 14 m
 tree_bristlecone_pine,tree,,tree; pine,highlands; rocky-ground; rough; wasteland,,6,,,Bristlecone pine; 8 m
 tree_mountain_hemlock,tree,,tree; pine,highlands; snow; rocky-ground,,6,,,Mountain hemlock; 11 m; leans to +X
 tree_honey_mesquite,tree,,tree,sand; rough; wasteland; dirt,,8,,,Honey mesquite; 9 m

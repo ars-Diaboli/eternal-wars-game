@@ -88,6 +88,7 @@ public partial class MapObjectsView : Node3D
     private readonly Dictionary<object, Mesh> _units = [];
     private readonly Dictionary<MapObjectDefinition, Dictionary<Orientation, IReadOnlyList<ModelPart>>> _looks = new(ReferenceEqualityComparer.Instance);
     private readonly ShaderMaterial _pieceMaterial = PieceMeshes.Material();
+    private readonly ShaderMaterial _winterPieces = PieceMeshes.Material(snow: true);
     private SceneryModels _scenery = null!;
     private MapViewContext _context = null!;
     private int _level;
@@ -471,13 +472,14 @@ public partial class MapObjectsView : Node3D
             }
         }
 
+        var snow = dressed is null && SnowCover.Applies(map, known.Definition, known.Position, known.Footprint);
         var isScenery = known.Definition.Kind == MapObjectKind.Scenery;
         var model = dressed is not null ? null
             : isScenery ? _scenery.Find(map, known)
             : _scenery.FindObject(known); // a pile's model and the like (ADR-437)
         if (model is not null)
         {
-            AddModel(known, model, cells, isScenery);
+            AddModel(known, snow ? _scenery.SnowCovered(model) : model, cells, isScenery);
         }
 
         // A monster whose creature is known stands as that creature's figure, as it was seen (ADR-541); a random one keeps its block until the game
@@ -523,7 +525,7 @@ public partial class MapObjectsView : Node3D
             var ground = part.Cell is var (dx, dy)
                 ? MapSpace.ToGround(map, known.Position.Offset(dx, dy)) - (new Vector3(dx, 0, dy) * MapSpace.TileSize)
                 : origin;
-            cells.Add(Piece(part.Shape, part.Size, PlaceholderModel.BasisOf(part), ground + part.Position, part.Color));
+            cells.Add(Piece(part.Shape, part.Size, PlaceholderModel.BasisOf(part), ground + part.Position, part.Color, snow));
         }
 
         if (known.Definition.Kind is MapObjectKind.Mine or MapObjectKind.Town or MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
@@ -578,19 +580,19 @@ public partial class MapObjectsView : Node3D
     }
 
     /// <summary>A piece of <paramref name="shape"/> and <paramref name="size"/>, turned by <paramref name="basis"/>, at <paramref name="at"/>: its shape's unit mesh, sized by the instance.</summary>
-    private (CellBatch Batch, int Slot) Piece(ModelShape shape, Vector3 size, Basis basis, Vector3 at, Color colour)
+    private (CellBatch Batch, int Slot) Piece(ModelShape shape, Vector3 size, Basis basis, Vector3 at, Color colour, bool snow = false)
     {
         var (unit, scale) = PieceMeshes.Of(shape, size);
-        return Unit((shape, unit), () => PlaceholderModel.Mesh(shape, unit), at).Add(new Transform3D(basis * Basis.FromScale(scale), at), colour);
+        return Unit((shape, unit, snow), () => PlaceholderModel.Mesh(shape, unit), at, snow).Add(new Transform3D(basis * Basis.FromScale(scale), at), colour);
     }
 
     /// <summary>The batch in the square <paramref name="at"/> lies in of the unit mesh <paramref name="look"/> names, the mesh made once for every square.</summary>
-    private CellBatch Unit(object look, Func<PrimitiveMesh> mesh, Vector3 at) => Batch(look, () =>
+    private CellBatch Unit(object look, Func<PrimitiveMesh> mesh, Vector3 at, bool snow = false) => Batch(look, () =>
     {
         if (!_units.TryGetValue(look, out var made))
         {
             var unit = mesh();
-            unit.Material = _pieceMaterial;
+            unit.Material = snow ? _winterPieces : _pieceMaterial;
             _units[look] = made = unit;
         }
 

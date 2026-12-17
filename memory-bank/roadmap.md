@@ -46,6 +46,8 @@ Pathfinding with day markers, click-to-move, data-driven map objects, resources 
 gates (ADR-026), roads (ADR-024), terrain catalogue; Godot: 3D world view, new-game screen, exchange, decision prompts, hero / town lists,
 minimap, editor UI, 2D harness.
 
+- [x] Winter cover follows fixed buildings, mines, deposits and landmarks while leaving pickups and guards clear (ADR-606).
+- [x] Snow and ice dress nature models in snow, with conifers and denser treeline stands on snowy maps (ADR-604).
 - [x] Working mines, abandoned mines and deposits have full 3×2 models, passable outside entrances and optional neutral guards (ADR-599).
 
 ## Phase 2: Armies and combat ✅

@@ -12,6 +12,8 @@ namespace EternalWars.Core.Domain.Presentation;
 /// </summary>
 public readonly record struct DressedModel(SceneryArtModel Model, float X, float Y, float Turn, float Size, bool Mirrored)
 {
+    public bool SnowCovered { get; init; }
+
     /// <summary>Linear multiplier for vertex-tinted surfaces. Independent of order and simulation draws.</summary>
     public float Brightness { get; init; } = 1f;
 }
@@ -136,17 +138,21 @@ public static class SceneryDressing
         /// </summary>
         public void Own(SceneryArtModel model)
         {
+            var snow = _cells.Count(c => SnowCover.Frozen(Ground(_position.Offset(c.Dx, c.Dy)))) * 2 > _cells.Count;
             var draw = Draw(0, 0, 1);
             var (x, y) = ((_footprint.Width - 1) / 2f, (_footprint.Height - 1) / 2f);
             if (_footprint.Width * _footprint.Height == 1)
             {
-                Add(model, x, y, draw, 1f);
+                Add(model, x, y, draw, 1f, snow);
                 return;
             }
 
             var quarters = model.Facing == SceneryFacing.Front ? 0 : (int)(Unit(draw, 6) * (_footprint.Width == _footprint.Height ? 4 : 2)) * (_footprint.Width == _footprint.Height ? 1 : 2);
             var turn = (_orientation.Turns + quarters) / 4f + Spread(draw, 4, LyingJitter);
-            Pieces.Add(new DressedModel(model, x, y, turn - MathF.Floor(turn), 1f + Spread(draw, 5, SizeJitter), model.Facing == SceneryFacing.Front && _orientation.Mirrored));
+            Pieces.Add(new DressedModel(model, x, y, turn - MathF.Floor(turn), 1f + Spread(draw, 5, SizeJitter), model.Facing == SceneryFacing.Front && _orientation.Mirrored)
+            {
+                SnowCovered = snow,
+            });
         }
 
         /// <summary>A tree on every blocked cell; a group's corners filled and its open sides grown over; a lone tree's foot now and then.</summary>
@@ -267,14 +273,22 @@ public static class SceneryDressing
         private void Grow(string dress, int dx, int dy, float x, float y, ulong draw, float size)
         {
             var tile = _position.Offset(dx, dy);
-            var terrain = _map.Contains(tile) ? _map.GetTerrain(tile) : _definition.Terrains.Count > 0 ? _definition.Terrains[0] : TerrainType.Grass;
+            var terrain = Ground(tile);
+            if (SnowCover.Frozen(terrain) && dress == SceneryArt.Tree)
+            {
+                dress = SceneryArt.Pine;
+            }
+
             if (Choose(dress, terrain, tile, draw) is { } model)
             {
-                Add(model, x, y, draw, size);
+                Add(model, x, y, draw, size, SnowCover.Frozen(terrain));
             }
         }
 
-        private void Add(SceneryArtModel model, float x, float y, ulong draw, float size)
+        private TerrainType Ground(MapPosition tile) => _map.Contains(tile) ? _map.GetTerrain(tile)
+            : _definition.Terrains.Count > 0 ? _definition.Terrains[0] : TerrainType.Grass;
+
+        private void Add(SceneryArtModel model, float x, float y, ulong draw, float size, bool snow)
         {
             var front = model.Facing == SceneryFacing.Front;
             var turn = front ? (_orientation.Turns / 4f) + Spread(draw, 4, FrontJitter) : Unit(draw, 4);
@@ -282,6 +296,7 @@ public static class SceneryDressing
             var jitter = 1f + Spread(draw, 5, SizeJitter);
             Pieces.Add(new DressedModel(model, x, y, turn, size * jitter, front && _orientation.Mirrored)
             {
+                SnowCovered = snow,
                 // Use a separate part of the existing tile/level/slot draw. Leave directed and special art alone.
                 Brightness = !front && model.Role is SceneryRole.Tree or SceneryRole.DeadTree or SceneryRole.Shrub
                     ? 1f + Spread(draw, 13, 0.05f) : 1f,
@@ -295,6 +310,11 @@ public static class SceneryDressing
         private SceneryArtModel? Choose(string dress, TerrainType terrain, MapPosition tile, ulong draw)
         {
             var pool = _art.Dressing(dress, terrain);
+            if (pool.Count == 0 && terrain == TerrainType.Ice)
+            {
+                pool = _art.Dressing(dress, TerrainType.Snow);
+            }
+
             if (pool.Count == 0 && dress == SceneryArt.Pine)
             {
                 pool = _art.Dressing(SceneryArt.Tree, terrain);

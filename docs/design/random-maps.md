@@ -160,7 +160,8 @@ even after terrain patches and roads have been added. Unset zones follow each ti
     pile's mouth takes; the seals of the treasure's pockets count toward the share. Its share by the obstacle density (above) is filled,
     never past it: pieces of 6 cells or more until half of it, then any piece, each on a drawn tile
     as `SceneryPlacer` picks (a kind by weight among those that fit there and suit the ground, trees and rocks most, the terrain's own
-    kind far more; then that kind's largest fitting piece, ADR-157), a single rock where nothing else fits. Like grows by like (ADR-555):
+    kind far more; then that kind's largest fitting piece, ADR-157), a single rock where nothing else fits.
+    Snow favours treeline stands as strongly as tundra does (ADR-604). Like grows by like (ADR-555):
     a kind is drawn four times as often within 2 tiles of a piece of its kind and twice as often by one of its group (woods: trees,
     forests, bushes, thickets, treeline stands, mushrooms, flowers; stone: rocks, outcrops, tors, buttes, mountains, pillars, fissures, mounds,
     volcanoes, craters, ice ridges; the dead: dead trees, deadwood, bones, skeletons, blighted thorns and trees, graves; the wet: marsh,

@@ -176,6 +176,11 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 continue;
             }
 
+            if (piece.SnowCovered)
+            {
+                model = SnowCovered(model);
+            }
+
             var scale = BaseScale(piece.Model, model.Bounds, longest) * piece.Size;
             // Sparse single-cell grass obstacles need a dense root clump. Keep the
             // second tuft in the same mesh batch and inside the outer blades.

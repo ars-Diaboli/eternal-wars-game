@@ -53,7 +53,12 @@ internal static class PieceMeshes
         (piece.Unit, new Vector3(Math.Max(piece.Scale.X, Thinnest), Math.Max(piece.Scale.Y, Thinnest), Math.Max(piece.Scale.Z, Thinnest)));
 
     /// <summary>The batches' material: lit, its colour each instance's.</summary>
-    public static ShaderMaterial Material() => new() { Shader = GD.Load<Shader>(ShaderPath) };
+    public static ShaderMaterial Material(bool snow = false)
+    {
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) };
+        material.SetShaderParameter("snow_covered", snow);
+        return material;
+    }
 
     /// <summary>A unit piece of every shape in the batches' material, for the shader warm-up (ADR-494); the figures' pieces draw alike.</summary>
     public static IEnumerable<Node3D> Samples()

@@ -28,8 +28,17 @@ uniform float sway_base = 0.0;
 uniform float sway_height = 1.0;
 uniform float sway = 0.05;
 
+uniform bool snow_covered = false;
+varying vec3 snow_position;
+varying float exposure;
+
 void vertex() {
 	float h = clamp((VERTEX.y - sway_base) / max(sway_height, 0.001), 0.0, 1.0);
+	// Sample before bending so the snow stays attached to the branches.
+	if (snow_covered) {
+		snow_position = VERTEX / max(sway_height, 0.001);
+		exposure = h;
+	}
 	vec3 place = MODEL_MATRIX[3].xyz;
 	float phase = place.x * 0.73 + place.z * 0.91;
 	float gust = 0.55 + 0.45 * sin(TIME * 0.31 + place.x * 0.05 + place.z * 0.03);
@@ -42,6 +51,7 @@ void vertex() {
 }
 
 void fragment() {
+	float metallic_weight = 1.0;
 	vec4 colour = albedo * texture(albedo_texture, UV);
 	if (use_vertex_colour) {
 		colour *= COLOR;
@@ -49,9 +59,25 @@ void fragment() {
 	if (alpha_scissor > 0.0 && colour.a < alpha_scissor) {
 		discard;
 	}
+	if (snow_covered) {
+		vec3 p = snow_position * 37.0;
+		float drift = sin(p.x + sin(p.z)) * cos(p.z + p.y) + 0.45 * sin(2.7 * p.y + p.x);
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+		// Two-sided leaf cards catch snow on either face. Leave vertical bark and sheltered bases dark.
+		float slope = alpha_scissor > 0.0 ? abs(up) : up;
+		float cover = smoothstep(0.42, 0.88, slope + 0.34 * drift + 0.24 * exposure) * smoothstep(0.02, 0.36, exposure);
+		if (sway == 0.0) {
+			// Static structures catch a continuous cap on roofs, thinning toward the foundation.
+			float settle = smoothstep(0.32, 0.92, up + 0.29 * drift);
+			float depth = smoothstep(0.04, 0.78, exposure);
+			cover = settle * depth * (0.76 + 0.18 * drift);
+			metallic_weight = 1.0 - cover;
+		}
+		colour.rgb = mix(colour.rgb, vec3(0.69, 0.79, 0.91), cover * 0.86);
+	}
 	ALBEDO = colour.rgb;
 	ROUGHNESS = use_roughness_texture ? roughness * dot(texture(roughness_texture, UV), roughness_channel) : roughness;
-	METALLIC = metallic;
+	METALLIC = metallic * metallic_weight;
 	if (use_normal_map) {
 		NORMAL_MAP = texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_scale;

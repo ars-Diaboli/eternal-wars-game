@@ -83,7 +83,7 @@ public static class SceneryPlacer
         "backwater" => terrain is TerrainType.ShallowWater ? 9 : 3,
         "tor" => terrain is TerrainType.Tundra ? 8 : terrain is TerrainType.Snow or TerrainType.Highlands or TerrainType.RockyGround or TerrainType.StoneCircles
             or TerrainType.Ice ? 4 : 2,
-        "treeline" => terrain is TerrainType.Tundra ? 8 : terrain is TerrainType.Snow or TerrainType.Highlands ? 4 : 2,
+        "treeline" => terrain is TerrainType.Tundra or TerrainType.Snow ? 8 : terrain is TerrainType.Highlands ? 4 : 2,
         // The thin grounds' own (ADR-562): desert and dune scrub, the shore's wrecks and driftwood, the cursed lands' thorns and graves. Accents
         // among the cheaper rocks, thickets and dead trees: their models are about three times as heavy.
         "scrub" => terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland ? 2 : 1,

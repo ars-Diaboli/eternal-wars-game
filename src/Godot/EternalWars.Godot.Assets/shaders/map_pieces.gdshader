@@ -5,7 +5,13 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
+uniform bool snow_covered = false;
+varying vec4 snow_position;
+
 void vertex() {
+	if (snow_covered) {
+		snow_position = vec4((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, VERTEX.y);
+	}
 	// The engine turns NORMAL by the instance's basis M afterwards; M (MᵀM)⁻¹ n is M⁻ᵀ n, the normal of the scaled surface.
 	mat3 basis = mat3(MODEL_MATRIX);
 	mat3 square = transpose(basis) * basis;
@@ -23,6 +29,16 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = COLOR.rgb;
+	if (snow_covered) {
+		// Cap battlements and break the snow line across steep roofs. Keep the faction colour underneath.
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+		vec3 p = snow_position.xyz * 19.0;
+		float drift = sin(p.x + sin(p.z)) * cos(p.z + p.y) + 0.45 * sin(2.7 * p.y + p.x);
+		float line = 0.45 - up + 0.065 * drift;
+		float cap = smoothstep(line - 0.035, line + 0.035, snow_position.w);
+		float cover = smoothstep(0.10, 0.35, up) * cap;
+		ALBEDO = mix(ALBEDO, vec3(0.69, 0.79, 0.91), cover * (0.82 + 0.035 * drift));
+	}
 	METALLIC = 0.0;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.5;
