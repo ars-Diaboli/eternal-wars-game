@@ -153,6 +153,15 @@ $scenarios = @(
        Input = '3:key:Enter;8:key:F10;10:click:@Settings;13:click:@Off;16:choose:Ask before each battle;19:key:Escape;24:key:Right;60:click:@Auto combat;68:click:@Accept' },
     # Speed settings (ADR-090): the menu sets "Your heroes" to Slow, then the hero walks a route (its steps take twice as long).
     # The side panel (ADR-191): the framed column on the right by default, moved to the left by the "Layout" tab's mirror (ADR-309).
+    @{ Name = 'game-map-edge'; App = 'EternalWars.Game'; Frames = 52; Map = $townsMap
+       Input = '3:key:Enter;24:key:F10;27:click:@Settings;32:click:@Cliffs and mist;36:choose:Ornamental frame;41:key:Escape' },
+    @{ Name = 'game-map-cliffs'; App = 'EternalWars.Game'; Frames = 103; Map = $townsMap
+       Input = '3:key:Enter;38:hold:E,14,camera;60:hold:Q,16,camera;79:wheel:down,2,800,400;81:move:1200,680' },
+    @{ Name = 'game-cliff-wisps'; App = 'EternalWars.Game'; Frames = 120; Map = $townsMap
+       Input = '3:key:Enter;10:hold:Q,14,camera;26:move:1200,680' },
+    @{ Name = 'game-map-frame'; App = 'EternalWars.Game'; Frames = 46; Map = $townsMap; Resolution = '1280x720'
+       Settings = '{"interface":{"mapEdge":"OrnamentalFrame","fog":"Clouds"}}'
+       Input = '3:key:Enter;24:key:F10;27:click:@Settings;32:click:@Reset category;37:key:Escape' },
     @{ Name = 'game-speed-settings'; App = 'EternalWars.Game'; Frames = 100
        Input = '3:key:Enter;8:key:F10;10:click:@Settings;13:click:@Normal;16:choose:Slow;19:key:Escape;24:click:960,520;30:click:960,520;70:key:F10;72:click:@Layout;75:click:@Minimap on the right;78:choose:Mirrored: minimap on the left;82:key:Escape' },
     # The "Layout" tab (ADR-156, ADR-309): the adventure map mirrored, the battle's timeline at the top (ADR-314); the map's HUD moves at once, then the

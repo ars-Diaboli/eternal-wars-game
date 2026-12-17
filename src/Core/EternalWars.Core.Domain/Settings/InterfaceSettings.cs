@@ -43,7 +43,8 @@ public sealed record InterfaceSettings(
     string Language = "en",
     GraphicsQuality Graphics = GraphicsQuality.High,
     MemoryMode Memory = MemoryMode.Auto,
-    bool ShowObjectLabels = false)
+    bool ShowObjectLabels = false,
+    MapEdgeStyle MapEdge = MapEdgeStyle.CliffsAndMist)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;
@@ -84,6 +85,7 @@ public sealed record InterfaceSettings(
             PanelOpacityPercent = PanelOpacities.MinBy(o => Math.Abs(o - PanelOpacityPercent)),
             Language = string.IsNullOrWhiteSpace(Language) ? "en" : Language.Trim(),
             Graphics = Enum.IsDefined(Graphics) ? Graphics : GraphicsQuality.High,
+            MapEdge = Enum.IsDefined(MapEdge) ? MapEdge : MapEdgeStyle.CliffsAndMist,
             Memory = Enum.IsDefined(Memory) ? Memory : MemoryMode.Auto,
         };
     }
@@ -150,6 +152,13 @@ public enum WindowMode
 
     /// <summary>The whole screen, borderless at the screen's own size.</summary>
     Fullscreen,
+}
+
+/// <summary>Permanent boundary of explored land (ADR-610).</summary>
+public enum MapEdgeStyle
+{
+    CliffsAndMist,
+    OrnamentalFrame,
 }
 
 /// <summary>How the fog of war is drawn (ADR-176). Both hide the same tiles; only the picture differs.</summary>

@@ -225,7 +225,11 @@ public partial class FogView : Node3D
         }
     }
 
-    private void ApplyLook() => _material.SetShaderParameter("look", _context.FogLook == FogLook.Clouds ? 1 : 0);
+    private void ApplyLook()
+    {
+        _material.SetShaderParameter("look", _context.FogLook == FogLook.Clouds ? 1 : 0);
+        _material.SetShaderParameter("framed", _context.MapEdge == MapEdgeStyle.OrnamentalFrame);
+    }
 
     /// <summary>
     /// The whole mask as the viewer knows the map now, without fading: every tile, as a new viewer's fog may differ anywhere. A level not shown
@@ -233,6 +237,7 @@ public partial class FogView : Node3D
     /// </summary>
     private void Snap()
     {
+        _material.SetShaderParameter("show_edge", _context.Viewer is not null);
         _fading.Clear();
         if (IsInsideTree() && !IsVisibleInTree())
         {

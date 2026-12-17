@@ -93,6 +93,15 @@ public class SettingsFileTests
     }
 
     [Fact]
+    public void MapEdge_RoundTripsIndependentlyOfFog_AndDefaultsToCliffs()
+    {
+        var settings = new InterfaceSettings(Fog: FogLook.Clouds, MapEdge: MapEdgeStyle.OrnamentalFrame);
+        Assert.Equal(settings, SettingsFile.ReadInterface(SettingsFile.Write(SpeedSettings.Default, settings)));
+        Assert.Equal(MapEdgeStyle.CliffsAndMist, SettingsFile.ReadInterface("""{"interface":{"fog":"Clouds"}}""").MapEdge);
+        Assert.Equal(MapEdgeStyle.CliffsAndMist, (settings with { MapEdge = (MapEdgeStyle)99 }).Normalized().MapEdge);
+    }
+
+    [Fact]
     public void TheFogLook_IsKeptWithTheInterfaceSettings_AndDarkWhenTheFileHasNone()
     {
         var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);

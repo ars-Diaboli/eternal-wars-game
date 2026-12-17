@@ -16,6 +16,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// </summary>
 public sealed class MapViewContext(GameState state, IEventSubscriber events, PlayerId? viewer = null)
 {
+    private MapEdgeStyle _mapEdge = MapEdgeStyle.CliffsAndMist;
     private FogLook _fogLook = FogLook.Dark;
     private bool _showGrid;
     private bool _atmosphere;
@@ -120,6 +121,19 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// <summary>When the last queued step of a computer player's hero that is shown ends.</summary>
     public double ComputerPlaybackEnd { get; private set; }
 
+    public MapEdgeStyle MapEdge
+    {
+        get => _mapEdge;
+        set
+        {
+            if (value != _mapEdge)
+            {
+                _mapEdge = value;
+                FogLookChanged?.Invoke();
+            }
+        }
+    }
+
     /// <summary>How the fog of war is drawn (ADR-176); the app sets it from the settings file.</summary>
     public FogLook FogLook
     {
@@ -211,7 +225,7 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// <summary>When the last booked hero step starts, on <see cref="Now"/>'s clock (the fog opens as the hero walks).</summary>
     public double LastStepStart { get; private set; }
 
-    /// <summary>The fog's look changed.</summary>
+    /// <summary>The fog or map edge look changed.</summary>
     public event Action? FogLookChanged;
 
     /// <summary>The grid was switched on or off.</summary>

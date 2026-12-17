@@ -162,6 +162,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         if (parts.Context is { } context)
         {
             context.FogLook = settings.Fog;
+            context.MapEdge = settings.MapEdge;
             context.ShowGrid = settings.ShowGrid;
             context.GroundClutter = settings.GroundClutter;
             context.ShowObjectLabels = settings.ShowObjectLabels;

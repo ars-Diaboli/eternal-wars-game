@@ -48,6 +48,13 @@ minimap, editor UI, 2D harness.
 
 - [x] Shape meadows, dunes and snowdrifts, layer cliff faces and add rock shelves, scree and shallow fords (ADR-609).
 - [x] Show wakes and shallows, with occasional low timber and stone bridges on existing roads (ADR-614).
+- [x] Choose cliffs and mist or an ornamental frame at the explored map boundary (ADR-610).
+- [x] Give the map boundary three-dimensional rock faces and drifting mist below the lip (ADR-612).
+- [x] Shape a single deep cliff with attached rock outcrops (ADR-613).
+- [x] Render volumetric mist along the explored cliff edge (ADR-616).
+- [x] Roll cloud banks around fractured rock shelves at the map edge (ADR-617).
+- [x] Vary cloud heights and feather the outer edge into the sky (ADR-619).
+- [x] Drift wisps across the cliff faces at different heights (ADR-620).
 - [x] Blend fixed sites and scenery into terrain, keep collectables on natural ground and dress hamlet yards in game and editor (ADR-605).
 - [x] Winter cover follows fixed buildings, mines, deposits and landmarks while leaving pickups and guards clear (ADR-606).
 - [x] Snow and ice dress nature models in snow, with conifers and denser treeline stands on snowy maps (ADR-604).

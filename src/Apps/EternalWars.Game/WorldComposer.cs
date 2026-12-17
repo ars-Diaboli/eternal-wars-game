@@ -26,7 +26,7 @@ internal sealed class WorldComposer(GameParts parts)
         var interfaceSettings = parts.Interface;
         parts.Context = new MapViewContext(state, parts.Session.Events, parts.Playing ? director.Viewer() : parts.Replay!.Viewer(state))
         {
-            FogLook = interfaceSettings.Fog, ShowGrid = interfaceSettings.ShowGrid, GroundClutter = interfaceSettings.GroundClutter,
+            MapEdge = interfaceSettings.MapEdge, FogLook = interfaceSettings.Fog, ShowGrid = interfaceSettings.ShowGrid, GroundClutter = interfaceSettings.GroundClutter,
             ShowObjectLabels = interfaceSettings.ShowObjectLabels,
             ShowHints = interfaceSettings.Hints,
             PlaysElsewhere = director.PlaysElsewhere,

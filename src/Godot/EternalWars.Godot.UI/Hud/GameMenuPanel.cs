@@ -34,6 +34,7 @@ public partial class GameMenuPanel : CenterContainer
     private readonly OptionButton _battleSpeed = SpeedButton(withHidden: false);
     private SpeedSettings _speeds = SpeedSettings.Default;
     private readonly CheckBox _detailed = new() { Text = Texts.Key("settings.detailed-tooltips") };
+    private readonly OptionButton _mapEdge = Choices(Texts.Key("settings.map-edge.cliffs"), Texts.Key("settings.map-edge.frame"));
     private readonly OptionButton _fog = Choices(Texts.Key("settings.fog.dark"), Texts.Key("settings.fog.clouds"));
     private readonly CheckBox _grid = new() { Text = Texts.Key("settings.grid") };
     private readonly CheckBox _labels = new() { Text = Texts.Key("settings.object-labels") };
@@ -175,7 +176,7 @@ public partial class GameMenuPanel : CenterContainer
                 ChangeInterface(_interface with
                 {
                     DetailedTooltips = defaults.DetailedTooltips, Hints = defaults.Hints,
-                    Fog = defaults.Fog, ShowGrid = defaults.ShowGrid, ShowObjectLabels = defaults.ShowObjectLabels, Language = defaults.Language,
+                    Fog = defaults.Fog, MapEdge = defaults.MapEdge, ShowGrid = defaults.ShowGrid, ShowObjectLabels = defaults.ShowObjectLabels, Language = defaults.Language,
                 });
             }
             else if (_tabs.GetCurrentTabControl() == video)
@@ -235,6 +236,8 @@ public partial class GameMenuPanel : CenterContainer
         _hints.Toggled += on => ChangeInterface(_interface with { Hints = on });
         settings.AddRow(Texts.Key("settings.fog"), _fog, 248);
         _fog.ItemSelected += index => ChangeInterface(_interface with { Fog = (FogLook)index });
+        settings.AddRow(Texts.Key("settings.map-edge"), _mapEdge, 248);
+        _mapEdge.ItemSelected += index => ChangeInterface(_interface with { MapEdge = (MapEdgeStyle)index });
         settings.AddChild(_grid);
         _grid.Toggled += on => ChangeInterface(_interface with { ShowGrid = on });
         settings.AddChild(_labels);
@@ -395,6 +398,7 @@ public partial class GameMenuPanel : CenterContainer
         _detailed.SetPressedNoSignal(settings.DetailedTooltips);
         _hints.SetPressedNoSignal(settings.Hints);
         _fog.Selected = (int)settings.Fog;
+        _mapEdge.Selected = (int)settings.MapEdge;
         _grid.SetPressedNoSignal(settings.ShowGrid);
         _labels.SetPressedNoSignal(settings.ShowObjectLabels);
         _clutter.SetPressedNoSignal(settings.GroundClutter);

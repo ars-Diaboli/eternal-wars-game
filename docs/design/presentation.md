@@ -194,8 +194,14 @@ creatures and buildings, heraldic player colours, iconic map objects).
   circle reads as a round clearing; a partly explored object shows its explored part.
   Two looks, a setting on this computer: **Dark** (default), a starry void (sparse stars, mostly white with orange to blue accents) with drifting nebulae under the map, in 3D parallax; **Clouds**,
   opaque drifting clouds floating above the level's highest ground. Revealed tiles open over 0.9 s as the hero's step plays; large reveals open as a wave from their middle.
-  The map's edge is never a straight line: the ground goes on four tiles past it (its edge terrain and heights continued), and the fog
-  swallows that ground along a wandering shoreline between about a third of a tile and two tiles out; the map's own tiles stay clear.
+  **Map edge** in Settings (ADR-610) marks the explored outer boundary independently of the fog look.
+  **Cliffs and mist** (default) shows broken rock fading into drifting mist. **Ornamental frame** traces the edge with engraved bronze.
+  The land and water extend one tile past the playable area. The cliff mesh carries the ground out to a broken rim,
+  where a single cliff drops to 12 tiles below sea level. Irregular shelves project from the face.
+  Chipped blocks catch the light above dark fractures and rusty seams. Thin wisps cross the seams while denser clouds
+  drift across lower shelves. The outer wisps fade unevenly into the sky
+  (ADR-612, ADR-613, ADR-616, ADR-617, ADR-619, ADR-620).
+  Both styles fade under unexplored fog.
   Where nothing is drawn, only the fog shows. Without fog (the map editor, the replay's whole-map view) the map ends at its own edge, with the void (or clouds) around it.
   Rendering only: the rules keep cell-by-cell visibility.
 
@@ -246,7 +252,7 @@ rendering and map UI (ADR-582).
   the top corner, which takes the clicks on it, and the town list in its own panel below; the hero list at the other edge; the bottom row above the
   status bar; the resources on the top bar and the calendar (date, week's event; a tournament's countdown, "Battle in 5 days", ADR-366) on
   the status bar's right end (ADR-225, ADR-309);
-  full-screen town and hero screens. The F10 menu has four tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the tile grid, the ground clutter, the atmosphere, the graphics level, the memory setting, the window mode, the icons, the cursors, the language), "Sound" (below) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
+  full-screen town and hero screens. The F10 menu has four tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the map edge, the tile grid, the ground clutter, the atmosphere, the graphics level, the memory setting, the window mode, the icons, the cursors, the language), "Sound" (below) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
   opacity).
 - **Bottom row** (ADR-309): above the status bar, framed panels of one height: from the edge away from the minimap the selected hero's
   card and its army strip, from the minimap's edge End turn and the action buttons (mirrored with the layout). With no own hero selected

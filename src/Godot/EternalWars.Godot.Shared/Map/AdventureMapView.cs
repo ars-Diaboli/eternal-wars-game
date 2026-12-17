@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -18,8 +19,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// <see cref="TerrainSplat"/>): the terrains' textures from <c>res://shared/textures/terrain/</c> run into each other where biomes meet;
 /// terrains without a texture use their flat <see cref="Palette"/> colour. Painting changes only the painted tiles' texels of the terrain map. The tile grid is an overlay of the same shader, shown when
 /// <see cref="MapViewContext.ShowGrid"/> is on. Roads and rivers are textured strips along their tiles (<see cref="PathStrips"/>, ADR-428). While there is fog (a viewer),
-/// the ground goes on <see cref="ApronTiles"/> tiles past the map's edge, its edge tiles' terrain and heights continued, for the fog to
-/// swallow along a wandering shoreline (<c>fog_of_war.gdshader</c>): the land never ends in a straight cut. The water's surface lies over the
+/// the ground goes on <see cref="ApronTiles"/> tiles past the map's edge, its edge tiles' terrain and heights continued, for the selected
+/// boundary (ADR-612). The water's surface lies over the
 /// ground (<see cref="WaterView"/>, ADR-478); painting terrain changes the shown ground too (rock rises, gentle dry ground is evened out:
 /// <see cref="ReliefSurface.ReachOfPaint"/>), so the chunks it reaches are rebuilt.
 /// </summary>
@@ -42,8 +43,11 @@ public partial class AdventureMapView : Node3D
     /// <summary>How many tiles one texture repeat covers, whatever the mesh's squares (the shader reads world space; it hides the repeat, ADR-212, ADR-415).</summary>
     private const float TilesPerTextureRepeat = 8f;
 
-    /// <summary>How far the ground goes on past the map's edge, in tiles: past the fog's farthest shoreline.</summary>
-    public const int ApronTiles = 4;
+    /// <summary>How far the ground goes on past the map's edge, in tiles: up to the cliff mesh or around the frame.</summary>
+    public const int ApronTiles = 1;
+
+    private readonly MeshInstance3D _cliffs = new() { Name = "Cliffs", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+    private Vector3[] _rim = [];
 
     /// <summary>The side of a ground chunk in the game, in tiles (<see cref="MapViewContext.GroundChunkTiles"/>).</summary>
     public const int ChunkTiles = 32;
@@ -153,11 +157,22 @@ public partial class AdventureMapView : Node3D
         }
 
         AddChild(_apron);
-        Replace(_apron, apron.Result);
+        AddChild(_cliffs);
+        _cliffs.Visible = false;
+        ReplaceApron(apron.Result);
         AddChild(_water);
         _water.Bind(context, level);
-        void ShowApron() => _apron.Visible = _water.ApronVisible = context.Viewer is not null; // no fog (the editor, the whole map in a replay): the map's own edge
+        void ShowApron()
+        {
+            _apron.Visible = _water.ApronVisible = context.Viewer is not null;
+            _cliffs.Visible = _apron.Visible && context.MapEdge == MapEdgeStyle.CliffsAndMist;
+            if (_cliffs.Visible && _cliffs.Mesh is null)
+            {
+                BuildCliffs();
+            }
+        }
         ShowApron();
+        this.WhileInTree(() => context.FogLookChanged += ShowApron, () => context.FogLookChanged -= ShowApron);
         this.WhileInTree(() => context.ViewerChanged += ShowApron, () => context.ViewerChanged -= ShowApron);
         ShowGrid();
         void ShowGrid() => _material.SetShaderParameter("grid", context.ShowGrid ? 1f : 0f);
@@ -546,7 +561,24 @@ public partial class AdventureMapView : Node3D
     /// The ground past the map's edge: <see cref="ApronTiles"/> rings of tiles around it, as four strips (top and bottom the full width, the
     /// sides between them). The surface takes the nearest edge corners' heights there, and the shader the nearest edge tile's terrain.
     /// </summary>
-    private void RebuildApron() => Replace(_apron, ApronSurfaces());
+    private void RebuildApron() => ReplaceApron(ApronSurfaces());
+
+    private void ReplaceApron((GroundSurface Shown, GroundSurface? Caster) surfaces)
+    {
+        _rim = MapCliffs.Rim(surfaces.Shown.Vertices.AsSpan(0, surfaces.Shown.VertexCount), _map!.Width, _map.Height);
+        Replace(_apron, surfaces);
+        if (_cliffs.Visible)
+        {
+            BuildCliffs();
+        }
+        else if (_cliffs.Mesh is { } old)
+        {
+            _cliffs.Mesh = null;
+            old.Dispose();
+        }
+    }
+
+    private void BuildCliffs() => Replace(_cliffs, MapCliffs.Build(_rim, _map!.Width, _map.Height, MapSpace.WaterY(_level), _material));
 
     private (GroundSurface Shown, GroundSurface? Caster) ApronSurfaces()
     {

@@ -1,0 +1,204 @@
+using Godot;
+
+namespace EternalWars.Godot.Shared.Map;
+
+/// <summary>A closed strip around the last row of terrain vertices, in clockwise order (ADR-613).</summary>
+internal static class MapCliffs
+{
+    // Copy the outside ring before the ground arrays return to their pool. The four
+    // terrain strips share endpoints. Only one of the two copies is needed.
+    public static Vector3[] Rim(ReadOnlySpan<Vector3> terrain, int width, int height)
+    {
+        const int steps = AdventureMapView.Subdivisions;
+        const int apron = AdventureMapView.ApronTiles;
+        var across = (width + (2 * apron)) * steps;
+        var down = (height + (2 * apron)) * steps;
+        var rim = new Vector3[2 * (across + down)];
+        for (var i = 0; i < terrain.Length; i++)
+        {
+            var v = terrain[i];
+            var x = (v.X + apron + 0.5f) * steps;
+            var z = (v.Z + apron + 0.5f) * steps;
+            const float epsilon = 0.01f;
+            if (z < epsilon)
+            {
+                rim[Mathf.RoundToInt(x)] = v;
+            }
+            else if (x > across - epsilon)
+            {
+                rim[across + Mathf.RoundToInt(z)] = v;
+            }
+            else if (z > down - epsilon)
+            {
+                rim[(2 * across) + down - Mathf.RoundToInt(x)] = v;
+            }
+            else if (x < epsilon)
+            {
+                rim[rim.Length - Mathf.RoundToInt(z)] = v;
+            }
+        }
+
+        return rim;
+    }
+
+    public static ArrayMesh Build(Vector3[] rim, int width, int height, float sea, Material terrain)
+    {
+        // Each section shares its vertices with both neighbours. Vary the width
+        // over several columns, break individual blocks, then step out into talus.
+        const int rows = 14;
+        var outcrops = new Outcrops();
+        var points = new Vector3[rim.Length * rows];
+        var uv = new Vector2[points.Length];
+        var indices = new int[rim.Length * (rows - 2) * 6];
+        var grass = new Vector3[rim.Length * 6];
+        var next = 0;
+        using var noise = new FastNoiseLite { Frequency = 1f, FractalOctaves = 2 };
+        for (var i = 0; i < rim.Length; i++)
+        {
+            var v = rim[i];
+            var outward = new Vector3(v.X - Math.Clamp(v.X, -0.5f, width - 0.5f), 0,
+                v.Z - Math.Clamp(v.Z, -0.5f, height - 0.5f)).Normalized();
+            float Sample(float scale) => 0.5f + (0.5f * noise.GetNoise2D(v.X * scale, v.Z * scale));
+            var ridge = (0.65f * Sample(0.16f)) + (0.35f * Sample(0.38f));
+            var block = Sample(1.7f);
+            var chip = Sample(7.1f);
+            var lip = 0.5f + (1.95f * Mathf.SmoothStep(0.22f, 0.81f, ridge)) + (0.26f * block);
+            var top = Math.Max(sea, v.Y) + (0.74f * ridge * ridge) + (0.11f * block);
+            // A buttress widens a local patch of the wall. Every section descends
+            // continuously from the same lip, including the tops of the outcrops.
+            var buttress = Mathf.SmoothStep(0.32f, 0.78f, Sample(0.51f));
+            var shelf = 1.15f + (1.55f * block) + (0.45f * chip);
+            var shoulder = lip + 0.95f + (0.72f * block) + (0.26f * chip);
+            var face = shoulder + 0.12f + (1.18f * buttress);
+            void Point(int row, float distance, float y)
+            {
+                var index = (i * rows) + row;
+                points[index] = new Vector3(v.X, y, v.Z) + (outward * distance);
+                uv[index] = new Vector2(top - y, block);
+                if (row <= 1)
+                {
+                    return;
+                }
+
+                var other = (index + rows) % points.Length;
+                indices[next++] = index - 1;
+                indices[next++] = index;
+                indices[next++] = other;
+                indices[next++] = index - 1;
+                indices[next++] = other;
+                indices[next++] = other - 1;
+            }
+
+            Point(0, 0, v.Y);
+            Point(1, lip - 0.24f, top - (0.16f * chip));
+            Point(2, lip - 0.07f, top);
+            Point(3, lip, top - (0.09f + (0.16f * chip)));
+            // Two recessed beds in the upper wall, with a deeper, fractured base.
+            Point(4, lip + 0.19f, top - 0.47f);
+            Point(5, lip + 0.13f, top - 0.56f);
+            Point(6, lip + 0.48f, top - 0.61f);
+            Point(7, lip + 0.68f, top - 1.03f);
+            Point(8, shoulder, top - shelf);
+            Point(9, face, top - shelf - 0.19f - (0.24f * chip));
+            Point(10, face + 0.36f, top - 3.65f - (0.45f * ridge));
+            Point(11, face + 0.91f + (0.35f * block), top - 6.4f);
+            Point(12, face + 1.47f, Math.Min(top - 8.6f, sea - 7f));
+            Point(13, face + 1.84f, sea - 12f);
+
+            if (chip > 0.59f)
+            {
+                outcrops.Add(points[(i * rows) + 1] + (Vector3.Up * 0.065f), outward, 0.06f + (0.18f * block), 0.38f, chip);
+            }
+
+            if (block > 0.44f)
+            {
+                var crown = points[(i * rows) + 8] + (Vector3.Up * (0.12f + (0.92f * chip)));
+                outcrops.Add(crown, outward, 0.17f + (0.34f * buttress), 2.1f + (1.35f * chip), block);
+            }
+        }
+
+        // Carry the actual terrain material up to the irregular brink.
+        for (var i = 0; i < rim.Length; i++)
+        {
+            var a = i * rows;
+            var b = (a + rows) % points.Length;
+            grass[i * 6] = points[a];
+            grass[(i * 6) + 1] = points[a + 1];
+            grass[(i * 6) + 2] = points[b + 1];
+            grass[(i * 6) + 3] = points[a];
+            grass[(i * 6) + 4] = points[b + 1];
+            grass[(i * 6) + 5] = points[b];
+        }
+
+        using var arrays = new global::Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = points;
+        arrays[(int)Mesh.ArrayType.TexUV] = uv;
+        arrays[(int)Mesh.ArrayType.Index] = indices;
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_cliffs.gdshader") };
+        material.SetShaderParameter("rock", GD.Load<Texture2D>("res://shared/textures/terrain/cliff.png"));
+        mesh.SurfaceSetMaterial(0, material);
+        arrays.Clear();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = grass;
+        arrays[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, grass.Length).ToArray();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.SurfaceSetMaterial(1, terrain);
+        outcrops.Append(mesh, material);
+        return mesh;
+    }
+
+    // Chipped blocks grow out of the lip and individual shelves. A short bevel
+    // catches light on their crowns. The base sinks back into the parent face.
+    private sealed class Outcrops
+    {
+        private readonly List<Vector3> _points = [];
+        private readonly List<Vector2> _uv = [];
+        private readonly List<int> _indices = [];
+
+        public void Add(Vector3 crown, Vector3 outward, float radius, float height, float chip)
+        {
+            const int sides = 6;
+            var first = _points.Count;
+            var tangent = outward.Cross(Vector3.Up);
+            for (var side = 0; side < sides; side++)
+            {
+                var angle = (side + chip) * Mathf.Tau / sides;
+                var radial = (outward * Mathf.Cos(angle)) + (tangent * Mathf.Sin(angle));
+                var offset = radial * radius * (1f + (0.17f * Mathf.Sin((side * 7.3f) + (chip * 9f))));
+                var tilt = Vector3.Up * radius * 0.21f * Mathf.Sin(angle + chip);
+                var a = first + (side * 3);
+                var b = first + (((side + 1) % sides) * 3);
+                _points.Add(crown + (offset * 0.76f) + tilt);
+                _points.Add(crown + offset + tilt - (Vector3.Up * radius * 0.31f));
+                _points.Add(crown + (offset * 1.12f) - (Vector3.Up * height) - (outward * radius * 0.42f));
+                _uv.Add(new Vector2(0, chip));
+                _uv.Add(new Vector2(radius * 0.31f, chip));
+                _uv.Add(new Vector2(height, chip));
+                _indices.AddRange([a, b, a + 1, b, b + 1, a + 1, a + 1, b + 1, a + 2, b + 1, b + 2, a + 2]);
+                if (side > 0 && side < sides - 1)
+                {
+                    _indices.AddRange([first, a, b]);
+                }
+            }
+        }
+
+        public void Append(ArrayMesh mesh, Material material)
+        {
+            if (_points.Count == 0)
+            {
+                return;
+            }
+
+            using var arrays = new global::Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
+            arrays[(int)Mesh.ArrayType.TexUV] = _uv.ToArray();
+            arrays[(int)Mesh.ArrayType.Index] = _indices.ToArray();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
+        }
+    }
+}

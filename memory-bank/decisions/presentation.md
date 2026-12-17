@@ -237,9 +237,16 @@
 | [607](#adr-607-dry-land-sawmill-2026-12-17) | Dry-land sawmill (2026-12-17) | implemented |
 | [608](#adr-608-resource-visibility-and-site-angles-2026-12-18) | Resource visibility and site angles (2026-12-18) | implemented |
 | [609](#adr-609-terrain-relief-and-rock-formations-2026-12-18) | Terrain relief and rock formations (2026-12-18) | implemented |
+| [610](#adr-610-selectable-map-edges-2026-12-18) | Selectable map edges (2026-12-18) | implemented |
 | [611](#adr-611-mine-motion-and-smoke-visibility-2026-12-18) | Mine motion and smoke visibility (2026-12-18) | implemented |
+| [612](#adr-612-meshed-map-cliffs-2026-12-18) | Meshed map cliffs (2026-12-18) | implemented |
+| [613](#adr-613-single-cliff-face-2026-12-18) | Single cliff face (2026-12-18) | implemented |
 | [614](#adr-614-water-detail-and-sparse-bridges-2026-12-18) | Water detail and sparse bridges (2026-12-18) | implemented |
 | [615](#adr-615-resource-pile-animation-and-pickup-light-2026-12-18) | Resource pile animation and pickup light (2026-12-18) | implemented |
+| [616](#adr-616-volumetric-edge-mist-2026-12-18) | Volumetric edge mist (2026-12-18) | implemented |
+| [617](#adr-617-rolling-clouds-and-fractured-cliffs-2026-12-18) | Rolling clouds and fractured cliffs (2026-12-18) | implemented |
+| [619](#adr-619-cloud-heights-and-edge-falloff-2026-12-18) | Cloud heights and edge falloff (2026-12-18) | implemented |
+| [620](#adr-620-foreground-cliff-wisps-2026-12-18) | Foreground cliff wisps (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -350,7 +357,7 @@ viewing direction; zoom and pan. Implemented in `StrategyCamera` (Godot.Shared),
   rows keep fixed offsets.
 
 ### ADR-176: Fog of war looks: a starry void or clouds, opening as the hero walks (2026-11-11)
-**Status**: accepted and implemented (2026-11-11), the owner's request with reference shots of a starry fog; builds ADR-099's smooth fog.
+**Status**: accepted and implemented (2026-11-11), the owner's request with reference shots of a starry fog; builds ADR-099's smooth fog. Outer boundary superseded by ADR-610.
 - **Two looks, a setting on this computer** (`InterfaceSettings.Fog`, menu "Settings" → "Fog of war"; the settings file's `interface.fog`):
   **Dark** (the default *(owner's choice)*), a starry void: the map floats in space; **Clouds**, thick drifting clouds. Both hide exactly
   what the rules hide; **Clouds are opaque** like the void *(owner's choice: not see-through)*. Explored tiles out of sight (refog mode)
@@ -4137,6 +4144,14 @@ Draw shelves and loose stone with the known obstacle's regional instances. This 
 through fog changes, edits and layer toggles. Keep the centre of a stone arch open. Use the visible
 road's coverage to show gravel under the water at fords.
 
+### ADR-610: Selectable map edges (2026-12-18)
+**Status**: implemented. Supersedes the outer boundary treatment of ADR-176. Cliff rendering superseded by ADR-612.
+
+The owner chose cliffs and mist as the default and an ornamental frame as the alternative.
+Keep the permanent boundary distinct from unexplored land. Store the choice locally in
+`InterfaceSettings.MapEdge` and apply it through the fog pass on the existing terrain apron.
+This keeps both styles under the viewer's mask and leaves map files, movement and visibility unchanged.
+
 ### ADR-611: Mine motion and smoke visibility (2026-12-18)
 **Status**: implemented (owner, extends ADR-603 and ADR-607)
 
@@ -4149,6 +4164,22 @@ Shaders share motion by site position and time without advancing gameplay or add
 Draw airborne effects before the fog pass. Use the level's fog texture at the source, the drifting puff
 and the ground behind it so neither a remembered chimney nor an overlapping plume shows through fog.
 Town smoke follows the same rule.
+
+### ADR-612: Meshed map cliffs (2026-12-18)
+**Status**: implemented. Supersedes the painted cliffs in ADR-610. Outer ridge superseded by ADR-613. Mist layers superseded by ADR-616.
+
+The owner wanted a visible drop as the camera turns. Join a strip of stepped rock faces to the
+outer terrain vertices, carry the terrain material to a broken lip and vary the height of the
+outer ridge. The opaque mesh supplies real depth to the fog pass. Sample two drifting layers
+where the view ray passes below sea level, fading them against the rock and the exploration mask.
+Keep the mesh out of picking and shadow casting. Only build it for a viewer using this style.
+
+### ADR-613: Single cliff face (2026-12-18)
+**Status**: implemented. Supersedes the outer ridge in ADR-612.
+
+The second ridge looked like a duplicate map boundary from the rotated camera. Keep each
+section descending from the brink. Vary the width of local rock shelves along the face
+and lower the drifting mist so the upper rock stays visible.
 
 ### ADR-614: Water detail and sparse bridges (2026-12-18)
 **Status**: implemented (owner, refines ADR-598 and ADR-609).
@@ -4178,3 +4209,37 @@ Reserve the stronger glow, rarity colours and floating sparkles for artifacts. U
 as the game for which loot disappears. A permanent site must still look like a landmark after a visit.
 The level batches the effects with the remembered objects, masks them with fog and removes them
 when the hero reaches the pickup.
+
+### ADR-616: Volumetric edge mist (2026-12-18)
+**Status**: implemented. Supersedes the two mist layers of ADR-612. Sample limit superseded by ADR-619.
+
+Give the gray mist depth by sampling a drifting three-dimensional density field along each
+camera ray, stopping at solid rock. Accumulate light and opacity front to back so nearby wisps
+shade the folds behind them. Limit this work to the explored cliff boundary and stop after
+twelve samples or when the mist is nearly opaque.
+
+### ADR-617: Rolling clouds and fractured cliffs (2026-12-18)
+**Status**: implemented. Builds on ADR-613 and ADR-616.
+
+To soften streaks at rotated views, blend overlapping round lobes at two scales in the mist volume.
+Vary their centres and heights as the bank drifts. Recess the upper rock beds and embed bevelled
+blocks along the brink and shelves of the single face. Keep those blocks in one mesh surface so
+their count adds no scene nodes. Check the lit caps and rusty seams against the darker fractures
+from both ends of the camera sweep.
+
+### ADR-619: Cloud heights and edge falloff (2026-12-18)
+**Status**: implemented. Extends ADR-617 and supersedes the sample limit in ADR-616. Sample range extended by ADR-620.
+
+The rectangular fade traced the map outline and the shallow volume flattened the cloud shapes.
+Measure distance to the nearest point of the map, then vary the reach of the exponential fade with
+drifting noise. Follow the view ray through up to 18 half-tile intervals, stopping at solid rock or
+near opacity. Give the lower bank and upper tufts independent winds, varying centres and a shared
+light direction. Sample toward the light to shade overlapping lobes.
+
+### ADR-620: Foreground cliff wisps (2026-12-18)
+**Status**: implemented. Extends ADR-619.
+
+The low cloud bank left the upper rock faces exposed throughout the drift. Extend the march
+to 21 half-tile intervals and add two independently moving wisps near the wall. Stop at
+scene depth so projecting rocks can hide the cloud behind them. Fade both wisps before
+they reach playable tiles.

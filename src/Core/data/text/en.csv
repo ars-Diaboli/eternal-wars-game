@@ -57,6 +57,9 @@ settings.speed.instant,Instant
 settings.speed.hidden,Don't show
 settings.detailed-tooltips,Detailed tooltips (formulas and numbers in the right-click windows)
 settings.hints,Hints (the prologue's lessons and other maps' tips)
+settings.map-edge,Map edge
+settings.map-edge.cliffs,Cliffs and mist
+settings.map-edge.frame,Ornamental frame
 settings.fog,Fog of war
 settings.fog.dark,Dark (starry void)
 settings.fog.clouds,Clouds
