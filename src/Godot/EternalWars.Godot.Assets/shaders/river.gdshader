@@ -44,12 +44,16 @@ void fragment() {
     float shelf = (ice ? 0.14 : 0.095) + 0.048 * shallows + 0.06 * (broken - 0.5);
     float edge = smoothstep(-0.027, 0.021, inland);
     float depth = smoothstep(0.0, 0.19, -inland);
+    float ford = hot ? 0.0 : smoothstep(0.16, 0.90, COLOR.r);
+    depth *= 1.0 - 0.84 * ford;
     // Keep the painted bed inside the channel. The outer shelf feathers into the terrain.
     vec3 bed = texture(channel, 0.5 + (UV - 0.5) * vec2(0.67, joint ? 0.67 : 1.0)).rgb;
     float stone = 0.36 * broken + 0.64 * grit;
     vec3 shore = ice ? vec3(0.45, 0.56, 0.62) : (hot ? vec3(0.047, 0.031, 0.026) :
         mix(vec3(0.087, 0.063, 0.036), vec3(0.27, 0.23, 0.17), shallows));
     shore *= (0.25 + 1.7 * stone * stone) * (0.46 + 0.7 * smoothstep(0.0, shelf, inland));
+    vec3 gravel = mix(vec3(0.15, 0.12, 0.09), vec3(0.53, 0.45, 0.33), smoothstep(0.35, 0.74, stone));
+    shore = mix(shore, gravel, 0.80 * ford);
     // Broken water around exposed stones and in constrictions, calm in the basins.
     float rapid = max(UV2.y, (1.0 - smoothstep(0.12, 0.44, reach)) * (joint ? 0.0 : 0.83));
     float speed = hot ? 0.32 : (mud ? 0.51 : (ice ? 0.48 : 0.84));
@@ -74,6 +78,7 @@ void fragment() {
             (ice ? vec3(0.14, 0.27, 0.33) : vec3(0.072, 0.185, 0.175));
         vec3 water = mix(shallow, deep, depth * 0.77 + 0.22 * reach);
         water = mix(water, bed, 0.09) * (0.66 + 0.67 * crest);
+        water = mix(water, gravel, ford * (0.34 + 0.43 * smoothstep(0.44, 0.78, stone)));
         float glint = smoothstep(0.54, 0.85, crest) * (0.088 + 0.15 * shallows);
         glint += smoothstep(0.73, 0.92, ripple) * (0.043 + 0.19 * shallows * broken);
         glint *= 0.58 + 0.62 * rapid;

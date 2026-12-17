@@ -273,6 +273,8 @@ internal sealed class PathStrips
         {
             var distance = _bed.Distance(tile);
             surface.Profile.Add(new Vector2(distance, Math.Max(spring, _bed.Foam(tile))));
+            // Gravel shows through where a visible road actually crosses the channel.
+            surface.Regions.Add(new Color(_roadBed.Coverage(tile), 0, 0));
             y -= 0.088f * (1 - Mathf.SmoothStep(0.245f, 0.48f, distance)) * MapSpace.TileSize;
         }
         else
@@ -310,10 +312,7 @@ internal sealed class PathStrips
             arrays[(int)Mesh.ArrayType.Normal] = surface.Normals.ToArray();
             arrays[(int)Mesh.ArrayType.TexUV] = surface.Uvs.ToArray();
             arrays[(int)Mesh.ArrayType.TexUV2] = surface.Profile.ToArray();
-            if (!_rivers)
-            {
-                arrays[(int)Mesh.ArrayType.Color] = surface.Regions.ToArray();
-            }
+            arrays[(int)Mesh.ArrayType.Color] = surface.Regions.ToArray();
 
             arrays[(int)Mesh.ArrayType.Index] = surface.Indices.ToArray();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);

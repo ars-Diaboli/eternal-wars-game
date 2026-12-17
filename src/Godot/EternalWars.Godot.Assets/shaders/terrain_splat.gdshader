@@ -45,6 +45,10 @@ uniform sampler2DArray albedo_layers : source_color, filter_linear_mipmap_anisot
 uniform int layer_of[MAX_TERRAINS];
 uniform vec4 tint_of[MAX_TERRAINS] : source_color;
 uniform int grass_id;
+uniform sampler2D object_ground : filter_linear, repeat_disable;
+uniform sampler2D yard_tracks : filter_linear, repeat_disable;
+uniform bool has_tracks = false;
+uniform int dirt_id;
 uniform int patch_palette[MAX_TERRAINS];
 // RG = the normal map's XY (OpenGL: green is up the picture), B = roughness, A = ambient occlusion. Layer 0 is unused (flat).
 uniform sampler2DArray detail_layers : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -348,13 +352,16 @@ float ground_pattern(vec2 p, int id) {
 }
 
 // Tint each contributing ground before the height blend so patches follow the material at borders.
-vec3 patch_tint(int terrain, float t) {
+vec3 patch_tint(int terrain, float t, vec3 slope) {
 	int palette = patch_palette[terrain];
 	if (palette == 0) {
 		return vec3(1.0);
 	}
 	if (palette == 1) {
-		return mix(vec3(0.60, 0.72, 0.87), vec3(1.25, 1.19, 1.12), t);
+		// Exposed flanks carry denser, bluer snow. Powder stays bright on the shoulders.
+		float flank = 1.0 - smoothstep(0.84, 0.99, slope.y);
+		return mix(vec3(0.60, 0.72, 0.87), vec3(1.25, 1.19, 1.12), t)
+			* mix(vec3(1.09, 1.08, 1.06), vec3(0.79, 0.90, 1.0), flank);
 	}
 	if (palette == 2) {
 		return mix(vec3(0.40, 0.61, 0.76), vec3(1.53, 1.30, 1.04), t);
@@ -362,7 +369,13 @@ vec3 patch_tint(int terrain, float t) {
 	if (palette == 3 || palette == 4) {
 		vec3 tone = mix(vec3(0.72, 0.60, 0.52), vec3(1.27, 1.30, 1.33), t);
 		// Desert sand keeps the beach highlights and only 40% of its darkening.
-		return palette == 4 ? tone + 0.60 * max(vec3(1.0) - tone, vec3(0.0)) : tone;
+		if (palette == 4) {
+			float wind = dot(slope.xz, vec2(-0.58, -0.81));
+			float crest = smoothstep(0.035, 0.26, wind);
+			tone += 0.60 * max(vec3(1.0) - tone, vec3(0.0));
+			tone *= 1.0 + vec3(0.13, 0.18, 0.24) * crest;
+		}
+		return tone;
 	}
 	return mix(vec3(0.56, 0.61, 0.70), vec3(1.38, 1.30, 1.18), t);
 }
@@ -429,7 +442,8 @@ void fragment() {
 	float strongest = max(max(influence.x, influence.y), max(influence.z, influence.w));
 
 	// Sides only where the ground is steep: gentle slopes keep the plain top-down picture.
-	vec3 sides = pow(max(abs(normalize(local_normal)) - 0.45, 0.0), vec3(2.0));
+	vec3 up_normal = normalize(local_normal);
+	vec3 sides = pow(max(abs(up_normal) - 0.45, 0.0), vec3(2.0));
 	sides /= sides.x + sides.y + sides.z;
 
 	// Height-based blend: a terrain stands at its influence plus its ground's height there; the ones within blend_depth of the highest show,
@@ -452,7 +466,7 @@ void fragment() {
 	if (influence.x >= 1.0) {
 		// Well inside a tile of one terrain (most pixels): that terrain alone.
 		vec4 texel = varied_sample(terrains.x, p, cell, sides, dx, dy, detail, glow);
-		color = texel.rgb * patch_tint(terrains.x, patch_t.x);
+		color = texel.rgb * patch_tint(terrains.x, patch_t.x, up_normal);
 		ground_height = texel.a * height_relief;
 	} else {
 		vec4 c0 = vec4(0.0); vec4 c1 = vec4(0.0); vec4 c2 = vec4(0.0); vec4 c3 = vec4(0.0);
@@ -461,22 +475,22 @@ void fragment() {
 		vec4 heights = vec4(-1.0);
 		if (influence.x > 0.0 && influence.x + reach > strongest) {
 			c0 = varied_sample(terrains.x, p, cell, sides, dx, dy, d0, g0);
-			c0.rgb *= patch_tint(terrains.x, patch_t.x);
+			c0.rgb *= patch_tint(terrains.x, patch_t.x, up_normal);
 			heights.x = influence.x + c0.a * height_relief;
 		}
 		if (influence.y > 0.0 && influence.y + reach > strongest) {
 			c1 = varied_sample(terrains.y, p, cell, sides, dx, dy, d1, g1);
-			c1.rgb *= patch_tint(terrains.y, patch_t.y);
+			c1.rgb *= patch_tint(terrains.y, patch_t.y, up_normal);
 			heights.y = influence.y + c1.a * height_relief;
 		}
 		if (influence.z > 0.0 && influence.z + reach > strongest) {
 			c2 = varied_sample(terrains.z, p, cell, sides, dx, dy, d2, g2);
-			c2.rgb *= patch_tint(terrains.z, patch_t.z);
+			c2.rgb *= patch_tint(terrains.z, patch_t.z, up_normal);
 			heights.z = influence.z + c2.a * height_relief;
 		}
 		if (influence.w > 0.0 && influence.w + reach > strongest) {
 			c3 = varied_sample(terrains.w, p, cell, sides, dx, dy, d3, g3);
-			c3.rgb *= patch_tint(terrains.w, patch_t.w);
+			c3.rgb *= patch_tint(terrains.w, patch_t.w, up_normal);
 			heights.w = influence.w + c3.a * height_relief;
 		}
 		float top = max(max(max(heights.x, heights.y), max(heights.z, heights.w)), 0.0);
@@ -494,7 +508,6 @@ void fragment() {
 	vec3 light_bend = vec3(bend_xy.x, 0.0, -bend_xy.y);
 
 	// Cliffs (ADR-478): past cliff_start the cliff picture rises through the ground's by height, all cliff by cliff_full.
-	vec3 up_normal = normalize(local_normal);
 	float steep = 1.0 - smoothstep(cliff_full, cliff_start, up_normal.y);
 	if (steep > 0.0 && cliff_layer > 0) {
 		vec3 faces = pow(abs(up_normal), vec3(4.0));
@@ -524,8 +537,14 @@ void fragment() {
 			vec2 b_z = (z_d.xy * 2.0 - 1.0) * normal_strength;
 			rock_bend = faces.y * vec3(b_top.x, 0.0, -b_top.y) + faces.x * vec3(0.0, b_x.y, b_x.x) + faces.z * vec3(b_z.x, b_z.y, 0.0);
 		}
-		// Faces turned from the sky are darker: the crevices and overhangs a heightfield cannot show.
-		rock.rgb *= 1.0 - cliff_shade * steep;
+		// Inclined beds continue round corners. Break the seams with the same erosion as the
+		// terrain borders and fade the thin lines as the camera pulls back.
+		float bed = (local_position.y - sea_y) / tile_size + dot(at, vec2(0.074, -0.052))
+			+ bend.x * 0.21 + wobble.y * 0.051 + flecks.x * 0.025;
+		float seam = sin(bed * 18.0 + 1.35 * sin(bed * 6.4));
+		float close = 1.0 - smoothstep(0.035, 0.14, max(abs(dx.y), abs(dy.y)) / uv_scale);
+		float strata = 0.10 * sin(bed * 7.0) - 0.21 * smoothstep(0.57, 0.97, seam);
+		rock.rgb *= (1.0 + strata * close) * (1.0 - cliff_shade * steep);
 		float ground_stands = (1.0 - steep) + ground_height;
 		float rock_stands = steep + rock.a * height_relief;
 		float cliff_line = max(ground_stands, rock_stands) - MATERIAL_DEPTH;
@@ -568,6 +587,27 @@ void fragment() {
 	vec2 edge = at + 0.5; // tile edges lie on whole numbers
 	// Only on the map's own tiles, not on the ground that continues past its edge under the fog.
 	float on_map = step(0.0, min(min(edge.x, edge.y), min(map_size.x - edge.x, map_size.y - edge.y)));
+
+	// Viewer-owned footprint marks (ADR-605). Keep the underlying snow, sand and rock visible through wear.
+	vec3 marks = textureLod(object_ground, (edge + wobble * 0.18 + flecks * 0.11) / map_size, 0.0).rgb;
+	float track = has_tracks ? textureLod(yard_tracks, (edge + flecks * 0.065) / map_size, 0.0).r : 0.0;
+	if (dot(marks, vec3(1.0)) + track > 0.055 && elevation > 0.0 && on_map > 0.0) {
+		float grain = value_noise(at * 28.0);
+		float broken = (grain - 0.5) * 0.22 + flecks.x * 0.19;
+		float yard = smoothstep(0.04, 0.48, marks.r + broken * min(1.0, marks.r * 5.0) + marks.r * wobble.x * 0.65);
+		float roots = smoothstep(0.16, 0.81, marks.g + broken);
+		float rubble = smoothstep(0.09, 0.63, marks.b + broken * min(1.0, marks.b * 5.0));
+		vec3 soil = textureGrad(albedo_layers, vec3(p.xz * 2.4, float(layer_of[dirt_id])), dx.xz * 2.4, dy.xz * 2.4).rgb;
+		float pale = smoothstep(0.21, 0.52, color.b);
+		float wear = max(yard, track) * (1.0 - steep);
+		vec3 dust = mix(soil * vec3(1.55, 1.34, 1.12) + vec3(0.076, 0.047, 0.025), color * 0.69, pale);
+		color = mix(color, dust * (0.73 + grain * 0.55), wear * 0.87);
+		color *= 1.0 + track * (0.12 + grain * 0.32);
+		color = mix(color, mix(color * 0.56, soil, 0.30 * (1.0 - pale)), roots * 0.83);
+		float chips = smoothstep(0.58, 0.81, grain);
+		color = mix(color, mix(color * 0.64, vec3(0.33, 0.28, 0.21), chips * 0.67), rubble * 0.86);
+		color *= 1.0 - 0.22 * smoothstep(0.68, 0.99, max(max(marks.r, marks.g), marks.b));
+	}
 
 	// A soft local response remains visible on both sides of a boundary while the eye adapts.
 	if (has_air) {

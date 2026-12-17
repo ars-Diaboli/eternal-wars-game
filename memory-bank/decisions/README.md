@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-607**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-610**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -630,4 +630,6 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [601](presentation.md#adr-601-reuse-prepared-ground-plants-2026-12-17) | presentation | Reuse prepared ground plants (2026-12-17) | implemented |
 | [602](presentation.md#adr-602-optional-labels-at-explored-entrances-2026-12-17) | presentation | Optional labels at explored entrances (2026-12-17) | implemented |
 | [604](presentation.md#adr-604-snow-on-nature-models-2026-12-17) | presentation | Snow on nature models (2026-12-17) | implemented |
+| [605](presentation.md#adr-605-object-surroundings-on-the-drawn-map-2026-12-17) | presentation | Object surroundings on the drawn map (2026-12-17) | implemented |
 | [606](presentation.md#adr-606-snow-on-fixed-map-objects-2026-12-17) | presentation | Snow on fixed map objects (2026-12-17) | implemented |
+| [609](presentation.md#adr-609-terrain-relief-and-rock-formations-2026-12-18) | presentation | Terrain relief and rock formations (2026-12-18) | implemented |

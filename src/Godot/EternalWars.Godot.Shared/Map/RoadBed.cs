@@ -57,7 +57,9 @@ internal sealed class RoadBed
 
     public float Distance(Vector2 at) => _samples.Distance(at);
 
-    public float Cut(Vector2 at) => Visible ? 0.078f * (1 - Mathf.SmoothStep(0.105f, 0.36f, Distance(at))) : 0;
+    public float Coverage(Vector2 at) => Visible ? 1 - Mathf.SmoothStep(0.105f, 0.36f, Distance(at)) : 0;
+
+    public float Cut(Vector2 at) => 0.078f * Coverage(at);
 
     // Four independent weights for sand, snow, ash and swamp. Blend across tile boundaries.
     public static Color Region(AdventureMap map, int level, Vector2 p)

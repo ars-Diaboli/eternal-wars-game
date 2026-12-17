@@ -104,7 +104,26 @@ internal sealed class PathScenery(AdventureMap map, int level, RiverBed bed, Roa
             Stone(rock, 0.086f, 0.11f);
         }
 
-        if (map.GetRoad(tile) != RoadType.None || Next() < 0.18f)
+        if (map.GetRoad(tile) != RoadType.None)
+        {
+            return;
+        }
+
+        // A broken inner lip of shale on frozen streams, smaller shingle in the meadows.
+        // Stagger the clusters to leave stretches of uninterrupted snow and grass.
+        var icy = map.GetRiver(tile) == RiverType.Icy;
+        if ((icy || _wet) && Next() < (icy ? 0.79f : 0.48f))
+        {
+            var bank = centre - (side * (icy ? 0.255f : 0.266f));
+            for (var i = 0; i < 7; i++)
+            {
+                var p = bank + (along * (i - 3) * 0.087f) + (side * (Next() - 0.5f) * 0.09f);
+                var r = (icy ? 0.077f : 0.047f) * (0.54f + Next());
+                Stone(p, r, r * (icy ? 1.22f : 0.68f));
+            }
+        }
+
+        if (Next() < 0.18f)
         {
             return;
         }

@@ -8,7 +8,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// Converts between core grid coordinates and Godot world space.
 /// Tile (x, y) occupies the unit square centred at (x, 0, y); levels are stacked vertically. The ground rises above a level's base by the
-/// map's relief (ADR-182), as the smooth surface <see cref="ReliefSurface"/> shows it (ADR-209): the ground mesh lies on it,
+/// map's relief (ADR-182), as the smooth surface <see cref="LandscapeSurface"/> shows it (ADR-609). The ground mesh lies on it,
 /// <see cref="ToGround"/> puts things on it and picking meets it. Over water, things stand on the water's surface (ADR-478), sunk
 /// <see cref="Wade"/> into it, not on the bed: a boat floats, a hero wades through shallow water; picking meets the surface there.
 /// </summary>

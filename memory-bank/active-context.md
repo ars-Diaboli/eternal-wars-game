@@ -1,14 +1,18 @@
 # Active context
 
-**2026-12-17** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
+**2026-12-18** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
 The [roadmap](roadmap.md) tracks progress, the [decision index](decisions/README.md) records why,
 and [open questions](open-questions.md) tracks owner decisions. No design question currently blocks work.
 
 ## Current work
 
+[Terrain relief and rock formations](decisions/presentation.md#adr-609-terrain-relief-and-rock-formations-2026-12-18) share the adventure surface in game and editor. Check ridges, waterlines, roads and brush edits in `game-ridges`, `editor-coasts` and `editor-heights`.
+
 Game debug builds show a live FPS counter below the resource bar. F3 still controls the detailed budget panel independently.
 
 [Snow on fixed objects](decisions/presentation.md#adr-606-snow-on-fixed-map-objects-2026-12-17) covers towns, mines and landmarks. Check roof colour, exposed resource seams and nearby pickups in winter scenes.
+
+[Object surroundings](decisions/presentation.md#adr-605-object-surroundings-on-the-drawn-map-2026-12-17) follow drawn footprints and viewer knowledge. Check for unchanged terrain under collectables in game-pickups and editor-pickups.
 
 [Winter scenery](decisions/presentation.md#adr-604-snow-on-nature-models-2026-12-17) uses terrain-driven snow cover and conifers. Generator v38 favours treeline stands on snow.
 

@@ -158,7 +158,7 @@ public partial class AdventureWorldView : Node3D
         _clutter[level] = clutter;
         yield return level;
 
-        var objects = new MapObjectsView { Name = "Objects" };
+        var objects = new MapObjectsView { Name = "Objects", Ground = map.ObjectGround };
         root.AddChild(objects);
         _objects[level] = objects;
         foreach (var step in objects.BindInSteps(_context, level, _scenery, later ? ObjectsAStep : null))

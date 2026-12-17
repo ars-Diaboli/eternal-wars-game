@@ -41,6 +41,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Each other building has a shape of its own. Scenery follows its
   kind (peaks, water with a shore, trees, walls, ruins, dunes, rocks). Mirrored scenery keeps its intended
   silhouette and outward-facing surfaces through terrain changes and editor flips (ADR-594).
+- **Object surroundings** (ADR-605) follow the current viewer's map. Building yards blend into the ground,
+  with darker litter under trees and scree around rocks. Collectables leave the terrain unchanged. Removing a known object
+  clears its mark. Selected hamlet models carry small work props. Worn footpaths link their doors to
+  nearby roads across clear, explored ground without changing movement costs. Crops require clear growing ground,
+  and a brook mill needs an explored clear or muddy river beside its wheel to show a channel.
+  These details have no collision or interaction of their own.
 - **Winter scenery** (ADR-604) uses conifers on snow where available. Snow collects on the exposed upper
   surfaces of nature models. Each tree and its undergrowth follow their tile. Autumn tundra stays bare.
   Towns, mines, deposits and other fixed sites collect snow on roofs and ledges (ADR-606). A structure or
@@ -82,6 +88,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Objects stand on ground levelled to their entrance's height; heroes walk over the slopes; roads, rivers and route markers lie on the
   ground; a click picks the tile under the cursor on any slope. Underground has the same limits and no
   drawn ceiling. Older maps get their terrains' heights, blended, when loaded.
+- **Natural landforms** (ADR-609). A long swell carries low grassy hills, wind-shaped dunes and deeper
+  snowdrifts. The forms blend across terrain boundaries and fade out at the waterline. Cliff faces show
+  inclined strata. Existing rock obstacles carry broken shelves and loose stones, with moss on grass,
+  red sandstone in the desert and snow-capped slate in alpine passes. Gravel shows through shallow fords.
 - **Water by shoreline** (ADR-580). Water tiles touching at an edge or corner share one surface per level. Each distinct bank tile
   except impassable rock casts two votes. Lava favours molten crust, wasteland favours acid, cursed lands favour maroon water,
   underground and coal mines favour subterranean water, swamp favours peat water and sand or beach favours tropical water.

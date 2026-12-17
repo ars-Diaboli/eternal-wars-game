@@ -145,14 +145,21 @@ public partial class HeroView : Node3D
         });
         this.SubscribeWhileInTree<SightChanged>(events, _ => UpdateVisibility());
         // The editor reshaped the ground: a hero standing there moves with it (one walking takes the new ground as it goes).
+        void FollowGround(CornerArea area)
+        {
+            if (area.Touches(_shownPosition) && (_queue is not { } queue || !queue.IsValid() || !queue.IsRunning()))
+            {
+                Place(OnGround(_shownPosition), _shownPosition.Level);
+            }
+        }
+
+        this.SubscribeWhileInTree<TerrainPainted>(events, e =>
+            FollowGround(ReliefSurface.ReachOfPaint(e.Positions.Where(p => p.Level == _shownPosition.Level))));
         this.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>
         {
-            if (_queue is not { } queue || !queue.IsValid() || !queue.IsRunning())
+            if (e.Level == _shownPosition.Level)
             {
-                if (e.Level == _shownPosition.Level && ReliefSurface.Reach(e.Area).Touches(_shownPosition))
-                {
-                    Place(OnGround(_shownPosition), _shownPosition.Level);
-                }
+                FollowGround(ReliefSurface.Reach(e.Area));
             }
         });
         // A veil gained or lost: the same re-check.

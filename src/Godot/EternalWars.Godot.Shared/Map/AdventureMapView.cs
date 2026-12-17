@@ -87,6 +87,7 @@ public partial class AdventureMapView : Node3D
     private Image _terrainImage = null!;
     private ImageTexture _terrainTexture = null!;
     private ShaderMaterial _material = null!;
+    internal ObjectGround ObjectGround { get; private set; } = null!;
     private readonly RoadBed _roadBed = new();
     private readonly RiverBed _bed = new();
     private PathStrips? _roads;
@@ -120,6 +121,7 @@ public partial class AdventureMapView : Node3D
         _terrainTexture = ImageTexture.CreateFromImage(_terrainImage);
         var seaY = MapSpace.WaterY(level);
         _material = TerrainSplat.Material(_terrainTexture, map.Width, map.Height, TilesPerTextureRepeat * MapSpace.TileSize, seaY);
+        ObjectGround = new ObjectGround(map, _material);
         var air = new AtmosphereField { Name = "AtmosphereField" };
         AddChild(air);
         air.Bind(context, level, _material);

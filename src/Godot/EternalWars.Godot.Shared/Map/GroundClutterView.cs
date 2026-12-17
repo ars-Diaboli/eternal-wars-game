@@ -97,7 +97,14 @@ public partial class GroundClutterView : Node3D
         this.SubscribeWhileInTree<MapObjectRemoved>(events, e => ReoccupyLive(e.Object));
         this.SubscribeWhileInTree<MapObjectMoved>(events, e => ReoccupyLive(e.Object));
         this.SubscribeWhileInTree<MapObjectChanged>(events, e => ReoccupyLive(e.Object));
-        this.SubscribeWhileInTree<TerrainPainted>(events, e => Mark(e.Positions));
+        this.SubscribeWhileInTree<TerrainPainted>(events, e =>
+        {
+            var area = ReliefSurface.ReachOfPaint(e.Positions.Where(p => p.Level == _level));
+            if (!area.IsEmpty)
+            {
+                MarkTiles(area.Left - 1, area.Top - 1, area.Right, area.Bottom);
+            }
+        });
         this.SubscribeWhileInTree<RoadsPainted>(events, e => Mark(e.Positions));
         this.SubscribeWhileInTree<RiversPainted>(events, e => Mark(e.Positions));
         this.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>

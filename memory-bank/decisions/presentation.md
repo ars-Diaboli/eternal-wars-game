@@ -231,7 +231,9 @@
 | [601](#adr-601-reuse-prepared-ground-plants-2026-12-17) | Reuse prepared ground plants (2026-12-17) | implemented |
 | [602](#adr-602-optional-labels-at-explored-entrances-2026-12-17) | Optional labels at explored entrances (2026-12-17) | implemented |
 | [604](#adr-604-snow-on-nature-models-2026-12-17) | Snow on nature models (2026-12-17) | implemented |
+| [605](#adr-605-object-surroundings-on-the-drawn-map-2026-12-17) | Object surroundings on the drawn map (2026-12-17) | implemented |
 | [606](#adr-606-snow-on-fixed-map-objects-2026-12-17) | Snow on fixed map objects (2026-12-17) | implemented |
+| [609](#adr-609-terrain-relief-and-rock-formations-2026-12-18) | Terrain relief and rock formations (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4052,6 +4054,17 @@ Use the local conifer pool on snow and remove the orange autumn larch from that 
 stands the same weight on snow as on tundra. This changes seeded placement, so generator v38 has new
 map pins. No snow state is saved.
 
+### ADR-605: Object surroundings on the drawn map (2026-12-17)
+**Status**: implemented
+
+Ground wear must follow object memory and editor layers. Resolve the marks from the drawn footprint
+index after changes settle, preserving a resource entrance underneath a guard. Filter one RGBA sample
+per tile in the terrain shader so the material conforms to the same slopes and cuts as the terrain.
+
+Use the placed model transform for hamlet details and the existing regional instance batches for
+their meshes. Neighbouring terrain, roads, rivers and known objects can change the available space.
+Keep this work in the map view so it needs no map migration, gameplay randomness or additional blockers.
+
 ### ADR-606: Snow on fixed map objects (2026-12-17)
 **Status**: implemented
 
@@ -4063,3 +4076,15 @@ Reuse the cached snow finish for imported structures. Leave distinctive mineral 
 Batch the procedural pieces of towns and other sites separately by finish, preserving the slope of
 scaled roofs, the colours of steep sides and the visibility of banners. This is a presentation choice
 for the game and editor, with no change to generation, saved objects or simulation.
+
+### ADR-609: Terrain relief and rock formations (2026-12-18)
+**Status**: implemented (owner, refines ADR-573)
+
+Keep the broad roll under a terrain-specific profile. Use 30% strength for meadow hills, 50% for
+wind-shaped sand and 70% for snowdrifts. These weights apply to the added forms. Keep corner heights,
+the waterline and gameplay unchanged. Blend between tile centres on the shared display surface so
+partial mesh redraws, picking, paths and objects agree. Refit nearby scenery after painting.
+
+Draw shelves and loose stone with the known obstacle's regional instances. This keeps them together
+through fog changes, edits and layer toggles. Keep the centre of a stone arch open. Use the visible
+road's coverage to show gravel under the water at fords.

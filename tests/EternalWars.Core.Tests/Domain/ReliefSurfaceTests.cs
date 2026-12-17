@@ -42,6 +42,74 @@ public class ReliefSurfaceTests
     }
 
     [Fact]
+    public void RollingGround_BlendsThePaintedLevelBetweenTileCentres()
+    {
+        var map = new AdventureMap(6, 6, levels: 2);
+        for (var level = 0; level < 2; level++)
+        {
+            for (var y = 0; y <= 6; y++)
+            {
+                for (var x = 0; x <= 6; x++)
+                {
+                    map.SetCorner(level, x, y, 12);
+                }
+            }
+        }
+
+        float At(float x, float y) => LandscapeSurface.HeightAt(map, 1, x, y);
+        var grass = At(2.5f, 3);
+        var neighbour = At(3, 3);
+        map.SetTerrain(new(2, 3, 1), TerrainType.Sand);
+        var blend = At(2.5f, 3);
+        Assert.Equal(neighbour, At(3, 3));
+        map.SetTerrain(new(3, 3, 1), TerrainType.Sand);
+        var sand = At(2.5f, 3);
+        Assert.NotEqual(grass, sand);
+        Assert.Equal((grass + sand) / 2, blend, 5);
+        Assert.Equal(grass, LandscapeSurface.HeightAt(map, 0, 2.5f, 3));
+
+        map.SetTerrain(new(3, 4, 1), TerrainType.Snow);
+        var part = LandscapeSurface.Grid(map, 1, -0.5f, -0.5f, 0.25f, 9, 12, 9, 9);
+        for (var i = 0; i < 9; i++)
+        {
+            for (var j = 0; j < 9; j++)
+            {
+                Assert.Equal(At(1.75f + (0.25f * i), 2.5f + (0.25f * j)), part[i, j], 5);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(TerrainType.Grass, 0.30f)]
+    [InlineData(TerrainType.Sand, 0.50f)]
+    [InlineData(TerrainType.Snow, 0.70f)]
+    public void RollingGround_StaysInTheTerrainEnvelope(TerrainType terrain, float strength)
+    {
+        var map = new AdventureMap(24, 24, fill: terrain);
+        for (var y = 0; y <= 24; y++)
+        {
+            for (var x = 0; x <= 24; x++)
+            {
+                map.SetCorner(0, x, y, 16);
+            }
+        }
+
+        var relief = ReliefSurface.Grid(map, 0, 0, 0, 0.25f, 96, 96);
+        var grid = LandscapeSurface.Grid(map, 0, 0, 0, 0.25f, 96, 96);
+        var peak = 0f;
+        for (var i = 0; i < 96; i++)
+        {
+            for (var j = 0; j < 96; j++)
+            {
+                peak = Math.Max(peak, Math.Abs(grid[i, j] - relief[i, j]));
+            }
+        }
+
+        var envelope = 0.14f + (0.46f * strength);
+        Assert.InRange(peak, envelope * 0.85f, Math.Min(envelope, LandscapeSurface.Amplitude));
+    }
+
+    [Fact]
     public void RollingGround_LeavesWaterAndLowBanksAlone()
     {
         var map = new AdventureMap(8, 8);

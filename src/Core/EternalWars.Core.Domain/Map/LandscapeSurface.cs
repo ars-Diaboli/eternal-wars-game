@@ -1,16 +1,22 @@
 namespace EternalWars.Core.Domain.Map;
 
 /// <summary>
-/// Final draw surface (ADR-573). Smooth swells over authored relief, shared by mesh, picking, paths and
+/// Final draw surface (ADR-573, ADR-609). Terrain forms over authored relief, shared by mesh, picking, paths and
 /// things standing on the map. The original <see cref="ReliefSurface"/> remains available for exact relief.
 /// </summary>
 public static class LandscapeSurface
 {
+    private const float BroadRoll = 0.14f;
+    private const float LocalRelief = 0.46f;
+    private const float MeadowStrength = 0.30f;
+    private const float DuneStrength = 0.50f;
+    private const float DriftStrength = 0.70f;
+
     /// <summary>Maximum departure from the base surface, in tile widths.</summary>
-    public const float Amplitude = 0.28f;
+    public const float Amplitude = BroadRoll + (LocalRelief * DriftStrength);
 
     public static float HeightAt(AdventureMap map, int level, float x, float y) =>
-        Roll(map, x, y, ReliefSurface.HeightAt(map, level, x, y));
+        Roll(map, level, x, y, ReliefSurface.HeightAt(map, level, x, y));
 
     public static float[,] Grid(AdventureMap map, int level, float left, float top, float step, int columns, int rows) =>
         Grid(map, level, left, top, step, 0, 0, columns, rows);
@@ -22,14 +28,14 @@ public static class LandscapeSurface
         {
             for (var i = 0; i < columns; i++)
             {
-                heights[i, j] = Roll(map, left + ((firstColumn + i) * step), top + ((firstRow + j) * step), heights[i, j]);
+                heights[i, j] = Roll(map, level, left + ((firstColumn + i) * step), top + ((firstRow + j) * step), heights[i, j]);
             }
         }
 
         return heights;
     }
 
-    private static float Roll(AdventureMap map, float x, float y, float height)
+    private static float Roll(AdventureMap map, int level, float x, float y, float height)
     {
         // Keep the water bed and surf still. Fade in over the bank with zero derivative at both ends.
         const float beach = ((float)ReliefLimits.SeaLevel / ReliefLimits.StepsPerCell) + 0.35f;
@@ -40,10 +46,60 @@ public static class LandscapeSurface
 
         x = Math.Clamp(x, -0.5f, map.Width - 0.5f);
         y = Math.Clamp(y, -0.5f, map.Height - 0.5f);
-        var t = Math.Min(1f, (height - beach) / 0.65f);
-        var fade = t * t * (3 - (2 * t));
-        var ridges = MathF.Sin((1.13f * x) + (0.56f * y)) * MathF.Cos((0.85f * y) - (0.34f * x));
-        var swells = MathF.Sin((0.75f * y) + (0.16f * x));
-        return height + (Amplitude * fade * ((0.65f * ridges) + (0.35f * swells)));
+        var fade = Smooth(Math.Min(1f, (height - beach) / 0.65f));
+        var swell = MathF.Sin((0.75f * y) + (0.16f * x) + (0.85f * MathF.Sin(x * 0.54f)));
+        return height + (fade * ((BroadRoll * swell) + (LocalRelief * FormAt(map, level, x, y))));
+    }
+
+    // Blend continuous profiles between tile centres. Anchoring the waves to the map keeps them
+    // identical in adjacent mesh chunks, on a brush repaint and in individual ground queries.
+    private static float FormAt(AdventureMap map, int level, float x, float y)
+    {
+        var ix = (int)MathF.Floor(x);
+        var iy = (int)MathF.Floor(y);
+        var left = Math.Max(ix, 0);
+        var right = Math.Min(ix + 1, map.Width - 1);
+        var top = Math.Max(iy, 0) * map.Width;
+        var bottom = Math.Min(iy + 1, map.Height - 1) * map.Width;
+        var tiles = map.Terrains(level);
+        var a = tiles[top + left];
+        var b = tiles[top + right];
+        var c = tiles[bottom + left];
+        var d = tiles[bottom + right];
+        var first = Form(a, x, y);
+        if (a == b && a == c && a == d)
+        {
+            return first;
+        }
+
+        var across = Smooth(x - ix);
+        var upper = float.Lerp(first, Form(b, x, y), across);
+        var lower = float.Lerp(Form(c, x, y), Form(d, x, y), across);
+        return float.Lerp(upper, lower, Smooth(y - iy));
+    }
+
+    private static float Smooth(float t) => t * t * (3 - (2 * t));
+
+    // Only the added forms are scaled by terrain. Keep the low, long swell underneath them.
+    private static float Form(TerrainType terrain, float x, float y)
+    {
+        if (terrain == TerrainType.Sand)
+        {
+            // Bend a dune front along the wind. The second harmonic shortens the lee slope.
+            var along = (0.58f * x) - (0.34f * y);
+            var phase = (0.82f * x) + (1.16f * y) + (1.38f * MathF.Sin(along)) + MathF.Sin(0.39f * x);
+            var crest = MathF.Sin(phase) - (0.16f * MathF.Sin(2 * phase));
+            return DuneStrength * (0.68f + (0.26f * MathF.Sin((0.49f * x) + (0.34f * y)))) * crest;
+        }
+
+        if (terrain == TerrainType.Snow)
+        {
+            var folds = MathF.Sin((0.88f * x) + (0.47f * y));
+            var drift = MathF.Cos((1.31f * y) - (0.64f * x) + (1.2f * folds));
+            return DriftStrength * ((0.68f * drift) + (0.32f * folds));
+        }
+
+        var hills = MathF.Sin((1.13f * x) + (0.56f * y)) * MathF.Cos((0.85f * y) - (0.34f * x));
+        return (terrain == TerrainType.Grass ? MeadowStrength : 0.40f) * hills;
     }
 }

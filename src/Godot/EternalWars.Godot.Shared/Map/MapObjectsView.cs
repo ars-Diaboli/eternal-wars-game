@@ -80,6 +80,8 @@ public partial class MapObjectsView : Node3D
     private readonly Callable _upload;
     private bool _uploadPending;
     private readonly DrawnObjectTiles _objectsAt = new();
+    internal ObjectGround? Ground { get; init; }
+
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
 
     /// <summary>The objects with a tile drawn in each square of 8 tiles, to find those a reshape reaches (ADR-533).</summary>
@@ -149,7 +151,9 @@ public partial class MapObjectsView : Node3D
             () =>
             {
                 context.ViewerChanged += RebuildAll;
+                context.ViewerChanged += RefreshYards;
                 context.HiddenChanged += ShowLayers;
+                context.HiddenChanged += RefreshYards;
                 context.PointedChanged += ShowPointedCaption;
                 context.ObjectLabelsChanged += RefreshCaptions;
                 ArtifactColours.Changed += RefreshArtifacts;
@@ -157,13 +161,16 @@ public partial class MapObjectsView : Node3D
             () =>
             {
                 context.ViewerChanged -= RebuildAll;
+                context.ViewerChanged -= RefreshYards;
                 context.HiddenChanged -= ShowLayers;
+                context.HiddenChanged -= RefreshYards;
                 context.PointedChanged -= ShowPointedCaption;
                 context.ObjectLabelsChanged -= RefreshCaptions;
                 ArtifactColours.Changed -= RefreshArtifacts;
             });
         var events = context.Events;
         this.SubscribeWhileInTree<TilesRevealed>(events, EntrancesRevealed);
+        FollowYards(events);
         this.SubscribeWhileInTree<KnownObjectsChanged>(events, e =>
         {
             if (e.Player == _context.Viewer)
@@ -183,14 +190,15 @@ public partial class MapObjectsView : Node3D
         this.SubscribeWhileInTree<MapObjectMoved>(events, e => RebuildLive(e.Object)); // the editor moved it
         this.SubscribeWhileInTree<MapObjectChanged>(events, e => RebuildLive(e.Object));
         this.SubscribeWhileInTree<ObjectOwnerChanged>(events, e => RebuildLive(e.Object)); // a new flag, of any kind that has one
-        // The editor painted the ground: what stands there may now be drawn in another family's model (ADR-429).
-        this.SubscribeWhileInTree<TerrainPainted>(events, e => e.Positions
-            .Where(p => p.Level == _level)
-            .Select(_objectsAt.At)
-            .OfType<MapObjectId>()
-            .Distinct()
-            .ToList()
-            .ForEach(Rebuild));
+        // A new family can change both the model (ADR-429) and the slope under nearby feet.
+        this.SubscribeWhileInTree<TerrainPainted>(events, e =>
+        {
+            var area = ReliefSurface.ReachOfPaint(e.Positions.Where(p => p.Level == _level));
+            if (!area.IsEmpty)
+            {
+                Reached(area).ForEach(Rebuild);
+            }
+        });
         // The editor reshaped the ground: what stands there is placed again on it (found from the tiles drawn, not every object known).
         this.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>
         {
@@ -328,6 +336,7 @@ public partial class MapObjectsView : Node3D
     private void Remove(MapObjectId id)
     {
         _drawn.Remove(id);
+        RemoveYard(id);
         if (_cells.Remove(id, out var cells))
         {
             foreach (var (batch, slot) in cells)
@@ -344,6 +353,8 @@ public partial class MapObjectsView : Node3D
         foreach (var tile in _tilesOf.Remove(id, out var tiles) ? tiles : [])
         {
             _objectsAt.Remove(tile, id);
+            Ground?.Mark(tile);
+            MarkYard(tile);
             if (_inBucket.TryGetValue((Bucket(tile.X), Bucket(tile.Y)), out var bucket))
             {
                 bucket.Remove(id);
@@ -431,6 +442,25 @@ public partial class MapObjectsView : Node3D
         return Effect(_contact, () => _contact, at).Add(new Transform3D(basis, at), Colors.White);
     }
 
+    private void AddBanner(KnownObject known, SceneryModel? model, Vector3 origin, List<(CellBatch Batch, int Slot)> cells)
+    {
+        var top = origin + new Vector3((known.Footprint.Width - 1) / 2f, 0.9f, 0);
+        var length = 0.55f;
+        if (model is not null && MapObjectKinds.Get(known.Definition.Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite)
+        {
+            // Keep the flag above the roof and the mast planted even in an open shaft yard.
+            var bounds = model.Place(_context.State.Map, known) * model.Bounds;
+            top.Y = Math.Max(top.Y, bounds.End.Y + 0.16f);
+            length = top.Y - bounds.Position.Y + 0.155f;
+        }
+
+        // The owner's banner on its pole (ADR-489), flapping. The cloth runs from the pole along +X.
+        var colour = known.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral;
+        var pole = top + new Vector3(-0.16f, 0.155f - (length / 2), 0);
+        cells.Add(Piece(ModelShape.Box, new Vector3(0.03f, length, 0.03f), Basis.Identity, pole, PoleColour));
+        cells.Add(Batch(BannerLook, Banner, top).Add(new Transform3D(Basis.Identity, top + new Vector3(0, 0.04f, 0)), colour));
+    }
+
     private void Add(KnownObject known)
     {
         var map = _context.State.Map;
@@ -440,6 +470,8 @@ public partial class MapObjectsView : Node3D
         {
             var tile = known.Position.Offset(dx, dy);
             _objectsAt.Add(tile, known);
+            Ground?.Mark(tile);
+            MarkYard(tile);
             tiles.Add(tile);
             var square = (Bucket(tile.X), Bucket(tile.Y));
             if (!_inBucket.TryGetValue(square, out var bucket))
@@ -456,24 +488,23 @@ public partial class MapObjectsView : Node3D
 
         // Trees, woods, bushes and the nature obstacles: the catalog's models, each placed, turned and sized on its own (ADR-554).
         var dressed = _scenery.Dress(map, known);
+        RegisterYard(known, dressed);
         if (dressed is not null && SceneryModels.IsTussock(known))
         {
             cells.Add(Contact(known.Position, 0.98f));
         }
         foreach (var (art, place, brightness) in dressed ?? [])
         {
-            var tint = new Color(brightness, brightness, brightness);
-            foreach (var (source, part) in art.Parts)
-            {
-                var transform = place * part;
-                var mesh = _scenery.ForInstance(source, transform);
-                var look = MeshLook(mesh, art.Material);
-                cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fit: true).Add(transform, tint));
-            }
+            AddArt(art, place, new Color(brightness, brightness, brightness), cells);
+        }
+
+        var isScenery = known.Definition.Kind == MapObjectKind.Scenery;
+        if (isScenery)
+        {
+            AddBedrock(known, cells);
         }
 
         var snow = dressed is null && SnowCover.Applies(map, known.Definition, known.Position, known.Footprint);
-        var isScenery = known.Definition.Kind == MapObjectKind.Scenery;
         var model = dressed is not null ? null
             : isScenery ? _scenery.Find(map, known)
             : _scenery.FindObject(known); // a pile's model and the like (ADR-437)
@@ -530,37 +561,39 @@ public partial class MapObjectsView : Node3D
 
         if (known.Definition.Kind is MapObjectKind.Mine or MapObjectKind.Town or MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
         {
-            var top = origin + new Vector3((known.Footprint.Width - 1) / 2f, 0.9f, 0);
-            var length = 0.55f;
-            if (model is not null && MapObjectKinds.Get(known.Definition.Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite)
-            {
-                // Keep the flag above the roof and the mast planted even in an open shaft yard.
-                var bounds = model.Place(map, known) * model.Bounds;
-                top.Y = Math.Max(top.Y, bounds.End.Y + 0.16f);
-                length = top.Y - bounds.Position.Y + 0.155f;
-            }
-
-            // The owner's banner on its pole (ADR-489), flapping. The cloth runs from the pole along +X.
-            var colour = known.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral;
-            var pole = top + new Vector3(-0.16f, 0.155f - (length / 2), 0);
-            cells.Add(Piece(ModelShape.Box, new Vector3(0.03f, length, 0.03f), Basis.Identity, pole, PoleColour));
-            cells.Add(Batch(BannerLook, Banner, top).Add(new Transform3D(Basis.Identity, top + new Vector3(0, 0.04f, 0)), colour));
+            AddBanner(known, model, origin, cells);
         }
 
         if (known.Definition.Kind == MapObjectKind.Town)
         {
-            // Smoke from its chimneys (ADR-487), over the middle of its footprint.
-            var middle = MapSpace.ToGround(map, known.Position) + new Vector3((known.Footprint.Width - 1) / 2f, 0, (known.Footprint.Height - 1) / 2f);
-            foreach (var chimney in Chimneys)
-            {
-                cells.Add(Effect(SmokeLook, () => _smoke ??= LastingEffects.SmokeMesh(), middle + chimney).Add(new Transform3D(Basis.Identity, middle + chimney), Colors.White));
-            }
+            AddSmoke(known, origin, cells);
         }
 
         _cells[known.Id] = cells;
         _tilesOf[known.Id] = tiles;
         _drawn[known.Id] = known;
         SetCaption(known);
+    }
+
+    private void AddSmoke(KnownObject known, Vector3 origin, List<(CellBatch Batch, int Slot)> cells)
+    {
+        // Smoke from its chimneys (ADR-487), over the middle of its footprint.
+        var middle = origin + new Vector3((known.Footprint.Width - 1) / 2f, 0, (known.Footprint.Height - 1) / 2f);
+        foreach (var chimney in Chimneys)
+        {
+            cells.Add(Effect(SmokeLook, () => _smoke ??= LastingEffects.SmokeMesh(), middle + chimney).Add(new Transform3D(Basis.Identity, middle + chimney), Colors.White));
+        }
+    }
+
+    private void AddArt(SceneryModel art, Transform3D place, Color tint, List<(CellBatch Batch, int Slot)> cells)
+    {
+        foreach (var (source, part) in art.Parts)
+        {
+            var transform = place * part;
+            var mesh = _scenery.ForInstance(source, transform);
+            var look = MeshLook(mesh, art.Material);
+            cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fit: true).Add(transform, tint));
+        }
     }
 
     /// <summary>The pieces of <paramref name="known"/>'s placeholder look, made once for each definition and the way it lies (ADR-529).</summary>
@@ -638,6 +671,11 @@ public partial class MapObjectsView : Node3D
     private void Changed(CellBatch batch)
     {
         _changedBatches.Add(batch);
+        QueueUpload();
+    }
+
+    private void QueueUpload()
+    {
         if (!_uploadPending)
         {
             _uploadPending = true;
@@ -647,12 +685,14 @@ public partial class MapObjectsView : Node3D
 
     private void Upload()
     {
-        _uploadPending = false;
         if (!IsInstanceValid(this))
         {
             return;
         }
 
+        DrawYards();
+        Ground?.Upload(_context.State.Map, _objectsAt, _drawn);
+        _uploadPending = false;
         foreach (var batch in _changedBatches)
         {
             batch.Upload();
