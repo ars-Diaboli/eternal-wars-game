@@ -7,7 +7,7 @@ Every question has a stable id (`RMG-8`, `TOWN-4`, …) so the roadmap and ADRs 
 design area**; its lettered points (a, b, …) are parts of the same decision. **🚧** marks a question that stops a roadmap
 item; the others can wait. Each question ends with a **proposal** the agent will use if the owner agrees.
 
-**Updated 2026-12-13**: CONT-2's sizes, CONT-4, RMG-23 and TOWN-24 answered (ADR-556 … ADR-559).
+**Updated 2026-12-18**: MP-5 asked by the [fifth code review](../docs/papers/code-review-2026-12-18.md).
 
 ## 🚧 Blocking now
 
@@ -38,6 +38,18 @@ faction-specific buildings does each town get (HoMM3 has 2–4 a town)?
 **CONT-5 Primal Fury names.** One name for both towns, or a Bestiary name? "Warcry" for Stronghold and "Spiritual Totems" for the Bestiary, or one?
 
 ## Random maps
+
+## Multiplayer
+
+<a id="mp-5"></a>
+**MP-5 What a LAN game may keep from a person** (the [fifth code review](../docs/papers/code-review-2026-12-18.md), B1, B2, B7).
+(a) A client saves the host's whole record (ADR-196), so loading it shows everything under the fog: keep that? (b) A seated
+client's link has no timeout (ADR-203, ADR-230), so a dropped player holds the game until the host restarts: time it out?
+(c) F9 loads without a question (ADR-196), which ends a LAN game for everyone: ask first?
+
+**Proposal**: (a) client saves become a host option, off by default, and always allowed once the game ends; (b) a ping every
+5 seconds, a link closed after 20 seconds of silence, and a rejoin token that gives the seat back; (c) F9 asks first while a
+network session is active.
 
 ## Numbers to tune (not questions)
 Placeholders that wait for play-testing (kept as they are, ADR-118): caravan cost (ADR-054); the difficulty's starting resources (ADR-063, ADR-225);
