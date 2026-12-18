@@ -336,7 +336,8 @@ rendering and map UI (ADR-582).
 - **Minimap** (ADR-309): in the map's proportions, unexplored cells black, other owned objects as cells in their owner's colour, towns
   as a little keep and heroes as a pennant in their owner's colour; the camera's frame drawn on it. Under it, on one line, the level
   caption ("Surface" or "Underground" with that level's icon; a click switches level; not on one-level maps), then Zoom in and Zoom out,
-  which zoom the camera as the wheel does. A click on it centres the map there. The map fills its sunk slot up to the slot's rim
+  which zoom the camera as the wheel does. Left-click the minimap to centre the view on the point under the pointer.
+  Hold and drag to pan smoothly, even within a tile. The map fills its sunk slot up to the slot's rim
   (ADR-316); its longer side is 320 px, less on a low screen so that the minimap's panel takes at most a third of the screen's height
   (never under 140 px).
 - **Hero list** (ADR-309): at the edge away from the minimap, down on the bottom row (above the hero card) and growing up to the top bar, one entry per hero and growing with them, no heading:

@@ -389,7 +389,8 @@ Top-down view, orthographic like a plan, every tile the same size); it goes out 
 - **Bookmarks**: Ctrl+1 … 9 store the view and the level shown, 1 … 9 return to them (View > Bookmarks lists them, View > Store bookmark stores one). They belong to the
   map open and are not saved.
 - **The minimap** (ADR-261), under the right region's panel: the shown level in the terrain's colours, objects and heroes in their
-  owners' colours, and the view outlined in white. A click or a drag on it moves the view there.
+  owners' colours, and the view outlined in white. Left-click to centre the map view on the point under the pointer.
+  Hold and drag to pan smoothly, even within a tile.
 - **Ghost the other level** (View > Ghost the other level, the minimap's box, the map's context menu; ADR-287): on a map of two levels the
   other level's terrain colours show faintly through the shown one, in the map view and on the minimap, so the underground can be laid
   out under the surface (and back). It follows painting on either level and stays on from map to map.
@@ -399,7 +400,7 @@ Top-down view, orthographic like a plan, every tile the same size); it goes out 
   (Ctrl+F, Edit > Find on the map…) is the same box that also finds objects by their kind: "gold mine" lists every gold mine on the map,
   named or not, after the names. Up and Down choose, Enter or a click goes there (a hero or an object also becomes the
   selection, unless its layer is hidden or locked), Escape closes it.
-- Going to a tile from Go to, the minimap, the Problems panel or the events puts it in the middle of the map's part of the window.
+- Going to a tile from Go to, the Problems panel or the events puts it in the middle of the map's part of the window.
 
 **Views and checks of the map**, panels of the right region, and the map's test and exports:
 - **Layers** (ADR-262, the Layers panel of the right region, View > Layers): a Show box for the terrain, roads, rivers, objects, scenery,

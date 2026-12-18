@@ -385,6 +385,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       icons on Switch level already in)
       - [x] The top resource bar (`ResourceTopBar`) and the status bar's subject and detail
       - [x] The turn banner and timer pill, the minimap's caption, zoom buttons, frame and pictograms, the hero and town lists
+      - [x] Pan the adventure map smoothly within and across tiles by dragging on the minimap.
       - [x] The bottom row (hero card, army strip, 2×5 action grid, End turn's hourglass and question), the route's day colours and arrival status
       - [x] D1 route wisps and terrain-aligned V2 action markers (ADR-581)
       - [x] Adventure map readability guidelines and rendered review checklist (ADR-582)
@@ -475,6 +476,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Step 4: minimap, go to, bookmarks, layers and overlays, fix-its, the fairness report, play-test from the editor (the editor's
       camera with framing and bookmarks, the minimap and Go to, layers, the map analysis in the core, the overlays, fix-its, the
       fairness report and the exports, play-test with cheats; plan tasks 1 to 8; ADR-260 to ADR-267)
+- [x] Pan smoothly from the editor minimap while keeping the chosen point centred between the panels.
 - [x] Step 5: the template workspace: undo, zone cards, multi-select and copy, presets, mirror tools, preview, Generate many
       (template undo, the template's files, the graph's cards, grid and align, multi-select and copy, mirror tools, the full inspector
       and zone presets, the preview and Generate many; plan tasks 1 to 8; ADR-268 to ADR-274)

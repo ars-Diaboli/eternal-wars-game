@@ -147,6 +147,10 @@ $scenarios = @(
     # the wheel zooms out to its farthest, S and D pan (Q opens the quest log in the game, so only E turns here).
     @{ Name = 'game-map-camera'; App = 'EternalWars.Game'; Frames = 125; Map = $emberMap
        Input = '3:key:Enter;10:hold:E,36;50:wheel:up,4,960,520;56:hold:W,12;70:hold:A,10;84:wheel:down,30,960,520;96:hold:S,10;110:hold:D,8' },
+    # Click the mine, then drag two pixels within the hero's tile and two across its edge. Both should move the
+    # view and outline equally. Drag towards the fog, then hover back over the hero without moving the view.
+    @{ Name = 'game-minimap'; App = 'EternalWars.Game'; Frames = 36; Map = $emberMap
+       Input = '3:key:Enter;10:click:1370,140;16:drag:1384,73,1386,73;20:drag:1386,73,1388,73;24:drag:1388,73,1436,103;30:move:1384,73' },
     # Auto combat (ADR-090): the menu sets "Ask before each battle", the step into the monster asks, Auto combat shows the outcome, Accept
     # returns to the map without a second result screen. The question waits until the imps' first moves have played.
     @{ Name = 'game-auto-combat'; App = 'EternalWars.Game'; Frames = 85; Map = $battleMap
@@ -890,11 +894,12 @@ $scenarios = @(
     # the region's other panels. Then the Object tool's "Snap entrance to a road" and a click that places the chest by the nearest road.
     @{ Name = 'editor-context-menus'; App = 'EternalWars.MapEditor'; Frames = 84; Map = $emberMap
        Input = '3:rclick:540,545;8:choose:Select all;14:rclick:540,545;19:choose:Deselect;24:click:180,451;27:text:chest;36:rclick:@Treasure chest;41:choose:Favourite;46:rclick:@Treasure chest;51:choose:Object;56:rclick:@History;61:choose:Output;66:click:@Snap entrance to a road;72:click:540,545' },
-    # The minimap and Go to (ADR-261) on Ember March: the minimap under the right region's tabs outlines the view; a click on it, then a drag
-    # over it, move the view; Ctrl+G with "Castle" goes to the town and selects it; Ctrl+G with "20 10" goes to that tile. Then a new map of
-    # two levels: the underground with the surface ghosted on the minimap and in the map view (ADR-287).
-    @{ Name = 'editor-minimap'; App = 'EternalWars.MapEditor'; Frames = 96; Map = $emberMap
-       Input = '3:key:Home;6:click:1260,720;12:drag:1250,800,1390,700;18:key:Ctrl+G;22:text:Castle;32:key:Enter;40:key:Ctrl+G;44:text:20 10;52:key:Enter;60:key:Ctrl+N;64:click:@The surface and the underground;67:click:@Create map;80:key:L;84:click:@Ghost the other level' }
+    # On Ember March the two short minimap drags should pan equally within a tile and across its edge.
+    # Drag to the red town and hover back without moving the view. Go to (ADR-261) selects Castle, then shows tile 20 10.
+    # On a new map, drag underground with the surface ghosted on the minimap and in the map view (ADR-287).
+    @{ Name = 'editor-minimap'; App = 'EternalWars.MapEditor'; Frames = 104; Map = $emberMap
+       Input = '3:key:Home;5:wheel:up,4,680,370;6:click:1260,720;10:drag:1253,800,1255,800;15:drag:1256,800,1258,800;20:drag:1259,800,1360,740;25:move:1253,800;' +
+               '28:key:Ctrl+G;32:text:Castle;40:key:Enter;48:key:Ctrl+G;52:text:20 10;60:key:Enter;68:key:Ctrl+N;72:click:@The surface and the underground;75:click:@Create map;88:key:L;92:click:@Ghost the other level;96:drag:1250,680,1340,775' }
     # The layers (ADR-262) on Ember March: the Layers tab; monsters locked, then Select all takes every thing but them; scenery and the terrain
     # hidden; then all shown and unlocked, and Select all takes the monsters too.
     @{ Name = 'editor-layers'; App = 'EternalWars.MapEditor'; Frames = 60; Map = $emberMap

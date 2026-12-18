@@ -1,4 +1,3 @@
-using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Godot.Shared.Cameras;
@@ -22,14 +21,17 @@ public partial class MinimapPanel : VBoxContainer
 
     private readonly MinimapWidget _minimap = new() { Name = "Minimap" };
 
-    /// <summary>The map's minimap; <paramref name="moveTo"/> shows a tile clicked or dragged over; the view's frame is what <paramref name="mapView"/> shows.</summary>
-    public void Bind(MapEditorSession editor, MapViewContext context, EditorCamera camera, Control mapView, Action<MapPosition> moveTo)
+    /// <summary>Centre the ground under the pointer in <paramref name="mapView"/> and outline the visible area.</summary>
+    public void Bind(MapEditorSession editor, MapViewContext context, EditorCamera camera, Control mapView)
     {
         var map = editor.Scenario.Map;
         _minimap.CellPixels = Side / Math.Max(map.Width, map.Height);
-        _minimap.DragMoves = true;
         _minimap.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        _minimap.TileClicked += moveTo;
+        _minimap.WorldPointSelected += point =>
+        {
+            point.Y = MapSpace.GroundY(map, context.Level, point.X, point.Z);
+            camera.Centre(point, mapView.GetGlobalRect());
+        };
         _minimap.ViewFrame = frame => Frame(camera, mapView, frame);
         AddChild(UiIcons.IconLabel(UiIcon.Minimap, "Minimap"));
         AddChild(_minimap);

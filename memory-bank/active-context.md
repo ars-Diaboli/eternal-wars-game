@@ -6,6 +6,9 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Check minimap navigation in [the game](../docs/design/presentation.md#camera-and-ui) and [the editor](../docs/design/tools.md#map-editor)
+with `game-minimap` and `editor-minimap`. Compare equal drags within a tile and across its edge, then check that the camera stops on release.
+
 The [landscape library](../docs/design/tools.md#editor-stamps) uses [built-in stamps](decisions/random-maps-and-editor.md#adr-631-built-in-landscape-stamps-2026-12-18).
 Check approaches with `LandscapeStampTests` and placement with `editor-landscape-stamps` when changing the layouts.
 

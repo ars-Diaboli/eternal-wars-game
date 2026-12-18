@@ -414,7 +414,7 @@ public partial class Main : Node3D
     {
         var minimap = new MinimapPanel { Name = "MinimapPanel" };
         _parts.Workspace.SetFooter(EditorRegion.Right, minimap);
-        minimap.Bind(_parts.Editor, _parts.Context, _parts.Camera, _parts.Workspace.MapView, _view.ShowTile);
+        minimap.Bind(_parts.Editor, _parts.Context, _parts.Camera, _parts.Workspace.MapView);
     }
 
     /// <summary>

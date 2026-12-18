@@ -31,7 +31,11 @@ public static class MapSpace
 
     /// <summary>The level's base (the flat ground's height): relief is measured from it.</summary>
     public static Vector3 ToWorld(MapPosition position) =>
-        new(position.X * TileSize, -position.Level * LevelSpacing, position.Y * TileSize);
+        ToWorld(new Vector2(position.X, position.Y), position.Level);
+
+    /// <summary>A point on the level's base in tile coordinates, with whole numbers at tile centres.</summary>
+    public static Vector3 ToWorld(Vector2 point, int level) =>
+        new(point.X * TileSize, -level * LevelSpacing, point.Y * TileSize);
 
     /// <summary>The ground at the tile's centre.</summary>
     public static Vector3 ToGround(AdventureMap map, MapPosition position) =>

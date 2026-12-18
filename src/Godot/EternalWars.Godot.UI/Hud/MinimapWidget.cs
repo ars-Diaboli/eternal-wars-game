@@ -1,4 +1,3 @@
-using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Core.Events;
@@ -12,12 +11,12 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// Minimap of the shown level through the context's viewer (<see cref="Minimap.Build"/>): unexplored black,
 /// terrain colours, objects as cells in their owner's colour, towns and heroes as small pictograms over them (<see cref="Minimap.Pictograms"/>,
-/// ADR-309). Clicking reports the tile. The tiles are an image, one pixel each. The cells are kept change by change (<see cref="MinimapLayer"/>):
+/// ADR-309). The tiles are an image, one pixel each. The cells are kept change by change (<see cref="MinimapLayer"/>):
 /// the events of a frame are noted and read once at its end, and only the pixels of the cells they reach are written again (a hero's step
 /// writes its two cells, painted terrain the painted tiles', ADR-278); a new viewer or level, and the editor's <see cref="Refresh"/>, build it
 /// whole.
-/// The map editor (ADR-261) also has it follow a drag (<see cref="DragMoves"/>), draw the view's frame (<see cref="ViewFrame"/>) and show
-/// the other level faintly through the shown one (<see cref="GhostOtherLevel"/>).
+/// The game and editor follow a drag (<see cref="WorldPointSelected"/>) and draw the camera's frame (<see cref="ViewFrame"/>).
+/// The editor (ADR-261) can also show the other level faintly through the shown one (<see cref="GhostOtherLevel"/>).
 /// </summary>
 public partial class MinimapWidget : Control
 {
@@ -62,10 +61,8 @@ public partial class MinimapWidget : Control
 
     private float _cellPixels = 6f;
 
-    public event Action<MapPosition>? TileClicked;
-
-    /// <summary>A drag with the left button reports every tile it passes, as clicks do (the editor moves its view along).</summary>
-    public bool DragMoves { get; set; }
+    /// <summary>The exact point on the shown level's base under the pointer on left press and throughout a drag.</summary>
+    public event Action<Vector3>? WorldPointSelected;
 
     /// <summary>
     /// When set: fills the four corners of what the camera shows, in tiles (a tile's centre at its whole numbers), drawn as an outline, and returns
@@ -312,7 +309,7 @@ public partial class MinimapWidget : Control
         switch (@event)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left } button:
-                _dragging = button.Pressed && DragMoves;
+                _dragging = button.Pressed;
                 if (button.Pressed)
                 {
                     Report(button.Position);
@@ -335,10 +332,12 @@ public partial class MinimapWidget : Control
 
     private void Report(Vector2 at)
     {
-        var tile = new MapPosition((int)Math.Floor(at.X / CellPixels), (int)Math.Floor(at.Y / CellPixels), _context.Level);
-        if (_context.State.Map.Contains(tile))
+        var cell = at / CellPixels;
+        var map = _context.State.Map;
+        if (new Rect2(0, 0, map.Width, map.Height).HasPoint(cell))
         {
-            TileClicked?.Invoke(tile);
+            // Invert the frame's half-cell offset so small drags also move the camera within a tile.
+            WorldPointSelected?.Invoke(MapSpace.ToWorld(cell - (Vector2.One * 0.5f), _context.Level));
         }
     }
 

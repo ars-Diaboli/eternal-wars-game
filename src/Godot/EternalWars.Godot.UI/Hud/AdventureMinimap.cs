@@ -33,8 +33,8 @@ internal sealed partial class AdventureMinimap : VBoxContainer
     public Button? LevelCaption { get; private set; }
 
     /// <summary>
-    /// Shows <paramref name="session"/>'s map through <paramref name="context"/>; a click on it, the zoom buttons and the level caption move
-    /// <paramref name="camera"/> and the context's level. The map shrinks with <paramref name="layout"/>'s height.
+    /// Shows <paramref name="session"/>'s map through <paramref name="context"/>. Clicking or dragging centres
+    /// <paramref name="camera"/> on the exact point under the pointer. The map shrinks with <paramref name="layout"/>'s height.
     /// </summary>
     public void Bind(GameSession session, MapViewContext context, StrategyCamera camera, AdventureHudLayout layout)
     {
@@ -66,7 +66,7 @@ internal sealed partial class AdventureMinimap : VBoxContainer
         TreeExiting += () => layout.Resized -= Fit;
         Ready += Fit;
         minimap.Bind(context);
-        minimap.TileClicked += tile => camera.FocusOn(MapSpace.ToWorld(tile));
+        minimap.WorldPointSelected += camera.FocusOn;
         minimap.ViewFrame = ViewFrame;
         minimap.FollowCamera(camera);
 
