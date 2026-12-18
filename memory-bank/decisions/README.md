@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-631**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-632**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -18,7 +18,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 25 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 17 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 72 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 73 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 18 |
 | [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 252 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
@@ -657,3 +657,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [628](presentation.md#adr-628-bounded-scenery-loading-2026-12-18) | presentation | Bounded scenery loading (2026-12-18) | implemented |
 | [629](presentation.md#adr-629-matte-ground-and-peat-channels-2026-12-18) | presentation | Matte ground and peat channels (2026-12-18) | implemented |
 | [630](presentation.md#adr-630-terrain-at-the-cliff-rim-2026-12-18) | presentation | Terrain at the cliff rim (2026-12-18) | implemented |
+| [631](random-maps-and-editor.md#adr-631-built-in-landscape-stamps-2026-12-18) | random-maps-and-editor | Built-in landscape stamps (2026-12-18) | implemented |

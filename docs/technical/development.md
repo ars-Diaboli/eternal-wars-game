@@ -89,7 +89,7 @@ when a game begins) and `--pipelines` (logs each frame's render pipeline compila
 | Replays | `*.ewreplay.json` (`GameRecord`) |
 | Ranking (ADR-101) | `ranking.json` in the user data folder (`RankingFile`), each row's record in `ranking/*.ewreplay.json` (a row naming any other file is never read or deleted) |
 | Templates | `*.ewtemplate.json`; shipped ones in `src/Core/data/templates` |
-| Stamps | `*.ewstamp.json`, `StampDocument` (its own format version; its objects are in the map format the file names, upgraded like an older map's; samples in `tests/.../Data/StampSamples`, `vNN-mapMM` for one written under an older map format); the editor saves to `user://stamps/` |
+| Stamps | `*.ewstamp.json`, `StampDocument` with its own format version. Objects upgrade with the map format recorded in the document. See `tests/.../Data/StampSamples` and `vNN-mapMM` for older map formats. Personal stamps live in `user://stamps/`. Built-in [landscapes](../design/tools.md#editor-stamps) are embedded from `src/Core/data/stamps/`. Pair each with a 320 × 180 game-camera capture at `res://shared/textures/ui/landscapes/<key>.webp` using the same file stem. Check `LandscapeStampTests` and the `editor-landscape-stamps` smoke. |
 | Content tables | `src/Core/data/*.csv`, embedded at build time (see below) |
 | JSON overrides | `CreatureDefinitionSerializer`, `TerrainDefinitionSerializer`, `MapObjectDefinitionSerializer` (ids in `BuiltInMapObjects`) |
 

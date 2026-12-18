@@ -6,6 +6,9 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+The [landscape library](../docs/design/tools.md#editor-stamps) uses [built-in stamps](decisions/random-maps-and-editor.md#adr-631-built-in-landscape-stamps-2026-12-18).
+Check approaches with `LandscapeStampTests` and placement with `editor-landscape-stamps` when changing the layouts.
+
 [Adventure buildings and faction towns](decisions/presentation.md#adr-627-adventure-buildings-and-faction-towns-2026-12-18)
 use the [site generator](../docs/technical/development.md#nature-models). Compare the game and editor
 against the [faction paintings](../docs/content/faction-art.md), especially the gate and skyline at travel zoom.

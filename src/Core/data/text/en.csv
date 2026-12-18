@@ -174,6 +174,12 @@ chronicle.week-short,W{week}
 chronicle.gold,Gold
 chronicle.territory,Territory
 #
+# The map editor's landscape collection (ADR-631)
+browser.landscapes,Landscape stamps
+browser.landscapes.empty,No landscape contains this terrain
+browser.landscapes.size,{width} × {height} tiles · {terrain}
+browser.terrain.tip,Filter scenery and landscape stamps by terrain
+#
 # A random map made off the main thread (ADR-540): the new-game screen and the editor's Generate tab
 generate.working,Generating the map… {seconds} s
 generate.cancel,Cancel

@@ -177,10 +177,15 @@ copied objects from the map (the terrain, roads, rivers and ground stay), as one
   map can be pasted into another.
 
 <a id="editor-stamps"></a>
-**Stamps** (ADR-250, ADR-251). "Save selection as stamp" (Edit menu) asks for a name and writes a copy of the selection, a fragment
-as Copy makes it, to a stamp file in the editor's `stamps` folder; a stamp saved under a name that exists replaces it.
-- The object browser lists the saved stamps. A click on one puts it on the pointer as a paste does: the ghost, a click for every
-  stamp, the layer boxes, Escape to end. The clipboard stays as it was.
+**Stamps** (ADR-250, ADR-251, ADR-631). Choose a stamp in the object browser, then click the map to place it.
+Each click is one undo step. The Paste tool shows the footprint and lets you choose which layers to bring.
+Escape ends placement. The clipboard stays as it was.
+- **Landscape stamps** holds twelve built-in scenes. Hover for a game-camera preview, size, main terrain and visitable sites.
+  Line up the roads with existing routes, the Riverside village stream with a river or the south edge of Smuggler's cove
+  with open water. Bridges appear only at crossings that qualify. The unpainted corners keep their original terrain.
+  To keep the map's ground and paths, leave only Objects checked.
+- **Stamps** holds your own designs. Select a piece of a map and choose **Edit → Save selection as stamp**.
+  Saving again under the same name replaces your copy. A built-in landscape with that name stays available.
 - A stamp belongs to no map, so it can be used in every map. What a map does not have is taken from the stamped objects as from
   pasted ones.
 
@@ -198,13 +203,13 @@ everything that can be put on the map. A click on an entry makes it the Object t
   inside the name. Names that start with the word come first, entries found by a search word only come last: "gold" finds the gold
   mine, the gold pile and the dwarven treasury. At most 60 entries show; typing more narrows the list. The list follows once typing
   pauses (0.15 s, ADR-540), so a word typed builds it once.
-- **Terrain filter**: any terrain, the terrain under the pointer on the map, or a chosen one. It hides the scenery that is not made
-  for the terrain; everything else suits every terrain.
+- **Terrain filter** shows scenery suited to the chosen terrain and landscapes containing it. Choose any terrain,
+  the one under the pointer on the map or a specific terrain. Other entries stay visible.
 - **★ Favourites and ⟲ Recent** stand first. Favourite in an entry's [right-click menu](#editor-context-menus), or the ★ on the card, adds the entry to the
   favourites or takes it out. Recent holds the last 12 entries that were placed, the newest first. Both are kept in the editor's
   settings, so they are the same in every map.
-- **Stamps**: the saved [stamps](#editor-stamps), under their own heading above the categories; the search lists, after the
-  entries, the stamps whose name holds every typed word.
+- Search [stamps](#editor-stamps) by name. Built-in landscapes also match terrain and site names.
+  Try “stamp ore” for the Mountain mining camp.
 - **The card** at the bottom shows the entry under the pointer, or the chosen one: its picture, its footprint (the entrance
   lighter), its category and group, its size, a one-line rule and, for scenery, its terrains.
 - **Pictures** (ADR-254, ADR-255): an entry shows its icon where one exists (a town's crest, a resource pile's resource, the hero),

@@ -848,6 +848,9 @@ $scenarios = @(
     # browser lists the stamp, a click on it puts it on the pointer and a click on the map stamps it; Undo takes the stamp off.
     @{ Name = 'editor-select-move-paste'; App = 'EternalWars.MapEditor'; Frames = 100
        Input = '3:click:@Object;6:click:700,500;9:click:760,500;12:key:V;15:drag:640,440,820,560;22:drag:700,500,700,400;30:key:Ctrl+Shift+P;33:text:stamp;41:key:Enter;48:key:Enter;54:key:Ctrl+C;57:key:Ctrl+V;60:click:950,330;66:key:Escape;70:click:@Object;76:click:@Stamp 1;82:click:560,600;90:click:@Undo' },
+    # Inspect the landscape collection, search by site, place a village, undo it and redo it as one step.
+    @{ Name = 'editor-landscape-stamps'; App = 'EternalWars.MapEditor'; Frames = 96
+       Input = '3:click:@Object;8:click:@Landscape stamps;13:move:156,525;31:click:160,292;33:text:stamp water wheel;42:move:168,359;54:click:@Riverside village;59:move:700,450;63:click:700,450;68:key:Escape;72:key:Escape;77:click:@Undo;85:click:@Redo' },
     # The object browser (EDIT-1, ADR-253): with the Object tool in use, the Mines heading is opened and the gold mine chosen, placed
     # with a click and made a favourite with a right click; then a monster is chosen from its faction and placed; Undo takes it back.
     @{ Name = 'editor-browser-place'; App = 'EternalWars.MapEditor'; Frames = 70

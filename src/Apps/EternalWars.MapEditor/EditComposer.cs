@@ -56,13 +56,35 @@ internal sealed class EditComposer(EditorParts parts)
     public string? NoScenery() =>
         Editor.Selection.Objects.Any(id => Editor.Scenario.FindObject(id) is Scenery) ? null : "No scenery is selected";
 
-    /// <summary>A stamp picked in the browser: the Paste tool takes it, and every click puts it on the map.</summary>
-    public void PasteStamp(string name)
+    /// <summary>Keep the Object tool's choice across maps, resolving it in the new map's catalog.</summary>
+    public BrowserCatalog BindBrowser(ObjectBrowser browser, EditorSettingsFile settings)
+    {
+        var choice = parts.Choice;
+        var catalog = new BrowserCatalog(Editor.Catalog, Editor.Scenario.Creatures, Editor.Scenario.Artifacts);
+        choice.Rebase(catalog.Find(choice.Entry?.Id ?? BuiltInMapObjects.TreasureChest));
+        browser.Bind(catalog, choice, settings, () => StampFolder.Names(EditorFolders.Stamps), name => PasteStamp(name, null), Landscapes(), EditorFolders.Thumbnails);
+        choice.Changed += UseChoice;
+        browser.TreeExiting += () => choice.Changed -= UseChoice;
+        return catalog;
+    }
+
+    /// <summary>Shipped landscapes have a separate identity. A personal stamp with the same name stays available.</summary>
+    private IReadOnlyList<LandscapeChoice> Landscapes() =>
+    [
+        .. BuiltInStamps.All.Select(stamp => new LandscapeChoice(
+            stamp.Key, stamp.Document.Name, stamp.Document.Width, stamp.Document.Height, stamp.Terrains,
+            string.Join(", ", stamp.Sites(Editor.Scenario.ObjectCatalog)), () => PasteStamp(stamp.Document.Name, stamp.Document))),
+    ];
+
+    /// <summary>Resolve the objects against the open scenario each time. The Paste tool keeps the clipboard intact.</summary>
+    private void PasteStamp(string name, StampDocument? landscape)
     {
         MapFragment fragment;
         try
         {
-            fragment = StampFolder.Load(EditorFolders.Stamps, name, Editor.Scenario);
+            fragment = landscape is null
+                ? StampFolder.Load(EditorFolders.Stamps, name, Editor.Scenario)
+                : StampSerializer.ToFragment(landscape, Editor.Scenario);
         }
         catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException)
         {
@@ -83,7 +105,7 @@ internal sealed class EditComposer(EditorParts parts)
     }
 
     /// <summary>Something was chosen in the browser: the Object tool comes in and shows it.</summary>
-    public void UseChoice()
+    private void UseChoice()
     {
         var tool = Tools.Tools.OfType<ObjectTool>().First();
         Tools.Use(tool);

@@ -86,7 +86,7 @@ public sealed partial class UiSourceScanTests
         ["Godot/EternalWars.Godot.UI/Editor/InspectorPanel.cs"] = 8,
         ["Godot/EternalWars.Godot.UI/Editor/LayersPanel.cs"] = 8,
         ["Godot/EternalWars.Godot.UI/Editor/MinimapPanel.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Editor/ObjectBrowser.cs"] = 16,
+        ["Godot/EternalWars.Godot.UI/Editor/ObjectBrowser.cs"] = 15,
         ["Godot/EternalWars.Godot.UI/Editor/OverlaysPanel.cs"] = 17,
         ["Godot/EternalWars.Godot.UI/Editor/PlayTestWindow.cs"] = 14,
         ["Godot/EternalWars.Godot.UI/Editor/PlayersPanel.cs"] = 17,

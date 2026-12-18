@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Controls;
@@ -42,7 +43,7 @@ public partial class ObjectBrowser : VBoxContainer
     private readonly global::Godot.Timer _typing = new() { Name = "Typing", OneShot = true, WaitTime = TypingPause };
 
     private readonly LineEdit _search = new() { PlaceholderText = "Search objects…", ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly OptionButton _terrain = new() { TooltipText = "Shows only the scenery made for a terrain", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly OptionButton _terrain = new() { TooltipText = Texts.Line("browser.terrain.tip"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly VBoxContainer _list = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly ThumbnailRenderer _thumbnails = new() { Name = "Thumbnails" };
     private readonly TextureRect _preview = new()
@@ -71,6 +72,7 @@ public partial class ObjectBrowser : VBoxContainer
     private EditorSettingsFile _settings = null!;
     private Func<IReadOnlyList<string>> _stampNames = () => [];
     private Action<string> _pasteStamp = _ => { };
+    private IReadOnlyList<LandscapeChoice> _landscapes = [];
     private IReadOnlyList<string> _favourites = [];
     private IReadOnlyList<string> _recent = [];
     private TerrainType? _pointed;
@@ -85,8 +87,9 @@ public partial class ObjectBrowser : VBoxContainer
     /// </summary>
     public void Bind(
         BrowserCatalog catalog, BrowserChoice choice, EditorSettingsFile settings, Func<IReadOnlyList<string>> stampNames, Action<string> pasteStamp,
-        string? thumbnailFolder = null)
+        IReadOnlyList<LandscapeChoice> landscapes, string? thumbnailFolder = null)
     {
+        _landscapes = landscapes;
         AddChild(_thumbnails);
         _thumbnails.Bind(thumbnailFolder);
         (_catalog, _choice, _settings, _stampNames, _pasteStamp) = (catalog, choice, settings, stampNames, pasteStamp);
@@ -104,7 +107,7 @@ public partial class ObjectBrowser : VBoxContainer
         _typing.Timeout += Rebuild;
         _terrain.AddItem("Any terrain");
         _terrain.AddItem("Terrain under the pointer");
-        foreach (var terrain in catalog.Entries.SelectMany(e => e.Terrains).Distinct().Order())
+        foreach (var terrain in catalog.Entries.SelectMany(e => e.Terrains).Concat(landscapes.SelectMany(s => s.Terrains)).Distinct().Order())
         {
             _terrains.Add(terrain);
             _terrain.AddItem(Spaced(terrain.ToString()));
@@ -252,6 +255,7 @@ public partial class ObjectBrowser : VBoxContainer
             }
 
             var words = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            AddLandscapes(words);
             foreach (var stamp in stamps.Where(s => words.All(w => s.Contains(w, StringComparison.OrdinalIgnoreCase))))
             {
                 _list.AddChild(StampButton(stamp));
@@ -279,6 +283,7 @@ public partial class ObjectBrowser : VBoxContainer
                 }
             }
 
+            AddLandscapes([]);
             foreach (var category in Enum.GetValues<BrowserCategory>())
             {
                 Heading(BrowserCatalog.NameOf(category), [.. fitting.Where(e => e.Category == category)], "nothing here suits the terrain", grouped: true);
@@ -394,6 +399,30 @@ public partial class ObjectBrowser : VBoxContainer
             ?? PlaceholderIcons.Of(entry.Name, placeholderSize);
     }
 
+    private void AddLandscapes(string[] words)
+    {
+        var title = Texts.Line("browser.landscapes");
+        var choices = _landscapes.Where(s => Filter is not { } terrain || s.Terrains.Contains(terrain)).ToList();
+        if (words.Length == 0 && !Header(title, choices.Count, Texts.Line("browser.landscapes.empty")))
+        {
+            return;
+        }
+
+        foreach (var stamp in choices)
+        {
+            var terrainNames = string.Join(", ", stamp.Terrains.Select(t => Spaced(t.ToString())));
+            var search = $"{title} {stamp.Title} {terrainNames} {stamp.Sites}";
+            if (words.All(word => search.Contains(word, StringComparison.OrdinalIgnoreCase)))
+            {
+                var button = new LandscapeButton();
+                button.Bind(stamp, Spaced(stamp.Terrains[0].ToString()));
+                button.MouseEntered += () => ShowStamp(stamp.Title, button.Icon, button.TooltipText);
+                button.MouseExited += () => ShowCard(_choice.Entry);
+                _list.AddChild(button);
+            }
+        }
+    }
+
     private Button StampButton(string name)
     {
         var button = new Button
@@ -403,16 +432,19 @@ public partial class ObjectBrowser : VBoxContainer
         };
         button.AddThemeConstantOverride("icon_max_width", ListPicture);
         button.Pressed += () => _pasteStamp(name);
-        button.MouseEntered += () =>
-        {
-            _picture.Show(null);
-            (_shown, _preview.Texture) = (null, PlaceholderIcons.Of(name, CardPicture));
-            _name.Text = name;
-            _detail.Text = "Stamp: a saved piece of the map. Click it, then click the map where it goes.";
-            _favourite.Visible = false;
-        };
+        button.MouseEntered += () => ShowStamp(name, PlaceholderIcons.Of(name, CardPicture),
+            "Stamp: a saved piece of the map. Click it, then click the map where it goes.");
         button.MouseExited += () => ShowCard(_choice.Entry);
         return button;
+    }
+
+    private void ShowStamp(string name, Texture2D? picture, string detail)
+    {
+        _picture.Show(null);
+        (_shown, _preview.Texture) = (null, picture);
+        _name.Text = name;
+        _detail.Text = detail;
+        _favourite.Visible = false;
     }
 
     /// <summary>The card shows <paramref name="entry"/>: its picture, its footprint, where it belongs, its size and its rule.</summary>
@@ -470,6 +502,7 @@ public partial class ObjectBrowser : VBoxContainer
 
         public void Show(Footprint? footprint)
         {
+            Visible = footprint is not null;
             _footprint = footprint;
             QueueRedraw();
         }

@@ -79,6 +79,7 @@
 | [562](#adr-562-the-thin-grounds-models-twelve-packs-for-sand-beach-wasteland-and-the-cursed-lands-the-scrub-shore-blight-and-graveyard-kinds-flowers-on-more-grounds-the-clutter-on-the-light-texture-set-generator-version-32-owner-adr-552-adr-554-adr-555-adr-561-2026-12-13) | The thin grounds' models: twelve packs for sand, beach, wasteland and the cursed lands; the scrub, shore, blight and graveyard kinds, flowers on more grounds, the clutter on the light texture set; generator version 32 (owner, ADR-552, ADR-554, ADR-555, ADR-561, 2026-12-13) | implemented; budgets settled by ADR-563 |
 | [564](#adr-564-the-ridges-and-red-rock-models-ten-packs-for-the-wasteland-rocky-ground-sand-and-the-cursed-lands-the-butte-kind-generator-version-33-owner-adr-554-adr-561-adr-562-adr-563-2026-12-14) | The ridges and red-rock models: ten packs for the wasteland, rocky ground, sand and the cursed lands; the butte kind; generator version 33 (owner, ADR-554, ADR-561, ADR-562, ADR-563, 2026-12-14) | implemented |
 | [597](#adr-597-curved-zone-borders-2026-12-17) | Curved zone borders (2026-12-17) | implemented |
+| [631](#adr-631-built-in-landscape-stamps-2026-12-18) | Built-in landscape stamps (2026-12-18) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -2070,3 +2071,14 @@ Try tied coarse solutions when full-size borders lack room for a crossing. At a 
 junction, widening a pass into a neighbouring wall could leave a route around its guard.
 Keep that extra width within the two connected zones. Explicit rectangular layouts keep
 their straight cuts. Existing map files need no conversion.
+
+### ADR-631: Built-in landscape stamps (2026-12-18)
+
+The owner wants settlements and landmarks that map authors can reuse. Ship twelve compositions as ordinary
+stamp documents (ADR-250) with game-camera previews. Resolve each document against the open scenario when
+chosen. The existing Paste tool checks placement, assigns fresh object ids, respects the layer choices and
+groups each click into one history step. The resulting map needs only its ordinary tiles and objects.
+
+Keep the embedded collection separate from personal files so a saved variation can share a name with its
+original. Routes reach the edges and leave an approach to each site. A map author chooses where to connect
+them, preserving the generator's route, reward and guard budgets.

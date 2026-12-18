@@ -1,6 +1,5 @@
 using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Settings;
-using EternalWars.Core.Data.Stamps;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
@@ -497,14 +496,7 @@ public partial class Main : Node3D
         tools.ToolChanged += _parts.Commands.NotifyStateChanged;
         tools.ToolPicked += tool => _parts.Say(tool.ClickHint); // what a click does now (ADR-280)
 
-        // The browser's choice is the Object tool's: the entry of the same name in this map's catalog, the treasure chest at first.
-        var choice = _parts.Choice;
-        var catalog = new BrowserCatalog(editor.Catalog, editor.Scenario.Creatures, editor.Scenario.Artifacts);
-        toolContext.Browser = catalog;
-        choice.Rebase(catalog.Find(choice.Entry?.Id ?? BuiltInMapObjects.TreasureChest)); // no one is told: the last map's UI still listens until it is freed
-        browser.Bind(catalog, choice, settings, () => StampFolder.Names(EditorFolders.Stamps), _edit.PasteStamp, EditorFolders.Thumbnails);
-        choice.Changed += _edit.UseChoice;
-        browser.TreeExiting += () => choice.Changed -= _edit.UseChoice; // this UI goes when another map is opened; the choice stays
+        toolContext.Browser = _edit.BindBrowser(browser, settings);
         var layers = _parts.Layers = new LayersPanel { Name = "Layers" };
         workspace.AddTab(EditorRegion.Right, layers, UiIcon.Layers);
         layers.Bind(editor, _parts.ShowGrid, _view.ShowGrid);
