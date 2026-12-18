@@ -76,6 +76,48 @@ vec2 cells(vec2 p) {
 	return vec2(sqrt(a), sqrt(b) - sqrt(a));
 }
 
+// Flat pads sit in small patches on sheltered water. A cleft and a turned rim distinguish
+// their silhouettes from the fine duckweed below, even when the animation is paused.
+vec4 leaves(vec2 p, vec2 drift) {
+    vec2 patch = p * 0.81;
+    vec2 id = floor(patch);
+    float seed = hash12(id + 17.26);
+    if (seed < 0.66) {
+        return vec4(0.0);
+    }
+    vec2 at = fract(patch) - 0.5 - 0.23 * (vec2(hash12(id), hash12(id + 2.85)) - 0.5);
+    float turn = seed * 32.0;
+    vec2 axis = vec2(cos(turn), sin(turn));
+    at = vec2(dot(at, axis), dot(at, vec2(-axis.y, axis.x))) + drift * 0.012;
+    vec4 leaf = vec4(0.0);
+    for (int i = 0; i < 5; i++) {
+        float a = float(i) * 2.39 + 0.4 * seed;
+        vec2 dir = vec2(cos(a), sin(a));
+        float age = hash12(id + 3.27 * float(i));
+        vec2 d = at - dir * (i == 0 ? 0.0 : (0.157 + 0.097 * age));
+        float radius = (i == 0 ? 0.097 : 0.046 + 0.04 * age);
+        float r = length(d) / radius;
+        if (r < 1.48) {
+            float cut = smoothstep(-0.006, 0.007, abs(dot(d, vec2(-dir.y, dir.x))) - 0.26 * dot(d, dir));
+            float disc = (1.0 - smoothstep(0.82, 1.04, r)) * cut;
+            float rim = smoothstep(0.65, 1.0, r) * smoothstep(0.0, 0.05, -d.y);
+            vec3 green = mix(vec3(0.033, 0.082, 0.012), vec3(0.19, 0.295, 0.042), age);
+            green *= 0.91 + 0.67 * rim + 0.24 * (1.0 - r);
+            float shade = 0.63 * (1.0 - smoothstep(0.88, 1.34, length(d - vec2(0.013)) / radius));
+            if (i == 0 && age > 0.68) {
+                float petal = 0.32 + 0.064 * cos(6.0 * atan(d.y, d.x + 0.00001));
+                green = mix(green, vec3(0.88, 0.74, 0.61), 1.0 - smoothstep(petal, petal + 0.08, r));
+                disc = max(disc, 1.0 - smoothstep(0.2, 0.3, r));
+            }
+            float cover = max(disc, shade);
+            if (cover > leaf.a) {
+                leaf = vec4(mix(vec3(0.006, 0.015, 0.005), green, disc), cover);
+            }
+        }
+    }
+    return leaf;
+}
+
 void fragment() {
 	vec2 p = world.xz / tile_size;
 	int style = kind;
@@ -257,7 +299,13 @@ void fragment() {
 	if ((style == 0 || style == 6 || style == 7) && depth < 0.67) {
 		float lit_bed = smoothstep(0.015, 0.095, depth) * (1.0 - smoothstep(0.19, 0.67, depth));
 		vec2 sun = p * 3.4 + warp * 1.62 + n * 0.26 + s * 0.083;
-		float ray = cells(sun).y;
+		vec2 stones = cells(sun);
+		float ray = stones.y;
+		// Submerged cobbles on broken shelves. Distortion moves over a fixed bed.
+		float bar = smoothstep(0.54, 0.81, value_noise(p * 1.43) + 0.16 * cloud);
+		float pebble = (1.0 - smoothstep(0.18, 0.39, stones.x)) * smoothstep(0.022, 0.086, ray);
+		vec3 rock = mix(col * 0.41, shelf.rgb * (0.59 + 0.81 * grain), pebble);
+		col = mix(col, rock, lit_bed * bar * 0.58);
 		float caustic = 1.0 - smoothstep(0.01, 0.11, ray);
 		vec3 bed_light = style == 7 ? vec3(0.09, 0.15, 0.043) :
 			(style == 6 ? vec3(0.17, 0.60, 0.47) : vec3(0.042, 0.225, 0.218));
@@ -285,6 +333,15 @@ void fragment() {
 		crest = mix(crest, vec3(0.70, 0.89, 0.89), 0.65 * fringe);
 		foam += 0.54 * settings.w * froth;
 		alpha = max(alpha, 0.86 * froth);
+	}
+	if ((style == 5 || style == 7) && depth > 0.033 && depth < 0.83) {
+		vec4 pads = leaves(p, t + warp);
+		float cover = pads.a * smoothstep(0.033, 0.11, depth) * (1.0 - smoothstep(0.47, 0.83, depth));
+		col = mix(col, pads.rgb, cover);
+		foam *= 1.0 - cover;
+		alpha = max(alpha, cover);
+		rough = mix(rough, 0.79, cover);
+		normal_world = normalize(mix(normal_world, vec3(0.0, 1.0, 0.0), cover));
 	}
 	if (cloud_shadow > 0.0) {
 		col *= 1.0 - cloud_shadow * 0.8 * clouds_at(p);

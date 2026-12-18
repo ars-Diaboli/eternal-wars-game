@@ -11,7 +11,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// The pieces lie on the ground's surface. The meshes are built per square of the ground's chunks (<see cref="MapViewContext.GroundChunkTiles"/>),
 /// and a change rebuilds only the squares it reaches. Without a kind's texture the strip is its flat <see cref="Palette"/> colour.
 /// </summary>
-internal sealed class PathStrips
+internal sealed partial class PathStrips
 {
     private const string Folder = "res://shared/textures/paths/";
 
@@ -231,6 +231,11 @@ internal sealed class PathStrips
             }
         }
 
+        if (_rivers)
+        {
+            Cascades(cx, cy, surfaces);
+        }
+
         return surfaces;
     }
 
@@ -245,6 +250,8 @@ internal sealed class PathStrips
         var first = surface.Vertices.Count;
         var length = piece.StartLength;
         var road = _rivers ? RoadType.None : _map.GetRoad(new MapPosition(piece.X, piece.Y, _level));
+        var descent = _rivers ? _bed.Reach(piece).Descent(_map) : 0f;
+        var rapids = _rivers ? _bed.Reach(piece).Whitewater(descent) : 0f;
         for (var j = 0; j < piece.Points.Count; j++)
         {
             var point = new Vector2(piece.Points[j].X, piece.Points[j].Y);
@@ -259,7 +266,7 @@ internal sealed class PathStrips
             {
                 var offset = point + (across * _width * (((float)k / columns) - 0.5f));
                 var at = (_rivers ? offset : RoadBed.Bend(offset)) * MapSpace.TileSize;
-                Vertex(surface, at, road: profile, radius: Math.Abs(((float)k / columns) - 0.5f) * _width);
+                Vertex(surface, at, road: profile, radius: Math.Abs(((float)k / columns) - 0.5f) * _width, rapids: rapids, reverse: descent < 0);
                 surface.Normals.Add(normal);
                 surface.Uvs.Add(new Vector2((float)k / columns, length / repeat));
             }
@@ -268,17 +275,18 @@ internal sealed class PathStrips
         Grid(surface, first, flip: true, rows: piece.Points.Count - 1, columns: columns);
     }
 
-    private void Vertex(Surface surface, Vector2 at, float spring = 0, RoadType road = RoadType.None, float radius = 0, int links = 0)
+    private void Vertex(Surface surface, Vector2 at, float spring = 0, RoadType road = RoadType.None, float radius = 0, int links = 0,
+        float rapids = 0, bool reverse = false)
     {
         var tile = at / MapSpace.TileSize;
         var y = MapSpace.GroundY(_map, _level, at.X, at.Y) + _lift;
         if (_rivers)
         {
             var distance = _bed.Distance(tile);
-            var foam = _bed.Foam(tile, _roadBed, out var wake);
+            var foam = _bed.Foam(_map, tile, _roadBed, out var wake);
             var ford = _roadBed.Coverage(tile);
             surface.Profile.Add(new Vector2(distance, Math.Max(spring, foam * (1 - ford))));
-            surface.Regions.Add(new Color(ford, wake * (1 - ford), 0));
+            surface.Regions.Add(new Color(ford, wake * (1 - ford), rapids * (1 - ford), reverse ? 0 : 1));
             y -= 0.088f * (1 - Mathf.SmoothStep(0.245f, 0.48f, distance)) * MapSpace.TileSize;
         }
         else
@@ -400,6 +408,7 @@ internal sealed class PathStrips
     {
         var tile = new MapPosition(x, y, _level);
         var links = _rivers ? 0 : PathLinks.Roads(_map, tile);
+        var source = _rivers && _bed.Spring(_map, tile);
         var width = RoadBed.Junction(links) ? _width * 1.56f : _width;
         const int columns = 10;
         var first = surface.Vertices.Count;
@@ -410,7 +419,7 @@ internal sealed class PathStrips
                 var (u, v) = ((float)k / columns, (float)j / columns);
                 var at = new Vector2(x + ((u - 0.5f) * width), y + ((v - 0.5f) * width));
                 var world = (_rivers ? at : RoadBed.Bend(at)) * MapSpace.TileSize;
-                Vertex(surface, world, _rivers && _bed.Spring(x, y) ? 1f - Mathf.SmoothStep(0.06f, 0.31f, at.DistanceTo(new Vector2(x, y))) : 0,
+                Vertex(surface, world, source ? 1f - Mathf.SmoothStep(0.06f, 0.31f, at.DistanceTo(new Vector2(x, y))) : 0,
                     (RoadType)KindAt(tile), at.DistanceTo(new Vector2(x, y)), links);
                 surface.Normals.Add(normal);
                 surface.Uvs.Add(new Vector2(u, v));

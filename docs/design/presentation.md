@@ -215,9 +215,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Some forks carry a wooden sign pointing along two exits. Milestones mark occasional straight stretches
   and low stone courses support steep cuts and the outside of uphill switchbacks. A few longer
   courses have a lintelled drainage opening (ADR-583, ADR-600, ADR-632).
-  Rivers meander more than roads. A recessed bed widens into pools, with rock clusters around springs.
-  Gravel and stones follow the region, with reeds and exposed roots on vegetated banks. Clear, icy and muddy currents
-  break into foam at springs and narrow reaches, with wakes trailing downstream from rocks.
+  Rivers follow a recessed bed that widens at bends and confluences. Gravel bars, wet silt, reeds,
+  exposed roots and occasional driftwood break up the banks. Currents flow down the relief, with
+  wakes behind rocks, whitewater on slopes and cascades over ledges. An open end facing a lake or sea
+  meets the water at a low outlet or falls over the cliff, with spray at the foot and icicles on frozen banks.
+  Shallow shelves reveal cobbles. Lily pads gather in quiet ponds and peat channels (ADR-634).
   Lava moves more slowly under patches of cooling crust. Most roads ford the river over wet gravel.
   An occasional straight crossing has a low timber bridge or a stone deck on cobbled roads. Spans are
   about one tile long and less than half a tile wide, with no other bridge within four tiles.

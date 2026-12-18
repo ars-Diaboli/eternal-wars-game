@@ -11,7 +11,7 @@ internal sealed class RiverBed
     private readonly Dictionary<(int, int), (Vector2 Point, Vector2 Flow)> _rocks = [];
     private readonly Dictionary<(int, int), PathCurves.Piece> _course = [];
 
-    private readonly HashSet<(int, int)> _starts = [];
+    private readonly Dictionary<PathCurves.Piece, RiverReach> _reaches = new(ReferenceEqualityComparer.Instance);
 
     public PathCurves.Layout Layout { get; private set; } = new([], []);
 
@@ -23,20 +23,27 @@ internal sealed class RiverBed
         _samples.Clear();
         _rocks.Clear();
         _course.Clear();
-        _starts.Clear();
+        _reaches.Clear();
+        // PathCurves splits every link at its middle, including across chunk boundaries.
+        for (var i = 0; i < Layout.Pieces.Count; i += 2)
+        {
+            var first = Layout.Pieces[i];
+            var second = Layout.Pieces[i + 1];
+            var reach = RiverReach.Between(level, first, second);
+            _reaches[first] = _reaches[second] = reach;
+        }
+
         foreach (var piece in Layout.Pieces)
         {
+            var key = (piece.X, piece.Y);
+            var extra = RiverReach.Widening(PathLinks.Rivers(map, new MapPosition(piece.X, piece.Y, level)));
             foreach (var p in piece.Points)
             {
-                _samples.Stamp(new Vector2(p.X, p.Y), 0);
+                var at = new Vector2(p.X, p.Y);
+                _samples.Stamp(at, extra * (1f - Mathf.SmoothStep(.24f, .62f, at.DistanceTo(new Vector2(piece.X, piece.Y)))));
             }
 
-            var key = (piece.X, piece.Y);
             _course.TryAdd(key, piece);
-            if (piece.StartLength == 0)
-            {
-                _starts.Add(key);
-            }
 
             if (Seed(piece.X, piece.Y) % 5 == 0)
             {
@@ -54,7 +61,7 @@ internal sealed class RiverBed
             if ((links & (links - 1)) == 0)
             {
                 // A slightly off-centre basin at springs and mouths, including isolated pools.
-                _samples.Stamp(new Vector2(x, y), Spring(x, y) ? 0.068f : 0.126f);
+                _samples.Stamp(new Vector2(x, y), links == 0 ? 0.126f : 0.086f);
                 _samples.Stamp(new Vector2(x + 0.075f, y - 0.06f), 0.047f);
             }
         }
@@ -62,7 +69,18 @@ internal sealed class RiverBed
 
     public static uint Seed(int x, int y) => unchecked(((uint)x * 73856093u) ^ ((uint)y * 19349663u) ^ 73471u);
 
-    public bool Spring(int x, int y) => _starts.Contains((x, y));
+    public RiverReach Reach(PathCurves.Piece piece) => _reaches[piece];
+
+    public bool Spring(AdventureMap map, MapPosition tile)
+    {
+        if (Course(tile.X, tile.Y) is not { } piece || !System.Numerics.BitOperations.IsPow2((uint)PathLinks.Rivers(map, tile)))
+        {
+            return false;
+        }
+
+        var link = Reach(piece);
+        return (link.A == tile) == (link.Descent(map) >= 0) && RiverReach.Mouth(map, tile, false) is null;
+    }
 
     public PathCurves.Piece? Course(int x, int y) => _course.GetValueOrDefault((x, y));
 
@@ -72,7 +90,7 @@ internal sealed class RiverBed
 
     // Narrow V-shaped trails open downstream of exposed rocks. Store their strength on the
     // strip vertices so the shader can move foam through each wake without a per-pixel search.
-    public float Foam(Vector2 at, RoadBed roads, out float wake)
+    public float Foam(AdventureMap map, Vector2 at, RoadBed roads, out float wake)
     {
         var nearest = 1f;
         wake = 0;
@@ -83,8 +101,18 @@ internal sealed class RiverBed
                 if (ExposedRock(x, y, roads, out var rock))
                 {
                     var delta = at - rock.Point;
-                    nearest = Math.Min(nearest, delta.LengthSquared());
+                    var squared = delta.LengthSquared();
+                    if (squared > .51f)
+                    {
+                        continue;
+                    }
+
+                    nearest = Math.Min(nearest, squared);
                     var run = delta.Dot(rock.Flow);
+                    if (Reach(_course[(x, y)]).Descent(map) < 0)
+                    {
+                        run = -run;
+                    }
                     if (run > 0 && run < 0.64f)
                     {
                         var line = Math.Abs(delta.Cross(rock.Flow)) - (0.044f + (run * 0.23f));

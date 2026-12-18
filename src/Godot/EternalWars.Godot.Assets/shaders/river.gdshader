@@ -23,9 +23,73 @@ float noise_at(vec2 p) {
                mix(hash_at(i + vec2(0, 1)), hash_at(i + vec2(1)), t.x), t.y);
 }
 
+// Two extra profiles share the joint material. The sheet runs from lip to landing in UV.y.
+// Its crest breaks into vertical threads. The foam below expands outwards and frays into eddies.
+vec4 spill(vec2 uv, vec2 profile, float seed, float seconds) {
+    bool frozen = kind == ICE;
+    bool muddy = kind == MUD;
+    float force = profile.y;
+    float t = seconds * (frozen ? 0.39 : 1.0);
+    vec3 clear = muddy ? vec3(0.27, 0.148, 0.054) : (frozen ? vec3(0.058, 0.23, 0.34) : vec3(0.024, 0.215, 0.236));
+    vec3 white = muddy ? vec3(0.79, 0.61, 0.37) : (frozen ? vec3(0.72, 0.90, 1.0) : vec3(0.7, 0.88, 0.9));
+    if (profile.x > 3.5) {
+        float life = fract(seconds * (1.3 + seed * 0.92) + seed * 3.21);
+        float spray = (1.0 - smoothstep(0.22, 0.49, length(uv - 0.5))) * sin(PI * life);
+        return vec4(white, 0.74 * spray);
+    }
+    if (profile.x > 2.5) {
+        vec2 d = 2.0 * uv - 1.0;
+        float z = noise_at(d * 4.2 + seed + t * 0.42);
+        float r = length(d) + (z - 0.5) * 0.23;
+        vec2 motion = d - normalize(d + vec2(0.0001)) * (0.069 * sin(t * 3.2 + z + 3.5 * r));
+        float lace = noise_at(16.0 * motion + t * 0.74) * 0.69 + noise_at(motion * 7.0 - t * 0.84) * 0.31;
+        float ring = smoothstep(0.28, 0.97, sin(24.0 * r - 5.2 * t + z * 3.7));
+        float inner = 1.0 - smoothstep(0.17, 0.63, r);
+        float surf = smoothstep(0.37, 0.81, lace + 0.17 * ring + inner * 0.26);
+        float alpha = (1.0 - smoothstep(0.27, 0.95, r)) * (0.24 + surf + 0.31 * inner);
+        float ripple = smoothstep(0.42, 0.59, r) * (1.0 - smoothstep(0.66, 0.9, r)) * ring;
+        return vec4(mix(clear, white, min(1.0, surf + 0.29 * ripple)), min(1.0, alpha + 0.37 * ripple) * (0.32 + 0.57 * force));
+    }
+    float y = uv.y;
+    float x = uv.x + 0.013 * sin(y * 6.7 + seed * 9.0);
+    float edge = 2.0 * abs(x - 0.5);
+    float band = noise_at(vec2(13.5 * x + 7.3 * seed, 1.34 * y));
+    float stone = noise_at(vec2(32.0 * x, 3.1 * y + seed));
+    float time_of_fall = sqrt(y + 0.05);
+    float sheets = noise_at(vec2(x * 31.0 + band, time_of_fall * 8.0 - 4.2 * t));
+    float streak = noise_at(vec2(x * 56.0 - 1.7 * band, time_of_fall * 15.0 - 7.6 * t));
+    float froth = smoothstep(0.22, 0.9, sheets * 0.51 + streak * 0.41 + 0.29 * band);
+    float spray = smoothstep(0.77, 1.0, y) + 0.26 * (1.0 - smoothstep(0.23, 0.49, y));
+    float veil = (0.08 + 0.68 * force) * froth * froth + spray * 0.18 + 0.16 * band;
+    float lip = smoothstep(0.04, 0.53, y);
+    clear *= mix(0.43, 1.0, lip);
+    veil *= mix(0.3, 1.0, lip);
+    vec3 colour = mix(clear * (0.67 + 0.61 * stone), white, min(veil, 1.0));
+    if (frozen) {
+        float shell = smoothstep(0.41, 0.68, edge * 0.54 + 0.51 * stone + band * 0.21);
+        colour = mix(colour, mix(vec3(0.24, 0.51, 0.67), white, stone), shell);
+    }
+    float feather = 1.0 - smoothstep(0.52, 0.98, edge + 0.38 * (0.5 - band) + 0.18 * (0.5 - streak));
+    float strands = smoothstep(0.17, 0.46, band * 0.55 + stone * 0.35 + sheets * 0.3);
+    float body = mix(1.0, 0.14 + 0.86 * strands, force * smoothstep(0.18, 0.63, y));
+    if (frozen) {
+        body = max(body, 0.88);
+    }
+    float shallows_fade = 1.0 - smoothstep(0.46, 1.0, y) * (1.0 - force) * 0.91;
+    shallows_fade *= 1.0 - 0.77 * smoothstep(0.92, 1.0, y);
+    return vec4(colour, feather * smoothstep(0.0, 0.16, y) * body * shallows_fade);
+}
+
 varying vec2 world;
 
 void vertex() {
+    if (joint && UV2.x > 3.5) {
+        vec2 dir = COLOR.rb * 2.0 - 1.0;
+        float seed = COLOR.g;
+        float life = fract(TIME * (1.3 + seed * 0.92) + seed * 3.21);
+        VERTEX.y += life * (1.0 - life) * (0.46 + seed * 0.61) * UV2.y;
+        VERTEX.xz += life * (dir * 0.27 + vec2(dir.y, -dir.x) * sin(seed * 39.0) * 0.25);
+    }
     world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 }
 
@@ -41,7 +105,7 @@ void fragment() {
     float width = (ice ? 0.20 : 0.24) + 0.145 * (reach - 0.5)
         + 0.072 * (broken - 0.5) + 0.046 * (grit - 0.5);
     float inland = radius - width;
-    float shelf = (ice ? 0.14 : 0.095) + 0.048 * shallows + 0.06 * (broken - 0.5);
+    float shelf = (ice ? 0.14 : 0.127) + 0.048 * shallows + 0.06 * (broken - 0.5);
     float edge = smoothstep(-0.027, 0.021, inland);
     float depth = smoothstep(0.0, 0.19, -inland);
     float ford = hot ? 0.0 : smoothstep(0.16, 0.90, COLOR.r);
@@ -53,11 +117,19 @@ void fragment() {
         mix(vec3(0.087, 0.063, 0.036), vec3(0.27, 0.23, 0.17), shallows));
     shore *= (0.25 + 1.7 * stone * stone) * (0.46 + 0.7 * smoothstep(0.0, shelf, inland));
     vec3 gravel = mix(vec3(0.15, 0.12, 0.09), vec3(0.53, 0.45, 0.33), smoothstep(0.35, 0.74, stone));
+    if (!ice && !hot) {
+        float bar = smoothstep(0.45, 0.82, noise_at(world * 1.76 + 4.18) + 0.23 * broken);
+        float damp = 1.0 - smoothstep(-0.02, 0.145, inland);
+        vec3 silt = mud ? vec3(0.32, 0.18, 0.066) : gravel;
+        shore = mix(shore, silt * (0.84 + 0.39 * grit), 0.63 * bar) * (1.0 - 0.36 * damp);
+    }
     shore = mix(shore, gravel, 0.80 * ford);
     // Broken water around exposed stones and in constrictions, calm in the basins.
-    float rapid = max(UV2.y, (1.0 - smoothstep(0.12, 0.44, reach)) * (joint ? 0.0 : 0.83));
+    float slope = COLOR.b;
+    float rapid = max(UV2.y, (1.0 - smoothstep(0.12, 0.44, reach)) * (joint ? 0.0 : 0.45));
+    rapid = max(rapid, slope * (0.49 + 0.51 * broken));
     float speed = hot ? 0.32 : (mud ? 0.51 : (ice ? 0.48 : 0.84));
-    float t = TIME * speed * (joint ? 0.46 : 1.0);
+    float t = TIME * speed * (joint ? 0.46 : (COLOR.a < 0.5 ? -1.0 : 1.0));
     float swirl = noise_at(p * vec2(9.0, 3.8) - vec2(0.0, t * 1.9)) - 0.5;
     vec2 flow = p + vec2(0.051 * swirl, -t + 0.09 * swirl - 0.065 * depth);
     if (joint) {
@@ -95,7 +167,8 @@ void fragment() {
         float glint = smoothstep(0.54, 0.85, crest) * (0.088 + 0.15 * shallows);
         glint += smoothstep(0.73, 0.92, ripple) * (0.043 + 0.19 * shallows * broken);
         glint *= 0.58 + 0.62 * rapid;
-        float foam = rapid * smoothstep(0.32, 0.72, crest + 0.2 * (grit - 0.5));
+        float comb = noise_at(vec2(p.x * 9.0 + swirl, p.y * 19.0 - t * 6.3));
+        float foam = rapid * smoothstep(0.32, 0.72, crest + 0.2 * (grit - 0.5) + slope * (comb - 0.31));
         float fringe = wash * smoothstep(0.48, 0.78, ripple + 0.27 * grit) * (0.16 + 0.5 * pocket);
         glint += (foam * 0.77 + wake + fringe) * (mud ? 0.23 : 0.53);
         glint += thread * (0.08 + 0.28 * depth) * (mud ? 0.38 : 1.0);
@@ -103,7 +176,18 @@ void fragment() {
         ALBEDO = mix(water + sky * glint, shore, edge);
         EMISSION = (water * 0.26 + sky * glint * 0.51) * (1.0 - edge);
     }
-    ROUGHNESS = mix(0.39, 0.95, edge);
+    // The bed can change slope sharply at a tile edge. Keep specular highlights on ripples.
+    vec3 surface_up = (VIEW_MATRIX * vec4(normalize(vec3(0.14 * swirl, 1.0, 0.14 * (wave - 0.5))), 0.0)).xyz;
+    NORMAL = normalize(mix(surface_up, NORMAL, 0.28 * edge));
+    SPECULAR = 0.19;
+    ROUGHNESS = mix(0.54, 0.95, edge);
     float boundary = joint ? max(abs(p.x), abs(p.y)) : abs(p.x);
     ALPHA = (1.0 - smoothstep(shelf * 0.24, shelf, inland)) * (1.0 - smoothstep(0.409, 0.499, boundary));
+    if (joint && UV2.x > 1.5) {
+        vec4 fall = spill(UV, UV2, COLOR.g, TIME);
+        ALBEDO = fall.rgb;
+        EMISSION = fall.rgb * (ice ? 0.24 : 0.31);
+        ROUGHNESS = 0.41;
+        ALPHA = fall.a;
+    }
 }

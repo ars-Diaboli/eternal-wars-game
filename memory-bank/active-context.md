@@ -6,6 +6,9 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Check [river drops and sheltered water](decisions/presentation.md#adr-634-river-drops-and-sheltered-water-2026-12-18)
+with `RiverReachTests`, `editor-coasts` and `editor-landscape-stamps`. Check a raised river mouth and a low beach at game zoom.
+
 Review [entrance paths and roadside details](decisions/presentation.md#adr-632-roadside-details-and-entrance-paths-2026-12-18)
 in `game-roads`, `editor-roads` and `editor-landscape-stamps`. Check the gate at travel zoom and after changing viewers.
 

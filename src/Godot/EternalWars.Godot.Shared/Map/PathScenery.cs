@@ -124,6 +124,11 @@ internal sealed partial class PathScenery(AdventureMap map, int level, RiverBed 
         // A broken inner lip of shale on frozen streams, smaller shingle in the meadows.
         // Stagger the clusters to leave stretches of uninterrupted snow and grass.
         var icy = map.GetRiver(tile) == RiverType.Icy;
+        if (_wet && RiverBed.Seed(tile.X, tile.Y) % 23 == 1 && Math.Abs(bed.Reach(piece).Descent(map)) < .12f)
+        {
+            Driftwood(centre, along, side);
+        }
+
         if ((icy || _wet) && Next() < (icy ? 0.79f : 0.48f))
         {
             var bank = centre - (side * (icy ? 0.255f : 0.266f));
@@ -181,7 +186,34 @@ internal sealed partial class PathScenery(AdventureMap map, int level, RiverBed 
         }
 
         // Open pools at the downstream end, a high broken rock face around the spring.
-        var spring = bed.Spring(x, y);
+        var spring = bed.Spring(map, tile);
+        if (RiverReach.Mouth(map, tile, roads.Visible) is { } mouth)
+        {
+            var run = new Vector2(mouth.Foot.X - x, mouth.Foot.Y - y).Normalized();
+            var side = new Vector2(-run.Y, run.X);
+            if (map.GetRiver(tile) == RiverType.Icy && mouth.Falling)
+            {
+                IceCurtain(centre, run, side, mouth.Drop);
+            }
+
+            for (var i = -1; i <= 1; i += 2)
+            {
+                var bank = centre + (side * i * (.29f + (.095f * Next())));
+                Stone(bank + (run * .16f), .108f, .078f + (.091f * Next()));
+                Stone(bank + (run * .29f), .131f, .08f + (.12f * Next()));
+                Stone(bank - (run * .06f), .073f, .079f);
+            }
+
+            if (mouth.Falling)
+            {
+                var landing = new Vector2(mouth.Foot.X, mouth.Foot.Y);
+                var fragment = landing + (side * (Next() < .5f ? .34f : -.34f));
+                Stone(fragment - (.146f * run), .176f, .241f);
+                Stone(fragment + (.096f * run), .113f, .174f);
+            }
+
+            return;
+        }
         for (var i = 0; i < (spring ? 10 : 6); i++)
         {
             var angle = (Next() - 0.5f) * 2.95f;

@@ -259,6 +259,7 @@
 | [629](#adr-629-matte-ground-and-peat-channels-2026-12-18) | Matte ground and peat channels (2026-12-18) | implemented |
 | [630](#adr-630-terrain-at-the-cliff-rim-2026-12-18) | Terrain at the cliff rim (2026-12-18) | implemented |
 | [632](#adr-632-roadside-details-and-entrance-paths-2026-12-18) | Roadside details and entrance paths (2026-12-18) | implemented |
+| [634](#adr-634-river-drops-and-sheltered-water-2026-12-18) | River drops and sheltered water (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4384,3 +4385,16 @@ Keep regional drift and wheel wear in the road material. Use actual links to pic
 signs and prefer forks over nearby distance stones. Follow the outside of an uphill bend and leave
 the inside clear. Fit the stonework to the available verge, with recessed drains on some longer runs.
 Batch it with the existing shoulders. Road costs, generated routes, crossing frequency and saved maps stay intact.
+
+### ADR-634: River drops and sheltered water (2026-12-18)
+**Status**: implemented. Extends ADR-598, ADR-614 and ADR-626.
+
+The owner wants rivers to meet the terrain naturally and keep crossings sparse. Derive the current
+from the map relief at the two ends of each spline link. Both halves share the same direction.
+Keep chain order on level ground. Check the drawn height difference before building a cascade.
+Only extend a single open channel towards adjacent water. Keep fords, changes of river material and
+lava free of waterfalls.
+
+Use the existing river joint surface for the falling sheet, spray and spreading foam. Rocks and
+icicles share the bank mesh. Shade submerged stones and floating leaves in the water material,
+using depth and the local water style. These details add no blockers, movement costs or saved data.
