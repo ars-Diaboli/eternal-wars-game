@@ -291,10 +291,11 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     }
 
     /// <summary>The model of a map object other than scenery (ADR-437), or null when its file is not there.</summary>
-    public SceneryModel? FindObject(KnownObject known, string? style)
+    public SceneryModel? FindObject(KnownObject known, string? style, out string? drawnStyle)
     {
         var name = ObjectModelName(known, style);
         var model = Load(ObjectFolder, name);
+        drawnStyle = model is null ? null : style;
         return model is null && name != ObjectModelName(known.Definition)
             ? Load(ObjectFolder, ObjectModelName(known.Definition)) : model;
     }

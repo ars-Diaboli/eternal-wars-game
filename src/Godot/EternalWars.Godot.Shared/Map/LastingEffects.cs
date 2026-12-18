@@ -24,6 +24,9 @@ internal static class LastingEffects
     /// <summary>One soft backlight per ordinary pickup, without the artifact sparkles.</summary>
     public static Mesh CollectableMesh(Texture2D? mask) => Quads(1, "res://shared/shaders/collectable_light.gdshader", mask);
 
+    /// <summary>A depth-tested light volume and six optional flecks in one batch per region (ADR-639).</summary>
+    public static Mesh SiteLightMesh(Texture2D? mask) => Quads(7, "res://shared/shaders/site_light.gdshader", mask);
+
     /// <summary>Loose materials use the same drifting puffs and fog mask as the corresponding sites.</summary>
     public static Mesh PileAir(Texture2D? mask, bool sulfur)
     {
@@ -63,7 +66,7 @@ internal static class LastingEffects
     /// <summary>One of each, for the shader warm-up (ADR-494): their pipelines exist only once a batch draws them.</summary>
     public static IEnumerable<Node3D> Samples() =>
         [PieceMeshes.Sample(SparkleMesh()), PieceMeshes.Sample(SmokeMesh()), PieceMeshes.Sample(CollectableMesh(null)),
-         PieceMeshes.Sample(PileAir(null, sulfur: true))];
+         PieceMeshes.Sample(SiteLightMesh(null)), PieceMeshes.Sample(PileAir(null, sulfur: true))];
 
     /// <summary>
     /// <paramref name="count"/> quads, every corner at the instance's origin (the shader places them): a corner's UV is where it lies on its quad,

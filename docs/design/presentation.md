@@ -79,6 +79,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
   brook mill's wheel only while its connection is visible. Cottage, farmhouse and mountain home chimneys
   trail smoke in the breeze. The same gust passes through treetops and catches the light on grass tips.
   Fog hides the plumes. This activity adds no units or creatures.
+- **Local illumination** (ADR-639). Gate and workshop lanterns light nearby stone and ground.
+  Crystal seams pulse softly, hot fissures light the surrounding crust and furnaces shed occasional sparks.
+  Light follows the turned building, including regional inns, market stalls and dwelling braziers.
+  Each lifting paddle sprays water from the millrace. Petals drift from the mystical garden with the breeze,
+  motes rise from shrine books and glints follow the tilted rim of a portal. Small particles fade at overview
+  zoom. Fog suppresses the local effects both at their source and on the surface behind them.
 - **Winter scenery** (ADR-604) uses conifers on snow where available. Snow collects on the exposed upper
   surfaces of nature models. Each tree and its undergrowth follow their tile. Autumn tundra stays bare.
   Towns, mines, deposits and other fixed sites collect snow on roofs and ledges (ADR-606). A structure or

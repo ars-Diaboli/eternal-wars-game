@@ -40,9 +40,8 @@ public partial class MapObjectsView : Node3D
     /// <summary>The key of the banners' batches.</summary>
     private static readonly object BannerLook = new();
 
-    /// <summary>The keys of the pickups' sparkles' and the chimneys' smoke's batches.</summary>
+    /// <summary>The key of the pickups' sparkle batches.</summary>
     private static readonly object SparkleLook = new();
-    private static readonly object SmokeLook = new();
 
     /// <summary>Where a town's chimneys smoke, from the middle of its footprint.</summary>
     private static readonly Vector3[] Chimneys = [new(-0.55f, 1.25f, -0.35f), new(0.6f, 1.05f, 0.1f)];
@@ -54,7 +53,7 @@ public partial class MapObjectsView : Node3D
 
     private Mesh? _banner;
     private Mesh? _sparkles;
-    private Mesh? _smoke;
+    private SiteEffects? _siteEffects;
 
     private readonly Dictionary<Color, ShaderMaterial> _glows = [];
     private Mesh? _contact;
@@ -70,7 +69,7 @@ public partial class MapObjectsView : Node3D
     internal ObjectGround? Ground { get; init; }
 
     internal Texture2D? FogMask { get; init; }
-    private readonly Dictionary<Mesh, Mesh> _siteMeshes = [];
+    private SiteEffects Sites => _siteEffects ??= new SiteEffects(FogMask, MeshEffect);
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
 
     /// <summary>The objects with a tile drawn in each square of 8 tiles, to find those a reshape reaches (ADR-533).</summary>
@@ -401,7 +400,7 @@ public partial class MapObjectsView : Node3D
         }
     }
 
-    private void AddModel(KnownObject known, SceneryModel model, List<(CellBatch Batch, int Slot)> cells, bool isScenery)
+    private void AddModel(KnownObject known, SceneryModel model, List<(CellBatch Batch, int Slot)> cells, bool isScenery, string? style)
     {
         var map = _context.State.Map;
         var tier = known.Definition.ArtifactTier;
@@ -411,6 +410,10 @@ public partial class MapObjectsView : Node3D
         {
             place = SceneryFit.Mountain(map, known, model, place);
         }
+        else
+        {
+            Sites.AddLights(known.Definition.Id, style, place, cells);
+        }
 
         var light = tier is { } quality ? Palette.ArtifactLight(_context.State.Artifacts, known.Look, quality) : Colors.White;
         foreach (var (source, part) in model.Parts)
@@ -419,7 +422,7 @@ public partial class MapObjectsView : Node3D
             var mesh = isScenery ? _scenery.ForInstance(source, transform) : source;
             if (MapObjectKinds.Get(known.Definition.Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite)
             {
-                mesh = SiteMesh(mesh);
+                mesh = Sites.SiteMesh(mesh);
             }
 
             var look = MeshLook(mesh, model.Material);
@@ -539,12 +542,13 @@ public partial class MapObjectsView : Node3D
         }
 
         var snow = dressed is null && SnowCover.Applies(map, known.Definition, known.Position, known.Footprint);
+        string? style = null;
         var model = dressed is not null ? null
             : isScenery ? _scenery.Find(map, known)
-            : _scenery.FindObject(known, _architecture.Record(known));
+            : _scenery.FindObject(known, _architecture.Record(known), out style);
         if (model is not null)
         {
-            AddModel(known, snow ? _scenery.SnowCovered(model) : model, cells, isScenery);
+            AddModel(known, snow ? _scenery.SnowCovered(model) : model, cells, isScenery, style);
         }
 
         // A monster whose creature is known stands as that creature's figure, as it was seen (ADR-541); a random one keeps its block until the game
@@ -610,27 +614,13 @@ public partial class MapObjectsView : Node3D
         SetCaption(known);
     }
 
-    // The catalog is shared across levels. Only the surfaces with airborne effects need
-    // level-specific materials, and all instances of a site on this level share the copy.
-    private Mesh SiteMesh(Mesh source)
-    {
-        if (!_siteMeshes.TryGetValue(source, out var mesh))
-        {
-            mesh = LastingEffects.WithFogMask(source, FogMask);
-            _siteMeshes.Add(source, mesh);
-        }
-
-        return mesh;
-    }
-
     private void AddSmoke(KnownObject known, SceneryModel? model, Vector3 origin, List<(CellBatch Batch, int Slot)> cells)
     {
         var middle = origin + new Vector3((known.Footprint.Width - 1) / 2f, 0, (known.Footprint.Height - 1) / 2f);
         var place = model?.Place(_context.State.Map, known) ?? new Transform3D(Basis.Identity, middle);
         foreach (var chimney in Chimneys)
         {
-            var source = place * chimney;
-            cells.Add(Effect(SmokeLook, () => _smoke ??= LastingEffects.SmokeMesh(FogMask), source).Add(new Transform3D(Basis.Identity, source), Colors.White));
+            cells.Add(Sites.Smoke(place * chimney));
         }
     }
 
@@ -681,8 +671,10 @@ public partial class MapObjectsView : Node3D
         return made;
     }, at);
 
+    private CellBatch MeshEffect(Mesh mesh, Vector3 at) => Effect(mesh, null, at);
+
     /// <summary>The batch of a lasting effect's mesh in the square <paramref name="at"/> lies in: it casts no shadow.</summary>
-    private CellBatch Effect(object look, Func<Mesh> mesh, Vector3 at)
+    private CellBatch Effect(object look, Func<Mesh>? mesh, Vector3 at)
     {
         var batch = Batch(look, mesh, at);
         batch.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
@@ -695,7 +687,7 @@ public partial class MapObjectsView : Node3D
     /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
     /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
     /// </summary>
-    private CellBatch Batch(object look, Func<Mesh> mesh, Vector3 at, Material? overlay = null, Material? finish = null, bool fit = false)
+    private CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, bool fit = false)
     {
         var side = RegionTiles * MapSpace.TileSize;
         var key = (look, (int)Mathf.Floor((at.X + (MapSpace.TileSize / 2)) / side), (int)Mathf.Floor((at.Z + (MapSpace.TileSize / 2)) / side));
@@ -706,7 +698,8 @@ public partial class MapObjectsView : Node3D
             var floor = -_level * MapSpace.LevelSpacing;
             var corner = new Vector3((key.Item2 * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Item3 * side) - (MapSpace.TileSize * 1.5f));
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
-            batch = new CellBatch(mesh(), fit ? null : bounds, Changed);
+            // Shared effects use the mesh itself as the key, avoiding a factory allocation per light.
+            batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fit ? null : bounds, Changed);
             batch.Node.MaterialOverlay = overlay;
             batch.Node.MaterialOverride = finish;
             AddChild(batch.Node);

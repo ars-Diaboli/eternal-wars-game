@@ -27,7 +27,7 @@ public partial class MapObjectsView
         // Chests and wagons cover a wider patch of their tile than resource heaps.
         var radius = definition.Resource is null ? 1.2f : 1f;
         var lightPlace = new Transform3D(Basis.FromScale(Vector3.One * radius), ground);
-        cells.Add(PickupEffect(light, ground).Add(lightPlace, Palette.CollectableLight(definition.Resource)));
+        cells.Add(MeshEffect(light, ground).Add(lightPlace, Palette.CollectableLight(definition.Resource)));
 
         var air = definition.Resource switch
         {
@@ -39,9 +39,7 @@ public partial class MapObjectsView
         {
             var scale = definition.Resource == ResourceType.Lumber ? SceneryModel.LumberPileScale : 1f;
             var place = new Transform3D(Basis.FromScale(Vector3.One * scale), ground);
-            cells.Add(PickupEffect(air, ground).Add(place, Colors.White));
+            cells.Add(MeshEffect(air, ground).Add(place, Colors.White));
         }
     }
-
-    private CellBatch PickupEffect(Mesh mesh, Vector3 at) => Effect(mesh, () => mesh, at);
 }

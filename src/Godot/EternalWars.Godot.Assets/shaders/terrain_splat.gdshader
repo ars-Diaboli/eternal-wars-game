@@ -194,7 +194,15 @@ vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 
 	}
 	glow = vec3(0.0);
 	if (glow_of[terrain] > 0) {
-		glow = sides.y * textureGrad(glow_layers, vec3(p.xz, float(glow_of[terrain])), dx.xz, dy.xz).rgb;
+		// A coarser sample of the same fissure lights the crust beside it. Keep the
+		// travelling heat anchored to the ground across texture rotations and blends.
+		vec3 seam = vec3(p.xz, float(glow_of[terrain]));
+		vec3 hot = textureGrad(glow_layers, seam, dx.xz, dy.xz).rgb;
+		float spread = max(0.0, log2(float(textureSize(glow_layers, 0).x)) - 4.7);
+		vec3 bounce = textureLod(glow_layers, seam, spread).rgb;
+		float heat = 0.5 + 0.5 * sin(dot(local_position.xz, vec2(1.7, -1.2)) - TIME * 1.15
+				+ 1.6 * sin(dot(local_position.xz, vec2(2.4, 1.7)) + TIME * 0.79));
+		glow = sides.y * (hot * (0.95 + 0.25 * heat) + bounce * vec3(0.46, 0.26, 0.17) * (0.6 + heat));
 	}
 	if (terrain == grass_id && layer_of[terrain] > 0) {
 		// Dark moss in the hollows, warmer dry blades at the tips. Keep the PBR detail and blend height.

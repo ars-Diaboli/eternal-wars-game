@@ -218,8 +218,7 @@ public partial class MapObjectsView
 
         if (layout.Chimney is { } top)
         {
-            var smoke = Effect(SmokeLook, () => _smoke ??= LastingEffects.SmokeMesh(FogMask), top);
-            yard.Pieces.Add(smoke.Add(new Transform3D(Basis.Identity, top), Colors.White));
+            yard.Pieces.Add(Sites.Smoke(top));
         }
 
         if (layout.Line is { } line)

@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Check [site lighting and motion](decisions/presentation.md#adr-639-site-lighting-and-motion-2026-12-18)
+with `SiteLightingTests`, `game-fog-sites`, `game-regional-landmarks` and `editor-landmarks`.
+Compare the light at gates and entrances on High and Low with the hero and route in view.
+
 Check [geography-aware generation](decisions/random-maps-and-editor.md#adr-637-geography-aware-generation-2026-12-18)
 with `GeographyTests` and the simulator's `maps` sweep. In seed 1 of Free for all, check the woodland by the
 northern sawmill and the road across the river. Use Duel to check the first town's clearing and mine routes.

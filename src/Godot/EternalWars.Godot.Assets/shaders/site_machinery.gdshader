@@ -1,11 +1,11 @@
 shader_type spatial;
+#include "mill_turn.gdshaderinc"
 
 uniform bool wheel = false;
 
 void vertex() {
 	// Each mill has its own phase in a shared batch. Axles are in site_providers.py.
-	float phase = TAU * fract(dot(MODEL_MATRIX[3].xz, vec2(0.151, 0.343)));
-	float angle = phase + TIME * (wheel ? -0.54 : 0.38) + 0.08 * sin(phase + TIME * 0.78);
+	float angle = mill_turn(MODEL_MATRIX[3].xz, TIME, wheel);
 	vec2 axis = vec2(cos(angle), sin(angle));
 	mat2 turn = mat2(axis, vec2(-axis.y, axis.x));
 	if (wheel) {

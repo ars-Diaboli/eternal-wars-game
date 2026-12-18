@@ -263,6 +263,7 @@
 | [634](#adr-634-river-drops-and-sheltered-water-2026-12-18) | River drops and sheltered water (2026-12-18) | implemented |
 | [635](#adr-635-regional-buildings-and-landscapes-2026-12-18) | Regional buildings and landscapes (2026-12-18) | implemented |
 | [636](#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | Parchment, clouds and remembered land (2026-12-18) | implemented |
+| [639](#adr-639-site-lighting-and-motion-2026-12-18) | Site lighting and motion (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4441,3 +4442,16 @@ Use the opaque map's luminance for the slate wash so buildings and paths remain 
 Date each player's remembered objects when sight ends or a one-off reveal shows them. Carry the day in
 the same snapshot as the remembered flag so a joining client can show the same card. Hidden changes never
 advance that day. This adds no observer and changes no route.
+
+### ADR-639: Site lighting and motion (2026-12-18)
+
+The owner wants local illumination and more signs of activity without introducing any inhabitants.
+Keep the [effects](../../docs/design/presentation.md#adventure-map-readability) attached to the viewer's
+drawn model, including its regional variant or fallback. Reuse its transform and release all its slots
+when the site leaves the view. Sample the level's fog at the source and on the receiving surface.
+
+Use one shared mesh per level for light pools and moving flecks, instanced by region (ADR-529).
+Reconstruct the receiving surface from opaque depth. The result follows relief and the angle of walls
+without a light node or shadow map at every site. This approximates nearby light and casts no new shadows.
+Keep movement in shaders, sharing the mill's axle phase and the meadow's gusts. Lava uses a coarser
+sample of its own emissive texture to light the margins of its cracks. No simulation or map data changes.
