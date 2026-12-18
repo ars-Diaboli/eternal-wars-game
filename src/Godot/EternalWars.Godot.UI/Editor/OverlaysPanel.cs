@@ -97,9 +97,21 @@ public partial class OverlaysPanel : VBoxContainer
         _legend.GrowVertical = GrowDirection.Begin;
         _legend.OffsetLeft = 12;
         _legend.OffsetBottom = -12;
+        TreeEntered += () =>
+        {
+            if (_context is not null)
+            {
+                _context.LevelChanged += Queue;
+                Queue();
+            }
+        };
         TreeExiting += () =>
         {
-            _legend.QueueFree(); // a panel of its own map: it leaves with the panel
+            if (IsInstanceValid(_legend))
+            {
+                _legend.Hide();
+            }
+
             if (_context is not null)
             {
                 _context.LevelChanged -= Queue;
@@ -121,7 +133,10 @@ public partial class OverlaysPanel : VBoxContainer
 
         _context = context;
         _view = view;
-        context.LevelChanged += Queue;
+        if (IsInsideTree())
+        {
+            context.LevelChanged += Queue;
+        }
         view.Bind(context);
         Queue();
     }

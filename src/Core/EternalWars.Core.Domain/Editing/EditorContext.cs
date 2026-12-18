@@ -76,14 +76,22 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
         {
             edits();
         }
-        finally
+        catch
         {
             _stroke = null;
-            if (stroke.Count > 0)
+            for (var i = stroke.Count - 1; i >= 0; i--)
             {
-                History.Record(new CompositeCommand(description, stroke));
-                PublishHistory();
+                stroke[i].Undo();
             }
+
+            throw;
+        }
+
+        _stroke = null;
+        if (stroke.Count > 0)
+        {
+            History.Record(new CompositeCommand(description, stroke));
+            PublishHistory();
         }
     }
 
@@ -99,7 +107,7 @@ internal sealed class EditorContext(GameState scenario, MapObjectCatalog catalog
         {
             edits(random);
         }
-        catch when (_stroke.Count == recorded)
+        catch
         {
             random.Restore(before); // nothing was edited: the draws are taken back too
             throw;

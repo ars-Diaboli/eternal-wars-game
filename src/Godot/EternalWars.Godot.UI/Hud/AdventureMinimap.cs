@@ -66,8 +66,7 @@ internal sealed partial class AdventureMinimap : VBoxContainer
             }
         }
 
-        layout.Resized += Fit;
-        TreeExiting += () => layout.Resized -= Fit;
+        this.WhileInTree(() => layout.Resized += Fit, () => layout.Resized -= Fit);
         Ready += Fit;
         _map.Bind(context);
         _map.WorldPointSelected += camera.FocusOn;

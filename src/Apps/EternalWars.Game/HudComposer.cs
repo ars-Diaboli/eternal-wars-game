@@ -17,6 +17,19 @@ internal sealed class HudComposer(GameParts parts)
         var hud = parts.Hud = new AdventureHud();
         game.AddChild(hud);
         var playing = parts.Playing; // the replay viewer only watches: nothing here issues a command (ADR-164)
+        var session = parts.Session;
+        hud.HintSkipped += command =>
+        {
+            var hint = session.State.PendingDecision;
+            Callable.From(() =>
+            {
+                if (playing && parts.Session == session && ReferenceEquals(session.State.PendingDecision, hint)
+                    && session.Execute(command) is { IsAccepted: false, Error: { } error })
+                {
+                    parts.Tell(error);
+                }
+            }).CallDeferred();
+        };
         hud.Bind(parts.Session, parts.Context, parts.World, parts.Camera, playing, parts.Layout, screens: game);
         parts.Status = hud.Status;
         var mapInput = parts.MapInput = new AdventureInputController(parts.Session, parts.Context, parts.World, parts.Camera, hud, parts.Info);

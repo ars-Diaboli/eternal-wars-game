@@ -543,6 +543,11 @@ public sealed class TemplateEditorSession : IUndoSession
             foreach (var zone in zones)
             {
                 var place = TemplateMirrors.Place(TemplateGraph.Place(zone), symmetry, k, centre);
+                if (!double.IsFinite(place.X) || !double.IsFinite(place.Y) || Math.Abs(place.Y) >= (1L << 53))
+                {
+                    return null;
+                }
+
                 while (TemplateGraph.Crowded(place, placesTaken))
                 {
                     place = (place.X, place.Y + 1.5); // clear of the cards there (a zone near the axis would hide its image)

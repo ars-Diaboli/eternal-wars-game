@@ -12,10 +12,12 @@ public sealed class EditorSettingsFile
 
     private readonly ConfigFile _file = new();
     private readonly string? _path;
+    private readonly Action<string, string> _write;
 
     /// <summary>Reads <paramref name="path"/>; null: the defaults, and nothing is kept.</summary>
-    public EditorSettingsFile(string? path)
+    public EditorSettingsFile(string? path, Action<string, string> write)
     {
+        _write = write;
         _path = path;
         if (path is not null && File.Exists(path) && _file.Load(path) != Error.Ok)
         {
@@ -28,6 +30,11 @@ public sealed class EditorSettingsFile
 
     public void Set(string section, string key, Variant value)
     {
+        if (_file.HasSectionKey(section, key) && _file.GetValue(section, key).Equals(value))
+        {
+            return;
+        }
+
         _file.SetValue(section, key, value);
         Save();
     }
@@ -53,7 +60,16 @@ public sealed class EditorSettingsFile
 
     private void Save()
     {
-        if (_path is not null && _file.Save(_path) != Error.Ok)
+        if (_path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _write(_path, _file.EncodeToText());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             GD.PushWarning($"Could not keep the editor's settings in {_path}.");
         }

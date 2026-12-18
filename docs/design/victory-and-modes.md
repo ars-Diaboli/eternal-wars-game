@@ -168,10 +168,12 @@ In priority order:
   start waits for a player during the game; the chat stays over the map and the battle. **Battles** open only on the computers of their
   sides; between players on two computers each commands its own side live and there is no quick combat. **A player who drops out** pauses
   the game for everyone, and so does a colour nobody has joined when its turn or its battle comes: every command waits until a player joins
-  that colour or the host lets the computer play it from then on (mid-battle too). **Saves**: the host saves and autosaves the game; a
-  client's save and replay are the host's whole record of the game, sent when asked. Any save goes on in a LAN game ("Host a saved game":
+  that colour or the host lets the computer play it from then on (mid-battle too). Idle connections send a heartbeat every five seconds.
+  Twenty seconds of silence releases the seat. Reconnecting from the same running game client to the same address can replace a stale connection.
+  **Saves**. The host can always save. Client saves include the entire map and all commands, so clients can request them only after the game
+  ends unless the host enables live client saves on the Multiplayer screen. Any save goes on in a LAN game ("Host a saved game":
   each colour a person plays is played here, by a LAN player or by the computer) or on one computer (a save with several people's colours
-  asks which play here, hot-seat, and which the computer plays from then on; F9's quick load keeps them all here). **Simultaneous first week** (the host's switch in the lobby, always on without one in a tournament; maps with
+  asks which play here, hot-seat, and which the computer plays from then on; F9 keeps them all here and asks before leaving a LAN game. Quick load is unavailable in battle, setup and replay). **Simultaneous first week** (the host's switch in the lobby, always on without one in a tournament; maps with
   a start zone for every person, which random maps have and the editor paints; one colour played on the host; the lobby says when the map
   lacks one): the people play each day of the first week (an arena's preparation day; a tournament's every day before its battle, ADR-366) at once, each on their own computer, and the computer players after them. A line in the chat tells everyone when a person has ended the day. Each person fights their own battles and answers their own
   questions while the others play on: nobody waits for another's battle or question (ADR-366). A hero entering another person's start zone,

@@ -45,6 +45,7 @@ public sealed class TcpConnection : INetConnection
     /// <summary>The biggest message read; a whole game's record on a big map is a few megabytes.</summary>
     public const int MaxMessageBytes = 64 * 1024 * 1024;
 
+    private static readonly byte[] Heartbeat = new byte[4]; // protocol 8: empty frame, never enters the game queue
     private readonly TcpClient _client;
     private readonly NetworkStream _stream;
     /// <summary>How much of a message one write hands the socket: the send timeout is each piece's.</summary>
@@ -81,6 +82,7 @@ public sealed class TcpConnection : INetConnection
         _maxBytesWaitingToSend = maxBytesWaitingToSend;
         _client = client;
         _client.NoDelay = true;
+        _client.ReceiveTimeout = 20_000;
         _stream = client.GetStream();
         Remote = client.Client.RemoteEndPoint?.ToString() ?? "?";
         new Thread(Read) { IsBackground = true, Name = $"LAN receive from {Remote}" }.Start();
@@ -212,8 +214,18 @@ public sealed class TcpConnection : INetConnection
         var timeout = _sendTimeout;
         try
         {
-            foreach (var frame in _outgoing.GetConsumingEnumerable())
+            while (!_outgoing.IsCompleted)
             {
+                if (!_outgoing.TryTake(out var frame, 5_000))
+                {
+                    if (!IsClosed)
+                    {
+                        _stream.Write(Heartbeat);
+                    }
+
+                    continue;
+                }
+
                 timeout = IsClosed ? NetLimits.CloseLinger : _sendTimeout;
                 _client.Client.SendTimeout = (int)Math.Ceiling(timeout.TotalMilliseconds);
                 for (var at = 0; at < frame.Length; at += WritePiece)
@@ -246,7 +258,12 @@ public sealed class TcpConnection : INetConnection
             {
                 _stream.ReadExactly(header);
                 var length = BinaryPrimitives.ReadInt32BigEndian(header);
-                if (length <= 0 || length > _maxMessageBytes)
+                if (length == 0)
+                {
+                    continue;
+                }
+
+                if (length < 0 || length > _maxMessageBytes)
                 {
                     throw new InvalidDataException($"A message of {length} bytes (at most {_maxMessageBytes}).");
                 }
@@ -296,7 +313,9 @@ public sealed class TcpGameListener : IDisposable
     private readonly ConcurrentQueue<INetConnection> _accepted = new();
     private readonly int _maxPending;
     private readonly Lock _lifetime = new();
-    private bool _stopped;
+    private volatile bool _stopped;
+    private volatile string? _fault;
+    public string? Fault => _fault;
 
     /// <param name="port">The port; 0 takes any free one (<see cref="Port"/> says which).</param>
     /// <param name="loopbackOnly">Only this computer may connect (tests).</param>
@@ -335,7 +354,16 @@ public sealed class TcpGameListener : IDisposable
         {
             while (true)
             {
-                var client = await _listener.AcceptTcpClientAsync();
+                TcpClient client;
+                try
+                {
+                    client = await _listener.AcceptTcpClientAsync();
+                }
+                catch (SocketException e) when (e.SocketErrorCode is SocketError.ConnectionReset or SocketError.ConnectionAborted)
+                {
+                    continue;
+                }
+
                 if (_accepted.Count >= _maxPending)
                 {
                     TurnAway(client);
@@ -351,14 +379,25 @@ public sealed class TcpGameListener : IDisposable
                     }
 
 #pragma warning disable CA2000 // The accept queue owns the connection until dequeued or drained on disposal.
-                    _accepted.Enqueue(new TcpConnection(client, NetLimits.MaxClientMessageBytes, NetLimits.MaxClientMessagesWaiting, fromClient: true));
+                    try
+                    {
+                        _accepted.Enqueue(new TcpConnection(client, NetLimits.MaxClientMessageBytes, NetLimits.MaxClientMessagesWaiting, fromClient: true));
+                    }
+                    catch (Exception e) when (e is SocketException or IOException or InvalidOperationException)
+                    {
+                        // The client can disappear between accept and GetStream. The listener is still usable.
+                        client.Dispose();
+                    }
 #pragma warning restore CA2000
                 }
             }
         }
         catch (Exception e) when (e is SocketException or ObjectDisposedException or InvalidOperationException)
         {
-            // Stopped.
+            if (!_stopped)
+            {
+                _fault = e.Message;
+            }
         }
     }
 

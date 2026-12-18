@@ -274,6 +274,9 @@ public sealed class BattleState
     /// <summary>Destroyed stacks Raise Dead has raised already (they rise once, and count no more after the battle).</summary>
     internal HashSet<int> Risen { get; } = [];
 
+    /// <summary>Last round in which look-ahead considered a spell, including a decision to hold fire.</summary>
+    internal Dictionary<BattleSide, int> CastWeighedRound { get; } = [];
+
     /// <summary>The round a side's hero last cast in; it casts at most once a round (ADR-071, MAG-4).</summary>
     internal Dictionary<BattleSide, int> CastRounds { get; } = [];
 
@@ -453,6 +456,11 @@ public sealed class BattleState
         foreach (var (side, mana) in ManaLeft)
         {
             copy.ManaLeft[side] = mana;
+        }
+
+        foreach (var (side, round) in CastWeighedRound)
+        {
+            copy.CastWeighedRound[side] = round;
         }
 
         foreach (var (side, round) in CastRounds)

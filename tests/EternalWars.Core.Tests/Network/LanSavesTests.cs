@@ -91,7 +91,7 @@ public sealed class LanSavesTests : IDisposable
         var path = GameSaves.Save(_folder, "LAN", initial, original);
 
         var (loaded, record) = GameSaves.Load(path);
-        using var host = new GameHost(loaded, [Red]) { RecordOf = name => GameReplay.Record(record.Map, loaded, name) };
+        using var host = new GameHost(loaded, [Red]) { AllowLiveClientSaves = true, RecordOf = name => GameReplay.Record(record.Map, loaded, name) };
         host.Poll();
         Assert.True(host.IsPaused); // Red's turn, and nobody plays it yet
 
@@ -129,6 +129,28 @@ public sealed class LanSavesTests : IDisposable
         Assert.Equal(GameStateDigest.Compute(loaded.State), GameStateDigest.Compute(reloaded.State));
     }
 
+    [Fact]
+    public void LiveRecordsRequireOptInAndARejoinTokenCanReplaceTheOldLink()
+    {
+        var (session, initial) = NewGame();
+        using var host = new GameHost(session, [Red]) { RecordOf = name => GameReplay.Record(initial, session, name) };
+        var red = Join(host, Red);
+        string? refusal = null;
+        red.RequestRecord("save", (_, error) => refusal = error);
+        Pump(host, red);
+        Assert.NotNull(refusal);
+        Assert.NotNull(red.RejoinToken);
+        var (hostEnd, clientEnd) = LoopbackConnection.Pair();
+        host.Accept(hostEnd);
+        var replacement = new GameClient(clientEnd);
+        replacement.Join("Bob", rejoinToken: red.RejoinToken);
+        Pump(host, replacement);
+        Assert.Equal(Red, replacement.Seat);
+        Assert.NotEqual(red.RejoinToken, replacement.RejoinToken);
+        host.AllowLiveClientSaves = true;
+        Assert.NotNull(Ask(host, replacement, "save").Save);
+    }
+
     private static (GameSession Session, MapDocument Initial) NewGame()
     {
         var state = Create("..A.B..");
@@ -141,7 +163,7 @@ public sealed class LanSavesTests : IDisposable
     private static (GameSession Session, GameHost Host, MapDocument Initial) HostGame(PlayerId[] remote)
     {
         var (session, initial) = NewGame();
-        var host = new GameHost(session, remote) { RecordOf = name => GameReplay.Record(initial, session, name) };
+        var host = new GameHost(session, remote) { AllowLiveClientSaves = true, RecordOf = name => GameReplay.Record(initial, session, name) };
         return (session, host, initial);
     }
 

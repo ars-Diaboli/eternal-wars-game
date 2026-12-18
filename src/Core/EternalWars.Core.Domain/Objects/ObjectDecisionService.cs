@@ -27,6 +27,11 @@ public sealed class ObjectDecisionService(
 
     internal void ResolveTreasureChest(TreasureChestReward reward)
     {
+        if (!Enum.IsDefined(reward))
+        {
+            throw new Commands.CommandRefusedException("Unknown treasure chest reward.");
+        }
+
         var decision = Steps.TakeDecision<TreasureChestDecision>("No treasure chest decision is pending.");
 
         // Everything the answer needs is found before anything changes, so a refusal leaves the state as it was.

@@ -326,7 +326,7 @@ public partial class GameMenuPanel : CenterContainer
             _deleteSave(entry.Path);
             SetMessage(Texts.Line("game-menu.deleted"));
         }
-        catch (IOException e)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             SetMessage(Texts.Line("game-menu.delete-failed", ("reason", e.Message)));
         }

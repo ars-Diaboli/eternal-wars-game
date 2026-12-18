@@ -50,10 +50,17 @@ public partial class InspectorPanel : VBoxContainer
             }
         }
 
+        _form.Refused += result =>
+        {
+            Refused?.Invoke(result);
+            Callable.From(Refresh).CallDeferred();
+        };
         _form.ClosedChanged += () => settings?.Set(SettingsSection, ClosedKey, _form.Closed.Order().Select(p => p.ToString()).ToArray());
         Refresh();
         new RefreshScheduler(this, Refresh).OnlyWhileShown().On<UndoHistoryChanged>(editor.Events);
     }
+
+    public event Action<EditResult>? Refused;
 
     public void InspectHero(HeroId hero)
     {

@@ -240,7 +240,7 @@ public abstract partial class DocumentFileService<T> : Node
             {
                 write();
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException or NotSupportedException)
+            catch (Exception e) when (e is not OutOfMemoryException)
             {
                 failure = e.Message;
             }

@@ -84,7 +84,12 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
 
             if (caravan.DaysLeft > 0)
             {
-                var source = state.GetObject(caravan.Source);
+                if (state.FindObject(caravan.Source) is not { } source)
+                {
+                    Lose(caravan, "its source was lost");
+                    continue;
+                }
+
                 if (CaravanRules.FindRoute(state, player, source.VisitPosition, destination.VisitPosition) is null)
                 {
                     GoBack(caravan);

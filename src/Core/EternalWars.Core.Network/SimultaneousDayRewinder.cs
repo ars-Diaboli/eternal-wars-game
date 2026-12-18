@@ -24,6 +24,8 @@ internal static class SimultaneousDayRewinder
 
         var record = recordOf(null);
         var state = session.State;
+        record.CheckFinalDigest(state);
+        GameReplay.Replay(record, state.Content); // verify the full history before discarding the conflicted day
         var by = state.Options.HostPlayer ?? state.Players.First(p => p.IsHuman).Id;
         var again = GameReplay.Replay(
             record with { Commands = [.. record.Commands.Take(session.SimultaneousDayStart), new PlayTurnByTurnCommand(by, reason)], FinalDigest = null },

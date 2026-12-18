@@ -37,6 +37,23 @@ The architecture holds. Core never sees Godot, commands are the only way to chan
 
 ## Bugs and correctness risks
 
+**Disposition, 2026-12-18.** The findings below describe the reviewed revision. The implementation addresses B1–B18 and the fourteen smaller gaps. The owner selected the full [MP-5 proposal](../../memory-bank/decisions/multiplayer.md#adr-638-lan-reconnection-and-client-saves-2026-12-18).
+
+| Findings | Implementation and limits |
+| --- | --- |
+| B1–B3, B7, B10 | Protocol 8 uses empty heartbeat frames every five idle seconds and a twenty-second receive timeout. A fresh token lets a running client reclaim its seat at the same address. Hosts opt in to live saves. Finished games permit client saves. The feed removes movement counters, box contents, hidden guard details and other heroes' visit histories. F9 checks play state and asks before leaving a LAN game. Transient resets no longer end acceptance or announcements. The broader feed redesign remains under A2 and C2. |
+| B4–B6, B16, B17 | The session rejects nested commands and treats refusal after an event as a rule failure. The extended refusal check includes fog, memory, player and turn flags, and box collections. Digest 5 uses invariant formatting throughout. Versions 1–4 retain their original formatting. A second question cannot replace a pending one and battle completion closes only a battle question. |
+| B8, B18 | Battle copies preserve the round in which each side considered a cast. Enemy reach expires on a session change. The two generator v39 benchmarks kept their command counts and digests. Correctly rechecking routes after moves added 43 enemy reach calculations in Duel and 37 in Free for all. |
+| B9, B13, B14 | Artifact commands reject unknown IDs. Campaign handoff filters missing creatures, spells and artifacts. Stack counts, experience and resource arithmetic saturate. A failed planned swap is an invariant failure. |
+| B11, B15 | Ranking updates skip unreadable and newer files and preserve damaged files separately. The record loader and the streaming label reader reject newer saves and replays. |
+| B12 | Inspector and event variable numbers commit on submission, focus loss or a pause in stepping. A held arrow stays active until release. Refused edits show their reason on the status bar and refresh from the model. The panels still rebuild after a committed edit. |
+
+**Smaller gaps.** Building requirements must succeed before construction continues. A missing caravan source loses the caravan. Failed editor groups undo their edits and restore randomness. A second start fails, logged lists are snapshots, and unsafe mirror coordinates are refused. Autosave rotation replaces the current file with a backup in one operation. Editor settings use atomic writes, background autosave reports failures, and inaccessible save deletion refreshes the list. An invalid reward leaves its chest pending. Tree subscriptions reconnect on re-entry. Discovery probes individual LAN subnets. The simultaneous rewind verifies the record against the live state and replays the full history before truncating it. End-turn refusals reach the HUD and hidden hints are acknowledged through deferred app input.
+
+**Verification.** The solution built without warnings. All 5,300 tests passed, including socket heartbeat, rejoin, save policy, stale reach, casting, refusal, file-version and rollback cases. The invariant review and project guard ran. Five rendered scenarios passed. Inspected the LAN save option before and after toggling, quick load, the prologue with hints disabled, inspector selection and event form typing. A physical Wi-Fi dropout, multi-adapter discovery and LAN quick-load confirmation still need a two-machine playtest.
+
+### Original findings
+
 The two high-severity bugs are both in LAN play: a dropped player freezes the game (B1), and any client can read the whole game from its own save (B2). On the rules side the important risks are latent: paths where a refused or re-entrant command leaves the state and the command log out of step (B4, B5). That would break saves, replays and LAN sync, and today the check for it runs only in tests (B6).
 
 | ID | Finding and impact | Where | Severity | Fix |
@@ -181,4 +198,4 @@ The four small fixes protect saves, replays and LAN games; items 5 to 7 are the 
 11. **Run the Godot apps in CI** (Q1, Q2): a headless smoke job and a Windows leg. Medium.
 12. **Move the boundaries as areas are touched** (A1, A3, A4): AI and presentation assemblies, frozen migration steps, and a split `MapObjectsView`. Large, done bit by bit.
 
-Items 1, 3 and 7 go against accepted decisions (ADR-203 and ADR-230 for the silence timeout, ADR-196 for the F9 question and for client saves), so each waits on the owner's answer to MP-5 and a superseding ADR; the others follow from rules the project already states.
+The owner resolved MP-5 for items 1, 3 and 7 in ADR-638. See the [correctness disposition](#bugs-and-correctness-risks) for implementation and verification.

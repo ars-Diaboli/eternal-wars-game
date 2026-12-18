@@ -43,6 +43,7 @@ public partial class AdventureHud : CanvasLayer
     private Control _popUps = null!;
     private ColorRect _dim = null!;
     private DecisionPanel? _decisions;
+    public event Action<Core.Domain.Commands.GameCommand>? HintSkipped;
     private Control _cardFrame = null!;
     private Control _armyFrame = null!;
     private bool _paused;
@@ -293,6 +294,7 @@ public partial class AdventureHud : CanvasLayer
             _decisions.UseOpaqueBackground();
             popUps.AddChild(_decisions);
             _decisions.VisibilityChanged += RefreshDim;
+            _decisions.HintSkipped += command => HintSkipped?.Invoke(command);
             _decisions.Bind(_session, _context.PlaysHere, () => _context.ShowHints);
         }
 
@@ -374,6 +376,7 @@ public partial class AdventureHud : CanvasLayer
         if (playing)
         {
             EndTurnTile = new TurnPanel();
+            EndTurnTile.Refused += error => Status.Text = error;
             _layout.SetBottom(HudPart.EndTurn, Framed("EndTurnFrame", EndTurnTile));
             EndTurnTile.SizeFlagsVertical = Control.SizeFlags.Fill; // the hourglass fills the row's height
             EndTurnTile.Bind(_session, endTurn: true, mine: () => _context.PlaysHere(_session.State.CurrentPlayer.Id), listed: () => _context.ListedPlayer);

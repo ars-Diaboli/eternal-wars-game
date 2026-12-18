@@ -25,6 +25,8 @@ public sealed class GameSession
     private readonly List<GameCommand> _log = [];
     private readonly CommandHandlers _handlers = new();
     private long _published;
+    private bool _startingOrStarted;
+    private bool _dispatching;
     private readonly EventBus _outside = new(); // Events: everyone outside the rules
     private readonly ViewFailures _viewFailures = new(); // what they throw while a command runs, handed on once it is done (ADR-524)
     private int _unheard;
@@ -137,7 +139,9 @@ public sealed class GameSession
         {
             if (_unheard == 0)
             {
-                _viewFailures.Publish(_outside, e);
+                _dispatching = true;
+                try { _viewFailures.Publish(_outside, e); }
+                finally { _dispatching = false; }
             }
         });
     }
@@ -291,6 +295,12 @@ public sealed class GameSession
             throw new InvalidOperationException(notATournament); // the new-game screen asks first (ADR-366)
         }
 
+        if (_startingOrStarted || State.IsStarted)
+        {
+            throw new InvalidOperationException("The game has already started.");
+        }
+
+        _startingOrStarted = true;
         new Campaigns.CarriedHeroService(State, Bus).Place(); // before the placeholders: a carried hero takes one of its person's (ADR-241)
         new PlaceholderService(State, Bus).Resolve();
         Grail.Bury();
@@ -317,8 +327,19 @@ public sealed class GameSession
     public CommandResult Execute(GameCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
+        if (_viewFailures.Holding || _dispatching)
+        {
+            return CommandResult.Rejected("A command cannot run during another command or event.");
+        }
+
         using var views = _viewFailures.Hold();
-        var result = Run(command);
+        var result = Run(command switch
+        {
+            ChooseEventArmyCommand c => c with { Keep = Array.AsReadOnly(c.Keep.ToArray()) },
+            TransformCreaturesCommand c => c with { Orders = Array.AsReadOnly(c.Orders.ToArray()) },
+            RecruitManyCommand c => c with { Orders = Array.AsReadOnly(c.Orders.ToArray()) },
+            _ => command,
+        });
         views.Rethrow();
         return result;
     }
@@ -367,7 +388,8 @@ public sealed class GameSession
         // On a simultaneous day a command runs in its player's turn (ADR-197, ADR-451); between commands the game is in the turn it shows.
         using (Days.TurnOf(command))
         {
-            var before = CheckRefusals ? GameStateDigest.Describe(State) : null;
+            var published = _published;
+            var before = CheckRefusals ? GameStateDigest.DescribeForRefusal(State) : null;
             try
             {
                 // Handlers validate before they mutate, so a refusal leaves the state untouched. Only a rule's refusal is caught: any other
@@ -376,7 +398,7 @@ public sealed class GameSession
             }
             catch (CommandRefusedException e)
             {
-                if (before is not null && GameStateDigest.Describe(State) != before)
+                if (published != _published || before is not null && GameStateDigest.DescribeForRefusal(State) != before)
                 {
                     throw new InvalidOperationException($"{command} was refused ({e.Message}) after it had changed the game.", e);
                 }

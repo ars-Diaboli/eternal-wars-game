@@ -61,7 +61,7 @@ internal sealed class TownInspector : InspectorSection<Town>
         {
             var id = building;
             var level = buildings.AddSpin(building.Value, town.Level(building), 0, catalog.MaxLevel(building));
-            level.ValueChanged += value => form.Edit(() => editor.Towns.SetBuilding(town.Id, id, (int)value));
+            InspectorForm.OnNumber(level, false, value => form.Edit(() => editor.Towns.SetBuilding(town.Id, id, (int)value)));
         }
 
         panel.AddHeading("Dwellings (0 none, 1 built, 2 upgraded; at most 7, every tier reachable)");
@@ -71,7 +71,7 @@ internal sealed class TownInspector : InspectorSection<Town>
         {
             var id = line.Id;
             var level = dwellings.AddSpin($"T{line.Tier} {line.Name}", town.DwellingLevel(line.Id), 0, line.UpgradesTo is null ? 1 : 2);
-            level.ValueChanged += value => form.Edit(() => editor.Towns.SetDwelling(town.Id, id, (int)value));
+            InspectorForm.OnNumber(level, false, value => form.Edit(() => editor.Towns.SetDwelling(town.Id, id, (int)value)));
         }
 
         ShowGuildSpells(form, town);

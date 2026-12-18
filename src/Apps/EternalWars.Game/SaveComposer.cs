@@ -112,7 +112,15 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     {
         if (File.Exists(GameSaves.PathFor(parts.SettledSaveFolder(), GameSaves.QuickSaveName)))
         {
-            Load(GameSaves.PathFor(parts.SaveFolder, GameSaves.QuickSaveName), ask: false);
+            void Resume() => Load(GameSaves.PathFor(parts.SaveFolder, GameSaves.QuickSaveName), ask: false);
+            if (parts.Host is not null || parts.Client is not null)
+            {
+                ConfirmDialog.Open(parts.Menu, Texts.Key("lan.quick-load"), ConfirmDialog.Lines(Texts.Key("lan.leave")),
+                    Texts.Key("lan.quick-load"), Resume, cancelFirst: true);
+                return;
+            }
+
+            Resume();
         }
         else
         {

@@ -17,7 +17,8 @@ public static class LanAddress
 public static class LanListing
 {
     /// <summary>Whether a found game can be joined: the same version of the game, with a colour open.</summary>
-    public static bool CanJoin(LanGameFound game) => game.Info.Protocol == NetSerializer.ProtocolVersion && game.Info.OpenColours > 0;
+    public static bool CanJoin(LanGameFound game, bool canRejoin = false) =>
+        game.Info.Protocol == NetSerializer.ProtocolVersion && (canRejoin || game.Info.OpenColours > 0);
 
     /// <summary>A found game's line: its host, game, whether it is playing, its open colours and its address; or that it is another version.</summary>
     public static string Describe(LanGameFound game)

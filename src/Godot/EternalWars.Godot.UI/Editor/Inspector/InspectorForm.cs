@@ -232,28 +232,64 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
     /// </summary>
     public static void OnNumber(SpinBox spin, bool differs, Action<int> apply)
     {
-        spin.ValueChanged += number => apply((int)number);
-        if (!differs)
+        var line = spin.GetLineEdit();
+        var timer = new global::Godot.Timer { OneShot = true, WaitTime = 0.35 };
+        spin.AddChild(timer);
+        var committed = (int)spin.Value;
+        string? typed = null;
+        if (differs)
         {
-            return;
+            ShowDiffers(spin);
         }
 
-        ShowDiffers(spin);
-        var line = spin.GetLineEdit();
-        var (min, max) = ((int)spin.MinValue, (int)spin.MaxValue);
-        string? typed = null;
-        line.TextChanged += text => typed = text; // only the user's typing, not the box's own text
-        void Typed()
+        void Commit()
         {
-            if (int.TryParse(typed?.Trim(), out var number))
+            if (!spin.IsInsideTree() || spin.IsQueuedForDeletion())
             {
-                typed = null;
-                apply(Math.Clamp(number, min, max));
+                return;
+            }
+
+            if (Input.IsMouseButtonPressed(MouseButton.Left) && !timer.IsStopped())
+            {
+                timer.Start();
+                return;
+            }
+
+            timer.Stop();
+            var number = (int)spin.Value;
+            if (int.TryParse(typed?.Trim(), out var entered))
+            {
+                number = Math.Clamp(entered, (int)spin.MinValue, (int)spin.MaxValue);
+            }
+            else if (differs && committed == number)
+            {
+                return;
+            }
+
+            typed = null;
+            if (differs || number != committed)
+            {
+                differs = false;
+                committed = number;
+                spin.SetValueNoSignal(number);
+                apply(number);
             }
         }
 
-        line.TextSubmitted += _ => Typed();
-        line.FocusExited += Typed;
+        line.TextChanged += text => typed = text;
+        line.TextSubmitted += _ => Commit();
+        line.FocusExited += Commit;
+        spin.ValueChanged += _ => timer.Start();
+        timer.Timeout += () =>
+        {
+            if (Input.IsMouseButtonPressed(MouseButton.Left))
+            {
+                timer.Start();
+                return;
+            }
+
+            Commit();
+        };
     }
 
     /// <summary>The objects' yes-or-no field; while they differ its text ends in "(—)" and a click sets it on all.</summary>
@@ -318,12 +354,14 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
         return null;
     }
 
+    public event Action<EditResult>? Refused;
+
     /// <summary>Applies an edit unless the form is just filling its fields.</summary>
     public void Edit(Func<EditResult> edit)
     {
         if (!Filling && edit() is not EditResult.Ok and var result)
         {
-            GD.PushWarning($"Edit refused: {result}");
+            Refused?.Invoke(result);
         }
     }
 
@@ -407,7 +445,7 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
             void ApplySlot() => Edit(() => editor.Towns.SetGarrisonSlot(
                 holder, index, creature.Value() is { Length: > 0 } id ? new CreatureStack(id, (int)count.Value) : null));
             creature.Picked += _ => ApplySlot();
-            count.ValueChanged += _ => ApplySlot();
+            InspectorForm.OnNumber(count, false, _ => ApplySlot());
         }
     }
 
@@ -430,7 +468,7 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
             var creature = PicturePicker.Add(row, null, items, stack?.Creature.Value ?? "");
             var count = row.AddSpin("×", stack?.Count ?? 1, 1, 99999);
             creature.Picked += _ => changed();
-            count.ValueChanged += _ => changed();
+            InspectorForm.OnNumber(count, false, _ => changed());
             return (creature, count);
         }).ToList();
     }

@@ -30,6 +30,7 @@ public sealed class ProgressionService(GameState state, IEventPublisher events) 
             return;
         }
 
+        amount = Math.Min(amount, int.MaxValue - hero.Experience);
         hero.Experience += amount;
         events.Publish(new HeroExperienceGained(hero.Id, amount, hero.Experience));
         OfferNext();

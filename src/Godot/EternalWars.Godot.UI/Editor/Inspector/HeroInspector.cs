@@ -118,10 +118,10 @@ internal static class HeroInspector
         var tactics = stats.AddChoice("Tactics", Enum.GetValues<SkillLevel>().Where(s => s <= SkillLevel.Expert).Select(s => (s.ToString(), s)), hero.Tactics);
         void ApplyStats() => form.Edit(() => heroes.SetStats(
             hero.Id, (int)attack.Value, (int)defense.Value, tactics.Value(), (int)spellPower.Value, (int)knowledge.Value));
-        attack.ValueChanged += _ => ApplyStats();
-        defense.ValueChanged += _ => ApplyStats();
-        spellPower.ValueChanged += _ => ApplyStats();
-        knowledge.ValueChanged += _ => ApplyStats();
+        InspectorForm.OnNumber(attack, false, _ => ApplyStats());
+        InspectorForm.OnNumber(defense, false, _ => ApplyStats());
+        InspectorForm.OnNumber(spellPower, false, _ => ApplyStats());
+        InspectorForm.OnNumber(knowledge, false, _ => ApplyStats());
         tactics.Button.ItemSelected += _ => ApplyStats();
 
         var spirit = new HBoxContainer();
@@ -129,8 +129,8 @@ internal static class HeroInspector
         var morale = spirit.AddSpin("Morale", hero.Morale, -5, 5);
         var luck = spirit.AddSpin("Luck", hero.Luck, -5, 5);
         void ApplySpirit() => form.Edit(() => heroes.SetMoraleAndLuck(hero.Id, (int)morale.Value, (int)luck.Value));
-        morale.ValueChanged += _ => ApplySpirit();
-        luck.ValueChanged += _ => ApplySpirit();
+        InspectorForm.OnNumber(morale, false, _ => ApplySpirit());
+        InspectorForm.OnNumber(luck, false, _ => ApplySpirit());
 
         panel = form.In(InspectorPart.Contents);
         var machines = new HBoxContainer();
@@ -160,7 +160,7 @@ internal static class HeroInspector
             void ApplySlot() => form.Edit(() => heroes.SetArmySlot(
                 hero.Id, index, creature.Value() is { Length: > 0 } id ? new CreatureStack(id, (int)count.Value) : null));
             creature.Picked += _ => ApplySlot();
-            count.ValueChanged += _ => ApplySlot();
+            InspectorForm.OnNumber(count, false, _ => ApplySlot());
         }
 
         ShowSpells(form, hero);

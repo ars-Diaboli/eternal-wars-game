@@ -68,13 +68,8 @@ internal sealed partial class AdventureActionButtons : GridContainer
             .On<HeroDismissed>(session.Events);
 
         // Move follows the route shown on the map.
-        world.PathPreview.Shown += OnRouteChanged;
-        world.PathPreview.Cleared += Refresh;
-        TreeExiting += () =>
-        {
-            world.PathPreview.Shown -= OnRouteChanged;
-            world.PathPreview.Cleared -= Refresh;
-        };
+        this.WhileInTree(() => world.PathPreview.Shown += OnRouteChanged, () => world.PathPreview.Shown -= OnRouteChanged);
+        this.WhileInTree(() => world.PathPreview.Cleared += Refresh, () => world.PathPreview.Cleared -= Refresh);
     }
 
     private void OnRouteChanged(Core.Domain.Pathfinding.HeroPath _) => Refresh();

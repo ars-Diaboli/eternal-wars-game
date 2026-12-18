@@ -1,3 +1,4 @@
+using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Editor.Shell;
 using Godot;
 
@@ -16,8 +17,7 @@ public partial class OutputPanel : RichTextLabel
         ScrollFollowing = true;
         FocusMode = FocusModeEnum.Click; // for Ctrl+C on a selection
         Rewrite();
-        log.Written += OnWritten;
-        TreeExiting += () => log.Written -= OnWritten;
+        this.WhileInTree(() => log.Written += OnWritten, () => log.Written -= OnWritten);
     }
 
     private void OnWritten(string line, bool droppedOld)

@@ -30,6 +30,19 @@ public class AiMemoryTests
 
     private static AiContext Ai(GameSession session) => new(session, AiWeights.Default, controlHumanSlots: true);
 
+    [Fact]
+    public void MovingABlockerInvalidatesEnemyReachBeforeTheNextTurn()
+    {
+        var state = Create("B.A...");
+        var session = Start(state);
+        var threats = new ThreatMap(Ai(session));
+        var enemy = state.GetHero(B);
+        var beyond = new MapPosition(3, 0);
+        Assert.DoesNotContain(beyond, threats.ReachOf(enemy));
+        session.MoveTo(A, new MapPosition(4, 0));
+        Assert.Contains(beyond, threats.ReachOf(enemy));
+    }
+
     private static TargetValuer Valuer(GameSession session)
     {
         var ai = Ai(session);

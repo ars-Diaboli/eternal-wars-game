@@ -77,6 +77,27 @@ internal sealed class SeatManager
     /// </summary>
     public string? Choose(JoinRequest request, GameState state, out PlayerId seat)
     {
+        if (request.RejoinToken is { Length: 64 } token)
+        {
+            foreach (var (id, issued) in _tokens)
+            {
+                if (issued != token || !IsRemote(id) || state.GetPlayer(id).IsDefeated)
+                {
+                    continue;
+                }
+
+                if (_peers.FirstOrDefault(p => p.Seat == id) is { } stale)
+                {
+                    stale.Connection.Close("Rejoined on another link.");
+                    stale.Seat = null;
+                    stale.Feed = null;
+                }
+
+                seat = id;
+                return null;
+            }
+        }
+
         var free = _remoteSeats
             .Where(s => PlayerAt(s) is null && !(state.IsStarted && state.GetPlayer(s).IsDefeated))
             .OrderBy(s => _dropped.ContainsKey(s) ? 0 : 1)
@@ -96,6 +117,12 @@ internal sealed class SeatManager
 
     /// <summary>A player joined <paramref name="seat"/>: it no longer waits for one.</summary>
     public void Joined(PlayerId seat) => _dropped.Remove(seat);
+
+    private readonly Dictionary<PlayerId, string> _tokens = [];
+
+    public string IssueToken(PlayerId seat) => _tokens[seat] = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+
+    public string TokenFor(PlayerId seat) => _tokens[seat];
 
     /// <summary>
     /// Forgets a link that went down. A seated client's colour waits for a player again: returns who left and the chat's line for it; null for a

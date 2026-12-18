@@ -42,6 +42,20 @@ public sealed class VisitLog
     /// <summary>Whether anyone collected here.</summary>
     public bool IsSpent => CollectedWeek is not null;
 
+    internal VisitLog ForViewer(Game.GameState state, Common.PlayerId viewer)
+    {
+        var visits = new VisitLog { CollectedWeek = CollectedWeek };
+        foreach (var hero in state.AllHeroesOf(viewer))
+        {
+            if (_lastDay.TryGetValue(hero.Id.Value, out var day))
+            {
+                visits._lastDay[hero.Id.Value] = day;
+            }
+        }
+
+        return visits;
+    }
+
     /// <summary>Whether <paramref name="hero"/> may collect the reward today under <paramref name="scope"/>.</summary>
     public bool CanCollect(VisitScope scope, HeroId hero, GameDate date)
     {

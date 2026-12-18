@@ -1,3 +1,4 @@
+using EternalWars.Godot.Shared.Events;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor.Shell;
@@ -34,8 +35,7 @@ public partial class ToolbarView : HBoxContainer
             _buttons.Add((button, command));
         }
 
-        commands.StateChanged += Refresh;
-        TreeExiting += () => commands.StateChanged -= Refresh;
+        this.WhileInTree(() => commands.StateChanged += Refresh, () => commands.StateChanged -= Refresh);
         Refresh();
     }
 

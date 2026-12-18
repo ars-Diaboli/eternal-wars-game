@@ -131,8 +131,8 @@ internal sealed class TreasureChestInspector : InspectorSection<TreasureChest>
         fixedValues.Toggled += _ => ApplyChest();
         if (!shared.Differs)
         {
-            gold.ValueChanged += _ => ApplyChest();
-            experience.ValueChanged += _ => ApplyChest();
+            InspectorForm.OnNumber(gold, false, _ => ApplyChest());
+            InspectorForm.OnNumber(experience, false, _ => ApplyChest());
         }
     }
 }

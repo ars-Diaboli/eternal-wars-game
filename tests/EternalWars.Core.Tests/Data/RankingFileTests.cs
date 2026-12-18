@@ -23,6 +23,25 @@ public sealed class RankingFileTests : IDisposable
         }
     }
 
+    [Fact]
+    public void RankingUpdatesPreserveLockedNewerAndCorruptFiles()
+    {
+        var (record, finished) = WonGame();
+        var path = Path.Combine(_folder, RankingFile.FileName);
+        RankingFile.Save(path, Ranking.Empty);
+        using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Empty(RankingFile.AddGame(_folder, record, finished, false, When));
+        }
+
+        File.WriteAllText(path, """{"formatVersion":999,"rows":[]}""");
+        Assert.Empty(RankingFile.AddGame(_folder, record, finished, false, When));
+        Assert.Contains("999", File.ReadAllText(path), StringComparison.Ordinal);
+        File.WriteAllText(path, "{");
+        Assert.Single(RankingFile.AddGame(_folder, record, finished, false, When));
+        Assert.Equal("{", File.ReadAllText(Assert.Single(Directory.GetFiles(_folder, "*.corrupt"))));
+    }
+
     private static RankingEntry Row(int score, string player = "P") =>
         new(player, TownIds.Haven, "Map", null, null, false, Difficulty.Hard, null, 10, score, "Imp", "2026-10-29");
 

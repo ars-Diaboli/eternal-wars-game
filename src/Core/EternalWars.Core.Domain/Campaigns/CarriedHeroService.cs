@@ -80,12 +80,13 @@ public sealed class CarriedHeroService(GameState state, IEventPublisher events)
         hero.SpellPower = carried.SpellPower;
         hero.Knowledge = carried.Knowledge;
         hero.Skills.ReplaceWith(carried.Skills);
-        hero.SetSpells(carried.SpellBook, carried.Spells);
+        hero.SetSpells(carried.SpellBook, carried.Spells.Where(s => state.Spells.Contains(s.Key)).ToDictionary());
         hero.SetWarMachines(carried.WarMachines);
         var dressed = carried.Artifacts is not null || carried.Backpack is not null;
         if (dressed)
         {
-            hero.Artifacts.ReplaceWith(carried.Artifacts ?? [], carried.Backpack ?? [], state.Artifacts);
+            hero.Artifacts.ReplaceWith((carried.Artifacts ?? []).Where(state.Artifacts.Contains),
+                (carried.Backpack ?? []).Where(state.Artifacts.Contains), state.Artifacts);
         }
 
         if (carried.Army is { } army)
@@ -95,7 +96,7 @@ public sealed class CarriedHeroService(GameState state, IEventPublisher events)
                 hero.Army.Set(slot, null);
             }
 
-            foreach (var stack in army.Where(s => s.Slot is >= 0 and < Army.SlotCount && s.Count > 0))
+            foreach (var stack in army.Where(s => s.Slot is >= 0 and < Army.SlotCount && s.Count > 0 && state.Creatures.Contains(s.Creature)))
             {
                 hero.Army.Set(stack.Slot, new CreatureStack(stack.Creature, stack.Count));
             }

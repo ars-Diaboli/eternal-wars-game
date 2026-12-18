@@ -1,3 +1,4 @@
+using EternalWars.Godot.Shared.Events;
 using EternalWars.Core.Data.Stamps;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Objects;
@@ -63,8 +64,7 @@ internal sealed class EditComposer(EditorParts parts)
         var catalog = new BrowserCatalog(Editor.Catalog, Editor.Scenario.Creatures, Editor.Scenario.Artifacts);
         choice.Rebase(catalog.Find(choice.Entry?.Id ?? BuiltInMapObjects.TreasureChest));
         browser.Bind(catalog, choice, settings, () => StampFolder.Names(EditorFolders.Stamps), name => PasteStamp(name, null), Landscapes(), EditorFolders.Thumbnails);
-        choice.Changed += UseChoice;
-        browser.TreeExiting += () => choice.Changed -= UseChoice;
+        browser.WhileInTree(() => choice.Changed += UseChoice, () => choice.Changed -= UseChoice);
         return catalog;
     }
 

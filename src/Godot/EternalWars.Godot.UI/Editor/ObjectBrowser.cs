@@ -1,3 +1,4 @@
+using EternalWars.Godot.Shared.Events;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
@@ -146,13 +147,8 @@ public partial class ObjectBrowser : VBoxContainer
             ShowFavouriteIcon();
         };
 
-        _choice.Changed += OnChoice;
-        _choice.Placed += OnPlaced;
-        TreeExiting += () =>
-        {
-            _choice.Changed -= OnChoice; // the choice outlives this browser when another map is opened
-            _choice.Placed -= OnPlaced;
-        };
+        this.WhileInTree(() => _choice.Changed += OnChoice, () => _choice.Changed -= OnChoice);
+        this.WhileInTree(() => _choice.Placed += OnPlaced, () => _choice.Placed -= OnPlaced);
         Rebuild();
     }
 

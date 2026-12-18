@@ -87,6 +87,30 @@ public static class RankingFile
         }
     }
 
+    private static Ranking? LoadToUpdate(string path)
+    {
+        try
+        {
+            try
+            {
+                return Parse(File.ReadAllText(path), updating: true);
+            }
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+            {
+                return Ranking.Empty;
+            }
+            catch (Exception e) when (e is JsonException or ArgumentException)
+            {
+                File.Move(path, $"{path}.{Guid.NewGuid():N}.corrupt");
+                return Ranking.Empty;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     public static void Save(string path, Ranking ranking)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
@@ -101,14 +125,22 @@ public static class RankingFile
     /// The ranking in <paramref name="json"/>; an unreadable text is an empty ranking. A file before format 2 has its rows' difficulty names moved
     /// up one (ADR-225).
     /// </summary>
-    public static Ranking Read(string json)
+    public static Ranking Read(string json) => Parse(json, updating: false) ?? Ranking.Empty;
+
+    private static Ranking? Parse(string json, bool updating)
     {
         try
         {
             if (System.Text.Json.Nodes.JsonNode.Parse(json, new System.Text.Json.Nodes.JsonNodeOptions { PropertyNameCaseInsensitive = true })
                 is not System.Text.Json.Nodes.JsonObject root)
             {
-                return Ranking.Empty;
+                throw new JsonException("Invalid ranking.");
+            }
+
+            if (updating && root["formatVersion"] is System.Text.Json.Nodes.JsonValue version
+                && version.TryGetValue<long>(out var number) && number > Ranking.CurrentFormatVersion)
+            {
+                return null;
             }
 
             if (root["formatVersion"] is null)
@@ -121,9 +153,14 @@ public static class RankingFile
             }
 
             var read = root.Deserialize<Ranking>(JsonDefaults.Options);
-            return read is null ? Ranking.Empty : new Ranking([.. (read.RandomMaps ?? []).OfType<RankingEntry>()], [.. (read.Maps ?? []).OfType<RankingEntry>()]); // a damaged row is left out
+            if (read is null || (updating && (read.Maps is null || read.RandomMaps is null)))
+            {
+                throw new JsonException("Incomplete ranking.");
+            }
+
+            return updating && read.FormatVersion > Ranking.CurrentFormatVersion ? null : new Ranking([.. (read.RandomMaps ?? []).OfType<RankingEntry>()], [.. (read.Maps ?? []).OfType<RankingEntry>()]); // a damaged row is left out
         }
-        catch (JsonException)
+        catch (Exception e) when (!updating && e is JsonException or ArgumentException)
         {
             return Ranking.Empty;
         }
@@ -190,7 +227,10 @@ public static class RankingFile
         }
 
         var path = Path.Combine(folder, FileName);
-        var before = Load(path);
+        if (LoadToUpdate(path) is not { } before)
+        {
+            return [];
+        }
         var table = TableOf(record);
         var replay = $"{ReplayFolder}/{Guid.NewGuid():N}{GameRecordSerializer.FileExtension}";
         var ranking = before;

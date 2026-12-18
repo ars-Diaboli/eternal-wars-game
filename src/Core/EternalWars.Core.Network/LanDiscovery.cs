@@ -90,7 +90,15 @@ public sealed class LanAnnouncer : IDisposable
         }
     }
 
-    public void Dispose() => _udp.Dispose();
+    private volatile bool _stopped;
+    private volatile string? _fault;
+    public string? Fault => _fault;
+
+    public void Dispose()
+    {
+        _stopped = true;
+        _udp.Dispose();
+    }
 
     /// <summary>
     /// Whether a datagram is answered: only the probe itself, byte for byte, from this computer or a private or link-local network address. The
@@ -136,13 +144,18 @@ public sealed class LanAnnouncer : IDisposable
                     await _udp.SendAsync(JsonSerializer.SerializeToUtf8Bytes(_info), probe.RemoteEndPoint);
                 }
             }
-            catch (SocketException e) when (e.SocketErrorCode == SocketError.ConnectionReset)
+            catch (SocketException e) when (e.SocketErrorCode is SocketError.ConnectionReset or SocketError.ConnectionAborted or SocketError.NetworkUnreachable or SocketError.HostUnreachable)
             {
                 // A browser that has gone away (Windows reports it on the next receive).
             }
             catch (Exception e) when (e is SocketException or ObjectDisposedException)
             {
-                return; // closed
+                if (!_stopped)
+                {
+                    _fault = e.Message;
+                }
+
+                return;
             }
         }
     }
@@ -182,6 +195,38 @@ public sealed class LanBrowser : IDisposable
     {
         _round++;
         Send(IPAddress.Broadcast);
+        try
+        {
+            foreach (var adapter in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (adapter.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up)
+                {
+                    continue;
+                }
+
+                foreach (var local in adapter.GetIPProperties().UnicastAddresses)
+                {
+                    if (local.Address.AddressFamily != AddressFamily.InterNetwork || local.PrefixLength is < 1 or > 30 || IPAddress.IsLoopback(local.Address)
+                        || !LanAnnouncer.IsOnLocalNetwork(local.Address))
+                    {
+                        continue;
+                    }
+
+                    var bytes = local.Address.GetAddressBytes();
+                    var mask = local.IPv4Mask.GetAddressBytes();
+                    for (var i = 0; i < bytes.Length; i++)
+                    {
+                        bytes[i] |= (byte)~mask[i];
+                    }
+
+                    Send(new IPAddress(bytes));
+                }
+            }
+        }
+        catch (System.Net.NetworkInformation.NetworkInformationException)
+        {
+            // An adapter disappeared. The limited broadcast still went out.
+        }
         Send(IPAddress.Loopback);
     }
 

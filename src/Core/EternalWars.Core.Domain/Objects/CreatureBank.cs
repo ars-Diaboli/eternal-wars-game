@@ -79,8 +79,10 @@ public sealed class CreatureBank(MapObjectId id, MapObjectDefinition definition,
     /// <summary>The day the bank was plundered; null while it is full.</summary>
     public GameDate? PlunderedOn { get; internal set; }
 
+    internal bool HiddenGuard { get; set; }
+
     /// <summary>Whether a visit means a fight.</summary>
-    public bool IsGuarded => PlunderedOn is null && Guard.Count > 0;
+    public bool IsGuarded => HiddenGuard || PlunderedOn is null && Guard.Count > 0;
 
     public override string ToString() => $"{base.ToString()} guard {string.Join(',', Guard)} plundered {PlunderedOn?.AbsoluteDay}";
 }

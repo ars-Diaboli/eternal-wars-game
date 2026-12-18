@@ -267,7 +267,7 @@ public partial class Main : Node3D, IGameFlow
             case Key.F5 when _parts.Context is not null && _parts.Playing:
                 _saves.Save(GameSaves.QuickSaveName);
                 return true;
-            case Key.F9:
+            case Key.F9 when _parts.Context is not null && _parts.Playing && _parts.Session.State.Battle is null && _parts.BattleShown() is null:
                 _saves.QuickLoad();
                 return true;
             default:

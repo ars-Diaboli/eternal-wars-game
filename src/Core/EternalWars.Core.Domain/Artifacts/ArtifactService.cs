@@ -270,7 +270,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
     internal void Assemble(PlayerId player, HeroId heroId, Common.ArtifactId relic)
     {
         var hero = Own(player, heroId, exchangeAllowed: true);
-        var definition = state.Artifacts.Get(relic);
+        var definition = RequireArtifact(relic);
         if (!definition.IsAssembled)
         {
             throw new CommandRefusedException($"{definition.Name} is not an assembled relic.");
@@ -298,7 +298,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
     internal void TakeApart(PlayerId player, HeroId heroId, Common.ArtifactId relic)
     {
         var hero = Own(player, heroId, exchangeAllowed: true);
-        var definition = state.Artifacts.Get(relic);
+        var definition = RequireArtifact(relic);
         if (!definition.IsAssembled)
         {
             throw new CommandRefusedException($"{definition.Name} is not an assembled relic.");
@@ -340,7 +340,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
     internal void Equip(PlayerId player, HeroId heroId, Common.ArtifactId artifact)
     {
         var hero = Own(player, heroId, exchangeAllowed: true);
-        var definition = state.Artifacts.Get(artifact);
+        var definition = RequireArtifact(artifact);
         if (!hero.Artifacts.Backpack.Contains(artifact))
         {
             throw new CommandRefusedException($"{hero.Name} does not carry '{definition.Name}'.");
@@ -392,8 +392,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
 
         if (!hero.Artifacts.Wear(definition, blocks))
         {
-            hero.Artifacts.AddToBackpack(definition.Id);
-            throw new CommandRefusedException($"{definition.Name} does not fit.");
+            throw new InvalidOperationException($"{definition.Name} does not fit.");
         }
 
         events.Publish(new ArtifactEquipped(hero.Id, definition.Id, definition.Slot));
@@ -436,7 +435,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
             throw new CommandRefusedException(worn ? $"{from.Name} does not wear '{artifact}'." : $"{from.Name} does not have '{artifact}'.");
         }
 
-        var definition = state.Artifacts.Get(artifact);
+        var definition = RequireArtifact(artifact);
         var fit = wear ? Fit(to, definition) : default;
         if ((!wear || fit.Swap) && to.Artifacts.BackpackFull)
         {
@@ -565,6 +564,9 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         wornA.ForEach(d => events.Publish(new ArtifactGiven(a.Id, b.Id, d.Id)));
         wornB.ForEach(d => events.Publish(new ArtifactGiven(b.Id, a.Id, d.Id)));
     }
+
+    private ArtifactDefinition RequireArtifact(Common.ArtifactId id) =>
+        state.Artifacts.TryGet(id, out var definition) ? definition : throw new CommandRefusedException($"Unknown artifact {id}.");
 
     /// <summary>Wears an artifact whose room the plan checked; one that does not fit then is a planning fault, not a refusal.</summary>
     private void WearPlanned(Hero hero, ArtifactDefinition definition)

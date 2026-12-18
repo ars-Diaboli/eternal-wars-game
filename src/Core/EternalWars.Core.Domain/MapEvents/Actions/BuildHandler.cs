@@ -40,7 +40,11 @@ internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
             var top = Math.Min(level, line.UpgradesTo is null ? 1 : catalog.MaxLevel(dwelling));
             for (var l = town.DwellingLevel(line.Id) + 1; l <= top; l++)
             {
-                BuildRequirements(context, town, catalog.Get(dwelling, l), depth);
+                if (!BuildRequirements(context, town, catalog.Get(dwelling, l), depth))
+                {
+                    return;
+                }
+
                 construction.RaiseDwelling(town, line, l);
             }
 
@@ -66,7 +70,11 @@ internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
 
         for (var l = town.Level(building) + 1; l <= Math.Min(level, catalog.MaxLevel(building)); l++)
         {
-            BuildRequirements(context, town, catalog.Get(building, l), depth);
+            if (!BuildRequirements(context, town, catalog.Get(building, l), depth))
+            {
+                return;
+            }
+
             construction.Raise(town, building, l);
         }
     }
@@ -75,12 +83,18 @@ internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
     private static bool MayRaise(GameState state, Town town, Creatures.CreatureDefinition line) =>
         town.DwellingLevel(line.Id) > 0 || TownRules.CheckDwellingChoice(state, town, line.Id, 1) is null;
 
-    private static void BuildRequirements(MapEventActionContext context, Town town, BuildingLevel level, int depth)
+    private static bool BuildRequirements(MapEventActionContext context, Town town, BuildingLevel level, int depth)
     {
         foreach (var requirement in level.Requires.Where(r => TownRules.Level(context.State, town, r.Building) < r.Level))
         {
             Build(context, town, requirement.Building.Value, requirement.Level, depth + 1);
+            if (TownRules.Level(context.State, town, requirement.Building) < requirement.Level)
+            {
+                return false;
+            }
         }
+
+        return true;
     }
 
     protected override string Line(BuildAction action, GameState? state) => $"Build {action.Building}{(action.Level > 1 ? $" up to level {action.Level}" : "")}";

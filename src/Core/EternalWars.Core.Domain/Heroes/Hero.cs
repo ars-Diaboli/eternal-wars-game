@@ -48,6 +48,7 @@ public sealed class Hero(
     /// The moves counter of the game the hero was last added to (<see cref="Game.GameState.AddHero"/>), told whenever <see cref="Position"/>
     /// is set, so that game knows when its hero-by-tile index and route caches may be out of date without the hero knowing its game.
     /// </summary>
+    [field: NonSerialized]
     internal HeroMoveCounter? MoveCounter { get; set; }
 
     /// <summary>Up to seven creature stacks. Speed (<see cref="Creatures.CreatureDefinition.MapSpeed"/>) drives movement.</summary>

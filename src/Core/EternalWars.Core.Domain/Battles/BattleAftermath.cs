@@ -126,7 +126,7 @@ internal sealed class BattleAftermath(
             }
         }
 
-        if (state.PendingDecision is { } decision)
+        if (state.PendingDecision is BattleDecision decision)
         {
             _steps.Resolve(decision);
         }

@@ -50,6 +50,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
 
     /// <summary>The colour this computer plays; null until joined.</summary>
     public PlayerId? Seat { get; private set; }
+    public string? RejoinToken { get; private set; }
 
     /// <summary>The ground of the map (no object, no hero), as the host sent it; null until joined.</summary>
     public MapDocument? Ground { get; private set; }
@@ -70,7 +71,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     public TurnClock? Clock { get; private set; }
 
     /// <summary>Asks the host for <paramref name="seat"/>, or for any free colour.</summary>
-    public void Join(string name, PlayerId? seat = null) => connection.Send(new JoinRequest(NetSerializer.ProtocolVersion, name, seat, NetSerializer.Schema));
+    public void Join(string name, PlayerId? seat = null, string? rejoinToken = null) => connection.Send(new JoinRequest(NetSerializer.ProtocolVersion, name, seat, NetSerializer.Schema) { RejoinToken = rejoinToken });
 
     /// <summary>Asks for an open colour of the lobby in place of the one the client has.</summary>
     public void TakeSeat(PlayerId seat)
@@ -227,6 +228,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
             _session = GameSession.FollowingHost(state, bus);
             _session.Route = this;
             _mirror = new ViewMirror(state, _session.ViewSink!, accepted.Seat, bus);
+            RejoinToken = accepted.RejoinToken;
             (Seat, Ground) = (accepted.Seat, accepted.Ground);
         }
         catch (Exception e) when (StateCodec.IsShapeMismatch(e)) // nothing listens yet: whatever fails here is what the host sent

@@ -259,7 +259,7 @@ public partial class EventsPanel : ScrollContainer
         };
         row.AddChild(rename);
         var enabled = new CheckBox { Text = "Enabled at the start", ButtonPressed = definition.Enabled };
-        enabled.Toggled += on => _editor.MapEvents.Replace(name, definition with { Enabled = on });
+        enabled.Toggled += on => Check(_editor.MapEvents.Replace(name, definition with { Enabled = on }));
         row.AddChild(enabled);
 
         switch (definition.Kind)
@@ -331,10 +331,10 @@ public partial class EventsPanel : ScrollContainer
         {
             var id = town.Id.Value;
             var box = new CheckBox { Text = $"{town.Name} {town.VisitPosition}", ButtonPressed = definition.Towns.Contains(id) };
-            box.Toggled += on => _editor.MapEvents.Replace(definition.Name, definition with
+            box.Toggled += on => Check(_editor.MapEvents.Replace(definition.Name, definition with
             {
                 Towns = on ? [.. definition.Towns, id] : [.. definition.Towns.Where(t => t != id)],
-            });
+            }));
             flow.AddChild(box);
         }
 
@@ -567,13 +567,13 @@ public partial class EventsPanel : ScrollContainer
             var row = Row();
             row.AddChild(new Label { Text = name, CustomMinimumSize = UiSizes.Width(UiSizes.EventVariableWidth) });
             var spin = row.AddSpin(null, value, int.MinValue / 2, int.MaxValue / 2);
-            spin.ValueChanged += v => _editor.MapEvents.SetVariable(name, (int)v);
+            Inspector.InspectorForm.OnNumber(spin, false, v => Check(_editor.MapEvents.SetVariable(name, v)));
             var kept = new CheckBox { Text = "Kept", ButtonPressed = set.IsKept(name), TooltipText = "Kept for the next map: a campaign carries its value at the end of this map on." };
             var taken = new CheckBox { Text = "Taken", ButtonPressed = set.IsTaken(name), TooltipText = "Taken from the last map: in a campaign it starts with the value the last map kept." };
             row.AddChild(kept);
             row.AddChild(taken);
-            kept.Toggled += on => _editor.MapEvents.SetCampaignVariable(name, on, taken.ButtonPressed);
-            taken.Toggled += on => _editor.MapEvents.SetCampaignVariable(name, kept.ButtonPressed, on);
+            kept.Toggled += on => Check(_editor.MapEvents.SetCampaignVariable(name, on, taken.ButtonPressed));
+            taken.Toggled += on => Check(_editor.MapEvents.SetCampaignVariable(name, kept.ButtonPressed, on));
             Button(row, "Remove", () => _editor.MapEvents.RemoveVariable(name));
         }
 
@@ -611,12 +611,20 @@ public partial class EventsPanel : ScrollContainer
         return row;
     }
 
-    private static void Button(Container row, string text, Func<EditResult> edit) => Button(row, text, () =>
+    public event Action<EditResult>? Refused;
+
+    private void Check(EditResult result)
     {
-        if (edit() is not EditResult.Ok and var result)
+        if (result != EditResult.Ok)
         {
-            GD.PushWarning($"Edit refused: {result}");
+            Refused?.Invoke(result);
+            Later();
         }
+    }
+
+    private void Button(Container row, string text, Func<EditResult> edit) => Button(row, text, () =>
+    {
+        Check(edit());
     });
 
     private static void Button(Container row, string text, Action pressed)

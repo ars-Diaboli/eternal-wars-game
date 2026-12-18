@@ -24,6 +24,7 @@
 | [230](#adr-230-a-tcp-link-reads-and-writes-on-threads-of-its-own-adr-228-2026-11-19) | A TCP link reads and writes on threads of its own (ADR-228, 2026-11-19) | implemented |
 | [447](#adr-447-code-health-phase-3-messages-read-by-direction-waiting-links-capped-the-clients-shape-errors-discovery-kept-to-private-networks-adr-203-adr-228-adr-432-2026-11-30) | Code health Phase 3: messages read by direction, waiting links capped, the client's shape errors, discovery kept to private networks (ADR-203, ADR-228, ADR-432, 2026-11-30) | implemented |
 | [525](#adr-525-what-a-lan-host-takes-from-a-client-host-only-commands-no-command-that-changes-nothing-a-budget-per-colour-adr-192-adr-203-adr-447-2026-12-12) | What a LAN host takes from a client: host-only commands, no command that changes nothing, a budget per colour (ADR-192, ADR-203, ADR-447, 2026-12-12) | implemented |
+| [638](#adr-638-lan-reconnection-and-client-saves-2026-12-18) | LAN reconnection and client saves (2026-12-18) | implemented |
 
 
 ### ADR-098: LAN multiplayer: a host that hides the fog, saves, a simultaneous first week (MP-1, MP-2, 2026-10-29)
@@ -194,7 +195,7 @@ cannot look under its fog). *(proposal)* marks the agent's choices.
   left it; a colour the computer took over does not go back to a person.
 
 ### ADR-196: Saves of LAN games: the host's save goes on anywhere, a client saves the host's record (MP-3, ADR-099, roadmap, 2026-11-16)
-**Status**: implemented (2026-11-16), the roadmap's saves item. *(proposal)* marks the agent's choices.
+**Status**: superseded in part by ADR-638. Implemented (2026-11-16), the roadmap's saves item. *(proposal)* marks the agent's choices.
 
 - **The host saves** as on one computer (save, quick save, autosave), the whole game.
 - **A client's save is the host's whole record** (ADR-099): Save and F5 ask the host for the game's record, labelled with the save's name,
@@ -321,7 +322,7 @@ change; no protocol change.
   colours or factions in between.
 
 ### ADR-203: What a link may cost a LAN host (ADR-192, ADR-194, ADR-196, 2026-11-17)
-**Status**: implemented; extended by ADR-228 (sends that never wait, the chat's allowance, the lobby's waiting players), whose record interval per colour replaces the one per link here. No rule, save, map or protocol format changes.
+**Status**: superseded in part by ADR-638. Implemented; extended by ADR-228 (sends that never wait, the chat's allowance, the lobby's waiting players), whose record interval per colour replaces the one per link here. No rule, save, map or protocol format changes.
 
 - **Why**: anyone on the network can connect to a host. A link read any length up to 64 MB and allocated it before the body came, could wait
   for ever without joining, any number could, a `Poll` read everything a link had sent, a message whose reading threw anything but a
@@ -429,7 +430,7 @@ it and after it refuse each other's joins; no rule, save, map or protocol format
   runtime base type and none of its fields.
 
 ### ADR-230: A TCP link reads and writes on threads of its own (ADR-228, 2026-11-19)
-**Status**: implemented (2026-11-19); replaces ADR-228's background task for sends. No rule, save, map or protocol format change.
+**Status**: superseded in part by ADR-638. Implemented (2026-11-19); replaces ADR-228's background task for sends. No rule, save, map or protocol format change.
 
 - **Why**: ADR-228's writer was a thread-pool task with a cancellation timer counted from each piece, and the timer was never stopped
   once a piece went out, so a link idle for longer than `SendTimeout` (30 seconds, a normal pause in a game) was dropped on its next send.
@@ -494,3 +495,14 @@ it and after it refuse each other's joins; no rule, save, map or protocol format
 - **Left**: eight idle links still block joining; the listener accepts on every interface while discovery answers private
   networks only (for players on an overlay network, who type the address).
 - **Checked**: `LanClientCommandTests`, `NetLimitsTests`, a refusal test beside each of the seven commands, `OlderRecordTests`.
+
+### ADR-638: LAN reconnection and client saves (2026-12-18)
+**Status**: implemented. Answers MP-5 and supersedes the idle link, live record and quick load rules of ADR-196, ADR-203 and ADR-230.
+
+A sleeping computer could hold a colour indefinitely. A player saving an unfinished game could read every hidden object and command.
+The owner selected all three changes proposed in MP-5. Protocol 8 uses an empty frame after five idle seconds and a twenty-second
+receive timeout. The host issues a fresh random token when seating a client. The running client remembers it by address and port,
+so a new connection can replace the old one immediately. A dropped colour still follows the normal pause and handover rules.
+
+The host controls disclosure at the record request. Live saves default to off. Completed games remain exportable by clients.
+F9 asks before leaving a LAN session. The protocol still assumes trusted LAN participants and does not authenticate identities.

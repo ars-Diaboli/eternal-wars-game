@@ -30,6 +30,7 @@ public class LanRulesTests
         var full = found with { Info = info with { OpenColours = 0, Started = true } };
         Assert.Equal("Ann: Two Towns, playing, no open colour (10.0.0.5:47820)", LanListing.Describe(full));
         Assert.False(LanListing.CanJoin(full));
+        Assert.True(LanListing.CanJoin(full, canRejoin: true));
     }
 
     [Fact]

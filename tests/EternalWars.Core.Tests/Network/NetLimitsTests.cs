@@ -254,6 +254,25 @@ public class NetLimitsTests
     }
 
     [Fact]
+    public void AnIdleLinkSendsAnEmptyFrameAndBoundsItsReceiveWait()
+    {
+        using var server = new TcpListener(IPAddress.Loopback, 0);
+        server.Start();
+        using var raw = new TcpClient("127.0.0.1", ((IPEndPoint)server.LocalEndpoint).Port) { ReceiveTimeout = 12_000 };
+        using var socket = server.AcceptTcpClient();
+        using var link = new TcpConnection(socket);
+        Assert.InRange(socket.ReceiveTimeout, 20_000, 21_000);
+        Span<byte> frame = stackalloc byte[4];
+        raw.GetStream().ReadExactly(frame);
+        Assert.Equal(0, BinaryPrimitives.ReadInt32BigEndian(frame));
+        raw.GetStream().Write(frame);
+        raw.GetStream().Write(TcpConnection.Frame(new ChatLine("", "after ping")));
+        NetMessage? received = null;
+        Until(() => link.TryReceive(out received));
+        Assert.Equal(new ChatLine("", "after ping"), received);
+    }
+
+    [Fact]
     public void OverTcp_ALinkIdleForLongerThanTheSendTimeout_StillSends()
     {
         var server = new TcpListener(IPAddress.Loopback, 0);
@@ -805,7 +824,7 @@ public class NetLimitsTests
         var session = new GameSession(state);
         session.Start();
         var time = new ManualTime();
-        var host = new GameHost(session, [Red]) { Time = time, RecordOf = name => GameReplay.Record(initial, session, name) };
+        var host = new GameHost(session, [Red]) { Time = time, AllowLiveClientSaves = true, RecordOf = name => GameReplay.Record(initial, session, name) };
         return (session, host, time);
     }
 

@@ -71,7 +71,8 @@ public static class GameSaves
         AtomicFile.Write(temp, write);
         if (File.Exists(current))
         {
-            File.Move(current, PathFor(folder, AutosavePreviousName), overwrite: true);
+            File.Replace(temp, current, PathFor(folder, AutosavePreviousName));
+            return;
         }
 
         File.Move(temp, current, overwrite: true);

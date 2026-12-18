@@ -41,9 +41,14 @@ internal static class BattleAiCasting
         }
 
         var lookAhead = level >= BattleAiLevel.CastAhead && mayLookAhead;
-        if (lookAhead && !IsFirstTurnOfRound(battle, unit))
+        if (lookAhead)
         {
-            return; // the round's cast was weighed on the side's first turn (asked first: weighing the casts draws nothing and changes nothing)
+            if (battle.CastWeighedRound.TryGetValue(side, out var round) && round == battle.Round)
+            {
+                return;
+            }
+
+            battle.CastWeighedRound[side] = battle.Round;
         }
 
         var options = CastOptions(battle, side);
@@ -123,14 +128,6 @@ internal static class BattleAiCasting
 
     /// <summary>Mixed into the battle's generator state for the look-ahead's own, so that it neither foresees nor draws this battle's rolls.</summary>
     private const ulong LookAheadSeed = 0x5EED_A11E_AD00_0188;
-
-    /// <summary>
-    /// Whether this is the side's first turn of the round (ADR-188 e): the unit has not waited, and every other own stack but a war machine is still
-    /// to act. The look-ahead is tried then only, so that it costs a few plays a round.
-    /// </summary>
-    private static bool IsFirstTurnOfRound(BattleState battle, BattleUnit unit) =>
-        !battle.WaitedThisRound.Contains(unit.Id)
-        && battle.LivingUnitsOf(unit.Side).All(u => u == unit || u.IsMachine || battle.Queue.Contains(u.Id));
 
     /// <summary>
     /// What the side has at the end of the next round if the hero casts <paramref name="option"/> now, or nothing (null): a copy of the battle with

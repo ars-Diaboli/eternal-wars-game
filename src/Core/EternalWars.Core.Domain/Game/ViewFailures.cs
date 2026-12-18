@@ -12,7 +12,8 @@ namespace EternalWars.Core.Domain.Game;
 /// </summary>
 internal sealed class ViewFailures
 {
-    private int _depth; // commands running, the outermost first: a view may give a command of its own while it hears one
+    private int _depth;
+    public bool Holding => _depth != 0;
     private List<ExceptionDispatchInfo>? _held;
 
     /// <summary>Holds the outside subscribers' failures until <see cref="Scope.Rethrow"/> of the outermost scope; disposing it drops what is left.</summary>

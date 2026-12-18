@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
 using Godot;
@@ -22,6 +23,8 @@ public partial class MultiplayerScreen : PanelContainer
 
     /// <summary>"Host a game", with the player's name.</summary>
     public event Action<string>? HostRequested;
+
+    public bool AllowLiveClientSaves { get; private set; }
 
     /// <summary>"Host a saved game", with the player's name.</summary>
     public event Action<string>? HostSavedRequested;
@@ -48,6 +51,9 @@ public partial class MultiplayerScreen : PanelContainer
         var saved = new Button { Text = "Host a saved game", TooltipText = "Go on with a saved game, the players on this network joining its colours" };
         saved.Pressed += () => HostSavedRequested?.Invoke(PlayerName);
         rows.AddChild(saved);
+        var saves = new CheckBox { Text = Texts.Key("lan.live-saves") };
+        saves.Toggled += enabled => AllowLiveClientSaves = enabled;
+        rows.AddChild(saves);
 
         rows.AddChild(new Label { Text = "Games on this network" });
         rows.AddChild(_games);

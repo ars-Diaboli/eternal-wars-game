@@ -50,6 +50,14 @@ public class TemplateMirrorTests
     }
 
     [Fact]
+    public void MakeMirror_RefusesCoordinatesBeyondUnitPrecision()
+    {
+        var session = Mirrored();
+        var id = session.AddZone(ZoneType.Treasure, 1, 1e20)!;
+        Assert.Null(session.MakeMirror([id]));
+    }
+
+    [Fact]
     public void MakeMirror_AddsTheZonesImage_WithItsConnections_AsOneValidStep()
     {
         var session = Mirrored();

@@ -30,7 +30,7 @@ public static class GameStateDigest
     public const int FourthVersion = 4;
 
     /// <summary>The version a new record's digest is computed with.</summary>
-    public const int CurrentVersion = FourthVersion;
+    public const int CurrentVersion = 5; // invariant nested values
 
     /// <summary>The digest of <paramref name="state"/> in <paramref name="version"/> (<see cref="CurrentVersion"/> when left out).</summary>
     public static string Compute(GameState state, int version = CurrentVersion)
@@ -50,11 +50,50 @@ public static class GameStateDigest
     }
 
     /// <summary>
-    /// Writes the canonical text, the one path of <see cref="Compute"/> and <see cref="Describe"/>. A line's holes are formatted in the invariant
-    /// culture (<see cref="DigestLine"/>); a hole that is a string made by an interpolation of its own keeps that interpolation's culture, as each
-    /// version's text was written.
+    /// Writes nested interpolations and record text in the same culture as the outer lines.
     /// </summary>
     private static void Write(GameState state, int version, DigestWriter w)
+    {
+        if (version <= FourthVersion)
+        {
+            WriteLines(state, version, w); // legacy records used the caller’s culture for nested values
+            return;
+        }
+
+        var previous = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
+            WriteLines(state, version, w);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    internal static string DescribeForRefusal(GameState state)
+    {
+        var text = new System.Text.StringBuilder(Describe(state));
+        foreach (var player in state.Players)
+        {
+            var id = player.Id;
+            text.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"{id} {player.IsHuman} {player.TookPart} {player.HadTown} {state.TurnSlots.DoneToday.Contains(id)} {state.TurnSlots.BegunToday.Contains(id)}");
+            text.AppendJoin(',', state.Fog.ExploredOf(id)).AppendLine();
+            text.AppendJoin(',', state.Fog.SightOf(id)).AppendLine();
+            text.AppendJoin(',', state.Memory.Of(id)).AppendLine();
+        }
+
+        foreach (var box in state.Objects.OfType<Objects.PandorasBox>())
+        {
+            var contents = box.Contents;
+            text.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"{box.Id} skills {string.Join(',', contents.Skills)} artifacts {string.Join(',', contents.Artifacts)} creatures {string.Join(',', contents.Creatures)}");
+        }
+
+        return text.ToString();
+    }
+
+    private static void WriteLines(GameState state, int version, DigestWriter w)
     {
         if (version is < FirstVersion or > CurrentVersion)
         {

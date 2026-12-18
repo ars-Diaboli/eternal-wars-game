@@ -97,7 +97,16 @@ public partial class TurnPanel : BoxContainer
     }
 
     /// <summary>Ends the current player's turn.</summary>
-    public void EndTurnNow() => _session.Execute(new EndTurnCommand(_session.State.CurrentPlayer.Id));
+    public void EndTurnNow()
+    {
+        var result = _session.Execute(new EndTurnCommand(_session.State.CurrentPlayer.Id));
+        if (!result.IsAccepted && result.Error is { } error)
+        {
+            Refused?.Invoke(error);
+        }
+    }
+
+    public event Action<string>? Refused;
 
     /// <summary>Whether End turn can be pressed now: this screen's player's turn.</summary>
     public bool CanEndTurn => _endTurn is { Visible: true } && _mine();

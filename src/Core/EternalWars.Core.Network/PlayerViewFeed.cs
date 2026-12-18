@@ -149,7 +149,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         var everything = _everything || LooksAtEverything;
         PartialUpdates += everything ? 0 : 1;
 
-        // Every hero writes the game's count of hero moves (a town its garrison hero's): once it moves on, they all differ from what was sent.
+        // Recheck visibility after movement. The shared movement counter itself stays off the wire.
         var heroesMoved = _heroMoves != state.HeroMoveCount;
         _heroMoves = state.HeroMoveCount;
         var changes = new List<ViewChange>();
@@ -454,7 +454,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
 
             if (Owns(mapObject) || (known.Contains(mapObject.Id) && InSight(mapObject)))
             {
-                Put(changes, piece, mapObject);
+                Put(changes, piece, mapObject.ForViewer(state, viewer));
             }
         }
 

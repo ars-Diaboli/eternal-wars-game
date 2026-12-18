@@ -20,7 +20,10 @@ public abstract record NetMessage;
 /// <param name="Schema">
 /// The client's <see cref="NetSerializer.Schema"/>, the shape of the game's pieces its views carry; the host refuses another (ADR-218).
 /// </param>
-public sealed record JoinRequest(int Protocol, string Name, PlayerId? Seat = null, string? Schema = null) : NetMessage;
+public sealed record JoinRequest(int Protocol, string Name, PlayerId? Seat = null, string? Schema = null) : NetMessage
+{
+    public string? RejoinToken { get; init; }
+}
 
 /// <summary>
 /// The host gives the client <paramref name="Seat"/> and what of the game never changes and hides nothing (ADR-193): the ground of the map
@@ -32,7 +35,10 @@ public sealed record JoinRequest(int Protocol, string Name, PlayerId? Seat = nul
 /// <param name="Players">Every player of the game, in its order.</param>
 /// <param name="Options">The game's <c>GameOptions</c> (<see cref="StateCodec"/>), its seed zeroed.</param>
 /// <param name="Rules">The scenario's <c>ScenarioRules</c> (<see cref="StateCodec"/>).</param>
-public sealed record JoinAccepted(PlayerId Seat, MapDocument Ground, IReadOnlyList<PlayerSeat> Players, JsonNode Options, JsonNode Rules) : NetMessage;
+public sealed record JoinAccepted(PlayerId Seat, MapDocument Ground, IReadOnlyList<PlayerSeat> Players, JsonNode Options, JsonNode Rules) : NetMessage
+{
+    public string? RejoinToken { get; init; }
+}
 
 /// <summary>A player of the game as everyone may know it: its colour, name, whether a person plays it and its team.</summary>
 public sealed record PlayerSeat(PlayerId Id, string Name, bool IsHuman, TeamId Team);
@@ -138,7 +144,7 @@ public sealed record ClockUpdate(TurnClock Clock) : NetMessage;
 public static class NetSerializer
 {
     /// <summary>Raised whenever a message changes shape; a host and a client of different versions do not play together.</summary>
-    public const int ProtocolVersion = 7;
+    public const int ProtocolVersion = 8;
 
     /// <summary>
     /// A hash of every field the views carry (<see cref="StateCodec.SchemaHash"/>, ADR-218): two builds whose game pieces differ have different

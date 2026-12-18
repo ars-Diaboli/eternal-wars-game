@@ -294,6 +294,10 @@ transform.warning,This conversion is permanent. The original stacks will be lost
 transform.confirm,Convert
 save.delete,Delete “{name}” permanently?
 game-menu.delete-confirm,Delete save
+editor.refused,Edit refused — {reason}
+lan.live-saves,Allow client saves during play (reveals the full map)
+lan.quick-load,Load quick save
+lan.leave,Leave the LAN game? If you host this ends the game for everyone.
 save.overwrite,Replace “{name}” with the current game?
 save.replace,Overwrite
 turn.jump,{hero} · {points} MP

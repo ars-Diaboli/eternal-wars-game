@@ -41,6 +41,8 @@ public partial class DecisionPanel : PanelContainer
     private GameSession _session = null!;
     private object? _shownDecision; // the question the panel was last refreshed with
     private Func<Core.Domain.Common.PlayerId, bool> _playsHere = null!;
+    public event Action<GameCommand>? HintSkipped;
+
     private Func<bool> _showHints = () => true;
     private DecisionCard _card = null!;
 
@@ -49,8 +51,7 @@ public partial class DecisionPanel : PanelContainer
 
     /// <summary>
     /// <paramref name="playsHere"/> says whose questions are asked at this screen (ADR-192): every human's by default; a battle's stays shown, its
-    /// buttons are the battle's own. <paramref name="showHints"/> says whether a map event's hint is shown (ADR-474); not, the card answers it
-    /// unseen.
+    /// buttons are the battle's own. <paramref name="showHints"/> says whether a map event's hint is shown (ADR-474); the input controller acknowledges hidden hints.
     /// </summary>
     public void Bind(GameSession session, Func<Core.Domain.Common.PlayerId, bool>? playsHere = null, Func<bool>? showHints = null)
     {
@@ -112,7 +113,7 @@ public partial class DecisionPanel : PanelContainer
         if (_shownDecision is MapEventDecision { Hint: true } && !_showHints() && _playsHere(_session.State.CurrentPlayer.Id))
         {
             Visible = false;
-            Answer(new AnswerMapEventCommand(_session.State.CurrentPlayer.Id, 0)); // the hints are off: read unseen (ADR-474)
+            HintSkipped?.Invoke(new AnswerMapEventCommand(_session.State.CurrentPlayer.Id, 0)); // the hints are off: read unseen (ADR-474)
             return;
         }
 

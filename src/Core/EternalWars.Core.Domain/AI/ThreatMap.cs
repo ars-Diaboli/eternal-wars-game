@@ -16,15 +16,14 @@ internal sealed class ThreatMap(AiContext ai)
 {
     private readonly GameState _state = ai.State;
     private readonly Dictionary<PlayerId, List<(Hero Enemy, long Power, IReadOnlySet<MapPosition> Reach)>> _threats = [];
-    private int _threatsAt = -1;
+    private long _threatsAt = -1;
     private readonly Dictionary<(HeroId, MapPosition), IReadOnlySet<MapPosition>> _reach = [];
     private PathFinder? _paths;
     private PathFinder.CostMap? _flood;
 
-    /// <summary>How many objects the map held when <see cref="_reach"/> was worked out: a guard beaten or a thing taken can open the way.</summary>
-    private int _reachObjects = -1;
+    private long _reachAt = -1;
 
-    /// <summary>Forgets the enemies' reach at the start of a turn (it holds while the enemy does not move and no object leaves the map).</summary>
+    /// <summary>Forgets the enemies' reach at the start of a turn.</summary>
     public void BeginTurn() => _reach.Clear();
 
     /// <summary>
@@ -36,10 +35,10 @@ internal sealed class ThreatMap(AiContext ai)
     /// <summary><see cref="Threats"/> as the list it is, which the questions of every tile walk without an enumerator.</summary>
     private List<(Hero Enemy, long Power, IReadOnlySet<MapPosition> Reach)> ThreatList(PlayerId owner)
     {
-        if (_threatsAt != ai.Session.CommandLog.Count)
+        if (_threatsAt != ai.Session.ChangeStamp)
         {
             _threats.Clear();
-            _threatsAt = ai.Session.CommandLog.Count;
+            _threatsAt = ai.Session.ChangeStamp;
         }
 
         if (!_threats.TryGetValue(owner, out var threats))
@@ -66,14 +65,14 @@ internal sealed class ThreatMap(AiContext ai)
     /// so it assumes the enemy knows the ground and every hero). Its routes stop at a hero (whoever's: the place counts as one it could strike
     /// at), an object's entrance and a guarded tile, whose monster it reaches too; a border post it has no key for and a Quest Gate whose quest
     /// it does not meet it does not reach; it passes its own and allied garrisons and goes through gates. It reads the enemy's real keys and
-    /// quest, as its path finder would. Kept for the turn (the enemy does not move during it) while no object leaves the map.
+    /// quest, as its path finder would. A moving hero can also block or open a route.
     /// </summary>
     public IReadOnlySet<MapPosition> ReachOf(Hero enemy)
     {
-        if (_reachObjects != _state.Objects.Count)
+        if (_reachAt != ai.Session.ChangeStamp)
         {
             _reach.Clear();
-            _reachObjects = _state.Objects.Count;
+            _reachAt = ai.Session.ChangeStamp;
         }
 
         if (_reach.TryGetValue((enemy.Id, enemy.Position), out var known))

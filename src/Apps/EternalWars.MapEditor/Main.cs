@@ -84,7 +84,7 @@ public partial class Main : Node3D
         camera.Zoomed += () => _parts.StatusBar.ShowZoom(camera.ZoomPercent);
         AddChild(_sun = new DirectionalLight3D { RotationDegrees = new Vector3(-55, -35, 0) });
         AddChild(_parts.Overlays);
-        var settings = _parts.Settings = new EditorSettingsFile(Path.Combine(EditorFolders.Data, EditorSettingsFile.FileName));
+        var settings = _parts.Settings = new EditorSettingsFile(Path.Combine(EditorFolders.Data, EditorSettingsFile.FileName), Core.Data.AtomicFile.WriteAllText);
         _parts.Preferences = PreferencesStore.Read(settings);
         var files = _parts.Files = new FileService { Name = "Files" };
         AddChild(files);
@@ -488,6 +488,7 @@ public partial class Main : Node3D
         var inspector = new InspectorPanel { Name = "Inspector" };
         workspace.AddTab(EditorRegion.Right, inspector, UiIcon.Inspector);
         inspector.Bind(editor, settings);
+        inspector.Refused += result => _parts.Say(Core.Domain.Localisation.Texts.Line("editor.refused", ("reason", result.ToString())));
         var toolContext = _parts.ToolContext = new EditorToolContext(editor, inspector, _parts.Say) {
             PreviewAtmosphere = PreviewAtmosphere,
             Marks = _parts.SelectionView, Route = _parts.World!.PathPreview, VisibleArea = _view.VisibleTiles, Clipboard = _parts.Clipboard, Choice = _parts.Choice,
@@ -511,6 +512,7 @@ public partial class Main : Node3D
         var events = _parts.Events = new EventsPanel { Name = "Events" }.Tag("Map events"); // F1 (ADR-276): not the inspector's Events section
         workspace.AddTab(EditorRegion.Right, events, UiIcon.Events);
         events.Bind(editor, MapEventNodeJson.Instance);
+        events.Refused += result => _parts.Say(Core.Domain.Localisation.Texts.Line("editor.refused", ("reason", result.ToString())));
         var generate = _parts.Generate = new GeneratePanel { Name = "Generate" }; // the new-map wizard ends in it with a template
         workspace.AddTab(EditorRegion.Right, generate, UiIcon.Generate);
         _generator.Reload();

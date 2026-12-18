@@ -308,10 +308,21 @@ public static class GameRecordSerializer
     public static GameRecordDocument Deserialize(ReadOnlySpan<byte> utf8)
     {
         var (record, map) = VersionsOf(utf8);
-        return (Upgrade(utf8, record, map) is { } upgraded
+        CheckVersion(record);
+        var result = (Upgrade(utf8, record, map) is { } upgraded
             ? upgraded.Deserialize<GameRecordDocument>(ReadOptions)
             : JsonSerializer.Deserialize<GameRecordDocument>(utf8, ReadOptions))
             ?? throw new FormatException("Replay file is empty.");
+        CheckVersion(result.FormatVersion);
+        return result;
+    }
+
+    internal static void CheckVersion(int? version)
+    {
+        if (version > GameRecordDocument.CurrentFormatVersion)
+        {
+            throw new FormatException($"Game record version {version} requires a newer game.");
+        }
     }
 
     /// <summary>The record's JSON upgraded to the current format; null when it needs nothing (it is then read as it is).</summary>

@@ -22,6 +22,11 @@ internal sealed class DecisionSteps(GameState state, IEventPublisher events)
     /// <summary>Opens a decision: it becomes pending, then <see cref="DecisionRequested"/>.</summary>
     internal void Ask(PendingDecision decision)
     {
+        if (state.PendingDecision is not null)
+        {
+            throw new InvalidOperationException("Another decision is pending.");
+        }
+
         state.PendingDecision = decision;
         events.Publish(new DecisionRequested(decision));
     }

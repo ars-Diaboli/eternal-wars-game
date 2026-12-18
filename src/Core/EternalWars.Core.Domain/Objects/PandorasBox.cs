@@ -133,7 +133,9 @@ public sealed class PandorasBox(
     /// <summary>Shown when the box opens; null for none.</summary>
     public string? Message { get; internal set; } = message;
 
-    public bool IsGuarded => Guard.Count > 0;
+    internal bool HiddenGuard { get; set; }
+
+    public bool IsGuarded => HiddenGuard || Guard.Count > 0;
 }
 
 public static class PandorasBoxRules

@@ -55,6 +55,7 @@ publish/subscribe layer.
   logs it and settles the game, then throws what the views threw (one as itself, several as one `AggregateException`); a view's
   `CommandRefusedException` is not a refusal. Outside a command (a LAN client's updates from its host) a view's failure is one more
   failure of the rules' bus, thrown once its publish is done.
+- A nested `Execute` during start, command execution or view dispatch returns a rejection. A rule refusing after publishing an event throws an invariant failure. Views schedule follow-up input after dispatch.
 - **A view hears its own turn's battle and question** (ADR-366): on a simultaneous day each open turn has its own battle and question, and
   a command's events are published while the game is in that command's turn. A view that shows a battle or a question hears only its own
   turn's: `BattleView3D` the events while `GameState.SlotPlayer` is the turn whose battle it opened, the HUD's question panels while

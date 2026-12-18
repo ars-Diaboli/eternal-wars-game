@@ -54,15 +54,17 @@ public readonly record struct ResourceSet(
         Add(a.Crystal, b.Crystal), Add(a.Mercury, b.Mercury), Add(a.Sulfur, b.Sulfur));
 
     // Automatic income cannot be refused. Voluntary transfers check capacity before spending.
-    private static int Add(int a, int b) => (int)Math.Clamp((long)a + b, int.MinValue, int.MaxValue);
+    private static int Add(int a, int b) => Clamp((long)a + b);
+
+    private static int Clamp(long value) => (int)Math.Clamp(value, int.MinValue, int.MaxValue);
 
     public long RoomFor(ResourceType resource) => (long)int.MaxValue - this[resource];
 
     public static ResourceSet operator -(ResourceSet a, ResourceSet b) => new(
-        a.Gold - b.Gold, a.Lumber - b.Lumber, a.Ore - b.Ore,
-        a.Crystal - b.Crystal, a.Mercury - b.Mercury, a.Sulfur - b.Sulfur);
+        Clamp((long)a.Gold - b.Gold), Clamp((long)a.Lumber - b.Lumber), Clamp((long)a.Ore - b.Ore),
+        Clamp((long)a.Crystal - b.Crystal), Clamp((long)a.Mercury - b.Mercury), Clamp((long)a.Sulfur - b.Sulfur));
 
     public static ResourceSet operator *(ResourceSet a, int factor) => new(
-        a.Gold * factor, a.Lumber * factor, a.Ore * factor,
-        a.Crystal * factor, a.Mercury * factor, a.Sulfur * factor);
+        Clamp((long)a.Gold * factor), Clamp((long)a.Lumber * factor), Clamp((long)a.Ore * factor),
+        Clamp((long)a.Crystal * factor), Clamp((long)a.Mercury * factor), Clamp((long)a.Sulfur * factor));
 }

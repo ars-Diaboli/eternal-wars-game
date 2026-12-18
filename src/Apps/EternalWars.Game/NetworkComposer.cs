@@ -25,6 +25,9 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
 
     /// <summary>Takes clients' connections while this computer hosts (lobby and game).</summary>
     private TcpGameListener? _listener;
+    private bool _allowLiveClientSaves;
+    private string? _reportedFault;
+    private readonly Dictionary<string, string?> _tokens = [];
 
     /// <summary>Answers the computers looking for games while this computer hosts.</summary>
     private LanAnnouncer? _announcer;
@@ -55,12 +58,12 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         screen.HostRequested += name =>
         {
             _playerName = name;
-            HostLobby(saved: false);
+            HostLobby(saved: false, screen.AllowLiveClientSaves);
         };
         screen.HostSavedRequested += name =>
         {
             _playerName = name;
-            HostLobby(saved: true);
+            HostLobby(saved: true, screen.AllowLiveClientSaves);
         };
         screen.JoinRequested += (name, address) =>
         {
@@ -82,8 +85,10 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
     /// The host's lobby: the new-game screen as a LAN host's (or, <paramref name="saved"/>, the saved-game screen), with the chat; players join
     /// while the host sets the game up. A port already in use (another game hosting on this computer) is said on the Multiplayer screen.
     /// </summary>
-    public void HostLobby(bool saved)
+    public void HostLobby(bool saved, bool allowLiveClientSaves = false)
     {
+        _allowLiveClientSaves = allowLiveClientSaves;
+        _reportedFault = null;
         StopNetwork(keep: null);
         try
         {
@@ -167,6 +172,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         }
 
         var host = parts.Host = lobby.StartGame(session);
+        host.AllowLiveClientSaves = _allowLiveClientSaves;
         host.RecordOf = name => GameReplay.Record(parts.InitialMap, parts.Session, name, parts.Generated); // a client's save or replay (ADR-196)
         host.ChatReceived += (from, text) => parts.Chat?.Add(from, text);
         host.PauseChanged += ShowPause;
@@ -232,6 +238,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         client.ChatReceived += (from, text) => (_joining?.Chat ?? parts.Chat)?.Add(from, text);
         client.Joined += () =>
         {
+            _tokens[$"{hostName}:{port}"] = client.RejoinToken;
             parts.Screens.CloseSetup();
             _joining = null;
             parts.Generated = null;
@@ -253,7 +260,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         };
         client.CommandRefused += parts.Tell;
         client.PauseChanged += ShowPause;
-        client.Join(_playerName);
+        client.Join(_playerName, rejoinToken: _tokens.GetValueOrDefault($"{hostName}:{port}"));
         screen.ShowMessage($"Joining the game at {hostName}:{port}…");
     }
 
@@ -334,6 +341,12 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
     public void Poll(double delta)
     {
         FinishJoin();
+        if ((_listener?.Fault ?? _announcer?.Fault) is { } fault && fault != _reportedFault)
+        {
+            _reportedFault = fault;
+            GD.PushWarning(fault);
+            parts.Tell(fault);
+        }
         while (_listener is not null && _listener.TryAccept(out var connection))
         {
             LanAccept.Route(connection, _lobby, parts.Host);
@@ -364,7 +377,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         }
     }
 
-    private static LanGameListing Listing(LanGameFound game) => new(game.Address, LanListing.Describe(game), LanListing.CanJoin(game));
+    private LanGameListing Listing(LanGameFound game) => new(game.Address, LanListing.Describe(game), LanListing.CanJoin(game, _tokens.GetValueOrDefault(game.Address) is not null));
 
     /// <summary>
     /// Leaves the LAN game, unless it is <paramref name="keep"/>'s (a game shown again keeps its host or its link); the lobby, the search for

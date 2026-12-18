@@ -525,6 +525,9 @@ $scenarios = @(
     # Startup settings persist across Escape and reopening. Load still opens the saves tab.
     @{ Name = 'game-start-settings'; App = 'EternalWars.Game'; Frames = 61; MainMenu = $true
        Input = '8:click:@Settings;14:click:@Sound;19:click:@Mute all sound;24:press:Apply;29:key:Escape;35:click:@Settings;40:click:@Sound;47:press:Close (Esc);53:press:Load' },
+    # Live LAN saves start disabled. Inspect the host's disclosure option before and after the click (ADR-638).
+    @{ Name = 'game-lan-save-option'; App = 'EternalWars.Game'; Frames = 32; MainMenu = $true
+       Input = '5:press:Multiplayer;15:expect:Allow client saves;20:click:@Allow client saves during play (reveals the full map)' },
     # The main menu (ADR-101, ADR-163) over its picture: Leaderboard opens, Escape returns; "Watch a replay" (ADR-164) opens the Replays and
     # Saves tabs, Saves, Escape back to the main menu; New game, Enter on Start. Pressed by name: Continue has the focus when there is a
     # save, New game when not.

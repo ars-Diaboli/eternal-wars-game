@@ -76,7 +76,7 @@ public sealed class Army
             return false;
         }
 
-        _slots[slot] = new CreatureStack(stack.Creature, (_slots[slot]?.Count ?? 0) + stack.Count);
+        _slots[slot] = new CreatureStack(stack.Creature, (int)Math.Min(int.MaxValue, (long)(_slots[slot]?.Count ?? 0) + stack.Count));
         return true;
     }
 }

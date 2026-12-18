@@ -47,7 +47,7 @@ internal sealed class PandorasBoxInspector : InspectorSection<PandorasBox>
         var stats = Enum.GetValues<PrimaryStat>().Select(s => (Stat: s, Spin: statRow.AddSpin(s.ToString(), c.Stat(s), 0, 99))).ToList();
         foreach (var spin in resources.Select(r => r.Spin).Concat(stats.Select(s => s.Spin)).Concat([experience, mana, morale, luck]))
         {
-            changed.Add(apply => spin.ValueChanged += _ => apply());
+            changed.Add(apply => InspectorForm.OnNumber(spin, false, _ => apply()));
         }
 
         panel.AddHeading("Skills (raised to at least this level)");

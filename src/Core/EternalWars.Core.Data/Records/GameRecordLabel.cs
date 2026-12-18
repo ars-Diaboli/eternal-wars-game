@@ -97,6 +97,7 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
     {
         Start,
         Root,
+        Version,
         SaveValue,
         MapValue,
         MapProperties,
@@ -112,6 +113,7 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
         private Phase _afterSkip;
         private int _skipDepth;
 
+        private bool _versionRead;
         public SaveInfo? Save { get; private set; }
 
         public string? MapName { get; private set; }
@@ -143,10 +145,26 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
                     case Phase.Root:
                         _phase = reader.GetString() switch
                         {
+                            var name when Is(name, "formatVersion") => Phase.Version,
                             var name when Is(name, "save") => Phase.SaveValue,
                             var name when Is(name, "map") => Phase.MapValue,
                             _ => SkipThen(Phase.Root),
                         };
+                        break;
+                    case Phase.Version:
+                        if (reader.TokenType != JsonTokenType.Number || !reader.TryGetInt32(out var version))
+                        {
+                            throw new FormatException("Invalid game record version.");
+                        }
+
+                        GameRecordSerializer.CheckVersion(version);
+                        _versionRead = true;
+                        if (Save is not null)
+                        {
+                            return true;
+                        }
+
+                        _phase = Phase.Root;
                         break;
                     case Phase.SaveValue when reader.TokenType == JsonTokenType.Null:
                         _phase = Phase.Root;
@@ -160,7 +178,13 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
                         }
 
                         Save = JsonSerializer.Deserialize<SaveInfo>(ref reader, GameRecordSerializer.ReadOptions);
-                        return true;
+                        if (_versionRead)
+                        {
+                            return true;
+                        }
+
+                        _phase = Phase.Root;
+                        break;
                     case Phase.MapValue:
                         _phase = reader.TokenType == JsonTokenType.StartObject ? Phase.MapProperties : AfterValue(ref reader, Phase.Root);
                         break;

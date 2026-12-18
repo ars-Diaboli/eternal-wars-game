@@ -95,7 +95,51 @@ public abstract class MapObject
     public virtual MapObjectId? TeleportTarget => null;
 
     /// <summary>Who collected the object's reward and when, for its <see cref="MapObjectDefinition.VisitScope"/> (ADR-068).</summary>
-    public VisitLog Visits { get; } = new();
+    public VisitLog Visits { get; private set; } = new();
+
+    /// <summary>Visible object data for a remote player. Never mutate the live object while projecting it.</summary>
+    public MapObject ForViewer(GameState state, PlayerId viewer)
+    {
+        if (this is not (PandorasBox or MonsterGuard or CreatureBank or Mine { Guard: not null } or CreatureDwelling { Guard: not null }) && !Visits.IsSpent)
+        {
+            return this;
+        }
+
+        var copy = (MapObject)MemberwiseClone();
+        copy.Visits = Visits.ForViewer(state, viewer);
+        if (copy is PandorasBox box)
+        {
+            box.Contents = BoxContents.Empty;
+            box.HiddenGuard = box.IsGuarded;
+            box.Guard = [];
+            box.Message = null;
+            box.Event = null;
+        }
+        else if (copy is Mine { Guard: { } mineGuard } mine)
+        {
+            mine.Guard = mineGuard with { Count = null };
+        }
+        else if (copy is CreatureDwelling { Guard: { } dwellingGuard } dwelling)
+        {
+            dwelling.Guard = dwellingGuard with { Count = null };
+        }
+        else if (copy is CreatureBank bank)
+        {
+            bank.HiddenGuard = bank.IsGuarded;
+            bank.Guard = [];
+            bank.Reward = default;
+            bank.RewardArtifact = null;
+            bank.MoreArtifacts = [];
+        }
+        else if (copy is MonsterGuard monster)
+        {
+            monster.Count = null;
+            monster.Disposition = GuardDisposition.Aggressive;
+            monster.NeverFlees = false;
+        }
+
+        return copy;
+    }
 
     /// <summary>Whether <paramref name="hero"/> may collect the reward now (the visit itself always happens).</summary>
     public bool CanCollect(HeroId hero, GameDate date) => Visits.CanCollect(Definition.VisitScope, hero, date);

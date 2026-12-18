@@ -249,6 +249,21 @@ public class BattleAiTests
     }
 
     [Fact]
+    public void CastAhead_StillConsidersSpellsAfterAFasterAllyMissedItsTurn()
+    {
+        var battle = TestBattle.Create(attackerCaster: Caster("arcana.magic-arrow"));
+        var walker = battle.Add(Attacker, Hitter, 8, 0, 10);
+        var skipped = battle.Add(Attacker, Hitter with { Speed = 12 }, 4, 0, 14);
+        battle.Add(Defender, TestBattle.Fixed("target", 1, speed: 1) with { FightValue = 20 }, 10, 28, 10);
+        battle.StartWith(walker);
+        battle.State.MutableQueue.Remove(skipped.Id);
+        var round = battle.State.Round;
+        BattleAi.Act(battle.State, battle.Engine, BattleAiLevel.CastAhead);
+        Assert.Single(battle.Events.OfType<BattleSpellCast>());
+        Assert.Equal(round, battle.State.Copy().CastWeighedRound[Attacker]);
+    }
+
+    [Fact]
     public void CastAhead_PlaysItsCopiesUnheard_AndTheSameBattleTheSameWay()
     {
         List<IEvent> Turn()

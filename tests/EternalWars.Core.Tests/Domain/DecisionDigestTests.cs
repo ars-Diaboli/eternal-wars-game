@@ -77,7 +77,7 @@ public class DecisionDigestTests
         var record = GameRecordSerializer.Deserialize(GameRecordSerializer.Serialize(GameReplay.Record(map, session)));
         var third = record with { DigestVersion = GameStateDigest.ThirdVersion, FinalDigest = GameStateDigest.Compute(session.State, GameStateDigest.ThirdVersion) };
 
-        Assert.Equal(GameStateDigest.FourthVersion, record.DigestVersion);
+        Assert.Equal(5, record.DigestVersion);
         Assert.NotEqual(record.FinalDigest, third.FinalDigest);
         GameReplay.Replay(record);
         GameReplay.Replay(third); // a save of version 3 loads as it did

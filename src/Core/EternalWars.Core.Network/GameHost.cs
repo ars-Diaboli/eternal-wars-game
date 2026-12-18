@@ -22,7 +22,7 @@ namespace EternalWars.Core.Network;
 /// lets the computer play it (<see cref="HandToComputer"/>).
 /// </para>
 /// <para>
-/// Saves (ADR-196): a client saves the game as the host's whole record, which the host sends when asked (<see cref="RecordOf"/>); the game a
+/// Saves (ADR-638): after game end or with the host's opt-in a client may request the host's whole record (<see cref="RecordOf"/>); the game a
 /// host runs may be a loaded save.
 /// </para>
 /// <para>
@@ -116,6 +116,8 @@ public sealed class GameHost : ICommandRoute, IDisposable
     /// game on its computer. Null: the host keeps none, and a client's request is refused.
     /// </summary>
     public Func<string?, GameRecordDocument>? RecordOf { get; set; }
+
+    public bool AllowLiveClientSaves { get; set; }
 
     /// <summary>The human colours played on other computers, taken or not.</summary>
     public IReadOnlyList<PlayerId> RemoteSeats => _seats.RemoteSeats;
@@ -421,6 +423,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
     {
         var state = _session.State;
         peer.Name = name;
+        _seats.IssueToken(taken);
         SendGame(peer, taken);
         _pause.TellJoined(peer); // the next Poll tells everyone when this join ends the pause
         _seats.Joined(taken);
@@ -441,7 +444,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
             MapConverter.ToDocument(state.Map),
             [.. state.Players.Select(p => new PlayerSeat(p.Id, p.Name, p.IsHuman, p.Team))],
             codec.Write(state.Options with { Seed = 0 })!,
-            codec.Write(state.Rules)!));
+            codec.Write(state.Rules)!) { RejoinToken = _seats.TokenFor(taken) });
         peer.Connection.Send(feed.First());
         if (_clockSent is { } clock)
         {
@@ -455,6 +458,11 @@ public sealed class GameHost : ICommandRoute, IDisposable
         if (RecordOf is null)
         {
             return new RecordSent(ask.Request, null, "The host keeps no record of this game.");
+        }
+
+        if (!AllowLiveClientSaves && !_session.State.IsOver)
+        {
+            return new RecordSent(ask.Request, null, "The host allows client saves only after the game ends.");
         }
 
         var now = Time.GetUtcNow();
