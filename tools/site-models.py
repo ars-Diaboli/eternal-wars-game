@@ -8,7 +8,8 @@ import struct
 import numpy as np
 import site_art as art
 
-groups = ("providers", "sacred", "village", "towns", "banks", "schools", "relics", "wayposts")
+groups = ("providers", "sacred", "village", "towns", "banks", "schools", "relics", "wayposts",
+          "lodges", "markets", "inns")
 
 
 def surfaces():

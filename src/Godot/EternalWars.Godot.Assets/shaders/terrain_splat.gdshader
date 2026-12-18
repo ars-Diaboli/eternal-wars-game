@@ -293,9 +293,10 @@ vec2 patch_cells(vec2 p) {
 }
 
 #include "cover_soil.gdshaderinc"
+#include "landscape_regions.gdshaderinc"
 
 // Positions are in tiles, independent of texture shifts and camera zoom.
-float ground_pattern(vec2 p, int id) {
+float ground_pattern(vec2 p, int id, float exposure) {
 	// Two prevailing directions for wind and strata.
 	vec2 a = vec2(0.86 * p.x + 0.51 * p.y, 0.86 * p.y - 0.51 * p.x);
 	vec2 b = vec2(0.94 * p.x - 0.34 * p.y, 0.94 * p.y + 0.34 * p.x);
@@ -306,7 +307,9 @@ float ground_pattern(vec2 p, int id) {
 	if (id == SAND) {
 		// dune crests
 		float phase = 2.7 * b.y + 3.8 * soft_noise(b * vec2(0.31, 0.26)) + 0.55 * sin(b.x * 1.3);
-		n = 0.49 + 0.136 * sin(phase) + 0.045 * sin(phase * 2.0) + 0.15 * warp.x;
+		float dunes = 0.49 + 0.136 * sin(phase) + 0.045 * sin(phase * 2.0) + 0.15 * warp.x;
+		float bands = 0.44 + 0.11 * sin(5.8 * b.y + warp.x * 5.1) + 0.33 * mottle;
+		n = mix(bands, dunes, 0.28 + 0.72 * exposure);
 	} else if (id == BEACH) {
 		float h = soft_noise(vec2(p.x * 0.15, p.y * 1.26 + warp.x * 0.88));
 		n = 0.51 + 0.85 * (h - 0.5) + 0.26 * mottle;
@@ -316,20 +319,21 @@ float ground_pattern(vec2 p, int id) {
 		vec2 c = patch_cells(p * 1.35 + warp * 1.12);
 		n = 0.40 + 0.19 * (1.0 - smoothstep(0.10, 0.52, c.x)) + 0.46 * mottle + 0.44 * warp.x;
 	} else if (id == WASTELAND) {
-		vec2 c = patch_cells(p * 0.43 + warp * 0.39);
+		vec2 c = patch_cells(p * 0.43 + warp * (0.25 + 0.31 * exposure));
 		n = 0.54 - 0.18 * (1.0 - smoothstep(0.0, 0.14, c.y - c.x)) * smoothstep(-0.25, 0.16, mottle + 0.08) + 0.44 * warp.y + 0.16 * mottle;
 	} else if (id == HIGHLANDS) {
 		n = 0.49 + 0.89 * (soft_noise(a * vec2(0.18, 0.85) + warp * 0.6) - 0.5) + 0.24 * mottle;
 	} else if (id == FOREST_FLOOR) {
 		vec2 c = patch_cells(p * 0.98 + warp * 0.88);
-		n = 0.44 + 0.21 * (1.0 - smoothstep(0.07, 0.46, c.x)) + 0.56 * warp.y + 0.29 * mottle;
+		n = 0.44 + 0.21 * (1.0 - smoothstep(0.07, 0.46, c.x)) + 0.56 * warp.y + (0.14 + 0.31 * exposure) * mottle;
 	} else if (id == SWAMP) {
 		float h = soft_noise((p + 1.4 * warp) * 0.45 + 17.0);
-		n = 0.34 + 0.26 * smoothstep(0.025, 0.145, abs(h - 0.5)) + 0.21 * mottle;
+		n = 0.34 + 0.26 * smoothstep(0.025, 0.20 - 0.11 * exposure, abs(h - 0.5)) + 0.21 * mottle;
 	} else if (id == TUNDRA) {
 		n = 0.5 + 0.87 * (soft_noise(b * vec2(1.2, 0.48) + warp * 0.95) - 0.5) + 0.32 * warp.x;
 	} else if (id == SNOW) {
-		n = 0.5 + 0.82 * (soft_noise(a * vec2(0.14, 1.22) + warp * 0.48 + 4.8) - 0.5) + 0.12 * mottle;
+		float drift = soft_noise(a * vec2(0.14, 1.22) + warp * 0.48 + 4.8);
+		n = mix(0.53 + 0.42 * warp.x, drift, 0.38 + 0.58 * exposure) + 0.12 * mottle;
 	} else if (id == ICE) {
 		vec2 c = patch_cells(b * 0.58 + warp * 0.24);
 		n = 0.46 + 0.22 * (1.0 - smoothstep(0.01, 0.095, c.y - c.x)) + 0.62 * warp.x;
@@ -480,17 +484,20 @@ void fragment() {
 	float woodland = float(terrains.x == FOREST_FLOOR);
 	float soil = float(terrains.x != ICE);
 	// Most pixels need one pattern. Only evaluate additional patterns inside the blend band.
-	vec4 patch_t = vec4(0.0);
+	vec2 edge = at + 0.5;
+	vec4 air = has_air ? textureLod(air_map, edge / map_size, 1.3) : vec4(0.0);
+	float exposure = land_exposure(at, up_normal, local_position.y - sea_y, air.a, bend);
+	vec4 patch_t = vec4(0.5);
 	int count = influence.x >= 1.0 ? 1 : 4;
 	for (int i = 0; i < count; i++) {
 		if (influence[i] > 0.0 && influence[i] + reach > strongest && patch_palette[terrains[i]] != 0) {
-			patch_t[i] = ground_pattern(at, terrains[i]);
+			patch_t[i] = ground_pattern(at, terrains[i], exposure);
 		}
 	}
 	if (influence.x >= 1.0) {
 		// Well inside a tile of one terrain (most pixels): that terrain alone.
 		vec4 texel = varied_sample(terrains.x, p, cell, sides, dx, dy, detail, glow);
-		color = texel.rgb * patch_tint(terrains.x, patch_t.x, up_normal);
+		color = texel.rgb * patch_tint(terrains.x, patch_t.x, up_normal) * regional_tint(terrains.x, exposure, patch_t.x);
 		ground_height = texel.a * height_relief;
 	} else {
 		vec4 c0 = vec4(0.0); vec4 c1 = vec4(0.0); vec4 c2 = vec4(0.0); vec4 c3 = vec4(0.0);
@@ -499,22 +506,22 @@ void fragment() {
 		vec4 heights = vec4(-1.0);
 		if (influence.x > 0.0 && influence.x + reach > strongest) {
 			c0 = varied_sample(terrains.x, p, cell, sides, dx, dy, d0, g0);
-			c0.rgb *= patch_tint(terrains.x, patch_t.x, up_normal);
+			c0.rgb *= patch_tint(terrains.x, patch_t.x, up_normal) * regional_tint(terrains.x, exposure, patch_t.x);
 			heights.x = influence.x + c0.a * height_relief;
 		}
 		if (influence.y > 0.0 && influence.y + reach > strongest) {
 			c1 = varied_sample(terrains.y, p, cell, sides, dx, dy, d1, g1);
-			c1.rgb *= patch_tint(terrains.y, patch_t.y, up_normal);
+			c1.rgb *= patch_tint(terrains.y, patch_t.y, up_normal) * regional_tint(terrains.y, exposure, patch_t.y);
 			heights.y = influence.y + c1.a * height_relief;
 		}
 		if (influence.z > 0.0 && influence.z + reach > strongest) {
 			c2 = varied_sample(terrains.z, p, cell, sides, dx, dy, d2, g2);
-			c2.rgb *= patch_tint(terrains.z, patch_t.z, up_normal);
+			c2.rgb *= patch_tint(terrains.z, patch_t.z, up_normal) * regional_tint(terrains.z, exposure, patch_t.z);
 			heights.z = influence.z + c2.a * height_relief;
 		}
 		if (influence.w > 0.0 && influence.w + reach > strongest) {
 			c3 = varied_sample(terrains.w, p, cell, sides, dx, dy, d3, g3);
-			c3.rgb *= patch_tint(terrains.w, patch_t.w, up_normal);
+			c3.rgb *= patch_tint(terrains.w, patch_t.w, up_normal) * regional_tint(terrains.w, exposure, patch_t.w);
 			heights.w = influence.w + c3.a * height_relief;
 		}
 		float top = max(max(max(heights.x, heights.y), max(heights.z, heights.w)), 0.0);
@@ -604,13 +611,13 @@ void fragment() {
 
 	// Broad patches a little lighter and darker, so a wide plain of one texture does not read as a tiled picture; faint, so the pictures'
 	// own colours stay (the textures carry their own even variation, ADR-458).
-	color *= 1.0 + patch_strength * (2.0 * soft_noise(at * 0.13 + 5.0) - 1.0);
+	color *= 1.0 + patch_strength * (exposure - 0.5);
 
 	// Leaf litter gathers in drifts. Moss shows through the lower, cooler gaps
 	// with a ragged edge that follows the height of the actual leaves.
 	if (woodland > 0.0) {
 		float cover_depth = 0.55 * bend.y + 0.40 * wobble.x + 0.23 * flecks.y + 0.38 * (0.5 - ground_height);
-		float moss = smoothstep(0.02, 0.29, cover_depth) * woodland;
+		float moss = smoothstep(0.02, 0.29, cover_depth + 0.22 * (0.5 - exposure)) * woodland;
 		vec3 bed = textureGrad(albedo_layers, vec3(p.xz * 0.74, float(layer_of[grass_id])), dx.xz * 0.74, dy.xz * 0.74).rgb;
 		color = mix(color, bed * vec3(1.43, 0.45, 0.68), moss * 0.69);
 	}
@@ -621,7 +628,7 @@ void fragment() {
 		float sweep = value_noise(vec2(dot(at, vec2(0.63, 0.26)), dot(at, vec2(-0.35, 0.96))) + vec2(11.37, 7.19));
 		float clump = value_noise(vec2(dot(at, vec2(1.72, -0.93)), dot(at, vec2(0.51, 2.32))) + vec2(17.2, 15.7));
 		float growth = 1.55 * sweep + 1.02 * clump - 0.90;
-		float gaps = 1.0 - smoothstep(-0.49, 0.04, growth + 0.56 * flecks.y + 0.67 * (ground_height - 0.5));
+		float gaps = 1.0 - smoothstep(-0.49, 0.04, growth + 0.56 * flecks.y + 0.67 * (ground_height - 0.5) - 0.32 * (exposure - 0.5));
 		float roots = smoothstep(0.41, 1.16, growth + flecks.x * 0.41);
 		color *= mix(vec3(1.0), vec3(0.62, 0.79, 0.74), grass * roots);
 		if (gaps > 0.0) {
@@ -657,7 +664,6 @@ void fragment() {
 		color *= 1.0 - 0.65 * soaked;
 	}
 
-	vec2 edge = at + 0.5; // tile edges lie on whole numbers
 	// Only on the map's own tiles, not on the ground that continues past its edge under the fog.
 	float on_map = step(0.0, min(min(edge.x, edge.y), min(map_size.x - edge.x, map_size.y - edge.y)));
 
@@ -676,8 +682,11 @@ void fragment() {
 		float roots = smoothstep(0.16, 0.81, marks.g + broken);
 		float rubble = smoothstep(0.09, 0.63, marks.b + broken * min(1.0, marks.b * 5.0));
 		vec3 soil = textureGrad(albedo_layers, vec3(p.xz * 2.4, float(layer_of[dirt_id])), dx.xz * 2.4, dy.xz * 2.4).rgb;
+		soil = mix(soil, yard_material(terrains.x, soil, color, exposure), smoothstep(0.5, 0.93, influence.x) * max(yard, track));
 		float pale = smoothstep(0.21, 0.52, color.b);
 		float wear = max(yard, track) * (1.0 - steep);
+		// Compacted fill seals hot fissures under a building and along its approach.
+		glow *= 1.0 - smoothstep(0.06, 0.79, wear);
 		vec3 dust = mix(soil * vec3(1.55, 1.34, 1.12) + vec3(0.076, 0.047, 0.025), color * 0.69, pale);
 		color = mix(color, dust * (0.73 + grain * 0.55), wear * 0.87);
 		// A broken, compacted strip, pale over loam and wind-scoured over snow.
@@ -692,7 +701,6 @@ void fragment() {
 
 	// A soft local response remains visible on both sides of a boundary while the eye adapts.
 	if (has_air) {
-		vec4 air = textureLod(air_map, edge / map_size, 1.3);
 		color *= air.rgb * (255.0 / 200.0);
 		// Damp soil darkens first in the low parts of the texture. Keep the pattern
 		// anchored to the ground as the camera and sun move.

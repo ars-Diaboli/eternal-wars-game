@@ -47,7 +47,8 @@ No external art is required. The script uses NumPy for generation.
 ## Adventure sites and towns
 
 `tools/site-models.py` and the `tools/site_*.py` workshops generate the original models for the
-remaining visitable sites, including the eight playable town exteriors (ADR-627). Town architecture,
+remaining visitable sites, including the eight playable town exteriors (ADR-627) and the related
+eight taverns, eight markets and ten faction dwellings (ADR-635). Architecture,
 palette and landmarks follow the owner's paintings in `docs/content/art/towns/` and the accompanying
 `docs/content/faction-art.md`. The models use vertex colours and the four shared quarry textures.
 The game's `site_machinery`, `site_glow` and `site_portal` shaders animate selected surfaces.

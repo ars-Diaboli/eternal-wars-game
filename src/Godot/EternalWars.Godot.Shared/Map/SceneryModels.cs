@@ -77,7 +77,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     /// Starts loading on worker threads the files <paramref name="drawn"/> will first be drawn from (ADR-533): a scenery row's first family with
     /// a file, an object's own file. Collect each batch before instantiating or freeing model hierarchies (ADR-628).
     /// </summary>
-    public void Prefetch(AdventureMap map, IEnumerable<KnownObject> drawn)
+    public void Prefetch(AdventureMap map, IEnumerable<KnownObject> drawn, RegionalArchitecture architecture)
     {
         var paths = new HashSet<string>(StringComparer.Ordinal);
         var all = drawn.ToList();
@@ -88,7 +88,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 paths.UnionWith(FilesOf(GuardFolder, GuardName(guard.Value)).Take(1));
             }
 
-            paths.UnionWith(FilesOf(ObjectFolder, ObjectModelName(known)).Take(1));
+            paths.UnionWith(FilesOf(ObjectFolder, ObjectModelName(known, architecture.Variant(known))).Take(1));
         }
 
         // The scenery's families worked out side by side (they read the terrain only), each row and family looked for once; a dressed piece's
@@ -291,23 +291,24 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     }
 
     /// <summary>The model of a map object other than scenery (ADR-437), or null when its file is not there.</summary>
-    public SceneryModel? FindObject(KnownObject known)
+    public SceneryModel? FindObject(KnownObject known, string? style)
     {
-        var name = ObjectModelName(known);
+        var name = ObjectModelName(known, style);
         var model = Load(ObjectFolder, name);
         return model is null && name != ObjectModelName(known.Definition)
             ? Load(ObjectFolder, ObjectModelName(known.Definition)) : model;
     }
 
     // Only catalogued art can select a resource path. Unresolved pickups retain their tier shape.
-    private static string ObjectModelName(KnownObject known)
+    private static string ObjectModelName(KnownObject known, string? style)
     {
         if (known.Look.Artifact is { } id && ArtifactCatalog.Default.Contains(id))
         {
             return "object_artifact_" + ArtifactCatalog.BaseOf(id).Value;
         }
 
-        return ObjectModelName(known.Definition);
+        var name = ObjectModelName(known.Definition);
+        return style is null ? name : name + "_" + style;
     }
 
     /// <summary>The file name of <paramref name="definition"/>'s model without the extension: <c>object_pile_gold</c> for <c>pile.gold</c>.</summary>

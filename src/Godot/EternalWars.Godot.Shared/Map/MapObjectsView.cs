@@ -13,27 +13,14 @@ using Orientation = EternalWars.Core.Domain.Objects.Orientation;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
-/// Placeholder map objects on one level. With a viewer, objects come from that player's
-/// <see cref="ObjectMemory"/> (last known state under refog, ADR-031); without one (editor) from live state. Either way an object is drawn from its
-/// <see cref="KnownObject"/> alone, its caption and a monster's figure too, never from the live object (ADR-541).
-/// Objects without art are their stand-in models (<see cref="PlaceholderModel"/>), owned mines carry a flag in the owner's colour,
-/// monsters show their creature name.
+/// One level's models, effects and captions, drawn from the viewer's memory (ADR-031, ADR-541) or the editor's live snapshots.
+/// <see cref="RegionalArchitecture"/> resolves local building styles from the same snapshots before a batch is drawn.
 /// </summary>
 /// <remarks>
-/// The pieces, plates and flags of the level's objects are instances of one <see cref="MultiMesh"/> per shape and square of
-/// <see cref="RegionTiles"/> tiles, coloured per instance (ADR-425): a dense map's tens of thousands of scenery boxes are a few draw calls,
-/// and the squares out of the camera's view (or a shadow's) are left out whole. A piece is its shape's unit mesh sized by its instance's
-/// transform (<see cref="PieceMeshes"/>, ADR-529), so the sizes the looks give their pieces add no batches; a definition's look is worked
-/// out once for each way it lies. A batch's instances are written into an array of its own and go up whole, once a frame, when they changed.
-/// A new viewer (hot-seat) or other kinds shown draw again only the objects drawn otherwise now; the rest keep their instances and captions
-/// (a caption's text is set again if it reads otherwise). A caption no object uses
-/// any more is hidden and kept for the next one. Every piece of a placeholder look is a batch instance (ADR-492), and so are the pickups'
-/// sparkles and the towns' smoke (<see cref="LastingEffects"/>, ADR-487, ADR-529): only the captions are nodes of their own. Scenery whose row
-/// has a model (<see cref="SceneryModels"/>, ADR-429, shared by the levels), and any other object with a model of its own (a resource pile,
-/// ADR-437), is drawn as that model, its meshes instances alike, per mesh and square. Artifacts carry a tier-specific rim and glints (ADR-587). A town's
-/// chimneys smoke (ADR-487); an owned object's flag is a banner on a pole flapping in the wind (<c>shaders/banner.gdshader</c>, ADR-489). A
-/// caption, when enabled and its entrance explored, shows within
-/// <see cref="CaptionRange"/> of the camera, and on the object under the pointer (<see cref="MapViewContext.Pointed"/>) from any distance.
+/// One <see cref="MultiMesh"/> per mesh and region, uploaded once per changed batch each frame (ADR-425).
+/// Scenery, placeholder pieces, flags and lasting effects share this path (ADR-429, ADR-489, ADR-492, ADR-529).
+/// Viewer and layer switches keep unchanged instances. Pooled captions show at explored entrances within
+/// <see cref="CaptionRange"/> or under the pointer at any distance.
 /// </remarks>
 public partial class MapObjectsView : Node3D
 {
@@ -94,6 +81,7 @@ public partial class MapObjectsView : Node3D
     private readonly ShaderMaterial _pieceMaterial = PieceMeshes.Material();
     private readonly ShaderMaterial _winterPieces = PieceMeshes.Material(snow: true);
     private SceneryModels _scenery = null!;
+    private RegionalArchitecture _architecture = null!;
     private MapViewContext _context = null!;
     private int _level;
     private Label3D? _pointedCaption;
@@ -124,15 +112,17 @@ public partial class MapObjectsView : Node3D
     {
         _context = context;
         _scenery = scenery;
+        _architecture = new(context.State.Map, context.State.Creatures);
         _level = level;
         _hiddenObjects = context.Hidden & MapLayers.ObjectLayers;
         Follow(context);
         if (slice is { } count)
         {
-            var ids = Known().Select(k => k.Id).ToList();
-            for (var i = 0; i < ids.Count; i++)
+            var initial = Known().ToList();
+            _architecture.Reset(initial);
+            for (var i = 0; i < initial.Count; i++)
             {
-                if (!_drawn.ContainsKey(ids[i]) && Find(ids[i]) is { } known)
+                if (!_drawn.ContainsKey(initial[i].Id) && Find(initial[i].Id) is { } known)
                 {
                     Add(known);
                 }
@@ -178,12 +168,7 @@ public partial class MapObjectsView : Node3D
         {
             if (e.Player == _context.Viewer)
             {
-                if (e.Objects.Count > 1)
-                {
-                    _scenery.Prefetch(_context.State.Map, e.Objects.Select(Find).OfType<KnownObject>()); // their files read side by side (ADR-531)
-                }
-
-                e.Objects.ToList().ForEach(RefreshObject);
+                RefreshObjects(e.Objects);
             }
         });
 
@@ -241,8 +226,21 @@ public partial class MapObjectsView : Node3D
     {
         if (_context.Viewer is null)
         {
-            RefreshObject(id);
+            RefreshObjects([id]);
         }
+    }
+
+    private void RefreshObjects(IReadOnlyList<MapObjectId> ids)
+    {
+        var changed = false;
+        foreach (var id in ids) changed |= _architecture.Observe(id, Find(id));
+        var redraw = changed ? ids.Concat(_architecture.AffectedSites()).Distinct().ToList() : ids.ToList();
+        if (redraw.Count > 1)
+        {
+            _scenery.Prefetch(_context.State.Map, redraw.Select(Find).OfType<KnownObject>(), _architecture);
+        }
+
+        redraw.ForEach(RefreshObject);
     }
 
     private void RefreshObject(MapObjectId id)
@@ -270,13 +268,13 @@ public partial class MapObjectsView : Node3D
     {
         var (redrawn, kept) = (0, 0);
         var known = new HashSet<MapObjectId>();
-        var order = new List<MapObjectId>();
+        var order = Known().ToList();
+        _architecture.Reset(order);
         var redraw = new List<KnownObject>();
-        foreach (var one in Known())
+        foreach (var one in order)
         {
             known.Add(one.Id);
-            order.Add(one.Id);
-            if (_drawn.TryGetValue(one.Id, out var drawn) && drawn.Equals(one))
+            if (_drawn.TryGetValue(one.Id, out var drawn) && drawn.Equals(one) && !_architecture.Changed(one))
             {
                 if (IsWood(one))
                 {
@@ -294,7 +292,7 @@ public partial class MapObjectsView : Node3D
 
         if (redraw.Count > 1)
         {
-            _scenery.Prefetch(_context.State.Map, redraw); // their files read side by side (ADR-531)
+            _scenery.Prefetch(_context.State.Map, redraw, _architecture); // their files read side by side (ADR-531)
         }
 
         foreach (var one in redraw)
@@ -310,11 +308,11 @@ public partial class MapObjectsView : Node3D
         }
 
         // A tile two remembered objects share points at the later one, as when every object was drawn again in this order.
-        foreach (var id in order)
+        foreach (var one in order)
         {
-            foreach (var tile in _tilesOf.GetValueOrDefault(id) ?? [])
+            foreach (var tile in _tilesOf.GetValueOrDefault(one.Id) ?? [])
             {
-                _objectsAt.Add(tile, _drawn[id]);
+                _objectsAt.Add(tile, one);
             }
         }
 
@@ -344,6 +342,7 @@ public partial class MapObjectsView : Node3D
     private void Remove(MapObjectId id)
     {
         _drawn.Remove(id, out var previous);
+        _architecture.Forget(id);
         var wood = previous is not null && IsWood(previous);
         _newWoods.Remove(id);
         RemoveYard(id);
@@ -542,7 +541,7 @@ public partial class MapObjectsView : Node3D
         var snow = dressed is null && SnowCover.Applies(map, known.Definition, known.Position, known.Footprint);
         var model = dressed is not null ? null
             : isScenery ? _scenery.Find(map, known)
-            : _scenery.FindObject(known); // a pile's model and the like (ADR-437)
+            : _scenery.FindObject(known, _architecture.Record(known));
         if (model is not null)
         {
             AddModel(known, snow ? _scenery.SnowCovered(model) : model, cells, isScenery);

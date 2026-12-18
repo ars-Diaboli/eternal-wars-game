@@ -23,13 +23,14 @@ public class ModelTextureFilesTests
     {
         var root = Path.Combine(Root(), Models, "objects");
         var issues = new List<string>();
-        foreach (var site in BuiltInMapObjects.All.Where(d => d.Footprint.HasVisit && d.Id != BuiltInMapObjects.Monster && !d.ArtifactTier.HasValue))
+        var sites = BuiltInMapObjects.All.Where(d => d.Footprint.HasVisit && d.Id != BuiltInMapObjects.Monster && !d.ArtifactTier.HasValue);
+        foreach (var site in sites)
+        foreach (var name in ModelsOf(site))
         {
-            var name = "object_" + site.Id.Replace('.', '_');
             var path = Path.Combine(root, name + ".glb");
             if (!File.Exists(path) || !File.Exists(path + ".import"))
             {
-                issues.Add(site.Id + " lacks its mesh or import settings");
+                issues.Add(name + " lacks its mesh or import settings");
                 continue;
             }
 
@@ -49,7 +50,7 @@ public class ModelTextureFilesTests
             var footprint = site.Footprint;
             if (max.X - min.X > footprint.Width || max.Z - min.Z > footprint.Height || max.Y > (site.Town.HasValue ? 4.25f : 2.5f))
             {
-                issues.Add($"{site.Id} exceeds its footprint or skyline ({max - min})");
+                issues.Add($"{name} exceeds its footprint or skyline ({max - min})");
             }
 
             // Reproduce SceneryModel.Place's centring. Keep a narrower passage between paired single-tile posts.
@@ -60,7 +61,7 @@ public class ModelTextureFilesTests
             var clearance = footprint.Width * footprint.Height == 1 ? .19f : .45f;
             if (points.Any(p => p.Y > .11f && Math.Abs(p.X - x) < clearance && Math.Abs(p.Z - z) < clearance))
             {
-                issues.Add(site.Id + " obstructs its entrance");
+                issues.Add(name + " obstructs its entrance");
             }
 
             if (!BuildingLayout.Applies(site)) continue;
@@ -78,7 +79,7 @@ public class ModelTextureFilesTests
                         (site.Town.HasValue && Math.Abs(u) > 2.5f && Math.Abs(v) > 2.5f) ||
                         (point.Y > .11f && Math.Abs(u + centre.X - x) < pass && Math.Abs(v + centre.Z - z) < pass))
                     {
-                        issues.Add($"{site.Id} at {fit.Degrees} degrees obstructs a free cell at {u:F2}, {v:F2}");
+                        issues.Add($"{name} at {fit.Degrees} degrees obstructs a free cell at {u:F2}, {v:F2}");
                         break;
                     }
                 }
@@ -86,6 +87,16 @@ public class ModelTextureFilesTests
         }
 
         Assert.True(issues.Count == 0, string.Join(Environment.NewLine, issues));
+    }
+
+    private static IEnumerable<string> ModelsOf(MapObjectDefinition site)
+    {
+        var name = "object_" + site.Id.Replace('.', '_');
+        yield return name;
+        foreach (var style in RegionalArchitecture.Styles(site.Id))
+        {
+            yield return name + "_" + style;
+        }
     }
 
     // The site exporter writes tightly packed, little-endian glTF vectors in one binary chunk.

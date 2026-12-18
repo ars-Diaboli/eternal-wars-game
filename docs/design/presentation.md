@@ -38,6 +38,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   [faction paintings](../content/faction-art.md). Look for Haven's slate keep and sun belfry, Sylvan's
   branching Elder Grove, Academy's bronze orrery, Necropolis's cyan-tipped obelisk, Inferno's stepped
   furnace, Dungeon's violet crystal, Stronghold's horned lodge and the Bestiary's coiled stone totem.
+  Taverns and marketplaces follow the nearest known town gate within 12 tiles on the same level
+  (ADR-635). Farther away, the terrain at the entrance sets the style. A capture changes the flag.
+  Look for the hanging inn sign, paired striped market awnings and shield between the dwelling towers.
+  Dwellings take their style from the recruits, including Conflux and Dragon Utopia. Independent
+  creatures share the neutral dwelling.
   Buildings, dwellings and hamlets turn up to 15 degrees to either side of their placed direction by tile.
   Towns, corner approaches and narrow crossings take smaller angles. A recessed gate stays
   centred on the approach. Smoke and the flagpole follow the model. Tile occupancy and paths stay fixed.
@@ -239,6 +244,14 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Both styles fade under unexplored fog.
   Where nothing is drawn, only the fog shows. Without fog (the map editor, the replay's whole-map view) the map ends at its own edge, with the void (or clouds) around it.
   Rendering only: the rules keep cell-by-cell visibility.
+
+### Regional landscapes
+
+Sheltered and exposed stretches of the same terrain blend across many tiles (ADR-635). Elevation,
+wind-facing slopes and local dampness affect the pattern. Meadows thin into summer grass, fallen
+leaves give way to moss, and the channels in marsh peat widen on damp ground. Sandstone bands yield
+to dune crests and powder to wind streaks. Local stone, ash, soil or snow shows through worn yards
+and approaches. Ground type, travel costs and the height of the surface stay the same.
 
 ## Adventure map readability
 

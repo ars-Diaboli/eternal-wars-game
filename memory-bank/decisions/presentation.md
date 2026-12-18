@@ -261,6 +261,7 @@
 | [632](#adr-632-roadside-details-and-entrance-paths-2026-12-18) | Roadside details and entrance paths (2026-12-18) | implemented |
 | [633](#adr-633-cartographic-minimap-2026-12-18) | Cartographic minimap (2026-12-18) | implemented |
 | [634](#adr-634-river-drops-and-sheltered-water-2026-12-18) | River drops and sheltered water (2026-12-18) | implemented |
+| [635](#adr-635-regional-buildings-and-landscapes-2026-12-18) | Regional buildings and landscapes (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4411,3 +4412,18 @@ lava free of waterfalls.
 Use the existing river joint surface for the falling sheet, spray and spreading foam. Rocks and
 icicles share the bank mesh. Shade submerged stones and floating leaves in the water material,
 using depth and the local water style. These details add no blockers, movement costs or saved data.
+
+### ADR-635: Regional buildings and landscapes (2026-12-18)
+**Status**: implemented. Extends ADR-541, ADR-605 and ADR-627.
+
+The owner wants the factions recognisable beyond their town walls. Carry the paintings' masonry,
+roof lines and landmarks into original meshes. Keep the signs of each service and the approach
+consistent across factions. Resolve recruit dwellings from their remembered creature's town.
+For inns and markets, measure from entrance to known town gate on the same level. Twelve tiles
+keeps a town and its immediate surroundings together while leaving distant sites to local builders.
+Break equal distances by gate row, column and object id. Ignore random town placeholders and flags.
+Re-evaluate affected sites on gate changes and viewer switches. Keep the generic mesh as fallback.
+
+Use broad exposure patterns for regional variations in the existing terrain shader. Blend each
+terrain's material before combining neighbours and carry local soil into the yard and path masks.
+This keeps the map format, simulation, visibility rules and tile footprints unchanged.

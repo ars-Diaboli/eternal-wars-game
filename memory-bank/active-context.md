@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Check [regional buildings and landscapes](decisions/presentation.md#adr-635-regional-buildings-and-landscapes-2026-12-18)
+with `RegionalArchitectureTests`, `game-map-sites` and `editor-towns`. Compare the market, tavern and dwelling
+at travel zoom with a nearby town and in open country.
+
 Check [river drops and sheltered water](decisions/presentation.md#adr-634-river-drops-and-sheltered-water-2026-12-18)
 with `RiverReachTests`, `editor-coasts` and `editor-landscape-stamps`. Check a raised river mouth and a low beach at game zoom.
 
