@@ -10,7 +10,7 @@ Check [geography-aware generation](decisions/random-maps-and-editor.md#adr-637-g
 with `GeographyTests` and the simulator's `maps` sweep. In seed 1 of Free for all, check the woodland by the
 northern sawmill and the road across the river. Use Duel to check the first town's clearing and mine routes.
 
-Check the Celestial Abyss starfield in Dark at travel and overview zoom, and
+Check the sparse haze and starfield in Dark at travel and overview zoom, and
 [Parchment, Clouds and remembered land](decisions/presentation.md#adr-636-parchment-clouds-and-remembered-land-2026-12-18)
 in `game-fog-looks`, `game-map-frame`, `game-fog-sites` and `game-fog-memory`. Compare the sawmill's last sighting with the live site.
 

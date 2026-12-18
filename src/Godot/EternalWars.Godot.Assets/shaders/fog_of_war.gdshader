@@ -191,20 +191,61 @@ vec3 meteor(vec2 uv, vec2 viewport, float time) {
 	return flash * vec3(1.0, 0.66, 0.37) * (line + 1.6 * head);
 }
 
+// A loose field of patches on the distant plane. Fade before the cell
+// boundary so only one patch needs shading, even when the camera turns.
+vec3 celestial_haze(vec2 deep, float time) {
+	vec2 grid = deep / 137.0 + vec2(0.27, 0.63);
+	vec2 id = floor(grid);
+	vec2 local = fract(grid) - 0.5;
+	float fade = 1.0 - smoothstep(0.34, 0.5, max(abs(local.x), abs(local.y)));
+	vec2 seed = hash22(id + 6.9);
+	float angle = seed.x * TAU;
+	vec2 axis = vec2(cos(angle), sin(angle));
+	vec2 offset = local + 0.30 * (hash22(id + 13.1) - 0.5);
+	vec2 p = mat2(axis, vec2(-axis.y, axis.x)) * offset * mix(0.87, 1.32, seed.y);
+	// Bounded motion keeps even the fastest patches inside their fade.
+	vec2 motion = hash22(id + 27.1);
+	p += 0.052 * sin(vec2(0.024, 0.037) * time * (0.6 + motion.x) + motion.y * TAU);
+	float kind = hash12(id + 26.4);
+	float cool = smoothstep(0.12, 0.88, hash12(id + 1.5) + p.x * 0.38);
+	vec3 hue = mix(vec3(0.53, 0.24, 1.0), vec3(0.14, 0.46, 1.0), cool);
+	float strength = fade * mix(0.58, 1.0, hash12(id + 4.8));
+	float grain = fbm(p * 8.0 + id, 3);
+	if (kind < 0.40) {
+		// Isolated dust clouds with broken, graduated edges.
+		float radius = length(p * vec2(0.85, 1.42));
+		float wisps = fbm(p * 33.0 + id, 3);
+		float cloud = smoothstep(0.10, 0.87, grain + 0.18 - radius * 1.25);
+		return hue * strength * 0.024 * cloud * cloud * (0.25 + wisps);
+	}
+	float bend = value_noise(vec2(p.x * 3.2, 0.0) + id) - 0.5;
+	float y = p.y + bend * 0.24 + (grain - 0.44) * 0.06;
+	if (kind < 0.65) {
+		// Fine threads separate, cross and disappear into the dark.
+		float fork = 0.09 * sin(p.x * 8.0 + seed.y * TAU);
+		float thread = min(abs(y), abs(y + fork));
+		float light = exp(-80.0 * thread) + 0.19 * exp(-20.0 * thread);
+		return hue * strength * 0.034 * light * smoothstep(0.20, 0.61, grain);
+	}
+	if (kind < 0.85) {
+		// Two soft folds with a cooler, broader layer behind the first.
+		float back = p.y - bend * 0.15 + 0.075 * sin(p.x * 6.0 + time * 0.031);
+		vec3 folds = hue * exp(-abs(y) * 22.0) + vec3(0.09, 0.33, 0.55) * exp(-abs(back) * 11.0);
+		return folds * strength * 0.019 * (0.36 + grain);
+	}
+	// The remaining 15% use the original violet dust lanes. Sample
+	// along their diagonal, keeping the brightest knots occasional.
+	vec2 dust = vec2(0.5, 0.5) + vec2(p.x + y, y - p.x) * 0.52;
+	vec3 violet = tile_paint(dust);
+	vec3 blue = vec3(violet.r * 0.28, violet.g + violet.b * 0.18, violet.b);
+	return mix(violet, blue, cool) * strength * mix(0.13, 0.39, grain);
+}
+
 vec3 space(vec3 origin, vec3 dir, float time, vec2 uv, vec2 viewport) {
 	vec2 deep = on_plane(origin, dir, ground_y - 160.0);
 	vec3 sky = vec3(0.0);
 	if (fog_nebula > 0.0 && has_nebula_texture) {
-		vec2 drift = vec2(0.00075, -0.00023) * time;
-		vec2 dust = deep * 0.00235 + drift + vec2(0.27, 0.025);
-		dust.y += 0.16 * (value_noise(dust * 2.4) - 0.5);
-		// Broad colour patches and finer gaps drift through the painted
-		// filaments independently, without tinting the foreground stars.
-		float cool = smoothstep(0.25, 0.78, value_noise(dust * 5.3 + vec2(3.1, 7.6)));
-		float haze = fbm(dust * 9.7 - drift * 4.0, 3);
-		vec3 violet = tile_paint(dust);
-		vec3 blue = vec3(violet.r * 0.28, violet.g + violet.b * 0.18, violet.b);
-		sky = mix(violet, blue, cool) * mix(0.14, 0.48, smoothstep(0.19, 0.70, haze));
+		sky = celestial_haze(deep, time);
 	}
 	// Dense distant pinpoints, a nearer scattering, then sparse bright stars.
 	sky += star_layer(deep / 2.7, 0.10, time * 0.6, false) * 0.26;
