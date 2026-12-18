@@ -138,7 +138,11 @@ $scenarios = @(
        Input = (@('3:click:@Permanent reveal', '6:choose:Refog', '9:move:1384,744', '10:press:Start', '16:expect:End turn') + (0..4 | ForEach-Object { "$(18 + 5 * $_):key:Right" }) +
            (0..4 | ForEach-Object { "$(44 + 5 * $_):key:Left" }) + @('70:press:End turn', '74:key:Enter') + (0..7 | ForEach-Object { "$(84 + 5 * $_):key:Left" }) +
            @('150:key:Q', '162:key:Enter', '170:press:End turn', '174:key:Enter', '186:hold:D,8')) -join ';' },
-    # The same map in the editor, which has no viewer: the imps' figure and their caption with the count, "Imp ×9" (ADR-541).
+    # Leave the sawmill behind, then hover the remembered site.
+    @{ Name = 'game-fog-sites'; App = 'EternalWars.Game'; Frames = 72; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')
+       Input = (@('3:click:@Permanent reveal', '6:choose:Refog', '9:move:1384,744', '10:press:Start', '16:expect:End turn') +
+           (0..5 | ForEach-Object { "$(20 + 5 * $_):key:Down" }) + @('58:move:682,327')) -join ';' },
+    # Fog memory in the editor, which has no viewer: the imps' figure and their caption with the count, "Imp ×9" (ADR-541).
     @{ Name = 'editor-fog-memory'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $fogMemoryMap; Input = '10:wheel:up,2,960,450' },
     # The battle camera's zoom: the step into the monster opens the battle; the wheel zooms in to its nearest, then out to its farthest.
     @{ Name = 'game-battle-zoom'; App = 'EternalWars.Game'; Frames = 50; Map = $battleMap
@@ -166,6 +170,10 @@ $scenarios = @(
     @{ Name = 'game-map-frame'; App = 'EternalWars.Game'; Frames = 46; Map = $townsMap; Resolution = '1280x720'
        Settings = '{"interface":{"mapEdge":"OrnamentalFrame","fog":"Clouds"}}'
        Input = '3:key:Enter;24:key:F10;27:click:@Settings;32:click:@Reset category;37:key:Escape' },
+    # Compare both looks at the same camera. Change the look in play, walk through the ink, then turn and zoom out.
+    @{ Name = 'game-fog-looks'; App = 'EternalWars.Game'; Frames = 100; Map = $emberMap
+       Settings = '{"interface":{"fog":"Clouds"}}'
+       Input = '3:key:Enter;17:key:F10;21:click:@Settings;26:click:@Clouds;31:choose:Parchment;36:key:Escape;52:key:Down;59:key:Down;67:hold:E,12,camera;85:wheel:down,14,800,400' },
     @{ Name = 'game-speed-settings'; App = 'EternalWars.Game'; Frames = 100
        Input = '3:key:Enter;8:key:F10;10:click:@Settings;13:click:@Normal;16:choose:Slow;19:key:Escape;24:click:960,520;30:click:960,520;70:key:F10;72:click:@Layout;75:click:@Minimap on the right;78:choose:Mirrored: minimap on the left;82:key:Escape' },
     # The "Layout" tab (ADR-156, ADR-309): the adventure map mirrored, the battle's timeline at the top (ADR-314); the map's HUD moves at once, then the

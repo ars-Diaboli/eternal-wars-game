@@ -509,7 +509,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [ ] Platform pass: Linux/Steam Deck builds, controller-friendly UI, Deck performance budget (ADR-034)
 - [ ] Look-dev spike: one terrain biome + one creature + lighting setup, to lock the visual target and budget
 - [x] Smooth fog (ADR-099, ADR-176, ADR-179): a soft fade from the visible to the hidden area; objects half under the fog show their explored part
-      correctly (rendering only; the rules keep cell-by-cell visibility); a starry-void or cloud look, opening as the hero walks
+      correctly (rendering only, the rules keep cell-by-cell visibility), opening as the hero walks
+- [x] Add Parchment alongside Dark and sunlit Clouds, with slate-blue remembered land and dated sightings under Refog (ADR-636).
 - [x] Terrain (ADR-183): heightmapped landscape, one mesh a level, with a splat shader and blended biome transitions (by height, ADR-200); the grid only as an
       overlay, a setting (off by default in the game, a "Grid" box in the editor)
 - [x] Relief in the map (ADR-181, ADR-182, [plan](../docs/papers/relief-plan.md) steps 1–2): per-corner heights in 1/8 cell widths, the terrain

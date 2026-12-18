@@ -35,7 +35,7 @@ public partial class GameMenuPanel : CenterContainer
     private SpeedSettings _speeds = SpeedSettings.Default;
     private readonly CheckBox _detailed = new() { Text = Texts.Key("settings.detailed-tooltips") };
     private readonly OptionButton _mapEdge = Choices(Texts.Key("settings.map-edge.cliffs"), Texts.Key("settings.map-edge.frame"));
-    private readonly OptionButton _fog = Choices(Texts.Key("settings.fog.dark"), Texts.Key("settings.fog.clouds"));
+    private readonly OptionButton _fog = Choices(Texts.Key("settings.fog.dark"), Texts.Key("settings.fog.clouds"), Texts.Key("settings.fog.parchment"));
     private readonly CheckBox _grid = new() { Text = Texts.Key("settings.grid") };
     private readonly CheckBox _labels = new() { Text = Texts.Key("settings.object-labels") };
     private readonly CheckBox _clutter = new() { Text = Texts.Key("settings.clutter") };

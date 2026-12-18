@@ -165,7 +165,7 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Atmosphere** (ADR-488): the map is drawn with screen-space ambient occlusion, a thin mist lying in the low ground (a volume of fog
   thickest at the bottom, thicker at dawn and dusk), cloud shadows drifting over the ground and the water, and a colour grade by the
   ground the camera looks at, eased as it moves (warmer over sand and lava, cooler over snow, drained over cursed lands, a little
-  muted underground). The opaque scene receives this grade before the fog of war, so stars and clouds keep their colours.
+  muted underground). The opaque scene receives this grade before the fog of war, so stars, clouds and parchment keep their colours.
   Bloom lifts only what is brighter than white: the pickups' glow, lava and spells, on the map and
   in battle. A graphics setting on this computer: **"Atmosphere"** in the F10 menu's "Settings" tab, on by default; off drops the
   occlusion, the mist, the cloud shadows, the grade, the wind and the birds (the week's light and the bloom stay).
@@ -231,8 +231,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   The road-to-road movement bonus applies at both fords and bridges (ADR-598, ADR-614).
 - **Fog of war** (ADR-099, ADR-176, ADR-179): a smooth fade from visible to hidden over about two tiles, never a hard cell edge, so a revealed
   circle reads as a round clearing; a partly explored object shows its explored part.
-  Two looks, a setting on this computer: **Dark** (default), a starry void (sparse stars, mostly white with orange to blue accents) with drifting nebulae under the map, in 3D parallax; **Clouds**,
-  opaque drifting clouds floating above the level's highest ground. Revealed tiles open over 0.9 s as the hero's step plays; large reveals open as a wave from their middle.
+  Choose one of three looks in Settings on this computer (ADR-636). **Dark** (default) shows a starry void with drifting
+  nebulae under the map in 3D parallax. **Clouds** shows sunlit cloud banks with blue-grey folds and drifting wisps.
+  **Parchment** shows a compass rose and scrollwork on warm paper. An irregular ink wash with fine hatching follows
+  the explored boundary. Revealed tiles open over 0.9 s as the hero's step plays. Large reveals open in a wave from their middle.
+  In Refog, all three looks show [remembered land](adventure-map.md#fog-of-war) in subdued slate blue.
   **Map edge** in Settings (ADR-610) marks the explored outer boundary independently of the fog look.
   **Cliffs and mist** (default) shows broken rock fading into drifting mist. **Ornamental frame** traces the edge with engraved bronze.
   The land and water extend one tile past the playable area. Along the broken rim, stone shows through the
@@ -241,8 +244,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Chipped blocks catch the light above dark fractures and rusty seams. Thin wisps cross the seams while denser clouds
   drift across lower shelves. The outer wisps fade unevenly into the sky
   (ADR-612, ADR-613, ADR-616, ADR-617, ADR-619, ADR-620).
-  Both styles fade under unexplored fog.
-  Where nothing is drawn, only the fog shows. Without fog (the map editor, the replay's whole-map view) the map ends at its own edge, with the void (or clouds) around it.
+  On parchment the rock fades into ink. Both edge styles fade under unexplored fog.
+  Where nothing is drawn, only the fog shows. Without a viewer (the map editor, the replay's whole-map view) the whole map is clear, with the chosen backdrop around it.
   Rendering only: the rules keep cell-by-cell visibility.
 
 ### Regional landscapes

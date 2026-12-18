@@ -155,7 +155,7 @@ public static partial class InfoSheets
     /// <summary>An object under the fog, as the player last saw it: titled as it was seen (a town's name, a monster's creature, ADR-541).</summary>
     private static InfoSheet Remembered(GameState state, KnownObject known, bool detailed)
     {
-        var lines = new List<string> { "Last seen here; it may have changed since." };
+        var lines = new List<string> { known.LastSeenDay is { } day ? Localisation.Texts.Line("info.last-seen", ("day", day)) : "Last seen here; it may have changed since." };
         if (known.Owner is { } owner)
         {
             lines.Add($"Owner then: {state.GetPlayer(owner).Name}");

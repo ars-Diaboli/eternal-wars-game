@@ -250,6 +250,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         var (entered, left) = state.Fog.UpdateSight(player, observers, state.Options.RefogMargin);
         if (entered.Count > 0 || left.Count > 0)
         {
+            state.Memory.LeftSight(state, player, left);
             events.Publish(new SightChanged(player, entered, left));
         }
 

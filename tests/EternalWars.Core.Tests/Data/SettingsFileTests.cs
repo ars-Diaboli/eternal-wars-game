@@ -101,16 +101,19 @@ public class SettingsFileTests
         Assert.Equal(MapEdgeStyle.CliffsAndMist, (settings with { MapEdge = (MapEdgeStyle)99 }).Normalized().MapEdge);
     }
 
-    [Fact]
-    public void TheFogLook_IsKeptWithTheInterfaceSettings_AndDarkWhenTheFileHasNone()
+    [Theory]
+    [InlineData(FogLook.Clouds)]
+    [InlineData(FogLook.Parchment)]
+    public void TheFogLook_IsKeptWithTheInterfaceSettings_AndDarkWhenTheFileHasNone(FogLook look)
     {
         var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);
         try
         {
-            SettingsFile.Save(path, SpeedSettings.Default, new InterfaceSettings(Fog: FogLook.Clouds));
+            SettingsFile.Save(path, SpeedSettings.Default, new InterfaceSettings(Fog: look));
 
-            Assert.Equal(FogLook.Clouds, SettingsFile.LoadInterface(path).Fog);
-            Assert.Contains("\"fog\": \"Clouds\"", File.ReadAllText(path), StringComparison.Ordinal);
+            Assert.Equal(look, SettingsFile.LoadInterface(path).Fog);
+            Assert.Contains($"\"fog\": \"{look}\"", File.ReadAllText(path), StringComparison.Ordinal);
+            Assert.Equal(FogLook.Dark, new InterfaceSettings(Fog: (FogLook)99).Normalized().Fog);
             Assert.Equal(FogLook.Dark, SettingsFile.ReadInterface("{\"interface\": {\"detailedTooltips\": true}}").Fog);
             Assert.True(SettingsFile.ReadInterface("{\"interface\": {\"detailedTooltips\": true}}").DetailedTooltips);
         }

@@ -187,7 +187,7 @@ public class LanGameTests
         Pump(host, client);
         Assert.Null(session.State.FindObject(pile.Id));
         Assert.NotNull(view.State.FindObject(pile.Id)); // as last seen
-        Assert.NotNull(view.State.Memory.Get(Red, pile.Id));
+        Assert.Equal(1, view.State.Memory.Get(Red, pile.Id)?.LastSeenDay);
         Assert.Empty(collected);
         Assert.Equal(default, view.State.GetPlayer(Blue).Resources);
 

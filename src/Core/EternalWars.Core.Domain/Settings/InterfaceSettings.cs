@@ -85,6 +85,7 @@ public sealed record InterfaceSettings(
             PanelOpacityPercent = PanelOpacities.MinBy(o => Math.Abs(o - PanelOpacityPercent)),
             Language = string.IsNullOrWhiteSpace(Language) ? "en" : Language.Trim(),
             Graphics = Enum.IsDefined(Graphics) ? Graphics : GraphicsQuality.High,
+            Fog = Enum.IsDefined(Fog) ? Fog : FogLook.Dark,
             MapEdge = Enum.IsDefined(MapEdge) ? MapEdge : MapEdgeStyle.CliffsAndMist,
             Memory = Enum.IsDefined(Memory) ? Memory : MemoryMode.Auto,
         };
@@ -161,12 +162,15 @@ public enum MapEdgeStyle
     OrnamentalFrame,
 }
 
-/// <summary>How the fog of war is drawn (ADR-176). Both hide the same tiles; only the picture differs.</summary>
+/// <summary>How the fog of war is drawn (ADR-176). All looks hide the same tiles.</summary>
 public enum FogLook
 {
     /// <summary>A starry void with drifting nebulae: the map floats in space.</summary>
     Dark,
 
-    /// <summary>Thick white clouds drifting over the hidden land.</summary>
+    /// <summary>Sunlit cloud banks drifting over the hidden land.</summary>
     Clouds,
+
+    /// <summary>Ink and parchment with a compass rose.</summary>
+    Parchment,
 }

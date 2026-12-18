@@ -63,6 +63,9 @@ settings.map-edge.frame,Ornamental frame
 settings.fog,Fog of war
 settings.fog.dark,Dark (starry void)
 settings.fog.clouds,Clouds
+settings.fog.parchment,Parchment
+map.last-seen,Last seen on Day {day}
+info.last-seen,Last seen on Day {day}.
 settings.grid,Show the tile grid on the map
 settings.object-labels,Show adventure map object labels
 settings.clutter,"Ground clutter (grass, pebbles, flowers on the map)"

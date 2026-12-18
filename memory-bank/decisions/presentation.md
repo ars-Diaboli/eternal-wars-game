@@ -262,6 +262,7 @@
 | [633](#adr-633-cartographic-minimap-2026-12-18) | Cartographic minimap (2026-12-18) | implemented |
 | [634](#adr-634-river-drops-and-sheltered-water-2026-12-18) | River drops and sheltered water (2026-12-18) | implemented |
 | [635](#adr-635-regional-buildings-and-landscapes-2026-12-18) | Regional buildings and landscapes (2026-12-18) | implemented |
+| [636](#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | Parchment, clouds and remembered land (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4427,3 +4428,16 @@ Re-evaluate affected sites on gate changes and viewer switches. Keep the generic
 Use broad exposure patterns for regional variations in the existing terrain shader. Blend each
 terrain's material before combining neighbours and carry local soil into the yard and path masks.
 This keeps the map format, simulation, visibility rules and tile footprints unchanged.
+
+### ADR-636: Parchment, clouds and remembered land (2026-12-18)
+**Status**: implemented. Extends ADR-176, ADR-179 and ADR-541.
+
+The owner chose a parchment look alongside Dark and Clouds, sunlit cloud banks for Clouds and
+a cool wash for explored land outside sight. Keep a single exploration mask and the existing reveal timing.
+Anchor the compass and scrolls to the page so panning never repeats them as landmarks. Anchor the ink
+to the explored ground and let the cloud deck drift above it. Load just the chosen backdrop.
+
+Use the opaque map's luminance for the slate wash so buildings and paths remain legible across terrain types.
+Date each player's remembered objects when sight ends or a one-off reveal shows them. Carry the day in
+the same snapshot as the remembered flag so a joining client can show the same card. Hidden changes never
+advance that day. This adds no observer and changes no route.

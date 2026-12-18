@@ -9,7 +9,7 @@ namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
 /// Fog of war over one level for the context's viewer (ADR-176): a full-screen pass (<c>shaders/fog_of_war.gdshader</c>) that reads a fog mask,
-/// one texel a tile. Unexplored tiles are hidden (a starry void or clouds, <see cref="MapViewContext.FogLook"/>); explored tiles out of sight
+/// one texel a tile. Unexplored tiles are hidden by the chosen <see cref="MapViewContext.FogLook"/>. Explored tiles out of sight
 /// (refog mode) are veiled. Without a viewer (the editor, a replay's whole-map view) every tile is clear and only the void past the map's edge
 /// shows, never the renderer's bare background.
 /// </summary>
@@ -101,8 +101,6 @@ public partial class FogView : Node3D
         _material.SetShaderParameter("mask_size", new Vector2(_width, _height));
         _material.SetShaderParameter("ground_y", MapSpace.ToWorld(new MapPosition(0, 0, level)).Y);
         SetTop();
-        SetOptionalTexture("nebula");
-        SetOptionalTexture("cloud", "clouds");
         _screen = new MeshInstance3D
         {
             Name = "FogPass",
@@ -214,20 +212,18 @@ public partial class FogView : Node3D
         }
     }
 
-    private void SetOptionalTexture(string uniform, string? file = null)
-    {
-        var path = $"{TextureFolder}{file ?? uniform}.png";
-        var exists = ResourceLoader.Exists(path);
-        _material.SetShaderParameter($"has_{uniform}_texture", exists);
-        if (exists)
-        {
-            _material.SetShaderParameter($"{uniform}_texture", GD.Load<Texture2D>(path));
-        }
-    }
-
     private void ApplyLook()
     {
-        _material.SetShaderParameter("look", _context.FogLook == FogLook.Clouds ? 1 : 0);
+        // Share one sampler across looks. The default procedural sky needs no artwork.
+        var artwork = _context.FogLook switch
+        {
+            FogLook.Clouds => "cumulus.png",
+            FogLook.Parchment => "parchment.png",
+            _ => ResourceLoader.Exists(TextureFolder + "nebula.png") ? "nebula.png" : null,
+        };
+        _material.SetShaderParameter("look", (int)_context.FogLook);
+        _material.SetShaderParameter("fog_art", artwork is null ? default(Variant) : GD.Load<Texture2D>(TextureFolder + artwork));
+        _material.SetShaderParameter("has_nebula_texture", _context.FogLook == FogLook.Dark && artwork is not null);
         _material.SetShaderParameter("framed", _context.MapEdge == MapEdgeStyle.OrnamentalFrame);
     }
 

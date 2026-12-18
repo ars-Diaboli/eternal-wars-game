@@ -6,6 +6,9 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Check [Parchment, Clouds and remembered land](decisions/presentation.md#adr-636-parchment-clouds-and-remembered-land-2026-12-18)
+in `game-fog-looks`, `game-map-frame`, `game-fog-sites` and `game-fog-memory`. Compare the sawmill's last sighting with the live site.
+
 Check [regional buildings and landscapes](decisions/presentation.md#adr-635-regional-buildings-and-landscapes-2026-12-18)
 with `RegionalArchitectureTests`, `game-map-sites` and `editor-towns`. Compare the market, tavern and dwelling
 at travel zoom with a nearby town and in open country.

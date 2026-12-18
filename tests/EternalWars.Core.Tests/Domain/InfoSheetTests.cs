@@ -155,7 +155,7 @@ public class InfoSheetTests
 
         Assert.Contains("Gives 1000 gold a day.", seen.Lines);
         Assert.Equal(mine.Definition.Name, remembered.Title);
-        Assert.Contains("Last seen here; it may have changed since.", remembered.Lines);
+        Assert.Contains("Last seen on Day 1.", remembered.Lines);
     }
 
     [Fact]

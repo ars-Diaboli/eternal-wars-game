@@ -89,6 +89,7 @@ public class RevealMemoryTests
         Assert.True(state.Fog.IsExplored(Blue, world.Monster.Position));
         Assert.False(state.Fog.IsInSight(Blue, world.Monster.Position));
         Assert.Equal(world.Monster.Position, state.Memory.Get(Blue, world.Monster.Id)?.Position);
+        Assert.Equal(1, state.Memory.Get(Blue, world.Monster.Id)?.LastSeenDay);
         Assert.Equal(world.Wall.Position, state.Memory.Get(Blue, world.Wall.Id)?.Position);
         Assert.Contains(told, e => e.Objects.Contains(world.Monster.Id) && e.Objects.Contains(world.Wall.Id));
         AssertRoundThem(world, world.Session.Movement.FindPath(A, Target));
@@ -126,7 +127,7 @@ public class RevealMemoryTests
 
         Assert.False(world.State.Fog.IsInSight(Blue, world.Monster.Position));
         Assert.Null(world.State.Memory.Get(Blue, world.Monster.Id));
-        Assert.NotNull(world.State.Memory.Get(Blue, world.Wall.Id));
+        Assert.Equal(world.State.Date.AbsoluteDay, world.State.Memory.Get(Blue, world.Wall.Id)?.LastSeenDay);
     }
 
     [Fact]

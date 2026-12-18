@@ -123,13 +123,23 @@ public class MapDescriptionTests
     [Fact]
     public void AMineUnderTheFog_ShowsAsLastSeen()
     {
-        var state = Create(new GameOptions(FogMode.ShroudWithRefog, RefogMargin: 2), new string('.', 20), new string('.', 20), "A" + new string('.', 19), new string('.', 20));
+        var state = Create(new GameOptions(FogMode.ShroudWithRefog, RefogMargin: 2), new string('.', 20), new string('.', 20), "A..................B", new string('.', 20));
         var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 8, 0);
         mine.Owner = Red;
         var session = Start(state, revealAll: false);
         Assert.True(session.MoveTo(A, new MapPosition(5, 2)).Arrived);
         session.MoveTo(A, new MapPosition(0, 2));
 
-        Assert.Equal(new MapDescription("Ore pit", "Red (then)", null, "Last seen here; it may have changed since."), MapDescriptions.At(state, Blue, mine.Position));
+        var old = MapDescriptions.At(state, Blue, mine.Position)!;
+        Assert.Equal(["Ore pit", "Owner: Red (then)", "Last seen on Day 1"], old.CardLines);
+        session.EndTurn();
+        session.EndTurn();
+        Assert.Equal(old, MapDescriptions.At(state, Blue, mine.Position));
+        Assert.True(session.MoveTo(A, new MapPosition(5, 2)).Arrived);
+        Assert.Null(MapDescriptions.At(state, Blue, mine.Position)!.LastSeenDay);
+        session.EndTurn();
+        session.EndTurn();
+        Assert.True(session.MoveTo(A, new MapPosition(0, 2)).Arrived);
+        Assert.Equal(3, MapDescriptions.At(state, Blue, mine.Position)!.LastSeenDay);
     }
 }

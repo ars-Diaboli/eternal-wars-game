@@ -5,11 +5,12 @@
 // nothing behind them are always the void. The ground goes on a few tiles past the map's edge (AdventureMapView's apron); the explored part ends
 // in a rocky drop with drifting mist or an engraved bronze frame (ADR-610).
 //
-// Two looks, same mask:
+// Three looks, same mask:
 //  - Dark: a starry void. Three star layers and a nebula lie on planes far below the map, so they shift with true parallax as the camera
 //    pans, rotates and zooms; the nebula drifts and the stars twinkle. The edge of the explored land darkens before the stars come in.
-//  - Clouds: two cloud layers on planes above the highest ground, drifting with the wind, lit on top and grey in the folds; billowy edges.
-// Optional textures (textures/fog/nebula.png, clouds.png) replace the procedural nebula and add detail to the clouds.
+//  - Clouds: drifting sunlit cumulus with a separate layer of wind-blown wisps at the opening.
+//  - Parchment: a sheet under the world with ink following the exploration front.
+// Remembered land gets the same blue-grey wash under all three.
 //
 // What each pixel pays is what its picture needs (ADR-530): the reach (FogView's FogReach, one byte a tile) says whether the blurred mask near a
 // tile is known without reading it. Clear ground on the map's own tiles draws nothing; wholly hidden ground and the void draw only the look's sky;
@@ -19,6 +20,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled, shadows_disabled;
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
+uniform sampler2D opaque_map : hint_screen_texture, filter_nearest, repeat_disable;
 
 // R = hidden (1 = unexplored), G = out of sight (1 = explored but not in sight; refog mode). One texel a tile, with a hidden border.
 uniform sampler2D fog_mask : filter_linear, repeat_disable;
@@ -31,17 +33,15 @@ uniform float ground_y = 0.0;
 uniform float top_y = 0.0;
 uniform bool show_edge = false;
 uniform bool framed = false;
-uniform int look = 0; // 0 = dark, 1 = clouds
+uniform int look = 0; // FogLook
+const int CLOUDS = 1;
+const int PARCHMENT = 2;
 
-uniform sampler2D nebula_texture : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D fog_art : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool has_nebula_texture = false;
-uniform sampler2D cloud_texture : filter_linear_mipmap, repeat_enable;
-uniform bool has_cloud_texture = false;
 // Whether the void shows its nebula behind the stars (the graphics level, ADR-530; 1 in each app's project.godot).
 global uniform float fog_nebula;
 
-const float OUT_OF_SIGHT_DARK = 0.45;
-const float OUT_OF_SIGHT_CLOUDS = 0.38;
 const int REACH_CLEAR = 0;
 const int REACH_HIDDEN = 1;
 const int REACH_VEILED = 2;
@@ -187,7 +187,7 @@ vec3 space(vec3 origin, vec3 dir, float time) {
 	if (fog_nebula <= 0.0) {
 		// The graphics level leaves the nebula out (ADR-530); the stars stay.
 	} else if (has_nebula_texture) {
-		nebula = texture(nebula_texture, deep * 0.0035 + vec2(time * 0.0012, 0.0)).rgb * 0.6;
+		nebula = texture(fog_art, deep * 0.0035 + vec2(time * 0.0012, 0.0)).rgb * 0.6;
 	} else {
 		vec2 q = deep * 0.02 + vec2(time * 0.004, time * 0.0015);
 		float warp = fbm(q * 0.7 + 4.0, 3);
@@ -352,6 +352,87 @@ vec4 cliff_mist(vec3 origin, vec3 dir, float surface_y, float time) {
 	return mist;
 }
 
+// Lap the edges of the painting over one another. Keep the mip level independent
+// of the wrap so a seam never turns into a stripe when the camera moves.
+vec3 cloud_paint(vec2 at) {
+	vec2 p = fract(at) * 0.84 + 0.01;
+	vec2 overlap = 1.0 - smoothstep(vec2(0.01), vec2(0.15), p);
+	vec2 dx = dFdx(at) * 0.84;
+	vec2 dy = dFdy(at) * 0.84;
+	vec3 a = textureGrad(fog_art, p, dx, dy).rgb;
+	if (overlap.x > 0.0) {
+		a = mix(a, textureGrad(fog_art, p + vec2(0.84, 0.0), dx, dy).rgb, overlap.x);
+	}
+	if (overlap.y > 0.0) {
+		vec3 b = textureGrad(fog_art, p + vec2(0.0, 0.84), dx, dy).rgb;
+		if (overlap.x > 0.0) {
+			b = mix(b, textureGrad(fog_art, p + vec2(0.84), dx, dy).rgb, overlap.x);
+		}
+		a = mix(a, b, overlap.y);
+	}
+	return a;
+}
+
+// Keep the cloud planes ahead of the eye even at the closest zoom on a tall map.
+vec4 clouds(vec3 origin, vec3 dir, float hidden, float time) {
+	float clearance = origin.y - ground_y;
+	float deck = min(top_y + 2.4, ground_y + clearance * 0.35);
+	vec2 wind = vec2(0.18, 0.07) * time;
+	vec2 low = on_plane(origin, dir, deck) + wind;
+	vec2 high = on_plane(origin, dir, deck + min(1.7, clearance * 0.2)) + wind * 1.65;
+	vec3 bank = cloud_paint(low / vec2(34.0, 22.0) + vec2(0.31, 0.29));
+	float swell = fbm(high * 0.32, 3);
+	// Fine high filaments cross the denser, slower bank. Thin the sunlit
+	// crests near the clearing so they do not swallow the last visible tile.
+	float wisp = fbm(high * vec2(0.76, 1.42) + swell * 2.7, 3);
+	float puff = smoothstep(0.20, 0.68, mix(swell, wisp, 0.58));
+	float cover = smoothstep(0.22, 0.89, hidden + (puff - 0.5) * 0.22);
+	vec3 rim = mix(vec3(0.10, 0.12, 0.18), vec3(0.54, 0.52, 0.55), puff);
+	bank = mix(bank, rim, 0.62 * (1.0 - cover) + 0.13 * puff * puff);
+	return vec4(bank, cover);
+}
+
+// The compass and the flourishes are page decorations, independent of the
+// landscape. Fit a round compass even on narrower or wider windows.
+vec4 parchment(vec2 uv, vec2 viewport, vec2 xz, float hidden) {
+	float aspect = viewport.x / viewport.y * (9.0 / 16.0);
+	uv.y = 0.35 + (uv.y - 0.35) * min(aspect, 1.0);
+	if (aspect > 1.0) {
+		float margin = 0.26 / aspect;
+		float side = min(uv.x, 1.0 - uv.x);
+		float fitted = side < margin ? side * aspect : 0.26 + 0.24 * (side - margin) / (0.5 - margin);
+		uv.x = uv.x < 0.5 ? fitted : 1.0 - fitted;
+	}
+	vec3 paper = texture(fog_art, uv).rgb * vec3(0.83, 0.81, 0.85);
+	if (hidden >= 1.0) {
+		return vec4(paper, 1.0);
+	}
+	// Ink follows the soft mask on the actual surface. Broken contour
+	// hatching and small drops die out on the paper side of the wash.
+	float grain = fbm(xz * 2.8, 3);
+	float bleed = fbm(xz * 1.15, 3) - 0.44;
+	float wash = hidden + (grain - 0.44) * 0.29 + bleed * 0.37;
+	float phase = hidden * 102.0 + grain * 6.0 + bleed * 9.0;
+	float hatch = smoothstep(0.12, 0.93, sin(phase)) * (1.0 - smoothstep(1.8, 4.2, fwidth(phase)));
+	float fleck = smoothstep(0.73, 0.89, value_noise(xz * 23.0));
+	float ink = 1.0 - smoothstep(0.49, 0.92, wash);
+	ink += (0.44 * hatch + 0.78 * fleck) * (1.0 - smoothstep(0.79, 0.99, hidden));
+	vec3 colour = mix(paper, vec3(0.024, 0.008, 0.002), clamp(ink, 0.0, 1.0));
+	return vec4(colour, smoothstep(0.10, 0.73, wash) * smoothstep(0.0, 0.22, hidden));
+}
+
+// The opaque buffer preserves local detail without reintroducing smoke,
+// sparkles or the live colour of a remembered flag.
+vec3 remembered_land(vec2 uv, vec2 xz, float amount) {
+	vec3 scene = textureLod(opaque_map, uv, 0.0).rgb;
+	float luma = dot(scene, vec3(0.2126, 0.7152, 0.0722));
+	float haze = fbm(xz * 0.74, 3);
+	vec3 slate = vec3(0.008, 0.017, 0.031) + vec3(0.40, 0.54, 0.72) * (luma / (1.0 + luma));
+	slate += vec3(0.016, 0.032, 0.042) * (haze - 0.28);
+	slate += 0.07 * (clamp(scene, 0.0, 1.0) - clamp(luma, 0.0, 1.0));
+	return slate + vec3(0.043, 0.086, 0.104) * (1.0 - amount);
+}
+
 void fragment() {
 	float depth = texture(depth_texture, SCREEN_UV).x;
 	vec3 origin = INV_VIEW_MATRIX[3].xyz;
@@ -394,7 +475,8 @@ void fragment() {
 		unseen = 1.0;
 	} else {
 		// The edge sways gently: the mask is read through a slow, broad noise warp of under a tile (few octaves, so the line stays smooth).
-		vec2 warp = vec2(fbm(xz * 0.14 + vec2(time * 0.03, 0.0), 2), fbm(xz * 0.14 + vec2(17.3, time * -0.025), 2)) - 0.5;
+		float drift = look == PARCHMENT ? 0.0 : time;
+		vec2 warp = vec2(fbm(xz * 0.14 + vec2(drift * 0.03, 0.0), 2), fbm(xz * 0.14 + vec2(17.3, drift * -0.025), 2)) - 0.5;
 		vec2 mask = mask_at(xz + warp * 0.9);
 		hidden = mask.r;
 		unseen = mask.g;
@@ -424,7 +506,11 @@ void fragment() {
 		if (depth == 0.0 && int(round(texture(fog_reach, border).r * 3.0)) != REACH_HIDDEN) {
 			explored = 1.0 - mask_at(xz).r;
 		}
-		if (explored > 0.0) {
+		if (look == PARCHMENT) {
+			// Let ink settle against the rock instead of painting clouds over the page.
+			float lip = 0.98 * (fbm(xz * 0.84, 3) - 0.44);
+			hidden = max(hidden, smoothstep(0.76, 4.25, beyond + lip));
+		} else if (explored > 0.0) {
 			// Use a common footprint for rock and sky to avoid tracing the
 			// silhouette of submerged geometry in the cloud opacity.
 			vec2 ground = on_plane(origin, dir, ground_y);
@@ -445,39 +531,27 @@ void fragment() {
 		}
 	}
 
-	vec3 fog_rgb;
-	float alpha;
-	if (look == 0) {
+	vec4 fog = vec4(0.0);
+	if (hidden > 0.0 && look == PARCHMENT) {
+		fog = parchment(SCREEN_UV, VIEWPORT_SIZE, xz, hidden);
+	} else if (hidden > 0.0 && look == CLOUDS) {
+		fog = clouds(origin, dir, hidden, time);
+	} else if (hidden > 0.0) {
 		// A wide dark rim first (the land sinks into shadow), then the stars come in.
-		float fog = smoothstep(0.1, 0.85, hidden);
+		fog.a = smoothstep(0.1, 0.85, hidden);
 		float stars = smoothstep(0.6, 1.0, hidden);
-		vec3 void_color = stars > 0.0 ? space(origin, dir, time) * stars : vec3(0.0);
-		float veil = (1.0 - fog) * OUT_OF_SIGHT_DARK * smoothstep(0.1, 0.9, unseen);
-		alpha = fog + veil;
-		fog_rgb = void_color * fog;
-	} else {
-		vec2 wind = vec2(0.22, 0.09) * time;
-		vec2 high = on_plane(origin, dir, top_y + 6.0) + wind;
-		vec2 low = on_plane(origin, dir, top_y + 3.0) + wind * 1.6;
-		float n1 = fbm(high * 0.11, 5);
-		float n2 = fbm(low * 0.19 + 5.0, 4);
-		if (has_cloud_texture) {
-			n1 = mix(n1, texture(cloud_texture, high * 0.02).r, 0.6);
-			n2 = mix(n2, texture(cloud_texture, low * 0.035 + 0.37).r, 0.6);
-		}
-		float puff = 0.6 * n1 + 0.4 * n2;
-		// A wide ramp with only a little puff in it (so the edge stays a smooth line), yet fully hidden ground is always fully covered (puff
-		// stays over 0.1: (1 - 0.2) * 1.75 - 0.4 * 0.5 > 1) and explored ground never gets a wisp (puff under 0.9: -0.2 * 1.75 + 0.4 * 0.5 < 0).
-		float density = clamp((hidden - 0.2) * 1.75 + (puff - 0.5) * 0.5, 0.0, 1.0);
-		float cloud = smoothstep(0.0, 1.0, density);
-		// Lit tops, blue-grey folds; kept below pure white so the clouds have shape (and the HUD's text stays readable).
-		float lit = smoothstep(0.38, 0.75, n1 + 0.45 * (n2 - 0.5));
-		vec3 cloud_color = mix(vec3(0.42, 0.48, 0.60), vec3(0.86, 0.88, 0.93), lit);
-		// Thin edges catch the light.
-		cloud_color = mix(cloud_color, vec3(0.95), (1.0 - cloud) * 0.3);
-		float haze = (1.0 - cloud) * OUT_OF_SIGHT_CLOUDS * smoothstep(0.1, 0.9, unseen) * (0.75 + 0.5 * n2);
-		alpha = cloud + haze;
-		fog_rgb = cloud_color * cloud + vec3(0.86, 0.89, 0.95) * haze;
+		fog.rgb = stars > 0.0 ? space(origin, dir, time) * stars : vec3(0.0);
+	}
+
+	// The memory mask is zero on unexplored tiles. Normalize it by the
+	// explored fraction so that a remembered fringe never regains live colour.
+	float alpha = fog.a;
+	vec3 fog_rgb = fog.rgb * alpha;
+	if (unseen > 0.0 && alpha < 1.0) {
+		float amount = smoothstep(0.1, 0.9, unseen / max(1.0 - hidden, 0.001));
+		float veil = (1.0 - alpha) * amount;
+		fog_rgb += remembered_land(SCREEN_UV, xz, amount) * veil;
+		alpha += veil;
 	}
 
 	// Composite the edge beneath both the exploration mask and the out-of-sight veil.

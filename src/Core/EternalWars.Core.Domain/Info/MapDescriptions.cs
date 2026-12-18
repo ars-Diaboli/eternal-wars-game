@@ -19,9 +19,13 @@ public sealed record MapDescription(string Name, string? Owner, string? Gives, s
     /// <summary>Whether the map shows a hover card for it: for a hero or an object, live or remembered, not for the bare ground.</summary>
     public bool HasCard => !IsGround;
 
-    /// <summary>The hover card's lines: the name, the owner, what it gives.</summary>
+    public int? LastSeenDay { get; init; }
+
+    /// <summary>The hover card's lines: the name, the owner, what it gives or when it was seen.</summary>
     public IReadOnlyList<string> CardLines =>
-        [Name, .. Owner is { } owner ? [$"Owner: {owner}"] : Array.Empty<string>(), .. Gives is { } gives ? [gives] : Array.Empty<string>()];
+        [Name, .. Owner is { } owner ? [$"Owner: {owner}"] : Array.Empty<string>(),
+            .. Gives is { } gives ? [gives] : Array.Empty<string>(),
+            .. LastSeenDay is { } day ? [Localisation.Texts.Line("map.last-seen", ("day", day))] : Array.Empty<string>()];
 }
 
 /// <summary>The <see cref="MapDescription"/>s of map cells, as the viewing player may know them (the information window's rules, ADR-154).</summary>
@@ -48,7 +52,7 @@ public static class MapDescriptions
                 return Of(state, viewer, live);
             case { Remembered: { } known }:
                 return new MapDescription(Presentation.MapCaptions.Name(known, state.Creatures), known.Owner is { } then ? $"{OwnerName(state, viewer, then)} (then)" : null, null,
-                    "Last seen here; it may have changed since.");
+                    "Last seen here; it may have changed since.") { LastSeenDay = known.LastSeenDay };
             default:
                 var ground = MapCell(state, viewer, cell, detailed: false)!;
                 return new MapDescription(ground.Title, null, null, (ground.Lines is [var first, ..] ? first : null), IsGround: true);

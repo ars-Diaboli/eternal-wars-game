@@ -29,6 +29,9 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
     /// <summary>What the map shows of the object besides its definition, place and flag: a monster's creature, a town's name (ADR-541).</summary>
     public ObjectLook Look { get; init; }
 
+    /// <summary>Absolute day of the last sighting, used only while out of sight. A live object needs no date.</summary>
+    public int? LastSeenDay { get; init; }
+
     /// <summary>The link last seen on a gate. The exit's position still requires separate knowledge of that object.</summary>
     public MapObjectId? TeleportTarget { get; init; }
 
@@ -139,6 +142,40 @@ public sealed class ObjectMemory
         }
     }
 
+    /// <summary>
+    /// Date the snapshot when sight ends, even if the object was unchanged for many days.
+    /// Read the player's remembered footprints only, including a site underneath a guard.
+    /// SightChanged announces the transition. No geometry or route changes with the date.
+    /// </summary>
+    internal void LeftSight(GameState state, PlayerId player, IReadOnlyList<MapPosition> left)
+    {
+        if (left.Count == 0 || !_players.TryGetValue(player, out var memory))
+        {
+            return;
+        }
+
+        foreach (var cell in left)
+        {
+            if (memory.Bodies.TryGetValue(cell, out var ids))
+            {
+                Stamp(ids.First);
+                foreach (var id in ids.More ?? [])
+                {
+                    Stamp(id);
+                }
+            }
+        }
+
+        void Stamp(MapObjectId id)
+        {
+            var known = memory.Known[id];
+            if (known.LastSeenDay != state.Date.AbsoluteDay && !IsInSight(state, player, known.Position, known.Footprint))
+            {
+                memory.DateSighting(known, state.Date.AbsoluteDay);
+            }
+        }
+    }
+
     /// <summary>Updates everything <paramref name="player"/> can currently see; returns the ids that changed.</summary>
     internal IReadOnlyList<MapObjectId> Refresh(GameState state, PlayerId player)
     {
@@ -234,7 +271,7 @@ public sealed class ObjectMemory
         {
             if (Covers(shown, mapObject.Position, mapObject.Footprint))
             {
-                Notice(memory, mapObject, ref changed);
+                Notice(memory, mapObject, ref changed, state.Date.AbsoluteDay);
             }
         }
 
@@ -281,7 +318,7 @@ public sealed class ObjectMemory
     }
 
     /// <summary>Remembers the object as it is now, if that differs from what was remembered (a snapshot is made only then).</summary>
-    private static void Notice(PlayerMemory memory, MapObject mapObject, ref List<MapObjectId>? changed)
+    private static void Notice(PlayerMemory memory, MapObject mapObject, ref List<MapObjectId>? changed, int? shownOn = null)
     {
         if (mapObject is MonsterGuard monster)
         {
@@ -294,10 +331,17 @@ public sealed class ObjectMemory
             remembered.Orientation == orientation && remembered.Look == ObjectLook.Of(mapObject, counts: false) &&
             Equals(remembered.Definition, mapObject.Definition))
         {
+            if (shownOn is { } day && remembered.LastSeenDay != day)
+            {
+                memory.DateSighting(remembered, day);
+                (changed ??= []).Add(mapObject.Id);
+            }
+
             return;
         }
 
-        memory.Remember(KnownObject.Of(mapObject));
+        var known = KnownObject.Of(mapObject);
+        memory.Remember(shownOn is null ? known : known with { LastSeenDay = shownOn });
         (changed ??= []).Add(mapObject.Id);
     }
 
@@ -422,6 +466,15 @@ public sealed class ObjectMemory
         public override bool Remembers(MapObjectId id) => Known.ContainsKey(id);
 
         public void Sight(MonsterGuard monster) => Sightings[monster.Id] = new MonsterSighting(Math.Max(1, monster.Count ?? 1), monster.Mode);
+
+        public void DateSighting(KnownObject known, int day)
+        {
+            Known[known.Id] = known with { LastSeenDay = day };
+            foreach (var cell in known.Cells())
+            {
+                ResolveCell(cell);
+            }
+        }
 
         public void Remember(KnownObject known)
         {

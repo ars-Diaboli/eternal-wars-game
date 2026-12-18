@@ -157,6 +157,8 @@ ADR-017, ADR-031. Two modes, chosen at game creation (`GameOptions.FogMode`):
    window's eye, the Ruins, a Cartographer, View Terrain or a map event's reveal explores its area without putting it in sight, and every
    object with a cell there is remembered as it then is (one gone from there is forgotten), so the map draws it and routes plan with it;
    what changes there afterwards stays unseen until the place is in sight or shown again.
+   The hover card and information window for a remembered object show the day the player last saw it (ADR-636).
+   Losing sight of its last visible cell or seeing it through another reveal dates the memory, even if the object was unchanged.
 
 Observers: heroes radius 5; owned towns radius 10 from the town's centre cell (7 past its walls, ADR-141), an Academy with the Observatory 24 (ADR-143); owned mines, providers and map
 dwellings radius 2 from their entrance. Scouting adds 2 / 4 / 6 to a hero's radius, revealed at once when learned.
