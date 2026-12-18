@@ -19,9 +19,8 @@ public class SizeRatchetTests
     private static readonly Dictionary<string, int> LargeFiles = new(StringComparer.Ordinal)
     {
         ["Core/EternalWars.Core.Generation/TreasurePlacer.cs"] = 850,
-        ["Core/EternalWars.Core.Network/StateCodec.cs"] = 1010,
+        ["Core/EternalWars.Core.Network/StateCodec.cs"] = 910,
         ["Core/EternalWars.Core.Generation/ZoneLayouter.cs"] = 950,
-        ["Godot/EternalWars.Godot.UI/Battle/BattleHud.cs"] = 850,
         ["Core/EternalWars.Core.Generation/TemplateEditorSession.cs"] = 850,
     };
 
@@ -43,6 +42,7 @@ public class SizeRatchetTests
     private static readonly string[] BannedApiExceptions =
     [
         "Core/EternalWars.Core.Domain/Common/WorkClock.cs", // the one clock, for profiles
+        "Core/EternalWars.Core.Domain/Map/ShownRelief.cs", // independent rendering samples only
         "Core/EternalWars.Core.Domain/Scenarios/DemoScenario.cs", // the demo map, rebuilt from its seed by saves and replays
     ];
 

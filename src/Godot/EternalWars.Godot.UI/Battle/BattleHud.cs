@@ -278,7 +278,7 @@ public partial class BattleHud : Control
         {
             _raised = null;
             _prompt = null;
-            (ArmedSpell, _creatureArmed, _firstAim) = (null, false, null);
+            _aim.Disarm();
             _lines.Clear();
             _log.Text = string.Empty;
             _resultLayer.Visible = false;
@@ -377,7 +377,7 @@ public partial class BattleHud : Control
     public void ShowHover(BattleState? battle, CellPosition? cell, BattleAction? action)
     {
         var line = battle is null || cell is not { } at ? null
-            : ArmedSpell is { } spell ? BattleHoverLine.OfSpell(battle, at, spell, _creatureArmed, secondAim: SecondAim(battle))
+            : ArmedSpell is { } spell ? BattleHoverLine.OfSpell(battle, at, spell, _aim.CreatureArmed, secondAim: _aim.SecondAim(battle))
             : BattleHoverLine.Of(battle, action);
         if (line is not null)
         {
@@ -441,91 +441,13 @@ public partial class BattleHud : Control
     }
 
     /// <summary>The spell waiting for its target, if a spell button was pressed (ADR-110).</summary>
-    public string? ArmedSpell { get; private set; }
+    public string? ArmedSpell => _aim.ArmedSpell;
+    public bool? ArmedSpellIsArea => _aim.ArmedSpellIsArea;
+    private readonly Core.Domain.Presentation.SpellAiming _aim = new();
 
-    /// <summary>Whether the armed spell hits an area (an area or a line, for the cursor, ADR-204); null when none is armed.</summary>
-    public bool? ArmedSpellIsArea => ArmedSpell is null ? null : _armedArea;
-
-    private bool _armedArea;
-
-    /// <summary>A button's text with its key from the battle's hotkey table (ADR-314): "Wait [W]".</summary>
     private static string Hint(BattleHotkeyAction action) => BattleHotkeys.Of(action).Hint;
 
-    private static bool HitsArea(KnownSpell known) => known.Effect is { } effect && (effect.Reach == Core.Domain.Magic.SpellReach.Area || effect.Zone is not null);
-
-    /// <summary>A two-click spell's first aim (ADR-151): the stack a move takes or a drain hits, once clicked; null before.</summary>
-    private int? _firstAim;
-
-    /// <summary>The stack whose turn the spell was armed in: the spell is dropped when another acts, a battle opens or the turn leaves this computer.</summary>
-    private int? _armedFor;
-
-    /// <summary>The next click is a two-click spell's second aim: its first-aimed stack still stands (else <see cref="AimTwice"/> aims afresh).</summary>
-    private bool SecondAim(BattleState battle) => _firstAim is { } first && battle.FindUnit(first) is { IsAlive: true };
-
-    /// <summary>
-    /// A click on the battlefield while a spell is armed: casts it at the stack on the cell (or at the cell, for an area) and returns true; false
-    /// when no spell is armed, so the click is an ordinary action. A two-click spell (ADR-151) takes its stack first, then the cell a move goes
-    /// to, the own stack a drain heals or the martyr that takes the blows (ADR-152).
-    /// </summary>
-    public bool TryCastAt(CellPosition cell)
-    {
-        if (ArmedSpell is not { } spell || _session.State.Battle is not { } battle)
-        {
-            return false;
-        }
-
-        if (!_creatureArmed && battle.ActiveUnit is { } active && battle.Participant(active.Side).Caster?.Find(spell) is { Effect.TwoClicks: true } known)
-        {
-            return AimTwice(battle, known, cell);
-        }
-
-        ArmedSpell = null;
-        if (_creatureArmed)
-        {
-            _creatureArmed = false;
-            var own = battle.ActiveUnit is { } caster ? BattleMagic.CreatureSpell(battle, caster, spell) : null;
-            Act(player => new BattleCreatureCastCommand(player, TargetAt(battle, own, cell), cell, spell));
-            return true;
-        }
-
-        var hero = battle.ActiveUnit is { } acting ? battle.Participant(acting.Side).Caster?.Find(spell) : null;
-        Act(player => new BattleCastCommand(player, spell, TargetAt(battle, hero, cell), cell));
-        return true;
-    }
-
-    private bool AimTwice(BattleState battle, KnownSpell known, CellPosition cell)
-    {
-        var move = !known.Effect!.SecondIsStack; // a move's second aim is the cell it goes to
-        if (_firstAim is not { } first || battle.FindUnit(first) is not { IsAlive: true } aimed)
-        {
-            if (battle.UnitAt(cell) is not { } unit)
-            {
-                SetPrompt($"{known.Spell.Name}: click a stack first (Esc cancels).");
-                return true;
-            }
-
-            _firstAim = unit.Id;
-            SetPrompt(move
-                ? $"{known.Spell.Name}: click where {unit.Creature.Name} goes (Esc cancels)."
-                : known.Effect.DrainPercent > 0
-                    ? $"{known.Spell.Name}: click the own stack that drinks the life (Esc cancels)."
-                    : $"{known.Spell.Name}: click the own stack that takes the blows meant for {unit.Creature.Name} (Esc cancels).");
-            return true;
-        }
-
-        (ArmedSpell, _firstAim) = (null, null);
-        Act(player => move
-            ? new BattleCastCommand(player, known.Spell.Id, first, BattleTargeting.SpellPlacement(battle, aimed, cell))
-            : new BattleCastCommand(player, known.Spell.Id, first, Second: battle.UnitAt(cell)?.Id));
-        return true;
-    }
-
-    /// <summary>The stack the spell aimed at the cell targets, a fallen one for a revive (<see cref="BattleState.SpellTargetAt"/>).</summary>
-    private static int? TargetAt(BattleState battle, KnownSpell? spell, CellPosition cell) =>
-        battle.ActiveUnit is { } active && spell?.Effect is { } effect ? battle.SpellTargetAt(cell, active.Side, effect)?.Id : battle.UnitAt(cell)?.Id;
-
-    /// <summary>Whether the armed spell is the active creature caster's own (ADR-120), not the hero's.</summary>
-    private bool _creatureArmed;
+    public bool TryCastAt(CellPosition cell) => _aim.TryCastAt(_session.State.Battle, cell, Act, SetPrompt);
 
     /// <summary>
     /// The active stack casts one of its own spells (ADR-120, ADR-514): at once for a summon or a spell for a side or the field, else after a
@@ -539,17 +461,14 @@ public partial class BattleHud : Control
             return;
         }
 
-        (ArmedSpell, _creatureArmed, _firstAim, _armedArea) = (known.Spell.Id.Value, true, null, HitsArea(known));
-        _armedFor = _session.State.Battle?.ActiveUnit?.Id;
+        _aim.Arm(known, true, _session.State.Battle?.ActiveUnit?.Id);
         SetPrompt($"{known.Spell.Name} (the stack's own spell): click a target (Esc cancels).");
     }
 
     /// <summary>Drops the armed spell (Escape).</summary>
     public void Disarm()
     {
-        ArmedSpell = null;
-        _firstAim = null;
-        _creatureArmed = false;
+        _aim.Disarm();
         Refresh();
     }
 
@@ -561,8 +480,7 @@ public partial class BattleHud : Control
             return;
         }
 
-        (ArmedSpell, _creatureArmed, _firstAim, _armedArea) = (known.Spell.Id.Value, false, null, HitsArea(known));
-        _armedFor = _session.State.Battle?.ActiveUnit?.Id;
+        _aim.Arm(known, false, _session.State.Battle?.ActiveUnit?.Id);
         SetPrompt(known.Effect.TwoClicks
             ? $"{known.Spell.Name}: click the stack, then {(!known.Effect.SecondIsStack ? "where it goes" : known.Effect.DrainPercent > 0 ? "the own stack it heals" : "the own stack that takes its blows")} (Esc cancels)."
             : $"{known.Spell.Name}: click a target (Esc cancels).");
@@ -650,9 +568,9 @@ public partial class BattleHud : Control
     {
         var battle = _session.State.Battle;
         var commander = _view.Commander;
-        if (ArmedSpell is not null && (commander is null || battle?.ActiveUnit?.Id != _armedFor))
+        if (ArmedSpell is not null && (commander is null || battle?.ActiveUnit?.Id != _aim.ArmedFor))
         {
-            (ArmedSpell, _creatureArmed, _firstAim) = (null, false, null); // the turn moved on: the spell was armed for another stack
+            _aim.Disarm(); // the turn moved on: the spell was armed for another stack
         }
 
         Enable(_wait, commander is null ? "Wait for one of your stacks to act" : null, "The stack acts later this round");
@@ -683,7 +601,7 @@ public partial class BattleHud : Control
         SetPrompt(deployer is { } placing
             ? $"{_session.State.GetPlayer(placing).Name}: place your stacks within the first {battle.DeploymentColumns} columns (drag a stack, or click it and then a cell), then start the battle."
             : ArmedSpell is { } armed && _session.State.Spells.TryGet(armed, out var spell)
-                ? $"{spell.Name}: click {(SecondAim(battle) ? "its second aim" : "a target")} (Esc cancels)."
+                ? $"{spell.Name}: click {(_aim.SecondAim(battle) ? "its second aim" : "a target")} (Esc cancels)."
             : commander is not null && battle.ActiveUnit is { } acting
                 ? $"{_session.State.GetPlayer(commander.Value).Name}: {acting.Creature.Name} to act. Click to move, attack or shoot.{LeavingNote(battle)}"
             : _view.WaitingFor is { } other

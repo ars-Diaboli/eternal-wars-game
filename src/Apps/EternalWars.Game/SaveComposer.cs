@@ -105,7 +105,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     /// </summary>
     private PlayerId? AutoCombatSettingPlayer() =>
         parts.Context is null || !parts.Playing ? null
-        : parts.Session.Battles.AutoCombatPlayer() ?? (parts.Session.State.CurrentPlayer.IsHuman ? parts.Session.State.CurrentPlayer.Id : null);
+        : parts.Session.Queries.AutoCombatPlayer() ?? (parts.Session.State.CurrentPlayer.IsHuman ? parts.Session.State.CurrentPlayer.Id : null);
 
     /// <summary>F9: the quick save loads as it was saved (everyone plays here), when there is one.</summary>
     public void QuickLoad()

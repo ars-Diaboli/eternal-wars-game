@@ -10,11 +10,11 @@ internal sealed class DialogueHandler : MapEventActionHandler<DialogueAction>
 
     protected override bool Apply(MapEventActionContext context, DialogueAction action)
     {
-        var (service, run, state) = (context.Service, context.Run, context.State);
+        var (run, state) = (context.Run, context.State);
         if (action.Lines.Count > 0 && run.Player is { } player && state.GetPlayer(player).IsHuman)
         {
             var lines = action.Lines.Select(l => l with { Speaker = SpeakerName(state, l.Speaker) }).ToList();
-            service.Ask(run, new MapEventDecision(service.HeroOf(run)?.Id ?? MapEventDecision.NoHero, MapEventService.EventOf(run).Name, lines[0].Text, [], [])
+            context.Ask(new MapEventDecision(context.CurrentHero?.Id ?? MapEventDecision.NoHero, MapEventService.EventOf(run).Name, lines[0].Text, [], [])
             {
                 Dialogue = lines,
             });

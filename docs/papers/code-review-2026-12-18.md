@@ -20,6 +20,20 @@ The review found 5 high, 25 medium and 32 low findings, plus 14 smaller gaps. Th
 
 ## Architecture and SOLID
 
+**Disposition, 2026-12-18.** The table records the reviewed revision. [ADR-640](../../memory-bank/decisions/architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18) records the implementation decisions.
+
+| Findings | Implementation and checks |
+| --- | --- |
+| A1, A5–A7 | The architecture guard inspects compiled calls from AI, presentation, cursors and settings. The Domain analyzer bans parallel loops outside the two rendering calls. Starting play freezes map edits. Front-ends read through `SessionQueries`. Tests pin calendar order and compare simultaneous turns under different watches. |
+| A2 | Protocol 9 uses one streaming writer for payloads and hashes. Heroes, objects and visit logs have explicit member lists and logical wire keys. Foreign heroes and towns use restricted views. Nested values, battles and events still use reflection, so peers must still match schemas. |
+| A3 | The v39 relief algorithm and v52 footprint table are snapshots with golden tests. Unknown custom sites reserve their origin. The old file cannot supply their full shape. The v48 shallow bed uses the historical height. |
+| A4, A9 | `RegionBatches` owns the deferred uploads. Woods and yards own their dressing state. The scenery table supplies wood and tussock roles. Game and editor install named camera actions. `SpellAiming` and `StepAudio` have engine-free tests. |
+| A8, A10 | An ordered building effect registry handles visits and construction. Map event handlers receive operations instead of services. A guard checks shader terrain indices. The architecture guide explains battle refusals, and adventure analysis now returns `AdventureReachMap`. |
+
+**Verification.** The solution built cleanly. The review changes passed 5,315 tests, including 129 guard checks, in an isolated snapshot based on `4b7d7952`. Rendered checks covered the map and editor cameras, nature, 3D battle and battle zoom.
+
+**Original assessment**
+
 The architecture holds. Core never sees Godot, commands are the only way to change a game, events are past-tense records published after the change, and the November god classes are split behind registries with completeness tests. What remains are boundaries the build does not enforce: the AI and presentation code compile inside the rules assembly, the LAN wire format is the Domain's private field layout, and old-map migrations call today's code. Single-responsibility pressure has moved to the views (A4, A9); open/closed gaps are in building effects (A8).
 
 | ID | Finding and impact | Where | Severity | Fix |
@@ -41,7 +55,7 @@ The architecture holds. Core never sees Godot, commands are the only way to chan
 
 | Findings | Implementation and limits |
 | --- | --- |
-| B1–B3, B7, B10 | Protocol 8 uses empty heartbeat frames every five idle seconds and a twenty-second receive timeout. A fresh token lets a running client reclaim its seat at the same address. Hosts opt in to live saves. Finished games permit client saves. The feed removes movement counters, box contents, hidden guard details and other heroes' visit histories. F9 checks play state and asks before leaving a LAN game. Transient resets no longer end acceptance or announcements. The broader feed redesign remains under A2 and C2. |
+| B1–B3, B7, B10 | Protocol 9 uses empty heartbeat frames every five idle seconds and a twenty-second receive timeout. A fresh token lets a running client reclaim its seat at the same address. Hosts opt in to live saves. Finished games permit client saves. The feed removes movement counters, box contents, hidden guard details and other heroes' visit histories. F9 checks play state and asks before leaving a LAN game. Transient resets no longer end acceptance or announcements. See A2 for the view contracts and C2 for the remaining feed work. |
 | B4–B6, B16, B17 | The session rejects nested commands and treats refusal after an event as a rule failure. The extended refusal check includes fog, memory, player and turn flags, and box collections. Digest 5 uses invariant formatting throughout. Versions 1–4 retain their original formatting. A second question cannot replace a pending one and battle completion closes only a battle question. |
 | B8, B18 | Battle copies preserve the round in which each side considered a cast. Enemy reach expires on a session change. The two generator v39 benchmarks kept their command counts and digests. Correctly rechecking routes after moves added 43 enemy reach calculations in Duel and 37 in Free for all. |
 | B9, B13, B14 | Artifact commands reject unknown IDs. Campaign handoff filters missing creatures, spells and artifacts. Stack counts, experience and resource arithmetic saturate. A failed planned swap is an invariant failure. |

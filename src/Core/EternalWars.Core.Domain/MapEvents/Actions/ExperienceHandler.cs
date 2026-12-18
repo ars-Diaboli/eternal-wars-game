@@ -10,7 +10,7 @@ internal sealed class ExperienceHandler : HeroActionHandler<ExperienceAction>
     {
         if (context.Evaluate(action.Amount) is > 0 and var gained)
         {
-            context.Service.Progression.GrantExperience(hero, gained);
+            context.GrantExperience(hero, gained);
         }
     }
 

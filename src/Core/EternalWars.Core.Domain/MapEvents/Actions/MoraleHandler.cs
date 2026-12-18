@@ -8,7 +8,7 @@ internal sealed class MoraleHandler : HeroActionHandler<MoraleAction>
 {
     protected override void ApplyTo(MapEventActionContext context, Hero hero, MoraleAction action)
     {
-        context.Service.Progression.GrantForNextBattle(
+        context.GrantForNextBattle(
             hero,
             $"event:{MapEventService.EventOf(context.Run).Name}",
             Math.Clamp(action.Morale, -MapEventService.MaxMoraleOrLuck, MapEventService.MaxMoraleOrLuck),

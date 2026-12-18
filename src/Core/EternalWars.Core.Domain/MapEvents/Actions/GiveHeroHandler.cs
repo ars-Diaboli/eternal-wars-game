@@ -36,7 +36,7 @@ internal sealed class GiveHeroHandler : MapEventActionHandler<GiveHeroAction>
         }
 
         // Given in the middle of a turn, it moves next turn, like a prisoner.
-        var joined = context.Service.Recruits.Join(owner, position, state.HeroRoster.Get(give.Hero), Math.Max(0, give.Experience), movesToday: run.StartOfTurn);
+        var joined = context.Join(owner, position, state.HeroRoster.Get(give.Hero), Math.Max(0, give.Experience), movesToday: run.StartOfTurn);
         run.Place = joined.Position;
         context.Events.Publish(new MapEventHeroGiven(joined.Id, owner, give.Hero, joined.Level));
     }

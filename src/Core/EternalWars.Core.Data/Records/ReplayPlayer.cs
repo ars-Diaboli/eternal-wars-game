@@ -232,7 +232,7 @@ public sealed class ReplayPlayer
 
     private static bool Commanded(GameSession session) =>
         session.State.Battle is { Phase: BattlePhase.Fighting or BattlePhase.Deploying }
-        && (session.Battles.Commander(BattleSide.Attacker) ?? session.Battles.Commander(BattleSide.Defender)) is not null;
+        && (session.Queries.Commander(BattleSide.Attacker) ?? session.Queries.Commander(BattleSide.Defender)) is not null;
 
     /// <summary>
     /// A separate game at the current point, to play the battle on by hand: replayed from the record to <see cref="Position"/>, or to just
@@ -262,12 +262,12 @@ public sealed class ReplayPlayer
         var session = Build(position);
         session.Execute(new HandToPersonCommand(attacker)).ThrowIfRejected();
         session.Execute(Record.Commands[position]).ThrowIfRejected();
-        if (session.State.Battle is { Phase: BattlePhase.ChoosingWidth, WidthChooser: { } side } && session.Battles.Commander(side) is { } chooser)
+        if (session.State.Battle is { Phase: BattlePhase.ChoosingWidth, WidthChooser: { } side } && session.Queries.Commander(side) is { } chooser)
         {
             session.Execute(new ChooseBattleWidthCommand(chooser, BattleState.DefaultWidth)).ThrowIfRejected();
         }
 
-        if (session.State.Battle is not { Phase: BattlePhase.Fighting or BattlePhase.Deploying } || session.Battles.Commander(BattleSide.Attacker) != attacker)
+        if (session.State.Battle is not { Phase: BattlePhase.Fighting or BattlePhase.Deploying } || session.Queries.Commander(BattleSide.Attacker) != attacker)
         {
             throw new InvalidOperationException("The computer's battle does not start again for a person here.");
         }

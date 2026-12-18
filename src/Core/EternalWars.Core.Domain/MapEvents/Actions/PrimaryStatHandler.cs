@@ -10,7 +10,7 @@ internal sealed class PrimaryStatHandler : HeroActionHandler<PrimaryStatAction>
     {
         if (context.Evaluate(action.Amount) is > 0 and var raised)
         {
-            context.Service.Progression.RaiseStat(hero, action.Stat, raised);
+            context.RaiseStat(hero, action.Stat, raised);
         }
     }
 

@@ -238,7 +238,9 @@ public static class ShownRelief
     private static void Classify(AdventureMap map, int level, sbyte[] stored, Kind[] kinds, float[] first, CornerArea area)
     {
         var stride = map.Width + 1;
+#pragma warning disable RS0030 // Presentation-only corner smoothing reads an immutable input window.
         Parallel.For(area.Top, area.Bottom + 1, cy => // each corner from the map and the arrays read only (ADR-533)
+#pragma warning restore RS0030
         {
             for (var cx = area.Left; cx <= area.Right; cx++)
             {
@@ -268,7 +270,9 @@ public static class ShownRelief
     private static void Even(AdventureMap map, sbyte[] stored, Kind[] kinds, float[] first, float[] shown, CornerArea area)
     {
         var (stride, rows) = (map.Width + 1, map.Height + 1);
+#pragma warning disable RS0030 // Presentation-only corner smoothing reads an immutable input window.
         Parallel.For(area.Top, area.Bottom + 1, cy => // each corner from the map and the arrays read only (ADR-533)
+#pragma warning restore RS0030
         {
             for (var cx = area.Left; cx <= area.Right; cx++)
             {

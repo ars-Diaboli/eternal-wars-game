@@ -168,7 +168,7 @@ def main() -> int:
                 continue
             cells = footprint(known[model][1], float(entry["scale"]))
         model_lines.append(f"{model},obstacle,{rid},,,{entry['facing']},10,{entry['scale']},{entry['seat']},")
-        scenery_lines.append(f"{rid},{entry['name']},{cells},{'; '.join(terrains)},")
+        scenery_lines.append(f"{rid},{entry['name']},{cells},{'; '.join(terrains)},,")
         ids.add(rid)
         models.add(model)
 

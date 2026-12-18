@@ -234,7 +234,7 @@ public partial class BattleView3D : Node3D
     public void Bind(GameSession session)
     {
         _session = session;
-        Seats = session.Battles.Seats(PlaysHere, Watching);
+        Seats = session.Queries.Seats(PlaysHere, Watching);
         Name = "Battle";
         Visible = false;
         AddChild(_field);
@@ -404,17 +404,12 @@ public partial class BattleView3D : Node3D
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (!IsOpen || @event is not InputEventMouseButton { Pressed: true } wheel)
+        if (!IsOpen)
         {
             return;
         }
 
-        var zoom = wheel.ButtonIndex switch
-        {
-            MouseButton.WheelUp => -0.1f,
-            MouseButton.WheelDown => 0.1f,
-            _ => 0f,
-        };
+        var zoom = Cameras.CameraActions.Zoom(@event) * 0.1f;
         if (zoom != 0f)
         {
             _zoom = Mathf.Clamp(_zoom + zoom, MinZoom, MaxZoom);

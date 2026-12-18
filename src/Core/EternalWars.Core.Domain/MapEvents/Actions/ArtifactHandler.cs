@@ -10,14 +10,13 @@ internal sealed class ArtifactHandler : HeroActionHandler<ArtifactAction>
 {
     protected override void ApplyTo(MapEventActionContext context, Hero hero, ArtifactAction action)
     {
-        var artifacts = context.Service.Artifacts;
         if (!action.Take)
         {
-            artifacts.Grant(hero, action.Artifact, ArtifactSource.MapEvent);
+            context.GiveArtifact(hero, action.Artifact);
         }
         else
         {
-            artifacts.Remove(hero, action.Artifact, wornFirst: true); // publishes the loss
+            context.TakeArtifact(hero, action.Artifact); // publishes the loss
         }
     }
 

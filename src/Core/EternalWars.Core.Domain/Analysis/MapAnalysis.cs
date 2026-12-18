@@ -13,13 +13,13 @@ namespace EternalWars.Core.Domain.Analysis;
 /// <summary>
 /// How far a hero gets from a tile, in days: the days of every tile it reaches (<see cref="DaysTo"/>), 0 on the tile it starts from.
 /// </summary>
-public sealed class ReachMap
+public sealed class AdventureReachMap
 {
     private readonly PathFinder.CostMap _costs;
     private readonly MapPosition _from;
     private readonly int _daily;
 
-    internal ReachMap(PathFinder.CostMap costs, MapPosition from, int daily) => (_costs, _from, _daily) = (costs, from, daily);
+    internal AdventureReachMap(PathFinder.CostMap costs, MapPosition from, int daily) => (_costs, _from, _daily) = (costs, from, daily);
 
     /// <summary>The route's movement cost to <paramref name="tile"/>; 0 on the start, null where no route goes.</summary>
     public int? CostTo(MapPosition tile) => tile == _from ? 0 : _costs.CostTo(tile);
@@ -161,7 +161,7 @@ public sealed class MapAnalysis(GameState state)
     /// The days from <paramref name="from"/> to every tile for a scout of <paramref name="player"/> at home on the terrain of
     /// <paramref name="town"/>'s faction (none: at home nowhere), fog ignored.
     /// </summary>
-    public ReachMap Reach(MapPosition from, PlayerId player, TownTypeId? town = null)
+    public AdventureReachMap Reach(MapPosition from, PlayerId player, TownTypeId? town = null)
     {
         if (!state.Map.Contains(from))
         {
@@ -172,7 +172,7 @@ public sealed class MapAnalysis(GameState state)
             ? Armies.Army.Of(new Armies.CreatureStack(native.Id, 1))
             : null;
         var scout = new Hero(new HeroId(-1), "Scout", player, from, army);
-        return new ReachMap(new PathFinder(state).CostsFor(scout, from, respectFog: false, passThrough: true), from, MovementAllowance.NoArmyBase);
+        return new AdventureReachMap(new PathFinder(state).CostsFor(scout, from, respectFog: false, passThrough: true), from, MovementAllowance.NoArmyBase);
     }
 
     /// <summary>The army power that guards <paramref name="cell"/>: the monsters whose zone it is in, and the one standing on it.</summary>

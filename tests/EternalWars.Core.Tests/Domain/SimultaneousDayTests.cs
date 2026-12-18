@@ -22,6 +22,21 @@ namespace EternalWars.Core.Tests.Domain;
 /// </summary>
 public class SimultaneousDayTests
 {
+    [Fact]
+    public void WatchingAnotherTurnCannotChangeSettlement()
+    {
+        var left = Started(Duel(Simultaneous));
+        var right = Started(Duel(Simultaneous));
+        left.Watch(Blue);
+        right.Watch(Red);
+        foreach (var player in new[] { Blue, Red })
+        {
+            left.Execute(new EndTurnCommand(player)).ThrowIfRejected();
+            right.Execute(new EndTurnCommand(player)).ThrowIfRejected();
+            Assert.Equal(GameStateDigest.Compute(left.State), GameStateDigest.Compute(right.State));
+        }
+    }
+
     private static readonly PlayerId Green = new(2);
     private static readonly GameOptions Simultaneous = new(FogMode.ShroudWithRefog) { SimultaneousFirstWeek = true };
 

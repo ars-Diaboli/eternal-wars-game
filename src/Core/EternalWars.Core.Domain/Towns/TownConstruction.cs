@@ -19,8 +19,7 @@ internal sealed class TownConstruction(GameState state, IEventPublisher events, 
     {
         town.SetLevel(building, level);
         events.Publish(new TownBuilt(town.Id, building, level));
-        if (building.Value is BuiltInBuildings.MageGuild or BuiltInBuildings.WarLodge || BuiltInBuildings.SchoolOf(building) is not null
-            || UniqueBuildings.Get(building) is not null)
+        if (BuildingEffects.For(building) is not null)
         {
             visits.VisitBy(town);
         }

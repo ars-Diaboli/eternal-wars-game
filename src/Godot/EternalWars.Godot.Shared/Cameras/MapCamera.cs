@@ -14,9 +14,9 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
     /// <summary>The distance the camera starts at: 100 % zoom.</summary>
     protected const float DefaultDistance = 16f;
 
-    private static readonly Key[] CameraKeys = [Key.Q, Key.E, Key.W, Key.A, Key.S, Key.D];
+    private static readonly string[] CameraKeys = [CameraActions.LeftTurn, CameraActions.RightTurn, CameraActions.Forward, CameraActions.Left, CameraActions.Back, CameraActions.Right];
 
-    private readonly HashSet<Key> _ignored = [];
+    private readonly HashSet<string> _ignored = [];
 
     /// <summary>The shortest and the longest glide, in seconds; between them it takes longer the farther it goes.</summary>
     public const float MinGlideSeconds = 0.35f, MaxGlideSeconds = 0.9f;
@@ -103,7 +103,7 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
     /// </summary>
     public void IgnoreHeldKeys()
     {
-        foreach (var key in CameraKeys.Where(Input.IsKeyPressed))
+        foreach (var key in CameraKeys.Where(key => Input.IsActionPressed(key)))
         {
             _ignored.Add(key);
         }
@@ -134,7 +134,7 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
             return;
         }
 
-        var rotate = (Held(Key.E) ? 1f : 0f) - (Held(Key.Q) ? 1f : 0f);
+        var rotate = (Held(CameraActions.RightTurn) ? 1f : 0f) - (Held(CameraActions.LeftTurn) ? 1f : 0f);
         if (rotate != 0f)
         {
             YawDegrees = Mathf.Clamp(YawDegrees + (rotate * RotateSpeedDegrees * dt), -MaxYawDegrees, MaxYawDegrees);
@@ -142,10 +142,10 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
         }
 
         var pan = Vector2.Zero;
-        if (Held(Key.W)) pan.Y += 1;
-        if (Held(Key.S)) pan.Y -= 1;
-        if (Held(Key.A)) pan.X -= 1;
-        if (Held(Key.D)) pan.X += 1;
+        if (Held(CameraActions.Forward)) pan.Y += 1;
+        if (Held(CameraActions.Back)) pan.Y -= 1;
+        if (Held(CameraActions.Left)) pan.X -= 1;
+        if (Held(CameraActions.Right)) pan.X += 1;
         if (pan != Vector2.Zero)
         {
             var forward = Vector3.Forward.Rotated(Vector3.Up, Mathf.DegToRad(YawDegrees));
@@ -182,13 +182,13 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
 
     /// <summary>The keys are not the camera's now: Ctrl is held, a text field is being typed into, or the app blocks them (<see cref="KeysBlocked"/>).</summary>
     private bool KeysAreText() =>
-        Input.IsKeyPressed(Key.Ctrl) // Ctrl+A, Ctrl+S: a command's key, not the camera's
+        Input.IsActionPressed(CameraActions.Modifier) // Ctrl+A, Ctrl+S: a command's key, not the camera's
         || KeysBlocked?.Invoke() == true
         || GetViewport().GuiGetFocusOwner() is TextEdit || (GetViewport().GuiGetFocusOwner() is LineEdit field && field.IsEditing());
 
-    private bool Held(Key key)
+    private bool Held(string key)
     {
-        if (!Input.IsKeyPressed(key))
+        if (!Input.IsActionPressed(key))
         {
             _ignored.Remove(key);
             return false;

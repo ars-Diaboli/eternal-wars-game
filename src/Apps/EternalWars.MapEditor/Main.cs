@@ -60,6 +60,7 @@ public partial class Main : Node3D
 
     public override void _Ready()
     {
+        EternalWars.Godot.Shared.Cameras.CameraActions.InstallDefaults();
         UiTheme.Apply(compact: true); // the look (ADR-191) and the spacing (ADR-163) in the compact variant for a tool (ADR-250)
         UiIcons.LabelsOnStatusBar = false; // the editor's status bar shows no hints: icon buttons name themselves in their tooltips (ADR-204)
         WindowModes.Apply(SettingsFile.LoadInterface(EditorFolders.SettingsPath).Window);

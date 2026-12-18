@@ -75,6 +75,7 @@
 | [568](#adr-568-hero-ids-and-fourth-review-follow-ups-2026-12-14) | Hero ids and fourth review follow-ups (2026-12-14) | implemented |
 | [569](#adr-569-godot-48-and-the-net-sdk-2026-12-14) | Godot 4.8 and the .NET SDK (2026-12-14) | implemented |
 | [570](#adr-570-treasury-limits-dwelling-stock-and-remote-commands-2026-12-14) | Treasury limits, dwelling stock and remote commands (2026-12-14) | implemented |
+| [640](#adr-640-review-boundaries-for-rules-and-views-2026-12-18) | Review boundaries for rules and views (2026-12-18) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1562,3 +1563,23 @@ the client's window even in that case. The next poll sends pending updates. Refu
 
 A joining client reconstructs a remembered gate from its last observed link id. Resolving the link requires
 knowledge of the destination object. This does not transmit the exit position or inspect the host's live gate.
+
+### ADR-640: Review boundaries for rules and views (2026-12-18)
+
+**Status**: implemented
+
+Keep AI, presentation, cursors and settings in Domain. Check compiled calls to internal setters, rule mutators and
+the game random stream. The AI builds an isolated battle for estimates. Only the two independent rendering loops
+in ShownRelief may use Parallel. The session exposes queries and keeps the selected turn for display. Settlement
+uses the acting slot or the host slot. Starting play freezes map geometry and metadata.
+
+Protocol 9 assigns logical member names to hero, visit and object views. The viewer determines which data is
+present before serialization. One writer feeds the JSON payload and the change hash. Remaining nested types,
+events and battles still use reflected layouts. Both peers must upgrade together.
+
+Historical terrain and footprint decisions belong to the migration that consumes them. Unknown custom objects
+reserve their origin because old files lack their footprint. A new catalog must not change the result of an upgrade.
+
+Building effects use ordered registration. Schools share the guild effect. Determine eligibility for all unique
+bonuses before recording visits because multiple bonuses may share a scope. The calendar order is also explicit
+and tested because changing it can change replay draws.

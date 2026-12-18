@@ -62,9 +62,6 @@ public partial class MapObjectsView : Node3D
     private readonly Dictionary<MapObjectId, List<(CellBatch Batch, int Slot)>> _cells = [];
     private readonly Dictionary<MapObjectId, (Label3D Label, string Text)> _captions = [];
     private readonly Stack<Label3D> _spareCaptions = new();
-    private readonly HashSet<CellBatch> _changedBatches = [];
-    private readonly Callable _upload;
-    private bool _uploadPending;
     private readonly DrawnObjectTiles _objectsAt = new();
     internal ObjectGround? Ground { get; init; }
 
@@ -74,7 +71,6 @@ public partial class MapObjectsView : Node3D
 
     /// <summary>The objects with a tile drawn in each square of 8 tiles, to find those a reshape reaches (ADR-533).</summary>
     private readonly Dictionary<(int X, int Y), HashSet<MapObjectId>> _inBucket = [];
-    private readonly Dictionary<(object Look, int X, int Y), CellBatch> _batches = [];
     private readonly Dictionary<object, Mesh> _units = [];
     private readonly Dictionary<MapObjectDefinition, Dictionary<Orientation, IReadOnlyList<ModelPart>>> _looks = new(ReferenceEqualityComparer.Instance);
     private readonly ShaderMaterial _pieceMaterial = PieceMeshes.Material();
@@ -86,10 +82,19 @@ public partial class MapObjectsView : Node3D
     private Label3D? _pointedCaption;
     private MapLayer _hiddenObjects;
 
-    public MapObjectsView() => _upload = Callable.From(Upload);
+    private readonly RegionBatches _regions;
+    private readonly Woods _woods;
+    private readonly Yards _yards;
+
+    public MapObjectsView()
+    {
+        _regions = new RegionBatches(this, () => _level, PrepareUpload);
+        _woods = new Woods(this);
+        _yards = new Yards(this);
+    }
 
     /// <summary>How many batches the level's scenery and objects are drawn with (for the timing reports, ADR-521).</summary>
-    public int BatchCount => _batches.Count;
+    public int BatchCount => _regions.Count;
 
     /// <summary>How many objects the last <see cref="RebuildAll"/> drew again, and how many it kept as they were (for timing and tests).</summary>
     public (int Redrawn, int Kept) LastRebuild { get; private set; }
@@ -142,9 +147,9 @@ public partial class MapObjectsView : Node3D
             () =>
             {
                 context.ViewerChanged += RebuildAll;
-                context.ViewerChanged += RefreshYards;
+                context.ViewerChanged += _yards.RefreshYards;
                 context.HiddenChanged += ShowLayers;
-                context.HiddenChanged += RefreshYards;
+                context.HiddenChanged += _yards.RefreshYards;
                 context.PointedChanged += ShowPointedCaption;
                 context.ObjectLabelsChanged += RefreshCaptions;
                 ArtifactColours.Changed += RefreshArtifacts;
@@ -152,17 +157,17 @@ public partial class MapObjectsView : Node3D
             () =>
             {
                 context.ViewerChanged -= RebuildAll;
-                context.ViewerChanged -= RefreshYards;
+                context.ViewerChanged -= _yards.RefreshYards;
                 context.HiddenChanged -= ShowLayers;
-                context.HiddenChanged -= RefreshYards;
+                context.HiddenChanged -= _yards.RefreshYards;
                 context.PointedChanged -= ShowPointedCaption;
                 context.ObjectLabelsChanged -= RefreshCaptions;
                 ArtifactColours.Changed -= RefreshArtifacts;
             });
         var events = context.Events;
         this.SubscribeWhileInTree<TilesRevealed>(events, EntrancesRevealed);
-        FollowYards(events);
-        FollowWoods(events);
+        _yards.FollowYards(events);
+        _woods.FollowWoods(events);
         this.SubscribeWhileInTree<KnownObjectsChanged>(events, e =>
         {
             if (e.Player == _context.Viewer)
@@ -275,9 +280,9 @@ public partial class MapObjectsView : Node3D
             known.Add(one.Id);
             if (_drawn.TryGetValue(one.Id, out var drawn) && drawn.Equals(one) && !_architecture.Changed(one))
             {
-                if (IsWood(one))
+                if (Woods.IsWood(one))
                 {
-                    RefreshBank(one.Id);
+                    _woods.RefreshBank(one.Id);
                 }
 
                 SetCaption(one);
@@ -342,9 +347,9 @@ public partial class MapObjectsView : Node3D
     {
         _drawn.Remove(id, out var previous);
         _architecture.Forget(id);
-        var wood = previous is not null && IsWood(previous);
-        _newWoods.Remove(id);
-        RemoveYard(id);
+        var wood = previous is not null && Woods.IsWood(previous);
+        _woods.Forget(id);
+        _yards.RemoveYard(id);
         if (_cells.Remove(id, out var cells))
         {
             foreach (var (batch, slot) in cells)
@@ -363,11 +368,10 @@ public partial class MapObjectsView : Node3D
             _objectsAt.Remove(tile, id);
             if (wood)
             {
-                _canopy.Remove(tile, id);
-                _banks.Remove(tile);
+                _woods.Remove(tile, id);
             }
             Ground?.Mark(tile);
-            MarkYard(tile);
+            _yards.MarkYard(tile);
             if (_inBucket.TryGetValue((Bucket(tile.X), Bucket(tile.Y)), out var bucket))
             {
                 bucket.Remove(id);
@@ -391,7 +395,7 @@ public partial class MapObjectsView : Node3D
     /// <summary>Other kinds are hidden: the objects are drawn again only when an object layer is among them.</summary>
     private void ShowLayers()
     {
-        ShowRiverBanks();
+        _woods.ShowRiverBanks();
         var hidden = _context.Hidden & MapLayers.ObjectLayers;
         if (hidden != _hiddenObjects)
         {
@@ -405,7 +409,7 @@ public partial class MapObjectsView : Node3D
         var map = _context.State.Map;
         var tier = known.Definition.ArtifactTier;
         var place = model.Place(map, known);
-        RegisterDoor(known, place);
+        _yards.RegisterDoor(known, place);
         if (isScenery)
         {
             place = SceneryFit.Mountain(map, known, model, place);
@@ -500,7 +504,7 @@ public partial class MapObjectsView : Node3D
             var tile = known.Position.Offset(dx, dy);
             _objectsAt.Add(tile, known);
             Ground?.Mark(tile);
-            MarkYard(tile);
+            _yards.MarkYard(tile);
             tiles.Add(tile);
             var square = (Bucket(tile.X), Bucket(tile.Y));
             if (!_inBucket.TryGetValue(square, out var bucket))
@@ -519,19 +523,13 @@ public partial class MapObjectsView : Node3D
         var dressed = _scenery.Dress(map, known);
         if (dressed is not null)
         {
-            if (IsWood(known))
+            if (Woods.IsWood(known))
             {
-                foreach (var tile in tiles)
-                {
-                    _canopy.Plant(tile, known.Id);
-                }
-
-                _newWoods[known.Id] = dressed;
-                QueueUpload();
+                _woods.Add(known, tiles, dressed);
             }
             else
             {
-                AddDressedArt(known, dressed, cells);
+                _yards.AddDressedArt(known, dressed, cells);
             }
         }
 
@@ -683,65 +681,16 @@ public partial class MapObjectsView : Node3D
 
     private static object MeshLook(Mesh mesh, Material? finish) => finish is null ? mesh : (mesh, finish);
 
-    /// <summary>
-    /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
-    /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
-    /// </summary>
-    private CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, bool fit = false)
+    private CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, bool fit = false) =>
+        _regions.Batch(look, mesh, at, overlay, finish, fit);
+
+    private void QueueUpload() => _regions.QueueUpload();
+
+    private void PrepareUpload()
     {
-        var side = RegionTiles * MapSpace.TileSize;
-        var key = (look, (int)Mathf.Floor((at.X + (MapSpace.TileSize / 2)) / side), (int)Mathf.Floor((at.Z + (MapSpace.TileSize / 2)) / side));
-        if (!_batches.TryGetValue(key, out var batch))
-        {
-            // The square's bounds (a tile past its edges for the boxes' overhang, the level's whole height range and more), so the renderer
-            // culls it whole however its instances lie, the freed ones too.
-            var floor = -_level * MapSpace.LevelSpacing;
-            var corner = new Vector3((key.Item2 * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Item3 * side) - (MapSpace.TileSize * 1.5f));
-            var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
-            // Shared effects use the mesh itself as the key, avoiding a factory allocation per light.
-            batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fit ? null : bounds, Changed);
-            batch.Node.MaterialOverlay = overlay;
-            batch.Node.MaterialOverride = finish;
-            AddChild(batch.Node);
-            _batches[key] = batch;
-        }
-
-        return batch;
-    }
-
-    /// <summary>A batch's instances changed: it goes up once, at the end of the frame, however many changes it had.</summary>
-    private void Changed(CellBatch batch)
-    {
-        _changedBatches.Add(batch);
-        QueueUpload();
-    }
-
-    private void QueueUpload()
-    {
-        if (!_uploadPending)
-        {
-            _uploadPending = true;
-            _upload.CallDeferred();
-        }
-    }
-
-    private void Upload()
-    {
-        if (!IsInstanceValid(this))
-        {
-            return;
-        }
-
-        DrawWoods();
-        DrawYards();
+        _woods.DrawWoods();
+        _yards.DrawYards();
         Ground?.Upload(_context.State.Map, _objectsAt, _drawn);
-        _uploadPending = false;
-        foreach (var batch in _changedBatches)
-        {
-            batch.Upload();
-        }
-
-        _changedBatches.Clear();
     }
 
     internal static CreatureId? GuardOf(KnownObject known) =>

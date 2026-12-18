@@ -61,7 +61,7 @@ internal sealed class CreaturesHandler : MapEventActionHandler<CreaturesAction>
         var all = hero.Army.Stacks.Select(s => s.Stack).Append(stack).ToList();
         if (state.GetPlayer(hero.Owner).IsHuman)
         {
-            context.Service.Ask(context.Run, new MapEventArmyDecision(hero.Id, all));
+            context.Ask(new MapEventArmyDecision(hero.Id, all));
             return;
         }
 

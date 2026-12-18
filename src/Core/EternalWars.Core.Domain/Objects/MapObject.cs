@@ -100,14 +100,21 @@ public abstract class MapObject
     /// <summary>Visible object data for a remote player. Never mutate the live object while projecting it.</summary>
     public MapObject ForViewer(GameState state, PlayerId viewer)
     {
-        if (this is not (PandorasBox or MonsterGuard or CreatureBank or Mine { Guard: not null } or CreatureDwelling { Guard: not null }) && !Visits.IsSpent)
+        if (this is not (Towns.Town or PandorasBox or MonsterGuard or CreatureBank or Mine { Guard: not null } or CreatureDwelling { Guard: not null }) && !Visits.IsSpent)
         {
             return this;
         }
 
         var copy = (MapObject)MemberwiseClone();
         copy.Visits = Visits.ForViewer(state, viewer);
-        if (copy is PandorasBox box)
+        if (copy is Towns.Town town && town.Owner != viewer)
+        {
+            town.GarrisonHero = town.GarrisonHero?.ForViewer(viewer);
+            town.SetGuildSpells(new Dictionary<int, IReadOnlyList<Common.SpellId>>());
+            town.SetSchoolSpells(new Dictionary<Common.TownTypeId, IReadOnlyList<Common.SpellId>>());
+            town.FixedGuildSpells = [];
+        }
+        else if (copy is PandorasBox box)
         {
             box.Contents = BoxContents.Empty;
             box.HiddenGuard = box.IsGuarded;

@@ -94,7 +94,7 @@ public partial class BattleBoard2D : Control
             var from = deployer == BattleSide.Attacker ? 0 : battle.Width - battle.DeploymentColumns;
             DrawRect(ToRect(new CellRect(from, 0, battle.DeploymentColumns, BattleState.Height)), Zone);
         }
-        else if (battle.ActiveUnit is { } active && _session.Battles.Commander(active.Side) is not null)
+        else if (battle.ActiveUnit is { } active && _session.Queries.Commander(active.Side) is not null)
         {
             foreach (var placement in BattleGrid.Reachable(battle, active).Keys)
             {

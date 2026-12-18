@@ -240,6 +240,17 @@ public sealed class BattleState
     private readonly List<int> _queue = [];
     private readonly List<int> _waiting = [];
 
+    /// <summary>An isolated fight on grass with its own random stream for the AI's estimate.</summary>
+    internal static BattleState ForEstimate(Game.GameState state, BattleParticipant attackers, BattleParticipant defenders,
+        MapPosition position, ulong seed, SiegeSpec? siege) =>
+        new(attackers, defenders, Map.TerrainType.Grass, position, false, new GameRandom(seed), state.Terrains.Get(Map.TerrainType.Grass).NativeTowns)
+        {
+            Creatures = state.Creatures,
+            Spells = state.Spells,
+            Siege = siege is null ? null : SiegeRules.Create(siege),
+            Width = siege is null ? DefaultWidth : SiegeWidth,
+        };
+
     internal BattleState(
         BattleParticipant attacker,
         BattleParticipant defender,

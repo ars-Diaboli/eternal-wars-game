@@ -17,12 +17,11 @@ namespace EternalWars.Core.Network;
 
 /// <summary>
 /// Writes pieces of a running game (a hero, a map object, a battle, a decision, an event) as JSON and reads them back into new objects, field by
-/// field, for a LAN client's view (ADR-193). It needs no per-type code: whatever the rules keep in a hero or a town crosses the wire, and a type
-/// that gains a field is carried with it.
+/// field, for a LAN client's view (ADR-193). Adventure pieces use the explicit contracts in <see cref="ViewFields"/> (ADR-640).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item>Every instance field is written, private ones and those of base types included; delegates are not, nor a field marked
+/// <item>Other types include their instance fields, private ones and those of base types included; delegates are not, nor a field marked
 /// <see cref="NonSerializedAttribute"/>: a cache its object works out again (<c>Hero</c>'s bonus), which <see cref="CopyInto"/> clears.</item>
 /// <item>Creature and map object definitions are written by id and read from the reading game's catalogs, when those hold the same id.</item>
 /// <item>Lists, sets and dictionaries are written as their items; a field typed as an interface reads back a <see cref="List{T}"/>,
@@ -68,7 +67,16 @@ internal sealed class StateCodec(GameState catalogs)
     public static string SchemaHash => Schema.Value;
 
     /// <summary>Writes <paramref name="value"/> as declared to be a <typeparamref name="T"/>.</summary>
-    public JsonNode? Write<T>(T value) => new Writer(catalogs).Write(value, typeof(T));
+    public JsonNode? Write<T>(T value)
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer))
+        {
+            WriteTo(json, value);
+        }
+
+        return JsonNode.Parse(buffer.WrittenSpan);
+    }
 
     /// <summary>Writes the JSON of <see cref="Write{T}"/> (byte for byte as the node would write itself) straight to <paramref name="writer"/>.</summary>
     public void WriteTo<T>(Utf8JsonWriter writer, T value) => new Writer(catalogs).Stream(writer, value, typeof(T));
@@ -297,81 +305,6 @@ internal sealed class StateCodec(GameState catalogs)
     {
         private readonly Dictionary<object, int> _seen = new(ReferenceEqualityComparer.Instance);
 
-        public JsonNode? Write(object? value, Type declared)
-        {
-            if (value is null)
-            {
-                return null;
-            }
-
-            var type = value.GetType();
-            var shape = ShapeOf(type);
-            if (shape.Scalar != ScalarKind.None)
-            {
-                return Scalar(value, shape.Scalar);
-            }
-
-            var declaredShape = ShapeOf(declared);
-            if (declaredShape.Underlying is { } underlying)
-            {
-                declared = underlying;
-                declaredShape = ShapeOf(underlying);
-            }
-
-            switch (value)
-            {
-                case MapObjectDefinition definition when catalogs.ObjectCatalog.TryGet(definition.Id, out var known) && ReferenceEquals(known, definition):
-                    return new JsonObject { [DefinitionKey] = definition.Id };
-                case CreatureDefinition creature when catalogs.Creatures.TryGet(creature.Id, out var known) && ReferenceEquals(known, creature):
-                    return new JsonObject { [DefinitionKey] = creature.Id.Value };
-                case GameState or IEventBus or Type:
-                    return null;
-            }
-
-            if (!type.IsValueType)
-            {
-                if (_seen.TryGetValue(value, out var index))
-                {
-                    return new JsonObject { [RefKey] = index };
-                }
-
-                _seen[value] = _seen.Count;
-            }
-
-            if (shape.Element is { } element)
-            {
-                return Sequence((IEnumerable)value, element);
-            }
-
-            if (shape.Entry is { } entry)
-            {
-                return Entries((IEnumerable)value, entry.Key, entry.Value);
-            }
-
-            if (declared.IsInterface && declaredShape.Interface is var collection && (collection.Item is not null || collection.Entry is not null))
-            {
-                return collection.Entry is { } pair ? Entries((IEnumerable)value, pair.Key, pair.Value) : Sequence((IEnumerable)value, collection.Item!);
-            }
-
-            var node = new JsonObject();
-            foreach (var field in shape.Access)
-            {
-                node[field.Key] = field.Scalar switch
-                {
-                    ScalarKind.Enum or ScalarKind.Integer => JsonValue.Create(field.Long!(value)),
-                    ScalarKind.Char => JsonValue.Create(field.Int!(value)),
-                    ScalarKind.Bool => JsonValue.Create(field.Bool!(value)),
-                    ScalarKind.Floating => JsonValue.Create(field.Double!(value)),
-                    ScalarKind.ULong => JsonValue.Create(field.ULong!(value).ToString(CultureInfo.InvariantCulture)),
-                    ScalarKind.String or ScalarKind.ContentId => JsonValue.Create(field.Text!(value)),
-                    _ => Write(field.Get(value), field.Type),
-                };
-            }
-
-            return type == declared ? node : new JsonObject { [TypeKey] = NameOf(type), [ValueKey] = node };
-        }
-
-        /// <summary>What <see cref="Write"/> builds, written straight to <paramref name="json"/> as <see cref="JsonNode.WriteTo"/> would write it.</summary>
         public void Stream(Utf8JsonWriter json, object? value, Type declared)
         {
             if (value is null)
@@ -496,18 +429,6 @@ internal sealed class StateCodec(GameState catalogs)
             }
         }
 
-        private static JsonNode? Scalar(object value, ScalarKind kind) => kind switch
-        {
-            ScalarKind.Enum => JsonValue.Create(Convert.ToInt64(value, CultureInfo.InvariantCulture)),
-            ScalarKind.String => JsonValue.Create((string)value),
-            ScalarKind.ContentId => JsonValue.Create(value.ToString()!),
-            ScalarKind.Bool => JsonValue.Create((bool)value),
-            ScalarKind.Char => JsonValue.Create((int)(char)value),
-            ScalarKind.ULong => JsonValue.Create(((ulong)value).ToString(CultureInfo.InvariantCulture)),
-            ScalarKind.Floating => JsonValue.Create(Convert.ToDouble(value, CultureInfo.InvariantCulture)),
-            _ => JsonValue.Create(Convert.ToInt64(value, CultureInfo.InvariantCulture)),
-        };
-
         private static void StreamScalar(Utf8JsonWriter json, object value, ScalarKind kind)
         {
             switch (kind)
@@ -547,31 +468,6 @@ internal sealed class StateCodec(GameState catalogs)
             {
                 json.WriteStringValue(text);
             }
-        }
-
-        private JsonArray Sequence(IEnumerable items, Type element)
-        {
-            var array = new JsonArray();
-            foreach (var item in items)
-            {
-                array.Add(Write(item, element));
-            }
-
-            return array;
-        }
-
-        private JsonArray Entries(IEnumerable entries, Type keyType, Type valueType)
-        {
-            var array = new JsonArray();
-            foreach (var entry in entries)
-            {
-                var pair = ShapeOf(entry.GetType());
-                var key = pair.PairKey!(entry);
-                var value = pair.PairValue!(entry);
-                array.Add(new JsonArray(Write(key, keyType), Write(value, valueType)));
-            }
-
-            return array;
         }
 
         private void StreamSequence(Utf8JsonWriter json, IEnumerable items, Type element)
@@ -769,13 +665,24 @@ internal sealed class StateCodec(GameState catalogs)
             Underlying = Nullable.GetUnderlyingType(type);
             var fields = new List<FieldInfo>();
             var caches = new List<FieldInfo>();
+            var keys = new List<string>();
             for (var t = type; t is not null && t != typeof(object) && t != typeof(ValueType); t = t.BaseType)
             {
+                if (ViewFields.Projected(t))
+                {
+                    var projection = ViewFields.Of(t).ToArray();
+                    fields.InsertRange(0, projection.Select(p => p.Field));
+                    keys.InsertRange(0, projection.Select(p => p.Key));
+                    caches.AddRange(t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(IsCache));
+                    continue;
+                }
+
                 var own = t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
                     .Where(f => !typeof(Delegate).IsAssignableFrom(f.FieldType))
                     .OrderBy(f => f.MetadataToken)
                     .ToList();
                 fields.InsertRange(0, own.Where(f => !IsCache(f)));
+                keys.InsertRange(0, own.Where(f => !IsCache(f)).Select(f => f.Name));
                 caches.AddRange(own.Where(IsCache));
             }
 
@@ -783,7 +690,7 @@ internal sealed class StateCodec(GameState catalogs)
             Caches = [.. caches];
 
             // A field is written under its own name, or with its declaring type's when a base type has a field of that name too.
-            Keys = [.. Fields.Select(f => Fields.Count(o => o.Name == f.Name) > 1 ? $"{f.DeclaringType!.Name}.{f.Name}" : f.Name)];
+            Keys = [.. keys.Select((key, i) => keys.Count(k => k == key) > 1 ? $"{Fields[i].DeclaringType!.Name}.{key}" : key)];
             Element = ElementOfSequence(type);
             Entry = EntriesOf(type);
             _access = new Lazy<FieldAccess[]>(() => [.. Fields.Select((f, i) => new FieldAccess(f, Keys[i]))]);

@@ -1,0 +1,82 @@
+using Godot;
+
+namespace EternalWars.Godot.Shared.Map;
+
+/// <summary>Owns the level’s region meshes and coalesces their writes into one deferred upload.</summary>
+internal sealed class RegionBatches
+{
+    private readonly MapObjectsView _owner;
+    private readonly Action _prepare;
+    private readonly Func<int> _level;
+    private readonly HashSet<CellBatch> _changedBatches = [];
+    private readonly Callable _upload;
+    private bool _uploadPending;
+    private readonly Dictionary<(object Look, int X, int Y), CellBatch> _batches = [];
+
+    public RegionBatches(MapObjectsView owner, Func<int> level, Action prepare)
+    {
+        (_owner, _level, _prepare) = (owner, level, prepare);
+        _upload = Callable.From(Upload);
+    }
+
+    public int Count => _batches.Count;
+
+    /// <summary>
+    /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
+    /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
+    /// </summary>
+    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, bool fit = false)
+    {
+        var side = MapObjectsView.RegionTiles * MapSpace.TileSize;
+        var key = (look, (int)Mathf.Floor((at.X + (MapSpace.TileSize / 2)) / side), (int)Mathf.Floor((at.Z + (MapSpace.TileSize / 2)) / side));
+        if (!_batches.TryGetValue(key, out var batch))
+        {
+            // The square's bounds (a tile past its edges for the boxes' overhang, the level's whole height range and more), so the renderer
+            // culls it whole however its instances lie, the freed ones too.
+            var floor = -_level() * MapSpace.LevelSpacing;
+            var corner = new Vector3((key.Item2 * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Item3 * side) - (MapSpace.TileSize * 1.5f));
+            var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
+            // Shared effects use the mesh itself as the key, avoiding a factory allocation per light.
+            batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fit ? null : bounds, Changed);
+            batch.Node.MaterialOverlay = overlay;
+            batch.Node.MaterialOverride = finish;
+            _owner.AddChild(batch.Node);
+            _batches[key] = batch;
+        }
+
+        return batch;
+    }
+
+    /// <summary>A batch's instances changed: it goes up once, at the end of the frame, however many changes it had.</summary>
+    private void Changed(CellBatch batch)
+    {
+        _changedBatches.Add(batch);
+        QueueUpload();
+    }
+
+    public void QueueUpload()
+    {
+        if (!_uploadPending)
+        {
+            _uploadPending = true;
+            _upload.CallDeferred();
+        }
+    }
+
+    private void Upload()
+    {
+        if (!GodotObject.IsInstanceValid(_owner))
+        {
+            return;
+        }
+
+        _prepare();
+        _uploadPending = false;
+        foreach (var batch in _changedBatches)
+        {
+            batch.Upload();
+        }
+
+        _changedBatches.Clear();
+    }
+}

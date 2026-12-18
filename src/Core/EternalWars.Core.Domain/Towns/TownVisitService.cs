@@ -40,7 +40,11 @@ public sealed class TownVisitService(GameState state, IEventPublisher events, Pr
         }
 
         RaiseGrailBuilding(hero, town);
-        TakeUniqueBonuses(hero, town);
+        BuildingEffects.Visit(this, state, hero, town, night);
+    }
+
+    internal void TeachWarcries(Hero hero, Town town)
+    {
 
         // Stronghold's and Bestiary's war lodge (ADR-071, placeholder) teaches the warcries up to its level instead of spells.
         if (town.Level(BuiltInBuildings.WarLodge) is var lodge and > 0 && lodge > hero.WarcriesLearned)
@@ -48,7 +52,10 @@ public sealed class TownVisitService(GameState state, IEventPublisher events, Pr
             hero.WarcriesLearned = lodge;
             events.Publish(new WarcriesLearned(hero.Id, town.Id, lodge));
         }
+    }
 
+    internal void TeachGuild(Hero hero, Town town, bool night)
+    {
         if (town.Level(BuiltInBuildings.MageGuild) < 1)
         {
             return;
@@ -164,14 +171,11 @@ public sealed class TownVisitService(GameState state, IEventPublisher events, Pr
     }
 
     /// <summary>An own hero in the town takes the bonuses of its built unique buildings that it may take today (<see cref="UniqueBuildings.CanTake"/>).</summary>
-    private void TakeUniqueBonuses(Hero hero, Town town)
+    internal void TakeBonus(Hero hero, Town town, UniqueBuilding building)
     {
-        foreach (var building in UniqueBuildings.Built(town).Where(b => UniqueBuildings.CanTake(state, town, b, hero)).ToList())
-        {
-            town.Visits.Record(hero.Id, state.Date);
-            events.Publish(new UniqueBuildingVisited(hero.Id, town.Id, building.Id));
-            Give(hero, building.Bonus);
-        }
+        town.Visits.Record(hero.Id, state.Date);
+        events.Publish(new UniqueBuildingVisited(hero.Id, town.Id, building.Id));
+        Give(hero, building.Bonus);
     }
 
     private void Give(Hero hero, UniqueBonus bonus)

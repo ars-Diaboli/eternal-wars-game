@@ -41,12 +41,6 @@ internal sealed class TurnSlots
     /// </summary>
     public PlayerId? Acting { get; private set; }
 
-    /// <summary>The open turn a view watches between commands (<see cref="GameSession.Watch"/>); null is the LAN host's. It changes no rule.</summary>
-    public PlayerId? Watched { get; set; }
-
-    /// <summary>The open turn the game shows between commands of a simultaneous day: the watched one while it is open, else the host's turn.</summary>
-    public PlayerId Shown(PlayerId? host) => Watched is { } watched && _open.Contains(watched) ? watched : HostTurn(host);
-
     /// <summary>Until the returned scope is disposed, the game is in <paramref name="player"/>'s open turn; null leaves it where it is.</summary>
     public ActingTurn Act(PlayerId? player)
     {

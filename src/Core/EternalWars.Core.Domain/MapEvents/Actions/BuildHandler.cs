@@ -27,7 +27,7 @@ internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
             return;
         }
 
-        var (state, construction) = (context.State, context.Service.Construction);
+        var state = context.State;
         var catalog = TownRules.Buildings(state, town);
         if (TownRules.LineOf(state, town, building) is { } line && line.Id == building)
         {
@@ -45,7 +45,7 @@ internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
                     return;
                 }
 
-                construction.RaiseDwelling(town, line, l);
+                context.RaiseDwelling(town, line, l);
             }
 
             return;
@@ -75,7 +75,7 @@ internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
                 return;
             }
 
-            construction.Raise(town, building, l);
+            context.Raise(town, building, l);
         }
     }
 

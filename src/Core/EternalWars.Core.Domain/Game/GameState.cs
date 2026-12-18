@@ -245,7 +245,12 @@ public sealed class GameState
     /// The open turn the game is in on a simultaneous day (ADR-451): the acting turn while a command or a turn's start runs in one
     /// (<see cref="ActingTurn"/>), else the turn it shows between commands; null while the turns go in order (<see cref="CurrentPlayerIndex"/>).
     /// </summary>
-    private PlayerId? OpenTurnIn => TurnSlots.Acting ?? (TurnSlots.IsSimultaneous ? TurnSlots.Shown(Options.HostPlayer) : null);
+    internal Func<PlayerId?>? DisplayTurn { get; set; }
+
+    internal PlayerId ShownTurn => DisplayTurn?.Invoke() is { } watched && OpenTurns.Contains(watched)
+        ? watched : TurnSlots.HostTurn(Options.HostPlayer);
+
+    private PlayerId? OpenTurnIn => TurnSlots.Acting ?? (TurnSlots.IsSimultaneous ? ShownTurn : null);
 
     /// <summary>The player whose turn the game is in (<see cref="CurrentPlayer"/>); null while the turn order's place is none (a view not yet shown).</summary>
     private PlayerId? TurnIn => OpenTurnIn ?? (CurrentPlayerIndex >= 0 && CurrentPlayerIndex < _players.Count ? _players[CurrentPlayerIndex].Id : null);

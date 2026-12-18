@@ -5,7 +5,7 @@ namespace EternalWars.Core.Domain.Objects;
 
 /// <summary>
 /// The scenery table (<c>src/Core/data/scenery.csv</c>, ADR-079, MAP-25) in the <see cref="CsvTable"/> conventions:
-/// <c>id, name, footprint, terrains, notes</c>. A footprint is its rows joined by <c>/</c> (<c>BB/BB</c>; <c>.</c> leaves a cell free, so
+/// <c>id, name, footprint, terrains, notes, dressing</c>. A footprint is its rows joined by <c>/</c> (<c>BB/BB</c>; <c>.</c> leaves a cell free, so
 /// <c>B./.B</c> is a diagonal piece); scenery has no entrance and every <c>B</c> cell blocks. <c>terrains</c> lists where the generator
 /// uses it (<c>grass; forest-floor</c>).
 /// </summary>
@@ -15,10 +15,11 @@ public static class SceneryTable
     public const string Name = "name";
     public const string Shape = "footprint";
     public const string Terrains = "terrains";
+    public const string Dressing = "dressing";
     public const string Notes = "notes";
 
     /// <summary>The columns of the shipped table, in order.</summary>
-    public static IReadOnlyList<string> Columns { get; } = [Id, Name, Shape, Terrains, Notes];
+    public static IReadOnlyList<string> Columns { get; } = [Id, Name, Shape, Terrains, Notes, Dressing];
 
     public const string ResourceName = "EternalWars.Scenery.csv";
 
@@ -66,6 +67,9 @@ public static class SceneryTable
 
         return new MapObjectDefinition(id, row.Text(Name), MapObjectKind.Scenery, footprint)
         {
+            Dressing = row.Text(Dressing) is { Length: > 0 } role
+                ? Enum.TryParse<SceneryTreatment>(role, out var value) && Enum.IsDefined(value) ? value : throw row.Error(Dressing, $"unknown dressing '{role}'")
+                : SceneryTreatment.None,
             Terrains = row.List(Terrains).Select(t => ParseTerrain(row, t)).ToList(),
         };
     }

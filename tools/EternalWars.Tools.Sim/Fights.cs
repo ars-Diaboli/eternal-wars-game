@@ -71,7 +71,7 @@ internal static class Fights
             session.Events.Subscribe<IEvent>(trace);
         }
 
-        session.Battles.AiLevels = levels ?? (BattleAiLevel.Latest, BattleAiLevel.Latest);
+        session.BattleAiLevels = levels ?? (BattleAiLevel.Latest, BattleAiLevel.Latest);
         session.Start();
         session.Execute(new StepHeroCommand(players[0].Id, heroes[0].Id, step)).ThrowIfRejected();
         return (ended ?? throw new InvalidOperationException("The battle did not finish."), rounds);

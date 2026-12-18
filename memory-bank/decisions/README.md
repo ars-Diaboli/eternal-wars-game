@@ -8,7 +8,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 
 | File | Covers | ADRs |
 |---|---|---|
-| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 69 |
+| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 70 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 35 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
@@ -666,4 +666,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [637](random-maps-and-editor.md#adr-637-geography-aware-generation-2026-12-18) | random-maps-and-editor | Geography-aware generation (2026-12-18) | implemented |
 | [638](multiplayer.md#adr-638-lan-reconnection-and-client-saves-2026-12-18) | multiplayer | LAN reconnection and client saves (2026-12-18) | implemented |
 | [639](presentation.md#adr-639-site-lighting-and-motion-2026-12-18) | presentation | Site lighting and motion (2026-12-18) | implemented |
+| [640](architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18) | architecture | Review boundaries for rules and views (2026-12-18) | implemented |
 | [641](presentation.md#adr-641-spatial-environmental-audio-2026-12-18) | presentation | Spatial environmental audio (2026-12-18) | implemented |

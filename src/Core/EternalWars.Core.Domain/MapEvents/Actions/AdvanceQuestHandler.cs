@@ -26,7 +26,7 @@ internal sealed class AdvanceQuestHandler : MapEventActionHandler<MapEventServic
 
     private static void Advance(MapEventActionContext context, MapEventService.AdvanceQuestAction advance, Hero hero, PlayerId completer)
     {
-        var (service, run, events) = (context.Service, context.Run, context.Events);
+        var (run, events) = (context.Run, context.Events);
         if (context.State.FindObject(advance.Site) is not QuestSite site || site.Stage != advance.Stage)
         {
             return;
@@ -42,15 +42,15 @@ internal sealed class AdvanceQuestHandler : MapEventActionHandler<MapEventServic
 
         if (site.Stage < run.Event.Stages.Count)
         {
-            service.WriteLog(completer, new QuestLogEntry(site.Id, run.Event.Name, site.Stage, Done: false));
+            context.WriteLog(completer, new QuestLogEntry(site.Id, run.Event.Name, site.Stage, Done: false));
             run.Frames.Push(new MapEventFrame([new MessageAction(run.Event.Stages[site.Stage].Proposal)]));
             return;
         }
 
-        service.WriteLog(completer, new QuestLogEntry(site.Id, run.Event.Name, advance.Stage, Done: true));
+        context.WriteLog(completer, new QuestLogEntry(site.Id, run.Event.Name, advance.Stage, Done: true));
         if (site.Kind == MapObjectKind.QuestGuard)
         {
-            context.Objects.Steps.RemoveObject(site);
+            context.RemoveObject(site);
         }
     }
 

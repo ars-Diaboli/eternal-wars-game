@@ -26,14 +26,28 @@ public sealed class AdventureMap
 
     public ZoneAtmosphere? GetAtmosphere(MapPosition tile) => _atmospheres[tile.Level][Index(tile)];
 
+    private bool _frozen;
+
+    internal void Freeze() => _frozen = true;
+
+    private void RequireEditable()
+    {
+        if (_frozen)
+        {
+            throw new InvalidOperationException("The ground of a running game is read-only.");
+        }
+    }
+
     public void SetAtmosphere(MapPosition tile, ZoneAtmosphere? atmosphere)
     {
+        RequireEditable();
         if (atmosphere is not null && !atmosphere.Valid())
         {
             throw new ArgumentOutOfRangeException(nameof(atmosphere));
         }
 
         _atmospheres[tile.Level][Index(tile)] = atmosphere;
+        Revision++;
     }
 
     public bool HasAtmospheres => _atmospheres.Any(row => row.Any(a => a is not null));
@@ -70,9 +84,9 @@ public sealed class AdventureMap
         }
     }
 
-    public string Name { get; set; } = "Untitled";
+    public string Name { get; set { RequireEditable(); field = value; } } = "Untitled";
 
-    public string Description { get; set; } = "";
+    public string Description { get; set { RequireEditable(); field = value; } } = "";
 
     /// <summary>The map's width in tiles; only the editor's resize changes it (<see cref="TakeFrom"/>).</summary>
     public int Width { get; private set; }
@@ -91,19 +105,30 @@ public sealed class AdventureMap
 
     public void SetTerrain(MapPosition position, TerrainType terrain)
     {
+        RequireEditable();
         _terrain[position.Level][Index(position)] = terrain;
         Revision++;
     }
 
     public RoadType GetRoad(MapPosition position) => _roads[position.Level][Index(position)];
 
-    public void SetRoad(MapPosition position, RoadType road) => _roads[position.Level][Index(position)] = road;
+    public void SetRoad(MapPosition position, RoadType road)
+    {
+        RequireEditable();
+        _roads[position.Level][Index(position)] = road;
+        Revision++;
+    }
 
     public bool HasRoads => _roads.Any(level => level.Any(r => r != RoadType.None));
 
     public RiverType GetRiver(MapPosition position) => _rivers[position.Level][Index(position)];
 
-    public void SetRiver(MapPosition position, RiverType river) => _rivers[position.Level][Index(position)] = river;
+    public void SetRiver(MapPosition position, RiverType river)
+    {
+        RequireEditable();
+        _rivers[position.Level][Index(position)] = river;
+        Revision++;
+    }
 
     public bool HasRivers => _rivers.Any(level => level.Any(r => r != RiverType.None));
 
@@ -117,12 +142,13 @@ public sealed class AdventureMap
     /// <summary>Sets a corner's height (eighths); clamped to <see cref="ReliefLimits.StoredMin"/> … <see cref="ReliefLimits.StoredMax"/>.</summary>
     public void SetCorner(int level, int cx, int cy, int eighths)
     {
+        RequireEditable();
         _ground[level][CornerIndex(level, cx, cy)] = (sbyte)Math.Clamp(eighths, ReliefLimits.StoredMin, ReliefLimits.StoredMax);
         Revision++;
     }
 
     /// <summary>
-    /// Counts every change of a terrain or a corner's height (and a resize), so what is worked out from them (<see cref="ShownRelief"/>) knows
+    /// Counts edits to terrain, heights, roads, rivers, zones, atmosphere and size so derived views (<see cref="ShownRelief"/>) knows
     /// when to work it out again. Not part of the map: never saved or compared.
     /// </summary>
     public int Revision { get; private set; }
@@ -168,12 +194,14 @@ public sealed class AdventureMap
 
     public void SetStartZone(MapPosition position, PlayerId? owner)
     {
+        RequireEditable();
         if (owner is { Value: < 0 or > sbyte.MaxValue } outside)
         {
             throw new ArgumentOutOfRangeException(nameof(owner), outside, "Not a player's number.");
         }
 
         _startZones[position.Level][Index(position)] = (sbyte)(owner?.Value ?? -1);
+        Revision++;
         _startZoneOwners = null;
     }
 
@@ -251,6 +279,7 @@ public sealed class AdventureMap
     /// </summary>
     internal void TakeFrom(AdventureMap other)
     {
+        RequireEditable();
         if (other.Levels != Levels)
         {
             throw new ArgumentException("A resize keeps the map's levels.", nameof(other));

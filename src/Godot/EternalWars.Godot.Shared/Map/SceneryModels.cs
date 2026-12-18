@@ -213,9 +213,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         return placed.Count > 0 ? placed : null;
     }
 
-    internal static bool IsTussock(KnownObject known) => known.Definition.Id is
-        "scenery.scrub.grass-pedestal" or "scenery.scrub.dry-bunchgrass" or "scenery.scrub.straw-skirt"
-        or "scenery.scrub.oat-hummock" or "scenery.scrub.rye-scarp" or "scenery.scrub.snagged-weed";
+    internal static bool IsTussock(KnownObject known) => known.Definition.Dressing == SceneryTreatment.Tussock;
 
     /// <summary>
     /// How large a nature model is drawn, in tiles a model unit, before its piece's own share: a tree a tenth of a tile a metre (no taller than

@@ -2,6 +2,13 @@ using EternalWars.Core.Domain.Economy;
 
 namespace EternalWars.Core.Domain.Objects;
 
+public enum SceneryTreatment
+{
+    None,
+    Wood,
+    Tussock,
+}
+
 public enum MapObjectKind
 {
     ResourcePile,
@@ -151,6 +158,8 @@ public enum MapObjectKind
 /// </summary>
 public sealed record MapObjectDefinition(string Id, string Name, MapObjectKind Kind, Footprint Footprint)
 {
+    public SceneryTreatment Dressing { get; init; }
+
     /// <summary>Resource of piles, mines and warehouses.</summary>
     public ResourceType? Resource { get; init; }
 

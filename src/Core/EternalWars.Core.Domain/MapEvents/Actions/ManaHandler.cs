@@ -13,7 +13,7 @@ internal sealed class ManaHandler : HeroActionHandler<ManaAction>
         var before = hero.Mana;
         if (amount > 0)
         {
-            context.Service.Progression.GainMana(hero, amount);
+            context.GainMana(hero, amount);
         }
         else if (amount < 0 && before > 0)
         {

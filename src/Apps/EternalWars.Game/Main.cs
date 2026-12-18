@@ -52,6 +52,7 @@ public partial class Main : Node3D, IGameFlow
 
     public override void _Ready()
     {
+        EternalWars.Godot.Shared.Cameras.CameraActions.InstallDefaults();
         var interfaceSettings = SettingsFile.LoadInterface(SettingsComposer.SettingsPath);
         SettingsComposer.ApplyIconStyles(interfaceSettings); // before any screen loads an icon (ADR-421)
         TextTranslation.Use(LaunchArguments.Language ?? interfaceSettings.Language); // before any screen makes a line (ADR-496)

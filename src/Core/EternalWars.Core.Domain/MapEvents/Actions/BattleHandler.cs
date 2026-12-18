@@ -18,7 +18,7 @@ internal sealed class BattleHandler : MapEventActionHandler<BattleAction>
         }
 
         context.Run.Waiting = MapEventWaiting.Battle;
-        context.Service.Battles.BeginEventBattle(hero, action.Army);
+        context.BeginEventBattle(hero, action.Army);
         return true;
     }
 

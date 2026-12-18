@@ -10,6 +10,8 @@ Check [spatial environmental audio](decisions/presentation.md#adr-641-spatial-en
 with `MapSoundscapeTests`, `game-map-camera` and `game-fog-sites`. Pan past a river and mill, turn the camera
 and zoom out. Listen for a smooth change of direction and a quieter mill at overview zoom.
 
+The [December review](../docs/papers/code-review-2026-12-18.md#architecture-and-solid) covers A1–A10 in [ADR-640](decisions/architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18). LAN hosts and clients both need protocol 9.
+
 Check [site lighting and motion](decisions/presentation.md#adr-639-site-lighting-and-motion-2026-12-18)
 with `SiteLightingTests`, `game-fog-sites`, `game-regional-landmarks` and `editor-landmarks`.
 Compare the light at gates and entrances on High and Low with the hero and route in view.

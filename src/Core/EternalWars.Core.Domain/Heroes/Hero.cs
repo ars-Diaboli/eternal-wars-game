@@ -26,6 +26,32 @@ public sealed class Hero(
 {
     public const int DefaultScoutingRadius = 5;
 
+    /// <summary>Other players see the map figure and combat profile, without the spell list, inventory or private progression.</summary>
+    public Hero ForViewer(PlayerId viewer) => viewer == Owner ? this : new Hero(Id, Name, Owner, Position, Army, Attack, Defense)
+    {
+        Definition = Definition,
+        Portrait = Portrait,
+        Class = Class,
+        Level = Level,
+        SpellPower = SpellPower,
+        Knowledge = Knowledge,
+        Morale = Morale,
+        Luck = Luck,
+        IsPlaceholder = IsPlaceholder,
+    };
+
+    internal Hero ForEstimate(bool siege)
+    {
+        var leader = new Hero(new HeroId(1), "Attacker", new PlayerId(0), new MapPosition(0, 0), new Army(Army.Slots), TotalAttack, TotalDefense);
+        if (siege)
+        {
+            // Without its offensive machine a hero breaks no walls.
+            leader.SetWarMachines(WarMachines);
+        }
+
+        return leader;
+    }
+
     public HeroId Id { get; } = id;
 
     public string Name { get; internal set; } = name;

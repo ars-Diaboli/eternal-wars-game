@@ -9,6 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\..\BannedSymbols.Domain.txt" />
     <InternalsVisibleTo Include="EternalWars.Core.Tests" />
   </ItemGroup>
 

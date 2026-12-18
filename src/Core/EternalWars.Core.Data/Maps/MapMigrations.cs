@@ -123,18 +123,17 @@ internal static class MapMigrations
             var heroes = Items(map, "heroes").Select(Position).ToHashSet();
             foreach (var item in Items(map, "objects"))
             {
-                if (item["definition"] is not JsonValue id || !id.TryGetValue<string>(out var name)
-                    || !MapObjectCatalog.Default.TryGet(name, out var definition))
+                if (item["definition"] is not JsonValue id || !id.TryGetValue<string>(out var name))
                 {
                     continue;
                 }
 
                 var origin = Position(item);
-                var shape = definition.Footprint;
-                if (shape == BuiltInMapObjects.MineFootprint)
+                var shape = LegacySites52.Of(name);
+                if (shape == LegacySites52.Mine)
                 {
                     sites.Add((item, origin));
-                    shape = BuiltInMapObjects.CompactMineFootprint;
+                    shape = LegacySites52.Compact;
                 }
                 else if (IsKind(item, "scenery") && Number(item, "turns") is >= 0 and <= 3)
                 {
@@ -153,7 +152,7 @@ internal static class MapMigrations
                 if (!heroes.Contains(origin.Offset(1, 1)) && !heroes.Contains(visit) && !occupied.Contains(visit)
                     && (uint)visit.Level < levels.Count && levels[visit.Level] is JsonArray rows && (uint)visit.Y < rows.Count
                     && rows[visit.Y] is JsonValue row && row.TryGetValue<string>(out var line) && (uint)visit.X < line.Length
-                    && TerrainCodes.TryFromCode(line[visit.X], out var terrain) && TerrainCatalog.Default.IsPassable(terrain))
+                    && "gdsnwrhfxlubicktom=".Contains(line[visit.X], StringComparison.Ordinal))
                 {
                     occupied.Add(visit);
                     continue;
@@ -267,7 +266,7 @@ internal static class MapMigrations
 
                     for (var x = 0; x < width; x++)
                     {
-                        if (!TerrainCodes.TryFromCode(row[x], out var terrain))
+                        if (!LegacyRelief39.TryFromCode(row[x], out var terrain))
                         {
                             return;
                         }
@@ -277,7 +276,7 @@ internal static class MapMigrations
                 }
             }
 
-            ReliefShaper.FromTerrain(ground);
+            LegacyRelief39.FromTerrain(ground);
             map["heights"] = new JsonArray([.. GroundDocument.WriteHeights(ground).Select(l => (JsonNode)new JsonArray([.. l.Select(r => (JsonNode)JsonValue.Create(r))]))]);
         }
     }
@@ -285,7 +284,7 @@ internal static class MapMigrations
     /// <summary>
     /// v48 (ADR-478): water has a surface at the sea level, and shallow water's bed lies under it. In an older map a corner with only water round
     /// it, some of it shallow, was stored at the sea level or above (shallow water was walkable ground, 0–0.25 cell); it moves to shallow
-    /// water's bed (<see cref="ReliefTable"/>), so the water shows over it. Every other corner keeps its height (cliffs and deep beds an older map
+    /// water's bed (−2 eighths), so the water shows over it. Every other corner keeps its height (cliffs and deep beds an older map
     /// lacks come with "Heights from terrain" in the editor). A map without heights, or whose layers cannot be read, is left as it is.
     /// </summary>
     private sealed class ShallowWaterUnderTheSurface : IMapMigration
@@ -299,7 +298,7 @@ internal static class MapMigrations
                 return;
             }
 
-            var bed = HeightCodes.ToCode(ReliefTable.Of(TerrainType.ShallowWater).Base);
+            const char bed = '?'; // v48 shallow bed at −2 eighths
             for (var level = 0; level < terrainLevels.Count; level++)
             {
                 if (Rows(terrainLevels[level]) is not { Count: > 0 } terrain || Rows(heightLevels[level]) is not { } heights
@@ -319,13 +318,13 @@ internal static class MapMigrations
                         {
                             for (var x = Math.Max(cx - 1, 0); x <= Math.Min(cx, width - 1); x++)
                             {
-                                var known = TerrainCodes.TryFromCode(terrain[y][x], out var kind);
+                                var known = LegacyRelief39.TryFromCode(terrain[y][x], out var kind);
                                 water &= known && kind is TerrainType.Water or TerrainType.ShallowWater;
                                 shallow |= known && kind == TerrainType.ShallowWater;
                             }
                         }
 
-                        if (water && shallow && HeightCodes.FromCode(rows[cy][cx]) >= ReliefLimits.SeaLevel)
+                        if (water && shallow && HeightCodes.FromCode(rows[cy][cx]) >= 0)
                         {
                             rows[cy][cx] = bed;
                         }

@@ -21,9 +21,6 @@ namespace EternalWars.Game;
 /// </remarks>
 internal sealed class AudioComposer(GameParts parts)
 {
-    /// <summary>How far from the camera's point a step is still heard, in tiles (it fades out towards there).</summary>
-    private const float Hearing = 14f;
-
     /// <summary>The director on the root, the settings' volumes, the buttons' clicks and the menu's music.</summary>
     public void Start()
     {
@@ -110,9 +107,9 @@ internal sealed class AudioComposer(GameParts parts)
             {
                 var offset = MapSpace.ToWorld(moved.To) - parts.Camera.Target;
                 var distance = new Vector2(offset.X, offset.Z).Length() / MapSpace.TileSize;
-                if (distance < Hearing)
+                if (StepAudio.VolumeDb(distance) is { } volume)
                 {
-                    Cue(e, battle: false, volumeDb: -6f - (12f * distance / Hearing));
+                    Cue(e, battle: false, volumeDb: volume);
                 }
             }
 

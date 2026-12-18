@@ -22,7 +22,7 @@ internal sealed class BattleBuilder(GameSession session, Func<PlayerId, bool> pl
             return;
         }
 
-        var seats = _session.Battles.Seats(_playsHere);
+        var seats = _session.Queries.Seats(_playsHere);
         if (seats.WidthChooser is { } chooser)
         {
             card.Prompt = DecisionText.BattleWidth;

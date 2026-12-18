@@ -88,7 +88,7 @@ public partial class AutoCombatPanel : DimmedCenter
         _seen = battle;
 
         // Only for a player at this computer; a LAN client's view cannot preview a battle (the host keeps the random numbers, ADR-193).
-        if (_session.FollowsHost || _session.Battles.AutoCombatPlayer() is not { } player || !_view.Seats.Here(player))
+        if (_session.FollowsHost || _session.Queries.AutoCombatPlayer() is not { } player || !_view.Seats.Here(player))
         {
             return;
         }
@@ -104,7 +104,7 @@ public partial class AutoCombatPanel : DimmedCenter
 
     private void Offer(PlayerId player)
     {
-        if (_session.Battles.AutoCombatPlayer() != player)
+        if (_session.Queries.AutoCombatPlayer() != player)
         {
             return; // the battle ended while the scene played it
         }
@@ -132,7 +132,7 @@ public partial class AutoCombatPanel : DimmedCenter
 
     private void ShowPreview(PlayerId player)
     {
-        var preview = _session.Battles.Preview();
+        var preview = _session.Queries.Preview();
         var battle = _session.State.Battle!;
         var lines = new List<string>
         {

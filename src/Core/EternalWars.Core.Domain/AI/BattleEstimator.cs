@@ -105,30 +105,17 @@ internal sealed class BattleEstimator(GameState state)
             return new BattleEstimate(Seeds.Length, Seeds.Length, 0);
         }
 
-        var leader = new Hero(new HeroId(1), "Attacker", new PlayerId(0), new MapPosition(0, 0), new Army(attacker.Army.Slots), attacker.TotalAttack, attacker.TotalDefense);
-        if (siege is not null)
-        {
-            // Without its offensive machine a hero breaks no walls.
-            leader.SetWarMachines(attacker.WarMachines);
-        }
-
+        var leader = attacker.ForEstimate(siege is not null);
         var opponent = new Hero(new HeroId(2), "Defender", new PlayerId(1), new MapPosition(1, 0), new Army(defender.Slots), defenderAttack, defenderDefense);
         var (attackers, defenders) = (Participant(BattleSide.Attacker, leader), Participant(BattleSide.Defender, opponent));
         var (attackerStacks, defenderStacks) = (Stacks(leader, besieging: siege is not null), Stacks(opponent, besieging: false));
-        var natives = state.Terrains.Get(Map.TerrainType.Grass).NativeTowns;
         var unheard = new EventBus();
 
         var wins = 0;
         var lost = 0.0;
         foreach (var seed in Seeds)
         {
-            var battle = new BattleState(attackers, defenders, Map.TerrainType.Grass, opponent.Position, isAmbush: false, new GameRandom(seed), natives)
-            {
-                Creatures = state.Creatures,
-                Spells = state.Spells,
-                Siege = siege is null ? null : SiegeRules.Create(siege),
-                Width = siege is null ? BattleState.DefaultWidth : BattleState.SiegeWidth,
-            };
+            var battle = BattleState.ForEstimate(state, attackers, defenders, opponent.Position, seed, siege);
             BattleSetup.Deploy(battle, attackerStacks, defenderStacks);
             new BattleEngine(battle, unheard).StartFighting();
             BattleFlow.PlayComputer(battle, unheard, (BattleAiLevel.Latest, BattleAiLevel.Latest), mayRetreat: false);

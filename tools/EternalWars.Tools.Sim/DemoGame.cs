@@ -56,7 +56,7 @@ internal static class DemoGame
             .OrderBy(p => Math.Max(Math.Abs(p.X - goal.X), Math.Abs(p.Y - goal.Y)))
             .ThenBy(p => p.Y).ThenBy(p => p.X)
             .Take(40)
-            .FirstOrDefault(p => session.Movement.FindPath(hero.Id, p) is not null) is { } found && found != default
+            .FirstOrDefault(p => session.Queries.FindPath(hero.Id, p) is not null) is { } found && found != default
             ? found
             : null;
     }

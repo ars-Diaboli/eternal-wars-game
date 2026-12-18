@@ -1,0 +1,1 @@
+T:System.Threading.Tasks.Parallel;The simulation is single threaded. Parallel work belongs in presentation or generation.

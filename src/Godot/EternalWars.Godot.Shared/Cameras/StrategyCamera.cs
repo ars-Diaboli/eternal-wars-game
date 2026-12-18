@@ -35,19 +35,10 @@ public partial class StrategyCamera : MapCamera
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventMouseButton { Pressed: true } wheel)
+        var zoom = CameraActions.Zoom(@event);
+        if (zoom != 0)
         {
-            var zoom = wheel.ButtonIndex switch
-            {
-                MouseButton.WheelUp => -ZoomStep,
-                MouseButton.WheelDown => ZoomStep,
-                _ => 0f,
-            };
-
-            if (zoom != 0f)
-            {
-                Zoom(zoom > 0 ? -1 : 1);
-            }
+            Zoom(-zoom);
         }
     }
 

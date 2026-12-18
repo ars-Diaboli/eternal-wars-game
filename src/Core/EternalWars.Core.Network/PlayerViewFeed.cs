@@ -432,7 +432,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
                 shown.Add(piece.Id);
                 if (everything || _namedHeroes.Contains(hero.Id) || !_sent.ContainsKey(piece))
                 {
-                    Put(changes, piece, hero);
+                    Put(changes, piece, hero.ForViewer(viewer));
                 }
             }
         }

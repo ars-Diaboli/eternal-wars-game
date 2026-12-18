@@ -24,14 +24,13 @@ internal sealed class ResourceHandler : MapEventActionHandler<ResourceAction>
 
     private static void Give(MapEventActionContext context, PlayerId player, ResourceType resource, int amount)
     {
-        var economy = context.Objects.Economy;
         if (amount > 0)
         {
-            economy.Grant(player, ResourceSet.Of(resource, amount));
+            context.GrantResources(player, ResourceSet.Of(resource, amount));
         }
         else if (Math.Min(-amount, context.State.GetPlayer(player).Resources[resource]) is > 0 and var taken)
         {
-            economy.Set(player, context.State.GetPlayer(player).Resources - ResourceSet.Of(resource, taken));
+            context.SetResources(player, context.State.GetPlayer(player).Resources - ResourceSet.Of(resource, taken));
         }
     }
 

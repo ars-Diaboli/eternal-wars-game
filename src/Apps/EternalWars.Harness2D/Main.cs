@@ -177,7 +177,7 @@ public partial class Main : Node2D
         }
         else
         {
-            _preview = _session.Movement.FindPath(hero, target);
+            _preview = _session.Queries.FindPath(hero, target);
             GetNode<Label>("Ui/Top/Status").Text = _preview is { } path ? $"{path.Steps.Count} steps, {path.Turns} day(s): click again to go" : "No route";
         }
 
@@ -188,7 +188,7 @@ public partial class Main : Node2D
     private void HandleBattleKey(InputEvent @event)
     {
         if (@event is InputEventKey { Pressed: true } deploying && _session.State.Battle is { Phase: BattlePhase.Deploying, Deployer: { } side }
-            && _session.Battles.Commander(side) is { } deployer)
+            && _session.Queries.Commander(side) is { } deployer)
         {
             GameCommand? step = deploying.Keycode switch
             {
@@ -237,7 +237,7 @@ public partial class Main : Node2D
     /// </summary>
     private void HandleBattleClick(CellPosition cell)
     {
-        if (_session.State.Battle is { Phase: BattlePhase.Deploying, Deployer: { } side } deploying && _session.Battles.Commander(side) is { } deployer)
+        if (_session.State.Battle is { Phase: BattlePhase.Deploying, Deployer: { } side } deploying && _session.Queries.Commander(side) is { } deployer)
         {
             if (deploying.UnitAt(cell) is { IsMachine: false } own && own.Side == side && own.Id != _deployPick)
             {
@@ -297,7 +297,7 @@ public partial class Main : Node2D
             ? "No spell armed"
             : $"{spells[next].Spell.Name} ({BattleMagic.Cost(battle, active.Side, spells[next])} of {battle.ManaOf(active.Side)} mana): click a target, C for the next";
     }
-    private PlayerId? ActiveCommander() => _session.Battles.Seats().Commander;
+    private PlayerId? ActiveCommander() => _session.Queries.Seats().Commander;
 
     private void Report(CommandResult result) =>
         GetNode<Label>("Ui/Top/Status").Text = result.IsAccepted ? $"{result.Outcome}" : $"Refused: {result.Error}";

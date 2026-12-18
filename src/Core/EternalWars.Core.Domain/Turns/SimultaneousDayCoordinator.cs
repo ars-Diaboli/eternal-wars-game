@@ -130,8 +130,7 @@ internal sealed class SimultaneousDayCoordinator
             throw new CommandRefusedException("Today is not played at once.");
         }
 
-        // The day ends in the turn it shows, as between commands (it is no command of a person's turn).
-        using var shown = _state.TurnSlots.Act(_state.TurnSlots.Shown(_state.Options.HostPlayer));
+        using var host = _state.TurnSlots.Act(_state.TurnSlots.HostTurn(_state.Options.HostPlayer));
         _state.TurnSlots.Ended = true;
         _state.TurnSlots.Conflict = null;
         _state.TurnSlots.CloseAll();
@@ -214,21 +213,15 @@ internal sealed class SimultaneousDayCoordinator
         });
     }
 
-    /// <summary>
-    /// The open turn whose battle and question the game shows between commands (<see cref="GameSession.Watch"/>): the replay viewer follows the
-    /// battle it shows; null is the host's colour.
-    /// </summary>
-    internal PlayerId? Watched
-    {
-        get => _state.TurnSlots.Watched;
-        set => _state.TurnSlots.Watched = value;
-    }
+    /// <summary>After a command closes its turn, settle in the host turn regardless of the replay camera.</summary>
+    internal ActingTurn SettlementTurn() => _state.IsSimultaneous && _state.TurnSlots.Acting is null
+        ? _state.TurnSlots.Act(_state.TurnSlots.HostTurn(_state.Options.HostPlayer)) : default;
 
     /// <summary>
     /// Whether the game is in the turn it shows between commands: always on a day played turn by turn; on a simultaneous day, while a command of
     /// that turn runs (another person's battle and question are that person's to see).
     /// </summary>
-    internal bool InShownTurn => !_state.IsSimultaneous || _state.CurrentPlayer.Id == _state.TurnSlots.Shown(_state.Options.HostPlayer);
+    internal bool InShownTurn => !_state.IsSimultaneous || _state.CurrentPlayer.Id == _state.ShownTurn;
 
     /// <summary>The game started: when its first day opened at once, its commands begin at <paramref name="logged"/>.</summary>
     internal void Started(int logged) => NoteOpenedDay(logged);

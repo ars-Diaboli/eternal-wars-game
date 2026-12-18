@@ -55,7 +55,7 @@ public sealed partial class UiSourceScanTests
         ["Apps/EternalWars.MapEditor/WindowComposer.cs"] = 2,
         ["Godot/EternalWars.Godot.Shared/Map/GrailView.cs"] = 1,
         ["Godot/EternalWars.Godot.UI/Battle/AutoCombatPanel.cs"] = 13,
-        ["Godot/EternalWars.Godot.UI/Battle/BattleHud.cs"] = 45,
+        ["Godot/EternalWars.Godot.UI/Battle/BattleHud.cs"] = 41,
         ["Godot/EternalWars.Godot.UI/Battle/BattleLossRow.cs"] = 1,
         ["Godot/EternalWars.Godot.UI/Battle/BattleSidePlate.cs"] = 5,
         ["Godot/EternalWars.Godot.UI/Battle/BattleStackPanel.cs"] = 6,

@@ -52,8 +52,15 @@ public sealed class GameSession
     private GameSession(GameState state, IEventBus? bus, bool followsHost)
     {
         State = state ?? throw new ArgumentNullException(nameof(state));
+        Queries = new SessionQueries(this);
         Bus = bus ?? new EventBus();
         FollowsHost = followsHost;
+        if (followsHost)
+        {
+            State.Map.Freeze();
+        }
+
+        State.DisplayTurn = () => Watched;
         _viewSink = followsHost ? new ViewSink(State) : null;
         Bus.Subscribe<Core.Events.IEvent>(_ => _published++);
 
@@ -108,8 +115,8 @@ public sealed class GameSession
             Days.SubscribeTo(Bus);
         }
 
-        Turns = new TurnService(State, Bus, DecidingBattles, Days,
-            [MapEvents, Progression, Movement, new ManaRestoration(State, Bus), TownCalendar, Caravans, Economy, Guards, ObjectLifecycle]);
+        CalendarOrder = [MapEvents, Progression, Movement, new ManaRestoration(State, Bus), TownCalendar, Caravans, Economy, Guards, ObjectLifecycle];
+        Turns = new TurnService(State, Bus, DecidingBattles, Days, CalendarOrder);
 
         AdventureCommandHandlers.Register(_handlers, Movement, Turns, Guards, Progression, Armies, AdventureMagic, Grail, new HeroDismissalService(State, Bus));
         ObjectCommandHandlers.Register(_handlers, ObjectDecisions, ObjectShops, MapEvents);
@@ -167,12 +174,21 @@ public sealed class GameSession
     /// host's colour (<see cref="GameOptions.HostPlayer"/>), else the first open turn. The replay viewer follows the battle it shows. It changes no
     /// rule: every command runs in its own player's turn.
     /// </summary>
-    public Common.PlayerId? Watched => Days.Watched;
+    public Common.PlayerId? Watched { get; private set; }
 
     /// <inheritdoc cref="Watched"/>
-    public void Watch(Common.PlayerId? player) => Days.Watched = player;
+    public void Watch(Common.PlayerId? player) => Watched = player;
 
     public GameState State { get; }
+
+    public SessionQueries Queries { get; }
+
+    /// <summary>Battle AI levels for simulator comparisons.</summary>
+    public (BattleAiLevel Attacker, BattleAiLevel Defender) BattleAiLevels
+    {
+        get => Battles.AiLevels;
+        set => Battles.AiLevels = value;
+    }
 
     /// <summary>
     /// A LAN client's session (ADR-193, <see cref="FollowingHost"/>): its state is the player's view, which the host keeps up to date and whose
@@ -218,19 +234,19 @@ public sealed class GameSession
     internal long ChangeStamp => _log.Count + _published + State.HeroMoves.Count + (_viewSink?.Writes ?? 0);
 
     /// <summary>Queries: daily income.</summary>
-    public EconomyService Economy { get; }
+    internal EconomyService Economy { get; }
 
     /// <summary>Queries: route planning (<see cref="HeroMovementService.FindPath"/>).</summary>
-    public HeroMovementService Movement { get; }
+    internal HeroMovementService Movement { get; }
 
     /// <summary>Queries: who commands a battle side.</summary>
-    public BattleService Battles { get; }
+    internal BattleService Battles { get; }
 
     /// <summary>Queries: army power (dispositions).</summary>
-    public GuardService Guards { get; }
+    internal GuardService Guards { get; }
 
     /// <summary>The map events (ADR-115); <see cref="MapEventService.IsBusy"/> tells whether one is running.</summary>
-    public MapEventService MapEvents { get; }
+    internal MapEventService MapEvents { get; }
 
     /// <summary>The command types that have a handler: every concrete <see cref="GameCommand"/>.</summary>
     internal IReadOnlyCollection<Type> HandledCommandTypes => _handlers.CommandTypes;
@@ -252,6 +268,8 @@ public sealed class GameSession
     internal ObjectLifecycleService ObjectLifecycle { get; }
 
     internal GrailService Grail { get; }
+
+    internal IReadOnlyList<ITurnPhaseParticipant> CalendarOrder { get; }
 
     internal TurnService Turns { get; }
 
@@ -301,6 +319,7 @@ public sealed class GameSession
         }
 
         _startingOrStarted = true;
+        State.Map.Freeze();
         new Campaigns.CarriedHeroService(State, Bus).Place(); // before the placeholders: a carried hero takes one of its person's (ADR-241)
         new PlaceholderService(State, Bus).Resolve();
         Grail.Bury();
@@ -409,6 +428,7 @@ public sealed class GameSession
             _log.Add(command);
 
             // A map event waiting for an answer, a battle or a level-up goes on once nothing is pending.
+            using var settlement = Days.SettlementTurn();
             MapEvents.Pump();
             Settle();
         }

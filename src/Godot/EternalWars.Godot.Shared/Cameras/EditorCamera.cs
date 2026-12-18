@@ -146,21 +146,21 @@ public partial class EditorCamera : MapCamera
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is not InputEventMouseButton { Pressed: true } press || KeysBlocked?.Invoke() == true)
+        if (KeysBlocked?.Invoke() == true)
         {
             return;
         }
 
-        switch (press.ButtonIndex)
+        switch (CameraActions.Zoom(@event))
         {
-            case MouseButton.WheelUp or MouseButton.WheelDown:
+            case var direction when direction != 0:
                 var share = 1f + (ZoomStep / 10f);
-                Distance = Mathf.Clamp(press.ButtonIndex == MouseButton.WheelUp ? Distance / share : Distance * share, MinDistance, MaxDistance);
+                Distance = Mathf.Clamp(direction < 0 ? Distance / share : Distance * share, MinDistance, MaxDistance);
                 UpdateTransform();
                 RaiseZoomed();
                 break;
-            case MouseButton.Middle:
-                _grabbed = GroundAt(press.Position);
+            case 0 when @event.IsActionPressed(CameraActions.Grab):
+                _grabbed = GroundAt(GetViewport().GetMousePosition());
                 GetViewport().SetInputAsHandled();
                 break;
         }
@@ -179,10 +179,10 @@ public partial class EditorCamera : MapCamera
 
         switch (@event)
         {
-            case InputEventMouseButton { ButtonIndex: MouseButton.Middle, Pressed: false }:
+            case InputEvent release when release.IsActionReleased(CameraActions.Grab):
                 _grabbed = null;
                 break;
-            case InputEventMouseMotion motion when !motion.ButtonMask.HasFlag(MouseButtonMask.Middle):
+            case InputEventMouseMotion when !Input.IsActionPressed(CameraActions.Grab):
                 _grabbed = null; // let go where no release reached the window
                 break;
             case InputEventMouseMotion motion when GroundAt(motion.Position) is { } under:

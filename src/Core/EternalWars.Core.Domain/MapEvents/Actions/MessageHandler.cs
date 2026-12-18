@@ -13,15 +13,15 @@ internal sealed class MessageHandler : MapEventActionHandler<MessageAction>
 
     protected override bool Apply(MapEventActionContext context, MessageAction action)
     {
-        var (service, run) = (context.Service, context.Run);
+        var run = context.Run;
         var rewards = action.Rewards.Select(r => MapEventActionHandlers.For(r).Fix(context, r)).ToList();
         run.Frames.Push(new MapEventFrame(rewards));
         if (run.Player is { } player && context.State.GetPlayer(player).IsHuman)
         {
             var lines = rewards.Select(r => MapEventActionHandlers.For(r).Describe(context.State, r)).OfType<string>().ToList();
-            service.Ask(run, new MapEventDecision(service.HeroOf(run)?.Id ?? MapEventDecision.NoHero, MapEventService.EventOf(run).Name, action.Text, lines, [])
+            context.Ask(new MapEventDecision(context.CurrentHero?.Id ?? MapEventDecision.NoHero, MapEventService.EventOf(run).Name, action.Text, lines, [])
             {
-                Place = service.PlaceOf(run, rewards),
+                Place = context.PlaceOf(rewards),
                 Hint = action.Hint,
             });
         }

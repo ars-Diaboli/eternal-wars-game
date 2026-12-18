@@ -8,6 +8,10 @@ Done items are summarised with their ADR numbers; the detail is in [the decision
 
 See [active context](active-context.md) for the current focus and next steps.
 
+## December code review
+
+- [x] Architecture and SOLID A1–A10 ([ADR-640](decisions/architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18)).
+
 ## Open checks in Godot
 - [x] Godot run of (built and tested in core, the Godot part not run yet), seen with 13 new smoke scenarios (ADR-148):
       - Spells and magic: rank display in the HUD and hero screen (ADR-122); ADR-123 control / resurrection spells and the AI's buffs,

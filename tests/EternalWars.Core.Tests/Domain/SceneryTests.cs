@@ -12,6 +12,14 @@ namespace EternalWars.Core.Tests.Domain;
 /// <summary>Scenery (ADR-079, MAP-25): blocking decoration from <c>scenery.csv</c>, several sizes per kind, walls as 1×N pieces.</summary>
 public class SceneryTests
 {
+    [Fact]
+    public void DressingComesFromTheCatalogEvenForCustomIds()
+    {
+        var rows = SceneryTable.Parse("id,name,footprint,dressing\ncustom,Trees,B,Wood\nscenery.tree.test,Grass,B,Tussock");
+        Assert.Equal(SceneryTreatment.Wood, rows[0].Dressing);
+        Assert.Equal(SceneryTreatment.Tussock, rows[1].Dressing);
+    }
+
     private static IReadOnlyList<MapObjectDefinition> All => MapObjectCatalog.Default.OfKind(MapObjectKind.Scenery).ToList();
 
     private static string KindOf(MapObjectDefinition d) => d.Id.Split('.')[1];

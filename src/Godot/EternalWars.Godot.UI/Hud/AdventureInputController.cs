@@ -180,7 +180,7 @@ public sealed class AdventureInputController(
         }
 
         var hero = SelectedHero is { } chosen && session.State.HeroesOf(player).Any(h => h.Id == chosen) ? chosen : (HeroId?)null;
-        var path = hero is { } id && _aimedSpell is null && session.State.Map.Contains(pointed) ? session.Movement.FindPath(id, pointed) : null;
+        var path = hero is { } id && _aimedSpell is null && session.State.Map.Contains(pointed) ? session.Queries.FindPath(id, pointed) : null;
         return AdventureCursors.For(session.State, player, hero, pointed, path, _aimedSpell is not null);
     }
 
@@ -247,7 +247,7 @@ public sealed class AdventureInputController(
         // Another own hero the selected one can reach is a meeting (ADR-153, ADR-465): the route to it, and the second click walks there and
         // opens the exchange, as the cursor's exchange mark promises. Otherwise a click on an own hero selects it (the hero list does too).
         if (state.HeroAt(tile) is { } clicked && clicked.Owner == player
-            && (SelectedHero is not { } selected || selected == clicked.Id || session.Movement.FindPath(selected, tile) is null))
+            && (SelectedHero is not { } selected || selected == clicked.Id || session.Queries.FindPath(selected, tile) is null))
         {
             Select(clicked.Id, focus: false);
             return;
@@ -266,7 +266,7 @@ public sealed class AdventureInputController(
             return;
         }
 
-        if (session.Movement.FindPath(hero, tile) is { } path)
+        if (session.Queries.FindPath(hero, tile) is { } path)
         {
             world.PathPreview.Show(path, path.Steps.Count == 0 ? RouteEnd.None : AdventureCursors.RouteEndOf(state, player, path));
             hud.Status.Text = path.MovementOnArrival is { } remaining
