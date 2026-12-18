@@ -257,6 +257,7 @@
 | [627](#adr-627-adventure-buildings-and-faction-towns-2026-12-18) | Adventure buildings and faction towns (2026-12-18) | implemented |
 | [628](#adr-628-bounded-scenery-loading-2026-12-18) | Bounded scenery loading (2026-12-18) | implemented |
 | [629](#adr-629-matte-ground-and-peat-channels-2026-12-18) | Matte ground and peat channels (2026-12-18) | implemented |
+| [630](#adr-630-terrain-at-the-cliff-rim-2026-12-18) | Terrain at the cliff rim (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4359,3 +4360,12 @@ Broad sun reflections on damp terrain made the ground look like plastic from the
 Let moisture darken low parts of the surface texture. Tint the marsh pattern with peat, moss and
 olive grass to make its contours readable as the light moves. Use the same blend weights for colour
 and reflectivity so the matte finish meets ice and cliffs continuously. Water has its own shader.
+
+### ADR-630: Terrain at the cliff rim (2026-12-18)
+**Status**: implemented. Extends ADR-613 and ADR-622.
+
+Snow made the material boundary at the top of the cliff look like a dark outline. Carry the terrain
+over the bevel to the crest. The cap stores distance from that crest and the wall's local shade in UV2.
+Use the relief of both textures and the terrain's border noise to expose basalt unevenly over the last
+tile, compressing the blend on narrow ledges. Share the stone palette with the wall. The transition
+stays outside the playable tiles and the ornamental frame uses its own edge.

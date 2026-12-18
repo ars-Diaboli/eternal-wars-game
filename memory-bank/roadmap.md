@@ -65,6 +65,7 @@ minimap, editor UI, 2D harness.
 - [x] Choose cliffs and mist or an ornamental frame at the explored map boundary (ADR-610).
 - [x] Give the map boundary three-dimensional rock faces and drifting mist below the lip (ADR-612).
 - [x] Shape a single deep cliff with attached rock outcrops (ADR-613).
+- [x] Blend snow and other ground into exposed stone at the map rim (ADR-630).
 - [x] Render volumetric mist along the explored cliff edge (ADR-616).
 - [x] Roll cloud banks around fractured rock shelves at the map edge (ADR-617).
 - [x] Vary cloud heights and feather the outer edge into the sky (ADR-619).

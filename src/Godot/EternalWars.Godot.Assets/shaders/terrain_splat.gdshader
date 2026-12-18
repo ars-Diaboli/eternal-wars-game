@@ -113,6 +113,7 @@ const vec4 FLAT_DETAIL = vec4(0.5, 0.5, 0.95, 1.0);
 // the atmosphere off) is how dark the darkest patch is.
 global uniform float cloud_shadow;
 #include "meadow_wind.gdshaderinc"
+#include "cliff_basalt.gdshaderinc"
 
 float cloud_hash(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -712,6 +713,26 @@ void fragment() {
 		color = mix(color, grid_color.rgb, grid_line * grid_color.a * grid * on_map);
 	}
 
+	// Only the map-edge cap carries UV2 (ADR-630). Let the higher rock break
+	// through first, with snow and soil lingering in the gaps. Match the top
+	// projection and fissures of the wall at the crest.
+	float exposed = 0.0;
+	if (UV2.y > 0.0 && UV2.x < 1.0) {
+		vec3 gx = dx / uv_scale;
+		vec3 gy = dy / uv_scale;
+		vec4 stone = textureGrad(albedo_layers, vec3(local_position.xz * 0.19, float(cliff_layer)), gx.xz * 0.19, gy.xz * 0.19);
+		vec2 cracks = local_position.xz * 0.58 + local_position.y * 0.032;
+		float fissure = textureGrad(albedo_layers, vec3(cracks, float(cliff_layer)),
+			gx.xz * 0.58 + gx.y * 0.032, gy.xz * 0.58 + gy.y * 0.032).r;
+		float grain = smoothstep(0.038, 0.35, stone.r);
+		float wear = 0.34 * bend.x + 0.24 * wobble.y + 0.16 * flecks.x + 0.34 * (stone.a - ground_height);
+		float inland = UV2.x;
+		exposed = 1.0 - smoothstep(0.0, 0.94, inland - 4.0 * inland * (1.0 - inland) * wear);
+		color = mix(color, cliff_basalt(grain, fissure, UV2.y, 0.0, 0.0, 1.0), exposed);
+		light_bend = mix(light_bend, vec3(0.35 * (grain - 0.5), 0.68 * (fissure - 0.2), 0.0), exposed);
+		glow *= 1.0 - exposed;
+	}
+
 	// The normal maps' bend added to the mesh's normal.
 	vec3 bent = normalize(up_normal + light_bend);
 	NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(bent, 0.0))).xyz);
@@ -723,9 +744,9 @@ void fragment() {
 	ALBEDO = color;
 	EMISSION = glow * glow_energy;
 	// Matte ground blends into the original ice and cliff finishes along their actual contours.
-	SPECULAR = 0.5 * (1.0 - soil);
-	ROUGHNESS = mix(detail.z, max(detail.z, 0.84), soil);
+	SPECULAR = mix(0.5 * (1.0 - soil), 0.16, exposed);
+	ROUGHNESS = mix(mix(detail.z, max(detail.z, 0.84), soil), 0.89, exposed);
 	// The map is lit mostly by the sun, so the occlusion darkens direct light as well, not only the (faint) ambient light.
-	AO = pow(detail.w, occlusion_power);
+	AO = mix(pow(detail.w, occlusion_power), 1.0, exposed);
 	AO_LIGHT_AFFECT = occlusion_light_affect;
 }

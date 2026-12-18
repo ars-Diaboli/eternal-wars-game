@@ -221,8 +221,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   opaque drifting clouds floating above the level's highest ground. Revealed tiles open over 0.9 s as the hero's step plays; large reveals open as a wave from their middle.
   **Map edge** in Settings (ADR-610) marks the explored outer boundary independently of the fog look.
   **Cliffs and mist** (default) shows broken rock fading into drifting mist. **Ornamental frame** traces the edge with engraved bronze.
-  The land and water extend one tile past the playable area. The cliff mesh carries the ground out to a broken rim,
-  where a single cliff drops to 12 tiles below sea level. Irregular shelves project from the face.
+  The land and water extend one tile past the playable area. Along the broken rim, stone shows through the
+  ground in patches, leaving snow in the hollows (ADR-630). A single cliff drops to 12 tiles below sea level.
+  Irregular shelves project from the face.
   Chipped blocks catch the light above dark fractures and rusty seams. Thin wisps cross the seams while denser clouds
   drift across lower shelves. The outer wisps fade unevenly into the sky
   (ADR-612, ADR-613, ADR-616, ADR-617, ADR-619, ADR-620).

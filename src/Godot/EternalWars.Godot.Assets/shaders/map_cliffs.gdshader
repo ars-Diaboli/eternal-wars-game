@@ -1,6 +1,7 @@
 // The depth buffer places these faces under the same exploration mask as the land.
 shader_type spatial;
 render_mode cull_disabled, fog_disabled;
+#include "cliff_basalt.gdshaderinc"
 
 uniform sampler2D rock : source_color, filter_linear_mipmap, repeat_enable;
 varying vec3 world;
@@ -22,16 +23,11 @@ void fragment() {
 	float bed = depth + 0.065 * sin(world.x * 2.4 + world.z) + 0.17 * (fissure - 0.2);
 	float iron = (1.0 - smoothstep(0.07, 0.18, abs(bed - 0.77))) * smoothstep(0.09, 0.29, stone.r);
 	float joint = 1.0 - smoothstep(0.02, 0.085, abs(bed - 0.5));
-	vec3 basalt = mix(vec3(0.019, 0.021, 0.031), vec3(0.129, 0.134, 0.15), grain);
-	vec3 face = mix(basalt, vec3(0.24, 0.096, 0.026), iron);
-	face *= (0.53 + 1.55 * fissure) * (1.0 - 0.76 * joint);
 	// Light the fractured perimeter from the same moving sun as the adjoining terrain.
 	vec3 chipped = normalize(n + vec3(0.35 * (grain - 0.5), 0.68 * (fissure - 0.2), -0.36 * joint));
 	NORMAL = (VIEW_MATRIX * vec4(chipped, 0.0)).xyz;
 	ROUGHNESS = 0.89;
 	SPECULAR = 0.16;
-	float occlusion = smoothstep(0.035, 0.25, fissure) * 0.58 + 0.42;
-	float shade = (0.50 + UV.y) * occlusion;
 	float cap = (1.0 - smoothstep(0.04, 0.24, depth)) * w.y;
-	ALBEDO = (face * shade + vec3(0.048, 0.038, 0.029) * cap) * (1.0 - 0.93 * smoothstep(0.45, 5.2, depth));
+	ALBEDO = cliff_basalt(grain, fissure, 0.50 + UV.y, iron, joint, cap) * (1.0 - 0.93 * smoothstep(0.45, 5.2, depth));
 }

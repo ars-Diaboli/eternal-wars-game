@@ -45,13 +45,14 @@ internal static class MapCliffs
     {
         // Each section shares its vertices with both neighbours. Vary the width
         // over several columns, break individual blocks, then step out into talus.
-        const int rows = 14;
+        const int crest = 2;
+        const int capRows = crest + 1;
+        const int wallRows = 14 - crest;
         var outcrops = new Outcrops();
-        var points = new Vector3[rim.Length * rows];
+        var points = new Vector3[rim.Length * wallRows];
         var uv = new Vector2[points.Length];
-        var indices = new int[rim.Length * (rows - 2) * 6];
-        var grass = new Vector3[rim.Length * 6];
-        var next = 0;
+        var cap = new Vector3[rim.Length * capRows];
+        var profile = new Vector2[cap.Length];
         using var noise = new FastNoiseLite { Frequency = 1f, FractalOctaves = 2 };
         for (var i = 0; i < rim.Length; i++)
         {
@@ -70,35 +71,41 @@ internal static class MapCliffs
             var shelf = 1.15f + (1.55f * block) + (0.45f * chip);
             var shoulder = lip + 0.95f + (0.72f * block) + (0.26f * chip);
             var face = shoulder + 0.12f + (1.18f * buttress);
-            void Point(int row, float distance, float y)
+            var brink = lip - 0.07f;
+            Vector3 Point(int row, float distance, float y)
             {
-                var index = (i * rows) + row;
-                points[index] = new Vector3(v.X, y, v.Z) + (outward * distance);
-                uv[index] = new Vector2(top - y, block);
-                if (row <= 1)
+                var point = new Vector3(v.X, y, v.Z) + (outward * distance);
+                if (row >= crest)
                 {
-                    return;
+                    var index = (i * wallRows) + row - crest;
+                    points[index] = point;
+                    uv[index] = new Vector2(top - y, block);
                 }
 
-                var other = (index + rows) % points.Length;
-                indices[next++] = index - 1;
-                indices[next++] = index;
-                indices[next++] = other;
-                indices[next++] = index - 1;
-                indices[next++] = other;
-                indices[next++] = other - 1;
+                // The terrain wraps over the bevel to the crest. UV2 carries distance
+                // inland and the same stone shade as the adjoining face (ADR-630).
+                if (row <= crest)
+                {
+                    var index = (i * capRows) + row;
+                    cap[index] = point;
+                    // Compress the blend on narrow ledges so it always ends before the apron.
+                    var inland = row == 0 ? Math.Max(1f, brink) : brink - distance;
+                    profile[index] = new Vector2(inland, 0.5f + block);
+                }
+
+                return point;
             }
 
             Point(0, 0, v.Y);
-            Point(1, lip - 0.24f, top - (0.16f * chip));
-            Point(2, lip - 0.07f, top);
+            var bevel = Point(1, lip - 0.24f, top - (0.16f * chip));
+            Point(crest, brink, top);
             Point(3, lip, top - (0.09f + (0.16f * chip)));
             // Two recessed beds in the upper wall, with a deeper, fractured base.
             Point(4, lip + 0.19f, top - 0.47f);
             Point(5, lip + 0.13f, top - 0.56f);
             Point(6, lip + 0.48f, top - 0.61f);
             Point(7, lip + 0.68f, top - 1.03f);
-            Point(8, shoulder, top - shelf);
+            var ledge = Point(8, shoulder, top - shelf);
             Point(9, face, top - shelf - 0.19f - (0.24f * chip));
             Point(10, face + 0.36f, top - 3.65f - (0.45f * ridge));
             Point(11, face + 0.91f + (0.35f * block), top - 6.4f);
@@ -107,34 +114,21 @@ internal static class MapCliffs
 
             if (chip > 0.59f)
             {
-                outcrops.Add(points[(i * rows) + 1] + (Vector3.Up * 0.065f), outward, 0.06f + (0.18f * block), 0.38f, chip);
+                outcrops.Add(bevel + (Vector3.Up * 0.065f), outward, 0.06f + (0.18f * block), 0.38f, chip);
             }
 
             if (block > 0.44f)
             {
-                var crown = points[(i * rows) + 8] + (Vector3.Up * (0.12f + (0.92f * chip)));
+                var crown = ledge + (Vector3.Up * (0.12f + (0.92f * chip)));
                 outcrops.Add(crown, outward, 0.17f + (0.34f * buttress), 2.1f + (1.35f * chip), block);
             }
-        }
-
-        // Carry the actual terrain material up to the irregular brink.
-        for (var i = 0; i < rim.Length; i++)
-        {
-            var a = i * rows;
-            var b = (a + rows) % points.Length;
-            grass[i * 6] = points[a];
-            grass[(i * 6) + 1] = points[a + 1];
-            grass[(i * 6) + 2] = points[b + 1];
-            grass[(i * 6) + 3] = points[a];
-            grass[(i * 6) + 4] = points[b + 1];
-            grass[(i * 6) + 5] = points[b];
         }
 
         using var arrays = new global::Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = points;
         arrays[(int)Mesh.ArrayType.TexUV] = uv;
-        arrays[(int)Mesh.ArrayType.Index] = indices;
+        arrays[(int)Mesh.ArrayType.Index] = StripIndices(rim.Length, wallRows);
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_cliffs.gdshader") };
@@ -142,12 +136,38 @@ internal static class MapCliffs
         mesh.SurfaceSetMaterial(0, material);
         arrays.Clear();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = grass;
-        arrays[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, grass.Length).ToArray();
+        arrays[(int)Mesh.ArrayType.Vertex] = cap;
+        arrays[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, cap.Length).ToArray();
+        arrays[(int)Mesh.ArrayType.TexUV2] = profile;
+        arrays[(int)Mesh.ArrayType.Index] = StripIndices(rim.Length, capRows);
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(1, terrain);
         outcrops.Append(mesh, material);
         return mesh;
+    }
+
+    private static int[] StripIndices(int columns, int rows)
+    {
+        var indices = new int[columns * (rows - 1) * 6];
+        var next = 0;
+        for (var i = 0; i < columns; i++)
+        {
+            var left = i * rows;
+            var right = ((i + 1) % columns) * rows;
+            for (var row = 1; row < rows; row++)
+            {
+                var a = left + row;
+                var b = right + row;
+                indices[next++] = a - 1;
+                indices[next++] = a;
+                indices[next++] = b;
+                indices[next++] = a - 1;
+                indices[next++] = b;
+                indices[next++] = b - 1;
+            }
+        }
+
+        return indices;
     }
 
     // Chipped blocks grow out of the lip and individual shelves. A short bevel

@@ -18,6 +18,8 @@ Check [flat beaches and outer banks](decisions/presentation.md#adr-626-flat-beac
 with `ShorelineTests`, `editor-coasts` and `game-shores`, including water reaching the map edge.
 Check [matte ground](decisions/presentation.md#adr-629-matte-ground-and-peat-channels-2026-12-18) in marsh
 and cavern light alongside ice and open water.
+Check the [cliff rim](decisions/presentation.md#adr-630-terrain-at-the-cliff-rim-2026-12-18)
+on snow at travel and close zoom, then rotate the camera in `game-map-cliffs` to see the exposed face.
 
 [Forest edges and foothills](decisions/presentation.md#adr-624-forest-edges-and-foothills-2026-12-18)
 use known scenery. Check adjoining woods and banks in `ForestCanopyTests`, crown silhouettes in
