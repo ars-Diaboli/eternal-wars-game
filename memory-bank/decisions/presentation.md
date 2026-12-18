@@ -264,6 +264,7 @@
 | [635](#adr-635-regional-buildings-and-landscapes-2026-12-18) | Regional buildings and landscapes (2026-12-18) | implemented |
 | [636](#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | Parchment, clouds and remembered land (2026-12-18) | implemented |
 | [639](#adr-639-site-lighting-and-motion-2026-12-18) | Site lighting and motion (2026-12-18) | implemented |
+| [641](#adr-641-spatial-environmental-audio-2026-12-18) | Spatial environmental audio (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4455,3 +4456,16 @@ Reconstruct the receiving surface from opaque depth. The result follows relief a
 without a light node or shadow map at every site. This approximates nearby light and casts no new shadows.
 Keep movement in shaders, sharing the mill's axle phase and the meadow's gusts. Lava uses a coarser
 sample of its own emissive texture to light the margins of its cracks. No simulation or map data changes.
+
+### ADR-641: Spatial environmental audio (2026-12-18)
+
+The owner wants environmental detail on the adventure map. Keep the existing Ambience control and
+[replaceable sounds](../../src/Godot/EternalWars.Godot.Assets/audio/README.md) (ADR-486, ADR-531).
+On changes to the camera or the viewer's knowledge, sample the shown level within ten tiles of the
+current ground focus. Read sites through visible memory. Derive water sounds from explored banks,
+using the authored slope so smoothing cannot disclose adjacent hidden terrain.
+
+Combine each family at its strongest gain and weight the stereo direction by the energy of its sources.
+Keep four families and a spare mixer strip for transitions, independent of the number of objects.
+The [regional mix](../../docs/design/presentation.md) continues beneath them. Use asynchronous synthesis,
+unequal loop periods and staggered entries. Nothing consumes simulation randomness or changes save data.

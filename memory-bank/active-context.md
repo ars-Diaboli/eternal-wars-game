@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Check [spatial environmental audio](decisions/presentation.md#adr-641-spatial-environmental-audio-2026-12-18)
+with `MapSoundscapeTests`, `game-map-camera` and `game-fog-sites`. Pan past a river and mill, turn the camera
+and zoom out. Listen for a smooth change of direction and a quieter mill at overview zoom.
+
 Check [site lighting and motion](decisions/presentation.md#adr-639-site-lighting-and-motion-2026-12-18)
 with `SiteLightingTests`, `game-fog-sites`, `game-regional-landmarks` and `editor-landmarks`.
 Compare the light at gates and entrances on High and Low with the hero and route in view.

@@ -59,7 +59,7 @@ internal sealed class AudioComposer(GameParts parts)
                 audio.Mood = MapMood();
             }
         };
-        audio.Surroundings = Surroundings;
+        FollowMap(game, audio);
         audio.Mood = parts.Battle.IsOpen ? MusicMood.Battle : MapMood();
         if (session.State.Map.Levels > 1)
         {
@@ -73,6 +73,7 @@ internal sealed class AudioComposer(GameParts parts)
             }
 
             audio.Surroundings = null;
+            audio.ResetSurroundings();
             audio.Mood = MusicMood.Menu;
         };
     }
@@ -134,16 +135,61 @@ internal sealed class AudioComposer(GameParts parts)
         }
     }
 
-    /// <summary>The ground under the camera and the day's dusk, while the map is shown (not under a battle or a town).</summary>
-    private (TerrainMix Mix, float Dusk, AirMix Air)? Surroundings()
+    // Changes coalesce until the next mixer update. A stationary camera over an unchanged
+    // map costs no tile or memory lookups. A hand-over must never carry the previous player's sound.
+    private void FollowMap(Node game, AudioDirector audio)
     {
-        if (!GodotObject.IsInstanceValid(parts.Camera) || parts.Battle.IsOpen || parts.Hud.TownScreen.Visible)
+        var field = new MapSoundscape();
+        var context = parts.Context;
+        var camera = parts.Camera;
+        var dirty = true;
+        void Changed() => dirty = true;
+        void Reset()
         {
-            return null;
+            dirty = true;
+            if (parts.Game == game)
+            {
+                audio.ResetSurroundings();
+            }
         }
 
-        var focus = parts.Camera.Target / MapSpace.TileSize;
-        var mix = TerrainMix.Around(parts.Session.State.Map, parts.Context.Level, focus.X, focus.Z, known: parts.Context.IsExplored);
-        return (mix, parts.Atmosphere.Light.Dusk, parts.Atmosphere.Air);
+        camera.Moved += Changed;
+        context.ViewerChanged += Reset;
+        context.LevelChanged += Reset;
+        context.HiddenChanged += Changed;
+        if (parts.HandOver is { } cover)
+        {
+            cover.VisibilityChanged += Reset;
+        }
+
+        game.SubscribeWhileInTree<TilesRevealed>(context.Events, e => dirty |= e.Player == context.Viewer);
+        game.SubscribeWhileInTree<SightChanged>(context.Events, e => dirty |= e.Player == context.Viewer);
+        game.SubscribeWhileInTree<KnownObjectsChanged>(context.Events, e => dirty |= e.Player == context.Viewer);
+        game.SubscribeWhileInTree<MapObjectPlaced>(context.Events, _ => dirty |= context.Viewer is null);
+        game.SubscribeWhileInTree<MapObjectRemoved>(context.Events, _ => dirty |= context.Viewer is null);
+        game.SubscribeWhileInTree<MapObjectChanged>(context.Events, _ => dirty |= context.Viewer is null);
+        game.SubscribeWhileInTree<MapObjectMoved>(context.Events, _ => dirty |= context.Viewer is null);
+
+        Reset();
+        audio.Surroundings = () =>
+        {
+            if (parts.Game != game || !GodotObject.IsInstanceValid(camera) || parts.Battle.IsOpen ||
+                parts.Hud.TownScreen.Visible || parts.HandOver?.IsOpen == true)
+            {
+                return null;
+            }
+
+            if (dirty)
+            {
+                // Target is the destination during a glide. Listen at the current ground point.
+                var axis = camera.GlobalBasis;
+                var focus = (camera.GlobalPosition - (axis.Z * camera.FocusDistance)) / MapSpace.TileSize;
+                field.Listen(context.State, context.Viewer, context.Level, new(focus.X, focus.Z),
+                    new(axis.X.X, axis.X.Z), camera.ZoomPercent * .01f, context.Hidden);
+                dirty = false;
+            }
+
+            return (field, parts.Atmosphere.Light.Dusk, parts.Atmosphere.Air);
+        };
     }
 }

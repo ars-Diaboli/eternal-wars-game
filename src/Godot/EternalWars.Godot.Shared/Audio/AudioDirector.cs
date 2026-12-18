@@ -23,12 +23,13 @@ public partial class AudioDirector : Node
     private const float CrossfadeSeconds = 2.2f;
 
     /// <summary>How often the ambient mix is worked out again, in seconds.</summary>
-    private const float SurroundingsEvery = 0.3f;
+    private const float SurroundingsEvery = 0.15f;
 
     /// <summary>The quietest the music or a loop is let go at before it stops, in decibels.</summary>
     private const float Silent = -60f;
 
     private readonly List<AudioStreamPlayer> _voices = [];
+    private readonly LocalMixer _local = new();
     private readonly Dictionary<AmbienceBed, AudioStreamPlayer> _beds = [];
     private readonly Dictionary<AmbienceBed, float> _bedTargets = [];
     private readonly Dictionary<SoundCue, ulong> _lastPlayed = [];
@@ -48,7 +49,19 @@ public partial class AudioDirector : Node
     /// What the camera looks at now, asked a few times a second: the terrains round it and how much dusk the day has; null when no map is shown
     /// (the loops fade out). The app sets it while a game's map is shown.
     /// </summary>
-    public Func<(TerrainMix Mix, float Dusk, AirMix Air)?>? Surroundings { get; set; }
+    public Func<(MapSoundscape Field, float Dusk, AirMix Air)?>? Surroundings { get; set; }
+
+    /// <summary>A new viewer, game or level starts without the previous listener's sounds.</summary>
+    public void ResetSurroundings()
+    {
+        _surroundingsTimer = 0f;
+        _local.Clear();
+        foreach (var (bed, player) in _beds)
+        {
+            player.Stop();
+            _bedTargets[bed] = 0f;
+        }
+    }
 
     /// <summary>
     /// The music playing: set it to change it (it crossfades); null fades the music out. The music before fades out at once; the mood's starts
@@ -114,7 +127,8 @@ public partial class AudioDirector : Node
         _fading = new AudioStreamPlayer { Name = "MusicB", Bus = MusicBus, VolumeDb = Silent };
         AddChild(_music);
         AddChild(_fading);
-        foreach (var bed in Enum.GetValues<AmbienceBed>())
+        _local.Bind(this);
+        foreach (var bed in Ambience.Regional)
         {
             var player = new AudioStreamPlayer { Name = $"Ambience_{bed}", Bus = AmbienceBus, VolumeDb = Silent };
             AddChild(player);
@@ -223,28 +237,36 @@ public partial class AudioDirector : Node
         {
             _surroundingsTimer = SurroundingsEvery;
             var around = Surroundings?.Invoke();
-            var mix = around is { } a ? Core.Domain.Presentation.Ambience.Mix(a.Mix, a.Dusk, a.Air) : null;
-            foreach (var bed in _bedTargets.Keys.ToList())
+            _local.Target(around?.Field, around?.Air ?? Atmospheres.Neutral, Library);
+            if (around is { } a)
             {
-                _bedTargets[bed] = mix?.GetValueOrDefault(bed) ?? 0f;
+                Ambience.MixInto(a.Field.Ground, a.Dusk, a.Air, _bedTargets);
+            }
+            else
+            {
+                _bedTargets.Clear();
             }
         }
 
+        _local.Advance(dt);
         foreach (var (bed, player) in _beds)
         {
-            var target = _bedTargets[bed];
+            var target = _bedTargets.GetValueOrDefault(bed);
             if (target > 0.02f && !player.Playing && Library.TryAmbience(bed, out var loop))
             {
                 player.Stream = loop;
                 player.VolumeDb = Silent;
-                player.Play(GD.Randf() * 4f); // loops sharing a start would sound alike
+                player.Play(GD.Randf() * (float)loop.GetLength());
             }
 
             if (player.Playing)
             {
-                var wanted = target > 0.02f ? AudioSettings.Decibels(target) : Silent;
-                player.VolumeDb = Mathf.MoveToward(player.VolumeDb, wanted, dt * 18f);
-                if (player.VolumeDb <= Silent + 0.5f && target <= 0.02f)
+                // Crossfade in amplitude so two equally distant regions do not leave a hole
+                // between them. Reserve headroom for the directional sounds above this bed.
+                var wanted = target > .02f ? .42f * target : 0f;
+                var gain = Mathf.Lerp(player.VolumeLinear, wanted, 1f - MathF.Exp(-dt * (wanted == 0f ? 5f : 2f)));
+                player.VolumeLinear = Math.Max(.0001f, gain);
+                if (gain < .001f && wanted == 0f)
                 {
                     player.Stop();
                 }

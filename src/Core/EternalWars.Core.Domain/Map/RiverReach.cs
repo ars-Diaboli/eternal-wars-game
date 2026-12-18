@@ -6,6 +6,8 @@ namespace EternalWars.Core.Domain.Map;
 /// <summary>Two half-curves share a direction, even when drawn in different chunks (ADR-634).</summary>
 public readonly record struct RiverReach(MapPosition A, MapPosition B, Vector2 Start, Vector2 End)
 {
+    internal const float CascadeDescent = .48f;
+
     public static RiverReach Between(int level, PathCurves.Piece first, PathCurves.Piece second)
     {
         ArgumentNullException.ThrowIfNull(first);
@@ -27,7 +29,7 @@ public readonly record struct RiverReach(MapPosition A, MapPosition B, Vector2 S
     public RiverDrop? Cascade(AdventureMap map, bool roads)
     {
         var descent = Descent(map);
-        if (Math.Abs(descent) < .48f || map.GetRiver(A) is RiverType.Lava or RiverType.None || map.GetRiver(A) != map.GetRiver(B)
+        if (Math.Abs(descent) < CascadeDescent || map.GetRiver(A) is RiverType.Lava or RiverType.None || map.GetRiver(A) != map.GetRiver(B)
             || (roads && (map.GetRoad(A) != RoadType.None || map.GetRoad(B) != RoadType.None))
             || !DryBank(map, A) || !DryBank(map, B))
         {
@@ -45,6 +47,19 @@ public readonly record struct RiverReach(MapPosition A, MapPosition B, Vector2 S
     public static RiverDrop? Mouth(AdventureMap map, MapPosition tile, bool roads)
     {
         ArgumentNullException.ThrowIfNull(map);
+        if (Outlet(map, tile, roads) is not { } target)
+        {
+            return null;
+        }
+
+        var height = LandscapeSurface.HeightAt(map, tile.Level, tile.X, tile.Y);
+        return new(new(tile.X, tile.Y), new(target.X, target.Y), height, 0, true);
+    }
+
+    // Only the eight neighbours decide the outlet. A listener can check that those
+    // are explored without sampling the wider smoothing stencil of the drawn height.
+    internal static MapPosition? Outlet(AdventureMap map, MapPosition tile, bool roads)
+    {
         if (!map.Contains(tile) || map.GetRiver(tile) is RiverType.None or RiverType.Lava || !DryBank(map, tile)
             || (roads && map.GetRoad(tile) != RoadType.None))
         {
@@ -88,18 +103,12 @@ public readonly record struct RiverReach(MapPosition A, MapPosition B, Vector2 S
             }
         }
 
-        if (best is not { } target)
-        {
-            return null;
-        }
-
-        var height = LandscapeSurface.HeightAt(map, tile.Level, tile.X, tile.Y);
-        return new(new(tile.X, tile.Y), new(target.X, target.Y), height, 0, true);
+        return best;
 
         bool OpenWater(MapPosition p) => map.GetTerrain(p) is TerrainType.Water or TerrainType.ShallowWater;
     }
 
-    private static bool DryBank(AdventureMap map, MapPosition tile) =>
+    internal static bool DryBank(AdventureMap map, MapPosition tile) =>
         map.GetTerrain(tile) is not (TerrainType.Water or TerrainType.ShallowWater or TerrainType.Rock);
 
     /// <summary>Open a small basin at confluences and shift the wetted edge out at bends.</summary>

@@ -25,3 +25,12 @@ turn: `adventure`, `adventure-2`, `adventure-3`, ….
 
 Seamless loops, mixed by the ground round the camera: `meadow` (birds over grass), `forest`, `wind` (high and cold ground), `surf` (by
 the water), `marsh`, `embers` (by lava), `cave` (underground), `crickets` (in place of the birds at dusk).
+
+Directional loops (ADR-641) share this folder and the Ambience slider. Use mono recordings with clean loop points,
+some quiet between events and room for other sounds in the mix. The game positions each recording in stereo.
+
+| Location | File stems |
+|---|---|
+| Water and mills | `river`, `waterfall`, `windmill`, `water-wheel` |
+| Settlements, mines and magical sites | `settlement`, `hammer`, `magic` |
+| Woodland, mountains, desert and volcanic ground | `leaves`, `scree`, `sand`, `lava` |

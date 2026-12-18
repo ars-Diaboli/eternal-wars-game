@@ -28,6 +28,9 @@ public enum AmbienceBed
 
     /// <summary>Crickets at dusk (it takes over from the birds as evening comes).</summary>
     Crickets,
+
+    // Directional loops mixed from nearby sources (ADR-641).
+    River, Waterfall, Windmill, WaterWheel, Settlement, Hammer, Magic, Leaves, Scree, Sand, Lava,
 }
 
 /// <summary>
@@ -36,33 +39,69 @@ public enum AmbienceBed
 /// </summary>
 public static class Ambience
 {
+    public static IReadOnlyList<AmbienceBed> Regional { get; } =
+        [AmbienceBed.Meadow, AmbienceBed.Forest, AmbienceBed.Wind, AmbienceBed.Surf,
+         AmbienceBed.Marsh, AmbienceBed.Embers, AmbienceBed.Cave, AmbienceBed.Crickets];
+
+    private static readonly IReadOnlyList<(AmbienceBed Bed, float Weight)>[] Weights = Enum.GetValues<TerrainType>().Select(BedsOf).ToArray();
+
     public static IReadOnlyDictionary<AmbienceBed, float> Mix(TerrainMix mix, float dusk, AirMix air)
     {
-        var beds = Mix(mix, dusk).ToDictionary();
-        beds[AmbienceBed.Wind] = Math.Max(beds.GetValueOrDefault(AmbienceBed.Wind), Math.Max(0f, air.Wind - 1f) * 0.42f);
-        beds[AmbienceBed.Embers] = Math.Max(beds.GetValueOrDefault(AmbienceBed.Embers), air.Fire * 0.7f);
-        foreach (var bed in beds.Keys.ToArray())
+        var beds = new Dictionary<AmbienceBed, float>();
+        MixInto(mix, dusk, air, beds);
+        return beds;
+    }
+
+    /// <summary>Reuse the director's regional channels across camera movements and changes of light.</summary>
+    public static void MixInto(TerrainMix mix, float dusk, AirMix air, Dictionary<AmbienceBed, float> beds)
+    {
+        ArgumentNullException.ThrowIfNull(mix);
+        ArgumentNullException.ThrowIfNull(beds);
+        Ground(mix, dusk, beds);
+        if (mix.Shares.Count == 0)
         {
-            beds[bed] = Math.Clamp(beds[bed] * air.Sound, 0f, 1f);
+            return;
         }
 
-        return beds;
+        beds[AmbienceBed.Wind] = Math.Max(beds.GetValueOrDefault(AmbienceBed.Wind), Math.Max(0f, air.Wind - 1f) * 0.42f);
+        beds[AmbienceBed.Embers] = Math.Max(beds.GetValueOrDefault(AmbienceBed.Embers), air.Fire * 0.7f);
+        var scale = air.Sound * SnowDamping(mix);
+        foreach (var bed in Regional)
+        {
+            beds[bed] = Math.Clamp(beds[bed] * scale, 0f, 1f);
+        }
     }
 
     /// <summary>The loudness of every loop for <paramref name="mix"/> at <paramref name="dusk"/> (0 day … 1 evening).</summary>
     public static IReadOnlyDictionary<AmbienceBed, float> Mix(TerrainMix mix, float dusk)
     {
-        var beds = Enum.GetValues<AmbienceBed>().ToDictionary(b => b, _ => 0f);
+        var beds = new Dictionary<AmbienceBed, float>();
+        Ground(mix, dusk, beds);
+        return beds;
+    }
+
+    private static void Ground(TerrainMix mix, float dusk, Dictionary<AmbienceBed, float> beds)
+    {
+        foreach (var bed in Regional)
+        {
+            beds[bed] = 0f;
+        }
+
+        if (mix.Shares.Count == 0)
+        {
+            return;
+        }
+
         if (mix.Level > 0)
         {
             beds[AmbienceBed.Cave] = 1f;
             beds[AmbienceBed.Embers] = Math.Clamp(mix[TerrainType.Lava] * 1.5f, 0f, 1f);
-            return beds;
+            return;
         }
 
         foreach (var (terrain, share) in mix.Shares)
         {
-            foreach (var (bed, weight) in BedsOf(terrain))
+            foreach (var (bed, weight) in Weights[(int)terrain])
             {
                 beds[bed] += share * weight;
             }
@@ -73,13 +112,13 @@ public static class Ambience
         beds[AmbienceBed.Meadow] = birds * (1f - dusk);
         beds[AmbienceBed.Crickets] = (birds + (beds[AmbienceBed.Forest] * 0.5f)) * dusk;
         beds[AmbienceBed.Forest] *= 1f - (dusk * 0.5f);
-        foreach (var bed in beds.Keys.ToList())
+        foreach (var bed in Regional)
         {
             beds[bed] = Math.Clamp(beds[bed] * 1.4f, 0f, 1f); // a ground half of one kind already sounds of it
         }
-
-        return beds;
     }
+
+    internal static float SnowDamping(TerrainMix mix) => 1f - (0.32f * mix[TerrainType.Snow]) - (0.16f * mix[TerrainType.Ice]);
 
     /// <summary>The loops a terrain feeds and how much.</summary>
     public static IReadOnlyList<(AmbienceBed Bed, float Weight)> BedsOf(TerrainType terrain) => terrain switch

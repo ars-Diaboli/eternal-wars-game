@@ -7,7 +7,7 @@ namespace EternalWars.Godot.Shared.Audio;
 /// recorded sounds exist; a file in the audio folder takes a stand-in's place (<see cref="SoundLibrary"/>). Mono samples −1…1 at
 /// <see cref="Rate"/>. Its noise comes from its own fixed seed, never from the game's randomness.
 /// </summary>
-internal static class Synth
+internal static partial class Synth
 {
     public const int Rate = 22050;
 
@@ -100,12 +100,17 @@ internal static class Synth
         return Normalize(samples, 0.45f);
     }
 
-    /// <summary>A stand-in ambient loop for <paramref name="bed"/>, about eight seconds, seamless.</summary>
+    /// <summary>A seamless ambient loop for <paramref name="bed"/>. Synthesize past the join for a real overlap.</summary>
     public static float[] Ambience(AmbienceBed bed)
     {
         var random = new Random(500 + (int)bed);
-        const float seconds = 8f;
-        var length = (int)(seconds * Rate);
+        if (!Core.Domain.Presentation.Ambience.Regional.Contains(bed))
+        {
+            return Landscape(bed, random);
+        }
+
+        const float seconds = 12.6f;
+        const int length = 12 * Rate;
         var samples = bed switch
         {
             AmbienceBed.Meadow => Mix(Breeze(seconds, random, 0.12f), Birds(seconds, random, 9, 2400f, 0.12f)),
@@ -114,7 +119,7 @@ internal static class Synth
             AmbienceBed.Surf => Waves(seconds, random, 0.45f),
             AmbienceBed.Marsh => Mix(Croaks(seconds, random), Breeze(seconds, random, 0.06f), Buzz(seconds, random, 0.04f)),
             AmbienceBed.Embers => Mix(Crackle(seconds, random, 0.18f), Rumble(seconds, random, 0.3f)),
-            AmbienceBed.Cave => Mix(Hum(seconds, 0.12f), Drips(seconds, random)),
+            AmbienceBed.Cave => Mix(Hum(seconds, 0.07f), Drips(seconds, random), Rumble(seconds, random, 0.12f)),
             _ => Crickets(seconds, random),
         };
 

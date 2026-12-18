@@ -515,8 +515,12 @@ rendering and map UI (ADR-582).
   the game won or lost. Only what the person may hear: steps and actions in sight and within about 14 tiles of the camera (fainter
   further off), their own actions in the turn shown, never what the fog hides. **Music** by the screen: the main menu, the adventure map
   (the underground its own), the town screen, battle, victory and defeat, crossfading over 2.2 s; a mood with several pieces plays them in
-  turn. **Ambience**: looping beds mixed by the ground round the camera (meadow birds, forest, wind on high and cold ground, surf by
-  the water, marsh, embers by lava, the cave underground), the birds giving way to crickets at dusk. **Interface**: a click on every
+  turn. **Ambience** (ADR-641) follows the camera across explored ground. Meadow birds give way to crickets at dusk.
+  Surf, woodland, wind, marsh, embers and underground echoes blend as the camera travels. Snow softens the mix.
+  Up to four nearby sounds move across the stereo field as the camera pans or turns. Rivers and falls, rustling trees,
+  shifting sand, mountain rockfalls and bubbling lava follow the landscape. Mill machinery, distant carts and bells,
+  hammers and magical tones require a site in sight. Zooming out quiets these details. Changing viewers clears the mix.
+  The **interface** plays a click on every
   button. Five volumes on this computer, in the F10 menu's **"Sound"** tab: master, music, effects, ambience and interface (5 % steps),
   and "Mute", kept in `settings.json`. Debug builds use a separate `settings.debug.json` and start muted until the player enables sound.
   An explicit settings path takes precedence. Until the real sounds come, each is a short stand-in made in code; a file in `audio/` replaces
