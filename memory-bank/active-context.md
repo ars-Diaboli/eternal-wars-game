@@ -133,6 +133,9 @@ use individual models from `tools/artifact-models.py` and the inventory rarity c
   Check fog, compare simulator runs and inspect golden games.
 - The [fourth code review](../docs/papers/code-health-plan-2026-12-11.md) has delivered phases 0–5 (ADR-567, ADR-568).
   Check its [remaining work](../docs/papers/code-health-plan-2026-12-11.md#remaining-work) before closing the review. Map format 50 tracks removed hero ids.
+- The [fifth code review](../docs/papers/code-review-2026-12-18.md) proposes twelve items, from reading the code only. Start with
+  items 1–4: LAN liveness, the command-log holes, the player's files, and refusals instead of crashes. Items 1, 3 and 7 wait on
+  [MP-5](open-questions.md#mp-5).
 - Balance needs measurements for tier 5 and ability upgrades (ADR-507, `sim worth`). On prologue seed 1 the
   main armies can stall at 1.2 to 1. Border Watch's story is provisional.
 - Human checks remain for a full Ember March game, the prologue lessons and balance (ADR-474), and the

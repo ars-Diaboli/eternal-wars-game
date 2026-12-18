@@ -725,6 +725,16 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       town layout cache justify their cost. Keep the existing budgets until then.
 - [ ] Continue the UI text ratchet, editor cancellation and long-operation work. Probe scheduling remains an owner choice.
 
+## Code health, fifth review ([report](../docs/papers/code-review-2026-12-18.md); proposed, not started)
+- [ ] Keep LAN games alive and the host accepting players (B1, B10; the silence timeout waits on MP-5)
+- [ ] Close the command-log holes: a refusal after an event, a re-entrant `Execute`, `Start()` twice, command lists copied (B4, B5)
+- [ ] Protect the player's files: the ranking read for update, newer saves refused, F9 guarded (B11, B15, B7; F9's question waits on MP-5)
+- [ ] Refuse instead of crashing: unknown artifact ids and carried heroes, saturating sums, no refusal after a swap (B9, B13, B14)
+- [ ] Path search on gated maps and hover from a cost map (C1); the map's video memory released on leaving a game (M1)
+- [ ] What a LAN client may know (B2, B3; waits on MP-5), then per-viewer projections and an incremental feed (A2, C2)
+- [ ] The rest by area as it is touched: the AI (B8, B18), rendering (R1–R3), the editor (B12, M5, R4), Godot in CI (Q1, Q2),
+      structure (A1, A3, A4)
+
 ## The owner's answers and notes of 2026-12-12
 - [x] EVT-7 and CMB-14: a map event's Build skips a dwelling the 7-of-9 rule has closed, may give a second Capitol, and the
       validator warns about a Build it will skip (ADR-547); the battle AI weighs a creature's heal like a damage spell, so computer
