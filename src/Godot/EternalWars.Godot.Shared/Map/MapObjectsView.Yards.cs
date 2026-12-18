@@ -33,6 +33,17 @@ public partial class MapObjectsView
     private readonly Dictionary<MapObjectId, Yard> _yards = [];
     private CornerArea _yardChanges = new(0, 0, -1, -1);
 
+    private void RegisterDoor(KnownObject known, Transform3D place)
+    {
+        Ground?.Tracks.Register(known, place);
+        if (known.Definition.Town.HasValue)
+        {
+            var gate = known.VisitPosition;
+            var area = new CornerArea(gate.X, gate.Y, gate.X + 1, gate.Y + 1).Grow(EntrancePaths.Reach);
+            _yards[known.Id] = new Yard(known, new Transform3D(place.Basis, MapSpace.ToGround(_context.State.Map, gate)), area);
+        }
+    }
+
     private void AddDressedArt(KnownObject known, IReadOnlyList<(SceneryModel Model, Transform3D Place, float Brightness)> dressed,
         List<(CellBatch Batch, int Slot)> cells)
     {
@@ -43,6 +54,7 @@ public partial class MapObjectsView
 
         if (dressed.Count > 0 && HamletYard.Supports(known.Definition.Id))
         {
+            Ground?.Tracks.Register(known, dressed[0].Place);
             var mill = dressed.Count == 1 && known.Definition.Id is HamletYard.Wind or HamletYard.Brook;
             var at = known.Position;
             var area = new CornerArea(at.X, at.Y, at.X + known.Footprint.Width, at.Y + known.Footprint.Height).Grow(3);
@@ -65,16 +77,16 @@ public partial class MapObjectsView
 
     private void RemoveYard(MapObjectId id)
     {
+        Ground?.Tracks.Remove(id);
         if (_yards.Remove(id, out var yard))
         {
             yard.Clear();
-            Ground?.SetApproach(id, null);
         }
     }
 
     private void MarkYard(MapPosition tile)
     {
-        if (_yards.Count != 0 && tile.Level == _level)
+        if (tile.Level == _level && (Ground is not null || _yards.Count != 0))
         {
             var a = _yardChanges;
             _yardChanges = a.IsEmpty ? new CornerArea(tile.X, tile.Y, tile.X + 1, tile.Y + 1)
@@ -85,10 +97,8 @@ public partial class MapObjectsView
 
     private void RefreshYards()
     {
-        foreach (var yard in _yards.Values)
-        {
-            MarkYard(yard.Owner.Position);
-        }
+        _yardChanges = CornerArea.Whole(_context.State.Map);
+        QueueUpload();
     }
 
     private void FollowYards(IEventSubscriber events)
@@ -127,6 +137,7 @@ public partial class MapObjectsView
             return;
         }
 
+        Ground?.Tracks.Connect(_context, _objectsAt, _yardChanges);
         foreach (var yard in _yards.Values)
         {
             if (!yard.Area.Overlaps(_yardChanges))
@@ -135,8 +146,12 @@ public partial class MapObjectsView
             }
 
             yard.Clear();
+            if (yard.Owner.Definition.Town.HasValue && Ground?.Tracks.StraightExit(yard.Owner.Id) != true)
+            {
+                continue;
+            }
+
             var layout = new HamletYard(_context, _objectsAt, yard.Owner, yard.Place);
-            Ground?.SetApproach(yard.Owner.Id, layout.Approach());
             foreach (var part in layout.Draw())
             {
                 var tile = MapSpace.ToMap(part.At, _level);

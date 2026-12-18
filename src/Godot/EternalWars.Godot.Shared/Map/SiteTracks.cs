@@ -1,0 +1,158 @@
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Visibility;
+using Godot;
+using Point = System.Numerics.Vector2;
+
+namespace EternalWars.Godot.Shared.Map;
+
+/// <summary>One level's remembered doors and their worn paths. Resolve once the drawn footprints are indexed (ADR-632).</summary>
+internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
+{
+    private readonly List<ShaderMaterial> _surfaces = [terrain];
+    private readonly Dictionary<MapObjectId, Doorway> _doors = [];
+    private readonly Dictionary<MapObjectId, IReadOnlyList<EntrancePath>> _paths = [];
+    private ImageTexture? _texture;
+    private byte[]? _pixels;
+    private bool _changed;
+
+    // Each level has its own materials. A viewer change updates all three surfaces with one upload.
+    public void Bind(ShaderMaterial material)
+    {
+        _surfaces.Add(material);
+        material.SetShaderParameter("track_size", new Vector2(map.Width, map.Height));
+        if (_texture is not null)
+        {
+            material.SetShaderParameter("yard_tracks", _texture);
+            material.SetShaderParameter("has_tracks", _paths.Count > 0);
+        }
+    }
+
+    public void Register(KnownObject known, Transform3D place)
+    {
+        if (MapObjectsView.IsCollectable(known.Definition.Kind))
+        {
+            return;
+        }
+
+        var axes = place.Basis.Orthonormalized();
+        var forward = new Point(axes.Z.X, axes.Z.Z);
+        if (HamletYard.Supports(known.Definition.Id))
+        {
+            var door = place.Origin + (axes.Z * ((known.Definition.Footprint.Height * .5f) - .18f));
+            _doors[known.Id] = Doorway.Hamlet(new Point(door.X, door.Z), forward, known.Position.Level);
+        }
+        else if (Doorway.Site(known, forward) is { } site)
+        {
+            _doors[known.Id] = site;
+        }
+    }
+
+    public void Remove(MapObjectId id)
+    {
+        _doors.Remove(id);
+        _changed |= _paths.Remove(id);
+    }
+
+    public bool StraightExit(MapObjectId id)
+    {
+        if (_paths.TryGetValue(id, out var paths))
+        {
+            var door = _doors[id];
+            foreach (var path in paths)
+            {
+                var delta = path.End - door.Point;
+                if (Point.Dot(delta, door.Facing) > .74f && Point.Dot(delta, door.Facing) > .94f * delta.Length())
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public void Connect(MapViewContext context, DrawnObjectTiles tiles, CornerArea changes)
+    {
+        if (!context.Shows(MapLayer.Roads))
+        {
+            _changed |= _paths.Count != 0;
+            _paths.Clear();
+            return;
+        }
+
+        var area = changes.Grow(EntrancePaths.Reach);
+        foreach (var (id, door) in _doors)
+        {
+            if (area.Touches(door.Tile))
+            {
+                Update(id, door, context, tiles);
+            }
+        }
+    }
+
+    private void Update(MapObjectId id, Doorway door, MapViewContext context, DrawnObjectTiles tiles)
+    {
+        // A guard, a pickup and any other known footprint interrupt the path. Only leave through our own door.
+        bool Free(MapPosition p) => tiles.At(p) is not { } other || (other == id && p == door.Tile);
+        Doorway? Neighbour(MapPosition p) =>
+            tiles.At(p) is { } other && other != id && _doors.TryGetValue(other, out var next) ? next : null;
+
+        var paths = new EntrancePaths(context.State.Map, door, context.IsExplored, Free, Neighbour).Trace();
+        if (paths.Count == 0)
+        {
+            _changed |= _paths.Remove(id);
+        }
+        else if (!_paths.TryGetValue(id, out var previous) || !previous.SequenceEqual(paths))
+        {
+            _paths[id] = paths;
+            _changed = true;
+        }
+    }
+
+    public void Upload()
+    {
+        if (!_changed)
+        {
+            return;
+        }
+
+        _changed = false;
+        foreach (var surface in _surfaces)
+        {
+            surface.SetShaderParameter("has_tracks", _paths.Count > 0);
+        }
+        if (_paths.Count == 0)
+        {
+            return;
+        }
+
+        var width = map.Width * EntrancePath.Samples;
+        var height = map.Height * EntrancePath.Samples;
+        _pixels ??= new byte[width * height];
+        System.Array.Clear(_pixels);
+        foreach (var paths in _paths.Values)
+        {
+            for (var i = 0; i < paths.Count; i++)
+            {
+                paths[i].Paint(_pixels, width);
+            }
+        }
+
+        using var image = Image.CreateFromData(width, height, false, Image.Format.R8, _pixels);
+        if (_texture is null)
+        {
+            _texture = ImageTexture.CreateFromImage(image);
+            foreach (var surface in _surfaces)
+            {
+                surface.SetShaderParameter("yard_tracks", _texture);
+            }
+        }
+        else
+        {
+            _texture.Update(image);
+        }
+    }
+}

@@ -407,6 +407,7 @@ public partial class MapObjectsView : Node3D
         var map = _context.State.Map;
         var tier = known.Definition.ArtifactTier;
         var place = model.Place(map, known);
+        RegisterDoor(known, place);
         if (isScenery)
         {
             place = SceneryFit.Mountain(map, known, model, place);

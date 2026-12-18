@@ -61,23 +61,39 @@ internal sealed class RoadBed
 
     public float Cut(Vector2 at) => 0.078f * Coverage(at);
 
-    // Four independent weights for sand, snow, ash and swamp. Blend across tile boundaries.
-    public static Color Region(AdventureMap map, int level, Vector2 p)
+    // Sample the same four tiles for windblown cover and ground moisture on both sides of
+    // a chunk seam. Moisture reaches past the cut of the channel and fades up both banks.
+    public static (Color Region, float Bank) Region(AdventureMap map, int level, Vector2 p, bool rivers)
     {
         var x = Mathf.FloorToInt(p.X);
         var y = Mathf.FloorToInt(p.Y);
-        var top = At(x, y).Lerp(At(x + 1, y), p.X - x);
-        var bottom = At(x, y + 1).Lerp(At(x + 1, y + 1), p.X - x);
-        return top.Lerp(bottom, p.Y - y);
+        var top = Blend(At(x, y), At(x + 1, y), p.X - x);
+        var bottom = Blend(At(x, y + 1), At(x + 1, y + 1), p.X - x);
+        return Blend(top, bottom, p.Y - y);
 
-        Color At(int i, int j) => map.GetTerrain(new MapPosition(Math.Clamp(i, 0, map.Width - 1), Math.Clamp(j, 0, map.Height - 1), level)) switch
+        static (Color, float) Blend((Color Region, float Bank) a, (Color Region, float Bank) b, float t) =>
+            (a.Region.Lerp(b.Region, t), Mathf.Lerp(a.Bank, b.Bank, t));
+
+        (Color, float) At(int i, int j)
         {
-            TerrainType.Sand or TerrainType.Beach => new Color(1, 0, 0, 0),
-            TerrainType.Snow or TerrainType.Ice => new Color(0, 1, 0, 0),
-            TerrainType.Lava or TerrainType.Subterranean => new Color(0, 0, 1, 0),
-            TerrainType.Swamp => new Color(0, 0, 0, 1),
-            _ => new Color(0, 0, 0, 0),
-        };
+            var tile = new MapPosition(Math.Clamp(i, 0, map.Width - 1), Math.Clamp(j, 0, map.Height - 1), level);
+            var region = map.GetTerrain(tile) switch
+            {
+                TerrainType.Sand or TerrainType.Beach => new Color(1, 0, 0, 0),
+                TerrainType.Snow or TerrainType.Ice => new Color(0, 1, 0, 0),
+                TerrainType.Lava or TerrainType.Subterranean => new Color(0, 0, 1, 0),
+                TerrainType.Swamp => new Color(0, 0, 0, 1),
+                _ => default,
+            };
+            var bank = !rivers ? 0f : map.GetRiver(tile) switch
+            {
+                RiverType.Clear => 0.86f,
+                RiverType.Muddy => 1f,
+                RiverType.Icy => 0.47f,
+                _ => 0f,
+            };
+            return (region, bank);
+        }
     }
 
     public static float Surface(RoadType kind, Vector2 tile, float radius, float swamp, out float mud)

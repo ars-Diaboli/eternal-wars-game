@@ -62,6 +62,7 @@ minimap, editor UI, 2D harness.
 - [x] Show damp ground through darker hollows and moss along peat channels (ADR-629).
 - [x] Replace adventure-site placeholders with visitable buildings and eight town exteriors based on the faction paintings (ADR-627).
 - [x] Offer twelve reusable settlement and landscape compositions with rendered previews in the object browser (ADR-631).
+- [x] Connect known entrances with worn paths and add junction wear, drifting snow and sand, roadside markers and retaining stones (ADR-632).
 - [ ] [Ground cover phase 6](../docs/design/ground-cover-plan.md#6-environmental-motion). Explore grass recovering behind heroes, drifting leaves, moving water plants and insects.
 - [x] Choose cliffs and mist or an ornamental frame at the explored map boundary (ADR-610).
 - [x] Give the map boundary three-dimensional rock faces and drifting mist below the lip (ADR-612).

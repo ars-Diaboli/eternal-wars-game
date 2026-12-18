@@ -59,6 +59,11 @@ internal sealed partial class PathScenery(AdventureMap map, int level, RiverBed 
 
         Region(tile);
         var terrain = map.GetTerrain(tile);
+        if (roads.Visible && Roadside(tile, piece, terrain == TerrainType.Snow))
+        {
+            return;
+        }
+
         var j = piece.Points.Count / 2;
         var centre = new Vector2(piece.Points[j].X, piece.Points[j].Y);
         var tangent = new Vector2(piece.Tangents[j].X, piece.Tangents[j].Y);

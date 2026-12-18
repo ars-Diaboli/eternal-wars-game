@@ -39,6 +39,13 @@ internal sealed class HamletYard(MapViewContext context, DrawnObjectTiles tiles,
 
     public List<Part> Draw()
     {
+        if (owner.Definition.Town.HasValue)
+        {
+            GateRail(-.89f);
+            GateRail(.89f);
+            return _parts;
+        }
+
         switch (owner.Definition.Id)
         {
             case Brook:
@@ -75,53 +82,43 @@ internal sealed class HamletYard(MapViewContext context, DrawnObjectTiles tiles,
 
     private Vector3 Point(float x, float z) => place.Origin + (_axes.X * x) + (_axes.Z * z);
 
-    // A trace of wear to a nearby road. It does not extend the road network or cross a ford.
-    public (Vector2 From, Vector2 To)? Approach()
+    // Two short hitching rails near a busy gate. Leave a side open at a junction or on uneven ground.
+    private void GateRail(float x)
     {
-        if (!context.Shows(MapLayer.Roads))
+        const float front = 1.15f;
+        var low = float.MaxValue;
+        var high = float.MinValue;
+        for (var i = -2; i <= 2; i++)
         {
-            return null;
-        }
-
-        var door = Point(0, (owner.Definition.Footprint.Height * 0.5f) - 0.18f);
-        var start = new Vector2(door.X, door.Z);
-        var centre = new MapPosition(Mathf.RoundToInt(start.X), Mathf.RoundToInt(start.Y), _level);
-        var best = 3.25f;
-        (Vector2, Vector2)? choice = null;
-        for (var y = -3; y <= 3; y++)
-        {
-            for (var x = -3; x <= 3; x++)
+            var z = front + (i * .24f);
+            var tile = Tile(x, z);
+            if (!Free(tile) || tiles.At(tile).HasValue)
             {
-                var tile = centre.Offset(x, y);
-                var end = new Vector2(tile.X, tile.Y);
-                var distance = start.DistanceTo(end);
-                if (distance < 0.35f || distance >= best || (end - start).Dot(new Vector2(_axes.Z.X, _axes.Z.Z)) < 0.2f
-                    || !_map.Contains(tile) || !context.IsExplored(tile) || _map.GetRoad(tile) == RoadType.None || !Clear(start, end))
-                {
-                    continue;
-                }
-
-                choice = (start, end);
-                best = distance;
+                return;
             }
+
+            var p = Point(x, z);
+            var height = MapSpace.GroundY(_map, _level, p.X, p.Z);
+            low = Math.Min(low, height);
+            high = Math.Max(high, height);
         }
 
-        return choice;
+        if (high - low > .11f)
+        {
+            return;
+        }
+
+        for (var i = -1; i <= 1; i++)
+        {
+            var z = front + (i * .45f);
+            Add(ModelShape.Box, x, z, .127f, new(.083f, .35f, .083f), "66422c");
+            Add(ModelShape.Box, x, z, .289f, new(.098f, .041f, .098f), "a67a4d");
+        }
+
+        Add(ModelShape.Box, x, front, .19f, new(.063f, .072f, 1.02f), "ab7846");
+        Add(ModelShape.Box, x, front, .082f, new(.056f, .045f, .98f), "865635");
     }
 
-    private bool Clear(Vector2 start, Vector2 end)
-    {
-        for (var i = 0; i <= 16; i++)
-        {
-            var p = start.Lerp(end, i / 16f);
-            if (!Available(new MapPosition(Mathf.RoundToInt(p.X), Mathf.RoundToInt(p.Y), _level)))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 
     private MapPosition Tile(float x, float z)
     {

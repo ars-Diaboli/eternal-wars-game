@@ -258,6 +258,7 @@
 | [628](#adr-628-bounded-scenery-loading-2026-12-18) | Bounded scenery loading (2026-12-18) | implemented |
 | [629](#adr-629-matte-ground-and-peat-channels-2026-12-18) | Matte ground and peat channels (2026-12-18) | implemented |
 | [630](#adr-630-terrain-at-the-cliff-rim-2026-12-18) | Terrain at the cliff rim (2026-12-18) | implemented |
+| [632](#adr-632-roadside-details-and-entrance-paths-2026-12-18) | Roadside details and entrance paths (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4369,3 +4370,17 @@ over the bevel to the crest. The cap stores distance from that crest and the wal
 Use the relief of both textures and the terrain's border noise to expose basalt unevenly over the last
 tile, compressing the blend on narrow ledges. Share the stone palette with the wall. The transition
 stays outside the playable tiles and the ornamental frame uses its own edge.
+
+### ADR-632: Roadside details and entrance paths (2026-12-18)
+**Status**: implemented. Extends ADR-600 and ADR-605.
+
+The owner wants roads to lead the eye to the places they serve. Plan short curves from known
+entrances after the viewer's footprints have been indexed. Prefer an explored road ahead of the door,
+then a shared walk to a nearby frontage. Reject routes through other objects, water or abrupt drops.
+Use one wear texture per level for soil, road shoulders and grass so a viewer change clears all three
+together. Repeated strokes take the maximum coverage, independent of discovery order.
+
+Keep regional drift and wheel wear in the road material. Use actual links to pick directions for the
+signs and prefer forks over nearby distance stones. Follow the outside of an uphill bend and leave
+the inside clear. Fit the stonework to the available verge, with recessed drains on some longer runs.
+Batch it with the existing shoulders. Road costs, generated routes, crossing frequency and saved maps stay intact.

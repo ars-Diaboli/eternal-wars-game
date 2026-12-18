@@ -4,6 +4,9 @@ render_mode cull_disabled, depth_draw_never;
 
 uniform bool joint;
 uniform int kind;
+uniform sampler2D yard_tracks : filter_linear, repeat_disable;
+uniform bool has_tracks = false;
+uniform vec2 track_size;
 const int DIRT = 1;
 const int GRAVEL = 2;
 varying vec2 world;
@@ -58,7 +61,7 @@ float wheel_pair(float lateral, float offset) {
 	return 1.0 - smoothstep(0.013, 0.045, abs(abs(lateral + offset) - 0.105));
 }
 
-float crossing(vec2 local, int mask, float offset) {
+float crossing(vec2 local, int mask, float offset, bool fork) {
 	float track = 0.0;
 	for (int i = 0; i < 8; i++) {
 		if ((mask & (1 << i)) != 0) {
@@ -67,9 +70,26 @@ float crossing(vec2 local, int mask, float offset) {
 			float along = dot(local, dir);
 			float lateral = dot(local, vec2(-dir.y, dir.x));
 			track = max(track, wheel_pair(lateral, offset) * smoothstep(-0.15, 0.015, along));
+			// A cart turning onto a perpendicular branch cuts the corner. Keep only the
+			// inside quadrant and feather the arc into the straight pair on each arm.
+			if (fork && (mask & (1 << ((i + 2) & 7))) != 0) {
+				vec2 turn = vec2(along, lateral) - vec2(0.255);
+				float arc = 1.0 - smoothstep(-0.055, 0.045, max(turn.x, turn.y));
+				track = max(track, 0.83 * arc * wheel_pair(length(turn) - 0.255, offset));
+			}
 		}
 	}
 	return track;
+}
+
+// Low, wind-aligned tongues of sand and snow cross the verge. Use terrain through
+// the transparent edge for the last few grains. Leave the wheel lines exposed.
+float drift(vec2 p, float broad, float fine, float shoulder, float track, float churn) {
+	vec2 wind = vec2(dot(p, vec2(0.8, 0.6)), dot(p, vec2(-0.6, 0.8)));
+	float gust = grain(vec2(wind.x * 0.91, wind.y * 3.2 + 0.83 * broad));
+	float shelter = 0.70 * gust + 0.18 * broad + 0.12 * fine + 0.13 * shoulder;
+	float clearing = kind == DIRT ? 0.0 : (kind == GRAVEL ? 0.08 : 0.17);
+	return smoothstep(0.46, 0.76, shelter - clearing - 0.21 * track - 0.27 * churn);
 }
 
 void fragment() {
@@ -80,17 +100,24 @@ void fragment() {
 	float grit = grain(p * 46.0);
 	float r = joint ? length(UV - 0.5) : abs(UV.x - 0.5);
 	float rim = r + dot(vec4(broad, mid, fine, grit) - 0.5, vec4(0.11, 0.10, 0.085, 0.10));
+	// Broaden the shoulder at busy entrances without moving the wheel lines or cutting the ground twice.
+	if (has_tracks) {
+		float apron = textureLod(yard_tracks, (p + 0.5) / track_size, 0.0).r;
+		rim -= smoothstep(0.12, 0.63, apron) * 0.094 * (1.0 - smoothstep(0.41, 0.5, r));
+	}
 	int mask = int(UV2.x + 0.5);
 	int rest = mask & (mask - 1);
 	bool fork = joint && (rest & (rest - 1)) != 0;
 	float offset = (mid - 0.5) * 0.022;
-	float track = joint ? crossing((UV - 0.5) * (fork ? 1.014 : 0.65), mask, offset)
+	float track = joint ? crossing((UV - 0.5) * (fork ? 1.014 : 0.65), mask, offset, fork)
 		: wheel_pair((UV.x - 0.5) * 0.65, offset);
-	float churn = fork ? (1.0 - smoothstep(0.19, 0.435, r)) : 0.0;
-	float mud = UV2.y * smoothstep(0.19, 0.76, mid * 0.75 + fine * 0.25) * track;
+	float churn = fork ? (1.0 - smoothstep(0.19, 0.435, rim)) : 0.0;
+	// UV2.y combines local hollows with damp ground above the riverbank.
+	float damp = smoothstep(0.055, 0.65, UV2.y) * smoothstep(0.07, 0.68, mid * 0.75 + fine * 0.25);
+	float mud = damp * (0.36 + 0.64 * track) * (kind == DIRT ? 1.0 : (kind == GRAVEL ? 0.68 : 0.42));
 	float wear = smoothstep(0.22, 0.78, grain(p * 3.1 + 3.0) + 0.23 * grit - 0.1);
 	vec3 dirt = mix(vec3(0.101, 0.064, 0.036), vec3(0.293, 0.202, 0.123), 0.23 * mid + 0.27 * broad + 0.5 * grit);
-	dirt *= 0.91 + 0.22 * wear + 0.16 * churn;
+	dirt *= 0.91 + 0.22 * wear + 0.13 * churn;
 	vec3 colour;
 	float opacity = 1.0 - smoothstep(0.216, 0.423, rim);
 	if (kind == DIRT) {
@@ -114,7 +141,7 @@ void fragment() {
 			// Limit each cell by a second, round boundary to soften the fieldstone corners.
 			float gap = min(edge * 0.59, 0.54 + 0.082 * seed - distance_pair.x);
 			float bevel = smoothstep(0.013, 0.079, gap + (grit - 0.5) * 0.032);
-			float damage = (1.0 - wear) * 0.25 + 0.08 * churn;
+			float damage = (1.0 - wear) * 0.25 + 0.19 * churn * track;
 			float exposed = smoothstep(damage, damage + 0.07, seed) * (1.0 - smoothstep(0.285, 0.405, rim));
 			float relief = clamp(0.97 + dot(axis, vec2(0.41, 0.43)) - 0.26 * dot(axis, axis), 0.58, 1.26);
 			vec3 rock = mix(vec3(0.133, 0.126, 0.112), vec3(0.321, 0.317, 0.307), seed * 0.8 + grit * 0.2);
@@ -139,14 +166,19 @@ void fragment() {
 	}
 	float shoulder = smoothstep(0.195, 0.365, rim);
 	float deposit = clamp(0.25 + 0.48 * broad + 0.31 * fine + 0.33 * shoulder - 0.37 * track, 0.0, 1.0);
-	// Sand, snow, ash and swamp weights interpolate independently across borders.
-	colour = mix(colour, vec3(0.53, 0.34, 0.158) * (0.57 + 0.6 * grit), COLOR.r * deposit * 0.82);
-	colour = mix(colour, vec3(0.63, 0.73, 0.82), COLOR.g * smoothstep(0.37, 0.97, deposit) * 0.72);
+	if (COLOR.r + COLOR.g > 0.0) {
+		float cover = drift(p, broad, fine, shoulder, track, churn) * (1.0 - damp * 0.58);
+		vec3 sand = vec3(0.57, 0.375, 0.174) * (0.67 + 0.49 * grit);
+		vec3 snow = vec3(0.65, 0.75, 0.85) * (0.88 + 0.2 * fine);
+		colour = mix(colour, sand, COLOR.r * (0.48 * deposit + 0.43 * cover));
+		colour = mix(colour, snow, COLOR.g * (0.34 * deposit + 0.59 * cover));
+		opacity *= 1.0 - (COLOR.g * 0.26 + COLOR.r * 0.17) * cover * (1.0 - track);
+	}
 	colour = mix(colour, vec3(0.17, 0.15, 0.14) * (0.52 + grit), COLOR.b * deposit * 0.78);
 	colour = mix(colour, vec3(0.104, 0.082, 0.041) * (0.5 + fine), COLOR.a * deposit);
 	float compression = kind == DIRT ? 0.48 : (kind == GRAVEL ? 0.27 : 0.13);
-	colour *= 1.0 - compression * track * (0.64 + 0.58 * wear) - 0.09 * churn;
-	colour = mix(colour, vec3(0.058, 0.041, 0.024), mud * 0.82);
+	colour *= 1.0 - compression * track * (0.64 + 0.58 * wear) - churn * (0.05 + 0.16 * track);
+	colour = mix(colour, mix(vec3(0.058, 0.041, 0.024), vec3(0.097, 0.12, 0.15), COLOR.g), mud * 0.83);
 	opacity *= 1.0 - shoulder * smoothstep(0.5, 0.81, fine * 0.54 + grit * 0.46) * 0.82;
 	colour *= 1.0 - 0.31 * COLOR.g * shoulder;
 	ALBEDO = mix(colour, vec3(0.33, 0.295, 0.22), pebble);

@@ -6,6 +6,9 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Review [entrance paths and roadside details](decisions/presentation.md#adr-632-roadside-details-and-entrance-paths-2026-12-18)
+in `game-roads`, `editor-roads` and `editor-landscape-stamps`. Check the gate at travel zoom and after changing viewers.
+
 Check minimap navigation in [the game](../docs/design/presentation.md#camera-and-ui) and [the editor](../docs/design/tools.md#map-editor)
 with `game-minimap` and `editor-minimap`. Compare equal drags within a tile and across its edge, then check that the camera stops on release.
 

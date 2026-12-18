@@ -1,0 +1,233 @@
+using System.Numerics;
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Visibility;
+
+namespace EternalWars.Core.Domain.Presentation;
+
+/// <summary>One remembered doorway, including the actual facing of a turned or mirrored model.</summary>
+public readonly record struct Doorway(Vector2 Point, Vector2 Facing, int Level, float Radius, bool Wheels)
+{
+    public bool Town { get; init; }
+    public MapPosition Tile => Cell(Point, Level);
+
+    internal static MapPosition Cell(Vector2 at, int level) => new((int)MathF.Floor(at.X + .5f), (int)MathF.Floor(at.Y + .5f), level);
+
+    public static Doorway Hamlet(Vector2 point, Vector2 facing, int level) => new(point, facing, level, .19f, false);
+
+    /// <summary>Start at the visit tile even if the opening is off centre. A mine's last row is already its forecourt.</summary>
+    public static Doorway? Site(KnownObject known, Vector2 facing)
+    {
+        ArgumentNullException.ThrowIfNull(known);
+        var fp = known.Footprint;
+        if (!fp.HasVisit || (fp.Width == 1 && fp.Height == 1))
+        {
+            return null;
+        }
+
+        var town = known.Definition.Town.HasValue;
+        var haul = MapObjectKinds.Get(known.Definition.Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite;
+        var at = known.VisitPosition;
+        return new Doorway(new Vector2(at.X, at.Y), facing, at.Level, town ? .54f : haul ? .34f : .23f, town || haul) { Town = town };
+    }
+}
+
+/// <summary>Local visual links between known doors and the visible road network. No live object or pathfinding queries.</summary>
+public sealed class EntrancePaths(AdventureMap map, Doorway door, Func<MapPosition, bool> explored,
+    Func<MapPosition, bool> free, Func<MapPosition, Doorway?> neighbour)
+{
+    // Allow a tile for the flared verge and another for the last bend beyond a five-tile approach.
+    public const int Reach = 7;
+
+    public IReadOnlyList<EntrancePath> Trace()
+    {
+        var start = door.Tile;
+        if (!Dry(start) || !free(start))
+        {
+            return [];
+        }
+
+        var range = door.Town ? 5 : 4;
+        var best = float.MaxValue;
+        EntrancePath? path = null;
+        MapPosition road = default;
+        for (var y = -range; y <= range; y++)
+        {
+            for (var x = -range; x <= range; x++)
+            {
+                var tile = start.Offset(x, y);
+                if (!Road(tile.X, tile.Y) || !Dry(tile) || !free(tile))
+                {
+                    continue;
+                }
+
+                var end = Centre(tile);
+                var delta = end - door.Point;
+                var length = delta.Length();
+                var ahead = Vector2.Dot(delta, door.Facing);
+                if (length > range + .35f || (tile != start && ahead < -.25f) || length >= best)
+                {
+                    continue;
+                }
+
+                // Leave the doorway along its normal. On steep ground or beside an obstruction try both flanks.
+                var mid = (door.Point + end) * .5f;
+                var control = Vector2.Lerp(mid, door.Point + (door.Facing * Math.Min(1.38f, length * .63f)), .68f);
+                var side = new Vector2(-door.Facing.Y, door.Facing.X);
+                for (var bend = 0; bend < 3; bend++)
+                {
+                    var elbow = control + (side * (bend == 0 ? 0f : bend == 1 ? 1.57f : -1.57f));
+                    var score = length + ((length - ahead) * .5f) + (bend == 0 ? 0f : .87f);
+                    if (score >= best)
+                    {
+                        break;
+                    }
+
+                    var candidate = new EntrancePath(door.Point, elbow, end, door.Radius, door.Town ? .37f : door.Radius + .025f, door.Wheels);
+                    if (Clear(candidate, null))
+                    {
+                        (path, best, road) = (candidate, score, tile);
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (path is not { } link)
+        {
+            return AcrossYard();
+        }
+
+        if (!door.Town)
+        {
+            return [link];
+        }
+
+        return Flare(link, road);
+    }
+
+    private IReadOnlyList<EntrancePath> Flare(EntrancePath link, MapPosition road)
+    {
+        // Continue a little way along each connected arm. The verge tapers back to its normal width.
+        var result = new List<EntrancePath> { link };
+        var mask = PathLinks.Of(Road, road.X, road.Y);
+        for (var i = 0; i < PathLinks.Directions.Count; i++)
+        {
+            var (dx, dy) = PathLinks.Directions[i];
+            var next = road.Offset(dx, dy);
+            if ((mask & (1 << i)) == 0 || !Dry(next) || !free(next))
+            {
+                continue;
+            }
+
+            var end = Centre(next);
+            var flare = new EntrancePath(link.End, (link.End + end) * .5f, end, .46f, .29f, false);
+            if (Clear(flare, null))
+            {
+                result.Add(flare);
+            }
+        }
+
+        return result;
+    }
+
+    private bool Dry(MapPosition tile) => map.Contains(tile) && explored(tile) && map.GetRiver(tile) == RiverType.None
+        && map.GetTerrain(tile) is not (TerrainType.Rock or TerrainType.Water or TerrainType.ShallowWater);
+
+    private bool Road(int x, int y)
+    {
+        var tile = new MapPosition(x, y, door.Level);
+        return map.Contains(tile) && explored(tile) && map.GetRoad(tile) != RoadType.None;
+    }
+
+    // A rounded corner misses the tile centre by one sixth of the two links (the B-spline at t = 0).
+    private Vector2 Centre(MapPosition tile)
+    {
+        var point = new Vector2(tile.X, tile.Y);
+        var links = PathLinks.Of(Road, tile.X, tile.Y);
+        if (BitOperations.PopCount((uint)links) == 2 && !PathLinks.IsStraight(links))
+        {
+            while (links != 0)
+            {
+                var i = BitOperations.TrailingZeroCount((uint)links);
+                var (dx, dy) = PathLinks.Directions[i];
+                point += new Vector2(dx, dy) / 6f;
+                links &= links - 1;
+            }
+        }
+
+        return PathCurves.BendRoad(point);
+    }
+
+    private bool Clear(EntrancePath line, MapPosition? other)
+    {
+        var previous = Doorway.Cell(line.Start, door.Level);
+        var height = map.GroundHeightAt(previous);
+        for (var i = 0; i <= 24; i++)
+        {
+            var p = Doorway.Cell(line.At(i / 24f), door.Level);
+            if (p == previous && i > 0)
+            {
+                continue;
+            }
+
+            if (!Open(p) || (i > 0 && p.X != previous.X && p.Y != previous.Y &&
+                (!Open(previous with { X = p.X }) || !Open(previous with { Y = p.Y }))))
+            {
+                return false;
+            }
+
+            var next = map.GroundHeightAt(p);
+            if (Math.Abs(next - height) > .72f)
+            {
+                return false;
+            }
+
+            (previous, height) = (p, next);
+        }
+
+        return true;
+
+        bool Open(MapPosition tile) => Dry(tile) && (tile == other || free(tile));
+    }
+
+    // Short shared walks between neighbouring frontages when no road reaches this group.
+    private IReadOnlyList<EntrancePath> AcrossYard()
+    {
+        var start = door.Tile;
+        var distance = 4.25f;
+        EntrancePath? walk = null;
+        for (var y = -4; y <= 4; y++)
+        {
+            for (var x = -4; x <= 4; x++)
+            {
+                var tile = start.Offset(x, y);
+                if (tile == start || !Dry(tile) || neighbour(tile) is not { } other || other.Tile != tile)
+                {
+                    continue;
+                }
+
+                var delta = other.Point - door.Point;
+                var gap = delta.Length();
+                // Neighbouring buildings may each turn up to 15 degrees along a common street.
+                if (gap >= distance || gap < 1.1f || Vector2.Dot(delta, door.Facing) < -.33f * gap || Vector2.Dot(delta, other.Facing) > .33f * gap)
+                {
+                    continue;
+                }
+
+                var outwards = Math.Min(1.62f, gap * .5f);
+                var candidate = new EntrancePath(door.Point, door.Point + (door.Facing * outwards), other.Point, .22f, .22f, false)
+                {
+                    Arrival = other.Point + (other.Facing * outwards),
+                };
+                if (Clear(candidate, tile))
+                {
+                    (walk, distance) = (candidate, gap);
+                }
+            }
+        }
+
+        return walk is { } trail ? [trail] : [];
+    }
+}

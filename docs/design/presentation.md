@@ -61,10 +61,14 @@ creatures and buildings, heraldic player colours, iconic map objects).
   silhouette and outward-facing surfaces through terrain changes and editor flips (ADR-594).
 - **Object surroundings** (ADR-605) follow the current viewer's map. Building yards blend into the ground,
   with darker litter under trees and scree around rocks. Collectables leave the terrain unchanged. Removing a known object
-  clears its mark. Selected hamlet models carry small work props. Worn footpaths link their doors to
-  nearby roads across clear, explored ground without changing movement costs. Crops require clear growing ground,
+  clears its mark. Selected hamlet models carry small work props. Crops require clear growing ground,
   and a brook mill needs an explored clear or muddy river beside its wheel to show a channel.
   These details have no collision or interaction of their own.
+- **Entrance paths** (ADR-632) start at a building's visit tile or a cottage's turned doorway. Worn lanes
+  run to nearby roads, or between neighbouring doors where a clear yard separates them. They stay on
+  explored ground, avoid other occupied cells, steep drops and rivers, and disappear with the Roads layer.
+  Cart tracks serve mines. The verge widens at a town gate and short hitching rails flank an open, level
+  approach. Grass shortens under the tracks. Only actual road tiles grant the movement bonus.
 - **Working hamlets** (ADR-618). Wind turns the post mill's sails and stirs the cloth drying outside
   weavers' and dyers' houses where the yard is clear. Water flows through the millrace and turns the
   brook mill's wheel only while its connection is visible. Cottage, farmhouse and mountain home chimneys
@@ -206,8 +210,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   at each turn, inside the corner tile, and wavering a little on straight stretches as HoMM3's hand-drawn roads do (each tile's point
   pushed up to 0.12 of a tile sideways, fixed by its place). Dirt tracks sink into wagon ruts with occasional mud,
   gravel crowns rise above the shoulders and uneven cobbles crack or give way to exposed foundation.
-  At wider junctions wheel tracks overlap along the connecting roads. Sand, snow, ash and swamp mud blend across regions.
-  Loose stone and small weeds break up the eroded verge while the main route stays legible (ADR-583, ADR-600).
+  At wider junctions wheel tracks sweep between connecting roads. Snow and sand drift over quiet verges,
+  and wet wheel tracks darken at riverbanks. Loose stone and small weeds break up the eroded verge.
+  Some forks carry a wooden sign pointing along two exits. Milestones mark occasional straight stretches
+  and low stone courses support steep cuts and the outside of uphill switchbacks. A few longer
+  courses have a lintelled drainage opening (ADR-583, ADR-600, ADR-632).
   Rivers meander more than roads. A recessed bed widens into pools, with rock clusters around springs.
   Gravel and stones follow the region, with reeds and exposed roots on vegetated banks. Clear, icy and muddy currents
   break into foam at springs and narrow reaches, with wakes trailing downstream from rocks.

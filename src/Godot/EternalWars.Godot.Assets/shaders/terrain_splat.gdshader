@@ -680,7 +680,10 @@ void fragment() {
 		float wear = max(yard, track) * (1.0 - steep);
 		vec3 dust = mix(soil * vec3(1.55, 1.34, 1.12) + vec3(0.076, 0.047, 0.025), color * 0.69, pale);
 		color = mix(color, dust * (0.73 + grain * 0.55), wear * 0.87);
-		color *= 1.0 + track * (0.12 + grain * 0.32);
+		// A broken, compacted strip, pale over loam and wind-scoured over snow.
+		float tread = smoothstep(0.06, 0.93, track + broken * track);
+		vec3 pressed = mix(soil * vec3(1.81, 1.47, 1.14) + vec3(0.105, 0.07, 0.04), color * 0.72, pale);
+		color = mix(color, pressed * (0.8 + grain * 0.55), tread * (1.0 - steep));
 		color = mix(color, mix(color * 0.56, soil, 0.30 * (1.0 - pale)), roots * 0.83);
 		float chips = smoothstep(0.58, 0.81, grain);
 		color = mix(color, mix(color * 0.64, vec3(0.33, 0.28, 0.21), chips * 0.67), rubble * 0.86);

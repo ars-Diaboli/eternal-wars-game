@@ -22,6 +22,7 @@ internal sealed class PathStrips
     private readonly Dictionary<int, StandardMaterial3D> _flats = [];
 
     private readonly RoadBed _roadBed;
+    private readonly SiteTracks? _tracks;
     private readonly RiverBed _bed;
     private readonly StandardMaterial3D _scenery;
     private readonly AdventureMap _map;
@@ -43,11 +44,13 @@ internal sealed class PathStrips
     /// height over the ground, <paramref name="priority"/> its order among the transparent things (the joints draw one later),
     /// <paramref name="size"/> the side of a square, in tiles.
     /// </summary>
-    public PathStrips(Node3D parent, AdventureMap map, int level, bool rivers, float width, float lift, int priority, int size, RiverBed bed, RoadBed roadBed)
+    public PathStrips(Node3D parent, AdventureMap map, int level, bool rivers, float width, float lift, int priority, int size, RiverBed bed, RoadBed roadBed,
+        SiteTracks? tracks = null)
     {
         (_map, _level, _rivers, _width, _lift, _priority, _size) = (map, level, rivers, width, lift, priority, size);
         _bed = bed;
         _roadBed = roadBed;
+        _tracks = tracks;
         _scenery = new StandardMaterial3D { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled };
         _chunks = new MeshInstance3D[(map.Width + size - 1) / size, (map.Height + size - 1) / size];
         Lay();
@@ -280,12 +283,12 @@ internal sealed class PathStrips
         }
         else
         {
-            var region = RoadBed.Region(_map, _level, tile);
+            var (region, bank) = RoadBed.Region(_map, _level, tile, _bed.Visible);
             var relief = RoadBed.Surface(road, tile, radius, region.A, out var mud);
             var river = _bed.Cut(tile);
             var height = (0.017f + relief) * (1 - Mathf.SmoothStep(0, 0.11f, river));
             y += (height - Math.Max(river, _roadBed.Cut(tile))) * MapSpace.TileSize;
-            surface.Profile.Add(new Vector2(links, mud));
+            surface.Profile.Add(new Vector2(links, Math.Max(mud, bank)));
             surface.Regions.Add(region);
         }
 
@@ -480,6 +483,7 @@ internal sealed class PathStrips
     private ShaderMaterial Road(Shader shader, int kind, bool joint)
     {
         var material = new ShaderMaterial { Shader = shader, RenderPriority = _priority + (joint ? 1 : 0) };
+        _tracks?.Bind(material);
         material.SetShaderParameter("joint", joint);
         material.SetShaderParameter("kind", kind);
         return material;

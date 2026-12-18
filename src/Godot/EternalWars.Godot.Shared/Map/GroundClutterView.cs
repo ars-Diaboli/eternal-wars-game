@@ -43,6 +43,8 @@ public partial class GroundClutterView : Node3D
     private Func<MapPosition, bool>? _explored;
     private (bool Roads, bool Rivers, bool Scenery) _layers;
     internal CoverSurface Surface { get; init; } = null!;
+    internal SiteTracks Tracks { get; init; } = null!;
+    private ShaderMaterial? _grass;
     private readonly HashSet<(int X, int Y)> _dirty = [];
 
     /// <summary>A square's instances by model while it is built (<see cref="Stride"/> floats each), and how many; reused square after square.</summary>
@@ -511,6 +513,17 @@ public partial class GroundClutterView : Node3D
                     VisibilityRangeEnd = models.IsGrass(k) ? 26f : RangeEnd,
                     VisibilityRangeEndMargin = 2f,
                 };
+                if (models.IsGrass(k))
+                {
+                    if (_grass is null)
+                    {
+                        _grass = (ShaderMaterial)models[k].Mesh.SurfaceGetMaterial(0).Duplicate();
+                        Tracks.Bind(_grass);
+                    }
+
+                    node.MaterialOverride = _grass;
+                }
+
                 AddChild(node);
                 _chunks[cx, cy, k] = node;
             }
