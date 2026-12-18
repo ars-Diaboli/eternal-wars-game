@@ -342,8 +342,16 @@ rendering and map UI (ADR-582).
   A timed game's clock is a pill just under it, over the map and the battle: the time left ("1:05"), white above a minute and red from
   it down, "0:30 stopped during the battle", "Time is up: the turn ends as soon as it can"; each warning ("1 minute left!") shows 3 s
   in a red ribbon under the pill.
-- **Minimap** (ADR-309): in the map's proportions, unexplored cells black, other owned objects as cells in their owner's colour, towns
-  as a little keep and heroes as a pennant in their owner's colour; the camera's frame drawn on it. Under it, on one line, the level
+- **Minimap** (ADR-309, ADR-633). Shaded terrain, wooded areas, rock ridges and shorelines show the shape of the level.
+  Roads and rivers join across tiles, with the road drawn as a bridge at crossings. Unexplored ground is dark and textured.
+  With refog, terrain and sites outside sight fade to muted colours. A site's flag shows its last known owner. Enemy heroes
+  disappear when the player loses sight of them.
+  - Castles and pennants use player colours. Gold rings mark selected heroes. A mine shows its resource inside its owner's
+    rim, ivory for neutral. Crossed swords mark guards, including a small badge on guarded mines. Violet spirals mark portals
+    and turquoise stairs mark underground gates. Small decorations have no pins.
+  - A plus on a symbol means more sites or heroes share its space. Selected heroes take priority, then visible symbols
+    before remembered ones. A light line with dark edging and gold corners follows the camera within the map borders.
+  - Under the map, on one line, the level
   caption ("Surface" or "Underground" with that level's icon; a click switches level; not on one-level maps), then Zoom in and Zoom out,
   which zoom the camera as the wheel does. Left-click the minimap to centre the view on the point under the pointer.
   Hold and drag to pan smoothly, even within a tile. The map fills its sunk slot up to the slot's rim

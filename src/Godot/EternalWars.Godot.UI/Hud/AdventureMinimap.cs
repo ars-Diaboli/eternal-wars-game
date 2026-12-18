@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Cursors;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
@@ -23,6 +24,9 @@ internal sealed partial class AdventureMinimap : VBoxContainer
     private const int MinimapInset = 3;
 
     private StrategyCamera _camera = null!;
+    private MinimapWidget _map = null!;
+
+    public void ShowSelected(HeroId? hero) => _map.ShowSelected(hero is { } id ? [id] : []);
 
     public AdventureMinimap()
     {
@@ -40,35 +44,35 @@ internal sealed partial class AdventureMinimap : VBoxContainer
     {
         _camera = camera;
         var map = session.State.Map;
-        var minimap = new MinimapWidget
+        _map = new MinimapWidget
         {
             CellPixels = MinimapSide / Math.Max(map.Width, map.Height), ClipContents = true, SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
         };
         // Sunk into the column (ADR-310), the map filling the slot up to its rim.
         var framed = new PanelContainer { Name = "MinimapFrame", SizeFlagsHorizontal = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
         UiFrames.Bevel(framed, BevelKind.Slot, padding: MinimapInset);
-        framed.AddChild(minimap);
+        framed.AddChild(_map);
         AddChild(framed);
 
         // At most a third of the screen's height for the minimap's panel (ADR-316): a lower screen shrinks the map, and the panel with it.
         void Fit()
         {
-            var overhead = GetCombinedMinimumSize().Y - minimap.CustomMinimumSize.Y + (2 * AdventureHudLayout.Margin);
+            var overhead = GetCombinedMinimumSize().Y - _map.CustomMinimumSize.Y + (2 * AdventureHudLayout.Margin);
             var side = Math.Clamp((layout.Size.Y / 3) - overhead, MinimapLeastSide, MinimapSide);
             var cell = side / Math.Max(map.Width, map.Height);
-            if (Math.Abs(cell - minimap.CellPixels) > 0.01f)
+            if (Math.Abs(cell - _map.CellPixels) > 0.01f)
             {
-                minimap.CellPixels = cell;
+                _map.CellPixels = cell;
             }
         }
 
         layout.Resized += Fit;
         TreeExiting += () => layout.Resized -= Fit;
         Ready += Fit;
-        minimap.Bind(context);
-        minimap.WorldPointSelected += camera.FocusOn;
-        minimap.ViewFrame = ViewFrame;
-        minimap.FollowCamera(camera);
+        _map.Bind(context);
+        _map.WorldPointSelected += camera.FocusOn;
+        _map.ViewFrame = ViewFrame;
+        _map.FollowCamera(camera);
 
         var caption = new HBoxContainer();
         caption.AddThemeConstantOverride("separation", UiSpacing.Cell);

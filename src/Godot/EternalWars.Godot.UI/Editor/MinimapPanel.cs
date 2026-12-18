@@ -37,6 +37,8 @@ public partial class MinimapPanel : VBoxContainer
         AddChild(_minimap);
         _minimap.Bind(context);
         _minimap.FollowCamera(camera);
+        _minimap.ShowSelected(editor.Selection.Heroes);
+        this.SubscribeWhileInTree<SelectionChanged>(editor.Events, _ => _minimap.ShowSelected(editor.Selection.Heroes));
 
         // The view's frame is the map view's corners: it moves with them too.
         this.WhileInTree(
@@ -70,7 +72,7 @@ public partial class MinimapPanel : VBoxContainer
             this.WhileInTree(() => context.GhostOtherLevelChanged += Follow, () => context.GhostOtherLevelChanged -= Follow);
         }
 
-        // Every edit: what the game's own events do not tell (a move, an owner, a road) shows too.
+        // Also cover bulk edits and undo operations that replace map data.
         this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => _minimap.Refresh());
     }
 

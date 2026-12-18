@@ -1,7 +1,10 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Domain.Visibility;
@@ -27,6 +30,155 @@ public class MinimapLayerTests
         public MinimapLayer Layer { get; } = new(state, viewer, 0);
 
         public MinimapCell[] Drawn { get; set; } = Minimap.Build(state, viewer, 0);
+    }
+
+    [Fact]
+    public void StrategicSymbols_KeepTheResourceOwnerAndGuard_AndLeaveTreesInTheLandscape()
+    {
+        var state = Create(Field());
+        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Crystal), 1, 1);
+        mine.Owner = Red;
+        mine.Guard = new GuardStack(BuiltInCreatures.Wolf, 5);
+        Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 6, 1);
+        Add<TwoWayGate>(state, BuiltInMapObjects.TwoWayMonolith, 8, 1);
+        Add<OneWayGateEntrance>(state, BuiltInMapObjects.OneWayMonolithEntrance, 12, 1);
+        Add<OneWayGateExit>(state, BuiltInMapObjects.OneWayMonolithExit, 16, 1);
+        Add<TwoWayGate>(state, BuiltInMapObjects.SubterraneanGate, 20, 1);
+        Add<TownGate>(state, BuiltInMapObjects.TownGate, 24, 1);
+        Add<Scenery>(state, "scenery.forest.medium", 3, 5);
+        Add<Scenery>(state, "scenery.tree.small", 8, 5);
+        Add<TreasureChest>(state, BuiltInMapObjects.TreasureChest, 9, 5);
+
+        var layer = new MinimapLayer(state, null, 0);
+
+        Assert.Equal(Minimap.Pictograms(state, null, 0), layer.Pictograms);
+        Assert.Equal(9, layer.Pictograms.Count);
+        var symbol = Assert.Single(layer.Pictograms, p => p.Kind == MinimapPictogramKind.Mine);
+        Assert.Equal(Red, symbol.Owner);
+        Assert.Equal(ResourceType.Crystal, symbol.Resource);
+        Assert.True(symbol.Guarded);
+        Assert.Single(layer.Pictograms, p => p.Kind == MinimapPictogramKind.Guard);
+        Assert.Single(layer.Pictograms, p => p.Kind == MinimapPictogramKind.Underground);
+        Assert.Equal(4, layer.Pictograms.Count(p => p.Kind == MinimapPictogramKind.Portal));
+        Assert.Equal([A, B], layer.Pictograms.Where(p => p.Hero.HasValue).Select(p => p.Hero!.Value));
+        Assert.True(layer.Cells[(5 * 30) + 3].Forest);
+        Assert.False(layer.Cells[(5 * 30) + 6].Forest); // open corner of the forest's footprint
+        Assert.True(layer.Cells[(5 * 30) + 8].Forest);
+        Assert.False(layer.Cells[(5 * 30) + 9].Forest);
+    }
+
+    [Fact]
+    public void Refog_TracksSightEvenWhenTheSiteIsUnchanged_AndNeverShowsAnUnseenCapture()
+    {
+        var state = Create(new GameOptions(FogMode.ShroudWithRefog, RefogMargin: 0),
+            "....................",
+            "....................",
+            "....................",
+            "A.............B.....");
+        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 10, 1);
+        var crossing = new MapPosition(10, 3);
+        state.Map.SetRoad(crossing, RoadType.Gravel);
+        state.Map.SetRiver(crossing, RiverType.Clear);
+        state.Map.SetCorner(0, 10, 3, 4);
+        var session = Start(state, revealAll: false);
+        var layer = new MinimapLayer(state, Blue, 0);
+        session.Events.Subscribe<IEvent>(e => layer.Note(e));
+        MinimapPictogram MineSymbol() => Assert.Single(layer.Pictograms, p => p.Kind == MinimapPictogramKind.Mine);
+        var changed = new List<int>();
+        const int index = (3 * 20) + 10;
+
+        Assert.Equal(default(MinimapCell), layer.Cells[index]);
+        Assert.DoesNotContain(layer.Pictograms, p => p.Kind == MinimapPictogramKind.Mine);
+        session.MoveTo(A, new MapPosition(5, 3));
+        layer.Apply(changed);
+        Assert.Contains(index, changed);
+        Assert.True(layer.Cells[index] is { Explored: true, Remembered: false, Road: RoadType.Gravel, River: RiverType.Clear, Height: > 0 });
+        Assert.False(MineSymbol().Remembered);
+
+        changed.Clear();
+        session.MoveTo(A, new MapPosition(0, 3));
+        layer.Apply(changed);
+        Assert.Contains(index, changed);
+        Assert.True(layer.Cells[index].Remembered);
+        Assert.True(MineSymbol().Remembered);
+        session.EndTurn();
+        session.MoveTo(B, mine.VisitPosition);
+        layer.Apply(changed);
+        Assert.Equal(Red, mine.Owner);
+        Assert.Null(MineSymbol().Owner);
+        Assert.DoesNotContain(layer.Pictograms, p => p.Hero == B);
+
+        session.EndTurn();
+        session.MoveTo(A, new MapPosition(5, 3));
+        layer.Apply(changed);
+        Assert.False(layer.Cells[index].Remembered);
+        Assert.False(MineSymbol().Remembered);
+        Assert.Equal(Red, MineSymbol().Owner);
+        Assert.Equal(1, layer.WholeBuilds);
+    }
+
+    [Fact]
+    public void Editor_UpdatesPathsReliefForestsAndHeroPositions_AndUndoRestoresTheOriginalMap()
+    {
+        var state = Create(Field());
+        var editor = new MapEditorSession(state);
+        editor.Heights.AutoHeight = false;
+        var layer = new MinimapLayer(state, null, 0);
+        editor.Events.Subscribe<IEvent>(e => layer.Note(e));
+        var before = layer.Cells.ToArray();
+        var changed = new List<int>();
+        var at = new MapPosition(9, 7);
+        const int index = (7 * 30) + 9;
+        editor.Terrain.PaintRoad(at, RoadType.Dirt);
+        editor.Terrain.PaintRiver(at, RiverType.Icy);
+        editor.Heights.Raise(at, radius: 0, strength: 4, falloff: 0);
+        editor.Terrain.Paint(new MapPosition(4, 4), TerrainType.ForestFloor);
+        Assert.Equal(EditResult.Ok, editor.Heroes.Move(A, new MapPosition(1, 9)));
+        Assert.Equal(EditResult.Ok, editor.Objects.Place("scenery.tree.small", new MapPosition(5, 5), out _));
+        layer.Apply(changed);
+
+        Assert.True(layer.Cells[index] is { Road: RoadType.Dirt, River: RiverType.Icy, Height: > 0 });
+        Assert.Contains(index - 31, changed); // north-west neighbour touches the same raised corner
+        Assert.True(layer.Cells[(4 * 30) + 4].Forest);
+        Assert.True(layer.Cells[(5 * 30) + 5].Forest);
+        Assert.Contains(layer.Pictograms, p => p.Hero == A && p.X == 1);
+        Assert.Equal(Minimap.Build(state, null, 0), layer.Cells);
+        while (editor.Undo())
+        {
+            layer.Apply(changed);
+            Assert.Equal(Minimap.Build(state, null, 0), layer.Cells);
+        }
+
+        Assert.Equal(before, layer.Cells);
+        Assert.Equal(1, layer.WholeBuilds);
+    }
+
+    [Fact]
+    public void MovingFlagsOnKnownGroundLeavesTheChartAloneAndHiddenMovesKeepTheSymbols()
+    {
+        var state = Create(Field());
+        var session = Start(state, revealAll: false);
+        var own = new MinimapLayer(state, Blue, 0);
+        var opponent = new MinimapLayer(state, Red, 0);
+        var editor = new MinimapLayer(state, null, 0);
+        session.Events.Subscribe<IEvent>(e =>
+        {
+            own.Note(e);
+            opponent.Note(e);
+            editor.Note(e);
+        });
+        var before = opponent.Pictograms;
+
+        session.Step(A, Direction.East);
+        own.Apply([]);
+        opponent.Apply([]);
+        editor.Apply([]);
+
+        Assert.True(own.GroundChanged); // The move reveals new ground to Blue.
+        Assert.False(opponent.GroundChanged);
+        Assert.Same(before, opponent.Pictograms);
+        Assert.False(editor.GroundChanged);
+        Assert.Contains(editor.Pictograms, flag => flag.Hero == A && flag.X == 1);
     }
 
     [Fact]

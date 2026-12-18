@@ -1,4 +1,6 @@
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Cameras;
@@ -9,24 +11,19 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
-/// Minimap of the shown level through the context's viewer (<see cref="Minimap.Build"/>): unexplored black,
-/// terrain colours, objects as cells in their owner's colour, towns and heroes as small pictograms over them (<see cref="Minimap.Pictograms"/>,
-/// ADR-309). The tiles are an image, one pixel each. The cells are kept change by change (<see cref="MinimapLayer"/>):
-/// the events of a frame are noted and read once at its end, and only the pixels of the cells they reach are written again (a hero's step
-/// writes its two cells, painted terrain the painted tiles', ADR-278); a new viewer or level, and the editor's <see cref="Refresh"/>, build it
-/// whole.
+/// Shared game and editor chart. Events update the viewer's <see cref="MinimapLayer"/> once per frame.
+/// The ground, camera outline and strategic symbols draw separately so dragging only redraws the frame.
 /// The game and editor follow a drag (<see cref="WorldPointSelected"/>) and draw the camera's frame (<see cref="ViewFrame"/>).
 /// The editor (ADR-261) can also show the other level faintly through the shown one (<see cref="GhostOtherLevel"/>).
 /// </summary>
 public partial class MinimapWidget : Control
 {
-    private static readonly Color Unexplored = new(0.03f, 0.03f, 0.04f);
     private MapViewContext _context = null!;
     private MinimapLayer? _layer;
     private MinimapLayer? _ghostLayer;
-    private Image? _image;
-    private ImageTexture? _texture;
-    private IReadOnlyList<MinimapPictogram> _pictograms = [];
+    private readonly MinimapChart _chart = new();
+    private readonly MinimapSymbols _symbols = new();
+    private IReadOnlyCollection<HeroId> _selected = [];
     private RefreshScheduler? _update;
     private bool _whole = true;
     private readonly List<int> _changed = [];
@@ -36,13 +33,25 @@ public partial class MinimapWidget : Control
     /// <summary>The frame's corners as drawn, and as read last (no array of its own per read); whether there is one.</summary>
     private readonly Vector2[] _frame = new Vector2[4];
     private readonly Vector2[] _frameRead = new Vector2[4];
-    private readonly Vector2[] _outline = new Vector2[5];
+    private readonly Vector2[] _outline = new Vector2[MinimapFrame.MaxCorners + 1];
+    private readonly Vector2[] _accent = new Vector2[3];
     private bool _hasFrame;
     private bool _framePending;
     private readonly Callable _readFrame;
 
-    /// <summary>How much of the other level's colour a cell shows with <see cref="GhostOtherLevel"/>.</summary>
-    private const float GhostShare = AdventureMapView.GhostShare;
+    public void ShowSelected(IReadOnlyCollection<HeroId> heroes)
+    {
+        _selected = heroes;
+        ShowSymbols();
+    }
+
+    private void ShowSymbols()
+    {
+        if (_layer is not null)
+        {
+            _symbols.ShowMarkers(_layer.Pictograms, _selected, CellPixels, CustomMinimumSize);
+        }
+    }
 
     /// <summary>Size of one tile in pixels; a change after <see cref="Bind"/> resizes the widget.</summary>
     public float CellPixels
@@ -54,6 +63,8 @@ public partial class MinimapWidget : Control
             if (_context is not null)
             {
                 CustomMinimumSize = new Vector2(_context.State.Map.Width, _context.State.Map.Height) * value;
+                _chart.Size = CustomMinimumSize;
+                ShowSymbols();
                 QueueRedraw();
             }
         }
@@ -169,7 +180,12 @@ public partial class MinimapWidget : Control
         var map = context.State.Map;
         CustomMinimumSize = new Vector2(map.Width, map.Height) * CellPixels;
         MouseFilter = MouseFilterEnum.Stop;
-        TextureFilter = TextureFilterEnum.Nearest;
+        ClipContents = true;
+        AddChild(_chart);
+        _chart.Bind();
+        _chart.Size = CustomMinimumSize;
+        AddChild(_symbols);
+        _symbols.Bind(context.State);
         Rebuild();
 
         _update = new RefreshScheduler(this, Update);
@@ -190,6 +206,9 @@ public partial class MinimapWidget : Control
             where TEvent : IEvent => this.SubscribeWhileInTree<TEvent>(context.Events, e => Note(e));
         Follow<TilesRevealed>();
         Follow<TerrainPainted>();
+        Follow<RoadsPainted>();
+        Follow<RiversPainted>();
+        Follow<GroundHeightsChanged>();
         Follow<KnownObjectsChanged>();
         Follow<SightChanged>();
         Follow<HeroMoved>();
@@ -198,6 +217,14 @@ public partial class MinimapWidget : Control
         Follow<HeroDismissed>();
         Follow<HeroPlaced>();
         Follow<HeroRemoved>();
+        Follow<HeroRepositioned>();
+        Follow<HeroStatusGained>();
+        Follow<HeroStatusesExpired>();
+        Follow<HeroHired>();
+        Follow<HeroFreed>();
+        Follow<HeroEnteredGarrison>();
+        Follow<HeroLeftGarrison>();
+        Follow<MapEventHeroGiven>();
         Follow<MapObjectPlaced>();
         Follow<MapObjectRemoved>();
         Follow<MapObjectMoved>();
@@ -228,62 +255,50 @@ public partial class MinimapWidget : Control
 
     public override void _Draw()
     {
-        if (_texture is null)
+        if (!_hasFrame)
         {
             return;
         }
 
-        DrawTextureRect(_texture, new Rect2(Vector2.Zero, CustomMinimumSize), tile: false);
-        foreach (var pictogram in _pictograms)
+        // Clip the projected edges as lines. Clamping corners separately tilts the frame near map borders.
+        const float inset = 1.5f;
+        var size = CustomMinimumSize - (Vector2.One * (2 * inset));
+        if (size.X <= 0 || size.Y <= 0)
         {
-            DrawPictogram(pictogram);
-        }
-
-        if (_hasFrame)
-        {
-            // Drawn inside the map's square: a corner past the map's edge is held at it.
-            var size = CustomMinimumSize;
-            for (var i = 0; i < _frame.Length; i++)
-            {
-                _outline[i] = ((_frame[i] + (Vector2.One * 0.5f)) * CellPixels).Clamp(Vector2.Zero, size);
-            }
-
-            _outline[^1] = _outline[0];
-            DrawPolyline(_outline, Colors.White, 1.5f);
-        }
-    }
-
-    /// <summary>The side of a pictogram in pixels: a few cells, never too small to tell apart.</summary>
-    private float PictogramSide => Math.Clamp(CellPixels * 2.5f, 9f, 18f);
-
-    /// <summary>A town as a little keep with three merlons, a hero as a pennant on its pole; in the owner's colour with a dark outline.</summary>
-    private void DrawPictogram(MinimapPictogram pictogram)
-    {
-        var centre = (new Vector2((float)pictogram.X, (float)pictogram.Y) + (Vector2.One * 0.5f)) * CellPixels;
-        var side = PictogramSide;
-        var colour = pictogram.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral;
-        var outline = new Color(0, 0, 0, 0.85f);
-        var corner = centre - (Vector2.One * side / 2);
-        if (pictogram.Kind == MinimapPictogramKind.Town)
-        {
-            var merlon = side / 5;
-            Vector2[] keep =
-            [
-                corner + new Vector2(0, side), corner + new Vector2(0, 0), corner + new Vector2(merlon, 0), corner + new Vector2(merlon, merlon),
-                corner + new Vector2(2 * merlon, merlon), corner + new Vector2(2 * merlon, 0), corner + new Vector2(3 * merlon, 0),
-                corner + new Vector2(3 * merlon, merlon), corner + new Vector2(4 * merlon, merlon), corner + new Vector2(4 * merlon, 0),
-                corner + new Vector2(side, 0), corner + new Vector2(side, side),
-            ];
-            DrawColoredPolygon(keep, colour);
-            DrawPolyline([.. keep, keep[0]], outline, 1f);
             return;
         }
 
-        var pole = corner.X + (side * 0.25f);
-        Vector2[] pennant = [new(pole, corner.Y), new(corner.X + side, corner.Y + (side * 0.3f)), new(pole, corner.Y + (side * 0.6f))];
-        DrawLine(new Vector2(pole, corner.Y), new Vector2(pole, corner.Y + side), outline, 2f);
-        DrawColoredPolygon(pennant, colour);
-        DrawPolyline([.. pennant, pennant[0]], outline, 1f);
+        Span<System.Numerics.Vector2> corners = stackalloc System.Numerics.Vector2[MinimapFrame.MaxCorners];
+        for (var i = 0; i < _frame.Length; i++)
+        {
+            var p = ((_frame[i] + (Vector2.One * 0.5f)) * CellPixels) - (Vector2.One * inset);
+            corners[i] = new(p.X, p.Y);
+        }
+
+        var count = MinimapFrame.Clip(corners, new(size.X, size.Y));
+        if (count < 3)
+        {
+            return;
+        }
+
+        for (var i = 0; i < count; i++)
+        {
+            _outline[i] = new Vector2(corners[i].X + inset, corners[i].Y + inset);
+        }
+
+        _outline[count] = _outline[0];
+        var edge = _outline.AsSpan(0, count + 1);
+        DrawPolyline(edge, new Color(0.06f, 0.05f, 0.05f, 0.86f), 3f, true);
+        DrawPolyline(edge, new Color(1f, 0.97f, 0.82f), 1.25f, true);
+        for (var i = 0; i < count; i++)
+        {
+            _accent[1] = _outline[i];
+            _accent[0] = Arm(_outline[(i + count - 1) % count]);
+            _accent[2] = Arm(_outline[i + 1]);
+            DrawPolyline(_accent, new Color(1f, 0.87f, 0.54f), 2.8f, true);
+        }
+
+        Vector2 Arm(Vector2 end) => _accent[1].MoveToward(end, Math.Min(7f, _accent[1].DistanceTo(end) * 0.28f));
     }
 
     /// <summary>The view's frame as <see cref="ViewFrame"/> gives it now, drawn again if it differs; while hidden it waits until shown.</summary>
@@ -341,60 +356,36 @@ public partial class MinimapWidget : Control
         }
     }
 
-    private Color ColorOf(MinimapCell cell) =>
-        !cell.Explored ? Unexplored
-        : cell.Marker == MinimapMarker.None ? Palette.ForTerrain(cell.Terrain)
-        : cell.Owner is { } owner ? Palette.ForPlayer(_context.State, owner)
-        : cell.Marker == MinimapMarker.Object ? Palette.Neutral.Darkened(0.3f)
-        : Palette.Neutral;
-
-    /// <summary>The changes noted this frame: the pixels of the cells they reach are written again, and the picture goes up once.</summary>
     private void Update()
     {
-        var map = _context.State.Map;
-        if (_whole || _layer is null || _image is null || _image.GetWidth() != map.Width || _image.GetHeight() != map.Height
-            || _layer.Cells.Count != map.Width * map.Height)
+        if (_whole || _layer is null)
         {
             Rebuild();
             return;
         }
 
         _changed.Clear();
-        var pictograms = _layer.Apply(_changed);
+        var symbols = _layer.Pictograms;
+        _layer.Apply(_changed);
         _ghostLayer?.Apply(_changed);
-        foreach (var index in _changed)
+        if (_layer.GroundChanged || _ghostLayer?.GroundChanged == true)
         {
-            WritePixel(index, map.Width);
+            _chart.Paint(_layer, _ghostLayer, _context.State.Map.Width, _changed);
         }
 
-        if (_changed.Count > 0)
+        if (!ReferenceEquals(symbols, _layer.Pictograms))
         {
-            _texture!.Update(_image);
-        }
-
-        if (pictograms || _changed.Count > 0)
-        {
-            _pictograms = _layer.Pictograms;
-            QueueRedraw();
+            ShowSymbols();
         }
     }
 
-    /// <summary>A cell's pixel: its colour, and with the ghost the other level's mixed in.</summary>
-    private void WritePixel(int index, int width)
-    {
-        var colour = ColorOf(_layer!.Cells[index]);
-        _image!.SetPixel(index % width, index / width, _ghostLayer is null ? colour : colour.Lerp(ColorOf(_ghostLayer.Cells[index]), GhostShare));
-    }
-
-    /// <summary>Built whole for the viewer and level shown now; only the pixels whose cells differ from before are written again.</summary>
     private void Rebuild()
     {
         _whole = false;
         var map = _context.State.Map;
         _changed.Clear();
         var ghost = _ghost && map.Levels > 1;
-        var fresh = _image is null || _image.GetWidth() != map.Width || _image.GetHeight() != map.Height
-            || ghost != (_ghostLayer is not null);
+        var fresh = ghost != (_ghostLayer is not null);
         _layer = Layer(_layer, _context.Level);
         _ghostLayer = ghost ? Layer(_ghostLayer, _context.Level == 0 ? 1 : 0) : null;
 
@@ -409,33 +400,8 @@ public partial class MinimapWidget : Control
             return new MinimapLayer(_context.State, _context.Viewer, level);
         }
 
-        if (fresh)
-        {
-            _image = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rgba8);
-            for (var i = 0; i < _layer.Cells.Count; i++)
-            {
-                WritePixel(i, map.Width);
-            }
-        }
-        else
-        {
-            foreach (var index in _changed)
-            {
-                WritePixel(index, map.Width);
-            }
-        }
-
-        _pictograms = _layer.Pictograms;
-        if (_texture is null || fresh)
-        {
-            _texture = ImageTexture.CreateFromImage(_image);
-        }
-        else
-        {
-            _texture.Update(_image);
-        }
-
-        QueueRedraw();
+        _chart.Paint(_layer, _ghostLayer, map.Width, fresh ? null : _changed);
+        ShowSymbols();
     }
 }
 

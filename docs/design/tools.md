@@ -388,8 +388,9 @@ Top-down view, orthographic like a plan, every tile the same size); it goes out 
   shows in, between the panels.
 - **Bookmarks**: Ctrl+1 … 9 store the view and the level shown, 1 … 9 return to them (View > Bookmarks lists them, View > Store bookmark stores one). They belong to the
   map open and are not saved.
-- **The minimap** (ADR-261), under the right region's panel: the shown level in the terrain's colours, objects and heroes in their
-  owners' colours, and the view outlined in white. Left-click to centre the map view on the point under the pointer.
+- **The minimap** (ADR-261, ADR-633) under the right panel uses the [adventure map symbols](presentation.md#camera-and-ui)
+  with the whole level visible. Selected heroes have gold rings. The outlined area follows the view between the panels.
+  Left-click to centre the map view on the point under the pointer.
   Hold and drag to pan smoothly, even within a tile.
 - **Ghost the other level** (View > Ghost the other level, the minimap's box, the map's context menu; ADR-287): on a map of two levels the
   other level's terrain colours show faintly through the shown one, in the map view and on the minimap, so the underground can be laid

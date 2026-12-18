@@ -38,6 +38,7 @@ public partial class AdventureHud : CanvasLayer
     private AdventureHudLayout _layout = null!;
     private AdventureScreenLayer _screens = null!;
     private AdventureActionButtons _actions = null!;
+    private AdventureMinimap _minimap = null!;
     private EndTurnQuestionPanel _endTurnQuestion = null!;
     private Control _popUps = null!;
     private ColorRect _dim = null!;
@@ -308,10 +309,10 @@ public partial class AdventureHud : CanvasLayer
     /// </summary>
     private void BuildSideParts(bool playing)
     {
-        var minimap = new AdventureMinimap();
-        minimap.Bind(_session, _context, _camera, _layout);
-        LevelCaption = minimap.LevelCaption;
-        _layout.AddToColumn(minimap);
+        _minimap = new AdventureMinimap();
+        _minimap.Bind(_session, _context, _camera, _layout);
+        LevelCaption = _minimap.LevelCaption;
+        _layout.AddToColumn(_minimap);
         HeroList = new HeroListPanel();
         _layout.SetOpposite(ListFrame("HeroListFrame", HeroList), HeroList);
         HeroList.Bind(_session, () => _context.ListedPlayer);
@@ -564,6 +565,7 @@ public partial class AdventureHud : CanvasLayer
     public void ShowSelected(HeroId? hero)
     {
         _selected = hero;
+        _minimap.ShowSelected(hero);
         HeroList.ShowSelected(hero);
         RefreshHero();
         _actions.Refresh();

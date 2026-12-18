@@ -259,6 +259,7 @@
 | [629](#adr-629-matte-ground-and-peat-channels-2026-12-18) | Matte ground and peat channels (2026-12-18) | implemented |
 | [630](#adr-630-terrain-at-the-cliff-rim-2026-12-18) | Terrain at the cliff rim (2026-12-18) | implemented |
 | [632](#adr-632-roadside-details-and-entrance-paths-2026-12-18) | Roadside details and entrance paths (2026-12-18) | implemented |
+| [633](#adr-633-cartographic-minimap-2026-12-18) | Cartographic minimap (2026-12-18) | implemented |
 | [634](#adr-634-river-drops-and-sheltered-water-2026-12-18) | River drops and sheltered water (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -1188,7 +1189,7 @@ TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](.
 
 ### ADR-309: The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24)
 **Status**: accepted (2026-11-24); building by the [adventure HUD plan](../../docs/papers/adventure-hud-plan.md#plan); superseded in part
-by ADR-581 (route markers), ADR-315 (the narrow screen's bottom row) and ADR-316 (the minimap's size, the grid's buttons); its open points 9.1 and 9.2 settled by ADR-317. Supersedes in part ADR-156, ADR-186, ADR-191, ADR-204 and ADR-210, as said below. No rule, save or map format change; the settings file's layout shrinks
+by ADR-633 (the minimap's terrain, symbols and frame), ADR-581 (route markers), ADR-315 (the narrow screen's bottom row) and ADR-316 (the minimap's size, the grid's buttons); its open points 9.1 and 9.2 settled by ADR-317. Supersedes in part ADR-156, ADR-186, ADR-191, ADR-204 and ADR-210, as said below. No rule, save or map format change; the settings file's layout shrinks
 (the plan's step 2). The guide to every part is the [paper's guide](../../docs/papers/adventure-hud-plan.md#guide); the owner's decisions,
 row by row, are in the Claude doc it cites. Built so far: the town list's build mark and the "fully built" rule
 (`BuildingTree.IsFullyBuilt`), the mark over a route's end (`AdventureCursors.RouteEndOf`, `RouteEnd`), the replay bar's icons, and the
@@ -4385,6 +4386,18 @@ Keep regional drift and wheel wear in the road material. Use actual links to pic
 signs and prefer forks over nearby distance stones. Follow the outside of an uphill bend and leave
 the inside clear. Fit the stonework to the available verge, with recessed drains on some longer runs.
 Batch it with the existing shoulders. Road costs, generated routes, crossing frequency and saved maps stay intact.
+
+### ADR-633: Cartographic minimap (2026-12-18)
+**Status**: implemented. Supersedes the terrain, symbols and frame of ADR-309 in part. Extends ADR-261 and ADR-278.
+
+The owner wants routes, obstacles and strategic sites to remain legible at HUD size. Keep the existing event-driven
+layer and draw terrain, the camera footprint and symbols independently. Pack known ground and path links into
+tile textures and sample them at display resolution. A changed tile affects its neighbours' slopes and path links.
+Camera movement only redraws the clipped footprint.
+
+Use the viewer's object memory and sight for both badges and terrain details. The editor sees the whole level.
+Group symbols by their screen bounds, keeping the highest priority symbol at its own location. These choices do
+not affect movement, visibility rules, saved games or the map format.
 
 ### ADR-634: River drops and sheltered water (2026-12-18)
 **Status**: implemented. Extends ADR-598, ADR-614 and ADR-626.

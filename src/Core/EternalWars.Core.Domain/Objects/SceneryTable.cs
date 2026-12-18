@@ -40,10 +40,16 @@ public static class SceneryTable
     }
 
     /// <summary>The kind of a scenery id (<c>scenery.tree.pair</c> → <c>tree</c>): what the generator weighs and the browser groups by.</summary>
-    public static string KindOf(MapObjectDefinition definition)
+    public static string KindOf(MapObjectDefinition definition) => KindSpan(definition).ToString();
+
+    /// <summary>The kind without allocating a string for every cell of a wooded area.</summary>
+    internal static ReadOnlySpan<char> KindSpan(MapObjectDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        return definition.Id.Split('.') is { Length: > 1 } parts ? parts[1] : definition.Id;
+        var id = definition.Id.AsSpan();
+        var kind = id[(id.IndexOf('.') + 1)..];
+        var end = kind.IndexOf('.');
+        return end < 0 ? kind : kind[..end];
     }
 
     private static MapObjectDefinition Read(CsvTable.Row row, string id)

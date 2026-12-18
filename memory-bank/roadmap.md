@@ -388,6 +388,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       - [x] The top resource bar (`ResourceTopBar`) and the status bar's subject and detail
       - [x] The turn banner and timer pill, the minimap's caption, zoom buttons, frame and pictograms, the hero and town lists
       - [x] Pan the adventure map smoothly within and across tiles by dragging on the minimap.
+      - [x] Show relief, paths, clustered strategic symbols, remembered sites and the clipped camera frame in both minimaps (ADR-633).
       - [x] The bottom row (hero card, army strip, 2×5 action grid, End turn's hourglass and question), the route's day colours and arrival status
       - [x] D1 route wisps and terrain-aligned V2 action markers (ADR-581)
       - [x] Adventure map readability guidelines and rendered review checklist (ADR-582)
