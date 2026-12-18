@@ -53,6 +53,14 @@ minimap, editor UI, 2D harness.
 - [x] Blend cliff rims along the shoreline and break steep faces into weathered ledges (ADR-622).
 - [x] Grow grass and trailing vines across open ground, fit litter to each habitat and keep single-cell clutter under 1,000 triangles (ADR-623).
 - [x] Join forest canopies across scenery pieces and taper mountain shelves into foothills (ADR-624).
+- [x] [Ground cover plan](../docs/design/ground-cover-plan.md) phase 1. Group plants in colonies and vary grass silhouettes by habitat (ADR-625).
+- [x] Ground cover phase 2. Fit vegetation to slopes, roads, woods, rocks and banks (ADR-625).
+- [x] Ground cover phase 3. Trace low roots, branches and debris across open cells (ADR-625).
+- [x] Ground cover phase 4. Shade soil beneath vegetation and vary dampness and wear (ADR-625).
+- [x] Ground cover phase 5. Give dry, coastal, frozen, volcanic, cursed and underground terrain local detail (ADR-625).
+- [x] Smooth the waterline on flat beaches and fade the sea into the outer bank (ADR-626).
+- [x] Show damp ground through darker hollows and moss along peat channels (ADR-629).
+- [ ] [Ground cover phase 6](../docs/design/ground-cover-plan.md#6-environmental-motion). Explore grass recovering behind heroes, drifting leaves, moving water plants and insects.
 - [x] Choose cliffs and mist or an ornamental frame at the explored map boundary (ADR-610).
 - [x] Give the map boundary three-dimensional rock faces and drifting mist below the lip (ADR-612).
 - [x] Shape a single deep cliff with attached rock outcrops (ADR-613).

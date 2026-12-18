@@ -8,10 +8,14 @@ uniform bool runner = false;
 
 void vertex() {
 	if (!runner) {
+		vec3 root = MODEL_MATRIX[3].xyz;
 		float reach = UV.x * UV.x;
 		float gust = gust_at(VERTEX.xz, TIME);
 		float sway = sin(dot(VERTEX.xz, vec2(3.1, 2.4)) + TIME * 2.7);
 		VERTEX.xz += BREEZE * (0.008 + 0.035 * gust + 0.011 * sway) * reach * wind_strength;
+		// Collapse each tuft onto its own roots as the terrain takes over at distance.
+		VERTEX = mix(VERTEX, root, smoothstep(17.0, 25.0, distance(CAMERA_POSITION_WORLD, root)));
+		COLOR.rgb = mix(COLOR.rgb, vec3(0.45, 0.33, 0.106), UV.y);
 		COLOR.rgb *= 1.0 + reach * gust * 0.22 * min(wind_strength, 1.0);
 	}
 }

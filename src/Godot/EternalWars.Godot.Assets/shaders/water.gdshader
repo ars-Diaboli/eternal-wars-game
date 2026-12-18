@@ -143,6 +143,19 @@ void fragment() {
 	vec2 warp = vec2(field(p * 1.1 + t * 0.15), field(p * 1.3 + 4.3 - s * 0.08)) - 0.5;
 	float cloud = field(p * 0.52 + warp * 0.45 + 0.15 * t);
 	float grain = field(p * 6.0 + warp * 2.0 + t * 0.21);
+	// Close the sea against the cliff rim in the extra tile outside the map.
+	// Fade the actual depth so foam, wavelets and the visible bed agree (ADR-626).
+	if (map_size.x > 0.0) {
+		vec2 inside = min(p + 0.5, map_size - p - 0.5);
+		float margin = min(inside.x, inside.y);
+		if (margin < 0.55) {
+			float bank = field(p * 0.58) * 0.62 + value_noise(p * 1.45) * 0.26 + value_noise(p * 5.3) * 0.12;
+			float reach = clamp(0.52 + (bank - 0.5) * 1.62, 0.11, 0.91);
+			float rim = max(0.0, margin + reach);
+			depth *= smoothstep(0.0, 0.64, rim);
+			depth = mix(min(depth, rim * 0.22), depth, smoothstep(0.0, 0.55, margin));
+		}
+	}
 	float h = max(0.0, depth * (0.8 + cloud * 0.4) + 0.022 * (grain - 0.5));
 	float clear = exp(-h * settings.x);
 	vec3 col = mix(basin.rgb, shelf.rgb, clear);

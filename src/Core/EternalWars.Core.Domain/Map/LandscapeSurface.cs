@@ -37,8 +37,13 @@ public static class LandscapeSurface
 
     private static float Roll(AdventureMap map, int level, float x, float y, float height)
     {
-        // Keep the water bed and surf still. Fade in over the bank with zero derivative at both ends.
+        // Keep the waves in the land clear of the surf.
         const float beach = ((float)ReliefLimits.SeaLevel / ReliefLimits.StepsPerCell) + 0.35f;
+        if (Math.Abs(height) < 0.45f)
+        {
+            height = Shore(map, level, x, y, height);
+        }
+
         if (height <= beach)
         {
             return height;
@@ -49,6 +54,46 @@ public static class LandscapeSurface
         var fade = Smooth(Math.Min(1f, (height - beach) / 0.65f));
         var swell = MathF.Sin((0.75f * y) + (0.16f * x) + (0.85f * MathF.Sin(x * 0.54f)));
         return height + (fade * ((BroadRoll * swell) + (LocalRelief * FormAt(map, level, x, y))));
+    }
+
+    // At sea level an unraised beach can have the same height as every corner along
+    // the boundary. Give the bed a continuous slope through that band (ADR-626).
+    // Quadratic B-spline weights keep the contour and its derivative continuous
+    // as tiles enter the stencil. Even an isolated water cell has a wet centre.
+    private static float Shore(AdventureMap map, int level, float x, float y, float height)
+    {
+        x = Math.Clamp(x, -0.5f, map.Width - 0.5f);
+        y = Math.Clamp(y, -0.5f, map.Height - 0.5f);
+        var cx = Math.Clamp((int)(x + 0.5f), 0, map.Width - 1);
+        var cy = Math.Clamp((int)(y + 0.5f), 0, map.Height - 1);
+        var left = Math.Max(0, cx - 1);
+        var right = Math.Min(map.Width - 1, cx + 1);
+        var dx = x - cx;
+        var dy = y - cy;
+        static float Weight(float t) => 0.5f * (t + 0.5f) * (t + 0.5f);
+        static float Water(TerrainType t) => t is TerrainType.ShallowWater or TerrainType.Water ? 1f : 0f;
+        float Row(int row)
+        {
+            var tiles = map.Terrains(level);
+            var offset = row * map.Width;
+            var mid = Water(tiles[offset + cx]);
+            return mid + ((Water(tiles[offset + left]) - mid) * Weight(-dx)) + ((Water(tiles[offset + right]) - mid) * Weight(dx));
+        }
+
+        var middle = Row(cy);
+        var share = middle + ((Row(Math.Max(0, cy - 1)) - middle) * Weight(-dy))
+            + ((Row(Math.Min(map.Height - 1, cy + 1)) - middle) * Weight(dy));
+        if (share <= 0f || share >= 1f)
+        {
+            return height;
+        }
+
+        // Leave the bed and the upper bank intact. A little long variation bends
+        // straight shores without moving the shoreline across a tile centre.
+        var blend = Smooth(Math.Min(1f, 3.2f * Math.Min(share, 1f - share)))
+            * Smooth(Math.Min(1f, (0.45f - Math.Abs(height)) / 0.09f));
+        var bend = (0.027f * MathF.Sin((1.57f * x) + (1.29f * y))) + (0.017f * MathF.Sin((2.61f * y) - (2.38f * x)));
+        return float.Lerp(height, (0.455f + bend - share) * 0.22f, blend);
     }
 
     // Blend continuous profiles between tile centres. Anchoring the waves to the map keeps them

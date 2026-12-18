@@ -152,7 +152,7 @@ public partial class AdventureWorldView : Node3D
             yield return level;
         }
 
-        var clutter = new GroundClutterView { Name = "Clutter" };
+        var clutter = new GroundClutterView { Name = "Clutter", Surface = map.CoverSurface };
         root.AddChild(clutter);
         clutter.Bind(_context, level);
         _clutter[level] = clutter;

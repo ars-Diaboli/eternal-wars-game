@@ -119,7 +119,7 @@ public static class GroundClutter
         _ => null,
     };
 
-    internal static bool Open(AdventureMap map, MapPosition position, bool occupied) =>
+    public static bool Open(AdventureMap map, MapPosition position, bool occupied) =>
         !occupied && map.Contains(position) && map.GetRoad(position) == RoadType.None && map.GetRiver(position) == RiverType.None;
 
     internal static ulong Seed(MapPosition position) =>

@@ -1,8 +1,9 @@
+using EternalWars.Core.Domain.Map;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
 
-/// <summary>Two small meshes shared by every patch and runner. UV.x measures the free part of a blade.</summary>
+/// <summary>One shared mesh per growth form. UV.x measures the free part of a blade, UV.y the ripeness of a seed head.</summary>
 internal sealed class GroundVegetation
 {
     private readonly List<Vector3> _positions = [];
@@ -11,43 +12,126 @@ internal sealed class GroundVegetation
     private readonly List<Vector2> _uv = [];
     private readonly List<int> _indices = [];
 
-    public static Mesh Grass()
+    public static Mesh Grass(GrassForm form)
     {
         var mesh = new GroundVegetation();
-        // An open, asymmetric fan. Short blades fill the gaps at the base of longer, bent blades.
-        for (var i = 0; i < 24; i++)
+        // The long axis of each patch leans along local +X. Neighbouring tufts can share the same wind direction.
+        switch (form)
         {
-            var angle = i * 2.39996f;
-            var direction = new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle));
-            var width = direction.Cross(Vector3.Up) * (0.016f + (0.011f * Wave(i, 2.13f)));
-            var root = (direction * new Vector3(0.18f, 0, 0.112f) * MathF.Sqrt(i / 24f)) - (Vector3.Up * 0.031f);
-            var height = Vector3.Up * (0.103f + (0.135f * Wave(i, 5.26f)));
-            var lean = (direction * (0.05f + (0.092f * Wave(i, 0.68f)))) + (Vector3.Right * 0.034f);
-            var normal = (Vector3.Up + (direction * 0.44f)).Normalized();
-            var tint = new Color(0.76f, 0.84f, 0.64f).Lerp(Colors.White, Wave(i, 3.7f));
-            var baseColour = tint * new Color(0.21f, 0.3f, 0.15f);
-            var tip = tint.Lerp(new Color(1f, 0.91f, 0.50f), Wave(i, 2.4f) * 0.6f);
-            var start = mesh.Vertex(root - width, normal, baseColour);
-            mesh.Vertex(root + width, normal, baseColour);
-            if (i % 2 == 0)
-            {
-                mesh.Vertex(root + (height * 0.75f) + lean, normal, tint, 0.7f);
-                mesh.Triangle(start, 0, 1, 2);
-                continue;
-            }
-
-            var middle = root + (height * 0.64f) + (lean * 0.31f);
-            mesh.Vertex(middle - (width * 0.68f), normal, tint * new Color(0.64f, 0.72f, 0.45f), 0.53f);
-            mesh.Vertex(middle + (width * 0.68f), normal, tint * new Color(0.76f, 0.82f, 0.59f), 0.53f);
-            mesh.Vertex(root + height + lean, normal, tip, 1f);
-            mesh.Triangle(start, 0, 1, 2);
-            mesh.Triangle(start, 1, 3, 2);
-            mesh.Triangle(start, 2, 3, 4);
+            case GrassForm.Tall:
+                mesh.Tuft(14, radius: 0.14f, height: 0.27f, spread: 0.13f, sweep: 0.072f, width: 0.019f);
+                mesh.SeedStem(new(-0.08f, -0.035f, -0.04f), new(0.16f, 0.35f, 0.07f), 0.78f);
+                mesh.SeedStem(new(0.025f, -0.035f, 0.063f), new(0.15f, 0.285f, -0.06f), 0.55f);
+                break;
+            case GrassForm.Woodland:
+                mesh.Tuft(11, radius: 0.087f, height: 0.15f, spread: 0.19f, sweep: 0.025f, width: 0.041f, folded: true);
+                break;
+            case GrassForm.Highland:
+                mesh.Tuft(18, radius: 0.15f, height: 0.16f, spread: 0.078f, sweep: 0.17f, width: 0.021f);
+                break;
+            case GrassForm.Sedge:
+                mesh.Tuft(18, radius: 0.09f, height: 0.31f, spread: 0.105f, sweep: 0.026f, width: 0.017f);
+                mesh.SeedStem(new(-0.018f, -0.035f, -0.046f), new(0.076f, 0.37f, -0.05f), 0.32f);
+                break;
+            case GrassForm.Dry:
+                mesh.Tuft(14, radius: 0.13f, height: 0.205f, spread: 0.16f, sweep: 0.07f, width: 0.018f, curled: true);
+                break;
+            case GrassForm.Tundra:
+                mesh.Tuft(20, radius: 0.072f, height: 0.13f, spread: 0.11f, sweep: 0.046f, width: 0.024f);
+                break;
+            default:
+                mesh.Tuft(22, radius: 0.18f, height: 0.185f, spread: 0.12f, sweep: 0.044f, width: 0.022f);
+                break;
         }
 
         return mesh.MakeMesh(false);
+    }
+
+    // Alternate long, curved blades and short shoots. A patch totals 36–44 triangles including any seed stems.
+    private void Tuft(int count, float radius, float height, float spread, float sweep, float width, bool folded = false, bool curled = false)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            var angle = (i * 2.39996f) + (0.31f * MathF.Sin(i * 3.6f));
+            var radial = new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle));
+            var distance = MathF.Sqrt(i / (float)count);
+            var root = (radial * new Vector3(radius, 0, radius * 0.68f) * distance) + (Vector3.Down * 0.035f);
+            var rise = Vector3.Up * (height * (0.81f + (0.48f * Wave(i, 5.26f))) * (1 - (0.23f * distance)));
+            var bend = (radial * (spread * (0.52f + (0.57f * distance)))) + (Vector3.Right * (sweep * (0.62f + (0.58f * Wave(i, 1.8f)))));
+            var side = bend.Normalized().Cross(Vector3.Up) * (width * (0.75f + (0.53f * Wave(i, 2.13f))));
+            var normal = (Vector3.Up + (radial * 0.41f)).Normalized();
+            var tint = new Color(0.69f, 0.78f, 0.6f).Lerp(Colors.White, Wave(i, 3.7f));
+            var baseColour = tint * new Color(0.21f, 0.3f, 0.15f);
+            var tip = tint.Lerp(new Color(1f, 0.91f, 0.50f), Wave(i, 2.4f) * 0.6f);
+            if (folded)
+            {
+                // A raised central rib and two sloping sides catch light on the broad leaves of the woodland floor.
+                var middle = root + (rise * 0.87f) + (bend * 0.52f);
+                var leaf = Vertex(root, normal, baseColour);
+                Vertex(middle - side, normal, tint * new Color(0.48f, 0.61f, 0.46f), 0.37f);
+                Vertex(middle + (Vector3.Up * 0.021f), Vector3.Up, tint, 0.37f);
+                Vertex(middle + side, normal, tint * new Color(0.67f, 0.78f, 0.6f), 0.37f);
+                Vertex(root + (rise * 0.64f) + bend, Vector3.Up, tip, 0.69f);
+                Triangle(leaf, 0, 2, 1);
+                Triangle(leaf, 0, 3, 2);
+                Triangle(leaf, 1, 2, 4);
+                Triangle(leaf, 2, 3, 4);
+                continue;
+            }
+
+            var start = Vertex(root - side, normal, baseColour);
+            Vertex(root + side, normal, baseColour);
+            if (i % 2 == 0)
+            {
+                Vertex(root + (rise * 0.72f) + bend, normal, tint, 0.67f);
+                Triangle(start, 0, 1, 2);
+                continue;
+            }
+
+            var knee = root + (rise * 0.67f) + (bend * 0.29f);
+            Vertex(knee - (side * 0.68f), normal, tint * new Color(0.62f, 0.72f, 0.45f), 0.53f);
+            Vertex(knee + (side * 0.68f), normal, tint * new Color(0.78f, 0.84f, 0.59f), 0.53f);
+            Triangle(start, 0, 1, 2);
+            Triangle(start, 1, 3, 2);
+            if (curled)
+            {
+                var arch = root + rise + (bend * 0.78f);
+                Vertex(arch - (side * 0.4f), Vector3.Up, tint, 0.76f);
+                Vertex(arch + (side * 0.4f), Vector3.Up, tint, 0.76f);
+                Vertex(root + (rise * 0.56f) + bend + (side * 1.7f), normal, tip, 0.83f);
+                Triangle(start, 2, 3, 4);
+                Triangle(start, 3, 5, 4);
+                Triangle(start, 4, 5, 6);
+            }
+            else
+            {
+                Vertex(root + rise + bend, normal, tip, 1f);
+                Triangle(start, 2, 3, 4);
+            }
+        }
 
         static float Wave(int i, float frequency) => (1f + MathF.Sin(i * frequency)) * 0.5f;
+    }
+
+    private void SeedStem(Vector3 root, Vector3 reach, float ripe)
+    {
+        var across = reach.Cross(Vector3.Up).Normalized();
+        var shoulder = root + (reach * new Vector3(0.34f, 0.53f, 0.34f));
+        var neck = root + (reach * 0.78f);
+        var ear = root + (reach * new Vector3(0.89f, 0.87f, 0.89f));
+        var stalk = Vertex(root - (across * 0.009f), Vector3.Up, new(0.38f, 0.42f, 0.15f));
+        Vertex(root + (across * 0.009f), Vector3.Up, new(0.38f, 0.42f, 0.15f));
+        Vertex(shoulder - (across * 0.006f), Vector3.Up, Colors.White, 0.46f);
+        Vertex(shoulder + (across * 0.006f), Vector3.Up, Colors.White, 0.46f);
+        Vertex(neck, Vector3.Up, Colors.White, 0.78f, ripe * 0.58f);
+        Vertex(ear - (across * 0.018f), Vector3.Up, Colors.White, 0.88f, ripe);
+        Vertex(ear + (across * 0.018f), Vector3.Up, Colors.White, 0.88f, ripe);
+        Vertex(root + reach, Vector3.Up, Colors.White, 1f, ripe);
+        Triangle(stalk, 0, 1, 2);
+        Triangle(stalk, 1, 3, 2);
+        Triangle(stalk, 2, 3, 4);
+        Triangle(stalk, 4, 6, 5);
+        Triangle(stalk, 5, 6, 7);
     }
 
     /// <summary>A stem from x=0 to x=1 with staggered, folded heart-shaped leaves. The view fits x to each bend.</summary>
@@ -84,12 +168,12 @@ internal sealed class GroundVegetation
         }
     }
 
-    private int Vertex(Vector3 point, Vector3 normal, Color colour, float height = 0)
+    private int Vertex(Vector3 point, Vector3 normal, Color colour, float height = 0, float ripe = 0)
     {
         _positions.Add(point);
         _normals.Add(normal);
         _colours.Add(colour);
-        _uv.Add(new(height, 0));
+        _uv.Add(new(height, ripe));
         return _positions.Count - 1;
     }
 

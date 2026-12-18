@@ -37,6 +37,7 @@ public static class GroundCover
         var models = SceneryArt.Default.Dressing(dress, terrain).Select(m => m.Model).Where(name => name switch
         {
             "clutter_sawn_logs" or "clutter_sawn_rounds" or "clutter_split_firewood" => false,
+            "clutter_broken_birch" => terrain == TerrainType.Snow,
             "clutter_frogbit" or "clutter_duckweed" or "clutter_white_water_lily" or "clutter_water_crowfoot"
                 or "clutter_lotus_bud" or "clutter_fringed_hearts" => terrain == TerrainType.ShallowWater,
             _ => true,
@@ -137,9 +138,10 @@ public static class GroundCover
 
     /// <summary>A low, tapering runner. Stop at the first incompatible cell, including at a corner grazed by a leaf.
     /// Only the viewer's occupied cells are supplied. A hidden object cannot shorten a visible vine.</summary>
-    public static int Vine(AdventureMap map, MapPosition root, IReadOnlyDictionary<MapPosition, int> occupied, Span<Vector2> points)
+    public static int Vine(AdventureMap map, MapPosition root, IReadOnlyDictionary<MapPosition, int> occupied, Span<Vector2> points,
+        Func<MapPosition, bool>? explored = null)
     {
-        if (!Open(map, root, occupied.ContainsKey(root)))
+        if (explored?.Invoke(root) == false || !Open(map, root, occupied.ContainsKey(root)))
         {
             return 0;
         }
@@ -187,7 +189,7 @@ public static class GroundCover
                 for (var x = (int)MathF.Floor(centre.X + 0.5f - radius); x <= centre.X + 0.5f + radius; x++)
                 {
                     var p = new MapPosition(x, y, root.Level);
-                    if (!Open(map, p, occupied.ContainsKey(p)) || map.GetTerrain(p) != terrain)
+                    if (explored?.Invoke(p) == false || !Open(map, p, occupied.ContainsKey(p)) || map.GetTerrain(p) != terrain)
                     {
                         return false;
                     }

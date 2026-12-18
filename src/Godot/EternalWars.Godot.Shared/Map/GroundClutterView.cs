@@ -11,7 +11,7 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
-/// The ground clutter of one level (RMG-20, ADR-425): the pieces <see cref="GroundClutter"/> puts on each open tile, standing on the ground
+/// The ground clutter of one level (RMG-20, ADR-425, ADR-625): the pieces <see cref="PlantCommunities"/> puts on each open tile, standing on the ground
 /// where the terrain view draws it. A look only: it never blocks, and the fog's pass hides it on hidden tiles like the ground. Tiles an
 /// object the viewer knows stands on (all objects without a viewer) stay bare.
 /// </summary>
@@ -36,12 +36,17 @@ public partial class GroundClutterView : Node3D
     private ClutterModels? _models;
 
     private readonly Dictionary<MapPosition, int> _occupied = [];
-    private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
+    private readonly Dictionary<MapPosition, CoverEdge> _scenery = [];
+    private readonly Dictionary<MapObjectId, (List<MapPosition> Tiles, CoverEdge Influence)> _tilesOf = [];
+    private readonly Dictionary<MapObjectDefinition, CoverEdge> _influences = new(ReferenceEqualityComparer.Instance);
+    private bool[] _seen = [];
+    private Func<MapPosition, bool>? _explored;
+    private (bool Roads, bool Rivers, bool Scenery) _layers;
+    internal CoverSurface Surface { get; init; } = null!;
     private readonly HashSet<(int X, int Y)> _dirty = [];
 
     /// <summary>A square's instances by model while it is built (<see cref="Stride"/> floats each), and how many; reused square after square.</summary>
-    private float[][] _buffers = [];
-    private int[] _counts = [];
+    private readonly List<(float[][] Buffers, int[] Counts)> _work = [];
     private MultiMeshInstance3D?[,,] _chunks = new MultiMeshInstance3D?[0, 0, 0];
     private MapViewContext _context = null!;
     private AdventureMap _map = null!;
@@ -59,6 +64,8 @@ public partial class GroundClutterView : Node3D
         _context = context;
         _map = context.State.Map;
         _level = level;
+        _seen = new bool[_map.Width * _map.Height];
+        RefreshExploration();
         Occupy();
         ShowClutter();
 
@@ -77,6 +84,20 @@ public partial class GroundClutterView : Node3D
             });
 
         var events = context.Events;
+        this.SubscribeWhileInTree<TilesRevealed>(events, e =>
+        {
+            if (e.Player == _context.Viewer)
+            {
+                foreach (var p in e.Positions)
+                {
+                    if (p.Level == _level && _map.Contains(p) && _context.IsExplored(p))
+                    {
+                        _seen[(p.Y * _map.Width) + p.X] = true;
+                        MarkTiles(p.X, p.Y, p.X, p.Y);
+                    }
+                }
+            }
+        });
         this.SubscribeWhileInTree<KnownObjectsChanged>(events, e =>
         {
             if (e.Player == _context.Viewer)
@@ -127,31 +148,32 @@ public partial class GroundClutterView : Node3D
             return; // while hidden (the clutter, or its level not shown) the marks wait: shown again, the squares are built then
         }
 
-        foreach (var (cx, cy) in _dirty)
-        {
-            BuildChunk(cx, cy);
-        }
-
-        _dirty.Clear();
-        CountPieces();
+        Rebuild();
     }
 
     /// <summary>Drawn while the setting is on and the terrain shown; built the first time it is.</summary>
     private void ShowClutter()
     {
         var shown = _context.GroundClutter && _context.Shows(MapLayer.Terrain);
+        var layers = (_context.Shows(MapLayer.Roads), _context.Shows(MapLayer.Rivers), _context.Shows(MapLayer.Scenery));
+        if (_built && _layers != layers)
+        {
+            MarkTiles(0, 0, _map.Width - 1, _map.Height - 1);
+        }
+
+        _layers = layers;
+        Surface.Visible(shown);
         Visible = shown;
         if (shown && !_built)
         {
             _models = ClutterModels.Instance;
             var count = _models.Count;
-            _buffers = [.. Enumerable.Range(0, count).Select(_ => Array.Empty<float>())];
-            _counts = new int[count];
             _chunks = new MultiMeshInstance3D?[(_map.Width + ChunkTiles - 1) / ChunkTiles, (_map.Height + ChunkTiles - 1) / ChunkTiles, count];
             _built = true;
             _dirty.Clear();
-            BuildAll();
-            CountPieces();
+            Surface.Allocate();
+            MarkTiles(0, 0, _map.Width - 1, _map.Height - 1);
+            Rebuild();
         }
     }
 
@@ -159,10 +181,11 @@ public partial class GroundClutterView : Node3D
     private void Occupy()
     {
         _occupied.Clear();
+        _scenery.Clear();
         _tilesOf.Clear();
         foreach (var known in Known())
         {
-            Take(known);
+            Take(known, mark: false);
         }
     }
 
@@ -173,10 +196,20 @@ public partial class GroundClutterView : Node3D
     private void Take(KnownObject known, bool mark = true)
     {
         var tiles = known.Footprint.OccupiedCells.Select(c => known.Position.Offset(c.Dx, c.Dy)).ToList();
-        _tilesOf[known.Id] = tiles;
+        if (!_influences.TryGetValue(known.Definition, out var influence))
+        {
+            influence = CoverSite.Influence(known.Definition);
+            _influences.Add(known.Definition, influence);
+        }
+
+        _tilesOf[known.Id] = (tiles, influence);
         foreach (var tile in tiles)
         {
             _occupied[tile] = _occupied.GetValueOrDefault(tile) + 1;
+            if (influence != CoverEdge.None)
+            {
+                _scenery[tile] = influence;
+            }
         }
 
         if (mark)
@@ -185,19 +218,38 @@ public partial class GroundClutterView : Node3D
         }
     }
 
-    /// <summary>A new viewer: mark the changed occupied cells and any runners that can reach them.</summary>
-    private void Reoccupy()
+    // Keep an immutable view of explored cells for the workers. Only reveals and viewer changes alter it.
+    private void RefreshExploration()
     {
-        var before = new HashSet<MapPosition>(_occupied.Keys);
-        _occupied.Clear();
-        _tilesOf.Clear();
-        foreach (var known in Known())
+        _explored = _context.Viewer is null ? null : IsExplored;
+        foreach (var tile in _map.Positions(_level))
         {
-            Take(known, mark: false);
+            var index = (tile.Y * _map.Width) + tile.X;
+            var seen = _context.IsExplored(tile);
+            if (_seen[index] != seen)
+            {
+                _seen[index] = seen;
+                if (_built)
+                {
+                    MarkTiles(tile.X, tile.Y, tile.X, tile.Y);
+                }
+            }
         }
 
+        bool IsExplored(MapPosition p) => _map.Contains(p) && _seen[(p.Y * _map.Width) + p.X];
+    }
+
+    /// <summary>A new viewer: mark changed cells, including a remembered tree replaced by a stone.</summary>
+    private void Reoccupy()
+    {
+        RefreshExploration();
+        var before = new HashSet<MapPosition>(_occupied.Keys);
+        var edges = new Dictionary<MapPosition, CoverEdge>(_scenery);
+        Occupy();
         Mark(before.Where(tile => !_occupied.ContainsKey(tile)));
         Mark(_occupied.Keys.Where(tile => !before.Contains(tile)));
+        Mark(edges.Keys.Where(p => edges[p] != _scenery.GetValueOrDefault(p)));
+        Mark(_scenery.Keys.Where(p => !edges.ContainsKey(p)));
     }
 
     private void ReoccupyLive(MapObjectId id)
@@ -213,8 +265,13 @@ public partial class GroundClutterView : Node3D
     {
         if (_tilesOf.Remove(id, out var old))
         {
-            foreach (var tile in old)
+            foreach (var tile in old.Tiles)
             {
+                if (old.Influence != CoverEdge.None)
+                {
+                    _scenery.Remove(tile);
+                }
+
                 if (_occupied.GetValueOrDefault(tile) <= 1)
                 {
                     _occupied.Remove(tile);
@@ -225,7 +282,7 @@ public partial class GroundClutterView : Node3D
                 }
             }
 
-            Mark(old);
+            Mark(old.Tiles);
         }
 
         var known = _context.Viewer is { } viewer
@@ -251,10 +308,11 @@ public partial class GroundClutterView : Node3D
     private void MarkTiles(int left, int top, int right, int bottom)
     {
         // A runner belongs to its root's chunk even where its leaves reach into the next one.
-        left -= GroundCover.Reach;
-        top -= GroundCover.Reach;
-        right += GroundCover.Reach;
-        bottom += GroundCover.Reach;
+        var reach = Math.Max(GroundCover.Reach, GroundTrails.Reach);
+        left -= reach;
+        top -= reach;
+        right += reach;
+        bottom += reach;
         var (width, height) = (_chunks.GetLength(0), _chunks.GetLength(1));
         for (var cy = Math.Max(0, top / ChunkTiles); cy <= Math.Min(height - 1, Math.Max(0, bottom) / ChunkTiles); cy++)
         {
@@ -266,34 +324,38 @@ public partial class GroundClutterView : Node3D
     }
 
     /// <summary>
-    /// Every square: their pieces worked out side by side on the thread pool (they read the map, the ground and the tiles taken only), each in
-    /// arrays of its own, then their nodes made on the main thread (ADR-533).
+    /// Compute independent squares on workers and submit their buffers on the main thread (ADR-533).
+    /// Reuse a small batch of buffers across brush strokes and bound scratch space on large maps.
     /// </summary>
-    private void BuildAll()
+    private void Rebuild()
     {
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
-        var (width, height, count) = (_chunks.GetLength(0), _chunks.GetLength(1), _models!.Count);
-        var built = new (float[][] Buffers, int[] Counts)[width * height];
-        Parallel.For(0, built.Length, i =>
+        var count = _models!.Count;
+        foreach (var batch in _dirty.Chunk(32))
         {
-            (float[][], int[]) square = ([.. Enumerable.Range(0, count).Select(_ => Array.Empty<float>())], new int[count]);
-            Pieces(i % width, i / width, square.Item1, square.Item2);
-            built[i] = square;
-        });
-        for (var i = 0; i < built.Length; i++)
-        {
-            Show(i % width, i / width, built[i].Buffers, built[i].Counts);
+            while (_work.Count < batch.Length)
+            {
+                _work.Add(([.. Enumerable.Range(0, count).Select(_ => Array.Empty<float>())], new int[count]));
+            }
+
+            void Build(int i) => Pieces(batch[i].X, batch[i].Y, _work[i].Buffers, _work[i].Counts);
+            if (batch.Length == 1)
+            {
+                Build(0);
+            }
+            else
+            {
+                Parallel.For(0, batch.Length, Build);
+            }
+
+            for (var i = 0; i < batch.Length; i++)
+            {
+                Show(batch[i].X, batch[i].Y, _work[i].Buffers, _work[i].Counts);
+            }
         }
 
-        BuildMs += System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-    }
-
-    /// <summary>The square's pieces, by model, each standing on the ground where it is, turned about the up axis and sized.</summary>
-    private void BuildChunk(int cx, int cy)
-    {
-        var started = System.Diagnostics.Stopwatch.GetTimestamp();
-        Pieces(cx, cy, _buffers, _counts);
-        Show(cx, cy, _buffers, _counts);
+        _dirty.Clear();
+        Surface.Upload();
         BuildMs += System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
     }
 
@@ -302,55 +364,82 @@ public partial class GroundClutterView : Node3D
     {
         var models = _models!;
         Array.Clear(counts);
-        Span<GrassPatch> patches = stackalloc GrassPatch[GroundCover.MaxGrass];
-        Span<System.Numerics.Vector2> vine = stackalloc System.Numerics.Vector2[GroundCover.MaxPoints];
+        var scatter = new CommunityPiece[GroundClutter.MaxPerTile];
+        Span<GrassBladePatch> patches = stackalloc GrassBladePatch[GroundCover.MaxGrass];
+        Span<System.Numerics.Vector2> path = stackalloc System.Numerics.Vector2[Math.Max(GroundCover.MaxPoints, GroundTrails.MaxPoints)];
         for (var y = cy * ChunkTiles; y < Math.Min(_map.Height, (cy + 1) * ChunkTiles); y++)
         {
             for (var x = cx * ChunkTiles; x < Math.Min(_map.Width, (cx + 1) * ChunkTiles); x++)
             {
                 var tile = new MapPosition(x, y, _level);
-                if (_occupied.ContainsKey(tile))
+                if (!_seen[(y * _map.Width) + x] || !GroundClutter.Open(_map, tile, _occupied.ContainsKey(tile)) ||
+                    _map.GetTerrain(tile) is TerrainType.Water or TerrainType.Rock)
                 {
+                    Surface.Clear(x, y);
                     continue;
                 }
 
                 var terrain = _map.GetTerrain(tile);
-                foreach (var piece in GroundClutter.On(_map, tile))
+                var site = CoverSite.At(_map, tile, _occupied, _scenery, _explored, _layers.Roads, _layers.Rivers, _layers.Scenery);
+                var colony = PlantCommunities.At(_map, tile, site);
+                Surface.Paint(x, y, site, colony);
+                var pieces = PlantCommunities.Scatter(_map, tile, site, colony, scatter);
+                foreach (var item in scatter.AsSpan(0, pieces))
                 {
-                    var k = models.Select(terrain, piece, cx, cy);
+                    var piece = item.Piece;
+                    var k = models.Select(terrain, site, item, cx, cy);
                     var transform = Place(tile, terrain, models[k], piece);
                     var shade = 0.73f + (0.34f * piece.Shade);
                     Write(k, transform.Basis, transform.Origin, new Color(shade, shade, shade));
+                    Surface.Shade(x, y, transform.Origin.X / MapSpace.TileSize, transform.Origin.Z / MapSpace.TileSize, piece.Scale);
                 }
 
-                var count = GroundCover.Grass(_map, tile, false, patches);
-                foreach (var patch in patches[..count])
+                var count = PlantCommunities.Grass(_map, tile, site, colony, patches);
+                foreach (var (patch, form) in patches[..count])
                 {
                     var origin = Ground(patch.X, patch.Y);
                     var basis = new Basis(Vector3.Up, patch.Turn).Scaled(Vector3.One * patch.Size);
-                    Write(models.Grass, basis, origin, Palette.GrassBlades(terrain, patch.Shade));
+                    Write(models.Grass(form), basis, origin, Palette.GrassBlades(terrain, patch.Shade, form));
+                    Surface.Shade(x, y, patch.X, patch.Y, patch.Size * 0.48f);
                 }
 
-                var points = GroundCover.Vine(_map, tile, _occupied, vine);
-                if (points > 0)
+                var points = GroundTrails.Trace(_map, tile, site, colony, _occupied, path, out var kind, _explored);
+                if (points != 0)
                 {
-                    var start = Joint(vine[0]);
-                    for (var i = 1; i < points; i++)
+                    Follow(path[..points], models.Trail(kind), site.Slope);
+                }
+                else
+                {
+                    points = GroundCover.Vine(_map, tile, _occupied, path, _explored);
+                    if (points != 0)
                     {
-                        var end = Joint(vine[i]);
-                        var along = end - start;
-                        var width = along.Cross(Vector3.Up).Normalized();
-                        var taper = 1f - (0.54f * i / points) - (0.10f * MathF.Sin(i * 2.6f));
-                        var basis = new Basis(along, width.Cross(along).Normalized() * taper, width * taper);
-                        var tint = new Color(0.048f, 0.19f, 0.059f).Lerp(new Color(0.42f, 0.57f, 0.092f), 1f - taper);
-                        Write(models.Vine, basis, start, tint);
-                        start = end;
+                        Follow(path[..points], models.Vine, site.Slope);
                     }
                 }
             }
         }
 
-        Vector3 Joint(System.Numerics.Vector2 p) => Ground(p.X, p.Y) + (Vector3.Up * 0.016f);
+        void Follow(ReadOnlySpan<System.Numerics.Vector2> joints, int model, float slope)
+        {
+            var vine = model == models.Vine;
+            var lift = Vector3.Up * (vine ? 0.016f : 0.008f);
+            var start = Ground(joints[0].X, joints[0].Y) + lift;
+            for (var i = 1; i < joints.Length; i++)
+            {
+                var end = Ground(joints[i].X, joints[i].Y) + lift;
+                var along = end - start;
+                var up = slope > 0.08f ? MapSpace.GroundNormal(_map, _level, start.X, start.Z) : Vector3.Up;
+                var width = along.Cross(up).Normalized();
+                var taper = 1f - (0.54f * i / joints.Length) - (0.07f * MathF.Sin(i * 2.6f));
+                var flip = !vine && i % 3 == 2 ? -1 : 1;
+                var basis = new Basis(along, width.Cross(along).Normalized() * taper, width * taper * flip);
+                var shade = 0.98f + (0.15f * MathF.Sin((end.X * 5.2f) + (end.Z * 4.7f)));
+                var tint = vine ? new Color(0.048f, 0.19f, 0.059f).Lerp(new Color(0.42f, 0.57f, 0.092f), 1f - taper)
+                    : new Color(shade, shade, shade);
+                Write(model, basis, start, tint);
+                start = end;
+            }
+        }
 
         void Write(int k, Basis basis, Vector3 origin, Color colour)
         {
@@ -404,13 +493,8 @@ public partial class GroundClutterView : Node3D
         {
             var count = counts[k];
             var node = _chunks[cx, cy, k];
-            if (count == 0)
+            if (count == 0 && node is null)
             {
-                if (node is not null && node.Multimesh.InstanceCount != 0)
-                {
-                    node.Multimesh.InstanceCount = 0;
-                }
-
                 continue;
             }
 
@@ -424,7 +508,7 @@ public partial class GroundClutterView : Node3D
                         TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = models[k].Mesh,
                     },
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                    VisibilityRangeEnd = k == models.Grass ? 26f : RangeEnd,
+                    VisibilityRangeEnd = models.IsGrass(k) ? 26f : RangeEnd,
                     VisibilityRangeEndMargin = 2f,
                 };
                 AddChild(node);
@@ -432,23 +516,17 @@ public partial class GroundClutterView : Node3D
             }
 
             var multimesh = node.Multimesh;
-            if (multimesh.InstanceCount != count)
+            var oldCount = multimesh.InstanceCount;
+            if (oldCount != count)
             {
+                PieceCount += count - oldCount;
                 multimesh.InstanceCount = count; // a new count makes the buffer again; the same count keeps it (ADR-533)
             }
 
-            RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), buffers[k].AsSpan(0, count * Stride)); // no array of its own per square
+            if (count > 0)
+            {
+                RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), buffers[k].AsSpan(0, count * Stride));
+            }
         }
-    }
-
-    private void CountPieces()
-    {
-        var count = 0;
-        foreach (var node in _chunks)
-        {
-            count += node?.Multimesh.InstanceCount ?? 0;
-        }
-
-        PieceCount = count;
     }
 }

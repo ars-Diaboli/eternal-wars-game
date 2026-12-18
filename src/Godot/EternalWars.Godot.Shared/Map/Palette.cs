@@ -109,8 +109,8 @@ public static class Palette
         _ => Colors.Transparent,
     };
 
-    /// <summary>Linear tints for the blade shader. Thick patches have cooler, darker roots.</summary>
-    public static Color GrassBlades(TerrainType terrain, float shade)
+    /// <summary>Linear colours with a local cast. A ripening stem and a new green shoot still belong to the same meadow.</summary>
+    public static Color GrassBlades(TerrainType terrain, float shade, GrassForm form)
     {
         var (tips, roots) = terrain switch
         {
@@ -121,7 +121,17 @@ public static class Palette
             TerrainType.Tundra => (new Color(0.56f, 0.28f, 0.086f), new Color(0.23f, 0.075f, 0.03f)),
             _ => (new Color(0.61f, 0.46f, 0.18f), new Color(0.24f, 0.15f, 0.045f)),
         };
-        return tips.Lerp(roots, shade);
+        var local = tips.Lerp(roots, shade);
+        return form switch
+        {
+            GrassForm.Tall => local.Lerp(new Color(0.39f, 0.41f, 0.067f), 0.24f),
+            GrassForm.Woodland => local.Lerp(new Color(0.073f, 0.19f, 0.058f), 0.48f),
+            GrassForm.Highland => local.Lerp(new Color(0.25f, 0.36f, 0.145f), 0.34f),
+            GrassForm.Sedge => local.Lerp(new Color(0.12f, 0.29f, 0.072f), 0.42f),
+            GrassForm.Dry => local.Lerp(new Color(0.55f, 0.395f, 0.11f), 0.5f),
+            GrassForm.Tundra => local.Lerp(new Color(0.385f, 0.147f, 0.042f), 0.27f),
+            _ => local,
+        };
     }
 
     public static Color ForObject(MapObjectKind kind) => kind switch

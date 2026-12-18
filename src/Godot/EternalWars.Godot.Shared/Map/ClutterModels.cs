@@ -16,7 +16,12 @@ internal sealed class ClutterModels
     private static readonly Lazy<ClutterModels> Shared = new(() => new ClutterModels());
 
     public static ClutterModels Instance => Shared.Value;
-    public int Grass { get; }
+    private readonly int _grass;
+    private readonly int _trails;
+    private readonly int _local;
+    public int Grass(GrassForm form) => _grass + (int)form;
+    public bool IsGrass(int index) => index >= _grass && index < _trails;
+    public int Trail(TrailKind kind) => _trails + (int)kind;
     public int Vine { get; }
     public int Count => _models.Count;
     public Model this[int index] => _models[index];
@@ -54,8 +59,25 @@ internal sealed class ClutterModels
             root.Free();
         }
 
-        Grass = Count;
-        _models.Add(new Model(GroundVegetation.Grass(), Vector3.Zero, 1));
+        _grass = Count;
+        foreach (var form in Enum.GetValues<GrassForm>())
+        {
+            _models.Add(new Model(GroundVegetation.Grass(form), Vector3.Zero, 1));
+        }
+
+        _trails = Count;
+        foreach (var kind in Enum.GetValues<TrailKind>())
+        {
+            _models.Add(new Model(TrailMeshes.Create(kind), Vector3.Zero, 1));
+        }
+
+        _local = Count;
+        foreach (var detail in Enum.GetValues<LocalDetail>())
+        {
+            var mesh = HabitatMeshes.Create(detail);
+            _models.Add(new Model(mesh, mesh.GetAabb().Size, 1));
+        }
+
         Vine = Count;
         _models.Add(new Model(GroundVegetation.Vine(), Vector3.Zero, 1));
 
@@ -74,8 +96,19 @@ internal sealed class ClutterModels
     }
 
     /// <summary>Limit each kind to a few local varieties so even a mixed square needs few draw calls.</summary>
-    public int Select(TerrainType terrain, ClutterPiece piece, int cx, int cy)
+    public int Select(TerrainType terrain, CoverSite site, CommunityPiece item, int cx, int cy)
     {
+        var piece = item.Piece;
+        if (item.Model is { } name)
+        {
+            return _byName[name];
+        }
+
+        if ((item.Detail ?? LocalScatter.Pick(terrain, site, piece)) is { } detail)
+        {
+            return _local + (int)detail;
+        }
+
         var choices = _pools[(terrain, piece.Kind)];
         var count = Math.Min(piece.Kind is ClutterKind.Tuft or ClutterKind.Pebbles ? 3 : 2, choices.Length);
         var pick = (int)(((piece.Shade + piece.Turn) % 1f) * count) % count;

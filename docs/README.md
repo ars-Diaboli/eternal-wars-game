@@ -10,6 +10,7 @@ The game design document, split by mechanic. Start at the overview.
 |---|---|
 | [overview.md](design/overview.md) | Vision, pillars, core loop, platforms, non-goals; index of the design docs |
 | [adventure-map.md](design/adventure-map.md) | Map sizes, terrain and movement, roads, map objects, neutral monsters, meeting heroes, gates, fog of war, map events |
+| [ground-cover-plan.md](design/ground-cover-plan.md) | Six phases for plant communities, vegetation along paths and water, trailing litter, terrain shading, specialist habitats and motion |
 | [heroes.md](design/heroes.md) | Primary stats, skills, levels, army, artifacts, mana, governors |
 | [towns-and-economy.md](design/towns-and-economy.md) | Resources, buildings, the creature tech tree, growth, map dwellings and caravans, tavern, income |
 | [factions.md](design/factions.md) | Town groups, playable and non-playable towns, rivalries |

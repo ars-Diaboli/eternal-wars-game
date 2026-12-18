@@ -252,6 +252,10 @@
 | [622](#adr-622-weathered-cliff-faces-2026-12-18) | Weathered cliff faces (2026-12-18) | implemented |
 | [623](#adr-623-walkable-ground-cover-2026-12-18) | Walkable ground cover (2026-12-18) | implemented |
 | [624](#adr-624-forest-edges-and-foothills-2026-12-18) | Forest edges and foothills (2026-12-18) | implemented |
+| [625](#adr-625-plant-communities-and-terrain-detail-2026-12-18) | Plant communities and terrain detail (2026-12-18) | implemented |
+| [626](#adr-626-flat-beaches-and-outer-banks-2026-12-18) | Flat beaches and outer banks (2026-12-18) | implemented |
+| [628](#adr-628-bounded-scenery-loading-2026-12-18) | Bounded scenery loading (2026-12-18) | implemented |
+| [629](#adr-629-matte-ground-and-peat-channels-2026-12-18) | Matte ground and peat channels (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4298,3 +4302,44 @@ Refresh the affected pieces on removal, exploration and river edits. Use the exi
 Fit rock shelves to the oriented footprint and the slope of each blocked cell. Keep a taller core
 with fractured lower ledges and occasional native scrub. Falling timber keeps its authored direction.
 Open ground stays with ADR-623. No movement, generator, save format or simulation changes.
+
+### ADR-625: Plant communities and terrain detail (2026-12-18)
+**Status**: implemented. Extends ADR-623 and ADR-624.
+
+Independent scatter gave open terrain little sense of place. Seed irregular colonies in map coordinates so
+a group can span several cells and cross rendering batches. Pick its growth from slope, shelter and the edges
+the viewer has explored. Stop trails at unexplored or incompatible ground. Give each trail one source so
+reveals and edits can rebuild the affected batches without leaving detached pieces.
+
+Use shared meshes for grass, trail segments and local variants. Replace a share of the ordinary scatter to
+keep the single-cell triangle limit and dense-map budgets. A filtered field per level carries litter, dampness,
+wear and contact shade to the terrain material, so the ground keeps its pattern as blades fade in the distance.
+
+### ADR-626: Flat beaches and outer banks (2026-12-18)
+**Status**: implemented. Extends ADR-478 and ADR-573.
+
+At sea level a flat beach can meet the water along a staircase of equal-height corners. Shape the
+displayed bed near the waterline with a quadratic B-spline over adjacent water cells. The ground mesh,
+object placement and water depth sample the same slope. Keep the centres of single-cell ponds and
+islands on their respective sides of the surface.
+
+The last row of water beyond the playable cells has no rising bank to hide its straight edge.
+Taper the depth there along an irregular contour so foam and transparency follow the same bank.
+Keep the stored relief, terrain and movement rules unchanged.
+
+### ADR-628: Bounded scenery loading (2026-12-18)
+**Status**: implemented. Extends ADR-531 and ADR-572.
+
+On the dense two-level map, opening the editor repeatedly stalled when hundreds of model and
+material requests were in flight. Serial loading opened the map but took over nine seconds.
+Submit scenes and finishes in groups of up to twelve, collect each group before requesting the
+next and hand the loaded resources to the existing model cache on first use. Check both the
+initial load and viewer switches when changing this limit.
+
+### ADR-629: Matte ground and peat channels (2026-12-18)
+**Status**: implemented. Extends ADR-574 and ADR-625.
+
+Broad sun reflections on damp terrain made the ground look like plastic from the adventure camera.
+Let moisture darken low parts of the surface texture. Tint the marsh pattern with peat, moss and
+olive grass to make its contours readable as the light moves. Use the same blend weights for colour
+and reflectivity so the matte finish meets ice and cliffs continuously. Water has its own shader.

@@ -75,16 +75,17 @@ creatures and buildings, heraldic player colours, iconic map objects).
   The editor keeps its labels independently.
 - **Tile grid** (ADR-183): an overlay of thin lines on the tile edges, a setting on this computer: "Show the tile grid on the map" in the
   F10 menu's "Settings" tab, off by default; the map editor has its own "Grid" box, on by default.
-- **Ground clutter** (RMG-20, ADR-425, ADR-434, ADR-554, ADR-562, ADR-623) grows in irregular patches across open tiles.
-  In meadows the wind bends blade tips together and loam shows between the roots. Shorter, thinner patches follow the local
-  palette on dry and cold ground. Moss breaks up woodland leaf litter. Low vines trail across several cells of grass, forest
-  floor or swamp and stop at terrain changes, roads, rivers and known objects.
-  Up to three small pieces per tile add local detail, from ferns, fallen leaves and fungi to shells on beaches, floating
-  plants in shallow water and cinders on lava. Each 16 × 16 square draws a few local varieties with different sizes,
-  turns and shades. The same coordinates on the same level always give the same choices.
-  Clutter is visual, passable and absent from map files and saves. Roads, rivers and occupied cells stay clear according
-  to the viewer's knowledge. Near-camera geometry follows the **Ground clutter** setting in F10 → Settings and the
-  editor's View menu. Both default to on.
+- **Ground clutter** (RMG-20, ADR-425, ADR-434, ADR-554, ADR-562, ADR-623, ADR-625) grows in irregular colonies
+  with quiet ground between them. Neighbouring wildflowers share a dominant species. Short and tall meadow grass,
+  broad woodland blades, windblown highland grass, marsh sedges, dry stems and tundra tussocks bend with the breeze.
+  Grass shortens along roads, thins on steep ground and grows taller in hollows. Ferns, ivy and leaf litter spread
+  from woodland edges. Rushes favour wet banks and floating plants grow in shallow water.
+  Up to three small pieces per tile add local detail, including desert blooms, kelp, frost bushes, frozen shale,
+  cinders, dark flowers, cave fungi, clay flakes and mine timbers. Low vines, roots, branches and drifts of leaves,
+  gravel or wrack can span several cells. They stop at terrain changes, roads, rivers, known objects and unexplored ground.
+  As grass fades with distance, moss, mud, worn soil and contact shade carry the same pattern across the surface.
+  Clutter is passable and absent from map files and saves. The same terrain and known surroundings give the same
+  placement. **Ground clutter** in F10 → Settings and the editor's View menu controls this layer. Both default to on.
 - **Relief** (ADR-075, ADR-181, ADR-182, ADR-478, ADR-483, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the
   battlefield stays flat. Walkable ground lies between **0 and 4 cell widths** high, water below 0, impassable rock above 4; a corner
   where water meets anything else is the shoreline: at 0 a beach; beside walkable ground it may stand up to 4, the lip of a **cliff coast**
@@ -100,7 +101,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   The view evens out the eighths' small terraces
   on walkable ground (a corner with walkable ground round it is drawn as a mean of its near neighbours within 2 eighths of it, and of the
   beach's corners near it, so a bank slopes evenly down to the water), evens out the bed, and rounds the waterline, so a diagonal shore
-  runs straight instead of in tile steps; a cliff coast's edge follows the coast's line the same way; larger steps are drawn as stored.
+  follows a continuous slope even on flat maps. Beyond the last playable cell the water shallows into an irregular
+  strip of exposed bank before the outer cliffs (ADR-626). A cliff coast's edge follows the coast's line, with larger
+  height changes drawn as stored.
   Objects stand on ground levelled to their entrance's height; heroes walk over the slopes; roads, rivers and route markers lie on the
   ground; a click picks the tile under the cursor on any slope. Underground has the same limits and no
   drawn ceiling. Older maps get their terrains' heights, blended, when loaded.
@@ -160,8 +163,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Intensity blends the look with the ordinary week. Blend tiles (1–12, default 6) controls camera adaptation
   across the border. Weekly light lets the time of week modify the look. The sun's direction is shared.
   Weather controls gentle variations in light and gusts. Wind sets their base strength. Particles and Sound
-  enable local effects and ambience. Only explored cells contribute. A filtered terrain tint and sheen mark
-  local differences while the camera adapts to a new region in about three seconds. Low graphics omits
+  enable local effects and ambience. Only explored cells contribute. A filtered terrain tint marks local
+  differences while the camera adapts to a new region in about three seconds. Moisture darkens hollows
+  in matte ground (ADR-629). Marshes have bands of brown peat, cool moss and olive hummocks. Ice, cliff faces
+  and open water keep their own light response. Low graphics omits
   weather particles. These settings never change movement, encounters or battle rules.
 - **Graphics level** (ADR-530, ADR-552): how much the 3D scenes may cost the graphics card, a setting on this computer beside "Atmosphere":
   **High** (default) draws the whole look; **Medium** leaves out the ambient occlusion (with the depth pass it needs, about a quarter of

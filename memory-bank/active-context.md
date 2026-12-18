@@ -6,13 +6,18 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+[Plant communities and terrain detail](decisions/presentation.md#adr-625-plant-communities-and-terrain-detail-2026-12-18)
+cover phases 1–5 of the [ground cover plan](../docs/design/ground-cover-plan.md). Check `game-nature`,
+`editor-nature` and `game-route-and-move` at travel and close zoom. Phase 6 covers environmental motion.
+
+Check [flat beaches and outer banks](decisions/presentation.md#adr-626-flat-beaches-and-outer-banks-2026-12-18)
+with `ShorelineTests`, `editor-coasts` and `game-shores`, including water reaching the map edge.
+Check [matte ground](decisions/presentation.md#adr-629-matte-ground-and-peat-channels-2026-12-18) in marsh
+and cavern light alongside ice and open water.
+
 [Forest edges and foothills](decisions/presentation.md#adr-624-forest-edges-and-foothills-2026-12-18)
 use known scenery. Check adjoining woods and banks in `ForestCanopyTests`, crown silhouettes in
 `game-material-grove`, and fallen timber and exposed shelves in `game-material-deadwood` and `game-ridges`.
-
-[Walkable ground cover](decisions/presentation.md#adr-623-walkable-ground-cover-2026-12-18) shares a
-[mesh bake](../docs/technical/development.md#walkable-ground-cover) across the game and editor.
-Check the grasses, vines and local litter in `game-nature` and `editor-nature` and watch the route in `game-route-and-move`.
 
 [Skylight and aerial perspective](decisions/presentation.md#adr-621-skylight-and-aerial-perspective-2026-12-18) follow the explored air. Compare the same town in `game-day`, `game-dusk` and `game-graphics`. Check [weathered cliff faces](decisions/presentation.md#adr-622-weathered-cliff-faces-2026-12-18) on the diagonal shore in `editor-coasts`.
 

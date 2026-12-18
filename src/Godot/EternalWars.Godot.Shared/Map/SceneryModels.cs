@@ -67,7 +67,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
     private readonly Dictionary<string, SceneryModel?> _loaded = [];
     private readonly Dictionary<(string Row, string Family), SceneryModel?> _found = [];
-    private readonly HashSet<string> _requested = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Resource> _prefetched = new(StringComparer.Ordinal);
     private readonly Dictionary<string, IReadOnlyList<string>> _files = new(StringComparer.Ordinal);
 
     /// <summary>The texture set the models are read from, in pixels (<see cref="ModelTextureSets.Normalized"/>).</summary>
@@ -75,7 +75,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
     /// <summary>
     /// Starts loading on worker threads the files <paramref name="drawn"/> will first be drawn from (ADR-533): a scenery row's first family with
-    /// a file, an object's own file. <see cref="Load"/> then takes each when it is ready instead of reading the files one after another.
+    /// a file, an object's own file. Collect each batch before instantiating or freeing model hierarchies (ADR-628).
     /// </summary>
     public void Prefetch(AdventureMap map, IEnumerable<KnownObject> drawn)
     {
@@ -102,7 +102,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         {
             if (variant is not null)
             {
-                PrefetchFinishes(variant);
+                IncludeFinishes(variant, paths);
             }
 
             paths.UnionWith(variant is not null && ScreeArt.For(variant) is { } scree ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1)
@@ -115,19 +115,27 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
             .Distinct().ToList();
         foreach (var art in dressed.Where(a => a.Role != SceneryRole.Clutter))
         {
-            PrefetchFinishes(art.Model);
+            IncludeFinishes(art.Model, paths);
             paths.UnionWith(ScreeArt.For(art.Model) is { } scree
                 ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1) : FilesOf(FolderOf(art), art.Model).Take(1));
         }
 
-        foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_requested.Contains(p)))
+        // Keep the worker queue short. On a dense map, asking for hundreds of scenes
+        // together can leave Godot waiting for their dependent resources indefinitely.
+        foreach (var batch in paths.Where(p => !_loaded.ContainsKey(p) && !_prefetched.ContainsKey(p)).Chunk(12))
         {
-            if (ResourceLoader.LoadThreadedRequest(path) == Error.Ok)
+            var requests = batch.Where(path => ResourceLoader.LoadThreadedRequest(path) == Error.Ok).ToArray();
+            foreach (var path in requests)
             {
-                _requested.Add(path);
+                if (ResourceLoader.LoadThreadedGet(path) is { } resource)
+                {
+                    _prefetched.Add(path, resource);
+                }
             }
         }
     }
+
+    private Resource TakeResource(string path) => _prefetched.Remove(path, out var resource) ? resource : ResourceLoader.Load(path);
 
     /// <summary>Named set piece, terrain variant, then the original family models.</summary>
     public SceneryModel? Find(AdventureMap map, KnownObject known)
@@ -426,7 +434,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         }
 
         // a file that fails to load (not imported in this app yet) keeps the boxes, as a missing one does
-        var file = (_requested.Remove(path) ? ResourceLoader.LoadThreadedGet(path) : ResourceLoader.Load(path)) as PackedScene;
+        var file = TakeResource(path) as PackedScene;
         if (file is { } loaded)
         {
             using var scene = loaded; // disposed now: the meshes are kept, not the scene (ADR-308)

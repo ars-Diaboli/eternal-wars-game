@@ -26,7 +26,7 @@ internal sealed partial class SceneryModels
         })]);
     }
 
-    private void PrefetchFinishes(string variant)
+    private void IncludeFinishes(string variant, HashSet<string> paths)
     {
         if (MaterialCatalog.Default.For(variant) is not { } binding)
         {
@@ -35,11 +35,9 @@ internal sealed partial class SceneryModels
 
         foreach (var slot in binding.Slots)
         {
-            var path = ModelRoot + slot.Finish.PathFor(Textures);
-            if (!_materials.ContainsKey((slot.Finish.Id, Textures)) && !_requested.Contains(path)
-                && ResourceLoader.LoadThreadedRequest(path) == Error.Ok)
+            if (!_materials.ContainsKey((slot.Finish.Id, Textures)))
             {
-                _requested.Add(path);
+                paths.Add(ModelRoot + slot.Finish.PathFor(Textures));
             }
         }
     }
@@ -53,8 +51,7 @@ internal sealed partial class SceneryModels
         }
 
         var path = ModelRoot + finish.PathFor(Textures);
-        var material = (_requested.Remove(path) ? ResourceLoader.LoadThreadedGet(path) : ResourceLoader.Load(path))
-            as StandardMaterial3D ?? throw new InvalidDataException($"Missing finish {path}");
+        var material = TakeResource(path) as StandardMaterial3D ?? throw new InvalidDataException($"Missing finish {path}");
         bool Matches(Texture2D? texture, string stem) =>
             stem == "-" ? texture is null : texture?.ResourcePath == ModelRoot + MaterialFinish.MapPath(stem, Textures);
         var transparency = finish.Cutout ? BaseMaterial3D.TransparencyEnum.AlphaScissor : BaseMaterial3D.TransparencyEnum.Disabled;

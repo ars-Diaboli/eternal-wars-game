@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-625**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-630**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 72 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 18 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 246 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 250 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -651,3 +651,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [622](presentation.md#adr-622-weathered-cliff-faces-2026-12-18) | presentation | Weathered cliff faces (2026-12-18) | implemented |
 | [623](presentation.md#adr-623-walkable-ground-cover-2026-12-18) | presentation | Walkable ground cover (2026-12-18) | implemented |
 | [624](presentation.md#adr-624-forest-edges-and-foothills-2026-12-18) | presentation | Forest edges and foothills (2026-12-18) | implemented |
+| [625](presentation.md#adr-625-plant-communities-and-terrain-detail-2026-12-18) | presentation | Plant communities and terrain detail (2026-12-18) | implemented |
+| [626](presentation.md#adr-626-flat-beaches-and-outer-banks-2026-12-18) | presentation | Flat beaches and outer banks (2026-12-18) | implemented |
+| [628](presentation.md#adr-628-bounded-scenery-loading-2026-12-18) | presentation | Bounded scenery loading (2026-12-18) | implemented |
+| [629](presentation.md#adr-629-matte-ground-and-peat-channels-2026-12-18) | presentation | Matte ground and peat channels (2026-12-18) | implemented |

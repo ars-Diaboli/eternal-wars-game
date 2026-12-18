@@ -291,6 +291,8 @@ vec2 patch_cells(vec2 p) {
 	return sqrt(nearest);
 }
 
+#include "cover_soil.gdshaderinc"
+
 // Positions are in tiles, independent of texture shifts and camera zoom.
 float ground_pattern(vec2 p, int id) {
 	// Two prevailing directions for wind and strata.
@@ -365,6 +367,11 @@ vec3 patch_tint(int terrain, float t, vec3 slope) {
 			* mix(vec3(1.09, 1.08, 1.06), vec3(0.79, 0.90, 1.0), flank);
 	}
 	if (palette == 2) {
+		if (terrain == SWAMP) {
+			// Peat in the drainage channels, cool moss at the margins and olive on the hummocks.
+			vec3 moss = mix(vec3(1.40, 0.59, 0.47), vec3(0.74, 1.04, 1.17), smoothstep(0.06, 0.52, t));
+			return mix(moss, vec3(1.79, 1.52, 1.06), smoothstep(0.48, 0.96, t));
+		}
 		return mix(vec3(0.40, 0.61, 0.76), vec3(1.53, 1.30, 1.04), t);
 	}
 	if (palette == 3 || palette == 4) {
@@ -470,6 +477,7 @@ void fragment() {
 	float ground_height = 0.0;
 	float grass = float(terrains.x == grass_id);
 	float woodland = float(terrains.x == FOREST_FLOOR);
+	float soil = float(terrains.x != ICE);
 	// Most pixels need one pattern. Only evaluate additional patterns inside the blend band.
 	vec4 patch_t = vec4(0.0);
 	int count = influence.x >= 1.0 ? 1 : 4;
@@ -517,6 +525,7 @@ void fragment() {
 		ground_height = dot(heights - influence, share) / total;
 		grass = dot(vec4(equal(terrains, ivec4(grass_id))), share) / total;
 		woodland = dot(vec4(equal(terrains, ivec4(FOREST_FLOOR))), share) / total;
+		soil = dot(vec4(notEqual(terrains, ivec4(ICE))), share) / total;
 	}
 
 	// The normal map read from above: its X along the map's x, its Y (up the picture) along -z.
@@ -588,6 +597,7 @@ void fragment() {
 		glow *= ground_share / shares;
 		grass *= ground_share / shares;
 		woodland *= ground_share / shares;
+		soil *= ground_share / shares;
 		light_bend = (light_bend * ground_share + rock_bend * rock_share) / shares;
 	}
 
@@ -635,7 +645,8 @@ void fragment() {
 
 	float elevation = local_position.y - sea_y;
 	if (elevation > -0.2 && elevation < 0.84 && up_normal.y > 0.35) {
-		float beach = shore_proximity(at) * smoothstep(-0.2, 0.0, elevation) * smoothstep(0.35, 0.82, up_normal.y);
+		float beach = shore_proximity(at + bend * 0.44 + wobble * 0.22 + flecks * 0.08)
+			* smoothstep(-0.2, 0.0, elevation) * smoothstep(0.35, 0.82, up_normal.y);
 		float bank = elevation + (value_noise(at * 4.2) - 0.5) * 0.18 + (value_noise(at * 16.0) - 0.5) * 0.1;
 		float sand = (1.0 - smoothstep(0.28, 0.69, bank)) * beach;
 		float soaked = (1.0 - smoothstep(0.09, 0.33, bank)) * beach;
@@ -643,12 +654,16 @@ void fragment() {
 			(0.6 * value_noise(at * 22.0) + 0.87 * value_noise(at * 69.0)));
 		color = mix(color, shingle, sand * 0.78);
 		color *= 1.0 - 0.65 * soaked;
-		detail.z = mix(detail.z, 0.45, soaked * smoothstep(-0.06, 0.04, bank));
 	}
 
 	vec2 edge = at + 0.5; // tile edges lie on whole numbers
 	// Only on the map's own tiles, not on the ground that continues past its edge under the fog.
 	float on_map = step(0.0, min(min(edge.x, edge.y), min(map_size.x - edge.x, map_size.y - edge.y)));
+
+	if (has_cover && on_map > 0.0 && steep < 1.0 && elevation > -0.05 && !water.x) {
+		float cover = (1.0 - steep) * smoothstep(-0.05, 0.03, elevation);
+		cover_soil(color, detail, at, wobble, flecks, ground_height, terrains.x, influence.x, cover);
+	}
 
 	// Viewer-owned footprint marks (ADR-605). Keep the underlying snow, sand and rock visible through wear.
 	vec3 marks = textureLod(object_ground, (edge + wobble * 0.18 + flecks * 0.11) / map_size, 0.0).rgb;
@@ -675,7 +690,10 @@ void fragment() {
 	if (has_air) {
 		vec4 air = textureLod(air_map, edge / map_size, 1.3);
 		color *= air.rgb * (255.0 / 200.0);
-		detail.z = mix(detail.z, min(detail.z, 0.32), air.a * (1.0 - steep));
+		// Damp soil darkens first in the low parts of the texture. Keep the pattern
+		// anchored to the ground as the camera and sun move.
+		float hollows = smoothstep(0.21, 0.75, 1.0 - ground_height + 0.31 * bend.x + 0.17 * flecks.y);
+		color *= 1.0 - air.a * soil * (0.03 + 0.17 * hollows);
 		glow *= 1.0 + max(0.0, air.r - air.b) * 2.0;
 	}
 
@@ -704,7 +722,9 @@ void fragment() {
 
 	ALBEDO = color;
 	EMISSION = glow * glow_energy;
-	ROUGHNESS = detail.z;
+	// Matte ground blends into the original ice and cliff finishes along their actual contours.
+	SPECULAR = 0.5 * (1.0 - soil);
+	ROUGHNESS = mix(detail.z, max(detail.z, 0.84), soil);
 	// The map is lit mostly by the sun, so the occlusion darkens direct light as well, not only the (faint) ambient light.
 	AO = pow(detail.w, occlusion_power);
 	AO_LIGHT_AFFECT = occlusion_light_affect;
