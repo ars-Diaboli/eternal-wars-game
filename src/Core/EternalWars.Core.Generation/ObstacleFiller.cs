@@ -171,7 +171,7 @@ public static class ObstacleFiller
     }
 
     /// <summary>
-    /// Fills the zone's fillable ground with pieces drawn on random tiles until <paramref name="target"/> tiles are filled: large pieces until
+    /// Fills shuffled sites in landscape priority order until <paramref name="target"/> tiles are filled: large pieces until
     /// <paramref name="largeGoal"/> tiles are (half the share; in a mirror image, as many more as the copy lost of its large pieces), then any.
     /// </summary>
     private static List<Scenery> Scatter(GeneratedMap map, int zone, int target, int filled, SceneryPieces scenery, GameRandom random,
@@ -189,12 +189,19 @@ public static class ObstacleFiller
         // (target - water) / (land - water) at or above the zone's minimum (ADR-580).
         var minimum = (int)(DensityTarget.Scenery(density)?.Min ?? 0);
         var waterBudget = ((100 * target) - (minimum * (tiles.Count + filled))) / (100 - minimum) - flooded;
+        // Leave room for non-native passage tiles as well as native terrain in a player's start.
+        if (map.Towns.Any(t => t.Zone == zone && t.Slot.HasValue))
+        {
+            waterBudget = Math.Min(waterBudget, (tiles.Count + filled) / 40 - flooded);
+        }
         var free = tiles.ToHashSet();
         var fitting = new List<SceneryPieces.Piece>();
         Func<MapPosition, bool> open = free.Contains;
         Func<MapPosition, TerrainType> terrainAt = map.Map.GetTerrain;
         near ??= new SceneryNeighbourhood(); // like grows by like (ADR-555)
-        Func<string, int> affinity = near.Affinity;
+        var anchor = default(MapPosition);
+        int Affinity(string kind) => near.Affinity(kind) * map.Landscape.Weight(anchor, kind);
+        Func<string, int> affinity = Affinity;
         foreach (var large in new[] { true, false })
         {
             var goal = large ? Math.Min(target, largeGoal) : target;
@@ -205,7 +212,7 @@ public static class ObstacleFiller
                 (order[i], order[j]) = (order[j], order[i]);
             }
 
-            foreach (var tile in order)
+            foreach (var tile in order.OrderBy(t => map.Landscape.Priority(t, large)))
             {
                 if (filled >= goal)
                 {
@@ -237,6 +244,7 @@ public static class ObstacleFiller
                     continue;
                 }
 
+                anchor = tile;
                 near.Look(tile);
                 var chosen = fitting.Count == 0 ? scenery.Of(map.Definition(SceneryPlacer.Fallback)) : SceneryPlacer.Pick(fitting, terrain, random, affinity);
                 var piece = map.Add((Scenery)MapObject.Create(map.NextId(), chosen.Definition, chosen.TopLeft(tile)));

@@ -171,7 +171,7 @@ public class MinePileTests
     [Fact]
     public void AMineSwap_GivesThePilesBesideAPlace_ToTheMineThatTookIt()
     {
-        var map = MapGenerator.Generate(Shipped("duel"), 72, 17); // v37 swaps mines with piles
+        var map = MapGenerator.Generate(Shipped("duel"), 72, 16); // v39 swaps mines with piles
         var swaps = map.Repairs.Where(r => r.StartsWith("Mines:", StringComparison.Ordinal)).ToList();
         Assert.NotEmpty(swaps);
         var swapped = map.Objects.OfType<Mine>().Where(m => swaps.Any(s => s.Contains($" at {m.VisitPosition} ", StringComparison.Ordinal))).ToList();

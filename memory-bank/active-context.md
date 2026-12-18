@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Check [geography-aware generation](decisions/random-maps-and-editor.md#adr-637-geography-aware-generation-2026-12-18)
+with `GeographyTests` and the simulator's `maps` sweep. In seed 1 of Free for all, check the woodland by the
+northern sawmill and the road across the river. Use Duel to check the first town's clearing and mine routes.
+
 Check the Celestial Abyss starfield in Dark at travel and overview zoom, and
 [Parchment, Clouds and remembered land](decisions/presentation.md#adr-636-parchment-clouds-and-remembered-land-2026-12-18)
 in `game-fog-looks`, `game-map-frame`, `game-fog-sites` and `game-fog-memory`. Compare the sawmill's last sighting with the live site.
@@ -63,7 +67,7 @@ Game debug builds show a live FPS counter below the resource bar. F3 still contr
 
 [Object surroundings](decisions/presentation.md#adr-605-object-surroundings-on-the-drawn-map-2026-12-17) follow drawn footprints and viewer knowledge. Check for unchanged terrain under collectables in game-pickups and editor-pickups.
 
-[Winter scenery](decisions/presentation.md#adr-604-snow-on-nature-models-2026-12-17) uses terrain-driven snow cover and conifers. Generator v38 favours treeline stands on snow.
+[Winter scenery](decisions/presentation.md#adr-604-snow-on-nature-models-2026-12-17) uses terrain-driven snow cover and conifers. The generator favours treeline stands on snow.
 
 [Adventure map labels](decisions/presentation.md#adr-602-optional-labels-at-explored-entrances-2026-12-17) are opt-in and follow entrance exploration for each player.
 

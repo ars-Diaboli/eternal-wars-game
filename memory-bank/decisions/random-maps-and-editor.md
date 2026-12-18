@@ -80,6 +80,7 @@
 | [564](#adr-564-the-ridges-and-red-rock-models-ten-packs-for-the-wasteland-rocky-ground-sand-and-the-cursed-lands-the-butte-kind-generator-version-33-owner-adr-554-adr-561-adr-562-adr-563-2026-12-14) | The ridges and red-rock models: ten packs for the wasteland, rocky ground, sand and the cursed lands; the butte kind; generator version 33 (owner, ADR-554, ADR-561, ADR-562, ADR-563, 2026-12-14) | implemented |
 | [597](#adr-597-curved-zone-borders-2026-12-17) | Curved zone borders (2026-12-17) | implemented |
 | [631](#adr-631-built-in-landscape-stamps-2026-12-18) | Built-in landscape stamps (2026-12-18) | implemented |
+| [637](#adr-637-geography-aware-generation-2026-12-18) | Geography-aware generation (2026-12-18) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -2082,3 +2083,20 @@ groups each click into one history step. The resulting map needs only its ordina
 Keep the embedded collection separate from personal files so a saved variation can share a name with its
 original. Routes reach the edges and leave an approach to each site. A map author chooses where to connect
 them, preserving the generator's route, reward and guard budgets.
+
+### ADR-637: Geography-aware generation (2026-12-18)
+
+The owner wants the ground, routes and objects in a random map to tell a consistent story. Share a seeded
+estimate of elevation, moisture and channels across the [generation stages](../../docs/design/random-maps.md#pipeline).
+Average the values across each template symmetry before scoring sites. Use independent streams per level
+so adding a hill consumes no rolls for treasure or guards. Keep local influences in the generation attempt.
+The map file still contains ordinary terrain, heights, objects, roads and rivers.
+
+Choose among legal placements and keep the original search as a fallback for constrained sites. Use finite
+costs for difficult grades and crossings so a necessary route remains possible. Preserve the template's
+zone graph, native ground, density and reward budgets, guard checks and final fairness tests.
+
+These choices change seeded layouts. Generator v39 replaces the twelve map digests and both AI work
+samples, whose commands and explored tiles depend on those maps. Grade-aware A* visits 7,839 tiles
+across the 16 searches in the Duel road fixture. Duel seed 16 and Six Banners seed 49 exercise the mine
+and guard repairs respectively on the new layouts.

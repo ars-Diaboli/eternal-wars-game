@@ -11,12 +11,15 @@ namespace EternalWars.Core.Generation;
 /// </summary>
 public sealed class GeneratedTerrain
 {
-    internal GeneratedTerrain(AdventureMap map, ZoneLayout layout, IReadOnlyDictionary<(int A, int B), IReadOnlyList<MapPosition>> walls)
+    internal GeneratedTerrain(AdventureMap map, ZoneLayout layout, IReadOnlyDictionary<(int A, int B), IReadOnlyList<MapPosition>> walls, Geography geography)
     {
         Map = map;
         Layout = layout;
         Walls = walls;
+        Geography = geography;
     }
+
+    internal Geography Geography { get; }
 
     public AdventureMap Map { get; }
 
@@ -81,6 +84,7 @@ public static class TerrainPainter
         var size = layout.Size;
         var streams = new SeedStreams(seed);
         var map = new AdventureMap(size, size, layout.Levels) { Name = template.Name, Description = template.Description };
+        var geography = new Geography(map, layout, streams);
         var walls = new Dictionary<(int, int), List<MapPosition>>();
 
         for (var level = 0; level < layout.Levels; level++)
@@ -92,7 +96,7 @@ public static class TerrainPainter
             var rock = new bool[size * size];
             foreach (var (zone, zoneTiles) in tiles.Where(t => t.Value.Count > 0))
             {
-                PaintZone(map, layout, template.Zones[zone], zoneTiles, level, streams.For("terrain", template.RollZone(zone)), streams.For("atmosphere", template.RollZone(zone)), StartTown(template.Zones[zone], startTowns), terrains);
+                PaintZone(map, geography, template.Zones[zone], zoneTiles, level, streams.For("terrain", template.RollZone(zone)), streams.For("atmosphere", template.RollZone(zone)), StartTown(template.Zones[zone], startTowns), terrains);
             }
 
             RaiseWalls(map, layout, level, rock, walls);
@@ -102,15 +106,15 @@ public static class TerrainPainter
             }
         }
 
-        return new GeneratedTerrain(map, layout, walls.ToDictionary(w => w.Key, w => (IReadOnlyList<MapPosition>)w.Value));
+        return new GeneratedTerrain(map, layout, walls.ToDictionary(w => w.Key, w => (IReadOnlyList<MapPosition>)w.Value), geography);
     }
 
     private static string? StartTown(TemplateZone zone, IReadOnlyDictionary<int, string>? startTowns) =>
         zone.Type is ZoneType.PlayerStart or ZoneType.AiStart && zone.Owner is { } slot && startTowns is not null && startTowns.TryGetValue(slot, out var town) ? town : null;
 
-    private static void PaintZone(AdventureMap map, ZoneLayout layout, TemplateZone zone, List<int> tiles, int level, GameRandom random, GameRandom weather, string? startTown, TerrainCatalog terrains)
+    private static void PaintZone(AdventureMap map, Geography geography, TemplateZone zone, List<int> tiles, int level, GameRandom random, GameRandom weather, string? startTown, TerrainCatalog terrains)
     {
-        var size = layout.Size;
+        var size = map.Width;
         var allowed = zone.Terrains is { Count: > 0 } list ? list : DefaultPool(level);
         var natives = startTown is null ? [] : NativeTerrains(startTown, terrains);
         if (natives.Count > 0)
@@ -142,43 +146,39 @@ public static class TerrainPainter
             return;
         }
 
-        var inZone = tiles.ToHashSet();
+        var inZone = tiles.Select((t, i) => (t, i)).ToDictionary(p => p.t, p => p.i);
         var count = Math.Min(4, 1 + (tiles.Count / 1500));
         for (var i = 0; i < count; i++)
         {
             var share = 3 + random.Next(6); // percent of the zone
-            Grow(map, layout, inZone, tiles[random.Next(tiles.Count)], Math.Max(6, tiles.Count * share / 100 / count), level, patches[random.Next(patches.Count)], random);
+            var start = random.Next(tiles.Count);
+            var ground = patches[random.Next(patches.Count)];
+            var centre = Geography.Prefer(tiles, start, t => geography.At(new(t % size, t / size, level)).Suitability(ground));
+            Grow(map, geography, inZone, centre, Math.Max(6, tiles.Count * share / 100 / count), level, ground);
         }
     }
 
-    /// <summary>Paints a blob of at most <paramref name="count"/> tiles of the zone, growing from a tile by repeatedly taking a random tile next to it.</summary>
-    private static void Grow(AdventureMap map, ZoneLayout layout, HashSet<int> inZone, int start, int count, int level, TerrainType terrain, GameRandom random)
+    /// <summary>Grow a connected patch along contours. Distance keeps the patch compact and layout order breaks mirrored ties.</summary>
+    private static void Grow(AdventureMap map, Geography geography, Dictionary<int, int> inZone, int start, int count, int level, TerrainType terrain)
     {
-        var size = layout.Size;
-        var taken = new HashSet<int> { start };
-        var frontier = new List<int> { start };
-        while (taken.Count < count && frontier.Count > 0)
+        var size = map.Width;
+        var seen = new HashSet<int> { start };
+        var frontier = new PriorityQueue<MapPosition, (int Cost, int Order)>();
+        var origin = new MapPosition(start % size, start / size, level);
+        frontier.Enqueue(origin, (0, 0));
+        while (count-- > 0 && frontier.TryDequeue(out var current, out _))
         {
-            var at = random.Next(frontier.Count);
-            var current = frontier[at];
-            var open = Four.Select(d => (X: (current % size) + d.Dx, Y: (current / size) + d.Dy))
-                .Where(p => p.X >= 0 && p.Y >= 0 && p.X < size && p.Y < size)
-                .Select(p => (p.Y * size) + p.X)
-                .Where(t => inZone.Contains(t) && !taken.Contains(t)).ToList();
-            if (open.Count == 0)
+            map.SetTerrain(current, terrain);
+            foreach (var (dx, dy) in Four)
             {
-                frontier.RemoveAt(at);
-                continue;
+                var next = current.Offset(dx, dy);
+                var index = next.Y * size + next.X;
+                if (!map.Contains(next) || !inZone.TryGetValue(index, out var order) || !seen.Add(index)) continue;
+                var x = next.X - origin.X;
+                var y = next.Y - origin.Y;
+                var cost = x * x + y * y - geography.At(next).Suitability(terrain);
+                frontier.Enqueue(next, (cost, order));
             }
-
-            var next = open[random.Next(open.Count)];
-            taken.Add(next);
-            frontier.Add(next);
-        }
-
-        foreach (var tile in taken)
-        {
-            map.SetTerrain(new MapPosition(tile % size, tile / size, level), terrain);
         }
     }
 

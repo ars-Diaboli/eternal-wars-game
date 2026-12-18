@@ -118,16 +118,17 @@ even after terrain patches and roads have been added. Unset zones follow each ti
 | Stage | Class | Does |
 |---|---|---|
 | 1 | `ZoneLayouter` | Places zones from the connection graph and balances their areas on curved Voronoi borders, or cuts rectangles |
-| 2 | `TerrainPainter` | Terrain per zone, walls between zones |
+| 2 | `TerrainPainter` | Shared landforms, terrain patches and walls between zones |
 | 3 | `ConnectionPlacer` | Passages, their guards (`GuardPicker`), gates and portals |
-| 4 | `SettlementPlacer` | Player towns, neutral towns with garrisons, mines with guards and the piles beside them, resource piles; each town's clearing |
-| 5 | `RoadPlacer` | Roads: towns of a zone, passages, gates, the nearest lumber mill and ore mine in zones with a town |
-| 5b | `RiverPlacer` | About half the zones get a river from the foot of one wall to the farthest foot of another, look by terrain (MAP-26) |
+| 4 | `SettlementPlacer` | Towns and clearings on level sites where possible, neutral garrisons, mines and guards, resource piles |
+| 5 | `RoadPlacer` | Routes by grade between towns, passages, gates and the chosen mines |
+| 5b | `RiverPlacer` | Rivers from high ground to lower outlets, with the river type set by the spring's terrain |
 | 5c | `ZonePaths` | The free paths of each zone (below) |
-| 6 | `TreasurePlacer` | Treasure by value band in piles, each in a pocket beside a path; valuable piles guarded on their mouth in Area mode and sealed; then the obelisks, unguarded (ADR-140), and a sign a zone (`SignPlacer`); then every entrance gets its spur to a path (`ZonePaths.Join`) |
-| 6b | `ObstacleFiller` | Fills the zone's density's share of what the paths, objects and clearings leave with [scenery](adventure-map.md#scenery-and-rivers) (below) |
+| 6 | `TreasurePlacer` | Treasure by value band in pockets near paths, banks or settlements. Valuable piles get an Area guard and seals. After unguarded obelisks (ADR-140) and a sign per zone (`SignPlacer`), `ZonePaths.Join` connects every entrance to a path. |
+| 6b | `ObstacleFiller` | Spends the zone's [scenery](adventure-map.md#scenery-and-rivers) budget according to landforms and nearby features |
 | 6c | `WaterBodies` | Each pond or lake piece becomes deep water on its blocked tiles (a lake on snow keeps its frozen model); water blocks as the piece did (ADR-478) |
-| 7 | `ScenarioAssembler` | Players, owners, picked towns and heroes; empty slots stay neutral |
+| 6d | `ReliefPainter`, `ReliefShaper` | Blend the terrain heights with the shared landforms, lower channels and level footprints ([relief](#relief)) |
+| 7 | `ScenarioAssembler` | Players, owners, picked towns and heroes. Empty slots stay neutral |
 | 8 | `MapFairness` | Reachability and fairness (below) |
 
 - <a id="mine-piles"></a>**Piles by mines** (RMG-23, ADR-557; unless the template turns them off): after a zone's mines, each mine rolls
@@ -143,8 +144,19 @@ even after terrain patches and roads have been added. Unset zones follow each ti
   zones share the same bends. The generator balances areas on the curved layout before placing
   walls and crossings. A wide pass can widen only within the two zones it connects.
 - **No free-roaming monsters** (RMG-3): monsters guard passages and gates (Classic), mines (their own guard) and treasure (Area, ADR-065).
-- **Roads** (RMG-4): each zone's hub is its first town or its middle; the cheapest way over walkable ground, merging with roads already laid.
+- **Geography** (ADR-637) gives each level a seeded pattern of ridges, valleys, moisture and channels.
+  Corresponding tiles in mirrored zones share these values. Secondary terrain grows in connected patches
+  inside the allowed terrain list. Rough ground favours heights, swamp favours wet hollows and woodland
+  favours moist, moderate ground. Towns prefer level footprints, sawmills favour woodland, mercury mines
+  favour wet ground and other mines favour high or rocky ground. Each choice compares up to twelve legal
+  sites. A starting town stays near the zone centre.
+- **Roads** (RMG-4, ADR-637) connect each zone's first town or central tile to its destinations. Existing
+  roads are cheapest. A steep grade or ridge can justify a detour, but a route can still cross a pass.
   Later objects keep off roads, passages and free paths.
+- **Rivers** (MAP-26, ADR-637) have a one-in-two chance per zone. The spring favours high ground by
+  rock or, if there is none, the map edge. The generator looks for a lower outlet at least seven tiles away
+  in the same connected area. It skips the river if none fits. A course can cross a road or a low saddle
+  but favours damp hollows and avoids running along roads and map edges.
 - <a id="free-paths-and-obstacle-fill"></a>**Free paths and obstacle fill** (ADR-416): scenery comes last and fills the ground off a network of free paths, so a dense zone is
   corridors between obstacles and every object stays reachable.
   - **Paths** (`ZonePaths`, a zone with obstacles): the nodes are the zone's tile of every passage, the middle of a zone without a town,
@@ -167,7 +179,12 @@ even after terrain patches and roads have been added. Unset zones follow each ti
     volcanoes, craters, ice ridges; the dead: dead trees, deadwood, bones, skeletons, blighted thorns and trees, graves; the wet: marsh,
     backwater, shore wrecks and driftwood, ponds, lakes, mires; the desert: cacti, scrub, dunes; the village:
     hamlet buildings, farmyard props). A fill lays at most one giant skeleton, three hamlet buildings and three farmyard props; a zone's
-    treasure seals are one fill. The editor's scatter does the same.
+    treasure seals are one fill. The editor's scatter shares these grouping rules.
+  - **Surroundings** (ADR-637) guide the generator's fill order and weights. Woods gather by sawmills,
+    stone by mines, and scrub and trees around water. Ponds favour low ground, river outlets and water
+    wheels without a river. In a start zone the scatter pass limits new water to one tile in forty of its
+    fillable ground. Scenery fills the surroundings of towns and large landmarks last, keeping views open
+    where the zone's density allows.
   - **Mirrored zones** (ADR-117, ADR-425): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned
     to lie as the image, or a piece of the same shape made for the image's ground where the terrain differs (a start zone's terrain is its
     town's), one of its own kind first; the copy and the image's own fill are one fill, so landmarks stand in no more often than a fill lays
@@ -177,7 +194,9 @@ even after terrain patches and roads have been added. Unset zones follow each ti
     laid elsewhere in the image as large pieces, and the image is topped up to its own share. The paths choose by the first zone's frame
     too. So an image's share filled is the same and its landmarks and number of pieces close to its first zone's.
 - **Treasure** (RMG-1, ADR-418): each band gives its count of piles, or its density × the zone's tiles / 500 (rounded), each worth a value
-  drawn in the band. A pile is one to five objects that share its value exactly:
+  drawn in the band. Water wheels favour banks of rivers other than lava. Ruins, taverns and markets favour
+  roads or towns. If no such pocket fits, the normal placement search applies with the same guards and value.
+  A pile is one to five objects that share its value exactly:
   - One pile in 3 (`TreasurePlacer.SiteOdds`) is one [map object](adventure-map.md#shared-object-rules) worth between half the value and the
     value, drawn by weight from `TreasureSites`: loot (Lean To 600 … Warrior's Tomb 4000), providers 1000–4000, buffs 500 (Stables 1000),
     power-ups 1500–3000 (Library 10000), Observatory 750, Factory 1500, Town Gate 3000 (once per map), Prison 5000, Hill Fort 7000, banks
@@ -267,10 +286,11 @@ even after terrain patches and roads have been added. Unset zones follow each ti
 gives every tile corner its terrain's height ([the table and limits](presentation.md#art-direction)), blended over about 3 tiles where
 terrains meet; rock rises as a cliff from the walkable ground at its foot and deep water's bed sinks away from the shore. A pond or lake
 that became water is ringed by beaches, the bank sloping down to the waterline, or, one time in two on land at least 0.75 cell high (its
-own stream, `coasts`), by cliffs: the ground runs level to the water's edge and drops into deep water. Then noise from
-the seed: ±0.25 cell widths on walkable ground (none on ice, the shoreline or under water), dunes of ±0.15 in rows on sand (each zone draws
-their direction), crags of ±0.75 on rock. It draws only from its own streams (`heights` and `crags` per level, `dunes` per zone), so nothing
-else on the map depends on it. The ground under each multi-tile object's footprint is then levelled to its entrance's height; roads and rivers follow the ground.
+own stream, `coasts`), by cliffs where the ground runs level to the edge and drops into deep water.
+The shared ridges and valleys, a slight dip along rivers and local noise together vary walkable ground
+by at most ±0.25 cell widths (none on ice, the shoreline or under water). Sand adds rows of dunes of
+±0.15 in a direction drawn per zone. Rock has crags of ±0.75. The generator then levels the ground
+under each multi-tile object to its entrance's height. Roads and rivers follow the finished surface.
 
 ## Editor
 **Generate** (the Generate panel, `EditorMapGenerator.Generate`, ADR-087) opens a new map (and undo history) like "New": a template (refused with errors), a size,
