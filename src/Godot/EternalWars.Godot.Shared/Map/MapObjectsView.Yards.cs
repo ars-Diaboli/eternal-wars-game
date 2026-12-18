@@ -12,7 +12,7 @@ namespace EternalWars.Godot.Shared.Map;
 
 public partial class MapObjectsView
 {
-    // Only hamlets use neighbouring ground. Defer until all known footprints have been indexed,
+    // Hamlets use neighbouring ground. Defer until all known footprints have been indexed,
     // including those drawn later in a sliced build or newly remembered by the next viewer.
     private sealed record Yard(KnownObject Owner, Transform3D Place, CornerArea Area)
     {
@@ -59,7 +59,7 @@ public partial class MapObjectsView
 
         foreach (var (art, place, brightness) in dressed)
         {
-            AddArt(art, place, new Color(brightness, brightness, brightness), cells);
+            AddArt(art, SceneryFit.Seat(_context.State.Map, known, art, place), new Color(brightness, brightness, brightness), cells);
         }
     }
 

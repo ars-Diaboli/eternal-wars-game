@@ -104,6 +104,9 @@ public static class SceneryDressing
             || SceneryTable.KindOf(definition) is "tree" or "forest" or "dead-tree" or "bush" or "mushrooms" or "bones" or "flowers";
     }
 
+    internal static float Sample(MapPosition tile, int channel) =>
+        Unit(Hash((uint)tile.X, (uint)tile.Y, (uint)tile.Level, 0xD5ED86F3UL), channel);
+
     /// <summary>A piece's models while they are worked out.</summary>
     private sealed class Dressing
     {
@@ -162,15 +165,30 @@ public static class SceneryDressing
             foreach (var (dx, dy) in _cells)
             {
                 var draw = Draw(dx, dy, 1);
+                var open = Open(dx, dy);
                 var reach = _cells.Count == 1 ? 0.1f : 0.18f;
-                Grow(dress, dx, dy, dx + Spread(draw, 2, reach), dy + Spread(draw, 3, reach), draw, 1f);
-
-                if (group && _blocked.Contains((dx + 1, dy)) && _blocked.Contains((dx, dy + 1)) && _blocked.Contains((dx + 1, dy + 1)) && Unit(draw, 6) < 0.55f)
+                var x = dx + Spread(draw, 2, reach);
+                var y = dy + Spread(draw, 3, reach);
+                // Pull trunks back from an exposed lip. Leave room for a lower layer at the edge.
+                foreach (var side in open)
                 {
-                    Grow(dress, dx, dy, dx + 0.5f + Spread(draw, 7, 0.1f), dy + 0.5f + Spread(draw, 8, 0.1f), Draw(dx, dy, 2), 0.85f);
+                    x -= side.Dx * 0.08f;
+                    y -= side.Dy * 0.08f;
                 }
 
-                var open = Open(dx, dy);
+                Grow(dress, dx, dy, x, y, draw, 1f);
+
+                if (group && _blocked.Contains((dx + 1, dy)) && _blocked.Contains((dx, dy + 1)) && _blocked.Contains((dx + 1, dy + 1)))
+                {
+                    // Leave small breaks in the canopy. The lower growth still fills blocked ground.
+                    var gap = Unit(draw, 6);
+                    if (gap < 0.55f)
+                    {
+                        Grow(gap < 0.36f ? dress : SceneryArt.Undergrowth, dx, dy,
+                            dx + 0.5f + Spread(draw, 7, 0.1f), dy + 0.5f + Spread(draw, 8, 0.1f), Draw(dx, dy, 2), 0.85f);
+                    }
+                }
+
                 if (_cells.Count == 1)
                 {
                     // A lone tree: a shrub (one in five) or a stone or log (one in ten) at its foot.
@@ -184,18 +202,25 @@ public static class SceneryDressing
                     continue;
                 }
 
-                // A group's open sides: shrubs (one side in three) or a log or stone (one in ten).
+                // Young growth favours sheltered pockets. Thin it on steep faces and exposed ledges.
+                var tile = _position.Offset(dx, dy);
+                var patch = Sample(new MapPosition(tile.X / 3, tile.Y / 3, tile.Level), 23);
+                var cover = 0.19f + (0.32f * patch);
                 for (var i = 0; i < open.Count; i++)
                 {
                     var sideDraw = Draw(dx, dy, 10 + i);
                     var roll = Unit(sideDraw, 0);
-                    if (roll < 0.33f)
+                    var side = open[i];
+                    var drop = _map.Contains(tile) ? _map.GroundHeightAt(tile) -
+                        _map.GroundHeightAt(tile.Level, tile.X + side.Dx * 0.5f, tile.Y + side.Dy * 0.5f) : 0f;
+                    var chance = cover - Math.Clamp(drop, -0.1f, 0.18f);
+                    if (roll < chance)
                     {
-                        Foot(SceneryArt.Undergrowth, dx, dy, open[i], sideDraw, 0.75f);
+                        Foot(SceneryArt.Undergrowth, dx, dy, side, sideDraw, 0.56f + (0.36f * patch));
                     }
-                    else if (roll < 0.43f)
+                    else if (roll < chance + 0.1f)
                     {
-                        Foot(SceneryArt.Accent, dx, dy, open[i], sideDraw, 0.8f);
+                        Foot(SceneryArt.Accent, dx, dy, side, sideDraw, 0.64f);
                     }
                 }
             }

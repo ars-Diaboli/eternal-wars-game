@@ -251,6 +251,7 @@
 | [621](#adr-621-skylight-and-aerial-perspective-2026-12-18) | Skylight and aerial perspective (2026-12-18) | implemented |
 | [622](#adr-622-weathered-cliff-faces-2026-12-18) | Weathered cliff faces (2026-12-18) | implemented |
 | [623](#adr-623-walkable-ground-cover-2026-12-18) | Walkable ground cover (2026-12-18) | implemented |
+| [624](#adr-624-forest-edges-and-foothills-2026-12-18) | Forest edges and foothills (2026-12-18) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4286,3 +4287,14 @@ the viewer knows invalidate nearby roots across batch boundaries. Movement, map 
 Keep the source models for art work and bake their albedo and simplified geometry into a single named mesh pack.
 It supplies both scatter and flower beds at all texture settings. Preserve the full 1,024 px terrain colour and
 height layers. Filter the packed lighting channels to 640 px to keep the dense map within its video memory budget.
+
+### ADR-624: Forest edges and foothills (2026-12-18)
+**Status**: implemented. Extends ADR-554 and ADR-609.
+
+The edges of separate tree pieces can meet in the middle of a forest. Size the canopy after the
+view indexes known trees, so placement order cannot create a seam or reveal a hidden neighbour.
+Refresh the affected pieces on removal, exploration and river edits. Use the existing scenery batches.
+
+Fit rock shelves to the oriented footprint and the slope of each blocked cell. Keep a taller core
+with fractured lower ledges and occasional native scrub. Falling timber keeps its authored direction.
+Open ground stays with ADR-623. No movement, generator, save format or simulation changes.

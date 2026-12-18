@@ -334,10 +334,11 @@ Rules: [shared object rules](#shared-object-rules).
 - **Nature models** (ADR-554, `scenery-models.csv`): trees, dead trees, shrubs, obstacles, remains, farm buildings and ground plants,
   each listed for two grounds or more (never one alone). A tree, forest, dead-tree, bush, mushroom, bones or flower piece is drawn from
   them: a model a blocked cell, made for that cell's ground. A wood is mostly the one or two species of the 7 × 7 stand it grows in, with a
-  few others. A group gets more trees where four of its cells meet, and shrubs, logs or stones along its open sides. A lone tree sometimes
-  has a shrub or a stone at its foot. Every model is turned at random and sized within a tenth of its size. One made to be seen from the
+  few others. Where four cells meet a lower shrub can break up the tree canopy. Shrubs cluster in sheltered patches
+  and thin out on steep lips. A lone tree sometimes has a shrub or a stone at its foot. Each model gets up to 10% variation
+  in size before the [canopy and foothill adjustments](presentation.md#art-direction). One made to be seen from the
   front turns at most 45° off the way its piece lies; one larger than a tile lies along its footprint (end for end, a square one any
-  quarter). The look comes from the tiles alone: nothing is saved, and the same piece looks the same in the editor and in every game.
+  quarter). The editor and game share the same placement rules. The game uses only the viewer's known surroundings.
   The **obstacles** are one model a row, each with its own row: cacti, marsh plants, thickets and relics of one cell, outcrops and
   deadwood from one cell to their model's outline (up to six), a fallen tree of two. The **giant skeletons** (a whale, a mammoth, a dragon's skull, a coiled wyrm, horned and plated giants) and the **hamlet**
   (cottages, longhouses, barns, a mill, a windmill, a chapel, an inn, granaries, huts, ruins: 24 buildings) block their outline, from 2 to

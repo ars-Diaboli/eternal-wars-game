@@ -1,0 +1,64 @@
+using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Visibility;
+using Godot;
+
+namespace EternalWars.Godot.Shared.Map;
+
+/// <summary>Fit existing scenery to the ground without moving its contact point (ADR-624).</summary>
+internal static class SceneryFit
+{
+    public static Transform3D Resize(SceneryModel art, Transform3D place, float width, float height)
+    {
+        var basis = place.Basis * Basis.FromScale(new Vector3(width, height, width));
+        var root = place.Origin + ((place.Basis.Y - basis.Y) * art.Bounds.Position.Y);
+        return new Transform3D(basis, root);
+    }
+
+    // Let the terraces break up the tall spires. Snow already has shorter peaks.
+    public static Transform3D Mountain(AdventureMap map, KnownObject known, SceneryModel art, Transform3D place) =>
+        known.Definition.Id.StartsWith("scenery.mountain.", StringComparison.Ordinal)
+        && !SnowCover.Applies(map, known.Definition, known.Position, known.Footprint)
+            ? Resize(art, place, 1f, 0.52f) : place;
+
+    // Keep an authored fallen tree lying along its footprint. Tilt the log about its base,
+    // sampling the ground under both ends instead of letting one hang in the air.
+    public static Transform3D Seat(AdventureMap map, KnownObject known, SceneryModel art, Transform3D place)
+    {
+        var id = known.Definition.Id;
+        if (id is "scenery.outcrop.granite-erratic" or "scenery.outcrop.moss-twins" or "scenery.tor.glacial-erratic")
+        {
+            var sink = Math.Min(0.12f, art.Bounds.Size.Y * place.Basis.Y.Length() * 0.13f);
+            return place.Translated(Vector3.Down * sink);
+        }
+
+        if (id is not ("scenery.deadwood.windthrow" or "scenery.thicket.nurse-log" or "scenery.thicket.uprooted-fir"
+            or "scenery.thicket.fallen-spruce-crown" or "scenery.blight.bracket-fall"))
+        {
+            return place;
+        }
+
+        var level = known.Position.Level;
+        var centre = place.Origin + (place.Basis.Y * art.Bounds.Position.Y);
+        var across = known.Footprint.Width - known.Footprint.Height;
+        Vector3 normal;
+        if (across == 0)
+        {
+            normal = MapSpace.GroundNormal(map, level, centre.X, centre.Z);
+        }
+        else
+        {
+            var axis = across > 0 ? Vector3.Right : Vector3.Back;
+            var a = centre - (axis * 0.75f);
+            var b = centre + (axis * 0.75f);
+            var atA = MapSpace.GroundY(map, level, a.X, a.Z);
+            var atB = MapSpace.GroundY(map, level, b.X, b.Z);
+            normal = (Vector3.Up + (axis * ((atA - atB) / 1.5f))).Normalized();
+            centre.Y = Math.Min(centre.Y, (atA + atB) * 0.5f - 0.03f);
+        }
+
+        var tilt = new Quaternion(Vector3.Up, normal);
+        var basis = new Basis(tilt) * place.Basis;
+        return new Transform3D(basis, centre - (basis.Y * art.Bounds.Position.Y));
+    }
+}

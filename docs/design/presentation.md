@@ -108,6 +108,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   snowdrifts. The forms blend across terrain boundaries and fade out at the waterline. Cliff faces show
   inclined strata. Existing rock obstacles carry broken shelves and loose stones, with moss on grass,
   red sandstone in the desert and snow-capped slate in alpine passes. Gravel shows through shallow fords.
+- **Forest edges and foothills** (ADR-624). Adjacent trees form a canopy across separate obstacles.
+  Tall interiors taper to lower crowns around clearings. Trees beside explored water and visible fresh
+  or muddy channels grow fuller. Fallen trunks lie along the slope and large boulders sit partly buried.
+  Mountain and mesa shelves step down toward exposed sides, with the lowest fragments facing downhill.
+  Sheltered mountain margins carry occasional local shrubs. These details belong to the blocked scenery.
 - **Cliff faces** (ADR-622). Rock shelves project from steep slopes, with broken seams across the beds.
   At a cliff coast the ground cover follows the curve of the lip and exposed stone darkens at the waterline.
 - **Water by shoreline** (ADR-580). Water tiles touching at an edge or corner share one surface per level. Each distinct bank tile

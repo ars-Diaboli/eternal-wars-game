@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+[Forest edges and foothills](decisions/presentation.md#adr-624-forest-edges-and-foothills-2026-12-18)
+use known scenery. Check adjoining woods and banks in `ForestCanopyTests`, crown silhouettes in
+`game-material-grove`, and fallen timber and exposed shelves in `game-material-deadwood` and `game-ridges`.
+
 [Walkable ground cover](decisions/presentation.md#adr-623-walkable-ground-cover-2026-12-18) shares a
 [mesh bake](../docs/technical/development.md#walkable-ground-cover) across the game and editor.
 Check the grasses, vines and local litter in `game-nature` and `editor-nature` and watch the route in `game-route-and-move`.

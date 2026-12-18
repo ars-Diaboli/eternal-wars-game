@@ -5,7 +5,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>One instanced mesh per stone. Inclined beds break into shorter, lower shelves and chips.</summary>
 internal sealed class Bedrock
 {
-    internal enum Kind { None, Granite, Moss, Sandstone, Slate }
+    internal enum Kind { None, Granite, Moss, Sandstone, Slate, Basalt }
 
     // Straight fractures alternating with broken corners, in clockwise order seen from above.
     private static readonly Vector2[] Rim =
@@ -26,6 +26,7 @@ internal sealed class Bedrock
             Kind.Slate => (new Color("99a6ba"), new Color("f6fbff")),
             Kind.Sandstone => (new Color("bc6947"), new Color("e19760")),
             Kind.Moss => (new Color("746b58"), new Color("778047")),
+            Kind.Basalt => (new Color("48434b"), new Color("73676c")),
             _ => (new Color("807571"), new Color("a99f89")),
         };
 
@@ -36,6 +37,11 @@ internal sealed class Bedrock
             rock.Shelf(new(-0.04f, -0.12f), new(0.69f, 0.37f), 1f, pitch, 0.14f, stone, cap);
             rock.Shelf(new(0.08f, 0.21f), new(0.57f, 0.27f), 0.57f, -pitch, -0.25f, stone, cap);
             rock.Shelf(new(0.23f, 0.47f), new(0.36f, 0.15f), 0.38f, pitch, -0.17f, stone, cap);
+            // Fragments thin out toward the toe, sharing the ridge's material and instance.
+            rock.Chip(new(-0.37f, 0.53f), 0.11f, 0.22f, stone);
+            rock.Chip(new(-0.21f, 0.61f), 0.055f, 0.13f, cap);
+            rock.Chip(new(0.09f, 0.63f), 0.08f, 0.16f, stone);
+            rock.Chip(new(0.21f, 0.67f), 0.045f, 0.09f, cap);
         }
         else
         {

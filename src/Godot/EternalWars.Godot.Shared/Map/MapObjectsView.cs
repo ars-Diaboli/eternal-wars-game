@@ -173,6 +173,7 @@ public partial class MapObjectsView : Node3D
         var events = context.Events;
         this.SubscribeWhileInTree<TilesRevealed>(events, EntrancesRevealed);
         FollowYards(events);
+        FollowWoods(events);
         this.SubscribeWhileInTree<KnownObjectsChanged>(events, e =>
         {
             if (e.Player == _context.Viewer)
@@ -277,6 +278,11 @@ public partial class MapObjectsView : Node3D
             order.Add(one.Id);
             if (_drawn.TryGetValue(one.Id, out var drawn) && drawn.Equals(one))
             {
+                if (IsWood(one))
+                {
+                    RefreshBank(one.Id);
+                }
+
                 SetCaption(one);
                 kept++;
             }
@@ -337,7 +343,9 @@ public partial class MapObjectsView : Node3D
 
     private void Remove(MapObjectId id)
     {
-        _drawn.Remove(id);
+        _drawn.Remove(id, out var previous);
+        var wood = previous is not null && IsWood(previous);
+        _newWoods.Remove(id);
         RemoveYard(id);
         if (_cells.Remove(id, out var cells))
         {
@@ -355,6 +363,11 @@ public partial class MapObjectsView : Node3D
         foreach (var tile in _tilesOf.Remove(id, out var tiles) ? tiles : [])
         {
             _objectsAt.Remove(tile, id);
+            if (wood)
+            {
+                _canopy.Remove(tile, id);
+                _banks.Remove(tile);
+            }
             Ground?.Mark(tile);
             MarkYard(tile);
             if (_inBucket.TryGetValue((Bucket(tile.X), Bucket(tile.Y)), out var bucket))
@@ -380,6 +393,7 @@ public partial class MapObjectsView : Node3D
     /// <summary>Other kinds are hidden: the objects are drawn again only when an object layer is among them.</summary>
     private void ShowLayers()
     {
+        ShowRiverBanks();
         var hidden = _context.Hidden & MapLayers.ObjectLayers;
         if (hidden != _hiddenObjects)
         {
@@ -393,6 +407,11 @@ public partial class MapObjectsView : Node3D
         var map = _context.State.Map;
         var tier = known.Definition.ArtifactTier;
         var place = model.Place(map, known);
+        if (isScenery)
+        {
+            place = SceneryFit.Mountain(map, known, model, place);
+        }
+
         var light = tier is { } quality ? Palette.ArtifactLight(_context.State.Artifacts, known.Look, quality) : Colors.White;
         foreach (var (source, part) in model.Parts)
         {
@@ -497,7 +516,20 @@ public partial class MapObjectsView : Node3D
         var dressed = _scenery.Dress(map, known);
         if (dressed is not null)
         {
-            AddDressedArt(known, dressed, cells);
+            if (IsWood(known))
+            {
+                foreach (var tile in tiles)
+                {
+                    _canopy.Plant(tile, known.Id);
+                }
+
+                _newWoods[known.Id] = dressed;
+                QueueUpload();
+            }
+            else
+            {
+                AddDressedArt(known, dressed, cells);
+            }
         }
 
         var isScenery = known.Definition.Kind == MapObjectKind.Scenery;
@@ -706,6 +738,7 @@ public partial class MapObjectsView : Node3D
             return;
         }
 
+        DrawWoods();
         DrawYards();
         Ground?.Upload(_context.State.Map, _objectsAt, _drawn);
         _uploadPending = false;

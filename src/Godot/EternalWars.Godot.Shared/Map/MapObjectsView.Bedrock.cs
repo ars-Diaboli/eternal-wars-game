@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Visibility;
 using Godot;
 
@@ -45,6 +46,7 @@ public partial class MapObjectsView
                 TerrainType.Sand or TerrainType.Wasteland => Bedrock.Kind.Sandstone,
                 TerrainType.Grass or TerrainType.ForestFloor => Bedrock.Kind.Moss,
                 TerrainType.Highlands or TerrainType.RockyGround or TerrainType.Rough => Bedrock.Kind.Granite,
+                TerrainType.Lava or TerrainType.Subterranean when mountain => Bedrock.Kind.Basalt,
                 _ => Bedrock.Kind.None,
             };
             if (kind == Bedrock.Kind.None)
@@ -58,27 +60,36 @@ public partial class MapObjectsView
                 _ledges[(kind, ridge)] = mesh = Bedrock.Make(kind, ridge);
             }
 
-            var seed = RiverBed.Seed(tile.X, tile.Y);
-            var size = 0.83f + ((seed & 255) * (0.25f / 255));
-            var height = 0.62f + (((seed >> 8) & 255) * (0.68f / 255));
-            var turn = ((seed >> 16) & 255) / 255f;
-            var span = size;
-            // Keep a common strike along an alpine ridge. Let its front row tumble down to the valley.
-            if (mountain && kind == Bedrock.Kind.Slate)
+            var at = MapSpace.ToGround(map, tile);
+            Basis basis;
+            if (ridge)
             {
-                height *= dy == depth - 1 ? 0.25f : 0.54f;
-                span = 0.98f + ((seed >> 24) * (0.32f / 255));
-                turn = (turn * 0.77f) + ((seed & 2) != 0 ? Mathf.Pi : 0);
+                var shelf = Foothill.At(map, known.Position, known.Footprint, dx, dy, mountain);
+                var face = new Basis(Vector3.Up, shelf.Turn);
+                basis = face * Basis.FromScale(new Vector3(shelf.Across, shelf.Height, shelf.Depth));
+                if (shelf.Shrub is { } shrub && _scenery.FindArt(shrub) is { } bush)
+                {
+                    if (SnowCover.Frozen(terrain))
+                    {
+                        bush = _scenery.SnowCovered(bush);
+                    }
+
+                    // Set the roots in the gap between the last two broken shelves.
+                    var root = at + (face * new Vector3(-0.15f, 0, 0.39f));
+                    var scale = SceneryModels.BaseScale(shrub, bush.Bounds, 1) * 0.66f;
+                    root.Y = MapSpace.GroundY(map, tile.Level, root.X, root.Z) - (bush.Bounds.Position.Y * scale) - 0.035f;
+                    AddArt(bush, new Transform3D(face.Scaled(Vector3.One * scale), root), Colors.White, cells);
+                }
             }
             else
             {
-                height *= kind == Bedrock.Kind.Moss ? 0.13f : ridge ? 0.30f : 0.20f;
-                turn *= Mathf.Tau;
+                var seed = RiverBed.Seed(tile.X, tile.Y);
+                var size = 0.83f + ((seed & 255) * (0.25f / 255));
+                var height = (0.62f + (((seed >> 8) & 255) * (0.68f / 255))) * (kind == Bedrock.Kind.Moss ? 0.13f : 0.20f);
+                var turn = ((seed >> 16) & 255) / 255f * Mathf.Tau;
+                basis = MapSpace.OnSlope(map, tile) * new Basis(Vector3.Up, turn) * Basis.FromScale(new Vector3(size, height, size));
             }
 
-            var at = MapSpace.ToGround(map, tile);
-            var footing = ridge ? Basis.Identity : MapSpace.OnSlope(map, tile);
-            var basis = footing * new Basis(Vector3.Up, turn) * Basis.FromScale(new Vector3(span, height, size));
             cells.Add(Batch(mesh, () => mesh, at, fit: true).Add(new Transform3D(basis, at), Colors.White));
         }
     }
