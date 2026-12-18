@@ -204,8 +204,16 @@ For original procedural packs use Python 3.11+ with NumPy. The landmark generato
 python tools/landscapes.py .shots/landscapes
 python tools/landmarks.py .shots/landmarks
 python tools/mine-models.py .shots/mines/objects
+python tools/site-models.py .shots/sites/objects
 python tools/ground-scatter.py .shots/scatter
 ```
+
+The site generator builds the visitable buildings, gates and towns from the `site_*.py` workshops.
+Use `--group towns` to rebuild only the eight playable towns and compare them with
+[the faction paintings](../content/faction-art.md). Copy the generated GLBs into `models/objects/`
+beside the mine pack's shared textures. Import all three apps and check `game-map-sites`,
+`game-object-services`, `game-placeholders` and `editor-towns`. The guard checks the fitted approach
+and material slots against the object catalogue.
 
 Copy the landscape and landmark GLBs and their shared textures into `models/scenery/`. Concatenate
 `terrain.csv` followed by the headerless `landmarks.csv` to make `src/Core/data/scenery-variants.csv`.

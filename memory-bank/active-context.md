@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+[Adventure buildings and faction towns](decisions/presentation.md#adr-627-adventure-buildings-and-faction-towns-2026-12-18)
+use the [site generator](../docs/technical/development.md#nature-models). Compare the game and editor
+against the [faction paintings](../docs/content/faction-art.md), especially the gate and skyline at travel zoom.
+
 [Plant communities and terrain detail](decisions/presentation.md#adr-625-plant-communities-and-terrain-detail-2026-12-18)
 cover phases 1–5 of the [ground cover plan](../docs/design/ground-cover-plan.md). Check `game-nature`,
 `editor-nature` and `game-route-and-move` at travel and close zoom. Phase 6 covers environmental motion.

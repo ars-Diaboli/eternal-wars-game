@@ -472,19 +472,19 @@ public partial class MapObjectsView : Node3D
     {
         var top = origin + new Vector3((known.Footprint.Width - 1) / 2f, 0.9f, 0);
         var length = 0.55f;
-        if (model is not null && MapObjectKinds.Get(known.Definition.Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite)
+        if (model is not null)
         {
             // Keep the flag above the roof and the mast planted even in an open shaft yard.
-            var bounds = model.Place(_context.State.Map, known) * model.Bounds;
-            top.Y = Math.Max(top.Y, bounds.End.Y + 0.16f);
-            length = top.Y - bounds.Position.Y + 0.155f;
+            (top, length) = model.Banner(_context.State.Map, known, top);
         }
 
         // The owner's banner on its pole (ADR-489), flapping. The cloth runs from the pole along +X.
         var colour = known.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral;
         var pole = top + new Vector3(-0.16f, 0.155f - (length / 2), 0);
         cells.Add(Piece(ModelShape.Box, new Vector3(0.03f, length, 0.03f), Basis.Identity, pole, PoleColour));
-        cells.Add(Batch(BannerLook, Banner, top).Add(new Transform3D(Basis.Identity, top + new Vector3(0, 0.04f, 0)), colour));
+        var scale = known.Definition.Town.HasValue ? 1.65f : 1f;
+        var cloth = new Transform3D(Basis.FromScale(Vector3.One * scale), top + new Vector3(0.16f * (scale - 1), 0.04f, 0));
+        cells.Add(Batch(BannerLook, Banner, top).Add(cloth, colour));
     }
 
     private void Add(KnownObject known)
@@ -600,7 +600,7 @@ public partial class MapObjectsView : Node3D
 
         if (known.Definition.Kind == MapObjectKind.Town)
         {
-            AddSmoke(known, origin, cells);
+            AddSmoke(known, model, origin, cells);
         }
 
         AddCollectableEffects(known, cells);
@@ -623,13 +623,14 @@ public partial class MapObjectsView : Node3D
         return mesh;
     }
 
-    private void AddSmoke(KnownObject known, Vector3 origin, List<(CellBatch Batch, int Slot)> cells)
+    private void AddSmoke(KnownObject known, SceneryModel? model, Vector3 origin, List<(CellBatch Batch, int Slot)> cells)
     {
-        // Smoke from its chimneys (ADR-487), over the middle of its footprint.
         var middle = origin + new Vector3((known.Footprint.Width - 1) / 2f, 0, (known.Footprint.Height - 1) / 2f);
+        var place = model?.Place(_context.State.Map, known) ?? new Transform3D(Basis.Identity, middle);
         foreach (var chimney in Chimneys)
         {
-            cells.Add(Effect(SmokeLook, () => _smoke ??= LastingEffects.SmokeMesh(FogMask), middle + chimney).Add(new Transform3D(Basis.Identity, middle + chimney), Colors.White));
+            var source = place * chimney;
+            cells.Add(Effect(SmokeLook, () => _smoke ??= LastingEffects.SmokeMesh(FogMask), source).Add(new Transform3D(Basis.Identity, source), Colors.White));
         }
     }
 

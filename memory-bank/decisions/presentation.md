@@ -254,6 +254,7 @@
 | [624](#adr-624-forest-edges-and-foothills-2026-12-18) | Forest edges and foothills (2026-12-18) | implemented |
 | [625](#adr-625-plant-communities-and-terrain-detail-2026-12-18) | Plant communities and terrain detail (2026-12-18) | implemented |
 | [626](#adr-626-flat-beaches-and-outer-banks-2026-12-18) | Flat beaches and outer banks (2026-12-18) | implemented |
+| [627](#adr-627-adventure-buildings-and-faction-towns-2026-12-18) | Adventure buildings and faction towns (2026-12-18) | implemented |
 | [628](#adr-628-bounded-scenery-loading-2026-12-18) | Bounded scenery loading (2026-12-18) | implemented |
 | [629](#adr-629-matte-ground-and-peat-channels-2026-12-18) | Matte ground and peat channels (2026-12-18) | implemented |
 
@@ -4326,6 +4327,21 @@ islands on their respective sides of the surface.
 The last row of water beyond the playable cells has no rising bank to hide its straight edge.
 Taper the depth there along an irregular contour so foam and transparency follow the same bank.
 Keep the stored relief, terrain and movement rules unchanged.
+
+### ADR-627: Adventure buildings and faction towns (2026-12-18)
+**Status**: implemented. Extends ADR-284, ADR-437 and ADR-603.
+
+The eight town exteriors use the owner's [faction paintings](../../docs/content/faction-art.md).
+At travel zoom, vary the perimeter as well as the skyline. Keep the entrance, free corners and
+ownership flag readable when the town sits on rolling ground.
+
+Build the sites offline with the mine workshop's scale and four shared textures. One mesh per
+definition keeps the game and editor on the same art path. Use named material slots for the moving
+parts and luminous glass so winter cover can settle on the structure independently. Preserve the
+map orientation even for a symmetric passage. Check entrances after fitting the mesh, since an
+off-centre spire or lock can shift the whole building. Vary the visible angle by tile, up to 15 degrees
+either way. Offset the recessed gate back towards the centre of its lane and reduce the turn for towns.
+Apply the fitted transform to the flagpole and chimney anchors too. Movement and saved maps stay unchanged.
 
 ### ADR-628: Bounded scenery loading (2026-12-18)
 **Status**: implemented. Extends ADR-531 and ADR-572.

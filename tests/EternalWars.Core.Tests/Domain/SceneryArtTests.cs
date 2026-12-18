@@ -338,7 +338,10 @@ public class SceneryArtTests
 
         var grass = new AdventureMap(40, 40, fill: TerrainType.Grass);
         var cottage = Enumerable.Range(0, 30).Select(i => Assert.Single(Dress(grass, "scenery.hamlet.hearth-cottage", i, 5, new Orientation(1)))).ToList();
-        Assert.All(cottage, d => Assert.True(Off(d.Turn, 0.25f) <= SceneryDressing.LyingJitter + 1e-4f, $"{d.Turn}")); // faces the way it was set
+        Assert.All(cottage, d => Assert.InRange(Off(d.Turn, 0.25f) * 360, 2.99f, BuildingLayout.MaxDegrees + 1e-4f));
+        Assert.Contains(cottage, d => d.Turn > .25f);
+        Assert.Contains(cottage, d => d.Turn < .25f);
+        Assert.True(cottage.Max(d => Off(d.Turn, .25f)) * 360 > 12);
     }
 
     [Fact]

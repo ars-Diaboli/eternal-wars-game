@@ -372,7 +372,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         }
     }
 
-    // A mine can have structure, moving machinery and pickup materials in one mesh (ADR-603).
+    // Keep the custom surfaces independent of the textured structure and its winter finish.
     private static void ApplyObjectMaterials(Mesh mesh, string file)
     {
         for (var i = 0; i < mesh.GetSurfaceCount(); i++)
@@ -384,6 +384,9 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
             var shader = material.ResourceName switch
             {
+                "Sails" or "Paddles" => "site_machinery",
+                "Glow" => "site_glow",
+                "Portal" => "site_portal",
                 "MillSaw" => "mill_saw",
                 "MineMotion" => "mine_motion",
                 "MineAir" => "mine_air",
@@ -405,7 +408,11 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                     ResourceName = material.ResourceName,
                     Shader = GD.Load<Shader>($"res://shared/shaders/{shader}.gdshader"),
                 };
-                if (shader == "coin_gold" && file == "object_chest.glb")
+                if (shader == "site_machinery")
+                {
+                    effect.SetShaderParameter("wheel", material.ResourceName == "Paddles");
+                }
+                else if (shader == "coin_gold" && file == "object_chest.glb")
                 {
                     effect.SetShaderParameter("under_lid", true);
                 }
@@ -418,8 +425,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 }
                 mesh.SurfaceSetMaterial(i, effect);
             }
-            else if (material.ResourceName.StartsWith("Pickup_", StringComparison.Ordinal) &&
-                     mesh is ArrayMesh array && (array.SurfaceGetFormat(i) & Mesh.ArrayFormat.FormatColor) != 0)
+            else if (mesh is ArrayMesh array && (array.SurfaceGetFormat(i) & Mesh.ArrayFormat.FormatColor) != 0)
             {
                 material.VertexColorUseAsAlbedo = true;
             }
@@ -518,16 +524,44 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     public const float LumberPileScale = 0.8f;
     private static readonly string LumberPileId = BuiltInMapObjects.PileId(ResourceType.Lumber);
 
+    // The local mast passes through the roof even after an editor rotation or reflection.
+    public (Vector3 Top, float Length) Banner(AdventureMap map, KnownObject known, Vector3 top)
+    {
+        var place = Place(map, known);
+        var bounds = place * Bounds;
+        if (MapObjectKinds.Get(known.Definition.Kind).Entrance != MapObjectKinds.EntranceRole.ResourceSite)
+        {
+            var mast = known.Definition.Id switch
+            {
+                BuiltInMapObjects.Windmill => new Vector3(-0.252f, 0, -0.558f),
+                BuiltInMapObjects.MysticalGarden => new Vector3(-0.47f, 0, -0.42f),
+                BuiltInMapObjects.Dwelling => new Vector3(1.05f, 0, -0.32f),
+                _ when known.Definition.Town.HasValue => new Vector3(0.65f, 0, -1.42f),
+                _ => new Vector3(0, 0, -0.505f),
+            };
+            var anchor = place * mast;
+            top.X = anchor.X + 0.16f;
+            top.Z = anchor.Z;
+        }
+
+        top.Y = Math.Max(top.Y, bounds.End.Y + (known.Definition.Town.HasValue ? 0.28f : 0.16f));
+        return (top, top.Y - bounds.Position.Y + 0.155f);
+    }
+
     /// <summary>
     /// Where the model of <paramref name="known"/> stands: centred on its footprint's box, on the lowest ground of its blocked cells, made no
     /// larger than the footprint before pickup scale, turned and mirrored as the piece lies. A footprint that looks the same turned a quarter (or a half)
     /// is turned further by its tile, so the same rock does not stand alike everywhere.
-    /// A pile turns 30–45° and a resource site turns 15° either way. Both fit inside their drawn tiles.
+    /// A pile turns 30–45°. Buildings turn up to 15° either way and keep their approach.
     /// </summary>
     public Transform3D Place(AdventureMap map, KnownObject known)
     {
         var drawn = known.Definition.Footprint;
         var outside = drawn == BuiltInMapObjects.MineFootprint || drawn == BuiltInMapObjects.CompactMineFootprint;
+        var building = BuildingLayout.Applies(known.Definition);
+        var layout = building
+            ? BuildingLayout.Fit(drawn, Bounds.Size.X, Bounds.Size.Z, BuildingLayout.DegreesAt(known.Position))
+            : default;
         var slant = Mathf.DegToRad(outside ? ResourceModelLayout.SiteDegrees(known.Position)
             : known.Definition.Kind == MapObjectKind.ResourcePile
                 ? ResourceModelLayout.PileDegrees(known.Position, known.Definition.Id == LumberPileId)
@@ -549,7 +583,8 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         var (across, deep) = ((size.X * cos) + (size.Z * sin), (size.X * sin) + (size.Z * cos)); // the turned model's box
         // The last row of a mine is the approach, including a possible independent guard (ADR-599).
         var depth = outside ? drawn.Height - 1 : drawn.Height;
-        var scale = Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(across, 0.01f), depth * MapSpace.TileSize / Math.Max(deep, 0.01f)));
+        var scale = building ? layout.Scale :
+            Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(across, 0.01f), depth * MapSpace.TileSize / Math.Max(deep, 0.01f)));
         // Visual scale only. Centre pickups on their original visit cell (ADR-587).
         scale *= known.Definition.Id switch
         {
@@ -564,12 +599,16 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         var fit = new Transform3D(Basis.FromScale(plan * scale), new Vector3(-centre.X, -Bounds.Position.Y, -centre.Z) * plan * scale);
 
         var orientation = known.Orientation;
-        // The fronts of open chests and winged artifacts must face the camera (ADR-587).
-        var turns = orientation.Turns + (MapObjectsView.IsCollectable(known.Definition.Kind) ? 0 : Spare(drawn, known));
+        // Keep authored openings, paired posts and pickup fronts in their map orientation.
+        var turns = orientation.Turns + (drawn.HasVisit ? 0 : Spare(drawn, known));
         var mirror = orientation.Mirrored && !Same(drawn, drawn.Oriented(new Orientation(0, mirrored: true)))
             ? Basis.Identity.Scaled(new Vector3(-1, 1, 1))
             : Basis.Identity;
         var basis = new Basis(Vector3.Up, (-Mathf.Pi / 2 * turns) - slant) * mirror; // a quarter turn clockwise seen from above (y grows south)
+        if (building)
+        {
+            fit = new Transform3D(new Basis(Vector3.Up, -Mathf.DegToRad(layout.Degrees)), Vector3.Right * layout.OffsetX) * fit;
+        }
 
         var lying = known.Footprint;
         var ground = float.MaxValue;
@@ -591,9 +630,9 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             corner.X + ((lying.Width - 1) * MapSpace.TileSize / 2),
             ground == float.MaxValue ? corner.Y : ground,
             corner.Z + (((outside ? depth : lying.Height) - 1) * MapSpace.TileSize / 2));
-        if (outside && Bounds.Position.Y < 0 && highest != float.MinValue)
+        if ((outside || known.Definition.Town.HasValue) && Bounds.Position.Y < 0 && highest != float.MinValue)
         {
-            // Resource sites have a buried footing below local y=0 (ADR-603). Seat the work floor
+            // Towns and resource sites have a buried footing below local y=0. Seat the work floor
             // on the high side of the rolling ground while keeping the foot sunk on the low side.
             var footing = -Bounds.Position.Y * scale;
             origin.Y = Math.Min(highest - footing, ground - 0.04f);

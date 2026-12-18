@@ -43,3 +43,11 @@ Mine fragments and the matching adventure pickups share material recipes. Gold a
 `coin_gold` and `red_crystal` shaders. The working lumbermill uses `mill_saw` on its sash and shavings (ADR-607).
 The other sites use the second UV set to drive their equipment, mineral highlights and airborne effects (ADR-611).
 No external art is required. The script uses NumPy for generation.
+
+## Adventure sites and towns
+
+`tools/site-models.py` and the `tools/site_*.py` workshops generate the original models for the
+remaining visitable sites, including the eight playable town exteriors (ADR-627). Town architecture,
+palette and landmarks follow the owner's paintings in `docs/content/art/towns/` and the accompanying
+`docs/content/faction-art.md`. The models use vertex colours and the four shared quarry textures.
+The game's `site_machinery`, `site_glow` and `site_portal` shaders animate selected surfaces.

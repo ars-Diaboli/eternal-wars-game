@@ -1,0 +1,106 @@
+"""Build the visitable adventure sites. Run with Python 3 + NumPy and an output directory."""
+import argparse
+import importlib
+import json
+from pathlib import Path
+import struct
+
+import numpy as np
+import site_art as art
+
+groups = ("providers", "sacred", "village", "towns", "banks", "schools", "relics", "wayposts")
+
+
+def surfaces():
+    points, tints, finishes = [], [], []
+    for index, (poly, tint, pigment) in enumerate(art.faces):
+        slot = art.slots.get(index, "Timber" if pigment in art.woods else
+                             "Alloy" if pigment in (art.iron, art.brass) else "Weathered")
+        for i in range(1, len(poly)-1):
+            points.append((poly[0], poly[i], poly[i+1]))
+            tints.append(tint)
+            finishes.append(slot)
+    p = np.array(points)
+    ns = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])
+    valid = np.linalg.norm(ns, axis=1) > 1e-8
+    ns, p, colors, slots = ns[valid], p[valid], np.array(tints)[valid], np.array(finishes)[valid]
+    ns /= np.linalg.norm(ns, axis=1, keepdims=True)
+    lo, hi = p.min(axis=(0, 1)), p.max(axis=(0, 1))
+    # Fit even the largest keep inside the mine workshop's sky visibility probes.
+    shade = art.occlusion((p-(lo+hi)/2)*min(1, 7.8/np.linalg.norm(hi-lo)), ns)
+    still = np.isin(slots, ("Timber", "Weathered", "Alloy"))
+    colors *= (.94+.14*ns[:, 1, None])
+    colors = colors[:, None, :] * np.where(still[:, None, None], shade, 1.15)
+    colors *= np.clip(.63+2.55*p[:, :, 1, None], .52, 1.14)
+    colors[slots == "Timber"] *= 1.25
+    axis = np.argmax(abs(ns), axis=1)
+    uv = np.take_along_axis(p, (axis[:, None, None]+np.array([1, 2])) % 3, 2) * 1.6
+    return p, ns, colors, slots, uv
+
+
+def export(folder, name, town):
+    p, ns, colors, slots, uv = surfaces()
+    span = np.ptp(p, axis=(0, 1))
+    if not np.isfinite(p).all() or np.max(span) > (7 if town else 3) or len(p) > (20000 if town else 12000):
+        raise ValueError(f"{name}: check geometry ({len(p)} triangles)")
+    pictures = ["stone", "normal", "orm"]
+    if "Timber" in slots:
+        pictures.append("grain")
+    doc = dict(asset={"version": "2.0", "generator": "Eternal Wars site-models"}, nodes=[dict(mesh=0, name=name)],
+               scenes=[dict(nodes=[0])], scene=0, accessors=[], bufferViews=[], materials=[], meshes=[dict(primitives=[])],
+               textures=[dict(source=i) for i in range(len(pictures))],
+               images=[dict(uri=f"textures/object_quarry_{s}.png") for s in pictures])
+    data = bytearray()
+
+    def attr(arr, typ, component=5126):
+        data.extend(bytes(-len(data) % 4))
+        index = len(doc["accessors"])
+        buffer = arr.astype({5126: "<f4", 5123: "<u2", 5121: "u1"}[component])
+        doc["bufferViews"].append(dict(buffer=0, byteLength=buffer.nbytes, byteOffset=len(data)))
+        data.extend(buffer.tobytes())
+        accessor = dict(bufferView=index, componentType=component, count=len(arr), type=typ)
+        if typ == "VEC3":
+            accessor.update(min=buffer.min(0).tolist(), max=buffer.max(0).tolist())
+        if component == 5121:
+            accessor["normalized"] = True
+        doc["accessors"].append(accessor)
+        return index
+
+    for slot in np.unique(slots):
+        mask = slots == slot
+        coords = p[mask].reshape(-1, 3)
+        normal = np.repeat(ns[mask], 3, 0)
+        rgba = np.column_stack([np.clip(colors[mask].reshape(-1, 3)*255, 0, 255), np.full(len(coords), 255)])
+        values = np.column_stack([coords, normal, uv[mask].reshape(-1, 2), rgba])
+        v, ind = np.unique(values.round(6), axis=0, return_inverse=True)
+        if len(v) > 65535:
+            raise ValueError(f"{name}: exceeds 16-bit index range")
+        attrs = dict(POSITION=attr(v[:, :3], "VEC3"), NORMAL=attr(v[:, 3:6], "VEC3"),
+                     TEXCOORD_0=attr(v[:, 6:8], "VEC2"), COLOR_0=attr(v[:, 8:12], "VEC4", 5121))
+        prim = dict(attributes=attrs, indices=attr(ind.ravel(), "SCALAR", 5123), material=len(doc["materials"]))
+        doc["meshes"][0]["primitives"].append(prim)
+        metallic = slot == "Alloy"
+        pbr = dict(baseColorTexture=dict(index=3 if slot == "Timber" else 0), metallicRoughnessTexture=dict(index=2),
+                   metallicFactor=.57 if metallic else .01, roughnessFactor=.48 if metallic else .94)
+        doc["materials"].append(dict(name=slot, pbrMetallicRoughness=pbr,
+                                     normalTexture=dict(index=1, scale=.48), occlusionTexture=dict(index=2)))
+    data.extend(bytes(-len(data) % 4))
+    doc["buffers"] = [dict(byteLength=len(data))]
+    js = json.dumps(doc, separators=(",", ":")).encode()
+    js += b" "*(-len(js) % 4)
+    content = struct.pack("<I4s", len(js), b"JSON")+js+struct.pack("<I4s", len(data), b"BIN\0")+data
+    (folder/(name+".glb")).write_bytes(struct.pack("<4sII", b"glTF", 2, 12+len(content))+content)
+    print(name, len(p), span.round(2), *np.unique(slots))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--group", choices=groups, action="append")
+    args = parser.parse_args()
+    args.folder.mkdir(parents=True, exist_ok=True)
+    for group in args.group or groups:
+        for key, draw in importlib.import_module("site_"+group).MODELS.items():
+            art.reset(key)
+            draw()
+            export(args.folder, "object_"+key.replace(".", "_"), group == "towns")

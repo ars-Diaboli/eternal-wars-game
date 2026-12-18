@@ -29,13 +29,19 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Town names sit above the gatehouse, clear of the rider. Known guards use portrait meshes where available
   (ADR-578, ADR-583). Small figures get a size boost, with a soft shadow at their feet and their caption below.
   Sparse grass blockers have a second, lower tuft and a contact shadow. Walkable grass keeps its loose profile.
-- **Map objects** (ADR-492, ADR-497) *(placeholders until the models)*: an object without its model is built of simple shapes that tell it apart:
-  a town fills its 7 × 7 footprint with the corners cut, drawn 7 % inside its outline so it never reaches a free cell: a curtain wall on
-  the cut-cornered outline with eight towers and a square tower on each side, a gatehouse set back between two great towers (the hero stands
-  in its mouth), a citadel at the back (the keep with turrets under the faction's roof, a great tower, the great hall), the faction's
-  landmark (Haven's cathedral, Academy's dome and minaret, Necropolis' obelisk, Inferno's spires and fire pit, Dungeon's crystals,
-  Stronghold's great hut and totem, Sylvan's great tree, the swamp's hall on stilts), streets of houses and a market square, highest at the
-  back, in its faction's colours and wall tops (merlons, stakes or rounded). Mines use all six tiles for equipment and stock,
+- **Map objects** (ADR-627) use a model per visitable site. Doors, stairs, paving and openings lead to the
+  visit position. The mounted hero stands in the opening. The pole follows the building's orientation,
+  with the owner's flag above its roof. The windmill sails and water wheel turn about their own axles.
+  Windows and lamps glow gently. A rotating disc and carved arrows distinguish the portals. Simple
+  shapes remain available when an import is missing (ADR-492, ADR-497).
+  Each town fits a 7 × 7 footprint with four free corners and a recessed gate. Its skyline follows the
+  [faction paintings](../content/faction-art.md). Look for Haven's slate keep and sun belfry, Sylvan's
+  branching Elder Grove, Academy's bronze orrery, Necropolis's cyan-tipped obelisk, Inferno's stepped
+  furnace, Dungeon's violet crystal, Stronghold's horned lodge and the Bestiary's coiled stone totem.
+  Buildings, dwellings and hamlets turn up to 15 degrees to either side of their placed direction by tile.
+  Towns, corner approaches and narrow crossings take smaller angles. A recessed gate stays
+  centred on the approach. Smoke and the flagpole follow the model. Tile occupancy and paths stay fixed.
+  Mines use all six tiles for equipment and stock,
   leaving the south approach clear (ADR-599). The six workshops (ADR-603) have a frame saw and log ramp, a timbered
   iron adit with rails, a gold headframe and winding house, a derrick over stepped crystal ledges, a whitewashed mercury
   works with brick retorts and a domed kiln beside the sulfur cut. The banner flies above the fitted roofline.

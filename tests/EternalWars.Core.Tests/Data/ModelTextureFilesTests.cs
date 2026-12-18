@@ -1,7 +1,9 @@
 using System.Buffers.Binary;
+using System.Numerics;
 using System.Text;
 using System.Text.Json;
 using EternalWars.Core.Domain.Artifacts;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 
 namespace EternalWars.Core.Tests.Data;
@@ -15,6 +17,101 @@ namespace EternalWars.Core.Tests.Data;
 public class ModelTextureFilesTests
 {
     private const string Models = "src/Godot/EternalWars.Godot.Assets/models";
+
+    [Fact]
+    public void VisitablesHaveMapArtAndTheirModelsLeaveRoomForTheRider()
+    {
+        var root = Path.Combine(Root(), Models, "objects");
+        var issues = new List<string>();
+        foreach (var site in BuiltInMapObjects.All.Where(d => d.Footprint.HasVisit && d.Id != BuiltInMapObjects.Monster && !d.ArtifactTier.HasValue))
+        {
+            var name = "object_" + site.Id.Replace('.', '_');
+            var path = Path.Combine(root, name + ".glb");
+            if (!File.Exists(path) || !File.Exists(path + ".import"))
+            {
+                issues.Add(site.Id + " lacks its mesh or import settings");
+                continue;
+            }
+
+            using var model = Json(path);
+            if (model is null) continue; // Git LFS pointer
+            var glb = model.RootElement;
+            if (glb.GetProperty("asset").GetProperty("generator").GetString() != "Eternal Wars site-models") continue;
+            Assert.Equal(name, glb.GetProperty("nodes")[0].GetProperty("name").GetString());
+            var slots = glb.GetProperty("materials").EnumerateArray().Select(m => m.GetProperty("name").GetString()).ToArray();
+            Assert.InRange(slots.Length, 1, 5);
+            Assert.Equal(site.Id == BuiltInMapObjects.Windmill, slots.Contains("Sails"));
+            Assert.Equal(site.Id == BuiltInMapObjects.WaterWheel, slots.Contains("Paddles"));
+            Assert.Equal(site.Id.StartsWith("monolith.", StringComparison.Ordinal), slots.Contains("Portal"));
+            var points = SitePositions(glb, File.ReadAllBytes(path));
+            var min = points.Aggregate(Vector3.Min);
+            var max = points.Aggregate(Vector3.Max);
+            var footprint = site.Footprint;
+            if (max.X - min.X > footprint.Width || max.Z - min.Z > footprint.Height || max.Y > (site.Town.HasValue ? 4.25f : 2.5f))
+            {
+                issues.Add($"{site.Id} exceeds its footprint or skyline ({max - min})");
+            }
+
+            // Reproduce SceneryModel.Place's centring. Keep a narrower passage between paired single-tile posts.
+            var centre = (max + min) * .5f;
+            var (dx, dy) = footprint.VisitOffset;
+            var x = centre.X + dx - ((footprint.Width - 1) * .5f);
+            var z = centre.Z + dy - ((footprint.Height - 1) * .5f);
+            var clearance = footprint.Width * footprint.Height == 1 ? .19f : .45f;
+            if (points.Any(p => p.Y > .11f && Math.Abs(p.X - x) < clearance && Math.Abs(p.Z - z) < clearance))
+            {
+                issues.Add(site.Id + " obstructs its entrance");
+            }
+
+            if (!BuildingLayout.Applies(site)) continue;
+            for (var turn = -BuildingLayout.MaxDegrees; turn <= BuildingLayout.MaxDegrees; turn++)
+            {
+                var fit = BuildingLayout.Fit(footprint, max.X - min.X, max.Z - min.Z, turn);
+                var (sin, cos) = MathF.SinCos(fit.Degrees * MathF.PI / 180);
+                foreach (var point in points)
+                {
+                    var p = (point - centre) * fit.Scale;
+                    var u = (p.X * cos) - (p.Z * sin) + fit.OffsetX;
+                    var v = (p.X * sin) + (p.Z * cos);
+                    var pass = Math.Min(clearance, .29f);
+                    if (Math.Abs(u) > footprint.Width * .5f + .0001f || Math.Abs(v) > footprint.Height * .5f + .0001f ||
+                        (site.Town.HasValue && Math.Abs(u) > 2.5f && Math.Abs(v) > 2.5f) ||
+                        (point.Y > .11f && Math.Abs(u + centre.X - x) < pass && Math.Abs(v + centre.Z - z) < pass))
+                    {
+                        issues.Add($"{site.Id} at {fit.Degrees} degrees obstructs a free cell at {u:F2}, {v:F2}");
+                        break;
+                    }
+                }
+            }
+        }
+
+        Assert.True(issues.Count == 0, string.Join(Environment.NewLine, issues));
+    }
+
+    // The site exporter writes tightly packed, little-endian glTF vectors in one binary chunk.
+    private static List<Vector3> SitePositions(JsonElement glb, byte[] bytes)
+    {
+        var start = 28 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12));
+        var positions = new List<Vector3>();
+        foreach (var surface in glb.GetProperty("meshes")[0].GetProperty("primitives").EnumerateArray())
+        {
+            var attributes = surface.GetProperty("attributes");
+            Assert.True(attributes.TryGetProperty("COLOR_0", out _));
+            var accessor = glb.GetProperty("accessors")[attributes.GetProperty("POSITION").GetInt32()];
+            Assert.Equal(5126, accessor.GetProperty("componentType").GetInt32());
+            var view = glb.GetProperty("bufferViews")[accessor.GetProperty("bufferView").GetInt32()];
+            var offset = start + view.GetProperty("byteOffset").GetInt32();
+            var count = accessor.GetProperty("count").GetInt32();
+            for (var i = 0; i < count; i++, offset += 12)
+            {
+                positions.Add(new Vector3(BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(offset)),
+                    BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(offset + 4)),
+                    BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(offset + 8))));
+            }
+        }
+
+        return positions;
+    }
 
     [Fact]
     public void EveryArtifactHasItsOwnMapMeshAndMatchingPaint()

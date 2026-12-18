@@ -41,7 +41,7 @@ public static class SceneryDressing
     /// <summary>The most a front-facing model is turned off the way its piece lies, either way, in turns (45°).</summary>
     public const float FrontJitter = 0.125f;
 
-    /// <summary>The most a model larger than a tile is turned off the way its footprint lies, either way, in turns (about 7°).</summary>
+    /// <summary>Maximum turn for a multi-cell obstacle (about 7°). Hamlet buildings use <see cref="BuildingLayout"/>.</summary>
     public const float LyingJitter = 0.02f;
 
     /// <summary>The side of a stand, in tiles: the square whose trees are mostly of its one or two species.</summary>
@@ -151,7 +151,9 @@ public static class SceneryDressing
             }
 
             var quarters = model.Facing == SceneryFacing.Front ? 0 : (int)(Unit(draw, 6) * (_footprint.Width == _footprint.Height ? 4 : 2)) * (_footprint.Width == _footprint.Height ? 1 : 2);
-            var turn = (_orientation.Turns + quarters) / 4f + Spread(draw, 4, LyingJitter);
+            var variation = _definition.Id.StartsWith("scenery.hamlet.", StringComparison.Ordinal)
+                ? BuildingLayout.DegreesAt(_position) / 360f : Spread(draw, 4, LyingJitter);
+            var turn = (_orientation.Turns + quarters) / 4f + variation;
             Pieces.Add(new DressedModel(model, x, y, turn - MathF.Floor(turn), 1f + Spread(draw, 5, SizeJitter), model.Facing == SceneryFacing.Front && _orientation.Mirrored)
             {
                 SnowCovered = snow,
